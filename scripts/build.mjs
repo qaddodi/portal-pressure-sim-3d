@@ -5,6 +5,7 @@ import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { checkRoot } from './release-gate.mjs';
+import { bundleEnv } from './dist-addresses.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
@@ -72,7 +73,7 @@ if (onMain && checks) { console.error(`main does not ship with a failed check: $
 // The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs).
 if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship: ${why}`); process.exit(1); } }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 // No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
 const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
@@ -100,4 +101,7 @@ const bb = spawnSync(process.execPath, [fileURLToPath(new URL('./boot-bytes.mjs'
 process.stdout.write(bb.stdout ?? ''); process.stderr.write(bb.stderr ?? '');
 writeFileSync(`${root}dist/build-info.txt`, `${readFileSync(`${root}dist/build-info.txt`, 'utf8')}boot ${((bb.stdout ?? '').match(/before usable: \d+ files, ([\d,]+) kB/) ?? [])[1] ?? '?'} kB before usable${bb.status === 1 ? ', OVER BUDGET' : ''}\n`);
 if (onMain && bb.status === 1) { console.error('main does not ship over its boot-byte budget'); process.exit(1); }
+// Source maps never ship (audit H3, 20 Dec): they leave dist/ last, for dist-maps/ (a stack trace is read against them there), and a map or a script naming one that is still in dist/ stops the build.
+const nm = spawnSync(process.execPath, [fileURLToPath(new URL('./no-maps.mjs', import.meta.url)), `${root}dist`, '--move', `${root}dist-maps`], { cwd: root, stdio: 'inherit' });
+if (nm.status !== 0) process.exit(nm.status ?? 1);
 console.log(`built v${release} ${branch}@${commit} → dist/`);

@@ -1,0 +1,93 @@
+// What a gate run reports, as plain data: pre-push.mjs writes it (--json), scripts/ci-gate.mjs reads it, posts it on the commit and prints it, scripts/gate-record.mjs reads it back before main ships.
+// Pure functions only (tests/ci-gate.test.ts pins them): nothing here touches git, the network or the disk.
+
+/** The status context the server gate writes on a commit, and the one main's release gate reads. */
+export const CONTEXT = 'gate/quality';
+
+/** Chart-data tests that were not run are the one NOT RUN that makes a run PARTIAL (a stale bake: other threads' wording, or a re-pin); the other lists are by design and are only named. */
+export function gateResult(o) {
+  const notRun = { charts: [], deep: [], slow: [], budget: [], sweeps: [], treeWide: [], ...o.notRun };
+  const names = (l) => l.map((x) => (typeof x === 'string' ? x : x.file ?? String(x)));
+  const flat = Object.fromEntries(Object.entries(notRun).map(([k, v]) => [k, names(v)]));
+  const partial = flat.charts.length > 0;
+  return {
+    version: 1, ok: !!o.ok, partial, base: o.base ?? '', fork: o.fork ?? '', changed: o.changed ?? 0, ran: o.ran ?? 0, seconds: Math.round(o.seconds ?? 0),
+    checks: o.checks ?? {}, failed: o.failed ?? [], failedQuarantined: o.failedQuarantined ?? [], passedQuarantined: o.passedQuarantined ?? [],
+    quarantineExpired: o.quarantineExpired ?? [], staleDecks: o.staleDecks ?? 0, notRun: flat,
+  };
+}
+
+/** One line per list that was left out, so a run that left things out says what and how many. */
+export function notRunLines(r) {
+  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'over 45 s each', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
+  return Object.entries(why).filter(([k]) => r.notRun[k]?.length).map(([k, w]) => `${r.notRun[k].length} test file(s) ${w}: ${r.notRun[k].slice(0, 6).join(', ')}${r.notRun[k].length > 6 ? ', ...' : ''}`);
+}
+
+/** GitHub commit status for a result: red for a failure, amber (pending) for PARTIAL so it never reads as green, green for a complete run. The description is cut to the 140 characters GitHub keeps. */
+export function statusFor(r) {
+  const cut = (s) => (s.length > 140 ? `${s.slice(0, 137)}...` : s);
+  if (!r.ok) return { state: 'failure', description: cut(`FAILED: ${[...(r.checks.typecheck === false ? ['typecheck'] : []), ...(r.checks.lint === false ? ['lint'] : []), ...r.failed].join(', ') || 'see the run'}`) };
+  if (r.partial) return { state: 'pending', description: cut(`PARTIAL: ${r.notRun.charts.length} chart-data test file(s) not run, ${r.staleDecks} deck(s) of baked numbers stale; re-run when the bake lands`) };
+  return { state: 'success', description: cut(`complete: ${r.ran} test file(s), typecheck and lint ok${r.failedQuarantined.length ? `, ${r.failedQuarantined.length} known red (quarantined)` : ''}`) };
+}
+
+/** Whether a recorded status is a complete green run (the only thing main accepts). */
+export const isComplete = (s) => !!s && s.state === 'success' && /^complete\b/.test(s.description ?? '');
+
+// A record failure is accounted for when an active quarantine entry owns it or a later re-run (`rechecked`) passed; the rest is unaccounted, named in every summary, never a block.
+export function reconcileRecord(record, active) {
+  const re = record?.rechecked?.results ?? {};
+  const files = [...new Set((record?.failures ?? []).map((f) => f.file))];
+  const unaccounted = [], quarantined = [], fixed = [];
+  for (const f of files) {
+    if (active.has(f)) quarantined.push(f);
+    else if (re[f] === 'pass' || re[f] === 'removed') fixed.push(f);
+    else unaccounted.push(f);
+  }
+  const stillRed = Object.entries(re).filter(([f, v]) => v === 'fail' && !active.has(f)).map(([f]) => f);
+  for (const f of stillRed) if (!unaccounted.includes(f)) unaccounted.push(f);
+  return { unaccounted, quarantined, fixed, commit: record?.commit ?? '', recheckedAt: record?.rechecked?.at ?? '' };
+}
+
+/** The Markdown of the run's summary page: the verdict first, then what was left out and what the record still owes. */
+export function summaryMarkdown(r, rec, extra = {}) {
+  const st = statusFor(r);
+  const head = !r.ok ? '## Gate FAILED' : r.partial ? '## Gate PARTIAL (not a green run)' : '## Gate complete';
+  const out = [head, '', `${st.description}`, '', `Judged against \`${(r.base || '?').slice(0, 9)}\`; ${r.changed} changed file(s), ${r.ran} test file(s) run in ${r.seconds} s.`];
+  if (r.failed.length) out.push('', `**Failed:** ${r.failed.join(', ')}`);
+  if (r.failedQuarantined.length) out.push('', `**Known red (quarantined, did not fail the run):** ${r.failedQuarantined.join(', ')}`);
+  if (r.passedQuarantined.length) out.push('', `**Quarantined and passing, delete their entries:** ${r.passedQuarantined.join(', ')}`);
+  if (r.quarantineExpired.length) out.push('', `**Quarantine expired (ordinary tests again):** ${r.quarantineExpired.join(', ')}`);
+  const nr = notRunLines(r);
+  if (nr.length) out.push('', '**Not run here:**', ...nr.map((l) => `- ${l}`));
+  if (rec) {
+    out.push('', `**Last full-suite record** (${rec.commit || 'no commit'}${rec.recheckedAt ? `, failing files re-run at ${rec.recheckedAt}` : ''}): ${rec.unaccounted.length ? `${rec.unaccounted.length} red file(s) nobody owns: ${rec.unaccounted.join(', ')}. Fix each or quarantine it (an owner and an expiry), so the known red is one list.` : 'every red file is fixed or quarantined with an owner.'}`);
+  }
+  for (const l of extra.lines ?? []) out.push('', l);
+  return `${out.join('\n')}\n`;
+}
+
+/** The commit the run is judged against: the newest earlier commit that has a complete green gate status, else what the push replaced, else the parent. `shas` are HEAD's ancestors, newest first. */
+export function gateBase({ shas, isGreen, before = '', has = () => true }) {
+  const green = shas.find((s) => isGreen(s));
+  if (green) return green;
+  if (before && !/^0+$/.test(before) && has(before)) return before;
+  return shas[0] ?? '';
+}
+
+/** The banner a PARTIAL run ends with, so a run that did not check everything cannot read as a clean pass (empty for a complete run). */
+export function partialBanner(r) {
+  if (!r.partial) return '';
+  const bar = '='.repeat(100);
+  return [bar, `PARTIAL, NOT FULLY CHECKED: ${r.notRun.charts.length} test file(s) that read the baked chart data did NOT RUN (${r.staleDecks} deck(s) of baked numbers are stale).`,
+    'Run `node scripts/bake-cache.mjs refresh` or `npm run pre-push -- --bake`, then the gate again, before you call this push checked. `--strict` makes this a failure.', bar].join('\n');
+}
+
+/** The line that says where the last full run's red stands against the one list of known red (empty when the record is absent or all of it is accounted for). */
+export function knownRedLine(rec) {
+  if (!rec || (!rec.unaccounted.length && !rec.quarantined.length)) return '';
+  return `the last full run (${rec.commit || '?'}${rec.recheckedAt ? `, failing files re-run at ${rec.recheckedAt}` : ''}): ${rec.quarantined.length} red file(s) quarantined, ${rec.fixed.length} re-run green, ${rec.unaccounted.length} nobody owns${rec.unaccounted.length ? `: ${rec.unaccounted.join(', ')}` : ''}`;
+}
+
+/** The files the active quarantine owns: each entry's own test file and any shared suite file it names in `covers` (a record can name the suite file a test file runs). */
+export const quarantineFiles = (active) => new Set([...active].flatMap(([f, e]) => [f, ...(Array.isArray(e?.covers) ? e.covers : [])]));

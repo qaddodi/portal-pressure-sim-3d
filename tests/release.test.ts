@@ -8,7 +8,7 @@ import { commitOf, releaseLine, feedbackBuild, builtOnWords, aboutLine } from '.
 import { ABOUT } from '../src/ui/shell/about.ts';
 import * as words from '../src/ui/shell/words.ts';
 import { feedbackBase } from '../src/ui/shell/feedback.ts';
-import { scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
+import { APP_VARS, bundleEnv, scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 
@@ -75,4 +75,14 @@ test('no email address ships: the app reads no feedback address, and a built fil
     writeFileSync(join(dir, 'assets', 'b.js'), 'const a="someone@gmail.com";');
     assert.deepEqual(scanDist(dir), [{ file: 'assets/b.js', address: '***@gmail.com' }], 'found, and masked so the log never holds the person');
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('the bundler gets only the VITE_ variables the page reads: a feedback secret in the build environment never ships (20 Dec, preview builds failed from 5:23 AM)', () => {
+  const env = bundleEnv({ PATH: '/bin', VITE_FEEDBACK_EMAIL: 'someone@gmail.com', VITE_CHANNEL: 'preview', VITE_SOMETHING_NEW: 'x' });
+  assert.deepEqual(env, { PATH: '/bin', VITE_CHANNEL: 'preview' });
+  const read = new Set<string>();
+  const walk = (p: string) => { const st = statSync(p); if (st.isDirectory()) { for (const n of readdirSync(p)) walk(join(p, n)); return; } if (/\.(ts|tsx|js|mjs)$/.test(p)) for (const m of readFileSync(p, 'utf8').matchAll(/import\.meta[^;\n]*?\.?(VITE_[A-Z_]+)|\benv\??\.(VITE_[A-Z_]+)/g)) read.add(m[1] ?? m[2]); };
+  walk('src');
+  assert.deepEqual([...read].filter((v) => !APP_VARS.includes(v)), [], 'a variable the page reads is in APP_VARS, or the build would drop it');
+  assert.match(readFileSync('scripts/build.mjs', 'utf8'), /env: \{ \.\.\.bundleEnv\(process\.env\)/, 'build.mjs hands the bundler bundleEnv, never process.env whole');
 });

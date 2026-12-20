@@ -298,6 +298,8 @@ test('STIX Two Math (403 kB) is filled when quiet, never held at install; the fa
 
 test('the Lobule\'s own workers (weld plan, field tile, cell data) are filled when quiet, never held at install: field-worker and cell-worker were 228 kB gzipped on the 5 Dec boot (5,182 to 5,434 kB with them)', () => {
   assert.ok(isLate('assets/field-worker-hddSYSon.js') && isLate('assets/cell-worker-BxFmfTKB.js') && isLate('assets/weld-worker-DUXRRf3G.js'));
+  // (20 Dec audit H3: the skin worker is made at the first skin rebuild, never for the first picture: 143 kB gzipped off the boot; the plate worker stays in the install list below, as asserted)
+  assert.ok(isLate('assets/skin-aside-worker-DpekwoB5.js'));
   assert.ok(!isLate('assets/plate-worker-DFL2rTPu.js') && !isLate('assets/worker-D-m_qXjV.js'), 'the engine worker is not late');
 });
 

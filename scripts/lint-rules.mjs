@@ -913,9 +913,38 @@ export function judgeLegacy(counts, baseline) {
   return { over, under };
 }
 
+/** Import cycles among the app's own modules (20 Dec 2026, docs/layers.md): each loop of static value imports (`import type` and `import()` excepted), as a list of paths, none when the graph is a tree.
+ *  A loop means neither side can be read or tested alone; break it by moving what both need into a leaf. `files`: [{ path, text }] under src/, the vendored engine left out. */
+export function importCycles(files) {
+  const STATIC = /^[ \t]*(?:import|export)\s+(?!type\b)(?:[^'"()]*?\sfrom\s*)?['"](\.[^'"]+)['"]/gm;
+  const known = new Set(files.map((f) => f.path)), edges = new Map();
+  for (const f of files) {
+    if (vendored(f.path)) continue;
+    const out = [];
+    for (const m of f.text.matchAll(STATIC)) { const t = importTarget(f.path, m[1].split('?')[0]); if (known.has(t) && !vendored(t)) out.push(t); }
+    edges.set(f.path, out);
+  }
+  let n = 0;
+  const index = new Map(), low = new Map(), stack = [], on = new Set(), loops = [];
+  const visit = (v) => {
+    index.set(v, n); low.set(v, n); n++; stack.push(v); on.add(v);
+    for (const w of edges.get(v) ?? []) {
+      if (!index.has(w)) { visit(w); low.set(v, Math.min(low.get(v), low.get(w))); } else if (on.has(w)) low.set(v, Math.min(low.get(v), index.get(w)));
+    }
+    if (low.get(v) !== index.get(v)) return;
+    const c = [];
+    let w;
+    do { w = stack.pop(); on.delete(w); c.push(w); } while (w !== v);
+    if (c.length > 1) loops.push(c.sort());
+  };
+  for (const v of edges.keys()) if (!index.has(v)) visit(v);
+  return loops;
+}
+
 /** Rules whose old hits are still in the code (13 Dec 2026: counts on 5 Dec to 13 Dec were raw-time 18, layout-read 252, reduced-motion-skip 5, unsafe-cast 307, raw-button 98 (strict since 19 Dec), raw-colour 28).
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
+
 export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */

@@ -16,7 +16,9 @@ import { setSmoothJoins, smoothJoinsOn } from './join-mode.ts';
 import { ATTACH_REACH, BURY, CEIL, END_SHARE, SMOOTH, isPlain } from './smooth-joins.ts';
 import { PLACED_LIVER_FADE_HOST, fadeOf, hostRanges } from './fades.ts';
 import { PHASE_2_NODES } from './skin/nodes.ts';
-import { endShare, shuntEnds } from './shunt-ends.ts';
+import { ROWS, endProfileFor, endShare, type HostAxis, type ShuntEnd } from './shunt-ends.ts';
+import { isPermanent } from './skin/permanent.ts';
+import type { Vec3 as SkinVec3 } from './skin/types.ts';
 import { DIVIDED, PINCH_W, divideOf } from './divide.ts';
 import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { fanEnd, fanOrder, leaveAsBundle } from './strand-fan.ts';
@@ -550,3 +552,46 @@ function relax2(p: readonly (readonly [number, number])[], iters: number): [numb
   for (let it = 0; it < iters; it++) D = D.map((q, i): [number, number] => (i === 0 || i === D.length - 1 ? q : [0.25 * D[i - 1]![0] + 0.5 * q[0] + 0.25 * D[i + 1]![0], 0.25 * D[i - 1]![1] + 0.5 * q[1] + 0.25 * D[i + 1]![1]]));
   return D;
 }
+
+/** The generated sewn ends (here, not shunt-ends.ts: made from these courses at rest, read back by them for taper and flare; one module, no cycle, docs/layers.md): every non-permanent
+ *  end on a permanent wall (`sewnEndAt`), once per join mode; a course asked for while it is built gets the table as it stands. */
+const generated = new Map<boolean, Map<string, readonly [ShuntEnd | null, ShuntEnd | null]>>();
+let building = false;
+function generatedRows(): Map<string, readonly [ShuntEnd | null, ShuntEnd | null]> {
+  const mode = smoothJoinsOn(), hit = generated.get(mode);
+  if (hit) return hit;
+  const out = new Map<string, readonly [ShuntEnd | null, ShuntEnd | null]>();
+  if (building) return out;
+  building = true;
+  try {
+    const hosts = NETWORK.filter(isPermanent).map((h): HostAxis => ({ pts: coursesOf(h, REST)[0]!.pts as readonly SkinVec3[], radius: h.radius }));
+    for (const v of NETWORK) {
+      if (isPermanent(v) || v.feeder || v.id.includes('~F') || ROWS[v.id]) continue;
+      const pts = coursesOf(v, REST)[0]?.pts as readonly SkinVec3[] | undefined;
+      const e = pts ? endProfileFor(pts, hosts) : null;
+      if (e) out.set(v.id, e);
+    }
+    generated.set(mode, out);
+  } finally { building = false; }
+  return out;
+}
+
+/** The two ends of a vessel drawn sewn onto a host (the Warren and portocaval rows, then every other end on a wall), or null for a vessel that has none. */
+export function shuntEnds(id: string): readonly [ShuntEnd | null, ShuntEnd | null] | null {
+  const row = ROWS[id], own = NETWORK_BY_ID.get(id);
+  if (!row) return own ? generatedRows().get(id) ?? null : null;
+  if (!own) return null;
+  const end = (i: 0 | 1): ShuntEnd | null => {
+    let r = 0;
+    for (const h of row.hosts[i]) r = Math.max(r, NETWORK_BY_ID.get(h)?.radius ?? 0);
+    if (!(r > 0)) return null;
+    // (only the end inside a host is narrowed further and flared: SIDE_INSIDE, or SINK's own)
+    // (a sink end's flare never takes the tube wider than the host it is sewn into: the portocaval heel stood 1.25 times the cava's width, a bulge at the join)
+    const flared = row.flare && i === 1 && (row.inside[i] || !!row.sink);
+    return { hostR: r, inside: row.inside[i], sink: !!row.sink && i === 1, flare: flared, ...(i === 1 && (row.sink || row.inside[i]) ? { capped: true as const } : {}) };
+  };
+  const a = end(0), b = end(1);
+  return a || b ? [a, b] : null;
+}
+/** One end of a vessel as it is sewn (`shuntEnds`), or null: the profile every tube and seam reads, the Circuit asks `endProfileFor` for a path of its own. */
+export const endProfile = (id: string, end: 0 | 1): ShuntEnd | null => shuntEnds(id)?.[end] ?? null;
