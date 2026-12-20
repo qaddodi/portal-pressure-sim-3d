@@ -8,6 +8,7 @@ import { createServer } from 'vite';
 import { outlineOf, outlineProblems } from '../src/ui/a11y/outline.ts';
 import { figureHeading, APP_TITLE } from '../src/ui/a11y/page-headings.ts';
 import { PICK_REACH, MIN_TARGET_PX } from '../src/scene/parts/pick-reach.ts';
+import { barRoom, viewsInBar } from '../src/ui/shell/views-place.ts';
 import { VIEWS } from '../src/ui/shell/views.ts';
 import { buildScreen } from '../src/ui/debug/screen/build.ts';
 import { app, dom } from './debug-helpers.ts';
@@ -85,4 +86,11 @@ test('a vessel is a pointer target of at least 24 px in both figures, mouse and 
   for (const [where, reach] of [['Anatomy mouse', PICK_REACH.body.mouse], ['Anatomy touch', PICK_REACH.body.touch], ['Circuit mouse', PICK_REACH.circuit.mouse], ['Circuit phone', PICK_REACH.circuit.phone]] as const) {
     assert.ok(2 * reach >= MIN_TARGET_PX, `${where}: a tap within ${reach} px of a vessel picks it, a target ${2 * reach} px across`);
   }
+});
+
+test('a sideways phone stands the view pill in the top bar only where its width fits the gap (874 and 956 wide do; 200 % zoom on a Mac keeps it above the dock)', () => {
+  assert.equal(viewsInBar(barRoom(147, 559), 266), true, '874 x 402');
+  assert.equal(viewsInBar(barRoom(148, 641), 269), true, '956 x 440');
+  assert.equal(viewsInBar(barRoom(148, 405), 269), false, '720 x 450');
+  assert.equal(viewsInBar(500, 0), false, 'a pill with no width yet is not placed');
 });
