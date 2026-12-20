@@ -3,7 +3,7 @@ export interface Node { t: string; p?: Record<string, string | boolean | number>
 export interface Page { title: string; sub: string | null; wide: boolean; body: Node }
 const ABOUT_DATA: Page = {
  "title": "About the model",
- "sub": "Updated November 2026",
+ "sub": null,
  "wide": true,
  "body": {
   "t": "div",

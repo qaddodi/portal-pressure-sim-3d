@@ -4,8 +4,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { commitOf, releaseLine, feedbackBuild } from '../src/boot/release.ts';
+import { commitOf, releaseLine, feedbackBuild, builtOnWords, aboutLine } from '../src/boot/release.ts';
+import { ABOUT } from '../src/ui/shell/about.ts';
 import { feedbackBase, feedbackHref } from '../src/ui/shell/feedback.ts';
+import { feedbackAddressProblem, scanDist, strayAddresses } from '../scripts/dist-addresses.mjs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 
 test('the release line names the version and the build, whichever the build has', () => {
   assert.equal(releaseLine('1.0.0-beta.1', 'claude/x@7e5d6f99'), 'Version 1.0.0-beta.1 · build 7e5d6f99');
@@ -13,6 +17,16 @@ test('the release line names the version and the build, whichever the build has'
   assert.equal(releaseLine(undefined, 'dev'), 'source');
   assert.equal(releaseLine('1.0.0', undefined), 'Version 1.0.0');
   assert.equal(commitOf('local'), '');
+});
+
+test('About\'s "Updated" date is the build\'s own commit date, never typed (audit F-10)', () => {
+  assert.equal(builtOnWords('2026-12-20'), 'December 20, 2026');
+  assert.equal(builtOnWords('2027-01-05'), 'January 5, 2027');
+  assert.equal(builtOnWords(undefined), '');
+  assert.equal(builtOnWords(''), '');
+  assert.equal(aboutLine('2026-12-20', '1.0.0', 'main@abc12345'), 'Updated December 20, 2026 · Version 1.0.0 · build abc12345');
+  assert.equal(aboutLine(undefined, '1.0.0', 'main@abc12345'), 'Version 1.0.0 · build abc12345', 'a build with no date says none rather than a stale one');
+  assert.equal(ABOUT.sub, null, 'the page holds no hand-written date; Pages.tsx draws the line from the stamps');
 });
 
 test('the feedback draft carries the version, PREVIEW only on the preview copy', () => {
@@ -23,13 +37,13 @@ test('the feedback draft carries the version, PREVIEW only on the preview copy',
   assert.match(decodeURIComponent(feedbackHref('a@b.test', { build: 'v1', device: 'd', screen: 's', view: 'v' })), /^mailto:a@b\.test\?/);
 });
 
-test('the build stamps package.json\'s version, and the workflow passes the repository secret as the feedback address', () => {
+test('the build stamps package.json\'s version, and the workflow passes the public repository variable as the feedback address', () => {
   const b = readFileSync('scripts/build.mjs', 'utf8');
   assert.match(b, /VITE_RELEASE: release/);
   assert.match(b, /readFileSync\(`\$\{root\}package\.json`/);
   assert.match(JSON.parse(readFileSync('package.json', 'utf8')).version, /^\d+\.\d+\.\d+/);
   const wf = readFileSync('.github/workflows/pages.yml', 'utf8');
-  assert.equal((wf.match(/VITE_FEEDBACK_EMAIL: \$\{\{ secrets\.FEEDBACK_EMAIL \}\}/g) ?? []).length, 2, 'both builds (preview and live) get the address');
+  assert.equal((wf.match(/VITE_FEEDBACK_EMAIL: \$\{\{ vars\.PUBLIC_FEEDBACK_EMAIL \}\}/g) ?? []).length, 2, 'both builds (preview and live) get the address');
 });
 
 /** No email address in the shipped sources: the feedback address is only ever the build's secret. (@example and @b.test style placeholders in tests are fine: tests/ is not scanned.) */
@@ -48,4 +62,20 @@ test('no email address is committed under src, scripts, public or index.html', (
   };
   for (const d of ['src', 'scripts', 'public', 'index.html', '.github']) walk(d);
   assert.deepEqual(hits, []);
+});
+
+test('no personal mailbox ships: the feedback address is a role alias and the built files hold no other address (audit C1, 20 Dec)', () => {
+  assert.equal(feedbackAddressProblem(''), '');
+  assert.equal(feedbackAddressProblem('feedback@example.invalid'), '');
+  for (const a of ['someone@gmail.com', 'someone+tag@googlemail.com', 'x@outlook.com', 'x@icloud.com', 'x@yahoo.co.uk']) assert.equal(feedbackAddressProblem(a).startsWith('it is on a personal mailbox provider'), true, a);
+  assert.equal(feedbackAddressProblem('not an address'), 'it is not an email address');
+  assert.deepEqual(strayAddresses('a@b.test c@example.com role@school.edu', 'role@school.edu'), []);
+  assert.deepEqual(strayAddresses('someone@gmail.com', 'someone@gmail.com'), ['someone@gmail.com'], 'a personal mailbox is never allowed, even when configured');
+  const dir = mkdtempSync(join(tmpdir(), 'dist-')); mkdirSync(join(dir, 'assets'));
+  try {
+    writeFileSync(join(dir, 'assets', 'a.js'), 'const a="role@school.edu",b="x@example.invalid";');
+    assert.deepEqual(scanDist(dir, 'role@school.edu'), []);
+    writeFileSync(join(dir, 'assets', 'b.js'), 'const a="someone@gmail.com";');
+    assert.deepEqual(scanDist(dir, 'role@school.edu'), [{ file: 'assets/b.js', address: '***@gmail.com' }], 'found, and masked so the log never holds the person');
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });
