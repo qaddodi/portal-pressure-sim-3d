@@ -44,13 +44,6 @@ export const SETTLE_QUICK_TOL = 1e-5;
 /** settle()'s own test of "still": the largest pressure move (mmHg, any node) its last 10 s step may make. The same number as SETTLE_QUICK_TOL (a tenth of a mmHg is what the
  *  screens print; every preset settles to under 4e-9, test/settle-reports.mjs), so it asks no more of settle than settleQuick asks of the disease clock. */
 export const SETTLE_TOL = 1e-5;
-/** The small-step fallback of settle() and settleQuick() (M5 of the 20 Dec 2026 audit): the long closing steps of a relaxation (10 s, 5 s) can fall into a cycle of two where
- *  the conductances are steep (cirrhosis 1 with a 6 mm TIPS 90% narrowed behind a clot of 0.89 in the portal trunk: PVH 24.10 and 24.16 on alternate steps, 0.062 mmHg a step,
- *  for ever, and a one-step test of "still" can never pass). When the last three steps swing, so that each move undoes the one before (SWING_COS), the relaxation goes on in
- *  steps of SETTLE_FINE_DT seconds, at most SETTLE_FINE_STEPS of them, until the move of a step, scaled to the 10 s step SETTLE_TOL is stated for, is under SETTLE_TOL.
- *  It never runs for a state that settled or that is only moving one way. When it ends still moving, the settle says `unresolved: true` (and counts in `unsettled`): bounded, not silent. */
-export const SETTLE_FINE_DT = 2;
-export const SETTLE_FINE_STEPS = 600;
 /** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
  *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
 export const SHUNT_FLOW_MIN = 0.5;
@@ -489,9 +482,8 @@ export class Engine {
   /** @type {Engine | undefined} */ _nsTwin;
   /** @type {object | null | undefined} */ _paramsOf;
   /** @type {Float64Array | undefined} */ _V0;
-  /** @type {Float64Array[] | undefined} */ _sqRing;   // (the starting pressures of a relaxation's last four steps: _ring4)
-  /** @type {Float64Array | undefined} */ _sqF;   // (the small-step fallback's pressures before its last step)
-  /** What the last settle() or settleQuick() found: `{ converged, residual, steps }` (residual: the largest pressure move, mmHg, of its last step). Not saved in a snapshot. @type {{ converged: boolean, residual: number, steps: number, fine?: number, unresolved?: boolean } | undefined} */ lastSettle;
+  /** @type {Float64Array | undefined} */ _sqP;   // (settleQuick's pressures before its last step)
+  /** What the last settle() or settleQuick() found: `{ converged, residual, steps }` (residual: the largest pressure move, mmHg, of its last step). Not saved in a snapshot. @type {{ converged: boolean, residual: number, steps: number } | undefined} */ lastSettle;
   /** How many settle() and settleQuick() calls this engine has made that ended still moving (the relaxation gave up with the pressures not at rest). Not saved in a snapshot. */ unsettled = 0;
 
   /** @param {{ params?: object, seed?: number, constants?: object }} [opts] `constants`: this engine's own values for a TUNABLE table (a patch,
@@ -600,6 +592,27 @@ export class Engine {
         const L = (over / span) * CAUDATE_ON_IVC.cm / 100, r = EDGES[k].d / 2000;   // (m)
         this.caudRp[k] = (8 * this.K.CAUDATE.mu * L) / (Math.PI * r ** 4) * 1e-6 / 133.322;   // (Pa.s/m^3 to mmHg.s/mL)
       } }
+    // WHAT HOLDS THE CAVA OPEN, PIECE BY PIECE (20 Dec 2026, thread "Fix tense-belly output with joint refit"). The tendon holds the foramen and the
+    // ostia fused to it (tetherE), and the liver's groove holds the retrohepatic cava behind the caudate (caudOn): both keep their resting resistance at
+    // any belly pressure. The cava BELOW the liver has nothing holding it: it lies free in the belly, so it keeps its own outside pressure (the belly's)
+    // and obeys the collapsible-vein law every other abdominal vein obeys (bellyE). Tethered along its whole length, as it was until today, the cava
+    // carried the squeezed belly's blood into the chest unimpeded: the model's output ROSE as the belly filled (ascites.co wrong-dir in four stages) and
+    // a tap did not move it (tap.co -0.09 % against Luca 1994's +11 %), where Luca's own account of the tap is this piece ("paracentesis by decreasing
+    // intraabdominal pressure increases venous return, which enhances central blood volume and cardiac output"), and a massive belly obstructing the
+    // cava is older still (Ranninger 1965, Lawrence 1958, both cited there).
+    // (Held in PROPORTION, not all or nothing: a piece is held over the share of its length the groove covers (caudOn) and free over the rest, two
+    // segments in series (bellyHeld, computeG). Whole-piece rules made the anatomy depend on where the shunt table happens to cut the cava: IVC_IS_3 is
+    // 22 % in the groove, and holding it whole cost the tap's output a point; independent senior review, 20 Dec 2026.)
+    this.bellyE = Uint8Array.from(EDGES, (e, k) => (this.tetherE[k] && partOf(e.id) === 'IVC_IS'
+      && !CHEST.has(NODES[this.edgeT[k]].ext) && this.caudOn[k] < 1 ? 1 : 0));
+    this.bellyHeld = Float64Array.from(EDGES, (e, k) => (this.bellyE[k] ? this.caudOn[k] : 0));
+    // (Their frame goes back with them: the tether loop above had given every crossing piece the hiatus's outside pressure and the crossing's own collapse
+    // offset (FRAME.pcrit, fitted for the tendon). A freed piece takes the belly's outside pressure and the lift its own ends carry, like the iliac and
+    // renal veins beside it; independent senior review, 20 Dec 2026, which found it collapsing 1 mmHg later than every other abdominal vein.)
+    for (let k = 0; k < this.E; k++) if (this.bellyE[k]) {
+      this.tetherE[k] = 0; this.edgeExt[k] = NODES[this.edgeF[k]].ext;
+      this.liftE[k] = Math.min(CAVAL_LIFT[EDGES[k].from] ?? 0, CAVAL_LIFT[EDGES[k].to] ?? 0);
+    }
     // (The liver's tissue is its nodes of kind 'liver', the sinusoids and central veins; every vessel with one end there carries blood into or out of it, and
     // caudEdge holds +1 where its flow leaves the tissue forward (to the hepatic veins, the caudate veins), -1 where it leaves only by running backward (the
     // portal venules and arterioles, which drain the liver when a shunt below it reverses the portal vein).)
@@ -1145,6 +1158,9 @@ export class Engine {
           // over the vein's state, max(0, caudR - t): the narrower of the two governs, the lobe's dent or the vein's own collapse under the outside pressure
           // (tube factor t), so a vein the belly has already flattened past the dent is not narrowed again by it. 0 off the cava.)
           const rp = caudR > 1 ? this.caudRp[k] : 0, dent = (t) => (rp > 0 ? rp * Math.max(0, caudR - t) : 0);
+          // (mix: the share of this piece the liver's groove holds at its resting width (bellyHeld), in series with the rest obeying the vein's own law.
+          // 0 for every vein the groove does not cover, which is all but the cava's own pieces, so mix is the law's own factor there.)
+          const hld = this.bellyHeld ? this.bellyHeld[k] : 0, mix = (t) => (hld > 0 ? hld + (1 - hld) * t : t);
           const lf = this.liftE[k], x = extE[this.edgeExt[k]] + lf, Pb = this.PbL;   // (the collapse point in the frame the vein's mechanics were set in: liftE)
           if (lf !== this._PbLift) { for (let i = 0; i < this.N; i++) Pb[i] = this.Pbase[i] - lf; this._PbLift = lf; }
           this.vx[k] = x;
@@ -1153,7 +1169,8 @@ export class Engine {
           // of a mmHg. Read from the pressures, its inlet swapped ends between one solve and the next: the solves of a quiet step never met (PICARD_MAX every
           // half-second step) and the cava cycled 2.20 to 2.31 mmHg across the chest's from one 10 s step to the next, a healthy patient set to decompensated
           // cirrhosis with 9 L (test/belly-lift-rest.mjs, 7 Dec 2026). Held to the flow, they meet in 0 to 4 solves, at 2.265 ± 0.001.)
-          const up = (this.tetherE[k] && this.Q[k] !== 0 ? this.Q[k] > 0 : P[f] >= P[t]) ? f : t, dn = up === f ? t : f;
+          // (and for the freed pieces of the cava, bellyE: those ARE the short junction-cut pieces the rule was written for, 20 Dec 2026.)
+          const up = ((this.tetherE[k] || this.bellyE[k]) && this.Q[k] !== 0 ? this.Q[k] > 0 : P[f] >= P[t]) ? f : t, dn = up === f ? t : f;
           // Starling resistor: downstream end collapsed → flow set by upstream − external pressure. (Not a hepatic vein's ostium while a covered stent
           // drains into that vein: the stent is placed through the vein's junction with the cava and holds it open, so its outlet cannot collapse in tense
           // ascites. Engine review F-11, 5 Dec 2026, independent review B5: at 9 L the collapsed ostium took 4.2 mmHg of an 8 mm TIPS's PPG. Read from the
@@ -1189,15 +1206,15 @@ export class Engine {
                 // Solved as a waterfall: flow = (P[up] - x) / R, so R is taken against the inlet's drive u, not the drop across the ends, and the dent and
                 // the venules add to it there. (Added against the drop, they shrank in proportion as the outlet fell below the outside pressure: the
                 // caudate's dent in tense ascites to 0.2 to 0.4 of itself, and the caudate's venular share with it; independent review, 6 Dec 2026.)
-                const ts = tv * u / (u - dd);
+                const ts = mix(tv) * u / (u - dd);
                 R = R * ts + dent(ts) + rv;
                 this.wf[k] = up === f ? 1 : -1;
                 this.wfx[k] = x;
                 this.wfw[k] = 1;
                 this.wfo[k] = 0;
-              } else R = R * tv + dent(tv) + rv;
+              } else { const tm = mix(tv); R = R * tm + dent(tm) + rv; }
             } else {
-              const fo = tubeResistanceFactor(P[f] - x, P[t] - x, Pb[f], Pb[t], kd);
+              const fo = mix(tubeResistanceFactor(P[f] - x, P[t] - x, Pb[f], Pb[t], kd));
               R = R * fo + dent(fo) + rv;
             }
           }
@@ -1608,8 +1625,10 @@ export class Engine {
       if (this.G[k] === 0) continue;
       const f = this.edgeF[k], t = this.edgeT[k], x = this.vx[k];
       const up = Pn[f] >= Pn[t] ? f : t, dn = up === f ? t : f;
-      // (a held-open crossing at the diaphragm hands over smoothly, HIATUS_BAND: no edge for a long step to cycle across)
-      if (this.crossE[k] && EDGES[k].kind !== 'collateral') {
+      // (a held-open crossing at the diaphragm hands over smoothly, HIATUS_BAND: no edge for a long step to cycle across. Not the freed pieces of the cava
+      // (bellyE): nothing hands those over, and left out of this guard a tense belly's long step cycled across their collapse point and the quiet settle
+      // stopped converging at 9 L and above; independent senior review, 20 Dec 2026.)
+      if (this.crossE[k] && !this.bellyE[k] && EDGES[k].kind !== 'collateral') {
         continue;
       }
       const w = Pn[dn] - x < 0 && Pn[up] - x > WF_INLET ? (up === f ? 1 : -1) : 0;
@@ -1961,65 +1980,25 @@ export class Engine {
 
   /** Relax to quasi-steady state (no respiration, no pulsatility). */
   // Relaxation steps are a numerical device, not elapsed physiological time: the clock is restored.
-  // Returns lastSettle: `{ converged, residual, steps }`, and `unresolved: true` (with `fine`, the small steps the fallback took) when a swing of two steps was found and the
-  // small-step fallback (SETTLE_FINE_DT) did not bring the pressures to rest either.
   settle(n = 1) {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
     const sched = [[0.02, 10], [0.2, 15], [2, 20], [10, 30]];
-    const P = this.P, ring = this._ring4();
+    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length));
     let steps = 0;
-    for (let r = 0; r < n; r++) for (const [dt, k] of sched) for (let i = 0; i < k; i++) { ring[steps & 3].set(P); this.step(dt); steps++; }
+    for (let r = 0; r < n; r++) for (const [dt, k] of sched) for (let i = 0; i < k; i++) { was.set(P); this.step(dt); steps++; }
     // (The schedule is a fixed 75 steps a round and never asked whether the pressures came to rest; it now reads how far its last step moved them, and says so when they had not: engine review, 13 Dec 2026.)
-    const out = this.noteSettle(ring[(steps - 1) & 3], SETTLE_TOL, steps, ring);
+    const out = this.noteSettle(was, SETTLE_TOL, steps);
     this.quiet = q; this.t = t; this.cyc = cyc;
     return out;
   }
-  /** Four scratch copies of the pressures, the starting pressures of a relaxation's last four steps (`ring[i & 3]` is step i's). Never saved. */
-  _ring4() { return this._sqRing || (this._sqRing = [0, 1, 2, 3].map(() => new Float64Array(this.P.length))); }
-  /** Whether a relaxation's last three steps swing: each move turns back against the one before (cosine under -SWING_COS, twice running), the cycle of two that a one-way
-   *  settling transient never makes. `ring`: the starting pressures of the last steps (_ring4), `steps` how many were taken. */
-  swinging(ring, steps) {
-    if (steps < 3) return false;
-    const P = this.P, a = ring[(steps - 1) & 3], b = ring[(steps - 2) & 3], c = ring[(steps - 3) & 3];
-    let ab = 0, bc = 0, n1 = 0, n2 = 0, n3 = 0;
-    for (let k = 0; k < P.length; k++) {
-      const d1 = P[k] - a[k], d2 = a[k] - b[k], d3 = b[k] - c[k];
-      ab += d1 * d2; bc += d2 * d3; n1 += d1 * d1; n2 += d2 * d2; n3 += d3 * d3;
-    }
-    return n1 > 0 && n2 > 0 && n3 > 0 && ab < -SWING_COS * Math.sqrt(n1 * n2) && bc < -SWING_COS * Math.sqrt(n2 * n3);
-  }
-  /** The largest move of any pressure between `was` (read before the last step) and now, a NaN counting as a move. */
-  _lastMove(was) {
+  /** The largest move of any pressure between `was` (read before the last step) and now, a NaN counting as a move; booked on lastSettle, and on `unsettled` when it is not under `tol`. */
+  noteSettle(was, tol, steps) {
     const P = this.P;
     let d = 0;
     for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }
-    return d;
-  }
-  /** The small-step fallback (SETTLE_FINE_DT): quiet steps of SETTLE_FINE_DT seconds, at most SETTLE_FINE_STEPS, until a step's move scaled to a 10 s step is under `tol`.
-   *  Called with the engine quiet and the clock to be put back by the caller. Returns `{ residual, steps }`, the residual as that scaled move. */
-  _relaxFine(tol) {
-    const P = this.P, was = this._sqF || (this._sqF = new Float64Array(P.length)), scale = 10 / SETTLE_FINE_DT;
-    let d = Infinity, steps = 0;
-    while (steps < SETTLE_FINE_STEPS) {
-      was.set(P); this.step(SETTLE_FINE_DT); steps++;
-      d = this._lastMove(was) * scale;
-      if (d < tol) break;
-    }
-    return { residual: d, steps };
-  }
-  /** Books how a relaxation ended on lastSettle, and on `unsettled` when it is not under `tol`: the largest move of any pressure in its last step (`was`: the pressures before it).
-   *  When that step still moved and the last three swing (swinging: needs `ring`, the starting pressures of the last steps, _ring4), the small-step fallback runs (_relaxFine);
-   *  its result is what is booked, `fine` its steps, and `unresolved: true` when even those did not settle it (the numbers are then the last small step's, not a settled state). */
-  noteSettle(was, tol, steps, ring = null) {
-    const d = this._lastMove(was);
-    if (d < tol) return (this.lastSettle = { converged: true, residual: d, steps });
-    if (ring && this.swinging(ring, steps)) {
-      const f = this._relaxFine(tol), converged = f.residual < tol;
-      if (!converged) this.unsettled++;
-      return (this.lastSettle = converged ? { converged, residual: f.residual, steps: steps + f.steps, fine: f.steps } : { converged, residual: f.residual, steps: steps + f.steps, fine: f.steps, unresolved: true });
-    }
-    this.unsettled++;
-    return (this.lastSettle = { converged: false, residual: d, steps });
+    const converged = d < tol;
+    if (!converged) this.unsettled++;
+    return (this.lastSettle = { converged, residual: d, steps });
   }
   /** Patient time passing at the bedside: `secs` seconds of the live model, MAX_LIVE_DT steps with the clock running on, so what runs only on the
    *  patient's own time runs: a bleed takes its blood and its clot forms (fastProcesses), the infusions drip, the plasma refills, the reflexes act.
@@ -2121,15 +2100,16 @@ export class Engine {
    *  than 1e-6, yet all ten ran, 1.5 ms a call and about 95% of a From readings patient's run). The clock is put back, as before. */
   settleQuick() {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
-    const P = this.P, ring = this._ring4(), tol = this.clockTol ?? SETTLE_QUICK_TOL;
+    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length)), tol = this.clockTol ?? SETTLE_QUICK_TOL;
     let steps = 0, out;
     for (let i = 0; i < SETTLE_QUICK_STEPS; i++) {
-      ring[steps & 3].set(P);
+      was.set(P);
       this.step(5); steps++;
-      // (a NaN counts as a move: it never ends the loop early) Ten steps with the last still moving is reported, not dropped: noteSettle. A swing of two steps is relaxed in small steps first.
-      const d = this._lastMove(ring[(steps - 1) & 3]);
+      // (a NaN counts as a move: it never ends the loop early) Ten steps with the last still moving is reported, not dropped: noteSettle.
+      let d = 0;
+      for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }
       if (d < tol) { out = (this.lastSettle = { converged: true, residual: d, steps }); break; }
-      if (i === SETTLE_QUICK_STEPS - 1) out = this.noteSettle(ring[(steps - 1) & 3], tol, steps, ring);
+      if (i === SETTLE_QUICK_STEPS - 1) { this.unsettled++; out = (this.lastSettle = { converged: false, residual: d, steps }); }
     }
     this.quiet = q; this.t = t; this.cyc = cyc;
     return out;
