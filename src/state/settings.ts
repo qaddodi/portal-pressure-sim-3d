@@ -58,13 +58,13 @@ interface Store extends Settings {
   reset(): void;
 }
 
-const KEY = 'pps3d.settings.v1';
+const KEY = `${STORAGE_PREFIX}settings.v1`;
 /** The Figure depth switches and Organ fill are saved with this version. Every Settings change saves ALL the settings, so a phone that changed its look while See-through was still the default
  *  stored 'seethrough' as if it had been chosen (20 Nov 2026: "still glass" on an iPhone while the Mac was cel). A saved figure choice older than this is dropped and the defaults apply; raise it
  *  when a default changes. */
 export const FIGURE_SETTINGS_VERSION = 4;   // (4: the figure switches' defaults moved once; a save made before this carries the old defaults, so the figure switches are taken afresh once)
-/** Everything this app stores on the device starts with this, so Reset everything can clear it and nothing else. */
-export const STORAGE_PREFIX = 'pps3d.';
+import { STORAGE_PREFIX } from './storage-scope.ts';
+export { STORAGE_PREFIX };
 /** The "Figure depth" switches (owner, 19 Nov 2026: "Yes do all properly"): each its own switch. All on by default except Free tilt (the 3D lobule and sinusoid are all 3D, Mohammad 20 Nov 2026);. */
 export const DEPTH_KEYS = ['organDepth', 'tilt', 'dof', 'fluidSurface', 'deviceShadow'] as const;
 export type DepthKey = (typeof DEPTH_KEYS)[number];

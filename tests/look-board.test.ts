@@ -5,7 +5,7 @@ import { readFileSync, mkdtempSync, writeFileSync, mkdirSync, readdirSync } from
 import { tmpdir } from 'node:os';
 import { LOOK_STATES, stateId, stateFile, stateProblems, stateAddress, parseState, visitOrder, LOOK_VIEWS } from '../src/debug/look-states.ts';
 import { diffPixels, verdict, moved } from '../src/debug/look-diff.ts';
-import { lookCapture } from '../src/debug/look-hook.ts';
+import { lookCapture } from '../src/scene/gl/look-hook.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { decodePng, encodePng } from '../scripts/png-lite.mjs';
 import { compareFolders, sheet } from '../scripts/look-diff.mjs';

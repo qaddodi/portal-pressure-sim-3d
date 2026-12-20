@@ -59,7 +59,7 @@ export function fix1(x) {
   return k >= 0 ? FIX[k] || (FIX[k] = (k / 10).toFixed(1)) : x.toFixed(1);
 }
 /** +x.toFixed(1): the number a coordinate is written as. */
-export function round1(x) {
+function round1(x) {
   const k = tenths(x);
   // alloc-rare: only for a value off the table (below zero, or within 1e-6 of a half tenth)
   return k >= 0 ? k / 10 : +x.toFixed(1);

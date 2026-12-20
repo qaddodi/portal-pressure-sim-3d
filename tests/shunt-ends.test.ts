@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes } from '../src/scene/vessels/tubes.ts';
-import { endProfile, endProfileFor, endShare, shuntEnds, SHUNT_END_MIN } from '../src/scene/vessels/shunt-ends.ts';
+import { endProfileFor, endShare, SHUNT_END_MIN } from '../src/scene/vessels/shunt-ends.ts';
+import { endProfile, shuntEnds } from '../src/scene/vessels/shape.ts';
 
 const byId = new Map(MAPPED.map((v) => [v.id, v]));
 

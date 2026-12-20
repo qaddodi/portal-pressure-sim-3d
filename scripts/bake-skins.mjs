@@ -3,7 +3,8 @@
 // it fetches this one file (gzip) next to the fonts and the engine, and the scene lays the skins in. The build runs it before the bundler (scripts/build.mjs); a failure only warns, and the page then builds them live as before.
 // `--check` builds nothing and says whether the file on disk is the one for the current figure (its digest).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { gzipSync, gunzipSync } from 'node:zlib';
+import { gunzipSync } from 'node:zlib';
+import { gzipBest } from './gz-best.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { SKINS_EXTRAS, SKINS_SKIP, bakeSig, isCurrent, writeSig } from './bake-sig.mjs';
@@ -53,9 +54,9 @@ if (process.argv.includes('--check')) {
   process.exit(ok ? 0 : 1);
 }
 mkdirSync(fileURLToPath(new URL('../public/anatomy/', import.meta.url)), { recursive: true });
-const gz = gzipSync(encodeSkins(baked), { level: 9 });
+const gz = await gzipBest(encodeSkins(baked));
 writeFileSync(out, gz);
-const gzC = gzipSync(encodeSkins(bakedCircuit), { level: 9 });
+const gzC = await gzipBest(encodeSkins(bakedCircuit));
 writeFileSync(outCircuit, gzC);
 writeSig([out, outCircuit], sig);
 console.log(`baked circuit skins: ${bakedCircuit.skins.length} skins, ${bakedCircuit.lost.length} left as lines, ${(gzC.length / 1048576).toFixed(2)} MB gzip`);

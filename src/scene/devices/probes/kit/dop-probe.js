@@ -364,7 +364,7 @@ export function probePoseInto(out, o) {
   return out;
 }
 /** probePoseInto, into a new pose. */
-export function probePose(o) {
+function probePose(o) {
   return probePoseInto(makePose(), o);
 }
 

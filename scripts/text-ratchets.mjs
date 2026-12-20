@@ -6,6 +6,11 @@ import { JUDGED, codeWeights, emSizes } from './type-in-code.mjs';
 import { OWNERS, chosenPaintRules } from './chosen-paint.mjs';
 import { commentJudged, commentExcess } from './comment-lines.mjs';
 
+// A hand-written source file is at most FILE_MAX lines (20 Dec 2026, audit L-group): a file over it may not grow, a new file may not start over it.
+export const FILE_MAX = 800;
+export const fileJudged = (p) => /^src\/.*\.(ts|tsx|js|mjs)$/.test(p) && !p.endsWith('.d.ts') && !p.startsWith('src/engine/') && !/\.(generated|copied)\./.test(p);
+export const fileExcess = (t) => Math.max(0, String(t).split('\n').length - (String(t).endsWith('\n') ? 1 : 0) - FILE_MAX);
+
 const isCss = (p) => p.endsWith('.css');
 const isSrc = (p) => p.startsWith('src/') && !p.startsWith('src/engine/');
 
@@ -27,6 +32,7 @@ export const TEXT_RATCHETS = [
     id: 'comment-lines', applies: commentJudged, count: (p, t) => commentExcess(t),
     hint: 'a comment says why in two lines; the story of a fix is the commit message, an owner ruling is a line in docs/decisions.md or the feature sheet under docs/approved/ (pointed to from the code), and a push is logged in docs/handoff/',
   },
+  { id: 'file-lines', applies: fileJudged, count: (p, t) => fileExcess(t), hint: `a hand-written file is at most ${FILE_MAX} lines: split it along a seam into a sibling file (a folder's index re-exports, so callers do not change)` },
 ];
 
 /** { path: n | { kind: n } } for a list of { path, text }, a file with no hit left out (the shape judgeRatchet in scripts/css-ratchets.mjs reads). */

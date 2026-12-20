@@ -308,7 +308,7 @@ function dopLumen(g, ax, ay, fd, reach, M, k) {
  * rewritten each call): the vertices (x, y, dir x, dir y, u, v), the draws, the scope's end and the needle's point.
  * px: world units per device pixel (0: no floor), for the pixel floors of the finest parts (the needle 2 px, the coil's wire 1.5 px; visual-style D3).
  */
-export function eusDraw(st, r, tipD, at, rgb, px = 0) {
+function eusDraw(st, r, tipD, at, rgb, px = 0) {
   V.length = 0; draws.length = 0; n = 0;
   const M = materials(rgb);
   const op = st.opacity ?? 1, R = EUS_SCOPE_R, tg = st.tgt || 0;

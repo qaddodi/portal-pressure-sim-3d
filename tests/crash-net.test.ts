@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { BROKEN_COUNT, BROKEN_WINDOW_MS, QUIET_MS, KEEP, createNet, crashDetails, ignorable, toFault } from '../src/boot/crash-net.ts';
 import { createClock } from '../src/clock/frame.ts';
 import { setClockFaultSink } from '../src/clock/frame.ts';
-import { caughtCount, resetCaught } from '../src/ui/debug/caught.ts';
+import { caughtCount, resetCaught } from '../src/shared/caught.ts';
 
 function net(online = true) {
   let t = 1000, broken = 0, quiet = 0;
@@ -84,7 +84,7 @@ test('wiring: the net is installed before the app, feeds caught() once, and the 
   assert.ok(m.indexOf('installCrashNet();') > 0 && m.indexOf('installCrashNet();') < m.indexOf('async function start'));
   const net = readFileSync('src/boot/crash-net.ts', 'utf8');
   assert.match(net, /addEventListener\('error'/); assert.match(net, /addEventListener\('unhandledrejection'/); assert.match(net, /setClockFaultSink\(/);
-  assert.ok(!/addEventListener/.test(readFileSync('src/ui/debug/caught.ts', 'utf8')), 'one listener per event, not two counts');
+  assert.ok(!/addEventListener/.test(readFileSync('src/shared/caught.ts', 'utf8')), 'one listener per event, not two counts');
   assert.match(readFileSync('src/App.tsx', 'utf8'), /<ErrorNote \/>/);
   assert.match(readFileSync('src/ui/debug/packet/sources.ts', 'utf8'), /rule: 'uncaught-error'/);
   for (const f of ['src/ui/shell/AppBoundary.tsx', 'src/ui/cards/CardBoundary.tsx', 'src/ui/shell/LazyBoundary.tsx']) assert.match(readFileSync(f, 'utf8'), /noteFault\(/, f);

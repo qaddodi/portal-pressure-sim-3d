@@ -100,4 +100,4 @@ export function stentFacts(e, p) {
 /** Where along the stent's drawn path its end stenosis sits now (0 to 1): the end as it is eased to (lesion-ease.js, params.stentSiteU), else the end params name
  *  (stent-geom.js endSiteOf). Every reader of the drawn site takes it from here, so the stenosis, the clamp's arrows and the pressure colour's step move together.
  *  The waist is always mid stent (stent-geom.js waistSpan). */
-export const siteU = (p, id) => p?.stentSiteU?.[id] ?? STENT_SITES[endSiteOf(p, id)];
+const siteU = (p, id) => p?.stentSiteU?.[id] ?? STENT_SITES[endSiteOf(p, id)];

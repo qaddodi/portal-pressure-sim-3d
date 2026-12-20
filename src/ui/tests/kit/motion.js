@@ -41,8 +41,6 @@ export {
 export const VIEW_CHANGE_MS = 1300;   // motion-scale: own pace (decided: 1.3 s)
 /** The dive into the lobule, and the rise out of it, ms. */
 export const DIVE_MS = 2200, RISE_MS = 1300;   // motion-scale: own pace (the longest camera moves that are not the view change)
-/** The ring a halo throws out, ms. */
-export const HALO_MS = 1500;   // motion-scale: own pace (an attention cue, a loop's single turn)
 /** Every timed number roll, ms: Explore's numbers (util.js countTo, its odometer and its GPU words' count), a figure reading's count
  *  (stage-sites-paint.js siteCount), the data card's tween (presenter.js tweener). One duration on one curve, easeArrive (the odometer's CSS
  *  --ease, ease-arrive). The owner, 13 Nov 2026: one speed, 400 ms (it was 950 here and 240 in util.js). A number that follows the page's shown
@@ -71,15 +69,13 @@ export const fadeStep = (dt, ms, on = reduced()) => Math.max(0, dt) / Math.max(1
 export const FIRST_FRAMES = 2;
 /** The most one of those first frames may advance a move, in ms. */
 export const FIRST_STEP_MAX = STEP_MAX;
-/** The most one frame advances a view change after its first frames, in ms (the camera's STALL_MAX): a stalled frame pauses the move, never skips part of it. */
-export const VIEW_STALL_MAX = STALL_MAX;
 
 /**
  * The clock rule for a move that does its own sums (a velocity, an integral): start() when the move begins, then dt(now) each frame answers
  * the ms to advance by. The call that follows start() answers 0 (that frame draws the start), the next FIRST_FRAMES answer at most
  * FIRST_STEP_MAX, and every later one the true wall-clock gap. now: the frame's time in ms (frame.js easeNow(), or the frame's own).
  */
-export function createStepClock() {
+function createStepClock() {
   let last = -1, n = 0;
   return {   // alloc-rare: once per clock, with the thing it times
     start() { last = -1; n = 0; },

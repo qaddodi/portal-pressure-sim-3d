@@ -7,7 +7,7 @@ import { createAppHost } from './host.ts';
 import { traceLines, watchContext, beginPicture, endPicture, deadlineNow } from './host-lib.ts';
 import { checkAny } from './targets.ts';
 import { SnapshotError, type SnapshotApi } from './types.ts';
-import { lookCapture } from '../look-hook.ts';
+import { lookCapture } from '../../scene/gl/look-hook.ts';
 import { loadBuiltin } from '../../decks/registry.ts';
 import { startTalk } from '../../ui/shell/talk.ts';
 import { talkId } from '../../state/deck.ts';

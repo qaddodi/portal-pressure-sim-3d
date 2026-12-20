@@ -156,7 +156,6 @@
   "src/ui/debug/core/rules.js",
   "src/ui/debug/core/run.js",
   "src/ui/debug/core/settle.js",
-  "src/ui/debug/core/short.js",
   "src/ui/debug/core/text.js",
   "src/ui/deck/kit/card-tiles.js",
   "src/ui/deck/kit/caught.js",
