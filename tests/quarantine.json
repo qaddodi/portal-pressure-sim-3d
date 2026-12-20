@@ -35,5 +35,26 @@
   "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
   "since": "2026-12-19",
   "expires": "2026-12-26"
+ },
+ "tests/notes-no-repeats.test.ts": {
+  "owner": "Notes wording thread (whoever edits the ncph slide 14 and hyperdynamic slide 1 notes)",
+  "why": "Red at the integration tip on 20 Dec, in the 18 Dec full run too: ncph slide 14's key and background lines repeat each other (100% the same words) and hyperdynamic slide 1 repeats at 71%.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27"
+ },
+ "tests/notes-journal-letter.test.ts": {
+  "owner": "Notes page-layout thread (whoever owns the journal letter layout)",
+  "why": "Red at the integration tip on 20 Dec and in the 18 Dec full run (notes-journal-suite.ts, which this file runs): L6 last-page stubs on ncph (18%) and kidney (28%) letters, 6 faults.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "covers": [
+   "tests/notes-journal-suite.ts"
+  ]
+ },
+ "tests/frame-cost-walk.test.ts": {
+  "owner": "Frame-cost owner (whoever next touches scene micro or the Lobule/Sinusoid camera)",
+  "why": "Red at the integration tip on 20 Dec, alone on a 4-core CPU container and in the 18 Dec full run: 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. Node on CPU is not a phone, so not yet judged a real regression.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27"
  }
 }

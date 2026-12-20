@@ -1,0 +1,8 @@
+# quality gate partial visible known red one list
+
+Logged: 20 Dec 2026 5:46 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** the owner's audit (H1, 20 Dec): the only gate is the local pre-push hook; a PARTIAL run (chart-data tests NOT RUN on a stale bake) read as a pass; and `tests-status.json` (13 failing, 18 Dec) and `tests/quarantine.json` (3 entries) named different sets, two of the 13 already passing.
+**Fix:** root cause was two lists of known red and a gate whose "not run" was one easy-to-miss line. (1) `npm run pre-push` now ends a PARTIAL run with a banner, `--strict` fails it, `--json <file>` writes everything ran/failed/NOT RUN, `--core` always runs the four core walks, and every run prints where the last full run's red stands against the quarantine (`scripts/gate-result.mjs`). (2) The 13 recorded failures were run again alone at `ddd2dda`: 8 pass, 1 file is gone (`notes-blank-gate-red`), 3 are still red and are now quarantined with an owner and an expiry of 27 Dec (`notes-no-repeats`, `notes-journal-letter` which runs `notes-journal-suite.ts`, `frame-cost-walk`); `tests-status.json` carries a `rechecked` block saying so. (3) The server gate (Gate workflow, main refusing code without a green status) is NOT in this push: the owner said to leave GitHub Actions alone, so it is a ready patch at `/mnt/project-files/gate-patch-20dec/`. Nothing in `.github/` or `scripts/build.mjs` changed.
+**To test:** `node --test tests/ci-gate.test.ts`; `npm run pre-push` with the chart data stale prints the PARTIAL banner and the "known red, one list" line; `npm run pre-push -- --strict` exits 1 on PARTIAL; `docs/ci-gate.md` has the rest.

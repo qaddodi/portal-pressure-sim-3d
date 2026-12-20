@@ -24,6 +24,8 @@ import { affectedBy, buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
 import { fitBudget, foldTimings, progressLine, readQuarantine, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
 import { cacheDir, restore, save } from './bake-cache.mjs';
+import { CORE_CHECKS } from './core-checks.mjs';
+import { gateResult, knownRedLine, partialBanner, quarantineFiles, reconcileRecord } from './gate-result.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const argv = process.argv.slice(2);
@@ -82,6 +84,7 @@ const seenFile = `${cacheDir() ?? `${tmpdir()}/`}gate-timings.json`;
 const seen = (() => { try { return JSON.parse(readFileSync(seenFile, 'utf8')); } catch { return {}; } })();
 const timings = { ...json('tests/timings.json', {}), ...seen };
 const depths = all ? new Map(tests.map((t) => [t, 0])) : selectWithDepth(changed, tests, (t) => read(`tests/${t}`), graph);
+if (flag('--core') && !all) for (const c of CORE_CHECKS) { const t = c.file.replace(/^tests\//, ''); if (tests.includes(t)) depths.set(t, 0); }
 const areas = json('tests/area-sweeps.json', { sweeps: [], maxSeconds: 60 });
 const sweeps = all ? new Map() : areaSweeps(changed, tests, graph, areas);
 const swept = all ? { first: new Set(), slow: [] } : addSweeps(depths, sweeps, timings, deepFlag ? Infinity : areas.maxSeconds);
@@ -109,10 +112,13 @@ if (plan.left.length) say(`pre-push: NOT RUN here, ${plan.left.length} test file
 if (fit.left.length) say(`pre-push: NOT RUN here, ${fit.left.length} test file(s) not run on a push (\`--deep\` runs them): ${fit.left.filter((l) => l.why === 'slow').length ? `over 45 s each: ${fit.left.filter((l) => l.why === 'slow').map((l) => `${l.file} (${l.seconds.toFixed(0)} s)`).join(', ')}` : ''}${fit.left.some((l) => l.why === 'budget') ? `; past the ${BUDGET} s budget: ${fit.left.filter((l) => l.why === 'budget').map((l) => l.file).join(', ')}` : ''}`);
 say(`pre-push: ${mine.length} test file(s) will run, about ${fit.estimate} s on ${cpus().length} cores beside the typecheck and the lint`);
 if (quarantine.active.size) say(`pre-push: ${quarantine.active.size} quarantined test file(s) (tests/quarantine.json): they run, and their red does not fail the gate. ${[...quarantine.active].map(([f, e]) => `${f.replace(/^tests\//, '')} (${e.owner}, to ${e.expires})`).join('; ')}`);
+const knownRed = knownRedLine(reconcileRecord(json('tests-status.json', null), quarantineFiles(quarantine.active)));
+if (knownRed) say(`pre-push: known red, one list (tests/quarantine.json): ${knownRed}`);
 if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordinary tests again: ${quarantine.expired.map((f) => f.replace(/^tests\//, '')).join(', ')}. Fix them, or write a new \`since\` and a reason.`);
 
 // ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
 const checks = Promise.all([step('typecheck', ['node_modules/typescript/lib/tsc.js', '--noEmit']), step('lint', ['scripts/lint.mjs'])]);
+const checkNames = ['typecheck', 'lint'];
 // The tests build a CelScene, which lays the baked skins in instead of meshing them live (one `new CelScene()` is 30 s of CPU without): each bake skips itself when its signature says nothing it is made from changed,
 // so this is 0 s except the first time in a fresh container (about 35 s, beside the typecheck and the lint).
 if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs'].map((b) => step(b, [`scripts/${b}.mjs`])));
@@ -192,14 +198,23 @@ try {
   mkdirSync(seenFile.replace(/[^/]+$/, ''), { recursive: true });
   writeFileSync(`${seenFile}.part`, `${JSON.stringify(fresh, null, 1)}\n`); renameSync(`${seenFile}.part`, seenFile);
 } catch { /* the memory of timings is a convenience: a folder that cannot be written is no failure */ }
-const checksOk = (await checks).every(Boolean);
+const checkResults = await checks;
+const checksOk = checkResults.every(Boolean);
 const total_s = secs();
 say(`${failed.length ? 'FAIL' : 'ok  '} tests: ${mine.length} run, ${failed.length} failed${failedQuarantined.length ? `, ${failedQuarantined.length} known red (quarantined)` : ''}${notRunCharts.length ? `, ${notRunCharts.length} not run (chart data stale)` : ''} (${total_s.toFixed(0)} s wall)`);
 if (slow.length) console.warn(`WARNING: a test file over ${SLOW_WARN_SECONDS} s is a test to fix (build once, share the scene, lay in the baked plan): ${slow.join(', ')}`);
 if (passedQuarantined.length) console.warn(`pre-push: these quarantined tests PASS now: delete their entries from tests/quarantine.json: ${passedQuarantined.join(', ')}`);
 if (total_s > BUDGET) console.warn(`pre-push: over the ${BUDGET} s budget (${total_s.toFixed(0)} s). The slowest: ${slow.join(', ') || 'no single file; the typecheck, lint and bakes ran first'}. Speed it up or move a slow tree-wide test to tests/global-slow.json's list of things to fix.`);
-if (!checksOk || failed.length) {
-  console.error(`pre-push: FAILED${failed.length ? `: ${failed.join(', ')}` : ''}${checksOk ? '' : ' (the typecheck or the lint, above)'}. Fix it and push again. Never push past the gate: a red that is not yours and cannot be fixed now goes in tests/quarantine.json with an owner and an expiry, so it is named, owned and ends.`);
+const slowLeft = fit.left.filter((l) => l.why === 'slow').map((l) => l.file), budgetLeft = fit.left.filter((l) => l.why === 'budget').map((l) => l.file);
+const result = gateResult({
+  ok: checksOk && !failed.length, failed, failedQuarantined, passedQuarantined, quarantineExpired: quarantine.expired, base, fork, changed: changed.length, ran: mine.length, seconds: total_s,
+  checks: Object.fromEntries(checkNames.map((n, i) => [n, checkResults[i]])), staleDecks,
+  notRun: { charts: notRunCharts, deep: plan.left, slow: slowLeft, budget: budgetLeft, sweeps: swept.slow, treeWide: wide.left },
+});
+if (result.partial) console.error(`\n${partialBanner(result)}\n`);
+if (value('--json', '')) writeFileSync(value('--json', ''), `${JSON.stringify(result, null, 1)}\n`);
+if (!checksOk || failed.length || (flag('--strict') && result.partial)) {
+  console.error(`pre-push: FAILED${failed.length ? `: ${failed.join(', ')}` : ''}${checksOk ? '' : ' (the typecheck or the lint, above)'}${flag('--strict') && result.partial ? ' (--strict: PARTIAL is a failure)' : ''}. Fix it and push again. Never push past the gate: a red that is not yours and cannot be fixed now goes in tests/quarantine.json with an owner and an expiry, so it is named, owned and ends.`);
   process.exit(1);
 }
 say(`pre-push: ok${notRunCharts.length ? ` (PARTIAL: ${notRunCharts.length} chart-data test(s) not run, named above)` : ''}`);
