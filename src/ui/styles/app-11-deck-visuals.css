@@ -390,10 +390,9 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 
 /* The lobule's names take Anatomy's states on the GPU too (the rule above would otherwise hold their ink through a hover, a focus and a selection): the name in the accent ink
    (a selected one, a keyboard focus, a pointer over it). A lit term, above, keeps its colour. lobule-zoom.js sets .sel and mirrors the label again. */
-/* A phone on its side (844x390): the view pill stands beside the play bar in one row instead of above it, so the figure keeps that height
-   (Refit lobule, 3 Nov 2026: the figure had only 234 px of 390). The pair is centred; Compare shows its icon alone to make the room. */
-:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock:not(.mini) { left: calc(50% - 99px); }
-:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock:not(.mini) > .nb-views { left: calc(100% + 8px); right: auto; bottom: 5px; margin: 0; max-width: none; padding: 4px; }
+/* A phone on its side: the view pill stands in the top bar's free middle, its right edge 8 px left of the Show pill (--views-r and --views-t, written by Dock.tsx), so the play bar and readouts
+   keep the whole width and the figure its height (owner, 20 Dec: the pill beside the bar ran 43 px off an 874 px screen). */
+:where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting):not(.dock-side) .vdock:not(.mini) > .nb-views[data-views="top"] { position: absolute; top: var(--views-t, -340px); bottom: auto; left: auto; right: var(--views-r, 0); margin: 0; max-width: none; padding: 4px; translate: none; }
 :where(:root[data-layout="phone-side"]) .nb-views #viewSeg button { padding: 0 9px; font-size: var(--t-lab); }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin span { display: none; }
 :where(:root[data-layout="phone-side"]) .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: var(--hit); padding: 0; justify-content: center; gap: 0; }
