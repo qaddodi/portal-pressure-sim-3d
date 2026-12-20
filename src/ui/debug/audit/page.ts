@@ -1,7 +1,7 @@
 // ?audit, the page: the panel (Run, Stop, Copy, Copy JSON) on the app itself, for `?audit=here` (this screen) and for `?audit=run` (the app inside a frame, which starts at once and posts
 // its progress and its result to the outer page, outer.ts). Loaded only when the address asks (debug/mount.ts); nothing runs until a button, or the frame's start.
 import { raiseCurtain, type Curtain } from './curtain.ts';
-import { lookCapture } from '../../../debug/look-hook.ts';
+import { lookCapture } from '../../../scene/gl/look-hook.ts';
 import { bootDigest } from '../../../boot/digest.ts';
 import { runAudit } from './run.ts';
 import { startBlockWatch } from '../../../boot/longtasks.ts';

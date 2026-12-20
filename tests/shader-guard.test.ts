@@ -3,8 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BoxGeometry, Color, Group, Mesh, MeshBasicMaterial, ShaderMaterial } from 'three';
-import { installShaderGuard } from '../src/debug/shader-guard.ts';
-import { clearShaderFailures, shaderFailureLine, shaderFailures } from '../src/debug/shader-fail.ts';
+import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
+import { clearShaderFailures, shaderFailureLine, shaderFailures } from '../src/scene/gl/shader-fail.ts';
 import { perfReport } from '../src/ui/perf/report.ts';
 
 const BAD = { id: 'bad-program' }, GOOD = { id: 'good-program' };

@@ -28,7 +28,7 @@ test('the pool is one program with the wall distance and the depth per vertex, n
   assert.match(HULL_FS, new RegExp(`smoothstep\\(0\\.0, ${FEATHER_PX}\\.0, wpx\\)`), 'the edge fades over FEATHER_PX screen pixels');
   assert.doesNotMatch(POOL_BASE_GLSL, /pow\(/, 'pow of a negative base is undefined in GLSL (the sheen and the meniscus are exp(-x*x))');
   for (const m of new AscitesLayer().group.children as unknown as { material: { name: string } }[]) assert.match(m.material.name, /^pool-/);
-  assert.match(readFileSync('src/debug/shader-guard.ts', 'utf8'), /m\.name\.startsWith\('pool-'\)/);
+  assert.match(readFileSync('src/scene/gl/shader-guard.ts', 'utf8'), /m\.name\.startsWith\('pool-'\)/);
 });
 
 test('the hull hugs the wall: the last row of every column lies on it, none runs up to the top of the figure', () => {

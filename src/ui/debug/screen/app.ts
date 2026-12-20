@@ -11,7 +11,7 @@ import { viewAt } from '../../deck/presenter-machine.ts';
 import { resolveLook } from '../../../looks/looks.ts';
 import { clock } from '../../../clock/frame.ts';
 import { renderStats } from '../../../clock/render-stats.ts';
-import { caughtCount, caughtList } from '../caught.ts';
+import { caughtCount, caughtList } from '../../../shared/caught.ts';
 
 export interface AppSnapshot {
   build: string; look: string;

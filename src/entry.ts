@@ -7,8 +7,8 @@
 import './boot/started.ts';
 import { appStylesReady } from './boot/styles.ts';
 import { plainPage } from './boot/plain-page.ts';
-import { isPreview } from './ui/debug/gate.ts';
-import { flagOn, flagValue, debugPage, auditPage } from './ui/debug/flags.ts';
+import { isPreview } from './shared/debug/gate.ts';
+import { flagOn, flagValue, debugPage, auditPage } from './shared/debug/flags.ts';
 
 /** False in the live site's build (VITE_CHANNEL=live, set by the Pages workflow for main): the bundler then drops every branch below that opens a debug tool, so the debug chunks are not built, not downloaded and not held offline.
  *  On the preview copy and in a local run it is true, and each tool still asks isPreview()/its flag's gate. tests/live-no-debug.test.ts holds this. */

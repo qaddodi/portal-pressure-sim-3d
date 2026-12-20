@@ -50,10 +50,9 @@ import { nextTask } from './clock/idle.ts';
 import { mountTrials } from './ui/trials/mount.tsx';
 import { mountA11y } from './ui/a11y/mount.ts';
 import { installCrashNet } from './boot/crash-net.ts';
-import { mountDebug } from './ui/debug/mount.ts';
-import { isPreview } from './ui/debug/gate.ts';
+import { isPreview } from './shared/debug/gate.ts';
 import { isNotesFrame } from './boot/started.ts';
-import { flagOn, inspectRequested } from './ui/debug/flags.ts';
+import { flagOn, inspectRequested } from './shared/debug/flags.ts';
 
 /** False in the live site's build (VITE_CHANNEL=live, set by the Pages workflow for main): the bundler then drops every branch below that opens a debug tool, so the debug chunks are not built, not downloaded and not held offline.
  *  On the preview copy and in a local run it is true, and each tool still asks isPreview()/its flag's gate. Only ?gl and ?perf (and the open-a-slide links) work on the live site. tests/live-no-debug.test.ts holds this. */
@@ -120,7 +119,8 @@ async function start() {
   if (DEBUG && inspectRequested()) void import('./ui/debug/inspect/panel.ts').then((m) => m.mountInspect());   // ?inspect, ?joins=debug: the inspector's panel (turn the figure, switch shaders, passes and layers live)
   if (flagOn('gl')) void import('./debug/gl-check.tsx').then((m) => m.mountGl());   // ?gl: every shader program, compiled on this device (WP10)
   if (DEBUG) {
-    void mountDebug();   // ?watch / ?debug / ?audit on the preview copy only (batch B14)
+    // ?watch / ?debug / ?audit on the preview copy only (batch B14): fetched, never in the boot entry (docs/layers.md)
+    if (isPreview()) void import('./ui/debug/mount.ts').then((m) => m.mountDebug());
     if (isPreview()) { mountTrials(); }   // ?trials: the Trials pane on its own (batch B12; the Tests card mounts the same pane)
   }
   if (notesFrame) return;   // (the frame keeps nothing and installs nothing: the notes page around it is the app's own page)

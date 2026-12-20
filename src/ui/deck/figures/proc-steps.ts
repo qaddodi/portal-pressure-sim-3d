@@ -9,7 +9,7 @@ import { blocksOf } from '../notes-model.ts';
 import { procPlanOf, specFor, stopOf, type ProcPlan } from '../procs-plan.ts';
 import type { PrintStep } from '../../charts/print-step.ts';
 import { stopsOf } from '../presenter-machine.ts';
-import { procOfStop } from '../../debug/audit/capture-proc.ts';
+import { procOfStop } from '../proc-of-stop.ts';
 import { showsFigure, type FigureAsk } from './blocks.ts';
 import { FIG_MAX, LABEL_MAX, figKey } from './group.ts';
 

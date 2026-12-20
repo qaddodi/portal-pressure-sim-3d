@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { feedbackHref, feedbackBase } from '../src/ui/shell/feedback.ts';
-import { shortReport, SHORT_MAX, MAILTO_MAX } from '../src/ui/debug/core/short.js';
+import { shortReport, SHORT_MAX, MAILTO_MAX } from '../src/ui/shell/feedback-short.js';
 
 const ctx = { build: 'PREVIEW · abc12345 · 0.1.0', device: 'UA', screen: '390 × 844 at 3×', view: 'https://x.test/p/?preset=csph#x=abc' };
 const body = (href: string) => decodeURIComponent(href.split('body=')[1]!);

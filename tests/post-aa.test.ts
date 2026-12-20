@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Vector2, type Material } from 'three';
 import { PostAA, aaMode, canvasBuffers, AA_FS, COPY_FS, MSAA_SAMPLES, type AaRenderer } from '../src/scene/post-aa.ts';
-import { installShaderGuard } from '../src/debug/shader-guard.ts';
+import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
 const gl = (w: number, h: number, maxSamples?: number): AaRenderer => ({ getDrawingBufferSize: (v: Vector2) => v.set(w, h), ...(maxSamples === undefined ? {} : { capabilities: { maxSamples } }) });

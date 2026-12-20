@@ -6,9 +6,9 @@ import { appSnapshot } from '../screen/app.ts';
 import { collectDom } from '../screen/raw.ts';
 import { buildScreen, screenText } from '../screen/build.ts';
 import { recorder } from '../watch/mount.ts';
-import { captureState, stateLink, baseOf, diffParams, type PacketState } from './state.ts';
+import { captureState, stateLink, baseOf, diffParams, type PacketState } from '../../shell/share-state.ts';
 import { presetBase, currentParams } from '../../action/params.ts';
-import { caughtCount } from '../caught.ts';
+import { caughtCount } from '../../../shared/caught.ts';
 import { recentFaults } from '../../../boot/crash-net.ts';
 import { useShell } from '../../shell/store.ts';
 import { figureSwitches } from '../../shell/figure-switch.ts';
@@ -16,7 +16,7 @@ import { useSettings } from '../../../state/settings.ts';
 import { readerList } from '../core/registry.js';
 import { buildInfo } from '../build-info.ts';
 import { intentLog } from '../../../scene/intent-log.ts';
-import { shaderFailures } from '../../../debug/shader-fail.ts';
+import { shaderFailures } from '../../../scene/gl/shader-fail.ts';
 
 /** The sliders: what was changed from the loaded patient's own settings (a difference, never the whole tree), or null for none or when no patient base is known. */
 export function paramsDelta(): Record<string, unknown> | null {
@@ -70,8 +70,11 @@ export async function packetNow({ note = '' }: { note?: string } = {}): Promise<
     text = `(the screen report failed: ${(e as Error)?.message ?? e})`;
     findings = [{ rule: 'screen-failed', what: 'The screen report could not be made', where: String((e as Error)?.message ?? e) }];
   }
-  // a program this device's driver refused is the first thing a bug packet says: the parts that wore it are drawn plain (src/debug/shader-guard.ts)
-  const refused = shaderFailures().map((f) => ({ rule: 'shader-failed', what: `A ${f.kind} shader was refused by this device's driver (${f.meshes} part${f.meshes === 1 ? '' : 's'} drawn plain)`, where: f.log.replace(/\s+/g, ' ').slice(0, 400), why: 'A GPU refuses a program no node test compiles; open ?gl for every program', owner: 'src/debug/shader-guard.ts', scope: 'gpu' }));
+  // a program this device's driver refused is the first thing a bug packet says: the parts that wore it are drawn plain (src/scene/gl/shader-guard.ts)
+  const refused = shaderFailures().map((f) => ({
+    rule: 'shader-failed', what: `A ${f.kind} shader was refused by this device's driver (${f.meshes} part${f.meshes === 1 ? '' : 's'} drawn plain)`,
+    where: f.log.replace(/\s+/g, ' ').slice(0, 400), why: 'A GPU refuses a program no node test compiles; open ?gl for every program', owner: 'src/scene/gl/shader-guard.ts', scope: 'gpu',
+  }));
   if (refused.length) findings = [...refused, ...(findings ?? [])];
   // the errors the page kept (handlers, timers, promises, a clock system, a boundary's catch: boot/crash-net.ts) go in the report as findings, so Send feedback carries them
   const faults = recentFaults().slice(-5).map((f) => ({ rule: 'uncaught-error', what: `${f.site}: ${f.message}`, where: f.stack }));

@@ -9,7 +9,7 @@ import { cel } from '../../scene/api.ts';
 import { spans } from '../../boot/spans.ts';
 import { bootDigest } from '../../boot/digest.ts';
 import { startBlockWatch } from '../../boot/longtasks.ts';
-import { shaderFailureLine } from '../../debug/shader-fail.ts';
+import { shaderFailureLine } from '../../scene/gl/shader-fail.ts';
 import { stainTimingLines } from '../../scene/lobule/stain-timing.ts';
 import { arrivalLines } from '../cards/arrival-timing.ts';
 import { chartSurfaceStats } from '../charts/gl.ts';
@@ -77,7 +77,7 @@ export function mountPerf(): void {
   const box = document.createElement('div');
   box.style.cssText = 'position:fixed;left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top,0px) + 4px);z-index:var(--z-perf);max-width:min(560px,calc(100vw - 16px));margin:0 auto;padding:4px 8px;border-radius:10px;background:rgba(0,0,0,.78);color:#fff;font:11px/1.35 ui-monospace,Menlo,monospace;pointer-events:auto';
   const strip = document.createElement('div'); strip.style.cssText = 'white-space:nowrap;overflow:hidden;text-overflow:ellipsis';
-  // a red pill when the device's driver refused a shader (src/debug/shader-guard.ts): a broken program looks plain and says so, it is not just missing
+  // a red pill when the device's driver refused a shader (src/scene/gl/shader-guard.ts): a broken program looks plain and says so, it is not just missing
   const pill = document.createElement('div');
   pill.style.cssText = 'display:none;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:#d32f2f;color:#fff;font-weight:700;width:fit-content';
   const pre = document.createElement('div'); pre.style.cssText = 'display:none;white-space:pre-wrap;max-height:min(40vh,320px);overflow:auto;margin-top:4px;-webkit-overflow-scrolling:touch';

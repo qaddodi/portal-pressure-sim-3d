@@ -162,6 +162,16 @@ export const RULES = {
     applies: (p) => under(p, 'src/scene'),
     visit: (n, text, path) => /^src\/ui(\/|$)/.test(importTarget(path, importedFrom(n))),
   },
+  /** Debug code stays out of the build's own chunks (20 Dec 2026, docs/layers.md): outside src/debug and src/ui/debug a file names them only by a dynamic `import()` (a chunk fetched on a flag
+   *  or a tap) or `import type`; what the app runs on every page lives elsewhere (scene/gl, shared/debug, shared/caught.ts). Strict; tests/boot-entry.test.ts checks the boot entry too. */
+  'debug-import': {
+    applies: (p) => under(p, 'src') && !under(p, 'src/debug', 'src/ui/debug') && !vendored(p),
+    visit: (n, text, path) => {
+      if (n.type === 'ImportExpression' || n.importKind === 'type' || n.exportKind === 'type') return false;
+      if (n.type === 'ImportDeclaration' && n.specifiers?.length && n.specifiers.every((s) => s.importKind === 'type')) return false;
+      return /^src\/(ui\/)?debug(\/|$)/.test(importTarget(path, importedFrom(n)));
+    },
+  },
   /** src/shared is below the scene and the screen: it imports from neither (strict). */
   'shared-imports-up': {
     applies: (p) => under(p, 'src/shared'),
