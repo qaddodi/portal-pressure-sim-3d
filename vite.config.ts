@@ -10,6 +10,7 @@ import { appCssTags, appCssOrder } from './scripts/app-css.mjs';
 import { withCredit } from './scripts/credit.mjs';
 import { chartCodeSig } from './scripts/chart-code-sig.mjs';
 import { glslComments } from './scripts/glsl-comments.mjs';
+import { factFields } from './scripts/fact-fields.mjs';
 
 /** The built page's Content-Security-Policy (scripts/csp.mjs). Build only: the dev server's own inline scripts would be refused. */
 function csp(): Plugin {
@@ -70,13 +71,13 @@ export default defineConfig({
   base: './',
   // (the signature of the code the baked chart numbers are made by: ui/charts/baked/key.ts, scripts/chart-code-sig.mjs)
   define: { __CHART_CODE_SIG__: JSON.stringify(chartCodeSig()) },
-  plugins: [glslComments(), react(), credit(), glModules(), appPreload(), csp()],
+  plugins: [glslComments(), factFields(), react(), credit(), glModules(), appPreload(), csp()],
   // the 2D stylesheets' `:not([hidden])` also means "not faded off" here (scripts/fade-hidden.mjs; Plan 42)
   // (dkInTwins: the .dk-in twin of every 2D rule that names the card's direct child; on since Mohammad's review of the captures, 27 Nov: scripts/dk-in-twins.mjs)
   // (viewportUnits: every vh, vw and vmin is built as the registered px length --u-*, so a card laid out under CSS zoom is the resting card, scripts/viewport-units.mjs)
   // (reduceMirror, last so the twins are mirrored too: under Reduce Motion each rule's transition keeps its own fades and drops its motion, scripts/reduce-mirror.mjs)
   css: { postcss: { plugins: [viewportUnits(), fadeHidden(), dkInTwins(), reduceMirror()] } },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [factFields()] },
   build: {
     // (hidden source maps, 13 Dec 2026: a map is written beside each chunk and the chunk does not name it, so no browser fetches it; a tester's stack trace is read against it. The offline worker does not hold it: scripts/pwa.mjs listFiles. hash-data.mjs moves its columns when it rewrites a data file's name)
     target: 'es2022', sourcemap: 'hidden', chunkSizeWarningLimit: 700,
