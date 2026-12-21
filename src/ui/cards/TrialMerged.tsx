@@ -29,7 +29,7 @@ export function TrialFit({ fit }: { fit: Fit | null }) {
   if (!w) return null;
   return (
     <p className="pz-tm-fit" data-verdict={fit!.verdict}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="9.5" />
         <path d={fit!.verdict === 'no' ? 'M9 9l6 6M15 9l-6 6' : 'M8 12.4l2.6 2.6L16 9.4'} />
       </svg>
