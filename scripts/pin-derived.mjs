@@ -51,6 +51,7 @@ export const NOT_PIN_DERIVED = {
   'gen-sewn-courses.mjs': 'organ and vessel geometry, not the engine',
   'gen-shunt-courses.mjs': 'organ and vessel geometry, not the engine',
   'gen-slide-counts.mjs': 'counts the decks, never runs the model',
+  'gen-search-slides.mjs': 'the slide titles Search finds, read from the decks, never runs the model',
   'gen-theme.mjs': 'the look table, not the engine',
 };
 

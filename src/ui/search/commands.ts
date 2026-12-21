@@ -26,7 +26,7 @@ import { shareView, notes } from '../talk/library.ts';
 import { HISTORIES } from '../histories/index.generated.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { talkOn } from '../../state/deck.ts';
-export interface Extra extends Command { wired: boolean }
+export interface Extra extends Command { wired: boolean; deck?: string }
 
 const DAYS: Record<string, number> = { '+1 week': 7, '+1 month': 30, '+6 months': 180, '+1 year': 365 };
 const FEATURE_OF: Record<string, FeatureId> = { 'Undo the last change': 'undo', 'Compare from here': 'compare', Tests: 'tests', 'Doppler of the portal vein': 'tests', Endoscopy: 'tests' };
@@ -67,7 +67,7 @@ export function work(group: string, title: string): ((n: number | null) => void)
 }
 
 /** Every command the search offers, with the work behind it where there is some. Rebuilt on open (cheap: a few hundred rows). */
-export function buildCommands(start: (deckId: string) => void): Extra[] {
+export function buildCommands(start: (deckId: string, at?: number, slideId?: string | null) => void, slides: readonly (readonly [string, string, string, string])[] = []): Extra[] {
   const out: Extra[] = [];
   const add = (group: string, title: string, run: ((n: number | null) => void) | null, kw: string, num: string | null, hint: string, feat?: FeatureId) => {
     out.push({ group, title, kw: norm(`${title} ${kw}`), num, hint, wired: isWiredCommand(group, title), run: run ?? (() => { if (feat) runFeature(feat, title); else useShell.getState().say(notYet(title)); }) });
@@ -96,7 +96,20 @@ export function buildCommands(start: (deckId: string) => void): Extra[] {
   add('App', 'Complete Book: All talks', () => notes('book'), 'book print notes magazine pdf all talks', null, '');
   add('View', 'Over time', null, 'chart graph timeline record story days history', null, '', 'chart');   // (the Chart's one control: runFeature)
   for (const p of UI.presets) add('Patient', p.label, () => { void loadPatient(p.id); }, `scenario preset ${p.group}`, null, '');
-  for (const d of UI.decks) if (d.id in PLAYABLE) add('Present', d.short, () => start(d.id), `${d.title} ${d.summary} present presentation deck talk slides`, null, '');
+  for (const d of UI.decks) {
+    if (!(d.id in PLAYABLE)) continue;
+    add('Present', d.short, () => start(d.id), `${d.title} ${d.summary} present presentation deck talk slides`, null, '');
+    out[out.length - 1]!.deck = d.id;
+  }
+  // the clock's jump by any amount ("+3 months"): found by a time, never by words (match.ts parse)
+  out.push({ group: 'Time', title: 'Move ahead', kw: '', num: 'days', hint: '', wired: true, time: true, run: (n) => { if (n) jump(n); } });
+  // every slide by its title (slides.generated.ts, read when Search opens): Enter opens its talk there
+  const at = new Map<string, number>();
+  for (const [deck, id, kicker, title] of slides) {
+    if (!(deck in PLAYABLE)) continue;
+    const n = (at.get(deck) ?? 0) + 1; at.set(deck, n);
+    out.push({ group: 'Present', title, kw: norm(`${title} ${kicker}`), num: null, hint: '', wired: true, deck, slide: { deck, id, at: n, kicker }, run: () => start(deck, n, id) });
+  }
   return out;
 }
 export { LENS_IDS };

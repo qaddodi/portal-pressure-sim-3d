@@ -14,29 +14,43 @@ const VESSELS: readonly [string, string][] = [['PV_TRUNK', 'portal vein'], ['SV_
 const REMOVE: readonly [string, string][] = [['warren', 'distal splenorenal shunt (DSRS)'], ['pc-es', 'portocaval shunt'], ['mesocaval', 'mesocaval shunt'], ['rex', 'Meso-Rex bypass']];
 const proc = (id: string) => procedures().find((p) => p.id === id)!;
 
+/** The one table of what a typed number may be, in the unit the search reads it in: [lowest, highest, used when none is typed]. The words before Enter read it too (search/say.ts). */
+export const RANGES: Readonly<Record<string, readonly [number, number, number]>> = {
+  TIPS: [6, 12, 8], DIPS: [6, 12, 8], Cirrhosis: [0, 100, 60], 'Serum albumin': [1.5, 5, 3], 'Right-heart contractility': [15, 160, 50], 'Tricuspid regurgitation': [0, 100, 80],
+  Pregnancy: [0, 40, 24], 'Splanchnic arteriolar tone': [40, 250, 60], Narrow: [0, 95, 70], Clot: [0, 100, 100], Paracentesis: [1, 10, 5],
+};
+/** The range a command's number falls in ("Narrow the portal vein" reads Narrow's), or null when it takes none. */
+export const rangeOf = (title: string): readonly [number, number, number] | null => RANGES[title] ?? RANGES[title.split(' ')[0]!] ?? null;
+/** The number a command will use: the typed one held to its range, or its own when none is typed. */
+export const sized = (title: string, n: number | null): number => { const r = rangeOf(title)!; return clamp(n ?? r[2], r[0], r[1]); };
+
 /** Every Change and Treat command, by group and title, with its work and (for a take-down) whether it is offered now. */
 function table(env: Env): Map<string, { work: Work; when: (p: ReturnType<typeof currentParams>) => boolean }> {
   const t = new Map<string, { work: Work; when: (p: ReturnType<typeof currentParams>) => boolean }>();
   const add = (group: string, title: string, work: Work, when: (p: ReturnType<typeof currentParams>) => boolean = () => true) => { t.set(`${group}/${title}`, { work, when }); };
-  add('Change', 'Cirrhosis', (n) => { updateParams((p) => { p.cirrhosis = clamp((n ?? 60) / 100, 0, 1); return p; }, { label: 'Cirrhosis' }); });
-  add('Treat', 'TIPS', (n) => { updateParams({ tips: { on: true, d: clamp(n ?? 8, 6, 12) } }, { label: 'TIPS' }); });
+  add('Change', 'Cirrhosis', (n) => { updateParams((p) => { p.cirrhosis = sized('Cirrhosis', n) / 100; return p; }, { label: 'Cirrhosis' }); });
+  add('Treat', 'TIPS', (n) => { updateParams({ tips: { on: true, d: sized('TIPS', n) } }, { label: 'TIPS' }); });
   add('Treat', 'Remove TIPS', () => { updateParams({ tips: { on: false } }, { label: 'Remove TIPS' }); }, (P) => !!P?.tips?.on);
-  add('Treat', 'DIPS', (n) => { updateParams({ dips: { on: true, d: clamp(n ?? 8, 6, 12) } }, { label: 'DIPS' }); });
+  add('Treat', 'DIPS', (n) => { updateParams({ dips: { on: true, d: sized('DIPS', n) } }, { label: 'DIPS' }); });
   add('Treat', 'Remove DIPS', () => { updateParams({ dips: { on: false } }, { label: 'Remove DIPS' }); }, (P) => !!P?.dips?.on);
-  add('Change', 'Serum albumin', (n) => { updateParams({ albumin: clamp(n ?? 3, 1.5, 5) }, { label: 'Serum albumin' }); });
-  add('Change', 'Right-heart contractility', (n) => { updateParams({ contractility: clamp((n ?? 50) / 100, 0.15, 1.6) }, { label: 'Contractility' }); });
-  add('Change', 'Tricuspid regurgitation', (n) => { updateParams({ tr: clamp((n ?? 80) / 100, 0, 1) }, { label: 'TR' }); });
-  add('Change', 'Pregnancy', (n) => { updateParams({ gestation: clamp(Math.round(n ?? 24), 0, 40) }, { label: 'Pregnancy' }); });
-  add('Change', 'Splanchnic arteriolar tone', (n) => { updateParams({ splanchnicTone: clamp((n ?? 60) / 100, 0.4, 2.5) }, { label: 'Splanchnic tone' }); });
+  add('Change', 'Serum albumin', (n) => { updateParams({ albumin: sized('Serum albumin', n) }, { label: 'Serum albumin' }); });
+  add('Change', 'Right-heart contractility', (n) => { updateParams({ contractility: sized('Right-heart contractility', n) / 100 }, { label: 'Contractility' }); });
+  add('Change', 'Tricuspid regurgitation', (n) => { updateParams({ tr: sized('Tricuspid regurgitation', n) / 100 }, { label: 'TR' }); });
+  add('Change', 'Pregnancy', (n) => { updateParams({ gestation: Math.round(sized('Pregnancy', n)) }, { label: 'Pregnancy' }); });
+  add('Change', 'Splanchnic arteriolar tone', (n) => { updateParams({ splanchnicTone: sized('Splanchnic arteriolar tone', n) / 100 }, { label: 'Splanchnic tone' }); });
   for (const [id, name] of VESSELS) {
-    add('Change', `Narrow the ${name}`, (n) => { updateParams((p) => { const v = clamp((n ?? 70) / 100, 0, 0.95); if (v <= 0) delete p.stenosis[id]; else p.stenosis[id] = v; return p; }, { label: `${name} stenosis` }); });
-    add('Change', `Clot the ${name}`, (n) => { updateParams((p) => { const v = clamp((n ?? 100) / 100, 0, 1); if (v <= 0) delete p.thrombus[id]; else p.thrombus[id] = v; return p; }, { label: `${name} thrombus` }); });
+    add('Change', `Narrow the ${name}`, (n) => {
+      updateParams((p) => { const v = sized('Narrow', n) / 100; if (v <= 0) delete p.stenosis[id]; else p.stenosis[id] = v; return p; }, { label: `${name} stenosis` });
+    });
+    add('Change', `Clot the ${name}`, (n) => {
+      updateParams((p) => { const v = sized('Clot', n) / 100; if (v <= 0) delete p.thrombus[id]; else p.thrombus[id] = v; return p; }, { label: `${name} thrombus` });
+    });
   }
   for (const k of Object.keys(DRUGS) as (keyof typeof DRUGS)[]) add('Treat', DRUGS[k].label, () => { updateParams((p) => { p.drugs[k] = !p.drugs[k]; return p; }, { label: DRUGS[k].label }); });
   add('Treat', 'Diuretics', () => { updateParams((p) => { p.diuretics = !p.diuretics; return p; }, { label: 'Diuretics' }); });
   add('Treat', 'Anticoagulation', () => { updateParams((p) => { p.anticoag = !p.anticoag; return p; }, { label: 'Anticoagulation' }); });
   add('Treat', proc('band').label, () => { proc('band').run(env); });
-  add('Treat', 'Paracentesis', (n) => { env.action({ kind: 'paracentesis', mL: clamp(n ?? 5, 1, 10) * 1000, albumin: true }); });
+  add('Treat', 'Paracentesis', (n) => { env.action({ kind: 'paracentesis', mL: sized('Paracentesis', n) * 1000, albumin: true }); });
   add('Treat', '1 L crystalloid', () => { giveFluid(env, 'crystalloid'); });
   add('Treat', '1 unit PRBC', () => { giveFluid(env, 'prbc'); });
   add('Treat', 'BRTO', () => { updateParams((p) => { p.occluded.C5 = true; return p; }, { label: 'BRTO' }); });

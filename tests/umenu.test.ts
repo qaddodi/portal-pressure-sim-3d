@@ -24,6 +24,14 @@ test('fold and the search match as the menu does', () => {
   assert.deepEqual(wordsOf('  A  b '), ['a', 'b']);
 });
 
+test('the menu forgives a typo and spells out an abbreviation, as Search does (21 Dec, docs/approved/search.md)', () => {
+  const rows = [{ k: 't', find: fold('TIPS'), more: '' }, { k: 'p', find: fold('Portal vein thrombosis'), more: '' }, { k: 'c', find: fold('Carvedilol'), more: '' }];
+  assert.deepEqual([...filterRows(rows, 'tisp')].map((r) => r.k), ['t']);
+  assert.deepEqual([...filterRows(rows, 'carvedilo')].map((r) => r.k), ['c']);
+  assert.deepEqual([...filterRows(rows, 'pvt')].map((r) => r.k), ['p']);
+  assert.deepEqual([...filterRows(rows, 'xyzzy')].map((r) => r.k), []);
+});
+
 test('the "nothing here" note counts the other tab, as its words say', () => {
   assert.deepEqual(emptyNote('present', 0, 2, 'x'), { show: true, text: 'No presentation matches.', other: '2 patients match' });
   assert.equal(emptyNote('patients', 0, 1, 'x').other, '1 presentation matches');

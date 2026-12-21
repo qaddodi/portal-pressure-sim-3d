@@ -404,6 +404,34 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 .pal-t { font-size: var(--t-body); font-weight: 500; }
 .pal-t b { color: var(--accent-ink); font-weight: 600; }
 .pal-h { grid-column: 2; font-size: var(--t-cap); color: var(--text-3); }
+/* Answer first (owner's pick B, 21 Dec; docs/approved/search.md): the top row says what Enter does, larger; each kind is named once, a hairline over its first row; small words at the right. */
+.pal-list.glides .pal-item { grid-template-columns: 72px minmax(0, 1fr) auto; }
+.pal-list.glides .pal-item[data-row="best"] { grid-template-columns: minmax(0, 1fr) auto; padding: 12px 16px; margin-bottom: 4px; }
+.pal-item[data-row="best"] .pal-t { grid-column: 1; font-size: var(--t-val); font-weight: 600; }
+.pal-item[data-row="best"] .pal-h { grid-column: 1 / -1; font-size: var(--t-lab); color: var(--text-2); }
+.pal-k { grid-column: 1 / -1; font-size: var(--t-cap); font-weight: 600; color: var(--text-3); }
+.pal-enter { grid-column: 2; grid-row: 2; align-self: center; justify-self: end; }
+.pal-item[data-head] { margin-top: 8px; }
+.pal-item[data-head]::after { content: ""; position: absolute; left: 12px; right: 12px; top: -4px; height: 1px; background: var(--hairline); }
+.pal-item .pal-h { grid-column: 2 / -1; }
+.pal-t strong { font-weight: 600; }
+.pal-m { grid-column: 3; grid-row: 1; align-self: baseline; font-size: var(--t-cap); color: var(--text-3); white-space: nowrap; }
+.pal-note { padding: 8px 12px 4px; font-size: var(--t-lab); color: var(--text-2); line-height: 1.45; }
+.pal-note b { font-weight: 600; color: var(--text); }
+/* the pane beside the list on a wide screen: what the chosen row is and what Enter does */
+.pal-side { display: flex; flex-direction: column; gap: 12px; padding: 16px 24px; border-left: 1px solid var(--hairline); min-height: 0; overflow: hidden; font-size: var(--t-lab); color: var(--text-2); }
+.pal-sk { font-size: var(--t-cap); font-weight: 600; color: var(--text-3); }
+.pal-sn { font-size: var(--t-big); font-weight: 600; color: var(--text); line-height: 1.15; }
+.pal-sp { margin: 0; font-size: var(--t-body); line-height: 1.45; color: var(--text-2); }
+.pal-sh { margin: 0; font-size: var(--t-cap); line-height: 1.45; color: var(--text-3); }
+.pal-slide { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; border-radius: var(--r-inner); background: var(--surface-2); }
+.pal-st { font-size: var(--t-val); font-weight: 600; color: var(--text); line-height: 1.25; }
+.pal-sizes { display: flex; flex-direction: column; gap: 4px; }
+.pal-sv { display: flex; align-items: center; gap: 8px; }
+.pal-su { font-size: var(--t-cap); color: var(--text-3); }
+.pal-kv { display: grid; grid-template-columns: auto 1fr; gap: 4px 16px; margin: 0; }
+.pal-kv dt { color: var(--text-3); }
+.pal-kv dd { margin: 0; text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
 .pal-empty { display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; color: var(--text-3); font-size: var(--t-lab); line-height: 1.45; }
 .pal-empty b { color: var(--text-2); font-weight: 600; }
 /* The list fades into the card at its foot while it scrolls on, and the key hints sit under it (a touch screen has no keys: hidden there). */

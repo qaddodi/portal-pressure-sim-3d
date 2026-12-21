@@ -38,4 +38,11 @@
 .sf-layer > .sf-dialog.pal { display: flex; flex-direction: column; }
 .sf-dialog.pal > :is(.pal-top, .pal-foot) { flex: none; }
 .sf-dialog.pal > .pal-list { flex: 0 1 auto; min-height: 0; }
+/* a wide screen: the list and, beside it, the pane that says what Enter does (search/SearchSheet.tsx Side); the field and the key hints run across both */
+.sf-layer > .sf-dialog.pal.pal-wide { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 340px); grid-template-rows: auto minmax(0, 1fr) auto; width: min(1000px, 100%); }
+.sf-dialog.pal-wide > :is(.pal-top, .pal-foot) { grid-column: 1 / -1; }
+.sf-dialog.pal-wide > .pal-top { grid-row: 1; }
+.sf-dialog.pal-wide > .pal-list { grid-row: 2; grid-column: 1; max-height: min(64svh, 560px); }
+.sf-dialog.pal-wide > .pal-side { grid-row: 2; grid-column: 2; }
+.sf-dialog.pal-wide > .pal-foot { grid-row: 3; }
 }

@@ -4,6 +4,7 @@ import { NOT_MEASURABLE, PSG, hvpgBesideStent, psgRate } from '../../engine/hv-f
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { spanRate } from '../charts/profile/layout.generated.js';
 import { fmt } from '../tests/kit/num.js';
+import { expand, nearWord, norm } from '../search/words.ts';
 
 /** menu.js GROUP_WHERE: the words beside a patient group's name. */
 export const GROUP_WHERE: Record<string, string> = {
@@ -22,8 +23,19 @@ export function filterRows<T extends Findable>(rows: T[], query: string): Set<T>
   const words = wordsOf(query);
   if (!words.length) return new Set(rows);
   const deep = !rows.some((r) => matches(r.find, words));
-  return new Set(rows.filter((r) => matches(r.find + (deep ? ' ' + r.more : ''), words)));
+  const got = rows.filter((r) => matches(r.find + (deep ? ' ' + r.more : ''), words));
+  if (got.length) return new Set(got);
+  // (nothing as typed: an abbreviation spelled out, then a forgiven typo, by Search's own rule: search/words.ts)
+  const x = expand(query.trim().split(/\s+/).map(norm).flatMap((w) => w.split(' ')).filter(Boolean))?.map(fold);
+  if (x) { const byName = rows.filter((r) => matches(r.find, x)); if (byName.length) return new Set(byName); }
+  return new Set(rows.filter((r) => words.every((w) => r.find.includes(w) || nearIn(w, r.find))));
 }
+/** A typo of `w` somewhere in a folded name (one edit, two from seven letters, words of four letters or more). */
+const nearIn = (w: string, hay: string): boolean => {
+  if (w.length < 4) return false;
+  for (let i = 0; i + w.length - 1 <= hay.length; i++) for (const n of [w.length - 1, w.length, w.length + 1]) if (nearWord(w, hay.slice(i, i + n))) return true;
+  return false;
+};
 
 /** menu.js stepping with the arrow keys over the visible rows: the next index, or -1 for "back to the search field". */
 export const stepRow = (i: number, dir: 1 | -1, n: number): number => (dir === -1 && i === 0 ? -1 : Math.max(0, Math.min(n - 1, i + dir)));
