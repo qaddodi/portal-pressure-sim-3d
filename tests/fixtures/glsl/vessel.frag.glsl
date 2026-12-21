@@ -572,19 +572,36 @@ vec4 lensOf(sampler2D grad, sampler2D lanes, float mode, vec3 pal[5], float acro
 
 // A free end in the Circuit is round: the pixels outside a half circle of the tube's own radius at the end are carved away (the tube is the lumen plus its line, so the ink runs round the cap).
 // Exact at any ring spacing, which a geometry dome is not (a tube has a ring every 1/24 of a scene unit, about a radius).
+float capInkW(out float wpc) {   // the line's width at a free end, as the vertex stage's is (the same clamp, at the axis's depth)
+  wpc = vCen.z * 2.0 / (res.y * projY) * vU;
+  float rCss = vR / max(wpc, 1e-6), art = 0.5 * (1.0 - lensUse) * smoothstep(0.15, 1.6, rCss);
+  float w = clamp(0.3 * rCss, 1.6, 3.0) * (1.0 + art);
+  return min(3.0, w) * mix(1.0, 1.1, circT) * wpc * inkOn;
+}
 bool capCarved(float across) {
   float k = smoothstep(0.7, 1.0, circT);
   if (k <= 0.0 || circCap.x + circCap.y < 0.5) return false;
+  if ((circCap.x > 0.5 && vUv.x < 1.0e-5) || (circCap.y > 0.5 && vUv.x > 0.99999)) return true;   // (the dome past the end is not drawn: the end is carved round on the tube itself)
   float dd = 1e9;
   if (circCap.x > 0.5) dd = vUv.x * len * vU;
   if (circCap.y > 0.5) dd = min(dd, (1.0 - vUv.x) * len * vU);
-  float wpc = vCen.z * 2.0 / (res.y * projY) * vU;   // (the axis's depth, the one the vertex stage built the line from)
-  float rCss = vR / max(wpc, 1e-6);   // CSS px, as the vertex stage's line is (the same clamp)
-  float ink = min(3.0, clamp(0.3 * rCss, 1.6, 3.0) * (1.0 + 0.5 * (1.0 - lensUse) * smoothstep(0.15, 1.6, rCss))) * mix(1.0, 1.1, circT) * wpc * inkOn;
+  float wpc, ink = capInkW(wpc);
   float R = (vR + ink) * k, a = dd + ink * k;
   if (a >= R) return false;
   float q = 1.0 - a / R;
   return across * across + q * q > 1.0;
+}
+float capInk(float across) {   // the line that runs round the carved end
+  float k = smoothstep(0.7, 1.0, circT);
+  if (k <= 0.0 || circCap.x + circCap.y < 0.5) return 0.0;
+  float dd = 1e9;
+  if (circCap.x > 0.5) dd = vUv.x * len * vU;
+  if (circCap.y > 0.5) dd = min(dd, (1.0 - vUv.x) * len * vU);
+  float wpc, ink = capInkW(wpc);
+  float R = vR + ink, a = dd + ink;
+  if (a >= R) return 0.0;
+  float q = 1.0 - a / R, d = (sqrt(across * across + q * q) * R - vR) / max(wpc, 1e-6) * dpr;
+  return smoothstep(-0.5, 0.5, d) * k;
 }
 // the running stitch at a sewn end: the thread's coverage (x) and its halo's (y) at the distance sl in from the end and the place aa across (one rule for the tube's marks and a welded end's suture)
 // the one thread profile, every stitch and every tie (figure units from the thread's axis): the pale core, and the dark edge around it
@@ -890,6 +907,7 @@ void main() {
   // (the same alpha as the body), is not drawn on a joined end's last stretch (a smooth join buries the cut) and is the look's casing ink taken most of the way to a deep tone of the vessel's own colour (never black, never white).
   float endK = vHi > 0.001 || nbrOn > 0.5 ? 1.0 : buryK(vUv.x * len * vU, (1.0 - vUv.x) * len * vU);
   float inkT = smoothstep(rDevAx - 0.5, rDevAx + 0.5, dLat) * endK * inkOn;
+  inkT = max(inkT, capInk(across));
 #ifdef VDBG
   if (dbgInk < 0.5) inkT = 0.0;
 #endif

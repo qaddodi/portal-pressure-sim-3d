@@ -8,7 +8,7 @@ import { Group, Vector3, type Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
-import { decodeSkins, encodeSkins } from '../src/scene/vessels/skin/baked.ts';
+import { decodeSkins, encodeSkins, type BakedSkins } from '../src/scene/vessels/skin/baked.ts';
 import { ringOf } from '../src/scene/vessels/skin/skin-set.ts';
 import { SKIN_CIRC_IN, SKIN_CIRC_SPAN, SKIN_CUT_C_NONE, SKIN_HIDDEN } from '../src/scene/vessels/skin/types.ts';
 import { SKIN_FS, SKIN_VS } from '../src/scene/vessels/skin/shaders.ts';
@@ -142,13 +142,23 @@ function setOf(scene: CelScene, baked?: CircuitSkinDeps['baked']): { set: Circui
   });
   return { set, made, ends };
 }
+let first: BakedSkins | undefined;
+/** The map's skins, built live once for the file and laid into every other test's set as they are (a build is most of a minute). */
+function once(): BakedSkins {
+  if (first) return first;
+  const scene = new CelScene({ joins: 'old' });
+  try { const { set } = setOf(scene); set.build(); return (first = set.bake()); } finally { scene.dispose(); }
+}
 
 test('a build welds the eighteen skins with no fall back and no growing arm dropped: each skin starts on its arms\' own ring vertices, the tubes take their second cut, a clear puts them back', () => {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
-    const { set, made, ends } = setOf(scene);
+    // (given a file for another figure, which it does not lay in)
+    const { set, made, ends } = setOf(scene, () => ({ digest: 'circuit/other', skins: [] }) as unknown as BakedSkins);   // lint-ok unsafe-cast: a file of no skins
     set.build();
+    assert.equal(set.source, 'live');
+    first = set.bake();
     assert.deepEqual([...set.nodes].sort(), [...BUILT].sort());
     assert.deepEqual(set.fellBack, [], 'nothing falls back on the map');
     assert.deepEqual([...set.dropped].sort(), DROPPED, 'the growing arms that keep their lines, named');
@@ -199,7 +209,7 @@ test('the hepatic arteries stop at the tips of the bed\'s lanes and never cross 
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
-    const { set } = setOf(scene); set.build();
+    const { set } = setOf(scene, once); set.build();
     for (const n of ['SIN_R', 'SIN_L']) assert.ok(!set.nodes.includes(n), `${n} has no skin`);
     assert.deepEqual(set.fellBack, [], 'a node the map does not find is no fall back of the build');
     assert.deepEqual([...set.dropped].sort(), DROPPED);
@@ -210,7 +220,7 @@ test('every skin of the map is STATIC (no growth morph), whole in the full shape
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
-    const { set } = setOf(scene); set.build();
+    const { set } = setOf(scene, once); set.build();
     const plains = set.nodes.map((n) => set.plainOf(n)).filter((m): m is SkinMesh => !!m);
     for (const n of set.nodes) {
       const m = set.skinOf(n)!;
@@ -240,7 +250,7 @@ function recorded(scene: CelScene): { set: CircuitSkinSet; draws: Map<string, { 
   const set = new CircuitSkinSet({
     vessel: (id) => scene.vesselObject(id),
     make: (mesh) => { const rec = { weld: [] as [number, number][], pres: [] as number[][], plain: mesh.junction.node.endsWith('~plain') }; draws.set(mesh.junction.node, rec); return { mesh, object: new Group(), setArm() {}, setArc() {}, setPres(i: number, p: number) { (rec.pres[i] ??= []).push(p); }, setWeld(m: number, w: number) { rec.weld.push([m, w]); }, setArmCopy() {}, setTransparent() {}, dispose() {} } as never; },
-    add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {},
+    add: (o: Object3D) => parent.add(o), remove: (o: Object3D) => parent.remove(o), warn: () => {}, baked: once,
   });
   set.build();
   return { set, draws };
@@ -316,7 +326,7 @@ test('a growing arm\'s seam ring is a ring of the SEWN tube: its map end is sunk
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
-    const { set } = setOf(scene); set.build();
+    const { set } = setOf(scene, once); set.build();
     let n = 0;
     for (const node of set.nodes) set.skinOf(node)!.cuts.forEach((cut, i) => {
       const arm = set.skinOf(node)!.junction.arms[i]!;
@@ -346,7 +356,7 @@ test('two skins on one vessel never cross: PV_TRUNK_1 keeps a piece of tube betw
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
-    const { set } = setOf(scene); set.build();
+    const { set } = setOf(scene, once); set.build();
     const c = set.cutOf('PV_TRUNK_1');
     assert.ok(c[0] >= 0 && c[1] <= 1 && c[1] - c[0] > 0, `PV_TRUNK_1 is cut at ${c[0]} and ${c[1]}`);
     assert.notDeepEqual([...c], [...SKIN_HIDDEN], 'on the map the two nodes are far enough apart to stay two skins');
@@ -357,21 +367,15 @@ test('the baked file: a round trip, the digest of the map\'s own rings, and a bu
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
-    const live = setOf(scene); live.set.build();
-    const made = live.set.bake();
+    const made = once();
     assert.ok(made.digest.startsWith('circuit/'), 'a Circuit file is never taken for the Anatomy\'s');
     assert.equal(made.skins.length, 18);
     const bin = encodeSkins(made), back = decodeSkins(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength) as ArrayBuffer)!;
     assert.ok(back && back.digest === made.digest);
-    assert.equal(live.set.source, 'live');
     const baked = setOf(scene, () => back); baked.set.build();
     assert.equal(baked.set.source, 'baked', 'the first change to the Circuit meshes nothing on the page (a mesh is a stall; the file is for this figure)');
-    assert.deepEqual(baked.set.nodes, live.set.nodes);
+    assert.deepEqual([...baked.set.nodes].sort(), [...BUILT].sort());
     for (const n of baked.set.nodes) assert.ok(back.skins.some((b) => b.mesh === baked.set.skinOf(n)), `${n}: the skin drawn is the baked mesh itself`);
-    // a file for another figure is not laid in
-    const other = setOf(scene, () => ({ ...back, digest: 'circuit/other' })); other.set.build();
-    assert.equal(other.set.source, 'live');
-    for (const n of other.set.nodes) assert.ok(!back.skins.some((b) => b.mesh === other.set.skinOf(n)), `${n}: built live`);
   } finally { scene.dispose(); setSmoothJoins(was); }
 });
 
