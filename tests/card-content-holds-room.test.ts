@@ -6,8 +6,15 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { tapWords, TAP_RESERVE } from '../src/ui/tests/abdomen/model.ts';
+import { measuredWhyOf, type Measured } from '../src/ui/cards/sizing.ts';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+
+/** Why a words card with this measure is not let in, as the layer asks it (sizing.ts). */
+const whyNot = (m: Partial<Measured>, settleLeft = 0): string[] => {
+  const at = { h: 120, open: 0, sig: 's', f: true, ...m };
+  return measuredWhyOf([{ slot: 'words', h: at.h, at }], { sig: 's', settleLeft, docked: false });
+};
 
 test('the paracentesis lines are in the figure before any litre goes, and hold the longest words they can take', () => {
   const pane = read('src/ui/tests/abdomen/AbdomenPane.tsx');
@@ -32,7 +39,7 @@ test('the procedure row stands from the slide\'s own plan, never only from the s
 test('a card is let in only on a height measured with the fonts in, and the fonts arriving re-measure it (a fallback-font measure grew the card after it landed)', () => {
   const layer = read('src/ui/cards/CardLayer.tsx'), frame = read('src/ui/cards/CardFrame.tsx');
   assert.match(layer, /const sig = sigRef\.current, f = el \? cardFontsLoaded\(\[el\]\) : fontsLoaded\(\)/);
-  assert.match(layer, /\?\.f !== false/, 'the gate (`measured`) must require a measure taken with the fonts in');
+  assert.deepEqual(whyNot({ f: false }), ['words card measured while a font was loading'], 'the gate (`measured`) must require a measure taken with the fonts in');
   assert.match(frame, /document\.fonts\.ready\.then\(\(\) => \{ if \(alive\) report\(!now\.current\.live\)/);
 });
 
@@ -68,7 +75,7 @@ test('a card is let in only once its measured height has stood still, so a late 
   assert.match(read('src/ui/cards/arrival.ts'), /SETTLE_MS = 120/);
   assert.match(layer, /NET_MS/);
   assert.match(layer, /t: clock\.nowReal\(\) \}/, 'the time of the last change of each measure (real time: tests/card-readiness-real-time.test.ts)');
-  assert.match(layer, /&& settleLeft <= 0\)/, 'the gate (`measured`) waits for it');
+  assert.deepEqual(whyNot({}, 40), ['words card height still moving'], 'the gate (`measured`) waits for it');
   assert.match(layer, /giveUpAfter\(setLate, pagesKey, NET_MS\)/, 'the give-up leaves room for it');
 });
 
@@ -111,8 +118,11 @@ test('a control row of the action card is one column by specificity, whichever s
 
 test('the reveal is a readiness gate, not a clock: a card comes in when the fonts, the charts, the slide\'s numbers and the height are all ready, and the time only guards a failed piece', () => {
   const layer = read('src/ui/cards/CardLayer.tsx');
-  const gate = layer.slice(layer.indexOf('const measured ='), layer.indexOf('const go ='));
-  for (const ready of [/\.f !== false/, /\.open \?\? 0\) === 0/, /settleLeft <= 0/, /\.n\.h > 0|n\.h > 0/]) assert.match(gate, ready);
+  assert.deepEqual(whyNot({}), [], 'all ready');
+  assert.deepEqual(whyNot({ h: 0 }), ['words card not measured']);
+  assert.deepEqual(whyNot({ open: 1 }), ['words card has 1 chart or pane not drawn']);
+  assert.deepEqual(whyNot({ sig: 'older' }), ['words card measured at an older step']);
+  assert.match(layer, /const measured = measuredWhy\.length === 0;/);
   assert.match(layer, /const go = fonts && !growing && \(numbers \|\| gaveUp === numbersKey\) && \(measured \|\| \(late === pagesKey && !paneWaits\)\)/);
   assert.match(read('src/ui/cards/arrival.ts'), /NET_MS = 8000/);
 });
