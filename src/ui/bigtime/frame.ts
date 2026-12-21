@@ -19,12 +19,12 @@ import { MEASURE_OF, HVPG, HE_CUTS, laneOf, nameAt, type LaneId, type Measure } 
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
-import { beadRoom, bedsideDays, bedsideWord, dayWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
+import { beadRoom, bedsideDays, cursorWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
 import { meanWeight, meanWidthS, secPerPx, smoothBand } from './smooth.ts';
-import { capPoints, clockWord, decimalsFor, lengthWord, maxBinFor, placeWords, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
+import { capPoints, lengthWord, maxBinFor, minuteOrigin, placeWords, ticksOf, wordW, DAY_S, type AxisWord } from './lod.ts';
 import { BASELINE_EM } from '../charts/text-layer.ts';
 
 export interface BigIn {
@@ -500,12 +500,15 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     axWords.push({ s, w, x: Math.max(w / 2 + 1, Math.min(W - w / 2 - 1, x)), kind, prio, weight });
   };
   const inside = viewVisit([x0, x1], visits);
+  const short = minuteOrigin(x0, x1, inside);
   if (!inside) {
     const y0p = top + medsH, hh = bottom - y0p;
     for (const v of bedsideDays(visits)) {
       if (v.b < x0 || v.a > x1) continue;
       const xa = Math.max(L, X(v.a)), xb = Math.min(W - R, X(v.b)), xm = X((Math.max(x0, v.a) + Math.min(x1, v.b)) / 2);
       if (xb - xa >= 3) shapes.push({ k: 'rect', x: xa, y: y0p, w: xb - xa, h: hh, fill: visitTint });
+      // (an axis reading one day's minutes keeps the tint alone: no bead, no length among the minutes; pick 4:2)
+      if (short != null) continue;
       shapes.push({ k: 'circle', cx: xm, cy: bottom + 0.5, r: 4, fill: ink2, pen: pen(pal.tok('surface'), 1.5) });
       addWord(lengthWord(v.b - v.a), xm, 'visit', 1, 600);
     }
@@ -514,12 +517,9 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     const x = X(t.at);
     if (x < L - 0.5 || x > W - R + 0.5) continue;
     shapes.push({ k: 'line', x1: x, y1: bottom, x2: x, y2: bottom + 5, pen: pen(hair2, 1) });
-    addWord(t.word, x, 'tick', 3);
+    if (t.word) addWord(t.word, x, 'tick', 3);
   }
-  // the crosshair's moment: in a visit it counts that visit's own time ("Day 70 · 5:14.62"), else it is the day (and the hour, in a window under two days)
-  if (cx != null && cursor != null) {
-    addWord(bedsideWord(cursor, visits, decimalsFor(span)) ?? dayWord(cursor, span), cx, 'cursor', 0, 600);
-  }
+  if (cx != null && cursor != null) addWord(cursorWord(cursor, [x0, x1], visits, span), cx, 'cursor', 0, 600);
   for (const w of placeWords(axWords)) {
     const color = w.kind === 'cursor' ? text : w.kind === 'visit' ? visitInk : t3;
     say({ x: w.x, y: bottom + 19, s: w.s, color, weight: w.weight === 400 ? 400 : 600, anchor: 'middle', halo: w.kind === 'cursor' });
@@ -757,12 +757,6 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
         ...g.s.ms.map((m) => { const v = readOf(m.id, inp.series[m.id], cursor!); return { v: v == null ? null : m.id === 'shunt' ? v * 100 : v, col: colourOf(pal, m.tok) }; })];
       for (const d of dots) if (d.v != null) shapes.push({ k: 'circle', cx, cy: Y(d.v), r: 3.8, fill: d.col, pen: pen(pal.tok('surface'), 1.6) });
     }
-  }
-  // an empty chart (nothing chosen, or Clear all): two short lines, so the words fit a phone's plot
-  if (!specs.length) {
-    const ym = top + medsH + free / 2;
-    say({ x: L + plotW / 2, y: ym - fs * 0.7, s: 'Nothing graphed.', color: t2, anchor: 'middle', size: fs, weight: 600 });
-    say({ x: L + plotW / 2, y: ym + fs * 0.8, s: 'Choose lines in What to graph.', color: t3, anchor: 'middle', size: fs });
   }
   const f = frame();
   return { frame: { ...f, label: `Chart, day ${Math.round(x0)} to ${Math.round(x1)}: ${specs.map((s) => [...(s.zone ? ['HVPG'] : []), ...s.ms.map((m) => (m.id === 'ppg' && inp.stentDay != null ? `${PSG.name} (${m.name})` : m.name))].join(', ')).join('; ')}.` }, geo };

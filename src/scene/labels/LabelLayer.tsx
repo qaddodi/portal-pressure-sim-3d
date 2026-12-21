@@ -34,7 +34,7 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyGlassLayer, keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, keyTransform } from './key-dock.ts';
+import { keyGlassLayer, keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, placeKey } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
 import { pillExtra } from '../../ui/layout/plan.ts';
 import { STATIONS } from './stations.ts';
@@ -455,20 +455,18 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   // (the key is drawn from its corner on the pill, growing left and up, so it is never placed by a size or by an earlier lens's box: key-dock.ts keyCorner)
   // In still captures avoid reusing separately composited glyphs from a previous slide.
   const flat = placementPass && d.kind !== 'key';
-  const tx = d.kind === 'key' && d.dock ? keyTransform(d.dock.box)
-    : flat ? `translate(${px(d.x)}px,${px(d.y)}px)` : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
-  if (tx !== r.tx && d.kind !== 'key') el.style.willChange = flat ? 'auto' : '';
-  if (tx !== r.tx) { el.style.transform = tx; r.tx = tx; }
+  if (d.kind === 'key') placeKey(r, d.dock);
+  else {
+    const tx = flat ? `translate(${px(d.x)}px,${px(d.y)}px)` : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
+    if (tx !== r.tx) { el.style.willChange = flat ? 'auto' : ''; el.style.transform = tx; r.tx = tx; }
+  }
   // (a label crossing to a new spot or new words: this picture's share of the label's opacity; the ring is the label's own)
   // (the key's wrap never fades: each key fades itself with the glass, labels.css; the wrap stays up for as long as the controller draws it)
   const op = d.kind === 'key' ? '1' : String(Math.round(d.alpha * d.mix * 1000) / 1000);
   if (op !== r.op) { el.style.opacity = op; r.op = op; }
   const ringOp = String(Math.round(d.ringAlpha * 1000) / 1000);
   if (d.kind === 'key') {
-    // (the pill's height as its least, so the two are one control; where it is joined to the pill)
-    const dock = d.dock, minh = `${dock?.minH ?? 0}px`, at = dock?.at ?? '';
-    if (el.style.getPropertyValue('--lb-key-minh') !== minh) el.style.setProperty('--lb-key-minh', minh);
-    if ((el.getAttribute('data-at') ?? '') !== at) { if (at) el.setAttribute('data-at', at); else el.removeAttribute('data-at'); }
+    const dock = d.dock;
     // (its box, for the pill: the pill's one glass grows by it to take the key in, PresenterBar; written only when it changes, never per frame)
     if (dock) {
       const w = Math.round(dock.box.x1 - dock.box.x0), h = Math.round(dock.box.y1 - dock.box.y0), was = useLabels.getState().keyBox;

@@ -30,6 +30,14 @@
 .bt-strip[data-at="grip"] { cursor: ew-resize; }
 .bt-strip[data-at="window"] { cursor: grab; }
 .bt-strip[data-at="window"]:active { cursor: grabbing; }
+/* no line chosen: the words and the one action take the plot's place; the plot and the strip keep their room and fade out under them */
+.bt-stage { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.bt-draw { flex: 1; min-height: 0; display: flex; flex-direction: column; transition: opacity var(--d-small) var(--ease), visibility 0s; }
+.bt-stage[data-none] .bt-draw { opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.bt-none { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
+.bt-none[data-on] { opacity: 1; visibility: visible; transition-delay: 0s; }
+.bt-none p { margin: 0; font: 400 var(--t-body) / 1.45 var(--ui); color: var(--text-2); }
+.bt-none b { display: block; margin-bottom: 4px; font-size: var(--t-val); font-weight: 600; color: var(--text); }
 .bt-hint { margin: 2px 0 0; font: 400 var(--t-body) / 1.4 var(--ui); color: var(--text-2); }
 .bt-empty { margin: 18px 0; font: 400 var(--t-body) / 1.45 var(--ui); color: var(--text-2); } .bt-empty b { color: var(--text); font-weight: 600; }
 

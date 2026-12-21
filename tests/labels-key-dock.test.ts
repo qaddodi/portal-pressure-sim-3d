@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { isSideways } from '../src/ui/layout/card-rules.ts';
-import { dockKey, keyFontPx, keyVars, keyRoom, pillBox, pillReach } from '../src/scene/labels/key-dock.ts';
+import { placeKey, keyTransform, dockKey, keyFontPx, keyVars, keyRoom, pillBox, pillReach } from '../src/scene/labels/key-dock.ts';
 import { hits } from '../src/scene/labels/geometry.ts';
 import { LS } from '../src/scene/labels/type.ts';
 import { keyModel, KEY_LENSES } from '../src/scene/labels/key.ts';
@@ -76,4 +76,19 @@ test('one control (Mohammad, 2 Dec: "the pill should expand to include the lens 
     }
     assert.deepEqual(pillReach(vp, null), { l: 0, t: 0 }, `${name}: no key, no reach`);
   }
+});
+
+test('a key that leaves (the next slide has none) keeps its corner, height, join and width while it fades: never moved out from under the glass, never rewrapped', async () => {
+  const fs = await import('node:fs');
+  for (const [name, vp] of Object.entries(SCREENS)) {
+    const vars = new Map<string, string>(), attrs = new Map<string, string>(), d = dockKey({ vp, size: { w: 120, h: 40 } });
+    const r = { tx: '', root: { style: { transform: '', getPropertyValue: (n: string) => vars.get(n) ?? '', setProperty: (n: string, v: string) => void vars.set(n, v) },
+      getAttribute: (n: string) => attrs.get(n) ?? null, setAttribute: (n: string, v: string) => void attrs.set(n, v), removeAttribute: (n: string) => void attrs.delete(n) } };
+    const stands = () => [r.root.style.transform, vars.get('--lb-key-minh'), attrs.get('data-at')];
+    placeKey(r, d);
+    assert.deepEqual(stands(), [keyTransform(d.box), `${d.minH}px`, d.at], name);
+    placeKey(r, null);
+    assert.deepEqual(stands(), [keyTransform(d.box), `${d.minH}px`, d.at], `${name}: leaving, it stays where it stood`);
+  }
+  assert.match(fs.readFileSync('src/scene/labels/labels.css', 'utf8'), /\.lb-key-out \{[^}]*width: max-content;/);
 });

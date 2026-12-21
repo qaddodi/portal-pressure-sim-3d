@@ -6,7 +6,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { flushSync } from 'react-dom';
 import { attachSheetPull, easeBack } from './sheet-pull.ts';
-import { grabStep, oneStop, PANEL_FITS, stopsFor, stopVars, type Detent, type SheetPanel, type Stops } from './sheet-stops.ts';
+import { grabStep, oneStop, PANEL_FITS, stopsFor, stopVars, wordsFit, type Detent, type SheetPanel, type Stops } from './sheet-stops.ts';
 import { useSurfaceMode } from './mode.ts';
 import { useUi } from '../ui-store.ts';
 import { useCaseBarUp } from '../case/room.ts';
@@ -47,6 +47,8 @@ export function usePanelSheet(o: SheetOpts): SheetCtl {
   // (each opening starts at Half)
   useEffect(() => { if (o.on) setAt('half'); }, [o.on]);
   const height = () => { const g = live.current, el = (g.pos ?? g.ref).current; return g.shown ? g.shown() : el ? readMetric(el, 'offsetHeight') : 0; };
+  // (a sheet of words standing under its Half cap has nowhere to go up: a pull eases back and the grab bar does nothing, so one pull down still closes it)
+  const fits = () => { const g = live.current; return !g.ownEase && g.at === 'half' && wordsFit(g.stops, height()); };
   // (a sheet whose element comes later than its first render, as Treat's waits for the patient, is wired when it is there: after every render the hook looks at the element)
   const wired = useRef<{ el: HTMLElement; off: () => void } | null>(null);
   useEffect(() => {
@@ -58,8 +60,8 @@ export function usePanelSheet(o: SheetOpts): SheetCtl {
       tag: o.tag,
       enabled: () => live.current.on,
       // (a sheet that eases its own height is not lifted by the finger on the way up, which would lift its clipped foot off the dock: it gives a quarter, a hint, and the let-go grows it)
-      heights: () => { const g = live.current, h0 = height(); return { h0, full: g.ownEase ? h0 : g.stops.full, peek: g.stops.peek, at: g.at }; },
-      setSize: (to) => { flushSync(() => setAt(to)); return live.current.ownEase ? null : height(); },
+      heights: () => { const g = live.current, h0 = height(); return { h0, full: g.ownEase || fits() ? h0 : g.stops.full, peek: g.stops.peek, at: g.at }; },
+      setSize: (to) => { const d = to === 'full' && fits() ? 'half' : to; flushSync(() => setAt(d)); return live.current.ownEase ? null : height(); },
       close: o.close ? () => flushSync(() => live.current.close?.()) : undefined,
     });
     wired.current = { el: card, off };
@@ -67,7 +69,7 @@ export function usePanelSheet(o: SheetOpts): SheetCtl {
   useEffect(() => () => { wired.current?.off(); wired.current = null; }, []);
   const grab = () => {
     const g = live.current, pos = (g.pos ?? g.ref).current;
-    if (!g.on || !pos) return;
+    if (!g.on || !pos || fits()) return;
     const h0 = height();
     flushSync(() => setAt(grabStep(g.at, g.stops)));
     // (Reduce Motion too: a settle in its short form, menu/motion.ts glide)

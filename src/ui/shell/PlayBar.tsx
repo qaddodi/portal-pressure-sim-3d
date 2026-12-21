@@ -4,7 +4,7 @@ import { useEngine, useShownKey } from '../../engine/index.ts';
 import { useShell } from './store.ts';
 import { Menu } from '../surface/Menu.tsx';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
-import { I } from './icons.tsx';
+import { I, SwapIcon } from './icons.tsx';
 import { runFeature } from './features.ts';
 import { jump, setSpeed, settle, togglePlay } from './transport.ts';
 import { PLAY_TITLES, SETTLED } from './words.ts';
@@ -133,7 +133,7 @@ export function Timeline({ phone }: { phone: boolean }) {
             onPointerDown={(e) => { hold.current.held = false; clock.cancel(hold.current.t); if (!holdArms(e)) return; hold.current.t = clock.after(() => { hold.current.held = true; useShell.getState().open('speed'); }, HOLD_MS); }}
             onPointerUp={() => clock.cancel(hold.current.t)} onPointerLeave={() => clock.cancel(hold.current.t)} onPointerCancel={() => clock.cancel(hold.current.t)} onContextMenu={(e) => e.preventDefault()}
             onClick={() => { if (hold.current.held) { hold.current.held = false; return; } togglePlay(); }}>
-            <I n={running ? 'pause' : lapse ? 'playlapse' : 'play'} />
+            <SwapIcon n={running ? 'pause' : lapse ? 'playlapse' : 'play'} of={['play', 'pause', 'playlapse']} />
           </Control>
         </div>
         <Control className="ib tl-restart" aria-label={pb.controls[1]} title={PLAY_TITLES.restart} onClick={() => { void restartPatient(); }}><I n="restart" /></Control>

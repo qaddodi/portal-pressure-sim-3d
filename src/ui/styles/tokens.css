@@ -101,6 +101,8 @@
   /* a button's press and its off state, one of each for every button (docs/approved/buttons.md "Moves"; 4 Dec UI review K-08, K-09):
      the press scale (dropped under Reduce Motion, a11y/reduced.css) and the dim of a disabled button */
   --press: .97; --dim-off: .45;
+  /* the size a control's old picture shrinks to as it fades (.ic-swap, icons.css) */
+  --swap-from: .75;
   /* type: five sizes for the interface (12 small labels · 14 body and buttons · 16 titles · 20 key
      numbers · 28 big readouts), and two display sizes for the Home and presenter titles only.
      Weights: 400 · 500 · 600. Small labels are sentence case, never spaced capitals.
@@ -1164,6 +1166,6 @@
 /* Reduce Motion keeps every time and removes only the travel (a11y/motion.ts: a fade is not motion, never 0): the move distances go to 0 and no duration, opacity or colour is touched.
    (A distance a later layer sets on its own element, .deck-ui, .toast and the sheet rise, is zeroed in a11y/reduced.css.) */
 @media (prefers-reduced-motion: reduce) {
-  *, ::before, ::after { --rise: 0px; --drop: 0px; --rise-x: 0px; --rise-y: 0px; --sheet-rise: 0px; --panel-in: 0px; }
+  *, ::before, ::after { --rise: 0px; --drop: 0px; --rise-x: 0px; --rise-y: 0px; --sheet-rise: 0px; --panel-in: 0px; --swap-from: 1; }
 }
 }

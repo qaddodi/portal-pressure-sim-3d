@@ -13,3 +13,8 @@ export function Icon({ n, className }: { n: string; className?: string }) {
 
 /** An icon in the markup's classes, `ic ic-NAME` (no wrapper class of ours: the stylesheet sizes it in each place). */
 export const I = ({ n, className = '' }: { n: string; className?: string }) => <Glyph n={n} cls={`ic ic-${n}${className ? ` ${className}` : ''}`} />;
+
+/** A control whose picture changes: every picture it can show sits in one cell and the current one is lit, so they cross-fade (docs/approved/one-play.md, pick 3:1). */
+export function SwapIcon({ n, of }: { n: string; of: readonly string[] }) {
+  return <span className="ic-swap" aria-hidden="true">{of.map((k) => <Glyph key={k} n={k} cls={`ic ic-${k}${k === n ? ' on' : ''}`} />)}</span>;
+}
