@@ -236,7 +236,8 @@ export function TreatCard() {
   const stops = useMemo(() => stopsFor(vp, device, { kind: 'words', h: Infinity }), [vp, device, caseUp]);
   const sheet = usePanelSheet({ ref, on: thumb && open, stops, close: closeTreat, tag: 'treat-sheet' });
   const setSheet = sheet.set;
-  useEffect(() => { if (page && thumb) setSheet('full'); }, [page, thumb, setSheet]);
+  // (Full only while the page stands: the orders go back to their own height and one pull closes them)
+  useEffect(() => { if (thumb) setSheet(page ? 'full' : 'half'); }, [page, thumb, setSheet]);
   if (!p) return null;
   const close = closeTreat;
   const setTab = (id: TabId, swiped = false) => {
