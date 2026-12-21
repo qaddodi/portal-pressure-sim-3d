@@ -3,10 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
-import { LUMEN_NUM_Y, LUMEN_R, CARD_FIG_CAP, CARD_FIG_CAP_PHONE, lumenLabel, lumenShort, lumenNameY, nameLayout, nameWidth, pictureSize, wordSize } from '../src/ui/charts/lumen/model.ts';
+import { LUMEN_NUM_Y, LUMEN_R, CARD_FIG_CAP, CARD_FIG_CAP_PHONE, lumenLabel, lumenName, lumenShort, lumenNameY, nameLayout, nameWidth, pictureSize, wordSize } from '../src/ui/charts/lumen/model.ts';
+import { asName, inSentence } from '../src/shared/vessel-name.ts';
+import { TITLE } from '../src/ui/talk/tool-titles.generated.js';
+import { cardFor } from '../src/ui/action/cards.ts';
 
 const names = new Set<string>((EDGES as { id: string; kind?: string }[]).filter((e) => e.kind !== 'collateral' && e.kind !== 'shunt').flatMap((e) => [lumenLabel(e.id), lumenLabel(e.id, null, 'proximal')]));
-for (const n of ['Common hepatic artery', 'Left gastric (coronary) vein', 'Inferior mesenteric vein', 'Right inferior phrenic vein']) names.add(n);
+for (const n of ['Common Hepatic Artery', 'Left Gastric (Coronary) Vein', 'Inferior Mesenteric Vein', 'Right Inferior Phrenic Vein']) names.add(n);
 
 test('every name sits inside the circle at every picture size, from the centre to under a full clot', () => {
   assert.ok(names.size > 30);
@@ -41,4 +44,18 @@ test('a phone card is 140 px at most, the others 176', () => {
   assert.equal(pictureSize(1000, CARD_FIG_CAP_PHONE), 140);
   assert.equal(pictureSize(1000, CARD_FIG_CAP), 176);
   assert.equal(pictureSize(1000), 176, 'the slide instrument is as it was');
+});
+
+test('no vessel name loses a capital: abbreviations and proper names stand in the drawing, the titles and the card (21 Dec: "Ivc", "Portal vein")', () => {
+  for (const e of EDGES as { id: string; label?: string }[]) {
+    if (!e.label) continue;
+    const kept = e.label.match(/\b[A-Z]{2,}\b|Retzius|Rex/g) ?? [];
+    for (const said of [lumenLabel(e.id), lumenName(e.id), inSentence(e.label), asName(e.label), TITLE.doppler({ vessel: e.id })]) assert.doesNotMatch(said, /\b(Ivc|ivc|rhv|mhv|lhv|dsrs|rex|retzius)\b/, `${e.id}: ${said}`);
+    for (const a of kept) for (const said of [asName(e.label), inSentence(e.label)]) assert.ok(said.includes(a), `${e.id}: ${a} in ${said}`);
+  }
+  assert.equal(lumenLabel('PV_TRUNK'), 'Portal Vein');
+  assert.equal(lumenLabel('IVC_IS'), 'IVC');
+  assert.equal(lumenName('REX'), 'meso-Rex bypass');
+  assert.equal(lumenLabel('S_DSR'), 'Distal Splenorenal Shunt (DSRS)');
+  assert.equal(cardFor({ type: 'edge', id: 'SMV_CONF' })!.title, 'Superior Mesenteric Vein');
 });

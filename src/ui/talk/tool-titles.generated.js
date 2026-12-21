@@ -1,9 +1,10 @@
 import { EDGES } from '../../engine/hales/portal/topology.js';
+import { inSentence } from '../../shared/vessel-name.ts';
 export const VESSEL = { PV_TRUNK: 'main portal vein', PVH_R: 'right portal vein', PVH_L: 'left portal vein', SV_CONF: 'splenic vein', SV_MID: 'splenic vein', V_SPL: 'splenic vein, at the hilum',
   SMV_CONF: 'superior mesenteric vein', RHV_IVC: 'right hepatic vein', MHV_IVC: 'middle hepatic vein', LHV_IVC: 'left hepatic vein', IVCS_RA: 'inferior vena cava',
   A_HEP: 'hepatic artery', TIPS: 'the TIPS', C3: 'paraumbilical vein' };
 export const TITLE = {
-  doppler: (t) => `Doppler, ${VESSEL[t.vessel || 'PV_TRUNK'] || EDGES.find((e) => e.id === t.vessel)?.label?.toLowerCase() || 'portal vein'}`,
+  doppler: (t) => `Doppler, ${VESSEL[t.vessel || 'PV_TRUNK'] || inSentence(EDGES.find((e) => e.id === t.vessel)?.label || 'portal vein')}`,
   scope: () => 'Endoscopy, the lower esophagus',
   fibroscan: (t) => (t.organ === 'spleen' ? 'Spleen stiffness, FibroScan' : 'Liver stiffness, FibroScan'),
   trace: (t) => (t.range === 'beats' ? 'Pressure, beat by beat' : 'Pressure over the talk'),

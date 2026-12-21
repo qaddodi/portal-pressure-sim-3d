@@ -7,6 +7,7 @@ import { D_SMALL } from '../../motion.ts';
 import { measure } from '../measure.ts';
 import { piecesOf } from '../../../scene/anatomy/whole-pieces.ts';
 import { clamp } from '../../../shared/num.ts';
+import { asName, inSentence } from '../../../shared/vessel-name.ts';
 
 export interface LumenParams { stenosis?: Record<string, number>; thrombus?: Record<string, number>; stentGeom?: Record<string, unknown>; stenosisSite?: Record<string, string> }
 
@@ -68,7 +69,8 @@ function withPieces<T>(table: Record<string, T>): Record<string, T> {
 }
 const NAME = withPieces<string>({ PV_TRUNK: 'main portal vein', PVH_R: 'right portal vein', PVH_L: 'left portal vein', SV_CONF: 'splenic vein', SV_MID: 'splenic vein', V_SPL: 'splenic vein',
   SMV_CONF: 'superior mesenteric vein', RHV_IVC: 'right hepatic vein', MHV_IVC: 'middle hepatic vein', LHV_IVC: 'left hepatic vein', IVCS_RA: 'inferior vena cava', TIPS: 'TIPS', DIPS: 'DIPS' });
-export const lumenName = (id: string): string => NAME[id] || (EDGES as { id: string; label?: string }[]).find((e) => e.id === id)?.label?.toLowerCase() || 'portal vein';
+const engineLabel = (id: string): string | undefined => (EDGES as { id: string; label?: string }[]).find((e) => e.id === id)?.label;
+export const lumenName = (id: string): string => NAME[id] || inSentence(engineLabel(id) || 'portal vein');
 const LABEL = withPieces<string>({ PV_TRUNK: 'Portal vein', PVH_R: 'Right PV', PVH_L: 'Left PV', SV_CONF: 'Splenic vein', SV_MID: 'Splenic vein', V_SPL: 'Splenic vein',
   SMV_CONF: 'SMV', RHV_IVC: 'Right HV', MHV_IVC: 'Middle HV', LHV_IVC: 'Left HV', IVCS_RA: 'IVC', IVCI: 'IVC', IVCS: 'IVC' });
 export const STENT_SITES = ['proximal', 'mid', 'distal'] as const;
@@ -82,8 +84,8 @@ export function stentCut(params: LumenParams, id: string, site: Site): number {
   const g = (geomOf as (p: unknown, id: string, k: unknown, out: unknown) => never)(params, id, kind, CUT_G), s = clamp(+(params?.stenosis?.[id] ?? 0) || 0, 0, 1);
   return 1 - profileAt(g, s, (SITE_U as Record<string, number>)[endSiteOf(params, id)]!, (SITE_U as Record<string, number>)[site] ?? 0.5);
 }
-export const lumenLabel = (id: string, name?: string | null, site: Site = 'distal'): string => (typeof name === 'string' && name.trim())
-  || (STENTS.has(id) ? `${site[0]!.toUpperCase()}${site.slice(1)} ${id}` : LABEL[id]) || ((s: string) => s.charAt(0).toUpperCase() + s.slice(1))(lumenName(id));
+export const lumenLabel = (id: string, name?: string | null, site: Site = 'distal'): string => asName((typeof name === 'string' && name.trim())
+  || (STENTS.has(id) ? `${site} ${id}` : LABEL[id]) || engineLabel(id) || 'portal vein');
 
 export interface Lumen { stenosis: number; thrombus: number; occlusion: number; open: number; stent: boolean }
 export function lumenOf(params: LumenParams | null | undefined, id: string): Lumen {

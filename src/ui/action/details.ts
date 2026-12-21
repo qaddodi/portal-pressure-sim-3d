@@ -2,6 +2,7 @@
 // diameter, resistance and recruitment (or the healthy flow), Doppler here and Why; for an organ its readings and About; for a compartment its pressures and the vessels that meet there.
 // The words are lifted by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the formulas' answers by
 // tests/action-details.test.ts (tests/fixtures/details-baseline.json). Pure: nothing here draws.
+import { asName } from '../../shared/vessel-name.ts';
 import { NODES, dMinOf } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { dopplerVel } from '../../scene/lenses/vel-normal.js';
@@ -62,7 +63,7 @@ function edgeDetails(id: string): Details | null {
       : { k: S[6], read: ({ ref }) => { const q = ref?.Q?.[k]; return q != null ? lpm(q * 0.06) : '—'; } },
   ];
   return {
-    key: `d:e:${id}`, kicker, title: e.label, stats, probe: id, note: WORDS.change,
+    key: `d:e:${id}`, kicker, title: asName(e.label), stats, probe: id, note: WORDS.change,
     dir: ({ f, ref }) => {
       const q = qf(f)[k]!, r = ref?.Q?.[k] ?? 1;
       return Math.abs(q) < 0.05 ? ['warn', WORDS.dirWarn] : q < -Math.max(0.12, 0.02 * Math.abs(r)) ? ['rev', WORDS.dirRev] : ['ok', WORDS.dirOk];
