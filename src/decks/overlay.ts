@@ -30,6 +30,7 @@ import { amendSex } from './overlay/case-sex.ts';
 import { expandTalksIn } from './talk-links.ts';
 import { setBakedCut } from './hp/copied-of.ts';
 import { screenClass, screenCutsAt, eachPagesAt, eachTool, toolPartsAt, isBare, type ToolPart } from './screen-cuts.ts';
+import { pairOf, pairLine } from './overlay/pair-words.ts';
 
 /** The 3D fields a slide may carry beyond the deck's own. */
 export interface SlideOverlay {
@@ -683,6 +684,7 @@ export function amendSplitPages(
       // (a card that stands whole on a part of its own: the caveat and the source stay under the words, the card's part has its title and buttons, the words of each button on the parts before it)
       const apart = parts?.length === n && cardLast.has(`${c.id}/${s.id}`) && isBare(parts[n - 1]!);
       const sayAt = parts ? Math.max(0, parts.findLastIndex((x) => !isBare(x))) : n - 1;
+      const pair = pairOf(`${c.id}/${s.id}`, parts, n);
       const everyPart = !buttonsLast.has(`${c.id}/${s.id}`) && buttonsOnEveryPart(s as Loose, apart);
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
@@ -692,7 +694,7 @@ export function amendSplitPages(
       if (i > 0 && cardFirst.has(`${c.id}/${s.id}`)) p.cardLater = true;
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
-      for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? sayAt : n - 1) && (i < n - 1 || apart)) delete p[k];
+      for (const k of LAST) if (i !== ((apart || pair) && (k === 'caveat' || k === 'cite') ? sayAt : n - 1) && (i < n - 1 || apart || (pair && sayAt < n - 1))) delete p[k];
       if (i < n - 1 && !everyPart) { delete p.compare; delete p.compareNoun; }
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
@@ -704,7 +706,8 @@ export function amendSplitPages(
       } else {
         // (a part that only carries the rest of its card, cut at a row, has no sentence of its own: the words are shared over the parts before it)
         const lead = parts?.length === n ? [...Array(n).keys()].filter((j) => !isBare(parts[j]!)) : null;
-        if (typeof s.line === 'string') p.line = lead ? (lead.includes(i) ? share(s.line, lead.length, lead.indexOf(i)) : '') : share(s.line, n, i);
+        if (typeof s.line === 'string') p.line = pair ? pairLine(pair, parts!, i, sentences(s.line)) : share(s.line, lead?.length ?? n, lead?.indexOf(i) ?? i);
+        if (typeof s.line === 'string' && lead && !pair && !lead.includes(i)) p.line = '';
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);
         // (every part's buttons say that part's share of their words, over the parts that have words, none on a part that carries the card alone)

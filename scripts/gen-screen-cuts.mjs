@@ -16,6 +16,7 @@ import { toDeck } from '../src/decks/hp/deck.ts';
 import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
 import { amendSplitPages, buttonsOnEveryPart, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
 import { isBare } from '../src/decks/screen-cuts.ts';
+import { alignedParts } from '../src/decks/overlay/pair-words.ts';
 import { planLayout, widthOf } from '../src/ui/layout/plan.ts';
 import { trialLayout, trialOf as trialById } from '../src/ui/charts/trial/model.ts';
 import { forestLayout } from '../src/ui/charts/forest/model.ts';
@@ -219,13 +220,13 @@ async function cutsFor(cls, inputs) {
     if (data && tids.length && tids.every((id) => trialById(id))) {
       // (a slide of trials that does not fit whole: one trial a part (a pair read across), and a trial still past its room beside the fewest words, with the figure's give spent,
       //  cut at a row onto two slides: its three labelled lines, then its result (the coordinator's call of 17 Dec: text never shrinks, the card is cut at a row). screen-cuts.ts `tools`)
-      const whole = tids.map((id) => ({ kind: 'trial', id }));
+      const whole = alignedParts(key, tids.map((id) => ({ kind: 'trial', id })));
       const tall = (id) => fits(0, { id: data.id, h: trialCard(id) }).p.overflow.includes(data.id) || !fits(120, { id: data.id, h: trialCard(id) }).ok;
-      const tools = tids.flatMap((id) => (tall(id) ? [{ kind: 'trial', id, only: 'who' }, { kind: 'trial', id, only: 'result' }] : [{ kind: 'trial', id }]));
+      const tools = alignedParts(key, tids.flatMap((id) => (tall(id) ? [{ kind: 'trial', id, only: 'who' }, { kind: 'trial', id, only: 'result' }] : [{ kind: 'trial', id }])));
       const pick = tools.length > 1 ? tools : null;
       if (process.env.CUT_DEBUG === key) console.log(key, 'trials', tids.map((id) => `${id} ${trialCard(id)} (${trialCard(id, 'who')} + ${trialCard(id, 'result')})`).join(', '), 'around', around, JSON.stringify(pick));
       // (a trial that stands whole beside no cut of the words is cut at a row too: words first, never smaller)
-      const rowCut = tids.flatMap((id) => [{ kind: 'trial', id, only: 'who' }, { kind: 'trial', id, only: 'result' }]);
+      const rowCut = alignedParts(key, tids.flatMap((id) => [{ kind: 'trial', id, only: 'who' }, { kind: 'trial', id, only: 'result' }]));
       let wordsFit = false;
       if (!pick) for (let n = k + 1; n <= MAX_N && !wordsFit; n++) wordsFit = (await judge(n, false)).ok;
       const tries = pick ? [pick, ...(JSON.stringify(pick) === JSON.stringify(rowCut) ? [] : [rowCut])] : wordsFit ? [] : [rowCut];

@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { screenClassAt, screenCutsAt, isBare, type ScreenClass, type ToolPart } from '../src/decks/screen-cuts.ts';
+import { PAIR_WORDS, alignedParts } from '../src/decks/overlay/pair-words.ts';
 import { CUTS } from '../src/decks/screen-cuts.generated.ts';
 import { amendSplitPages, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
@@ -216,4 +217,28 @@ test('every slide that opens on a card has its own words and card walked on ever
     }
   }
   assert.deepEqual(missing, [], 'a case slide the walk never measured past its case card is never cut: node scripts/card-drift-probe.mjs <size> --cases, then gen-screen-cuts --walks <dir> --merge');
+});
+
+test('a trial pair cut one trial a part puts each sentence beside its own trial (PAIR_WORDS), and the source with the last words', async () => {
+  const pairs: string[] = [];
+  for (const d of UI.decks) {
+    for (const s of (await loadSource(d.id, false)).slides) {
+      const tool = (s as { tool?: { kind?: string; ids?: string[] } }).tool;
+      if (tool?.kind !== 'trialpair') continue;
+      const key = `${d.id}/${s.id}`, own = PAIR_WORDS[key], said = sentences(String(s.line));
+      pairs.push(key);
+      assert.ok(own, `${key} is a pair of trials: say which sentences stand beside which (PAIR_WORDS)`);
+      assert.deepEqual(Object.keys(own).sort(), [...(tool.ids ?? [])].sort(), `${key}: every trial of the pair has an entry`);
+      assert.deepEqual(Object.values(own).flat().sort(), said.map((_, i) => i), `${key}: every sentence stands beside exactly one trial`);
+    }
+  }
+  assert.ok(pairs.length >= 7);
+  const src = await loadSource('landmark-trials', false), key = 'landmark-trials/groszmann';
+  const parts = alignedParts(key, [{ kind: 'trial', id: 'groszmann' }, { kind: 'trial', id: 'predesci' }]);
+  const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: 2 }, new Set(), new Set(), new Map([[key, parts]]));
+  const [a, b] = [cut.slides.find((x) => x.id === 'groszmann')!, cut.slides.find((x) => x.id === 'groszmann-2')!];
+  assert.equal(a.line, src.slides.find((x) => x.id === 'groszmann')!.line, 'the timolol trial has both sentences, they are about it');
+  assert.equal(b.line, '', 'PREDESCI stands with its card alone');
+  assert.equal((a as { cite?: string }).cite, 'Baveno VIII 3.16', 'the source stays with the words it backs');
+  assert.equal((b as { cite?: string }).cite, undefined);
 });
