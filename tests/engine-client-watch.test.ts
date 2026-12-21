@@ -221,7 +221,8 @@ test('end to end: a switch to B that the stall gave up on loads late, and the fi
     postMessage(msg) { const m = msg as { type: string; id?: string }; if (hold && m.type === 'preset' && m.id === 'cirr-decomp') held.push(msg); else setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  // (An answer reaches the page in the turn the core makes it. The core runs on this thread, so a load that outlasts the 150 ms stall would otherwise let the page's silence timer fire first.)
+  const core = createAppCore((m: unknown) => { w.onmessage?.({ data: m as never }); });
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   try {
     await bootEngine(w, 'healthy', 30000, 150);
