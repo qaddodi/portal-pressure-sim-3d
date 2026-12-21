@@ -50,6 +50,8 @@ export const BT = {
     const ws = names.map((n, i) => (n === n.toUpperCase() || i === 0 ? n : n.toLowerCase()));
     return `${ws.slice(0, -1).join(', ')} and ${ws[ws.length - 1]} aren't made by the model. When a case gives one, it's drawn as a step on the day the blood was drawn.`;
   },
+  noLines: 'Nothing graphed',
+  noLinesHint: 'Pick the lines you want to follow.',
   empty: 'Nothing to draw yet.',
   emptyHint: ' Move the clock on and the lines draw here.',
   route: 'Route',

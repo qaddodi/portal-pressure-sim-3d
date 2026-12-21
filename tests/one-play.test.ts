@@ -1,6 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 
 // One Play (owner's pick A, 3 Dec 2026, review R2; docs/approved/one-play.md): play and pause is one ink key wherever time or a procedure plays: the transport bar, the case bar and the
 // procedure step rail. Each is the primary's ink with its glyph in the card's colour, square on the case bar and the rail and the tap floor wide in the transport's split (no 50 px slab, no round disc, no accent), the card's corner. Every rule that paints one is read.
@@ -52,4 +55,17 @@ test('the transport key shows its glyph on hover and press: no button tint lies 
   const weight = (sel: string) => (sel.match(/\.[\w-]+|:(?!is\(|not\(|where\()[\w-]+|\[[^\]]+\]/g) ?? []).length;
   const most = Math.max(...tint.flatMap((r) => r.sel.split(/,(?![^(]*\))/)).filter((x) => /\.ib\b/.test(x) && !/\.pz|\.pzb/.test(x)).map(weight));
   for (const x of sels) assert.ok(weight(x) > most, `${x} outweighs the plain button's tint (${most})`);
+});
+
+// Pick 3:1 (21 Dec): the key's picture changes under a fade, so every picture it can show is in the key and one is lit.
+test('the key holds each of its pictures and lights the current one, so a change is a cross-fade', async () => {
+  const server = await createServer({ configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { SwapIcon } = await server.ssrLoadModule('/src/ui/shell/icons.tsx');
+    for (const n of ['play', 'pause', 'playlapse']) {
+      const html = renderToStaticMarkup(createElement(SwapIcon, { n, of: ['play', 'pause', 'playlapse'] }));
+      assert.equal(html.match(/<svg/g)!.length, 3, n);
+      assert.deepEqual([...html.matchAll(/class="ic ic-(\w+) on"/g)].map((m) => m[1]), [n], `${n} alone is lit`);
+    }
+  } finally { await server.close(); }
 });

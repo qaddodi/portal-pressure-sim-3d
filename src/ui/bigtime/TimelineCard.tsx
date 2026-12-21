@@ -31,6 +31,7 @@ import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';
 import { useGlide } from './use-glide.ts';
 import { ChartHead } from './Header.tsx';
+import { ChartEmpty } from './Empty.tsx';
 import { useFollowLive } from './follow.ts';
 import { LINEAR, floorAt, followTol, panPaced, toHeadPaced, zoomPaced } from './moves.ts';
 import { ENDS_AT_NOW, MIN_WIN, SEC, atHead, keyMove, presetView, presetWindow, visitAt, visitWindow, type Preset, type PresetView, type Win } from './presets.ts';
@@ -91,6 +92,8 @@ export function TimelineCard() {
   const leadNow = () => (geo.current ? { L: geo.current.L, R: geo.current.R } : leadOf(plot.w || 800));
   const shown = cursor ?? pin;
   const ids = MEASURES.filter((m) => on[m.id] && data.series[m.id]).map((m) => m.id);
+  // no line chosen: the plot, the strip, the scales and the reading give way to the words (Empty.tsx)
+  const none = !data.empty && ids.length === 0;
   // the plot crossfades when its lanes change, and only then (view.ts laneKey)
   const lanes = laneKey(ids, hidden), lastLanes = useRef(lanes), laneGlide = lastLanes.current !== lanes;
   useEffect(() => { lastLanes.current = lanes; });
@@ -313,7 +316,7 @@ export function TimelineCard() {
 
   // While the model runs and the window is at now, the plot and the strip redraw on the clock whenever the newest moment has moved a pixel (view.ts liveEvery), each time with the window
   // slid to the record's head (liveWin); the page's own renders (4 a second, use-data.ts) catch up to the same window, so nothing jumps back
-  const runsLive = running && atNow && !drag && plot.w > 0;
+  const runsLive = running && atNow && !drag && !none && plot.w > 0;
   const every = runsLive ? liveEvery(w1 - w0, plot.w, compact ? LIVE_PHONE_MS : LIVE_FAST_MS) : 0;
   // the window slides with the record's head, which moves with every frame of samples: the engine posts a frame at every check while the chart's live end is on screen (engine/boot.ts holdTraces)
   useEffect(() => (runsLive ? holdTraces('chart') : undefined), [runsLive]);
@@ -351,25 +354,28 @@ export function TimelineCard() {
   const tools = <>{<UndoRedo />}{compact ? x : ways}</>;
   const head = (
     <ChartHead full={full} win={[w0, w1]} preset={preset ?? (win ? null : 'all')} atNow={atNow} compact={compact} onPreset={applyPreset} onNow={goNow} tools={tools}
-      bare={compact && page !== 'chart'} quiet={compact ? undefined : folded} />
+      bare={compact && page !== 'chart'} none={none} quiet={compact ? undefined : folded} />
   );
   const plotEls = (
       <>
         {data.empty ? (
           <p className="bt-empty"><b>{BT.empty}</b>{BT.emptyHint}</p>
         ) : (
-          <>
-            <Fade on={!!data.short} as="p" axis="y" className="bt-hint">{BT.shortHint}</Fade>
-            <div ref={plotTrack} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
-              aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
-              onPointerEnter={onEnter} onPointerLeave={onLeave} onDoubleClick={onDouble}>
-              {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={laneGlide} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} every={every} />}
+          <div className="bt-stage" data-none={none || undefined}>
+            <div className="bt-draw" inert={none}>
+              <Fade on={!!data.short} as="p" axis="y" className="bt-hint">{BT.shortHint}</Fade>
+              <div ref={plotTrack} className="bt-plot" role="slider" tabIndex={0} aria-label="Day" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
+                aria-valuenow={Math.round(at)} aria-valuetext={BT.day(at)}
+                onPointerEnter={onEnter} onPointerLeave={onLeave} onDoubleClick={onDouble}>
+                {plot.h > 0 && plot.w > 0 && <Chart tag="bigtime" glide={laneGlide} label={`Over time, ${BT.range(w0, w1).toLowerCase()}`} deps={deps} build={build} every={every} />}
+              </div>
+              <div ref={stripRef} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
+                aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)} onPointerEnter={stripEnter}>
+                {plot.w > 0 && <Chart tag="bigtime-strip" glide={laneGlide} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
+              </div>
             </div>
-            <div ref={stripRef} className="bt-strip" role="slider" tabIndex={0} aria-label="Days shown" aria-valuemin={Math.round(full[0])} aria-valuemax={Math.round(full[1])}
-              aria-valuenow={Math.round(w0)} aria-valuetext={BT.range(w0, w1)} onPointerEnter={stripEnter}>
-              {plot.w > 0 && <Chart tag="bigtime-strip" glide={laneGlide} label="The whole run, with the days shown" deps={deps} build={stripBuild} every={every && Math.max(every, 100)} />}
-            </div>
-          </>
+            <ChartEmpty on={none} action={compact || folded || panel !== 'graph'} onGraph={() => { setPage('graph'); set(compact ? { panel: 'graph' } : { panel: 'graph', side: true }); }} />
+          </div>
         )}
       </>
   );

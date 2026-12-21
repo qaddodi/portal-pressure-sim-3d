@@ -2,4 +2,8 @@
 /* The app's icons are one family of inline stroke drawings (src/ui/shell/icon-paths.ts; owner's pick 3 Dec 2026, docs/approved/icons.md).
    An icon in the markup's classes, `ic ic-NAME`, is that same <svg>: 1em square unless the place it sits sizes it. */
 .ic { display: inline-block; flex: none; width: 1em; height: 1em; overflow: visible; }
+/* A picture that changes (Play, Pause, time-lapse, Replay): the old fades and shrinks as the new fades in; Reduce Motion keeps the fade alone. */
+.ic-swap { display: grid; place-items: center; }
+.ic-swap > * { grid-area: 1 / 1; opacity: 0; scale: var(--swap-from); transition: opacity var(--d-flip) var(--ease-in), scale var(--d-small) var(--ease-in); }
+.ic-swap > .on { opacity: 1; scale: 1; transition: opacity var(--d-small) var(--ease-arrive), scale var(--d-small) var(--ease-arrive); }
 }

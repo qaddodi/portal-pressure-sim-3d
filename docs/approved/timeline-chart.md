@@ -107,3 +107,6 @@ Defects found in the promotion pictures (build 8aa43d3d), all in the app's chart
 - The HVPG zone wash (green to red), the ascites area and a running medicine's fade are each one smooth blend on the GPU, never bands or terraces; the CSPH cut line at 10 marks the edge. A high cut-off line is heavier than an amber one.
 - The lane panels take the inner corner, 10 px. The header prints no unit after the dash; Beats | Mean is the one raised control (Seg); the HVPG change is ink, its arrow telling the way.
 - Tests: `tests/bigtime.test.ts` (the last two), `tests/chart-head-rules-4dec.test.ts`.
+
+## Empty chart (21 Dec, pick 6:1 of `mocks-21dec-redo/6-empty-chart.png`)
+With no line chosen (Clear all) the plot, the strip, the scales and the reading fade out, and the plot's place says "Nothing graphed", "Pick the lines you want to follow." and one text action, **What to graph** (left out where that list is already beside the chart). No axis until there is a line.
