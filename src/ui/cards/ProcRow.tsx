@@ -5,7 +5,7 @@
 // (ui/deck/procs-link.ts); the button is the same press for a hand on the card. What the row says is ui/cards/proc-rail.ts (tests/proc-rail.test.ts).
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { observeThenFit } from '../layout/fit-later.ts';
-import { Icon } from '../shell/icons.tsx';
+import { SwapIcon } from '../shell/icons.tsx';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { procPlanOf, specFor, stepsOfPlan } from '../deck/procs-plan.ts';
@@ -45,7 +45,7 @@ export function ProcRow({ slide, deck }: { slide: Slide; deck: Deck }) {
     <div className="pz-prail-box" role="group" aria-label={`${st.name}, step by step: Next plays each step`} {...(r.why ? { 'data-why': r.why, title: r.why } : {})}>
     <div className="pz-prail">
       <Control className="pz-prail-go" disabled={r.disabled} aria-label={r.action} title={r.why || r.action} onClick={() => playProcedure()}>
-        <Icon n={ICON[r.icon]} />
+        <SwapIcon n={ICON[r.icon]} of={Object.values(ICON)} />
       </Control>
       <span className="pz-prail-track" style={track} role="list" aria-hidden={n < 2 ? true : undefined}>
         <i className="pz-prail-line" />

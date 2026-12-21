@@ -150,7 +150,8 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb-key[data-st="on"] { opacity: 1; }
 /* (a key that goes fades slowly at first, on the move curve and the glass's own time, so the glass draws back round it and never the other way) */
 .lb-key[data-st="out"] { transition-duration: var(--d-small); transition-timing-function: var(--ease-move); }
-.lb-key-out { position: absolute; right: 0; bottom: 0; pointer-events: none; }
+/* (max-content: once no key stands in the flow the wrap is 0 wide, and a leaving key would wrap its words into that) */
+.lb-key-out { position: absolute; right: 0; bottom: 0; width: max-content; pointer-events: none; }
 /* the hairline between the key and the buttons (option B): 1 px, 14 px of key padding on its left and the cell's own air on its right; it fades and clips with its key */
 .lb-key-wrap:not([data-at="on-pill"]) .lb-key::after { content: ""; position: absolute; right: 0; top: 10px; bottom: 10px; width: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); }
 .lb-key[data-form="line"] { flex-direction: row; justify-content: flex-start; }

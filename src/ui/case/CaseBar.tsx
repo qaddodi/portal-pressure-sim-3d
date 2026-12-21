@@ -10,7 +10,7 @@ import { Chart } from '../charts/Chart.tsx';
 import { clock, DOM } from '../../clock/frame.ts';
 import { easeArrive, linear } from '../../clock/tween.ts';
 import { Ease } from '../../clock/ease.ts';
-import { I, Icon } from '../shell/icons.tsx';
+import { Icon, SwapIcon } from '../shell/icons.tsx';
 import { Button, Control } from '../surface/Button.tsx';
 import { useCase } from './store.ts';
 import { continueCase, goStop, leaveCase, nextStop, pauseCase, resumeCase } from './run.ts';
@@ -152,7 +152,7 @@ export function CaseBar({ cv, thumb, exploring, on }: { cv: CaseView | null; thu
     <div className="cb-ctl">
       <Control className="cb-ib" aria-label={CASE.prev} title={CASE.prev} disabled={!travel && at === 0} onClick={prev}><Icon n="skip-back" /></Control>
       <Control className="cb-ib cb-play" aria-label={running ? CASE.pause : CASE.play} title={running ? CASE.pause : CASE.play} disabled={!travel && last} onClick={play}>
-        <I n={running ? 'pause' : 'play'} />
+        <SwapIcon n={running ? 'pause' : 'play'} of={['play', 'pause']} />
       </Control>
       <Control className="cb-ib" aria-label={CASE.next} title={CASE.next} disabled={!travel && last} onClick={() => nextStop()}><Icon n="skip-next" /></Control>
     </div>

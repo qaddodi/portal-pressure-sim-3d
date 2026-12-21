@@ -151,7 +151,7 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .panel,
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card {
   top: auto !important; left: 0 !important; right: 0 !important; bottom: 0 !important; width: auto !important; max-height: none;
-  height: var(--sheet-size, 55%); border-radius: var(--r-card) var(--r-card) 0 0; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r);   /* (held sideways, the sheet's glass runs edge to edge and its words keep clear of the notch or island) */
+  border-radius: var(--r-card) var(--r-card) 0 0; padding-bottom: var(--safe-b); padding-left: var(--safe-l); padding-right: var(--safe-r);   /* (held sideways, the sheet's glass runs edge to edge and its words keep clear of the notch or island) */
   transform: translateY(105%); transition: transform var(--d-small) var(--ease), visibility var(--d-small); z-index: calc(var(--z-panel) + 2);   /* (its height is never eased: the sheet moves by its content's offset, main.js sheetBehaviour, sheet-move.js) */
 }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .treat-card { transform: none; }

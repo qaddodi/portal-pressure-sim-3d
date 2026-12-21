@@ -69,14 +69,14 @@ test('#9: where a pressure\'s line is drawn, the crosshair reads it in its lane 
   assert.ok(n >= 2, `${n} titles read`);
 });
 
-test('#16: with nothing graphed the plot draws no event line or word, only its two empty lines; #21: "N followed" is never in the accent', async () => {
+test('#16: with nothing graphed the plot draws no event line or word, no words; #21: "N followed" is never in the accent', async () => {
   const { paletteOf } = await import('../src/ui/charts/palette.ts');
   const accent = JSON.stringify(paletteOf('light').tok('accent'));
   for (const p of (await patients()).slice(0, 8)) {
     const i = chartIn(p, ALL, null);
     for (const t of texts(i)) if (/followed$/.test(t.s)) assert.notEqual(JSON.stringify(t.color), accent, `${p.id}: "${t.s}" looks like a link`);
     const none = texts({ ...i, on: [] }).map((t) => t.s).filter((s) => !/^(Day|\d|0:)/.test(s));
-    assert.ok(none.includes('Nothing graphed.'), p.id);
+    assert.ok(!none.some((s) => /Nothing graphed/.test(s)), `${p.id}: the card says it, not the plot`);
     for (const e of i.lines) assert.ok(!none.includes(e.label), `${p.id}: "${e.label}" still stands over an empty chart`);
   }
 });

@@ -1,7 +1,7 @@
 // One clock per view (direction A, owner 2 Dec 2026; the Chart rethink page): what a window of the Chart is. Pure, so the frame, the header and the tests read one rule.
 // A window that lies inside one bedside visit is that visit's own minutes, counted from its start. Any other window is days (or the hours of a day), and each visit in it
 // stands where it truly is. A window never mixes the two clocks.
-import { clockWord, DAY_S } from './lod.ts';
+import { clockWord, DAY_S, decimalsFor, minuteOrigin, WORDS_FROM_S } from './lod.ts';
 import type { RecordReader, Visit } from './reader-types.ts';
 import { MEASURE_OF, TRACE_KEY_OF } from './measures.ts';
 import { FOLLOW_S } from './marks.ts';
@@ -47,6 +47,15 @@ export function dayWord(day: number, span: number): string {
   // (rounded before the day is cut off it: a moment a hair under midnight read "24:00" of the day before)
   const all = Math.round(day * DAY_S), d = Math.floor(all / DAY_S), s = all - d * DAY_S, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return `Day ${d} · ${h}:${String(m).padStart(2, '0')}`;
+}
+
+/** The crosshair's moment along the axis, on the ticks' own clock. A window inside one day never names the day (the header does): "5:14.62", not "Day 70 · 5:14.62". */
+export function cursorWord(at: number, win: readonly [number, number], visits: readonly Visit[], span: number): string {
+  const inside = viewVisit(win, visits), o = minuteOrigin(win[0], win[1], inside) ?? inside?.a;
+  // (no tenths where the ticks are whole minutes: they read a single moment within seconds only)
+  if (o != null) return clockWord((at - o) * DAY_S, span * DAY_S >= WORDS_FROM_S ? 0 : decimalsFor(span));
+  if (Math.floor(win[0] + 1e-9) === Math.floor(win[1] - 1e-9)) return dayWord(at, span).replace(/^Day \d+ · /, '');
+  return bedsideWord(at, visits, decimalsFor(span)) ?? dayWord(at, span);
 }
 
 /** a bedside visit's hit room on the axis, px: a visit thinner than this (a 5 min visit on a 10 day window is under a pixel) is tapped by its bead */

@@ -8,7 +8,8 @@ He picked A on the card "Pick the one Play control for the bars and the step rai
 - **Transport bar** (`PlayBar.tsx`, `.tl-split .ib.play`): as tall as the split's inside and as wide as the tap floor (`--hit`): 36 x 32 with a mouse, 44 wide on touch. The mock drew it 32 x 32; the tap-size floor (`tests/tap-size.test.ts`) needs the 36, so it is 4 px wider than the mock (it was 46). Time-lapse keeps its glyph (playlapse) and its gold speed word; the key stays ink (no gold tint).
 - **Case bar** (`CaseBar.tsx`, `.cb-play`): square at the group's button size, 40 x 40 with a mouse, 44 x 44 on touch (it was a 50 px wide slab).
 - **Procedure step rail** (`ProcRow.tsx`, `.pz-prail-go`): a square ink key at the rail's size (36, 34 on a phone card) with the 6 px corner (it was a round disc, then 10 px).
-- No bar, card or row changes height. Track, dots, words and motion are unchanged.
+- No bar, card or row changes height. Track, dots and words are unchanged.
+- **The picture changes under a fade** (21 Dec, pick 3:1 of `mocks-21dec-redo/3-play-pause.png`): the old one fades and shrinks as the new one fades in, over `--d-small`; Reduce Motion keeps the fade alone (`SwapIcon`, `icons.css .ic-swap`). Pause, Play, the time-lapse arrow and the rail's Replay.
 - **Starting something** (a talk, a case, a procedure from a menu) is the primary `Button` with the play icon; the menu's move onto `Button` is the "Apply approved UI rules everywhere" work.
 
 ## Rejected

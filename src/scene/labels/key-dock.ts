@@ -103,6 +103,22 @@ export function keyTransform(box: Box): string {
   const c = keyCorner(box), px = (n: number) => Math.round(n * 100) / 100;
   return `translate3d(${px(c.x)}px,${px(c.y)}px,0) translate(-100%,-100%)`;
 }
+/** The key's wrap, as far as placing it goes (LabelLayer's record). */
+export interface KeyWrap {
+  root: {
+    style: { transform: string; getPropertyValue(n: string): string; setProperty(n: string, v: string): void };
+    getAttribute(n: string): string | null; setAttribute(n: string, v: string): void;
+  };
+  tx: string;
+}
+/** Puts the wrap where its dock says: corner, least height (the pill's), join. A leaving key has no dock: it keeps all three and fades where it stands. */
+export function placeKey(r: KeyWrap, dock: Dock | null | undefined): void {
+  if (!dock) return;
+  const el = r.root, tx = keyTransform(dock.box), minh = `${dock.minH}px`;
+  if (tx !== r.tx) { el.style.transform = tx; r.tx = tx; }
+  if (el.style.getPropertyValue('--lb-key-minh') !== minh) el.style.setProperty('--lb-key-minh', minh);
+  if ((el.getAttribute('data-at') ?? '') !== dock.at) el.setAttribute('data-at', dock.at);
+}
 
 export interface DockIn {
   vp: Viewport;

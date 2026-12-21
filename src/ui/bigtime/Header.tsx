@@ -65,11 +65,13 @@ export interface HeadProps {
   tools?: ReactNode;
   /** a phone's Story or What to graph page (S1 option A): the title row alone; the scales and the reading ease shut, as they read the chart that is not shown */
   bare?: boolean;
+  /** no line chosen: the scales and the reading ease shut, as there is nothing to scale or read (pick 6:1) */
+  none?: boolean;
   /** a desktop card whose side column is folded away (B2, 11 Dec): the Story's empty sentence is said in the reading row and eases out as the column opens; left out (a phone), no such line */
   quiet?: boolean;
 }
 
-export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, tools, bare = false, quiet }: HeadProps) {
+export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, tools, bare = false, none = false, quiet }: HeadProps) {
   const side = useLayout() === 'phone-side';
   const hero = useHero(win, atNow), mean = useBig((s) => s.mean), set = useBig.getState().set;
   const running = useEngine((s) => { void s.frames; return !!latest.frame?.running; });
@@ -89,16 +91,16 @@ export function ChartHead({ full, win, preset, atNow, compact, onPreset, onNow, 
     ? (chartRecord.head() != null ? <span className="ch-state" data-live={running || undefined}>{running ? BT.live : BT.now}</span> : null)
     : <Control className="ch-state ch-back" onClick={onNow}>{BT.backToNow}<I n="chev-right" /></Control>;
   return (
-    <header className="ch-head" data-compact={compact || undefined}>
+    <header className="ch-head" data-compact={compact || undefined} data-none={none || undefined}>
       <div className="ch-top">
         <h2>{BT.title}</h2>
         {/* one clock per view: a window inside a visit says so ("Day 0 · at the bedside"); any other is its days */}
         {/* (a phone held sideways leaves the window's words out, so the title, the scales and the tools keep one row: S2, docs/approved/chart-home.md) */}
         {!side && <span className="ch-win">{viewVisit(win, chartRecord.visits()) ? viewWord(win, chartRecord.visits()) : BT.range(win[0], win[1])}</span>}
-        {!compact && <div className="ch-controls">{words}{state}</div>}
+        {!compact && <div className="ch-controls" inert={none}>{words}{state}</div>}
         <span className="ch-tools">{tools}</span>
       </div>
-      <div className="ch-more" data-shut={bare || undefined} inert={bare}><div>
+      <div className="ch-more" data-shut={bare || none || undefined} inert={bare || none}><div>
       {compact && words}
       <div className="ch-hero" data-sev={hero.sev}>
         <span className="ch-k">{hero.k}</span>

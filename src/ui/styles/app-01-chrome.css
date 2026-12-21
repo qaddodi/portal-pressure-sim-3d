@@ -285,8 +285,6 @@ html:root .lens-btn[data-plain]::before { display: none; }
 .transport .play { width: 36px; height: 36px; border-radius: var(--r-control); background: var(--text); color: var(--stage-bg); flex: none; }
 @media (hover: hover) { .transport .play:hover { background: var(--text); color: var(--stage-bg); opacity: .88; } }
 .transport .play :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); }
-/* (Both icons share one cell while the old fades out under the new: RF7.) */
-.ib.play > :is(svg, .ic) { grid-area: 1 / 1; }
 
 /* Tools: Select plus three named groups; a group opens a tray listing its tools by name */
 .toolbar { display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-1), inset 0 0 0 1px var(--hairline); justify-self: center; }

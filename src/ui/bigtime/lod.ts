@@ -57,10 +57,21 @@ export function lengthWord(days: number): string {
 /** the decimals a moment's seconds carry for a window of `span` days ("5:14.62" in ten seconds, "5:14" in a visit) */
 export const decimalsFor = (span: number): number => (span * DAY_S <= 60 ? 2 : span * DAY_S <= 600 ? 1 : 0);
 
+/** Where the axis counts from when it reads as one day's minutes: the visit's start, or the day's midnight. Null for days, or past the first hour. */
+export function minuteOrigin(a: number, b: number, visit: Visit | null): number | null {
+  if (!visit && Math.floor(a + 1e-9) !== Math.floor(b - 1e-9)) return null;
+  const o = visit ? visit.a : Math.floor(a + 1e-9);
+  return (b - o) * DAY_S < 3600 ? o : null;
+}
+/** from this span the minute clock's ticks say whole minutes alone, in words (pick 4:2, docs/approved/chart-timescale.md) */
+export const WORDS_FROM_S = 119;
+/** a whole minute of the minute clock in words; "" for a tick between them */
+const minuteWord = (sec: number): string => (sec === 0 ? '0:00' : sec % 60 ? '' : lengthWord(sec / DAY_S));
+
 export interface TickWord { at: number; word: string }
 /**
- * The ticks of a window `a`..`b` (stay days) that is `px` wide. Inside a bedside visit they count seconds from its start ("0:00" … "8:00", origin = the visit's start);
- * on the days between they are hours into the disease day when the window holds less than a day's worth of room, else day numbers. `per` px at the least between ticks.
+ * The ticks of a window `a`..`b` (stay days) that is `px` wide, `per` px apart at the least. One day's minutes count from the visit's start or midnight (minuteOrigin);
+ * longer windows are hours into the day, then day numbers. A tick between two whole minutes has no word.
  */
 export function ticksOf(a: number, b: number, px: number, per: number, origin: Visit | null, dayStep: (span: number, px: number, per: number) => number): TickWord[] {
   const span = b - a, out: TickWord[] = [];
@@ -70,6 +81,7 @@ export function ticksOf(a: number, b: number, px: number, per: number, origin: V
     const found = TICK_STEPS_S.find((s) => s / DAY_S >= need);
     if (found == null && !origin) return dayTicks(a, b, px, per, dayStep);
     const stepS = found ?? TICK_STEPS_S[TICK_STEPS_S.length - 1]!;
+    const short = minuteOrigin(a, b, origin), oneDay = Math.floor(a + 1e-9) === Math.floor(b - 1e-9);
     const step = stepS / DAY_S, o = origin ? origin.a : Math.floor(a);
     for (let t = Math.ceil((a - o) / step - 1e-9) * step; o + t <= b + 1e-12; t += step) {
       // (rounded once, then cut into its parts: a minute floored from 119.99999 beside a second rounded from it read "0:01:60")
@@ -77,7 +89,9 @@ export function ticksOf(a: number, b: number, px: number, per: number, origin: V
       const hour = Math.floor((sec % DAY_S) / 3600), minute = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       // (a step under a minute says its seconds: "0:00 0:00 0:01" was three ticks a minute apart in words, 2 Dec)
       const second = String(sec % 60).padStart(2, '0');
-      const word = origin ? clockWord(sec, 0) : sec % DAY_S === 0 ? `Day ${Math.round(at)}` : stepS < 60 ? `${hour}:${minute}:${second}` : `${hour}:${minute}`;
+      // (a window inside one day never names the day: the header does)
+      const dayHour = sec % DAY_S === 0 && !oneDay ? `Day ${Math.round(at)}` : stepS < 60 ? `${hour}:${minute}:${second}` : `${hour}:${minute}`;
+      const word = short != null ? (span * DAY_S >= WORDS_FROM_S ? minuteWord(sec) : clockWord(sec, 0)) : origin ? clockWord(sec, 0) : dayHour;
       out.push({ at, word });
     }
     return out;
