@@ -19,7 +19,5 @@ export function drawnWidthD(id: string, d: number | undefined): number | undefin
 }
 /** Bumps whenever a diameter changes (the texture refills when it moves). */
 export const drawnDiameterVersion = (): number => version;
-/** The ids with an override now (a texture fill walks only these). */
-export const drawnDiameterIds = (): IterableIterator<[string, number]> => mm.entries();
 /** Whether any vessel is drawn by the table (the presence rule asks before it asks the engine). */
 export const hasDrawnDiameters = (): boolean => mm.size > 0;

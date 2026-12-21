@@ -203,12 +203,5 @@ export function isFlick(dy, speed, avg, min, far) {
   return speed > min || (avg > min && speed >= 0);
 }
 
-/**
- * Where a sheet let go at `frac` of its room (0..1) is headed: carried on a little by the finger's speed (`speed`, px per ms down, `room` px
- * the sheet may fill), as a scroll view's detents are chosen, so a quick flick up reaches the next height without crossing half way to it. A
- * finger slower than FLICK_V carries nothing, and it never carries more than FLICK_REACH of the room (never past the next height).
- */
-export const FLICK_V = 0.3, FLICK_MS = 150, FLICK_REACH = 0.3;
-
 /** The Hermite settle from 0 to 1 over its clock `k` (0..1), starting with slope `m0` and ending at rest: m0 = 0 is the smoothstep. */
 export const settleAt = (k, m0 = 0) => (k <= 0 ? 0 : k >= 1 ? 1 : (k * k * k - 2 * k * k + k) * m0 + (3 * k * k - 2 * k * k * k));

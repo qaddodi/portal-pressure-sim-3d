@@ -1,5 +1,5 @@
 export const ARTERIAL = new Set(['AO', 'HA']);
-export const NO_DASH = [], DASH_HEALTHY = [4, 5], DASH_SNAP = [1.5, 4], DASH_LEAD = [2, 3], DASH_PRED = [6, 4];
+export const NO_DASH = [], DASH_HEALTHY = [4, 5], DASH_SNAP = [1.5, 4], DASH_LEAD = [2, 3];
 export const CAND_KX = [0, 1, -1, 0, 1, -1, 1, -1, 0, 1, -1, 0, 1, -1];
 export const CAND_DY = [-18, -10, -10, -32, -24, -24, 0, 0, 18, 10, 10, 32, 24, 24];
 export const LIVER_AT = [0.5, 0.3, 0.7, 0.15, 0.85];

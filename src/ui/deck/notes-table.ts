@@ -20,9 +20,9 @@ const esc = (t: unknown): string => String(t ?? '').replace(/[&<>"]/g, (c) => ({
 
 /** The measure, mm, and one of its two columns (notes-wrap.ts colOf: a 6 mm gutter). */
 export const MEASURE_MM = 186, COLUMN_MM = (MEASURE_MM - 6) / 2;
-/** The widest the row names stand before they wrap, mm; the most of a column its widest row may leave empty (design lead's A10 ruling, 14 Dec pm). */
-export const LABEL_MAX_MM = 45, EMPTY_MAX = 0.4;
-/** A column's room past its widest row: its widest row fills 1 / ROOM of it, so no column is more than EMPTY_MAX empty. */
+/** The widest the row names stand before they wrap, mm; a column may stand up to 0.4 empty (design lead's A10 ruling, 14 Dec pm). */
+export const LABEL_MAX_MM = 45;
+/** A column's room past its widest row: its widest row fills 1 / ROOM of it, so no column is more than 0.4 empty. */
 const ROOM = 1.25;
 /** Each cell's padding to the right, mm (summaryTableCSS): the row names', the numbers'. */
 export const LABEL_PAD_MM = 3, NUM_PAD_MM = 2.4;
@@ -39,7 +39,7 @@ const markMm = (n: number | string | null | undefined): number => {
 };
 export const PT = { cell: 10.6, head: 7.6, site: 6.8, note: 7.6, arrow: ARROW_PT, ref: 10.6 } as const;
 /** A summary table's columns, mm: the row names as wide as the longest (LABEL_MAX_MM at most, where they wrap), each column of numbers as wide as its widest row leaves at most
- *  EMPTY_MAX of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
+ *  0.4 of it empty, and the table as wide as they add up to, never past the measure (design lead's A10 ruling, 14 Dec pm: tables at the width their content needs; set at the full
  *  measure, a table of three columns of arrows left each 90% empty). */
 export function tableCols(m: { rowHead: string; cols: readonly { k: string; label: string; unit?: string | null }[]; rows: readonly { title: string; head?: string | null; cells: readonly Cell[] }[] },
   label: (c: { k: string; label: string }) => string = (c) => c.label, numbers: ReadonlySet<string> = new Set()): { label: number; cols: number[]; total: number } {

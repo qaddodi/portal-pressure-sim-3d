@@ -39,8 +39,8 @@ export {
 // is not the length of anything drawn); a hand-written t * t * (3 - 2 * t) against a clock is smooth01 below, or easeMove when the thing travels.
 /** The change between Anatomy and Circuit, ms (decided: 1.3 s, 6 Nov 2026). view-xf.js VIEW_CHANGE_S is this in seconds. */
 export const VIEW_CHANGE_MS = 1300;   // motion-scale: own pace (decided: 1.3 s)
-/** The dive into the lobule, and the rise out of it, ms. */
-export const DIVE_MS = 2200, RISE_MS = 1300;   // motion-scale: own pace (the longest camera moves that are not the view change)
+/** The dive into the lobule, ms. */
+export const DIVE_MS = 2200;   // motion-scale: own pace (the longest camera moves that are not the view change)
 /** Every timed number roll, ms: Explore's numbers (util.js countTo, its odometer and its GPU words' count), a figure reading's count
  *  (stage-sites-paint.js siteCount), the data card's tween (presenter.js tweener). One duration on one curve, easeArrive (the odometer's CSS
  *  --ease, ease-arrive). The owner, 13 Nov 2026: one speed, 400 ms (it was 950 here and 240 in util.js). A number that follows the page's shown
