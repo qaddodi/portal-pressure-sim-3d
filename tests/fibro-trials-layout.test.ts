@@ -120,3 +120,12 @@ test('the patient\'s four facts as figures: HVPG and PPG with their words, then 
   assert.equal(bl[0]!.quiet, true); assert.equal(bl[0]!.value, 'Not measurable');
   assert.deepEqual(none.map((r) => r.value), ['None', 'None']);
 });
+
+test('Trials: the closest and the also-possible rows carry the fit meter (one bar per key rule, the count the words say); the folded sections are counts; a phone sheet sets the closest on a plate', () => {
+  const src = read('src/ui/trials/TrialsPane.tsx'), css = strip(read('src/ui/trials/trials.css'));
+  assert.match(src, /metered=\{hero \|\| k === 'also'\}/, 'the meter is on the closest and the also-possible rows');
+  assert.match(src, /<Meter pips=\{pips\} \/>/, 'the meter reads the same pips the words count');
+  assert.match(css, /\.trials-meter > i::before \{[^}]*opacity: 0;[^}]*transition: opacity/, 'a met bar is an ink layer that fades in, never a colour step');
+  assert.match(css, /\.rw\.trials-fold > \.rw-value \{ grid-area: n;/, 'a folded section is a count over its name');
+  assert.match(css, /@container \(max-width: 420px\) \{[^@]*\.trials-sec\[data-sec="closest"\] \.rw\.trials-row \{[^}]*background: var\(--surface-2\)/, 'a phone sheet sets each closest trial on a plate');
+});
