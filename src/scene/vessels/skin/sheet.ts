@@ -17,6 +17,9 @@ type V3 = readonly [number, number, number];
 
 export interface Sheet { pos: number[]; tris: number[] }
 
+/** The most the field can change over a unit of length (an arm's taper adds to 1), and the cells kept back from the surface. */
+const SHEET_SLOPE = 1.3, SHEET_SKIP = 3;
+
 /**
  * The sheet of a junction: `pos` the seam rings' vertices first (arm * n + j, as given), then the surface's own; `tris` outward triangles, closed except along the seam rings' edges (each of which is on exactly one triangle).
  * Throws `SkinBuildError` when the surface is not one clean piece per seam (an arm whose cut leaves no loop, two loops, a loop that touches itself, an edge on three faces).
@@ -52,7 +55,12 @@ export function sdfSheet(node: string, caps: readonly Capsule[], k: number, seam
   const nx = Math.ceil((hi[0]! - lo[0]!) / h), ny = Math.ceil((hi[1]! - lo[1]!) / h), nz = Math.ceil((hi[2]! - lo[2]!) / h);
   const sx = nx + 1, sy = ny + 1, plane = sx * sy;
   const sd = new Float32Array(sx * sy * (nz + 1));
-  for (let z = 0; z <= nz; z++) for (let y = 0; y <= ny; y++) for (let x = 0; x <= nx; x++) sd[x + y * sx + z * plane] = sdUnion(caps, k, lo[0]! + x * h, lo[1]! + y * h, lo[2]! + z * h);
+  // (only a cell the surface crosses reads more than its corners' signs, and the field changes by about its distance:
+  //  from a point far from the surface the next ones along the row take its value, `SHEET_SKIP` cells short of where the surface could be)
+  for (let z = 0; z <= nz; z++) for (let y = 0; y <= ny; y++) for (let x = 0; x <= nx;) {
+    const v = sdUnion(caps, k, lo[0]! + x * h, lo[1]! + y * h, lo[2]! + z * h), row = y * sx + z * plane;
+    for (const to = Math.min(nx, x + Math.max(0, Math.floor(Math.abs(v) / (SHEET_SLOPE * h)) - SHEET_SKIP)); x <= to; x++) sd[x + row] = v;
+  }
 
   /** Whether the cell (x, y, z) lies beyond one arm's seam, inside that arm's own tube: left out. */
   const cut = (x: number, y: number, z: number): boolean => {
