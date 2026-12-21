@@ -14,6 +14,7 @@ import { presetState } from './b4-presets.ts';
 import * as H from '../src/scene/lobule/hepatocytes.ts';
 import * as F from '../src/scene/lobule/ink-fill.ts';
 import { buildLobule } from '../src/scene/lobule/geometry.ts';
+import { lobuleShot } from '../src/scene/lobule/shots.ts';
 
 {
   const f = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
@@ -76,6 +77,8 @@ test('in every view an untouched figure rests: paused it asks for no frame, play
       const out: string[] = [];
       for (const view of VIEWS) {
         s.setView(view, now);
+        // (the camera goes where the app takes it: left at the body's framing the Lobule is a far wide field, dissolved whole and drawing no traffic)
+        if (view === 'lobule') s.goTo(lobuleShot('lobule'), s.rig.targetRoom, now, 1);
         // (the camera's flight, the flow's pause or play ease, the view's own fades: until 60 frames in a row have moved nothing that is not ambient, at most 3000)
         for (let calm = 0, i = 0; calm < 60 && i < 3000; i++) { const m = await frame(); calm = !m || s.ambientOnly ? calm + 1 : 0; }
         let asked = 0, ambient = 0; const named = new Set<string>(); let pace = -1;
