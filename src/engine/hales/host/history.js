@@ -61,7 +61,8 @@ export function startHistory(host, secs, reqId) {
   Object.assign(c, { COf: eng.COf, pvQm: eng.pvQm, pvVm: eng.pvVm, vitM: eng.vitM && [...eng.vitM], vitM1: eng.vitM1 && [...eng.vitM1] });
   c.Pf = Float64Array.from(eng.Pf || eng.P); c.Qf = Float64Array.from(eng.Qf || eng.Q);
   c.beat = true; c.quiet = false; c.courseHeld = true;   // (the copy replays the seconds up to now: the drugs stand where they are now, engine drugCourse)
-  c.bleed = { ...c.bleed, active: false }; c.infusions = []; c.valsalva = { until: -1, start: -1 };
+  // (A tear stays open: held, it drains and takes no blood, engine stepOnce. Sealed, a bleeding varix replayed 2 mmHg above the live trace it joins.)
+  c.infusions = []; c.valsalva = { until: -1, start: -1 };
   c.t = T % 4;
   c.cyc = cycT - D * (eng.hr || 70) / 60;
   host.hist = { reqId, c, ver: host.stateVer, key, secs: W, T, cycT, i: 0, n: Math.round(D / HIST_DT), probe: host.probe, s: newSamples() };
