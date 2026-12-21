@@ -151,9 +151,10 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
   for (const b of bs) {
     const last = b.parts.at(-1)!, first = b.parts[0]!;
     const i = at.get(last.id)!;
-    const proc = procPlanOf(cs?.slides[i] as { procedure?: unknown } ?? {});
+    // (a cut slide keeps its procedure on the first card only, overlay.ts FIRST: the block's end is past it on whichever card ends the block)
+    const done = b.parts.some((p) => !!procPlanOf((cs?.slides[at.get(p.id)!] ?? {}) as { procedure?: unknown }));
     const nBeats = last.beats?.length ?? 0;
-    const end = pictureOf(last, nBeats, patients[i]!, !!proc);
+    const end = pictureOf(last, nBeats, patients[i]!, done);
     if (!showsFigure(last)) continue;
     // (a slide whose slider moves the model prints its figures along the slider, both ends and evenly between, whatever figures went before it: slider-stops.ts)
     const w = sliderOf(last);

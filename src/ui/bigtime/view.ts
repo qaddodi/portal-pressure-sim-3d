@@ -43,9 +43,9 @@ export function viewWord(win: readonly [number, number], visits: readonly Visit[
 
 /** a moment outside a visit as the crosshair says it: the day, and its hour when the window is under two days */
 export function dayWord(day: number, span: number): string {
-  const d = Math.floor(day + 1e-9);
   if (span >= 2) return `Day ${Math.round(day)}`;
-  const s = Math.round((day - d) * DAY_S), h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  // (rounded before the day is cut off it: a moment a hair under midnight read "24:00" of the day before)
+  const all = Math.round(day * DAY_S), d = Math.floor(all / DAY_S), s = all - d * DAY_S, h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
   return `Day ${d} · ${h}:${String(m).padStart(2, '0')}`;
 }
 

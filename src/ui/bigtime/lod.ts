@@ -72,11 +72,12 @@ export function ticksOf(a: number, b: number, px: number, per: number, origin: V
     const stepS = found ?? TICK_STEPS_S[TICK_STEPS_S.length - 1]!;
     const step = stepS / DAY_S, o = origin ? origin.a : Math.floor(a);
     for (let t = Math.ceil((a - o) / step - 1e-9) * step; o + t <= b + 1e-12; t += step) {
-      const at = o + t, sec = t * DAY_S;
-      const hour = Math.floor((sec % DAY_S) / 3600 + 1e-9), minute = String(Math.floor((sec % 3600) / 60 + 1e-9)).padStart(2, '0');
+      // (rounded once, then cut into its parts: a minute floored from 119.99999 beside a second rounded from it read "0:01:60")
+      const at = o + t, sec = Math.round(t * DAY_S);
+      const hour = Math.floor((sec % DAY_S) / 3600), minute = String(Math.floor((sec % 3600) / 60)).padStart(2, '0');
       // (a step under a minute says its seconds: "0:00 0:00 0:01" was three ticks a minute apart in words, 2 Dec)
-      const second = String(Math.round(sec % 60)).padStart(2, '0');
-      const word = origin ? clockWord(sec, 0) : sec % DAY_S < 1e-6 ? `Day ${Math.round(at)}` : stepS < 60 ? `${hour}:${minute}:${second}` : `${hour}:${minute}`;
+      const second = String(sec % 60).padStart(2, '0');
+      const word = origin ? clockWord(sec, 0) : sec % DAY_S === 0 ? `Day ${Math.round(at)}` : stepS < 60 ? `${hour}:${minute}:${second}` : `${hour}:${minute}`;
       out.push({ at, word });
     }
     return out;

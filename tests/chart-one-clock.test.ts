@@ -40,6 +40,7 @@ test('the view rule: a window inside a visit is that visit (a hair past its edge
   assert.equal(viewWord([0, 6], [V0]), 'Days 0 to 5');
   assert.equal(dayWord(3.5, 1), 'Day 3 · 12:00');
   assert.equal(dayWord(3.5, 10), 'Day 4');
+  assert.equal(dayWord(1 - 1e-8, 1), 'Day 1 · 0:00');
   const [a, b] = beadRoom(100, 100.3);
   assert.ok(b - a >= BEAD_HIT_PX - 1e-9 && a < 100 && b > 100.3);
 });

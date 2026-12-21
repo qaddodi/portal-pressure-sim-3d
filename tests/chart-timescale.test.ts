@@ -92,6 +92,11 @@ test('the time ticks: seconds, minutes, hours in the plan\'s steps, then day num
   // narrower, the step grows through the plan's ladder
   assert.ok(ticksOf(70 + 310 * S, 70 + 320 * S, 200, 60, v, tickStep).length <= 4);
   assert.deepEqual(ticksOf(0, 120, 800, 44, null, tickStep).slice(0, 3).map((t) => t.word), ['Day 0', '10', '20'], 'the first day tick says what the numbers are');
+  // (a tick a float's width short of a whole minute carries into the minute, never "0:02:60")
+  for (let from = 100; from < 7300; from += 60) for (const day of [0, 3]) for (const span of [20, 90, 200]) {
+    const a = day + from * S, words = ticksOf(a, a + span * S, 800, 60, null, tickStep).map((t) => t.word);
+    assert.ok(words.every((w) => !/:60/.test(w)), `${day}/${from}/${span}: ${words.join(' ')}`);
+  }
   assert.equal(clockWord(314.62, 2), '5:14.62'); assert.equal(clockWord(3725), '1:02:05');
   assert.equal(lengthWord(8 * MIN), '8 min'); assert.equal(lengthWord(45 * S), '45 s'); assert.equal(lengthWord(80 * MIN), '1 h 20 min');
 });

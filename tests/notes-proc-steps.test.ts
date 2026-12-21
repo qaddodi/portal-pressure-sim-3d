@@ -99,17 +99,25 @@ test('a monitor that reads as the step before\'s is printed once, under the firs
   assert.deepEqual(mons.map((x) => (x ? 'm' : '')), ['m', '', '', 'm']);
 });
 
-test('the Mac-size frame and the notes page ask for the same figures, buttons and own states in every talk, whatever cuts a short wide screen makes', async () => {
-  const { execFileSync } = await import('node:child_process');
+test('every screen\'s cuts ask for the same figures, buttons and own states in every talk as the notes page', async () => {
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
   const SCRIPT = `
-if (process.argv[1] === 'mac') globalThis.window = { innerWidth: 1280, innerHeight: 800, matchMedia: () => ({ matches: false }) };
+const [w, h] = (process.argv[1] ?? '').split('x').map(Number);
+if (w) globalThis.window = { innerWidth: w, innerHeight: h, matchMedia: () => ({ matches: false }) };
 const { builtinDecks, lazyDecks, loadBuiltin } = await import('./src/decks/registry.ts');
 const { figureAsks } = await import('./src/ui/deck/figures/blocks.ts');
 const out = {};
 for (const id of new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])) out[id] = figureAsks(await loadBuiltin(id)).map((a) => a.block + (a.button ? ':' + a.button.k + (a.button.own ? 'o' : '') : ''));
 console.log(JSON.stringify(out));`;
-  const asks = (as: string) => JSON.parse(execFileSync(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', SCRIPT, as],
-    { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 1 << 26 }).trim().split('\n').at(-1)!) as Record<string, string[]>;
-  const page = asks('node'), frame = asks('mac'), bad = Object.keys(page).filter((id) => JSON.stringify(page[id]) !== JSON.stringify(frame[id]));
-  assert.deepEqual(bad, [], 'a frame that counts fewer figures, or marks another button as the slide\'s own, files pictures under another figure\'s caption');
+  const asks = async (size: string) => {
+    const { stdout } = await promisify(execFile)(process.execPath, ['--experimental-strip-types', '--no-warnings', '--input-type=module', '-e', SCRIPT, size],
+      { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8', maxBuffer: 1 << 26 });
+    return JSON.parse(stdout.trim().split('\n').at(-1)!) as Record<string, string[]>;
+  };
+  // (node reads the cuts every screen shares; 1280x800 is the frame the pictures are taken in, the others a reader's own screen: screen-cuts.ts classes)
+  const sizes = ['1280x800', '375x667', '402x874', '834x1194', '1440x900'];
+  const [page, ...screens] = await Promise.all(['', ...sizes].map(asks));
+  const bad = screens.flatMap((x, k) => Object.keys(page!).filter((id) => JSON.stringify(page![id]) !== JSON.stringify(x[id])).map((id) => `${sizes[k]} ${id}`));
+  assert.deepEqual(bad, [], 'a screen that counts fewer figures, or marks another button as the slide\'s own, files pictures under another figure\'s caption');
 });
