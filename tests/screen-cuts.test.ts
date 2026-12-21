@@ -11,6 +11,9 @@ import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
+import { caseOf } from '../src/decks/schema.ts';
+import { UI } from '../src/ui/strings.generated.ts';
+import inputs from './fixtures/screen-cut-inputs.json' with { type: 'json' };
 
 test('each screen has the class it is decided at', () => {
   assert.equal(screenClassAt(402, 736), 'phone-short');
@@ -200,4 +203,17 @@ test('a cut whose buttons stand on the last part only leaves the earlier parts w
   const [a, b] = [0, 1].map((i) => cut.slides.find((s) => s.id === partId('lvp', i)) as Record<string, any>);
   assert.ok(!a.compare && Array.isArray(b.compare), 'the buttons on the last part only');
   assert.ok(Object.values(CUTS).some((c) => c?.[key]?.buttonsLast), 'the table cuts it so on a screen');
+});
+
+test('every slide that opens on a card has its own words and card walked on every class (the walk stopped on the card, 21 Dec)', async () => {
+  const missing: string[] = [];
+  for (const d of UI.decks) {
+    // (a centred panel, a table or chart, has no words card beside a data card: the table never cut it)
+    for (const s of (await loadSource(d.id, false)).slides.filter((x) => caseOf(x as Parameters<typeof caseOf>[0]) && !(x as { visual?: string }).visual)) {
+      for (const [cls, walked] of Object.entries(inputs as Record<string, Record<string, unknown>>)) {
+        if (!Object.keys(walked).some((k) => k === `${d.id}/${s.id}` || k.startsWith(`${d.id}/${s.id}-`))) missing.push(`${cls} ${d.id}/${s.id}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], 'a case slide the walk never measured past its case card is never cut: node scripts/card-drift-probe.mjs <size> --cases, then gen-screen-cuts --walks <dir> --merge');
 });
