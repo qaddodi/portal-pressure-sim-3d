@@ -7,6 +7,7 @@ import { glueShort } from '../text/glue-short.ts';
 import { InteractControls } from './InteractControls.tsx';
 import { StudyAsk, StudySource } from './StudyAsk.tsx';
 import { studyOfSlide } from './study-of.ts';
+import { lettered } from './study-scale.ts';
 import { Line } from './Line.tsx';
 import { heading, LEVEL } from '../a11y/headings.tsx';
 
@@ -44,6 +45,9 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
     }
     for (let k = parseFloat(cs.getPropertyValue('--case-max')) || 2.5; k > 1.2 && inner.getBoundingClientRect().height + pad + 2 > room; k -= 0.1) card.style.setProperty('--case-k', k.toFixed(1));
   }, [slide.id, text, vp.w, vp.h, fonts]);
+  // (a question whose answers are numbers on the paper's own scale: tiles in a row, each tied to its place on the scale)
+  const ic = slide.interact?.commit;
+  const tiles = !!(study?.draw && ic?.kind === 'choose' && lettered(study.draw, ic.options.map((o) => o.text)));
   const q = <p className="pz-case-p" data-study={study ? '' : undefined}>{words(text, read)}</p>;
   // (the frame is the width the card's columns are judged against: a container query cannot style its own container)
   // (a paper's question: one grid, the source line, the paper's people, the question, the answers, the paper's numbers, then the verdict; on a wide card the people and the numbers
@@ -51,7 +55,7 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
   if (study) {
     return (
       <div className="pz-study-frame">
-       <div className="pz-study-card" data-draw={study.draw ? '' : undefined}>
+       <div className="pz-study-card" data-draw={study.draw ? '' : undefined} data-tiles={tiles ? '' : undefined}>
         <span ref={mark} className="pz-site pz-case-tag" data-study="" {...heading(LEVEL.slide)}><StudySource study={study} /></span>
         <StudyAsk study={study} />
         {q}

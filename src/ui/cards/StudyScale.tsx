@@ -6,23 +6,10 @@
 // numbers fall, so the room sees what it is choosing between. The fill arrives by fading (nothing steps), and the card keeps its size: asked and answered draw the same boxes.
 import type { CSSProperties } from 'react';
 import type { StudyDraw } from '../../decks/study.ts';
+import { at, LETTERS, lettered, wires } from './study-scale.ts';
 
-const at = (v: number, min: number, max: number): number => Math.round(((v - min) / (max - min)) * 1000) / 10;
 const pos = (p: number): CSSProperties => ({ '--p': `${p}%` } as CSSProperties);
 const span = (a: number, b: number): CSSProperties => ({ '--a': `${a}%`, '--b': `${b}%` } as CSSProperties);
-/** The number an answer says ("About 12 mmHg", "8 mmHg"), or null when it is words. */
-export const optionNumber = (t: string): number | null => { const m = /^(?:about\s+)?(\d+(?:\.\d+)?)\b/i.exec(t.trim()); return m ? Number(m[1]) : null; };
-
-const LETTERS = 'ABCD';
-/** The answers' numbers when each is a number on the scale and no two stand under 5% of it apart (a letter is ~16 px wide); otherwise none are lettered. */
-export function lettered(draw: StudyDraw, options: readonly string[]): number[] | null {
-  const s = draw.scale;
-  if (s.kind !== 'mean' || options.length > LETTERS.length) return null;
-  const v = options.map(optionNumber);
-  if (!v.every((x): x is number => x != null && x >= s.min && x <= s.max)) return null;
-  const sorted = [...v].sort((p, q) => p - q);
-  return sorted.every((x, i) => i === 0 || at(x, s.min, s.max) - at(sorted[i - 1]!, s.min, s.max) >= 5) ? v : null;
-}
 
 export function StudyScale({ draw, done, options }: { draw: StudyDraw; done: boolean; options: readonly string[] }) {
   const { kind, title, min, max, ticks, mark, rows } = draw.scale;
@@ -50,6 +37,15 @@ export function StudyScale({ draw, done, options }: { draw: StudyDraw; done: boo
           );
         })}
         {marks ? marks.map((v, k) => <span key={k} className="pz-study-let" style={pos(x(v))}>{LETTERS[k]}</span>) : null}
+        {/* (the answers' places on the axis: a tick under its letter on a wide card, a dot at the end of its tile's wire on a narrow one) */}
+        {marks ? marks.map((v, k) => <i key={k} className="pz-study-pt" style={pos(x(v))} />) : null}
+        {marks ? (
+          <div className="pz-study-wires" style={{ '--n': marks.length } as CSSProperties}>
+            {wires(marks, min, max).map((w, k) => (
+              <i key={k} className="pz-study-wire" data-dir={w.dir} style={{ '--ci': k / marks.length, '--f': w.f, '--m': w.m } as CSSProperties} />
+            ))}
+          </div>
+        ) : null}
       </div>
       <div className="pz-study-axis" aria-hidden="true">{ticks.map((t) => <span key={t} style={pos(x(t))}>{t}</span>)}</div>
     </div>

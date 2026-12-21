@@ -585,12 +585,68 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-study-method { display: none; }
 .pz-study-side { display: contents; }
 @container (min-width: 640px) {
-  .pz-study-card[data-draw] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-12); grid-template-areas: 'src cohort' 'q scale' 'opts scale' 'slot scale'; }
+  .pz-study-card[data-draw] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: var(--sp-12); grid-template-areas: 'src cohort' 'q q' 'opts scale' 'slot scale'; }
   .pz-study-card[data-draw]:not([data-tight]) .pz-study-side { display: block; grid-area: scale; align-self: start; margin-top: var(--sp-6); }
   .pz-study-card[data-draw]:not([data-tight]) .pz-study-method { display: block; margin: var(--sp-6) 0 0 .7em; }
   .pz-study-card[data-draw]:not([data-tight]) .pz-int-ask .pz-study-foot { opacity: 0; }
   .pz-study-card[data-draw] .pz-study-ask { margin-top: 0; }
   .pz-study-card[data-draw] .pz-study-scale { margin-top: 0; }
+}
+/* ---- Answers that are numbers on the paper's scale (his 21 Dec pick, mocks 21 and 58): tiles in one row, wired to their places on a narrow card, lettered on the ruler above them on a wide one.
+   Asked and answered draw the same boxes: the wires, ticks and letters fade as the paper's numbers fade in. */
+.pz-study-over { display: none; }
+.pz-study-card[data-tiles]:not([data-tight]) { grid-template-areas: 'src' 'cohort' 'q' 'over' 'opts' 'scale' 'slot'; }
+.pz-study-card[data-tiles]:not([data-tight]) .pz-study-over { display: block; grid-area: over; margin: var(--sp-6) 0 var(--sp-2); font: 500 var(--t-lab)/1.2 var(--font-ui); color: var(--text-3); }
+.pz-study-card[data-tiles] .pz-study-scale .pz-study-title, .pz-study-card[data-tiles] .pz-study-of, .pz-study-card[data-tiles] .pz-study-let { display: none; }
+.pz-study-card[data-tiles] .pz-study-scale { margin-top: var(--sp-1); }
+.pz-study-scale[data-kind="mean"] .pz-study-track::before { transition: opacity var(--d-small) var(--ease); }
+.pz-study-card[data-tiles] .pz-study-scale:not([data-done]) .pz-study-track::before { opacity: 0; }
+.pz-case .pz-study-card[data-tiles] .pz-int .pz-ab.pz-int-opts { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: var(--sp-3); margin: 0; border-top: 0; }
+.pz-case .pz-study-card[data-tiles] .pz-int-opts > .pz-abb { flex-direction: column; align-items: flex-start; justify-content: space-between; gap: var(--sp-1); min-height: calc(var(--hit) * 1.4); padding: var(--sp-2) var(--sp-3);
+  border: 1px solid color-mix(in srgb, var(--text) 9%, transparent); border-radius: var(--r-inner); background: color-mix(in srgb, var(--text) 4%, transparent);
+  transition: color var(--d-small) var(--ease), background-color var(--d-small) var(--ease), border-color var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
+.pz-study-card[data-tiles] .pz-int-t { flex: none; display: flex; align-items: baseline; gap: var(--sp-1); }
+.pz-study-card[data-tiles] .pz-int-n { font: 600 var(--t-big)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); font-variant-numeric: tabular-nums; }
+.pz-study-card[data-tiles] .pz-int-u { font: 400 var(--t-lab)/1.1 var(--font-ui); color: var(--text-3); }
+/* (a narrow tile has no room for its unit: the scale's name says it) */
+.pz-study-card[data-tiles] .pz-int-u { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.pz-case .pz-study-card[data-tiles] .pz-int[data-done] .pz-int-opts > .pz-abb[data-mark="right"] { background: color-mix(in srgb, var(--ok) 13%, transparent); border-color: color-mix(in srgb, var(--ok) 45%, transparent); }
+.pz-case .pz-study-card[data-tiles] .pz-int[data-done] .pz-int-opts > .pz-abb[data-mark="pick"] { border-color: color-mix(in srgb, var(--text) 30%, transparent); }
+.pz-study-card[data-tiles] .pz-study-ofn { display: inline; }
+.pz-study-wires { display: none; position: absolute; inset: calc(-1 * var(--sp-2)) -.7em 0; --tg: var(--sp-3); transition: opacity var(--d-small) var(--ease); }
+.pz-study-card[data-tiles] .pz-study-wires { display: block; }
+/* (a wire: down from its tile to the turn at --m, across, down to its dot) */
+.pz-study-wire { --ln: 1px solid color-mix(in srgb, var(--text) 26%, transparent);
+  --cx: calc((100% + var(--tg)) * var(--ci) + (100% - (var(--n) - 1) * var(--tg)) / (2 * var(--n)));
+  --px: calc(.7em + (100% - 1.4em) * var(--f));
+  position: absolute; top: 0; bottom: 0; left: min(var(--cx), var(--px)); width: max(var(--cx) - var(--px), var(--px) - var(--cx)); }
+.pz-study-wire::before, .pz-study-wire::after { content: ''; position: absolute; width: 50%; box-sizing: border-box; }
+.pz-study-wire::before { top: 0; height: calc(var(--m) * 100%); border-bottom: var(--ln); }
+.pz-study-wire::after { top: calc(var(--m) * 100% - 1px); bottom: 0; border-top: var(--ln); }
+.pz-study-wire[data-dir="r"]::before { left: 0; border-left: var(--ln); border-bottom-left-radius: var(--r-pill); }
+.pz-study-wire[data-dir="r"]::after { right: 0; border-right: var(--ln); border-top-right-radius: var(--r-pill); }
+.pz-study-wire[data-dir="l"]::before { right: 0; border-right: var(--ln); border-bottom-right-radius: var(--r-pill); }
+.pz-study-wire[data-dir="l"]::after { left: 0; border-left: var(--ln); border-top-left-radius: var(--r-pill); }
+.pz-study-wire[data-dir="o"] { width: 0; border-left: var(--ln); }
+.pz-study-wire[data-dir="o"]::before, .pz-study-wire[data-dir="o"]::after { display: none; }
+.pz-study-pt { position: absolute; left: var(--p); bottom: -.5em; width: .6em; height: .6em; translate: -50% 0; border-radius: var(--r-pill); background: var(--accent-ink, var(--accent)); transition: opacity var(--d-small) var(--ease); }
+.pz-study-card:not([data-tiles]) .pz-study-pt { display: none; }
+.pz-study-scale[data-done] :is(.pz-study-pt, .pz-study-wires) { opacity: 0; }
+@container (min-width: 640px) {
+  .pz-study-card[data-tiles]:not([data-tight]) { grid-template-areas: 'src cohort' 'q q' 'scale scale' 'opts opts' 'slot slot'; }
+  .pz-study-card[data-tiles]:not([data-tight]) .pz-study-over { display: none; }
+  .pz-study-card[data-tiles] .pz-study-scale .pz-study-title, .pz-study-card[data-tiles] .pz-study-of, .pz-study-card[data-tiles] .pz-study-let { display: block; }
+  .pz-study-card[data-tiles] .pz-study-ofn, .pz-study-card[data-tiles] .pz-study-wires { display: none; }
+  .pz-study-card[data-tiles] .pz-int-u { position: static; width: auto; height: auto; overflow: visible; clip: auto; }
+  .pz-case .pz-study-card[data-draw] .pz-case-p[data-study] { font-size: clamp(var(--t-name), calc(var(--t-big) * var(--case-k, 2) * .625), calc(var(--t-big) * 1.25)); margin-top: var(--sp-8); }
+  .pz-study-card[data-tiles]:not([data-tight]) .pz-study-side { margin-top: var(--sp-8); }
+  .pz-study-card[data-tiles]:not([data-tight]) .pz-study-method { display: none; }
+  .pz-study-card[data-tiles]:not([data-tight]) .pz-int-ask .pz-study-foot { opacity: 1; }
+  .pz-study-card[data-tiles] .pz-int-t { gap: var(--sp-2); }
+  .pz-study-let { bottom: .6em; }
+  .pz-study-pt { bottom: -.4em; width: 2px; height: .9em; border-radius: var(--r-pill); }
+  .pz-case .pz-study-card[data-tiles] .pz-int .pz-ab.pz-int-opts { margin-top: var(--sp-4); }
+  .pz-study-card[data-tiles] .pz-int-stack { margin-top: var(--sp-4); }
 }
 /* The reveal of a paper that gives its numbers (11 Dec, his pick A: the numbers lead): what was counted, then the numbers large side by side, the first one in the accent. Drawn in the reveal's own cell, so the
    card keeps its size when the room answers. */

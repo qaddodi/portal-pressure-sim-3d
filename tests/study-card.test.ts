@@ -13,6 +13,7 @@ import { interactProblems, wasRight, type Interact } from '../src/decks/interact
 import { authorDeck } from '../src/decks/author.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { CHART_TOOLS, hasToolChart } from '../src/decks/charts.ts';
+import { splitAnswer, wires, lettered } from '../src/ui/cards/study-scale.ts';
 import { studyLayout } from '../src/ui/charts/study/model.ts';
 import { studyFrame } from '../src/ui/charts/study/frame.ts';
 import { measure } from '../src/ui/charts/measure.ts';
@@ -249,6 +250,18 @@ test('the question card carries the paper over the question and the reveal says 
 });
 
 // ---- the picture on the question card (his pick B, 17 Dec 2026, /mnt/project-files/question-card-mocks/) ----
+test('answers that are numbers on the scale split for their tiles and wire to their places without two wires sharing a run', () => {
+  assert.deepEqual(splitAnswer('12 mmHg'), { num: '12', unit: 'mmHg' });
+  assert.deepEqual(splitAnswer('About 12 mmHg'), { num: 'About 12', unit: 'mmHg' });
+  assert.deepEqual(splitAnswer('A 20% fall'), { num: 'A 20% fall', unit: '' });
+  const sc = DRAWS.hvpg.scale, w = wires([8, 10, 12, 16], sc.min, sc.max);
+  assert.deepEqual(w.map((x) => x.dir), ['r', 'l', 'l', 'l'], 'A runs right, B C D run left');
+  const left = w.filter((x) => x.dir === 'l').map((x) => x.m);
+  assert.ok(left.every((m, i) => i === 0 || m > left[i - 1]!), 'the further right a left-running wire starts, the lower it turns');
+  assert.equal(lettered(DRAWS.hvpg, ['8 mmHg', '10 mmHg', '12 mmHg', '16 mmHg'])?.length, 4);
+  assert.equal(lettered(DRAWS.feu, ['A 10% fall', 'A 20% fall']), null, 'a share scale or words are no tiles');
+});
+
 test('a picture is the paper\'s own two groups and two numbers, and the rule says in plain words what is wrong', () => {
   assert.deepEqual(drawProblems(DRAWS.hvpg), []);
   const has = (x: unknown, re: RegExp) => assert.ok(drawProblems(x).some((p) => re.test(p)), `${JSON.stringify(x).slice(0, 70)} → ${re}`);
@@ -338,6 +351,13 @@ test('the question card draws the picture asked and answered in one place, the a
       assert.doesNotMatch(asked, /pz-study-scale"[^>]*data-done/, `${at}: the axis is empty while asked`);
       assert.match(done, /pz-study-scale"[^>]*data-done/, `${at}: and filled once answered`);
       assert.ok(asked.includes('class="pz-study-let"') && asked.includes('>A</span>'), `${at}: the answers are lettered on the axis while asked`);
+      // (answers that are numbers on the scale stand as tiles in one row, each tied to its place: same boxes asked and answered, the button's text still the option's whole text)
+      for (const html of [asked, done]) {
+        assert.match(html, /pz-study-card" data-draw="" data-tiles=""/, `${at}: the card knows its answers are tiles`);
+        assert.equal((html.match(/class="pz-study-wire"/g) ?? []).length, 4, `${at}: one wire to each answer's place`);
+        assert.ok(html.includes('<b class="pz-int-n">12</b> <span class="pz-int-u">mmHg</span>'), `${at}: the number large, its unit small, a space between so the text stays "12 mmHg"`);
+        assert.ok(html.includes('class="pz-study-over"'), `${at}: the scale's name stands over the tiles for a narrow card`);
+      }
       assert.ok(asked.includes('<span class="pz-study-cap">Counted</span>The hepatic venous pressure gradient'), `${at}: what was counted stands in the verdict's place while asked`);
     }
   } finally {
