@@ -1,17 +1,5 @@
 {
  "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/contrast-pairs.test.ts": {
-  "owner": "Trial question card thread (fae53438 added `.pz-tm-pct { color: var(--s1) }` in app-11-deck-visuals.css)",
-  "why": "the s1 series ink is under 4.5:1 as text on the card grounds in four looks; red at the integration tip fae53438 before the search push, which touches no deck stylesheet",
-  "since": "2026-12-21",
-  "expires": "2026-12-28",
-  "tests": [
-   {
-    "name": "every ink on every ground in every look reaches 4.5:1, or is a named pair of the baseline or the quarantine; an ink the walk cannot read fails, unless the quarantine names it as a run-time colour",
-    "expect": "light s1 on surface"
-   }
-  ]
- },
  "tests/views-rest.test.ts": {
   "owner": "Lobule field thread (whoever changed the Lobule's ambient frame ask)",
   "why": "'lobule playing asks at 0 a second, not 30': red with the sources of e41874364 as well, before the Sinusoid camera change in this push; no scene or Lobule file is touched by the PSVD slide pushes.",
