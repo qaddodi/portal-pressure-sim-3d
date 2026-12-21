@@ -4,9 +4,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
-import { sheetStops, halfCap, TABLET_HALF, TABLET_FULL } from '../src/ui/surface/sheet-stops.ts';
+import { sheetStops, halfCap, wordsFit, releaseTo, TABLET_HALF, TABLET_FULL } from '../src/ui/surface/sheet-stops.ts';
 import { glideFrames, cutFrames, rideFrames } from '../src/ui/treat/card-glide.ts';
 import { readOpen, writeOpen, startsOpen, toggled, KEPT_KEY } from '../src/ui/treat/keep.ts';
+import { parseCss } from './css-parse.ts';
 import { slideMs, PAGE_AWAY } from '../src/ui/surface/page-push.ts';
 
 const mem = (init?: string) => { const m = new Map<string, string>(); if (init != null) m.set(KEPT_KEY, init); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v) }; };
@@ -16,6 +17,18 @@ test('the Treat sheet stands on the one set of stops every sheet uses (surface/s
   const s = sheetStops({ H: 874, R: 700, tablet: false, fit: { kind: 'words', h: 300 } });
   assert.ok(s.peek < s.half && s.half <= s.full, 'peek under half under full');
   assert.ok(s.half <= halfCap(s.half, s.full));
+});
+
+test('the sheet is as tall as its words: no rule gives it a set share of the screen, and words under Half are one stop', () => {
+  // (21 Dec: the old sheets' `height: 55%` outlived them and left a blank band under the orders on an iPhone)
+  const rules = readdirSync('src/ui/styles').filter((n) => n.endsWith('.css')).flatMap((n) => parseCss(n, readFileSync(`src/ui/styles/${n}`, 'utf8')));
+  const sized = rules.filter((r) => /\.treat-card(?![\w-])[^ >+~]*(,|$)/.test(r.sel) && r.decls.some((d) => d.prop === 'height'));
+  assert.deepEqual(sized.map((r) => `${r.file}: ${r.sel}`), []);
+  const s = sheetStops({ H: 874, R: 677, tablet: false, fit: { kind: 'words', h: Infinity } });
+  assert.equal(wordsFit(s, 306), true);
+  assert.equal(wordsFit(s, s.half), false, 'words that fill Half can still be pulled to Full');
+  assert.equal(wordsFit(s, 0), false, 'not measured yet');
+  assert.equal(releaseTo({ from: 'half', dy: 400, speed: 1, avg: 1, h0: 306, peek: s.peek, closable: true }), 'close');
 });
 
 test('the card-height glide: the plate scales from the old height, a card on its foot rides its words, parts below the change ride and parts opening are cut', () => {

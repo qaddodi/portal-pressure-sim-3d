@@ -86,6 +86,9 @@ export function sheetStops({ H, R, tablet, fit, vesselCard = false }: StopsIn): 
   return { peek: Math.min(PEEK_H, half - 1), half, full };
 }
 
+/** Words shorter than Half's cap: the sheet has one stop, `shown` tall (docs/approved/sheet-stops.md), so Full would not move it. `shown` 0: not measured. */
+export const wordsFit = (s: Pick<Stops, 'half'>, shown: number): boolean => shown > 0 && shown < s.half - 1;
+
 /** The case's stop card's three stops from its two measures (StopCard.tsx): `whole` its whole card's words, `main` the words above Look closer. Half is the words above Look closer, or the whole
  *  card where Look closer is shorter than WANT_CLEAR, so Half and Full are one stop or at least WANT_CLEAR apart (4 Dec 2026 bug hunt S1); Peek its head (`headH`, 0 until measured). */
 export function stopCardStops(whole: Stops, main: Stops, headH: number): Stops {
