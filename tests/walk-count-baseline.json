@@ -8,7 +8,6 @@
   "tests/curve-points.test.ts",
   "tests/deck-card-keep.test.ts",
   "tests/deck-presenter-jump.test.ts",
-  "tests/decks-model-asks.test.ts",
   "tests/eager-deck-baked.test.ts",
   "tests/figure-key.test.ts",
   "tests/last-cath.test.ts",

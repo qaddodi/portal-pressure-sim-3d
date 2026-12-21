@@ -69,7 +69,7 @@ test('the baked curve of the stiffness talk\'s "relation" slide is the live swee
   const d = decks.find((x) => x.id === 'stiffness') as CopiedDeck, i = d.slides.findIndex((s) => s.id === 'relation'), s = d.slides[i] as Any, t = toolOf(s), id = `stiffness/${s.id}`;
   assert.ok(trustBaked(d));
   const b = bakedById('stiffness')!;
-  const again = await liveStiffness(d);   // (the live way: the deck's chain and the sweep run again on the engine core)
+  const again = JSON.parse(JSON.stringify(await liveStiffness(d)));   // (the live way: the deck's chain and the sweep run again on the engine core)
   const near = (a: Any, c: Any, at: string): void => {
     if (typeof a === 'number' && typeof c === 'number') { assert.ok(Math.abs(a - c) <= 1e-6 * Math.max(1, Math.abs(c)), `${at}: ${a} vs ${c}`); return; }
     if (a && c && typeof a === 'object') { assert.deepEqual(Object.keys(a), Object.keys(c), at); for (const k of Object.keys(a)) near(a[k], c[k], `${at}.${k}`); return; }

@@ -5,6 +5,7 @@
 import type { ComponentType } from 'react';
 import { lazyPart } from '../../boot/lazy-part.ts';
 import { ChunkError, chunkProblem } from '../../boot/lazy-retry.ts';
+import { setAskSheets } from './store.ts';
 
 export const sheetsPart = lazyPart<ComponentType>(() => import('./Sheets.tsx').then((m) => m.Sheets));
 export const loadSheets = (): Promise<boolean> => sheetsPart.load();
@@ -15,10 +16,11 @@ export const loadSheets = (): Promise<boolean> => sheetsPart.load();
 // of what is already asked is the same ask again (and asks the chunk once more): it never closes it. The SheetsSlot says it stands (a page with no slot, as a
 // node test is, has no door to keep).
 let slotUp = false;
-/** The sheets' slot is in the page (or has left it). */
-export const slotStands = (on: boolean): void => { slotUp = on; };
 /** The slot stands and the sheets are not in: what is asked has nothing to show it yet. */
 export const sheetsPending = (): boolean => slotUp && !sheetsPart.ready();
+/** The sheets' slot is in the page (or has left it). */
+export const slotStands = (on: boolean): void => { slotUp = on; };
+setAskSheets(() => sheetsPending() && !!loadSheets());   // (the store's toggle asks the chunk again through this, and knows whether it did)
 /** What the wait cue says it is preparing while a sheet is asked for and the sheets are not in. */
 export const askedWord = (sheet: string | null): string => (sheet === 'menu' ? 'the menu' : sheet === 'settings' ? 'Settings' : 'this');
 

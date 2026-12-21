@@ -40,9 +40,6 @@ export const lsmContext = lsm.lsmContext as (f: Record<string, number>) => strin
 export const hvpgSev = cuts.hvpgSev as (v: number) => Sev;
 /** [short, long] words of the band: Normal, Mild, CSPH. */
 export const hvpgWord = cuts.hvpgWord as (v: number, long?: boolean) => string;
-/** The colour token that carries a band as TEXT (a step toward the card's text colour so it clears 4.5:1). */
-export const INK_OF_SEV = cuts.INK_OF_SEV as Record<Sev, string>;
-export const TOKEN_OF_SEV = cuts.TOKEN_OF_SEV as Record<Sev, string>;
 
 // "Not measurable" (the engine decides it, metrics and fingerprints hvpgValid; src/engine/hv-flag.ts reads it), re-exported here with the other cut-off words.
 export { NOT_MEASURABLE, NOT_MEASURABLE_WHY, HV_VALID_KEY, hvpgNotMeasurable, hvpgReason, hvpgCaveat } from '../engine/hv-flag.ts';

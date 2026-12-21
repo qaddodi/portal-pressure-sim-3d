@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { measuredWhyOf } from '../src/ui/cards/sizing.ts';
 import { frameProps, wordsClasses, tightensTable, dataStepOf, sigOf, type FrameLive } from '../src/ui/cards/frame-props.ts';
 
 const rd = (p: string) => readFileSync(p, 'utf8');
@@ -42,7 +43,8 @@ test('CardFrame: a leaving card never measures; a card already let in is never r
 
 test('go waits for every chart to have drawn once (the give-up stays the net)', () => {
   const cl = rd('src/ui/cards/CardLayer.tsx');
-  assert.match(cl, /\.open \?\? 0\) === 0/);
+  const whyData = (open: number) => measuredWhyOf([{ slot: 'data', h: 200, at: { h: 200, open, sig: 's', f: true } }], { sig: 's', settleLeft: 0, docked: false });
+  assert.deepEqual([whyData(1), whyData(0)], [['data card has 1 chart or pane not drawn'], []]);
   assert.match(cl, /late === pagesKey/);
   assert.match(rd('src/ui/charts/Chart.tsx'), /setAttribute\('data-built'/);
   assert.match(rd('src/ui/cards/card-want.ts'), /\[data-chart\]:not\(\[data-built\]\)/);

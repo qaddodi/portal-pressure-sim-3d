@@ -5,7 +5,6 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { CHARTS } from '../src/ui/charts/registry.ts';
 import { LOOKS_ASKED } from '../src/ui/charts/looks.ts';
-import { CATALOG } from '../src/ui/charts/gallery/catalog.generated.ts';
 import { CHART_TOOLS } from '../src/decks/charts.ts';
 import { ctxOf } from './charts-helpers.ts';
 import {  menuPoints, menuSteps, baseName, ratingTok } from '../src/ui/charts/menu/menu-pure.generated.js';

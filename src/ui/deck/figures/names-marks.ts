@@ -1,4 +1,6 @@
-import { PRINT_NAME_PT, PRINT_CAPTION_PT, stackOf, stackedAt, type NameBox, type NameText, type Pt, type Stack } from './grow.ts';
+import {
+  PRINT_NAME_PT, PRINT_CAPTION_PT, breakWide, stackOf, stackedAt, type Link, type NameBox, type NameText, type Pt, type Stack
+} from './grow.ts';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 export const kids = (e: Element): Element[] => Array.from(e.children);
@@ -198,3 +200,59 @@ export function organCaption(g: Element): boolean {
   // (four letters at least: a short capitals name is a station's abbreviation, "SVC", never left off; a shunt's name, "TIPS", "DIPS", is a device's, with a leader to its stent)
   return said.length > 0 && said.every((w) => /^[A-Z]+$/.test(w)) && said.join('').length >= 4 && !DEVICE.test(said.join(' '));
 }
+
+/** The dots (the small rounded boxes or filled circles the app draws at a leader's vessel end) within half a unit of `at`. */
+export function dotsAt(svg: Element, at: Pt): Element[] {
+  return kids(svg).filter((e) => { const m = dotMiddle(e); return !!m && Math.hypot(m.x - at.x, m.y - at.y) < 0.5; });
+}
+/** What leaves the figure with `gone` names: each name, its leader and its dot (a dot is only drawn where a name points from it). */
+export function marksWith(svg: Element, gs: readonly Element[], links: readonly Link[], leads: readonly { el: Element }[], gone: ReadonlySet<Element>): Set<Element> {
+  const out = new Set<Element>(gone);
+  for (const g of gone) {
+    const link = links.find((l) => l.name === gs.indexOf(g));
+    if (!link) continue;
+    const lead = leads[link.lead];
+    if (lead) out.add(lead.el);
+    for (const d of dotsAt(svg, link.dot)) out.add(d);
+  }
+  return out;
+}
+export type Break = NonNullable<ReturnType<typeof breakWide>>;
+/** The break of a name in two lines at a run's start, or null where it is not all text, or no break leaves both lines within `maxW`. */
+export function breakOf(g: Element, b: NameBox, maxW: number): Break | null {
+  return kids(g).every((t) => tag(t) === 'text' && num(t, 'font-size') > 0 && !turned(t)) ? breakWide(b, textsOf(g), maxW) : null;
+}
+/** Sets the name's texts in the two lines of `br`, the second under the first from the box's left, and keeps the new box on the group. */
+export function breakApply(g: Element, b: NameBox, br: Break): void {
+  kids(g).forEach((t) => {
+    if (num(t, 'x') < br.x1 - 0.01) return;
+    t.setAttribute('x', r1(num(t, 'x') - br.x1 + b.x));
+    t.setAttribute('y', r1(num(t, 'y') + br.l1));
+  });
+  g.setAttribute('data-name', boxAttr(br.box));
+}
+
+/** Whether the page's words (lower case) name the structure a name labels: its leading words, up to its first number, unit or mark ("Portal vein" of "Portal vein 19 mmHg",
+ *  "Hepatic lymph" of "Hepatic lymph 5,330 mL/day · Protein 45%"), at least three letters. */
+export function mentions(words: string, g: Element): boolean {
+  const name = structureOf(g);
+  return name.length >= 3 && words.includes(name);
+}
+/** A name's leading words, lower case: the structure it names ("portal vein" of "Portal vein 19 mmHg"). */
+export function structureOf(g: Element): string {
+  const lead: string[] = [];
+  for (const w of nameWords(g).split(/\s+/).filter(Boolean)) {
+    if (/\d/.test(w) || !/^[A-Za-z'\u2019-]+$/.test(w) || /^(mmHg|above|below|vs|healthy|drop|flow|reversed)$/i.test(w)) break;
+    lead.push(w);
+  }
+  return lead.join(' ').toLowerCase();
+}
+/** A leader's ink with no alpha of its own: the app draws its leaders at half strength over the screen's crisp pixels, which on paper over tissue is not seen at all. */
+export function solid(c: string): string {
+  const m = /^rgba\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*[\d.]+\s*\)$/.exec(c);
+  return m ? `rgb(${m[1]}, ${m[2]}, ${m[3]})` : c;
+}
+/** A name's own ink: the colour of its first text that is painted (the halo texts are not). */
+export const nameInk = (g: Element): string => kids(g).map((t) => t.getAttribute('fill') ?? '').find((f) => f && f !== 'none' && !/rgba\(0, ?0, ?0, ?0\)/.test(f)) ?? 'currentColor';
+/** The radius of the dot at a stray name's leader end, as a share of the picture's width. */
+export const DOT_R = 2.6 / 818;

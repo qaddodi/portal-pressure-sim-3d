@@ -317,7 +317,7 @@ body { font-optical-sizing: auto; font-kerning: normal; }
 /* Empty states (History, the changes list, the patient and presentation search): one look with Search's. A short
    headline in the second ink, the way forward in the third, rising gently into place when the list turns up empty. */
 :is(.fd-empty, .um-empty) b { color: var(--text-2); font-weight: 600; }
-:is(.fd-empty, .um-empty, .pal-empty):not([hidden]) { text-wrap: pretty; animation: fade-rise var(--d-small) var(--ease) backwards; }
+:is(.fd-empty, .um-empty):not([hidden]) { text-wrap: pretty; animation: fade-rise var(--d-small) var(--ease) backwards; }
 .um-empty > span:first-child { color: var(--text-2); font-weight: 600; }
 
 /* The gliding selection on the compositor (seg-glide.js). Its place is a

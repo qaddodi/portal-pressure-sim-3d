@@ -47,7 +47,7 @@ export const BALLOON_EDGE: EdgeFn = { colour: ({ t }) => mixHex(t.polyEdge, t.ny
 /** The Doppler head's inner line (--dop-head-ink: white on the light looks, black on the dark ones), 1.6 px on the body and 1.4 px on the face (app-06-plate.css .dpr-body, .dpr-face). */
 export const DOP_INK: EdgeFn = { colour: ({ t }) => t.dopHeadInk };
 /** The Doppler head's outer rim (--dop-head-rim: the inverse) is a 4 px stroke under the body: the colour of the part that draws it. */
-export const DOP_RIM_PX = 4, DOP_BODY_PX = 1.6, DOP_FACE_PX = 1.4;
+export const DOP_RIM_PX = 4, DOP_BODY_PX = 1.6;
 
 /** The FibroScan body's line is --text-2 (1.6 px), its cable --text-3, its tip --text-2 (app-06-plate.css .sp-body, .sp-tip, .sp-cable). */
 export const SCAN_BODY_PX = 1.6;

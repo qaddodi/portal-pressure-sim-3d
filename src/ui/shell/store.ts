@@ -8,7 +8,6 @@ import type { LensId } from '../../scene/lenses/model.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { UNIT_IDS, type UnitId } from '../../scene/lobule/geometry.ts';
-import { loadSheets, sheetsPending } from './sheets-load.ts';
 import { SURFACES, kindOf, type SurfaceId } from '../surface/kinds.ts';
 /** What stands in the menus' one slot: a menu (or the timeline chart, until it is a panel). Opening one closes the one before it. */
 export type Sheet = 'menu' | 'settings' | 'search' | 'help' | 'guide' | 'show' | 'lens' | 'speed' | 'jump' | 'readings' | 'timeline' | null;
@@ -140,6 +139,11 @@ const reopenedByTail = (sheet: Place): boolean => {
   return !!p && p.sheet === sheet && clock.now() - p.at < PRESS_CLOSE_MS;
 };
 
+/** Asks the sheets' chunk again while it is not in, and says whether it did. sheets-load.ts gives it as it is read in: the store imports no loader,
+ *  or it would import the sheets that import it. */
+let askSheetsAgain: (() => boolean) | undefined;
+export const setAskSheets = (f: () => boolean): void => { askSheetsAgain = f; };
+
 const NO_PANELS: Record<ShellPanelId, boolean> = { compare: false, why: false };
 type Up = Pick<ShellState, 'sheet' | 'panels' | 'openedFrom'>;
 /** Whether `p` is up: a panel by its flag, a sheet by the slot. */
@@ -174,7 +178,7 @@ export const useShell = create<ShellState>((set, get) => ({
     const s = get();
     if (!isUp(s, sheet) && reopenedByTail(sheet)) return;
     // (asked and nothing shown yet because the sheets are still being read in: a second tap is the same ask, never a close; it asks the chunk again)
-    if (isUp(s, sheet) && sheetsPending()) { void loadSheets(); return; }
+    if (isUp(s, sheet) && askSheetsAgain?.()) return;
     set(isUp(s, sheet) ? hiding(s, sheet) : showing(s, sheet));
   },
   say: (text, tone = 'info', action, sticky = false) => {

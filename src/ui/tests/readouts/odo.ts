@@ -32,4 +32,4 @@ export function odoPlan(a: string, b: string, up: boolean): Piece[] | null {
 }
 
 /** How long a roll runs (motion.js COUNT_MS, the one roll speed), and the extra the page waits before it takes the plain number back (odoBuildRest: ms + 40). */
-export const ROLL_MS = 400, ROLL_TAIL_MS = 40;
+export const ROLL_TAIL_MS = 40;

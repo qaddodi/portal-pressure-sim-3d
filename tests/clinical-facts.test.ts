@@ -10,6 +10,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
 import { FACTS, FACT_KEYS, fact, factKeyOf, factPill, factText, factValue, isFactKey } from '../src/clinical/facts.ts';
 import { expandFactText, expandFactsIn } from '../src/clinical/expand.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
@@ -18,6 +20,7 @@ import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { SAY } from '../src/decks/say/index.ts';
 import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
+import { factFields } from '../scripts/fact-fields.mjs';
 import { signoffHash, checkOf, CHECKS, STATUSES, compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
 // @ts-ignore the pinned engine copy is plain JS
 import { HVPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';
@@ -218,4 +221,19 @@ test('a reviewer\'s sign-off covers the number and its source, not the plain-wor
   assert.notEqual(signoffHash({ ...f, value: 2 }), h, 'a changed value is unreviewed');
   assert.notEqual(signoffHash({ ...f, source: { ...f.source, ref: 'another statement' } }), h, 'a changed source is unreviewed');
   assert.notEqual(signoffHash({ ...f, also: [{ doc: 'x', ref: 'y', quote: null }] }), h, 'an added source is unreviewed');
+});
+
+test('the built table drops what the page never reads and keeps every fact\'s text, value and unit (scripts/fact-fields.mjs)', async () => {
+  const entry = fileURLToPath(new URL('src/clinical/facts.ts', root));
+  const out = await build({
+    configFile: false, logLevel: 'silent', plugins: [factFields()],
+    build: { write: false, minify: false, lib: { entry, formats: ['es'], fileName: 'facts' } },
+  });
+  const [{ output }] = out as { output: { code: string }[] }[];
+  const built = (await import(`data:text/javascript,${encodeURIComponent(output[0]!.code)}`)).FACTS as Record<string, Record<string, unknown>>;
+  assert.deepEqual(Object.keys(built), FACT_KEYS);
+  for (const k of FACT_KEYS) {
+    const { text, value, unit } = FACTS[k];
+    assert.deepEqual({ ...built[k] }, { text, value, unit }, k);
+  }
 });
