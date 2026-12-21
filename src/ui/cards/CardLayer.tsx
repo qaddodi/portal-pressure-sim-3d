@@ -27,7 +27,7 @@ import type { Entry, Wanted } from './stack.ts';
 import { CardFrame } from './CardFrame.tsx';
 import { PreFence } from './CardBoundary.tsx';
 import { beginArrival, markMounted, markReady, noteGate } from './arrival-timing.ts';
-import { aheadOf, gatedAt, viewOf, type Ahead } from './next-cards.ts';
+import { aheadOf, foldedAt, gatedAt, viewOf, type Ahead } from './next-cards.ts';
 import { TitleCard } from './TitleCard.tsx';
 import { outlineOf } from '../../decks/outline.ts';
 import { CaseCard } from './CaseCard.tsx';
@@ -125,7 +125,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const keyHome = !gated && keyCardStands(stops, deck.id, here);   // (the data card stands as the key's home: deck-link.ts keyCardStands)
   const procOpen = useProc((p) => !gated || (!!atSlide && procOver(p, `${deck.id}/${atSlide.id}`)));
   // (the view is written in next-cards.ts: the cards built ahead for the next slide are named by the same lines)
-  const view = useMemo(() => viewOf(stops, pos, here, sidewaysNow, gated && !procOpen), [stops, pos, here, sidewaysNow, gated, procOpen]);
+  const folded = foldedAt(deck, stops, pos, here, vp);
+  const view = useMemo(() => viewOf(stops, pos, here, sidewaysNow, (gated && !procOpen) || folded), [stops, pos, here, sidewaysNow, gated, procOpen, folded]);
   const carried = here && stops[here.from]?.kind === 'slide' ? (stops[here.from] as { slide: Slide }).slide : null;   // (the slide whose instrument the data card shows)
   // heights are tagged with the page they were measured on, so a card that has just been split is never judged by its whole height
   const [heights, setHeights] = useState<Record<string, { h: number; want: number; open: number; sig: string; f: boolean; t: number }>>({});
@@ -400,7 +401,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (!standing) { setAhead(null); return; }
     const t = clock.afterReal(() => {
       if (cardZoom.on) { setAhead(null); return; }
-      const a = aheadOf({ deck, stops, pos, dataAt, sideways: sidewaysNow, pressed: pressedLens, rekeys });
+      const a = aheadOf({ deck, stops, pos, dataAt, sideways: sidewaysNow, pressed: pressedLens, rekeys, vp });
       const words = a?.words && !badPre.includes(a.words.key) ? a.words : null, data = a?.data && !badPre.includes(a.data.key) ? a.data : null;
       setAhead(a && (words || data) ? { ...a, words, data } : null);
     }, AHEAD_MS);

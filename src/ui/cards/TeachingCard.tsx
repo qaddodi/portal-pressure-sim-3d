@@ -16,10 +16,14 @@ import { useVariant } from '../talk/variant-words.ts';
 import { useWarm, movesModel } from '../talk/controls-run.ts';
 import { movesReadings } from '../../decks/controls.ts';
 import { variantsOf, idOf } from './variants.ts';
+import { lessonOf } from './trial-lesson.ts';
+import { mergedTrialOf, fitOf } from './trial-merge.ts';
+import { trialOf } from '../charts/trial/model.ts';
+import { TrialTop, TrialFit } from './TrialMerged.tsx';
 import { cardFields, railName } from './card-fields.ts';
 import { richOf } from '../text/rich.ts';
 import { useStates } from '../../decks/hp/calc.ts';
-import { copiedOf } from '../../decks/hp/copied-of.ts';
+import { copiedOf, copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import { deltaFpAt } from './tile-model.ts';
 import { tileShown } from '../deck/kit/table-marks.js';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
@@ -54,7 +58,9 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   const ahead = !variant && wordsAhead(slide, step);
   const own = ahead ? { ...slide, line: slide.lineAhead! } : slide;
   const shown = variant ? { ...slide, title: variant.title, line: variant.line, kicker: variant.kicker, ...(variant.site ? { site: variant.site } : {}) } : own;
-  const text = sentences(shown.line).join(' ');
+  // (a question card whose own words are all said on the part before it says the trial's lesson instead of an empty middle: trial-lesson.ts)
+  const lesson = lessonOf(deck, slide);
+  const text = sentences(shown.line).join(' ') || lesson;
   const f = cardFields(deck, slide, shown), tab = f.tab;
   // every set of words the compare buttons can show stands in one grid cell (the title, the line), the shown one at full opacity: the card's height is the tallest's, taken once before it shows, and a press cross-fades
   const all = variantsOf(slide, deck), here = idOf(shown);
@@ -75,6 +81,14 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   // (roll-reserve.ts: only a slider or a strain can take a reading far from where it stands, so only they hold a minus slot; a time-lapse's readings hold the width of the widest they take on its days, not a padded one)
   const live = slides || !!ctl?.strain, raises = raisesOnly(ctl);
   const liveStates = useStates((st) => (deck ? st.results[deck.id] : undefined));
+  // (a wide screen's question card says its trial itself, the data card folded in: trial-merge.ts)
+  const mergedId = useUi((x) => (panel ? null : mergedTrialOf(deck, slide, x.vp)?.id ?? null));
+  const merged = trialOf(mergedId);
+  const trialFit = useMemo(() => {
+    const cs = merged && deck ? copiedSlideOf(deck.id, slide) : null, tool = cs?.tool as Record<string, unknown> | undefined;
+    const states = deck ? mergeStates(deck.id, liveStates) as readonly ({ fp?: Record<string, unknown>; params?: unknown } | undefined)[] | undefined : undefined;
+    return merged && tool && deck ? fitOf(merged, tool, (fp ?? null) as Record<string, unknown> | null, states, copiedOf(deck.id)?.slides ?? []) : null;
+  }, [merged, deck, slide, fp, liveStates]);
   const seen = useMemo(() => {
     const idx = deck ? deck.slides.findIndex((x) => x.id === slide.id) : -1;
     const states = deck ? mergeStates(deck.id, liveStates) as readonly ({ fp?: Record<string, number | null | undefined>; start?: { fp?: Record<string, number | null | undefined> }; trail?: unknown } | undefined)[] | undefined : undefined;
@@ -155,6 +169,8 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
         </div>
       )}
       {eq && slide.eqLegend && <p className="dp-eqnote">{slide.eqLegend}</p>}
+      {merged ? <TrialTop t={merged} /> : null}
+      {merged ? <TrialFit fit={trialFit} /> : null}
       {lines()}
       {f.sides.length ? (
         <div className="pz-sides" role="group" aria-label="What each guideline says">

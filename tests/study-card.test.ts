@@ -365,3 +365,33 @@ test('the question card draws the picture asked and answered in one place, the a
     await server.close();
   }
 });
+
+test('a trial question card whose words are said on the part before it says the trial\'s lesson, and on a wide tall screen holds its trial itself (mock 45, 65)', { timeout: 120_000 }, async () => {
+  const live = React.useSyncExternalStore;
+  (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', plugins: [stackNow], server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { authorDeck: author } = await server.ssrLoadModule('/src/decks/author.ts');
+    const { toDeck: play } = await server.ssrLoadModule('/src/decks/hp/deck.ts');
+    const { stopsOf: stopsIn } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
+    const { CardLayer } = await server.ssrLoadModule('/src/ui/cards/CardLayer.tsx');
+    const { useUi } = await server.ssrLoadModule('/src/ui/ui-store.ts');
+    const d = play(author('my-trial-q', 'Mine', { slides: [{ id: 'a', title: 'A', line: 'a' }, { id: 'b', title: 'In CSPH, did a beta-blocker prevent decompensation?', line: '', tool: { kind: 'trial', id: 'predesci' } }] }).deck);
+    useUi.getState().setStops(stopsIn(d));
+    const clean = (h: string) => h.replace(/<!-- -->/g, '');
+    const lesson = 'In compensated cirrhosis with CSPH, a beta-blocker lowered decompensation or death, mostly by preventing ascites.';
+    for (const [size, merged] of [[{ w: 1440, h: 900 }, true], [{ w: 1366, h: 768 }, false], [{ w: 402, h: 874 }, false]] as const) {
+      useUi.getState().setViewport({ ...size, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
+      useUi.setState({ pos: { stop: 2, beat: 0 } });
+      const html = clean(renderToString(createElement(CardLayer, { deck: d })));
+      const at = `${size.w}x${size.h}`;
+      assert.ok(html.replace(/<[^>]+>/g, '').includes(lesson), `${at}: the lesson fills the card's empty middle`);
+      assert.equal(html.includes('pz-tm-arms'), merged, `${at}: the trial stands inside the words card only on a wide tall screen`);
+      assert.equal(html.includes('data-card="ladder"'), !merged, `${at}: the data card is folded in exactly when the trial is inside the words card`);
+      if (merged) for (const w of ['16 of 100', '27 of 101', 'Lancet 2019 · 201 patients', 'Fewer decompensated, mostly less ascites (hazard ratio 0.51)']) assert.ok(html.includes(w), `${at}: ${w}`);
+    }
+  } finally {
+    (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = live;
+    await server.close();
+  }
+});
