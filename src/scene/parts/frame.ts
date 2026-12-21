@@ -98,6 +98,7 @@ export const framePart = scenePart<CelScene>()({
         this.syncStumps();
         this.syncTipJoins();
         this.syncMateK();
+        this.syncTies();
         this.updateCaps();
         return presMoving;
       } },

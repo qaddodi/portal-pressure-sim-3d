@@ -71,7 +71,7 @@ const GROWS: Record<string, readonly string[]> = {
  *  like the rest: the sheet started on the surface, one fold of the valley between two arms taken out by the loose collapse (mesh.ts). */
 const DROPPED: string[] = [];
 /** The merged skins (a junction no ring can be cut on alone joins its neighbour on the shared vessel): the cava's IVCS and its run-on IVC_D (six arms with DIPS, IVC_IS hidden), the lower cava's four cuts, the left renal vein's two, the portal head's three, the splenic vein's two. */
-const MERGED = ['IVCS+IVC_D', 'IVC_M+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
+const MERGED = ['IVC_D+IVCI+IVC_P+IVC_C', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
 /** The nodes that get a skin: every junction not in a merge, and each merge as ONE skin. */
 const BUILT = [...Object.keys(TABLE).filter((n) => !MERGED.some((m) => m.split('+').includes(n))), ...MERGED];
 const armKeys = (j: { arms: readonly { vesselId: string; end: number; grow?: boolean }[] }): string[] => j.arms.filter((a) => !a.grow).map((a) => `${a.vesselId}:${a.end}`).sort();
@@ -143,7 +143,7 @@ function setOf(scene: CelScene, baked?: CircuitSkinDeps['baked']): { set: Circui
   return { set, made, ends };
 }
 
-test('a build welds the sixteen skins with no fall back and no growing arm dropped: each skin starts on its arms\' own ring vertices, the tubes take their second cut, a clear puts them back', () => {
+test('a build welds the eighteen skins with no fall back and no growing arm dropped: each skin starts on its arms\' own ring vertices, the tubes take their second cut, a clear puts them back', () => {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
@@ -154,8 +154,8 @@ test('a build welds the sixteen skins with no fall back and no growing arm dropp
     assert.deepEqual([...set.dropped].sort(), DROPPED, 'the growing arms that keep their lines, named');
     assert.deepEqual([...MAP_DROPPED].sort(), DROPPED, 'circuit/map-sewn.ts names exactly the arms the build refuses');
     assert.deepEqual(set.why, {}, 'nothing was refused');
-    assert.equal(set.count, 16);
-    assert.ok(made.length >= 16, 'every skin was made once at least (a retry makes more)');
+    assert.equal(set.count, 18);
+    assert.ok(made.length >= 18, 'every skin was made once at least (a retry makes more)');
     assert.ok(ends[0]! >= 1, 'the scene is told the ends changed (it writes the map mates again)');
     for (const node of set.nodes) {
       const m = set.skinOf(node)!;
@@ -206,7 +206,7 @@ test('the hepatic arteries stop at the tips of the bed\'s lanes and never cross 
   } finally { scene.dispose(); setSmoothJoins(was); }
 });
 
-test('every skin of the map is STATIC (no growth morph), whole in the full shape: no triangle turned against its normals, the plain trunks included; S_DSR, REX and DIPS are welded; the skins meshed from the surface are SMV\'s, LRV_S\'s and the cava\'s', () => {
+test('every skin of the map is STATIC (no growth morph), whole in the full shape: no triangle turned against its normals, the plain trunks included; S_DSR, REX and DIPS are welded; the one skin meshed from the surface is SMV\'s', () => {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   const scene = new CelScene({ joins: 'old' });
   try {
@@ -219,15 +219,16 @@ test('every skin of the map is STATIC (no growth morph), whole in the full shape
     for (const m of plains) assert.equal(foldedTriangles(m.position, m.normal, m.index).length, 0, `${m.junction.node}: whole`);
     const growers = (n: string) => set.skinOf(n)!.junction.arms.filter((a) => a.grow).map((a) => a.vesselId).sort();
     assert.deepEqual(growers('SV_S+SVD'), ['C6', 'S_DSR']);
-    assert.deepEqual(growers('LRV_S+LRV'), ['C5', 'C6', 'S_DSR']);
+    assert.deepEqual(growers('LRV_S'), ['C6', 'S_DSR']);
+    assert.deepEqual(growers('LRV'), ['C5']);
     assert.deepEqual(growers('SMV'), ['REX', 'S_MC']);
-    assert.deepEqual(growers('IVCS+IVC_D'), ['DIPS']);
-    assert.deepEqual(growers('IVC_M+IVCI+IVC_P+IVC_C'), ['C9', 'S_MC', 'S_PC']);
+    assert.deepEqual(growers('IVC_M'), ['S_MC']);
+    assert.deepEqual(growers('IVC_D+IVCI+IVC_P+IVC_C'), ['C9', 'DIPS', 'S_PC']);
     assert.deepEqual(growers('PVH+LPV_U+LPV_X'), ['C3', 'DIPS', 'REX']);
-    assert.equal(set.skinOf('IVCS+IVC_D')!.junction.arms.length, 6, 'the five permanent arms of the merged cava node and DIPS');
-    assert.deepEqual(set.nodes.filter((n) => set.skinOf(n)!.junction.surface).sort(), ['IVCS+IVC_D', 'IVC_M+IVCI+IVC_P+IVC_C', 'PVH+LPV_U+LPV_X', 'SMV']);
+    assert.equal(set.skinOf('IVCS')!.junction.arms.length, 5, 'the five permanent arms of the cava node');
+    assert.deepEqual(set.nodes.filter((n) => set.skinOf(n)!.junction.surface).sort(), ['SMV']);
     // the plain trunks: the arms that stay, where three or more stay (a run-on pair's tubes carry the weld alone)
-    const PLAINS = ['CONF', 'IVCS+IVC_D', 'IVC_M+IVCI+IVC_P+IVC_C', 'LRV_S+LRV', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
+    const PLAINS = ['CONF', 'IVC_D+IVCI+IVC_P+IVC_C', 'PVH+LPV_U+LPV_X', 'SV_S+SVD'];
     assert.deepEqual(set.nodes.filter((n) => set.plainOf(n)).sort(), PLAINS);
     for (const n of PLAINS) { const p = set.plainOf(n)!; assert.ok(p.junction.arms.every((a) => !a.grow) && p.junction.surface, `${n}: the plain trunk is meshed from the surface`); }
   } finally { scene.dispose(); setSmoothJoins(was); }
@@ -359,7 +360,7 @@ test('the baked file: a round trip, the digest of the map\'s own rings, and a bu
     const live = setOf(scene); live.set.build();
     const made = live.set.bake();
     assert.ok(made.digest.startsWith('circuit/'), 'a Circuit file is never taken for the Anatomy\'s');
-    assert.equal(made.skins.length, 16);
+    assert.equal(made.skins.length, 18);
     const bin = encodeSkins(made), back = decodeSkins(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength) as ArrayBuffer)!;
     assert.ok(back && back.digest === made.digest);
     assert.equal(live.set.source, 'live');

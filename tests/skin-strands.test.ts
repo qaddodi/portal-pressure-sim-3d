@@ -14,7 +14,7 @@ import { slicesFor } from '../src/scene/circuit/geometry.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { findSkinJunctions, growerEndsByNode, isGrower } from '../src/scene/vessels/skin/inventory.ts';
 import { braidRootEnds, isBraid, strandCutU } from '../src/scene/vessels/skin/braid-arm.ts';
-import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
+import { SkinSet, capsuleOf } from '../src/scene/vessels/skin/skin-set.ts';
 import { SkinObject } from '../src/scene/vessels/skin/skin-object.ts';
 import { sdUnion, skinKOf, type Capsule } from '../src/scene/vessels/skin/sdf.ts';
 import type { ArmAxis } from '../src/scene/vessels/skin/skin-object.ts';
@@ -84,7 +84,7 @@ function built() {
 }
 /** The nodes a skin stands for (a merged skin is named `A+B`). */
 const skinOf = (d: SkinObject): string[] => d.mesh.name.replace('skin:', '').split('+');
-const capsOf = (ax: readonly ArmAxis[]): Capsule[] => ax.map((a) => ({ n: a.pts.length, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii), mate: a.mate }));
+const capsOf = (ax: readonly ArmAxis[]): Capsule[] => ax.map(capsuleOf);
 
 test('every welded braid root is a growing arm of a built skin, none is dropped, nothing falls back; its skin is static with the arm whole', () => {
   const b = built();

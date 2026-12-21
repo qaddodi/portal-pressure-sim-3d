@@ -184,8 +184,8 @@ export class MapLayer {
     const n = DOT_IDS.length, pos = new Float32Array(n * 3), ro = new Float32Array(n * 2);
     DOT_IDS.forEach((id, i) => {
       const s = CIRCUIT_NODES[id]!;
-      pos[3 * i] = (s.at[0] - CIRC_C[0]) * MAP_K; pos[3 * i + 1] = -(s.at[1] - CIRC_C[1]) * MAP_K; pos[3 * i + 2] = 0.2;
-      this.finals.push([pos[3 * i]!, pos[3 * i + 1]!, 0.2]); this.ranks.push(peelRank(s.at[0]));
+      pos[3 * i] = (s.at[0] - CIRC_C[0]) * MAP_K; pos[3 * i + 1] = -(s.at[1] - CIRC_C[1]) * MAP_K; pos[3 * i + 2] = 0.0;
+      this.finals.push([pos[3 * i]!, pos[3 * i + 1]!, 0.0]); this.ranks.push(peelRank(s.at[0]));
       ro[2 * i] = s.r; ro[2 * i + 1] = 0;
     });
     this.posAttr = new InstancedBufferAttribute(pos, 3);

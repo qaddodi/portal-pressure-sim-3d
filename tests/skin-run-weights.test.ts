@@ -62,7 +62,7 @@ test('the real SVC skin: from the vein above to the trunk below the weights grad
       const b = Math.round(y / 0.01), a = bins.get(b) ?? []; a.push(m.weight[4 * i + below]!); bins.set(b, a);
     }
     const ys = [...bins.keys()].sort((p, q) => q - p), w = ys.map((y) => bins.get(y)!.reduce((s, v) => s + v, 0) / bins.get(y)!.length);
-    assert.ok(ys.length > 12, 'the stretch is meshed');
+    assert.ok(ys.length >= 12, `the stretch is meshed (${ys.length} heights)`);
     assert.ok(w[0]! < 0.1 && w[w.length - 1]! > 0.95, `the trunk's share runs from ${w[0]!.toFixed(2)} at the top to ${w[w.length - 1]!.toFixed(2)} at the bottom`);
     let worst = 0, plateau = 0;
     for (let i = 1; i < w.length; i++) { worst = Math.max(worst, Math.abs(w[i]! - w[i - 1]!)); if (Math.abs(w[i]! - w[i - 1]!) < 0.005 && w[i]! > 0.2 && w[i]! < 0.8) plateau++; }

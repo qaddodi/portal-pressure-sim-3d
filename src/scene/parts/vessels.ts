@@ -36,6 +36,12 @@ export const vesselsPart = scenePart<CelScene>()({
       if (o && o.setMateK(Math.max(...originsOf(v.id).map((c) => this.presence.solidAmountOf(c))), 1)) this.moving = true;
     }
   },
+  /** A vessel's outline and width answer to its neighbours only as far as those are drawn: a closed collateral, epigastric or
+   *  bridging vein left a gap in its trunk's outline. */
+  syncTies(): void {
+    const drawn = (id: string): number => (this.feeders.has(id) ? this.feeders.liveOf(id) : this.presence.solidAmountOf(id));
+    for (const o of this.byEdge.values()) if ((o as VesselObject).setTiesDrawn(drawn)) this.moving = true;
+  },
   /** Whether a vein `shunt` divides is divided now (a drawn shunt, and not a side-to-side portocaval): the junction skin of that state is the one without the vein's cut end (skin/plain.ts
    *  `leave`). One shunt may divide two veins
    *  (the Warren shunt: the splenic vein and the coronary vein), each cut by the same drawing. */
@@ -105,6 +111,7 @@ export const vesselsPart = scenePart<CelScene>()({
     this.shapes.onFrame(f as never, clock.now(), this.healthyQ, instant, !this.shapesDeferred);
     this.syncTipJoins();
     this.syncMateK();
+    this.syncTies();
     // (a closed, embolized vessel carries no flow marks)
     const live = (id: string): boolean => this.presence.stateOf(id) === 'shown' && !isEmbolized(id);
     this.flow.setDrawn(live, (id) => live(id) && NETWORK.some((v) => v.id === id && v.kind === 'collateral'));

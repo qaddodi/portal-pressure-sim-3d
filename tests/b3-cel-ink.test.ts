@@ -36,7 +36,7 @@ test('the line is one weight in CSS px on a 1x, a 2x and a 3x screen: the device
   // the shader never clamps the radius in device px: the clamp's argument is the CSS radius (vR over the figure's units under one CSS px), and no dpr divides the result
   assert.doesNotMatch(VESSEL_VS, /rDevV/, 'the vertex stage has no device-px radius for the line');
   assert.doesNotMatch(VESSEL_VS, /clamp\([^;]*LINE_R[^;]*\/ dpr/);
-  assert.match(VESSEL_FS, /float rCss = vR \/ max\(wpc, 1e-6\);[\s\S]*clamp\([\d.]+ \* rCss, /, 'the Circuit\'s cap carve uses the same CSS clamp');
+  assert.match(VESSEL_FS, /float rCss = vR \/ max\(wpc, 1e-6\)[,;][\s\S]*clamp\([\d.]+ \* rCss, /, 'the Circuit\'s cap carve uses the same CSS clamp');
   assert.match(VESSEL_FS, /clamp\([\d.]+ \* rDevAx, [\d.]+ \* dpr, [\d.]+ \* dpr\)/, 'the Circuit\'s inner fade is set in CSS px and held in device px with dpr');
 });
 

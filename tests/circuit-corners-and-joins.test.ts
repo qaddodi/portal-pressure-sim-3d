@@ -151,3 +151,10 @@ test('every carried-on join of the map turns its edges 10 degrees at most for th
   }
   assert.ok(checked > 40 && capped < checked, `${checked} ends checked, ${capped} held by a short vessel`);
 });
+
+test('every vessel\'s own tube follows the map\'s rounded corners to a third of a map unit, not the collaterals\' strands alone', () => {
+  for (const id of COURSES.keys()) {
+    const n = slicesFor(id);
+    if (n < 360) assert.ok(sagOf(id, n) < 0.34, `${id}: ${n} rings leave the course by ${sagOf(id, n).toFixed(3)} map units`);
+  }
+});

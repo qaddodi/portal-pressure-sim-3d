@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
-import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
+import { SkinSet, capsuleOf } from '../src/scene/vessels/skin/skin-set.ts';
 import { SkinObject } from '../src/scene/vessels/skin/skin-object.ts';
 import { sdArm, closestOnArm, type Capsule } from '../src/scene/vessels/skin/sdf.ts';
 import { SKIN_FS } from '../src/scene/vessels/skin/shaders.ts';
@@ -34,7 +34,7 @@ test('every skin that a vein opens into the side of: at the seam the skin\'s opa
   const set = new SkinSet({
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, axes, arms) => {
-      const A = axes.length, caps: Capsule[] = axes.map((a) => ({ n: a.pts.length, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii), mate: a.mate }));
+      const A = axes.length, caps: Capsule[] = axes.map(capsuleOf);
       const trunk = axes.map((a) => (a.mate ?? -1) >= 0), veins = mesh.junction.arms.map((a) => opensIntoCava(a.vesselId) && a.end === 1);
       if (!trunk.some(Boolean) || !veins.some(Boolean)) return new SkinObject(mesh, arms[0]!, axes, arms);
       checked++;

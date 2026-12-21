@@ -149,14 +149,14 @@ export class CircuitTubes {
     let built, courseLens: readonly [number, number] | undefined, bodyPts: Vector3[] | undefined;
     if (body) {
       const curveC = mapCurve(dense), lenC = curveC.getLength();
-      // as many slices as the map course's rounded corners need (geometry.ts slicesFor: 24 to a scene unit of the longer course)
-      const apts = (bodyPts = bodyPoints(body, Math.max(12, Math.min(600, Math.ceil(lenC * 24)))));
-      built = buildTube(apts, radius, true, Math.min(360, Math.max(16, Math.ceil(lenC * 24))));
+      // as many slices as the map course's rounded corners need (geometry.ts slicesFor: 48 to a scene unit of the longer course)
+      const apts = (bodyPts = bodyPoints(body, Math.max(12, Math.min(600, Math.ceil(lenC * 48)))));
+      built = buildTube(apts, radius, true, Math.min(360, Math.max(16, Math.ceil(lenC * 48))));
       if (mapEnds) applyEnds(built.geometry, built.curve, built.tubular, built.radial, mapEnds.ends, mapEnds.own, lenC);
       attachCircuit(built, { curveA: built.curve, curveC, lenA: built.length, lenC } as never, radius);
       courseLens = [built.length, lenC];
     } else {
-      built = buildTube(mapPts, radius, true, 0);
+      built = buildTube(mapPts, radius, true, 72);
       // the body course IS the map course: the morph only turns it (the tube is the body's own where the map is not showing, and hidden then)
       if (mapEnds) applyEnds(built.geometry, built.curve, built.tubular, built.radial, mapEnds.ends, mapEnds.own, built.length);
       attachCircuit(built, { curveA: built.curve, curveC: built.curve, lenA: built.length, lenC: built.length } as never, radius);

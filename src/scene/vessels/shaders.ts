@@ -83,13 +83,12 @@ uniform vec2 mateCut;
 uniform vec2 mateK;   // how far each mate counts (1: always, the tube beside it is there; a mate that is drawn on and off, the ascending lumbar vein into the azygos's start, counts as far as it is drawn)
 uniform vec2 nbrHostOn;   // a sunk end's host on the MAP (circuit/map-sewn.ts), the start's then the end's: 1 where this vessel has one
 uniform vec4 nbrHostP[6];   // the vessels that meet at each sunk end's node, three an end: the node point and a second point up their own course, the map's own frame
-uniform vec3 nbrHostM[6];
+uniform vec4 nbrHostM[6];   // w: how far it is drawn (a closed collateral or shunt is 0 and holds nothing back)
 uniform vec4 hostGP[3];   // the sunk ends that land in THIS vessel on the map: node point and a second point up their course
-uniform vec3 hostGM[3];   // their own width rule (index -1: none)   // its data index, built diameter and width kind: its width is read as drawn now
+uniform vec4 hostGM[3];   // w as nbrHostM's; their own width rule (index -1: none)   // its data index, built diameter and width kind: its width is read as drawn now
 uniform float nbrMap;   // 1 on a map-only tube (circuit/tubes.ts: a liver branch): its nbr is the host it lies in on the MAP, so the union rule holds there too; 0 on every vessel of the figure (their map joins are skins)
-uniform vec4 nbrW0;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
-uniform vec4 nbrW1;
-uniform vec3 nbrMate2;   // a fork host's SECOND mate (neighbour.ts secondMateOf): its data index, built diameter and width kind (-1: none). Its nbr rides in lensR and tipK, which a host does not use
+uniform vec4 nbrW0, nbrW1;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
+uniform vec4 nbrMate2, nbrRoute;   // a fork host's SECOND mate (its nbr rides in lensR and tipK), and the epigastric vein that lands here: data index (-1: none), diameter, width kind, share drawn
 uniform vec3 nbrMate;   // the vessel nbr is measured against (a fork's other tube, the cava): its data index, the diameter it was built at, its width kind (-1: none)
 uniform vec2 bury;   // the ink is held back ONLY inside a declared branch's trunk: how far from the branch's start and end (figure units per radius unit, 0: none: a run-on, a crossing, a free end keep their whole outline)
 uniform float hiOn;
@@ -142,10 +141,8 @@ float buryK(float d0, float d1) {   // d0, d1: the figure units from the start a
 }
 uniform float circBoost;   // the circBoost: the map's lines are drawn up to 1.75 times wide when it is zoomed out (stage-tubes.js)
 uniform float circPerPx;   // map units under one CSS pixel here
-uniform vec3 cmate0;   // the vessel this one's start and end carry on into on the MAP (circuit/mates.ts), as mate0 and mate1: x < 0 where nothing
-uniform vec3 cmate1;
-uniform vec2 cease;    // the half length (map units) of the taper at each of those ends
-uniform vec2 ceaseMax; // the most it may be lengthened to for a big step in width (circuit/mates.ts taperEase)
+uniform vec4 cmate0, cmate1;   // the vessel this one's start and end carry on into on the MAP (circuit/mates.ts), as mate0 and mate1: x < 0 where nothing; w: how far it is drawn
+uniform vec2 cease, ceaseMax;    // the half length (map units) of the taper at each of those ends, and the most a big step in width may lengthen it to (circuit/mates.ts taperEase)
 uniform vec4 circW;   // the vessel's width in the Circuit, map units: (fixed width or -1 for the engine's diameter, 1 if circBoost applies, the least width, the least width on the screen in CSS px)
 ${SWELL_OF_GLSL}
 // the swell the tube has at the map's end (stage-tubes.js widthAt, t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) map units, an artery 3, a liver bed 8, the boost on veins and beds;
@@ -157,6 +154,13 @@ float circMateWidth(vec3 m) {   // a run-on mate's width on the map (m: its data
   float d = m.y;
   if (useData > 0.5) { ivec2 tc = ivec2(int(mod(m.x, vdataSize.x)), int(floor(m.x / vdataSize.x))); d = texelFetch(vdata, tc, 0).b; }
   return circWidthOf(d, m.z);
+}
+float circTieR(vec4 m) { return m.w * 0.5 * max(circMateWidth(m.xyz), circMateMin(m.xyz) * circPerPx) * CIRC_MAPK; }   // (a host's or guest's radius on the map, as far as it is drawn)
+float circMeet(float wc, float wc0, vec4 m, float e, float most, float at) {   // the taper into the vessel an end carries on into
+  if (m.x < 0.0 || m.w <= 0.0 || e <= 0.0) return wc;
+  float wm = mix(wc0, max(circMateWidth(m.xyz), circMateMin(m.xyz) * circPerPx), m.w);
+  e = max(e, min(most, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
+  return wc + (wm - wc) * (1.0 - smoothstep(-e, e, at));
 }
 float nbrHostR(vec4 hw) { return 0.5 * max(max(hw.z, hw.x * mix(1.0, circBoost, hw.y)), hw.w * circPerPx) * CIRC_MAPK; }   // (a map-only tube's neighbour: its radius now, scene units)
 float circSwell() {
@@ -176,14 +180,8 @@ float circSwell() {
   // the taper is as long as the STEP needs (taperEase: 2.7 x the step, between the nominal and the cap):
   // both vessels of a pair read the same step, so both take the same length and the two halves meet
   float wc0 = wc;
-  if (cmate0.x >= 0.0 && cease.x > 0.0) {
-    float wm = max(circMateWidth(cmate0), circMateMin(cmate0) * circPerPx), e0 = max(cease.x, min(ceaseMax.x, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
-    wc += (wm - wc) * (1.0 - smoothstep(-e0, e0, circAt));
-  }
-  if (cmate1.x >= 0.0 && cease.y > 0.0) {
-    float wm = max(circMateWidth(cmate1), circMateMin(cmate1) * circPerPx), e1 = max(cease.y, min(ceaseMax.y, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
-    wc += (wm - wc) * (1.0 - smoothstep(-e1, e1, circTo));
-  }
+  wc = circMeet(wc, wc0, cmate0, cease.x, ceaseMax.x, circAt);
+  wc = circMeet(wc, wc0, cmate1, cease.y, ceaseMax.y, circTo);
   wc = max(wc, circW.w * circPerPx);
   return 0.5 * wc * CIRC_MAPK / max(radius, 1e-6);
 }
@@ -228,7 +226,8 @@ ${FADE_ALPHA_GLSL}
   vFade = fa;
   // the other tube's radius is the one it is DRAWN at: its built radius times its own live swell (the engine's diameter). Its built radius put the cut and the union's outline inside the real wall wherever the engine widens it (Mohammad, 20 Nov: "a big gaping hole" at the hepatic veins' mouths)
   vNbr = vec3(nbr.x, nbr.y * (nbrMate.x >= 0.0 ? swellOf(nbrMate.x, nbrMate.y, nbrMate.z) : 1.0), nbr.z);   // (the swell is the mate's width; its end plane does not move with it)
-  vNbr2 = hasN2 ? vec3(lensR.x, lensR.y * swellOf(nbrMate2.x, nbrMate2.y, nbrMate2.z), tipK) : vec3(0.0);
+  if (nbr.y > 0.5 && nbrMap < 0.5) vNbr.y *= (1.0 - 1.0 / nbr.y) * nbrRoute.w;   // (parts/shared.ts ROUTE_MARK: a mate that comes and goes counts as far as it is drawn)
+  vNbr2 = hasN2 ? vec3(lensR.x, lensR.y * nbrMate2.w * swellOf(nbrMate2.x, nbrMate2.y, nbrMate2.z), tipK) : vec3(0.0);
   // (on the map a branch lies against up to two tubes of the map alone (the tube it leaves or reaches, and the sibling that leaves or reaches the same place): nbr is its distance from each axis (1000: none), and each radius is the one it is DRAWN at now, circSwell's own rule: the width before the boost's floor on the screen, times the boost where it applies, never under the least width or the least on the screen. The vertex carries how far inside the deeper one it stands)
   if (nbrMap > 0.5) {
     float r0 = nbrHostR(nbrW0), r1 = nbrHostR(nbrW1);
@@ -280,11 +279,11 @@ ${HIGHLIGHT_ALONG_GLSL}
       float hb = -1e9;
       for (int hi = 0; hi < 3; hi++) {
         int hk = he * 3 + hi;
-        if (nbrHostM[hk].x < 0.0) continue;
+        if (nbrHostM[hk].x < 0.0 || nbrHostM[hk].w <= 0.0) continue;
         vec2 h0 = circTurnPt(vec3(nbrHostP[hk].xy, 0.0)).xy, h1 = circTurnPt(vec3(nbrHostP[hk].zw, 0.0)).xy;
         vec2 hd = normalize(h1 - h0), hq = p.xy - h0;
         // (the host's radius and the ink's own reach, 1.5 px: a flat end cut across a bend touches the host's round cap exactly at its edge, which left a nub of the end's ink there)
-        float rh = 0.5 * max(circMateWidth(nbrHostM[hk]), circMateMin(nbrHostM[hk]) * circPerPx) * CIRC_MAPK + 1.5 * circPerPx * CIRC_MAPK;
+        float rh = circTieR(nbrHostM[hk]) + 1.5 * circPerPx * CIRC_MAPK;
         float hdist = dot(hq, hd) < 0.0 ? length(hq) : abs(hq.x * hd.y - hq.y * hd.x);
         if (rh - hdist > hb) { hb = rh - hdist; hn = vec3(hdist, rh, -1000.0); }
       }
@@ -294,10 +293,10 @@ ${HIGHLIGHT_ALONG_GLSL}
   // THE HOST'S SIDE: where a sunk end lands in this vessel, its ink is held back inside the mouth too (the guest's tube from the node outward)
   if (circT > 0.9 && vNbr.y <= 0.0) {
     for (int gi = 0; gi < 3; gi++) {
-      if (hostGM[gi].x < 0.0) continue;
+      if (hostGM[gi].x < 0.0 || hostGM[gi].w <= 0.0) continue;
       vec2 g0 = circTurnPt(vec3(hostGP[gi].xy, 0.0)).xy, g1 = circTurnPt(vec3(hostGP[gi].zw, 0.0)).xy;
       vec2 gd = normalize(g1 - g0), gq = p.xy - g0;
-      float rg = 0.5 * max(circMateWidth(hostGM[gi]), circMateMin(hostGM[gi]) * circPerPx) * CIRC_MAPK;
+      float rg = circTieR(hostGM[gi]);
       float lat = abs(gq.x * gd.y - gq.y * gd.x), al = dot(gq, gd);
       if (rg - lat > vNbr.y - abs(vNbr.x) || vNbr.y <= 0.0) vNbr = vec3(lat, rg, -al);
     }
@@ -823,6 +822,7 @@ void main() {
   // (the same alpha as the body), is not drawn on a joined end's last stretch (a smooth join buries the cut) and is the look's casing ink taken most of the way to a deep tone of the vessel's own colour (never black, never white).
   float endK = vHi > 0.001 || nbrOn > 0.5 ? 1.0 : buryK(vUv.x * len * vU, (1.0 - vUv.x) * len * vU);
   float inkT = smoothstep(rDevAx - 0.5, rDevAx + 0.5, dLat) * endK * inkOn;
+  inkT = max(inkT, capInk(across));
 #ifdef VDBG
   if (dbgInk < 0.5) inkT = 0.0;
 #endif

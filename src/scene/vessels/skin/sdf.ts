@@ -11,7 +11,9 @@ export const ARM_REACH = 6;
 export const CAPSULE_SEGS = 6;
 
 /** One arm's capsule: its axis polyline from J outward (`n` points, xyz packed) and the radius the tube really has at each point. */
-export interface Capsule { readonly n: number; readonly pts: Float64Array; readonly r: Float64Array; /** the index of the arm this one runs THROUGH the node with (through.ts): the two are united by a plain minimum, and blend with the others as one */ readonly mate?: number }
+export interface Capsule { readonly n: number; readonly pts: Float64Array; readonly r: Float64Array;
+  /** the index of the arm this one runs THROUGH the node with (through.ts): the two are united by a plain minimum */ readonly mate?: number;
+  /** the arm's own seam, where its axis is sampled finer than its four points (fine-axis.ts) */ readonly seam?: readonly [number, number, number] }
 
 /**
  * The capsule of `arm` (spec 4.3).
@@ -140,7 +142,8 @@ export function weights(caps: readonly Capsule[], k: number, x: number, y: numbe
  *  is [the other half's seam, a point just behind its own seam, its own seam, its far point] (through.ts weldThrough). */
 export function runShare(c: Capsule, x: number, y: number, z: number): number {
   if (c.n < 3) return 1;
-  const sx = c.pts[6]!, sy = c.pts[7]!, sz = c.pts[8]!, dx = c.pts[0]! - sx, dy = c.pts[1]! - sy, dz = c.pts[2]! - sz, l2 = dx * dx + dy * dy + dz * dz;
+  const [sx, sy, sz] = c.seam ?? [c.pts[6]!, c.pts[7]!, c.pts[8]!];
+  const dx = c.pts[0]! - sx, dy = c.pts[1]! - sy, dz = c.pts[2]! - sz, l2 = dx * dx + dy * dy + dz * dz;
   if (!(l2 > 1e-18)) return 1;
   const t = Math.min(1, Math.max(0, ((x - sx) * dx + (y - sy) * dy + (z - sz) * dz) / l2));
   return 1 - t * t * (3 - 2 * t);

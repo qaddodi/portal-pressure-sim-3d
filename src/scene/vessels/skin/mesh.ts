@@ -1,6 +1,8 @@
 // The junction skin mesh (spec 4.5): one closed, welded fillet that starts exactly on each arm's seam ring and fills the junction. It is the convex hull of the
 // rings (minus the rings' own caps), subdivided on a regular grid, projected onto the smooth union of the arms and relaxed. Pure: numbers in, typed arrays out; the
 // only three.js it touches is `Vector3` and `ConvexHull`. Never marching cubes: an irregular mesh makes the cel bands wobble.
+import { fineOf } from './fine-axis.ts';
+import type { ArmAxis } from './skin-object.ts';
 import { sdfSheet } from './sheet.ts';
 import { Vector3 } from '../../math/plain3.ts';
 import { ConvexHull } from '../../math/hull.ts';
@@ -142,9 +144,9 @@ export function searchBulge(m: BulgeMesh, axes: BulgeAxes, grows: readonly boole
 }
 /** The largest share of the local arm radius by which a vertex of `m` stands out of the union of the arms' capsules `axes` at rest (the test's `worstExcess` with every arm at its built width). */
 type BulgeMesh = { position: ArrayLike<number>; normal: ArrayLike<number>; weight: ArrayLike<number>; weight2: ArrayLike<number>; restR: ArrayLike<number> };
-type BulgeAxes = readonly { pts: readonly (readonly number[])[]; radii: readonly number[] }[];
+type BulgeAxes = readonly ArmAxis[];
 export function worstBulge(m: BulgeMesh, axes: BulgeAxes, sw: readonly number[] = []): number {
-  const P = m.position, N = m.normal, n = P.length / 3;
+  const P = m.position, N = m.normal, n = P.length / 3, fine = axes.map(fineOf);
   let worst = -Infinity;
   for (let v = 0; v < n; v++) {
     let s = 0;
@@ -153,9 +155,9 @@ export function worstBulge(m: BulgeMesh, axes: BulgeAxes, sw: readonly number[] 
     const o = m.restR[v]! * (s - 1), x = P[3 * v]! + N[3 * v]! * o, y = P[3 * v + 1]! + N[3 * v + 1]! * o, z = P[3 * v + 2]! + N[3 * v + 2]! * o;
     let out = Infinity, rr = 1;
     for (let a = 0; a < axes.length; a++) {
-      const ax = axes[a]!;
+      const ax = fine[a]!;
       let best = Infinity, br = 0;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < ax.pts.length - 1; i++) {
         const a = ax.pts[i]!, b = ax.pts[i + 1]!, bx = b[0]! - a[0]!, by = b[1]! - a[1]!, bz = b[2]! - a[2]!, px = x - a[0]!, py = y - a[1]!, pz = z - a[2]!, bb = bx * bx + by * by + bz * bz;
         const t = Math.max(0, Math.min(1, bb > 0 ? (px * bx + py * by + pz * bz) / bb : 0)), d = Math.hypot(px - t * bx, py - t * by, pz - t * bz);
         if (d < best) { best = d; br = ax.radii[i]! + (ax.radii[i + 1]! - ax.radii[i]!) * t; }
