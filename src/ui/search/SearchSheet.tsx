@@ -135,7 +135,7 @@ export function SearchSheet() {
   // closing: the shell fades it (leaveMs('dialog')); the list stays as it was until it has gone
   // The palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-side on a wide screen; .pal-foot), on the stylesheet; the shell's layer is its backdrop
   return (
-    <Dialog id="search" size="l" open={open} label="Search" onCancel={cancel} initialFocus={input} className={wide ? 'pal pal-wide' : 'pal'}>
+    <Dialog id="search" size="l" open={open} label="Search" onCancel={cancel} initialFocus={input} className="pal">
       <SrHeading level={LEVEL.dialog}>Search</SrHeading>
       <div className="pal-top">
         <Icon n="search" className="pal-ic" />

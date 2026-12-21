@@ -14,7 +14,7 @@ test('Settings, Help and Search are on their own markup, which its stylesheet st
   // (the palette's backdrop, .pal-back, is the dialog shell's layer since 27 Nov: surface/Dialog.tsx; the box keeps its .pal)
   assert.match(search, /<Dialog id="search"[^>]*className="pal"/);
   // lint-ok long-line: as it stood, one word changed
-  for (const c of ['pal-top', 'pal-input', 'pal-list', 'pal-item', 'pal-g', 'pal-t', 'pal-h', 'pal-foot', 'pal-empty']) { assert.ok(search.includes(c), `${c} in the palette markup`); assert.ok(new RegExp(`\\.${c}\\b`).test(allCss), `.${c} is in the base stylesheets`); }
+  for (const c of ['pal-top', 'pal-input', 'pal-list', 'pal-item', 'pal-g', 'pal-t', 'pal-h', 'pal-foot', 'pal-note']) { assert.ok(search.includes(c), `${c} in the palette markup`); assert.ok(new RegExp(`\\.${c}\\b`).test(allCss), `.${c} is in the base stylesheets`); }
   assert.ok(help.includes('menu-credit') && help.includes('<Menu id="help"'), 'Help is a menu (the one menu shell) with the author\'s credit');
   // the shell keeps the menu's own classes: `.menu` and the menu's class, `.as-sheet`, `.leaving`, `.sheet-head` > `.sheet-t`, the sheet's `.um-scrim`
   const shell = src('src/ui/surface/Menu.tsx'), skins = src('src/ui/surface/menu-head.ts');
