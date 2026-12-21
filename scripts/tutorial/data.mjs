@@ -3,6 +3,7 @@
 // the patient list, the talks, the keyboard table and the abbreviations. Pure node; no browser. tests/tutorial.test.ts runs the same `facts()` and fails when
 // the committed data.json no longer matches, so a model change is a rebuild (npm run tutorial), never a stale PDF.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { patientRuns } from '../repin-patients.mjs';
 import { createCore } from '../../src/engine/hales/host/worker-core.js';
 import { HV_READINGS, hvpgNotMeasurable, NOT_MEASURABLE, PSG, psgSev, psgWord, stentedBy } from '../../src/engine/hv-flag.ts';
 import { HVPG_CUTS, PPG_CUTS, hvpgSev, hvpgWord, ppgSev, ppgWord } from '../../src/engine/hales/portal/pressure-cuts.js';
@@ -36,7 +37,7 @@ export function tutorialReadings(m, params) {
 }
 
 /** One patient at equilibrium: the preset, then any drugs or vessel changes, settled. */
-async function run(sc) {
+export async function run(sc) {
   const out = [];
   const core = createCore((m) => out.push(m));
   await core.handle({ type: 'init' });
@@ -71,9 +72,11 @@ export function bars() {
 }
 
 export async function facts(c = content()) {
-  const numbers = {};
-  for (const [id, sc] of Object.entries(scenarios(c))) numbers[id] = await run(sc);
-  const pin = JSON.parse(readFileSync(new URL('src/engine/PINNED.json', ROOT), 'utf8')).engine.commit;
+  const pinNow = () => JSON.parse(readFileSync(new URL('src/engine/PINNED.json', ROOT), 'utf8')).engine.commit;
+  const pin = pinNow(), entries = Object.entries(scenarios(c));
+  const readings = await patientRuns(import.meta.url, 'run', entries.map(([, sc]) => sc), 'Tutorial patient');
+  if (pinNow() !== pin) throw new Error('Engine changed while preparing the tutorial');
+  const numbers = Object.fromEntries(entries.map(([id], i) => [id, readings[i]]));
   return {
     note: 'Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.',
     engine: pin,

@@ -112,7 +112,7 @@ function factors(eng, metricId) {
       const thinner = drbc / rbc0 < dv / 5000;
       const [label, say] = eng.blood.lost > 50 ? ['Blood loss', 'the blood loss'] : thinner ? (dv > 0 ? ['Extra plasma volume', 'the extra plasma volume'] : ['Fewer red cells', 'fewer red cells'])
         : drbc > 0 ? ['Transfused red cells', 'the transfused red cells'] : ['Smaller plasma volume', 'the smaller plasma volume'];
-      add(label, say, (e) => { e.addVolume(-dv, 0, true); e.blood.rbc = rbc0; }, 'slow');
+      add(label, say, (e) => { e.addVolume(-dv, 0, true, 'baseline'); e.blood.rbc = rbc0; }, 'slow');
     }
     // The anemia of the disease itself (engine.js RED): a marrow that keeps less than a healthy red cell mass, with the spleen holding
     // and breaking down more of it.

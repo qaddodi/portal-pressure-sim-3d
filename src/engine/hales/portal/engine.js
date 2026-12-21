@@ -1,11 +1,12 @@
 // Lumped-parameter hemodynamic engine (blueprint §7).
 // Pure JS, no DOM: runs in a Web Worker, on the main thread, or in Node tests.
 
+import { terlipressinIV } from './terlipressin.js';
 import { deepFreeze } from '../core/physiology.js';
 import { FRAME, NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES, ARTERIAL_PLEXUS } from './topology.js';
 import {
   clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
-  heartFlow, fillShape, systoleShape, systoleDone, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
+  HEART, heartFlow, fillShape, systoleShape, systoleDone, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
 import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease, oneBetaBlocker, psvdPre, psvdSin } from './scenario.js';
 import { detectEvents } from './events.js';
@@ -17,8 +18,8 @@ import { LYMPH, tissueP, gutTissueP, sinusoidPull, hepLymphOf } from './lymph.js
 import { DisplayMean, holdAt, BREATH_S } from './display-mean.js';
 import { hvBlocked, psgSev } from './pressure-cuts.js';
 import { REFILL_TAU_S } from './hb-refill.js';
-import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAscites, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused, renalToneOf } from './kidney.js';
-import { ALB, albuminStep } from './albumin.js';
+import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAscites, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused, startColloid, colloidStep, colloidSeconds, ageColloid, renalToneOf } from './kidney.js';
+import { ALB, albuminStep, albuminSync } from './albumin.js';
 
 const KNEE = { artery: [1e9, 1], plexus: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
 /** An arterioportal shunt's whole conductance (mL/s per mmHg, before the blood's viscosity), artery to portal branch: it opens with cirrhosis and the extra
@@ -44,6 +45,13 @@ export const SETTLE_QUICK_TOL = 1e-5;
 /** settle()'s own test of "still": the largest pressure move (mmHg, any node) its last 10 s step may make. The same number as SETTLE_QUICK_TOL (a tenth of a mmHg is what the
  *  screens print; every preset settles to under 4e-9, test/settle-reports.mjs), so it asks no more of settle than settleQuick asks of the disease clock. */
 export const SETTLE_TOL = 1e-5;
+/** The small-step fallback of settle() and settleQuick() (M5 of the 20 Dec 2026 audit): the long closing steps of a relaxation (10 s, 5 s) can fall into a cycle of two where
+ *  the conductances are steep (cirrhosis 1 with a 6 mm TIPS 90% narrowed behind a clot of 0.89 in the portal trunk: PVH 24.10 and 24.16 on alternate steps, 0.062 mmHg a step,
+ *  for ever, and a one-step test of "still" can never pass). When the last three steps swing, so that each move undoes the one before (SWING_COS), the relaxation goes on in
+ *  steps of SETTLE_FINE_DT seconds, at most SETTLE_FINE_STEPS of them, until the move of a step, scaled to the 10 s step SETTLE_TOL is stated for, is under SETTLE_TOL.
+ *  It never runs for a state that settled or that is only moving one way. When it ends still moving, the settle says `unresolved: true` (and counts in `unsettled`): bounded, not silent. */
+export const SETTLE_FINE_DT = 2;
+export const SETTLE_FINE_STEPS = 600;
 /** The forward flow (mL/s, all the PSG shunts together) under which a shunt is taken as not working and protects no varix (shuntProtects): 0.5 mL/s,
  *  30 mL/min, a numerical floor well under a stenosed stent's flow (a 10 mm TIPS 70 % narrowed carries 14 mL/s), not a fitted constant. */
 export const SHUNT_FLOW_MIN = 0.5;
@@ -131,8 +139,8 @@ export const HV_ACCESS = Object.freeze({ shut: 0.95, narrow: 0.5 });
 //   Physiol Heart 305:H378, indirect). After a TIPS the MAP rises and the rate does not fall: +9.5 with RA +5.9 at 5 min (Huonker), +2 with
 //   +3.7 (Colombato), unchanged at 1 week (Busk 2018, n 25). The cohorts disagree on the rise. It is the heart's answer to a drive to speed it, so cirrhosis blunts it as it does the reflex's
 //   (RESERVOIR.chrono), and the response is small and saturates (it is smallest when the rate is already high): at most `stretchCap` beats.
-//   Gain set with the blunting so the rate does not fall after a TIPS (+0.8, inside the three cohorts' spread; not fitted to Huonker
-//   alone); applies in every patient. Its reference is set when a preset is done
+//   The TIPS-derived gain is the advanced cirrhosis end of the interpolation. The healthy end uses a net interval
+//   sensitivity estimate from dextran loading. The pressure and filling references are set when a preset is done
 //   (blood.fillRef): an engine with no preset, or a snapshot from before it, has none and no stretch term.
 export const REFLEX = { cardiac: 0.9, iap: 0.045, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 6 };
 // The hepatic artery takes a share of a drug's splanchnic vasoconstriction (HA_TONE.share, as a power of the drug's factor on the gut arterioles):
@@ -175,6 +183,13 @@ export const HA_TONE = { share: 0.5 };
 export const THORAX = { share: 0.2 };
 export const BELLY_LIFT = { wedge: 1.10, tau: 30 };
 
+// A study-only override. Never mutate the default drug table or the patient's
+// ongoing prescription when constructing a separate acute endpoint.
+const bolusPatch = (d) => ({ DRUGS: { terlipressin: { ...d, bolus: true } } });
+const ivResistancePatch = (d) => {
+  const sysIV = 1.643;
+  return { DRUGS: { propranolol: { sys: sysIV, spl: sysIV * d.spl / d.sys } } };
+};
 // The drugs that lower the portal pressure within seconds (holdVarices: they do not regrade a varix until it has remodelled).
 const VASO_DRUGS = ['propranolol', 'carvedilol', 'terlipressin', 'octreotide'];
 const STRAIN_RISE = 1.5, STRAIN_FALL = 1.5, STRAIN_MAX = 30;   // (seconds: a strain builds, lets go and is held at most this long)
@@ -244,6 +259,15 @@ const PARTS = { tract: 0, wall: 0, waistWall: 0, entry: 0, jet: 0, inlet: 0, jet
 const GEOM = { len: 0, waist: 0, trans: 0, red: 0 };   // alloc-rare: made once (computeG's geometry, read at once)
 const stentConductance = (kind, d, q, visc, s, p, id) => 1 / stentParts(kind, d, q, visc, s, geomOf(p, id, kind, GEOM), PARTS, END_U[endSiteOf(p, id)]).total;
 const BLOOD_BASE = 5000, HCT_BASE = 0.42;
+const PREGNANCY_HCT = HCT_BASE * 0.7;
+// Pregnancy volume already moved by the vessel ramp. Match addVolume's
+// silent plasma accounting without putting the volume into the veins twice.
+function bookPregnancy(blood, mL) {
+  blood.preg = (blood.preg || 0) + mL;
+  blood.ref = (blood.ref ?? BLOOD_BASE) + mL;
+  blood.rbc += mL * PREGNANCY_HCT;
+  if (blood.own != null) blood.own += mL * PREGNANCY_HCT;
+}
 const BLEED_FLOOR = 0.6;   // the share of the reference blood volume an instant loss (hemorrhage) leaves the patient: see hemorrhage
 /** The blood volume (mL) the salt and water a patient gives up (retain, negative) cannot take them below: BLEED_FLOOR (Mohammad's pick for a bleed) of the healthy 5,000 mL, a number that
  *  does not move with the patient's own reference (it moves with every silent change, so a floor on it would let two removals go lower than one). And the volume the patient
@@ -352,6 +376,16 @@ export function bufferLoss(x) {
  *  agree, on every slow process of the disease clock (engine review L2, 3 Dec 2026: eight of them stepped by Euler, the rest exactly). */
 export const lag = (t, tau) => 1 - Math.exp(-t / tau);
 const HR_REST = 60;   // resting heart rate (/min); the contractility reference is scaled to it so cardiac output is unchanged
+// Reference sigmoid slope in mL/beat/mmHg (constant rate and force, open inlet).
+// Levine et al. 1991, PMID 1884438, measured 2.7 mL/beat/mmHg in nonathletes
+// against wedge pressure. Using RA pressure increments as a proxy is a model
+// assumption. Use one adult compliance for all patients (Andreu et al. 2002,
+// PMID 11867179, controls 1.33 mL/mmHg/kg, assumed 70 kg). It sets the volume
+// scale for a rise by one sigmoid width, never a limit on measured pressure.
+const REST_FILL = 1 / (1 + Math.exp((HEART.P50 - 3) / HEART.s));
+const REST_SV_GAIN = 60 / HR_REST * HEART.Qmax * REST_FILL * (1 - REST_FILL) / HEART.s;
+const FILL_VOLUME_SCALE = 1.33 * 70 * HEART.s;
+const FILL_SLOPE_RATIO = 2.7 / REST_SV_GAIN;
 const PERICARDIAL_FILL = 0.6;   // constriction limits diastolic filling: the heart's pump capacity falls by this share at full constraint (as the tricuspid term below; 13 Nov 2026, constrictive pericarditis reaches RA 15+ with a low-normal output)
 // Compensation for blood loss, calibrated to the ATLS hemorrhage classes (ATLS 10th ed., 2018): under 15 % lost the
 // vital signs barely change, 15–30 % raises the heart rate with the pressure held, 30–40 % brings hypotension, and over
@@ -363,6 +397,11 @@ const PERICARDIAL_FILL = 0.6;   // constriction limits diastolic filling: the he
 // - the volume afferent (cardiopulmonary receptors and the narrowing pulse pressure): drives the sympathetic tone
 //   per fraction of the patient's own volume lost, before the mean pressure falls.
 export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 1.5, chrono: 0.4 };
+// Extra vascular capacitance per mmHg of rising filling pressure in cirrhosis.
+// Andreu et al. (PMID 11867179), 44 cirrhotics and seven controls. Use the
+// *difference* in total effective compliance, since existing vessels are already
+// compliant. Assume a 70 kg adult and interpolate by splanchnic vasodilation.
+const VENOUS_RESERVE_C = 70 * (1.67 - 1.33);
 // How fast the spleen and the splanchnic vasodilation RELAX when the portal pressure falls (a TIPS, a shunt, a drug), in days of the
 // disease clock (doc 4.3, 8 Nov 2026). Both build up quickly (spleen 45 days, vasodilation 30) and let go at that pace without
 // advanced cirrhosis (a Rex bypass, an anticoagulated portal vein clot, a presinusoidal block, a compensated liver). With advanced
@@ -404,6 +443,15 @@ export const RELAX = { spleenBase: 45, spleenExtra: 165, toneBase: 30, toneExtra
 export const ASC_SUB_ML = 250;
 /** A dry belly whose lymph made is within this share of what the lymphatics carry is stepped in quarter days like a filling one (slowStep): the overflow can begin inside the day. */
 const ASC_NEAR_CAP = 0.75;
+
+// Crystalloid distribution. The bag stores its eventual 25% vascular share.
+// Excess is the remaining transient plasma expansion, in actual mL. The
+// 0.072/min outward rate is for awake subjects (Ringer, PMID 38153873).
+// For a 1:3 equilibrium, k12 + k21 = k12 / 0.75. Use the mean dose in
+// the central-only group (397 mL, PMID 39263627 Table 1) as a scale.
+// The linear increase above that scale and transfer to saline are hypotheses.
+const SALINE_RATE = 0.072 / (0.75 * 60), SALINE_SCALE = 397;
+const salineRate = (expansion) => SALINE_RATE * Math.max(1, expansion / SALINE_SCALE);
 // (Refit with the lymph layer, 6 Dec 2026: bulk 0.6 to 0.3 and kIap 0.16 to 0.24, fitted with the lymph constants under Shear 1970's ceiling; spikes/ascites.)
 export const PERIT = { bulk: 0.3, bulkL: 1 / 2000, kIap: 0.24, ceil: 930 / 1440 };
 // Protein in lymph and ascites (Kedem–Katchalsky sieving per bed, then a peritoneal mass balance).
@@ -482,8 +530,9 @@ export class Engine {
   /** @type {Engine | undefined} */ _nsTwin;
   /** @type {object | null | undefined} */ _paramsOf;
   /** @type {Float64Array | undefined} */ _V0;
-  /** @type {Float64Array | undefined} */ _sqP;   // (settleQuick's pressures before its last step)
-  /** What the last settle() or settleQuick() found: `{ converged, residual, steps }` (residual: the largest pressure move, mmHg, of its last step). Not saved in a snapshot. @type {{ converged: boolean, residual: number, steps: number } | undefined} */ lastSettle;
+  /** @type {Float64Array[] | undefined} */ _sqRing;   // (the starting pressures of a relaxation's last four steps: _ring4)
+  /** @type {Float64Array | undefined} */ _sqF;   // (the small-step fallback's pressures before its last step)
+  /** What the last settle() or settleQuick() found: `{ converged, residual, steps }` (residual: the largest pressure move, mmHg, of its last step). Not saved in a snapshot. @type {{ converged: boolean, residual: number, steps: number, fine?: number, unresolved?: boolean } | undefined} */ lastSettle;
   /** How many settle() and settleQuick() calls this engine has made that ended still moving (the relaxation gave up with the pressures not at rest). Not saved in a snapshot. */ unsettled = 0;
 
   /** @param {{ params?: object, seed?: number, constants?: object }} [opts] `constants`: this engine's own values for a TUNABLE table (a patch,
@@ -865,7 +914,8 @@ export class Engine {
     // Day steps relax only roughly; start from a true equilibrium so a before/after comparison
     // (e.g. closing a shunt) shows the intervention, not leftover relaxation.
     this.settle();
-    this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused; this.blood.fillRef = this.raFill();
+    this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused; this.blood.fillRef = this.raFill(); this.blood.baroRef = this.baro;
+    this.blood.fillVolume = this.blood.ref;   // Pair with fillRef. The separate refill target moves with retained plasma.
     this.restartClock();
     this.eventLog = [];
     this.newEvents = [];
@@ -914,7 +964,7 @@ export class Engine {
   drugCourse(sec) {
     if (!(sec > 0)) return;
     const D = this.slow.drugD || (this.slow.drugD = {});
-    for (const [k, d0] of Object.entries(DRUGS)) {
+    for (const [k, d0] of Object.entries(this.K.DRUGS)) {
       const fd = d0.fade;
       if (!fd) continue;
       const on = !!this.params.drugs?.[k], was = D[k] ?? 0;
@@ -981,15 +1031,31 @@ export class Engine {
     return (clamp(this.marrow() * (this.blood.rbc + PREGNANCY.rbc * u) / (Math.max(1000, this.refillTarget()) + u), 0.05, 0.8) * 100) / 3;
   }
   /** Transcapillary refill (RED.refillTau) over sec seconds of the patient's own time: plasma, no red cells. */
-  plasmaRefill(sec) {
-    const def = this.refillTarget() - this.bloodVolume();
+  plasmaRefill(sec, bounded = false) {
+    // The transient saline excess has its own distribution clock.
+    const def = this.refillTarget() - this.bloodVolume() + (this.blood.salineExcess || 0);
     if (!(Math.abs(def) > 0.05) || !(sec > 0)) return;
-    const mv = def * (1 - Math.exp(-sec / RED.refillTau));
+    const wanted = def * (1 - Math.exp(-sec / RED.refillTau));
+    const mv = bounded ? clamp(wanted, -this.bloodRoom(), Math.max(0, this.slow.kid.vi + this.K.KID.viDry)) : wanted;
     const v0 = this.slow.kid ? this.bloodVolume() : 0;
     for (const id of ['UPPV', 'LOWV']) this.shiftVolume(id, mv / 2);
     this.blood.refill = (this.blood.refill || 0) + mv;
     // (The plasma that refills comes out of the interstitium (kidney.js), not from nowhere: +909 mL within a day of a 1 L bleed before this.)
     if (this.slow.kid) kidneyTransfer(this, this.bloodVolume() - v0);
+  }
+
+  // Reduce only the sustained preload gain during net vascular expansion.
+  // At equal volume a shunt, breathing or the pulse's mean pressure offset
+  // alone cannot engage this correction. Quadratic onset gives zero slope at
+  // zero load even when quiet and beating RA pressures differ. This smooth
+  // interpolation is a hypothesis, independent of patient and fluid type.
+  fillingShift() {
+    const { fillRef, fillVolume } = this.blood;
+    if (fillRef == null || fillVolume == null) return 0;
+    const x = this.expandedVolume() / FILL_VOLUME_SCALE;
+    if (x <= 0) return 0;
+    const weight = x * x / (1 + x * x);
+    return (1 - FILL_SLOPE_RATIO) * weight * Math.max(0, this.raFill() - fillRef);
   }
 
   heartState() {
@@ -1009,14 +1075,27 @@ export class Engine {
     // (The arterial baroreflex's own arm on the heart weakens with the disease, REFLEX.cardiac: `arm`. The blunting by `chrono` is the heart's
     // own answer to any drive to speed it, so it takes the volume afferent's as well.)
     const vaso = clamp((1 - this.slow.splTone) / 0.45, 0, 1), arm = 1 - this.K.REFLEX.cardiac * vaso;
-    const reflex0 = 0.9 * (b - 1) * arm + vol, reflex = reflex0 * d.baroHr * (reflex0 < 0 ? d.baroSlow : 1);
+    // Preserve the preset's tonic pressure drive. Only the additional
+    // withdrawal below that drive changes the incremental cardiac interval.
+    const withdrawal = Math.max(0, Math.min(1, this.blood.baroRef ?? b) - b);
+    const reflex0 = 0.9 * (b + withdrawal - 1) * arm + vol, reflex = reflex0 * d.baroHr * (reflex0 < 0 ? d.baroSlow : 1);
     const blunt = 1 - RESERVOIR.chrono * vaso;
-    // The stretched atrium's own push on the rate (REFLEX.stretch), on top of the reflex's.
-    const ref = this.blood.fillRef, stretch = ref == null ? 0 : blunt * Math.min(this.K.REFLEX.stretchCap, this.K.REFLEX.stretch * Math.max(0, this.raFill() - ref));
+
     // Pregnancy adds beats to the resting rate and strengthens the heart; like the chronic drive, the beats it adds do not
     // add pump capacity. (At 0 weeks `rest` is the rate as before: HR_REST · symp.)
     const pg = pregnancyLevel(p.gestation), add = PREGNANCY.hr * pg, rest = HR_REST * symp + add;
-    const hr = clamp(d.hr * stretch + HR_REST * d.hr * (reflex > 0 ? symp + reflex * blunt : symp * (1 + reflex)) + d.hr * add * (reflex > 0 ? 1 : 1 + reflex), 38, 170);
+    const tonic = HR_REST * (reflex > 0 ? symp + reflex * blunt : symp * (1 + reflex)) + add * (reflex > 0 ? 1 : 1 + reflex);
+    // Invert the same filtered pressure command as the vascular reflex.
+    // Møller 2007 (PMID 17293491): median supine sensitivity, ms/mmHg.
+    const extraRR = withdrawal * this.mapSetOf() / 4 * (14.3 + (3.7 - 14.3) * vaso) * d.baroHr * d.baroSlow;
+    const slower = tonic / (1 + tonic * extraRR / 60000);
+    // Sensitivity only: the net change in cardiac interval per mmHg of
+    // filling during dextran loading (PMID 6184163). Existing finite reserve.
+    const ref = this.blood.fillRef, fill = ref == null ? 0 : Math.max(0, this.raFill() - ref);
+    const healthyGain = ((1 / 81 - 1 / 95) / (12.3 - 3.2)) * tonic * tonic;
+    const drive = fill * (healthyGain + vaso * (this.K.REFLEX.stretch - healthyGain));
+    const reserve = this.K.REFLEX.stretchCap, stretch = reserve > 0 ? blunt * drive / (1 + drive / reserve) : 0;
+    const hr = clamp(d.hr * (slower + stretch), 38, 170);
     // (The reflex's inotropic arm is sympathetic, through β1 alone, so a beta-blocker takes it off as far as it blocks β1: `baroContr`, scenario.js BETA1. Unblocked,
     // it gave back a third of propranolol's fall in force as the pressure dipped, and the output fell 7 % where the cohorts measured 17 to 23 %.)
     const contr = p.contractility * (1 + PREGNANCY.contr * pg) * d.contr * clamp(1 + 0.35 * (b - 1) * arm * d.baroContr, 0.6, 1.6);
@@ -1115,10 +1194,16 @@ export class Engine {
     // (The lower arterial pressure of the hyperdynamic circulation (mapSetOf) drives the gut arteries less: their tone falls with
     // it, a little more than in proportion, so the splanchnic inflow, the portal pressures and the slow portal vein of a disease
     // stay those tuned at 93 mmHg: decompensated cirrhosis 0.76 L/min and 14.8 cm/s against 0.74 and 14.2 before.)
-    const spl = p.splanchnicTone * meal * (1 - PREGNANCY.spl * pg) * this.slow.splTone * d.spl * Math.pow(this.baro, 0.6) * (this.mapSetOf(true) / MAP_SET) ** 1.25;   // (the hyperdynamic reset only: pregnancy's own lower set point does not feed the gut less, so the portal numbers of the pregnancy patient stay those tuned)
+    // Acute direct V1 action is an extra resistance on top of sympathetic
+    // tone: withdrawing sympathetic tone cannot turn off a receptor agonist.
+    const bolus = p.drugs.terlipressin && this.K.DRUGS.terlipressin.bolus;
+    const splBase = p.splanchnicTone * meal * (1 - PREGNANCY.spl * pg) * this.slow.splTone;
+    const splReflex = Math.pow(this.baro, 0.6);
+    const spl = (bolus ? splBase * (splReflex + d.spl - 1) : splBase * d.spl * splReflex) * (this.mapSetOf(true) / MAP_SET) ** 1.25;   // (the hyperdynamic reset only: pregnancy's own lower set point does not feed the gut less, so the portal numbers of the pregnancy patient stay those tuned)
     // Chronic portal hypertension dilates systemic arterioles too (nitric oxide spill-over), not only the
     // splanchnic bed: SVR falls and, with the expanded plasma volume, cardiac output rises (hyperdynamic circulation).
-    const sys = p.systemicTone * (1 - PREGNANCY.sys * pg) * d.sys * this.baro * (1 - SYS_DILATION * (1 - this.slow.splTone));
+    const sysBase = p.systemicTone * (1 - PREGNANCY.sys * pg);
+    const sys = (bolus ? sysBase * (this.baro + d.sys - 1) : sysBase * d.sys * this.baro) * (1 - SYS_DILATION * (1 - this.slow.splTone));
     const renalTone = renalToneOf(this);   // (the renal arterioles narrowed by the kidney's retaining drive, kidney.js)
     const cath = p.catheter;
     // (The caudate lobe flattens the cava behind it: the share of each piece that lies there takes flattenedR's resistance, CAUDATE.)
@@ -1384,27 +1469,45 @@ export class Engine {
       const ph = this.phase();
       m = fillShape(ph) + p.tr * 1.2 * (fillShape(ph) - systoleShape(ph));
     }
-    const [Qh0, dQh0] = heartFlow(P[RA] - this.ext[RA], hs.cap, P[RA] - this.ext[this.ni.SVC]);
+    // A shift from the previous mean is fixed during this solve, so heartFlow's
+    // pressure derivative still applies and inlet collapse uses the true pressure.
+    const fillShift = this.fillingShift();
+    const [Qh0, dQh0] = heartFlow(P[RA] - this.ext[RA] - fillShift, hs.cap, P[RA] - this.ext[this.ni.SVC]);
     const Qh = Qh0 * m, dQh = dQh0 * m;
     // With the beat on, the aorta takes the ventricle's ejection (a flow source, lvEject) rather than the pump's flow at the same instant.
-    const ej = this.pulsing() ? this.lvEject(hs) : -1;
+    const ej = this.pulsing() ? this.lvEject(hs, fillShift) : -1;
     const a0 = Qh - dQh * P[RA];
     // The patient's own sources and sinks (a bleed, the infusions) run on the patient's time only. The quiet steps of a settle, a relax or the
     // disease clock's settleQuick are a numerical device that puts the clock back afterwards, so they neither bleed nor infuse: a settle with a
     // varix open took 826 mL in no time at all (6 Dec 2026, external review item 1). finishInfusions alone runs the infusions to their end on
     // purpose (`_runInfusions`). test/blood-ledger.mjs.
-    const sources = !this.quiet || this._runInfusions;
+    // A bedside run-in or a replay (courseHeld) is display time, not pump time.
+    const sources = (!this.quiet && !this.courseHeld) || this._runInfusions;
     // Bleeding sink
     let gb = 0, bi = -1;
-    if (this.bleed.active && !this.quiet) {
+    if (this.bleed.active && !this.quiet && !this.courseHeld) {
       bi = this.ni[this.bleed.site];
       if (P[bi] - this.ext[bi] > 0) gb = this.bleed.G;
     }
     // Infusions into upper-body veins: each delivers min(what is left, rate · dt) this step, the ONE amount both the vessels and the dose ledger
     // take (the vessels had rate · dt and the ledger the capped amount, so mixed step sizes ran 300.5 mL into the circulation for 300 recorded).
-    let inf = 0;
-    for (const f of this.infusions) { f.dv = sources ? Math.min(f.remaining, f.rate * dt) : 0; inf += f.dv; }
-    inf /= dt;
+    let inf = 0, extra = 0, albuminRunning = false;
+    for (const f of this.infusions) {
+      f.dv = sources ? Math.min(f.remaining, f.rate * dt) : 0;
+      inf += f.dv;
+      if (f.kind === 'crystalloid') extra += 3 * f.dv;
+      if (f.dv > 0 && f.alb && (f.kind === 'albumin' || f.kind === 'albumin20')) albuminRunning = true;
+    }
+    if (albuminRunning) startColloid(this);
+    // Only patient time outside acute colloid exchange can redistribute
+    // the transient saline pool passively. All actual saline still enters.
+    const active = sources && this.slow.kid?.colloid ? colloidSeconds(this.slow.kid.colloid, dt, albuminRunning) : 0;
+    const saline = sources && (extra || this.blood.salineExcess) ? this.salineShift(dt - active, extra, inf) : 0;
+    // An active leak and outward distribution cannot spend the same bloodRoom.
+    // Let the solver determine actual blood loss before removing plasma.
+    const deferred = gb > 0 ? Math.max(0, -saline) : 0;
+    const shift = saline + deferred;
+    inf = (inf + shift) / dt;
     const UP = this.ni.UPPV;
 
     // A diode (valved vein) is shut, its conductance × 0.002, while its gradient runs backwards. It takes its state from
@@ -1556,7 +1659,13 @@ export class Engine {
     if (ej >= 0) { net[AO] += ej; this.lvStep(qh, ej, dt); } else net[AO] += qh;
     let qb = 0;
     if (gb > 0) { qb = Math.max(0, gb * (Pn[bi] - this.ext[bi])); net[bi] -= qb; }
+    // A display run-in can estimate the current bleeding rate without taking
+    // another 40 seconds of blood from the patient or progressing the clot.
     this.Qbleed = qb;
+    if (this.courseHeld && this.bleed.active && !this.quiet) {
+      const site = this.ni[this.bleed.site];
+      this.Qbleed = Math.max(0, this.bleed.G * (Pn[site] - this.ext[site]));
+    }
     net[UP] += inf;
 
     for (let i = 0; i < N; i++) {
@@ -1570,7 +1679,7 @@ export class Engine {
     const hct = this.hctEq();
     if (qb > 0) { this.blood.lost += qb * dt; this.blood.rbc -= qb * dt * hct; this.bleed.total += qb * dt; if (this.slow.kid) kidneyBleed(this, qb * dt, qb * dt * (1 - hct)); }
     for (const f of this.infusions) {
-      const v = f.dv;   // (the amount the vessels took above, net[UP])
+      const v = f.dv;   // bag units, with transient saline booked below
       delete f.dv;
       if (!(v > 0)) continue;
       f.remaining -= v;
@@ -1578,11 +1687,16 @@ export class Engine {
       this.blood.infused += v;
       if (this.slow.kid) kidneyInfused(this, f, v);   // (what ran in is booked as fluid given, with its albumin)
     }
+    if (shift) this.bookSaline(shift);
+    const surviving = qb > 0 ? this.salineAfterBleed(qb * dt) : 1;
+    if (deferred) this.releaseSaline(deferred * surviving);
     if (sources) this.infusions = this.infusions.filter((f) => f.remaining > 1e-6);
 
     this.t = tNew;
     this.controllers(dt);
-    if (!this.quiet) this.fastProcesses(dt);
+    const acuteS = sources && this.slow.kid?.colloid ? colloidStep(this, dt, albuminRunning) : 0;
+    if (this._runInfusions) this._pumpExchangeS += acuteS;
+    if (!this.quiet) this.fastProcesses(dt, acuteS);
     if (this.pulsing()) this.trackPulsatility();
     else if (this.lv) { this.lv.gap += dt; if (this.lv.gap > BEAT_GAP_S) this.lvRelease(); }
   }
@@ -1655,13 +1769,13 @@ export class Engine {
    *  vp − lungTau · y and vv − fill − sv · (1 − systoleDone)), so before 10 Dec 2026 a start from the flow of that instant (the x descent lifts
    *  it by half) and an empty ventricle put 0 to 150 mL into or out of the veins by the phase alone: Variceal bleed slide 14 read RA 3.7 to
    *  4.4 by where its bedside run began (test/beat-start.mjs). */
-  lvEject(hs) {
+  lvEject(hs, fillShift = this.fillingShift()) {
     let lv = this.lv;
     const ph = this.phase(), hr = hs.hr;
     if (!lv || lv.gap > BEAT_GAP_S) {
       if (lv) this.lvRelease();
       const RA = this.ni.RA, w = this._swing, pRA = this.P[RA];
-      const q = heartFlow(pRA - (this.ext[RA] - (w ? w.ppl + w.ra : 0)), hs.cap, pRA - (this.ext[this.ni.SVC] - (w ? w.ppl : 0)))[0];
+      const q = heartFlow(pRA - (this.ext[RA] - (w ? w.ppl + w.ra : 0)) - fillShift, hs.cap, pRA - (this.ext[this.ni.SVC] - (w ? w.ppl : 0)))[0];
       const sv = q * 60 / hr;
       lv = this.lv = { vp: 0, vv: sv * (ph - systoleDone(ph)), y: q, sv, fill: ph * sv, lastPh: ph, hi: -Infinity, lo: Infinity, sbp: NaN, dbp: NaN, beats: 0, gap: 0 };
       this.shiftVolume('AO', -lv.vv);   // (so the blood is conserved)
@@ -1845,8 +1959,15 @@ export class Engine {
     // Venous reservoir (see RESERVOIR): eases toward its share of the deficit, a soft limit at max, and gives the
     // blood back as the volume is replaced.
     const R = RESERVOIR, vaso = clamp((1 - this.slow.splTone) / 0.45, 0, 1);
-    const want = R.k * (1 - R.cirr * vaso) * def, target = want / Math.pow(1 + Math.pow(want / R.max, 4), 0.25);
-    const ds = (target - (this.blood.shift || 0)) * Math.min(1, dt / R.tau);
+    // A calibrated splanchnic pool already supplies this venous storage.
+    const load = vaso > 0 && !(this.K.KID.cPool > 0) && def <= 0.05 ? this.expandedVolume() : 0;
+    const want = load > 0 ? -Math.min(load, VENOUS_RESERVE_C * vaso * Math.max(0, this.raFill() - this.blood.fillRef))
+      : R.k * (1 - R.cirr * vaso) * def;
+    const target = want / Math.pow(1 + Math.pow(want / R.max, 4), 0.25);
+    // A negative shift parks blood outside stressed veins, still inside
+    // bloodVolume. Release what cannot be supported by the remaining gain.
+    const was = this.blood.shift || 0;
+    const ds = Math.max(-load - was, (target - was) * Math.min(1, dt / R.tau));
     if (Math.abs(ds) > 1e-9) {
       this.blood.shift = (this.blood.shift || 0) + ds;
       for (const id of ['UPPV', 'LOWV']) this.shiftVolume(id, ds / 2);
@@ -1856,13 +1977,25 @@ export class Engine {
   /** Pregnancy's extra venous filling (PREGNANCY.stressed), eased in or out as the gestation changes: the body's own
    *  volume, so the reflexes reset to it (blood.preg: the mL added so far). */
   pregnancyVolume(dt) {
-    const want = PREGNANCY.stressed * pregnancyLevel(this.params.gestation), now = this.blood.preg || 0;
+    if (this.courseHeld) return;
+    // Respect what is already on its way without booking it early.
+    const delivered = this.blood.preg || 0, now = delivered + (this._carry?.dPreg || 0);
+    const want = PREGNANCY.stressed * pregnancyLevel(this.params.gestation);
     if (want === now) return;
     const dv = Math.abs(want - now) < 0.01 ? want - now : (want - now) * Math.min(1, dt / PREGNANCY.tau);
     const v0 = this.slow.kid ? this.bloodVolume() : 0;
-    this.addVolume(dv, HCT_BASE * 0.7, true);
+    this.addVolume(dv, PREGNANCY_HCT, true);
     if (this.slow.kid) kidneyTransfer(this, this.bloodVolume() - v0);   // (the plasma a pregnancy adds is the interstitium's: a transfer)
-    this.blood.preg = now + dv;
+    this.blood.preg = delivered + dv;
+  }
+
+  /** Only added blood above both the resting volume and the chronic volume
+   *  accounting for renal transfers, pregnancy and retention can be stored. */
+  expandedVolume() {
+    const b = this.blood;
+    if (b.fillVolume == null || b.fillRef == null) return 0;
+    const gain = this.bloodVolume() - Math.max(b.fillVolume, b.ref);
+    return gain > 0.05 ? gain : 0;
   }
 
   /** Blood volume missing against the patient's own (mL, never negative): what the bleeding reflexes respond to. */
@@ -1886,13 +2019,26 @@ export class Engine {
   }
 
   /** Processes on the hemodynamic clock: bleeding, clotting, rupture hazard, ascites trickle. */
-  fastProcesses(dt) {
+  fastProcesses(dt, acuteS = 0) {
+    // Warm-up and replay still advance the display clock and filters. Hold
+    // refill, ascites exchange, clot formation and rupture draws here.
+    if (this.courseHeld) return;
     const p = this.params;
-    this.plasmaRefill(dt);
+    this.plasmaRefill(dt - acuteS, acuteS > 0);
     // Ascites (mL/min → per dt)
     const as = this.starling();
     this.ascitesProtein(as, dt / 60);
-    this.slow.ascites = Math.max(0, this.slow.ascites + (as.net * dt) / 60);
+    const was = this.slow.ascites, k = this.slow.kid;
+    this.slow.ascites = Math.max(0, was + (as.net * dt) / 60);
+    // Match kidneyDay's ascites transfer now, when bedside fluid moves.
+    // Count only the actual change after clamping, not a tap or preset.
+    const dA = this.slow.ascites - was;
+    if (dA) {
+      this.addVolume(-dA, 0, true, 'renal');
+      this.blood.refill = (this.blood.refill || 0) - dA;
+      k.dVp -= dA;
+      k.ascLast += dA;   // The next disease step must not take it again.
+    }
     // Bleeding / clot
     if (this.bleed.active) {
       const i = this.ni[this.bleed.site];
@@ -1980,25 +2126,77 @@ export class Engine {
 
   /** Relax to quasi-steady state (no respiration, no pulsatility). */
   // Relaxation steps are a numerical device, not elapsed physiological time: the clock is restored.
+  // Returns lastSettle: `{ converged, residual, steps }`, and `unresolved: true` (with `fine`, the small steps the fallback took) when a swing of two steps was found and the
+  // small-step fallback (SETTLE_FINE_DT) did not bring the pressures to rest either.
   settle(n = 1) {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
     const sched = [[0.02, 10], [0.2, 15], [2, 20], [10, 30]];
-    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length));
+    const P = this.P, ring = this._ring4();
     let steps = 0;
-    for (let r = 0; r < n; r++) for (const [dt, k] of sched) for (let i = 0; i < k; i++) { was.set(P); this.step(dt); steps++; }
-    // (The schedule is a fixed 75 steps a round and never asked whether the pressures came to rest; it now reads how far its last step moved them, and says so when they had not: engine review, 13 Dec 2026.)
-    const out = this.noteSettle(was, SETTLE_TOL, steps);
-    this.quiet = q; this.t = t; this.cyc = cyc;
-    return out;
+    try {
+      for (let r = 0; r < n; r++) for (const [dt, k] of sched) for (let i = 0; i < k; i++) { ring[steps & 3].set(P); this.step(dt); steps++; }
+      // A slow one-way transient can still be shrinking at the end of the
+      // schedule. Allow the fine fallback's time budget at the closing dt while the
+      // worst pressure move is finite, above tolerance and strictly decreasing.
+      // Leave oscillations to the existing fine-step fallback in noteSettle.
+      const [dt] = sched[sched.length - 1], limit = Math.floor(SETTLE_FINE_STEPS * SETTLE_FINE_DT / dt);
+      for (let i = 0; steps >= 2 && i < limit; i++) {
+        const last = ring[(steps - 1) & 3], d = this._lastMove(last);
+        if (!(d >= SETTLE_TOL) || !Number.isFinite(d) || this.swinging(ring, steps)) break;
+        const previous = this._lastMove(ring[(steps - 2) & 3], last);
+        if (!Number.isFinite(previous) || !(d < previous)) break;
+        ring[steps & 3].set(P); this.step(dt); steps++;
+      }
+      return this.noteSettle(ring[(steps - 1) & 3], SETTLE_TOL, steps, ring);
+    } finally {
+      this.quiet = q; this.t = t; this.cyc = cyc;
+    }
   }
-  /** The largest move of any pressure between `was` (read before the last step) and now, a NaN counting as a move; booked on lastSettle, and on `unsettled` when it is not under `tol`. */
-  noteSettle(was, tol, steps) {
-    const P = this.P;
+  /** Four scratch copies of the pressures, the starting pressures of a relaxation's last four steps (`ring[i & 3]` is step i's). Never saved. */
+  _ring4() { return this._sqRing || (this._sqRing = [0, 1, 2, 3].map(() => new Float64Array(this.P.length))); }
+  /** Whether a relaxation's last three steps swing: each move turns back against the one before (cosine under -SWING_COS, twice running), the cycle of two that a one-way
+   *  settling transient never makes. `ring`: the starting pressures of the last steps (_ring4), `steps` how many were taken. */
+  swinging(ring, steps) {
+    if (steps < 3) return false;
+    const P = this.P, a = ring[(steps - 1) & 3], b = ring[(steps - 2) & 3], c = ring[(steps - 3) & 3];
+    let ab = 0, bc = 0, n1 = 0, n2 = 0, n3 = 0;
+    for (let k = 0; k < P.length; k++) {
+      const d1 = P[k] - a[k], d2 = a[k] - b[k], d3 = b[k] - c[k];
+      ab += d1 * d2; bc += d2 * d3; n1 += d1 * d1; n2 += d2 * d2; n3 += d3 * d3;
+    }
+    return n1 > 0 && n2 > 0 && n3 > 0 && ab < -SWING_COS * Math.sqrt(n1 * n2) && bc < -SWING_COS * Math.sqrt(n2 * n3);
+  }
+  /** The largest move of any pressure between `was` (read before the last step) and now, a NaN counting as a move. */
+  _lastMove(was, P = this.P) {
     let d = 0;
     for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }
-    const converged = d < tol;
-    if (!converged) this.unsettled++;
-    return (this.lastSettle = { converged, residual: d, steps });
+    return d;
+  }
+  /** The small-step fallback (SETTLE_FINE_DT): quiet steps of SETTLE_FINE_DT seconds, at most SETTLE_FINE_STEPS, until a step's move scaled to a 10 s step is under `tol`.
+   *  Called with the engine quiet and the clock to be put back by the caller. Returns `{ residual, steps }`, the residual as that scaled move. */
+  _relaxFine(tol) {
+    const P = this.P, was = this._sqF || (this._sqF = new Float64Array(P.length)), scale = 10 / SETTLE_FINE_DT;
+    let d = Infinity, steps = 0;
+    while (steps < SETTLE_FINE_STEPS) {
+      was.set(P); this.step(SETTLE_FINE_DT); steps++;
+      d = this._lastMove(was) * scale;
+      if (d < tol) break;
+    }
+    return { residual: d, steps };
+  }
+  /** Books how a relaxation ended on lastSettle, and on `unsettled` when it is not under `tol`: the largest move of any pressure in its last step (`was`: the pressures before it).
+   *  When that step still moved and the last three swing (swinging: needs `ring`, the starting pressures of the last steps, _ring4), the small-step fallback runs (_relaxFine);
+   *  its result is what is booked, `fine` its steps, and `unresolved: true` when even those did not settle it (the numbers are then the last small step's, not a settled state). */
+  noteSettle(was, tol, steps, ring = null) {
+    const d = this._lastMove(was);
+    if (d < tol) return (this.lastSettle = { converged: true, residual: d, steps });
+    if (ring && this.swinging(ring, steps)) {
+      const f = this._relaxFine(tol), converged = f.residual < tol;
+      if (!converged) this.unsettled++;
+      return (this.lastSettle = converged ? { converged, residual: f.residual, steps: steps + f.steps, fine: f.steps } : { converged, residual: f.residual, steps: steps + f.steps, fine: f.steps, unresolved: true });
+    }
+    this.unsettled++;
+    return (this.lastSettle = { converged: false, residual: d, steps });
   }
   /** Patient time passing at the bedside: `secs` seconds of the live model, MAX_LIVE_DT steps with the clock running on, so what runs only on the
    *  patient's own time runs: a bleed takes its blood and its clot forms (fastProcesses), the infusions drip, the plasma refills, the reflexes act.
@@ -2015,10 +2213,154 @@ export class Engine {
    *  26 → 35 mmHg, the systolic pressure +10; ENG-1 of 19 Nov 2026). Quiet 10 s steps until every infusion has run out, then the settle again. */
   finishInfusions() {
     if (!this.infusions.length || this.bleed.active) return;   // (a bleed under way is a process: its slide shows it going on, and the quiet steps would run it on for ten more minutes)
-    const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true; this._runInfusions = true;
-    try { for (let i = 0; i < 200 && this.infusions.length; i++) this.step(10); } finally { this._runInfusions = false; }
-    this.quiet = q; this.t = t; this.cyc = cyc;
+    this._pumpFor(2000);
+    if (this.slow.kid?.colloid) albuminSync(this, this.slow.kid);
     this.settle();
+  }
+  /** Internal pump time. The circulation and the protein and water accounts all
+   *  receive exactly the volume that passed the pump. The caller owns the clock.
+   *  On the disease clock, continue acute exchange after the bag finishes and
+   *  return seconds already covered so volume-only refill cannot run twice. */
+  _pumpFor(seconds, follow = false) {
+    if (!(seconds > 0)) return 0;
+    if (this.bleed.active) {
+      // Disease steps cannot deliver a bag during active hemorrhage. Age
+      // any earlier exposure so it cannot restart at full strength later.
+      if (follow) {
+        ageColloid(this, seconds);
+        if (this.blood.salineExcess) this.releaseSaline(-this.salineShift(seconds, 0, 0));
+      }
+      return 0;
+    }
+    this._pumpExchangeS = 0;
+    const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true; this._runInfusions = true;
+    let left = seconds;
+    try {
+      while (left > 0 && (this.infusions.length || (follow && this.slow.kid?.colloid))) {
+        let dt = Math.min(10, left);
+        // A partially delivered bag can end between two pump steps.
+        for (const f of this.infusions) {
+          if ((f.kind === 'crystalloid' || f.kind === 'albumin' || f.kind === 'albumin20') && f.remaining > 1e-6 && f.rate > 0) {
+            const end = f.remaining / f.rate;
+            if (end > 1e-8 && end < dt - 1e-8) dt = end;
+          }
+        }
+        this.step(dt);
+        left -= dt;
+      }
+    } finally { this._runInfusions = false; this.quiet = q; this.t = t; this.cyc = cyc; }
+    if (follow && left > 0 && this.blood.salineExcess) this.releaseSaline(-this.salineShift(left, 0, 0));
+    return this._pumpExchangeS;
+  }
+
+  /** Signed change in transient vascular saline, mL. Each pump step is
+   *  at most 10 s. Predict expansion at its midpoint and integrate constant
+   *  input with exponential outflow at that rate. No input after pump stop. */
+  salineShift(seconds, extra, bag) {
+    if (!(seconds > 0)) return extra;
+    const start = this.blood.salineExcess || 0;
+    const base = this.bloodVolume() - this.refillTarget() - start;
+    const rate = extra / seconds;
+    let pending = start;
+    for (let left = seconds; left > 0; left -= 10) {
+      const dt = Math.min(10, left);
+      const k0 = salineRate(base + pending);
+      const mid = pending + (rate / k0 - pending) * -Math.expm1(-0.5 * dt * k0);
+      const k = salineRate(base + 0.5 * bag + mid);
+      pending += (rate / k - pending) * -Math.expm1(-dt * k);
+      if (!rate && pending < 1e-9) { pending = 0; break; }
+    }
+    return Math.max(-this.bloodRoom(), pending - start);
+  }
+
+  bookSaline(shift) {
+    this.blood.salineExcess = (this.blood.salineExcess || 0) + shift;
+    this.blood.refill = (this.blood.refill || 0) + shift;
+    kidneyTransfer(this, shift);
+  }
+
+  // Whole blood is well mixed. Its loss already left the circulation and
+  // was booked by kidneyBleed. Only reduce the remaining saline tracer.
+  salineAfterBleed(lost) {
+    if (!this.blood.salineExcess) return 1;
+    const remaining = Math.max(0, this.bloodVolume());
+    const fraction = remaining / (remaining + lost);
+    this.blood.salineExcess *= fraction;
+    return fraction;
+  }
+
+  releaseSaline(requested) {
+    const out = Math.min(requested, this.blood.salineExcess || 0, this.bloodRoom());
+    if (!(out > 0)) return;
+    for (const id of ['UPPV', 'LOWV']) this.shiftVolume(id, -out / 2);
+    this.bookSaline(-out);
+  }
+
+  /** A separate study endpoint for the acute IV bolus, not a chronic drug
+   *  setting. Return a copy with its own constants. Villanueva 2016 Table 4
+   *  measured resistance across the entire systemic circulation, so scale
+   *  both body and gut resistance while preserving their original ratio.
+   *  Fit only the CSPH arm's +26% SVR. No individual dose interpolation. */
+  studyPropranololIV() {
+    if (this.params.drugs.propranolol || this.params.drugs.carvedilol) throw new Error('IV study requires a pretreatment baseline');
+    const constants = deepMerge(this.constantsPatch ?? {}, ivResistancePatch(this.K.DRUGS.propranolol));
+    const result = new Engine({ constants });
+    result.restore(this.snapshot());
+    result.setParams(deepMerge(result.params, { drugs: { propranolol: true } }));
+    result.settle();
+    result.studyInterval(17.5);
+    return result;
+  }
+
+  /** Terminal study state after one terlipressin acetate bolus. Freeze the
+   * final exposure for the bedside display; never change the source patient.
+   * Each subinterval uses the same clock as the other acute study arms. */
+  studyTerlipressinIV(mg, minutes) {
+    terlipressinIV(mg, minutes);
+    if (minutes < 1 || Object.values(this.params.drugs).some(Boolean))
+      throw new Error('Terlipressin IV requires a pretreatment baseline and at least one minute');
+    if (this.bleed.active || this.infusions.length) throw new Error('Terlipressin IV requires no ongoing bleed or infusion');
+    const result = new Engine({ constants: this.constantsPatch });
+    result.restore(this.snapshot());
+    result.setParams(deepMerge(result.params, { drugs: { terlipressin: true } }));
+    const at = (minute) => {
+      const d = fadeDrug(this.K.DRUGS.terlipressin, terlipressinIV(mg, minute).gain);
+      result.constantsPatch = deepMerge(this.constantsPatch ?? {}, bolusPatch(d));
+      result.K = constantsOf(result.constantsPatch);
+    };
+    for (let elapsed = 0; elapsed < minutes; elapsed += 15) {
+      const dt = Math.min(15, minutes - elapsed);
+      at(elapsed + dt / 2);
+      result.advanceFraction(dt / 1440, { noRupture: true, silent: true });
+    }
+    at(minutes);
+    result.settle();
+    return result;
+  }
+
+  /** Deterministic study follow-up for a stable patient, with optional continuous
+   *  isotonic saline. Split infusion and slow disease dynamics in intervals of
+   *  at most 15 minutes. Saline distributes over patient time.
+   *  No spontaneous events, random draws or extra whole days. */
+  studyInterval(minutes, salineMl = 0) {
+    this.assertSound('studyInterval');
+    if (!Number.isFinite(minutes) || minutes < 1 || minutes > 1440 ||
+        !Number.isFinite(salineMl) || salineMl < 0 || salineMl > 3000 || minutes < salineMl / 200)
+      throw new RangeError('Invalid study interval or saline load');
+    if (this.bleed.active || this.infusions.length) throw new Error('Study interval requires no ongoing bleed or infusion');
+    if (salineMl > 0) {
+      kidneyEnsure(this);
+      this.infuse('crystalloid');
+      const bag = this.infusions[0];
+      bag.remaining *= salineMl / 1000;
+      bag.rate = bag.remaining / (60 * minutes);
+    }
+    for (let left = minutes; left > 0; left -= 15) {
+      const dt = Math.min(15, left);
+      this.advanceFraction(dt / 1440, { noRupture: true, silent: true });
+      this.settle();
+    }
+    if (this.infusions.length) throw new Error('Incomplete study infusion');
   }
   /** A few quiet relaxation steps that leave the clock alone, so a live change reaches its steady state in about a second
    *  while the Doppler and tracings keep sweeping at real time (the arterial buffer alone takes half a minute of model time). */
@@ -2051,18 +2393,28 @@ export class Engine {
     // The copy holds this model's blood (what bled or was given since the last call, and the accounts the reflexes read).
     let dv = 0;
     for (let i = 0; i < this.N; i++) dv += this.V[i] - h.V[i];
-    h.shiftVolume('UPPV', dv);
+    // Predict from the end of any pending gestational transfer. The live
+    // blood and renal records advance together only as the vessels move.
+    const pending = this._carry?.dPreg || 0;
+    const reserve = this._carry?.dReserve || 0;
+    h.shiftVolume('UPPV', dv + pending + reserve);
     h.blood = structuredClone(this.blood);
+    if (reserve) h.blood.shift = (h.blood.shift || 0) + reserve;
+    if (pending) bookPregnancy(h.blood, pending);
     h.bleed = { ...h.bleed, active: false }; h.infusions = [];
     const V0 = h._V0 ??= new Float64Array(this.N);
     V0.set(h.V);
+    h.courseHeld = this.courseHeld;
     h.relax();
     // (Eased in over the next tick's steps, not all at once: see carryVolume.)
-    const c = this._carry ??= { dV: new Float64Array(this.N), left: 0 };
+    const c = this._carry ??= { dV: new Float64Array(this.N), dPreg: 0, dReserve: 0, left: 0 };
+    // The prediction already includes pending volume, so replace the remainder.
+    c.dPreg = (h.blood.preg || 0) - (this.blood.preg || 0);
     for (let i = 0; i < this.N; i++) c.dV[i] += h.V[i] - V0[i];
     c.left = CARRY_S;
-    // (The venous reservoir and a pregnancy moved blood in the copy: those volumes come across with the rest, their accounts here.)
-    for (const k of ['shift', 'preg', 'ref', 'rbc', 'own']) if (h.blood[k] !== undefined) this.blood[k] = h.blood[k];
+    // The unstressed reserve and its opposite vessel movement must reach
+    // the live circulation together, even if saved halfway through a tick.
+    c.dReserve = (h.blood.shift || 0) - (this.blood.shift || 0);
     for (const k of ['baro', 'baroMap', 'habr', 'MAPf', 'COf', 'pvQm', 'pvVm']) this[k] = h[k];
     this.qpm = h.qpm && [...h.qpm]; this.qsm = h.qsm && [...h.qsm]; this.qFast = h.qFast ?? null;
     if (this.Pf) this.Pf.set(h.Pf);
@@ -2075,8 +2427,19 @@ export class Engine {
    *  move reaches the beat as a ramp rather than a step. */
   carryVolume(dt) {
     const c = this._carry;
-    if (!c || !(c.left > 0)) return;
+    if (!c || !(c.left > 0) || (this.courseHeld && c.dPreg)) return;
     const f = Math.min(1, dt / c.left);
+    if (c.dReserve) {
+      const moved = c.dReserve * f;
+      this.blood.shift = (this.blood.shift || 0) + moved;
+      c.dReserve -= moved;
+    }
+    if (c.dPreg) {
+      const moved = c.dPreg * f;
+      bookPregnancy(this.blood, moved);
+      kidneyTransfer(this, moved);
+      c.dPreg -= moved;
+    }
     for (let i = 0; i < this.N; i++) {
       const d = c.dV[i] * f;
       if (!d) continue;
@@ -2100,16 +2463,15 @@ export class Engine {
    *  than 1e-6, yet all ten ran, 1.5 ms a call and about 95% of a From readings patient's run). The clock is put back, as before. */
   settleQuick() {
     const q = this.quiet, t = this.t, cyc = this.cyc; this.quiet = true;
-    const P = this.P, was = this._sqP || (this._sqP = new Float64Array(P.length)), tol = this.clockTol ?? SETTLE_QUICK_TOL;
+    const P = this.P, ring = this._ring4(), tol = this.clockTol ?? SETTLE_QUICK_TOL;
     let steps = 0, out;
     for (let i = 0; i < SETTLE_QUICK_STEPS; i++) {
-      was.set(P);
+      ring[steps & 3].set(P);
       this.step(5); steps++;
-      // (a NaN counts as a move: it never ends the loop early) Ten steps with the last still moving is reported, not dropped: noteSettle.
-      let d = 0;
-      for (let k = 0; k < P.length; k++) { const x = Math.abs(P[k] - was[k]); if (!(x <= d)) d = x; }
+      // (a NaN counts as a move: it never ends the loop early) Ten steps with the last still moving is reported, not dropped: noteSettle. A swing of two steps is relaxed in small steps first.
+      const d = this._lastMove(ring[(steps - 1) & 3]);
       if (d < tol) { out = (this.lastSettle = { converged: true, residual: d, steps }); break; }
-      if (i === SETTLE_QUICK_STEPS - 1) { this.unsettled++; out = (this.lastSettle = { converged: false, residual: d, steps }); }
+      if (i === SETTLE_QUICK_STEPS - 1) out = this.noteSettle(ring[(steps - 1) & 3], tol, steps, ring);
     }
     this.quiet = q; this.t = t; this.cyc = cyc;
     return out;
@@ -2125,15 +2487,19 @@ export class Engine {
 
   /** Time-lapse below one day per tick: slow remodeling advances by a fraction of a day; events and rupture risk
    * are evaluated for the fraction (hazard scaled to it), and the day counter ticks on each whole day. */
-  advanceFraction(f, { mealHolds = true } = {}) {
+  advanceFraction(f, { mealHolds = true, noRupture = false, silent = false } = {}) {
+    if (!Number.isFinite(f) || f < 0) throw new RangeError('Expected a finite nonnegative number of days');
     const out = { ruptured: false };
+    // Only the patient's elapsed time runs the pump. An active bleed needs
+    // bedside time, where its loss and the infusion run together.
+    const acuteS = this.infusions.length || this.slow.kid?.colloid || this.blood.salineExcess ? this._pumpFor(f * 86400, true) : 0;
     this.settleQuick();
-    this.slowStep(f, { mealHolds });
+    this.slowStep(f, { mealHolds, acuteS });
     this.daysS += f * 86400;
     this.dayFrac = (this.dayFrac || 0) + f;
     while (this.dayFrac >= 1 - 1e-9) { this.dayFrac -= 1; this.day += 1; }
-    detectEvents(this);
-    this.rollRupture(f, out);
+    if (!silent) detectEvents(this);
+    if (!noRupture) this.rollRupture(f, out);
     return out;
   }
 
@@ -2188,21 +2554,27 @@ export class Engine {
   }
 
   *advanceDaySteps(n, { noRupture = false, silent = false, mealHolds = true } = {}) {
+    if (!Number.isFinite(n) || n < 0) throw new RangeError('Expected a finite nonnegative number of days');
     const out = { ruptured: false };
-    for (let d = 0; d < n; d++) {
+    for (let d = 0; d < Math.floor(n); d++) {
+      const acuteS = this.infusions.length || this.slow.kid?.colloid || this.blood.salineExcess ? this._pumpFor(86400, true) : 0;
       this.settleQuick();
-      this.slowStep(1, { mealHolds });
+      this.slowStep(1, { mealHolds, acuteS });
       this.day += 1; this.daysS += 86400;
       if (!silent) detectEvents(this);
       if (!noRupture) this.rollRupture(1, out);
       if (out.ruptured) break;
       yield this.day;
     }
+    if (!out.ruptured && n % 1 > 0) {
+      out.ruptured = this.advanceFraction(n % 1, { noRupture, silent, mealHolds }).ruptured;
+      if (!out.ruptured) yield this.day;
+    }
     this.settleQuick();
     return out;
   }
 
-  slowStep(days, { mealHolds = true } = {}) {
+  slowStep(days, { mealHolds = true, acuteS = 0 } = {}) {
     this.drugCourse(days * 86400);   // (a fading drug's course runs on the disease clock too: a day on octreotide is a day past its fall)
     const p = this.params, P = this.P, s = this.slow;
     // A meal lasts hours: the slow organs (the spleen, the collaterals, the ascites, the blood volume) do not follow its pressures. A meal slide plays
@@ -2269,7 +2641,7 @@ export class Engine {
     s.marrow = this.marrow() + (this.marrowTarget() - this.marrow()) * lag(days, RED.marrowDays);
     const b = this.blood, own = this.ownRbc();
     if (b.rbc !== own) b.rbc += (own - b.rbc) * lag(days, own > b.rbc ? RED.upDays * (1 + p.cirrhosis) : RED.downDays);
-    this.plasmaRefill(days * 86400);
+    this.plasmaRefill(days * 86400 - acuteS, acuteS > 0);
     // The lymphatics remodel toward (but never fully match) the chronic demand, and level off at their most (LYMPH).
     const st = this.starling();
     const capT = Math.min(LYMPH.max, LYMPH.base + LYMPH.adaptFrac * Math.max(0, st.made - LYMPH.base));
@@ -2286,6 +2658,7 @@ export class Engine {
     const maxStep = s.ascites >= 500 ? 1 / 12 : (s.ascites > 0 || st.net > 0 || p.diuretics || st.made > ASC_NEAR_CAP * s.lymphCap) ? 1 / 4 : 1;
     const fluidSteps = Math.ceil(days / maxStep);
     const nSub = Math.min(48, Math.max(fluidSteps, Math.ceil(Math.abs(st.net) * 1440 * days / ASC_SUB_ML)));
+    let urineRateSum = 0, diureticRateSum = 0;
     for (let j = 0; j < nSub; j++) {
       const sj = j === 0 ? st : this.starling(), dd = days / nSub;
       this.ascitesProtein(sj, 1440 * dd);
@@ -2301,8 +2674,20 @@ export class Engine {
         s.ascites = (lo + hi) / 2;
       } else s.ascites = a1;
       this.iap = iap0;
-      kidneyEnsure(this); kidneyDay(this, dd);   // (the sodium, water and albumin books: what the belly took comes out of the plasma and interstitium, the kidney keeps or excretes)
+      // Sodium handling continues in full. Only passive plasma/interstitial
+      // equilibration yields to the fraction already handled by colloidStep.
+      const covered = clamp(acuteS / 86400 - j * dd, 0, dd);
+      kidneyEnsure(this); kidneyDay(this, dd, dd - covered);   // (the sodium, water and albumin books: what the belly took comes out of the plasma and interstitium, the kidney keeps or excretes)
+      urineRateSum += s.kid.una;
+      diureticRateSum += s.kid.d;
       if (j < nSub - 1) this.settleQuick();
+    }
+    // The book records each equal-duration substep. Report the same collection
+    // in mmol/day, including a fractional day, instead of the final substep's rate.
+    // Pressure and tone remain end-of-interval state variables.
+    if (nSub > 1) {
+      s.kid.una = urineRateSum / nSub;
+      s.kid.d = diureticRateSum / nSub;
     }
     this.clotStep(days);
   }
@@ -2385,6 +2770,10 @@ export class Engine {
     return (P[i] - P[j]) - (this.refP[i] - this.refP[j]);
   }
 
+  /** Total intestinal filtration, including the basal flow used in protein balance.
+   *  The existing spl reading is only the increase above that flow. */
+  gutFiltration(shown = false) { return this.starling(shown).spl + PROT.gutBase; }
+
   /** Starling filtration & lymph balance, mL/min; protein in g/dL. `shown`: the screen's reading, from the pressures averaged over one
    *  breath and beat (Pf, iapf: shownMean), so the lymph and its protein hold still at rest; the hemodynamic clock's integration of the
    *  ascites (fastProcesses) reads this instant's, which its sum over time averages out. (The sinusoidal and abdominal pressures swing with
@@ -2439,16 +2828,21 @@ export class Engine {
   }
 
   // ───────────────────────── actions ─────────────────────────
-  addVolume(mL, hct = 0, silentPlasma = false) {
+  addVolume(mL, hct = 0, silentPlasma = false, source = null) {
     const i = this.ni.UPPV;
     this.V[i] += mL;
     const [Pk, Ps] = this.nodeK[i];
     this.P[i] = this.ext[i] + ptmOf(this.V[i], this.nodeC[i], Pk, Ps);
-    // Silent plasma is the body's own volume changing (the chronic plasma expansion): the reflexes reset to it, and its red cells are the
-    // patient's own (RED: counted as a healthy marrow holds them). Red cells given are counted at the anemic marrow's rate (rbc's units).
+    // A direct pure-plasma challenge is unbooked but still transient. Raising
+    // the refill target here would recreate the load after a bleed. Internal
+    // transfers, baseline resets and the patient's own red cells reset it.
+    // Donated cells count at the anemic marrow's rate (rbc's units).
     this.blood.rbc += silentPlasma ? mL * hct : mL * hct / this.marrow();
     if (!silentPlasma) this.blood.infused += mL;
-    else { this.blood.ref = (this.blood.ref ?? BLOOD_BASE) + mL; if (this.blood.own != null) this.blood.own += mL * hct; }
+    else if (hct !== 0 || source != null || this.blood.fillVolume == null) {
+      this.blood.ref = (this.blood.ref ?? BLOOD_BASE) + mL;
+      if (this.blood.own != null) this.blood.own += mL * hct;
+    }
   }
 
   /** Salt and water the patient keeps (mL; negative gives it up): the patient's own volume, which the tissues do not refill away (addVolume's silent plasma, red cells at the healthy
@@ -2461,6 +2855,10 @@ export class Engine {
     mL = mL < 0 ? -Math.min(-mL, Math.max(0, bv - VOLUME_FLOOR)) : Math.min(mL, Math.max(0, VOLUME_CEIL - bv));
     if (Math.abs(mL) < 1e-6) return 0; // (a millionth of a mL is the rounding of the sum at the limit, not a volume to give or take)
     this.addVolume(mL, 0.35, true);
+    // Only this external adjustment crosses the boundary. addVolume is also used
+    // for internal transfers. A preset's initial volume precedes the kidney books.
+    const k = this.slow.kid;
+    if (k) k.retained = (k.retained ?? 0) + mL;
     return mL;
   }
   /** What is wrong with the model's state when it cannot be a patient, or null: a blood volume that is not a number or is not above nothing. The bedside clock stops on it (worker-core tick),
@@ -2473,15 +2871,26 @@ export class Engine {
   }
 
   infuse(kind) {
-    const spec = {
-      crystalloid: { vol: 250, hct: 0, dur: 900, ecf: 4 * 154 / 140 },   // 1 L of saline (154 mmol/L), ~25 % stays intravascular: the 250 mL the vessels take stand for 1,100 mL of extracellular fluid
+    // A litre of saline contains 154 mmol of sodium. Convert to the same
+    // extracellular volume units as kidneyDay, per 250 mL the vessels take.
+    // Queued bags keep their saved conversion for the rest of their delivery.
+    const na = this.K.KID.na;
+    const fluids = {
+      crystalloid: { vol: 250, hct: 0, dur: 900, ecf: 4 * 154 / na },
       prbc: { vol: 300, hct: 0.6, dur: 600, ecf: 1 },   // (the blood pool is red cells and plasma together)
-      albumin: { vol: 400, hct: 0, dur: 900, ecf: 1 },
+      // The gram dose follows the volume actually delivered, including partial bags.
+      // A snapshot from the old engine has no alb on an albumin bag: all its grams
+      // were credited on queuing. Keep that snapshot's remaining fluid protein-free.
+      albumin: { vol: 400, hct: 0, dur: 900, ecf: 1, alb: this.K.KID.gInfusion / 400 },
+      albumin20: { vol: 200, hct: 0, dur: 900, ecf: 1, alb: 0.20 }, // 40 g, Umgelter 2008. No assumed multiplier for plasma expansion.
       plasma: { vol: 250, hct: 0, dur: 900, ecf: 1, alb: 0.04 },   // (plasma's albumin, 4 g/dL: 10 g in the unit)
-    }[kind];
-    if (!spec) return;
+    };
+    if (typeof kind !== 'string' || !Object.hasOwn(fluids, kind)) return;
+    const spec = fluids[kind];
+    if (kind === 'crystalloid' && !(Number.isFinite(na) && na > 0 && Number.isFinite(spec.ecf)))
+      throw new RangeError('Invalid plasma sodium for saline infusion');
+    kidneyEnsure(this);   // Start the books before the first drop, even without a preset.
     this.infusions.push({ kind, rate: spec.vol / spec.dur, remaining: spec.vol, hct: spec.hct, ecf: spec.ecf, alb: spec.alb });
-    if (kind === 'albumin') { kidneyEnsure(this); kidneyAlbumin(this, this.K.KID.gInfusion); }   // (400 mL of 5 % albumin is 20 g: KID.gInfusion)
   }
 
   hemorrhage(mL) {
@@ -2504,6 +2913,7 @@ export class Engine {
     }
     this.blood.rbc -= mL * hct;
     this.blood.lost += mL;
+    this.salineAfterBleed(mL);
     if (this.slow.kid) kidneyBleed(this, mL, mL * (1 - hct));   // (the plasma that left, with its albumin)
     return mL;
   }
@@ -2948,6 +3358,7 @@ export class Engine {
     this.rng.setState(c.rng);
     // A snapshot from before the bleeding reflexes: the volume it holds is the patient's own.
     if (!(this.blood.ref > 0)) Object.assign(this.blood, { ref: this.bloodVolume(), inf0: this.blood.infused || 0, shift: 0 });
+    if (this.blood.fillRef != null && this.blood.baroRef == null) this.blood.baroRef = this.baro;
     // (One from before the red cells' clocks (RED): its patient's own red cell mass, worked out as it was then.)
     if (this.blood.own == null) this.blood.own = this.ownRbc();
     this.slow.caudate ??= 1;   // (one from before the caudate lobe grew: its own size)
@@ -2970,6 +3381,9 @@ export class Engine {
     this._hiddenOn = false; this._carry = null; this._ease = null; this._open = null;   // (a hidden copy being relaxed, and what it moved, belonged to the state before)
     this._drug = this.drugEffects();
     this.computeExt(this.t);
+    // Old snapshots lack the paired volume. The saved refill reference is
+    // approximate if plasma was already retained before that save.
+    if (this.blood.fillRef != null && this.blood.fillVolume == null) this.blood.fillVolume = this.blood.ref;
     this.computeG(this.P);
     // (A snapshot from before the kidney was the only path: its retired state (the plasma expansion's target, the overflow's hold, the albumin
     // given's decaying level, the paracentesis' held blood) is dropped, and its books start here, from the moment saved: kidneyStart.)

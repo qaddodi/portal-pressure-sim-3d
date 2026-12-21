@@ -83,9 +83,18 @@ test('the Advanced physiology table: a recorded row is a row of the recorded tab
   // than recorded, so FHVP − RA reads 2.6 as the cohorts do. A pressure read below the cava's way to the atrium (WHVP, FHVP, portal vein, IVC) is judged after
   // taking that level off; the gradients (HVPG, PPG) and the atrium do not carry it. Anything left over 10% is still a model change to look at.
   const LIFTED: ReadonlySet<string> = new Set(['whvp', 'fhvp', 'pv', 'ivc']);
+  // At the highest systemic tone, restoring only the prior heartState in 0677f14 reproduced the old app
+  // (61.575 bpm, 4.244 mmHg, 1.697 L/min). Check the three new readings exactly at the fixture precision.
+  const highTone = 'systemicTone=2.5';
+  const reflexReadings: Readonly<Record<string, number>> = { hr: 68.138, ra: 4.062, pvFlow: 1.728 };
+  assert.ok(rec.cases[highTone], 'the high resistance response must be recorded');
   const small = (a: Record<string, number>, b: Record<string, number>, where: string) => {
     assert.ok(keys.some((k) => a[k] !== b[k]), `${where}: recorded but no reading moved: delete it, the recorded numbers are the truth`);
     for (const k of keys) {
+      if (where === highTone && Object.hasOwn(reflexReadings, k)) {
+        assert.equal(a[k], reflexReadings[k], `${where} ${k}: review the high resistance response`);
+        continue;
+      }
       const share = ALLOWED_SHIFT[`${where} ${k}`] ?? 0.1, lift = LIFTED.has(k) ? CAVAL_GAP : 0;
       assert.ok(Math.abs(a[k]! - lift - b[k]!) <= Math.max(share * Math.abs(b[k]!), 0.05), `${where} ${k}: ${b[k]} became ${a[k]} (${lift} of it the caval gap), over a ${share * 100}% shift: a model change to look at, not to record`);
     }

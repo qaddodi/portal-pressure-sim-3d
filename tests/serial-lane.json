@@ -5,6 +5,7 @@
   "tests/micro-step-budget.test.ts",
   "tests/boot-scene-sliced.test.ts",
   "tests/boot-work-budget.test.ts",
+  "tests/rest-baked.test.ts",
   "tests/labels-solve-sliced.test.ts",
   "tests/labels-frame-share.test.ts",
   "tests/liver-nod-texture-sliced.test.ts",

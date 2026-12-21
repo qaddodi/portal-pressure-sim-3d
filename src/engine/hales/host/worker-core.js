@@ -304,6 +304,9 @@ export function createCore(post, { baked } = {}) {
     return clock === 'disease' && lapse && !lapse.bedside ? Math.max(0, lapse.left - diseaseAcc) / Math.max(speed, 1e-6) : undefined;
   }
   function frame() {
+    // Paused commands also post frames, without a timer tick. Include any
+    // cumulative albumin or other engine-side change on that very frame.
+    if (eng.paramsSelfRev !== selfRevSeen) { selfRevSeen = eng.paramsSelfRev; paramsDirty = true; }
     wstat.frames++; if (paramsDirty) wstat.params++;
     const m = detectEvents(eng);
     badReading(m);   // (P-42: a reading that is not a number is never posted; it stops the clock as a bad pressure does)
@@ -465,8 +468,10 @@ export function createCore(post, { baked } = {}) {
         wstat.steps += i;
       } else {
         diseaseAcc += realDt * speed; // speed = sim days per real second
-        const days = speed < 1 ? 0 : Math.floor(diseaseAcc);
-        if (speed < 1) {
+        // A presenter lapse owns its endpoint even below one day per second.
+        // The last fraction need not wait for a full day of accumulated time.
+        const days = lapse && diseaseAcc >= lapse.left ? lapse.left : Math.floor(diseaseAcc);
+        if (!lapse && speed < 1) {
           // Sub-day rates: advance in fractions of a day (about 12 per sim-day at most) so 1 h/s still moves smoothly.
           if (diseaseAcc >= 1 / 24 - 1e-9) {
             const f = diseaseAcc; diseaseAcc = 0;
@@ -490,7 +495,7 @@ export function createCore(post, { baked } = {}) {
     if (held && (!ackOn || !unpainted || now - lastFrame > ACK_MAX_MS)) { held = false; frameDirty = true; }
     // (The engine changes its own params on the disease clock: albumin given wears off, anticoagulation lyses a clot. Every such change is posted, so the page's copy never
     // holds a stale one and sends it back over the engine's (engine review H6, 3 Dec 2026: only the anticoagulated patient's were, so the albumin given came back undone).)
-    if (eng.paramsSelfRev !== selfRevSeen) { selfRevSeen = eng.paramsSelfRev; paramsDirty = true; }
+    if (eng.paramsSelfRev !== selfRevSeen) paramsDirty = true;
     const due = running && now - lastFrame > 95 && (!ackOn || !unpainted || now - lastFrame > ACK_MAX_MS);
     // (Held only by the page's paint: owed, and built the moment its 'painted' comes, not on the next 33 ms tick (rev 2 step 3).)
     owed = held || (running && !due && ackOn && unpainted && now - lastFrame > 95);
@@ -505,9 +510,11 @@ export function createCore(post, { baked } = {}) {
   // ('sequence' with fine days), then back to bedside time once the days are done.
   function lapseDays(n) {
     for (let k = 0; k < n && lapse; k++) {
-      if (lapse.ramp) eng.setParams(acceptParams(rampAt(lapse.ramp, lapse.total - lapse.left + 1, lapse.total), eng.paramsTarget()));   // (every ramp day through the gate, as every other way in: L8, 3 Dec 2026)
-      eng.advanceDays(1, { noRupture: true, silent: true });   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; once for each day of a presenter time-lapse
-      if (--lapse.left <= 0) { lapse = null; eng.settle(); clock = 'hemo'; speed = 1; diseaseAcc = 0; }
+      const elapsed = Math.min(1, lapse.left);
+      if (lapse.ramp) eng.setParams(acceptParams(rampAt(lapse.ramp, lapse.total - lapse.left + elapsed, lapse.total), eng.paramsTarget()));   // (every ramp day through the gate, as every other way in: L8, 3 Dec 2026)
+      eng.advanceDays(elapsed, { noRupture: true, silent: true });   // alloc-rare: runs in the simulation worker (its own thread and heap), not on the page's render thread; once for each day of a presenter time-lapse
+      lapse.left -= elapsed;
+      if (lapse.left <= 0) { lapse = null; eng.settle(); clock = 'hemo'; speed = 1; diseaseAcc = 0; }
     }
     paramsDirty = true;
   }
@@ -807,14 +814,19 @@ export function createCore(post, { baked } = {}) {
         // (9 Dec 2026: a preset with no params kept no start, so the app had nowhere to begin the days and opened the slide at their end: Ascites "builds over two months".)
         const start = st.fine && st.days && (st.params || st.preset) ? (() => { const c = new Engine(); c.restore(e.snapshot()); atBedside(c); return { snap: c.snapshot({ rest: true }), params: structuredClone(e.params), fp: fingerprint(computeMetrics(c), c) }; })() : null;
         for (let done = 0; done < (st.days || 0);) {
-          const n = fine || (rampVol.length && done < RETAIN_RAMP_DAYS) ? 1 : Math.min(30, st.days - done);
-          if (ramp) e.setParams(acceptParams(rampAt(ramp, done + 1, st.days), e.params));
+          const n = Math.min(fine || (rampVol.length && done < RETAIN_RAMP_DAYS) ? 1 : 30, st.days - done);
+          if (ramp) e.setParams(acceptParams(rampAt(ramp, done + n, st.days), e.params));
           if (rampVol.length && done < RETAIN_RAMP_DAYS) for (const mL of rampVol) e.retain(mL * Math.min(n, RETAIN_RAMP_DAYS - done) / RETAIN_RAMP_DAYS);
           yield* e.advanceDaySteps(n, { noRupture: true, silent: true });
           done += n;
           if (trail && done < st.days) trail.push(at(done, computeMetrics(e, null, tm)));
         }
-        if (st.preset || st.params || st.action || st.days || secs > 0) { e.settle(); e.finishInfusions(); }   // (a transfusion on the slide is done, not still dripping)
+        if (st.preset || st.params || st.action || st.days || secs > 0) {
+          e.settle();
+          // A static slide shows a completed transfusion. An explicit elapsed
+          // interval shows only what has entered by the requested time.
+          if (st.secs == null && !st.days) e.finishInfusions();
+        }
         // (What the page is handed is read from a copy run at the bedside; the chain goes on from the settled model, so a slide's state never depends on the warm-up of the one before.)
         const moved = !!(st.restoreStep != null || st.preset || st.params || st.action || st.days || st.relax || st.restart || secs > 0);
         if (moved || !w) { w = new Engine(); w.restore(e.snapshot()); atBedside(w); }   // (a slide that changes nothing is the one before)

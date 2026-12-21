@@ -103,7 +103,7 @@ export const endOf = (params, id) => 1 - (1 - (params?.stenosis?.[id] || 0)) * (
 export const endSiteOf = (params, id) => (params?.stenosisSite?.[id] === 'proximal' ? 'proximal' : 'distal');
 
 /** Mean of (d/D)⁴ over a linear cone from d to d·(1 − s): ((1 − s)⁻³ − 1)/(3s), 1 as s → 0. */
-export const coneFactor = (s) => (s < 1e-6 ? 1 + 2.5 * s : (1 / Math.pow(1 - s, 3) - 1) / (3 * s));
+export const coneFactor = (s) => (s < 1e-6 ? 1 + s * (2 + (10 / 3) * s) : (1 / Math.pow(1 - s, 3) - 1) / (3 * s));
 
 /** The cone's total angle in degrees, from d to d·(1 − s) over trans cm (180 for an abrupt step). */
 export const coneAngle = (d, s, trans) => (trans > 0 ? (2 * Math.atan((d * s) / (2 * trans * 10)) * 180) / Math.PI : 180);
@@ -118,25 +118,17 @@ export const kExp = (theta) => {
 // One narrowing's share of the resistance: its friction along it (over Lw at 1 − s and its cones of Lt each side) and its exit jet and inlet,
 // written into LES (read at once by stentParts).
 const LES = { wall: 0, jet: 0, inlet: 0 };   // alloc-rare: made once
-function lesion(wall, len, kq, d, s, Lw, Lt, b = 1, bIn = 1) {
+function lesion(wall, len, kq, d, s, Lw, Lt, extraVelocity = null, bIn = 1) {
   const a = (1 - s) * (1 - s);
-  if (b < 1 || bIn < 1) {
-    // (A stenosis inside the waist: its jet expands into the waist's lumen, area share b, so its loss is (1/a − 1/b)² and its inlet's (1 − a/b), b the waist's
-    // lumen at its exit and its entry, and one no tighter than the waist there adds nothing. Its friction is counted once with the waist's: stentParts' overlap.)
-    const w0 = wall * ((Lw + Lt) / len) * (1 / Math.pow(1 - s, 4) - 1);
-    LES.wall = w0;
-    const k = kExp(coneAngle(d, s, Lt));
-    LES.jet = a < b ? k * (kq / K_ENTRY) * (1 / a - 1 / b) * (1 / a - 1 / b) : 0;
-    LES.inlet = K_C > 0 && a < bIn ? k * K_C * (1 - a / bIn) * (kq / K_ENTRY) / (a * a) : 0;
-    return LES;
-  }
+  // The cone profile is unchanged when the two narrowings meet. Compute
+  // its full friction here and remove the shared segment in stentParts.
   let ww = wall * (Lw / len) * (1 / Math.pow(1 - s, 4) - 1);
   if (Lt > 0) ww += wall * ((2 * Lt) / len) * (coneFactor(s) - 1);
   const k = kExp(coneAngle(d, s, Lt));
   LES.wall = ww;
-  LES.jet = k * (kq / K_ENTRY) * (1 / a - 1) * (1 / a - 1);
-  // (A gentle cone loses less at the inlet as at the exit: the same angle factor, so Ends eases the loss with no step.)
-  LES.inlet = K_C > 0 ? k * K_C * (1 - a) * (kq / K_ENTRY) / (a * a) : 0;
+  const dv = extraVelocity ?? (1 / a - 1);
+  LES.jet = k * (kq / K_ENTRY) * dv * dv;
+  LES.inlet = K_C > 0 && a < bIn ? k * K_C * (1 - a / bIn) * (kq / K_ENTRY) / (a * a) : 0;
   return LES;
 }
 
@@ -157,21 +149,25 @@ export function stentParts(kind, d, q, visc, s, g, out = null, site = END_U.dist
   let waistWall = 0, jet = 0, inlet = 0, jetEnd = 0, jetWaist = 0, wallEnd = 0, wallWaist = 0;
   const red = g ? g.red || 0 : 0;
   // Where the two narrowings overlap (a long waist reaching the end stenosis), the lumen is the narrower of the two and is counted once: the friction
-  // is the one combined profile's (profileAt) integrated once, and the stenosis's jet expands into the waist's lumen, not the open stent's.
-  let lap = 0, b = 1, bIn = 1;
+  // is the one combined profile's (profileAt) integrated once. The waist already accounts for its own jet.
+  let lap = 0, extraVelocity = null, bIn = 1;
   if (s > 0 && red > 0) {
     const e = endSpan(g, site, SPAN_E), w = waistSpan(g, SPAN_W);
-    if (e.a0 < w.b0 && w.a0 < e.b0) {
+    if (w.a0 <= e.a0 && w.b0 >= e.b0 && spanAt(w, red, e.c) <= 1 - s) {
+      // The waist covers both cones and is tighter at their apex. Its
+      // piecewise-linear radius is convex inside its span, so it lies
+      // below both cone segments throughout. There is no second jet.
+      s = 0;
+    } else if (e.a0 < w.b0 && w.a0 < e.b0) {
       lap = overlapFriction(e, s, w, red, Math.max(e.a0, w.a0), Math.min(e.b0, w.b0));
-      // (The waist's lumen at the stenosis's ends, area shares: its jet expands into the lumen at its exit, its inlet contracts from the one at its
-      // entry. The flow taken portal to hepatic, as a working stent's runs.)
-      const ro = spanAt(w, red, e.b0), ri = spanAt(w, red, e.a0);
-      b = ro * ro; bIn = ri * ri;
+      extraVelocity = endJetVelocity(e, s, w, red);
+      const ri = spanAt(w, red, e.a0);
+      bIn = ri * ri;
     }
   }
   if (s > 0) {
     // (The end stenosis: focal, PINCH of the length, a straight cone down and up with no flat, endSpan.)
-    const r = lesion(wall, len, kq, d, s, 0, (PINCH * len) / 2, b, bIn);
+    const r = lesion(wall, len, kq, d, s, 0, (PINCH * len) / 2, extraVelocity, bIn);
     waistWall = r.wall; jet = r.jet; inlet = r.inlet; jetEnd = r.jet + r.inlet; wallEnd = r.wall;
   }
   if (red > 0) {
@@ -179,9 +175,10 @@ export function stentParts(kind, d, q, visc, s, g, out = null, site = END_U.dist
     waistWall += r.wall; jet += r.jet; inlet += r.inlet; jetWaist = r.jet + r.inlet; wallWaist = r.wall;
   }
   if (lap > 0) {
-    // (The overlap's friction was in both lesions; the smaller of the two is taken off, from the stenosis's share first, as it lies inside the waist.)
-    const cut = wall * lap, fromEnd = Math.min(cut, wallEnd);
-    wallEnd -= fromEnd; wallWaist -= cut - fromEnd; waistWall -= cut;
+    // The waist already includes the common friction. Only the portion
+    // of the end narrowing that further reduces the lumen adds a loss.
+    wallEnd = Math.max(0, wallEnd - wall * lap);
+    waistWall = wallEnd + wallWaist;
   }
   o.tract = K.tract * visc; o.wall = wall + waistWall; o.waistWall = waistWall; o.entry = entry; o.jet = jet; o.inlet = inlet;
   o.jetEnd = jetEnd; o.jetWaist = jetWaist; o.wallEnd = wallEnd; o.wallWaist = wallWaist;
@@ -232,18 +229,61 @@ const spanAt = (w, s, u) => {
   return 1;
 };
 const SPAN_E = { c: 0, a0: 0, a1: 0, b1: 0, b0: 0 }, SPAN_W = { c: 0, a0: 0, a1: 0, b1: 0, b0: 0 };   // alloc-rare: made once (stentParts' spans, read at once)
-const f4 = (r) => 1 / (r * r * r * r) - 1;
-/** The friction both lesions counted over [u0, u1], where they overlap, as a share of the open stent's wall friction per unit length: ∫ min(f(r1), f(r2)) du
- *  with f(r) = 1/r⁴ − 1 (Simpson, 48 steps; the profile is linear between its corners). Taking it off leaves ∫ f(min(r1, r2)), the combined profile. */
-function overlapFriction(e, s, w, red, u0, u1) {
-  if (!(u1 > u0)) return 0;
-  const n = 48, hh = (u1 - u0) / n;
-  let acc = 0;
-  for (let i = 0; i <= n; i++) {
-    const u = u0 + i * hh, m = Math.min(f4(spanAt(e, s, u)), f4(spanAt(w, red, u)));
-    acc += m * (i === 0 || i === n ? 1 : i % 2 ? 4 : 2);
+// Borda–Carnot uses a velocity difference. For intersecting tapers the
+// additional jet is modeled by the peak increase over the waist alone at
+// the same position (in units of open-stent velocity). This recovers
+// 1/a - 1/b inside a constant-area waist, and vanishes continuously as
+// the end lesion disappears. Sampling only the downstream end double
+// counts part of the waist's own expansion. This is a geometric estimate.
+const velocityGain = (r, w) => 1 / (r * r) - 1 / (w * w);
+function endJetVelocity(e, s, w, red) {
+  let peak = 0, u = e.a0;
+  while (u < e.b0) {
+    let v = e.b0;
+    if (e.c > u) v = Math.min(v, e.c);
+    if (w.a0 > u) v = Math.min(v, w.a0);
+    if (w.a1 > u) v = Math.min(v, w.a1);
+    if (w.b1 > u) v = Math.min(v, w.b1);
+    if (w.b0 > u) v = Math.min(v, w.b0);
+    // Use one-sided radii at abrupt waist boundaries.
+    const outside = v <= w.a0 || u >= w.b0;
+    const a = spanAt(e, s, u), b = spanAt(e, s, v);
+    const c = outside ? 1 : spanAt(w, red, u), d = outside ? 1 : spanAt(w, red, v);
+    peak = Math.max(peak, velocityGain(a, c), velocityGain(b, d));
+    // On each linear piece a positive interior maximum requires
+    // r_end / r_waist = cbrt(slope_end / slope_waist) in (0, 1).
+    const de = b - a, dw = d - c;
+    if (de * dw > 0 && Math.abs(de) < Math.abs(dw)) {
+      const ratio = Math.cbrt(de / dw), t = (ratio * c - a) / (de - ratio * dw);
+      if (t > 0 && t < 1) peak = Math.max(peak, velocityGain(a + t * de, c + t * dw));
+    }
+    u = v;
   }
-  return (acc * hh) / 3;
+  return peak;
+}
+// Mean excess friction for a linear radius ratio from a to b. Cancelling
+// (a - b) in the integral of r^-4 also covers a constant-radius segment.
+const excess = (a, b) => (a * a + a * b + b * b) / (3 * (a * b) ** 3) - 1;
+/** The friction both lesions counted over [u0, u1], where they overlap, as a share of the open stent's wall friction per unit length: ∫ min(f(r1), f(r2)) du
+ *  with f(r) = 1/r⁴ − 1. Split at the corners and at crossings, where the wider of the two profiles changes. */
+function overlapFriction(e, s, w, red, u0, u1) {
+  let acc = 0, u = u0;
+  while (u < u1) {
+    let v = u1;
+    if (e.c > u) v = Math.min(v, e.c);
+    if (w.a1 > u) v = Math.min(v, w.a1);
+    if (w.b1 > u) v = Math.min(v, w.b1);
+    const a = spanAt(e, s, u), b = spanAt(e, s, v);
+    const c = spanAt(w, red, u), d = spanAt(w, red, v);
+    const x = Math.max(a, c), y = Math.max(b, d);
+    if ((a - c) * (b - d) < 0) {
+      const fraction = (a - c) / ((a - c) - (b - d));
+      const r = a + fraction * (b - a);
+      acc += (v - u) * (fraction * excess(x, r) + (1 - fraction) * excess(r, y));
+    } else acc += (v - u) * excess(x, y);
+    u = v;
+  }
+  return acc;
 }
 /** The end stenosis's fractions along the stent, as topology.js STENT_SITES places them (stentParts' default: distal). */
 export const END_U = Object.freeze({ proximal: 1 / 6, distal: 5 / 6 });

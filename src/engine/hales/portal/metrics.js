@@ -189,6 +189,11 @@ export function computeMetrics(eng, out = null, opts = null) {
   gr.portocaval = r.ppg; gr.portoatrial = tenthGap(pv, r.ra, pv - r.ra);
   const eI = eng.hepaticVein ? eng.hepaticVein(EUS_SITES.vein, P) : null, lpv = P[ni[EUS_SITES.portal]];
   gr.eus = eI && eI.accessible ? tenthGap(lpv, eI.fhvp, lpv - eI.fhvp) : null;
+  // The EUS-PPG's site, validity and reason travel with it (audit H3, 20 Dec 2026): a page never decides from the parameters, or from the HVPG's flag (the right vein is the HVPG's, the left the
+  // EUS needle's), whether the needle's reference vein can be reached. eusSite: the two nodes and the vein it reads (EUS_SITES); eusValid: false when the left hepatic vein is shut at its ostium,
+  // when gr.eus is null and a page prints no bracket or number; eusReason: 'left-hepatic-vein-shut' then, else null; A valid zero stays a zero.
+  gr.eusSite = EUS_SITES;
+  gr.eusValid = !!(eI && eI.accessible); gr.eusReason = gr.eusValid ? null : 'left-hepatic-vein-shut';
   gr.ivcSolved = P[ni.IVCS]; gr.ivcOffset = ivc - P[ni.IVCS];
   for (const k in gsh) gsh[k] = null;
   for (const k in gdev) gdev[k] = null;
