@@ -498,7 +498,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Varices",
    "site": "sin",
    "title": "A man with CSPH and small varices",
-   "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. Carvedilol lowers the HVPG to {hvpg}; a response is {fact:nsbb.response}.",
+   "line": "An NSBB treats CSPH itself, preventing decompensation, not only large varices. A response is {fact:nsbb.response}, and carvedilol lowers the HVPG.",
    "notes": "Treating CSPH with an NSBB is the largest change in practice of the last decade. In PREDESCI, patients with compensated cirrhosis and CSPH (HVPG "
      + "{fact:csph.hvpg}) but no high-risk varices were given propranolol or carvedilol, or placebo: the beta-blocker lowered decompensation or death, mostly "
      + "by preventing ascites. Baveno VIII therefore recommends a nonselective beta-blocker, carvedilol preferred, for compensated cirrhosis with CSPH, and a "

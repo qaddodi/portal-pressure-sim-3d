@@ -9,6 +9,7 @@ import { useUi } from '../ui-store.ts';
 import { NameTab, nameTabOf } from './NameTab.tsx';
 import { SlideControls, LapseRow } from './SlideControls.tsx';
 import { ProcRow } from './ProcRow.tsx';
+import { ResponderRuler } from './ResponderRuler.tsx';
 import { useProc } from '../deck/procs-state.ts';
 import { wordsAhead } from '../deck/step-words.ts';
 import type { Deck } from '../../decks/schema.ts';
@@ -181,6 +182,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
       {f.cite ? <p className="pz-cite">{f.cite}</p> : null}
       {deck && slide.lapse ? <LapseRow slide={slide} deck={deck} /> : null}
       {deck ? <ProcRow slide={slide} deck={deck} /> : null}
+      {slide.ruler ? <ResponderRuler slide={slide} read={read} /> : null}
       {deck && slide.controls ? <SlideControls slide={slide} deck={deck} /> : null}
       {f.rail ? (
         <div className={f.rail.cls} role="img" aria-label={f.rail.label}>

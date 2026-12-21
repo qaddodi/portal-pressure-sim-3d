@@ -48,6 +48,8 @@ export const at = (deck: Deck): { key: string; at: string }[] => {
   const texts = textsOf(deck);
   const seen = new Map<string, { key: string; at: string }>();
   for (const t of texts) for (const { token } of tokensOf(t)) if (token.kind === 'value' && token.at) seen.set(`${token.key}@${token.at}`, { key: token.key, at: token.at });
+  // (a ruler counts its fall from another slide's HVPG: that reading is read though no line prints it)
+  for (const s of deck.slides) if (s.ruler) seen.set(`hvpg@${s.ruler.from}`, { key: 'hvpg', at: s.ruler.from });
   return [...seen.values()];
 };
 

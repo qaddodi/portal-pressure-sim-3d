@@ -58,6 +58,8 @@ export interface CopiedSlide {
   /** which use of the drug the HVPG response tile judges: primary prophylaxis, the acute IV propranolol test (both a fall of ≥10%)
    *  or secondary prophylaxis after a bleed (≥20%); decks/overlay/controls.ts RESPONSE_RULE */
   hvpgRule?: 'primary' | 'acute' | 'secondary' | null;
+  /** the response rule drawn as a ruler under the words, this slide's fall marked (ui/cards/ResponderRuler.tsx; set by overlay/controls.ts RESPONSE_RULER; needs `hvpgResp`) */
+  ruler?: { kind: 'choice' | 'fall'; whose?: 'his' | 'her' } | null;
   tool?: Table | null;
   visual?: string | null;
   compare?: Table[] | null;

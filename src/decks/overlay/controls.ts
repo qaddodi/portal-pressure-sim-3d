@@ -29,9 +29,9 @@ const RESPONSE_DATA: Response = {
     // (4.25, was 4.75: re-solved on engine 9292fb6, F-11, where 4.75 gave 27.7%)
     gains: [0, 1.55, 4.25],
     lines: [
-      'As a non-responder, propranolol lowers his HVPG only from {hvpg@predesci} to {hvpg}, less than 10%. In PREDESCI he would have been given carvedilol.',
+      'As a non-responder, his HVPG falls less than 10% on propranolol. In PREDESCI he would have been given carvedilol.',
       null,
-      'As a strong responder, propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}, about a quarter. In the trial, a fall of {fact:nsbb.response.primary} on IV propranolol meant he stayed on propranolol.',
+      'As a strong responder, his HVPG falls by about a quarter. In the trial, a fall of {fact:nsbb.response.primary} on IV propranolol meant he stayed on propranolol.',
     ],
   },
   'carvedilol/start': {
@@ -43,10 +43,10 @@ const RESPONSE_DATA: Response = {
     // (0.2 gives a fall of 3.1%, still short of a response; usual 14.5%, strong 26.7%)
     gains: [0.2, 0.87, 2.3],
     lines: [
-      'As a non-responder, carvedilol lowers her HVPG only from {hvpg@rise} to {hvpg}, short of a response, {fact:nsbb.response}. '
+      'As a non-responder, carvedilol lowers her HVPG only a little, short of a response, {fact:nsbb.response}. '
         + 'It is started without an HVPG, so she stays on it.',
       null,
-      'As a strong responder, carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}, more than a fifth. That is a response: {fact:nsbb.response}.',
+      'As a strong responder, carvedilol lowers her HVPG by more than a fifth. That is a response: {fact:nsbb.response}.',
     ],
   },
 };
@@ -65,6 +65,17 @@ export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute' | 'secon
   'treatment/carv': 'primary',
   'treatment/carv-sin': 'primary',
   'ten-years/carv': 'primary',
+};
+
+/** The slides whose words state the response rule draw it as a ruler with the patient's HVPG fall marked (owner, 21 Dec 2026, docs/approved/responder-ruler.md): `choice` where the cut-off picks
+ *  a drug (PREDESCI), `fall` where it names the fall's two bands. The slide also names its baseline (`hvpgResp`) and its rule (RESPONSE_RULE). */
+export const RESPONSE_RULER: Readonly<Record<string, { kind: 'choice' | 'fall'; whose?: 'his' | 'her' }>> = {
+  'landmark-trials/predesci-test': { kind: 'choice', whose: 'his' },
+  'carvedilol/start': { kind: 'fall' },
+  'varices/predesci': { kind: 'fall' },
+  'treatment/carv-sin': { kind: 'fall' },
+  'ten-years/carv': { kind: 'fall' },
+  'next-bleed/nsbb': { kind: 'fall' },
 };
 
 /** Compare buttons that need days to show what they do: `deck/slide/label` → the days and the label it then carries. */
@@ -86,7 +97,9 @@ const NOTES: Readonly<Record<string, { from: string; to: string }>> = {
 /** The deck with the control changes laid on a copy (the loaded module is never changed). A slide or a button that is not there is left alone. */
 export function amendControls(deck: CopiedDeck): CopiedDeck {
   const mine = (k: string) => k.startsWith(`${deck.id}/`);
-  if (![...Object.keys(RESPONSE), ...Object.keys(RESPONSE_RULE), ...Object.keys(BUTTON_DAYS), ...NO_COMPARE, ...Object.keys(NOTES), ...Object.keys(CHOICE_NOUNS)].some(mine)) return deck;
+  const keys = [...Object.keys(RESPONSE), ...Object.keys(RESPONSE_RULE), ...Object.keys(RESPONSE_RULER), ...Object.keys(BUTTON_DAYS)];
+  keys.push(...NO_COMPARE, ...Object.keys(NOTES), ...Object.keys(CHOICE_NOUNS));
+  if (!keys.some(mine)) return deck;
   const d = JSON.parse(JSON.stringify(deck)) as CopiedDeck, slides = d.slides as Loose[];
   const by = (key: string): Loose | undefined => (mine(key) ? slides.find((s) => s.id === key.slice(deck.id.length + 1).split('/')[0]) : undefined);
   for (const [k, r] of Object.entries(RESPONSE)) {
@@ -97,6 +110,7 @@ export function amendControls(deck: CopiedDeck): CopiedDeck {
     s.responseLines = [...r.lines];
   }
   for (const [k, rule] of Object.entries(RESPONSE_RULE)) { const s = by(k); if (s) s.hvpgRule = rule; }
+  for (const [k, ruler] of Object.entries(RESPONSE_RULER)) { const s = by(k); if (s) s.ruler = { ...ruler }; }
   for (const [k, b] of Object.entries(BUTTON_DAYS)) {
     const s = by(k), label = k.split('/')[2];
     const o = Array.isArray(s?.compare) ? (s!.compare as Loose[]).find((x) => x.label === label) : undefined;

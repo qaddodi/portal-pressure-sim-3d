@@ -240,12 +240,13 @@ test('the suggestions Mohammad picked: PVT velocities by case, the embolization 
   assert.match(at(DECK_PREHEPATIC, 'anticoag').line, /normal liver the portal flow velocity is \{pvVel\}/); assert.match(at(DECK_PREHEPATIC, 'pvt-anticoag').line, /\{pvVel\}.*cirrhotic liver resists inflow/);
   assert.deepEqual(at(ENCEPHALOPATHY, 'embolize').mark, { edges: ['C6'], label: 'Embolized splenorenal shunt', kind: 'treat' }); assert.equal(TILE.he!.n, 'HE risk (model)');
   assert.match(at(TIPS_DOPPLER, 'backup').line, /\{pvVel\}.*\{pvVel@mpv\}.*\{pvVel@before\}/);
-  assert.match(at(TREATMENT, 'carv-sin').line, /\{hvpg@target\} to \{hvpg\}/);
+  assert.match(at(TREATMENT, 'carv-sin').line, /A response is a fall of 10% or more/); assert.equal(RESPONSE_RULER['treatment/carv-sin']?.kind, 'fall');
 });
 test('a pressure label says what its change is a change from (Where is the resistance 4)', () => {
   assert.equal(cardTitle({ tool: { kind: 'profile' } }, false), 'Pressure, gut to heart, mmHg'); assert.ok(StationExtras);
 });
 import { readFileSync } from 'node:fs';
+import { RESPONSE_RULER } from '../src/decks/overlay/controls.ts';
 import { DECK as DECK_PREHEPATIC } from '../src/decks/hp/data/prehepatic.ts';
 import { pipeline } from './capture-source.ts';
 test('round 6 (fourth review): the tables compare each row with the state before it, and the model index has one name', async () => {

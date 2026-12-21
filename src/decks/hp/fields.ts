@@ -20,7 +20,7 @@ export const FIELD_HOME: Record<string, FieldHome> = {
   // the data card and the controls on the teaching card
   visual: 'slide', tool: 'slide', lapse: 'slide', cath: 'slide', comm: 'slide', beats: 'slide',
   data: 'slide', tiles: 'slide', key: 'slide', delta: 'slide',
-  compare: 'slide', compareNoun: 'slide', whatIf: 'slide', response: 'slide', hvpgResp: 'slide', hvpgRule: 'slide', scales: 'slide',
+  compare: 'slide', compareNoun: 'slide', whatIf: 'slide', response: 'slide', hvpgResp: 'slide', hvpgRule: 'slide', scales: 'slide', ruler: 'slide',
   // (the response buttons' own gains and lines, decks/overlay/controls.ts)
   responseGains: 'slide', responseLines: 'slide',
   cols: 'slide', of: 'slide', vs: 'slide', asc: 'slide', rowHead: 'slide', foot: 'slide', note: 'slide', calm: 'slide', focusRow: 'slide', window: 'slide', numbers: 'slide',

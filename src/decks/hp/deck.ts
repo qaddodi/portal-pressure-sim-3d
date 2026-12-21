@@ -153,6 +153,8 @@ export function slideOf(deckId: string, s: CopiedSlide, i: number, prevCath: Cat
     ...(cath ? { cath } : {}),
     ...(cath && (s.comm === 'leak' || s.comm === 'beyond') ? { comm: s.comm } : {}),
     ...(tiles ? { tiles } : {}),
+    ...(s.ruler && typeof s.hvpgResp === 'string' && s.hvpgResp
+      ? { ruler: { ...s.ruler, from: s.hvpgResp, rule: s.hvpgRule ?? 'primary' } } : {}),
     scene,
   };
 }

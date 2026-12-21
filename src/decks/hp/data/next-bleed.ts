@@ -235,7 +235,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Carvedilol",
    "site": "sin",
    "title": "What does carvedilol do to the HVPG?",
-   "line": "Once titrated, carvedilol lowers the HVPG from {hvpg@after} to {hvpg} and the heart rate to {hr}. After a bleed, a response is {fact:nsbb.response.after-bleed}.",
+   "line": "Once titrated, carvedilol lowers the HVPG and the heart rate to {hr}. After a bleed, a response is {fact:nsbb.response.after-bleed}.",
    "notes": "Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if blood pressure allows. It reduces portal inflow, as propranolol does, and also "
      + "lowers intrahepatic resistance, so it lowers the HVPG more; Baveno VIII prefers it after a bleed. This man is a clear responder, with a large fall in "
      + "the HVPG; many patients respond less. HVPG is rarely measured in practice, so the response is usually assumed. Reduce or stop carvedilol if the "

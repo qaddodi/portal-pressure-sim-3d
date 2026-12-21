@@ -99,6 +99,8 @@ export interface Slide {
   caseQ?: string;
   /** A caution under the line (`caveat`) and the source of the claim (`cite`). */
   caveat?: string;
+  /** The response rule as a ruler under the line, the slide's HVPG fall marked on it: the slide the fall counts from and the rule's use (hp/deck.ts slideOf). */
+  ruler?: { from: string; rule: 'primary' | 'acute' | 'secondary'; kind: 'choice' | 'fall'; whose?: 'his' | 'her' };
   cite?: string;
   /** The `visual` of a slide that has no teaching line (table, plane, ladders, walls…): the data card carries the slide. */
   visual?: string;

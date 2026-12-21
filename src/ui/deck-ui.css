@@ -322,6 +322,32 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
    inside this one): the noun in the caption role, the quiet ink, centred over the row as the row is centred, plain words (no box, no tag, no underline). The row keeps its own fit and zoom rules. */
 .pz-text > .pz-abg { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; }
 .pz-abg > .pz-ab-k { margin: 0; max-width: 100%; text-align: center; font: 500 var(--t-cap) / 1.2 var(--font-ui); color: var(--text-3); }
+/* The responder rule on a ruler (mock 53, owner 21 Dec 2026): numbers above, the scale below; the mark and its label glide with a transform, nothing else moves. */
+.pz-text > .pz-rl { align-self: stretch; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; font-family: var(--font-ui); }
+.pz-rl-nums { display: grid; grid-template-columns: auto auto auto 1fr; align-items: end; column-gap: var(--sp-3); }
+.pz-rl-n { margin: 0; display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.pz-rl-k { font: 500 var(--t-cap) / 1.2 var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.pz-rl-n .pz-val { font-size: var(--t-big); line-height: 1; }
+.pz-rl-to { padding-bottom: var(--sp-1); font-size: var(--t-body); color: var(--text-3); }
+.pz-rl-fall { align-items: flex-end; text-align: end; }
+.pz-rl-fall .pz-val { color: var(--text); }
+.pz-rl-bar { position: relative; display: grid; row-gap: var(--sp-1); transition: opacity var(--d-small) var(--ease); }
+.pz-rl-bar[data-off] .pz-rl-pin, .pz-rl-bar[data-off] .pz-rl-mark { opacity: 0; }
+.pz-rl-pin, .pz-rl-track, .pz-rl-ticks, .pz-rl-drugs { position: relative; container-type: inline-size; }
+.pz-rl-pin { height: calc(var(--t-cap) * 1.2); }
+.pz-rl-his { position: absolute; left: 0; bottom: 0; translate: clamp(2.2em, calc(var(--p) * 1cqw), calc(100cqw - 2.2em)) 0; transform: translateX(-50%); transition: translate var(--d-surface) var(--ease-move); font: 600 var(--t-cap) / 1.2 var(--font-ui); color: var(--text); white-space: nowrap; }
+.pz-rl-track { height: var(--sp-3); display: flex; }
+.pz-rl-side { display: block; flex: 0 0 auto; width: calc(var(--p) * 1%); }
+.pz-rl-side[data-drug="carvedilol"] { border-radius: var(--r-control) 0 0 var(--r-control); }
+.pz-rl-side[data-drug="propranolol"] { border-radius: 0 var(--r-control) var(--r-control) 0; }
+.pz-rl-side[data-drug="carvedilol"] { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.pz-rl-side[data-drug="propranolol"] { background: color-mix(in srgb, var(--text) 20%, transparent); }
+.pz-rl-mark { position: absolute; top: calc(var(--sp-1) * -.75); bottom: calc(var(--sp-1) * -.75); left: 0; width: 2px; background: var(--text); translate: calc(var(--p) * 1cqw - 1px) 0; transition: translate var(--d-surface) var(--ease-move), opacity var(--d-small) var(--ease); }
+.pz-rl-ticks, .pz-rl-drugs { height: calc(var(--t-cap) * 1.3); }
+.pz-rl-ticks span, .pz-rl-drugs span { position: absolute; top: 0; left: 0; translate: calc(var(--p) * 1cqw) 0; transform: translateX(-50%); font: 500 var(--t-cap) / 1.3 var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.pz-rl-ticks span:first-child { transform: none; }
+.pz-rl-ticks span:last-child { transform: translateX(-100%); }
+.pz-rl-drugs span { font-weight: 600; color: var(--text-2); }
 /* A row of choices is one row (presenter-ladders.js abShort, ab-short.ts): where the full names would wrap, each button with a compact label shows it (the full name stays its accessible name). */
 .pz-abb .ab-s { display: none; }
 .pz-ab[data-compact] .pz-abb .ab-f { display: none; }

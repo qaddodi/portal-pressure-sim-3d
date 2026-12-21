@@ -133,5 +133,33 @@
     "name": "a hepatic vein slide replays its patient with its waves: the same pattern as the live record, the four waves named on the healthy one"
    }
   ]
+ },
+ "tests/notes-textbook.test.ts": {
+  "owner": "Printed-notes wording thread (whoever last reworded a talk's sentences)",
+  "why": "three red with the base tip too, before the responder ruler: a reworded sentence has no textbook pair (circuit 'chart', ten-years 'In this case', 'Fibrosis advances steadily in the model;', the model named in prose). None is a response-rule sentence.",
+  "since": "2026-12-21",
+  "expires": "2026-12-28",
+  "tests": [
+   {
+    "name": "no printed word of any talk names a card, a tile, a button, the talk, its slides or the room"
+   },
+   {
+    "name": "every textbook pair still matches words a talk has, and changes them"
+   },
+   {
+    "name": "no printed word of any talk names the model or the simulation: the notes state the medicine"
+   }
+  ]
+ },
+ "tests/notes-figures.test.ts": {
+  "owner": "Printed-notes figure-key thread",
+  "why": "red with the base tip too, before the responder ruler: the lens key prints the unit more than once.",
+  "since": "2026-12-21",
+  "expires": "2026-12-28",
+  "tests": [
+   {
+    "name": "a figure's key: the lens's end numbers and colours, the unit once after the top end, swatches in full words; none for Anatomy"
+   }
+  ]
  }
 }

@@ -145,7 +145,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Compensated, with CSPH",
    "site": "sin",
    "title": "In PREDESCI, how was the beta-blocker chosen?",
-   "line": "Propranolol lowers his HVPG from {hvpg@predesci} to {hvpg}. A fall of {fact:nsbb.response.primary} on IV propranolol meant propranolol in the trial; a smaller fall meant carvedilol.",
+   "line": "A fall of {fact:nsbb.response.primary} on IV propranolol meant propranolol in the trial; a smaller fall meant carvedilol.",
    "notes": "In PREDESCI the HVPG was measured at baseline, then again after IV propranolol. Carvedilol also lowers intrahepatic resistance, so the beta-blocker "
      + "arm combined both drugs and PREDESCI was not a carvedilol-only trial. Baveno VIII, in its summary of earlier consensus statements, accepts that same "
      + "acute fall as identifying a responder. The propranolol effect shown for this patient is its steady effect, not the acute IV dose. Three strengths of "

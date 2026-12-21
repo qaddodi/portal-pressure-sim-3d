@@ -176,7 +176,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "Starting",
    "site": "sin",
    "title": "When is carvedilol started?",
-   "line": "Carvedilol lowers her HVPG from {hvpg@rise} to {hvpg}. Baveno VIII recommends it at CSPH to prevent decompensation and to improve survival. Before any bleed, {fact:nsbb.response} counts as a response.",
+   "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation and to improve survival. Before any bleed, {fact:nsbb.response} counts as a response.",
    "notes": "Carvedilol is the preferred nonselective beta-blocker (NSBB). AASLD 2024 gives {fact:carvedilol.dose-6p25-to-12p5-mgday}, started low and increased if blood pressure "
      + "allows. It reduces portal inflow and lowers intrahepatic resistance, so it lowers the HVPG more than propranolol. In this example the HVPG is measured "
      + "to show the fall; in practice carvedilol is started on the LSM result without HVPG measurement. These response cut-offs ({fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}) are "

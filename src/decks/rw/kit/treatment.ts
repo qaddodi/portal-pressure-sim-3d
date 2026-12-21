@@ -287,7 +287,7 @@ const TREATMENT_DATA: CopiedDeck = {
        "carvedilol": false
       }
      },
-     "line": "Propranolol has no α1 blockade, so the HVPG falls less, from {hvpg@target} to {hvpg}. A response is {fact:nsbb.response}."
+     "line": "Propranolol has no α1 blockade, so the HVPG falls less. A response is {fact:nsbb.response}."
     },
     {
      "label": "Carvedilol",
@@ -303,7 +303,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "kicker": "Nonselective beta-blocker",
    "site": "sin",
    "title": "Carvedilol and propranolol in the sinusoid",
-   "line": "Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls from {hvpg@target} to {hvpg}. A response is {fact:nsbb.response}.",
+   "line": "Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls further. A response is {fact:nsbb.response}.",
    "notes": "In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In this patient the difference between the two widens as the sinusoidal "
      + "resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. Baveno VIII prefers carvedilol in compensated cirrhosis "
      + "with clinically significant portal hypertension, to prevent decompensation, and it remains a choice with ascites and varices. Whenever systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, "

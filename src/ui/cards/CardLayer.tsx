@@ -348,7 +348,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const states = useMemo(() => mergeStates(deck.id, liveStates), [deck.id, liveStates]);
   const toolAt = view?.data && here?.key.startsWith('tool:') && carried && copiedOf(deck.id) ? deck.slides.findIndex((x) => x.id === carried.id) : -1;
   // (and the words card whose line prints the slide's own readings waits for that slide's state too: no "…" holes in the sentence, wordsStateIndex)
-  const wordsAt = view?.slide && view.words === 'teach' ? wordsStateIndex(view.slide.line, deck.slides.findIndex((x) => x.id === view.slide!.id), !!copiedOf(deck.id), (t) => tokensOf(t).some((q) => q.token.kind === 'value' && !q.token.at)) : -1;
+  // (a ruler prints the slide's readings whether or not its line does)
+  const printsOwn = (t: string) => !!view?.slide?.ruler || tokensOf(t).some((q) => q.token.kind === 'value' && !q.token.at);
+  const wordsAt = view?.slide && view.words === 'teach' ? wordsStateIndex(view.slide.line, deck.slides.findIndex((x) => x.id === view.slide!.id), !!copiedOf(deck.id), printsOwn) : -1;
   const numbers = inputsIn(toolAt, states) && inputsIn(wordsAt, states);
   const numbersKey = `${deck.id}:${toolAt}:${wordsAt}`;
   const [gaveUp, setGaveUp] = useState('');

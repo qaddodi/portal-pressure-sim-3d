@@ -42,7 +42,7 @@ export const CLASSES = {
 };
 const WORD_BLOCKS = new Set(['pz-tabname', 'pz-sitetab', 'dk-tabgap', 'pz-h', 'pz-line', 'pz-vars', 'pz-caveat', 'pz-cite']);
 // (the rows the cut gives the first part only, and the last part only: decks/overlay.ts FIRST and LAST)
-const FIRST_BLOCKS = new Set(['pz-eq', 'dp-eqnote', 'pz-int', 'pz-lapse']), LAST_BLOCKS = new Set(['pz-abg', 'pz-wi', 'pz-prail-box', 'pz-study-ask']);
+const FIRST_BLOCKS = new Set(['pz-eq', 'dp-eqnote', 'pz-int', 'pz-lapse']), LAST_BLOCKS = new Set(['pz-abg', 'pz-wi', 'pz-prail-box', 'pz-study-ask', 'pz-rl']);
 const num = (v) => (v === '' || v == null ? 1 : Number(v));
 const r1 = (x) => Math.round(x * 10) / 10;
 const MAX_N = 5;

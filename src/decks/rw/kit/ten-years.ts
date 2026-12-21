@@ -263,7 +263,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 2: what does carvedilol do to his HVPG?",
    "cite": "Baveno VIII 3.15",
-   "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation. His HVPG falls to {hvpg}; a response is {fact:nsbb.response}.",
+   "line": "Baveno VIII recommends carvedilol at CSPH to prevent decompensation. A response is {fact:nsbb.response}.",
    "notes": "Carvedilol lowers both portal inflow and intrahepatic resistance, so it lowers the HVPG more than propranolol. Baveno VIII prefers it in compensated " +
     "cirrhosis with CSPH, as in the PREDESCI trial, and it replaces the screening endoscopy for most patients who take it. The dose is titrated " +
     "({fact:drug.dose-6p25-mg}, then {fact:drug.dose-12p5-mgday}), keeping systolic blood pressure {fact:pressure.gt-90-mmhg}. The percent fall is from the " +

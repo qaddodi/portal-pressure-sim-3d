@@ -610,7 +610,7 @@ export const FIRST = [
 ] as const;
 // (the question for the room is asked once, on the last part, after all the slide's words: a part never asks what its own words have not reached; 3 Dec review X1, D16.7)
 // (the compare buttons stand on every part, each part with its share of each button's words: his pick of 17 Dec, "Cut each button's words too"; partWords)
-const LAST = ['caveat', 'cite', 'controls', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask'] as const;
+const LAST = ['caveat', 'cite', 'controls', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask', 'ruler'] as const;
 
 type Loose = Record<string, any>;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
