@@ -29,8 +29,6 @@ export function feedbackBuild(version: string | undefined, build: string | undef
 }
 
 const env = (): Record<string, string | undefined> => ((import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {});
-/** This page's release, from the build's own stamps. */
-export const thisRelease = (): string => releaseLine(env().VITE_RELEASE, env().VITE_BUILD);
 /** About's second line for this page, from the build's own stamps. */
 export const thisAboutLine = (): string => aboutLine(env().VITE_BUILT, env().VITE_RELEASE, env().VITE_BUILD);
 export const thisVersion = (): string => env().VITE_RELEASE ?? '';

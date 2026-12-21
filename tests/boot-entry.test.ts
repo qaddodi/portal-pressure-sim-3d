@@ -14,6 +14,7 @@ import { CHARTS } from '../src/ui/charts/registry.ts';
 import { bootBytes, kindOf, readBudget, report, within } from '../scripts/boot-bytes.mjs';
 import { BOOT_PRELOAD } from '../scripts/hash-data.mjs';
 import { staticGraph } from '../scripts/boot-graph.mjs';
+import { vendorChunk } from '../vite.config.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const graph = staticGraph('src/main.tsx', root) as Map<string, string | null>;
@@ -182,9 +183,17 @@ test('the budget file: the target is the review\'s 4,000 kB, the budget is at or
 test('the libraries are chunks of their own, so the boot entry is the app and their files keep their names across deploys', async () => {
   const cfg = readFileSync(resolve(root, 'vite.config.ts'), 'utf8');
   assert.match(cfg, /manualChunks: vendorChunk/);
-  const pick = new Function('id', cfg.slice(cfg.indexOf('const m = /node_modules'), cfg.indexOf('// `base:')).replace(/\}\s*$/, '')) as (id: string) => string | undefined;
-  assert.equal(pick('/x/node_modules/three/build/three.module.js'), 'three');
-  assert.equal(pick('/x/node_modules/react-dom/client.js'), 'react');
-  assert.equal(pick('/x/node_modules/@react-three/fiber/dist/index.js'), undefined);
-  assert.equal(pick('/x/src/scene/Stage.tsx'), undefined);
+  assert.equal(vendorChunk('/x/node_modules/three/build/three.module.js'), 'three');
+  assert.equal(vendorChunk('/x/node_modules/react-dom/client.js'), 'react');
+  assert.equal(vendorChunk('/x/node_modules/@react-three/fiber/dist/index.js'), undefined);
+  assert.equal(vendorChunk('/x/src/scene/Stage.tsx'), undefined);
+});
+
+test('react-dom/server stays out of the react chunk: only the printed notes use it, so it loads with them', () => {
+  for (const f of ['server.browser.js', 'server.js?commonjs-module', 'cjs/react-dom-server.browser.production.js', 'cjs/react-dom-server-legacy.browser.production.js']) {
+    assert.equal(vendorChunk(`/x/node_modules/react-dom/${f}`), undefined, f);
+    assert.equal(vendorChunk(`C:\\x\\node_modules\\react-dom\\${f.replaceAll('/', '\\')}`), undefined, f);
+  }
+  assert.equal(vendorChunk('/x/node_modules/react-dom/cjs/react-dom-client.production.js'), 'react');
+  assert.equal(vendorChunk('/x/node_modules/react-dom/cjs/react-dom.production.js'), 'react');
 });
