@@ -100,14 +100,20 @@ function Fold({ open, className, children }: { open: boolean; className?: string
   return <div ref={ref} className={className}>{children}</div>;
 }
 
+/** The fit meter (Mohammad, 21 Dec, mock 12): one short bar per key rule, filled for each the patient meets and empty for each it fails or the model cannot check, the same count the words say.
+ *  A bar's fill is a layer that fades, so a patient change eases (never a colour step). Drawn for a mark only: the words beside it carry the count. */
+function Meter({ pips }: { pips: string }) {
+  return <span className="trials-meter" aria-hidden="true">{[...pips].map((c, i) => <i key={i} data-on={c === 'y' ? '' : undefined} />)}</span>;
+}
+
 /** A trial as a ruled row (surface Row): its name, then the comparison and why it is here (the closest: how many of its key rules this patient meets), and a chevron that turns as it opens. */
-function TrialRow({ p, hero, open, onOpen }: { p: Placed; hero: boolean; open: boolean; onOpen(): void }) {
+function TrialRow({ p, hero, metered, open, onOpen }: { p: Placed; hero: boolean; metered: boolean; open: boolean; onOpen(): void }) {
   const { t, fit } = p;
-  const pips = hero ? pipsOf(fit) : '';
+  const pips = metered ? pipsOf(fit) : '';
   const why = hero ? `${[...pips].filter((c) => c === 'y').length} of ${pips.length} key rules met` : rowReason(t, fit);
   return (
     <Row className="trials-row" name={t.short ?? t.name} end={{ kind: 'chevron' }} expanded={open} controls={`trials-x-${t.id}`} onClick={onOpen}
-      line={<><span className="trials-vs">{comparisonOf(t)}</span><span className="trials-why">{why}</span></>} />
+      line={<><span className="trials-vs">{comparisonOf(t)}</span>{pips ? <Meter pips={pips} /> : null}<span className="trials-why">{why}</span></>} />
   );
 }
 
@@ -147,17 +153,17 @@ function Open({ p, c }: { p: Placed; c: Ctx }) {
   );
 }
 
-/** The patient's facts as figures (part 3 of the layout): ruled rows, name left, number right with its unit and its rating word in its colour; two columns, one in a narrow box when a word is said. */
+/** The patient's facts as figures (mock 12): four to a row, the name over its number and its rating word in its colour; a phone's sheet turns each over, under a "This patient" line. */
 function Figures({ cols }: { cols: [Figure[], Figure[]] }) {
-  const worded = cols.some((c) => c.some((r) => r.word));
   return (
-    <div className="trials-figs" data-worded={worded ? '' : undefined} aria-label="This patient">
+    <div className="trials-figs" aria-label="This patient">
+      <div className="trials-this" aria-hidden="true">This patient</div>
       {cols.map((c, i) => (
         <dl key={i} className="trials-col">
           {c.map((r) => (
             <div key={r.name} className="trials-fig">
               <dt>{r.name}</dt>
-              <dd data-quiet={r.quiet ? '' : undefined}><b>{r.value}</b>{r.unit ? <small>{r.unit}</small> : null}{r.word ? <em data-sev={r.sev}>{r.word}</em> : null}</dd>
+              <dd data-quiet={r.quiet ? '' : undefined} data-sev={r.sev || undefined}><b>{r.value}</b>{r.unit ? <small>{r.unit}</small> : null}{r.word ? <em data-sev={r.sev}>{r.word}</em> : null}</dd>
             </div>
           ))}
         </dl>
@@ -210,8 +216,9 @@ export function TrialsPane() {
           {SECTIONS.map(([k, label]) => {
             const items = sections[k as keyof Sections];
             const shown = k === 'no' && chip ? items.filter((p) => chips.find((c) => c.key === chip)?.ids.includes(p.t.id)) : items;
+            // (the fit meter stands on every row the trials are ranked by: the closest and the also-possible ones, which say how many key rules they meet)
             const rowsOf = (hero: boolean) => shown.flatMap((p) => [
-              <TrialRow key={p.t.id} p={p} hero={hero} open={openId === p.t.id} onOpen={() => setOpenId(openId === p.t.id ? null : p.t.id)} />,
+              <TrialRow key={p.t.id} p={p} hero={hero} metered={hero || k === 'also'} open={openId === p.t.id} onOpen={() => setOpenId(openId === p.t.id ? null : p.t.id)} />,
               ...(openId === p.t.id ? [<Open key={`x:${p.t.id}`} p={p} c={ctx} />] : []),
             ]);
             if (k === 'closest') {
