@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "0677f147f5687963fb96fd0bcbee1aba8c662bb7"
+    "commit": "5b00bef43e608273ae6ad20d2e150822d813cf7a"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -18,7 +18,7 @@
     "hales/portal/bedside-rest.js": "27db3dc7051edd8d9768e92116406b9a380f0bc155f77ba5e483438a6751fec9",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "5f7245017d0e8c66011138819a8282a65a70b03907261a1ffbfeec8e038c4b1e",
+    "hales/portal/engine.js": "0cecaf4f357fc2c3e665c9d83b99bc354d3345771809edb6837ed1c658238cb2",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "ac67dd0bf060d04a49c31ead779ceecec0c804ba5f68f16400be70e4b8942f0f",
@@ -27,7 +27,7 @@
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
     "hales/portal/inverse-families.js": "f5ae1f6c74435b01ac7b304d23e05f3492f971f8d2bae0da59ef952a64c0bd69",
-    "hales/portal/inverse-library.js": "8f1c33cce65d8e3a190f23e6bbe256865e4ade36d55750987aa1bb3532d506a4",
+    "hales/portal/inverse-library.js": "095613b15609358fb4b158d37c6f9493ecd6419ac06ff91d0dd0946b541dcbdb",
     "hales/portal/inverse-run.js": "08bd3f6f0a7036a5eab401fb5e2b52f9dbb8462614d9f3b646ad7c79c7cda211",
     "hales/portal/inverse-try-cases.js": "09ca9162c72bd2a607896967068bc1004cfdc785ba573953798d097c02c59422",
     "hales/portal/inverse-try-readings.js": "213066ca83de17cdaad2dcfaa163c74ad7181df42bdb926de20d3bf1edc9e317",

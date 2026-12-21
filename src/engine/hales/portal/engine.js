@@ -187,7 +187,7 @@ export const BELLY_LIFT = { wedge: 1.10, tau: 30 };
 // ongoing prescription when constructing a separate acute endpoint.
 const bolusPatch = (d) => ({ DRUGS: { terlipressin: { ...d, bolus: true } } });
 const ivResistancePatch = (d) => {
-  const sysIV = 1.643;
+  const sysIV = 1.638;
   return { DRUGS: { propranolol: { sys: sysIV, spl: sysIV * d.spl / d.sys } } };
 };
 // The drugs that lower the portal pressure within seconds (holdVarices: they do not regrade a varix until it has remodelled).
