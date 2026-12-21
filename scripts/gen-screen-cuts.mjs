@@ -5,7 +5,7 @@
 // taken back out of its zoom), the pair laid out by the planner (ui/layout/plan.ts) at the class's smallest screen. A slide whose pair does not fit is cut by sentences into the fewest
 // slides that fit (decks/overlay.ts amendSplitPages, the cut the page lays on); where no cut of the words fits beside the card, the words come first and the card stands on the part with
 // the last words (`cardLast`, the coordinator's call of 16 Dec). A slide whose data card alone is past its room is listed: a cut of the words cannot help it (its card is cut by rows).
-//   node scripts/gen-screen-cuts.mjs --walks <dir>   the walk inputs (tests/fixtures/screen-cut-inputs.json) from <dir>/<size>.jsonl, then the table
+//   node scripts/gen-screen-cuts.mjs --walks <dir> [--merge]   the walk inputs (tests/fixtures/screen-cut-inputs.json) from <dir>/<size>.jsonl, then the table
 //   node scripts/gen-screen-cuts.mjs                 the table from the inputs
 //   node scripts/gen-screen-cuts.mjs --check         exit 1 when the table is not the one the inputs make
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
@@ -60,7 +60,7 @@ function walkRows(dir, size) {
 }
 
 /** The inputs the table is made from, per class and walked slide: the rows that are not words, a tab, the key's rise, the data card (id, full height). */
-function inputsFrom(dir) {
+function inputsFrom(dir, prev = {}) {
   const out = {};
   for (const [cls, { walks }] of Object.entries(CLASSES)) {
     const by = {};
@@ -79,7 +79,8 @@ function inputsFrom(dir) {
       had.padB = Math.max(had.padB, mine.padB);
       if (mine.data && (!had.data || mine.data.h > had.data.h)) had.data = mine.data;
     }
-    out[cls] = Object.fromEntries(Object.entries(by).sort(([a], [b]) => (a < b ? -1 : 1)));
+    // (--merge: a re-walk of some slides replaces just those; the rest stand as recorded)
+    out[cls] = Object.fromEntries(Object.entries({ ...prev[cls], ...by }).sort(([a], [b]) => (a < b ? -1 : 1)));
   }
   return out;
 }
@@ -341,7 +342,7 @@ async function cutsFor(cls, inputs) {
 }
 
 const args = process.argv.slice(2), at = args.indexOf('--walks');
-if (at >= 0) writeFileSync(INPUTS, `${JSON.stringify(inputsFrom(args[at + 1]))}\n`);
+if (at >= 0) writeFileSync(INPUTS, `${JSON.stringify(inputsFrom(args[at + 1], args.includes('--merge') ? JSON.parse(readFileSync(INPUTS, 'utf8')) : {}))}\n`);
 const inputs = JSON.parse(readFileSync(INPUTS, 'utf8'));
 const table = {}, report = [];
 for (const cls of Object.keys(CLASSES)) {

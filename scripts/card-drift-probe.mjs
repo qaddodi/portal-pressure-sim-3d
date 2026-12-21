@@ -16,6 +16,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2), size = args[0] ?? 'iphone';
 const only = args[1] && !args[1].startsWith('--') ? args[1].split(',') : null;
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : `card-drift-${size}.jsonl`;
+// --cases: only the slides that open on a card of their own (a re-walk for the slide beat that follows it)
+const casesOnly = args.includes('--cases');
 const port = args.includes('--port') ? Number(args[args.indexOf('--port') + 1]) : 0;
 // (a short phone: the 440x736 the audits use, iPhone Pro Max in Safari with its bars)
 const EXTRA = { 'iphone-short': { id: 'iphone-short', w: 440, h: 736, touch: true } };
@@ -135,10 +137,17 @@ const worker = async () => {
       await p.waitForFunction(() => window.__ui && window.__ui.getState().stops.length > 0 && document.querySelectorAll('.dk-card[data-phase="in"]').length > 0, null, { timeout: 180000, polling: 500 });
       await p.evaluate(() => document.fonts.ready);
       const n = await p.evaluate(async () => (await import('/src/ui/ui-store.ts')).useUi.getState().stops.length);
-      for (let k = 0; k < n; k++) {
-        const r = await p.evaluate(async ([k, READS]) => {
+      // (a slide that opens on a card of its own has two first views: the card (beat 0) and the slide's words and data (beat 1); each is a stop's record, `beat` says which)
+      const caseAt = await p.evaluate(async () => {
+        const { caseOf } = await import('/src/decks/schema.ts'), st = (await import('/src/ui/ui-store.ts')).useUi.getState().stops;
+        return st.map((x) => x.kind === 'slide' && x.beats > 1 && !!caseOf(x.slide));
+      });
+      const record = async (k, again) => {
+        const r = await p.evaluate(async ([k, again, READS]) => {
           const m = await import('/src/ui/ui-store.ts'), s = m.useUi.getState();
+          // (a second go to the stop already shown is a jump that is not forward: it lands on the slide itself, past its case card)
           s.go(k);
+          if (again) m.useUi.getState().go(k);
           const sleep = (ms) => new Promise((f) => setTimeout(f, ms));
           let last = '', still = 0;
           for (let t = 0; t < 140 && still < 5; t++) {
@@ -150,9 +159,14 @@ const worker = async () => {
           }
           const st = m.useUi.getState(), stop = st.stops[k];
           const read = new Function(`return (${READS})()`)();
-          return { stop: k, slide: stop?.kind === 'slide' ? stop.slide.id : stop?.kind ?? null, landed: still >= 5, ...read };
-        }, [k, READ.toString()]);
+          return { stop: k, beat: st.pos.beat, slide: stop?.kind === 'slide' ? stop.slide.id : stop?.kind ?? null, landed: still >= 5, ...read };
+        }, [k, again, READ.toString()]);
         appendFileSync(out, JSON.stringify({ size, deck: id, ...r }) + '\n');
+      };
+      for (let k = 0; k < n; k++) {
+        if (casesOnly && !caseAt[k]) continue;
+        await record(k, false);
+        if (caseAt[k]) await record(k, true);
       }
       console.error(`${size} ${id}: ${n} stops`);
     } catch (e) { console.error(`${size} ${id}: failed ${String(e.message).slice(0, 200)}`); appendFileSync(out, JSON.stringify({ size, deck: id, failed: String(e.message).slice(0, 200) }) + '\n'); }
