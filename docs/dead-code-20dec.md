@@ -17,9 +17,8 @@ The 2,243 in the audit counted every named-but-unreferenced export; by import gr
 
 ## Big files
 `file-lines` (scripts/text-ratchets.mjs): a hand-written file under `src/` over 800 lines may not grow, and a new one may not start over (judged against the fork point, like comment-lines). 25 stand over it.
-Split so far: `deck/handout.ts` 1400 to 927 (+ `handout-css.ts`: fonts and style sheets); `deck/figures/names-dom.ts` 1728 to 1525 (+ `names-marks.ts`).
+Split so far: `deck/handout.ts` 1400 to 927 (+ `handout-css.ts`: fonts and style sheets); `deck/figures/names-dom.ts` 1728 to 804 (+ `names-marks.ts`, and `clearNames` cut into its passes: `names-clear.ts` runs them in order over the `Field` of `names-field.ts`, with `names-joint.ts`, `names-settle.ts` and the limits in `names-rules.ts`).
 Not split, with the reason: `scene/micro3d/lobule3d.ts` (2168) is one 1,750-line class with 47 lines over 200 characters, which a move would count as new long lines; the seams are the helpers before and after the class, then the class's paint, weld and ink methods into modules that take the instance.
-`names-dom.ts` keeps `clearNames`, one 560-line function: it needs cutting into its passes before it can move.
 
 ## Stores (63 zustand stores in 63 files; `src/state/` holds 4 files)
 By folder: `ui/tests` 8 (with `ir`, `endo`, `slide`, `fibro`, `doppler`), `ui/action` 6, `ui/talk` 4, `scene` 4 (+4 in `lobule`, `labels`), `ui/deck` 3, `ui/case` 3, `decks/hp` 2, one each in a dozen more. About 109 direct `setState` or `getState().x =` sites.
