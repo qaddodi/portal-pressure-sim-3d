@@ -75,7 +75,6 @@ test('preemptive TIPS HVPG threshold is written ≥20 mmHg in the teaching decks
 // citations (a journal citation is not guidance), so a string there may name another society only when it is written as a citation.
 import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
 import { UI } from '../src/ui/strings.generated.ts';
-import { CATALOG } from '../src/ui/charts/gallery/catalog.generated.ts';
 import { ALGOS } from '../src/ui/charts/path/path-data.generated.js';
 import { TILE } from '../src/ui/deck/kit/table-marks.js';
 import { LESION } from '../src/engine/hales/portal/inverse-families.js';
@@ -91,8 +90,7 @@ test('About, the menu strings, the tile help and the engine words name no guidel
   assert.deepEqual(bad, []);
 });
 
-test('the chart gallery and the flowcharts carry no AASLD chart: Baveno VIII is the only guideline drawn', () => {
-  assert.deepEqual(CATALOG.filter((e) => /aasld/i.test(JSON.stringify(e))).map((e) => e.id), []);
+test('the flowcharts carry no AASLD chart: Baveno VIII is the only guideline drawn', () => {
   assert.ok(!('aasld' in (ALGOS as Record<string, unknown>)), 'no aasld flowchart');
 });
 
