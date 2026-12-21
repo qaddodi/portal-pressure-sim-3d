@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { EngineClient, linkPage, type WorkerLike } from '../src/engine/client.ts';
 import { adoptFrame, patient, setParams, resetParamsRev, useEngine, latest } from '../src/engine/store.ts';
 import { bootEngine, engine } from '../src/engine/boot.ts';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { createAppCore } from './helpers/app-worker.ts';
 import { loadPatient } from '../src/ui/patients/index.ts';
 
 function fakeWorker() {
@@ -221,7 +221,7 @@ test('end to end: a switch to B that the stall gave up on loads late, and the fi
     postMessage(msg) { const m = msg as { type: string; id?: string }; if (hold && m.type === 'preset' && m.id === 'cirr-decomp') held.push(msg); else setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
   try {
     await bootEngine(w, 'healthy', 30000, 150);

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { createAppCore } from './helpers/app-worker.ts';
 import { bootEngine, engine, sendEngine, earlyCount, EARLY_MAX } from '../src/engine/boot.ts';
 import type { WorkerLike } from '../src/engine/client.ts';
 
@@ -12,7 +12,7 @@ function inThread(seen: string[]): WorkerLike {
     postMessage(msg) { seen.push((msg as { type: string }).type); setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   return w;
 }
 

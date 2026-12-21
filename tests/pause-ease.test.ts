@@ -13,7 +13,7 @@ import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
 import { bootEngine, engine } from '../src/engine/boot.ts';
 import { live } from '../src/engine/store.ts';
 import { togglePlay } from '../src/ui/shell/transport.ts';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { createAppCore } from './helpers/app-worker.ts';
 import type { WorkerLike } from '../src/engine/client.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
@@ -99,7 +99,7 @@ test('the real button path: the play bar\'s action reaches the shared rate as it
     postMessage(msg) { setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   try {
     await bootEngine(w, 'healthy');
     await new Promise((r) => setTimeout(r, 300));

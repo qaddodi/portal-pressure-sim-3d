@@ -6,7 +6,8 @@ import assert from 'node:assert/strict';
 import { bootEngine } from '../src/engine/boot.ts';
 import { live } from '../src/engine/store.ts';
 import { play, setSpeed, step } from '../src/ui/shell/transport.ts';
-import { createCore, STEP_HEMO_S } from '../src/engine/hales/host/worker-core.js';
+import { createAppCore } from './helpers/app-worker.ts';
+import { STEP_HEMO_S } from '../src/engine/hales/host/worker-core.js';
 import type { WorkerLike } from '../src/engine/client.ts';
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -17,7 +18,7 @@ test('a step is STEP_HEMO_S of model time at every speed, and leaves the model p
     postMessage(msg) { setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   const e = core.engine as () => { t: number };
   try {
     await bootEngine(w, 'healthy');

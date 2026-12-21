@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootEngine } from '../src/engine/boot.ts';
 import { patient, useEngine } from '../src/engine/store.ts';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { createAppCore } from './helpers/app-worker.ts';
 import type { WorkerLike } from '../src/engine/client.ts';
 import { loadPatient } from '../src/ui/patients/index.ts';
 import { timeline, jumpAhead, startTimeline } from '../src/ui/timeline/index.ts';
@@ -28,7 +28,7 @@ test('the session is written, the page is reloaded, and the patient, the setting
     postMessage(msg) { setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   const stopTimeline = startTimeline();
   let stopKeep: (() => void) | undefined;
   try {

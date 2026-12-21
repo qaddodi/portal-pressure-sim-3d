@@ -10,7 +10,7 @@ const mem = new Map<string, string>();
 
 const { bootEngine } = await import('../src/engine/boot.ts');
 const { useEngine } = await import('../src/engine/store.ts');
-const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+const { createAppCore } = await import('./helpers/app-worker.ts');
 const { loadPatient } = await import('../src/ui/patients/index.ts');
 const { useShell } = await import('../src/ui/shell/store.ts');
 const { openSharedFromAddress } = await import('../src/ui/shell/share-wire.ts');
@@ -23,7 +23,7 @@ import type { WorkerLike } from '../src/engine/client.ts';
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 function engine(): WorkerLike {
   const w: WorkerLike = { onmessage: null, onerror: null, postMessage(msg) { setTimeout(() => { void core.handle(msg as never); }, 0); }, terminate() { core.dispose(); } };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   return w;
 }
 const RECIPE = { f: 'sinus', p: { sinus: 0.97 } };

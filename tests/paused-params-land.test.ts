@@ -4,7 +4,7 @@
 // way the page changes parameters, rule raw-setparams) now settles a change made while the model is paused.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { createAppCore } from './helpers/app-worker.ts';
 import { bootEngine, engine } from '../src/engine/boot.ts';
 import { sendParams, modelPaused } from '../src/engine/params-send.ts';
 import { live, patient } from '../src/engine/store.ts';
@@ -21,7 +21,7 @@ function inThread(): WorkerLike {
     postMessage(msg) { setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   return w;
 }
 const k = indexOf('TIPS');
