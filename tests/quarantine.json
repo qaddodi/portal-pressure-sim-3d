@@ -161,5 +161,17 @@
     "name": "a figure's key: the lens's end numbers and colours, the unit once after the top end, swatches in full words; none for Anatomy"
    }
   ]
+ },
+ "tests/hvpg-beside-tips.test.ts": {
+  "owner": "Response-rule ruler thread (eac26f40, src/ui/cards/ResponderRuler.tsx)",
+  "why": "Red at the integration tip since eac26f40: the new ResponderRuler.tsx prints an HVPG without asking the stent rule (hv-flag.ts) or being named in EXEMPT; not touched by the split-table push, and the fix is the ruler's own ruling on stents.",
+  "since": "2026-12-21",
+  "expires": "2026-12-28",
+  "tests": [
+   {
+    "name": "the ratchet: every file that labels a reading \"HVPG\" asks the stent rule or is exempt for a stated reason; no exempt file has since started asking",
+    "expect": "a file prints an HVPG without asking whether a stent is in"
+   }
+  ]
  }
 }
