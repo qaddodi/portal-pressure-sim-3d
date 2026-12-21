@@ -8,6 +8,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { mapHostsOf, mapCapsulesOf, sewnEnds } from '../src/scene/circuit/map-sewn.ts';
+import { secondMateOf } from '../src/scene/vessels/neighbour.ts';
 import { permanentEndsByNode } from '../src/scene/vessels/skin/inventory.ts';
 
 test('every sewn end that meets a permanent vessel has its host, at the point the end stands, with that vessel\'s width rule', () => {
@@ -45,6 +46,32 @@ test('the scene writes each vessel\'s hosts: the paraumbilical (C8) and the retr
       const o = scene.vesselObject(v.id); if (!o || !COURSES.has(v.id)) continue;
       const h = mapCapsulesOf(v), got = on(v.id);
       assert.deepEqual(got, [h[0].length ? 1 : 0, h[1].length ? 1 : 0], v.id);
+    }
+  } finally { scene.dispose(); setSmoothJoins(was); }
+});
+
+test('a vessel answers to a neighbour only as far as that neighbour is drawn: a closed collateral, epigastric or bridging vein leaves no gap in its trunk\'s outline', () => {
+  const was = smoothJoinsOn(); setSmoothJoins(true);
+  const scene = new CelScene({ joins: 'mesh2' });
+  try {
+    const w = (id: string, name: string): number => (scene.vesselObject(id)!.toon.uniforms[name]!.value as { w: number }).w;
+    for (const [goal, live] of [['hidden', 0], ['shown', 1]] as const) {
+      scene.presence.set('EPI_SVC', goal, true); scene.syncTies();
+      for (const id of ['SVC_RA', 'SVC_RA_1']) assert.equal(w(id, 'nbrRoute'), live, `${id} beside the epigastric vein, ${goal}`);
+    }
+    const bridged = NETWORK.find((v) => secondMateOf(v.id))!.id, bridge = secondMateOf(bridged)!;
+    for (const live of [0, 1]) {
+      scene.feeders.set(bridge, live, true); scene.syncTies();
+      assert.equal(w(bridged, 'nbrMate2'), live, 'the middle hepatic vein beside its bridging vein, hidden and drawn');
+    }
+    for (const v of NETWORK) {
+      const o = scene.vesselObject(v.id); if (!o) continue;
+      const asked: string[] = [];
+      o.setTiesDrawn((id) => { asked.push(id); return 0.25; });
+      const u = o.toon.uniforms, all = [u.cmate0, u.cmate1, u.nbrMate2, u.nbrRoute].map((x) => x!.value as { x: number; w: number });
+      for (const m of all) if (m.x >= 0) assert.equal(m.w, 0.25, `${v.id}: a neighbour it answers to follows how far it is drawn`);
+      assert.equal(o.setTiesDrawn(() => 0.25), false, `${v.id}: nothing to redraw when nothing changed`);
+      for (const id of asked) assert.ok(NETWORK.some((n) => n.id === id), `${v.id} answers to ${id}, a vessel of the figure`);
     }
   } finally { scene.dispose(); setSmoothJoins(was); }
 });

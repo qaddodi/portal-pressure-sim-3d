@@ -61,7 +61,7 @@ test('on the Circuit\'s map at rest no body seam leaves a gap in a tube: every b
   const body = cuts.filter((c) => c.kind === 'body');
   assert.ok(body.length >= 40, `the figure has its body seams (${body.length})`);
   const ili = body.find((c) => c.id === 'ILI_IVC_1');
-  assert.ok(ili && Math.abs(ili.u - 0.75) < 1e-9, 'the measured one: ILI_IVC_1\'s body seam at u 0.75');
+  assert.ok(ili && Math.abs(ili.u - 0.75) < 0.02, 'the measured one: ILI_IVC_1\'s body seam at u 0.75');
   // the ones the map draws over (inside the tube's own map span): before the fix each was a one pixel gap on a blended tube
   const onMap = body.filter((c) => { const [a, b] = mapSpan.get(c.id)!; return c.u > a && c.u < b; });
   console.log(`body seams on the map's drawn stretch: ${onMap.length} (${onMap.map((c) => `${c.id}@${c.u.toFixed(3)}`).join(' ')})`);

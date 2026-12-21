@@ -16,6 +16,7 @@
 // the old skin stays drawn meanwhile. A rebuild in the step cost 30 ms to 6.5 s of one frame in node. Without a worker (node tests) every rebuild is still made in the step.
 import type { Color, Object3D } from 'three';
 import type { ReadGeometry } from '../../math/mesh-data.ts';
+import { capsuleOf } from './fine-axis.ts';
 import { NETWORK, NETWORK_BY_ID } from '../network.ts';
 import { REST, seamState, type ShapeState } from '../shape.ts';
 import { PIN_MARGIN, type Pin } from '../coil.ts';
@@ -334,13 +335,11 @@ function easeSplit(j: SkinJunction, axes: ArmAxis[]): ArmAxis[] {
   const sgn = t[0] * h[0] + t[1] * h[1] + t[2] * h[2] < 0 ? 1 : -1, e = SPLIT_EASE_R * j.arms[br]!.restR;
   t = [(sgn * t[0]) / tl, (sgn * t[1]) / tl, (sgn * t[2]) / tl];
   const out = axes.slice();
-  out[br] = { ...b, pts: [[j.J[0] + t[0] * e, j.J[1] + t[1] * e, j.J[2] + t[2] * e], b.pts[1], b.pts[2], b.pts[3]] };
+  out[br] = { ...b, eased: true, pts: [[j.J[0] + t[0] * e, j.J[1] + t[1] * e, j.J[2] + t[2] * e], b.pts[1], b.pts[2], b.pts[3]] };
   return out;
 }
 
-/** An axis as the mesh builder's capsule (sdf.ts): the same three points and radii. */
-export const capsuleOf = (a: ArmAxis): Capsule => ({ n: a.pts.length, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii), mate: a.mate });
-
+export { capsuleOf };
 /** The holes a skin's cuts leave (spec 10.1): a vessel with a side-wall arm on each side of the junction is not drawn between their seams; with an arm on one side only its cut is an ordinary one (the rest of the tube is inside the skin's reach). */
 export function holesOf(cuts: readonly SkinCut[]): { id: string; lo: number; hi: number }[] {
   const out: { id: string; lo: number; hi: number }[] = [];

@@ -1,6 +1,7 @@
 // The skin GATE's raster (tests/skin-gate.test.ts): the real junction skins, as built for the body at rest, drawn in node by the fragment stage's own outline rule (skin/shaders.ts skinPx, skinArmPx, skinSmin, skinSdPx: the JS twin below) on the
 // camera the app really has on a given screen (the rig, at that size). Each pixel of each skin's front faces is the lumen (the outline's distance under -0.5 px), the line (up to the band's edge) or dropped (past it), so "every joint is good" is a number
 // per skin and per screen, not an eyeball on a phone. Nothing is drawn by a GPU: no pictures, no headless browser.
+import { fineOf } from '../src/scene/vessels/skin/fine-axis.ts';
 import { Group, Matrix4, Vector4 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { CEL_STYLE } from '../src/scene/cel-style.ts';
@@ -34,8 +35,9 @@ export function gateSkins(): { scene: CelScene; skins: GateSkin[]; /** the parts
   return { scene, set, plain: (node) => { const d = set.plainDrawOf(node); return d ? byDraw.get(d) : undefined; }, skins: draws.filter((d) => live.has(d)), partsOf: (node) => [...set.partsOf(node)].map(([key, p]) => ({ key, skin: byDraw.get(p.draw)!, keep: p.keep })), done: () => (scene as unknown as { dispose?(): void }).dispose?.() };
 }
 
-/** An arm's exact 3D distance (skin/exact-normal.ts skinArmSd3): from the point to the arm's capsule over its four axis points, less the radius at the nearest. */
-export function sd3(ax: ArmAxis, p: readonly number[], swell = 1): number {
+/** An arm's exact 3D distance (skin/exact-normal.ts skinArmSd3): from the point to the arm's capsule over its sampled axis, less the radius at the nearest. */
+export function sd3(arm: ArmAxis, p: readonly number[], swell = 1): number {
+  const ax = fineOf(arm);
   let best = Infinity, r = 0;
   for (let s = 0; s < ax.pts.length - 1; s++) {
     const a = ax.pts[s]!, b = ax.pts[s + 1]!, ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = [p[0]! - a[0], p[1]! - a[1], p[2]! - a[2]];
@@ -76,11 +78,11 @@ export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: numb
   const W2 = w * dpr, H2 = h * dpr, out: GateStat[] = [];
   for (const { node, mesh, axes } of skins) {
     const n = axes.length, mates = axes.map((a) => a.mate ?? -1), kM = skinKOf(mesh.junction.arms);
-    const ap = axes.map((ax) => ax.pts.map((p, i) => px(p, ax.radii[i]!)));
+    const ap = axes.map(fineOf).map((ax) => ax.pts.map((p, i) => px(p, ax.radii[i]!)));
     // skinArmPx
     const armPx = (fx: number, fy: number, a: number, fragW: number, kPx: number, inkPx: number, fragP?: readonly number[], sub = 0): number => {
       const P = ap[a]!;
-      const segs = ([[P[0], P[1]], [P[1], P[2]], [P[2], P[3]]] as number[][][]).map(([p, q]) => {
+      const segs = P.slice(1).map((q, i) => [P[i]!, q]).map(([p, q]) => {
         const abx = q![0]! - p![0]!, aby = q![1]! - p![1]!, t = Math.min(1, Math.max(0, ((fx - p![0]!) * abx + (fy - p![1]!) * aby) / Math.max(abx * abx + aby * aby, 1e-6)));
         return { d: Math.hypot(fx - p![0]! - abx * t, fy - p![1]! - aby * t) - (p![2]! + t * (q![2]! - p![2]!)), w: p![3]! + t * (q![3]! - p![3]!), r: p![2]! + t * (q![2]! - p![2]!) };
       });
@@ -155,7 +157,7 @@ const cross3 = (a: readonly number[], b: readonly number[]): number[] => [a[1]! 
 export function shadeJumps(skins: readonly GateSkin[], blend: boolean): JumpStat[] {
   const out: JumpStat[] = [];
   for (const { node, mesh, axes } of skins) {
-    const k = skinKOf(mesh.junction.arms), T: TwinArm[] = axes.map((a) => ({ pts: a.pts.flat(), r: a.radii, mate: a.mate }));
+    const k = skinKOf(mesh.junction.arms), T: TwinArm[] = axes.map((a) => ({ pts: fineOf(a).pts.flat(), r: fineOf(a).radii, mate: a.mate }));
     const at = (P: number[]): { n: number[]; L: number[] } => { const L = [0, 0, 0], n = skinNormalTwin(T, k, P[0]!, P[1]!, P[2]!, SKIN_ARM_ABSENT, [0, 0, 1], undefined, blend, L); return { n, L }; };
     const jump = (A: number[], B: number[]): { deg: number; ndl: number } => {
       const a = at(A), b = at(B);
@@ -163,11 +165,11 @@ export function shadeJumps(skins: readonly GateSkin[], blend: boolean): JumpStat
     };
     const st: JumpStat = { node, nDeg: 0, ndl: 0, seg: 0, mateDeg: 0, mateNdl: 0, mates: 0 };
     axes.forEach((ax, ai) => {
-      const pts = ax.pts.flat(), arm = T[ai]!;
-      for (const j of [1, 2]) {
+      const { pts: fp, radii } = fineOf(ax), pts = fp.flat(), arm = T[ai]!;
+      for (let j = 1; j < fp.length - 1; j++) {
         const J = [pts[3 * j]!, pts[3 * j + 1]!, pts[3 * j + 2]!];
         const ta = unit3([J[0]! - pts[3 * j - 3]!, J[1]! - pts[3 * j - 2]!, J[2]! - pts[3 * j - 1]!]), tb = unit3([pts[3 * j + 3]! - J[0]!, pts[3 * j + 4]! - J[1]!, pts[3 * j + 5]! - J[2]!]);
-        const m = unit3([ta[0]! + tb[0]!, ta[1]! + tb[1]!, ta[2]! + tb[2]!]), u = unit3(cross3(m, Math.abs(m[0]!) < 0.9 ? [1, 0, 0] : [0, 1, 0])), v = cross3(m, u), r = ax.radii[j]!;
+        const m = unit3([ta[0]! + tb[0]!, ta[1]! + tb[1]!, ta[2]! + tb[2]!]), u = unit3(cross3(m, Math.abs(m[0]!) < 0.9 ? [1, 0, 0] : [0, 1, 0])), v = cross3(m, u), r = radii[j]!;
         for (const rr of [0.9, 1]) for (let q = 0; q < 32; q++) {
           const ph = (q / 32) * 2 * Math.PI, dir = [0, 1, 2].map((d) => Math.cos(ph) * u[d]! + Math.sin(ph) * v[d]!);
           const P = (s: number): number[] => [0, 1, 2].map((d) => J[d]! + dir[d]! * r * rr + m[d]! * s);
@@ -184,9 +186,9 @@ export function shadeJumps(skins: readonly GateSkin[], blend: boolean): JumpStat
       if (mt > ai) {
         // the run's halves: along lines from one arm's axis points to the other's (and a little off them), where the signed distances cross
         const B = T[mt]!, pb = B.pts as ArrayLike<number>;
-        for (const j of [0, 1, 2, 3]) for (const off of [0, 0.5, 1]) {
+        for (let j = 0; j < fp.length; j++) for (const off of [0, 0.5, 1]) {
           const A0 = [pts[3 * j]!, pts[3 * j + 1]!, pts[3 * j + 2]!], B0 = [pb[3 * j]!, pb[3 * j + 1]!, pb[3 * j + 2]!];
-          const P = (s: number): number[] => [0, 1, 2].map((d) => A0[d]! + (B0[d]! - A0[d]!) * s + off * ax.radii[j]! * (d === 1 ? 1 : 0));
+          const P = (s: number): number[] => [0, 1, 2].map((d) => A0[d]! + (B0[d]! - A0[d]!) * s + off * radii[j]! * (d === 1 ? 1 : 0));
           const f = (s: number): number => { const p = P(s); return skinArmTwinSd(arm, p[0]!, p[1]!, p[2]!) - skinArmTwinSd(B, p[0]!, p[1]!, p[2]!); };
           let prev = f(0), ps = 0;
           for (let i = 1; i <= 64; i++) {

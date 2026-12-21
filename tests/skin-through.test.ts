@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
-import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
+import { SkinSet, capsuleOf } from '../src/scene/vessels/skin/skin-set.ts';
 import { isLiverBranch } from '../src/scene/vessels/skin/inventory.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { SkinObject, type ArmAxis } from '../src/scene/vessels/skin/skin-object.ts';
@@ -24,7 +24,7 @@ const arm = (dir: V3, r: number, lean = 0): ArmAxis => {
   const l = Math.hypot(...dir), d = dir.map((x) => x / l) as V3, at = (t: number): V3 => [d[0] * t + lean * t * t, d[1] * t, d[2] * t];
   return { pts: [[0, 0, 0], at(0.1), at(0.2), at(0.6)], radii: [r, r, r, r] };
 };
-const capsOf = (ax: readonly ArmAxis[]): Capsule[] => ax.map((a) => ({ n: 4, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii), mate: a.mate }));
+const capsOf = (ax: readonly ArmAxis[]): Capsule[] => ax.map(capsuleOf);
 
 test('two arms leaving a node in opposite directions are a run; a Y (120 degrees) and a growing arm are not', () => {
   const T = [arm([0, 1, 0], 0.025), arm([0, -1, 0], 0.025), arm([1, 0, 0], 0.01)];

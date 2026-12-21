@@ -11,6 +11,7 @@
 //      side vein joins, and the far wall is the trunk's own.
 // Pure: points and numbers. The mesh (sdf.ts) and the fragment stage's outline (shaders.ts armCopy.w) both read the pairing from here, so they cannot disagree.
 import type { ArmAxis } from './skin-object.ts';
+import { capsuleOf } from './fine-axis.ts';
 import { sdArm, type Capsule } from './sdf.ts';
 
 /** Two arms are a through run when their outward directions at the node are within this many degrees of opposite. */
@@ -70,13 +71,14 @@ export function weldThrough(axes: readonly ArmAxis[], skip: readonly boolean[] =
     const S = a.pts[2], B = b.pts[2], h = sub(a.pts[1], S), hl = len(h) || 1, gap = len(sub(B, S)) || 1, d = Math.min(hl, BACK_R * a.radii[2]);
     const P1: [number, number, number] = [S[0] + (h[0]! / hl) * d, S[1] + (h[1]! / hl) * d, S[2] + (h[2]! / hl) * d];
     const r1 = a.radii[2] + (b.radii[2] - a.radii[2]) * Math.min(1, d / gap);
-    return { ...a, mate: m, pts: [B, P1, S, a.pts[3]], radii: [b.radii[2], r1, a.radii[2], a.radii[3]] };
+    const hb = sub(b.pts[1], B), hbl = len(hb) || 1;
+    return { ...a, mate: m, tan0: [hb[0]! / hbl, hb[1]! / hbl, hb[2]! / hbl] as [number, number, number], pts: [B, P1, S, a.pts[3]], radii: [b.radii[2], r1, a.radii[2], a.radii[3]] };
   });
-  const caps: Capsule[] = runs.filter((a) => a.mate !== undefined).map((a) => ({ n: 4, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii) }));
+  const caps: Capsule[] = runs.filter((a) => a.mate !== undefined).map((a) => ({ ...capsuleOf(a), mate: undefined }));
   if (!caps.length) return runs;
   const runSd = (P: readonly number[]): number => Math.min(...caps.map((c) => sdArm(c, P[0]!, P[1]!, P[2]!)));
   return runs.map((a, i) => {
-    if (mate[i]! >= 0 || skip[i]) return a;   // (a run's half; a growing arm keeps its own shape: it has its own morph)
+    if (mate[i]! >= 0 || skip[i] || a.eased) return a;   // (a run's half; a growing arm, which has its own morph; a split, whose start easeSplit has set)
     const S = a.pts[2], d0 = len(sub(a.pts[1], S));
     if (d0 <= 0) return a;
     const o = sub(a.pts[1], S).map((x) => x / d0), rb = a.radii[0], reach = d0 + ENTER_REACH_R * rb, step = ENTER_STEP_R * rb;

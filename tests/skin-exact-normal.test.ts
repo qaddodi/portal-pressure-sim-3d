@@ -1,6 +1,7 @@
 // Mohammad, 20 Nov: "ragged torn edge" at the hepatic veins' mouths: the cel shade's hard threshold, the lens lanes and the dust's across are all contours of the pixel's NORMAL, and the skin gave the fragment stage its vertices'
 // normals lerped over a triangle, which across a fillet are wrong by tens of degrees (ROOT CAUSE, exact-normal.ts). The pixel now takes the smooth union's own gradient. Pinned here: the twin of the shader's function is the CPU's
 // sdUnionGrad (the gradient the vertices' normals were sampled from) on every built skin, at rest, with an arm's width changed and with an arm absent; on a seam ring it is the tube's own normal; and the shader reads it before any derivative.
+import { fineOf } from '../src/scene/vessels/skin/fine-axis.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
@@ -50,8 +51,8 @@ test('every skin: the pixel normal is the smooth union\'s own gradient (rest, a 
     make: (mesh, axes, arms) => {
       skins++;
       const A = axes.length, k = skinKOf(mesh.junction.arms);
-      const caps = (sw: number[]): Capsule[] => axes.map((a, i) => ({ n: a.pts.length, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii, (r) => r * sw[i]!), mate: a.mate }));
-      const twin = (sw: number[], off: number[]): TwinArm[] => axes.map((a, i) => ({ pts: a.pts.flat(), r: a.radii, mate: a.mate, sw: sw[i], off: off.includes(i) }));
+      const caps = (sw: number[]): Capsule[] => axes.map((a, i) => ({ n: fineOf(a).pts.length, seam: a.pts[2], pts: Float64Array.from(fineOf(a).pts.flat()), r: Float64Array.from(fineOf(a).radii, (r) => r * sw[i]!), mate: a.mate }));
+      const twin = (sw: number[], off: number[]): TwinArm[] => axes.map((a, i) => ({ pts: fineOf(a).pts.flat(), r: fineOf(a).radii, mate: a.mate, sw: sw[i], off: off.includes(i) }));
       if (axes.some((a) => (a.mate ?? -1) >= 0)) mates++;
       const g = [0, 0, 0], one = Array<number>(A).fill(1), narrowed = one.map((_, i) => (i % 2 ? 0.7 : 1.2));
       const nV = mesh.position.length / 3;

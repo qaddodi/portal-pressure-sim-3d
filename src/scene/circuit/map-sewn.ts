@@ -110,7 +110,7 @@ export function mapHostsOf(def: NetVessel): readonly [MapHost | null, MapHost | 
 }
 
 /** A sewn end that lands in this vessel, seen from the host: its node point, a second point one step up its own course (the way it leaves), and its own width rule. */
-export interface MapGuest { x: number; y: number; x2: number; y2: number; mate: { index: number; baseD: number; widthKind: number } }
+export interface MapGuest { x: number; y: number; x2: number; y2: number; mate: { id: string; index: number; baseD: number; widthKind: number } }
 
 /** Most guests one host holds at a time (the shader's arrays). */
 export const MAP_GUESTS = 3;
@@ -125,7 +125,7 @@ export function mapGuestsOf(def: NetVessel): readonly MapGuest[] {
       const h = hs[e];
       if (!h || h.id !== def.id) continue;
       const t = c.curveC.getTangentAt(e), sg = e === 0 ? 1 : -1;
-      out.push({ x: h.x, y: h.y, x2: h.x + sg * t.x * 0.01, y2: h.y + sg * t.y * 0.01, mate: { index: indexOf(g.lensId), baseD: g.baseD, widthKind: g.widthKind } });
+      out.push({ x: h.x, y: h.y, x2: h.x + sg * t.x * 0.01, y2: h.y + sg * t.y * 0.01, mate: { id: g.id, index: indexOf(g.lensId), baseD: g.baseD, widthKind: g.widthKind } });
     }
   }
   return out.slice(0, MAP_GUESTS);
@@ -157,7 +157,7 @@ export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], re
     const c = COURSES.get(h.id);
     if (!c) return null;
     const he: 0 | 1 = h.from === node ? 0 : 1, p = own.curveC.getPointAt(e), t = c.curveC.getTangentAt(he), sg = he === 0 ? 1 : -1;
-    return { r: circuitRadius(h), g: { x: p.x, y: p.y, x2: p.x + sg * t.x * 0.01, y2: p.y + sg * t.y * 0.01, mate: { index: indexOf(h.lensId), baseD: h.baseD, widthKind: h.widthKind } } };
+    return { r: circuitRadius(h), g: { x: p.x, y: p.y, x2: p.x + sg * t.x * 0.01, y2: p.y + sg * t.y * 0.01, mate: { id: h.id, index: indexOf(h.lensId), baseD: h.baseD, widthKind: h.widthKind } } };
   };
   const one = (e: 0 | 1): MapGuest[] => {
     const own = COURSES.get(def.id), node = e ? def.to : def.from;

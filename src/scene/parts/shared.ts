@@ -3,7 +3,7 @@ import { type BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 import { type NetVessel, NETWORK } from '../vessels/network.ts';
 import { originsOf } from '../vessels/starts.ts';
 import { type JoinsMode } from '../vessels/skin/joins-mode.ts';
-import { neighbourAttr, neighbourAttr2, NBR_STRIDE } from '../vessels/neighbour.ts';
+import { neighbourAttr, neighbourAttr2, routeMatesOf, NBR_STRIDE } from '../vessels/neighbour.ts';
 import { type FlowMarkMode } from '../flow.ts';
 import { type LookId } from '../palette.ts';
 import { EDGES } from '../../engine/hales/portal/topology.js';
@@ -85,10 +85,15 @@ export interface SceneOptions {
   vesselsPerStep?: number;
 }
 
+/** Added to `nbr.y` (a radius, always well under 0.5) where a vertex lies nearest a mate that comes and goes:
+ *  the vertex stage takes it off and scales the radius by how far that mate is drawn. */
+const ROUTE_MARK = 1;
 /** A fork's two tubes know each other (vessels/neighbour.ts): `nbr` on every vertex. */
 export function withNeighbour(id: string, g: BufferGeometry): void {
   // (every tube carries it, zeros where it has no mate: a junction is a fork only with Smooth vessel joins on, and a toggle rewrites the tubes in place, which needs the attribute to be there either way)
   const a = neighbourAttr(id, g.getAttribute('position').array) ?? new Float32Array(g.getAttribute('position').count * NBR_STRIDE);
+  const route = routeMatesOf(id), r = route.length ? neighbourAttr(id, g.getAttribute('position').array, undefined, route) : null;
+  if (r) for (let i = 1; i < a.length; i += NBR_STRIDE) if (a[i]! > 0 && a[i] === r[i] && a[i + 1] === r[i + 1]) a[i] = a[i]! + ROUTE_MARK;
   g.setAttribute('nbr', new Float32BufferAttribute(a, NBR_STRIDE));
   // (a fork host's second mate rides in lensR and tipK, which a host does not use: the vertex stage has no attribute to spare, vessels/shaders.ts hasN2)
   const b = neighbourAttr2(id, g.getAttribute('position').array);

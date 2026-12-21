@@ -165,8 +165,8 @@ function build(): Map<string, CircuitCourse> {
 /** Every drawn vessel's courses, by edge ID. */
 export const COURSES: ReadonlyMap<string, CircuitCourse> = build();
 
-/** Slices a tube needs for its map course to keep its rounded corners: 24 to a scene unit of the longer course (the body's own is 30 to a unit of its course). */
+/** Slices a tube needs for its map course to keep its rounded corners: 48 to a scene unit of the longer course (the body's own is 30 to a unit of its course). */
 export function slicesFor(id: string): number {
   const c = COURSES.get(id);
-  return c ? Math.min(360, Math.max(16, Math.ceil(c.lenC * 24))) : 0;
+  return c ? Math.min(360, Math.max(24, Math.ceil(c.lenC * 48))) : 0;
 }

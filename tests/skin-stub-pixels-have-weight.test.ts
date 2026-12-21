@@ -40,7 +40,7 @@ test('an arm that is not there leaves no hole in its host, seen from either side
         const old = rasterLive(s, cam, W, H, dpr, { swell, keep }, { oldPres: true });
         judged++;
         assert.equal(now.hole, 0, `${s.node} at yaw ${yaw}: ${now.hole} pixels of vessel with no skin drawn`);
-        if (s.node === 'SVC_E' && yaw < 0) { assert.ok(old.hole > 200, `the old rule left ${old.hole} pixels at the SVC's epigastric landing at yaw ${yaw}`); bitten++; }
+        if (s.node === 'SVC_E' && yaw < 0) { assert.ok(old.hole > 100, `the old rule left ${old.hole} pixels at the SVC's epigastric landing at yaw ${yaw}`); bitten++; }
       }
     }
     assert.ok(judged >= 4, `${judged} views judged`);

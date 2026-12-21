@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
-import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
+import { SkinSet, capsuleOf } from '../src/scene/vessels/skin/skin-set.ts';
 import { SkinObject } from '../src/scene/vessels/skin/skin-object.ts';
 import { sdArm, sdUnion, skinKOf, type Capsule } from '../src/scene/vessels/skin/sdf.ts';
 
@@ -18,7 +18,7 @@ test('every skin: each interior vertex is on the smooth union of its arms and no
   const set = new SkinSet({
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, axes, arms) => {
-      const caps: Capsule[] = axes.map((a) => ({ n: a.pts.length, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii), mate: a.mate }));
+      const caps: Capsule[] = axes.map(capsuleOf);
       built.push({ node: mesh.junction.node, position: mesh.position, ring: new Set(mesh.seamVerts.flatMap((a) => [...a])), caps, k: skinKOf(mesh.junction.arms), rmin: Math.min(...mesh.junction.arms.map((a) => a.restR)), arms: mesh.junction.arms.length });
       return new SkinObject(mesh, arms[0]!, axes, arms);
     },

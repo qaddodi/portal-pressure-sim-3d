@@ -1,6 +1,7 @@
 // Junction skins, WP6 (docs/junction-skin-spec.md section 5): the skin and the tubes it joins AGREE where they meet, on the REAL network at rest. A seam is where one arm's tube hands over to the skin, so every number the two stages
 // make there (the vertex's place, the colour's ramp position, the ink's distance, the alpha) must be the same, or a crack, a step or a kink shows. These read the JS twins of the two vertex stages (vessels/skin/arm-twins.ts normalShift)
 // and of the fragment's ink rule; the GLSL itself is compiled by tests/glsl-compile.test.ts and tests/skin-shaders.test.ts.
+import { fineOf } from '../src/scene/vessels/skin/fine-axis.ts';
 import { isBraid } from '../src/scene/vessels/skin/braid-arm.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -174,15 +175,15 @@ function inkTwin(cam: PerspectiveCamera, axes: readonly ArmAxis[], swell: number
   const smooth = (a: number, b: number, x: number): number => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   // skinArmPx: the distance to the arm's capsule, and (fragW >= 0) the depth rule: an arm whose surface at its nearest point is out of the pixel's depth is held out of the blend
   const armPx = (frag: readonly number[], ax: ArmAxis, fragW = -1, kPx = 0): number => {
-    const a = project(ax.pts[0], ax.radii[0]), b = project(ax.pts[1], ax.radii[1]), c = project(ax.pts[2], ax.radii[2]), d = project(ax.pts[3], ax.radii[3]);
+    const fine = fineOf(ax), pp = fine.pts.map((p, i) => project(p, fine.radii[i]!));
     const seg = (p: number[], q: number[]): { d: number; w: number; r: number } => {
       const abx = q[0]! - p[0]!, aby = q[1]! - p[1]!, t = Math.min(1, Math.max(0, ((frag[0]! - p[0]!) * abx + (frag[1]! - p[1]!) * aby) / Math.max(abx * abx + aby * aby, 1e-6)));
       const r = p[2]! + t * (q[2]! - p[2]!);
       return { d: Math.hypot(frag[0]! - p[0]! - abx * t, frag[1]! - p[1]! - aby * t) - r, w: p[3]! + t * (q[3]! - p[3]!), r };
     };
-    const best = [seg(a, b), seg(b, c), seg(c, d)].reduce((m, x) => (x.d < m.d ? x : m));
+    const best = pp.slice(1).map((q, i) => seg(pp[i]!, q)).reduce((m, x) => (x.d < m.d ? x : m));
     if (fragW < 0) return best.d;
-    // the hold-out in 3D (skin/shaders.ts skinArmPx): the pixel's place at its depth, against the arm's capsule over the four axis points
+    // the hold-out in 3D (skin/shaders.ts skinArmPx): the pixel's place at its depth, against the arm's capsule over its sampled axis
     const ndcZ = ((cam.far + cam.near) / (cam.far - cam.near) * fragW - 2 * cam.far * cam.near / (cam.far - cam.near)) / fragW;
     const P = new Vector3(((frag[0]! / (RES * DPR)) - 0.5) * 2, ((frag[1]! / (RES * DPR)) - 0.5) * 2, ndcZ).unproject(cam);
     const gap = sd3(ax, [P.x, P.y, P.z]) / Math.max(wpc(fragW), 1e-9) * DPR;

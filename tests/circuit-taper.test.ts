@@ -81,8 +81,8 @@ test('the shader joins the widths by the map\'s own distance (the course\'s leng
   assert.match(VESSEL_VS, /float circAt = uv\.x \* cl\.y \/ CIRC_MAPK;/);
   assert.match(VESSEL_VS, /float circTo = \(1\.0 - uv\.x\) \* cl\.y \/ CIRC_MAPK;/);
   assert.doesNotMatch(VESSEL_VS, /float k0 = 1\.0 - smoothstep\(0\.0, 0\.3, uv\.x\); if \(k0 > 0\.0\) wc/, 'no share-of-length ease on the map');
-  assert.match(VESSEL_VS, /uniform vec3 cmate0;/);
-  assert.match(VESSEL_VS, /uniform vec2 cease;/);
+  assert.match(VESSEL_VS, /uniform vec4 cmate0, cmate1;/);
+  assert.match(VESSEL_VS, /uniform vec2 cease, ceaseMax;/);
 });
 
 test('the scene gives every vessel with a pair its map mates once, not through the joins switch (a skin may take an end of the body, never of the map)', () => {

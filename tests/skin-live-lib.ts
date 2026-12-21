@@ -1,6 +1,7 @@
 // The skin's outline at the LIVE swells (tests/skin-gate-lib.ts draws it at rest: every arm at its built width, every arm kept). The node-side twin of skin/shaders.ts for one patient's numbers: each arm's swell from the engine's
 // diameter by the figure's rule (glsl-shared.ts swellOf), absent growing arms left out (keepOf), the vertex swell, the fragment ink band and seam pad, and the depth hold-out. No GPU.
 // A skin pixel is HOLE when the shader drops it (past the band) or INK when it keeps it as line only, at a place the live union (kept arms, no depth rule) says is lumen: what the figure shows black where it should be vessel.
+import { fineOf } from '../src/scene/vessels/skin/fine-axis.ts';
 import { Group, Matrix4, PerspectiveCamera, Vector3, Vector4 } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { CEL_STYLE } from '../src/scene/cel-style.ts';
@@ -81,7 +82,7 @@ export function rasterLive(skin: GateSkin, cam: PerspectiveCamera, w: number, h:
   const px = (p: ArrayLike<number>, R: number): number[] => { const q = clip(p); return [(q.x / q.w * 0.5 + 0.5) * w * dpr, (q.y / q.w * 0.5 + 0.5) * h * dpr, R / wpc(q.w) * dpr, q.w]; };
   const W2 = w * dpr, H2 = h * dpr, kM = skinKOf(arms);
   const mates = axes.map((a) => a.mate ?? -1);
-  const ap = (sw: readonly number[]) => axes.map((ax, a) => ax.pts.map((p, i) => px(p, ax.radii[i]! * sw[a]!)));
+  const ap = (sw: readonly number[]) => axes.map(fineOf).map((ax, a) => ax.pts.map((p, i) => px(p, ax.radii[i]! * sw[a]!)));
   const apLive = ap(cs.swell);
   const gWKeepOf = (raw: readonly number[]): number => { let kept = 0; for (let i = 0; i < n; i++) kept += raw[i]! * (cs.keep[i] ? 1 : 0); return cs.keep.every(Boolean) ? 1 : 1 / Math.max(kept, 1e-4); };
 
@@ -137,7 +138,7 @@ export function rasterLive(skin: GateSkin, cam: PerspectiveCamera, w: number, h:
       const ramp = variant.ramp ?? (variant.seamEverywhere ? [SKIN_HOLD_FROM_K, seamTo] : [SKIN_HOLD_FREE_FROM_K + (SKIN_HOLD_FROM_K - SKIN_HOLD_FREE_FROM_K) * wSeam, SKIN_HOLD_FREE_TO_K + (seamTo - SKIN_HOLD_FREE_TO_K) * wSeam]);
       const armHeld = (arm: number, holdLive: boolean): number => smooth(ramp[0] * kPx, ramp[1] * kPx, sd3(axes[arm]!, fragPOf(arm), holdLive ? cs.swell[arm]! : 1) / Math.max(wpc(fragW), 1e-9) * dpr);
       const armPx = (arm: number, depth: boolean, holdLive: boolean, sub = 0): number => {
-        const P = apLive[arm]!, segs = ([[P[0], P[1]], [P[1], P[2]], [P[2], P[3]]] as number[][][]).map(([p, q]) => {
+        const P = apLive[arm]!, segs = P.slice(1).map((q, i) => [P[i]!, q]).map(([p, q]) => {
           const abx = q![0]! - p![0]!, aby = q![1]! - p![1]!, tt = Math.min(1, Math.max(0, ((fx - p![0]!) * abx + (fy - p![1]!) * aby) / Math.max(abx * abx + aby * aby, 1e-6)));
           return Math.hypot(fx - p![0]! - abx * tt, fy - p![1]! - aby * tt) - (p![2]! + tt * (q![2]! - p![2]!));
         });
@@ -174,7 +175,7 @@ export function rasterLive(skin: GateSkin, cam: PerspectiveCamera, w: number, h:
         const old = sdOf(true, !!variant.holdoutLive, !!variant.absentInUnion, 0);
         if (old > band) {
           nd.a++;
-          const k = skinShadeK(kM, wpc(fragW)), tw = (off: readonly boolean[]): TwinArm[] => axes.map((ax, i) => ({ pts: ax.pts.flat(), r: ax.radii, mate: ax.mate, sw: cs.swell[i]!, off: off[i]! }));
+          const k = skinShadeK(kM, wpc(fragW)), tw = (off: readonly boolean[]): TwinArm[] => axes.map((ax, i) => ({ pts: fineOf(ax).pts.flat(), r: fineOf(ax).radii, mate: ax.mate, sw: cs.swell[i]!, off: off[i]! }));
           const nAll = skinNormalTwin(tw(axes.map(() => false)), k, fragP[0]!, fragP[1]!, fragP[2]!, SKIN_ARM_ABSENT), nKept = skinNormalTwin(tw(cs.keep.map((q) => !q)), k, fragP[0]!, fragP[1]!, fragP[2]!, SKIN_ARM_ABSENT), L = lightUnit();
           const cosA = nAll[0] * nKept[0] + nAll[1] * nKept[1] + nAll[2] * nKept[2], dS = Math.abs((nAll[0] - nKept[0]) * L[0] + (nAll[1] - nKept[1]) * L[1] + (nAll[2] - nKept[2]) * L[2]);
           if (Math.acos(Math.min(1, Math.max(-1, cosA))) > 15 * Math.PI / 180) nd.b++;
@@ -199,7 +200,7 @@ export function rasterLive(skin: GateSkin, cam: PerspectiveCamera, w: number, h:
     const lo = half(pts), up = half([...pts].reverse()), hull = [...lo.slice(0, -1), ...up.slice(0, -1)];
     const kRef = kM / wpc(clip(mesh.junction.J).w) * dpr;
     const flat = (fx: number, fy: number): number => {
-      const d = axes.map((_, i) => (arms[i] == null || !cs.keep[i]) ? 1e9 : (() => { const P = apLive[i]!; return Math.min(...([[P[0], P[1]], [P[1], P[2]], [P[2], P[3]]] as number[][][]).map(([p, q]) => { const abx = q![0]! - p![0]!, aby = q![1]! - p![1]!, tt = Math.min(1, Math.max(0, ((fx - p![0]!) * abx + (fy - p![1]!) * aby) / Math.max(abx * abx + aby * aby, 1e-6))); return Math.hypot(fx - p![0]! - abx * tt, fy - p![1]! - aby * tt) - (p![2]! + tt * (q![2]! - p![2]!)); })); })() + 2 * kRef * (1 - smooth(0, SKIN_ARM_ABSENT, cs.swell[i]!)));
+      const d = axes.map((_, i) => (arms[i] == null || !cs.keep[i]) ? 1e9 : (() => { const P = apLive[i]!; return Math.min(...P.slice(1).map((q, i) => [P[i]!, q]).map(([p, q]) => { const abx = q![0]! - p![0]!, aby = q![1]! - p![1]!, tt = Math.min(1, Math.max(0, ((fx - p![0]!) * abx + (fy - p![1]!) * aby) / Math.max(abx * abx + aby * aby, 1e-6))); return Math.hypot(fx - p![0]! - abx * tt, fy - p![1]! - aby * tt) - (p![2]! + tt * (q![2]! - p![2]!)); })); })() + 2 * kRef * (1 - smooth(0, SKIN_ARM_ABSENT, cs.swell[i]!)));
       let o = 0, first = true;
       for (let i = 0; i < n; i++) { const m = mates[i]!; if (m > -0.5 && m < i - 0.5) continue; let di = d[i]!; if (m > i + 0.5) di = Math.min(di, d[m]!); o = first ? di : smin(o, di, kRef); first = false; }
       return o;
@@ -217,7 +218,7 @@ export function rasterLive(skin: GateSkin, cam: PerspectiveCamera, w: number, h:
   }
   for (const p of best.values()) if (p.ref) { st.lumenRef++; if (p.w === Infinity) st.hole++; else if (!p.lumen) { st.inkOnly++; if (p.deep) st.deepInk++; } }
   if (opts?.shade) {
-    const L = lightUnit(), tw: TwinArm[] = axes.map((ax, i) => ({ pts: ax.pts.flat(), r: ax.radii, mate: ax.mate, sw: cs.swell[i]!, off: !cs.keep[i] }));
+    const L = lightUnit(), tw: TwinArm[] = axes.map((ax, i) => ({ pts: fineOf(ax).pts.flat(), r: fineOf(ax).radii, mate: ax.mate, sw: cs.swell[i]!, off: !cs.keep[i] }));
     const sAt = (f: { p: number[]; k: number }, project: boolean): number => {
       const d: number[] = [0]; let g = skinNormalTwin(tw, f.k, f.p[0]!, f.p[1]!, f.p[2]!, SKIN_ARM_ABSENT, [0, 0, 1], d), q = f.p;
       if (project) { q = [f.p[0]! - g[0] * d[0]!, f.p[1]! - g[1] * d[0]!, f.p[2]! - g[2] * d[0]!]; g = skinNormalTwin(tw, f.k, q[0]!, q[1]!, q[2]!, SKIN_ARM_ABSENT); }

@@ -22,17 +22,23 @@ test('the action kinds the decks use are the ones the engine host applies', () =
     applyAction(engine, { kind });
     assert.ok(called.length > 0, `the host has no action "${kind}"`);
   }
+  let walked = 0;
   for (const [id, d] of decks) for (const s of d.slides) {
+    walked++;
     const list = s.action == null ? [] : Array.isArray(s.action) ? s.action : [s.action];
     for (const a of list as { kind: string }[]) assert.ok((ACTION_KINDS as readonly string[]).includes(a.kind), `${id}/${s.id}: ${a.kind}`);
   }
+  assert.ok(walked >= SOURCE_IDS.length, `every deck has slides: ${walked} walked`);
 });
 
 test('every slide that loads a patient names one the app has, and every reading it shows is a tile or a derived reading with a card', () => {
+  let walked = 0;
   for (const [id, d] of decks) for (const s of d.slides) {
+    walked++;
     const where = `${id}/${s.id}`;
     if (s.preset) assert.ok(PRESET_IDS.has(s.preset), `${where}: no patient "${s.preset}"`);
     // (`key` lists the readings a chart highlights, which may be ones no tile shows: the shift chart's `svr` and `spl`)
     for (const t of s.tiles ?? []) assert.ok(TILE[t] || DERIVED.has(t), `${where}: "${t}" is neither a tile nor a derived reading with a card`);
   }
+  assert.ok(walked >= SOURCE_IDS.length, `every deck has slides: ${walked} walked`);
 });

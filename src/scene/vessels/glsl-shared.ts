@@ -238,19 +238,36 @@ export const STUMP_K_GLSL = /* glsl */ `float stumpK(float a, float R) {
 }`;
 
 /** A free end in the Circuit is round: the pixels outside a half circle at the end are carved away. Reads: circT, circCap, vUv, len, vU, vCen, projY, vR, inkOn. Spliced exactly where it stood in vessels/shaders.ts. */
-export const CAP_CARVED_GLSL = /* glsl */ `bool capCarved(float across) {
+export const CAP_CARVED_GLSL = /* glsl */ `float capInkW(out float wpc) {   // the line's width at a free end, as the vertex stage's is (the same clamp, at the axis's depth)
+  wpc = ${wpcGlsl('vCen.z', 'projY', 'vU')};
+  float rCss = vR / max(wpc, 1e-6), art = ${F(CEL_STYLE.ARTERY.INK_K - 1)} * (1.0 - lensUse) * smoothstep(${F(TAPER_FROM)}, ${F(TAPER_TO)}, rCss);
+  float w = clamp(${F(CEL_STYLE.LINE_R)} * rCss, ${F(CEL_STYLE.LINE_MIN)}, ${F(CEL_STYLE.LINE_MAX)}) * (1.0 + art);
+  return min(${F(CEL_STYLE.LINE_MAX)}, w) * mix(1.0, ${F(CIRC_INK_K)}, circT) * wpc * inkOn;
+}
+bool capCarved(float across) {
   float k = smoothstep(0.7, 1.0, circT);
   if (k <= 0.0 || circCap.x + circCap.y < 0.5) return false;
+  if ((circCap.x > 0.5 && vUv.x < 1.0e-5) || (circCap.y > 0.5 && vUv.x > 0.99999)) return true;   // (the dome past the end is not drawn: the end is carved round on the tube itself)
   float dd = 1e9;
   if (circCap.x > 0.5) dd = vUv.x * len * vU;
   if (circCap.y > 0.5) dd = min(dd, (1.0 - vUv.x) * len * vU);
-  float wpc = ${wpcGlsl('vCen.z', 'projY', 'vU')};   // (the axis's depth, the one the vertex stage built the line from)
-  float rCss = vR / max(wpc, 1e-6);   // CSS px, as the vertex stage's line is (the same clamp)
-  float ink = min(${F(CEL_STYLE.LINE_MAX)}, clamp(${F(CEL_STYLE.LINE_R)} * rCss, ${F(CEL_STYLE.LINE_MIN)}, ${F(CEL_STYLE.LINE_MAX)}) * (1.0 + ${F(CEL_STYLE.ARTERY.INK_K - 1)} * (1.0 - lensUse) * smoothstep(${F(TAPER_FROM)}, ${F(TAPER_TO)}, rCss))) * mix(1.0, ${F(CIRC_INK_K)}, circT) * wpc * inkOn;
+  float wpc, ink = capInkW(wpc);
   float R = (vR + ink) * k, a = dd + ink * k;
   if (a >= R) return false;
   float q = 1.0 - a / R;
   return across * across + q * q > 1.0;
+}
+float capInk(float across) {   // the line that runs round the carved end
+  float k = smoothstep(0.7, 1.0, circT);
+  if (k <= 0.0 || circCap.x + circCap.y < 0.5) return 0.0;
+  float dd = 1e9;
+  if (circCap.x > 0.5) dd = vUv.x * len * vU;
+  if (circCap.y > 0.5) dd = min(dd, (1.0 - vUv.x) * len * vU);
+  float wpc, ink = capInkW(wpc);
+  float R = vR + ink, a = dd + ink;
+  if (a >= R) return 0.0;
+  float q = 1.0 - a / R, d = (sqrt(across * across + q * q) * R - vR) / max(wpc, 1e-6) * dpr;
+  return smoothstep(-0.5, 0.5, d) * k;
 }`;
 
 /** The suture's thread and its edge, on every look: a pale thread and its dark edge. One declaration for the tube's marks (PROCEDURE_MARKS_GLSL) and the welded ends' suture (vessels/suture.ts). */
