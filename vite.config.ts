@@ -59,6 +59,8 @@ export function vendorChunk(id: string): string | undefined {
   const m = /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(id.split('\\').join('/'));
   if (!m) return undefined;
   if (m[1] === 'three') return 'three';
+  // react-dom/server draws only the printed notes' charts: it goes with that lazy chunk, not the first load
+  if (m[1] === 'react-dom' && /\/react-dom\/(?:server[.?]|cjs\/react-dom-server)/.test(id.split('\\').join('/'))) return undefined;
   if (m[1] === 'react' || m[1] === 'react-dom' || m[1] === 'scheduler') return 'react';
   return undefined;
 }
