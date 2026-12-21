@@ -14,6 +14,7 @@ test('the Gate workflow runs on integration pushes, writes a status, and runs th
   assert.deepEqual(obj(on.push).branches, ['claude/project-thread-ge1swr']);
   assert.ok('workflow_dispatch' in on, 'it can be run by hand, which is how a PARTIAL run is completed');
   assert.equal(obj(g.permissions).statuses, 'write');
+  assert.deepEqual(g.concurrency, { group: 'gate', 'cancel-in-progress': 'false' }, 'a newer push waits: cancelling left no run that finished');
   const steps = obj(obj(g.jobs).gate).steps as Yaml[];
   const checkout = steps.map(obj).find((s) => String(s.uses).startsWith('actions/checkout@'))!;
   assert.equal(obj(checkout.with)['fetch-depth'], '0');

@@ -9,4 +9,5 @@ Status: pushed, not yet seen
   was dropped as a repeat on screens that cut the banding slide. The plan now asks every card of the block. The test compares every screen size, not only the Mac frame.
 - Time axis and crosshair: the time is rounded once, then split into minutes and seconds (and into day and hour), so no "1:60" and no "24:00".
 - The title reads 156K; the search index and the allowed-numbers list follow.
+- Server gate: a newer push no longer cancels a running gate (8 of 11 runs on 21 Dec were cancelled); the newest waits its turn.
 **To test:** `node --test tests/notes-proc-steps.test.ts tests/chart-timescale.test.ts tests/chart-one-clock.test.ts`. On a device: Print notes for 72 hours after a bleed, "After the bands" has its figure.

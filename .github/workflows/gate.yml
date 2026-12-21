@@ -15,10 +15,10 @@ on:
       - 'tests-status.json'
   workflow_dispatch:
 
-# A newer push cancels an older gate: the newest run judges everything since the last complete green commit, so nothing a cancelled run covered is left out.
+# A newer push never cancels a running gate (pushes from parallel threads cancelled 8 of 11 runs on 21 Dec): one runs, the newest waits and judges everything since the last complete green commit.
 concurrency:
   group: gate
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
