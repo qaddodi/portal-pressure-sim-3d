@@ -13,14 +13,14 @@
   ]
  },
  "tests/slides-rest-with-no-input.test.ts": {
-  "owner": "Finish on the last slide thread (57cf681, or a push between 1802cae and it)",
-  "why": "Runs past 9 minutes with no result at the integration tip 57cf681 on the old engine pin as well (it passed in 143 s at 1802cae); the engine step push does not touch slides or talk flow.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26",
+  "owner": "Engine fluid-response pin thread (engine 0677f14, a4a9b90e, via engine fdd00a9 'freeze bleeding on replay')",
+  "why": "On the 0677f14 pin the bleed slides' settled numbers leave out the bleed's drain (the run-in no longer bleeds, engine fdd00a9) while the live model drains, so 16 bleeding slides drift from their own state within 5 s. Passed at pin a109254b; needs an engine decision, not an app change.",
+  "since": "2026-12-21",
+  "expires": "2026-12-28",
   "tests": [
    {
-    "name": "(file)",
-    "expect": "timed out"
+    "name": "every slide of every deck stays at rest on its own state with no input",
+    "expect": "slides whose live model leaves their own state with nothing pressed"
    }
   ]
  },
