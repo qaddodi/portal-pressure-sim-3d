@@ -5,11 +5,13 @@ import { look, type Look } from '../looks.ts';
 import { paperAsk, type Frame, type Shape } from '../scene.ts';
 import { RX as RX0 } from '../plot/rx-bands.generated.js';
 import { yOf, decOf } from '../plot/scales.ts';
-import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap } from './model.ts';
+import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap, pathHitsBox } from './model.ts';
 import type { FlowSeries, Geo, LineRow } from './model.ts';
+import { endColumn, endShapes } from './ends.ts';
 import { count } from '../../text/count.ts';
 import { clamp } from '../../../shared/num.ts';
 
+export { pathHitsBox };
 export const RX = RX0 as unknown as Record<string, [name: string, on: (params: unknown) => boolean, tone: string]>;
 const tokOf = (v: string) => v.replace(/^--/, '');
 
@@ -36,17 +38,21 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
   const ax = ser.ax, bandEm = rx.length ? 1.4 + 0.32 * rx.length : 0, h = Math.round(paperAsk(spec.height ?? flowTimeFit(w, f, keys, bandEm, spec.room, spec.cap, ser.pScale.ticks.length), c));
   const want = spec.height == null && !spec.cap ? flowTimeFit(w, f, keys, bandEm, 0, 0) : h;   // (what it would be given no room: the card judges its pair by it)
-  const G = flowGeo(ser, clock, keys, rx.length, w, h, f), LINES: LineRow[] = linesOf(keys, spec.stented);
+  // (on screen the two readings stand large at the lines' ends; the printed notes keep the panel, the gridlines, the numbers and the key)
+  const LINES: LineRow[] = linesOf(keys, spec.stented), clean = !c.paper;
+  const col = clean ? endColumn(ser, LINES, w, h, f, h - 1.7 * f - bandEm * f) : null;
+  const G = flowGeo(ser, clock, keys, rx.length, w, h, f, col?.w);
   const { L, R, T, B, meal } = G, X = (mm: number) => xAt(G, ax, mm);
-  const surf2 = lk('plot.bg').fill!;
+  const surf2 = lk('plot.bg').fill!, ground = c.pal.tok('surface');
   const shapes: Shape[] = [];
   // a word as its look says (size, weight, colour, halo, letter spacing), at (x, y); o moves what a frame moves (anchor, alpha)
   const say = (x: number, y: number, s: string, l: Look, o: Partial<Extract<Shape, { k: 'text' }>> = {}): void => {
-    shapes.push({ k: 'text', x, y, s, size: l.size ?? f, weight: l.weight, color: l.fill!, ...(l.halo ? { halo: l.halo } : {}), ...(l.upper ? { upper: true } : {}), ...(l.ls ? { ls: l.ls } : {}), ...o });
+    const halo = l.halo && (clean ? { ...l.halo, color: ground } : l.halo);
+    shapes.push({ k: 'text', x, y, s, size: l.size ?? f, weight: l.weight, color: l.fill!, ...(halo ? { halo } : {}), ...(l.upper ? { upper: true } : {}), ...(l.ls ? { ls: l.ls } : {}), ...o });
   };
   // the panel, from just under the legend to the foot
   const top = G.keyH + 0.1 * f, pr = Math.max(0, Math.min(10, w / 4, (h - top) / 4));
-  shapes.push({ k: 'rect', x: 0, y: top, w, h: h - top, r: pr, fill: surf2 });
+  if (!clean) shapes.push({ k: 'rect', x: 0, y: top, w, h: h - top, r: pr, fill: surf2 });
   // the treatments under the clock: their names on one row, then a thin bar each
   if (rx.length) {
     let nx = L;
@@ -65,13 +71,13 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   // gridlines (the left axis draws them), numbers on each side in the line's colour
   const gridLine = lk('plot.grid.line', { cut: false }).stroke!, gridW = lk('plot.grid.line', { cut: false }).width!;
   const showL = showsOf(ser.pScale, lowY, f), showR = showsOf(ser.fScale, upY, f);
-  ser.fScale.ticks.forEach((v, j) => { if (showR(j)) say(R + 6, upY(v) + 0.35 * f, v.toFixed(decOf(ser.fScale)), gl(1), { anchor: 'start' }); });
-  ser.pScale.ticks.forEach((v, j) => {
+  (clean ? [] : ser.fScale.ticks).forEach((v, j) => { if (showR(j)) say(R + 6, upY(v) + 0.35 * f, v.toFixed(decOf(ser.fScale)), gl(1), { anchor: 'start' }); });
+  (clean ? [] : ser.pScale.ticks).forEach((v, j) => {
     shapes.push({ k: 'line', x1: L, x2: R, y1: lowY(v), y2: lowY(v), pen: { color: gridLine, w: gridW } });
     if (showL(j)) say(L - 6 - rxGap(rx.length, f), lowY(v) + 0.35 * f, v.toFixed(decOf(ser.pScale)), gl(0), { anchor: 'end' });
   });
   // the legend: each line's swatch, name and unit (the lower line's on the left, the upper's on the right or under it)
-  legendOf(keys, f, spec.stented).forEach((k, j) => {
+  (clean ? [] : legendOf(keys, f, spec.stented)).forEach((k, j) => {
     const right = j > 0 && G.oneRow, y = (j && !G.oneRow ? G.rowH : 0) + 0.75 * f, x0 = right ? w : 0, kl = lk('time.key.line', {}, k.c), kt = lk('time.key.text', {}, k.c), ku = lk('time.key.unit');
     shapes.push({ k: 'line', x1: x0 + (right ? -16 : 0), x2: x0 + (right ? 0 : 16), y1: y, y2: y, pen: { color: kl.stroke!, w: kl.width!, cap: kl.cap } });
     if (right) { say(x0 - 22, y + 0.36 * f, k.name, kt, { anchor: 'end' }); say(x0 - 22 - cw(k.name, f, true) - cw(' ', f), y + 0.36 * f, k.unit, { ...ku, size: f }, { anchor: 'end' }); }
@@ -84,7 +90,9 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   say(X(ax.end) + G.half, B + 1.25 * f, meal ? 'min' : 'days', lk('plot.ax'), { anchor: 'start' });
   if (meal) {
     const mealLine = lk('ft.meal');
-    say((X(MINUTES.from) + X(0)) / 2, T - 0.6 * f, 'Fasting', lk('ft.t', { meal: false }), { anchor: 'middle' });
+    // (beside the end readings the fasting minutes are narrow: on screen the word moves left just enough to clear the meal's line)
+    const fast = (X(MINUTES.from) + X(0)) / 2, half = cw('Fasting', f, true) / 2;
+    say(clean ? Math.max(half, Math.min(fast, X(0) - 5 - half)) : fast, T - 0.6 * f, 'Fasting', lk('ft.t', { meal: false }), { anchor: 'middle' });
     shapes.push({ k: 'line', x1: X(0), x2: X(0), y1: T - 1.5 * f, y2: B, pen: { color: mealLine.stroke!, w: mealLine.width!, dash: mealLine.dash } });
     say(X(0) + 6, T - 0.6 * f, 'Meal', lk('ft.t', { meal: true }));
   }
@@ -100,9 +108,9 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   const plan = startPlan(G, ser, LINES, rx.length, !!c.paper);
   const startAt: number[] = [];
   plan.starts.forEach(({ x, y, txt }, i) => {
-    const ring = lk('ft.start', {}, LINES[i]![3]);
-    shapes.push({ k: 'circle', cx: plan.own[i]![0], cy: plan.own[i]![1], r: Math.max(3, f * 0.3), fill: ring.fill, pen: { color: ring.stroke!, w: ring.width! } });
-    say(x, y, txt, lk('ft.v0', {}, LINES[i]![3]));
+    const ring = lk('ft.start', {}, LINES[i]![3]), v0 = lk('ft.v0', {}, LINES[i]![3]);
+    if (!clean) shapes.push({ k: 'circle', cx: plan.own[i]![0], cy: plan.own[i]![1], r: Math.max(3, f * 0.3), fill: ring.fill, pen: { color: ring.stroke!, w: ring.width! } });
+    say(x, y, txt, v0, clean ? { size: 1.2 * f } : {});
     startAt.push(shapes.length - 1);
   });
   // the lines up to minute m, each with its head and its value
@@ -117,7 +125,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     if (pts.length < 4) pts.push(hx, hy);
     drawn.push(pts);
     const ln = lk('plot.line', {}, col);
-    shapes.push({ k: 'path', pts, pen: { color: ln.stroke!, w: ln.width!, cap: ln.cap, join: ln.join } });
+    shapes.push({ k: 'path', pts, pen: { color: ln.stroke!, w: clean ? 5 : ln.width!, cap: ln.cap, join: ln.join } });
     heads.push({ hx, hy, v: val, i });
   });
   const boxes = plan.right;
@@ -128,7 +136,8 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     // (on paper a value never runs on past the plot into the right axis's numbers)
     const room = c.paper && ser.fScale ? Math.min(w, R + 3) : w, left = headLeft(hx, hy, tw, f, room, boxes);
     const dot = lk('ft.dot', {}, col);
-    shapes.push({ k: 'circle', cx: hx, cy: hy, r: Math.max(4, f * 0.42), fill: dot.fill, pen: { color: dot.stroke!, w: dot.width! } });
+    shapes.push({ k: 'circle', cx: hx, cy: hy, r: clean ? Math.max(5, f * 0.5) : Math.max(4, f * 0.42), fill: dot.fill, pen: { color: clean ? ground : dot.stroke!, w: clean ? 2.5 : dot.width! } });
+    if (clean) return;
     // near the start the first value is already there: the head's own value waits
     const off = m - ax.from < 0.36 * (ax.end - ax.from), vl = lk('ft.v', { off: false }, col);
     // a head's value that would stand on a first value (the plot is short on a phone: "12.9 mmHg" ran into "11.0 mmHg", meso-rex 9, 23 Nov review) goes under its head, else over it, whichever is clear
@@ -136,21 +145,27 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     const base = hy - 0.7 * f, ty = !onStart(base) ? base : [hy + 1.5 * f, hy - 2.1 * f].find((y) => y <= floorY && y - 0.85 * f > top && !onStart(y)) ?? base;
     shapes.push({ k: 'text', x: hx + (left ? -0.6 : 0.6) * f, y: ty, s: txt, size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: left ? 'end' : 'start', halo: vl.halo, alpha: off ? 0 : 1 });
   });
-  // two heads close together: the lower band's value goes under its head, clear of the other
+  // the two readings at the right, each beside its head; which stands above is the one the settled lines end in, so they never swap on the way
+  if (col) {
+    const settled = [yOf(G.PB, ser.pScale)(ser.pv.at(-1)!), yOf(G.FB, ser.fScale)(ser.flow.at(-1)!)];
+    const ends = heads.map((hd) => ({ y: hd.hy, v: hd.v, color: lk('ft.v', { off: false }, LINES[hd.i]![3]).fill! }));
+    shapes.push(...endShapes(col, LINES, ends, settled[0]! <= settled[1]! ? 0 : 1, R + 8, 1, B + 0.3 * f, f));
+  }
+  // two heads close together: the lower band's value goes under its head, clear of the other (this and the four passes under it are the printed notes' alone)
   const a = heads[0]!.hy - 0.7 * f, b = heads[1]!.hy - 0.7 * f;
-  if (Math.abs(a - b) < 1.4 * f) {
+  if (!clean && Math.abs(a - b) < 1.4 * f) {
     const j = a > b ? 0 : 1, vi = shapes.length - 3 + 2 * j, s = shapes[vi] as Extract<Shape, { k: 'text' }>;
     shapes[vi] = { ...s, y: Math.min(heads[j]!.hy + 1.5 * f, floorY) };
   }
   // the two values still on one another (a short plot, both stood under their heads and the lower one stopped at the axis: "32.1 kPa" over "6.8 mmHg", iPhone on its side): the upper one rises off the lower
-  {
+  if (!clean) {
     const vs = [shapes.length - 3, shapes.length - 1].map((k) => shapes[k] as Extract<Shape, { k: 'text' }>);
     const wide = (t: Extract<Shape, { k: 'text' }>) => cw(t.s, f * 1.1, true), x0 = (t: Extract<Shape, { k: 'text' }>) => (t.anchor === 'end' ? t.x - wide(t) : t.x);
     const [p0, p1] = vs, up = p0!.y <= p1!.y ? 0 : 1, hi = vs[up]!, lo = vs[1 - up]!, sideBySide = x0(hi) < x0(lo) + wide(lo) && x0(lo) < x0(hi) + wide(hi);
     if (sideBySide && lo.y - hi.y < 1.05 * f) shapes[shapes.length - 3 + 2 * up] = { ...hi, y: Math.max(top + 0.85 * f, lo.y - 1.15 * f) };
   }
   // last, every head value clear of every first value and of the other head value, wherever the earlier nudges left it (a short plot: "9.5 mmHg" stood 4 px under "8.0 mmHg", the specimen at 300 px)
-  {
+  if (!clean) {
     const idx = [shapes.length - 3, shapes.length - 1], at = (k: number) => shapes[k] as Extract<Shape, { k: 'text' }>;
     const box = (t: Extract<Shape, { k: 'text' }>, y: number) => { const wd = cw(t.s, t.size ?? f, true), x0 = t.anchor === 'end' ? t.x - wd : t.x; return [x0, x0 + wd, y - 0.85 * f, y + 0.25 * f] as const; };
     const hit = (p: readonly number[], q: readonly number[]) => p[0]! < q[1]! && q[0]! < p[1]! && p[2]! < q[3]! && q[2]! < p[3]!;
@@ -216,7 +231,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
       const sx = px + (dx / dist) * (r + 1), sy = py + (dy / dist) * (r + 1);
       shapes.push({ k: 'line', x1: sx, y1: sy, x2: qx - (dx / dist) * 2, y2: qy - (dy / dist) * 2, pen: { color: col, w: 1 } });
     };
-    heads.forEach((hd, n) => {
+    (clean ? [] : heads).forEach((hd, n) => {
       const t = shapes[headAt[n]!] as Extract<Shape, { k: 'text' }>;
       if (!t || t.alpha === 0) return;
       const wd = cw(t.s, t.size ?? f, true), x0 = t.anchor === 'end' ? t.x - wd : t.x;
@@ -262,24 +277,6 @@ function slideClear(t: TextShape, rows: readonly number[], ok: (t: TextShape, y:
     if (ok(c, y)) return c;
   }
   return null;
-}
-/** Whether a polyline (x, y pairs) passes through a box [x0, x1, y0, y1] grown by `pad`. */
-export function pathHitsBox(pts: readonly number[], q: readonly number[], pad = 0): boolean {
-  const x0 = q[0]! - pad, x1 = q[1]! + pad, y0 = q[2]! - pad, y1 = q[3]! + pad;
-  for (let i = 0; i + 3 < pts.length; i += 2) {
-    const ax = pts[i]!, ay = pts[i + 1]!, bx = pts[i + 2]!, by = pts[i + 3]!;
-    if (Math.max(ax, bx) < x0 || Math.min(ax, bx) > x1 || Math.max(ay, by) < y0 || Math.min(ay, by) > y1) continue;
-    // (Liang-Barsky: the part of the segment inside the box, if any)
-    const dx = bx - ax, dy = by - ay;
-    let t0 = 0, t1 = 1, ok = true;
-    for (const [p, r] of [[-dx, ax - x0], [dx, x1 - ax], [-dy, ay - y0], [dy, y1 - ay]] as const) {
-      if (p === 0) { if (r < 0) { ok = false; break; } continue; }
-      const t = r / p;
-      if (p < 0) { if (t > t1) { ok = false; break; } if (t > t0) t0 = t; } else { if (t < t0) { ok = false; break; } if (t < t1) t1 = t; }
-    }
-    if (ok && t0 <= t1) return true;
-  }
-  return false;
 }
 function lerpAt(arr: readonly number[], from: number, m: number): number {
   const j = clamp(Math.floor(m - from), 0, arr.length - 2);
