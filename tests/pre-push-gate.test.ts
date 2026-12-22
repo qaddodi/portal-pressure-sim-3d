@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FILE_LEVEL, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
+import { FILE_LEVEL, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
 import { cacheDir, wanted } from '../scripts/bake-cache.mjs';
 import { checkRelease, checkRoot, manifestVerdict } from '../scripts/release-gate.mjs';
 import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles, judgeManifest } from '../scripts/gate-manifest.mjs';
@@ -152,6 +152,8 @@ test('a file the slow list declares is planned at its declared seconds, and a la
   assert.deepEqual(fit.left.map((l: { file: string; why: string }) => [l.file, l.why]), [['glsl.test.ts', 'slow']], 'over 45 s: named, not run on a push');
   assert.equal(lateFrom({ budget: 420, cap: 1500, timeout: 240 }), 990, 'the server: two timeouts and a margin before the cap');
   assert.equal(lateFrom({ budget: 300, cap: 540, timeout: 150 }), 300, 'never before the budget');
+  assert.equal(fileLimit(240, sec['old.test.ts']), 240); assert.equal(fileLimit(240, 90), 450, 'a file the change touched that is known to be slow gets five times its seconds');
+  assert.equal(fileLimit(150, undefined), 150);
   assert.equal(leftWhenLate('wide.test.ts', priority), true);
   assert.equal(leftWhenLate('names.test.ts', priority), false, 'a test that names a changed file still runs');
   assert.equal(leftWhenLate(['wide.test.ts', 'names.test.ts'], priority), false, 'a shared group with one such file runs whole');

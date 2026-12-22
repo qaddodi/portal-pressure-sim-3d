@@ -10,6 +10,8 @@
 import type { Viewport } from '../../shared/layout/device.ts';
 // lint-ok scene-imports-ui: the planner's pure screen geometry, as barOf
 import { barOf, wordsOnTop, cardColumn, sideBox, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
+// lint-ok scene-imports-ui: the screen's one phone margin
+import { PHONE_EDGE } from '../../ui/layout/column.ts';
 import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/card-rules.ts';
 import { LABEL_NAMES } from './names.ts';
 import type { Box } from './geometry.ts';
@@ -134,7 +136,8 @@ export interface DockIn {
 export function keyRoom(vp: Viewport, more = 0): number | null {
   const l = layoutOf(vp.w, vp.h);
   if ((l !== 'stack' && l !== 'tab') || isSideways(vp.w, vp.h)) return null;
-  return Math.max(0, cardColumn(vp).w - pillWidth(vp, more) - 2 * PILL_CORNER);
+  // (a pill at the head stands in no card: the key has the screen from its margin to the buttons)
+  return Math.max(0, wordsOnTop(vp) ? pillBox(vp, more).x0 - PHONE_EDGE : cardColumn(vp).w - pillWidth(vp, more) - 2 * PILL_CORNER);
 }
 
 /** The widest the key stands, px: where the pill stands in the words card, the room from the card's inner edge to the pill (keyRoom); on a phone on its side, the figure's column,
@@ -145,11 +148,8 @@ export function keyWidthLimit(vp: Viewport, more = 0): number | null {
   return Math.max(0, pillBox(vp, more).x1 - sideBox(vp).figL);
 }
 
-/** A pill at the head (plan.ts wordsOnTop) and its key are centred as one: both move right by half of what stands left of the buttons, px. */
-export const headShift = (vp: Viewport, keyW: number, more = 0): number => (wordsOnTop(vp) ? Math.round((keyW + more) / 2) : 0);
-
 export function dockKey(i: DockIn): Dock {
-  const { vp, size } = i, at = pillBox(vp, i.more ?? 0), dx = headShift(vp, size.w, i.more ?? 0), pill = { ...at, x0: at.x0 + dx, x1: at.x1 + dx }, form = keyFormOf(vp), ph = pill.y1 - pill.y0;
+  const { vp, size } = i, pill = pillBox(vp, i.more ?? 0), form = keyFormOf(vp), ph = pill.y1 - pill.y0;
   if (isSideways(vp.w, vp.h)) {
     // (on its side the room left of the pill belongs to the card column: the key stands on the pill, right-aligned, joined to its top edge)
     return { box: { x0: pill.x1 - size.w, y0: pill.y0 - size.h, x1: pill.x1, y1: pill.y0 }, form, minH: 0, at: 'on-pill', room: null };

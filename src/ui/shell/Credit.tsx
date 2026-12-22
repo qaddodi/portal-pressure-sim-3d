@@ -26,7 +26,7 @@ import { creditClaim } from '../../scene/labels/credit-claim.ts';
 const v3 = new Vector3(), pt = { x: 0, y: 0 }, f3: [number, number, number] = [0, 0, 0];
 function sinusoidVessel() {
   const s = cel.sinus;
-  if (!s.isVisible || cel.rig.isMoving) return null;
+  if (!s.isVisible || cel.rig.isMoving || cel.diveHeld) return null;
   const g = s.nameGeom;
   return vesselRect((x, y) => {
     framePoint(x, y, U, 0, f3);   // (the plane keeps its own frame; the camera's roll turns it on screen)

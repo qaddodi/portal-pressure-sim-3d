@@ -30,7 +30,7 @@ jobs:
   gate:
     runs-on: ubuntu-24.04
     # (ten minutes over the gate's own cap, scripts/ci-gate.mjs CAP_SECONDS: the gate ends itself and says what was running; this only stops a hung runner)
-    timeout-minutes: 60
+    timeout-minutes: 105
     steps:
       - uses: actions/checkout@v4
         with:
