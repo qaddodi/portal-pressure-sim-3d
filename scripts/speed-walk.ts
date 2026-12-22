@@ -139,8 +139,8 @@ export async function walk(a: string, b: string, model = 'own'): Promise<Record<
   const out = [{ patientMs: 0, sceneMs: Infinity, views: {} as Record<string, unknown> }, { patientMs: 0, sceneMs: Infinity, views: {} as Record<string, unknown> }];
   for (const i of [0, 1]) out[i]!.patientMs = i && model === 'same' ? out[0]!.patientMs : await timed(() => sides[i]!.patient());
   if (model === 'same') await sides[1]!.patient(sides[0]!.sent);
-  // (there and back, so each tree is built once cold and once warm; the warm one is compared)
-  for (const i of [0, 1, 1, 0]) out[i]!.sceneMs = Math.min(out[i]!.sceneMs, await timed(() => sides[i]!.build()));
+  // (there, back and there, so neither tree keeps the warmest place; each one's fastest build is compared)
+  for (const i of [0, 1, 1, 0, 0, 1]) out[i]!.sceneMs = Math.min(out[i]!.sceneMs, await timed(() => sides[i]!.build()));
   for (const side of sides) await side.prime();
   for (const view of VIEWS) {
     for (const side of sides) { await side.show(view); Object.assign(side.calls, { passes: 0, draws: 0, tris: 0, upload: 0 }); }
