@@ -14,6 +14,8 @@ writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${re
 const outfile = resolve('node_modules/.cache/boundary-test.mjs');
 const res = await build({
   configFile: false, logLevel: 'silent', root: process.cwd(), plugins: [], define: { 'import.meta.env.VITE_BUILD': '"test@abc1234"' },
+  // (the lecture remote's PeerJS has no module build for Node: bundled in, its named import resolves as it does in the browser)
+  ssr: { noExternal: ['peerjs'] },
   // (one file: the test writes out one bundle and imports it, so a dynamic import anywhere under the boundaries must not split a chunk off. Since 7c73ccc4a (9 Dec) the share
   // link's code reaches a lazy part, rollup split icon-paths into its own chunk, the test wrote the entry alone and failed to load it)
   build: { ssr: entry, write: false, minify: false, emptyOutDir: false, rollupOptions: { output: { format: 'esm', inlineDynamicImports: true } } },
