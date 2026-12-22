@@ -71,7 +71,6 @@
 .pz-panel.pz-leave { opacity: 0; transform: translateY(-6px); }
 /* The teaching card leaves and arrives like the data card: a fade with a short slide toward its own edge, same timing. */
 .pz-text.pz-leave { opacity: 0; transform: translateX(-18px); }
-/* New cards built and fitted unseen; their entrance plays once they are at their final size. */
 /* The teaching card comes in as one piece, like the data card: same pace, same start, no line-by-line stagger. */
 /* The data card comes in with the words (same pace, same start), never ahead of them. */
 .pz-data:not(.pz-hide) { transition-duration: var(--d-surface); transition-delay: .12s; }
@@ -169,11 +168,6 @@
 /* A revealing slide's line (reveal.js): every clause is laid out from the start, so the card never refits; those not shown yet are transparent and fade in one by one. */
 /* Body emphasis: key terms in the heading colour, values in a quiet pill with even figures. */
 .pz-line b { font-weight: 600; color: var(--text); }
-/* A slide's colour key (presenter.js keyNodes), a small frosted pill on the figure, not in the teaching card: the lens named, then its
-   ends, as the Explore legend shows them. src/ui/figure-key.js puts it on bare background, never over a vessel or a card; it
-   sits on one line, or stacked in a short column where the line will not fit. It fades in and out, and never takes a tap.
-   Its shell is the nav pill's, in every theme and on every screen: the same glass, outline, edge highlight, shadow, 16 px corners
-   and 14 px sides (Mohammad, 17 Oct: "Unify the style of those pills"). */   /* (in with the teaching card: its pace and start, presenter.js cardsIn; out at the card's own .32 s) */   /* (a key's named swatches, kept together: presenter.js keyNodes) */
 /* A key that wraps beside a phone's nav pill: its name on one line, its swatches together on the next (wrapped, evenly, only when
    even a line of their own is too narrow: presenter.js balanceKey). */   /* ("Low ▬▬ High": the pressure-drop key's ends, at the key's own size, 12 px or more) */   /* (a swatch's short name, shown only where a phone's key needs it beside the pill: presenter.js fitKey) */   /* (name and swatches flow over the two lines together) */
 /* (A slide with a colour key keeps its words' card to half the screen on a phone: the key is about the figure, so the figure must stay in view; the words fit a little smaller.) */

@@ -356,7 +356,7 @@ html.pz-covered :is(.pz-shade, .pz-text, .pz-data, .pz-case, .pz-panel, .pz-bar,
 .pz-cover span small { display: block; font-size: var(--t-cap); color: var(--text-3); }
 @media (prefers-reduced-motion: reduce) { .pz-cover, .pz-cover.on { transition-property: opacity; } .pz-cover i, .pz-cover span { animation: crossfade var(--d-small) var(--ease) 1.2s backwards; } }
 @keyframes pz-spin { to { transform: rotate(360deg); } }
-@media (prefers-reduced-motion: reduce) { @keyframes pz-breathe { 50% { opacity: .35; } } }   /* faded out: the spinner rests (presenter.js), so nothing turns unseen through the talk */
+@media (prefers-reduced-motion: reduce) { @keyframes pz-breathe { 50% { opacity: .35; } } }
 
 /* Home: the sheet eases in and out, and a page change inside it fades and rises (never a pop). */
 .home.leaving { opacity: 0; pointer-events: none; }

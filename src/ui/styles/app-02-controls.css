@@ -301,18 +301,10 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu.as-sheet .sheet-head :is(.ib, .sf-x) { width: 44px; height: 44px; flex: none; }
 .menu-page .sheet-head { display: flex; flex: none; align-items: center; gap: 4px; min-height: 44px; margin: -6px -4px 2px; font: 600 var(--t-val)/1.2 var(--font-ui); color: var(--text); }
 .menu-page .sheet-head .sheet-t { flex: 1 1 auto; min-width: 0; text-align: center; }
-.menu-page .sheet-head :is(.ib, .sf-x) { width: 44px; height: 44px; flex: none; }   /* (menu recs C11: arrives in --d-small with the menus' 4 px rise) */
-/* (Why? on an upright phone or iPad: a short bottom sheet like every menu there, why.js; the scrim takes the tap. A swipe away is already sliding, so it plays no exit of its own.) */   /* (the sheet's entrance and exit are written in the page's frames, sheet-ride.js) */
+.menu-page .sheet-head :is(.ib, .sf-x) { width: 44px; height: 44px; flex: none; }
 /* (13 Nov 2026, menu recs C9) As a sheet it is one size from the moment it opens: the waiting lines and the answer that replaces them are laid in
-   the same box, so its top no longer jumps up when the model answers. A long answer scrolls inside it. */   /* (the card is in the page before its scrim, so the scrim is laid just under it) */
+   the same box, so its top no longer jumps up when the model answers. A long answer scrolls inside it. */
 .waterfall { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-/* A name is never cut with an ellipsis (its words would live only in a tooltip a finger cannot show, and a larger text size cut the desktop's too): a long one ("Chronic splanchnic vasodilation") takes a second line. */
-/* A phone's Why? is 334 px of room inside its padding, 126 px of it for the name at the full 132 px bar: the bar and the number take less. */
-/* (The sheen is a band of its own sliding by transform, the compositor's: no background position is animated.) */
-/* (The on-screen keyboard covers the page's foot without shrinking it: the dialog is held to what is left above it, util.js fitModal,
-   and glides there by translate.) */
-/* Closing: the scrim fades and the dialog sinks back the way it came, then it is hidden (util.js closeModal). */
-/* (Own exit keyframes: the same name played in reverse would not restart, and would land on its last frame at once.) */
 /* A theme chosen in the app (main.js switchTheme): the old page, held as a still, fades over the new one. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--d-surface); animation-timing-function: var(--ease); }
 /* Where the crossfade cannot run, a new look dips the page to the ground and back (main.js dipTheme): out over a small step, in over a surface step. */

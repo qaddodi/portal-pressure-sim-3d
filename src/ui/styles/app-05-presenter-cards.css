@@ -14,7 +14,6 @@
 .pzw-s { font: 500 var(--s-body)/1.3 var(--font-ui); color: var(--text-2); }
 .pzw-c { margin: 0; font: 600 var(--s-body)/1.3 var(--font-ui); color: var(--text); }
 .pzw-c2 { margin: 0; font: 400 var(--s-body)/1.3 var(--font-ui); color: var(--text-2); }
-/* (An iPhone opened from the Home Screen, or held sideways, draws the page to the screen's rounded corners (55 px): the line's first and last 34-48 px were cut off, so slide 1 of a deck showed nothing. It starts 28 px in, 2 px up, where the corner's arc has cleared, and on its side inside the notch's inset.) */   /* (quiet ink: the accent is kept for what the learner touches, DG3) */
 /* (Since 1 Nov 2026 (Mohammad: "Move everything to GPU") the line grows by a scale the compositor eases on the GPU, alongside the slide change's
    camera glide; it grew by its width, laid out and painted again on the main thread every frame of the change.) */
 /* Dark: the slide progress line was a 4 px bar of mid grey, the brightest line on a talk in a dark room; quieter ink keeps it readable without pulling the eye (dark sweep, 1 Nov). */
