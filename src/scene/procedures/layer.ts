@@ -273,7 +273,7 @@ export class ProcedureLayer {
     const spec = specOf(kind) as { route?: string; graft?: boolean } | null;
     if (!spec || (spec.graft && !spec.route)) return null;   // (a graft has no catheter, unless its spec names a route: the DIPS's)
     const k = spec.route || kind;
-    // (the 2D route says whether there is one: route3d lays its corners, 16 to 660 ms each, and asked here it laid every route under the splash)
+    // (the flat route says whether there is one: route3d lays its corners, 16 to 660 ms each, and asked here it laid every route under the splash)
     return routeOf(k) ? k : null;
   }
 
