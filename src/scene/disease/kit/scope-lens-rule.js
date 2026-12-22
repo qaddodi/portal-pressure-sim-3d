@@ -37,35 +37,6 @@ export function scopeLensFor(s) {
  *  them as they come. (Other slides keep the ring for a patient who has varices.) */
 export const scopeGrows = (s) => !!(s && (s.lapse || s.ramp || s.days));
 
-const f2 = (v) => +v.toFixed(2);
-/** The ring's shapes, [tag, attributes] in world units: a dashed ring while closed (its dashes as separate strokes: the marks' GPU reader
- *  takes no dash pattern), solid while its lens is open, with the badge (a disc with the end face of a scope tip: lens, two light guides,
- *  the working channel). Each line has the labels' halo under it, so it reads on any vessel and in either theme. */
-export function ringShapes(open) {
-  const out = [], { x, y, r } = RING;
-  let d = '';
-  if (open) d = `M${f2(x + r)} ${f2(y)}` + Array.from({ length: 48 }, (_, k) => { const a = ((k + 1) / 48) * 2 * Math.PI; return ` L${f2(x + r * Math.cos(a))} ${f2(y + r * Math.sin(a))}`; }).join('') + ' Z';
-  else {
-    const N = 16, on = 0.55;
-    for (let i = 0; i < N; i++) {
-      const a0 = (i / N) * 2 * Math.PI, a1 = a0 + (on / N) * 2 * Math.PI;
-      for (let k = 0; k <= 4; k++) { const a = a0 + ((a1 - a0) * k) / 4; d += `${k ? ' L' : ' M'}${f2(x + r * Math.cos(a))} ${f2(y + r * Math.sin(a))}`; }
-    }
-    d = d.trim();
-  }
-  out.push(['path', { d, fill: 'none', stroke: 'var(--label-halo)', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]);
-  out.push(['path', { d, fill: 'none', stroke: 'var(--text)', 'stroke-width': 0.85, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }]);
-  const b = badgeAt(), k = BADGE_R / 17, ink = open ? 'var(--surface)' : 'var(--text)';
-  out.push(['circle', { cx: f2(b.x), cy: f2(b.y), r: BADGE_R + 0.6, fill: 'var(--label-halo)' }]);
-  out.push(['circle', { cx: f2(b.x), cy: f2(b.y), r: BADGE_R, fill: open ? 'var(--text)' : 'var(--surface)', stroke: 'var(--text)', 'stroke-width': 0.6 }]);
-  out.push(['circle', { cx: f2(b.x), cy: f2(b.y), r: f2(10.5 * k), fill: 'none', stroke: ink, 'stroke-width': f2(2.4 * k) }]);
-  out.push(['circle', { cx: f2(b.x - 3.2 * k), cy: f2(b.y - 2 * k), r: f2(3.6 * k), fill: ink }]);
-  out.push(['circle', { cx: f2(b.x + 4.6 * k), cy: f2(b.y - 4.4 * k), r: f2(1.7 * k), fill: ink }]);
-  out.push(['circle', { cx: f2(b.x + 4.2 * k), cy: f2(b.y + 4.4 * k), r: f2(1.7 * k), fill: ink }]);
-  out.push(['circle', { cx: f2(b.x - 2.6 * k), cy: f2(b.y + 5.6 * k), r: f2(2 * k), fill: 'none', stroke: ink, 'stroke-width': f2(1.5 * k) }]);
-  return out;
-}
-
 /** Whether a tap at (px, py) (screen px) is on the ring: inside it or on its badge, with a finger's margin (a ring drawn small at a far zoom
  *  still takes a 44 px tap). ring: { x, y, r, bx, by, br } on screen. */
 export function ringHit(px, py, ring) {
@@ -145,8 +116,6 @@ export function coneLines(a, b) {
   const base = Math.atan2(dy, dx), phi = Math.acos((a.r - b.r) / d);
   return [1, -1].map((s) => { const t = base + s * phi; return [a.x + a.r * Math.cos(t), a.y + a.r * Math.sin(t), b.x + b.r * Math.cos(t), b.y + b.r * Math.sin(t)]; });
 }
-
-
 
 /** Where the lens's centre stands for a ring at (ring.x, ring.y) of radius ring.r: the same direction (a.ux, a.uy) from the ring and the same
  *  gap (a.gap) past its edge, the lens's own radius a.R unchanged, so a ring that is carried, zoomed or pinched takes its lens with it and

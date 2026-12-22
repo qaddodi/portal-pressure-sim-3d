@@ -17,15 +17,6 @@ export function follow2(v, w, T, dt, tau, eps) {
   return OUT;
 }
 
-/**
- * Colours that follow their targets: per key, `n` channels (two RGB colours: 6). step(key, target, dt, opts): the colour to show
- * now, written into `target`'s place (a new array per key, kept). opts.snap: show the target at once (a crossfade carries the
- * change, Reduce Motion, a vessel just shown). A change at rest of at most `small` on every channel (under what a display shows
- * apart: the running model's own steps) is shown at once too, so a model that only drifts costs no easing frames.
- * `moving`: whether any key stepped this round is still on its way (begin() starts a round).
- */
-const makeState = (n) => ({ v: new Float64Array(n), w: new Float64Array(n), out: new Array(n) });   // (a key's state; made only while the pool below is still filling)   // alloc-rare: a pool's growth, only while a new key asks for its state
-
 // ── The shown state of every number and trace (premium-feel R4) ──
 // The engine posts a snapshot about every 95 ms and the page paints the newest one unblended (paint-gate.js). The widths and
 // colours already follow it through follow2; the numbers and the traces that read off them (the bottom bar's tiles and bars,
@@ -46,14 +37,6 @@ export const FILL_SMALL = 0.005;
 /** A bar's start and length as written to the page: in steps of 1/2048 of its track (a twentieth to a tenth of a device pixel on a tile's bar),
  *  so a drift the screen cannot show writes nothing, and no style or paint is asked for it. */
 export const fillQ = (n) => Math.round(n * 2048) / 2048;
-/** A chart head's time constant (s): a head glides after its goal, a first-order follow with this tau. */
-export const HEAD_TAU = 0.1;
-/** The first step of a run after rest has no frame before it to measure from: it is taken as one frame of a 60 Hz screen. */
-export const HEAD_DT0 = 1 / 60;
-/** One step of a chart head (flow-time.js, event-graph.js) towards its goal: `1 - exp(-dt / tau)` of the way, so it is on the same
- *  curve at 15, 60 or 120 Hz (the old `+= (goal - shown) * 0.16` per frame settled twice as fast at 120 Hz as at 60). A long gap
- *  (a hidden tab) is capped at 0.1 s as the other followers do. */
-export const headStep = (shown, goal, dt, tau = HEAD_TAU) => shown + (goal - shown) * (1 - Math.exp(-Math.min(0.1, Math.max(0, dt)) / tau));
 let jumps = 0;
 /** The model just jumped (main.js, from the frame's jump flag or a clock change): every follower takes its next target at once. */
 export function noteJump() { jumps++; }

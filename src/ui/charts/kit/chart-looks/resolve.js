@@ -11,7 +11,7 @@
 import { clamp01 } from '../num.js';
 import { mixColor, parseCssColor } from '../css-color.js';
 import { D_FLIP, D_SMALL, D_SURFACE, EASE_ARRIVE, cssCurve } from '../ease.js';
-import { LOOKS, HOSTS } from './index.js';
+import { HOSTS } from './index.js';
 import { tokensFor as themeTokens } from '../theme-tokens.js';
 import { reduced } from '../../../tests/kit/motion.js';
 
@@ -56,8 +56,6 @@ export function withVarsResolved(src) {
 
 // ── The context ──
 let viewNow = 'anatomic';
-/** The figure's view, 'anatomic' | 'circuit' (the circuit view re-colours the dock's instruments in dark looks), for a chart that hands none of its own (local.view, set by a chart that sits inside the figure's wrap). */
-export function setView(v) { if (v !== viewNow) { viewNow = v; } }
 const mq = (q) => (typeof globalThis.matchMedia === 'function' ? globalThis.matchMedia(q).matches : false);
 /**
  * The context of one chart now. local: what the chart handed over ({ host, layout, in, boxW, scale, svk }). The look comes from the
@@ -138,48 +136,6 @@ function val(v, ctx, params) {
   }
 }
 
-// ── An entry, read once ──
-// Which params it names, whether its rows ask for the box width, and the states it declares.
-const FLAGS = new WeakMap();
-let widthUsed = false;
-function scanParams(v, into) {
-  if (v === null || typeof v !== 'object') return;
-  if (Array.isArray(v)) { for (const x of v) scanParams(x, into); return; }
-  if (v.k === 'param') { into.add(v.n); return; }
-  for (const k in v) if (typeof v[k] === 'object') scanParams(v[k], into);
-}
-function flagsOf(entry) {
-  let f = FLAGS.get(entry);
-  if (f) return f;
-  const params = new Set();
-  scanParams(entry.base, params);
-  let usesW = false;
-  for (const [cond, props] of entry.when || []) {
-    scanParams(props, params);
-    if ('minW' in cond || 'maxW' in cond) usesW = true;
-  }
-  f = { params: [...params], usesW, stateNames: Object.keys(entry.state || {}) };
-  if (usesW) widthUsed = true;
-  FLAGS.set(entry, f);
-  return f;
-}
-
-// ── State: read off the piece or its ancestors in the model ──
-const hasClass = (el, name) => {
-  const c = el.getAttribute('class');
-  if (!c) return false;
-  for (const t of c.split(/\s+/)) if (t === name) return true;
-  return false;
-};
-function stateOf(el, spec) {
-  const cls = spec.startsWith('class:'), name = cls ? spec.slice(6) : spec;
-  for (let n = el; n && n.nodeType === 1; n = n.parentElement) {
-    if (cls) { if (hasClass(n, name)) return true; }
-    else { const v = n.getAttribute(name); if (v != null) return v; }
-    if (n.hasAttribute('data-svg-model')) break;
-  }
-  return cls ? false : undefined;
-}
 const absent = (v) => v === undefined || v === null || v === false || v === '';
 function same(want, have) {
   if (want === false) return absent(have);
@@ -208,19 +164,6 @@ function matches(cond, ctx, state) {
 const CSSNAME = { fill: 'fill', stroke: 'stroke', width: 'strokeWidth', opacity: 'opacity', fillOpacity: 'fillOpacity', strokeOpacity: 'strokeOpacity', dash: 'strokeDasharray',
   dashOffset: 'strokeDashoffset', cap: 'strokeLinecap', join: 'strokeLinejoin', size: 'fontSize', weight: 'fontWeight', anchor: 'textAnchor', letterSpacing: 'letterSpacing',
   upper: 'textTransform', paintStroke: 'paintOrder', hidden: 'visibility', none: 'display', fixed: 'vectorEffect', baseline: 'dominantBaseline', stop: 'stopColor', stopOpacity: 'stopOpacity' };
-const PX = new Set(['width', 'dashOffset', 'size', 'letterSpacing']);
-function spell(k, v) {
-  if (PX.has(k)) return typeof v === 'string' && /em$/.test(v) ? v : `${v}px`;
-  switch (k) {
-    case 'dash': return v && v.length ? v.join(' ') : 'none';
-    case 'upper': return v ? 'uppercase' : 'none';
-    case 'paintStroke': return v ? 'stroke fill markers' : 'normal';
-    case 'hidden': return v ? 'hidden' : 'visible';
-    case 'none': return v ? 'none' : 'inline';
-    case 'fixed': return v ? 'non-scaling-stroke' : 'none';
-    default: return typeof v === 'string' ? v : String(v);
-  }
-}
 function put(P, k, v, ctx, params) {
   if (k === 'font') { put(P, 'weight', v[0], ctx, params); put(P, 'size', v[1], ctx, params); return; }
   if (k === 'halo') {   // paint-order: stroke, a stroke laid under the fill
@@ -242,8 +185,6 @@ function put(P, k, v, ctx, params) {
 function apply(P, props, ctx, params) { for (const k in props) put(P, k, props[k], ctx, params); }
 
 const memo = new Map();   // alloc-rare: key|context|state|params → the entry's own resolved props; kept until a look or a size change clears it
-/** Drops the memo (a new look, a new size). The token maps go too. */
-export function clearLookMemo() { memo.clear(); tokenMaps.clear(); }
 
 /** The props an entry gives for ctx, states (name → value) and params (name → token name): own, before inheritance. */
 export function resolveProps(entry, ctx, state, params) {
@@ -252,8 +193,6 @@ export function resolveProps(entry, ctx, state, params) {
   if (entry.when) for (const [cond, props] of entry.when) if (matches(cond, ctx, state)) apply(P, props, ctx, params);
   return P;
 }
-
-const NO_PROPS = Object.freeze({});
 
 // (Exported for the unit tests: a colour string as [r, g, b, a].)
 export const colourOf = (c) => parseCssColor(c);

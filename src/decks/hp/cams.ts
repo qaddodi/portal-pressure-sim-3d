@@ -3,7 +3,7 @@
 // (scene/figure-frame.ts; docs/b3-vessels-blood-lenses.md), so the shot is the box's middle and half extents in that frame,
 // seen face-on, and the scene's room solver pulls back until it fits the room the cards leave. Nothing here is a drawing.
 import { Vector3 } from 'three';
-import { UNITS_PER_SCENE, x3, yPlane as yToPlane, y3 } from '../../scene/figure-frame.ts';
+import { x3, yPlane as yToPlane, y3 } from '../../scene/figure-frame.ts';
 import type { Shot } from '../../scene/camera/shots.ts';
 import { STATIONS } from '../../scene/labels/stations.ts';
 import { lobuleShot, sinusoidShot, LOBULE_CAMS, type LobuleCam } from '../../scene/lobule/shots.ts';
@@ -15,7 +15,7 @@ import { SHOT_MARGIN, TORSO_CROP, torsoHalf, viewAxes, viewOffsetOf, viewReach }
 import { KEEP_DEPTH } from '../../scene/camera/room.ts';
 
 // (the framing policy's data moved to src/decks/overlay/frames.ts; these names stay readable from here for the tests and the other cameras)
-export { FRAME_FIXES, CONTEXT_FLOOR, CLOSE_UPS, WIDE_ROUTES, ROUTE_TO_STATIONS } from '../overlay/frames.ts';
+export { FRAME_FIXES, CONTEXT_FLOOR, CLOSE_UPS, WIDE_ROUTES } from '../overlay/frames.ts';
 
 export type Box = readonly [number, number, number, number];
 
@@ -24,26 +24,16 @@ export const PLATE: Box = [300, 0, 1120, 920];
 /** What a slide with no `cam` frames: the presenter's default region (presenter-proc.js camBox). */
 export const DEFAULT_CAM = 'route';
 
-/** Plate units to the scene's X and Y (the one map: scene/figure-frame.ts). */
-const SCALE = UNITS_PER_SCENE;
 export const sceneX = x3;
 export const sceneY = y3;
 
 /** Face-on, the way the rest shots look (camera/shots.ts: yaw 0, pitch 0, what the atlas shows); the viewer can orbit from here. The catheter shots keep their small turns. */
 export const YAW = 0, PITCH = 0;
-/** The body's middle plane in depth: the figure's own, so a shot's perspective centre sits in the middle of what it shows. */
-export const DEPTH = -0.2;
 /** The nearest a derived shot sits, scene units: a small region is shown big, never closer than this. */
 export const NEAR = 2.8;
 
 const isBox = (c: unknown): c is Box => Array.isArray(c) && c.length === 4 && c.every((n) => typeof n === 'number' && Number.isFinite(n));
 const isNames = (c: unknown): c is string[] => Array.isArray(c) && c.length > 0 && c.every((n) => typeof n === 'string');
-
-export function unionBox(boxes: readonly Box[]): Box {
-  let [x0, y0, x1, y1] = boxes[0]!;
-  for (const b of boxes) { x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
-  return [x0, y0, x1, y1];
-}
 
 /** A placed box (anatomy/source.ts, the approved placement) as this deck's body shot: the body pose (YAW, PITCH) and nearest distance NEAR, the box's middle at its own depth. */
 export function box3ToShot(b: Box3): Shot {

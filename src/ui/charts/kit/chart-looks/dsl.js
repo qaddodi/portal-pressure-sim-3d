@@ -18,7 +18,6 @@ const scaleOf = (name) => (m = 1) => ({ k: 'scale', name, m });
 export const cap = scaleOf('cap'), lab = scaleOf('lab'), body = scaleOf('body'), val = scaleOf('val'), sm = scaleOf('sm'), chCap = scaleOf('chCap');
 export const fs12 = scaleOf('fs12'), fs14 = scaleOf('fs14');
 export const max = (...a) => ({ k: 'fn', f: 'max', a });
-export const min = (...a) => ({ k: 'fn', f: 'min', a });
 export const clamp = (lo, v, hi) => ({ k: 'fn', f: 'clamp', a: [lo, v, hi] });
 /** A transition the picture runs itself: kind 'flip' | 'small' | 'surface' (the durations of ease.js) or a number of ms (a pace of the piece's own), curve a CSS easing (default: arrive), delay in ms. */
 export const ease = (kind, curve, delay = 0) => ({ k: 'ease', kind, curve, delay });

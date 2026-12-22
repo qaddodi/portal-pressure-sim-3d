@@ -302,8 +302,8 @@ html[data-embed] .topbar, html[data-embed] button[aria-label="Exit the presentat
 /* "Now": a small passive dot on the progress line (it is not a scrubber; the markers are the way back). */   /* (a jump's day count drawn on the GPU over them, timeline.js) */
 .tl-time { flex: none; min-width: 64px; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
 .tl-jumps { display: flex; align-items: center; gap: 2px; flex: none; }
-.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: var(--hit); padding: 0 10px; border: 1px solid var(--border); border-radius: var(--r-control); background: transparent; color: var(--text); font: 600 var(--t-cap) var(--font-ui); cursor: pointer; white-space: nowrap; }
-@media (hover: hover) { .tl-pin { --hv-bg: var(--surface-2); --hv-bd: var(--border-strong); --hv-bw: 1px; } .tl-pin:hover::before { opacity: 1 } }
+.tl-pin { flex: none; display: inline-flex; align-items: center; gap: 6px; height: var(--hit); padding: 0 10px; border: 1px solid transparent; border-radius: var(--r-control); background: transparent; color: var(--text); font: 600 var(--t-cap) var(--font-ui); cursor: pointer; white-space: nowrap; }
+@media (hover: hover) { .tl-pin { --hv-bg: var(--surface-2); } .tl-pin:hover::before { opacity: 1 } }
 .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); border-color: transparent; --hv-bg: var(--text); --hv-bd: transparent; }
 /* On a phone the sheet is the scroller and the full width: the list fills it. */
 /* (Touch: Go back here and Compare with now sit 2 px apart and do opposite things; a finger gets 40 px each, 16 px between, the title a little narrower.) */

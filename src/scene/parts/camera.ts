@@ -59,9 +59,6 @@ export const cameraPart = scenePart<CelScene>()({
     if (want === was) return;
     this.goTo(base ?? 'play', this.rig.targetRoom, now, this.rig.reachMs(want), undefined, true);
   },
-  /** The boot reveal (boot/ready.ts, splash plan A2): the camera a little closer than rest while the splash is up, and the glide home as it lifts. Only the body view settles; any other start just fades. */
-  primeReveal(k: number): void { if (this.figureView === 'body' && this.rig.primeSettle(k)) this.moving = true; },
-  playReveal(now: number, ms: number, ease: (k: number) => number): void { if (this.figureView === 'body' && this.rig.settle(now, ms, ease)) this.moving = true; },
   get diveHeld(): boolean { return this.heldDive !== null; },
   hold(h: { shot: ShotName | Shot; room: Room; ms?: number; ease?: (k: number) => number } | null): void {
     this.heldDive = h;

@@ -3,7 +3,10 @@ import { bandsPlaced } from '../action/bands-on.ts';
 type Frame = any;
 export function captionOf(f: Frame): string {
   const vx = f?.metrics?.varix, bleed = !!(f?.bleed?.active && f.bleed.site === 'VAR'), bands = bandsPlaced(f?.bands);
-  return !vx?.present ? 'No varices' : `${vx.grade?.label || 'Large'} varices${bleed ? ' · bleeding' : bands ? ' · banded' : ''}`;
+  if (!vx?.present) return 'No varices';
+  // (grade None with the varices present: banded flat, the bands still on the wall; the grade's word would read "None varices")
+  if (vx.grade?.label === 'None') return bleed ? 'Banded varices · bleeding' : 'Banded varices';
+  return `${vx.grade?.label || 'Large'} varices${bleed ? ' · bleeding' : bands ? ' · banded' : ''}`;
 }
 
 // ── where the caption's words stand in the lens (capture review 94f3447, item 6: "Large varices · bleeding" wrapped to three lines with a dangling "·" across the picture, Variceal bleed 15 and 16,

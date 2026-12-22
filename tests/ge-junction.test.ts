@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ORGAN_MESHES, organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { ESO_X, geJunction } from '../src/scene/organs/ge-junction.ts';
+import { keptBytes } from './helpers/kept-bytes.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
@@ -67,4 +68,11 @@ test('the mesh\'s signed distance: positive in the lumen, negative outside, and 
     for (let i = 0; i < pos.length; i += 3) m = Math.min(m, Math.hypot(pos[i]! - x, pos[i + 1]! - y, pos[i + 2]! - z));
     assert.ok(Math.abs(j.clearance(x, y, z) - m) * U < 2, `at (${x}, ${y}, ${z}) the field says ${(j.clearance(x, y, z) * U).toFixed(1)}, the nearest vertex is ${(m * U).toFixed(1)}`);
   }
+});
+
+test('the junction keeps its distance field and none of the grids it was built in (they were held, 12 MB, for the page\'s life)', async () => {
+  const { geo } = await junction();
+  const { bytes, held } = await keptBytes(() => geJunction(geo.clone()));
+  assert.ok(held.clearance(...held.centre) > 0, 'and it still reads the lumen');
+  assert.ok(bytes > 1e6 && bytes < 6e6, `the junction keeps ${(bytes / 1e6).toFixed(1)} MB: one grid of floats`);
 });

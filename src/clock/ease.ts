@@ -6,7 +6,7 @@
 //   rate    { perMs }       a straight line at a fixed speed in units per ms (a 0..1 fade in 180 ms is perMs = 1 / 180): never faster, never overshoots
 //   follow  { tauMs }       exponential approach with time constant tauMs (a size that follows a number that changes every model frame)
 import { clock, type Clock, type Draws, type Hold } from './frame.ts';
-import { easeMove, MOTION, type Ease as Curve } from './tween.ts';
+import { easeMove, type Ease as Curve } from './tween.ts';
 
 export type EaseSpec =
   | { ms: number; curve?: Curve; done?: () => void; /** the page time the move starts at (default: now): for an owner that is stepped by hand with its own `now` */ at?: number }
@@ -112,4 +112,3 @@ export const movingEases = (): string[] => [...live].filter((e) => e.moving).map
 
 /** The scene's usual fade: a 0..1 value that takes `ms` end to end, at a straight rate. */
 export const fadeRate = (ms: number): EaseSpec => ({ perMs: 1 / ms });
-export { MOTION };

@@ -1,4 +1,4 @@
-// The shell's icons: the app's one stroke family (shell/icon-paths.ts; 24 px grid, 1.8 stroke, round caps), drawn as inline paths so
+// The shell's icons: the app's one stroke family (shell/icon-paths.ts; 24 px grid, 2.3 stroke, round caps), drawn as inline paths so
 // nothing loads and nothing flashes in. A name the family lacks draws Info; tests/icon-family.test.ts names every such name.
 import { ICON_PATHS, ICON_STROKE } from './icon-paths.ts';
 

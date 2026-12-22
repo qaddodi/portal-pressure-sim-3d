@@ -7,7 +7,6 @@ import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
 import { NETWORK, NETWORK_BY_ID } from '../vessels/network.ts';
 import { PLACED_BRANCHES } from '../anatomy/placed-network.ts';
 import { firstPieceOf } from '../anatomy/whole-pieces.ts';
-import { centrelineOf } from '../vessels/centreline.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
 import { UNITS_PER_SCENE as U, xPlane, x3, yPlane, y3 } from '../figure-frame.ts';

@@ -1,6 +1,6 @@
 // The page's side of the figure faults (figure-faults.ts): what the figure's label layers show, where the FibroScan probe's body stands, the words of the cards and of the names, read ONCE per picture
 // (never in a frame) beside the collision read it shares its obstacles with (collide.ts readCollide). The judging is pure and lives in figure-faults.ts; nothing here decides.
-import { readBox, readStyle } from '../../layout-snap.ts';
+import { readStyle } from '../../layout-snap.ts';
 import { probeLabel } from '../../../scene/labels/probe-labels.ts';
 import { visibleWords } from './review-model.ts';
 import { lineBoxes } from './scan-judge.ts';

@@ -42,8 +42,8 @@ export const hvpgSev = cuts.hvpgSev as (v: number) => Sev;
 export const hvpgWord = cuts.hvpgWord as (v: number, long?: boolean) => string;
 
 // "Not measurable" (the engine decides it, metrics and fingerprints hvpgValid; src/engine/hv-flag.ts reads it), re-exported here with the other cut-off words.
-export { NOT_MEASURABLE, NOT_MEASURABLE_WHY, HV_VALID_KEY, hvpgNotMeasurable, hvpgReason, hvpgCaveat } from '../engine/hv-flag.ts';
-export { notMeasurableWhy, validityReading, readingNotMeasurable, HV_READINGS } from '../engine/hv-flag.ts';
-export { stentedBy, hvpgBesideStent, PSG, psgAtTarget } from '../engine/hv-flag.ts';
+export { NOT_MEASURABLE, HV_VALID_KEY, hvpgNotMeasurable } from '../engine/hv-flag.ts';
+export { readingNotMeasurable, HV_READINGS } from '../engine/hv-flag.ts';
+export { stentedBy, hvpgBesideStent, PSG } from '../engine/hv-flag.ts';
 export { hvpgGone, hvpgGoneWord, readingGone, readingGoneWord, goneKeys } from '../engine/hv-flag.ts';
-export { EUS_VALID_KEY, eusValid, eusValue, eusNotMeasurable, eusReason, eusWhy, eusValidityReading } from '../engine/hv-flag.ts';
+export { EUS_VALID_KEY } from '../engine/hv-flag.ts';

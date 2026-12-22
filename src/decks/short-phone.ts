@@ -17,19 +17,23 @@
 // (written as entries: tests/deck-overlay.test.ts keeps every "deck/slide": line out of the app, but the overlay)
 export const SHORT_PHONE_PAGES: Readonly<Record<string, number>> = Object.fromEntries([
   ['albumin/summary', 2], ['treatment/summary', 2], ['tips-candidacy/summary', 2], ['ncph/path-psvdscore', 2], ['pregnancy/scope', 2],
-  ['same-gradient/summary', 3], ['varices/primary', 2], ['ascites/walls', 3], ['gastric-varices/summary', 5], ['treatment/lad', 2], ['cause-treated/allpatients', 2],
+  ['same-gradient/summary', 3], ['varices/primary', 2], ['ascites/walls', 3], ['gastric-varices/summary', 5], ['treatment/lad', 2], ['cause-treated/allpatients', 2], ['where-resistance/ladders', 2],
 ]);
 /** An upright phone shorter than this (css px) gets the extra cuts above, unless the table has its own height below. */
 export const SHORT_PHONE_H = 800;
-/** The screen height (css px) under which an upright phone gets a table's extra cut, where a table needs more than SHORT_PHONE_H. Tips candidacy: its legend stood 24 px and its last line 35 px past
- *  the card at 402 x 874 (layout-check 9 Dec), so it is cut under 874 + 35 + a margin; at 440 x 956 it fitted and keeps today's slide. A table with no entry here is cut under SHORT_PHONE_H. */
-export const SHORT_PHONE_NEEDS: Readonly<Record<string, number>> = Object.fromEntries([['tips-candidacy/summary', 920], ['ascites/walls', 1000]]);   // (walls: every upright phone)
+/** The screen height (css px) under which an upright phone gets a slide's extra cut, where it needs more than SHORT_PHONE_H: these stood past their card on a 402 x 874 iPhone and fit at 440 x 956.
+ *  Tips candidacy on 9 Dec, Gastric varices' summary and Treatment's ladders on 22 Dec (layout-check). A slide with no entry here is cut under SHORT_PHONE_H. */
+export const SHORT_PHONE_NEEDS: Readonly<Record<string, number>> = Object.fromEntries([
+  ['tips-candidacy/summary', 920], ['ascites/walls', 1000], ['gastric-varices/summary', 920], ['treatment/lad', 920],   // (walls: every upright phone)
+]);
 /** Which drawing each part of the cut walls slide shows: the gut capillary, then the sinusoid for its two sentences (both panels zoomed to 0.76 to 0.89 on every iPhone).
  *  Two panels and their words never stand in one phone card at full size. */
 export const SHORT_PHONE_PANELS: Readonly<Record<string, readonly string[]>> = Object.fromEntries([['ascites/walls', ['gut', 'sin', 'sin']]]);
 /** The cases each part of a cut ladders slide draws, [from, to) of its rows; the first row, which the others read against, stands on every part.
  *  Treatment 13 stood 138 px past the card at 440 x 736 once its panel stopped zooming. */
-export const SHORT_PHONE_WINDOWS: Readonly<Record<string, readonly (readonly [number, number])[]>> = Object.fromEntries([['treatment/lad', [[0, 3], [3, 6]]]]);
+export const SHORT_PHONE_WINDOWS: Readonly<Record<string, readonly (readonly [number, number])[]>> = Object.fromEntries([
+  ['treatment/lad', [[0, 3], [3, 6]]], ['where-resistance/ladders', [[0, 3], [3, 6]]],
+]);
 let phoneHigh: number | undefined;
 /** The height of an upright phone (null on any other screen), decided once, when the first talk is read in,
  *  so the menu, the slides and the notes agree for the session (a toolbar sliding in changes the height, never the cut). */
@@ -37,16 +41,11 @@ export function uprightPhoneHeight(): number | null {
   if (phoneHigh === undefined) phoneHigh = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 500 ? window.innerHeight : -1;
   return phoneHigh < 0 ? null : phoneHigh;
 }
-export function isShortPhone(): boolean {
-  const h = uprightPhoneHeight();
-  return h != null && h < SHORT_PHONE_H;
-}
 /** The extra cuts a phone `h` high gets (null: not an upright phone): each table in SHORT_PHONE_PAGES whose need (SHORT_PHONE_NEEDS, else SHORT_PHONE_H) is above `h`. Pure. */
 export function shortPhonePagesAt(h: number | null): Readonly<Record<string, number>> {
   if (h == null) return {};
   return Object.fromEntries(Object.entries(SHORT_PHONE_PAGES).filter(([k]) => h < (SHORT_PHONE_NEEDS[k] ?? SHORT_PHONE_H)));
 }
-
 
 /** Summary tables whose short-phone cut puts the WORDS on a slide of their own, ahead of the table parts ("words, then table"):
  *  the table is cut as on a tall screen and each part is the table and its own title.

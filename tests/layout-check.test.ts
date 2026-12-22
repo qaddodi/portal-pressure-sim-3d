@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseArgs, layoutFindings, addressOf, NOT_LAYOUT } from '../scripts/layout-check.mjs';
+import { parseArgs, layoutFindings, addressOf, screenOf, NOT_LAYOUT } from '../scripts/layout-check.mjs';
 
 test('the command line: default sizes, depth and speed; a bad size is refused', () => {
   const o = parseArgs([]);
@@ -27,6 +27,17 @@ test('a finding about the figure\'s own canvas is not a layout finding: the layo
   const rows = [{ group: 'Talks', label: 'x', flags: [{ kind: 'a11y-figure-named', sev: 'warn', what: 'The figure has no accessible name', where: 'the stage canvas' }, { kind: 'text-overlap', sev: 'fail', what: 'a over b', where: '' }] }];
   assert.deepEqual(layoutFindings({ rows }).map((x: { kind: string }) => x.kind), ['text-overlap']);
   assert.ok(NOT_LAYOUT.has('a11y-figure-named'));
+});
+
+test('a phone as he holds it: the teaching card on top, the notch and home bar, a Safari window that is no listed device', () => {
+  const o = parseArgs(['--words-top', '--safe', '62,0,34,0', '--screen', '440x736', '--query', 'sequence=0']);
+  assert.equal(o.wordsTop, true);
+  assert.deepEqual(o.safe, { top: 62, right: 0, bottom: 34, left: 0 });
+  assert.deepEqual(o.sizes, ['440x736']);
+  assert.deepEqual(screenOf('440x736', o), { w: 440, h: 736, touch: true });
+  assert.match(addressOf('http://x', o), /&sequence=0$/);
+  assert.throws(() => parseArgs(['--safe', '62,34']), /top,right,bottom,left/);
+  assert.throws(() => parseArgs(['--screen', 'phone']), /WIDTHxHEIGHT/);
 });
 
 test('the address asks for the layout mode and the self-test', () => {

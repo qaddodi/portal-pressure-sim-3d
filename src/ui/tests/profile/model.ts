@@ -206,7 +206,6 @@ export function itemsOf(inp: Pick<ProfileInput, 'P' | 'pathId'>): { name: string
 export function profileFrame(inp: ProfileInput, box: ProfileBox, lock: FormLock = newLock()): ProfileOut {
   const { w, h: hh, pal } = box, look = pal.look;
   const path = curPath(inp.pathId);
-  const stations = STATIONS.get(path.id)!;
   const hid = inp.hidden ?? null;
   const items = itemsOf(inp);
   const done = (shapes: Shape[], form: Form, maxP: number, compared: boolean, offscale: boolean): ProfileOut => ({ frame: { w, h: hh, shapes, label: '' }, form, maxP, compared, offscale, items });
@@ -278,7 +277,7 @@ function drawPlot(inp: ProfileInput, path: ProfilePath, pal: Palette, look: stri
   const { w, hh, stations, L, R, T, B, slot, maxP, x, y, stagger, hasArt, artY, roomy } = g;
   const N = stations.length, m = inp.metrics ?? {};
   const out: Shape[] = [];
-  const text = pal.tok('text'), muted = pal.tok('text-2'), faint = pal.tok('text-3'), danger = pal.tok('danger'), caution = pal.tok('caution'), surface = pal.tok('surface'), surface2 = pal.tok('surface-2');
+  const text = pal.tok('text'), muted = pal.tok('text-2'), faint = pal.tok('text-3'), danger = pal.tok('danger'), caution = pal.tok('caution'), surface2 = pal.tok('surface-2');
   const TX = (x0: number, y0: number, s: string, size: number, weight: number, color: Rgba, anchor: TextShape['anchor'] = 'middle', baseline: TextShape['baseline'] = 'alphabetic', rot?: number, alpha?: number, halo?: TextShape['halo']): void => {
     const t: TextShape = { k: 'text', x: x0, y: y0, s, size, weight, color, anchor, baseline };
     if (rot) t.rot = rot;

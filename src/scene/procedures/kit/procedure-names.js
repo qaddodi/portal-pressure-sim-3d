@@ -26,8 +26,6 @@ export const PROCEDURES = Object.freeze({
 
 /** The button's words for a procedure. */
 export const procLabel = (id) => PROCEDURES[id].label;
-/** The spoken label of a procedure's play button: "Play transjugular intrahepatic portosystemic shunt (TIPS)". */
-export const procPlay = (id) => `Play ${PROCEDURES[id].long.replace(/^./, (c) => c.toLowerCase())}`;
 
 // ── What closes a vessel (glue/embolization audit, 2 Dec 2026) ──
 // The engine knows only a switch, `params.occluded[vesselId]`: no material, no route. Everything the app says or draws about HOW a vessel was closed (the scope's cast, the Treat list's words, the story's

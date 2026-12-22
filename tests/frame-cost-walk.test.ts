@@ -91,7 +91,7 @@ for (const mode of ['ahead', 'race'] as const) {
 
 // 22 Dec 2026 (owner: "Agree"): one container ran the app's calibration kernel in 0.88 ms on 10 Dec and in 1.95 ms on 22 Dec, and parts at their ceilings failed the walk with no change of code.
 test('a ceiling is held at the machine\'s measured speed as it is at its load: a slow machine is not a slow figure, a fast one earns nothing', () => {
-  const row: Row = { key: 'camera: scene probes', worst: 9, over: 3, worstTags: ['open the tips procedure'], worstTop: [['camera: scene procedures', 10.8]] };
+  const row: Row = { key: 'camera: scene probes', worst: 9, over: 3, worstTags: ['open the tips procedure, a device of the step before still leaving'], worstTop: [['camera: scene procedures', 10.8]] };
   const walkAt = (kernel?: number[]): Judged => ({ ledger: { rows: [row] }, microLedger: { rows: [] }, load: { probe: [1], kernel, neighbours: 0 } });
   const cap = CEILING.ahead!['camera: scene probes']!;
   assert.ok(cap < 9 && cap * 1.5 > 9, `the probes' ceiling (${cap}) is under the 9 ms this case reads, and within half again of it`);
@@ -101,6 +101,8 @@ test('a ceiling is held at the machine\'s measured speed as it is at its load: a
   assert.equal(speedFactor({ probe: [1], neighbours: 0 }), 1, 'a walk that recorded no speed is judged as before');
   assert.equal(overCeiling(walkAt([0.88, 0.9, 0.86]), 'ahead').length, 1, 'at the speed the ceilings were measured at, 9 ms is over');
   assert.match(overCeiling(walkAt(undefined), 'ahead')[0]!.line, /at load 1\.00, speed 1\.00\)/);
+  // (the walk's tag reaches the line whole: 22 Dec's frames "while the TIPS procedure opens" were the endoscope of the step before, still leaving)
+  assert.match(overCeiling(walkAt(undefined), 'ahead')[0]!.line, /while "open the tips procedure, a device of the step before still leaving"/);
   assert.deepEqual(overCeiling(walkAt([1.76, 1.8, 1.7]), 'ahead'), [], 'on a machine twice as slow the same frame is inside its ceiling');
   assert.equal(overCeiling(walkAt([1.0, 1.0, 1.0]), 'ahead').length, 1, 'and only as far as the measurement goes: 14 % slower does not excuse 9 ms');
 });
