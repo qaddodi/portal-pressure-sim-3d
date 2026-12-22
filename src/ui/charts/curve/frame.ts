@@ -6,7 +6,7 @@ import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
-import { withUnit } from '../fmt.ts';
+import { tightUnit, withUnit } from '../fmt.ts';
 import { keyGrid } from '../key-grid.ts';
 import { groupMarks, leadHitsBox, midline, nameLines, segsCross, segsMeet, sideLabels, type Box, type Placed } from '../dot-labels.ts';
 import { fitHeight, paperAsk, fitRoom, type Frame, type Shape, type TextShape } from '../scene.ts';
@@ -423,7 +423,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   // the one line's reading at the case: a point on the line, a drop to the axis, the value large and what it is under it
   if (G.solo && ok && ser) {
     const l = ls[0], y = goal!.ys[0] as number, px = cx, py = YL(clamp(y, sL.min, sL.max)), ink = lk('cv.name', {}, l.c), r = Math.max(7, 0.55 * f);
-    const value = varixFloorWord(l.k, y) ?? `${minusFixed(y, l.d)}${String(l.unit).startsWith('%') ? '%' : ''}`;
+    const v = minusFixed(y, l.d), value = varixFloorWord(l.k, y) ?? (tightUnit(l.unit) ? withUnit(v, l.unit, true) : v);
     const at0 = minusFixed(goal!.x as number, ax.d), where = xk === 'hvpg' ? `HVPG ${at0}` : `${at0} ${ax.unit}`;
     const dl = lk('cv.dot', {}, l.c);
     boxes.push([px - r - 2, py - r - 2, px + r + 2, py + r + 2], [px - 2, py, px + 2, B]);
