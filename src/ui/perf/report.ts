@@ -29,7 +29,7 @@ const moversLine = (frames: Readonly<Record<string, number>> | undefined, update
 
 /** Which scene system still asks for frames (a figure that never rests is found by name: the review's D1 was the `disease` system, then the bleed jet inside it). */
 const sceneLine = (sc: { moving: readonly string[]; ambientOnly: boolean }, awake: boolean): string => {
-  if (sc.moving.length) return `scene still moving: ${sc.moving.join(', ')}${sc.ambientOnly ? ' (ambient only: the flow marks going round)' : ''}`;
+  if (sc.moving.length) return `scene still moving: ${sc.moving.join(', ')}${sc.ambientOnly ? ' (ambient only: the flow marks going round, or motion like it)' : ''}`;
   return `scene still moving: nothing${awake ? ' (the frames now are a hold or a one-off ask)' : ''}`;
 };
 const f1 = (n: number) => n.toFixed(1);
@@ -93,7 +93,7 @@ const chartsLine = (c: { w: number; h: number; resizes: number; charts: number; 
   `charts: one surface ${c.w}×${c.h}, made a new size ${plural(c.resizes, 'time')} so far · the last frame drew ${plural(c.charts, 'chart')} in ${plural(c.passes, 'hand-over')}`;
 
 export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: string; look: string; hash: string; shaders?: string; gl?: RenderStats | null; skin?: { rebuilds: number; worstMs: number } | null; scene?: { moving: readonly string[]; ambientOnly: boolean; frames?: Readonly<Record<string, number>>; updates?: number };
-  figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; spans?: readonly Span[]; boot?: BootDigest;
+  figure?: string; organMap?: { drawn: number; kept: number; unkeyed: number }; organStill?: { drawn: number; laid: number }; spans?: readonly Span[]; boot?: BootDigest;
   /** what a stain switch cost on this device (scene/lobule/stain-timing.ts) */
   stains?: readonly string[];
   /** what a slide change cost the cards, and whether they were built ahead (ui/cards/arrival-timing.ts) */
@@ -119,6 +119,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(ctx.scene ? [sceneLine(ctx.scene, s.awake)] : []),
     ...moversLine(ctx.scene?.frames, ctx.scene?.updates),
     ...(ctx.organMap ? [`organ map: drawn ${ctx.organMap.drawn} times, kept for ${ctx.organMap.kept} frames, not keyable ${ctx.organMap.unkeyed}`] : []),
+    ...(ctx.organStill ? [`organs' picture: drawn ${ctx.organStill.drawn} times, kept for ${ctx.organStill.laid} frames`] : []),
     ...(s.figureDraws != null ? [`of those, ${s.figureDraws} drew the 3D figure and ${s.domFrames ?? 0} were asked only by cards, menus, charts or instruments (the figure was not redrawn)`] : []),
     ...(s.ambientFps ? [`ambient frames (flow marks, cells, ripple only) run at ${Math.round(s.ambientFps)} a second; ${s.deferred ?? 0} display ticks waited for it since Reset`] : []),
     ...(ctx.gl ? [`renderer, last frame: ${ctx.gl.calls} draw calls · ${ctx.gl.triangles} triangles · ${ctx.gl.lines} lines · ${ctx.gl.programs} programs · ${ctx.gl.geometries} geometries · ${ctx.gl.textures} textures`] : []),
