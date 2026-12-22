@@ -71,6 +71,8 @@ export interface Cur {
   /** how much of the lymph dew shows, 0..1 (disease/dew.ts weepAmount of the liver's overflow) */
   weep: number;
 }
+/** A drift of the lymph rate (times healthy) too small to widen a duct by a visible amount. */
+const LYMPH_HAIR = 0.01;
 const REST: Cur = { psvdU: 0, fibSin: 0, fibPre: 0, fibPost: 0, congU: 0, septU: 0, act: 0, lum: 1, nrhU: 0, flow: 1, portal: 1, art: 1, lymphRate: 1, seal: 0, prot: 1, weep: 0 };
 
 export class LobuleView {
@@ -211,6 +213,10 @@ export class LobuleView {
     this.lastNow = now;
     let moving = this.dirty;
     this.dirty = false;
+    // (nothing here draws the blood's speed, and a hair of lymph drift is no wider duct: both landed at once, or a running patient held this view at full rate for ever)
+    const c = this.cur, g = this.goal;
+    c.flow = g.flow; c.portal = g.portal; c.art = g.art;
+    if (Math.abs(g.lymphRate - c.lymphRate) < LYMPH_HAIR) c.lymphRate = g.lymphRate;
     // (under the wide field frame the lobule in focus is dissolved whole: its eases are unseen, so they land at once and a patient drifting a hair each engine frame keeps no frame awake)
     if (this.field.sharpShown >= 1) Object.assign(this.cur, this.goal);
     // lint-ok unsafe-cast: easeToward walks a model's numeric keys; the model type has no index signature (as it was before this line moved)

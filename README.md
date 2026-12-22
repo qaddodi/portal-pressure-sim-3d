@@ -11,6 +11,8 @@ npm run build        # production build to dist/
 npm run sync:engine  # re-copy hales-engine and the simulation host at their pinned commits
 ```
 
+New here: read `HANDOFF.md` (rules, state, open problems), then `AGENTS.md`.
+
 Stack: Vite, React, React Three Fiber, three, zustand. Docs: `docs/look-and-feel.md`, `docs/slice-plan.md`, `docs/interfaces.md`.
 
 ## Licence

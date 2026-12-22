@@ -286,7 +286,8 @@ export class SinusoidView {
     let moving = this.dirty;
     this.dirty = false;
     if (easeToward(this.cur as unknown as Record<string, number>, this.goal as unknown as Record<string, number>, dt)) moving = true;
-    if (easeToward(this.run, this.runGoal, dt)) moving = true;
+    // (the beat's pace eases as part of the traffic itself: no change a still picture waits for, so it never ends the ambient rate)
+    easeToward(this.run, this.runGoal, dt);
     if (this.stepLens(now)) moving = true;
     // the wedged column's wash (only while a slide asks for it, and once the view has landed; it begins afresh each time it lands)
     const wantWash = this.washOn && this.dive == null;

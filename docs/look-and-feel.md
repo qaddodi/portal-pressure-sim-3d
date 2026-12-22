@@ -1,5 +1,7 @@
 # Look and feel: Portal Pressure in 3D
 
+> Version 1 (19 Nov). Where it differs from `docs/HUMANIZED-DESIGN.md`, a sheet in `docs/approved/`, `docs/decisions.md` or the code, those win.
+
 19 Nov 2026, version 1, written for the HVPG slice. The live mocks are `mocks/slice-mocks.html`
 (https://claude.ai/artifact/74tCejAXQrfgeSh63L26ZD): deck title, slide with cards, the sideways iPhone wallet and a vessel highlight, in all
 five looks. The anatomy in them is procedural placeholder art; everything else (type, colour, cards, ink, motion, layout) is what this spec

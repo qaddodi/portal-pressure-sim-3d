@@ -4,7 +4,7 @@
 what is open, and the newest pushes. **Every push adds one file to `docs/handoff/`** (`npm run handoff -- new <words>`; never edit HANDOFF.md for a push): what was wrong, how it was fixed,
 how to test, "pushed, not yet seen"; the commit that adds it is the push, so no hash is written and no second commit is needed. `npm run handoff -- list` shows the newest.
 
-The 3D cel-shaded rebuild of the portal pressure simulator. The owner is a hepatologist teaching US physicians and tests every change on iPhone, iPad and Mac.
+The 3D cel-shaded rebuild of the portal pressure simulator. The owner is a hepatologist teaching US physicians and sees the work on iPhone, iPad and Mac; he is not the tester.
 Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everything eases, plain words), `docs/look-and-feel.md` and `docs/slice-plan.md` first;
 `docs/interfaces.md` says who owns which folder and how the pieces plug together.
 
@@ -19,7 +19,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 
 ## Rules that do not bend
 - **One clock.** `requestAnimationFrame` is called in `src/clock/frame.ts` and nowhere else (lint rule `raf-outside-clock`, `scripts/lint-rules.mjs`).
-  Ask for frames with `clock.hold(tag)` / `clock.invalidate(tag)` / `Tweened`; draw through the R3F canvas with `frameloop="never"` and `<ClockBridge/>`. Nothing is drawn when nothing moves.
+  Ask for frames with `clock.hold(tag)` / `clock.invalidate(tag)`; draw through the R3F canvas with `frameloop="never"` and `<ClockBridge/>`. Nothing is drawn when nothing moves.
 - **The figure is redrawn only when it changes (2 Dec).** An ask is for the 3D by default. A card glide, menu, sheet, chart or instrument asks with `clock.hold(tag, DOM)` /
   `clock.invalidate(tag, DOM)` and its frames leave the canvas's last picture up (`clock.figureFrame`, clock/r3f.tsx; `tests/figure-dirty.test.ts`: a file that asks with DOM may not touch the scene).
   A stalled frame counts at most `MOTION_HITCH_MS` of motion, read as `f.motionDt`, never an animator's own clamp.
@@ -29,7 +29,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Per-frame DOM writes are `transform` and `opacity` only**, written by a clock system, never through React state.
 - **No card pages (owner, 28 Nov).** A slide's words, a case or a summary table's rows that do not fit their card are never paged ("1 of 2") and never scroll:
   the slide is cut into more slides, each with its own card (`SPLIT_PAGES` in `src/decks/overlay.ts`, laid on when the deck loads; the new slides are `<id>-2`, `<id>-3`; `tests/no-card-pages.test.ts`).
-  `node scripts/paging-probe.mjs <size>` (a no-GPU headless walk, needs the owner's OK) lists the slides that still page or scroll on a screen size; add each to the table.
+  `node scripts/paging-probe.mjs <size>` (a no-GPU headless walk) lists the slides that still page or scroll on a screen size; add each to the table.
 - **The engine copy is never edited.** `src/engine/hales/` (core, portal and the host with its typed protocol) comes from the engine repo (pinned commit in `src/engine/PINNED.json`).
   Fix the engine in `qaddodi/hales-engine`, then move the pin with ONE command: `npm run repin -- --engine-ref <commit>` (`--allow-unmerged` while a fix is in flight, merged before the work is called done;
   `scripts/sync-engine.mjs` refuses a pin that is not on the engine's `origin/main`). It syncs, makes again every file the pin feeds, and prints the engine commits and golden readings the move changed.
@@ -54,6 +54,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 
 ## How to work (the owner's standing rules)
 - **Branches.** Work on your own branch `claude/<name>` and merge into the integration branch `claude/project-thread-ge1swr` (it publishes the site).
+  Claude project threads since 22 Dec push only their own branch; one merge thread puts it on the integration branch (HANDOFF.md section 1).
   Never push `main` directly; merge to `main` only when the owner says so. `main` holds the app and ships the live site (its 19 Dec merge, e216ef40, was intended: owner, 20 Dec).
 - **One server gate, no other checks or sweeps on Actions.** The workflows are `pages.yml` (build and publish), `bake.yml` (bakes the chart numbers, see Preview) and `gate.yml` (the server-side quality gate, `docs/ci-gate.md`: `npm run pre-push` plus the four core walks on a runner, the result written on the commit as the gate/quality status; owner's audit H1, 20 Dec). Nothing else runs tests there. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
@@ -75,7 +76,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Layout checks.** For card sizes, placement, clipping, overlap, covered text, labels and menus, node layout tests (`planLayout`, `tests/audit-card-layout.test.ts`, about 1 s) come first.
   After that `npm run layout-check` (`scripts/layout-check.mjs`, `?layout&audit=here`, `src/boot/layout-only.ts`): the page boots with no WebGL, a headless Chromium walks the self-test at speed 20 and
   only layout findings print. One size at a time (`--sizes mac`, about 8 minutes), bounded with `--cap <seconds>`. Full GPU runs are for how the figure looks (colour, shape, shaders).
-  **A headless run needs the owner's OK every time.**
+  Runs the work needs, headless included, happen without asking the owner (21 Dec).
 - **Audits are one request and one zip** (`docs/audit.md`). `npm run audit -- "feature:junctions"` (also `deck:`, `slide:`, `random:12@4471`, `app checks=numbers,perf`) runs what node can judge
   with no browser and writes the one zip every runner writes; findings have stable ids (F-xxxxxx). A feature is a row of `src/ui/debug/request/features.ts`.
 - **Lecture export** (`docs/lecture-export.md`). `npm run export:lectures -- all` (or `tips-complete,ascites`, or the audit's `deck:` / `slide:` / `random:`) writes one zip:
@@ -103,7 +104,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   `Allowance-Raise: <file> <who decided, why>`. An entry that no longer applies is harmless and does not fail a test: delete it when you are in the file anyway.
 - **No test needs another repository.** A test reads this repo and nothing beside it (`tests/no-sibling-checkout.test.ts`). A skip is a recorded event: `scripts/tests-daily.mjs` writes `skipped`
   and the names into `tests-status.json`; a skip that `tests/may-skip.json` does not allow turns a full run red. `npm ci` is all a machine needs.
-- **There is no nightly run (owner, 19 Dec: "Forget about nightly runs").** The scheduled task is off and no agent waits on a record. `tests-status.json` is only the last by-hand run's snapshot (18 Dec), not the current state; do not read it as one. The blocking `npm run pre-push` gate above is the only check a push or a release answers to.
+- **There is no nightly run (owner, 19 Dec: "Forget about nightly runs").** The scheduled task is off and no agent waits on a record. `tests-status.json` is only the last by-hand run's snapshot (18 Dec), not the current state; do not read it as one. A push answers to the blocking `npm run pre-push` gate above; `main` also needs the server gate's complete green (below).
   The full suite never runs on Actions or in a push thread: `scripts/tests-daily.mjs` (every test file, up to 3 hours; `node scripts/tests-daily.mjs --push` commits `tests-status.json`) is for a Mac, by hand, when the owner asks.
   The four core checks (`tests/card-box-sequences.test.ts`, `tests/key-fits-card.test.ts`, `tests/catheter-ring-turns.test.ts`, `tests/core-asks-nothing.test.ts`; the walk is `tests/core-walk.ts`) are ordinary tests the pre-push gate selects like any other.
   A new rule from a finding goes into these walks across every slide of every talk before the one case is fixed.
@@ -113,12 +114,12 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   The preview pill is orange with the commit, or green when a newer build is out, and nothing else (`src/ui/shell/build-pill.ts`).
 
 ## Preview
-The integration branch publishes at https://qaddodi.github.io/portal-pressure-sim-3d/ (`/build-info.txt` says which branch and commit).
+The integration branch publishes at https://qaddodi.github.io/portal-pressure-sim-3d/preview/ (`/preview/build-info.txt` says which branch and commit); `main` is at the root address.
 `?perf` on the address shows the clock's frame times, the slowest frames and who asked for them, with Copy.
 **Chart numbers are baked by their own workflow (13 Dec 2026).** `pages.yml` no longer bakes the decks' chart numbers or the question patients (`public/baked`): a push cancels the deploy behind it, and a bake inside
 the deploy never finished a deck (five deploys in a row, `charts_left 40`, every slide's chart worked out live on the page, 10 to 25 s). `.github/workflows/bake.yml` runs on every non-notes push to the integration branch,
 is never cancelled by a push (one runs, the newest waits), saves the files to the Actions cache (`enginebakes-`, newest two kept, no artifact) and then starts a deploy; the deploy only restores them (`PPS_BAKES_ELSEWHERE`,
-`scripts/bake-budget.mjs`). An engine re-pin makes all 49 decks stale, so right after one `/preview/build-info.txt` says `charts_left N` until the bake lands (10 to 20 minutes). Ask for a run with
+`scripts/bake-budget.mjs`). An engine re-pin makes every deck stale, so right after one `/preview/build-info.txt` says `charts_left N` until the bake lands (10 to 20 minutes). Ask for a run with
 `gh api -X POST repos/qaddodi/portal-pressure-sim-3d/actions/workflows/bake.yml/dispatches -f ref=claude/project-thread-ge1swr`. A local `npm run build` on a branch still bakes for its own budget.
 Pages setup (the owner, once, in repo Settings): Pages > Source **GitHub Actions**; Environments > github-pages > Deployment branches and tags: allow `main` and `claude/*`.
 

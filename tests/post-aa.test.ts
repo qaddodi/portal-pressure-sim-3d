@@ -205,7 +205,11 @@ test('the organs are still only on the body at rest, asked by the scene\'s own m
   try {
     sc.moverIds.length = 0; sc.moverIds.push('flow');
     assert.equal(sc.organsStill(), true);
-    sc.moverIds.push('disease'); assert.equal(sc.organsStill(), false, 'anything else moving may be in the organ pass');
+    sc.moverIds.length = 1; sc.moverIds.push('probes'); Object.defineProperty(sc, 'probes', { value: { loopOnly: true }, writable: true, configurable: true });
+    assert.equal(sc.organsStill(), true, 'the FibroScan waves are drawn over the organs');
+    (sc as unknown as { probes: { loopOnly: boolean } }).probes = { loopOnly: false };
+    assert.equal(sc.organsStill(), false, 'a probe coming or going is a change');
+    sc.moverIds.length = 1; sc.moverIds.push('disease'); assert.equal(sc.organsStill(), false, 'anything else moving may be in the organ pass');
     sc.moverIds.length = 1; sc.figureView = 'lobule'; assert.equal(sc.organsStill(), false);
     sc.figureView = 'body'; quiet = false; assert.equal(sc.organsStill(), false, 'an ordinary ask may have changed anything');
   } finally { Object.defineProperty(clock, 'figureSceneOnly', ambient!); }

@@ -7,11 +7,13 @@ import { publishProcedure } from '../../shared/procedure-state.ts';
 import { Group, type Vector3 } from 'three';
 import type { VesselObject } from '../vessels/vessel-object.ts';
 import { inVesselPass } from '../compositor.ts';
+import type { Job } from '../prepare.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import { ProcCatheter, type CatheterState, type RingName } from '../devices/catheters/proc-catheter.ts';
 import type { DeviceTone } from '../devices/device-object.ts';
-import { route3d, stopsOf } from './route3d.ts';
+import { bentAwaited, route3d, stopsOf } from './route3d.ts';
+import { routeOf } from './route.ts';
 import { StentDevice } from '../devices/stent/stent-device.ts';
 import { VeinStent, canStent } from '../devices/stent/vein-stent.ts';
 import { OSTIUM_U } from './ostium.ts';
@@ -137,10 +139,10 @@ export class ProcedureLayer {
    * made at the first play it held that frame 10 to 50 ms in node (its tube written along the whole route, tests/first-open-spikes.test.ts).
    * A parked catheter costs a frame nothing: it is laid again for a new width only once it is on the figure (ProcCatheter.setLive).
    */
-  prepareJobs(): [string, () => boolean | void][] {
+  prepareJobs(): [string, Job['run']][] {
     // (one catheter a route and balloon: kinds that share both share it)
     const seen = new Set<string>();
-    return PREPARED_KINDS.flatMap((k): [string, () => boolean | void][] => {
+    return PREPARED_KINDS.flatMap((k): [string, Job['run']][] => {
       const rk = this.routeKindOf(k), key = `${rk}|${(specOf(k) as { balloonSpan?: string } | null)?.balloonSpan ?? ''}`;
       if (!rk || seen.has(key)) return [];
       seen.add(key);
@@ -269,11 +271,12 @@ export class ProcedureLayer {
     const spec = specOf(kind) as { route?: string; graft?: boolean } | null;
     if (!spec || (spec.graft && !spec.route)) return null;   // (a graft has no catheter, unless its spec names a route: the DIPS's)
     const k = spec.route || kind;
-    return route3d(k) ? k : null;
+    // (the 2D route says whether there is one: route3d lays its corners, 16 to 660 ms each, and asked here it laid every route under the splash)
+    return routeOf(k) ? k : null;
   }
 
   /** One catheter made ahead a step at a time (ProcCatheter assembles in steps); one a frame asked for first is the one used, and this job finds it made. */
-  private catheterSteps(kind: string): () => boolean {
+  private catheterSteps(kind: string): () => boolean | 'later' {
     let steps: { g?: Generator<void, void, void> } | null = null, c: ProcCatheter | null = null, routed = false;
     let lay: Generator<void, void, void> | null = null;
     return () => {
@@ -281,6 +284,8 @@ export class ProcedureLayer {
       if (lay) return !lay.next().done;
       if (this.gone || !rk || this.caths.has(key)) return false;
       if (!steps) {
+        // (the route worker is still laying its corners: the queue's other jobs go first, and the page does not lay them itself)
+        if (!routed && bentAwaited(rk)) return 'later';
         if (!routed) { routed = !!route3d(rk); return true; }   // (the route is one step of its own: it is cached for every catheter that rides it)
         steps = {}; c = new ProcCatheter(route3d(rk)!, this.shared, (specOf(kind) as { balloonSpan?: string } | null)?.balloonSpan ?? null, steps);
       }

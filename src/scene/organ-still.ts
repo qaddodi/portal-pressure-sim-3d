@@ -1,11 +1,16 @@
 // THE ORGANS HELD STILL while only the flow marks move (Mohammad, 22 Dec: the iPhone ran hot; the idle figure was drawn whole many times a second to move dots in its vessels).
 // The organ pass's picture is kept, and such a frame lays it back and draws the vessels over it. Any other frame draws the organs as ever and drops the kept picture.
-import { Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderTarget, type Camera, type Texture, type WebGLRenderer } from 'three';
+import { DataTexture, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderTarget, type Camera, type Texture, type WebGLRenderer } from 'three';
 import { drawUnresolved } from './post-aa.ts';
 
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
 // (the target's own texels, unconverted: the same bytes go back)
 const FRAG = 'uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = texture2D(map, vUv); }';
+/** The program the shader test compiles (tests/glsl-compile.test.ts). */
+export const GL_PROGRAMS = [{ name: 'organs kept', vs: VERT, fs: FRAG }] as const;
+/** What the sampler holds before a picture is kept (a sampler with no value is a bug the uniform check names). */
+const NONE = new DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
+NONE.needsUpdate = true;
 /** Still frames in a row before the picture is kept: keeping it costs a copy, wasted where ordinary frames come between the ambient ones. */
 export const KEEP_AFTER = 2;
 
@@ -15,7 +20,7 @@ export class OrganStill {
   private run = 0;
   private quad: Scene | null = null;
   // (made at once so the warm-up compiles it under the splash with the other pass quads, materials/warm.ts passMaterials)
-  private readonly material = new ShaderMaterial({ name: 'organs kept', uniforms: { map: { value: null } }, vertexShader: VERT, fragmentShader: FRAG,
+  private readonly material = new ShaderMaterial({ name: 'organs kept', uniforms: { map: { value: NONE } }, vertexShader: VERT, fragmentShader: FRAG,
     depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false });
   readonly materials: readonly ShaderMaterial[] = [this.material];
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
