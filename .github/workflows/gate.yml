@@ -1,5 +1,6 @@
 # The server-side quality gate (20 Dec 2026, the owner's audit H1: "nothing server-side gates quality"). It runs the same checks as `npm run pre-push` (typecheck, lint, the tests that import what the push changed,
 # the sweeps, every fast tree-wide test) plus the four core walks, on a runner where `git push --no-verify` and a missing `npm run hooks` cannot skip them, and writes the result on the commit as the status `gate/quality`.
+# The tests are split over four runners (free on a public repository), so a run takes minutes; `plan` picks the commit and base for all four and `verdict` writes the one status.
 # A complete green status is what main's build requires (scripts/build.mjs, scripts/gate-record.mjs). A run that could not read the chart numbers (a stale bake) is PARTIAL: amber, named, never green; the Bake workflow starts this one again when it lands.
 name: Gate
 
@@ -16,8 +17,9 @@ on:
   workflow_dispatch:
 
 # A newer push never cancels a running gate (pushes from parallel threads cancelled 8 of 11 runs on 21 Dec): one runs, the newest waits and judges everything since the last complete green commit.
+# (one queue per branch, so a run tried by hand on a thread's branch cannot drop the integration branch's waiting run)
 concurrency:
-  group: gate
+  group: gate-${{ github.ref_name }}
   cancel-in-progress: false
 
 permissions:
@@ -27,17 +29,48 @@ permissions:
   actions: write
 
 jobs:
-  gate:
+  # one commit and one base for every runner, taken once: the branch may move while they start
+  plan:
     runs-on: ubuntu-24.04
-    # (ten minutes over the gate's own cap, scripts/ci-gate.mjs CAP_SECONDS: the gate ends itself and says what was running; this only stops a hung runner)
-    timeout-minutes: 105
+    timeout-minutes: 10
+    outputs:
+      head: ${{ steps.plan.outputs.head }}
+      base: ${{ steps.plan.outputs.base }}
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: claude/project-thread-ge1swr
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: plan
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GATE_BEFORE: ${{ github.event.before }}
+        run: node scripts/ci-gate.mjs plan
+
+  gate:
+    needs: plan
+    runs-on: ubuntu-24.04
+    # (ten minutes over the gate's own cap, scripts/gate-result.mjs CAP_SECONDS: the gate ends itself and says what was running; this only stops a hung runner)
+    timeout-minutes: 105
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    outputs:
+      r1: ${{ steps.run.outputs.r1 }}
+      r2: ${{ steps.run.outputs.r2 }}
+      r3: ${{ steps.run.outputs.r3 }}
+      r4: ${{ steps.run.outputs.r4 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.head }}
           # (under `preview/` like the deploy and the bake: a cache is found only by the same path, so the chart numbers they save are invisible to a run that restores them from another one; 20 Dec)
           path: preview
-          # (the whole history: the gate judges the push against the newest earlier commit that is complete and green)
+          # (the whole history: the gate judges the push against the base the plan picked, and the lint against the fork point)
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
@@ -79,15 +112,34 @@ jobs:
         working-directory: preview
         run: npm ci
       - name: Save node_modules
-        if: steps.modules.outputs.cache-hit != 'true'
+        if: steps.modules.outputs.cache-hit != 'true' && matrix.shard == 1
         continue-on-error: true
         uses: actions/cache/save@v4
         with:
           path: preview/node_modules
           key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
-      - name: Run the gate
+      - name: Run this share of the gate
+        id: run
         working-directory: preview
+        run: node scripts/ci-gate.mjs shard ${{ matrix.shard }}/4 --base ${{ needs.plan.outputs.base }}
+
+  verdict:
+    needs: [plan, gate]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.head }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Write the verdict
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          GATE_BEFORE: ${{ github.event.before }}
-        run: node scripts/ci-gate.mjs
+          GATE_R1: ${{ needs.gate.outputs.r1 }}
+          GATE_R2: ${{ needs.gate.outputs.r2 }}
+          GATE_R3: ${{ needs.gate.outputs.r3 }}
+          GATE_R4: ${{ needs.gate.outputs.r4 }}
+        run: node scripts/ci-gate.mjs verdict 4

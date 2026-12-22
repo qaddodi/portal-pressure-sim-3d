@@ -1,5 +1,7 @@
 # Shell gaps
 
+> **History, not a to-do list.** A 19 Nov audit; its statuses are not kept up to date.
+
 Audit of the shell-level features (19 Nov 2026). Status: **ok**, **partial**, **missing**. "Done here" is what this push changed.
 Nothing here has been run on a device: "ok" means the code and its tests agree with the spec, not that the owner has checked it.
 The tests for this push are in `tests/shell-gaps.test.ts`.

@@ -18,7 +18,6 @@ export const printedBy = (tool: { kind?: unknown } | null | undefined): Readonly
 
 // The tools reused below, as the slides that own them write them.
 const LADDER: Tool = { kind: 'profile' };
-const FLUID: Tool = { kind: 'fluid', window: true, forces: true };
 const FLOWS: Tool = { kind: 'flows' };
 const PREGNANCY_CURVE: Tool = { kind: 'curve', param: 'gestation', from: 0, to: 40, step: 2, lines: ['varix', 'hvpg'] };
 const VARIX_CURVE: Tool = {

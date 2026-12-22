@@ -9,9 +9,6 @@ import { cardsTurn } from '../host-lib.ts';
 import { tagged } from '../pos-trace.ts';
 import { directPos, atPos, dirTo } from './apply-pos.ts';
 import type { Req } from '../coordinator.ts';
-import type { SlideState } from './compile.ts';
-
-export { setStaticApply, staticApplyOn } from './apply-pos.ts';
 
 /** Sets the pointer to a stop and beat (a null beat is the slide as a link meets it, the presenter's `goto`). True when the pointer then stands there; false leaves the page untouched.
  *  `written` is called in the same step as the write, before the page has rendered the slide: the page's own sends for the new slide (its saved state for the model) are made by then. */

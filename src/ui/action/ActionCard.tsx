@@ -8,7 +8,7 @@ import { usePanelSheet } from '../surface/use-sheet.ts';
 import { PANEL_FITS, stopsFor, stopVars } from '../surface/sheet-stops.ts';
 import { CloseX, SheetGrab } from '../surface/parts.tsx';
 import { SwitchNum } from '../patients/SwitchNum.tsx';
-import { useActionRoom, cardMaxHeight } from './action-room.ts';
+import { useActionRoom } from './action-room.ts';
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode, type CSSProperties } from 'react';
 import './action.css';
 import { OrderIcon } from './icons.tsx';

@@ -17,7 +17,7 @@
   },
   "tests/dive-nothing-switches.test.ts": { "MAX_STEP": 0.2 },
   "tests/heart-name-beside.test.ts": { "ON_LINE_MAX": 0 },
-  "tests/histories-ra.test.ts": { "RA_RISE_MAX": 4 },
+  "tests/histories-ra.test.ts": { "RA_RISE_MAX": 4, "RA_RISE_AFTER_TIPS_MAX": 6, "AFTER_TIPS_DAYS": 14 },
   "tests/hv-junction-smooth.test.ts": { "MERGE_MAX_DEG": 60 },
   "tests/hv-ostia.test.ts": { "TRUNK_MAX_R": 3.5 },
   "tests/labels-asked-drawn.test.ts": { "CROWDED_MAX": 9 },

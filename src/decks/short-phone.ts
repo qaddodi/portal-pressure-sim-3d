@@ -37,16 +37,11 @@ export function uprightPhoneHeight(): number | null {
   if (phoneHigh === undefined) phoneHigh = typeof window !== 'undefined' && window.innerWidth > 0 && window.innerWidth <= 500 ? window.innerHeight : -1;
   return phoneHigh < 0 ? null : phoneHigh;
 }
-export function isShortPhone(): boolean {
-  const h = uprightPhoneHeight();
-  return h != null && h < SHORT_PHONE_H;
-}
 /** The extra cuts a phone `h` high gets (null: not an upright phone): each table in SHORT_PHONE_PAGES whose need (SHORT_PHONE_NEEDS, else SHORT_PHONE_H) is above `h`. Pure. */
 export function shortPhonePagesAt(h: number | null): Readonly<Record<string, number>> {
   if (h == null) return {};
   return Object.fromEntries(Object.entries(SHORT_PHONE_PAGES).filter(([k]) => h < (SHORT_PHONE_NEEDS[k] ?? SHORT_PHONE_H)));
 }
-
 
 /** Summary tables whose short-phone cut puts the WORDS on a slide of their own, ahead of the table parts ("words, then table"):
  *  the table is cut as on a tall screen and each part is the table and its own title.

@@ -7,7 +7,8 @@ export const STEP = 0.006;
 export const sub = (a: V3, b: V3): V3 => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 export const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const mul = (a: V3, k: number): V3 => [a[0] * k, a[1] * k, a[2] * k];
-export const len = (a: V3): number => Math.hypot(a[0], a[1], a[2]);
+// (not Math.hypot: V8 runs it about ten times slower, and it was a third of this network's load; the same to 1e-15)
+export const len = (a: V3): number => Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]);
 export const norm = (a: V3): V3 => { const l = len(a) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 export const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 export const smooth = (u: number): number => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
@@ -109,29 +110,34 @@ export function nearestIdx(D: readonly V3[], p: V3, lo = 0, hi = D.length - 1): 
 }
 /** The nearest point ON the polyline (between samples), with its arc length. */
 export function nearestOn(D: readonly V3[], p: V3): { at: V3; s: number; d: number; i: number } {
-  const s = arc(D);
-  let best = { at: D[0]!, s: 0, d: Infinity, i: 0 };
+  // (scalars, and the arc length summed on the way: it is asked for every point of a course at load)
+  let sum = 0, bd = Infinity, bs = 0, bi = 0, at: V3 = D[0]!;
   for (let i = 1; i < D.length; i++) {
-    const a = D[i - 1]!, ab = sub(D[i]!, a), l2 = dot(ab, ab), t = l2 ? Math.min(1, Math.max(0, dot(sub(p, a), ab) / l2)) : 0;
-    const q = add(a, mul(ab, t)), d = len(sub(p, q));
-    if (d < best.d) best = { at: q, s: s[i - 1]! + t * (s[i]! - s[i - 1]!), d, i: t < 0.5 ? i - 1 : i };
+    const a = D[i - 1]!, b = D[i]!, x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2], l2 = x * x + y * y + z * z;
+    const t = l2 ? Math.min(1, Math.max(0, ((p[0] - a[0]) * x + (p[1] - a[1]) * y + (p[2] - a[2]) * z) / l2)) : 0;
+    const qx = a[0] + x * t, qy = a[1] + y * t, qz = a[2] + z * t, dx = p[0] - qx, dy = p[1] - qy, dz = p[2] - qz;
+    const d = Math.sqrt(dx * dx + dy * dy + dz * dz), to = sum + Math.sqrt(l2);
+    if (d < bd) { bd = d; bs = sum + t * (to - sum); bi = t < 0.5 ? i - 1 : i; at = [qx, qy, qz]; }
+    sum = to;
   }
-  return best;
+  return { at, s: bs, d: bd, i: bi };
 }
 
 /** Laplacian relax, `w(i)` the share each point takes (0 holds it); the two ends are always held. */
 export function relax(D: V3[], iters: number, w: (i: number) => number = () => 1): V3[] {
-  const W = D.map((_, i) => (i === 0 || i === D.length - 1 ? 0 : w(i)));
+  const n = D.length, W = D.map((_, i) => (i === 0 || i === n - 1 ? 0 : w(i)));
+  // (two flat buffers swapped, not a new array a point each pass: this runs at load, 400 passes over a joined course)
+  let A = new Float64Array(n * 3), B = new Float64Array(n * 3);
+  for (let i = 0; i < n; i++) for (let j = 0; j < 3; j++) A[i * 3 + j] = B[i * 3 + j] = D[i]![j]!;
   for (let it = 0; it < iters; it++) {
-    const N = D.map((p) => [p[0], p[1], p[2]] as V3);
-    for (let i = 1; i < D.length - 1; i++) {
+    for (let i = 1; i < n - 1; i++) {
       const k = W[i]!;
       if (k <= 0) continue;
-      for (let j = 0; j < 3; j++) N[i]![j] = D[i]![j]! + k * (0.25 * D[i - 1]![j]! - 0.5 * D[i]![j]! + 0.25 * D[i + 1]![j]!);
+      for (let j = i * 3; j < i * 3 + 3; j++) B[j] = A[j]! + k * (0.25 * A[j - 3]! - 0.5 * A[j]! + 0.25 * A[j + 3]!);
     }
-    D = N;
+    const t = A; A = B; B = t;
   }
-  return D;
+  return iters ? D.map((_, i): V3 => [A[i * 3]!, A[i * 3 + 1]!, A[i * 3 + 2]!]) : D;
 }
 
 /** THE BEND FLOOR (Mohammad, 24 Nov: "all blood vessels run organically smoothly"): a course turns no more than this many degrees over any 0.01 of its length

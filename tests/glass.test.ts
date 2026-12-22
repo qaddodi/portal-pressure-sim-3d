@@ -205,3 +205,13 @@ test('a phone draws a lighter glass (less blur, no saturation pass) with the sam
   for (const [w, h] of [[375, 667], [440, 956], [956, 440], [667, 375]] as const) assert.match(layoutClassOf(w, h), /^phone/);
   for (const [w, h] of [[744, 1133], [1133, 744], [1024, 1366]] as const) assert.doesNotMatch(layoutClassOf(w, h), /^phone/);
 });
+
+test('a glass nobody can see declares no blur, cut as its fade ends: a box marked unseen, the faces a talk fades out, the Tests layer a talk puts away', () => {
+  const rules = loadRules().filter((r: { file: string }) => r.file === 'ui/glass.css');
+  const off = (sel: string) => rules.find((r: { selector: string; decls: Map<string, { value: string }> }) => r.selector === `html:not([data-noglass]) ${sel}` && r.decls.get('backdrop-filter')?.value === 'none');
+  for (const [sel, fade] of [['[data-glass][data-unseen]', '--d-small'], ['.sh-root[data-mode="deck"] > .app :is(.topbar, .vdock) [data-glass][data-fades]', '--d-surface'], ['[data-away="true"] [data-glass]', '']] as const) {
+    const r = off(sel);
+    assert.ok(r, `${sel} keeps its blur`);
+    if (fade) assert.ok(r.decls.get('transition')!.value.endsWith(`backdrop-filter 0s linear var(${fade})`), `${sel} cuts the blur before its fade ends`);
+  }
+});

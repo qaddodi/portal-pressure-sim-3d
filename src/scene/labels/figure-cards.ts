@@ -18,7 +18,7 @@ import { AIR_BLOCKER, LineGrid, onLine } from './solver.ts';
 import { makeTag, words, fade, place, size, show, painted, TagLead, type Tag } from './tag-dom.ts';
 import { boxLeader, leaderToEdge, leaderShort, LEAD_AIR } from './tag-lead.ts';
 import { restyle } from './roll.ts';
-import { LS, RING_STROKE, type Vp } from './type.ts';
+import { RING_STROKE, type Vp } from './type.ts';
 import { stationById, curveOf, nodeAt } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { x3, y3, UNITS_PER_SCENE } from '../figure-frame.ts';

@@ -12,15 +12,15 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBa
 import type { CelShared } from '../../materials/cel.ts';
 import type { LookId, Palette } from '../../palette.ts';
 import { len3 } from '../../figure-frame.ts';
+import { DEVICE_FADE_MS } from '../device-object.ts';
 import type { OrganEdge } from './fibro-place.ts';
 import { SCAN } from './kit/scan-probe.js';
 import { ProbePart, TubeBuf, linePart, type PartStyle } from './parts.ts';
 import { ArriveTrack } from './ease-track.ts';
-import { D_SURFACE, EASE_MOVE, cssCurve } from '../../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
+import { D_SURFACE, EASE_MOVE, cssCurve, easeMove } from '../../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 import { LOOKS } from '../../../looks/looks.ts';
 import { SCAN_BODY_PX, mixHex } from '../edges.ts';
 import { basisAt, newBasis, toPlate, towardCamera, type Basis, type Box, type ScreenEnv } from './screen.ts';
-import type { RingRun } from './cover.ts';
 import { scanTilt, scanTurnOf } from './fibro-place.ts';
 import type { FibroOrgan } from './state.ts';
 import { clamp } from '../../../shared/num.ts';
@@ -288,9 +288,11 @@ export class FibroProbe {
     const gap = clamp(v * SCAN.EVERY * 0.4, 2, SCAN.GAP);
     this.waves.forEach((w, i) => {
       const pk = Math.floor(i / WAVE_ARCS), j = i % WAVE_ARCS, r = this.fronts[pk];
-      w.part.show(r != null);
-      if (r == null) return;
-      this.layArc(w, Math.max(1, r + (j - 1) * gap), this.shown * fadeOf(r / span) * WAVE_STROKE_A[j]!, env, WAVE_HALF_PX[j]!);
+      // (never eased while the probe stands: a ripple's ease is a hold that redrew the whole figure at the display's rate, so its birth fade is read off its radius)
+      w.part.present();
+      if (r == null) { w.part.setAlpha(0); return; }
+      const born = easeMove(Math.min(1, r / (v * DEVICE_FADE_MS / 1000)));
+      this.layArc(w, Math.max(1, r + (j - 1) * gap), this.shown * born * fadeOf(r / span) * WAVE_STROKE_A[j]!, env, WAVE_HALF_PX[j]!);
     });
     // (the tap and the shear waves go round for as long as the probe stands: a loop, never a rest; only what eased before them is a change a still picture waits for)
     this.loopOnly = !moving;

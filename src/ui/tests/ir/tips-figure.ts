@@ -21,7 +21,7 @@ import {
   N_PROFILE, gateIndex, int, scanK, stentNormal, stentOutline, ten, traceFor, traceIn, type StentState,
 } from '../../charts/stent/model.ts';
 import {
-  GATES, GUTTER, HEAD, figLayout, mmWord, dpWord, ppgWord, waistWord, sampleAt, xOf, vTop, pTop,
+  GATES, GUTTER, figLayout, mmWord, waistWord, sampleAt, xOf, vTop, pTop,
 } from './kit/figure-parts.js';
 import { clamp } from '../../../shared/num.ts';
 
@@ -94,7 +94,6 @@ class Pic {
     this.shapes.push({ k: 'text', x, y, s, size: Math.max(12, size), weight: l.weight, color: l.fill!, anchor, baseline: 'middle', alpha: o, ...(l.halo ? { halo: l.halo } : {}) });
   }
 }
-
 
 /** The figure as one frame for the stent `st` (charts/stent/model.ts stentState) in a box c.w wide. */
 export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame {

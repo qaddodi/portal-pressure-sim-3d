@@ -3,7 +3,7 @@
 // beside each entry), those rules deleted in the same change. The cards' page elements (.pzt-*, .pz-quads li, .pzw-t/-s/-c/-c2, the panels)
 // are HTML and keep their rules. A word's size is its font-size attribute (presenter's fsOf), so no entry sets one. Pieces with no look of
 // their own (the root, groups, clip paths) are named here too, empty, so the picture asks the page nothing about them.
-import { tok, mix, own, ease } from './dsl.js';
+import { tok, mix, ease } from './dsl.js';
 
 const NONE = { base: {} };
 const REDUCE = [{ motion: 'reduce' }, { ease: { opacity: null, transform: null } }];   // 2159 .pz-col * { transition: none !important }

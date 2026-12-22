@@ -37,35 +37,8 @@ export function compareRows(a, b, hvpg, model, fmt) {
 // every label and mark read its style again on every frame of the first 0.7 s of the glide.)
 export const GESTURE_LOOK = new Set(['panning', 'stage-busy', 'figure-focus', 'pinch-hide', 'lb-ride']);
 GESTURE_LOOK.add('off-home');
-/** Whether two class attribute values differ only by classes in `set` (the same, too). */
-export function onlyClasses(a, b, set) {
-  const A = new Set((a || '').split(/\s+/).filter(Boolean)), B = new Set((b || '').split(/\s+/).filter(Boolean));
-  for (const c of A) if (!B.has(c) && !set.has(c)) return false;
-  for (const c of B) if (!A.has(c) && !set.has(c)) return false;
-  return true;
-}
 // A pressure colour's bin (0.5 mmHg) with hysteresis, for a colour the organ layer reads from the page (the caudate's lumen, the varices'
 // and gastric varices' --vx): the bin moves only once the value is 0.4 mmHg from the one shown. The beat-filtered pressure breathes
 // across a bin's edge, and the colour then flipped between the same two shades a few times a second, each flip a write the organ layer
 // painted again for. (The vessel ends already hold their bins this way: stage.js qHold.) `prev` NaN: no bin yet.
 
-// The pieces watched: what the home framing (data-safe, the zoom pill), the labels (stage blockers, the slide's glass) and the
-// corner credit (its obstacles) measure. (Base selectors, without a state like :not([hidden]): a piece leaving that state counts.)
-export const PLACED = '[data-safe], .stage-blocker, .pz-shade, #zoomPill, .pz-fk, .stage-clock, .menu, .umenu, .why-pop, .modal-back, .home, .scan-probe, .dop-probe, .pz-prog, .toast-wrap.foot, #topbar, #vdock';
-
-/**
- * A watch over what measured layout depends on, so a check that reads boxes (forcing a layout in the middle of the model's
- * frames) runs only when something it measures may have moved: due() is true from any change until `settle` ms after the
- * last one (a card's slide or fade ends inside that, and its last place is read), then false until the next change.
- * Changes: a net change inside the measured SVG groups (addGroup); a placed piece (PLACED) or one of its parents changing an
- * attribute that places it, or one coming or going; a placed piece or the stage changing size; a transition or an animation
- * on, in or around a placed piece; and whatever the caller reports with touch() (resizes, the store, fonts).
- * exclude(node): nodes never looked at: by default SVG content (the figure's drawing, rewritten every frame, holds no placed piece).
- */
-const SVG_NS = 'http://www.w3.org/2000/svg';
-export const inSvg = (n) => n.namespaceURI === SVG_NS;
-// The records an observer was handed, followed by those still queued on it (in the order they happened).
-const withQueued = (given, mo) => { const q = mo.takeRecords(); return given?.length ? (q.length ? [...given, ...q] : [...given]) : q; };
-
-// One watch for the page, shared by the stage's framing and labels and by the corner credit.
-let shared = null;

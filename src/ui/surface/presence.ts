@@ -3,7 +3,7 @@
 // slide-from-edge, a sheet's mn-sheet-in), which play when the element is put in the page; and their content starts on mount (From readings builds its form when its
 // body mounts, the main menu wires its tab swipe and keyboard on it). A menu kept in the page would need those entrances rewritten as transitions and every content
 // hook re-keyed on "open". So every menu is mounted on open and kept for its leave through this one hook, with the leave time of its kind and mode (surface/motion.ts).
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { clock } from '../../clock/frame.ts';
 
 /** Mounted while shown; `leaving` for the length of the exit (`ms`, from surface/motion.ts leaveMs, or a motion.ts token for a part inside a surface). */

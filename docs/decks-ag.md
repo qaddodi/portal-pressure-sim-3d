@@ -1,5 +1,8 @@
 # Decks A to G (batch B13a)
 
+> **Since 20 Dec 2026** the deck files have no `.copied` in their names (`src/decks/ag/<id>.ts`), the `gradients` talk is folded into HVPG, and `src/parity/` is gone.
+> Today A to G is 13 talks (`AG_IDS` in `src/decks/ag/raw.ts`). Counts and paths below are as written at the time.
+
 > **Authoring note (superseded in part).** How to write or change a slide is now in [`docs/deck-authoring.md`](deck-authoring.md): one overlay, one loader, one author path, templates and in-talk questions. This page stays as the record of how this batch of decks was copied and what its files do.
 
 

@@ -14,7 +14,7 @@
 // cardia (the roof round the opening and the lesser curvature below it) holds its skin a hair's breadth off, so the cone's shoulder
 // flattens against it, softly and a little more with every unit of traction, and the rest of the balloon is as it was. The give is worked
 // out from the stomach's own outline (wallPress), so it follows a redrawn stomach too, and never goes through the wall.
-import { ORGANS, SEAM_D } from './anatomy.js';
+import { SEAM_D } from './anatomy.js';
 import { flattenPath } from './shims.js';
 import { esoAt, BALLOON, setTubeLine } from './balloon-eso.js';
 
@@ -45,7 +45,7 @@ export function outlineOf(d) {
   for (let i = 0; i < f.length; i += 2) out.push([f[i], f[i + 1]]);
   return out;
 }
-let STOMACH = null, PAINTED = null;
+let PAINTED = null;
 /**
  * The outline the stage paints: the esophagus and the stomach as one shape (anatomy.js SEAM_D), open at the cardia, the esophagus's edges running
  * on into the stomach's roof and its lesser curvature. This is the wall the balloon is fitted to and presses on: it is the one on the screen.
@@ -84,16 +84,6 @@ function probe(p, poly) {
   return { c: out ? -best : best, n: best > 1e-9 ? [((out ? -1 : 1) * (p[0] - qx)) / l, ((out ? -1 : 1) * (p[1] - qy)) / l] : [0, 1] };
 }
 const smooth = (t) => t * t * (3 - 2 * t);
-/** How much more clearly a point has one wall to press on than another (0 mid way between two walls, 1 clearly nearer one): the nearest wall point q (clearance c) and the nearest one more than 8 units from it. */
-function lean(p, poly, q, c) {
-  let other = Infinity;
-  for (let i = 0; i < poly.length; i++) {
-    const a = poly[i], b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
-    const u = l2 ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2)) : 0, x = a[0] + u * dx, y = a[1] + u * dy;
-    if (Math.hypot(x - q[0], y - q[1]) > 8) other = Math.min(other, Math.hypot(p[0] - x, p[1] - y));
-  }
-  return smooth(Math.min(1, Math.max(0, (other - c) / 4)));
-}
 /** How much the junction counts at a point: 1 within GAS.reach[0] of the cardia, 0 beyond GAS.reach[1], eased between. */
 const giveAt = (p, mouth) => 1 - smooth(Math.min(1, Math.max(0, (Math.hypot(p[0] - mouth[0], p[1] - mouth[1]) - GAS.reach[0]) / (GAS.reach[1] - GAS.reach[0]))));
 /** How near the wall the skin may come at a point: the seat at the junction, the margin away from it, eased between. */
@@ -221,7 +211,6 @@ export function* tubePathSteps() {
   return tubePath();
 }
 
-
 // ── The tube ──────────────────────────────────────────
 let PATH = null;
 /**
@@ -268,25 +257,6 @@ export function arcAtY(y, path = tubePath()) {
   while (i < path.pts.length - 1 && path.pts[i][1] < y) i++;
   const p = path.pts[i - 1], q = path.pts[i], u = (y - p[1]) / ((q[1] - p[1]) || 1);
   return path.arc[i - 1] + (path.arc[i] - path.arc[i - 1]) * u;
-}
-/**
- * A sheath on the tube between two lengths along it (s0 above s1), its half width half(t) at t (0 … 1) of the way down it: the balloon collapsed
- * on the tube, riding it as it slides in. { ring: a closed ring of points, narrow(f): the ring at f of its width }, the part above the path's start
- * (the figure's top) cut; null if none is left.
- */
-export function sheath(s0, s1, half, path = tubePath()) {
-  const lo = Math.max(0, s0), hi = Math.min(path.total, s1);
-  if (hi - lo < 0.5) return null;
-  const n = Math.max(3, Math.ceil((hi - lo) / 3)), mid = [], nor = [], w = [];
-  for (let i = 0; i <= n; i++) {
-    const s = lo + ((hi - lo) * i) / n, { p, t } = pathAt(s, path);
-    mid.push(p); nor.push([-t[1], t[0]]); w.push(half((s - s0) / (s1 - s0)));
-  }
-  const at = (f) => {
-    const A = mid.map((p, i) => [p[0] + nor[i][0] * w[i] * f, p[1] + nor[i][1] * w[i] * f]), B = mid.map((p, i) => [p[0] - nor[i][0] * w[i] * f, p[1] - nor[i][1] * w[i] * f]);
-    return [...A, ...B.reverse()];
-  };
-  return { ring: at(1), narrow: at };
 }
 
 // ── The pull ──────────────────────────────────────────

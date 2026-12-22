@@ -42,6 +42,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   scene: { moving: cel.movingSystems, ambientOnly: cel.ambientOnly, frames: cel.moverFrames, updates: cel.moverUpdates },
   figure: figureLine(),
   organMap: cel.organMapStats,
+  organStill: cel.organStill.stats,
   stains: stainTimingLines(),
   cards: arrivalLines(),
   spans: spans(),
@@ -59,7 +60,7 @@ export function startMeter(): void {
   if (metering) return;
   metering = true;
   clock.setLedger(createLedger({ from: lift }));
-  startGpuMeter({ from: lift, pageNow: () => clock.now(), view: () => cel.figureView });
+  startGpuMeter({ from: lift, pageNow: () => clock.now(), view: () => cel.figureView, paced: () => clock.pacedFrame });
   startCalibration(() => clock.nowReal(), (run, ms) => { clock.every(run, ms, 'calibrate'); });
 }
 /** Reset: the clock's numbers, its ledger and the chip meter's. */

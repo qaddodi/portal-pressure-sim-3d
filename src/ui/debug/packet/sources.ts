@@ -13,7 +13,6 @@ import { recentFaults } from '../../../boot/crash-net.ts';
 import { useShell } from '../../shell/store.ts';
 import { figureSwitches } from '../../shell/figure-switch.ts';
 import { useSettings } from '../../../state/settings.ts';
-import { readerList } from '../core/registry.js';
 import { buildInfo } from '../build-info.ts';
 import { intentLog } from '../../../scene/intent-log.ts';
 import { shaderFailures } from '../../../scene/gl/shader-fail.ts';
@@ -36,7 +35,7 @@ export function screenNow(detail: 'summary' | 'full' = 'summary'): Record<string
   const history = rec ? Object.assign(rec.samples(), { events: rec.events() }) : undefined;
   return buildScreen({ app: appSnapshot(), dom: collectDom(), detail, history });
 }
-export { screenText, readerList };
+export { screenText };
 
 export { buildInfo };   // (its own light file: the self-test's outer page reads it and must not pull the whole app in with this one)
 

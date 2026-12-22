@@ -9,7 +9,7 @@
 import { ORIGIN_PLANE, UNITS_PER_SCENE, x3, y3 } from '../../scene/figure-frame.ts';
 import { SHOTS, WHOLE_MARGIN, DECK_WHOLE_FILL, type Shot } from '../../scene/camera/shots.ts';
 import {
-  NODE_POS_PLANE, EDGE_PATH_PLANE, HIDDEN_EDGES, placedRegionBox, placedBoxOfBox2, boxOfNames, growBox3, unionBox3, box2Of, centreOf, FIGURE_NAMES, VISIBLE_FIGURE_NAMES, type Box3,
+  NODE_POS_PLANE, EDGE_PATH_PLANE, HIDDEN_EDGES, placedRegionBox, placedBoxOfBox2, boxOfNames, growBox3, unionBox3, box2Of, centreOf, VISIBLE_FIGURE_NAMES, type Box3,
 } from '../../scene/anatomy/source.ts';
 import { lobuleShot, sinusoidShot, LOBULE_CAMS, type LobuleCam } from '../../scene/lobule/shots.ts';
 import { REGIONS_PLANE, SETS_BASE, TARGETS_BASE, ORGAN_BOX_PLANE, CIRC_REGIONS_PLANE, type PlaneBox } from './kit/plate.ts';

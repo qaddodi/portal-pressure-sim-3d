@@ -2,11 +2,6 @@
 // point, written at 45° along the top of the chart. The chart makes room for them: a pad above the plot, and a right
 // edge pulled in until the last label ends inside the picture, so nothing is clipped on any screen.
 
-const CW = 9.2;                  // average width of a label's characters at its 16 px (styles/app.css .ptk-ev)
-const SLANT = Math.SQRT1_2;      // sin and cos of 45°
-export const LABEL_MAX = 24;     // longer ticks are cut with an ellipsis
-
-
 /** The time point under a state: its days so far, unless the state sits on the same day as the one before (a slide that changes
  *  the patient at the same visit, as a drug does): that one is `same`, or the slide's own words. */
 export function traceWhen(own, whenNow, whenBefore, same = 'Same day') {

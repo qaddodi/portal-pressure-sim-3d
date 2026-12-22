@@ -5,7 +5,6 @@
 // (about 0.3 of the drawn width) so the GPU tube has no kinks, and kept as a table made when a number changes, not in a frame.
 import { clamp } from '../../../engine/hales/core/physiology.js';
 import * as SG from '../../../engine/hales/portal/stent-geom.js';
-import { STENT_SITES } from '../../../engine/hales/portal/topology.js';
 
 /** @typedef {{ c: number, a0: number, a1: number, b1: number, b0: number }} Span */
 /** @typedef {{ len: number, waist: number, trans: number, red: number }} Geom */
@@ -118,7 +117,3 @@ export function stentFacts(e, p) {
   return FACTS;
 }
 
-/** Where along the stent's drawn path its end stenosis sits now (0 to 1): the end as it is eased to (lesion-ease.js, params.stentSiteU), else the end params name
- *  (stent-geom.js endSiteOf). Every reader of the drawn site takes it from here, so the stenosis, the clamp's arrows and the pressure colour's step move together.
- *  The waist is always mid stent (stent-geom.js waistSpan). */
-const siteU = (p, id) => p?.stentSiteU?.[id] ?? STENT_SITES[endSiteOf(p, id)];

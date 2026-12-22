@@ -9,7 +9,6 @@ export function settingsRow(section: string | null, label: string): Row {
   if (!r) throw new Error(`Settings has no row "${section ?? 'Top'}/${label}"`);
   return r;
 }
-export const rowId = (r: Row) => `settings:${r.section ?? 'Top'}/${r.label}`;
 
 /** The sheet, section by section. `phone`: only on the bottom bar's Settings (withSearch); `talk: false`: not while presenting. */
 export interface Section { title: string | null; rows: { row: Row; phone?: boolean; talk?: boolean }[] }
@@ -28,8 +27,3 @@ export const SECTIONS: readonly Section[] = [
   { title: null, rows: [{ row: settingsRow(null, 'Reset everything…'), talk: false }] },
 ];
 
-/** Rows that do their work today (the rest are on the sheet with their words and stored, but nothing behind them yet). */
-export const WIRED: ReadonlySet<string> = new Set([
-  'Appearance/Light', 'Appearance/Soft', 'Appearance/Dark', 'Appearance/Navy', 'Appearance/Black', 'Appearance/System',
-  'Display/Keyboard shortcuts', 'Display/Blur effect', 'Display/Figure detail', 'Display/Figure detail: Less', 'Display/Figure detail: More', 'Display/Sharp while moving', 'Diagnostics/Show frame rate', 'Diagnostics/Show frame breakdown', 'Top/Reset everything…', 'Top/Enter full screen', 'Top/Help', 'Model/Advanced physiology',
-]);
