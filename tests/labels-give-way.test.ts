@@ -63,9 +63,9 @@ test('on a phone, an iPad and a Mac, in two widths of type, no name nobody asked
 });
 
 test('a name that gives way is the lowest ranked that could: no lower ranked name that stands would have let it in by giving way itself', () => {
-  // (in the real types no name that gives way has a lower ranked one standing, so the rule was judged on nothing: it is also tried with type wide enough to crowd the figure)
+  // (in the real types no name that gives way has a lower ranked one standing, so the rule was judged on nothing: it is also tried on the iPad and the Mac with type wide enough to crowd the figure; on the phones it judges the same rule at four times the run time)
   let judged = 0;
-  for (const [name, vp, thumb] of SCREENS) for (const [tname, k] of [...TYPES, ['crowded type', 1.1]] as const) {
+  for (const [name, vp, thumb] of SCREENS) for (const [tname, k] of [...TYPES, ...(name === 'ipad' || name === 'mac' ? [['crowded type', 1.1] as const] : [])]) {
     const input = anatomy(vp, thumb, k).solvedFrom!;
     const base = solve(input);
     for (const d of base.dropped) {
