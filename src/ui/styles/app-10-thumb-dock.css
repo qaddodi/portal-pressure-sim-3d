@@ -311,7 +311,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric { width: max-content; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.k, .v) { flex: none; overflow: visible; }
   .app:not(.thumb):not(.presenting) .vdock .tl-pin span { display: inline; }
-  .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: auto; height: var(--hit); padding: 0 10px; gap: 6px; margin-left: 4px; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+  .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: auto; height: var(--hit); padding: 0 10px; gap: 6px; margin-left: 4px; color: var(--text); font-weight: 600; }
   .app:not(.thumb):not(.presenting) .vdock .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); border-color: transparent; --hv-bg: var(--text); --hv-bd: transparent; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.v, .unit) { overflow: visible; }
   .app:not(.thumb):not(.presenting) .vdock .stage-bar.bottom { height: 52px; min-height: 52px; padding-right: 12px; }   /* (Compare ends 12 px before the divider, the gap between the bar's other controls: it was 4, sweep 16 Oct) */

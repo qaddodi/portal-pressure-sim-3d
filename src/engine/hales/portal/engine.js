@@ -5,7 +5,7 @@ import { terlipressinIV } from './terlipressin.js';
 import { deepFreeze } from '../core/physiology.js';
 import { FRAME, NODES, EDGES, CAVAL_GAP, CAVAL_LIFT, dopplerK, dMinOf, edgePresent, isOccluded, partOf, PORTOSYSTEMIC_EDGES, SPLANCHNIC_ARTERIES, stentReadsOf, hvpgBesideShunt, PSG_SHUNTS, psgShuntOn, isCoveredStent, CAUDATE_ON_IVC, JUNCTION_PIECES, ARTERIAL_PLEXUS } from './topology.js';
 import {
-  clamp, tubeResistanceFactor, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
+  clamp, tubeResistanceFactor, tubeResistanceOnAreas, veinFlow, ChokeTable, tetheredResistanceFactor, tubeArea, volumeOf, ptmOf, complianceAt, lumenFactor,
   HEART, heartFlow, fillShape, systoleShape, systoleDone, raWave, iapFromAscites, makeRng, ARTERY, pulseOf,
 } from '../core/physiology.js';
 import { defaultParams, DRUGS, PRESETS, deepMerge, MEAL_TONE, MEAL_BLUNT, gastricUp, followAlbumin, albuminOfDisease, oneBetaBlocker, psvdPre, psvdSin } from './scenario.js';
@@ -580,7 +580,6 @@ export class Engine {
     this.vx = new Float64Array(this.E);  // a vein's external pressure (set by computeG)
     this.liftN = Float64Array.from(NODES, (n) => CAVAL_LIFT[n.id] ?? 0);
     this.liftE = Float64Array.from(EDGES, (e) => Math.min(CAVAL_LIFT[e.from] ?? 0, CAVAL_LIFT[e.to] ?? 0));
-    this.PbL = new Float64Array(NODES.length); this._PbLift = NaN;
     this.wfPrev = new Int8Array(this.E); // the waterfall state of the step before
 
     // Static node constants
@@ -679,6 +678,11 @@ export class Engine {
       this.tetherE[k] = 0; this.edgeExt[k] = NODES[this.edgeF[k]].ext;
       this.liftE[k] = Math.min(CAVAL_LIFT[EDGES[k].from] ?? 0, CAVAL_LIFT[EDGES[k].to] ?? 0);
     }
+    // (Each vein's reference pressures over its collapse point, and the tube law's area at them: fixed with liftE, so read once, not at every computeG.)
+    this.refUpE = Float64Array.from(EDGES, (e, k) => this.Pbase[this.edgeF[k]] - this.liftE[k]);
+    this.refDnE = Float64Array.from(EDGES, (e, k) => this.Pbase[this.edgeT[k]] - this.liftE[k]);
+    this.areaUpE = Float64Array.from(EDGES, (e, k) => tubeArea(this.refUpE[k], KD[e.kind] ?? 0.03));
+    this.areaDnE = Float64Array.from(EDGES, (e, k) => tubeArea(this.refDnE[k], KD[e.kind] ?? 0.03));
     // (Each vessel's compartment as its place in OUTSIDE, once edgeExt is final; and which vessels a surgical shunt can tie.)
     this.outE = Uint8Array.from(this.edgeExt, (x) => OUT[x]);
     this.tiedE = Uint8Array.from(EDGES, (e) => (TIED.has(e.id) ? 1 : 0));
@@ -948,8 +952,10 @@ export class Engine {
   // ───────────────────────── derived params ─────────────────────────
   drugEffects() {
     const e = { hr: 1, contr: 1, spl: 1, sys: 1, sin: 1, baroHr: 1, baroSlow: 1, baroContr: 1, b1: 0, renin: 0 };
-    for (const [k, on] of Object.entries(this.params.drugs)) {
-      if (!on || !this.K.DRUGS[k]) continue;
+    // (for-in, not Object.entries: these two are asked at every step, and a list of pairs each time was garbage for the collector. The same keys in the same order.)
+    const drugs = this.params.drugs;
+    for (const k in drugs) {
+      if (!drugs[k] || !this.K.DRUGS[k]) continue;
       const d0 = this.K.DRUGS[k], g = (k === 'propranolol' || k === 'carvedilol') ? Math.min(this.params.nsbbGain ?? 1, d0.gainMax ?? Infinity) : 1;
       // (nsbbGain: a stronger or weaker responder to a beta-blocker, the portal side of its effect scaled; 1 leaves it as it was)
       // (28 Nov 2026: carvedilol's systemic vasodilation, `sys`, scales with the responder too: a non-responder gains no blood pressure fall and no HVPG fall from it, which the
@@ -984,8 +990,8 @@ export class Engine {
   drugCourse(sec) {
     if (!(sec > 0)) return;
     const D = this.slow.drugD || (this.slow.drugD = {});
-    for (const [k, d0] of Object.entries(this.K.DRUGS)) {
-      const fd = d0.fade;
+    for (const k in this.K.DRUGS) {
+      const fd = this.K.DRUGS[k].fade;
       if (!fd) continue;
       const on = !!this.params.drugs?.[k], was = D[k] ?? 0;
       const a = Math.exp(-sec / (on ? fd.tauS : fd.recoverS));
@@ -1204,7 +1210,7 @@ export class Engine {
   computeG(P) {
     const p = this.params;
     this.holdOstia();
-    const visc = this.viscosity();
+    const visc = this.viscosity(), custom = p.customShunts, clear = !anyNarrowed(p.stenosis) && !anyNarrowed(p.thrombus);
     this.readEdgeState(P);
     this.wf.fill(0);
     for (let k = 0; k < this.E; k++) {
@@ -1222,14 +1228,15 @@ export class Engine {
           R = this.collateralR(k, e, f, t, P);
           break;
         case 'wedge': this.G[k] = this.wedgeG(e); continue;
-        case 'shunt': this.G[k] = this.shuntG(k, e, visc); continue;
+        // (The stent tool's vessels are most of the graph and almost all shut: one not placed has no conductance, and nothing about it is read.)
+        case 'shunt': this.G[k] = e.shunt === 'custom' && !custom?.[e.id] ? 0 : this.shuntG(k, e, visc); continue;
       }
       R *= visc;
       if (this.gapShare[k] > 0) this.gapR[k] = this.wf[k] ? 0 : R * this.gapShare[k];   // (the gap's share, GAP_TAU; not while the edge is a waterfall: there it stays in the resistance)
       // A clot or a narrowing of a vein cut by junctions sits on the one piece its table rows name (`clotOn`, junctions.js: the piece marked `clot`) and adds the whole vein's
       // resistance there: the other pieces stay open (the portal trunk's clot lies past the coronary vein's mouth, so the way out to the varices stays open; a hepatic
       // vein's lies at its ostium, past the TIPS's outlet).
-      const sf = e.part && !e.clot ? 1 : this.lumenFactor(e.id);
+      const sf = clear || (e.part && !e.clot) ? 1 : this.lumenFactor(e.id);
       if (sf === Infinity) { this.G[k] = 0; continue; }
       if (sf !== 1) R += (sf - 1) * R * (this.hostR[k] / this.Rbase[k]);
       this.G[k] = this.tiedE[k] ? this.tiedG(e, R) : 1 / R;
@@ -1309,8 +1316,7 @@ export class Engine {
     // (inSeries: the share of this piece the liver's groove holds at its resting width (bellyHeld), in series with the rest obeying the vein's own law.
     // 0 for every vein the groove does not cover, which is all but the cava's own pieces, so it is the law's own factor there.)
     const hld = this.bellyHeld ? this.bellyHeld[k] : 0;
-    const lf = this.liftE[k], x = this._edge.ext[this.outE[k]] + lf, Pb = this.PbL;   // (the collapse point in the frame the vein's mechanics were set in: liftE)
-    if (lf !== this._PbLift) { for (let i = 0; i < this.N; i++) Pb[i] = this.Pbase[i] - lf; this._PbLift = lf; }
+    const x = this._edge.ext[this.outE[k]] + this.liftE[k];   // (the collapse point in the frame the vein's mechanics were set in: liftE)
     this.vx[k] = x;
     // (A held-open crossing's (tetherE) inlet is the end its blood comes from, by the flow of the step before, not by which end's pressure is higher: drained
     // to the hiatus's pressure, its ends no longer hold each other, and a short piece of the cava, cut at a junction, has its two ends within a few hundredths
@@ -1338,7 +1344,7 @@ export class Engine {
     const kd = KD[e.kind] ?? 0.03, u = P[up] - x, dd = P[dn] - x;
     if (this.tetherE[k] && u > 0) return this.heldCrossingR(k, up === f, x, dd, R + dentR(rp, caudR, 1) + rv);   // (held open while its belly end is above the hiatus's pressure; below it, the vein's own collapse law)
     if (this.waterfallOf(k, up, dn, u, dd, kd)) {
-      const tv = (u - dd) / veinFlow(u, dd, Pb[up], Pb[dn], kd, this._choke, this._choke2);
+      const tv = (u - dd) / veinFlow(u, dd, this.Pbase[up] - this.liftE[k], this.Pbase[dn] - this.liftE[k], kd, this._choke, this._choke2);
       if (u > WF_INLET && dd < 0) {
         // Solved as a waterfall: flow = (P[up] - x) / R, so R is taken against the inlet's drive u, not the drop across the ends, and the dent and
         // the venules add to it there. (Added against the drop, they shrank in proportion as the outlet fell below the outside pressure: the
@@ -1353,7 +1359,7 @@ export class Engine {
       const tm = inSeries(hld, tv);
       return R * tm + dentR(rp, caudR, tm) + rv;
     }
-    const fo = inSeries(hld, tubeResistanceFactor(P[f] - x, P[t] - x, Pb[f], Pb[t], kd));
+    const fo = inSeries(hld, tubeResistanceOnAreas(P[f] - x, P[t] - x, this.areaUpE[k], this.areaDnE[k], kd));
     return R * fo + dentR(rp, caudR, fo) + rv;
   }
 
@@ -1800,8 +1806,7 @@ export class Engine {
   bookBlood(dt, src) {
     const qb = src.qb;
     // (In rbc's units, RED: whole blood leaves at the healthy-marrow hematocrit, and a unit's cells count over the marrow's share.)
-    const hct = this.hctEq();
-    if (qb > 0) { this.blood.lost += qb * dt; this.blood.rbc -= qb * dt * hct; this.bleed.total += qb * dt; if (this.slow.kid) kidneyBleed(this, qb * dt, qb * dt * (1 - hct)); }
+    if (qb > 0) { const hct = this.hctEq(); this.blood.lost += qb * dt; this.blood.rbc -= qb * dt * hct; this.bleed.total += qb * dt; if (this.slow.kid) kidneyBleed(this, qb * dt, qb * dt * (1 - hct)); }
     for (const f of this.infusions) {
       const v = f.dv;   // bag units, with transient saline booked below
       delete f.dv;
@@ -3531,6 +3536,11 @@ import { eliminationPlan, solveOnPlan } from '../core/linalg.js';
 import { wallIndex } from './wall-read.js';
 
 export { SPLANCHNIC_ARTERIES, PORTOSYSTEMIC_EDGES };
+/** Whether any vessel carries a narrowing or a clot (params.stenosis, params.thrombus): with none, every lumenFactor is 1 and computeG asks none. */
+function anyNarrowed(o) {
+  for (const id in o) if (o[id]) return true;
+  return false;
+}
 /** A drug's multipliers (DRUGS entry) with `f` of each one's step away from 1 left (drugShare): f 1 the whole drug, 0 none of it. */
 function fadeDrug(d, f) {
   const o = { ...d };

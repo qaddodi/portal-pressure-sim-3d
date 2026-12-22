@@ -136,6 +136,16 @@ function gridKeepsNormals(m: ArrayLike<number>, live: ArrayLike<number>): boolea
   return true;
 }
 
+// (made outside decodeOrgans: a closure made inside it would keep the whole decompressed file for the page's life)
+const rawOrgan = (q: Int16Array, ix: Uint16Array) => (): BufferGeometry => {
+  const g = new BufferGeometry(), pos = new Float32Array(q.length);
+  for (let i = 0; i < pos.length; i++) pos[i] = q[i]! / BAKED_Q;
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3));
+  g.setIndex(new Uint16BufferAttribute(ix.slice(), 1));
+  g.computeVertexNormals();
+  return g;
+};
+
 export interface BakedOrgans {
   digest: string;
   organs: [string, BufferGeometry][];
@@ -188,7 +198,7 @@ export function decodeOrgans(buf: ArrayBuffer): BakedOrgans | null {
       const twin = r.of ? own.get(r.of) : undefined;
       if (r.of && !twin) return null;
       const q = twin ? twin.q : get<Int16Array>(r.a?.q), ix = twin ? twin.ix : get<Uint16Array>(r.a?.ix);
-      raw[r.id] = () => { const g = new BufferGeometry(), pos = new Float32Array(q.length); for (let i = 0; i < pos.length; i++) pos[i] = q[i]! / BAKED_Q; g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(new Uint16BufferAttribute(ix.slice(), 1)); g.computeVertexNormals(); return g; };
+      raw[r.id] = rawOrgan(q, ix);
     }
     const lod: Record<string, BufferGeometry> = {}, fine: Record<string, BufferGeometry> = {}, own1: [string, BufferGeometry][] = [], coarseFirst = new Set<string>();
     const plain = new Set(organs.map(([id]) => id));

@@ -41,6 +41,7 @@ export const DERIVED = [
  * so whoever writes it has to decide, and say, whether a pin move makes its output stale.
  */
 export const NOT_PIN_DERIVED = {
+  'gen-cover-art.mjs': 'the loading cover\'s picture, drawn from the placed anatomy; the engine only gives the default vein widths, so a pin move does not call for a redraw',
   'gen-ag-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-hp-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
   'gen-rw-numbers-3d.mjs': 'one of the four departure records: run by gen-engine-departures.mjs',
