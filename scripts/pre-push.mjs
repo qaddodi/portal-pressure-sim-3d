@@ -7,7 +7,7 @@
 //   --base <ref> or PPS_BASE      judge the push against this ref instead of origin/claude/project-thread-ge1swr
 //   --budget <s> (300)            the time the gate aims for: a run over it says so and names the slowest files
 //   --cap <s> (540)               the longest it may run: past it, every running test is stopped and the gate FAILS (a gate that cannot finish is a bug to fix, never a wait)
-//   --test-timeout <s> (150)      one test file longer than this is stopped and counts as failed. --shard <i/N>: one runner's share of the server's run (gate.yml, scripts/gate-shard.mjs)
+//   --test-timeout <s> (150)      one test file longer than this is stopped and counts as failed. --shard <i/N>: a server runner's share, with what a local push leaves out for time
 //   npm run hooks                 installs it as the repo's git pre-push hook (git config core.hooksPath .githooks)
 // What it never does: fall back to `main` (it holds only a README, so every file would count as changed), print nothing for minutes, or skip a test without naming it.
 // A red that is not yours goes in tests/quarantine.json (owner, reason, 14-day expiry, the red tests' NAMES): the gate runs the file and fails on any failure the entry does not name. Every run writes release-manifest.json.
@@ -27,7 +27,7 @@ import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles } from './gate-ma
 import { cacheDir, restore, save } from './bake-cache.mjs';
 import { CORE_CHECKS } from './core-checks.mjs';
 import { gateResult, knownRedLine, partialBanner, quarantineFiles, reconcileRecord } from './gate-result.mjs';
-import { parseShard, planId, shardFiles } from './gate-shard.mjs';
+import { alwaysOnServer, parseShard, planId, shardFiles } from './gate-shard.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const argv = process.argv.slice(2);
@@ -91,22 +91,24 @@ const slowList = json('tests/global-slow.json', {});
 const timings = knownSeconds(slowList, json('tests/timings.json', {}), seen);
 const depths = all ? new Map(tests.map((t) => [t, 0])) : selectWithDepth(changed, tests, (t) => read(`tests/${t}`), graph);
 if (flag('--core') && !all) for (const c of CORE_CHECKS) { const t = c.file.replace(/^tests\//, ''); if (tests.includes(t)) depths.set(t, 0); }
+if (shard) for (const t of tests.filter(alwaysOnServer)) depths.set(t, 0);
 const areas = json('tests/area-sweeps.json', { sweeps: [], maxSeconds: 60 });
 const sweeps = all ? new Map() : areaSweeps(changed, tests, graph, areas);
-const swept = all ? { first: new Set(), slow: [] } : addSweeps(depths, sweeps, timings, deepFlag ? Infinity : areas.maxSeconds);
+const swept = all ? { first: new Set(), slow: [] } : addSweeps(depths, sweeps, timings, deepFlag || shard ? Infinity : areas.maxSeconds);
 const shared = sharedSweeps(sweeps, areas);
 const plan = deepFlag || all ? { run: [...depths.keys()], left: [] } : withinBudget(depths, timings, cpus().length, DEEP_BUDGET_SECONDS, swept.first);
 const wide = all ? { run: [], left: [], stale: [] } : globalTests(files, read, slowList, graph);
-const globalRun = wide.run.map((f) => f.replace(/^tests\//, ''));
+const treeLeft = shard ? [] : wide.left;
+const globalRun = (shard ? [...wide.run, ...wide.left] : wide.run).map((f) => f.replace(/^tests\//, ''));
 const alsoGlobal = globalRun.filter((t) => !plan.run.includes(t));
 // what runs inside the budget: a test file the change touched always; then those that name a changed file; the fast tree-wide ones; the sweeps; the deeper ones. A file over 45 s and what does not fit are NAMED, never dropped quietly.
 const priority = new Map();
 for (const f of globalRun) priority.set(f, 2);
 for (const f of plan.run) priority.set(f, depths.get(f) === 0 ? 0 : (depths.get(f) ?? 9) <= 1 ? 1 : swept.first.has(f) ? 3 : 4);
-const fit = fitBudget(priority, (f) => timings[f] ?? 5, { cores: cpus().length, budget: BUDGET, deep: deepFlag || all });
+const fit = fitBudget(priority, (f) => timings[f] ?? 5, { cores: cpus().length, budget: BUDGET, deep: deepFlag || all || !!shard });
 // (a shard's share is cut from the planned list by the seconds the server's runners were seen to take; those seconds only balance, they never choose what runs)
 const lane = json('tests/serial-lane.json', { files: [] }).files.map((f) => f.replace(/^tests\//, ''));
-const balance = json('tests/shard-seconds.json', {});
+const balance = shard ? json('tests/shard-seconds.json', {}) : {};
 let mine = shard ? shardFiles(fit.run, shard, { seconds: (f) => balance[f] ?? timings[f] ?? 5, lane: new Set(lane) }) : fit.run;
 const took = shard ? { ...shard, plan: planId(fit.run), planned: fit.run.length, files: [...mine] } : null;
 // the tests that read the baked chart data, found through the import graph
@@ -114,7 +116,7 @@ const needCharts = new Set(graph ? [...affectedBy(graph, ['tests/baked-decks.ts'
 
 const reach = [...depths.values()].filter((d) => d > 1).length;
 say(`pre-push: ${changed.length} changed file(s) against ${base} (fork ${fork.slice(0, 9)}); ${all ? 'the whole suite' : `${plan.run.length} test file(s) about them (${reach} reach a changed file through other files)`}`);
-say(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} not about your change)${wide.left.length ? `; ${wide.left.length} slow one(s) not run here (tests/global-slow.json): ${wide.left.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
+say(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} not about your change)${treeLeft.length ? `; ${treeLeft.length} slow one(s) not run here (tests/global-slow.json): ${treeLeft.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
 if (wide.stale.length) console.warn(`pre-push: tests/global-slow.json names ${wide.stale.join(', ')}, which ${wide.stale.length > 1 ? 'are' : 'is'} not a tree-wide test any more: delete the entr${wide.stale.length > 1 ? 'ies' : 'y'}`);
 if (sweeps.size) say(`pre-push: ${sweeps.size} sweep test file(s) for what the change can affect (${[...new Set([...sweeps.values()].flat())].join(', ')}; tests/area-sweeps.json)${swept.slow.length ? `; NOT RUN here, over ${areas.maxSeconds} s alone (\`--deep\` runs them): ${swept.slow.join(', ')}` : ''}`);
 if (plan.left.length) say(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (\`--deep\` runs them): ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
@@ -168,7 +170,7 @@ const nodeTest = async (fs, sharedRun) => {
   const reportFile = `${tmpdir()}/pps-gate-${process.pid}-${reportSeq++}.jsonl`;
   const args = ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), '--test-reporter=tap', '--test-reporter-destination=stdout',
     `--test-reporter=${root}scripts/gate-reporter.mjs`, `--test-reporter-destination=${reportFile}`, ...fs.map((f) => `tests/${f}`)];
-  const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], args, { limit: sharedRun ? TEST_TIMEOUT * 2 : fileLimit(TEST_TIMEOUT, timings[fs[0]]), env: { PPS_BAKE_NO_AUTO: '1' } });
+  const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], args, { limit: sharedRun ? TEST_TIMEOUT * 2 : fileLimit(TEST_TIMEOUT, Math.max(timings[fs[0]] ?? 0, balance[fs[0]] ?? 0)), env: { PPS_BAKE_NO_AUTO: '1' } });
   const report = parseRunReport((() => { try { return readFileSync(reportFile, 'utf8'); } catch { return ''; } })());
   rmSync(reportFile, { force: true });
   const why = r.code === 0 ? unexpectedSkip(r.out, fs.map((f) => `tests/${f}`), maySkip) : null;
@@ -209,12 +211,14 @@ const report = (f, r) => {
   } else if (q) passedQuarantined.push(f);
   if (r.seconds > SLOW_WARN_SECONDS) slow.push(`${f} ${r.seconds.toFixed(0)} s`);
 };
+// (a server runner knows the long files by the seconds runners took, so it starts them first)
+const known = shard ? { ...timings, ...balance } : timings;
 /** Runs the files, the longest first, on every core; the `sharedSet` files (the area sweeps) run as one group per core in shared processes, a group that fails runs each file alone again, and only a file that fails alone fails the push. */
 async function runTests(fs, lanes, sharedSet) {
   const sharedFiles = fs.filter((f) => sharedSet.has(f));
-  const groups = shareGroups(sharedFiles, timings, Math.min(lanes, Math.max(1, Math.ceil(sharedFiles.length / 2))));
-  const cost = (u) => (Array.isArray(u) ? u : [u]).reduce((s, f) => s + (timings[f] ?? 5), 0);
-  const queue = [...groups.map((g) => (g.length > 1 ? g : g[0])), ...longestFirst(fs.filter((f) => !sharedSet.has(f)), timings)].sort((a, b) => cost(b) - cost(a));
+  const groups = shareGroups(sharedFiles, known, Math.min(lanes, Math.max(1, Math.ceil(sharedFiles.length / 2))));
+  const cost = (u) => (Array.isArray(u) ? u : [u]).reduce((s, f) => s + (known[f] ?? 5), 0);
+  const queue = [...groups.map((g) => (g.length > 1 ? g : g[0])), ...longestFirst(fs.filter((f) => !sharedSet.has(f)), known)].sort((a, b) => cost(b) - cost(a));
   total += fs.length;
   const one = async (f) => { live.add(f); report(f, await nodeTest([f], false)); live.delete(f); };
   const group = async (g) => {
@@ -252,7 +256,7 @@ const total_s = secs();
 if (!shard || shard.index === 1) { clearTimeout(cap); checkNames.push('speed'); checkResults.push(await step('speed guard', ['scripts/speed-guard.mjs', '--base', fork], { limit: 900 })); }
 const checksOk = checkResults.every(Boolean);
 // What this run checked and did not, for whoever releases it (scripts/gate-manifest.mjs, judged by scripts/release-gate.mjs). Written whether the run passed or not; a failed one says so.
-const notRun = { chartData: notRunCharts, budget: [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late], slow: fit.left.filter((l) => l.why === 'slow').map((l) => l.file), deeper: plan.left, sweepsSlow: swept.slow, treeWideSlow: wide.left.map((f) => f.replace(/^tests\//, '')) };
+const notRun = { chartData: notRunCharts, budget: [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late], slow: fit.left.filter((l) => l.why === 'slow').map((l) => l.file), deeper: plan.left, sweepsSlow: swept.slow, treeWideSlow: treeLeft.map((f) => f.replace(/^tests\//, '')) };
 const partial = Object.values(notRun).some((l) => l.length);
 // (a shard is a part of a run, so it writes no manifest: the verdict judges the parts together)
 if (!shard) try {
@@ -273,7 +277,7 @@ const slowLeft = fit.left.filter((l) => l.why === 'slow').map((l) => l.file), bu
 const result = gateResult({
   ok: checksOk && !failed.length, failed, failedQuarantined, passedQuarantined, quarantineExpired: quarantine.expired, base, fork, changed: changed.length, ran: ran.size, seconds: total_s,
   checks: Object.fromEntries(checkNames.map((n, i) => [n, checkResults[i]])), staleDecks,
-  notRun: { charts: notRunCharts, deep: plan.left, slow: slowLeft, budget: budgetLeft, sweeps: swept.slow, treeWide: wide.left },
+  notRun: { charts: notRunCharts, deep: plan.left, slow: slowLeft, budget: budgetLeft, sweeps: swept.slow, treeWide: treeLeft },
 });
 if (result.partial) console.error(`\n${partialBanner(result)}\n`);
 if (value('--json', '')) writeFileSync(value('--json', ''), `${JSON.stringify(took ? { ...result, shard: took } : result, null, 1)}\n`);
