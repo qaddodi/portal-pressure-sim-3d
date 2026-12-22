@@ -1,5 +1,7 @@
 # Humanizing the learner-facing wording: handoff (15 Dec 2026)
 
+> **History, not a to-do list.** A 15 Dec handover between two threads. The wording rules that stand are in `docs/HUMANIZED-DESIGN.md`.
+
 The owner, 15 Dec: *"...the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites." This kind of
 language is stupid and AI. Please humanize the language in ALL THE CONTENT. This is learner facing.* A Fable thread did the first two batches and
 hands the rest to an Opus thread at his request. This note is what that thread needs. Everything described as done is on the integration branch.
