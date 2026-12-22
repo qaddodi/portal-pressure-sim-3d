@@ -67,7 +67,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           for (let ti = 0; ti < todo.length; ti++) {
             const t = todo[ti]!;
             // (the strip versions only where a chart that carries a strip is near: elsewhere they lay the sheet as the version before them did)
-            if (t.strip && !fixed && !q.slice(0, STRIP_LOOK).some(strippable)) continue;
+            if (t.strip && !fixed && !seen && !q.slice(0, STRIP_LOOK).some(strippable)) continue;
             if (!fixed && laidTries.some((l) => sameOn(l.t, t, l.used))) continue;
             ctx.aimsOut = aimsBefore;
             const watch = watched(t);
