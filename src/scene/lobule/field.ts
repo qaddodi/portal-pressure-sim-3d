@@ -451,12 +451,14 @@ export class NeighbourField {
       if (stainChanged && this.tex) {
         this.prev = this.tex; this.mat.uniforms.tileB!.value = this.prev; this.swap = swap;
         this.mat.uniforms.uXf!.value = this.triOn ? 1 : 0;   // (the old tile shows as much as the stain has yet to move, setStain)
-      } else { this.tex?.dispose(); this.mat.uniforms.uXf!.value = 0; this.mat.uniforms.tileB!.value = this.mat.uniforms.tile!.value; }
+      } else { this.tex?.dispose(); this.mat.uniforms.uXf!.value = 0; }
       // (the worker's bytes are the canvas's own read back, top row first and straight alpha: as a DataTexture with the same settings they are the same picture)
       const t: Texture = (this.tex = bytes ? new DataTexture((img as TileBytes).data, img.width, img.height) : new CanvasTexture(img as HTMLCanvasElement));
       t.name = 'lobule field tile'; t.wrapS = t.wrapT = RepeatWrapping; t.flipY = false; t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; t.magFilter = LinearFilter; t.anisotropy = 4;
       t.needsUpdate = true;
       this.mat.uniforms.tile!.value = t;
+      // (a tile let go and left in a uniform is sent to the graphics chip again, a copy nothing deletes)
+      if (!this.prev) this.mat.uniforms.tileB!.value = t;
     }
     // (laid while the neighbours are on screen, the tile comes in by an ease, never a pop; laid before they were shown, in the priming, it is whole at the first shown frame)
     this.readyGoal = 1;
@@ -591,7 +593,6 @@ export class NeighbourField {
       u.uNod!.value = 0;
       if (this.texS2 !== this.texS) this.texS2?.dispose();
       this.texS2 = null; this.prevS2?.dispose(); this.prevS2 = null;
-      u.tileS2!.value = u.tileSB2!.value = u.tileS!.value;
     }
     // (the patient eases through several states while one press settles, each painted and landing in turn: a morph in flight keeps its first tile as its start and only takes the newer tile
     //  as its end, so the scar grows once, from the tile first shown to the last, never restarting from a half-grown one)
@@ -614,6 +615,7 @@ export class NeighbourField {
     t.needsUpdate = true;
     u.tileS!.value = t;
     if (!this.prevS) u.tileSB!.value = t;
+    if (!this.texS2) u.tileS2!.value = u.tileSB2!.value = t;   // (the pair's uniforms hold no tile let go)
     this.sharpGoal = 1;
   }
   private sharpGoal = 0;

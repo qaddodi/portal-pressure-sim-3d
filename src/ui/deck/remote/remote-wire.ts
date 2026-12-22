@@ -1,0 +1,128 @@
+// The iPhone remote's wire (docs/approved/lecture-remote.md): the code in the join card's QR, the hello by which each side proves it holds that code, and every message's shape.
+// Pure of the page, so a Node test drives it.
+export const PROTOCOL = 1;
+export const REMOTE_QUERY = 'remote';
+const ROOM = /^[0-9a-z]{16}$/, KEY = /^[A-Za-z0-9_-]{43}$/;
+
+/** One Mac talk tab's code: the room the two meet in and the key only the QR carries. */
+export interface Code { room: string; key: string }
+
+const bytes = (n: number): Uint8Array<ArrayBuffer> => crypto.getRandomValues(new Uint8Array(n));
+const b64 = (b: Uint8Array): string => btoa(String.fromCharCode(...b)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64 = (s: string): Uint8Array<ArrayBuffer> => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+export const randomId = (n = 16): string => Array.from(bytes(n), (b) => (b % 36).toString(36)).join('');
+export const newCode = (): Code => ({ room: randomId(16), key: b64(bytes(32)) });
+
+/** The address the QR carries. The code rides after the #, which a browser never sends to the site. */
+export function remoteUrl(base: string, c: Code): string {
+  return `${base.split(/[?#]/)[0]}?${REMOTE_QUERY}#${c.room}.${c.key}`;
+}
+export function codeOf(hash: string): Code | null {
+  const [room = '', key = '', more] = hash.replace(/^#/, '').split('.');
+  return more === undefined && ROOM.test(room) && KEY.test(key) ? { room, key } : null;
+}
+
+const keyOf = (c: Code) => crypto.subtle.importKey('raw', unb64(c.key), 'AES-GCM', false, ['encrypt', 'decrypt']);
+/** A value sealed with the code: only a holder of the code can read it or make one. */
+export async function seal(c: Code, value: unknown): Promise<string> {
+  const iv = bytes(12), body = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyOf(c), new TextEncoder().encode(JSON.stringify(value)));
+  return `${b64(iv)}.${b64(new Uint8Array(body))}`;
+}
+/** The value sealed with this code, or null (another code, a changed or a broken message). */
+export async function unseal(c: Code, text: unknown): Promise<unknown> {
+  if (typeof text !== 'string') return null;
+  try {
+    const [iv = '', body = ''] = text.split('.');
+    const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(iv) }, await keyOf(c), unb64(body));
+    return JSON.parse(new TextDecoder().decode(plain));
+  } catch { return null; }
+}
+
+/** The certificate fingerprint a connection's description names. */
+export const fingerprintOf = (sdp: string): string => /^a=fingerprint:\S+ (\S+)/m.exec(sdp)?.[1]?.toUpperCase() ?? '';
+export interface Hello { side: 'mac' | 'phone'; v: number; who: string; fp: string }
+/** The other side's hello, or null: sealed with this code and naming the certificate this very connection shows, so nothing standing between the two can pass for either. */
+export async function helloFrom(c: Code, side: Hello['side'], proof: unknown, fp: string): Promise<Hello | null> {
+  const h = (await unseal(c, proof)) as Partial<Hello> | null;
+  const ok = !!h && !!fp && h.side === side && h.fp === fp && typeof h.v === 'number' && typeof h.who === 'string';
+  return ok ? (h as Hello) : null;
+}
+
+/** What a phone may ask of the talk. `pt` is a point on the Mac's window, 0 to 1 each way; `lift` puts the spotlight away. `n` numbers the hold: a place from a lifted one is late. */
+export type PhoneMsg =
+  | { t: 'hello'; proof: string }
+  | { t: 'next' | 'prev' | 'black' | 'ping' }
+  | { t: 'go'; i: number }
+  | { t: 'pt'; x: number; y: number; n: number }
+  | { t: 'lift'; n: number };
+
+const str = (v: unknown): v is string => typeof v === 'string';
+const int = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
+const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1;
+export function phoneMsg(m: unknown): PhoneMsg | null {
+  if (!m || typeof m !== 'object') return null;
+  const o = m as { t?: unknown; i?: unknown; x?: unknown; y?: unknown; n?: unknown; proof?: unknown };
+  if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
+  if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
+  if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
+  if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
+  if (o.t === 'lift') return int(o.n) ? { t: 'lift', n: o.n } : null;
+  return null;
+}
+
+/** The talk as the phone shows it. `ms` is how long the talk has run when this was sent: the two clocks are never compared. */
+export interface TalkState {
+  n: number; i: number; beat: number; beats: number; minutes: number; ms: number;
+  title: string; say: string; ask: string; next: string | null; black: boolean;
+}
+export interface SlideName { title: string; kicker: string }
+export type MacMsg =
+  | { t: 'talk'; s: TalkState }
+  | { t: 'list'; name: string; items: SlideName[] }
+  | { t: 'pic'; id: number; i: number; n: number; d: string }
+  | { t: 'hello'; proof: string }
+  | { t: 'busy' | 'old' | 'end' | 'ping' };
+
+function talkState(s: unknown): s is TalkState {
+  if (!s || typeof s !== 'object') return false;
+  const o = s as Record<string, unknown>;
+  return int(o.n) && int(o.i) && o.i < (o.n as number) && int(o.beat) && int(o.beats) && typeof o.minutes === 'number' && typeof o.ms === 'number'
+    && str(o.title) && str(o.say) && str(o.ask) && (o.next === null || str(o.next)) && typeof o.black === 'boolean';
+}
+/** A message from the Mac, checked (a tab of another build sends another shape: it is not shown and changes nothing). */
+export function macMsg(m: unknown): MacMsg | null {
+  if (!m || typeof m !== 'object') return null;
+  const o = m as Record<string, unknown>;
+  if (o.t === 'end' || o.t === 'ping' || o.t === 'busy' || o.t === 'old') return { t: o.t };
+  if (o.t === 'hello') return str(o.proof) ? { t: 'hello', proof: o.proof } : null;
+  if (o.t === 'talk') return talkState(o.s) ? { t: 'talk', s: o.s } : null;
+  if (o.t === 'list') {
+    const ok = str(o.name) && Array.isArray(o.items) && o.items.every((x: SlideName) => !!x && str(x.title) && str(x.kicker));
+    return ok ? { t: 'list', name: o.name as string, items: o.items as SlideName[] } : null;
+  }
+  if (o.t === 'pic') return int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d) ? { t: 'pic', id: o.id, i: o.i, n: o.n, d: o.d } : null;
+  return null;
+}
+
+/** A picture cut into messages small enough for every browser's data channel. */
+export const PIECE = 15000;
+export function pieces(id: number, data: string): MacMsg[] {
+  const n = Math.max(1, Math.ceil(data.length / PIECE));
+  return Array.from({ length: n }, (_, i): MacMsg => ({ t: 'pic', id, i, n, d: data.slice(i * PIECE, (i + 1) * PIECE) }));
+}
+/** Puts the pieces back together (they arrive in order, on the ordered channel); a newer picture drops an unfinished one. */
+export function joiner(): (m: Extract<MacMsg, { t: 'pic' }>) => string | null {
+  let id = -1, got: string[] = [];
+  return (m) => {
+    if (m.id !== id) { id = m.id; got = []; }
+    if (m.i !== got.length) { got = []; return null; }
+    got.push(m.d);
+    return got.length === m.n ? got.join('') : null;
+  };
+}
+
+/** Where a finger stands on the picture of the Mac's window, 0 to 1 each way, held inside it. */
+export function picturePoint(box: { left: number; top: number; width: number; height: number }, x: number, y: number): { x: number; y: number } {
+  const unitOf = (v: number, size: number) => (size > 0 ? Math.round(Math.max(0, Math.min(1, v / size)) * 10000) / 10000 : 0);
+  return { x: unitOf(x - box.left, box.width), y: unitOf(y - box.top, box.height) };
+}

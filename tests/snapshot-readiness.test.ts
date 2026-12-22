@@ -120,3 +120,8 @@ test('a gradient\'s number is the one its own name stands before, never the next
   // a name with its own number is still read, whichever gradient comes before it
   assert.deepEqual([...gradientReads('[ladder] EUS-PPG 13.5 mmHg HVPG 13.2 mmHg').get('HVPG')?.get('ladder') ?? []], [13.2]);
 });
+
+test('a line that names the HVPG before the portal pressure is read as the HVPG (a title ending in HVPG once borrowed the pressure after it)', () => {
+  const title = 'Breathing moves the portal pressure, not the HVPG', tile = '[ladder] HVPG 10.8 mmHg', away = { HVPG: [11.1] };
+  assert.deepEqual(inconsistentReads(`[teach] ${title} The HVPG barely moves from 11.1 mmHg, and the mean portal pressure stays at 19.3 mmHg. | ${tile}`, away), []);
+});

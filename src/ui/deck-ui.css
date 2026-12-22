@@ -147,6 +147,11 @@ body[data-jump] .lb-key-layer { --kg-w: 0px; --kg-h: 0px; }
 body[data-card-zoom] { --lb-fade: var(--d-zoom-in); }
 /* (the jump list hides the key: the glass draws back with it) */
 body[data-jump] .deck-ui .dk-bar { --dk-face: -1px; }
+/* An iPhone runs the talk (deck/remote): the buttons leave the big screen and the glass draws back to the colour key, or away where no key is up. */
+.deck-ui .dk-bar[data-remote] { pointer-events: none; }
+.deck-ui .dk-bar[data-remote] > :not(.dk-settings), .deck-ui .dk-bar[data-remote] .dk-settings > .ib { opacity: 0; pointer-events: none; }
+.deck-ui .dk-bar[data-remote][data-keyed] { --dk-face: -1px 100% -1px calc(-1px - var(--key-l, 0px)); }
+.deck-ui .dk-bar[data-remote]:not([data-keyed])::before, html[data-noglass] .deck-ui .dk-bar[data-remote]:not([data-keyed]) { opacity: 0; }
 /* (blur off: the same face, glass.css, with no blur; it eases its reach the same way) */
 html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 /* the pill (.pz-bar.pzb-pill): 44 px tall, back, where you are, next, settings; a wide screen's lower right, a phone's inside the words card's foot */

@@ -107,3 +107,21 @@ test('the next slide\'s nodular tiles are painted ahead and kept, never laid ove
   g.want('light', { su: 0, pre: 0, post: 0, sin: 0, cong: 0, nrh: 0.75 }, 'reticulin');
   assert.equal(sw.asked.length, before, 'the earlier pair is taken, not painted again'); assert.equal(q.mat.uniforms.uNod!.value, 1);
 });
+
+test('no tile let go is left in the material: each one held is sent to the graphics chip again, a copy nothing deletes (22 Dec, patient changes)', () => {
+  const w = fakeWorker(), sw = fakeWorker();
+  const f = new NeighbourField(fakeCanvas, new FieldClient(() => w), new FieldClient(() => sw));
+  const uni = (f as unknown as { mat: { uniforms: Record<string, { value: unknown }> } }).mat.uniforms;
+  const gone = new Set<Texture>(), watched = new Set<Texture>();
+  const held = () => ['tile', 'tileB', 'tileS', 'tileSB', 'tileS2', 'tileSB2'].map((k) => [k, uni[k]!.value as Texture] as const);
+  const watch = () => { for (const [, t] of held()) if (!watched.has(t)) { watched.add(t); t.addEventListener('dispose', () => gone.add(t)); } };
+  const answered = new Set<number>();
+  const land = () => { for (const x of [w, sw]) for (const a of x.asked) if (!answered.has(a.id)) { x.answer({ id: a.id, w: 4, h: 2, data: new Uint8ClampedArray(32) }); answered.add(a.id); watch(); } };
+  f.setSharp(1);
+  // (two plain states, a nodular one, and plain again: the quiet tile, the sharp tile, and the way out of the pair)
+  for (const su of [0, 0.01, 0, 0.5, 0, 0.01]) {
+    f.want('dark', { su, pre: su ? 0 : 0.5, post: 0, sin: su ? 0 : 0.2 + su, cong: 0 }, null); land(); f.step(10_000); watch();
+    assert.deepEqual(held().filter(([, t]) => gone.has(t)).map(([k]) => k), [], `after the state with scar ${su}`);
+  }
+  assert.ok(gone.size > 3, 'tiles were let go on the way');
+});

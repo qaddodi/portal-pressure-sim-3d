@@ -1,6 +1,7 @@
 import type { Trial, Fit } from '../charts/trial/model.ts';
 import { fitWords } from '../charts/trial/model.ts';
 import { armRows, sourceLine } from './trial-merge.ts';
+import { ICON_STROKE } from '../shell/icon-paths.ts';
 
 /** The trial inside its question card (mock 45): the paper, each arm's share at full size over its bar, the people behind it, what was counted and the result. Plain boxes, no canvas. */
 export function TrialTop({ t }: { t: Trial }) {
@@ -29,7 +30,7 @@ export function TrialFit({ fit }: { fit: Fit | null }) {
   if (!w) return null;
   return (
     <p className="pz-tm-fit" data-verdict={fit!.verdict}>
-      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth={ICON_STROKE} strokeLinecap="round" strokeLinejoin="round">
         <circle cx="12" cy="12" r="9.5" />
         <path d={fit!.verdict === 'no' ? 'M9 9l6 6M15 9l-6 6' : 'M8 12.4l2.6 2.6L16 9.4'} />
       </svg>
