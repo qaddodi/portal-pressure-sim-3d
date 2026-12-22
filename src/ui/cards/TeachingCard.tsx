@@ -6,7 +6,7 @@ import { Line } from './Line.tsx';
 import { sentences } from './pages.ts';
 import { titleText, titleEms } from './title-breaks.ts';
 import { useUi } from '../ui-store.ts';
-import { NameTab, nameTabOf } from './NameTab.tsx';
+import { NameTab, nameTabOf, useShortTab } from './NameTab.tsx';
 import { SlideControls, LapseRow } from './SlideControls.tsx';
 import { ProcRow } from './ProcRow.tsx';
 import { ResponderRuler } from './ResponderRuler.tsx';
@@ -125,6 +125,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   }, [deck, slide.id, fp, liveStates]);
   // (a title's short last word is glued to the one before it only where the card's line is long enough for that to cost little: title-breaks.ts GLUE_MIN_EMS)
   const ems = useUi((s) => titleEms(s.vp));
+  const oneTab = useShortTab(), also = oneTab ? null : tab?.also ?? null;
   const titles = (Tag: 'h2', style?: CSSProperties) => many
     ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title, ems)}</Tag>; })}</div>
     : <Tag className="pz-h" style={style}>{titleText(shown.title, ems)}</Tag>;
@@ -157,9 +158,9 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
     <>
       {deck && <NameTab deck={deck} />}
       {tab ? (
-        <span className="pz-sitetab" data-site={tab.site} data-rail={tab.rail ? '' : undefined} data-also={tab.also ? '' : undefined} aria-hidden="true">
+        <span className="pz-sitetab" data-site={tab.site} data-rail={tab.rail ? '' : undefined} data-also={also ? '' : undefined} aria-hidden="true">
           {tab.name}
-          {tab.also ? <span className="pz-tabalso" data-site={tab.also.site}>{tab.also.name}</span> : null}
+          {also ? <span className="pz-tabalso" data-site={also.site}>{also.name}</span> : null}
         </span>
       ) : null}
       {/* the words card has no kicker row: the slide's name is its title (presenter-question.js). A card never pages (owner, 28 Nov): extra words become more slides (amendSplitPages). */}

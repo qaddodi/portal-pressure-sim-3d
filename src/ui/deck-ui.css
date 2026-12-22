@@ -29,9 +29,6 @@
 .deck-ui .dk-bar[data-edge="head"]::before { opacity: 0; }
 .deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .dk-in { padding-top: var(--sp-4); }
 .deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .pz-tabname { right: auto; left: 0; border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; }
-/* (an iPhone's line has room for one level's name beside them) */
-.deck-ui[data-layout="phone"] .dk-pos[data-order="head"] .pz-sitetab[data-also] { padding-right: calc(var(--pz-tabh) * .55); }
-.deck-ui[data-layout="phone"] .dk-pos[data-order="head"] .pz-tabalso { display: none; }
 /* A teaching card's title stands centred (Mohammad, 21 Dec); its lines still fill the card (never balanced, tests/title-measure.test.ts). */
 .deck-ui .dk-card[data-card="teach"] .pz-h { text-align: center; }
 /* an iPhone's credit row (plan.ts CRED_ROW, as --cred-row) stands under the pill, shown from 601 px tall (plan.ts credRow); the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
