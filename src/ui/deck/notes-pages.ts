@@ -193,8 +193,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   }
   // (the app's own laying, asked for the sizes its figures print at)
   if (o.figs === null) { o.figs = figWidths(host); o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []); }
-  rest?.remove();
-  probe.remove();
+  for (const x of [rest, probe]) x?.remove();
   return host;
 }
 

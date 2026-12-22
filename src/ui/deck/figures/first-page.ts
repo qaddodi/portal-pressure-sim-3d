@@ -60,14 +60,14 @@ export function firstPage(doc: Document, slot: HTMLElement): FirstPage {
     f.className = 'nf-paper'; f.tabIndex = -1; f.title = 'Page 1 of the notes'; f.setAttribute('aria-hidden', 'true'); f.setAttribute('inert', '');
     slot.append(f);
     const w = f.contentWindow, turn = turns();
-    if (!w) { f.remove(); return false; }
+    if (!w) { drop(f); return false; }
     w.document.open(); w.document.write(html); w.document.close();
     w.document.head.append(Object.assign(w.document.createElement('style'), { textContent: PAGE_CSS }));
     // (the version of page 1 the record keeps, while the words are the ones it was made of)
     const recipe = rec && rec.words === talkSig(d) ? recipeOf(d.id) ?? null : null;
     await h.layOutSheets(w, { first: true, recipe, rest: () => turn.give() ?? undefined });
     w.document.getElementById('full')?.style.setProperty('--sheet-fit', '1');
-    if (late()) { f.remove(); return false; }
+    if (late()) { drop(f); return false; }
     fit();
     const under = top;
     top = f;
