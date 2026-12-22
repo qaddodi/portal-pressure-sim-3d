@@ -8,7 +8,7 @@ Owner's pick, 22 Dec 2026: a check that stops a push when frame time, load time 
 
 | What | How | Stops the push when |
 |---|---|---|
-| Download before the app is usable | a plain `vite build` of each tree, the deploy's CSS cut, `boot-bytes.mjs` | it grows by more than 30 kB, or grows past the budget in `scripts/boot-budget.json` |
+| Download before the app is usable | a plain `vite build` of each tree without the chart numbers, the deploy's CSS cut, `boot-bytes.mjs` | it grows by more than 30 kB, or grows past the budget in `scripts/boot-budget.json` |
 | Download of the whole app | the same build, every file the worker holds | it grows by more than 150 kB |
 | What each frame draws, in four views | a stand-in renderer counts passes, draw calls, triangles and data sent | one more pass, or 3% more draws or triangles, or 25% more data |
 | Frame time, in four views | processor time, the two trees turn about in one process | 25% and 0.5 ms slower, in two walks |

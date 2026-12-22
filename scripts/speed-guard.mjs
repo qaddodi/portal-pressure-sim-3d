@@ -123,6 +123,8 @@ async function size(tree, out) {
   const sig = join(tree, 'public/patients/baked.json.sig');
   const extra = { VITE_BUILD: 'speed@guard', VITE_ORGANS_DIGEST: digest, VITE_PATIENTS: existsSync(sig) ? readFileSync(sig, 'utf8').trim() : '' };
   await node(tree, ['node_modules/vite/bin/vite.js', 'build', '--outDir', out, '--logLevel', 'error'], { extra });
+  // (chart numbers lie in a tree only where one was baked or restored, never in the base: they would read as download the push added)
+  rmSync(join(out, 'baked'), { recursive: true, force: true });
   await node(tree, ['--input-type=module', '-e', PRUNE, join(out, 'assets')]);
   await node(tree, ['scripts/hash-data.mjs', out]);
   await node(tree, ['scripts/pwa.mjs', out, 'speed']);
