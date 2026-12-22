@@ -30,7 +30,7 @@ export const figWidths = (root: HTMLElement): Map<string, number> => new Map(Arr
 /** How many of these figures the search set under SMALL of the width the app's own laying gives them: a recorded page never fills a blank by shrinking a picture past reading. */
 export const shrunk = (figs: ReadonlyMap<string, number>, base: ReadonlyMap<string, number> | undefined): number =>
   [...figs].filter(([k, w]) => w < SMALL * (base?.get(k) ?? 0)).length;
-const SMALL = 0.65;
+const SMALL = 0.75;
 /** A search of its own (the recorder's): how many layings, the versions of a sheet and how far back they are tried, how much a sheet's blanks weigh, what a laying costs, the recipe found. */
 export interface Search {
   lays: number; alts: number; back: number; weight: number; cost(o: SheetsOf): number; spots(o: SheetsOf): number[];

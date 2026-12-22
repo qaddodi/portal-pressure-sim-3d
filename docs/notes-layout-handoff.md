@@ -43,7 +43,7 @@ About 3 to 6% outside every box, 7 to 10% white inside figures (a rectangle crop
 ## Recorded layouts (22 Dec 2026)
 - A full search of a talk's layout takes minutes, far past the app's 15 s for tries after the first (`LAY_SPARE_MS`). So it runs ahead of time: `node scripts/notes-recipes.mjs <talk>` (headless, 5 to 40 minutes) writes the versions each sheet took into `src/ui/deck/notes-recipes.json`, and the app lays that record in one pass (`notes-recipe.ts`).
 - A record is found by where each sheet starts. After a deck's words change, some sheets miss and the talk is laid the normal way, so run the recorder again for that talk, then measure it (`notes-proof`, `notes-real-blank.mjs`).
-- The search starts beside the app's own layout, judges by the blank rectangles (`notes-holes.ts`, the same search the proof uses) and never sets a figure under 0.65 of the width the app's own layout gives it.
+- The search starts beside the app's own layout, judges by the blank rectangles (`notes-holes.ts`, the same search the proof uses) and never sets a figure under three quarters of the width the app's own layout gives it.
 - Safari measures text a little differently from the headless browser the records and limits are made in, so an iPhone may miss some sheets; it then keeps the recorded layout only when the time for a normal pass is gone.
 - Searches run at most four at a time on a 16 GB machine.
 
