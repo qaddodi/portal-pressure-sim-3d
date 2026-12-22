@@ -42,8 +42,10 @@ test('a stain switch paints the tissue once: the plate laid in is the goal, noth
     group: { visible: boolean };
   };
   const asks: { a: { stain: string | null; strands?: boolean; strandStain?: string }; done: (b: unknown, x?: unknown) => void }[] = [];
-  const pre: { a: { stain: string; strands?: boolean }; done: (b: unknown, x?: unknown) => void }[] = [];
-  lob.plates = { available: true, aheadBusy: false, adopt: () => false, ask: (a: never, done: never) => { asks.push({ a, done }); }, prefetch: (a: never, done: never) => { pre.push({ a, done }); return true; }, dispose() { /* */ } };
+  const pre = Object.assign([] as { a: { stain: string; strands?: boolean }; done: (b: unknown, x?: unknown) => void }[], { busy: false });
+  // (busy while a painting ahead is out, as the real client is: a slow machine's second rest timer then asks for nothing)
+  const ahead = (a: never, done: (b: unknown, x?: unknown) => void) => { pre.push({ a, done: (b, x) => { pre.busy = false; done(b, x); } }); return pre.busy = true; };
+  lob.plates = { available: true, get aheadBusy() { return pre.busy; }, adopt: () => false, ask: (a: never, done: never) => { asks.push({ a, done }); }, prefetch: ahead, dispose() { /* */ } };
   const bmp = (w = PLATE_PX, h = PLATE_PX) => ({ width: w, height: h, close() { /* */ } });
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const run = async (n: number) => { for (let i = 0; i < n; i++) { lob.update(true, 0, 0, 1, false, 1); await wait(8); } };
