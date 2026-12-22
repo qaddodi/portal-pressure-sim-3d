@@ -133,9 +133,9 @@ function SceneBridge() {
   const compiled = useRef(false);
   useEffect(() => {
     let alive = true;
-    cel.constructMicro();
     cel.drawAhead = drawAheadFor(gl as unknown as UploadRenderer, cel.rig.camera, cel.post.target(gl),   // lint-ok unsafe-cast: as the uploader below takes it
       gl.getContext?.() as WebGL2RenderingContext);
+    cel.constructMicro();
     cel.takeWeldCalls();   // (the quiet ladder's weld rung, boot/warm.ts, reaches the Lobule through this scene)
     // (the passes drawn outside the scene graph compile in the same breath: the DoF and glow quads and the uploader's plain material into the post target, the anti-aliasing quad into the canvas's colour space)
     const pm = passMaterials(cel.post, cel.glowFx), warmPass = passWarmScene(pm.target), warmAa = passWarmScene(pm.canvas);
