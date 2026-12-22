@@ -3,8 +3,6 @@
 import { useEffect, useRef, useState, type PointerEvent as Pressed } from 'react';
 import { createRoot } from 'react-dom/client';
 import { create } from 'zustand';
-import '../../styles/index.css';
-import '../../shell/global.css';
 import './remote-phone.css';
 import { clock, type TimerId } from '../../../clock/frame.ts';
 import { fontsReady } from '../../../boot/fonts.ts';
