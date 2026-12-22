@@ -8,7 +8,11 @@ import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { wrapWords } from '../trial/model.ts';
-import { keyEntries, planeLayout, planeReading, planeWords, plotHeightOf, shownReading, stepWalk, valOf, type WalkState, type Fp, type PlaneDef, type PlanePoint, type PlaneLayout, type Stop } from './model.ts';
+import { clearLeads, leadEnd, wordOf } from './lead-end.ts';
+import {
+  keyEntries, planeLayout, planeReading, planeWords, plotHeightOf, shownReading, stepWalk, valOf,
+  type Box, type WalkState, type Fp, type PlaneDef, type PlanePoint, type PlaneLayout, type Stop,
+} from './model.ts';
 
 /** What the plane is told. */
 export interface PlaneIn {
@@ -100,8 +104,12 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     say(n.x, n.y, n.text, l, { anchor: n.anchor });
   }
   // The patients: a point each, its name beside it.
+  const said = [...(L.iso?.lines.map((l) => l.label) ?? []), ...(L.diag?.label ? [L.diag.label] : [])].map((l) => wordOf({ ...l, lines: [l.text] }, fs, 600));
+  const taken = c.paper && !card ? [...said, ...[...L.words, ...L.lines, ...L.nums].flatMap((q) => ('box' in q ? [q.box] : []))] : [];
+  const walls = c.paper && !card && !axed && !L.guide ? L.cuts.map((q): Box => [Math.min(q.x1, q.x2) - 1, Math.min(q.y1, q.y2) - 1, Math.max(q.x1, q.x2) + 1, Math.max(q.y1, q.y2) + 1]) : [];
+  const names = c.paper && !card ? clearLeads(L.at, L.names, L.pr, L.fr, fs, taken, walls, lk('plane.pt.name').weight) : L.names;
   L.at.forEach((p, i) => {
-    const n = L.names[i], site = p.site || 'none';
+    const n = names[i], site = p.site || 'none';
     if (p.faint) {
       // a comparison (Treatment 16: propranolol beside carvedilol): a quiet dot and its name, no ring, no way, no lead; the slide's own point is the one in full ink
       const d = lk('plane.pt.dot', { site }), nm = lk('plane.pt.name');
@@ -114,7 +122,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
       const w = lk('plane.was', { site });
       shapes.push({ k: 'circle', cx: p.was.x, cy: p.was.y, r: 6, fill: w.fill, pen: { color: w.stroke!, w: w.width! } });
     }
-    if (n?.lead) seg({ x1: p.x, y1: p.y, x2: n.lead[0], y2: n.lead[1] }, lk('plane.lead'));
+    if (n?.lead) { const [x2, y2] = leadEnd(p, n, n.fs ?? fs, lk('plane.pt.name').weight); seg({ x1: p.x, y1: p.y, x2, y2 }, lk('plane.lead')); }
     const d = lk('plane.pt.dot', { site });
     shapes.push({ k: 'circle', cx: p.x, cy: p.y, r: L.pr, fill: d.fill, pen: { color: d.stroke!, w: d.width! } });
     if (n) lines(n.x, n.y, n.lines, lk('plane.pt.name'), n.fs ?? fs, n.anchor);

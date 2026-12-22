@@ -1,8 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planeOf, fitPlane, zoneOf, shownReading, planeLayout, planeReading, plotHeightOf, stepWalk, toolPlane, planeTitle, PLANES, type PlanePoint } from '../src/ui/charts/plane/model.ts';
+import { planeOf, fitPlane, zoneOf, shownReading, planeLayout, planeReading, plotHeightOf, stepWalk, toolPlane, planeTitle, PLANES, type PlanePoint, type PlacedName } from '../src/ui/charts/plane/model.ts';
 import { planeFrame } from '../src/ui/charts/plane/frame.ts';
+import { clearLeads } from '../src/ui/charts/plane/lead-end.ts';
+import { measure } from '../src/ui/charts/measure.ts';
 import { planeRows, fillRows, pointsOfRows, trailStops, patientKey, patientFp, forgetPatients, loadPoints } from '../src/ui/charts/plane/data.ts';
 import { planeEntry } from '../src/ui/charts/plane/entry.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
@@ -172,4 +174,18 @@ test('on paper a long name stands by its own dot with no leader, and the zone ti
   assert.ok(n.box[0] >= L.fr.L && n.box[2] <= L.fr.R, 'inside the plot');
   const f = planeFrame({ plane: PLANES['hvpg-ppg']!, points: pts }, ctxOf('light', 420, 'desktop')).frame;
   assert.equal(f.shapes.filter((s) => s.k === 'rect' && s.zone).length, 4, 'the four zones are drawn as zones');
+});
+
+// (Circuit, "Resistance and flow", printed: the layout's own numbers, "Cirrhosis + meal" 236 px from its dot with a leader through "Healthy")
+test('on paper no leader runs through another name: a name sent far off is set afresh by its own dot, and the others stay', () => {
+  const at = [{ x: 237.3, y: 257.4 }, { x: 346.7, y: 244.1 }, { x: 255.6, y: 157.2 }, { x: 310.2, y: 138.2 }, { x: 182.7, y: 108.2 }, { x: 346.7, y: 219.6 }];
+  const name = (x: number, y: number, words: string, lead: [number, number] | null, anchor: 'start' | 'end' = 'start'): PlacedName =>
+    ({ x, y, anchor, lines: [words], box: [anchor === 'end' ? x - 63 : x, y - 12, anchor === 'end' ? x : x + measure(words, 13.6, 600), y + 5], lead, fs: 13.6 });
+  const names = [name(256.9, 275.3, 'Healthy', [256.9, 263.7]), name(233.9, 227.3, 'Healthy + meal', [332.4, 232.1]), name(244.9, 117.3, 'Cirrhosis', [255.6, 122.1]),
+    name(154.9, 297.3, 'Cirrhosis + meal', [289.9, 285.7]), name(166.7, 105.4, 'Advanced', null, 'end'), name(328.9, 197.3, 'TIPS', [346.7, 202.1])];
+  const fr = { L: 36.9, R: 401.4, T: 35.7, B: 303.1 }, out = clearLeads(at, names, 8, fr, 13.6, [], []);
+  const meal = out[3]!, [x0, y0, x1, y1] = meal.box, p = at[3]!;
+  assert.equal(meal.lead, null, 'by its own dot it needs no leader');
+  assert.ok(Math.hypot(Math.max(x0 - p.x, 0, p.x - x1), Math.max(y0 - p.y, 0, p.y - y1)) < 8 + 4 + 0.5 * 13.6 + 1, 'beside its dot');
+  for (const i of [0, 1, 2, 4, 5]) assert.equal(out[i], names[i], `${names[i]!.lines[0]} stays`);
 });
