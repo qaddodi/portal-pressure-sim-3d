@@ -2,8 +2,8 @@
 // built a pipeline for each draw state it had not drawn. materials/warm.ts PipelineWarmer draws each hidden mesh's state once, in the idle slices, into a 1 x 1 target.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { BoxGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, NormalBlending, AdditiveBlending, PerspectiveCamera, type Object3D } from 'three';
-import { PipelineWarmer, hiddenPipelines, pipelineKey } from '../src/scene/materials/warm.ts';
+import { BoxGeometry, BufferGeometry, Group, InstancedMesh, Mesh, MeshBasicMaterial, NormalBlending, AdditiveBlending, PerspectiveCamera, type Object3D } from 'three';
+import { DrawAhead, PipelineWarmer, hiddenPipelines, pipelineKey } from '../src/scene/materials/warm.ts';
 
 function rig() {
   const root = new Group(), hidden = new Group(); hidden.visible = false; root.add(hidden);
@@ -140,4 +140,32 @@ test('a chip job issues no draw while the last one is still on the chip, and goe
   let n = 0;
   const plain = oneOnTheChip(undefined, () => ++n === 2);
   assert.equal(plain(), false); assert.equal(plain(), true, 'with no context it is the step itself');
+});
+
+test('drawing a view ahead draws every mesh under it once, hidden and instanced ones too, and puts everything back (a first dive did it in its own frames, 22 Dec)', () => {
+  const geo = new BoxGeometry(), mat = new MeshBasicMaterial({ name: 'ahead' });
+  const root = new Group(), hidden = new Mesh(geo, mat), many = new InstancedMesh(geo, mat, 4);
+  hidden.visible = false; many.count = 0; root.visible = false; root.add(hidden, many, new Mesh(new BufferGeometry(), mat));
+  const cam = new PerspectiveCamera(), mask = cam.layers.mask;
+  let current: unknown = 'canvas';
+  const drawn: { o: unknown; visible: boolean; count: number | undefined; into: unknown }[] = [];
+  const gl = { getRenderTarget: () => current, setRenderTarget: (t: unknown) => { current = t; },
+    render: (o: Object3D) => { drawn.push({ o, visible: o.visible, count: (o as InstancedMesh).count, into: current }); } };
+  const job = new DrawAhead(gl, cam, null, root);
+  assert.equal(job.step(), true); assert.equal(job.step(), false, 'the empty geometry has nothing to send');
+  assert.deepEqual(drawn.map((d) => [Object.getPrototypeOf(d.o) === hidden, d.visible, d.count, d.into]), [[true, true, 1, null], [false, true, 1, null]]);
+  assert.equal(hidden.visible, false); assert.equal(many.count, 0); assert.equal(current, 'canvas'); assert.equal(cam.layers.mask, mask);
+});
+
+test('drawing ahead waits for the chip between draws, so builds never queue up behind one another', () => {
+  const geo = new BoxGeometry(), mat = new MeshBasicMaterial();
+  const root = new Group(); root.add(new Mesh(geo, mat), new Mesh(geo, mat));
+  let drawn = 0, signaled = false, deleted = 0;
+  const gl = { getRenderTarget: () => null, setRenderTarget: () => {}, render: () => { drawn++; } };
+  const chip = { fenceSync: () => ({}) as WebGLSync, getSyncParameter: () => (signaled ? 1 : 0), deleteSync: () => { deleted++; }, flush: () => {},
+    SYNC_GPU_COMMANDS_COMPLETE: 0x9117 as const, SYNC_STATUS: 0x9114 as const, SIGNALED: 1 as unknown as 0x9119 };
+  const job = new DrawAhead(gl, new PerspectiveCamera(), null, root, chip);
+  assert.equal(job.step(), true); assert.equal(job.step(), true); assert.equal(drawn, 1, 'held while the first is still on the chip');
+  signaled = true;
+  assert.equal(job.step(), false); assert.equal(drawn, 2); assert.equal(deleted, 1);
 });

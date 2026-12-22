@@ -31,6 +31,7 @@ import { clock } from '../../clock/frame.ts';
 import { COURSES } from '../circuit/course.ts';
 import { mapDepthOf, mouthDepthOf } from '../circuit/map-depth.ts';
 import { shadowEndsOf } from '../vessels/shadow.ts';
+import { bodyRingsOf, thinnedIndex } from '../vessels/body-rings.ts';
 import { slicesFor, attachRuns } from '../circuit/geometry.ts';
 import { sewOnMap, mapCapsulesOf, mapGuestsOf } from '../circuit/map-sewn.ts';
 import { GLOW_LAYER } from '../glow.ts';
@@ -192,6 +193,7 @@ export const skinsPart = scenePart<CelScene>()({
       bands: 2, spec: 1, px: def.kind === 'liver' ? 0.9 : def.tone === 'artery' ? 1 : 1.2,
       vessel: { index: indexOf(def.lensId), len: built.length, stubSpeed: markSpeed(q), radius: def.radius, baseD: def.baseD }, shadow: !def.feeder,
     }, this.shared, this.lens.shared, this.blood.shared, this.circuit.shared);
+    o.setBodyRings(thinnedIndex(built.geometry.index!.array, built.runs, bodyRingsOf(def)));
     if (circ) this.circuit.attach({ id: def.id, setCourseLen: (lenC, t) => o.setCourseLen(lenC, t), circRow: o.toon.uniforms.circRow as { value: number } });
     else this.fans.set(o, def.id);   // a fan of tributaries has no map course: it never morphs, and the Circuit's shader fades it (clamp(1 - 2 * T0))
     // (the map's own pairs and their taper, circuit/mates.ts: whatever the joins switch or a skin says)

@@ -89,7 +89,9 @@ export function fingerprintOf(m, { P = null, Q = null, D = null, copy = false, p
     eus: P && eusOk(m) ? tenthGap(P[NI[EUS_SITES.portal]], P[NI[EUS_SITES.hepatic]], P[NI[EUS_SITES.portal]] - P[NI[EUS_SITES.hepatic]]) : null,
     eusValid: eusOk(m), eusReason: m.gradients?.eusReason ?? null, eusSite: EUS_SITES,
     lpv: P ? P[NI[EUS_SITES.portal]] : null, lhv: P ? P[NI[EUS_SITES.hepatic]] : null,   // (the EUS needle's two veins: the readings the EUS-PPG takes)
-    asc: a.volume, saag: a.saag, tp: a.totalProtein, aalb: a.albumin, salb: params?.albumin, sigma: a.lymphSigma, lymphProt: a.lymphProt, hepLymph: a.hepLymph, splLymph: a.splLymph,
+    // (The SAAG as the screen shows it: the serum albumin less the fluid's, each as printed, as the pressure gradients above: a room that subtracts 4.0 and 2.5 reads 1.5, never the model's 1.4.
+    //  Owner, 21 Dec 2026. Without the patient's settings there is no serum albumin to print, and it is the model's own.)
+    asc: a.volume, saag: tenthGap(params?.albumin, a.albumin, a.saag), tp: a.totalProtein, aalb: a.albumin, salb: params?.albumin, sigma: a.lymphSigma, lymphProt: a.lymphProt, hepLymph: a.hepLymph, splLymph: a.splLymph,
     sin: P ? P[NI.SIN_R] : null, cv: P ? P[NI.CV_R] : null, int: P ? P[NI.INT] : null, varix: m.varix.d, redWale: m.varix.redWale === true, varixAir: m.varix.air, wall: m.varix.ratioShown, gv: m.gastricVarix.d, spleen: m.spleen.length, plt: m.spleen.platelets,
     pvFlow: m.pvFlowMean, shunt: m.shuntFraction, he: m.heRisk?.index, liver: m.liverPerfPct, lsm: m.lsm, hvCongest: m.hvCongest ?? null, stentFlow: m.stentFlow ?? null, scar: m.scar, ssm: m.ssm, pvVel: m.pvVelMean, map: m.map, sbp: m.sbp, dbp: m.dbp, rpp: m.rpp, iap: a.iap, hr: m.hr, hb: m.blood?.hb, hbTo: m.blood?.hbSettled, co: m.co, bv: m.blood?.volume,
     // The kidney's day as a slide's data card reads it (metrics.kidney, kidney.js kidneyRead; null before the kidney starts): the urine sodium (mmol/day, the kidney's own plus

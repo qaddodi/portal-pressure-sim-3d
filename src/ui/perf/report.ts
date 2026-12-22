@@ -190,10 +190,21 @@ export function stepLines(slots: readonly SlotStat[]): string[] {
   return out;
 }
 
+/** A view that grows slower through the session is a warm phone (or a busier patient); one slow from its first minute is a heavy view. The load is what warms the phone. */
+function viewLines(c: GpuMeterStats): string[] {
+  const out: string[] = [];
+  if (c.views?.length) {
+    const rows = c.views.map((v) => `${v.view} ${f1(v.first)} → ${f1(v.latest)} (${plural(v.frames, 'frame')})`);
+    out.push(`chip time by view since the lift or Reset (median ms a frame, its first minute → its latest minute): ${rows.join(' · ')}`);
+  }
+  if (c.load) out.push(`over the last minute: ${f1(c.load.fps)} frames a second drawn, the chip busy with them ${Math.round(c.load.busy * 100)}% of the time`);
+  return out;
+}
+
 /** The chip meter: how long the chip took per drawn frame, and what was made on it inside drawn frames (spike plan, 10 Dec, E2 and E3). */
 export function chipLines(c: GpuMeterStats): string[] {
   const inside = createdWords(c.inFrames), outside = createdWords(c.outside);
-  const made = [`made on the chip inside drawn frames since the lift or Reset: ${inside || 'nothing'}`];
+  const made = [`made on the chip inside drawn frames since the lift or Reset: ${inside || 'nothing'}`, ...viewLines(c)];
   if (outside) made.push(`made on the chip outside drawn frames (the background's warmers): ${outside}`);
   if (!c.fenced) return ['the chip: no fence on this context (not WebGL2), so the chip and the compositor are not told apart', ...made];
   const out = [

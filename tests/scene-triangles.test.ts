@@ -71,3 +71,20 @@ test('every organ with two levels is coarse at the phone\'s fit (the gut too sin
     assert.ok(coarse < fine * 0.85, `the coarse levels send ${coarse} triangles against ${fine}`);
   } finally { lay.setDetail(cam, CSS_H * DPR); }
 });
+
+test('the body draws its own share of a tube\'s rings, both ends among them, and the Circuit every ring from the first of the change', async () => {
+  const { sc } = await scene(1);
+  const { bodyRingsOf } = await import('../src/scene/vessels/body-rings.ts');
+  const { NETWORK_BY_ID } = await import('../src/scene/vessels/network.ts');
+  const g = sc.vesselObject('C4').toonMesh.geometry, all = g.drawRange.start, body = g.drawRange.count, ix = g.index.array as ArrayLike<number>;
+  assert.ok(all > 0 && body < all / 2, `C4 sends ${body / 3} triangles of ${all / 3}`);
+  assert.equal(all + body, g.index.count, 'the two sets are the whole index');
+  const full = new Set(Array.from(ix).slice(0, all)), thin = new Set(Array.from(ix).slice(all));
+  assert.ok([...thin].every((v) => full.has(v)) && thin.has(0) && thin.has(Math.max(...full)), 'the body\'s vertices are the tube\'s own, from its first to its last');
+  assert.ok(bodyRingsOf(NETWORK_BY_ID.get('C4')!).every((n) => n >= 32), 'a tube keeps enough rings for a close look');
+  const { circT } = sc.circuit.shared;
+  circT.value = 0.01; sc.syncRings();
+  assert.deepEqual([g.drawRange.start, g.drawRange.count], [0, all], 'every ring as the change begins');
+  circT.value = 0; sc.syncRings();
+  assert.deepEqual([g.drawRange.start, g.drawRange.count], [all, body], 'and the body\'s share when it is back');
+});

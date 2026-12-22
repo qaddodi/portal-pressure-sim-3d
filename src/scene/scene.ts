@@ -154,6 +154,10 @@ export class CelScene {
   /** The micro views were snapped to the model before the first plate was asked (its own step). */
   plateSnapped = false;
   onMicroBuilt: (() => void) | null = null;
+  /** Makes the job that puts a micro view's graphics on the chip before a dive shows it (Stage.tsx; none in node: nothing to put there), its jobs, and the views done. */
+  drawAhead: ((root: Object3D) => { step(): boolean; what: string }) | null = null;
+  readonly aheadJobs = new Map<'lobule' | 'sinusoid', { step(): boolean; what: string }>();
+  readonly onChip = new Set<'lobule' | 'sinusoid'>();
   /** Called once the micro views are built AND primed: the page then sends every geometry no frame has drawn yet (the two views, the Circuit's tubes, skins and map) to the GPU, one per idle slice (materials/warm.ts GeometryUploader). */
   onMicroPrimed: (() => void) | null = null;
   /** A mesh whose program the boot warm-up could not know was added to the scene (the Lobule's strand lines): the page compiles it in the background. */

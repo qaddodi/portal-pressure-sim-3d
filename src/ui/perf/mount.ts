@@ -15,7 +15,7 @@ import { arrivalLines } from '../cards/arrival-timing.ts';
 import { chartSurfaceStats } from '../charts/gl.ts';
 import { createLedger } from '../../clock/ledger.ts';
 import { gpuMeterStats, resetGpuMeter, startGpuMeter } from '../../clock/gpu-meter.ts';
-import { calibrationLine, calibrationMs, startCalibration } from '../../clock/calibrate.ts';
+import { calibrationHistory, calibrationLine, calibrationMs, historyLine, startCalibration } from '../../clock/calibrate.ts';
 import { stamps } from '../../boot/timeline.ts';
 import { benchText, runBench } from './bench.ts';
 
@@ -48,7 +48,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   boot: bootDigest(),
   ledger: clock.ledger ? { counted: clock.ledger.counted, overOwn: clock.ledger.overOwn, rows: clock.ledger.rows() } : null,
   chip: gpuMeterStats(),
-  calibration: metering ? calibrationLine(calibrationMs()) : undefined,
+  calibration: metering ? [calibrationLine(calibrationMs()), historyLine(calibrationHistory())].filter(Boolean).join('\n') : undefined,
 }) + benchText();
 
 // The meter (spike plan, 10 Dec, section E): every frame after the lift held to the frame budget, the chip's time by a fence, what a frame made on the chip, and the calibration number.
@@ -59,8 +59,8 @@ export function startMeter(): void {
   if (metering) return;
   metering = true;
   clock.setLedger(createLedger({ from: lift }));
-  startGpuMeter({ from: lift, pageNow: () => clock.now() });
-  startCalibration(() => clock.nowReal());
+  startGpuMeter({ from: lift, pageNow: () => clock.now(), view: () => cel.figureView });
+  startCalibration(() => clock.nowReal(), (run, ms) => { clock.every(run, ms, 'calibrate'); });
 }
 /** Reset: the clock's numbers, its ledger and the chip meter's. */
 export const resetPerf = (): void => { clock.resetStats(); cel.resetMovers(); resetGpuMeter(); };

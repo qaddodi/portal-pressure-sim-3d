@@ -227,6 +227,21 @@ export class VesselObject extends CelObject {
     if (!this.shadowMesh) return;
     if (this.revealed && !this.skinHidden && !this.isDotted) this.shadowMesh.layers.set(VESSEL_LAYER); else this.shadowMesh.layers.disableAll();
   }
+  /** The index's two sets of triangles: every ring, then the body's own share (body-rings.ts); [0, 0] when they are the same. */
+  private ringSets: readonly [number, number] = [0, 0];
+  setBodyRings(thin: readonly number[] | null): void {
+    const g = this.toonMesh.geometry, all = g.index!;
+    if (!thin) return;
+    const both = new (all.array.constructor as Uint32ArrayConstructor)(all.count + thin.length);
+    both.set(all.array); both.set(thin, all.count);
+    g.setIndex(new BufferAttribute(both, 1));
+    this.ringSets = [all.count, thin.length]; this.drawRings(true);
+  }
+  /** Draws the body's rings, or every ring (the Circuit, and the change to it). */
+  drawRings(body: boolean): void {
+    const [all, thin] = this.ringSets;
+    if (thin) this.toonMesh.geometry.setDrawRange(body ? all : 0, body ? thin : all);
+  }
   private isDotted = false;
   override setReveal(r: number): void { super.setReveal(r); this.revealed = r > 0; this.syncShadow(); }
   /** The fade of the shadow's band over each end that joins another vessel, in this vessel's radii (0: a free end): vessels/shadow.ts. */

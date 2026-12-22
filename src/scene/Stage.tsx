@@ -64,7 +64,7 @@ import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitActive, splitLook, splitPhone, splitResize, splitTurnable, splitTurnBegin, splitTurnMove, splitTurnEnd } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
 import {
-  GeometryUploader, PipelineWarmer, organMapWarmers, ProgramPrimer, TextureUploader, bindAheadRenderer, oneOnTheChip, passMaterials, passWarmScene, warmPrograms,
+  GeometryUploader, PipelineWarmer, organMapWarmers, ProgramPrimer, TextureUploader, bindAheadRenderer, oneOnTheChip, drawAheadFor, passMaterials, passWarmScene, warmPrograms,
   type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 import { GLOW_LAYER, ORGAN_GLOW_LAYER } from './glow.ts';
 
@@ -133,6 +133,8 @@ function SceneBridge() {
   const compiled = useRef(false);
   useEffect(() => {
     let alive = true;
+    cel.drawAhead = drawAheadFor(gl as unknown as UploadRenderer, cel.rig.camera, cel.post.target(gl),   // lint-ok unsafe-cast: as the uploader below takes it
+      gl.getContext?.() as WebGL2RenderingContext);
     cel.constructMicro();
     cel.takeWeldCalls();   // (the quiet ladder's weld rung, boot/warm.ts, reaches the Lobule through this scene)
     // (the passes drawn outside the scene graph compile in the same breath: the DoF and glow quads and the uploader's plain material into the post target, the anti-aliasing quad into the canvas's colour space)
