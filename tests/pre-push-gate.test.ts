@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FILE_LEVEL, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fitBudget, foldTimings, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
+import { FILE_LEVEL, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
 import { cacheDir, wanted } from '../scripts/bake-cache.mjs';
 import { checkRelease, checkRoot, manifestVerdict } from '../scripts/release-gate.mjs';
 import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles, judgeManifest } from '../scripts/gate-manifest.mjs';
@@ -141,6 +141,21 @@ test('the budget keeps what the change touched, then what names it, then the fas
   assert.deepEqual(tight.run.slice(0, 2), ['mine.test.ts', 'near.test.ts'], 'the touched test file and the tests that name a changed file run whatever they cost');
   assert.ok(tight.left.some((l: { why: string }) => l.why === 'budget'), 'what does not fit is named as past the budget');
   assert.equal(fitBudget(priority, (f: string) => sec[f] ?? 5, { cores, budget: 200, deep: true }).left.length, 0, '--deep runs everything');
+});
+
+test('a file the slow list declares is planned at its declared seconds, and a late run starts only what the change touched or names', () => {
+  // (the server's 21 Dec reds: glsl-compile, declared 190 s, was planned as an unknown 5 s and stopped at 240 s; then 551 files could not end inside the cap)
+  const sec = knownSeconds({ 'tests/glsl.test.ts': { seconds: 190, why: 'x' }, 'tests/old.test.ts': { seconds: 90 } }, { 'old.test.ts': 12, 'a.test.ts': 3 }, { 'a.test.ts': 4 });
+  assert.deepEqual(sec, { 'glsl.test.ts': 190, 'old.test.ts': 12, 'a.test.ts': 4 }, 'declared, then committed, then seen');
+  const priority = new Map([['names.test.ts', 1], ['glsl.test.ts', 1], ['wide.test.ts', 2]]);
+  const fit = fitBudget(priority, (f: string) => (sec as Record<string, number>)[f] ?? 5, { cores: 4, budget: 420 });
+  assert.deepEqual(fit.left.map((l: { file: string; why: string }) => [l.file, l.why]), [['glsl.test.ts', 'slow']], 'over 45 s: named, not run on a push');
+  assert.equal(lateFrom({ budget: 420, cap: 1500, timeout: 240 }), 990, 'the server: two timeouts and a margin before the cap');
+  assert.equal(lateFrom({ budget: 300, cap: 540, timeout: 150 }), 300, 'never before the budget');
+  assert.equal(leftWhenLate('wide.test.ts', priority), true);
+  assert.equal(leftWhenLate('names.test.ts', priority), false, 'a test that names a changed file still runs');
+  assert.equal(leftWhenLate(['wide.test.ts', 'names.test.ts'], priority), false, 'a shared group with one such file runs whole');
+  assert.equal(leftWhenLate('unknown.test.ts', priority), true);
 });
 
 test('remembered timings move halfway to the new seconds, so one loaded run does not decide', () => {

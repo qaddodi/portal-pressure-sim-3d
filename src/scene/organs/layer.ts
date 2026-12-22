@@ -218,7 +218,7 @@ export function buildFocusReveal(rule: FocusRule, byId: ReadonlyMap<string, CelO
   const meshes: Mesh[] = [];
   const quiet = (m: Mesh, order: number, name: string): Mesh => { m.renderOrder = order; m.name = name; gate(m, 0); m.raycast = () => {}; meshes.push(m); return m; };
   for (const o of occ) {
-    const cover = new MeshBasicMaterial({ name: 'reveal silhouette', colorWrite: false, depthWrite: false, depthTest: false, transparent: true, side: DoubleSide, fog: false });
+    const cover = new MeshBasicMaterial({ name: 'reveal silhouette', colorWrite: false, depthWrite: false, depthTest: false, transparent: true, side: DoubleSide, forceSinglePass: true, fog: false });
     cover.stencilWrite = true; cover.stencilRef = REVEAL_STENCIL; cover.stencilWriteMask = REVEAL_STENCIL; cover.stencilFuncMask = REVEAL_STENCIL;
     cover.stencilFunc = AlwaysStencilFunc; cover.stencilFail = KeepStencilOp; cover.stencilZFail = ReplaceStencilOp; cover.stencilZPass = ReplaceStencilOp;
     o.group.add(quiet(new Mesh(o.toonMesh.geometry, cover), first - 0.8, 'reveal-silhouette'));
