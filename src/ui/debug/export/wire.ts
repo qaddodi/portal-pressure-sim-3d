@@ -140,7 +140,7 @@ export function wireSvg(fr: Framing, o: WireOptions): string {
   if (o.notDrawn) {
     out.push(`<text x="${r1(free.x + free.w / 2)}" y="${r1(free.y + free.h / 2)}" text-anchor="middle" font-size="${Math.max(12, Math.round(vp.h / 45))}" fill="#6b6b6b">${esc(o.notDrawn)}</text>`);
   } else {
-    for (const [key, rings] of organRings(fr)) {
+    for (const [, rings] of organRings(fr)) {
       out.push(`<g fill="#e8d9cc" stroke="#b79d8c" stroke-width="1.2" opacity="0.9">${rings.map((r) => `<path d="${path(r, true)}"/>`).join('')}</g>`);
     }
     const col = { portal: '#3b6fb5', sys: '#a84b4b', artery: '#d08a2e' } as Record<string, string>;

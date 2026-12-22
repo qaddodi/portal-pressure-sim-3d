@@ -14,7 +14,6 @@ export const STENT_IDS = ['TIPS', 'DIPS'] as const;
 export type StentId = (typeof STENT_IDS)[number];
 export const STENT_POINTS = ['proximal', 'mid', 'distal'] as const;
 export type StentPoint = (typeof STENT_POINTS)[number];
-export const isStent = (id: string): id is StentId => (STENT_IDS as readonly string[]).includes(id);
 
 /** The stations' ids: the stent's own label, and one for each of its three points. */
 export const geoId = (sid: string): string => `${sid}:geo`;

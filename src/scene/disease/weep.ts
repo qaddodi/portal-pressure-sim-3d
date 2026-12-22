@@ -20,7 +20,7 @@
 // whom between organs stays the figure's layer stack (scene/compositor.ts ORDER: the drops run down over the bowel, as approved); what hides a part behind the liver itself is
 // which way its surface faces: each drop fades out as its place turns past the liver's horizon (FACE_FADE), over a few degrees, never at once.
 // (Checked 10 Dec from 14 angles against rays through the mesh: no drop the liver hides is drawn over 0.05, the liver being convex enough where the drops are.)
-import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Vector2, Vector4 } from 'three';
+import { BufferGeometry, Color, CustomBlending, DoubleSide, Float32BufferAttribute, Group, Matrix4, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial } from 'three';
 import type { BufferAttribute } from 'three';
 import { ORDER } from '../compositor.ts';
 import { gate } from '../gate.ts';
@@ -28,7 +28,6 @@ import { FADE_GLSL } from '../materials/shaders.ts';
 import { D_SMALL } from '../../shared/motion.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { DRAWN_COURSES } from '../anatomy/drawn-courses.ts';
-import { PLACED_VESSELS } from '../anatomy/placement.generated.ts';
 import { DEW_DROP_GLSL, DEW_DROP_UNIFORMS_GLSL, DROP_BLUR, DROP_BLUR_OUT, DROP_HUE_AT, DROP_QUAD, DEW_K, DEW_LIFE_GLSL, DEW_PEAK, DEW_PERIOD_S, DEW_TRAIL_GLSL, DRIP_R, TRAIL, dewColours, dewFits,
   dewInk, dewMotion, dewRandom, dripLife, dewSize, dewDropUniforms, dropHue, dropQuad, glslNum, runLife, setDewDrop, trailLife } from './dew.ts';
 import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';

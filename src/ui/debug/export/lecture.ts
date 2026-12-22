@@ -15,7 +15,6 @@ import { variantWords, type CompareOpt } from '../../../decks/controls.ts';
 import { chainOf, stepOf, type StepResult } from '../../../decks/hp/numbers.ts';
 import { variantStateOf, replayOf, changesAction, type Seq, type Picked, type Replay } from '../../talk/variant-state.ts';
 import { bakedById, decodeResults } from '../../charts/baked/store.ts';
-import { TILE } from '../../charts/tiles.generated.ts';
 import { fmt } from '../../charts/fmt.ts';
 import { SITE_TAGS, listCase } from '../../cards/card-fields.ts';
 import { UI } from '../../strings.generated.ts';
@@ -97,7 +96,6 @@ const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 const quote = (s: string) => s.split('\n').map((l) => `> ${l}`).join('\n');
 const round = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-const SHORT = 90;
 
 /** A line of words as the card prints it: bold and terms marked, each reading in its tile's own format from this slide's state (or the named slide's), a cut-off as a symbol. */
 export function cardWords(text: string, fp: Fp | null, fpAt: (slideId: string) => Fp | null): string {

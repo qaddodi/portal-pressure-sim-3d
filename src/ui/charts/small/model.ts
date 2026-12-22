@@ -26,8 +26,6 @@ export interface DeckLike { slides?: Slide[] }
 export const KEYS = M.KEYS as string[];
 export const MONTHS = M.MONTHS as number[];
 export const CUT = M.CUT as number;
-export const PHONE_W = M.PHONE_W as number;
-export const dayOf = M.dayOf as (m: number) => number;
 export const cohortOf = M.cohortOf as (s: unknown) => Cohort[];
 export const cohortSteps = M.cohortSteps as (s: unknown, deck: DeckLike | null | undefined) => { steps: Step[]; spans: [number, number][] } | null;
 export const seriesOf = M.seriesOf as (s: unknown, deck: DeckLike | null | undefined, outs: unknown[]) => Series | null;
@@ -35,7 +33,6 @@ export const at = M.at as (p: Patient, m: number, k: string) => number | null;
 export const verdictOf = M.verdictOf as (p: Patient) => { text: string; ok: boolean };
 export const worstFirst = M.worstFirst as (ser: Series) => Series;
 export const fmtOf = M.fmtOf as (k: string) => (v: number) => string;
-export const dodge = M.dodge as <T extends { y: number }>(items: T[], gap: number, lo?: number, hi?: number) => (T & { ly: number })[];
 export const wrap = M.wrap as (text: string, px: number, f: number) => string[];
 /** The geometry for a card W px wide (layout()). ser null: the frame alone (no words, no key). */
 /** need: what one key block's words take at type size f, px (the frame measures them: its least width and the step between its value columns);

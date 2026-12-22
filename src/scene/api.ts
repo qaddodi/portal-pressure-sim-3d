@@ -28,7 +28,7 @@ import { circuitShot, circuitBoxShot } from './circuit/shots.ts';
 import type { ResKey } from './circuit/res-model.ts';
 import { TURN_MS } from './circuit/data.ts';
 import { useCircuitTurn, entryUpright } from './circuit/pref.ts';
-import { useLens, setLensId } from './lenses/store.ts';
+import { setLensId } from './lenses/store.ts';
 import { useBlood } from './blood/options.ts';
 import type { BloodChoice } from './blood/options.ts';
 import type { Gestures } from './gesture/controller.ts';
@@ -79,7 +79,6 @@ export const DIVE_MS = DIVE_BODY_MS;
 export const frames = createFrameQueue(() => clock.invalidate('gesture'));
 /** The live gesture controller, set by Stage while mounted. */
 export const gesturesRef: { current: Gestures | null } = { current: null };
-
 
 /** How many shots have been asked for (a double tap's frame is undone by Fit only while no other shot has come since: Stage.tsx `unframe`). */
 let shotsAsked = 0;

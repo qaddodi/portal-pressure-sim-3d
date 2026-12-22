@@ -6,7 +6,7 @@
 // jump (Header.tsx); the window follows the live edge only while it ends there (follow.ts).
 import { Fade, fadeAttrs } from '../fade.tsx';
 import { holdTraces, latest, useEngine } from '../../engine/index.ts';
-import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { Chart, type ChartCtx } from '../charts/Chart.tsx';
 import { readBox } from '../layout-snap.ts';
@@ -25,7 +25,7 @@ import { baseName } from './data.ts';
 import { bigFrame, leadOf, stripFrame, type BigIn, type Geo } from './frame.ts';
 import { FIGURE_BEHIND_PHONE_MS, LIVE_FAST_MS, LIVE_PHONE_MS, laneKey, liveEvery, liveWin } from './view.ts';
 import { MEASURES } from './measures.ts';
-import { markHidden, slid, useBig, zoomed, type Panel } from './store.ts';
+import { markHidden, slid, useBig, type Panel } from './store.ts';
 import { useBigData } from './use-data.ts';
 import { chartRecord } from '../record/index.ts';
 import { useBox } from './use-box.ts';

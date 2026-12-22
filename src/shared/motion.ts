@@ -61,7 +61,6 @@ export function cubicBezierOf(css: string): Curve {
 }
 export const easeArrive: Curve = cubicBezierOf(EASE_ARRIVE);
 export const easeMove: Curve = cubicBezierOf(EASE_MOVE);
-export const easeIn: Curve = cubicBezierOf(EASE_IN);
 export const linear: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t);
 /** The cubic smoothstep 3t² − 2t³ (a fade's weight, the rail's opacity, the dive's half): the one copy. */
 export const smoothstep: Curve = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));

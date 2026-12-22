@@ -10,8 +10,6 @@
 // the one that leaves fades out, then the one that comes fades in, so nothing pops in or out (Reduce Motion keeps the fade: a cross-fade is allowed,
 // an instant swap is not).
 
-import { D_SMALL, EASE_IN, EASE_ARRIVE } from './ease.js';
-
 /** How long a finished reading stays up, ms. */
 export const HOLD_MS = 6000;   // motion-scale: not a move (a wait: the time to read the result)
 
@@ -39,46 +37,3 @@ export function createTakeover({ hold = HOLD_MS, onChange = () => {}, timer = { 
   };
 }
 
-const FADE_OUT = [{ opacity: 1 }, { opacity: 0 }], FADE_IN = [{ opacity: 0 }, { opacity: 1 }];
-
-/**
- * The hand-over between a picture's elements (`base`, shown at rest) and the monitor's (`over`, `hidden` until its turn): `set(true)` fades the base out, hides it,
- * shows the monitor's and fades them in; `set(false)` the other way. Asked again mid-way, it finishes the fade it is in, then goes where the last ask says, so a quick
- * run-and-stop never leaves both up or neither. Where nothing is on screen to fade (the card is closed, the element has no box) it swaps at once: nothing is seen to pop.
- * `drawn(el)` says whether an element is on screen to fade (the caller passes util.js hasBox; none given, every hand-over is at once).
- * @param {{ base: HTMLElement[], over: HTMLElement[], ms?: number, drawn?: (el: HTMLElement) => boolean }} o
- */
-export function createSwap({ base, over, ms = D_SMALL, drawn = () => false }) {
-  let want = false, on = false, busy = false;
-  for (const el of over) el.hidden = true;
-  const flip = () => {
-    const [from, to] = on ? [over, base] : [base, over];
-    for (const el of from) el.hidden = true;
-    for (const el of to) el.hidden = false;
-    on = !on;
-  };
-  function settle() {
-    if (busy || want === on) return;
-    const from = on ? over : base, to = on ? base : over;
-    if (!from.every((el) => el.animate) || !from.some(drawn)) { flip(); settle(); return; }
-    busy = true;
-    // alloc-rare: a hand-over starts only when the measurement starts or its result is let go: the fade-outs and their close
-    const outs = from.map((el) => el.animate(FADE_OUT, { duration: ms, easing: EASE_IN, fill: 'forwards' }));
-    let n = outs.length, closed = false;
-    const land = () => {
-      if (closed) return; closed = true;
-      flip();
-      for (const a of outs) a.cancel();
-      for (const el of to) el.animate?.(FADE_IN, { duration: ms, easing: EASE_ARRIVE });
-      busy = false;
-      settle();
-    };
-    for (const a of outs) { a.onfinish = () => { if (--n <= 0) land(); }; a.oncancel = land; }
-  }
-  return {
-    /** Which is meant to be up (true: the monitor's). */
-    set(next) { want = !!next; settle(); },
-    /** What is up now (true: the monitor's), whatever the last ask. */
-    shown: () => on,
-  };
-}
