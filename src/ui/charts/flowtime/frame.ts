@@ -2,7 +2,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import { type Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import { paperAsk, type Frame, type Shape } from '../scene.ts';
+import { paperAsk, type Frame, type Read, type Shape } from '../scene.ts';
 import { RX as RX0 } from '../plot/rx-bands.generated.js';
 import { yOf, decOf } from '../plot/scales.ts';
 import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap, pathHitsBox } from './model.ts';
@@ -265,7 +265,16 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     say(sp.x, sp.y, words, wl, { anchor: 'end' });
   }
   const label = flowTimeLabel(ser, keys, clock, heads.map((hd) => hd.v), spec.stented);
-  return { frame: { w, h, shapes, label, ...(want > h + 0.5 ? { want: Math.round(want) } : null) }, G };
+  // (under the iPhone remote's finger: never past the head, where nothing is drawn yet)
+  const read: Read = (x) => {
+    const at = clamp(ax.from + ((x - X(ax.from)) / (X(ax.end) - X(ax.from))) * (ax.end - ax.from), ax.from, Math.max(ax.from, m)), whole = Math.round(at);
+    const dots = LINES.map(([slot, , key, col, name, unit, d]) => {
+      const v = lerpAt(ser[slot === 'flow' ? 'flow' : 'pv'], ax.from, at), Y = slot === 'flow' ? upY : lowY;
+      return { y: Y(v), s: `${name} ${lineValue(key, v, d, unit)}`, color: lk('plot.line', {}, col).stroke! };
+    });
+    return { x: X(at), top: T, bottom: B, head: meal ? `${whole > 0 ? '+' : ''}${whole} min` : `Day ${whole}`, dots };
+  };
+  return { frame: { w, h, shapes, label, read, ...(want > h + 0.5 ? { want: Math.round(want) } : null) }, G };
 }
 /** A head value moved along each of its rows (nearest row first, then nearest step), into the plot, up to its own width, to the first place `ok` says is clear; null where none is. */
 type TextShape = Extract<Shape, { k: 'text' }>;

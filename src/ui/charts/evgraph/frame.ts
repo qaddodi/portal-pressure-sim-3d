@@ -4,8 +4,9 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import { fitHeight, paperAsk, type Frame, type RectShape, type Shape, type TextShape } from '../scene.ts';
+import { fitHeight, paperAsk, type Frame, type Read, type RectShape, type Shape, type TextShape } from '../scene.ts';
 import { pushSlab } from '../slab.ts';
+import { clamp } from '../../../shared/num.ts';
 import { LINE, cw as cwReal, lineValue } from '../flowtime/model.ts';
 import { EVENT_S, PRE_S, TICK_S, evCw, evGeo, evHeight, evLabel, evX, evY, eventScales, fmtN, goalSpot, valAt, type EvRun, type EvSpec } from './model.ts';
 
@@ -168,5 +169,14 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     const said = lineValue(l.k, v, l.d, l.unit, !!c.paper);
     shapes.push({ k: 'text', x: at.x, y: at.y, s: said, size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: at.anchor, ...(vl.halo ? { halo: vl.halo } : {}) });
   });
-  return { w, h, shapes, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
+  // (under the iPhone remote's finger: never past the head, where nothing is drawn yet)
+  const read: Read = (x) => {
+    const at = clamp(((x - L) / (R - L)) * (EVENT_S + PRE_S) - PRE_S, -PRE_S, on ? t : 0), whole = Math.round(at);
+    const dots = lines.map((l) => {
+      const v = valAt(run, before, l.j, at);
+      return { y: l.Y(v), s: `${G.keysL[l.j]!.name} ${lineValue(l.k, v, l.d, l.unit)}`, color: lk('plot.line', {}, l.c).stroke! };
+    });
+    return { x: X(at), top: T, bottom: B, head: `${whole > 0 ? '+' : ''}${whole} s`, dots };
+  };
+  return { w, h, shapes, read, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
 }

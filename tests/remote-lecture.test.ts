@@ -190,3 +190,16 @@ test('the phone asks for a slide\'s play button by the word it shows, and nothin
   assert.equal(phoneMsg({ t: 'act', a: 'toString' }), null);
   assert.equal(phoneMsg({ t: 'act' }), null);
 });
+
+test('a finger on a line chart reads each line at that day, and never past the head', async () => {
+  const { flowTimeSeries } = await import('../src/ui/charts/flowtime/model.ts');
+  const { flowTimeFrame } = await import('../src/ui/charts/flowtime/frame.ts');
+  const { ctxOf } = await import('./charts-helpers.ts');
+  const ser = flowTimeSeries(Array.from({ length: 11 }, (_, i) => [10 * i, 20 - i / 2, 12 - i / 2]), 'days', ['pv', 'ppg'])!;
+  const whole = flowTimeFrame({ ser, clock: 'days', keys: ['pv', 'ppg'] }, 100, ctxOf('light', 500)).frame.read!;
+  assert.equal(whole(-1000).head, 'Day 0');
+  assert.equal(whole(5000).head, 'Day 100');
+  assert.match(whole(5000).dots[0]!.s, /15(\.0)? mmHg/);
+  assert.equal(whole(5000).dots.length, 2);
+  assert.equal(flowTimeFrame({ ser, clock: 'days', keys: ['pv', 'ppg'] }, 40, ctxOf('light', 500)).frame.read!(5000).head, 'Day 40');
+});

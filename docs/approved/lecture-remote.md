@@ -16,6 +16,8 @@ test `tests/remote-lecture.test.ts`.
 - **Tap to enlarge:** the talk's card zoom, a case or check card too. A card already too large to grow by a fifth stays as it is.
 - **Play, pause, replay:** one button beside the picture's caption, only on a slide that has something to play: a time-lapse says Pause, Resume and then Replay;
   a procedure says what its card's round button says (Play, Next step, Replay).
+- **Read a graph:** tap a graph's card to enlarge it, then hold and slide along it: a hairline, a dot on each line and the values, large, over the plot. Line graphs over
+  time only (the time-lapse graphs and the procedure graph); on anything else the held finger points as before.
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
 

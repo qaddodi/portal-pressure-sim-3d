@@ -17,6 +17,7 @@ import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
 import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
+import { createReadout } from './remote-read.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
 import { remoteAddress, remoteHeard } from './remote-store.ts';
 
@@ -46,6 +47,7 @@ export function hostRemote(): void {
   sheet.setAttribute('aria-hidden', 'true');
   document.body.append(sheet);
   const ink = createInk(sheet, () => ({ width: window.innerWidth, height: window.innerHeight }));
+  const readout = createReadout();
   let changed = 0, shot = 0, moved = 0, again = false, busy = false, picture = 0, listed = '';
 
   const send = (m: MacMsg): void => { if (open) line?.send(m); };
@@ -123,8 +125,9 @@ export function hostRemote(): void {
   function point(x: number, y: number): void {
     if (useUi.getState().black) return;
     pointed = clock.now();
-    // (the spotlight stands over the whole page, cards included, as the L key's does)
-    talkLaser()?.at(...onWindow(x, y));
+    const [px, py] = onWindow(x, y);
+    // (on an enlarged line chart the finger reads its values; anywhere else the spotlight, over the whole page as the L key's does)
+    if (readout.show(px, py)) talkLaser()?.set(false); else talkLaser()?.at(px, py);
   }
   /** The card under a tap grows or goes back, and the phone gets a picture of it. */
   function enlarge(x: number, y: number): void {
@@ -136,6 +139,7 @@ export function hostRemote(): void {
     if (!pointed) return;
     pointed = 0; changed = clock.now();
     talkLaser()?.set(false);
+    readout.hide();
   }
 
   /** The figure turned or zoomed by the phone stays so until the talk moves or the phone asks for it back. */
