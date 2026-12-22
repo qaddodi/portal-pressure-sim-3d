@@ -23,10 +23,10 @@ function chartOf(deck: string, slide: string): { xs: number[]; series: Map<strin
   const b = bakedById(deck);
   if (!b) return null;
   for (const [k, v] of Object.entries(b.curves)) {
-    const [id, spec] = JSON.parse(k) as [string, { lines: string[]; against?: { label: string; of?: string }[] }];
+    const [id, spec] = JSON.parse(k) as [string, { lines: string[]; against?: { label: string; of?: string } | { label: string; of?: string }[] }];
     if (id !== `${deck}/${slide}`) continue;
     const s = (v as { s: { xs: number[]; ys: number[][] } }).s;
-    const names = [...spec.lines, ...(spec.against ?? []).map((a) => a.label)];
+    const names = [...spec.lines, ...([] as { label: string }[]).concat(spec.against ?? []).map((a) => a.label)];
     return { xs: s.xs, series: new Map(s.ys.map((ys, i) => [names[i]!, ys])) };
   }
   return null;
@@ -96,6 +96,10 @@ test('a typed percent change or note value is what the baked chart or state give
   const pct = (name: string, from: number, to: number): number => Math.round((100 * (bleed.series.get(name)![to]! - bleed.series.get(name)![from]!)) / bleed.series.get(name)![from]!);
   // (the ring is the fourth point, the patient before the bleed; the last point is three units more)
   assert.match(slideOf('variceal-bleed', 'relation').line, new RegExp(`raise the portal pressure ${pct('pv', 3, 6)}% but the blood pressure only ${pct('map', 3, 6)}%`), 'the bleed talk says what three units do on its own chart');
+  // (the Two inflows note: the chart's last point, with the buffer and with it switched off, and the fall from 100 each makes)
+  const clot = chartOf('two-inflows', 'relation')!, end = (n: string): number => clot.series.get(n)!.at(-1)!;
+  const note = slideOf('two-inflows', 'relation').notes, [wi, wo] = [Math.round(end('liver')), Math.round(end('No buffer'))];
+  assert.ok(note.includes(`leaves this patient ${wo}% of normal liver flow instead of ${wi}%: a fall of ${100 - wo} points instead of ${100 - wi}`), 'the Two inflows note gives the chart\'s two ends');
   const lymph = (bakedById('ascites')!.states[decks.find((d) => d.id === 'ascites')!.slides.findIndex((s) => s.id === 'where-fig')]!.fp as { hepLymph: number }).hepLymph;
   assert.ok(slideOf('ascites', 'where-sin').notes.includes(`decompensated cirrhotic liver about ${lymph.toFixed(1)};`), `the lymph note gives the decompensated liver's ${lymph.toFixed(2)} mL/min`);
 });

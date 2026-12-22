@@ -2,10 +2,14 @@
 // The iPhone remote of a talk (docs/approved/lecture-remote.md): the code in the join card, the hello each side proves itself by, and the shape of every message on the line.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, PIECE, PROTOCOL,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, noticeOf, PIECE, PROTOCOL,
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
+import { withoutAddresses } from '../scripts/library-addresses.mjs';
+import { strayAddresses } from '../scripts/dist-addresses.mjs';
 
 test('the code travels after the # of the address, and reads back; anything else is no code', () => {
   const c = newCode();
@@ -68,4 +72,20 @@ test('a finger on the picture is a place on the Mac\'s window from 0 to 1, held 
   assert.deepEqual(picturePoint(box, 201, 215.5), { x: 0.5, y: 0.5 });
   assert.deepEqual(picturePoint(box, 0, 999), { x: 0, y: 1 });
   assert.deepEqual(picturePoint({ left: 0, top: 0, width: 0, height: 0 }, 5, 5), { x: 0, y: 0 });
+});
+
+test('the connection library is bundled without the address in its error text, which would stop the deploy', () => {
+  const file = fileURLToPath(new URL('../node_modules/peerjs/dist/bundler.mjs', import.meta.url));
+  const code = readFileSync(file, 'utf8'), out = withoutAddresses(code, file);
+  assert.ok(strayAddresses(code).length > 0, 'the library no longer carries one: drop scripts/library-addresses.mjs');
+  assert.deepEqual(strayAddresses(out ?? ''), []);
+  assert.equal(withoutAddresses(code, '/app/src/own.ts'), null, 'an address in the app\'s own words is never hidden: it must stop the build');
+});
+
+test('the phone never waits under "connecting" for good: a talk that ended, or a computer not reached, is said', () => {
+  assert.equal(noticeOf(true, 'on', false, true), 'ended');
+  assert.equal(noticeOf(true, 'failed', false, false), 'failed');
+  assert.equal(noticeOf(true, 'connecting', false, false), 'connecting');
+  assert.equal(noticeOf(true, 'failed', true, false), null, 'a talk already on the phone stays on it');
+  assert.equal(noticeOf(false, 'connecting', false, false), 'code');
 });

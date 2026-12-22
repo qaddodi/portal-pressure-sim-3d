@@ -126,3 +126,12 @@ export function picturePoint(box: { left: number; top: number; width: number; he
   const unitOf = (v: number, size: number) => (size > 0 ? Math.round(Math.max(0, Math.min(1, v / size)) * 10000) / 10000 : 0);
   return { x: unitOf(x - box.left, box.width), y: unitOf(y - box.top, box.height) };
 }
+
+/** The full-screen notice the phone shows instead of the talk, if any. A talk left on the computer is said as ended even when the phone never had it. */
+export function noticeOf(coded: boolean, state: string, talk: boolean, ended: boolean): 'code' | 'old' | 'busy' | 'ended' | 'failed' | 'connecting' | null {
+  if (!coded) return 'code';
+  if (state === 'old' || state === 'busy') return state;
+  if (ended) return 'ended';
+  if (talk) return null;
+  return state === 'failed' || state === 'lost' ? 'failed' : 'connecting';
+}

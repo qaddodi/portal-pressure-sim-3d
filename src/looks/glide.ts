@@ -44,12 +44,17 @@ export function createLookGlide(env: GlideEnv) {
   };
 }
 
+/** Runs `apply` in a View Transition. A turned screen or a newer change aborts the fade and rejects `ready`; the new look is applied either way, so that is no fault. */
+export function viewTransition(doc: { startViewTransition(cb: () => Promise<void>): { ready?: Promise<unknown> } | undefined }, apply: () => Promise<void>): void {
+  doc.startViewTransition(apply)?.ready?.catch(() => undefined);
+}
+
 /** The browser's: View Transitions, the motion preference, the clock's next frame. */
 const browserEnv = (): GlideEnv => {
-  const doc = typeof document === 'undefined' ? null : document as Document & { startViewTransition?: (cb: () => Promise<void>) => unknown };
+  const doc = typeof document === 'undefined' ? null : document as Document & { startViewTransition?: (cb: () => Promise<void>) => { ready?: Promise<unknown> } | undefined };
   let timer: TimerId | null = null;
   return {
-    transition: doc?.startViewTransition ? (apply) => { doc.startViewTransition!(apply); } : undefined,
+    transition: doc?.startViewTransition ? (apply) => viewTransition(doc as Parameters<typeof viewTransition>[0], apply) : undefined,
     // (Reduce Motion keeps the cross-fade: a palette change is a fade, not travel, a11y/motion.ts motionFor('fade'); review A8-01)
     still: () => !doc || doc.visibilityState !== 'visible',
     // the new picture is taken once the figure has drawn the new look (a frame that drew only the page does not count: review A8-19); the net lets go only when no figure frame is pending

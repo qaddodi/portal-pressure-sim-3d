@@ -32,7 +32,9 @@
 
 ## The card ladder (deck cards, data cards, the comparison table): exactly `typeFor()` in `src/ui/layout/device.ts`
 Between 800 and 900 px tall the data card's sizes blend from the compact to the wide ones (docs/approved/type-smooth.md).
-Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.8 / 18.2 / 15.6 / 41.6; iPad landscape 46.3 / 19.3 / 13.7 / 14.5 / 30.4; iPad portrait 29.5 / 19.1 / 17.9 / 19.1 / 30.4; iPhone 23.3 / 17.4 / 13.8 / 17.4 / 20.1; iPhone sideways 20 / 13.5 / 12 / 12 / 26. Floors: body 17 floating, 16 stacked, 13 sideways; title at least 1.4x the body; data at least 12.
+Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.0 / 18.2 / 15.6 / 41.6; iPad landscape 45.5 / 18.2 / 13.7 / 14.5 / 30.4; iPad portrait 32.5 / 18.5 / 17.9 / 19.1 / 30.4; iPhone 26.0 / 17.0 / 13.8 / 17.4 / 20.1; iPhone sideways 22 / 13.5 / 12 / 12 / 26. Floors: body 17 floating, 16 stacked, 13 sideways; title at least 1.4x the body; data at least 12.
+
+- **The teaching card's words (his pick "B. Bigger title", 22 Dec 2026):** the title is one step up (stacked: the value role x 1.11; sideways 22 px), the line a touch smaller (stacked x 0.973, floating x 0.96, never under 17), 16 px side margins on a stacked card, and the level tab's letters start on the words' margin. Line heights and the room under the title stay as before 22 Dec: the mock's looser ones split 10 more iPhone slides and are on a card for him (`SLIDE_TYPE` in `src/shared/layout/device.ts`; `--slide-head`, `--slide-words` in app-04). The long title's second size keeps the px it had. Rejected: more room with the level name as plain words, and the same with today's corner.
 
 ## Rejected
 - Any size written as a number or a multiple of a role token (`calc(var(--t-val) * 1.25)`): the Over time titles were 27.5 and 25.3, its open event 19.2. They are 22, 22 and 16/600 now.

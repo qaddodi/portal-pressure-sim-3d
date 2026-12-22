@@ -586,7 +586,7 @@ button.finding { cursor: pointer; }
    (a transition on :root restyles the whole page every frame of a dive), so each glass box and the two faces that stand for a glass (the slide pill's, the dock's) re-reads --pz-frost for itself.
    The one rule: whatever sets --pz-frost must also derive --glass-tint on that same element (tests/glass-frost-derive.test.ts). The ease of the frost is declared here too, at no weight (:where), so a box's own transition
    (a toast's fade, a card's glide) wins and is never taken over: a shorthand in the later `humanized` layer wiped every one of them (the toast's opacity and the pill face's, 16 Dec). */
-:where([data-glass]), :where(.dk-bar)::before, :where(.vdock > .vd-face) { --glass-tint: color-mix(in srgb, var(--surface) var(--pz-frost, 66%), transparent); transition: --pz-frost var(--d-surface) var(--ease); }
+:where([data-glass]), :where([data-over-screen]), :where(.dk-bar)::before, :where(.vdock > .vd-face) { --glass-tint: color-mix(in srgb, var(--surface) var(--pz-frost, 66%), transparent); transition: --pz-frost var(--d-surface) var(--ease); }
 /* (13 Nov 2026, Mohammad: "Everything should have same glass parameters. Every UI. ... No types. Everything is same glass parameters.") One glass:
    the tint above, a hairline edge (--glass-edge) and one soft lift (--glass-shadow). The lift is the one cheap shadow (19 Nov 2026, Mohammad picked B, "Soft lift"
    from card-shadow-mocks): a single drop, 0 10px 24px -8px, in the shadow ink at --card-shadow-a (tokens.css: .45, Soft .5, the dark looks .75). The GPU draws it with

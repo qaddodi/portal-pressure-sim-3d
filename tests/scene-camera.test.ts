@@ -350,6 +350,8 @@ test('a camera that is re-aimed every 700 ms (the way in following a catheter ti
   const shots = ['route', 'free', 'wedge', 'pick', 'play'] as const;
   rig.goTo(shots[0], room, 0, 900);
   // (the speed is the eye's, what is drawn: the shot's extents miss the zoom of a shot fitted by its height (the whole figure, 25 Nov), whose distance grows while its half[0] does not)
+  // (the first frame places the camera: read before it, `E` was where an unplaced camera stands, the first "speed" was that jump of 16 units, and no retarget ever counted as under way)
+  rig.update(0);
   let i = 0, E = rig.camera.position.clone(); const sp: number[] = [], retarget: number[] = [];
   for (let t = 16; t <= 3000; t += 16) {
     if (t % 700 < 16 && i < shots.length - 1) { i++; rig.goTo(shots[i]!, room, t, 900); retarget.push(sp.length); }
@@ -358,11 +360,13 @@ test('a camera that is re-aimed every 700 ms (the way in following a catheter ti
   }
   // (a retarget in a glide's last stretch, where it is all but landed, may start the next one slower: only one under way is judged)
   const top = Math.max(...sp);
+  let underWay = 0;
   for (const r of retarget) {
     const before = sp[r - 1]!, after = sp[r]!;
     assert.ok(after > 0, 'the retarget frame moves');
-    if (before > 0.25 * top) assert.ok(after > before * 0.4, `speed carried across the retarget (${before.toFixed(4)} -> ${after.toFixed(4)})`);
+    if (before > 0.25 * top) { underWay++; assert.ok(after > before * 0.4, `speed carried across the retarget (${before.toFixed(4)} -> ${after.toFixed(4)})`); }
   }
+  assert.ok(underWay >= 2, `a retarget landed while the camera was under way (${underWay} of ${retarget.length})`);
 });
 
 test('follow: the aim eases after a moving point as one smooth glide (no steps, no restart), and a new shot ends it', () => {

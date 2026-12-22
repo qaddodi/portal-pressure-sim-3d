@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { VESSEL_GROUPS, vesselLabel, vesselName } from './vessel-groups.ts';
 import { usePresence } from '../../surface/presence.ts';
+import { markOverScreen } from '../../shell/frost-by-view.ts';
 import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox, readMetric, readStyle } from '../../layout-snap.ts';
@@ -20,6 +21,7 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const p = usePresence(open, D_SMALL + LEAVE_SLACK_MS);
   useOutsidePress(open, [btn, pop], () => setOpen(false));
+  useLayoutEffect(() => { if (open && pop.current) markOverScreen(pop.current, false); }, [open, p.shown]);
   // (drawn on the body, but the card's: a press on it is a press inside the surface that holds the card, surface/outside.ts)
   usePopupOf(pop, btn);
   // The button's words: the full name when the row leaves it room, else the vessel's abbreviation (CHA, RPV…), never an ellipsis (Mohammad, 4 Dec; vessel-groups.ts vesselLabel). The room is the

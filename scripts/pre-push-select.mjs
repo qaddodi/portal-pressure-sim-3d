@@ -25,6 +25,9 @@ export const ALWAYS_DEPTH = 1;
 /** The estimated seconds of wall time the deeper tests may add before the rest are left to the daily run (`--deep` lifts it). */
 export const DEEP_BUDGET_SECONDS = 150;
 
+/** Tests that load the whole app shell in node: a file any distance down can stop it loading, so they run whenever the change reaches them at all. */
+export const ANY_DEPTH = ['app-boundary.test.ts'];
+
 /**
  * Every test about what changed, with its distance: 0 for a test that changed itself, 1 for one that names a changed file, 2 and more for one that reaches it through other files.
  * @param changed  repo-relative paths that differ from the base
@@ -36,6 +39,7 @@ export const DEEP_BUDGET_SECONDS = 150;
 export function selectWithDepth(changed, tests, read, graph = null) {
   const chosen = new Map(changed.filter((f) => /^tests\/.+\.test\.ts$/.test(f) && tests.includes(f.slice(6))).map((f) => [f.slice(6), 0]));
   if (graph) for (const [f, d] of affectedBy(graph, changed)) if (/^tests\/[^/]+\.test\.ts$/.test(f) && tests.includes(f.slice(6)) && !chosen.has(f.slice(6))) chosen.set(f.slice(6), d);
+  for (const t of ANY_DEPTH) if ((chosen.get(t) ?? 0) > ALWAYS_DEPTH) chosen.set(t, ALWAYS_DEPTH);
   const srcs = changed.filter((f) => /^(src|scripts)\//.test(f));
   if (!srcs.length) return chosen;
   const narrow = srcs.filter((f) => !WIDE.some((w) => w.test(f))).map(importPattern);

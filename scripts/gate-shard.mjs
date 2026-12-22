@@ -1,13 +1,19 @@
 // The server gate split over several runners: every shard works out the same plan from the same commit and takes its own share. Pure functions (tests/ci-gate.test.ts).
 import { createHash } from 'node:crypto';
 
-/** Wall seconds assumed on shard 1 for what only it runs: the typecheck and the lint. */
-export const FIRST_SHARD_SECONDS = 100;
+/** Wall seconds assumed on shard 1 for what only it runs: the typecheck, the lint and the speed guard. */
+export const FIRST_SHARD_SECONDS = 300;
 /** Test files a runner runs beside each other. A fixed number, so shards on unlike machines still split the list alike. */
 const LANES = 4;
 
 /** Test files every server run has, whatever changed: the printed notes' charts and their names are reached only from far off, so a change to their words or layout never picked them. */
 export const alwaysOnServer = (t) => /^notes-(chart|names)/.test(t);
+
+/** A file that takes longer than this on a runner holds the whole run up by itself, so a server run has it only when the change touches it. */
+export const GIANT_SECONDS = 420;
+
+/** What a test reaches when it waits for the baked charts. A runner holds the chain results too: run live they time out, and the Bake workflow starts the gate again. */
+export const chartRoots = (shard) => ['tests/baked-decks.ts', ...(shard ? ['tests/chain-results.ts'] : [])];
 
 /** `2/4` -> { index: 2, count: 4 }, shards counted from 1; null for anything else. */
 export function parseShard(text) {

@@ -73,5 +73,9 @@ test('Reduce Motion: the camera rig and the figure read the one policy, and no s
   assert.match(css, /prefers-reduced-motion: reduce/);
   const rules = css.replace(/\/\*[\s\S]*?\*\//g, '');
   for (const m of rules.matchAll(/transition-property:\s*([^;]+);/g)) assert.ok(!/\btransform\b|\ball\b/.test(m[1]!), `a reduced-motion transition travels or fades everything: ${m[1]}`);
-  for (const m of rules.matchAll(/transition-duration:\s*([\d.]+)ms/g)) assert.ok(+m[1]! >= D_SMALL, `a reduced-motion fade is a jump: ${m[1]} ms`);
+  // (the sheet's durations are tokens, so a pattern for typed milliseconds matched nothing: every duration is a long enough token or a long enough number)
+  const tokens: Record<string, number> = { 'var(--d-small)': D_SMALL, 'var(--d-surface)': D_SURFACE };
+  const durations = [...rules.matchAll(/(?:transition|animation)-duration:\s*([^;}]+)/g)].map((m) => m[1]!.trim());
+  assert.ok(durations.length >= 2, `the sheet's durations are found (${durations.length})`);
+  for (const d of durations) assert.ok((tokens[d] ?? Number(/^([\d.]+)ms$/.exec(d)?.[1])) >= D_SMALL, `a reduced-motion fade is a jump: ${d}`);
 });

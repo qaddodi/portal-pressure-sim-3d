@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve, ratio, NEED } from '../scripts/contrast-pairs.mjs';
+import { parseAst } from 'rolldown/parseAst';
 
 const CSS = readFileSync('src/ui/tests/kidney/kidney.css', 'utf8');
 const bar = CSS.match(/\.kd-na-bar \{([^}]*)\}/)![1]!;
@@ -34,4 +35,21 @@ test('every part\'s words reach 4.5:1 on its fill, in every look', async () => {
     }
   }
   assert.deepEqual(low, [], `words under ${NEED}:1 on their part of the bar`);
+});
+
+test('no words in a kidney picture are faded by an attribute: the MAP floor line read 4.13 : 1 in Soft', () => {
+  const file = 'src/ui/tests/kidney/KidneyPane.tsx', faded: string[] = [];
+  let words = 0;
+  const visit = (n: any): void => {
+    if (!n || typeof n.type !== 'string') return;
+    const as = n.type === 'JSXOpeningElement' ? n.attributes.find((a: any) => a.name?.name === 'as')?.value?.value : '';
+    if (n.type === 'JSXOpeningElement' && (n.name.name === 'text' || as === 'text')) {
+      words++;
+      for (const a of n.attributes) if (/^(opacity|fillOpacity)$/.test(a.name?.name)) faded.push(`${a.name.name} at ${n.start}`);
+    }
+    for (const v of Object.values(n)) for (const c of Array.isArray(v) ? v : [v]) if (c && typeof c === 'object') visit(c);
+  };
+  visit(parseAst(readFileSync(file, 'utf8'), { lang: 'tsx' }));
+  assert.ok(words > 3, 'the pictures\' words were read');
+  assert.deepEqual(faded, []);
 });

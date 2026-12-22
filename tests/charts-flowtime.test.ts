@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { csphFingerprint as fp0 } from '../scripts/gen-engine-fixture.mjs';
-import { clockTicks, flowTimeSeries, trailReading, flowGeo, startPlan, linesOf, headLeft, flowTimeHeight, withUnit, MINUTES, MEAL_LINES, LINE, modelLines, trailKeys } from '../src/ui/charts/flowtime/model.ts';
+import { clockTicks, flowTimeSeries, trailReading, flowGeo, startPlan, linesOf, headLeft, flowTimeHeight, withUnit, MINUTES, MEAL_LINES, LINE, modelLines, trailKeys, cw } from '../src/ui/charts/flowtime/model.ts';
 import { flowTimeFrame, flowTimeLabel, minuteOf, RX, activeBands } from '../src/ui/charts/flowtime/frame.ts';
 import { pairScales, rangeOf, fixedScale, apartTier } from '../src/ui/charts/plot/scales.ts';
 import { headStep } from '../src/ui/charts/plot/follow.ts';
@@ -88,7 +88,7 @@ test('the head: its value flips left near the right edge, the first value stands
   assert.equal(headLeft(320, 50, 40, 13, 330), true);
   assert.equal(headLeft(100, 50, 40, 13, 330, [[110, 150, 30, 60]]), true);
   const s = flowTimeSeries(await trailOf('healthy', 'cirr-decomp', ['pv', 'pvFlow']), 'meal')!;
-  const c = ctxOf('light'), early = flowTimeFrame({ ser: s, clock: 'meal', keys: MEAL_LINES }, -5, c).frame, late = flowTimeFrame({ ser: s, clock: 'meal', keys: MEAL_LINES }, 40, c).frame;
+  const c = { ...ctxOf('light'), paper: true }, early = flowTimeFrame({ ser: s, clock: 'meal', keys: MEAL_LINES }, -5, c).frame, late = flowTimeFrame({ ser: s, clock: 'meal', keys: MEAL_LINES }, 40, c).frame;
   const heads = (f: typeof early) => f.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 600 && Math.abs(x.size - 1.1 * c.type.sm) < 1e-9);
   assert.ok(heads(early).every((t) => t.alpha === 0), 'near the start the head value waits');
   assert.ok(heads(late).every((t) => t.alpha === 1));
@@ -134,7 +134,7 @@ test('a head value never stands on the clock\'s axis (4.0 mmHg struck through by
     const ser = flowTimeSeries(await trailOf(a, b, ['hvpg', 'ppg'], 180), 'days');
     if (!ser) continue;
     for (const look of ['light', 'dark'] as const) for (const [w, d] of [[300, 'phone-portrait'], [330, 'desktop']] as const) {
-      const c = ctxOf(look, w, d), f = c.type.sm;
+      const c = { ...ctxOf(look, w, d), paper: true }, f = c.type.sm;
       const { frame, G } = flowTimeFrame({ ser, clock: 'days', keys: ['hvpg', 'ppg'] }, ser.ax.end, c);
       for (const t of frame.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 600 && Math.abs(x.size - 1.1 * f) < 1e-9)) {
         heads++;
@@ -153,7 +153,8 @@ test('a reference tick draws another state\'s value, in the line\'s units, clear
   const ser = flowTimeSeries(await trailOf('healthy', 'cirr-decomp', ['hvpg', 'varix'], 300), 'days', ['hvpg', 'varix'], null, { scales: { hvpg: [0, 20, 5], varix: [0, 8, 2] } })!;
   assert.ok(ser);
   for (const look of ['light', 'dark'] as const) for (const [w, d] of [[300, 'phone-portrait'], [430, 'tablet-portrait'], [330, 'desktop']] as const) {
-    const c = ctxOf(look, w, d), { frame, G } = flowTimeFrame({ ser, clock: 'days', keys: ['hvpg', 'varix'], refs }, ser.ax.end, c);
+    // (the printed layout's values stand in the plot; the screen's stand right of it, the case below)
+    const c = { ...ctxOf(look, w, d), paper: look === 'light' }, { frame, G } = flowTimeFrame({ ser, clock: 'days', keys: ['hvpg', 'varix'], refs }, ser.ax.end, c);
     const word = frame.shapes.find((x): x is TextShape => x.k === 'text' && x.s.startsWith('EVL alone'))!;
     assert.ok(word, `${look} ${w}: the words stand`);
     assert.match(word.s, /^EVL alone 7\.3 mm$/);
@@ -169,3 +170,30 @@ test('a reference tick draws another state\'s value, in the line\'s units, clear
     }
   }
 });
+
+test('on screen each line\'s reading stands right of the plot, inside the frame, the two apart, and nothing else repeats it (docs/decisions.md, 22 Dec 2026)', async () => {
+  const ser = flowTimeSeries(await trailOf('cirr-decomp', 'cirr-decomp-tips', ['hvpg', 'asc'], 180), 'days', ['hvpg', 'asc'])!;
+  eachLook((look) => {
+    for (const [w, d, cap] of [[360, 'phone-portrait', 144], [396, 'phone-portrait', 144], [440, 'desktop', 0]] as const) {
+      const c = ctxOf(look, w, d), f = c.type.sm, { frame, G } = flowTimeFrame({ ser, clock: 'days', keys: ['hvpg', 'asc'], cap } as never, ser.ax.end, c);
+      judge(frame, look, { slack: 6 });
+      const ends = frame.shapes.filter((x): x is TextShape => x.k === 'text' && x.anchor === 'start' && Math.abs(x.x - (G.R + 8)) < 1e-9);
+      assert.equal(ends.filter((t) => t.size >= 1.6 * f - 0.5).length, 2, `${w}: two large readings`);
+      for (const t of ends) assert.ok(t.x + cw(t.s, t.size, true) <= w + 0.5 && t.y - 0.78 * t.size >= -0.5 && t.y <= frame.h + 0.5, `${w}: "${t.s}" inside`);
+      const rows = ends.map((t) => [t.y - 0.72 * t.size, t.y] as const).sort((a, b) => a[0] - b[0]);
+      rows.slice(1).forEach(([a], i) => assert.ok(a >= rows[i]![1] - 0.5, `${w}: the readings and names do not meet`));
+      assert.ok(!frame.shapes.some((x) => x.k === 'rect' && x.w === w), `${w}: no panel`);
+    }
+  });
+});
+
+test('on screen "Fasting" stands left of the meal\'s line, where the fasting minutes have the room', async () => {
+  const ser = flowTimeSeries(await trailOf('healthy', 'cirr-decomp', ['pv', 'pvFlow']), 'meal')!;
+  for (const [w, d, cap] of [[396, 'phone-portrait', 144], [440, 'desktop', 0]] as const) {
+    const c = ctxOf('light', w, d), f = c.type.sm, { frame } = flowTimeFrame({ ser, clock: 'meal', keys: MEAL_LINES, cap } as never, ser.ax.end, c);
+    const word = frame.shapes.find((x): x is TextShape => x.k === 'text' && x.s === 'Fasting')!;
+    const meal = frame.shapes.find((x) => x.k === 'line' && x.x1 === x.x2 && !!x.pen.dash) as { x1: number };
+    assert.ok(word.x + cw('Fasting', f, true) / 2 <= meal.x1 - 4 && word.x - cw('Fasting', f, true) / 2 >= -0.5, `${w}: ${word.x} against the line at ${meal.x1}`);
+  }
+});
+

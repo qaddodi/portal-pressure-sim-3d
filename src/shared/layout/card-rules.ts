@@ -194,10 +194,10 @@ export const shufTop = (H: number, h: number, edge: number = SHUF.edge, k = 1) =
 /** The wallet's search order (presenter-ladders.js): the first three widths in each of the two tighter rooms, every width in the last. A slide takes the first step where the words alone and the data card fit. */
 export const WALLET_STEPS: ReadonlyArray<{ room: number; col: number }> = [0, 1, 2].flatMap((room) => Array.from({ length: room < 2 ? SHUF.colsUsual : SHUF.cols.length }, (_, col) => ({ room, col })));
 
-/** A card's inner padding (px): the --pz-cp on a floating card; a stacked card's words stand 13 px in, its data card 10 by 12. */
+/** A card's inner padding (px): the --pz-cp on a floating card; a stacked card's words stand 16 px in, its data card 10 by 12. */
 export function cardPad(vw: number, vh: number): { x: number; y: number } {
   const layout = layoutOf(vw, vh);
-  if (layout === 'stack' || layout === 'tab') return { x: 14, y: 12 };
+  if (layout === 'stack' || layout === 'tab') return { x: 16, y: 12 };
   const p = Math.round(padding(vw, vh, layout));
   return { x: p, y: p };
 }

@@ -4,7 +4,7 @@
 // buttons, a procedure's rail, an equation) stands in `rows`, a height the caller hands in (scripts/card-drift-probe.mjs records them per screen).
 // The model is judged against the page by scripts/card-drift.mjs (every paragraph and every card of every talk, on four screens) and tests/words-model.test.ts (a recorded sample).
 import { breakLines, type Face, type Run } from './measure.ts';
-import { typeFor, type Viewport } from '../../src/ui/layout/device.ts';
+import { typeFor, type Viewport, SLIDE_TYPE } from '../../src/ui/layout/device.ts';
 import { layoutOf, cardPad, pzh, clamp } from '../../src/ui/layout/card-rules.ts';
 import { widthOf, pillRoom, credRow } from '../../src/ui/layout/plan.ts';
 import { rolePx } from '../../src/shared/type-roles.ts';
@@ -45,14 +45,14 @@ export function wordsSheet(vp: Viewport): WordsSheet {
   const pad = cardPad(vp.w, vp.h);
   const cw = widthOf(vp, false, 0) - 2 * pad.x - 2;
   // (a stacked card's caveat and source: max(--t-cap, 0.8 of the words); a floating card's: the small-caps role)
-  const smallPx = stacked ? Math.max(rolePx('cap', Math.min(vp.w, vp.h)), t.body * 0.8) : t.kicker;
+  const smallPx = stacked ? Math.max(rolePx('cap', Math.min(vp.w, vp.h)), (t.body / SLIDE_TYPE.stackedBody) * 0.8) : t.kicker;
   const tabH = stacked ? 12 * 1.85 : pad.y * 0.72;
   return {
     cw,
     title: { family: 'display', weight: 540, size: t.slideTitle, ls: LETTER_TIGHT * t.slideTitle, lh: t.slideTitle * t.slideTitleLead, pb: t.slideTitle * (stacked ? 0.22 : 0.3) + 2 },
     line: { family: 'ui', weight: 400, size: t.body, lh: t.body * t.bodyLead },
     small: { family: 'ui', weight: 400, size: smallPx, lh: smallPx * 1.4, caveatMt: smallPx * 0.5, citeMt: smallPx * 0.4 },
-    gap: stacked ? 6 : clamp(2.3 * pzh(vp.w, vp.h), 10, 30),
+    gap: stacked ? 8 : clamp(2.3 * pzh(vp.w, vp.h), 10, 30),
     padT: pad.y,
     padB: stacked ? pillRoom() + credRow(vp) : pad.y,
     tabGap: tabH / 2,
