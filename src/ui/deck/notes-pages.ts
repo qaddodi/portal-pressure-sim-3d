@@ -188,9 +188,9 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   if (o.search) {
     o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
     o.small = shrunk(figWidths(host), o.search.base);
-    // (the first laying is the app's own: its figures are the sizes the search is held to)
-    o.search.base ??= figWidths(host);
   }
+  // (the app's own laying, asked for the sizes its figures print at)
+  if (o.figs === null) { o.figs = figWidths(host); o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []); }
   probe.remove();
   return host;
 }
@@ -607,6 +607,9 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
     // (a sheet the record does not know: the talk is laid as before, unless the time for that is gone, and a slow phone keeps this laying)
     if (!kept.of.missed || (o.watch?.spare && !o.watch.spare())) return stand(full, kept.host, o);
   }
+  // (the recorder's search starts beside the app's own laying: a layout to beat, and the figure sizes it is held to)
+  const app = search ? yield* ownLaying(doc, master.cloneNode(true) as HTMLElement, o) : undefined;
+  if (search && app) search.base = app.figs!;
   const memo: Memo | undefined = search ? new Map() : undefined;
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
   const o1: SheetsOf = { ...o, rule, memo };
@@ -652,6 +655,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const states: Laying[] = [{ host: search ? null : host, of: won }];
   const sigOf = (x: SheetsOf): string => `${(x.blanks ?? []).join()}:${(x.fill ?? 1).toFixed(2)}:${search ? JSON.stringify(x.holes) : ''}`;
   const seenStates = new Set<string>([sigOf(won)]), lays0 = search?.lays ?? REPAIR_LAYS, nAlts = search?.alts ?? REPAIR_ALTS, back = search?.back ?? REPAIR_BACK;
+  if (app) states.push({ host: null, of: app });
   const again0: Memo | undefined = own();
   for (let repairs = 0; repairs < lays0; ) {
     // (the best laying not yet taken apart, its first page over the limit: each sheet from there back is laid in the versions that left another page after it)
@@ -684,16 +688,17 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
       }
     }
   }
-  if (search) return stand(full, yield* replayed(doc, master, o, search, states.map((x) => x.of), plain), o);
+  if (search) return stand(full, yield* replayed(doc, master, o, search, states.map((x) => x.of), (x) => x !== app && plain), o);
   const best = states.reduce((a, b) => (costOf(b.of) < costOf(a.of) - 1e-9 ? b : a));
   return stand(full, best.host!, o);
 }
 
 /** The recorder's pick: the cheapest of its best layings as the app will lay them, each replayed from its own record until every sheet is known (a version tried before can leave
  *  a figure's width behind, so a replay may differ from the search). */
-function* replayed(doc: Document, master: HTMLElement, o: SheetsOf, search: Search, states: SheetsOf[], flat: boolean): Generator<void, HTMLElement> {
+function* replayed(doc: Document, master: HTMLElement, o: SheetsOf, search: Search, states: SheetsOf[], flatOf: (x: SheetsOf) => boolean): Generator<void, HTMLElement> {
   let best: { host: HTMLElement; cost: number } | null = null;
   for (const x of states.slice().sort((a, b) => search.cost(a) - search.cost(b)).slice(0, REPLAY_TOP)) {
+    const flat = flatOf(x);
     let recipe = recipeFrom(x.rule!, flat, x.plan ?? []);
     for (let i = 0; i < 3; i++) {
       const { host, of } = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, o, recipe);
@@ -716,6 +721,15 @@ function* layRecipe(doc: Document, src: HTMLElement, o: SheetsOf, recipe: Recipe
   o.watch?.laying?.(0, 'first');
   const host = yield* lay(doc, src, band, units, 2, of, colophon);
   return { host, of };
+}
+
+/** The talk laid with no search, its figures' widths and blanks read. */
+function* ownLaying(doc: Document, src: HTMLElement, o: SheetsOf): Generator<void, SheetsOf> {
+  const { band, units, colophon } = unitsOf(src), of: SheetsOf = { ...o, search: undefined, figs: null, rule: { twoLine: true, fired: 0, score: 0 } };
+  setTitleStep(src, o.box);
+  o.watch?.laying?.(0, 'first');
+  yield* lay(doc, src, band, units, 2, of, colophon);
+  return of;
 }
 
 /** The laid sheets put into the page. */
