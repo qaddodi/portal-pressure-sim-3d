@@ -81,7 +81,7 @@ export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start',
   useLayoutEffect(() => {
     const el = ref.current;
     if (!shown || !el) return;
-    if (sheet) { el.style.translate = ''; el.style.maxHeight = ''; markOverScreen(el, true); return; }
+    if (sheet) { el.style.translate = ''; el.style.maxHeight = ''; return; }
     const put = () => {
       const first = useShell.getState().openedFrom;
       const a = anchorFor(from, first);
@@ -98,6 +98,7 @@ export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start',
     addEventListener('resize', put); vv?.addEventListener('resize', put); vv?.addEventListener('scroll', put);
     return () => { removeEventListener('resize', put); vv?.removeEventListener('resize', put); vv?.removeEventListener('scroll', put); };
   }, [shown, sheet, from, wanted, side, atKey]);
+  useLayoutEffect(() => { if (shown && sheet && ref.current) markOverScreen(ref.current, true); }, [shown, sheet]);
   // a sheet follows a pull down and closes past a short one (util.js swipeSheet); it is in the page only while shown, and the hook wires whichever element is there
   useSheetSwipe(ref, close, () => sheet, shown);
   useMenuFocus(ref, open);
