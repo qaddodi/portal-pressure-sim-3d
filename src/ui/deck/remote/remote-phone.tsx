@@ -28,19 +28,22 @@ interface Shown {
   list: { name: string; items: SlideName[] } | null;
   /** the picture on show and the one it fades in over */
   pics: { id: number; src: string }[];
+  /** each slide's last picture, by its place in the list */
+  thumbs: Readonly<Record<number, string>>;
 }
-const useShown = create<Shown>(() => ({ state: 'connecting', talk: null, at: 0, ended: false, list: null, pics: [] }));
+const useShown = create<Shown>(() => ({ state: 'connecting', talk: null, at: 0, ended: false, list: null, pics: [], thumbs: {} }));
 
 let pictureId = 0;
 const join = joiner();
 export function take(m: MacMsg): void {
   if (m.t === 'talk') useShown.setState({ talk: m.s, at: clock.now(), ended: false });
-  else if (m.t === 'list') useShown.setState({ list: { name: m.name, items: m.items } });
+  else if (m.t === 'list') useShown.setState((s) => ({ list: { name: m.name, items: m.items }, ...(s.list?.name === m.name ? {} : { thumbs: {} }) }));
   else if (m.t === 'end') useShown.setState({ ended: true });
   else if (m.t === 'pic') {
     const data = join(m);
     if (!data) return;
-    const id = ++pictureId, src = `data:image/jpeg;base64,${data}`;
+    const id = ++pictureId, src = `data:image/jpeg;base64,${data}`, at = m.at;
+    if (at !== undefined) useShown.setState((s) => ({ thumbs: { ...s.thumbs, [at]: src } }));
     // (shown once it is decoded, so it never paints in bands)
     const ready = new Image();
     ready.src = src;
@@ -115,7 +118,7 @@ function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; bla
 }
 
 function Slides({ open, here, close, go }: { open: boolean; here: number; close(): void; go(i: number): void }) {
-  const list = useShown((s) => s.list);
+  const list = useShown((s) => s.list), thumbs = useShown((s) => s.thumbs);
   const groups = jumpGroups((list?.items ?? []).map((x) => ({ kicker: x.kicker })));
   return (
     <Sheet open={open} label="Slides" title={list?.name ?? 'Slides'} close={close}>
@@ -123,8 +126,8 @@ function Slides({ open, here, close, go }: { open: boolean; here: number; close(
         <section key={g.items[0]}>
           {g.k ? <h3>{g.k}</h3> : null}
           {g.items.map((i) => (
-            <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
-              onClick={() => { go(i); close(); }} />
+            <Row key={i} className="rm-slide" lead={<span className="rm-thumb">{thumbs[i] ? <img src={thumbs[i]} alt="" /> : null}<span className="rm-num">{i + 1}</span></span>}
+              name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }} onClick={() => { go(i); close(); }} />
           ))}
         </section>
       ))}

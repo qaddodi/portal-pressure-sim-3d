@@ -94,7 +94,7 @@ export interface SlideName { title: string; kicker: string }
 export type MacMsg =
   | { t: 'talk'; s: TalkState }
   | { t: 'list'; name: string; items: SlideName[] }
-  | { t: 'pic'; id: number; i: number; n: number; d: string }
+  | { t: 'pic'; id: number; i: number; n: number; d: string; at?: number }
   | { t: 'hello'; proof: string }
   | { t: 'busy' | 'old' | 'end' | 'ping' };
 
@@ -116,15 +116,15 @@ export function macMsg(m: unknown): MacMsg | null {
     const ok = str(o.name) && Array.isArray(o.items) && o.items.every((x: SlideName) => !!x && str(x.title) && str(x.kicker));
     return ok ? { t: 'list', name: o.name as string, items: o.items as SlideName[] } : null;
   }
-  if (o.t === 'pic') return int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d) ? { t: 'pic', id: o.id, i: o.i, n: o.n, d: o.d } : null;
+  if (o.t === 'pic') return int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d) ? { t: 'pic', id: o.id, i: o.i, n: o.n, d: o.d, ...(int(o.at) ? { at: o.at } : {}) } : null;
   return null;
 }
 
-/** A picture cut into messages small enough for every browser's data channel. */
+/** A picture cut into messages small enough for every browser's data channel. `at`: the slide it shows, when it surely shows one. */
 export const PIECE = 15000;
-export function pieces(id: number, data: string): MacMsg[] {
+export function pieces(id: number, data: string, at?: number): MacMsg[] {
   const n = Math.max(1, Math.ceil(data.length / PIECE));
-  return Array.from({ length: n }, (_, i): MacMsg => ({ t: 'pic', id, i, n, d: data.slice(i * PIECE, (i + 1) * PIECE) }));
+  return Array.from({ length: n }, (_, i): MacMsg => ({ t: 'pic', id, i, n, d: data.slice(i * PIECE, (i + 1) * PIECE), ...(at === undefined ? {} : { at }) }));
 }
 /** Puts the pieces back together (they arrive in order, on the ordered channel); a newer picture drops an unfinished one. */
 export function joiner(): (m: Extract<MacMsg, { t: 'pic' }>) => string | null {

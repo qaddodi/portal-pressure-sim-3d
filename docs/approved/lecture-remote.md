@@ -18,6 +18,8 @@ test `tests/remote-lecture.test.ts`.
   a procedure says what its card's round button says (Play, Next step, Replay).
 - **Read a graph:** tap a graph's card to enlarge it, then hold and slide along it: a hairline, a dot on each line and the values, large, over the plot. Line graphs over
   time only (the time-lapse graphs and the procedure graph); on anything else the held finger points as before.
+- **Jump to a slide:** "Slides" lists every slide with the last picture the big screen showed of it, for questions at the end. A slide not yet on screen has only its
+  number and title (nothing is drawn ahead or downloaded for it).
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
 

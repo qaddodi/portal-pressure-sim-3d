@@ -94,13 +94,15 @@ export function hostRemote(): void {
   async function snap(): Promise<void> {
     busy = true; shot = clock.now();
     try {
+      // (the phone keeps the picture for its list of slides, so it is named for a slide only if the talk stood on it from the draw to here)
+      const stood = at;
       const d = await drawScreen(new Date(), { live: PICTURE_W });
       if (!d) return;
       const jpg = (await pictureEncoder.encode(d.canvas, 'image/jpeg', QUALITY).bytes) ?? (await pageEncode(d.canvas, 'image/jpeg', QUALITY));
       if (!jpg) return;
       let bin = '';
       for (let i = 0; i < jpg.length; i += 32768) bin += String.fromCharCode(...jpg.subarray(i, i + 32768));
-      for (const m of pieces(++picture, btoa(bin))) send(m);
+      for (const m of pieces(++picture, btoa(bin), stood === at && talk ? talk.stop : undefined)) send(m);
     } catch (e) { console.warn('[remote] the picture could not be made', e); } finally { busy = false; }
   }
   /** A picture when the screen has come to rest after a change, now and then while it keeps moving, never while a finger points. */

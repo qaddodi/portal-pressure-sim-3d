@@ -47,5 +47,10 @@
 .rm-list h3 { font-size: var(--t-lab); font-weight: 600; color: var(--text-3); padding: 12px 8px 4px; }
 .rm .rm-slide { min-height: var(--hit); font-size: var(--t-val); }
 .rm-num { color: var(--text-3); font-variant-numeric: tabular-nums; font-size: var(--t-name); }
+/* Each slide by its last picture, the number on it; a slide not yet on screen has its number alone. */
+.rm .rw.rm-slide { grid-template-columns: 96px 1fr auto; }
+.rm-thumb { position: relative; display: grid; place-items: center; width: 96px; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-inner); background: rgb(var(--black-rgb) / .3); }
+.rm-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+.rm-thumb img + .rm-num { position: absolute; left: var(--sp-1); bottom: var(--sp-1); padding: 0 var(--sp-1); border-radius: var(--r-inner); background: var(--surface); }
 @keyframes rm-in { from { opacity: 0; } to { opacity: 1; } }
 }

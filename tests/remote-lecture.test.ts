@@ -204,3 +204,10 @@ test('a finger on a line chart reads each line at that day, and never past the h
   assert.equal(whole(5000).dots.length, 2);
   assert.equal(readAt(flowTimeFrame({ ser, clock: 'days', keys: ['pv', 'ppg'] }, 40, ctxOf('light', 500)).frame.read!, 5000).head, 'Day 40');
 });
+
+test('a picture says which slide it shows, so the list of slides can keep it', () => {
+  const [one] = pieces(3, 'abc', 4);
+  assert.equal((macMsg(one) as { at?: number }).at, 4);
+  assert.equal((macMsg(pieces(3, 'abc')[0]) as { at?: number }).at, undefined);
+  assert.equal((macMsg({ ...one, at: -1 }) as { at?: number }).at, undefined);
+});
