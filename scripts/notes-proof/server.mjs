@@ -47,7 +47,8 @@ export async function startServer({ port = 5213, figureMs = 0 } = {}) {
       return { code: out, map: null };
     },
   };
-  const server = await createServer({ root: REPO, logLevel: 'error', plugins: [proof], server: { port, host: '127.0.0.1', strictPort: true, hmr: false } });
+  // (each port its own prebuilt packages: two runs at once swapped React under each other, and the charts of one printed blank, 22 Dec)
+  const server = await createServer({ root: REPO, cacheDir: resolve(REPO, `node_modules/.vite-proof-${port}`), logLevel: 'error', plugins: [proof], server: { port, host: '127.0.0.1', strictPort: true, hmr: false } });
   await server.listen();
   return { server, base: `http://127.0.0.1:${port}/`, close: () => server.close() };
 }
