@@ -21,7 +21,7 @@ export function ErrorNote() {
   };
   return (
     <div ref={box} className="sh-glnote sh-errnote" data-glass role="status" aria-live="polite"
-      aria-hidden={!broken} inert={!broken} style={{ opacity: broken ? 1 : 0, pointerEvents: broken ? 'auto' : 'none' }}>
+      data-unseen={!broken || undefined} aria-hidden={!broken} inert={!broken} style={{ opacity: broken ? 1 : 0, pointerEvents: broken ? 'auto' : 'none' }}>
       <span>{ERROR_NOTE.text}</span>
       <Button kind="text" onClick={() => { void reloadKeepingState(); }}>{ERROR_NOTE.reload}</Button>
       <Button kind="text" quiet onClick={copyDetails}>{copied === 'details' ? ERROR_NOTE.copied : ERROR_NOTE.copy}</Button>
