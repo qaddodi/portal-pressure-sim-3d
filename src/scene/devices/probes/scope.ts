@@ -293,8 +293,7 @@ export class EndoScope {
   private readonly bufs: TubeBuf[] = [];
   /** how far down its way the tip is, figure units; the bend's turn (0 straight to 1 aimed), the sector's, the needle's, each eased */
   d = 0; aim = 0; fan = 0; needle = 0; opacity = 1;
-  private way = scopeWay();
-  private readonly eusWay = this.way; private readonly glueWay = glueScopeWay(); private readonly retroWay = retroScopeWay();
+  private way = scopeWay(); private readonly eusWay = this.way; private readonly glueWay = glueScopeWay(); private readonly retroWay = retroScopeWay();
   /** The bending section's angulation on the retroflexed way (0 straight, 1 fully turned back on itself: retro.ts), eased; and the pose it lays (kept: no allocation in a frame). */
   retro = 0;
   private readonly rpose: RetroPose = { shaftEnd: 0, phi: 0, tipFrom: [0, 0], end: [0, 0], a1: [0, 0], heading: 0 };
@@ -340,9 +339,7 @@ export class EndoScope {
   private spd = 0;
   private readonly g = newTip() as { c1: P2; c2: P2; a1: P2; side: P2; exit: P2; nd: P2; p2: P2; end: P2; p0: P2; len: number; phi: number; d0: number; bend: number };
   private readonly v = new Vector3(); private readonly w = new Vector3(); private readonly dv = new Vector3();
-  private mode: ScopeMode = 'scope';
-  private station: 'pv' | 'hv' = 'pv';
-  private dirty = true;
+  private mode: ScopeMode = 'scope'; private station: 'pv' | 'hv' = 'pv'; private dirty = true;
   /** the bending section is laid (turning, or straight behind the rigid tip) */
   private bendOn = false;
   /** The tube's runs of rings, for the room the labels keep clear of (cover.ts ringsClaims): shaft, bending section and rigid tip in order; null while the scope is not out. */
@@ -452,6 +449,11 @@ export class EndoScope {
   }
 
   /** Lays the scope for the tip at `this.d`: the shaft along the way to where its bend starts, the bending section, the rigid tip with its lens, the needle and its sector. */
+  /** The shaft on a way, written for another way or a newly placed organ only (it lies on the way: a travelling scope shows more or less of one mesh), and once ahead (layer.ts prepareJobs). */
+  layShaft(way: ScopeWay = this.way): void {
+    const pk = (wayReady() ? 1 : 0) + (esoCentre() ? 2 : 0), laid = this.shaftOf === way && this.shaftAt === pk; this.shaftOf = way; this.shaftAt = pk;
+    if (!laid) { way.pts.forEach((p, i) => { const r = this.shaft.rings[i]!; at3(p, r.c); dir3(way.at(way, way.cum[i]!).t, r.t); }); this.shaft.commit(); }
+  }
   private lay(): void {
     // (the placed shift is known once the organ file is in: the targets' places on the way's plane are worked out again then)
     if (!this.placedAimed && shiftFn) { this.placedAimed = true; this.setTargets(); if (this.mode === 'glue') this.setGlueTarget(); }
@@ -481,9 +483,7 @@ export class EndoScope {
     //  length, the extra lies straight along the way before the turn, so the tip, the port and the needle's aim stay exactly as they were.)
     const extra = Math.max(0, Math.min(BEND_LEN - bendLen, shaftEnd)), turnLen = straight ? 0 : bendLen;
     shaftEnd -= extra; bendLen += extra;
-    // the shaft: the way's rings, written for another way or a newly placed organ only (it lies on the way: a travelling scope shows more or less of one mesh; every frame it was most of a lay)
-    const pk = (wayReady() ? 1 : 0) + (esoCentre() ? 2 : 0), laid = this.shaftOf === way && this.shaftAt === pk; this.shaftOf = way; this.shaftAt = pk;
-    if (!laid) { way.pts.forEach((p, i) => { const r = this.shaft.rings[i]!; at3(p, r.c); dir3(way.at(way, way.cum[i]!).t, r.t); }); this.shaft.commit(); }
+    this.layShaft(way);   // (the way's rings up to where the bend or the rigid tip begins; how many show is below)
     // the depth marks: thin white rings every MARK_UNITS back from the tip's end (so they travel with the tube), a heavier one every fifth; the way's length is uv.x over the shaft's rings
     const uvU = (way.pts.length - 1) / (way.total * (this.N - 1));
     // The shaft's top is the esophagus's top: nothing where the esophagus is gone, whole where it is whole, the same straight ramp (figure-frame.ts), so the two appear together (owner, 3 Dec 2026)
