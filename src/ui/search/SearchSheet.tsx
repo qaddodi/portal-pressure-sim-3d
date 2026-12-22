@@ -6,7 +6,8 @@ import { UI } from '../strings.generated.ts';
 import { useShell } from '../shell/store.ts';
 import { Icon } from '../shell/icons.tsx';
 import { startTalk } from '../shell/talk.ts';
-import { find, rowsOf, groupOf, GROUP_NAME, type Row, type Hit, type Command } from './match.ts';
+import { find, rowsOf, groupOf, telling, GROUP_NAME, type Row, type Hit, type Command } from './match.ts';
+import type { SlideIndex } from './rank.ts';
 import { said } from './say.ts';
 import { buildCommands } from './commands.ts';
 import { readMetric } from '../tests/dock/layout-snap.ts';
@@ -30,6 +31,9 @@ type Slides = readonly (readonly [string, string, string, string])[];
 let slidesIn: Slides | null = null;
 /** The slide titles are their own chunk, read when Search first opens (the list shows the rest meanwhile). */
 const loadSlides = (): Promise<Slides> => import('./slides.generated.ts').then((m) => (slidesIn = m.SLIDES));
+let indexIn: SlideIndex | null = null;
+/** Every slide's words, made with the build (scripts/search-index.mjs), its own chunk too: until it is in, slides are found by their titles. */
+const loadIndex = (): Promise<SlideIndex> => import('virtual:search-index').then((m) => (indexIn = m.default));
 
 const talkOf = (c: Command): { short: string; slides: number; minutes: number; summary: string; level: string } | undefined => {
   const id = (c as Command & { deck?: string }).deck;
@@ -48,11 +52,13 @@ export function SearchSheet() {
   const [at, setAt] = useState(0);
   const [more, setMore] = useState<ReadonlySet<string>>(new Set());
   const [slides, setSlides] = useState<Slides>(slidesIn ?? []);
+  const [index, setIndex] = useState<SlideIndex | null>(indexIn);
   const input = useRef<HTMLInputElement>(null), listEl = useRef<HTMLDivElement>(null), hl = useRef<HTMLDivElement>(null), rowEls = useRef<(HTMLButtonElement | null)[]>([]),
     pt = useRef<[number, number]>([-1, -1]);   // (pt: a list scrolling under a still pointer sends a move at the same spot: the keyboard keeps the highlight)
   useEffect(() => { if (open && !slidesIn) void loadSlides().then(setSlides, () => undefined); }, [open]);
+  useEffect(() => { if (open && !indexIn) void loadIndex().then(setIndex, () => undefined); }, [open]);
   const cmds = useMemo(() => (open ? buildCommands(startTalk, slides) : []), [open, slides]);
-  const found = useMemo(() => find(cmds, q), [cmds, q]);
+  const found = useMemo(() => find(cmds, q, index), [cmds, q, index]);
   const P = open ? currentParams() : null;
   // The rows: an empty field offers what you ran last and what to try; a query, its best answer and the rest by kind; nothing found, what to try.
   const hits: Line[] = useMemo(() => {
@@ -148,7 +154,7 @@ export function SearchSheet() {
         <div ref={hl} className="pal-glide" aria-hidden="true" />
         {hits.length === 0 ? null : (<>
           {q.trim() && !found.hits.length ? <div className="pal-note"><b>Nothing matches “{q.trim()}”.</b>
-            {' '}Search looks at treatments, vessels, patients, talks, every slide title and the settings.</div> : null}
+            {' '}Search looks at treatments, vessels, patients, talks, every slide and the settings.</div> : null}
           {found.typo && q.trim() ? <div className="pal-note">No exact match for “{q.trim()}”. Showing the closest.</div> : null}
           {hits.map((r, i) => {
             const best = r.kind === 'hit' && r.best;
@@ -162,7 +168,7 @@ export function SearchSheet() {
                 onClick={() => run(i)}>
                 {best ? <span className="pal-k">{GROUP_NAME[groupOf(r.h.c)]}</span> : <span className="pal-g">{r.head ?? ''}</span>}
                 <span className="pal-t">{r.kind === 'more' ? moreWords(r.n, r.group) : r.kind === 'try' ? r.q
-                  : s && (best || r.kind === 'recent') ? s.say : <Marked text={r.h.c.title} words={found.parsed.words} />}</span>
+                  : s && (best || r.kind === 'recent') ? s.say : <Marked text={r.h.c.title} words={telling(found.parsed.words)} />}</span>
                 {best && !phone ? <kbd className="pal-enter">Enter</kbd> : null}
                 {r.kind === 'try' ? <span className="pal-m">{r.say}</span> : meta?.right ? <span className="pal-m">{meta.right}</span> : null}
                 {best && s!.sub ? <span className="pal-h">{s!.sub}</span> : meta?.under ? <span className="pal-h">{meta.under}</span> : null}
@@ -243,7 +249,7 @@ function Side({ r, cmds, q, setQ, sayOf }: SideProps) {
         <div className="pal-sk">Search reaches</div>
         <dl className="pal-kv">
           <dt>Treatments and changes</dt><dd>{n('Treat') + n('Change')}</dd><dt>Vessels and organs</dt><dd>{n('Go to')}</dd><dt>Patients</dt><dd>{n('Patient')}</dd>
-          <dt>Histories</dt><dd>{n('History')}</dd><dt>Talks</dt><dd>{n('Present')}</dd><dt>Slides, by their titles</dt><dd>{n('Slide')}</dd>
+          <dt>Histories</dt><dd>{n('History')}</dd><dt>Talks</dt><dd>{n('Present')}</dd><dt>Slides</dt><dd>{n('Slide')}</dd>
           <dt>Tests, views, time and settings</dt><dd>{n('Tests') + n('View') + n('Time') + n('App')}</dd>
         </dl>
         <p className="pal-sh">Type a number after a treatment for its size, or a time to move the clock. <kbd>↑</kbd> in an empty field brings back your last search.</p>
