@@ -122,7 +122,7 @@ function circuitAdapter(core: CaptionCore) {
 
     /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
-      const { vp, boxes } = useUi.getState();
+      const { vp } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const picked = usePick.getState().picked;
       const named = useLabels.getState().named;
