@@ -37,11 +37,19 @@ let prior: RenderStats | null = null;
 /** Start of the frame: three resets `info.render` on every `render()` call by default, and the scene draws several times a frame (the figure, the glow, the resolve), so the count is taken by hand over the whole frame instead. */
 let texAt = 0;
 export function frameBegin(info: InfoLike): void { info.autoReset = false; info.reset(); texAt = info.memory.textures; hook?.begin(); }
+/** Names the programs a frame drew for the first time, from three's own list (`info.programs`: each has the context's `program` and its material's `name`). */
+function nameDraws(made: FrameExtra['created'], programs: InfoLike['programs']): void {
+  if (!made?.drew) return;
+  const list = (programs ?? []) as readonly { program?: unknown; name?: string }[];
+  made.names = [...new Set(made.drew.map((p) => list.find((q) => q.program === p)?.name || 'unnamed'))];
+  delete made.drew;
+}
 /** End of the frame: keep what the whole frame drew, and how many textures it uploaded for the first time (?perf names them on a slow frame). */
 export function frameEnd(info: InfoLike): void {
   prior = latest;
   const extra = hook ? hook.end() : null;
   const uploads = sentNow.length ? { uploads: sentNow.sort((a, b) => b[0] - a[0]).slice(0, 8).map(([, w]) => w) } : {};
+  nameDraws(extra?.created, info.programs);
   latest = { ...readStats(info), newTextures: Math.max(0, info.memory.textures - texAt), ...uploads, ...extra };
   sentNow = [];
 }
