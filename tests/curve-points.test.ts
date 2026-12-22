@@ -87,3 +87,15 @@ test('the reading rules work out a crossing, a point and an end', () => {
   assert.equal(at([0, 10], [0, 10], 2.5), 2.5);
   assert.ok(says('15.5', 15.52, false) && !says('15.5', 19.1, true) && says('20', 21.2, true) && !says('8.5', 9.29, false));
 });
+
+// A change the words give in percent, or a model value a note types for the patient it describes, is read from the baked chart or the baked state (22 Dec 2026: the bleed talk's
+// "14% ... 6%" read 15% and 4% off its own chart, and the lymph note's "3.6" read 3.7 on its patient).
+test('a typed percent change or note value is what the baked chart or state gives', () => {
+  const slideOf = (deck: string, id: string) => decks.find((d) => d.id === deck)!.slides.find((s) => s.id === id) as unknown as { line: string; notes: string };
+  const bleed = chartOf('variceal-bleed', 'relation')!;
+  const pct = (name: string, from: number, to: number): number => Math.round((100 * (bleed.series.get(name)![to]! - bleed.series.get(name)![from]!)) / bleed.series.get(name)![from]!);
+  // (the ring is the fourth point, the patient before the bleed; the last point is three units more)
+  assert.match(slideOf('variceal-bleed', 'relation').line, new RegExp(`raise the portal pressure ${pct('pv', 3, 6)}% but the blood pressure only ${pct('map', 3, 6)}%`), 'the bleed talk says what three units do on its own chart');
+  const lymph = (bakedById('ascites')!.states[decks.find((d) => d.id === 'ascites')!.slides.findIndex((s) => s.id === 'where-fig')]!.fp as { hepLymph: number }).hepLymph;
+  assert.ok(slideOf('ascites', 'where-sin').notes.includes(`decompensated cirrhotic liver about ${lymph.toFixed(1)};`), `the lymph note gives the decompensated liver's ${lymph.toFixed(2)} mL/min`);
+});
