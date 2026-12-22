@@ -228,7 +228,10 @@ test('a figure\'s key: the lens\'s end numbers and colours, the unit once after 
   const k = figKeyHTML('pressure');
   assert.match(k, /^<p class="fig-key fig-scale" data-key="[^"]+"><span class="fk-legend">/);
   assert.match(k, /class="fk-bar" style="background: linear-gradient\(in oklab to right/);
-  assert.match(k, /30 mmHg<\/span>/, 'the unit stands once, after the top end');
+  // (the top end is the lens's own, never typed here: it went from 30 to "≥45" with the ramp's new stop, 20 Dec, audit F-6)
+  const top = keyModel('pressure', 'light')!.scale!.hi;
+  assert.ok(k.includes(`<span class="n">${top} mmHg</span></span></span></p>`), 'the unit stands after the top end, which closes the scale');
+  assert.equal(k.split('mmHg').length - 1, 1, 'the unit stands once');
   assert.ok(!k.includes('fk-name'), 'what the colours count is the legend\'s: the key carries no name');
   const o = figKeyHTML('origin');
   for (const w of ['Superior mesenteric', 'Inferior mesenteric', 'Splenic', 'Systemic', 'Hepatic artery']) assert.ok(o.includes(`</span>${w}</span>`), `${w}: a swatch in words, not SMV, IMV, SV`);
