@@ -9,7 +9,7 @@
 // measured four hidden twins of the key and let it shed its unit and name to fit, so key and labels changed. Pure: node judges it.
 import type { Viewport } from '../../shared/layout/device.ts';
 // lint-ok scene-imports-ui: the planner's pure screen geometry, as barOf
-import { barOf, wordsOnTop, cardColumn, sideBox, CARD_GAP, CRED_ROW, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
+import { barOf, wordsOnTop, cardColumn, sideBox, CARD_GAP, credTop, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
 import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/card-rules.ts';
 import { LABEL_NAMES } from './names.ts';
 import type { Box } from './geometry.ts';
@@ -155,7 +155,7 @@ export function keyWidthLimit(vp: Viewport, more = 0): number | null {
 
 /** Words on top: how low the key may stand, px: over the instrument card (its top, or the figure's room while it glides), and over the floating credit's row where no card is up. */
 export function keyFoot(vp: Viewport, top: number | null): number {
-  const low = vp.h - Math.max(vp.safe.bottom, 0) - CARD_GAP - CRED_ROW;
+  const low = credTop(vp);
   return Math.min(top ?? low, low);
 }
 

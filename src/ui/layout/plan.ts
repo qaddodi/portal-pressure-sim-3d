@@ -108,8 +108,10 @@ export const pillExtra = (vp: Pick<Viewport, 'w' | 'h'>, recording: boolean): nu
  *  the pill and the key stand this much higher, and the card's foot padding (deck-ui.css) is this much deeper. A short phone (600 px tall or less) has no room for the row: there the credit floats (shell/Credit.tsx). */
 export const CRED_ROW = 20;
 export const credRow = (vp: Viewport): number => ((layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab') && vp.h > 600 ? CRED_ROW : 0);   // (an upright iPad too: its floating credit hunted across vessels where a card reached its foot band, capture af1c51a0)
+/** An iPhone screen's own corner by its width, pt (`_displayCornerRadius`, github.com/kylebshr/ScreenCorners, screens.guide): 62 on the 402, 420 and 440 wide screens. */
+const screenCorner = (w: number): number => (w === 402 || w === 420 || w >= 440 ? 62 : w <= 376 ? 44 : w <= 390 ? 47 : 55);
 /** The corner radius of an iPhone's own screen (a phone whose page reaches the home-bar inset has rounded corners; the older models, whose page has no bottom inset, are square). */
-export const screenRadius = (vp: Viewport): number => (layoutOf(vp.w, vp.h) === 'stack' && vp.safe.bottom > 0 ? (vp.w <= 376 ? 44 : vp.w <= 390 ? 47 : 55) : 0);
+export const screenRadius = (vp: Viewport): number => (layoutOf(vp.w, vp.h) === 'stack' && vp.safe.bottom > 0 ? screenCorner(vp.w) : 0);
 /** The gap an iPhone's bottom card keeps from the screen's edge on its three sides: its corners are the screen's own, inset by this (concentric). */
 export const CARD_INSET = 8;
 /** The bottom corners of the words card on a rounded iPhone: the screen's radius less the inset it keeps, so the card's corners and the screen's run parallel (null: the card's usual radius). */
@@ -120,6 +122,8 @@ export const wordsOnTop = (vp: Viewport): boolean => !!vp.wordsTop && !isSideway
 export const headFoot = (vp: Viewport): number => (wordsOnTop(vp) ? vp.safe.top + CARD_GAP : 0);
 /** The least top of a card that stands alone in the middle there: under the controls, which keep their place on every slide. */
 export const headClear = (vp: Viewport): number => (wordsOnTop(vp) ? barOf(vp).rect.y + BAR_H + PANEL_PILL_CLEAR : 0);
+/** Where the row of the credit that floats at a stacked screen's foot starts (words on top, no instrument card down there): the figure, its names and its key end above it. */
+export const credTop = (vp: Viewport): number => vp.h - Math.max(vp.safe.bottom, 0) - CARD_GAP - CRED_ROW;
 /** The room under a stacked screen's words card: its margin, and on an iPhone with rounded corners only that margin (the card reaches down to the corner, the home bar over it; the text keeps its own clear foot), else the safe area too. */
 export const footReserve = (vp: Viewport) => (screenRadius(vp) > 0 ? CARD_INSET : Math.max(vp.safe.bottom, 0) + 8);
 
@@ -414,7 +418,8 @@ export function planLayout(
     // (a closed data card: its GRIP px edge, at the top, or at the screen's foot under the pill; it stays up beyond it)
     if (data && docked) { strip = { id: data.id, slot: 'data', rect: { x, y: low ? vp.h - GRIP : dtop, w, h: GRIP } }; tucked = { x, y: dataY(dh), w, h: dh }; }
     if (words) placed.push({ id: words.id, slot: 'words', rect: { x, y: low ? htop : Math.round(bottom - wh2), w, h: wh2 } });
-    bounds = { x: safe.left, y: talkTop(vp), w: vp.w - safe.left - safe.right, h: bottom - talkTop(vp) };
+    // (with no card at the foot the credit floats there: a name placed on its row is hidden with its arrow, Circulation 6's central vein, 22 Dec)
+    bounds = { x: safe.left, y: talkTop(vp), w: vp.w - safe.left - safe.right, h: (low && !data ? credTop(vp) : bottom) - talkTop(vp) };
     // (where the card that holds the pill is not up, the pill stands on the figure: the camera's room keeps off it, review 3 Dec P-15)
     if (!words) extra.push(bar.rect);
   } else {
