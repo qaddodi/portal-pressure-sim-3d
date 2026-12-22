@@ -2,7 +2,8 @@
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { lapTimer } from '../any-moving.ts';
 import { gpuMark } from '../../clock/gpu-meter.ts';
-import { WebGLRenderer, type WebGLRenderTarget } from 'three';
+import { clock } from '../../clock/frame.ts';
+import { WebGLRenderer, type PerspectiveCamera, type WebGLRenderTarget } from 'three';
 import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { splitRegions, confine, type Region } from '../twin/region.ts';
 import { PASSES } from '../compositor.ts';
@@ -92,8 +93,9 @@ export const renderPart = scenePart<CelScene>()({
     }
     cam.layers.set(PASSES.organs.layer);
     lap('render: setup (dof, band, blur frame)');
-    // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved)
-    drawUnresolved(into, () => gl.render(this.scene, cam));
+    // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved; with only the flow marks moving it is not drawn again, organ-still.ts)
+    const still = !sp && !dof && !band && !og && !inspectEnd && this.organsStill();
+    this.organStill.draw(gl, into, still, () => this.organKey(cam), () => gl.render(this.scene, cam));
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gpuMark('organs pass');
     gl.autoClear = false;
@@ -126,6 +128,14 @@ export const renderPart = scenePart<CelScene>()({
     gl.autoClear = ac;
     cam.layers.mask = mask;
     inspectEnd?.();
+  },
+  /** Whether nothing the organ pass draws can have changed since the frame before: the body at rest, the frame asked for by ambient motion alone, and only the flow marks moved. */
+  organsStill(): boolean {
+    return this.figureView === 'body' && !this.inDive() && clock.figureAmbient && this.movingSystems.every((id) => id === 'flow');
+  },
+  /** What the organ pass's picture depends on beside the scene's own state: the camera, the ground it is cleared to, and the organ map it samples. */
+  organKey(cam: PerspectiveCamera): string {
+    return `${cam.matrixWorld.elements.join()} ${cam.projectionMatrix.elements.join()} ${this.clearColor().getHex()} ${this.organMap.stats.drawn}`;
   },
   /** The organ veil's two strengths now, each 0..1 of its maximum: the vessels' veil and the organs' show-through (render reads them; tests/dive-nothing-switches.test.ts steps them). */
   veilNow(dof = false): [number, number] {
@@ -171,7 +181,7 @@ export const renderPart = scenePart<CelScene>()({
     this.blood.chain.texture.dispose();
     for (const o of this.objects) o.dispose();
     (this.procs as typeof this.procs | undefined)?.dispose(); (this.probes as typeof this.probes | undefined)?.dispose();
-    this.organMap.dispose(); resetFocusReveal();   // (the veil's uniforms: only the scene whose map they read resets them, organ-map.ts dispose)
+    this.organStill.dispose(); this.organMap.dispose(); resetFocusReveal();   // (the veil's uniforms: only the scene whose map they read resets them, organ-map.ts dispose)
     (this.tubes as typeof this.tubes | undefined)?.dispose(); (this.resistors as typeof this.resistors | undefined)?.dispose(); this.post.dispose(); this.glowFx.dispose(); this.organGlowFx.dispose();
     // (what no part's own list named: parts/sweep.ts)
     sweepScene(this, held);

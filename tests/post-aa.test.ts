@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Vector2, type Material } from 'three';
+import { Vector2, WebGLRenderTarget, type Material } from 'three';
 import { PostAA, aaMode, canvasBuffers, AA_FS, COPY_FS, MSAA_SAMPLES, type AaRenderer } from '../src/scene/post-aa.ts';
 import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
 import { sceneSource } from './helpers/scene-source.ts';
@@ -161,4 +161,52 @@ test('resolveNow makes the one resolve of a target with samples (an empty scene,
   assert.deepEqual(seen, [{ objects: 0, samples: 4 }], 'one render of nothing, with the samples on, so three blits at its end');
   resolveNow(fake, new WebGLRenderTarget(4, 4, { samples: 0 }), cam); resolveNow(fake, null, cam);
   assert.equal(seen.length, 1, 'no samples, no target: no draw');
+});
+
+test('while only the flow marks move the organs are kept and laid back, not drawn; any other frame draws them and drops the picture (his iPhone ran hot, 22 Dec)', async () => {
+  const { OrganStill, KEEP_AFTER } = await import('../src/scene/organ-still.ts');
+  const log: string[] = [];
+  let target: unknown = null;
+  const into = new WebGLRenderTarget(8, 8, { samples: 4 });
+  const name = () => (target === into ? 'figure' : 'kept');
+  const gl = {
+    setRenderTarget: (t: unknown) => { target = t; },
+    render: (s: unknown) => { log.push(`${(s as { children: unknown[] }).children.length === 1 ? 'quad' : '?'} into ${name()}${into.samples ? ', resolved' : ''}`); },
+  };
+  const still = new OrganStill();
+  target = into;
+  let key = 'a';
+  const frame = (quiet: boolean): string[] => {
+    log.length = 0;
+    still.draw(gl, into, quiet, () => key, () => log.push(`organs${into.samples ? ', resolved' : ''}`));
+    assert.equal(into.samples, 4, 'the samples are put back'); assert.equal(target, into, 'and the target');
+    return [...log];
+  };
+  assert.equal(KEEP_AFTER, 2);
+  assert.deepEqual(frame(false), ['organs'], 'an ordinary frame: drawn as ever, no resolve');
+  assert.deepEqual(frame(true), ['organs'], 'the first still frame: not yet worth keeping');
+  assert.deepEqual(frame(true), ['organs, resolved', 'quad into kept, resolved', 'quad into figure'], 'kept, and laid as every later frame lays it');
+  assert.deepEqual(frame(true), ['quad into figure'], 'laid: no organ pass');
+  key = 'b';
+  assert.deepEqual(frame(true), ['organs, resolved', 'quad into kept, resolved', 'quad into figure'], 'the camera or the ground changed: kept again');
+  assert.deepEqual(frame(false), ['organs']);
+  assert.deepEqual(frame(true), ['organs'], 'and the old picture is not used after an ordinary frame');
+  assert.deepEqual(still.stats, { drawn: 6, laid: 1 });
+  still.dispose();
+});
+
+test('the organs are still only on the body at rest, asked by ambient motion alone, with only the flow marks moving', async () => {
+  const { CelScene } = await import('../src/scene/scene.ts');
+  const { clock } = await import('../src/clock/frame.ts');
+  const sc = new CelScene() as unknown as { figureView: string; organsStill(): boolean; moverIds: string[] };
+  const ambient = Object.getOwnPropertyDescriptor(clock, 'figureAmbient');
+  let quiet = true;
+  Object.defineProperty(clock, 'figureAmbient', { configurable: true, get: () => quiet });
+  try {
+    sc.moverIds.length = 0; sc.moverIds.push('flow');
+    assert.equal(sc.organsStill(), true);
+    sc.moverIds.push('disease'); assert.equal(sc.organsStill(), false, 'anything else moving may be in the organ pass');
+    sc.moverIds.length = 1; sc.figureView = 'lobule'; assert.equal(sc.organsStill(), false);
+    sc.figureView = 'body'; quiet = false; assert.equal(sc.organsStill(), false, 'an ordinary ask may have changed anything');
+  } finally { Object.defineProperty(clock, 'figureAmbient', ambient!); }
 });
