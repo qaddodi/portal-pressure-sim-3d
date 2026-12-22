@@ -79,8 +79,8 @@ test('every junction skin is a vessel at every screen: its lumen is there (no sk
   } finally { g.done(); }
 });
 
-// THE AZYGOS WELD (Mohammad, 21 Nov: "Azygos weld into SVC sucks"): the arch dived 45 degrees in depth onto the superior cava, so the depth rule held 9 % of the joint's pixels away from where the shape puts
-// its outline (ragged ink in the lumen); on one gentle slope it held 1 to 2 %. The skin that holds the azygos is `SVC` since 25 Nov (no more `SVC_E+SVC`): asked for by the old name, this checked nothing.
+// THE AZYGOS WELD (Mohammad, 21 Nov: "Azygos weld into SVC sucks"): a 45 degree dive in depth held 9 % of the joint's pixels off the shape's outline (ragged ink); one gentle slope held 1 to 2 %.
+// The skin that holds the azygos is `SVC` since 25 Nov (no more `SVC_E+SVC`): asked for by the old name, this checked nothing.
 test('the azygos weld into the superior cava keeps its outline where its shape puts it', () => {
   assert.equal(azygosWeld.length, SCREENS.length, 'the weld was judged on every screen (the run above reached it)');
   for (const w of azygosWeld) assert.ok(w.held <= HELD_MAX, `${w.screen}: the depth rule moves the outline of ${(100 * w.held).toFixed(1)} % of the azygos weld's pixels by more than a pixel`);
