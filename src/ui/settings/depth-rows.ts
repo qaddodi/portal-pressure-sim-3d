@@ -25,4 +25,4 @@ export const BUILD_PILL_ROW = {
 };
 
 /** Settings › Display, on a phone or a tablet (settings.ts wordsTop): which card of a talk's slide stands on top. */
-export const WORDS_TOP_ROW = { label: 'Teaching card on top', hint: 'In slides on iPhone and upright iPad. Swipe down to tuck the instrument card, up to bring it back', icon: 'layers' };
+export const WORDS_TOP_ROW = { label: 'Teaching card on top', hint: 'In slides on iPhone and upright iPad, with the bar at the top. Swipe down to tuck the instrument card, up to bring it back', icon: 'layers' };
