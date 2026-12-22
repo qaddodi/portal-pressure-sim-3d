@@ -81,12 +81,13 @@ function organArtPrograms(): Program[] {
   return out;
 }
 
-/** Every skin program a page can reach (skin-object.ts skinDefines): the three copies (front, solid, veil) x the inspector's VDBG hooks x each build-time diagnostic alone (`?joins=`: SKIN_DIAGNOSTICS). Generated, so a diagnostic added there is checked here. */
+/** Every skin program a page can reach (the three copies are one): the inspector's VDBG hooks x each diagnostic of skin-object.ts alone (SKIN_DIAGNOSTICS), generated so a new one is checked. */
 export function skinPrograms(): Program[] {
   const out: Program[] = [];
-  for (const copy of [0, 1, 2]) for (const vdbg of [false, true]) for (const diag of [null, ...SKIN_DIAGNOSTICS]) {
-    if (copy === 0 && !vdbg && diag === null) { out.push(lateMaterialProgram('skin', SKIN_VS, SKIN_FS)); continue; }   // (the plain front copy: no define at all)
-    out.push(lateMaterialProgram(`skin (copy ${copy}${vdbg ? ', VDBG' : ''}${diag ? `, ${diag}` : ''})`, SKIN_VS, SKIN_FS, { SKIN_COPY: copy, ...(vdbg ? { VDBG: 1 } : {}), ...(diag ? { [diag]: 1 } : {}) }));
+  for (const vdbg of [false, true]) for (const diag of [null, ...SKIN_DIAGNOSTICS]) {
+    if (!vdbg && diag === null) { out.push(lateMaterialProgram('skin', SKIN_VS, SKIN_FS)); continue; }   // (the plain skin: no define at all)
+    const words = [vdbg ? 'VDBG' : '', diag ?? ''].filter(Boolean).join(', ');
+    out.push(lateMaterialProgram(`skin (${words})`, SKIN_VS, SKIN_FS, { ...(vdbg ? { VDBG: 1 } : {}), ...(diag ? { [diag]: 1 } : {}) }));
   }
   return out;
 }

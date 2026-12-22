@@ -53,7 +53,7 @@ test('the key tells draw states apart and leaves equal ones equal', () => {
 test('a glow pass\'s meshes are warmed on their own layer into a mask-kind target, and its blur and lay quads into theirs (iPhone ?perf at a9c3f4bb, frame #2844: 415 ms at the first pick)', async () => {
   const { GlowFx } = await import('../src/scene/glow-fx.ts');
   const { GLOW_LAYER, ORGAN_GLOW_LAYER } = await import('../src/scene/glow.ts');
-  const { root, a, c } = rig();
+  const { root, a, b, c } = rig();
   a.layers.set(GLOW_LAYER); c.layers.set(ORGAN_GLOW_LAYER);
   const log: unknown[] = []; let current: unknown = 'canvas';
   const gl = { getRenderTarget: () => current, setRenderTarget: (t: unknown) => { current = t; }, render: (scene: Object3D) => { log.push((scene.children[0] as Mesh).material); } };
@@ -64,6 +64,15 @@ test('a glow pass\'s meshes are warmed on their own layer into a mask-kind targe
   const o = new PipelineWarmer(gl, new PerspectiveCamera(), ofx.maskTarget(), ORGAN_GLOW_LAYER);
   o.add(root);
   assert.equal(o.pending, 1, 'only the mesh on the organs\' glow layer');
+  b.layers.set(GLOW_LAYER);
+  const f = new PipelineWarmer(gl, new PerspectiveCamera(), 'figure');
+  f.add(root);
+  assert.equal(f.pending, 0, 'the figure never draws a mesh on a mask layer alone, so no pipeline is built for it in the figure\'s kind (iPhone ?perf at f34ae760: 158 and 201 ms)');
+  a.layers.enable(0);
+  const both = new PipelineWarmer(gl, new PerspectiveCamera(), 'figure');
+  both.add(root);
+  assert.equal(both.pending, 1, 'one that a figure pass draws too is still warmed there');
+  a.layers.set(GLOW_LAYER); b.layers.set(0);
   const mt = fx.maskTarget();
   assert.deepEqual([mt.width, mt.height, mt.depthBuffer, mt.stencilBuffer, mt.samples], [1, 1, false, false, 0], 'the mask is a byte target with no depth, stencil or samples, as the real one');
   // the quads: blur then lay, each into a target, the state put back

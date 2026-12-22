@@ -15,7 +15,7 @@ import type { MipLevel } from '../lobule/mip-chain.ts';
 import { organMapMaterial, organMapTargets } from '../organ-veil/organ-map.ts';
 import { targetTexture } from './target-texture.ts';
 import { ORGAN_VEIL } from '../organ-veil/config.ts';
-import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
+import { GLOW_LAYER, ORGAN_BACK_LAYER, ORGAN_GLOW_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
 export function setBlendState<T extends Material>(m: T, on: boolean): T {
@@ -304,13 +304,16 @@ export function pipelineKey(m: Mesh, material: Material = m.material as Material
     x.depthTest, x.depthWrite, x.depthFunc, x.colorWrite, x.stencilWrite, x.stencilFunc, x.stencilZPass, x.stencilFail, x.stencilZFail, x.stencilWriteMask, x.side,
     attrs, g.index ? 'indexed' : 'arrays'].join('|');
 }
+// (a mesh on a mask pass's layer alone is never drawn into the figure's target: a pipeline built for it there is a freeze for nothing, iPhone ?perf at f34ae760)
+const MASK_ONLY = (1 << GLOW_LAYER) | (1 << ORGAN_GLOW_LAYER);
+const inPass = (m: Mesh, layer: number | null): boolean => layer !== null ? m.layers.isEnabled(layer) : (m.layers.mask & MASK_ONLY) === 0 || (m.layers.mask & ~MASK_ONLY) !== 0;
 /** The meshes of `root` no frame has drawn (under a hidden object), one per pipeline key not seen yet; instanced, skinned and morphing meshes are left out (a stand-in would key another program). */
 export function hiddenPipelines(root: Object3D, seen: Set<string> = new Set(), layer: number | null = null, via: { every?: boolean; material?: Material } = {}): Mesh[] {
   const out: Mesh[] = [];
   const walk = (o: Object3D, shown: boolean): void => {
     const here = shown && o.visible, m = o as Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
     if (m.isMesh && (!here || via.every)
-      && (layer === null || m.layers.isEnabled(layer)) && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
+      && inPass(m, layer) && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
       && !Object.keys(m.geometry.morphAttributes ?? {}).length) {
       const k = pipelineKey(m, via.material);
       if (!seen.has(k)) { seen.add(k); out.push(m); }
