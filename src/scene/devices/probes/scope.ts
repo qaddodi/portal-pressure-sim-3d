@@ -318,7 +318,7 @@ export class EndoScope {
   private flashBuf!: TubeBuf; private flashPart!: ProbePart;
   /** where the needle is aimed, for both stations; and how far the aim has gone from the portal vein's to the hepatic vein's (0 to 1) */
   private readonly targets: [P2, P2] = [[0, 0], [0, 0]];
-  private placedAimed = false;
+  private placedAimed = false; private shaftOf: ScopeWay | null = null; private shaftAt = -1;
   tgt = 0;
   /** the hit's rings (0 none to 1) and the reading (0 none, 1 portal, 2 hepatic) the last drive gave */
   flash = 0; read = 0;
@@ -481,9 +481,9 @@ export class EndoScope {
     //  length, the extra lies straight along the way before the turn, so the tip, the port and the needle's aim stay exactly as they were.)
     const extra = Math.max(0, Math.min(BEND_LEN - bendLen, shaftEnd)), turnLen = straight ? 0 : bendLen;
     shaftEnd -= extra; bendLen += extra;
-    // the shaft: the way's rings up to where the bend (or the rigid tip) begins
-    way.pts.forEach((p, i) => { const r = this.shaft.rings[i]!; at3(p, r.c); const q = way.at(way, way.cum[i]!); dir3(q.t, r.t); });
-    this.shaft.commit();
+    // the shaft: the way's rings, written for another way or a newly placed organ only (it lies on the way: a travelling scope shows more or less of one mesh; every frame it was most of a lay)
+    const pk = (wayReady() ? 1 : 0) + (esoCentre() ? 2 : 0), laid = this.shaftOf === way && this.shaftAt === pk; this.shaftOf = way; this.shaftAt = pk;
+    if (!laid) { way.pts.forEach((p, i) => { const r = this.shaft.rings[i]!; at3(p, r.c); dir3(way.at(way, way.cum[i]!).t, r.t); }); this.shaft.commit(); }
     // the depth marks: thin white rings every MARK_UNITS back from the tip's end (so they travel with the tube), a heavier one every fifth; the way's length is uv.x over the shaft's rings
     const uvU = (way.pts.length - 1) / (way.total * (this.N - 1));
     // The shaft's top is the esophagus's top: nothing where the esophagus is gone, whole where it is whole, the same straight ramp (figure-frame.ts), so the two appear together (owner, 3 Dec 2026)

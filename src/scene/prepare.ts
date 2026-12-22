@@ -4,7 +4,8 @@
 // Every such cache says here how to fill it ahead; the quiet background fills them one a slice after the first picture (Stage.tsx), so the first ask finds it made. A cache that is asked for
 // before its turn is filled by the ask, as before, and its job then finds nothing to do. Nothing drawn changes: the same work, done earlier.
 
-interface Job { tag: string; run(): boolean | void }
+/** `run`: true while there is more of it, 'later' when it waits on something else (it goes to the back of the queue). */
+export interface Job { tag: string; run(): boolean | 'later' | void }
 const queue: Job[] = [];
 const named = new Set<string>();
 
@@ -13,7 +14,7 @@ const named = new Set<string>();
  * A step is held to about a millisecond or two (tests/first-open-spikes.test.ts fails a step over its budget): a cache that takes longer is made in steps, `run` returning true while
  * there is more (`stepsOf`), so the quiet slot can give the page its frames between them.
  */
-export function prepareAhead(tag: string, run: () => boolean | void): void {
+export function prepareAhead(tag: string, run: Job['run']): void {
   if (named.has(tag)) return;
   named.add(tag); queue.push({ tag, run });
 }
@@ -24,9 +25,10 @@ export function prepareStep(): boolean {
   const j = queue.shift();
   if (!j) return false;
   preparedLast = j.tag;
-  let more = false;
-  try { more = j.run() === true; } catch { /* (left to its own first ask, which says why) */ }
-  if (more) queue.unshift(j);
+  let more: boolean | 'later' | void = false;
+  try { more = j.run(); } catch { /* (left to its own first ask, which says why) */ }
+  if (more === true) queue.unshift(j);
+  else if (more === 'later') queue.push(j);
   return queue.length > 0;
 }
 /** A stepwise build as a job: each call takes one step of the generator (made at the first call); true while it has more. */

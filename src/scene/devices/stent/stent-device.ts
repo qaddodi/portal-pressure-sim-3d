@@ -11,7 +11,7 @@ import type { VesselObject } from '../../vessels/vessel-object.ts';
 import { UNITS_PER_SCENE } from '../../figure-frame.ts';
 import { DeviceObject } from '../device-object.ts';
 import { stentGraftEdge, stentGoldEdge, stentWireEdge } from './stent-look.ts';
-import { DEVICE_SIDES, WIRE_SIDES, mergeTubes, mergeTubesSteps } from '../tube-rings.ts';
+import { DEVICE_SIDES, STRUT_SIDES, WIRE_SIDES, mergeTubes, mergeTubesSteps } from '../tube-rings.ts';
 import { rawColor } from '../../materials/cel.ts';
 import { bareHalfWidths, STENT_CHAMPAGNE, STENT_GLASS, STENT_FRONT_ALPHA, STENT_GOLD_ALPHA, stentCircuitLook } from './stent-look.ts';
 import { buildStentSteps, RING_STEPS, WIRE_MAX_R, type StentPaths, type StentSpec } from './stent-build.ts';
@@ -31,7 +31,7 @@ const STENT_BUILD_MS = 3;
     radius behind the axis, the front wall a tube radius before it. */
 export const STENT_DEPTH_PUSH = 2.1;
 export const stentDepthPush = (R: number): number => STENT_DEPTH_PUSH * (R + 0.25 / UNITS_PER_SCENE);
-const WIRE_RADIAL = WIRE_SIDES, GRAFT_RADIAL = DEVICE_SIDES, GOLD_RADIAL = WIRE_SIDES;
+const WIRE_RADIAL = STRUT_SIDES, GRAFT_RADIAL = DEVICE_SIDES, GOLD_RADIAL = WIRE_SIDES;
 /** The device's own alpha for the graft: nearly clear (stent-mesh.js graftAlpha, 0.86 lit, a tenth of that in the shade; the tube is lit from every side, so the mean). */
 /** (The graft is white where the light falls, 0.86, and a tenth of that in the shade; here, lit from every side, a milky sleeve over the lumen: the cover reads as a cover.) */
 const GRAFT_ALPHA = 0.4;

@@ -211,6 +211,7 @@ export function createClock(env: Env) {
   const idleKind = new Uint8Array(RING);   // (1: a frame the clock paced itself, ambient only; 0: one at the display's rate, for ?perf's split)
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
   let ringAt = 0, drawn = 0, wokeAt = 0;
+  let framePaced = false;   // (the figure's frame being drawn waited for the clock's own pace: asked by ambient motion alone)
   let lastMs = 0, lastAmbient = false, lastFig = false;   // (the previous frame's work time, and whether it was an ambient-only frame: the next gap is then the clock's own choice)
   const slow: SlowFrame[] = [];
   let probe: (() => unknown) | null = null;   // (?perf and ?audit hand in a reader of the renderer's numbers: read only for a slow frame)
@@ -277,6 +278,7 @@ export function createClock(env: Env) {
     askedFull = false; nextFull = false;   // (this frame answers everything asked so far, of either kind)
     // (a figure frame: a live hold or an ask for the figure; an ask for the figure made while this frame runs adds to it, invalidate / hold below)
     const figFull = holds.size > domHolds.size || askedFigFull || nextFigFull, figAmb = askedFigAmb || nextFigAmb;
+    framePaced = !figFull;
     askedFigFull = false; nextFigFull = false; askedFigAmb = false; nextFigAmb = false; inFrame = true;
     // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
     // does not redraw the figure at the display's rate; skip mode draws every ask)
@@ -490,6 +492,7 @@ export function createClock(env: Env) {
     get figureFrame() { return frameFig; },
     /** The 3D is drawn this frame for the scene's own motion alone (ambient, or its `self` ask): no hold and no other asker changed it (scene/organ-still.ts). */
     get figureSceneOnly() { return frameFig && !frameOther; },
+    get pacedFrame() { return framePaced; },
     /** How many holds are live: a tween, a camera move, a gesture, a deck entry or an instrument asking for frames as long as it moves (not the one-frame invalidations of the ambient flow). 0 is "nothing is moving". */
     get held() { return holds.size; },
     /** How many MOTION holds are live (a tween, a camera move, a gesture, a card glide): `held` less the steady ones (`hold(tag, { steady: true })`: an instrument that runs). 0 is "nothing the eye follows is moving";

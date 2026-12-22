@@ -1,4 +1,4 @@
-> **Closed (27 Nov 2026).** The `?parity` scoreboard, its score and its matches list are gone. `src/parity/b*.ts` keep exporting `claims` (derived from the tables the UI renders from) and the tests that import them hold each named control, word and card to the screen; `parity/inventory.json` still feeds `strings.generated.ts`.
+> **Closed (27 Nov 2026).** The `?parity` scoreboard, its score and its matches list are gone. `src/parity/` and `parity/inventory.json` are gone too, and `src/ui/strings.generated.ts` is edited directly.
 
 # Parity plan: every feature, in 3D
 
