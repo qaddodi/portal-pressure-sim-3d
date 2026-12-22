@@ -36,8 +36,8 @@ async function search([id, figs, limit, lays, weight, margin, alts]) {
   // (the sheets with the largest holes are taken apart first)
   const spots = (o) => o.holes.map((hs, i) => i).filter((i) => o.holes[i].length)
     .sort((a, b) => (largest(o.holes[b]) > room.mm2) - (largest(o.holes[a]) > room.mm2) || o.holes[b].length * 1500 + largest(o.holes[b]) - o.holes[a].length * 1500 - largest(o.holes[a]));
-  // (the app's own laying, which the search starts beside, is given longer than the app gives it)
-  const t0 = performance.now(), own = { spare: () => performance.now() - t0 < 120000 };
+  // (the app's first laying, which the search starts beside: its figure sizes are the ones every version is held to)
+  const own = { spare: () => false };
   const s = { lays, weight, alts, back: 5, cost, spots, own };
   // (laid in turns, so the tab can throw away the layings it is done with: in one go a long search runs out of memory)
   let turn = performance.now();
