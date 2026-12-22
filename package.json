@@ -33,6 +33,7 @@
     "look:diff": "node scripts/look-diff.mjs",
     "spoiler-check": "node scripts/spoiler-check.mjs",
     "snapshot": "node scripts/snapshot.mjs",
+    "before-after": "node scripts/before-after/run.mjs",
     "snapshot:failures": "node scripts/snapshot-failures.mjs",
     "notes-pages": "node scripts/notes-pages.mjs"
   },
