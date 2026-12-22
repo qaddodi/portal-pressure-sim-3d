@@ -11,8 +11,8 @@ const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = 
 const SRC = walk('src').filter((p) => /\.(tsx?|js|css)$/.test(p));
 const read = (p: string) => readFileSync(p, 'utf8');
 
-test('the family is stroke paths on the 24 px grid, 1.8 wide', () => {
-  assert.equal(ICON_STROKE, 1.8);
+test('the family is stroke paths on the 24 px grid, 2.3 wide', () => {
+  assert.equal(ICON_STROKE, 2.3);
   for (const [n, d] of Object.entries(ICON_PATHS)) {
     assert.match(d, /^M[\d\s.,MmLlHhVvCcSsQqTtAaZz-]+$/, `${n} is a plain path`);
     const nums = (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
@@ -60,9 +60,12 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   assert.match(read('src/ui/action/cards.ts'), /short: 'FibroScan', icon: 'fibroscan'/);
 });
 
-test('one line weight: no bar, menu or card overrides the icon stroke; every icon rule reads --ic-stroke, which is the family\'s 1.8', () => {
+test('one line weight: no bar, menu or card overrides the icon stroke; every icon rule reads --ic-stroke, which is the family\'s 2.3', () => {
   const tokens = read('src/ui/styles/tokens.css');
   assert.match(tokens, new RegExp(`--ic-stroke: ${ICON_STROKE};`), '--ic-stroke is the family stroke');
+  const ctl = read('src/ui/styles/app-02-controls.css');
+  assert.ok(ctl.includes('.chev, .tb-menu-ic { --ic-stroke: var(--ic-stroke-mark); }'), 'a disclosure chevron and the menu lines stay light, and nothing else sets its own');
+  assert.equal(SRC.filter((p) => p.endsWith('.css')).map(read).join('\n').split(/--ic-stroke:\s/).length - 1, 2, 'the token and the marks rule only');
   assert.ok(!/--ic-w-[ms]\b/.test(SRC.filter((p) => p.endsWith('.css')).map(read).join('\n')), 'the old per-bar weights are gone');
   const icon = /\.ic\b|\.sh-ic\b|\.chev\b|-ic\b|\.um-(?:hi|check)\b|\.dop-vbtn svg|\.dk-settings svg|:is\(svg, \.ic\)/;
   const off: string[] = [];
@@ -79,7 +82,7 @@ test('one line weight: no bar, menu or card overrides the icon stroke; every ico
 });
 
 // Icon fixes sheet (owner's pick 3 Dec 2026, "Build all as shown"; docs/approved/icons.md "Icon fixes").
-test('icon sizes stand on the ladder: 16, 20 or 24 px (12 for ticks in dots), so the 1.8 grid stroke draws 1.2, 1.5 or 1.8 px', () => {
+test('icon sizes stand on the ladder: 16, 20 or 24 px (12 for ticks in dots), so the 2.3 grid stroke draws 1.5, 1.9 or 2.3 px', () => {
   const icon = /\.ic\b|\.sh-ic\b|-ic\b|\.sr-g\b|\.fr-chev\b|\.rec-mark\b|\.um-(?:hi|check|play)\b|svg\b/;
   const off: string[] = [];
   for (const p of SRC.filter((x) => x.endsWith('.css'))) {

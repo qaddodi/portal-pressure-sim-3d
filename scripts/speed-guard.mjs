@@ -10,7 +10,7 @@ import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { affectedBy, buildGraph } from './import-graph.mjs';
 import { bootBytes, readBudget } from './boot-bytes.mjs';
-import { listFiles, wireBytes } from './pwa.mjs';
+import { isFallback, listFiles, wireBytes } from './pwa.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -117,6 +117,9 @@ import { builtStylesheets, corpus, namer, prune } from './scripts/css-unused.mjs
 const used = namer(corpus());
 for (const f of builtStylesheets(process.argv[1])) writeFileSync(f, prune(readFileSync(f, 'utf8'), used).css);`;
 
+/** The whole app: what the worker holds. It never fetches the launch pictures ahead (one a device). */
+export const heldKb = (files, read) => Math.round(wireBytes(files.filter((f) => !isFallback(f)), read) / 1024);
+
 /** The site as the deploy makes it (without the chart numbers), measured on the wire.  @returns {Promise<Sized>} */
 async function size(tree, out) {
   const digest = (await node(tree, ['--input-type=module', '-e', "console.log((await import('./scripts/organs-digest.mjs')).organsDigest())"])).trim().split('\n').pop() ?? '';
@@ -129,7 +132,7 @@ async function size(tree, out) {
   await node(tree, ['scripts/hash-data.mjs', out]);
   await node(tree, ['scripts/pwa.mjs', out, 'speed']);
   const read = (f) => readFileSync(join(out, f)), files = listFiles(out);
-  return { bootKb: Math.round(bootBytes(files, read).total / 1024), totalKb: Math.round(wireBytes(files, read) / 1024) };
+  return { bootKb: Math.round(bootBytes(files, read).total / 1024), totalKb: heldKb(files, read) };
 }
 
 /** Both trees walked in one process, turn about (scripts/speed-walk.ts is this tree's, so both are asked the same).  @returns {Promise<Walked[]>} the two, in the order given */

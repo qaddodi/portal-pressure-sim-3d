@@ -53,7 +53,7 @@ test('wired: the stage is drawn at a larger size in the one task and put back; n
   assert.ok(!/preserveDrawingBuffer|requestAnimationFrame/.test(dom));
   const stage = readFileSync('src/scene/Stage.tsx', 'utf8');
   assert.match(stage, /if \(gl\.getPixelRatio\(\) !== s\) gl\.setPixelRatio\(s\);[\s\S]{0,80}cel\.render\(gl\);/);
-  assert.match(stage, /if \(!o\?\.keepSize\) \{ gl\.setPixelRatio\(rest\); heldRest = null; if \(o\?\.restore !== false\) cel\.render\(gl\);/, 'put back and drawn again in the same task: the screen never shows the other size');
+  assert.match(stage, /if \(!o\?\.keepSize && !o\?\.asIs\) \{ gl\.setPixelRatio\(rest\); heldRest = null; if \(o\?\.restore !== false\) cel\.render\(gl\);/, 'put back and drawn again in the same task: the screen never shows the other size');
 });
 
 test('a name set one letter a text is kept whole and slid onto the stage when the stage edge cuts it (TIPS Fig. 15 printed "IVER", 14 Dec)', () => {

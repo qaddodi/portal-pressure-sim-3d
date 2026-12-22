@@ -61,6 +61,8 @@ export interface DrawOpts {
   keepFigure?: boolean;
   /** the static renderer's pooled framebuffer: the page canvas for a picture of this pixel size, reused across a batch (default: a new canvas each time) */
   into?: (w: number, h: number) => HTMLCanvasElement;
+  /** a light picture this many px wide, made while the talk runs (the iPhone remote): the figure as it stands, no record and no link */
+  live?: number;
 }
 export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn | null> {
   const q0 = clock.nowReal();
@@ -69,16 +71,17 @@ export async function drawScreen(at: Date, opts: DrawOpts = {}): Promise<Drawn |
   const vp = { w: rb.width, h: rb.height };
   if (vp.w <= 0 || vp.h <= 0) return null;
   let link = '';
-  try { link = shareLinkNow(); } catch { link = location.href; }
+  if (!opts.live) { try { link = shareLinkNow(); } catch { link = location.href; } }
   const build = feedbackBuild(import.meta.env.VITE_RELEASE, import.meta.env.VITE_BUILD, import.meta.env.VITE_CHANNEL);
   const m0 = clock.nowReal();
-  const record = captureRecord({ at, build, screen: `${innerWidth}x${innerHeight} at ${devicePixelRatio}x`, link, state: await stateRecord() });
+  const record = captureRecord({ at, build, screen: `${innerWidth}x${innerHeight} at ${devicePixelRatio}x`, link, state: opts.live ? null : await stateRecord() });
   const m1 = clock.nowReal();
   // the figure at the device's pixel ratio, drawn now (before anything can clear its canvas), then the page over it
   let taken: ReturnType<typeof figureShot.take> = null;
-  try { taken = figureShot.take(captureScale(vp, want), { restore: !opts.keepFigure, timed: !!opts.timed, keepSize: !!opts.keepFigure, finish: !!opts.finish }); } catch { taken = null; }
+  const how = { restore: !opts.keepFigure, timed: !!opts.timed, keepSize: !!opts.keepFigure, finish: !!opts.finish, asIs: !!opts.live };
+  try { taken = figureShot.take(captureScale(vp, want), how); } catch { taken = null; }
   const m2 = clock.nowReal();
-  const s = taken ? taken.canvas.width / taken.css.w : captureScale(vp, want);
+  const s = opts.live ? Math.min(1, opts.live / vp.w) : taken ? taken.canvas.width / taken.css.w : captureScale(vp, want);
   const ow = Math.round(vp.w * s), oh = Math.round(vp.h * s);
   const out = opts.into ? opts.into(ow, oh) : Object.assign(document.createElement('canvas'), { width: ow, height: oh });
   const g = out.getContext('2d');

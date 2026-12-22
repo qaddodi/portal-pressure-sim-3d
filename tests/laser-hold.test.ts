@@ -82,3 +82,10 @@ test('the hold is not shortened by the audit\'s speed mode (afterReal is real ti
   r.touch('pointerdown'); r.advance(HOLD_MS / 10 + 5); assert.equal(r.laser.on, false, 'a scaled wait would have fired by now');
   r.advance(HOLD_MS); assert.equal(r.laser.on, true);
 });
+
+test('the iPhone remote\'s finger lights it at a place on the window, moves it, and `set(false)` puts it away', () => {
+  const r = rig();
+  r.laser.at(100, 200); assert.equal(r.laser.on, true); assert.equal(r.cursor(), 'none');
+  r.laser.at(120, 220); assert.equal(r.laser.on, true);
+  r.laser.set(false); assert.equal(r.laser.on, false); assert.equal(r.pending(), 0, 'no hold timer is involved');
+});

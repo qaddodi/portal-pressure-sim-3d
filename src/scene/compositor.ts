@@ -165,6 +165,8 @@ export const ORDER = {
   liverWeepTrail: 15.8, liverWeep: 15.85,
   /** The sinusoid's Kupffer cell and its nucleus (blended, writing depth), and its basement membrane / marks. */
   kupffer: 10, kupfferNucleus: 11, sinusoidFocus: 20, lobuleMark: 1,
+  /** The sinusoid's back layers, drawn after what hides them so each pixel is painted once: the lumen, the ones beyond, the ground. */
+  sinusoidBack: 0.01,
   // the vessels' pass (vessels/vessel-object.ts, skin-object.ts, suture.ts)
   vesselTube: 0, vesselVeil: 2, crossingShadow: 3, thread: 4,
   /** A pinned or picked thing's highlight and the map's dots. */

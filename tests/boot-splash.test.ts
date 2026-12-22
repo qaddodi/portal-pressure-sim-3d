@@ -20,7 +20,7 @@ function run(o: Opts = {}) {
     return el;
   };
   const boot = mkEl('boot'), root = mkEl('root'), late = mkEl('boot-late'); root.firstChild = null;
-  if (o.realCover) boot.innerHTML = HTML.slice(HTML.indexOf('<div id="boot"'), HTML.indexOf('<noscript>')).replace(/^<div id="boot"[^>]*>/, '').replace(/<\/div>\s*$/, '');
+  if (o.realCover) boot.innerHTML = HTML.slice(HTML.indexOf('<div id="boot"'), HTML.indexOf('<!-- cover-art:begin')).replace(/^<div id="boot"[^>]*>/, '').replace(/<\/div>\s*$/, '');
   const listeners: Record<string, (() => void)[]> = {};
   const fonts = o.fonts === 'now' ? { load: () => ({ then: (ok: () => void) => { ok(); } }) } : o.fonts === 'never' ? { load: () => ({ then: () => undefined }) } : undefined;
   const meta = { getAttribute: () => String(o.total ?? 0) };
