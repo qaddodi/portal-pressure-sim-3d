@@ -14,8 +14,10 @@ test `tests/remote-lecture.test.ts`.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
 
 ## How they connect
-- WebRTC, straight between the two where the network allows. The PeerJS project's free service introduces them (the one off-origin address in the page's policy,
-  `scripts/csp.mjs`) and PeerJS's public relay carries them where a network keeps them apart. Either way the two are encrypted end to end.
+- WebRTC, straight between the two. The PeerJS project's free service introduces them (the one off-origin address in the page's policy, `scripts/csp.mjs`); the two are
+  encrypted end to end. There is no relay (the PeerJS project's relay hosts no longer exist, checked 22 Dec), so on Wi-Fi that keeps devices apart the computer joins the
+  iPhone's hotspot. Unreached after 10 s, the phone says so and how. Whether to add a free relay is his open choice.
+- The words on screen say "computer", not "Mac" (22 Dec).
 - The code's key rides after the `#` of the address, which no server is sent. Each side proves it holds it, over the line, naming the line's own certificate
   (`remote-wire.ts` helloFrom): the service cannot pose as either.
 - The first phone in keeps the talk while it is heard; a second scan of the projected code is told another phone has it. The code is on the screen for anyone to read

@@ -1,14 +1,16 @@
-// The iPhone's side of the line to the Mac (docs/approved/lecture-remote.md): it calls until the Mac answers with the code's proof, and again when the line goes quiet.
+// The iPhone's side of the line to the computer (docs/approved/lecture-remote.md): it calls until the computer answers with the code's proof, and again when the line goes quiet.
 import { clock } from '../../../clock/frame.ts';
 import { seal, helloFrom, macMsg, randomId, PROTOCOL, type Code, type MacMsg, type PhoneMsg } from './remote-wire.ts';
 import { station, hostId, type Line } from './remote-peer.ts';
 
 export type LinkState = 'connecting' | 'failed' | 'busy' | 'old' | 'on' | 'lost';
-const PING_MS = 2000, QUIET_MS = 6000, FAIL_MS = 15000;
-/** A call not answered is made again after this; one that is opening is given longer (a slow Mac was otherwise called again for ever). */
+const PING_MS = 2000, QUIET_MS = 6000;
+/** Unreached this long, the phone says so and what to do, and goes on calling. */
+const FAIL_MS = 10000;
+/** A call not answered is made again after this; one that is opening is given longer (a slow computer was otherwise called again for ever). */
 const UNANSWERED_MS = 8000, OPENING_MS = 15000;   // lint-ok motion-literal: waits on the network, not a motion
 
-/** This phone, kept so the Mac takes it back at once after a reload or a second scan. */
+/** This phone, kept so the computer takes it back at once after a reload or a second scan. */
 function phoneId(): string {
   try {
     const had = localStorage.getItem('pps-remote-phone');
@@ -27,6 +29,9 @@ export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: Mac
   const say = (s: LinkState): void => { if (s !== last) { last = s; tell(s); } };
   const drop = (): void => { attempt++; giveUp(); line?.close(); line = null; open = false; ringing = 0; };
 
+  /** The line that was up is gone: the wait to say so starts now. */
+  const lose = (): void => { since = clock.now(); say('lost'); };
+
   function call(): void {
     drop(); tried = clock.now();
     const o = attempt;
@@ -35,7 +40,7 @@ export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: Mac
       void seal(code, { side: 'phone', v: PROTOCOL, who, fp: l.local() }).then((proof) => l.send({ t: 'hello', proof }));
       return {
         got: (raw) => { if (line === l) void take(l, raw); },
-        gone: () => { if (line !== l) return; line = null; open = false; ringing = 0; if (was) say('lost'); },
+        gone: () => { if (line !== l) return; line = null; open = false; ringing = 0; if (was) lose(); },
       };
     });
   }
@@ -54,18 +59,19 @@ export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: Mac
     heard = clock.now(); got(m);
   }
 
-  const place = station(`pps-p-${code.room}-${randomId(8)}`, (ready) => { up = ready; if (ready && !line) call(); });
+  const seat = () => station(`pps-p-${code.room}-${randomId(8)}`, (ready) => { up = ready; if (ready && !line) call(); });
+  let place = seat();
 
   function tick(): void {
     const now = clock.now();
     if (open) {
-      if (now - heard > QUIET_MS) { drop(); say('lost'); if (up) call(); return; }
+      if (now - heard > QUIET_MS) { drop(); lose(); if (up) call(); return; }
       if (now - pinged >= PING_MS) { pinged = now; line?.send({ t: 'ping' }); }
       return;
     }
     if (last === 'old') return;
     if (up && (ringing ? now - ringing >= OPENING_MS : now - tried >= UNANSWERED_MS)) call();
-    if (!was && last === 'connecting' && now - since >= FAIL_MS) say('failed');
+    if ((last === 'connecting' || last === 'lost') && now - since >= FAIL_MS) say('failed');
   }
   clock.every(tick, 500, 'remote-line');
   // (a phone that was locked or in another app: its line is often dead, so call at once)
@@ -74,6 +80,7 @@ export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: Mac
   return {
     send: (m) => { if (open) line?.send(m); },
     fast: (m) => { if (open) line?.fast(m); },
-    retry: () => { since = clock.now(); say('connecting'); if (up) call(); },
+    // (a new place at the service: the phone may have changed networks since the last one was made)
+    retry: () => { drop(); place.close(); up = false; since = clock.now(); say('connecting'); place = seat(); },
   };
 }

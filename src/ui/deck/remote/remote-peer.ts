@@ -1,10 +1,12 @@
-// How the Mac and the phone reach each other: the PeerJS library and its project's free service, which introduces the two and relays for them if their network will not let them
-// talk straight (WebRTC, encrypted end to end either way). On one network a press arrives in a few ms. Browser only.
+// How the computer and the phone reach each other: the PeerJS library and its project's free service, which introduces the two; then WebRTC, straight between them and encrypted.
+// There is no relay: a network that keeps devices apart is met by the phone's hotspot (docs/approved/lecture-remote.md). Browser only.
 import { Peer, type DataConnection } from 'peerjs';
 import { clock, type TimerId } from '../../../clock/frame.ts';
 import { fingerprintOf } from './remote-wire.ts';
 
 const RETRY_MS = 3000;
+/** Set here, not left to the library: the relay hosts its own list names no longer exist (checked 22 Dec), and a dead one only slows the call. */
+const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }], sdpSemantics: 'unified-plan' };
 export const hostId = (room: string): string => `pps-${room}`;
 
 /** An open line between the two. `send` arrives whole and in order (presses, words, pictures); `fast` carries the finger, where only the newest place matters. */
@@ -50,7 +52,7 @@ export function station(id: string, ready: (up: boolean) => void, arrives?: (l: 
   let peer: Peer | null = null, again: TimerId | null = null, done = false;
   const later = (run: () => void): void => { clock.cancel(again); again = clock.afterReal(run, RETRY_MS, 'remote'); };
   const make = (): void => {
-    const p = peer = new Peer(id, { debug: 0 });
+    const p = peer = new Peer(id, { debug: 0, config: ICE });
     p.on('open', () => ready(true));
     p.on('connection', (conn) => { if (arrives) conn.on('open', () => lineUp(conn, arrives)); else conn.close(); });
     p.on('disconnected', () => { if (done || p !== peer || p.destroyed) return; ready(false); later(() => { if (p.destroyed) make(); else p.reconnect(); }); });
