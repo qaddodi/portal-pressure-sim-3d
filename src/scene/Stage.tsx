@@ -12,6 +12,8 @@ import { ClockBridge } from '../clock/r3f.tsx';
 import { layoutOnly } from '../boot/layout-only.ts';
 import { whenQuiet } from '../clock/idle.ts';
 import { prepareAhead, prepareStep, preparedLast } from './prepare.ts';
+import { awaitBent } from './procedures/route3d.ts';
+import { ROUTE_KINDS } from './procedures/route.ts';
 import { clock, type TimerId } from '../clock/frame.ts';
 import { VesselData, latest } from '../engine/index.ts';
 import { useEngine } from '../engine/store.ts';
@@ -300,9 +302,10 @@ function SceneBridge() {
         }, { tag: 'upload-textures', budgetMs: 0, label: () => tex.what });
       };
       cel.startCircuitSkins();   // (the Circuit's baked skins are fetched in the background slot, after the first picture: they are not on the boot path)
-      // (every catheter route's rounded corners, laid in a worker: a slide that first shows a catheter no longer lays it on the page, procedures/route-client.ts;
-      // read in after the first picture, so it stays out of the boot entry, tests/boot-entry.test.ts)
-      void import('./procedures/route-client.ts').then((m) => m.layRoutesAside());
+      // (catheter corners are laid in a worker, read in after the first picture: procedures/route-client.ts. Said
+      // now, not when the chunk lands, so the catheter jobs above do not lay on the page what the worker is about to)
+      awaitBent(ROUTE_KINDS);
+      void import('./procedures/route-client.ts').then((m) => m.layRoutesAside()).catch(() => awaitBent(null));
       clock.after(() => cel.buildMicroIdle(), 400);   // (the programs are all compiled already: nothing to wait for but the reveal's first moments)
     }
   }, 1);
