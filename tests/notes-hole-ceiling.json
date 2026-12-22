@@ -3,11 +3,11 @@
  "talks": {
   "albumin": {
    "holes": 17,
-   "largestMm2": 3004
+   "largestMm2": 2625
   },
   "ascites": {
-   "holes": 41,
-   "largestMm2": 4301
+   "holes": 37,
+   "largestMm2": 3323
   },
   "bleed-72h": {
    "holes": 14,
@@ -70,16 +70,16 @@
    "largestMm2": 3032
   },
   "hyperdynamic": {
-   "holes": 17,
-   "largestMm2": 2558
+   "holes": 15,
+   "largestMm2": 2459
   },
   "kidney": {
    "holes": 16,
    "largestMm2": 3804
   },
   "landmark-trials": {
-   "holes": 23,
-   "largestMm2": 3367
+   "holes": 21,
+   "largestMm2": 2709
   },
   "lobule": {
    "holes": 25,
@@ -94,8 +94,8 @@
    "largestMm2": 2925
   },
   "ncph": {
-   "holes": 32,
-   "largestMm2": 9435
+   "holes": 26,
+   "largestMm2": 3213
   },
   "next-bleed": {
    "holes": 21,
@@ -138,12 +138,12 @@
    "largestMm2": 4156
   },
   "tips-candidacy": {
-   "holes": 19,
+   "holes": 18,
    "largestMm2": 2621
   },
   "tips-complete": {
    "holes": 30,
-   "largestMm2": 3906
+   "largestMm2": 2918
   },
   "tips-doppler": {
    "holes": 24,
@@ -167,7 +167,7 @@
   },
   "varices": {
    "holes": 24,
-   "largestMm2": 2780
+   "largestMm2": 1945
   },
   "where-resistance": {
    "holes": 21,

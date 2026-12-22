@@ -18,17 +18,5 @@
     "name": "(file)"
    }
   ]
- },
- "tests/notes-real-blank.test.ts": {
-  "owner": "Printed-notes page maker (a thread of its own; Mohammad's pick on the 21 Dec card in \"Fix the set-aside app tests\" decides between this and new limits)",
-  "why": "Deck wording since 19 Dec moved 16 talks' printed pages while their golden plans and real-page records stayed stale (the 13 minute journal test is not run on pushes). Measured again 21 Dec: ascites, hyperdynamic, landmark-trials, prehepatic and varices are over their hole ceilings at the preview tip; ncph, tips-candidacy and tips-complete are over after this push's cuts of repeated sentences. The ceilings are frozen and the page maker does not fill these pages yet.",
-  "since": "2026-12-21",
-  "expires": "2027-01-04",
-  "tests": [
-   {
-    "name": "the hard blank gate: no talk has more holes on its real Letter pages, or a larger one, than its ceiling (tests/notes-hole-ceiling.json, a frozen file that only goes down)",
-    "expect": "8 talks over their ceiling"
-   }
-  ]
  }
 }
