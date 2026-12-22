@@ -1,5 +1,6 @@
 // An arm's axis inside a weld is one smooth curve: three straight pieces put a corner and a lump at every bend inside a join.
-// One rule for the mesh (capsuleOf) and the fragment stage (fineGlsl), so the surface and its outline cannot disagree.
+// One rule for the mesh (capsuleOf) and the fragment stage (fineInto), so the surface and its outline cannot disagree.
+import type { Vector4 } from 'three';
 import type { ArmAxis } from './skin-object.ts';
 import type { Capsule } from './sdf.ts';
 type V = readonly [number, number, number];
@@ -44,16 +45,8 @@ export function capsuleOf(a: ArmAxis): Capsule {
   return { n: f.pts.length, pts: Float64Array.from(f.pts.flat()), r: Float64Array.from(f.radii), mate: a.mate, seam: a.pts[2] };
 }
 
-/** `fineOf` once a pixel, from the controls in `armAxisP`: the points are worked out here so a junction asks for five vectors an arm, not FINE. */
-export const fineGlsl = (arms: number, pts: number): string => /* glsl */ `vec4 gFine[${arms * FINE}];
-void skinFineFill() {
-  for (int i = 0; i < ${arms}; i++) {
-    vec4 a = armAxisP[i * ${pts}], c2 = armAxisP[i * ${pts} + 1], s = armAxisP[i * ${pts} + 2], c1 = armAxisP[i * ${pts} + 4];
-    for (int j = 0; j < ${FINE - 1}; j++) {
-      float t = float(j) / ${(FINE - 2).toFixed(1)}, u = 1.0 - t;
-      gFine[i * ${FINE} + j] = vec4(u * u * u * a.xyz + 3.0 * u * u * t * c1.xyz + 3.0 * u * t * t * c2.xyz + t * t * t * s.xyz,
-        u * u * u * a.w + 3.0 * u * t * c2.w + t * t * t * s.w);
-    }
-    gFine[i * ${FINE} + ${FINE - 1}] = armAxisP[i * ${pts} + 3];
-  }
-}`;
+/** The sampled axis as the skin's programs take it: worked out here, never in the pixel stage (a pixel would do it for every arm). */
+export function fineInto(ax: ArmAxis, i: number, out: readonly Vector4[]): void {
+  const f = fineOf(ax);
+  f.pts.forEach((p, j) => out[i * FINE + j]!.set(p[0], p[1], p[2], f.radii[j]!));
+}

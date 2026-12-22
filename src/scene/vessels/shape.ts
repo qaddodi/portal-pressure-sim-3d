@@ -505,10 +505,9 @@ function withFanJoints(courses: Course[]): Course[] {
   });
 }
 
-/** A collateral is drawn by its STRANDS (the trunk's own tube is not drawn while they are), and on the Circuit's map every strand is carried by the ONE map course: three tubes laid over one another. Built with the few rings the body needs (a strand of C4: 77 on 1250 map units) each cut the
- *  corner of that course (a 16 unit arc) its own way, three different zig-zags over one bend with stray ink where their chords crossed (Mohammad, 22 Nov: the rectal and retroperitoneal bends). A strand is built with this many times the rings the map asks of the trunk (24 to a scene unit, circuit/geometry.ts
- *  slicesFor, 6.4 map units a ring): a ring every 3 map units or less, so a corner is 8 rings or more of arc. The trunk's own count is left as it was: the junction skins are meshed on it (the meshes depend on where its rings lie), and a skin's strand arms (braid-arm.ts) take the strands' count from here. */
-export const STRAND_RING_K = 2.2;
+/** A strand's rings for each the map asks of the trunk (circuit/course.ts slicesFor, 48 to a scene unit): a ring every 3 map units or less, 8 or more
+    to a corner's arc, or strands laid over one another cut a bend each its own way. A skin's strand arms (braid-arm.ts) take the same count. */
+export const STRAND_RING_K = 1.2;
 /** The rings a beaded strand has to each bead (its period): the knot is a sine over its period and is drawn in rings, so it needs enough of them to be round. */
 export const BEAD_RINGS = 10;
 /** The most rings a strand is built with. */

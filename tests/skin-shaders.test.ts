@@ -7,6 +7,9 @@ import { VESSEL_VS } from '../src/scene/vessels/shaders.ts';
 import { SWELL_OF_GLSL, LENS_OF_AT_GLSL } from '../src/scene/vessels/glsl-shared.ts';
 import { ES3_FLOOR, budget, declarations, lateMaterialProgram } from '../src/debug/gl-programs.ts';
 import { rawPrograms } from '../src/debug/gl-registry.ts';
+import { Matrix4, PerspectiveCamera, Vector3, Vector4 } from 'three';
+import { projectAxes } from '../src/scene/vessels/skin/axis-place.ts';
+import { FINE, fineInto } from '../src/scene/vessels/skin/fine-axis.ts';
 import { block, driverText, shaderText } from './shader-text.ts';
 
 const program = lateMaterialProgram('skin', SKIN_VS, SKIN_FS);
@@ -42,13 +45,13 @@ test('the varyings stay within 12 vec4s (an iPhone must have room: the floor is 
 test('the skin asks no more of the GPU than the floor, and the fragment stage leaves room for the tubes\' shared lens uniforms', () => {
   const b = budget(program);
   for (const k of Object.keys(ES3_FLOOR) as Array<keyof typeof ES3_FLOOR>) assert.ok(b[k] <= ES3_FLOOR[k], `${k}: ${b[k]} of ${ES3_FLOOR[k]}`);
-  assert.ok(b.fragmentUniformVectors <= 140, `${b.fragmentUniformVectors} fragment uniform vectors: a junction is a small area of the screen and must stay a light program`);
+  assert.ok(b.fragmentUniformVectors <= 200, `${b.fragmentUniformVectors} fragment uniform vectors: a junction must stay a light program, and leave the ES3 floor (224) some room`);
 });
 
 test('the per-arm uniforms are the spec\'s section 3 names, with its sizes', () => {
   const u = new Map(declarations(SKIN_FS).filter((d) => d.storage === 'uniform').map((d) => [d.name, d]));
   const want: Array<[string, string, number]> = [
-    ['armData', 'vec4', SKIN_ARMS], ['armAF', 'vec4', SKIN_ARMS], ['armAxisP', 'vec4', SKIN_ARMS * 5], ['skinKW', 'vec4', 1],
+    ['armData', 'vec4', SKIN_ARMS], ['armAF', 'vec4', SKIN_ARMS], ['axFine', 'vec4', SKIN_ARMS * FINE], ['axPx', 'vec4', SKIN_ARMS * FINE / 2], ['skinKW', 'vec4', 1],
   ];
   for (const [name, type, n] of want) {
     const d = u.get(name);
@@ -129,11 +132,15 @@ test('?joins=noheads and ?joins=nomarks are diagnostics that leave out the chevr
   assert.ok(!fsWith('SKIN_NOMARKS').includes('headAcc'), 'nomarks leaves out all of them');
 });
 
-test('the arms\' axis points are projected once a pixel (skinAxFill, before the outline), and every capsule reads them back (speed, 10 Dec)', () => {
-  const projections = driverText(SKIN_FS).split('modelViewMatrix * vec4(gFine[').length - 1;
-  assert.equal(projections, 1, 'one projection of an axis point in the skin\'s fragment stage');
-  const text = driverText(SKIN_FS), main = text.slice(text.lastIndexOf('void main()'));
-  const fill = main.indexOf('skinAxFill();'), outline = main.indexOf('skinSdPx(kPx, false)');
-  assert.ok(fill > 0 && fill < outline, 'filled before the first outline reads it');
-  assert.equal(main.split('skinAxFill();').length - 1, 1, 'filled once');
+test('the arms\' axis points are worked out and placed once a draw (SkinObject.place), not in the pixel stage: a phone\'s chip slows sharply on them there', () => {
+  const cam = new PerspectiveCamera(40, 1.5, 0.1, 50); cam.position.set(0.4, 0.2, 6); cam.lookAt(0, 0, 0); cam.updateMatrixWorld();
+  const world = new Matrix4().makeRotationY(0.3).setPosition(0.1, -0.2, 0.3), vecs = (n: number): Vector4[] => Array.from({ length: n }, () => new Vector4());
+  const fine = vecs(FINE), px = vecs(FINE / 2), row = new Vector4();
+  fineInto({ pts: [[0, 0, 0], [0.1, 0.3, 0], [0.4, 0.5, 0.1], [0.8, 0.6, 0.2]], radii: [0.1, 0.1, 0.12, 0.12] }, 0, fine);
+  projectAxes(fine, 1, world, cam, 900, 600, px, row);
+  fine.forEach((p, k) => {
+    const q = new Vector3(p.x, p.y, p.z).applyMatrix4(world), depth = -q.clone().applyMatrix4(cam.matrixWorldInverse).z, n = q.project(cam), o = px[k >> 1]!;
+    assert.ok(Math.abs((k & 1 ? o.z : o.x) - (n.x * 0.5 + 0.5) * 900) < 1e-6 && Math.abs((k & 1 ? o.w : o.y) - (n.y * 0.5 + 0.5) * 600) < 1e-6, `point ${k} stands where the camera puts it`);
+    assert.ok(Math.abs(row.x * p.x + row.y * p.y + row.z * p.z + row.w - depth) < 1e-6, `and its depth is read from the row, point ${k}`);
+  });
 });

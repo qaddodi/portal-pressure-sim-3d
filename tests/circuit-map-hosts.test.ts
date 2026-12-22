@@ -8,6 +8,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
 import { COURSES } from '../src/scene/circuit/course.ts';
 import { mapHostsOf, mapCapsulesOf, sewnEnds } from '../src/scene/circuit/map-sewn.ts';
+import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
 import { secondMateOf } from '../src/scene/vessels/neighbour.ts';
 import { permanentEndsByNode } from '../src/scene/vessels/skin/inventory.ts';
 
@@ -74,4 +75,10 @@ test('a vessel answers to a neighbour only as far as that neighbour is drawn: a 
       for (const id of asked) assert.ok(NETWORK.some((n) => n.id === id), `${v.id} answers to ${id}, a vessel of the figure`);
     }
   } finally { scene.dispose(); setSmoothJoins(was); }
+});
+
+test('the foot of the cava on the map: its host is its mate at that end, which is how the shader knows a corner that must draw its own round line', () => {
+  // the foot of the cava: each of the two is the other's host and its mate at that end, so it is a corner (vNbr.z -2000)
+  const cava = NETWORK.find((v) => v.id === 'ILI_IVC')!, hosts = mapCapsulesOf(cava)[0].map((g) => g.mate.id);
+  assert.ok(hosts.includes(CIRCUIT_MATES.get('ILI_IVC')![0]!.id), hosts.join(' '));
 });
