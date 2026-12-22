@@ -9,7 +9,7 @@ import { fontsReady } from '../../../boot/fonts.ts';
 import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
 import { useSettings } from '../../../state/settings.ts';
 import { Button } from '../../surface/Button.tsx';
-import { Fade } from '../../fade.tsx';
+import { Fade, useLast } from '../../fade.tsx';
 import { Row } from '../../surface/Row.tsx';
 import { readBox } from '../../layout-snap.ts';
 import { capturePointer } from '../../../shared/gesture.ts';
@@ -17,7 +17,7 @@ import { keepAwake } from '../kit/wake-lock.js';
 import { Where } from './remote-clock.tsx';
 import { Sheet } from './remote-sheet.tsx';
 import { jumpGroups } from '../presenter-views.ts';
-import { codeOf, joiner, picturePoint, containBox, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { codeOf, joiner, picturePoint, containBox, noticeOf, ACT_WORDS, type Act, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
 import { createPress } from './remote-press.ts';
 import { createInk, type Ink } from './remote-ink.ts';
 import { phoneLink, type LinkState, type PhoneLink } from './remote-phone-link.ts';
@@ -28,19 +28,22 @@ interface Shown {
   list: { name: string; items: SlideName[] } | null;
   /** the picture on show and the one it fades in over */
   pics: { id: number; src: string }[];
+  /** each slide's last picture, by its place in the list */
+  thumbs: Readonly<Record<number, string>>;
 }
-const useShown = create<Shown>(() => ({ state: 'connecting', talk: null, at: 0, ended: false, list: null, pics: [] }));
+const useShown = create<Shown>(() => ({ state: 'connecting', talk: null, at: 0, ended: false, list: null, pics: [], thumbs: {} }));
 
 let pictureId = 0;
 const join = joiner();
 export function take(m: MacMsg): void {
   if (m.t === 'talk') useShown.setState({ talk: m.s, at: clock.now(), ended: false });
-  else if (m.t === 'list') useShown.setState({ list: { name: m.name, items: m.items } });
+  else if (m.t === 'list') useShown.setState((s) => ({ list: { name: m.name, items: m.items }, ...(s.list?.name === m.name ? {} : { thumbs: {} }) }));
   else if (m.t === 'end') useShown.setState({ ended: true });
   else if (m.t === 'pic') {
     const data = join(m);
     if (!data) return;
-    const id = ++pictureId, src = `data:image/jpeg;base64,${data}`;
+    const id = ++pictureId, src = `data:image/jpeg;base64,${data}`, at = m.at;
+    if (at !== undefined) useShown.setState((s) => ({ thumbs: { ...s.thumbs, [at]: src } }));
     // (shown once it is decoded, so it never paints in bands)
     const ready = new Image();
     ready.src = src;
@@ -49,7 +52,8 @@ export function take(m: MacMsg): void {
 }
 
 /** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back, a drag turns the figure, a pinch zooms. */
-function Picture({ link, black, moved, pen, slide }: { link: PhoneLink; black: boolean; moved(): void; pen: boolean; slide: string }) {
+function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; black: boolean; moved(): void; pen: boolean; slide: string; act: Act | '' }) {
+  const shownAct = useLast(act || null);
   const pics = useShown((s) => s.pics);
   const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), sheet = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(pen), ink = useRef<Ink | null>(null);
@@ -103,13 +107,18 @@ function Picture({ link, black, moved, pen, slide }: { link: PhoneLink; black: b
         <canvas ref={sheet} className="rm-ink" aria-hidden="true" />
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
-      <figcaption>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn'}</figcaption>
+      <figcaption>
+        <span>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn'}</span>
+        <Fade on={!!act && !black} as="span">
+          <Button kind="secondary" className="rm-act" onClick={() => { if (shownAct) link.send({ t: 'act', a: shownAct }); }}>{shownAct ? ACT_WORDS[shownAct] : ''}</Button>
+        </Fade>
+      </figcaption>
     </figure>
   );
 }
 
 function Slides({ open, here, close, go }: { open: boolean; here: number; close(): void; go(i: number): void }) {
-  const list = useShown((s) => s.list);
+  const list = useShown((s) => s.list), thumbs = useShown((s) => s.thumbs);
   const groups = jumpGroups((list?.items ?? []).map((x) => ({ kicker: x.kicker })));
   return (
     <Sheet open={open} label="Slides" title={list?.name ?? 'Slides'} close={close}>
@@ -117,8 +126,8 @@ function Slides({ open, here, close, go }: { open: boolean; here: number; close(
         <section key={g.items[0]}>
           {g.k ? <h3>{g.k}</h3> : null}
           {g.items.map((i) => (
-            <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
-              onClick={() => { go(i); close(); }} />
+            <Row key={i} className="rm-slide" lead={<span className="rm-thumb"><span className="rm-num">{i + 1}</span><i>{thumbs[i] ? <img src={thumbs[i]} alt="" /> : null}</i></span>}
+              name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }} onClick={() => { go(i); close(); }} />
           ))}
         </section>
       ))}
@@ -159,7 +168,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
       <Fade on={lost} as="p" axis="y" className="rm-lost">{state === 'failed' ? 'Lost the computer. Check its Wi-Fi.' : 'Reconnecting…'}</Fade>
-      <Picture link={link} black={talk.black} moved={moved} pen={pen} slide={`${here}.${wiped}`} />
+      <Picture link={link} black={talk.black} moved={moved} pen={pen} slide={`${here}.${wiped}`} act={talk.act || ''} />
       <div className="rm-words" key={`${talk.i}:${talk.beat}`}>
         <p className="rm-say">{talk.say || talk.title}</p>
         {talk.ask ? <p className="rm-ask"><b>Ask</b> {talk.ask}</p> : null}

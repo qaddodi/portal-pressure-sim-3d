@@ -5,14 +5,19 @@ import { useUi } from '../../ui-store.ts';
 import { advance } from '../../cards/advance.ts';
 import { tapCardAt } from '../../cards/card-zoom.ts';
 import { sceneApi } from '../../../scene/api.ts';
+import { lapseAct, pauseLapse, replayLapse, resumeLapse } from '../../../decks/hp/lapse.ts';
+import { playProcedure } from '../procs-link.ts';
+import { useProc } from '../procs-state.ts';
+import { railOf } from '../../cards/proc-rail.ts';
 import { drawScreen } from '../../capture/capture.ts';
 import { pictureEncoder, pageEncode } from '../../capture/picture-encoder.ts';
 import { readBox } from '../../layout-snap.ts';
 import { watchTalk, type Talk } from '../talk-feed.ts';
 import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
-import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
+import { createReadout } from './remote-read.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
 import { remoteAddress, remoteHeard } from './remote-store.ts';
 
@@ -36,17 +41,35 @@ export function hostRemote(): void {
   started = true;
   const code = keptCode();
   let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
-  let turned = false, at = '';
+  let turned = false, at = '', acted: Act | '' = '';
   const sheet = document.createElement('canvas');
   sheet.className = 'remote-ink';
   sheet.setAttribute('aria-hidden', 'true');
   document.body.append(sheet);
   const ink = createInk(sheet, () => ({ width: window.innerWidth, height: window.innerHeight }));
+  const readout = createReadout();
   let changed = 0, shot = 0, moved = 0, again = false, busy = false, picture = 0, listed = '';
 
   const send = (m: MacMsg): void => { if (open) line?.send(m); };
   const live = (): boolean => open && clock.now() - heard < QUIET_MS;
   const shown = (): void => remoteHeard(live());
+
+  /** The slide's procedure (its card's round button) or else its time-lapse. */
+  function actNow(): Act | '' {
+    const p = useProc.getState();
+    if (!p.key || !p.steps.length) return lapseAct();
+    if (railOf(p).disabled) return '';
+    return p.phase === 'done' ? 'replay' : p.phase === 'play' ? 'step' : 'play';
+  }
+  /** Only what the phone's button said, and only while it still says so: a late press does nothing. */
+  function act(a: Act): void {
+    if (useUi.getState().black || a !== actNow()) return;
+    if (a === 'pause') pauseLapse();
+    else if (a === 'resume') resumeLapse();
+    else if (a === 'replay' && !useProc.getState().key) replayLapse();
+    else playProcedure();
+    tell();
+  }
 
   function state(t: Talk): TalkState {
     const say = (i: number, words: string) => t.say(i)(words);
@@ -54,7 +77,7 @@ export function hostRemote(): void {
     return {
       n: t.views.length, i: t.stop, beat: t.beat, beats: t.beats, minutes: t.deck.minutes ?? 0, ms: Math.max(0, clock.now() - talk0),
       title: say(t.stop, cur.title), say: (cur.say ?? '').trim(), ask: cur.ask && cur.askLabel === NOTE_WORDS.ask ? say(t.stop, cur.ask[0]) : '',
-      next: next ? say(t.stop + 1, next.title) : null, black: useUi.getState().black,
+      next: next ? say(t.stop + 1, next.title) : null, black: useUi.getState().black, act: (acted = actNow()),
     };
   }
   function tell(): void {
@@ -71,13 +94,15 @@ export function hostRemote(): void {
   async function snap(): Promise<void> {
     busy = true; shot = clock.now();
     try {
+      // (the phone keeps the picture for its list of slides, so it is named for a slide only if the talk stood on it from the draw to here)
+      const stood = at;
       const d = await drawScreen(new Date(), { live: PICTURE_W });
       if (!d) return;
       const jpg = (await pictureEncoder.encode(d.canvas, 'image/jpeg', QUALITY).bytes) ?? (await pageEncode(d.canvas, 'image/jpeg', QUALITY));
       if (!jpg) return;
       let bin = '';
       for (let i = 0; i < jpg.length; i += 32768) bin += String.fromCharCode(...jpg.subarray(i, i + 32768));
-      for (const m of pieces(++picture, btoa(bin))) send(m);
+      for (const m of pieces(++picture, btoa(bin), stood === at && talk ? talk.stop : undefined)) send(m);
     } catch (e) { console.warn('[remote] the picture could not be made', e); } finally { busy = false; }
   }
   /** A picture when the screen has come to rest after a change, now and then while it keeps moving, never while a finger points. */
@@ -85,6 +110,7 @@ export function hostRemote(): void {
     const now = clock.now();
     if (pointed && now - pointed > HELD_MS) lift();
     shown();
+    if (open && talk && actNow() !== acted) tell();
     if (!open || !talk || busy || pointed || document.hidden) return;
     // (a picture costs the big screen a draw and a read back: never during a glide, only in a film that keeps moving)
     if (clock.moving > 0) { moved ||= now; changed = now; again = true; if (now - Math.max(moved, shot) >= MOVING_MS) void snap(); return; }
@@ -101,8 +127,9 @@ export function hostRemote(): void {
   function point(x: number, y: number): void {
     if (useUi.getState().black) return;
     pointed = clock.now();
-    // (the spotlight stands over the whole page, cards included, as the L key's does)
-    talkLaser()?.at(...onWindow(x, y));
+    const [px, py] = onWindow(x, y);
+    // (on an enlarged line chart the finger reads its values; anywhere else the spotlight, over the whole page as the L key's does)
+    if (readout.show(px, py)) talkLaser()?.set(false); else talkLaser()?.at(px, py);
   }
   /** The card under a tap grows or goes back, and the phone gets a picture of it. */
   function enlarge(x: number, y: number): void {
@@ -114,6 +141,7 @@ export function hostRemote(): void {
     if (!pointed) return;
     pointed = 0; changed = clock.now();
     talkLaser()?.set(false);
+    readout.hide();
   }
 
   /** The figure turned or zoomed by the phone stays so until the talk moves or the phone asks for it back. */
@@ -135,6 +163,7 @@ export function hostRemote(): void {
     else if (m.t === 'fit') { if (turned) putBack(); }
     else if (m.t === 'ink') { lift(); if (!ui.black) ink.point(...onWindow(m.x, m.y), m.s); }
     else if (m.t === 'wipe') ink.clear();
+    else if (m.t === 'act') { lift(); act(m.a); }
     else if (m.t === 'next') { lift(); advance('press'); }
     else if (m.t === 'prev') { lift(); ui.move('back'); }
     else if (m.t === 'go') { lift(); ui.go(Math.min(m.i, ui.stops.length - 1)); }

@@ -69,6 +69,13 @@ export interface TextShape {
 
 export type Shape = RectShape | LineShape | PathShape | BandShape | CircleShape | RadialShape | GridShape | ClipShape | UnclipShape | TextShape;
 
+/** A line chart's values at one place across it (frame px): where the hairline stands, what the place is called and each line's point and words. */
+export interface ReadAt { x: number; top: number; bottom: number; head: string; dots: readonly { y: number; s: string; color: Rgba }[] }
+/** A module's own reading function and the frame's numbers for it: two builds of one frame stay equal as data (a closure would not). */
+export interface Read { of: (data: never, x: number) => ReadAt; data: unknown }
+export const readable = <D>(of: (data: D, x: number) => ReadAt, data: D): Read => ({ of: of as Read['of'], data });
+export const readAt = (r: Read, x: number): ReadAt => (r.of as (data: unknown, x: number) => ReadAt)(r.data, x);
+
 export interface Frame {
   /** the box, px */
   w: number;
@@ -76,6 +83,8 @@ export interface Frame {
   /** the height the chart WANTS, px, when it was held to a room shorter than that (Plan 43): the card judges its pair by it, never by the height the chart was squeezed to */
   want?: number;
   shapes: readonly Shape[];
+  /** the values under the iPhone remote's finger (ui/deck/remote/remote-read.ts); in the frame's own px as built, never scaled */
+  read?: Read;
   /** the chart in a sentence, for a screen reader (the picture is aria-hidden) */
   label: string;
   /** on paper, a chart too wide for a column to print its words at a readable size (an algorithm of five slots or more): laid out at this width, px, and printed at its natural size across both

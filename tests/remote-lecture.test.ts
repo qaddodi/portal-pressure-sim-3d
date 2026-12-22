@@ -160,3 +160,54 @@ test('with the pen out a finger only draws: no tap, no point, no turn, no pinch'
   assert.equal(phoneMsg({ t: 'ink', x: -1, y: 0.5, s: false }), null);
   assert.deepEqual(phoneMsg({ t: 'wipe' }), { t: 'wipe' });
 });
+
+test('paused days stand still and do not land; resumed they run to their end, and then replay', async () => {
+  const lapse = await import('../src/decks/hp/lapse.ts');
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let landed = 0, replayed = 0;
+  lapse.offerReplay(() => { replayed++; });
+  lapse.playLapse('t/x', { days: 60, lapse: { seconds: 1 } } as never, null, {}, () => { landed++; });
+  await wait(300);
+  assert.equal(lapse.lapseAct(), 'pause');
+  lapse.pauseLapse();
+  const held = lapse.useLapse.getState().d;
+  await wait(1200);
+  assert.equal(lapse.useLapse.getState().d, held, 'the counter holds');
+  assert.equal(landed, 0, 'no landing while paused');
+  assert.equal(lapse.lapseAct(), 'resume');
+  lapse.resumeLapse();
+  await wait(1300);
+  assert.equal(landed, 1);
+  assert.equal(lapse.lapseAct(), 'replay');
+  lapse.replayLapse();
+  assert.equal(replayed, 1);
+  lapse.offerReplay(null);
+  lapse.stopLapse();
+});
+
+test('the phone asks for a slide\'s play button by the word it shows, and nothing else', () => {
+  assert.deepEqual(phoneMsg({ t: 'act', a: 'pause' }), { t: 'act', a: 'pause' });
+  assert.equal(phoneMsg({ t: 'act', a: 'toString' }), null);
+  assert.equal(phoneMsg({ t: 'act' }), null);
+});
+
+test('a finger on a line chart reads each line at that day, and never past the head', async () => {
+  const { flowTimeSeries } = await import('../src/ui/charts/flowtime/model.ts');
+  const { flowTimeFrame } = await import('../src/ui/charts/flowtime/frame.ts');
+  const { ctxOf } = await import('./charts-helpers.ts');
+  const { readAt } = await import('../src/ui/charts/scene.ts');
+  const ser = flowTimeSeries(Array.from({ length: 11 }, (_, i) => [10 * i, 20 - i / 2, 12 - i / 2]), 'days', ['pv', 'ppg'])!;
+  const r = flowTimeFrame({ ser, clock: 'days', keys: ['pv', 'ppg'] }, 100, ctxOf('light', 500)).frame.read!, whole = (x: number) => readAt(r, x);
+  assert.equal(whole(-1000).head, 'Day 0');
+  assert.equal(whole(5000).head, 'Day 100');
+  assert.match(whole(5000).dots[0]!.s, /15(\.0)? mmHg/);
+  assert.equal(whole(5000).dots.length, 2);
+  assert.equal(readAt(flowTimeFrame({ ser, clock: 'days', keys: ['pv', 'ppg'] }, 40, ctxOf('light', 500)).frame.read!, 5000).head, 'Day 40');
+});
+
+test('a picture says which slide it shows, so the list of slides can keep it', () => {
+  const [one] = pieces(3, 'abc', 4);
+  assert.equal((macMsg(one) as { at?: number }).at, 4);
+  assert.equal((macMsg(pieces(3, 'abc')[0]) as { at?: number }).at, undefined);
+  assert.equal((macMsg({ ...one, at: -1 }) as { at?: number }).at, undefined);
+});
