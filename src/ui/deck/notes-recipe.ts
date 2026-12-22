@@ -5,7 +5,9 @@ import recipes from './notes-recipes.json' with { type: 'json' };
 
 /** A talk's recipe: the way it is laid again (the rule's knobs, the monitors at their size) and, for each sheet, where it starts and the version it is laid in. */
 export interface Recipe { rule: Pick<LayRule, 'twoLine' | 'noise' | 'leadHere' | 'wide'>; flat: boolean; sheets: [string, Try][] }
-export const recipeOf = (talk: string | null | undefined): Recipe | undefined => (talk ? (recipes as unknown as { talks: Record<string, Recipe> }).talks[talk] : undefined); // lint-ok unsafe-cast: the file is the recorder's own
+// lint-ok unsafe-cast: the file is the recorder's own
+const TALKS = (recipes as unknown as { talks: Record<string, Recipe> }).talks;
+export const recipeOf = (talk: string | null | undefined): Recipe | undefined => (talk ? TALKS[talk] : undefined);
 /** The versions the searched sheets took, by where each starts: what a later laying of the same talk asks first. */
 export type Memo = Map<string, { t: Try; tried: SheetPlan['alts'] }>;
 export const memoOf = (r: Recipe): Memo => new Map(r.sheets.map(([k, t]) => [k, { t, tried: [] }]));
@@ -19,5 +21,5 @@ export const SEARCH_TRIES: readonly Try[] = [0.62, 0.8, 0.93, 1.07, 1.24].map((s
 /** What a sheet's blank rectangles add to a version's score while the recorder searches: each one, and more for a large one. */
 export const sheetCost = (holes: readonly { x0: number; y0: number; x1: number; y1: number }[]): number =>
   holes.reduce((a, r) => a + 0.08 + Math.max(0, (r.x1 - r.x0) * (r.y1 - r.y0) - 2000) / 8000, 0);
-/** A search of its own (the recorder's): how many layings, how many versions of a sheet and how far back they are tried, what a laying costs, and the recipe found. */
-export interface Search { lays: number; alts: number; back: number; cost(o: SheetsOf): number; spots(o: SheetsOf): number[]; found?: Recipe }
+/** A search of its own (the recorder's): how many layings, the versions of a sheet and how far back they are tried, how much a sheet's blanks weigh, what a laying costs, the recipe found. */
+export interface Search { lays: number; alts: number; back: number; weight: number; cost(o: SheetsOf): number; spots(o: SheetsOf): number[]; found?: Recipe }

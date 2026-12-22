@@ -79,7 +79,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             // (a heading that missed a short column's foot by a few mm: this version again with the page-wide pictures that much lower (Try.give))
             if (r.marks.give && !t.give && !fixed) todo.splice(ti + 1, 0, { ...t, give: Math.ceil((r.marks.give + 0.6) * 10) / 10 });
             // (a version that places nothing is never kept while another places something)
-            const blank = o.search ? sheetCost(sheetHoles(ctx.sheet, HOLE_MM, !r.rest.length) ?? []) : 0;
+            const blank = o.search ? o.search.weight * sheetCost(sheetHoles(ctx.sheet, HOLE_MM, !r.rest.length) ?? []) : 0;
             const s = sheetScore(r.marks) + blank + (r.marks.none ? 10 : 0) + (t.srcUp && lp < firstPlates ? 10 : 0);
             tried.push({ t, score: s, left: leftOf(r.rest) });
             if (!best || s < best.score - (o.rule?.noise ?? 1e-6)) { best = { t, score: s }; got = r; }
@@ -184,7 +184,8 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   const measured = sheets2.map((sh, i) => sheetBlank(sh, o.box, i === sheets2.length - 1, readMetric));
   o.blanks = measured.map((m) => m.blank);
   o.fill = measured.at(-1)?.fill ?? 1;
-  o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
+  // (only the recorder judges a laying by its blank rectangles)
+  if (o.search) o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
   probe.remove();
   return host;
 }

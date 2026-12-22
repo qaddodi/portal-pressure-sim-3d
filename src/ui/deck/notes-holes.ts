@@ -8,10 +8,8 @@ export interface Rect { x0: number; y0: number; x1: number; y1: number }
 /** The white rectangle that is a hole: this wide, mm (and three body lines tall, notes-lay-base.ts HOLE_MM). */
 export const HOLE_W_MM = 45;
 
-/**
- * The holes in a picture of the page: every place a `win` box (cells) of paper fits inside `area` (cells), with the cells of `held` counted as not paper. `paper` is 1 for a paper cell.
- * Places side by side over the same rows join into one blank rectangle; rectangles that overlap are one hole, given as its largest rectangle, largest first.
- */
+/** The holes of a picture of the page: every place a `win` box of paper (1 in `paper`) fits inside `area`, the cells of `held` counted as not paper.
+ *  Places side by side join into one rectangle; rectangles that overlap are one hole, given as its largest rectangle, largest first. */
 export function holes(paper: Uint8Array, w: number, h: number, area: Rect, win: { w: number; h: number }, held: readonly Rect[] = []): Rect[] {
   const ax0 = Math.max(0, Math.round(area.x0)), ax1 = Math.min(w, Math.round(area.x1)), ay0 = Math.max(0, Math.round(area.y0)), ay1 = Math.min(h, Math.round(area.y1));
   const ww = Math.max(1, Math.round(win.w)), wh = Math.max(1, Math.round(win.h)), aw = ax1 - ax0;
