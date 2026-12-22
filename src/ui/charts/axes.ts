@@ -9,7 +9,6 @@ export function linear(d0: number, d1: number, r0: number, r1: number) {
   f.d = [d0, d1] as const; f.r = [r0, r1] as const;
   return f;
 }
-export type Scale = ReturnType<typeof linear>;
 
 /** The smallest gap between two tick labels of an axis, px, on every chart: closer than this a label touches the curve or the label beside it
  *  (capture 94f3447 S5, Albumin 4 on the iPhone: five ticks 18 px apart, "0.3 L" on the line; one rule for every chart since the root-cause audit, 5 Dec 2026). */

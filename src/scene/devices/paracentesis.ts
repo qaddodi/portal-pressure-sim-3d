@@ -43,8 +43,7 @@ export class ParacentesisNeedle {
   depth = 0;
   private ml = 0;
   /** the fluid's level (0 none, 1 flowing: it comes and goes by fading) and how far down the stream has reached (0 at the tip, 1 at the ripple) */
-  private flow = 0; private reach = 0;
-  private readonly coreRings = makeRings(LINE_N); private readonly streamRings = makeRings(STREAM_N); private readonly rippleRings = makeRings(RIPPLE_N);
+  private flow = 0;   private readonly coreRings = makeRings(LINE_N); private readonly streamRings = makeRings(STREAM_N); private readonly rippleRings = makeRings(RIPPLE_N);
   private readonly shaftRings = makeRings(SHAFT_N); private readonly hubRings = makeRings(HUB_N); private readonly lineRings = makeRings(LINE_N);
   private dirty = true;
   private readonly v = new Vector3();
@@ -68,7 +67,7 @@ export class ParacentesisNeedle {
   /** Put the needle at a depth (0..1) and a level of opacity (the procedure's fade). True while it needs a frame. */
   set(depth: number, opacity: number, fluid: { on: number; reach: number } = { on: 0, reach: 0 }): void {
     const on = depth > 0.001;
-    this.flow = fluid.on; this.reach = fluid.reach;
+    this.flow = fluid.on;
     if (on) { this.draw(depth); for (const o of [this.shaft, this.hub, this.line]) o.setAlpha(opacity); }
     for (const o of [this.shaft, this.hub, this.line]) o.show(on);
     const wet = on && fluid.on > 0.001;

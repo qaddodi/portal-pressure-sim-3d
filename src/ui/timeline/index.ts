@@ -19,7 +19,7 @@ import { guarded } from '../case/guard.ts';
 import { count } from '../text/count.ts';
 
 export { fmtClock, captureFrame } from './model.ts';
-export type { Entry, Pinned } from './model.ts';
+export type { Entry } from './model.ts';
 
 /** patientLabel (readouts-text.js): the preset's label, or Custom once the parameters have been moved. */
 export const patientLabel = (id: string | null = useEngine.getState().presetId, params: unknown = id === useEngine.getState().presetId ? patient.params : null): string =>

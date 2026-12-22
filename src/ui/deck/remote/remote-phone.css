@@ -33,7 +33,7 @@
 .rm-notice p { font-size: var(--t-val); line-height: 1.45; color: var(--text-2); max-width: 30ch; }
 .rm-over { position: fixed; inset: 0; z-index: var(--z-chrome); }
 .rm .rm-scrim { position: absolute; inset: 0; min-height: var(--hit); border: 0; background: rgb(var(--black-rgb) / .5); }
-.rm-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 80dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: var(--shadow-1); transform: translateY(100%); transition: transform var(--d-surface) var(--ease-move); }
+.rm-sheet { position: absolute; left: 0; bottom: 0; width: 100%; max-height: 80dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: var(--shadow-1); transform: translateY(100%); transition: transform var(--d-surface) var(--ease-move); }
 .rm-sheet[data-open] { transform: none; }
 .rm-sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 8px; }
 .rm-sheet h2 { font-family: var(--display); font-size: var(--t-big); font-weight: 600; }

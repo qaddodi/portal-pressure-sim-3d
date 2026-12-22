@@ -54,5 +54,3 @@ export function dipOut(who: unknown = null, ms = fadeMs(DIP_OUT_MS)): Promise<vo
   return ease(0, ms);
 }
 
-/** Whether the figure is dimmed (or dimming) now. */
-export const dipped = (): boolean => level > 0;

@@ -408,7 +408,6 @@ export const COURSES: readonly Course[] = [
   },
 ];
 
-export const courseOf = (id: string): Course | undefined => COURSES.find((c) => c.id === id);
 /** The day of each named step. */
 export const dayOfStep = (c: Course, id: string): number => c.steps.find((s) => s.id === id)?.day ?? NaN;
 /** The story with each {id} put to its step's day. */

@@ -4,7 +4,7 @@
 import type { ChartCtx } from './Chart.tsx';
 import { paletteOf } from './palette.ts';
 import type { Rgba } from './colour.ts';
-import { clearLookMemo, makeCtx, resolveProps, setTokenSource, withCtx } from './kit/chart-looks/resolve.js';
+import { makeCtx, resolveProps, setTokenSource, withCtx } from './kit/chart-looks/resolve.js';
 import { LOOKS as TABLE } from './kit/chart-looks/index.js';
 import { parseCssColor } from './kit/css-color.js';
 import type { LookId } from '../../looks/looks.ts';

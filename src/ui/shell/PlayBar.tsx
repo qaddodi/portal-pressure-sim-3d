@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { UI } from '../strings.generated.ts';
-import { useEngine, useShownKey } from '../../engine/index.ts';
+import { useEngine } from '../../engine/index.ts';
 import { useShell } from './store.ts';
 import { Menu } from '../surface/Menu.tsx';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
@@ -14,7 +14,6 @@ import { useUi } from '../ui-store.ts';
 import { BT } from '../bigtime/words.ts';
 import { restartPatient } from '../patients/index.ts';
 import { CMP } from '../compare/words.ts';
-import { envNow } from '../action/env.ts';
 import { Roll } from '../cards/Roll.tsx';
 import { useSwitching } from '../patients/switching.ts';
 import { roomFor, type Scale } from './lobule-strip.ts';

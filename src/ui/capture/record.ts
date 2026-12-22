@@ -8,7 +8,7 @@ import { useEngine } from '../../engine/index.ts';
 import { saveBlob } from '../deck/download.ts';
 import { commitOf } from '../../boot/release.ts';
 import { RECORD } from '../shell/words.ts';
-import { setRecordPhase, useRecording, noteWords, pickRecordMime, recordFileName, recordSize, recordBitrate, RECORD_FPS, type RecordPhase } from './record-model.ts';
+import { setRecordPhase, noteWords, pickRecordMime, recordFileName, recordSize, recordBitrate, RECORD_FPS } from './record-model.ts';
 import { createRecordRun, raiseToFullSize, type RecorderLike, type StreamLike } from './record-run.ts';
 
 /** The share options this page asks for. preferCurrentTab and the rest are Chrome's: a browser that does not know them ignores them. */

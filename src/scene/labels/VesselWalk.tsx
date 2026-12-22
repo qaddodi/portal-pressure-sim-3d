@@ -11,7 +11,6 @@ import { sceneApi, usePick } from '../api.ts';
 import { WALK, describe, step, stationStep } from './walk.ts';
 import { WALK_ORGANS } from '../../ui/action/walk-organs.ts';
 import { selectStructure, useSelection } from '../../ui/action/selection.ts';
-import { useShell } from '../../ui/shell/store.ts';
 import { enterOn, rovingNext } from './walk-focus.ts';
 import { setLayer } from '../intent.ts';
 import { announce } from '../../shared/a11y/announce.ts';

@@ -3,7 +3,6 @@
 // deck, apart from the charts file, so a talk opens exactly as before and the notes fetch theirs only when Print notes is pressed (nothing here is in the
 // first load). Under node (a test) it is read from disk.
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
-import { waitFor } from './store.ts';
 import { forBuild } from '../../../pwa/for-build.ts';
 
 /** The notes file's format (with the engine key and BAKE_VERSION it names the file; 2: ...; 4: a hepatic vein's Doppler recorded with the breath held, notes-make.ts BREATH_HELD_KINDS). */
@@ -23,9 +22,8 @@ export interface NotesDeck {
   doppler: Record<string, DopNote>; beats: Record<string, RecPack>; ev: Record<string, EvNote>;
 }
 
-const fetched = new Map<string, NotesDeck>(), held = new Map<string, NotesDeck>(), loading = new Map<string, Promise<void>>();
+const fetched = new Map<string, NotesDeck>(), held = new Map<string, NotesDeck>();
 const browser = typeof window !== 'undefined' && typeof fetch !== 'undefined';
-const FETCH_MS = 15000;
 
 /** Lays a parsed file in when it is the one for this engine and format (it is read only after `trustNotes` has matched it with the deck). */
 export function setNotes(id: string, n: NotesDeck | null): boolean {

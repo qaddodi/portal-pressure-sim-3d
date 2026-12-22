@@ -1,4 +1,3 @@
-import type { CelObject } from './materials/cel.ts';
 
 // Flow marks (look-and-feel.md section 2, options in section 11). Option A is the default until Mohammad picks:
 //   A  chevrons on the vessels the slide names and the picked vessel; the rest still
@@ -30,6 +29,4 @@ export function targetAmount(mode: FlowMarkMode, named: boolean, pulse: number):
     case 'D': return pulse;
   }
 }
-
-interface Track { obj: CelObject; named: boolean; amount: number }
 

@@ -3,7 +3,7 @@
 import { BRIDGE_VEIN_ID } from '../vessels/bridge-vein.ts';
 import { edgeOnLine, maskOf, maskSteps } from '../devices/probes/organ-edge.ts';
 import { stamp } from '../../boot/timeline.ts';
-import { Box3, Vector3 } from 'three';
+import { Box3 } from 'three';
 import { NETWORK, NETWORK_BY_ID } from '../vessels/network.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { FeederLives } from '../vessels/feeder-live.ts';

@@ -4,7 +4,6 @@
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { updateParams, currentParams } from '../action/params.ts';
 import { SURGICAL, placeShunt, removeShunt, shuntName, procedures, giveFluid, type Env } from './orders.ts';
-import { TREAT_WORDS } from './treat.generated.ts';
 import { clamp } from '../../shared/num.ts';
 
 export type Work = (n: number | null) => void;

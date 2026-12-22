@@ -2,10 +2,7 @@
 // (tests/ui-text-deck.test.ts); the readings come through here.
 import { latest, indexOf, patient, engine, onFrame, useEngine, holdTraces } from '../../engine/index.ts';
 import { liveFingerprint } from '../../engine/live-fingerprint.ts';
-import { NODES, EDGES } from '../../engine/hales/portal/topology.js';
-
-const NODE_AT = new Map<string, number>((NODES as unknown as ([string] | { id: string })[]).map((n, i) => [Array.isArray(n) ? n[0] : (n as { id: string }).id, i]));
-
+import { EDGES } from '../../engine/hales/portal/topology.js';
 
 /** A vessel's index in the engine's edge order (the texel of the vessel data). */
 export { indexOf as edgeIndex };
