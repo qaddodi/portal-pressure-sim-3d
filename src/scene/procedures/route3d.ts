@@ -233,8 +233,13 @@ export interface RouteBent { kind: string; mode: boolean; digest: string; z: Flo
 const bentKept = new Map<string, RouteBent>();
 /** How many routes were rounded here and how many were taken ready from the route worker (?perf, the tests). */
 export const bentStats = { laid: 0, taken: 0 };
+let aside: Set<string> | null = null;
+/** The kinds the route worker is about to lay (Stage, after the first picture), or null when none are coming. */
+export function awaitBent(kinds: readonly string[] | null): void { aside = kinds ? new Set(kinds) : null; }
+/** Whether the worker's rounding of this kind is still on its way. */
+export const bentAwaited = (kind: string): boolean => aside?.has(kind) ?? false;
 /** Takes a route's rounding laid elsewhere (the route worker): used by `route3d` only when its digest is that of the route's own inputs here. */
-export function takeBent(b: RouteBent): void { const key = `${b.kind}|${b.mode}`; if (!kept.has(key)) bentKept.set(key, b); }
+export function takeBent(b: RouteBent): void { aside?.delete(b.kind); const key = `${b.kind}|${b.mode}`; if (!kept.has(key)) bentKept.set(key, b); }
 /** The rounding `route3d` laid for a kind (the worker posts it back to the page). */
 export function bentOf(kind: string): RouteBent | null { return bentKept.get(`${kind}|${smoothJoinsOn()}`) ?? null; }
 /** Everything the rounding reads, as one string: the samples before it, the shaft's radius, and the drawn course of every vessel the route runs in (points, radius, tapers, ends). */
