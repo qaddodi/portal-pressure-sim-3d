@@ -120,6 +120,8 @@ test('the caption: the grade, the bleed, the bands', () => {
   assert.equal(captionOf({ metrics: { varix: { present: true, grade: { label: 'Large' } } }, bleed: { active: true, site: 'VAR' } }), 'Large varices · bleeding');
   assert.equal(captionOf({ metrics: { varix: { present: true, grade: { label: 'Large' } } }, bands: 2 }), 'Large varices · banded');
   assert.equal(captionOf(null), 'No varices');
+  // (banded flat: grade None with the varices present; the screen read "None varices banded", 22 Dec)
+  assert.equal(captionOf({ metrics: { varix: { present: true, grade: { label: 'None' } } }, bands: 2 }), 'Banded varices');
 });
 
 test('the lens opens in free space beside the ring, clear of the cards and the bleed; it keeps its place while it fits', () => {
