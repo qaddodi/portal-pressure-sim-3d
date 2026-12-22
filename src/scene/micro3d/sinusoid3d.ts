@@ -22,8 +22,8 @@ import { BLEND, INLET, blendShare, inletOn, venuleShare } from '../sinusoid/inle
 import { U } from '../sinusoid/view.ts';
 import { SIN_REL } from '../lobule/frames.ts';
 import { HCT_HEALTHY } from '../lobule/model.ts';
-import { CELL, SEED, SLOT, UM, canaliculusAt, cellOf, edgeAt, nucAt, poreAt, poreOpenness, underNucleus, type Pore } from '../sinusoid/layout.ts';
-import { TROUGH_K, WALL, buildBore, buildCut, buildNucleusSection, buildShellSteps, newWeights, phiAt, wallColumns, type Weights } from './sinusoid-wall.ts';
+import { CELL, SEED, SLOT, UM, canaliculusAt, cellOf, edgeAt, nucAt, poreOpenness, type Pore } from '../sinusoid/layout.ts';
+import { TROUGH_K, WALL, band, buildBore, buildCut, buildNucleusSection, buildShellSteps, clearPores, newWeights, phiAt, strip, wallColumns, type Weights } from './sinusoid-wall.ts';
 import { CEL_STYLE } from '../cel-style.ts';
 import { GRAIN, hepatocyteLook, nucleusWobble } from '../sinusoid/lens.ts';
 import { SHAPE_NODES, SHAPE_RAMP, inletUniforms, restDisseW, restHalfW, shapeInverse, shapeUniform } from './sinusoid-shape.ts';
@@ -947,11 +947,12 @@ export class Sinusoid3D {
 
     // the basement membrane (cirrhosis): a band on Disse's lining side, shown by its own opacity
     {
-      const b = new MeshBuilder();
-      for (const s of [-1, 1] as Side[]) band(b, xs, (x) => Y(s * (g.wallIn(x) - 0.05)), (x) => Y(s * (g.wallIn(x) + 0.55)), Z.disse + 0.12);
+      // (each x's widths asked once: the four bands asked the inlet's shape for them sixteen times an x)
+      const b = new MeshBuilder(), wIn = xs.map((x) => g.wallIn(x)), far = xs.map((x) => g.hepIn(x) + UM.hep + UM.disse);
+      for (const s of [-1, 1] as Side[]) band(b, xs, (_, i) => Y(s * (wIn[i]! - 0.05)), (_, i) => Y(s * (wIn[i]! + 0.55)), Z.disse + 0.12);
       yield;
       // and on the neighbour's lining side of its Disse
-      for (const s of [-1, 1] as Side[]) band(b, xs, (x) => Y(s * (g.hepIn(x) + UM.hep + UM.disse - 0.55)), (x) => Y(s * (g.hepIn(x) + UM.hep + UM.disse + 0.05)), Z.disse + 0.12);
+      for (const s of [-1, 1] as Side[]) band(b, xs, (_, i) => Y(s * (far[i]! - 0.55)), (_, i) => Y(s * (far[i]! + 0.05)), Z.disse + 0.12);
       yield;
       b.build(this.bm.geometry);
     }
@@ -999,13 +1000,13 @@ export class Sinusoid3D {
     const d = this.gapData, g = this.flat.g, bb = this.boreB.reset();
     d.fill(0);
     for (let side = 0; side < 2; side++) {
-      const sd = side === 0 ? SEED.poreUp : SEED.poreDn, nsd = side === 0 ? SEED.nucUp : SEED.nucDn;
+      const clear = clearPores(side, GAP_X0, GAP_SLOTS);   // (none under an endothelial cell's swell)
       for (let j = GAP_X0; j < GAP_X0 + GAP_SLOTS; j++) {
         if (((j - GAP_X0) & 127) === 127) yield;   // (a quarter of a side's slots a step)
-        const p = poreAt(j, sd);
+        const p = clear[j - GAP_X0];
         if (!p) continue;
         const o = poreOpenness(p.th, por) * (1 - venuleShare(p.x, this.flat.cur));   // (the venule's lining has no fenestrae)
-        if (o < 0.04 || underNucleus(p.x, nsd)) continue;
+        if (o < 0.04) continue;
         // (the slot of a pore at x is floor(x): the shader cuts |x - slot - 0.5| under the half width)
         const slot = Math.floor(p.x / SLOT) - GAP_X0;
         if (slot < 0 || slot >= GAP_SLOTS) continue;
@@ -1154,8 +1155,8 @@ export class Sinusoid3D {
     const [wall, nuc, fib] = this.mediaB.map((b) => b.reset()) as [MeshBuilder, MeshBuilder, MeshBuilder], cols = xs.map((x) => ({ x, c: at(x), f: at(x + 0.25), b: at(x - 0.25) }));
     const rows = Array.from({ length: R + 1 }, (_, j) => ({ t: j / R, z: top(j / R), zf: top(j / R + e), zb: top(j / R - e), tone: wallTone(tones, j / R) }));
     for (const sd of [-1, 1] as Side[]) {
-      const r0 = wall.count;
-      for (const { x, c, f, b } of cols) {
+      const r0 = wall.count;   // (the far side is the near one's vertices mirrored, not worked out again)
+      if (sd > 0) wall.mirrorY(0, r0); else for (const { x, c, f, b } of cols) {
         // (its colour comes out of Disse's from where it rises through Disse's floor, over the whole funnel: no seam where the two meet)
         const rise = smooth(0.3, 1, c[2]);
         for (const { t, z: zt, zf, zb, tone } of rows) {
@@ -1211,20 +1212,6 @@ const lens = (x: number, xc: number, len: number): number => Math.max(0, 1 - ((x
 function wallTone(c: readonly [RGB, RGB, RGB, RGB], t: number): RGB {
   if (t >= 0.97) return c[3];
   return t < 0.4 ? mix3(c[0], c[1], t / 0.4) : mix3(c[1], c[2], (t - 0.4) / 0.57);
-}
-
-/** A thin strip along x on a surface: its two edges at `y(x, -1)` and `y(x, 1)` (plane y), at height `z(x)`, facing the viewer. */
-function strip(b: MeshBuilder, xs: readonly number[], y: (x: number, u: number) => number, z: (x: number) => number): void {
-  const r0 = b.count;
-  for (const x of xs) { b.v(x, y(x, -1), z(x), 0, 0, 1); b.v(x, y(x, 1), z(x), 0, 0, 1); }
-  for (let i = 0; i < xs.length - 1; i++) { const a = r0 + i * 2; if (y(xs[i]!, 1) > y(xs[i]!, -1)) b.quad(a, a + 2, a + 3, a + 1); else b.quad(a, a + 1, a + 3, a + 2); }
-}
-
-/** A flat band between two curves along x (plane y), facing the viewer at depth z. */
-function band(b: MeshBuilder, xs: readonly number[], y0: (x: number) => number, y1: (x: number) => number, z: number, aux = false): void {
-  const r0 = b.count;
-  for (const x of xs) { b.v(x, y0(x), z, 0, 0, 1); b.v(x, y1(x), z, 0, 0, 1); if (aux) b.aux.push(-1, 1); }
-  for (let i = 0; i < xs.length - 1; i++) { const a = r0 + i * 2; if (y1(xs[i]!) > y0(xs[i]!)) b.quad(a, a + 2, a + 3, a + 1); else b.quad(a, a + 1, a + 3, a + 2); }
 }
 
 /** Half the contact between two hepatocytes (µm): next to nothing, so neighbours touch and their two lines read as one thin line (Mohammad 20 Nov 2026: "the hepatocytes should be next

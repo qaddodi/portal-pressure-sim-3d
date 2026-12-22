@@ -6,7 +6,7 @@
 //
 // Everything here is pure geometry in the sinusoid's frame (µm; y down, z toward the viewer): the scene (sinusoid3d.ts) puts it in the plane (y up) and gives it colours and shaders.
 import { MeshBuilder, Pacer, meshWork } from './cel3d.ts';
-import { SEED, nucAt } from '../sinusoid/layout.ts';
+import { SEED, nucAt, poreAt, underNucleus, type Pore } from '../sinusoid/layout.ts';
 import { clamp } from '../../shared/num.ts';
 
 /** The lumen's depth as a share of its half width (the same as sinusoid3d's Z.trough: tests/micro3d-wall.test.ts holds the two together). */
@@ -185,6 +185,28 @@ export function buildNucleusSection(b: MeshBuilder, g: WallGeo, side: Side, xn: 
     }
   }
   for (let r = 0; r < rings; r++) for (let i = 0; i < seg; i++) { const a0 = base + r * (seg + 1) + i, b0 = a0 + seg + 1; b.quad(a0, b0, b0 + 1, a0 + 1); }
+}
+
+const clear: (readonly (Pore | null)[])[] = [];
+/** A lining's fenestrae by slot (side 0 up, 1 down; slots j0 to j0 + n), null where there is none or an endothelial cell's swell covers it: the layout's own answers, asked once and kept. */
+export function clearPores(side: number, j0: number, n: number): readonly (Pore | null)[] {
+  const sd = side === 0 ? SEED.poreUp : SEED.poreDn, nsd = side === 0 ? SEED.nucUp : SEED.nucDn;
+  return clear[side] ??= Array.from({ length: n }, (_, i) => { const p = poreAt(j0 + i, sd); return p && !underNucleus(p.x, nsd) ? p : null; });
+}
+
+/** A thin strip along x on a surface: its two edges at `y(x, -1)` and `y(x, 1)` (plane y), at height `z(x)`, facing the viewer. Each edge is asked for once. */
+export function strip(b: MeshBuilder, xs: readonly number[], y: (x: number, u: number) => number, z: (x: number) => number): void {
+  const r0 = b.count, up: boolean[] = [];
+  for (const x of xs) { const lo = y(x, -1), hi = y(x, 1), zx = z(x); b.v(x, lo, zx, 0, 0, 1); b.v(x, hi, zx, 0, 0, 1); up.push(hi > lo); }
+  for (let i = 0; i < xs.length - 1; i++) { const a = r0 + i * 2; if (up[i]) b.quad(a, a + 2, a + 3, a + 1); else b.quad(a, a + 1, a + 3, a + 2); }
+}
+
+type Along = (x: number, i: number) => number;
+/** A flat band between two curves along x (plane y; each is given x and its place in xs, and asked once), facing the viewer at depth z. */
+export function band(b: MeshBuilder, xs: readonly number[], y0: Along, y1: Along, z: number, aux = false): void {
+  const r0 = b.count, up: boolean[] = [];
+  for (let i = 0; i < xs.length; i++) { const x = xs[i]!, lo = y0(x, i), hi = y1(x, i); b.v(x, lo, z, 0, 0, 1); b.v(x, hi, z, 0, 0, 1); if (aux) b.aux.push(-1, 1); up.push(hi > lo); }
+  for (let i = 0; i < xs.length - 1; i++) { const a = r0 + i * 2; if (up[i]) b.quad(a, a + 2, a + 3, a + 1); else b.quad(a, a + 1, a + 3, a + 2); }
 }
 
 /** A bore of radius r in the slot at x (µm): the gutter the cut makes through the first (half a cylinder along y, below the cut) and the whole cylinder of the second down the curve, each from the
