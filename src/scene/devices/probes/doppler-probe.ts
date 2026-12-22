@@ -18,7 +18,6 @@ import { len3, UNITS_PER_SCENE } from '../../figure-frame.ts';
 import { STENT_SITES } from '../../../engine/hales/portal/topology.js';
 import { PROBE, SLACK, gateFrac, awayFromProbe, createProbeMind, fitPoseInto, probePoseInto, makeProbePose, makeProbeGeom, probeGeomInto, probeSwing, probeTurn, probeFade } from './kit/dop-probe.js';
 import { easeMove } from '../../../ui/tests/kit/ease.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
-import { smooth01 } from '../../../ui/tests/kit/num.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
 import { DEVICE_TOKENS, type DeviceTokens } from '../../procedures/kit/device-tokens.ts';
 import type { LookId } from '../../palette.ts';
@@ -207,7 +206,7 @@ export class DopplerProbe {
   private on = false;                  // drawn at its place
   private has = false;
   private oP = 1;                      // how far it has swung out: 0 at its place, 1 out
-  private headP = 1; private headOff = false;
+  private headOff = false;
   private swap = false;                // drawing back to move to another vessel or third
   private cur = { ang: 0, d: 0, k: 1 };
   private tgt = { ang: 0, d: 0, k: 1, ax: 0, r: 0, sw: 0 };
@@ -406,16 +405,16 @@ export class DopplerProbe {
     this.shown += (want - this.shown) * k;
     if (Math.abs(want - this.shown) < 0.004) this.shown = want;
     const moving = this.shown !== prev || (on && key !== this.placedKey);
-    if (this.shown !== prev) this.paint(this.shown, 1);
+    if (this.shown !== prev) this.paint(this.shown);
     return moving;
   }
 
-  /** Marks and head at their strengths (the whole probe's, the head's own) and the group visible while any shows. */
-  private paint(a: number, headA: number): void {
+  /** Marks and head at the probe's strength and the group visible while any shows (a card it cannot clear stands over the head, never hides it). */
+  private paint(a: number): void {
     const vis = a > 0.002;
     // (a mark's presence is STRUCTURAL only (the screen is not on top of it, the display is not shut on it) and never gated on the probe's own fade: the two multiply, and presence is already whole when the probe's `a` starts to rise, so the marks arrive with the probe, not after it; the head's alpha is its own, so its alpha alone brings it and takes it away)
     for (const o of this.markParts) { o.setAlpha(vis ? a : 0); o.show(!this.overlay && !(this.shut && this.closing.includes(o))); }
-    for (const o of this.headParts) { o.present(); o.setAlpha(a * headA); }
+    for (const o of this.headParts) { o.present(); o.setAlpha(a); }
     this.wedge.visible = vis; this.wedgeMat.opacity = a;
   }
 
@@ -505,7 +504,6 @@ export class DopplerProbe {
       if (!this.on || !this.has) this.oP = 1;   // shown afresh: it comes in from out, fading, and with motion swinging
       this.has = true;
       this.cur.ang = next.ang; this.cur.d = next.d; this.cur.k = next.k;
-      this.headP = pose.headOff ? 0 : 1;
     } else this.cur.ang = next.ang + angTo(next.ang, this.cur.ang);   // the short way round
     Object.assign(n, next);
     this.k = pose.k; this.headOff = !!pose.headOff;
@@ -543,14 +541,12 @@ export class DopplerProbe {
       if (Math.abs(t.ang - c.ang) < 0.3) c.ang = t.ang;
       if (Math.abs(t.d - c.d) < 0.3) c.d = t.d;
       if (Math.abs(t.k - c.k) < 0.004) c.k = t.k;
-      const hStep = (dt * 1000) / 420;
-      this.headP = this.headOff ? Math.max(0, this.headP - hStep) : Math.min(1, this.headP + hStep);
     }
     const stepP = (dt * 1000) / PROBE.OUT_MS, was = this.oP;
     this.oP = this.on ? Math.max(0, this.oP - stepP) : Math.min(1, this.oP + stepP);
     const placed = this.has && this.oP < 1;
     if (!placed) {
-      if (this.shown !== 0) { this.shown = 0; this.paint(0, 1); }
+      if (this.shown !== 0) { this.shown = 0; this.paint(0); }
       if (!this.on && this.oP >= 1) { this.has = false; if (!this.swap) this.placedKey = ''; }
       return moving || this.on || this.swap;
     }
@@ -560,8 +556,8 @@ export class DopplerProbe {
     const fr = this.frameFor(B, this.gate3, angDraw);
     const rNow = g ? g.r * B.sc : t.r;
     this.lay(fr, { D: Math.max(0, rNow) + c.d, r: rNow, k: c.k, phi: angTo(angDraw, t.ax), out: o }, { ox: B.ox, oy: B.oy, ang: angDraw });
-    const op = probeFade(this.oP) as number, headA = smooth01(this.headP) as number;
-    this.shown = op; this.paint(op, headA);
+    const op = probeFade(this.oP) as number;
+    this.shown = op; this.paint(op);
     // where it stands, for the labels and the tests
     this.gateAtScreen.x = B.ox; this.gateAtScreen.y = B.oy;
     const rad = angDraw * RAD, cc = Math.cos(rad), ss = Math.sin(rad), D = Math.max(0, rNow) + c.d, S = PROBE.SCALE * c.k;
@@ -573,7 +569,7 @@ export class DopplerProbe {
     if (!this.pose) this.pose = { gate: new Vector3(), face: new Vector3(), s: new Vector3(), across: new Vector3(), flow: new Vector3(), rPx: 0, k: 1 };
     const P = this.pose;
     P.gate.copy(fr.gate); P.s.copy(fr.ex).normalize(); P.across.copy(fr.ey).normalize(); P.flow.copy(g?.t ?? this.tan3); P.face.copy(fr.gate).addScaledVector(fr.ex, D); P.rPx = rNow; P.k = c.k;
-    const settled = this.on ? c.ang === t.ang && c.d === t.d && c.k === t.k && this.oP === 0 && this.headP === (this.headOff ? 0 : 1) : this.oP >= 1;
+    const settled = this.on ? c.ang === t.ang && c.d === t.d && c.k === t.k && this.oP === 0 : this.oP >= 1;
     return moving || !settled || this.oP !== was || !!env.moving?.();
   }
 

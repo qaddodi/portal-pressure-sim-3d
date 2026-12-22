@@ -56,12 +56,5 @@ export function scanTilt(tx: number, y: number, spleen: boolean, w: number, card
 /** The probe's turn on the screen (degrees clockwise from along +x, y down): the liver's `deg`, the spleen's 180 - deg. */
 export const scanTurnOf = (deg: number, spleen: boolean): number => (spleen ? 180 - deg : deg);
 
-/** Whether a card covers the probe's body (its head and cable fade out, the waves stay: scanHead). */
-export function headCovered(tx: number, y: number, turn: number, cards: readonly Box[]): boolean {
-  const q = scanBody(tx, y, turn);
-  for (const r of cards) if (r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0) return true;
-  return false;
-}
-
 /** Where an organ's silhouette is on the line through `anchor` along `aim` (the probe's inward direction), written into `out` (scene units); false when the organ has none there (the scene's: organ-edge.ts). */
 export type OrganEdge = (organ: 'liver' | 'spleen', anchor: Vector3, aim: Vector3, out: Vector3) => boolean;

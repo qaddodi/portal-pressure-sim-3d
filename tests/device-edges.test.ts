@@ -13,7 +13,7 @@ import { NEEDLE_EDGE, SCOPE_EDGE_A, mixHex, resolveEdge, scopeEdge, scopeSoftHex
 import { EndoScope, FAN_COLS, FAN_ROWS, MARK_EVERY, MARK_UNITS, SCOPE_BEND, SCOPE_CREAM, SCOPE_LIGHT, SCOPE_NEEDLE, SCOPE_SILVER, SCOPE_TUBE } from '../src/scene/devices/probes/scope.ts';
 import { DopplerProbe, WEDGE_STOPS, WEDGE_MID } from '../src/scene/devices/probes/doppler-probe.ts';
 import { SWATCH } from '../src/scene/devices/probes/probe-shape.ts';
-import { FibroProbe, HEAD_MS, SCAN_FADE_MS, BODY_LIFT, bodyFill, tapAt, TAP_V } from '../src/scene/devices/probes/fibro-probe.ts';
+import { FibroProbe, SCAN_FADE_MS, BODY_LIFT, bodyFill, tapAt, TAP_V } from '../src/scene/devices/probes/fibro-probe.ts';
 import { ArriveTrack } from '../src/scene/devices/probes/ease-track.ts';
 import { Bands } from '../src/scene/devices/bands.ts';
 import type { DeviceObject } from '../src/scene/devices/device-object.ts';
@@ -124,8 +124,8 @@ test('the Doppler beam\'s middle stop is .46 at the face, .22 at .8, 0 at the fa
   assert.deepEqual([...WEDGE_STOPS], [0.46, 0.22, 0]); assert.equal(WEDGE_MID, 0.8);
 });
 
-test('the FibroScan probe fades over 420 ms and its head over 240 ms, on the arrive curve, not an exponential', () => {
-  assert.equal(SCAN_FADE_MS, 420); assert.equal(HEAD_MS, 240);
+test('the FibroScan probe fades over 420 ms, on the arrive curve, not an exponential', () => {
+  assert.equal(SCAN_FADE_MS, 420);
   const t = new ArriveTrack(0);
   t.go(1, 420, 1000);
   assert.equal(t.step(1000), true); assert.equal(t.value, 0);
