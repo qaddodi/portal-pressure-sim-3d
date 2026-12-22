@@ -41,13 +41,16 @@
  },
  "tests/frame-cost-walk.test.ts": {
   "owner": "Frame-cost owner (whoever next touches scene micro or the Lobule/Sinusoid camera)",
-  "why": "Red at the integration tip on 20 Dec, alone on a 4-core CPU container and in the 18 Dec full run: 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. Node on CPU is not a phone, so not yet judged a real regression.",
+  "why": "Red at the integration tip on 20 Dec, alone on a 4-core CPU container and in the 18 Dec full run: 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. Node on CPU is not a phone, so not yet judged a real regression. 22 Dec: the file also outlives its time cap, at 7645d2d9 with no other change too (no result in 200 s).",
   "since": "2026-12-20",
   "expires": "2026-12-27",
   "tests": [
    {
     "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling",
     "expect": "over its ceiling"
+   },
+   {
+    "name": "(file)"
    }
   ]
  },
@@ -156,18 +159,6 @@
    {
     "name": "the ratchet: every file that labels a reading \"HVPG\" asks the stent rule or is exempt for a stated reason; no exempt file has since started asking",
     "expect": "a file prints an HVPG without asking whether a stent is in"
-   }
-  ]
- },
- "tests/scene-triangles.test.ts": {
-  "owner": "Vessel thread \"Improve 3D visuals, shaders and palettes\" (the smooth joins, 6c6a4971)",
-  "why": "Red since 6c6a4971 (smooth vessel joins): the vessel pass went from 474,264 to 606,480 triangles against 475,000 and the organ pass from 641,812 to 649,820 against 645,000 (measured on 89afd158 and on b6411f0e). A raise is Mohammad's call; a cut is the vessel thread's.",
-  "since": "2026-12-22",
-  "expires": "2026-12-29",
-  "tests": [
-   {
-    "name": "triangles sent per pass at the phone fit stay under their ceilings",
-    "expect": "organs pass sent 649820 > 645000"
    }
   ]
  }
