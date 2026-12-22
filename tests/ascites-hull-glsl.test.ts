@@ -108,5 +108,5 @@ test('the programs: the world light, no rim, no hard step of colour, the rest ey
 });
 
 test('the hull gives both its programs to the GLSL compile test, the back sheet with HULL_BACK defined', () => {
-  assert.deepEqual(GL_PROGRAMS.map((p) => Object.keys('defines' in p ? p.defines : {})), [[], ['HULL_BACK']]);
+  assert.deepEqual(GL_PROGRAMS.map((p) => Object.keys((p as { defines?: object }).defines ?? {})), [[], ['HULL_BACK']]);
 });
