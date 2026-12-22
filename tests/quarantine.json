@@ -1,5 +1,24 @@
 {
  "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/frame-cost-walk.test.ts": {
+  "owner": "Thread \"Fix the set-aside app tests\"",
+  "why": "Set aside 20 Dec for 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. Both causes are fixed (7ce6027a: the venule wall is built with each width worked out once; 7cb9f323: the camera's own step takes the 6 ms floor, owner's card) and the walk passed 2 of 2 twice at a21c4bac. On the merged tip of 22 Dec, alone on a 4-core container, it re-walks for 5 to 9 minutes and names a different part each run (probes 9.4 ms of 7.1; circuit 6.5 of 6.1; highlight 1.9 of 1.5; micro 33 of 28.9 at the PSVD patient, twice), so it is not steady yet. The date is not moved.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling",
+    "expect": "over its ceiling"
+   },
+   {
+    "name": "every frame of the walk (background not run) holds every part to its budget or its measured ceiling",
+    "expect": "over its ceiling"
+   },
+   {
+    "name": "(file)"
+   }
+  ]
+ },
  "tests/notes-real-blank.test.ts": {
   "owner": "Printed-notes page maker (a thread of its own; Mohammad's pick on the 21 Dec card in \"Fix the set-aside app tests\" decides between this and new limits)",
   "why": "Deck wording since 19 Dec moved 16 talks' printed pages while their golden plans and real-page records stayed stale (the 13 minute journal test is not run on pushes). Measured again 21 Dec: ascites, hyperdynamic, landmark-trials, prehepatic and varices are over their hole ceilings at the preview tip; ncph, tips-candidacy and tips-complete are over after this push's cuts of repeated sentences. The ceilings are frozen and the page maker does not fill these pages yet.",
