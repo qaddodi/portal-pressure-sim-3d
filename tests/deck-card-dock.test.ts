@@ -2,8 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
-import { createDock, closedPx, shows, settleOf, translateAt, DOCK_MS, FADE_MS } from '../src/ui/cards/dock.ts';
-import { planLayout } from '../src/ui/layout/plan.ts';
+import { createDock, closedPx, downPx, shows, settleOf, translateAt, DOCK_MS, FADE_MS } from '../src/ui/cards/dock.ts';
+import { planLayout, wordsOnTop, footReserve } from '../src/ui/layout/plan.ts';
 
 // Mohammad, 20 Nov, mobile "when I swipe up the instrument card doesn't move up slowly and hide except a little handle, then I can swipe anywhere down to open it". The dock (presenter.js dockTouch):
 // the card follows the finger, a flick (0.5 px/ms) or past half decides, it glides to its handle (GRIP 34) or back.
@@ -83,8 +83,51 @@ test('the plan keeps the docked card up where it was, and the layer slides it aw
   assert.ok(plan.tucked && plan.tucked.h === 220, 'the card keeps its own place and size');
   assert.ok(!plan.cards.some((c) => c.slot === 'data'), 'the figure has the room it left');
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
-  assert.match(layer, /useDockSwipe\(\{ enabled: dockable/);
+  assert.match(layer, /useDockSwipe\(\{\s+enabled: dockable/);
   assert.doesNotMatch(layer, /setDocked\(true\); return; \}/, 'the old release-only dock is gone');
   const frame = readFileSync(new URL('../src/ui/cards/CardFrame.tsx', import.meta.url), 'utf8');
-  assert.match(frame, /translate: `0 \$\{snapPx\(-closedPx\(rect\.h\)\)\}px`/);   // (snapped to a device pixel: snap-px.ts)
+  assert.match(frame, /atTop \? -downPx\(rect\.h, footReserve\(vp\)\) : -closedPx\(rect\.h\)/);   // (snapped to a device pixel: snap-px.ts)
+});
+
+// Settings › Teaching card on top (Mohammad, 21 Dec): in a talk on an iPhone or an upright iPad the words stand on top, the instrument at the foot with the pill, and it tucks downward.
+test('words on top: the two cards trade places, the foot card keeps the pill, and it docks to the screen\'s foot with the words still up', () => {
+  const safe = { top: 62, right: 0, bottom: 34, left: 0 };
+  for (const [w, h] of [[402, 874], [440, 956], [440, 736], [834, 1194]] as const) {
+    const vp = { w, h, safe, wordsTop: true };
+    assert.ok(wordsOnTop(vp), `${w}x${h}`);
+    const needs = [{ id: 'teach', slot: 'words', h: 220 }, { id: 'ladder', slot: 'data', h: 280, keeps: true }] as const;
+    const plan = planLayout(vp, [...needs]);
+    const words = plan.cards.find((c) => c.slot === 'words')!.rect, data = plan.cards.find((c) => c.slot === 'data')!.rect;
+    assert.equal(words.y, safe.top + 8);
+    assert.equal(data.y + data.h, h - footReserve(vp), 'the instrument stands on the foot');
+    assert.ok(words.y + words.h < data.y, 'never over each other');
+    assert.ok(data.y < plan.bar.rect.y && plan.bar.rect.y + plan.bar.rect.h <= data.y + data.h, 'the pill stands in the foot card');
+    const away = planLayout(vp, [...needs], 'words', 0, true);
+    assert.ok(away.docked);
+    assert.deepEqual(away.cards.map((c) => c.slot), ['words'], 'the words stay up');
+    assert.equal(away.strip!.rect.y + away.strip!.rect.h, h, 'its edge is at the screen\'s foot');
+    assert.ok(away.strip!.rect.y >= away.bar.rect.y + away.bar.rect.h, 'under the pill, never on it');
+    assert.ok(away.tucked!.y - downPx(away.tucked!.h, footReserve(vp)) === away.strip!.rect.y, 'the card slides down to that edge');
+    assert.ok(away.free.y + away.free.h <= away.bar.rect.y, 'the figure keeps off the pill standing alone');
+    const lone = planLayout(vp, [{ id: 'teach', slot: 'words', h: 2000 }]);
+    assert.ok(lone.cards[0]!.rect.y + lone.cards[0]!.rect.h < lone.bar.rect.y, 'words alone never reach the pill');
+  }
+});
+
+test('words on top is for a stacked screen only, and off it changes nothing', () => {
+  const safe = { top: 0, right: 0, bottom: 0, left: 0 };
+  for (const [w, h] of [[1440, 900], [956, 440], [1194, 834]] as const) assert.equal(wordsOnTop({ w, h, safe, wordsTop: true }), false, `${w}x${h}`);
+  assert.equal(wordsOnTop({ w: 402, h: 874, safe }), false);
+});
+
+test('a card at the foot follows the finger down to its edge and back', () => {
+  const { dock, tick } = world();
+  const pos = el(), px = downPx(300, 8);
+  assert.equal(px, -274);
+  dock.begin({ pos, inner: null }, px, 0);
+  dock.move(137, 0);   // (half way down)
+  assert.equal(pos.v.translate, '0 137.00px');
+  dock.glide(1, DOCK_MS, () => undefined);
+  for (let i = 0; i < 30; i++) tick(16);
+  assert.equal(pos.v.translate, '0 274.00px');
 });

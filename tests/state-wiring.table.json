@@ -45,6 +45,10 @@
    "reach": "react",
    "file": "src/ui/shell/BuildPill.tsx"
   },
+  "wordsTop": {
+   "reach": "subscribe",
+   "file": "src/ui/ui-store.ts"
+  },
   "organDepth": {
    "reach": "subscribe",
    "file": "src/scene/organs/organ-settings.ts"

@@ -5,7 +5,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { readQuarantine } from './gate-lib.mjs';
-import { CONTEXT, gateBase, gateResult, isComplete, reconcileRecord, statusFor, summaryMarkdown } from './gate-result.mjs';
+import { CAP_SECONDS, CONTEXT, gateBase, gateResult, isComplete, reconcileRecord, statusFor, summaryMarkdown } from './gate-result.mjs';
 import { codeTree } from './gate-record.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -28,7 +28,7 @@ console.log(`gate: judging ${head.slice(0, 9)} against ${base.slice(0, 9) || '(n
 
 // the restored chart numbers decide whether the tests that read them can run; stale ones make the run PARTIAL (named, amber), never a silent pass
 const resultFile = `${env.RUNNER_TEMP ?? '/tmp'}/gate-result.json`;
-const run = spawnSync(process.execPath, ['scripts/pre-push.mjs', '--base', base || 'HEAD~1', '--core', '--json', resultFile, '--budget', '420', '--cap', '1500', '--test-timeout', '240'], { cwd: root, stdio: 'inherit', env: { ...env, PPS_BASE: '' } });
+const run = spawnSync(process.execPath, ['scripts/pre-push.mjs', '--base', base || 'HEAD~1', '--core', '--json', resultFile, '--budget', '420', '--cap', String(CAP_SECONDS), '--test-timeout', '240'], { cwd: root, stdio: 'inherit', env: { ...env, PPS_BASE: '' } });
 let result;
 try { result = JSON.parse(readFileSync(resultFile, 'utf8')); } catch { result = gateResult({ ok: false, failed: ['the gate did not finish (no result file)'], base }); }
 if (run.status !== 0) result.ok = false;
