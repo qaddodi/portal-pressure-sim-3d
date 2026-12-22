@@ -3,6 +3,7 @@
 import { clock } from '../../../clock/frame.ts';
 import { useUi } from '../../ui-store.ts';
 import { advance } from '../../cards/advance.ts';
+import { tapCardAt } from '../../cards/card-zoom.ts';
 import { drawScreen } from '../../capture/capture.ts';
 import { pictureEncoder, pageEncode } from '../../capture/picture-encoder.ts';
 import { readBox } from '../../layout-snap.ts';
@@ -84,13 +85,22 @@ export function hostRemote(): void {
     else if (again && now - changed >= AGAIN_MS) { again = false; void snap(); }
   }
 
+  /** A place on the phone's picture as a place on this window. */
+  function onWindow(x: number, y: number): [number, number] {
+    const box = readBox(document.getElementById('root') ?? document.body);
+    return [box.left + x * box.width, box.top + y * box.height];
+  }
   function point(x: number, y: number): void {
     if (useUi.getState().black) return;
-    const root = document.getElementById('root') ?? document.body, box = readBox(root);
-    const px = box.left + x * box.width, py = box.top + y * box.height;
     pointed = clock.now();
     // (the spotlight stands over the whole page, cards included, as the L key's does)
-    talkLaser()?.at(px, py);
+    talkLaser()?.at(...onWindow(x, y));
+  }
+  /** The card under a tap grows or goes back, and the phone gets a picture of it. */
+  function enlarge(x: number, y: number): void {
+    if (useUi.getState().black) return;
+    tapCardAt(...onWindow(x, y));
+    changed = clock.now(); again = true;
   }
   function lift(): void {
     if (!pointed) return;
@@ -104,6 +114,7 @@ export function hostRemote(): void {
     if (!ui.deck || !ui.stops.length) return;
     if (m.t === 'pt') { if (m.n > lifted) point(m.x, m.y); }
     else if (m.t === 'lift') { lifted = m.n; lift(); }
+    else if (m.t === 'tap') { lift(); enlarge(m.x, m.y); }
     else if (m.t === 'next') { lift(); advance('press'); }
     else if (m.t === 'prev') { lift(); ui.move('back'); }
     else if (m.t === 'go') { lift(); ui.go(Math.min(m.i, ui.stops.length - 1)); }
