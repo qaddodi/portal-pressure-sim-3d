@@ -20,13 +20,6 @@
   "tests/first-open-spikes.test.ts",
   "tests/background-step-cap.test.ts",
   "tests/frame-cost-walk.test.ts",
-  "tests/ascites-fluid-view.test.ts",
-  "tests/skin-aside.test.ts",
-  "tests/baked-patients.test.ts",
-  "tests/lecture-export.test.ts",
-  "tests/engine-warm-kept.test.ts",
-  "tests/pick-vessel-at.test.ts",
-  "tests/route-worker-bends.test.ts",
-  "tests/vertex-normals-same-bits.test.ts"
+  "tests/ascites-fluid-view.test.ts"
  ]
 }
