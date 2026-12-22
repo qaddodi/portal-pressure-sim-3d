@@ -138,6 +138,15 @@ export function applyLook(id: LookId, root: HTMLElement = document.documentEleme
   for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', LOOKS[id].bg);
 }
 
+/** The Home Screen launch pictures wear the chosen look; System keeps the Light and Dark pair. index.html's first script does the same at boot (tests/boot-look.test.ts).
+ *  iOS takes a picture when the icon is added, so the links must be right before then. */
+export function launchImages(choice: LookChoice, doc: Pick<Document, 'querySelectorAll'> = document): void {
+  for (const link of doc.querySelectorAll('link[rel="apple-touch-startup-image"]')) {
+    const name = choice !== 'system' ? choice : link.getAttribute('media')?.includes('prefers-color-scheme: dark') ? 'dark' : 'light';
+    link.setAttribute('href', (link.getAttribute('href') ?? '').replace(/-[a-z]+\.png$/, `-${name}.png`));
+  }
+}
+
 /** '#RRGGBB' → [r, g, b] in 0..1 (what a shader uniform takes). */
 export function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.slice(1), 16);

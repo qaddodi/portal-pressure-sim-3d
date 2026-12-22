@@ -2,11 +2,11 @@
 """iPhone / iPad home-screen launch images (splash plan A8, 22 Nov 2026).
 
 Without a startup image an iOS home-screen launch shows a plain screen until the page paints. These images are the cover as it looks at its first paint (index.html #boot: the look's ground, the 64 px mark, the
-name in the display face (--display) 600 20 px, the same centring, and the empty track of the wait bar, which the cover has from its first paint), for Light and Dark, so the launch screen, the cover and the figure follow on with nothing changing between them.
+name in the display face (--display) 600 20 px, the same centring, and the empty track of the wait bar, which the cover has from its first paint), for every look, so the launch screen, the cover and the figure follow on with nothing changing between them.
 
 Run by hand when the cover's look changes (a manual tool, in no workflow, no browser):   pip install pillow fonttools brotli;  python3 scripts/startup-images.py
 It writes public/brand/launch/*.png and the <link rel="apple-touch-startup-image"> block between the markers in index.html. tests/startup-images.test.ts checks the files, their sizes and the grounds.
-Known limit: the images are Light and Dark only (a media query cannot see the saved look), so a viewer who chose Soft, Navy or Black sees Light or Dark until the cover paints.
+Known limit: iOS takes its picture when the icon is added to the home screen, so a look chosen later shows there only after the icon is added again (not yet checked on a device).
 STATUS_BAR is an assumption: a standalone page's viewport starts under the status bar, so the cover centres lower than the screen's middle by half of it (not yet checked on a device).
 """
 import os, re, sys
@@ -18,7 +18,9 @@ import display_font  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'public/brand/launch')
-THEMES = {'light': ('#F1EBE0', '#1B1710'), 'dark': ('#1A1917', '#EEEBE5')}   # (ground, name colour: the look table's; tests/startup-images.test.ts holds them to the look table)
+THEMES = {'light': ('#F1EBE0', '#1B1710'), 'dark': ('#1A1917', '#EEEBE5'),   # (ground, name colour: the look table's; tests/startup-images.test.ts holds them to the look table)
+          'soft': ('#DDD0B9', '#1F1A12'), 'navy': ('#0E1422', '#E9EDF6'), 'black': ('#000000', '#F4F4F5')}
+LINKED = ('light', 'dark')   # (the page links these two by the device's scheme; a chosen look swaps the name in: index.html's first script, launchImages in src/looks/looks.ts)
 NAME = 'Portal Pressure Simulator 3D'
 # (CSS width, CSS height, device pixel ratio, status bar height in CSS px), portrait; iPads also go out in landscape
 PHONES = [(440, 956, 3, 62), (402, 874, 3, 62), (430, 932, 3, 59), (393, 852, 3, 59), (428, 926, 3, 47), (390, 844, 3, 47), (375, 812, 3, 44), (414, 896, 3, 44), (414, 896, 2, 44), (375, 667, 2, 20)]
@@ -73,6 +75,7 @@ def main():
         for theme in THEMES:
             name = fname(w, h, d, theme)
             render(w, h, d, sb, theme).save(os.path.join(OUT, name), optimize=True)
+            if theme not in LINKED: continue
             scheme = 'dark' if theme == 'dark' else 'light'
             links.append(f'  <link rel="apple-touch-startup-image" media="(device-width: {w}px) and (device-height: {h}px) and (-webkit-device-pixel-ratio: {d}) and (orientation: {o}) and (prefers-color-scheme: {scheme})" href="./brand/launch/{name}">')
     p = os.path.join(ROOT, 'index.html'); s = open(p).read()

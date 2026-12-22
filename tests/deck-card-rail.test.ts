@@ -189,7 +189,7 @@ test('the data card a slide keeps does not follow the finger, and glides with th
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   const drag = readFileSync(new URL('../src/ui/cards/useCardDrag.ts', import.meta.url), 'utf8');
   const frame = readFileSync(new URL('../src/ui/cards/CardFrame.tsx', import.meta.url), 'utf8');
-  assert.match(layer, /keeps: \(dx\) => .*keptByMove\(deck\.id, stops, pos, .*view\?\.data \? baseKey : null/, 'the layer says whether the data card is kept by the slide a drag goes to');
+  assert.match(layer, /keeps: \(dx\) => [\s\S]{0,200}?keptByMove\(deck\.id, stops, pos, .*view\?\.data \? baseKey : null/, 'the layer says whether the data card is kept by the slide a drag goes to');
   assert.match(drag, /filter\(\(c\) => !\(c\.data \? keep\.data : keep\.words\)\)/, 'a kept data card is left out of the drag');
   assert.match(frame, /transition: `transform \$\{IN_MS\}ms \$\{RAIL_CSS\} \$\{OUT_DONE\}ms`/, 'its move to a new place waits for the old cards to be gone, then runs as long as the new cards\' entrance');
   assert.equal(OUT_DONE, 272);

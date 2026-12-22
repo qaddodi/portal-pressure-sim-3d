@@ -6,7 +6,8 @@ export type DeviceClass = 'desktop' | 'tablet-portrait' | 'phone-portrait' | 'ph
 
 export interface Insets { top: number; right: number; bottom: number; left: number }
 export interface Rect { x: number; y: number; w: number; h: number }
-export interface Viewport { w: number; h: number; safe: Insets }
+/** `wordsTop`: the reader's Settings choice to stand a talk's teaching card above its instrument card (plan.ts wordsOnTop says where it applies). */
+export interface Viewport { w: number; h: number; safe: Insets; wordsTop?: boolean }
 
 /** The classes (card-rules.ts, from its media queries): an iPhone held sideways is `phone-landscape` (the wallet), an iPhone upright `phone-portrait`,
  *  an iPad upright `tablet-portrait` (the phone stack at 70 % width), Mac and iPad on its side `desktop`. */

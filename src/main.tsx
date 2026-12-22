@@ -17,7 +17,7 @@ import './ui/humanized.css';   // the pills, chips and badges taken off: plain w
 import './ui/numbers.css';   // which digits are tabular (the `numbers` layer): after every component, no !important (tests/numbers-proportional.test.ts)
 import './ui/glass.css';   // the one glass for every panel, menu, pill and card (tests/glass.test.ts)
 import './ui/shell/focus-ring.css';   // last: the one focus-ring rule, a ring only for the keyboard and one per control (tests/focus-ring.test.ts)
-import { applyLook, resolveLook } from './looks/looks.ts';
+import { applyLook, launchImages, resolveLook } from './looks/looks.ts';
 import { lookGlide } from './looks/glide.ts';
 import { followDevice } from './looks/follow-device.ts';
 import { useSettings, applyGlass } from './state/settings.ts';
@@ -63,6 +63,7 @@ lookGlide.onLook((id) => applyLook(id));   // (the page's colours; the figure's 
 const paint = () => lookGlide.change(resolveLook(useSettings.getState().look, dark.matches));
 paint();
 useSettings.subscribe(paint);
+useSettings.subscribe((s, prev) => { if (s.look !== prev.look) launchImages(s.look); });
 followDevice({ doc: document, win: window, mq: dark, glide: lookGlide, choice: () => useSettings.getState().look });
 applyGlass(useSettings.getState().blur);
 useSettings.subscribe((s, prev) => { if (s.blur !== prev.blur) applyGlass(s.blur); });

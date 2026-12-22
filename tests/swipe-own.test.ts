@@ -71,7 +71,7 @@ test('a stepped slide locks the vertical swipes too', () => {
   const dock = readFileSync(new URL('../src/ui/cards/useDockSwipe.ts', import.meta.url), 'utf8');
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   assert.match(dock, /opts\.current\.locked\?\.\(\)\) \{ g = null; return; \}/);
-  assert.match(layer, /useDockSwipe\(\{ enabled: dockable[^\n]*locked: steppedSlide/);
+  assert.match(layer, /useDockSwipe\(\{\s+enabled: dockable[^\n]*locked: steppedSlide/);
   assert.match(layer, /isSwapSwipe\(g\) && !steppedSlide\(\)/);
 });
 

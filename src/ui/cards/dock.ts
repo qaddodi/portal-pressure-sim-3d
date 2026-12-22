@@ -14,6 +14,8 @@ const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 /** How far the card travels to its closed place: its whole height but the edge (GRIP px) that stays showing. */
 export const closedPx = (h: number): number => Math.max(0, h - GRIP);
+/** A card at the foot that closes downward, `gap` px above the screen's foot: its travel, negative (the dock's travel is up when positive). */
+export const downPx = (h: number, gap: number): number => -Math.max(0, h + gap - GRIP);
 /** How much of the card's words show at a level (dockShows: whole until it is two thirds shut, then gone by the time it is). */
 export const shows = (lvl: number): number => clamp((1 - lvl) / 0.35, 0, 1);
 /** The card's translate at a level. */
@@ -75,7 +77,7 @@ export function createDock(clock: Clock = theClock) {
       paint();
     },
     /** The finger has moved `dy` px since the drag began (down positive). */
-    move(dy: number, lvl0: number) { if (!pos || !(px > 0)) return; lvl = clamp(lvl0 - dy / px, 0, 1); paint(); },   // (up, a negative dy, shuts it)
+    move(dy: number, lvl0: number) { if (!pos || !px) return; lvl = clamp(lvl0 - dy / px, 0, 1); paint(); },   // (toward `px` shuts it: up where positive)
     /** Glides to 0 or 1, then `done`. Under Reduce Motion it cross-fades out and back in at the new place (FADE_MS) instead of sliding. */
     glide(to: 0 | 1, ms: number, done: () => void, reduce = false) {
       if (!pos) { done(); return; }

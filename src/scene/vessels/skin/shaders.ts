@@ -121,8 +121,8 @@ export const SKIN_HEAD_GATE_FROM = 0.75, SKIN_HEAD_GATE_TO = 1.0;
 
 /** The weighted sum of a per-arm float uniform array over all the arms (`wAt` and `wAtF` read the two weight attributes). */
 const BLEND = (name: string, w = 'wAt', comp = ''): string => Array.from({ length: SKIN_ARMS }, (_, i) => `${w}(${i}) * ${name}[${i}]${comp}`).join(' + ');
-/** The four arms' shares of THIS copy are read per arm: component `SKIN_COPY` of each arm's (front, solid, veil), spec 10.4. */
-const COPY_OF = (i: number): string => `armCopy[${i}][SKIN_COPY]`;
+/** The four arms' shares of THIS copy are read per arm: component `skinCopy` of each arm's (front, solid, veil), spec 10.4. */
+const COPY_OF = (i: number): string => `armCopy[${i}][skinCopy]`;
 
 export const SKIN_VS = /* glsl */ `
 uniform vec4 skinKW;     // (x, y, z: the blend width and the weld pair, below) (w) the units in one scene unit: the figure's (300), or on the Circuit's own skins the map's (1 / MAP_K: the vessel's own vU at circShare 1) with its SIGN flipped: negative is the Circuit's own skins (circuit/skins.ts: the map's widths, its bolder line and inner line, in over the end of the change). A uniform, not a define: the map's skins share the body's programs (skin-object.ts). One slot for both: the fragment stage is held under 120 uniform vectors (tests/skin-shaders.test.ts)
@@ -259,9 +259,8 @@ void main() {
 }`;
 
 export const SKIN_FS = /* glsl */ `
-#ifndef SKIN_COPY
-#define SKIN_COPY 0   // which of the three copies this program draws (0 front, 1 solid, 2 veil): the material's define; a plain skin is its front copy
-#endif
+// which of the three copies this draw is (0 front, 1 solid, 2 veil). A uniform, not a define: one program, so the phone builds one pipeline, not three (22 Dec)
+uniform int skinCopy;
 ${FADE_GLSL}
 ${VEIL_DECL}
 uniform float tubeDark;
@@ -314,7 +313,7 @@ uniform vec3 laneColA[5];
 uniform vec3 laneColB[5];
 uniform vec4 armData[${SKIN_ARMS}];
 uniform vec4 armAF[${SKIN_ARMS}];   // per arm (lensU, fade, hi, pres)
-uniform vec4 armCopy[${SKIN_ARMS}];   // each arm's shares of the three copies (xyz: front, solid, veil: vessel-object.ts copyShares; this program is ONE of them, SKIN_COPY) and in w the arm it runs THROUGH the node with (through.ts), or -1: their union is a plain minimum (one vec4, because a float array costs a whole vector a slot)
+uniform vec4 armCopy[${SKIN_ARMS}];   // per arm: its copies' shares (front, solid, veil: skinCopy's), and in w the arm it runs through (through.ts) or -1 (one vec4, not two arrays)
 uniform vec4 armColor[${SKIN_ARMS}];
 uniform vec4 axFine[${SKIN_ARMS * FINE}];   // xyz a point of the arm's sampled axis (fine-axis.ts), w the rest radius there
 uniform vec4 axPx[${SKIN_ARMS * FINE / 2}];   // where those points stand on the screen, device px, two to a vector (SkinObject.place, once a draw)
@@ -627,12 +626,12 @@ void main() {
   float ownShare = skinRankShare(vRest.z);
   float circK = mix(1.0 - smoothstep(0.0, ${F(SKIN_CIRC_SPAN)}, ownShare), smoothstep(${F(SKIN_CIRC_IN)}, 1.0, skinShare), skinCirc);
   float alpha = (${Array.from({ length: SKIN_ARMS }, (_, i) => `wAt(${i}) * (armCopy[${i}].w < -1.5 ? mix(fadeOf(${i}), aTrunk, wRamp) : fadeOf(${i})) * ${COPY_OF(i)} * armAF[${i}].w`).join(' + ')}) / max(pres, 1.0e-4) * circK;
-#if SKIN_COPY == 2
+  if (skinCopy == 2) {
   // THE COPIES SHARE ONE COVERAGE (a patch where the cava's lower edge meets the liver, Mohammad 21 Nov): at a junction of arms drawn over the organs (the front copy: the renal vein) and arms behind them (the veil copy: the cava) the weights split the pixel between the two copies, and
   // two alpha blends in turn cover 1 - (1 - a0)(1 - a2), less than a0 + a2: the organ showed through the vessel across the mixing zone. The veil is drawn after the front copy, so its alpha is what is left of the pixel once the front has taken its share (the shares add to the pixel's coverage).
   float alphaFront = (${Array.from({ length: SKIN_ARMS }, (_, i) => `wAt(${i}) * (armCopy[${i}].w < -1.5 ? mix(fadeOf(${i}), aTrunk, wRamp) : fadeOf(${i})) * armCopy[${i}][0] * armAF[${i}].w`).join(' + ')}) / max(pres, 1.0e-4) * circK;
   alpha = min(1.0, alpha / max(1.0 - alphaFront, 1.0e-3));
-#endif   // (the body's skin fades out as the map comes in; the map's own skin is in over the end of the change, as the arm tubes' map cut takes their ends away)
+  }   // (the body's skin fades out as the map comes in; the map's own skin is in over the end of the change, as the arm tubes' map cut takes their ends away)
 #ifdef SKIN_DEBUG
   if (alpha < 0.004) { gl_FragColor = vec4(1.0, 1.0, 0.0, 1.0); gl_FragDepth = min(gl_FragCoord.z + 0.002, 1.0); return; }
 #endif

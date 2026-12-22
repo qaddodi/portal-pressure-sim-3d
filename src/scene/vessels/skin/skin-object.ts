@@ -50,7 +50,7 @@ export interface ArmAxis { pts: readonly [Vec3, Vec3, Vec3, Vec3]; radii: readon
 /** An arm's own `color` uniform (rgb) and whether a lens colours it (a: its `lensUse`). */
 export interface ArmColour { r: number; g: number; b: number; a: number }
 
-/** The copies, in the order of the shader's `SKIN_COPY` and of an arm's shares (VesselObject.copyShares): front, solid, veil. */
+/** The copies, in the order of the shader's `skinCopy` and of an arm's shares (VesselObject.copyShares): front, solid, veil. */
 export const SKIN_COPIES = 3;
 /** A copy shows when the arms' shares of it add up to more than this (a share this small draws nothing: the shader discards under 0.004 of alpha anyway). */
 export const COPY_SEEN = 1e-3;
@@ -62,9 +62,9 @@ export const COPY_ORDER = SKIN_COPY_ORDER;
 /** Writes float `i` of a six-float uniform packed in two vectors (the shader's armFlowAt, armWedgeAt). */
 const packSet = (v: Vector4[], i: number, x: number): void => { const q = v[i >> 2]!, c = i & 3; if (c === 0) q.x = x; else if (c === 1) q.y = x; else if (c === 2) q.z = x; else q.w = x; };
 
-/** The program's defines for copy `c` (the page's `?joins=` diagnostics: debug paints dropped pixels, nomarks and noink leave a part out). */
-function skinDefines(c: number): Record<string, number> {
-  const d: Record<string, number> = { SKIN_COPY: c, ...vdbgDefines() }, out = skinLeaveOut();
+/** The skin program's defines (the page's `?joins=` diagnostics: debug paints dropped pixels, nomarks and noink leave a part out). */
+function skinDefines(): Record<string, number> {
+  const d: Record<string, number> = { ...vdbgDefines() }, out = skinLeaveOut();
   if (skinDebugOn()) d.SKIN_DEBUG = 1;
   if (out === 'marks') d.SKIN_NOMARKS = 1;
   if (out === 'ink') d.SKIN_NOINK = 1;
@@ -83,7 +83,7 @@ export function reapplySkinDefines(root: Object3D): number {
   root.traverse((o) => {
     const m = (o as Mesh).material as ShaderMaterial | undefined;
     if (!m || !(m instanceof ShaderMaterial) || (m.name !== 'skin' && m.name !== 'skin-glow')) return;
-    const d = m.defines ?? (m.defines = {}), want = skinDefines(Number(d.SKIN_COPY ?? 0));
+    const d = m.defines ?? (m.defines = {}), want = skinDefines();
     let changed = false;
     for (const k of SKIN_DIAGNOSTICS) {
       if (want[k] !== undefined && d[k] === undefined) { d[k] = want[k]!; changed = true; }
@@ -154,7 +154,7 @@ export class SkinObject implements SkinDraw {
     this.armAF = Array.from({ length: SKIN_ARMS }, () => new Vector4(0, 1, 0, 1));
     this.armFade = Array.from({ length: SKIN_ARMS }, () => new Vector4(0, 1, -1, -1));   // (z < 0: no u-fade, the seam's alpha stands)
     this.armCopy = Array.from({ length: SKIN_ARMS }, (_, i) => new Vector4(0, 0, 0, skin.junction.arms[i] ? armRuleOf(skin.junction.arms, axes, i) : undefined));   // (an arm no arm fills has no share of any copy; w is the arm it runs through the node with, -1 none, -2 none and it opens into the side of the trunk: its opacity eases to the trunk's, the fade rule, fade-rule.ts)
-    // ONE uniforms object for the three programs (as the tube's veil shares the tube's): a value written once reaches every copy
+    // the copies share every uniform's object (as the tube's veil shares the tube's): a value written once reaches every copy; only skinCopy is its own
     const uniforms: Record<string, IUniform> = {
       ...shared,
       // the plain tone the device guard (scene/gl/shader-guard.ts) draws this skin in if a driver refuses the program: the first arm's own colour
@@ -175,9 +175,10 @@ export class SkinObject implements SkinDraw {
     this.copies = Array.from({ length: SKIN_COPIES }, (_, c) => {
       const material = markVesselStencil(markBlends(new ShaderMaterial({
         name: 'skin',
-        vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: false, depthWrite: true, defines: skinDefines(c),
-        uniforms,
+        vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: false, depthWrite: true, defines: skinDefines(),
+        uniforms: { ...uniforms, skinCopy: { value: c } },
       })));
+      material.userData.skinCopy = c;
       const mesh = new Mesh(g, material);
       // (the vertex stage moves the skin by the live widths: its rest sphere is padded by the most that can be, bounds.ts;
       // the Circuit's own skins stand on the map's own widths, which have no such bound: they are drawn whole)
@@ -188,7 +189,8 @@ export class SkinObject implements SkinDraw {
       mesh.visible = c === 0;   // (until the arms say which copies they have: a plain junction's arms are (1, 0, 0), so only the front copy ever shows)
       return mesh;
     });
-    const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: true, depthWrite: false, depthTest: false, defines: { ...skinDefines(0), GLOW: 1 }, uniforms,
+    const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: true, depthWrite: false, depthTest: false,
+      defines: { ...skinDefines(), GLOW: 1 }, uniforms: { ...uniforms, skinCopy: { value: 0 } },
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });   // (the glow's mask, painted by max with the tubes': glow-fx.ts)
     this.glow = new Mesh(g, glowMat);
     if (circuit) this.glow.frustumCulled = false; else donor.bounds.add(this.glow, reach);

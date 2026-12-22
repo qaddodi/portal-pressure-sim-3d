@@ -9,11 +9,11 @@ import { reduced, motionFor } from '../a11y/motion.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
 import { rail, GLIDE_MS, STAGGER, PARALLAX, RAIL_MS, IN_MS, OUT_DONE, RAIL_CSS, type Dir } from './rail.ts';
 import { useUi } from '../ui-store.ts';
-import { closedPx } from './dock.ts';
+import { closedPx, downPx } from './dock.ts';
 import { CREDIT } from '../shell/words.ts';
 import { useMark } from '../shell/marks.ts';
 import { layoutOf, CARD_R, isSideways } from '../layout/card-rules.ts';
-import { centredKind, centredBox, panelVisual, footRadius, credRow, CRED_ROW } from '../layout/plan.ts';
+import { centredKind, centredBox, panelVisual, footRadius, footReserve, credRow, CRED_ROW } from '../layout/plan.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { carrierZoomOf, scaleOf } from '../charts/fit.ts';
 import { heldBy, openCharts } from './card-want.ts';
@@ -60,6 +60,8 @@ interface Props {
   swap?: boolean;
   /** the data card is docked (the dock): it stays up, slid away to its handle, its words faded; a tap on its edge brings it back */
   tuck?: boolean;
+  /** words on top (plan.ts wordsOnTop): the data card stands at the foot, with the pill and the credit, and tucks downward. A card keeps the one it was made with. */
+  top?: boolean;
   /** a phone on its side: the card column is scrolled, so this card rests slid up by this many px (the same for both cards: the instrument in the middle, the words bleeding off the top) */
   lift?: number;
   /** custom properties written on the card's box (the pair's steps: --pz-tk on the words, --pz-dk on the data card) */
@@ -154,11 +156,13 @@ const PRE_CARD = (surface: string) => ({ className: `dk-pre-card ${surface}`, 'd
 
 /** One card: placed by transform, sized exactly to its content with a glide, invisible until its words are laid out, then it rises in. */
 // lint-ok long-line: the props of one signature, one more (canPage)
-export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false }: Props) {
+export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false, top = false }: Props) {
   const vp = useUi((s) => s.vp);
   const r = CARD_R;
-  // the words card on an iPhone with rounded corners takes the screen's own corner (less its inset) at its bottom two corners
-  const bottomR = !data && layoutOf(vp.w, vp.h) === 'stack' && !centredKind(entry.id) ? footRadius(vp) : null;
+  const [atTop] = useState(top);   // (a new setting brings fresh cards, card-key.ts: a leaving card stays as it stood)
+  const foot = atTop ? data : !data;   // (the card that stands at a stacked screen's foot)
+  // the foot card on an iPhone with rounded corners takes the screen's own corner (less its inset) at its bottom two corners
+  const bottomR = foot && layoutOf(vp.w, vp.h) === 'stack' && !centredKind(entry.id) ? footRadius(vp) : null;
   const round = (n: number, b: number | null = bottomR) => `${n}px ${n}px ${b ?? n}px ${b ?? n}px`;
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -184,7 +188,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // rises and one that shrinks sinks, by its own height, in the same frame, with no plan to wait for. Before, the card kept its top and grew down past the foot at its old place, and the plan's
   // new place came a React round trip later: the answer stood outside the card, then the card jumped up by the growth (eyes on c70021f, 20 Nov: "overshoots and jumps 65 px").
   const lay0 = layoutOf(vp.w, vp.h);
-  const anchor: Anchor = centredKind(entry.id) ? 'mid' : !data && (lay0 === 'stack' || lay0 === 'tab') ? 'foot' : 'top';
+  const anchor: Anchor = centredKind(entry.id) ? 'mid' : foot && (lay0 === 'stack' || lay0 === 'tab') ? 'foot' : 'top';
   now.current = { landed: live, live, out, overflow: !!overflow, r, rr: round(r), anchor };
 
   // A card whose own words grow (an answer opens under its question) is that tall at once and revealed down to it by the same glide the rows under the question ease down by,
@@ -428,10 +432,18 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const alone = centredKind(entry.id);
   const surface = alone === 'panel' ? `pz-panel${extra ? ` ${extra}` : ''}` : alone === 'case' ? 'pz-case on' : entry.id === 'ladder' ? `pz-data${extra ? ` ${extra}` : ''}` : `pz-shade pz-card${stackCls}`;
   const onShade = surface.startsWith('pz-shade'), onPanel = surface.startsWith('pz-panel');
-  const cred = !data && (lay === 'stack' || lay === 'tab' ? onShade && credRow(vp) > 0 : isSideways(vp.w, vp.h) && (onShade || onPanel));
+  const stackCred = foot && (onShade || (atTop && data)) && credRow(vp) > 0;
+  const cred = lay === 'stack' || lay === 'tab' ? stackCred : !data && isSideways(vp.w, vp.h) && (onShade || onPanel);
   useMark(cardRef, '.deck-ui', 'cred', cred);   // (chrome-3d.css fades the floating credit while a card carries its own; a mark on the layer, never :has() on it)
+  // (where the card's fixed edge stands, and how far a tuck or a scrolled column slides it)
+  const standY = anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y;
+  const tuckY = atTop ? -downPx(rect.h, footReserve(vp)) : -closedPx(rect.h);
+  const shift = tuck ? { translate: `0 ${snapPx(tuckY)}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null;
+  const swapGlide = swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null;
   return (
-    <div className="dk-pos" {...(pre ? PRE_POS : null)} data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
+    <div className="dk-pos" {...(pre ? PRE_POS : null)} data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined}
+      data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} data-order={atTop ? (data ? 'foot' : 'head') : undefined}
+      style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(standY)}px, 0)`, ...shift, ...swapGlide }}>
       <div ref={plateRef} className="dk-plate" data-phase={phase} {...(pre ? PRE_PLATE : null)}
         style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />
       {/* the glide's windows (card-window.ts): plain boxes at rest (no clip, no transform), so the card inside lays out and paints as it did without them */}

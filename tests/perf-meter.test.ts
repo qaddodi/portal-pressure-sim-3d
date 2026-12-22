@@ -10,7 +10,7 @@ import { createClock, type Env } from '../src/clock/frame.ts';
 import { createLedger } from '../src/clock/ledger.ts';
 import { OWN_WORK, rowOf, STEP_CAP_MS } from '../src/clock/budget.ts';
 import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
-import { createGpuMeter, NEVER_MS } from '../src/clock/gpu-meter.ts';
+import { createdWords, createGpuMeter, NEVER_MS } from '../src/clock/gpu-meter.ts';
 import { frameBegin, frameEnd, setFrameHook, slowFrameStats, type InfoLike } from '../src/clock/render-stats.ts';
 import { splitFrames } from '../src/clock/frame-split.ts';
 import { calibrationLine, kernel } from '../src/clock/calibrate.ts';
@@ -124,7 +124,8 @@ test('the chip meter: a fence after each drawn frame, read without waiting; a sl
     const fb = gl.createFramebuffer(), prog = {};
     gl.renderbufferStorageMultisample(0, 4, 0, 1320, 2682);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.useProgram(prog); gl.drawElements(); gl.drawElements();
-    frameEnd(info());
+    frameEnd({ ...info(), programs: [{ program: prog, name: 'micro toon' }] });
+    assert.deepEqual(slowFrameStats()!.created?.names, ['micro toon'], 'a first draw is named from three\'s own program list');
     const f1 = lastFence!;
     // the chip takes 9 ms: the polls before then see it unsignalled, the one after sees it signalled
     now += 4; timers.shift()?.();
@@ -153,6 +154,7 @@ test('the chip meter: a fence after each drawn frame, read without waiting; a sl
       slow: [{ frame: 3, at: now, ms: 2, gap: 120, phases: { engine: 0, tween: 0, camera: 0, render: 2, tags: 0 }, tags: ['orbit'], bound: 'gpu/compositor', gl: r3 }] },
     { ua: 'x', dpr: 3, size: '440×956', look: 'black', hash: 'h', chip: m.stats() });
     assert.match(txt, /#3 .*the frame before was still on the chip 120\.0 ms after it was sent/);
+    assert.match(createdWords(r2.createdBefore), /1 first draw \(micro toon\)/, 'and a slow frame\'s line says which');
     assert.match(txt, /the chip, timed by a fence after each drawn frame \(read every 2 ms\): 1 frames, median 10\.0 ms/);
     assert.match(txt, /made on the chip inside drawn frames since the lift or Reset: 1 framebuffer, room 1320 x 2682 \(4 samples\), 1 first draw/);
     // a fence that never signals is dropped after NEVER_MS and counted

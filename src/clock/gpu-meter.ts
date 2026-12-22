@@ -25,7 +25,11 @@ export const POLL_MS = 2;
 export const NEVER_MS = 1000;
 const KEEP = 600;
 
-export interface Created { targets: number; rooms: string[]; textures: number; programs: number; layouts: number; firstDraws: number }
+export interface Created {
+  targets: number; rooms: string[]; textures: number; programs: number; layouts: number; firstDraws: number;
+  /** a drawn frame's first-drawn programs (the context's own objects), and their names once render-stats has looked them up */
+  drew?: unknown[]; names?: string[];
+}
 const zero = (): Created => ({ targets: 0, rooms: [], textures: 0, programs: 0, layouts: 0, firstDraws: 0 });
 const any = (c: Created): boolean => c.targets + c.rooms.length + c.textures + c.programs + c.layouts + c.firstDraws > 0;
 /** "2 framebuffers, room 1320 x 2682 (4 samples), 3 first draws": a frame's creations in words. Empty when it made nothing. */
@@ -39,6 +43,7 @@ export function createdWords(c: Created | undefined): string {
   n(c.programs, 'program linked', 'programs linked');
   n(c.layouts, 'vertex layout', 'vertex layouts');
   n(c.firstDraws, 'first draw', 'first draws');
+  if (c.firstDraws && c.names?.length) w[w.length - 1] += ` (${c.names.join(', ')})`;
   return w.join(', ');
 }
 
@@ -151,7 +156,7 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
     if (!v) { v = nextId++; ids.set(o, v); }
     return v;
   };
-  let program = 0, framebuffer = 0;
+  let program = 0, framebuffer = 0, programObj: unknown = null;
   const drawn = new Set<number>();
   const here = (): Created => (inFrame ? cur : outside);
   const c = cx as Record<string, (...a: unknown[]) => unknown>;
@@ -162,7 +167,10 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
   };
   const firstDraw = (): void => {
     const k = program * 65536 + framebuffer;
-    if (!drawn.has(k)) { drawn.add(k); here().firstDraws++; }
+    if (drawn.has(k)) return;
+    drawn.add(k); here().firstDraws++;
+    // (named on a slow frame's line: iPhone ?perf at f34ae760, a 496 ms gap said only "3 first draws")
+    if (inFrame && (cur.drew ??= []).length < 8) cur.drew.push(programObj);
   };
   wrap('createFramebuffer', () => { here().targets++; });
   wrap('renderbufferStorage', (a) => { here().rooms.push(`${a[2] as number} x ${a[3] as number}`); });
@@ -170,7 +178,7 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
   wrap('createTexture', () => { here().textures++; });
   wrap('linkProgram', () => { here().programs++; });
   wrap('createVertexArray', () => { here().layouts++; });
-  wrap('useProgram', (a) => { program = idOf(a[0]); });
+  wrap('useProgram', (a) => { programObj = a[0]; program = idOf(a[0]); });
   // (FRAMEBUFFER and DRAW_FRAMEBUFFER set where draws go; READ_FRAMEBUFFER alone does not)
   wrap('bindFramebuffer', (a) => { if (a[0] !== gl.READ_FRAMEBUFFER) framebuffer = idOf(a[1]); });
   for (const d of ['drawArrays', 'drawElements', 'drawArraysInstanced', 'drawElementsInstanced', 'drawRangeElements']) wrap(d, firstDraw);
