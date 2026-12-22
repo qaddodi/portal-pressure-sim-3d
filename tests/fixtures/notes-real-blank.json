@@ -2,17 +2,17 @@
  "_note": "What the printed notes really leave blank, per talk, on Letter: the largest empty rectangles of every page, measured in a browser (scripts/notes-proof.mjs, scripts/notes-real-blank.mjs). `plan` is the fingerprint of the talk's golden layout plan when it was measured; kind hole counts, balance (the last page's unbalanced end) and cover (the opening band's own design) do not.",
  "talks": {
   "albumin": {
-   "plan": "7e9e92d90f3a",
+   "plan": "2c803e7b2de4",
    "pages": 9,
-   "commit": "027841c",
-   "holes": 17,
+   "commit": "91ba8182",
+   "holes": 21,
    "largestMm2": 3004,
    "list": [
     {
      "page": 1,
      "x": 15,
      "y": 239.8,
-     "w": 110.8,
+     "w": 112.8,
      "h": 17.3,
      "kind": "hole"
     },
@@ -90,10 +90,10 @@
     },
     {
      "page": 4,
-     "x": 153.3,
+     "x": 149.8,
      "y": 153.3,
-     "w": 47.8,
-     "h": 28.3,
+     "w": 48.3,
+     "h": 27,
      "kind": "hole"
     },
     {
@@ -130,27 +130,51 @@
     },
     {
      "page": 7,
-     "x": 62.8,
-     "y": 202.8,
-     "w": 48,
+     "x": 15,
+     "y": 243,
+     "w": 167,
+     "h": 14,
+     "kind": "hole"
+    },
+    {
+     "page": 7,
+     "x": 142.5,
+     "y": 98.3,
+     "w": 58.5,
      "h": 25,
+     "kind": "hole"
+    },
+    {
+     "page": 7,
+     "x": 54,
+     "y": 107.8,
+     "w": 56.8,
+     "h": 14.3,
+     "kind": "hole"
+    },
+    {
+     "page": 7,
+     "x": 153,
+     "y": 61.5,
+     "w": 48,
+     "h": 16,
      "kind": "hole"
     },
     {
      "page": 8,
      "x": 101.8,
-     "y": 231.8,
+     "y": 228,
      "w": 90.5,
-     "h": 25.3,
+     "h": 29,
      "kind": "hole"
     },
     {
      "page": 8,
-     "x": 85.3,
-     "y": 156.3,
-     "w": 90.8,
-     "h": 15.8,
-     "kind": "cover"
+     "x": 63.8,
+     "y": 165,
+     "w": 47.3,
+     "h": 17.8,
+     "kind": "hole"
     },
     {
      "page": 8,
