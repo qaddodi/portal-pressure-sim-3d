@@ -73,15 +73,15 @@ test('the live joins answers are the one switch: a call with no address reads th
 test('switching a skin diagnostic sets the defines of every skin program (front, solid, veil, glow) and marks it for a new compile; no change, no compile', () => {
   const root = new Group();
   const mk = (name: string, defines: Record<string, number>) => { const m = new ShaderMaterial({ name, defines }); root.add(new Mesh(new BufferGeometry(), m)); return m; };
-  const a = mk('skin', { SKIN_COPY: 0, SKIN_GROW: 1 }), b = mk('skin', { SKIN_COPY: 2, SKIN_GROW: 1 }), g = mk('skin-glow', { SKIN_COPY: 0, SKIN_GROW: 1, GLOW: 1 }), other = mk('toon', {});
+  const a = mk('skin', { SKIN_GROW: 1 }), b = mk('skin', { SKIN_GROW: 1 }), g = mk('skin-glow', { SKIN_GROW: 1, GLOW: 1 }), other = mk('toon', {});
   assert.equal(reapplySkinDefines(root), 0);
   setJoinsOverride({ drop: true, leave: 'ink' });
   const v0 = a.version;
   assert.equal(reapplySkinDefines(root), 3);
-  for (const m of [a, b, g]) { assert.equal(m.defines!.SKIN_DEBUG, 1); assert.equal(m.defines!.SKIN_NOINK, 1); assert.equal(m.defines!.SKIN_NOMARKS, undefined); assert.equal(m.defines!.SKIN_COPY === undefined, false); }
+  for (const m of [a, b, g]) { assert.equal(m.defines!.SKIN_DEBUG, 1); assert.equal(m.defines!.SKIN_NOINK, 1); assert.equal(m.defines!.SKIN_NOMARKS, undefined); assert.equal(m.defines!.SKIN_GROW, 1); }
   assert.ok(a.version > v0, 'a new compile is asked for');
   assert.equal(other.defines && 'SKIN_DEBUG' in other.defines, false, 'no other program is touched');
-  assert.equal(b.defines!.SKIN_COPY, 2); assert.equal(g.defines!.GLOW, 1);
+  assert.equal(g.defines!.GLOW, 1);
   assert.equal(reapplySkinDefines(root), 0, 'nothing changed: nothing compiled');
   setJoinsOverride({ drop: false, leave: 'marks' });
   assert.equal(reapplySkinDefines(root), 3);
@@ -167,7 +167,7 @@ test('the named views and the presets: each says what it takes away, and a prese
 test('every program the panel can reach is registered for the compile check (the vessel and the skin with the hooks, and the three skin diagnostics)', () => {
   const names = rawPrograms('').map((p) => p.name);
   // (the skin programs are generated, gl-registry.ts skinPrograms: each of the three copies with the hooks, alone and with each diagnostic)
-  const want = ['vessel (inspector)', ...[0, 1, 2].flatMap((c) => ['', ...SKIN_DIAGNOSTICS.map((d) => `, ${d}`)].map((d) => `skin (copy ${c}, VDBG${d})`))];
+  const want = ['vessel (inspector)', ...['', ...SKIN_DIAGNOSTICS.map((d) => `, ${d}`)].map((d) => `skin (VDBG${d})`)];
   for (const n of want) assert.ok(names.includes(n), n);
 });
 
@@ -186,15 +186,15 @@ test('a program\'s budget and uniform check read its source as the driver\'s pre
 });
 
 test('every diagnostic the skin\'s program can carry is one the inspector switches (marks, ink, chevrons, dropped pixels), and each takes its own define and no other', () => {
-  const root = new Group(), m = new ShaderMaterial({ name: 'skin', defines: { SKIN_COPY: 0, SKIN_GROW: 0 } });
+  const root = new Group(), m = new ShaderMaterial({ name: 'skin', defines: { SKIN_GROW: 0 } });
   root.add(new Mesh(new BufferGeometry(), m));
   const want: Record<string, string> = { marks: 'SKIN_NOMARKS', ink: 'SKIN_NOINK', heads: 'SKIN_NOHEADS' };
   for (const [leave, define] of Object.entries(want)) {
     setJoinsOverride({ leave: leave as 'marks' }); reapplySkinDefines(root);
-    assert.deepEqual(Object.keys(m.defines!).filter((k) => k.startsWith('SKIN_') && k !== 'SKIN_COPY' && k !== 'SKIN_GROW'), [define], leave);
+    assert.deepEqual(Object.keys(m.defines!).filter((k) => k.startsWith('SKIN_') && k !== 'SKIN_GROW'), [define], leave);
   }
   setJoinsOverride({ leave: '', drop: true }); reapplySkinDefines(root);
-  assert.deepEqual(Object.keys(m.defines!).filter((k) => k !== 'SKIN_COPY' && k !== 'SKIN_GROW'), ['SKIN_DEBUG']);
+  assert.deepEqual(Object.keys(m.defines!).filter((k) => k !== 'SKIN_GROW'), ['SKIN_DEBUG']);
   clearJoinsOverride();
   const src = SKIN_FS;
   for (const d of Object.values(want).concat('SKIN_DEBUG')) assert.ok(src.includes(d), `${d} is in the skin shader`);

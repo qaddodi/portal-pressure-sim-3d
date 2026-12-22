@@ -45,7 +45,7 @@ test('the junctions with an arm behind the organs are skinned (each by a skin of
   withScene((s) => { for (const n of BACK_NODES) assert.ok(skinKey(s.skinNodes, n), `${n} is skinned (${s.skinNodes.join(', ')})`); });
 });
 
-test('a skin is ONE geometry on three meshes, one source in three programs (SKIN_COPY 0, 1, 2), on the layers and in the order of the tubes\' own copies', () => {
+test('a skin is ONE geometry on three meshes, one program (skinCopy 0, 1, 2), on the layers and in the order of the tubes\' own copies', () => {
   assert.deepEqual([...COPY_LAYER], [VESSEL_LAYER, 0, VESSEL_LAYER]); assert.deepEqual([...COPY_ORDER], [0, 0, 2]); assert.equal(SKIN_COPIES, 3);
   withScene((_s, built) => {
     for (const b of built) {
@@ -53,17 +53,18 @@ test('a skin is ONE geometry on three meshes, one source in three programs (SKIN
       assert.equal(c.length, 3, b.node);
       assert.equal(c[0]!.geometry, c[1]!.geometry); assert.equal(c[0]!.geometry, c[2]!.geometry);
       const mats = c.map((m) => m.material as ShaderMaterial);
-      assert.deepEqual(mats.map((m) => m.defines.SKIN_COPY), [0, 1, 2], b.node);
-      assert.equal(mats[0]!.uniforms, mats[1]!.uniforms, 'one uniforms object: a value written once reaches every copy'); assert.equal(mats[0]!.uniforms, mats[2]!.uniforms);
+      assert.deepEqual(mats.map((m) => m.uniforms.skinCopy!.value), [0, 1, 2], b.node);
+      for (const k of Object.keys(mats[0]!.uniforms).filter((k) => k !== 'skinCopy')) for (const m of mats) assert.equal(m.uniforms[k], mats[0]!.uniforms[k], `${k}: written once, every copy has it`);
+      // (the same source and defines are one program to three: the phone builds its pipeline once, not once a copy, iPhone ?perf at f34ae760: 394 and 373 ms)
+      assert.deepEqual(mats[1]!.defines, mats[0]!.defines); assert.deepEqual(mats[2]!.defines, mats[0]!.defines);
       assert.ok(mats.every((m) => m.fragmentShader === SKIN_FS && m.fragmentShader === mats[0]!.fragmentShader));
       c.forEach((m, k) => { assert.equal(m.layers.mask, 1 << COPY_LAYER[k]!, `${b.node} copy ${k} layer`); assert.equal(m.renderOrder, COPY_ORDER[k]!, `${b.node} copy ${k} order`); });
       assert.equal(b.draw.object.children.length, 4, 'the three copies and the selection glow\'s hull');
       assert.ok(b.draw.object.children.includes(b.draw.glow) && !b.draw.glow.visible, 'the glow is hidden until an arm is picked');
-      assert.equal(b.draw.glow.layers.mask, 1 << GLOW_LAYER, 'on the glow\'s own layer (glow.ts GLOW_LAYER), drawn only by the mask pass'); assert.equal((b.draw.glow.material as ShaderMaterial).defines.GLOW, 1); assert.equal((b.draw.glow.material as ShaderMaterial).uniforms, mats[0]!.uniforms, 'the skin\'s own uniforms');
+      assert.equal(b.draw.glow.layers.mask, 1 << GLOW_LAYER, 'on the glow\'s own layer (glow.ts GLOW_LAYER), drawn only by the mask pass'); assert.equal((b.draw.glow.material as ShaderMaterial).defines.GLOW, 1); assert.equal((b.draw.glow.material as ShaderMaterial).uniforms.armData, mats[0]!.uniforms.armData, 'the skin\'s own uniforms');
     }
   });
-  assert.match(SKIN_FS, /#ifndef SKIN_COPY[\s\S]*#define SKIN_COPY 0/, 'a skin with no define is its front copy');
-  assert.match(SKIN_FS, /armCopy\[0\]\[SKIN_COPY\]/, 'the alpha takes each arm\'s share of THIS copy');
+  assert.match(SKIN_FS, /armCopy\[0\]\[skinCopy\]/, 'the alpha takes each arm\'s share of THIS copy');
 });
 
 test('a plain junction (no arm behind the organs) draws its front copy alone, as before; a junction with one draws the copies its arms have', () => {
