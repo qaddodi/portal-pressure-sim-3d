@@ -3,9 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
 import { createDock, closedPx, downPx, shows, settleOf, translateAt, DOCK_MS, FADE_MS } from '../src/ui/cards/dock.ts';
-import { planLayout, wordsOnTop, footReserve, barOf } from '../src/ui/layout/plan.ts';
+import { planLayout, wordsOnTop, footReserve, barOf, credTop } from '../src/ui/layout/plan.ts';
 import { pillBox, dockKey, keyFoot, keyTransform, pillReach, phoneCell, phoneIcon, keySizeOf } from '../src/scene/labels/key-dock.ts';
 import { keyModel, keyPlace, KEY_LENSES } from '../src/scene/labels/key.ts';
+import { footCredit, talkLine } from '../src/ui/shell/credit-foot.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
 import { tabName, SHORT_TAB } from '../src/decks/outline.ts';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -116,6 +117,9 @@ test('words on top: the controls in the words\' top line, the instrument on the 
     assert.equal(away.strip!.rect.y + away.strip!.rect.h, h, 'its edge is at the screen\'s foot');
     assert.ok(away.tucked!.y - downPx(away.tucked!.h, footReserve(vp)) === away.strip!.rect.y, 'the card slides down to that edge');
     assert.ok(away.free.y >= words.y + words.h, 'the figure stands under the words');
+    // with no instrument card the credit floats at the foot: the figure's room (the names' and the camera's) ends above its row
+    const bare = planLayout(vp, [needs[0]]).free, row = footCredit({ vw: w, vh: h, safe, h: 25, margin: 8 }).y;
+    assert.equal(bare.y + bare.h, credTop(vp)); assert.ok(credTop(vp) <= row, `${w}x${h}: the credit at ${row} is under the names`);
     // the cards that stand alone in the middle start under the controls; a lone teaching card holds them
     for (const id of ['teach', 'title', 'check', 'case'] as const) {
       const lone = planLayout(vp, [{ id, slot: 'words', h: 2000 }]), r = lone.cards[0]!.rect;
@@ -167,4 +171,13 @@ test('a card at the foot follows the finger down to its edge and back', () => {
   dock.glide(1, DOCK_MS, () => undefined);
   for (let i = 0; i < 30; i++) tick(16);
   assert.equal(pos.v.translate, '0 274.00px');
+});
+
+test('a credit a card carries claims no room on the figure (its hidden line stood over the names behind a tucked card, 22 Dec); with none it floats at the foot', () => {
+  for (const lay of ['stack', 'tab']) {
+    assert.equal(talkLine({ talk: true, lay, inCard: true, row: 20 }), 'carried');
+    assert.equal(talkLine({ talk: true, lay, inCard: false, row: 20 }), 'floats');
+    assert.equal(talkLine({ talk: true, lay, inCard: true, row: 0 }), null, 'a short phone: no row in the card');
+  }
+  assert.equal(talkLine({ talk: false, lay: 'stack', inCard: false, row: 20 }), null); assert.equal(talkLine({ talk: true, lay: 'wide', inCard: true, row: 0 }), null);
 });

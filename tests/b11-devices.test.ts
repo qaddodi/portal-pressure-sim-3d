@@ -212,7 +212,7 @@ test('the Tests card drives the devices: Doppler, FibroScan (with the exam\'s or
 
 // ── the devices keep clear of the cards, and wear their readings ──
 import { basisAt, toPlate, toScreen, newBasis, type Box, type ScreenEnv } from '../src/scene/devices/probes/screen.ts';
-import { scanTilt, scanBody, headCovered, scanTurnOf } from '../src/scene/devices/probes/fibro-place.ts';
+import { scanTilt, scanBody, scanTurnOf } from '../src/scene/devices/probes/fibro-place.ts';
 import { probeCards, CARD_PAD } from '../src/scene/devices/probes/cards.ts';
 import { scanText, scanTransform, scanFlips } from '../src/scene/labels/probe-labels.ts';
 import { beginLabelBoxes, addLabelBox, probeAvoid } from '../src/scene/labels/probe-boxes.ts';
@@ -248,7 +248,6 @@ test('the FibroScan probe tilts 45 degrees in the open, steeper where its body w
   assert.ok(hits(scanBody(400, 300, 45), card), 'the card is across the default body');
   const d = scanTilt(400, 300, false, 1000, [card]);
   assert.ok(d !== 45 && !hits(scanBody(400, 300, d), card), `the probe turned to ${d}`);
-  assert.equal(headCovered(400, 300, 45, [card]), true); assert.equal(headCovered(400, 300, 45, []), false);
 });
 
 test('the cards the devices keep off: the slide\'s boxes, the Tests card and the bars, each grown by 6 px', () => {
@@ -260,26 +259,28 @@ test('the cards the devices keep off: the slide\'s boxes, the Tests card and the
   assert.equal(probeCards(null).some((b) => b.x0 === 94), false);
 });
 
-test('the FibroScan probe on a screen: it turns, fades its head under a card (the waves stay), and its reading eases to the model\'s', () => {
+test('the FibroScan probe on a screen: it turns off a card it can clear, stays drawn whole under one it cannot, and its reading eases to the model\'s', () => {
   const f = new FibroProbe(createShared());
   const box = () => new Box3(new Vector3(-1, -0.5, -0.2), new Vector3(1, 0.5, 0.2));
   let env = stageEnv([], 1.5, true), now = 0;
   const run = (ms: number) => { for (let t = 0; t < ms; t += 16) { now += 16; f.update(16, now, true, 'liver', box, 12, env); } };
   run(1200);
-  assert.equal(f.shown, 1); assert.equal(f.screenAt.headOp, 1);
+  assert.equal(f.shown, 1);
   assert.ok(f.reading != null && Math.abs(f.reading - 12) < 0.5, 'the reading reached the model\'s number');
   assert.ok(Number.isFinite(f.screenAt.dx) && Number.isFinite(f.screenAt.dy), 'the lifted display\'s offset from the tip is known (the number printed on it stands there: iPhone play-test, 21 Nov, the kPa out of line with its orange screen)');
   const open = f.deg, at = { x: f.screenAt.x, y: f.screenAt.y };
-  // a card over the body: the probe turns to clear it, or fades its head where nothing clears
-  const q = scanBody(at.x, at.y, f.screenAt.turn);
-  env = stageEnv([{ x0: q.x0 - 3, y0: q.y0 - 3, x1: q.x1 + 3, y1: q.y1 + 3 }], 1.5, true);
+  // a card over the body: the probe turns to clear it
+  const a = (f.screenAt.turn * Math.PI) / 180, cx = at.x - 70 * Math.cos(a), cy = at.y - 70 * Math.sin(a);
+  env = stageEnv([{ x0: cx - 12, y0: cy - 12, x1: cx + 12, y1: cy + 12 }], 1.5, true);
   run(2500);
-  assert.ok(f.deg !== open || f.screenAt.headOp < 1, 'it made way');
-  // a slide not presenting leaves the turn alone but still fades the head under a card
+  assert.notEqual(f.deg, open, 'it made way');
+  // a card over everything: the probe is drawn whole, the card stands over it (Mohammad, 22 Dec: "have it behind the cards it's ok don't just hide it")
   const f2 = new FibroProbe(createShared());
   env = stageEnv([{ x0: 0, y0: 0, x1: 1000, y1: 700 }], 1.5, false);
   for (let t = 0; t < 2000; t += 16) { now += 16; f2.update(16, now, true, 'liver', box, 12, env); }
-  assert.equal(f2.deg, 45); assert.ok(f2.screenAt.headOp < 0.01, 'the head is gone under a card over everything');
+  assert.equal(f2.deg, 45); assert.equal(f2.shown, 1);
+  const drawn = f2.group.children.filter((g) => g.visible).length;
+  assert.ok(drawn >= 5, `the body, its tip, its screen, its cable and the beam are all drawn (${drawn})`);
   f.dispose(); f2.dispose();
 });
 
@@ -308,7 +309,8 @@ test('the Doppler probe on a screen keeps its body out from under the cards it c
   const card: Box = { x0: first.x0 - 4, y0: first.y0 - 4, x1: first.x1 + 4, y1: first.y1 + 4 };
   env = stageEnv([card], 1.5);
   run(4000);
-  assert.ok(!hits(d.bodyBox, card) || d.stand.headOff, 'the body made way, or its head left');
+  assert.ok(!hits(d.bodyBox, card) || d.stand.headOff, 'the body made way, or the card stands over it');
+  assert.equal(d.shown, 1, 'never hidden by it');
   d.dispose();
 });
 
