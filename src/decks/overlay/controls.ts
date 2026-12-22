@@ -90,7 +90,7 @@ export const NO_COMPARE: readonly string[] = ['lobule/cirr'];
 const NOTES: Readonly<Record<string, { from: string; to: string }>> = {
   'carvedilol/start': {
     from: 'with a non-responder the HVPG falls about 7%, with a usual responder about 19% and with a strong responder about 27% (model values on a decompensated patient)',
-    to: 'with a non-responder the HVPG falls about 5%, with a usual responder about 15% and with a strong responder about 22% (model values)',
+    to: 'with a non-responder the HVPG falls about 2%, with a usual responder about 15% and with a strong responder about 26% (model values)',
   },
 };
 

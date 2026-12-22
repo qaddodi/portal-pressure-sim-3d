@@ -14,7 +14,7 @@ import { LUMEN_COMFORT, CATHETER_SLIM, drawnShare, route3d, routeVessels } from 
 import { SHAFT_MAX_SHARE, TIP_END_K, TIP_LEN_R, tipRadius, MARK_UNITS, MARK_HALF } from '../src/scene/devices/catheters/proc-catheter.ts';
 import { CATH_EDGE, BALLOON_EDGE, resolveEdge } from '../src/scene/devices/edges.ts';
 import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
-import { DEVICE_SIDES, WIRE_SIDES } from '../src/scene/devices/tube-rings.ts';
+import { DEVICE_SIDES, STRUT_SIDES, WIRE_SIDES } from '../src/scene/devices/tube-rings.ts';
 import { indexOf } from '../src/engine/vessel-data.ts';
 import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
 
@@ -115,6 +115,13 @@ test('every device tube is round: no tube is built with fewer than WIRE_SIDES si
   const proc = readFileSync(new URL('../src/scene/devices/catheters/proc-catheter.ts', import.meta.url), 'utf8');
   assert.match(proc, /SHAFT_RADIAL = DEVICE_SIDES/);
   assert.match(proc, /BALLOON_RADIAL = DEVICE_SIDES/);
+});
+
+test('a stent\'s struts, finer than any other wire, take STRUT_SIDES and nothing else does; never under 8 (6 showed pale specks in the weave)', () => {
+  assert.ok(STRUT_SIDES >= 8 && STRUT_SIDES <= WIRE_SIDES);
+  const users = (readdirSync(new URL('../src/scene/devices', import.meta.url), { recursive: true }) as string[])
+    .filter((f) => f.endsWith('.ts') && !f.endsWith('tube-rings.ts') && /\bSTRUT_SIDES\b/.test(readFileSync(new URL(`../src/scene/devices/${f}`, import.meta.url), 'utf8')));
+  assert.deepEqual(users, ['stent/stent-device.ts']);
 });
 
 test('no kink: every route turns by less than a radian over two steps of its own width, and the HVPG\'s and the TIPS\'s way in by under half a radian', () => {

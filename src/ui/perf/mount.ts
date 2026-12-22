@@ -60,7 +60,7 @@ export function startMeter(): void {
   if (metering) return;
   metering = true;
   clock.setLedger(createLedger({ from: lift }));
-  startGpuMeter({ from: lift, pageNow: () => clock.now(), view: () => cel.figureView });
+  startGpuMeter({ from: lift, pageNow: () => clock.now(), view: () => cel.figureView, paced: () => clock.pacedFrame });
   startCalibration(() => clock.nowReal(), (run, ms) => { clock.every(run, ms, 'calibrate'); });
 }
 /** Reset: the clock's numbers, its ledger and the chip meter's. */
