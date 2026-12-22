@@ -195,18 +195,33 @@ test('while only the flow marks move the organs are kept and laid back, not draw
   still.dispose();
 });
 
-test('the organs are still only on the body at rest, asked by ambient motion alone, with only the flow marks moving', async () => {
+test('the organs are still only on the body at rest, asked by the scene\'s own motion alone, with only the flow marks moving', async () => {
   const { CelScene } = await import('../src/scene/scene.ts');
   const { clock } = await import('../src/clock/frame.ts');
   const sc = new CelScene() as unknown as { figureView: string; organsStill(): boolean; moverIds: string[] };
-  const ambient = Object.getOwnPropertyDescriptor(clock, 'figureAmbient');
+  const ambient = Object.getOwnPropertyDescriptor(clock, 'figureSceneOnly');
   let quiet = true;
-  Object.defineProperty(clock, 'figureAmbient', { configurable: true, get: () => quiet });
+  Object.defineProperty(clock, 'figureSceneOnly', { configurable: true, get: () => quiet });
   try {
     sc.moverIds.length = 0; sc.moverIds.push('flow');
     assert.equal(sc.organsStill(), true);
     sc.moverIds.push('disease'); assert.equal(sc.organsStill(), false, 'anything else moving may be in the organ pass');
     sc.moverIds.length = 1; sc.figureView = 'lobule'; assert.equal(sc.organsStill(), false);
     sc.figureView = 'body'; quiet = false; assert.equal(sc.organsStill(), false, 'an ordinary ask may have changed anything');
-  } finally { Object.defineProperty(clock, 'figureAmbient', ambient!); }
+  } finally { Object.defineProperty(clock, 'figureSceneOnly', ambient!); }
+});
+
+test('a frame is the scene\'s own only while nothing but its motion asks: its self ask keeps it, any other ordinary ask or a figure hold does not', async () => {
+  const { createClock } = await import('../src/clock/frame.ts');
+  let t = 1000;
+  const q: ((t: number) => void)[] = [];
+  const c = createClock({ raf: (cb) => { q.push(cb); return q.length; }, cancel: () => {}, now: () => t });
+  const seen: boolean[] = [];
+  c.on('camera', () => { c.invalidate('scene', { self: true }); }, 0);
+  c.on('render', () => { seen.push(c.figureSceneOnly); });
+  const tick = () => { t += 1000 / 60; q.splice(0).forEach((cb) => cb(t)); };
+  c.invalidate('start'); tick(); tick();
+  c.invalidate('lens'); tick(); tick();
+  const h = c.hold('glide'); tick(); h.release(); tick(); tick();
+  assert.deepEqual(seen, [false, true, false, true, false, true, true]);
 });
