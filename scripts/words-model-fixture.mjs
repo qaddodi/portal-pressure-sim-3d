@@ -8,6 +8,7 @@ import { wordsSheet, wordsHeight, wordsInOf as base, lapseSeen } from './text/wo
 import { readingsFor, statesOf } from './card-model-lib.mjs';
 import { widthOf, linesOf } from './card-drift-lib.mjs';
 import { copiedOf } from '../src/decks/hp/copied-of.ts';
+import { screenClassAt, screenCutsAt } from '../src/decks/screen-cuts.ts';
 
 const args = process.argv.slice(2);
 const files = args.filter((a) => a.endsWith('.jsonl'));
@@ -32,6 +33,9 @@ for (const f of files) for (const line of readFileSync(f, 'utf8').split('\n')) {
       paras.push({ at: `${r.size} ${r.deck}/${r.slide} ${t.cls.split(' ')[0]}`, cw: widthOf(t), lines: linesOf(t), lh, runs: t.runs.map(({ t: x, fw, fs, ff, ls, tnum, nw, box, boxPad, boxMr, boxMin, roll, layer }) => ({ t: x, fw, fs, ff, ls, tnum, nw, box, boxPad, boxMr, boxMin, roll, layer })) });
     }
     if (c.slot !== 'words' || c.id !== 'teach' || zoomed || (c.vars?.['--pz-tk'] && Number(c.vars['--pz-tk']) < 0.999)) continue;
+    // (a slide this screen cuts again shows other words than the deck's slide, which is what the test builds from)
+    const cut = screenCutsAt(screenClassAt(...VP[r.size]));
+    if (cut[`${r.deck}/${r.slide}`] || cut[`${r.deck}/${r.slide.replace(/-\d+$/, '')}`]) continue;
     cards.push({ r, c });
   }
 }
