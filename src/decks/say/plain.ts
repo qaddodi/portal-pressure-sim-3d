@@ -27,6 +27,8 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // Measuring HVPG and PPG; inside the lobule; where the resistance lies
   ['In the model the stain shows', 'The stain shows'],
   // Portal vein thrombosis
+  // (a reading he qualified as the simulation's, 20 Dec, prints as this patient's course: the qualification stays, the machine is not named)
+  ['In the untreated simulation the vein stays blocked', "Left untreated, this patient's vein stays blocked"],
   ['The model does not draw the percentage; it is read', 'The percentage is read'],
   ['What does the model show for the thrombus and the HVPG?', 'What happens to the thrombus and the HVPG?'],
   ['The model has no collaterals yet at this point, as in recent PVT', 'No collaterals have formed yet, as in recent PVT'],
@@ -165,11 +167,13 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['The model draws a stenosis as', 'The figure draws a stenosis as'],
   ['In this simulated shunt, the PSG', 'As a shunt like his narrows, the PSG'],
   // Acute variceal bleed; two inflows; recompensation; ten years
+  ['The model illustrates hemodilution over', 'In this patient hemodilution develops over'],
+  ['as plasma volume recovers. In patients, the timing varies.', 'as plasma volume recovers; the timing varies between patients.'],
   ['In the model carvedilol lowers the HVPG', 'Carvedilol lowers the HVPG'],
   ['; the model washes the drug out over a month to show the off-drug reading', '; a month off the drug gives the off-drug reading'],
   ['; the curve is the model off the drug', '; the curve is off the drug'],
   ["Off the drug the model's CSPH persists", 'Off the drug his CSPH persists'],
-  ['Fibrosis advances steadily in the model;', 'Fibrosis advances steadily;'],
+  ['fibrosis advances steadily in the model.', 'fibrosis advances steadily.'],
   ['or a model such as ANTICIPATE', 'or a validated model such as ANTICIPATE'],
   [', from the model; the bilirubin, INR and creatinine are set for this man', '; the bilirubin, INR and creatinine are given with the case'],
   // Tipping points
@@ -184,6 +188,8 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['; the model has no oral cavity', ''],
   ['In the model fibrosis progresses', 'Here fibrosis progresses'],
   // Two lesions; TIPS candidacy; TIPS from indication to follow-up
+  ['In this simulation the portal pressure falls', 'In this patient the portal pressure falls'],
+  ['In the model, urine sodium rises and renin falls', 'In this patient, urine sodium rises and renin falls'],
   [/; the app's rating of it \([^)]*\) is its own/g, ''],
   [' (the model draws no chest)', ''],
   // The first paracentesis; history; the first 72 hours

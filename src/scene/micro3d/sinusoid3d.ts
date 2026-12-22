@@ -1143,28 +1143,27 @@ export class Sinusoid3D {
     const key = [q64(S.inl), q64(S.inr), q64(S.lum), q64(S.pinch), q64(S.col), ...P.cCell, ...P.cCol, ...P.cBg, ...P.cLymph, ...P.cEndoN].join('|');
     if (key === this.mediaKey) return false;
     this.mediaKey = key;
-    const xs: number[] = [];
-    for (let x = -REACH; x < -60; x += 1) xs.push(x);
-    for (let x = -60; x < INLET.xJ; x += 0.5) xs.push(x);
-    xs.push(INLET.xJ);
-    const R = MEDIA.rows, k = (x: number) => blendShare(x, S);
-    const yAt = (x: number, t: number) => lerp(g.wallIn(x) - 0.12, g.hepIn(x) + 0.35, t);
+    const xs = [...Array.from({ length: REACH - 60 }, (_, i) => i - REACH), ...Array.from({ length: Math.ceil((INLET.xJ + 60) / 0.5) }, (_, i) => i * 0.5 - 60), INLET.xJ];
+    const R = MEDIA.rows, e = 0.05, seen = new Map<number, readonly [number, number, number]>();   // (each x's widths and funnel share worked out once: the build runs each frame of a patient's ease)
+    const at = (x: number) => { let c = seen.get(x); if (!c) seen.set(x, c = [g.wallIn(x) - 0.12, g.hepIn(x) + 0.35, blendShare(x, S)]); return c; };
+    const yAt = (x: number, t: number) => { const c = at(x); return lerp(c[0], c[1], t); };
     const top = (t: number) => MEDIA.edge + MEDIA.rise * Math.sin(Math.PI * clamp(t, 0, 1)) ** 0.6;
-    const zAt = (x: number, t: number) => lerp(MEDIA.sunk, top(t), k(x));
+    const zOn = (t: number, lift: number) => { const zt = top(t); return (x: number) => lerp(MEDIA.sunk, zt, at(x)[2]) + lift; };
     const cMedia = mix3(P.cCell, P.cCol, 0.55), cAdv = mix3(P.cCell, P.cBg, 0.3);
     const tones: [RGB, RGB, RGB, RGB] = [deep(cMedia, 0.8), mix3(cMedia, [1, 1, 1], 0.3), cAdv, deep(cAdv, 0.7)];
-    const wall = new MeshBuilder(), nuc = new MeshBuilder(), fib = new MeshBuilder();
+    const [wall, nuc, fib] = this.mediaB.map((b) => b.reset()) as [MeshBuilder, MeshBuilder, MeshBuilder], cols = xs.map((x) => ({ x, c: at(x), f: at(x + 0.25), b: at(x - 0.25) }));
+    const rows = Array.from({ length: R + 1 }, (_, j) => ({ t: j / R, z: top(j / R), zf: top(j / R + e), zb: top(j / R - e), tone: wallTone(tones, j / R) }));
     for (const sd of [-1, 1] as Side[]) {
       const r0 = wall.count;
-      for (const x of xs) {
+      for (const { x, c, f, b } of cols) {
         // (its colour comes out of Disse's from where it rises through Disse's floor, over the whole funnel: no seam where the two meet)
-        const rise = smooth(0.3, 1, k(x));
-        for (let j = 0; j <= R; j++) {
-          const t = j / R, e = 0.05, y = yAt(x, t), z = zAt(x, t);
-          const ty = (yAt(x, t + e) - yAt(x, t - e)) / (2 * e), tz = (zAt(x, t + e) - zAt(x, t - e)) / (2 * e);
-          const zx = (zAt(x + 0.25, t) - zAt(x - 0.25, t)) / 0.5, yx = (yAt(x + 0.25, t) - yAt(x - 0.25, t)) / 0.5;
+        const rise = smooth(0.3, 1, c[2]);
+        for (const { t, z: zt, zf, zb, tone } of rows) {
+          const y = lerp(c[0], c[1], t), z = lerp(MEDIA.sunk, zt, c[2]);
+          const ty = (lerp(c[0], c[1], t + e) - lerp(c[0], c[1], t - e)) / (2 * e), tz = (lerp(MEDIA.sunk, zf, c[2]) - lerp(MEDIA.sunk, zb, c[2])) / (2 * e);
+          const zx = (lerp(MEDIA.sunk, zt, f[2]) - lerp(MEDIA.sunk, zt, b[2])) / 0.5, yx = (lerp(f[0], f[1], t) - lerp(b[0], b[1], t)) / 0.5;
           // (the normal: the cross of the slopes along x and across, toward the viewer, in the plane's y up)
-          wall.v(x, Y(sd * y), z, yx * tz - zx * ty, sd * tz, ty, mix3(P.cLymph, wallTone(tones, t), rise));
+          wall.v(x, Y(sd * y), z, yx * tz - zx * ty, sd * tz, ty, mix3(P.cLymph, tone, rise));
         }
       }
       const W = R + 1;
@@ -1177,11 +1176,11 @@ export class Sinusoid3D {
       for (let x0 = -REACH + 8; x0 < END; x0 += 8) {
         const xc = x0 + 3 * hash(x0 * 0.91 + sd * 3), len = 2.2, t = 0.2 + 0.3 * hash(x0 * 1.7 + sd);
         if (xc + len > END) continue;
-        strip(nuc, lensXs(xc, len), (x, u) => Y(sd * (yAt(x, t) + u * (0.06 + 0.17 * lens(x, xc, len)))), (x) => zAt(x, t) + 0.035);
+        strip(nuc, lensXs(xc, len), (x, u) => Y(sd * (yAt(x, t) + u * (0.06 + 0.17 * lens(x, xc, len)))), zOn(t, 0.035));
       }
       const fx = xs.filter((x) => x <= END), thin = (x: number) => 1 - smooth(END - 10, END, x);
       for (const [t, ph] of [[0.62, 0.4], [0.76, 2.1], [0.88, 4.0]] as const) {
-        strip(fib, fx, (x, u) => Y(sd * (yAt(x, t) + 0.1 * Math.sin(0.33 * x + ph) + u * 0.07 * thin(x))), (x) => zAt(x, t) + 0.03);
+        strip(fib, fx, (x, u) => Y(sd * (yAt(x, t) + 0.1 * Math.sin(0.33 * x + ph) + u * 0.07 * thin(x))), zOn(t, 0.03));
       }
     }
     wall.build(this.media.geometry); nuc.build(this.mediaNuc.geometry); fib.build(this.mediaFibre.geometry);
@@ -1191,6 +1190,7 @@ export class Sinusoid3D {
     return true;
   }
   private mediaKey = '';
+  private readonly mediaB = [new MeshBuilder(), new MeshBuilder(), new MeshBuilder()];   // (the wall's, its nuclei's and its fibres': filled again over the same arrays at each build)
 
   dispose(): void {
     this.disposed = true; this.catchUpJob?.cancel();

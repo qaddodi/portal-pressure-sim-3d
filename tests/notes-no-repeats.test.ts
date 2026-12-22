@@ -40,7 +40,9 @@ test('the portal circulation, slide 1 (his screenshot): the key line is the card
 
 /** Pairs the check flags that are not repeats (two different facts in shared words), each with why. The list only shrinks: an entry that no longer matches must leave it. */
 const ALLOWED: Record<string, string> = JSON.parse(readFileSync(new URL('./notes-repeats-allowed.json', import.meta.url), 'utf8'));
-const keyOf = (id: string, slide: string, a: string, b: string) => `${id} · ${slide.split(' ')[0]} · ${a.slice(0, 40)} | ${b.slice(0, 40)}`;
+// (a number in the words is "#" in the key: a reading the engine moved, "118/78 (91)" to "119/78 (92)" at the 21 Dec pin, is still the pair that was judged)
+const noNumbers = (t: string) => t.replace(/\d+(?:[.,]\d+)?/g, '#');
+const keyOf = (id: string, slide: string, a: string, b: string) => `${id} · ${slide.split(' ')[0]} · ${noNumbers(a.slice(0, 40))} | ${noNumbers(b.slice(0, 40))}`;
 
 test('no talk\'s notes say anything twice within a slide', async () => {
   const all: string[] = [], used = new Set<string>();

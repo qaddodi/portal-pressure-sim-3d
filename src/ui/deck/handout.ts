@@ -476,7 +476,7 @@ export function figKeyHTML(lens: string | null | undefined, artery: ArteryShown 
     // (the artery the picture shows keeps its own red beside the scale: named with a swatch of it, legend.ts arteryKey; owner, 14 Dec 2026, "Keep red, name it")
     const a = artery ? arteryKey(artery) : null;
     const own = a ? ` <span><span class="fk-dot" style="background: ${esc(a.colour)}"></span>${esc(a.label)}</span>` : '';
-    // (the unit stands once, after the top end: "30 mmHg"; a lens that counts against normal says so in its legend)
+    // (the unit stands once, after the top end; a lens that counts against normal says so in its legend)
     const unit = k.unit && k.lens !== 'velocity' ? ` ${esc(k.unit)}` : '';
     const ends = (t: string, u = ''): string => `<span class="n">${esc(t)}${u}</span>`;
     const bar = `<span class="fk-scale">${ends(k.scale.lo)}<span class="fk-bar" style="background: ${esc(k.scale.gradient)}"></span>${ends(k.scale.hi, unit)}</span>`;

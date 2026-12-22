@@ -32,7 +32,9 @@ test('a reading that is not in leaves the mark off and the numbers as dashes', (
   assert.equal(m.at, null);
   assert.equal(m.side, null);
   assert.equal(m.fall, '—');
-  assert.equal(rulerOf(readings(11.1, 9.5), 'predesci', 'acute', false).at, null, 'an HVPG nobody can measure has no fall');
+  const stented = rulerOf(readings(11.1, 9.5), 'predesci', 'acute', { now: true });
+  assert.deepEqual([stented.before, stented.now, stented.fall, stented.at, stented.side], ['11.1', '—', '—', null, null], 'an HVPG that is not read now (a stent in, a blocked vein) is a dash and has no fall');
+  assert.equal(rulerOf(readings(11.1, 9.5), 'predesci', 'acute', { before: true }).before, '—', 'nor one that was not read at the baseline');
 });
 
 test('the PREDESCI slide carries the ruler, and the card part draws it for each response button', { timeout: 120_000 }, async () => {
@@ -59,6 +61,14 @@ test('the PREDESCI slide carries the ruler, and the card part draws it for each 
       const out = renderToStaticMarkup(createElement(ResponderRuler, { slide: sl, read: readings(16.8, 13) }));
       assert.match(out, new RegExp(`Under ${RESPONSE_CUT[rule]}%</span><span[^>]*>${RESPONSE_CUT[rule]}% or more<`), `${id}/${sid} names the two bands`);
       assert.doesNotMatch(out, /Carvedilol<\/span>/, `${id}/${sid} is not a choice between drugs`);
+    }
+    // (the card asks the stent rule itself, hv-flag.ts: with a stent in now it prints no HVPG, leaves the mark off and says why; a blocked vein the same)
+    const beside = (extra: Record<string, number>) => renderToStaticMarkup(createElement(ResponderRuler, { slide, read: (k: string, at?: string) => (at ? undefined : extra[k]) ?? readings(11.1, 9.5)(k, at) }));
+    for (const [extra, why] of [[{ tipsFlow: 1.1 }, 'not read with a stent in'], [{ hvpgValid: 0 }, 'not measurable']] as const) {
+      const out = beside(extra);
+      assert.match(out, new RegExp(`aria-label="HVPG ${why}"`));
+      assert.doesNotMatch(out, /9\.5/, 'no HVPG number for that state');
+      assert.match(out, /class="pz-rl-bar"[^>]* data-off=""/, 'the mark is off');
     }
     // (a slide with no ruler draws none)
     assert.equal(renderToStaticMarkup(createElement(ResponderRuler, { slide: { ...slide, ruler: undefined }, read: readings(11.1, 9.5) })), '');

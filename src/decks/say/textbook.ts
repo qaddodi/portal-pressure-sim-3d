@@ -19,11 +19,13 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   // "In this case": a textbook's case reads "in this patient"
   // (the parts of sentences that carry a clinical number: the number stays in the talk's own words, src/clinical/facts.ts, and only the words around it change)
   ['In this case the HVPG is {hvpg}', 'In this patient the HVPG is {hvpg}'],
+  ['In this case the liver injury continues', 'In this patient the liver injury continues'],
   ['The serum albumin tile rises', 'The serum albumin rises'],
   ['; the card\'s', '; the drawn'],
   ['The slider increases the fibrosis, so the HVPG rises toward', 'As the fibrosis increases, the HVPG rises toward'],
   ['Drag Fibrosis to carry her through the chart: her LSM crosses', 'As fibrosis advances, her LSM crosses'],
   ['On the chart, body weight falls', 'In the graph, body weight falls'],
+  ['The chart includes covered stents', 'The graph includes covered stents'],
   // Measuring HVPG and PPG
   // Inside the lobule
   [', and the “MASLD and portal hypertension” talk takes it up.', ' (see “MASLD and portal hypertension”).'],
