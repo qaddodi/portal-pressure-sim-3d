@@ -20,7 +20,6 @@ import { clamp } from '../../shared/num.ts';
 const C = LS.CATH;
 export { PILL_GAP };
 
-export type CalloutKind = 'f' | 'w' | 's';
 /** The reading's colour: the free vein's blue, the wedged vein's, the portal vein's (the EUS needle's), or the band the HVPG falls in. */
 export type Tone = 'free' | 'wedge' | 'pv' | 'ivc' | 'ok' | 'caution' | 'danger';
 export interface Reading { kicker: string; value: string; unit: string; tone: Tone }

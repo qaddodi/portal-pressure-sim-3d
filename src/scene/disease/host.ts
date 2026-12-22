@@ -94,25 +94,6 @@ export function swellsOf(h: Host, D: ArrayLike<number> | null | undefined): Swel
   return out;
 }
 
-export interface HostPoint { p: Vector3; t: Vector3; /** the live lumen radius */ r: number; a: number }
-
-/** The vein at shares `shares` (0 to 1) of its arc length: the point, its heading, the lumen's live radius there (the piece's swell applied) and the vein's opacity. */
-export function hostAt(h: Host, swells: readonly number[], shares: readonly number[]): HostPoint[] {
-  const out: HostPoint[] = [];
-  let k = 1;
-  for (const sh of shares) {
-    const d = Math.min(1, Math.max(0, sh)) * h.length;
-    k = 1; while (k < h.s.length - 1 && h.s[k]! < d) k++;
-    const a = h.s[k - 1]!, span = h.s[k]! - a || 1, w = Math.min(1, Math.max(0, (d - a) / span));
-    const p = h.pts[k - 1]!.clone().lerp(h.pts[k]!, w), t = h.pts[k]!.clone().sub(h.pts[k - 1]!);
-    if (t.lengthSq() < 1e-14) t.set(1, 0, 0);
-    // (the swell of the piece the place is on; across a joint the two pieces' swells blend over the one step, as the shader's smooth joins do)
-    const s0 = swells[h.piece[k - 1]!] ?? 1, s1 = swells[h.piece[k]!] ?? 1;
-    out.push({ p, t: t.normalize(), r: (h.R[k - 1]! + (h.R[k]! - h.R[k - 1]!) * w) * (s0 + (s1 - s0) * w), a: h.A[k - 1]! + (h.A[k]! - h.A[k - 1]!) * w });
-  }
-  return out;
-}
-
 const nbCache = new Map<string, Float32Array | null>();
 const nbSideCache = new Map<string, Float32Array | null>();
 

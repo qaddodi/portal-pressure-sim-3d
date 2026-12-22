@@ -19,6 +19,7 @@
   "tests/skin-baked.test.ts",
   "tests/first-open-spikes.test.ts",
   "tests/background-step-cap.test.ts",
-  "tests/frame-cost-walk.test.ts"
+  "tests/frame-cost-walk.test.ts",
+  "tests/ascites-fluid-view.test.ts"
  ]
 }

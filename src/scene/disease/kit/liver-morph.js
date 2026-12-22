@@ -12,27 +12,6 @@ export { smooth01 };   // (the one smoothstep, motion.js)
 // much in cirrhosis, to keep the vessels inside it"): the vessels never move, and the edge keeps KEEP clear of them.
 export const CIRR = { field: 0.5, scale: 0.8, nod: 5.5, lam: 1.4, sep: 1.6 };
 
-/** v.toFixed(1), the same text, about five times faster (the nodules' path is written with it on every frame of the ease): the text of
- * every tenth of a drawn coordinate is made once when the module loads (below), and the tenth v rounds to is found with no allocation,
- * exactly as toFixed does (a tie goes up, by the product's own error). Only a value outside -300 ... 2000, or NaN, is made by toFixed. */
-export function fix1(v) {
-  if (v >= 0 && v < FIX_MAX) return FIX_POS[tenthOf(v)];
-  if (v < 0 && v > -FIX_NEG_MAX) return FIX_NEG[tenthOf(-v)];
-  return v.toFixed(1);   // alloc-rare: only a value outside -300 ... 2000 or NaN, which no drawn coordinate is (the outline and nodules lie inside the stage)
-}
-// The tenth x (0 or more, under 2^40) rounds to, as toFixed(1) rounds the exact value of the double: half up. Within a millionth of a tie the
-// product's rounding error (Dekker's split, exact) says which side the exact value lies.
-function tenthOf(x) {
-  const p = x * 10, f = Math.floor(p), d = p - f;
-  if (Math.abs(d - 0.5) > 1e-6) return d < 0.5 ? f : f + 1;
-  const c = 134217729 * x, xh = c - (c - x), xl = x - xh;
-  return (p - (f + 0.5)) + ((xh * 10 - p) + xl * 10) >= 0 ? f + 1 : f;
-}
-const FIX_MAX = 2000, FIX_NEG_MAX = 300;
-// (The text of each tenth, made once at load: 20,000 and 3,000 short strings. A negative value near zero is "-0.0", as toFixed writes it.)
-const FIX_POS = Array.from({ length: FIX_MAX * 10 + 1 }, (_, k) => (k / 10).toFixed(1));
-const FIX_NEG = Array.from({ length: FIX_NEG_MAX * 10 + 1 }, (_, k) => '-' + (k / 10).toFixed(1));
-
 /** The cirrhotic liver's surface at scarring c (0 … 1): the capsule's gloss (1 healthy, a quarter left at full scarring) and the strength of
  * its nodules and septa (0 … 1), both following c one way only, so more scarring never brings the gloss back or fades the nodules. Written
  * into one kept record: read both at once. */
@@ -181,7 +160,6 @@ function holdBack(out, nm, k) {
   for (let i = 0; i < n; i++) { let a = 0, w = 0; for (let j = -W; j <= W; j++) { const t = W + 1 - Math.abs(j); a += wide[(i + j + n) % n] * t; w += t; } soft[i] = a / w; }
   return soft;
 }
-
 
 // The reshaped outline's two point lists and the pair they come back in are kept, one set sized to the outline, and written in place on each
 // call (this runs on every frame of a cirrhosis or congestion ease): the caller reads `out` at once, and the stage keeps `dome` as the

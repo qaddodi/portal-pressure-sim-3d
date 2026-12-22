@@ -13,7 +13,7 @@ import { layoutOf, cardScale } from '../layout/card-rules.ts';
 import { useTests, clearTestsFocus, takeTestsFocus } from './store.ts';
 import { PaneHost } from './Cv.tsx';
 import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
-import { testsPlace, sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts';
+import { sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts';
 import { fitPlace, fillsRoom, AROUND } from './pane-need.ts';
 import { setTestsPlace } from './room.ts';
 import { publishPanel } from '../surface/room.ts';
@@ -42,7 +42,6 @@ import { runSegGlide } from '../treat/seg-glide.ts';
 // @ts-ignore plain JS copied
 import { handOver } from './kit/hand-over.js';
 import { D_FLIP, EASE_IN } from '../motion.ts';
-import { M } from '../shell/metrics.ts';
 import { topBarH } from '../shell/room.ts';
 import { useCaseBarUp } from '../case/room.ts';
 import { lazyRetry } from '../../boot/lazy-retry.ts';
@@ -87,7 +86,6 @@ const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   fibroscan: (p) => <LazyBoundary height={p.plot}><FibroPane {...p} /></LazyBoundary>,
   kidney: (p) => <LazyBoundary height={p.plot}><KidneyPane side={p.side} tight={p.tight} noteAside={p.noteAside} /></LazyBoundary>,
 };
-
 
 /** One pane of the card. A pane that is going out stays where it stood (the same element, so what it holds is not built again) and fades over the new one, already drawn beneath it
  *  (dock.js paneOut: D_FLIP, EASE_IN, forwards), then goes. */

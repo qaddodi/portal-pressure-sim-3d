@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
 import { gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
-import { parseShard, planId, shardFiles } from '../scripts/gate-shard.mjs';
+import { alwaysOnServer, parseShard, planId, shardFiles } from '../scripts/gate-shard.mjs';
 
 const ok = (o: object = {}) => gateResult({ ok: true, ran: 120, seconds: 200, checks: { typecheck: true, lint: true }, ...o });
 
@@ -99,4 +99,9 @@ test('the verdict is complete only when every shard ran its share and the checks
   assert.match(statusFor(mergeShards([share(1, { ok: false, checks: { typecheck: true, lint: false } }), share(2), share(3)], 3)).description, /FAILED: lint/);
   const stale = share(3, { partial: true, staleDecks: 4, notRun: { charts: ['c.test.ts'] } });
   assert.equal(statusFor(mergeShards([share(1), share(2), stale], 3)).state, 'pending');
+});
+
+test('every server run has the printed notes chart and name tests', () => {
+  for (const t of ['notes-chart-labels.test.ts', 'notes-chart-names.test.ts', 'notes-names-safari.test.ts']) assert.ok(alwaysOnServer(t), t);
+  assert.equal(alwaysOnServer('notes-words.test.ts'), false);
 });

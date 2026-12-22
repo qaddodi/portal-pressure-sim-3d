@@ -1,16 +1,7 @@
 // Comparing two screen reports and two lists of findings (plan section 3, steps 1 and 4): "does the replay match what the person saw?" and "what did the fix change?".
 // Pure JSON in, JSON out.
 
-import { findingKey, isMotion } from './packet.js';
-
-
-const isObj = (x) => !!x && typeof x === 'object' && !Array.isArray(x);
-const nameOf = (v) => (isObj(v) ? v.id ?? v.name ?? v.key ?? v.text : undefined);
-const near = (a, b, tol) => Math.abs(a - b) <= tol + 0.005 * Math.max(Math.abs(a), Math.abs(b));
-const ignored = (path, ignore) => ignore.some((p) => path === p || path.startsWith(`${p}.`) || path.startsWith(`${p}[`));
-
-
-const shorten = (v) => { const s = typeof v === 'string' ? v : JSON.stringify(v); return s === undefined ? 'absent' : s.length > 60 ? `${s.slice(0, 57)}...` : s; };
+import { findingKey } from './packet.js';
 
 /**
  * Findings before and after: `still` (in both), `fixed` (only before), `introduced` (only after). A finding is the same one when its rule and what it is about match;

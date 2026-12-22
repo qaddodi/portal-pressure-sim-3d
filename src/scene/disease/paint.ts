@@ -7,9 +7,6 @@ import { rgbOf, type RGB } from '../organs/organ-look.ts';
 import { parseColour } from '../../ui/charts/colour.ts';
 import { SCOPE_TOKENS } from '../../ui/tests/kit/scope-tokens.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 
-export const hexOf = (c: RGB): string => '#' + c.map((v) => Math.round(Math.min(1, Math.max(0, v)) * 255).toString(16).padStart(2, '0')).join('');
-
-
 /** The clot's three cel tones (plan 11, mock A "Mural cast", /mnt/project-files/visual-mocks/clot/clot-mocks.html, acute): the mock's own hexes, per look; not re-picked. Soft takes Light's, Navy and Black take Dark's. The ink is the look's own. */
 export const CLOT_TOKENS: Record<LookId, { shade: string; base: string; lift: string }> = {
   light: { shade: '#7c2c2c', base: '#9c4036', lift: '#bf5c4c' },

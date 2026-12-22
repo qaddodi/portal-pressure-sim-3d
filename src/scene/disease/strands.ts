@@ -9,7 +9,7 @@ import { BufferAttribute, type BufferGeometry, Float32BufferAttribute, Group, Ve
 import { CAV_CHANNELS, SIN_EDGES, STRANDS, STRAND_FROM, STRAND_SOFT } from './kit/anatomy-b4.ts';
 import { cavGrow, cavStrand, trunkFrame } from './kit/cavernoma-strand.js';
 import { BEAD_SITE, beadLambda, beadRadius, varixBead } from '../vessels/varix-bead.js';
-import { SIN_PERFUSION, sinStrandRadius } from './kit/sin-perfusion.js';
+import { sinStrandRadius } from './kit/sin-perfusion.js';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import { xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
@@ -111,7 +111,7 @@ export class StrandLayer {
   /** A strand wears the figure's line (WP2/9): the look's casing ink at its casing alpha (a bed's strands half), LINE_MIN CSS px on a fine tube, blended after the bodies, no glint. */
   private line(s: Strand): void {
     if (!s.obj) return;
-    const c = CASING[this.look], sin = SIN_EDGES.has(s.host);
+    const c = CASING[this.look];
     s.obj.setSoftInk(c.rgb, c.a, CEL.LINE_MIN);   // (solid ink, the figure's line, on a bed's hairline strands too: a half line on a sub-pixel tube read as dashes)
   }
   setPhone(phone: boolean): void { for (const s of this.strands) s.obj?.setPhone(phone); }

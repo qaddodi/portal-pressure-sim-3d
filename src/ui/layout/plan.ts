@@ -130,11 +130,9 @@ export const footReserve = (vp: Viewport) => (screenRadius(vp) > 0 ? CARD_INSET 
 /** ONE geometry for the gaps between cards, strips, the pill and the screen's edges (Plan 37: several literals for one gap, some ignoring the safe areas, put the words over the data strip,
  *  the data card over the words strip, the pill on the strip and a card under the home bar). Every top is `topEdge`, every bottom `footEdge`; the strip's lift and the cards' caps derive from them. */
 export const CARD_GAP = 8;   // least room between two cards, or a card and a strip
-export const PILL_GAP = 6;   // least room between a strip and the pill
 /** The least room between a centred panel's foot and the pill under it (a phone's panel is 8 px from the top; its room ends this far over the pill's top). */
 export const PANEL_PILL_CLEAR = 4;
 export const topEdge = (vp: Viewport, m: number): number => Math.max(m, vp.safe.top);
-const footEdge = (vp: Viewport, m: number): number => vp.h - Math.max(m, vp.safe.bottom);
 
 /** A phone held sideways: where the one card column stands (docs/approved/landscape-phone.md). The column is at the left safe edge, `sideColW` wide; the words card is centred top to bottom, the instrument card
  *  stands under it (SIDE_GAP between) and bleeds off the screen's foot; a swipe up slides both up until the instrument is the one centred. A card is never taller than the room that leaves its neighbour's

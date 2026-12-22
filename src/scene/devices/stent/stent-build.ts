@@ -3,7 +3,7 @@
 // read from the same numbers, in the mocks' unit u, a twelfth of the lumen's half width), and the lumen's narrowing from the engine's `profileAt` (the waist always mid, the end stenosis short, steps of
 // 0.5 cm and 0.5 mm). The picture is a flat cut view; here the stent is the real tube (the graft almost clear, the wires opaque), so the lumen's colour shows from every side.
 import { Vector3 } from 'three';
-import { type Ring, makeRings } from '../tube-rings.ts';
+import { type Ring } from '../tube-rings.ts';
 import { profileAt } from '../../../engine/hales/portal/stent-geom.js';
 import { bareOf } from '../../procedures/kit/stent-mesh.js';
 
