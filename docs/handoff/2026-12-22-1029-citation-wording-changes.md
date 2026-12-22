@@ -15,3 +15,5 @@ The `share.*` figures moved to `src/clinical/figures-share.ts` (file length).
 **Trimmed so the printed notes say each thing once** (same facts, stated elsewhere on the same or an earlier page): pregnancy 4, IAP on kidney, the minor criterion on the venule slide (it stays in that
 slide's answer and in the score), "which adds the BMI" in the ten-years definition, the LSM route in recompensation's curve notes (it stays in the question's answer); first-tap now says "low protein".
 The lobule talk's last Letter page holds 31% (floor recorded in `tests/notes-journal-rules.ts`). `notes-textbook` still fails on the preview's own two-inflows "model" sentence.
+**After the preview's recorded-layouts work (same day):** its layouts re-checked with `notes-recipes --own` at the new words and the 23 reworded talks reprinted. 12 talks are over now: ascites, carvedilol,
+day, encephalopathy, first-tap, lobule, next-bleed, sites, ten-years, tipping, tips-candidacy, treatment. The preview's own words were not reprinted on this base, so the share caused by the wording is not known.
