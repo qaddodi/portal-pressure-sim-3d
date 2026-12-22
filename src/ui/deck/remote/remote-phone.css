@@ -18,7 +18,8 @@
 .rm-black { position: absolute; inset: 0; display: grid; place-items: center; background: var(--black); color: rgb(var(--white-rgb) / .75); font-size: var(--t-name); }
 .rm-ring { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; pointer-events: none; opacity: 0; transition: opacity var(--d-flip) linear;
   background: radial-gradient(circle closest-side, transparent 72%, var(--danger) 78%, var(--danger) 86%, transparent 92%); }
-.rm-picture figcaption { text-align: center; font-size: var(--t-lab); color: var(--text-3); }
+/* (the row keeps the button's height on every slide: nothing moves when the button comes and goes) */
+.rm-picture figcaption { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--hit); text-align: center; font-size: var(--t-lab); color: var(--text-3); }
 .rm-words { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; animation: rm-in var(--d-small) var(--ease-arrive) both; }
 .rm-say { font-size: var(--t-big); line-height: 1.4; }
 .rm-ask { font-size: var(--t-val); line-height: 1.4; color: var(--text-2); }

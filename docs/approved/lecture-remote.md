@@ -14,6 +14,8 @@ test `tests/remote-lecture.test.ts`.
   the computer's own mouse); "Reset view", Next or Back puts the slide's own view back. A held point silent for 2 s is let go.
 - **Draw:** "Draw" under the picture gives the finger a pen in the laser's red (one finger only draws, nothing else happens) until "Done"; Erase, or moving on, clears it.
 - **Tap to enlarge:** the talk's card zoom, a case or check card too. A card already too large to grow by a fifth stays as it is.
+- **Play, pause, replay:** one button beside the picture's caption, only on a slide that has something to play: a time-lapse says Pause, Resume and then Replay;
+  a procedure says what its card's round button says (Play, Next step, Replay).
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
 

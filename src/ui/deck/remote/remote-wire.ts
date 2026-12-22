@@ -48,12 +48,18 @@ export async function helloFrom(c: Code, side: Hello['side'], proof: unknown, fp
   return ok ? (h as Hello) : null;
 }
 
+/** The one button for a slide's time-lapse or procedure: what it does now. */
+export type Act = 'play' | 'step' | 'pause' | 'resume' | 'replay';
+export const ACT_WORDS: Record<Act, string> = { play: 'Play', step: 'Next step', pause: 'Pause', resume: 'Resume', replay: 'Replay' };
+const isAct = (v: unknown): v is Act => typeof v === 'string' && Object.hasOwn(ACT_WORDS, v);
+
 /** What a phone may ask of the talk; places are parts of the computer's window. `pt` points, `tap` enlarges, `turn` turns the figure and zooms it by `k`, `fit` puts it back; `ink` draws.
  *  `n` numbers the hold: a place from a lifted one is late. */
 export type PhoneMsg =
   | { t: 'hello'; proof: string }
   | { t: 'next' | 'prev' | 'black' | 'ping' }
   | { t: 'go'; i: number }
+  | { t: 'act'; a: Act }
   | { t: 'pt'; x: number; y: number; n: number }
   | { t: 'lift'; n: number } | { t: 'tap'; x: number; y: number }
   | { t: 'turn'; x: number; y: number; k: number } | { t: 'fit' } | { t: 'wipe' }
@@ -65,10 +71,11 @@ const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <
 const span = (v: unknown, most: number): v is number => typeof v === 'number' && v >= -most && v <= most;
 export function phoneMsg(m: unknown): PhoneMsg | null {
   if (!m || typeof m !== 'object') return null;
-  const o = m as { t?: unknown; i?: unknown; x?: unknown; y?: unknown; k?: unknown; s?: unknown; n?: unknown; proof?: unknown };
+  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; k?: unknown; s?: unknown; n?: unknown; proof?: unknown };
   if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
   if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
   if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
+  if (o.t === 'act') return isAct(o.a) ? { t: 'act', a: o.a } : null;
   if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
   if (o.t === 'lift') return int(o.n) ? { t: 'lift', n: o.n } : null;
   if (o.t === 'turn') return span(o.x, 2) && span(o.y, 2) && span(o.k, 5) && o.k > 0.2 ? { t: 'turn', x: o.x, y: o.y, k: o.k } : null;
@@ -81,7 +88,7 @@ export function phoneMsg(m: unknown): PhoneMsg | null {
 /** The talk as the phone shows it. `ms` is how long the talk has run when this was sent: the two clocks are never compared. */
 export interface TalkState {
   n: number; i: number; beat: number; beats: number; minutes: number; ms: number;
-  title: string; say: string; ask: string; next: string | null; black: boolean;
+  title: string; say: string; ask: string; next: string | null; black: boolean; act?: Act | '';
 }
 export interface SlideName { title: string; kicker: string }
 export type MacMsg =
@@ -95,7 +102,8 @@ function talkState(s: unknown): s is TalkState {
   if (!s || typeof s !== 'object') return false;
   const o = s as Record<string, unknown>;
   return int(o.n) && int(o.i) && o.i < (o.n as number) && int(o.beat) && int(o.beats) && typeof o.minutes === 'number' && typeof o.ms === 'number'
-    && str(o.title) && str(o.say) && str(o.ask) && (o.next === null || str(o.next)) && typeof o.black === 'boolean';
+    && str(o.title) && str(o.say) && str(o.ask) && (o.next === null || str(o.next)) && typeof o.black === 'boolean'
+    && (o.act === undefined || o.act === '' || isAct(o.act));
 }
 /** A message from the Mac, checked (a tab of another build sends another shape: it is not shown and changes nothing). */
 export function macMsg(m: unknown): MacMsg | null {

@@ -9,7 +9,7 @@ import { fontsReady } from '../../../boot/fonts.ts';
 import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
 import { useSettings } from '../../../state/settings.ts';
 import { Button } from '../../surface/Button.tsx';
-import { Fade } from '../../fade.tsx';
+import { Fade, useLast } from '../../fade.tsx';
 import { Row } from '../../surface/Row.tsx';
 import { readBox } from '../../layout-snap.ts';
 import { capturePointer } from '../../../shared/gesture.ts';
@@ -17,7 +17,7 @@ import { keepAwake } from '../kit/wake-lock.js';
 import { Where } from './remote-clock.tsx';
 import { Sheet } from './remote-sheet.tsx';
 import { jumpGroups } from '../presenter-views.ts';
-import { codeOf, joiner, picturePoint, containBox, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { codeOf, joiner, picturePoint, containBox, noticeOf, ACT_WORDS, type Act, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
 import { createPress } from './remote-press.ts';
 import { createInk, type Ink } from './remote-ink.ts';
 import { phoneLink, type LinkState, type PhoneLink } from './remote-phone-link.ts';
@@ -49,7 +49,8 @@ export function take(m: MacMsg): void {
 }
 
 /** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back, a drag turns the figure, a pinch zooms. */
-function Picture({ link, black, moved, pen, slide }: { link: PhoneLink; black: boolean; moved(): void; pen: boolean; slide: string }) {
+function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; black: boolean; moved(): void; pen: boolean; slide: string; act: Act | '' }) {
+  const shownAct = useLast(act || null);
   const pics = useShown((s) => s.pics);
   const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), sheet = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(pen), ink = useRef<Ink | null>(null);
@@ -103,7 +104,12 @@ function Picture({ link, black, moved, pen, slide }: { link: PhoneLink; black: b
         <canvas ref={sheet} className="rm-ink" aria-hidden="true" />
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
-      <figcaption>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn'}</figcaption>
+      <figcaption>
+        <span>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn'}</span>
+        <Fade on={!!act && !black} as="span">
+          <Button kind="secondary" className="rm-act" onClick={() => { if (shownAct) link.send({ t: 'act', a: shownAct }); }}>{shownAct ? ACT_WORDS[shownAct] : ''}</Button>
+        </Fade>
+      </figcaption>
     </figure>
   );
 }
@@ -159,7 +165,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
       <Fade on={lost} as="p" axis="y" className="rm-lost">{state === 'failed' ? 'Lost the computer. Check its Wi-Fi.' : 'Reconnecting…'}</Fade>
-      <Picture link={link} black={talk.black} moved={moved} pen={pen} slide={`${here}.${wiped}`} />
+      <Picture link={link} black={talk.black} moved={moved} pen={pen} slide={`${here}.${wiped}`} act={talk.act || ''} />
       <div className="rm-words" key={`${talk.i}:${talk.beat}`}>
         <p className="rm-say">{talk.say || talk.title}</p>
         {talk.ask ? <p className="rm-ask"><b>Ask</b> {talk.ask}</p> : null}

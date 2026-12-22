@@ -5,13 +5,17 @@ import { useUi } from '../../ui-store.ts';
 import { advance } from '../../cards/advance.ts';
 import { tapCardAt } from '../../cards/card-zoom.ts';
 import { sceneApi } from '../../../scene/api.ts';
+import { lapseAct, pauseLapse, replayLapse, resumeLapse } from '../../../decks/hp/lapse.ts';
+import { playProcedure } from '../procs-link.ts';
+import { useProc } from '../procs-state.ts';
+import { railOf } from '../../cards/proc-rail.ts';
 import { drawScreen } from '../../capture/capture.ts';
 import { pictureEncoder, pageEncode } from '../../capture/picture-encoder.ts';
 import { readBox } from '../../layout-snap.ts';
 import { watchTalk, type Talk } from '../talk-feed.ts';
 import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
-import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
 import { remoteAddress, remoteHeard } from './remote-store.ts';
@@ -36,7 +40,7 @@ export function hostRemote(): void {
   started = true;
   const code = keptCode();
   let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
-  let turned = false, at = '';
+  let turned = false, at = '', acted: Act | '' = '';
   const sheet = document.createElement('canvas');
   sheet.className = 'remote-ink';
   sheet.setAttribute('aria-hidden', 'true');
@@ -48,13 +52,30 @@ export function hostRemote(): void {
   const live = (): boolean => open && clock.now() - heard < QUIET_MS;
   const shown = (): void => remoteHeard(live());
 
+  /** The slide's procedure (its card's round button) or else its time-lapse. */
+  function actNow(): Act | '' {
+    const p = useProc.getState();
+    if (!p.key || !p.steps.length) return lapseAct();
+    if (railOf(p).disabled) return '';
+    return p.phase === 'done' ? 'replay' : p.phase === 'play' ? 'step' : 'play';
+  }
+  /** Only what the phone's button said, and only while it still says so: a late press does nothing. */
+  function act(a: Act): void {
+    if (useUi.getState().black || a !== actNow()) return;
+    if (a === 'pause') pauseLapse();
+    else if (a === 'resume') resumeLapse();
+    else if (a === 'replay' && !useProc.getState().key) replayLapse();
+    else playProcedure();
+    tell();
+  }
+
   function state(t: Talk): TalkState {
     const say = (i: number, words: string) => t.say(i)(words);
     const cur = t.views[t.stop]!, next = t.views[t.stop + 1];
     return {
       n: t.views.length, i: t.stop, beat: t.beat, beats: t.beats, minutes: t.deck.minutes ?? 0, ms: Math.max(0, clock.now() - talk0),
       title: say(t.stop, cur.title), say: (cur.say ?? '').trim(), ask: cur.ask && cur.askLabel === NOTE_WORDS.ask ? say(t.stop, cur.ask[0]) : '',
-      next: next ? say(t.stop + 1, next.title) : null, black: useUi.getState().black,
+      next: next ? say(t.stop + 1, next.title) : null, black: useUi.getState().black, act: (acted = actNow()),
     };
   }
   function tell(): void {
@@ -85,6 +106,7 @@ export function hostRemote(): void {
     const now = clock.now();
     if (pointed && now - pointed > HELD_MS) lift();
     shown();
+    if (open && talk && actNow() !== acted) tell();
     if (!open || !talk || busy || pointed || document.hidden) return;
     // (a picture costs the big screen a draw and a read back: never during a glide, only in a film that keeps moving)
     if (clock.moving > 0) { moved ||= now; changed = now; again = true; if (now - Math.max(moved, shot) >= MOVING_MS) void snap(); return; }
@@ -135,6 +157,7 @@ export function hostRemote(): void {
     else if (m.t === 'fit') { if (turned) putBack(); }
     else if (m.t === 'ink') { lift(); if (!ui.black) ink.point(...onWindow(m.x, m.y), m.s); }
     else if (m.t === 'wipe') ink.clear();
+    else if (m.t === 'act') { lift(); act(m.a); }
     else if (m.t === 'next') { lift(); advance('press'); }
     else if (m.t === 'prev') { lift(); ui.move('back'); }
     else if (m.t === 'go') { lift(); ui.go(Math.min(m.i, ui.stops.length - 1)); }
