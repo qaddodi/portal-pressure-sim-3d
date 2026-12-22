@@ -305,6 +305,8 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['With hepatologists, skip the question.', ''],
   // Two inflows
   ['Switch the buffer off', 'Without the buffer'],
+  // The printed sentence names the figure, not the machine (same line count as the screen's words, so sheet 7 keeps its 13 gaps).
+  ['and 40% without it in the model.', 'and 40% without it, as the two lines show.'],
   // MASLD
   // Same gradient, two lesions
 ];

@@ -366,7 +366,7 @@ body { font-optical-sizing: auto; font-kerning: normal; }
    18 Nov 2026, Mohammad on his Mac and iPhone, "all vessel and tips etc cards show text before card still": the wait is no longer a bare card but a PAPER, the surface
    at half strength (--gl-paper), on the card's own layer so it fades in with its words: the words always have a card under them, whenever the glass presents late.
    glass-gl.js keeps it (data-gl-wait) until two animation frames have passed since the glass was drawn, and only then takes it off (applyMark). */
-:root:root[data-cardgl] :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar, .pz-fk, .pz .pz-fk.pz-fk)[data-gl-wait]:not([data-gl]) { background: var(--gl-paper); }
+:root:root[data-cardgl] :is(.pz-shade, .pz-shade.pz-card, .pz-shade.stack, .pz-data.pz-data, .pz-case, .pz-bar, .pz.stack .pz-bar)[data-gl-wait]:not([data-gl]) { background: var(--gl-paper); }
 :root:root[data-cardgl] .has-plate.has-plate > .sheet-plate.sheet-plate.sheet-plate[data-gl-wait]:not([data-gl]) { background: var(--gl-paper); }
 
 /* A phone's cards have a backing of their own that does not depend on the GPU (18 Nov 2026, Mohammad on his iPhone, build 450551ac: the Portal vein card at rest with the whole bowel drawing showing through it,
@@ -375,7 +375,7 @@ body { font-optical-sizing: auto; font-kerning: normal; }
    changes the blur behind it and never whether a card is there to read. */
 :root { --gl-solid: color-mix(in srgb, var(--surface) 84%, transparent); }
 html.thumb-ui { --gl-paper: var(--gl-solid); }
-html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .pz-data.pz-data.pz-data.pz-data.pz-data[data-gl], html.thumb-ui .pz .pz-fk.pz-fk.pz-fk.pz-fk.pz-fk[data-gl], html.thumb-ui .pz .pz-case.pz-case.pz-case.pz-case.pz-case[data-gl], html.thumb-ui .pz .pz-bar.pz-bar.pz-bar.pz-bar.pz-bar[data-gl], html.thumb-ui .has-plate.has-plate > .sheet-plate.sheet-plate.sheet-plate[data-gl] { background: var(--gl-solid); }
+html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .pz-data.pz-data.pz-data.pz-data.pz-data[data-gl], html.thumb-ui .pz .pz-case.pz-case.pz-case.pz-case.pz-case[data-gl], html.thumb-ui .pz .pz-bar.pz-bar.pz-bar.pz-bar.pz-bar[data-gl], html.thumb-ui .has-plate.has-plate > .sheet-plate.sheet-plate.sheet-plate[data-gl] { background: var(--gl-solid); }
 
 /* (Which digits are tabular is decided in numbers.css, the `numbers` layer: one universal proportional rule and a short list of columns and live counters; 2 Nov 2026 asked that live numbers not jiggle, and the list is that.) */
 
@@ -405,8 +405,8 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 
 /* Menus, popovers and the Why? pop are frosted GPU glass (menu-glass.js): tint, ring and shadow drawn in the figure's canvas under them once the GPU has drawn
    them ([data-gl]); until then, and where it cannot, they keep the fill, ring and shadow above. */
-.menu, .umenu, .why-pop { --gl-tint: var(--glass-tint); }
-:root:root :is(.menu, .umenu, .why-pop)[data-gl] { background: none; box-shadow: none; }
+.menu, .umenu { --gl-tint: var(--glass-tint); }
+:root:root :is(.menu, .umenu)[data-gl] { background: none; box-shadow: none; }
 /* A menu opened from inside a card lies over that card's words and pictures, which the page draws above the figure's canvas where the frost is: the GPU leaves it out (menu-glass.js live) and it keeps a plain fill (main.js cardsAway). */   /* (the one glass, a card's, its words the text's ink: unification audit 13, 13 Nov 2026; a dark tip with light words before) */
 /* The main menu's preview card, the dialogs and the search palette are frosted GPU glass too (menu-glass.js). Their sticky head keeps no fill of its own over it. */
 .um-pv, .modal, .pal { --gl-tint: var(--glass-tint); }
@@ -416,7 +416,7 @@ html.thumb-ui .pz-shade.pz-shade.pz-shade.pz-shade[data-gl], html.thumb-ui .pz .
 :root:root .modal > header { background: var(--surface); }   /* (sticky and solid: at 92% the scrolled words showed through its title) */
 /* Before the GPU has drawn a menu's glass (its first frames, and wherever it cannot) the fill is already the glass's own tint, so nothing changes when the frost lands under it:
    no solid-to-glass flash (Mohammad, 4 Nov 2026, "when the menus first appear they still flicker"). Blur effect off keeps the solid fill above. */
-:root:not([data-noglass]) :is(.menu, .umenu, .why-pop, .modal, .pal):not([data-gl]) { background: var(--gl-tint); }
+:root:not([data-noglass]) :is(.menu, .umenu, .modal, .pal):not([data-gl]) { background: var(--gl-tint); }
 
 /* Frame-rate counter (fps-counter.js): bottom-left, over everything, never takes a tap. */
 .fps-counter { position: fixed; left: max(8px, var(--safe-l)); bottom: max(8px, var(--safe-b)); z-index: 9999; pointer-events: none; display: flex; align-items: baseline; gap: 3px; font: 600 var(--t-cap)/1.2 Inter, system-ui, sans-serif; color: var(--text, white); }

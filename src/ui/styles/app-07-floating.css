@@ -177,7 +177,6 @@
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace.side .sheet-grab { display: none; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .instrument-workspace .dock-head { touch-action: none; }
 :where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app.instrument-focus .instrument-workspace.float-ui:not(.side) { top: calc(var(--top-safe) + 4px); bottom: 0; height: auto; }
-:where(:root[data-layout="phone"], :root[data-layout="phone-side"], :root[data-layout="tablet-tall"]) .app.dock-open .stage-clock { display: none; }
 :where(:root[data-layout="phone-side"], :root[data-layout="wide"]) .sheet-grab { display: none; }
 
 /* ── Floating layout, second pass ─────────────────────
@@ -250,7 +249,7 @@
   mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--sedge-t) * var(--se-d)), #000 calc(100% - var(--sedge-b) * var(--se-d)), transparent); }
 /* A card's face, and its details, fade 28 px at the foot while there is more below them (17 Nov 2026, play-test: the words under "Why this value?" were cut mid-line with no sign
    that they scroll). One rule for every card, here and on a phone: the mask is on the scrolling element and shows only while it scrolls (scroll-edges.js). */
-.action-card > .ac-body.se, .ad-scroll.se {
+.ad-scroll.se {
   --se-d: 28px;
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--sedge-t) * var(--se-d)), #000 calc(100% - var(--sedge-b) * var(--se-d)), transparent);
   mask-image: linear-gradient(to bottom, transparent, #000 calc(var(--sedge-t) * var(--se-d)), #000 calc(100% - var(--sedge-b) * var(--se-d)), transparent); }
@@ -643,7 +642,6 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 }
 
 /* A phone: the clock is in the play bar (short form), not floating over the figure. */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .stage-clock { display: none !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-time { display: inline; min-width: 0; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .vdock .tl-time .tl-t-long { display: none; }
 /* The menu keeps its icon; the patient's name gets the room (the menu names the mode). */

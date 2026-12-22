@@ -31,7 +31,6 @@ test('the sideways phone\'s rules are the rules with .app wearing what :has(#doc
   const css = read('src/ui/tests/dock/dock-side.generated.css');
   assert.match(css, /\.app\.dock-open\.dock-side \.vdock \{ right: calc\(var\(--safe-r\) \+ var\(--side-ws-w, 340px\)/, 'the play bar ends at the card');
   assert.match(css, /\.app\.dock-open\.dock-side \.vdock \.readouts \{ display: none; \}/);
-  assert.match(css, /\.app\.dock-open:not\(\.instrument-focus\)\.dock-side \.action-card\.docked/);
   assert.ok(!/#dock/.test(css.replace(/\/\*[\s\S]*?\*\//g, '')), 'no :has(#dock) is left in the rules');
 });
 

@@ -58,7 +58,7 @@ import { lapseCanSkip } from '../deck/lapse-next.ts';
 import { procCanStep } from '../deck/proc-step.ts';
 import { toolCanStep } from '../talk/tool-step.ts';
 import { useCardDrag, justDragged } from './useCardDrag.ts';
-import { cardZoom, emptyTap, zoomPlan, zoomMargin, zoomsOn } from './card-zoom.ts';
+import { cardZoom, emptyTap, keepCardTap, zoomPlan, zoomMargin, zoomsOn } from './card-zoom.ts';
 import { fitOf } from '../charts/fit.ts';
 import { reduced } from '../a11y/motion.ts';
 import { isSwapSwipe } from '../wallet/wallet-machine.ts';
@@ -409,6 +409,15 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (cell && card.contains(cell) && emptyTap(e.target, cell)) { zoomCell(cell, card); return; }
     if (zoomsHere && emptyTap(e.target, card)) zoomOpen(card);
   };
+  // a tap from the iPhone remote: any card there, a case or a check too (none of its controls is pressed), grows as far as the screen has room; the next tap puts it back
+  const tapAt = (x: number, y: number) => {
+    if (cardZoom.on) { void cardZoom.close({ reduce: reduceMotion() }); return; }
+    const at = document.elementFromPoint(x, y), card = at?.closest<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])');
+    if (!at || !card || !zoomsOn(plan.layout, plan.sideways)) return;
+    const cell = at.closest<HTMLElement>('.pz-cell');
+    if (cell && card.contains(cell)) zoomCell(cell, card); else zoomOpen(card);
+  };
+  useEffect(() => keepCardTap(tapAt));
   // the corner button on an instrument's card (.pz-zbtn, presenter-start.js: `onclick: () => zoomToggle()`): the same zoom as a tap on the card's empty part, and the same way back
   const zoomButton = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.stopPropagation();   // (the card's own tap would read it as a second one)

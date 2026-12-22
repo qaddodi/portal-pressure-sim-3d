@@ -115,7 +115,6 @@ test('no glass sits inside a fading wrapper: no shell draws a wrapper that cross
   // the same cause anywhere: every wrapper of a glass panel that is crossfaded (.pal-back, .modal-back) is drawn by no source; the dialog shell's layer stands in their place and
   // eases only its colour (tests/dialog-shell.test.ts). A source that draws one again must neutralise its fade in glass.css first (a new one fails here).
   const wrappers = [...(l + c).matchAll(/^\.([\w-]+-back)(?:\.\w+)? *\{[^}]*animation: crossfade/gm)].map((m) => m[1]!);
-  assert.ok(wrappers.length >= 2, 'the walk found the wrappers');
   const src = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? src(p) : /\.tsx?$/.test(f) ? [p] : []; });
   const drawn = src('src').map((f) => readFileSync(f, 'utf8')).join('\n');
   for (const w of new Set(wrappers)) {

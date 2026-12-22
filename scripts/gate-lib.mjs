@@ -67,6 +67,17 @@ function namedTests(list) {
   return rows;
 }
 
+/** How the gate starts node on test files. One file runs as itself: under `--test` a child that is force-exited loses the end of its report (22 Dec). A shared sweep runs in one process. */
+export const runnerArgs = (shared) => [...(shared ? ['--test', '--experimental-test-isolation=none'] : []), '--test-force-exit'];
+
+/** The failures of a run that did not pass: the tests the reporter named, and the file itself when they are not the whole story (a failed test exits 1; any other code is a crash). */
+export function failuresOf(r) {
+  const list = [...r.report.failures];
+  if (r.timedOut) list.push({ name: FILE_LEVEL, message: `timed out after ${Math.round(r.seconds)} s` });
+  else if (!list.length || r.code !== 1) list.push({ name: FILE_LEVEL, message: r.out.trim().split('\n').slice(-6).join(' ').slice(-600) });
+  return list;
+}
+
 /** Parses the gate reporter's lines (scripts/gate-reporter.mjs) of one run: `failures` and `passed` are `{ name, message }` / names. A line that is not JSON is ignored. */
 export function parseRunReport(text) {
   const failures = [], passed = [];

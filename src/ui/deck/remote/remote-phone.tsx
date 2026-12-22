@@ -1,26 +1,27 @@
 // The iPhone's page of the talk remote (?remote#<code>; docs/approved/lecture-remote.md, his pick of layout B): the big screen's picture with hold to point on it, the line to say,
 // the next title, the slide list, black screen, Back and Next. A plain page: no engine and no GL. The Mac sends the words and the picture; this draws them.
-import { useEffect, useRef, useState, type PointerEvent as Pressed } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Pressed } from 'react';
 import { createRoot } from 'react-dom/client';
 import { create } from 'zustand';
 import './remote-phone.css';
-import { clock, type TimerId } from '../../../clock/frame.ts';
+import { clock } from '../../../clock/frame.ts';
 import { fontsReady } from '../../../boot/fonts.ts';
 import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
 import { useSettings } from '../../../state/settings.ts';
-import { Button, Control } from '../../surface/Button.tsx';
+import { Button } from '../../surface/Button.tsx';
 import { Fade } from '../../fade.tsx';
 import { Row } from '../../surface/Row.tsx';
 import { readBox } from '../../layout-snap.ts';
 import { capturePointer } from '../../../shared/gesture.ts';
 import { keepAwake } from '../kit/wake-lock.js';
-import { paceOf, mmss } from '../talk-clock.ts';
+import { Where } from './remote-clock.tsx';
+import { Sheet } from './remote-sheet.tsx';
 import { jumpGroups } from '../presenter-views.ts';
-import { codeOf, joiner, picturePoint, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { codeOf, joiner, picturePoint, containBox, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { createPress } from './remote-press.ts';
+import { createInk, type Ink } from './remote-ink.ts';
 import { phoneLink, type LinkState, type PhoneLink } from './remote-phone-link.ts';
 
-/** A still finger lights the spotlight after this; a finger that moves this far lights it at once. */
-const HOLD_MS = 150, SLIDE_PX = 8, REPEAT_MS = 500;
 
 interface Shown {
   state: LinkState; talk: TalkState | null; at: number; ended: boolean;
@@ -47,74 +48,63 @@ export function take(m: MacMsg): void {
   }
 }
 
-/** The big screen's picture. A finger held on it points: the Mac's spotlight goes where the finger is. */
-function Picture({ link, black }: { link: PhoneLink; black: boolean }) {
+/** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back, a drag turns the figure, a pinch zooms. */
+function Picture({ link, black, moved, pen, slide }: { link: PhoneLink; black: boolean; moved(): void; pen: boolean; slide: string }) {
   const pics = useShown((s) => s.pics);
-  const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null);
-  const press = useRef({ id: -1, n: 0, on: false, x: 0, y: 0, x0: 0, y0: 0, wait: null as TimerId | null, repeat: null as TimerId | null });
-  const place = () => {
-    const p = press.current, el = frame.current;
-    if (!el) return;
-    const box = readBox(el), at = picturePoint(box, p.x, p.y);
-    link.fast({ t: 'pt', ...at, n: p.n });
-    if (ring.current) ring.current.style.transform = `translate(${at.x * box.width}px, ${at.y * box.height}px)`;
-  };
-  const start = () => {
-    const p = press.current;
-    if (p.on || p.id < 0) return;
-    clock.cancel(p.wait);
-    p.on = true; p.n += 1;
-    place();
-    // (a finger held still sends nothing of itself, and the Mac lets go of a silent point)
-    p.repeat = clock.every(place, REPEAT_MS, 'remote-point');
-    if (ring.current) ring.current.style.opacity = '1';
-  };
-  const stop = () => {
-    const p = press.current;
-    clock.cancel(p.wait); clock.cancel(p.repeat);
-    if (p.on) link.send({ t: 'lift', n: p.n });
-    p.on = false; p.id = -1;
-    if (ring.current) ring.current.style.opacity = '0';
-  };
-  useEffect(() => stop, []);
-  useEffect(() => { if (black) stop(); }, [black]);
+  const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), sheet = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef(pen), ink = useRef<Ink | null>(null);
+  drawing.current = pen;
+  useEffect(() => { ink.current = createInk(sheet.current!, () => readBox(frame.current!)); }, []);
+  // (the strokes belong to the slide they were drawn on, as the computer's do)
+  useEffect(() => { ink.current?.clear(); }, [slide]);
+  const press = useMemo(() => {
+    const on = (x: number, y: number) => {
+      const outer = readBox(frame.current!), img = frame.current!.querySelector<HTMLImageElement>('img:last-of-type');
+      const box = containBox(outer, img ? img.naturalWidth / img.naturalHeight : 0);
+      return { outer, box, at: picturePoint(box, x, y) };
+    };
+    return createPress({
+      point: (x, y, n) => {
+        if (!frame.current || !ring.current) return;
+        const { outer, box, at } = on(x, y);
+        link.fast({ t: 'pt', ...at, n });
+        ring.current.style.transform = `translate(${box.left - outer.left + at.x * box.width}px, ${box.top - outer.top + at.y * box.height}px)`;
+        ring.current.style.opacity = '1';
+      },
+      lift: (n) => { link.send({ t: 'lift', n }); if (ring.current) ring.current.style.opacity = '0'; },
+      tap: (x, y) => { if (frame.current) link.send({ t: 'tap', ...on(x, y).at }); },
+      turn: (dx, dy) => {
+        if (!frame.current) return;
+        const wide = readBox(frame.current).width;
+        link.fast({ t: 'turn', x: dx / wide, y: dy / wide, k: 1 }); moved();
+      },
+      zoom: (k) => { link.fast({ t: 'turn', x: 0, y: 0, k }); moved(); },
+      pen: () => drawing.current,
+      ink: (x, y, start) => {
+        if (!frame.current) return;
+        const { outer, at } = on(x, y);
+        link.send({ t: 'ink', ...at, s: start });
+        ink.current?.point(x - outer.left, y - outer.top, start);
+      },
+    }, clock);
+  }, [link, moved]);
+  useEffect(() => press.cancel, [press]);
+  useEffect(() => { if (black) press.cancel(); }, [black, press]);
   const down = (e: Pressed<HTMLDivElement>) => {
-    const p = press.current;
-    if (black || p.id >= 0 || !pics.length) return;
-    capturePointer(e.currentTarget, e.pointerId);
-    p.id = e.pointerId; p.x = p.x0 = e.clientX; p.y = p.y0 = e.clientY;
-    p.wait = clock.afterReal(start, HOLD_MS, 'remote-point');
+    if (black || !pics.length) return;
+    if (press.down(e)) capturePointer(e.currentTarget, e.pointerId);
   };
-  const move = (e: Pressed) => {
-    const p = press.current;
-    if (e.pointerId !== p.id) return;
-    p.x = e.clientX; p.y = e.clientY;
-    if (p.on) place();
-    else if (Math.hypot(p.x - p.x0, p.y - p.y0) > SLIDE_PX) start();
-  };
-  const up = (e: Pressed) => { if (e.pointerId === press.current.id) stop(); };
   return (
     <figure className="rm-picture">
-      <div ref={frame} className="rm-frame" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
+      <div ref={frame} className="rm-frame" onPointerDown={down} onPointerMove={(e) => press.move(e)} onPointerUp={(e) => press.up(e)}
+        onPointerCancel={press.cancel} onContextMenu={(e) => e.preventDefault()}>
         {pics.map((p) => <img key={p.id} src={p.src} alt="The big screen" draggable={false} />)}
         <Fade on={black} as="p" className="rm-black">The room sees a black screen</Fade>
+        <canvas ref={sheet} className="rm-ink" aria-hidden="true" />
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
-      <figcaption>Hold to point</figcaption>
+      <figcaption>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn'}</figcaption>
     </figure>
-  );
-}
-
-/** The talk's clock and where it stands against its planned length, ticking here from what the Mac last said. */
-function Where({ talk, at }: { talk: TalkState; at: number }) {
-  const [, tick] = useState(0);
-  useEffect(() => { const t = clock.every(() => tick((n) => n + 1), 500, 'remote-clock'); return () => clock.cancel(t); }, []);
-  const ms = talk.ms + (clock.now() - at), pace = paceOf(ms, talk.i, talk.n, talk.minutes);
-  return (
-    <header className="rm-top">
-      <p role="status">{talk.i + 1} of {talk.n}{pace ? <> · <span className={/behind/.test(pace) ? 'rm-late' : ''}>{pace}</span></> : null}</p>
-      <output role="timer" aria-live="off">{mmss(ms)}</output>
-    </header>
   );
 }
 
@@ -122,23 +112,17 @@ function Slides({ open, here, close, go }: { open: boolean; here: number; close(
   const list = useShown((s) => s.list);
   const groups = jumpGroups((list?.items ?? []).map((x) => ({ kicker: x.kicker })));
   return (
-    <Fade on={open} as="div" className="rm-over">
-      <Control className="rm-scrim" aria-label="Close the slide list" onClick={close} />
-      <nav className="rm-sheet" data-open={open ? '' : undefined} aria-label="Slides">
-        <header><h2>{list?.name ?? 'Slides'}</h2><Button kind="text" onClick={close}>Done</Button></header>
-        <div className="rm-list">
-          {groups.map((g) => (
-            <section key={g.items[0]}>
-              {g.k ? <h3>{g.k}</h3> : null}
-              {g.items.map((i) => (
-                <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
-                  onClick={() => { go(i); close(); }} />
-              ))}
-            </section>
+    <Sheet open={open} label="Slides" title={list?.name ?? 'Slides'} close={close}>
+      {groups.map((g) => (
+        <section key={g.items[0]}>
+          {g.k ? <h3>{g.k}</h3> : null}
+          {g.items.map((i) => (
+            <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
+              onClick={() => { go(i); close(); }} />
           ))}
-        </div>
-      </nav>
-    </Fade>
+        </section>
+      ))}
+    </Sheet>
   );
 }
 
@@ -154,6 +138,11 @@ const NOTICE: Record<'connecting' | 'failed' | 'busy' | 'old' | 'code' | 'ended'
 export function Remote({ link }: { link: PhoneLink | null }) {
   const { state, talk, at, ended } = useShown();
   const [listed, setListed] = useState(false);
+  /** The slide on which he turned the figure: the computer puts it back itself when the talk moves. */
+  const [turned, setTurned] = useState('');
+  const here = talk ? `${talk.i}.${talk.beat}` : '';
+  const moved = useCallback(() => setTurned(here), [here]);
+  const [pen, setPen] = useState(false), [wiped, setWiped] = useState(0);
   const notice = noticeOf(!!link, state, !!talk, ended);
   if (notice || !link || !talk) {
     const [title, body] = NOTICE[notice ?? 'connecting'];
@@ -170,7 +159,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
       <Fade on={lost} as="p" axis="y" className="rm-lost">{state === 'failed' ? 'Lost the computer. Check its Wi-Fi.' : 'Reconnecting…'}</Fade>
-      <Picture link={link} black={talk.black} />
+      <Picture link={link} black={talk.black} moved={moved} pen={pen} slide={`${here}.${wiped}`} />
       <div className="rm-words" key={`${talk.i}:${talk.beat}`}>
         <p className="rm-say">{talk.say || talk.title}</p>
         {talk.ask ? <p className="rm-ask"><b>Ask</b> {talk.ask}</p> : null}
@@ -181,6 +170,11 @@ export function Remote({ link }: { link: PhoneLink | null }) {
       </p>
       <div className="rm-actions">
         <Button kind="text" onClick={() => setListed(true)}>Slides</Button>
+        <Fade on={pen || turned === here} as="span">
+          {pen ? <Button kind="text" onClick={() => { link.send({ t: 'wipe' }); setWiped((n) => n + 1); }}>Erase</Button>
+            : <Button kind="text" onClick={() => { link.send({ t: 'fit' }); setTurned(''); }}>Reset view</Button>}
+        </Fade>
+        <Button kind="text" aria-pressed={pen} onClick={() => setPen((v) => !v)}>{pen ? 'Done' : 'Draw'}</Button>
         <Button kind="text" onClick={() => link.send({ t: 'black' })}>{talk.black ? 'Show screen' : 'Black screen'}</Button>
       </div>
       <div className="rm-foot">

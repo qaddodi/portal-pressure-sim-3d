@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, noticeOf, PIECE, PROTOCOL,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL,
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
+import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
 import { withoutAddresses } from '../scripts/library-addresses.mjs';
 import { strayAddresses } from '../scripts/dist-addresses.mjs';
 
@@ -88,4 +89,74 @@ test('the phone never waits under "connecting" for good: a talk that ended, or a
   assert.equal(noticeOf(true, 'connecting', false, false), 'connecting');
   assert.equal(noticeOf(true, 'failed', true, false), null, 'a talk already on the phone stays on it');
   assert.equal(noticeOf(false, 'connecting', false, false), 'code');
+});
+
+/** A finger on the picture, with the hold's wait run by hand. */
+function finger() {
+  const said: string[] = [];
+  let due: (() => void) | null = null, pen = false;
+  const timers: Timers = { afterReal: (run) => { due = run; return 1 as never; }, every: () => 2 as never, cancel: () => {} };
+  const press = createPress({
+    point: (x, y) => said.push(`point ${x},${y}`), lift: () => said.push('lift'), tap: (x, y) => said.push(`tap ${x},${y}`),
+    turn: (dx, dy) => said.push(`turn ${dx},${dy}`), zoom: (k) => said.push(`zoom ${k}`),
+    pen: () => pen, ink: (x, y, start) => said.push(`ink ${x},${y}${start ? ' start' : ''}`),
+  }, timers);
+  return { press, said, held: () => due!(), draw: () => { pen = true; } };
+}
+
+test('a held finger points whatever number the phone gives it (iPhone Safari gives large negative ones)', () => {
+  for (const pointerId of [1, 0, -972113959]) {
+    const f = finger();
+    assert.equal(f.press.down({ pointerId, clientX: 10, clientY: 20 }), true);
+    f.held();
+    f.press.move({ pointerId, clientX: 30, clientY: 40 });
+    f.press.up({ pointerId, clientX: 30, clientY: 40 });
+    assert.deepEqual(f.said, ['point 10,20', 'point 30,40', 'lift'], String(pointerId));
+  }
+});
+
+test('a finger let go at once is a tap; one that dragged turns the figure; one the system took away is neither', () => {
+  const f = finger(), at = { pointerId: -5, clientX: 10, clientY: 20 };
+  f.press.down(at); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['tap 10,20']);
+  f.press.down(at); f.press.move({ ...at, clientX: 40 }); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['turn 30,0']);
+  f.press.down(at); f.held(); f.press.move({ ...at, clientX: 40 }); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['point 10,20', 'point 40,20', 'lift'], 'held first, a move points');
+  f.press.down(at); f.press.cancel(); f.press.up(at);
+  assert.deepEqual(f.said, []);
+  assert.deepEqual(phoneMsg({ t: 'tap', x: 0.5, y: 0.25 }), { t: 'tap', x: 0.5, y: 0.25 });
+  assert.equal(phoneMsg({ t: 'tap', x: 2, y: 0 }), null);
+});
+
+test('a finger is measured on the picture, not on the bars a wider screen leaves above and below it', () => {
+  const frame = { left: 16, top: 100, width: 370, height: 231 }, box = containBox(frame, 1512 / 850);
+  assert.ok(Math.abs(box.width - 370) < 1 && Math.abs(box.height - 208) < 1 && Math.abs(box.top - 111.5) < 1, JSON.stringify(box));
+  assert.equal(picturePoint(box, 201, box.top + box.height).y, 1, 'the picture\'s lower edge is the screen\'s');
+  assert.deepEqual(containBox(frame, 0), frame, 'no picture size yet: the frame');
+});
+
+test('two fingers spreading zoom, and neither lift is a tap', () => {
+  const f = finger(), a = { pointerId: -1, clientX: 0, clientY: 0 }, b = { pointerId: -2, clientX: 100, clientY: 0 };
+  f.press.down(a); f.press.down(b);
+  assert.equal(f.press.down({ pointerId: -3, clientX: 5, clientY: 5 }), false, 'a third finger is not followed');
+  f.press.move({ ...b, clientX: 150 });
+  f.press.up(a); f.press.up({ ...b, clientX: 150 });
+  assert.deepEqual(f.said, ['zoom 1.5']);
+  assert.deepEqual(phoneMsg({ t: 'turn', x: 0.1, y: 0, k: 1 }), { t: 'turn', x: 0.1, y: 0, k: 1 });
+  assert.equal(phoneMsg({ t: 'turn', x: 9, y: 0, k: 1 }), null);
+  assert.equal(phoneMsg({ t: 'turn', x: 0, y: 0, k: 0 }), null);
+});
+
+test('with the pen out a finger only draws: no tap, no point, no turn, no pinch', () => {
+  const f = finger(), a = { pointerId: -1, clientX: 10, clientY: 10 };
+  f.draw();
+  f.press.down(a);
+  assert.equal(f.press.down({ pointerId: -2, clientX: 0, clientY: 0 }), false);
+  f.press.move({ ...a, clientX: 40 });
+  f.press.up({ ...a, clientX: 40 });
+  assert.deepEqual(f.said, ['ink 10,10 start', 'ink 40,10']);
+  assert.deepEqual(phoneMsg({ t: 'ink', x: 0.5, y: 0.5, s: true }), { t: 'ink', x: 0.5, y: 0.5, s: true });
+  assert.equal(phoneMsg({ t: 'ink', x: -1, y: 0.5, s: false }), null);
+  assert.deepEqual(phoneMsg({ t: 'wipe' }), { t: 'wipe' });
 });
