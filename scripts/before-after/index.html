@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Before and after</title>
+<meta name="claude:search" content="Before and after pictures of the slides that look different in the portal pressure simulator's preview. Swipe through changed slides and tap a picture to flip between the old and new version.">
+<style>
+  :root { --bg: #f3ede3; --card: #fbf8f2; --ink: #221d18; --soft: #6f665b; --line: #e2d9ca; --on: #221d18; --on-ink: #fbf8f2; --mark: #c2410c; color-scheme: light dark; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #15130f; --card: #211e18; --ink: #f1ece3; --soft: #a9a093; --line: #37322a; --on: #f1ece3; --on-ink: #15130f; --mark: #fb923c; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, sans-serif; display: flex; flex-direction: column; height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+  button, select { font: inherit; color: inherit; }
+  header { padding: 8px 12px 6px; display: flex; flex-direction: column; gap: 8px; }
+  .seg { display: flex; gap: 2px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 3px; }
+  .seg button { flex: 1; min-height: 36px; border: 0; background: transparent; border-radius: 9px; padding: 4px 10px; cursor: pointer; transition: background .2s, color .2s; }
+  .seg button[aria-pressed="true"] { background: var(--on); color: var(--on-ink); font-weight: 600; }
+  .row { display: flex; align-items: center; gap: 10px; }
+  select { flex: 1; min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px; min-height: 38px; padding: 4px 8px; }
+  .note { margin: 0; color: var(--soft); font-size: 13px; }
+  .check { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 13px; white-space: nowrap; }
+  main { flex: 1; min-height: 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  main::-webkit-scrollbar { display: none; }
+  article { flex: 0 0 100%; min-width: 0; height: 100%; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0 12px; }
+  h2 { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; text-align: center; max-width: 34em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .where { margin: 0; font-size: 12.5px; color: var(--soft); text-align: center; }
+  .stage { flex: 1; min-height: 0; width: 100%; position: relative; container-type: size; }
+  .pic { position: absolute; left: 50%; top: 50%; translate: -50% -50%; width: min(100cqw, calc(100cqh * 402 / 874)); aspect-ratio: 402 / 874; border-radius: 16px; overflow: hidden;
+    background: var(--card); border: 1px solid var(--line); cursor: pointer; }
+  .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .18s; }
+  .pic img.off { opacity: 0; }
+  .pic i { position: absolute; border: 2px solid var(--mark); border-radius: 10px; pointer-events: none; opacity: 0; transition: opacity .2s; }
+  body.outline .pic i { opacity: .95; }
+  .none { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--soft); }
+  .said { margin: 0; width: 100%; max-width: 34em; font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+  .said.all { display: block; max-height: 30dvh; overflow-y: auto; }
+  .said b { color: var(--soft); font-weight: 600; margin-right: 4px; }
+  footer { padding: 8px 12px 10px; display: flex; align-items: center; gap: 8px; }
+  footer .seg { flex: 1; }
+  .step { width: 42px; height: 44px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); font-size: 20px; cursor: pointer; flex: none; }
+  .step:disabled { opacity: .35; }
+  .empty { margin: auto; padding: 24px; text-align: center; color: var(--soft); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="seg" id="sets"><button data-set="updates" aria-pressed="true">Latest pushes</button><button data-set="main" aria-pressed="false">Against the live app</button></div>
+  <p class="note" id="about">Loading</p>
+  <div class="row">
+    <select id="jump" aria-label="Go to a slide"></select>
+    <label class="check"><input type="checkbox" id="words"> Words only</label>
+    <label class="check"><input type="checkbox" id="outline"> Outline</label>
+  </div>
+</header>
+<main id="track" tabindex="0"></main>
+<footer>
+  <button class="step" id="prev" aria-label="Previous slide">&#8249;</button>
+  <div class="seg" id="side"><button data-side="b" aria-pressed="false">Before</button><button data-side="a" aria-pressed="true">After</button></div>
+  <button class="step" id="next" aria-label="Next slide">&#8250;</button>
+</footer>
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const keep = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+  const track = $('track'), jump = $('jump');
+  const files = new Map();
+  let index = null, set = 'updates', side = 'a', slides = [], at = 0;
+
+  const load = (path) => {
+    if (!files.has(path)) files.set(path, fetch(path + '?v=' + encodeURIComponent(index.built)).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { files.delete(path); return null; }));
+    return files.get(path);
+  };
+  function listOf() {
+    const all = set === 'main' ? index.main : index.updates.flatMap((u) => u.slides.map((s) => ({ ...s, update: u })));
+    return $('words').checked ? all.filter((s) => s.why !== 'look') : all;
+  }
+  const whereOf = (s) => `${s.talk}, slide ${s.n}` + (s.update ? ` · pushed by ${s.update.at}` : '');
+  const kindOf = (s) => ({ new: 'New slide.', gone: 'This slide was removed.', look: 'Same words, looks different.', words: '' })[s.why];
+
+  function card(s) {
+    const a = el('article');
+    a.append(el('h2', '', s.title), el('p', 'where', whereOf(s)));
+    const stage = el('div', 'stage'), pic = el('div', 'pic');
+    pic.append(el('div', 'none', 'Loading the picture'));
+    stage.append(pic);
+    a.append(stage);
+    const said = el('p', 'said');
+    if (s.gone || s.came) {
+      const part = (name, list) => { if (!list || !list.length) return; said.append(el('b', '', name), document.createTextNode(list.join(' / ') + ' ')); };
+      part('Was', s.gone); part('Now', s.came);
+    } else said.textContent = kindOf(s);
+    said.addEventListener('click', () => said.classList.toggle('all'));
+    a.append(said);
+    pic.addEventListener('click', () => show(side === 'a' ? 'b' : 'a'));
+    return a;
+  }
+
+  async function fill(i) {
+    const s = slides[i], a = track.children[i];
+    if (!s || !a || a.dataset.filled) return;
+    a.dataset.filled = '1';
+    const pics = (await load(s.file))?.[s.key], pic = a.querySelector('.pic');
+    if (!a.dataset.filled) return;
+    pic.textContent = '';
+    if (!pics) { delete a.dataset.filled; pic.append(el('div', 'none', 'The picture did not load. Swipe away and back to try again.')); return; }
+    for (const which of ['b', 'a']) {
+      if (!pics[which]) { const n = el('div', 'none', which === 'b' ? 'This slide did not exist before.' : 'This slide was removed.'); n.dataset.side = which; pic.append(n); continue; }
+      const img = el('img'); img.src = pics[which]; img.alt = `${which === 'b' ? 'Before' : 'After'}: ${s.title}`; img.dataset.side = which; pic.append(img);
+    }
+    for (const [x0, y0, x1, y1] of s.boxes || []) {
+      const box = el('i');
+      box.style.cssText = `left:${x0 * 100}%;top:${y0 * 100}%;width:${(x1 - x0) * 100}%;height:${(y1 - y0) * 100}%`;
+      pic.append(box);
+    }
+    paint(a);
+  }
+  function paint(a) {
+    for (const node of a.querySelectorAll('[data-side]')) {
+      if (node.tagName === 'IMG') node.classList.toggle('off', node.dataset.side !== side);
+      else node.hidden = node.dataset.side !== side;
+    }
+  }
+  function show(next) {
+    side = next;
+    for (const b of $('side').children) b.setAttribute('aria-pressed', String(b.dataset.side === side));
+    for (const a of track.children) paint(a);
+  }
+  // only the slides beside the one on screen hold their pictures, so a long list stays light on a phone
+  function near() {
+    for (let i = 0; i < track.children.length; i++) {
+      const a = track.children[i];
+      if (Math.abs(i - at) <= 2) fill(i);
+      else if (Math.abs(i - at) > 4 && a.dataset.filled) { delete a.dataset.filled; const pic = a.querySelector('.pic'); pic.textContent = ''; pic.append(el('div', 'none', 'Loading the picture')); }
+    }
+  }
+  function land(i) {
+    at = Math.max(0, Math.min(slides.length - 1, i));
+    jump.value = String(at);
+    $('prev').disabled = at <= 0; $('next').disabled = at >= slides.length - 1;
+    if (slides[at]) keep('ba-at-' + set, slides[at].key);
+    near();
+  }
+  const go = (i, smooth) => { track.scrollTo({ left: i * track.clientWidth, behavior: smooth ? 'smooth' : 'instant' }); if (!smooth) land(i); };
+
+  function draw() {
+    slides = listOf();
+    track.textContent = ''; jump.textContent = '';
+    const u = index.updates[0];
+    $('about').textContent = set === 'main'
+      ? `${slides.length} of ${index.taken} slides differ from the live app. Preview ${index.sha}, ${index.built}.` + (index.missed ? ` ${index.missed} could not be pictured.` : '')
+      : u ? `${slides.length} changed slide${slides.length === 1 ? '' : 's'} in the last ${index.updates.length} update${index.updates.length === 1 ? '' : 's'}, newest first. Checked ${index.built}.`
+        : `No push since the first pictures were taken on ${index.built}. Changes will appear here.`;
+    if (!slides.length) {
+      track.append(el('p', 'empty', set === 'main' ? 'Nothing differs from the live app.' : 'Nothing new yet. "Against the live app" shows everything the preview changes.'));
+      $('prev').disabled = $('next').disabled = true; jump.disabled = true; return;
+    }
+    jump.disabled = false;
+    let group = null, talk = '';
+    slides.forEach((s, i) => {
+      track.append(card(s));
+      const label = s.update ? `${s.update.at}: ${s.talk}` : s.talk;
+      if (label !== talk) { talk = label; group = el('optgroup'); group.label = label; jump.append(group); }
+      const o = el('option', '', `${i + 1} of ${slides.length} · ${s.talk} ${s.n}: ${s.title}`); o.value = String(i); group.append(o);
+    });
+    const was = slides.findIndex((s) => s.key === keep('ba-at-' + set));
+    go(Math.max(0, was), false);
+  }
+
+  let tick = 0;
+  track.addEventListener('scroll', () => { clearTimeout(tick); tick = setTimeout(() => land(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))), 90); }, { passive: true });
+  jump.addEventListener('change', () => go(Number(jump.value), false));
+  $('prev').addEventListener('click', () => go(at - 1, true));
+  $('next').addEventListener('click', () => go(at + 1, true));
+  for (const b of $('side').children) b.addEventListener('click', () => show(b.dataset.side));
+  for (const b of $('sets').children) b.addEventListener('click', () => {
+    set = b.dataset.set; keep('ba-set', set);
+    for (const x of $('sets').children) x.setAttribute('aria-pressed', String(x === b));
+    draw();
+  });
+  $('words').addEventListener('change', draw);
+  $('outline').addEventListener('change', () => document.body.classList.toggle('outline', $('outline').checked));
+  addEventListener('resize', () => go(at, false));
+  addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'SELECT') return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1, true); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1, true); }
+    else if (e.key === ' ') { e.preventDefault(); show(side === 'a' ? 'b' : 'a'); }
+  });
+
+  fetch('data/index.json?t=' + Date.now()).then((r) => r.json()).then((data) => {
+    index = data;
+    set = keep('ba-set') || (index.updates.length ? 'updates' : 'main');
+    for (const x of $('sets').children) x.setAttribute('aria-pressed', String(x.dataset.set === set));
+    draw();
+  }).catch(() => { $('about').textContent = 'The list did not load. Reload the page.'; });
+})();
+</script>
+</body>
+</html>
