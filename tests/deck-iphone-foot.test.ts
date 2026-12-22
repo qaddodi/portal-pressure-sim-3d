@@ -22,6 +22,13 @@ test('an iPhone with a home bar: the words card ends CARD_INSET from the screen 
   assert.equal(b.y + b.h, w.y + w.h - PILL_CORNER - credRow(vp), 'the same inset below it, and the credit row under it'); assert.ok(b.y >= w.y, 'inside the card');
 });
 
+test('the card at the foot runs parallel to the screen\'s own corner: 62 pt on an iPhone 18 Pro and a Pro Max (Mohammad, 22 Dec: 55 there left the gap wide at the corner)', () => {
+  for (const [w, h, r] of [[402, 874, 62], [440, 956, 62], [420, 912, 62], [393, 852, 55], [430, 932, 55], [390, 844, 47]] as const) {
+    const { vp } = S(w, h, [62, 0, 34, 0]);
+    assert.equal(screenRadius(vp), r, `${w}x${h}`); assert.equal(footRadius(vp), r - CARD_INSET);
+  }
+});
+
 test('screens with no rounded bottom keep their margin and radius', () => {
   const ipad = SCREENS['ipad-portrait'].vp;
   assert.equal(footRadius(ipad), null);
