@@ -106,7 +106,7 @@ test('on screen the whole sheet fits the screen\'s width at every size, scaled o
   const rules = [...CSS.matchAll(/([^{}]+)\{[^}]*var\(--sheet-fit/g)].map((m) => m[1]!.replace(/\/\*[^]*?\*\//g, '').trim());
   assert.deepEqual(rules, ['.sheets .full.paged'], 'the one rule that reads the scale styles the notes section, where it is set');
   const html = handoutHTML((await loadBuiltin(IDS[0]!))!, []);
-  assert.match(html, /<section class="layout full" id="full">/, 'the section the scale is set on is the one the rule styles');
+  assert.match(html, /<section class="layout full" id="full"[^>]*>/, 'the section the scale is set on is the one the rule styles');
   const side = Number(/body \{ margin: 0; padding: 40px (\d+)px/.exec(CSS)?.[1]);
   assert.ok(side > 0, 'the page\'s side padding');
   for (const box of [sheetBox()]) {
