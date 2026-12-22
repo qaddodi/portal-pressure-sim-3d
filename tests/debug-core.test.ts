@@ -77,8 +77,8 @@ test('the flags are one table: the live site opens only the live ones; ?debug is
   assert.equal(knownFlags().length, FLAGS.length);
 });
 
-test('the standing numbers are the app\'s own: text floor 12 px, title 1.4 times the words, and every limit has its date and words', () => {
-  assert.equal(WORDS_MIN_PX, 12); assert.equal(TITLE_RATIO, 1.4);
+test('the standing numbers are the app\'s own: text floor 12 px, title 1.458 times the words (his pick, docs/approved/slide-titles.md), and every limit has its date and words', () => {
+  assert.equal(WORDS_MIN_PX, 12); assert.equal(TITLE_RATIO, 1.458);
   for (const l of LIMITS) { assert.ok(l.id && l.rule && l.since && l.exceptions, l.id); assert.ok(Number.isFinite(l.value)); }
 });
 
