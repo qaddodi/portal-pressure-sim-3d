@@ -381,7 +381,7 @@ const TIPPING_DATA: CopiedDeck = {
      "with **Child–Pugh ≥9** and **bilirubin {fact:bilirubin.ge-3-mgdl}**",
      "or **creatinine {fact:creatinine.ge-1p2-mgdl}**, **BUN ≥25** or **Na ≤130**"
     ],
-    "verdict": "Baveno VIII advises against; older guidance allows selected patients."
+    "verdict": "Newest advice says no; the exception rests on earlier guidance."
    },
    "data": "tiles",
    "tiles": [
