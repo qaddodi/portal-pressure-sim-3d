@@ -53,7 +53,7 @@ test('every vessel of the tree has a line, the forks and the branch thin toward 
 test('ONE front: coverage only ever grows as the column fills, is continuous along every vessel and across every seam, and a full column covers every tip', () => {
   setSmoothJoins(true);
   const sc = new CelScene();
-  const cols = Array.from({ length: 81 }, (_, i) => 0.02 + i * 0.0122);
+  const cols = Array.from({ length: 81 }, (_, i) => 0.02 + i * (0.98 / 80));   // (ends at a full column: the steps of 0.0122 stopped at 0.996, so the check for a full one below never ran)
   let was: Map<string, number[]> | null = null, wasFront = -Infinity;
   const firstHalf = new Map<string, { d: number; col: number }>();
   for (const col of cols) {
@@ -78,6 +78,7 @@ test('ONE front: coverage only ever grows as the column fills, is continuous alo
   const order = [...firstHalf.values()].sort((a, b) => a.d - b.d);
   for (let i = 1; i < order.length; i++) assert.ok(order[i]!.col >= order[i - 1]!.col - 1e-9, `a point ${order[i]!.d.toFixed(2)} from the balloon was covered (col ${order[i]!.col.toFixed(3)}) before a nearer one (${order[i - 1]!.d.toFixed(2)}, col ${order[i - 1]!.col.toFixed(3)})`);
   assert.ok(order.length > 20);
+  assert.ok(cols.at(-1)! > 0.999, 'the sweep ends on a full column');
   // the seam: a child begins where its parent's line says (one number across it, so the same coverage on both sides at every time)
   sc.procs.showHvpgState(1, 1, 'wedge', 0, 1);
   const w = sc.procs.wedgeTint()!, r = route3d('hvpg')!.route, hv = r.parts.find((p) => p.name === 'hv')!;

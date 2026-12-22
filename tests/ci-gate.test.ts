@@ -74,7 +74,7 @@ test('a quarantine entry can own the suite file a record names, a removed file i
 
 const planned = Array.from({ length: 23 }, (_, i) => `t${String(i).padStart(2, '0')}.test.ts`);
 const share = (index: number, o: object = {}) => {
-  const files = shardFiles(planned, { index, count: 3 }, { seconds: (f: string) => (f === 't07.test.ts' ? 300 : 20), lane: new Set(['t07.test.ts']) });
+  const files = shardFiles(planned, { index, count: 3 }, { seconds: (f: string) => (f === 't07.test.ts' ? 900 : 20), lane: new Set(['t07.test.ts']) });
   const checks = index === 1 ? { typecheck: true, lint: true } : {};
   return { ...ok({ ran: files.length, checks }), shard: { index, count: 3, plan: planId(planned), planned: planned.length, files }, ...o };
 };

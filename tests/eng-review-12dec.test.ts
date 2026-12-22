@@ -23,6 +23,13 @@ const storage = (): string => [...mem.entries()].filter(([k]) => k.includes('you
 const fill = (n: number): void => { mem.clear(); for (let i = 0; i < n; i++) saveYours('sinus', { sinus: 0.1 + i * 0.07 }, { hvpg: 8 + i }); };
 const RECIPE = { f: 'sinus', p: { sinus: 0.97 } };
 
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+// ---- M5 ----
+const { loadNewestBuild } = await import('../src/boot/reload.ts');
+// ---- M8 ----
+const { createPresenterLink, channelOf, stateOk, fromTalk } = await import('../src/ui/deck/kit/presenter-view.js');
+const { buildSw } = await import('../scripts/pwa.mjs');
+
 test('H1: a shared link at a full list saves nothing and opens nothing; the list is byte for byte as it was', async () => {
   fill(YOURS_MAX);
   assert.equal(readYours().length, YOURS_MAX);
@@ -167,8 +174,6 @@ test('L1: clear the address and paste the same link again: it opens again', () =
   on(); assert.deepEqual(seen, ['open', 'left', 'open'], 'the same address twice is one change');
 });
 
-// ---- M5 ----
-const { loadNewestBuild } = await import('../src/boot/reload.ts');
 function reloadEnv(drop: () => Promise<void>) {
   const timers: { fn: () => void; live: boolean }[] = []; let reloads = 0;
   return {
@@ -195,8 +200,6 @@ test('M5: a cleanup that fails, or never ends, still reloads once, and the promi
   const p = loadNewestBuild(n.deps); n.deadline(); await p; assert.equal(n.reloads(), 1);
 });
 
-// ---- M8 ----
-const { createPresenterLink, channelOf, stateOk, fromTalk } = await import('../src/ui/deck/kit/presenter-view.js');
 test('M8: every state the talk really publishes passes the notes window\'s check; malformed ones do not', async () => {
   const sid = 'sid-m8', got: Record<string, unknown>[] = [];
   const rx = new BroadcastChannel(channelOf(sid)); rx.onmessage = (e) => { got.push(e.data as Record<string, unknown>); };
@@ -226,7 +229,6 @@ test('M8: every state the talk really publishes passes the notes window\'s check
 
 // ---- M4 ----
 import vm from 'node:vm';
-const { buildSw } = await import('../scripts/pwa.mjs');
 /** The generated worker, run for real in a vm with a fake cache and network. */
 function worker(opts: { later: string[]; fetchOk: (url: string, n: number) => boolean; putFails?: (url: string) => boolean }) {
   const handlers: Record<string, (e: unknown) => void> = {}, store = new Map<string, string>(), fetched: Record<string, number> = {};

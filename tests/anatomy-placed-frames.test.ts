@@ -24,6 +24,16 @@ const { placedNameSpots } = await import('../src/scene/labels/organ-kit/placed-s
 type Box3 = readonly [number, number, number, number, number, number];
 type Shot = typeof SHOTS.play;
 
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+const { PLACED_GUT, PLACED_COURSES, PLACED_VESSELS } = await import('../src/scene/anatomy/placement.generated.ts');
+// ---- the frame on the screen: every body slide of every talk, in the room the cards leave (24 Nov 2026, the Circulation talk on an iPhone 440 x 736: the route slides drew the liver small,
+// and the portal vein and the gut ran under the story card, because the route frame held the whole of the neck's vein V_UP, which today's box only touches) ----
+const { planLayout } = await import('../src/ui/layout/plan.ts');
+const { effectiveDistance, FILL } = await import('../src/scene/camera/room.ts');
+const { FOV, viewAxes: axes } = await import('../src/scene/camera/shots.ts');
+const { slideFrames } = await import('./anatomy/slide-frames.ts');
+const placedFrames = await slideFrames();
+
 test('the source holds the approved placement', () => { assert.equal(src.ANATOMY_ID, 'placed'); });
 
 test('the measured organs (placed-organs.generated.ts) are the placement\'s own: the generator would write the same file', () => {
@@ -34,7 +44,6 @@ test('the measured organs (placed-organs.generated.ts) are the placement\'s own:
 const A = JSON.parse(readFileSync(`${root}art/anatomy-placement/organsA.json`, 'utf8')) as Record<string, number[]>;
 const anatomy: [number, number][] = [];
 for (const flat of Object.values(A)) for (let i = 0; i < flat.length; i += 9) anatomy.push([flat[i]!, flat[i + 1]!]);
-const { PLACED_GUT, PLACED_COURSES, PLACED_VESSELS } = await import('../src/scene/anatomy/placement.generated.ts');
 for (const line of [PLACED_GUT.upper, PLACED_GUT.colon, PLACED_GUT.pack, PLACED_GUT.ileum] as (readonly (readonly number[])[])[]) for (const p of line) for (let k = 0; k < 8; k++) anatomy.push([p[0]! + p[3]! * Math.cos(k), p[1]! + p[3]! * Math.sin(k)]);
 for (const [k, c] of Object.entries(PLACED_COURSES)) if (!PLACED_VESSELS[k]?.aOnly) for (let i = 1; i < c.length; i++) for (let u = 0; u < 1; u += 0.1) anatomy.push([c[i - 1]![0] + (c[i]![0] - c[i - 1]![0]) * u, c[i - 1]![1] + (c[i]![1] - c[i - 1]![1]) * u]);
 /** The share of a face-on shot's room (a 10 by 10 grid over its half extents round its target) that holds any anatomy. */
@@ -176,12 +185,6 @@ test('the point stations stand on the placed vessels that meet there', () => {
   assert.ok(near(at('GV'), 'C2') < 0.02, 'the fundal varices on C2');
 });
 
-// ---- the frame on the screen: every body slide of every talk, in the room the cards leave (24 Nov 2026, the Circulation talk on an iPhone 440 x 736: the route slides drew the liver small,
-// and the portal vein and the gut ran under the story card, because the route frame held the whole of the neck's vein V_UP, which today's box only touches) ----
-const { planLayout } = await import('../src/ui/layout/plan.ts');
-const { effectiveDistance, FILL } = await import('../src/scene/camera/room.ts');
-const { FOV, viewAxes: axes } = await import('../src/scene/camera/shots.ts');
-const { slideFrames } = await import('./anatomy/slide-frames.ts');
 type Frame = Awaited<ReturnType<typeof slideFrames>>[string];
 type Rect = { x: number; y: number; w: number; h: number };
 /** The free room between the cards on the screens the framing knows (layout/plan.ts, with a data card and a story card of typical height): iPhone and iPad upright, iPad on its side, Mac. */
@@ -205,7 +208,6 @@ function onScreen(f: Pick<Frame, 'shot'>, b: Box3, s: (typeof SCREENS)[number]) 
 const KEEP_ZOOM = 0.95;
 // (the figure's frames, frozen at the cut-over from its last default commit f17b151a: `node tests/anatomy/slide-frames.ts` there)
 const todayFrames = JSON.parse(readFileSync(`${root}tests/fixtures/slide-frames-today.json`, 'utf8')) as Record<string, Frame>;
-const placedFrames = await slideFrames();
 
 test('every region names only what today\'s region box shows at least half of (a vessel the box only touches pulls the frame away from the subject)', () => {
   const X = (x: number) => (x - 700) / 300, Y = (y: number) => -(y - 556) / 300;

@@ -27,7 +27,7 @@ import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles } from './gate-ma
 import { cacheDir, restore, save } from './bake-cache.mjs';
 import { CORE_CHECKS } from './core-checks.mjs';
 import { gateResult, knownRedLine, partialBanner, quarantineFiles, reconcileRecord } from './gate-result.mjs';
-import { alwaysOnServer, parseShard, planId, shardFiles } from './gate-shard.mjs';
+import { GIANT_SECONDS, alwaysOnServer, parseShard, planId, shardFiles } from './gate-shard.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const argv = process.argv.slice(2);
@@ -109,8 +109,10 @@ const fit = fitBudget(priority, (f) => timings[f] ?? 5, { cores: cpus().length, 
 // (a shard's share is cut from the planned list by the seconds the server's runners were seen to take; those seconds only balance, they never choose what runs)
 const lane = json('tests/serial-lane.json', { files: [] }).files.map((f) => f.replace(/^tests\//, ''));
 const balance = shard ? json('tests/shard-seconds.json', {}) : {};
-let mine = shard ? shardFiles(fit.run, shard, { seconds: (f) => balance[f] ?? timings[f] ?? 5, lane: new Set(lane) }) : fit.run;
-const took = shard ? { ...shard, plan: planId(fit.run), planned: fit.run.length, files: [...mine] } : null;
+const giants = shard ? fit.run.filter((f) => priority.get(f) !== 0 && (balance[f] ?? 0) > GIANT_SECONDS) : [];
+const listed = fit.run.filter((f) => !giants.includes(f));
+let mine = shard ? shardFiles(listed, shard, { seconds: (f) => balance[f] ?? timings[f] ?? 5, lane: new Set(lane) }) : listed;
+const took = shard ? { ...shard, plan: planId(listed), planned: listed.length, files: [...mine] } : null;
 // the tests that read the baked chart data, found through the import graph
 const needCharts = new Set(graph ? [...affectedBy(graph, ['tests/baked-decks.ts']).keys()].filter((f) => /^tests\/[^/]+\.test\.ts$/.test(f)).map((f) => f.replace(/^tests\//, '')) : tests.filter((t) => /baked-decks/.test(read(`tests/${t}`))));
 
@@ -121,7 +123,7 @@ if (wide.stale.length) console.warn(`pre-push: tests/global-slow.json names ${wi
 if (sweeps.size) say(`pre-push: ${sweeps.size} sweep test file(s) for what the change can affect (${[...new Set([...sweeps.values()].flat())].join(', ')}; tests/area-sweeps.json)${swept.slow.length ? `; NOT RUN here, over ${areas.maxSeconds} s alone (\`--deep\` runs them): ${swept.slow.join(', ')}` : ''}`);
 if (plan.left.length) say(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (\`--deep\` runs them): ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
 if (fit.left.length) say(`pre-push: NOT RUN here, ${fit.left.length} test file(s) not run on a push (\`--deep\` runs them): ${fit.left.filter((l) => l.why === 'slow').length ? `over 45 s each: ${fit.left.filter((l) => l.why === 'slow').map((l) => `${l.file} (${l.seconds.toFixed(0)} s)`).join(', ')}` : ''}${fit.left.some((l) => l.why === 'budget') ? `; past the ${BUDGET} s budget: ${fit.left.filter((l) => l.why === 'budget').map((l) => l.file).join(', ')}` : ''}`);
-if (shard) say(`pre-push: shard ${shard.index} of ${shard.count}: ${mine.length} of the ${fit.run.length} planned test file(s)`);
+if (shard) say(`pre-push: shard ${shard.index} of ${shard.count}: ${mine.length} of the ${listed.length} planned test file(s)${giants.length ? `; NOT RUN, over ${GIANT_SECONDS} s alone: ${giants.join(', ')}` : ''}`);
 else say(`pre-push: ${mine.length} test file(s) will run, about ${fit.estimate} s on ${cpus().length} cores beside the typecheck and the lint`);
 if (quarantine.active.size) say(`pre-push: ${quarantine.active.size} quarantined test file(s) (tests/quarantine.json): they run, and the red tests they name do not fail the gate (any other failure in them does). ${[...quarantine.active].map(([f, e]) => `${f.replace(/^tests\//, '')}: ${named(e)} (${e.owner}, to ${e.expires})`).join('; ')}`);
 const knownRedList = knownRedLine(reconcileRecord(json('tests-status.json', null), quarantineFiles(quarantine.active)));
@@ -260,7 +262,7 @@ const total_s = secs();
 if (!shard || shard.index === 1) { clearTimeout(cap); checkNames.push('speed'); checkResults.push(await step('speed guard', ['scripts/speed-guard.mjs', '--base', fork], { limit: 900 })); }
 const checksOk = checkResults.every(Boolean);
 // What this run checked and did not, for whoever releases it (scripts/gate-manifest.mjs, judged by scripts/release-gate.mjs). Written whether the run passed or not; a failed one says so.
-const notRun = { chartData: notRunCharts, budget: [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late], slow: fit.left.filter((l) => l.why === 'slow').map((l) => l.file), deeper: plan.left, sweepsSlow: swept.slow, treeWideSlow: treeLeft.map((f) => f.replace(/^tests\//, '')) };
+const notRun = { chartData: notRunCharts, budget: [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late], slow: [...fit.left.filter((l) => l.why === 'slow').map((l) => l.file), ...giants], deeper: plan.left, sweepsSlow: swept.slow, treeWideSlow: treeLeft.map((f) => f.replace(/^tests\//, '')) };
 const partial = Object.values(notRun).some((l) => l.length);
 // (a shard is a part of a run, so it writes no manifest: the verdict judges the parts together)
 if (!shard) try {
@@ -277,7 +279,7 @@ if (slow.length) console.warn(`WARNING: a test file over ${SLOW_WARN_SECONDS} s 
 if (passedQuarantined.length) console.warn(`pre-push: these quarantined tests PASS now: delete their entries from tests/quarantine.json: ${passedQuarantined.join(', ')}`);
 if (mendedNames.length) console.warn(`pre-push: these quarantined tests PASS now: delete them from their entries in tests/quarantine.json: ${mendedNames.join('; ')}`);
 if (total_s > BUDGET) console.warn(`pre-push: over the ${BUDGET} s budget (${total_s.toFixed(0)} s). The slowest: ${slow.join(', ') || 'no single file; the typecheck, lint and bakes ran first'}. Speed it up or move a slow tree-wide test to tests/global-slow.json's list of things to fix.`);
-const slowLeft = fit.left.filter((l) => l.why === 'slow').map((l) => l.file), budgetLeft = [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late];
+const slowLeft = [...fit.left.filter((l) => l.why === 'slow').map((l) => l.file), ...giants], budgetLeft = [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late];
 const result = gateResult({
   ok: checksOk && !failed.length, failed, failedQuarantined, passedQuarantined, quarantineExpired: quarantine.expired, base, fork, changed: changed.length, ran: ran.size, seconds: total_s,
   checks: Object.fromEntries(checkNames.map((n, i) => [n, checkResults[i]])), staleDecks,
