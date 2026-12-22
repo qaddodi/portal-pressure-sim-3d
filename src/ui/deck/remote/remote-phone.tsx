@@ -16,7 +16,7 @@ import { capturePointer } from '../../../shared/gesture.ts';
 import { keepAwake } from '../kit/wake-lock.js';
 import { paceOf, mmss } from '../talk-clock.ts';
 import { jumpGroups } from '../presenter-views.ts';
-import { codeOf, joiner, picturePoint, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { codeOf, joiner, picturePoint, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
 import { phoneLink, type LinkState, type PhoneLink } from './remote-phone-link.ts';
 
 /** A still finger lights the spotlight after this; a finger that moves this far lights it at once. */
@@ -143,18 +143,18 @@ function Slides({ open, here, close, go }: { open: boolean; here: number; close(
 }
 
 const NOTICE: Record<'connecting' | 'failed' | 'busy' | 'old' | 'code' | 'ended', [string, string]> = {
-  connecting: ['Connecting to your Mac…', 'Keep the talk open on the Mac.'],
-  failed: ['Couldn\u2019t reach your Mac', 'Put both on the same Wi-Fi, or connect the Mac to your iPhone\u2019s hotspot, then try again.'],
+  connecting: ['Connecting to your computer…', 'Keep the talk open on the computer.'],
+  failed: ['Couldn\u2019t reach your computer', 'This Wi-Fi may be keeping the two apart. Turn on Personal Hotspot on your iPhone, join it from the computer, then try again.'],
   busy: ['Another phone is running this talk', 'This one takes over when that one goes quiet.'],
-  old: ['The two pages are different versions', 'Reload the Mac, then point the camera at its code again.'],
-  code: ['This link has no code', 'Point the camera at the code on the Mac\u2019s title slide.'],
-  ended: ['The talk has ended', 'Start a talk on the Mac and it shows here.'],
+  old: ['The two pages are different versions', 'Reload the page on the computer, then point the camera at its code again.'],
+  code: ['This link has no code', 'Point the camera at the code on the computer\u2019s title slide.'],
+  ended: ['The talk has ended', 'Start a talk on the computer and it shows here.'],
 };
 
 export function Remote({ link }: { link: PhoneLink | null }) {
   const { state, talk, at, ended } = useShown();
   const [listed, setListed] = useState(false);
-  const notice = !link ? 'code' : state === 'old' || state === 'busy' ? state : !talk ? (state === 'failed' ? 'failed' : 'connecting') : ended ? 'ended' : null;
+  const notice = noticeOf(!!link, state, !!talk, ended);
   if (notice || !link || !talk) {
     const [title, body] = NOTICE[notice ?? 'connecting'];
     return (
@@ -169,7 +169,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
   return (
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
-      <Fade on={lost} as="p" axis="y" className="rm-lost">Reconnecting…</Fade>
+      <Fade on={lost} as="p" axis="y" className="rm-lost">{state === 'failed' ? 'Lost the computer. Check its Wi-Fi.' : 'Reconnecting…'}</Fade>
       <Picture link={link} black={talk.black} />
       <div className="rm-words" key={`${talk.i}:${talk.beat}`}>
         <p className="rm-say">{talk.say || talk.title}</p>
