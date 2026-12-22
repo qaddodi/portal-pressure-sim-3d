@@ -190,8 +190,8 @@ export function passWarmScene(materials: readonly Material[]): Scene {
 }
 
 /** Every material a pass draws, by the colour space it is drawn into: `target` (a render target: the DoF's three, the glow's two and the uploader's) and `canvas` (the anti-aliasing pass's two programs (the copy and FXAA), drawn to the canvas). The one list Stage.tsx compiles. */
-export function passMaterials(post: { materials: readonly Material[]; dof: { materials: readonly Material[] } }, glow: { materials: readonly Material[] }): { target: Material[]; canvas: Material[] } {
-  return { target: [...post.dof.materials, ...glow.materials, uploaderMaterial, organMapMaterial], canvas: [...post.materials] };
+export function passMaterials(post: { materials: readonly Material[]; dof: { materials: readonly Material[] } }, glow: { materials: readonly Material[] }, still: { materials: readonly Material[] }): { target: Material[]; canvas: Material[] } {
+  return { target: [...post.dof.materials, ...glow.materials, ...still.materials, uploaderMaterial, organMapMaterial], canvas: [...post.materials] };
 }
 
 // ---- the geometries' first upload ---------------------------------------------------------------------------------------------------------------------------------------------------

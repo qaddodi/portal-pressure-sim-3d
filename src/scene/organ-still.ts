@@ -14,20 +14,21 @@ export class OrganStill {
   private key = '';
   private run = 0;
   private quad: Scene | null = null;
-  private material: ShaderMaterial | null = null;
+  // (made at once so the warm-up compiles it under the splash with the other pass quads, materials/warm.ts passMaterials)
+  private readonly material = new ShaderMaterial({ name: 'organs kept', uniforms: { map: { value: null } }, vertexShader: VERT, fragmentShader: FRAG,
+    depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false });
+  readonly materials: readonly ShaderMaterial[] = [this.material];
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   /** ?perf: organ passes drawn and frames that laid the kept picture instead. */
   readonly stats = { drawn: 0, laid: 0 };
 
   private lay(gl: Pick<WebGLRenderer, 'render'>, map: Texture): void {
     if (!this.quad) {
-      this.material = new ShaderMaterial({ name: 'organs kept', uniforms: { map: { value: null } }, vertexShader: VERT, fragmentShader: FRAG,
-        depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false });
       const mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
       this.quad = new Scene();
       this.quad.add(mesh);
     }
-    this.material!.uniforms.map!.value = map;
+    this.material.uniforms.map!.value = map;
     gl.render(this.quad, this.cam);
   }
 
@@ -56,5 +57,5 @@ export class OrganStill {
     drawUnresolved(into, () => this.lay(gl, this.kept!.texture));
   }
 
-  dispose(): void { this.kept?.dispose(); this.kept = null; this.material?.dispose(); (this.quad?.children[0] as Mesh | undefined)?.geometry.dispose(); this.quad = null; this.key = ''; }
+  dispose(): void { this.kept?.dispose(); this.kept = null; this.material.dispose(); (this.quad?.children[0] as Mesh | undefined)?.geometry.dispose(); this.quad = null; this.key = ''; }
 }

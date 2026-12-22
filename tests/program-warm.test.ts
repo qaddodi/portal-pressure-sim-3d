@@ -146,6 +146,7 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/disease/weep.ts': { n: 2, how: 'stand-in', why: 'WEEP_FLAGS: the liver\'s dew and its runners\' trails (made when the liver is first bound, the first frame after the splash)' },
   'scene/lobule/dew.ts': { n: 3, how: 'micro', why: 'the lobule\'s dew, its big drops\' trails and its wash, made in the lobule\'s constructor with its marks' },
   'scene/organs/layer.ts': { n: 3, how: 'graph', why: 'the organ seat, the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
+  'scene/organ-still.ts': { n: 1, how: 'pass', why: 'the quad that lays the organs\' kept picture (a pass, not a scene object): compiled under the splash with passMaterials' },
   'scene/post-aa.ts': { n: 3, how: 'pass', why: 'the anti-aliasing pass\'s copy, FXAA and composite (the copy with the glow and the blur folded in, his pick 1A, 10 Dec 2026) programs: compiled under the splash with passMaterials, into the canvas\'s colour space' },
   'scene/post-dof.ts': { n: 3, how: 'pass', why: 'the depth-of-field quads (the focus band uses them on every device): compiled under the splash with passMaterials' },
   'scene/vessels/skin/skin-object.ts': { n: 2, how: 'graph', why: 'junction skins' },
@@ -188,9 +189,10 @@ test('every site that makes a shader material is accounted for: on the boot grap
 test('every pass material is on the warm-up list (nothing is a gap), named, and has its own program', async () => {
   const { PostAA } = await import('../src/scene/post-aa.ts');
   const { GlowFx } = await import('../src/scene/glow-fx.ts');
+  const { OrganStill } = await import('../src/scene/organ-still.ts');
   const { passMaterials, passWarmScene, uploaderMaterial } = await import('../src/scene/materials/warm.ts');
   const post = new PostAA('fxaa'), glow = new GlowFx();
-  const pm = passMaterials(post, glow);
+  const pm = passMaterials(post, glow, new OrganStill());
   const passSites = Object.entries(SITES).filter(([, s]) => s.how === 'pass').reduce((n, [, s]) => n + s.n, 0);
   assert.equal(pm.target.length - 2 + pm.canvas.length, passSites, 'every ShaderMaterial a pass makes is on the list (the two more in target are the uploader\'s and the organ map\'s plain materials)');
   assert.ok(pm.target.includes(uploaderMaterial));
@@ -199,7 +201,7 @@ test('every pass material is on the warm-up list (nothing is a gap), named, and 
   assert.equal(warm.children.length, pm.target.length);
   assert.equal(new Set(warm.children.map((c) => (c as Mesh).material)).size, pm.target.length);
   const keys = programsOf(warm);
-  assert.equal(keys.size, 5, 'DoF gather, mix, copy and the glow blur and lay are five different programs');
+  assert.equal(keys.size, 6, 'DoF gather, mix, copy, the glow blur and lay and the kept organs\' quad are six different programs');
 });
 
 // 3 Dec (iPhone ?perf in a talk): "late programs ... body · 1 new: program · differs from its namesake by: 8388610", three's mask with hasPositionAttribute. A mesh whose geometry is still an empty
