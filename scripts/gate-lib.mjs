@@ -151,6 +151,16 @@ export function fitBudget(priority, seconds, { cores, budget, deep = false }) {
   return { run, left, estimate: Math.round(used / Math.max(1, cores - 1)) };
 }
 
+/** The seconds a file is known to take: what the slow list declares (tests/global-slow.json), then the committed timings, then what earlier runs saw. A file the repository itself calls slow was
+ *  planned as an unknown 5 s on a machine with no memory (the server's runner), run, and stopped at the timeout: the gate's first red of 21 Dec, glsl-compile at 240 s. */
+export const knownSeconds = (slowList, committed, seen) =>
+  ({ ...Object.fromEntries(Object.entries(slowList ?? {}).filter(([, v]) => v?.seconds > 0).map(([f, v]) => [f.replace(/^tests\//, ''), v.seconds])), ...committed, ...seen });
+
+/** The second after which the run starts only what the change touched or names (priority 0 and 1): late enough to use the time, early enough that what runs then ends before the cap. */
+export const lateFrom = ({ budget, cap, timeout }) => Math.max(budget, cap - 2 * timeout - 30);
+/** Whether a unit of the queue (a file, or a group of sweep files run in one process) may be left out once the run is late: no file in it is one the change touched or names. */
+export const leftWhenLate = (unit, priority) => (Array.isArray(unit) ? unit : [unit]).every((f) => (priority.get(f) ?? 9) > 1);
+
 /** Folds this run's seconds into the remembered ones (halfway, so one loaded run does not decide). */
 export function foldTimings(before, now) {
   const out = { ...before };
