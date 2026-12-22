@@ -63,35 +63,42 @@ function largestOfEach(rs: readonly Rect[]): Rect[] {
 const SOLID = new Set(['svg', 'img', 'canvas', 'table']);
 const classes = (e: Element): string[] => (e.getAttribute('class') ?? '').split(' ');
 
+/** The cells the maker reads a sheet in, to the mm, and the share of a line box's height above and below its letters' ink: tuned to the proof's painted page (22 Dec). */
+const FINE = 2, LEAD = 0.18;
+
 /** The holes of a laid sheet, mm, read from its boxes: null where there is no layout to read (node's model). `hole` is the least height; `last`: the sheet ends the notes. */
 export function sheetHoles(sheet: HTMLElement, hole: number, last: boolean): Rect[] | null {
   if (typeof sheet.getBoundingClientRect !== 'function') return null;
   const S = readBox(sheet);
   if (!(S.width > 0)) return null;
-  const mm = 25.4 / 96, w = Math.ceil(S.width * mm), h = Math.ceil(S.height * mm);
+  const mm = 25.4 / 96, k = mm * FINE, w = Math.ceil(S.width * k), h = Math.ceil(S.height * k);
   const paper = new Uint8Array(w * h).fill(1);
-  const mark = (r: DOMRect): void => {
-    const x0 = Math.max(0, Math.round((r.left - S.left) * mm)), x1 = Math.min(w, Math.round((r.right - S.left) * mm));
-    for (let y = Math.max(0, Math.round((r.top - S.top) * mm)); y < Math.min(h, Math.round((r.bottom - S.top) * mm)); y++) paper.fill(0, y * w + x0, y * w + Math.max(x0, x1));
+  const mark = (left: number, top: number, right: number, bottom: number): void => {
+    const x0 = Math.max(0, Math.round((left - S.left) * k)), x1 = Math.min(w, Math.round((right - S.left) * k));
+    for (let y = Math.max(0, Math.round((top - S.top) * k)); y < Math.min(h, Math.round((bottom - S.top) * k)); y++) paper.fill(0, y * w + x0, y * w + Math.max(x0, x1));
   };
   const walk = (e: HTMLElement): void => {
     // (the opening band's blanks are its own design: it counts as printed)
-    if (SOLID.has(e.tagName.toLowerCase()) || (classes(e).includes('band') && !classes(e).includes('plate-band'))) { mark(readBox(e)); return; }
+    if (SOLID.has(e.tagName.toLowerCase()) || (classes(e).includes('band') && !classes(e).includes('plate-band'))) { const r = readBox(e); mark(r.left, r.top, r.right, r.bottom); return; }
+    // (a rule above or below a block is ink too)
+    const c = readStyle(e), b = readBox(e);
+    if (parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none') mark(b.left, b.top, b.right, b.top + 1);
+    if (parseFloat(c.borderBottomWidth) > 0 && c.borderBottomStyle !== 'none') mark(b.left, b.bottom - 1, b.right, b.bottom);
     for (const n of Array.from(e.childNodes)) {
       if (n.nodeType === 1) walk(n as HTMLElement);
-      else if (n.nodeType === 3 && (n as Text).data.trim()) for (const r of readTextRects(n as Text, 0, (n as Text).data.length)) mark(r);
+      else if (n.nodeType === 3 && (n as Text).data.trim()) for (const r of readTextRects(n as Text, 0, (n as Text).data.length)) mark(r.left, r.top + r.height * LEAD, r.right, r.bottom - r.height * LEAD);
     }
   };
   // (the type area the proof judges: the sheet's padding box, less its running head and foot)
-  const cs = readStyle(sheet), px = (v: string): number => (parseFloat(v) || 0) * mm;
-  const area: Rect = { x0: px(cs.paddingLeft), y0: px(cs.paddingTop), x1: S.width * mm - px(cs.paddingRight), y1: S.height * mm - px(cs.paddingBottom) };
-  for (const k of Array.from(sheet.children) as HTMLElement[]) {
-    const c = classes(k);
-    if (c.includes('sheet-head')) area.y0 = (readBox(k).bottom - S.top) * mm;
-    else if (c.includes('sheet-foot')) area.y1 = (readBox(k).top - S.top) * mm;
-    else walk(k);
+  const cs = readStyle(sheet), px = (v: string): number => (parseFloat(v) || 0) * k;
+  const area: Rect = { x0: px(cs.paddingLeft), y0: px(cs.paddingTop), x1: S.width * k - px(cs.paddingRight), y1: S.height * k - px(cs.paddingBottom) };
+  for (const kid of Array.from(sheet.children) as HTMLElement[]) {
+    const c = classes(kid);
+    if (c.includes('sheet-head')) area.y0 = (readBox(kid).bottom - S.top) * k;
+    else if (c.includes('sheet-foot')) area.y1 = (readBox(kid).top - S.top) * k;
+    else walk(kid);
   }
-  const found = holes(paper, w, h, area, { w: HOLE_W_MM, h: hole });
+  const found = holes(paper, w, h, area, { w: HOLE_W_MM * FINE, h: hole * FINE }).map((r) => ({ x0: r.x0 / FINE, y0: r.y0 / FINE, x1: r.x1 / FINE, y1: r.y1 / FINE }));
   // (under the notes' end nothing is owed)
-  return last ? found.filter((r) => r.y1 < Math.round(area.y1) - 1) : found;
+  return last ? found.filter((r) => r.y1 < area.y1 / FINE - 1) : found;
 }
