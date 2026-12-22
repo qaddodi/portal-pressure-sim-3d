@@ -209,7 +209,7 @@ export function createClock(env: Env) {
   let beforeRender = false;
   const ring = new Float32Array(RING);   // frame work times (ms)
   const gaps = new Float32Array(RING);
-  const idleKind = new Uint8Array(RING);   // (?perf's split: 1 ambient only; 0 at the display's rate; 2 the same, asked after the clock let a tick go by)
+  const idleKind = new Uint8Array(RING);   // (?perf's split, FrameSplit's bits: 1 ambient only, 2 asked after a let-go tick, 4 cards only, no figure)
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
   let ringAt = 0, drawn = 0, wokeAt = 0;
   let framePaced = false;   // (the figure's frame being drawn waited for the clock's own pace: asked by ambient motion alone)
@@ -343,7 +343,7 @@ export function createClock(env: Env) {
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
     realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = worstPhase(phases);
-    ring[ringAt] = ms; gaps[ringAt] = gap; idleKind[ringAt] = hold0 ? (letGo ? 2 : 0) : 1; letGo = false; ringAt = (ringAt + 1) % RING; drawn++;
+    ring[ringAt] = ms; gaps[ringAt] = gap; idleKind[ringAt] = (hold0 ? (letGo ? 2 : 0) : 1) | (frameFig ? 0 : 4); letGo = false; ringAt = (ringAt + 1) % RING; drawn++;
     // (the part of the gap the clock chose itself, the ambient cadence or the lite floor (info.pace), is no wait on anything: 24 ambient frames a second have 42 ms gaps, which were each
     // counted as "waited on the GPU or compositor" in ?perf, 3 Dec)
     // (and so is the frame before's own work: what is left of the gap is the wait that no frame's work filled, 6 Dec)

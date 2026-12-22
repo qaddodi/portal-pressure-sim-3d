@@ -266,6 +266,8 @@ test('the split counts no gap the clock did not choose: not across a switch of k
   assert.equal(sp.idle.gaps, 6, 'idle gaps: frames 1 and 2, and 6 to 9 (frame 0 woke, frame 5 follows a moving frame)');
   assert.equal(sp.moving.gaps, 1); assert.equal(sp.moving.fps, null, 'under 4 gaps gives no rate');
   assert.equal(splitFrames(w, g, k, 0, 0).idle.n, 0);
+  const by = rows([0, 4, 0, 4, 0, 0]); by.g.set([0, 17, 50, 17, 50, 17]);
+  assert.deepEqual(splitFrames(by.w, by.g, by.k, 0, 6).moving.after, { figure: { n: 3, p50: 17 }, cards: { n: 2, p50: 50 } }, 'each gap is the frame before it\'s');
 });
 
 test('a pause the clock chose is not a slow frame: full asks 20 times a second between flow marks do not read as a 20 fps phone (his report at 450fdad6)', () => {
