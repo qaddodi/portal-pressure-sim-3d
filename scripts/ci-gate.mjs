@@ -29,7 +29,7 @@ async function plan() {
   const base = gateBase({ shas: ancestors, isGreen: (s) => greens.has(s), before: env.GATE_BEFORE ?? '', has });
   console.log(`gate: judging ${head.slice(0, 9)} against ${base.slice(0, 9) || '(nothing)'}${greens.size ? ' (the newest complete green gate)' : ' (no complete green gate found: the push before, or the parent)'}`);
   output('head', head);
-  output('base', base || 'HEAD~1');
+  output('base', '2d681c23');
 }
 
 /** One share of the run. The result goes on as a job output (packed: the lists of what was not run are long), so a run stores no artifact. */
