@@ -77,6 +77,9 @@ export function sheetHoles(sheet: HTMLElement, hole: number, last: boolean): Rec
     const x0 = Math.max(0, Math.round((left - S.left) * k)), x1 = Math.min(w, Math.round((right - S.left) * k));
     for (let y = Math.max(0, Math.round((top - S.top) * k)); y < Math.min(h, Math.round((bottom - S.top) * k)); y++) paper.fill(0, y * w + x0, y * w + Math.max(x0, x1));
   };
+  const words = (t: Text): void => {
+    for (const r of readTextRects(t, 0, t.data.length)) mark(r.left, r.top + r.height * LEAD, r.right, r.bottom - r.height * LEAD);
+  };
   const walk = (e: HTMLElement): void => {
     // (the opening band's blanks are its own design: it counts as printed)
     if (SOLID.has(e.tagName.toLowerCase()) || (classes(e).includes('band') && !classes(e).includes('plate-band'))) { const r = readBox(e); mark(r.left, r.top, r.right, r.bottom); return; }
@@ -86,7 +89,7 @@ export function sheetHoles(sheet: HTMLElement, hole: number, last: boolean): Rec
     if (parseFloat(c.borderBottomWidth) > 0 && c.borderBottomStyle !== 'none') mark(b.left, b.bottom - 1, b.right, b.bottom);
     for (const n of Array.from(e.childNodes)) {
       if (n.nodeType === 1) walk(n as HTMLElement);
-      else if (n.nodeType === 3 && (n as Text).data.trim()) for (const r of readTextRects(n as Text, 0, (n as Text).data.length)) mark(r.left, r.top + r.height * LEAD, r.right, r.bottom - r.height * LEAD);
+      else if (n.nodeType === 3 && (n as Text).data.trim()) words(n as Text);
     }
   };
   // (the type area the proof judges: the sheet's padding box, less its running head and foot)
@@ -98,7 +101,7 @@ export function sheetHoles(sheet: HTMLElement, hole: number, last: boolean): Rec
     else if (c.includes('sheet-foot')) area.y1 = (readBox(kid).top - S.top) * k;
     else walk(kid);
   }
-  const found = holes(paper, w, h, area, { w: HOLE_W_MM * FINE, h: hole * FINE }).map((r) => ({ x0: r.x0 / FINE, y0: r.y0 / FINE, x1: r.x1 / FINE, y1: r.y1 / FINE }));
+  const cells = holes(paper, w, h, area, { w: HOLE_W_MM * FINE, h: hole * FINE }), found = cells.map((r) => ({ x0: r.x0 / FINE, y0: r.y0 / FINE, x1: r.x1 / FINE, y1: r.y1 / FINE }));
   // (under the notes' end nothing is owed)
   return last ? found.filter((r) => r.y1 < area.y1 / FINE - 1) : found;
 }

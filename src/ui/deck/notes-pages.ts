@@ -7,7 +7,7 @@ import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
 import { type Rect, sheetHoles } from './notes-holes.ts';
-import { type Memo, type Recipe, type Search, SEARCH_TRIES, sheetCost, memoOf, recipeFrom, recipeOf } from './notes-recipe.ts';
+import { type Memo, type Recipe, type Search, SEARCH_TRIES, sheetCost, memoOf, recipeFrom, recipeOf, figWidths, shrunk } from './notes-recipe.ts';
 import { titleStep } from './notes-title.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { AIR_MM, colOf, BLEED_MAX_MM, bleedOf, bleedRoom, COLUMN_BLEED_MM, fill, freeEdge, roomOf, trimEmpty } from './notes-wrap.ts';
@@ -79,7 +79,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             // (a heading that missed a short column's foot by a few mm: this version again with the page-wide pictures that much lower (Try.give))
             if (r.marks.give && !t.give && !fixed) todo.splice(ti + 1, 0, { ...t, give: Math.ceil((r.marks.give + 0.6) * 10) / 10 });
             // (a version that places nothing is never kept while another places something)
-            const blank = o.search ? o.search.weight * sheetCost(sheetHoles(ctx.sheet, HOLE_MM, !r.rest.length) ?? []) : 0;
+            const blank = o.search ? o.search.weight * sheetCost(sheetHoles(ctx.sheet, HOLE_MM, !r.rest.length) ?? []) + shrunk(figWidths(ctx.sheet), o.search.base) : 0;
             const s = sheetScore(r.marks) + blank + (r.marks.none ? 10 : 0) + (t.srcUp && lp < firstPlates ? 10 : 0);
             tried.push({ t, score: s, left: leftOf(r.rest) });
             if (!best || s < best.score - (o.rule?.noise ?? 1e-6)) { best = { t, score: s }; got = r; }
@@ -185,7 +185,12 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   o.blanks = measured.map((m) => m.blank);
   o.fill = measured.at(-1)?.fill ?? 1;
   // (only the recorder judges a laying by its blank rectangles)
-  if (o.search) o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
+  if (o.search) {
+    o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
+    o.small = shrunk(figWidths(host), o.search.base);
+    // (the first laying is the app's own: its figures are the sizes the search is held to)
+    o.search.base ??= figWidths(host);
+  }
   probe.remove();
   return host;
 }
@@ -599,7 +604,8 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const search = o.search, recipe = search || typeof full.getBoundingClientRect !== 'function' ? undefined : recipeOf(full.getAttribute('data-talk'));
   if (recipe) {
     const kept = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, o, recipe);
-    if (!kept.of.missed) return stand(full, kept.host, o);
+    // (a sheet the record does not know: the talk is laid as before, unless the time for that is gone, and a slow phone keeps this laying)
+    if (!kept.of.missed || (o.watch?.spare && !o.watch.spare())) return stand(full, kept.host, o);
   }
   const memo: Memo | undefined = search ? new Map() : undefined;
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };

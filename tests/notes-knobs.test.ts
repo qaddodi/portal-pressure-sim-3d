@@ -45,3 +45,11 @@ test('every recorded layout (notes-recipes.json) is of a talk there is, and sets
     for (const [, t] of r.sheets) for (const k of Object.keys(t)) assert.ok(set.has(k), `${id}: knob "${k}" is not in KNOB_NAMES`);
   }
 });
+
+test('a recorded page never fills a blank by shrinking a picture past reading: the search counts each figure set far under the app\'s own size', async () => {
+  const { shrunk } = await import('../src/ui/deck/notes-recipe.ts');
+  const own = new Map([['body', 93], ['chart', 90], ['plate', 120]]);
+  assert.equal(shrunk(new Map([['body', 32], ['chart', 90], ['plate', 84]]), own), 1);
+  assert.equal(shrunk(own, own), 0);
+  assert.equal(shrunk(own, undefined), 0);
+});

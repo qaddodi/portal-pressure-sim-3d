@@ -29,7 +29,7 @@ async function search([id, figs, limit, lays, weight]) {
   let best = Infinity, found = null;
   const cost = (o) => {
     const hs = o.holes.flat();
-    const c = 40 * Math.max(0, hs.length - room.holes) + hs.reduce((a, r) => a + Math.max(0, area(r) - room.mm2) / 20 + Math.max(0, area(r) - 2500) / 2000, 0) + hs.length + o.holes.length * 8;
+    const c = 40 * Math.max(0, hs.length - room.holes) + hs.reduce((a, r) => a + Math.max(0, area(r) - room.mm2) / 20 + Math.max(0, area(r) - 2500) / 2000, 0) + hs.length + o.holes.length * 8 + 80 * (o.small ?? 0);
     if (c < best) { best = c; found = { pages: o.holes.length, holes: hs.length, largest: Math.round(largest(hs)) }; console.log(`[recipe] ${JSON.stringify(found)}`); }
     return c;
   };
