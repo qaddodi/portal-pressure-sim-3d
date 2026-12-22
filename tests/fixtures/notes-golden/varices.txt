@@ -67,12 +67,12 @@ sheet 5 blank 3.2% fill 1.00
       section.slide.cont y0.0 h220.0 w90.0 "show a thin wall) and Chil"
     div.col y220.0 h226.9 w90.0 "A beta-blocker or band lig"
       section.slide y0.0 h226.9 w90.0 "A beta-blocker or band lig"
-sheet 6 blank 4.3% fill 1.00
+sheet 6 blank 4.5% fill 1.00
   div.cols y0.0 h227.8 w185.9 "After a bleed, an NSBB wit"
     div.col y0.0 h225.7 w90.0 "After a bleed, an NSBB wit"
       section.slide y0.0 h225.7 w90.0 "After a bleed, an NSBB wit"
-    div.col y225.7 h216.2 w90.0 "A man with CSPH and small "
-      section.slide.open y0.0 h216.2 w90.0 "A man with CSPH and small "
+    div.col y225.7 h215.2 w90.0 "A man with CSPH and small "
+      section.slide.open y0.0 h215.2 w90.0 "A man with CSPH and small "
 sheet 7 blank 5.2% fill 1.00
   div.cols y0.0 h47.7 w185.9 "Treating CSPH with an NSBB"
     div.col y0.0 h46.6 w90.0 "Treating CSPH with an NSBB"

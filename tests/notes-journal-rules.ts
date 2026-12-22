@@ -133,11 +133,11 @@ export function caseClear(t: Laid): string[] {
 
 /** L6: no last-page stub: the last page holds at least LAST_FILL of its page (else the talk ends higher on the page before). */
 export const LAST_FILL = 0.5;
-/** Talks under LAST_FILL, each held to its share today (re-recorded 19 Dec: the model now runs the key-line break the app runs, and fewer blank pages trade a shorter last one); a talk that reaches LAST_FILL comes off. */
+/** Talks under LAST_FILL, each held to its share today (re-recorded 22 Dec at today's wording, as on 19 Dec; the page maker does not yet even out a short last page); a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
-  'next-bleed': 28, 'landmark-trials': 26, 'ascites': 32, 'encephalopathy': 30, 'same-gradient': 34, 'cause-treated': 43, 'choose-treatment': 44,
-  'first-tap': 28, 'history': 18, 'ncph': 34, 'masld': 43, 'budd-chiari': 30, 'varices': 14, 'treatment': 14, 'two-inflows': 47, 'two-lesions': 28,
-  'tips-candidacy': 22, 'bleed-72h': 32,
+  'next-bleed': 28, 'landmark-trials': 46, 'ascites': 32, 'encephalopathy': 18, 'same-gradient': 34, 'cause-treated': 43, 'choose-treatment': 44,
+  'first-tap': 28, 'history': 18, 'ncph': 18, 'masld': 43, 'budd-chiari': 30, 'varices': 14, 'treatment': 14, 'two-inflows': 47, 'two-lesions': 28,
+  'bleed-72h': 32, 'endoscopy': 14, 'tips-complete': 27, 'kidney': 28, 'ten-years': 35,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];

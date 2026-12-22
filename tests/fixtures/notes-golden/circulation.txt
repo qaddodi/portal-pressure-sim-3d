@@ -34,7 +34,7 @@ sheet 2 blank 7.9% fill 1.00
         div.plate-text y114.9 h113.2 w48.4 "A portal system is a set o"
       figure.fig.cap-row y149.3 h10.7 w185.9 "Fig. 4 Shown close up. In "
         p.fig-key y2.3 h3.7 w185.9 "Fig. 4 Shown close up. In "
-        p.fig-key.fig-scale y7.0 h3.7 w185.9 "030 mmHg"
+        p.fig-key.fig-scale y7.0 h3.7 w185.9 "0≥45 mmHg"
 sheet 3 blank 7.3% fill 1.00
   div.band.plate-band y0.0 h137.5 w185.9 "PV 20PV 21PV 22Fig. 5 Show"
     section.slide.plate.at-r.open y0.0 h137.5 w185.9 "PV 20PV 21PV 22Fig. 5 Show"

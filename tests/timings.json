@@ -1,6 +1,7 @@
 {
  "abdomen-own-look.test.ts": 0.3,
  "ag-talk-words.test.ts": 3.8,
+ "background-step-cap.test.ts": 57.4,
  "baked-waves.test.ts": 1.6,
  "beat-numbers-follow-trace.test.ts": 2.3,
  "card-box-sequences.test.ts": 2,
@@ -32,6 +33,7 @@
  "flow-downhill.test.ts": 1.8,
  "flowtime-heads-off-lines.test.ts": 3.3,
  "flowtime-tick-pitch.test.ts": 2.8,
+ "frame-cost-walk.test.ts": 127.2,
  "free-play-step-camera.test.ts": 2.7,
  "heart-name-beside.test.ts": 9.7,
  "hvpg-not-measurable.test.ts": 5.4,

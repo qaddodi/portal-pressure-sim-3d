@@ -6,6 +6,9 @@ import { Roll } from './Roll.tsx';
 import { rulerOf } from './responder-ruler.ts';
 import { pillTone } from '../text/pill-tone.ts';
 import { toneVar, toneInk } from '../text/rich.ts';
+import { hvpgGone } from '../cuts.ts';
+import { goneReadings } from './gone-readings.ts';
+import { proseGoneWord } from '../text/tokens.ts';
 
 const at = (p: number): CSSProperties => ({ '--p': p } as CSSProperties);
 const tone = (t: string | null): CSSProperties | undefined => {
@@ -16,13 +19,15 @@ const tone = (t: string | null): CSSProperties | undefined => {
 export function ResponderRuler({ slide, read }: { slide: Slide; read: (k: string, at?: string) => number | null | undefined }) {
   const r = slide.ruler;
   if (!r) return null;
-  const m = rulerOf(read, r.from, r.rule), mine = r.whose ?? 'the', drug = r.kind === 'choice';
+  // (no HVPG beside a stent or past a blocked vein, hv-flag.ts: that number is a dash, the mark is off and the words say why)
+  const was = goneReadings(read, r.from), is = goneReadings(read), why = proseGoneWord('hvpg', is) ?? proseGoneWord('hvpg', was);
+  const m = rulerOf(read, r.from, r.rule, { before: hvpgGone(was), now: hvpgGone(is) }), mine = r.whose ?? 'the', drug = r.kind === 'choice';
   // (choice: the slide asks which drug the cut-off picks, so the sides are the drugs; fall: the sides are the two bands of the fall, and the HVPG of 12 mmHg or less stays in the words)
   const sides = drug ? ['Carvedilol', 'Propranolol'] : [`Under ${m.cutAt}%`, `${m.cutAt}% or more`], now = drug ? 'on propranolol' : 'now';
   const hue = pillTone('hvpg', undefined).tone;
   const where = drug ? `${mine} fall is on the ${m.side === 'over' ? 'propranolol' : 'carvedilol'} side` : `${mine} fall is ${m.side === 'over' ? 'at or past' : 'under'} the cut-off`;
   const rule = drug ? `A fall of ${m.cutAt}% or more meant propranolol, less meant carvedilol` : `The cut-off is a fall of ${m.cutAt}%`;
-  const said = m.side ? `HVPG ${m.before} before and ${m.now} ${drug ? 'on propranolol' : 'now'}, a fall of ${m.fall}. ${rule}; ${where}.` : 'HVPG fall not known yet';
+  const said = m.side ? `HVPG ${m.before} before and ${m.now} ${drug ? 'on propranolol' : 'now'}, a fall of ${m.fall}. ${rule}; ${where}.` : why ? `HVPG ${why}` : 'HVPG fall not known yet';
   return (
     <div className="pz-rl" role="img" aria-label={said}>
       <div className="pz-rl-nums" aria-hidden="true">

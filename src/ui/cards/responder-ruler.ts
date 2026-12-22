@@ -19,15 +19,16 @@ export interface RulerModel {
   side: 'over' | 'under' | null;
 }
 
-/** The ruler for a slide: `read` its readings (the baseline slide's under `from`), `rule` the use the response is judged by. A fall under 0 stands at the start, one past the scale at its end. */
-export function rulerOf(read: (k: string, at?: string) => number | null | undefined, from: string, rule: ResponseRule, measurable = true): RulerModel {
+/** The ruler for a slide: `read` its readings (the baseline slide's under `from`), `rule` the use the response is judged by. A fall under 0 stands at the start, one past the scale at its end.
+ *  `gone`: the HVPG is not read at the baseline or now (a blocked hepatic vein, a stent in: hv-flag.ts), so that number is a dash and there is no fall. */
+export function rulerOf(read: (k: string, at?: string) => number | null | undefined, from: string, rule: ResponseRule, gone: { before?: boolean; now?: boolean } = {}): RulerModel {
   const cutAt = RESPONSE_CUT[rule], max = rulerMax(cutAt);
   const b = read('hvpg', from), v = read('hvpg');
-  const known = measurable && typeof b === 'number' && b > 0 && typeof v === 'number';
+  const known = !gone.before && !gone.now && typeof b === 'number' && b > 0 && typeof v === 'number';
   const fallPct = known ? ((b - v) / b) * 100 : null;
   const place = (x: number) => Math.round(Math.min(Math.max(x / max, 0), 1) * 1000) / 10;
   return {
-    before: typeof b === 'number' ? fmt(b, 1) : NOT_SHOWN, now: typeof v === 'number' && measurable ? fmt(v, 1) : NOT_SHOWN,
+    before: typeof b === 'number' && !gone.before ? fmt(b, 1) : NOT_SHOWN, now: typeof v === 'number' && !gone.now ? fmt(v, 1) : NOT_SHOWN,
     fall: fallPct == null ? NOT_SHOWN : `${fmt(fallPct, 0)}%`,
     at: fallPct == null ? null : place(fallPct),
     cut: place(cutAt), cutAt,
