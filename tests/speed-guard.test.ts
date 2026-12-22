@@ -2,7 +2,7 @@
 // The speed guard's rules (docs/speed-guard.md): what counts as worse, what it measures for a change, and how a cost is let through. The walk itself runs in the push gate.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RAISE, inBoth, judgeCounts, judgeSize, judgeTimes, wanted } from '../scripts/speed-guard.mjs';
+import { RAISE, heldKb, inBoth, judgeCounts, judgeSize, judgeTimes, wanted } from '../scripts/speed-guard.mjs';
 
 const view = { passes: 3, draws: 157, tris: 931_852, uploadKb: 58, ms: 2.5 };
 const walked = (over: Partial<typeof view> = {}, sceneMs = 3200, patientMs = 7500) => ({ patientMs, sceneMs, views: { body: { ...view, ...over } } });
@@ -44,4 +44,9 @@ test('what is measured follows what changed', () => {
 test('a cost the owner accepted is named in a commit trailer', () => {
   assert.equal(RAISE.exec('A shinier liver\n\nSpeed-Raise: owner, decision card 22 Dec\n')?.[1], 'owner, decision card 22 Dec');
   assert.equal(RAISE.exec('A shinier liver\n\nSpeed-Raise:\n'), null);
+});
+
+test('the whole app is what the worker holds: a launch picture, which no visitor downloads with the app, adds nothing', () => {
+  const read = () => Buffer.alloc(100 * 1024);
+  assert.equal(heldKb(['fonts/a.woff2', 'brand/launch/750x1334-navy.png'], read), 100);
 });

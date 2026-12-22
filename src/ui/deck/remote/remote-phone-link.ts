@@ -1,0 +1,79 @@
+// The iPhone's side of the line to the Mac (docs/approved/lecture-remote.md): it calls until the Mac answers with the code's proof, and again when the line goes quiet.
+import { clock } from '../../../clock/frame.ts';
+import { seal, helloFrom, macMsg, randomId, PROTOCOL, type Code, type MacMsg, type PhoneMsg } from './remote-wire.ts';
+import { station, hostId, type Line } from './remote-peer.ts';
+
+export type LinkState = 'connecting' | 'failed' | 'busy' | 'old' | 'on' | 'lost';
+const PING_MS = 2000, QUIET_MS = 6000, FAIL_MS = 15000;
+/** A call not answered is made again after this; one that is opening is given longer (a slow Mac was otherwise called again for ever). */
+const UNANSWERED_MS = 8000, OPENING_MS = 15000;   // lint-ok motion-literal: waits on the network, not a motion
+
+/** This phone, kept so the Mac takes it back at once after a reload or a second scan. */
+function phoneId(): string {
+  try {
+    const had = localStorage.getItem('pps-remote-phone');
+    if (had) return had;
+    const made = randomId(12);
+    localStorage.setItem('pps-remote-phone', made);
+    return made;
+  } catch { return randomId(12); }
+}
+
+export interface PhoneLink { send(m: PhoneMsg): void; fast(m: PhoneMsg): void; retry(): void }
+export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: MacMsg) => void): PhoneLink {
+  const who = phoneId();
+  let line: Line | null = null, giveUp = (): void => {}, open = false, up = false, was = false, heard = 0, tried = 0, ringing = 0, pinged = 0, attempt = 0;
+  let since = clock.now(), last: LinkState = 'connecting';
+  const say = (s: LinkState): void => { if (s !== last) { last = s; tell(s); } };
+  const drop = (): void => { attempt++; giveUp(); line?.close(); line = null; open = false; ringing = 0; };
+
+  function call(): void {
+    drop(); tried = clock.now();
+    const o = attempt;
+    giveUp = place.dial(hostId(code.room), (l) => {
+      if (o === attempt) { line = l; ringing = clock.now(); } else l.close();
+      void seal(code, { side: 'phone', v: PROTOCOL, who, fp: l.local() }).then((proof) => l.send({ t: 'hello', proof }));
+      return {
+        got: (raw) => { if (line === l) void take(l, raw); },
+        gone: () => { if (line !== l) return; line = null; open = false; ringing = 0; if (was) say('lost'); },
+      };
+    });
+  }
+
+  async function take(l: Line, raw: unknown): Promise<void> {
+    const m = macMsg(raw);
+    if (!m) return;
+    if (m.t === 'busy' || m.t === 'old') { say(m.t); drop(); return; }
+    if (m.t === 'hello') {
+      // (only a Mac that holds the code, on this very connection, is obeyed or shown)
+      if (!(await helloFrom(code, 'mac', m.proof, l.remote())) || line !== l) return;
+      open = was = true; heard = pinged = clock.now(); say('on'); l.send({ t: 'ping' });
+      return;
+    }
+    if (!open) return;
+    heard = clock.now(); got(m);
+  }
+
+  const place = station(`pps-p-${code.room}-${randomId(8)}`, (ready) => { up = ready; if (ready && !line) call(); });
+
+  function tick(): void {
+    const now = clock.now();
+    if (open) {
+      if (now - heard > QUIET_MS) { drop(); say('lost'); if (up) call(); return; }
+      if (now - pinged >= PING_MS) { pinged = now; line?.send({ t: 'ping' }); }
+      return;
+    }
+    if (last === 'old') return;
+    if (up && (ringing ? now - ringing >= OPENING_MS : now - tried >= UNANSWERED_MS)) call();
+    if (!was && last === 'connecting' && now - since >= FAIL_MS) say('failed');
+  }
+  clock.every(tick, 500, 'remote-line');
+  // (a phone that was locked or in another app: its line is often dead, so call at once)
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && open && clock.now() - heard > PING_MS * 2 && up) call(); });
+
+  return {
+    send: (m) => { if (open) line?.send(m); },
+    fast: (m) => { if (open) line?.fast(m); },
+    retry: () => { since = clock.now(); say('connecting'); if (up) call(); },
+  };
+}

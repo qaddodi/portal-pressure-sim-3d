@@ -1,5 +1,5 @@
 // The app's one icon family (owner's pick 3 Dec 2026, "Build all as shown"; docs/approved/icons.md): every glyph a 24 px grid of
-// stroke paths, drawn 1.8 wide with round caps and joins, inline so nothing loads and nothing flashes in. One meaning per glyph: a use
+// stroke paths, drawn 2.3 wide with round caps and joins, inline so nothing loads and nothing flashes in. One meaning per glyph: a use
 // that means something else gets its own drawing, never another glyph's. The comment over each names what it stands for.
 export const ICON_PATHS: Readonly<Record<string, string>> = {
   // Stenosis (action card)
@@ -219,5 +219,5 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
 };
 
 /** The stroke every glyph is drawn with (viewBox units of the 24 px grid). */
-export const ICON_STROKE = 1.8;
+export const ICON_STROKE = 2.3;
 export const hasIcon = (n: string): boolean => Object.prototype.hasOwnProperty.call(ICON_PATHS, n);

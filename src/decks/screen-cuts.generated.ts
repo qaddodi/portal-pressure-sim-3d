@@ -101,20 +101,24 @@ const P22: readonly ToolPart[] = [
   {kind: 'trial', id: 'shah', bare: true},
 ];
 const P23: readonly ToolPart[] = [
+  {kind: 'trial', id: 'answer'},
+  {kind: 'trial', id: 'attire'},
+];
+const P24: readonly ToolPart[] = [
   {kind: 'trial', id: 'answer', only: 'who'},
   {kind: 'trial', id: 'answer', only: 'result'},
   {kind: 'trial', id: 'attire', only: 'who'},
   {kind: 'trial', id: 'attire', only: 'result'},
 ];
-const P24: readonly ToolPart[] = [
+const P25: readonly ToolPart[] = [
   {kind: 'criteria', span: [0, 1]},
   {kind: 'criteria', span: [1, 3], bare: true},
 ];
-const P25: readonly ToolPart[] = [
+const P26: readonly ToolPart[] = [
   {kind: 'criteria', span: [0, 1]},
   {kind: 'criteria', span: [1, 3]},
 ];
-const P26: readonly ToolPart[] = [
+const P27: readonly ToolPart[] = [
   {kind: 'criteria', span: [0, 1]},
   {kind: 'criteria', span: [1, 2]},
 ];
@@ -308,15 +312,17 @@ export const CUTS: Readonly<Partial<Record<ScreenClass, Readonly<Record<string, 
     'varices/primary': { n: 2, tools: P22 },
   },
   'tablet-tall': {
+    'albumin/trials': { n: 2, tools: P23 },
     'recompensation/recomp': { n: 2, tools: P12 },
   },
   'wide-short': {
     'albumin/path': { n: 3, cardLast: true },
     'albumin/tap': { n: 2, cardFirst: true },
-    'albumin/trials': { n: 4, tools: P23 },
+    'albumin/trials': { n: 4, tools: P24 },
     'ascites/balance': { n: 3 },
     'ascites/complications': { n: 2 },
     'ascites/diuretics': { n: 2, buttonsLast: true, tools: P2 },
+    'ascites/lvp': { n: 2, cardFirst: true, buttonsLast: true },
     'ascites/lymph': { n: 3, cardLast: true },
     'ascites/map': { n: 2 },
     'ascites/path-asc': { n: 3, cardLast: true },
@@ -367,8 +373,8 @@ export const CUTS: Readonly<Partial<Record<ScreenClass, Readonly<Record<string, 
     'ten-years/tips-recomp': { n: 2, cardLast: true },
     'tipping/antibiotic-card': { n: 2 },
     'tipping/infection': { n: 2 },
-    'tips-candidacy/meld': { n: 2, tools: P24 },
-    'tips-candidacy/pre': { n: 2, tools: P25 },
+    'tips-candidacy/meld': { n: 2, tools: P25 },
+    'tips-candidacy/pre': { n: 2, tools: P26 },
     'tips-candidacy/trials': { n: 2, tools: P13 },
     'tips-complete/reduce': { n: 2, cardLast: true, tools: P5 },
     'tips-complete/waist': { n: 3, cardLast: true, tools: P15 },
@@ -385,10 +391,11 @@ export const CUTS: Readonly<Partial<Record<ScreenClass, Readonly<Record<string, 
   },
   'wide': {
     'albumin/path': { n: 3, cardLast: true },
-    'albumin/trials': { n: 4, tools: P23 },
+    'albumin/trials': { n: 4, tools: P24 },
     'ascites/balance': { n: 3 },
     'ascites/complications': { n: 2 },
     'ascites/diuretics': { n: 2, tools: P2 },
+    'ascites/lvp': { n: 2, cardFirst: true },
     'ascites/lymph': { n: 2 },
     'ascites/where': { n: 2, tools: P3 },
     'ascites/where-sin': { n: 2, tools: P3 },
@@ -420,12 +427,12 @@ export const CUTS: Readonly<Partial<Record<ScreenClass, Readonly<Record<string, 
     'recompensation/recomp': { n: 2, tools: P12 },
     'stiffness/path': { n: 2 },
     'ten-years/ascites': { n: 2 },
-    'ten-years/list': { n: 2, tools: P26 },
+    'ten-years/list': { n: 2, tools: P27 },
     'ten-years/tips-recomp': { n: 2, cardLast: true },
     'tipping/antibiotic-card': { n: 3, cardLast: true },
     'tipping/surgery': { n: 2 },
-    'tips-candidacy/meld': { n: 2, tools: P24 },
-    'tips-candidacy/pre': { n: 2, tools: P25 },
+    'tips-candidacy/meld': { n: 2, tools: P25 },
+    'tips-candidacy/pre': { n: 2, tools: P26 },
     'tips-candidacy/trials': { n: 2, tools: P13 },
     'tips-complete/he': { n: 2 },
     'tips-complete/indications': { n: 2 },

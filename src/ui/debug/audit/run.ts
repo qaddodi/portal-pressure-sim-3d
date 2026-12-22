@@ -34,6 +34,9 @@ export interface Reads {
   /** every CSS animation and transition that ran since the mark, and the snaps the mutation ledger saw */
   anims?: AnimRec[];
   generic?: AuditFinding[];
+  /** the figure faults (figure-faults.ts) and the names the figure shows */
+  faults?: AuditFinding[];
+  names?: string[];
 }
 export interface AuditDeps {
   size: AuditSize;
@@ -61,7 +64,7 @@ export function judgeStep(step: Step, label: string, r: Reads, busyMs: number, s
   const fam = (k: string) => (/^(clipped|spill|off-screen)$/.test(k) ? 'edge' : k);   // (a word past its card is one finding whichever reader saw it)
   const have = new Set(flags.map((f) => `${fam(f.kind)}|${firstQuote(f.what)}`));
   if (r.scan) for (const f of judgeScan(r.scan)) if (!have.has(`${fam(f.kind)}|${firstQuote(f.what)}`)) flags.push(f);
-  flags.push(...(r.generic ?? []));
+  flags.push(...(r.generic ?? []), ...(r.faults ?? []));
   for (const p of r.problems) flags.push({ kind: p.kind, sev: FAMILIES.test(p.kind) ? 'fail' : 'warn', what: p.text, where: p.where ?? '' });
   const fs = frameStats(r.gaps, r.work);
   if (!settled) flags.push({ kind: 'unsettled', sev: 'fail', what: `still moving after ${Math.round(busyMs / 1000)} s (${why || 'the camera, a card or an animation never stopped'})`, where: '' });
@@ -77,6 +80,7 @@ export function judgeStep(step: Step, label: string, r: Reads, busyMs: number, s
     group: step.group, id: step.id, label, cardH: (r.layout?.cards ?? []).map((c) => [c.id, Math.round(c.box[3] - c.box[1])] as [string, number]),
     busyMs: Math.round(busyMs), settled, cardsMs: tl.cardEndMs == null ? null : Math.round(tl.cardEndMs),
     fadeIn: ins.length ? Math.round(Math.max(...ins)) : null, fadeOut: outs.length ? Math.round(Math.max(...outs)) : null, frames: fs, flags,
+    names: r.names,
     anims: (r.anims ?? []).slice(0, 60), animN: (r.anims ?? []).length, scan: r.scan?.counts ?? null, gpu: r.gpu ?? null,
   };
 }
