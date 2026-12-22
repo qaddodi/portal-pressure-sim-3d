@@ -11,7 +11,7 @@ room, and how to write your own.
 ## The one path
 
 ```
-a deck's source          the 3D file (src/decks/*/…copied.ts: edit it directly)
+a deck's source          the deck's own file under src/decks/ (edit it directly)
       │                  or your own script / imported deck file
       ▼
 loadSource(id)           src/decks/source.ts     the only place that reads a deck's loader
@@ -40,7 +40,7 @@ looks a deck or slide up by name.
 
 ## What the 3D app adds (the overlay)
 
-A built-in deck's words live in its own 3D file (`src/decks/*/…copied.ts`; the name is historical, and they are edited here). The 3D app's additions live in `src/decks/overlay.ts`, keyed by `"deck/slide"`, and arrive on the slide as
+A built-in deck's words live in its own file (`src/decks/ag/`, `hp/data/`, `rw/kit/` or `nw/`), and they are edited there. The 3D app's additions live in `src/decks/overlay.ts`, keyed by `"deck/slide"`, and arrive on the slide as
 ordinary fields:
 
 | Field | What it does |
@@ -165,10 +165,10 @@ A slide the copied deck never had (the five stain slides on 30 Nov, PARTO and CA
 
 | Touch | Where | Pinned by |
 |---|---|---|
-| the slide's fields | the deck's `src/decks/*/…copied.ts`, between its neighbours | `decks-all-play`, `deck-card-fields`, `deck-readiness` |
-| its row as "a slide the 3D talk adds" | `OWN_3D_SLIDES` in `src/parity/own-slides.ts` | `decks-ag`, `decks-hp-data`, `decks-rw-copy`, `tiles` (they read the copied slides and skip this one) |
+| the slide's fields | the deck's own file under `src/decks/`, between its neighbours | `decks-all-play`, `deck-card-fields`, `deck-readiness` |
+| its row as "a slide the 3D talk adds" | `OWN_3D_SLIDES` in `tests/own-slides.ts` | `decks-ag`, `decks-hp-data`, `decks-rw-copy`, `tiles` (they read the copied slides and skip this one) |
 | its say line (the first words of the notes) | `src/decks/say/more.ts` (or `core.ts`) | `say-lines` |
-| the menu's slide count | `slides` of the deck in `src/ui/strings.generated.ts` | `decks-all-play` |
+| the menu's slide count | `node scripts/gen-slide-counts.mjs` | `slide-counts`, `decks-all-play` |
 | the slide totals the tests hold | the counts in `decks-ag` and `deck-readiness` | those two |
 
 A slide that only the 3D talk has is not compared with the recorded numbers: the engine-departures record (`tests/engine-departures.test.ts`) lists the copied slides and their parts only, and a 3D-only slide is recorded after the slide it follows without being compared. If the engine moves, the pin test says to re-record (`npm run gen:departures`).
@@ -182,7 +182,7 @@ It is cut into more slides, never into pages: `SPLIT_PAGES` in `src/decks/overla
 `readiness(slide)` in `src/decks/hp/hooks.ts` is the one answer to "can this slide play whole?" for every deck, copied or written by you. A slide's fields name the features it needs (a tool, a
 procedure, a lens, a view, a card); each feature has one owner and says whether it has landed. Tools, procedures and chart visuals are read from their own registries, so a feature that lands
 there lands here with no line to add. `wired` is true when every need has landed; `unowned` lists a need nobody owns, which also stops a slide reading as wired. `tests/deck-readiness.test.ts`
-holds all of this over the 40 decks and checks that the parity rows say the same thing.
+holds all of this over every deck.
 
 ## Adding things
 
@@ -197,7 +197,7 @@ holds all of this over the 40 decks and checks that the parity rows say the same
 
 ## The words are the 3D files' own
 
-Since 28 Nov 2026 the `*.copied.ts` files in `src/decks/` are the source. To change a slide's words, edit its file (title, line, notes, ask, checks, objectives) in a plain commit. Nothing regenerates them, no hash guards them, and no re-copy can undo the edit.
+Since 28 Nov 2026 the deck files in `src/decks/` are the source (they were named `*.copied.ts` until 20 Dec). To change a slide's words, edit its file (title, line, notes, ask, checks, objectives) in a plain commit. Nothing regenerates them, no hash guards them, and no re-copy can undo the edit.
 See also `docs/retired-copy-scripts.md`. The copy scripts (`copy-*`, `port-decks-*`), the patch tables (`source-edits`, `baveno-edits`, the 28 Nov review edits) and the `apply-*` scripts are retired. The patches were already in the files when this changed, and `npm run export:lectures -- all --notes` printed the same words before and after.
 
 The HVPG deck's words are in the one copy every deck reads (`src/decks/hp/data/hvpg.ts`); `src/decks/hvpg.ts` adds the first four slides' camera plates and names the fields they keep (`SLICE`); since card 17 (4 Dec) there is no second copy (`tests/hvpg-one-words.test.ts`).

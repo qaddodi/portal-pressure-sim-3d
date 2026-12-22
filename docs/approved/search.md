@@ -25,4 +25,14 @@ His rule while building from mocks (21 Dec): apply the build everywhere it makes
 - **Sizes are one table** (`RANGES` in `src/ui/treat/palette-orders.ts`): what Search says and what the order does read
   the same range, so the words can never promise a size the order will not place.
 
+## Plain words (his 22 Dec ask: "Doable? If so we need to invest in it")
+- A question typed as a person says it lands on the slide that teaches it: every slide is ranked by all its words (title, line, case, question, speaker notes), not by title alone.
+  Search finds and opens slides. It never writes an answer. Commands work as before and stand above the slides.
+- `rank.ts` (BM25, typos, the word still being typed), `ideas.ts` (what a trainee says and what the slides say: "confusion", "water pill"), `phrases.json`
+  (four lines a slide a trainee might type; written by Claude from the slide's own text, never shown). A new slide is found by its own words; phrases are optional.
+- The index is made with the build (`scripts/search-index.mjs`, `virtual:search-index`, about 120 KB gzip, read when Search first opens). No model, no server.
+- Measured on 220 trainee questions written without seeing the search, half held out: the right slide in the three rows shown went from 1% to 81%.
+  A small language model in the browser added about 6 points for 25 to 35 MB of download; not built (his choice).
+- A weak answer says "Showing the closest." and words no slide holds say nothing matches.
+
 Tests: `tests/search-finder.test.ts`, `tests/umenu.test.ts` (menu typo case), plus the older search tests.

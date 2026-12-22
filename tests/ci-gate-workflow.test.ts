@@ -15,11 +15,22 @@ test('the Gate workflow runs on integration pushes, writes a status, and runs th
   assert.deepEqual(obj(on.push).branches, ['claude/project-thread-ge1swr']);
   assert.ok('workflow_dispatch' in on, 'it can be run by hand, which is how a PARTIAL run is completed');
   assert.equal(obj(g.permissions).statuses, 'write');
-  assert.deepEqual(g.concurrency, { group: 'gate', 'cancel-in-progress': 'false' }, 'a newer push waits: cancelling left no run that finished');
+  assert.deepEqual(g.concurrency, { group: 'gate-${{ github.ref_name }}', 'cancel-in-progress': 'false' }, 'a newer push waits: cancelling left no run that finished');
+  const runs = (job: string) => (obj(obj(g.jobs)[job]).steps as Yaml[]).map(obj).map((s) => String(s.run ?? ''));
   const steps = obj(obj(g.jobs).gate).steps as Yaml[];
   const checkout = steps.map(obj).find((s) => String(s.uses).startsWith('actions/checkout@'))!;
   assert.equal(obj(checkout.with)['fetch-depth'], '0');
-  assert.ok(steps.map(obj).some((s) => String(s.run).endsWith('ci-gate.mjs')), 'the one gate script');
+  assert.equal(obj(checkout.with).ref, '${{ needs.plan.outputs.head }}', 'every runner checks out the planned commit, not the moving branch');
+  // (a runner the matrix has and the verdict does not read would be a share that could fail unseen)
+  const gate = obj(obj(g.jobs).gate), shards = (obj(obj(gate.strategy).matrix).shard as Yaml[]).map(String);
+  assert.deepEqual(shards, shards.map((_, i) => String(i + 1)));
+  assert.deepEqual(Object.keys(obj(gate.outputs)), shards.map((i) => `r${i}`));
+  assert.ok(runs('gate').some((r) => r.includes(`/${shards.length} `)), 'the split is into as many shares as there are runners');
+  const read = (obj(obj(g.jobs).verdict).steps as Yaml[]).map(obj).find((s) => String(s.run ?? '').endsWith(`ci-gate.mjs verdict ${shards.length}`))!;
+  assert.deepEqual(Object.keys(obj(read.env)).filter((k) => k.startsWith('GATE_R')), shards.map((i) => `GATE_R${i}`));
+  assert.equal(obj(obj(g.jobs).verdict).if, '${{ !cancelled() }}', 'a failed share still gets a verdict');
+  assert.ok(runs('plan').some((r) => r.endsWith('ci-gate.mjs plan')), 'one commit and base for every runner');
+  assert.ok(runs('gate').some((r) => r.includes('ci-gate.mjs shard ')), 'the one gate script, a share on each runner');
   for (const s of steps.map(obj)) assert.ok(!/--no-verify|continue-on-error: true.*gate/.test(String(s.run ?? '')), 'nothing skips the gate');
   // (the gate ends itself inside its cap and names what was running; the runner's own limit only stops a hung one, so it stands at least ten minutes over the cap)
   assert.ok(Number(obj(obj(g.jobs).gate)['timeout-minutes']) * 60 >= CAP_SECONDS + 600, 'the workflow outlasts the gate\'s cap');

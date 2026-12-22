@@ -77,3 +77,25 @@ test('rows: the best answer first, then each kind named once, the rest folded in
   assert.equal(new Set(heads).size, heads.length, 'each kind is named once');
   assert.ok(rows.some((r) => r.kind === 'more'));
 });
+
+test('a question in plain words lands on a slide that answers it, and words no slide holds find nothing', async () => {
+  const cmds = await commands();
+  const index = await (await import('../scripts/search-index.mjs')).searchIndex();
+  // [what a trainee types, the slides that answer it]: the right one must be among the three rows the list shows
+  const asked: [string, string[]][] = [
+    ['why does TIPS cause confusion', ['encephalopathy/', 'tips-complete/he', 'ten-years/he', 'tips-candidacy/', 'ascites/complications']],
+    ['belly fluid water pills', ['ascites/', 'recompensation/diuretics']],
+    ['throwing up blood what first', ['variceal-bleed/', 'bleed-72h/']],
+    ['what does the SAAG tell us', ['ascites/saag', 'ascites/map', 'first-tap/']],
+  ];
+  const shown = (q: string) => find(cmds, q, index).hits.filter((h) => h.c.slide).slice(0, 3).map((h) => `${h.c.slide!.deck}/${h.c.slide!.id}`);
+  for (const [q, right] of asked) assert.ok(shown(q).some((k) => right.some((r) => k.startsWith(r))), `${q}: ${shown(q).join(' ')}`);
+  assert.equal(find(cmds, 'zzxqv wwkpt', index).hits.length, 0);
+});
+
+test('with the slide words in, a typed order still comes first', async () => {
+  const cmds = await commands();
+  const index = await (await import('../scripts/search-index.mjs')).searchIndex();
+  for (const [q, title] of [['tips 8', 'TIPS'], ['carvedilol', 'Carvedilol'], ['pv', 'Portal vein'], ['tisp', 'TIPS']]) assert.equal(find(cmds, q!, index).hits[0]!.c.title, title);
+  assert.ok(find(cmds, '+3 months', index).hits.every((h) => h.c.group === 'Time'));
+});

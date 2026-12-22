@@ -100,3 +100,20 @@ test('the lobule view\'s blood follows the live beat in its flow, the model it k
   v.snapModel(m, { flow: 0.4, rev: true }); assert.equal(v.cur.flow, -0.4);
   v.snapModel(m); assert.equal(v.cur.flow, Math.abs(m.flow), 'no beat: the shown mean');
 });
+
+test('a running patient\'s beat keeps neither the lobule nor the sinusoid at full rate: speed eases with the traffic, a hair of drift lands (his Lobule slide drew 60 a second, 22 Dec)', () => {
+  const m = lobuleModel({ P: new Float32Array(60).fill(8), Q: new Float32Array(120).fill(1) }, null, {});
+  const v = new LobuleView(createShared());
+  v.setVisible(true); v.snapModel(m);
+  for (let i = 0; i < 200; i++) v.update(i * 16);
+  v.setModel(m, { flow: 1.4, rev: false });
+  v.update(3216);   // (the reading itself is one changed frame)
+  assert.equal(v.update(3232), false, 'the lobule draws no speed, so a beat leaves it at rest');
+  const s = new SinusoidView(createShared()), t = sinusoidTargets(m);
+  s.setVisible(true); s.snapTargets({ ...t, v: 1 });
+  for (let i = 0; i < 200; i++) s.update(i * 16);
+  s.setTargets({ ...t, v: 1 }, 1.4);
+  s.update(3216);
+  s.update(3232);
+  assert.equal(s.trafficOnly, true, 'while the pace eases to the beat, only the blood moves');
+});

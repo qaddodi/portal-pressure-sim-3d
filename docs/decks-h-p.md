@@ -1,5 +1,8 @@
 # Decks H to P (batch B13b)
 
+> **Since 20 Dec 2026** the deck files are `src/decks/hp/data/<id>.ts` (no `.copied`) and `src/parity/` is gone.
+> Slide counts and the "Hand-off" list below are as written at the time; today's counts are in `src/decks/slide-counts.generated.ts`.
+
 > **Authoring note (superseded in part).** How to write or change a slide is now in [`docs/deck-authoring.md`](deck-authoring.md): one overlay, one loader, one author path, templates and in-talk questions. This page stays as the record of how this batch of decks was copied and what its files do.
 
 

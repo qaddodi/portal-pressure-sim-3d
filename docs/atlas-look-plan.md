@@ -1,5 +1,7 @@
 # The atlas look: a plan to make the 3D app beautiful
 
+> **History, not a to-do list.** A 19 Nov plan; files and states it names have changed or gone. Check the code and `docs/approved/` before acting on anything here.
+
 19 Nov 2026, 5:10 PM ET. Read at the integration tip `bf442b6` (`claude/project-thread-ge1swr`). Evidence: Mohammad's 11 iPhone screenshots at `bf442b6` (Dark look, CSPH), the one at `7e3a295`
 (Light, before the shader fix), the pictures in `public/guides/beta-start-guide.pdf`, and the code. Nothing was run: no browser, no
 headless, no shots. Where a cause is read from code and not proven on a device, it says "likely".
