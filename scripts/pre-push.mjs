@@ -22,7 +22,7 @@ import { testPasses } from './serial-lane.mjs';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, addSweeps, areaSweeps, longestFirst, selectWithDepth, shareGroups, sharedSweeps, withinBudget } from './pre-push-select.mjs';
 import { affectedBy, buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
-import { FILE_LEVEL, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
+import { FILE_LEVEL, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
 import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles } from './gate-manifest.mjs';
 import { cacheDir, restore, save } from './bake-cache.mjs';
 import { CORE_CHECKS } from './core-checks.mjs';
@@ -160,7 +160,7 @@ const nodeTest = async (fs, sharedRun) => {
   const reportFile = `${tmpdir()}/pps-gate-${process.pid}-${reportSeq++}.jsonl`;
   const args = ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), '--test-reporter=tap', '--test-reporter-destination=stdout',
     `--test-reporter=${root}scripts/gate-reporter.mjs`, `--test-reporter-destination=${reportFile}`, ...fs.map((f) => `tests/${f}`)];
-  const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], args, { limit: TEST_TIMEOUT * (sharedRun ? 2 : 1), env: { PPS_BAKE_NO_AUTO: '1' } });
+  const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], args, { limit: sharedRun ? TEST_TIMEOUT * 2 : fileLimit(TEST_TIMEOUT, timings[fs[0]]), env: { PPS_BAKE_NO_AUTO: '1' } });
   const report = parseRunReport((() => { try { return readFileSync(reportFile, 'utf8'); } catch { return ''; } })());
   rmSync(reportFile, { force: true });
   const why = r.code === 0 ? unexpectedSkip(r.out, fs.map((f) => `tests/${f}`), maySkip) : null;
@@ -175,20 +175,20 @@ beat.unref();
 /** The failures of a run that did not pass: the tests the reporter named, or the whole file (a timeout, a crash before any test reported, an unexpected skip). */
 const failuresOf = (r) => {
   const list = [...r.report.failures];
-  if (r.timedOut) list.push({ name: FILE_LEVEL, message: `timed out after ${TEST_TIMEOUT} s` });
+  if (r.timedOut) list.push({ name: FILE_LEVEL, message: `timed out after ${Math.round(r.seconds)} s` });
   else if (!list.length) list.push({ name: FILE_LEVEL, message: r.out.trim().split('\n').slice(-6).join(' ').slice(-600) });
   return list;
 };
 const report = (f, r) => {
   doneCount++; ran.add(f);
-  observed[f] = r.timedOut ? TEST_TIMEOUT : Math.round(r.seconds * 10) / 10;
+  observed[f] = Math.round(r.seconds * 10) / 10;
   const q = quarantine.active.get(`tests/${f}`);
   const fails = r.code === 0 ? [] : failuresOf(r);
   // a quarantined file's red counts only where the entry names the test (and its failure text); anything else in it is a new failure
   const judged = q && fails.length ? judgeQuarantine(q, { failures: fails, passed: r.report.passed }) : null;
   const fresh = r.code === 0 ? [] : judged ? judged.fresh : fails.map((x) => ({ name: x.name, why: '' }));
   const mark = r.code === 0 ? 'ok  ' : fresh.length ? 'FAIL' : 'KNOWN';
-  console.log(`${mark} ${f} (${r.seconds.toFixed(1)} s)${r.timedOut ? ` TIMED OUT after ${TEST_TIMEOUT} s` : ''}${q ? ` [quarantined: ${q.owner}]` : ''}`);
+  console.log(`${mark} ${f} (${r.seconds.toFixed(1)} s)${r.timedOut ? ` TIMED OUT after ${Math.round(r.seconds)} s` : ''}${q ? ` [quarantined: ${q.owner}]` : ''}`);
   if (r.code !== 0) {
     for (const x of fresh) failedNames.push(`${f}::${x.name}`);
     if (fresh.length) {
