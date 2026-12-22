@@ -4,8 +4,9 @@ import type { LayRule, LayWatch, SheetPlan, SheetsOf, Try } from './notes-lay-ba
 import { readBox } from '../layout-snap.ts';
 import recipes from './notes-recipes.json' with { type: 'json' };
 
-/** A talk's recipe: the way it is laid again (the rule's knobs, the monitors at their size) and, for each sheet, where it starts and the version it is laid in. */
-export interface Recipe { rule: Pick<LayRule, 'twoLine' | 'noise' | 'leadHere' | 'wide'>; flat: boolean; sheets: [string, Try][] }
+/** A talk's recipe: the way it is laid again (the rule's knobs, the monitors at their size) and, for each sheet, where it starts and the version it is laid in.
+ *  `over`: how many of its pages are over BLANK_AIM, which a laying with a sheet the record does not know may not pass. */
+export interface Recipe { rule: Pick<LayRule, 'twoLine' | 'noise' | 'leadHere' | 'wide'>; flat: boolean; sheets: [string, Try][]; over?: number }
 // lint-ok unsafe-cast: the file is the recorder's own
 const TALKS = (recipes as unknown as { talks: Record<string, Recipe> }).talks;
 export const recipeOf = (talk: string | null | undefined): Recipe | undefined => (talk ? TALKS[talk] : undefined);

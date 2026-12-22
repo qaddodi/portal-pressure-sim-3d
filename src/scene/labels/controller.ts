@@ -35,7 +35,7 @@ import { HV_VALID_KEY } from '../../engine/hv-flag.ts';
 import type { ProcCards } from './store.ts';
 import { HandWatch, isCut, type HandView } from './hand-watch.ts';
 import { coveredLook } from '../../boot/ready.ts';
-import { notesNames, routeNotes } from './notes-names.ts';
+import { notesNames, paperOrder, routeNotes } from './notes-names.ts';
 import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, NOT_ISOLATED_SAY, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
 import { clock } from '../../clock/frame.ts';
 
@@ -714,7 +714,7 @@ export class LabelController {
     // (while the printed notes take their pictures, the organs' silhouettes as the camera sees them now: organPaperAt)
     let paperSil: Silhouettes | null = null;
     const paperTo: To2Screen = (x, y, z) => { const p = d.project(this.tmp2.set(x3(x), y3(y), z), { x: 0, y: 0 }); return [p.x, p.y]; };
-    for (const [id, s] of this.fader.frame) {
+    for (const [id, s] of paperOrder(this.fader.frame, (k) => (this.metas.get(k) ?? next.get(k))?.station.kind === 'organ')) {
       if (s.alpha <= 0) continue;
       if (id === 'key') {
         this.out.push({ id, kind: 'key', alpha: s.alpha, mix: 1, ringAlpha: s.alpha, x: s.p.dx, y: s.p.dy, w: s.p.w, h: s.p.h, form: 0, word: '', value: '', tone: null, dot: null, anchor: null, rev: false, unit: '', delta: '', up: false, alert: '', note: '', pad: { x: 0, y: 0 }, leader: null, dock: this.dock });

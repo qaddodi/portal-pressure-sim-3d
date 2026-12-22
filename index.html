@@ -145,21 +145,21 @@
     /* (each of the note's actions is a full tap: 36 px with a mouse, 44 on touch, the 6 px corner, as the app's Button; 4 Dec UI review E-07) */
     #boot .boot-msg :is(a, button, .boot-det) { box-sizing: border-box; min-height: 36px; display: inline-flex; align-items: center; vertical-align: middle; } #boot .boot-msg :is(a, button) { border-radius: 6px; } #boot .boot-msg .boot-det { display: flex; }
     @media (pointer: coarse) { #boot .boot-msg :is(a, button, .boot-det) { min-height: 44px; } }
-    /* A talk's printed notes (?notes=<talk>, src/entry.ts) is not the app, so its first paint is not the app's cover: it is the notes' own loading sheet (the one deck/figures/run.ts draws once the notes page's code is in: the same words, column, bar and
-       place, so the cover lifts off a sheet that looks the same and nothing is shown twice). No mark, no app name, no "Getting ready". The bar stands at the sheet's own starting share (OPENING_SHARE / 2) until the sheet takes over, so it never goes back.
-       The words and widths here are held equal to run.ts by tests/notes-cover.test.ts. */
-    html[data-page="notes"] #boot { padding: 24px 16px; box-sizing: border-box; font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    /* A talk's printed notes (?notes=<talk>, src/entry.ts) is not the app, so its first paint is not the app's cover: it is the notes' own loading sheet (deck/figures/run.ts), before its code is in: the white page, "Lecture notes",
+       the bar where the sheet starts it and the line under it, each in its place, so the sheet takes over and nothing moves or is shown twice. The declarations are run.ts's GRID, word for word (tests/notes-cover.test.ts). */
+    html[data-page="notes"] #boot { display: block; box-sizing: border-box; overflow: hidden; container-type: size; padding: 24px; font-family: 'Inter', 'Inter Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
     html[data-page="notes"] #boot .boot-mark, html[data-page="notes"] #boot .boot-row, html[data-page="notes"] #boot-late { display: none; }
-    html[data-page="notes"] #boot .boot-in { gap: 12px; width: 300px; max-width: 100%; text-align: center; }
-    html[data-page="notes"] #boot .boot-in::before { content: "Lecture notes"; font-size: 12px; font-weight: 600; line-height: 1.25; letter-spacing: .06em; text-transform: uppercase; color: var(--bt3); }
-    html[data-page="notes"] #boot .boot-in::after { content: ""; height: 44px; }
-    html[data-page="notes"] #boot .boot-name { display: flex; flex-direction: column; gap: 12px; font-size: 0; line-height: 0; opacity: 1; animation: none; }
-    html[data-page="notes"] #boot .boot-name::before { content: "Preparing the notes"; font-size: 20px; font-weight: 600; line-height: 1.25; color: var(--bt); }
-    html[data-page="notes"] #boot .boot-name::after { content: "Opening the talk\2026"; min-height: 2.9em; font-size: 15px; font-weight: 400; line-height: 1.45; color: var(--bt3); }
-    html[data-page="notes"] #boot .boot-prog { width: 300px; max-width: 100%; margin-top: 0; padding: 6px 0 10px; box-sizing: border-box; }
+    html[data-page="notes"] #boot .boot-in { --ph: min(70cqh, 660px, 60cqw); display: grid; grid-template: "p ." 1fr "p n" auto "p b" auto "p s" auto "p ." 1fr / auto minmax(0, 340px); column-gap: min(56px, 5cqw); height: 100%; max-width: 100%; text-align: left; box-sizing: border-box; justify-content: center; margin: 0; gap: 0 min(56px, 5cqw); }
+    html[data-page="notes"] #boot .boot-in::before { content: ""; grid-area: p; align-self: center; height: var(--ph); width: calc(var(--ph) * .7737); background: #fff; box-shadow: 0 1px 2px rgba(40, 32, 20, .10), 0 14px 36px rgba(40, 32, 20, .14); }
+    html[data-page="notes"] #boot .boot-name { grid-area: n; font-family: inherit; opacity: 1; animation: none; font-size: 0; line-height: 0; }
+    html[data-page="notes"] #boot .boot-name::before { content: ""; display: block; font-size: 26px; font-weight: 600; line-height: 1.2; letter-spacing: -.01em; height: 2.4em; }
+    html[data-page="notes"] #boot .boot-name::after { content: "Lecture notes"; display: block; letter-spacing: 0; color: var(--bt3); margin: 8px 0 0; font-size: 15px; font-weight: 400; line-height: 1.45; }
+    html[data-page="notes"] #boot .boot-prog { display: block; margin: 0; grid-area: b; width: 100%; padding: 22px 0 14px; box-sizing: border-box; }
     html[data-page="notes"] #boot .boot-bar { width: 100%; height: 4px; border-radius: 2px; }
     html[data-page="notes"] #boot .boot-bar u { display: none; }
     html[data-page="notes"] #boot .boot-bar b { border-radius: 2px; background: var(--bt); transform: scaleX(.06) !important; transition: none; }
+    html[data-page="notes"] #boot .boot-in::after { content: "Opening the talk\2026"; grid-area: s; height: 96px; font-size: 15px; line-height: 1.45; color: var(--bt3); }
+    @container (max-width: 640px) { html[data-page="notes"] #boot .boot-in { --ph: min(50cqh, 420px); grid-template: "p" auto "." 20px "n" auto "b" auto "s" auto / calc(var(--ph) * .7737); row-gap: 0; align-content: center; justify-content: center; column-gap: 0; } html[data-page="notes"] #boot .boot-name::before { font-size: 22px; } }
     html[data-page="notes"] #boot.done { opacity: 0; transition: none; }
     html[data-page="notes"] #boot.done .boot-in { transform: none; transition: none; }
     html[data-page="notes"] .nf-sheet { animation: none; }

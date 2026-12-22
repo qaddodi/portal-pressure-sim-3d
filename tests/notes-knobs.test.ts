@@ -1,5 +1,6 @@
 // The sheet builder lays a version of a sheet only when it can differ from one already laid (notes-knobs.ts): the rule, and that it sees every knob a version has.
 import test from 'node:test';
+import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { KNOB_NAMES, sameOn, watched } from '../src/ui/deck/notes-knobs.ts';
 import { TRIES, TAIL_TRIES } from '../src/ui/deck/notes-pages.ts';
@@ -52,4 +53,20 @@ test('a recorded page never fills a blank by shrinking a picture past reading: t
   assert.equal(shrunk(new Map([['body', 32], ['chart', 90], ['plate', 100]]), own), 1);
   assert.equal(shrunk(own, own), 0);
   assert.equal(shrunk(own, undefined), 0);
+});
+
+test('the loading sheet\'s page 1: a talk that has one has its layout recorded, its places hold no picture, and a drawn figure takes its place without moving the words', async () => {
+  const { bare, placed } = await import('../src/ui/deck/figures/first-page.ts');
+  const { talks } = (await import('../src/ui/deck/notes-recipes.json', { with: { type: 'json' } })).default as unknown as { talks: Record<string, { sheets: unknown[] }> }; // lint-ok unsafe-cast: the recorder's own file
+  const dir = new URL('../src/ui/deck/first-pages/', import.meta.url), files = readdirSync(dir);
+  assert.ok(files.length > 0);
+  for (const f of files) {
+    const id = f.replace('.json', ''), r = JSON.parse(readFileSync(new URL(f, dir), 'utf8')) as { words: string; pages: number; figs: Record<string, string> };
+    // (a last sheet that holds a line or two is pulled back into the one before it once laid: notes-end.ts pullBack)
+    assert.ok([0, 1].includes((talks[id]?.sheets.length ?? 0) - r.pages), `${id}: "${r.pages} pages" is the recorded layout's`);
+    for (const [k, svg] of Object.entries(r.figs)) assert.ok(svg.startsWith('<svg data-bare=""') && !/data:image\/(jpeg|png|webp)/.test(svg), `${id} ${k}: a place with no picture in it`);
+  }
+  const real = '<svg viewBox="0 0 8 9" data-wrap="1,2"><image href="data:image/jpeg;base64,AAAA"/><text>PV 12</text></svg>', rec = bare('<svg viewBox="0 0 8 8" data-wrap="1,1"><image href="data:image/jpeg;base64,BB"/><text>PV</text></svg>');
+  assert.match(rec, /^<svg data-bare="" viewBox="0 0 8 8" data-wrap="1,1"><image href="data:image\/gif/);
+  assert.equal(placed(rec, real), '<svg viewBox="0 0 8 8" data-wrap="1,1"><image href="data:image/jpeg;base64,AAAA"/><text>PV 12</text></svg>');
 });
