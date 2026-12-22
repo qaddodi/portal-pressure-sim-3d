@@ -39,6 +39,23 @@ test('a dive into the lobule waits for its 3D parts: the camera does not move un
   assert.equal(moves.length, 2, 'once ready, moves go straight through');
 });
 
+test('and the dive waits until the view is on the chip too, drawn off screen while the body is still up (Mohammad, 22 Dec: "the screen goes black until it loads")', async () => {
+  const { CelScene } = await import('../src/scene/scene.ts');
+  const sc = new CelScene() as unknown as Priv & { drawAhead: unknown; onChip: Set<string> };
+  const moves: unknown[][] = [];
+  sc.rig.goTo = (...a: unknown[]) => { moves.push(a); };
+  sc.buildMicroIdle = () => {};
+  const left: number[] = [];
+  sc.drawAhead = () => { let n = 3; const i = left.push(n) - 1; return { what: '', step: () => { left[i] = --n; return n > 0; } }; };
+  sc.figureView = 'lobule'; sc.goTo('lobule', room, 0, 1200);
+  while (!sc.onChip.has('lobule')) { assert.equal(moves.length, 0, 'not before the lobule is on the chip'); sc.microStep(); }
+  assert.equal(moves.length, 1, 'then the held move starts');
+  assert.equal(sc.microPrimedNow, false, 'the sinusoid is not waited for');
+  while (!sc.microStep()) { /* the sinusoid's, at the slot's own pace */ }
+  assert.deepEqual(left, [0, 0], 'both views drawn, each once');
+  assert.equal(sc.microPrimedNow, true);
+});
+
 test('a held dive is dropped when the view changes back before the parts are ready', async () => {
   const { CelScene } = await import('../src/scene/scene.ts');
   const sc = new CelScene() as unknown as Priv;
