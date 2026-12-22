@@ -13,7 +13,7 @@ import { trialOf } from '../src/ui/charts/trial/model.ts';
 const uncut = async (id: string) => expandTalksIn(await (({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>));
 const short = { ...SPLIT_PAGES, ...SHORT_PHONE_PAGES };
 
-test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra eleven, none of them cut into fewer there than on a tall screen', () => {
+test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra twelve, none of them cut into fewer there than on a tall screen', () => {
   assert.equal(SHORT_PHONE_H, 800);
   assert.deepEqual(splitPages(), SPLIT_PAGES, 'no window in node: the tall table');
   for (const [k, n] of Object.entries(SHORT_PHONE_PAGES)) assert.ok(n > (SPLIT_PAGES[k] ?? 1), `${k} is cut more on a short phone`);
@@ -27,7 +27,7 @@ test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra 
   assert.equal(splitExtra('ascites', short) - splitExtra('ascites', SPLIT_PAGES), 2, 'Ascites 11 (the protein walls): one sentence a slide, three slides');
   assert.equal(splitExtra('gastric-varices', short) - splitExtra('gastric-varices', SPLIT_PAGES), 1, 'Gastric varices summary: the words first, then its four parts');
   assert.equal(splitExtra('cause-treated', short) - splitExtra('cause-treated', SPLIT_PAGES), 1, 'the four patients on one chart: its two sentences over two slides');
-  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 11);
+  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 12);
 });
 
 test('a chart cut for a phone draws its own part: the walls one panel a part, the ladders three cases with the first on both (17 Dec: a chart panel never zooms its words)', async () => {
@@ -57,7 +57,9 @@ test('each extra cut shows every row once across its two slides, keeps the words
       assert.deepEqual(parts[n - 1]!.caveat, was.caveat);
     } else {
       // a words slide: every sentence once across the parts, in order; the foot (cite, ask) only on the last; the buttons on every part, each with its share of its words (17 Dec)
-      assert.equal(parts.map((p) => p.line).join(' '), was.line, `${key}: every sentence on one slide, in order`);
+      // (a chart cut by its rows with one sentence keeps it on both: the six resistance ladders)
+      const both = !!parts[0]!.window && parts.every((p) => p.line === was.line);
+      if (!both) assert.equal(parts.map((p) => p.line).join(' '), was.line, `${key}: every sentence on one slide, in order`);
       for (const p of parts) assert.ok(p.line.length > 0, `${key}: no part is left with no words`);
       if (buttonsOnEveryPart(was)) for (const p of parts) assert.deepEqual(p.compare.map((o: Record<string, unknown>) => o.label), was.compare.map((o: Record<string, unknown>) => o.label), `${key}: the buttons on every part`);
       for (const k of buttonsOnEveryPart(was) ? ['cite', 'ask'] : ['cite', 'compare', 'ask']) {

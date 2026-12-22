@@ -10,7 +10,8 @@ import { profileFrame, type CellOpts } from './frame.ts';
 import { ProfileMotion } from './glide.ts';
 import { tableH } from '../../layout/chart-box.ts';
 import { planOnPaper } from './inside.ts';
-import { planProfile, profileWords, spansFor, layoutHeight, heldToRoom, fitType, heightFor, type Fp, type ProfilePlan } from './model.ts';
+import { planProfile, profileWords, spansFor, layoutHeight, heldToRoom, fitType, heightFor, profileGeo, twAt, SPANS, type Fp, type ProfilePlan } from './model.ts';
+import { heldType } from './held-type.ts';
 import { useUi } from '../../ui-store.ts';
 import { layoutOf, isSideways } from '../../layout/card-rules.ts';
 import { pzhOf } from '../../layout/plan.ts';
@@ -98,8 +99,11 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const k = c.fit && c.fit > 0 && c.fit < FIT_BELOW ? c.fit : 1, fh = (v: number | undefined) => (v === undefined ? v : fitHeight(v, c));
     const table = fh(tableH() ?? layoutHeight(c.w / k, f0, lay, side, pzhOf(vp)));
     const base0 = height != null ? fh(height) : (cell ? undefined : table), base = base0 == null || height != null ? base0 : base0 + fh(freed)!;
-    const f = cell ? f0 : fitType(c.w, base, f0);   // (a wide card's chart sets its words larger, up to 18 px)
-    const own = height != null ? fh(height) : (cell ? fh(cell.h) : heldToRoom(base, fh(room), f));
+    const wide = cell ? f0 : fitType(c.w, base, f0);   // (a wide card's chart sets its words larger, up to 18 px)
+    const held = (f: number) => (height != null ? fh(height) : (cell ? fh(cell.h) : heldToRoom(base, fh(room), f)));
+    // (a ladder's cells are judged on the two brackets, so all six keep one size; paper keeps its pages' type)
+    const f = c.paper ? wide : heldType(wide, held(wide), (x) => profileGeo(c.w, 0, x, twAt(x), false, cell ? SPANS : spans).need);
+    const own = held(f);
     // (on paper a page may ask the chart taller, its words kept: decisions.md, figures take the blank)
     const asked = c.paper && c.paperH ? c.paperH : own;
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
