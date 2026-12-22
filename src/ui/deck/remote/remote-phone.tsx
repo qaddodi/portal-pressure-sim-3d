@@ -12,6 +12,7 @@ import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
 import { useSettings } from '../../../state/settings.ts';
 import { Button, Control } from '../../surface/Button.tsx';
 import { Fade } from '../../fade.tsx';
+import { Row } from '../../surface/Row.tsx';
 import { readBox } from '../../layout-snap.ts';
 import { capturePointer } from '../../../shared/gesture.ts';
 import { keepAwake } from '../kit/wake-lock.js';
@@ -132,9 +133,8 @@ function Slides({ open, here, close, go }: { open: boolean; here: number; close(
             <section key={g.items[0]}>
               {g.k ? <h3>{g.k}</h3> : null}
               {g.items.map((i) => (
-                <Control key={i} className="rm-slide" aria-current={i === here ? 'step' : undefined} onClick={() => { go(i); close(); }}>
-                  <span>{i + 1}</span>{list!.items[i]!.title}
-                </Control>
+                <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
+                  onClick={() => { go(i); close(); }} />
               ))}
             </section>
           ))}
