@@ -7,8 +7,8 @@ import type { DopNote } from '../../charts/baked/notes.ts';
 import type { StripAxis } from './print-axis.ts';
 import { dopplerPaperFrame } from './print-frame.ts';
 import type { Tool } from './print-build.ts';
-export { dopplerFlow, dopplerAxisOf, talkAxes, type Tool } from './print-build.ts';
-export { onPaperFrame, dopplerNoFlowLine, dopplerCaption, prepareSpectrum, dopplerPaperFrame } from './print-frame.ts';
+export { dopplerFlow, dopplerAxisOf, type Tool } from './print-build.ts';
+export { dopplerNoFlowLine, prepareSpectrum } from './print-frame.ts';
 
 export function DopplerPaper({ note, tool, axis = null }: { note: DopNote; tool: Tool; axis?: StripAxis | null }) {
   const label = dopplerChartName(dopModeOf((tool as { mode?: string } | null | undefined)?.mode));

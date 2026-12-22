@@ -121,7 +121,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
      + "criterion is a high hepatic venous pressure gradient (HVPG), the wedged minus the free hepatic venous pressure. All other patients receive secondary "
      + "prophylaxis, in which carvedilol is the preferred nonselective beta-blocker. TIPS follows if she rebleeds despite both. The {talk:next-bleed} talk "
      + "follows this plan step by step. Both options lower the directly measured portal pressure gradient (PPG), TIPS much more, at the cost of hepatic portal "
-     + "perfusion. Sources: Baveno VIII 4.8, 5.31.",
+     + "perfusion. Sources: Baveno VIII 4.8, 4.13, 5.31.",
    "ask": [
     "Name the three criteria for a preemptive TIPS.",
     "Child–Pugh C 10 to 13; Child–Pugh B >7 with active bleeding at endoscopy; an HVPG {fact:tips.preemptive.hvpg}."

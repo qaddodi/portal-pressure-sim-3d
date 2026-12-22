@@ -32,7 +32,6 @@ export const GHOST_VS = `uniform float landY, span; varying float vT;
 void main() { vT = (position.y - landY) / span; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
 export const GHOST_FS = `uniform vec3 blood; uniform float alpha; varying float vT;
 void main() { float t = clamp(vT, 0.0, 1.0); gl_FragColor = vec4(blood, alpha * (1.0 - t * t * (3.0 - 2.0 * t))); }`;
-export { tearPoint } from './tear.ts';
 export interface BleedState { active: boolean; site: 'VAR' | 'GV'; rate: number; total: number }
 
 /** The jet's ink: the toon's own hull, but its width and its dither follow a per-vertex strength (`ik`: full at the tear, a quarter at the tip), so the line fades with the stream. */
@@ -91,8 +90,7 @@ export class BleedLayer {
   private lift = new Eased(0, 0.4, 0.05);
   private radius = new Eased(0, 0.4, 0.01);
   private last: BleedState | null = null;
-  private palette: Palette | null = null; private look: LookId = 'light';
-  private shared: CelShared;
+  private palette: Palette | null = null;   private shared: CelShared;
   private body = 1;
   private wanted = false;
   private time = 0;
@@ -117,7 +115,7 @@ export class BleedLayer {
     const b = bloodColour(); recolour(o, b, p);
     (o.ink.uniforms.color!.value as { setRGB(r: number, g: number, b: number): void }).setRGB(b[0] * INK_BLOOD, b[1] * INK_BLOOD, b[2] * INK_BLOOD);
   }
-  applyLook(look: LookId, p: Palette): void { this.look = look; this.palette = p; if (this.obj) this.paint(this.obj, p); }
+  applyLook(look: LookId, p: Palette): void { this.palette = p; if (this.obj) this.paint(this.obj, p); }
   /** True while the jet grows, drains or runs (a running jet asks for a frame after each one: it flows). */
   /** `fill` is how full the stomach's pool stands (the organ layer's eased poolFill): the jet lands on the pool's own surface,
    *  so the two never part. Without it the surface follows the blood lost (the layer used alone). */

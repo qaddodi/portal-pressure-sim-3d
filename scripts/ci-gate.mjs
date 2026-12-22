@@ -36,7 +36,7 @@ async function plan() {
 function shard(share) {
   const at = process.argv.indexOf('--base');
   const resultFile = `${env.RUNNER_TEMP ?? '/tmp'}/gate-result.json`;
-  const run = spawnSync(process.execPath, ['scripts/pre-push.mjs', '--shard', share, '--base', process.argv[at + 1], '--core', '--json', resultFile, '--budget', '420', '--cap', String(CAP_SECONDS), '--test-timeout', '240'],
+  const run = spawnSync(process.execPath, ['scripts/pre-push.mjs', '--shard', share, '--base', process.argv[at + 1], '--core', '--json', resultFile, '--budget', '420', '--cap', String(CAP_SECONDS), '--test-timeout', '600'],
     { cwd: root, stdio: 'inherit', env: { ...env, PPS_BASE: '' } });
   let result;
   // (no result file: the share did not finish, and the verdict says so)

@@ -1,14 +1,6 @@
-import { STENT_RANGE as RANGE } from '../../../deck/kit/table-marks.js';
-import { reductionJet, lumenShown } from '../../../../engine/hales/portal/stent-geom.js';
-import { stentBand, gateKindsOf } from '../../../../engine/stent-typed.js';
+import { lumenShown } from '../../../../engine/hales/portal/stent-geom.js';
 /** The stents the Tests view reads, in the order it names them: the TIPS, then the DIPS. (A drawn stent has no metrics yet: plan §8.) */
 export const stentIds = (p, out = []) => { out.length = 0; if (p?.tips?.on) out.push('TIPS'); if (p?.dips?.on) out.push('DIPS'); return out; };
-/** The Doppler card's own range for an 8 to 10 mm stent's peak velocity, cm/s (doppler.js, topology.js: 90 to 190; one copy, table-marks.js). */
-export const STENT_RANGE = RANGE;
-const PEAK_BAND = [0, 0];   // alloc-rare: made once (peakBand's range for a stent of another diameter, read at once)
-/** The range for this stent's own diameter (stent-geom.js stentBand: the reference range for 8 to 10 mm, scaled and provisional for another). */
-const peakBand = (st) => stentBand(st?.d, STENT_RANGE, PEAK_BAND);
-const JET_KINDS = [null, null, null];   // alloc-rare: made once (read at once)
 const mm = (x) => String(Math.round(x * 10) / 10);
 /** The line under the chip: the stent's width, then each of its two narrowings as the editor names them (the waist mid stent, the stenosis at its
  *  end: stent-geom.js), or "open". A record with no split (before 17 Nov 2026) names its narrowest lumen. */

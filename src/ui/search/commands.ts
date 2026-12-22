@@ -2,7 +2,7 @@
 // stays in the list (type "tips 8" and it is there) and says so when run; the empty field offers only what works.
 import { UI } from '../strings.generated.ts';
 import { norm, type Command } from './match.ts';
-import { useShell, LENS_IDS, openGuide } from '../shell/store.ts';
+import { useShell, openGuide } from '../shell/store.ts';
 import { sceneApi } from '../../scene/api.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 import { isWiredCommand, TESTS_PANE } from './wired.ts';
@@ -112,4 +112,3 @@ export function buildCommands(start: (deckId: string, at?: number, slideId?: str
   }
   return out;
 }
-export { LENS_IDS };

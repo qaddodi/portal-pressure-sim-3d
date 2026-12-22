@@ -9,7 +9,7 @@ import { LABEL_NAMES } from './names.ts';
 import { LS, type Vp } from './type.ts';
 import { hvpgSev } from '../../shared/cuts.ts';
 import {
-  tagType, tagSize, numberRows, placePills, placeNumbered, type VesselBand, swapOf, tightFor, sumLayout, placeStack, planLeaders, placeClean, sumFlow, easeArrive, SUM_MS,
+  tagType, tagSize, numberRows, placePills, placeNumbered, type VesselBand, swapOf, tightFor, sumLayout, placeStack, placeClean, sumFlow, easeArrive, SUM_MS,
   type Band, type Measure, type Pt, type Reading, type Side, type SumGeom, type TagType, type Tone,
 } from './cath.ts';
 
@@ -118,7 +118,6 @@ export const GLIDE_TAU_MS = C.MS.small / 3;
 const GLIDE_EPS = 0.05;
 /** How far (px) the two points of a stack may move apart from each other before its leaders stop reaching them and it eases out. */
 export const SKEW_PX = 3;
-
 
 export class CathShow {
   private want: { pills: Map<PillId, PillTarget>; sum: SumTarget | null } = { pills: new Map(), sum: null };

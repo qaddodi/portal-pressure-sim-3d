@@ -6,6 +6,9 @@ export const FIRST_SHARD_SECONDS = 100;
 /** Test files a runner runs beside each other. A fixed number, so shards on unlike machines still split the list alike. */
 const LANES = 4;
 
+/** Test files every server run has, whatever changed: the printed notes' charts and their names are reached only from far off, so a change to their words or layout never picked them. */
+export const alwaysOnServer = (t) => /^notes-(chart|names)/.test(t);
+
 /** `2/4` -> { index: 2, count: 4 }, shards counted from 1; null for anything else. */
 export function parseShard(text) {
   const m = /^(\d+)\/(\d+)$/.exec(text ?? '');
