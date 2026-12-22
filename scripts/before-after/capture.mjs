@@ -6,9 +6,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
 import { launch, openPage, takeShot } from '../snapshot.mjs';
 import { deviceOf } from '../snapshot-lib.mjs';
+import { READING_ROOTS } from '../../src/ui/debug/audit/capture-still.ts';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const say = (m) => console.log(`[before-after ${new Date().toISOString().slice(11, 19)}] ${m}`);
+export const FORMAT = 3;   // (how a picture's words are recorded: main is taken again when this moves)
 export const keyOf = (deck, slide) => `${deck}__${slide}`;
 
 /** The command line as plain choices. */
@@ -46,9 +48,30 @@ export async function slidesOf(root, talks = null) {
 }
 
 const targetOf = (s, extra = {}) => ({ kind: 'slide', id: keyOf(s.deck, s.slide).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 64), deck: s.deck, slide: s.slide, beat: 'rest', hides: [], look: 'light', chevrons: false, ...extra });
-const wordsOf = (page) => page.evaluate(() => document.body.innerText.replace(/[ \t]+/g, ' ').replace(/\n{2,}/g, '\n').trim());
+/** What the slide's cards, charts and figure labels say, a line a block, and where the two things every slide shares stand (the card's title, the bottom bar), as parts of the screen. */
+export const readScreen = (roots) => {
+  const lines = new Map(), places = {};
+  for (const root of document.querySelectorAll(roots)) {
+    if (root.parentElement?.closest(roots)) continue;
+    const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let t = walk.nextNode(); t; t = walk.nextNode()) {
+      const el = t.parentElement, words = t.textContent.replace(/\s+/g, ' ');
+      if (!words.trim() || el.closest('.sr-only, .pz-probe, [hidden]') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
+      const block = el.closest('p, h1, h2, h3, li, td, th, text, div') ?? el;
+      // (a chart's label is often drawn twice, outline under fill: said once)
+      const said = lines.get(block) ?? [];
+      if (said.at(-1) !== words.trim()) lines.set(block, [...said, words.trim()]);
+    }
+  }
+  for (const [name, selector] of [['title', '.dk-card .pz-h'], ['bar', '.dk-bar']]) {
+    const r = document.querySelector(selector)?.getBoundingClientRect();
+    if (r?.width) places[name] = [r.left / innerWidth, r.top / innerHeight, r.right / innerWidth, r.bottom / innerHeight].map((v) => Math.round(v * 10000) / 10000);
+  }
+  return { words: [...lines.values()].map((l) => l.join(' ')).join('\n'), places };
+};
+const wordsOf = (page) => page.evaluate(readScreen, `${READING_ROOTS}`);
 
-/** A slide the snapshot tool refuses (a moving trace): the slide opened by its link and photographed after a wait. Its words are compared, not its pixels. */
+/** A slide the snapshot tool refuses (a moving trace): opened by its link and photographed after a wait. Its words are compared, not its pixels. */
 async function plain(browser, base, dev, s, png) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dpr, serviceWorkers: 'block', hasTouch: true, isMobile: true });
   try {
@@ -102,17 +125,17 @@ async function main() {
   try {
     for (const s of todo) {
       const key = keyOf(s.deck, s.slide), png = join(o.out, `${key}.png`);
-      let rec = { ...s, ok: false, moving: false, words: '', reason: '' };
+      let rec = { ...s, ok: false, moving: false, words: '', places: {}, reason: '' };
       for (let attempt = 1; attempt <= 2 && !rec.ok; attempt++) {
         try {
           const shot = await shoot(s);
-          if (shot.r.ok) { writeFileSync(png, readFileSync(shot.png)); rmSync(shot.png); rec = { ...rec, ok: true, words: await wordsOf(P.page) }; }
-          else if (/unsupported-moving|perpetual-motion/.test(shot.r.code ?? '')) rec = { ...rec, ok: true, moving: true, words: await plain(browser, base, dev, s, png) };
+          if (shot.r.ok) { writeFileSync(png, readFileSync(shot.png)); rmSync(shot.png); rec = { ...rec, ok: true, ...(await wordsOf(P.page)) }; }
+          else if (/unsupported-moving|perpetual-motion/.test(shot.r.code ?? '')) rec = { ...rec, ok: true, moving: true, ...(await plain(browser, base, dev, s, png)) };
           else { rec.reason = shot.r.reason; if (attempt === 1) await fresh(s); }
         } catch (e) { rec.reason = String(e.message ?? e).slice(0, 300); await P?.ctx.close().catch(() => undefined); P = null; }
       }
       // (still no vouched still: opened by its link and compared by its words, so no slide goes unwatched)
-      if (!rec.ok) try { rec = { ...rec, ok: true, moving: true, words: await plain(browser, base, dev, s, png) }; } catch (e) { rec.reason += ` | by link: ${String(e.message ?? e).slice(0, 160)}`; }
+      if (!rec.ok) try { rec = { ...rec, ok: true, moving: true, ...(await plain(browser, base, dev, s, png)) }; } catch (e) { rec.reason += ` | by link: ${String(e.message ?? e).slice(0, 160)}`; }
       done[key] = rec;
       writeFileSync(manifest, JSON.stringify(done));
       n++;

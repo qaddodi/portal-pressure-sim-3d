@@ -5,6 +5,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync, rmSync, mkdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, resolve, join } from 'node:path';
+import { FORMAT } from './capture.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SITE = 'https://qaddodi.github.io/portal-pressure-sim-3d';
@@ -44,26 +45,28 @@ async function main() {
 
   const preview = await buildInfo('/preview'), live = await buildInfo('');
   const last = read(join(store, 'last/shots.json')), mainShots = read(join(store, 'main/shots.json'));
-  const mainMoved = !mainShots || !mainShots.sha.startsWith(live.commit);
+  const mainMoved = !mainShots || !mainShots.sha.startsWith(live.commit) || mainShots.format !== FORMAT;
   if (!argv.includes('--force') && last?.sha.startsWith(preview.commit) && !mainMoved) { say(`nothing new: the page already shows ${preview.commit}`); return 3; }
   if (preview.left) { say(`not ready: the preview's charts are still being baked (${preview.left} left)`); return 3; }
 
   git('fetch', '-q', 'origin', 'claude/project-thread-ge1swr', 'main');
   const capture = join(ROOT, 'scripts/before-after/capture.mjs'), page = join(ROOT, 'scripts/before-after/page.py');
   const newTree = await tree(join(scratch, 'tree-preview'), preview.commit);
-  const newShots = join(scratch, `new-${preview.commit}`);
-  await run('node', [capture, '--base', `${SITE}/preview/`, '--root', newTree, '--out', newShots]);
+  const newShots = join(scratch, `new-${preview.commit}-f${FORMAT}`);
+  const mainArgs = [];
+  // (the preview and main are taken side by side: each is a browser of its own, and a first run is an hour one after the other)
+  const takeMain = async () => {
+    if (!mainMoved) return;
+    const mainTree = await tree(join(scratch, 'tree-main'), live.commit);
+    await run('node', ['scripts/ensure-baked.mjs'], mainTree);
+    const mainOut = join(scratch, `main-${live.commit}-f${FORMAT}`);
+    await run('node', [capture, '--serve', '--root', mainTree, '--out', mainOut]);
+    mainArgs.push('--main', mainOut, '--main-sha', live.commit, '--format', String(FORMAT));
+  };
+  await Promise.all([takeMain(), run('node', [capture, '--base', `${SITE}/preview/`, '--root', newTree, '--out', newShots])]);
   const after = await buildInfo('/preview');
   if (after.commit !== preview.commit) say(`the preview moved to ${after.commit} during the run: the next run takes it`);
 
-  const mainArgs = [];
-  if (mainMoved) {
-    const mainTree = await tree(join(scratch, 'tree-main'), live.commit);
-    await run('node', ['scripts/ensure-baked.mjs'], mainTree);
-    const mainOut = join(scratch, `main-${live.commit}`);
-    await run('node', [capture, '--serve', '--root', mainTree, '--out', mainOut]);
-    mainArgs.push('--main', mainOut, '--main-sha', live.commit);
-  }
   const subjects = join(scratch, 'subjects.txt');
   writeFileSync(subjects, last ? git('log', '--no-merges', '--format=%s', `${last.sha}..${preview.commit}`) : '');
   const pageArgs = [page, '--store', store, '--new', newShots, '--sha', preview.commit, '--subjects', subjects, ...mainArgs];
