@@ -35,3 +35,13 @@ test('a version that lowers the page-wide pictures (give) is laid again only whe
   assert.ok(!sameOn(a, b, new Set(['give'])), 'a sheet with a hero plate reads it, so the lowered version is laid');
   assert.ok(sameOn(a, b, new Set(['scale'])), 'a sheet with no hero plate never reads it, so the version is skipped');
 });
+
+test('every recorded layout (notes-recipes.json) is of a talk there is, and sets only knobs the page maker has', async () => {
+  const { TALKS } = await import('./notes-model-dom.ts');
+  const { talks } = (await import('../src/ui/deck/notes-recipes.json', { with: { type: 'json' } })).default as unknown as { talks: Record<string, { sheets: [string, object][] }> }; // lint-ok unsafe-cast: the recorder's own file
+  const set = new Set<string>(KNOB_NAMES);
+  for (const [id, r] of Object.entries(talks)) {
+    assert.ok(TALKS.includes(id), `no talk "${id}"`);
+    for (const [, t] of r.sheets) for (const k of Object.keys(t)) assert.ok(set.has(k), `${id}: knob "${k}" is not in KNOB_NAMES`);
+  }
+});

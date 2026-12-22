@@ -42,7 +42,7 @@ import {
 } from './figures/group.ts';
 import { notesOf, blocksOf, minuteAt, splitSources, sectionOf, NOTE_WORDS as NW, type NoteBlock } from './notes-model.ts';
 import { titleStep } from './notes-title.ts';
-import { MARGINS, PAPER, pageCSS, onIOS, sheetBox, paginate, paginateIn, type Box, type LayWatch } from './notes-pages.ts';
+import { MARGINS, PAPER, pageCSS, onIOS, sheetBox, paginate, paginateIn, type Box, type LayWatch, type SheetsOf } from './notes-pages.ts';
 import { layWatch } from './notes-lay-watch.ts';
 import { clock } from '../../clock/frame.ts';
 import { glueDom } from './notes-type.ts';
@@ -803,7 +803,7 @@ export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
   return curlyQuotes(`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(d.title)} · ${LEARNER.name.toLowerCase()}</title><style>${fontFaces(fonts)}${CSS}</style></head><body><main>
 <div class="bar" id="bar" hidden><button type="button" id="print" hidden>Print or save as PDF</button> <button type="button" id="back" hidden>Back to the app</button></div>
-<section class="layout full" id="full">
+<section class="layout full" id="full" data-talk="${esc(talk.id)}">
 <header class="cover${titleSize(d.title)}"><div class="cover-top"><div><p class="eyebrow">${LEARNER.name}</p><h1>${esc(d.title)}</h1>\
 <p class="by">${esc(AUTHOR)}</p><p class="meta">${esc(meta)}</p></div></div>
 ${d.summary ? `<p class="sum">${esc(plain(d.summary))}</p>` : ''}
@@ -837,7 +837,7 @@ function wirePage(w: Window, back?: string): void {
 
 /** The full notes as sheets of two columns (notes-pages.ts: Safari prints CSS columns as one column), laid out once the page's own fonts are in, so they are measured in the
  *  type they print in. A narrow screen shows the sheets scaled to its width; paper prints them at their size. */
-export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void; watch?: LayWatch }): Promise<void> {
+export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void; watch?: LayWatch; search?: SheetsOf['search'] }): Promise<void> {
   const doc = w.document, full = doc.getElementById('full');
   if (!full) return Promise.resolve();
   const faces = ['400 10pt Inter', '600 10pt Inter', displayLoad(600, '12pt'), displayLoad(400, '10pt')];
@@ -849,7 +849,7 @@ export function layOutSheets(w: Window, as?: { rest?: () => Promise<void> | void
     const head = full.querySelector('h1')?.textContent ?? '', box = sheetBox(), ios = onIOS(w.navigator);
     // (a number keeps its unit on one line before the words are measured into columns)
     glueDom(full);
-    const sheetsOf = { box, head, label: LEARNER.name, watch: as?.watch };
+    const sheetsOf = { box, head, label: LEARNER.name, watch: as?.watch, search: as?.search };
     // (in turns where the caller gives a `rest` (the background build, which shares the app's one thread), else in one go, as the notes page does)
     if (as?.rest) await paginateIn(doc, full, sheetsOf, as.rest); else paginate(doc, full, sheetsOf);
     doc.body.classList.add('sheets');

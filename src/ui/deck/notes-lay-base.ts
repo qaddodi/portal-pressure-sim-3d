@@ -1,5 +1,7 @@
 
 import { readMetric } from '../layout-snap.ts';
+import type { Memo, Search } from './notes-recipe.ts';
+import type { Rect } from './notes-holes.ts';
 import { type Knobs } from './notes-knobs.ts';
 import { ROUND_CAP } from './chart-widths.ts';
 import { BAND_MM, COL_GAP_MM, FIG_W_SHARE, HALF_W_SHARE, HERO_W_SHARE, fill, LINES_CHARS, WIDOW_CHARS, HEAD_CHARS, isWideFig, storyOf, STRIP_W, type Story } from './notes-wrap.ts';
@@ -41,9 +43,11 @@ export function boxVars(el: HTMLElement, b: Box): void {
 /** How a talk is laid: with the two-line rule under a heading (`twoLine`, owner 17 Dec) or the old three; `fired` counts the breaks that rule decided, `score` adds up the kept sheets' scores. */
 export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number; leadHere?: number; wide?: boolean }
 /** What a laid sheet was kept in, and the versions that came near it: the plan a repair lays the talk again from (`repair`). */
-export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try; score: number; left: string }[] }
+export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try; score: number; left: string }[]; at: string }
 /** `replay`: the versions the first sheets are laid in (the rest are searched); `plan` and `blanks` come back: each kept sheet's plan and its blank share once the talk is finished. */
-export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule; replay?: readonly Try[]; plan?: SheetPlan[]; blanks?: number[]; fill?: number; watch?: LayWatch }
+export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule; replay?: readonly Try[]; plan?: SheetPlan[]; blanks?: number[]; fill?: number; watch?: LayWatch
+  /** versions remembered by where a sheet starts (notes-recipe.ts), the sheets that found none, and the blank rectangles of the finished sheets, mm */
+  memo?: Memo; missed?: number; holes?: Rect[][]; search?: Search }
 /** Who hears the laying (the notes' loading sheet, notes-pdf.ts): each sheet kept and each whole laying begun; `spare` false stops the optional layings that only make the pages fuller,
  *  so a talk is laid once at least and never for minutes (20 Dec, ascites stuck at 94%: up to 25 layings of about 35 s each). */
 export interface LayWatch { sheet?(n: number): void; laying?(k: number, why: 'first' | 'better'): void; spare?(): boolean }

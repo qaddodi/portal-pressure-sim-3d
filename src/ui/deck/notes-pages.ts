@@ -6,11 +6,13 @@ import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
+import { type Rect, sheetHoles } from './notes-holes.ts';
+import { type Memo, type Recipe, type Search, SEARCH_TRIES, sheetCost, memoOf, recipeFrom, recipeOf } from './notes-recipe.ts';
 import { titleStep } from './notes-title.ts';
 import { keysOnce } from './figures/key-once.ts';
 import { AIR_MM, colOf, BLEED_MAX_MM, bleedOf, bleedRoom, COLUMN_BLEED_MM, fill, freeEdge, roomOf, trimEmpty } from './notes-wrap.ts';
 import {
-  type Box, GOOD_ENOUGH, GROW_MM, pxMm, elKids, hasCls, centreLoneIn, growNarrowIn, LEAD_HERE_MIN, type LayRule, SIDE_W_SHARE, STRIP_LOOK,
+  type Box, GOOD_ENOUGH, GROW_MM, pxMm, elKids, hasCls, centreLoneIn, growNarrowIn, LEAD_HERE_MIN, HOLE_MM, type LayRule, SIDE_W_SHARE, STRIP_LOOK,
   type SheetMarks, type SheetPlan, type SheetsOf, TAIL_CANDS, TAIL_FILL, TAIL_TRIES, TRIES, type Try, type Unit, WIDE_TRIES, boxVars, marks,
   sheetScore, strippable, unitsOf,
 } from './notes-lay-base.ts';
@@ -46,7 +48,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const q0: Unit[] = first ? [...(aims ? [ctx.aimsUnit()] : []), ...ctx.tocUnit(), ...units] : [...units];
       if (first) ctx.aimsOut = true;
       /** What each kept sheet started from, so the sheets from one of them on can be laid again. */
-      const log: { q: Unit[]; aims: boolean; plates: number; t: Try; laid: number; left: string; score: number; alts: SheetPlan['alts'] }[] = [];
+      const log: { q: Unit[]; at: string; aims: boolean; plates: number; t: Try; laid: number; left: string; score: number; alts: SheetPlan['alts']; known: boolean }[] = [];
       /** Lays sheets from `q` until the notes end: the first in the versions of `tries`, the rest in TRIES, or each in the version `replay` names. */
       function* pass(q: Unit[], tries: readonly Try[], replay: Try[] = []): Generator<void, void> {
         for (let guard = 0; q.length && guard < 400; guard++) {
@@ -54,7 +56,12 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
           // (what each version laid read of itself: a version that agrees with one laid on all of that, and on nothing else, would lay the sheet just as it did, so it is not laid, notes-knobs.ts)
           const laidTries: { t: Try; used: ReadonlySet<keyof Try> }[] = [];
-          const todo: Try[] = [...(fixed ? [fixed] : guard === 0 && !o.rule?.wide ? tries : o.rule?.wide ? WIDE_TRIES : TRIES)];
+          const own: readonly Try[] = o.rule?.wide ? WIDE_TRIES : guard === 0 ? tries : TRIES, searching = own === TRIES || own === WIDE_TRIES;
+          // (the recorder's search also tries the sizes between TRIES')
+          const full: readonly Try[] = searching && o.search ? [...own, ...SEARCH_TRIES] : own;
+          // (a sheet searched before from the same start is laid in the version that search kept; its other versions are remembered for the repair)
+          const at = `${leftOf(q)}|${aimsBefore}|${platesBefore}|${ctx.kept === 0}`, seen = o.memo?.get(at);
+          const todo: Try[] = [...(fixed ? [fixed] : seen && searching ? [seen.t] : full)];
           let firstPlates = -1;
           const tried: SheetPlan['alts'] = [];
           for (let ti = 0; ti < todo.length; ti++) {
@@ -72,7 +79,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             // (a heading that missed a short column's foot by a few mm: this version again with the page-wide pictures that much lower (Try.give))
             if (r.marks.give && !t.give && !fixed) todo.splice(ti + 1, 0, { ...t, give: Math.ceil((r.marks.give + 0.6) * 10) / 10 });
             // (a version that places nothing is never kept while another places something)
-            const s = sheetScore(r.marks) + (r.marks.none ? 10 : 0) + (t.srcUp && lp < firstPlates ? 10 : 0);
+            const blank = o.search ? sheetCost(sheetHoles(ctx.sheet, HOLE_MM, !r.rest.length) ?? []) : 0;
+            const s = sheetScore(r.marks) + blank + (r.marks.none ? 10 : 0) + (t.srcUp && lp < firstPlates ? 10 : 0);
             tried.push({ t, score: s, left: leftOf(r.rest) });
             if (!best || s < best.score - (o.rule?.noise ?? 1e-6)) { best = { t, score: s }; got = r; }
             if (s <= GOOD_ENOUGH || fixed) { onPage = true; break; }
@@ -86,7 +94,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             if (ctx.sheetOver()) { ctx.drop(ctx.sheet); ctx.aimsOut = aimsBefore; got = yield* ctx.laySheet(q, best!.t, true); }
           }
           const keptT = best!.t, keptLeft = tried.find((x) => x.t === keptT)?.left ?? '';
-          log.push({ q, aims: aimsBefore, plates: platesBefore, t: keptT, laid: ctx.laidPlates, left: keptLeft, score: best!.score, alts: tried.filter((x) => x.t !== keptT) });
+          if (!seen && todo.length > 1) o.memo?.set(at, { t: keptT, tried: [...tried] });
+          const alts = (seen && !seen.tried.length ? tried : seen?.tried ?? tried).filter((x) => x.t !== keptT);
+          log.push({ q, at, aims: aimsBefore, plates: platesBefore, t: keptT, laid: ctx.laidPlates, left: keptLeft, score: best!.score, alts, known: !!seen });
           ctx.plates += ctx.laidPlates;
           ctx.kept++;
           o.watch?.sheet?.(ctx.kept);
@@ -100,8 +110,10 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
         }
       };
       yield* pass(q0, TRIES, [...(o.replay ?? [])]);
-      yield* tailPlates();
-      o.plan = log.map((x) => ({ t: x.t, left: x.left, score: x.score, alts: x.alts }));
+      // (a recorded laying holds its tail as laid: nothing is tried over where every sheet was known)
+      if (o.search || !o.memo || log.some((x) => !x.known)) yield* tailPlates();
+      o.missed = log.filter((x) => !x.known).length;
+      o.plan = log.map((x) => ({ t: x.t, at: x.at, left: x.left, score: x.score, alts: x.alts }));
       /** A last sheet that would hold a few lines: the sheets from one of the last with a plate laid again tighter (below). */
       function* tailPlates(): Generator<void, void> {
       // (a last sheet that would hold a few lines (a question and the foot): one of the last TAIL_CANDS sheets with a plate is laid again in a tighter version (TAIL_TRIES: its short
@@ -172,6 +184,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   const measured = sheets2.map((sh, i) => sheetBlank(sh, o.box, i === sheets2.length - 1, readMetric));
   o.blanks = measured.map((m) => m.blank);
   o.fill = measured.at(-1)?.fill ?? 1;
+  o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
   probe.remove();
   return host;
 }
@@ -559,17 +572,13 @@ const leftOf = (rest: readonly Unit[]): string => `${rest.length}:${rest[0]?.el.
 const LAY_VARIANTS: readonly { leadHere?: number; wide?: boolean }[] = [{ leadHere: LEAD_HERE_MIN }, { wide: true }, { wide: true, leadHere: LEAD_HERE_MIN }];
 /** The pages but the last that are over BLANK_AIM, by index. */
 const overOf = (blanks: readonly number[]): number[] => blanks.slice(0, -1).flatMap((b, i) => (b > BLANK_AIM ? [i] : []));
-/** Whether one laying stands in place of another: fewer pages over the limit (and sheets, and excess), or the same and a lower sheet score. */
-const beats = (a: SheetsOf, b: SheetsOf, aScore: number, bScore: number): boolean => {
-  const x = layCost(a.blanks ?? [], a.fill ?? 1), y = layCost(b.blanks ?? [], b.fill ?? 1);
-  return x < y - 1e-9 || (x === y && aScore < bScore - 1e-6);
-};
+/** Whether one laying stands in place of another: it costs less (fewer pages over the limit, sheets and excess), or as much with a lower sheet score. */
+const beats = (x: number, y: number, aScore: number, bScore: number): boolean => x < y - 1e-9 || (x === y && aScore < bScore - 1e-6);
 /** What a whole laying costs the repair (lower is better): the pages over the limit, then the sheets, then how far over they are. */
 const layCost = (blanks: readonly number[], fill: number): number =>
   overOf(blanks).length * 100 + Math.max(0, STUB_AIM - fill) * 20 + blanks.length + overOf(blanks).reduce((a, i) => a + blanks[i]! - BLANK_AIM, 0);
 /** The share of its page the last sheet should hold (tests/notes-journal-rules.ts LAST_FILL): a laying that ends on less is dearer by the shortfall, among layings with as many pages over. */
 export const STUB_AIM = 0.5;
-const wantsRepair = (blanks: readonly number[]): boolean => overOf(blanks).length > 0;
 function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator<void, number> {
   trimCharts(full);
   yield;
@@ -585,76 +594,125 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   if (flat) for (const m of tallMonitors(flat)) m.removeAttribute('data-tall');
   const { band, units, colophon } = unitsOf(full);
   setTitleStep(full, o.box);
+  // (a record is of real pages: the node model, which has no layout, never takes one)
+  const search = o.search, recipe = search || typeof full.getBoundingClientRect !== 'function' ? undefined : recipeOf(full.getAttribute('data-talk'));
+  if (recipe) {
+    const kept = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, o, recipe);
+    if (!kept.of.missed) return stand(full, kept.host, o);
+  }
+  const memo: Memo | undefined = search ? new Map() : undefined;
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
-  const o1: SheetsOf = { ...o, rule };
+  const o1: SheetsOf = { ...o, rule, memo };
   let lays = 0;
   // (each laying after the first only makes the pages fuller: it runs while the watcher can spare the time, LayWatch)
-  const more = (): boolean => { if (o.watch?.spare && !o.watch.spare()) return false; o.watch?.laying?.(++lays, 'better'); return true; };
+  const more = (): boolean => { if (!search && o.watch?.spare && !o.watch.spare()) return false; o.watch?.laying?.(++lays, 'better'); return true; };
+  // (the recorder's own search judges a laying by its blank rectangles; the app's by the share of each page left blank)
+  const costOf = (x: SheetsOf): number => (search ? search.cost(x) : layCost(x.blanks ?? [], x.fill ?? 1));
+  const spotsIn = (x: SheetsOf): number[] => (search ? search.spots(x) : overOf(x.blanks ?? []));
+  // (a memo answers for one way of laying: each way the talk is laid has its own)
+  const own = (): Memo | undefined => (search ? new Map() : undefined);
   o.watch?.laying?.(0, 'first');
   let host = yield* lay(doc, full, band, units, 2, o1, colophon), used = rule, won = o1, plain = false;
   // (where the two-line rule decided a break, the talk is laid again with the old three lines and the better layout stands: fewer sheets, then the lower score. A tiny change in one sheet
   // moves its blank down the talk, so which rule serves a talk is judged on the whole talk (Hvpg and Variceal bleed, 18 Dec))
   if (rule.fired > 0 && more()) {
-    const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 }, o2: SheetsOf = { ...o, rule: old };
+    const again = unitsOf(twin), old: LayRule = { twoLine: false, fired: 0, score: 0, noise: 0.002 }, o2: SheetsOf = { ...o, rule: old, memo: own() };
     setTitleStep(twin, o.box);
     const host2 = yield* lay(doc, twin, again.band, again.units, 2, o2, again.colophon);
-    if (beats(o2, won, old.score, rule.score)) { host = host2; used = old; won = o2; }
+    if (beats(costOf(o2), costOf(won), old.score, rule.score)) { host = host2; used = old; won = o2; }
   }
   if (flat && more()) {
-    const again = unitsOf(flat), plainRule: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise }, o3: SheetsOf = { ...o, rule: plainRule };
+    const again = unitsOf(flat), plainRule: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise }, o3: SheetsOf = { ...o, rule: plainRule, memo: own() };
     setTitleStep(flat, o.box);
     const host3 = yield* lay(doc, flat, again.band, again.units, 2, o3, again.colophon);
-    if (beats(o3, won, plainRule.score, used.score)) { host = host3; won = o3; plain = true; }
+    if (beats(costOf(o3), costOf(won), plainRule.score, used.score)) { host = host3; used = plainRule; won = o3; plain = true; }
   }
   // (a page still over the blank limit: the talk is laid again with a key line two lines under its heading at a column's foot instead of three, and with the sheet judge taking a version that scores
   // a little worse where that leaves a page fuller (its noise); the better laying stands, if it has fewer pages over the limit)
   for (const v of LAY_VARIANTS) {
-    if (!overOf(won.blanks ?? []).length || !more()) break;
+    if (!spotsIn(won).length || !more()) break;
     const src = master.cloneNode(true) as HTMLElement;
     if (plain) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
-    const again = unitsOf(src), o5: SheetsOf = { ...o, rule: { ...used, fired: 0, score: 0, ...v } }, r = o5.rule!;
+    const again = unitsOf(src), o5: SheetsOf = { ...o, rule: { ...used, fired: 0, score: 0, ...v }, memo: own() }, r = o5.rule!;
     setTitleStep(src, o.box);
     const h5 = yield* lay(doc, src, again.band, again.units, 2, o5, again.colophon);
-    if (layCost(o5.blanks ?? [], o5.fill ?? 1) < layCost(won.blanks ?? [], won.fill ?? 1) - 1e-9) { host = h5; used = r; won = o5; }
+    if (costOf(o5) < costOf(won) - 1e-9) { host = h5; used = r; won = o5; }
   }
   // (and then the talk is laid again with another version of a sheet at or just before it, the pages after it searched anew, and a whole laying that leaves fewer
   // pages over stands. The sheet judge is greedy, a version that fills its own sheet can leave the next one a hole it cannot fill: only the whole talk can say)
-  type Laying = { host: HTMLElement; plan: SheetPlan[]; blanks: number[]; fill: number; done?: boolean };
-  const states: Laying[] = [{ host, plan: won.plan ?? [], blanks: won.blanks ?? [], fill: won.fill ?? 1 }];
-  const seenStates = new Set<string>([`${(won.blanks ?? []).join()}:${(won.fill ?? 1).toFixed(2)}`]);
-  for (let repairs = 0; repairs < REPAIR_LAYS; ) {
+  type Laying = { host: HTMLElement | null; of: SheetsOf; done?: boolean };
+  // (the recorder's many layings keep their record, not their pages: it replays the best ones, and a tab holds only so many)
+  const states: Laying[] = [{ host: search ? null : host, of: won }];
+  const sigOf = (x: SheetsOf): string => `${(x.blanks ?? []).join()}:${(x.fill ?? 1).toFixed(2)}:${search ? JSON.stringify(x.holes) : ''}`;
+  const seenStates = new Set<string>([sigOf(won)]), lays0 = search?.lays ?? REPAIR_LAYS, nAlts = search?.alts ?? REPAIR_ALTS, back = search?.back ?? REPAIR_BACK;
+  const again0: Memo | undefined = own();
+  for (let repairs = 0; repairs < lays0; ) {
     // (the best laying not yet taken apart, its first page over the limit: each sheet from there back is laid in the versions that left another page after it)
-    const cur = states.filter((x) => !x.done && wantsRepair(x.blanks)).sort((a, b) => layCost(a.blanks, a.fill) - layCost(b.blanks, b.fill))[0];
+    const cur = states.filter((x) => !x.done && spotsIn(x.of).length).sort((a, b) => costOf(a.of) - costOf(b.of))[0];
     if (!cur) break;
     cur.done = true;
-    const spots = overOf(cur.blanks), tried = new Set<number>();
-    for (const j of spots) for (let k = j; k >= Math.max(0, j - REPAIR_BACK) && repairs < REPAIR_LAYS; k--) {
+    const spots = spotsIn(cur.of), tried = new Set<number>(), plan = cur.of.plan ?? [];
+    for (const j of spots) for (let k = j; k >= Math.max(0, j - back) && repairs < lays0; k--) {
       // (a sheet is taken once, whichever page over the limit it stands behind)
       if (tried.has(k * 1000 + j)) continue;
       tried.add(k * 1000 + j);
       // (a version that leaves what the kept one left lays the sheets after it alike, so it is tried only on the sheet that is over, and only where its own score differs)
-      const seen = new Set<string>(), kept = cur.plan[k];
+      const seen = new Set<string>(), kept = plan[k];
       const alts = (kept?.alts ?? []).slice().sort((a, b) => a.score - b.score).filter((a) => {
         const key = `${a.left}:${a.score.toFixed(3)}`;
         if (seen.has(key) || (a.left === kept?.left && (k < j || Math.abs(a.score - kept.score) < 1e-6))) return false;
         seen.add(key);
         return true;
-      }).slice(0, REPAIR_ALTS);
+      }).slice(0, nAlts);
       for (const a of alts) {
-        if (repairs++ >= REPAIR_LAYS || !more()) break;
+        if (repairs++ >= lays0 || !more()) break;
         const src = master.cloneNode(true) as HTMLElement;
         if (plain) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
         const again = unitsOf(src), r: LayRule = { twoLine: used.twoLine, fired: 0, score: 0, noise: used.noise, leadHere: used.leadHere };
-        const o4: SheetsOf = { ...o, rule: r, replay: [...cur.plan.slice(0, k).map((x) => x.t), a.t] };
+        const o4: SheetsOf = { ...o, rule: r, replay: [...plan.slice(0, k).map((x) => x.t), a.t], memo: again0 };
         setTitleStep(src, o.box);
         const h = yield* lay(doc, src, again.band, again.units, 2, o4, again.colophon);
-        const sig = `${(o4.blanks ?? []).join()}:${(o4.fill ?? 1).toFixed(2)}`;
-        if (!seenStates.has(sig)) { seenStates.add(sig); states.push({ host: h, plan: o4.plan ?? [], blanks: o4.blanks ?? [], fill: o4.fill ?? 1 }); }
+        const sig = sigOf(o4);
+        if (!seenStates.has(sig)) { seenStates.add(sig); states.push({ host: search ? null : h, of: o4 }); }
       }
     }
   }
-  const cur = states.reduce((a, b) => (layCost(b.blanks, b.fill) < layCost(a.blanks, a.fill) - 1e-9 ? b : a));
-  host = cur.host;
+  if (search) return stand(full, yield* replayed(doc, master, o, search, states.map((x) => x.of), plain), o);
+  const best = states.reduce((a, b) => (costOf(b.of) < costOf(a.of) - 1e-9 ? b : a));
+  return stand(full, best.host!, o);
+}
+
+/** The recorder's pick: the cheapest of its best layings as the app will lay them, each replayed from its own record until every sheet is known (a version tried before can leave
+ *  a figure's width behind, so a replay may differ from the search). */
+function* replayed(doc: Document, master: HTMLElement, o: SheetsOf, search: Search, states: SheetsOf[], flat: boolean): Generator<void, HTMLElement> {
+  let best: { host: HTMLElement; cost: number } | null = null;
+  for (const x of states.slice().sort((a, b) => search.cost(a) - search.cost(b)).slice(0, REPLAY_TOP)) {
+    let recipe = recipeFrom(x.rule!, flat, x.plan ?? []);
+    for (let i = 0; i < 3; i++) {
+      const { host, of } = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, o, recipe);
+      if (of.missed) { recipe = recipeFrom(of.rule!, flat, of.plan ?? []); continue; }
+      const cost = search.cost(of);
+      if (!best || cost < best.cost) { best = { host, cost }; search.found = recipe; }
+      break;
+    }
+  }
+  return best!.host;
+}
+
+/** How many of the recorder's best layings are replayed. */
+const REPLAY_TOP = 12;
+/** A recorded laying, laid in one pass. `of.missed` counts sheets that start anywhere the record does not know (the talk's words have changed): the talk is then searched instead. */
+function* layRecipe(doc: Document, src: HTMLElement, o: SheetsOf, recipe: Recipe): Generator<void, { host: HTMLElement; of: SheetsOf }> {
+  if (recipe.flat) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
+  const { band, units, colophon } = unitsOf(src), of: SheetsOf = { ...o, rule: { ...recipe.rule, fired: 0, score: 0 }, memo: memoOf(recipe) };
+  setTitleStep(src, o.box);
+  o.watch?.laying?.(0, 'first');
+  const host = yield* lay(doc, src, band, units, 2, of, colophon);
+  return { host, of };
+}
+
+/** The laid sheets put into the page. */
+function stand(full: HTMLElement, host: HTMLElement, o: SheetsOf): number {
   full.replaceChildren(host);
   full.classList.add('paged');
   boxVars(full, o.box);
