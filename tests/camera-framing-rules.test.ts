@@ -36,12 +36,12 @@ const ROOM_SCREENS = [
 const estLines = (text: string, px: number, width: number, em: number) => Math.max(1, Math.ceil((text.length * px * em * 1.08) / width));
 const DATA_H = 240;   // (the instrument card's height stands in as 240 px: the estimate ipad-credit-row-heights.test.ts uses)
 type Teach = { title: string; line: string; eq?: unknown };
-/** The words card's height for a slide at a number of pages, by the same conservative character count as ui-fit-estimate.test.ts. */
+/** The words card's height at a number of pages, by ui-fit-estimate.test.ts's character count (a title is never over two lines: title-two-lines.test.ts). */
 function wordsH(s: Teach, vp: (typeof ROOM_SCREENS)[number], pair: boolean, pages: number): number {
   const t = typeFor(vp.w, vp.h), pad = cardPad(vp.w, vp.h), inner = widthOf(vp, pair, 0) - 2 * pad.x - 2, list = sentences(s.line);
   const plain = (m: string) => plainLine(parseLine(m), () => 11.6);
   const chars = Math.max(...Array.from({ length: Math.min(pages, Math.max(list.length, 1)) }, (_, p) => plain(pageOf(list, pages, p).join(' ')).length));
-  return Math.ceil(2 * pad.y + 2 + (pages > 1 ? t.kicker + 10 : 0) + estLines(s.title, t.slideTitle, inner, 0.5) * t.slideTitle * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + estLines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead + 50 + credRow(vp));
+  return Math.ceil(2 * pad.y + 2 + (pages > 1 ? t.kicker + 10 : 0) + Math.min(2, estLines(s.title, t.slideTitle, inner, 0.5)) * t.slideTitle * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + estLines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead + 50 + credRow(vp));
 }
 /** The room the cards leave the figure for one teaching slide on a screen, or null when no estimate fits (the card pages itself further than the estimate counts). */
 export function roomOfSlide(s: Teach, hasData: boolean, vp: (typeof ROOM_SCREENS)[number], dock: boolean, shot?: Shot): { w: number; h: number } | null {
