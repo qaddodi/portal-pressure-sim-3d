@@ -8,6 +8,7 @@ import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { wrapWords } from '../trial/model.ts';
+import { leadEnd } from './lead-end.ts';
 import { keyEntries, planeLayout, planeReading, planeWords, plotHeightOf, shownReading, stepWalk, valOf, type WalkState, type Fp, type PlaneDef, type PlanePoint, type PlaneLayout, type Stop } from './model.ts';
 
 /** What the plane is told. */
@@ -114,7 +115,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
       const w = lk('plane.was', { site });
       shapes.push({ k: 'circle', cx: p.was.x, cy: p.was.y, r: 6, fill: w.fill, pen: { color: w.stroke!, w: w.width! } });
     }
-    if (n?.lead) seg({ x1: p.x, y1: p.y, x2: n.lead[0], y2: n.lead[1] }, lk('plane.lead'));
+    if (n?.lead) { const [x2, y2] = leadEnd(p, n, n.fs ?? fs, lk('plane.pt.name').weight); seg({ x1: p.x, y1: p.y, x2, y2 }, lk('plane.lead')); }
     const d = lk('plane.pt.dot', { site });
     shapes.push({ k: 'circle', cx: p.x, cy: p.y, r: L.pr, fill: d.fill, pen: { color: d.stroke!, w: d.width! } });
     if (n) lines(n.x, n.y, n.lines, lk('plane.pt.name'), n.fs ?? fs, n.anchor);
