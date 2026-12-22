@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Records a talk's tightest printed-notes layout (src/ui/deck/notes-recipes.json): the page maker searches it here for minutes, so the app lays it in one pass (docs/decisions.md, 22 Dec).
-//   node scripts/notes-recipes.mjs <talk ids...> [--lays 90] [--weight 1] [--margin 1] [--alts 12] [--figures <dir>/] [--port 5231] [--out <dir>/]   (then measure with notes-proof; both need a browser), or <ids|all> --own [--figures <dir>/] (the app's own layout and page 1 for the loading sheet, docs/notes-layout-handoff.md)
+//   node scripts/notes-recipes.mjs <talk ids...> [--lays 90] [--weight 1] [--margin 1] [--alts 12] [--figures <dir>/] [--port 5231] [--out <dir>/]   (then measure with notes-proof; both need a browser), or <ids|all> --own [--anew] [--figures <dir>/] (the app's own layout and page 1 for the loading sheet, docs/notes-layout-handoff.md)
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { REPO, startServer } from './notes-proof/server.mjs';
@@ -47,15 +47,16 @@ async function search([id, figs, limit, lays, weight, margin, alts]) {
   return { recipe: s.found, found };
 }
 
-/** In the page: lays the notes of `id` as the app does with no record, with time for `OWN_LAYS` layings (a quick Mac's 15 s), then from the record of that; `same` when both print
+/** In the page: lays the notes of `id` as the app does with no record, with time for each of `OWN_LAYS` layings (15 s on a slow device to a quick Mac), then from the record of that; `same` when both print
  *  the same pages, every column with the same words (`exact`: to the last measure; a figure tried at another size beside it can leave a column a millimetre or so apart). `kept`: the record the talk has (it stands, if the talk is still laid by it). */
-const OWN_LAYS = 8;
-async function ownLayout([id, figs, kept, most]) {
+const OWN_LAYS = [1, 2, 4, 8];
+async function ownLayout([id, figs, kept, OWN_LAYS, limit, anew]) {
   await import('/src/boot/started.ts');
   const { loadDeck } = await import('/src/ui/deck/deck-of.ts'), h = await import('/src/ui/deck/handout.ts'), { recipeFrom } = await import('/src/ui/deck/notes-recipe.ts');
   const { blocksOf } = await import('/src/ui/deck/notes-model.ts'), { BLANK_AIM } = await import('/src/ui/deck/notes-pages.ts'), { bare, talkSig } = await import('/src/ui/deck/figures/first-page.ts');
   const d = await loadDeck(id), html = await h.handoutPage(d, new Map(Object.entries(figs)));
-  const lay = async (as) => {
+  const { sheetHoles } = await import('/src/ui/deck/notes-holes.ts'), { HOLE_MM } = await import('/src/ui/deck/notes-lay-base.ts');
+  const lay = async (as, most = 1) => {
     const f = document.body.appendChild(document.createElement('iframe')); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:2000px;height:1400px;border:0;visibility:hidden';
     const w = f.contentWindow; w.document.open(); w.document.write(html); w.document.close(); await w.document.fonts.ready;
     let k = 0; const t = performance.now();
@@ -63,15 +64,24 @@ async function ownLayout([id, figs, kept, most]) {
     const sheets = [...w.document.querySelectorAll('.sheet')], text = sheets.map((x) => x.outerHTML.replace(/data:image[^"]+/g, '')
       // (one style may be written two ways: "--wide: 558;" and "--wide:558")
       .replace(/style="([^"]*)"/g, (_, c) => `style="${c.replace(/\s*([:;])\s*/g, '$1').replace(/;$/, '')}"`)).join('\n');
-    const out = { ms: Math.round(performance.now() - t), lays: k, pages: sheets.length, text, cols: sheets.map((x) => [...x.querySelectorAll('.col, .plate-band')].map((c) => c.textContent).join('|')).join('\n'), heads: [...sheets[0].querySelectorAll('h2 .hn')].map((x) => Number(/\d+/.exec(x.textContent)?.[0])) };
+    const out = { ms: Math.round(performance.now() - t), lays: k, pages: sheets.length, text, cols: sheets.map((x) => [...x.querySelectorAll('.col, .plate-band')].map((c) => c.textContent).join('|')).join('\n'), holes: sheets.flatMap((x, i) => sheetHoles(x, HOLE_MM, i === sheets.length - 1) ?? []),
+      heads: [...sheets[0].querySelectorAll('h2 .hn')].map((x) => Number(/\d+/.exec(x.textContent)?.[0])) };
     f.remove();
     return out;
   };
-  let recipe = kept, first = kept && await lay({ recipe: kept });
-  if (!kept || first.lays > 1) {
-    const found = {};
-    first = await lay({ recipe: null, chosen: found });
-    recipe = recipeFrom(found.of.rule, found.flat, found.of.plan);
+  // (what the blank gate counts, tests/notes-hole-ceiling.json: holes over the limit first, then the size of the largest, then how many)
+  const costOf = (x) => { const big = Math.max(0, ...x.holes.map((r) => (r.x1 - r.x0) * (r.y1 - r.y0))); return 40 * Math.max(0, x.holes.length - limit.holes) + Math.max(0, big - limit.largestMm2) / 20 + x.holes.length + 8 * x.pages; };
+  const again1 = kept && await lay({ recipe: kept }, 2), stands = again1 && again1.lays === 1;
+  let recipe = kept, first = again1, blanks = null;
+  if (!stands || anew) {
+    let least = stands ? costOf(again1) : Infinity;
+    // (a slow device stops after a laying or two, a quick one after eight: each is a layout the app prints today, and the one with the least blank paper is kept)
+    for (const most of stands ? OWN_LAYS.slice(0, -1) : OWN_LAYS) {
+      const found = {}, x = await lay({ recipe: null, chosen: found }, most), c = costOf(x);
+      console.log(`[recipe] ${id}, ${x.lays} layings: ${x.pages} pages, ${x.holes.length} holes, cost ${c.toFixed(1)}`);
+      if (c < least - 1e-9) { least = c; first = x; recipe = recipeFrom(found.of.rule, found.flat, found.of.plan); blanks = found.of.blanks; }
+      if (x.lays < most) break;
+    }
   }
   // (searched beside others, a version can break a line apart from the same one laid alone: the next sheet is recorded where the pass starts it. `over`: how many pages may pass the blank aim)
   let chosen;
@@ -81,11 +91,13 @@ async function ownLayout([id, figs, kept, most]) {
     recipe = recipeFrom(chosen.of.rule, chosen.flat, chosen.of.plan);
   }
   recipe = { ...recipe, over: chosen.of.blanks.slice(0, -1).filter((b) => b > BLANK_AIM).length };
-  const again = await lay({ recipe }), same = again.cols === first.cols && again.pages === first.pages, exact = again.text === first.text;
+  const again = await lay({ recipe }), one = again.cols === first.cols && again.pages === first.pages,
+    // (or a column of a sheet breaks elsewhere, and no sheet is emptier)
+    same = one || (again.pages === first.pages && !!blanks && chosen.of.blanks.every((b, i) => b <= blanks[i] + 0.001)), exact = again.text === first.text;
   // (a block is numbered by its first slide: "4–5" is block 4)
   const open = new Set(blocksOf(d).filter((b) => again.heads.includes(b.at + 1)).map((b) => b.parts[0].id));
   const page = { words: talkSig(d), pages: again.pages, figs: Object.fromEntries(Object.entries(figs).filter(([k]) => open.has(k.split('#')[0])).map(([k, v]) => [k, bare(v)])) };
-  return { recipe, page, same, exact, searched: !!kept && first.lays === 1, ms: [first.ms, again.ms], lays: first.lays, pages: again.pages };
+  return { recipe, page, same, one, exact, searched: blanks === null, ms: [first.ms, again.ms], lays: first.lays, pages: again.pages };
 }
 
 const srv = await startServer({ port, figureMs: 240000 });
@@ -99,11 +111,11 @@ try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 2, serviceWorkers: 'block' });
     const page = await ctx.newPage();
     let broken = '';
-    page.on('console', (m) => { if (m.text().startsWith('[recipe]')) say(m.text().slice(9)); else if (m.type() === 'error') broken ||= m.text(); });
+    page.on('console', (m) => { if (m.text().startsWith('[recipe]')) say(m.text().slice(9)); else if (/^Invalid hook call|could not be drawn/.test(m.text())) broken ||= m.text(); });
     try {
       await page.goto(`${srv.base}__proof/blank.html`);
       if (own) {
-        const all = JSON.parse(readFileSync(file, 'utf8')), r = await page.evaluate(ownLayout, [id, figs, all.talks[id] ?? null, OWN_LAYS]);
+        const all = JSON.parse(readFileSync(file, 'utf8')), r = await page.evaluate(ownLayout, [id, figs, all.talks[id] ?? null, OWN_LAYS, limits[id] ?? { holes: 1, largestMm2: 2500 }, argv.includes('--anew')]);
         const say2 = `${r.pages} pages; ${r.lays} layings ${r.ms[0]} ms, recorded ${r.ms[1]} ms`;
         // (a chart that failed to draw would leave a layout of a talk without it)
         if (broken) throw new Error(`the page reported: ${broken.slice(0, 200)}`);
@@ -114,7 +126,7 @@ try {
         writeFileSync(file, `${JSON.stringify(now)}\n`);
         mkdirSync(`${REPO}/src/ui/deck/first-pages`, { recursive: true });
         writeFileSync(`${REPO}/src/ui/deck/first-pages/${id}.json`, `${JSON.stringify(r.page)}\n`);
-        say(`${r.searched ? 'kept its record' : 'recorded'}, ${r.exact ? 'the same pages' : 'the same words in every column, a spacing apart'}: ${say2}`);
+        say(`${r.searched ? 'kept its record' : 'recorded'}, ${r.exact ? 'the same pages' : r.one ? 'the same words in every column, a spacing apart' : 'as many pages, each as full, a column breaking elsewhere'}: ${say2}`);
         continue;
       }
       const res = await page.evaluate(search, [id, figs, limits[id] ?? { holes: 1, largestMm2: 2500 }, lays, weight, margin, alts]);
