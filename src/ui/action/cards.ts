@@ -7,6 +7,7 @@ import { EDGES, JUNCTION_HOST_ENDS, partOf, SHUNT_PORTAL, SHUNT_SYSTEMIC, dMinOf
 import { edgeWhy } from '../../engine/hales/portal/explain-ids.js';
 import { PREGNANCY_INFO } from '../../engine/hales/portal/scenario.js';
 import { stentStill } from '../../engine/hales/portal/flow-cuts.js';
+import { asName } from '../../shared/vessel-name.ts';
 import { flowReversed } from '../../scene/lenses/vel-normal.js';
 import { fmt, plateletReading, withUnit } from '../charts/fmt.ts';
 import { TREAT_WORDS } from '../treat/treat.generated.ts';
@@ -213,7 +214,7 @@ function edgeCard(e: Edge): Card {
     if (at >= 0) verbs.splice(at + 1, 0, ir); else verbs.push(ir);
   }
   return {
-    key: `e:${id}`, sel: NORM_EDGE.get(id) ?? { type: 'edge', id }, kicker, title: e.label, why: edgeWhy(id), edge: id, verbs, span, noValue: id === 'TIPS' || id === 'DIPS',
+    key: `e:${id}`, sel: NORM_EDGE.get(id) ?? { type: 'edge', id }, kicker, title: asName(e.label), why: edgeWhy(id), edge: id, verbs, span, noValue: id === 'TIPS' || id === 'DIPS',
     value: (env) => edgeValue(e, env, true),
     status: (env) => {
       if (isArt) return null;

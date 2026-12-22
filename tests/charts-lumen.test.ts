@@ -80,7 +80,7 @@ test('a stent is cut where the slide says (or at its tightest narrowing): the en
   assert.equal(lumenSite(p, 'TIPS', 'proximal'), 'proximal');
   assert.equal(lumenSite(p, 'TIPS', null), 'distal');
   assert.equal(lumenLabel('TIPS', null, 'distal'), 'Distal TIPS');
-  assert.equal(lumenLabel('PV_TRUNK'), 'Portal vein');
+  assert.equal(lumenLabel('PV_TRUNK'), 'Portal Vein');
   assert.equal(lumenLabel('PV_TRUNK', ' Main PV '), 'Main PV');
   assert.equal(stentCut(params({ stenosis: { PV_TRUNK: 0.25 } }), 'PV_TRUNK', 'mid'), 0.25);
   assert.ok(hasStent('TIPS', null) && hasStent('RHV_IVC', ['RHV_IVC']) && !hasStent('PV_TRUNK', []));

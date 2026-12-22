@@ -10,6 +10,7 @@ import { EI, NI, SPAN_HVPG, flowNum } from '../src/ui/action/read.ts';
 import { fmt } from '../src/ui/charts/fmt.ts';
 import { stentedBy, PSG } from '../src/engine/hv-flag.ts';
 import type { Sel } from '../src/ui/action/selection.ts';
+import { asName } from '../src/shared/vessel-name.ts';
 import { frameByIds } from './frame-by-id.ts';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
@@ -77,6 +78,8 @@ for (const e of ARTERY_EDGES) DEPARTED[`edge:${e.id}`] = { ...DEPARTED[`edge:${e
 // 4 Dec 2026 (Mohammad: "sinusoids are sinusoids for pressure"; tests/sinusoids-one-name.test.ts): the two lobes' sinusoids are one card, "Sinusoids". The left-bed card is the right one's now (either
 // bed opens it, as a piece opens its vein), and its flow and resistance are both beds as one: the flows added, the resistances in parallel, worked out below from the recorded frame.
 for (const c of fx.cards) if (c.sel?.type === 'edge' && (c.sel.id === 'SIN_RR' || c.sel.id === 'SIN_LL')) c.title = 'Sinusoids';
+// (21 Dec 2026, Mohammad: on the vein card each word of the vessel's name takes a capital, "Portal Vein")
+for (const c of fx.cards) if (c.sel?.type === 'edge') c.title = asName(c.title);
 fx.cards = fx.cards.filter((c: J) => !(c.sel?.type === 'edge' && c.sel.id === 'SIN_LL'));
 for (const sets of Object.values<J>(fx.sets)) delete sets['edge:SIN_LL'];
 const keyOf = (s: Sel) => `${s.type}:${(s as J).id ?? (s as J).part ?? (s as J).zone}`;

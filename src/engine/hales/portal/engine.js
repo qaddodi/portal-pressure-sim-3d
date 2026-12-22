@@ -1613,7 +1613,7 @@ export class Engine {
     const sources = (!this.quiet && !this.courseHeld) || this._runInfusions;
     // Bleeding sink
     let gb = 0, bi = -1;
-    if (this.bleed.active && !this.quiet && !this.courseHeld) {
+    if (this.bleed.active && !this.quiet) {
       bi = this.ni[this.bleed.site];
       if (P[bi] - this.ext[bi] > 0) gb = this.bleed.G;
     }
@@ -1771,13 +1771,16 @@ export class Engine {
     if (ej >= 0) { net[AO] += ej; this.lvStep(qh, ej, dt); } else net[AO] += qh;
     let qb = 0;
     if (gb > 0) { qb = Math.max(0, gb * (Pn[bi] - this.ext[bi])); net[bi] -= qb; }
-    // A display run-in can estimate the current bleeding rate without taking
-    // another 40 seconds of blood from the patient or progressing the clot.
-    this.Qbleed = qb; src.qb = qb;
-    if (this.courseHeld && this.bleed.active && !this.quiet) {
-      const site = this.ni[this.bleed.site];
-      this.Qbleed = Math.max(0, this.bleed.G * (Pn[site] - this.ext[site]));
+    this.Qbleed = qb;
+    // A run-in or a replay (courseHeld) shows the patient bleeding and takes no blood: the tear drains, and what leaves goes back to every vessel by its
+    // share of the compliance, where a falling blood volume would have come from. (Sealed, the varix read 1 to 3 mmHg above the live model: test/slide-time.mjs, rule 6.)
+    if (qb > 0 && this.courseHeld) {
+      let c = 0;
+      for (let i = 0; i < N; i++) c += this.Cn[i];
+      for (let i = 0; i < N; i++) net[i] += qb * this.Cn[i] / c;
+      qb = 0;
     }
+    src.qb = qb;
     net[this.ni.UPPV] += src.inf;
 
     for (let i = 0; i < N; i++) {
