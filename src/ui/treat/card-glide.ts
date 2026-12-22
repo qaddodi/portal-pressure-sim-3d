@@ -11,10 +11,6 @@
 // and what goes out is not cut before the plate has left it; `free` names a scroller of the sheet (its body, which clips at the sheet's new foot) that lets what
 // rides and what is uncut show past its edge for as long as the glide runs (.glide-free, app-08-cards.css).
 
-const D_SMALL = 240, D_SURFACE = 420, EASE_ARRIVE = 'cubic-bezier(.2, .8, .2, 1)';   // (ease.js)
-
-const LOOSE = new WeakMap<Element, object>();   // (a scroller let out by a glide: which glide)
-
 /** The keyframes for a card going from h0 to h1 px tall: the plate's scale, and on a card standing on its foot, the words' ride. */
 export function glideFrames(h0: number, h1: number, foot: boolean): { origin: string; plate: Keyframe[]; words: Keyframe[] | null } {
   const k = h0 / h1, d = h1 - h0;
@@ -34,24 +30,3 @@ export function rideFrames(h0: number, h1: number): Keyframe[] {
   return [{ transform: `translateY(${(h0 - h1).toFixed(1)}px)` }, { transform: 'none' }];
 }
 
-/** glideCard(el, h0, h1, { foot, ride, cut }): the card el, just laid out at h1 px after h0, seen to glide there. Returns its animations (none for a change under 1 px). */
-type Part = HTMLElement | null | undefined;
-export interface GlideOpts { foot?: boolean; prior?: Animation[]; ride?: Part[]; cut?: Part[]; free?: Part[] }
-export function glideCard(el: HTMLElement, h0: number, h1: number, { foot = false, prior = [], ride = [], cut = [], free = [] }: GlideOpts = {}): Animation[] {
-  for (const a of prior) a.cancel?.();
-  if (!(h0 > 0) || !(h1 > 0) || Math.abs(h1 - h0) < 1) return [];
-  const plate = el.querySelector<HTMLElement>(':scope > .sheet-plate');
-  const f = glideFrames(h0, h1, foot), o = { duration: D_SURFACE, easing: EASE_ARRIVE }, out: Animation[] = [];
-  if (plate?.animate) { plate.style.transformOrigin = f.origin; out.push(plate.animate(f.plate, o)); }   // (a write on the change, never in a frame)
-  if (f.words) for (const c of el.children) if (c !== plate && c.animate) out.push(c.animate(f.words, o));
-  for (const c of ride) if (c?.animate) out.push(c.animate(rideFrames(h0, h1), o));
-  for (const c of cut) if (c?.animate) out.push(c.animate(cutFrames(h0, h1), o));
-  const loose = free.filter((c): c is HTMLElement => !!c?.classList);
-  if (loose.length && out.length) {
-    const mine = {};
-    for (const c of loose) { c.classList.add('glide-free'); LOOSE.set(c, mine); }
-    const done = () => { for (const c of loose) if (LOOSE.get(c) === mine) { LOOSE.delete(c); c.classList.remove('glide-free'); } };   // (a newer glide that cancelled these keeps the class to its own end)
-    Promise.all(out.map((a) => a.finished)).then(done, done);
-  }
-  return out;
-}

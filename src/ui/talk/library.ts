@@ -9,7 +9,7 @@ import { NO_ROOM, dec, enc, exportName, newId, readMine, writeMine, type Script,
 import { askText, confirmDialog, showLink } from '../deck/dialogs.ts';
 import { parseDeckSource, checkDeck } from '../deck/kit/deck-source.js';
 import { W } from '../deck/words.ts';
-import { knownTalk, loadDeck } from '../deck/deck-of.ts';
+import { knownTalk } from '../deck/deck-of.ts';
 import { startTalk, talkMissing } from '../shell/talk.ts';
 import { openPresenterView, canPresenterView } from '../deck/presenter-link.ts';
 import { download } from '../deck/download.ts';

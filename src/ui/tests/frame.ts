@@ -1,6 +1,6 @@
 // The model's newest frame for a pane: read outside React (`latest.frame`), with a hook that re-renders a pane when a new frame lands (the engine's frame counter), never
 // more often than the model sends one. The metrics are the engine's own (computeMetrics); typed loosely here because the instruments read many fields.
-import { useEngine, latest, shownParams } from '../../engine/index.ts';
+import { shownParams } from '../../engine/index.ts';
 import type { EngineFrame } from '../../engine/index.ts';
 import { withStopReads } from '../case/stop-read.ts';
 
@@ -10,8 +10,3 @@ export const metricsOf = (f: EngineFrame | null): M => withStopReads(f?.metrics 
 /** the patient's parameters, or null before the first patient is loaded */
 export const paramsNow = (): any => shownParams();
 
-/** The newest frame, and a re-render whenever the model sends another one. */
-export function useFrame(): EngineFrame | null {
-  useEngine((s) => s.frames);
-  return latest.frame;
-}

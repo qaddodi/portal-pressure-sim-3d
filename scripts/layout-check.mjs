@@ -4,7 +4,7 @@
 // self-test at speed 20 and prints only the layout findings. Timing findings (frame rates, stalls, fades) are not valid without a GPU and are left out, and said so.
 // Full GPU runs stay for how the figure looks (colour, shape, shaders). The owner's rule 20 still applies: a headless run needs his OK, each time, unless he has said otherwise.
 //
-//   npm run layout-check [-- --sizes iphone,ipad,mac] [--depth quick|full] [--speed 20] [--json] [--print]
+//   npm run layout-check [-- --sizes iphone,ipad,mac] [--depth quick|full] [--speed 20] [--json] [--print] [--words-top] [--safe 62,0,34,0] [--screen 440x736] [--query k=v] [--out f.json]
 //
 // Exit 0: no layout finding. Exit 1: findings (listed). Exit 2: the run itself failed (no browser, page error).
 import { createRequire } from 'node:module';
@@ -22,7 +22,7 @@ export const DEFAULT_SIZES = ['iphone', 'ipad', 'mac'];
 
 /** The command line as plain choices. Pure (tests/layout-check.test.ts). */
 export function parseArgs(argv) {
-  const o = { sizes: DEFAULT_SIZES, depth: 'quick', speed: 20, json: false, print: false, capMs: 600000 };
+  const o = { sizes: DEFAULT_SIZES, depth: 'quick', speed: 20, json: false, print: false, capMs: 600000, wordsTop: false, safe: null, screen: null, query: '' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--sizes') o.sizes = String(argv[++i] ?? '').split(',').filter(Boolean);
@@ -32,8 +32,22 @@ export function parseArgs(argv) {
     else if (a === '--json') o.json = true;
     else if (a === '--print') o.print = true;
     else if (a === '--cards') o.cards = argv[++i];
+    else if (a === '--out') o.out = argv[++i];
+    else if (a === '--words-top') o.wordsTop = true;
+    else if (a === '--query') o.query = String(argv[++i] ?? '');
+    else if (a === '--safe') {
+      const n = String(argv[++i] ?? '').split(',').map(Number);
+      if (n.length !== 4 || n.some((v) => !(v >= 0))) throw new Error('--safe takes top,right,bottom,left');
+      o.safe = { top: n[0], right: n[1], bottom: n[2], left: n[3] };
+    } else if (a === '--screen') {
+      const m = /^(\d+)x(\d+)$/.exec(String(argv[++i] ?? ''));
+      if (!m) throw new Error('--screen takes WIDTHxHEIGHT');
+      o.screen = { w: Number(m[1]), h: Number(m[2]) };
+    }
   }
-  const bad = o.sizes.filter((s) => !DEVICES.some((d) => d.id === s));
+  // (a window size of its own stands for the one size walked: a phone's when it is narrow)
+  if (o.screen) o.sizes = [`${o.screen.w}x${o.screen.h}`];
+  const bad = o.screen ? [] : o.sizes.filter((s) => !DEVICES.some((d) => d.id === s));
   if (bad.length) throw new Error(`unknown size: ${bad.join(', ')} (known: ${DEVICES.map((d) => d.id).join(', ')})`);
   return o;
 }
@@ -51,7 +65,10 @@ export function layoutFindings(data) {
 }
 
 /** The address one size opens. Pure. */
-export const addressOf = (base, o) => `${base}/?layout&audit=here&speed=${o.speed}&depth=${o.depth}`;
+export const addressOf = (base, o) => `${base}/?layout&audit=here&speed=${o.speed}&depth=${o.depth}${o.query ? `&${o.query}` : ''}`;
+
+/** The screen one size walks: a listed device, or the `--screen` window. Pure. */
+export const screenOf = (id, o) => (o.screen ? { ...o.screen, touch: o.screen.w < 1100 } : DEVICES.find((x) => x.id === id));
 
 const say = (m) => console.log(`[layout-check ${new Date().toISOString().slice(11, 19)}] ${m}`);
 
@@ -63,7 +80,8 @@ async function main() {
   try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { console.error('layout-check: playwright is not installed here (the cloud container has it; on a Mac: npm i -g playwright)'); return 2; }
   const { createServer } = await import(pathToFileURL(resolve(ROOT, 'node_modules/vite/dist/node/index.js')).href);
   const t0 = Date.now();
-  const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
+  // (no file watching: an edit made while a run walks would reload the page and lose the run)
+  const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, host: '127.0.0.1', watch: null, hmr: false } });
   await server.listen(); say('dev server up');
   const base = `http://127.0.0.1:${server.httpServer.address().port}`;
   const browser = await chromium.launch({ args: ['--disable-gpu', '--disable-webgl', '--disable-webgl2'] });
@@ -71,9 +89,12 @@ async function main() {
   let all = [], failed = false;
   try {
     for (const id of o.sizes) {
-      const d = DEVICES.find((x) => x.id === id);
+      const d = screenOf(id, o);
       const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: 1, hasTouch: d.touch, isMobile: false });
       const page = await ctx.newPage();
+      if (o.safe) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: o.safe });
+      // (the key an app at the server's root keeps its settings under: state/settings.ts)
+      if (o.wordsTop) await page.addInitScript(() => localStorage.setItem('pps3d.settings.v1', JSON.stringify({ wordsTop: true })));
       const errors = [];
       page.on('pageerror', (e) => errors.push(String(e.message ?? e)));
       const s0 = Date.now(), lines = [], open = new Set();
@@ -108,6 +129,8 @@ async function main() {
       if (o.cards) (await import('node:fs')).writeFileSync(o.cards, JSON.stringify((part?.rows ?? []).map((r) => ({ group: r.group, label: r.label, cards: r.cardH ?? [] }))));
       const found = layoutFindings(part).map((f) => ({ size: id, ...f }));
       all = all.concat(found);
+      if (o.out) (await import('node:fs')).writeFileSync(o.out, JSON.stringify({ size: id, screen: d, wordsTop: o.wordsTop, safe: o.safe, findings: found,
+        rows: (part?.rows ?? []).map((r) => ({ group: r.group, id: r.id, label: r.label, names: r.names ?? [], cards: r.cardH ?? [] })) }));
       if (errors.length) { failed = true; console.error(`${id}: page errors: ${errors.slice(0, 3).join(' | ')}`); }
       console.log(`${id} ${d.w}x${d.h}: ${part?.rows?.length ?? 0} steps, ${found.length} layout finding(s), ${((Date.now() - s0) / 1000).toFixed(1)} s`);
       await ctx.close();

@@ -31,7 +31,7 @@ export interface FlowOut { frame: Frame; G: Geo }
 export const inkOf = (c: ChartCtx, name: string): Rgba => (c.pal.has(`${name}-ink`) ? c.pal.tok(`${name}-ink`) : c.pal.tok(name));
 
 export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
-  const { pal } = c, f = c.type.sm, w = Math.max(160, c.w), { ser, clock, keys } = spec, rx = spec.rx ?? [];
+  const f = c.type.sm, w = Math.max(160, c.w), { ser, clock, keys } = spec, rx = spec.rx ?? [];
   const H = { host: 'flowtime' };
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
   const ax = ser.ax, bandEm = rx.length ? 1.4 + 0.32 * rx.length : 0, h = Math.round(paperAsk(spec.height ?? flowTimeFit(w, f, keys, bandEm, spec.room, spec.cap, ser.pScale.ticks.length), c));

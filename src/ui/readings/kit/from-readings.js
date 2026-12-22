@@ -196,7 +196,7 @@ export function createFromReadings(ctx) {
   const remote = createInverseRemote(ctx.makeWorker);
   /** @type {ReturnType<typeof setTimeout> | 0} */
   let askT = 0;
-  let body = null, el = null, offRemote = null, lastSig = '';
+  let body = null, el = null, offRemote = null;
 
   const chipState = (res, f) => (!res.ready && (f.status === 'best' || f.status === 'tie') ? 'possible' : f.status);
 
@@ -531,7 +531,7 @@ export function createFromReadings(ctx) {
   }
   function startCase(c, guess) {
     state.raw = { ...c.readings }; state.caseId = c.id; state.guess = new Set(); state.guessed = false; state.open = new Set(); state.edit = false; state.back = null; state.step = 0;
-    clearTimeout(askT); remote.set(entered()); lastSig = '';
+    clearTimeout(askT); remote.set(entered());
     state.view = guess ? 'guess' : 'results';
     show();
   }
@@ -539,7 +539,7 @@ export function createFromReadings(ctx) {
   function guessView() {
     const res = remote.peek(entered()), have = Object.keys(res.readings);
     const picks = ['none', ...LESION_IDS], word = (id) => (id === 'none' ? 'No lesion' : LESION[id].short);
-    const reveal = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => { state.guessed = true; state.view = 'results'; lastSig = ''; show(); } }, 'Show what the search finds');
+    const reveal = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => { state.guessed = true; state.view = 'results'; show(); } }, 'Show what the search finds');
     const revealBtn = /** @type {HTMLButtonElement} */ (reveal);
     revealBtn.disabled = !state.guess.size;
     const pills = h('div', { class: 'fr-pick', role: 'group', 'aria-label': 'Lesions you think explain these readings' }, picks.map((id) => {
@@ -587,12 +587,12 @@ export function createFromReadings(ctx) {
   }
   function startOver() { state.openTouched = false; state.caseId = null; state.guess = new Set(); state.guessed = false; state.raw = {}; state.step = 0; state.view = 'steps'; state.edit = false; state.back = null; state.open = new Set(); remote.set({}); show(); }
   function go(d) {
-    if (state.view === 'review') { if (d > 0) { clearTimeout(askT); remote.set(entered()); state.view = 'results'; lastSig = ''; show(); } return; }
+    if (state.view === 'review') { if (d > 0) { clearTimeout(askT); remote.set(entered()); state.view = 'results'; show(); } return; }
     const to = state.step + d;
     if (state.edit || to >= STEPS.length) {
       const toResults = state.edit && state.back === 'results';
       state.edit = false; state.back = null; state.view = toResults ? 'results' : 'review';
-      if (toResults) { clearTimeout(askT); remote.set(entered()); lastSig = ''; }
+      if (toResults) { clearTimeout(askT); remote.set(entered()); }
       show(); return;
     }
     if (to < 0) return;

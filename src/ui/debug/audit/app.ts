@@ -19,11 +19,14 @@ import { srOnlyMemo } from '../sr-only.ts';
 import { startLedger } from './ledger.ts';
 import { grewFindings, clearGrew } from '../../cards/box-lock.ts';
 import { inkBox } from './ink-box.ts';
+import { readPicture, readLabels } from './figure-read.ts';
+import { readSceneClaims } from './figure-scene.ts';
+import { faultText, type Fault } from './figure-faults.ts';
 import { BARS, CARD_CREDIT } from './collide.ts';
 import { readBox } from '../../layout-snap.ts';
 import { newLife, stepLife, clearLife, lifeFindings, type CardRead } from '../../cards/card-life.ts';
 import type { Step, Reads } from './run.ts';
-import type { Box, LayoutRead } from './judge.ts';
+import type { Box, LayoutRead, AuditFinding } from './judge.ts';
 import type { ConsoleLine, Coverage, RowGpu } from './report.ts';
 import { renderStats } from '../../../clock/render-stats.ts';
 import { cel } from '../../../scene/api.ts';
@@ -304,12 +307,21 @@ export function startTaps(win: Window = window, speed = 1): Tap {
       return {
         stalls: stalls.slice(), gpu,
         samples: rec.samples().filter((s) => s.t >= t0).map((s) => ({ ...s, t: s.t - t0 })), gaps: gaps.slice(), work: { p95: st.p95 / speed, max: st.max / speed },
-        layout: safe(() => readLayout(win.document, win)), problems: safe(() => problems()) ?? [], console: lines.slice(markLine), hidden: hiddenSince || win.document.hidden,
-        scan: safe(() => scanPage(win.document, win)), anims: led.anims, generic: [...led.findings, ...grewFindings(), ...lifeFindings(life)],
+        layout: safe(() => readLayout(win.document, win)), ...figureReads(win), problems: safe(() => problems()) ?? [], console: lines.slice(markLine), hidden: hiddenSince || win.document.hidden,
+        scan: safe(() => scanPage(win.document, win)), anims: led.anims,
+        generic: [...led.findings, ...grewFindings(), ...lifeFindings(life)],
       };
     },
     stop() { clock.cancel(timer); ledger.stop(); off(); cons.error = orig.error; cons.warn = orig.warn; win.removeEventListener('error', onErr); win.removeEventListener('unhandledrejection', onRej); win.document.removeEventListener('visibilitychange', onVis); void mark; },
   };
 }
 const safe = <T,>(f: () => T): T | null => { try { return f(); } catch { return null; } };
+
+/** The figure's own faults (names cut, covered or piled up, a stent the patient has not, one number said two ways) and the names it shows, so two runs can be compared for a name gone missing. */
+function figureReads(win: Window): { faults: AuditFinding[]; names: string[] } {
+  const pic = safe(() => readPicture(win.document, win, readSceneClaims));
+  const shown = safe(() => readLabels(win.document).filter((l) => l.alpha >= 0.5).map((l) => l.text)) ?? [];
+  const faults = (pic?.faults ?? []).map((f: Fault): AuditFinding => ({ kind: `figure-${f.check}`, sev: 'warn', what: faultText(f), where: 'the figure' }));
+  return { faults, names: [...new Set(shown)].sort() };
+}
 export { sleep };

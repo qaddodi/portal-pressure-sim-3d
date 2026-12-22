@@ -111,4 +111,9 @@ test('a travelling scope writes its shaft once: it lies on its way, so going in 
     const r = go(a);
     assert.ok(r.writes <= 1, `${a.mode} ${a.site ?? a.station ?? ''}: the shaft was written ${r.writes} times, at most once for a new way`);
   }
+  // (made ahead by the quiet background, probes/layer.ts prepareJobs, the scope's first frame writes none)
+  const ahead: any = new EndoScope(createShared()), ver = () => ahead.shaft.geometry.getAttribute('position').version as number;
+  ahead.layShaft(); const v = ver();
+  ahead.update(DT, true, 'scope', 'pv', undefined, undefined, null, DT, false, 'eso', false);
+  assert.ok(ahead.d > 0.5 && ver() === v, 'a shaft made ahead is not written again in the scope\'s first frame');
 });

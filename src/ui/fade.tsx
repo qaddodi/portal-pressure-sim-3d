@@ -6,7 +6,7 @@ import './fade.css';
 
 import { fadeAttrs, type FadeAxis, type FadeAttrs } from './fade-dom.ts';
 
-export { fadeAttrs, fadeAway, type FadeAxis, type FadeAttrs } from './fade-dom.ts';
+export { fadeAttrs, fadeAway } from './fade-dom.ts';
 /** The last value that was there: what a `<Fade>` keeps showing while it fades out after its value has gone (a mount written `{v && <X v={v} />}` would vanish in one frame). */
 export function useLast<T>(v: T | null | undefined): T | null {
   const r = useRef<T | null>(null);

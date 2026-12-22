@@ -6,7 +6,7 @@
 //   - what is played is the rail in ink and the playhead, a layer over the rail moved by a transform (CaseBar.tsx), so the days running never rebuild this frame.
 // The readings and the medicines stay History's (its strip and its cards). Pure: the story's data in, a frame out.
 import { measure } from '../charts/measure.ts';
-import { pen, type Frame, type Shape } from '../charts/scene.ts';
+import { type Frame, type Shape } from '../charts/scene.ts';
 import type { ChartCtx } from '../charts/Chart.tsx';
 import { toneTok, type Chapter, type Tone } from '../timeline/story.ts';
 import { stripAxis } from '../timeline/strip.ts';

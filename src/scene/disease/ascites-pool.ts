@@ -23,12 +23,8 @@ export const SURFACE_SHARE = 0.55, DEEP_AT = 28, MENISCUS = 0.45, MENISCUS_FALL 
 export const ROW_DEPTHS = [0, 2, 4.5, 8, 16, DEEP_AT] as const;
 /** One more row than the depths: the last lies on the cavity's floor (the wall's lowest y in that column), so the pool is a basin from its surface down to the floor, not a band 28 units thick. */
 export const POOL_ROWS = ROW_DEPTHS.length + 1;
-const ROWS = POOL_ROWS;
 const X0 = 296, X1 = 1128, STEP = 8;
-/** The pool's columns start at x = POOL_X0 (figure units) and are POOL_STEP apart. */
-const POOL_X0 = X0, POOL_STEP = STEP;
 export const POOL_COLS = Math.floor((X1 - X0) / STEP) + 1;
-const COLS = POOL_COLS;
 
 /** The cavity's outline as a polygon in figure units: anatomy.js writes it as M, L and C commands. */
 export function outlinePolygon(d: string): [number, number][] {
@@ -82,7 +78,6 @@ export function fluidTone(ink: readonly [number, number, number], a: number, d: 
   return [ink[0] + (1 - ink[0]) * k, ink[1] + (1 - ink[1]) * k, ink[2] + (1 - ink[2]) * k, Math.min(1, a * (SURFACE_SHARE + (1 - SURFACE_SHARE) * ramp))];
 }
 export const hexTo01 = (hex: string): [number, number, number] => { const n = parseInt(hex.slice(1), 16); return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255, (n & 255) / 255]; };
-
 
 // ---- Living fluid: the numbers, once (the shader below is written from them, and `poolLift` is the same sum in JS for the tests) ----
 // SIZES ARE SCREEN PIXELS, not figure units (the 3D pool's first pass set them in figure units and nothing read on an iPhone: the figure is about 0.6 CSS px per unit there, so a 2-unit

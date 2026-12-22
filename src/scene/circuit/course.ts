@@ -5,7 +5,6 @@
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { MAPPED, type NetVessel } from '../vessels/network.ts';
 import { vesselPoints } from '../anatomy/vessels.ts';
-import { VB_CIRC } from './data.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { MAP_K, mapToScene, sceneToMap } from './map.ts';
 import { courseOf, cumulative, resample } from './paths.ts';

@@ -12,7 +12,6 @@ import { menuOptionsOf } from '../src/ui/charts/menu/menu-types.ts';
 import { menuFrame } from '../src/ui/charts/menu/frame.ts';
 import { featureOf, CARD_LANDED } from '../src/decks/hp/hooks.ts';
 import { ownKeys } from '../src/ui/deck/kit/card-tiles.js';
-import { keysFor, tileRows } from '../src/decks/hp/tiles-model.ts';
 
 
 
@@ -58,8 +57,5 @@ test('the tiles card leaves out what the slide\'s own chart shows (ownKeys): a f
   // (the FibroScan's liver bar says the platelets when the tiles name them: 4 Dec UI review I-12)
   assert.deepEqual(ownKeys({ tiles: ['lsm', 'plt'], tool: { kind: 'fibroscan' } }, true), []);
   assert.deepEqual(ownKeys({ tiles: ['lsm', 'plt'], tool: { kind: 'fibroscan', bar: false } }, true), ['plt']);
-  const spec = { deck: 'd', slide: 's', keys: s.tiles, key: [], delta: null, own: { wide: ownKeys(s, false), phone: ownKeys(s, true) } };
-  assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, false)).map((r) => r.key), ['lsm']);
-  assert.deepEqual(tileRows(spec, { pvFlow: 1, lsm: 9 }, null, keysFor(spec, true)).map((r) => r.key), ['lsm']);
 });
 

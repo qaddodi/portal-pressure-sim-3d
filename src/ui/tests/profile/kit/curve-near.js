@@ -75,12 +75,6 @@ function flattenInto(pts, xs, ys) {
   }
   FLAT.n = n; FLAT.err = err;
 }
-export function flatten(pts) {
-  const xs = [], ys = [];
-  flattenInto(pts, xs, ys);
-  xs.length = ys.length = FLAT.n;
-  return { xs, ys, err: FLAT.err };
-}
 
 // How far the browser's own stroke may stray from the ideal one (every point within half the line width of the curve),
 // with room to spare: its curve flattening is a fraction of a device pixel.

@@ -19,7 +19,7 @@ import { VesselData, latest } from '../engine/index.ts';
 import { useEngine } from '../engine/store.ts';
 import { lookGlide } from '../looks/glide.ts';
 import { bootBeat, compileDone, figureDrawn, rendererFailed, setRevealHooks, splashHeld, watchStall } from '../boot/ready.ts';
-import { easeArrive } from '../clock/tween.ts';
+import { coverPlace } from './camera/cover-place.ts';
 import { watchContext } from './context-loss.ts';
 import { setGlLoss } from '../clock/gl-loss.ts';
 import { firstDraw, spanAsync } from '../boot/spans.ts';
@@ -162,11 +162,12 @@ function SceneBridge() {
     return () => { alive = false; };
   }, [gl]);
 
-  // The boot reveal (boot/ready.ts, splash plan A2): the camera a little closer than rest under the cover, then the rig's own glide home as the cover lifts (crisp at full resolution, the labels following by projection).
+  // The hand-over from the loading cover (boot/ready.ts): where the figure stands, for the cover's picture to glide onto.
   useEffect(() => {
-    setRevealHooks({ prime: (zoom) => cel.primeReveal(zoom), play: (ms) => { cel.playReveal(clock.now(), ms, easeArrive); clock.invalidate('boot-reveal'); } });
+    // lint-ok layout-read: once, at the lift, on a canvas that has drawn
+    setRevealHooks({ place: () => (cel.figureView === 'body' && cel.rig.placed ? coverPlace(cel.rig, gl.domElement.getBoundingClientRect()) : null) });
     return () => setRevealHooks(null);
-  }, []);
+  }, [gl]);
 
   // Copy / Save figure (ui/shell/figure-image-dom.ts): the stage drawn once at `want` times its CSS size, in this task (the canvas is read before anything else can clear it), then put back at the pixel
   // ratio it rests at and drawn again in the same task, so the screen never shows the other size. The size is kept inside what the device can draw (figure-image.ts pictureScale).
@@ -176,7 +177,7 @@ function SceneBridge() {
       const el = gl.domElement, r = el.getBoundingClientRect();
       if (r.width <= 0 || !cel.rig.placed) return null;
       // (a batch that keeps its size: the resting ratio is read once, at its first shot, and the ratio is set only when the picture's differs)
-      const rest = heldRest ?? gl.getPixelRatio(), s = pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
+      const rest = heldRest ?? gl.getPixelRatio(), s = o?.asIs ? rest : pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
       let out: HTMLCanvasElement, ms: { draw: number; readback: number } | undefined;
       try {
         if (o?.keepSize) heldRest = rest;
@@ -188,8 +189,8 @@ function SceneBridge() {
         out = copyOfCanvas(el);
         if (o?.timed) ms = { draw: t1 - t0, readback: clock.nowReal() - t1 };
       } finally {
-        if (!o?.keepSize) { gl.setPixelRatio(rest); heldRest = null; if (o?.restore !== false) cel.render(gl); }
-        clock.invalidate('figure-shot');
+        if (!o?.keepSize && !o?.asIs) { gl.setPixelRatio(rest); heldRest = null; if (o?.restore !== false) cel.render(gl); }
+        if (!o?.asIs) clock.invalidate('figure-shot');
       }
       return { canvas: out, css: { x: r.left, y: r.top, w: r.width, h: r.height }, ...(ms ? { ms } : {}) };
     });

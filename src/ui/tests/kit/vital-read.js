@@ -41,10 +41,6 @@ export const VITALS = [
   { id: 'hb', k: 'Hb', title: 'Hemoglobin', why: 'hb', v: (m) => m.blood.hb, to: (m) => m.blood.hbSettled, d: 1, u: 'g/dL', cut: TRANSFUSE.lo, low: true, hys: 0.2 },
 ];
 
-// Where a vital is heading (its `to`), or null while it is there already: shown from TO_SHOW apart, kept until TO_HIDE, so a reading
-// settling onto it does not flicker the arrow on and off.
-const TO_SHOW = 0.3, TO_HIDE = 0.15;
-
 /** The blood pressure as it is written at the bedside: systolic/diastolic (mean), "120/80 (93)". Where the other two are unknown the mean is the
  *  only number, and it is named as what it is, "MAP 93": a bare number under the name "blood pressure" would read as a systolic. */
 export function bpText(sbp, dbp, map) {

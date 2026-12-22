@@ -24,7 +24,6 @@ const ci = (w: string) => w.replace(/^([a-z])/, (c) => `[${c}${c.toUpperCase()}]
 // Node ids name their target too ([portal vein](CONF) is [portal vein](pv)): presenter-words.js, after TARGETS.
 const TARGET: Record<string, { tone: string; organ?: string; words?: string }> = { ...TARGETS_FIG };
 for (const t of Object.values(TARGETS_FIG)) if (t.node && !TARGET[t.node]) TARGET[t.node] = t;
-export const targetOf = (k: string) => TARGET[k] ?? null;
 
 /** A station's colour token as a CSS value. */
 export const toneVar = (t: string): string => (t === 'accent' ? 'var(--accent)' : t.startsWith('--') ? `var(${t})` : `var(--tr-${t})`);

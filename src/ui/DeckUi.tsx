@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { mark } from '../clock/blocks.ts';
 import './styles/index.css';   // the app's base stylesheets (src/ui/styles); the shell imports the same file, loaded once
 import './deck-ui.css';
@@ -21,6 +21,7 @@ import { ScopeLens } from './scope/ScopeLens.tsx';
 import { linkModel } from './talk/deck-model.ts';
 import { linkStates } from '../decks/hp/link.ts';
 import { JumpList, BlackScreen } from './deck/JumpList.tsx';
+import { RemoteJoin } from './deck/remote/remote-join.tsx';
 import { noteResume } from './deck/resume.ts';
 import { HV_VALID_KEY } from './cuts.ts';
 import { landOn } from './deck/deck-of.ts';
@@ -110,6 +111,7 @@ export function DeckUi() {
       {deck && hasStops && <PresenterBar />}
       {deck && hasStops && <CardBoundary resetKey={`${deck.id}:${stopKey}`}><CardLayer deck={deck} /></CardBoundary>}
       {deck && hasStops && <JumpList />}
+      {deck && hasStops && <RemoteJoin />}
       {deck && <BlackScreen />}
     </div>
   );

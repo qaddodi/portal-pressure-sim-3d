@@ -24,21 +24,10 @@
 // first third in one step. After them the move is on the wall clock for good. createStepClock and createReversible apply the rule; an
 // ease timed from a start time (t0) that is not one of these has no cap and is the plain wall clock. simTime (200 ms) and the blood's
 // clock (100 ms) are the model's own clocks, not moves, and keep their caps.
-import { STEP_MAX, STALL_MAX } from './glide-clock.js';
-import { D_FLIP, D_SMALL, D_SURFACE, CAM_MS_MIN, settleAt } from './ease.js';
 export {
-  D_FLIP, D_SMALL, D_SURFACE, EASE_ARRIVE, EASE_MOVE, EASE_IN, RISE_PX, CAM_MS_MIN, CAM_MS_MAX, LOBULE_MS_MAX,
-  easeMove, easeArrive, easeIn, easeOut3, cubicBezier, cssCurve, camMs, lobuleMs, settleAt,
+  D_FLIP, D_SMALL, D_SURFACE, EASE_ARRIVE, EASE_MOVE, EASE_IN, easeMove, easeArrive, easeOut3, cssCurve,
 } from './ease.js';
 
-// ── The GPU's durations and curves (item 18 of the same recommendations) ───────────────────────────────────────────────────────────────────
-// The CSS side has three durations (tokens.css); the GPU side takes the same three (D_FLIP, D_SMALL, D_SURFACE above) and the camera's range
-// (CAM_MS_MIN to CAM_MS_MAX, LOBULE_MS_MAX for the lobule's long dives), and these named exceptions, each a move that keeps its own pace for
-// a reason. tests/motion-scale.test.js: a *_MS or *_DUR constant in a file that imports frameFor comes from here (or from ease.js) or carries
-// the marker `motion-scale: own pace` (a move that teaches, or was decided) or `motion-scale: not a move` (a wait, a budget, a poll: a time that
-// is not the length of anything drawn); a hand-written t * t * (3 - 2 * t) against a clock is smooth01 below, or easeMove when the thing travels.
-/** The change between Anatomy and Circuit, ms (decided: 1.3 s, 6 Nov 2026). view-xf.js VIEW_CHANGE_S is this in seconds. */
-export const VIEW_CHANGE_MS = 1300;   // motion-scale: own pace (decided: 1.3 s)
 /** The dive into the lobule, ms. */
 export const DIVE_MS = 2200;   // motion-scale: own pace (the longest camera moves that are not the view change)
 /** Every timed number roll, ms: Explore's numbers (util.js countTo, its odometer and its GPU words' count), a figure reading's count
@@ -46,8 +35,6 @@ export const DIVE_MS = 2200;   // motion-scale: own pace (the longest camera mov
  *  --ease, ease-arrive). The owner, 13 Nov 2026: one speed, 400 ms (it was 950 here and 240 in util.js). A number that follows the page's shown
  *  state (the bottom bar and the slide tiles while they follow, with their bars) is a follower (display-state.js SHOWN_TAU), not a roll. */
 export const COUNT_MS = 400;   // motion-scale: own pace (decided: one roll speed, 13 Nov 2026)
-/** The circuit's quarter turn: the camera's shortest glide. */
-export const TURN_MS = CAM_MS_MIN;
 /** The slack a timer adds to a CSS transition it waits for (the transition ends, then the timer: closeModal's D_FLIP + 20), ms. */
 export const SLACK_MS = 20;
 /** A timer that waits for a CSS transition of `ms` to end: the token plus the fixed slack. */
@@ -61,131 +48,4 @@ export { smooth01 } from './num.js';
 import { reduced, REDUCED_MOVE_MS, reducedMs, fadeMs } from '../../a11y/motion.ts';
 export { reduced, REDUCED_MOVE_MS, reducedMs, fadeMs };
 export const reduceMotionMQ = { get matches() { return reduced(); }, addEventListener() {}, removeEventListener() {} };
-/** One frame's step (0..1 of the way) of a fade that takes `ms`, `dt` ms after the last: under Reduce Motion the fadeMs length, never a jump
- *  to the end. */
-export const fadeStep = (dt, ms, on = reduced()) => Math.max(0, dt) / Math.max(1, fadeMs(ms, on));
 
-/** How many frames at the start of a move are held to FIRST_STEP_MAX each (the clock rule above). */
-export const FIRST_FRAMES = 2;
-/** The most one of those first frames may advance a move, in ms. */
-export const FIRST_STEP_MAX = STEP_MAX;
-
-/**
- * The clock rule for a move that does its own sums (a velocity, an integral): start() when the move begins, then dt(now) each frame answers
- * the ms to advance by. The call that follows start() answers 0 (that frame draws the start), the next FIRST_FRAMES answer at most
- * FIRST_STEP_MAX, and every later one the true wall-clock gap. now: the frame's time in ms (frame.js easeNow(), or the frame's own).
- */
-function createStepClock() {
-  let last = -1, n = 0;
-  return {   // alloc-rare: once per clock, with the thing it times
-    start() { last = -1; n = 0; },
-    dt(now) {
-      if (last < 0) { last = now; n = 0; return 0; }
-      const gap = now - last;
-      last = now;
-      if (!(gap > 0)) return 0;
-      return n < FIRST_FRAMES ? (n++, Math.min(gap, FIRST_STEP_MAX)) : gap;
-    },
-  };
-}
-
-/**
- * A reversible clock: a progress `x` (0 to 1 by default) that runs to a target at a steady rate, and when the target changes mid-way it
- * turns round by slewing its VELOCITY from one way to the other over `flip` ms (D_FLIP, 120 ms) instead of switching sign in one frame.
- * Position and velocity are continuous through the turn. Durations do not change: the rate is 1 / ms per unit of progress, so a full run
- * takes `ms`, as the plain clock it replaces. The caller shapes the progress with its own curve (easeMove, a smoothstep, settleAt): the
- * clock only decides where along the move it is, so the shape's own rest at both ends makes every landing soft, and a turn moves the
- * shaped value without a kink because the shape is a function of the position.
- *
- *   const c = createReversible({ ms: 1300 });
- *   c.aim(1);                      // the target (and, with a second argument, the full-run time in ms: it may change between legs)
- *   x = c.tick(now);               // each frame: the progress at the frame's time (ms), the clock rule above (a 0 step on the first frame,
- *                                  //   at most FIRST_STEP_MAX for the next two, then the true gap); or c.step(dtMs) with a gap you computed
- *   c.aim(0);                      // tapped back: v slews from +1/1300 to -1/1300 over 120 ms; x runs on a little, then returns
- *   c.sync(x)                      // before each tick, when something else also writes the position (a snap): a jump restarts from rest
- *
- * From rest a move starts at its full rate at once (its shape, not the clock, gives it a soft start; the camera glides do the same).
- * The last stretch before the target is a landing: unless `land: false`, a move that cannot stop in time at the slew's acceleration
- * brakes over the rest of the way with settleAt's Hermite (starting slope 2, a constant deceleration to rest exactly on the target),
- * so a progress used raw, without a shape of its own, still arrives at rest. A turn that would run past a bound (min, max) stops at the
- * bound and slews back from rest. Written in place: nothing is allocated by aim, tick or step.
- *
- *   stall (ms, default none): the most one frame advances the move once the first frames are by. A view change passes STALL_MAX (the camera's own rule, glide-clock.js): a
- *   frame that took longer (a first draw, a layout pass, a solve) pauses the move and it goes on from there, so it never lands in one jump with nothing zooming out.
- *
- *   x, v (per ms, signed), to, ms, moving (not landed), rest (at rest: the next move starts at full rate).
- *   set(x) jumps and lands there; stop() holds where it is; slewing at most 2 * rate / flip per ms per ms.
- */
-export function createReversible({ ms = 1000, flip = D_FLIP, min = 0, max = 1, land = true, stall = Infinity, x: x0 = min } = {}) {
-  let x = x0, v = 0, to = x0, full = ms, rate = 1 / ms, rest = true;
-  let brk = false, bx = 0, bd = 0, bT = 1, bt = 0;   // (the landing: from bx, by bd, over bT ms, bt of them gone)
-  let last = -1, n = 0;                              // (the clock rule's frame count and last time)
-  const accel = () => (2 * rate) / flip;
-  const landed = () => { x = to; v = 0; rest = true; brk = false; return x; };
-  const begin = () => {   // (a move from rest: full rate at once)
-    if (!rest || x === to) return;
-    rest = false; v = x < to ? rate : -rate; last = -1; n = 0;
-  };
-  function step(dt) {
-    if (x === to && !brk) { v = 0; rest = true; return x; }
-    begin();
-    if (!(dt > 0)) return x;
-    if (brk) {
-      bt += dt;
-      if (bt >= bT) return landed();
-      const k = bt / bT;
-      x = bx + bd * settleAt(k, 2); v = (bd * 2 * (1 - k)) / bT;   // (settleAt(k, 2) = 1 - (1 - k)^2, its slope 2(1 - k))
-      return x;
-    }
-    const dir = to > x ? 1 : -1, a = accel();
-    if (land && v * dir > 0) {   // (it cannot stop in time at the slew's acceleration: brake over the rest of the way, settleAt's Hermite)
-      const R = Math.abs(to - x);
-      if (R <= (v * v) / (2 * a)) { brk = true; bx = x; bd = to - x; bT = (2 * R) / Math.abs(v); bt = 0; return step(dt); }
-    }
-    const vd = dir * rate, dv = vd - v, tS = Math.abs(dv) / a;
-    let dx;
-    if (dt >= tS) { dx = ((v + vd) / 2) * tS + vd * (dt - tS); v = vd; }
-    else { const v1 = v + Math.sign(dv) * a * dt; dx = ((v + v1) / 2) * dt; v = v1; }
-    const nx = x + dx;
-    if (dir > 0 ? nx >= to : nx <= to) return landed();
-    if (nx > max) { x = max; v = 0; return x; }
-    if (nx < min) { x = min; v = 0; return x; }
-    x = nx;
-    return x;
-  }
-  return {   // alloc-rare: once per clock, with the thing it times
-    step,
-    /** The progress at the frame's time `now` (ms): the clock rule (createStepClock), then step. */
-    tick(now) {
-      if (x === to && !brk) { v = 0; rest = true; return x; }
-      begin();
-      if (last < 0) { last = now; n = 0; return x; }
-      let dt = now - last;
-      last = now;
-      if (!(dt > 0)) return x;
-      if (n < FIRST_FRAMES) { n++; dt = Math.min(dt, FIRST_STEP_MAX); }
-      else if (dt > stall) dt = stall;   // (a stalled frame holds the move where it stood: it goes on from there, never lands its next part in one jump)
-      return step(dt);
-    },
-    /** The target (and, if given, the time of a full run in ms). The same target again changes nothing; a new one turns the move round. */
-    aim(t, msFull) {
-      if (msFull > 0 && msFull !== full) { full = msFull; rate = 1 / msFull; }   // (the velocity slews to the new rate like any other change)
-      if (t === to) return;
-      to = t; brk = false;
-      if (x === to) landed();
-    },
-    /** Something else wrote the position: if it is not where the clock left it, restart from rest there (the target kept). */
-    sync(px) { if (px !== x) { x = px; v = 0; rest = true; brk = false; last = -1; n = 0; } },
-    /** Jump to `px` and land there. */
-    set(px) { x = px; to = px; v = 0; rest = true; brk = false; last = -1; n = 0; },
-    /** Hold where it is. */
-    stop() { to = x; v = 0; rest = true; brk = false; },
-    get x() { return x; },
-    get v() { return v; },
-    get to() { return to; },
-    get ms() { return full; },
-    get moving() { return x !== to || brk; },
-    get rest() { return rest; },
-    get flip() { return flip; },
-  };
-}

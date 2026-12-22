@@ -31,7 +31,15 @@ export function platesAt(x: number, y: number, w: number, h: number, R: number):
 export const onFigure = (t: { closest?(sel: string): unknown } | null): boolean =>
   !!t?.closest && !t.closest(`.deck-ui, ${CONTROLS}, ${ABOVE}`) && !!t.closest('canvas, #stageView, #stageWrap');
 
-export interface Laser { toggle(): boolean; set(on: boolean): void; readonly on: boolean; dispose(): void }
+export interface Laser {
+  toggle(): boolean; set(on: boolean): void; readonly on: boolean; dispose(): void;
+  /** on, at this place on the window (the iPhone remote's finger) */
+  at(x: number, y: number): void;
+}
+let talks: Laser | null = null;
+/** The running talk's laser, kept by useDeckInput for the iPhone remote. */
+export const keepLaser = (l: Laser | null): void => { talks = l; };
+export const talkLaser = (): Laser | null => talks;
 export interface LaserOptions { /** the talk can show it now (not under the black screen) */ active?(): boolean }
 
 export function createLaser(o: LaserOptions = {}, doc: Document = document, win: Window = window, c: Clock = clock): Laser {
@@ -108,6 +116,7 @@ export function createLaser(o: LaserOptions = {}, doc: Document = document, win:
     /** L: on if off, off if on (off only, where the talk cannot show it). */
     toggle() { set(!on); return on; },
     set,
+    at(px: number, py: number) { x = px; y = py; has = true; if (on) place(); else set(true); },
     get on() { return on; },
     dispose() { set(false); on = false; doc.documentElement.style.cursor = ''; unhold(); for (const [t, f] of L) win.removeEventListener(t, f, opts); win.removeEventListener('resize', onSize); group.remove(); },
   };

@@ -6,7 +6,6 @@
 // Trials card and the beat card of a slide), so they say "not measured" together.
 import { hvpgNotMeasurable, eusNotMeasurable, stentedBy, HV_STENTED } from '../../engine/hv-flag.ts';
 import { create } from 'zustand';
-import { useShell } from '../shell/store.ts';
 import { useEngine, shownParams, latest } from '../../engine/index.ts';
 import { talkOn, useTalkOn } from '../../state/deck.ts';
 
