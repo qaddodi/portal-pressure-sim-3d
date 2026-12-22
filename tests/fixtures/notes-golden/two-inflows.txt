@@ -78,11 +78,11 @@ sheet 6 blank 3.3% fill 1.00
       section.slide.cont y0.0 h21.0 w90.0 "The Doppler gives the arte"
       section.slide y21.0 h158.0 w90.0 "The liver after a TIPS9Aft"
       section.slide.open y179.0 h45.6 w90.0 "SummaryWithout the buffer,"
-sheet 7 blank 2.6% fill 1.00
+sheet 7 blank 3.9% fill 1.00
   div.cols y0.0 h227.8 w185.9 "blood flow. Without it, li"
-    div.col y0.0 h226.3 w90.0 "blood flow. Without it, li"
-      section.slide.cont y0.0 h226.3 w90.0 "blood flow. Without it, li"
-    div.col y226.3 h217.0 w90.0 "The artery buffers the por"
+    div.col y0.0 h220.2 w90.0 "blood flow. Without it, li"
+      section.slide.cont y0.0 h220.2 w90.0 "blood flow. Without it, li"
+    div.col y220.2 h217.0 w90.0 "The artery buffers the por"
       section.slide y0.0 h100.6 w90.0 "The artery buffers the por"
       section.check.later.open y100.6 h116.3 w90.0 "Review questionsMore quest"
 sheet 8 blank 7.8% fill 0.47
