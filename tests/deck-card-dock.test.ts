@@ -3,9 +3,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
 import { createDock, closedPx, downPx, shows, settleOf, translateAt, DOCK_MS, FADE_MS } from '../src/ui/cards/dock.ts';
-import { planLayout, wordsOnTop, footReserve, barOf, HEAD_KEY_W } from '../src/ui/layout/plan.ts';
-import { pillBox, dockKey, keyRoom, keySizeOf } from '../src/scene/labels/key-dock.ts';
+import { planLayout, wordsOnTop, footReserve, barOf } from '../src/ui/layout/plan.ts';
+import { pillBox, dockKey, keyFoot, keyTransform, pillReach, phoneCell, phoneIcon, keySizeOf } from '../src/scene/labels/key-dock.ts';
 import { keyModel, keyPlace, KEY_LENSES } from '../src/scene/labels/key.ts';
+import { interWidth } from '../src/scene/labels/inter-width.ts';
+import { tabName, SHORT_TAB } from '../src/decks/outline.ts';
+import { UI } from '../src/ui/strings.generated.ts';
+import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 
 // Mohammad, 20 Nov, mobile "when I swipe up the instrument card doesn't move up slowly and hide except a little handle, then I can swipe anywhere down to open it". The dock (presenter.js dockTouch):
 // the card follows the finger, a flick (0.5 px/ms) or past half decides, it glides to its handle (GRIP 34) or back.
@@ -92,7 +96,7 @@ test('the plan keeps the docked card up where it was, and the layer slides it aw
 });
 
 // Settings › Teaching card on top (Mohammad, 21 Dec): in a talk on an iPhone or an upright iPad the words stand on top, the instrument at the foot with the pill, and it tucks downward.
-test('words on top: the pill at the head, the words under it, the instrument on the foot, docking there with the words still up', () => {
+test('words on top: the controls in the words\' top line, the instrument on the foot, docking there with the words still up', () => {
   const safe = { top: 62, right: 0, bottom: 34, left: 0 };
   for (const [w, h] of [[402, 874], [440, 956], [440, 736], [834, 1194]] as const) {
     const vp = { w, h, safe, wordsTop: true };
@@ -100,8 +104,10 @@ test('words on top: the pill at the head, the words under it, the instrument on 
     const needs = [{ id: 'teach', slot: 'words', h: 220 }, { id: 'ladder', slot: 'data', h: 280, keeps: true }] as const;
     const plan = planLayout(vp, [...needs]);
     const words = plan.cards.find((c) => c.slot === 'words')!.rect, data = plan.cards.find((c) => c.slot === 'data')!.rect;
-    assert.ok(plan.bar.edge === 'head' && plan.bar.rect.y >= safe.top && words.y >= plan.bar.rect.y + plan.bar.rect.h, 'the pill over the words');
-    assert.ok(Math.abs(plan.bar.rect.x - HEAD_KEY_W / 2 + plan.bar.rect.w / 2 - w / 2) <= 1, 'centred with the Pressure key');
+    const bar = plan.bar.rect, mid = bar.y + bar.h / 2 - words.y;
+    assert.ok(plan.bar.edge === 'head' && bar.y >= safe.top && words.y === safe.top + 8, 'the words at the very top');
+    assert.ok(mid >= 14 && mid <= 18 && bar.h === 44, 'the icons level in its first line, each a 44 px touch');
+    assert.ok(bar.x > words.x && bar.x + bar.w <= words.x + words.w, 'the controls inside the card');
     assert.equal(data.y + data.h, h - footReserve(vp), 'the instrument stands on the foot');
     assert.ok(words.y + words.h < data.y, 'never over each other');
     const away = planLayout(vp, [...needs], 'words', 0, true);
@@ -110,10 +116,11 @@ test('words on top: the pill at the head, the words under it, the instrument on 
     assert.equal(away.strip!.rect.y + away.strip!.rect.h, h, 'its edge is at the screen\'s foot');
     assert.ok(away.tucked!.y - downPx(away.tucked!.h, footReserve(vp)) === away.strip!.rect.y, 'the card slides down to that edge');
     assert.ok(away.free.y >= words.y + words.h, 'the figure stands under the words');
-    // a lone words card and the cards that stand alone in the middle all start under the pill
+    // the cards that stand alone in the middle start under the controls; a lone teaching card holds them
     for (const id of ['teach', 'title', 'check', 'case'] as const) {
       const lone = planLayout(vp, [{ id, slot: 'words', h: 2000 }]), r = lone.cards[0]!.rect;
-      assert.ok(r.y >= lone.bar.rect.y + lone.bar.rect.h && r.y + r.h <= h, `${w}x${h} ${id}: under the pill, on the screen`);
+      const under = id === 'teach' ? safe.top : lone.bar.rect.y + lone.bar.rect.h;
+      assert.ok(r.y >= under && r.y + r.h <= h, `${w}x${h} ${id}: clear of the controls, on the screen`);
     }
   }
 });
@@ -124,18 +131,28 @@ test('words on top is for a stacked screen only, and off it changes nothing', ()
   assert.equal(wordsOnTop({ w: 402, h: 874, safe }), false);
 });
 
-test('words on top: the buttons never move with the lens key, the Pressure key centres with them, and a title stands centred', () => {
+test('words on top: the lens key stands on the figure over the instrument card, the controls never move for it, and every talk\'s name clears them', async () => {
   const safe = { top: 62, right: 0, bottom: 34, left: 0 };
   for (const [w, h] of [[402, 874], [440, 956], [834, 1194]] as const) {
     const vp = { w, h, safe, wordsTop: true }, pill = pillBox(vp);
-    assert.equal(keySizeOf(keyModel('pressure', 'light')!, vp, true).w, HEAD_KEY_W, `${w}: the width the bar is centred with`);
-    assert.ok(Math.abs((dockKey({ vp, size: { w: HEAD_KEY_W, h: 40 } }).box.x0 + pill.x1) / 2 - w / 2) <= 1, `${w}: centred`);
-    assert.equal(barOf(vp).rect.x, pill.x0, 'one place, whatever key stands beside it');
+    assert.equal(barOf(vp).rect.x, pill.x0, 'one place, whatever key stands');
     for (const lens of KEY_LENSES) {
-      const k = keySizeOf(keyModel(lens, 'light')!, vp, true), box = dockKey({ vp, size: k }).box;
-      if (keyPlace(lens) === 'dock') assert.ok(box.x0 >= 0 && box.x1 <= pill.x0 && box.y0 >= 40, `${w} ${lens}: on the screen, left of the buttons, under the status bar`);
+      if (keyPlace(lens) !== 'dock') continue;
+      const size = keySizeOf(keyModel(lens, 'light')!, vp, true), card = 600, d = dockKey({ vp, size, foot: keyFoot(vp, card) }), away = dockKey({ vp, size, foot: keyFoot(vp, null) });
+      assert.ok(d.at === 'on-figure' && d.box.x0 >= 0 && d.box.x1 <= w && d.box.y1 < card, `${w} ${lens}: on the screen, over the card`);
+      assert.ok(away.box.y1 > d.box.y1 && away.box.y1 <= h - safe.bottom - 20, `${w} ${lens}: down with the tucked card, clear of the credit`);
+      assert.deepEqual(pillReach(vp, size), { l: 0, t: 0 }, 'the controls take no key in');
+      assert.match(keyTransform(d.box, d.at), /translate\(0,-100%\)$/, 'held by its lower left corner');
     }
-    assert.ok(keyRoom(vp)! > 0);
+  }
+  const vp = { w: 402, h: 874, safe, wordsTop: true }, words = planLayout(vp, [{ id: 'teach', slot: 'words', h: 200 }]).cards[0]!.rect;
+  const room = barOf(vp).rect.x + (phoneCell(vp) - phoneIcon(vp)) / 2 - words.x;
+  const heads = new Map((UI.decks as readonly { id: string; head?: string | null }[]).map((d) => [d.id, d.head]));
+  const talks = (await Promise.all(deckOrder().map(loadBuiltin))).filter((d) => !!d);
+  assert.ok(talks.length > 30);
+  for (const deck of talks) {
+    const t = (SHORT_TAB[deck.id] ?? tabName(deck, heads.get(deck.id))).toUpperCase(), wide = interWidth(t, 12, 600) + t.length * 0.72 + 1.05 * 22.2;
+    assert.ok(wide <= room, `${deck.id}: ${t} is ${Math.round(wide)} px in ${room}`);
   }
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.dk-card\[data-card="teach"\] \.pz-h \{ text-align: center; \}/);
 });

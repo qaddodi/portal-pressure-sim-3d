@@ -70,8 +70,8 @@ export interface LabelDeps {
   vp(): Viewport;
   /** The words' card, when one stands. */
   words(): Rect | null;
-  /** How much wider the slide pill stands to the left now (a recording's Stop beside its gear), px: the key beside it moves with it. */
-  barMore?(): number;
+  /** How much wider the slide pill stands to the left now (a recording's Stop beside its gear), px, and (words on top) how low the key may stand. */
+  barMore?(): number; keyFoot?(): number;
   /** Whether the blood in a vessel (a topology edge) runs backwards now: its station then carries the reversal mark. */
   reversed(edge: string): boolean;
   /** A station's pressure (mmHg) from the engine's newest frame, null when unknown. */
@@ -332,7 +332,7 @@ export class LabelController {
   /** Where the key stands (key-dock.ts: beside the slide pill, joined to it), or null when it has no words or no size yet. */
   keyDock(): Dock | null {
     if (!this.state.key || !this.keySize) return null;
-    return dockKey({ vp: this.deps.vp(), size: this.keySize, more: this.deps.barMore?.() ?? 0 });
+    return dockKey({ vp: this.deps.vp(), size: this.keySize, more: this.deps.barMore?.() ?? 0, foot: this.deps.keyFoot?.() });
   }
   keyBox(): Box | null { return this.keyDock()?.box ?? null; }
   /** Fonts or sizes changed: forms are measured again. */

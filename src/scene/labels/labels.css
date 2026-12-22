@@ -154,6 +154,12 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb-key-out { position: absolute; right: 0; bottom: 0; width: max-content; pointer-events: none; }
 /* the hairline between the key and the buttons (option B): 1 px, 14 px of key padding on its left and the cell's own air on its right; it fades and clips with its key */
 .lb-key-wrap:not([data-at="on-pill"]) .lb-key::after { content: ""; position: absolute; right: 0; top: 10px; bottom: 10px; width: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); }
+/* "Teaching card on top": the key stands bare on the figure, under the cards as the labels are, haloed as they are; it glides with the card under it (key-dock.ts placeKey) */
+.lb-key-layer[data-figure] { z-index: var(--z-tags, 5); }
+.lb-key-wrap[data-glide][data-at="on-figure"] { transition: transform var(--d-card-in) var(--ease-arrive); }
+.lb-key-wrap[data-at="on-figure"] .lb-key { clip-path: none; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
+.lb-key-wrap[data-at="on-figure"] .lb-key::after { content: none; }
+.lb-key-wrap[data-at="on-figure"] .lb-key-out { right: auto; left: 0; }
 .lb-key[data-form="line"] { flex-direction: row; justify-content: flex-start; }
 .lb-key[data-form="stack"] { flex-direction: column; align-items: flex-start; gap: .2em; max-width: var(--lb-key-room, none); }
 /* where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter) and the key grows taller: it never

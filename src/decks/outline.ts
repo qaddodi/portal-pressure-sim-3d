@@ -27,6 +27,11 @@ export function tabName(d: Pick<Deck, 'title' | 'head'>, known?: string | null):
   return name;
 }
 
+/** The names too long for an iPhone's line where the slide's controls stand beside them ("Teaching card on top"; tests/deck-card-dock.test.ts measures every talk's). */
+export const SHORT_TAB: Record<string, string> = {
+  'first-tap': 'Paracentesis', 'cause-treated': 'The cause', 'where-resistance': 'Resistance', 'landmark-trials': 'Trials', sites: 'Sites',
+};
+
 /** What the rules for every deck say about its opening slide (tests/deck-shape.test.ts runs this over every deck the app has): three to five outline lines
  *  (so it fits a phone's card without scrolling), two to three objectives of 100 characters or fewer. Returns what is wrong, empty when nothing is. */
 export function outlineProblems(d: Pick<Deck, 'id' | 'slides' | 'sections' | 'objectives'>): string[] {

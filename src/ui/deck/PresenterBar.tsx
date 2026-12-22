@@ -24,8 +24,8 @@ const Chevron = ({ icon }: { icon: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS[icon]} /></svg>
 );
 
-/** The pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.
- */
+/** The pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad,
+ *  and bare in its top line with "Teaching card on top". */
 export function PresenterBar() {
   const stops = useUi((s) => s.stops);
   const pos = useUi((s) => s.pos);
@@ -74,7 +74,7 @@ export function PresenterBar() {
     <>
       {/* (data-keyed: the lens key stands in this pill, beside its buttons or above them on a sideways phone) */}
       <div ref={barEl} className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter"
-        data-keyed={keyed ? (sideways ? 'top' : 'side') : undefined} style={phone
+        data-keyed={keyed && place.edge !== 'head' ? (sideways ? 'top' : 'side') : undefined} style={phone
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
         ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: pillWidth(vp, more) }
         : { ...face, left: place.rect.x - more, top: place.rect.y, width: pillWidth(vp, more), height: place.rect.h, right: 'auto', bottom: 'auto' }}>

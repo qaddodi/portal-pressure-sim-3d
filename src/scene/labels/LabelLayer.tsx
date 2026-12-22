@@ -34,9 +34,10 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyGlassLayer, keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, placeKey } from './key-dock.ts';
+import { keyGlassLayer, keyVars, keyFormOf, keyWidthLimit, keyFoot, scaleRows, swatchGrid, unitOwnLine, placeKey } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
-import { pillExtra } from '../../ui/layout/plan.ts';
+// lint-ok scene-imports-ui: the planner's pure screen geometry, as before
+import { pillExtra, wordsOnTop } from '../../ui/layout/plan.ts';
 import { STATIONS } from './stations.ts';
 import { notesNames } from './notes-names.ts';
 import { STENT_STATIONS, decodeGeo, geoPx, geoGapPx, geoLineSize } from './stent-labels.ts';
@@ -155,7 +156,7 @@ export function LabelLayer() {
     const stentView = stentReads(() => lookRef.current);
     const measure = makeMeasure();
     // (one share of the frame for both figures' placements: each frame's tags phase opens it, and each controller is given what is left of it when it runs: ride.ts LABELS_SHARE_MS)
-    let shareEnd = 0;
+    let shareEnd = 0, figTop: number | null = ui.getState().boxes.data?.y ?? null;   // (figTop: the instrument card's top, or where its glide is taking the figure's foot)
     // (real time: the share is the labels' COST in a frame; on page time it shrank with the clock's speed, a snapshot's 200x left the solver microseconds a frame and its names moving 20 s)
     const shareLeft = (): number => Math.max(0, shareEnd - clock.nowReal());
     const deps: LabelDeps = {
@@ -180,6 +181,7 @@ export function LabelLayer() {
       figureH: () => { const a = sceneApi.project(plateTop, plateA), b = sceneApi.project(plateBottom, plateB); return Math.abs(b.y - a.y); },
       vp: () => ui.getState().vp,
       words: () => ui.getState().boxes.words,
+      keyFoot: () => keyFoot(ui.getState().vp, figTop),
       barMore: () => pillExtra(ui.getState().vp, useRecording.getState().phase === 'recording'),
       reversed: (edge) => { const f = latest.frame, ref = patient.reference; if (!f) return false; const k = indexOf(edge); return flowReversed(f.Qf[k] ?? 0, ref ? (ref.Q[k] ?? 0) : 0); },
       pressure: (node) => { const f = settledFrame(latest.frame), i = NODE_AT.get(node); return f && i !== undefined ? (stationP(f, node, f.Pf) ?? null) : null; },   // (the bottom bar's number where it has one, else the shown node pressure: a label, a card and the bar never disagree)
@@ -342,11 +344,18 @@ export function LabelLayer() {
     const offPick = usePick.subscribe(pushState);
     // the type at this screen (sizes follow the short side) and the look's own ink, halo and ring: written on the layer, never in a frame
     const putVars = (v: Record<string, string>) => { for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val); };
-    const applyType = () => { const { vp } = ui.getState(); putVars(typeVars(vp)); putVars(lookVars(lookRef.current, vp)); putVars(cathVars(vp)); putVars(cathLook(lookRef.current)); ctl.invalidateForms(); clock.invalidate('labels-type'); };
+    // (the key wears the names' halo where it stands bare on the figure; it has a layer of its own)
+    const haloKey = () => { for (const k of ['--lb-halo', '--lb-halo-w']) keyLayer.current?.style.setProperty(k, root.style.getPropertyValue(k)); };
+    const applyType = () => { const { vp } = ui.getState(); putVars(typeVars(vp)); putVars(lookVars(lookRef.current, vp)); putVars(cathVars(vp)); putVars(cathLook(lookRef.current)); haloKey();
+      ctl.invalidateForms(); clock.invalidate('labels-type'); };
     applyType();
     // (every wall the names keep off, the one list each label layer hears: figure-walls.ts. The names and the callouts place again at rest when any moves)
     const offWalls = onFigureWalls(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-walls'); }, ANATOMY_OWN_WALLS);
-    const offUi = ui.subscribe((s, p) => { if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp) { ctl.markDirty(); clock.invalidate('labels-boxes'); } });
+    const offUi = ui.subscribe((s, p) => {
+      if (s.boxes !== p.boxes) figTop = s.boxes.data?.y ?? null;
+      else if (s.roomHint && s.roomHint !== p.roomHint) figTop = s.roomHint.free.y + s.roomHint.free.h;
+      if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp || s.roomHint !== p.roomHint) { ctl.markDirty(); clock.invalidate('labels-boxes'); }
+    });
     applyTypeRef.current = applyType;
     const offLink = linkLabelsToDeck();
     const refonts = () => { measure.reset(); ctl.invalidateForms(); clock.invalidate('labels-fonts'); };
@@ -419,7 +428,7 @@ export function LabelLayer() {
       </div>
       <div ref={probeLayer} className="lb-layer lb-probe-layer" aria-hidden="true" />
       {/* the key has a layer of its own, over the cards: it stands beside the slide pill, joined to it (key-dock.ts), and the labels' layer is under the cards */}
-      <div ref={keyLayerAt} className="lb-layer lb-key-layer" aria-hidden="true">
+      <div ref={keyLayerAt} className="lb-layer lb-key-layer" data-figure={wordsOnTop(vpNow) ? '' : undefined} aria-hidden="true">
         <div ref={keyHost} className="lb-key-wrap">
           {keyItems.map((it) => <KeyBody key={it.id} model={it.model} vp={vpNow} leaving={it.leaving} />)}
         </div>
