@@ -29,7 +29,8 @@ permissions:
 jobs:
   gate:
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # (ten minutes over the gate's own cap, scripts/ci-gate.mjs CAP_SECONDS: the gate ends itself and says what was running; this only stops a hung runner)
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
         with:

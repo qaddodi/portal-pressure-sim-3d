@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
+import { CAP_SECONDS } from '../scripts/gate-result.mjs';
 
 type Obj = { [k: string]: Yaml };
 const obj = (y: Yaml | undefined): Obj => { assert.ok(y !== undefined && typeof y === 'object' && !Array.isArray(y)); return y; };
@@ -20,6 +21,8 @@ test('the Gate workflow runs on integration pushes, writes a status, and runs th
   assert.equal(obj(checkout.with)['fetch-depth'], '0');
   assert.ok(steps.map(obj).some((s) => String(s.run).endsWith('ci-gate.mjs')), 'the one gate script');
   for (const s of steps.map(obj)) assert.ok(!/--no-verify|continue-on-error: true.*gate/.test(String(s.run ?? '')), 'nothing skips the gate');
+  // (the gate ends itself inside its cap and names what was running; the runner's own limit only stops a hung one, so it stands at least ten minutes over the cap)
+  assert.ok(Number(obj(obj(g.jobs).gate)['timeout-minutes']) * 60 >= CAP_SECONDS + 600, 'the workflow outlasts the gate\'s cap');
 });
 
 test('main\'s build can read the gate status, and a finished bake runs the gate again so PARTIAL does not stay amber', () => {
