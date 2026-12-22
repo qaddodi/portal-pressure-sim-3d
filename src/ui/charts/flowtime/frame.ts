@@ -33,7 +33,7 @@ export interface FlowOut { frame: Frame; G: Geo }
 export const inkOf = (c: ChartCtx, name: string): Rgba => (c.pal.has(`${name}-ink`) ? c.pal.tok(`${name}-ink`) : c.pal.tok(name));
 
 export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
-  const { pal } = c, f = c.type.sm, w = Math.max(160, c.w), { ser, clock, keys } = spec, rx = spec.rx ?? [];
+  const f = c.type.sm, w = Math.max(160, c.w), { ser, clock, keys } = spec, rx = spec.rx ?? [];
   const H = { host: 'flowtime' };
   const lk = (key: string, state: Record<string, unknown> = {}, tone?: string, name = 'c'): Look => look(c, H, key, state, tone ? { [name]: tone } : {});
   const ax = ser.ax, bandEm = rx.length ? 1.4 + 0.32 * rx.length : 0, h = Math.round(paperAsk(spec.height ?? flowTimeFit(w, f, keys, bandEm, spec.room, spec.cap, ser.pScale.ticks.length), c));
@@ -43,7 +43,7 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
   const col = clean ? endColumn(ser, LINES, w, h, f, h - 1.7 * f - bandEm * f) : null;
   const G = flowGeo(ser, clock, keys, rx.length, w, h, f, col?.w);
   const { L, R, T, B, meal } = G, X = (mm: number) => xAt(G, ax, mm);
-  const surf2 = lk('plot.bg').fill!, ground = pal.tok('surface');
+  const surf2 = lk('plot.bg').fill!, ground = c.pal.tok('surface');
   const shapes: Shape[] = [];
   // a word as its look says (size, weight, colour, halo, letter spacing), at (x, y); o moves what a frame moves (anchor, alpha)
   const say = (x: number, y: number, s: string, l: Look, o: Partial<Extract<Shape, { k: 'text' }>> = {}): void => {

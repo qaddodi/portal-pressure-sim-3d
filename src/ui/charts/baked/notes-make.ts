@@ -11,7 +11,7 @@ import type { StepResult } from '../../../decks/hp/numbers.ts';
 import { planOf } from '../../talk/instruments.ts';
 import { eventGraphOf, EVENT_S } from '../evgraph/model.ts';
 import { evSample } from '../evgraph/model.ts';
-import { liveFp, type Fp } from '../evgraph/data.ts';
+import { liveFp } from '../evgraph/data.ts';
 import { procPlanOf, specFor } from '../../deck/procs-plan.ts';
 import { afterProcedureFp } from '../../deck/proc-after.ts';
 import { kindOf } from '../../tests/doppler/print-axis.ts';

@@ -108,8 +108,6 @@ export class ProcedureLayer {
   private palette: Palette | null = null;
   private phone = false;
   private dirty = true;
-  /** kind → the catheter it drew last (so a stop can clear it) */
-  private lastKind: string | null = null;
   /** the shape of the last frame the layer drew, for tests and tags */
   readonly frame: Rec = { u: 0, balloon: 0, column: 0, opacity: 0, step: -1, shot: '', needle: 0, wire: 0, flash: 0, coil: 0, read: 0 };
 
@@ -335,7 +333,7 @@ export class ProcedureLayer {
     const c = this.catheterFor(kind);
     if (kind === 'paracentesis') this.paracentesis.set(paracentesisAt(clock), rec.opacity, paracentesisFluidAt(clock));
     if (this.shown && this.shown !== c) this.shown.set({ ...this.shown.current, u: 0, opacity: 0 });
-    this.shown = c; this.lastKind = kind; this.held = null; this.leaving = null;
+    this.shown = c; this.held = null; this.leaving = null;
     Object.assign(this.frame, rec);
     this.driveTract(kind, clock);
     if (kind === 'eusglue') {
@@ -361,7 +359,7 @@ export class ProcedureLayer {
     const rec = { ...this.frame, u: advance, balloon, column, opacity: advance > 0.001 ? 1 : 0, step: -1, shot: '', needle: 0, wire: 0, flash: 0, coil: 0, read: 0 } as Rec;
     const c = this.catheterFor('hvpgcath');
     if (this.shown && this.shown !== c) this.shown.set({ ...this.shown.current, u: 0, opacity: 0 });
-    this.shown = c; this.lastKind = 'hvpgcath'; this.leaving = null;
+    this.shown = c; this.leaving = null;
     this.held = advance > 0.001 ? { advance, balloon, column, ring, comm } : null;
     Object.assign(this.frame, rec);
     const bridge = { ahead: comm?.ahead ?? 1, bridge: comm?.bridge ?? 0, leak: comm?.leak ?? 0 };
@@ -448,7 +446,6 @@ export class ProcedureLayer {
     this.glue.clear(); this.glueDrive = null; this.paracentesis.clear();
     this.shown = null; this.held = null; this.dirty = true;
   }
-
 
   /** The tip's scene position now, for tags and the camera (null with no catheter out). */
   /** The wedge's amber tint on the vessels (ProcCatheter.wedgeTint), or null. */

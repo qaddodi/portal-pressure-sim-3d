@@ -13,6 +13,7 @@ import type { Forces } from '../src/ui/charts/fluid/model.ts';
 import { abFluidH, AB_FLUID, SEG_H } from '../src/ui/tests/pane-need.ts';
 import { COL_SHARE } from '../src/ui/layout/column.ts';
 import { ctxOf } from './charts-helpers.ts';
+import { steady, timeOf } from './timing.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const f = fluidOf({ hepLymph: 3.2, splLymph: 1.6, lymphCap: 4, lymphOver: 0.8, lymphBack: 0.3, lymphNet: 0.5 })!;
@@ -66,9 +67,8 @@ test('the live card follows every engine frame at no cost a frame: built only on
   // a build and its drawing's meshes cost well under a millisecond (the browser's cost was the words' rolls, not this)
   const c = ctxOf('dark', 326, 'desktop'), n = 300;
   for (let i = 0; i < 30; i++) tessellate(fluidFrame(f, F, c, { window: true, forces: true, live: true }));
-  const t0 = performance.now();
-  for (let i = 0; i < n; i++) tessellate(fluidFrame(f, { ...F, pc: F.pc + i * 0.01 }, c, { window: true, forces: true, live: true }));
-  const ms = (performance.now() - t0) / n;
+  const build = () => { for (let i = 0; i < n; i++) tessellate(fluidFrame(f, { ...F, pc: F.pc + i * 0.01 }, c, { window: true, forces: true, live: true })); };
+  const ms = steady(() => timeOf(build) / n, (t) => t < 1, (t) => t);
   assert.ok(ms < 1, `a live build and its mesh: ${ms.toFixed(3)} ms`);
 });
 

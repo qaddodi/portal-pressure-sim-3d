@@ -13,13 +13,12 @@ import { useUi } from '../ui-store.ts';
 import { surfaceModeNow, useSurfaceMode } from './mode.ts';
 import { putsAway, SLOT_PANELS, type ColumnFits, type SlotPanel } from './slots.ts';
 import { PANEL_STATE } from './panel-state.ts';
-export { PANEL_STATE } from './panel-state.ts';
 import { create } from 'zustand';
 import { columnSteps, columnWidth, fitsTogether, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
 import { testsPlace } from '../tests/place.ts';
 import { PANEL_ROLE, SURFACES, takesRoom, type PanelId } from './kinds.ts';
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
-import { publishPanel, usePanelRoom } from './room.ts';
+import { publishPanel } from './room.ts';
 import { leaveCss } from './motion.ts';
 import './panel.css';
 
@@ -78,7 +77,6 @@ export function syncPanels(): void {
   busy = true;
   try { do { again = false; step(); } while (again); } finally { busy = false; }
 }
-
 
 /** Wires the table to the stores; returns the remover. */
 export function startSlots(): () => void {

@@ -11,7 +11,6 @@ import { chartDone } from '../../ui/charts/kinds.ts';
 import { toolEvidence } from '../../ui/talk/tool-landed.ts';
 import { PROCEDURE_PLAYS } from '../../scene/procedures/plays.ts';
 import { STATIONS, TERM_STATIONS } from '../../scene/labels/stations.ts';
-import { LENS_IDS } from '../../scene/lenses/model.ts';
 import type { CopiedSlide } from './types.ts';
 
 export interface Feature {
@@ -26,7 +25,6 @@ export interface Feature {
   evidence?: string;
 }
 
-const hook = (id: string, batch: string, what: string): Feature => ({ id, batch, what, landed: false });
 const done = (id: string, batch: string, what: string, evidence: string): Feature => ({ id, batch, what, landed: true, evidence });
 
 /** A chart look of batch B10: landed when the chart registry says it is done. */

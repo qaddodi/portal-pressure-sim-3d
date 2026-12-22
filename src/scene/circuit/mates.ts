@@ -7,7 +7,7 @@
 //   - the pair was found by the body's rule (smooth-joins.ts), which leaves out a node with a collateral or a shunt hanging on it and every end a junction skin has taken over, so the left portal node, where the
 //     vein meets its bed under the umbilical collateral and the REX shunt, had no pair and no ease at all: a square shoulder.
 // Now the pair is found by the map's own rule (every node where exactly two permanent vessels of one kind meet, plus the body's run-ons), and the two widths are joined by ONE smoothstep through the node over `CIRC_EASE` map units each way.
-import { NETWORK, NETWORK_BY_ID, sameSegment, type NetVessel } from '../vessels/network.ts';
+import { NETWORK, NETWORK_BY_ID, sameSegment } from '../vessels/network.ts';
 import { SMOOTH } from '../vessels/smooth-joins.ts';
 import { isPermanent } from '../vessels/skin/inventory.ts';
 import { indexOf } from '../../engine/vessel-data.ts';

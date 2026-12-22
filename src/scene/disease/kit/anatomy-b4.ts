@@ -20,4 +20,3 @@ export const SEAM_D = "M775 -90 L 799 -90 L 798 0 C 800 90 805 190 811 238 C 813
 /** A lens other than Pressure takes the organs to this saturation and opacity (organ-dim.js LENS_GREY). */
 export const LENS_GREY: { sat: number; dim: number } = {"sat":0.12,"dim":0.72};
 export const LUMA: readonly number[] = [0.299,0.587,0.114];
-export const LIVER_TAU = 0.4;

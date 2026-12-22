@@ -37,7 +37,6 @@ export type SurfaceId = keyof typeof SURFACES;
 export type PanelId = { [K in SurfaceId]: (typeof SURFACES)[K]['kind'] extends 'panel' ? K : never }[SurfaceId];
 
 export const kindOf = (id: SurfaceId): SurfaceKind => SURFACES[id].kind;
-export const columnOf = (id: SurfaceId): Column | null => ('column' in SURFACES[id] ? (SURFACES[id] as SurfaceDef).column ?? null : null);
 export const isPanel = (id: string): id is PanelId => id in SURFACES && SURFACES[id as SurfaceId].kind === 'panel';
 
 /** Whether a press outside the surface closes it: a menu's and a dialog's do, a panel's never does (the figure under it is what you work on). */

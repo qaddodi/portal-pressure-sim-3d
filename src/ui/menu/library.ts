@@ -55,4 +55,3 @@ export function patientGroups(): { group: string; patients: { id: string; label:
   }
   return out;
 }
-export const patientLabel = (id: string) => UI.presets.find((p) => p.id === id)?.label ?? '';

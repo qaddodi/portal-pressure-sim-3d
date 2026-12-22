@@ -31,7 +31,7 @@ import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 import { figureMetricsOf } from '../../engine/figure-frame.ts';
 import { lapTimer } from '../any-moving.ts';
 
-export type { BodyTargets, DiseaseFrame, DiseaseParams };
+export type { BodyTargets, DiseaseParams };
 export { bodyTargets } from './targets.ts';
 
 /** How long a frame spends making the first pool (ms of real time; the step that crosses it still runs). */

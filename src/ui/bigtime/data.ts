@@ -1,7 +1,7 @@
 // What the timeline chart draws, gathered from the record (feed.ts: one calmed point a day, a step where a treatment came in) and History's entries. Pure: the page's two singletons
 // are handed in by the hook (use-data.ts), so a test drives it with a made-up run.
 import { MEASURES, type Measure } from './measures.ts';
-import { marksOf, entryInOf, type EntryIn, type MarkLine, type MedBar, type Tone } from './marks.ts';
+import { marksOf, type EntryIn, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import type { Series } from './record.ts';
 import type { NowPoint } from './view.ts';
 import { stentedBy, HV_STENTED } from '../../engine/hv-flag.ts';

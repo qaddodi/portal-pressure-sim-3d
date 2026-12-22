@@ -5,7 +5,7 @@ import { blocksCapture } from './readiness.ts';
 import { pageHolds } from '../../ui/debug/audit/page-holds.ts';
 import { freshPlacement } from '../../scene/labels/ride.ts';
 import { clock } from '../../clock/frame.ts';
-import { useEngine, engine, latest, live } from '../../engine/index.ts';
+import { useEngine, engine } from '../../engine/index.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { useUi } from '../../ui/ui-store.ts';
 import { useTests } from '../../ui/tests/store.ts';
@@ -28,23 +28,21 @@ import { setLabelsShare } from '../../scene/labels/ride.ts';
 import { setCoveredLook } from '../../boot/ready.ts';
 import { setShapeBudget, SHAPE_BUDGET_MS } from '../../scene/vessels/shape-track.ts';
 import { setLobuleAtOnce } from '../../scene/micro3d/lobule3d.ts';
-import { readUiWalls } from '../../scene/circuit/ui-walls.ts';
 import { lookCapture } from '../../scene/gl/look-hook.ts';
 import { renderStats } from '../../clock/render-stats.ts';
 import { tallyDraws } from './draw-tally.ts';
-import { readRect, readMetric } from '../../ui/layout-snap.ts';
 import { lookInForce } from './look-lands.ts';
 import type { LookChoice } from '../../looks/looks.ts';
-import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget, type Facts, type Target } from './types.ts';
-import { traceStart, lapsNow, lapsClear, lap, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, q, boxKey, staleWalls, labelLevels, labelsMoved, canvasOf, whenTags, pausedForSure,
+import { SnapshotError, isSlide, isMicro, isBody, type AnyTarget } from './types.ts';
+import { traceStart, lapsNow, lapsClear, lap, note, awakeWhy, needContext, afterReal, QUIET_MS, QUIET_HOLD_MS, staleWalls, labelLevels, labelsMoved, whenTags, pausedForSure,
   fastClock, untilReal, asleep, stillNow, sleepReal, noteSlowFrames, setStillCap, offView, deadlineNow, deadlineRanOut } from './host-lib.ts';
 import { acceptSlide, modelSlide, finishSlide, movingOf } from './host-slide.ts';
 import { pageKeys, pageFacts } from './host-keys.ts';
 import { showMicro, finishMicro, microDeadline, MICRO_QUIET_MS } from './host-micro.ts';
-import { tapEngine, pinModel, modelMoves } from './host-pin.ts';
+import { tapEngine, modelMoves } from './host-pin.ts';
 import { canSkipHold, canSkipSecondFrame, earlySolveStands } from './static/stable-quiet.ts';
 import { staticLayoutOn, solveLayoutOnce, layoutReading } from './static/layout-once.ts';
-import type { Host, Keys, Req } from './coordinator.ts';
+import type { Host, Req } from './coordinator.ts';
 
 /** The longest a settle pass waits for the clock's loop to sleep with the figure not drawn (frames then cost the page's own work only), ms of REAL time. */
 const SLEEP_WAIT_MS = 8000;

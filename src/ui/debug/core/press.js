@@ -2,9 +2,6 @@
 
 export const HOLD_MS = 700, SLOP_PX = 12;
 
-/** Is this the preview copy (or a local run)? The live site never offers the packet. */
-export const isPreview = (loc = location) => /\/preview\//.test(loc.pathname) || /^(localhost|127\.0\.0\.1)$/.test(loc.hostname);
-
 /** Alt+Shift+/ (code Slash, not typed into a field). Pure, for the tests. */
 export function isChord(e) {
   if (!e || e.code !== 'Slash' || !e.shiftKey || !(e.altKey || e.ctrlKey) || e.metaKey) return false;
