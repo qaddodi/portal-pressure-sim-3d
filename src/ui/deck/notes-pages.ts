@@ -51,7 +51,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       const log: { q: Unit[]; at: string; aims: boolean; plates: number; t: Try; laid: number; left: string; score: number; alts: SheetPlan['alts']; known: boolean }[] = [];
       /** Lays sheets from `q` until the notes end: the first in the versions of `tries`, the rest in TRIES, or each in the version `replay` names. */
       function* pass(q: Unit[], tries: readonly Try[], replay: Try[] = []): Generator<void, void> {
-        for (let guard = 0; q.length && guard < 400; guard++) {
+        for (let guard = 0; q.length && guard < 400 && !(o.first && ctx.kept); guard++) {
           const aimsBefore = ctx.aimsOut, platesBefore = ctx.plates, fixed = replay[guard];
           let best: { t: Try; score: number } | null = null, got: { rest: Unit[]; marks?: SheetMarks } | null = null, onPage = false;
           // (what each version laid read of itself: a version that agrees with one laid on all of that, and on nothing else, would lay the sheet just as it did, so it is not laid, notes-knobs.ts)
@@ -111,7 +111,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       };
       yield* pass(q0, TRIES, [...(o.replay ?? [])]);
       // (a recorded laying holds its tail as laid: nothing is tried over where every sheet was known)
-      if (o.search || !o.memo || log.some((x) => !x.known)) yield* tailPlates();
+      if (!o.first && (o.search || !o.memo || log.some((x) => !x.known))) yield* tailPlates();
       o.missed = log.filter((x) => !x.known).length;
       o.plan = log.map((x) => ({ t: x.t, at: x.at, left: x.left, score: x.score, alts: x.alts }));
       /** A last sheet that would hold a few lines: the sheets from one of the last with a plate laid again tighter (below). */
@@ -160,6 +160,8 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   // (both leave the opening in the hidden copy the sheets are laid in, before any sheet is shown, as the plan that held them did)
   for (const k of [aims, toc]) k?.remove();
   yield* composer(doc, host, band, n, o, aims, colophon, toc).run(units);
+  // (page 1 alone: an empty sheet stands for the rest, so it is finished as a page that is not the last)
+  const rest = o.first ? host.appendChild(Object.assign(doc.createElement('section'), { className: 'sheet' })) : null;
   const sheets = elKids(host);
   // (the folio: the page's number, then the talk's title, as a magazine's)
   sheets.forEach((sh, i) => {
@@ -191,7 +193,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   }
   // (the app's own laying, asked for the sizes its figures print at)
   if (o.figs === null) { o.figs = figWidths(host); o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []); }
-  probe.remove();
+  for (const x of [rest, probe]) x?.remove();
   return host;
 }
 
@@ -573,7 +575,9 @@ const tallMonitors = (e: HTMLElement): HTMLElement[] => elKids(e).flatMap((k) =>
  *  kept one, and how many sheets back from a page over the limit it looks. A talk with no page over the limit is laid once, as before. */
 export const BLANK_AIM = 0.12, REPAIR_LAYS = 20, REPAIR_ALTS = 10, REPAIR_BACK = 4;
 /** What is left to lay after a sheet, as a key: two versions of a sheet with the same key lay every sheet after it alike. */
-const leftOf = (rest: readonly Unit[]): string => `${rest.length}:${rest[0]?.el.textContent?.length ?? 0}`;
+const leftOf = (rest: readonly Unit[]): string => `${rest.length}:${rest[0] ? (rest[0].el.textContent?.length ?? 0) - drawnText(rest[0].el) : 0}`;
+/** The letters inside an element's pictures. They are left out of the key: a device that names one structure more or fewer on a figure still has the talk its record was made of. */
+const drawnText = (e: HTMLElement): number => (e.tagName.toLowerCase() === 'svg' ? e.textContent?.length ?? 0 : elKids(e).reduce((a, k) => a + drawnText(k), 0));
 /** The ways a talk still over the limit is laid again, in turn: a key line may stand two lines under its heading, and the sheet judge's noise (a version scoring that much worse may stand). */
 const LAY_VARIANTS: readonly { leadHere?: number; wide?: boolean }[] = [{ leadHere: LEAD_HERE_MIN }, { wide: true }, { wide: true, leadHere: LEAD_HERE_MIN }];
 /** The pages but the last that are over BLANK_AIM, by index. */
@@ -603,11 +607,21 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const { band, units, colophon } = unitsOf(full);
   setTitleStep(full, o.box);
   // (a record is of real pages: the node model, which has no layout, never takes one)
-  const search = o.search, recipe = search || o.chosen || typeof full.getBoundingClientRect !== 'function' ? undefined : recipeOf(full.getAttribute('data-talk'));
+  const search = o.search, asked = o.recipe === undefined ? recipeOf(full.getAttribute('data-talk')) : o.recipe;
+  const recipe = search || typeof full.getBoundingClientRect !== 'function' ? undefined : asked;
+  if (o.first) {
+    const page = yield* lay(doc, full, band, units, 2, { ...o, rule: { twoLine: true, ...asked?.rule, fired: 0, score: 0 }, replay: asked ? [asked.sheets[0]![1]] : [] }, colophon);
+    return stand(full, page, o);
+  }
   if (recipe) {
     const kept = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, o, recipe);
-    // (a sheet the record does not know: the talk is laid as before, unless the time for that is gone, and a slow phone keeps this laying)
-    if (!kept.of.missed || (o.watch?.spare && !o.watch.spare())) return stand(full, kept.host, o);
+    // (a sheet the record does not know was searched where it stood (Safari breaks a line apart, a word was changed): the laying stands while its pages are as full as the record's, else the talk is
+    // laid as before, unless the time for that is gone, and a slow phone keeps this laying)
+    const asFull = overOf(kept.of.blanks ?? []).length <= (recipe.over ?? -1);
+    if (!kept.of.missed || asFull || (o.watch?.spare && !o.watch.spare())) {
+      if (o.chosen) Object.assign(o.chosen, { of: kept.of, flat: recipe.flat });
+      return stand(full, kept.host, o);
+    }
   }
   // (the recorder's search starts beside the app's own laying: a layout to beat, and the figure sizes it is held to)
   const app = search ? yield* ownLaying(doc, pristine!, master, o) : undefined;
@@ -729,7 +743,7 @@ function* layRecipe(doc: Document, src: HTMLElement, o: SheetsOf, recipe: Recipe
 /** The talk as the app lays it with no record, with the time the recorder gives it, then that laying again with its figures' widths and blanks read. */
 function* ownLaying(doc: Document, src: HTMLElement, master: HTMLElement, o: SheetsOf): Generator<void, { of: SheetsOf; flat: boolean }> {
   const chosen: NonNullable<SheetsOf['chosen']> = {};
-  yield* paginateSteps(doc, src, { ...o, search: undefined, chosen, watch: o.search!.own });
+  yield* paginateSteps(doc, src, { ...o, search: undefined, recipe: null, chosen, watch: o.search!.own });
   const best = chosen.of!, flat = chosen.flat!;
   const { of } = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, { ...o, search: undefined, figs: null }, recipeFrom(best.rule!, flat, best.plan ?? []));
   // (the plan of the laying itself holds the other versions of each sheet, so the search can take it apart)

@@ -12,3 +12,7 @@ export const notesNames = {
 };
 /** Whether the route's extra names stand: the notes' walk is on and the slide is the catheter's route. */
 export const routeNotes = (cath: string | null | undefined): boolean => notesNames.on && cath === 'route';
+/** The names in the order they take their room. On paper an organ's caption comes last: it is set on its organ's middle after the solve, and whichever name an earlier figure drew first used to win,
+ *  so "Varices 0.6" gave way to RIGHT ATRIUM (22 Dec). */
+export const paperOrder = <S>(frame: ReadonlyMap<string, S>, organ: (id: string) => boolean): Iterable<[string, S]> =>
+  (notesNames.on ? [...frame].sort((a, b) => Number(organ(a[0])) - Number(organ(b[0]))) : frame);

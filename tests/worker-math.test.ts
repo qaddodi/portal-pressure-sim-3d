@@ -47,9 +47,13 @@ const sameMesh = (a: MeshData, b: BufferGeometry) => {
 test('the plain tube, cap and merge are three.js geometry, byte for byte', () => {
   for (const pts of courses()) {
     const a = new CatmullRomCurve3(pts.map((p) => new Vector3(p[0], p[1], p[2]))), b = new ThreeCurve(pts.map((p) => new ThreeVec(p[0], p[1], p[2])));
-    for (const seg of [16, 150]) {
-      const ta = tubeData(a, seg, 0.013, 14), tb = new TubeGeometry(b, seg, 0.013, 14, false);
+    // (4,700 rings of 15 are past 65,535 vertices: the index is three's 32 bits there, and 16 below it)
+    for (const seg of [16, 150, 4700]) {
+      const rings = { centres: new Float64Array((seg + 1) * 3), tangents: [] as Vector3[] };
+      const ta = tubeData(a, seg, 0.013, 14, rings), tb = new TubeGeometry(b, seg, 0.013, 14, false);
       sameMesh(ta, tb);
+      // (the rings it hands back are the curve's own points and tangents: the tube build reads them instead of asking the curve again)
+      for (const k of [0, 1, seg >> 1, seg]) { same({ x: rings.centres[3 * k]!, y: rings.centres[3 * k + 1]!, z: rings.centres[3 * k + 2]! }, a.getPointAt(k / seg)); same(rings.tangents[k]!, a.getTangentAt(k / seg)); }
       const sa = sphereData(0.02, 14, 10).translate(0.3, -0.2, 0.7), sb = new SphereGeometry(0.02, 14, 10).translate(0.3, -0.2, 0.7);
       sameMesh(sa, sb);
       sameMesh(mergeData([ta, sa, sa]), mergeGeometries([tb, sb, sb.clone()], false)!);

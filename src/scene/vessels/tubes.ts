@@ -1,7 +1,7 @@
 // Several tubes in one geometry (a trunk with its strands, a fan of tributaries): one mesh, so one draw call. A course's vertex count is fixed by its `tubular`
 // (chosen once from the course's resting length with room to spare), so a shape that changes (a collateral coiling) rewrites the positions in place.
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
-import { MeshData, mergeData, sphereData, tubeData } from '../math/mesh-data.ts';
+import { Attr, MeshData, type TubeRings, mergeData, sphereData, tubeData } from '../math/mesh-data.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { beadRadius } from './varix-bead.js';
 import { PIN_RAMP } from './coil.ts';
@@ -176,6 +176,12 @@ class HeldCurve extends CatmullRomCurve3 {
   override getTangentAt(u: number, t?: Vector3): Vector3 { return super.getTangentAt(this.at(u), t); }
 }
 const RADIAL = TUBE_RADIAL;
+/** One pair for each of `count` vertices, as the attribute holds it. */
+function pairs(count: number, pair: readonly number[]): Float32Array {
+  const a = new Float32Array(count * 2);
+  for (let i = 0; i < count; i++) { a[2 * i] = pair[0]!; a[2 * i + 1] = pair[1]!; }
+  return a;
+}
 
 /** What the map's morph reads of a tube's spline: its points, tangents and length (a plain curve here, three's where a vessel is built whole). */
 export interface CurveLike { getPointAt(u: number, target?: Vector3): Vector3; getTangentAt(u: number, target?: Vector3): Vector3; getLength(): number }
@@ -218,8 +224,10 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
     const open = c.radius > 0, R0 = open ? c.radius : HAIR;
     // the fillet's collar, never wider than the trunk it ends on (smooth joins: a bulb wider than the trunk reads as a blob at the junction)
     const collar = (end: number, d: number): number => { const a = flareAdd(c.flare?.[end], d), cl = c.clamp?.[end]; return cl?.ceil != null ? Math.min(a, Math.max(0, cl.ceil - c.radius)) : a; };
-    const tube = tubeData(curve, seg, R0, RADIAL);
-    const rks: number[] = [], rkcs: number[] = [], tks: number[] = [];
+    // (each ring's centre and tangent are tubeData's own, read back; and every per-vertex list is written where it stays)
+    const count = (seg + 1) * (RADIAL + 1), ringsOf: TubeRings = { centres: new Float64Array((seg + 1) * 3), tangents: [] }, centres = ringsOf.centres;
+    const tube = tubeData(curve, seg, R0, RADIAL, ringsOf);
+    const rks = new Float32Array(count), rkcs = new Float32Array(count), tks = new Float32Array(count);
     const clen = curve.getLength();
     const P = new Vector3(), pos = tube.attributes.position!;
     for (let k = 0; k <= seg; k++) {
@@ -227,7 +235,7 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
       const u = ringShare(k / seg, seg, c.dense), ua = curve.at(k / seg);
       const rr = open && c.hold?.r0 != null ? (c.hold.r0 + (c.radius - c.hold.r0) * holdWeight(c.hold, u)) / c.radius : 1;
       let f = (open ? (withAlong(c, c.taper && c.taperSpan ? factorSpan(c.taper, c.taperSpan, u) : factorAt(c.taper, u), u) + (collar(0, ua * clen) + collar(1, (1 - ua) * clen)) / c.radius) * (c.bead && c.bead.b > 0 ? (1 + ((beadRadius(1, c.bead.b, u, c.bead.len, c.bead.ph, c.bead.u0, c.bead.lambda) as number) - 1) * (c.hold ? holdWeight(c.hold, u) : 1)) : 1) : 1) * rr;
-      curve.getPointAt(k / seg, P);
+      P.set(centres[3 * k]!, centres[3 * k + 1]!, centres[3 * k + 2]!);
       if (open && c.sewn) {
         const f0 = f, a0 = sewnAt(c.sewn[0], 0, ua * clen), a1 = sewnAt(c.sewn[1], 1, (1 - ua) * clen);
         f *= a0 * a1;
@@ -247,11 +255,11 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
       for (let j = 0; j <= RADIAL; j++) {
         const at = k * (RADIAL + 1) + j;
         if (f !== 1) pos.setXYZ(at, P.x + (pos.getX(at) - P.x) * f, P.y + (pos.getY(at) - P.y) * f, P.z + (pos.getZ(at) - P.z) * f);
-        rks.push(open ? (c.radius * f) / radius0 : 0);
+        rks[at] = open ? (c.radius * f) / radius0 : 0;
         // (never over 1: the map's width is the engine's diameter by circSwell, so a strand the shape has engorged to twice its calibre in the body drew twice
         // that width again on the map: C1a 17 px beside its 6 px drain)
-        rkcs.push(open ? Math.min(1, c.radius / radius0) : 0);
-        tks.push(tipK(c.tipFade, u));
+        rkcs[at] = open ? Math.min(1, c.radius / radius0) : 0;
+        tks[at] = tipK(c.tipFade, u);
       }
     }
     // (a dense course's uv.x is each ring's true share, never its index share: the shaders measure the stump along uv.x)
@@ -259,17 +267,17 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
       const uvA = tube.attributes.uv!;
       for (let k = 0; k <= seg; k++) { const u = ringShare(k / seg, seg, c.dense); for (let j = 0; j <= RADIAL; j++) uvA.setX(k * (RADIAL + 1) + j, u); }
     }
-    tube.setAttribute('rk', rks, 1);
+    tube.setAttribute('rk', new Attr(rks, 1));
     // (`lensR`: from and span of the ramp stretch this course wears; (0, 0) = the vessel's own)
     const lensRange = [c.lens ? c.lens[0] : 0, c.lens ? c.lens[1] - c.lens[0] : 0];
-    tube.setAttribute('lensR', Array.from({ length: (seg + 1) * (RADIAL + 1) }, () => lensRange).flat(), 2);
+    tube.setAttribute('lensR', new Attr(pairs(count, lensRange), 2));
     // (`rkc`: the radius share on the Circuit's map, the course's own: the body's tapers, collars, beads and buried ends are the 3D figure's, and the map draws a vessel one width along its length)
-    tube.setAttribute('rkc', rkcs, 1);
+    tube.setAttribute('rkc', new Attr(rkcs, 1));
     // (`tipK`: how much of this vertex's alpha a fan's free tip has taken off, 0 to 1; a vessel with no fading tip carries 0)
-    tube.setAttribute('tipK', tks, 1);
-    const tang: number[] = [];
-    for (let k = 0; k <= seg; k++) { const t = curve.getTangentAt(k / seg); for (let j = 0; j <= RADIAL; j++) tang.push(t.x, t.y, t.z); }
-    tube.setAttribute('tang', tang, 3);
+    tube.setAttribute('tipK', new Attr(tks, 1));
+    const tang = new Float32Array(count * 3);
+    for (let k = 0, w = 0; k <= seg; k++) { const t = ringsOf.tangents[k]!; for (let j = 0; j <= RADIAL; j++, w += 3) { tang[w] = t.x; tang[w + 1] = t.y; tang[w + 2] = t.z; } }
+    tube.setAttribute('tang', new Attr(tang, 3));
     // the radius a round cap is built at: the tube's own at that end (the collar's, a buried end's held inside its trunk, a free end's tip); none at an end that carries on
     const capRadius = (end: number): number => {
       let r = open && !c.capless?.[end] ? c.radius * withAlong(c, factorAt(c.taper, end), end) * sewnAt(c.sewn?.[end], end, 0) + collar(end, 0) : HAIR;
@@ -291,13 +299,13 @@ export function* buildTubesSteps(courses: readonly Course[], tubular: readonly n
       const s = sphereData(capR, 14, 10);
       const pos = curve.getPointAt(end), t = curve.getTangentAt(end);
       s.translate(pos.x, pos.y, pos.z);
-      const n = s.attributes.position!.count, uv: number[] = [], tg: number[] = [];
-      for (let k = 0; k < n; k++) { uv.push(end, 0.5); tg.push(t.x, t.y, t.z); }
-      s.setAttribute('uv', uv, 2);
-      s.setAttribute('tang', tg, 3);
+      const n = s.attributes.position!.count, tg = new Float32Array(n * 3);
+      for (let k = 0; k < n; k++) { tg[3 * k] = t.x; tg[3 * k + 1] = t.y; tg[3 * k + 2] = t.z; }
+      s.setAttribute('uv', new Attr(pairs(n, [end, 0.5]), 2));
+      s.setAttribute('tang', new Attr(tg, 3));
       group.push(s);
     }
-    for (const e of [1, 2]) group[e]!.setAttribute('lensR', Array.from({ length: group[e]!.attributes.position!.count }, () => lensRange).flat(), 2);
+    for (const e of [1, 2]) group[e]!.setAttribute('lensR', new Attr(pairs(group[e]!.attributes.position!.count, lensRange), 2));
     for (const e of [1, 2]) group[e]!.setAttribute('tipK', new Float32Array(group[e]!.attributes.position!.count).fill(tipK(c.tipFade, e - 1)), 1);
     for (const e of [1, 2]) group[e]!.setAttribute('rk', new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? capRadius(e - 1) / radius0 : 0), 1);
     for (const e of [1, 2]) group[e]!.setAttribute('rkc', new Float32Array(group[e]!.attributes.position!.count).fill(open && !c.capless?.[e - 1] ? Math.min(1, c.radius / radius0) : 0), 1);

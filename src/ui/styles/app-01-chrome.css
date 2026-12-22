@@ -317,7 +317,6 @@ html:root .lens-btn[data-plain]::before { display: none; }
 @keyframes crossfade { from { opacity: 0; } }
 @keyframes crossfade-out { to { opacity: 0; } }
 .glass { background: var(--glass); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); border-radius: var(--r-inner); }
-.stage-clock { display: none; }
 
 /* The credit: a faint line in the figure's lower-left, shifted in from the corner. It draws over the figure in every view
    (the lobule included) and is never covered by it or by a card: it rides above the dock, a docked card or sheet

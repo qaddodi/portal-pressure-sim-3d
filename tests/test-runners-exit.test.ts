@@ -2,12 +2,21 @@
 // is in file order) must never stall the suite: every way the suite is run asks node to end a file's process once its tests are done.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { parseAst } from 'rolldown/parseAst';
+import { runnerArgs } from '../scripts/gate-lib.mjs';
 
-test('every runner of the test files passes --test-force-exit', () => {
+test('every runner of the test files passes --test-force-exit', (t) => {
   const read = (p: string): string => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
-  for (const p of ['package.json', 'scripts/pre-push.mjs', 'scripts/tests-daily.mjs', 'scripts/test-time.mjs']) assert.ok(read(p).includes('--test-force-exit'), `${p} runs node --test without --test-force-exit`);
+  for (const p of ['package.json', 'scripts/tests-daily.mjs', 'scripts/test-time.mjs']) assert.ok(read(p).includes('--test-force-exit'), `${p} runs node --test without --test-force-exit`);
+  // (the push gate builds its arguments in gate-lib, so it is judged by running a file that never ends with them)
+  const dir = mkdtempSync(join(tmpdir(), 'force-exit-')), file = join(dir, 'open.test.js');
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  writeFileSync(file, "import { test } from 'node:test';\nsetInterval(() => {}, 1000);\ntest('passes', () => {});\n");
+  for (const shared of [false, true]) assert.equal(spawnSync(process.execPath, [...runnerArgs(shared), file], { timeout: 30_000, env: { ...process.env, NODE_TEST_CONTEXT: undefined } }).status, 0, `the push gate waits on an open file (shared ${shared})`);
 });
 
 // The other side of that flag: it ends the process once the tests DECLARED SO FAR are done. A test declared after a top-level `await` that outlasts them is never run and the file still passes

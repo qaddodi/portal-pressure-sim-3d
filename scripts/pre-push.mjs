@@ -22,7 +22,7 @@ import { testPasses } from './serial-lane.mjs';
 import { DEEP_BUDGET_SECONDS, SLOW_WARN_SECONDS, addSweeps, areaSweeps, longestFirst, selectWithDepth, shareGroups, sharedSweeps, withinBudget } from './pre-push-select.mjs';
 import { affectedBy, buildGraph } from './import-graph.mjs';
 import { globalTests } from './global-checks.mjs';
-import { FILE_LEVEL, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
+import { FILE_LEVEL, failuresOf, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, parseRunReport, progressLine, readQuarantine, resolveBase, runnerArgs, splitByCharts, unexpectedSkip } from './gate-lib.mjs';
 import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles } from './gate-manifest.mjs';
 import { cacheDir, restore, save } from './bake-cache.mjs';
 import { CORE_CHECKS } from './core-checks.mjs';
@@ -170,7 +170,7 @@ const maySkip = json('tests/may-skip.json', {});
 let reportSeq = 0;
 const nodeTest = async (fs, sharedRun) => {
   const reportFile = `${tmpdir()}/pps-gate-${process.pid}-${reportSeq++}.jsonl`;
-  const args = ['--test', '--test-force-exit', ...(sharedRun ? ['--experimental-test-isolation=none'] : []), '--test-reporter=tap', '--test-reporter-destination=stdout',
+  const args = [...runnerArgs(sharedRun), '--test-reporter=tap', '--test-reporter-destination=stdout',
     `--test-reporter=${root}scripts/gate-reporter.mjs`, `--test-reporter-destination=${reportFile}`, ...fs.map((f) => `tests/${f}`)];
   const r = await node(fs.length > 1 ? `${fs.length} sweep files` : fs[0], args, { limit: sharedRun ? TEST_TIMEOUT * 2 : fileLimit(TEST_TIMEOUT, Math.max(timings[fs[0]] ?? 0, balance[fs[0]] ?? 0)), env: { PPS_BAKE_NO_AUTO: '1' } });
   const report = parseRunReport((() => { try { return readFileSync(reportFile, 'utf8'); } catch { return ''; } })());
@@ -184,13 +184,6 @@ const late = [], LATE = deepFlag || all ? Infinity : lateFrom({ budget: BUDGET, 
 const live = new Set();
 const beat = setInterval(() => { if (total) say(progressLine({ done: doneCount, total, running: [...live], seconds: secs(), failed: failed.length })); }, 15000);
 beat.unref();
-/** The failures of a run that did not pass: the tests the reporter named, or the whole file (a timeout, a crash before any test reported, an unexpected skip). */
-const failuresOf = (r) => {
-  const list = [...r.report.failures];
-  if (r.timedOut) list.push({ name: FILE_LEVEL, message: `timed out after ${Math.round(r.seconds)} s` });
-  else if (!list.length) list.push({ name: FILE_LEVEL, message: r.out.trim().split('\n').slice(-6).join(' ').slice(-600) });
-  return list;
-};
 const report = (f, r) => {
   doneCount++; ran.add(f);
   observed[f] = Math.round(r.seconds * 10) / 10;

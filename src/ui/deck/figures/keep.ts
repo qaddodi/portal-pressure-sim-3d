@@ -23,6 +23,9 @@ export function wordsSig(script: unknown): string {
 /** The key a talk's figures are kept under: the build, the talk and (a talk of your own) its words' signature. Pure. */
 export const keepKey = (build: string, id: string, mine: object | null): string => `${build}|${id}|${mine ? wordsSig(mine) : ''}`;
 
+/** What talk `id`'s notes are made of on this device (keepKey), or '' in a local run: the finished PDF is opened again while this is the same (pdf-keep.ts findPdf). */
+export const madeKey = (id: string, mine: object | null): string => { const b = buildNow(); return b ? keepKey(b, id, mine) : ''; };
+
 /** The talks known to be kept for this build (read ahead by `primeKept`): the menu decides in its tap whether Print notes may open a tab. */
 const known = new Set<string>();
 

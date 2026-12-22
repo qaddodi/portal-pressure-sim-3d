@@ -18,6 +18,10 @@ export const PDF_KEEP = 4;
 /** The header the worker adds to a kept PDF's answer, so the page can tell its own kept file from anything else the address could return (a host's 404 page, a dev server's index page). */
 export const PDF_KEPT_HEADER = 'x-pps-kept';
 
+/** The header a kept PDF carries for what it was made of (figures/keep.ts keepKey: the build, the talk, a talk of your own's words): Print notes opens it again only when that is still so. */
+export const PDF_MADE_HEADER = 'x-pps-made';
+const madeOf = (made: string): string => encodeURIComponent(made);
+
 /** The file's name: the talk's title as a file name, then "lecture-notes.pdf". Pure. */
 export const pdfName = (title: string): string => `${fileSlug(title, 60, 'notes')}-lecture-notes.pdf`;
 /** A kept PDF's address under `scope` (the app's own folder, ending in a slash). Pure. */
@@ -35,7 +39,7 @@ export const keepEnvOf = (w: Window): KeepEnv => ({ controller: w.navigator?.ser
 
 /** Keeps `bytes` as the PDF of talk `talk` under `scope` and answers its address, checked through the worker; null when this page cannot (no worker in charge, no cache storage, the worker does not
  *  answer it with the kept file). Never throws. */
-export async function keepPdf(env: KeepEnv, scope: string, talk: string, title: string, bytes: Uint8Array): Promise<string | null> {
+export async function keepPdf(env: KeepEnv, scope: string, talk: string, title: string, bytes: Uint8Array, made = ''): Promise<string | null> {
   if (!env.controller || !env.caches) return null;
   try {
     const url = pdfAddress(scope, talk, title), cache = await env.caches.open(pdfCacheName(scope));
@@ -45,16 +49,33 @@ export async function keepPdf(env: KeepEnv, scope: string, talk: string, title: 
       'Content-Disposition': `inline; filename="${pdfName(title)}"`,
       'Cache-Control': 'no-store',
       [PDF_KEPT_HEADER]: '1',
+      ...(made ? { [PDF_MADE_HEADER]: madeOf(made) } : {}),
     };
     // (the newest PDF_KEEP stay: this one, then the newest of the rest; keys() lists them in the order they were put)
     const old = (await cache.keys()).map((r) => r.url).filter((u) => u !== url);
     for (const u of old.slice(0, Math.max(0, old.length - (PDF_KEEP - 1)))) await cache.delete(u);
     await cache.put(url, new Response(new Blob([bytes as BlobPart], { type: 'application/pdf' }), { headers }));
     // (read back through the worker: an older worker without the route, or none, sends the address to the host, which answers with no kept file)
-    const back = await env.fetch(url, { cache: 'no-store' });
-    const ok = back.ok && back.headers.get(PDF_KEPT_HEADER) === '1' && /application\/pdf/.test(back.headers.get('content-type') ?? '');
-    // (the body is not wanted: let it go, without waiting on it)
-    back.body?.cancel().catch(() => undefined);
-    return ok ? url : null;
+    return await answered(env, url) ? url : null;
   } catch { return null; }
+}
+/** Whether the worker answers `url` with the kept file. */
+async function answered(env: KeepEnv, url: string): Promise<boolean> {
+  const back = await env.fetch(url, { cache: 'no-store' });
+  // (the body is not wanted: let it go, without waiting on it)
+  back.body?.cancel().catch(() => undefined);
+  return back.ok && back.headers.get(PDF_KEPT_HEADER) === '1' && /application\/pdf/.test(back.headers.get('content-type') ?? '');
+}
+
+/** The address of the PDF of talk `talk` this copy already keeps, made of `made`, or null: a second Print notes goes straight to it. Never throws. */
+export async function findPdf(env: KeepEnv, scope: string, talk: string, made: string): Promise<string | null> {
+  if (!made || !env.controller || !env.caches) return null;
+  try {
+    const cache = await env.caches.open(pdfCacheName(scope)), dir = new URL(`${PDF_DIR}${encodeURIComponent(talk)}/`, scope).href;
+    for (const { url } of await cache.keys()) {
+      if (!url.startsWith(dir) || (await cache.match(url))?.headers.get(PDF_MADE_HEADER) !== madeOf(made)) continue;
+      if (await answered(env, url)) return url;
+    }
+  } catch { /* (it is made again) */ }
+  return null;
 }
