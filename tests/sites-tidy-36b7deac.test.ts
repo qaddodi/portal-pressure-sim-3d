@@ -65,7 +65,7 @@ test('plane: a point alone keeps what the layout gave it; a name already on a le
 
 test('plane: the leader is drawn by the one frame code for every plane that draws names', () => {
   const frame = readFileSync('src/ui/charts/plane/frame.ts', 'utf8'), model = readFileSync('src/ui/charts/plane/model.ts', 'utf8');
-  assert.match(frame, /if \(n\?\.lead\) seg\(\{ x1: p\.x, y1: p\.y, x2: n\.lead\[0\], y2: n\.lead\[1\] \}, lk\('plane\.lead'\)\)/);
+  assert.match(frame, /if \(n\?\.lead\) \{ const \[x2, y2\] = leadEnd\(p, n, [^;]+\); seg\(\{ x1: p\.x, y1: p\.y, x2, y2 \}, lk\('plane\.lead'\)\)/);
   assert.match(model, /leadTogether\(at, lay\.names, pr, fr,/);
 });
 
