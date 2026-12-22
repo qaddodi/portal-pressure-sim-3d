@@ -196,7 +196,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "line": "In non-obese MASLD, an LSM of {lsm} meets the {fact:lsm.rulein|pill} rule, and with platelets of {plt}, CSPH is ruled in without HVPG measurement. Start carvedilol.",
    "notes": "The stiffness rule-in ({fact:lsm.rulein}) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning a BMI <30. In MASLD with " +
     "obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, decides. Between 15 and 25 kPa the LSM alone does not decide. Baveno VIII calls " +
-    "CSPH present when a validated model (ANTICIPATE, built on LSM and platelet count, or in MASLD with obesity ANTICIPATE-NASH, which adds the BMI) puts its probability at " +
+    "CSPH present when a validated model (ANTICIPATE, built on LSM and platelet count, or in MASLD with obesity ANTICIPATE-NASH) puts its probability at " +
     "{fact:anticipate.rulein}, or when the spleen stiffness (SSM) with the 100 Hz probe is {fact:ssm.rulein}. Over the two years his HVPG has risen " +
     "above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG " +
     "measurements. Sources: Baveno VIII 1.15, 1.16, 1.16a, 1.16b.",

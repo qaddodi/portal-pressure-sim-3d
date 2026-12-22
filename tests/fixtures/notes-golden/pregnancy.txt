@@ -25,7 +25,7 @@ sheet 2 blank 4.2% fill 1.00
     div.col y226.6 h225.4 w90.0 "PregnancyHow does pregnanc"
       section.slide y0.0 h113.9 w90.0 "PregnancyHow does pregnanc"
       section.slide y113.9 h111.5 w90.0 "What does more portal infl"
-sheet 3 blank 3.3% fill 1.00
+sheet 3 blank 4.3% fill 1.00
   div.band.plate-band y0.0 h120.0 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
     section.slide.plate.at-c y0.0 h120.0 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
       div.plate-head y4.7 h0.0 w185.9 ""
@@ -33,9 +33,9 @@ sheet 3 blank 3.3% fill 1.00
         figure.fig.group y0.0 h109.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
         div.plate-text y109.1 h0.0 w0.0 ""
   div.cols y120.0 h107.8 w185.9 "ManagementDoes the second-"
-    div.col y0.0 h99.9 w90.0 "ManagementDoes the second-"
-      section.slide.open y0.0 h99.9 w90.0 "ManagementDoes the second-"
-    div.col y99.9 h104.9 w90.0 "Fig. 4 Curve. In section 2"
+    div.col y0.0 h95.3 w90.0 "ManagementDoes the second-"
+      section.slide.open y0.0 h95.3 w90.0 "ManagementDoes the second-"
+    div.col y95.3 h104.9 w90.0 "Fig. 4 Curve. In section 2"
       section.slide.cont.open y0.0 h72.3 w90.0 "Fig. 4 Curve. In section 2"
       section.slide.cont.open y77.0 h27.9 w90.0 "For medium and large varic"
 sheet 4 blank 19.0% fill 1.00

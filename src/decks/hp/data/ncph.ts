@@ -251,8 +251,8 @@ const DECK_DATA: CopiedDeck = {
      "where the venule is. The lesion runs from a narrowed lumen to a venule that has gone, and a narrowed venule inside a thickened muscular wall " +
      "is called muscularized. Tracts are affected unevenly, so the tract next door can look normal, and in the drawing the mix of spared, narrowed " +
      "and closed tracts is a drawing choice, not a measured proportion. Baveno VIII counts muscularized portal venules, or stenosis of the portal " +
-     "venules in {fact:share.ormore-50-pct} or more of the portal tracts, as a major histologic criterion, and stenosis in {fact:share.range-25-to-49-pct} of tracts as a minor " +
-     "one (8.43). A venule that has gone cannot carry portal blood to its sinusoids, which is why the resistance sits upstream of them. Sources: " +
+     "venules in {fact:share.ormore-50-pct} or more of the portal tracts, as a major histologic criterion " +
+     "(8.43). A venule that has gone cannot carry portal blood to its sinusoids, which is why the resistance sits upstream of them. Sources: " +
      "Baveno VIII 8.43; the 2026 multisociety consensus (Hernandez-Gea et al., Hepatol Int 2026, PMID 42207228).",
    "ask": [
     "A biopsy tract shows a hepatic artery and a bile duct but no portal venule. What is the lesion, and what share of the tracts must show it to count as a major criterion?",

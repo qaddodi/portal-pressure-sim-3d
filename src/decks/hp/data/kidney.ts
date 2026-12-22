@@ -229,7 +229,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The abdominal perfusion pressure is MAP minus IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
-   "notes": "The definition comes from the World Society of the Abdominal Compartment Syndrome (WSACS). In critically ill adults the IAP is about 5 to 7 mmHg and lowers the APP little. "
+   "notes": "The definition comes from the World Society of the Abdominal Compartment Syndrome (WSACS). In critically ill adults a normal IAP is about 5 to 7 mmHg, too low to matter much. "
     + "The WSACS consensus made no recommendation on an APP-directed resuscitation target. "
     + "The blood pressure itself keeps the lines Baveno VIII sets (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). "
     + "The tile is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure. "

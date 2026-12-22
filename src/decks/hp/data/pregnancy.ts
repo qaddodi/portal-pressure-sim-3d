@@ -206,7 +206,7 @@ const DECK_DATA: CopiedDeck = {
    "cite": "Baveno VIII 8.17",
    "line": "If screening was not done in the year before conception, screen in the second trimester (Baveno VIII 8.17, written for vascular liver disease). On " +
      "propranolol the varix measures {varix}, with red wale marks; press Untreated to see it enlarge.",
-   "notes": "Baveno VIII, written for vascular liver disease, advises the EGD in the second trimester; AASLD 2024 says early in it. It follows organogenesis and " +
+   "notes": "AASLD 2024 places the EGD early in the second trimester. That trimester follows organogenesis and " +
     "precedes both the peak in blood volume and labor. Varices can enlarge quickly, so a normal EGD before pregnancy does not settle the question. For " +
     "medium and large varices AASLD 2024 recommends a nonselective beta-blocker or band ligation in pregnancy, and prefers band ligation when cherry-red " +
     "spots or red wale marks are present, as in this patient. AASLD 2024 notes that few data exist to guide the management of varices in pregnancy. " +

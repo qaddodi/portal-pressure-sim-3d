@@ -11,5 +11,17 @@
     "expect": "depth rule moves the outline"
    }
   ]
+ },
+ "tests/notes-real-blank.test.ts": {
+  "owner": "Thread \"Check every citation in the talks\"",
+  "why": "Owner's card, 22 Dec: \"Send now, pause the blank check\". The citation wording (his card \"Apply A, B and C\") leaves 8 talks over their blank-paper ceiling on real Letter pages: albumin, encephalopathy, lobule, next-bleed, tips-candidacy (the new words), ascites, day, first-tap (measured the same or worse on the preview's old words). Longer layout searches did not close it. No ceiling is raised.",
+  "since": "2026-12-22",
+  "expires": "2027-01-04",
+  "tests": [
+   {
+    "name": "the hard blank gate: no talk has more holes on its real Letter pages, or a larger one, than its ceiling (tests/notes-hole-ceiling.json, a frozen file that only goes down)",
+    "expect": "8 talks over their ceiling"
+   }
+  ]
  }
 }

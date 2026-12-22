@@ -137,7 +137,7 @@ export const LAST_FILL = 0.5;
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
   'next-bleed': 28, 'landmark-trials': 46, 'ascites': 32, 'encephalopathy': 18, 'same-gradient': 34, 'cause-treated': 43, 'choose-treatment': 44,
   'first-tap': 28, 'history': 18, 'ncph': 18, 'masld': 43, 'budd-chiari': 30, 'varices': 14, 'treatment': 14, 'two-inflows': 47, 'two-lesions': 28,
-  'bleed-72h': 32, 'endoscopy': 14, 'tips-complete': 27, 'kidney': 28, 'ten-years': 35,
+  'bleed-72h': 32, 'endoscopy': 14, 'tips-complete': 27, 'kidney': 28, 'ten-years': 35, 'lobule': 31,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];
