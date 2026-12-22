@@ -43,6 +43,8 @@ test('a Lobule built on a page asks for nothing and waits; asked, it reads the f
   await new Promise((r) => setImmediate(r));
   assert.ok(l3.weldCount > 100, `the baked plan is laid in (${l3.weldCount} welds)`);
   assert.equal(gunzipSync(body).readUInt32LE(0), 0x3242574c, 'the file is the second layout');
+  assert.equal(await weldBytes(), null, 'the plan is made, so the quiet ladder reads nothing in to hold');
+  assert.equal(asked, 1);
 });
 
 test('a Lobule whose file cannot be read stops waiting at once: a person is never held for ten seconds of planning, the dive goes on with round-ended tubes', async () => {
