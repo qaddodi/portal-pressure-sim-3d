@@ -1143,19 +1143,15 @@ export class Sinusoid3D {
     const key = [q64(S.inl), q64(S.inr), q64(S.lum), q64(S.pinch), q64(S.col), ...P.cCell, ...P.cCol, ...P.cBg, ...P.cLymph, ...P.cEndoN].join('|');
     if (key === this.mediaKey) return false;
     this.mediaKey = key;
-    const xs: number[] = [];
-    for (let x = -REACH; x < -60; x += 1) xs.push(x);
-    for (let x = -60; x < INLET.xJ; x += 0.5) xs.push(x);
-    xs.push(INLET.xJ);
-    // (the widths and the funnel's share are worked out once for each x and the crown once for each row or line, not at every point of every strip: the build runs each frame of a patient's ease)
-    const R = MEDIA.rows, e = 0.05, seen = new Map<number, readonly [number, number, number]>();
+    const xs = [...Array.from({ length: REACH - 60 }, (_, i) => i - REACH), ...Array.from({ length: Math.ceil((INLET.xJ + 60) / 0.5) }, (_, i) => i * 0.5 - 60), INLET.xJ];
+    const R = MEDIA.rows, e = 0.05, seen = new Map<number, readonly [number, number, number]>();   // (each x's widths and funnel share worked out once: the build runs each frame of a patient's ease)
     const at = (x: number) => { let c = seen.get(x); if (!c) seen.set(x, c = [g.wallIn(x) - 0.12, g.hepIn(x) + 0.35, blendShare(x, S)]); return c; };
     const yAt = (x: number, t: number) => { const c = at(x); return lerp(c[0], c[1], t); };
     const top = (t: number) => MEDIA.edge + MEDIA.rise * Math.sin(Math.PI * clamp(t, 0, 1)) ** 0.6;
+    const zOn = (t: number, lift: number) => { const zt = top(t); return (x: number) => lerp(MEDIA.sunk, zt, at(x)[2]) + lift; };
     const cMedia = mix3(P.cCell, P.cCol, 0.55), cAdv = mix3(P.cCell, P.cBg, 0.3);
     const tones: [RGB, RGB, RGB, RGB] = [deep(cMedia, 0.8), mix3(cMedia, [1, 1, 1], 0.3), cAdv, deep(cAdv, 0.7)];
-    const [wall, nuc, fib] = this.mediaB.map((b) => b.reset()) as [MeshBuilder, MeshBuilder, MeshBuilder];
-    const cols = xs.map((x) => ({ x, c: at(x), f: at(x + 0.25), b: at(x - 0.25) }));
+    const [wall, nuc, fib] = this.mediaB.map((b) => b.reset()) as [MeshBuilder, MeshBuilder, MeshBuilder], cols = xs.map((x) => ({ x, c: at(x), f: at(x + 0.25), b: at(x - 0.25) }));
     const rows = Array.from({ length: R + 1 }, (_, j) => ({ t: j / R, z: top(j / R), zf: top(j / R + e), zb: top(j / R - e), tone: wallTone(tones, j / R) }));
     for (const sd of [-1, 1] as Side[]) {
       const r0 = wall.count;
@@ -1180,13 +1176,11 @@ export class Sinusoid3D {
       for (let x0 = -REACH + 8; x0 < END; x0 += 8) {
         const xc = x0 + 3 * hash(x0 * 0.91 + sd * 3), len = 2.2, t = 0.2 + 0.3 * hash(x0 * 1.7 + sd);
         if (xc + len > END) continue;
-        const zt = top(t);
-        strip(nuc, lensXs(xc, len), (x, u) => Y(sd * (yAt(x, t) + u * (0.06 + 0.17 * lens(x, xc, len)))), (x) => lerp(MEDIA.sunk, zt, at(x)[2]) + 0.035);
+        strip(nuc, lensXs(xc, len), (x, u) => Y(sd * (yAt(x, t) + u * (0.06 + 0.17 * lens(x, xc, len)))), zOn(t, 0.035));
       }
       const fx = xs.filter((x) => x <= END), thin = (x: number) => 1 - smooth(END - 10, END, x);
       for (const [t, ph] of [[0.62, 0.4], [0.76, 2.1], [0.88, 4.0]] as const) {
-        const zt = top(t);
-        strip(fib, fx, (x, u) => Y(sd * (yAt(x, t) + 0.1 * Math.sin(0.33 * x + ph) + u * 0.07 * thin(x))), (x) => lerp(MEDIA.sunk, zt, at(x)[2]) + 0.03);
+        strip(fib, fx, (x, u) => Y(sd * (yAt(x, t) + 0.1 * Math.sin(0.33 * x + ph) + u * 0.07 * thin(x))), zOn(t, 0.03));
       }
     }
     wall.build(this.media.geometry); nuc.build(this.mediaNuc.geometry); fib.build(this.mediaFibre.geometry);
@@ -1196,8 +1190,7 @@ export class Sinusoid3D {
     return true;
   }
   private mediaKey = '';
-  /** The wall's, its nuclei's and its fibres' builders, filled again over the same arrays at each build. */
-  private readonly mediaB = [new MeshBuilder(), new MeshBuilder(), new MeshBuilder()];
+  private readonly mediaB = [new MeshBuilder(), new MeshBuilder(), new MeshBuilder()];   // (the wall's, its nuclei's and its fibres': filled again over the same arrays at each build)
 
   dispose(): void {
     this.disposed = true; this.catchUpJob?.cancel();
