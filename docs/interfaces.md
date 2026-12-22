@@ -23,10 +23,12 @@ Phases run in that fixed order each frame: engine (adopt the newest engine frame
 Nothing runs when nobody asked: **0 frames drawn when nothing moves**. Never call `requestAnimationFrame` (a test fails it).
 
 ```ts
-import { Tweened, easeArrive, easeInOutCubic, MOTION } from '../clock/tween.ts';
-const x = new Tweened(0, 'card-x');  x.to(120, { ms: MOTION.cardInMs, ease: easeArrive, done });  x.value   // read in a clock system
+import { Ease } from '../clock/ease.ts';
+import { easeArrive, easeInOutCubic, MOTION } from '../clock/tween.ts';
+const x = new Ease(0, 'card-x');  x.to(120, { ms: MOTION.cardInMs, curve: easeArrive, done });  x.value   // holds the clock itself while it moves
 ```
-`MOTION` is the motion table of look-and-feel section 7 (shot 950 ms, card 280 ms, wallet 280 ms, tags back 180 ms, roll 400 ms).
+`Ease` (`src/clock/ease.ts`) is the one eased value: `{ ms, curve }`, `{ perMs }` or `{ tauMs }`; only `snap()` jumps it.
+`MOTION` (`src/clock/tween.ts`) is `cardInMs`, `tagBackMs` and `rollMs`; the other durations are in `src/shared/motion.ts` and `src/ui/surface/motion.ts`.
 
 R3F: `<Canvas frameloop="never">` with `<ClockBridge/>` (`src/clock/r3f.tsx`) inside. Draws happen in the clock's render phase.
 

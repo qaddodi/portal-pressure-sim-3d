@@ -21,6 +21,30 @@ export function gateResult(o) {
   };
 }
 
+/** One result from the shards of a run (`count` of them). A share that did not report, or a list the shards did not cover between them, is a failure: what never ran is never read as green. */
+export function mergeShards(results, count) {
+  const got = results.filter((r) => r?.shard);
+  const all = (k) => [...new Set(got.flatMap((r) => r[k] ?? []))];
+  const failed = all('failed');
+  const missing = Array.from({ length: count }, (_, i) => i + 1).filter((i) => !got.some((r) => r.shard.index === i));
+  for (const i of missing) failed.push(`shard ${i} did not finish`);
+  const files = got.flatMap((r) => r.shard.files);
+  if (new Set(got.map((r) => r.shard.plan)).size > 1) failed.push('the shards planned different test lists');
+  else if (!missing.length && (files.length !== got[0].shard.planned || new Set(files).size !== files.length)) failed.push('the shards did not cover the planned list');
+  const checks = Object.assign({}, ...got.map((r) => r.checks));
+  if (!missing.includes(1) && [checks.typecheck, checks.lint].some((v) => typeof v !== 'boolean')) failed.push('the typecheck or the lint was not run');
+  const lists = [...new Set(got.flatMap((r) => Object.keys(r.notRun)))];
+  const most = (k) => Math.max(0, ...got.map((r) => r[k]));
+  return {
+    ...gateResult({
+      ok: got.every((r) => r.ok) && !failed.length, failed, failedQuarantined: all('failedQuarantined'), passedQuarantined: all('passedQuarantined'), quarantineExpired: all('quarantineExpired'),
+      base: got[0]?.base, fork: got[0]?.fork, changed: most('changed'), ran: got.reduce((n, r) => n + r.ran, 0), seconds: most('seconds'), checks, staleDecks: most('staleDecks'),
+    }),
+    notRun: Object.fromEntries(lists.map((k) => [k, [...new Set(got.flatMap((r) => r.notRun[k] ?? []))]])),
+    partial: got.some((r) => r.partial),
+  };
+}
+
 /** One line per list that was left out, so a run that left things out says what and how many. */
 export function notRunLines(r) {
   const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'over 45 s each', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
@@ -30,7 +54,8 @@ export function notRunLines(r) {
 /** GitHub commit status for a result: red for a failure, amber (pending) for PARTIAL so it never reads as green, green for a complete run. The description is cut to the 140 characters GitHub keeps. */
 export function statusFor(r) {
   const cut = (s) => (s.length > 140 ? `${s.slice(0, 137)}...` : s);
-  if (!r.ok) return { state: 'failure', description: cut(`FAILED: ${[...(r.checks.typecheck === false ? ['typecheck'] : []), ...(r.checks.lint === false ? ['lint'] : []), ...r.failed].join(', ') || 'see the run'}`) };
+  const badChecks = Object.keys(r.checks).filter((k) => r.checks[k] === false);
+  if (!r.ok) return { state: 'failure', description: cut(`FAILED: ${[...badChecks, ...r.failed].join(', ') || 'see the run'}`) };
   if (r.partial) return { state: 'pending', description: cut(`PARTIAL: ${r.notRun.charts.length} chart-data test file(s) not run, ${r.staleDecks} deck(s) of baked numbers stale; re-run when the bake lands`) };
   return { state: 'success', description: cut(`complete: ${r.ran} test file(s), typecheck and lint ok${r.failedQuarantined.length ? `, ${r.failedQuarantined.length} known red (quarantined)` : ''}`) };
 }

@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { gateBase, gateResult, isComplete, knownRedLine, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
+import { gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
+import { parseShard, planId, shardFiles } from '../scripts/gate-shard.mjs';
 
 const ok = (o: object = {}) => gateResult({ ok: true, ran: 120, seconds: 200, checks: { typecheck: true, lint: true }, ...o });
 
@@ -69,4 +70,33 @@ test('a quarantine entry can own the suite file a record names, a removed file i
   assert.deepEqual(r.unaccounted, []);
   assert.match(knownRedLine(r), /1 red file\(s\) quarantined, 1 re-run green, 0 nobody owns/);
   assert.equal(knownRedLine(reconcileRecord(null, files)), '');
+});
+
+const planned = Array.from({ length: 23 }, (_, i) => `t${String(i).padStart(2, '0')}.test.ts`);
+const share = (index: number, o: object = {}) => {
+  const files = shardFiles(planned, { index, count: 3 }, { seconds: (f: string) => (f === 't07.test.ts' ? 300 : 20), lane: new Set(['t07.test.ts']) });
+  const checks = index === 1 ? { typecheck: true, lint: true } : {};
+  return { ...ok({ ran: files.length, checks }), shard: { index, count: 3, plan: planId(planned), planned: planned.length, files }, ...o };
+};
+
+test('the shards cover the planned list once each, and a long serial file has a runner that takes little else', () => {
+  const files = [1, 2, 3].map((i) => share(i).shard.files);
+  assert.deepEqual(files.flat().sort(), planned);
+  assert.ok(files.find((f) => f.includes('t07.test.ts'))!.length <= 2);
+  assert.deepEqual(parseShard('2/4'), { index: 2, count: 4 });
+  for (const bad of ['0/4', '5/4', '2', '']) assert.equal(parseShard(bad), null, bad);
+});
+
+test('the verdict is complete only when every shard ran its share and the checks: anything that did not report is red', () => {
+  const whole = mergeShards([share(1), share(2), share(3)], 3);
+  assert.equal(statusFor(whole).state, 'success');
+  assert.match(statusFor(whole).description, /^complete: 23 test file/);
+  assert.match(statusFor(mergeShards([share(1), null, share(3)], 3)).description, /shard 2 did not finish/);
+  assert.match(statusFor(mergeShards([share(1), share(2, { shard: { ...share(2).shard, plan: 'other' } }), share(3)], 3)).description, /planned different/);
+  assert.match(statusFor(mergeShards([share(1), share(2, { shard: { ...share(2).shard, files: [] } }), share(3)], 3)).description, /did not cover/);
+  assert.match(statusFor(mergeShards([share(1, { checks: {} }), share(2), share(3)], 3)).description, /typecheck or the lint was not run/);
+  assert.match(statusFor(mergeShards([share(1), share(2, { ok: false, failed: ['x.test.ts'] }), share(3)], 3)).description, /FAILED: x\.test\.ts/);
+  assert.match(statusFor(mergeShards([share(1, { ok: false, checks: { typecheck: true, lint: false } }), share(2), share(3)], 3)).description, /FAILED: lint/);
+  const stale = share(3, { partial: true, staleDecks: 4, notRun: { charts: ['c.test.ts'] } });
+  assert.equal(statusFor(mergeShards([share(1), share(2), stale], 3)).state, 'pending');
 });
