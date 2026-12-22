@@ -209,18 +209,18 @@ test('a recipe the model cannot make, or no recipe, opens as before: the setting
 
 test('a link goes to the share sheet on an iPhone or iPad, to the clipboard on a computer, and a closed sheet is left at that', async () => {
   const { giveLink } = await import('../src/ui/shell/give-link.ts');
-  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!, sent: unknown[] = [], copied: string[] = [];
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!, sent: { url: string }[] = [], copied: string[] = [];
   const as = (nav: object) => Object.defineProperty(globalThis, 'navigator', { configurable: true, value: nav });
   const clipboard = { writeText: async (t: string) => { copied.push(t); } };
   try {
-    as({ maxTouchPoints: 5, clipboard, share: async (d: unknown) => { sent.push(d); } });
+    as({ maxTouchPoints: 5, clipboard, share: async (d: { url: string }) => { sent.push(d); } });
     giveLink('https://example.org/#s=a', 'Copied');
     assert.deepEqual(sent, [{ url: 'https://example.org/#s=a' }], 'asked inside the tap, with the link alone');
     as({ maxTouchPoints: 5, clipboard, share: () => Promise.reject(Object.assign(new Error('closed'), { name: 'AbortError' })) });
     giveLink('https://example.org/#s=b', 'Copied');
     await new Promise((r) => setImmediate(r));
     assert.deepEqual(copied, []);
-    as({ maxTouchPoints: 0, clipboard, share: async (d: unknown) => { sent.push(d); } });
+    as({ maxTouchPoints: 0, clipboard, share: async (d: { url: string }) => { sent.push(d); } });
     giveLink('https://example.org/#s=c', 'Copied');
     await new Promise((r) => setImmediate(r));
     assert.deepEqual(copied, ['https://example.org/#s=c']);
