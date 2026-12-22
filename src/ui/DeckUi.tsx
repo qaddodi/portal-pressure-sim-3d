@@ -21,6 +21,7 @@ import { ScopeLens } from './scope/ScopeLens.tsx';
 import { linkModel } from './talk/deck-model.ts';
 import { linkStates } from '../decks/hp/link.ts';
 import { JumpList, BlackScreen } from './deck/JumpList.tsx';
+import { RemoteJoin } from './deck/remote/remote-join.tsx';
 import { noteResume } from './deck/resume.ts';
 import { HV_VALID_KEY } from './cuts.ts';
 import { landOn } from './deck/deck-of.ts';
@@ -110,6 +111,7 @@ export function DeckUi() {
       {deck && hasStops && <PresenterBar />}
       {deck && hasStops && <CardBoundary resetKey={`${deck.id}:${stopKey}`}><CardLayer deck={deck} /></CardBoundary>}
       {deck && hasStops && <JumpList />}
+      {deck && hasStops && <RemoteJoin />}
       {deck && <BlackScreen />}
     </div>
   );

@@ -1,0 +1,45 @@
+@layer components {
+/* The iPhone remote's page (remote-phone.tsx): one column the height of the screen, the words taking what is left. */
+.rm { display: flex; flex-direction: column; gap: 12px; height: 100dvh; padding: calc(8px + var(--safe-t)) calc(16px + var(--safe-r)) calc(12px + var(--safe-b)) calc(16px + var(--safe-l));
+  background: var(--bg); color: var(--text); font-family: var(--font-ui); -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: manipulation; animation: rm-in var(--d-small) var(--ease-arrive) both; }
+.rm p, .rm h1, .rm h2, .rm h3, .rm figure { margin: 0; }
+.rm-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: 17px; color: var(--text-2); font-variant-numeric: tabular-nums; }
+.rm-top output { font-size: 30px; font-weight: 600; color: var(--text); }
+.rm-late { color: var(--caution); }
+.rm-lost { color: var(--caution); font-size: 15px; }
+.rm-picture { display: flex; flex-direction: column; gap: 4px; }
+.rm-frame { position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-inner); background: var(--surface); box-shadow: 0 0 0 1px var(--hairline); touch-action: none; }
+.rm-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: rm-in var(--d-small) var(--ease-arrive) both; }
+.rm-black { position: absolute; inset: 0; display: grid; place-items: center; background: var(--black); color: rgb(var(--white-rgb) / .75); font-size: 15px; }
+.rm-ring { position: absolute; left: -22px; top: -22px; width: 44px; height: 44px; border-radius: 50%; border: 2px solid var(--danger); pointer-events: none; opacity: 0; transition: opacity var(--d-flip) linear; }
+.rm-picture figcaption { text-align: center; font-size: 13px; color: var(--text-3); }
+.rm-words { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; animation: rm-in var(--d-small) var(--ease-arrive) both; }
+.rm-say { font-size: 22px; line-height: 1.4; }
+.rm-ask { font-size: 17px; line-height: 1.4; color: var(--text-2); }
+.rm-ask b { color: var(--accent); margin-right: 4px; }
+.rm-next { display: flex; flex-direction: column; gap: 4px; font-size: 15px; color: var(--text-3); padding-top: 12px; border-top: 1px solid var(--hairline); }
+.rm-next em { font-family: var(--display); font-style: normal; font-size: 18px; color: var(--text); margin-left: 4px; }
+.rm-more { font-size: 13px; }
+.rm-actions { display: flex; justify-content: space-between; }
+.rm-foot { display: flex; gap: 12px; }
+.rm .rm-foot .ui-b { height: 64px; font-size: 18px; justify-content: center; }
+.rm .rm-back { flex: 0 0 112px; }
+.rm .rm-go { flex: 1; }
+.rm[data-lost] :is(.rm-actions, .rm-foot, .rm-picture) { opacity: .45; pointer-events: none; }
+.rm-actions, .rm-foot, .rm-picture { transition: opacity var(--d-small) var(--ease); }
+.rm-notice { justify-content: center; align-items: center; text-align: center; }
+.rm-notice h1 { font-family: var(--display); font-size: 26px; font-weight: 600; }
+.rm-notice p { font-size: 17px; line-height: 1.45; color: var(--text-2); max-width: 30ch; }
+.rm-over { position: fixed; inset: 0; z-index: var(--z-chrome); }
+.rm .rm-scrim { position: absolute; inset: 0; border: 0; background: rgb(var(--black-rgb) / .5); }
+.rm-sheet { position: absolute; left: 0; right: 0; bottom: 0; max-height: 80dvh; display: flex; flex-direction: column; background: var(--surface); border-radius: var(--r-card) var(--r-card) 0 0; box-shadow: 0 0 0 1px var(--hairline); transform: translateY(100%); transition: transform var(--d-surface) var(--ease-move); }
+.rm-sheet[data-open] { transform: none; }
+.rm-sheet > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px 8px; }
+.rm-sheet h2 { font-family: var(--display); font-size: 20px; font-weight: 600; }
+.rm-list { overflow-y: auto; overscroll-behavior: contain; padding: 0 8px calc(16px + var(--safe-b)); }
+.rm-list h3 { font-size: 13px; font-weight: 600; color: var(--text-3); padding: 12px 8px 4px; }
+.rm .rm-slide { display: flex; align-items: baseline; gap: 12px; width: 100%; min-height: 48px; padding: 12px 8px; border: 0; border-radius: var(--r-control); background: none; color: var(--text); font: inherit; font-size: 17px; text-align: left; }
+.rm-slide > span { flex: 0 0 24px; color: var(--text-3); font-variant-numeric: tabular-nums; font-size: 15px; }
+.rm .rm-slide[aria-current] { background: color-mix(in srgb, var(--accent) 18%, transparent); font-weight: 600; }
+@keyframes rm-in { from { opacity: 0; } to { opacity: 1; } }
+}
