@@ -141,6 +141,8 @@ export interface Gestures {
   zoomStep(factor: number): boolean;
   /** Glide the hand's view to `to`. */
   animateTo(to: View, ms?: number): void;
+  /** A hand that is not on this screen (the iPhone remote), in a talk too: turns by canvas px and zooms by `k`. False where the camera is held. */
+  farHand(dx: number, dy: number, k: number): boolean;
   dispose(): void;
 }
 
@@ -592,6 +594,14 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       animateTo(toWhole ? { ...whole! } : { ...IDENTITY }, undefined, null); orbitToShot();
     },
     animateTo(to, ms) { handsOff(); animateTo(to, ms, null); },
+    farHand(dx, dy, k) {
+      if (env.locked?.()) return false;
+      homeCancel(); handsOff(); host.holdHand();
+      if (k !== 1) { const c = host.centre(); zoomBy(k, c.x, c.y, false); }
+      // (no spring home after: the turn stays where it was put until the talk moves)
+      if (dx || dy) { turnBy(host.orbit(), dx); if (host.free?.()) host.setOrbitPitch?.(dragToPitch(host.orbitPitch?.() ?? 0, dy)); }
+      return true;
+    },
     zoomStep(factor) { if (still()) return false; const goal = animId && animGoal ? { ...animGoal } : null; handsOff(); const c = host.centre(); animZoomAt(c.x, c.y, factor, goal); return true; },
     dispose() {
       handsOff(); stopOrbitHome(); holdClear(); if (tapT) env.clearTimer(tapT); tapT = 0;

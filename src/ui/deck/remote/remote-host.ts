@@ -4,6 +4,7 @@ import { clock } from '../../../clock/frame.ts';
 import { useUi } from '../../ui-store.ts';
 import { advance } from '../../cards/advance.ts';
 import { tapCardAt } from '../../cards/card-zoom.ts';
+import { sceneApi } from '../../../scene/api.ts';
 import { drawScreen } from '../../capture/capture.ts';
 import { pictureEncoder, pageEncode } from '../../capture/picture-encoder.ts';
 import { readBox } from '../../layout-snap.ts';
@@ -11,6 +12,7 @@ import { watchTalk, type Talk } from '../talk-feed.ts';
 import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
 import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+import { createInk } from './remote-ink.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
 import { remoteAddress, remoteHeard } from './remote-store.ts';
 
@@ -34,6 +36,12 @@ export function hostRemote(): void {
   started = true;
   const code = keptCode();
   let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
+  let turned = false, at = '';
+  const sheet = document.createElement('canvas');
+  sheet.className = 'remote-ink';
+  sheet.setAttribute('aria-hidden', 'true');
+  document.body.append(sheet);
+  const ink = createInk(sheet, () => ({ width: window.innerWidth, height: window.innerHeight }));
   let changed = 0, shot = 0, moved = 0, again = false, busy = false, picture = 0, listed = '';
 
   const send = (m: MacMsg): void => { if (open) line?.send(m); };
@@ -108,6 +116,14 @@ export function hostRemote(): void {
     talkLaser()?.set(false);
   }
 
+  /** The figure turned or zoomed by the phone stays so until the talk moves or the phone asks for it back. */
+  function turn(x: number, y: number, k: number): void {
+    if (useUi.getState().black) return;
+    const wide = readBox(document.getElementById('root') ?? document.body).width;
+    if (sceneApi.farHand(x * wide, y * wide, k)) { turned = true; changed = clock.now(); again = true; }
+  }
+  function putBack(): void { turned = false; sceneApi.refit(); changed = clock.now(); again = true; }
+
   function carry(m: PhoneMsg): void {
     const ui = useUi.getState();
     if (m.t === 'ping') { send({ t: 'ping' }); return; }
@@ -115,13 +131,17 @@ export function hostRemote(): void {
     if (m.t === 'pt') { if (m.n > lifted) point(m.x, m.y); }
     else if (m.t === 'lift') { lifted = m.n; lift(); }
     else if (m.t === 'tap') { lift(); enlarge(m.x, m.y); }
+    else if (m.t === 'turn') { lift(); turn(m.x, m.y, m.k); }
+    else if (m.t === 'fit') { if (turned) putBack(); }
+    else if (m.t === 'ink') { lift(); if (!ui.black) ink.point(...onWindow(m.x, m.y), m.s); }
+    else if (m.t === 'wipe') ink.clear();
     else if (m.t === 'next') { lift(); advance('press'); }
     else if (m.t === 'prev') { lift(); ui.move('back'); }
     else if (m.t === 'go') { lift(); ui.go(Math.min(m.i, ui.stops.length - 1)); }
     else if (m.t === 'black') { lift(); ui.setBlack(); }
   }
 
-  function gone(): void { line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
+  function gone(): void { ink.clear(); line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
 
   /** A call: nothing is done for it until its hello proves it holds the code. */
   function arrives(l: Line): Heard {
@@ -159,6 +179,11 @@ export function hostRemote(): void {
   watchTalk((t) => {
     if (t && t.deck.id !== deckId) { deckId = t.deck.id; talk0 = clock.now(); }
     if (!t) { deckId = ''; listed = ''; lift(); }
+    // (a figure the phone turned goes back to the slide's own view when the talk moves on)
+    const now = t ? `${t.stop}.${t.beat}` : '';
+    if (turned && now !== at) putBack();
+    if (now !== at) ink.clear();
+    at = now;
     talk = t; want(); tell();
   });
   useUi.subscribe((s, p) => { if (s.black !== p.black) { if (s.black) lift(); tell(); } if (s.deck !== p.deck) want(); });   // (lives for the page)
