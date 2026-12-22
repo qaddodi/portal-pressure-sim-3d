@@ -14,6 +14,7 @@
 .rm-picture { display: flex; flex-direction: column; gap: 4px; }
 .rm-frame { position: relative; width: 100%; min-height: var(--hit); aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-inner); background: var(--surface); box-shadow: var(--shadow-1); touch-action: none; }
 .rm-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: rm-in var(--d-small) var(--ease-arrive) both; }
+.rm-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
 .rm-black { position: absolute; inset: 0; display: grid; place-items: center; background: var(--black); color: rgb(var(--white-rgb) / .75); font-size: var(--t-name); }
 .rm-ring { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; pointer-events: none; opacity: 0; transition: opacity var(--d-flip) linear;
   background: radial-gradient(circle closest-side, transparent 72%, var(--danger) 78%, var(--danger) 86%, transparent 92%); }

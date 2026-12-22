@@ -11,6 +11,8 @@ export interface PressHands {
   point(x: number, y: number, n: number): void; lift(n: number): void; tap(x: number, y: number): void
   /** a drag, by the px it moved since the last one; a pinch, by how much the fingers spread since the last one */
   turn(dx: number, dy: number): void; zoom(k: number): void
+  /** with the pen out, one finger only draws */
+  pen(): boolean; ink(x: number, y: number, start: boolean): void
 }
 
 /** Counted over the page's life, not one picture's: the computer remembers the last hold it saw lifted. */
@@ -18,7 +20,7 @@ let holds = 0;
 
 export function createPress(hands: PressHands, timers: Timers) {
   // (`id` is null for no finger, never a number of its own: iPhone Safari numbers its touches with large negatives)
-  let id: number | null = null, mode: 'wait' | 'point' | 'turn' | 'pinch' = 'wait', x = 0, y = 0, x0 = 0, y0 = 0, n = 0, gap = 0;
+  let id: number | null = null, mode: 'wait' | 'point' | 'turn' | 'pinch' | 'draw' = 'wait', x = 0, y = 0, x0 = 0, y0 = 0, n = 0, gap = 0;
   let wait: TimerId | null = null, repeat: TimerId | null = null;
   /** The second finger of a pinch, where it is. */
   let other: { id: number; x: number; y: number } | null = null;
@@ -40,11 +42,13 @@ export function createPress(hands: PressHands, timers: Timers) {
     /** True when this finger is now followed (a third is not). */
     down(e: Finger): boolean {
       if (id === null) {
-        id = e.pointerId; mode = 'wait'; x = x0 = e.clientX; y = y0 = e.clientY;
+        id = e.pointerId; x = x0 = e.clientX; y = y0 = e.clientY;
+        if (hands.pen()) { mode = 'draw'; hands.ink(x, y, true); return true; }
+        mode = 'wait';
         wait = timers.afterReal(start, HOLD_MS, 'remote-point');
         return true;
       }
-      if (other) return false;
+      if (other || mode === 'draw') return false;
       rest();
       mode = 'pinch'; other = { id: e.pointerId, x: e.clientX, y: e.clientY };
       gap = Math.hypot(x - other.x, y - other.y);
@@ -64,7 +68,8 @@ export function createPress(hands: PressHands, timers: Timers) {
       if (e.pointerId !== id) return;
       const dx = e.clientX - x, dy = e.clientY - y;
       x = e.clientX; y = e.clientY;
-      if (mode === 'point') place();
+      if (mode === 'draw') hands.ink(x, y, false);
+      else if (mode === 'point') place();
       else if (mode === 'turn') hands.turn(dx, dy);
       else if (Math.hypot(x - x0, y - y0) > SLIDE_PX) { timers.cancel(wait); mode = 'turn'; hands.turn(x - x0, y - y0); }
     },

@@ -94,13 +94,14 @@ test('the phone never waits under "connecting" for good: a talk that ended, or a
 /** A finger on the picture, with the hold's wait run by hand. */
 function finger() {
   const said: string[] = [];
-  let due: (() => void) | null = null;
+  let due: (() => void) | null = null, pen = false;
   const timers: Timers = { afterReal: (run) => { due = run; return 1 as never; }, every: () => 2 as never, cancel: () => {} };
   const press = createPress({
     point: (x, y) => said.push(`point ${x},${y}`), lift: () => said.push('lift'), tap: (x, y) => said.push(`tap ${x},${y}`),
     turn: (dx, dy) => said.push(`turn ${dx},${dy}`), zoom: (k) => said.push(`zoom ${k}`),
+    pen: () => pen, ink: (x, y, start) => said.push(`ink ${x},${y}${start ? ' start' : ''}`),
   }, timers);
-  return { press, said, held: () => due!() };
+  return { press, said, held: () => due!(), draw: () => { pen = true; } };
 }
 
 test('a held finger points whatever number the phone gives it (iPhone Safari gives large negative ones)', () => {
@@ -145,4 +146,17 @@ test('two fingers spreading zoom, and neither lift is a tap', () => {
   assert.deepEqual(phoneMsg({ t: 'turn', x: 0.1, y: 0, k: 1 }), { t: 'turn', x: 0.1, y: 0, k: 1 });
   assert.equal(phoneMsg({ t: 'turn', x: 9, y: 0, k: 1 }), null);
   assert.equal(phoneMsg({ t: 'turn', x: 0, y: 0, k: 0 }), null);
+});
+
+test('with the pen out a finger only draws: no tap, no point, no turn, no pinch', () => {
+  const f = finger(), a = { pointerId: -1, clientX: 10, clientY: 10 };
+  f.draw();
+  f.press.down(a);
+  assert.equal(f.press.down({ pointerId: -2, clientX: 0, clientY: 0 }), false);
+  f.press.move({ ...a, clientX: 40 });
+  f.press.up({ ...a, clientX: 40 });
+  assert.deepEqual(f.said, ['ink 10,10 start', 'ink 40,10']);
+  assert.deepEqual(phoneMsg({ t: 'ink', x: 0.5, y: 0.5, s: true }), { t: 'ink', x: 0.5, y: 0.5, s: true });
+  assert.equal(phoneMsg({ t: 'ink', x: -1, y: 0.5, s: false }), null);
+  assert.deepEqual(phoneMsg({ t: 'wipe' }), { t: 'wipe' });
 });

@@ -12,6 +12,7 @@ test `tests/remote-lecture.test.ts`.
 - **The picture's gestures** (22 Dec, he asked for the lot; the gestures are our choice): hold still (220 ms) and then move points, lifting puts the spotlight away; a tap
   enlarges the card there and the next puts it back; a drag turns the figure and a pinch zooms it, in a talk too (his 4 Dec "the screen is the slide's" still holds for
   the computer's own mouse); "Reset view", Next or Back puts the slide's own view back. A held point silent for 2 s is let go.
+- **Draw:** "Draw" under the picture gives the finger a pen in the laser's red (one finger only draws, nothing else happens) until "Done"; Erase, or moving on, clears it.
 - **Tap to enlarge:** the talk's card zoom, a case or check card too. A card already too large to grow by a fifth stays as it is.
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
