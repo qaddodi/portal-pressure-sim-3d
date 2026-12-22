@@ -47,7 +47,7 @@ export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try
 /** `replay`: the versions the first sheets are laid in (the rest are searched); `plan` and `blanks` come back: each kept sheet's plan and its blank share once the talk is finished. */
 export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule; replay?: readonly Try[]; plan?: SheetPlan[]; blanks?: number[]; fill?: number; watch?: LayWatch
   /** versions remembered by where a sheet starts (notes-recipe.ts), the sheets that found none, and the blank rectangles of the finished sheets, mm */
-  memo?: Memo; missed?: number; holes?: Rect[][]; small?: number; figs?: Map<string, number> | null; search?: Search }
+  memo?: Memo; missed?: number; holes?: Rect[][]; small?: number; figs?: Map<string, number> | null; chosen?: { of?: SheetsOf; flat?: boolean }; search?: Search }
 /** Who hears the laying (the notes' loading sheet, notes-pdf.ts): each sheet kept and each whole laying begun; `spare` false stops the optional layings that only make the pages fuller,
  *  so a talk is laid once at least and never for minutes (20 Dec, ascites stuck at 94%: up to 25 layings of about 35 s each). */
 export interface LayWatch { sheet?(n: number): void; laying?(k: number, why: 'first' | 'better'): void; spare?(): boolean }

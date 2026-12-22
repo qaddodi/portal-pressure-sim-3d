@@ -1,6 +1,6 @@
 // A recorded laying: which version each sheet of a talk took after a long search (scripts/notes-recipes.mjs), so the page maker lays the tight pages in one pass instead of searching for them.
 // Each sheet is found by where it starts; a talk whose words have changed since misses, and is searched as before (docs/decisions.md, 22 Dec).
-import type { LayRule, SheetPlan, SheetsOf, Try } from './notes-lay-base.ts';
+import type { LayRule, LayWatch, SheetPlan, SheetsOf, Try } from './notes-lay-base.ts';
 import { readBox } from '../layout-snap.ts';
 import recipes from './notes-recipes.json' with { type: 'json' };
 
@@ -32,4 +32,7 @@ export const shrunk = (figs: ReadonlyMap<string, number>, base: ReadonlyMap<stri
   [...figs].filter(([k, w]) => w < SMALL * (base?.get(k) ?? 0)).length;
 const SMALL = 0.65;
 /** A search of its own (the recorder's): how many layings, the versions of a sheet and how far back they are tried, how much a sheet's blanks weigh, what a laying costs, the recipe found. */
-export interface Search { lays: number; alts: number; back: number; weight: number; cost(o: SheetsOf): number; spots(o: SheetsOf): number[]; found?: Recipe; base?: Map<string, number> }
+export interface Search {
+  lays: number; alts: number; back: number; weight: number; cost(o: SheetsOf): number; spots(o: SheetsOf): number[];
+  found?: Recipe; base?: Map<string, number>; own?: LayWatch
+}

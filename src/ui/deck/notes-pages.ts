@@ -586,6 +586,8 @@ const layCost = (blanks: readonly number[], fill: number): number =>
 /** The share of its page the last sheet should hold (tests/notes-journal-rules.ts LAST_FILL): a laying that ends on less is dearer by the shortfall, among layings with as many pages over. */
 export const STUB_AIM = 0.5;
 function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator<void, number> {
+  // (the notes as they came, for the recorder to lay as the app would)
+  const pristine = o.search ? full.cloneNode(true) as HTMLElement : null;
   trimCharts(full);
   yield;
   // (crowded edge names stand in a column beside their figure before the words are laid against its outline: figures/names-dom.ts)
@@ -601,15 +603,15 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const { band, units, colophon } = unitsOf(full);
   setTitleStep(full, o.box);
   // (a record is of real pages: the node model, which has no layout, never takes one)
-  const search = o.search, recipe = search || typeof full.getBoundingClientRect !== 'function' ? undefined : recipeOf(full.getAttribute('data-talk'));
+  const search = o.search, recipe = search || o.chosen || typeof full.getBoundingClientRect !== 'function' ? undefined : recipeOf(full.getAttribute('data-talk'));
   if (recipe) {
     const kept = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, o, recipe);
     // (a sheet the record does not know: the talk is laid as before, unless the time for that is gone, and a slow phone keeps this laying)
     if (!kept.of.missed || (o.watch?.spare && !o.watch.spare())) return stand(full, kept.host, o);
   }
   // (the recorder's search starts beside the app's own laying: a layout to beat, and the figure sizes it is held to)
-  const app = search ? yield* ownLaying(doc, master.cloneNode(true) as HTMLElement, o) : undefined;
-  if (search && app) search.base = app.figs!;
+  const app = search ? yield* ownLaying(doc, pristine!, master, o) : undefined;
+  if (search && app) search.base = app.of.figs!;
   const memo: Memo | undefined = search ? new Map() : undefined;
   const rule: LayRule = { twoLine: true, fired: 0, score: 0 };
   const o1: SheetsOf = { ...o, rule, memo };
@@ -655,7 +657,7 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
   const states: Laying[] = [{ host: search ? null : host, of: won }];
   const sigOf = (x: SheetsOf): string => `${(x.blanks ?? []).join()}:${(x.fill ?? 1).toFixed(2)}:${search ? JSON.stringify(x.holes) : ''}`;
   const seenStates = new Set<string>([sigOf(won)]), lays0 = search?.lays ?? REPAIR_LAYS, nAlts = search?.alts ?? REPAIR_ALTS, back = search?.back ?? REPAIR_BACK;
-  if (app) states.push({ host: null, of: app });
+  if (app) states.push({ host: null, of: app.of });
   const again0: Memo | undefined = own();
   for (let repairs = 0; repairs < lays0; ) {
     // (the best laying not yet taken apart, its first page over the limit: each sheet from there back is laid in the versions that left another page after it)
@@ -688,8 +690,9 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
       }
     }
   }
-  if (search) return stand(full, yield* replayed(doc, master, o, search, states.map((x) => x.of), (x) => x !== app && plain), o);
+  if (search) return stand(full, yield* replayed(doc, master, o, search, states.map((x) => x.of), (x) => (x === app?.of ? app.flat : plain)), o);
   const best = states.reduce((a, b) => (costOf(b.of) < costOf(a.of) - 1e-9 ? b : a));
+  if (o.chosen) Object.assign(o.chosen, { of: best.of, flat: plain });
   return stand(full, best.host!, o);
 }
 
@@ -723,13 +726,15 @@ function* layRecipe(doc: Document, src: HTMLElement, o: SheetsOf, recipe: Recipe
   return { host, of };
 }
 
-/** The talk laid with no search, its figures' widths and blanks read. */
-function* ownLaying(doc: Document, src: HTMLElement, o: SheetsOf): Generator<void, SheetsOf> {
-  const { band, units, colophon } = unitsOf(src), of: SheetsOf = { ...o, search: undefined, figs: null, rule: { twoLine: true, fired: 0, score: 0 } };
-  setTitleStep(src, o.box);
-  o.watch?.laying?.(0, 'first');
-  yield* lay(doc, src, band, units, 2, of, colophon);
-  return of;
+/** The talk as the app lays it with no record, with the time the recorder gives it, then that laying again with its figures' widths and blanks read. */
+function* ownLaying(doc: Document, src: HTMLElement, master: HTMLElement, o: SheetsOf): Generator<void, { of: SheetsOf; flat: boolean }> {
+  const chosen: NonNullable<SheetsOf['chosen']> = {};
+  yield* paginateSteps(doc, src, { ...o, search: undefined, chosen, watch: o.search!.own });
+  const best = chosen.of!, flat = chosen.flat!;
+  const { of } = yield* layRecipe(doc, master.cloneNode(true) as HTMLElement, { ...o, search: undefined, figs: null }, recipeFrom(best.rule!, flat, best.plan ?? []));
+  // (the plan of the laying itself holds the other versions of each sheet, so the search can take it apart)
+  of.plan = best.plan;
+  return { of, flat };
 }
 
 /** The laid sheets put into the page. */
