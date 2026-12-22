@@ -49,6 +49,8 @@ test('the scene has exactly one R3F <Canvas>, and the charts\' drawer makes one 
 const TWO_D_ONLY = new Set([join('src', 'scene', 'labels', 'measure.ts'), join('src', 'ui', 'capture', 'capture-dom.ts'), join('src', 'ui', 'capture', 'capture.ts'), join('src', 'ui', 'debug', 'audit', 'capture-all.ts'), join('src', 'ui', 'debug', 'audit', 'capture-settle.ts'), join('src', 'ui', 'debug', 'audit', 'capture-shot.ts'), join('src', 'ui', 'debug', 'promo', 'outer.ts'),
   // (the static capture's page canvas: the figure and the cards laid into one picture per shot, pooled by size)
   join('src', 'debug', 'snapshot', 'static', 'framebuffer.ts'),
+  // (the iPhone remote's pen: one flat canvas over the talk, drawn a stroke at a time as the phone sends it, no GL; deck/remote/remote-ink.ts)
+  join('src', 'ui', 'deck', 'remote', 'remote-host.ts'),
   // (the AI exports' preview maker: one flat canvas a captured picture, after the run, on the debug page only; review-image.ts)
   join('src', 'ui', 'debug', 'audit', 'review-image.ts'),
   // (Print notes' figures: one flat canvas a figure, made when Print notes asks, to crop the figure's picture to its room on the stage's ground for a JPEG, then let go; no GL; figures/in-app.ts)
