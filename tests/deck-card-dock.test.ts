@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
 import { createDock, closedPx, downPx, shows, settleOf, translateAt, DOCK_MS, FADE_MS } from '../src/ui/cards/dock.ts';
-import { planLayout, wordsOnTop, footReserve } from '../src/ui/layout/plan.ts';
-import { pillBox, dockKey, headShift, keyRoom } from '../src/scene/labels/key-dock.ts';
+import { planLayout, wordsOnTop, footReserve, barOf, HEAD_KEY_W } from '../src/ui/layout/plan.ts';
+import { pillBox, dockKey, keyRoom, keySizeOf } from '../src/scene/labels/key-dock.ts';
+import { keyModel, keyPlace, KEY_LENSES } from '../src/scene/labels/key.ts';
 
 // Mohammad, 20 Nov, mobile "when I swipe up the instrument card doesn't move up slowly and hide except a little handle, then I can swipe anywhere down to open it". The dock (presenter.js dockTouch):
 // the card follows the finger, a flick (0.5 px/ms) or past half decides, it glides to its handle (GRIP 34) or back.
@@ -100,7 +101,7 @@ test('words on top: the pill at the head, the words under it, the instrument on 
     const plan = planLayout(vp, [...needs]);
     const words = plan.cards.find((c) => c.slot === 'words')!.rect, data = plan.cards.find((c) => c.slot === 'data')!.rect;
     assert.ok(plan.bar.edge === 'head' && plan.bar.rect.y >= safe.top && words.y >= plan.bar.rect.y + plan.bar.rect.h, 'the pill over the words');
-    assert.ok(Math.abs(plan.bar.rect.x + plan.bar.rect.w / 2 - w / 2) <= 1, 'centred');
+    assert.ok(Math.abs(plan.bar.rect.x - HEAD_KEY_W / 2 + plan.bar.rect.w / 2 - w / 2) <= 1, 'centred with the Pressure key');
     assert.equal(data.y + data.h, h - footReserve(vp), 'the instrument stands on the foot');
     assert.ok(words.y + words.h < data.y, 'never over each other');
     const away = planLayout(vp, [...needs], 'words', 0, true);
@@ -123,16 +124,18 @@ test('words on top is for a stacked screen only, and off it changes nothing', ()
   assert.equal(wordsOnTop({ w: 402, h: 874, safe }), false);
 });
 
-test('words on top: the lens key and the pill are centred as one, the key keeps its room, and a title stands centred', () => {
+test('words on top: the buttons never move with the lens key, the Pressure key centres with them, and a title stands centred', () => {
   const safe = { top: 62, right: 0, bottom: 34, left: 0 };
   for (const [w, h] of [[402, 874], [440, 956], [834, 1194]] as const) {
-    const vp = { w, h, safe, wordsTop: true }, off = { w, h, safe };
-    for (const kw of [0, 120, 166]) {
-      const pill = pillBox(vp), dx = headShift(vp, kw), left = kw ? dockKey({ vp, size: { w: kw, h: 40 } }).box.x0 : pill.x0 + dx;
-      assert.ok(Math.abs((left + pill.x1 + dx) / 2 - w / 2) <= 1, `${w} key ${kw}: centred`);
+    const vp = { w, h, safe, wordsTop: true }, pill = pillBox(vp);
+    assert.equal(keySizeOf(keyModel('pressure', 'light')!, vp, true).w, HEAD_KEY_W, `${w}: the width the bar is centred with`);
+    assert.ok(Math.abs((dockKey({ vp, size: { w: HEAD_KEY_W, h: 40 } }).box.x0 + pill.x1) / 2 - w / 2) <= 1, `${w}: centred`);
+    assert.equal(barOf(vp).rect.x, pill.x0, 'one place, whatever key stands beside it');
+    for (const lens of KEY_LENSES) {
+      const k = keySizeOf(keyModel(lens, 'light')!, vp, true), box = dockKey({ vp, size: k }).box;
+      if (keyPlace(lens) === 'dock') assert.ok(box.x0 >= 0 && box.x1 <= pill.x0 && box.y0 >= 40, `${w} ${lens}: on the screen, left of the buttons, under the status bar`);
     }
-    assert.equal(keyRoom(vp), keyRoom(off), 'as much room for the key as at the foot');
-    assert.equal(headShift(off, 120), 0);
+    assert.ok(keyRoom(vp)! > 0);
   }
   assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.dk-card\[data-card="teach"\] \.pz-h \{ text-align: center; \}/);
 });
