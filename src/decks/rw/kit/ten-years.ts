@@ -87,7 +87,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "cite": "Baveno VIII 3.16",
    "vignette": "A 56-year-old man with type 2 diabetes and a BMI of 28 has a nodular liver on an ultrasound done for gallstones. He feels well, and his platelets are {plt}.",
    "caseQ": "His HVPG excludes CSPH. Does he need carvedilol?",
-   "line": "His HVPG is {hvpg}, not {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and ultrasound surveillance for hepatocellular carcinoma {fact:surveillance.every-6-months}.",
+   "line": "His HVPG is {hvpg}, not {fact:csph.hvpg|pill}: no beta-blocker yet. He starts weight loss, glycemic control and surveillance for hepatocellular carcinoma with ultrasound and AFP {fact:surveillance.every-6-months}.",
    "notes": "At year 0 he is asymptomatic, with compensated cirrhosis and an HVPG {fact:hvpg.lt-10-mmhg}. In compensated cirrhosis without clinically significant " +
     "portal hypertension, Baveno VIII advises against a beta-blocker to prevent decompensation. His liver stiffness (LSM) and platelets are in the " +
     "indeterminate zone, so HVPG measurement decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). An HVPG {fact:gradient.gt-5-mmhg} is " +
@@ -196,7 +196,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "line": "In non-obese MASLD, an LSM of {lsm} meets the {fact:lsm.rulein|pill} rule, and with platelets of {plt}, CSPH is ruled in without HVPG measurement. Start carvedilol.",
    "notes": "The stiffness rule-in ({fact:lsm.rulein}) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning a BMI <30. In MASLD with " +
     "obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, decides. Between 15 and 25 kPa the LSM alone does not decide. Baveno VIII calls " +
-    "CSPH present when a validated model (ANTICIPATE, or ANTICIPATE-NASH in MASLD, built on LSM, platelet count and BMI) puts its probability at " +
+    "CSPH present when a validated model (ANTICIPATE, built on LSM and platelet count, or in MASLD with obesity ANTICIPATE-NASH, which adds the BMI) puts its probability at " +
     "{fact:anticipate.rulein}, or when the spleen stiffness (SSM) with the 100 Hz probe is {fact:ssm.rulein}. Over the two years his HVPG has risen " +
     "above {fact:hvpg.above-12-mmhg}. LSM and platelet count are inexpensive and repeatable, which is why they are used to follow patients between HVPG " +
     "measurements. Sources: Baveno VIII 1.15, 1.16, 1.16a, 1.16b.",

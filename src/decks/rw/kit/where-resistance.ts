@@ -52,7 +52,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
   ],
   [
    "The HVPG is raised and the ascites has a SAAG of 1.5 g/dL with a total protein of 4.2 g/dL. Does the protein decide between cirrhosis and sinusoidal obstruction syndrome?",
-   "No. In cirrhosis the loss of fenestrae (capillarization) keeps protein in the plasma, so the ascitic total protein is usually {fact:protein.lt-2p5-gdl}; in sinusoidal obstruction syndrome it varies, and most of the 116 patients with pyrrolizidine alkaloid–induced disease in one series had a low one. The history and the timing after the exposure decide. Sources: Liu, BMC Gastroenterol 2020, PMID 32019495."
+   "No. In cirrhosis the loss of fenestrae (capillarization) keeps protein in the plasma, so the ascitic total protein is usually {fact:protein.lt-2p5-gdl}; in sinusoidal obstruction syndrome it varies: in one series of 116 patients with pyrrolizidine alkaloid–induced disease, 53 of the 71 measured had a low one. The history and the timing after the exposure decide. Sources: Liu, BMC Gastroenterol 2020, PMID 32019495."
   ]
  ],
  "slides": [
@@ -212,7 +212,7 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
    "site": "postsin",
    "title": "Case 4: tender hepatomegaly and ascites after comfrey tea",
    "line": "Sinusoidal obstruction syndrome (SOS). Pyrrolizidine alkaloids in comfrey injure the sinusoids and small central veins, upstream of the catheter tip, so the HVPG rises.",
-   "notes": "The same alkaloids are in some herbal and bush teas, and myeloablative conditioning injures the sinusoidal endothelium in the same way. The ascitic protein varies: in this patient it is high, but most of 116 patients with pyrrolizidine alkaloid–induced disease in one series had a low one, so it does not separate this case from cirrhosis. The injured sinusoids and small central veins lie upstream of the catheter tip, so the HVPG rises as it does in cirrhosis. Sources: Liu, BMC Gastroenterol 2020, PMID 32019495.",
+   "notes": "The same alkaloids are in some herbal and bush teas, and myeloablative conditioning injures the sinusoidal endothelium in the same way. The ascitic protein varies: in this patient it is high, but in one series of 116 patients with pyrrolizidine alkaloid–induced disease, 53 of the 71 measured had a low one, so it does not separate this case from cirrhosis. The injured sinusoids and small central veins lie upstream of the catheter tip, so the HVPG rises as it does in cirrhosis. Sources: Liu, BMC Gastroenterol 2020, PMID 32019495.",
    "ask": [
     "What distinguishes this case from case 1?",
     "A short history after a toxin exposure, with tender hepatomegaly and rapid ascites; the pressure drop lies slightly further downstream, just beyond the sinusoids."

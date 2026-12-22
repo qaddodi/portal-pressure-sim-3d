@@ -133,10 +133,10 @@ const HISTORY_DATA: CopiedDeck = {
         kind: 'study', authors: 'Groszmann', year: 1990, journal: 'Gastroenterology', pmid: '2210246',
         who: '102 patients with varices that had not bled: propranolol (51) or placebo (51).',
         counted: 'HVPG at the start, 3, 12 and 24 months, and the first variceal bleed.',
-        found: 'In 21 whose HVPG fell to 12 or less, none bled. All 13 who bled stayed over 12.',
+        found: 'In 21 whose HVPG fell to 12 or less, none bled. All 13 who bled had an HVPG over 12.',
         result: {
           what: 'Variceal bleeding by HVPG on follow-up',
-          numbers: [{ value: '0 of 21', label: 'who reached 12 mmHg or less bled' }, { value: '13 of 13', label: 'who bled stayed over 12 mmHg' }],
+          numbers: [{ value: '0 of 21', label: 'who reached 12 mmHg or less bled' }, { value: '13 of 13', label: 'who bled had an HVPG over {fact:hvpg.above-12-mmhg}' }],
         },
         limit: 'Only 13 bleeds in all, and 7 of the 21 who reached 12 or less were on placebo.',
         where: 'West Haven VA Medical Center, Connecticut (first author).',
@@ -224,14 +224,14 @@ const HISTORY_DATA: CopiedDeck = {
         counted: 'Whether a shunt from the jugular vein, held open by balloon-expandable stents, could be made and what followed.',
         found: 'Two of the three benefited. One, in hepatorenal failure before the shunt, died on day 11 of pulmonary complications.',
         result: {
-          what: 'The first three shunts',
+          what: 'Three stent shunts',
           numbers: [{ value: '2 of 3', label: 'benefited' }, { value: '1 of 3', label: 'died on day 11' }],
         },
         limit: 'Three patients and no comparison: it showed the procedure could be done, nothing more.',
-        where: 'Heidelberg, Germany (first author).',
+        where: 'Freiburg, Germany, most likely (first author).',
       },
       interact: {
-        prompt: 'Of the first three patients, how many benefited?',
+        prompt: 'Of the three patients, how many benefited?',
         commit: {
           kind: 'choose',
           options: [
@@ -289,7 +289,7 @@ const HISTORY_DATA: CopiedDeck = {
       notes: 'The stents were Palmaz stents of metallic mesh, expanded to 8 to 12 mm. The weak point was '
         + 'the stent itself: 21 stenoses and 10 occlusions, and 10 of those 31 patients rebled; all were reopened by dilation, thrombolysis or another stent. '
         + 'With hepatologists, skip the question. Source: Rössle, N Engl J Med 1994 (abstract read).',
-      ask: ['What was the main problem with the first stent shunts?', 'They narrowed or closed: 31 of 100 within about a year.'],
+      ask: ['What was the main problem with the first stent shunts?', 'They narrowed or closed: 31 of 93 within about a year.'],
     },
     {
       id: 'bureau',
@@ -517,7 +517,7 @@ const HISTORY_DATA: CopiedDeck = {
         { id: 'garcia-tsao', kicker: 'Garcia-Tsao 1985', title: 'Above the line', ref: true, note: 'None of the 49 who had bled was under 12' },
         { id: 'groszmann', kicker: 'Groszmann 1990', title: 'On propranolol', vs: 'garcia-tsao', note: 'No bleeds in the 21 who reached 12 or less' },
         { id: 'feu', kicker: 'Feu 1995', title: 'After a bleed, on propranolol', note: 'Rebled: 2 of 25 with a 20% fall, 23 of 44 without' },
-        { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare 8 mm stent', ref: true, note: 'Gradient down 57%; 31 of 100 narrowed or closed' },
+        { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare stent', ref: true, note: 'Gradient down 57%; 31 of 93 narrowed or closed' },
         { id: 'bureau', kicker: 'Bureau 2004', title: 'Bare stent, narrowed', vs: 'rossle', note: 'Dysfunction: 44% bare, 13% covered' },
         { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true, note: 'Complications: 10 of 58 with paracentesis, 36 of 59 on diuretics' },
         { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After paracentesis', vs: 'gines-1987', note: 'Kidney or sodium trouble: 1 with albumin, 11 without' },
@@ -525,7 +525,7 @@ const HISTORY_DATA: CopiedDeck = {
       line: 'The model shows the pressures each paper turned on. The papers counted the bleeds, the narrowed stents, the kidneys and the deaths.',
       notes: 'Each row is one of the papers above. Read in order, they follow one clinical question as it changed. The 1985 study asked whether portal '
         + 'pressure could identify patients at risk of bleeding: none of the 49 who had bled had an HVPG below the threshold it found. The propranolol '
-        + 'trials that followed asked whether lowering the HVPG with propranolol prevented a further bleed, and in them no patient who reached that '
+        + 'studies that followed asked whether lowering the HVPG with propranolol prevented a bleed, first or further, and in them no patient who reached that '
         + 'threshold had a bleed. The stent studies added a longer-term question: would the lower gradient persist if the shunt narrowed? With the bare '
         + 'stent it often did not, and the covered stent was tested against that problem. The albumin papers moved the kidney and the sodium, which '
         + 'this table does not show. Close by asking which of these numbers the room uses every week.',

@@ -214,7 +214,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
     "portal segment before the stent is hepatopetal.",
    "notes": "The stent is the lowest-resistance outflow from the liver, so blood in the left portal vein, much of it hepatic arterial blood that has entered the " +
     "sinusoids, flows back to the bifurcation and into the stent. Before TIPS this branch was hepatopetal. With a patent TIPS, hepatofugal flow in the left " +
-    "portal vein is the expected finding, a sign of a patent stent and not of advanced disease. The hepatofugal segment, drawn in orange, is short because " +
+    "portal vein is a normal finding, not a sign of advanced disease. The hepatofugal segment, drawn in orange, is short because " +
     "the stent starts close to the bifurcation. Beyond the stent the right portal branches drain back toward it, hepatofugal like the left. Sources: " +
     "Lechowicz 2015, Polish Ultrasound Society standards.",
    "ask": [

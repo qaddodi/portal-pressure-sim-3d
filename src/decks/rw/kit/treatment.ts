@@ -343,8 +343,9 @@ const TREATMENT_DATA: CopiedDeck = {
    "title": "Octreotide in an acute bleed",
    "line": "In acute variceal bleeding, octreotide, a somatostatin analog, blocks vasodilator peptides, so splanchnic inflow falls to {pvFlow}. Its effect on portal pressure is modest, partly transient.",
    "notes": "In suspected variceal bleeding, octreotide is started at once (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h), continued for {fact:bleed.vasoactive.days}. The full management "
-     + "sequence is in the {talk:variceal-bleed} talk. Terlipressin and somatostatin are alternatives. Octreotide lowers the portal pressure less than "
-     + "terlipressin, so the model gives it a smaller fall (splanchnic resistance × 1.35 against × 1.9), in line with HVPG studies of somatostatin analogs (Escorsell 2001, Baik 2005). "
+     + "sequence is in the {talk:variceal-bleed} talk. Terlipressin and somatostatin are alternatives. Octreotide's fall in portal pressure is shorter-lived "
+     + "than terlipressin's; the model holds each drug's effect and draws this "
+     + "as a smaller fall (splanchnic resistance × 1.35 against × 1.9), in line with HVPG studies of somatostatin analogs (Escorsell 2001, Baik 2005). "
      + "The lower flow narrows the portal vein.",
    "ask": [
     "How does octreotide lower the portal pressure, and why is the effect modest?",
@@ -641,7 +642,7 @@ const TREATMENT_DATA: CopiedDeck = {
      + "by the rule before a bleed, a criterion Baveno VIII carries forward from earlier consensus; after a bleed the fall needed is {fact:nsbb.response.secondary}. Carvedilol lies "
      + "below propranolol all the way along because it also lowers sinusoidal tone. In this example the HVPG falls to some degree at every stage of fibrosis; "
      + "in practice about half of patients do not respond to propranolol, which is why the HVPG fall, not the heart rate, is the measure of response. Real "
-     + "responses vary far more than this single patient suggests. Sources: AASLD 2024 statement 12.",
+     + "responses vary far more than this single patient suggests. Sources: Baveno VIII; Feu, Lancet 1995, PMID 7564785.",
    "ask": [
     "Her HVPG falls from {hvpg@target} to {hvpg@prop} on propranolol. Has she responded?",
     "Yes. The HVPG falls by more than 10%, so it meets the response rule, {fact:nsbb.response}, though it is still {fact:pressure.gt-12-mmhg}."

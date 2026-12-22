@@ -87,8 +87,8 @@ const SHUNT_CLOSURE: Record<Exclude<ShuntWay, 'brto'>, { names: { label: string;
   },
   carto: {
     names: { label: PROCEDURES.carto.label, long: PROCEDURES.carto.long },
-    sub: 'coils close the shunt, sclerosant fills the varix',
-    done: 'CARTO: coils occlude the gastrorenal shunt and sclerosant fills the fundal varices.',
+    sub: 'coils close the shunt, gelatin sponge fills the varix',
+    done: 'CARTO: coils occlude the gastrorenal shunt and gelatin sponge fills the fundal varices.',
   },
 };
 /** Whether the gastrorenal shunt was closed this way (a patient who loads closed with no record reads as BRTO). */

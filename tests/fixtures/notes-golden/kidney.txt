@@ -21,15 +21,15 @@ sheet 1 blank 3.9% fill 1.00
   div.cols y220.4 h7.4 w185.9 ""
     div.col y0.0 h0.0 w90.0 ""
     div.col y0.0 h0.0 w90.0 ""
-sheet 2 blank 4.5% fill 1.00
+sheet 2 blank 3.5% fill 1.00
   div.cols y0.0 h227.8 w185.9 "In this chapterThe man wit"
-    div.col y0.0 h224.7 w90.0 "In this chapterThe man wit"
+    div.col y0.0 h220.0 w90.0 "In this chapterThe man wit"
       nav.rail y5.0 h66.0 w90.0 "In this chapterThe man wit"
       section.slide.cont.open y71.0 h69.5 w90.0 "The next two sections are "
-      section.slide.open y140.5 h84.1 w90.0 "The dogsTwo groups of dogs"
-    div.col y224.7 h214.9 w90.0 "Fig. 2 Study. Two groups o"
-      section.slide.cont y0.0 h103.8 w90.0 "Fig. 2 Study. Two groups o"
-      section.slide.open y103.8 h111.1 w90.0 "The patientsOccluding the "
+      section.slide.open y140.5 h79.5 w90.0 "The dogsTwo groups of dogs"
+    div.col y220.0 h224.2 w90.0 "Fig. 2 Study. Two groups o"
+      section.slide.cont y0.0 h113.1 w90.0 "Fig. 2 Study. Two groups o"
+      section.slide.open y113.1 h111.1 w90.0 "The patientsOccluding the "
 sheet 3 blank 7.1% fill 1.00
   div.cols y0.0 h31.3 w185.9 "Jalan and colleagues propo"
     div.col y0.0 h23.3 w90.0 "Jalan and colleagues propo"
@@ -119,14 +119,14 @@ sheet 8 blank 4.0% fill 1.00
     div.col y218.1 h218.6 w90.0 "In patients with refractor"
       section.slide.cont y0.0 h36.2 w90.0 "In patients with refractor"
       section.slide.open y36.2 h182.4 w90.0 "SummaryWhat moves the MAP "
-sheet 9 blank 5.3% fill 1.00
+sheet 9 blank 3.3% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Norepinephrine is the alte"
-    div.col y0.0 h220.2 w90.0 "Norepinephrine is the alte"
+    div.col y0.0 h224.8 w90.0 "Norepinephrine is the alte"
       section.slide.cont y0.0 h16.3 w90.0 "Norepinephrine is the alte"
-      section.check.later.open y16.3 h203.9 w90.0 "Review questionsMore quest"
-    div.col y220.2 h210.4 w90.0 "Section 11 · Terlipressin "
+      section.check.later.open y16.3 h208.5 w90.0 "Review questionsMore quest"
+    div.col y224.8 h215.0 w90.0 "Section 11 · Terlipressin "
       section.check.later.cont y0.0 h103.1 w90.0 "Section 11 · Terlipressin "
-      section.check.open y103.1 h107.3 w90.0 "Chapter reviewCheck what y"
+      section.check.open y103.1 h112.0 w90.0 "Chapter reviewCheck what y"
 sheet 10 blank 5.9% fill 0.28
   div.cols y0.0 h64.6 w185.9 "When is carvedilol dose-re"
     div.col y0.0 h63.3 w90.0 "When is carvedilol dose-re"

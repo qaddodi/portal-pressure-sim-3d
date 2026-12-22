@@ -506,12 +506,14 @@ const RECOMPENSATION_DATA: CopiedDeck = {
     + "At the first ascites he was at an HVPG of {hvpg@ascites}, an LSM of {lsm@ascites} and platelets of {plt@ascites}. "
     + "Recompensation moves the patient back along the curve, not off it, and it does not mean CSPH has resolved. "
     + "Baveno VIII defines recompensation by the clinical criteria and says CSPH may resolve over time, as documented by an HVPG {fact:gradient.lt-10-mmhg} "
-    + "measured off carvedilol; carvedilol is stopped only once that is documented. "
+    + "measured off carvedilol. More weakly, an LSM {fact:lsm.lt-10-kpa}, or an LSM {fact:lsm.lt-15-kpa} with an SSM {fact:ssm.lt-25-kpa}, may rule CSPH out "
+    + "without an HVPG (7.19). Carvedilol is stopped only once resolution is confirmed. "
     + "Off the drug the model's CSPH persists, so the NSBB continues. Varices may persist after CSPH has resolved, so their presence does not show that CSPH persists. "
-    + "Each point on the curve is the same liver at a different degree of fibrosis; real patients vary far more. Sources: Baveno VIII 7.4, 7.15 to 7.18.",
+    + "Each point on the curve is the same liver at a different degree of fibrosis; real patients vary far more. Sources: Baveno VIII 7.4, 7.15 to 7.19.",
    "ask": [
     "He has recompensated, and on carvedilol his HVPG reads {fact:hvpg.below-10-mmhg}. May the beta-blocker stop?",
-    "Not on that reading. Only an HVPG {fact:gradient.lt-10-mmhg} measured off carvedilol meets the criterion for resolution of CSPH (Baveno VIII 7.16, 7.18)."
+    "Not on that reading: it is not under {fact:hvpg.below-10-mmhg}, and it was measured on carvedilol. Resolution needs an HVPG {fact:gradient.lt-10-mmhg} off carvedilol, " +
+     "or more weakly LSM {fact:lsm.lt-10-kpa}, or LSM {fact:lsm.lt-15-kpa} with SSM {fact:ssm.lt-25-kpa} (Baveno VIII 7.16, 7.19)."
    ]
   },
   {

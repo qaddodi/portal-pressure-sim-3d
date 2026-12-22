@@ -138,7 +138,7 @@ test('the gastrorenal shunt is closed three ways (BRTO, PARTO, CARTO): one vesse
   assert.deepEqual(C5.map((r) => r.how), ['brto', 'parto', 'carto']);
   assert.equal(occlusionOf('C5')?.how, 'brto', 'a patient who loads closed with no record reads as BRTO');
   assert.equal(occlusionOf('C5', 'parto')?.material, 'plug and gelatin sponge', 'PARTO: plug and gelatin sponge, no sclerosant (Cho 2025)');
-  assert.equal(occlusionOf('C5', 'carto')?.material, 'coil and sclerosant');
+  assert.equal(occlusionOf('C5', 'carto')?.material, 'coil and gelatin sponge');
   assert.equal(occlusionOf('C5', 'nonsense')?.how, 'brto');
   for (const how of ['parto', 'carto']) assert.equal(treatedVarix({ occluded: { C5: true }, occludedBy: { C5: how } }, 'GV')?.vessel, 'C5', `${how} treats the fundal varix as BRTO does`);
   assert.equal(PROCEDURES.parto.label, 'PARTO'); assert.equal(PROCEDURES.carto.label, 'CARTO');

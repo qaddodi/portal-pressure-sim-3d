@@ -353,7 +353,8 @@ const TIPPING_DATA: CopiedDeck = {
    "line": "Five months of progression on carvedilol, from the same start, bring {asc} of ascites and protein {tp}. The next slide gives the Baveno VIII advice and the question his protein raises.",
    "notes": "Baveno VIII does not recommend long-term primary antibiotic prophylaxis after the first decompensating event to prevent further decompensation (LoE 2, strong recommendation, new). "
     + "It does not stop the usual treatment of an infection when one occurs. In the model fibrosis progresses and the serum albumin falls over five months. "
-    + "The question his ascitic protein raises, primary SBP prophylaxis, is separate from the Baveno VIII statement, covered by AASLD 2021 and taken up on the next slide. "
+    + "SBP is itself a further decompensation, so Baveno VIII advises against long-term primary prophylaxis of it too; AASLD 2021 still allows it in selected patients "
+    + "with a low ascitic protein, which the next slide takes up. "
     + "Sources: Baveno VIII 4.12.",
    "ask": [
     "A man has had his first episode of ascites. Should he start a long-term antibiotic to prevent further decompensation?",
@@ -367,12 +368,12 @@ const TIPPING_DATA: CopiedDeck = {
     "kind": "criteria",
     "title": "After the first decompensation",
     "short": "After the first",
-    "lead": "Two different questions.",
+    "lead": "Two positions.",
     "rule": "Baveno VIII 4.12 (first row)",
     "rows": [
-     "No long-term **antibiotic** against further decompensation",
+     "**Baveno VIII**: no long-term **antibiotic** after a first decompensation",
      {
-      "text": "May consider **primary SBP prophylaxis**: protein **{fact:protein.lt-1p5-gdl}**",
+      "text": "**Older guidance** still allows it for SBP: protein **{fact:protein.lt-1p5-gdl}**",
       "key": "tp",
       "op": "<",
       "value": 1.5
@@ -380,7 +381,7 @@ const TIPPING_DATA: CopiedDeck = {
      "with **Child–Pugh ≥9** and **bilirubin {fact:bilirubin.ge-3-mgdl}**",
      "or **creatinine {fact:creatinine.ge-1p2-mgdl}**, **BUN ≥25** or **Na ≤130**"
     ],
-    "verdict": "Two questions: decompensation (4.12), and a first SBP."
+    "verdict": "Baveno VIII advises against; older guidance allows selected patients."
    },
    "data": "tiles",
    "tiles": [
@@ -394,11 +395,12 @@ const TIPPING_DATA: CopiedDeck = {
    "kicker": "After the first",
    "site": "sin",
    "title": "No long-term antibiotic to prevent further decompensation",
-   "line": "Baveno VIII advises against long-term antibiotics to prevent further decompensation. His ascitic protein is {tp}, {fact:protein.lt-1p5-gdl|pill}, so primary SBP prophylaxis may be considered in selected patients with poor liver or kidney function.",
+   "line": "Baveno VIII advises against long-term antibiotics to prevent further decompensation, SBP included. His ascitic protein is {tp}, " +
+    "{fact:protein.lt-1p5-gdl|pill}: older guidance still allows primary SBP prophylaxis if liver or kidney function is poor.",
    "notes": "The Baveno VIII statement applies after the first decompensating event (LoE 2, strong recommendation). The same man as the slide before, five months on. "
     + "The statement covers only that preventive use: it does not stop the treatment of an infection, and it leaves other indications for prophylaxis, such as secondary prophylaxis after an episode of SBP, as they are. "
-    + "The selection is from AASLD 2021 (SBP prophylaxis): no prior SBP or gastrointestinal bleed, low-protein ascites, and advanced liver failure (Child–Pugh score ≥9 with bilirubin {fact:bilirubin.ge-3-mgdl}) or impaired renal function (creatinine {fact:creatinine.ge-1p2-mgdl}, BUN ≥25 mg/dL or sodium ≤130 mEq/L); in the trial behind this, norfloxacin cut first SBP at one year from 60% to 7%. "
-    + "That is a different question from the Baveno VIII statement: whether this ascites puts him at high risk of a first SBP. "
+    + "Primary SBP prophylaxis falls under it too, because SBP is a further decompensation. AASLD 2021 still allows it in selected patients. The norfloxacin trial (Fernández 2007) took: no prior SBP or gastrointestinal bleed, low-protein ascites, and advanced liver failure (Child–Pugh score ≥9 with bilirubin {fact:bilirubin.ge-3-mgdl}) or impaired renal function (creatinine {fact:creatinine.ge-1p2-mgdl}, BUN ≥25 mg/dL or sodium ≤130 mEq/L); in that trial, norfloxacin cut first SBP at one year from 60% to 7%. "
+    + "The thresholds are the trial's; AASLD 2021 uses strict cut-offs. "
     + "Norfloxacin is not sold in the US, where ciprofloxacin is the reasonable alternative (AASLD 2021). Sources: Baveno VIII 4.12. "
     + "The model has no bilirubin or kidney function, so it cannot say whether he meets the second part.",
    "ask": [

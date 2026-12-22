@@ -148,7 +148,7 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     'on carvedilol and compared with the same course without it.',
   ],
   ['The next slide gives the Baveno VIII advice and the question his protein raises.', 'The Baveno VIII advice and the question his protein raises follow.'],
-  ['covered by AASLD 2021 and taken up on the next slide.', 'covered by AASLD 2021 and taken up next.'],
+  ['with a low ascitic protein, which the next slide takes up.', 'with a low ascitic protein, which is taken up next.'],
   ['The same man as the slide before, five months on.', 'The same man as above, five months on.'],
   // TIPS: indication to follow-up
   ['The next slides say who should have the stent and what it costs.', 'The sections that follow say who should have the stent and what it costs.'],

@@ -29,7 +29,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     'path-pvtgrid': 'The vein is open, but her risk factors set the duration, not the imaging. The OCP was reversible; homozygous factor V Leiden is permanent and major, so it is long term.',
     cavernoma: 'Without recanalization a cavernoma forms within weeks to months. It cannot decompress the portal system, so screen for varices and treat them as in cirrhosis.',
     liver: 'The parenchyma is spared: a normal LSM with a high spleen stiffness. Varices with an LSM {fact:lsm.lt-10-kpa} should make you think of vascular liver disease.',
-    base: 'Now cirrhosis, at his surveillance ultrasound. Slow portal flow, especially {fact:flow.lt-15-cms}, is the strongest local risk for PVT, and a high INR does not protect.',
+    base: 'Now cirrhosis, at his surveillance ultrasound. Slow portal flow, especially {fact:flow.lt-15-cms}, was the strongest local risk for PVT in one matched study, and a high INR does not protect.',
     tumor: 'A new clot on the surveillance ultrasound. Ultrasound cannot say what it is: contrast CT or MRI separates a bland clot from tumor thrombus.',
     gradients: 'Ask the room which gradient moves. The PPG rises; the HVPG stays near its baseline, because the wedge reads the sinusoids downstream.',
     carv: 'Carvedilol lowers the portal pressure and covers the first bleed, so anticoagulation starts without waiting for band ligation. Choose the drug by liver function.',
@@ -126,7 +126,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
   },
   kidney: {
     two: 'Two portal pressures in the twenties. Only the man with cirrhosis holds on to sodium: his block is in the sinusoids, and the other patient\'s is upstream of them.',
-    dogs: 'Cirrhotic dogs with a shunt that drained the liver kept their sodium balance. The two whose shunt closed developed ascites.',
+    dogs: 'Cirrhotic dogs with a shunt that drained the liver kept their sodium balance on 35 mEq a day. The two whose shunt closed developed ascites.',
     jalan: 'When a TIPS was occluded, the portal pressure rose and renal blood flow fell by almost half, with no change in blood pressure.',
     arteries: 'Back on his diuretics: dilated, underfilled arteries, a fast heart and a low blood pressure. The kidneys retain sodium to fill them.',
     pressure: 'The abdominal perfusion pressure is the MAP minus the IAP. It is a pressure, not a measure of kidney function; from here on we follow the blood pressure.',
@@ -377,7 +377,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     surgery:
       'Surgery, especially major surgery, can precipitate decompensation. After abdominal surgery, mortality rises once the HVPG is {fact:hvpg.ge-16-mmhg}. Dental care may lower the risk, weakly.',
     antibiotic: 'Five months on, he has ascites with a low protein. Ask the room whether a long-term antibiotic should prevent the next decompensation.',
-    'antibiotic-card': 'No: long-term antibiotics are not given to prevent further decompensation. With protein {fact:protein.lt-1p5-gdl}, primary SBP prophylaxis is considered in selected patients.',
+    'antibiotic-card': 'No: Baveno VIII advises against long-term antibiotics here, SBP included. Older guidance still allows primary SBP prophylaxis '
+      + 'in selected patients with protein {fact:protein.lt-1p5-gdl}.',
     summary: 'A second liver injury, an infection or surgery can push a patient with CSPH into decompensation. Dental care may help; antibiotics are not for preventing the next event.',
   },
   'same-gradient': {

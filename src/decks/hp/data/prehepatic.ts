@@ -381,8 +381,8 @@ const DECK_DATA: CopiedDeck = {
     "More advanced liver disease",
     "Abdominal surgery, especially splenectomy"
    ],
-   "notes": "PVT becomes more common as cirrhosis advances, and of the local risk factors, slow flow is the strongest: in a matched case-control "
-     + "study (Stine 2018, 50 pairs) a portal vein velocity {fact:flow.lt-15-cms} carried a hazard ratio of 6.0 for later PVT, while the patients who stayed "
+   "notes": "PVT becomes more common as cirrhosis advances, and of the local risk factors, slow flow was the strongest in one matched case-control "
+     + "study (Stine 2018, 50 pairs): a portal vein velocity {fact:flow.lt-15-cms} carried a hazard ratio of 6.0 for later PVT, while the patients who stayed "
      + "free of it had faster flow. The INR reflects only the fall in procoagulant factors; synthesis of protein C and antithrombin falls too, so hemostasis "
      + "is rebalanced. Abdominal surgery, especially splenectomy, adds to the risk. Many thrombi are partial and found incidentally on surveillance imaging. "
      + "In the model he responds to a beta-blocker less than most patients do, which the Carvedilol slide shows.",

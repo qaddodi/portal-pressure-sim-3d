@@ -92,18 +92,18 @@ sheet 8 blank 6.6% fill 1.00
       section.slide.cont y0.0 h99.1 w90.0 "Fig. 18 Profile. In sectio"
     div.col y99.1 h68.6 w90.0 "Six sites of portal hypert"
       section.slide y0.0 h68.6 w90.0 "Six sites of portal hypert"
-sheet 9 blank 0.6% fill 1.00
+sheet 9 blank 6.0% fill 1.00
   div.cols y0.0 h227.8 w185.9 "SummaryEach site occupies "
     div.col y0.0 h227.5 w90.0 "SummaryEach site occupies "
       section.slide y0.0 h149.0 w90.0 "SummaryEach site occupies "
       section.slide.open y149.0 h78.4 w90.0 "The HVPG rises only with s"
-    div.col y227.5 h225.3 w90.0 "Prehepatic and presinusoid"
-      section.slide.cont y0.0 h40.9 w90.0 "Prehepatic and presinusoid"
-      section.check.later.open y40.9 h184.4 w90.0 "Review questionsMore quest"
-sheet 10 blank 11.9% fill 0.65
-  div.cols y0.0 h149.6 w185.9 "subtract. The PPG, portal "
-    div.col y0.0 h112.0 w90.0 "subtract. The PPG, portal "
-      section.check.later.cont.open y0.0 h112.0 w90.0 "subtract. The PPG, portal "
-    div.col y112.0 h148.5 w90.0 "Section 12 · The HVPG rise"
+    div.col y227.5 h200.0 w90.0 "Prehepatic and presinusoid"
+      section.slide.cont y0.0 h45.5 w90.0 "Prehepatic and presinusoid"
+      section.check.later.open y45.5 h154.5 w90.0 "Review questionsMore quest"
+sheet 10 blank 3.9% fill 0.65
+  div.cols y0.0 h149.6 w185.9 "Section 7 · Budd–Chiari sy"
+    div.col y0.0 h136.6 w90.0 "Section 7 · Budd–Chiari sy"
+      section.check.later.cont.open y0.0 h136.6 w90.0 "Section 7 · Budd–Chiari sy"
+    div.col y136.6 h148.5 w90.0 "Section 12 · The HVPG rise"
       section.check.later.cont y0.0 h42.0 w90.0 "Section 12 · The HVPG rise"
       section.check y42.0 h106.5 w90.0 "Chapter reviewCheck what y"

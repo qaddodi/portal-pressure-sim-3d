@@ -26,14 +26,14 @@ sheet 2 blank 2.9% fill 1.00
     div.col y224.5 h222.5 w90.0 "≥10 mmHg, so the second st"
       section.slide.cont y0.0 h160.2 w90.0 "≥10 mmHg, so the second st"
       section.slide.open y160.2 h62.4 w90.0 "How well does his liver wo"
-sheet 3 blank 3.3% fill 1.00
+sheet 3 blank 3.9% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 4 Scores. In section "
     div.col y0.0 h224.6 w90.0 "Fig. 4 Scores. In section "
       section.slide.cont y0.0 h119.0 w90.0 "Fig. 4 Scores. In section "
       section.slide.open y119.0 h105.6 w90.0 "Year 2Year 2: catheter or "
-    div.col y224.6 h227.1 w90.0 "Fig. 5 Fibroscan.LSM and p"
-      section.slide.cont y0.0 h91.1 w90.0 "Fig. 5 Fibroscan.LSM and p"
-      section.slide.open y91.1 h136.1 w90.0 "Year 2: what does the HVPG"
+    div.col y224.6 h227.1 w90.0 "Fig. 5 Fibroscan.Over the "
+      section.slide.cont y0.0 h95.7 w90.0 "Fig. 5 Fibroscan.Over the "
+      section.slide.open y95.7 h131.3 w90.0 "Year 2: what does the HVPG"
 sheet 4 blank 8.7% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 7 HVPG. In section 5."
     div.col y0.0 h214.2 w90.0 "Fig. 7 HVPG. In section 5."

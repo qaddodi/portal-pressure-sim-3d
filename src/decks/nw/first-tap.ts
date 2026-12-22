@@ -172,8 +172,9 @@ const SLIDES: CopiedSlide[] = [
       + 'congested but still fenestrated. Over months the congested liver can fibrose and capillarize, and the protein falls toward the cirrhotic '
       + 'range; that course is what {talk:ascites} teaches, and the published evidence for the high protein is small series (nine children with a '
       + 'membranous IVC obstruction, high-protein ascites when present: Hoffman, J Pediatr Gastroenterol Nutr 1987). Sinusoidal obstruction syndrome, '
-      + 'a block inside the sinusoids, does not follow this rule: most of 116 patients with pyrrolizidine alkaloid–induced disease had a high SAAG '
-      + 'with a low protein (Liu, BMC Gastroenterol 2020). Ascites with abdominal pain and a large liver, in pregnancy, after delivery or with a '
+      + 'a block inside the sinusoids, does not follow this rule: in 116 patients with pyrrolizidine alkaloid–induced disease, the SAAG was high in '
+      + 'all 23 in whom it was measured, and the protein was {fact:protein.lt-2p5-gdl} in 53 of 71 (Liu, BMC Gastroenterol 2020). '
+      + 'Ascites with abdominal pain and a large liver, in pregnancy, after delivery or with a '
       + 'myeloproliferative neoplasm, calls for Doppler of the hepatic veins. The figure marks the model\'s thrombosed hepatic veins. Sources: '
       + 'Hoffman, J Pediatr Gastroenterol Nutr 1987, PMID 3316585; Liu, BMC Gastroenterol 2020, PMID 32019495.',
     ask: [
@@ -243,8 +244,8 @@ const SLIDES: CopiedSlide[] = [
       + 'lymphocytic. The adenosine deaminase is high, {fact:ada.ge-39-iul}, and laparoscopy finds peritoneal nodules with granulomas. Like fluid 4, '
       + 'this fluid is drawn on the map from his sample: the model has no peritoneum.',
     notes: 'In 13 patients with tuberculous peritonitis and no liver disease, every fluid had a protein over 2.5 g/dL, a SAAG under 1.1 g/dL '
-      + 'and an LDH over 90 U/L. The acid-fast stain of the fluid was negative in all 34 patients of the series and the fluid culture grew the '
-      + 'organism in 45%; laparoscopy found nodules in 94% and biopsy granulomas in 93% (Shakil, Am J Med 1996). In the same series, 11 of 21 '
+      + 'and an LDH over 90 U/L. The acid-fast stain was negative in every fluid examined, and the fluid culture grew the organism in 10 of the '
+      + '22 cultured; laparoscopy found nodules in 94% and biopsy granulomas in 93% (Shakil, Am J Med 1996). In the same series, 11 of 21 '
       + 'patients with chronic liver disease had a high SAAG: with cirrhosis underneath, the map misleads, and the LDH helps more. A meta-analysis of '
       + 'four prospective studies (264 patients) found an adenosine deaminase cut-off of 39 IU/L with a sensitivity of 100% and a specificity of 97% '
       + '(Riquelme, J Clin Gastroenterol 2006). A later meta-analysis of 20 studies (2,291 participants) found a lower sensitivity of 90% and '
@@ -285,14 +286,15 @@ const SLIDES: CopiedSlide[] = [
       + 'of patients have no symptoms of it, or only encephalopathy or AKI. Baveno VIII keeps short-term albumin for SBP and prompt antibiotics for '
       + 'every bacterial infection. In the 901 samples the protein of most infected fluids was low, which is why the exudate split failed (Runyon '
       + '1992), and in infected ascites the SAAG was still 89% accurate (Akriviadis, Scand J Gastroenterol 1996). Ask the room when this is not '
-      + 'spontaneous: a protein over 1 g/dL, a glucose under 50 mg/dL and an LDH over the serum upper limit of normal identified every gut '
-      + 'perforation, with a specificity of 45% (Akriviadis and Runyon, Gastroenterology 1990). His protein of 1.0 does not meet the protein '
-      + 'criterion. Culture in blood culture bottles at the bedside, before the first antibiotic dose. Sources: AASLD 2021; EASL 2018; Runyon, Ann '
+      + 'spontaneous: at least two of three (a protein over 1 g/dL, a glucose under 50 mg/dL, an LDH over the serum upper limit of normal) '
+      + 'identified every gut perforation, with a specificity of 45% (Akriviadis and Runyon, Gastroenterology 1990; the two-of-three rule is as '
+      + 'AASLD 2009 states it). His protein of 1.0 does not meet the protein criterion; glucose and LDH decide. Culture '
+      + 'in blood culture bottles at the bedside, before the first antibiotic dose. Sources: AASLD 2021; EASL 2018; Runyon, Ann '
       + 'Intern Med 1992, PMID 1616215; Akriviadis, Scand J Gastroenterol 1996, PMID 8858753; Akriviadis and Runyon, Gastroenterology 1990, PMID '
       + '2293571.',
     ask: [
       'Neutrophils 1,100/mm³ in cirrhotic ascites, protein 1.0 g/dL. Spontaneous or secondary?',
-      'Spontaneous by the perforation criteria: the protein is not over 1 g/dL. Treat as SBP and repeat the paracentesis at 48 hours if he is not improving.',
+      'Protein alone cannot say. Check glucose and LDH; if two of the three are not met, treat as SBP and repeat the paracentesis at 48 hours.',
     ],
   },
   {
@@ -308,8 +310,8 @@ const SLIDES: CopiedSlide[] = [
       + '{fact:protein.lt-2p5-gdl} fits cirrhosis, with capillarized sinusoids; at or over it with a high SAAG fits the heart or the hepatic veins, '
       + 'with sinusoids still open. A low SAAG sends you to the peritoneum: cytology for carcinomatosis, adenosine deaminase for tuberculosis. The '
       + 'infected fluid sits on the cirrhotic point, because infection does not move it, and is left off the map; only the neutrophil count finds it. '
-      + 'Mixed ascites (cirrhosis with a second cause) keeps a high SAAG, so in a patient with cirrhosis the map does not exclude tuberculosis or '
-      + 'cancer (Shakil 1996). The three filled points are the model\'s patients; the two open ones are samples the model cannot make.',
+      + 'Mixed ascites (cirrhosis with a second cause) can keep a high SAAG (11 of 21 with tuberculosis and chronic liver disease, Shakil 1996), '
+      + 'so in a patient with cirrhosis the map does not exclude tuberculosis or cancer. The three filled points are the model\'s patients; the two open ones are samples the model cannot make.',
     ask: [
       'Which result settles fluid 6, and why is it not on the map?',
       'The neutrophil count. Infection leaves the SAAG and the protein where they were, so the point sits on fluid 1.',

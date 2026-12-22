@@ -185,8 +185,8 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
     'In patients with complications of portal hypertension and in transplant candidates, TIPS can be considered.',
   ],
   [
-    'With a patent TIPS, hepatofugal flow in the left portal vein is the expected finding, a sign of a patent stent and not of advanced disease.',
-    'It is the expected finding, a sign of a patent stent and not of advanced disease.',
+    'With a patent TIPS, hepatofugal flow in the left portal vein is a normal finding, not a sign of advanced disease.',
+    'It is a normal finding, not a sign of advanced disease.',
   ],
   [
     'For an elective TIPS, Baveno VIII asks for a review of the encephalopathy history and medicines and for rifaximin to be considered, and '
@@ -209,7 +209,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [/Baveno VIII recommends terlipressin with albumin for HRS-AKI (\(LoE \d, strong\)) and prefers the infusion/g, 'Baveno VIII makes this recommendation $1 and prefers the infusion'],
   ['(HRS-AKI) it is given with albumin: Baveno VIII advises terlipressin and albumin for HRS-AKI, and terlipressin preferably', '(HRS-AKI) Baveno VIII advises terlipressin preferably'],
   [/These response cut-offs \([^)]*\) are the statement Baveno VIII retains/g, 'Baveno VIII retains this statement'],
-  ['The rule that lets a beta-blocker stop comes from AASLD 2024\'s discussion', 'It comes from AASLD 2024\'s discussion'],
   // The course of a patient
   // (a sentence that only points at a statement prints as the block's source line, as it did before 20 Dec: notes-model.ts splitSources)
   ['Baveno VIII 3.16 addresses the beta-blocker decision.', 'Sources: Baveno VIII 3.16.'],
@@ -223,9 +222,9 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
     'Baveno VIII names these precipitants in separate statements, especially major surgery.',
   ],
   [
-    'The question his ascitic protein raises, primary SBP prophylaxis, is separate from the Baveno VIII statement, covered by AASLD 2021 and '
-    + 'taken up next.',
-    'Primary SBP prophylaxis is separate from the Baveno VIII statement and is covered by AASLD 2021.',
+    'SBP is itself a further decompensation, so Baveno VIII advises against long-term primary prophylaxis of it too; AASLD 2021 still allows it '
+    + 'in selected patients with a low ascitic protein, which is taken up next.',
+    'SBP is itself a further decompensation, so Baveno VIII advises against long-term primary prophylaxis of it too; AASLD 2021 still allows it.',
   ],
 ];
 

@@ -77,7 +77,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     commit: { kind: 'choose', options: [
       { text: 'Start carvedilol now', why: 'Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when CSPH is absent.' },
       { text: 'No beta-blocker yet; treat the cause and screen for HCC', right: true,
-        why: 'Without CSPH, skip carvedilol for decompensation prevention (Baveno VIII 3.16). Screen for HCC by ultrasound {fact:surveillance.every-6-months}.' },
+        why: 'Without CSPH, skip carvedilol for decompensation prevention (Baveno VIII 3.16). Screen for HCC with ultrasound and AFP {fact:surveillance.every-6-months}.' },
     ] },
   },
   // the two albumin papers' questions (11 Dec 2026, moved here from the copied deck: a copy carries no 3D field)
@@ -133,7 +133,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   },
   // the two papers Mohammad picked for the study card (11 Dec 2026): the room guesses the paper's share, then the card says what the paper found
   'next-bleed/nsbb-paper': {
-    prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 rebled over the next two years?',
+    prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 rebled over a mean of 28 months?',
     commit: { kind: 'choose', options: [
       { text: 'Almost none: about 1 in 12', right: true, why: '2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
       { text: 'About 1 in 4', why: 'Fewer than that: 2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
@@ -191,7 +191,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     commit: { kind: 'choose', options: [
       { text: 'Reduce the stent', why: 'Reduction comes last: a narrower stent raises the portal pressure again and brings back the risk of bleeding.' },
       { text: 'Look for a precipitant and start lactulose', right: true,
-        why: 'Infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia are treated while lactulose is given (Baveno VIII 6.17).' },
+        why: 'Infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia are treated while lactulose is given.' },
     ] },
     back: 'he',
   },
@@ -335,11 +335,11 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
         {
           text: 'No',
           right: true,
-          why: 'Baveno VIII 4.12 advises against it. A low ascitic protein is a separate question, primary SBP prophylaxis in selected patients, and the next card answers it.',
+          why: 'Baveno VIII 4.12 advises against it, SBP included. Older guidance still allows primary SBP prophylaxis in selected patients; the next card shows it.',
         },
         {
           text: 'Yes, if his ascitic protein is low',
-          why: 'That is the other question, a first SBP, not decompensation. It does not make a long-term antibiotic right for this purpose (4.12).',
+          why: 'Older guidance allows that in selected patients, but SBP is a further decompensation, and Baveno VIII advises against it (4.12).',
         },
       ],
     },
@@ -347,14 +347,14 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   // (Kidney rebuild, deck review approved 11 Dec: Unikowsky 1983, J Clin Invest, PMID 6630520, numbers from the abstract)
   'kidney/dogs': {
     prompt: 'Dogs were given biliary cirrhosis and, at the same operation, a side-to-side portacaval shunt that let the liver drain. ' +
-      'How many retained sodium and formed ascites while the shunt stayed open?',
+      'On 35 mEq of sodium a day, how many retained sodium and formed ascites while the shunt stayed open?',
     commit: {
       kind: 'choose',
       options: [
-        { text: 'None of them', right: true, why: 'None did: all 11 with an open shunt kept their balance. The 2 whose shunt closed formed ascites.' },
-        { text: 'About a quarter', why: 'Fewer than that: no dog with an open shunt retained sodium.' },
-        { text: 'About half', why: 'Far fewer: retention came only in the dogs whose shunt closed.' },
-        { text: 'Nearly all', why: 'The cirrhosis was there in every dog, but with the liver drained none retained sodium.' },
+        { text: 'None of them', right: true, why: 'None did: on 35 mEq a day all 11 with an open shunt kept their balance. The 2 whose shunt closed formed ascites.' },
+        { text: 'About a quarter', why: 'Fewer than that: on that diet no dog with an open shunt retained sodium.' },
+        { text: 'About half', why: 'Far fewer: on that diet retention came only in the dogs whose shunt closed.' },
+        { text: 'Nearly all', why: 'The cirrhosis was there in every dog, but on that diet none with a drained liver retained sodium.' },
       ],
     },
   },

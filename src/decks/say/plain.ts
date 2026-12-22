@@ -145,7 +145,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['In the model the gastrorenal shunt stays open', 'The gastrorenal shunt stays open'],
   [', and in the model the esophageal varix runs', ', and the esophageal varix runs'],
   // Sites
-  ['The model gives sinusoidal obstruction syndrome a protein-rich ascites; in patients it varies, and most of', 'In sinusoidal obstruction syndrome the ascitic protein varies, and most of'],
+  ['The model gives sinusoidal obstruction syndrome a protein-rich ascites; in patients it varies, and of', 'In sinusoidal obstruction syndrome the ascitic protein varies, and of'],
   // Liver and spleen stiffness
   ['In the model, SSM falls within days', 'SSM falls within days'],
   // Collaterals and varices; treatment
@@ -154,7 +154,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
     'The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate',
     'The figure shows the HVPG response; the fall in decompensation is a trial result',
   ],
-  [/, so the model gives it a smaller fall \([^)]*\),/g, ','],
+  [/; the model holds each drug's effect and draws this as a smaller fall \([^)]*\),/g, ','],
   ['In the model propranolol lowers the HVPG', 'Here propranolol lowers the HVPG'],
   ["are the model's peak and first-minutes effects, not their", 'show their peak effect of the first minutes, not their'],
   ["its size here is the model's fitted peak, from small studies", 'its size here is the peak from small studies'],

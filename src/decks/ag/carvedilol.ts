@@ -274,7 +274,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "title": "Ascites and large varices on carvedilol: stop it?",
    "line": "Six years in, four on carvedilol, she has {asc} of ascites and varices of {varix}. The ascites came despite carvedilol; Baveno VIII still advises it, to prevent a first bleed, while her blood pressure holds. Persistent systolic pressure {fact:carvedilol.hold.sbp}, mean arterial pressure {fact:carvedilol.hold.map} or HRS-AKI calls for a lower dose or stopping it, and it is restarted once these recover.",
    "notes": "Carvedilol also lowers the risk of ascites-related complications, and it is preferred over the other nonselective beta-blockers. AASLD 2024 adds that "
-     + "these drugs are safe and probably beneficial in ascites, but a systolic blood pressure {fact:carvedilol.hold.sbp} may abolish the survival benefit, so blood pressure is "
+     + "these drugs are safe and probably beneficial in ascites, but a systolic blood pressure {fact:carvedilol.hold.sbp} may attenuate the survival benefit, so blood pressure is "
      + "checked at every visit. Her renin and urine sodium show how the kidney is handling sodium as the ascites develops. Ascites is her first "
      + "decompensation, and from here she should also be considered for liver transplantation. Sources: Baveno VIII 4.3, 4.4; AASLD 2024.",
    "ask": [
@@ -484,15 +484,15 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "After a TIPS: does she still need a beta-blocker?",
    "line": "After rebleeding despite carvedilol and EVL, she undergoes TIPS. Her portosystemic gradient (PSG) falls to {ppg} ({fact:psg.target|pill}). " +
-    "The rule that lets a beta-blocker stop at that gradient was written for gastric varices; for her esophageal bleed it is a judgment call.",
-   "notes": "The rule that lets a beta-blocker stop comes from AASLD 2024's discussion of secondary prophylaxis of gastric variceal bleeding (NSBB not required "
-     + "once the gradient is {fact:psg.target}); it is stated for gastric varices only, so for her esophageal bleed no guideline says carvedilol can stop, and Baveno "
-     + "VIII has no separate statement on carvedilol after a TIPS. The PSG, read across the stent, is the portal pressure minus the inferior vena cava (IVC) "
-     + "pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy. Sources: Baveno VIII 4.13; AASLD 2024.",
+    "Carvedilol can now stop unless she needs it for another reason.",
+   "notes": "With a working TIPS and a gradient {fact:psg.target}, the beta-blocker can stop after an esophageal bleed too, unless it is needed for another reason. "
+     + "AASLD 2016 says a functional TIPS needs no other treatment for portal hypertension, and the AASLD 2024 TIPS guidance adds a nonselective beta-blocker only if "
+     + "the gradient does not reach that target. Baveno VIII has no separate statement on carvedilol after a TIPS. The PSG, read across the stent, is the portal "
+     + "pressure minus the inferior vena cava (IVC) pressure. A TIPS also diverts portal flow from the liver, so she is monitored for hepatic encephalopathy. "
+     + "Sources: Baveno VIII 4.13; AASLD 2016; AASLD 2024.",
    "ask": [
     "After a TIPS her portosystemic gradient is {ppg}. Does she still need carvedilol for variceal bleeding?",
-    "Not by a stated rule. The gradient {fact:psg.target} that lets a beta-blocker stop was written for gastric varices; " +
-     "for an esophageal bleed it is a judgment call, and in this example she is off carvedilol."
+    "No. Her gradient is {fact:psg.target}, so carvedilol can stop unless she needs it for another reason; in this example she is off it."
    ]
   },
   {

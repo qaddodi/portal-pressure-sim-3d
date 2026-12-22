@@ -16,8 +16,8 @@ const DECK_DATA: CopiedDeck = {
  "checks": [
   [
    "A man with schistosomiasis has a portal pressure as high as a man with cirrhosis. Why does his kidney not retain sodium?",
-   "His block is presinusoidal, so the pressure inside the liver stays near normal. Dogs with cirrhosis whose liver was drained by a side-to-side shunt " +
-    "did not retain sodium until the shunt closed (Unikowsky 1983), and occluding a TIPS cut renal blood flow by almost half (Jalan 1997)."
+   "His block is presinusoidal, so the pressure inside the liver stays near normal. Dogs with cirrhosis whose liver was drained by a side-to-side shunt, " +
+    "on 35 mEq of sodium a day, did not retain it until the shunt closed (Unikowsky 1983), and occluding a TIPS cut renal blood flow by almost half (Jalan 1997)."
   ],
   [
    "Why is the blood pressure low in decompensated cirrhosis although the cardiac output is high?",
@@ -100,15 +100,16 @@ const DECK_DATA: CopiedDeck = {
     "year": 1983,
     "journal": "J Clin Invest",
     "who": "13 dogs given biliary cirrhosis by bile duct ligation, with a side-to-side portacaval shunt made at the same operation so the cirrhotic liver could drain",
-    "counted": "Sodium retention and ascites for up to 12 weeks on a fixed sodium intake, with the GFR and the plasma volume",
-    "found": "The 11 dogs whose shunt stayed open kept their sodium balance, a normal GFR and no ascites; the 2 whose shunt closed retained sodium and formed ascites at 5 to 6 weeks",
+    "counted": "Sodium retention and ascites for up to 12 weeks on set sodium intakes, with the GFR and the plasma volume",
+    "found": "On 35 mEq of sodium a day, the 11 dogs with an open shunt kept their balance, a normal GFR and no ascites (on 85 mEq, 1 of 9 retained sodium and formed ascites); " +
+     "the 2 whose shunt closed retained sodium and formed ascites at 5 to 6 weeks",
     "limit": "Dogs, and few of them. An earlier model with an end-to-side shunt, which lowers the portal vein pressure but leaves the liver's outflow blocked, did retain sodium",
     "result": {
      "what": "Sodium retention and ascites",
      "numbers": [
       {
        "value": "0 of 11",
-       "label": "shunt open"
+       "label": "shunt open, 35 mEq/d"
       },
       {
        "value": "2 of 2",
@@ -121,18 +122,18 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "The dogs",
    "site": "sin",
    "title": "Two groups of dogs",
-   "line": "Dogs with the same cirrhosis kept their sodium balance while a side-to-side shunt kept the pressure inside the liver normal. The two whose shunt " +
-    "closed retained sodium and formed ascites.",
+   "line": "On 35 mEq of sodium a day, dogs with the same cirrhosis kept their balance while a side-to-side shunt kept the pressure inside the liver normal. " +
+    "The two whose shunt closed retained sodium and formed ascites.",
    "notes": "Earlier work had shown that dogs with the same cirrhosis and an end-to-side shunt, which lowers the portal vein pressure but leaves the liver's "
      + "outflow blocked, still retained sodium before ascites formed. "
     + "A side-to-side shunt also lets the liver drain backward through the portal vein, so the sinusoids are decompressed. "
-    + "Most of the dogs then stayed in balance on a higher sodium intake. "
+    + "Nine were then fed 85 mEq a day: eight stayed in balance, and one retained sodium and formed ascites. "
     + "Given a mineralocorticoid, the dogs that formed ascites had a narrowed shunt or a gradient left across it, and those that escaped had a wide-open one, though both were equally cirrhotic. "
     + "The authors concluded that normalizing the pressure inside the liver removes the early renal sodium retention, which they attributed neither to portal "
     + "venous hypertension nor to the ascites itself.",
    "ask": [
     "What separated the dogs that retained sodium from those that did not?",
-    "Whether the liver could drain: with the shunt open the pressure inside the liver was normal and none retained sodium; when it closed, they did."
+    "Whether the liver could drain: with the shunt open the pressure inside the liver was normal and, on 35 mEq of sodium a day, none retained it; when it closed, they did."
    ]
   },
   {
@@ -228,8 +229,8 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "The abdominal perfusion pressure is MAP minus IAP",
    "line": "The intra-abdominal pressure (IAP) is subtracted from the MAP. At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.",
-   "notes": "The definition comes from the World Society of the Abdominal Compartment Syndrome (WSACS). In health the IAP is about 5 mmHg and lowers the APP little. "
-    + "The WSACS consensus did not support an APP-directed resuscitation target. "
+   "notes": "The definition comes from the World Society of the Abdominal Compartment Syndrome (WSACS). In critically ill adults the IAP is about 5 to 7 mmHg and lowers the APP little. "
+    + "The WSACS consensus made no recommendation on an APP-directed resuscitation target. "
     + "The blood pressure itself keeps the lines Baveno VIII sets (systolic {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}). "
     + "The tile is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure. "
     + "The model has no creatinine, so it cannot say whether a kidney is injured or recovering. "

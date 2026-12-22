@@ -36,7 +36,7 @@ export const procPlay = (id) => `Play ${PROCEDURES[id].long.replace(/^./, (c) =>
 //   material  what was put in the vessel: 'cyanoacrylate' | 'sclerosant' | 'coil' | 'embolic'
 //   procedure the key of the procedure's names above
 //   change    the Treat list's words for the change
-//   how       (C5 only) which way the shunt was closed, `params.occludedBy[vessel]`: absent or 'brto' (balloon, then sclerosant), 'parto' (a vascular plug, then gelatin sponge) or 'carto' (coils, then sclerosant)
+//   how       (C5 only) which way the shunt was closed, `params.occludedBy[vessel]`: absent or 'brto' (balloon, then sclerosant), 'parto' (a vascular plug, then gelatin sponge) or 'carto' (coils, then gelatin sponge)
 //   treats    the varix it treats: 'GV' (fundal), 'VAR' (esophageal), or null (a shunt closed for encephalopathy)
 /**
  * The vessels a procedure closes and what it closes them with. C2 is the short gastric feeder (EUS or endoscopic glue); C5 the gastrorenal shunt (BRTO and BATO: sclerosant, and the model
@@ -46,7 +46,7 @@ export const OCCLUSIONS = Object.freeze([
   { vessel: 'C2', material: 'cyanoacrylate', procedure: 'glue', change: PROCEDURES.glue.label, treats: 'GV' },
   { vessel: 'C5', material: 'sclerosant', procedure: 'brto', change: 'BRTO (gastrorenal shunt occluded)', treats: 'GV', how: 'brto' },
   { vessel: 'C5', material: 'plug and gelatin sponge', procedure: 'parto', change: 'PARTO (gastrorenal shunt occluded)', treats: 'GV', how: 'parto' },
-  { vessel: 'C5', material: 'coil and sclerosant', procedure: 'carto', change: 'CARTO (gastrorenal shunt occluded)', treats: 'GV', how: 'carto' },
+  { vessel: 'C5', material: 'coil and gelatin sponge', procedure: 'carto', change: 'CARTO (gastrorenal shunt occluded)', treats: 'GV', how: 'carto' },
   { vessel: 'C6', material: 'embolic', procedure: 'shuntEmbolization', change: PROCEDURES.shuntEmbolization.label, treats: null },
   { vessel: 'C1a', material: 'coil', procedure: 'tipsCoils', change: PROCEDURES.tipsCoils.label, treats: 'VAR' },
 ]);

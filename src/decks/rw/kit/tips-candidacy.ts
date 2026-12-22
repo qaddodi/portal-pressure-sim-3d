@@ -507,8 +507,8 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "kicker": "The liver",
    "notes": "The illustration varies only the degree of fibrosis; it has no MELD score or bilirubin. The HE risk index is built from the share of the blood that " +
     "bypasses the liver and the flow that still reaches it; it is a construct of this illustration, not a validated clinical score, and it does not " +
-    "estimate the probability of encephalopathy. AASLD 2021 reports that the survival benefit of TIPS in refractory ascites is largest in patients with a " +
-    "low MELD score, and that a high MELD makes a poor candidate (see the following case)."
+    "estimate the probability of encephalopathy. AASLD 2021 reports a survival benefit of TIPS in refractory ascites, which may be especially true in patients " +
+    "with a low MELD score, and that a high MELD makes a poor candidate (see the following case)."
   },
   {
    "id": "meld",

@@ -91,7 +91,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "Four indications",
    "site": "sin",
    "title": "When is short-term albumin indicated?",
-   "line": "Albumin is given for SBP, AKI >stage 1A and large-volume paracentesis (LVP), and with terlipressin for HRS-AKI (Baveno VIII 6.18). He has {asc} of ascites, so LVP comes first.",
+   "line": "Albumin is given for SBP, AKI >stage 1A and large-volume paracentesis (LVP), and, by Baveno VIII 6.18, with terlipressin for HRS-AKI. He has {asc} of ascites, so LVP comes first.",
    "notes": "Sources: AASLD 2021; EASL 2018; Baveno VIII 6.18. "
     + "Albumin is indicated for SBP, for AKI beyond stage 1A and for large-volume paracentesis, and with terlipressin for HRS-AKI. "
     + "Baveno VIII and AASLD 2024 give no dose; the doses given are AASLD 2021's: {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3 for SBP, {fact:drug.dose-1-gkg} a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and {fact:drug.dose-1-gkg} on day 1 then a daily dose with terlipressin in HRS-AKI. "
@@ -549,7 +549,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "title": "In the model, what does a third infusion do?",
    "line": "In the model, two more albumin infusions leave his blood pressure at {map} and raise the portal pressure to {pv}. "
     + "More volume than needed does harm, so the dose follows the indication.",
-   "notes": "This is the model's behavior, not a guideline statement. In patients the harm of excess albumin is mostly volume overload and pulmonary edema, as in ATTIRE and CONFIRM, more than a rise in portal pressure. Blood volume rises with each infusion, and the portal pressure, which terlipressin had lowered, rises with the volume that reaches the splanchnic circulation. Baveno VIII gives no ceiling, and the AASLD 2021 dose is a weight-based figure, not a count of infusions. At the bedside the response also guides the dose, and the patient is monitored for volume overload.",
+   "notes": "This is the model's behavior, not a guideline statement. In patients the harm of excess albumin is mostly volume overload and pulmonary edema, as in ATTIRE; in CONFIRM, respiratory failure was more frequent with terlipressin plus albumin than with placebo plus albumin. Blood volume rises with each infusion, and the portal pressure, which terlipressin had lowered, rises with the volume that reaches the splanchnic circulation. Baveno VIII gives no ceiling, and the AASLD 2021 dose is a weight-based figure, not a count of infusions. At the bedside the response also guides the dose, and the patient is monitored for volume overload.",
    "ask": [
     "In the model each extra albumin infusion raises the portal pressure. Why?",
     "The blood volume rises, and more of it reaches the splanchnic circulation and the portal vein."

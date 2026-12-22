@@ -464,7 +464,7 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             { text: "Octreotide", why: "The vasoactive drug runs {fact:bleed.vasoactive.days} or until a TIPS (Baveno VIII 5.7).", right: true },
-            { text: "Ceftriaxone", why: "The antibiotic is prophylaxis for the bleed, TIPS or not: {fact:bleed.antibiotic.duration} (5.10)." },
+            { text: "Ceftriaxone", why: "The antibiotic is prophylaxis for the bleed, TIPS or not: {fact:bleed.antibiotic.duration}; Baveno VIII leaves the length to the patient (5.10)." },
             { text: "Lactulose", why: "Lactulose clears the blood from the gut and prevents encephalopathy (5.22). It stays." },
           ],
         },

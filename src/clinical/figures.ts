@@ -1197,6 +1197,13 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])50% or more\\b"],
   },
+  "share.range-25-to-49-pct": {
+    text: "25 to 49%", value: [25, 49], unit: "%",
+    means: "Portal venule stenosis involving 25 to 49% of the portal tracts is a minor histologic criterion for PSVD/NCPF.",
+    source: { doc: "Baveno VIII", ref: "8.43", quote: null },
+    scope: 'words',
+    guard: ["(?<![\\w.,<>≥≤])25 to 49%(?![\\w/])"],
+  },
   "share.range-10-to-15-pct": {
     text: "10 to 15%", value: [10, 15], unit: "%",
     means: "An acute variceal bleed carries a 6-week mortality of about 10 to 15%.",
