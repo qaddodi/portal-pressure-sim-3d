@@ -152,7 +152,7 @@ test('a file the slow list declares is planned at its declared seconds, and a la
   assert.deepEqual(fit.left.map((l: { file: string; why: string }) => [l.file, l.why]), [['glsl.test.ts', 'slow']], 'over 45 s: named, not run on a push');
   assert.equal(lateFrom({ budget: 420, cap: 1500, timeout: 240 }), 990, 'the server: two timeouts and a margin before the cap');
   assert.equal(lateFrom({ budget: 300, cap: 540, timeout: 150 }), 300, 'never before the budget');
-  assert.equal(fileLimit(240, sec['old.test.ts']), 240); assert.equal(fileLimit(240, 190), 570, 'a file the change touched that is known to be slow gets three times its seconds');
+  assert.equal(fileLimit(240, sec['old.test.ts']), 240); assert.equal(fileLimit(240, 90), 450, 'a file the change touched that is known to be slow gets five times its seconds');
   assert.equal(fileLimit(150, undefined), 150);
   assert.equal(leftWhenLate('wide.test.ts', priority), true);
   assert.equal(leftWhenLate('names.test.ts', priority), false, 'a test that names a changed file still runs');
