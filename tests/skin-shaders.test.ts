@@ -8,7 +8,8 @@ import { SWELL_OF_GLSL, LENS_OF_AT_GLSL } from '../src/scene/vessels/glsl-shared
 import { ES3_FLOOR, budget, declarations, lateMaterialProgram } from '../src/debug/gl-programs.ts';
 import { rawPrograms } from '../src/debug/gl-registry.ts';
 import { Matrix4, PerspectiveCamera, Vector3, Vector4 } from 'three';
-import { FINE, fineInto, projectAxes } from '../src/scene/vessels/skin/fine-axis.ts';
+import { projectAxes } from '../src/scene/vessels/skin/axis-place.ts';
+import { FINE, fineInto } from '../src/scene/vessels/skin/fine-axis.ts';
 import { block, driverText, shaderText } from './shader-text.ts';
 
 const program = lateMaterialProgram('skin', SKIN_VS, SKIN_FS);
