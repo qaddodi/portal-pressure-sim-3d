@@ -1,6 +1,7 @@
 // Search (Ctrl or Cmd K, or /): the matching. Type what you want; a number in the query is the argument ("tips 8", "albumin 2.5"), a time moves the clock ("+3 months", "in 2 weeks").
 // Pure: commands in, ranked rows out (docs/approved/search.md). The words of a match are words.ts, shared with the menu's filter; the sheet is SearchSheet.tsx.
 import { norm, findable, score, type Findable } from './words.ts';
+import { rankSlides, isStop, type SlideIndex } from './rank.ts';
 export { norm };
 
 export interface Command {
@@ -47,18 +48,20 @@ export function parse(q: string): Parsed {
 
 const fOf = (c: Command): Findable => (c.f ??= findable(c.title, c.kw));
 
-/** Every command the query finds, best first, and whether a typo was forgiven to find them (nothing matched as typed). */
-export function find(cmds: readonly Command[], q: string): { hits: Hit[]; typo: boolean; parsed: Parsed } {
+/** Every command the query finds, best first, and whether these are only the closest (a typo forgiven, or nothing answers well).
+ *  With the index in, slides are ranked by all their words (rank.ts) and stand after the commands; until then by title and kicker. */
+export function find(cmds: readonly Command[], q: string, index: SlideIndex | null = null): { hits: Hit[]; typo: boolean; parsed: Parsed } {
   const parsed = parse(q), { words, num, days } = parsed;
   const out: Hit[] = [];
   const clock = days != null ? cmds.find((c) => c.time) : undefined;
   if (clock) out.push({ c: clock, num: days, score: 100 });
+  const ranked = index && days == null && words.length ? rankSlides(index, q) : null;
   const pass = (typos: boolean): Hit[] => {
     const got: Hit[] = [];
     if (!words.length) return got;
     for (const c of cmds) {
       // (a time names the clock: only the other jumps stand beside it, never a row that shares a word like "in")
-      if (c.time || (days != null && c.group !== 'Time')) continue;
+      if (c.time || (days != null && c.group !== 'Time') || (ranked && c.slide)) continue;
       let s = score(words, fOf(c), typos);
       if (!s) continue;
       if (num != null && days == null) s += c.num ? 6 : c.group === 'Time' ? 0 : -2;
@@ -68,10 +71,19 @@ export function find(cmds: readonly Command[], q: string): { hits: Hit[]; typo: 
     return got;
   };
   let rest = pass(false), typo = false;
-  if (!rest.length && !out.length) { rest = pass(true); typo = rest.length > 0; }
+  // (a sentence is a question, not a misspelled command)
+  if (!rest.length && !out.length && (!ranked?.hits.length || words.length <= 2)) { rest = pass(true); typo = rest.length > 0; }
   rest.sort((a, b) => (b.score ?? 0) - (a.score ?? 0) || fOf(a.c).title.length - fOf(b.c).title.length);
-  return { hits: [...out, ...rest], typo, parsed };
+  if (!ranked) return { hits: [...out, ...rest], typo, parsed };
+  const slide = new Map<string, Command>(cmds.flatMap((c) => (c.slide ? [[`${c.slide.deck}/${c.slide.id}`, c] as const] : [])));
+  const slides = ranked.hits.flatMap((h) => { const c = slide.get(h.key); return c ? [{ c, num: null, score: h.score }] : []; });
+  // (a spelling forgiven inside a sentence needs no note; a short query's does, and so does a weak answer)
+  if (!rest.length && !out.length && slides.length) typo = ranked.loose || (ranked.fixed && words.filter((w) => !isStop(w)).length <= 2);
+  return { hits: [...out, ...rest, ...slides], typo, parsed };
 }
+
+/** The words of a query that say what is wanted: the ones set heavier in a name. */
+export const telling = (words: readonly string[]): string[] => words.filter((w) => !isStop(w));
 
 /** The flat ranked list (the first `max`), or for an empty field a few of what works. */
 export function search(cmds: readonly Command[], q: string, emptyOrder: readonly string[], max = 12): Hit[] {
