@@ -24,6 +24,8 @@ export const POLL_MS = 2;
 /** A fence still unsignalled after this long is dropped and counted as never signalled. */
 export const NEVER_MS = 1000;
 const KEEP = 600;
+/** A view's "first" and "latest" chip times are each over this long of its own frames, and the load is over the same: the session's ends, side by side (a warm phone slows the same view). */
+export const VIEW_WINDOW_MS = 60_000;
 
 export interface Created {
   targets: number; rooms: string[]; textures: number; programs: number; layouts: number; firstDraws: number;
@@ -58,7 +60,7 @@ type GL2 = WebGL2RenderingContext;
 /** One frame's fences, in the order they went in: the frame's start, a mark after each pass (marked frames only), and the end. `left` counts the fences not yet read. */
 interface Part { names: string[]; fences: Fence[]; left: number; bad: boolean; marked: boolean }
 /** `end`: the fence after a frame's last draw, the one the whole-frame chip time is read from (the others only split the frame) */
-interface Fence { sync: WebGLSync; at: number; lo: number; ms: number | null; seen?: number; part?: Part; end?: boolean }
+interface Fence { sync: WebGLSync; at: number; lo: number; ms: number | null; seen?: number; part?: Part; end?: boolean; view?: string }
 
 /** The name the last fence of a frame carries: what the chip did after the last mark (the glow, the blur and the copy onto the canvas). */
 export const END_PART = 'glow, blur and resolve';
@@ -78,10 +80,15 @@ export interface GpuMeterStats {
   inFrames: Created; outside: Created;
   /** whether a WebGL2 context is measured (false: no fences, WebGL1 or no context yet) */
   fenced: boolean;
+  /** drawn frames after the lift by the view on screen: the median chip ms over its first minute of frames and over its latest */
+  views?: { view: string; frames: number; first: number; latest: number }[];
+  /** over the last minute (or since the first frame): frames drawn a second, and the share of the time the chip had a frame of the figure unfinished (0 to 1) */
+  load?: { fps: number; busy: number } | null;
 }
 
 /** The meter over one context: `now` is the browser's real clock (ms); `timer` schedules a poll. Separate from the page so a test can hand in a stand-in context. */
-export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () => void, ms: number): void; from?: () => number | undefined; pageNow?: () => number }) {
+type MeterEnv = { now(): number; timer(fn: () => void, ms: number): void; from?: () => number | undefined; pageNow?: () => number; view?: () => string };
+export function createGpuMeter(cx: object, env: MeterEnv) {
   const gl = cx as GL2;
   const fenced = typeof gl.fenceSync === 'function' && typeof gl.getSyncParameter === 'function';
   const pending: Fence[] = [];
@@ -95,6 +102,20 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
   let part: Part | null = null, frameNo = 0;
   let inFrame = false, cur = zero(), inFrames = zero(), outside = zero();
   let last: Fence | null = null;   // (the newest fence: the frame before the next one)
+  const views = new Map<string, { frames: number; from: number; first: number[]; latest: [number, number][] }>();
+  const loadRows: [number, number][] = [];   // (when a frame was seen done, and the chip time it added past the frame before it: queued frames are not counted twice)
+  let busyTo = 0, loadFrom: number | null = null;
+  const byView = (f: Fence, t: number): void => {
+    loadRows.push([t, Math.max(0, t - Math.max(f.at, busyTo))]); busyTo = t; loadFrom ??= f.at;
+    while (loadRows.length && loadRows[0]![0] < t - VIEW_WINDOW_MS) loadRows.shift();
+    let v = views.get(f.view!);
+    if (!v) views.set(f.view!, v = { frames: 0, from: f.at, first: [], latest: [] });
+    v.frames++;
+    if (f.at - v.from < VIEW_WINDOW_MS && v.first.length < KEEP) v.first.push(f.ms!);
+    v.latest.push([f.at, f.ms!]);
+    while (v.latest.length > KEEP || v.latest[0]![0] < f.at - VIEW_WINDOW_MS) v.latest.shift();
+  };
+  const median = (a: number[]): number => { const b = [...a].sort((x, y) => x - y); return b.length ? b[Math.floor(b.length / 2)]! : 0; };
 
   const signalled = (f: Fence): boolean => gl.getSyncParameter(f.sync, gl.SYNC_STATUS) === gl.SIGNALED;
   const settle = (f: Fence, t: number): void => {
@@ -104,6 +125,7 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
       f.ms = t - f.at; fences++;
       chip.push(f.ms); if (chip.length > KEEP) chip.shift();
       if (f.ms > worst) worst = f.ms;
+      if (f.view !== undefined) byView(f, t);
     }
     gl.deleteSync(f.sync);
     if (f.part && --f.part.left === 0) record(f.part);
@@ -219,12 +241,12 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
     end(): Created {
       inFrame = false;
       const made = cur;
-      const from = env.from ? env.from() : 0;
-      if (from !== undefined && (env.pageNow ? env.pageNow() : 0) >= from) add(inFrames, made);
+      const from = env.from ? env.from() : 0, lifted = from !== undefined && (env.pageNow ? env.pageNow() : 0) >= from;
+      if (lifted) add(inFrames, made);
       if (fenced) {
         const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
         if (sync) {
-          last = { sync, at: env.now(), lo: 0, ms: null, end: true }; pending.push(last);
+          last = { sync, at: env.now(), lo: 0, ms: null, end: true, view: lifted ? env.view?.() : undefined }; pending.push(last);
           if (part) { last.part = part; part.names.push(END_PART); part.fences.push(last); part.left++; }
           chain();
         }
@@ -233,16 +255,22 @@ export function createGpuMeter(cx: object, env: { now(): number; timer(fn: () =>
       return made;
     },
     stats(): GpuMeterStats {
+      const load = (): GpuMeterStats['load'] => {
+        const t = env.now(), rows = loadRows.filter((r) => r[0] >= t - VIEW_WINDOW_MS), span = Math.min(VIEW_WINDOW_MS, t - (loadFrom ?? t));
+        return span < 1000 ? null : { fps: (rows.length * 1000) / span, busy: Math.min(1, rows.reduce((a, r) => a + r[1], 0) / span) };
+      };
       const s = [...chip].sort((a, b) => a - b), q = (p: number) => (s.length ? s[Math.min(s.length - 1, Math.floor(p * s.length))]! : 0);
       const sp = (a: number[]) => { const b = [...a].sort((x, y) => x - y), z = (p: number) => (b.length ? b[Math.min(b.length - 1, Math.floor(p * b.length))]! : 0); return { n:
 b.length, median: z(0.5), p95: z(0.95) }; };
       const split = [...parts].map(([name, a]) => { const r = sp(a); return { name, median: r.median, p95: r.p95 }; });
       return { fences, median: q(0.5), p95: q(0.95), worst, never, split, whole: { plain: sp(wholes.plain), marked: sp(wholes.marked) }, together: { ...together }, inFrames: { ...inFrames, rooms:
-[...inFrames.rooms] }, outside: { ...outside, rooms: [...outside.rooms] }, fenced };
+[...inFrames.rooms] }, outside: { ...outside, rooms: [...outside.rooms] }, fenced,
+        views: [...views].map(([view, v]) => ({ view, frames: v.frames, first: median(v.first), latest: median(v.latest.map((r) => r[1])) })), load: load() };
     },
     reset(): void {
       together.n = 0; together.of = 0; parts.clear(); wholes.plain.length = 0; wholes.marked.length = 0; chip.length = 0;
       worst = 0; never = 0; fences = 0; inFrames = zero(); outside = zero();
+      views.clear(); loadRows.length = 0; loadFrom = null;
     },
   };
 }
@@ -254,7 +282,7 @@ let waiting = false;
  * Starts the meter on the figure's context (the first one render-stats watched; if none yet, it starts at the next drawn frame). `from` is the lift's page time; `pageNow` the clock's.
  * Called by ?perf and by Settings > Diagnostics; a second call does nothing.
  */
-export function startGpuMeter(o: { from?: () => number | undefined; pageNow?: () => number } = {}): void {
+export function startGpuMeter(o: Pick<MeterEnv, 'from' | 'pageNow' | 'view'> = {}): void {
   if (meter || waiting) return;
   const tryStart = (): boolean => {
     const cx = watchedContext();
@@ -262,7 +290,7 @@ export function startGpuMeter(o: { from?: () => number | undefined; pageNow?: ()
     meter = createGpuMeter(cx, {
       now: () => performance.now(),
       timer: (fn, ms) => { setTimeout(fn, ms); },
-      from: o.from, pageNow: o.pageNow,
+      from: o.from, pageNow: o.pageNow, view: o.view,
     });
     let before: ChipBefore | undefined;
     setFrameHook({

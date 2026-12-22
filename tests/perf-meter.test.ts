@@ -13,7 +13,7 @@ import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
 import { createdWords, createGpuMeter, NEVER_MS } from '../src/clock/gpu-meter.ts';
 import { frameBegin, frameEnd, setFrameHook, slowFrameStats, type InfoLike } from '../src/clock/render-stats.ts';
 import { splitFrames } from '../src/clock/frame-split.ts';
-import { calibrationLine, kernel } from '../src/clock/calibrate.ts';
+import { calibrationLine, historyLine, kernel } from '../src/clock/calibrate.ts';
 import { chipLines, ledgerLines, perfReport, stepLines } from '../src/ui/perf/report.ts';
 
 /** A clock on a hand-turned timeline, with a camera-phase system that notes the figure's parts (as Stage does) and costs what `cost` says this frame. */
@@ -274,4 +274,31 @@ test('the Bench reads each step\'s moving rate, gap and chip median from the tex
     + 'the chip, timed by a fence after each drawn frame (read every 2 ms): 74 frames, median 35.0 ms, p95 57.0, worst 85.0; 0 never signalled';
   assert.equal(readStep(t), '22.2 fps, gap 45.0 ms, chip 35.0 ms');
   assert.equal(readStep(''), 'no moving frames, chip not read');
+});
+
+test('a warm phone and a heavy view read apart: chip time by view, first minute against latest, the load, and the calibration again through the session (his reports, 22 Dec)', () => {
+  const { gl, signals } = fakeGl();
+  let now = 0, view = 'body';
+  const timers: (() => void)[] = [], made: object[] = [];
+  const fenceSync = gl.fenceSync;
+  gl.fenceSync = () => { const s = fenceSync(); made.push(s); return s; };
+  const m = createGpuMeter(gl, { now: () => now, timer: (fn) => timers.push(fn), pageNow: () => now, from: () => 0, view: () => view });
+  const frame = (at: number, chipMs: number): void => {
+    now = at; m.begin(); m.end();
+    now = at + chipMs; for (const f of made) signals.add(f);
+    while (timers.length) timers.shift()!();
+  };
+  for (let i = 0; i < 10; i++) frame(i * 100, 10);
+  view = 'lobule'; for (let i = 0; i < 10; i++) frame(2000 + i * 100, 30);
+  view = 'body'; for (let i = 0; i < 10; i++) frame(200_000 + i * 100, 60);
+  const s = m.stats();
+  assert.deepEqual(s.views, [{ view: 'body', frames: 20, first: 10, latest: 60 }, { view: 'lobule', frames: 10, first: 30, latest: 30 }]);
+  assert.ok(Math.abs(s.load!.busy - 0.01) < 0.002, `600 ms of chip in the last 60 s (${s.load!.busy})`);
+  const txt = chipLines(s).join('\n');
+  assert.match(txt, /chip time by view[^\n]*body 10\.0 → 60\.0 \(20 frames\) · lobule 30\.0 → 30\.0 \(10 frames\)/);
+  assert.match(txt, /over the last minute: [\d.]+ frames a second drawn, the chip busy with them 1% of the time/);
+  m.reset();
+  assert.deepEqual(m.stats().views, []);
+  assert.equal(historyLine([[6, 0.28]]), '', 'one reading says nothing about warming');
+  assert.match(historyLine([[6, 0.28], [186, 0.39]]), /calibration through the session \(ms at seconds\): 0\.28 at 6, 0\.39 at 186 /);
 });
