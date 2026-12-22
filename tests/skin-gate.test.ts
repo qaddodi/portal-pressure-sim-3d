@@ -96,3 +96,13 @@ test('the weld count bites: with the hold-out ramp as it was until 22 Nov the az
     }
   } finally { g.done(); }
 });
+
+// (22 Dec: the varices' drain arrives from behind the see-through superior cava; cut short of the join, its end showed through as a ragged notch)
+test('a growing arm that arrives from behind a see-through junction keeps its tube whole; the other arms are cut where the skin takes over', () => {
+  const g = gateSkins();
+  try {
+    const end = (id: string): number => g.scene.vesselObject(id)!.skinCut()[1];
+    assert.equal(end('C1b'), 2, 'the drain\'s tube runs on to the node');
+    for (const id of ['AZY_SVC', 'C4']) assert.ok(g.scene.vesselObject(id)!.skinCut().some((u) => u >= 0 && u <= 1), `${id} is still cut at its seam`);
+  } finally { g.done(); }
+});

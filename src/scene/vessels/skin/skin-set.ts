@@ -38,7 +38,7 @@ import type { VesselObject } from '../vessel-object.ts';
 import type { ArmAxis, ArmColour } from './skin-object.ts';
 import { weldThrough } from './through.ts';
 import { armTube, strandCutU } from './braid-arm.ts';
-
+import { tubeCut } from './seam-behind.ts';
 import { clock } from '../../../clock/frame.ts';
 import { smoothJoinsOn } from '../join-mode.ts';
 import { samePrint } from '../../fingerprint.ts';
@@ -774,7 +774,7 @@ export class SkinSet {
     for (const id of touched) {
       const c = this.cuts.get(id), e = this.ends.get(id);
       if (c && e && !e[0] && !e[1]) { this.cuts.delete(id); this.ends.delete(id); }
-      this.deps.vessel(id)?.setSkinCut(...(this.cuts.get(id) ?? SKIN_CUT_NONE) as [number, number]);
+      this.deps.vessel(id)?.setSkinCut(...tubeCut(this.built, this.cuts, id));
       this.putHoles(id);
     }
   }
@@ -854,7 +854,7 @@ export class SkinSet {
       // the tubes: cut at their seams, both ends of a vessel that two skins share in ONE cut (the second never overwrites the first); a vessel a merged skin replaces whole is hidden (2, -1)
       for (const id of this.takeCuts(b)) touched.add(id);
     }
-    for (const id of touched) { const c = this.cuts.get(id) ?? SKIN_CUT_NONE; this.deps.vessel(id)?.setSkinCut(c[0], c[1]); this.putHoles(id); }
+    for (const id of touched) { this.deps.vessel(id)?.setSkinCut(...tubeCut(this.built, this.cuts, id)); this.putHoles(id); }
     for (const t of tubes.values()) t.geometry.dispose();
     yield;
     this.sync();   // (the skins start from what their arms have NOW, from the first frame: a hidden or still drawing arm gives its skin nothing, never a stray one)
@@ -1018,7 +1018,7 @@ export class SkinSet {
       this.place(nb);
       this.built[i] = nb;
       for (const id of this.takeCuts(nb, states)) gone.add(id);
-      for (const id of gone) { const c = this.cuts.get(id) ?? SKIN_CUT_NONE; this.deps.vessel(id)?.setSkinCut(c[0], c[1]); this.putHoles(id); }
+      for (const id of gone) { this.deps.vessel(id)?.setSkinCut(...tubeCut(this.built, this.cuts, id)); this.putHoles(id); }
       if (old) { this.release(b, true); }
       const fi = this.fellBack.indexOf(b.node); if (fi >= 0) this.fellBack.splice(fi, 1);
       if (!was) this.deps.endsChanged?.();
