@@ -5,6 +5,10 @@
 .rm p, .rm h1, .rm h2, .rm h3, .rm figure { margin: 0; }
 .rm-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-val); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .rm-top output { font-size: var(--t-title); font-weight: 600; color: var(--text); }
+.rm .rm-clock { display: flex; align-items: baseline; gap: 8px; min-height: var(--hit); padding: 0; border: 0; background: none; color: var(--text-3); font-size: var(--t-lab); }
+.rm .rm-clock[data-up] span { color: var(--caution-ink); font-weight: 600; }
+.rm-flash { position: fixed; inset: 0; z-index: var(--z-chrome); pointer-events: none; background: var(--caution-ink); opacity: 0; animation: rm-flash var(--d-surface) var(--ease) 6 alternate; }
+@keyframes rm-flash { from { opacity: 0; } to { opacity: .3; } }
 .rm-late { color: var(--caution-ink); }
 .rm-lost { color: var(--caution-ink); font-size: var(--t-name); }
 .rm-picture { display: flex; flex-direction: column; gap: 4px; }

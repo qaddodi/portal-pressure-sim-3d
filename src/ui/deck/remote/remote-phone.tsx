@@ -1,6 +1,6 @@
 // The iPhone's page of the talk remote (?remote#<code>; docs/approved/lecture-remote.md, his pick of layout B): the big screen's picture with hold to point on it, the line to say,
 // the next title, the slide list, black screen, Back and Next. A plain page: no engine and no GL. The Mac sends the words and the picture; this draws them.
-import { useEffect, useMemo, useRef, useState, type PointerEvent as Pressed } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Pressed } from 'react';
 import { createRoot } from 'react-dom/client';
 import { create } from 'zustand';
 import './remote-phone.css';
@@ -8,13 +8,14 @@ import { clock } from '../../../clock/frame.ts';
 import { fontsReady } from '../../../boot/fonts.ts';
 import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
 import { useSettings } from '../../../state/settings.ts';
-import { Button, Control } from '../../surface/Button.tsx';
+import { Button } from '../../surface/Button.tsx';
 import { Fade } from '../../fade.tsx';
 import { Row } from '../../surface/Row.tsx';
 import { readBox } from '../../layout-snap.ts';
 import { capturePointer } from '../../../shared/gesture.ts';
 import { keepAwake } from '../kit/wake-lock.js';
-import { paceOf, mmss } from '../talk-clock.ts';
+import { Where } from './remote-clock.tsx';
+import { Sheet } from './remote-sheet.tsx';
 import { jumpGroups } from '../presenter-views.ts';
 import { codeOf, joiner, picturePoint, containBox, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
 import { createPress } from './remote-press.ts';
@@ -46,8 +47,8 @@ export function take(m: MacMsg): void {
   }
 }
 
-/** The big screen's picture. A finger held on it points: the computer's spotlight goes where the finger is. A tap makes the card there bigger, and the next puts it back. */
-function Picture({ link, black }: { link: PhoneLink; black: boolean }) {
+/** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back, a drag turns the figure, a pinch zooms. */
+function Picture({ link, black, moved }: { link: PhoneLink; black: boolean; moved(): void }) {
   const pics = useShown((s) => s.pics);
   const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null);
   const press = useMemo(() => {
@@ -66,8 +67,14 @@ function Picture({ link, black }: { link: PhoneLink; black: boolean }) {
       },
       lift: (n) => { link.send({ t: 'lift', n }); if (ring.current) ring.current.style.opacity = '0'; },
       tap: (x, y) => { if (frame.current) link.send({ t: 'tap', ...on(x, y).at }); },
+      turn: (dx, dy) => {
+        if (!frame.current) return;
+        const wide = readBox(frame.current).width;
+        link.fast({ t: 'turn', x: dx / wide, y: dy / wide, k: 1 }); moved();
+      },
+      zoom: (k) => { link.fast({ t: 'turn', x: 0, y: 0, k }); moved(); },
     }, clock);
-  }, [link]);
+  }, [link, moved]);
   useEffect(() => press.cancel, [press]);
   useEffect(() => { if (black) press.cancel(); }, [black, press]);
   const down = (e: Pressed<HTMLDivElement>) => {
@@ -82,21 +89,8 @@ function Picture({ link, black }: { link: PhoneLink; black: boolean }) {
         <Fade on={black} as="p" className="rm-black">The room sees a black screen</Fade>
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
-      <figcaption>Hold to point. Tap a card to enlarge it.</figcaption>
+      <figcaption>Hold to point · tap to enlarge · drag to turn</figcaption>
     </figure>
-  );
-}
-
-/** The talk's clock and where it stands against its planned length, ticking here from what the Mac last said. */
-function Where({ talk, at }: { talk: TalkState; at: number }) {
-  const [, tick] = useState(0);
-  useEffect(() => { const t = clock.every(() => tick((n) => n + 1), 500, 'remote-clock'); return () => clock.cancel(t); }, []);
-  const ms = talk.ms + (clock.now() - at), pace = paceOf(ms, talk.i, talk.n, talk.minutes);
-  return (
-    <header className="rm-top">
-      <p role="status">{talk.i + 1} of {talk.n}{pace ? <> · <span className={/behind/.test(pace) ? 'rm-late' : ''}>{pace}</span></> : null}</p>
-      <output role="timer" aria-live="off">{mmss(ms)}</output>
-    </header>
   );
 }
 
@@ -104,23 +98,17 @@ function Slides({ open, here, close, go }: { open: boolean; here: number; close(
   const list = useShown((s) => s.list);
   const groups = jumpGroups((list?.items ?? []).map((x) => ({ kicker: x.kicker })));
   return (
-    <Fade on={open} as="div" className="rm-over">
-      <Control className="rm-scrim" aria-label="Close the slide list" onClick={close} />
-      <nav className="rm-sheet" data-open={open ? '' : undefined} aria-label="Slides">
-        <header><h2>{list?.name ?? 'Slides'}</h2><Button kind="text" onClick={close}>Done</Button></header>
-        <div className="rm-list">
-          {groups.map((g) => (
-            <section key={g.items[0]}>
-              {g.k ? <h3>{g.k}</h3> : null}
-              {g.items.map((i) => (
-                <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
-                  onClick={() => { go(i); close(); }} />
-              ))}
-            </section>
+    <Sheet open={open} label="Slides" title={list?.name ?? 'Slides'} close={close}>
+      {groups.map((g) => (
+        <section key={g.items[0]}>
+          {g.k ? <h3>{g.k}</h3> : null}
+          {g.items.map((i) => (
+            <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
+              onClick={() => { go(i); close(); }} />
           ))}
-        </div>
-      </nav>
-    </Fade>
+        </section>
+      ))}
+    </Sheet>
   );
 }
 
@@ -136,6 +124,10 @@ const NOTICE: Record<'connecting' | 'failed' | 'busy' | 'old' | 'code' | 'ended'
 export function Remote({ link }: { link: PhoneLink | null }) {
   const { state, talk, at, ended } = useShown();
   const [listed, setListed] = useState(false);
+  /** The slide on which he turned the figure: the computer puts it back itself when the talk moves. */
+  const [turned, setTurned] = useState('');
+  const here = talk ? `${talk.i}.${talk.beat}` : '';
+  const moved = useCallback(() => setTurned(here), [here]);
   const notice = noticeOf(!!link, state, !!talk, ended);
   if (notice || !link || !talk) {
     const [title, body] = NOTICE[notice ?? 'connecting'];
@@ -152,7 +144,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
       <Fade on={lost} as="p" axis="y" className="rm-lost">{state === 'failed' ? 'Lost the computer. Check its Wi-Fi.' : 'Reconnecting…'}</Fade>
-      <Picture link={link} black={talk.black} />
+      <Picture link={link} black={talk.black} moved={moved} />
       <div className="rm-words" key={`${talk.i}:${talk.beat}`}>
         <p className="rm-say">{talk.say || talk.title}</p>
         {talk.ask ? <p className="rm-ask"><b>Ask</b> {talk.ask}</p> : null}
@@ -163,6 +155,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
       </p>
       <div className="rm-actions">
         <Button kind="text" onClick={() => setListed(true)}>Slides</Button>
+        <Fade on={turned === here} as="span"><Button kind="text" onClick={() => { link.send({ t: 'fit' }); setTurned(''); }}>Reset view</Button></Fade>
         <Button kind="text" onClick={() => link.send({ t: 'black' })}>{talk.black ? 'Show screen' : 'Black screen'}</Button>
       </div>
       <div className="rm-foot">

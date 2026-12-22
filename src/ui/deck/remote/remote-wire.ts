@@ -48,26 +48,30 @@ export async function helloFrom(c: Code, side: Hello['side'], proof: unknown, fp
   return ok ? (h as Hello) : null;
 }
 
-/** What a phone may ask of the talk. `pt` is a point on the computer's window, 0 to 1 each way; `lift` puts it away; `tap` enlarges the card there.
+/** What a phone may ask of the talk; places are parts of the computer's window. `pt` points, `tap` enlarges, `turn` turns the figure and zooms it by `k`, `fit` puts it back.
  *  `n` numbers the hold: a place from a lifted one is late. */
 export type PhoneMsg =
   | { t: 'hello'; proof: string }
   | { t: 'next' | 'prev' | 'black' | 'ping' }
   | { t: 'go'; i: number }
   | { t: 'pt'; x: number; y: number; n: number }
-  | { t: 'lift'; n: number } | { t: 'tap'; x: number; y: number };
+  | { t: 'lift'; n: number } | { t: 'tap'; x: number; y: number }
+  | { t: 'turn'; x: number; y: number; k: number } | { t: 'fit' };
 
 const str = (v: unknown): v is string => typeof v === 'string';
 const int = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1;
+const span = (v: unknown, most: number): v is number => typeof v === 'number' && v >= -most && v <= most;
 export function phoneMsg(m: unknown): PhoneMsg | null {
   if (!m || typeof m !== 'object') return null;
-  const o = m as { t?: unknown; i?: unknown; x?: unknown; y?: unknown; n?: unknown; proof?: unknown };
+  const o = m as { t?: unknown; i?: unknown; x?: unknown; y?: unknown; k?: unknown; n?: unknown; proof?: unknown };
   if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
   if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
   if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
   if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
   if (o.t === 'lift') return int(o.n) ? { t: 'lift', n: o.n } : null;
+  if (o.t === 'turn') return span(o.x, 2) && span(o.y, 2) && span(o.k, 5) && o.k > 0.2 ? { t: 'turn', x: o.x, y: o.y, k: o.k } : null;
+  if (o.t === 'fit') return { t: 'fit' };
   if (o.t === 'tap') return unit(o.x) && unit(o.y) ? { t: 'tap', x: o.x, y: o.y } : null;
   return null;
 }

@@ -207,6 +207,7 @@ export const sceneApi = {
   refit(): void { gesturesRef.current?.refit(); clock.invalidate('refit'); },
   /** The zoom buttons (+ and − keys): the 1.4 about the middle of the room. */
   /** A zoom button's or key's step; false when the camera is held (a dive, a chase) and nothing moved, so the caller can say so. */
+  farHand(dx: number, dy: number, k: number): boolean { const ok = gesturesRef.current?.farHand(dx, dy, k) ?? false; clock.invalidate('zoom'); return ok; },
   zoomStep(factor: number): boolean { const ok = gesturesRef.current?.zoomStep(factor) ?? false; clock.invalidate('zoom'); return ok; },
   /** Catheter route advance 0..1, balloon 0..1 and the still column's fill 0..1 (default: with the balloon); the caller drives them on the clock (ui/deck/cath-clock.ts). */
   setCatheter(s: CatheterState & { column?: number; read?: boolean; comm?: CommDraw }): void { cel.setCatheter(s); clock.invalidate('catheter'); },

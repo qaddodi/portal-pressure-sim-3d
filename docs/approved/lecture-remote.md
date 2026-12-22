@@ -9,10 +9,11 @@ test `tests/remote-lecture.test.ts`.
 - **Big screen:** with a phone in, the bar's buttons leave the screen and the glass keeps only the colour key. The bar comes back if the phone is silent for 8 s.
 - **Phone (layout B, dark):** "4 of 18 · On time" and the talk clock; the big screen's picture with "Hold to point"; the line to say; "Ask" when a question is asked aloud;
   "Next" and the next title; Slides and Black screen; Back and a wide Next ("Finish" at the end).
-- **Hold to point:** a finger held on the picture (220 ms, or moved) puts the talk's spotlight at that place on the big screen; lifting puts it away. A held point that goes
-  silent for 2 s is let go.
-- **Tap to enlarge** (22 Dec, "like click on the card and make it bigger on the screen"): a finger let go at once enlarges the card under it, as the talk's card zoom does, a
-  case or a check card too; the next tap anywhere on the picture puts it back. A card already too large to grow by a fifth stays as it is.
+- **The picture's gestures** (22 Dec, he asked for the lot; the gestures are our choice): hold still (220 ms) and then move points, lifting puts the spotlight away; a tap
+  enlarges the card there and the next puts it back; a drag turns the figure and a pinch zooms it, in a talk too (his 4 Dec "the screen is the slide's" still holds for
+  the computer's own mouse); "Reset view", Next or Back puts the slide's own view back. A held point silent for 2 s is let go.
+- **Tap to enlarge:** the talk's card zoom, a case or check card too. A card already too large to grow by a fifth stays as it is.
+- **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
 
 ## How they connect
