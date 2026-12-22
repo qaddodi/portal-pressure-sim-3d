@@ -6,7 +6,7 @@ export const CONTEXT = 'gate/quality';
 
 /** The longest the server's gate may run, seconds (ci-gate.mjs hands it to pre-push as --cap). After a red streak the diff against the last green is large and every test that names a changed
  *  file runs: 634 files took the runner past 1,500 s on 21 Dec, so no run could end and none could turn green. An ordinary push still ends in five minutes. */
-export const CAP_SECONDS = 3000;
+export const CAP_SECONDS = 5400;
 
 /** Chart-data tests that were not run are the one NOT RUN that makes a run PARTIAL (a stale bake: other threads' wording, or a re-pin); the other lists are by design and are only named. */
 export function gateResult(o) {

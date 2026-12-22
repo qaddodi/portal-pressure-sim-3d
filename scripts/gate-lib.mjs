@@ -156,6 +156,8 @@ export function fitBudget(priority, seconds, { cores, budget, deep = false }) {
 export const knownSeconds = (slowList, committed, seen) =>
   ({ ...Object.fromEntries(Object.entries(slowList ?? {}).filter(([, v]) => v?.seconds > 0).map(([f, v]) => [f.replace(/^tests\//, ''), v.seconds])), ...committed, ...seen });
 
+/** A file's own time limit: the run's, or three times the seconds it is known to take (the server's runner is about 2.4 times slower: shader-bindings, declared 90 s, was stopped at 240 s). */
+export const fileLimit = (timeout, seconds) => Math.max(timeout, 3 * (seconds ?? 0));
 /** The second after which the run starts only what the change touched or names (priority 0 and 1): late enough to use the time, early enough that what runs then ends before the cap. */
 export const lateFrom = ({ budget, cap, timeout }) => Math.max(budget, cap - 2 * timeout - 30);
 /** Whether a unit of the queue (a file, or a group of sweep files run in one process) may be left out once the run is late: no file in it is one the change touched or names. */

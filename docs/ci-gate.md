@@ -21,7 +21,7 @@ The chart numbers and baked files are restored from the Actions caches (the Bake
 | red `FAILED: …` | typecheck, lint or a test failed (a quarantined test does not fail it) | no |
 
 The Bake workflow starts the gate again when it saves new chart numbers, so an amber commit turns green (or red) by itself. The run's summary and an `::warning::` annotation say PARTIAL in words.
-The gate ends itself: at most 50 minutes (`CAP_SECONDS`, `scripts/gate-result.mjs`; the workflow's own limit is 60), and once it is late it starts only tests the change touched or names (`lateFrom`, `scripts/gate-lib.mjs`). An ordinary push takes about five minutes; the long run is for the first push after a red streak, when the diff against the last green is large (21 Dec: 634 files, no run could end in 25 minutes, so none could turn green).
+The gate ends itself: at most 90 minutes (`CAP_SECONDS`, `scripts/gate-result.mjs`; the workflow's own limit is 105; 22 Dec: about 900 test files named a changed file and 50 minutes ended at 746 of them), and once it is late it starts only tests the change touched or names (`lateFrom`, `scripts/gate-lib.mjs`). An ordinary push takes about five minutes; the long run is for the first push after a red streak, when the diff against the last green is large (21 Dec: 634 files, no run could end in 25 minutes, so none could turn green).
 Left out by design (named in the summary, not PARTIAL): tests that reach the change deeper than the depth budget, files over 45 s, files past the time budget, and the slow tree-wide tests in `tests/global-slow.json`.
 
 ## Main
