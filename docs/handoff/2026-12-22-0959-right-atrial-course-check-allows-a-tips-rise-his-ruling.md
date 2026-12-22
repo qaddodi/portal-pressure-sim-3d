@@ -1,0 +1,8 @@
+# right atrial course check allows a TIPS rise his ruling
+
+Logged: 22 Dec 2026 9:59 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** `tests/histories-ra.test.ts` has been red on the preview since the 21 Dec engine pin (a4a9b90ea), unseen because no push's gate selected it, and it held a merge: in the Refractory ascites course of the teaching simulator the right atrial pressure is 5.645 mmHg on Day 0 and 9.71 on Day 112, a rise of 4.07 against the frozen limit `RA_RISE_MAX` 4 (it read 3.995 before).
+**Fix:** his ruling (22 Dec 2026, card "Allow 6 mmHg for 2 weeks after TIPS", `docs/decisions.md`): 4 mmHg over Day 0 stays the limit on every day, and in the 14 days after a TIPS the rise may reach 6 (`RA_RISE_AFTER_TIPS_MAX`, `AFTER_TIPS_DAYS` in `tests/budgets.json`, one commit with the `Allowance-Raise:` trailer). Root cause: the rule was written for a drift (the beat's leak, 10 to 19 mmHg) and also caught the model's short rise after a TIPS: 5.3 before the TIPS of Day 110, then 6.8, 9.0 and 9.71 on Days 110 to 112 while 2.6 L of ascites drains back into the circulation, 5.7 by Day 149. The engine's own study rows read more: Huonker et al., Gut 1999;44:743-8 (PMID 10205217), right atrial pressure 5.8 to 11.6 mmHg 5 minutes after TIPS, +5.9 (SD 2.6), n 17; Bommena et al., Hepatology 2023;77:2041-51 (PMID 36651170), median change +5 mmHg (IQR 3 to 8), n 848. No engine number, course or clinical text changed. The test now judges every day of every course (not only the highest), and a second case holds that the wider limit is only a TIPS's and that each such course runs on past the 14 days.
+**To test:** `node --test tests/histories-ra.test.ts` (3 pass).
