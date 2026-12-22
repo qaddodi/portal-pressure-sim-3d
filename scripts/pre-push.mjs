@@ -203,7 +203,11 @@ const report = (f, r) => {
       failed.push(f + (r.timedOut ? ' (timed out)' : ''));
       if (q) console.log(`pre-push: ${f} is quarantined, but ${fresh.length} failure(s) in it are not what the entry names: ${fresh.map((x) => `"${x.name}"${x.why ? ` (${x.why})` : ''}`).join('; ')}`);
       console.log(r.out.split('\n').slice(-60).join('\n'));
-    } else failedQuarantined.push(f);
+    } else {
+      failedQuarantined.push(f);
+      // (a known red is read where it ran: its numbers differ by machine, and the entry's owner needs the runner's)
+      console.log(r.out.split('\n').slice(-40).join('\n'));
+    }
     if (judged) { knownRedTests.push({ file: `tests/${f}`, tests: judged.known }); for (const n of judged.mended) mendedNames.push(`${f}: ${n}`); }
     if (judged?.missing.length) console.warn(`pre-push: tests/quarantine.json names test(s) ${f} did not report: ${judged.missing.join('; ')} (renamed or deleted: fix the entry)`);
   } else if (q) passedQuarantined.push(f);
