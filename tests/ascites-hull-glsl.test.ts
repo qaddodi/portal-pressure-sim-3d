@@ -7,7 +7,7 @@ import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
 import { outlinePolygon, wallDistance, fluidTone } from '../src/scene/disease/ascites.ts';
 import { hullProfile, hullSlice } from '../src/scene/disease/ascites-hull.ts';
 import { CAVITY } from '../src/scene/disease/ascites-cavity.ts';
-import { GRAZE_CAP, HEADON_FORM, OUTLINE_A, OUTLINE_DARK, OUTLINE_PX, HI_ALPHA, HULL_FS, HULL_MID, HULL_TB_MAX, HULL_TF_MAX, HULL_VS, hullAlpha, hullVertex, type HullUniforms } from '../src/scene/disease/ascites-hull-glsl.ts';
+import { GRAZE_CAP, HEADON_FORM, OUTLINE_A, OUTLINE_DARK, OUTLINE_PX, HI_ALPHA, GL_PROGRAMS, HULL_FS, HULL_MID, HULL_TB_MAX, HULL_TF_MAX, HULL_VS, hullAlpha, hullVertex, type HullUniforms } from '../src/scene/disease/ascites-hull-glsl.ts';
 import { FEATHER_PX } from '../src/scene/disease/ascites-pool.ts';
 import { FOV, SHOTS } from '../src/scene/camera/shots.ts';
 import { x3, y3 } from '../src/scene/figure-frame.ts';
@@ -105,4 +105,8 @@ test('the programs: the world light, no rim, no hard step of colour, the rest ey
   assert.match(HULL_VS, /float prof = aE;/); assert.match(HULL_VS, /uOff \* uLiving/);
   assert.ok(GRAZE_CAP >= 1);
   assert.match(HULL_FS, /#ifdef HULL_BACK/); assert.match(HULL_FS, /liverKeep\(vWPlane/, 'the highlight is kept off a congested liver');
+});
+
+test('the hull gives both its programs to the GLSL compile test, the back sheet with HULL_BACK defined', () => {
+  assert.deepEqual(GL_PROGRAMS.map((p) => Object.keys('defines' in p ? p.defines : {})), [[], ['HULL_BACK']]);
 });
