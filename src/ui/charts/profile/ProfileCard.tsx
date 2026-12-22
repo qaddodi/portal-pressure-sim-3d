@@ -103,7 +103,7 @@ export function ProfileCard({ fp, healthy = null, before = null, fromLabel = 'Be
     const held = (f: number) => (height != null ? fh(height) : (cell ? fh(cell.h) : heldToRoom(base, fh(room), f)));
     // (a ladder's cells are judged on the two brackets, so all six keep one size; paper keeps its pages' type)
     const f = c.paper ? wide : heldType(wide, held(wide), (x) => profileGeo(c.w, 0, x, twAt(x), false, cell ? SPANS : spans).need);
-    const own = held(f);
+    const own = height != null ? fh(height) : (cell ? fh(cell.h) : heldToRoom(base, fh(room), f));
     // (on paper a page may ask the chart taller, its words kept: decisions.md, figures take the blank)
     const asked = c.paper && c.paperH ? c.paperH : own;
     // (readings not worked out yet: the empty box at the height the drawn chart takes, so the card is measured and locked at its full height, pendingFrame)
