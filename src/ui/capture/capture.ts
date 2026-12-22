@@ -12,6 +12,9 @@ import { useShell } from '../shell/store.ts';
 import { saveBlob } from '../deck/download.ts';
 import { useEngine } from '../../engine/index.ts';
 import { shareLinkNow } from '../shell/share-wire.ts';
+import { SHARE_WORDS } from '../shell/share.ts';
+import { giveLink } from '../shell/give-link.ts';
+import { ACTION_NAMES } from '../shell/action-names.ts';
 import { FEEDBACK_SHEET_MS } from '../shell/feedback.ts';
 import { feedbackBuild, commitOf } from '../../boot/release.ts';
 import { CAPTURE } from '../shell/words.ts';
@@ -157,7 +160,10 @@ export async function captureScreen(opts: { settle?: boolean } = {}): Promise<vo
     if (!made) { say(CAPTURE.failed, 'bad'); return; }
     const file = new File([made.blob], made.name, { type: 'image/png' });
     const way = deliverWay({ touchPoints: navigator.maxTouchPoints || 0, canShareFiles: !!navigator.canShare?.({ files: [file] }) });
-    const withLink = (text: string) => say(text, 'info', { label: CAPTURE.copyLink, run: () => copyNote(made.note) });
+    // (the laptop's button copies the troubleshooting note; a phone's or tablet's sends the link itself, since the picture went without it)
+    const withLink = (text: string) => say(text, 'info', way === 'share'
+      ? { label: ACTION_NAMES.copyLink.short, run: () => giveLink(made.link, SHARE_WORDS.copied) }
+      : { label: CAPTURE.copyLink, run: () => copyNote(made.note) });
     if (way === 'download') { download(made); withLink(CAPTURE.saved); return; }
     try { await navigator.share({ files: [file], title: CAPTURE.title }); withLink(CAPTURE.shared); }
     catch (e) {

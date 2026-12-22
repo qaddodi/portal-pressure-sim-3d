@@ -30,9 +30,9 @@ export const NO_WEBGL = {
  *  The notes name the button beside them, never "Tap" or "Click": one sentence for a Mac and a phone (4 Dec review E-17). */
 export const CAPTURE = {
   row: 'Capture screen', hint: 'One picture of everything on screen, with the build, the time and the settings behind it',
-  title: 'Portal pressure simulator capture',
-  saved: 'Capture saved. Copy link to this view reopens it exactly.', shared: 'Capture shared. Copy link to this view reopens it exactly.',
-  notShared: 'Nothing was sent. Copy link to this view reopens it exactly.', ready: 'Capture ready to share.',
+  title: 'Portal pressure simulator capture', linkHint: 'A link that opens this slide, with any settings you changed',
+  saved: 'Capture saved. Copy link to this view reopens it exactly.', shared: 'Capture shared. Send its link too and the view reopens exactly.',
+  notShared: 'Nothing was sent. You can still send a link to this view.', ready: 'Capture ready to share.',
   share: 'Share', copyLink: 'Copy details', linkCopied: 'Copied: what this is and the link that reopens this exact view.', linkFailed: 'Couldn’t copy the link from here.',
   failed: 'Couldn’t capture the screen. Try again in a moment.',
   deckRow: 'Capture this deck', deckHint: 'Every slide of this talk as pictures, with a contact sheet',
