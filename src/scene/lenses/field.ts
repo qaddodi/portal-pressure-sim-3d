@@ -16,7 +16,6 @@ import { clock } from '../../clock/frame.ts';
 export { LENS_MS } from './fade.ts';
 export const LENS_RECOMPUTE_MS = 90;
 const NEEDS_FRAME = new Set<LensId>(['pressure', 'delta', 'heat', 'drop', 'flow', 'velocity', 'direction', 'oxygen', 'origin', 'firstpass', 'since']);
-export { TAIL_LENSES } from './model.ts';   // (moved to model.ts: the tail is written into each gradient texture with its colours)
 
 function texturesFor(data: LensData): { grad: DataTexture; lanes: DataTexture } {
   const make = (a: Float32Array) => { const t = new DataTexture(a, LENS_EDGE_COUNT, a.length / (LENS_EDGE_COUNT * 4), RGBAFormat, FloatType); t.minFilter = t.magFilter = NearestFilter; t.generateMipmaps = false; t.needsUpdate = true; return t; };

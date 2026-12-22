@@ -9,13 +9,12 @@ import { Menu } from '../surface/Menu.tsx';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 import { useTests, askTestsFocus } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
-import { I, Icon } from './icons.tsx';
+import { I } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
 import { playFold, snapOf, stopFold, type Snap } from './pill-fold.ts';
-import { runFeature, barControls, barControl, type BarControl } from './features.ts';
+import { runFeature, barControls, type BarControl } from './features.ts';
 import { useLayout } from '../layout/layout-class.ts';
-import { notYet } from './words.ts';
 import { goToView, refitFigure } from './view-actions.ts';
 import { LensMenu } from './LensMenu.tsx';
 import { keyLabel } from './platform.ts';
@@ -41,7 +40,6 @@ import { Control } from '../surface/Button.tsx';
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
-const labelOf = (id: string) => tb(id).label ?? tb(id).text ?? id;
 
 /** The view switch (Circuit, Anatomy, Lobule, Sinusoid), #viewSeg. A second tap refits it. It shows every view (views.ts: pillViews), its buttons ease in and out with the view (pill-fold.ts). */
 export function ViewPills() {
@@ -207,7 +205,6 @@ export function TopBar() {
     </header>
   );
 }
-export { notYet };
 
 // ---- The stain pill (owner, 2 Dec 2026: "a stain switcher above the pill for anatomy, lobule, sinusoid ... looks like a pill and has the 4 choices"; he picked mock A, a tissue tile and the
 // word, docs/approved/stain-pill.md). It IS a second view pill: a `.nb-views` with its own face (.vp-face) and a `.seg` (#stainSeg), so it wears the view pill's rules and nothing of its own:

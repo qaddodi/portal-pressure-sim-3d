@@ -320,7 +320,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     bounds: [L + 1, T - 1.3 * f, R - 1, B - 0.15 * f], cutBounds: [L, T - 0.1 * f, R, B - 0.1 * f], inside: [0, 0, G.w, G.h] };
   // (on paper the gridlines are lines a word keeps off too: a reading on one reads struck through, Same pressure different kidney 6)
   if (c.paper) sL.ticks.forEach((v: number) => ob.lines.push({ y: YL(v), x0: L, x1: R, w: 3 }));
-  const rr = Math.max(5, f * 0.45) + 2, ddr = dr + 2;
+  const ddr = dr + 2;
   const boxes: number[][] = [...(ok ? [xk ? [cx - 1.5, G.B - 0.8 * f, cx + 1.5, G.B] : [cx - 1.5, G.T - 0.4 * f, cx + 1.5, G.B]] : []),
     ...dotPts.flatMap((d) => d.at.filter(Boolean).map((p) => [p![0] - ddr, p![1] - ddr, p![0] + ddr, p![1] + ddr]))];
   // each line's name on the drawing beside its own line (with against): the first clear spot along it

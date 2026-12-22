@@ -9,12 +9,6 @@ export const PILL_GAP = 18;   // (the pointer's reach: the pill's near edge stan
 // The area two boxes share (the second grown by `pad` all round), the boxes as their four edges: nothing is built to ask.
 const overlapOf = (ax0, ay0, ax1, ay1, bx0, by0, bx1, by1, pad) => Math.max(0, Math.min(ax1, bx1 + pad) - Math.max(ax0, bx0 - pad)) * Math.max(0, Math.min(ay1, by1 + pad) - Math.max(ay0, by0 - pad));
 
-/** The pill's box for a point (x, y), its size (w, h), its side (above: true) and its sideways offset dx. */
-export const pillBox = (x, y, w, h, above, dx = 0) => {
-  const x0 = x + dx - w / 2, y0 = above ? y - PILL_GAP - h : y + PILL_GAP;
-  return { x0, y0, x1: x0 + w, y1: y0 + h };
-};
-
 // A reading names its own point and no other: the other reading's point stands at least OWN_MARGIN px further from its words than its own does, or is not level with them.
 // Two readings a few px apart along one vein (the tip and the point ahead, a wedged catheter in close-up) let each slide sideways until its words stood level with the OTHER
 // point: "WHVP" beside the tip's ring and "FHVP" beside the point ahead, on the iPhone only (capture 94f3447 item 12, Lobule 12; the leaders end at the vein's wall, so

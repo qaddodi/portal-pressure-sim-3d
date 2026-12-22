@@ -8,7 +8,7 @@ import type { Frame, Shape } from '../scene.ts';
 import { FIT_BELOW } from '../fit-frame.ts';
 import {
   helpersAt, isCardKind, PATHS, PILL_H, PILL_PAD, ROLE, TOKEN, chipsOf, drawCard, edgesOf, flat, flow, paperWidthOf, litOf, outcomeOf, pathLayout, pathWords, readParas, headOnlyOn, readingFor,
-  type PathLayout, type PathOpts,
+  type PathOpts,
 } from './model.ts';
 
 const mul = (c: Rgba | undefined, a: number | undefined): Rgba | undefined => (c && a !== undefined && a < 1 ? [c[0], c[1], c[2], c[3] * a] : c);
@@ -124,4 +124,3 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
 
 /** The root of a tree whose children are all leaves and odd in number: its dot would stand straight over the middle leaf. */
 export const overLeaf = (tree: { id: string; kids?: { id?: string; kids?: unknown[] }[] }, n: { id: string }): boolean => n.id === tree.id && !!tree.kids && tree.kids.length % 2 === 1 && tree.kids.every((k) => !k.kids);
-export type { PathLayout };

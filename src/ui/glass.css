@@ -31,6 +31,17 @@
     -webkit-backdrop-filter: var(--glass-filter);
     backdrop-filter: var(--glass-filter);
   }
+  /* A glass nobody can see declares no blur (22 Dec): a box at opacity 0 still asked for one over the moving figure. Cut as its fade ends, back at once. */
+  html:not([data-noglass]) [data-glass][data-unseen] {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    transition: opacity var(--d-small) var(--ease-arrive), -webkit-backdrop-filter 0s linear var(--d-small), backdrop-filter 0s linear var(--d-small);
+  }
+  /* the faces a talk fades out of the top bar and the dock (shell/deck-fade.ts plays the fade itself), and the Tests layer a talk puts away */
+  html:not([data-noglass]) .sh-root[data-mode="deck"] > .app :is(.topbar, .vdock) [data-glass][data-fades] {
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+    transition: -webkit-backdrop-filter 0s linear var(--d-surface), backdrop-filter 0s linear var(--d-surface);
+  }
+  html:not([data-noglass]) [data-away="true"] [data-glass] { -webkit-backdrop-filter: none; backdrop-filter: none; }
   /* A backdrop blur sees nothing past an ancestor that is fading (opacity < 1 makes it a backdrop root), so a glass inside a fading wrapper is drawn unblurred until the fade ends and the blur then
      "comes in" (owner, 20 Nov: "when the search menu appears, it appears without blur then the blur comes in"). The base sheets faded .pal-back and .modal-back with the panel inside; no shell draws
      those wrappers now: every dialog's box (.pal, .modal) stands in the dialog shell's layer (surface/dialog.css .sf-layer), which eases only its colour, and fades itself with its own blur. */

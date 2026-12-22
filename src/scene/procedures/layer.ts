@@ -7,11 +7,13 @@ import { publishProcedure } from '../../shared/procedure-state.ts';
 import { Group, type Vector3 } from 'three';
 import type { VesselObject } from '../vessels/vessel-object.ts';
 import { inVesselPass } from '../compositor.ts';
+import type { Job } from '../prepare.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import { ProcCatheter, type CatheterState, type RingName } from '../devices/catheters/proc-catheter.ts';
 import type { DeviceTone } from '../devices/device-object.ts';
-import { route3d, stopsOf } from './route3d.ts';
+import { bentAwaited, route3d, stopsOf } from './route3d.ts';
+import { routeOf } from './route.ts';
 import { StentDevice } from '../devices/stent/stent-device.ts';
 import { VeinStent, canStent } from '../devices/stent/vein-stent.ts';
 import { OSTIUM_U } from './ostium.ts';
@@ -106,8 +108,6 @@ export class ProcedureLayer {
   private palette: Palette | null = null;
   private phone = false;
   private dirty = true;
-  /** kind → the catheter it drew last (so a stop can clear it) */
-  private lastKind: string | null = null;
   /** the shape of the last frame the layer drew, for tests and tags */
   readonly frame: Rec = { u: 0, balloon: 0, column: 0, opacity: 0, step: -1, shot: '', needle: 0, wire: 0, flash: 0, coil: 0, read: 0 };
 
@@ -139,10 +139,10 @@ export class ProcedureLayer {
    * made at the first play it held that frame 10 to 50 ms in node (its tube written along the whole route, tests/first-open-spikes.test.ts).
    * A parked catheter costs a frame nothing: it is laid again for a new width only once it is on the figure (ProcCatheter.setLive).
    */
-  prepareJobs(): [string, () => boolean | void][] {
+  prepareJobs(): [string, Job['run']][] {
     // (one catheter a route and balloon: kinds that share both share it)
     const seen = new Set<string>();
-    return PREPARED_KINDS.flatMap((k): [string, () => boolean | void][] => {
+    return PREPARED_KINDS.flatMap((k): [string, Job['run']][] => {
       const rk = this.routeKindOf(k), key = `${rk}|${(specOf(k) as { balloonSpan?: string } | null)?.balloonSpan ?? ''}`;
       if (!rk || seen.has(key)) return [];
       seen.add(key);
@@ -271,11 +271,12 @@ export class ProcedureLayer {
     const spec = specOf(kind) as { route?: string; graft?: boolean } | null;
     if (!spec || (spec.graft && !spec.route)) return null;   // (a graft has no catheter, unless its spec names a route: the DIPS's)
     const k = spec.route || kind;
-    return route3d(k) ? k : null;
+    // (the flat route says whether there is one: route3d lays its corners, 16 to 660 ms each, and asked here it laid every route under the splash)
+    return routeOf(k) ? k : null;
   }
 
   /** One catheter made ahead a step at a time (ProcCatheter assembles in steps); one a frame asked for first is the one used, and this job finds it made. */
-  private catheterSteps(kind: string): () => boolean {
+  private catheterSteps(kind: string): () => boolean | 'later' {
     let steps: { g?: Generator<void, void, void> } | null = null, c: ProcCatheter | null = null, routed = false;
     let lay: Generator<void, void, void> | null = null;
     return () => {
@@ -283,6 +284,8 @@ export class ProcedureLayer {
       if (lay) return !lay.next().done;
       if (this.gone || !rk || this.caths.has(key)) return false;
       if (!steps) {
+        // (the route worker is still laying its corners: the queue's other jobs go first, and the page does not lay them itself)
+        if (!routed && bentAwaited(rk)) return 'later';
         if (!routed) { routed = !!route3d(rk); return true; }   // (the route is one step of its own: it is cached for every catheter that rides it)
         steps = {}; c = new ProcCatheter(route3d(rk)!, this.shared, (specOf(kind) as { balloonSpan?: string } | null)?.balloonSpan ?? null, steps);
       }
@@ -330,7 +333,7 @@ export class ProcedureLayer {
     const c = this.catheterFor(kind);
     if (kind === 'paracentesis') this.paracentesis.set(paracentesisAt(clock), rec.opacity, paracentesisFluidAt(clock));
     if (this.shown && this.shown !== c) this.shown.set({ ...this.shown.current, u: 0, opacity: 0 });
-    this.shown = c; this.lastKind = kind; this.held = null; this.leaving = null;
+    this.shown = c; this.held = null; this.leaving = null;
     Object.assign(this.frame, rec);
     this.driveTract(kind, clock);
     if (kind === 'eusglue') {
@@ -356,7 +359,7 @@ export class ProcedureLayer {
     const rec = { ...this.frame, u: advance, balloon, column, opacity: advance > 0.001 ? 1 : 0, step: -1, shot: '', needle: 0, wire: 0, flash: 0, coil: 0, read: 0 } as Rec;
     const c = this.catheterFor('hvpgcath');
     if (this.shown && this.shown !== c) this.shown.set({ ...this.shown.current, u: 0, opacity: 0 });
-    this.shown = c; this.lastKind = 'hvpgcath'; this.leaving = null;
+    this.shown = c; this.leaving = null;
     this.held = advance > 0.001 ? { advance, balloon, column, ring, comm } : null;
     Object.assign(this.frame, rec);
     const bridge = { ahead: comm?.ahead ?? 1, bridge: comm?.bridge ?? 0, leak: comm?.leak ?? 0 };
@@ -443,7 +446,6 @@ export class ProcedureLayer {
     this.glue.clear(); this.glueDrive = null; this.paracentesis.clear();
     this.shown = null; this.held = null; this.dirty = true;
   }
-
 
   /** The tip's scene position now, for tags and the camera (null with no catheter out). */
   /** The wedge's amber tint on the vessels (ProcCatheter.wedgeTint), or null. */

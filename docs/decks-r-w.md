@@ -1,5 +1,8 @@
 # Decks R to W (batch B13c)
 
+> **Since 20 Dec 2026** the deck files are `src/decks/rw/kit/<id>.ts`, the `shunts` talk is folded into others and `src/parity/` is gone.
+> Today R to W is 15 talks (`RW_IDS`). Counts and paths below are as written at the time.
+
 > **Authoring note (superseded in part).** How to write or change a slide is now in [`docs/deck-authoring.md`](deck-authoring.md): one overlay, one loader, one author path, templates and in-talk questions. This page stays as the record of how this batch of decks was copied and what its files do.
 
 

@@ -13,7 +13,7 @@ export function slideClasses(w: number, h: number): string {
 
 /** The type and box variables the slide cards read (--fs-*, --pz-chart-px, card padding --pad-x/y and radius --r). */
 export function slideVars(w: number, h: number): CSSProperties {
-  const t = typeFor(w, h), pad = cardPad(w, h), layout = layoutOf(w, h);
+  const t = typeFor(w, h), pad = cardPad(w, h);
   return {
     '--fs-deck': `${t.deckTitle}px`, '--lh-deck': t.deckTitleLead, '--fs-title': `${t.slideTitle}px`, '--fs-title-trim': `${t.slideTitleTrim}px`, '--lh-title': t.slideTitleLead,
     '--fs-body': `${t.body}px`, '--lh-body': t.bodyLead, '--fs-data': `${t.data}px`, '--fs-kicker': `${t.kicker}px`, '--fs-big': `${t.bigNumber}px`,

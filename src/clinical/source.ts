@@ -71,4 +71,4 @@ export const ANTIBIOTIC_LINE = `Antibiotic prophylaxis from the start: ${BLEED.a
 export { DIURETICS, DIURETICS_PANE, diureticRung } from '../decks/lvp-albumin.ts';
 
 // The gradient read across a stent in place of the HVPG, and its target (F-17) are written in engine/hv-flag.ts beside the blocked-vein rule (the dock reads them at boot); re-exported here.
-export { PSG, psgAtTarget, stentedBy, hvpgBesideStent } from '../engine/hv-flag.ts';
+export { PSG } from '../engine/hv-flag.ts';

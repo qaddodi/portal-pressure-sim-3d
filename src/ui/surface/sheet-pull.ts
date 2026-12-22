@@ -18,7 +18,7 @@ import { clock } from '../../clock/frame.ts';
 import { releaseTo, type Detent } from './sheet-stops.ts';
 
 export type { Detent } from './sheet-stops.ts';
-export { sheetStops, stopsFor, stopVars, releaseTo, grabStep, PEEK_H } from './sheet-stops.ts';
+export { sheetStops } from './sheet-stops.ts';
 
 export interface PullApi {
   /** the sheet is a sheet now (surface/mode.ts) and open: read at the touch */

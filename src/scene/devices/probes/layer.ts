@@ -98,7 +98,7 @@ export class ProbeLayer {
   /** What the label layer draws of the devices: the FibroScan probe's screen number (labels/probe-labels.ts). */
   private writeLabels(edge: string, seg: string | null): void {
     const sc = probeLabel.scan, fp = this.fibro, at = fp.screenAt;
-    sc.on = at.placed; sc.alpha = fp.shown * at.headOp; sc.x = at.x + at.dx; sc.y = at.y + at.dy; sc.turn = at.turn; sc.k = fp.reading; sc.tx = at.x; sc.ty = at.y; sc.shown = fp.shown;
+    sc.on = at.placed; sc.alpha = fp.shown; sc.x = at.x + at.dx; sc.y = at.y + at.dy; sc.turn = at.turn; sc.k = fp.reading; sc.tx = at.x; sc.ty = at.y; sc.shown = fp.shown;
     const dp = probeLabel.dop, dd = this.doppler;
     // (the labels are over every device, always (owner, 2 Dec 2026): nothing cuts the label layer;
     //  the labels and callouts keep CLEAR of the settled scope below)
@@ -115,6 +115,8 @@ export class ProbeLayer {
     return [
       ...(['liver', 'spleen'] as const).map((organ): [string, () => boolean | void] => [`organ edge ${organ}`, stepsOf(() => this.env.organMask?.(organ) ?? nothing())]),
       ['oesophagus middle', prepareEso],
+      // (the scope's shaft on its way, written once it has the oesophagus's middle: in the scope's first frame it was 2 of that frame's 4 to 7 ms)
+      ['scope shaft', () => this.scope.layShaft()],
       ...(this.env.screen ? [['doppler place search', stepsOf(() => this.doppler.prepare(this.env.screen!))] as [string, () => boolean | void]] : []),
     ];
   }

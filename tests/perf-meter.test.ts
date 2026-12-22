@@ -302,3 +302,21 @@ test('a warm phone and a heavy view read apart: chip time by view, first minute 
   assert.equal(historyLine([[6, 0.28]]), '', 'one reading says nothing about warming');
   assert.match(historyLine([[6, 0.28], [186, 0.39]]), /calibration through the session \(ms at seconds\): 0\.28 at 6, 0\.39 at 186 /);
 });
+
+test('the meter rests without a fence and sets the two side by side, with what its own calls took (looking may slow the page it measures, 22 Dec)', () => {
+  const { gl } = fakeGl();
+  let now = 0, fences = 0, paced = false;
+  gl.fenceSync = () => { fences++; now += 3; return {}; };   // (a round trip: 3 ms)
+  const m = createGpuMeter(gl, { now: () => now, timer: () => undefined, pageNow: () => now, from: () => 0, paced: () => paced });
+  const frame = (looks: boolean, gap: number) => { now += gap; m.begin(looks); m.end(); };
+  for (let i = 0; i < 6; i++) frame(true, 60);
+  const made = fences;
+  for (let i = 0; i < 6; i++) frame(false, 17);
+  assert.equal(fences, made, 'resting: no fence');
+  paced = true; frame(false, 66); frame(false, 66); paced = false;
+  const s = m.stats().self!;
+  assert.deepEqual(s.off, { n: 5, median: 17 }, 'a paced gap is the clock\'s own, not the meter\'s');
+  assert.equal(s.on.n, 5);
+  assert.ok(s.on.median > 60 && s.calls >= 6, `${s.on.median} ${s.calls}`);
+  assert.match(chipLines(m.stats()).join('\n'), /does the meter slow the page\?.*while it rests 17/);
+});

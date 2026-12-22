@@ -8,7 +8,6 @@
 //   focus (the legs the close-up frames), build(B) (lays the legs in the order the catheter travels).
 // B: pts(list, id, f, name) loose points (a lead-in from outside the plate); vessel(id, { rev, a, b, until, near, name, r }) a vessel, whole or in
 //   part, the way the catheter travels it.
-import { lerp } from './num.js';
 import { JUNCTION_PIECES } from '../../../engine/hales/portal/topology.js';
 import { expandPieces } from './part-names.js';
 
@@ -138,45 +137,4 @@ export function legSubs(w, rev, a, b, d0, d1) {
 export const headOf = (geo, id) => (wholeOf(geo, id)?.P || geo[id].cur)[0];
 const tailOf = (geo, id) => { const P = wholeOf(geo, id)?.P || geo[id].cur; return P[P.length - 1]; };
 const lenTo = (pts) => { const c = [0]; for (let i = 1; i < pts.length; i++) c.push(c[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1])); return c; };
-/** The part of a polyline from length a to length b (cumulative lengths in cum). */
-export function cutLen(pts, cum, a, b) {
-  const out = [];
-  for (let i = 1; i < pts.length; i++) {
-    const s0 = cum[i - 1], s1 = cum[i];
-    if (s1 < a || s0 > b) continue;
-    const at = (d) => { const u = s1 > s0 ? (d - s0) / (s1 - s0) : 0; return [lerp(pts[i - 1][0], pts[i][0], u), lerp(pts[i - 1][1], pts[i][1], u)]; };
-    if (!out.length) out.push(at(Math.max(a, s0)));
-    out.push(s1 <= b ? pts[i] : at(b));
-  }
-  return out;
-}
 
-/**
- * A spec's route as plain geometry (pure): { total, start, free, spans } in figure units, as stage-cath.js procRoute lays them but on the
- * vessels' own courses, unsmoothed. start: where the tip sits before it moves; free: where it stops; spans: each named leg's [from, to].
- * The tip's travel is free − start.
- */
-export function rawRoute(spec, geo) {
-  const pts = [], marks = [], parts = [];
-  const B = {
-    pts(list, id, f, name = 'lead') { marks.push(pts.length); parts.push({ name }); for (const q of list) pts.push(q); },
-    /**
-     * @param {string} id
-     * @param {{ rev?: boolean, a?: number, b?: number, until?: ((q: number[]) => boolean) | null, near?: number[] | null, from?: number[] | null, name?: string }} [o]
-     */
-    vessel(id, { rev = false, a = 0, b = 1, until = null, near = null, from = null, name = id } = {}) {
-      const base = wholeOf(geo, id)?.P || geo[id].cur, P0 = rev ? base.slice().reverse() : base, c = lenTo(P0), n = c[c.length - 1] || 1;
-      if (near) { let best = Infinity; P0.forEach((q, i) => { const dd = Math.hypot(q[0] - near[0], q[1] - near[1]); if (dd < best) { best = dd; b = c[i] / n; } }); }
-      if (from) { let best = Infinity; P0.forEach((q, i) => { const dd = Math.hypot(q[0] - from[0], q[1] - from[1]); if (dd < best) { best = dd; a = c[i] / n; } }); }
-      if (until) { const i = P0.findIndex((q, k) => k > 0 && until(q)); if (i > 0) b = c[i - 1] / n; }
-      const seg = cutLen(P0, c, a * n, b * n);
-      marks.push(pts.length); parts.push({ name });
-      for (let i = (a === 0 || from) && pts.length ? 1 : 0; i < seg.length; i++) pts.push(seg[i]);
-    },
-  };
-  spec.build(B);
-  const cum = lenTo(pts), total = cum[cum.length - 1], L = (i) => (i < marks.length ? cum[marks[i]] : total);
-  parts.forEach((q, i) => { q.d0 = L(i); q.d1 = L(i + 1); });
-  const tp = parts.find((q) => q.name === spec.tip[0]);
-  return { total, start: parts[1].d0 * spec.start, free: tp.d0 + (tp.d1 - tp.d0) * spec.tip[1], spans: Object.fromEntries(parts.filter((q) => q.name !== 'lead').map((q) => [q.name, [q.d0, q.d1]])) };
-}

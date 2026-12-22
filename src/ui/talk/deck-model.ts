@@ -18,7 +18,6 @@ import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import type { SlideModel } from '../../decks/schema.ts';
 import type { Stop, Pos } from '../deck/presenter-machine.ts';
 
-import { clock } from '../../clock/frame.ts';
 export const modelAt = (stops: Stop[], pos: Pos): SlideModel | null => { const s = stops[pos.stop]; return s?.kind === 'slide' ? s.slide.model ?? null : null; };
 
 /** The first slide's patient (the title and the outline stand on it). */

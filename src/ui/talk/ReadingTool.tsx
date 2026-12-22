@@ -10,7 +10,7 @@ import { useProc } from '../deck/procs-state.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { monitorFrame, type MonitorState } from '../tests/ir/monitor.ts';
-import { readingPlan, readingAt, readingMoving, standClocks, standOf, type Script } from './reading-plan.ts';
+import { readingPlan, readingAt, readingMoving, standClocks, standOf } from './reading-plan.ts';
 import { newWave, syncWave } from '../tests/kit/hvpg-clock.js';
 
 type Rec = Record<string, unknown>;

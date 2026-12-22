@@ -45,10 +45,8 @@ export function registerRule(o) {
 }
 
 export const ruleList = () => RULES.slice();
-const ruleIds = () => RULES.map((r) => r.id);
 export const ruleFamilies = () => [...new Set(RULES.map((r) => r.family))];
 export const clashes = () => clash.slice();
-const rulesOwning = (file) => RULES.filter((r) => r.owner === file);
 
 const asSet = (v) => (v == null ? null : new Set(Array.isArray(v) ? v : [v]));
 

@@ -1,6 +1,6 @@
 // Each runner's own results as a Run report (src/ui/report/run.js): one adapter per tool, so the shapes the tools keep (a Sweep's results, a Phone check's rows, a deck sweep's
 // slide visits) stay theirs and the report every tool ends with is one. Pure: handed data, returns a run.
-import { fromProblem, fromGroup, fromWalkFlag, fromDeckLine, finding } from './finding.js';
+import { fromProblem, fromGroup, fromWalkFlag, finding } from './finding.js';
 import { buildRun } from './run.js';
 
 const secs = (ms) => `${Math.round(ms / 1000)} s`;

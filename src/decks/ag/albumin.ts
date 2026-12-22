@@ -169,7 +169,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "tool": {
     "kind": "study",
     "draw": DRAWS.gines,
-    "authors": "Gines",
+    "authors": "Ginès",
     "year": 1988,
     "journal": "Gastroenterology",
     "pmid": "3360270",
@@ -204,8 +204,8 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "Large-volume paracentesis",
    "site": "sin",
    "title": "What did albumin change after a large-volume paracentesis?",
-   "line": "Gines randomized patients with tense ascites to repeated paracentesis with or without albumin after each paracentesis.",
-   "notes": "Source: Gines, Gastroenterology 1988 (abstract read, PMID 3360270). "
+   "line": "Ginès randomized patients with tense ascites to repeated paracentesis with or without albumin after each paracentesis.",
+   "notes": "Source: Ginès, Gastroenterology 1988 (abstract read, PMID 3360270). "
     + "Paracentesis cleared the ascites in 50 of 52 patients with albumin and 48 of 53 without, and the hospital stay was about 11 days in both. "
     + "Without albumin, plasma renin activity and aldosterone rose markedly, blood urea nitrogen rose and the serum sodium fell; with albumin none of these changed significantly. "
     + "The paper reads these as activation of the vasoactive systems that albumin prevents. Survival after entry was similar in the two groups. "

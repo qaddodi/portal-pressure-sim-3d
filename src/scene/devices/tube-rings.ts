@@ -16,8 +16,11 @@ export interface Ring {
 /** The sideways direction a ring is built on: across the tube as the figure sees it (the frame's up is toward the viewer), so a flat figure's tube always has its widest side in view. */
 const Z = new Vector3(0, 0, 1), X = new Vector3(1, 0, 0);
 
-/** Sides round a device tube (the owner's scope fix, 20 Nov 2026: 8 and 16 facets read as a polygon). A body (shaft, balloon, column, probe) is DEVICE_SIDES round; a hairline (a wire, a needle, a coil, a stent strand) never fewer than WIRE_SIDES. */
+/** Sides round a device tube (the owner's scope fix, 20 Nov 2026: 8 and 16 facets read as a polygon). A body (shaft, balloon, column, probe)
+ *  is DEVICE_SIDES round; a hairline (a wire, a needle, a coil) never fewer than WIRE_SIDES. */
 export const DEVICE_SIDES = 24, WIRE_SIDES = 12;
+/** A stent's struts, hairlines a pixel or two wide, take 8: the same picture, 74,000 fewer triangles a frame on a TIPS (22 Dec; 6 showed pale specks). */
+export const STRUT_SIDES = 8;
 
 export const makeRings = (n: number): Ring[] => Array.from({ length: n }, () => ({ c: new Vector3(), t: new Vector3(1, 0, 0), r: 0 }));
 

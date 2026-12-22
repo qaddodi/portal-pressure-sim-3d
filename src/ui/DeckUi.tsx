@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { mark } from '../clock/blocks.ts';
 import './styles/index.css';   // the app's base stylesheets (src/ui/styles); the shell imports the same file, loaded once
 import './deck-ui.css';

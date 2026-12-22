@@ -14,7 +14,7 @@ import { stillPage, until, sleep, deckKit, MENU_ROWS, type SettleKit } from '../
 import { drawShot } from '../audit/capture-shot.ts';
 import { cardBoxes } from '../audit/card-boxes.ts';
 import { stepToEnd, needsBackJump } from '../audit/capture-jump.ts';
-import { MOVE_FRAMES, MOVE_SLOW, STRESS_RATIO, type StressMove } from './plan.ts';
+import { MOVE_FRAMES, MOVE_SLOW, STRESS_RATIO } from './plan.ts';
 import { cardChecks, driftCheck, type Check } from './report.ts';
 
 export interface MoveShot { name: 'start' | 'middle' | 'end'; atMs: number; encoded: Promise<Uint8Array | null>; link: string; cards: ReturnType<typeof cardBoxes>; missing: string[] }
@@ -117,4 +117,3 @@ export async function clearScreen(): Promise<void> {
   await sleep(real(200));
 }
 
-export type { StressMove };

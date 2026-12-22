@@ -1,16 +1,16 @@
 // The organs, finished at BUILD time (scripts/bake-organs.mjs writes `anatomy/organs-baked.bin` into the site). prepare.ts is about 2 s of CPU on a laptop (the rim's silhouette and welds, the smoothed normals twice an organ,
 // the depth term, the tail fade) and gives the same numbers on every start, so a phone does it once, in the build, and reads the result. The file is the organs AFTER prepare.ts: the positions (int16 at 1/8000, the
-// resolution of the source file), the triangles, the baked depth (bytes), the outline's steps from the rim (0..3, bytes), the two smoothed normals (snorm16) and the duodenum's tail fade; the surface normal is
+// resolution of the source file), the triangles, the baked depth, the steps from the rim, the two smoothed normals (as steps from a guess) and the duodenum's tail fade; the surface normal is
 // recomputed from the positions on load (a few ms). The digest it carries is of everything it was made from (the organs file, the caudate outline's code, the pipeline's source): a page built from other inputs
 // never lays it in and runs prepare.ts live, as before (a dev server, a build whose bake failed).
-// Layout: "ORB2", u32 header length, the header as JSON (each array a reference: where, how many, and the reversible transform it was written under, bake-pack.ts), then the
+// Layout: "O_B4", u32 header length, the header as JSON (each array a reference: where, how many, and the reversible transform it was written under, bake-pack.ts), then the
 // arrays' bytes. The arrays come back bit for bit; the
 // stomach as the organs file has it (RAW_IDS) is the finished stomach's own positions and triangles (the placed organs keep their vertices where the file has them), so the file holds it once.
 import { splitIndex } from './subdivide.ts';
 import { PackWriter, unpackRef, type PackArray, type PackRef } from '../bake-pack.ts';
 import { BufferAttribute, BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute, Uint32BufferAttribute } from 'three';
 
-const MAGIC = 0x33425f4f;   // "O_B3" little-endian: bytes 'O','_','B','3'
+const MAGIC = 0x34425f4f;   // "O_B4" little-endian: bytes 'O','_','B','4'
 /** Position resolution: the organs file's own (organs-manifest.json q). */
 export const BAKED_Q = 8000;
 /**
@@ -54,6 +54,20 @@ function octDecode(s: Int16Array, out: Float32Array): void {
   }
 }
 
+/** What a normal list is stored against: the normals its own file's triangles give (computeVertexNormals), as octahedral codes. */
+function codesOf(normals: ArrayLike<number>): Int16Array {
+  const out = new Int16Array((normals.length / 3) * 2);
+  octEncode(normals, out);
+  return out;
+}
+/** Each code less the one it is guessed from, folded so a small step either way is a small number; `unfold` gives the codes back exactly. */
+function fold(codes: Int16Array, from: Int16Array): Int16Array {
+  return Int16Array.from(codes, (v, i) => { const d = ((v - from[i]!) << 16) >> 16; return (d << 1) ^ (d >> 15); });
+}
+function unfold(steps: Int16Array, from: Int16Array): Int16Array {
+  return Int16Array.from(steps, (v, i) => from[i]! + (((v & 0xffff) >>> 1) ^ -(v & 1)));
+}
+
 /** The finished geometries as a file's bytes (what `prepareOrgans` returned, in its order). `gz`: the size gzip gives some bytes (bake-pack.ts PackWriter; node's by default). */
 export function encodeOrgans(
   made: readonly (readonly [string, BufferGeometry])[],
@@ -72,23 +86,28 @@ export function encodeOrgans(
     for (let i = 0; i < q.length; i++) q[i] = Math.round(pos[i]! * BAKED_Q);
     const a: Record<string, PackRef> = { q: w.add(q) };
     const parent = g.userData.subParent as Uint32Array | undefined;   // (subdivide.ts: the file keeps the parent triangles and the page splits them again: a third of the bytes)
-    const ix = parent && parent.length * 4 === idx.length ? Uint16Array.from(parent) : wide ? new Uint32Array(idx) : new Uint16Array(idx);
+    const sub = !!parent && parent.length * 4 === idx.length;
+    const ix = sub ? Uint16Array.from(parent) : wide ? new Uint32Array(idx) : new Uint16Array(idx);
     a.ix = w.add(ix);
-    if (ix instanceof Uint16Array && !(parent && parent.length * 4 === idx.length)) kept.set(id, { q, ix });
+    if (ix instanceof Uint16Array && !sub) kept.set(id, { q, ix });
     a.depthAo = w.add(g.getAttribute('depthAo').array as Uint8Array);
     a.ringD = w.add(Uint8Array.from(g.getAttribute('ringD').array, (v) => v));
     const prof = g.userData.rimProfile as number[] | undefined;   // (rim-profile.ts: two whole bytes a vertex and the organ's eight-point profile)
     if (prof) for (const k of ['rimD', 'rimC']) a[k] = w.add(Uint8Array.from(g.getAttribute(k).array, (v) => Math.round(v * 255)));
-    for (const k of ['shadeN', 'hullN']) { const s = new Int16Array(n * 2); octEncode(g.getAttribute(k).array, s); a[k] = w.add(s); }
+    // (the normals are guessed, not kept whole: the shade's from the file's own triangles, the hull's from the shade's; 195 kB off the first load, the same bits back)
+    const grid = gridNormals(q, sub ? splitIndex(Uint16Array.from(ix)).index : idx), guess = codesOf(grid);
+    const shade = codesOf(g.getAttribute('shadeN').array);
+    a.shadeN = w.add(fold(shade, guess));
+    a.hullN = w.add(fold(codesOf(g.getAttribute('hullN').array), shade));
     const eso = g.getAttribute('esoA');
     if (eso) a.esoA = w.add(eso.array as Float32Array);
     const extra = EXTRA_ATTRS.filter((k) => g.getAttribute(k));
     for (const k of extra) a[k] = w.add(Float32Array.from(g.getAttribute(k).array));
-    const tube = !!g.userData.tube, nrm = tube || !gridKeepsNormals(q, idx, g.getAttribute('normal').array);
-    if (nrm) { const s = new Int16Array(n * 2); octEncode(g.getAttribute('normal').array, s); a.nrm = w.add(s); }
+    const tube = !!g.userData.tube, nrm = tube || !gridKeepsNormals(grid, g.getAttribute('normal').array);
+    if (nrm) a.nrm = w.add(fold(codesOf(g.getAttribute('normal').array), guess));
     head.organs.push({
       id, a, verts: n, indices: idx.length, wide, eso: !!eso,
-      ...(parent && parent.length * 4 === idx.length ? { sub: parent.length } : {}),
+      ...(sub ? { sub: parent!.length } : {}),
       ...(prof ? { prof } : {}), ...(extra.length ? { extra } : {}), ...(nrm ? { nrm: true as const } : {}), ...(tube ? { tube: true as const } : {}),
     });
   }
@@ -105,11 +124,14 @@ export function encodeOrgans(
   return out;
 }
 
-/** Whether the surface normals made again from the file's positions (on the grid) are the live ones, within 0.99 (the bar tests/organs-baked.test.ts holds them to; today's organs all pass it, so their file is as before): when not, the file keeps the normals. */
-function gridKeepsNormals(q: Int16Array, idx: ArrayLike<number>, live: ArrayLike<number>): boolean {
+/** The surface normals the page makes from the file's positions (on the grid) and triangles. */
+function gridNormals(q: Int16Array, idx: ArrayLike<number>): ArrayLike<number> {
   const g = new BufferGeometry(), pos = Float32Array.from(q, (v) => v / BAKED_Q);
   g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(Array.from(idx)); g.computeVertexNormals();
-  const m = g.getAttribute('normal').array;
+  return g.getAttribute('normal').array;
+}
+/** Whether those normals are the live ones, within 0.99 (tests/organs-baked.test.ts holds them to it): when not, the file keeps the organ's own. */
+function gridKeepsNormals(m: ArrayLike<number>, live: ArrayLike<number>): boolean {
   for (let i = 0; i < m.length; i += 3) if (m[i]! * live[i]! + m[i + 1]! * live[i + 1]! + m[i + 2]! * live[i + 2]! <= 0.99) return false;
   return true;
 }
@@ -151,10 +173,12 @@ export function decodeOrgans(buf: ArrayBuffer): BakedOrgans | null {
       g.setAttribute('depthAo', new BufferAttribute(get<Uint8Array>(A.depthAo), 1, true));
       g.setAttribute('ringD', new Float32BufferAttribute(Float32Array.from(get<Uint8Array>(A.ringD)), 1));
       if (o.prof) { for (const k of ['rimD', 'rimC']) g.setAttribute(k, new Float32BufferAttribute(Float32Array.from(get<Uint8Array>(A[k]), (v) => v / 255), 1)); g.userData.rimProfile = o.prof; }
-      for (const k of ['shadeN', 'hullN']) { const f = new Float32Array(n * 3); octDecode(get<Int16Array>(A[k]), f); g.setAttribute(k, new Float32BufferAttribute(f, 3)); }
+      const guess = codesOf(g.getAttribute('normal').array), shade = unfold(get<Int16Array>(A.shadeN), guess);
+      const kept = [['shadeN', shade], ['hullN', unfold(get<Int16Array>(A.hullN), shade)]] as const;
+      for (const [k, codes] of kept) { const f = new Float32Array(n * 3); octDecode(codes, f); g.setAttribute(k, new Float32BufferAttribute(f, 3)); }
       if (o.eso) g.setAttribute('esoA', new Float32BufferAttribute(get<Float32Array>(A.esoA), 1));
       for (const k of o.extra ?? []) g.setAttribute(k, new Float32BufferAttribute(get<Float32Array>(A[k]), 1));
-      if (o.nrm) { const f = new Float32Array(n * 3); octDecode(get<Int16Array>(A.nrm), f); g.setAttribute('normal', new Float32BufferAttribute(f, 3)); }
+      if (o.nrm) { const f = new Float32Array(n * 3); octDecode(unfold(get<Int16Array>(A.nrm), guess), f); g.setAttribute('normal', new Float32BufferAttribute(f, 3)); }
       if (o.tube) g.userData.tube = true;
       g.computeBoundingBox(); g.boundingSphere = null;
       return [o.id, g];

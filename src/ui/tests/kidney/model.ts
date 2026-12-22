@@ -125,13 +125,3 @@ export function naBar(naIn: number, other: number, own: number, diu: number, nee
   return { head: WORDS.evenHead, sub, warm: false, foot: `Ascites ${fmt(ascL, 1)} L, steady`, parts, urine };
 }
 
-/** The shares (0 to 1) of a bar `scale` long: each part's start and width, never past the bar's end. */
-export function barParts(parts: readonly number[], scale: number): { x: number; w: number }[] {
-  let at = 0;
-  return parts.map((v) => { const x = Math.min(1, at / scale), w = Math.max(0, Math.min(1 - x, Math.max(0, v) / scale)); at += Math.max(0, v); return { x, w }; });
-}
-/** The split of the volume above dry weight (0 to 1 each), or null when there is none to split. */
-export function dryParts(v: KidneyView): { x: number; w: number }[] | null {
-  const tot = v.plasma + v.interstitial + v.ascitesAbove;
-  return tot > 0.05 ? barParts([v.plasma, v.interstitial, v.ascitesAbove], tot) : null;
-}
