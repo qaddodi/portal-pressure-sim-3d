@@ -507,7 +507,7 @@ function withFanJoints(courses: Course[]): Course[] {
 
 /** A strand's rings for each the map asks of the trunk (circuit/course.ts slicesFor, 48 to a scene unit): a ring every 3 map units or less, 8 or more
     to a corner's arc, or strands laid over one another cut a bend each its own way. A skin's strand arms (braid-arm.ts) take the same count. */
-export const STRAND_RING_K = 1.1;
+export const STRAND_RING_K = 1.2;
 /** The rings a beaded strand has to each bead (its period): the knot is a sine over its period and is drawn in rings, so it needs enough of them to be round. */
 export const BEAD_RINGS = 10;
 /** The most rings a strand is built with. */
