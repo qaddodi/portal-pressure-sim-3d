@@ -75,3 +75,18 @@ test('a speed that only creeps toward its mean is no change: the chain settles, 
   c.step(t += 16, creeping(), someGone);
   assert.equal(c.reshaping, true, 'a vessel no longer drawn breaks links: a change the eye follows, at the display\'s rate');
 });
+
+test('a broken link is followed at full rate only while it fades: the spacing still easing after it is ambient again', () => {
+  const c = new StreamChain();
+  const drawn = (id: string) => INFO.some((i) => i?.id === id);
+  let t = 0, drift = 0;
+  // (speeds that drift apart and back a little, so the spacing of the links goes on easing without any link changing)
+  const speeds = () => ({ stream: (i: number) => ({ D: 0, vd: 0, vSlow: 3 * (1 + (i % 2) * drift), sgn: 1 }), flowOf: () => 5, moving: true }) as unknown as Streams;
+  const run = (ms: number, on: (id: string) => boolean): boolean => { let moving = false; for (const end = t + ms; t < end; t += 16) { drift = 0.02 * Math.sin(t / 700); moving = c.step(t, speeds(), on); } return moving; };
+  run(3000, drawn);
+  const less = (id: string) => drawn(id) && id !== 'SV_MID';
+  c.step(t += 16, speeds(), less);
+  assert.equal(c.reshaping, true, 'the break is followed');
+  assert.equal(run(4000, less), true, 'the spacing is still easing');
+  assert.equal(c.reshaping, false, 'and no link is fading any more');
+});

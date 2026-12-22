@@ -135,7 +135,10 @@ export class StreamChain {
       this.texture.needsUpdate = true;
     }
     if (c.easing) moving = true;
-    this.reshaping = moving && (shaped || fin || this.reshaping);
+    // (only while a link fades in or out: it was latched until every easing ended, which held a phone's figure at 60 a second for half a minute after each patient change, 21 Dec)
+    let fading = false;
+    for (let i = 0; i < n; i++) { const w = c.w[i]!; if (w > 0 && w < 1) { fading = true; break; } }
+    this.reshaping = moving && (shaped || fin || fading);
     return moving;
   }
 }
