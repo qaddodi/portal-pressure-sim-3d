@@ -36,8 +36,8 @@
 @keyframes endo-fade-out { 0%, 45% { opacity: 1; } 55%, 100% { opacity: 0; } }
 
 /* ── 2 Screen: dark in both looks, the card's full width; the grade (left) and the red signs (right) above the disc, the position line under it ── */
-.endo-screen { --endo-ink: color-mix(in srgb, var(--light-ink) 92%, transparent); --endo-ink-3: color-mix(in srgb, var(--light-ink) 55%, transparent);
-  position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);
+.endo-screen, .endo[data-fill] { --endo-ink: color-mix(in srgb, var(--light-ink) 92%, transparent); --endo-ink-3: color-mix(in srgb, var(--light-ink) 55%, transparent); }
+.endo-screen { position: relative; flex: none; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3);
   border-radius: var(--r-inner); background: var(--scope-bg); overflow: hidden; }
 .endo-top { align-self: stretch; display: flex; justify-content: space-between; align-items: baseline; gap: var(--sp-3); height: 20px; font: 600 var(--endo-reading)/1.25 var(--font-ui); white-space: nowrap; }
 .endo-grade { color: var(--endo-ink); transition: color var(--d-small) var(--ease); }
@@ -106,25 +106,31 @@
 /* ── A slide's data card (ScopeView fill, docs/approved/scope-card.md): three fixed rows on every scope slide, so the card is one size: the grade (left) and the red signs (right),
    the whole round picture centred, then the position line or, on a slide with readings, the three pressures. Where the card is wide enough (layout/card-size.ts scopeFit) the two
    words stand beside the disc and the head line goes. The disc is the screen's size (scopeSide), written on it. ── */
-.endo[data-fill] { flex: none; gap: calc(var(--sp-1) * 1.5); }
+/* (a dark screen, as the Tests card's; docs/approved/scope-card.md, his pick C of 22 Dec) */
+.endo[data-fill] { flex: none; gap: 0; padding: calc(var(--sp-1) * 1.5) 0; border-radius: var(--r-inner); background: var(--scope-bg); overflow: hidden; }
+.endo[data-fill][data-beside] { padding-bottom: 0; }
+.endo[data-fill][data-beside] > .endo-stage { column-gap: var(--sp-2); }
+/* (the round picture reaches into the empty corners of the word rows, so the card keeps its height) */
+.endo[data-fill]:not([data-beside]) .endo-disc { margin: calc(var(--sp-2) * -1) 0; }
+/* (and the three pressures sit 4 px lower, clear of its rim) */
+.endo[data-fill]:not([data-beside]) .endo-fill-read { position: relative; top: var(--sp-1); }
 .endo[data-fill] > * { --endo-reading: 15px; --endo-label: 12px; --endo-caption: 12px; }
 @container endo (min-width: 440px) { .endo[data-fill] > * { --endo-reading: 20px; --endo-caption: 15px; } }
-.endo-fhead { display: flex; justify-content: space-between; align-items: baseline; height: 22px; padding: 0 var(--sp-1); }
+.endo-fhead { display: flex; justify-content: space-between; align-items: baseline; height: 22px; padding: 0 var(--sp-3); }
 .endo-stage { display: flex; justify-content: center; align-items: center; }
 .endo[data-beside] > .endo-stage { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); column-gap: var(--sp-3); }
 .endo-corner { font: 600 var(--endo-reading)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); transition: color var(--d-small) var(--ease); }
-.endo-corner-l { color: var(--text); }
-.endo-corner-l[data-sev="caution"] { color: var(--text); font-weight: 600; }
-.endo-corner-r { color: var(--text-3); }
-.endo-corner-r[data-sev="danger"] { color: var(--danger-ink); }
+.endo-corner-l { color: var(--endo-ink); }
+.endo-corner-r { color: var(--endo-ink-3); }
+.endo-corner-r[data-sev="danger"] { color: var(--red-wale); }
 .endo-stage > .endo-corner-l { justify-self: end; text-align: right; }
 .endo-stage > .endo-corner-r { justify-self: start; text-align: left; }
 .endo-ffoot { display: flex; align-items: center; justify-content: center; height: 36px; padding: 0 var(--sp-1); }
 .endo-fill-read { display: flex; width: 100%; justify-content: space-between; gap: calc(var(--sp-1) * 1.5); margin: 0; }
 .endo-pr { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: calc(var(--sp-1) / 4); min-width: 0; }
 /* (a pressure's name wraps inside its column rather than lying over its neighbour: nowrap in three equal columns did) */
-.endo-pr > dt { max-width: 100%; white-space: normal; text-align: center; font: 600 var(--endo-label)/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
-.endo-pr > dd { margin: 0; white-space: nowrap; font: 600 var(--endo-reading)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); font-variant-numeric: lining-nums tabular-nums; }
+.endo-pr > dt { max-width: 100%; white-space: normal; text-align: center; font: 600 var(--endo-label)/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--endo-ink-3); }
+.endo-pr > dd { margin: 0; color: var(--endo-ink); white-space: nowrap; font: 600 var(--endo-reading)/1.1 var(--font-ui); letter-spacing: var(--ls-tight); font-variant-numeric: lining-nums tabular-nums; }
 
 /* ── The lens on the figure (ui/scope/ScopeLens.tsx): the round picture alone, filling the lens ── */
 .endo[data-bare] { position: absolute; inset: 0; display: grid; place-items: center; }
