@@ -16,7 +16,6 @@ export interface Side {
   steps: string[]; caption: string; open: boolean; cur: number;
 }
 export const IDLE_CAPTION = 'Via the right internal jugular vein, a balloon catheter records free, then wedged, hepatic venous pressure.';
-export const NOTE = 'The same numbers as the HVPG tile.';
 
 /** The pane at the moment `i` describes. With no measurement under way (the pane idle) the three read live, as the bar reads them: the free and wedged pressures and the HVPG as their difference. */
 export function sideOf(i: SideIn): Side {

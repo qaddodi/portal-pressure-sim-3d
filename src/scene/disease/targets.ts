@@ -6,7 +6,6 @@ import { figureMetricsOf } from '../../engine/figure-frame.ts';
 import { clamp } from './kit/num.js';
 import { varixSize } from './kit/varix-look.js';
 import { liverShrink, liverSurface } from './kit/liver-morph.js';
-import { fluidLevel, poolFade } from './kit/fluid-step.js';
 
 const NI: Record<string, number> = Object.fromEntries((NODES as unknown as { id: string }[]).map((n, i) => [n.id, i]));
 
@@ -73,7 +72,6 @@ export function bodyTargets(f: DiseaseFrame, p: DiseaseParams, healthyP: ArrayLi
     bands: f.bands ?? 0,
   };
 }
-
 
 /** What the stomach holds when blood fills the whole lumen, mL: the figure's own 1.5 L (blood.js poolFill reached 1 there). */
 export const STOMACH_BLOOD_ML = 1500;

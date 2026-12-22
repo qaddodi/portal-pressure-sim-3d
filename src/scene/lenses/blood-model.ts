@@ -21,7 +21,6 @@ export const ORIGIN_N = 4;
 const SOURCE: Record<string, number> = { A_SMA: 0, A_LGA: 0, A_IMA: 1, A_SPL: 2, A_HEP: 3 };
 const SOURCE_PASS: Record<string, number> = { A_SMA: 0, A_LGA: 0, A_IMA: 0, A_SPL: 0, A_HEP: 3 };
 const cleans = (e: Edge) => e.kind === 'liver' && e.zone === 'sin';
-export const ORIGIN_STEP_MIN = 0.01;
 
 // ---- the passes' shared working ----
 const flowTo = new Int16Array(NE);

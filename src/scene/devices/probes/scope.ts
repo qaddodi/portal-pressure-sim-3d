@@ -6,7 +6,7 @@
 //            ultrasound sector fans out, and the 25-gauge needle crosses the wall into the left portal vein (station 'pv') or the left hepatic vein (station 'hv').
 // The route, the stations, the targets, the bend's limits and the needle's exit are copied by script; the scope travels at a steady pace and eases between places, never cutting.
 import { ORDER } from '../../compositor.ts';
-import { BufferAttribute, BufferGeometry, Color, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
+import { BufferAttribute, BufferGeometry, DoubleSide, Float32BufferAttribute, Group, Mesh, MeshBasicMaterial, RingGeometry, Vector3 } from 'three';
 import { builtInTone } from '../../materials/cel.ts';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
@@ -25,7 +25,7 @@ import { ESO_FADE_BASE, esoFadeAt } from '../../figure-frame.ts';
 import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
 import { DEVICE_TOKENS } from '../../procedures/kit/device-tokens.ts';
-import { NEEDLE_EDGE, mixHex, scopeEdge, scopeSoftHex } from '../edges.ts';
+import { NEEDLE_EDGE, mixHex, scopeEdge } from '../edges.ts';
 import { showRings } from '../tube-rings.ts';
 import { FLASHBACK_K, flashbackEnv, flashbackFront } from '../flashback.ts';
 import type { ScopeMode, ScopeSite } from './state.ts';

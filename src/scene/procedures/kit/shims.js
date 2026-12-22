@@ -1,26 +1,9 @@
 // What the copied procedure modules take from three files this repo does not carry:
 // frame.js (its frame clock: here the one clock, src/clock/, drives procedures, so the callers that ask for frames are not used),
 // motion.js (the move helpers: the curves are from ease.js), and shape-gl.js (only `flattenPath`, the outline polygon the balloon is fitted to).
-import { easeIn, easeMove } from './ease.js';
+import { easeMove } from './ease.js';
 
-export { easeIn, easeMove };
-/**
- * The frame scheduler. A copied module may make one at load; none of the copied pure functions calls it.
- * @param {string} [_tag]
- * @returns {(cb: () => void) => number}
- */
-export const frameFor = (_tag) => (_cb) => 0;
-/** @param {number} [_id] */
-export const cancelFrame = (_id) => {};
-/** Reduce Motion is read by the 3D app's own settings, not here. */
-export const reduced = () => false;
-export const reduceMotionMQ = { matches: false, addEventListener() {}, removeEventListener() {} };
-/** The reversible move (`playProcedure` uses it). The 3D player runs `procFrame(kind, t)` on the clock instead (src/scene/procedures/player.ts). */
-/**
- * @param {{ ms: number, min: number, max: number, land: boolean, x: number }} _opts
- * @returns {{ aim: (goal: number, speed: number) => void, step: (dt: number) => number }}
- */
-export function createReversible(_opts) { throw new Error('createReversible is the move clock: the 3D app plays procFrame(kind, t) on its own clock'); }
+export { easeMove };
 
 /**
  * The polygons of an SVG path of absolute M, L, C and Z commands, curves cut finely enough to stay within `tol` (world units): [{ pts: [x0, y0, x1, y1, …], closed }].

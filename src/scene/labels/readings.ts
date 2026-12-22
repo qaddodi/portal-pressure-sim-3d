@@ -5,7 +5,7 @@
 //   velocity lens: the fastest Doppler velocity in a vessel at the station, cm/s, with "no flow" or "stasis" after it, or "microcirculation" / "collaterals closed" where there is no single velocity;
 //   oxygen lens: the saturation the lens colours by, % O2;
 //   pressure drop lens: the pressure lost along the station's vessel, mmHg; congestion lens: the pressure above healthy, mmHg (Mohammad, 4 Dec: "The drop the key names").
-import { EDGES, NODES, dopplerK, tiedOff } from '../../engine/hales/portal/topology.js';
+import { EDGES, NODES, tiedOff } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.js';
 import { oxygenSat, type OxygenResult } from '../lenses/blood-model.ts';

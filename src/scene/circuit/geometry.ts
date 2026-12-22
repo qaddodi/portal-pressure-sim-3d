@@ -3,7 +3,7 @@
 // are read at the same arc-length share, so the tube is one mesh in both views and the morph is only a move of its vertices. Nothing is built per frame.
 import { BufferAttribute, type BufferGeometry } from 'three';
 import type { VesselGeometry } from '../anatomy/vessel-tube.ts';
-import { COURSES, type CircuitCourse } from './course.ts';
+import { type CircuitCourse } from './course.ts';
 import { encode } from './frame.ts';
 import { sceneToMap } from './map.ts';
 import { peelRank } from './peel.ts';

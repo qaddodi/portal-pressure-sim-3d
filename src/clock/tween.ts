@@ -1,7 +1,7 @@
 // The curves and the motion scale in TS. The one eased value is clock/ease.ts `Ease` (review A8-24: the second primitive, Tweened, is gone, so the audit's pop
 // detector sees every eased value). Every curve here is a token's string made a function (cubicBezierOf) or named for what it is (smootherstep).
-import { CARD_IN_MS, D_SMALL, EASE_ARRIVE, cubicBezier, cubicBezierOf, easeArrive, easeInOutCubic, easeMove, linear, smoothstep, smootherstep, type Curve } from '../shared/motion.ts';
-export { easeArrive, easeInOutCubic, easeMove, linear, smoothstep, smootherstep };
+import { CARD_IN_MS, D_SMALL, EASE_ARRIVE, cubicBezier, cubicBezierOf, easeArrive, easeInOutCubic, easeMove, linear, smootherstep, type Curve } from '../shared/motion.ts';
+export { easeArrive, easeInOutCubic, easeMove, linear, smootherstep };
 
 export type Ease = Curve;
 export { cubicBezier, cubicBezierOf };

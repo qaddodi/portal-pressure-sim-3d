@@ -14,7 +14,7 @@
 
 import { fmt } from '../ir-shims.js';
 import { easeMove } from '../../kit/motion.js';
-import { k01, clockWave, WEDGE_DAMP, PORTAL_DAMP, newWave, syncWave } from '../../kit/hvpg-clock.js';
+import { k01, clockWave, WEDGE_DAMP, PORTAL_DAMP } from '../../kit/hvpg-clock.js';
 import { HVPG_TEXT, monitorTitle } from './monitor.js';
 import { specOf, markAt, READS } from '../../../../scene/procedures/kit/proc-anim.js';
 import { hvpgSev, ppgSev, psgSev } from '../../../../engine/hales/portal/pressure-cuts.js';

@@ -238,7 +238,6 @@ export class PostDof {
   private failed = false;
   private env: DofEnv | null;
   private readonly enabled: () => boolean;
-  private readonly size = new Vector2();
   private off: (() => void) | null = null;
   /** The strength the last `frame` worked out (0: the pass is not drawn). */
   share = 0;

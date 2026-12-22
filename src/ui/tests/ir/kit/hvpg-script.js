@@ -1,7 +1,7 @@
 import { fmt } from '../ir-shims.js';
 import { hvpgSev, HVPG_WORDS, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
-import { T, k01, ease, cruise, balloonAt, levelAt, dampAt, pressureAt, WEDGE_DAMP } from '../../kit/hvpg-clock.js';
-import { drawMonitor, C, SEV_C, cell, fm1, HVPG_TEXT } from './monitor.js';
+import { T, k01, ease, balloonAt, levelAt, dampAt, pressureAt, WEDGE_DAMP } from '../../kit/hvpg-clock.js';
+import { drawMonitor, SEV_C, HVPG_TEXT } from './monitor.js';
 import { rateOf } from '../../../deck/kit/table-marks.js';
 export { NOT_SHOWN, NOT_MEASURABLE };   // (whether the vein is blocked is the engine's metrics hvpgValid, read by engine/hv-flag.ts hvpgNotMeasurable: ir/hvpg.ts)
 // A thrombosed hepatic vein (Budd–Chiari): the tip reaches the ostium, probes it a few times, then the
@@ -26,9 +26,6 @@ export const SEV_WORD = { danger: HVPG_WORDS.danger[1], caution: HVPG_WORDS.caut
 // (The words a phase says, made once: a frame picks one by the band instead of building it.)
 export const ABORT_CAP = `${ABORT_MSG}. The hepatic vein is thrombosed (Budd–Chiari), so the catheter cannot enter it and no free or wedged pressure can be read. HVPG is not measurable.`;
 export const RESULT_CAP = { danger: `${SEV_WORD.danger}. ${STEPS[3][2]}`, caution: `${SEV_WORD.caution}. ${STEPS[3][2]}`, ok: `${SEV_WORD.ok}. ${STEPS[3][2]}` };
-const KEYS3 = ['fhvp', 'whvp', 'hvpg'], KEYS2 = ['fhvp', 'whvp'];
-const cF = cell(), cW = cell(), cH = cell();   // (the figure's callouts' numbers: fm1, monitor.js)
-const SHOT_NEAR = { near: true }, SHOT_FAR = { near: false };   // (cathFocus's options, made once: only the route shot keeps the view near the tip)
 
 // ── The tracing: the one monitor (monitor.js), dark in both themes, on the HVPG catheter's script ──
 // st: { ph: the phase, t: ms on the procedure's clock (T), v: { fhvp, whvp, hvpg }, blocked, running: still sweeping, wave: the model's beat and

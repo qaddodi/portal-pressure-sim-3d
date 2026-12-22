@@ -6,13 +6,11 @@ import { type JoinsMode } from '../vessels/skin/joins-mode.ts';
 import { neighbourAttr, neighbourAttr2, routeMatesOf, NBR_STRIDE } from '../vessels/neighbour.ts';
 import { type FlowMarkMode } from '../flow.ts';
 import { type LookId } from '../palette.ts';
-import { EDGES } from '../../engine/hales/portal/topology.js';
 import { type ModelSource } from '../model-source.ts';
 import { LOBULE_SCALE, lobuleWorld, sinusoidWorld } from '../lobule/frames.ts';
 import { LOBULE_R, LOBULE_T, SINUSOID_L } from '../lobule/shots.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { VB_CIRC } from '../circuit/data.ts';
-
 
 /**
  * A hepatic vein that opens into the cava dissolves over the last 0.8 of a cava radius before its wall (shaders.ts cavA) and is not there inside it: its flow marks are

@@ -19,7 +19,6 @@ import { D_SMALL, D_SURFACE, EASE_MOVE, cssCurve } from '../../../ui/tests/kit/m
 import { LOOKS } from '../../../looks/looks.ts';
 import { SCAN_BODY_PX, mixHex } from '../edges.ts';
 import { basisAt, newBasis, toPlate, towardCamera, type Basis, type Box, type ScreenEnv } from './screen.ts';
-import type { RingRun } from './cover.ts';
 import { headCovered, scanTilt, scanTurnOf } from './fibro-place.ts';
 import type { FibroOrgan } from './state.ts';
 import { clamp } from '../../../shared/num.ts';

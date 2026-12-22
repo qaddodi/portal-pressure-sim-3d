@@ -8,7 +8,7 @@
 //    gate to a new place in real time, swings out (turning 60 degrees away from the vessel and fading) when it goes or its vessel changes, and comes back already turned to its place;
 //  - without one (node tests, a bare layer) it keeps the numbers at the figure's own scale, on the side that looks out from the figure's middle, and eases in and out.
 import { ORDER } from '../../compositor.ts';
-import { Mesh, Vector3, BufferGeometry, BufferAttribute, MeshBasicMaterial, DoubleSide, Color, Group } from 'three';
+import { Mesh, Vector3, BufferGeometry, BufferAttribute, MeshBasicMaterial, DoubleSide, Group } from 'three';
 import { builtInTone } from '../../materials/cel.ts';
 import type { CelShared } from '../../materials/cel.ts';
 import type { Palette } from '../../palette.ts';
@@ -19,7 +19,6 @@ import { STENT_SITES } from '../../../engine/hales/portal/topology.js';
 import { PROBE, SLACK, gateFrac, awayFromProbe, createProbeMind, fitPoseInto, probePoseInto, makeProbePose, makeProbeGeom, probeGeomInto, probeSwing, probeTurn, probeFade } from './kit/dop-probe.js';
 import { easeMove } from '../../../ui/tests/kit/ease.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 import { smooth01 } from '../../../ui/tests/kit/num.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
-import type { Ring } from '../tube-rings.ts';
 import { ProbePart, TubeBuf, linePart, lookOf, type PartColour, type PartStyle } from './parts.ts';
 import { DEVICE_TOKENS, type DeviceTokens } from '../../procedures/kit/device-tokens.ts';
 import type { LookId } from '../../palette.ts';
@@ -178,7 +177,6 @@ export class DopplerProbe {
   readonly parts: ProbePart[] = [];
   /** 0 to 1: how much of the probe shows (it eases in and out; a change of vessel eases out, moves, and eases in) */
   shown = 0;
-  private headA = 1;
   private placedKey = '';
   private readonly head: TubeBuf; private readonly bands: TubeBuf[] = []; private readonly seams: TubeBuf[] = []; private readonly light: TubeBuf; private readonly cable: TubeBuf;
   private readonly bufs: TubeBuf[] = [];
@@ -217,7 +215,7 @@ export class DopplerProbe {
   private readonly fit = makeProbePose() as Fit;
   private readonly opt = newOpt();
   private side = 0; private reach = 0; private rev = false; private k = 1; private keyOn = false;
-  private syncKey = 0; private searchAt = -1e9;
+ private searchAt = -1e9;
   /** the camera's last glide (ms), the cards' last change and their signature, and when the place first stood covered (-1: it does not) */
   private movedAt = -1e9; private cardAt = -1e9; private cardSig = 0; private coveredAt = -1;
   private readonly verify = makeProbePose() as Fit;
@@ -284,7 +282,7 @@ export class DopplerProbe {
 
   /** Writes the probe's geometry for a frame and what is drawn (the probe's marks in its own frame: x from the gate toward the probe, y across). */
   private lay(f: Frame, d: Draw, scr: { ox: number; oy: number; ang: number } | null = null): void {
-    const S = PROBE.SCALE * d.k, U = f.U, px = (v: number) => v * S * U;
+    const S = PROBE.SCALE * d.k, U = f.U;
     const g = probeGeomInto(this.geom, d.D, d.r, d.phi, d.k, d.out) as ReturnType<typeof makeProbeGeom>;
     const { gate, ex, ey, n } = f;
     const t = this.tmp, u = this.tmp2;
@@ -414,7 +412,6 @@ export class DopplerProbe {
 
   /** Marks and head at their strengths (the whole probe's, the head's own) and the group visible while any shows. */
   private paint(a: number, headA: number): void {
-    this.headA = headA;
     const vis = a > 0.002;
     // (a mark's presence is STRUCTURAL only (the screen is not on top of it, the display is not shut on it) and never gated on the probe's own fade: the two multiply, and presence is already whole when the probe's `a` starts to rise, so the marks arrive with the probe, not after it; the head's alpha is its own, so its alpha alone brings it and takes it away)
     for (const o of this.markParts) { o.setAlpha(vis ? a : 0); o.show(!this.overlay && !(this.shut && this.closing.includes(o))); }

@@ -19,7 +19,7 @@ import { useLens } from '../lenses/store.ts';
 import { shownLens } from '../lenses/in-view.ts';
 import { useBlood } from '../blood/options.ts';
 import { cel, usePick } from '../api.ts';
-import { rectToBox, leaderGeom, within, hits, crosses, grow, type Box } from '../labels/geometry.ts';
+import { rectToBox, within, hits, crosses, grow, type Box } from '../labels/geometry.ts';
 import { useLabels } from '../labels/store.ts';
 import { calloutClaims } from '../labels/callout-claims.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
@@ -78,7 +78,6 @@ function circuitAdapter(core: CaptionCore) {
     const pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
     let alpha = 0, lastValues = 0;
 
-
     const make = (id: string, m: CapMeta): El => {
       const kind = m.kind;
       const root_ = document.createElement('div');
@@ -131,7 +130,9 @@ function circuitAdapter(core: CaptionCore) {
       const must = new Set([...named, ...useLabels.getState().shown].filter((id) => CIRCUIT_LABELS[id]));
       const zoom = cel.handZoom;
       const upright = cel.circuit.upright;
-      const free = rectToBox(boxes.free), room = view();   // (the words stand in the screen's room, kept off the cards by the blockers: `boxes.free` is empty in free play and is the cards' leftovers otherwise, it must not clip a tier's title or a lane's caption)
+      // (the words stand in the screen's room, kept off the cards by the blockers:
+      // `boxes.free` is empty in free play and is the cards' leftovers otherwise, it must not clip a tier's title or a lane's caption)
+      const room = view();
       const laneOf = laneCourseOf;   // (a segment is one lane: its caption and its resistor run along the whole of it)
       // the vessels' centrelines on the canvas, for the soft cost of standing on one (and, by vessel, for a lane's caption to stand clear of every other)
       const lines: [number, number, number, number, number][] = [];   // (the fifth: half the width it is drawn at, so a name keeps off the tube's edge and not only its middle)
@@ -197,7 +198,6 @@ function circuitAdapter(core: CaptionCore) {
       const write = () => {
         placed = next;
         metas = built.meta;
-        itemsNow = byId;
         // what stands: write each element's words and size
         for (const [id, p] of placed) {
           const m = metas.get(id)!;
@@ -235,7 +235,6 @@ function circuitAdapter(core: CaptionCore) {
     let job: SolveJob<Placed> | null = null;
     const resume = (): Placed | null => { const r = job ? job.run(captionsShareMs()) : null; if (r) job = null; return r; };
     const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
-    let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
     /** A station's reading under the lens the map wears: under Pressure drop, the pressure lost along its vessel; under Congestion, its pressure above healthy; else its pressure (Mohammad, 4 Dec,
      *  "The drop the key names": one rule with the Anatomy's labels, labels/readings.ts). The same mmHg and widths, so no box changes. */

@@ -10,8 +10,6 @@ import { stationTexts } from '../readings.ts';
 
 /** A fingerprint (the engine's: the tile keys in engine units, and `at.P` the model's node pressures). */
 export type Fp = P.Fp;
-export type Profile = P.Prof;
-export type Pill = ReturnType<typeof P.pillReadings>[number];
 export interface Fit { names: string[]; rows: number; dx: number[]; low: boolean[] }
 export type TextWidth = (t: string, weight?: number) => number;
 

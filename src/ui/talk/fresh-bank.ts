@@ -37,8 +37,6 @@ export const fresh = createBank<StartState>(
 export const freshOf = async (step: unknown): Promise<StartState> => (await fresh.get('fresh', asStep(step))).e;
 /** A question's patient as it starts. */
 export const startOf = (preset: string, days?: number | null): Promise<StartState> => freshOf(startStep(preset, days));
-/** Asks ahead; a failure is the live path's to meet when the learner arrives. */
-export const prefetch = (step: unknown): void => { void freshOf(step).catch(() => undefined); };
 /** The second engine's `sequence` for a compare button's patient: from the bank when it is a fresh preset, else as it was. */
 export async function seqFresh(steps: unknown[], base: unknown, live: (steps: Step[], base?: unknown) => Promise<Made[]>): Promise<Made[]> {
   if (!isFresh(steps, base)) return live(steps as Step[], base);

@@ -1,6 +1,4 @@
 export const SEV = ['ok', 'caution', 'danger', 'danger'];
-export const GRADE = ['None', 'Small', 'Moderate', 'Large'];
-export const GRADE_TIP = ['No free fluid', 'A small volume of free fluid', 'A moderate volume of free fluid', 'A large volume of free fluid'];
 export const IAP_HIGH = 12, IAP_VERY_HIGH = 20, IAP_MAX = 30;
 export const IAP_BANDS = /** @type {const} */ ([[0, IAP_HIGH, 'ok'], [IAP_HIGH, IAP_VERY_HIGH, 'caution'], [IAP_VERY_HIGH, IAP_MAX, 'danger']]);
 export const iapSev = (v) => (v >= IAP_VERY_HIGH ? 'danger' : v >= IAP_HIGH ? 'caution' : 'ok');

@@ -2,7 +2,6 @@
 // It keeps clear of the cards and of what it names: the catheter's tip, the wedged balloon and the point
 // ahead of it, so the label never covers its target.
 
-
 // The area of the box (x0, y0, w, h) that the rects rs cover, each grown by pad.
 const area = (x0, y0, w, h, rs, pad) => {
   let n = 0;
@@ -16,18 +15,9 @@ const area = (x0, y0, w, h, rs, pad) => {
 // One placement at a time: its numbers and the best spot so far are kept here (no closures made per call), and its answer is one kept
 // object, rewritten by each call (the stage reads x and y at once).
 const NONE = [];
-let sBw = 0, sBh = 0, sW = 0, sCx0 = 0, sXMin = 28, sXMax = 28, sBlockers = NONE, sKeep = NONE;
-let bestFound = false, bestC = 0, bestX = 0, bestY = 0, bestH = 0;
+let sBw = 0, sBh = 0, sBlockers = NONE, sKeep = NONE;
+let bestFound = false, bestC = 0, bestX = 0, bestY = 0;
 const PLACE = { x: 0, y: 0 };
-const tryRow = (y0, pen) => {
-  for (let d = 0; d <= sW; d += 8) for (let si = d ? 0 : 1; si < 2; si++) {
-    const x0 = sCx0 + (si ? 1 : -1) * d; if (x0 < sXMin || x0 > sXMax) continue;
-    const h = area(x0, y0, sBw, sBh, sBlockers, 4) + area(x0, y0, sBw, sBh, sKeep, 8), c = h * 1e3 + d + pen;
-    if (!bestFound || c < bestC) { bestFound = true; bestC = c; bestX = x0; bestY = y0; bestH = h; }
-    if (!h) return;
-  }
-};
-
 
 // The stack's candidate places, tried one at a time (kept state, no closures per call): the box's top-left, clamped into the free band, costs
 // the cards and the keep-clear rects it would cover (heavily), what the clamp moved it (so a box pushed onto the points is dear), and the side's
@@ -35,7 +25,7 @@ const tryRow = (y0, pen) => {
 const tryBox = (x0, y0, pen, xMin, xMax, top, yMax) => {
   const x = Math.min(Math.max(x0, xMin), xMax), y = Math.min(Math.max(y0, top), yMax);
   const h = area(x, y, sBw, sBh, sBlockers, 4) + area(x, y, sBw, sBh, sKeep, 6), c = h * 1e3 + pen + (Math.abs(x - x0) + Math.abs(y - y0)) * 0.5;
-  if (!bestFound || c < bestC) { bestFound = true; bestC = c; bestX = x; bestY = y; bestH = h; }
+  if (!bestFound || c < bestC) { bestFound = true; bestC = c; bestX = x; bestY = y; }
 };
 
 /**
