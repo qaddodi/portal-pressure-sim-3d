@@ -126,7 +126,7 @@ function Slides({ open, here, close, go }: { open: boolean; here: number; close(
         <section key={g.items[0]}>
           {g.k ? <h3>{g.k}</h3> : null}
           {g.items.map((i) => (
-            <Row key={i} className="rm-slide" lead={<span className="rm-thumb">{thumbs[i] ? <img src={thumbs[i]} alt="" /> : null}<span className="rm-num">{i + 1}</span></span>}
+            <Row key={i} className="rm-slide" lead={<span className="rm-thumb"><span className="rm-num">{i + 1}</span><i>{thumbs[i] ? <img src={thumbs[i]} alt="" /> : null}</i></span>}
               name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }} onClick={() => { go(i); close(); }} />
           ))}
         </section>
