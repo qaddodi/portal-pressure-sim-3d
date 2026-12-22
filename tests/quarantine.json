@@ -18,5 +18,17 @@
     "name": "(file)"
    }
   ]
+ },
+ "tests/skin-gate.test.ts": {
+  "owner": "Thread \"Make weak tests prove something\", until the coordinator hands the weld to a thread of its own",
+  "why": "A real fault the repaired guard found, not fixed here (it changes how the figure looks). The azygos weld check asked for the skin 'SVC_E+SVC', which the placed anatomy (25 Nov) no longer has, so it judged nothing. Asked of the skin that holds the azygos now ('SVC'), the depth rule holds 7.8 % (iPhone) and 8.0 % (laptop) of the weld's pixels away from where the shape puts its outline; the limit is 4 % and is not raised. Mohammad saw ragged ink there at 9 %.",
+  "since": "2026-12-22",
+  "expires": "2027-01-04",
+  "tests": [
+   {
+    "name": "the azygos weld into the superior cava keeps its outline where its shape puts it",
+    "expect": "depth rule moves the outline"
+   }
+  ]
  }
 }

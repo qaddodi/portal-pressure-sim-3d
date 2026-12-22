@@ -98,7 +98,6 @@ test('the compare buttons and sliders that move an instrument are carried, and w
     if (list.some((o) => 'gate' in o || 'tool' in o)) {
       assert.ok(c?.compare, `${t.at}: a compare that moves an instrument has buttons`);
       assert.equal(c!.compare!.opts.length, list.length);
-      assert.equal(String((t.s.tool as Rec | undefined)?.kind), String((t.s.tool as Rec | undefined)?.kind));
       for (const o of c!.compare!.opts) {
         if (o.gate) { gates++; assert.equal((t.s.tool as Rec).kind, 'doppler', `${t.at}: a gate button needs the Doppler`); assert.ok(['proximal', 'mid', 'distal', 'site'].includes(o.gate)); }
         if (o.tool) { tools++; const e = instrumentOf((t.s.tool as Rec).kind); assert.ok(e, `${t.at}: a tool button needs an instrument`); for (const k of Object.keys(o.tool)) assert.ok(e!.options.includes(k), `${t.at}: tool button moves ${k}, which ${e!.kind} does not read`); }

@@ -327,23 +327,31 @@ test('F3 at full tilt in each slide\'s own card room: the same, upright and side
 // ---- F3 on a time-lapse's push end (C-05): the days end the camera on a frame built by the slide's own pipeline, so it keeps the stations the slide labels ----
 import { pushShotOf } from '../src/decks/hp/lapse-cam.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
+import { STATIONS } from '../src/scene/labels/stations.ts';
 test('F3 on a time-lapse push end: every station the slide labels stands 40 px or more inside the room on every screen', async () => {
-  let pushes = 0, checked = 0;
-  const bad: string[] = [];
+  const pushes: [string, CopiedSlide][] = [];
   for (const [id] of decks) {
     const hp = HP_DECKS.some((d) => d.id === id), ag = (AG_IDS as readonly string[]).includes(id), rw = (RW_IDS as readonly string[]).includes(id);
     const c = hp ? await loadHpDeck(id) : ag ? await loadAgDeck(id as never) : rw ? await loadSource(id as never) : null;
-    for (const s of ((c as unknown as { slides: CopiedSlide[] } | null)?.slides ?? [])) {
-      const shot = pushShotOf(s);
+    for (const s of ((c as unknown as { slides: CopiedSlide[] } | null)?.slides ?? [])) if (pushShotOf(s)) pushes.push([`${id}/${s.id}`, s]);
+  }
+  assert.ok(pushes.length > 0, 'the talks have time-lapse pushes');
+  // (no push slide names a station today, so checking only the authored labels checks nothing: each real push slide is also given every station in turn, and its push end has to take it in)
+  const bad: string[] = [];
+  let checked = 0, grew = 0;
+  for (const [at, slide] of pushes) {
+    const bare = pushShotOf(slide)!;
+    for (const labels of [slide.labels ?? [], ...STATIONS.map((st) => [st.id])]) {
+      const shot = pushShotOf({ ...slide, labels });
       if (!shot) continue;
-      pushes++;
-      for (const l of s.labels ?? []) {
+      if (JSON.stringify(shot) !== JSON.stringify(bare)) grew++;
+      for (const l of labels) {
         const p = stationDot(l); if (!p) continue;
-        for (const dv of DEVICES) { checked++; const m = marginPx(shot, p, dv); if (m < MIN_STATION_PX - 0.5) bad.push(`${id}/${s.id} push ${l} ${dv.name} ${m.toFixed(0)} px`); }
+        for (const dv of DEVICES) { checked++; const m = marginPx(shot, p, dv); if (m < MIN_STATION_PX - 0.5) bad.push(`${at} push ${l} ${dv.name} ${m.toFixed(0)} px`); }
       }
     }
   }
-  console.log(`# lapse pushes: ${pushes}, ${checked} station checks`);
-  assert.ok(pushes > 0, 'the talks have time-lapse pushes');
+  console.log(`# lapse pushes: ${pushes.length}, ${checked} station checks, ${grew} frames grown`);
+  assert.ok(checked > 0 && grew > 0, `the sweep reached stations (${checked}) and some stood outside the bare frame (${grew})`);
   assert.deepEqual(bad, []);
 });

@@ -63,7 +63,9 @@ test('on a phone, an iPad and a Mac, in two widths of type, no name nobody asked
 });
 
 test('a name that gives way is the lowest ranked that could: no lower ranked name that stands would have let it in by giving way itself', () => {
-  for (const [name, vp, thumb] of SCREENS) for (const [tname, k] of TYPES) {
+  // (in the real types no name that gives way has a lower ranked one standing, so the rule was judged on nothing: it is also tried with type wide enough to crowd the figure)
+  let judged = 0;
+  for (const [name, vp, thumb] of SCREENS) for (const [tname, k] of [...TYPES, ['crowded type', 1.1]] as const) {
     const input = anatomy(vp, thumb, k).solvedFrom!;
     const base = solve(input);
     for (const d of base.dropped) {
@@ -72,12 +74,14 @@ test('a name that gives way is the lowest ranked that could: no lower ranked nam
         const pi = input.items.find((i) => i.id === p.id)!;
         const above = (!!pi.must && !di.must) || (!!pi.must === !!di.must && (pi.pri > di.pri || (pi.pri === di.pri && pi.id < di.id)));
         if (above) continue;
+        judged++;
         const r = solve({ ...input, items: input.items.filter((i) => i.id !== p.id) });
         const lets = r.placed.some((x) => x.id === d) && base.placed.every((x) => x.id === p.id || r.placed.some((y) => y.id === x.id));
         assert.ok(!lets, `${name}, ${tname}: ${p.id} (rank ${pi.pri}) stands where its giving way would have let ${d} (rank ${di.pri}) in`);
       }
     }
   }
+  assert.ok(judged > 0, `lower ranked names stood beside one that gave way (${judged})`);
 });
 
 // ── the solver's rules, on a made-up figure ──
