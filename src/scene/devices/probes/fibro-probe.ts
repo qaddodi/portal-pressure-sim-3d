@@ -3,7 +3,8 @@
 // linear: 35 px/s at 5 kPa, 240 at 25) so a stiff liver's fronts race and a healthy one's drift. Every number (shapes, turn, place on the organ, pace, colours) is copied by script.
 //
 // The probe is screen-sized (a 220 px frame at any zoom) and keeps itself on the screen (fibro-place.ts, scanTurn): steeper where its body would run off the left edge, flatter under the
-// top bar, away from a slide's card, and its head and cable fade where a card covers them (the waves stay). With a screen (the scene's) it does all of that on the screen's pixels and writes the result back on the
+// top bar, away from a slide's card where a turn clears it; a card it cannot clear stands over it. With a screen (the scene's) it does all of that on the
+// screen's pixels and writes the result back on the
 // plate through the figure's own map at the tip; without one (node tests) it keeps its numbers at the figure's scale. The reading on the probe's screen and the callout beside it are the labels'
 // work (scene/labels/probe-labels.ts); the screen here is the probe's own orange display.
 import { ORDER } from '../../compositor.ts';
@@ -11,16 +12,17 @@ import { BufferAttribute, BufferGeometry, Color, DoubleSide, Group, Mesh, MeshBa
 import type { CelShared } from '../../materials/cel.ts';
 import type { LookId, Palette } from '../../palette.ts';
 import { len3 } from '../../figure-frame.ts';
+import { DEVICE_FADE_MS } from '../device-object.ts';
 import type { OrganEdge } from './fibro-place.ts';
 import { SCAN } from './kit/scan-probe.js';
 import { ProbePart, TubeBuf, linePart, type PartStyle } from './parts.ts';
 import { ArriveTrack } from './ease-track.ts';
-import { D_SMALL, D_SURFACE, EASE_MOVE, cssCurve } from '../../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
+import { D_SURFACE, EASE_MOVE, cssCurve, easeMove } from '../../../ui/tests/kit/motion.js';   // lint-ok scene-imports-ui: the old shared kit, renamed
 import { LOOKS } from '../../../looks/looks.ts';
 import { SCAN_BODY_PX, mixHex } from '../edges.ts';
 import { basisAt, newBasis, toPlate, towardCamera, type Basis, type Box, type ScreenEnv } from './screen.ts';
 import type { RingRun } from './cover.ts';
-import { headCovered, scanTilt, scanTurnOf } from './fibro-place.ts';
+import { scanTilt, scanTurnOf } from './fibro-place.ts';
 import type { FibroOrgan } from './state.ts';
 import { clamp } from '../../../shared/num.ts';
 
@@ -33,8 +35,8 @@ export const WAVE_ARCS = 3;
 export const WAVE_HALF_PX = [0.7, 1.1, 0.7] as const, WAVE_STROKE_A = [0.35, 0.95, 0.35] as const;
 /** A packet's opacity by how far it has gone of its span (stage-scan.js scanTick): in from nothing, full in the middle, away again, a little less the further it is. */
 export const fadeOf = (u: number): number => Math.sin(Math.PI * Math.min(1, u * 1.15 + 0.04)) ** 1.2 * (1 - u * 0.35);
-/** The whole probe fades in and out over D_SURFACE (420 ms) and its head and cable over D_SMALL (240 ms), each on the arrive curve (scanEase op, headOp, cableOp; app-06-plate.css .scan-probe). */
-export const SCAN_FADE_MS = D_SURFACE, HEAD_MS = D_SMALL;
+/** The whole probe fades in and out over D_SURFACE (420 ms) on the arrive curve (scanEase op; app-06-plate.css .scan-probe). */
+export const SCAN_FADE_MS = D_SURFACE;
 /** How far the body's fill is moved toward its line's colour (--text-2), a share. */
 export const BODY_LIFT = 0.12, BODY_LIFT_DARK = 0.34;
 /** The body's fill in a look: the look's surface lifted toward its line; further on the dark looks, where the surface is near black (owner, 20 Nov 2026: "very dark from side; no need to be this dark"). */
@@ -89,45 +91,43 @@ export class FibroProbe {
   private colour = new Color();
   private palette: Palette | null = null;
   private readonly a = new Vector3(); private readonly b = new Vector3(); private readonly ax = new Vector3(); private readonly pv = new Vector3();
-  private readonly headPartsList: ProbePart[] = [];
   // the screen
   private readonly B: Basis = newBasis();
   /** the way to the camera at the tip: the display stands off the body this way, on every angle (z with no screen) */
   private readonly nrm = new Vector3(0, 0, 1);
   private U = len3(1);
   private readonly lifted = new Vector3(); private readonly liftPt = { x: 0, y: 0 };
-  private turn = 0; private turnGoal = 0; private headGoal = 1; private headAt = 0; private shapeKey = '';
-  /** the probe's fade, and its head's and cable's, each eased (ArriveTrack) */
-  private readonly opT = new ArriveTrack(0); private readonly headT = new ArriveTrack(1);
-  private get headOp(): number { return this.headT.value; }
+  private turn = 0; private turnGoal = 0; private shapeKey = '';
+  /** the probe's fade, eased (ArriveTrack) */
+  private readonly opT = new ArriveTrack(0);
   /** the tilt below the level the probe stands at and its turn on the screen (scan.turn), degrees */
   deg = 45;
   /** the tip on the screen now (px), the probe's turn there (degrees clockwise from +x, y down), and its body's box: what the reading's labels stand by */
-  readonly screenAt = { x: 0, y: 0, turn: 45, placed: false, headOp: 1, /** how far the lifted display stands from the tip's own place on the screen (px): the display is drawn lifted off the body, so a tilted camera moves it, and its number with it */ dx: 0, dy: 0 };
+  readonly screenAt = { x: 0, y: 0, turn: 45, placed: false,
+    /** how far the lifted display stands from the tip's own place on the screen (px): it is drawn off the body, so a tilted camera moves it and its number */
+    dx: 0, dy: 0 };
   /** the stiffness the probe's screen reads (kPa), eased to the model's over 0.6 s; null before the model has one */
   reading: number | null = null;
 
   constructor(shared: CelShared) {
     const fixed = (organ: FibroOrgan) => SCAN.COLOUR[organ] as string;
-    const mk = (tone: Parameters<typeof linePart>[1], colour: Parameters<typeof linePart>[2], rings: number, px: number, order: number, head = false, style: PartStyle = {}) => {
+    const mk = (tone: Parameters<typeof linePart>[1], colour: Parameters<typeof linePart>[2], rings: number, px: number, order: number, style: PartStyle = {}) => {
       const { part, buf } = linePart(shared, tone, colour, rings, px, order, style);
       this.parts.push(part); this.bufs.push(buf); this.group.add(part.group);
-      if (head) this.headPartsList.push(part);
       return { part, buf };
     };
-    // the body, its pad, its screen and its cable are the head (they fade where a card covers them); the waves and the beam are not
     // The materials (app-06-plate.css .scan-probe): the body in the look's surface under a 1.6 px line in --text-2 (half inside the fill: `fat`), the tip --text-2 and the cable --text-3, no outline
     // on either, the screen and the waves in the exam's own colour, no outline. Not the look's ink.
     // (Flat, not cel-banded: banding is a black band on the dark looks (owner, 20 Nov 2026: "the fibroscan probe shading is too strong black"), and its body is one flat fill. It is lifted a little
     //  toward its line's colour, so it reads as the probe's own body and not as a hole in the figure.)
-    this.body = mk('poly', (_t, look) => bodyFill(look), 6, SCAN_BODY_PX, 2, true, { edge: { colour: ({ look }) => LOOKS[look].text2 }, fat: -SCAN_BODY_PX / 2, flat: true, spec: 0 }).buf;
-    this.pad = mk('steel', (_t, look) => LOOKS[look].text2, 3, 0.9, 3, true, { edge: 'none', flat: true, spec: 0 }).buf;
-    this.screen = mk('marker', () => fixed(this.organ), 2, 0.7, 4, true, { edge: 'none', flat: true, spec: 0 }).buf;
-    this.cable = mk('steel', (_t, look) => LOOKS[look].text3, 2, 0.8, 1, true, { edge: 'none', flat: true, spec: 0 }).buf;
+    this.body = mk('poly', (_t, look) => bodyFill(look), 6, SCAN_BODY_PX, 2, { edge: { colour: ({ look }) => LOOKS[look].text2 }, fat: -SCAN_BODY_PX / 2, flat: true, spec: 0 }).buf;
+    this.pad = mk('steel', (_t, look) => LOOKS[look].text2, 3, 0.9, 3, { edge: 'none', flat: true, spec: 0 }).buf;
+    this.screen = mk('marker', () => fixed(this.organ), 2, 0.7, 4, { edge: 'none', flat: true, spec: 0 }).buf;
+    this.cable = mk('steel', (_t, look) => LOOKS[look].text3, 2, 0.8, 1, { edge: 'none', flat: true, spec: 0 }).buf;
     // The waves are packets (app-06-plate.css .sp-rip, .sp-front: strokes in the exam's colour, never filled or outlined): the crest 2.2 px at .95, the ripples 1.4 px at .35, each arc see-through
     // at the packet's own opacity (fadeOf), so the organ and the vessels show through them.
     for (let i = 0; i < SCAN.N * WAVE_ARCS; i++) {
-      const { part, buf } = mk('marker', () => fixed(this.organ), ARC_RINGS, 0.6, 5, false, { edge: 'none', flat: true, fat: 0, spec: 0 });
+      const { part, buf } = mk('marker', () => fixed(this.organ), ARC_RINGS, 0.6, 5, { edge: 'none', flat: true, fat: 0, spec: 0 });
       this.waves.push({ buf, part, r: -1 });
     }
     const pos = new Float32Array((ARC_RINGS + 1) * 3), col = new Float32Array((ARC_RINGS + 1) * 4);
@@ -215,13 +215,13 @@ export class FibroProbe {
   }
 
   /** Steps the probe: eases in or out, moves to the other organ by easing out and in, and sends its waves. `box(organ)` is the organ's box in the figure (null while it is not built); `kpa` the stiffness it reads.
-   *  `env`: the screen (the scene's), for its turn, its head and its size. True while anything moves. */
+   *  `env`: the screen (the scene's), for its turn and its size. True while anything moves. */
   update(dtMs: number, nowMs: number, on: boolean, organ: FibroOrgan, box: (o: FibroOrgan) => Box3 | null, kpa: number | null, env: ScreenEnv | null = null, edge: OrganEdge | null = null): boolean {
     let want = on ? 1 : 0;
     if (on && this.placedOrgan && organ !== this.placedOrgan && this.shown > 0.001) want = 0;
     if (this.shown <= 0.001 && want === 1 && organ !== this.placedOrgan) {
       const b = box(organ);
-      if (b) { this.organ = organ; this.placedOrgan = organ; this.anchor(b, edge); this.turn = this.turnGoal = SCAN.TURN[organ] as number; this.deg = 45; this.headT.set(1); this.headGoal = 1; } else want = 0;
+      if (b) { this.organ = organ; this.placedOrgan = organ; this.anchor(b, edge); this.turn = this.turnGoal = SCAN.TURN[organ] as number; this.deg = 45; } else want = 0;
     }
     const prev = this.shown;
     this.opT.go(want, SCAN_FADE_MS, nowMs);
@@ -230,12 +230,10 @@ export class FibroProbe {
     const vis = this.shown > 0.002;
     let moving = this.shown !== prev || this.opT.running;
     if (this.shown !== prev) {
-      // (the probe's own fade, `shown`, is the alpha of every part that has no fade of its own; a part that does (the head's, a wave's) gets nothing here but its leave)
+      // (the probe's own fade, `shown`, is the alpha of every part that has no fade of its own; a wave, which has one, gets nothing here but its leave)
       for (const o of this.parts) {
         if (this.waves.some((w) => w.part === o)) { if (!vis) o.show(false); continue; }
-        const head = this.headPartsList.includes(o);
-        o.present();
-        if (!head || !vis) o.setAlpha(head ? 0 : this.shown);
+        o.present(); o.setAlpha(vis ? this.shown : 0);
       }
       this.beam.visible = vis; this.beamMat.opacity = this.shown;
     }
@@ -260,17 +258,13 @@ export class FibroProbe {
       const B = basisAt(env, this.place.tip, this.B);
       this.U = 1 / B.sc; towardCamera(B, this.nrm);
       const size = env.size();
-      // (a slide's cards turn it only while a slide is presenting; its head fades under any card)
+      // (a slide's cards turn it only while a slide is presenting; one it cannot clear stands over it, never hides it: docs/decisions.md, 22 Dec)
       const cards: readonly Box[] = env.cards();
       const deg = scanTilt(B.ox, B.oy, spleen, size.w, env.presenting?.() ? cards : []);
       this.deg = deg; this.turnGoal = scanTurnOf(deg, spleen);
       const df = ((this.turnGoal - this.turn + 540) % 360) - 180;
       if (Math.abs(df) > 0.05) { this.turn += df * (1 - Math.exp(-dt / TURN_TAU)); moving = true; } else this.turn = this.turnGoal;
-      // the head looks again four times a second
-      if (!(nowMs < this.headAt)) { this.headAt = nowMs + 250; this.headGoal = headCovered(B.ox, B.oy, this.turnGoal, cards) ? 0 : 1; }
-      this.headT.go(this.headGoal, HEAD_MS, nowMs);
-      if (this.headT.step(nowMs)) moving = true;
-      this.screenAt.x = B.ox; this.screenAt.y = B.oy; this.screenAt.turn = this.turn; this.screenAt.headOp = this.headOp;
+      this.screenAt.x = B.ox; this.screenAt.y = B.oy; this.screenAt.turn = this.turn;
       // (the display is drawn `lift` above the body's plane in shape(): under a tilted camera it stands off the tip's own spot on the screen, and the number printed on it must stand there too)
       const R = (SCAN.BODY as [number, number, number, number, number])[3] / 2, up = this.lifted.copy(this.place.tip).addScaledVector(this.nrm, R * 0.9 * this.U);
       const q = env.project(up, this.liftPt); this.screenAt.dx = q.x - B.ox; this.screenAt.dy = q.y - B.oy;
@@ -278,7 +272,6 @@ export class FibroProbe {
     const Bk = this.B, view = [Bk.a, Bk.b, Bk.c, Bk.d, Bk.pz * Bk.sc, Bk.qz * Bk.sc].map((v) => v.toFixed(3)).join('|');
     const key = `${this.U.toFixed(6)}|${this.turn.toFixed(2)}|${view}`;;
     if (key !== this.shapeKey) { this.shapeKey = key; this.shape(env); }
-    for (const o of this.headPartsList) { o.present(); o.setAlpha(this.shown * this.headOp); }
     // the tip's tap, once a second from the first frame the probe shows: only the pad moves, a little, along the probe's own axis (scanTick / scanStep; none with Reduce Motion)
     if (env?.reduceMotion?.()) { this.tapT0 = -1; }
     else {
@@ -296,9 +289,11 @@ export class FibroProbe {
     const gap = clamp(v * SCAN.EVERY * 0.4, 2, SCAN.GAP);
     this.waves.forEach((w, i) => {
       const pk = Math.floor(i / WAVE_ARCS), j = i % WAVE_ARCS, r = this.fronts[pk];
-      w.part.show(r != null);
-      if (r == null) return;
-      this.layArc(w, Math.max(1, r + (j - 1) * gap), this.shown * fadeOf(r / span) * WAVE_STROKE_A[j]!, env, WAVE_HALF_PX[j]!);
+      // (never eased while the probe stands: a ripple's ease is a hold that redrew the whole figure at the display's rate, so its birth fade is read off its radius)
+      w.part.present();
+      if (r == null) { w.part.setAlpha(0); return; }
+      const born = easeMove(Math.min(1, r / (v * DEVICE_FADE_MS / 1000)));
+      this.layArc(w, Math.max(1, r + (j - 1) * gap), this.shown * born * fadeOf(r / span) * WAVE_STROKE_A[j]!, env, WAVE_HALF_PX[j]!);
     });
     // (the tap and the shear waves go round for as long as the probe stands: a loop, never a rest; only what eased before them is a change a still picture waits for)
     this.loopOnly = !moving;

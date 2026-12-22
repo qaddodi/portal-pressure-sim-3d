@@ -41,3 +41,24 @@ test('a rounding laid from other inputs is not taken: the page lays its own', as
   assert.equal(m.bentStats.taken, 0); assert.equal(m.bentStats.laid, 1);
   assert.deepEqual(samples(m, 'hvpg'), samples(plain, 'hvpg'));
 });
+
+// Root cause, iPhone ?perf at cd45c423: the first frame under the splash took 355 ms because asking which route each catheter rides laid every route there, worker or not.
+test('the first frame lays no route: listing the catheters asks only which route each rides, and a catheter job waits for the worker', async () => {
+  const [{ ProcedureLayer }, r3, q] = await Promise.all([import('../src/scene/procedures/layer.ts'), import('../src/scene/procedures/route3d.ts'), import('../src/scene/prepare.ts')]);
+  const layer = Object.assign(Object.create(ProcedureLayer.prototype), { caths: new Map() }) as InstanceType<typeof ProcedureLayer>;
+  r3.awaitBent(ROUTE_KINDS);
+  const jobs = layer.prepareJobs();
+  assert.equal(r3.bentStats.laid, 0, 'listing the jobs laid a route');
+  const catheters = jobs.filter(([tag]) => tag.startsWith('catheter '));
+  assert.ok(catheters.length >= 8);
+  for (const [tag, run] of catheters) assert.equal(run(), 'later', tag);
+  assert.equal(r3.bentStats.laid, 0, 'a waiting job laid a route');
+  // (a waiting job goes behind the rest of the queue)
+  const ran: string[] = [];
+  let waits = true;
+  q.prepareAhead('waits', () => { ran.push('waits'); if (waits) { waits = false; return 'later'; } return false; });
+  q.prepareAhead('next', () => { ran.push('next'); });
+  while (q.prepareStep());
+  assert.deepEqual(ran, ['waits', 'next', 'waits']);
+  r3.awaitBent(null);
+});

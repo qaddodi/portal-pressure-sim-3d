@@ -1,5 +1,7 @@
 # B3: vessels, blood and lenses
 
+> **History, not a to-do list.** Batch notes; some names have since changed. The code is in `src/scene/vessels/`, `src/scene/lenses/` and `src/scene/blood/`.
+
 What the figure draws: every vessel by engine edge ID, the moving blood, twelve colour lenses with a key, and the Blood menu's figure options.
 
 | Folder | What it holds |

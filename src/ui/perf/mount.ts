@@ -42,6 +42,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   scene: { moving: cel.movingSystems, ambientOnly: cel.ambientOnly, frames: cel.moverFrames, updates: cel.moverUpdates },
   figure: figureLine(),
   organMap: cel.organMapStats,
+  organStill: cel.organStill.stats,
   stains: stainTimingLines(),
   cards: arrivalLines(),
   spans: spans(),

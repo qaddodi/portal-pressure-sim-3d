@@ -129,9 +129,11 @@ export const renderPart = scenePart<CelScene>()({
     cam.layers.mask = mask;
     inspectEnd?.();
   },
-  /** Whether nothing the organ pass draws can have changed since the frame before: the body at rest, the frame asked for by the scene's own motion alone, and only the flow marks moved. */
+  /** Whether nothing the organ pass draws can have changed since the frame before: the body at rest, asked by the scene's own motion alone, */
+  /** and only the flow marks or the FibroScan's waves moved (both are drawn over the organs, in the vessel pass). */
   organsStill(): boolean {
-    return this.figureView === 'body' && !this.inDive() && clock.figureSceneOnly && this.movingSystems.every((id) => id === 'flow');
+    return this.figureView === 'body' && !this.inDive() && clock.figureSceneOnly
+      && this.movingSystems.every((id) => id === 'flow' || (id === 'probes' && this.probes.loopOnly));
   },
   /** What the organ pass's picture depends on beside the scene's own state: the camera, the ground it is cleared to, and the organ map it samples. */
   organKey(cam: PerspectiveCamera): string {

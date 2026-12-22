@@ -31,8 +31,9 @@ export const framePart = scenePart<CelScene>()({
     if (this.moving) { needs = true; this.moverIds.push('change'); }
     this.moving = false;
     this.ambientOnly = needs && this.moverIds.every((id) => this.ambientIds.has(id));
-    // (the pace the clock may answer this frame's ambient ask at: the Lobule's and the Sinusoid's traffic is a steady 30 a second even on a phone, where the flow marks go at 15; 0 is the clock's own)
-    this.ambientFps = this.ambientOnly && this.ambientIds.has('micro') ? MICRO_AMBIENT_FPS : 0;
+    // (the pace of this frame's ambient ask: the Lobule's and Sinusoid's traffic and the FibroScan's waves are 30 a second
+    //  even on a phone, where the flow marks go at 15; 0 is the clock's own)
+    this.ambientFps = this.ambientOnly && (this.ambientIds.has('micro') || this.ambientIds.has('probes')) ? MICRO_AMBIENT_FPS : 0;
     this.moverUpdates++;
     for (const id of this.moverIds) this.moverFrames[id] = (this.moverFrames[id] ?? 0) + 1;
     return needs;
@@ -169,8 +170,13 @@ export const framePart = scenePart<CelScene>()({
         if (diseaseMoving && this.disease.ambientOnly) c.ambient.add('disease');   // (the pool's ripple going round: ambient)
         return diseaseMoving;
       } },
-      // (the probes' tracks time their eases on the one stall rule's time line: a stalled frame pauses them, 19 Dec review A-1)
-      { id: 'probes', step: ({ now }) => this.probes.update(clock.motionAt(now), this.circuit.t > 0.02, this.procs.glueDrive) },
+      // (the probes' tracks time their eases on the one stall rule's time line: a stalled frame pauses them, 19 Dec review A-1.
+      //  The FibroScan's tap and waves, going round for ever, are ambient: at the micro pace, the organs' picture kept under them)
+      { id: 'probes', step: (c) => {
+        const probesMoving = this.probes.update(clock.motionAt(c.now), this.circuit.t > 0.02, this.procs.glueDrive);
+        if (probesMoving && this.probes.loopOnly) c.ambient.add('probes');
+        return probesMoving;
+      } },
     ];
   },
   /** The snapshot tool's finish for the flow marks' own easing (debug/snapshot): the next frame takes the streams and the chain to where they are going. A paused figure's flow is otherwise
