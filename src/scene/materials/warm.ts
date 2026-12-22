@@ -8,7 +8,7 @@ import { clock } from '../../clock/frame.ts';
 import {
   AddEquation, CustomBlending, DataTexture, Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter,
   Mesh, MeshBasicMaterial, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RGBAFormat, Scene,
-  SrcAlphaFactor, UnsignedByteType, ZeroFactor,
+  SrcAlphaFactor, UnsignedByteType, ZeroFactor, WebGLRenderTarget,
 } from 'three';
 import type { BufferGeometry, Camera, CompressedTextureMipmap, Material, Object3D, ShaderMaterial, Texture } from 'three';
 import type { MipLevel } from '../lobule/mip-chain.ts';
@@ -366,6 +366,59 @@ export class PipelineWarmer {
     t?.depthTexture?.dispose(); t?.dispose?.();
   }
 }
+
+// (a view's first dive sent its buffers and pictures and built its pipelines in the dive's own frames: Mohammad, 22 Dec, "the screen goes black until it loads")
+/** Every mesh, line and point set under `root`, shown or not, drawn once as it is (instanced too) into a 1 x 1 target of the figure's kind, one a step: on the chip before a frame asks. */
+export class DrawAhead {
+  private readonly queue: Mesh[] = [];
+  private readonly gl: UploadRenderer;
+  private readonly camera: Camera;
+  private readonly target: { dispose?: () => void } | null;
+  /** What the last step drew, for ?perf's slow background steps. */
+  what = '';
+  private readonly chip: FenceGl | undefined;
+  private fence: WebGLSync | null = null;
+  private since = 0;
+  constructor(gl: UploadRenderer, camera: Camera, target: { dispose?: () => void } | null, root: Object3D, chip?: FenceGl) {
+    this.gl = gl; this.camera = camera; this.target = target; this.chip = chip;
+    root.traverse((o) => {
+      const m = o as Mesh & { isLine?: boolean; isPoints?: boolean };
+      if ((m.isMesh || m.isLine || m.isPoints) && (m.geometry?.getAttribute('position')?.count ?? 0) > 0) this.queue.push(m);
+    });
+  }
+  /** Draws one; false when all are drawn. */
+  step(): boolean {
+    if (this.fence) {
+      // (one unfinished draw at a time, as oneOnTheChip; by the clock, not by asks, since a slice asks in a tight loop; a lost context is let go)
+      if (this.chip!.getSyncParameter(this.fence, this.chip!.SYNC_STATUS) !== this.chip!.SIGNALED && clock.now() - this.since < 1000) return true;
+      this.chip!.deleteSync(this.fence); this.fence = null;
+    }
+    const m = this.queue.shift() as (Mesh & { isInstancedMesh?: boolean; count?: number }) | undefined;
+    if (m) {
+      this.what = `${(m.material as Material).name || m.name || (m.material as Material).type}`;
+      const { visible, frustumCulled, count } = m, layers = this.camera.layers.mask, prev = this.gl.getRenderTarget();
+      // (an instanced mesh with nothing in it yet draws nothing and builds nothing)
+      if (m.isInstancedMesh && !count) m.count = 1;
+      m.visible = true; m.frustumCulled = false; this.camera.layers.enableAll();
+      this.gl.setRenderTarget(this.target);
+      try { this.gl.render(m as unknown as Scene, this.camera); }   // lint-ok unsafe-cast: three renders any object as it does a scene
+      catch { /* a draw the driver refuses is left to its own first frame */ }
+      finally {
+        this.gl.setRenderTarget(prev); this.camera.layers.mask = layers;
+        m.visible = visible; m.frustumCulled = frustumCulled; if (m.isInstancedMesh) m.count = count;
+      }
+    }
+    if (this.queue.length) {
+      if (m && this.chip?.fenceSync) { this.fence = this.chip.fenceSync(this.chip.SYNC_GPU_COMMANDS_COMPLETE, 0); this.chip.flush(); this.since = clock.now(); }
+      return true;
+    }
+    this.target?.dispose?.();
+    return false;
+  }
+}
+/** `DrawAhead` for the figure's own target kind (`post`: the post pass's target now, null where the figure draws straight to the canvas). */
+export const drawAheadFor = (gl: UploadRenderer, camera: Camera, post: { samples: number } | null, chip?: FenceGl) => (root: Object3D): DrawAhead =>
+  new DrawAhead(gl, camera, new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post?.samples ?? 0 }), root, chip);
 
 /** The part of a WebGL2 context the chip pacing reads. */
 export type FenceGl = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'flush' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'SYNC_STATUS' | 'SIGNALED'>;
