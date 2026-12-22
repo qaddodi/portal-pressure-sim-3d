@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // The blocking pre-push gate (13 Dec, review recs.md cause B). Local only: no GitHub workflow, no Actions minutes. Aim: under 5 minutes on 4 cores, and it always ends, always says where it is.
-//   npm run pre-push              the typecheck, the lint, the tests that import what you changed, the sweeps for what the change can affect, and the fast tree-wide checks
+//   npm run pre-push              the typecheck, the lint, the tests that import what you changed, the sweeps for what the change can affect, the fast tree-wide checks, the speed guard
 //   npm run pre-push -- --deep    also the tests that reach a change through many files, past the time budget
 //   npm run pre-push -- --bake    bake the chart data first when it is stale (about 8 minutes cold; the shared cache, scripts/bake-cache.mjs, usually makes it seconds)
 //   npm run pre-push -- --all     also the whole suite (slow: not in a thread)
@@ -247,8 +247,10 @@ try {
 } catch { /* the memory of timings is a convenience: a folder that cannot be written is no failure */ }
 const checkResults = await checks;
 const [typecheckOk, lintOk] = checkResults;   // (undefined on a shard that runs neither)
-const checksOk = checkResults.every(Boolean);
 const total_s = secs();
+// The speed guard (docs/speed-guard.md) runs last, so nothing else is timing beside it, under its own limit and not the tests' cap; on the server it is shard 1's.
+if (!shard || shard.index === 1) { clearTimeout(cap); checkNames.push('speed'); checkResults.push(await step('speed guard', ['scripts/speed-guard.mjs', '--base', fork], { limit: 900 })); }
+const checksOk = checkResults.every(Boolean);
 // What this run checked and did not, for whoever releases it (scripts/gate-manifest.mjs, judged by scripts/release-gate.mjs). Written whether the run passed or not; a failed one says so.
 const notRun = { chartData: notRunCharts, budget: [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late], slow: fit.left.filter((l) => l.why === 'slow').map((l) => l.file), deeper: plan.left, sweepsSlow: swept.slow, treeWideSlow: wide.left.map((f) => f.replace(/^tests\//, '')) };
 const partial = Object.values(notRun).some((l) => l.length);
@@ -276,7 +278,7 @@ const result = gateResult({
 if (result.partial) console.error(`\n${partialBanner(result)}\n`);
 if (value('--json', '')) writeFileSync(value('--json', ''), `${JSON.stringify(took ? { ...result, shard: took } : result, null, 1)}\n`);
 if (!checksOk || failed.length || (flag('--strict') && result.partial)) {
-  console.error(`pre-push: FAILED${failed.length ? `: ${failed.join(', ')}` : ''}${checksOk ? '' : ' (the typecheck or the lint, above)'}${flag('--strict') && result.partial ? ' (--strict: PARTIAL is a failure)' : ''}. Fix it and push again. Never push past the gate: a red that is not yours and cannot be fixed now goes in tests/quarantine.json with an owner and an expiry, so it is named, owned and ends.`);
+  console.error(`pre-push: FAILED${failed.length ? `: ${failed.join(', ')}` : ''}${checksOk ? '' : ' (the typecheck, the lint or the speed guard, above)'}${flag('--strict') && result.partial ? ' (--strict: PARTIAL is a failure)' : ''}. Fix it and push again. Never push past the gate: a red that is not yours and cannot be fixed now goes in tests/quarantine.json with an owner and an expiry, so it is named, owned and ends.`);
   process.exit(1);
 }
 say(`pre-push: ok${partial ? ` (PARTIAL: ${Object.values(notRun).reduce((n, l) => n + l.length, 0)} test file(s) not run, named above${notRunCharts.length ? `; ${notRunCharts.length} of them read stale chart data` : ''})` : ''}`);
