@@ -153,7 +153,7 @@ test('drawing a view ahead draws every mesh under it once, hidden and instanced 
     render: (o: Object3D) => { drawn.push({ o, visible: o.visible, count: (o as InstancedMesh).count, into: current }); } };
   const job = new DrawAhead(gl, cam, null, root);
   assert.equal(job.step(), true); assert.equal(job.step(), false, 'the empty geometry has nothing to send');
-  assert.deepEqual(drawn.map((d) => [d.o === hidden, d.visible, d.count, d.into]), [[true, true, 1, null], [false, true, 1, null]]);
+  assert.deepEqual(drawn.map((d) => [Object.getPrototypeOf(d.o) === hidden, d.visible, d.count, d.into]), [[true, true, 1, null], [false, true, 1, null]]);
   assert.equal(hidden.visible, false); assert.equal(many.count, 0); assert.equal(current, 'canvas'); assert.equal(cam.layers.mask, mask);
 });
 

@@ -396,17 +396,15 @@ export class DrawAhead {
     const m = this.queue.shift() as (Mesh & { isInstancedMesh?: boolean; count?: number }) | undefined;
     if (m) {
       this.what = `${(m.material as Material).name || m.name || (m.material as Material).type}`;
-      const { visible, frustumCulled, count } = m, layers = this.camera.layers.mask, prev = this.gl.getRenderTarget();
-      // (an instanced mesh with nothing in it yet draws nothing and builds nothing)
-      if (m.isInstancedMesh && !count) m.count = 1;
-      m.visible = true; m.frustumCulled = false; this.camera.layers.enableAll();
+      const layers = this.camera.layers.mask, prev = this.gl.getRenderTarget();
+      // (a view of the mesh, shown, never culled and alone, so the mesh is not touched; an instanced one with nothing in it yet is given one, or it builds nothing)
+      const shown = Object.create(m, { visible: { value: true }, frustumCulled: { value: false }, children: { value: [] },
+        ...(m.isInstancedMesh && !m.count ? { count: { value: 1 } } : {}) }) as Scene;
+      this.camera.layers.enableAll();
       this.gl.setRenderTarget(this.target);
-      try { this.gl.render(m as unknown as Scene, this.camera); }   // lint-ok unsafe-cast: three renders any object as it does a scene
+      try { this.gl.render(shown, this.camera); }
       catch { /* a draw the driver refuses is left to its own first frame */ }
-      finally {
-        this.gl.setRenderTarget(prev); this.camera.layers.mask = layers;
-        m.visible = visible; m.frustumCulled = frustumCulled; if (m.isInstancedMesh) m.count = count;
-      }
+      finally { this.gl.setRenderTarget(prev); this.camera.layers.mask = layers; }
     }
     if (this.queue.length) {
       if (m && this.chip?.fenceSync) { this.fence = this.chip.fenceSync(this.chip.SYNC_GPU_COMMANDS_COMPLETE, 0); this.chip.flush(); this.since = clock.now(); }
