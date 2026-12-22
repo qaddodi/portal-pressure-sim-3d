@@ -1,3 +1,22 @@
 {
- "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke."
+ "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/frame-cost-walk.test.ts": {
+  "owner": "Thread \"Fix the set-aside app tests\"",
+  "why": "Set aside 20 Dec for 'scene micro' and 'scene camera' frames over their node ceilings; both are cured (the camera's 6 ms floor, 7cb9f323; the Sinusoid's cheaper builds, 05fe5c79). 22 Dec: ceilings are held at the machine's measured speed (owner's ruling, speedFactor) and the walk passed 8 of 8 on a 4-core cloud container, so the entry was taken out (2e3b8efa). On the server gate's runner it then failed 2 of 3 runs: 'scene probes' while the TIPS procedure opens, 8.6 ms of 7.3 at speed 1.04 and 10.2 of 9.2 at speed 1.32 (once 'scene shapes' 17.6 of 16.5 too): the first run of the endoscope's layout costs more there than the measured speed accounts for. Back with its date, which is not moved.",
+  "since": "2026-12-20",
+  "expires": "2026-12-27",
+  "tests": [
+   {
+    "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling",
+    "expect": "over its ceiling"
+   },
+   {
+    "name": "every frame of the walk (background not run) holds every part to its budget or its measured ceiling",
+    "expect": "over its ceiling"
+   },
+   {
+    "name": "(file)"
+   }
+  ]
+ }
 }
