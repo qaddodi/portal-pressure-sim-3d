@@ -13,6 +13,7 @@ import { mapSide } from '../organ-veil/organ-map.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
 import { drawUnresolved, resolveNow } from '../post-aa.ts';
+import { cullView } from '../micro3d/view-cull.ts';
 import { bandStrength } from '../post-dof.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
@@ -38,6 +39,8 @@ export const renderPart = scenePart<CelScene>()({
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
     // the scene's matrices once, here: the mask passes draw from the layer lists (compositor.ts), which never update them, and the bounds below read them
     this.scene.updateMatrixWorld();
+    // (the Sinusoid draws only what is on screen: micro3d/view-cull.ts; whole while a dive moves it)
+    if (this.micro) cullView(this.micro.sinus.group, this.sinus.diveShareNow == null ? cam : null);
     this.disease.organs.setDetail(cam, this.shared.res.value.y * dpr);   // (which level of each organ that has two this frame draws: organs/lod.ts)
     // every displaced mesh's bounding sphere for this frame, and culling off where the Circuit has the vertices on the map (bounds.ts)
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
