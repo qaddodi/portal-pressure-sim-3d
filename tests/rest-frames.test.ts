@@ -8,6 +8,7 @@ import { bodyTargets } from '../src/scene/disease/targets.ts';
 import { fixedSource } from '../src/scene/model-source.ts';
 import { presetState } from './b4-presets.ts';
 import { perfReport } from '../src/ui/perf/report.ts';
+import { liverLaying } from '../src/shared/figure-pending.ts';
 
 async function sceneOf(running: boolean) {
   const p = await presetState('cirr-decomp');
@@ -21,7 +22,10 @@ async function sceneOf(running: boolean) {
 }
 /** Runs 60 fps frames for `sec` page seconds; returns how many asked for another, how many of those were ambient only, and the systems named in the last 5 s. */
 function run(s: CelScene, sec: number) {
+  // (the scarred liver is laid a few ms of real time a frame: a loaded runner needs more frames than a fast one, so it is laid before rest is judged)
   let now = 1000, asked = 0, ambient = 0; const named = new Set<string>();
+  for (let i = 0; i < 20_000 && (i === 0 || liverLaying()); i++) s.update(now += 0.001);
+  assert.equal(liverLaying(), false, 'the liver is laid');
   for (let i = 0; i < sec * 60; i++) {
     now += 1000 / 60;
     const m = s.update(now);
