@@ -9,8 +9,10 @@ test `tests/remote-lecture.test.ts`.
 - **Big screen:** with a phone in, the bar's buttons leave the screen and the glass keeps only the colour key. The bar comes back if the phone is silent for 8 s.
 - **Phone (layout B, dark):** "4 of 18 · On time" and the talk clock; the big screen's picture with "Hold to point"; the line to say; "Ask" when a question is asked aloud;
   "Next" and the next title; Slides and Black screen; Back and a wide Next ("Finish" at the end).
-- **Hold to point:** a finger held on the picture (150 ms, or moved) puts the talk's spotlight at that place on the big screen; lifting puts it away. A held point that goes
+- **Hold to point:** a finger held on the picture (220 ms, or moved) puts the talk's spotlight at that place on the big screen; lifting puts it away. A held point that goes
   silent for 2 s is let go.
+- **Tap to enlarge** (22 Dec, "like click on the card and make it bigger on the screen"): a finger let go at once enlarges the card under it, as the talk's card zoom does, a
+  case or a check card too; the next tap anywhere on the picture puts it back. A card already too large to grow by a fifth stays as it is.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
 
 ## How they connect

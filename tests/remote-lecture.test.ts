@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, noticeOf, PIECE, PROTOCOL,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL,
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
+import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
 import { withoutAddresses } from '../scripts/library-addresses.mjs';
 import { strayAddresses } from '../scripts/dist-addresses.mjs';
 
@@ -88,4 +89,44 @@ test('the phone never waits under "connecting" for good: a talk that ended, or a
   assert.equal(noticeOf(true, 'connecting', false, false), 'connecting');
   assert.equal(noticeOf(true, 'failed', true, false), null, 'a talk already on the phone stays on it');
   assert.equal(noticeOf(false, 'connecting', false, false), 'code');
+});
+
+/** A finger on the picture, with the hold's wait run by hand. */
+function finger() {
+  const said: string[] = [];
+  let due: (() => void) | null = null;
+  const timers: Timers = { afterReal: (run) => { due = run; return 1 as never; }, every: () => 2 as never, cancel: () => {} };
+  const press = createPress({ point: (x, y) => said.push(`point ${x},${y}`), lift: () => said.push('lift'), tap: (x, y) => said.push(`tap ${x},${y}`) }, timers);
+  return { press, said, held: () => due!() };
+}
+
+test('a held finger points whatever number the phone gives it (iPhone Safari gives large negative ones)', () => {
+  for (const pointerId of [1, 0, -972113959]) {
+    const f = finger();
+    assert.equal(f.press.down({ pointerId, clientX: 10, clientY: 20 }), true);
+    assert.equal(f.press.down({ pointerId: pointerId + 1, clientX: 0, clientY: 0 }), false, 'a second finger is not followed');
+    f.held();
+    f.press.move({ pointerId, clientX: 30, clientY: 40 });
+    f.press.up({ pointerId, clientX: 30, clientY: 40 });
+    assert.deepEqual(f.said, ['point 10,20', 'point 30,40', 'lift'], String(pointerId));
+  }
+});
+
+test('a finger let go at once is a tap; one that slid, or that the system took away, is not', () => {
+  const f = finger(), at = { pointerId: -5, clientX: 10, clientY: 20 };
+  f.press.down(at); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['tap 10,20']);
+  f.press.down(at); f.press.move({ ...at, clientX: 40 }); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['point 40,20', 'lift']);
+  f.press.down(at); f.press.cancel(); f.press.up(at);
+  assert.deepEqual(f.said, []);
+  assert.deepEqual(phoneMsg({ t: 'tap', x: 0.5, y: 0.25 }), { t: 'tap', x: 0.5, y: 0.25 });
+  assert.equal(phoneMsg({ t: 'tap', x: 2, y: 0 }), null);
+});
+
+test('a finger is measured on the picture, not on the bars a wider screen leaves above and below it', () => {
+  const frame = { left: 16, top: 100, width: 370, height: 231 }, box = containBox(frame, 1512 / 850);
+  assert.ok(Math.abs(box.width - 370) < 1 && Math.abs(box.height - 208) < 1 && Math.abs(box.top - 111.5) < 1, JSON.stringify(box));
+  assert.equal(picturePoint(box, 201, box.top + box.height).y, 1, 'the picture\'s lower edge is the screen\'s');
+  assert.deepEqual(containBox(frame, 0), frame, 'no picture size yet: the frame');
 });

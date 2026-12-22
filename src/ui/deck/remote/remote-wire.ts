@@ -48,13 +48,14 @@ export async function helloFrom(c: Code, side: Hello['side'], proof: unknown, fp
   return ok ? (h as Hello) : null;
 }
 
-/** What a phone may ask of the talk. `pt` is a point on the Mac's window, 0 to 1 each way; `lift` puts the spotlight away. `n` numbers the hold: a place from a lifted one is late. */
+/** What a phone may ask of the talk. `pt` is a point on the computer's window, 0 to 1 each way; `lift` puts it away; `tap` enlarges the card there.
+ *  `n` numbers the hold: a place from a lifted one is late. */
 export type PhoneMsg =
   | { t: 'hello'; proof: string }
   | { t: 'next' | 'prev' | 'black' | 'ping' }
   | { t: 'go'; i: number }
   | { t: 'pt'; x: number; y: number; n: number }
-  | { t: 'lift'; n: number };
+  | { t: 'lift'; n: number } | { t: 'tap'; x: number; y: number };
 
 const str = (v: unknown): v is string => typeof v === 'string';
 const int = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
@@ -67,6 +68,7 @@ export function phoneMsg(m: unknown): PhoneMsg | null {
   if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
   if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
   if (o.t === 'lift') return int(o.n) ? { t: 'lift', n: o.n } : null;
+  if (o.t === 'tap') return unit(o.x) && unit(o.y) ? { t: 'tap', x: o.x, y: o.y } : null;
   return null;
 }
 
@@ -134,4 +136,11 @@ export function noticeOf(coded: boolean, state: string, talk: boolean, ended: bo
   if (ended) return 'ended';
   if (talk) return null;
   return state === 'failed' || state === 'lost' ? 'failed' : 'connecting';
+}
+
+/** Where the picture itself stands in its frame (object-fit: contain), so a finger is measured on the picture, not on the bars a wider or taller screen leaves. */
+export function containBox(frame: { left: number; top: number; width: number; height: number }, ratio: number): { left: number; top: number; width: number; height: number } {
+  if (!(ratio > 0) || !(frame.width > 0) || !(frame.height > 0)) return frame;
+  const width = Math.min(frame.width, frame.height * ratio), height = width / ratio;
+  return { left: frame.left + (frame.width - width) / 2, top: frame.top + (frame.height - height) / 2, width, height };
 }

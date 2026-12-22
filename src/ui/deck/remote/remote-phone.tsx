@@ -1,10 +1,10 @@
 // The iPhone's page of the talk remote (?remote#<code>; docs/approved/lecture-remote.md, his pick of layout B): the big screen's picture with hold to point on it, the line to say,
 // the next title, the slide list, black screen, Back and Next. A plain page: no engine and no GL. The Mac sends the words and the picture; this draws them.
-import { useEffect, useRef, useState, type PointerEvent as Pressed } from 'react';
+import { useEffect, useMemo, useRef, useState, type PointerEvent as Pressed } from 'react';
 import { createRoot } from 'react-dom/client';
 import { create } from 'zustand';
 import './remote-phone.css';
-import { clock, type TimerId } from '../../../clock/frame.ts';
+import { clock } from '../../../clock/frame.ts';
 import { fontsReady } from '../../../boot/fonts.ts';
 import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
 import { useSettings } from '../../../state/settings.ts';
@@ -16,11 +16,10 @@ import { capturePointer } from '../../../shared/gesture.ts';
 import { keepAwake } from '../kit/wake-lock.js';
 import { paceOf, mmss } from '../talk-clock.ts';
 import { jumpGroups } from '../presenter-views.ts';
-import { codeOf, joiner, picturePoint, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { codeOf, joiner, picturePoint, containBox, noticeOf, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { createPress } from './remote-press.ts';
 import { phoneLink, type LinkState, type PhoneLink } from './remote-phone-link.ts';
 
-/** A still finger lights the spotlight after this; a finger that moves this far lights it at once. */
-const HOLD_MS = 150, SLIDE_PX = 8, REPEAT_MS = 500;
 
 interface Shown {
   state: LinkState; talk: TalkState | null; at: number; ended: boolean;
@@ -47,60 +46,43 @@ export function take(m: MacMsg): void {
   }
 }
 
-/** The big screen's picture. A finger held on it points: the Mac's spotlight goes where the finger is. */
+/** The big screen's picture. A finger held on it points: the computer's spotlight goes where the finger is. A tap makes the card there bigger, and the next puts it back. */
 function Picture({ link, black }: { link: PhoneLink; black: boolean }) {
   const pics = useShown((s) => s.pics);
   const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null);
-  const press = useRef({ id: -1, n: 0, on: false, x: 0, y: 0, x0: 0, y0: 0, wait: null as TimerId | null, repeat: null as TimerId | null });
-  const place = () => {
-    const p = press.current, el = frame.current;
-    if (!el) return;
-    const box = readBox(el), at = picturePoint(box, p.x, p.y);
-    link.fast({ t: 'pt', ...at, n: p.n });
-    if (ring.current) ring.current.style.transform = `translate(${at.x * box.width}px, ${at.y * box.height}px)`;
-  };
-  const start = () => {
-    const p = press.current;
-    if (p.on || p.id < 0) return;
-    clock.cancel(p.wait);
-    p.on = true; p.n += 1;
-    place();
-    // (a finger held still sends nothing of itself, and the Mac lets go of a silent point)
-    p.repeat = clock.every(place, REPEAT_MS, 'remote-point');
-    if (ring.current) ring.current.style.opacity = '1';
-  };
-  const stop = () => {
-    const p = press.current;
-    clock.cancel(p.wait); clock.cancel(p.repeat);
-    if (p.on) link.send({ t: 'lift', n: p.n });
-    p.on = false; p.id = -1;
-    if (ring.current) ring.current.style.opacity = '0';
-  };
-  useEffect(() => stop, []);
-  useEffect(() => { if (black) stop(); }, [black]);
+  const press = useMemo(() => {
+    const on = (x: number, y: number) => {
+      const outer = readBox(frame.current!), img = frame.current!.querySelector<HTMLImageElement>('img:last-of-type');
+      const box = containBox(outer, img ? img.naturalWidth / img.naturalHeight : 0);
+      return { outer, box, at: picturePoint(box, x, y) };
+    };
+    return createPress({
+      point: (x, y, n) => {
+        if (!frame.current || !ring.current) return;
+        const { outer, box, at } = on(x, y);
+        link.fast({ t: 'pt', ...at, n });
+        ring.current.style.transform = `translate(${box.left - outer.left + at.x * box.width}px, ${box.top - outer.top + at.y * box.height}px)`;
+        ring.current.style.opacity = '1';
+      },
+      lift: (n) => { link.send({ t: 'lift', n }); if (ring.current) ring.current.style.opacity = '0'; },
+      tap: (x, y) => { if (frame.current) link.send({ t: 'tap', ...on(x, y).at }); },
+    }, clock);
+  }, [link]);
+  useEffect(() => press.cancel, [press]);
+  useEffect(() => { if (black) press.cancel(); }, [black, press]);
   const down = (e: Pressed<HTMLDivElement>) => {
-    const p = press.current;
-    if (black || p.id >= 0 || !pics.length) return;
-    capturePointer(e.currentTarget, e.pointerId);
-    p.id = e.pointerId; p.x = p.x0 = e.clientX; p.y = p.y0 = e.clientY;
-    p.wait = clock.afterReal(start, HOLD_MS, 'remote-point');
+    if (black || !pics.length) return;
+    if (press.down(e)) capturePointer(e.currentTarget, e.pointerId);
   };
-  const move = (e: Pressed) => {
-    const p = press.current;
-    if (e.pointerId !== p.id) return;
-    p.x = e.clientX; p.y = e.clientY;
-    if (p.on) place();
-    else if (Math.hypot(p.x - p.x0, p.y - p.y0) > SLIDE_PX) start();
-  };
-  const up = (e: Pressed) => { if (e.pointerId === press.current.id) stop(); };
   return (
     <figure className="rm-picture">
-      <div ref={frame} className="rm-frame" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
+      <div ref={frame} className="rm-frame" onPointerDown={down} onPointerMove={(e) => press.move(e)} onPointerUp={(e) => press.up(e)}
+        onPointerCancel={press.cancel} onContextMenu={(e) => e.preventDefault()}>
         {pics.map((p) => <img key={p.id} src={p.src} alt="The big screen" draggable={false} />)}
         <Fade on={black} as="p" className="rm-black">The room sees a black screen</Fade>
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
-      <figcaption>Hold to point</figcaption>
+      <figcaption>Hold to point. Tap a card to enlarge it.</figcaption>
     </figure>
   );
 }
