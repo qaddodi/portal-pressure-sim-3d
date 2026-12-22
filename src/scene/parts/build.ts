@@ -167,7 +167,8 @@ export const buildPart = scenePart<CelScene>()({
     this.objects.push(...this.catheter.objects); this.leaving.push(...this.catheter.objects); for (const o of this.catheter.objects) this.leavingSet.add(o);
     yield;
     this.buildWhat = 'circuit';
-    this.tubes = new CircuitTubes(this.shared, this.lens.shared, this.blood.shared, this.circuit.shared);
+    this.tubes = new CircuitTubes(this.shared, this.lens.shared, this.blood.shared, this.circuit.shared, false);
+    yield* this.tubes.buildSteps();
     this.body.add(this.tubes.group);
     this.resistors = new ResistorLayer(this.shared.res);
     this.mapLayer.group.add(this.resistors.group);
