@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { apartWords, wordBox, APART_LINES } from '../src/ui/charts/words-apart.ts';
 import type { Shape, TextShape } from '../src/ui/charts/scene.ts';
-import { offStrokes, struck, strokesOf } from '../src/ui/charts/words-off-strokes.ts';
+import { offStrokes, struck, strokesOf, WORD_SPACE } from '../src/ui/charts/words-off-strokes.ts';
 
 const word = (s: string, x: number, y: number, extra: Partial<TextShape> = {}): TextShape => ({ k: 'text', s, x, y, size: 12, weight: 700, color: [0, 0, 0, 1], ...extra });
 const overlapping = (a: TextShape, b: TextShape): boolean => {
@@ -87,4 +87,19 @@ test('a threshold name in a gap too small for it keeps to its own line, never ov
   assert.ok(!struck(out, wordBox(out)!, strokesOf([up, low]), true), 'clear of both');
   const edge = word('10', 20, 55, { size: 13.6 });
   assert.ok(struck(edge, wordBox(edge)!, strokesOf([low]), false), 'a long rule that starts inside the word strikes it');
+});
+
+test('a word is kept off a data line\'s whole stroke, stays on its side of it, and is never set against a number so the two read as one', () => {
+  const line = (y: number) => ({ k: 'path', pts: [116, y, 141, y, 167, y], pen: { color: [1, 0, 0, 1], w: 2.25 } }) as const;
+  // (prehepatic's "clot": a gridline pushed it down, its foot onto the WHVP line's stroke, in a band under 18 px tall)
+  const grid = { k: 'line', x1: 53, y1: 134.18, x2: 310, y2: 134.18, pen: { color: [0, 0, 0, 0.2], w: 1 } } as const;
+  const up = line(130.06), low = line(147.76), clot = word('clot', 141.2, 143.4, { size: 13.6, weight: 600, anchor: 'middle' });
+  const out = offStrokes([grid, up, low, clot], 420, 329)[3] as TextShape, box = wordBox(out)!;
+  assert.ok(box.y0 >= 130.06 + 1.1 && box.y1 <= 147.76 - 1.1, `off both strokes, inside its own band: ${box.y0} to ${box.y1}`);
+  // (Next bleed: the dot's name "4" stepped right, up to "4.6 mm", and printed "44.6 mm")
+  const dot = { k: 'circle', cx: 93, cy: 58, r: 6, fill: [0, 0, 0, 1] } as const, four = word('4', 96, 60), value = word('4.6 mm', 112, 60);
+  const moved = offStrokes([dot, four, value], 300, 120)[1] as TextShape, a = wordBox(moved)!, b = wordBox(value)!;
+  assert.ok(!struck(moved, a, strokesOf([dot]), false), 'clear of its dot');
+  const sameLine = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0) > 6;
+  assert.ok(!sameLine || Math.max(b.x0 - a.x1, a.x0 - b.x1) >= WORD_SPACE * 12, 'a space or a line away from the number');
 });
