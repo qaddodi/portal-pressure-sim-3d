@@ -42,6 +42,11 @@ export const vesselsPart = scenePart<CelScene>()({
     const drawn = (id: string): number => (this.feeders.has(id) ? this.feeders.liveOf(id) : this.presence.solidAmountOf(id));
     for (const o of this.byEdge.values()) if ((o as VesselObject).setTiesDrawn(drawn)) this.moving = true;
   },
+  /** The body draws its own share of each tube's rings; from the first of the change to the Circuit, every ring (vessels/body-rings.ts). */
+  syncRings(): void {
+    const body = this.circuit.shared.circT.value === 0;
+    for (const o of this.byEdge.values()) (o as VesselObject).drawRings(body);
+  },
   /** Whether a vein `shunt` divides is divided now (a drawn shunt, and not a side-to-side portocaval): the junction skin of that state is the one without the vein's cut end (skin/plain.ts
    *  `leave`). One shunt may divide two veins
    *  (the Warren shunt: the splenic vein and the coronary vein), each cut by the same drawing. */

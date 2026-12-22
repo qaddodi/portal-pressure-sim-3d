@@ -66,6 +66,7 @@ export const framePart = scenePart<CelScene>()({
         this.fadeBody();
         // (the camera's own move, not the gentle tilt still easing or a hand on the figure: the view left behind goes the moment the move lands)
         if (this.hideLeftBehind && !this.rig.isMoving && !this.circuit.moving && !this.heldDive) this.settleViews();   // (a dive waiting for its parts has not landed: the body stays the view until it has flown)
+        this.syncRings();
         this.highlight.setGlowShown(glowGate(this.circuit.t));   // (it eases away over the change's first 15 %, never snaps at the switch)
         return circMoving;
       } },
