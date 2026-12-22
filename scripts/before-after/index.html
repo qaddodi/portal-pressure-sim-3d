@@ -32,7 +32,7 @@
   .pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .18s; }
   .pic img.off { opacity: 0; }
   .pic i { position: absolute; border: 2px solid var(--mark); border-radius: 10px; pointer-events: none; opacity: 0; transition: opacity .2s; }
-  body.outline .pic i { opacity: .95; }
+  body.outline .pic i, .pic.marked i { opacity: .95; }
   .none { position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center; color: var(--soft); }
   .said { margin: 0; width: 100%; max-width: 34em; font-size: 13px; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
   .said.all { display: block; max-height: 30dvh; overflow-y: auto; }
@@ -50,10 +50,12 @@
   <div class="seg" id="sets"><button data-set="updates" aria-pressed="true">Latest pushes</button><button data-set="main" aria-pressed="false">Against the live app</button></div>
   <p class="note" id="about">Loading</p>
   <div class="row">
-    <select id="jump" aria-label="Go to a slide"></select>
-    <label class="check"><input type="checkbox" id="words"> Words only</label>
-    <label class="check"><input type="checkbox" id="outline"> Outline</label>
+    <select id="kind" aria-label="Which changes">
+      <option value="look">Needs a look</option><option value="words">Wording</option><option value="numbers">Numbers</option><option value="all">Every slide</option>
+    </select>
+        <label class="check"><input type="checkbox" id="outline"> Outline</label>
   </div>
+  <div class="row"><select id="jump" aria-label="Go to a slide"></select></div>
 </header>
 <main id="track" tabindex="0"></main>
 <footer>
@@ -70,26 +72,28 @@
   const files = new Map();
   let index = null, set = 'updates', side = 'a', slides = [], at = 0;
 
+  const WANTS = { look: (w) => w !== 'same' && w !== 'numbers', words: (w) => ['words', 'new', 'gone'].includes(w), numbers: (w) => w === 'numbers', all: (w) => w !== 'every' };
+
   const load = (path) => {
     if (!files.has(path)) files.set(path, fetch(path + '?v=' + encodeURIComponent(index.built)).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).catch(() => { files.delete(path); return null; }));
     return files.get(path);
   };
   function listOf() {
     const all = set === 'main' ? index.main : index.updates.flatMap((u) => u.slides.map((s) => ({ ...s, update: u })));
-    return $('words').checked ? all.filter((s) => s.why !== 'look') : all;
+    return all.filter((s) => WANTS[$('kind').value](s.why));
   }
-  const whereOf = (s) => `${s.talk}, slide ${s.n}` + (s.update ? ` · pushed by ${s.update.at}` : '');
-  const kindOf = (s) => ({ new: 'New slide.', gone: 'This slide was removed.', look: 'Same words, looks different.', words: '' })[s.why];
+  const whereOf = (s) => (s.why === 'every' ? `On ${s.count} slides, shown once. Example: ${s.talk}, slide ${s.n}` : `${s.talk}, slide ${s.n}` + (s.update ? ` · pushed by ${s.update.at}` : ''));
+  const kindOf = (s) => ({ new: 'New slide.', gone: 'This slide was removed.', figure: 'Something in the figure or layout moved or changed shape.', same: 'Only what changed everywhere, or a change of colour.', every: 'Outlined in the picture.' })[s.why] || '';
 
   function card(s) {
     const a = el('article');
     a.append(el('h2', '', s.title), el('p', 'where', whereOf(s)));
-    const stage = el('div', 'stage'), pic = el('div', 'pic');
+    const stage = el('div', 'stage'), pic = el('div', s.why === 'every' ? 'pic marked' : 'pic');
     pic.append(el('div', 'none', 'Loading the picture'));
     stage.append(pic);
     a.append(stage);
     const said = el('p', 'said');
-    if (s.gone || s.came) {
+    if (s.gone?.length || s.came?.length) {
       const part = (name, list) => { if (!list || !list.length) return; said.append(el('b', '', name), document.createTextNode(list.join(' / ') + ' ')); };
       part('Was', s.gone); part('Now', s.came);
     } else said.textContent = kindOf(s);
@@ -141,7 +145,7 @@
     at = Math.max(0, Math.min(slides.length - 1, i));
     jump.value = String(at);
     $('prev').disabled = at <= 0; $('next').disabled = at >= slides.length - 1;
-    if (slides[at]) keep('ba-at-' + set, slides[at].key);
+    if (slides[at]) keep('ba-at-' + set, slides[at].why + slides[at].key);
     near();
   }
   const go = (i, smooth) => { track.scrollTo({ left: i * track.clientWidth, behavior: smooth ? 'smooth' : 'instant' }); if (!smooth) land(i); };
@@ -149,24 +153,28 @@
   function draw() {
     slides = listOf();
     track.textContent = ''; jump.textContent = '';
-    const u = index.updates[0];
+    const all = set === 'main' ? index.main : index.updates.flatMap((u) => u.slides);
+    const real = all.filter((s) => s.why !== 'every'), numbers = real.filter((s) => s.why === 'numbers').length, same = real.filter((s) => s.why === 'same').length;
+    const worth = real.length - numbers - same;
+    const count = `${worth} slide${worth === 1 ? '' : 's'} to look at. ${numbers} more differ only in numbers, ${same} only in what changed everywhere or in colour.`;
     $('about').textContent = set === 'main'
-      ? `${slides.length} of ${index.taken} slides differ from the live app. Preview ${index.sha}, ${index.built}.` + (index.missed ? ` ${index.missed} could not be pictured.` : '')
-      : u ? `${slides.length} changed slide${slides.length === 1 ? '' : 's'} in the last ${index.updates.length} update${index.updates.length === 1 ? '' : 's'}, newest first. Checked ${index.built}.`
+      ? `${count} Preview ${index.sha}, ${index.built}.` + (index.missed ? ` ${index.missed} could not be pictured.` : '')
+      : index.updates.length ? `${count} Last ${index.updates.length} update${index.updates.length === 1 ? '' : 's'}, newest first. Checked ${index.built}.`
         : `No push since the first pictures were taken on ${index.built}. Changes will appear here.`;
     if (!slides.length) {
-      track.append(el('p', 'empty', set === 'main' ? 'Nothing differs from the live app.' : 'Nothing new yet. "Against the live app" shows everything the preview changes.'));
+      const none = $('kind').value !== 'all' && all.length ? 'Nothing of this kind. Choose Every slide to see the rest.' : set === 'main' ? 'Nothing differs from the live app.' : 'Nothing new yet. "Against the live app" shows everything the preview changes.';
+      track.append(el('p', 'empty', none));
       $('prev').disabled = $('next').disabled = true; jump.disabled = true; return;
     }
     jump.disabled = false;
     let group = null, talk = '';
     slides.forEach((s, i) => {
       track.append(card(s));
-      const label = s.update ? `${s.update.at}: ${s.talk}` : s.talk;
+      const label = s.why === 'every' ? 'On every slide' : ({ new: 'New', gone: 'Removed', words: 'Wording', figure: 'Figure or layout', numbers: 'Numbers', same: 'The rest' })[s.why] + `: ${s.talk}`;
       if (label !== talk) { talk = label; group = el('optgroup'); group.label = label; jump.append(group); }
-      const o = el('option', '', `${i + 1} of ${slides.length} · ${s.talk} ${s.n}: ${s.title}`); o.value = String(i); group.append(o);
+      const o = el('option', '', `${i + 1} of ${slides.length} · ${s.why === 'every' ? s.title : `${s.talk} ${s.n}: ${s.title}`}`); o.value = String(i); group.append(o);
     });
-    const was = slides.findIndex((s) => s.key === keep('ba-at-' + set));
+    const was = slides.findIndex((s) => s.why + s.key === keep('ba-at-' + set));
     go(Math.max(0, was), false);
   }
 
@@ -181,7 +189,7 @@
     for (const x of $('sets').children) x.setAttribute('aria-pressed', String(x === b));
     draw();
   });
-  $('words').addEventListener('change', draw);
+  $('kind').addEventListener('change', draw);
   $('outline').addEventListener('change', () => document.body.classList.toggle('outline', $('outline').checked));
   addEventListener('resize', () => go(at, false));
   addEventListener('keydown', (e) => {

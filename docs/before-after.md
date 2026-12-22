@@ -15,13 +15,16 @@ The store is `/mnt/project-files/before-after/`: the last preview pictures, main
 
 ## Publish
 
-One artifact, updated in place (its address is in the project's memory). `<store>/publish.json` names the files to send (`files`, paths under `site/`) and the ones to take away (`remove`).
+One artifact, updated in place (its address is in the project's memory). `<store>/publish.json` names the files to send, one publishing call a list (`batches`, paths under `site/`), and the ones to take away (`remove`).
 
 ## What counts as different
 
-- The words on screen are not the same words (moved words do not count), or
+- The words on the cards, charts and figure labels are not the same words (moved words and spacing do not count), or
 - a clear change in one place, or a faint one over a large area (`page.py`: `STRONG_PIXELS`, `SOFT_PIXELS`), and it is still there in a second picture.
 - A slide with a moving trace has no true still: it is opened by its link and only its words are compared.
+
+The page lists slides by kind: new or removed, wording, figure or layout (outlines moved, not only colour), numbers only, and the rest. A change made to the title or the bottom bar of most slides, or a line
+that went or came on a quarter of them, is shown once as an example and is not counted against each slide (`EVERYWHERE`, `SHARED`). "Needs a look", the first view, leaves out numbers only and the rest.
 
 ## Limits
 
