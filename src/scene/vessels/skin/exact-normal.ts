@@ -48,23 +48,23 @@ float skinArmSd3(vec3 p, int arm, float sw, out vec3 g, out float rad) {
   float best = 1.0e20, bt = 0.0, rMin = 1.0e20;
   int bi = 0;
   for (int s = 0; s < ${SKIN_AXIS_PTS - 1}; s++) {
-    vec3 a = gFine[arm * ${SKIN_AXIS_PTS} + s].xyz, b = gFine[arm * ${SKIN_AXIS_PTS} + s + 1].xyz - a, q = p - a;
+    vec3 a = axFine[arm * ${SKIN_AXIS_PTS} + s].xyz, b = axFine[arm * ${SKIN_AXIS_PTS} + s + 1].xyz - a, q = p - a;
     float bb = dot(b, b), t = bb > 0.0 ? clamp(dot(q, b) / bb, 0.0, 1.0) : 0.0;
     vec3 dv = q - t * b;
     float d2 = dot(dv, dv);
-    rMin = min(rMin, mix(gFine[arm * ${SKIN_AXIS_PTS} + s].w, gFine[arm * ${SKIN_AXIS_PTS} + s + 1].w, t));
+    rMin = min(rMin, mix(axFine[arm * ${SKIN_AXIS_PTS} + s].w, axFine[arm * ${SKIN_AXIS_PTS} + s + 1].w, t));
     if (d2 < best) { best = d2; bt = t; bi = s; }
   }
   float d = sqrt(best);
-  float rn = mix(gFine[arm * ${SKIN_AXIS_PTS} + bi].w, gFine[arm * ${SKIN_AXIS_PTS} + bi + 1].w, bt) * sw;
+  float rn = mix(axFine[arm * ${SKIN_AXIS_PTS} + bi].w, axFine[arm * ${SKIN_AXIS_PTS} + bi + 1].w, bt) * sw;
   // (the band is the narrowest radius among the segments' nearest points: a function of the pixel with no step of its own, where the nearest segment's would step with it)
   float band = max(${Fg(SKIN_AXIS_BLEND)} * rMin * sw, 1.0e-6);
   vec3 gAcc = vec3(0.0), xAcc = vec3(0.0);
   float wAcc = 0.0, rAcc = 0.0;
   vec3 aAcc = vec3(0.0);
   for (int s = 0; s < ${SKIN_AXIS_PTS - 1}; s++) {
-    vec3 a = gFine[arm * ${SKIN_AXIS_PTS} + s].xyz, b = gFine[arm * ${SKIN_AXIS_PTS} + s + 1].xyz - a, q = p - a;
-    float r0 = gFine[arm * ${SKIN_AXIS_PTS} + s].w, r1 = gFine[arm * ${SKIN_AXIS_PTS} + s + 1].w;
+    vec3 a = axFine[arm * ${SKIN_AXIS_PTS} + s].xyz, b = axFine[arm * ${SKIN_AXIS_PTS} + s + 1].xyz - a, q = p - a;
+    float r0 = axFine[arm * ${SKIN_AXIS_PTS} + s].w, r1 = axFine[arm * ${SKIN_AXIS_PTS} + s + 1].w;
     float bb = dot(b, b), tu = bb > 0.0 ? dot(q, b) / bb : 0.0, t = clamp(tu, 0.0, 1.0);
     vec3 dv = q - t * b;
     float ds = length(dv), inv = ds > 1.0e-12 ? 1.0 / ds : 0.0;
@@ -78,7 +78,7 @@ float skinArmSd3(vec3 p, int arm, float sw, out vec3 g, out float rad) {
   }
   g = gAcc / max(wAcc, 1.0e-6);
   // (the clamped ends of the neighbouring pieces tilt the mean along the vessel and the shade's edge ripples: the along part is taken out, but for the round end at the node)
-  { vec3 f0 = gFine[arm * ${SKIN_AXIS_PTS}].xyz, f1 = gFine[arm * ${SKIN_AXIS_PTS} + 1].xyz - f0;
+  { vec3 f0 = axFine[arm * ${SKIN_AXIS_PTS}].xyz, f1 = axFine[arm * ${SKIN_AXIS_PTS} + 1].xyz - f0;
     float before = dot(p - f0, f1) / max(dot(f1, f1), 1.0e-12);
     if (dot(aAcc, aAcc) > 1.0e-12) { vec3 ax = normalize(aAcc); g -= ax * dot(g, ax) * smoothstep(-0.6, 0.0, before); } }
   gArmAxis = length(xAcc) > 1.0e-6 ? normalize(xAcc) : vec3(0.0);

@@ -63,7 +63,7 @@ export interface QuietEnv<H = number> {
   post(fn: () => void): void;
   input: { last(): number; down(): boolean; pending?(): boolean };
   /** A slice that ran, on the page clock (for naming what a long task was). */
-  sliced?(tag: string, t0: number, t1: number): void;
+  sliced?(tag: string, t0: number, t1: number, what?: string): void;
   /** A finished job's total, for the span log. */
   finished?(s: SlotStat): void;
   /** A step over this many ms is counted as over (default STEP_CAP_MS, a phone's ms; a node test passes its own). */
@@ -170,7 +170,7 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
       j.done = true;   // (a job that throws is finished: it is not asked again)
     }
     j.stat.slices++; j.stat.totalMs += work() - w0; j.stat.firstAt ??= t0; j.stat.lastAt = env.now();
-    env.sliced?.(j.tag, t0, env.now());
+    env.sliced?.(j.tag, t0, env.now(), j.label?.());
     j.since = env.now();
     if (j.done) { j.stat.done = true; try { env.finished?.(j.stat); } catch { /* (the log must never stop the slot) */ } }
     else { const i = jobs.indexOf(j); if (i >= 0) { jobs.splice(i, 1); jobs.push(j); } }   // (round robin: the next job gets the next slice)
@@ -291,7 +291,12 @@ function browserQuiet(): Quiet {
     input: pageInput(),
     finished: (s) => finishedSink?.(s),
     stepCap: slotStepCap,
-    sliced: (tag, t0, t1) => { const r1 = performance.now(); recent[recentAt] = { tag, t0: r1 - (t1 - t0) / clock.scale, t1: r1 }; recentAt = (recentAt + 1) % recent.length; },
+    // (the job's own words go with its name, so ?perf says which draw a hold came after)
+    sliced: (tag, t0, t1, what) => {
+      const r1 = performance.now();
+      recent[recentAt] = { tag: what ? `${tag}, ${what}` : tag, t0: r1 - (t1 - t0) / clock.scale, t1: r1 };
+      recentAt = (recentAt + 1) % recent.length;
+    },
   });
   return shared;
 }

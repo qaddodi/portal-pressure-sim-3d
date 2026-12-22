@@ -397,11 +397,9 @@ const PERICARDIAL_FILL = 0.6;   // constriction limits diastolic filling: the he
 // - the volume afferent (cardiopulmonary receptors and the narrowing pulse pressure): drives the sympathetic tone
 //   per fraction of the patient's own volume lost, before the mean pressure falls.
 export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 1.5, chrono: 0.4 };
-// Extra vascular capacitance per mmHg of rising filling pressure in cirrhosis.
-// Andreu et al. (PMID 11867179), 44 cirrhotics and seven controls. Use the
-// *difference* in total effective compliance, since existing vessels are already
-// compliant. Assume a 70 kg adult and interpolate by splanchnic vasodilation.
-const VENOUS_RESERVE_C = 70 * (1.67 - 1.33);
+// Extra venous capacitance of cirrhosis, mL per mmHg of rising filling pressure at full splanchnic vasodilation; it grows with the square of the vasodilation.
+// Fitted jointly, 21 Dec 2026, to Umgelter 2008, Hadengue 1992 and Andreu 2002 at an assumed 70 kg (validation/EVIDENCE.md, "Venous capacitance in cirrhosis").
+const VENOUS_RESERVE_C = 90;
 // How fast the spleen and the splanchnic vasodilation RELAX when the portal pressure falls (a TIPS, a shunt, a drug), in days of the
 // disease clock (doc 4.3, 8 Nov 2026). Both build up quickly (spleen 45 days, vasodilation 30) and let go at that pace without
 // advanced cirrhosis (a Rex bypass, an anticoagulated portal vein clot, a presinusoidal block, a compensated liver). With advanced
@@ -2071,7 +2069,7 @@ export class Engine {
     const R = RESERVOIR, vaso = clamp((1 - this.slow.splTone) / 0.45, 0, 1);
     // A calibrated splanchnic pool already supplies this venous storage.
     const load = vaso > 0 && !(this.K.KID.cPool > 0) && def <= 0.05 ? this.expandedVolume() : 0;
-    const want = load > 0 ? -Math.min(load, VENOUS_RESERVE_C * vaso * Math.max(0, this.raFill() - this.blood.fillRef))
+    const want = load > 0 ? -Math.min(load, VENOUS_RESERVE_C * vaso * vaso * Math.max(0, this.raFill() - this.blood.fillRef))
       : R.k * (1 - R.cirr * vaso) * def;
     const target = want / Math.pow(1 + Math.pow(want / R.max, 4), 0.25);
     // A negative shift parks blood outside stressed veins, still inside

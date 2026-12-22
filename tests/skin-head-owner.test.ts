@@ -34,7 +34,7 @@ test('flowHeads hands back the centre arc of the head it drew (blended with the 
 test('a skin draws every head whole by the owner of its centre, inside the arm\'s cylinder, and never weights it by the pixel\'s own weight', () => {
   const main = body(SKIN_FS, 'void main(');
   // (the owner is asked inside the head, by chevOwn, from the arm main sets: the arm's seam, its direction, its arc and radius, and the skin's k)
-  assert.match(main, /gOwnOn = abs\(armArc\[i\]\.y\) > 0\.5; gOwnArm = i; gOwnSeam = armAxisP\[i \* [0-9]+ \+ 2\]\.xyz; gOwnDir = tJA\[i\]; gOwnArc = armArc\[i\]\.xy; gOwnR = rOwn; gOwnK = kPx;/);
+  assert.match(main, /gOwnOn = abs\(armArc\[i\]\.y\) > 0\.5; gOwnArm = i; gOwnSeam = axFine\[i \* 10 \+ 8\]\.xyz; gOwnDir = tJA\[i\]; gOwnArc = armArc\[i\]\.xy; gOwnR = rOwn; gOwnK = kPx;/);
   assert.match(block(shaderText(SKIN_FS), 'float chevOwn(float sc) {'), /skinOwner\(gOwnArm, gOwnSeam \+ gOwnDir \* \(\(sc - gOwnArc\.x\) \/ \(gOwnArc\.y \* SKIN_U\)\), gOwnK\)/);
   assert.match(main, /1\.0 - smoothstep\([0-9.]+, [0-9.]+, latK\)/);
   assert.ok(!/headAcc \+= wI \*/.test(main), 'no head is scaled by its pixel\'s weight any more (that is what sliced it)');
@@ -73,7 +73,7 @@ test('a head\'s place across is measured from the SAME straight axis as its arc 
   const gate = main.slice(at, main.indexOf('hI = vec4(0.0);', at));
   assert.match(main, /float latH = latA\[i\];/);
   assert.match(main, /latA\[i\] = dot\(relH, sideA\[i\]\) \* SKIN_U \/ max\(armArc\[i\]\.w \* swAt\(i\), 1e-4\);/);
-  assert.match(main, /relH = mat3\(modelViewMatrix\) \* \(vPos - armAxisP\[i \* \$\{SKIN_AXIS_PTS\} \+ 2\]\.xyz\)|relH = mat3\(modelViewMatrix\) \* \(vPos - armAxisP\[i \* [0-9]+ \+ 2\]\.xyz\)/);
+  assert.match(main, /relH = mat3\(modelViewMatrix\) \* \(vPos - axFine\[i \* 10 \+ 8\]\.xyz\)|relH = mat3\(modelViewMatrix\) \* \(vPos - axFine\[i \* 10 \+ 8\]\.xyz\)/);
   assert.match(gate, /float latK = abs\(latH\);/);
   assert.ok(!/skinArmLat\(gl_FragCoord\.xy, i, swAt\(i\), rPxH\)/.test(main), 'no nearest-segment lateral on a head');
 });
