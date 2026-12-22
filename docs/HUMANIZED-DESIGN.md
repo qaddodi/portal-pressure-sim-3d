@@ -38,7 +38,7 @@ Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (P
 | Do | Don't |
 |---|---|
 | Every change glides or fades, palette changes included | A value, label, card or colour that changes in one frame |
-| Card rail: old card out 340 ms, new card in 520 ms from the right after the old is gone; back reverses; one at a time | Two cards overlapping, a card fading in place, a card that resizes on arrival |
+| Card rail: old card out 220 ms, new card in 360 ms from 16 px to the right after the old is gone; back reverses; one at a time (owner, 22 Dec) | Two cards overlapping, a card fading in place, a card that resizes on arrival |
 | A label's state change crossfades (`restyle()` in `src/scene/labels/roll.ts`) | Writing tone, text or visibility straight onto a showing label |
 | Theme change: labels, chrome and scene fade together on one 320 ms token; components read `useLookId()` | A component reading `useSettings(s => s.look)` and turning colour ahead of the figure |
 | Numbers roll (0.4 s, one roll time app-wide) | Digits that jump |
