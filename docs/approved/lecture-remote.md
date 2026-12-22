@@ -16,7 +16,7 @@ test `tests/remote-lecture.test.ts`.
 ## How they connect
 - WebRTC, straight between the two. The PeerJS project's free service introduces them (the one off-origin address in the page's policy, `scripts/csp.mjs`); the two are
   encrypted end to end. There is no relay (the PeerJS project's relay hosts no longer exist, checked 22 Dec), so on Wi-Fi that keeps devices apart the computer joins the
-  iPhone's hotspot. Unreached after 10 s, the phone says so and how. Whether to add a free relay is his open choice.
+  iPhone's hotspot. Unreached after 10 s, the phone says so and how. No relay: his pick, 22 Dec (card, "Hotspot only").
 - The words on screen say "computer", not "Mac" (22 Dec).
 - The code's key rides after the `#` of the address, which no server is sent. Each side proves it holds it, over the line, naming the line's own certificate
   (`remote-wire.ts` helloFrom): the service cannot pose as either.
