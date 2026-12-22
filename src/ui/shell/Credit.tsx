@@ -10,7 +10,8 @@ import { M } from './metrics.ts';
 import { useThumb } from './thumb.ts';
 import { CORNERS, freeSpots } from './credit-spots.js';
 import { layoutOf, margin, isSideways, wideEdge } from '../layout/card-rules.ts';
-import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome, drawnWidth } from './credit-foot.ts';
+import { credRow } from '../layout/plan.ts';
+import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome, drawnWidth, talkLine } from './credit-foot.ts';
 import { useShell } from './store.ts';
 import { useCase } from '../case/store.ts';
 import { avoidVessel, vesselRect, widestWall } from './credit-avoid.ts';
@@ -139,12 +140,14 @@ export function Credit() {
         el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear; if (clear) creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
         return;
       }
-      // An iPhone held upright: a words card carries the credit in its own foot row (CardFrame .pz-cred; the floating line is hidden while one is up, chrome-3d.css). A slide with no words card (its one card is a table) has no row,
-      // so the line stands in the screen's foot band, the one place, never a hunt: the hunt found bare glass in the middle of the table card (HVPG 14, headless 440x736, 25 Nov). Where a card, the pill or a drawer is on that band it stays hidden.
-      if (talk && (lay === 'stack' || lay === 'tab') && !document.querySelector('.dk-card .pz-cred')) {
+      // A phone or an upright iPad: a card carries the credit in its own foot row (CardFrame .pz-cred), and this line is hidden while one is up (chrome-3d.css) and takes no room on the
+      // figure: a hidden line's claim hid the names it met. With none, it stands in the screen's foot band, never a hunt; a card, the pill or a drawer there hides it.
+      const line = talkLine({ talk, lay, inCard: !!document.querySelector('.dk-card .pz-cred'), row: credRow(vp) });
+      if (line) {
         const at = foot, clear = footShown(at, w, h, vw, vh, '.dk-strip, .dk-card, .dk-bar');
         clock.cancel(hop); el.style.setProperty('--cx', `${at.x}px`); el.style.setProperty('--cy', `${at.y}px`);
-        el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear; if (clear) creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
+        el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear;
+        if (clear && line === 'floats') creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
         return;
       }
       // Free play on a phone held upright: the line stands in the empty band under the bottom bar, above the home indicator
