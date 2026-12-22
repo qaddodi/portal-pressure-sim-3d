@@ -211,12 +211,14 @@ const report = (f, r) => {
   } else if (q) passedQuarantined.push(f);
   if (r.seconds > SLOW_WARN_SECONDS) slow.push(`${f} ${r.seconds.toFixed(0)} s`);
 };
+// (a server runner knows the long files by the seconds runners took, so it starts them first)
+const known = shard ? { ...timings, ...balance } : timings;
 /** Runs the files, the longest first, on every core; the `sharedSet` files (the area sweeps) run as one group per core in shared processes, a group that fails runs each file alone again, and only a file that fails alone fails the push. */
 async function runTests(fs, lanes, sharedSet) {
   const sharedFiles = fs.filter((f) => sharedSet.has(f));
-  const groups = shareGroups(sharedFiles, timings, Math.min(lanes, Math.max(1, Math.ceil(sharedFiles.length / 2))));
-  const cost = (u) => (Array.isArray(u) ? u : [u]).reduce((s, f) => s + (timings[f] ?? 5), 0);
-  const queue = [...groups.map((g) => (g.length > 1 ? g : g[0])), ...longestFirst(fs.filter((f) => !sharedSet.has(f)), timings)].sort((a, b) => cost(b) - cost(a));
+  const groups = shareGroups(sharedFiles, known, Math.min(lanes, Math.max(1, Math.ceil(sharedFiles.length / 2))));
+  const cost = (u) => (Array.isArray(u) ? u : [u]).reduce((s, f) => s + (known[f] ?? 5), 0);
+  const queue = [...groups.map((g) => (g.length > 1 ? g : g[0])), ...longestFirst(fs.filter((f) => !sharedSet.has(f)), known)].sort((a, b) => cost(b) - cost(a));
   total += fs.length;
   const one = async (f) => { live.add(f); report(f, await nodeTest([f], false)); live.delete(f); };
   const group = async (g) => {
