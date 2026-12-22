@@ -201,6 +201,7 @@ export function createClock(env: Env) {
   // (the shortest wait an ambient ask has named for itself (invalidate's `fps`), in the asks waiting and in the asks made while a frame ran; Infinity when none did)
   let askedMs = Infinity, nextMs = Infinity;
   let deferred = 0;                          // (animation callbacks that waited for the ambient interval and drew nothing, for ?perf)
+  let letGo = false;                         // (one did since the last frame: that gap was the clock's choice, whatever woke the next frame)
   let rafId = 0, running = false, last = 0, frame = 0, lastStart = 0;
   let floorMs = 0, floorAt = 0;   // (the frame floor: the lite figure's pacing, setFrameFloor)
   const behind = new Map<string, number>();   // (sheets that cover the figure, by tag: the slowest figure cadence each allows, ms)
@@ -208,7 +209,7 @@ export function createClock(env: Env) {
   let beforeRender = false;
   const ring = new Float32Array(RING);   // frame work times (ms)
   const gaps = new Float32Array(RING);
-  const idleKind = new Uint8Array(RING);   // (1: a frame the clock paced itself, ambient only; 0: one at the display's rate, for ?perf's split)
+  const idleKind = new Uint8Array(RING);   // (?perf's split: 1 ambient only; 0 at the display's rate; 2 the same, asked after the clock let a tick go by)
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
   let ringAt = 0, drawn = 0, wokeAt = 0;
   let framePaced = false;   // (the figure's frame being drawn waited for the clock's own pace: asked by ambient motion alone)
@@ -264,7 +265,7 @@ export function createClock(env: Env) {
     // A hold, an ordinary invalidation or skip mode keep the display's rate.
     // (a frozen page keeps the display's rate too: its time never reaches the interval)
     const ambientOnly = holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0);
-    if (last && !skipOn && frozenAt === null && ambientOnly && start < ambientDue - 1) { deferred++; rafId = env.raf(run); return; }
+    if (last && !skipOn && frozenAt === null && ambientOnly && start < ambientDue - 1) { deferred++; letGo = true; rafId = env.raf(run); return; }
     askedMs = Infinity; nextMs = Infinity;   // (answered by this frame)
     // The frame floor (lite figure): a vsync that falls inside the floor is let go by, the frame asked for waits for the next one. Real time, so the audit's
     // speed mode does not change it; half a vsync of slack, so 50 ms is every third frame at 60 Hz.
@@ -290,8 +291,8 @@ export function createClock(env: Env) {
     const info: FrameInfo = {
       time: start, dt: dtRaw, frame: frame++, prevMs: last ? lastMs : 0, prevFig: last ? lastFig : false,
       motionDt: frozenAt !== null ? 0 : dtRaw > 0 ? Math.min(dtRaw, hitchCap(MOTION_HITCH_MS)) : 16,
-      // (the gap before this frame was waited for on purpose when this frame or the one before it was ambient-only, and by the floor in the lite figure)
-      pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : paceMs),
+      // (the gap before this frame was waited for on purpose after an ambient-only frame or a let-go tick, for an ambient-only one, and by the lite floor)
+      pace: Math.max(floorMs, hold0 && !lastAmbient && !letGo ? 0 : paceMs),
     };
     last = start;
     // (a frame run for a hold or an ordinary ask restarts the count; an ambient one keeps to whole intervals, and never bursts after a stall)
@@ -342,7 +343,7 @@ export function createClock(env: Env) {
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
     realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = worstPhase(phases);
-    ring[ringAt] = ms; gaps[ringAt] = gap; idleKind[ringAt] = hold0 ? 0 : 1; ringAt = (ringAt + 1) % RING; drawn++;
+    ring[ringAt] = ms; gaps[ringAt] = gap; idleKind[ringAt] = hold0 ? (letGo ? 2 : 0) : 1; letGo = false; ringAt = (ringAt + 1) % RING; drawn++;
     // (the part of the gap the clock chose itself, the ambient cadence or the lite floor (info.pace), is no wait on anything: 24 ambient frames a second have 42 ms gaps, which were each
     // counted as "waited on the GPU or compositor" in ?perf, 3 Dec)
     // (and so is the frame before's own work: what is left of the gap is the wait that no frame's work filled, 6 Dec)
@@ -360,7 +361,7 @@ export function createClock(env: Env) {
       }
     }
     if (wanted()) schedule();
-    else { running = false; lastStart = 0; lastMs = 0; lastAmbient = false; lastFig = false; for (const l of listeners) l(false); }
+    else { running = false; letGo = false; lastStart = 0; lastMs = 0; lastAmbient = false; lastFig = false; for (const l of listeners) l(false); }
   }
 
   return {

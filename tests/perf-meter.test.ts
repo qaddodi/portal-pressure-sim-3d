@@ -268,6 +268,26 @@ test('the split counts no gap the clock did not choose: not across a switch of k
   assert.equal(splitFrames(w, g, k, 0, 0).idle.n, 0);
 });
 
+test('a pause the clock chose is not a slow frame: full asks 20 times a second between flow marks do not read as a 20 fps phone (his report at 450fdad6)', () => {
+  let t = 0, cb: ((n: number) => void) | null = null, ask = false;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t }), paces: number[] = [];
+  c.setAmbientFps(15);
+  c.on('render', (f) => { paces.push(f.pace); t += 6; c.invalidate('flow', { ambient: true }); }, 0, { name: 'fake' });
+  const tick = () => { t += 1000 / 60 - (t % (1000 / 60)); if (ask) { c.invalidate('reading'); ask = false; } cb?.(t); };
+  const h0 = c.hold('start'); for (let i = 0; i < 12; i++) tick(); h0.release();
+  c.resetStats(); paces.length = 0;
+  for (let i = 1; i <= 240; i++) { ask = i % 3 === 0; tick(); }
+  const waited = c.stats().split.moving;
+  assert.ok(waited.n > 60, `the asked frames are moving ones: ${waited.n}`);
+  assert.equal(waited.gaps, 0, 'every one came after ticks the clock let go');
+  assert.equal(waited.paused, waited.n);
+  assert.match(perfReport(c.stats(), { ua: 'x', dpr: 3, size: '440×956', look: 'light', hash: 'h' }), /moving frames .*; \d+ more came after a pause the clock chose/);
+  assert.ok(paces.every((p) => p > 0), 'and the upload pacing is told the wait was chosen');
+  const h = c.hold('camera'); for (let i = 0; i < 60; i++) tick(); h.release();
+  const held = c.stats().split.moving;
+  assert.ok(held.gaps > 50 && held.fps! > 55, `a held move still reads its true rate: ${held.fps}`);
+});
+
 test('the Bench reads each step\'s moving rate, gap and chip median from the text ?perf pastes', async () => {
   const { readStep } = await import('../src/ui/perf/bench.ts');
   const t = 'moving frames (a hold or a change asked, the display\'s rate): 235 frames, work median 6.0 ms, p95 13.0 ms, worst 23.0 ms · 22.2 fps (frame to frame median 45.0 ms, p95 77.0 ms over 232 gaps)\n'
