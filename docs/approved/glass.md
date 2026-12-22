@@ -28,5 +28,10 @@ Reference commit: efe8eba32 (19 Nov 2026), `src/ui/glass.css`. The rule and its 
 ## A stronger frost over the lobule and the sinusoid (9 Dec 2026, his "do all 5 yes", capture 9369d93e)
 - Over the Lobule and Sinusoid views the frost is 78 percent (everywhere else 66, unchanged): their strands are tall bright bars that stood as vertical stripes behind a card's words (history stops, the lobule slides).
 - One rule: the shell writes `data-fig-view` on the root (src/ui/shell/frost-by-view.ts); `src/ui/glass.css` registers `--pz-frost` and sets it for those two views, eased over --d-surface with the view's change. Blur stays 22 px.
-- This is the one place the frost departs from the 66 percent above; the 74 percent everywhere (B) stays rejected. Test: tests/frost-by-view.test.ts.
+- Then the one place the frost departed from the 66 percent above (a second is below); the 74 percent everywhere (B) stays rejected. Test: tests/frost-by-view.test.ts.
 - The frost is set on the glass boxes (`[data-glass]`, the slide pill's face, the dock's face), not on `:root`, so easing it never restyles the page. Each of those boxes also derives `--glass-tint` from its own `--pz-frost` (`app-03-layouts.css`): a custom property is resolved where it is declared, so the root's tint is always 66 percent, and a box that only set `--pz-frost` painted 66 (the 78 was lost 16 Dec, restored the same day). Rule, held by `tests/glass-frost-derive.test.ts`: whatever sets `--pz-frost` derives `--glass-tint` on the same selector. The ease of the frost is declared at no weight (`:where`) so a box's own transition (a toast's fade) wins; a box with its own transition snaps to 78 instead of easing.
+
+## Over an open test screen (22 Dec 2026, his pick "Frost them more")
+- A menu, sheet or dialog that sits over the open Tests card is 88 percent; everywhere else is unchanged. The black scope, Doppler and FibroScan pictures behind it left words at 2.9 : 1 in Soft and 3.3 : 1 in Dark (at 88: at least 5.0 and 5.5 on a phone).
+- A sheet covers the card; a floating box is marked only when the two overlap (`markOverScreen`, src/ui/shell/frost-by-view.ts, writes `data-over-screen`). Test: tests/frost-by-view.test.ts.
+

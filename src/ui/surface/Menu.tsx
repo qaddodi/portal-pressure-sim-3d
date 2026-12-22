@@ -17,6 +17,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useShell } from '../shell/store.ts';
+import { markOverScreen } from '../shell/frost-by-view.ts';
 import { readBox } from '../layout-snap.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
 import { placeAt, placePopover, stageTop, type PlaceOpts } from '../shell/place.ts';
@@ -80,7 +81,7 @@ export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start',
   useLayoutEffect(() => {
     const el = ref.current;
     if (!shown || !el) return;
-    if (sheet) { el.style.translate = ''; el.style.maxHeight = ''; return; }
+    if (sheet) { el.style.translate = ''; el.style.maxHeight = ''; markOverScreen(el, true); return; }
     const put = () => {
       const first = useShell.getState().openedFrom;
       const a = anchorFor(from, first);
@@ -90,6 +91,7 @@ export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start',
       if (!a) centre(el);
       else if (at) placeAt(el, a, at);
       else placePopover(el, a, { align, place: side });
+      markOverScreen(el, false);
     };
     put();
     const vv = window.visualViewport;
