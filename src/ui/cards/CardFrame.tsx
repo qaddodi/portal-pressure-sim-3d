@@ -442,7 +442,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const swapGlide = swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null;
   return (
     <div className="dk-pos" {...(pre ? PRE_POS : null)} data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined}
-      data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} data-order={atTop && !alone ? (data ? 'foot' : 'head') : undefined}
+      data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} data-order={atTop ? (data ? 'foot' : 'head') : undefined}
       style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(standY)}px, 0)`, ...shift, ...swapGlide }}>
       <div ref={plateRef} className="dk-plate" data-phase={phase} {...(pre ? PRE_PLATE : null)}
         style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />

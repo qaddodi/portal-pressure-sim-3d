@@ -57,7 +57,7 @@ test('the data card\'s own fit is the last step: to its room, never under 12 px'
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   // (the words zoom only as the last resort past their last page, where the alternative is a clipped card: card-fit.ts wordsFitOf, tests/card-fit-rule.test.ts)
   // (wordsLive: the words' vars and the lens key's rise, key-dock.ts keyRise, which is room under the words and never a fit)
-  assert.match(layer, /vars: \(slot === 'data' \? dataLive : wordsLive\) as CSSProperties/, 'the fit is the data card\'s; the words\' only past their last page');
+  assert.match(layer, /vars: \(slot === 'data' \? dataVars : wordsLive\) as CSSProperties/, 'the fit is the data card\'s; the words\' only past their last page');
 });
 
 // Root of the Mac audit's card-fit findings (21 Nov, e93a825a): the ladder read its base sizes with the first match in the page, which during a slide change is the card still leaving,
