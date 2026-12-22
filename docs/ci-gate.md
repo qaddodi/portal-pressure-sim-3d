@@ -6,7 +6,7 @@ Owner's audit, finding H1 (20 Dec 2026): the only gate was the local pre-push ho
 
 `.github/workflows/gate.yml` runs on every non-notes push to `claude/project-thread-ge1swr` (and by hand: Actions > Gate > Run workflow), as `scripts/ci-gate.mjs` in three steps:
 
-1. `plan` picks the commit and the base once: the newest earlier commit with a complete green `gate/quality` status, else the commit the push replaced, else the parent;
+1. `plan` picks the commit and the base once: the newest earlier commit with a complete green `gate/quality` status (looked for through every parent, so a merge does not hide it), else the commit the push replaced, else the parent;
 2. eight runners each run `node scripts/pre-push.mjs --shard i/8 --base <it> --core --json <file>`: the typecheck and the lint (runner 1), and a share of the tests that import what changed, the area sweeps, every fast tree-wide test and the four core walks always;
 3. `verdict` joins the eight results and writes the one status `gate/quality` and the run's summary page.
 

@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readQuarantine } from './gate-lib.mjs';
-import { CAP_SECONDS, CONTEXT, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown } from './gate-result.mjs';
+import { CAP_SECONDS, CONTEXT, ancestorsOf, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown } from './gate-result.mjs';
 import { codeTree } from './gate-record.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -22,7 +22,7 @@ const output = (name, value) => { if (env.GITHUB_OUTPUT) appendFileSync(env.GITH
 
 /** The base: the newest ancestor with a complete green status (a cancelled or amber run covers nothing), else what the push replaced. */
 async function plan() {
-  const ancestors = git('rev-list', '--first-parent', '-n', '60', `${head}^`).split('\n').filter(Boolean);
+  const ancestors = ancestorsOf(git, head);
   const greens = new Set();
   if (token && repo) for (const sha of ancestors) { if (isComplete(await statusOf(sha))) { greens.add(sha); break; } }
   const has = (sha) => { try { git('cat-file', '-e', `${sha}^{commit}`); return true; } catch { return false; } };
