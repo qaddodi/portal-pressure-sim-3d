@@ -96,6 +96,9 @@ export function summaryMarkdown(r, rec, extra = {}) {
   return `${out.join('\n')}\n`;
 }
 
+/** HEAD's ancestors, newest first, through every parent: a merge thread's first parents skip the preview's own green commits (22 Dec). */
+export const ancestorsOf = (git, head, n = 200) => git('rev-list', '--date-order', '-n', String(n + 1), head).split('\n').filter(Boolean).slice(1);
+
 /** The commit the run is judged against: the newest earlier commit that has a complete green gate status, else what the push replaced, else the parent. `shas` are HEAD's ancestors, newest first. */
 export function gateBase({ shas, isGreen, before = '', has = () => true }) {
   const green = shas.find((s) => isGreen(s));

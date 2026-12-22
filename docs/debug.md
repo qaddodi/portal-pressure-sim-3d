@@ -177,7 +177,7 @@ The numbers behind the rules are the owner's standing numbers, each with its dat
 | Standing number | Value | Since | What it holds | Exceptions |
 |---|---|---|---|---|
 | `words-floor` | 12 px | 17 Nov 2026 | Lettering on a card is never under this on the screen (data-card text, ffa2bfba). | none (the wallet replaced the Shuffle, 19 Nov 2026) |
-| `title-ratio` | 1.4 x the body | 17 Nov 2026 | A slide title is at least this many times its words (0dcbf220). | A phone's slide: 1.33 when the words need the space (19 Nov 2026). |
+| `title-ratio` | 1.458 x the body | 17 Nov 2026 | A slide title is at least this many times its words (0dcbf220). | A phone's slide: 1.36 when the words need the space (19 Nov 2026). |
 | `body-never-shrinks` | 0.3 px under the role size | 17 Nov 2026 | The teaching card's body text never shrinks to fit (2a8217e3): the figure and the top card yield instead. | none |
 | `label-dim` | 0.65 alpha | 16 Nov 2026 | Dim labels step back to one value everywhere (scene/labels/alpha.ts). | none |
 | `blank-glass` | 24 px | 18 Nov 2026 | A card stands no more empty glass than this above its first line or below its last. | none |

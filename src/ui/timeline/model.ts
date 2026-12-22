@@ -30,7 +30,16 @@ export interface Entry {
   past?: boolean;
   /** the course step that made it (a model patient's: the story's chapters and marks are anchored to steps) */
   step?: string;
+  /** the settings a change on this page left, or the model action it was (a shared link replays them: trail) */
+  set?: unknown; act?: unknown;
+  /** a model patient's own last line, today: what comes after it is the learner's */
+  today?: boolean;
 }
+
+/** The settings the patient was opened with (`loaded`) and the ones the changes count from (`origin`: a link's, when one set them). */
+export interface Start { loaded: unknown; origin: unknown }
+/** What was done to the patient on show, each change and action with its day. `back`: the day of the patient's own past it starts from, and which of that day's lines. */
+export interface Trail extends Start { back: [number, number] | null; steps: { d: number; set?: unknown; act?: unknown }[] }
 
 export interface EventIn { id: string; title: string; detail?: string; severity?: string; t: number; day: number; clockS?: number }
 
@@ -95,6 +104,7 @@ export class Timeline {
   private trimmed_ = false;
   private seq = 0;
   private baseline: unknown = null;
+  private start_: Start = { loaded: null, origin: null };
   private pending: { label: string; timer: unknown; at: number } | null = null;
   private lastEv: Record<string, number> = {};
   /** a timer belongs to the history that made it: a reset cancels every one */
@@ -184,8 +194,13 @@ export class Timeline {
     this.entries_ = []; this.cursor_ = -1; this.pending = null; this.lastEv = {}; this.trimmed_ = false;
     const e = this.push({ kind: 'start', label: label || this.host.scenarioLabel() });
     this.baseline = clone(this.host.params());
+    this.startFrom(this.baseline);
     void this.snapInto(e);
   }
+
+  private startFrom(p: unknown): void { this.start_ = { loaded: clone(p), origin: clone(p) }; }
+  /** A link set the patient's settings (not a change of the learner's): changes count from them. */
+  startedAs(p: unknown): void { this.baseline = clone(p); this.start_ = { loaded: this.start_.loaded, origin: clone(p) }; }
 
   /** A change made by the learner (debounced so a slider drag is one entry). The Treat batch calls it on every step of a control. */
   noteChange(label: string): void {
@@ -209,14 +224,14 @@ export class Timeline {
     this.baseline = clone(p);
     const label = parts.length ? parts.slice(0, 3).join(' · ') + (parts.length > 3 ? ` · +${parts.length - 3} more` : '') : fallback || 'Change';
     const keys = [...after.keys()].filter((k) => before.get(k) !== after.get(k));
-    void this.snapInto(this.push({ kind: 'change', label, keys, at }));
+    void this.snapInto(this.push({ kind: 'change', label, keys, at, set: clone(p) }));
   }
 
-  /** An engine action (band, fluids, paracentesis…): its own entry. */
-  recordAction(label: string): void {
+  /** An engine action (band, fluids, paracentesis…): its own entry. `now`: the snapshot is asked for at once (a replay sends the next step right behind). */
+  recordAction(label: string, act?: unknown, now = false): void {
     this.flush();
-    const e = this.push({ kind: 'change', label, action: true });
-    this.later(() => { void this.snapInto(e); }, SNAP_AFTER_ACTION_MS);
+    const e = this.push({ kind: 'change', label, action: true, act: clone(act) });
+    if (now) void this.snapInto(e); else this.later(() => { void this.snapInto(e); }, SNAP_AFTER_ACTION_MS);
   }
 
   /** The model's threshold events: each is an entry (the same event again within 30 s is not, unless critical). */
@@ -243,11 +258,28 @@ export class Timeline {
   following(): boolean { return this.following_; }
 
   /** Jump the disease clock ahead (or until the next event): its own entry, a snapshot just after. */
-  jump(days: number | 'event', long: string): void {
+  jump(days: number | 'event', long: string, now = false): void {
     this.flush();
     this.host.advance(days);
     const e = this.push({ kind: 'jump', label: days === 'event' ? 'Ran until the next event' : `+${long}` });
-    this.later(() => { void this.snapInto(e); }, SNAP_AFTER_JUMP_MS);
+    if (now) void this.snapInto(e); else this.later(() => { void this.snapInto(e); }, SNAP_AFTER_JUMP_MS);
+  }
+
+  /** What a link needs to make this patient again (shell/share.ts courseOf). */
+  trail(): Trail {
+    const es = this.entries_, at = this.cursor_ >= 0 ? this.cursor_ : es.length - 1;
+    let from = at;
+    while (from > 0 && !es[from]!.past && !es[from]!.today) from--;
+    const base = es[from], past = !!base?.past;
+    const steps: Trail['steps'] = [];
+    for (let i = from + 1; i <= at; i++) {
+      const e = es[i]!;
+      if (e.act) steps.push({ d: e.day, act: e.act });
+      else if (e.set !== undefined) steps.push({ d: e.day, set: e.set });
+    }
+    if (!past) return { ...this.start_, back: null, steps };
+    const n = es.slice(0, from).filter((e) => e.past && e.day === base!.day).length;
+    return { loaded: base!.snap?.params, origin: base!.snap?.params, back: [base!.day, n], steps };
   }
 
   // ---- going back ----
@@ -287,16 +319,19 @@ export class Timeline {
     this.gen++; this.pending = null; this.lastEv = {};
     this.seq = 0;
     this.entries_ = entries.map((e) => ({ ...e, id: ++this.seq, at: Math.max(e.day, e.at ?? e.day) })); this.trimmed_ = false;
-    this.cursor_ = -1; this.baseline = clone(baseline); this.fire();
+    this.cursor_ = -1; this.baseline = clone(baseline); this.startFrom(baseline); this.fire();
   }
 
   // ---- a patient's history kept while a talk shows another (patientHistory.save / load) ----
-  save() { return { entries: this.entries_.slice(), cursor: this.cursor_, baseline: clone(this.baseline), trimmed: this.trimmed_ }; }
-  load(s: { entries: Entry[]; cursor: number; baseline: unknown; trimmed?: boolean }): void {
+  save(): { entries: Entry[]; cursor: number; baseline: unknown; start?: Start; trimmed: boolean } {
+    return { entries: this.entries_.slice(), cursor: this.cursor_, baseline: clone(this.baseline), start: clone(this.start_), trimmed: this.trimmed_ };
+  }
+  load(s: { entries: Entry[]; cursor: number; baseline: unknown; start?: Start; trimmed?: boolean }): void {
     if (this.pending) this.host.cancel(this.pending.timer);
     this.gen++; this.pending = null; this.lastEv = {};
     // (a kept history from before entries had a stay moment: its day)
-    this.entries_ = s.entries.map((e) => (typeof e.at === 'number' ? e : { ...e, at: e.day })); this.cursor_ = s.cursor; this.baseline = s.baseline; this.trimmed_ = !!s.trimmed;
+    this.entries_ = s.entries.map((e) => (typeof e.at === 'number' ? e : { ...e, at: e.day })); this.cursor_ = s.cursor; this.baseline = s.baseline;
+    this.start_ = s.start ?? { loaded: s.baseline, origin: s.baseline }; this.trimmed_ = !!s.trimmed;
     // (a history that came from another page, a reload's, has ids this page's counter has not reached: new entries must not share one)
     for (const e of s.entries) if (e.id > this.seq) this.seq = e.id;
     this.fire();

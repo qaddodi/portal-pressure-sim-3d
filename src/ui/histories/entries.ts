@@ -17,6 +17,6 @@ export function entriesOf(b: Baked, name: string): Omit<Entry, 'id'>[] {
     // (a moment the story headlines: the model at its day's end, to show on the figure; the past, so Undo walks past it)
     ...(e.snap ? { snap: e.snap, past: true } : {}),
   }));
-  es.push({ kind: 'jump', label: `Day ${b.snap.day}, today`, day: b.snap.day, t: b.snap.t, at: b.snap.day, snap: b.snap });
+  es.push({ kind: 'jump', label: `Day ${b.snap.day}, today`, day: b.snap.day, t: b.snap.t, at: b.snap.day, snap: b.snap, today: true });
   return es;
 }

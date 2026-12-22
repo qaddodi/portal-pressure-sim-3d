@@ -17,7 +17,9 @@ export function soloBlock(value: string, name: string, where: string, at: readon
     const x = clamp(x0, L + 2, Math.max(L + 2, R - w - 2)), box: Box = [x - 2, top - 2, x + w + 2, top + up + down + 2];
     const out = box[1] < T - f || box[3] > B - 2;
     const hits = P.boxScore(box, ob) as number;
-    return { x, top, box, cost: (out ? 1000 : 0) + hits * 10 + away };
+    // (on another word or a dot is never worth being near: a line may run under it, its halo keeps it read)
+    const onWord = (ob.boxes as number[][]).some((q) => box[0] < q[2]! && q[0]! < box[2] && box[1] < q[3]! && q[1]! < box[3]);
+    return { x, top, box, cost: (out ? 1000 : 0) + (onWord ? 500 : 0) + hits * 10 + away };
   };
   const beside = [spot(px + gap, py + gap, 0), spot(px - gap - w, py - gap - up - down, 1), spot(px + gap, py - gap - up - down, 2), spot(px - gap - w, py + gap, 3)];
   const roam = [];

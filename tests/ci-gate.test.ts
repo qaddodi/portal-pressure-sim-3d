@@ -1,9 +1,11 @@
 // new-feature: docs/ci-gate.md (the server-side quality gate, owner audit 20 Dec H1)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
+import { ancestorsOf, gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
 import { alwaysOnServer, chartRoots, parseShard, planId, shardFiles } from '../scripts/gate-shard.mjs';
 
 const ok = (o: object = {}) => gateResult({ ok: true, ran: 120, seconds: 200, checks: { typecheck: true, lint: true }, ...o });
@@ -110,4 +112,21 @@ test('a runner with stale charts also holds the tests that read every talk\'s ch
   assert.deepEqual(chartRoots(null), ['tests/baked-decks.ts']);
   assert.deepEqual(chartRoots({ index: 2, count: 8 }), ['tests/baked-decks.ts', 'tests/chain-results.ts']);
   for (const f of chartRoots({ index: 1, count: 8 })) assert.ok(readFileSync(f, 'utf8'), f);
+});
+
+test('the green commit a run is judged against is found through a merge, not only down the first parents', (t) => {
+  const dir = mkdtempSync(`${tmpdir()}/gate-base-`);
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' }).trim();
+  const commit = (m: string) => { git('commit', '-q', '--allow-empty', '-m', m); return git('rev-parse', 'HEAD'); };
+  git('init', '-q', '-b', 'preview');
+  const start = commit('start');
+  git('checkout', '-q', '-b', 'merger');
+  commit('a change on the merge thread');
+  git('checkout', '-q', 'preview');
+  const green = commit('the green tip of the preview');
+  git('checkout', '-q', 'merger');
+  git('merge', '-q', '--no-ff', '-m', 'take the preview in', 'preview');
+  const shas = ancestorsOf(git, commit('the next batch'));
+  assert.equal(gateBase({ shas, isGreen: (s: string) => s === green || s === start }), green);
 });
