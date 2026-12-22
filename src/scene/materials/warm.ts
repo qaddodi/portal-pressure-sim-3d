@@ -364,6 +364,24 @@ export class PipelineWarmer {
   }
 }
 
+/** The part of a WebGL2 context the chip pacing reads. */
+export type FenceGl = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'flush' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'SYNC_STATUS' | 'SIGNALED'>;
+
+/** A chip job held to one unfinished draw: a step is 1 ms on the page but the chip's pipeline build is not, and queued builds held the page together (iPhone ?perf, 21 Dec). */
+export function oneOnTheChip(gl: FenceGl | undefined, step: () => boolean, patience = 300): () => boolean {
+  let fence: WebGLSync | null = null, waited = 0;
+  return () => {
+    if (fence) {
+      // (a fence that never signals, a lost context, is let go after `patience` asks)
+      if (gl!.getSyncParameter(fence, gl!.SYNC_STATUS) !== gl!.SIGNALED && ++waited < patience) return false;
+      gl!.deleteSync(fence); fence = null;
+    }
+    const done = step();
+    if (!done && gl?.fenceSync) { fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); waited = 0; }
+    return done;
+  };
+}
+
 // ---- the textures' first upload ----------------------------------------------------------------------------------------------------------------------------------------------------
 // A texture is sent to the GPU by the first draw that samples it, as a geometry is. The Lobule's plate pictures are 2048 px with mipmaps, and its strands 4096 x 2048:
 // their first draw was the Lobule's first frame (iPhone ?perf in a talk, 3 Dec: 153 ms "most in render", with no late program). `TextureUploader` sends each texture
