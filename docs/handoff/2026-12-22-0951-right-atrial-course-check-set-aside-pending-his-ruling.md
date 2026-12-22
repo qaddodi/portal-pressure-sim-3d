@@ -1,0 +1,8 @@
+# right atrial course check set aside pending his ruling
+
+Logged: 22 Dec 2026 9:51 AM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** `tests/histories-ra.test.ts` is red on the preview since the 21 Dec engine pin (a4a9b90ea) and held a merge: in the refractory ascites course of the teaching simulator the right atrial pressure is 5.645 mmHg on Day 0 and 9.71 on Day 112, a rise of 4.07 against the frozen limit `RA_RISE_MAX` 4 (it read 3.995 before). No push's gate selected the test, so it went unseen.
+**Fix:** none in code yet, on purpose. The rise is the model's short rise after the TIPS of Day 110 while 2.6 L of ascites drains back into the circulation (5.3 before the TIPS, 6.8, 9.0, 9.71 on Days 110 to 112, 5.7 by Day 149), not the drift the rule was written for (the beat's leak, 10 to 19 mmHg). The engine's own study rows read more: Huonker et al., Gut 1999;44:743-8 (PMID 10205217), right atrial pressure 5.8 to 11.6 mmHg 5 minutes after TIPS, +5.9 (SD 2.6), n 17, still +2.5 at 9 hours; Bommena et al., Hepatology 2023;77:2041-51 (PMID 36651170), median change +5 mmHg (IQR 3 to 8), n 848. Passing the test means a frozen limit moves or the model changes, which is Mohammad's ruling: it is on a card with him (22 Dec). Until he answers the test has an entry in `tests/quarantine.json` (owner this thread, expires 29 Dec, the one test by name and its exact failure text).
+**To test:** `node --test tests/pre-push-gate.test.ts` (21 pass); `node --test tests/histories-ra.test.ts` still shows the one red.
