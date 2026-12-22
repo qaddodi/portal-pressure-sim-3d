@@ -17,6 +17,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useShell } from '../shell/store.ts';
+import { markOverScreen } from '../shell/frost-by-view.ts';
 import { readBox } from '../layout-snap.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
 import { placeAt, placePopover, stageTop, type PlaceOpts } from '../shell/place.ts';
@@ -90,12 +91,14 @@ export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start',
       if (!a) centre(el);
       else if (at) placeAt(el, a, at);
       else placePopover(el, a, { align, place: side });
+      markOverScreen(el, false);
     };
     put();
     const vv = window.visualViewport;
     addEventListener('resize', put); vv?.addEventListener('resize', put); vv?.addEventListener('scroll', put);
     return () => { removeEventListener('resize', put); vv?.removeEventListener('resize', put); vv?.removeEventListener('scroll', put); };
   }, [shown, sheet, from, wanted, side, atKey]);
+  useLayoutEffect(() => { if (shown && sheet && ref.current) markOverScreen(ref.current, true); }, [shown, sheet]);
   // a sheet follows a pull down and closes past a short one (util.js swipeSheet); it is in the page only while shown, and the hook wires whichever element is there
   useSheetSwipe(ref, close, () => sheet, shown);
   useMenuFocus(ref, open);
