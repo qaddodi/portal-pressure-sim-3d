@@ -336,8 +336,19 @@ async function cutsFor(cls, inputs) {
       buttonsLast = false;
       return false;
     };
+    // (a case's algorithm chart does not play with the case's words: where nothing else fits it gets the last slide, his pick 22 Dec;
+    //  where no sentence fits beside it, the words are all said before it rather than leave one on a slide of its own)
+    const tryChartApart = async () => {
+      if (!data || tool0?.kind !== 'path') return false;
+      for (let n = Math.max(2, k); n <= MAX_N; n++) {
+        if ((await judge(n, true)).ok) { cuts[key] = { n, cardLast: true }; return true; }
+        const t = Array.from({ length: n }, (_, i) => (i === n - 1 ? { kind: 'card', bare: true } : { kind: 'card' }));
+        if ((await judge(n, true, false, t)).ok) { cuts[key] = { n, cardLast: true, tools: t }; return true; }
+      }
+      return false;
+    };
     if (got) cuts[key] = got;
-    else if (!(await cardApart()) && !(await rowCut()) && !(await tryCardFirst()) && !(await tryButtonsLast()) && !(await tryTableWordsFirst())) alone.push({ at: key, words: true });
+    else if (!(await cardApart()) && !(await rowCut()) && !(await tryCardFirst()) && !(await tryButtonsLast()) && !(await tryTableWordsFirst()) && !(await tryChartApart())) alone.push({ at: key, words: true });
   }
   return { cuts, alone };
 }
