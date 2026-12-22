@@ -4,9 +4,8 @@
 // holds them together. A card already moving is taken from wherever it is (Next pressed mid-entrance, a swipe let go): its next move
 // starts from there, never from a jump.
 //
-// the rules kept: the old cards ride out along one rail, a card's width and a gap (24 px) away, OUT_MS (340 ms) on cubic-bezier(.32,.72,0,1),
-// gone from sight by 85 % of their way; the new cards come in from THROW_IN px to the side the talk comes from, whole by 40 % of their
-// way, the second card 40 ms behind the first. Forward goes right to left, back goes left to right.
+// Old cards slide THROW_OUT px out in OUT_MS; then new ones come in from THROW_IN px on the side the talk comes from, in IN_MS,
+// the second 40 ms behind the first (HUMANIZED-DESIGN §2). Forward goes right to left, back goes left to right.
 // Refined: a data card travels a little less far than the words (a slight parallax, so the two never move as one slab),
 // a finger drags the cards the whole way with a soft stop rather than a quarter of its travel, and a swipe commits on where the card
 // would come to rest from the finger's speed, so a short quick flick goes on and a slow drag let go short springs back.
@@ -14,13 +13,13 @@
 import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { cubicBezierOf } from '../../clock/tween.ts';
 import { D_SMALL } from '../a11y/motion.ts';
-import { CARD_IN_MS, CARD_OUT_MS, EASE_RAIL } from '../motion.ts';
+import { CARD_SLIDE_IN_MS, CARD_SLIDE_OUT_MS, EASE_RAIL } from '../motion.ts';
 import { COMMIT_AXIS_RATIO, COMMIT_BACK_PX_PER_MS, COMMIT_LOOKAHEAD_MS, COMMIT_MIN_PX, COMMIT_REST_PX } from '../surface/gesture.ts';
 
 /** A card whose height changes glides to it over the glideCard time (card-glide.js: D_SURFACE, 420 ms) on the arrive curve (clock/tween.ts ARRIVE_CSS). */
 export const GLIDE_MS = 420;
-export const OUT_MS = CARD_OUT_MS, IN_MS = CARD_IN_MS;
-export const RAIL_MS = 560, RAIL_GAP = 24, THROW_IN = 56, THROW_OUT = 56, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280;
+export const OUT_MS = CARD_SLIDE_OUT_MS, IN_MS = CARD_SLIDE_IN_MS;
+export const RAIL_MS = 560, RAIL_GAP = 24, THROW_IN = 16, THROW_OUT = 16, FIRST_MS = 640, FIRST_RISE = 14, STAGGER = 40, BACK_MS = 280;
 // lint-ok motion-literal: own pace, the Reduce Motion fade of a card (I-21: one Reduce Motion fade time is in the 19 Dec motion mock)
 export const FADE_MS = 300;
 /** How far a card travels, as a share of the words' distance, on the rail (and under a finger). */

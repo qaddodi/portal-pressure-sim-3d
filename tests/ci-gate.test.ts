@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
 import { gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
-import { alwaysOnServer, parseShard, planId, shardFiles } from '../scripts/gate-shard.mjs';
+import { alwaysOnServer, chartRoots, parseShard, planId, shardFiles } from '../scripts/gate-shard.mjs';
 
 const ok = (o: object = {}) => gateResult({ ok: true, ran: 120, seconds: 200, checks: { typecheck: true, lint: true }, ...o });
 
@@ -74,7 +74,7 @@ test('a quarantine entry can own the suite file a record names, a removed file i
 
 const planned = Array.from({ length: 23 }, (_, i) => `t${String(i).padStart(2, '0')}.test.ts`);
 const share = (index: number, o: object = {}) => {
-  const files = shardFiles(planned, { index, count: 3 }, { seconds: (f: string) => (f === 't07.test.ts' ? 300 : 20), lane: new Set(['t07.test.ts']) });
+  const files = shardFiles(planned, { index, count: 3 }, { seconds: (f: string) => (f === 't07.test.ts' ? 900 : 20), lane: new Set(['t07.test.ts']) });
   const checks = index === 1 ? { typecheck: true, lint: true } : {};
   return { ...ok({ ran: files.length, checks }), shard: { index, count: 3, plan: planId(planned), planned: planned.length, files }, ...o };
 };
@@ -104,4 +104,10 @@ test('the verdict is complete only when every shard ran its share and the checks
 test('every server run has the printed notes chart and name tests', () => {
   for (const t of ['notes-chart-labels.test.ts', 'notes-chart-names.test.ts', 'notes-names-safari.test.ts']) assert.ok(alwaysOnServer(t), t);
   assert.equal(alwaysOnServer('notes-words.test.ts'), false);
+});
+
+test('a runner with stale charts also holds the tests that read every talk\'s chain results', () => {
+  assert.deepEqual(chartRoots(null), ['tests/baked-decks.ts']);
+  assert.deepEqual(chartRoots({ index: 2, count: 8 }), ['tests/baked-decks.ts', 'tests/chain-results.ts']);
+  for (const f of chartRoots({ index: 1, count: 8 })) assert.ok(readFileSync(f, 'utf8'), f);
 });

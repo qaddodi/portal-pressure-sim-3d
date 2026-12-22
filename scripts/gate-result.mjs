@@ -47,7 +47,7 @@ export function mergeShards(results, count) {
 
 /** One line per list that was left out, so a run that left things out says what and how many. */
 export function notRunLines(r) {
-  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'over 45 s each', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
+  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'too long to run on a push', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
   return Object.entries(why).filter(([k]) => r.notRun[k]?.length).map(([k, w]) => `${r.notRun[k].length} test file(s) ${w}: ${r.notRun[k].slice(0, 6).join(', ')}${r.notRun[k].length > 6 ? ', ...' : ''}`);
 }
 

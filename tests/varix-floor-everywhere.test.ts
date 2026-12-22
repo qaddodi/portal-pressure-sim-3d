@@ -49,10 +49,13 @@ test('a time-lapse chart prints "None", never a size, where its varix line ends 
   const ser = flowTimeSeries(trail, 'days', keys)!;
   assert.ok(ser);
   for (const [w, d] of [[300, 'phone-portrait'], [430, 'tablet-portrait'], [330, 'desktop']] as const) {
-    const said = texts(flowTimeFrame({ ser, clock: 'days', keys }, ser.ax.end, ctxOf('light', w, d)).frame.shapes);
+    const said = texts(flowTimeFrame({ ser, clock: 'days', keys }, ser.ax.end, { ...ctxOf('light', w, d), paper: true }).frame.shapes);
     assert.ok(said.includes('3.8 mm'), `${w}: the first value is a size`);
     assert.ok(said.includes('None'), `${w}: the head under the floor reads None`);
     assert.deepEqual(said.filter((t) => UNDER.test(t)), [], `${w}: no size under the floor is printed`);
+    // (on screen the values stand without their unit, the unit in the name under the reading)
+    const on = texts(flowTimeFrame({ ser, clock: 'days', keys }, ser.ax.end, ctxOf('light', w, d)).frame.shapes);
+    assert.ok(on.includes('3.8') && on.includes('None') && !on.includes('2.0'), `${w}: on screen ${on.join(' | ')}`);
   }
   assert.match(flowTimeLabel(ser, keys, 'days'), /varix 3\.8 mm to none$/);
   assert.equal(lineValue('varix', 2, 1, 'mm'), 'None');

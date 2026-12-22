@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
-import { createRail, throwAt, followOf, commitOf, speedOf, RAIL_MS, THROW_IN, THROW_OUT, FIRST_MS, OUT_DONE, STAGGER, PARALLAX, type Styled } from '../src/ui/cards/rail.ts';
+import { createRail, throwAt, followOf, commitOf, speedOf, RAIL_MS, THROW_IN, THROW_OUT, FIRST_MS, OUT_MS, IN_MS, OUT_DONE, STAGGER, PARALLAX, type Styled } from '../src/ui/cards/rail.ts';
 
 // Mohammad, 20 Nov: cards appeared one before the other and grew as they came in; the slide change should move the cards out of view (forward right to left, back
 // left to right), the new ones come in from the other side, and on a phone the cards follow the finger. the card-throw.js, kept, then refined.
@@ -21,14 +21,15 @@ const world = () => {
 const xOf = (e: { v: Record<string, string> }) => parseFloat(/-?[\d.]+/.exec(e.v.transform ?? '')?.[0] ?? '0');
 
 test('the curve and times: out is gone by 80% of its time, in whole by 60%, fading smoothly (never a pop), no overshoot', () => {
-  assert.equal(RAIL_MS, 560); assert.equal(THROW_IN, 56); assert.equal(STAGGER, 40);
+  assert.equal(RAIL_MS, 560); assert.equal(THROW_IN, 16); assert.equal(STAGGER, 40);
+  assert.deepEqual([OUT_MS, IN_MS], [220, 360], 'the owner\'s shorter move, 22 Dec');
   assert.equal(throwAt('out', 0, { x: 0, o: 1 }, { x: -300, o: 0 }).o, 1);
   assert.equal(throwAt('out', 0.8, { x: 0, o: 1 }, { x: -56, o: 0 }).o, 0);
   assert.equal(throwAt('in', 0.6, { x: 56, o: 0 }, { x: 0, o: 1 }).o, 1);
   for (const kind of ['in', 'out'] as const) { let last = kind === 'in' ? 0 : 1; for (let k = 0; k <= 1; k += 1 / 60) { const o = throwAt(kind, k, { x: 0, o: kind === 'in' ? 0 : 1 }, { x: 0, o: kind === 'in' ? 1 : 0 }).o; assert.ok(Math.abs(o - last) < 0.12, `${kind}: no frame at 60 fps jumps the opacity (${last} to ${o})`); last = o; } }
   assert.equal(throwAt('in', 1, { x: 56, o: 0 }, { x: 0, o: 1 }).o, 1);
   for (let k = 0; k <= 1; k += 0.05) assert.ok(throwAt('in', k, { x: 56, o: 0 }, { x: 0, o: 1 }).x >= -1e-6, 'it never passes its place');
-  assert.equal(THROW_OUT, 56, 'a card leaves by a short slide, not off the screen');
+  assert.equal(THROW_OUT, 16, 'a card leaves by a short slide, not off the screen');
 });
 
 test('forward the cards leave to the left and come in from the right; back is the other way', async () => {
@@ -36,17 +37,17 @@ test('forward the cards leave to the left and come in from the right; back is th
   const out = [el(), el()], inn = [el(), el()];
   rail.leave(out, { dir: 1, dist: 400 });
   rail.enter(inn, { dir: 1 });
-  assert.equal(xOf(inn[0]!), 56, 'in from slightly right');
+  assert.equal(xOf(inn[0]!), THROW_IN, 'in from slightly right');
   assert.equal(inn[0]!.v.opacity, '0', 'fading in as it slides');
   for (let i = 0; i < 3; i++) tick(16);
-  assert.equal(xOf(inn[0]!), 56, 'the new cards wait while any old card is still going out: none lies over another');
+  assert.equal(xOf(inn[0]!), THROW_IN, 'the new cards wait while any old card is still going out: none lies over another');
   assert.ok(xOf(out[0]!) < 0 && xOf(out[0]!) >= -THROW_OUT, 'out a little to the left, fading');
   assert.ok(parseFloat(out[0]!.v.opacity!) < 1, 'and fading out');
   for (let i = 0; i < 80; i++) tick(16);
   assert.ok(xOf(out[0]!) >= -THROW_OUT - 1e-6 && out[0]!.v.opacity === '0', 'gone: invisible after a short slide');
   assert.equal(inn[0]!.v.transform, undefined, 'at rest the inline values are let go');
   const b = el(); rail.enter([b], { dir: -1 });
-  assert.equal(xOf(b), -56, 'back: in from the left');
+  assert.equal(xOf(b), -THROW_IN, 'back: in from the left');
   const c = el(); rail.leave([c], { dir: -1, dist: 400 }); tick(16); tick(16);
   assert.ok(xOf(c) > 0, 'back: out to the right');
 });
@@ -56,10 +57,10 @@ test('the data card comes in 40 ms behind the words', () => {
   const w = [el()], d = [el()];
   rail.enter(w, { dir: 1, delay: 0, par: PARALLAX.words });
   rail.enter(d, { dir: 1, delay: STAGGER, par: PARALLAX.data });
-  assert.equal(xOf(d[0]!), 56, 'on screen the same start (its offset is divided by its parallax, then scaled by it)');
+  assert.equal(xOf(d[0]!), THROW_IN, 'on screen the same start (its offset is divided by its parallax, then scaled by it)');
   tick(16); tick(16);
-  assert.ok(xOf(w[0]!) < 56, 'the first card has set off');
-  assert.equal(xOf(d[0]!), 56, 'the second card is 40 ms behind the first, still at its start');
+  assert.ok(xOf(w[0]!) < THROW_IN, 'the first card has set off');
+  assert.equal(xOf(d[0]!), THROW_IN, 'the second card is 40 ms behind the first, still at its start');
 });
 
 test('a card taken mid-way goes on from where it is, never from a jump; a second enter does not restart it', () => {
@@ -167,7 +168,7 @@ test('a card moved by the rail has its CSS transition switched off while it move
   tick(16); assert.equal(a[0]!.v.transition, 'none');
   for (let i = 0; i < 60; i++) tick(16);
   assert.equal(a[0]!.v.transition, undefined, 'the card\'s own transition is back at rest');
-  assert.match(rail.log.join(' '), /in 56->0px 520ms/);
+  assert.match(rail.log.join(' '), /in 16->0px 360ms/);
 });
 
 test('the first card of a talk fades in where it stands, rising a little, never popping in', () => {
@@ -192,7 +193,7 @@ test('the data card a slide keeps does not follow the finger, and glides with th
   assert.match(layer, /keeps: \(dx\) => [\s\S]{0,200}?keptByMove\(deck\.id, stops, pos, .*view\?\.data \? baseKey : null/, 'the layer says whether the data card is kept by the slide a drag goes to');
   assert.match(drag, /filter\(\(c\) => !\(c\.data \? keep\.data : keep\.words\)\)/, 'a kept data card is left out of the drag');
   assert.match(frame, /transition: `transform \$\{IN_MS\}ms \$\{RAIL_CSS\} \$\{OUT_DONE\}ms`/, 'its move to a new place waits for the old cards to be gone, then runs as long as the new cards\' entrance');
-  assert.equal(OUT_DONE, 272);
+  assert.equal(OUT_DONE, 176);
 });
 
 // Mohammad, 20 Nov: "the last question slide the card is not expanding as fast as the text" and "i should be able to swipe on last card to close and go back to the figure".
@@ -211,7 +212,7 @@ test('a card whose words grow is revealed in the measuring callback, and a swipe
 test('a card the finger took far on keeps going the way it went: it never drifts back toward its end as it fades (the bounce)', () => {
   const { rail, tick } = world();
   const w = [el()], b = [el()];
-  rail.drag(w, -120, 0.9, PARALLAX.words);            // the finger took it 120 px left (the soft stop is further than the 56 px a card leaves by)
+  rail.drag(w, -120, 0.9, PARALLAX.words);            // the finger took it 120 px left (the soft stop is further than the 16 px a card leaves by)
   rail.leave(w, { dir: 1 });
   let last = xOf(w[0]!);
   assert.equal(last, -120, 'it goes on from the finger');
