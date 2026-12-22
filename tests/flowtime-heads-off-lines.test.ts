@@ -37,11 +37,12 @@ test('the talks have day charts (the walk below is not empty)', () => {
   assert.ok(cases.some((c) => c.id === 'tipping/injury'), 'Tipping 3 is walked');
 });
 
+// (end values at the heads are the printed notes' layout since 22 Dec; on screen they stand right of the plot, tests/charts-flowtime.test.ts)
 test('no day chart\'s end value is crossed by the other line, at the iPhone\'s and the Mac\'s widths', () => {
   const bad: string[] = [];
   let n = 0;
   for (const { id, ser, keys } of cases) for (const [w, dev, cap] of SIZES) {
-    const c = ctxOf('dark', w, dev), f = c.type.sm;
+    const c = { ...ctxOf('dark', w, dev), paper: true }, f = c.type.sm;
     const { frame } = flowTimeFrame({ ser, clock: 'days', keys, cap } as Any, ser.ax.end, c);
     const lines = frame.shapes.filter((x) => x.k === 'path').slice(0, 2).map((x) => (x as Any).pts as number[]);
     const heads = frame.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 600 && Math.abs(x.size - 1.1 * f) < 1e-9);
