@@ -252,7 +252,8 @@ const total_s = secs();
 // What this run checked and did not, for whoever releases it (scripts/gate-manifest.mjs, judged by scripts/release-gate.mjs). Written whether the run passed or not; a failed one says so.
 const notRun = { chartData: notRunCharts, budget: [...fit.left.filter((l) => l.why === 'budget').map((l) => l.file), ...late], slow: fit.left.filter((l) => l.why === 'slow').map((l) => l.file), deeper: plan.left, sweepsSlow: swept.slow, treeWideSlow: wide.left.map((f) => f.replace(/^tests\//, '')) };
 const partial = Object.values(notRun).some((l) => l.length);
-try {
+// (a shard is a part of a run, so it writes no manifest: the verdict judges the parts together)
+if (!shard) try {
   const dirty = dirtyFiles(root);
   const chartKey = await import('../src/ui/charts/baked/key.ts').then((m) => String(m.engineKey()), () => '');
   const manifest = buildManifest({ tree: contentTree(root), commit: gitOk('rev-parse', '--verify', '-q', 'HEAD') ? git('rev-parse', 'HEAD') : '', branch: gitOk('rev-parse', '--abbrev-ref', 'HEAD') ? git('rev-parse', '--abbrev-ref', 'HEAD') : '',
