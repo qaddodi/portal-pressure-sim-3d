@@ -39,6 +39,7 @@ const KEY_STILL: Record<string, number[]> = {
   'next-bleed/relation': [300, 350, 370, 532, 790],
   // (11 Dec, the engine moves of 237965f and 8a06daa, the renal tone and the kidney readings: outflow's dots crowd at 300, 350 and 370 in the light look and next-bleed's at 790 again, so they carry numbers and a key there (Mohammad's 4 Dec pick).)
   'outflow/relation': [300, 350, 370],
+  'recompensation/relation': [300],   // (21 Dec, engine 5b00bef and 7cfabd17: its dots crowd at 300 again, in every look; his 4 Dec pick, numbers and a key there)
 };
 const segDist = (g: readonly number[], x: number, y: number) => {
   const [ax, ay, bx, by] = g as [number, number, number, number], dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0;
