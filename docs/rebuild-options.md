@@ -1,5 +1,7 @@
 # Rebuilding the app in 3D with cel shading
 
+> **History, not a to-do list.** Research from 19 Nov, before the 3D app existed. The app is built.
+
 Version 3, 19 Nov 2026, 2 PM ET. Research and recommendations only; no code changed. What is new since version 2:
 
 - It now fits the **three repos** you approved today: `qaddodi/hales-engine` (the shared body-wide pressure engine, portal first),

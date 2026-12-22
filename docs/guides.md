@@ -15,7 +15,7 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 
 ## The pictures (25 Nov 2026, review R8)
 
-Ten shots of the running 3D app replace the earlier ones, in place and in the same shapes (five screens, each on a Mac-size window and an iPhone-size one): the top bar with the PREVIEW tab, the main menu open, the Tests card, the portal vein card, and Settings with Copy feedback report ringed. Each shot is cut to the shape of its place in the PDF; `scripts/capture-guide-shots.mjs` takes them and `scripts/guides-edits.json` (`pictures`) says which shot replaces which picture.
+Ten shots of the running 3D app replace the earlier ones, in place and in the same shapes (five screens, each on a Mac-size window and an iPhone-size one): the top bar with the PREVIEW tab, the main menu open, the Tests card, the portal vein card, and Settings with Copy feedback report ringed. Each shot is cut to the shape of its place in the PDF; `scripts/capture-guide-shots.mjs` takes them and `tests/fixtures/guides-edits.json` (`pictures`) says which shot replaces which picture.
 
 ```
 VITE_CHANNEL=preview VITE_BUILD=<branch>@<commit> npx vite --port 5173 --host 127.0.0.1
@@ -35,4 +35,4 @@ python3 scripts/guides-pictures.py /tmp/shots                   # lays the ten s
 
 ## When to update them
 
-When a change alters anything a guide shows or says (buttons, Settings rows, Copy feedback report, the first steps), update both PDFs in the same push and keep the file names. A Settings picture and its rows must match the app's Settings sheet (Appearance: Light, Soft, Dark, Navy, Black, System; Display: Figure Cool, Balanced, Rich and a More page holding Blur effect, Figure detail, Auto detail, Sharp while moving and the Figure depth switches (docs/approved/figure-presets.md); Keyboard shortcuts). `tests/guides.test.ts` checks the files exist, point at the 3D preview and carry no address.
+When a change alters anything a guide shows or says (buttons, Settings rows, Copy feedback report, the first steps), update both PDFs in the same push and keep the file names. A Settings picture and its rows must match the app's Settings sheet (Appearance: Light, Soft, Dark, Navy, Black, System; Display: Figure Basic, Balanced, Rich and a More page holding Blur effect, Figure detail, Sharp while moving and the Figure depth switches (docs/approved/figure-presets.md); Keyboard shortcuts; and on iPhone and iPad, Teaching card on top). Auto detail was removed on 19 Dec. `tests/guides.test.ts` checks the files exist, point at the 3D preview and carry no address.

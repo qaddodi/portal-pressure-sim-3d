@@ -1,5 +1,7 @@
 # The HVPG slice: plan
 
+> **History, not a to-do list.** The 19 Nov plan for the first slice; the app has long outgrown it. For today's layout see `docs/interfaces.md` and `AGENTS.md`.
+
 19 Nov 2026, version 1. Plan only; no app code yet. Read with `look-and-feel.md` and the mocks (https://claude.ai/artifact/74tCejAXQrfgeSh63L26ZD).
 The slice is the first piece of the 3D app you will see on your devices, so it is held to the full done bar (section 5), not a demo standard.
 
