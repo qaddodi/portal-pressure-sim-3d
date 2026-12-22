@@ -283,7 +283,7 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   });
 
   // the other states as small filled points in their line's colour, named beside the first; a walk joins them in order
-  const dr = clean ? Math.max(5, 0.4 * f) : Math.max(3.5, 0.3 * f);
+  const dr = Math.max(3.5, 0.3 * f);
   let nth = 0;
   interface DotPt { txt: string; full: string; at: ([number, number] | null)[]; first: [number, number] | undefined; hasName: boolean }
   const dotPts: DotPt[] = dots.map((d) => {
@@ -423,7 +423,8 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   // the one line's reading at the case: a point on the line, a drop to the axis, the value large and what it is under it
   if (G.solo && ok && ser) {
     const l = ls[0], y = goal!.ys[0] as number, px = cx, py = YL(clamp(y, sL.min, sL.max)), ink = lk('cv.name', {}, l.c), r = Math.max(7, 0.55 * f);
-    const value = varixFloorWord(l.k, y) ?? minusFixed(y, l.d), where = xk === 'hvpg' ? `HVPG ${minusFixed(goal!.x as number, ax.d)}` : `${minusFixed(goal!.x as number, ax.d)} ${ax.unit}`;
+    const value = varixFloorWord(l.k, y) ?? `${minusFixed(y, l.d)}${String(l.unit).startsWith('%') ? '%' : ''}`;
+    const at0 = minusFixed(goal!.x as number, ax.d), where = xk === 'hvpg' ? `HVPG ${at0}` : `${at0} ${ax.unit}`;
     const dl = lk('cv.dot', {}, l.c);
     boxes.push([px - r - 2, py - r - 2, px + r + 2, py + r + 2], [px - 2, py, px + 2, B]);
     const at = soloBlock(value, `${l.name} ${l.unit}`, `at ${where}`, [px, py], [L, T, R, B], f, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });

@@ -133,7 +133,8 @@ test('every varix / wall-stress chart calls out the case\'s HVPG, varix and wall
             const j = t.lines.indexOf(k), y = goal.ys[j] as number;
             return k === 'wall' ? `${Math.round(y)}%` : `${minusFixed(y, 1)} mm`;
           })];
-          for (const x of want) { assert.ok(words.includes(x), `${id} at ${w} (${look}): "${x}" is not on the chart (${words.join(' | ')})`); said++; }
+          // (a one-line chart says the HVPG in the words under its large reading, "at HVPG 18.0": docs/decisions.md, 22 Dec 2026)
+          for (const x of want) { assert.ok(words.some((q) => q === x || q === `at ${x}`), `${id} at ${w} (${look}): "${x}" is not on the chart (${words.join(' | ')})`); said++; }
         }
       }
     });

@@ -1,9 +1,5 @@
-// A day chart's end values stand clear of the other line (capture 94f3447 item 14, Tipping 3 on the iPhone: "2.5 L" at the ascites line's end was struck through by the HVPG line; every row
-// at the head
-// crossed one line or the other, and the value stayed where it stood). Now a value with no clear row at its head slides along a row into the plot and its leader says whose it is (flowtime/frame.ts
-// slideClear). Every day chart of every talk, at the iPhone's and the Mac's card widths: no head value is crossed by the other line (its own line may run under it only where nothing else is
-// clear: the
-// halo breaks it, as the first values do). Before: 15 values on 8 slides (Budd-Chiari, Carvedilol, Cause treated, Outflow, Prehepatic, Recompensation, Tipping).
+// A day chart's end values stand clear of the other line (capture 94f3447 item 14, Tipping 3: "2.5 L" was struck through by the HVPG line). On paper a value with no clear row at its head
+// slides into the plot under a leader (flowtime/frame.ts slideClear); on screen the readings stand right of the lines (flowtime/ends.ts). Every day chart of every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { allCopiedDecks } from '../src/ui/charts/baked/make.ts';
@@ -37,22 +33,36 @@ test('the talks have day charts (the walk below is not empty)', () => {
   assert.ok(cases.some((c) => c.id === 'tipping/injury'), 'Tipping 3 is walked');
 });
 
-// (end values at the heads are the printed notes' layout since 22 Dec; on screen they stand right of the plot, tests/charts-flowtime.test.ts)
-test('no day chart\'s end value is crossed by the other line, at the iPhone\'s and the Mac\'s widths', () => {
+// (end values at the heads are the printed notes' layout since 22 Dec, judged at the column card's width: the notes never print at a phone's)
+test('no day chart\'s end value is crossed by the other line on paper', () => {
   const bad: string[] = [];
   let n = 0;
-  for (const { id, ser, keys } of cases) for (const [w, dev, cap] of SIZES) {
-    const c = { ...ctxOf('dark', w, dev), paper: true }, f = c.type.sm;
-    const { frame } = flowTimeFrame({ ser, clock: 'days', keys, cap } as Any, ser.ax.end, c);
+  for (const { id, ser, keys } of cases) {
+    const c = { ...ctxOf('dark', 440, 'desktop'), paper: true }, f = c.type.sm;
+    const { frame } = flowTimeFrame({ ser, clock: 'days', keys, cap: 0 } as Any, ser.ax.end, c);
     const lines = frame.shapes.filter((x) => x.k === 'path').slice(0, 2).map((x) => (x as Any).pts as number[]);
     const heads = frame.shapes.filter((x): x is TextShape => x.k === 'text' && x.weight === 600 && Math.abs(x.size - 1.1 * f) < 1e-9);
     heads.forEach((t, k) => {
       n++;
       const wd = cw(t.s, t.size, true), x0 = t.anchor === 'end' ? t.x - wd : t.x;
-      if (lines.some((p, j) => j !== k && pathHitsBox(p, [x0, x0 + wd, t.y - 0.85 * f, t.y + 0.25 * f], 0))) bad.push(`${id} ${w}: "${t.s}"`);
+      if (lines.some((p, j) => j !== k && pathHitsBox(p, [x0, x0 + wd, t.y - 0.85 * f, t.y + 0.25 * f], 0))) bad.push(`${id}: "${t.s}"`);
     });
   }
-  console.log(`${n} end values judged; ${bad.length} crossed by the other line`);
-  assert.ok(n >= 150, `${n}`);
+  assert.ok(n >= 50, `${n}`);
+  assert.deepEqual(bad, []);
+});
+
+// On screen (docs/decisions.md, 22 Dec 2026) the two readings and their names stand right of the plot, where no line runs.
+test('every day chart\'s end readings stand right of the lines, inside the frame and clear of each other, at the iPhone\'s and the Mac\'s widths', () => {
+  const bad: string[] = [];
+  for (const { id, ser, keys } of cases) for (const [w, dev, cap] of SIZES) {
+    const c = ctxOf('dark', w, dev), { frame, G } = flowTimeFrame({ ser, clock: 'days', keys, cap } as Any, ser.ax.end, c);
+    const ends = frame.shapes.filter((x): x is TextShape => x.k === 'text' && x.anchor === 'start' && Math.abs(x.x - (G.R + 8)) < 1e-9);
+    const rows = ends.map((t) => [t.y - 0.72 * t.size, t.y] as const).sort((a, b) => a[0] - b[0]);
+    const inside = ends.every((t) => t.x + cw(t.s, t.size, true) <= w + 0.5 && t.y - 0.78 * t.size >= -0.5 && t.y <= frame.h + 0.5);
+    const apart = rows.every(([a], i) => !i || a >= rows[i - 1]![1] - 0.5);
+    const lineEnd = Math.max(...frame.shapes.filter((x) => x.k === 'path').flatMap((x) => (x as Any).pts.filter((_: number, i: number) => i % 2 === 0) as number[]));
+    if (ends.length < 4 || !inside || !apart || lineEnd > G.R + 0.5) bad.push(`${id} ${w}: ${ends.map((t) => t.s).join(' | ')} (${ends.length}, inside ${inside}, apart ${apart})`);
+  }
   assert.deepEqual(bad, []);
 });
