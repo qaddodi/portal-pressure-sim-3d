@@ -95,7 +95,7 @@
 /* (The organs with a look of their own keep it over the general turn above, as they did before it: the right atrium's faint rim and line, no
    inner shade of its own, and the kidney's heavier outline, Mohammad's 21 Oct request. Same specificity, so they come after it.) */
 /* Every live number uses tabular figures, so digits hold still as the model runs. */
-.metric, .vital, .kv dd, .tl-time, .stage-clock, .cmp-table, .cut-table, .hp-chip, .ctl-val, #labels text { font-variant-numeric: tabular-nums; }
+.metric, .vital, .kv dd, .tl-time, .cmp-table, .cut-table, .hp-chip, .ctl-val, #labels text { font-variant-numeric: tabular-nums; }
 
 /* ── Live instrument workspace ─────────────────────
    Instruments share the figure column, independent of the patient panel. No floating windows
@@ -148,7 +148,7 @@
 /* (Its blur and tint drawn on the GPU under the callout layers instead, glass-gl.js: the outline above stays the DOM's) */
 /* (The Present cards likewise, recs A2: their blur and tint in the figure's canvas under them (presenter.js build, stage.cardGlass), each card's border,
    edge and shadow still the DOM's. Specific enough to win over every glass rule above, the stacked and the phone's bar included.) */
-.pz-shade.pz-shade.pz-shade.pz-shade[data-gl], .pz .pz-data.pz-data.pz-data.pz-data.pz-data[data-gl], .pz .pz-fk.pz-fk.pz-fk.pz-fk.pz-fk[data-gl], .pz .pz-case.pz-case.pz-case.pz-case.pz-case[data-gl], .pz .pz-bar.pz-bar.pz-bar.pz-bar.pz-bar[data-gl] { background: none; }
+.pz-shade.pz-shade.pz-shade.pz-shade[data-gl], .pz .pz-data.pz-data.pz-data.pz-data.pz-data[data-gl], .pz .pz-case.pz-case.pz-case.pz-case.pz-case[data-gl], .pz .pz-bar.pz-bar.pz-bar.pz-bar.pz-bar[data-gl] { background: none; }
 /* The phone's Details, Treat and Tests sheets: their paper (the plate, sheet-move.js) is frosted GPU glass like every card (main.js sheetGlass;
    Mohammad, 2 Nov 2026, "CARDS ARE GLASS"), cut at the sheet's still foot as the sheet's own clip cuts the page. */
 .has-plate.has-plate > .sheet-plate.sheet-plate.sheet-plate[data-gl] { background: none; }
