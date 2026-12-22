@@ -68,8 +68,8 @@ export const microPart = scenePart<CelScene>()({
   },
   /** The parts a dive into `view` needs are primed: the Lobule's alone for the Lobule, all of them for the sinusoid. */
   primedFor(view: string): boolean { return view === 'lobule' ? this.lobuleReadyNow || this.microPrimedNow : this.microPrimedNow; },
-  /** The dive frame may be shown: the sinusoid's shapes are built, or the view is the Lobule (or the body, coming back from it) and its own parts are primed. */
-  get diveParts(): boolean { return this.microReady || (this.figureView !== 'sinusoid' && this.lobuleReadyNow); },
+  /** The dive frame may be shown: the sinusoid's shapes are built, or the Lobule's own parts are primed and the camera is still its (the view, or a held dive on from it). */
+  get diveParts(): boolean { return this.microReady || (this.lobuleReadyNow && (this.figureView !== 'sinusoid' || this.heldDive !== null)); },
   /** Ready and primed: the first shown frame builds nothing. */
   get microPrimedNow(): boolean { return this.microReady && this.microPrimed && this.microPrimed2 && this.micro!.lobule.plateIn && this.chipHas('lobule') && this.chipHas('sinusoid'); },
   /** Builds the two 3D parts and prepares the sinusoid's shapes in slices of their own, each a task of its own in an idle slot (a timer where the browser has no idle callback: Safari), so no slice lands inside a

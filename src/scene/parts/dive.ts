@@ -33,8 +33,8 @@ export const divePart = scenePart<CelScene>()({
    *  camera flies between the lobule and the sinusoid (the view being left stays drawn until it lands) the tissue comes in over the lobule by how far the dive has gone (the pose's own distance: the
    *  shots' `r`, blended geometrically, whatever the room and the screen), as the zoom does it. */
   stepSinusDive(): void {
-    // (only while the camera is really flying: a dive share kept past the landing would hold the tissue dim, its detail, names and arrows away)
-    const flying = this.hideLeftBehind && this.sinus.isVisible && this.rig.isMoving;
+    // (flying, or waiting to fly: a held dive has not landed, else the lobule stands aside for a sinusoid the camera is not at: black, 22 Dec)
+    const flying = this.hideLeftBehind && this.sinus.isVisible && (this.rig.isMoving || this.heldDive !== null);
     const share = flying ? diveShare(this.rig.pose.shot.r, 2.5 * LOBULE_SCALE, 3 * SIN_SCALE) : null;
     this.sinus.setDive(share);
     // (the same rule as the lobule in the liver: nothing of the sinusoid is drawn until the dive is close to landing. Before, its frame was up for the whole flight and a line of it
