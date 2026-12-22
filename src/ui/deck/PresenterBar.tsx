@@ -18,6 +18,7 @@ import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
 import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 import { Control } from '../surface/Button.tsx';
+import { useRemote } from './remote/remote-store.ts';
 
 // the family's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const Chevron = ({ icon }: { icon: string }) => (
@@ -33,6 +34,8 @@ export function PresenterBar() {
   const move = useUi((s) => s.move);
   const jump = useUi((s) => s.jump);
   const first = isFirst(pos), end = useUi((s) => atEnd(s));
+  // (an iPhone runs the talk: the buttons fade off the big screen and the glass draws back to the colour key, deck-ui.css)
+  const remote = useRemote((s) => s.on);
   const place = barOf(vp), barEl = useRef<HTMLDivElement>(null);
   useMark(barEl, '.deck-ui', 'bar-head', place.edge === 'head');
   const sideways = isSideways(vp.w, vp.h);
@@ -73,7 +76,7 @@ export function PresenterBar() {
   return (
     <>
       {/* (data-keyed: the lens key stands in this pill, beside its buttons or above them on a sideways phone) */}
-      <div ref={barEl} className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter"
+      <div ref={barEl} className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter" data-remote={remote ? '' : undefined}
         data-keyed={keyed && place.edge !== 'head' ? (sideways ? 'top' : 'side') : undefined} style={phone
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
         ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: pillWidth(vp, more) }

@@ -96,6 +96,8 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useTimeline` | `src/ui/timeline/store.ts` | What the History list and play bar read of the timeline: revision, count, can undo, can redo. Written by `publishTimeline`. |
 | `useTreat` | `src/ui/treat/store.ts` | Treat: whether its card is open, its tab, whether Changes is the page showing. |
 | `useWhy` | `src/ui/why/store.ts` | The Why panel: the metric asked about, its state and result. |
+| `useShown` | `src/ui/deck/remote/remote-phone.tsx` | The iPhone remote page's copy of the talk: the line's state, what the Mac last said, the slide list and the picture. Lives on the phone only. |
+| `useRemote` | `src/ui/deck/remote/remote-store.ts` | The iPhone remote on the Mac: the address its join code carries, and whether a phone is running the talk. Written by `remoteAddress` and `remoteHeard`. |
 
 ### Tests and actions
 

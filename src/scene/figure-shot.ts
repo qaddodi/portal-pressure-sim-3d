@@ -15,6 +15,8 @@ export interface ShotOpts {
   keepSize?: boolean;
   /** with `timed`: wait for the GPU's finish after the draw (a profile's own question; the read back otherwise waits for it) */
   finish?: boolean;
+  /** drawn at the ratio it rests at, so nothing is resized (the iPhone remote's picture, made while the talk runs) */
+  asIs?: boolean;
 }
 export type FigureShot = (want: number, o?: ShotOpts) => Shot | null;
 let shot: FigureShot | null = null;

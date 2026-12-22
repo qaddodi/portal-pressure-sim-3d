@@ -177,7 +177,7 @@ function SceneBridge() {
       const el = gl.domElement, r = el.getBoundingClientRect();
       if (r.width <= 0 || !cel.rig.placed) return null;
       // (a batch that keeps its size: the resting ratio is read once, at its first shot, and the ratio is set only when the picture's differs)
-      const rest = heldRest ?? gl.getPixelRatio(), s = pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
+      const rest = heldRest ?? gl.getPixelRatio(), s = o?.asIs ? rest : pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
       let out: HTMLCanvasElement, ms: { draw: number; readback: number } | undefined;
       try {
         if (o?.keepSize) heldRest = rest;
@@ -189,8 +189,8 @@ function SceneBridge() {
         out = copyOfCanvas(el);
         if (o?.timed) ms = { draw: t1 - t0, readback: clock.nowReal() - t1 };
       } finally {
-        if (!o?.keepSize) { gl.setPixelRatio(rest); heldRest = null; if (o?.restore !== false) cel.render(gl); }
-        clock.invalidate('figure-shot');
+        if (!o?.keepSize && !o?.asIs) { gl.setPixelRatio(rest); heldRest = null; if (o?.restore !== false) cel.render(gl); }
+        if (!o?.asIs) clock.invalidate('figure-shot');
       }
       return { canvas: out, css: { x: r.left, y: r.top, w: r.width, h: r.height }, ...(ms ? { ms } : {}) };
     });

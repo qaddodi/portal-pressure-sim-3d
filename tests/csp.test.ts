@@ -17,6 +17,8 @@ test('the policy: this origin only, the inline boot script by hash, no unsafe-ev
   assert.doesNotMatch(p.split('; ').find((d) => d.startsWith('script-src'))!, /unsafe-inline/);
   assert.match(p, /object-src 'none'/);
   assert.doesNotMatch(p, /https?:/, 'no other origin is allowed');
+  // (the one socket off this origin: the service that introduces the Mac and the iPhone remote, docs/approved/lecture-remote.md)
+  assert.deepEqual(p.match(/wss?:\/\/[^ ;]+/g), ['wss://0.peerjs.com']);
   const out = withCsp(html);
   assert.match(out, /<meta charset="utf-8">\n  <meta http-equiv="Content-Security-Policy" content="default-src 'self'/);
   assert.equal(withCsp(out.replace(/\n  <meta http-equiv="Content-Security-Policy"[^>]*>/, '')), out, 'the same page gives the same policy');
