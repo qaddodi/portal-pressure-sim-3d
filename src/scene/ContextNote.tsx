@@ -23,7 +23,7 @@ export function ContextNote() {
   const reload = state === 'stuck' || filesOn;
   const words = state === 'stuck' ? GL_LOSS.stuck : state === 'lost' ? GL_LOSS.redrawing : lost.includes('organs') || !lost.length ? FILE_LOSS.organs : FILE_LOSS.art;
   return (
-    <div ref={box} className="sh-glnote" data-glass role="status" aria-live="polite" aria-hidden={!on} inert={!on} style={{ opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none' }}>
+    <div ref={box} className="sh-glnote" data-glass role="status" aria-live="polite" data-unseen={!on || undefined} aria-hidden={!on} inert={!on} style={{ opacity: on ? 1 : 0, pointerEvents: on ? 'auto' : 'none' }}>
       <span>{words}</span>
       {reload && <Button kind="text" onClick={() => { void reloadKeepingState(); }}>{GL_LOSS.reload}</Button>}
     </div>

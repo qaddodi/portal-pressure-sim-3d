@@ -205,3 +205,16 @@ test('a phone draws a lighter glass (less blur, no saturation pass) with the sam
   for (const [w, h] of [[375, 667], [440, 956], [956, 440], [667, 375]] as const) assert.match(layoutClassOf(w, h), /^phone/);
   for (const [w, h] of [[744, 1133], [1133, 744], [1024, 1366]] as const) assert.doesNotMatch(layoutClassOf(w, h), /^phone/);
 });
+
+test('a glass nobody can see declares no blur: a note that is away, the faces a talk fades out, the Tests layer a talk puts away', () => {
+  // (the two notes are always mounted at opacity 0, so each says when it is unseen)
+  for (const f of ['src/scene/ContextNote.tsx', 'src/ui/shell/ErrorNote.tsx']) assert.match(readFileSync(f, 'utf8'), /data-unseen=\{![\w]+ \|\| undefined\}/, `${f} keeps a blur while away`);
+  for (const sel of ['[data-glass][data-unseen]', '[data-mode="deck"] > .app :is(.topbar, .vdock) [data-glass][data-fades]', '[data-away="true"] [data-glass]']) {
+    const rule = new RegExp(`${sel.replace(/[[\]().*+?^$|\\]/g, '\\$&')} \\{[^}]*(?<!-webkit-)backdrop-filter: none`);
+    assert.match(bare, rule, sel);
+  }
+  // (the blur is cut as the fade ends, never at its start: the delay is the fade's own duration)
+  assert.match(bare, /\[data-unseen\] \{[^}]*backdrop-filter 0s linear var\(--d-small\);/);
+  assert.match(bare, /\[data-fades\] \{[^}]*backdrop-filter 0s linear var\(--d-surface\);/);
+});
+
