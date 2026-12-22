@@ -14,9 +14,17 @@ import { memo } from './disk-memo.ts';
 
 type Moment = { P: ArrayLike<number>; Pf: ArrayLike<number>; Q: ArrayLike<number>; Qf: ArrayLike<number> };
 const copy = (a: ArrayLike<number>): ArrayLike<number> => (a as Float64Array).slice();
-/** The live engine's four readings (every 1.6 s of the 1x clock) from a slide's state, kept on disk by the engine's code and the state; atRest below still judges them live. */
+// (One run a state: 566 slides show 202 states, and a run each took the file past the server gate's 240 s after every engine pin.)
+const ran = new Map<string, Moment[]>();
 function movesOf(deck: string, slide: string, r: { snap?: unknown; params?: unknown }): Moment[] {
-  const salt = createHash('sha256').update(JSON.stringify([r.snap, r.params])).digest('hex');
+  const salt = createHash('sha256').update(JSON.stringify([r.snap, r.params])).digest('hex'), had = ran.get(salt);
+  if (had) return had;
+  const out = movesRun(deck, slide, r, salt);
+  ran.set(salt, out);
+  return out;
+}
+/** The live engine's four readings (every 1.6 s of the 1x clock) from a slide's state, kept on disk by the engine's code and the state; atRest below still judges them live. */
+function movesRun(deck: string, slide: string, r: { snap?: unknown; params?: unknown }, salt: string): Moment[] {
   return memo(`rest-${deck}-${slide}`, ['src/engine/hales/portal/engine.js', 'src/engine/hales/portal/scenario.js'], () => {
     const e = new Engine({ params: r.params as never });
     e.restore(acceptSnapshot(r.snap));
