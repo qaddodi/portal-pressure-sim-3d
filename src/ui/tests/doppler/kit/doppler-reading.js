@@ -127,7 +127,6 @@ export function createReading(env) {
   // The gated segment of a stent, and how much faster it runs than the open stent (1 elsewhere, and on any other vessel).
   const isStentProbe = () => meta().kind === 'tips';
   const gateOf = () => stentGate(env.dopGate(), env.params(), probe);
-  let gf = 1;
   // Whose jet a gate reads: the stent's deliberate reduction (always mid stent) or its end stenosis (stent-geom.js gateKindsFromParams). Gates over the range that sit only on the reduction read as intended.
   const gateKinds = () => gateKindsFromParams(env.params(), probe, kindOf(EDGES[EI[probe]]), GATE_KINDS);
   const reductionOnly = (peaks, hi) => reductionJet(peaks, gateKinds(), hi);

@@ -2,7 +2,7 @@
 // the same value: how far the balloon is inflated (0 down … 1 wedged). The pressure starts to climb the moment the
 // balloon starts to fill, rides it up, and holds its plateau once the vein is wedged; deflating runs it back the same way.
 
-import { easeIn, easeMove } from './motion.js';
+import { easeMove } from './motion.js';
 
 // ── The procedure timing table ──
 // One rhythm for every procedure (motion recommendations, item 8): a catheter or scope travels at one speed, so a longer route takes longer
@@ -35,7 +35,6 @@ export const cruise = (t, r = 0.2) => {
   const v = 1 / (1 - r);
   return t < r ? cruiseRamp(t, r, v) : t > 1 - r ? 1 - cruiseRamp(1 - t, r, v) : v * (r / 2 + (t - r));
 };
-
 
 // The HVPG procedure's sequence, in ms from the start, laid out from the table above.
 // (settle: the wedged pressure has reached its plateau and the still column starts to fill; callout: the column

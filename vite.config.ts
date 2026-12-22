@@ -11,6 +11,8 @@ import { withCredit } from './scripts/credit.mjs';
 import { chartCodeSig } from './scripts/chart-code-sig.mjs';
 import { glslComments } from './scripts/glsl-comments.mjs';
 import { factFields } from './scripts/fact-fields.mjs';
+import { searchIndex } from './scripts/search-index.mjs';
+import { libraryAddresses } from './scripts/library-addresses.mjs';
 
 /** The built page's Content-Security-Policy (scripts/csp.mjs). Build only: the dev server's own inline scripts would be refused. */
 function csp(): Plugin {
@@ -55,6 +57,16 @@ function glModules(): Plugin {
   };
 }
 
+/** `virtual:search-index`: the words Search ranks every slide by, read from the decks as the build stands (scripts/search-index.mjs). */
+function searchWords(): Plugin {
+  const id = 'virtual:search-index';
+  return {
+    name: 'search-index',
+    resolveId: (s) => (s === id ? '\0' + id : undefined),
+    load: async (i) => (i === '\0' + id ? `export default ${JSON.stringify(await searchIndex())};` : undefined),
+  };
+}
+
 /** Which library chunk a module goes in (undefined: the bundler decides, as for all of the app's own code). */
 export function vendorChunk(id: string): string | undefined {
   const m = /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(id.split('\\').join('/'));
@@ -71,7 +83,7 @@ export default defineConfig({
   base: './',
   // (the signature of the code the baked chart numbers are made by: ui/charts/baked/key.ts, scripts/chart-code-sig.mjs)
   define: { __CHART_CODE_SIG__: JSON.stringify(chartCodeSig()) },
-  plugins: [glslComments(), factFields(), react(), credit(), glModules(), appPreload(), csp()],
+  plugins: [libraryAddresses(), glslComments(), factFields(), react(), credit(), glModules(), searchWords(), appPreload(), csp()],
   // the 2D stylesheets' `:not([hidden])` also means "not faded off" here (scripts/fade-hidden.mjs; Plan 42)
   // (dkInTwins: the .dk-in twin of every 2D rule that names the card's direct child; on since Mohammad's review of the captures, 27 Nov: scripts/dk-in-twins.mjs)
   // (viewportUnits: every vh, vw and vmin is built as the registered px length --u-*, so a card laid out under CSS zoom is the resting card, scripts/viewport-units.mjs)

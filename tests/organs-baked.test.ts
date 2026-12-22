@@ -7,6 +7,7 @@ import { gunzipSync } from 'node:zlib';
 import type { BufferGeometry } from 'three';
 import { organsDigest } from '../scripts/organs-digest.mjs';
 
+const { keptBytes } = await import('./helpers/kept-bytes.ts');
 const { setOrganData, ORGAN_MESHES, setBakedOrgans, bakedOrgans } = await import('../src/scene/organs/meshes.ts');
 const f = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(f.buffer.slice(f.byteOffset, f.byteOffset + f.byteLength) as ArrayBuffer);
@@ -86,4 +87,10 @@ test('the raw stomach the scope fits to is the finished stomach\'s own arrays, s
   let worst = 0; for (let i = 0; i < pa.length; i++) worst = Math.max(worst, Math.abs(pa[i]! - pb[i]!));
   assert.ok(worst <= 0.5 / BAKED_Q + 1e-6, `the raw positions are the file's to its grid (${worst})`);
   assert.deepEqual(Array.from(arr(raw, 'position')), Array.from(arr(fin, 'position')), 'and are the finished stomach\'s positions exactly');
+});
+
+test('the raw organ made on request keeps its own arrays, not the whole file it was read from', async () => {
+  const { bytes: kept, held } = await keptBytes(() => decodeOrgans(bytes.slice().buffer as ArrayBuffer)!.raw);
+  assert.ok(held[RAW_IDS[0]!]!().getAttribute('position').count > 0, 'and the organ is still made');
+  assert.ok(kept < bytes.length / 2, `${(kept / 1e6).toFixed(2)} MB kept of a ${(bytes.length / 1e6).toFixed(2)} MB file`);
 });

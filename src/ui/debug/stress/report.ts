@@ -34,7 +34,6 @@ const PROBLEM = /CAPTURE FAILED|AUDIT FAILURE|still not still|did not load|could
 export const isProblem = (n: string): boolean => PROBLEM.test(n);
 
 export const failed = (e: Entry): Check[] => e.checks.filter((c) => !c.ok);
-const bad = (e: Entry): boolean => failed(e).length > 0 || e.issues.length > 0;
 
 /** The checks a card record gives: nothing past a card's foot, and, when the record carries the collisions read from real rectangles (audit/collide.ts),
  *  no control hidden and no words covered or cut, and, when it carries the figure's faults (audit/figure-faults.ts), the four checks of the figure. */

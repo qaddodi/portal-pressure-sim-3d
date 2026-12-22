@@ -33,7 +33,6 @@ const still = reduced;
 const EMPTY = { present: false, closed: false, glued: false, type: '—', typeOn: false, grade: '—', sev: 'ok', diam: '—', wall: '—', red: W.red.none, redOn: false, label: G.viewAria };
 
 // (the Glue press, glue.ts: the one place this pane reaches the figure, kept out of the file that asks for page-only frames)
-export { glueNow } from './glue.ts';
 
 /** What the stomach view's slots read: the readings (dashes until the model has a fundal varix), whether there is one, and why the Glue button is not ready ('' when it is). */
 export type GasRd = NonNullable<ReturnType<typeof gastricReadings>> & { has: boolean; why: string };

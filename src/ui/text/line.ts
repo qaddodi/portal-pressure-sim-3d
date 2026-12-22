@@ -1,7 +1,7 @@
 // A slide's line as pieces the card can set: plain words, a live reading, a cut-off, a term that points at the figure, bold words.
 // The same markup the deck uses ({hvpg}, {hvpg:0}, {>=10 mmHg}, [label](term), **bold**).
 
-import { parseToken, valueText } from './tokens.ts';
+import { parseToken } from './tokens.ts';
 
 export type Piece =
   | { t: 'text'; text: string }

@@ -61,4 +61,4 @@ export function markedKeys(s: LinkState): Set<string> {
 export const vesselsOfKey = (key: string | null): readonly string[] => (key ? LINK_VESSELS[key] ?? [] : []);
 
 /** The classes a linked word wears (charts.css): kept with the chart text layer, which is in the boot entry. */
-export { LINK_ON, LINK_QUIET, LINK_WORD } from './text-layer.ts';
+export { LINK_ON, LINK_WORD } from './text-layer.ts';

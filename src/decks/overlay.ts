@@ -18,9 +18,9 @@ import { amendAlbumin } from './ag/albumin-amend.ts';
 import { amendStain } from './lobule-stain.ts';
 import { amendSliderDays } from './slider-days.ts';
 import { amendNoteLabels } from './note-labels.ts';
-import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, uprightPhoneHeight, isShortPhone } from './short-phone.ts';
+import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, uprightPhoneHeight } from './short-phone.ts';
 import { SHORT_PHONE_PANELS, SHORT_PHONE_WINDOWS } from './short-phone.ts';
-export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, isShortPhone };
+export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt };
 import { amendControls } from './overlay/controls.ts';
 import { amendLadder } from './overlay/ladder.ts';
 import { amendInstruments, amendStentCurves } from './overlay/instruments.ts';
@@ -484,6 +484,7 @@ const TABLE_KEYS = ['visual', 'cols', 'asc', 'rowHead', 'of', 'vs', 'window'] as
 export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'albumin/summary-2': 'What albumin changes: terlipressin and three infusions',
   'treatment/summary-2': 'Effect of each treatment on the gradient: octreotide, terlipressin and TIPS',
+  'where-resistance/ladders-2': 'Six levels of resistance: the other three cases',
   'tips-candidacy/summary-2': 'The indication, liver, heart and brain decide: ascites and the heart',
   'same-gradient/summary-2': 'One HVPG: high inflow',
   'same-gradient/summary-3': 'One HVPG: a splenorenal shunt',
@@ -706,7 +707,8 @@ export function amendSplitPages(
       } else {
         // (a part that only carries the rest of its card, cut at a row, has no sentence of its own: the words are shared over the parts before it)
         const lead = parts?.length === n ? [...Array(n).keys()].filter((j) => !isBare(parts[j]!)) : null;
-        if (typeof s.line === 'string') p.line = pair ? pairLine(pair, parts!, i, sentences(s.line)) : share(s.line, lead?.length ?? n, lead?.indexOf(i) ?? i);
+        const whole = !!win && typeof s.line === 'string' && sentences(s.line).length < n;   // (a chart cut by rows with too few sentences keeps its words on every part)
+        if (typeof s.line === 'string') p.line = whole ? s.line : pair ? pairLine(pair, parts!, i, sentences(s.line)) : share(s.line, lead?.length ?? n, lead?.indexOf(i) ?? i);
         if (typeof s.line === 'string' && lead && !pair && !lead.includes(i)) p.line = '';
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);

@@ -62,7 +62,7 @@ import { Vector3 } from 'three';
 import { presenceOf, type PresenceFrame } from '../vessels/network.ts';
 import { PLATE_BOUNDS, FIGURE_Z } from '../anatomy/placeholder.ts';
 import { showNumber, restyle, writeTone, writeTint } from './roll.ts';
-import { StationExtras, NO_EXTRAS, type Extras } from './readings.ts';
+import { StationExtras, NO_EXTRAS } from './readings.ts';
 import { useLens } from '../lenses/store.ts';
 import { useCompare } from '../../ui/compare/store.ts';
 import { useBlood } from '../blood/options.ts';

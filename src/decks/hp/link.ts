@@ -33,7 +33,6 @@ import { setNextPlate } from '../../scene/lobule/next-plate.ts';
 import { setShownFp, setMorphToShown } from '../../scene/labels/settled.ts';
 import { HV_VALID_KEY, EUS_VALID_KEY, HV_READINGS, hvpgNotMeasurable, eusNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 
-import { clock } from '../../clock/frame.ts';
 import { reduced } from '../../ui/a11y/motion.ts';
 /** How long the figure takes to ease to the next slide's state when the patient stays (ms; slide-motion.ts: the MORPH_ONE_MS). */
 export const MORPH_MS = 1200;

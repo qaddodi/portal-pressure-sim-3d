@@ -338,12 +338,12 @@ export class Sinusoid3D {
     // (RBC_SEG round. 40 was set against a dashed outline (22 segments, eyes 20 Nov) before the ink hull went DoubleSide and stopped culling by normal (6f7d101), which is what the dashes were;
     //  the cell is a few px across, so 16 segments read round and cost 40% of the triangles: 2560 to 1024 a cell, review 21 Nov #12)
     this.rbc = many('red-cells', unitRbc(RBC_SEG, RBC_RINGS), RBC_CAP, { ink: null, rim: S.LINE }, true);
-    // (order: the ground first, then the solid shapes; the see-through membrane and the arrows last)
     for (const p of [this.ground, this.disse, this.troughFar, this.trough, this.bead, this.beadLine, this.bores, this.cells, this.nuclei, this.nucleoli,
       this.bile, this.endoNi, this.kup, this.kupN, this.hsc, this.hscN, this.bm, this.arrows,
       this.media, this.mediaNuc, this.mediaFibre]) this.group.add(p.group);
     for (const p of [this.villi, this.fibres, this.albumin, this.rbc]) this.group.add(p.group);
     this.bm.renderOrder = ORDER.sinusoidFocus;
+    [this.trough, this.troughFar, this.ground].forEach((p, i) => { p.renderOrder = ORDER.sinusoidBack + i * 0.01; });
     // (each lane's cells sit on a low-discrepancy lattice in (along, across, depth), so however many are drawn they are spread evenly, never clumped or leaving a hole:
     //  a random scatter of a thousand cells piled some on top of each other beside empty stretches)
     const r = mulberry(91), lanes = [[0, RBC_CAP_MAIN], [-1, RBC_CAP_FAR], [1, RBC_CAP_FAR]] as const;

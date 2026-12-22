@@ -2,13 +2,13 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "531e538c5c15d0b47c876d59b4a427bd492292f5"
+    "commit": "87d93b358fa9276bace66ab312626a5439429b2e"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
     "hales/core/gap.js": "cd5cd6c39350e3c942db8bd63d2944f22db06a044470d8a774ba07b657f2286a",
     "hales/core/linalg.js": "2bd3b0e1a3aad1b89058975a29959d8ecdb3c5421fef2d73c8bd52fb8af801cc",
-    "hales/core/physiology.js": "2361f3288bffdbb40a5e83378ab46cacb05339f957a50da697bfb68b54e65175",
+    "hales/core/physiology.js": "890e49cb3560229cfe48a5ec683988115e6d5a3bb54d2a0741f5243f9e4f041d",
     "hales/host/actions.js": "37733574dd27300513b9952f691b89ab031811ef33bb9cdbcf58e7d12aa10bcd",
     "hales/host/clock.js": "3b174a784c3f5cb75e43e90c0adbd132ebc8db485f7e1855dddf7325cd857104",
     "hales/host/frames.js": "28bd3bd46ec8459e0b743f5d5e78fda6046f630d6412dab991ec139dca6f8360",
@@ -27,7 +27,7 @@
     "hales/portal/bedside-rest.js": "27db3dc7051edd8d9768e92116406b9a380f0bc155f77ba5e483438a6751fec9",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "c414fdf7ab448f2dcde7bf1f386e97d0b31d2b48421cde2cef1b652051d983a6",
+    "hales/portal/engine.js": "d644b45b38ebb2f1ed3e713e03dab6a59541eb20b9f9209f243c7899715482e5",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "ac67dd0bf060d04a49c31ead779ceecec0c804ba5f68f16400be70e4b8942f0f",

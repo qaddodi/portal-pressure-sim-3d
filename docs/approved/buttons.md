@@ -36,6 +36,8 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
   compare chips of a slide stay chips and are never an action.
 - **The close is the X** (`CloseX`, `surface/parts.tsx`); no surface says "Done" beside it.
 
+- **No box in a bar** (his pick A, 22 Dec 2026, `icons.md`): a bar's button is its icon and word on the bar, with the soft fill on hover and no outline; Play keeps its ink and a pressed Chart or Compare its own fill.
+
 ## Where buttons go (placement rules)
 
 - **Panel or sheet:** the X at the head's right; the surface's own tools in the head left of the X (icons where words do not fit); the action row at the foot,

@@ -11,14 +11,14 @@ import { anyMoving } from '../any-moving.ts';
 import { Vector3 } from 'three';
 import { FADE, labelOpacity } from './alpha.ts';
 import { boxKey } from './claim-store.ts';
-import { COMPACT_W, ZOOM_IN, ZOOM_OUT, extraRoom, flaggedStations, freeSet, keepExtras, type LabelLevel } from './free-set.ts';
+import { COMPACT_W, ZOOM_IN, ZOOM_OUT, extraRoom, freeSet, keepExtras, type LabelLevel } from './free-set.ts';
 import { NO_EXTRAS, reservedDelta, reservedNumber, type Extras } from './readings.ts';
 import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
-import { type Form, type Item, type Placement, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
+import { type Form, type Item, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
 import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit, namesQuantity } from './unit-rule.ts';
 import { vesselBands, vesselLinesSteps } from './vessel-lines.ts';
-import { STATIONS, ROUTE_STATIONS, figureCourses, type Station } from './stations.ts';
+import { STATIONS, ROUTE_STATIONS, type Station } from './stations.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, organPaperAt, type Silhouettes, type To2Screen } from './organ-screen.ts';
 import { x3, y3 } from '../figure-frame.ts';
@@ -153,7 +153,6 @@ export interface LabelState {
 const LEADER_LINE_COST = 9;
 export const NO_STATE: LabelState = { named: new Set(), shown: new Set(), tones: {}, picked: null, cath: null, organNames: false, quiet: false, proc: null, key: null, presenting: false };
 
-
 export type Kind = 'station' | 'key';
 
 export interface Draw {
@@ -244,8 +243,6 @@ function sayOf(ex: Extras): Say {
   if (ex.alert) say.alert = ex.alert;
   return say;
 }
-
-const FORM_NAMES = ['full', 'abbr', 'value'] as const;
 
 const PATH_SAMPLES = 20;
 
@@ -949,7 +946,6 @@ export class LabelController {
   /** The cards themselves (no pointer's run). */
   cathCards(): Box[] { return this.show.cards; }
 }
-
 
 /** The vessel's half width on the canvas at its middle: its drawn radius times the pixels one scene unit covers there. */
 function vesselHalfWidthPx(s: Station, d: LabelDeps, a: Vector3, b: Vector3): number {

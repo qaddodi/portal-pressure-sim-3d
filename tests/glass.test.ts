@@ -16,7 +16,7 @@ const SITES: readonly [cls: string, file: string][] = [
   ['sheet-plate', 'src/ui/treat/TreatCard.tsx'], ['ac-plate', 'src/ui/action/ActionCard.tsx'], ['t-card', 'src/ui/tests/TestsLayer.tsx'], ['cmp-banner', 'src/ui/compare/CompareUi.tsx'],
   ['dk-card', 'src/ui/cards/CardFrame.tsx'], ['dk-strip', 'src/ui/wallet/Strip.tsx'],
   ['case-bar', 'src/ui/case/CaseBar.tsx'], ['cs-card', 'src/ui/case/StopCard.tsx'], ['cs-pass', 'src/ui/case/StopCard.tsx'], ['cs-own', 'src/ui/case/CaseGuard.tsx'], ['thumb-bar', 'src/ui/shell/ThumbBar.tsx'],
-  ['sh-waitcue', 'src/ui/shell/wait-cue.ts'], ['dop-vmenu', 'src/ui/tests/doppler/VesselMenu.tsx'],
+  ['sh-waitcue', 'src/ui/shell/wait-cue.ts'], ['dop-vmenu', 'src/ui/tests/doppler/VesselMenu.tsx'], ['remote-join', 'src/ui/deck/remote/remote-join.tsx'],
 ];
 /** the shells' own boxes */
 const SHELLS: readonly [string, string, RegExp][] = [
@@ -149,6 +149,7 @@ const NOT_GLASS: readonly [RegExp, string][] = [
   [/^\.action-card$/, 'the action card: its plate (.ac-card > .ac-plate) is the glass'],
   [/^\.um-pv$/, 'the menu row preview: glass when it is on (data-glass while .um-pv.on)'],
   [/^\.tool-card$/, "the tool card: no 3D component renders it"],
+  [/^\.rm-sheet$/, "the iPhone remote's slide list: its page has no figure behind it"],
   [/^\.ir-menu$/, "IR's TIPS views menu: it opens inside the Tests card, which is the glass, so it is not nested in a glass (its corner became --r-inner when ir.css took it, 3 Dec 2026, which is how this test first saw it)"],
 ];
 /** the classes of every box that says data-glass: the sites above, the shells' boxes (Panel's .sh-sheet, Dialog's .sh-dialog, .modal and .pal, Menu's three skins) and the one card frame's faces */
@@ -204,4 +205,14 @@ test('a phone draws a lighter glass (less blur, no saturation pass) with the sam
   const { layoutClassOf } = await import('../src/ui/layout/card-rules.ts');
   for (const [w, h] of [[375, 667], [440, 956], [956, 440], [667, 375]] as const) assert.match(layoutClassOf(w, h), /^phone/);
   for (const [w, h] of [[744, 1133], [1133, 744], [1024, 1366]] as const) assert.doesNotMatch(layoutClassOf(w, h), /^phone/);
+});
+
+test('a glass nobody can see declares no blur, cut as its fade ends: a box marked unseen, the faces a talk fades out, the Tests layer a talk puts away', () => {
+  const rules = loadRules().filter((r: { file: string }) => r.file === 'ui/glass.css');
+  const off = (sel: string) => rules.find((r: { selector: string; decls: Map<string, { value: string }> }) => r.selector === `html:not([data-noglass]) ${sel}` && r.decls.get('backdrop-filter')?.value === 'none');
+  for (const [sel, fade] of [['[data-glass][data-unseen]', '--d-small'], ['.sh-root[data-mode="deck"] > .app :is(.topbar, .vdock) [data-glass][data-fades]', '--d-surface'], ['[data-away="true"] [data-glass]', '']] as const) {
+    const r = off(sel);
+    assert.ok(r, `${sel} keeps its blur`);
+    if (fade) assert.ok(r.decls.get('transition')!.value.endsWith(`backdrop-filter 0s linear var(${fade})`), `${sel} cuts the blur before its fade ends`);
+  }
 });

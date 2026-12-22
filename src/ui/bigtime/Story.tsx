@@ -4,7 +4,6 @@
 // "Show on the figure" is pressed (a restore, through the switch), and the sheet goes then, since it covers the figure. Each moment keeps its ways back and to Compare; Undo and Redo
 // are the chart head's tools (`UndoRedo`) and Play the case is the sheet's foot (`PlayCase`), by the placement rules (docs/approved/buttons.md).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useShell } from '../shell/store.ts';
 import { runFeature } from '../shell/features.ts';
 import { timeline, getInterventionLabels, type Entry } from '../timeline/index.ts';
 import { useTimeline } from '../timeline/store.ts';
@@ -188,7 +187,6 @@ export function PlayCase() {
   );
 }
 
-
 /** Undo and Redo, History's two ways along the course, as two icon buttons among the chart head's tools (the play bar's Undo is under the sheet while it is up).
  *  Each is the play bar's own feature, so a case asks first. */
 export function UndoRedo() {
@@ -206,7 +204,7 @@ export const storyEmpty = (): boolean => timeline.entries().length <= 1;
 
 /** The story. `onPick(day)` puts the chart's playhead on a day (and brings the day into the window). */
 export function Story({ onPick }: { onPick(day: number): void }) {
-  const v = useView(true), entries = timeline.entries();
+  const v = useView(true);
   const pin = useBig((s) => s.pin), preset = useEngine((s) => s.presetId);
   const list = useRef<HTMLDivElement>(null);
   // `user`: the hand is on the story (a scroll is the learner's, and moves the playhead); `own`: the day the story itself last put the playhead on, so its own pin does not scroll it back

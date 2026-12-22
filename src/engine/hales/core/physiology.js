@@ -28,6 +28,12 @@ export function tubeResistanceFactor(ptmFrom, ptmTo, refFrom, refTo, kd) {
   const a2 = tubeArea(refTo, kd) / tubeArea(ptmTo, kd);
   return Math.min(TUBE_R_CAP, 0.5 * (a1 * a1 + a2 * a2));
 }
+/** tubeResistanceFactor with the two reference areas already worked out (tubeArea at refFrom and refTo): the same arithmetic. */
+export function tubeResistanceOnAreas(ptmFrom, ptmTo, areaFrom, areaTo, kd) {
+  const a1 = areaFrom / tubeArea(ptmFrom, kd);
+  const a2 = areaTo / tubeArea(ptmTo, kd);
+  return Math.min(TUBE_R_CAP, 0.5 * (a1 * a1 + a2 * a2));
+}
 /** The most a collapsed tube's resistance rises over its reference (tubeResistanceFactor's ceiling: a shut vein still leaks). */
 export const TUBE_R_CAP = 2500;
 

@@ -40,7 +40,7 @@ sheet 3 blank 5.9% fill 1.00
       section.slide.open y37.3 h49.0 w90.0 "After a liter of salineA l"
     div.col y86.2 h88.0 w90.0 "Fig. 4 Flowtime.Sources: B"
       section.slide.cont y0.0 h74.8 w90.0 "Fig. 4 Flowtime.Sources: B"
-      section.slide.cont.open y74.8 h13.2 w90.0 "resistance falls as flow r"
+      section.slide.cont.open y74.8 h13.2 w90.0 "flow rises to .12 mmHg12 m"
   div.band.plate-band y89.1 h136.4 w185.9 "PV 20PV 21PV 22Fig. 5 Show"
     section.slide.plate.open y0.0 h136.4 w185.9 "PV 20PV 21PV 22Fig. 5 Show"
       div.plate-head y4.7 h0.0 w185.9 ""

@@ -1,7 +1,7 @@
 // The Trials pane's decisions (trials-pane.js, its pure part): each landmark trial against the patient on screen (trial-fit, copied by B10), sorted into the list's sections, with the chips of
 // the rules that keep trials out, a row's two lines, and the pips. The words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
 import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generated.ts';
-import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
+import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
 import { hvpgSev, ppgSev, psgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
 import { ptipsByHvpg } from '../../clinical/source.ts';
 import { hvpgNotMeasurable, stentedBy, HV_STENTED, PSG, psgWord } from '../../engine/hv-flag.ts';
@@ -15,7 +15,6 @@ export interface Groups { fits: Placed[]; possible: Placed[]; no: Placed[]; unkn
 export interface Sections { closest: Placed[]; also: Placed[]; no: Placed[]; unknown: Placed[] }
 
 export const TRIAL_IDS: readonly string[] = Object.keys(TRIALS);
-export const GROUPS = Object.freeze([['fits', FITS_HEAD], ['possible', 'Possibly fits'], ['no', 'Not this patient'], ['unknown', 'Cannot tell from the model']] as const);
 /** The list's sections, in order: [key, heading]. */
 export const SECTIONS = Object.freeze([['closest', 'Closest to this patient'], ['also', 'Also possible'], ['no', 'Not this patient'], ['unknown', 'Needs history the model lacks']] as const);
 export const MARK: Record<string, string> = { na: '?' };

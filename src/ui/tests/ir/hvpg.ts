@@ -8,7 +8,6 @@ type Sev = 'ok' | 'caution' | 'danger';
 export const HVPG_SCRIPT = C.HVPG_SCRIPT as unknown;
 export const STEPS = C.STEPS as readonly (readonly string[])[];
 export const TB = C.TB as { probe0: number; probe1: number; abort: number; back: number; end: number };
-export const ABORT_MSG = C.ABORT_MSG as string;
 export const ABORT_CAP = C.ABORT_CAP as string;
 export const RESULT_CAP = C.RESULT_CAP as Record<Sev, string>;
 export const measureLabel = C.measureLabel as (running: boolean, hasResult: boolean) => string;

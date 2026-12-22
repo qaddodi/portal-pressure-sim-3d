@@ -4,7 +4,7 @@
 import { TORSO_NAMES, type Shot } from '../../scene/camera/shots.ts';
 import type { LobuleCam } from '../../scene/lobule/shots.ts';
 import { DEFAULT_LENS, LENS_IDS, type LensId } from '../../scene/lenses/model.ts';
-import { STATIONS, TERM_STATIONS } from '../../scene/labels/stations.ts';
+import { STATIONS } from '../../scene/labels/stations.ts';
 import { RES_KEYS, type ResKey } from '../../scene/circuit/res-model.ts';
 import { camPlan, slideCam, turnedShot, type CamPlan } from './cams.ts';
 import { layersOf } from '../../ui/deck/procs-plan.ts';

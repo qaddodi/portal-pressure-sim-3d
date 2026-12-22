@@ -7,7 +7,7 @@ import { sceneApi } from '../../scene/api.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { useShell } from '../shell/store.ts';
 import { registerFeature } from '../shell/features.ts';
-import { fmtClock, captureFrame, timeline, patientLabel, type Entry } from '../timeline/index.ts';
+import { fmtClock, captureFrame, patientLabel, type Entry } from '../timeline/index.ts';
 import { useCompare, type Pin } from './store.ts';
 import { CMP, pinnedMoment } from './words.ts';
 import { activeLabels } from './labels.ts';

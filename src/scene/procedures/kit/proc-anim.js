@@ -7,22 +7,20 @@
 //   BRTO: right femoral vein → IVC → left renal vein → the gastrorenal shunt, its balloon near the renal end.
 //   BATO: through the liver into the right portal vein → portal and splenic veins → the short gastric feeder of the varices.
 
-import { frameFor, cancelFrame } from './shims.js';
 import { ease, cruise, k01, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS } from '../../../ui/tests/kit/hvpg-clock.js';
 import { COIL_B } from './proc-routes.js';
 import { PROCEDURES } from './procedure-names.js';
-import { easeMove, createReversible, reduced } from './shims.js';
+import { easeMove } from './shims.js';
 import { NODES } from '../../../engine/hales/portal/topology.js';
 import { hvpgSev, ppgSev, EUS_SITE_NOTE } from '../../../engine/hales/portal/pressure-cuts.js';
 // (whether the HVPG can be taken: the engine's metrics hvpgValid and hvpgReason, read by engine/hv-flag.ts; review 3 Dec, CH-01)
 import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS, eusNotMeasurable, eusWhy } from '../../../engine/hv-flag.ts';
 // (whether a TIPS has a route: a different question, the right hepatic vein's own patency, which the TIPS is made from; the engine's rule, pressure-cuts.js hvMeasure)
 import { hvMeasure } from '../../../engine/hales/portal/pressure-cuts.js';
-/** @import { ProcFrame, ProcStops, ProcCatheter, ProcStage, PlayOpts } from './proc-anim-types.js' */
+/** @import { ProcFrame, ProcStops } from './proc-anim-types.js' */
 const rhvShut = (p) => !hvMeasure(p, 'R').passes;
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 const NODE_I = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
-const nextFrame = frameFor('proc-anim');
 
 // Each step: [id, its word (the callout on the part it works on, and its numbered step in the teaching card), the caption, a
 // short word, the shot it plays in, the vessel its callout names, the station names shown with it, where along that vessel the
@@ -31,7 +29,7 @@ const nextFrame = frameFor('proc-anim');
 // in (panning only, at one scale); 'tip', the stretch it works on, held still (for BRTO and BATO the balloon with the vessel ahead,
 // closer); 'fill', BRTO and BATO's sclerosant, the view following its front up to the varices; 'work', their result, the shunt and the
 // varices (stage-cath.js oblitFocus: mock B, his pick, 7 Nov 2026). A new shot glides in only between steps, and
-// playProcedure waits for it to land before anything moves (his asks, 29 Oct: the zoom jumped, the callouts moved, the catheter
+// the player waits for it to land before anything moves (his asks, 29 Oct: the zoom jumped, the callouts moved, the catheter
 // could not be seen; recs in review/procedure-animation-ideas). The first step's callout comes once the catheter has arrived.
 // T: the sequence in ms from the start (apply: the model takes the change; back: the catheter starts out; end: it has gone).
 // stops: where each step ends; presented, one Next plays one step and holds at its stop.
@@ -95,11 +93,6 @@ const tipsCoilInT = () => {
 const TIPS_COIL_IN_T = tipsCoilInT();
 const TIPS_COIL_IN_STOPS = [TIPS_COIL_IN_T.travel1 + 600, TIPS_COIL_IN_T.end];
 const TIPS_COIL_STOPS = [TIPS_T.travel1 + 600, TIPS_T.over1 + 300, TIPS_T.inflate1 + 400, TIPS_COIL_T.coil1 + 500, TIPS_COIL_T.end];
-// How long a shot may glide (ms), as a slide's own camera does: it asks for the camera's own time for the move (cathFocus scale: stage-glide.js
-// camMs, 480 to 900 ms by how far it goes), this being the ceiling. The procedure waits for the glide to land, and a little more, at each new shot.
-const SHOT_MS = 1500;   // motion-scale: own pace (a shot's camera glide of a procedure)
-// (cathFocus's options, made once. A shot with no times of its own is timed by the camera, on an arc for a long move; BRTO's, BATO's and the glue's keep their own, straight.)
-const SHOT_CAM = { scale: true }, SHOT_OWN = { scale: false };   // (both go straight: no arcs since 19 Nov 2026, STG-4)
 // BRTO and BATO glide straight (no arc), each shot as long as its move needs: the way in, the short push in to the balloon, the fill (the
 // same framing: no move), the pull back to the result. Played step by step, their result stays framed when they end, until the slide
 // moves on (holdEnd: the old camera glided home while the catheter was still backing out). Mock B, his pick, 7 Nov 2026.
@@ -420,16 +413,6 @@ export const GRAFTS = {
     before: { rex: false },
   },
 };
-// A treatment through the echoendoscope (EUS-guided coils and glue, Baveno VIII 5.40), played as BRTO and BATO are, step by step with a numbered callout on the varix.
-// It changes the model (the varix is closed), so it is not a measurement, and not a catheter, so it stays off the HVPG card's treatment buttons (PROCS). A slide plays it: Gastric varices,
-// its own Coils and glue slide just before Treat the spleen (his ask, 7 Nov 2026: "EUS guided coiling and glue injection ... before embolizing and removing the spleen as a step").
-// The scope goes down the esophagus, through the cardia on one wide turn and on under the fundus to a station over the varix (eus-scope.js EUS_GLUE_ROUTE); straight there, its transducer
-// faces the varix and the needle goes square from it into the varix (his ask). Coils are pushed out of the needle's point and curl inside the varix, then cyanoacrylate is injected over them.
-// The model then closes the varix alone (occluded C2: its X sits on the varix, never on the gastrorenal shunt, and the flow in it slows to a stop), as step 5 starts, after the glue's stop.
-// His ask, 10 Nov 2026 ("do it except 10", recs/eus-glue-steps.md item 6, option a): the way in is about 3.5 s, not 6.2 s: the scope cruises down the esophagus
-// (70% of the route, GLUE_ESO_U as u, held by tests/eus-glue.test.js) and slows for the turn through the cardia; one speed profile over the leg's time, built once,
-// GLUE_ESO_SPEED times the turn's speed there, eased across GLUE_EASE_FROM..GLUE_EASE_TO of the time and in and out at the two ends; glueWay(p) is the way in as u.
-const GLUE_ESO_U = 0.7025;
 const GLUE_WAY_MS = 3500, GLUE_ESO_SPEED = 2.5, GLUE_EASE_FROM = 0.34, GLUE_EASE_TO = 0.46;   // motion-scale: own pace (the glue scope's way in, his ask, 10 Nov 2026)
 const GLUE_MOVE = [[6000, GLUE_WAY_MS - 5700]];
 const GLUE_RUN = (() => {
@@ -642,7 +625,6 @@ export const stepMarks = (kind, i) => {
   return m ? [m] : NO_NAMES;
 };
 
-
 /**
  * The procedure at t ms (pure): { u (0..1 of the way in), balloon, column (the sclerosant, 0..1), opacity, step (index into
  * steps, -1 once it has gone), shot ('way' | 'tip', '' once it has gone), and for the TIPS needle and wire (their tips, as u; 0:
@@ -793,153 +775,3 @@ function glueFrame(T, t, back, opacity, step, shot, f) {
   return f;
 }
 
-// How many procedures or measurements are playing (one catheter or scope on the figure at a time: each card asks before it starts one).
-let runs = 0;
-// A parked scope fading out in place after its run was stopped (P.parkMs): any run that starts meanwhile ends the fade at once.
-let parkFade = 0;
-
-// Going back through a step runs it backwards (the balloon goes down, the sclerosant drains, the catheter backs out), a little
-// faster than forward. Autoplay (Tests) holds at each stop for AUTO_HOLD ms before the next step.
-const BACK_SPEED = 1.6, RUSH_SPEED = 6, AUTO_HOLD = 1600, LAND_MS = 160, STILL_MAX_MS = 3500;   // motion-scale: own pace (the landing of a step reversed)
-
-/**
- * Plays a procedure on the figure, step by step. stepped: hold at each step's stop until next(), back() or to(k) (a
- * presentation: Next and Back); otherwise each step follows the last after a short hold (Tests). to: the stop to play to first.
- * apply() / unapply(): the model takes the change as the sequence passes T.apply, and gives it back when going back past it.
- * onStep(i): the step on show changed. onMark(mark, names, marks): the step's callout (a treatment mark), the station names it shows
- * and all its callouts (a measurement's keep the earlier readings beside it); false while it has none (the catheter on its way in);
- * null once the procedure has gone. read(): the model frame now (a measurement reads its pressures from it as each callout comes). onFrame(frame, t): each frame. onEnd({ done, rewound }): it ended, played through or gone back to
- * before its start. park (stepped only): the run starts already standing at stop `to`, the clock there, without playing the steps before it and without calling apply()
- * (the model already has the change: Back onto a played-through slide, his ask, 10 Nov 2026); going back past T.apply still calls unapply(). Returns { next, back, to, stop({ home }), running, at, step }.
- */
-/** @param {ProcStage} stage @param {string} kind @param {PlayOpts} [opts] */
-export function playProcedure(stage, kind, { stepped = false, to = 0, apply = null, unapply = null, onFrame = null, onStep = null, onMark = null, onEnd = null, read = null, hold = false, onHold = null, from = 0, park = false, quiet = false } = {}) {
-  const P = specOf(kind), T = P.T, n = P.stops.length, rd = READS[kind];
-  // (hold: the last step stops where the stent is in and the balloon down, the catheter still in, for a reading to go on from there (release); from: the place, u,
-  // a reading goes on from.)
-  const stopAt = (k) => (hold && P.holdT && k === n - 1 ? P.holdT : P.stops[k]);
-  if (rd) for (const k in rd) rd[k] = NaN;
-  runs++; parkFade++;
-  let at = stepped ? Math.max(0, Math.min(n - 1, to | 0)) : 0, goal = stopAt(at);
-  park = park && stepped;
-  // (One record for the frame and one for the catheter, kept for the whole run and written in place: the stage reads the catheter's as it
-  // is given, and holds it only to read it again, so the last frame's values are what it keeps.)
-  const fr = { u: 0, balloon: 0, column: 0, opacity: 0, step: 0, shot: '', needle: 0, wire: 0, flash: 0, aim: 0, tgt: 0, fan: 0, read: 0, coil: 0, fade: 0 };
-  /** @type {ProcCatheter} */
-  const cat = { route: P.route || kind, u: 0, needle: 0, wire: 0, flash: 0, coil: 0, balloon: 0, balloonSpan: P.balloonSpan, column: 0, columnColor: kind === 'eusglue' ? 'var(--dev-glue)' : P.columnColor || 'var(--tr-scler)', aim: 0, tgt: 0, fan: 0, read: 0, fade: 0, ring: null, clock: 0, opacity: 0, labels: [], keep: !quiet, follow: false };   // (quiet: a measurement the learner starts from a card stands alone, as the HVPG catheter's readings do: the figure's names fade away while the needle works, setCatheter, and come back after)
-  // (The procedure's clock, in ms of the sequence, 1 ms a ms forward and BACK_SPEED back: a reversible clock, so Back or Next while a step is still
-  // moving slows the catheter and turns it round over D_FLIP, never in one frame. It lands exactly on each stop; the steps hold there.)
-  const t00 = park ? goal : from > 0 && kind === 'tipsgrad' ? GRAD_CARRY : 0;   // (a parked run starts at its stop)
-  const clock = createReversible({ ms: 1, min: 0, max: T.end, land: false, x: t00 });
-  let t = t00, raf = 0, held = false, rushing = false, last = performance.now(), shot = '', landT = 0, holdT = 0, applied = park, stops = null, over = false, step = -2, shownMark = -3, stillT = 0;
-  function wake() { if (!over && !raf) { last = performance.now(); raf = nextFrame(tick); } }
-  function tick() {
-    raf = 0;
-    const now = performance.now(), dt = Math.min(64, now - last); last = now;
-    const f = procFrame(kind, t, stops, fr, from);
-    if (f.step !== step && f.step >= 0) { step = f.step; onStep?.(step); }
-    // (The callout: a step's word once its step has happened (his ask, 29 Oct: "the callout should show up AFTER the step happens"),
-    // none while it plays.)
-    const mk = f.step < 0 ? -2 : t >= markAt(kind, f.step) ? f.step : -1;
-    if (mk !== shownMark && mk > -2) {
-      shownMark = mk;
-      if (mk >= 0 && rd) P.capture(mk, rd, read?.());
-      const ms = mk >= 0 ? stepMarks(kind, mk) : NO_NAMES;
-      onMark?.(ms[0] || false, P.steps[f.step][6] || NO_NAMES, ms);
-    }
-    // (The view follows the tip in on the first step, once its shot has landed; a measurement's, its work as well.)
-    cat.u = f.u; cat.needle = f.needle; cat.wire = f.wire; cat.flash = f.flash; cat.balloon = f.balloon; cat.column = f.column; cat.clock = t; cat.opacity = f.opacity;
-    cat.aim = f.aim; cat.tgt = f.tgt; cat.fan = f.fan; cat.read = f.read; cat.coil = f.coil || 0; cat.fade = f.fade || 0; if (rd) cat.ring = f.read === 1 ? (P.ring1 || 'var(--tr-pv)') : f.read === 2 ? (P.ring2 || 'var(--tr-hv)') : null;
-    if (P.labels) P.labels(t, rd, read?.(), cat.labels);
-    // (A measurement's scope is followed at its work too, from one station to the next: its shot names which, 'way' or 'tip'.)
-    // (BRTO and BATO's 'fill': the view follows the sclerosant's front.)
-    cat.follow = f.shot === shot && (shot === 'way' || shot === 'fill' || (P.measure && shot === 'tip')) && !stage.gliding?.() ? shot : false;
-    stage.setCatheter(cat);
-    stops ||= stage.cathStops?.() || null;
-    // The step's shot, glided to once (a slide's own glide, arcing on a long move). Until it lands nothing moves: no step starts
-    // with the camera on its way. (A switch from the circuit takes a moment: cathFocus says no until the route is drawn.)
-    if (f.shot && f.shot !== shot && stage.cathFocus(f.shot, P.shotMs?.[f.shot] ?? SHOT_MS, P.shotOpt?.[f.shot] || (P.shotMs ? SHOT_OWN : SHOT_CAM))) shot = f.shot;   // alloc-rare: only when a new step's shot starts to glide (a few times in a procedure)
-    if (!shot || stage.gliding?.()) landT = now;
-    // (A graft has no shot of its own: the figure stays where it is, so nothing waits for a camera.)
-    // (Never for long: a shot that cannot land (a route the figure has not drawn, a glide that never reports it is over) used to hold the clock at 0 for ever, the catheter
-    // never moving and every Next only counting steps on a run that went nowhere: Mohammad, 13 Nov 2026, the direct PPG slide stuck on "Needle in". After STILL_MAX_MS the
-    // step plays without its camera.)
-    let still = P.graft || rushing ? false : !shot || now - landT < LAND_MS;
-    if (still) { stillT ||= now; if (now - stillT > STILL_MAX_MS) still = false; } else stillT = 0;
-    if (!applied && t >= T.apply) { applied = true; apply?.(); }
-    else if (applied && t < T.apply) { applied = false; unapply?.(); }
-    onFrame?.(f, t);
-    if (t >= T.end) { finish(false); return; }
-    if (at < 0 && t <= 0) { finish(true); return; }
-    const t0 = t;
-    if (!still && t !== goal) {
-      // (Reduced motion, review PROC-7: the catheter's way in and out is content but not worth seconds of crawl, so the travel legs run at the rush speed; the work steps (needle, balloon, fill) keep their own pace.)
-      const way = f.shot === 'way' && reduced() ? 1 / RUSH_SPEED : 1;
-      clock.aim(goal, (goal < t ? 1 / BACK_SPEED : rushing ? 1 / RUSH_SPEED : 1) * way); t = clock.step(dt); holdT = 0;
-    }
-    else if (!still && !stepped && at < n - 1) { holdT ||= now; if (now - holdT >= AUTO_HOLD) { at++; goal = stopAt(at); holdT = 0; } }
-    else if (!still && !stepped && P.parkMs && goal < T.end) { holdT ||= now; if (now - holdT >= AUTO_HOLD) { goal = T.end; holdT = 0; } }   // (autoplay: the scope parked at its last stop is shown for a hold, then fades out and the run ends; a presentation waits there for the slide to move on)
-    // (Held at its last stop with the catheter in: the reading that goes on from here is asked for once, when this stop is reached and the camera has landed.)
-    if (hold && P.holdT && at === n - 1 && t === goal && !still && !held) { held = true; onHold?.(); if (over) return; }
-    // (Held at a stop with the camera landed and its last frame drawn: no frames until Next, Back or a step's button asks.)
-    if (still || t !== t0 || t !== goal || !stepped || at < 0) raf = nextFrame(tick);
-  }
-  function finish(rewound) {
-    over = true; raf = 0; runs--;
-    stage.setCatheter(null);
-    // (Played through step by step, BRTO and BATO keep their result framed: the slide's next move takes the camera from there.)
-    if (shot && !rewound && stepped && P.holdEnd) stage.cathForget?.();
-    else if (shot) stage.cathFocus('home', SHOT_MS, SHOT_CAM);   // alloc-rare: once, as the procedure ends
-    onMark?.(null, null);
-    onEnd?.({ done: !rewound, rewound });   // alloc-rare: once, as the procedure ends
-  }
-  // alloc-rare: once, as the procedure is stopped (an options record in, the end record out)
-  function stop({ home = true } = {}) {
-    if (over) return;
-    cancelFrame(raf); raf = 0; over = true; runs--;
-    // (A scope parked over its target fades out where it stands over P.parkMs, not cut: his ask, 10 Nov 2026. The run's own record is
-    // written down to nothing frame by frame; then the stage takes it away.)
-    if (P.parkMs && cat.opacity > 0.01) {
-      const id = ++parkFade, o0 = cat.opacity, t0 = performance.now();
-      const fade = () => {   // alloc-rare: a few dozen frames, once, as the slide moves on
-        if (id !== parkFade) return;
-        const k = k01(performance.now() - t0, 0, P.parkMs);
-        cat.opacity = o0 * (1 - ease(k));
-        if (k < 1) { stage.setCatheter(cat); nextFrame(fade); } else stage.setCatheter(null);
-      };
-      fade();
-    } else stage.setCatheter(null);
-    // alloc-rare: once, as the procedure is stopped
-    if (home && shot) stage.cathFocus('home', SHOT_MS, SHOT_CAM);
-    onMark?.(null, null);
-    // alloc-rare: once, as the procedure is stopped
-    onEnd?.({ done: false, rewound: false });
-  }
-  // (The first frame next frame, never inside this call: a caller's callbacks may name the run this returns.)
-  wake();
-  return {
-    /** On to the next step's stop (false on the last: the caller moves on). */
-    next() { if (over || at >= n - 1) return false; at++; goal = stopAt(at); holdT = 0; held = false; rushing = false; wake(); return true; },
-    /** Back to the stop before, running the step backwards; from the first, back to before the start, where it ends. */
-    back() { if (over) return false; at = at > 0 ? at - 1 : -1; goal = at < 0 ? 0 : stopAt(at); holdT = 0; held = false; rushing = false; wake(); return true; },
-    /** To step k's stop, forward or back. */
-    to(k) { if (over) return false; at = Math.max(0, Math.min(n - 1, k | 0)); goal = stopAt(at); holdT = 0; held = false; rushing = false; wake(); return true; },
-    /** Play the rest of the run out fast (a reading waits for it: the IVC's, which ends in its own withdrawal): the clock runs RUSH_SPEED times as fast and waits for no camera. */
-    rush() { if (over) return false; rushing = true; wake(); return true; },
-    stop,
-    /** Handing the catheter on to the reading that follows (it needs the run held at its last stop): this run is over without taking the catheter out or sending
-     *  the view home, and the place, u, the reading goes on from and the route it is on is returned (null when the run is not held there). */
-    release() {
-      if (over || !held) return null;
-      cancelFrame(raf); raf = 0; over = true; runs--;
-      return { u: fr.u, route: cat.route };
-    },
-    /** The cards changed the room: the shot on show framed again (false when there is none yet). */
-    // alloc-rare: only when the cards changed the room (a resize or a slide's change), not in a frame
-    refit(ms = 700) { if (over || !shot) return false; stage.cathFocus(shot, ms, { steady: true }); return true; },   // (the cards moved: a slow frame at its start holds the glide back, stage animateVT)
-    get running() { return !over; },
-    get at() { return at; },
-    get step() { return step; },
-    get held() { return held; },
-  };
-}

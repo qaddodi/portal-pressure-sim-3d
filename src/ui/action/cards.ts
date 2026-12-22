@@ -17,9 +17,9 @@ import type { ViewId } from '../shell/views.ts';
 import type { Sel } from './selection.ts';
 
 import type { Params } from './params.ts';
-import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinusoidStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
+import { EI, NI, piecesOf, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinusoidStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
-import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
+import { lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 import { sinusoidUnsettled } from '../../scene/lobule/model.ts';
 import { useScope } from '../tests/endo/scope-state.ts';
 import { treatedVarix } from '../../scene/procedures/kit/procedure-names.js';
@@ -97,7 +97,6 @@ export function normalizeSel(sel: Sel | null): Sel | null {
 // ── the verbs a card is made of ──
 const read = (unit: string, value: (env: Env) => string, label: string | null = null): Verb => ({ type: 'read', label, unit, value });
 const PRESS_NOTE = (n: number) => `${Math.round(n)} band${n >= 1.5 ? 's' : ''} placed`;
-const FMT1 = (x: number) => fmt(x, 1);
 const qOf = (env: Env, k: number) => (env.f.Qf || env.f.Q)[k]!;
 const pOf = (env: Env, i: number) => (env.f.Pf || env.f.P)[i]!;
 const PROC = TREAT_WORDS.procedures;
