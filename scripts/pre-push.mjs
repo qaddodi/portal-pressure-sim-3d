@@ -27,7 +27,7 @@ import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles } from './gate-ma
 import { cacheDir, restore, save } from './bake-cache.mjs';
 import { CORE_CHECKS } from './core-checks.mjs';
 import { gateResult, knownRedLine, partialBanner, quarantineFiles, reconcileRecord } from './gate-result.mjs';
-import { GIANT_SECONDS, alwaysOnServer, parseShard, planId, shardFiles } from './gate-shard.mjs';
+import { GIANT_SECONDS, alwaysOnServer, chartRoots, parseShard, planId, shardFiles } from './gate-shard.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const argv = process.argv.slice(2);
@@ -114,7 +114,7 @@ const listed = fit.run.filter((f) => !giants.includes(f));
 let mine = shard ? shardFiles(listed, shard, { seconds: (f) => balance[f] ?? timings[f] ?? 5, lane: new Set(lane) }) : listed;
 const took = shard ? { ...shard, plan: planId(listed), planned: listed.length, files: [...mine] } : null;
 // the tests that read the baked chart data, found through the import graph
-const needCharts = new Set(graph ? [...affectedBy(graph, ['tests/baked-decks.ts']).keys()].filter((f) => /^tests\/[^/]+\.test\.ts$/.test(f)).map((f) => f.replace(/^tests\//, '')) : tests.filter((t) => /baked-decks/.test(read(`tests/${t}`))));
+const needCharts = new Set(graph ? [...affectedBy(graph, chartRoots(shard)).keys()].filter((f) => /^tests\/[^/]+\.test\.ts$/.test(f)).map((f) => f.replace(/^tests\//, '')) : tests.filter((t) => /baked-decks/.test(read(`tests/${t}`))));
 
 const reach = [...depths.values()].filter((d) => d > 1).length;
 say(`pre-push: ${changed.length} changed file(s) against ${base} (fork ${fork.slice(0, 9)}); ${all ? 'the whole suite' : `${plan.run.length} test file(s) about them (${reach} reach a changed file through other files)`}`);

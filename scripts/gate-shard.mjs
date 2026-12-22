@@ -12,6 +12,9 @@ export const alwaysOnServer = (t) => /^notes-(chart|names)/.test(t);
 /** A file that takes longer than this on a runner holds the whole run up by itself, so a server run has it only when the change touches it. */
 export const GIANT_SECONDS = 420;
 
+/** What a test reaches when it waits for the baked charts. A runner holds the chain results too: run live they time out, and the Bake workflow starts the gate again. */
+export const chartRoots = (shard) => ['tests/baked-decks.ts', ...(shard ? ['tests/chain-results.ts'] : [])];
+
 /** `2/4` -> { index: 2, count: 4 }, shards counted from 1; null for anything else. */
 export function parseShard(text) {
   const m = /^(\d+)\/(\d+)$/.exec(text ?? '');
