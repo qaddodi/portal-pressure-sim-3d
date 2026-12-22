@@ -18,17 +18,5 @@
     "name": "(file)"
    }
   ]
- },
- "tests/histories-ra.test.ts": {
-  "owner": "Thread \"Fix the set-aside app tests\"",
-  "why": "Red on the preview since the engine pin moved on 21 Dec (a4a9b90ea): the refractory ascites course's right atrium is 5.645 mmHg on Day 0 and 9.71 on Day 112, two days after its TIPS, a rise of 4.07 against RA_RISE_MAX 4 (it read 3.995 before). It is the model's short rise after a TIPS while 2.6 L of ascites drains back, back to 5.7 by Day 149, not a drift; the engine's own study rows read more (Huonker, Gut 1999, PMID 10205217: +5.9 mmHg 5 min after TIPS, n 17; Bommena, Hepatology 2023, PMID 36651170: median +5, n 848). The limit is frozen, so the choice (a limit for the days after a TIPS, a higher limit, or a change to the model) is on a card with Mohammad, 22 Dec.",
-  "since": "2026-12-22",
-  "expires": "2026-12-29",
-  "tests": [
-   {
-    "name": "no course drifts its right atrial pressure: at most 4 mmHg over Day 0, on every day",
-    "expect": "hist-ascites: RA 5.645 on Day 0, 9.71 on Day 112"
-   }
-  ]
  }
 }
