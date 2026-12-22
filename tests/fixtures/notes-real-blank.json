@@ -2,18 +2,18 @@
  "_note": "What the printed notes really leave blank, per talk, on Letter: the largest empty rectangles of every page, measured in a browser (scripts/notes-proof.mjs, scripts/notes-real-blank.mjs). `plan` is the fingerprint of the talk's golden layout plan when it was measured; kind hole counts, balance (the last page's unbalanced end) and cover (the opening band's own design) do not.",
  "talks": {
   "albumin": {
-   "plan": "7e9e92d90f3a",
+   "plan": "2c803e7b2de4",
    "pages": 9,
-   "commit": "216c16e1",
-   "holes": 17,
-   "largestMm2": 2625,
+   "commit": "55993bf7d",
+   "holes": 20,
+   "largestMm2": 2925,
    "list": [
     {
      "page": 1,
-     "x": 85.8,
-     "y": 232,
-     "w": 98.3,
-     "h": 25,
+     "x": 15,
+     "y": 239.8,
+     "w": 112.8,
+     "h": 17.3,
      "kind": "hole"
     },
     {
@@ -31,6 +31,14 @@
      "w": 80.3,
      "h": 14,
      "kind": "cover"
+    },
+    {
+     "page": 1,
+     "x": 140.8,
+     "y": 180.8,
+     "w": 60.3,
+     "h": 15.8,
+     "kind": "hole"
     },
     {
      "page": 1,
@@ -74,18 +82,26 @@
     },
     {
      "page": 4,
-     "x": 131.3,
-     "y": 116.3,
-     "w": 69.8,
-     "h": 20.3,
+     "x": 105,
+     "y": 223.5,
+     "w": 87.3,
+     "h": 33.5,
      "kind": "hole"
     },
     {
      "page": 4,
-     "x": 149.8,
+     "x": 153.3,
      "y": 153.3,
-     "w": 48.3,
-     "h": 27,
+     "w": 47.8,
+     "h": 39.3,
+     "kind": "hole"
+    },
+    {
+     "page": 4,
+     "x": 131.3,
+     "y": 116.3,
+     "w": 69.8,
+     "h": 20.3,
      "kind": "hole"
     },
     {
@@ -98,34 +114,42 @@
     },
     {
      "page": 6,
-     "x": 148,
-     "y": 196,
-     "w": 53,
-     "h": 28,
-     "kind": "hole"
-    },
-    {
-     "page": 6,
      "x": 59,
-     "y": 71,
+     "y": 108.8,
      "w": 51.8,
-     "h": 21.8,
+     "h": 23.5,
      "kind": "hole"
     },
     {
      "page": 6,
-     "x": 140,
-     "y": 146.3,
-     "w": 61,
-     "h": 14.3,
+     "x": 153,
+     "y": 55.3,
+     "w": 48,
+     "h": 23.3,
+     "kind": "hole"
+    },
+    {
+     "page": 6,
+     "x": 148,
+     "y": 240.3,
+     "w": 53,
+     "h": 16.8,
      "kind": "hole"
     },
     {
      "page": 7,
-     "x": 62.8,
-     "y": 172.8,
-     "w": 48,
-     "h": 22.8,
+     "x": 46.8,
+     "y": 193.3,
+     "w": 60,
+     "h": 26.3,
+     "kind": "hole"
+    },
+    {
+     "page": 7,
+     "x": 57,
+     "y": 122.5,
+     "w": 53.8,
+     "h": 14.8,
      "kind": "hole"
     },
     {
