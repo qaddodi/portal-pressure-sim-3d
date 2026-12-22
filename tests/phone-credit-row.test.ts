@@ -38,9 +38,8 @@ test('the words card carries the credit line and the foot padding leaves its row
 
 // Capture 2a54261a, HVPG 14 / Doppler 13 / Sites 11 (a table is the slide's one card, so there is no words card and no foot row): the floating credit stands in the screen's foot band, never a hunt over the table.
 test('an upright phone slide with no card carrying the credit row puts the floating line in the foot band, and hides it where a card, the pill or a drawer is on that band', async () => {
-  const src = readFileSync('src/ui/shell/Credit.tsx', 'utf8');
-  assert.match(src, /talk && \(lay === 'stack' \|\| lay === 'tab'\) && !document\.querySelector\('\.dk-card \.pz-cred'\)\) \{\s*const at = foot, clear = footShown\(at, w, h, vw, vh, '\.dk-strip, \.dk-card, \.dk-bar'\);/);
-  const { footCredit, footClear } = await import('../src/ui/shell/credit-foot.ts');
+  const { footCredit, footClear, talkLine } = await import('../src/ui/shell/credit-foot.ts');
+  assert.equal(talkLine({ talk: true, lay: 'stack', inCard: false, row: CRED_ROW }), 'floats');
   const vw = 440, vh = 736, h = 17, w = 210, safe = { top: 0, right: 0, bottom: 0, left: 0 };
   const at = footCredit({ vw, vh, safe, h, margin: 8 });
   assert.equal(at.y + h, vh - 2, 'the line stands at the screen\'s foot');
