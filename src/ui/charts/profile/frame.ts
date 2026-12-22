@@ -12,7 +12,7 @@ import type { Frame, Shape, TextShape } from '../scene.ts';
 import { paperOnce } from '../../text/tokens.ts';
 import { ZONE_LOOK, zoneLines } from './layout.generated.js';
 import {
-  BRACE_NAME, FULL_NAMES, NS, STATIONS, spanRate, spanTail, blockRect, blockSpan, bracePts, bracketGeom, cutRuns, gap1, gridOf, holesOf, pillSize, profileWords, smooth, whole,
+  BRACE_NAME, NS, STATIONS, spanRate, spanTail, blockRect, blockSpan, bracketGeom, cutRuns, gap1, gridOf, holesOf, pillSize, profileWords, smooth, whole,
   yOf, zoneSize, zoneSpans, hatchLines, PATH, type Box, type Prof, type ProfilePlan,
 } from './model.ts';
 import { pressureColour } from './pressure-colour.ts';
@@ -52,7 +52,6 @@ const text = (x: number, y: number, s: string, k: Look, o: Partial<TextShape> = 
   if (h) t.halo = h;
   return t;
 };
-
 
 export function profileFrame(plan: ProfilePlan, view: View, c: ChartCtx, o: { cell?: CellOpts | null } = {}): Frame {
   const { G, f, tw, w, spans } = plan, sh = view.shown, top = sh.top, lk = profileLooks(c, f, o.cell);

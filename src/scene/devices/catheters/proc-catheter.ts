@@ -86,7 +86,6 @@ export function tipRadius(s: number, rc: number): number {
 export const SHAFT_MAX_SHARE = 0.2;
 export const MARK_UNITS = 22, MARK_HALF = 0.26, MARK_CLEAR = 36, MARK_HEX = '#7E889A';
 
-
 /** The balloon's rings (centre, direction, radius) fitted in the vein (stage-cath.js cathGL): along a TIPS tract its whole length, else just behind the tip. It sits ON the vessel's own
  *  centreline once wedged (on the shaft while it is small) and its radius is held under the lumen's with a margin, so the glass and its outline stay inside the drawn wall at any zoom (Mohammad, 20 Nov:
  *  "the balloon has to be maintained within the bounds of the vessel"). Before, its centre was the route's and only the depth the vessel's: a vessel a unit off the route put one wall outside. */
@@ -265,7 +264,6 @@ export class ProcCatheter {
   applyPalette(p: Palette): void {
     for (const o of this.objects) o.applyPalette(p);
     const look = (Object.keys(PALETTES) as LookId[]).find((id) => PALETTES[id] === p) ?? 'light';
-    this.latexA = Number(DEVICE_TOKENS[look].latexA) || 0.4;
     this.wedgeColor.copy(rawColor(DEVICE_TOKENS[look].trWedge));
   }
   setPhone(phone: boolean): void { for (const o of this.objects) o.setPhone(phone); }
@@ -491,7 +489,6 @@ export class ProcCatheter {
       this.glints[k]!.o.setAlpha(arc.a * e * op);
     });
   }
-  private latexA = 0.4;
   private ballRings: ReturnType<typeof makeRings> | null = null;
 
   /** The portal hit as flashback: portal blood runs back along the needle from its point (as it does through a real needle's hub), holds, and drains; the sleeve is the needle's own course, so it can never read as a disc floating in the liver.

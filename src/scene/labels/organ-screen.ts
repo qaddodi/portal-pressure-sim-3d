@@ -131,7 +131,6 @@ export function* spotOffsetsSteps(name: string, anchorPlane: readonly [number, n
   const z = PLACED_ORGAN_NAMES[name]?.[2] ?? (hasOrganFront(organOfName(name)) ? organMidZ(organOfName(name)) : 0), a = to(anchorPlane[0], anchorPlane[1], z);
   return (placedNameSpots(name) as [number, number][]).map(([x, y]) => { const p = to(x, y, z); return [p[0] - a[0], p[1] - a[1]] as [number, number]; });
 }
-export { OFF_NEAR };
 
 /** An organ's box on the canvas now (its silhouette's rings together), for its name to step beside it when every spot on it touches a vessel; null for an organ with no silhouette or none on screen.
  *  Every organ (Mohammad's pick 4 Dec, "Step beside the heart", made the rule for every organ by the root-cause audit of 5 Dec 2026: the heart's name stepped beside, every other organ's hid). */

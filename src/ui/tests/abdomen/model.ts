@@ -8,12 +8,12 @@ import type { Rgba } from '../../charts/colour.ts';
 import { withAlpha } from '../../charts/colour.ts';
 import { fmt, fmtG } from '../../charts/fmt.ts';
 import { SAAG_PORTAL } from '../../../engine/hales/portal/ascites-cuts.js';
-import { SEV, GRADE, GRADE_TIP, IAP_MAX, IAP_HIGH, IAP_VERY_HIGH, IAP_BANDS, iapReading, IAP_WORD, r1 } from '../kit/abdomen-slice.js';
+import { SEV, IAP_MAX, IAP_HIGH, IAP_VERY_HIGH, IAP_BANDS, iapReading, r1 } from '../kit/abdomen-slice.js';
 import type { M } from '../frame.ts';
 import { ALBUMIN_PER_L, DIURETICS_PANE, LVP_OVER_L, PER_L_TEXT, litres1, lvpAlbuminText } from '../../../decks/lvp-albumin.ts';
 
 export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: `a.volume > 150`)
-export { IAP_MAX, IAP_WORD, GRADE, GRADE_TIP };
+export { IAP_MAX };
 
 /** The labels and tips this pane writes that are not tables (instruments.js createAbdomen). tests/b11-abdomen.test.ts checks each against the source when it is at hand. */
 export type AbTab = 'belly' | 'fluid';

@@ -19,7 +19,6 @@ import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { REST, coursesOf, bodyTubularOf } from '../vessels/shape.ts';
 import { TUBE_RADIAL } from '../vessels/tubes.ts';
 import { buildTubes } from '../vessels/tubes-gl.ts';
-import { indexOf } from '../../engine/vessel-data.ts';
 import { MIN_ARMS, declaredRuns } from '../vessels/skin/inventory.ts';
 import { armPresenceAt, hiWeightAt, lensUAt, type HiState } from '../vessels/skin/arm-twins.ts';
 import { armWalk, planSkins, type ArmTube, type HullOk } from '../vessels/skin/cuts.ts';
@@ -43,13 +42,11 @@ import { samePrint } from '../fingerprint.ts';
 import { endOf, CIRC_SKIN_REACH, CIRCUIT_SKIN_NODES, circuitRadius, findCircuitJunctions, circuitFarGrowers, circuitFallbacks, circuitReach } from './inventory.ts';
 export { CIRC_SKIN_REACH, CIRCUIT_SKIN_NODES, circuitRadius, findCircuitJunctions, circuitFarGrowers, circuitFallbacks, circuitReach };
 
-
 /** How straight two vessels must meet (the cosine of the angle between their headings away from the node, negated) to be one run. */
 const RUN_ON_COS = 0.97;
 /** How far a hidden chain may bend: the left portal vein turns 18 degrees at its paraumbilical junction and 45 at the Meso-Rex one. Looser than the run-on, which tells two arms of a node
  *  apart; an arm alone at its node, or a hop through the chain, has nothing to tell apart. */
 const CHAIN_COS = 0.5;
-
 
 /**
  * What the map still draws the old way, as tubes that run into one another (named, so that a new one fails tests/circuit-skins.test.ts until someone looks): the map's OWN tubes (circuit/tubes.ts), which are not vessels of the network and so not arms of any skin yet:
@@ -98,7 +95,6 @@ export function bridgeStart(a: SkinArm, hidden: readonly string[], J: Vec3, arms
   }
   return start ?? J;
 }
-
 
 /**
  * The tube of vessel `id` as the Circuit draws it at circT = 1, from its body tube's own mesh (the same `buildTubes` and `attachRuns` the scene makes): for every ring vertex the vertex shader's rule, on the unturned map:

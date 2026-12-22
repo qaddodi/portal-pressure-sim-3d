@@ -1,7 +1,7 @@
 // The Tests card drives the devices: the Doppler tab puts the ultrasound probe on the figure, FibroScan puts its probe on the organ the exam reads, Endoscopy puts the scope down the esophagus.
 // Open and on that instrument means on; closing the card or going to another instrument takes the device away (it eases out). The panes set the rest (the probed vessel, the scope's mode) through `useProbes`.
 import { useTests } from '../../../ui/tests/store.ts';
-import { useProbes, type DopplerSeg, type ScopeSite } from './state.ts';
+import { useProbes, type DopplerSeg } from './state.ts';
 import { useScope } from '../../../ui/tests/endo/scope-state.ts';
 import { MEASURES } from '../../procedures/kit/proc-anim.js';
 import { EDGES, isStent, stentGate } from '../../../engine/hales/portal/topology.js';

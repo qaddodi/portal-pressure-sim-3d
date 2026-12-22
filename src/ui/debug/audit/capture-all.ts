@@ -10,13 +10,12 @@ import { useUi } from '../../ui-store.ts';
 import { talkOn, talkId } from '../../../state/deck.ts';
 import { leaveTalk } from '../../shell/talk.ts';
 import { clock } from '../../../clock/frame.ts';
-import { latest } from '../../../engine/index.ts';
 import { drawShot } from './capture-shot.ts';
 import { cardBoxes } from './card-boxes.ts';
 import { readPictureLive } from './figure-scene.ts';
 import { aiExtras } from './review-page.ts';
-import { sleep, until, pad2, blobOf, bytesOf, STATE_WAIT, tagWords, stillPage, sheet, startCaptureClock, deckKit, RELEASED } from './capture-settle.ts';
-import { captureViews, CHOICE_SEL, CHOICE_ON_SEL, CHOICE_MAX, choiceName, collageLayout, countWords, slug, stampTime } from '../../capture/capture-model.ts';
+import { sleep, until, pad2, bytesOf, STATE_WAIT, tagWords, stillPage, sheet, startCaptureClock, deckKit, RELEASED } from './capture-settle.ts';
+import { captureViews, CHOICE_SEL, CHOICE_ON_SEL, CHOICE_MAX, choiceName, countWords, slug, stampTime } from '../../capture/capture-model.ts';
 import { isSideways, layoutOf } from '../../layout/card-rules.ts';
 import { lastPicked, stopKey, pickWords, deckFolder } from './capture-pick.ts';
 import { wantedStops, needsBackJump, stepToEnd } from './capture-jump.ts';
@@ -75,7 +74,6 @@ const talkUp = (id: string) => talkId() === id && useUi.getState().stops.length 
 /** A slide whose catheter stands against a blocked vein (its words "Occluded" and "No reading" must be on the figure). */
 const blockedSlide = (k: number): boolean => { const st = useUi.getState().stops[k]; return !!st && st.kind === 'slide' && st.slide.cath === 'blocked'; };
 const stopName = (k: number): string => { const st = useUi.getState().stops[k]; return st ? (st.kind === 'slide' ? st.slide.title : st.kind) : `stop ${k + 1}`; };
-
 
 /** Every slide of every talk, captured. */
 export async function captureAllDecks(ui: AllUi): Promise<AllResult> {

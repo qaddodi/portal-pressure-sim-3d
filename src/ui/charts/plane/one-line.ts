@@ -36,7 +36,7 @@ export function oneLineNames(
   at: readonly Pt[], names: readonly (PlacedName | null)[], pr: number, fr: Fr, fs: number, avoid: readonly Box[], walls: readonly Box[] = [], weight = 600,
 ): (PlacedName | null)[] {
   const out = names.map((n) => (n ? { ...n, box: [...n.box] as Box } : null));
-  const lh = fs * 1.2, gap = pr + 4, room: Box = [fr.L + 2, fr.T, fr.R - 2, fr.B - 2];
+  const gap = pr + 4, room: Box = [fr.L + 2, fr.T, fr.R - 2, fr.B - 2];
   // (d runs from the point's centre: a name over, under or beside the ring is by its dot and needs no leader)
   const awayFrom = (d: number, size: number) => d > gap + 0.5 * size;
   const fits = (b: Box) => b[0] >= room[0] && b[2] <= room[2] && b[1] >= room[1] && b[3] <= room[3];

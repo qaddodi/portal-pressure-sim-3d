@@ -6,8 +6,6 @@
 // strands fan out less and the whole plexus fades toward the faintest stack level. A varix at or over its full size (8 mm fundal,
 // 7 mm esophageal: the gastric presets at 8.0 and 8.5, the decompensated preset at 7.2) is drawn exactly as before.
 
-/** The varix a channel draws. */
-export const LOOK_SITE = { C1a: 'VAR', C1b: 'VAR', C2: 'GV', C5: 'GV' };
 export const VARIX_REST_MM = 2;                // a resting vein: the model's floor (radius 1 mm)
 export const VARIX_FULL_MM = { VAR: 7, GV: 8 };   // drawn as the channels are sized, from here up
 
@@ -38,6 +36,3 @@ export function varixMean(held, d, now) {
   return held.m;
 }
 
-
-/** How far the strands fan out from the vessel's line against their full spread. */
-export const varixSpreadK = (size) => 0.55 + 0.45 * size;

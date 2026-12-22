@@ -25,10 +25,6 @@ export const MAX_JSON = 64 * 1024;   // (bytes of the JSON line: a paste stays s
 /** The identity of a finding: its rule and what it is about. Where and when it happened are not part of it (a fix may move or shrink them). */
 export const findingKey = (f) => `${f.rule}|${String(f.what || '').replace(/\s+/g, ' ').trim()}`;
 
-/** A finding about the last seconds of motion (the recorder's, a rule over a history) rather than the state on the screen. */
-export const isMotion = (f) => f.scope === 'history' || f.scope === 'motion' || (f.scope == null && f.at != null);
-const splitFindings = (list) => ({ state: (list || []).filter((f) => !isMotion(f)), motion: (list || []).filter(isMotion) });
-
 const tidyFinding = (f) => {
   const o = { rule: String(f.rule), what: String(f.what ?? ''), where: String(f.where ?? '') };
   for (const k of ['why', 'owner', 'at', 'scope']) if (f[k] != null) o[k] = String(f[k]);

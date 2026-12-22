@@ -115,6 +115,8 @@ export class ProbeLayer {
     return [
       ...(['liver', 'spleen'] as const).map((organ): [string, () => boolean | void] => [`organ edge ${organ}`, stepsOf(() => this.env.organMask?.(organ) ?? nothing())]),
       ['oesophagus middle', prepareEso],
+      // (the scope's shaft on its way, written once it has the oesophagus's middle: in the scope's first frame it was 2 of that frame's 4 to 7 ms)
+      ['scope shaft', () => this.scope.layShaft()],
       ...(this.env.screen ? [['doppler place search', stepsOf(() => this.doppler.prepare(this.env.screen!))] as [string, () => boolean | void]] : []),
     ];
   }

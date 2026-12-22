@@ -4,7 +4,7 @@
 // tiles; advanced.css). The rows, words, ranges, steps and defaults are advanced.generated.ts.
 // A change edits the patient's settings (action/params.ts updateParams: one History entry per gesture) and the engine answers; no number is worked out here.
 // It is a page of the Settings menu (the 3D app has no side panel).
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { I } from '../shell/icons.tsx';
 import { currentParams, updateParams, useParamsTick } from '../action/params.ts';
 import { sendAction } from '../action/send.ts';
@@ -17,7 +17,6 @@ import { Switch } from '../surface/Row.tsx';
 import { Fade } from '../fade.tsx';
 import { latest, useShownKey } from '../../engine/index.ts';
 import { bloodRowKey, bloodRowLine, hemorrhageAsk } from './blood-row.ts';
-
 
 /** the word of an action row's button */
 const ADV_START = 'Start';

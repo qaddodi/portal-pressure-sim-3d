@@ -81,7 +81,6 @@ export function onParamsChange(h: Hook): () => void { hooks.add(h); return () =>
 /** The learner's changes, oldest first (what History lists). */
 export const historyNow = (): readonly Entry[] => past;
 export const canUndo = (): boolean => past.length > 0;
-export const canRedo = (): boolean => future.length > 0;
 
 function jump(params: Params): void { sendParams(migratePieceKeys(params), { replace: true }); bump(); for (const h of hooks) h({ label: '', history: false }); }
 /** Back one change; returns its label (or true when it had none), false when there is nothing to undo. */
