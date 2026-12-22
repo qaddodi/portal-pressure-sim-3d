@@ -129,3 +129,17 @@ test('replaying the first model step of four decks in the engine gives the fixtu
     for (const [k, v] of Object.entries(moved[id]?.fp ?? nums.decks[id]!.slides[0]!.fp)) assertNear(fps[0]![k], v, `${id}.${k}`);
   }
 });
+
+test('an albumin bag given on terlipressin or with a TIPS raises the output and does not lower the blood pressure, read as a slide reads it', async () => {
+  // (22 Dec 2026: the load was judged against the preset's filling pressure, and Albumin's "terlipressin and one infusion" read the output 7.5 to 6.4 L/min)
+  for (const before of [{ drugs: { terlipressin: true } }, { tips: { on: true, d: 8 } }]) {
+    const fps: Record<string, number>[] = [];
+    const core = createCore((m: { type: string; i: number; fp: Record<string, number> }) => { if (m.type === 'seqStep') fps[m.i] = m.fp; });
+    core.handle({ type: 'run', running: false });
+    await core.handle({ type: 'sequence', steps: [{ preset: 'cirr-decomp', fine: false }, { params: before, fine: false }, { action: [{ kind: 'infuse', fluid: 'albumin' }], fine: false }], reqId: 1 });
+    core.dispose();
+    const [, a, b] = fps, at = JSON.stringify(before);
+    assert.ok(b!.co! > a!.co! * 1.02, `${at}: the output goes ${a!.co!.toFixed(2)} to ${b!.co!.toFixed(2)} L/min`);
+    assert.ok(b!.map! > a!.map! - 0.2, `${at}: the mean pressure goes ${a!.map!.toFixed(1)} to ${b!.map!.toFixed(1)} mmHg`);
+  }
+});

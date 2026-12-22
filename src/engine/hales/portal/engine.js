@@ -400,6 +400,8 @@ export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 1.5
 // Extra venous capacitance of cirrhosis, mL per mmHg of rising filling pressure at full splanchnic vasodilation; it grows with the square of the vasodilation.
 // Fitted jointly, 21 Dec 2026, to Umgelter 2008, Hadengue 1992 and Andreu 2002 at an assumed 70 kg (validation/EVIDENCE.md, "Venous capacitance in cirrhosis").
 const VENOUS_RESERVE_C = 90;
+// Seconds over which the filling pressure a load is judged against (blood.loadRef) follows the atrium while the volume is the patient's own.
+const LOAD_REF_TAU = 30;
 // How fast the spleen and the splanchnic vasodilation RELAX when the portal pressure falls (a TIPS, a shunt, a drug), in days of the
 // disease clock (doc 4.3, 8 Nov 2026). Both build up quickly (spleen 45 days, vasodilation 30) and let go at that pace without
 // advanced cirrhosis (a Rex bypass, an anticoagulated portal vein clot, a presinusoidal block, a compensated liver). With advanced
@@ -930,7 +932,7 @@ export class Engine {
     // Day steps relax only roughly; start from a true equilibrium so a before/after comparison
     // (e.g. closing a shunt) shows the intervention, not leftover relaxation.
     this.settle();
-    this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused; this.blood.fillRef = this.raFill(); this.blood.baroRef = this.baro;
+    this.blood.ref = this.bloodVolume(); this.blood.inf0 = this.blood.infused; this.blood.fillRef = this.blood.loadRef = this.raFill(); this.blood.baroRef = this.baro;
     this.blood.fillVolume = this.blood.ref;   // Pair with fillRef. The separate refill target moves with retained plasma.
     this.restartClock();
     this.eventLog = [];
@@ -1071,8 +1073,11 @@ export class Engine {
     const x = this.expandedVolume() / FILL_VOLUME_SCALE;
     if (x <= 0) return 0;
     const weight = x * x / (1 + x * x);
-    return (1 - FILL_SLOPE_RATIO) * weight * Math.max(0, this.raFill() - fillRef);
+    return (1 - FILL_SLOPE_RATIO) * weight * this.loadFill();
   }
+  /** The right atrium's filling above what it was before the load, mmHg: against blood.loadRef, which follows the atrium while the volume is the patient's own and holds
+   *  still under a load or a deficit, so a drug, a TIPS or months of retention before the load are not read as the load's (22 Dec 2026; fillRef for a snapshot without it). */
+  loadFill() { return Math.max(0, this.raFill() - (this.blood.loadRef ?? this.blood.fillRef)); }
 
   heartState() {
     const d = this._drug, p = this.params, b = this.baro;
@@ -2027,6 +2032,10 @@ export class Engine {
     if (!this.vitM || !this.vitM.every(Number.isFinite)) { this.vitM = vNow; this.vitM1 = [...vNow]; }
     else for (let i = 0; i < vNow.length; i++) { this.vitM1[i] += (vNow[i] - this.vitM1[i]) * av4; this.vitM[i] += (this.vitM1[i] - this.vitM[i]) * av4; }
     const def = this.volumeDeficit();
+    if (this.blood.fillRef != null && def <= 0.05 && this.expandedVolume() === 0) {
+      const at = this.raFill(), was = this.blood.loadRef ?? at;
+      this.blood.loadRef = was + (at - was) * Math.min(1, dt / LOAD_REF_TAU);
+    }
     const mapSet = this.mapSetOf();
     // (and the belly's pressure over intra-abdominal hypertension, REFLEX.iap: the standing pressure only, not a breath's or a strain's)
     const iah = this.K.REFLEX.iap * clamp((this._iapStillDev ?? 0) + 5 - this.K.REFLEX.iapFrom, 0, this.K.REFLEX.iapCap);
@@ -2069,7 +2078,7 @@ export class Engine {
     const R = RESERVOIR, vaso = clamp((1 - this.slow.splTone) / 0.45, 0, 1);
     // A calibrated splanchnic pool already supplies this venous storage.
     const load = vaso > 0 && !(this.K.KID.cPool > 0) && def <= 0.05 ? this.expandedVolume() : 0;
-    const want = load > 0 ? -Math.min(load, VENOUS_RESERVE_C * vaso * vaso * Math.max(0, this.raFill() - this.blood.fillRef))
+    const want = load > 0 ? -Math.min(load, VENOUS_RESERVE_C * vaso * vaso * this.loadFill())
       : R.k * (1 - R.cirr * vaso) * def;
     const target = want / Math.pow(1 + Math.pow(want / R.max, 4), 0.25);
     // A negative shift parks blood outside stressed veins, still inside
