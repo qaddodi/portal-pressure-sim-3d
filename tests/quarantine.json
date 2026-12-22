@@ -161,17 +161,5 @@
     "expect": "a file prints an HVPG without asking whether a stent is in"
    }
   ]
- },
- "tests/device-presence.test.ts": {
-  "owner": "Thread \"Speed up the figure on iPhone\" (the first dive's warm-up draws, 5aa1cae0)",
-  "why": "Red at 7645d2d9 since 5aa1cae0: the warm-up drawer shows each mesh for its one off-screen draw with two raw `.visible =` writes, and warm.ts has no allowance.",
-  "since": "2026-12-22",
-  "expires": "2026-12-29",
-  "tests": [
-   {
-    "name": "raw `.visible =` writes under src/scene only go down (scripts/visible-allowance.json; node scripts/visible-ratchet.mjs --update lowers it)",
-    "expect": "src/scene/materials/warm.ts: 2 > 0"
-   }
-  ]
  }
 }
