@@ -54,7 +54,12 @@ test('the bake saves what it made even when it fails, only when it made somethin
   assert.equal(obj(obj(bake.jobs).merge).needs, 'bake');
   assert.equal(obj(obj(bake.jobs).merge).if, 'always()', 'what the shards that finished made is kept even when another failed');
   const deploy = named(bake, 'merge', 'Start a deploy of the branch tip');
-  assert.equal(deploy.if, 'always() && steps.after.outputs.fp != steps.before.outputs.fp');
+  const restart = "always() && (steps.after.outputs.fp != steps.before.outputs.fp || (steps.stale.outputs.left == '0' && steps.held.outputs.held == '1'))";
+  assert.equal(deploy.if, restart, 'files added, or every deck is current and this commit\'s own deploy was held (the preview stayed a push behind, 22 Dec)');
+  assert.equal(named(bake, 'merge', 'Run the gate again for the branch tip').if, restart);
+  const held = named(bake, 'merge', "See whether this commit's own deploy was held");
+  assert.equal(held.id, 'held');
+  assert.match(str(held.run), /pages\.yml\/runs\?head_sha=\$\{\{ github\.sha \}\}&event=push[\s\S]*\.name == "deploy" and \.conclusion == "skipped"[\s\S]*held=/);
   assert.ok(str(deploy.run).includes('workflows/pages.yml/dispatches') && str(deploy.run).includes('ref=claude/project-thread-ge1swr'));
   assert.ok(str(deploy.run).includes('inputs[sha]=${{ github.sha }}'), 'the deploy publishes the commit this run baked, not whatever the tip is by then (20 Dec)');
   for (const j of ['bake', 'merge']) assert.equal(withOf(steps(bake, j).find((x) => str(x.uses).startsWith('actions/checkout@'))!).ref, '${{ github.sha }}', `${j} bakes one fixed commit`);
