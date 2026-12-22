@@ -755,10 +755,10 @@ void main() {
   float wpc0 = vW * 2.0 / (res.y * projY) * vU;
   float rDev = vR / max(wpc0, 1e-6) * dpr;
   // the screen's own frame at this pixel: the tube's heading on screen, the pixel's offset from its axis, and its distance from it (device px)
-  vec2 tS = vT.xy;
-  float tl = length(tS);
+  vec2 tS = vT.xy; float tl = length(tS);
   vec2 dvPx = gl_FragCoord.xy - (vCen.xy / vCen.z * 0.5 + 0.5) * res * dpr;
-  float dLat = tl > 1e-3 ? abs(dot(dvPx, vec2(-tS.y, tS.x) / tl)) : length(dvPx);
+  bool corner = circT > 0.9 && vNbr.z < -1500.0 && abs(vUv.x - 0.5) > 0.49999;   // (a corner's round end on the map: its edge is as far from the node as a wall from its axis)
+  float dLat = tl > 1e-3 && !corner ? abs(dot(dvPx, vec2(-tS.y, tS.x) / tl)) : length(dvPx);
   // the outline of the two tubes of a fork together is the outline of their UNION (neighbour.ts): where this pixel lies inside the other tube's lumen this tube draws no line, no fill past its own lumen, and no shade band (the other's
   // lumen opens there, lit). nbrK: how far inside, in device px, from 0 (on the other's wall) to 1 (half a pixel in).
   float nbrK = 0.0;
@@ -907,12 +907,12 @@ void main() {
   // (the same alpha as the body), is not drawn on a joined end's last stretch (a smooth join buries the cut) and is the look's casing ink taken most of the way to a deep tone of the vessel's own colour (never black, never white).
   float endK = vHi > 0.001 || nbrOn > 0.5 ? 1.0 : buryK(vUv.x * len * vU, (1.0 - vUv.x) * len * vU);
   float inkT = smoothstep(rDevAx - 0.5, rDevAx + 0.5, dLat) * endK * inkOn;
-  inkT = max(inkT, capInk(across));
+  inkT = max(corner ? inkT * (1.0 - nbrK) : inkT, capInk(across));
 #ifdef VDBG
   if (dbgInk < 0.5) inkT = 0.0;
 #endif
   inkT *= 1.0 - nbrK;
-  if (nbrK > 0.5 && dLat > rDevAx + 0.5) DROP(12);
+  if (nbrK > 0.5 && dLat > rDevAx + 0.5 || corner && dLat > rDevAx - 0.5 && dot(dvPx, tS) * (vUv.x - 0.5) < 0.0) DROP(12);
   // in the Circuit the outline also sits a little inside the vessel and fades inward, so on a dark map the edge still reads (the ink outside it is lost on the ground)
   float inDepth = clamp(0.35 * rDevAx, 1.0 * dpr, 3.5 * dpr);   // (CSS px set, held in device px here: the same share of the line on every screen)
   c = mix(c, inkColorCirc, circT * 0.55 * smoothstep(rDevAx - inDepth, rDevAx, dLat) * endK * inkOn * (1.0 - nbrK));   // (not inside the other tube's lumen: the union's outline has no line there)
