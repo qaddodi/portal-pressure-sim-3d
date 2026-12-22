@@ -170,15 +170,18 @@ export function cardColumn(vp: Viewport): { left: number; w: number } {
   const tab = layoutOf(vp.w, vp.h) === 'tab', w = Math.round(vp.w * (tab ? COL_SHARE : 1) - (tab ? 0 : 2 * PHONE_EDGE));
   return { left: tab ? Math.round((vp.w - w) / 2) : Math.max(PHONE_EDGE, vp.safe.left), w };
 }
+/** The Pressure lens key's width beside an upright pill, px: the key most slides show (tests/deck-card-dock.test.ts holds it to keySizeOf). */
+export const HEAD_KEY_W = 120;
 /** Where the pill stands: lower right of a wide screen (`pzb-pill`), at the lower right of the words' card on a phone and an upright iPad,
  *  at the foot of the figure's column on a sideways phone. */
 export function barOf(vp: Viewport): BarPlace {
   const { safe } = vp;
   const layout = layoutOf(vp.w, vp.h);
-  // ("Teaching card on top": the pill stands at the head, centred over the words' card, its key centred with it (key-dock.ts headShift; Mohammad, 21 Dec))
+  // ("Teaching card on top": the pill stands at the head, over the words' card, Mohammad 21 Dec; its buttons never move with the lens key, 22 Dec:)
+  // (they stand where the Pressure key and the pill are centred as one, and a wider or narrower key grows from there)
   if (wordsOnTop(vp)) {
     const phone = layout === 'stack', bw = phone ? phonePillW(vp) : PILL_W, bh = phone ? BAR_H_PHONE : BAR_H;
-    return { edge: 'head', rect: { x: Math.round((vp.w - bw) / 2), y: safe.top + (phone ? 4 : 8), w: bw, h: bh } };
+    return { edge: 'head', rect: { x: Math.min(vp.w - PHONE_EDGE - bw, Math.round((vp.w - bw + HEAD_KEY_W) / 2)), y: safe.top + (phone ? 4 : 8), w: bw, h: bh } };
   }
   if (layout === 'stack' || layout === 'tab') {
     const cardBottom = vp.h - footReserve(vp) + 0;
