@@ -26,7 +26,7 @@ test('the six ladders\' fill and the name tab come from the visual the card was 
 test('CardLayer hands every entry its own snapshot and no raw live values', () => {
   const cl = rd('src/ui/cards/CardLayer.tsx');
   assert.match(cl, /frameProps\(isCurrent, live, frameSnap\.current\[e\.key\]\)/);
-  assert.match(cl, /vars=\{fp\.vars as never\} remeasure=\{fp\.sig\}/);
+  assert.match(cl, /vars=\{fp\.vars\} remeasure=\{fp\.sig\}/);
   assert.match(cl, /visual=\{fp\.visual\}/);
   assert.doesNotMatch(cl, /remeasure=\{sig\}/, 'a leaving card is never told to measure for the new slide');
   assert.doesNotMatch(cl, /visual=\{view\.slide\?\.visual\}/);

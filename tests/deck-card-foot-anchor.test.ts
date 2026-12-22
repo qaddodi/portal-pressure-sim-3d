@@ -9,7 +9,7 @@ const src = (f: string) => readFileSync(new URL(f, import.meta.url), 'utf8');
 const frame = src('../src/ui/cards/CardFrame.tsx'), css = src('../src/ui/deck-ui.css'), check = src('../src/ui/cards/CheckCard.tsx');
 
 test('a words card on a phone or an upright tablet hangs from its foot', () => {
-  assert.match(frame, /centredKind\(entry\.id\) \? 'mid' : !data && \(lay0 === 'stack' \|\| lay0 === 'tab'\) \? 'foot' : 'top'/);
+  assert.match(frame, /centredKind\(entry\.id\) \? 'mid' : foot && \(lay0 === 'stack' \|\| lay0 === 'tab'\) \? 'foot' : 'top'/);
   assert.match(frame, /data-anchor=\{anchor !== 'top' \? anchor : undefined\}/);
   assert.match(frame, /anchor === 'foot' \? rect\.y \+ rect\.h : anchor === 'mid' \? rect\.y \+ rect\.h \/ 2 : rect\.y/, 'its place is its foot (or its middle): the same before and after a growth');
   // (the card stands in its glide windows, card-window.ts: the outer window hangs from the edge and the card fills it)

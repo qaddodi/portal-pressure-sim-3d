@@ -23,3 +23,6 @@ export const BUILD_PILL_ROW = {
   label: 'Preview pill', hint: 'The orange tab at the top that names this build; tap it to load the newest', icon: 'info',
   updateHint: 'Loads the newest build and comes back to this same screen',
 };
+
+/** Settings › Display, on a phone or a tablet (settings.ts wordsTop): which card of a talk's slide stands on top. */
+export const WORDS_TOP_ROW = { label: 'Teaching card on top', hint: 'In slides on iPhone and upright iPad. Swipe down to tuck the instrument card, up to bring it back', icon: 'layers' };

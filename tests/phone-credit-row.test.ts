@@ -25,9 +25,9 @@ test('the pill stands CRED_ROW higher in the card, so the credit row under it is
 
 test('the words card carries the credit line and the foot padding leaves its row; the floating credit yields to it', () => {
   const frame = readFileSync('src/ui/cards/CardFrame.tsx', 'utf8');
-  assert.match(frame, /const cred = !data && \(lay === 'stack' \|\| lay === 'tab' \? onShade && credRow\(vp\) > 0 : isSideways\(vp\.w, vp\.h\) && \(onShade \|\| onPanel\)\);\s+useMark\(cardRef, '\.deck-ui', 'cred', cred\);[\s\S]*\{cred && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>\}/);
+  assert.match(frame, /const stackCred = foot && \(onShade \|\| \(atTop && data\)\) && credRow\(vp\) > 0;\s+const cred = lay === 'stack' \|\| lay === 'tab' \? stackCred : !data && isSideways\(vp\.w, vp\.h\) && \(onShade \|\| onPanel\);\s+useMark\(cardRef, '\.deck-ui', 'cred', cred\);[\s\S]*\{cred && <span className="pz-cred" aria-hidden="true">\{CREDIT\}<\/span>\}/);
   const css = readFileSync('src/ui/deck-ui.css', 'utf8');
-  assert.match(css, /@media \(min-height: 601px\) \{ \.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\) \.dk-card:not\(\[data-card="ladder"\], \[data-card="table"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pill-room\) \+ var\(--cred-row\) \+ var\(--key-rise, 0px\)\)/);
+  assert.match(css, /@media \(min-height: 601px\) \{\s+\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\) :where\(\.dk-pos:not\(\[data-order\]\)\) \.dk-card:not\(\[data-card="ladder"\], \[data-card="table"\]\) \.dk-in \{ padding-bottom: calc\(var\(--pill-room\) \+ var\(--cred-row\) \+ var\(--key-rise, 0px\)\)/);
   assert.equal(CRED_ROW, 20, "CardFrame sets --cred-row from CRED_ROW");
   const chrome = readFileSync('src/ui/shell/chrome-3d.css', 'utf8');
   assert.match(chrome, /\.deck-ui:is\(\[data-layout="phone"\], \[data-layout="tablet-tall"\]\)\[data-cred\] ~ \.sh-root\[data-mode="deck"\] \.stage-credit\.placed \{ opacity: 0; \}/, 'the floating credit yields only while a card carries its own row; a slide with a table alone (no words card) keeps one line (capture 2a54261a)');

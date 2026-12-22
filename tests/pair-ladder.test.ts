@@ -37,7 +37,7 @@ test('a title already close to the words is not made smaller; step 0 writes no p
 test('the card layer takes the steps before the words page, and writes them on both cards', () => {
   const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
   const layer = src('ui/cards/CardLayer.tsx'), frame = src('ui/cards/CardFrame.tsx');
-  assert.match(layer, /vars=\{fp\.vars as never\} remeasure=\{fp\.sig\}/, 'both cards get the step they were let in with, and measure again for it (frame-props.ts)');
+  assert.match(layer, /vars=\{fp\.vars\} remeasure=\{fp\.sig\}/, 'both cards get the step they were let in with, and measure again for it (frame-props.ts)');
   assert.match(layer, /ladOn = pair && !!view/, 'every screen takes the ladder, an iPhone on its side too: its one column width asks for the ladder\'s steps, then the words page (landscape-phone.md)');
   assert.match(frame, /style=\{\{ \.\.\.vars, width: rect\.w/);
   assert.match(frame, /\}, \[entry\.key, Math\.round\(rect\.w\), remeasure\]\);/, 'a step that changes no height is still judged afresh');
@@ -57,7 +57,7 @@ test('the data card\'s own fit is the last step: to its room, never under 12 px'
   const layer = readFileSync(new URL('../src/ui/cards/CardLayer.tsx', import.meta.url), 'utf8');
   // (the words zoom only as the last resort past their last page, where the alternative is a clipped card: card-fit.ts wordsFitOf, tests/card-fit-rule.test.ts)
   // (wordsLive: the words' vars and the lens key's rise, key-dock.ts keyRise, which is room under the words and never a fit)
-  assert.match(layer, /vars: \(slot === 'data' \? dataVars : wordsLive\) as CSSProperties/, 'the fit is the data card\'s; the words\' only past their last page');
+  assert.match(layer, /vars: \(slot === 'data' \? dataLive : wordsLive\) as CSSProperties/, 'the fit is the data card\'s; the words\' only past their last page');
 });
 
 // Root of the Mac audit's card-fit findings (21 Nov, e93a825a): the ladder read its base sizes with the first match in the page, which during a slide change is the card still leaving,

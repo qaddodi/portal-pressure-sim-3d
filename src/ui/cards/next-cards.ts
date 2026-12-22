@@ -54,6 +54,8 @@ export interface AheadIn {
   sideways: boolean; pressed: string | null; rekeys: Readonly<Record<string, number>>;
   /** the screen: a wide one folds a trial's data card into its words card (trial-merge.ts) */
   vp?: { w: number; h: number };
+  /** the cards are keyed for the words-on-top places (card-key.ts) */
+  top?: boolean;
 }
 
 /** The cards Next would bring, or null when Next brings none that can be built ahead (the end of the talk, a beat of the same slide, a card kind left out above). */
@@ -66,8 +68,8 @@ export function aheadOf(a: AheadIn): Ahead | null {
   const gated = gatedAt(deck.id, stops, to, here);
   const view = viewOf(stops, to, here, a.sideways, gated || foldedAt(deck, stops, to, here, a.vp));
   if (!view) return null;
-  const words = view.words === 'teach' && view.slide ? { key: keyUnder(wordsCardKey(deck.id, view.words, view.slide.id), a.rekeys), id: view.words } : null;
-  const data = view.data ? { key: keyUnder(cardKey(deck.id, here?.key ?? 'ladder'), a.rekeys), id: view.data } : null;
+  const words = view.words === 'teach' && view.slide ? { key: keyUnder(wordsCardKey(deck.id, view.words, view.slide.id, a.top), a.rekeys), id: view.words } : null;
+  const data = view.data ? { key: keyUnder(cardKey(deck.id, here?.key ?? 'ladder', a.top), a.rekeys), id: view.data } : null;
   if (!words && !data) return null;
   const carried = here && stops[here.from]?.kind === 'slide' ? (stops[here.from] as { slide: Slide }).slide : null;
   const keyHome = !gated && keyCardStands(stops, deck.id, here);

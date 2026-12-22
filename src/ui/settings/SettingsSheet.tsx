@@ -7,7 +7,7 @@ import { Fragment, useEffect, useRef, useState } from 'react';
 import { UI } from '../strings.generated.ts';
 import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
 import { figureDpr } from '../../scene/quality.ts';
-import { DEPTH_ROWS, BUILD_PILL_ROW } from './depth-rows.ts';
+import { DEPTH_ROWS, BUILD_PILL_ROW, WORDS_TOP_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
 import { buildLabel, settingsBuildRow, checkWords, type CheckPhase } from '../shell/build-pill.ts';
 import { checkForUpdateNow } from '../../pwa/update.ts';
@@ -64,6 +64,12 @@ function FigureDetail() {
   );
 }
 
+
+/** Teaching card on top (settings.ts wordsTop): a phone's or a tablet's choice of which card stands on top in a talk. */
+function WordsTopRow() {
+  const on = useSettings((s) => s.wordsTop);
+  return <MenuToggle checked={on} icon={WORDS_TOP_ROW.icon} label={WORDS_TOP_ROW.label} sub={WORDS_TOP_ROW.hint} onChange={(v) => useSettings.getState().set('wordsTop', v)} />;
+}
 
 /** Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge. The build itself is the first row of Settings (BuildRow), pill shown or not. */
 function BuildPillRow() {
@@ -229,7 +235,8 @@ function FigureMore() {
 
 export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
   const talk = useTalkOn();
-  const phone = barRowsInSettings(useUi((s) => s.device));
+  const device = useUi((s) => s.device);
+  const phone = barRowsInSettings(device);
   const label = UI.topbar.find((t) => t.id === 'btnSettings')!.label!;
   // Help and the rest are pages inside this menu: they slide in over the rows with a back row, and the menu stays open
   const [pageId, setPageId] = useState<PageId | null>(null);
@@ -251,6 +258,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
               if (row.kind === 'switch') return <Switch key={row.label} row={row} />;
               return <Item key={row.label} row={row} push={setPageId} />;
             })}
+            {sec.title === 'Display' && device !== 'desktop' ? <WordsTopRow /> : null}
             {sec.title === 'Diagnostics' && import.meta.env.VITE_CHANNEL === 'preview' ? <BuildPillRow /> : null}
             {i === 0 ? <CaptureRow /> : null}
             {sec.title === 'Model' ? <MenuItem icon="rewind" label={FR_WORDS.title} kb={FR_WORDS.sub} title={FR_WORDS.hint} onClick={openFromReadings} /> : null}

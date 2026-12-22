@@ -17,9 +17,17 @@
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card[data-card="ladder"] .dk-in { padding: 10px 12px; }
 /* a stacked words card keeps its foot clear for the pill that stands in it (--pill-room: plan.ts pillRoom, the planner's own number, L-02), and for a lens key beside the pill that stands taller
    than it (key-dock.ts keyRise: --key-rise, set before the card shows). A data card (the ladder, a summary table) has no pill in it and keeps no foot (L-15, 4 Dec). */
-.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--key-rise, 0px)); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos:not([data-order])) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--key-rise, 0px)); }
+/* (words on top, plan.ts wordsOnTop: the instrument card stands at the foot, so the pill, the key and the credit's row are its; its handle is at its top, where it tucks from) */
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos[data-order="foot"]) .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--key-rise, 0px)); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-pos[data-order="foot"] .dk-card .pz-grip { bottom: auto; top: 3px; }
+.deck-ui[data-layout="tablet-tall"] .dk-pos[data-order="foot"] .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-top: 16px; }   /* (the handle stands in it) */
+.deck-ui[data-layout="tablet-tall"] .dk-pos[data-order="foot"] .dk-card .pz-grip { top: 8px; }
 /* an iPhone's credit row (plan.ts CRED_ROW, as --cred-row) stands under the pill, shown from 601 px tall (plan.ts credRow); the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
-@media (min-height: 601px) { .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--cred-row) + var(--key-rise, 0px)); } }
+@media (min-height: 601px) {
+  .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos:not([data-order])) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--cred-row) + var(--key-rise, 0px)); }
+  .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos[data-order="foot"]) .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--cred-row) + var(--key-rise, 0px)); }
+}
 .deck-ui [hidden] { display: none !important; }
 
 /* ── a card's place (transform only) and its surface ── */

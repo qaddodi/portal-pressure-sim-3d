@@ -114,6 +114,8 @@ export const screenRadius = (vp: Viewport): number => (layoutOf(vp.w, vp.h) === 
 export const CARD_INSET = 8;
 /** The bottom corners of the words card on a rounded iPhone: the screen's radius less the inset it keeps, so the card's corners and the screen's run parallel (null: the card's usual radius). */
 export const footRadius = (vp: Viewport): number | null => { const r = screenRadius(vp); return r > 0 ? r - CARD_INSET : null; };
+/** An iPhone or an upright iPad with "Teaching card on top": the words' card at the top, the instrument card at the foot with the pill and the credit, tucked downward. */
+export const wordsOnTop = (vp: Viewport): boolean => !!vp.wordsTop && !isSideways(vp.w, vp.h) && (layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab');
 /** The room under a stacked screen's words card: its margin, and on an iPhone with rounded corners only that margin (the card reaches down to the corner, the home bar over it; the text keeps its own clear foot), else the safe area too. */
 export const footReserve = (vp: Viewport) => (screenRadius(vp) > 0 ? CARD_INSET : Math.max(vp.safe.bottom, 0) + 8);
 
@@ -337,7 +339,9 @@ export function planLayout(
     const bottom = vp.h - foot;
     const room = vp.h - foot - 16;
     const wh = words?.h ?? 0, dh = data?.h ?? 0;
-    const dmax = Math.round(0.42 * vp.h);
+    // (the card at the foot holds the pill and the credit: with the words on top that room is the instrument card's, so its caps carry it)
+    const low = wordsOnTop(vp), pad = low ? pillRoom() + credRow(vp) : 0;
+    const dmax = Math.round(0.42 * vp.h) + pad;
     let figGive = 0;
     const plan = phonePlan({ room, dtop, data: dh, dmax, lip: 0, regular: wh, mine: Math.round(0.62 * vp.h), grip: GRIP, figMin: FIG_MIN(vp.h), figFloor: figFloorOf(vp.h), gone: !data, hasData: !!data });
     // A phone never closes a card on its own (Plan 42, Mohammad 23 Nov: "a card is supposed to be up"). With both cards the column between the data card's top and the words card's foot
@@ -346,7 +350,7 @@ export function planLayout(
     // (the column the two cards share: what is left of the screen once the figure has its floor)
     const col = bottom - dtop - figFloorOf(vp.h) - 2 * CARD_GAP;
     if (words && data) {
-      const dataFloor = Math.round(0.4 * col);
+      const dataFloor = Math.round(0.4 * (col - pad)) + pad;
       maxH.data = Math.round(Math.min(dmax, Math.max(col - wh, dataFloor)));
       // (a card that cannot go smaller keeps its content's height, whatever the 42% cap says, as long as the words keep their 40% of the column and page)
       if (data.hold) maxH.data = Math.max(maxH.data, Math.round(Math.min(dh, col - dataFloor)));
@@ -363,7 +367,8 @@ export function planLayout(
       maxH.words = Math.round(col - Math.min(dh, maxH.data) + figGive);
     } else {
       // (a card standing alone: the words never take the figure's floor, whatever their own height asks; phonePlan's cap follows the words' height when there is no data card)
-      maxH.words = Math.round(Math.min(plan.cap, bottom - dtop - figFloorOf(vp.h) - CARD_GAP));
+      // (words alone on top: the pill stands at the foot by itself, and the words never reach it)
+      maxH.words = Math.round(Math.min(plan.cap, bottom - dtop - figFloorOf(vp.h) - CARD_GAP - pad));
       maxH.data = dmax;
     }
     short = !!data && !!words && (data.want ?? 0) > maxH.data + 0.5;   // (the instrument was held short by this room: the title steps first, Plan 43)
@@ -391,12 +396,14 @@ export function planLayout(
     // A card standing alone is held to its room as well (review 3 Dec P-02: a lone table 1200 px tall ran to y 1270 on a 956 px phone and left the figure a 4 px strip; a lone words card's
     // title stood above the screen). The plan reports it in `overflow` from its measured height, as for a pair.
     if (!(words && data)) { dh2 = Math.round(Math.min(dh, maxH.data)); wh2 = Math.round(Math.min(wh, maxH.words)); }
-    if (data && !docked) placed.push({ id: data.id, slot: 'data', rect: { x, y: dtop, w, h: dh2 } });
-    if (data && docked) { strip = { id: data.id, slot: 'data', rect: { x, y: dtop, w, h: GRIP } }; tucked = { x, y: dtop, w, h: dh }; }   // (a closed data card: its GRIP px edge; it stays up under)
-    if (words) placed.push({ id: words.id, slot: 'words', rect: { x, y: Math.round(bottom - wh2), w, h: wh2 } });
+    const dataY = (h: number) => (low ? Math.round(bottom - h) : dtop);
+    if (data && !docked) placed.push({ id: data.id, slot: 'data', rect: { x, y: dataY(dh2), w, h: dh2 } });
+    // (a closed data card: its GRIP px edge, at the top, or at the screen's foot under the pill; it stays up beyond it)
+    if (data && docked) { strip = { id: data.id, slot: 'data', rect: { x, y: low ? vp.h - GRIP : dtop, w, h: GRIP } }; tucked = { x, y: dataY(dh), w, h: dh }; }
+    if (words) placed.push({ id: words.id, slot: 'words', rect: { x, y: low ? dtop : Math.round(bottom - wh2), w, h: wh2 } });
     bounds = { x: safe.left, y: talkTop(vp), w: vp.w - safe.left - safe.right, h: bottom - talkTop(vp) };
-    // (with no words card the pill stands on the figure, not inside a card: the camera's room keeps off it, review 3 Dec P-15)
-    if (!words) extra.push(bar.rect);
+    // (where the card that holds the pill is not up, the pill stands on the figure: the camera's room keeps off it, review 3 Dec P-15)
+    if (low ? !data || docked : !words) extra.push(bar.rect);
   } else {
     // Mac, iPad on its side: words top left, the data card under it at the same width.
     const cm = margin(vp.w, vp.h, layout);

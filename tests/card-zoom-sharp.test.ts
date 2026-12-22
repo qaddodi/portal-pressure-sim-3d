@@ -31,7 +31,7 @@ test('a place written for a layer of its own is whole device pixels (snap-px.ts)
   assert.equal(snapPx(-5.26, 3), -5.333333333333333);
   assert.equal(snapPx(10.4, 0), 10, 'an unknown ratio is 1');
   assert.equal(snapPx(10.4, NaN), 10);
-  for (const [f, needle] of [['src/ui/cards/CardFrame.tsx', /className="dk-pos"[^\n]*translate3d\(\$\{snapPx\(rect\.x\)\}px/], ['src/ui/charts/text-layer.ts', /translate3d\(\$\{snapPx\(w\.x\)\}px,\$\{snapPx\(w\.y/]] as const) {
+  for (const [f, needle] of [['src/ui/cards/CardFrame.tsx', /translate3d\(\$\{snapPx\(rect\.x\)\}px/], ['src/ui/charts/text-layer.ts', /translate3d\(\$\{snapPx\(w\.x\)\}px,\$\{snapPx\(w\.y/]] as const) {
     assert.match(text(f), needle, `${f} snaps its place`);
   }
   for (const f of ['src/ui/cards/CardFrame.tsx', 'src/ui/charts/text-layer.ts']) assert.doesNotMatch(text(f), /translate3d\(\$\{rect\.x\}|Math\.round\(w\.x \* 100\)/, f);

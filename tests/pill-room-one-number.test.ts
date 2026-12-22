@@ -28,7 +28,8 @@ test('the stylesheet reserves the foot from --pill-room alone, and never on a da
   const rules = parseCss('src/ui/deck-ui.css', readFileSync('src/ui/deck-ui.css', 'utf8'));
   const foot = rules.filter((r) => r.decls.some((d) => d.prop === 'padding-bottom' && d.value.includes('--pill-room')));
   assert.ok(foot.length >= 2, 'the plain and the credit-row foot');
-  for (const r of foot) for (const card of ['[data-card="ladder"]', '[data-card="table"]']) assert.ok(r.sel.includes(`:not(`) && r.sel.includes(card), `${r.sel}: leaves ${card} out`);
+  // (words on top: the instrument card is the one at the foot, so the pill's room is its)
+  for (const r of foot.filter((x) => !x.sel.includes('[data-order="foot"]'))) for (const card of ['[data-card="ladder"]', '[data-card="table"]']) assert.ok(r.sel.includes(`:not(`) && r.sel.includes(card), `${r.sel}: leaves ${card} out`);
   for (const r of rules) for (const d of r.decls) if (d.prop === 'padding-bottom') assert.ok(!d.value.includes('50px'), `${r.sel}: a second number for the pill's room`);
 });
 

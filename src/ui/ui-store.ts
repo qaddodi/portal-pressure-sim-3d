@@ -6,6 +6,7 @@ import { toolStep } from './talk/tool-step.ts';
 import { lapseNext } from './deck/lapse-next.ts';
 import { procStep } from './deck/proc-step.ts';
 import { create } from 'zustand';
+import { useSettings } from '../state/settings.ts';
 import type { Deck } from '../decks/schema.ts';
 import type { Rect, Viewport } from './layout/device.ts';
 import { deviceClass, type DeviceClass } from './layout/device.ts';
@@ -117,7 +118,7 @@ export const useUi = create<UiState>((set, get) => ({
   stops: [],
   pos: first(),
   dir: 1,
-  vp: { w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 } },
+  vp: { w: 1280, h: 800, safe: { top: 0, right: 0, bottom: 0, left: 0 }, wordsTop: useSettings.getState().wordsTop },
   device: 'desktop',
   wallet: walletStart(),
   readings: {},
@@ -161,7 +162,7 @@ export const useUi = create<UiState>((set, get) => ({
     const s = cur.safe, n = vp.safe;
     if (cur.w === vp.w && cur.h === vp.h && s.top === n.top && s.right === n.right && s.bottom === n.bottom && s.left === n.left) return;
     publishLayout(vp.w, vp.h);   // (the root's data-layout, before anything reads the new device)
-    set({ vp, device: deviceClass(vp.w, vp.h) });
+    set({ vp: { ...vp, wordsTop: cur.wordsTop }, device: deviceClass(vp.w, vp.h) });
   },
 
   // (the key that swaps the cards brings a docked card back first; on a phone on its side there is no wallet: the key slides the card column, the instrument or the words to the middle)
@@ -199,3 +200,6 @@ export const useUi = create<UiState>((set, get) => ({
     set({ boxes: { words, data, strip, bars, free: plan.free, stop }, dockShown: plan.docked || plan.scrolled });
   },
 }));
+
+// (the Settings choice travels with the screen, so every pure layout number sees it; a change brings a put-away card back, so the new places are seen)
+useSettings.subscribe((s, was) => { if (s.wordsTop !== was.wordsTop) useUi.setState({ vp: { ...useUi.getState().vp, wordsTop: s.wordsTop }, docked: false }); });

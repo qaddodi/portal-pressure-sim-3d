@@ -16,7 +16,7 @@ import { cameraAsk } from '../deck/camera-ask.ts';
 import { DataCap } from '../talk/tool-room.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { shownAt, judge, nextSizing, withSizing, pageStands, walkedPage, measuredWhyOf, UNSIZED, type Lettering, type Growing, type Sizings } from './sizing.ts';
-import { planLayout, bareRoomOn, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
+import { planLayout, bareRoomOn, wordsOnTop, footReserve, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
 import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
 import { layoutOf, isSideways } from '../layout/card-rules.ts';
@@ -144,6 +144,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // the data card at every stop (ui/cards/keep.ts): a slide with no instrument of its own keeps the one before it on screen unless a case, a lapse, a catheter or a patient change needs the screen
   const dataAt = useMemo(() => dataKeys(deck, stops), [deck, stops]);
   const sidewaysNow = isSideways(vp.w, vp.h);
+  const top = wordsOnTop(vp);   // (the teaching card on top, the instrument at the foot: Settings)
   const here = dataAt[pos.stop] ?? null;
   // a procedure slide's graph card waits for its procedure (proc-gate.ts): until it is done the slide has its words card alone and the figure has the rest of the screen
   const atSlide = stops[pos.stop]?.kind === 'slide' ? (stops[pos.stop] as { slide: Slide }).slide : null;
@@ -165,7 +166,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const setPageCount = useUi((s) => s.setPageCount);
 
   // (a card's key is its talk and its slide: a slide id alone is shared by several talks, card-key.ts)
-  const keyOfWords = (v: NonNullable<typeof view>) => wordsCardKey(deck.id, v.words, v.slide?.id);
+  const keyOfWords = (v: NonNullable<typeof view>) => wordsCardKey(deck.id, v.words, v.slide?.id, top);
   // A card that grew past the box it locked is not grown: it is replaced by a fresh card at its final size (CardFrame `onOutgrown`; Mohammad, 24 Nov: a
   // card never visibly changes size), the words' card as the data card.
   const [rekeys, setRekeys] = useState<Record<string, number>>({});
@@ -212,12 +213,14 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const wordsKey = rekeys[wordsBase] ? `${wordsBase}~${rekeys[wordsBase]}` : wordsBase;
   // (the room the lens key beside a phone's pill takes above the pill, where it is taller than the card's foot keeps: key-dock.ts keyRise; 0 almost always)
   const keyRiseNow = keyRiseAt(stops, pos.stop, vp, keyHome);
-  const wordsLive = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
+  // (the room goes to whichever card holds the pill: the foot one)
+  const rise = keyRiseNow > 0 ? { '--key-rise': `${keyRiseNow}px` } : null;
+  const wordsLive = rise && !top ? { ...wordsVars, ...rise } : wordsVars, dataLive = rise && top ? { ...dataVars, ...rise } : dataVars;
   const sig = sigOf({ wordsKey, pages, at, w: vp.w, h: vp.h, lad, fitK, tight, wfitK });
   sigRef.current = sig;
 
   // A kept data card whose new slide needs a taller box than it landed with is replaced like the words' (above).
-  const baseKey = cardKey(deck.id, here?.key ?? 'ladder');
+  const baseKey = cardKey(deck.id, here?.key ?? 'ladder', top);
   const dataKey = rekeys[baseKey] ? `${baseKey}~${rekeys[baseKey]}` : baseKey;
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
   const wordsH = h(wordsKey) || h(wordsBase) || (parted ? h(partsBase) : 0);
@@ -358,7 +361,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     if (!standing) { setAhead(null); return; }
     const t = clock.afterReal(() => {
       if (cardZoom.on) { setAhead(null); return; }
-      const a = aheadOf({ deck, stops, pos, dataAt, sideways: sidewaysNow, pressed: pressedLens, rekeys, vp });
+      const a = aheadOf({ deck, stops, pos, dataAt, sideways: sidewaysNow, pressed: pressedLens, rekeys, vp, top });
       const words = a?.words && !badPre.includes(a.words.key) ? a.words : null, data = a?.data && !badPre.includes(a.data.key) ? a.data : null;
       setAhead(a && (words || data) ? { ...a, words, data } : null);
     }, AHEAD_MS);
@@ -458,7 +461,11 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (a phone on its side: the two cards are one column on the left; the same swipe slides BOTH up until the instrument is in the middle, a swipe down brings the words back, and a tap on the card that peeks
   // does the same: docs/approved/landscape-phone.md. A new slide always starts on its words.)
   const dockable = ((plan.layout === 'stack' || plan.layout === 'tab') && (!plan.strip || plan.docked) || plan.sideways) && !!dataShown && !!wordsShown && !alone;
-  useDockSwipe({ enabled: dockable && !cardZoom.on, locked: steppedSlide, docked: plan.docked || plan.scrolled, column: plan.sideways ? plan.scrollDy : undefined, onSettle: (closed) => setDocked(closed) });
+  const down = top ? footReserve(vp) : undefined;
+  useDockSwipe({
+    enabled: dockable && !cardZoom.on, locked: steppedSlide, down, docked: plan.docked || plan.scrolled,
+    column: plan.sideways ? plan.scrollDy : undefined, onSettle: (closed) => setDocked(closed),
+  });
   useEffect(() => { if (useUi.getState().docked && isSideways(vp.w, vp.h)) setDocked(false); }, [pos.stop]);
   // a Mac trackpad's two-finger sideways swipe: one slide a gesture (the glide after the fingers lift never skips another)
   useDeckWheel(goTo);
@@ -468,14 +475,17 @@ export function CardLayer({ deck }: { deck: Deck }) {
       // a vertical swipe the dock took (useDockSwipe lets go on this same pointerup) is not also the wallet's swap: once the dock has landed and the store has re-rendered (a card pushed fully away
       // lands at once), `plan.strip` is the docked card's edge, and the swipe that docked it was read a second time as "swap" and brought the card straight back
       if (justDocked()) return;
-      if (plan.strip && !plan.sideways && isSwapSwipe(g) && !steppedSlide()) { swapWallet(); return; }
+      if (plan.strip && !plan.sideways && !top && isSwapSwipe(g) && !steppedSlide()) { swapWallet(); return; }   // (words on top: the dock alone takes a vertical swipe, so a swipe down never untucks)
       const m = swipeMove(g.dx, g.dy, g.ms);
       if (m) goTo(m);
     },
     onMove: goTo,
     // a drag follows only where it will do something: a slide to go to (or a page to turn), not the first slide's Back
     // a card the place this drag goes to shows again (the data card the next slide keeps; the words card of a beat of the same slide) stays put under the finger: only the cards that change follow it
-    keeps: (dx) => { if (dx < 0 && atEnd(useUi.getState())) return { words: false, data: false }; const k = keptByMove(deck.id, stops, pos, dx < 0 ? 'next' : 'back', dataAt, wordsBase, view?.data ? baseKey : null, sidewaysNow); return k; },
+    keeps: (dx) => {
+      if (dx < 0 && atEnd(useUi.getState())) return { words: false, data: false };
+      return keptByMove(deck.id, stops, pos, dx < 0 ? 'next' : 'back', dataAt, wordsBase, view?.data ? baseKey : null, sidewaysNow, top);
+    },
     // a slide whose procedure (or whose data card's readings) takes Next as a step: the swipe steps through the steps and no card follows the finger (Mohammad, 24 Nov)
     stays: stepsHere,
     // a slide change sends the cards out from where the finger let go; a page turned, or a beat of this slide, leaves them where they are (they ease back)
@@ -525,6 +535,13 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // a data card of tiles wears its own state classes (presenter.js dataIn): every such card is tiles-only, a floating screen's is a column under the words, an instrument's has-tool and tool-only
   const dataClass = (e: Entry) => { const sl = snaps[e.key]?.dslide; return sl?.tiles || (sl && hasToolChart(sl)) ? ['tiles-only', stacked ? '' : 'col', sl.tool ? 'has-tool tool-only' : ''].filter(Boolean).join(' ') : undefined; };
   const swapping = wordsStack.entries.some((e) => e.phase === 'out');
+  /** What a tap on a card's empty part does: the column's other card, a tucked card back, a case's Next, or the zoom. */
+  const tapOf = (e: Entry, slot: 'words' | 'data') => (
+    plan.sideways && plan.scrollDy > 0 && e.phase === 'in' && (slot === 'data' ? !plan.scrolled : plan.scrolled)
+      ? () => { if (!justDocked() && !justDragged()) goColumn(slot === 'data' ? 1 : 0, plan.scrollDy, setDocked); }
+      : slot === 'data' && plan.docked && e.phase === 'in' ? () => { if (!justDocked()) openDock(setDocked, down); }
+      : e.id === 'case' && e.phase === 'in' ? () => { if (!justDragged() && !unanswered(view?.slide)) move('next'); }
+      : zoomsOn(plan.layout, plan.sideways) && e.phase === 'in' && (zoomsHere || view.slide?.visual === 'ladders') ? zoomTap : undefined);
   const frames = (stack: ReturnType<typeof useStack>, slot: 'words' | 'data') => stack.entries.map((e) => {
     // A card of the next slide, built out of sight: made once from the slide it is for and kept as that same element,
     // so nothing in this layer's renders (a reading ticking, a resize) builds it again while it waits.
@@ -542,14 +559,17 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // Each card is drawn from what it was let in with (frame-props.ts): a card on its way out keeps its own step, visual and signature, never the new slide's, so it is not re-spaced or measured while it goes
     const isCurrent = e.phase === 'in' && e.key === wantedKey;
     const cap = slot === 'data' ? (alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data) : alone === 'panel' && e.id === 'visual' ? plan.maxH.words : 0;
-    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
+    const live: FrameLive = { vars: (slot === 'data' ? dataLive : wordsLive) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
     const frame = (
       <CardFrame key={e.key} entry={e} rect={{ ...rect, w: rect.w || wide }} onHeight={onHeight} onOutgrown={alone ? undefined : outgrown} onGone={stack.gone} label={labelOf(e.id)}
         canPage={slot === 'words' && !!view && pages < capOf(view)}
-        pointer={swipe} go={go} data={slot === 'data'} vars={fp.vars as never} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping} tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={plan.sideways && plan.scrollDy > 0 && e.phase === 'in' && (slot === 'data' ? !plan.scrolled : plan.scrolled) ? () => { if (!justDocked() && !justDragged()) goColumn(slot === 'data' ? 1 : 0, plan.scrollDy, setDocked); } : slot === 'data' && plan.docked && e.phase === 'in' ? () => { if (!justDocked()) openDock(setDocked); } : e.id === 'case' && e.phase === 'in' ? () => { if (!justDragged() && !unanswered(view?.slide)) move('next'); } : zoomsOn(plan.layout, plan.sideways) && e.phase === 'in' && (zoomsHere || view.slide?.visual === 'ladders') ? zoomTap : undefined} visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'} extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp, !!nameTabOf(deck))}>
+        pointer={swipe} go={go} data={slot === 'data'} top={top} vars={fp.vars} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping}
+        tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={tapOf(e, slot)}
+        visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'}
+        extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp, !!nameTabOf(deck))}>
         {slot === 'data' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider>
           // (a chart in a centred panel keeps inside what the panel leaves it, as one in a data card does: only past its floor does the panel's fit zoom take over)
           : alone === 'panel' && e.id === 'visual' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider> : content(e)}
