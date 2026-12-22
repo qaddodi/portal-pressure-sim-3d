@@ -24,7 +24,6 @@ export class OrganStill {
       this.material = new ShaderMaterial({ name: 'organs kept', uniforms: { map: { value: null } }, vertexShader: VERT, fragmentShader: FRAG,
         depthTest: false, depthWrite: false, blending: NoBlending, toneMapped: false });
       const mesh = new Mesh(new PlaneGeometry(2, 2), this.material);
-      mesh.frustumCulled = false;
       this.quad = new Scene();
       this.quad.add(mesh);
     }
