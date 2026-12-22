@@ -126,16 +126,28 @@ export class CircuitTubes {
   private useData = false;
   private readonly deps: { shared: CelShared; lens: LensShared; blood: BloodShared; circuit: CircuitShared };
 
-  constructor(shared: CelShared, lens: LensShared, blood: BloodShared, circuit: CircuitShared) {
+  /** `whole` false: the caller lays the tubes itself, a few a step (`buildSteps`): all at once they were the longest step of the split view's second figure. */
+  constructor(shared: CelShared, lens: LensShared, blood: BloodShared, circuit: CircuitShared, whole = true) {
     this.deps = { shared, lens, blood, circuit };
     this.group.name = 'circuit-only';
     // (the added shunts' laid courses: read in now, behind the first picture, so one is in long before a learner adds a shunt)
     void loadShuntCourses();
+    if (whole) for (const _ of this.buildSteps()) { /* every step */ }
+  }
+
+  /** The map's own tubes, three a step. */
+  *buildSteps(): Generator<void, void, unknown> {
+    let n = 0;
     // the liver's branches: each a tube from its parent's lane to where it ends, a share of the parent's caliber
     for (const [id, list] of Object.entries(CIRCUIT_TREES)) {
       const parent = NETWORK_BY_ID.get(id);
       if (!parent) continue;
-      list.forEach((b, i) => this.add(`${id}#${i}`, 'tree', id, courseOf(b.d), Math.max(len3(MIN_BRANCH_W / 2), parent.radius * b.k), parent.tone === 'artery' ? 'portal' : parent.tone, parent.baseD, 2, undefined, treeCircW(parent.widthKind, parent.baseD, parent.circFine ?? 1, b.k), [0, 1], undefined, undefined, treeEnds(id, i) ?? undefined, [id, i]));
+      for (const [i, b] of list.entries()) {
+        const r = Math.max(len3(MIN_BRANCH_W / 2), parent.radius * b.k), tone = parent.tone === 'artery' ? 'portal' : parent.tone;
+        const w = treeCircW(parent.widthKind, parent.baseD, parent.circFine ?? 1, b.k);
+        this.add(`${id}#${i}`, 'tree', id, courseOf(b.d), r, tone, parent.baseD, 2, undefined, w, [0, 1], undefined, undefined, treeEnds(id, i) ?? undefined, [id, i]);
+        if (++n % 3 === 0) yield;
+      }
     }
     // the caudate's own vein, drawn only while a slide is about the caudate lobe
     const caud = edgeById.get('CAUD');
