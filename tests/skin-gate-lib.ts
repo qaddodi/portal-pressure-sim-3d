@@ -17,7 +17,7 @@ import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 import { exactSkins } from './skins-exact.ts';
 
 export interface GateSkin { node: string; mesh: SkinMesh; axes: readonly ArmAxis[] }
-export interface GateStat { node: string; pixels: number; lumen: number; line: number; dropped: number; /** pixels whose outline the depth rule moved by more than a pixel */ held: number }
+export interface GateStat { node: string; pixels: number; lumen: number; line: number; dropped: number; /** pixels the depth rule changes between lumen, line and dropped: the ones it changes the colour of */ recoloured: number }
 
 /** The body's skins at rest, as the scene builds them (the baked file under node), and the scene whose camera draws them. */
 export function gateSkins(): { scene: CelScene; skins: GateSkin[]; /** the parts of a node's skin (plain.ts partOf: the permanent arms and one set of the growing arms), by key */ partsOf(node: string): { key: string; skin: GateSkin; keep: readonly number[] }[]; set: SkinSet; plain(node: string): GateSkin | undefined; done(): void } {
@@ -119,7 +119,7 @@ export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: numb
       const q = clip([0, 1, 2].map((k) => mesh.position[v * 3 + k]! + mesh.normal[v * 3 + k]! * inkW));
       sx[v] = (q.x / q.w * 0.5 + 0.5) * W2; sy[v] = (q.y / q.w * 0.5 + 0.5) * H2; sw[v] = q.w; ink[v] = inkPx * dpr;
     }
-    const st: GateStat = { node, pixels: 0, lumen: 0, line: 0, dropped: 0, held: 0 };
+    const st: GateStat = { node, pixels: 0, lumen: 0, line: 0, dropped: 0, recoloured: 0 };
     const idx = mesh.index;
     for (let t = 0; t < idx.length; t += 3) {
       const a = idx[t]!, b = idx[t + 1]!, c = idx[t + 2]!;
@@ -141,8 +141,9 @@ export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: numb
         const seam = { pin: smooth(0.97, 1, seamW) };
         const sd = sdPx(fx, fy, ignoreDepth ? -1 : fragW, kPx, inkDev, fragP, seam);
         st.pixels++;
-        if (!ignoreDepth && Math.abs(sd - sdPx(fx, fy, -1, kPx, inkDev, undefined, seam)) > 1) st.held++;
-        if (sd > inkDev + 0.5) st.dropped++; else if (sd > -0.5) st.line++; else st.lumen++;
+        const colour = (d: number): 'dropped' | 'line' | 'lumen' => (d > inkDev + 0.5 ? 'dropped' : d > -0.5 ? 'line' : 'lumen'), drawn = colour(sd);
+        if (!ignoreDepth && drawn !== colour(sdPx(fx, fy, -1, kPx, inkDev, undefined, seam))) st.recoloured++;
+        st[drawn]++;
       }
     }
     out.push(st);

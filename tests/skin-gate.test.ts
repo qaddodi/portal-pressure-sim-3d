@@ -14,7 +14,7 @@ import { budgets } from './budgets.ts';
 const SCREENS = [{ name: 'iPhone', w: 393, h: 852, dpr: 2 }, { name: 'laptop', w: 1440, h: 900, dpr: 2 }] as const;
 /** The least share of a skin's pixels that must be lumen (the line is a band round it: a vessel a few px wide is about half line, a broken joint is all of it), for a skin big enough on the screen to judge. */
 const LUMEN_MIN = 0.3, JUDGED_PIXELS = 100;
-/** The share of a skin's pixels the shader may drop for lying past the line's band. */
+/** The share of the azygos weld's pixels the depth rule may change the colour of (lumen, line or dropped). */
 const HELD_MAX = budgets(import.meta.url).HELD_MAX;
 const DROPPED_MAX = budgets(import.meta.url).DROPPED_MAX;   // (a skin whose arms really lie at other depths, a wall skin or the renal vein under the cava, drops the pixels of the arm out of reach by design: 5 % at most at a laptop)
 
@@ -56,8 +56,8 @@ test('no junction skin has a hole at any turn of the figure: the hold-out drops 
   } finally { g.done(); }
 });
 
-/** The azygos weld's share of held pixels on each screen, read off the run below. */
-const azygosWeld: { screen: string; held: number }[] = [];
+/** The azygos weld's share of pixels the depth rule recolours on each screen, read off the run below. */
+const azygosWeld: { screen: string; recoloured: number }[] = [];
 
 test('every junction skin is a vessel at every screen: its lumen is there (no skin is line from edge to edge) and the depth rule drops none of it', () => {
   const g = gateSkins();
@@ -72,16 +72,27 @@ test('every junction skin is a vessel at every screen: its lumen is there (no sk
         rows.push(`${s.name} ${k.node}: lumen ${(100 * lumen).toFixed(0)} %, dropped ${(100 * dropped).toFixed(0)} % of ${k.pixels}`);
         assert.ok(lumen >= LUMEN_MIN, `${s.name} ${k.node}: only ${(100 * lumen).toFixed(0)} % of its pixels are lumen (the joint is drawn as line)`);
         assert.ok(dropped <= DROPPED_MAX, `${s.name} ${k.node}: ${(100 * dropped).toFixed(0)} % of its pixels dropped past the line's band`);
-        if (k.node === 'SVC') azygosWeld.push({ screen: s.name, held: k.held / k.pixels });
+        if (k.node === 'SVC') azygosWeld.push({ screen: s.name, recoloured: k.recoloured / k.pixels });
       }
     }
     assert.ok(rows.length >= 30, `${rows.length} skin x screen cases judged`);
   } finally { g.done(); }
 });
 
-// THE AZYGOS WELD (Mohammad, 21 Nov: "Azygos weld into SVC sucks"): a 45 degree dive in depth held 9 % of the joint's pixels off the shape's outline (ragged ink); one gentle slope held 1 to 2 %.
-// The skin that holds the azygos is `SVC` since 25 Nov (no more `SVC_E+SVC`): asked for by the old name, this checked nothing.
-test('the azygos weld into the superior cava keeps its outline where its shape puts it', () => {
+// THE AZYGOS WELD (Mohammad, 21 Nov: "Azygos weld into SVC sucks"): a dive in depth made the depth rule draw ragged ink in the lumen. The skin that holds the azygos is `SVC` since 25 Nov.
+// Counted: pixels the rule changes between lumen, line and dropped (22 Dec; a distance moved deep in the lumen changes no colour).
+test('the azygos weld into the superior cava keeps its colour where its shape puts it: the depth rule changes few of its pixels', () => {
   assert.equal(azygosWeld.length, SCREENS.length, 'the weld was judged on every screen (the run above reached it)');
-  for (const w of azygosWeld) assert.ok(w.held <= HELD_MAX, `${w.screen}: the depth rule moves the outline of ${(100 * w.held).toFixed(1)} % of the azygos weld's pixels by more than a pixel`);
+  for (const w of azygosWeld) assert.ok(w.recoloured <= HELD_MAX, `${w.screen}: the depth rule changes the colour of ${(100 * w.recoloured).toFixed(1)} % of the azygos weld's pixels`);
+});
+
+test('the weld count bites: with the hold-out ramp as it was until 22 Nov the azygos weld changes colour past the limit on every screen', () => {
+  const g = gateSkins();
+  try {
+    const weld = g.skins.filter((k) => k.node === 'SVC');
+    for (const s of SCREENS) {
+      const [k] = rasterSkins(g.scene, weld, s.w, s.h, s.dpr, { ramp: [0.25, 1] });
+      assert.ok(k!.recoloured / k!.pixels > HELD_MAX, `${s.name}: ${(100 * k!.recoloured / k!.pixels).toFixed(1)} % recoloured by the broken rule`);
+    }
+  } finally { g.done(); }
 });
