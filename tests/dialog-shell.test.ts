@@ -10,6 +10,7 @@ import { SURFACES } from '../src/ui/surface/kinds.ts';
 import { keyboardFit, dialogFoot, dialogAlign, trapStep, DIALOG_EDGE, type DialogId, type DialogSize } from '../src/ui/surface/dialog-fit.ts';
 import { openDialog, dialogKey, dialogPress, dialogOpen, cancelTopDialog, openDialogIds } from '../src/ui/surface/dialog-stack.ts';
 import { lintFiles } from '../scripts/lint-rules.mjs';
+import { stylesheets, parseCss } from './css-parse.ts';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(f) ? [p] : []; });
@@ -170,4 +171,11 @@ test('one Esc closes one thing, the top dialog first, and no one else hears it; 
   assert.ok(!dialogKey(key('Tab'), { activeElement: a.ctl[0] as never }), 'a step inside is the browser\'s');
   offA();
   assert.ok(!dialogOpen()); assert.ok(!cancelTopDialog('esc')); assert.ok(!dialogKey(key('Escape'), { activeElement: null }), 'with no dialog, Esc is the page\'s (useKeys)');
+});
+
+test('a dialog\'s stuck head is solid: scrolled words do not show through its title', () => {
+  const rules = stylesheets().flatMap(([f, css]) => parseCss(f, css)).filter((r) => r.sel.endsWith('.modal > header'));
+  const grounds = rules.flatMap((r) => r.decls).filter((d) => d.prop === 'background');
+  assert.ok(grounds.length > 0);
+  for (const d of grounds) assert.equal(d.value, 'var(--surface)');
 });

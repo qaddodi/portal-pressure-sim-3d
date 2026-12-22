@@ -47,7 +47,7 @@ export function mergeShards(results, count) {
 
 /** One line per list that was left out, so a run that left things out says what and how many. */
 export function notRunLines(r) {
-  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'over 45 s each', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
+  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'too long to run on a push', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
   return Object.entries(why).filter(([k]) => r.notRun[k]?.length).map(([k, w]) => `${r.notRun[k].length} test file(s) ${w}: ${r.notRun[k].slice(0, 6).join(', ')}${r.notRun[k].length > 6 ? ', ...' : ''}`);
 }
 
@@ -95,6 +95,9 @@ export function summaryMarkdown(r, rec, extra = {}) {
   for (const l of extra.lines ?? []) out.push('', l);
   return `${out.join('\n')}\n`;
 }
+
+/** HEAD's ancestors, newest first, through every parent: a merge thread's first parents skip the preview's own green commits (22 Dec). */
+export const ancestorsOf = (git, head, n = 200) => git('rev-list', '--date-order', '-n', String(n + 1), head).split('\n').filter(Boolean).slice(1);
 
 /** The commit the run is judged against: the newest earlier commit that has a complete green gate status, else what the push replaced, else the parent. `shas` are HEAD's ancestors, newest first. */
 export function gateBase({ shas, isGreen, before = '', has = () => true }) {

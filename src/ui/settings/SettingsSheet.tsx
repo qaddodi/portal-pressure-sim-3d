@@ -27,6 +27,10 @@ import { barRowsInSettings } from '../shell/room.ts';
 import { FULLSCREEN, CAPTURE, RECORD } from '../shell/words.ts';
 import { useRecording, recordAvailable, toggleRecording, warmRecording, recordRow } from '../capture/record-model.ts';
 import { copyReport } from '../shell/copy-report.ts';
+import { giveLink } from '../shell/give-link.ts';
+import { shareLinkNow } from '../shell/share-wire.ts';
+import { SHARE_WORDS } from '../shell/share.ts';
+import { ACTION_NAMES } from '../shell/action-names.ts';
 import { SECTIONS, settingsRow, type Row } from './rows.ts';
 import { Advanced } from './Advanced.tsx';
 import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
@@ -139,6 +143,10 @@ function CaptureRow() {
   const talk = useTalkOn();
   const touch = typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 1;
   return (<>
+    {/* (a talk has no menu of patients, where the view's link lives, so its own is here) */}
+    {talk ? (
+      <MenuItem icon="share" label={ACTION_NAMES.copyLink.short} title={CAPTURE.linkHint} onClick={() => { giveLink(shareLinkNow(), SHARE_WORDS.copied); useShell.getState().close(); }} />
+    ) : null}
     <MenuItem icon="camera" label={CAPTURE.row} kb={touch ? null : '⌥⇧S'} title={CAPTURE.hint} onClick={() => { void import('../capture/capture.ts').then((m) => m.captureScreen({ settle: true })); }} />
     <RecordRow touch={touch} />
     {talk ? <MenuItem icon="deck" label={CAPTURE.deckRow} title={CAPTURE.deckHint} onClick={() => { void import('../capture/capture-deck.ts').then((m) => m.captureThisDeck()); }} /> : null}

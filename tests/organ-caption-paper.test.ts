@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
 import { CameraRig } from '../src/scene/camera/rig.ts';
-import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
+import { LabelController, NO_STATE, type LabelDeps, type LabelState } from '../src/scene/labels/controller.ts';
 import { NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { notesNames } from '../src/scene/labels/notes-names.ts';
 import { silhouettes, onOrgan, organOfName, organPaperAt } from '../src/scene/labels/organ-screen.ts';
@@ -20,7 +20,7 @@ const SCREENS = [
   ['mac', { w: 1440, h: 900, safe: { top: 0, right: 0, bottom: 0, left: 0 } }, false],
 ] as const;
 
-function organDraws(vp: (typeof SCREENS)[number][1], thumb: boolean, paper: boolean) {
+function organDraws(vp: (typeof SCREENS)[number][1], thumb: boolean, paper: boolean, states: Partial<LabelState>[] = [{ organNames: true }]) {
   const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => t.length * size * 0.56 + track * t.length;
   const room = roomWith(freeRoom(vp, layoutClass(thumb)), null);
   const rig = new CameraRig('play', room); rig.resize(vp.w, vp.h); rig.goTo('play', room, 0, 0); rig.update(0);
@@ -33,10 +33,12 @@ function organDraws(vp: (typeof SCREENS)[number][1], thumb: boolean, paper: bool
   notesNames.on = paper;
   try {
     const ctl = new LabelController(deps);
-    ctl.setState({ ...NO_STATE, organNames: true });
-    for (let i = 0; i < 200; i++) { t += 16; ctl.tick(); }
+    for (const st of states) {
+      ctl.setState({ ...NO_STATE, ...st });
+      for (let i = 0; i < 200; i++) { t += 16; ctl.tick(); }
+    }
     const v = new Vector3(), to = (x: number, y: number, z: number): [number, number] => { const p = rig.project(v.set(x3(x), y3(y), z), { x: 0, y: 0 }); return [p.x, p.y]; };
-    return { draws: ctl.out.filter((d) => d.id.startsWith('organ:') && d.alpha > 0 && !d.ghost), sil: silhouettes(to) };
+    return { draws: ctl.out.filter((d) => d.id.startsWith('organ:') && d.alpha > 0 && !d.ghost), sil: silhouettes(to), order: ctl.out.filter((d) => d.kind === 'station' && !d.ghost).map((d) => d.id.startsWith('organ:')) };
   } finally { notesNames.on = false; }
 }
 
@@ -64,4 +66,14 @@ test('the screen keeps its places: with the notes off no caption moves to its or
   const moved = off.draws.filter((d) => { const p = on.draws.find((q) => q.id === d.id); return !p || Math.hypot(p.x - d.x, p.y - d.y) > 1; });
   assert.ok(moved.length > 0, 'the paper places differ from the screen\'s');
   assert.ok(off.draws.length >= on.draws.length, 'the screen leaves no caption out for the paper\'s rule');
+});
+
+// (a name drawn takes its room from every name drawn after it: controller.ts drawOut)
+test('on paper the pressure sites take their room before the organs\' captions, though the captions were on the figure first (22 Dec: "Varices 0.6" was missing under RIGHT ATRIUM)', () => {
+  const shown = new Set(['VAR', 'RA', 'LGV', 'PV', 'SMV', 'SV']);
+  for (const [name, vp, thumb] of SCREENS) {
+    const { order } = organDraws(vp, thumb, true, [{ organNames: true }, { shown, organNames: true }]);
+    assert.ok(order.includes(true) && order.includes(false), `${name}: both kinds are drawn`);
+    assert.ok(order.lastIndexOf(false) < order.indexOf(true), `${name}: an organ's caption is drawn before a pressure site`);
+  }
 });

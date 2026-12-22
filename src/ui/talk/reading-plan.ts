@@ -20,3 +20,15 @@ export function readingAt(S: Script, tk: Record<string, number>, v: Record<strin
  *  `driven` is the scene's stepped procedure (null for a Play run, which always moves). A step that has landed on its stop stays
  *  `playing` until Next or Back but draws nothing more, so the card must not keep the page awake there (HVPG 9, the EUS-guided gradient). Pure. */
 export const readingMoving = (mine: boolean, driven: { moving: boolean } | null): boolean => mine && (driven ? driven.moving : true);
+
+/** Where the slide's procedure stands for its reading card: 'unstarted', played to its 'done' end, or '' (running, between steps, or another slide's). Pure. */
+export const standOf = (p: { key: string; phase: string; at: number }, slideKey: string): 'unstarted' | 'done' | '' =>
+  p.key !== slideKey ? '' : p.phase === 'done' ? 'done' : p.phase === 'wait' && p.at < 0 ? 'unstarted' : '';
+
+/** Sets the card's clocks for that standing: none before the start, every kind past its end when done. Whether it changed them. */
+export function standClocks(tk: Record<string, number>, kinds: readonly string[], stand: ReturnType<typeof standOf>, pastEnd: number): boolean {
+  if (stand === 'unstarted') { const had = Object.keys(tk); for (const k of had) delete tk[k]; return had.length > 0; }
+  if (stand !== 'done') return false;
+  for (const k of kinds) tk[k] = pastEnd;
+  return true;
+}

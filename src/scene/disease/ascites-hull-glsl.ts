@@ -133,6 +133,11 @@ void main() {
 #endif
   gl_FragColor = vec4(c, a);
 }`;
+/** One program, two materials (the GLSL compile test builds both): the BackSide one is built with `HULL_BACK` defined. */
+export const GL_PROGRAMS = [
+  { name: 'ascites hull (front)', vs: HULL_VS, fs: HULL_FS },
+  { name: 'ascites hull (back)', vs: HULL_VS, fs: HULL_FS, defines: { HULL_BACK: '' } },
+];
 
 // ---- the JS twin (the tests' view of the vertex program, from the same constants) ----
 export interface HullVertexIn { x: number; y: number; aW: number; aD: number; aK: number; aLid: number; /** the body's share of its reach (the layout's aE) */ aE: number }

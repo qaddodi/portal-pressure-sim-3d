@@ -3,7 +3,7 @@
 **Ruling (owner, 3 Dec 2026, decision card "Long slide titles: how should they stay within two lines?"): "One second size, reword the rest."**
 
 - A slide title sets in at most two lines (his 3 Dec "titles at most 2 lines").
-- It has one of two sizes: the size its card gives it, or, when that runs past two lines, ONE second size: his title floor, the card's body text x `FLOORS.titleRatio` (1.4 floating and sideways, 1.33 stacked; `titleSecondPx`, `src/ui/layout/device.ts`). Set once in the card's full pass before it lands (`fitTitles`, `src/ui/cards/CardFrame.tsx`). A title the `.long` step caught takes the second size too.
+- It has one of two sizes: the size its card gives it, or, when that runs past two lines, ONE second size: his title floor, the card's body text x `FLOORS.titleRatio` (1.458 floating, 1.36 stacked, 1.4 sideways, which keeps the px it had before 22 Dec's bigger titles; `titleSecondPx`, `src/ui/layout/device.ts`). Set once in the card's full pass before it lands (`fitTitles`, `src/ui/cards/CardFrame.tsx`). A title the `.long` step caught takes the second size too.
 - A title that still runs past two lines at the second size is reworded shorter, never set smaller (`tests/title-two-lines.test.ts`, every talk on nine screens).
 
 Rejected on the same card:

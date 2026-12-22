@@ -159,10 +159,15 @@ export function* meshClearanceSteps(pos: ArrayLike<number>, index: ArrayLike<num
   // (signed, in scene units; measured against the true distance to the mesh's vertices, the field reads 0.7 voxel short, put back)
   const sdf = new Float32Array(N);
   for (let q = 0; q < N; q++) { const dist = (Math.sqrt(field[q]!) + 0.4) * VOXEL; sdf[q] = out[q] ? -dist : dist; if (q % 300000 === 299999) yield; }
+  return fieldSampler(sdf, o, n);
+}
+
+// (made outside the build: a closure made inside it would keep the build's scratch grids, 12 MB, for as long as the junction is kept)
+function fieldSampler(sdf: Float32Array, o: number[], [nx, ny, nz]: [number, number, number]): (x: number, y: number, z: number) => number {
   return (px, py, pz) => {
     const gx = (px - o[0]!) / VOXEL, gy = (py - o[1]!) / VOXEL, gz = (pz - o[2]!) / VOXEL;
     if (gx < 0 || gy < 0 || gz < 0 || gx >= nx - 1 || gy >= ny - 1 || gz >= nz - 1) return -1;
-    const i = Math.floor(gx), j = Math.floor(gy), k = Math.floor(gz), fx = gx - i, fy = gy - j, fz = gz - k, q = at(i, j, k);
+    const i = Math.floor(gx), j = Math.floor(gy), k = Math.floor(gz), fx = gx - i, fy = gy - j, fz = gz - k, q = (k * ny + j) * nx + i;
     const c00 = sdf[q]! * (1 - fx) + sdf[q + 1]! * fx, c10 = sdf[q + nx]! * (1 - fx) + sdf[q + nx + 1]! * fx;
     const c01 = sdf[q + nx * ny]! * (1 - fx) + sdf[q + nx * ny + 1]! * fx, c11 = sdf[q + nx * ny + nx]! * (1 - fx) + sdf[q + nx * ny + nx + 1]! * fx;
     return (c00 * (1 - fy) + c10 * fy) * (1 - fz) + (c01 * (1 - fy) + c11 * fy) * fz;

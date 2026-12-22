@@ -217,24 +217,24 @@ export async function makePartsPdf(
 }
 
 /** Opens the notes of `deck` as a PDF in `win`'s tab: makes it, and takes the tab to it. Returns false, leaving the tab as it is, when a PDF could not be made (the caller then shows the notes page
- *  with its Print button). */
+ *  with its Print button). `made` is what it is made of, for the next Print notes (pdf-keep.ts findPdf). */
 export async function openNotesPdf(
   deck: Deck | Promise<Deck | null>, win: Window, figures: ReadonlyMap<string, string> | undefined,
-  env: { progress(done: number, words: string): void },
+  env: { progress(done: number, words: string): void; made?: string },
 ): Promise<boolean> {
   const made = await makeNotesPdf(deck, win, figures, env);
   if (!made) return false;
-  await showPdf(win, made.bytes, made.talk, made.title);
+  await showPdf(win, made.bytes, made.talk, made.title, undefined, undefined, env.made);
   return true;
 }
 
 /** Takes `win`'s tab to the PDF: at an address that lasts while the PDF is shown, so the viewer's Download, Share, Print and reload can read it again (pdf-keep.ts); at a blob: address, which
- *  dies with this page, only where this page has no worker to keep it. Returns where the tab went. `env` and `blob` are the page's own (stand-ins in the tests). */
+ *  dies with this page, only where this page has no worker to keep it. `made`: what it was made of ('' with a figure missing). `env` and `blob` are the page's own (stand-ins in the tests). */
 export async function showPdf(
   win: Pick<Window, 'location'>, bytes: Uint8Array, talk: string, title: string,
-  env: KeepEnv = keepEnvOf(win as Window), blob: (b: Blob) => string = (b) => URL.createObjectURL(b),
+  env: KeepEnv = keepEnvOf(win as Window), blob: (b: Blob) => string = (b) => URL.createObjectURL(b), made = '',
 ): Promise<string> {
-  const kept = await keepPdf(env, new URL('./', win.location.href).href, talk, title, bytes);
+  const kept = await keepPdf(env, new URL('./', win.location.href).href, talk, title, bytes, made);
   const to = kept ?? blob(new Blob([bytes as BlobPart], { type: 'application/pdf' }));
   win.location.replace(to);
   return to;

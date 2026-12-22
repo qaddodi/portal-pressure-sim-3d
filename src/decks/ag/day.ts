@@ -19,8 +19,8 @@ const DAY_DATA: CopiedDeck = {
    "A meal raises portal flow and portal pressure, and so liver stiffness. Baveno VIII 1.4 says liver stiffness should always be measured under fasting conditions."
   ],
   [
-   "A 1 L saline bolus raises a man's portal vein pressure and his IVC pressure by the same amount. What happens to his PPG?",
-   "It does not change. The PPG is the portal vein pressure minus the IVC pressure, and the saline raised both by the same amount."
+   "A 1 L saline bolus raises a man's portal vein pressure and his IVC pressure by similar amounts. What happens to his PPG?",
+   "It barely changes. The PPG is the portal vein pressure minus the IVC pressure, and the saline raised both by similar amounts."
   ],
   [
    "Fasting, a man with CSPH has a portal flow of {pvFlow@fasting}. After a meal it is {pvFlow@meal}. Is the increase due to a change in the liver?",
@@ -159,12 +159,12 @@ const DAY_DATA: CopiedDeck = {
    "kicker": "After a liter of saline",
    "site": "sin",
    "title": "A liter of saline: which pressures move?",
-   "line": "Fasting, he gets 1 L of IV saline. Portal and IVC pressures rise to {pv} and {ivc}, and the HVPG stays at {hvpg}: "
+   "line": "Fasting, he gets 1 L of IV saline. Portal and IVC pressures rise to {pv} and {ivc}, and the HVPG barely moves, {hvpg@fasting} to {hvpg}: "
     + "the sinusoids distend, so liver resistance falls as flow rises to {pvFlow}.",
    "notes": "The saline expands the whole venous compartment. The wedged and free hepatic venous pressures (WHVP, FHVP) rise with the portal vein pressure, and the HVPG is their difference. Because the wedged and free pressures rise together, the HVPG remains reliable after IV fluid, but an isolated portal vein pressure does not. The infusion runs over 10 to 15 minutes of model time. Neither guideline gives a figure for it; the numbers are the model's.",
    "ask": [
-    "In the model, a 1 L saline bolus raises the WHVP and the FHVP by the same amount. What happens to the HVPG?",
-    "It is unchanged, because it is the WHVP minus the FHVP. In patients, larger volume expansion can raise the HVPG, as in the liberal arm of the 2013 transfusion trial."
+    "In the model, a 1 L saline bolus raises the WHVP and the FHVP by similar amounts. What happens to the HVPG?",
+    "It barely changes, because it is the WHVP minus the FHVP. In patients, larger volume expansion can raise the HVPG, as in the liberal arm of the 2013 transfusion trial."
    ]
   },
   {
@@ -206,7 +206,7 @@ const DAY_DATA: CopiedDeck = {
    "kicker": "Breathing and straining",
    "site": "sin",
    "title": "Does the HVPG move with each breath?",
-   "line": "With deep breathing, the portal pressure varies with each respiratory cycle. The mean portal pressure stays at {pv}, and the HVPG barely moves from {hvpg@fasting}.",
+   "line": "With deep breathing, the portal pressure varies with each respiratory cycle. The HVPG barely moves from {hvpg@fasting}, and the mean portal pressure stays at {pv}.",
    "notes": "Each respiratory cycle changes intrathoracic and intra-abdominal pressure. The model calculates its HVPG from mean pressures. The strip on the trace is a schematic rhythm timed to the model's heart rate, not a modeled ECG. In practice the HVPG is read from the mean over a stable stretch of tracing, because the pressures swing with each breath.",
    "ask": [
     "Why does respiration barely change the HVPG?",
@@ -276,7 +276,7 @@ const DAY_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "What changes the portal pressure over a day",
-   "line": "A meal raises portal flow, pressure and liver stiffness. Saline lifts portal and IVC pressures together and lowers liver resistance, so the gradient holds; breathing barely moves it.",
+   "line": "A meal raises portal flow, pressure and liver stiffness. Saline lifts portal and IVC pressures together and lowers liver resistance, so the gradient barely moves; so does breathing.",
    "notes": "A Valsalva maneuver raises the portal pressure only while it is held, so its effect does not last. A meal acts through splanchnic vasodilation, and liver stiffness is measured fasting for that reason. Neither guideline gives a figure for these effects; the numbers are the model's. Exercise is not in the model. In 8 patients with portal hypertension, cycling at 30% of peak workload raised the HVPG from 16.7 to 19.2 mmHg and cut hepatic blood flow (García-Pagán and colleagues, Gastroenterology 1996). In a double-blind study of 23 patients, the HVPG rose from 16.7 to 19.0 mmHg on placebo and fell from 16.3 to 12.9 mmHg on propranolol (Bandi and colleagues, Hepatology 1998). Sources: Baveno VIII 1.4.",
    "ask": [
     "Which of the three, a meal, a 1 L saline bolus or deep breathing, changes the HVPG?",

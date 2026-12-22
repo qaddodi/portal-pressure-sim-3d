@@ -821,9 +821,11 @@
    "case | the last | 3 months",
    "teaching | PVT. Is | 6 months",
    "case | liver transplant | 10 days",
-   "teaching | would keep | 71%",
-   "teaching | 71% and | 38%",
-   "teaching | up 44 | 4%",
+   "model | this patient | 45%",
+   "model | instead of | 83%",
+   "model | would keep | 76%",
+   "model | buffer and | 40%",
+   "model | up 44 | 4%",
    "teaching | Gastroenterology 1990 | 44%",
    "teaching | leave about | 58%"
   ],
@@ -919,6 +921,10 @@
   "src/decks/say/prose.ts": [
    "case | it at | 3 months",
    "case | and at | 3 months"
+  ],
+  "src/decks/say/textbook.ts": [
+   "model | buffer' 'and | 40%",
+   "model | model.' 'and | 40%"
   ],
   "src/decks/study-draws.ts": [
    "teaching | HVPG fell | 20%",

@@ -239,7 +239,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
           whatIf={slide.controls?.whatIf} own={results?.[i] as { base?: unknown; params?: unknown } | undefined}
         />}</>;
     }
-    case 'reading': return <ReadingTool procedure={cs.procedure} of={tool.of} fp={fp as Rec | null} />;
+    case 'reading': return <ReadingTool procedure={cs.procedure} of={tool.of} fp={fp as Rec | null} slideKey={`${deck.id}/${slide.id}`} />;
     default: return null;
   }
 }

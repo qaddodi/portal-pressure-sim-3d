@@ -230,3 +230,11 @@ export function useCardZoomOn(): boolean {
 
 /** The talk's one card zoom. */
 export const cardZoom = createCardZoom();
+
+/** The card layer's tap at a place on the window, for a finger that is not on this screen (the iPhone remote). */
+let farTap: ((x: number, y: number) => void) | null = null;
+export function keepCardTap(tap: (x: number, y: number) => void): () => void {
+  farTap = tap;
+  return () => { if (farTap === tap) farTap = null; };
+}
+export const tapCardAt = (x: number, y: number): void => farTap?.(x, y);

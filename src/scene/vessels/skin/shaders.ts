@@ -96,9 +96,8 @@ export const SKIN_DEPTH_LIFT_MAX = 0.0015;
 /** A head of an arm's frame is drawn only within that arm's own cylinder: fully inside SKIN_HEAD_LAT_FROM radii of its axis line, gone by SKIN_HEAD_LAT_TO. */
 export const SKIN_HEAD_LAT_FROM = 1.1;
 export const SKIN_HEAD_LAT_TO = 1.7;
-/** A head is whole or it is not drawn (the smeared black blobs in the crotch of a fork, Mohammad 21 Nov). Root cause: a head was drawn by EVERY arm, scaled by that arm's soft share of its centre and by a lateral gate fading over 1.1 to 1.7 radii, so in the fillet two
- *  half-strength copies of one head, each stretched over pixels outside its own frame's cylinder (a head lies within 0.6 of the axis), summed to a dark smear. Now its owner share is sharpened (SKIN_HEAD_OWN_FROM .. TO: 0 under, 1 over, so the two arms' shares still sum to 1) and the gate
- *  closes at the head's own reach, not the wall's. */
+/** A head is whole or it is not drawn (smeared blobs in a fork's crotch, 21 Nov): its owner share is sharpened (SKIN_HEAD_OWN_FROM .. TO, the two arms still sum to 1)
+ *  and the lateral gate closes at the head's own reach (SHARE_MAX of the axis), not the wall's. */
 /** The band about a tie of two arms' shares over which a head's ownership passes from one arm to the other (a head is whole to the winner everywhere else). */
 /** A head whose centre is less than this many of the arm's radii past its seam (or anywhere on the tube's side) is the tube's, and the skin finishes it whole. */
 export const SKIN_HEAD_TUBE_SIDE = 0.8;
@@ -117,7 +116,7 @@ export function skinHeadKeepJs(share: number): number {
   const t = Math.min(1, Math.max(0, (share - SKIN_HEAD_OWN_FROM) / (SKIN_HEAD_OWN_TO - SKIN_HEAD_OWN_FROM)));
   return t * t * (3 - 2 * t);
 }
-export const SKIN_HEAD_GATE_FROM = 0.75, SKIN_HEAD_GATE_TO = 1.0;
+export const SKIN_HEAD_GATE_FROM = 0.95, SKIN_HEAD_GATE_TO = 1.0;
 
 /** The weighted sum of a per-arm float uniform array over all the arms (`wAt` and `wAtF` read the two weight attributes). */
 const BLEND = (name: string, w = 'wAt', comp = ''): string => Array.from({ length: SKIN_ARMS }, (_, i) => `${w}(${i}) * ${name}[${i}]${comp}`).join(' + ');
@@ -745,7 +744,7 @@ void main() {
 #endif
   headAcc = clamp(headAcc, 0.0, 1.0);   // (the arms' weights can sum past 1 while an arm grows: premultiplied marks never past 0 .. 1, or the lumen under them is inverted)
   // (the HEADS keep the same wall: a head is gated by its arm's own cylinder, which at the fork's inner corner reaches past the union's lumen, so a chevron there was drawn up to and over the crotch's ink and clipped against it, white on
-  // the light look: Mohammad, 21 Nov. A head lies within 0.6 of its axis, so the wall (from 0.90 of the way to the ink) never touches one inside its own tube)
+  // the light look: Mohammad, 21 Nov. A head lies within SHARE_MAX of its axis, inside the wall rule of its own tube)
   headAcc *= headWall(skinWall(rCssAx * dpr, sdPx, inkDev));
   c = c * (1.0 - headAcc.a) + headAcc.rgb;
 #endif

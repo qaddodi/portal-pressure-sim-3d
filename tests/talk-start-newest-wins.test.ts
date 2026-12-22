@@ -74,4 +74,32 @@ test('a talk asked while the old one fades out is not closed when the fade ends 
   resetDeckUi();
 }));
 
+// (22 Dec bug hunt: the old talk's restore landed on the reopened talk's figure, and the next leave put back the half-restored patient)
+test('a talk reopened while the person\'s patient is being put back keeps its own figure, and leaving it still gives the person theirs', () => withPage(async () => {
+  const { bootEngine } = await import('../src/engine/boot.ts');
+  const { useEngine } = await import('../src/engine/store.ts');
+  const { createAppCore } = await import('./helpers/app-worker.ts');
+  const { loadPatient } = await import('../src/ui/patients/index.ts');
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const w: import('../src/engine/client.ts').WorkerLike = { onmessage: null, onerror: null, postMessage(msg) { setTimeout(() => { void core.handle(msg as never); }, 0); }, terminate() { core.dispose(); } };
+  const a = CORE_TALKS[0]!;
+  const preset = () => useEngine.getState().presetId;
+  try {
+    resetDeckUi();
+    await loadDeckUi(() => Promise.resolve({ DeckUi: () => null }));
+    await loadDeck(a);
+    useUi.setState({ deck: null, openDeck: ((d: unknown) => { useUi.setState({ deck: d as never }); }) as typeof realOpen });
+    await bootEngine(w, 'healthy');
+    assert.ok(await loadPatient('cirr-decomp', { as: 'quiet' }), 'the person\'s own patient');
+    assert.ok(startTalk(a, 0)); await settle();
+    await loadPatient('healthy', { as: 'quiet' });   // (the talk's patient)
+    stopTalk();
+    while (useUi.getState().deck) await new Promise((r) => setTimeout(r, 5));
+    assert.ok(startTalk(a, 0)); await settle();
+    assert.equal(preset(), 'healthy', 'the closed talk\'s restore does not land on the reopened one');
+    stopTalk(); await settle(); await settle();
+    assert.equal(preset(), 'cirr-decomp', 'leaving gives the person their own patient back');
+  } finally { leaveTalk(); core.dispose(); useUi.setState({ deck: null }); resetDeckUi(); }
+}));
+
 test('the store\'s own door is put back', () => { useUi.setState({ openDeck: realOpen }); assert.equal(useUi.getState().openDeck, realOpen); });

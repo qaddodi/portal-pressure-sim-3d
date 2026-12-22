@@ -1,9 +1,9 @@
 // Plan 50: the pre-push picks the tests that IMPORT what changed (not a substring of its name), always runs a changed test, keeps the wide net for the shared shader files, and starts the longest first.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 
-const { selectTests, longestFirst, importPattern, SECONDS_UNKNOWN } = await import('../scripts/pre-push-select.mjs');
+const { selectTests, longestFirst, importPattern, SECONDS_UNKNOWN, ANY_DEPTH, selectWithDepth, withinBudget } = await import('../scripts/pre-push-select.mjs');
 
 const texts: Record<string, string> = {
   'plate.test.ts': "import { x } from '../src/scene/lobule/plate.ts';",
@@ -49,4 +49,14 @@ test('the longest-first order follows tests/timings.json, unknown files sit at t
   assert.equal(SECONDS_UNKNOWN, 5);
   const real = JSON.parse(readFileSync('tests/timings.json', 'utf8')) as Record<string, number>, files = new Set(readdirSync('tests'));
   for (const [f, s] of Object.entries(real)) { assert.ok(files.has(f), `timings.json names a test that is gone: ${f}`); assert.ok(s > 0); }
+});
+
+test('a test that loads the whole app shell runs however many links away the change is', () => {
+  const tests = ['app-boundary.test.ts', 'far.test.ts'];
+  const chain = ['src/a.ts', 'src/b.ts', 'src/c.ts'];
+  const graph = new Map([['src/b.ts', new Set([chain[0]!])], ['src/c.ts', new Set([chain[1]!])], ...tests.map((t) => [`tests/${t}`, new Set([chain[2]!])] as [string, Set<string>])]);
+  const depths = selectWithDepth([chain[0]!], tests, () => '', graph);
+  assert.deepEqual(withinBudget(depths, {}, 1, 0), { run: ['app-boundary.test.ts'], left: ['far.test.ts'], estimateSeconds: 5 });
+  assert.equal(selectWithDepth(['src/other.ts'], tests, () => '', graph).size, 0);
+  for (const t of ANY_DEPTH) assert.ok(existsSync(`tests/${t}`), t);
 });
