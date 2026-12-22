@@ -910,14 +910,11 @@ export class Pacer {
 /** A growing indexed mesh: positions, normals, optional colours. */
 export class MeshBuilder {
   p: number[] = []; n: number[] = []; c: number[] = []; idx: number[] = [];
-  /** One number per vertex for a shader's own use (`aux`): push it right after each v(), for every vertex or none. */
-  aux: number[] = [];
-  /** A second number per vertex (`aux2`), the same rule. */
-  aux2: number[] = [];
+  /** One number per vertex for a shader's own use (`aux`), and a second (`aux2`): push it right after each v(), for every vertex or none. */
+  aux: number[] = []; aux2: number[] = [];
   get count(): number { return this.reusing ? this.rp / 3 : this.p.length / 3; }
-  // A builder made again every frame (the Kupffer cell's swaying arms) writes over what it held: the arrays keep their room and `reset` only moves the write places back.
-  // Before, a frame allocated about 750 KB of arrays in the Sinusoid view (iPhone ?perf 058a1e1d: pauses of 61 to 96 ms in the camera phase).
-  // `settle` cuts the arrays to what was written, before they are read.
+  // A builder made again every frame (the Kupffer cell's swaying arms) writes over what it held: `reset` only moves the write places back, `settle` cuts the arrays to what was written
+  // (a frame allocated about 750 KB of arrays in the Sinusoid view before: pauses of 61 to 96 ms in the camera phase, iPhone ?perf 058a1e1d).
   private reusing = false; private rp = 0; private rc = 0; private ri = 0;
   /** Empties the builder to be filled again, over the same arrays (`aux` and `aux2` are pushed to by their callers, so they start again empty). */
   reset(): this { this.reusing = true; this.rp = 0; this.rc = 0; this.ri = 0; this.aux.length = 0; this.aux2.length = 0; return this; }
@@ -959,11 +956,14 @@ export class MeshBuilder {
     const m = closed ? len : len - 1;
     for (let i = 0; i < m; i++) { const i1 = (i + 1) % len; this.quad(a0 + i, a0 + i1, b0 + i1, b0 + i); }
   }
-  build(into?: BufferGeometry): BufferGeometry {
-    const g = into ?? new BufferGeometry();
-    for (const _ of this.buildSteps(g));
-    return g;
+  /** Vertices `from` to `to` once more, mirrored in y (place and normal, the same colour): a shape's far side, byte for byte what `v` would write. A reusing builder's, all coloured or none. */
+  mirrorY(from: number, to: number): void {
+    const p = this.p, n = this.n, c = this.c, k = (to - from) * 3, kc = this.rc > 0 ? k : 0;
+    for (let s = from * 3, i = this.rp, e = s + k; s < e; s += 3, i += 3) { p[i] = p[s]!; p[i + 1] = -p[s + 1]!; p[i + 2] = p[s + 2]!; n[i] = n[s]!; n[i + 1] = -n[s + 1]!; n[i + 2] = n[s + 2]!; }
+    for (let s = from * 3, j = this.rc, e = s + kc; s < e; s++, j++) c[j] = c[s]!;
+    this.rp += k; this.rc += kc; meshWork.n += COPY_W * (to - from);
   }
+  build(into: BufferGeometry = new BufferGeometry()): BufferGeometry { for (const _ of this.buildSteps(into)); return into; }
   /** `build` in sections (each `yield` is a place a slice may end): the triangles are turned in chunks, then each attribute and the index are copied, one section each. Same result as `build`, byte for byte. */
   *buildSteps(into?: BufferGeometry, pace: Pacer = new Pacer()): Generator<void, BufferGeometry> {
     this.settle();
@@ -974,7 +974,7 @@ export class MeshBuilder {
       const run = Math.max(k, Math.floor(STEP_WORK * k / COPY_W / 2));
       for (let i = 0; i < from.length; i += run) {
         const e = Math.min(from.length, i + run);
-        for (let j = i; j < e; j++) to[j] = from[j]!;
+        to.set(i === 0 && e === from.length ? from : from.slice(i, e), i);   // (the engine's own copy: element by element here was most of a build's time on a patient's change)
         meshWork.n += COPY_W * (e - i) / k;
         if (pace.due()) yield;
       }
