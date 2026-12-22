@@ -1979,9 +1979,9 @@
    ]
   },
   "day": {
-   "plan": "96c32d42006b",
+   "plan": "9bd90edd2b35",
    "pages": 5,
-   "commit": "027841c",
+   "commit": "450fdad6",
    "holes": 12,
    "largestMm2": 6077,
    "list": [
@@ -1997,7 +1997,7 @@
      "page": 1,
      "x": 15,
      "y": 242.3,
-     "w": 110.8,
+     "w": 112.8,
      "h": 14.8,
      "kind": "hole"
     },
