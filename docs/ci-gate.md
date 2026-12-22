@@ -12,7 +12,7 @@ Owner's audit, finding H1 (20 Dec 2026): the only gate was the local pre-push ho
 
 Every runner works out the same list from the same commit and takes its own share (`scripts/gate-shard.mjs`, balanced by `tests/shard-seconds.json`, which never chooses what runs). The verdict is red if a runner did not report, planned a different list, or the shares do not add up to the list. A file in `tests/serial-lane.json` still runs alone, after the other files on its runner. Standard runners are free and unlimited on a public repository.
 
-The chart numbers and baked files are restored from the Actions caches (the Bake workflow's `enginebakes-`). The tests that read them run only when that data is current.
+The chart numbers and baked files are restored from the Actions caches (the Bake workflow's `enginebakes-`). The tests that read them run only when that data is current. On a runner the tests that read every talk's chain results (`tests/chain-results.ts`) wait too (`chartRoots`, `scripts/gate-shard.mjs`): run live they time out.
 
 ## Three outcomes, never a silent PARTIAL
 
