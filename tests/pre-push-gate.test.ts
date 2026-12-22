@@ -6,7 +6,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FILE_LEVEL, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
+import { FILE_LEVEL, failuresOf, runnerArgs, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
 import { cacheDir, wanted } from '../scripts/bake-cache.mjs';
 import { checkRelease, checkRoot, manifestVerdict } from '../scripts/release-gate.mjs';
 import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles, judgeManifest } from '../scripts/gate-manifest.mjs';
@@ -73,17 +73,22 @@ test('a quarantined test that passes now, or that the file no longer reports, is
 test('against a real node --test run through the gate reporter: only the named red is known, the second red in the file blocks, and a whole-file failure is the (file) name', () => {
   const dir = mkdtempSync(join(tmpdir(), 'gate-reporter-')), file = join(dir, 'fx.test.js'), out = join(dir, 'report.jsonl');
   writeFileSync(file, "import { test } from 'node:test'; import assert from 'node:assert/strict';\ntest('green', () => {});\ntest('known red', () => assert.equal(1, 2, 'one is not two'));\ntest('new red', () => assert.fail('a new break'));\ntest.skip('skipped', () => {});\ntest('parent', async (t) => { await t.test('child red', () => assert.fail('inside a subtest')); });\n");
-  const run = (f: string) => { spawnSync(process.execPath, ['--test', '--test-force-exit', '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${new URL('../scripts/gate-reporter.mjs', import.meta.url).pathname}`, `--test-reporter-destination=${out}`, f], { encoding: 'utf8', env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT')) }); return parseRunReport(readFileSync(out, 'utf8')); };
-  const report = run(file);
+  const run = (f: string) => { writeFileSync(out, ''); const r = spawnSync(process.execPath, [...runnerArgs(false), '--test-reporter=tap', '--test-reporter-destination=stdout', `--test-reporter=${new URL('../scripts/gate-reporter.mjs', import.meta.url).pathname}`, `--test-reporter-destination=${out}`, f], { encoding: 'utf8', maxBuffer: 1 << 26, env: Object.fromEntries(Object.entries(process.env).filter(([k]) => k !== 'NODE_TEST_CONTEXT')) }); return { code: r.status, seconds: 0, out: r.stdout + r.stderr, report: parseRunReport(readFileSync(out, 'utf8')) }; };
+  const report = run(file).report;
   assert.deepEqual(report.passed.sort(), ['green'], 'a skip and a parent that only holds a failed child are neither passes nor failures');
   assert.deepEqual(report.failures.map((f) => f.name).sort(), ['child red', 'known red', 'new red']);
   assert.match(report.failures.find((f) => f.name === 'known red')!.message, /one is not two/);
   const j = judgeQuarantine({ tests: [{ name: 'known red', expect: 'one is not two' }] }, report);
   assert.deepEqual(j.known, ['known red']); assert.deepEqual(j.fresh.map((f) => f.name).sort(), ['child red', 'new red'], 'the quarantined file still fails the gate for what it does not name');
   const crash = join(dir, 'crash.test.js'); writeFileSync(crash, "throw new Error('boom before any test');\n");
-  const dead = run(crash);
+  const dead = { failures: failuresOf(run(crash)), passed: [] };
   assert.deepEqual(dead.failures.map((f) => f.name), [FILE_LEVEL], 'a file that dies before any test reports is one failure, named for the file');
   assert.deepEqual(judgeQuarantine({ tests: [{ name: FILE_LEVEL, expect: '' }] }, dead).fresh, [], 'and an entry that names the file covers it');
+  const long = join(dir, 'long.test.js'); writeFileSync(long, "import { test } from 'node:test';\nfor (let i = 0; i < 600; i++) test(`t${i} ${'x'.repeat(1500)}`, () => { if (i === 599) throw new Error('last'); });\n");
+  const all = run(long).report;
+  assert.equal(all.passed.length + all.failures.length, 600, 'no result is lost when the process is made to end');
+  const late = join(dir, 'late.test.js'); writeFileSync(late, "import { test } from 'node:test';\ntest('known red', () => { throw new Error('x'); });\nthrow new Error('boom at load');\n");
+  assert.ok(failuresOf(run(late)).some((f) => f.name === FILE_LEVEL), 'a crash beside a named red is its own failure');
 });
 
 test('the repository\'s own tests/quarantine.json is valid, and every entry still names a test file', () => {
