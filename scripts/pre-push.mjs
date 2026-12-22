@@ -7,7 +7,7 @@
 //   --base <ref> or PPS_BASE      judge the push against this ref instead of origin/claude/project-thread-ge1swr
 //   --budget <s> (300)            the time the gate aims for: a run over it says so and names the slowest files
 //   --cap <s> (540)               the longest it may run: past it, every running test is stopped and the gate FAILS (a gate that cannot finish is a bug to fix, never a wait)
-//   --test-timeout <s> (150)      one test file longer than this is stopped and counts as failed
+//   --test-timeout <s> (150)      one test file longer than this is stopped and counts as failed. --shard <i/N>: one runner's share of the server's run (gate.yml, scripts/gate-shard.mjs)
 //   npm run hooks                 installs it as the repo's git pre-push hook (git config core.hooksPath .githooks)
 // What it never does: fall back to `main` (it holds only a README, so every file would count as changed), print nothing for minutes, or skip a test without naming it.
 // A red that is not yours goes in tests/quarantine.json (owner, reason, 14-day expiry, the red tests' NAMES): the gate runs the file and fails on any failure the entry does not name. Every run writes release-manifest.json.
@@ -27,16 +27,19 @@ import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles } from './gate-ma
 import { cacheDir, restore, save } from './bake-cache.mjs';
 import { CORE_CHECKS } from './core-checks.mjs';
 import { gateResult, knownRedLine, partialBanner, quarantineFiles, reconcileRecord } from './gate-result.mjs';
+import { parseShard, planId, shardFiles } from './gate-shard.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(n);
 const value = (n, d) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 const BUDGET = Number(value('--budget', 300)), CAP = Number(value('--cap', 540)), TEST_TIMEOUT = Number(value('--test-timeout', 150));
+const shard = value('--shard', '') ? parseShard(value('--shard', '')) : null;
 const t0 = Date.now();
 const secs = () => (Date.now() - t0) / 1000;
 const say = (m) => console.log(`[${secs().toFixed(0).padStart(3)} s] ${m}`);
 const die = (m, code = 2) => { console.error(`pre-push: ${m}`); process.exit(code); };
+if (value('--shard', '') && !shard) die(`--shard ${value('--shard', '')} is not i/N with i from 1 to N`);
 /** git, or the gate stops and says why: an answer the gate could not get is never read as "nothing changed". */
 const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); } catch (e) { return die(`git ${a.join(' ')} failed: ${String(e.stderr || e.message).trim().split('\n')[0]}`); } };
 const gitOk = (...a) => { try { execFileSync('git', a, { cwd: root, stdio: 'ignore' }); return true; } catch { return false; } };
@@ -101,7 +104,11 @@ const priority = new Map();
 for (const f of globalRun) priority.set(f, 2);
 for (const f of plan.run) priority.set(f, depths.get(f) === 0 ? 0 : (depths.get(f) ?? 9) <= 1 ? 1 : swept.first.has(f) ? 3 : 4);
 const fit = fitBudget(priority, (f) => timings[f] ?? 5, { cores: cpus().length, budget: BUDGET, deep: deepFlag || all });
-let mine = fit.run;
+// (a shard's share is cut from the planned list by the seconds the server's runners were seen to take; those seconds only balance, they never choose what runs)
+const lane = json('tests/serial-lane.json', { files: [] }).files.map((f) => f.replace(/^tests\//, ''));
+const balance = json('tests/shard-seconds.json', {});
+let mine = shard ? shardFiles(fit.run, shard, { seconds: (f) => balance[f] ?? timings[f] ?? 5, lane: new Set(lane) }) : fit.run;
+const took = shard ? { ...shard, plan: planId(fit.run), planned: fit.run.length, files: [...mine] } : null;
 // the tests that read the baked chart data, found through the import graph
 const needCharts = new Set(graph ? [...affectedBy(graph, ['tests/baked-decks.ts']).keys()].filter((f) => /^tests\/[^/]+\.test\.ts$/.test(f)).map((f) => f.replace(/^tests\//, '')) : tests.filter((t) => /baked-decks/.test(read(`tests/${t}`))));
 
@@ -112,15 +119,16 @@ if (wide.stale.length) console.warn(`pre-push: tests/global-slow.json names ${wi
 if (sweeps.size) say(`pre-push: ${sweeps.size} sweep test file(s) for what the change can affect (${[...new Set([...sweeps.values()].flat())].join(', ')}; tests/area-sweeps.json)${swept.slow.length ? `; NOT RUN here, over ${areas.maxSeconds} s alone (\`--deep\` runs them): ${swept.slow.join(', ')}` : ''}`);
 if (plan.left.length) say(`pre-push: NOT RUN here, ${plan.left.length} test file(s) that reach the change deeper than the ${DEEP_BUDGET_SECONDS} s budget allows (\`--deep\` runs them): ${plan.left.slice(0, 8).join(', ')}${plan.left.length > 8 ? ', ...' : ''}`);
 if (fit.left.length) say(`pre-push: NOT RUN here, ${fit.left.length} test file(s) not run on a push (\`--deep\` runs them): ${fit.left.filter((l) => l.why === 'slow').length ? `over 45 s each: ${fit.left.filter((l) => l.why === 'slow').map((l) => `${l.file} (${l.seconds.toFixed(0)} s)`).join(', ')}` : ''}${fit.left.some((l) => l.why === 'budget') ? `; past the ${BUDGET} s budget: ${fit.left.filter((l) => l.why === 'budget').map((l) => l.file).join(', ')}` : ''}`);
-say(`pre-push: ${mine.length} test file(s) will run, about ${fit.estimate} s on ${cpus().length} cores beside the typecheck and the lint`);
+if (shard) say(`pre-push: shard ${shard.index} of ${shard.count}: ${mine.length} of the ${fit.run.length} planned test file(s)`);
+else say(`pre-push: ${mine.length} test file(s) will run, about ${fit.estimate} s on ${cpus().length} cores beside the typecheck and the lint`);
 if (quarantine.active.size) say(`pre-push: ${quarantine.active.size} quarantined test file(s) (tests/quarantine.json): they run, and the red tests they name do not fail the gate (any other failure in them does). ${[...quarantine.active].map(([f, e]) => `${f.replace(/^tests\//, '')}: ${named(e)} (${e.owner}, to ${e.expires})`).join('; ')}`);
 const knownRedList = knownRedLine(reconcileRecord(json('tests-status.json', null), quarantineFiles(quarantine.active)));
 if (knownRedList) say(`pre-push: known red, one list (tests/quarantine.json): ${knownRedList}`);
 if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordinary tests again: ${quarantine.expired.map((f) => f.replace(/^tests\//, '')).join(', ')}. Fix them, or write a new \`since\` and a reason.`);
 
 // ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
-const checks = Promise.all([step('typecheck', ['scripts/typecheck.mjs']), step('lint', ['scripts/lint.mjs'])]);
-const checkNames = ['typecheck', 'lint'];
+const checkNames = !shard || shard.index === 1 ? ['typecheck', 'lint'] : [];
+const checks = Promise.all(checkNames.map((n) => step(n, [`scripts/${n}.mjs`])));
 // The tests build a CelScene, which lays the baked skins in instead of meshing them live, and tests/baked-patients.test.ts reads the patients bake, which is gitignored and made at build
 // (20 Dec 2026). Each bake skips itself on its signature, so this is 0 s unless what it is made from changed: a fresh container, or the engine pin moving.
 if (mine.length) await Promise.all(['bake-skins', 'bake-welds', 'bake-organs', 'bake-patients'].map((b) => step(b, [`scripts/${b}.mjs`])));
@@ -228,7 +236,6 @@ async function runTests(fs, lanes, sharedSet) {
   }));
 }
 // The files that judge a wall-clock budget (tests/serial-lane.json) run ALONE after the rest, as the full run does (scripts/serial-lane.mjs): beside the typecheck, the lint and every other core's test they failed on load, not on code.
-const lane = json('tests/serial-lane.json', { files: [] }).files.map((f) => f.replace(/^tests\//, ''));
 const passes = testPasses(mine.map((f) => `tests/${f}`), lane.map((f) => `tests/${f}`), cpus().length);
 for (const p of passes) if (p.files.length) { if (p.concurrency === 1) await checks; await runTests(p.files.map((f) => f.replace(/^tests\//, '')), p.concurrency, p.concurrency === 1 ? new Set() : shared); }
 clearInterval(beat);
@@ -239,7 +246,7 @@ try {
   writeFileSync(`${seenFile}.part`, `${JSON.stringify(fresh, null, 1)}\n`); renameSync(`${seenFile}.part`, seenFile);
 } catch { /* the memory of timings is a convenience: a folder that cannot be written is no failure */ }
 const checkResults = await checks;
-const [typecheckOk, lintOk] = checkResults;
+const [typecheckOk, lintOk] = checkResults;   // (undefined on a shard that runs neither)
 const checksOk = checkResults.every(Boolean);
 const total_s = secs();
 // What this run checked and did not, for whoever releases it (scripts/gate-manifest.mjs, judged by scripts/release-gate.mjs). Written whether the run passed or not; a failed one says so.
@@ -266,7 +273,7 @@ const result = gateResult({
   notRun: { charts: notRunCharts, deep: plan.left, slow: slowLeft, budget: budgetLeft, sweeps: swept.slow, treeWide: wide.left },
 });
 if (result.partial) console.error(`\n${partialBanner(result)}\n`);
-if (value('--json', '')) writeFileSync(value('--json', ''), `${JSON.stringify(result, null, 1)}\n`);
+if (value('--json', '')) writeFileSync(value('--json', ''), `${JSON.stringify(took ? { ...result, shard: took } : result, null, 1)}\n`);
 if (!checksOk || failed.length || (flag('--strict') && result.partial)) {
   console.error(`pre-push: FAILED${failed.length ? `: ${failed.join(', ')}` : ''}${checksOk ? '' : ' (the typecheck or the lint, above)'}${flag('--strict') && result.partial ? ' (--strict: PARTIAL is a failure)' : ''}. Fix it and push again. Never push past the gate: a red that is not yours and cannot be fixed now goes in tests/quarantine.json with an owner and an expiry, so it is named, owned and ends.`);
   process.exit(1);
