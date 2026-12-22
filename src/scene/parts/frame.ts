@@ -31,7 +31,8 @@ export const framePart = scenePart<CelScene>()({
     if (this.moving) { needs = true; this.moverIds.push('change'); }
     this.moving = false;
     this.ambientOnly = needs && this.moverIds.every((id) => this.ambientIds.has(id));
-    // (the pace the clock may answer this frame's ambient ask at: the Lobule's and the Sinusoid's traffic and the FibroScan's waves are 30 a second even on a phone, where the flow marks go at 15; 0 is the clock's own)
+    // (the pace of this frame's ambient ask: the Lobule's and Sinusoid's traffic and the FibroScan's waves are 30 a second
+    //  even on a phone, where the flow marks go at 15; 0 is the clock's own)
     this.ambientFps = this.ambientOnly && (this.ambientIds.has('micro') || this.ambientIds.has('probes')) ? MICRO_AMBIENT_FPS : 0;
     this.moverUpdates++;
     for (const id of this.moverIds) this.moverFrames[id] = (this.moverFrames[id] ?? 0) + 1;
