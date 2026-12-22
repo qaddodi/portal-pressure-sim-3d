@@ -85,6 +85,8 @@ const host: TimelineHost = {
 };
 
 export const timeline = new Timeline(host);
+/** The model as it stands once everything sent to it has run. */
+export const modelSnapshot = (): Promise<Snap | null> => host.snapshot();
 
 /** Something to undo beyond History: the session a patient switch or Restart replaced (patients/keep.ts). Undo reaches it when History has nothing older. */
 interface UndoBeyond { can(): boolean; run(): void }

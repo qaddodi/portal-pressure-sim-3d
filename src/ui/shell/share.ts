@@ -16,6 +16,9 @@ import { BLOOD_DEFAULT } from '../../scene/blood/options.ts';
 import { FIGURE_DEFAULTS } from './store.ts';
 import type { Sel } from '../action/selection.ts';
 import type { ViewId } from './views.ts';
+import type { Action } from '../action/action-label.ts';
+import type { Trail } from '../timeline/model.ts';
+import { historyOf } from '../histories/meta.ts';
 
 /** What the app shows now, as far as a link carries it. `cam` is null while the camera is at the shot's own framing; `deck.slide` counts from 1. */
 export interface ShareNow {
@@ -26,7 +29,13 @@ export interface ShareNow {
   vp?: { w: number; h: number };
   /** a patient made from readings ("Yours"): its recipe, the lesion family and settings, so the link can name the patient without the readings (11 Dec 2026) */
   yours?: YoursRecipe | null;
+  /** how the patient got here when settings alone cannot say it: a model patient's history, days gone by, actions (courseOf) */
+  course?: Course;
 }
+/** How a link makes the patient again: the model patient (`h`), the day of their past it starts from (`b`), the settings the steps start from where a link set them (`o`),
+ *  each change (`s`, a settings diff) or action (`a`) with its day, and the day now (`at`). */
+export interface Course { h?: string; b?: [number, number]; o?: Record<string, unknown>; j?: CourseStep[]; at: number }
+export interface CourseStep { d: number; s?: Record<string, unknown>; a?: Action }
 /** A patient made from readings, as a link carries it: the lesion family and its settings. The patient is rebuilt from these, days and volume included, as Open as patient builds it. */
 export interface YoursRecipe { f: string; p: Record<string, number>; steps?: unknown[] }
 /** The part of a link that puts the figure's own choices back (N4). Cleaned by `cleanExtras`, applied by `ShareDeps.setFigure`. */
@@ -44,7 +53,7 @@ export interface Shared {
   preset: string;
   /** the screen the camera was made on (see ShareNow.vp) */
   camFrom?: { w: number; h: number };
-  missing?: string; fromYours?: boolean; yours?: YoursRecipe; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras;
+  missing?: string; fromYours?: boolean; yours?: YoursRecipe; course?: Course; params?: Record<string, unknown>; view?: ViewId; sel?: Sel; cam?: Cam; fig?: FigureExtras;
   /** the talk and slide the link was made in (slide from 0, as a deep link's): a link made in a talk opens the talk at that slide, with the settings the learner had */
   talk?: { id: string; slide: number; slideId?: string } }
 export interface ShareDeps {
@@ -57,6 +66,10 @@ export interface ShareDeps {
   adoptYours?(y: YoursRecipe): Promise<string | null | false>;
   /** Put the link's settings on the loaded patient (settled, and not a change to undo). */
   setParams(params: unknown): void;
+  /** The patient's changes count from these settings (the link set them). */
+  startedAs?(params: unknown): void;
+  /** Do a link's course again on the loaded patient (share-replay.ts); false when another patient was asked for meanwhile. */
+  replay?(course: Course, isCurrent: () => boolean): Promise<boolean>;
   view(): ViewId;
   goToView(v: ViewId): void;
   select(sel: Sel): void;
@@ -121,6 +134,7 @@ export function sharePayload(now: ShareNow): Record<string, unknown> {
     return p;
   }
   if (now.sel) p.sel = now.sel;
+  if (now.course) p.c = now.course;
   // (a patient made from readings: the recipe rides, so another device builds the same patient, not its settings on a healthy one)
   if (now.yours) p.y = { f: now.yours.f, p: now.yours.p, ...(now.yours.steps?.length ? { v: 1, steps: now.yours.steps } : {}) };
   const f = now.fig, vp = now.cam ? now.vp : undefined;
@@ -165,7 +179,7 @@ export const FIGURE_BASE: { lens: string; unit: string; labels: string; figure: 
     trichrome: FIGURE_DEFAULTS.trichrome, reticulin: FIGURE_DEFAULTS.reticulin, hne: FIGURE_DEFAULTS.hne,
   },
 };
-const canon = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
+export const canon = (v: unknown): string => JSON.stringify(v, (_k, x: unknown) => (isObj(x) ? Object.fromEntries(Object.keys(x).sort().map((k) => [k, x[k]])) : x));
 
 /** What differs between two settings trees, as `{ 'path.to.setting': value }`. Where a setting was taken away (a stenosis undone) the whole group is named, so it comes back without it. */
 export function paramsDiff(base: unknown, now: unknown, path = '', out: Record<string, unknown> = {}): Record<string, unknown> {
@@ -193,6 +207,59 @@ export function applyDiff(base: unknown, diff: unknown): Record<string, unknown>
   return out;
 }
 
+// ── the course: a history, days gone by, actions ──
+const DAYS_MAX = 7300, STEPS_MAX = 60;
+/** The actions a link may do again (a Valsalva is over in seconds, so it is not one). */
+const REPLAYED = new Set(['infuse', 'hemorrhage', 'retain', 'band', 'paracentesis', 'rupture', 'stopBleed']);
+function cleanAction(a: unknown): Action | null {
+  if (!isObj(a) || typeof a.kind !== 'string' || !REPLAYED.has(a.kind)) return null;
+  const out: Record<string, unknown> = { kind: a.kind };
+  for (const k of ['fluid', 'mL', 'albumin', 'site', 'tear']) {
+    const v = a[k];
+    if (typeof v === 'boolean' || (typeof v === 'number' && Math.abs(v) <= 20000) || (typeof v === 'string' && /^[\w-]{1,16}$/.test(v))) out[k] = v;
+  }
+  return out as Action;
+}
+const dayOk = (d: unknown): d is number => Number.isInteger(d) && (d as number) >= 0 && (d as number) <= DAYS_MAX;
+
+/** The course of the patient on show, or undefined when the settings say it all (not a model patient, no day gone by, no action): that link stays as short as it was. */
+export function courseOf(history: string | undefined, day: number, trail: Trail): Course | undefined {
+  const j: CourseStep[] = [];
+  let prev = trail.origin;
+  trail.steps.forEach((st, i) => {
+    if (st.act) { const a = cleanAction(st.act); if (a) j.push({ d: st.d, a }); return; }
+    const next = trail.steps[i + 1];
+    if (next && !next.act && next.d === st.d) return;   // (a later change the same day says it all)
+    const s = paramsDiff(prev, st.set);
+    prev = st.set;
+    if (Object.keys(s).length) j.push({ d: st.d, s });
+  });
+  if (!history && !(day > 0) && !j.some((s) => s.a)) return undefined;
+  const c: Course = { at: Math.min(DAYS_MAX, Math.max(0, Math.round(day))) };
+  if (history) c.h = history;
+  if (trail.back) c.b = trail.back;
+  const o = paramsDiff(trail.loaded, trail.origin);
+  if (Object.keys(o).length) c.o = o;
+  if (j.length) c.j = j.slice(-STEPS_MAX);
+  return c;
+}
+/** A link's course as the app can do it, or undefined: it came from an address anyone can edit. A model patient this build does not have drops the whole course. */
+export function cleanCourse(raw: unknown): Course | undefined {
+  if (!isObj(raw) || !dayOk(raw.at) || (raw.h !== undefined && !(typeof raw.h === 'string' && historyOf(raw.h)))) return undefined;
+  const c: Course = { at: raw.at };
+  if (typeof raw.h === 'string') c.h = raw.h;
+  if (Array.isArray(raw.b) && dayOk(raw.b[0]) && dayOk(raw.b[1])) c.b = [raw.b[0], raw.b[1]];
+  if (isObj(raw.o) && diffOk(raw.o)) c.o = raw.o;
+  const j: CourseStep[] = [];
+  for (const st of Array.isArray(raw.j) ? (raw.j as unknown[]).slice(0, STEPS_MAX) : []) {
+    if (!isObj(st) || !dayOk(st.d)) continue;
+    const a = cleanAction(st.a);
+    if (a) j.push({ d: st.d, a }); else if (isObj(st.s) && diffOk(st.s)) j.push({ d: st.d, s: st.s });
+  }
+  if (j.length) c.j = j;
+  return c;
+}
+
 /** The short code's payload, or null when the short form cannot give this state back exactly. */
 export function shortPayload(now: ShareNow): Record<string, unknown> | null {
   const base = presetBase(now.preset);
@@ -207,6 +274,7 @@ export function shortPayload(now: ShareNow): Record<string, unknown> | null {
     return p;
   }
   if (now.sel) p.s = now.sel;
+  if (now.course) p.c = now.course;
   if (now.fig) {
     const f: Record<string, unknown> = {}, fg: Record<string, boolean> = {};
     for (const k of ['lens', 'unit', 'labels'] as const) if (now.fig[k] !== undefined && now.fig[k] !== FIGURE_BASE[k]) f[k] = now.fig[k];
@@ -224,6 +292,7 @@ function expandShort(raw: Record<string, unknown>): Record<string, unknown> {
   const id = typeof raw.p === 'string' ? raw.p : '';
   const out: Record<string, unknown> = { v: 1, preset: id, params: applyDiff(presetBase(id) ?? defaultParams(), raw.d), view: raw.w === 'circuit' ? 'circuit' : 'anatomic' };
   if (raw.s) out.sel = raw.s;
+  if (raw.c) out.c = raw.c;
   const x: Record<string, unknown> = isObj(raw.x) ? { ...raw.x } : {};
   if (isObj(raw.f)) {
     const f = raw.f, fg = isObj(f.figure) ? f.figure : {};
@@ -276,6 +345,8 @@ export function readShare(hash: string, presetIds: readonly string[]): Shared | 
   if (sel) out.sel = sel;
   const talk = talkOfCode(raw);
   if (talk) out.talk = talk;
+  const course = talk ? undefined : cleanCourse(raw.c);
+  if (course) out.course = course;
   if (x.cam) { out.cam = x.cam; if (x.vw && x.vh) out.camFrom = { w: x.vw, h: x.vh }; }
   const fig: FigureExtras = {};
   if (x.lens) fig.lens = x.lens;
@@ -310,13 +381,18 @@ export async function loadShared(s: Shared, d: ShareDeps, isCurrent: () => boole
     if (id) adopted = id;
     else { d.say(SHARE_WORDS.fromYours); s = { ...s, preset: 'healthy' }; adopted = 'healthy'; }   // (the model could not make it: its settings on the healthy patient, as before)
   }
-  if (!(await d.loadPatient(adopted, { isCurrent })) || !isCurrent()) return false;
+  // (a model patient opens as themself, history and all, not as the preset they began from)
+  if (!(await d.loadPatient((d.replay && s.course?.h) || adopted, { isCurrent })) || !isCurrent()) return false;
+  const replayed = !!(s.course && d.replay);
+  if (replayed && (!(await d.replay!(s.course!, isCurrent)) || !isCurrent())) return false;
   let clamped = false, repaired = 0;
   const missing = s.missing ? SHARE_WORDS.missing(s.missing) : '';
   if (s.fromYours) d.say(SHARE_WORDS.fromYours);
   if (s.params) {
     const r = sharedParams(s.params, d.currentParams());
-    d.setParams(r.params);
+    // (after a course the patient is mostly there already; setting it again would end what is under way)
+    if (!replayed) { d.setParams(r.params); d.startedAs?.(r.params); }
+    else if (canon(r.params) !== canon(d.currentParams())) d.setParams(r.params);
     repaired = r.repairs;
     clamped = r.clamped;   // (the view, selection and camera of the link still apply)
   }
