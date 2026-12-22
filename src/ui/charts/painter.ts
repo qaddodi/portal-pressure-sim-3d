@@ -83,8 +83,8 @@ export class ChartPainter {
   private reader: { read: Read; w: number } | null = null;
   /** Show a frame. glide: blend from the one now shown (when there is one). */
   show(next: Frame, glide = true) {
-    this.reader = next.read ? { read: next.read, w: next.w } : null;
     next = this.legible(next);
+    this.reader = next.read ? { read: next.read, w: next.w } : null;
     if (this.k !== 1) next = scaleFrame(next, backScale(this.k, this.bw, next.w));
     // (the height the chart wants, written where the card reads it with the box's real height: card-want.ts)
     if (next.want != null && next.want > next.h + 0.5) this.box.dataset.wantGap = String(Math.round(next.want - next.h)); else delete this.box.dataset.wantGap;

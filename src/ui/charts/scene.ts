@@ -71,7 +71,10 @@ export type Shape = RectShape | LineShape | PathShape | BandShape | CircleShape 
 
 /** A line chart's values at one place across it (frame px): where the hairline stands, what the place is called and each line's point and words. */
 export interface ReadAt { x: number; top: number; bottom: number; head: string; dots: readonly { y: number; s: string; color: Rgba }[] }
-export type Read = (x: number) => ReadAt;
+/** A module's own reading function and the frame's numbers for it: two builds of one frame stay equal as data (a closure would not). */
+export interface Read { of: (data: never, x: number) => ReadAt; data: unknown }
+export const readable = <D>(of: (data: D, x: number) => ReadAt, data: D): Read => ({ of: of as Read['of'], data });
+export const readAt = (r: Read, x: number): ReadAt => (r.of as (data: unknown, x: number) => ReadAt)(r.data, x);
 
 export interface Frame {
   /** the box, px */

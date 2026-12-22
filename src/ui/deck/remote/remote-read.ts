@@ -1,7 +1,7 @@
 // Under the iPhone remote's held finger on an enlarged line chart (docs/approved/lecture-remote.md): a hairline at that moment, a dot on each line and their values, large, for the room.
 import { readerOf } from '../../charts/painter.ts';
 import { toCss } from '../../charts/colour.ts';
-import type { ReadAt } from '../../charts/scene.ts';
+import { readAt, type ReadAt } from '../../charts/scene.ts';
 import { readBox } from '../../layout-snap.ts';
 
 /** The least room over the plot for the words (a head and two lines), so they never leave the screen. */
@@ -22,7 +22,7 @@ function chartAt(x: number, y: number): { at: ReadAt; box: { left: number; top: 
     const box = readBox(el);
     if (!(box.width > 0) || x < box.left || x > box.left + box.width || y < box.top || y > box.top + box.height) continue;
     const k = box.width / r.w;
-    return { at: r.read((x - box.left) / k), box, k };
+    return { at: readAt(r.read, (x - box.left) / k), box, k };
   }
   return null;
 }
@@ -34,8 +34,8 @@ export function createReadout(doc: Document = document): Readout {
   root.append(line, dots, words);
   doc.body.append(root);
   const fill = <T extends Element>(host: Element, n: number, tag: string): T[] => {
-    while (host.children.length < n) host.append(doc.createElement(tag));
-    while (host.children.length > n) host.lastElementChild!.remove();
+    // (made anew only when a chart with another number of lines comes, before anything shows)
+    if (host.children.length !== n) host.replaceChildren(...Array.from({ length: n }, () => doc.createElement(tag)));
     return [...host.children] as T[];
   };
   return {

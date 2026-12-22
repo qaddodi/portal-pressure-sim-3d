@@ -2,7 +2,7 @@
 import type { ChartCtx } from '../Chart.tsx';
 import { type Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import { paperAsk, type Frame, type Read, type Shape } from '../scene.ts';
+import { paperAsk, readable, type Frame, type ReadAt, type Shape } from '../scene.ts';
 import { RX as RX0 } from '../plot/rx-bands.generated.js';
 import { yOf, decOf } from '../plot/scales.ts';
 import { MINUTES, type FlowRef, clockTicks, cw, flowGeo, flowTimeFit, headLeft, lineValue, linesOf, legendOf, showsOf, startPlan, xAt, rxGap, pathHitsBox } from './model.ts';
@@ -265,15 +265,13 @@ export function flowTimeFrame(spec: FlowSpec, m: number, c: ChartCtx): FlowOut {
     say(sp.x, sp.y, words, wl, { anchor: 'end' });
   }
   const label = flowTimeLabel(ser, keys, clock, heads.map((hd) => hd.v), spec.stented);
-  // (under the iPhone remote's finger: never past the head, where nothing is drawn yet)
-  const read: Read = (x) => {
-    const at = clamp(ax.from + ((x - X(ax.from)) / (X(ax.end) - X(ax.from))) * (ax.end - ax.from), ax.from, Math.max(ax.from, m)), whole = Math.round(at);
-    const dots = LINES.map(([slot, , key, col, name, unit, d]) => {
-      const v = lerpAt(ser[slot === 'flow' ? 'flow' : 'pv'], ax.from, at), Y = slot === 'flow' ? upY : lowY;
-      return { y: Y(v), s: `${name} ${lineValue(key, v, d, unit)}`, color: lk('plot.line', {}, col).stroke! };
-    });
-    return { x: X(at), top: T, bottom: B, head: meal ? `${whole > 0 ? '+' : ''}${whole} min` : `Day ${whole}`, dots };
-  };
+  const read = readable(flowRead, {
+    x0: X(ax.from), x1: X(ax.end), from: ax.from, end: ax.end, m, top: T, bottom: B, meal,
+    lines: LINES.map(([slot, , key, col, name, unit, d]) => ({
+      key, name, unit, d, color: lk('plot.line', {}, col).stroke!, v: ser[slot === 'flow' ? 'flow' : 'pv'],
+      band: slot === 'flow' ? G.FB : G.PB, scale: slot === 'flow' ? ser.fScale : ser.pScale,
+    })),
+  });
   return { frame: { w, h, shapes, label, read, ...(want > h + 0.5 ? { want: Math.round(want) } : null) }, G };
 }
 /** A head value moved along each of its rows (nearest row first, then nearest step), into the plot, up to its own width, to the first place `ok` says is clear; null where none is. */
@@ -286,6 +284,19 @@ function slideClear(t: TextShape, rows: readonly number[], ok: (t: TextShape, y:
     if (ok(c, y)) return c;
   }
   return null;
+}
+interface FlowRead {
+  x0: number; x1: number; from: number; end: number; m: number; top: number; bottom: number; meal: boolean;
+  lines: { key: string; name: string; unit: string; d: number; color: Rgba; v: readonly number[]; band: Geo['PB']; scale: FlowSeries['pScale'] }[];
+}
+/** Under the iPhone remote's finger: each line at that minute or day, never past the head, where nothing is drawn yet. */
+function flowRead(r: FlowRead, x: number): ReadAt {
+  const at = clamp(r.from + ((x - r.x0) / (r.x1 - r.x0)) * (r.end - r.from), r.from, Math.max(r.from, r.m)), whole = Math.round(at);
+  const dots = r.lines.map((l) => {
+    const v = lerpAt(l.v, r.from, at);
+    return { y: yOf(l.band, l.scale)(v), s: `${l.name} ${lineValue(l.key, v, l.d, l.unit)}`, color: l.color };
+  });
+  return { x: r.x0 + ((at - r.from) / (r.end - r.from)) * (r.x1 - r.x0), top: r.top, bottom: r.bottom, head: r.meal ? `${whole > 0 ? '+' : ''}${whole} min` : `Day ${whole}`, dots };
 }
 function lerpAt(arr: readonly number[], from: number, m: number): number {
   const j = clamp(Math.floor(m - from), 0, arr.length - 2);
