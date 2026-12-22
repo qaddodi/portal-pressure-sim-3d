@@ -41,3 +41,10 @@ test('the Tests pane\'s parts stand in the sheet\'s order: head, screen (grade a
   }
   assert.ok(inOrder(at(pane.slice(pane.indexOf('<Figures')), ['W.tiles.bands', 'W.figs.cherry'])), 'Bands placed above Cherry spots');
 });
+
+test('a slide card\'s scope stands on the Tests card\'s dark screen (his pick C, 22 Dec)', () => {
+  const rules = parseCss(OWN, readFileSync('src/' + OWN, 'utf8'));
+  const ground = (sel: string) => rules.filter((r) => !r.ctx && splitSel(r.sel).includes(sel)).flatMap((r) => r.decls).find((d) => d.prop === 'background')?.value;
+  assert.equal(ground('.endo[data-fill]'), ground('.endo-screen'));
+  assert.equal(ground('.endo-screen'), 'var(--scope-bg)');
+});
