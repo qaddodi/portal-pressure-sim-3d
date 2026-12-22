@@ -31,7 +31,7 @@
 //
 // Lane lenses (the Blood origin and First pass lenses draw lanes side by side ACROSS a tube): each arm's lane colour is read at that arm's own across (the dot of the normal with its side, as the tube's), then the arms are blended
 // by weight, so the lanes run on from the tubes through the skin; the lens ramps (pressure, oxygen...) are exact.
-import { FINE, fineGlsl } from './fine-axis.ts';
+import { FINE } from './fine-axis.ts';
 import { VDBG_GLSL } from '../debug-view.ts';
 import { CEL_LIGHT_GLSL, CEL_TUBE_GLSL } from '../../cel-glsl.ts';
 import { FADE_GLSL } from '../../materials/shaders.ts';
@@ -316,7 +316,10 @@ uniform vec4 armData[${SKIN_ARMS}];
 uniform vec4 armAF[${SKIN_ARMS}];   // per arm (lensU, fade, hi, pres)
 uniform vec4 armCopy[${SKIN_ARMS}];   // each arm's shares of the three copies (xyz: front, solid, veil: vessel-object.ts copyShares; this program is ONE of them, SKIN_COPY) and in w the arm it runs THROUGH the node with (through.ts), or -1: their union is a plain minimum (one vec4, because a float array costs a whole vector a slot)
 uniform vec4 armColor[${SKIN_ARMS}];
-uniform vec4 armAxisP[${SKIN_ARMS * SKIN_AXIS_PTS}];   // xyz a control point of the arm's axis (fine-axis.ts curveOf), w the rest radius there
+uniform vec4 axFine[${SKIN_ARMS * FINE}];   // xyz a point of the arm's sampled axis (fine-axis.ts), w the rest radius there
+uniform vec4 axPx[${SKIN_ARMS * FINE / 2}];   // where those points stand on the screen, device px, two to a vector (SkinObject.place, once a draw)
+uniform vec4 axRow;   // dot(axRow, point): its clip w
+uniform vec3 armToJ[${SKIN_ARMS}];   // toward the node along the straight line through the seam, unit
 #define skinK skinKW.x
 uniform vec4 armArc[${SKIN_ARMS}];
 uniform vec4 armClotA[${SKIN_ARMS}];   // each arm's clot (disease/clot-field.ts, plan 26): (f0, df, side * v, length); z 0: none
@@ -379,7 +382,6 @@ ${FLOW_MARKS_GLSL}
 ${SKIN_WALL_GLSL}
 ${HEAD_WALL_GLSL}
 // (the arms' exact 3D distances come first: the outline's depth hold-out below reads them)
-${fineGlsl(SKIN_ARMS, SKIN_AXIS_PTS)}
 ${skinNormalGlsl(SKIN_ARMS, FINE, (sw) => `smoothstep(0.0, ${F(SKIN_ARM_ABSENT)}, ${sw})`, (arm) => `keepOf(${arm})`)}
 // the polynomial smooth-min of the figure's own join (fork-joins.js; spec 4.3): a blend k wide, and never lower than the smaller of the two
 float skinSmin(float a, float b, float k) {
@@ -391,29 +393,20 @@ vec4 skinPx(vec3 p, float R, float swell) {
   vec4 q = projectionMatrix * (modelViewMatrix * vec4(p, 1.0));
   return vec4((q.xy / q.w * 0.5 + 0.5) * res * dpr, R * swell / max(${wpcGlsl('q.w', 'projY', '1.0')}, 1e-9) * dpr, q.w);
 }
-// THE ARMS' AXIS POINTS ON THE SCREEN, ONCE A PIXEL (speed, 10 Dec): the outline, the second outline with no depth rule, every flow head's owner and the clot each projected the
-// same axis points again, two matrix products each, many times a pixel. They are projected once (skinAxFill, before the outline) with the same arithmetic as skinPx and read back:
-// x, y the place in device px, z the clamped pixels-per-unit divisor, w the clip w; the radius is put together as skinPx does it, so every value is the one it was.
-vec4 gAx[${SKIN_ARMS * FINE}];
-void skinAxFill() {
-  for (int i = 0; i < ${SKIN_ARMS}; i++) for (int j = 0; j < ${FINE}; j++) {
-    int k = i * ${FINE} + j;
-    gAx[k] = vec4(0.0);
-    if (armData[i].x < 0.0) continue;
-    vec4 q = projectionMatrix * (modelViewMatrix * vec4(gFine[k].xyz, 1.0));
-    gAx[k] = vec4((q.xy / q.w * 0.5 + 0.5) * res * dpr, max(${wpcGlsl('q.w', 'projY', '1.0')}, 1e-9), q.w);
-  }
+// an arm's axis point on the screen: x, y the place and z the live radius there, device px. Placed once a draw, not once a pixel: a phone's chip slows sharply on large arrays in the pixel stage.
+vec3 skinAxPx(int k, float swell) {
+  vec4 two = axPx[k / 2], c = axFine[k];
+  return vec3((k & 1) == 0 ? two.xy : two.zw, c.w * swell / max(${wpcGlsl('dot(axRow, vec4(c.xyz, 1.0))', 'projY', '1.0')}, 1e-9) * dpr);
 }
-vec4 skinAxPx(int k, float swell) { vec4 c = gAx[k]; return vec4(c.xy, gFine[k].w * swell / c.z * dpr, c.w); }
 // signed distance, in device px, from this pixel to the live capsule of one arm: the least over its axis' segments of (distance to the segment, less the radius at the closest point).
 // DEPTH (the seam's ink): the outline is a screen-space field, and a WALL skin's arm leaves its host's wall, so from the front its silhouette lies over the host's though the two are a whole radius apart in depth: the blend then pulled the arm's own outline in
 // (3 px at the seam of S_PC on wall:IVC_IS_1:S_PC1,C90; the front-view kink at the four-arm nodes). So an arm whose capsule lies out of reach of the pixel's own place in the figure (fragP, the lumen's rest surface at the pixel; fragW its view depth, below 0: no judgement) is held out of the blend as an absent
 // arm is, by how far out it is, in px at the pixel's depth: nothing within SKIN_HOLD_FROM_K (1) k of the arm's wall, all of it from SKIN_HOLD_TO_K (2) k: the fillet spans k. Continuous in the distance, never a step; the distance is the exact one in 3D, so it does not change with the camera
 float skinArmPx(vec2 frag, int arm, float swell) {
   float d = 1.0e9;
-  vec4 p = skinAxPx(arm * ${FINE}, swell);
+  vec3 p = skinAxPx(arm * ${FINE}, swell);
   for (int j = 1; j < ${FINE}; j++) {
-    vec4 q = skinAxPx(arm * ${FINE} + j, swell);
+    vec3 q = skinAxPx(arm * ${FINE} + j, swell);
     vec2 a = q.xy - p.xy, e = frag - p.xy;
     float t = clamp(dot(e, a) / max(dot(a, a), 1e-6), 0.0, 1.0);
     d = min(d, length(e - a * t) - mix(p.z, q.z, t));
@@ -424,9 +417,9 @@ float skinArmPx(vec2 frag, int arm, float swell) {
 // the signed lateral of this pixel from the axis of arm i on the screen, in lumen units, the tube's own sign (the left of its heading as the arc grows: vessels/shaders.ts), and the lumen's radius there in device px (rPx)
 float skinArmLat(vec2 frag, int arm, float swell, out float rPx) {
   float d = 1.0e9; vec2 e = vec2(0.0), dir = vec2(1.0, 0.0); rPx = 1.0;
-  vec4 p = skinAxPx(arm * ${FINE}, swell);
+  vec3 p = skinAxPx(arm * ${FINE}, swell);
   for (int j = 1; j < ${FINE}; j++) {
-    vec4 q = skinAxPx(arm * ${FINE} + j, swell);
+    vec3 q = skinAxPx(arm * ${FINE} + j, swell);
     vec2 a = q.xy - p.xy, f = frag - p.xy;
     float t = clamp(dot(f, a) / max(dot(a, a), 1e-6), 0.0, 1.0), r = mix(p.z, q.z, t);
     vec2 g = f - a * t;
@@ -538,7 +531,6 @@ float chevOwn(float sc) {
   return max(smoothstep(${F(SKIN_HEAD_OWN_FROM)}, ${F(SKIN_HEAD_OWN_TO)}, share), tubeSide);
 }
 void main() {
-  skinFineFill();
   {
     float kept = 0.0, nKept = 0.0;
     for (int i = 0; i < ${SKIN_ARMS}; i++) { kept += rawW(i) * keepOf(i); nKept += keepOf(i); }
@@ -574,11 +566,9 @@ void main() {
   for (int i = 0; i < ${SKIN_ARMS}; i++) {
     sIa[i] = 0.0; latA[i] = 0.0; awLat[i] = 0.03; sHa[i] = 0.0; pxH[i] = 0.0; endA[i] = 0.0; acA[i] = 0.0; fwLn[i] = 0.0; sideA[i] = vec3(1.0, 0.0, 0.0); headA[i] = vec3(0.0); tJA[i] = vec3(1.0, 0.0, 0.0);
     if (armData[i].x < 0.0) continue;
-    vec3 toJ = armAxisP[i * ${SKIN_AXIS_PTS} + 1].xyz - armAxisP[i * ${SKIN_AXIS_PTS} + 2].xyz;   // (toward the node along the straight line through the seam)
-    float tl = length(toJ);
-    vec3 tJ = tl > 1e-6 ? toJ / tl : vec3(1.0, 0.0, 0.0);
+    vec3 tJ = armToJ[i];
     tJA[i] = tJ;
-    sIa[i] = armArc[i].x + armArc[i].y * dot(vPos - armAxisP[i * ${SKIN_AXIS_PTS} + 2].xyz, tJ) * SKIN_U;
+    sIa[i] = armArc[i].x + armArc[i].y * dot(vPos - axFine[i * ${FINE} + ${FINE - 2}].xyz, tJ) * SKIN_U;
     headA[i] = mat3(modelViewMatrix) * (armArc[i].y * tJ);   // (a heading of zero length would normalise to NaN, and a NaN pixel is a speck of any colour: the length is checked first)
     float headL = length(headA[i]);
     vec3 sideX = headL > 1e-6 ? cross(headA[i] / headL, viewDir) : vec3(0.0);
@@ -588,7 +578,7 @@ void main() {
     // THE HEAD'S SECOND AXIS, SQUARE TO ITS FIRST (Mohammad, 24 Nov: chevrons at the hepatic veins' join twist, stretch to slivers, flip and pop). The arc above runs along the STRAIGHT seam line (tJ); the place across used to be measured from the
     // nearest of the arm's three BENT segments (skinArmLat), so the two axes were not square wherever the chain bends: the head sheared to a sliver, turned each time the nearest segment changed and jumped across at the switch. Now the place across is the
     // pixel's offset from that SAME straight axis, along the view-square side direction, over the arm's live radius: one orthogonal frame, equal to the tube's own across on the seam ring, continuous everywhere.
-    vec3 relH = mat3(modelViewMatrix) * (vPos - armAxisP[i * ${SKIN_AXIS_PTS} + 2].xyz);
+    vec3 relH = mat3(modelViewMatrix) * (vPos - axFine[i * ${FINE} + ${FINE - 2}].xyz);
     latA[i] = dot(relH, sideA[i]) * SKIN_U / max(armArc[i].w * swAt(i), 1e-4);
     awLat[i] = max(fwidth(latA[i]), 0.03);
     // and its arc on the SCREEN too (the tube's rule, shared: HEAD_FORE_*): the offset's projection on the arm's screen heading over its foreshortening, so a skin on a tilted arm bows no head and meets the tube's at the seam
@@ -669,7 +659,6 @@ void main() {
       if (wi > wTop) { wTop = wi; skinHoldSeamTo = growOf(i) > 0.5 ? ${F(SKIN_HOLD_GROW_TO_K)} : ${F(SKIN_HOLD_TO_K)}; }
     }
   }
-  skinAxFill();
   float sdPx = skinSdPx(kPx, false);
   // NEAR A SEAM THE TUBE'S OWN SILHOUETTE DECIDES, NOT THE OUTLINE'S APPROXIMATION OF IT (the black and brown specks along the walls at every junction: they are the background, a pixel or two of the seam's edge that the band
   // trimmed, where the tube past the seam is cut and no longer there to cover it). The ring is the tube's exact polygon stood out by its sag, the outline a smooth capsule: they differ by about a pixel. Where one arm's weight
@@ -737,7 +726,7 @@ void main() {
       // trunk beside it was sheared and cut to a crescent at a vein's mouth: Mohammad, 24 Nov, the left gastric vein)
       float latH = latA[i];
       // (who owns a head is decided INSIDE the head, by chevOwn, from the arm set here: a head no arm clearly owns shrinks and goes there, so no arm ever draws a translucent share of one)
-      gOwnOn = abs(armArc[i].y) > 0.5; gOwnArm = i; gOwnSeam = armAxisP[i * ${SKIN_AXIS_PTS} + 2].xyz; gOwnDir = tJA[i]; gOwnArc = armArc[i].xy; gOwnR = rOwn; gOwnK = kPx;
+      gOwnOn = abs(armArc[i].y) > 0.5; gOwnArm = i; gOwnSeam = axFine[i * ${FINE} + ${FINE - 2}].xyz; gOwnDir = tJA[i]; gOwnArc = armArc[i].xy; gOwnR = rOwn; gOwnK = kPx;
       vec4 hI = flowHeads(clamp(latH, -1.0, 1.0), awLat[i], sHa[i], Lw, vRH, wpcM, pxH[i], lensI, armFlowAt(i), endA[i], laArm[i], lbArm[i], armColor[i].rgb, base);
       gOwnOn = false;
       if (hI.a > 0.002) {

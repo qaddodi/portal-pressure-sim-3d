@@ -305,7 +305,8 @@ void main() {
   vFade = fa;
   // the other tube's radius is the one it is DRAWN at: its built radius times its own live swell (the engine's diameter). Its built radius put the cut and the union's outline inside the real wall wherever the engine widens it (Mohammad, 20 Nov: "a big gaping hole" at the hepatic veins' mouths)
   vNbr = vec3(nbr.x, nbr.y * (nbrMate.x >= 0.0 ? swellOf(nbrMate.x, nbrMate.y, nbrMate.z) : 1.0), nbr.z);   // (the swell is the mate's width; its end plane does not move with it)
-  if (nbr.y > 0.5 && nbrMap < 0.5) vNbr.y *= (1.0 - 1.0 / nbr.y) * nbrRoute.w;   // (parts/shared.ts ROUTE_MARK: a mate that comes and goes counts as far as it is drawn)
+  if (circT > 0.9 && nbrMap < 0.5) vNbr = vec3(0.0);   // (measured on the body: on the map it cut the outline beside a branch the map does not draw)
+  else if (nbr.y > 0.5 && nbrMap < 0.5) vNbr.y *= (1.0 - 1.0 / nbr.y) * nbrRoute.w;   // (parts/shared.ts ROUTE_MARK: a mate that comes and goes counts as far as it is drawn)
   vNbr2 = hasN2 ? vec3(lensR.x, lensR.y * nbrMate2.w * swellOf(nbrMate2.x, nbrMate2.y, nbrMate2.z), tipK) : vec3(0.0);
   // (on the map a branch lies against up to two tubes of the map alone (the tube it leaves or reaches, and the sibling that leaves or reaches the same place): nbr is its distance from each axis (1000: none), and each radius is the one it is DRAWN at now, circSwell's own rule: the width before the boost's floor on the screen, times the boost where it applies, never under the least width or the least on the screen. The vertex carries how far inside the deeper one it stands)
   if (nbrMap > 0.5) {
@@ -356,19 +357,17 @@ void main() {
   // a disc of the widest vessel's radius (as drawn now) round the end's node point. Every other
   // vertex of such a vessel has none on the map, so a body nbr of its own (a fork mate in the figure) is never read against the map's hosts.
   if (nbrHostOn.x + nbrHostOn.y > 0.0 && circT > 0.9) {
-    int he = uv.x > 0.5 ? 1 : 0;
-    vec3 hn = vec3(0.0);
+    int he = uv.x > 0.5 ? 1 : 0; vec3 hn = vec3(0.0);
     if ((he == 1 ? nbrHostOn.y : nbrHostOn.x) > 0.5) {
       float hb = -1e9;
       for (int hi = 0; hi < 3; hi++) {
         int hk = he * 3 + hi;
         if (nbrHostM[hk].x < 0.0 || nbrHostM[hk].w <= 0.0) continue;
         vec2 h0 = circTurnPt(vec3(nbrHostP[hk].xy, 0.0)).xy, h1 = circTurnPt(vec3(nbrHostP[hk].zw, 0.0)).xy;
-        vec2 hd = normalize(h1 - h0), hq = p.xy - h0;
-        // (the host's radius and the ink's own reach, 1.5 px: a flat end cut across a bend touches the host's round cap exactly at its edge, which left a nub of the end's ink there)
-        float rh = circTieR(nbrHostM[hk]) + 1.5 * circPerPx * CIRC_MAPK;
-        float hdist = dot(hq, hd) < 0.0 ? length(hq) : abs(hq.x * hd.y - hq.y * hd.x);
-        if (rh - hdist > hb) { hb = rh - hdist; hn = vec3(hdist, rh, -1000.0); }
+        // (the ink's reach, 1.5 px, hides the nub of a flat end cut across a bend; a corner's round end, z -2000, has none past its node, or neither vessel draws its line)
+        vec2 hd = normalize(h1 - h0), hq = p.xy - h0; bool past = dot(hq, hd) < 0.0, on = nbrHostM[hk].x == (he == 1 ? cmate1.x : cmate0.x);
+        float rh = circTieR(nbrHostM[hk]) + (past && on ? 0.0 : 1.5 * circPerPx * CIRC_MAPK), hdist = past ? length(hq) : abs(hq.x * hd.y - hq.y * hd.x);
+        if (rh - hdist > hb) { hb = rh - hdist; hn = vec3(hdist, rh, on ? -2000.0 : -1000.0); }
       }
     }
     vNbr = hn;
