@@ -15,7 +15,7 @@ import { mergeStates } from '../../ui/charts/baked/view.ts';
 import { copiedOf } from './copied-of.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
-import { lapseStart, playLapse, playsLapse, readyLapse, showLapseEnd, startFpOf, stopLapse } from './lapse.ts';
+import { lapseStart, offerReplay, playLapse, playsLapse, readyLapse, showLapseEnd, startFpOf, stopLapse } from './lapse.ts';
 import { lapseViewNow, registerLapseShow, type LapseShown, type LapseView } from './lapse-view.ts';
 import { slideLanded, onLanded } from '../../ui/deck/landing.ts';
 import { pushFor, showPushEnd } from './lapse-push.ts';
@@ -85,7 +85,7 @@ export function linkStates(deck: Deck): () => void {
     const { stops, pos } = useUi.getState();
     const stop = stops[pos.stop];
     if (!stop) return;
-    if (pos.stop !== lastStop) { from = lastStop; lastStop = pos.stop; waiting = null; lapseShown = 'none'; }
+    if (pos.stop !== lastStop) { from = lastStop; lastStop = pos.stop; waiting = null; lapseShown = 'none'; offerReplay(null); }
     if (pushedAt >= 0 && pos.stop !== pushedAt) { pushedAt = -1; reframe(); }
     const res = useStates.getState().results[deck.id];
     const i = stateIndex(stop.kind, pos.stop, ids.length);
@@ -146,6 +146,13 @@ export function linkStates(deck: Deck): () => void {
       // (asked for the days' start, with that state not in yet: not shown; nothing is sent, and it is asked again when the states arrive)
       const asked = cs && playsLapse(cs, i) ? lapseViewNow() : null;
       if (asked === 'start' && !lapseFrom) { morphed = null; return; }
+      if (cs && lapseFrom && stop.kind === 'slide') {
+        offerReplay(() => {
+          reframe();
+          if (cam) pushedAt = pos.stop;
+          playLapse(key, cs, lapseFrom, snap, () => {}, reduced(), cam ? pushFor(cam) : null);
+        });
+      }
       if (cs && lapseFrom && (asked === 'start' || (asked === null && !(from > pos.stop)))) {
         // a time-lapse: the days play on the live figure from the slide before's state (the camera pushing slowly to where they end), then it eases to this slide's computed end;
         // Next runs what is left of the days out (ui/deck/lapse-next.ts)
@@ -206,6 +213,6 @@ export function linkStates(deck: Deck): () => void {
   });
   return () => {
     setNextPlate(null); offShow(); setFigurePending(false); setShownFp(null); setLiveSlide(null);
-    offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; stopLapse();
+    offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; offerReplay(null); stopLapse();
   };
 }

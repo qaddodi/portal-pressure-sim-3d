@@ -45,13 +45,20 @@ export interface Push { start(endAt: number): void; end(ms?: number): void; canc
 /** The lapse under way: its slide's days, where the counter's line in time is, and what it hands over to. */
 interface Run {
   days: number; secs: number; ramp: unknown; bedside: boolean; end: unknown; push: Push | null; landed: () => void;
-  phase: 'settle' | 'days' | 'fast' | 'landing'; pace: Pace | null; endAt: number;
+  phase: 'settle' | 'days' | 'paused' | 'fast' | 'landing'; pace: Pace | null; endAt: number;
 }
 let run: Run | null = null;
 let timers: TimerId[] = [];
 let ticker: TimerId | null = null;
 let playing = false;
 const send = (m: ToWorker) => sendEngine(m);
+/** Plays the slide's days once more (hp/link.ts, set while a time-lapse slide is up). */
+let again: (() => void) | null = null;
+export function offerReplay(fn: (() => void) | null): void { again = fn; }
+export type LapseAct = '' | 'pause' | 'resume' | 'replay';
+/** What the iPhone remote's button would do to the slide's days now. */
+export const lapseAct = (): LapseAct => (run ? (run.phase === 'days' || run.phase === 'settle' ? 'pause' : run.phase === 'paused' ? 'resume' : '') : again && useLapse.getState().done ? 'replay' : '');
+export function replayLapse(): void { if (lapseAct() === 'replay') again?.(); }
 const after = (ms: number, fn: () => void) => { timers.push(clock.after(fn, ms)); };
 const clearTimers = () => { for (const t of timers) clock.cancel(t); timers = []; };
 
@@ -69,6 +76,32 @@ const tick = (r: Run, every: number) => {
   if (ticker) clock.cancel(ticker);
   ticker = clock.every(() => { if (r.pace) useLapse.setState({ d: daysAt(r.pace, clock.now()) }); }, every);
 };
+
+/** The days stand still: the model, the counter and the hand-over to the end all wait for `resumeLapse`. */
+export function pauseLapse(): void {
+  const r = run;
+  // (not begun yet: the figure still eases to the start, and only the start of the days waits)
+  if (r?.phase === 'settle') { clearTimers(); r.phase = 'paused'; return; }
+  if (!r || r.phase !== 'days' || !r.pace) return;
+  const d = daysAt(r.pace, clock.now());
+  clearTimers();
+  if (ticker) { clock.cancel(ticker); ticker = null; }
+  r.push?.cancel();
+  r.phase = 'paused'; r.pace = { ...r.pace, d0: d };
+  send({ type: 'run', running: false });
+  useLapse.setState({ d });
+}
+export function resumeLapse(): void {
+  const r = run;
+  if (!r || r.phase !== 'paused') return;
+  if (!r.pace) { begin(r, false); return; }
+  const now = clock.now(), d = r.pace.d0, rate = r.days / (r.secs * 1000), ms = (r.days - d) / rate;
+  r.phase = 'days'; r.pace = { t0: now, d0: d, rate, days: r.days }; r.endAt = now + ms;
+  send({ type: 'run', running: true });
+  tick(r, TICK_MS);
+  r.push?.start(r.endAt);
+  after(ms + TAIL_MS, () => land(r));
+}
 
 /** The days end: the counter and the figure ease to the slide's own end state, and the slide is told. */
 function land(r: Run): void {
@@ -103,6 +136,7 @@ function skip(): boolean {
   const r = run;
   // (a Next while the days are only being set up does not run them out: it moves on, so a quick Next-Next never stops on a lapse slide, V-SLIDE-5)
   if (!r || r.phase === 'settle' || r.phase === 'fast' || r.phase === 'landing') return false;
+  if (r.phase === 'paused') resumeLapse();   // (Next runs out paused days too)
   const now = clock.now();
   clearTimers();
   if (!r.pace) { begin(r, true); return true; }
