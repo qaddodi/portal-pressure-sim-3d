@@ -12,6 +12,9 @@ Reference commit: efe8eba32 (19 Nov 2026), `src/ui/glass.css`. The rule and its 
 - Everything behind a glass is blurred: the figure and any page text under it (labels, the scope circle, callouts, the copyright line).
 - Glass is never nested; a glass that holds another carries its frost on a face.
 
+## A glass nobody can see runs no blur (22 Dec 2026)
+- A box at opacity 0 or put away declares no `backdrop-filter`: the two over-figure notes while away (`data-unseen`), the top bar's and dock's faces in a talk, and the Tests layer a talk puts away. The blur is cut as the fade ends and is back the moment the fade in starts, so nothing looks different. A new glass that waits unseen wears `data-unseen`.
+
 ## Rejected
 - GPU glass (review P10-03, 3 Dec 2026, 7:09 PM ET): blurring only the figure in the post pass under each card, in place of the browser blur. He picked "Keep today's glass".
   Why it was offered: an estimated, unmeasured 0.5 to 1.5 ms a frame on iPhone Pro / Pro Max (1 to 2 ms on a Mac in Chrome), only while the figure moves.
