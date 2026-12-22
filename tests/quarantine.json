@@ -1,22 +1,3 @@
 {
- "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/frame-cost-walk.test.ts": {
-  "owner": "Thread \"Fix the set-aside app tests\"",
-  "why": "Set aside 20 Dec for 'scene micro' and 'scene camera' frames over their node ceilings in the Lobule/Sinusoid walk. The camera's step takes the 6 ms floor (7cb9f323, owner's card). 22 Dec: a patient's change in the Sinusoid builds less with the same meshes, so 'scene micro' holds (worst 16.8 to 25.3 ms in ten walks against 28.8 and 27.6; it was 23.5 to 36.8). Still red alone on a 4-core container, with the code before that change and after alike: 'scene probes' while the TIPS procedure or a Doppler opens (6.8 to 10.1 ms of 7.0, background made first) and 'scene circuit' while the Circuit opens (5.0 to 7.9 ms of 6.0, background not run), each over in all three walks of a run. The date is not moved.",
-  "since": "2026-12-20",
-  "expires": "2026-12-27",
-  "tests": [
-   {
-    "name": "every frame of the walk (background made first) holds every part to its budget or its measured ceiling",
-    "expect": "over its ceiling"
-   },
-   {
-    "name": "every frame of the walk (background not run) holds every part to its budget or its measured ceiling",
-    "expect": "over its ceiling"
-   },
-   {
-    "name": "(file)"
-   }
-  ]
- }
+ "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke."
 }
