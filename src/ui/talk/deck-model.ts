@@ -4,6 +4,7 @@ import { engine, useEngine } from '../../engine/index.ts';
 import { useUi } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
 import { loadPatient } from '../patients/index.ts';
+import { beginNavigation } from '../patients/switching.ts';
 import { patient, setParams, setPresetId } from '../../engine/store.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { snapsOf } from '../../decks/hp/calc.ts';
@@ -130,10 +131,11 @@ export function linkModel(): () => void {
 export interface Saved { preset: string | null; params: unknown }
 /** The patient on the figure now, kept when a talk starts. */
 export const captureSaved = (): Saved => ({ preset: useEngine.getState().presetId, params: patient.params ? structuredClone(patient.params) : null });
-/** Puts the patient back (the preset and its parameters). */
-export async function restoreSaved(s: Saved): Promise<void> {
+/** Puts the patient back (the preset and its parameters), unless `still` says something newer has the figure (a talk, or a patient chosen meanwhile). */
+export async function restoreSaved(s: Saved, still: () => boolean = () => true): Promise<void> {
   if (!s.preset) return;
-  if (!(await loadPatient(s.preset, { as: 'quiet' }))) return;
+  const newest = beginNavigation(), isCurrent = () => still() && newest();
+  if (!(await loadPatient(s.preset, { as: 'quiet', isCurrent })) || !isCurrent()) return;
   if (s.params) sendParams(s.params, { settle: true, replace: true });   // (the base stays the loaded preset's own settings: what he had changed before the talk is still his, listed in Treat)
   useShell.getState().setPatientId(s.preset);
 }
