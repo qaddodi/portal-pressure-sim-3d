@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
-import { LOOKS } from '../src/looks/looks.ts';
+import { LOOKS, LOOK_IDS } from '../src/looks/looks.ts';
 
 const html = readFileSync('index.html', 'utf8');
 const block = html.slice(html.indexOf('<!-- startup-images:begin -->'), html.indexOf('<!-- startup-images:end -->'));
@@ -41,6 +41,13 @@ test('both looks for every size, and the iPads in both orientations; the generat
   const py = readFileSync('scripts/startup-images.py', 'utf8');
   assert.match(py, new RegExp(`'light': \\('${LOOKS.light.bg}', '${LOOKS.light.text}'\\)`.replace(/#/g, '#')), 'Light ground and name colour as the look table');
   assert.match(py, new RegExp(`'dark': \\('${LOOKS.dark.bg}', '${LOOKS.dark.text}'\\)`), 'Dark ground and name colour');
+});
+
+test('every linked picture also exists in every other look, at the same size, on that look\'s ground (a chosen look swaps the name in)', () => {
+  for (const l of links) for (const id of LOOK_IDS) {
+    const file = l.file.replace(/-(light|dark)\.png$/, `-${id}.png`), p = png(file);
+    assert.deepEqual([p.w, p.h, p.colour, p.first], [l.w * l.d, l.h * l.d, 2, LOOKS[id].bg.toUpperCase()], file);
+  }
 });
 
 // ---- plan 49 (23 Nov): the cover has its wait-bar track from the first paint, so every launch image has the empty track too (172 x 3 CSS px, 14% of the text colour over the ground), centred, below the name ----
