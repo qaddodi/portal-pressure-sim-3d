@@ -111,6 +111,8 @@ async function main() {
           else { rec.reason = shot.r.reason; if (attempt === 1) await fresh(s); }
         } catch (e) { rec.reason = String(e.message ?? e).slice(0, 300); await P?.ctx.close().catch(() => undefined); P = null; }
       }
+      // (still no vouched still: opened by its link and compared by its words, so no slide goes unwatched)
+      if (!rec.ok) try { rec = { ...rec, ok: true, moving: true, words: await plain(browser, base, dev, s, png) }; } catch (e) { rec.reason += ` | by link: ${String(e.message ?? e).slice(0, 160)}`; }
       done[key] = rec;
       writeFileSync(manifest, JSON.stringify(done));
       n++;
