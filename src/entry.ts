@@ -31,6 +31,13 @@ async function plain(): Promise<boolean> {
     run();
     return true;
   }
+  // ?remote#<code>: the iPhone remote of a talk, opened from the code on the Mac's title slide (docs/approved/lecture-remote.md). A picture and words, no engine, no GL.
+  if (new URLSearchParams(location.search).has('remote')) {
+    const { run } = await import('./ui/deck/remote/remote-phone.tsx');
+    await styles;
+    run();
+    return true;
+  }
   // ?notes=<talk>: a talk's printed notes, which Print notes leaves the app for (same tab).
   // The page draws the slides' figures in a Mac-size frame (the only app on the device), then lays out the notes.
   const notesOf = new URLSearchParams(location.search).get('notes');

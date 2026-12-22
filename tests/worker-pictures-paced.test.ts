@@ -16,6 +16,9 @@ const walk = (d: string): string[] => readdirSync(d).flatMap((n) => { const p = 
 /** The code of a source file without its comments (a comment may name a bitmap to say why there is none). */
 const code = (f: string): string => readFileSync(f, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1');
 
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+const { StrandDetail } = await import('../src/scene/lobule/strand-detail-layer.ts');
+
 test('no worker in src hands the page a bitmap: every picture a worker makes is bytes', () => {
   const workers = walk('src').filter((f) => /worker\.(ts|js|mjs)$/.test(f));
   assert.ok(workers.length >= 5, `the workers are found (${workers.length})`);
@@ -40,7 +43,6 @@ const asked: Sent[] = [];
 const g = globalThis as Record<string, unknown>;
 g.OffscreenCanvas ??= class {};
 g.Worker = class { onmessage: ((e: { data: unknown }) => void) | null = null; onerror: unknown = null; postMessage(m: { id: number }) { asked.push({ m, w: this as unknown as Sent['w'] }); } terminate() {} };
-const { StrandDetail } = await import('../src/scene/lobule/strand-detail-layer.ts');
 
 /** A window's picture as the worker hands it over: bytes, with its levels when asked (small: nothing here reads the pixels). */
 const pic = (levels: boolean) => {

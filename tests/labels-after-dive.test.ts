@@ -77,18 +77,22 @@ test('a turn by hand: the names stay, each leader dot rides its own 3D point eve
   w.run(1500);
   const before = w.ctl.out.filter((d) => d.alpha > 0.99 && d.kind === 'station');
   assert.ok(before.length >= 5);
-  let minAlpha = 1;
+  let minAlpha = 1, ridden = 0;
   for (let i = 1; i <= 30; i++) {
     w.rig.setOrbit(i * 0.012);                 // a drag: about 0.7 degrees a frame
     w.run(16);
     for (const d of w.ctl.out) if (d.kind === 'station' && before.some((b) => b.id === d.id)) minAlpha = Math.min(minAlpha, d.alpha);
     for (const d of w.ctl.out) {
-      if (!d.dot || d.alpha < 0.99) continue;
+      // (its anchor, not `dot`: a dot is drawn only for a name on a leader, and none is in this view, so a check of the dots checked none; a sliding name may stand anywhere along its vessel)
+      if (!d.anchor || d.alpha < 0.99 || d.kind !== 'station') continue;
       const st = stationById(d.id)!;
-      const want = w.rig.project(st.at(0.5 + 0, new V()), { x: 0, y: 0 });
-      if (!st.slides) assert.ok(Math.hypot(d.dot.x - want.x, d.dot.y - want.y) < 2, `${d.id}'s dot is off its point while turning`);
+      let off = Infinity;
+      for (let u = 0; u <= 200; u++) { const q = w.rig.project(st.at(u / 200, new V()), { x: 0, y: 0 }); off = Math.min(off, Math.hypot(d.anchor.x - q.x, d.anchor.y - q.y)); }
+      assert.ok(off < 2, `${d.id}'s point is ${off.toFixed(1)} px off its own course while turning`);
+      ridden++;
     }
   }
+  assert.ok(ridden >= 100, `the points were checked (${ridden})`);
   assert.ok(minAlpha > 0.99, `the names stayed (lowest opacity ${minAlpha.toFixed(2)}) while the figure turned`);
   w.run(1500);
   const after = w.ctl.out.filter((d) => d.alpha > 0.99 && d.kind === 'station');

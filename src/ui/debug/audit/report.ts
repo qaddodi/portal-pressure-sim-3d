@@ -22,6 +22,8 @@ export interface AuditRow {
   group: string; id: string; label: string;
   /** the cards standing whole when the step settled: id and height (px), so a card's size is read in the numbers, not guessed */
   cardH?: [string, number][];
+  /** the names the figure shows when the step settled (a name one run shows and another does not is a hidden label) */
+  names?: string[];
   /** ms from the step's start until the page was still (cards in, camera stopped, nothing running) */
   busyMs: number; settled: boolean;
   /** ms from the step's start until the last card stopped changing, or null when no card changed */

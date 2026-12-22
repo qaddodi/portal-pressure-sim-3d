@@ -111,4 +111,6 @@ body[data-zoomflat] .dk-card { background-color: var(--surface); -webkit-backdro
 :root:is([data-fig-view="lobule"], [data-fig-view="sinusoid"]) :where([data-glass]),
 :root:is([data-fig-view="lobule"], [data-fig-view="sinusoid"]) .dk-bar::before,
 :root:is([data-fig-view="lobule"], [data-fig-view="sinusoid"]) .vdock > .vd-face { --pz-frost: 78%; }
+/* Over an open test screen (22 Dec): the black scope and scan pictures muddied the words of a menu or sheet above them. */
+:root [data-over-screen] { --pz-frost: 88%; }
 }

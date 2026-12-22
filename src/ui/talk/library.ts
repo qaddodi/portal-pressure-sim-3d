@@ -6,7 +6,8 @@ import { patient } from '../../engine/store.ts';
 import { useShell } from '../shell/store.ts';
 import { UI } from '../strings.generated.ts';
 import { NO_ROOM, dec, enc, exportName, newId, readMine, writeMine, type Script, type ScriptStep } from '../deck/script-library.ts';
-import { askText, confirmDialog, showLink } from '../deck/dialogs.ts';
+import { askText, confirmDialog } from '../deck/dialogs.ts';
+import { giveLink } from '../shell/give-link.ts';
 import { parseDeckSource, checkDeck } from '../deck/kit/deck-source.js';
 import { W } from '../deck/words.ts';
 import { knownTalk } from '../deck/deck-of.ts';
@@ -59,21 +60,15 @@ export async function removeScript(id: string): Promise<void> {
 
 export const exportScript = (s: Script): void => download(exportName(s.title), JSON.stringify(s, null, 2), 'application/json');
 
-// (Where the clipboard is not allowed, the link is shown in the app's own dialog, selected, to copy by hand.)
-const copy = (url: string, msg: string): void => {
-  const w = navigator.clipboard?.writeText(url);
-  if (!w) { showLink(url); return; }
-  w.then(() => say(msg), () => showLink(url));
-};
 const here = () => `${location.origin}${location.pathname}`;
 export const scriptLink = (s: Script): string => `${here()}#script=${enc(s)}`;
 export const deckLink = (id: string): string => `${here()}?script=${id}`;
-export const shareScript = (s: Script): void => copy(scriptLink(s), W.linkCopiedScript);
+export const shareScript = (s: Script): void => giveLink(scriptLink(s), W.linkCopiedScript);
 /** The link to what is on the screen: the patient with every setting, the view, the selection and the camera (shell/share.ts, the share link); in a talk, the talk at its slide.
  *  (`patient` is the caller's patient; the link is read from the app itself, so the menu and the search copy the same one.) */
 export const viewLink = (_patient?: string): string => shareLinkNow();
-export const shareView = (_patient?: string): void => copy(viewLink(), SHARE_WORDS.copied);
-export const shareDeck = (id: string): void => copy(deckLink(id), W.linkCopiedDeck);
+export const shareView = (_patient?: string): void => giveLink(viewLink(), SHARE_WORDS.copied);
+export const shareDeck = (id: string): void => giveLink(deckLink(id), W.linkCopiedDeck);
 
 /** A script (title, steps) as JSON is kept as it is; anything else must be a deck. */
 export function addToLibrary(s: unknown): string {

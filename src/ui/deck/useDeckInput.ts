@@ -9,7 +9,7 @@ import { sceneApi } from '../../scene/api.ts';
 import { advance } from '../cards/advance.ts';
 import { openPresenterView, canPresenterView } from './presenter-link.ts';
 import { W } from './words.ts';
-import { createLaser, type Laser } from './laser.ts';
+import { createLaser, keepLaser, type Laser } from './laser.ts';
 import './laser.css';
 
 // (which controls keep Enter and the arrows: the gesture table, surface/gesture.ts)
@@ -27,6 +27,7 @@ export function useDeckInput() {
     let digits = '', timer: TimerId | undefined;
     // the laser is the talk's own: made with it, kept from slide to slide, put away under the black screen and when the talk ends (the ink-gl.js: active() is "a talk, not blacked")
     const laser = createLaser({ active: () => { const u = useUi.getState(); return !!u.deck && !u.black; } });
+    keepLaser(laser);
     const offPos = useUi.subscribe((st, prev) => { if (st.black && !prev.black) laser.set(false); });
     const clear = () => { digits = ''; clock.cancel(timer); };
     wireTabNav();
@@ -50,7 +51,7 @@ export function useDeckInput() {
       carryOut(a, ui, sh, laser, { digits: () => digits, set: (d) => { digits = d; clock.cancel(timer); if (d) timer = clock.after(clear, DIGIT_MS); }, clear });
     };
     window.addEventListener('keydown', down, true);
-    return () => { window.removeEventListener('keydown', down, true); clear(); offPos(); laser.dispose(); };
+    return () => { window.removeEventListener('keydown', down, true); clear(); offPos(); keepLaser(null); laser.dispose(); };
   }, []);
 }
 

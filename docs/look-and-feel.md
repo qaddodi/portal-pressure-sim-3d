@@ -113,7 +113,8 @@ with `tokens.css` and `shell/global.css` as their CSS face; the camera's times a
 |---|---|---|---|
 | Camera, a slide or a step | `slide-time.ts` guided, 800 to 1400 ms by reach | `easeCamera` (the quintic smootherstep) | A dive takes the one dive speed; a hand's move 480 to 900 ms |
 | Camera, a room change from rest | ROOM_MS = CARD_IN_MS (520 ms) | `easeCamera` | Lands with the card that opened (review A8-14) |
-| Card leaves / arrives or moves place | CARD_OUT_MS 340 / CARD_IN_MS 520 (`--d-card-in`) | EASE_RAIL | The owner's 340/520 (HUMANIZED-DESIGN §2): transform and opacity only |
+| Card, on a slide change | CARD_SLIDE_OUT_MS 220 / CARD_SLIDE_IN_MS 360, 16 px of travel | EASE_RAIL | The owner's 22 Dec pick (HUMANIZED-DESIGN §2): transform and opacity only |
+| Card opens, closes or moves place otherwise | CARD_OUT_MS 340 / CARD_IN_MS 520 (`--d-card-in`) | EASE_RAIL | The owner's 340/520 |
 | Card height glide | D_SURFACE 420 | EASE_ARRIVE | A reveal: clip on the card, the plate scaled |
 | Lens change | LENS_MS 420 | in-out cubic | One fade for every view (`scene/lenses/fade.ts`) |
 | Chart's new numbers | D_SMALL 240 | EASE_ARRIVE | `charts/painter.ts` CHART_BLEND_MS |

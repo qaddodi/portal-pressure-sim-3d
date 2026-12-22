@@ -6,6 +6,9 @@ import { PLACED_ORGAN_RINGS } from '../anatomy/placed-organs.generated.ts';
 import { gutEdges, gutEdgesSteps, placedCavity } from './ascites-cavity.ts';
 import type { LookId } from '../../looks/looks.ts';
 
+/** The pool is painted over the organ plate and the vessels (veins-gl.js fluidAt), so it is drawn after every organ and its ink (renderOrder 19) and ignores depth: the pool washes what lies in it. */
+/** GLSL chunks only (POOL_COMMON_GLSL, POOL_BASE_GLSL): the program that uses them is the hull's (ascites-hull-glsl.ts GL_PROGRAMS). */
+export const GL_ON_SCENE_GRAPH = 'chunks spliced into the ascites hull program (ascites-hull-glsl.ts)';
 export const POOL_ORDER = ORDER.pool;
 /** The pool's ink in each look: tokens.css --ascites (the straw) and --ascites-a (its opacity at depth). Dark, Navy and Black share the dark block's; Soft has its own. */
 export const ASCITES_INK: Readonly<Record<LookId, { hex: string; a: number }>> = {

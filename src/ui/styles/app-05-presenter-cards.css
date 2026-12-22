@@ -104,12 +104,12 @@
    glass with its words. The new cards come in from the other side by presenter.js throwIn (slowing to rest, no overshoot). */
 /* (Thrown, a panel comes in by card-throw.js alone: its own fade-rise, which runs as it is shown and would outrank the script's inline
    values, is off; it comes in from its leave by its transition when it is not thrown, a jump.) */   /* (a swipe's throw carries on from the finger at its pace) */
-.pz.stack .pz-text { --pz-lh: calc(1.38 * clamp(14px, calc(1.9 * var(--pzh)), 20px)); left: 21px; right: 21px; top: auto; bottom: calc(max(26px, 65px - var(--pz-lh)) + var(--pz-sb)); margin-block: 0; width: auto; max-height: 62%; gap: 6px; }/* (With a data card under the words, the pair keeps to the top so the card has room.) */
+.pz.stack .pz-text { --pz-lh: calc(1.38 * clamp(14px, calc(1.9 * var(--pzh)), 20px)); left: 21px; right: 21px; top: auto; bottom: calc(max(26px, 65px - var(--pz-lh)) + var(--pz-sb)); margin-block: 0; width: auto; max-height: 62%; gap: var(--sp-2); }/* (With a data card under the words, the pair keeps to the top so the card has room.) */
 .pz:not(.stack):has(.pz-data.under:not(.pz-hide)) .pz-text { bottom: auto; margin-block: 0; }
 .pz.stack .pz-kick { font-size: var(--s-lab); }
 /* (A phone's title: Regular or Compact with its words, never stepped down alone: src/ui/card-type.js.) */
-.pz.stack .pz-h { font-size: var(--s-val); }
-.pz.stack .pz-line { font-size: var(--s-lab); }
+.pz.stack .pz-h { font-size: var(--slide-head); }
+.pz.stack .pz-line { font-size: var(--slide-words); }
 /* (A phone's lines run the card's full width: balancing and pretty-wrapping shorten lines well before the edge, so the words wrap plainly, first-fit.
    An upright iPad's wider card wraps them pretty, A11. A title's short last word is glued to the one before it on every screen: title-breaks.ts glueLastWord.) */
 .pz.stack .pz-h, .pz.stack .pz-line { text-wrap: wrap; }
@@ -221,7 +221,8 @@
 .pz .pz-data.tiles-only:not(.has-tool):not(.pz-folds) > .pz-dh { display: none; }
 .pz.stack .pz-data.tiles-only .pz-tiles { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
 .pz.stack .pz-tiles[data-n="4"], .pz.stack .pz-data.tiles-only .pz-tiles[data-n="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }   /* (four in a row cannot hold their numbers on a phone) */
-.pz.stack .pz-lapse { font-size: var(--s-body); }
+.pz.stack .pz-lapse { font-size: var(--t-body); }
+.pz.stack .pz-lapse .pzl-model { font-size: var(--t-lab); }   /* (the run's label stays under the slide's words) */
 .pz.stack .pz-abb { font-size: min(var(--s-body), max(var(--s-lab), var(--t-body))); min-height: calc(var(--hit) / var(--abz, 1)); padding: .4em .6em; flex: 0 1 auto; min-width: 0; white-space: nowrap; }
 /* (A row of four, like the lens buttons, on one line: the body role's own size (14 px) at the usual text size, the label role's
    at a larger one, so the row stays the height of its 34 px buttons and the card's words keep their larger size; the label role

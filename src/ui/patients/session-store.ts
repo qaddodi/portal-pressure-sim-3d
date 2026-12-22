@@ -1,7 +1,7 @@
 // The session kept across a reload (review F-25, REL-11): what a person had on the screen when the page went away, written to this tab's sessionStorage (gone when the tab closes, so a
 // new tab or a new visit starts fresh, as it always did) and read on the next load of the same tab. The patient and the model's own moment, History, the days the chart draws, the view,
 // and the place in a talk. Pure: the stores reach it through patients/session-wire.ts, so a test drives it in Node.
-import type { Entry, Snap } from '../timeline/model.ts';
+import type { Entry, Start, Snap } from '../timeline/model.ts';
 import type { DayPoint } from '../tests/feed.ts';
 
 export const SESSION_KEY = 'pps3d.session';
@@ -13,7 +13,7 @@ export interface SavedFree {
   presetId: string | null; patientId: string; label: string;
   snap: Snap;
   view: string;
-  timeline: { entries: Entry[]; cursor: number; baseline: unknown; trimmed: boolean };
+  timeline: { entries: Entry[]; cursor: number; baseline: unknown; start?: Start; trimmed: boolean };
   /** the patient's own settings, which the learner's changes are counted from */
   base: { id: string; params: unknown } | null;
   days: DayPoint[];
@@ -28,7 +28,7 @@ const size = (v: unknown): number => JSON.stringify(v).length;
 export function slimTimeline(t: SavedFree['timeline'], budget: number = BUDGET.entries): SavedFree['timeline'] {
   const bare = (e: Entry): Entry => { const { frame: _frame, ...rest } = e; return rest; };
   const all = t.entries.map(bare);
-  if (!all.length) return { entries: [], cursor: -1, baseline: t.baseline, trimmed: t.trimmed };
+  if (!all.length) return { entries: [], cursor: -1, baseline: t.baseline, ...(t.start ? { start: t.start } : {}), trimmed: t.trimmed };
   let left = budget - size(all[0]);
   const keep: Entry[] = [];
   for (let i = all.length - 1; i >= 1; i--) {
@@ -40,7 +40,7 @@ export function slimTimeline(t: SavedFree['timeline'], budget: number = BUDGET.e
   const entries = [all[0]!, ...keep];
   const cursorId = t.cursor >= 0 ? t.entries[t.cursor]?.id : undefined;
   const at = cursorId == null ? -1 : entries.findIndex((e) => e.id === cursorId);
-  return { entries, cursor: at, baseline: t.baseline, trimmed: t.trimmed || entries.length < all.length };
+  return { entries, cursor: at, baseline: t.baseline, ...(t.start ? { start: t.start } : {}), trimmed: t.trimmed || entries.length < all.length };
 }
 
 /** The record as text, within the room: a record over its allowance drops History's entries but the newest few, then the days. */
@@ -78,7 +78,7 @@ export function decodeSession(text: string | null): SavedSession | null {
     free = {
       presetId: typeof f.presetId === 'string' ? f.presetId : null, patientId: f.patientId, label: typeof f.label === 'string' ? f.label : '',
       snap: f.snap, view: typeof f.view === 'string' ? f.view : 'anatomic',
-      timeline: { entries, cursor, baseline: tl?.baseline ?? f.snap.params, trimmed: !!tl?.trimmed },
+      timeline: { entries, cursor, baseline: tl?.baseline ?? f.snap.params, ...(isObj(tl?.start) ? { start: { loaded: tl.start.loaded, origin: tl.start.origin } } : {}), trimmed: !!tl?.trimmed },
       base, days: Array.isArray(f.days) ? (f.days as DayPoint[]).filter((d) => isObj(d) && Number.isFinite(d.day) && isObj(d.v)) : [],
     };
   }

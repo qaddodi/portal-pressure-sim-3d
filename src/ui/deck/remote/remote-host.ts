@@ -1,0 +1,155 @@
+// The Mac's side of the iPhone remote (docs/approved/lecture-remote.md). Made once, at the first talk on a Mac. It waits under the code in the join card, takes one phone that
+// holds the code, tells it where the talk stands, sends it a picture of the screen when the screen changes, and does what the phone asks by the talk's own paths.
+import { clock } from '../../../clock/frame.ts';
+import { useUi } from '../../ui-store.ts';
+import { advance } from '../../cards/advance.ts';
+import { drawScreen } from '../../capture/capture.ts';
+import { pictureEncoder, pageEncode } from '../../capture/picture-encoder.ts';
+import { readBox } from '../../layout-snap.ts';
+import { watchTalk, type Talk } from '../talk-feed.ts';
+import { talkLaser } from '../laser.ts';
+import { NOTE_WORDS } from '../notes-model.ts';
+import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
+import { remoteAddress, remoteHeard } from './remote-store.ts';
+
+const PICTURE_W = 1200, QUALITY = 0.78;
+/** A phone unheard this long gets the bar back on the Mac and another phone may take its place; a held point unheard this long is let go. */
+export const QUIET_MS = 8000, HELD_MS = 2000;
+/** How often the screen is looked at, how still it must be for a picture, how long it moves before one is made mid-motion, and the second look after a change. */
+const LOOK_MS = 200, STILL_MS = 300, MOVING_MS = 5000, AGAIN_MS = 3000;
+
+/** The tab's code, kept over a reload so the phone comes back by itself. */
+function keptCode(): Code {
+  try { const had = codeOf(sessionStorage.getItem('pps-remote') ?? ''); if (had) return had; } catch { /* (no storage: a new code) */ }
+  const c = newCode();
+  try { sessionStorage.setItem('pps-remote', `${c.room}.${c.key}`); } catch { /* (the code lasts as long as the page) */ }
+  return c;
+}
+
+let started = false;
+export function hostRemote(): void {
+  if (started) return;
+  started = true;
+  const code = keptCode();
+  let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
+  let changed = 0, shot = 0, moved = 0, again = false, busy = false, picture = 0, listed = '';
+
+  const send = (m: MacMsg): void => { if (open) line?.send(m); };
+  const live = (): boolean => open && clock.now() - heard < QUIET_MS;
+  const shown = (): void => remoteHeard(live());
+
+  function state(t: Talk): TalkState {
+    const say = (i: number, words: string) => t.say(i)(words);
+    const cur = t.views[t.stop]!, next = t.views[t.stop + 1];
+    return {
+      n: t.views.length, i: t.stop, beat: t.beat, beats: t.beats, minutes: t.deck.minutes ?? 0, ms: Math.max(0, clock.now() - talk0),
+      title: say(t.stop, cur.title), say: (cur.say ?? '').trim(), ask: cur.ask && cur.askLabel === NOTE_WORDS.ask ? say(t.stop, cur.ask[0]) : '',
+      next: next ? say(t.stop + 1, next.title) : null, black: useUi.getState().black,
+    };
+  }
+  function tell(): void {
+    if (!talk) { send({ t: 'end' }); return; }
+    const t = talk;
+    if (listed !== t.deck.id) {
+      listed = t.deck.id;
+      send({ t: 'list', name: t.say(0)(t.deck.title), items: t.views.map((v, i) => ({ title: t.say(i)(v.title), kicker: t.say(i)(v.kicker) })) });
+    }
+    send({ t: 'talk', s: state(t) });
+    changed = clock.now(); again = true;
+  }
+
+  async function snap(): Promise<void> {
+    busy = true; shot = clock.now();
+    try {
+      const d = await drawScreen(new Date(), { live: PICTURE_W });
+      if (!d) return;
+      const jpg = (await pictureEncoder.encode(d.canvas, 'image/jpeg', QUALITY).bytes) ?? (await pageEncode(d.canvas, 'image/jpeg', QUALITY));
+      if (!jpg) return;
+      let bin = '';
+      for (let i = 0; i < jpg.length; i += 32768) bin += String.fromCharCode(...jpg.subarray(i, i + 32768));
+      for (const m of pieces(++picture, btoa(bin))) send(m);
+    } catch (e) { console.warn('[remote] the picture could not be made', e); } finally { busy = false; }
+  }
+  /** A picture when the screen has come to rest after a change, now and then while it keeps moving, never while a finger points. */
+  function look(): void {
+    const now = clock.now();
+    if (pointed && now - pointed > HELD_MS) lift();
+    shown();
+    if (!open || !talk || busy || pointed || document.hidden) return;
+    // (a picture costs the big screen a draw and a read back: never during a glide, only in a film that keeps moving)
+    if (clock.moving > 0) { moved ||= now; changed = now; again = true; if (now - Math.max(moved, shot) >= MOVING_MS) void snap(); return; }
+    moved = 0;
+    if (changed > shot && now - changed >= STILL_MS) void snap();
+    else if (again && now - changed >= AGAIN_MS) { again = false; void snap(); }
+  }
+
+  function point(x: number, y: number): void {
+    if (useUi.getState().black) return;
+    const root = document.getElementById('root') ?? document.body, box = readBox(root);
+    const px = box.left + x * box.width, py = box.top + y * box.height;
+    pointed = clock.now();
+    // (the spotlight stands over the whole page, cards included, as the L key's does)
+    talkLaser()?.at(px, py);
+  }
+  function lift(): void {
+    if (!pointed) return;
+    pointed = 0; changed = clock.now();
+    talkLaser()?.set(false);
+  }
+
+  function carry(m: PhoneMsg): void {
+    const ui = useUi.getState();
+    if (m.t === 'ping') { send({ t: 'ping' }); return; }
+    if (!ui.deck || !ui.stops.length) return;
+    if (m.t === 'pt') { if (m.n > lifted) point(m.x, m.y); }
+    else if (m.t === 'lift') { lifted = m.n; lift(); }
+    else if (m.t === 'next') { lift(); advance('press'); }
+    else if (m.t === 'prev') { lift(); ui.move('back'); }
+    else if (m.t === 'go') { lift(); ui.go(Math.min(m.i, ui.stops.length - 1)); }
+    else if (m.t === 'black') { lift(); ui.setBlack(); }
+  }
+
+  function gone(): void { line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
+
+  /** A call: nothing is done for it until its hello proves it holds the code. */
+  function arrives(l: Line): Heard {
+    const greet = async (proof: string): Promise<void> => {
+      const h = await helloFrom(code, 'phone', proof, l.remote());
+      if (!h) { l.close(); return; }
+      if (h.v !== PROTOCOL) { l.send({ t: 'old' }); return; }
+      // (the first phone keeps the talk while it is heard: a second scan of the screen cannot take it)
+      if (live() && h.who !== who) { l.send({ t: 'busy' }); return; }
+      if (line !== l) line?.close();
+      line = l; who = h.who; open = true; listed = ''; lifted = -1; heard = clock.now();
+      l.send({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who, fp: l.local() }) });
+      shown(); pictureEncoder.warm(); tell();
+    };
+    return {
+      got: (raw) => {
+        const p = phoneMsg(raw);
+        if (!p) return;
+        if (p.t === 'hello') void greet(p.proof);
+        else if (line === l) { heard = clock.now(); shown(); carry(p); }
+      },
+      gone: () => { if (line === l) gone(); },
+    };
+  }
+
+  /** At the service while a talk is up or a phone is connected; away otherwise. */
+  function want(): void {
+    const need = !!useUi.getState().deck || open;
+    if (need && !place) place = station(hostId(code.room), (up) => remoteAddress(up ? remoteUrl(location.href, code) : null), arrives);
+    else if (!need && place) { place.close(); place = null; remoteAddress(null); }
+  }
+
+  // (joining the phone's hotspot changes the network under the page: the old place at the service may be dead without knowing it)
+  window.addEventListener('online', () => { if (place) { place.close(); place = null; want(); } });   // (lives for the page)
+  watchTalk((t) => {
+    if (t && t.deck.id !== deckId) { deckId = t.deck.id; talk0 = clock.now(); }
+    if (!t) { deckId = ''; listed = ''; lift(); }
+    talk = t; want(); tell();
+  });
+  useUi.subscribe((s, p) => { if (s.black !== p.black) { if (s.black) lift(); tell(); } if (s.deck !== p.deck) want(); });   // (lives for the page)
+  clock.every(look, LOOK_MS, 'remote-look');
+}

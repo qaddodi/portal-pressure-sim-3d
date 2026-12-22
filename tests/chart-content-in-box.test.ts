@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CHARTS } from '../src/ui/charts/registry.ts';
+import { heldType, HELD_TYPE_MIN } from '../src/ui/charts/profile/held-type.ts';
+import { profileGeo, twAt, SPANS } from '../src/ui/charts/profile/model.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { BASELINE_EM } from '../src/ui/charts/text-layer.ts';
 import { tessellate, meshBounds } from '../src/ui/charts/geometry.ts';
@@ -198,4 +200,15 @@ test('glued clinical expressions like ANTICIPATE >=75% never overlap in first-vi
     assert.deepEqual(collisions(f), [], `${id} ${dev} ${w}: collisions`);
     assert.deepEqual(outside(f), [], `${id} ${dev} ${w}: outside`);
   }
+});
+
+test('a pressure ladder held to a short box steps its words down until the whole layout stands in it', () => {
+  // (the six ladders at 1440 x 900: 388 px wide, a 195 px box, the screen's 17.3 px type)
+  const need = (f: number) => profileGeo(388, 0, f, twAt(f), false, SPANS).need;
+  assert.ok(need(17.3) > 195, 'at the screen\'s own type the chart is taller than its box');
+  const f = heldType(17.3, 195, need);
+  assert.ok(f < 17.3 && f >= HELD_TYPE_MIN && need(f) <= 195, `${f} px needs ${need(f)}`);
+  assert.equal(heldType(15, 400, need), 15, 'a box with room keeps its type');
+  assert.equal(heldType(15, 40, need), HELD_TYPE_MIN, 'never under 12 px');
+  assert.equal(heldType(15, undefined, need), 15, 'no box, no step');
 });

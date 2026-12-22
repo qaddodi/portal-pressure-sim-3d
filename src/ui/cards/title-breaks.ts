@@ -43,7 +43,7 @@ export function glueLastWord(text: string): string {
 }
 
 /** How many em the title's line holds on this screen: the card's text width over the title's size. It is about 8.6 on every Mac and on an iPad on its side (the card is a narrow column under a large
- *  title) and 15 or more everywhere else (an iPhone upright or sideways, an upright iPad). */
+ *  title) and 13 or more everywhere else (an iPhone upright or sideways, an upright iPad). */
 export function titleEms(vp: Viewport): number {
   const size = typeFor(vp.w, vp.h).slideTitle;
   return size > 0 ? (widthOf(vp, false, 0) - 2 * cardPad(vp.w, vp.h).x - 2) / size : 0;

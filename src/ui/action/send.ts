@@ -48,5 +48,13 @@ export function sendAction(a: Action): void {
   engine().send({ type: 'action', action: a });
   if (STEPS(a)) record.markStep();
   const label = actionLabel(a);
-  if (label) timeline.recordAction(label);
+  if (label) timeline.recordAction(label, a);
+}
+
+/** A shared link's action, done again (shell/share-replay.ts): in History as it was, with no note and no question. */
+export function replayAction(a: Action): void {
+  engine().send({ type: 'action', action: a });
+  if (STEPS(a)) record.markStep();
+  const label = actionLabel(a);
+  if (label) timeline.recordAction(label, a, true);
 }

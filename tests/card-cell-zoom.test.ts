@@ -23,6 +23,10 @@ const world = () => {
   return { zoom: createCardZoom(clock), tick: (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); } };
 };
 
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+const decks: CopiedDeck[] = [];
+for (const id of RW_IDS) decks.push((await loadSource(id)) as unknown as CopiedDeck);
+
 test('a panel opened writes data-zoomed on itself and data-cell-zoom on its card, moves nothing else, and end() takes both off', async () => {
   const { zoom, tick } = world();
   const cell = attrs(), card = attrs(), cs = stub(box(300, 100, 350, 300));
@@ -81,8 +85,6 @@ const SCREENS = [
   { n: 'iPad Safari', w: 1180, h: 746, safe: { top: 0, bottom: 0, left: 0, right: 0 } },
   { n: 'iPad mini', w: 1133, h: 744, safe: { top: 0, bottom: 0, left: 0, right: 0 } },
 ];
-const decks: CopiedDeck[] = [];
-for (const id of RW_IDS) decks.push((await loadSource(id)) as unknown as CopiedDeck);
 test('every ladders slide: the tap is offered where zoomsOn says, and the panel grows at least 1.2 on every iPad and Mac size', () => {
   let ladders = 0;
   for (const d of decks) for (const sl of d.slides) {

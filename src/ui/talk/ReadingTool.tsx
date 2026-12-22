@@ -6,16 +6,17 @@ import { useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { clock, DOM } from '../../clock/frame.ts';
 import { latest } from '../../engine/index.ts';
 import { procedureDriven, procedurePlaying } from '../../shared/procedure-state.ts';
+import { useProc } from '../deck/procs-state.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { monitorFrame, type MonitorState } from '../tests/ir/monitor.ts';
-import { readingPlan, readingAt, readingMoving } from './reading-plan.ts';
+import { readingPlan, readingAt, readingMoving, standClocks, standOf } from './reading-plan.ts';
 import { newWave, syncWave } from '../tests/kit/hvpg-clock.js';
 
 type Rec = Record<string, unknown>;
 /** A procedure time past every script's end, ms (a clock is held at its end: reading-scripts clockOf). */
 const PAST_END = 1e9;
-export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec | null; of?: unknown }) {
+export function ReadingTool({ procedure, fp, of, slideKey }: { procedure: unknown; fp: Rec | null; of?: unknown; slideKey: string }) {
   const { script } = useMemo(() => readingPlan(procedure, of), [procedure, of]);
   const [n, setN] = useState(0);
   const fpRef = useRef(fp); fpRef.current = fp;
@@ -70,6 +71,12 @@ export function ReadingTool({ procedure, fp, of }: { procedure: unknown; fp: Rec
     const off = clock.on('tween', read, 0, { name: 'ReadingTool' });
     return () => { off(); hold?.release(); };
   }, [script, run]);
+  // the clocks follow where the slide's procedure stands, whichever way it was reached: a card kept or revived holds no earlier run, a slide landed done shows its readings
+  const stand = useProc((p) => standOf(p, slideKey));
+  useEffect(() => {
+    if (!script || procedurePlaying() || !standClocks(run.tk, script.kinds, stand, PAST_END)) return;
+    setN((x) => x + 1);
+  }, [stand, script, run]);
   if (!script) return null;
   const deps = [n, script.id, eusPin];
   return <div className="pz-mon pz-reading dock-pane-host" data-instrument="reading"><Monitor src={run.src} h={170} deps={deps} className="chart-box hvpg-box" /></div>;
