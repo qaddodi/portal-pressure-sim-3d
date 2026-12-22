@@ -402,6 +402,8 @@ export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 1.5
 const VENOUS_RESERVE_C = 90;
 // Seconds over which the filling pressure a load is judged against (blood.loadRef) follows the atrium while the volume is the patient's own.
 const LOAD_REF_TAU = 30;
+// mL of ascites within which a snapshot's outside pressures are the saved engine's own (restore): a step moves it far less, a blend or an edit far more.
+const EXT_ASC_OWN = 1;
 // How fast the spleen and the splanchnic vasodilation RELAX when the portal pressure falls (a TIPS, a shunt, a drug), in days of the
 // disease clock (doc 4.3, 8 Nov 2026). Both build up quickly (spleen 45 days, vasodilation 30) and let go at that pace without
 // advanced cirrhosis (a Rex bypass, an anticoagulated portal vein clot, a presinusoidal block, a compensated liver). With advanced
@@ -1127,6 +1129,7 @@ export class Engine {
   // ───────────────────────── externals ─────────────────────────
   computeExt(t) {
     const p = this.params;
+    this._extAsc = this.slow.ascites;
     let ppl = 0, iapResp = 0;
     if (p.respiration && !this.quiet) {
       const s = Math.sin((2 * Math.PI * t) / 4);
@@ -3435,6 +3438,7 @@ export class Engine {
       valsalva: this.valsalva, evState: this.evState,
       // (The shown readings, the means over the last breath and beat: a restored moment reads as it did, not as this instant's swing.)
       extf: this.extf ? Array.from(this.extf) : null,
+      extAsc: this._extAsc ?? null,   // (the ascites the outside pressures were worked out with, at the start of the last step: restore)
       Pf: this.Pf ? Array.from(this.Pf) : null, Qf: this.Qf ? Array.from(this.Qf) : null, iapf: this.iapf,
       // (and the slow means the vitals and the portal flow read, with the shown ones: a restore that started them over from this instant's beat put 1 to 4 s of swing on the MAP, the pressures and the portal flow)
       vitM: this.vitM ? [...this.vitM] : null, vitM1: this.vitM1 ? [...this.vitM1] : null, pvQm: this.pvQm, pvVm: this.pvVm,
@@ -3496,7 +3500,12 @@ export class Engine {
     if (c.pi && typeof c.pi === 'object') this.pi = { ...this.pi, ...c.pi };
     this._hiddenOn = false; this._carry = null; this._ease = null; this._open = null;   // (a hidden copy being relaxed, and what it moved, belonged to the state before)
     this._drug = this.drugEffects();
+    // (The saved engine worked its outside pressures out before its last step moved the ascites: from today's ascites they sat 1e-6 mmHg off, and the
+    // next step's reflexes read them before it works them out again. A blended or edited state, and a snapshot from before this was kept, has its own.)
+    const asc = this.slow.ascites;
+    if (Number.isFinite(c.extAsc) && Math.abs(c.extAsc - asc) < EXT_ASC_OWN) this.slow.ascites = c.extAsc;
     this.computeExt(this.t);
+    this.slow.ascites = asc;
     // Old snapshots lack the paired volume. The saved refill reference is
     // approximate if plasma was already retained before that save.
     if (this.blood.fillRef != null && this.blood.fillVolume == null) this.blood.fillVolume = this.blood.ref;
