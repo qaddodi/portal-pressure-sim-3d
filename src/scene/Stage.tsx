@@ -64,7 +64,7 @@ import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitActive, splitLook, splitPhone, splitResize, splitTurnable, splitTurnBegin, splitTurnMove, splitTurnEnd } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
 import {
-  GeometryUploader, PipelineWarmer, organMapWarmers, ProgramPrimer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms,
+  GeometryUploader, PipelineWarmer, organMapWarmers, ProgramPrimer, TextureUploader, bindAheadRenderer, oneOnTheChip, passMaterials, passWarmScene, warmPrograms,
   type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 import { GLOW_LAYER, ORGAN_GLOW_LAYER } from './glow.ts';
 
@@ -232,12 +232,13 @@ function SceneBridge() {
       // (the organ map's draw pipelines, from the first quiet slice: the organs' buffers went with the first draw,
       // and the first view that wanted the map built them in its own frame, iPhone ?perf at 229357a9 #598)
       const mapWarm = organMapWarmers(gl, cel.rig.camera, cel.uploadRoots);
-      whenQuiet(() => {
+      const chip = gl.getContext?.() as WebGL2RenderingContext | undefined;
+      whenQuiet(oneOnTheChip(chip, () => {
         try { mapWarm.find((w) => w.pending > 0)?.step(); } catch { /* a draw the driver refuses is left to its own first frame */ }
         const more = mapWarm.some((w) => w.pending > 0);
         if (!more) for (const w of mapWarm) w.dispose();
         return !more;
-      }, { tag: 'warm-organ-map', budgetMs: 0, maxWaitMs: 2000 });
+      }), { tag: 'warm-organ-map', budgetMs: 0, maxWaitMs: 2000, label: () => mapWarm.find((w) => w.pending > 0)?.what ?? '' });
       cel.onMicroPrimed = () => {
         stamp('micro');
         const ugl = gl as unknown as UploadRenderer;
@@ -265,7 +266,7 @@ function SceneBridge() {
             const quadsTarget = new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples });
             let quadsAt = 0;
             const pipes = [pipe, ...maskPipes];
-            whenQuiet(() => {
+            whenQuiet(oneOnTheChip(chip, () => {
               let more = false;
               const cur = pipes.find((w) => w.pending > 0);
               try {
@@ -275,7 +276,7 @@ function SceneBridge() {
               more = more || pipes.some((w) => w.pending > 0);
               if (!more) { for (const w of pipes) w.dispose(); quadsTarget.dispose(); }
               return !more;
-            }, { tag: 'warm-pipelines', budgetMs: 0, label: () => (pipes.find((w) => w.pending > 0) ?? pipe).what });
+            }), { tag: 'warm-pipelines', budgetMs: 0, label: () => (pipes.find((w) => w.pending > 0) ?? pipe).what });
           }
         };
         whenQuiet(() => {

@@ -113,3 +113,22 @@ test('the geometry uploader names the geometry of its last step for ?perf (a 26 
   up.step();
   assert.match(up.what, /^lobule tiles, \d+ vertices, 3 attributes$/);
 });
+
+test('a chip job issues no draw while the last one is still on the chip, and goes on when its fence signals or never will (iPhone ?perf, 21 Dec: holds up to 343 ms)', async () => {
+  const { oneOnTheChip } = await import('../src/scene/materials/warm.ts');
+  let signalled = false, made = 0, let_go = 0, drawn = 0;
+  const gl = { SYNC_GPU_COMMANDS_COMPLETE: 1, SYNC_STATUS: 2, SIGNALED: 3, fenceSync: () => ({ n: made++ }), getSyncParameter: () => (signalled ? 3 : 0), deleteSync: () => { let_go++; }, flush: () => undefined };
+  const step = oneOnTheChip(gl as never, () => ++drawn === 3, 5);
+  assert.equal(step(), false); assert.equal(drawn, 1);
+  step(); step();
+  assert.equal(drawn, 1, 'the first draw is not finished: nothing more is sent');
+  signalled = true; step();
+  assert.equal(drawn, 2);
+  signalled = false; for (let k = 0; k < 4; k++) step();
+  assert.equal(drawn, 2);
+  assert.equal(step(), true, 'a fence that never signals is let go, and the job finishes');
+  assert.equal(made, 2, 'no fence after the last draw'); assert.equal(let_go, 2);
+  let n = 0;
+  const plain = oneOnTheChip(undefined, () => ++n === 2);
+  assert.equal(plain(), false); assert.equal(plain(), true, 'with no context it is the step itself');
+});
