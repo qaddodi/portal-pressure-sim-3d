@@ -72,9 +72,16 @@ test('#9: where a pressure\'s line is drawn, the crosshair reads it in its lane 
 test('#16: with nothing graphed the plot draws no event line or word, no words; #21: "N followed" is never in the accent', async () => {
   const { paletteOf } = await import('../src/ui/charts/palette.ts');
   const accent = JSON.stringify(paletteOf('light').tok('accent'));
+  // (every course, on a Mac and a phone, where the count prints as "+N": the first eight courses never print the word, so checking only those checked nothing)
+  let counts = 0;
+  for (const p of await patients()) for (const t of [...texts(chartIn(p, ALL, null)), ...bigFrame(chartIn(p, ALL, null), ctxOf('light', 390, 'phone-portrait')).frame.shapes.filter((s) => s.k === 'text') as TextShape[]]) {
+    if (!/followed$|^ ?\+\d+$/.test(t.s)) continue;
+    counts++;
+    assert.notEqual(JSON.stringify(t.color), accent, `${p.id}: "${t.s}" looks like a link`);
+  }
+  assert.ok(counts > 0, 'some course prints how many events followed');
   for (const p of (await patients()).slice(0, 8)) {
     const i = chartIn(p, ALL, null);
-    for (const t of texts(i)) if (/followed$/.test(t.s)) assert.notEqual(JSON.stringify(t.color), accent, `${p.id}: "${t.s}" looks like a link`);
     const none = texts({ ...i, on: [] }).map((t) => t.s).filter((s) => !/^(Day|\d|0:)/.test(s));
     assert.ok(!none.some((s) => /Nothing graphed/.test(s)), `${p.id}: the card says it, not the plot`);
     for (const e of i.lines) assert.ok(!none.includes(e.label), `${p.id}: "${e.label}" still stands over an empty chart`);

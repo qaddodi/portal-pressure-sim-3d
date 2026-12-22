@@ -1,3 +1,15 @@
 {
- "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke."
+ "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/skin-gate.test.ts": {
+  "owner": "Thread \"Make weak tests prove something\"",
+  "why": "Judged by the rule the app ships, the depth rule moves the outline of 5.2 % (iPhone) and 4.8 % (laptop) of the azygos weld's pixels by more than a pixel; the limit is 4 % and is not raised. Rendered 22 Dec: switching the rule off changes no colour at the joint, so this count does not show. Proposed, not decided: count only pixels that change between line and lumen (2.7 and 1.9 %).",
+  "since": "2026-12-22",
+  "expires": "2027-01-04",
+  "tests": [
+   {
+    "name": "the azygos weld into the superior cava keeps its outline where its shape puts it",
+    "expect": "depth rule moves the outline"
+   }
+  ]
+ }
 }

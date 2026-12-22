@@ -143,6 +143,8 @@ export function hostRemote(): void {
     else if (!need && place) { place.close(); place = null; remoteAddress(null); }
   }
 
+  // (joining the phone's hotspot changes the network under the page: the old place at the service may be dead without knowing it)
+  window.addEventListener('online', () => { if (place) { place.close(); place = null; want(); } });   // (lives for the page)
   watchTalk((t) => {
     if (t && t.deck.id !== deckId) { deckId = t.deck.id; talk0 = clock.now(); }
     if (!t) { deckId = ''; listed = ''; lift(); }

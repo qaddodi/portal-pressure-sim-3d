@@ -8,8 +8,8 @@
 //   chevCreamSoft(drawn)                   how cream (1) or dark (0) a head is on a lumen drawn in colour `drawn`, a short eased step on its luminance (where no vessel has a latched value)
 //   chevInk(cream, markDark, markLight)    the head's core tone: dark ink to cream by `cream` (the vessel's own latched, eased value, lenses/chevron-ink.ts; or chevCreamSoft)
 import { glslNum as F } from '../cel-glsl.ts';
-/** The Anatomy's, the Circuit's and the micro tubes' heads, ONE shape in every view (Mohammad, 20 Nov: "the chevrons should not be 100% of the width of the vessel, elegant and sharp"): a SLIM, SHARP head, centred in the lumen with clear blood on both
- *  sides, never touching the ink. Its width is SHARE (55 percent) of the lumen's, never over SHARE_MAX (60 percent), at least MIN_W_PX CSS px wide on a thin tube (4 px: on a tube under 6.7 px across the floor would pass SHARE_MAX, and then 60 percent wins);
+/** The Anatomy's, the Circuit's and the micro tubes' heads, ONE shape in every view: a SLIM, SHARP head with a notched back, centred in the lumen and never on the ink.
+ *  His 22 Dec pick (larger darts): its width is SHARE (85 percent) of the lumen's, never over SHARE_MAX (92 percent), at least MIN_W_PX (8.4) CSS px wide where the tube allows it;
  *   its length along the vessel is LEN_OF_W x its width (1.4: a narrow point of about 39 degrees, the tip sharp, never rounded); its edge is ramped EDGE_PX device px and its ring is
  *  RING_CSS CSS px wide (chevRing). Spacing: heads stand one size apart, LEAVE_FROM to LEAVE_TO of an octave
  *  of zoom apart from the finer lattice's pitch to twice it (chevKeep: 97 to 174 px, below), on every tube from MIN_R_PX of radius (under 3 px across there is none). */
@@ -26,7 +26,7 @@ export const chevCreamSoftJs = (lum: number): number => { const t = Math.min(1, 
 /** The latch (a Schmitt trigger): was the ink cream (true) and the lumen now `lum`? Cream under AT - HYST, dark over AT + HYST, else unchanged. */
 export const chevLatchJs = (wasCream: boolean, lum: number): boolean => (lum < CHEV_INK.AT - CHEV_INK.HYST ? true : lum > CHEV_INK.AT + CHEV_INK.HYST ? false : wasCream);
 export const CHEV = {
-  PITCH_PX: 130, MIN_R_PX: 1.5, SHARE: 0.55, SHARE_MAX: 0.6, MIN_W_PX: 4, LEN_OF_W: 1.4, EDGE_PX: 0.7, RING_CSS: 0.5, RING_MIN_DEV: 1,
+  PITCH_PX: 130, MIN_R_PX: 1.5, SHARE: 0.85, SHARE_MAX: 0.92, MIN_W_PX: 8.4, LEN_OF_W: 1.4, EDGE_PX: 0.7, RING_CSS: 0.5, RING_MIN_DEV: 1,
   SIZE_MIN: 0.4, ALPHA_KEEP: 0.12, LEAVE_AT: 0.5, LEAVE_BAND: 0.16,
 } as const;
 /** The octave phase where the in-between heads leave (chevKeep): they stand whole until LEAVE_AT - LEAVE_BAND / 2 of the octave and are gone by LEAVE_AT + LEAVE_BAND / 2, so only that

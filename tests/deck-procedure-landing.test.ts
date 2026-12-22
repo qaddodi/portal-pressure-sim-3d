@@ -15,6 +15,16 @@ import { eventGraphOf, EVENT_S } from '../src/ui/charts/evgraph/model.ts';
 import { evRunFor, leaveEvRun, resetEvRun, restoreEvRun, startEvRun, FEED_DT, type FrameSource } from '../src/ui/charts/evgraph/live.ts';
 import { loadSource } from '../src/decks/source.ts';
 
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+// (a real engine frame, from the worker core as the app's own host runs it, with the model's clock set)
+const real = await (async () => {
+  const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+  const out: { type: string }[] = [], core = createCore((m: { type: string }) => { out.push(m); });
+  await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: 'cirr-decomp', reqId: 1 }); await core.handle({ type: 'run', running: true });
+  core.dispose();
+  return out.find((m) => m.type === 'frame') as Record<string, unknown>;
+})();
+
 test('only Back from the slide after lands a procedure slide done; any other way in lands before the procedure', () => {
   assert.equal(landsDone(5, 4), true);
   assert.equal(landsDone(3, 4), false, 'forward');
@@ -58,14 +68,6 @@ test('hp/link.ts lands on the before state, procs-link takes the done landing fr
 
 // ── the live graph ──
 const TIPS = eventGraphOf({ procedure: 'tips', tiles: ['ppg', 'liver'] })!;
-// (a real engine frame, from the worker core as the app's own host runs it, with the model's clock set)
-const real = await (async () => {
-  const { createCore } = await import('../src/engine/hales/host/worker-core.js');
-  const out: { type: string }[] = [], core = createCore((m: { type: string }) => { out.push(m); });
-  await core.handle({ type: 'init' }); await core.handle({ type: 'preset', id: 'cirr-decomp', reqId: 1 }); await core.handle({ type: 'run', running: true });
-  core.dispose();
-  return out.find((m) => m.type === 'frame') as Record<string, unknown>;
-})();
 const frame = (t: number) => ({ ...real, t }) as never;
 function source() {
   const taps = new Set<(f: never) => void>();

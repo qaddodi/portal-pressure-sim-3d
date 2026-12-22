@@ -39,6 +39,10 @@ const sewn = (e: { hostR: number; inside: boolean; sink: boolean; flare: boolean
 
 const trees = Object.entries(CIRCUIT_TREES).flatMap(([lane, list]) => list.map((_, i) => ({ lane, i, id: `${lane}#${i}` })));
 
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
+
 test('every liver branch start, both caudate ends and both ends of every custom shunt have a sunk end (a host to sink in), a branch tip is free unless it ends inside a tube (a sinusoid branch that rejoins its sibling or the lane)', () => {
   assert.equal(trees.length, 24);
   for (const t of trees) {
@@ -136,9 +140,6 @@ import { MAP_DROPPED, sewnEnds, weldedEnds } from '../src/scene/circuit/map-sewn
 import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
 import { findCircuitJunctions } from '../src/scene/circuit/skins.ts';
 import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
-
-// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
-await loadShuntCourses();
 
 test('every collateral, shunt and stent end on the map is sunk and flared, a growing arm\'s whether or not a skin welds it (the tube is what grows, the skin comes in over it at growth 0.9 to 1); only a permanent arm\'s end is taken whole by a skin', () => {
   const w = weldedEnds();

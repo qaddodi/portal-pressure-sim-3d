@@ -9,7 +9,7 @@ import { inkTaper } from '../src/scene/vessels/cel-ink.ts';
 import { setSmoothJoins } from '../src/scene/vessels/join-mode.ts';
 import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
 import { skinKOf } from '../src/scene/vessels/skin/sdf.ts';
-import { SKIN_HOLD_FROM_K, SKIN_HOLD_TO_K } from '../src/scene/vessels/skin/shaders.ts';
+import { SKIN_HOLD_FREE_FROM_K, SKIN_HOLD_FREE_TO_K, SKIN_HOLD_FROM_K, SKIN_HOLD_GROW_TO_K, SKIN_HOLD_TO_K } from '../src/scene/vessels/skin/shaders.ts';
 import type { ArmAxis } from '../src/scene/vessels/skin/skin-object.ts';
 import { skinArmNearestSeg, skinArmTwinSd, skinNormalTwin, type TwinArm } from '../src/scene/vessels/skin/exact-normal.ts';
 import { SKIN_ARM_ABSENT } from '../src/scene/vessels/skin/shaders.ts';
@@ -59,12 +59,12 @@ export interface RasterOpts {
   screenDepth?: boolean;
   /** the figure turned as a hand's orbit turns it (radians) */
   view?: { yaw: number; pitch?: number };
-  /** the hold-out's ramp in shares of the blend width (shipped: SKIN_HOLD_FROM_K to SKIN_HOLD_TO_K); the gate's bite test asks for the rule as it was until 22 Nov, 0.25 to 1 */
+  /** one ramp for every pixel, in shares of the blend width; left out, the shipped one (3 to 6 away from a seam, shaders.ts skinArmHeld). The bite test asks for 0.25 to 1, the rule until 22 Nov */
   ramp?: readonly [number, number];
 }
 /** The skins on a screen `w` x `h` CSS px drawn at pixel ratio `dpr`: the camera the rig frames at that size (turned by `opts.view`), the line the vertex stage builds, the outline the fragment stage judges. */
 export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: number, h: number, dpr: number, opts: RasterOpts = {}): GateStat[] {
-  const { ignoreDepth = false, screenDepth = false, view, ramp = [SKIN_HOLD_FROM_K, SKIN_HOLD_TO_K] } = opts;
+  const { ignoreDepth = false, screenDepth = false, view, ramp } = opts;
   const rig = scene.rig; rig.resize(w, h); rig.update(1000 + w);
   // (the figure turned, as a hand's orbit turns it: the same camera, swung round the target by `view` radians; the inspector's turn is the rig's public way to it, and a few big steps let its ease settle)
   rig.setInspect(true); rig.inspectTo(view?.yaw ?? 0, view?.pitch ?? 0);
@@ -79,6 +79,9 @@ export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: numb
   for (const { node, mesh, axes } of skins) {
     const n = axes.length, mates = axes.map((a) => a.mate ?? -1), kM = skinKOf(mesh.junction.arms);
     const ap = axes.map(fineOf).map((ax) => ax.pts.map((p, i) => px(p, ax.radii[i]!)));
+    // (the shipped ramp eases from the free skin's to the seam's by the pixel's seam weight: set per pixel below, as main sets skinHoldSeam and skinHoldSeamTo)
+    let seamAt = 1, seamTo = SKIN_HOLD_TO_K;
+    const rampAt = (): readonly [number, number] => ramp ?? [SKIN_HOLD_FREE_FROM_K + (SKIN_HOLD_FROM_K - SKIN_HOLD_FREE_FROM_K) * seamAt, SKIN_HOLD_FREE_TO_K + (seamTo - SKIN_HOLD_FREE_TO_K) * seamAt];
     // skinArmPx
     const armPx = (fx: number, fy: number, a: number, fragW: number, kPx: number, inkPx: number, fragP?: readonly number[], sub = 0): number => {
       const P = ap[a]!;
@@ -90,10 +93,10 @@ export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: numb
       if (fragW < 0) return best.d;
       // (the shader's hold-out, skin/shaders.ts skinArmPx: how far the pixel's own place in the figure lies from the arm's capsule, in 3D, in px at the pixel's depth; `screenDepth` is the rule before 22 Nov)
       const gap = screenDepth ? Math.abs(fragW - best.w) / Math.max(wpc(best.w), 1e-9) * dpr - best.r - inkPx : sd3(axes[a]!, fragP!) / Math.max(wpc(fragW), 1e-9) * dpr;
-      return best.d + (smooth(ramp[0] * kPx, ramp[1] * kPx, gap) - sub) * (2 * kPx + Math.max(-best.d, 0));   // (held out of reach: past the arm's own wall, shaders.ts skinSdPx)
+      return best.d + (smooth(rampAt()[0] * kPx, rampAt()[1] * kPx, gap) - sub) * (2 * kPx + Math.max(-best.d, 0));   // (held out of reach: past the arm's own wall, shaders.ts skinSdPx)
     };
     // (the shader's skinArmHeld: the hold-out's share, 0 to 1; the outline takes it relative to the least-held arm, skin/shaders.ts skinSdPx)
-    const armHeld = (a: number, fragW: number, kPx: number, fragP: readonly number[]): number => smooth(ramp[0] * kPx, ramp[1] * kPx, sd3(axes[a]!, fragP, 1) / Math.max(wpc(fragW), 1e-9) * dpr);
+    const armHeld = (a: number, fragW: number, kPx: number, fragP: readonly number[]): number => smooth(rampAt()[0] * kPx, rampAt()[1] * kPx, sd3(axes[a]!, fragP, 1) / Math.max(wpc(fragW), 1e-9) * dpr);
     const sdPx = (fx: number, fy: number, fragW: number, kPx: number, inkPx: number, fragP?: readonly number[], seam?: { pin: number }): number => {
       const sub = fragW >= 0 && !screenDepth ? Math.min(...axes.map((_, i) => armHeld(i, fragW, kPx, fragP!))) : 0;
       const d = axes.map((_, i) => armPx(fx, fy, i, fragW, kPx, inkPx, fragP, sub));
@@ -133,7 +136,8 @@ export function rasterSkins(scene: CelScene, skins: readonly GateSkin[], w: numb
         // (the pixel's place in the figure: the vertices' lumen positions, interpolated perspective-correct, as the varying vPos is)
         const fragP = [0, 1, 2].map((k) => (l0 * mesh.position[a * 3 + k]! / sw[a]! + l1 * mesh.position[b * 3 + k]! / sw[b]! + l2 * mesh.position[c * 3 + k]! / sw[c]!) * fragW);
         const wOf = (v: number, i: number): number => (i < 4 ? mesh.weight[4 * v + i]! : mesh.weight2[2 * v + i - 4]!);
-        let seamW = 0; for (let i = 0; i < n; i++) seamW = Math.max(seamW, (l0 * wOf(a, i) / sw[a]! + l1 * wOf(b, i) / sw[b]! + l2 * wOf(c, i) / sw[c]!) * fragW);
+        let seamW = 0, top = 0; for (let i = 0; i < n; i++) { const wi = (l0 * wOf(a, i) / sw[a]! + l1 * wOf(b, i) / sw[b]! + l2 * wOf(c, i) / sw[c]!) * fragW; if (wi > seamW) { seamW = wi; top = i; } }
+        seamAt = smooth(0.75, 0.97, seamW); seamTo = mesh.junction.arms[top]!.grow ? SKIN_HOLD_GROW_TO_K : SKIN_HOLD_TO_K;
         const seam = { pin: smooth(0.97, 1, seamW) };
         const sd = sdPx(fx, fy, ignoreDepth ? -1 : fragW, kPx, inkDev, fragP, seam);
         st.pixels++;

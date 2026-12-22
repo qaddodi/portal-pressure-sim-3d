@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, PIECE, PROTOCOL,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, noticeOf, PIECE, PROTOCOL,
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
 import { withoutAddresses } from '../scripts/library-addresses.mjs';
@@ -80,4 +80,12 @@ test('the connection library is bundled without the address in its error text, w
   assert.ok(strayAddresses(code).length > 0, 'the library no longer carries one: drop scripts/library-addresses.mjs');
   assert.deepEqual(strayAddresses(out ?? ''), []);
   assert.equal(withoutAddresses(code, '/app/src/own.ts'), null, 'an address in the app\'s own words is never hidden: it must stop the build');
+});
+
+test('the phone never waits under "connecting" for good: a talk that ended, or a computer not reached, is said', () => {
+  assert.equal(noticeOf(true, 'on', false, true), 'ended');
+  assert.equal(noticeOf(true, 'failed', false, false), 'failed');
+  assert.equal(noticeOf(true, 'connecting', false, false), 'connecting');
+  assert.equal(noticeOf(true, 'failed', true, false), null, 'a talk already on the phone stays on it');
+  assert.equal(noticeOf(false, 'connecting', false, false), 'code');
 });

@@ -39,7 +39,10 @@ function splitLines(sp: FrameSplit, ambientFps: number | undefined): string[] {
     if (k.n === 0) return `  ${name}: none in this window`;
     const work = `${k.n} frames, work median ${f1(k.p50)} ms, p95 ${f1(k.p95)} ms, worst ${f1(k.max)} ms`;
     const rate = k.fps == null ? 'too few in a row to give a rate' : `${f1(k.fps)} fps (frame to frame median ${f1(k.gapP50)} ms, p95 ${f1(k.gapP95)} ms over ${k.gaps} gaps)`;
-    return `  ${name}: ${work} · ${rate}${note}`;
+    const paused = k.paused ? `; ${k.paused} more came after a pause the clock chose, not counted` : '';
+    const { figure: f, cards: c } = k.after;
+    const after = f.n && c.n ? `; the gap after a figure frame ${f1(f.p50)} ms (${f.n}), after a cards-only frame ${f1(c.p50)} ms (${c.n})` : '';
+    return `  ${name}: ${work} · ${rate}${paused}${after}${note}`;
   };
   return [row('moving frames (a hold or a change asked, the display\'s rate)', sp.moving, ''),
     row('idle frames (only flow marks, cells or ripple asked, paced by the clock)', sp.idle, ambientFps ? `, set to ${Math.round(ambientFps)} a second` : '')];

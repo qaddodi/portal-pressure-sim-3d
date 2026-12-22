@@ -7,12 +7,12 @@ Owner's audit, finding H1 (20 Dec 2026): the only gate was the local pre-push ho
 `.github/workflows/gate.yml` runs on every non-notes push to `claude/project-thread-ge1swr` (and by hand: Actions > Gate > Run workflow), as `scripts/ci-gate.mjs` in three steps:
 
 1. `plan` picks the commit and the base once: the newest earlier commit with a complete green `gate/quality` status, else the commit the push replaced, else the parent;
-2. four runners each run `node scripts/pre-push.mjs --shard i/4 --base <it> --core --json <file>`: the typecheck and the lint (runner 1), and a share of the tests that import what changed, the area sweeps, every fast tree-wide test and the four core walks always;
-3. `verdict` joins the four results and writes the one status `gate/quality` and the run's summary page.
+2. eight runners each run `node scripts/pre-push.mjs --shard i/8 --base <it> --core --json <file>`: the typecheck and the lint (runner 1), and a share of the tests that import what changed, the area sweeps, every fast tree-wide test and the four core walks always;
+3. `verdict` joins the eight results and writes the one status `gate/quality` and the run's summary page.
 
 Every runner works out the same list from the same commit and takes its own share (`scripts/gate-shard.mjs`, balanced by `tests/shard-seconds.json`, which never chooses what runs). The verdict is red if a runner did not report, planned a different list, or the shares do not add up to the list. A file in `tests/serial-lane.json` still runs alone, after the other files on its runner. Standard runners are free and unlimited on a public repository.
 
-The chart numbers and baked files are restored from the Actions caches (the Bake workflow's `enginebakes-`). The tests that read them run only when that data is current.
+The chart numbers and baked files are restored from the Actions caches (the Bake workflow's `enginebakes-`). The tests that read them run only when that data is current. On a runner the tests that read every talk's chain results (`tests/chain-results.ts`) wait too (`chartRoots`, `scripts/gate-shard.mjs`): run live they time out.
 
 ## Three outcomes, never a silent PARTIAL
 
@@ -24,7 +24,7 @@ The chart numbers and baked files are restored from the Actions caches (the Bake
 
 The Bake workflow starts the gate again when it saves new chart numbers, so an amber commit turns green (or red) by itself. The run's summary and an `::warning::` annotation say PARTIAL in words.
 The gate ends itself: at most 90 minutes (`CAP_SECONDS`, `scripts/gate-result.mjs`; the workflow's own limit is 105; 22 Dec: about 900 test files named a changed file and 50 minutes ended at 746 of them), and once it is late it starts only tests the change touched or names (`lateFrom`, `scripts/gate-lib.mjs`). The long run is for the first push after a red streak, when the diff against the last green is large (21 Dec: 634 files, no run could end in 25 minutes, so none could turn green).
-A runner also runs what a local push leaves out for time: the slow tree-wide tests in `tests/global-slow.json` (the shader compile among them), files over 45 s, slow sweeps, everything past the time budget, and always the printed notes' chart and name tests (`alwaysOnServer`, `scripts/gate-shard.mjs`).
+A runner also runs what a local push leaves out for time: the slow tree-wide tests in `tests/global-slow.json` (the shader compile among them), files over 45 s, slow sweeps, everything past the time budget, and always the printed notes' chart and name tests (`alwaysOnServer`, `scripts/gate-shard.mjs`). A file over `GIANT_SECONDS` on a runner runs only when the change touches it.
 Left out by design (named in the summary, not PARTIAL): tests that reach the change deeper than the depth budget. Running those too would be the whole suite, which stays by hand.
 
 ## Main
