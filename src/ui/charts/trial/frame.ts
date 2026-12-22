@@ -5,7 +5,7 @@ import { look } from '../looks.ts';
 import { paperSize } from '../paper-ink.ts';
 import { paperOnce } from '../../text/tokens.ts';
 import type { Frame, Shape } from '../scene.ts';
-import { trialLayout, pressureLayout, trialWords, TONE } from './model.ts';
+import { trialLayout, pressureLayout, trialWords } from './model.ts';
 import { trialPaperLayout, paperWords } from './paper.ts';
 import { pairLayout, pairWords, type PairOpts } from './pair.ts';
 import { type TrialLayout, type Fit, type Trial, type TrialOpts, type TrialPressure } from './model.ts';
@@ -47,4 +47,3 @@ function frameOf(L: TrialLayout, c: ChartCtx, label: string): Frame {
   return { w: W, h: L.H, shapes, label };
 }
 
-export { TONE };

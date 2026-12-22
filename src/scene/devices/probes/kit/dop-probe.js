@@ -37,10 +37,6 @@ export const PROBE = { ANGLE: 50, GAP: 80, SCALE: 1.35, LEN: 84, HALF: 17.5, EDG
 
 const gateAt = (r) => Math.max(4, 0.5 * Math.max(0, r));
 const gateHalf = (r) => Math.min(10, Math.max(5, 0.5 * r));
-/** The sample volume for a lumen of radius r (px on screen): two bars across the line of sight, each `at` px from the gate along
- *  it: the gate is half the vessel's width long, in its middle, as the Polish Ultrasound Society's standard sets it (Lechowicz and
- *  Elwertowski, J Ultrason 2015, p. 214), and the monitor's SV names it (doppler.js svMm); `half` px either side of it. */
-export const gateDims = (r) => ({ at: gateAt(r), half: gateHalf(r) });
 
 const rad = (d) => (d * Math.PI) / 180;
 const NO_LIST = [];   // (what an option left out stands for: read, never written)
@@ -68,10 +64,6 @@ function bodyBoxInto(out, g, ang, D, k) {
   out.x0 = Math.min(x0, x1, x2, x3); out.y0 = Math.min(y0, y1, y2, y3); out.x1 = Math.max(x0, x1, x2, x3); out.y1 = Math.max(y0, y1, y2, y3);
   return out;
 }
-/** The probe's body box (stage px) with its face D px from the gate g, along the direction ang (degrees), at size k. */
-export function bodyBox(g, ang, D, k = 1) {
-  return bodyBoxInto({ x0: 0, y0: 0, x1: 0, y1: 0 }, g, ang, D, k);
-}
 
 /** Nearer distances (gate wall to face, px) the probe may come in to when neither side is clear at PROBE.GAP. */
 const REACH = [58, 38, 28];
@@ -88,38 +80,12 @@ function beamInto(L, g, ang, D, r, pad) {
     addBox(L, x - pad, y - pad, x + pad, y + pad);
   }
 }
-/** Appends to L the boxes over the faded ultrasound wedge (stage px), as probeShapes draws it. */
-function wedgeInto(L, g, ang, D, r, pad) {
-  const c = Math.cos(rad(ang)), s = Math.sin(rad(ang)), far = -(Math.max(0, r) + 10), tn = Math.tan(rad(PROBE.BEAM_DEG)), u0 = far + 0.1 * (D - far);
-  const n = Math.max(1, Math.ceil((D - u0) / 8));
-  for (let i = 0; i <= n; i++) {
-    const u = u0 + ((D - u0) * i) / n, x = g[0] + u * c, y = g[1] + u * s, h = tn * (D - u) + pad + (D - u0) / n / 2;   // (half a step more, so the boxes meet along the axis)
-    addBox(L, x - h, y - h, x + h, y + h);
-  }
-}
 /** Appends to L the boxes over the gate bars and along the flow axis through the gate (stage px), as probeShapes draws it. */
 function gateInto(L, g, ang, phi, r, pad) {
   const Ln = Math.min(36, Math.max(16, 1.7 * r)), a = rad(ang + phi), c = Math.cos(a), s = Math.sin(a), at = gateAt(r), half = gateHalf(r), q = Math.hypot(at, half) + pad;
   addBox(L, g[0] - q, g[1] - q, g[0] + q, g[1] + q);   // (the two bars)
   for (let u = -Ln; u <= Ln + 0.01; u += 8) addBox(L, g[0] + u * c - pad, g[1] + u * s - pad, g[0] + u * c + pad, g[1] + u * s + pad);
 }
-
-// The boxes the stage and the labels keep off, handed out as the module's own: lists of boxes made once (BOX_CAP of each; a probe is never
-// near that many, a box every 8 px of its line of sight), written over by the next call of the same function. The stage keeps what it gets
-// only to its next call of the three together, which writes them all over and takes them again (dprobePaint's dpr.marks); a caller that
-// keeps one longer copies it. Not for a search: probePose works in its own.
-const BOX_CAP = 512;
-const makeBoxes = () => { const a = []; for (let i = 0; i < BOX_CAP; i++) a.push({ x0: 0, y0: 0, x1: 0, y1: 0 }); return a; };
-const BEAM_POOL = makeBoxes(), WEDGE_POOL = makeBoxes(), GATE_POOL = makeBoxes();
-const BEAM_OUT = [], WEDGE_OUT = [], GATE_OUT = [], MARKS = makeList();
-function handOut(L, pool, out) {
-  const n = Math.min(L.n, BOX_CAP);
-  for (let i = 0; i < n; i++) { const b = pool[i]; b.x0 = L.x0[i]; b.y0 = L.y0[i]; b.x1 = L.x1[i]; b.y1 = L.y1[i]; out[i] = b; }
-  out.length = n;
-  return out;
-}
-
-
 
 /** How busy the figure is under a pose (Mohammad, 20 Oct: "in an area that's less busy, where not a lot of drawings"): busy holds
  *  points along the vessels and the organs' outlines drawn, [x, y, radius, weight (1: a vessel)] in stage px; each one under the
@@ -363,10 +329,6 @@ export function probePoseInto(out, o) {
   search(o, o.k === undefined ? 1 : o.k, o.keep === undefined ? 0 : o.keep, out);
   return out;
 }
-/** probePoseInto, into a new pose. */
-function probePose(o) {
-  return probePoseInto(makePose(), o);
-}
 
 /** The sizes the probe may shrink to (its body, its distance from the vessel and its head), largest first: Mohammad's pick, 20 Oct,
  *  "Smaller there": in a crowded zoomed-out view only, it shrinks until it fits clear; everywhere it fits it stays full size. */
@@ -402,10 +364,6 @@ export function fitPoseInto(out, o) {
   }
   copyPose(out, best);
   return out;
-}
-/** fitPoseInto, into a new pose. */
-export function fitPose(o) {
-  return fitPoseInto(makePose(), o);
 }
 
 /** Whether moving the probe from pose a to pose b ({ ang, d }: its direction from the gate, degrees, and its face's distance from
@@ -533,9 +491,5 @@ export function probeFade(oP) {
   return 1 - smooth01((oP - 0.2) / 0.6);
 }
 
-// (The gate bars are drawn last, on top of the line of sight and the flow axis: Mohammad, 20 Oct.)
-// The probe's head: a convex face (a dark transducer band across the front, whatever the look, as a real probe's), a neck and a handle with a light in the glow's colour. Every mark is white-lined on a black
-// rim, so it reads on every vessel colour and theme.
-const BODY = 'M2 -11 Q-3 0 2 11 L10 11 L18 6 L42 6 Q48 6 48 0 Q48 -6 42 -6 L18 -6 L10 -11 Z';
 // (A model only, since 1 Nov 2026: plain elements carrying the shapes' numbers and their look from app.css, drawn on the labels' GPU layer
 // (label-gl.js drawProbe) and never painted by the page; no SVG. In the order the marks are drawn: wedge, line of sight, axis, bars, head.)

@@ -60,7 +60,6 @@ export class Tamponade {
   private readonly markRings = [makeRings(MARK_N), makeRings(MARK_N)] as const;
   private pullBuilt = false;
   private dirty = true;
-  private readonly v = new Vector3();
   /** the tube's line once whole (kept), and the line the next draw lays the tube on */
   private line: TubeLine | null = null;
   private drawLine: TubeLine | null = null;

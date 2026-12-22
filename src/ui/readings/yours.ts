@@ -2,7 +2,7 @@
 // told the whole list (the worker's `yours` message registers exactly those as presets) before one is loaded.
 import { engine } from '../../engine/index.ts';
 import { yoursRecord } from '../../engine/hales/portal/yours.js';
-import { readYours, saveYours, removeYours } from './kit/yours-store.js';
+import { readYours, saveYours } from './kit/yours-store.js';
 
 interface Rec { id: string; label: string }
 /** One step of a patient made from readings (engine yours.js: cleanSteps): volume kept or given up, or settings set whole by dotted path. */
@@ -50,4 +50,3 @@ export async function adoptShared(y: { f: string; p: Record<string, number>; ste
   await syncYours(all);
   return rec.id;
 }
-const forgetYours = (id: string): Promise<void> => syncYours(removeYours(id) as unknown[]);

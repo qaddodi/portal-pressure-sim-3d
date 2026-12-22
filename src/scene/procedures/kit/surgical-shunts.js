@@ -39,6 +39,4 @@ export const SURGICAL = [
     done: 'Meso-Rex bypass placed: superior mesenteric vein → left portal vein.' },
 ];
 export const SURGICAL_BY_ID = Object.fromEntries(SURGICAL.map((s) => [s.id, s]));
-/** The name a shunt goes by in the timeline and the palette. */
-export const shuntName = (s) => s.short || s.label;
 

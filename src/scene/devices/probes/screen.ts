@@ -94,8 +94,3 @@ export function toScreen(B: Basis, x: number, y: number, out: Pt): Pt {
   out.x = B.a * x + B.b * y; out.y = B.c * x + B.d * y; return out;
 }
 
-/** Whether two boxes overlap. */
-export const overlaps = (a: Box, b: Box): boolean => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
-
-/** A box grown by m on every side, into `out`. */
-export const growBox = (b: Box, m: number, out: Box): Box => { out.x0 = b.x0 - m; out.y0 = b.y0 - m; out.x1 = b.x1 + m; out.y1 = b.y1 + m; return out; };

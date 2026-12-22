@@ -3,7 +3,6 @@
 // right, so a phone held sideways has its play bar end at the card (app-09-tests.css). The stylesheet also asks `:has(#dock.side)` of .app; the card is not inside .app here, so .app wears
 // `dock-side` for that (dock-side.generated.css, made from those rules by the retired copy script).
 import { useTests } from '../store.ts';
-import { useShell } from '../../shell/store.ts';
 import { useTestsRoom } from '../room.ts';
 import type { PaneId } from '../panes.ts';
 import { useTalkOn } from '../../../state/deck.ts';

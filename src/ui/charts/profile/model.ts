@@ -110,7 +110,6 @@ export function pillReadings(fp: Fp | null | undefined): { k: string; name: stri
   return shown.map(([k, name]) => (nm(k) ? { k, name, v: NOT_MEASURABLE, rate: 'none' as Rate } : { k, name, v: gapText(of(k)), rate: spanRate(k, name, of(k), hv) }));
 }
 export const whole0 = (v: number) => { const r = Math.round(v); return r > V_MAX ? V_MAX : r > 0 ? r : 0; };
-export const toneOf = (r: Rate) => (r === 'hi' ? 2 : r === 'mid' ? 1 : 0);
 
 /** A profile of eight pressures made by hand (a specimen, a test). */
 export const profOf = (v: readonly number[], hvpg: number, ppg: number, eus = 0): Prof => ({ v: [...v], hvpg, eus, ppg });

@@ -4,7 +4,7 @@
 import { MICRO_FS, MICRO_INK_FS, MICRO_INK_VS, MICRO_VS } from '../scene/micro3d/cel3d.ts';
 import type { Object3D } from 'three';
 import { autoPrograms } from './gl-auto.ts';
-import { type Program, assemble, collectMaterials, lateMaterialProgram, rawProgram, templateConstants } from './gl-programs.ts';
+import { type Program, collectMaterials, lateMaterialProgram, rawProgram, templateConstants } from './gl-programs.ts';
 import { INK_FS, INK_VS, TOON_FS, TOON_VS } from '../scene/materials/shaders.ts';
 import { VESSEL_FS, VESSEL_VS } from '../scene/vessels/shaders.ts';
 import { SKIN_FS, SKIN_VS } from '../scene/vessels/skin/shaders.ts';
@@ -26,8 +26,6 @@ import { LOBULE_FIELD_FS, LOBULE_FIELD_VS } from '../scene/lobule/field.ts';
 import { AA_FS, AA_VS, COPY_FS, COMPOSITE_FS } from '../scene/post-aa.ts';
 import { DOF_COPY_FS, DOF_GATHER_FS, DOF_MIX_FS, DOF_VS } from '../scene/post-dof.ts';
 import { highpSamplers } from '../ui/tests/highp-samplers.js';
-import { createShared } from '../scene/materials/cel.ts';
-import { BufferGeometry } from 'three';
 
 /** Where the app's GLSL lived when this list was made (a path under src/), and how its programs reach the check. CLOSED: do not add to it, a new shader file is found by gl-auto.ts. */
 export const GL_FILES: Record<string, string> = {

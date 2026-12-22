@@ -452,7 +452,7 @@ const VARICES_DATA: CopiedDeck = {
    "title": "After a bleed, an NSBB with band ligation prevents rebleeding",
    "line": "Now a patient with decompensated cirrhosis who has bled: the first-line treatment is an NSBB with band ligation, repeated until the varices are gone. "
      + "A TIPS has two indications: a rebleed despite both (rescue), or a high-risk bleed at presentation, when a preemptive TIPS within "
-     + "{fact:tips.window.max}, ideally 24, is advised (Baveno VIII 4.8, 5.31).",
+     + "{fact:tips.window.max}, ideally 24, is advised (Baveno VIII 4.8, 4.13, 5.31).",
    "notes": "Preventing rebleeding after a variceal bleed is secondary prophylaxis. Carvedilol is preferred over other NSBBs, whether or not one was taken before " +
    "the bleed. If only one of the two treatments, the NSBB or banding, is tolerated, that one is continued alone. A rebleed despite both is an indication " +
    "for a TIPS. When a high-risk " +

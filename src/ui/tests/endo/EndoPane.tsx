@@ -42,6 +42,8 @@ import { Seg } from '../../surface/Seg.tsx';
 const still = reduced;
 /** own pace: the Esophagus | Stomach dive (endo.css --d-fly), longer than a word swap because two different pictures hand over. */
 export const FLY_MS = 640;
+/** How far a slide card's picture reaches into the word rows above and below it, px (--sp-2, endo.css). */
+const BLEED = 8;
 
 // fill: a slide's card (owner, 28 Nov): the picture fills the card, with the grade and the red wale marks as two words in its top corners and nothing else.
 // bare: the lens on the figure (ui/scope/ScopeLens.tsx): the round picture alone. Otherwise the Tests pane's screen, figures and action (EndoPane lays the head over them).
@@ -152,13 +154,15 @@ function ScopeBody({ square, opt, slide, fill = false, ghost = false, bare = sli
     // the picture"); the slide's card is this markup. The host's box is .pz-inst; everything inside is endo.css.
     const left = grade('endo-corner endo-corner-l');
     const right = red('endo-corner endo-corner-r');
+    // (no head line's room to reach into when the words stand beside; endo.css takes the extra back as margin)
+    const disc = beside ? square : square + 2 * BLEED;
     return (
       <div className={host.view} data-pane="endoscopy" data-fill="">
         <div className={'endo' + (ghost ? ' endo-ghost' : '')} data-fill="" data-beside={beside || undefined}>
           {beside ? null : <div className="endo-fhead">{left}{right}</div>}
           <div className="endo-stage" {...fadeAttrs(has)}>
             {beside ? left : null}
-            <div className="endo-disc" style={{ width: square, height: square }}><Cv at={cv.ref}>{chart}</Cv></div>
+            <div className="endo-disc" style={{ width: disc, height: disc }}><Cv at={cv.ref}>{chart}</Cv></div>
             {beside ? right : null}
           </div>
           <div className="endo-ffoot">
