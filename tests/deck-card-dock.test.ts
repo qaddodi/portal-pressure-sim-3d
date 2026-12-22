@@ -134,7 +134,7 @@ test('words on top: the lens key and the pill are centred as one, the key keeps 
     assert.equal(keyRoom(vp), keyRoom(off), 'as much room for the key as at the foot');
     assert.equal(headShift(off, 120), 0);
   }
-  assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.dk-card\[data-card="teach"\] \.pz-h \{ text-align: center;/);
+  assert.match(readFileSync('src/ui/deck-ui.css', 'utf8'), /\.dk-card\[data-card="teach"\] \.pz-h \{ text-align: center; \}/);
 });
 
 test('a card at the foot follows the finger down to its edge and back', () => {
