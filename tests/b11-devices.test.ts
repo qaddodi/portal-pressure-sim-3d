@@ -17,6 +17,7 @@ import { fibroPlace, waveSpeed, FibroProbe } from '../src/scene/devices/probes/f
 import { scopeWay, workD, EndoScope, SCOPE_SPEED } from '../src/scene/devices/probes/scope.ts';
 import { ProbeLayer } from '../src/scene/devices/probes/layer.ts';
 import { useProbes } from '../src/scene/devices/probes/state.ts';
+import { movingEases } from '../src/clock/ease.ts';
 import { bindTests } from '../src/scene/devices/probes/bind-tests.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
@@ -281,6 +282,19 @@ test('the FibroScan probe on a screen: it turns off a card it can clear, stays d
   const drawn = f2.group.children.filter((g) => g.visible).length;
   assert.ok(drawn >= 5, `the body, its tip, its screen, its cable and the beam are all drawn (${drawn})`);
   f.dispose(); f2.dispose();
+});
+
+test('a standing FibroScan probe starts no ease for its ripples: an ease is a hold, and the whole figure was redrawn 60 times a second under it (his stiffness talk, 22 Dec)', () => {
+  const f = new FibroProbe(createShared());
+  const box = () => new Box3(new Vector3(-1, -0.5, -0.2), new Vector3(1, 0.5, 0.2));
+  const env = stageEnv([], 1.5, true);
+  let now = 0;
+  for (let t = 0; t < 4000; t += 33) { now += 33; f.update(33, now, true, 'liver', box, 12, env); }
+  assert.equal(f.loopOnly, true);
+  const eased = new Set<string>();
+  for (let t = 0; t < 3000; t += 33) { now += 33; f.update(33, now, true, 'liver', box, 12, env); for (const tag of movingEases()) eased.add(tag); }
+  assert.ok(!eased.has('device-presence'), 'a ripple born or gone eases nothing');
+  f.dispose();
 });
 
 test('the Doppler probe on a screen keeps its body out from under the cards it can clear', () => {
