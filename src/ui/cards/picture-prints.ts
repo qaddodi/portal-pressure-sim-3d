@@ -45,8 +45,16 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
   },
   // The bedside monitor prints each vital it shows; with rail 'hb' its Hb plot prints where the hemoglobin settles too (owner, 4 Dec 2026, pick 1a: docs/approved/vitals-hb.md).
   vitals: { prints: (t) => [...arr(t.show), ...(t.rail === 'hb' && t.hold !== true ? ['hbTo'] : [])], namesItself: false },
-  // A curve's key row and x-axis name are its title's words ("{lines} by {axis}", tool-title.ts); the varix and wall-stress chart calls out the HVPG and the varix at the case's marker.
-  curve: { prints: (t) => (caseCallouts(t).length ? ['hvpg', ...(arr(t.lines).includes('varix') ? ['varix'] : [])] : []), namesItself: true },
+  // A curve's key row and x-axis name are its title's words ("{lines} by {axis}", tool-title.ts); the varix and wall-stress chart calls out the HVPG and the varix at the case's marker,
+  // and a one-line chart prints the case's reading large with where it is read (22 Dec, look A; curve/solo.ts).
+  curve: {
+    prints: (t) => {
+      // (`ring: false` draws no case on the chart, so the header keeps its readings)
+      if (arr(t.lines).length === 1 && !t.against && t.ring !== false) return [...arr(t.lines), ...(typeof t.x === 'string' ? [t.x] : [])];
+      return caseCallouts(t).length ? ['hvpg', ...(arr(t.lines).includes('varix') ? ['varix'] : [])] : [];
+    },
+    namesItself: true,
+  },
   course: { prints: NONE, namesItself: false },
   // A landmark-trial card with the HVPG scale prints the fall beside its bar ("−23%").
   trial: { prints: (t) => (t.pressure ? ['hvpgFall'] : []), namesItself: false },

@@ -40,14 +40,15 @@ test('every piece of every split vein selects the vein, and its sliders and sten
   assert.ok(walked >= 18, `walked ${walked}`);
 });
 
-test('"Stent open" on a piece deletes the vein\'s key', () => {
-  const sel = normalizeSel({ type: 'edge', id: 'PV_TRUNK_1' })!;
-  const card = cardFor(sel) as J;
-  const stent = (card.verbs as J[]).find((v) => v.id === 'stent');
-  if (!stent) return;   // (shown only where the card has one)
-  let out: J = null;
-  stent.run({ update: (fn: J) => { out = fn({ thrombus: { PV_TRUNK: 0.66 }, stenosis: { PV_TRUNK: 0.4 } }); } });
-  assert.deepEqual(out, { thrombus: {}, stenosis: {} });
+test('"Stent open" (the hepatic artery and its branches: no vein carries the verb now) deletes that vessel\'s narrowing and clot, and no other', () => {
+  for (const id of ['A_HEP', 'A_HR', 'A_HL']) {
+    const card = cardFor(normalizeSel({ type: 'edge', id })!) as J;
+    const stent = (card.verbs as J[]).find((v) => v.id === 'stent');
+    assert.ok(stent, `${id}: the card offers it`);
+    let out: J = null;
+    stent!.run({ update: (fn: J) => { out = fn({ thrombus: { [id]: 0.66, PV_TRUNK: 0.5 }, stenosis: { [id]: 0.4 } }); } });
+    assert.deepEqual(out, { thrombus: { PV_TRUNK: 0.5 }, stenosis: {} }, id);
+  }
 });
 
 test('migration: params saved with a piece key load under the vein (the larger value when both are there)', () => {

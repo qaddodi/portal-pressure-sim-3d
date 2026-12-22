@@ -56,6 +56,9 @@ test('no junction skin has a hole at any turn of the figure: the hold-out drops 
   } finally { g.done(); }
 });
 
+/** The azygos weld's share of held pixels on each screen, read off the run below. */
+const azygosWeld: { screen: string; held: number }[] = [];
+
 test('every junction skin is a vessel at every screen: its lumen is there (no skin is line from edge to edge) and the depth rule drops none of it', () => {
   const g = gateSkins();
   try {
@@ -69,10 +72,16 @@ test('every junction skin is a vessel at every screen: its lumen is there (no sk
         rows.push(`${s.name} ${k.node}: lumen ${(100 * lumen).toFixed(0)} %, dropped ${(100 * dropped).toFixed(0)} % of ${k.pixels}`);
         assert.ok(lumen >= LUMEN_MIN, `${s.name} ${k.node}: only ${(100 * lumen).toFixed(0)} % of its pixels are lumen (the joint is drawn as line)`);
         assert.ok(dropped <= DROPPED_MAX, `${s.name} ${k.node}: ${(100 * dropped).toFixed(0)} % of its pixels dropped past the line's band`);
-        // THE AZYGOS WELD (Mohammad, 21 Nov: "Azygos weld into SVC sucks"): the arch dived 45 degrees in depth onto the superior cava, so the depth rule held 9 % of the joint's pixels away from where the shape puts its outline (ragged ink in the lumen). It now comes down on one gentle slope: 1 to 2 %.
-        if (k.node === 'SVC_E+SVC') assert.ok(k.held / k.pixels <= HELD_MAX, `${s.name} ${k.node}: the depth rule moves the outline of ${(100 * k.held / k.pixels).toFixed(1)} % of the weld's pixels by more than a pixel`);
+        if (k.node === 'SVC') azygosWeld.push({ screen: s.name, held: k.held / k.pixels });
       }
     }
     assert.ok(rows.length >= 30, `${rows.length} skin x screen cases judged`);
   } finally { g.done(); }
+});
+
+// THE AZYGOS WELD (Mohammad, 21 Nov: "Azygos weld into SVC sucks"): the arch dived 45 degrees in depth onto the superior cava, so the depth rule held 9 % of the joint's pixels away from where the shape puts
+// its outline (ragged ink in the lumen); on one gentle slope it held 1 to 2 %. The skin that holds the azygos is `SVC` since 25 Nov (no more `SVC_E+SVC`): asked for by the old name, this checked nothing.
+test('the azygos weld into the superior cava keeps its outline where its shape puts it', () => {
+  assert.equal(azygosWeld.length, SCREENS.length, 'the weld was judged on every screen (the run above reached it)');
+  for (const w of azygosWeld) assert.ok(w.held <= HELD_MAX, `${w.screen}: the depth rule moves the outline of ${(100 * w.held).toFixed(1)} % of the azygos weld's pixels by more than a pixel`);
 });

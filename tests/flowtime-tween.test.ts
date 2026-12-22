@@ -20,8 +20,9 @@ test('where the first values stand is worked out once per chart and size, and ev
   assert.equal(startPlan(G, ser, L, 1), startPlan(flowGeo(ser, 'days', keys, 1, 400, 144, f), ser, L, 1), 'the same plan for the same chart and size');
   assert.notEqual(startPlan(G, ser, L, 1), startPlan(flowGeo(ser, 'days', keys, 1, 360, 144, f), ser, L, 1), 'another size, another plan');
   const spec = { ser, clock: 'days' as const, keys, rx: ['carvedilol'], room: 0, cap: 144, refs: [] };
-  const firsts = (m: number) => flowTimeFrame(spec, m, c).frame.shapes.filter((s) => s.k === 'circle').map((s) => JSON.stringify(s)).slice(0, 2);
+  const firsts = (m: number) => flowTimeFrame(spec, m, c).frame.shapes.filter((s) => s.k === 'text' && s.size === 1.2 * f).map((s) => JSON.stringify(s));
   const at0 = firsts(ser.ax.from);
+  assert.equal(at0.length, 2);
   for (let k = 1; k <= 10; k++) assert.deepEqual(firsts(ser.ax.from + (ser.ax.end - ser.ax.from) * k / 10), at0);
 });
 

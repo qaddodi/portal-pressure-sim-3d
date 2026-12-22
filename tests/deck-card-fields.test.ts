@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
-import { copiedOf } from '../src/decks/hp/deck.ts';
+import { copiedOf, slideOf } from '../src/decks/hp/deck.ts';
 import { FIELD_HOME, SLIDE_PROP } from '../src/decks/hp/fields.ts';
 import { CARD_LANDED, readiness } from '../src/decks/hp/hooks.ts';
 import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
@@ -148,6 +148,9 @@ test('the words under the line: guidelines side by side, source, caution and cau
 test('a source given as a list prints as one line', async () => {
   const lists = everySlide().filter(({ c }) => Array.isArray(c.cite));
   for (const { s, c } of lists) assert.equal(s.cite, (c.cite as unknown as string[]).join(' · '));
+  // (no slide gives a list today, so the loop above checks nothing by itself: the same builder is also given one)
+  const { id, c } = everySlide().find((e) => typeof e.c.cite === 'string')!;
+  assert.equal(slideOf(id, { ...c, cite: ['First source', 'Second source'] } as unknown as CopiedSlide, 0, undefined).cite, 'First source · Second source');
 });
 
 test('the line\'s one pill: a line with no braced value pills its first value with a unit; `pill: false` and a braced value leave none', () => {

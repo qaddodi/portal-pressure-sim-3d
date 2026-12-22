@@ -247,7 +247,10 @@ test('the Presenter view works (1 Dec 2026, "presenter view is just broken"): it
   const win = rd('src/ui/deck/presenter-window.ts');
   assert.doesNotMatch(win, /getElementById\('boot'\)\?\.remove\(\)/, 'the cover is never taken off by hand (that left #root inert: the buttons did nothing)');
   assert.match(win, /ppsBootLift\?\.\(\)/);
-  for (const m of win.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) assert.ok(Number(m[1]) >= 12, `no text under the 12 px floor (type.md): ${m[0]}`);
+  // (the window's sizes are clamps, `font-size: clamp(14px, ...)` or inside `font:`, so the floor is the first px of each declaration; a plain `font-size: Npx` pattern matched none of them)
+  const fonts = [...win.matchAll(/(?<![-\w])font(?:-size)?:\s*([^;}]+)/g)].map((m) => m[1]!.trim()).filter((v) => v !== 'inherit');
+  assert.ok(fonts.length >= 8, `the window's type is found (${fonts.length})`);
+  for (const v of fonts) assert.ok(Number(/(\d+(?:\.\d+)?)px/.exec(v)?.[1]) >= 12, `no text under the 12 px floor (type.md): ${v}`);
   assert.doesNotMatch(win, /letter-spacing:\s*\.08em/, 'caps use the one caps tracking, --caps-ls');
   const { forwards } = await import('../src/ui/deck/presenter-window.ts');
   const k = (key: string, code = '') => forwards({ key, code, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false });
