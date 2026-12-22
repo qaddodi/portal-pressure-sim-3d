@@ -105,8 +105,7 @@
 
 /* ── A slide's data card (ScopeView fill, docs/approved/scope-card.md): three fixed rows on every scope slide, so the card is one size: the grade (left) and the red signs (right),
    the whole round picture centred, then the position line or, on a slide with readings, the three pressures. Where the card is wide enough (layout/card-size.ts scopeFit) the two
-   words stand beside the disc and the head line goes. The disc is the screen's size (scopeSide), written on it. ── */
-/* (a dark screen, as the Tests card's; docs/approved/scope-card.md, his pick C of 22 Dec) */
+   words stand beside the disc and the head line goes. A dark screen, the disc a screen-sized square (scopeSide; scope-card.md). ── */
 .endo[data-fill] { flex: none; gap: 0; padding: calc(var(--sp-1) * 1.5) 0; border-radius: var(--r-inner); background: var(--scope-bg); overflow: hidden; }
 .endo[data-fill][data-beside] { padding-bottom: 0; }
 .endo[data-fill][data-beside] > .endo-stage { column-gap: var(--sp-2); }
