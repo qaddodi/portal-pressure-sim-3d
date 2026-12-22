@@ -202,6 +202,14 @@ function viewLines(c: GpuMeterStats): string[] {
   return out;
 }
 
+/** Whether looking at the chip slows the page: the meter rests most of the time and the two are set side by side. */
+function selfLines({ self }: GpuMeterStats): string[] {
+  if (!self) return [];
+  const say = (e: { n: number; median: number }) => (e.n ? `${f1(e.median)} ms (${plural(e.n, 'gap')})` : 'none yet');
+  return [`does the meter slow the page? frame to frame at the display's rate while it looks ${say(self.on)}, while it rests ${say(self.off)}; `
+    + `its own calls took ${f1(self.calls)} ms a looked-at frame`];
+}
+
 /** The chip meter: how long the chip took per drawn frame, and what was made on it inside drawn frames (spike plan, 10 Dec, E2 and E3). */
 export function chipLines(c: GpuMeterStats): string[] {
   const inside = createdWords(c.inFrames), outside = createdWords(c.outside);
@@ -223,7 +231,7 @@ export function chipLines(c: GpuMeterStats): string[] {
     const together = n * 5 >= of * 4 ? ' (this browser signals a frame\'s fences together: the parts above cannot place the time, the whole frame is the number)' : '';
     if (of > 0) out.push(`  marked frames whose fences all read signalled in one poll: ${n} of ${of}${together}`);
   }
-  return [...out, ...made];
+  return [...out, ...selfLines(c), ...made];
 }
 
 /** The one line the compact strip shows while timings are collected: the frame times (the slow-frame list stays in the Detail view). */
