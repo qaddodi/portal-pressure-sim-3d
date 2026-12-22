@@ -922,6 +922,10 @@
    "case | it at | 3 months",
    "case | and at | 3 months"
   ],
+  "src/decks/say/textbook.ts": [
+   "model | buffer' 'and | 40%",
+   "model | model.' 'and | 40%"
+  ],
   "src/decks/study-draws.ts": [
    "teaching | HVPG fell | 20%",
    "teaching | more at | 3 months",
