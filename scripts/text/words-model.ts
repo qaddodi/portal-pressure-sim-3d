@@ -52,7 +52,7 @@ export function wordsSheet(vp: Viewport): WordsSheet {
     title: { family: 'display', weight: 540, size: t.slideTitle, ls: LETTER_TIGHT * t.slideTitle, lh: t.slideTitle * t.slideTitleLead, pb: t.slideTitle * (stacked ? 0.22 : 0.3) + 2 },
     line: { family: 'ui', weight: 400, size: t.body, lh: t.body * t.bodyLead },
     small: { family: 'ui', weight: 400, size: smallPx, lh: smallPx * 1.4, caveatMt: smallPx * 0.5, citeMt: smallPx * 0.4 },
-    gap: stacked ? 6 : clamp(2.3 * pzh(vp.w, vp.h), 10, 30),
+    gap: stacked ? 8 : clamp(2.3 * pzh(vp.w, vp.h), 10, 30),
     padT: pad.y,
     padB: stacked ? pillRoom() + credRow(vp) : pad.y,
     tabGap: tabH / 2,

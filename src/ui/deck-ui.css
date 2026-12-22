@@ -28,7 +28,10 @@
 /* (the controls stand bare in the teaching card's top line, his pick of 22 Dec: no glass of their own, the talk's tab at the left, the title under them) */
 .deck-ui .dk-bar[data-edge="head"]::before { opacity: 0; }
 .deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .dk-in { padding-top: var(--sp-4); }
-.deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .pz-tabname { right: auto; left: 0; border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; }
+.deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .pz-tabname { right: auto; left: 0; border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; padding-inline: var(--pad-x) var(--sp-3); }
+/* (The tab's letters start on the words' own margin, whichever side it stands; pick B's one edge.) */
+.deck-ui .dk-card[data-card="teach"] .pz-sitetab { padding-left: var(--pad-x); }
+.deck-ui .dk-card[data-card="teach"] .pz-tabname { padding-right: var(--pad-x); }
 /* A teaching card's title stands centred (Mohammad, 21 Dec); its lines still fill the card (never balanced, tests/title-measure.test.ts). */
 .deck-ui .dk-card[data-card="teach"] .pz-h { text-align: center; }
 /* an iPhone's credit row (plan.ts CRED_ROW, as --cred-row) stands under the pill, shown from 601 px tall (plan.ts credRow); the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
@@ -458,9 +461,9 @@ body[data-card-zoom] .pz-lens-cone g { opacity: 0; transition-timing-function: v
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
-/* the type: the approved mock's sizes (title 20, words 13.5, the card's small words 12, the numbers 26: docs/approved/landscape-phone.md); nothing below 12 px */
+/* the type: the approved mock's sizes (title 22 since pick B, words 13.5, small words 12, numbers 26: docs/approved/landscape-phone.md); nothing below 12 px */
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] :is(.pz-text, .pz-panel, .pz-data, .pz-table) {
-  --s-cap: 12px; --s-lab: 13px; --s-body: 13.5px; --s-val: 16px; --s-big: 26px; --s-title: calc(20px * var(--pz-tk, 1));
+  --s-cap: 12px; --s-lab: 13px; --s-body: 13.5px; --slide-words: 13.5px; --s-val: 16px; --s-big: 26px; --s-title: calc(22px * var(--pz-tk, 1));
 }
 /* (the data card: body at the sideways floor 13 (device.ts FLOORS.body.sideways; it was 12.5) and numbers 26, as landscape-phone.md says (they were 28); 4 Dec review T-13) */
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-data { --s-cap: 12px; --s-lab: 12px; --s-body: 13px; --s-val: 15px; --s-big: 26px; }
