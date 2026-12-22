@@ -122,7 +122,8 @@
   /* icons: three sizes (16 in lists and chips, 20 on buttons and the top bar, 24 on tiles and tabs),
      and 12 for a check mark inside a dot or badge. */
   --ic-s: 16px; --ic-m: 20px; --ic-l: 24px; --ic-mark: 12px;
-  --ic-stroke: 1.8;   /* (every icon's line, in 24-unit art: the one family's 1.8 stroke, the same in every bar and at every size; owner's pick 3 Dec 2026, docs/approved/icons.md) */
+  --ic-stroke: 2.3;        /* (every icon's line, in 24-unit art, heavy enough to match the words beside it; his pick A, 22 Dec 2026, docs/approved/icons.md) */
+  --ic-stroke-mark: 1.8;   /* (a disclosure chevron and the menu's three lines: marks beside words, kept light) */
   /* spacing (4-pt grid) */
   --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-6: 24px; --sp-8: 32px; --sp-12: 48px;
   /* layers: six named z-indices */
