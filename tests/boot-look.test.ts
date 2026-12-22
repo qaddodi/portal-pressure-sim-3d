@@ -5,19 +5,28 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { LOOKS, LOOK_IDS, resolveLook, themeAttrs } from '../src/looks/looks.ts';
 import { parseSettings } from '../src/state/settings.ts';
+import { launchImages } from '../src/looks/looks.ts';
+import { prefixFor } from '../src/state/storage-scope.ts';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const script = html.match(/<script>(\/\* The saved look, whole[\s\S]*?)<\/script>/)![1];
 
-function run(save: string | null, dark = false) {
+/** The page's Home Screen launch links, one per device scheme. */
+const launchLinks = () => ['light', 'dark'].map((scheme) => {
+  const a: Record<string, string> = { media: `(orientation: portrait) and (prefers-color-scheme: ${scheme})`, href: `./brand/launch/1206x2622-${scheme}.png` };
+  return { a, getAttribute: (k: string) => a[k] ?? null, setAttribute: (k: string, v: string) => { a[k] = v; } };
+});
+
+function run(save: string | null | Record<string, string>, dark = false, pathname = '/') {
+  const links = launchLinks(), stored = save !== null && typeof save === 'object' ? save : save === null ? {} : { [`${prefixFor(pathname)}settings.v1`]: save };
   const props: Record<string, string> = {}, metas = [{ c: '' }, { c: '' }].map((m) => ({ setAttribute: (_k: string, v: string) => { m.c = v; }, m }));
   const dataset: Record<string, string> = {}, style = { setProperty: (k: string, v: string) => { props[k] = v; }, colorScheme: '' };
   const ctx = {
-    JSON, localStorage: { getItem: () => save }, matchMedia: () => ({ matches: dark }),
-    document: { documentElement: { style, dataset }, querySelectorAll: () => metas },
+    JSON, location: { pathname, search: '' }, localStorage: { getItem: (k: string) => stored[k] ?? null }, matchMedia: () => ({ matches: dark }),
+    document: { documentElement: { style, dataset }, querySelectorAll: (q: string) => (q.startsWith('link') ? links : metas) },
   };
   vm.runInNewContext(script, { ...ctx, window: ctx });
-  return { props, dataset, colorScheme: style.colorScheme, themeColors: metas.map((m) => m.m.c) };
+  return { props, dataset, colorScheme: style.colorScheme, themeColors: metas.map((m) => m.m.c), launch: links.map((l) => l.a.href!) };
 }
 /** What applyLook sets for the look the app boots into from the same save (parseSettings, then resolveLook). */
 function expected(save: string | null, dark: boolean) {
@@ -41,6 +50,27 @@ test('the whole look matches applyLook for every save, with and without lookChos
     assert.equal(r.dataset.look, e.id, msg); assert.equal(r.dataset.theme, e.theme, msg); assert.equal(r.dataset.palette, e.palette, msg); assert.equal(r.colorScheme, e.scheme, msg);
     assert.equal(r.props['--bg'], LOOKS[e.id].bg, msg); assert.equal(r.props['--text'], LOOKS[e.id].text, msg); assert.equal(r.props['--text-3'], LOOKS[e.id].text3, msg);
     assert.deepEqual(r.themeColors, [LOOKS[e.id].bg, LOOKS[e.id].bg], msg);
+  }
+});
+
+test('the first paint reads the save where the app keeps it, under the page folder (20 Dec: every look first showed as the device\'s own)', () => {
+  const black = JSON.stringify({ look: 'black', lookChosen: true }), navy = JSON.stringify({ look: 'navy', lookChosen: true });
+  for (const path of ['/', '/portal-pressure-sim-3d/', '/portal-pressure-sim-3d/preview/', '/portal-pressure-sim-3d/preview/index.html', '/Other Repo/']) {
+    assert.equal(run(black, true, path).dataset.look, 'black', path);
+  }
+  const preview = '/portal-pressure-sim-3d/preview/';
+  assert.equal(run({ 'pps3d.settings.v1': black }, true, preview).dataset.look, 'black', 'a save from before the folder prefix');
+  assert.equal(run({ 'pps3d.settings.v1': navy, [`${prefixFor(preview)}settings.v1`]: black }, true, preview).dataset.look, 'black', 'the folder\'s own save wins');
+});
+
+test('the Home Screen launch pictures follow the chosen look, at boot and on a change in Settings; System keeps Light and Dark', () => {
+  const file = (n: string) => `./brand/launch/1206x2622-${n}.png`;
+  for (const id of LOOK_IDS) assert.deepEqual(run(JSON.stringify({ look: id, lookChosen: true }), true).launch, [file(id), file(id)], id);
+  assert.deepEqual(run(null, true).launch, [file('light'), file('dark')]);
+  const links = launchLinks(), doc = { querySelectorAll: () => links } as unknown as Document;   // lint-ok as-unknown-as: a two-link stand-in for the page
+  for (const choice of [...LOOK_IDS, 'system'] as const) {
+    launchImages(choice, doc);
+    assert.deepEqual(links.map((l) => l.a.href), choice === 'system' ? [file('light'), file('dark')] : [file(choice), file(choice)], choice);
   }
 });
 
