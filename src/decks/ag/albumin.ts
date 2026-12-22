@@ -547,7 +547,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "HRS-AKI",
    "site": "sin",
    "title": "In the model, what does a third infusion do?",
-   "line": "In the model, two more albumin infusions add no cardiac output and leave his blood pressure at {map}, while the portal pressure climbs to {pv}. "
+   "line": "In the model, two more albumin infusions leave his blood pressure at {map} and raise the portal pressure to {pv}. "
     + "More volume than needed does harm, so the dose follows the indication.",
    "notes": "This is the model's behavior, not a guideline statement. In patients the harm of excess albumin is mostly volume overload and pulmonary edema, as in ATTIRE and CONFIRM, more than a rise in portal pressure. Blood volume rises with each infusion, and the portal pressure, which terlipressin had lowered, rises with the volume that reaches the splanchnic circulation. Baveno VIII gives no ceiling, and the AASLD 2021 dose is a weight-based figure, not a count of infusions. At the bedside the response also guides the dose, and the patient is monitored for volume overload.",
    "ask": [

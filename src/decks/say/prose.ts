@@ -142,7 +142,17 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [' (a specimen of 15 mm or more with a fragment of 10 mm or more, or one an expert pathologist finds adequate)', ''],
   [/ keeps the lines Baveno VIII sets \([^)]+\)\./g, ' keeps the lines Baveno VIII sets.'],
   [/(Normal portal vein velocity is [^,]+), usually [^.]+\./g, '$1.'],
+  // (Landmark trials 16 retold the covered TIPS trial's survival of slide 14: the summary points back to it)
+  [/In recurrent ascites, transplant-free survival was [^.]+ against [^.]+\./g, 'The result in recurrent ascites is given with the covered TIPS trial above.'],
   // The lobule and the circulation
+  [
+    ' The wedged catheter reads the pressure downstream of the block, which is why the HVPG stays normal or only mildly raised while the portal vein pressure is high.',
+    '',
+  ],
+  [
+    'SVR = (MAP minus right atrial pressure) ÷ CO. The graph omits right atrial pressure, so it estimates SVR as MAP ÷ CO.',
+    'SVR = (MAP minus right atrial pressure) ÷ CO, which the graph estimates as MAP ÷ CO, without the right atrial pressure.',
+  ],
   [
     'Blood from a portal venule and a hepatic arteriole enters the sinusoids, runs along hepatocyte plates one cell thick, and drains to the '
     + 'central vein, the terminal hepatic venule.',
@@ -184,8 +194,8 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
     'The recommendation to consider rifaximin is strong, and Baveno VIII adds that',
   ],
   [
-    'Baveno VIII aims for the smallest diameter that gives an adequate response and advises stepwise dilation only if ascites persists.',
-    'Baveno VIII aims for the smallest diameter that gives an adequate response.',
+    'Baveno VIII advises the smallest diameter that works and stepwise dilation if ascites persists.',
+    'Baveno VIII advises the smallest diameter that works.',
   ],
   // Ascites, albumin, the kidney and the beta-blocker
   ['Albumin is indicated for SBP, for AKI beyond stage 1A and for large-volume paracentesis, and with terlipressin for HRS-AKI. ', ''],
@@ -201,6 +211,8 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   [/These response cut-offs \([^)]*\) are the statement Baveno VIII retains/g, 'Baveno VIII retains this statement'],
   ['The rule that lets a beta-blocker stop comes from AASLD 2024\'s discussion', 'It comes from AASLD 2024\'s discussion'],
   // The course of a patient
+  // (a sentence that only points at a statement prints as the block's source line, as it did before 20 Dec: notes-model.ts splitSources)
+  ['Baveno VIII 3.16 addresses the beta-blocker decision.', 'Sources: Baveno VIII 3.16.'],
   ['It carries a higher mortality than the first decompensation, and Baveno VIII recommends transplant evaluation.', 'It carries a higher mortality than the first decompensation.'],
   [
     'Decompensation is established by the first overt complication: ascites, variceal bleeding or overt hepatic encephalopathy.',

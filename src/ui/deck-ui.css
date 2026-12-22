@@ -23,9 +23,6 @@
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-pos[data-order="foot"] .dk-card .pz-grip { bottom: auto; top: 3px; }
 .deck-ui[data-layout="tablet-tall"] .dk-pos[data-order="foot"] .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-top: 16px; }   /* (the handle stands in it) */
 .deck-ui[data-layout="tablet-tall"] .dk-pos[data-order="foot"] .dk-card .pz-grip { top: 8px; }
-/* (the pill at the head glides to stay centred as its key changes, with its glass: PresenterBar) */
-.deck-ui .dk-bar[data-edge="head"] { transition: translate var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
-html[data-noglass] .deck-ui .dk-bar[data-edge="head"] { transition: opacity var(--d-zoom-out) var(--ease-arrive), translate var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 /* (the slide list keeps its place over the foot and stops under the pill at the head) */
 .deck-ui.deck-ui[data-bar-head] .pz-jump { max-height: calc(100% - var(--safe-t) - var(--safe-b) - 144px); }
 /* A teaching card's title stands centred (Mohammad, 21 Dec); its lines still fill the card (never balanced, tests/title-measure.test.ts). */

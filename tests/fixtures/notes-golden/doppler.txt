@@ -18,16 +18,16 @@ sheet 1 blank 5.5% fill 1.00
   div.cols y221.2 h6.6 w185.9 ""
     div.col y0.0 h0.0 w90.0 ""
     div.col y0.0 h0.0 w90.0 ""
-sheet 2 blank 3.4% fill 1.00
-  div.cols y0.0 h227.9 w185.9 "In this chapterDoppler bas"
+sheet 2 blank 3.5% fill 1.00
+  div.cols y0.0 h227.8 w185.9 "In this chapterDoppler bas"
     div.col y0.0 h223.3 w90.0 "In this chapterDoppler bas"
       nav.rail y5.0 h30.4 w90.0 "In this chapterDoppler bas"
       section.slide.cont.open y35.4 h69.6 w90.0 "In health the portal flow "
       section.slide.open y105.0 h118.3 w90.0 "The hepatic vein waveform2"
-    div.col y223.3 h227.9 w90.0 "Fig. 3 Doppler. The hepati"
+    div.col y223.3 h227.1 w90.0 "Fig. 3 Doppler. The hepati"
       section.slide.cont.open y0.0 h151.8 w90.0 "Fig. 3 Doppler. The hepati"
-      section.slide.open y151.8 h76.1 w90.0 "Portal Doppler after a mea"
-sheet 3 blank 5.2% fill 1.00
+      section.slide.open y151.8 h75.4 w90.0 "Portal Doppler after a mea"
+sheet 3 blank 6.2% fill 1.00
   div.band.plate-band y0.0 h98.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
     section.slide.plate.at-c y0.0 h98.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
       div.plate-head y4.7 h0.0 w185.9 ""
@@ -35,9 +35,9 @@ sheet 3 blank 5.2% fill 1.00
         figure.fig.group y0.0 h87.3 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
         div.plate-text y87.3 h0.0 w0.0 ""
   div.cols y98.1 h129.6 w185.9 "Fig. 6 Doppler. Portal Dop"
-    div.col y0.0 h111.4 w90.0 "Fig. 6 Doppler. Portal Dop"
-      section.slide.cont y0.0 h111.4 w90.0 "Fig. 6 Doppler. Portal Dop"
-    div.col y111.4 h123.4 w90.0 "CirrhosisWhat is an abnorm"
+    div.col y0.0 h106.8 w90.0 "Fig. 6 Doppler. Portal Dop"
+      section.slide.cont y0.0 h106.8 w90.0 "Fig. 6 Doppler. Portal Dop"
+    div.col y106.8 h123.4 w90.0 "CirrhosisWhat is an abnorm"
       section.slide.open y0.0 h123.4 w90.0 "CirrhosisWhat is an abnorm"
 sheet 4 blank 10.2% fill 1.00
   div.cols y0.0 h218.1 w185.9 "PV 20PV 21PV 22Fig. 7 Show"
@@ -69,7 +69,7 @@ sheet 6 blank 8.8% fill 1.00
         div.plate-text y105.2 h101.2 w59.9 "A 29-year-old woman who ta"
       figure.fig.cap-row y144.9 h10.7 w185.9 "Fig. 14 Shown close up. Si"
         p.fig-key y2.3 h3.7 w185.9 "Fig. 14 Shown close up. Si"
-        p.fig-key.fig-scale y7.0 h3.7 w185.9 "030 mmHg"
+        p.fig-key.fig-scale y7.0 h3.7 w185.9 "0≥45 mmHg"
   div.cols y209.1 h18.7 w185.9 "Portal flow may even becom"
     div.col y0.0 h18.6 w90.0 "Portal flow may even becom"
       section.slide.cont.open y0.0 h18.6 w90.0 "Portal flow may even becom"

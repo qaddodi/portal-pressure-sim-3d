@@ -16,7 +16,7 @@ import { stopTalk } from '../shell/talk.ts';
 import { advance } from '../cards/advance.ts';
 import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
-import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, headShift, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
+import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 import { Control } from '../surface/Button.tsx';
 
 // the family's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
@@ -68,10 +68,7 @@ export function PresenterBar() {
   }, [behind.w, behind.h, ease, ms]);
   // (the bar leaves with the talk: the key's clip closes with it)
   useLayoutEffect(() => () => { setKeyGlass({ '--kg-w': '0px', '--kg-h': '0px' }); }, []);
-  // (at the head the pill and its key are centred as one: it glides with the glass)
-  const shift = place.edge === 'head' ? { translate: `${headShift(vp, reach.l, more)}px 0px` } : null;
-  const cells = { '--cell': `${phoneCell(vp)}px`, '--icon': `${phoneIcon(vp)}px`, '--glide-ease': ease, '--glide-ms': ms };
-  const face = { ...shift, '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, ...cells } as CSSProperties;
+  const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--icon': `${phoneIcon(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
   // the pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (
     <>

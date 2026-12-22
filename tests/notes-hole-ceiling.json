@@ -43,7 +43,7 @@
   },
   "doppler": {
    "holes": 22,
-   "largestMm2": 2671
+   "largestMm2": 2117
   },
   "encephalopathy": {
    "holes": 22,
@@ -126,12 +126,12 @@
    "largestMm2": 2300
   },
   "stiffness": {
-   "holes": 19,
+   "holes": 18,
    "largestMm2": 3576
   },
   "ten-years": {
-   "holes": 27,
-   "largestMm2": 6497
+   "holes": 26,
+   "largestMm2": 3816
   },
   "tipping": {
    "holes": 14,

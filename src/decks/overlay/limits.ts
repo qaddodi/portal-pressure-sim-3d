@@ -10,6 +10,8 @@ import { limitLines, limitLine, type LimitId } from '../../clinical/model-limits
  *   tips-ascites   the TIPS takes the ascites to nothing: ascites/tips (28 days, 1.7 L to 0), ascites/relation (the course's last point), ascites/summary (the TIPS row), landmark-trials/covered-arms
  *                  (120 days, 6.1 L to 0), tips-candidacy/price (two months, 6.1 L to 0), ten-years/summary (the TIPS row, 1.2 L to 0)
  *   terli-days     the settled state of the drug on the slide: albumin/terli, kidney/terli, treatment/terli (the note stands on its last part, "Terlipressin in a variceal bleed")
+ *   fluid-output   an albumin bag read as a cardiac output or pressure: albumin/terli-alb (output 7.5 to 8.5), albumin/more (blood pressure and portal pressure climb with two more bags),
+ *                  albumin/summary (its rows)
  * No slide carries bb-ascites: where a talk gives a beta-blocker and its ascites falls (tipping, recompensation, ten-years, carvedilol), the patient had none to drain when it started and the drug
  * is held back from forming it, the direction PREDESCI found; the two slides that drain a decompensated belly (history/lebrec, history/feu) print the HVPG and heart rate, never the ascites.
  * (The slides that only carry the TIPS state on, such as ascites/complications, tips-complete/workup and the other cards in a TIPS run, print the ascites as one tile among many and carry no line.)
@@ -23,6 +25,9 @@ export const SLIDE_LIMITS: Readonly<Record<string, readonly LimitId[]>> = {
   'ten-years/summary': ['tips-ascites'],
   'albumin/terli': ['terli-days'],
   'kidney/terli': ['terli-days'],
+  'albumin/terli-alb': ['fluid-output'],
+  'albumin/more': ['fluid-output'],
+  'albumin/summary': ['fluid-output'],
   'ncph/psvd-nodules': ['nrh-stiffness'],
   'ncph/psvd-nodules-trichrome': ['nrh-stiffness'],
   'ncph/nrh-no-ph': ['nrh-stiffness'],

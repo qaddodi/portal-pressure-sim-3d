@@ -285,6 +285,9 @@ test('a time-lapse chart\'s day-0 ascites says the remainder the page prints (Al
   const d = (await loadBuiltin('albumin'))!, fps = fpsOf(d), { paperRemainders } = await import('../src/ui/deck/notes-remainder.ts'), now = paperRemainders(d, fps);
   const i = d.slides.findIndex((s) => s.id === 'long'), chart = '<svg><text>0.5 L</text><text>0.7 L</text></svg>';
   assert.notEqual(fps[i - 1]!.asc, now[i - 1]!.asc, 'the slide before the lapse prints a remainder of its own');
-  const out = paperDayZero(new Map([['long', [chart]]]), d, fps, now)!;
+  // (the volumes of his 18 Dec page, set here: the engine's own day 0 moves with the pin, and at 439 mL it already prints the remainder's 0.4 L)
+  const at = (asc: number) => fps.map((f, j) => (j === i - 1 ? { ...f, asc } : f));
+  const out = paperDayZero(new Map([['long', [chart]]]), d, at(451), at(400))!;
   assert.deepEqual(out.get('long'), [chart.replaceAll('0.5', '0.4')], 'day 0 follows the remainder, the end is left alone');
+  assert.deepEqual(paperDayZero(new Map([['long', [chart]]]), d, at(439), at(400))!.get('long'), [chart], 'a day 0 that already prints the remainder is left alone');
 });
