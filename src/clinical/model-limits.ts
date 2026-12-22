@@ -18,8 +18,8 @@
 //                 settled state is the peak held for as long as it runs (3 days in the review's probe: output down by almost half in a compensated patient).
 //   tips-ascites  Quiroga J et al, Hepatology 1995;21:986 (literature/pdf/quiroga1995.txt): tense ascites in all 17 before the TIPS, mild or none in 56% at 1 month and 66% at 3 to 6 months.
 //                 The model clears all of it (engine ledger row tips.ascites.1mo.quiroga, marked "low": model 0 against 0.1 to 3 L), in 5 to 10 days in the histories.
-//   fluid-output  hales-engine validation/concessions.json "volume-co-rise" (open): a load raises the output far more than in patients (+1 L of plasma: +53% decompensated, +66% healthy;
-//                 RA +13 and +7 mmHg); the venous side is too stiff. No published size of the rise has been read yet, so the line does not give one.
+//   fluid-output  hales-engine validation/concessions.json "volume-co-rise" (closed 22 Dec 2026): +1 L of plasma now raises the output 18% decompensated and 27% healthy,
+//                 inside the 9 to 31% the studies give (engine EVIDENCE.md, "Venous capacitance in cirrhosis"). Whether the line stays is the owner's pick (asked 22 Dec 2026).
 //   (the fifth behaviour in the review, albumin in grams with no immediate effect, is the engine's `giveAlbumin(g)` entry point, which nothing in the app calls: a learner gives albumin
 //   only as a 5% bag, which adds its volume as well as its grams and does move the readings, so it falls under fluid-output.)
 
