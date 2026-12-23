@@ -8,7 +8,11 @@ import { BUDD_CHIARI } from './learner/budd-chiari.ts';
 
 export type LearnerFields = Partial<Pick<Slide, 'title' | 'line' | 'notes' | 'caveat' | 'vignette' | 'question' | 'caseQ' | 'ask'>>;
 
-export const LEARNER: Readonly<Record<string, LearnerFields>> = { ...BUDD_CHIARI };
+/** Each talk's own words by slide id, one file a talk (learner/). */
+const TALKS: Readonly<Record<string, Readonly<Record<string, LearnerFields>>>> = { 'budd-chiari': BUDD_CHIARI };
+
+export const LEARNER: Readonly<Record<string, LearnerFields>> =
+  Object.fromEntries(Object.entries(TALKS).flatMap(([talk, slides]) => Object.entries(slides).map(([slide, words]) => [`${talk}/${slide}`, words])));
 
 /** Between two paragraphs of a learner's `notes`: the notes' text is one string, and the printed background sets each part as a paragraph (handout.ts blockHTML). */
 export const PARA = '¶';

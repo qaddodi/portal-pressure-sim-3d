@@ -3,7 +3,7 @@ import { factText } from '../../../clinical/facts.ts';
 import type { LearnerFields } from '../learner.ts';
 
 export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
-  'budd-chiari/bcs': {
+  bcs: {
     title: 'Obstruction of the hepatic venous outflow',
     line: 'When the [hepatic veins](hv) are occluded, the liver becomes congested. In this patient the portal pressure rises to {pv} (normal, 5 to 10 mmHg), and {asc} of ascites accumulates.',
     notes: 'Budd–Chiari syndrome (BCS) is obstruction of the hepatic venous outflow at any level from the small hepatic veins to the cavoatrial junction, where '
@@ -27,7 +27,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + '¶ Vascular liver diseases in adults without cirrhosis often have one or more causes, which may be occult, so the work-up is thorough. '
       + 'Source: Baveno VIII 8.3, 8.21 to 8.23; Witte and Witte 1969; Levitt and Levitt 2012; Dongaonkar 2018; Montes López 2025; Amjad and Thuluvath 2026.',
   },
-  'budd-chiari/dx': {
+  dx: {
     title: 'Diagnosis',
     line: 'BCS is considered in any acute, acute-on-chronic or chronic liver disease. Imaging that shows the obstructed vein or collaterals makes the diagnosis without a biopsy. '
       + 'An enlarged [caudate lobe](caudate) supports it.',
@@ -42,7 +42,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + 'This sign supports the diagnosis, but it is not itself diagnostic. '
       + 'This is a clinical imaging sign, not a Baveno VIII statement. Source: Baveno VIII 8.24 to 8.27; Amjad and Thuluvath 2026.',
   },
-  'budd-chiari/cause': {
+  cause: {
     title: 'Causes of hepatic vein thrombosis',
     line: 'There may be one cause or several, and some are occult. The tests are for thrombophilia, antiphospholipid antibodies, JAK2 V617F (then CALR and bone marrow) '
       + 'and paroxysmal nocturnal hemoglobinuria. The patient is also asked about hormones.',
@@ -60,7 +60,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + '¶ The cause also changes the treatment. In a patient with a myeloproliferative neoplasm, anticoagulation is continued indefinitely and the neoplasm is treated. '
       + 'Source: Baveno VIII 8.3, 8.15; EASL 2025, vascular liver diseases; Grenier 2024.',
   },
-  'budd-chiari/ladder': {
+  ladder: {
     title: 'Order of treatment',
     line: 'Baveno VIII sets four steps in order: anticoagulation, recanalization, transjugular intrahepatic portosystemic shunt (TIPS) and liver transplant. '
       + 'Each is added only when the previous step is insufficient.',
@@ -76,7 +76,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + 'In all other patients the steps are taken one at a time. '
       + 'Source: Baveno VIII 8.31, 8.33, 8.34, 8.37; Amjad and Thuluvath 2026.',
   },
-  'budd-chiari/anticoag': {
+  anticoag: {
     title: 'Anticoagulation',
     line: 'Anticoagulation is started as soon as the diagnosis is made. After two months the portal pressure in this patient is {pv}, and {asc} of ascites remains.',
     notes: 'Anticoagulation prevents the thrombus from extending, but it does not recanalize the three veins that are already occluded. The resistance to the outflow of blood '
@@ -87,7 +87,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + 'Therapeutic anticoagulation is continued long term. It is also continued after a liver transplant, because thrombosis can recur. '
       + 'Source: Baveno VIII 8.10, 8.32; Amjad and Thuluvath 2026.',
   },
-  'budd-chiari/agent': {
+  agent: {
     title: 'Choice of anticoagulant',
     notes: 'The type of vascular liver disease does not determine the anticoagulant. The choice depends on the complications of each drug and on how the '
       + 'patient’s condition changes its safety. '
@@ -103,7 +103,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + 'Source: Baveno VIII 8.4 to 8.7, 8.10, 8.11, 8.16; Almeqdadi 2018; Amjad and Thuluvath 2026; Zachariah 2024. '
       + 'The LMWH start and the DOAC exceptions are weak recommendations, and the change in pregnancy is strong.',
   },
-  'budd-chiari/stent': {
+  stent: {
     title: 'Recanalization of a short stenosis',
     line: 'A short stenosis amenable to angioplasty is sought. If a stent opens the right hepatic vein, the portal pressure falls to {pv} and the ascites to {asc} after two months.',
     notes: 'A short stenosis of a hepatic vein or of the IVC is treated by angioplasty, usually with stenting, and anticoagulation is continued. '
@@ -114,7 +114,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + '¶ The stent in this patient is still patent at that time. In most patients the recovery is slower. '
       + 'Source: Baveno VIII 8.31, 8.33; Levitt and Levitt 2012; Montes López 2025.',
   },
-  'budd-chiari/shunt': {
+  shunt: {
     title: 'Decompression through a shunt',
     line: 'If no hepatic vein can be opened, a TIPS is the next step (Baveno VIII 8.34). The shunt then runs from the IVC through the [caudate lobe](caudateLobe), '
       + 'a DIPS, and the portal pressure falls to {pv}.',
@@ -129,9 +129,9 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + 'reaches the systemic circulation without first passing through the liver. Patients are therefore monitored for hepatic encephalopathy, as after any portosystemic shunt. '
       + 'Source: Baveno VIII 8.34, which names TIPS and not DIPS; Amjad and Thuluvath 2026; Xu 2025.',
   },
-  'budd-chiari/response': {
+  response: {
     title: 'Assessment of the response to treatment',
-    line: 'Improvement is shown by slower reaccumulation of ascites and by falling bilirubin, creatinine and INR. After the DIPS, {asc} of ascites remains.',
+    line: 'With improvement, the ascites reaccumulates more slowly, and bilirubin, creatinine and INR fall. After the DIPS, {asc} of ascites remains.',
     notes: 'Each of these markers reflects one effect of the decrease in sinusoidal pressure. The ascites reaccumulates more slowly because less fluid filters into the liver tissue. '
       + 'The creatinine falls because the effective arterial blood volume increases, and the renal blood flow increases with it. The bilirubin and the INR '
       + 'fall as the congestion and hypoxia resolve and the hepatocytes recover '
@@ -142,7 +142,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + '¶ Prognostic scores are available, but they are for research and should not decide an individual patient’s management on their own. '
       + 'Source: Baveno VIII 8.35, 8.36; Islam 2022; Montes López 2025. The periodic evaluation is a strong recommendation.',
   },
-  'budd-chiari/hcc': {
+  hcc: {
     title: 'Nodules and hepatocellular carcinoma',
     line: `Nodules are frequent in chronic BCS and mostly benign, but hepatocellular carcinoma (HCC) occurs. Surveillance is imaging and AFP about ${factText('afp.every-6-months')}.`,
     notes: 'In chronic BCS the flow of portal blood is decreased in the congested parts of the liver, and the flow of hepatic arterial blood increases to compensate. '
@@ -154,7 +154,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + '¶ The 6-month interval is proposed by analogy with cirrhosis. An AFP over 15 ng/mL raises suspicion of HCC. '
       + 'Source: Baveno VIII 8.28 to 8.30; Rizzetto 2023; García-Criado 2024.',
   },
-  'budd-chiari/summary': {
+  summary: {
     title: 'Summary of treatment',
     line: 'Anticoagulation comes first, and a stent treats a short stenosis. A TIPS or DIPS decompresses the liver when no vein can be recanalized, and transplant follows treatment failure.',
     notes: 'The portal pressure in BCS depends on the resistance to the outflow of blood from the liver. '
