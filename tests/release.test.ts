@@ -37,16 +37,16 @@ test('the feedback report carries the version, PREVIEW only on the preview copy'
   assert.match(body, /Build: v1\.0\.0-beta\.1 · 7e5d6f99/);
 });
 
-test('the build stamps package.json\'s version, and the workflow passes the repository secret as the feedback address', () => {
+test('the build stamps package.json\'s version, and the workflow hands no build a feedback address', () => {
   const b = readFileSync('scripts/build.mjs', 'utf8');
   assert.match(b, /VITE_RELEASE: release/);
   assert.match(b, /readFileSync\(`\$\{root\}package\.json`/);
   assert.match(JSON.parse(readFileSync('package.json', 'utf8')).version, /^\d+\.\d+\.\d+/);
   const wf = readFileSync('.github/workflows/pages.yml', 'utf8');
-  assert.equal((wf.match(/VITE_FEEDBACK_EMAIL: \$\{\{ secrets\.FEEDBACK_EMAIL \}\}/g) ?? []).length, 2, 'both builds (preview and live) get the address');
+  assert.ok(!/FEEDBACK_EMAIL/.test(wf), 'neither build (preview or live) is given the address');
 });
 
-/** No email address in the shipped sources: the feedback address is only ever the build's secret. (@example and @b.test style placeholders in tests are fine: tests/ is not scanned.) */
+/** No email address in the shipped sources: no build is given a feedback address. (@example and @b.test style placeholders in tests are fine: tests/ is not scanned.) */
 test('no email address is committed under src, scripts, public or index.html', () => {
   const hits: string[] = [];
   // (any address, not only consumer mail: an institution's address slipped past the old list of gmail, icloud and the like; audit 10 Dec, 7.3. The reserved test names (RFC 2606:
