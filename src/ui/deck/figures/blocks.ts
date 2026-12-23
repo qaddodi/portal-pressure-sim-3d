@@ -122,8 +122,9 @@ export function patientStates(d: Pick<Deck, 'slides'>, cs: { slides: readonly un
     const x = (cs?.slides[i] ?? {}) as Record<string, unknown>;
     const set = (v: unknown): boolean => v != null && !(Array.isArray(v) && !v.length) && v !== false;
     const back = typeof x.sameAs === 'string' ? index.get(x.sameAs) : undefined;
-    if (back != null) now = keys[back]!;
-    else if (['preset', 'presetDays', 'params', 'action', 'days', 'relax', 'ramp'].some((k) => set(x[k]))) now = `s${i}`;
+    const steps = ['preset', 'presetDays', 'params', 'action', 'days', 'relax', 'ramp'].some((k) => set(x[k]));
+    if (back != null && !steps) now = keys[back]!;
+    else if (steps) now = `s${i}`;
     else if (s.model) now = JSON.stringify(s.model);
     keys.push(now);
     index.set(s.id, i);

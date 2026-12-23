@@ -1,4 +1,4 @@
-// The hepatic vein-to-vein communication on the HVPG route (psvd-wedge.ts): a thin bridge from the right hepatic vein's trunk to the middle hepatic vein, and the wedge nearer the cava it leaks into.
+// The hepatic vein-to-vein communication on the HVPG route (hvpg-wedge.ts): a thin bridge from the right hepatic vein's trunk to the middle hepatic vein, and the wedge it leaks into.
 // Drawing choices, not anatomy: the engine knows only whether a communication exists and whether the balloon lies beyond it; the speaker notes say so.
 import { Vector3 } from 'three';
 import type { Route3D } from './route3d.ts';

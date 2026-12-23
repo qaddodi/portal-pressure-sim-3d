@@ -112,7 +112,9 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
   const lk = c.look as never, pres = samplerFor(lk, 'pressure');
   const presAt = (mm: number): Rgba => { const q = pres.at(clamp(mm, 0, 35)); return [q[0], q[1], q[2], 1]; };
   const label = st.have
-    ? `${id}, drawn to scale: ${ten(d)} mm, ${ten(len)} cm. PPG ${ten(st.ppg)} mmHg, ${ten(st.dp)} mmHg across the stent, flow ${ten(st.flow)} L/min.${chart ? ` The chart under it shows ${o.lens === 'pressure' ? 'the pressure' : 'the peak velocity'} along it.` : ''}`
+    ? `${id}, drawn to scale: ${ten(d)} mm, ${ten(len)} cm. ${PSG.short} ${ten(st.ppg)} mmHg, ${ten(st.dp)} mmHg across the stent`
+      + `, flow ${ten(st.flow)} L/min.`
+      + `${chart ? ` The chart under it shows ${o.lens === 'pressure' ? 'the pressure' : 'the peak velocity'} along it.` : ''}`
     : `${id}: no stent`;
 
   // the Doppler's slide third, a band behind everything else on the stent

@@ -38,7 +38,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
     'At this time point the two nearly match; a wider gap between them, as after a paracentesis, is what makes it grow or shrink fast.',
     'At this point the two nearly match; a wider gap between them, as after a paracentesis, makes the ascites grow or shrink fast.',
   ],
-  ['Left, the schistosomiasis patient of the lobule section; right,', 'Left, the patient with schistosomiasis; right,'],
   ['holds protein back (the next section).', 'holds protein back (see below).'],
   // Albumin
   ['Sort randomized patients with spontaneous bacterial peritonitis', 'Sort and colleagues randomized patients with spontaneous bacterial peritonitis'],
@@ -78,7 +77,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ['Here a healthy liver makes', 'A healthy liver makes'],
   [' The endoscope here stays in the esophagus, so the fundus is shown from outside.', ''],
   [' The endoscope here stays in the esophagus, so the fundal varix is given only as a number.', ''],
-  ['it is shown only here,', 'it is reported only here,'],
   ['Only the vasodilation of infection is shown, as a lower arterial tone, and', 'Infection acts through vasodilation, a lower arterial tone, and'],
   ['No vessel stands out on the figure because', 'No one vessel stands out because'],
   // Batch 3: "Here ..." said of the picture, the illustrative numbers, the Baveno carry-overs, American spelling
@@ -138,9 +136,7 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   ],
   // The same rule on a later slide of one talk is said once, on the first (HVPG 11 and 12 retold the PPG rule of slide 7)
   [/A PPG [^.;]+ is portal hypertension; after a TIPS the gradient is aimed at [^.]+\. /g, ''],
-  [/ A PPG [^.;]+ is portal hypertension, and after a TIPS the portosystemic gradient \(PSG\) across the stent is aimed at [^.]+\./g, ''],
   [' (a specimen of 15 mm or more with a fragment of 10 mm or more, or one an expert pathologist finds adequate)', ''],
-  [/ keeps the lines Baveno VIII sets \([^)]+\)\./g, ' keeps the lines Baveno VIII sets.'],
   [/(Normal portal vein velocity is [^,]+), usually [^.]+\./g, '$1.'],
   // (Landmark trials 16 retold the covered TIPS trial's survival of slide 14: the summary points back to it)
   [/In recurrent ascites, transplant-free survival was [^.]+ against [^.]+\./g, 'The result in recurrent ascites is given with the covered TIPS trial above.'],
@@ -210,7 +206,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   // The course of a patient
   // (a sentence that only points at a statement prints as the block's source line, as it did before 20 Dec: notes-model.ts splitSources)
   ['Baveno VIII 3.16 addresses the beta-blocker decision.', 'Sources: Baveno VIII 3.16.'],
-  ['It carries a higher mortality than the first decompensation, and Baveno VIII recommends transplant evaluation.', 'It carries a higher mortality than the first decompensation.'],
   [
     'Decompensation is established by the first overt complication: ascites, variceal bleeding or overt hepatic encephalopathy.',
     'Decompensation is established by the first overt complication of cirrhosis.',

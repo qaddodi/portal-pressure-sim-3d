@@ -69,7 +69,7 @@ test('1. a reading prints at its tile\'s precision in every line: {key:0} is who
       }
     }
   }
-  assert.ok(seen >= 6, `the decks use {key:0} (${seen})`);
+  assert.ok(seen >= 4, `the decks use {key:0} (${seen})`);
 });
 
 test('2. a station label prints the slide\'s own pressure while the live model rests on its state, at any beat', async () => {

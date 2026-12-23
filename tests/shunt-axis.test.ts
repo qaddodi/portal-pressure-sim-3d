@@ -72,7 +72,7 @@ test('an axis printed in whole numbers has whole-number steps (the menu\'s, the 
 
 test('every stent-width curve in every talk puts the shunted share across and names each width on its dot', () => {
   const wide = CURVES.filter((x) => x.tool!.param === 'tips.d');
-  assert.ok(wide.length >= 3, `the stent-width curves: ${wide.map((x) => x.at)}`);
+  assert.ok(wide.length >= 2, `the stent-width curves: ${wide.map((x) => x.at)}`);
   for (const { at, tool } of wide) {
     assert.equal(tool!.x, 'shunt', `${at}: across is not the shunted share`);
     assert.equal(tool!.pointTag, 'mm', `${at}: the widths are not named`);

@@ -90,7 +90,8 @@ const WORD: Record<string, string> = { 2: 'well above normal', 1: 'above normal'
 const WORDREL: Record<string, string> = { 2: 'much higher', 1: 'higher', 0: 'unchanged', '-1': 'lower', '-2': 'much lower' };
 // The units stand under the column heads, one short unit a column, and leave the legend (owner, 5 Dec 2026, his pick "Both": a legend's "Units:" sentence ran four
 // summary tables past their card on a Mac). What a unit alone cannot say stays in the legend as a note (the varix's normal caliber, what the HE index is).
-export const UNIT_SHORT: Readonly<Record<string, string>> = { press: 'mmHg', varix: 'mm', gv: 'mm', asc: 'L', liver: '% of normal', shunt: '%', plt: 'K/µL', lsm: 'kPa', ssm: 'kPa', hr: '/min',
+export const UNIT_SHORT: Readonly<Record<string, string>> = { press: 'mmHg', varix: 'mm', gv: 'mm', asc: 'L', una: 'mmol/day', liver: '% of normal', shunt: '%', plt: 'K/µL', lsm: 'kPa', ssm: 'kPa',
+  hr: '/min',
   pvFlow: 'L/min', pvVel: 'cm/s', res: 'mmHg per L/min', spleen: 'cm', co: 'L/min', bv: 'L', he: 'index', saag: 'g/dL', tp: 'g/dL' };
 const UNIT_NOTES: Record<string, string> = { varix: 'Esophageal varix: about 2 mm is the normal vein\'s own caliber, not a varix', gv: 'Fundal varix: about 2 mm is the normal vein\'s own caliber',
   he: 'HE risk is the model\'s own index, 0 to 1, not a probability' };

@@ -29,7 +29,9 @@ import { TABS, drugChips, fluids, giveFluid, procedures, pressChip, ranOn, type 
 import { appEnv } from './env.ts';
 import { TREAT_WORDS } from './treat.generated.ts';
 import { activeInterventions, factTarget } from '../action/changes.ts';
-import { ORDER_LIMITS, limitLine } from '../../clinical/model-limits.ts';
+import { ORDER_LIMITS, orderLimit, isAscites, limitLine } from '../../clinical/model-limits.ts';
+import { useEngine } from '../../engine/index.ts';
+import { record } from '../tests/feed.ts';
 import { currentParams, presetBase, updateParams, useParamsTick, type Params } from '../action/params.ts';
 import { selectStructure } from '../action/selection.ts';
 import { glideHeight } from '../surface/height-glide.ts';
@@ -67,12 +69,12 @@ function useChanges() {
 const splitLabel = (label: string): [string, string | null] => { const m = /^(.*?)\s+([×\d].*)$/.exec(label); return m ? [m[1]!, m[2]!] : [label, null]; };
 const clearAll = () => updateParams((q) => { const base = presetBase(); if (base) return structuredClone(base); for (const a of activeInterventions(q)) a.remove(q); return q; }, { label: L.clearAll });
 
-function Row({ a, undo }: { a: Active; undo: boolean }) {
+function Row({ a, undo, hadAscites }: { a: Active; undo: boolean; hadAscites: boolean }) {
   const [name, value] = splitLabel(a.label);
   const go = !undo ? factTarget(a.key) : null;
   // Where the model is known to differ from patients, one line under the order (clinical/model-limits.ts); the row's own words stay as they are
   const lim = ORDER_LIMITS[a.key];
-  const note = lim ? <span className="chg-lim">{limitLine(lim)}</span> : null;
+  const note = lim ? <Fade as="span" className="chg-lim" on={!!orderLimit(a.key, hadAscites)}>{limitLine(lim)}</Fade> : null;
   if (go) {
     return (
       <div className="chg about" role="listitem">
@@ -96,14 +98,14 @@ function Row({ a, undo }: { a: Active; undo: boolean }) {
 }
 
 /** The Changes list (chart.js changes()): "About this patient" and "Your changes", the hint while there are none, and Clear all. */
-export function ChangesBody({ about, mine }: { about: Active[]; mine: Active[] }) {
+export function ChangesBody({ about, mine, hadAscites }: { about: Active[]; mine: Active[]; hadAscites: boolean }) {
   return (
     <>
       <div className="chg-list" role="list" data-n={mine.length}>
         {about.length > 0 && <div className="chg-sub">{L.aboutThis}</div>}
-        {about.map((a) => <Row key={`about:${a.label}`} a={a} undo={false} />)}
+        {about.map((a) => <Row key={`about:${a.label}`} a={a} undo={false} hadAscites={hadAscites} />)}
         {about.length > 0 && <div className="chg-sub">{L.yours}</div>}
-        {mine.map((a) => <Row key={`mine:${a.label}`} a={a} undo />)}
+        {mine.map((a) => <Row key={`mine:${a.label}`} a={a} undo hadAscites={hadAscites} />)}
       </div>
       <Fade as="p" axis="y" className="fd-empty" on={mine.length === 0}><b>{L.nothing[0]}</b>{L.nothing[1]}</Fade>
       <Fade as="button" axis="y" type="button" className="link chg-clear" on={mine.length > 0} onClick={clearAll}><span className="chg-clear-w">{L.clear}</span></Fade>
@@ -137,6 +139,7 @@ export function TreatCard() {
   // (a sheet exactly when every surface is one: surface/mode.ts)
   const thumb = useSurfaceMode() === 'sheet', phone = isPhone(device);
   const { about, mine, p } = useChanges();
+  const hadAscites = useEngine((s) => { void s.frames; return record.days.some((d) => isAscites(d.v.asc)); });
   const ref = useRef<HTMLElement>(null), tabsRef = useRef<HTMLDivElement>(null), bodyRef = useRef<HTMLDivElement>(null), paneRef = useRef<HTMLDivElement>(null), rowRef = useRef<HTMLButtonElement>(null);
   useScrollEdges(bodyRef, open && !!p && !page);
   const pageRef = useRef<HTMLDivElement>(null), secRef = useRef<HTMLDetailsElement>(null);
@@ -275,7 +278,7 @@ export function TreatCard() {
   const sections = (
     <details ref={keptSection} className="section chart-sec" data-id="changes">
       <summary onClick={onSummary}><span>{L.changes}</span><Fade className="count fd-count" on={mine.length > 0}>{mine.length || ''}</Fade><I n="chev-down" className="chev" /></summary>
-      <div className="section-body"><ChangesBody about={about} mine={mine} /></div>
+      <div className="section-body"><ChangesBody about={about} mine={mine} hadAscites={hadAscites} /></div>
     </details>
   );
   const paneOf = (id: TabId, cls: string, node: React.ReactNode) => {

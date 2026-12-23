@@ -54,35 +54,6 @@ export const MASLD: Readonly<Record<string, LearnerFields>> = {
       + 'the spleen becomes congested and its stiffness increases. An SSM {fact:ssm.rulein} rules CSPH in. Hers is below that cut-off, so her SSM does not '
       + 'establish CSPH. Source: Baveno VIII 1.16; Wu 2026.',
   },
-  start: {
-    title: 'Liver stiffness in a patient without CSPH',
-    line: 'An LSM of {lsm} with platelets of {plt} rules CSPH out. Without CSPH, Baveno VIII interprets a large, confirmed fall in LSM as possible fibrosis '
-      + 'regression.',
-    notes: 'The rule-out thresholds are an LSM {fact:lsm.ruleout} and platelets {fact:lsm.ruleout.platelets}. Recent food intake affects the measurement, so the LSM is '
-      + 'measured fasting, and it is confirmed on repeat measurement. Source: Baveno VIII 1.4, 1.15; De Silva 2026.',
-    vignette: 'A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of {lsm} and platelets of {plt}. He has never had ascites or bleeding. He begins a diet '
-      + 'and exercise program.',
-  },
-  regress: {
-    title: 'Liver stiffness after a 12% weight loss',
-    line: 'After 1 year, his LSM has fallen from {lsm@start} to {lsm}. This is less than the {fact:lsmfall.ge-30-pct} fall that, once confirmed, may mean the fibrosis '
-      + 'has regressed by ≥1 stage.',
-    notes: 'Weight loss decreases the fat in the hepatocytes, and with less fat the hepatocyte ballooning and the inflammation also decrease. As the liver injury '
-      + 'subsides, the hepatic stellate cells become inactive and produce less collagen, and enzymes in the liver degrade part of the collagen already deposited. A '
-      + 'loss of {fact:share.ge-10-pct} of body weight is associated with regression of fibrosis. In MASLD-related cACLD it is also associated with a fall in LSM of '
-      + '{fact:lsmfall.ge-30-pct}. '
-      + '¶ The interpretation of this fall as regression applies only without CSPH, and its accuracy improves when a second test, such as the ELF score, improves at '
-      + 'the same time. Baveno VIII prefers to interpret these changes as a change in the risk of liver-related events and does not use them to assign a fibrosis '
-      + 'stage. The 12% weight loss is a value chosen for this illustration. Source: Baveno VIII 2.6 to 2.9, 2.13; Hydes 2020; Zhou 2026.',
-  },
-  'regress-lobule': {
-    title: 'Hepatic lobule after one year of weight loss',
-    notes: 'The figure shows the lobule of the same patient one year later. In cirrhosis, bands of collagen called septa surround the regenerative nodules. As the '
-      + 'collagen is degraded, the septa become delicate and perforated. '
-      + '¶ Inflammation increases the stiffness because hepatocytes swell and inflammatory cells infiltrate the tissue, and steatosis can also increase it '
-      + 'independently of fibrosis. During weight loss all three can decrease together, and the LSM does not separate them. Source: Baveno VIII 2.6 to 2.9; Lo and '
-      + 'Kim 2017; Yoo 2019; De Silva 2026.',
-  },
   surgery: {
     title: 'Portal hypertension and the risk of bariatric surgery',
     line: 'Bariatric surgery adds only a modest risk without CSPH. It needs an expert center with CSPH, and it is generally contraindicated in decompensated '
@@ -115,8 +86,6 @@ export const MASLD: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of portal hypertension in MASLD',
-    notes: 'In the first patient, part of the resistance lies upstream of the sinusoids. The second patient has no CSPH, and his LSM falls from {lsm@start} to '
-      + '{lsm@regress}, about a quarter, which is short of the {fact:lsmfall.ge-30-pct} fall that Baveno VIII interprets as possible regression. The BMI, the drugs '
-      + 'and the alcohol do not enter the pressures shown.',
+    notes: 'In the first patient, part of the resistance lies upstream of the sinusoids. The BMI, the drugs and the alcohol do not enter the pressures shown.',
   },
 };

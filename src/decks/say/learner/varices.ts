@@ -35,6 +35,18 @@ export const VARICES: Readonly<Record<string, LearnerFields>> = {
       + '¶ About half of patients have varices when cirrhosis is diagnosed. At endoscopy small varices are {fact:varix.small} and large ones are {fact:varix.large}. '
       + 'Red wale marks are areas where the wall is thin. Source: Sharma and Rameshbabu 2012.',
   },
+  umbilical: {
+    title: 'Paraumbilical, rectal and retroperitoneal collaterals',
+    notes: 'The paraumbilical veins run in the falciform ligament from the left portal vein to the abdominal wall. When they enlarge, blood flows from the umbilicus '
+      + 'outward through the veins of the abdominal wall, and the dilated veins form a caput medusae. A venous hum may be heard over them (Cruveilhier–Baumgarten). '
+      + 'In portal hypertension the flow runs away from the umbilicus. When the IVC is obstructed, the abdominal wall veins carry blood from the lower body around '
+      + 'the obstruction, so the flow is cephalad. '
+      + '¶ The superior rectal vein drains to the portal system, and the middle and inferior rectal veins drain to the systemic circulation. Rectal varices form '
+      + 'where they meet. Hemorrhoids are vascular cushions, and they are no more common in portal hypertension. '
+      + '¶ The retroperitoneal veins of Retzius and spontaneous splenorenal shunts carry portal blood to the IVC and the renal veins. These collaterals rarely '
+      + 'bleed. Large ones divert portal blood around the liver, and the ammonia that it carries from the intestine reaches the systemic circulation. The risk of '
+      + 'hepatic encephalopathy (HE) is therefore increased. Source: Sekine 2019; Nardelli 2020.',
+  },
   gastric: {
     title: 'Gastric varices',
     line: 'Gastric varices continue the esophageal ones down the lesser curve (GOV1) or reach the fundus (GOV2 and IGV1). IGV2 lie elsewhere in the stomach. Fundal '
@@ -45,6 +57,27 @@ export const VARICES: Readonly<Record<string, LearnerFields>> = {
       + '¶ A bleeding fundal varix is treated with cyanoacrylate and then with a TIPS, with or without embolization, as soon as possible. When a TIPS is '
       + 'contraindicated, balloon-occluded retrograde transvenous obliteration (BRTO) is an alternative. In this procedure a catheter is passed into the shunt, a '
       + 'balloon occludes it, and the varix is obliterated. Source: Baveno VIII 5.41; Kim 2026.',
+  },
+  relation: {
+    title: 'Varix size, wall stress and the HVPG',
+    line: 'At an HVPG {fact:gradient.lt-10-mmhg} the esophageal veins keep a normal caliber. Above it, varix size and wall stress rise together. In decompensated '
+      + 'cirrhosis, at {hvpg}, the varix is {varix}.',
+    notes: 'The wall stress rises faster than the size of the varix. By Laplace’s law it is proportional to the transmural pressure multiplied by the radius, and both '
+      + 'increase as the HVPG rises. In the figure, red wale marks are drawn from about 70% of the rupture stress. '
+      + '¶ Each point in the figure is the same liver at a different degree of cirrhosis, after a year at steady state. The varix diameter and the wall stress (as a '
+      + 'fraction of the rupture stress) are plotted against the HVPG. On the left scale, the amber line at {fact:varix.none} marks where the varix exceeds the '
+      + 'caliber of the normal vein, and the red line at 5 mm is the cut-off between a small and a large varix. The ring marks decompensated cirrhosis, and the '
+      + 'point marks CSPH, the patient described first. Real patients vary far more than this single liver. Source: AASLD 2024 Fig. 2, p. 1193.',
+  },
+  nograd: {
+    title: 'Why varices are rare in heart failure',
+    line: 'Collaterals need a portal pressure gradient. In heart failure the portal and systemic venous pressures are both high, so the PPG is {ppg} and varices are '
+      + 'rare.',
+    notes: 'Blood flows through a collateral only when the pressure at its portal end is higher than the pressure at its systemic end. In right heart failure the high '
+      + 'right atrial pressure is transmitted to the azygos vein and also to the hepatic veins, the sinusoids and the portal vein. The pressures at the two ends are '
+      + 'almost equal, and the collaterals do not open. Constrictive pericarditis, which is rare, removes the gradient in the same way. '
+      + '¶ In Budd–Chiari syndrome the resistance lies between the liver and the heart. The portal pressure is high, but the systemic veins that receive the '
+      + 'collateral flow (the azygos vein and the right atrium) stay at normal pressure. A gradient forms, and varices develop.',
   },
   burst: {
     title: 'Wall stress and the rupture of varices',
@@ -66,6 +99,20 @@ export const VARICES: Readonly<Record<string, LearnerFields>> = {
       + 'Red wale marks show where the wall is thinnest, and they run lengthwise along the varix. The figure shows a large varix with these marks. '
       + '¶ The liver function also affects the risk. Patients with Child–Pugh B or C have a higher portal pressure and poorer hemostasis. The “What the scope sees” '
       + 'talk explains how each sign is graded at endoscopy.',
+  },
+  predesci: {
+    title: 'Treatment of CSPH before large varices develop',
+    line: 'An NSBB treats CSPH itself, and it prevents both decompensation and bleeding from large varices. A response is a fall of 10% or more or an HVPG of 12 mmHg '
+      + 'or less, and carvedilol lowers the HVPG.',
+    notes: 'At the CSPH stage the splanchnic inflow is already increased, and an NSBB lowers the portal pressure by reducing it. Below the CSPH threshold an NSBB is '
+      + 'not expected to give such a benefit, and it is not used for it. '
+      + '¶ In the PREDESCI trial, patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}) but no high-risk varices were given propranolol or '
+      + 'carvedilol, or placebo. The beta-blocker lowered the rate of decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends an '
+      + 'NSBB, preferably carvedilol, for compensated cirrhosis with CSPH. A patient who takes one needs no screening endoscopy, because the findings would not '
+      + 'change the treatment. '
+      + '¶ Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if the systolic blood pressure stays '
+      + '{fact:pressure.gt-90-mmhg}. The figure shows the HVPG response. The varices do not shrink within days of starting the drug, and the figure does not include '
+      + 'them. Source: Baveno VIII 3.15, 3.18.',
   },
   primary: {
     title: 'Prevention of the first bleed',
@@ -95,53 +142,6 @@ export const VARICES: Readonly<Record<string, LearnerFields>> = {
       + '{fact:tips.late.cps-b} for Child–Pugh B with active bleeding. '
       + '¶ The “Resuscitating an acute variceal bleed” talk covers the first days of the bleed, and the “Preventing the next variceal bleed” talk covers what '
       + 'follows. Source: Baveno VIII 4.8, 4.9, 4.13, 5.32; AASLD 2024.',
-  },
-  predesci: {
-    title: 'Treatment of CSPH before large varices develop',
-    line: 'An NSBB treats CSPH itself, and it prevents both decompensation and bleeding from large varices. A response is a fall of 10% or more or an HVPG of 12 mmHg '
-      + 'or less, and carvedilol lowers the HVPG.',
-    notes: 'At the CSPH stage the splanchnic inflow is already increased, and an NSBB lowers the portal pressure by reducing it. Below the CSPH threshold an NSBB is '
-      + 'not expected to give such a benefit, and it is not used for it. '
-      + '¶ In the PREDESCI trial, patients with compensated cirrhosis and CSPH (HVPG {fact:csph.hvpg}) but no high-risk varices were given propranolol or '
-      + 'carvedilol, or placebo. The beta-blocker lowered the rate of decompensation or death, mostly by preventing ascites. Baveno VIII therefore recommends an '
-      + 'NSBB, preferably carvedilol, for compensated cirrhosis with CSPH. A patient who takes one needs no screening endoscopy, because the findings would not '
-      + 'change the treatment. '
-      + '¶ Carvedilol is started at {fact:carvedilol.dose-6p25-mgday} and increased to {fact:carvedilol.dose-12p5-mgday} if the systolic blood pressure stays '
-      + '{fact:pressure.gt-90-mmhg}. The figure shows the HVPG response. The varices do not shrink within days of starting the drug, and the figure does not include '
-      + 'them. Source: Baveno VIII 3.15, 3.18.',
-  },
-  umbilical: {
-    title: 'Paraumbilical, rectal and retroperitoneal collaterals',
-    notes: 'The paraumbilical veins run in the falciform ligament from the left portal vein to the abdominal wall. When they enlarge, blood flows from the umbilicus '
-      + 'outward through the veins of the abdominal wall, and the dilated veins form a caput medusae. A venous hum may be heard over them (Cruveilhier–Baumgarten). '
-      + 'In portal hypertension the flow runs away from the umbilicus. When the IVC is obstructed, the abdominal wall veins carry blood from the lower body around '
-      + 'the obstruction, so the flow is cephalad. '
-      + '¶ The superior rectal vein drains to the portal system, and the middle and inferior rectal veins drain to the systemic circulation. Rectal varices form '
-      + 'where they meet. Hemorrhoids are vascular cushions, and they are no more common in portal hypertension. '
-      + '¶ The retroperitoneal veins of Retzius and spontaneous splenorenal shunts carry portal blood to the IVC and the renal veins. These collaterals rarely '
-      + 'bleed. Large ones divert portal blood around the liver, and the ammonia that it carries from the intestine reaches the systemic circulation. The risk of '
-      + 'hepatic encephalopathy (HE) is therefore increased. Source: Sekine 2019; Nardelli 2020.',
-  },
-  nograd: {
-    title: 'Why varices are rare in heart failure',
-    line: 'Collaterals need a portal pressure gradient. In heart failure the portal and systemic venous pressures are both high, so the PPG is {ppg} and varices are '
-      + 'rare.',
-    notes: 'Blood flows through a collateral only when the pressure at its portal end is higher than the pressure at its systemic end. In right heart failure the high '
-      + 'right atrial pressure is transmitted to the azygos vein and also to the hepatic veins, the sinusoids and the portal vein. The pressures at the two ends are '
-      + 'almost equal, and the collaterals do not open. Constrictive pericarditis, which is rare, removes the gradient in the same way. '
-      + '¶ In Budd–Chiari syndrome the resistance lies between the liver and the heart. The portal pressure is high, but the systemic veins that receive the '
-      + 'collateral flow (the azygos vein and the right atrium) stay at normal pressure. A gradient forms, and varices develop.',
-  },
-  relation: {
-    title: 'Varix size, wall stress and the HVPG',
-    line: 'At an HVPG {fact:gradient.lt-10-mmhg} the esophageal veins keep a normal caliber. Above it, varix size and wall stress rise together. In decompensated '
-      + 'cirrhosis, at {hvpg}, the varix is {varix}.',
-    notes: 'The wall stress rises faster than the size of the varix. By Laplace’s law it is proportional to the transmural pressure multiplied by the radius, and both '
-      + 'increase as the HVPG rises. In the figure, red wale marks are drawn from about 70% of the rupture stress. '
-      + '¶ Each point in the figure is the same liver at a different degree of cirrhosis, after a year at steady state. The varix diameter and the wall stress (as a '
-      + 'fraction of the rupture stress) are plotted against the HVPG. On the left scale, the amber line at {fact:varix.none} marks where the varix exceeds the '
-      + 'caliber of the normal vein, and the red line at 5 mm is the cut-off between a small and a large varix. The ring marks decompensated cirrhosis, and the '
-      + 'point marks CSPH, the patient described first. Real patients vary far more than this single liver. Source: AASLD 2024 Fig. 2, p. 1193.',
   },
   summary: {
     title: 'Summary: gradient, varix size and bleeding risk',

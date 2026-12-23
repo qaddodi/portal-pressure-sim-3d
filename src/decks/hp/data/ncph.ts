@@ -1,7 +1,5 @@
 // The deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
-import { EUS_LADDER } from '../../shared-slides.ts';
-import { WEDGE_COMMUNICATION, WEDGE_SEQUENCE } from '../../psvd-wedge.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const DECK_DATA: CopiedDeck = {
@@ -33,10 +31,141 @@ const DECK_DATA: CopiedDeck = {
   ]
  ],
  "summary": "Schistosomiasis and porto-sinusoidal vascular disorder (PSVD): varices and splenomegaly with normal liver stiffness and a normal HVPG, because the resistance is in the portal tracts.",
+ "sections": [
+  ["The PSVD lesion", ["psvd", "psvd-venule", "psvd-sinusoid", "psvd-stain"]],
+  ["Schistosomiasis", ["patient", "tract", "wedge", "stiff"]],
+  ["Diagnosis and care of PSVD", ["psvd-nodules", "psvd-nodules-trichrome", "nrh-no-ph", "path-psvdscore", "path-psvdscope", "psvd-care"]],
+  ["Compared", ["relation", "summary"]]
+ ],
  "topic": "more",
  "short": "Presinusoidal PH",
  "head": "Presinusoidal PH",
  "slides": [
+  {
+   "id": "psvd",
+   "preset": "psvd",
+   "cam": "lobule:triad",
+   "terms": {
+    "portal venules": "lobule:triad"
+   },
+   "data": "tiles",
+   "tiles": [
+    "hvpg",
+    "lsm"
+   ],
+   "kicker": "PSVD",
+   "site": "presin",
+   "title": "What narrows the portal venules when there is no cirrhosis?",
+   "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of {plt}. His liver tests are normal, his liver stiffness is {lsm}, and he takes no medications.",
+   "line": "Obliterative portal venopathy: the portal venules narrow, and in some tracts disappear, so the portal pressure rises while the liver tests and liver " +
+     "stiffness stay normal. Liver biopsy makes the diagnosis.",
+   "causesHead": "Associated with",
+   "causes": [
+    "Immune disorders",
+    "Thiopurines, oxaliplatin",
+    "HIV, didanosine",
+    "Thrombophilia"
+   ],
+   "notes": "Porto-sinusoidal vascular disorder replaces older names such as idiopathic noncirrhotic portal hypertension and hepatoportal sclerosis. It is " +
+     "associated with immune disorders and immunodeficiency, with thiopurines, oxaliplatin and didanosine, with HIV and with thrombophilia. The biopsy " +
+     "shows no cirrhosis, and besides obliterative portal venopathy it can show nodular regenerative hyperplasia or incomplete septal fibrosis. " +
+     "Hepatosplenic schistosomiasis excludes the diagnosis. As in schistosomiasis, the HVPG and LSM underestimate the severity of portal hypertension. " +
+     "Portal vein thrombosis (PVT) can coexist, so Doppler ultrasound is advised {fact:doppler.every-6-months} once there are signs of portal " +
+     "hypertension. Sources: Baveno VIII Table S2, 8.40, 8.50.",
+   "ask": [
+    "How is porto-sinusoidal vascular disorder diagnosed?",
+    "An adequate liver biopsy that excludes cirrhosis, then the Baveno VIII score: a specific sign of portal hypertension (varices, collaterals) " +
+      "scores 3, a major lesion (nodular regenerative hyperplasia, muscularized portal venules, or stenosis of the venules in " +
+      "{fact:share.ormore-50-pct} or more of the tracts) 5, and a total of 5 or more is definite."
+   ]
+  },
+  {
+   "id": "psvd-venule",
+   "preset": "psvd",
+   "cam": "lobule:triad",
+   "beats": [{"cam": "lobule"}, {"cam": "sinusoid"}],
+   "terms": {
+    "portal venules": "lobule:triad",
+    "sinusoid": "sinusoid:lumen"
+   },
+   "data": "tiles",
+   "tiles": [
+    "pv",
+    "hvpg"
+   ],
+   "kicker": "PSVD",
+   "site": "presin",
+   "title": "Which portal venules are still open?",
+   "line": "Find the artery and the bile duct in this tract, then the venule: it has narrowed to a small opening inside a thick wall. Step back, and the tracts " +
+     "differ: some are spared, some narrowed, one has no venule at all. Then follow a narrowed venule into its sinusoid.",
+   "notes": "Obliterative portal venopathy is the lesion most often found in porto-sinusoidal vascular disorder. A portal tract normally holds a venule, " +
+     "an arteriole and a bile duct, and the venule is the largest of the three, so on a biopsy look for the artery and the duct first and then ask " +
+     "where the venule is. The lesion runs from a narrowed lumen to a venule that has gone, and a narrowed venule inside a thickened muscular wall " +
+     "is called muscularized. Tracts are affected unevenly, so the tract next door can look normal, and in the drawing the mix of spared, narrowed " +
+     "and closed tracts is a drawing choice, not a measured proportion. Baveno VIII counts muscularized portal venules, or stenosis of the portal " +
+     "venules in {fact:share.ormore-50-pct} or more of the portal tracts, as a major histologic criterion " +
+     "(8.43). A venule that has gone cannot carry portal blood to its sinusoids, which is why the resistance sits upstream of them. Sources: " +
+     "Baveno VIII 8.43; the 2026 multisociety consensus (Hernandez-Gea et al., Hepatol Int 2026, PMID 42207228).",
+   "ask": [
+    "A biopsy tract shows a hepatic artery and a bile duct but no portal venule. What is the lesion, and what share of the tracts must show it to count as a major criterion?",
+    "Obliterative portal venopathy. Stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts is a major criterion, and in " +
+    "{fact:share.range-25-to-49-pct} a minor one (Baveno VIII 8.43)."
+   ]
+  },
+  {
+   "id": "psvd-sinusoid",
+   "preset": "psvd",
+   "cam": "sinusoid",
+   "terms": {
+    "sinusoid": "sinusoid:lumen"
+   },
+   "data": "tiles",
+   "tiles": [
+    "pv",
+    "hvpg"
+   ],
+   "kicker": "PSVD",
+   "site": "presin",
+   "title": "What lies beyond the narrowed venule?",
+   "line": "Beyond the block the sinusoid stays open, and in some biopsies it is patchily widened. The wedged catheter reads downstream of the block, " +
+     "so the HVPG is {hvpg} while the portal vein reads {pv}.",
+   "notes": "In porto-sinusoidal vascular disorder the block sits in the portal venules, upstream of the sinusoids, and the sinusoid itself is not " +
+     "narrowed. Patchy, non-zonal sinusoidal dilatation is among the less specific lesions in the EASL vascular liver disease guideline, and " +
+     "megasinusoids with fibrosis were one of the subtypes in a series of PSVD biopsies (Bihari et al., J Clin Pathol 2025, PMID 38242555). " +
+     "In the drawing the venule narrows into the sinusoid over a short throat and the blood speeds up through it; the length of the throat and " +
+     "the share of the lumen lost are drawing choices, not measurements. Nothing is claimed here about fenestration or hepatic lymph in PSVD. " +
+     "The wedged catheter reads the pressure downstream of the block, which is why the HVPG stays normal or only mildly raised while the portal " +
+     "vein pressure is high.",
+   "ask": [
+    "A biopsy shows a narrowed portal venule and open sinusoids. Where is the resistance, and what does the wedged catheter read?",
+    "Upstream of the sinusoids, in the portal venule. The wedged catheter reads the sinusoid beyond the block, so the HVPG stays normal or only mildly raised."
+   ]
+  },
+  {
+   "id": "psvd-stain",
+   "preset": "psvd",
+   "cam": "lobule",
+   "layers": [
+    "trichrome"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "hvpg",
+    "lsm"
+   ],
+   "kicker": "PSVD",
+   "site": "presin",
+   "title": "What does the trichrome stain show in PSVD?",
+   "line": "The collagen stays in the portal tracts, with no septa ringing nodules. That absence is part of the diagnosis, and it is why the LSM is only {lsm}.",
+   "notes": "Thin, incomplete septa can occur and are one of the specific lesions (incomplete septal fibrosis). The portal venules are narrowed or absent " +
+     "(obliterative portal venopathy), and a reticulin stain shows nodular regenerative hyperplasia better than the trichrome does. The stain shows only " +
+     "the portal tract collagen. A biopsy counts as adequate at 15 mm or more with a fragment of 10 mm or more, or when an expert pathologist finds it " +
+     "adequate. Sources: Baveno VIII 8.41.",
+   "ask": [
+    "Why must the biopsy be adequate to diagnose PSVD?",
+    "The diagnosis requires the absence of cirrhosis, and a short or fragmented core can miss it."
+   ]
+  },
   {
    "id": "patient",
    "preset": "schisto",
@@ -60,7 +189,7 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "varix"
    ],
-   "kicker": "The patient",
+   "kicker": "Schistosomiasis",
    "site": "presin",
    "title": "Varices with normal liver function: what do you consider?",
    "vignette": "A 27-year-old woman who grew up near Lake Victoria in Uganda is admitted with hematemesis. She has never had jaundice, and she does not drink alcohol.",
@@ -105,7 +234,7 @@ const DECK_DATA: CopiedDeck = {
      "Severe"
     ]
    },
-   "kicker": "Site of resistance",
+   "kicker": "Schistosomiasis",
    "site": "presin",
    "title": "Why does her liver function stay normal?",
    "line": "Schistosome eggs lodge in the portal venules; granulomas and fibrosis narrow them, while the sinusoids downstream stay at {sin}.",
@@ -126,7 +255,7 @@ const DECK_DATA: CopiedDeck = {
     "whvp",
     "hvpg"
    ],
-   "kicker": "Site of resistance",
+   "kicker": "Schistosomiasis",
    "site": "presin",
    "title": "Why does the wedge pressure read normal?",
    "line": "The resistance is presinusoidal, so the HVPG is {hvpg}. The portal vein reads {pv}. Over the vena cava that is a PPG of {ppg}, a gradient the wedged catheter does not see.",
@@ -136,38 +265,6 @@ const DECK_DATA: CopiedDeck = {
     "Perform a transjugular liver biopsy: clinically evident portal hypertension with a normal HVPG points to a presinusoidal cause such as PSVD."
    ]
   },
-  {
-   "id": "eus",
-   "procedure": "eus",
-   "cam": "liver",
-   "tool": {
-    "kind": "reading"
-   },
-   "data": "tiles",
-   "tiles": [
-    "hvpg",
-    "eus",
-    "pv"
-   ],
-   "key": [
-    "eus"
-   ],
-   "kicker": "Site of resistance",
-   "site": "presin",
-   "title": "Can the portal pressure gradient be measured directly?",
-   "line": "An EUS-guided needle passed through the stomach measures the portal and hepatic vein pressures. Here the EUS-PPG is {eus} with the portal vein at {pv}; the HVPG was {hvpg}.",
-   "notes": "Press Next to step through it: the echoendoscope in, the portal vein, the hepatic vein, and the gradient. A linear echoendoscope in the proximal stomach images the left lobe. The needle enters the left portal vein first and then the left hepatic vein, and the gradient is the difference between the two pressures, from one needle in one session. Because the needle measures the pressure inside the vein itself, the gradient detects the presinusoidal resistance the HVPG misses. Read the absolute portal vein pressure beside the gradient: it is the pressure the portal system actually carries, and a recent multicenter study of cirrhotic and noncirrhotic patients together found its discrimination of later decompensation comparable to the gradient's (Tarantino 2026). That cohort was not PSVD alone, so it gives no PSVD threshold. The value of EUS-guided portal pressure gradient measurement in PSVD or noncirrhotic portal fibrosis (NCPF) is still a research question for Baveno VIII, so it is not a standard test; it is done in expert centers under sedation, which can lower the measured pressures. Sources: Baveno VIII RA8.18, RA8.24.",
-   "ask": [
-    "Why can EUS-PPG detect portal hypertension that the HVPG missed?",
-    "It measures the portal vein itself, upstream of the presinusoidal resistance; the WHVP reflects only sinusoidal pressure."
-   ]
-  },
-  {
-   ...EUS_LADDER,
-   "id": "eus-ladder",
-   "kicker": "Site of resistance"
-  },
-  ...WEDGE_SEQUENCE, ...WEDGE_COMMUNICATION,
   {
    "id": "stiff",
    "cam": "liver",
@@ -184,7 +281,7 @@ const DECK_DATA: CopiedDeck = {
    "key": [
     "lsm"
    ],
-   "kicker": "Site of resistance",
+   "kicker": "Schistosomiasis",
    "site": "presin",
    "title": "Why does liver stiffness stay low?",
    "line": "In presinusoidal disease such as schistosomiasis or PSVD, liver stiffness (LSM) stays low despite portal hypertension: here {lsm}, {fact:lsm.lt-10-kpa}. In cirrhosis it tracks the HVPG. Varices with a normal LSM point to a noncirrhotic cause.",
@@ -192,122 +289,6 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "LSM {lsm} with large varices. Does that rule out portal hypertension?",
     "No: it argues against cirrhosis. Portal hypertension with a normal LSM points to a noncirrhotic cause."
-   ]
-  },
-  {
-   "id": "psvd",
-   "preset": "psvd",
-   "cam": "lobule:triad",
-   "terms": {
-    "portal venules": "lobule:triad"
-   },
-   "data": "tiles",
-   "tiles": [
-    "hvpg",
-    "lsm"
-   ],
-   "kicker": "Another patient",
-   "site": "presin",
-   "title": "What narrows the portal venules without schistosomiasis?",
-   "vignette": "A 34-year-old man who has never left Europe has splenomegaly and a platelet count of {plt}. His liver tests are normal, his liver stiffness is {lsm}, and he takes no medications.",
-   "line": "In another patient, without schistosomiasis, the same picture comes from obliterative portal venopathy: the portal venules narrow, and in " +
-     "some tracts disappear. Liver biopsy makes the diagnosis.",
-   "causesHead": "Associated with",
-   "causes": [
-    "Immune disorders",
-    "Thiopurines, oxaliplatin",
-    "HIV, didanosine",
-    "Thrombophilia"
-   ],
-   "notes": "Porto-sinusoidal vascular disorder replaces older names such as idiopathic noncirrhotic portal hypertension and hepatoportal sclerosis. It is associated with immune disorders and immunodeficiency, with thiopurines, oxaliplatin and didanosine, with HIV and with thrombophilia. The biopsy shows no cirrhosis, and besides obliterative portal venopathy it can show nodular regenerative hyperplasia or incomplete septal fibrosis. Hepatosplenic schistosomiasis excludes the diagnosis. As in schistosomiasis, the HVPG and LSM underestimate the severity of portal hypertension. Portal vein thrombosis (PVT) can coexist, so Doppler ultrasound is advised {fact:doppler.every-6-months} once there are signs of portal hypertension. Sources: Baveno VIII Table S2, 8.40, 8.50.",
-   "ask": [
-    "How is porto-sinusoidal vascular disorder diagnosed?",
-    "An adequate liver biopsy that excludes cirrhosis, then the Baveno VIII score: a specific sign of portal hypertension (varices, collaterals) " +
-      "scores 3, a major lesion (nodular regenerative hyperplasia, muscularized portal venules, or stenosis of the venules in " +
-      "{fact:share.ormore-50-pct} or more of the tracts) 5, and a total of 5 or more is definite."
-   ]
-  },
-  {
-   "id": "psvd-venule",
-   "preset": "psvd",
-   "cam": "lobule:triad",
-   "beats": [{"cam": "lobule"}, {"cam": "sinusoid"}],
-   "terms": {
-    "portal venules": "lobule:triad",
-    "sinusoid": "sinusoid:lumen"
-   },
-   "data": "tiles",
-   "tiles": [
-    "pv",
-    "hvpg"
-   ],
-   "kicker": "Another patient",
-   "site": "presin",
-   "title": "Which portal venules are still open?",
-   "line": "Find the artery and the bile duct in this tract, then the venule: it has narrowed to a small opening inside a thick wall. Step back, and the tracts " +
-     "differ: some are spared, some narrowed, one has no venule at all. Then follow a narrowed venule into its sinusoid.",
-   "notes": "Obliterative portal venopathy is the lesion most often found in porto-sinusoidal vascular disorder. A portal tract normally holds a venule, " +
-     "an arteriole and a bile duct, and the venule is the largest of the three, so on a biopsy look for the artery and the duct first and then ask " +
-     "where the venule is. The lesion runs from a narrowed lumen to a venule that has gone, and a narrowed venule inside a thickened muscular wall " +
-     "is called muscularized. Tracts are affected unevenly, so the tract next door can look normal, and in the drawing the mix of spared, narrowed " +
-     "and closed tracts is a drawing choice, not a measured proportion. Baveno VIII counts muscularized portal venules, or stenosis of the portal " +
-     "venules in {fact:share.ormore-50-pct} or more of the portal tracts, as a major histologic criterion " +
-     "(8.43). A venule that has gone cannot carry portal blood to its sinusoids, which is why the resistance sits upstream of them. Sources: " +
-     "Baveno VIII 8.43; the 2026 multisociety consensus (Hernandez-Gea et al., Hepatol Int 2026, PMID 42207228).",
-   "ask": [
-    "A biopsy tract shows a hepatic artery and a bile duct but no portal venule. What is the lesion, and what share of the tracts must show it to count as a major criterion?",
-    "Obliterative portal venopathy. Stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts is a major criterion, and in {fact:share.range-25-to-49-pct} a minor one (Baveno VIII 8.43)."
-   ]
-  },
-  {
-   "id": "psvd-sinusoid",
-   "preset": "psvd",
-   "cam": "sinusoid",
-   "terms": {
-    "sinusoid": "sinusoid:lumen"
-   },
-   "data": "tiles",
-   "tiles": [
-    "pv",
-    "hvpg"
-   ],
-   "kicker": "Another patient",
-   "site": "presin",
-   "title": "What lies beyond the narrowed venule?",
-   "line": "Beyond the block the sinusoid stays open, and in some biopsies it is patchily widened. The wedged catheter reads downstream of the block, " +
-     "so the HVPG is {hvpg} while the portal vein reads {pv}.",
-   "notes": "In porto-sinusoidal vascular disorder the block sits in the portal venules, upstream of the sinusoids, and the sinusoid itself is not " +
-     "narrowed. Patchy, non-zonal sinusoidal dilatation is among the less specific lesions in the EASL vascular liver disease guideline, and " +
-     "megasinusoids with fibrosis were one of the subtypes in a series of PSVD biopsies (Bihari et al., J Clin Pathol 2025, PMID 38242555). " +
-     "In the drawing the venule narrows into the sinusoid over a short throat and the blood speeds up through it; the length of the throat and " +
-     "the share of the lumen lost are drawing choices, not measurements. Nothing is claimed here about fenestration or hepatic lymph in PSVD. " +
-     "The wedged catheter reads the pressure downstream of the block, which is why the HVPG stays normal or only mildly raised while the portal " +
-     "vein pressure is high.",
-   "ask": [
-    "A biopsy shows a narrowed portal venule and open sinusoids. Where is the resistance, and what does the wedged catheter read?",
-    "Upstream of the sinusoids, in the portal venule. The wedged catheter reads the sinusoid beyond the block, so the HVPG stays normal or only mildly raised."
-   ]
-  },
-  {
-   "id": "psvd-stain",
-   "preset": "psvd",
-   "cam": "lobule",
-   "layers": [
-    "trichrome"
-   ],
-   "data": "tiles",
-   "tiles": [
-    "hvpg",
-    "lsm"
-   ],
-   "kicker": "Another patient",
-   "site": "presin",
-   "title": "What does the trichrome stain show in PSVD?",
-   "line": "The collagen stays in the portal tracts, with no septa ringing nodules. That absence is part of the diagnosis, and it is why the LSM is only {lsm}.",
-   "notes": "Thin, incomplete septa can occur and are one of the specific lesions (incomplete septal fibrosis). The portal venules are narrowed or absent (obliterative portal venopathy), and a reticulin stain shows nodular regenerative hyperplasia better than the trichrome does. The stain shows only the portal tract collagen. A biopsy counts as adequate at 15 mm or more with a fragment of 10 mm or more, or when an expert pathologist finds it adequate. Sources: Baveno VIII 8.41.",
-   "ask": [
-    "Why must the biopsy be adequate to diagnose PSVD?",
-    "The diagnosis requires the absence of cirrhosis, and a short or fragmented core can miss it."
    ]
   },
   {
@@ -330,7 +311,7 @@ const DECK_DATA: CopiedDeck = {
      "preset": "cirr-comp"
     }
    ],
-   "kicker": "Another patient",
+   "kicker": "PSVD",
    "site": "presin",
    "title": "Are those nodules separated by scar?",
    "line": "Under reticulin both livers look nodular. The stain outlines the cell plates: it does not say whether collagen walls the nodules in.",
@@ -366,7 +347,7 @@ const DECK_DATA: CopiedDeck = {
      "preset": "cirr-comp"
     }
    ],
-   "kicker": "Another patient",
+   "kicker": "PSVD",
    "site": "presin",
    "title": "Where does the collagen lie on trichrome?",
    "line": "In nodular regenerative hyperplasia the blue stays at the portal tracts. In cirrhosis it runs from tract to tract and walls the nodules in.",
@@ -391,7 +372,7 @@ const DECK_DATA: CopiedDeck = {
     "pv",
     "plt"
    ],
-   "kicker": "Another patient",
+   "kicker": "PSVD",
    "site": "presin",
    "title": "Do nodules on the biopsy mean portal hypertension?",
    "line": "A patient with nodular regenerative hyperplasia on the biopsy has an HVPG of {hvpg}, a portal vein pressure of {pv} and platelets of {plt}.",
@@ -406,37 +387,6 @@ const DECK_DATA: CopiedDeck = {
     "A biopsy for abnormal liver tests shows nodular regenerative hyperplasia in a patient with normal platelets and no varices. Does that mean portal hypertension?",
     "No. At autopsy only {fact:nrh.ph-autopsy} of livers with nodular regenerative hyperplasia had portal hypertension, and Baveno VIII 8.40 says " +
       "the absence of portal hypertension does not rule out PSVD."
-   ]
-  },
-  {
-   "id": "path-psvdscope",
-   "preset": "psvd",
-   "cam": "liver",
-   "glow": [
-    "liver"
-   ],
-   "tool": {
-    "kind": "path",
-    "of": "psvdscope",
-    "short": "EGD screening",
-    "patient": {
-     "bili": 0.8,
-     "v": "small"
-    }
-   },
-   "data": "tiles",
-   "tiles": [
-    "ssm"
-   ],
-   "kicker": "Another patient",
-   "site": "presin",
-   "title": "In PSVD, do the stiffness rules spare the endoscopy?",
-   "line": "A spleen stiffness of {ssm} does not spare the endoscopy: the stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so screen with EGD at diagnosis.",
-   "notes": "The same approach covers noncirrhotic portal fibrosis (NCPF), and screening is set at diagnosis. Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely; a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated {fact:egd.every-2-years} if it shows no varices and every year if it shows small varices. At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL and the small varices are given with the case, and the follow-up intervals apply after an EGD that showed no varices or small varices. Sources: Baveno VIII 8.46 to 8.48.",
-   "ask": [
-    "A patient with PSVD has a spleen stiffness of 35 kPa and a bilirubin of 1.3 mg/dL. Does he need screening EGD?",
-    "Yes. His spleen stiffness is {fact:ssm.spare}, but his bilirubin is not {fact:bilirubin.lt-1-mgdl}, so the PSVD rule for omitting endoscopy does not "
-      + "apply and screening EGD is performed. Sources: Baveno VIII 8.47."
    ]
   },
   {
@@ -461,7 +411,7 @@ const DECK_DATA: CopiedDeck = {
    "tiles": [
     "ssm"
    ],
-   "kicker": "Another patient",
+   "kicker": "PSVD",
    "site": "presin",
    "title": "How is PSVD scored from the signs and the biopsy?",
    "line": "A spleen stiffness of {ssm}, above {fact:ssm.above-40-kpa} without a myeloproliferative neoplasm, is a specific sign of portal hypertension and scores 3. With a minor lesion on the biopsy (2) the total is 5: definite PSVD. A specific sign with normal histology scores 3, possible PSVD. Cirrhosis must first be excluded on an adequate biopsy.",
@@ -481,6 +431,42 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "A patient with no cirrhosis on an adequate biopsy has portosystemic collaterals on imaging and normal histology. Is PSVD established?",
     "Not yet: a specific sign (3) with normal histology (0) is possible PSVD. Refer him to an expert vascular liver center and follow for new signs; a lesion on a repeat biopsy makes it definite."
+   ]
+  },
+  {
+   "id": "path-psvdscope",
+   "preset": "psvd",
+   "cam": "liver",
+   "glow": [
+    "liver"
+   ],
+   "tool": {
+    "kind": "path",
+    "of": "psvdscope",
+    "short": "EGD screening",
+    "patient": {
+     "bili": 0.8,
+     "v": "small"
+    }
+   },
+   "data": "tiles",
+   "tiles": [
+    "ssm"
+   ],
+   "kicker": "PSVD",
+   "site": "presin",
+   "title": "In PSVD, do the stiffness rules spare the endoscopy?",
+   "line": "A spleen stiffness of {ssm} does not spare the endoscopy: the stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so screen with EGD at diagnosis.",
+   "notes": "The same approach covers noncirrhotic portal fibrosis (NCPF), and screening is set at diagnosis. Screening can be omitted, at diagnosis and in " +
+     "follow-up, only when the spleen stiffness is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are " +
+     "then unlikely; a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated {fact:egd.every-2-years} if it shows no " +
+     "varices and every year if it shows small varices. At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL " +
+     "and the small varices are given with the case, and the follow-up intervals apply after an EGD that showed no varices or small varices. Sources: " +
+     "Baveno VIII 8.46 to 8.48.",
+   "ask": [
+    "A patient with PSVD has a spleen stiffness of 35 kPa and a bilirubin of 1.3 mg/dL. Does he need screening EGD?",
+    "Yes. His spleen stiffness is {fact:ssm.spare}, but his bilirubin is not {fact:bilirubin.lt-1-mgdl}, so the PSVD rule for omitting endoscopy does not "
+      + "apply and screening EGD is performed. Sources: Baveno VIII 8.47."
    ]
   },
   {
@@ -513,7 +499,7 @@ const DECK_DATA: CopiedDeck = {
     ],
     "verdict": "Every 6 months: Doppler to screen for PVT (8.50)."
    },
-   "kicker": "Another patient",
+   "kicker": "PSVD",
    "site": "presin",
    "title": "How is variceal bleeding in PSVD managed?",
    "line": "If he bleeds, acute management and secondary prophylaxis follow the cirrhosis guidelines. TIPS is for recurrent or refractory bleeding, and liver transplant for severe complications.",

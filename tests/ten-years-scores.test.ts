@@ -23,7 +23,7 @@ function cardOf(id: string) {
 }
 
 test('each year reads Child–Pugh and MELD from the case, and the words agree with the card', () => {
-  for (const id of ['d0-liver', 'diuretics-liver', 'bands-liver', 'tips-recomp', 'list']) {
+  for (const id of ['d0-liver', 'diuretics-liver', 'tips-recomp', 'list']) {
     const { s, sc } = cardOf(id);
     assert.equal(sc.missing.length, 0, `${id}: every component is given (${sc.missing})`);
     const words = `${s.line ?? ''} | ${s.notes ?? ''}`;
@@ -33,13 +33,13 @@ test('each year reads Child–Pugh and MELD from the case, and the words agree w
 });
 
 test('his liver function never improves over the ten years: the total and the MELD only rise', () => {
-  const order = ['d0-liver', 'diuretics-liver', 'bands-liver', 'tips-recomp', 'list'].map((id) => cardOf(id).sc);
+  const order = ['d0-liver', 'diuretics-liver', 'tips-recomp', 'list'].map((id) => cardOf(id).sc);
   for (let i = 1; i < order.length; i++) {
     assert.ok(order[i]!.total! >= order[i - 1]!.total!, `Child–Pugh falls between card ${i - 1} and ${i}`);
     assert.ok(order[i]!.meld! >= order[i - 1]!.meld!, `MELD falls between card ${i - 1} and ${i}`);
   }
   assert.deepEqual([order[0]!.cls, order[0]!.total], ['A', 5], 'year 0 is Child–Pugh A5');
-  assert.deepEqual([order[2]!.cls, order[2]!.total], ['B', 8], 'year 8 is the Child–Pugh B 8 the bleed slides name');
+  assert.deepEqual([order[1]!.cls, order[1]!.total], ['B', 8], 'year 6 is the Child–Pugh B 8 the bleed slides name');
 });
 
 test('year 9 is not yet Child–Pugh A5 or A6, so the recompensation verdict says so', () => {

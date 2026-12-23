@@ -59,7 +59,7 @@ test('no slide of any talk makes any organ glow: every organ it pins gets its ou
       assert.equal(o.ink.uniforms.hiOn!.value, organTakesPin(id) ? 1 : 0, `${at}: ${id} ${organTakesPin(id) ? 'keeps' : 'wears no'} outline`);
     }
   }
-  assert.ok(slides > 500 && pinned > 20 && liverSlides > 5, `${slides} slides, ${pinned} pin organs, ${liverSlides} pin the liver`);
+  assert.ok(slides > 480 && pinned > 20 && liverSlides > 5, `${slides} slides, ${pinned} pin organs, ${liverSlides} pin the liver`);
 });
 
 test('a lit liver (tapped, pinned, or a lapse glow) never makes a glow: the one road, highlight.ts glowOf, asks the gate first', () => {

@@ -2,37 +2,6 @@
 import type { LearnerFields } from '../learner.ts';
 
 export const OUTFLOW: Readonly<Record<string, LearnerFields>> = {
-  sos: {
-    title: 'Sinusoidal obstruction syndrome after conditioning chemotherapy',
-    line: 'Sloughed endothelial cells and debris raise the resistance at the central veins, and hepatomegaly and ascites develop within weeks.',
-    notes: 'Sinusoidal obstruction syndrome (SOS, also called veno-occlusive disease) begins with injury to the sinusoidal endothelium. The injury may come from '
-      + 'conditioning with busulfan, cyclophosphamide or total body irradiation, from oxaliplatin, from thiopurines or from pyrrolizidine alkaloids in herbal teas. '
-      + 'The injured endothelial cells become rounded, and gaps open between them. Fluid and blood cells pass through the gaps into the space of Disse, the '
-      + 'sinusoids narrow, and the detached cells obstruct the flow of blood. '
-      + '¶ Blood continues to enter the sinusoids but leaves them slowly. The sinusoidal pressure rises, the liver becomes congested and tender, and more fluid '
-      + 'filters into the liver tissue and the peritoneal cavity. SOS usually presents {fact:interval.within-3-weeks} of HSCT, although late-onset forms occur. '
-      + '¶ Painful hepatomegaly and ascites can also arise from other mechanisms. In a patient with severe tricuspid regurgitation, the elevated right atrial '
-      + 'pressure is transmitted back to the hepatic veins. Source: Mavrikou 2023.',
-  },
-  soswedge: {
-    title: 'Measurement of the HVPG in SOS',
-    line: 'The hepatic veins are patent, so the catheter wedges and the HVPG is {hvpg}, above the {10 mmHg} cut-off. An elevated HVPG supports SOS but does not prove '
-      + 'it alone.',
-    notes: 'The HVPG is the wedged hepatic venous pressure (WHVP) minus the free hepatic venous pressure (FHVP). The WHVP reflects the pressure in the sinusoids, and '
-      + 'the FHVP is measured in the open hepatic vein. In SOS the resistance lies between the two, so the WHVP rises, the FHVP does not, and the HVPG increases. '
-      + '¶ The line in the figure is the CSPH cut-off, and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. A transjugular liver biopsy can be '
-      + 'obtained in the same procedure without puncturing the liver capsule, which matters because these patients have thrombocytopenia and ascites. Source: Baveno '
-      + 'VIII 2.5, 7.16; Fortea 2020.',
-  },
-  recover: {
-    title: 'Recovery and treatment of SOS',
-    line: 'As the endothelium heals, the central veins clear. Over the following weeks the ascites shrinks to {asc} and the HVPG falls to {hvpg}.',
-    notes: 'When the central veins clear, the resistance to outflow falls and the sinusoidal pressure falls with it. Less fluid filters into the liver tissue, and the '
-      + 'ascites is gradually absorbed. The course shown is one recovery, and SOS does not always resolve without treatment. '
-      + '¶ Mild SOS is managed with supportive care (fluid and sodium management, diuretics, analgesia) and close monitoring, because it can progress. Early '
-      + 'treatment can be considered as it worsens. Defibrotide is the treatment for severe and very severe SOS, which carries high mortality with renal or '
-      + 'respiratory failure. For prevention, reduced-intensity conditioning is used where possible, and many centers give ursodeoxycholic acid prophylaxis.',
-  },
   normal: {
     title: 'Normal hepatic vein flow and the right atrium',
     line: 'Antegrade flow toward the heart forms two waves in each cardiac cycle (S and D). Atrial contraction briefly reverses it (a), with a small v wave between S '
@@ -103,6 +72,37 @@ export const OUTFLOW: Readonly<Record<string, LearnerFields>> = {
       + '¶ Heart failure, the IVC web and, rarely, constrictive pericarditis lie far below the line. In the figure the LSM rises about 2 kPa for each mmHg of FHVP '
       + 'above about {fact:fhvp.above-6-mmhg}, whatever the cause. This slope is an estimate made for the figure and has not been published. Real patients vary far '
       + 'more than this single liver. Source: Baveno VIII 1.16; AASLD 2024 Table 1; Girerd 2025.',
+  },
+  sos: {
+    title: 'Sinusoidal obstruction syndrome after conditioning chemotherapy',
+    line: 'Sloughed endothelial cells and debris raise the resistance at the central veins, and hepatomegaly and ascites develop within weeks.',
+    notes: 'Sinusoidal obstruction syndrome (SOS, also called veno-occlusive disease) begins with injury to the sinusoidal endothelium. The injury may come from '
+      + 'conditioning with busulfan, cyclophosphamide or total body irradiation, from oxaliplatin, from thiopurines or from pyrrolizidine alkaloids in herbal teas. '
+      + 'The injured endothelial cells become rounded, and gaps open between them. Fluid and blood cells pass through the gaps into the space of Disse, the '
+      + 'sinusoids narrow, and the detached cells obstruct the flow of blood. '
+      + '¶ Blood continues to enter the sinusoids but leaves them slowly. The sinusoidal pressure rises, the liver becomes congested and tender, and more fluid '
+      + 'filters into the liver tissue and the peritoneal cavity. SOS usually presents {fact:interval.within-3-weeks} of HSCT, although late-onset forms occur. '
+      + '¶ Painful hepatomegaly and ascites can also arise from other mechanisms. In a patient with severe tricuspid regurgitation, the elevated right atrial '
+      + 'pressure is transmitted back to the hepatic veins. Source: Mavrikou 2023.',
+  },
+  soswedge: {
+    title: 'Measurement of the HVPG in SOS',
+    line: 'The hepatic veins are patent, so the catheter wedges and the HVPG is {hvpg}, above the {10 mmHg} cut-off. An elevated HVPG supports SOS but does not prove '
+      + 'it alone.',
+    notes: 'The HVPG is the wedged hepatic venous pressure (WHVP) minus the free hepatic venous pressure (FHVP). The WHVP reflects the pressure in the sinusoids, and '
+      + 'the FHVP is measured in the open hepatic vein. In SOS the resistance lies between the two, so the WHVP rises, the FHVP does not, and the HVPG increases. '
+      + '¶ The line in the figure is the CSPH cut-off, and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. A transjugular liver biopsy can be '
+      + 'obtained in the same procedure without puncturing the liver capsule, which matters because these patients have thrombocytopenia and ascites. Source: Baveno '
+      + 'VIII 2.5, 7.16; Fortea 2020.',
+  },
+  recover: {
+    title: 'Recovery and treatment of SOS',
+    line: 'As the endothelium heals, the central veins clear. Over the following weeks the ascites shrinks to {asc} and the HVPG falls to {hvpg}.',
+    notes: 'When the central veins clear, the resistance to outflow falls and the sinusoidal pressure falls with it. Less fluid filters into the liver tissue, and the '
+      + 'ascites is gradually absorbed. The course shown is one recovery, and SOS does not always resolve without treatment. '
+      + '¶ Mild SOS is managed with supportive care (fluid and sodium management, diuretics, analgesia) and close monitoring, because it can progress. Early '
+      + 'treatment can be considered as it worsens. Defibrotide is the treatment for severe and very severe SOS, which carries high mortality with renal or '
+      + 'respiratory failure. For prevention, reduced-intensity conditioning is used where possible, and many centers give ursodeoxycholic acid prophylaxis.',
   },
   summary: {
     title: 'Summary of posthepatic causes',
