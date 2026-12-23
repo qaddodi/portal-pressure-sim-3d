@@ -74,10 +74,11 @@ export class El {
   get nextElementSibling(): El | null { const p = this.parentElement; return p ? p.children[p.children.indexOf(this) + 1] ?? null : null; }
   get textContent(): string { return this.text + this.children.map((c) => c.textContent).join(''); }
   set textContent(t: string) { for (const c of this.children) c.parentElement = null; this.children = []; this.text = t; }
-  setAttribute(k: string, v: string) { this.attrs[k] = v; this.touch(); }
-  getAttribute(k: string): string | null { return this.attrs[k] ?? null; }
+  // (`class` and `style` read and write as a browser reflects them: the page maker puts both back between trial layings)
+  setAttribute(k: string, v: string) { if (k === 'class') this.className = v; else if (k === 'style') this.style.cssText = v; else { this.attrs[k] = v; this.touch(); } }
+  getAttribute(k: string): string | null { return k === 'class' ? this.className || null : k === 'style' ? this.style.cssText || null : this.attrs[k] ?? null; }
   getAttributeNames(): string[] { return Object.keys(this.attrs); }
-  removeAttribute(k: string) { delete this.attrs[k]; this.touch(); }
+  removeAttribute(k: string) { if (k === 'class') this.className = ''; else if (k === 'style') this.style.cssText = ''; else { delete this.attrs[k]; this.touch(); } }
   matches(sel: string) { const [tag, ...cls] = sel.split('.'); return (!tag || tag === this.tagName) && cls.every((c) => this.classList.contains(c)); }
   querySelector(sel: string): El | null { for (const c of this.children) { if (c.matches(sel)) return c; const f = c.querySelector(sel); if (f) return f; } return null; }
   contains(x: El | null): boolean { for (let e = x; e; e = e.parentElement) if (e === this) return true; return false; }

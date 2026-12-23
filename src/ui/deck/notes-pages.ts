@@ -44,6 +44,7 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
     /** Lays every sheet: each in the versions of TRIES (stopping at the first that is good enough), the best one kept. */
     *run(units: readonly Unit[]): Generator<void, void> {
       // (notes that do not open on a figure: the objectives and the running order head the first column)
+      for (const u of units) if (u.story) WHOLE.set(u, wordsIn(u.el));
       const first = !units[0]?.story && !ctx.aimsOut;
       const q0: Unit[] = first ? [...(aims ? [ctx.aimsUnit()] : []), ...ctx.tocUnit(), ...units] : [...units];
       if (first) ctx.aimsOut = true;
@@ -64,12 +65,14 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           const todo: Try[] = [...(fixed ? [fixed] : seen && searching ? [seen.t] : full)];
           let firstPlates = -1;
           const tried: SheetPlan['alts'] = [];
+          const restore = asItCame(q);
+          const fresh = (): void => { restore(); ctx.aimsOut = aimsBefore; ctx.early.clear(); };
           for (let ti = 0; ti < todo.length; ti++) {
             const t = todo[ti]!;
             // (the strip versions only where a chart that carries a strip is near: elsewhere they lay the sheet as the version before them did)
             if (t.strip && !fixed && !seen && !q.slice(0, STRIP_LOOK).some(strippable)) continue;
             if (!fixed && laidTries.some((l) => sameOn(l.t, t, l.used))) continue;
-            ctx.aimsOut = aimsBefore;
+            fresh();
             const watch = watched(t);
             const r = yield* ctx.laySheet(q, watch.probe);
             laidTries.push({ t, used: watch.used });
@@ -87,11 +90,11 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             ctx.drop(ctx.sheet);
           }
           // (the kept version is laid again, unless it is the one on the page now)
-          if (!onPage) { ctx.aimsOut = aimsBefore; got = yield* ctx.laySheet(q, best!.t); }
+          if (!onPage) { fresh(); got = yield* ctx.laySheet(q, best!.t); }
           // (the sheet that ends the notes takes the colophon in its foot; when that runs it over, the sheet is laid again keeping room for it, and what no longer fits goes on)
           if (ctx.colo && !got!.rest.length && ctx.colo.parentElement !== ctx.foot) {
             ctx.foot.insertBefore(ctx.colo, ctx.foot.firstElementChild);
-            if (ctx.sheetOver()) { ctx.drop(ctx.sheet); ctx.aimsOut = aimsBefore; got = yield* ctx.laySheet(q, best!.t, true); }
+            if (ctx.sheetOver()) { ctx.drop(ctx.sheet); fresh(); got = yield* ctx.laySheet(q, best!.t, true); }
           }
           const keptT = best!.t, keptLeft = tried.find((x) => x.t === keptT)?.left ?? '';
           if (!seen && todo.length > 1) o.memo?.set(at, { t: keptT, tried: [...tried] });
@@ -140,6 +143,23 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       }
     },
   };
+}
+
+/** What a trial laying may write on the pieces still to place (a figure set smaller, a class): read before a sheet's first version, put back before each of the others and before the kept one, so a
+ *  version lays the same whatever was tried before it and a recorded laying replays. A drawing's own insides are left alone (growTall and growNarrow put theirs back themselves). */
+function asItCame(q: readonly Unit[]): () => void {
+  const held: [HTMLElement, string | null, string | null][] = [];
+  const walk = (e: HTMLElement): void => {
+    held.push([e, e.getAttribute('style'), e.getAttribute('class')]);
+    if (e.tagName.toLowerCase() !== 'svg') for (const k of elKids(e)) walk(k);
+  };
+  const unit = (u: Unit): void => { walk(u.el); if (u.tail) walk(u.tail); u.fallback?.forEach(unit); };
+  q.forEach(unit);
+  const put = (e: HTMLElement, name: string, was: string | null): void => {
+    if (e.getAttribute(name) === was) return;
+    if (was == null) e.removeAttribute(name); else e.setAttribute(name, was);
+  };
+  return () => { for (const [e, style, cls] of held) { put(e, 'style', style); put(e, 'class', cls); } };
 }
 
 /** Packs units into sheets inside a copy of `scope` shown off screen (so nothing moves on screen while it is measured, and the copy carries the classes and the box the sheets
@@ -575,7 +595,10 @@ const tallMonitors = (e: HTMLElement): HTMLElement[] => elKids(e).flatMap((k) =>
  *  kept one, and how many sheets back from a page over the limit it looks. A talk with no page over the limit is laid once, as before. */
 export const BLANK_AIM = 0.12, REPAIR_LAYS = 20, REPAIR_ALTS = 10, REPAIR_BACK = 4;
 /** What is left to lay after a sheet, as a key: two versions of a sheet with the same key lay every sheet after it alike. */
-const leftOf = (rest: readonly Unit[]): string => `${rest.length}:${rest[0] ? (rest[0].el.textContent?.length ?? 0) - drawnText(rest[0].el) : 0}`;
+const leftOf = (rest: readonly Unit[]): string => `${rest.length}:${rest[0] ? (WHOLE.get(rest[0]) ?? wordsIn(rest[0].el)) : 0}`;
+const wordsIn = (e: HTMLElement): number => (e.textContent?.length ?? 0) - drawnText(e);
+/** A block still to be set as a plate is its section, which a trial laying empties of the pieces it places: its words are counted as it came, or the sheet's key follows what was tried. */
+const WHOLE = new WeakMap<Unit, number>();
 /** The letters inside an element's pictures. They are left out of the key: a device that names one structure more or fewer on a figure still has the talk its record was made of. */
 const drawnText = (e: HTMLElement): number => (e.tagName.toLowerCase() === 'svg' ? e.textContent?.length ?? 0 : elKids(e).reduce((a, k) => a + drawnText(k), 0));
 /** The ways a talk still over the limit is laid again, in turn: a key line may stand two lines under its heading, and the sheet judge's noise (a version scoring that much worse may stand). */

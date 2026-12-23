@@ -5,6 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { pack, paginate, sheetBox, pageCSS, onIOS, PAPER, GAP, type Columns } from '../src/ui/deck/notes-pages.ts';
+import type { SheetPlan, SheetsOf, Try } from '../src/ui/deck/notes-lay-base.ts';
+import { layTalk } from './notes-model-dom.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
 import { FIG_STEPS } from '../src/ui/deck/notes-wrap.ts';
 import { AUTHOR, CREDIT } from '../src/ui/shell/words.ts';
@@ -360,4 +362,16 @@ test('the last piece of a block that would head the next sheet alone asks the bl
   pack([{ id: 'fig', h: 60 }, { id: 'words', h: 30 }, { id: 'tail', h: 25 }], t.c);
   assert.deepEqual(t.cols[0]!.map(([id]) => id), ['fig', 'words', 'tail'], 'the block ends in its column');
   assert.ok(t.cols[0]!.reduce((a, [, h]) => a + h, 0) <= 100);
+});
+
+// (the recorder keeps each sheet's version and where it starts: tried alone, that version has to lay what it laid among the others, or the app misses the record)
+test('each sheet laid again in the version it kept, with nothing else tried, starts and ends where it did', async () => {
+  const lay = async (replay?: readonly Try[]): Promise<SheetPlan[]> => {
+    const chosen: { of?: SheetsOf } = {};
+    await layTalk('day', 'letter', false, { once: true, chosen, replay });
+    return chosen.of!.plan!;
+  };
+  const searched = await lay();
+  const replayed = await lay(searched.map((x) => x.t));
+  assert.deepEqual(replayed.map((x) => x.at), searched.map((x) => x.at));
 });

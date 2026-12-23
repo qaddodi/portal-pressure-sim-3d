@@ -11,6 +11,7 @@ import { tagPanel } from '../src/ui/deck/figures/group.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { isExaggerated } from '../src/decks/exaggerated.ts';
 import { paginate, sheetBox, type Box } from '../src/ui/deck/notes-pages.ts';
+import type { SheetsOf } from '../src/ui/deck/notes-lay-base.ts';
 import { sheetBlank } from '../src/ui/deck/notes-blank.ts';
 import { AIR_MM, colOf, roomOf } from '../src/ui/deck/notes-wrap.ts';
 import { CAPTION_GAP_MM, LINE_MM } from '../src/ui/deck/notes-type.ts';
@@ -321,7 +322,7 @@ const saidOf = (full: El): Said[] => full.children.flatMap((sec) => {
 const decks = new Map<string, Deck>();
 /** A talk's notes laid on a paper by the app's page maker, in the model; each sheet's blank share (the last measured down to where the notes end) and how much of its page the last fills. */
 /** `once`: the talk's first full laying only, none of the fuller layings after it (LayWatch.spare), as a device short of time prints it: for a rule every laid sheet keeps. */
-export async function layTalk(id: string, paper: PaperName, algorithms = false, o: { once?: boolean } = {}): Promise<Laid> {
+export async function layTalk(id: string, paper: PaperName, algorithms = false, o: { once?: boolean } & Pick<SheetsOf, 'replay' | 'chosen'> = {}): Promise<Laid> {
   const d = decks.get(id) ?? (await loadBuiltin(id))!;
   decks.set(id, d);
   const box = PAPERS[paper], doc = new Doc();
@@ -336,7 +337,7 @@ export async function layTalk(id: string, paper: PaperName, algorithms = false, 
   const g = globalThis as { getComputedStyle?: unknown }, had = g.getComputedStyle;
   g.getComputedStyle = (e: El) => ({ lineHeight: `${faceOf(e).lead * PX}px`, marginTop: '0px' });
   const watch = o.once ? { spare: () => false } : undefined;
-  try { paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes', watch }); } finally { g.getComputedStyle = had; }
+  try { paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes', watch, replay: o.replay, chosen: o.chosen }); } finally { g.getComputedStyle = had; }
   const sheets = full.children[0]!.children;
   const m = sheets.map((s, i) => measure(s, box, i === sheets.length - 1));
   return { id, paper, sheets, blank: m.map((x) => x.blank), lastFill: m.at(-1)?.fill ?? 0, why: m.map((x) => x.why), figsIn, saidIn };
