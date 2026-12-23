@@ -290,6 +290,20 @@ test('a pause the clock chose is not a slow frame: full asks 20 times a second b
   assert.ok(held.gaps > 50 && held.fps! > 55, `a held move still reads its true rate: ${held.fps}`);
 });
 
+test('?perf says when in a session the figure slowed: its frames\' waits by ten seconds, pauses the clock chose left out', () => {
+  let t = 0, cb: ((n: number) => void) | null = null, cost = 4;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t });
+  c.on('render', () => { t += cost; }, 0, { name: 'fake' });
+  const h = c.hold('orbit'), step = (ms: number, until: number) => { while (t < until) { t += ms - cost; cb?.(t); } };
+  step(1000 / 60, 20_000); step(70, 40_000); h.release();
+  const rows = c.stats().drift!;
+  assert.deepEqual(rows.map((r) => r.fromS), [0, 10, 20, 30, 40].slice(0, rows.length));
+  assert.ok(Math.abs(rows[1]!.ms - 1000 / 60) < 1 && Math.abs(rows[3]!.ms - 70) < 1, `fast, then slow: ${rows.map((r) => r.ms.toFixed(0))}`);
+  assert.match(perfReport(c.stats(), { ua: 'x', dpr: 3, size: '440×956', look: 'black', hash: 'h' }), /figure frames through the session .*10 s 16\.7 \(\d+\)/);
+  c.resetStats();
+  assert.equal(c.stats().drift!.length, 0);
+});
+
 test('the Bench reads each step\'s moving rate, gap and chip median from the text ?perf pastes', async () => {
   const { readStep } = await import('../src/ui/perf/bench.ts');
   const t = 'moving frames (a hold or a change asked, the display\'s rate): 235 frames, work median 6.0 ms, p95 13.0 ms, worst 23.0 ms · 22.2 fps (frame to frame median 45.0 ms, p95 77.0 ms over 232 gaps)\n'

@@ -39,3 +39,21 @@ export function splitFrames(work: ArrayLike<number>, gap: ArrayLike<number>, idl
   };
   return { moving: of(0), idle: of(1) };
 }
+
+// Did the device slow down, or was it always slow? (his ninth report, 22 Dec: figure frames 4x slower than the build before, with the same work a frame)
+const DRIFT_SPAN_MS = 10_000, DRIFT_KEEP = 9, DRIFT_CAP_MS = 500;
+export interface DriftRow { fromS: number; n: number; ms: number }
+/** The waits from one figure frame to the next, averaged over each ten seconds of page time; only the last spans are kept. */
+export function createDrift() {
+  let rows: { i: number; n: number; sum: number }[] = [];
+  return {
+    add(at: number, gap: number): void {
+      const i = Math.floor(at / DRIFT_SPAN_MS);
+      let r = rows[rows.length - 1];
+      if (!r || r.i !== i) { rows.push(r = { i, n: 0, sum: 0 }); if (rows.length > DRIFT_KEEP) rows.shift(); }
+      r.n++; r.sum += Math.min(gap, DRIFT_CAP_MS);
+    },
+    clear(): void { rows = []; },
+    read(): DriftRow[] { return rows.map((r) => ({ fromS: r.i * DRIFT_SPAN_MS / 1000, n: r.n, ms: r.sum / r.n })); },
+  };
+}

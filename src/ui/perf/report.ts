@@ -4,7 +4,7 @@ import { SLOW_MS, TYPICAL_FRAMES } from '../../clock/frame.ts';
 import type { RenderStats } from '../../clock/render-stats.ts';
 import type { Span } from '../../boot/spans.ts';
 import { bootLines, type BootDigest } from '../../boot/boot-lines.ts';
-import type { FrameKindStats, FrameSplit } from '../../clock/frame-split.ts';
+import type { FrameKindStats, FrameSplit, DriftRow } from '../../clock/frame-split.ts';
 import type { LedgerEntry } from '../../clock/ledger.ts';
 import { OWN_WORK, STEP_CAP_MS, rowOf } from '../../clock/budget.ts';
 import { createdWords, POLL_MS, type GpuMeterStats } from '../../clock/gpu-meter.ts';
@@ -16,7 +16,7 @@ export interface PerfStats {
   boundCpu?: number; boundGpu?: number;
   typical?: [string, number][]; askedBy?: [string, number][];
   ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number;
-  split?: FrameSplit
+  split?: FrameSplit; drift?: DriftRow[]
 }
 
 const joinCounts = (rows: readonly (readonly [string, number])[]): string => rows.map(([k, n]) => `${k} ${n}`).join(' · ');
@@ -46,6 +46,11 @@ function splitLines(sp: FrameSplit, ambientFps: number | undefined): string[] {
   };
   return [row('moving frames (a hold or a change asked, the display\'s rate)', sp.moving, ''),
     row('idle frames (only flow marks, cells or ripple asked, paced by the clock)', sp.idle, ambientFps ? `, set to ${Math.round(ambientFps)} a second` : '')];
+}
+// (one line that tells a phone that slowed during the session from one that was slow all along)
+function driftLine(rows: readonly DriftRow[] | undefined): string[] {
+  if (!rows?.length) return [];
+  return [`figure frames through the session (from second: ms from one to the next, how many): ${rows.map((r) => `${r.fromS} s ${f1(r.ms)} (${r.n})`).join(' · ')}`];
 }
 const SLOW_LISTED = 12, OWN_WORK_MS = 30, OWN_WORK_LISTED = 6;
 // (a slow frame that sent textures to the GPU for the first time says how many: the upload is inside the render phase, and nothing else in the line would name it)
@@ -117,6 +122,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ctx.ua,
     `frames drawn ${s.framesDrawn} · last ${s.windowFrames}: median ${f1(s.p50)} ms, p95 ${f1(s.p95)} ms, worst ${f1(s.max)} ms · ${s.awake ? 'drawing' : 'idle (nothing drawn)'}`,
     ...(s.split ? splitLines(s.split, s.ambientFps) : []),
+    ...driftLine(s.drift),
     s.holds.length ? `asking for frames: ${s.holds.join(', ')}` : 'asking for frames: nobody',
     ...askersLine(s.askedBy),
     ...(ctx.scene ? [sceneLine(ctx.scene, s.awake)] : []),

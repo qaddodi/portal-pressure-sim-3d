@@ -26,7 +26,7 @@
 // Every frame is timed; the slowest ones (with the tags that were asking for frames, and the phase that cost most) feed ?perf.
 
 import { boundBy, type Bound } from './render-stats.ts';
-import { splitFrames } from './frame-split.ts';
+import { createDrift, splitFrames } from './frame-split.ts';
 import type { Ledger } from './ledger.ts';
 
 export const PHASES = ['engine', 'tween', 'camera', 'render', 'tags'] as const;
@@ -200,6 +200,7 @@ export function createClock(env: Env) {
   let ambientDue = 0;
   // (the shortest wait an ambient ask has named for itself (invalidate's `fps`), in the asks waiting and in the asks made while a frame ran; Infinity when none did)
   let askedMs = Infinity, nextMs = Infinity;
+  const drift = createDrift();   // (figure frames' waits through the session, for ?perf)
   let deferred = 0;                          // (animation callbacks that waited for the ambient interval and drew nothing, for ?perf)
   let letGo = false;                         // (one did since the last frame: that gap was the clock's choice, whatever woke the next frame)
   let rafId = 0, running = false, last = 0, frame = 0, lastStart = 0;
@@ -342,6 +343,7 @@ export function createClock(env: Env) {
     lastMs = ms; lastAmbient = !hold0; lastFig = frameFig;
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
+    if (gap > 0 && info.pace === 0 && info.prevFig) drift.add(start, gap);   // (no pause chosen: the frame before drew the figure)
     realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = worstPhase(phases);
     ring[ringAt] = ms; gaps[ringAt] = gap; idleKind[ringAt] = (hold0 ? (letGo ? 2 : 0) : 1) | (frameFig ? 0 : 4); letGo = false; ringAt = (ringAt + 1) % RING; drawn++;
     // (the part of the gap the clock chose itself, the ambient cadence or the lite floor (info.pace), is no wait on anything: 24 ambient frames a second have 42 ms gaps, which were each
@@ -511,14 +513,14 @@ export function createClock(env: Env) {
       const q = (p: number) => (n ? times[Math.min(n - 1, Math.floor(p * n))]! : 0);
       return {
         timers: [...timers.values()].map((t) => t.tag), framesDrawn: drawn, windowFrames: n, p50: q(0.5), p95: q(0.95), max: n ? times[n - 1]! : 0,
-        split: splitFrames(ring, gaps, idleKind, ringAt, drawn),
+        split: splitFrames(ring, gaps, idleKind, ringAt, drawn), drift: drift.read(),
         figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], asked: [...asked, ...nextAsked], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
         typical: typicalNow(typical, drawn),
         askedBy: [...askCounts].sort((a, b) => b[1] - a[1]).slice(0, 14),
       };
     },
     resetStats() {
-      ledger?.reset(); typical.clear(); askCounts.clear(); figureDraws = 0; domFrames = 0; deferred = 0;
+      ledger?.reset(); typical.clear(); askCounts.clear(); drift.clear(); figureDraws = 0; domFrames = 0; deferred = 0;
       ring.fill(0); gaps.fill(0); idleKind.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0;
     },
     /**
