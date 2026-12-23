@@ -124,14 +124,14 @@ export const FIGURES = {
   "carvedilol.dose-12p5-mgday": {
     text: "12.5 mg/day", value: 12.5, unit: "mg/day",
     means: "Carvedilol is increased to 12.5 mg/day if blood pressure allows.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.18", quote: null },
+    source: { doc: "AASLD 2024", ref: "carvedilol dosing: the dose it is raised to", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])12\\.5 mg/day(?![\\w/])"],
   },
   "carvedilol.dose-6p25-mgday": {
     text: "6.25 mg/day", value: 6.25, unit: "mg/day",
     means: "Carvedilol is started at 6.25 mg/day and increased to 12.5 mg/day if blood pressure allows.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15, 3.18", quote: null },
+    source: { doc: "AASLD 2024", ref: "carvedilol dosing: the starting dose", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 mg/day(?![\\w/])"],
   },
@@ -146,14 +146,14 @@ export const FIGURES = {
   "ceftriaxone.dose-1-gday": {
     text: "1 g/day", value: 1, unit: "g/day",
     means: "Ceftriaxone 1 g/day IV is the most commonly used antibiotic prophylaxis in acute variceal bleeding.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.10, 5.11", quote: null },
+    source: { doc: "AASLD 2024", ref: "antibiotic prophylaxis in variceal bleeding: ceftriaxone 1 g every 24 hours", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 g/day(?![\\w/])"],
   },
   "ceftriaxone.upto-5-days": {
     text: "up to 5 days", value: 5, unit: "days",
     means: "Antibiotic prophylaxis with ceftriaxone in variceal bleeding is given for up to 5 days, or until discharge if that comes first.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.10, 5.11", quote: null },
+    source: { doc: "AASLD 2024", ref: "antibiotic prophylaxis in variceal bleeding: until discharge or 5 days, whichever is shorter", quote: null },
     scope: 'words',
     guard: ["\\bup to\\s+(?:about\\s+)?5 days(?![\\w/])"],
   },
@@ -209,21 +209,21 @@ export const FIGURES = {
   "drug.dose-1-gkg": {
     text: "1 g/kg", value: 1, unit: "g/kg",
     means: "Albumin 1 g/kg is the day 3 dose with antibiotics in spontaneous bacterial peritonitis, and the daily dose in acute kidney injury beyond stage 1A.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.18, 6.10", quote: null },
+    source: { doc: "AASLD 2021", ref: "albumin on day 3 of spontaneous bacterial peritonitis, and daily for 2 days in AKI", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 g/kg(?![\\w/])"],
   },
   "drug.dose-1-mg": {
     text: "1 mg", value: 1, unit: "mg",
     means: "Terlipressin is continued at 1 mg IV every 4 to 6 hours after the first 24 to 48 hours of 2 mg every 4 to 6 hours in acute variceal bleeding.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.9", quote: null },
+    source: { doc: "AASLD 2024", ref: "the vasoactive agents table: terlipressin after the first 24 to 48 hours", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1 mg(?![\\w/])"],
   },
   "drug.dose-12p5-mgday": {
     text: "12.5 mg/day", value: 12.5, unit: "mg/day",
     means: "Carvedilol is titrated up to 12.5 mg/day after starting at 6.25 mg.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15", quote: null },
+    source: { doc: "AASLD 2024", ref: "carvedilol dosing: the top of the maintenance range", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])12\\.5 mg/day(?![\\w/])"],
   },
@@ -237,7 +237,7 @@ export const FIGURES = {
   "drug.dose-1p5-gkg": {
     text: "1.5 g/kg", value: 1.5, unit: "g/kg",
     means: "Albumin 1.5 g/kg is the day 1 dose given with antibiotics in spontaneous bacterial peritonitis.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.18, 6.10", quote: null },
+    source: { doc: "AASLD 2021", ref: "albumin on day 1 of spontaneous bacterial peritonitis", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])1\\.5 g/kg(?![\\w/])"],
   },
@@ -258,7 +258,7 @@ export const FIGURES = {
   "drug.dose-6p25-mg": {
     text: "6.25 mg", value: 6.25, unit: "mg",
     means: "Carvedilol is started at 6.25 mg and then titrated to 12.5 mg/day.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 3.15", quote: null },
+    source: { doc: "AASLD 2024", ref: "carvedilol dosing: the starting dose", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])6\\.25 mg(?![\\w/])"],
   },
@@ -406,7 +406,7 @@ export const FIGURES = {
   "gradient.under-12-mmhg": {
     text: "12 mmHg", value: 12, unit: "mmHg",
     means: "After a TIPS, a beta-blocker is not needed once the portosystemic gradient is under 12 mmHg, as stated for gastric varices.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.5, 6.6", quote: null },
+    source: { doc: "AASLD 2024", ref: "gastric varices: no beta-blocker after a TIPS once the gradient is under 12 mmHg", quote: null },
     scope: 'words',
     guard: ["\\bunder\\s+(?:about\\s+)?12 mmHg(?![\\w/])"],
   },
@@ -599,7 +599,7 @@ export const FIGURES = {
   "interval.every-4-to-6-hours": {
     text: "every 4 to 6 hours", value: [4, 6], unit: "hours",
     means: "Terlipressin is given as 2 mg IV every 4 to 6 hours for the first 24 to 48 hours, then 1 mg every 4 to 6 hours.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.9", quote: null },
+    source: { doc: "AASLD 2024", ref: "the vasoactive agents table: the terlipressin interval", quote: null },
     scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?4 to 6 hours(?![\\w/])"],
   },
@@ -845,7 +845,7 @@ export const FIGURES = {
   "lsm.range-20-to-24p9-kpa": {
     text: "20 to 24.9 kPa", value: [20, 24.9], unit: "kPa",
     means: "A liver stiffness of 20 to 24.9 kPa with a platelet count below 150K diagnoses clinically significant portal hypertension.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 1.19", quote: null },
+    source: { doc: "AASLD 2024", ref: "statement 7: LSM 20 to 24.9 kPa with platelets under 150K", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])20 to 24\\.9 kPa(?![\\w/])"],
   },
@@ -873,7 +873,7 @@ export const FIGURES = {
   "octreotide.dose-50-ug": {
     text: "50 µg", value: 50, unit: "µg",
     means: "Octreotide for suspected variceal bleeding starts as a 50 µg intravenous bolus, followed by an infusion of 25 to 50 µg per hour.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 5.7", quote: null },
+    source: { doc: "AASLD 2024", ref: "the vasoactive agents table: the octreotide bolus", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])50 µg(?![\\w/])"],
   },
@@ -1089,7 +1089,7 @@ export const FIGURES = {
   "rifaximin.dose-550-mg": {
     text: "550 mg", value: 550, unit: "mg",
     means: "Rifaximin 550 mg twice daily is the dose studied in patients in remission from recurrent hepatic encephalopathy, and it is the strength available in the US.",
-    source: { doc: "Baveno VIII", ref: "as the talks cite it: 6.14, 6.15", quote: null },
+    source: { doc: "Bass 2010", ref: "N Engl J Med 2010, PMID 20335583: rifaximin 550 mg twice daily", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])550 mg(?![\\w/])"],
   },

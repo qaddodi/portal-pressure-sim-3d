@@ -724,7 +724,7 @@
  "carvedilol.dose-12p5-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2f62b3d13e37",
+  "hash": "306fbe49a1c9",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
@@ -737,7 +737,7 @@
  "carvedilol.dose-6p25-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c09d2b7ce8c2",
+  "hash": "d0835049801f",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
@@ -763,7 +763,7 @@
  "ceftriaxone.dose-1-gday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4d521ada344e",
+  "hash": "4d067dc317b1",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (antibiotic prophylaxis in variceal bleeding)",
   "quote": "\"The most commonly used agent is ceftriaxone 1 g/24 hours up to 5 days\"; \"Intravenous antimicrobials are recommended until stability for discharge or 5 days, whichever is shorter\"",
@@ -776,7 +776,7 @@
  "ceftriaxone.upto-5-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "58c1c4f1e37f",
+  "hash": "1571d37ed861",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (antibiotic prophylaxis in variceal bleeding)",
   "quote": "\"The most commonly used agent is ceftriaxone 1 g/24 hours up to 5 days\"; \"Intravenous antimicrobials are recommended until stability for discharge or 5 days, whichever is shorter\"",
@@ -858,7 +858,7 @@
  "drug.dose-1-gkg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "51353f15c936",
+  "hash": "7ccdf115a471",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (SBP)",
   "quote": "\"Patients with SBP should be treated with IV albumin in addition to antibiotics (1.5 g/kg at day 1 and 1 g/kg at day 3). Patients with AKI and/or jaundice at time of diagnosis of SBP are more likely to benefit from albumin.\"",
@@ -871,7 +871,7 @@
  "drug.dose-1-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c73571208871",
+  "hash": "b200812212f7",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Terlipressin: \"Initial 24-48 hours: 2 mg i.v. every 4-6 hours and then 1 mg i.v. every 4-6 hours\", 2-5 d",
@@ -884,7 +884,7 @@
  "drug.dose-12p5-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e650ca30ea0d",
+  "hash": "bef0a523a26c",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
@@ -909,7 +909,7 @@
  "drug.dose-1p5-gkg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b88e2a7dda30",
+  "hash": "4d70d380e8b8",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (SBP)",
   "quote": "\"Patients with SBP should be treated with IV albumin in addition to antibiotics (1.5 g/kg at day 1 and 1 g/kg at day 3). Patients with AKI and/or jaundice at time of diagnosis of SBP are more likely to benefit from albumin.\"",
@@ -945,7 +945,7 @@
  "drug.dose-6p25-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "8170230449aa",
+  "hash": "9e486226c9a8",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
@@ -1184,7 +1184,7 @@
  "gradient.under-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "35103f1e4614",
+  "hash": "4b67531cc4c0",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (gastric varices)",
   "quote": "\"NSBB are not required after TIPS placement if portosystemic gradient is reduced to under 12 mm Hg\"",
@@ -1497,7 +1497,7 @@
  "interval.every-4-to-6-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "23baf05aef2f",
+  "hash": "7e213bab4af9",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Terlipressin: \"Initial 24-48 hours: 2 mg i.v. every 4-6 hours and then 1 mg i.v. every 4-6 hours\", 2-5 d",
@@ -1918,7 +1918,7 @@
  "lsm.range-20-to-24p9-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "af44c9cb39a0",
+  "hash": "737fed509c9a",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (statement 7)",
   "quote": "\"CSPH is diagnosed at LSM >=25 kPa irrespective of platelet count, LSM 20-24.9 kPa with platelet count <150K/mm3, or LSM 15-19.9 kPa with platelet count <110K/mm3\"",
@@ -1965,7 +1965,7 @@
  "octreotide.dose-50-ug": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "dafc1838b8c7",
+  "hash": "d6f292d53d4b",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Octreotide: \"Initial i.v. bolus of 50 mcg and continue infusion at a rate of 25-50 mcg/hour\", 2-5 d",
@@ -2285,7 +2285,7 @@
  "rifaximin.dose-550-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2da565b296ea",
+  "hash": "08627ac69f38",
   "status": "llm-source-check",
   "source": "Bass, N Engl J Med 2010 (PMID 20335583)",
   "quote": "rifaximin, at a dose of 550 mg twice daily … 299 patients in remission from recurrent hepatic encephalopathy",
