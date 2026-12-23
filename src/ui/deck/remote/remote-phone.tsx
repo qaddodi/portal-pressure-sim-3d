@@ -146,6 +146,9 @@ export function Remote({ link }: { link: PhoneLink | null }) {
     );
   }
   const lost = state !== 'on', { aside, end } = talk, home = `Back to ${homeOf(talk.i)}`, more = aside?.on === false ? 0 : talk.beats - 1 - talk.beat;
+  // the one main button: the way back from an aside, questions at the end, the next slide otherwise
+  const onGo = () => { if (end && !aside) setListed(true); else link.send({ t: aside ? 'home' : 'next' }); };
+  const go = <Button kind="primary" className="rm-go" onClick={onGo}>{aside ? home : end ? 'Take questions' : 'Next'}</Button>;
   return (
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
@@ -174,13 +177,13 @@ export function Remote({ link }: { link: PhoneLink | null }) {
       </div>
       {aside ? (
         <div className="rm-foot">
-          <Button kind="primary" className="rm-go" onClick={() => link.send({ t: 'home' })}>{home}</Button>
+          {go}
           {aside.on ? <Button kind="secondary" className="rm-back" onClick={() => link.send({ t: 'next' })}>Next</Button> : null}
         </div>
       ) : (
         <div className="rm-foot">
           <Button kind="secondary" className="rm-back" disabled={talk.i === 0 && talk.beat === 0} onClick={() => link.send({ t: 'prev' })}>Back</Button>
-          <Button kind="primary" className="rm-go" onClick={() => { if (end) setListed(true); else link.send({ t: 'next' }); }}>{end ? 'Take questions' : 'Next'}</Button>
+          {go}
         </div>
       )}
       <Find open={listed} link={link} here={aside ? -1 : talk.i} close={() => setListed(false)} />

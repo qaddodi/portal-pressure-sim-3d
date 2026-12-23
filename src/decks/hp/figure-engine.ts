@@ -6,6 +6,10 @@ import { EDGES } from '../../engine/hales/portal/topology.js';
 
 /** A vessel's index in the engine's edge order (the texel of the vessel data). */
 export { indexOf as edgeIndex };
+/** A gradient beside a stent is the PSG: its name, and the test for it. */
+export { PSG, stentedBy } from '../../engine/hv-flag.ts';
+/** The patient on the figure now. */
+export const patientNow = (): string => useEngine.getState().presetId ?? 'healthy';
 
 /** The engine's edge ids (the topology's own table). */
 export const ENGINE_EDGE_IDS: ReadonlySet<string> = new Set((EDGES as { id: string }[]).map((e) => e.id));

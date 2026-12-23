@@ -7,8 +7,7 @@ import { toDeck } from '../../decks/hp/deck.ts';
 import { putStates, snapsOf, useStates } from '../../decks/hp/calc.ts';
 import { stateIndex } from '../../decks/hp/link.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
-import { useEngine } from '../../engine/store.ts';
-import { PSG, stentedBy } from '../../engine/hv-flag.ts';
+import { patientNow, PSG, stentedBy } from '../../decks/hp/figure-engine.ts';
 import { useUi, type AskedRow, type Place } from '../ui-store.ts';
 import { currentParams, dryRun, type Params } from '../action/params.ts';
 import { commandWork } from '../treat/palette-orders.ts';
@@ -104,7 +103,7 @@ export const askOrder = (group: string, title: string, n: number | null, say: st
 export const askDays = (days: number, say: string): Promise<Answer> => open(() => after(stateNow(), { days }, say));
 
 async function after(own: StepResult | null, step: Step, title: string, tiles?: string[]): Promise<Opened> {
-  const steps = own?.base ? [step] : [{ preset: useEngine.getState().presetId ?? 'healthy', params: currentParams() }, step];
+  const steps = own?.base ? [step] : [{ preset: patientNow(), params: currentParams() }, step];
   const got = await snapsOf(steps, own?.base), before = own?.base ? own : got[0]!;
   return madeOf({ title, line: `The patient of ${askedOn()}, with nothing else changed.` }, before, got.at(-1)!, true, tiles);
 }

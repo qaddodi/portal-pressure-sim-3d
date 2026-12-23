@@ -28,6 +28,7 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/ui/deck/download.ts': { calls: ['.click()'], tap: 'a Download button (a file the person asked for)' },
   'src/ui/deck/DeckDialogs.tsx': { calls: ['.click()'], tap: 'the Choose a file button of Import' },
   'src/ui/menu/UMenu.tsx': { calls: ['.click()'], tap: 'Enter in the menu the person is typing in' },
+  'src/ui/deck/remote/remote-knobs.ts': { calls: ['.click()'], tap: 'a slide\'s own button, pressed on the phone that runs the talk' },
   'src/ui/perf/mount.ts': { calls: ['navigator.clipboard'], tap: 'the Copy button of the frame-time panel (?perf)' },
   'src/ui/shell/copy-text.ts': { calls: ['navigator.clipboard'], tap: 'every Copy button the app has (crash card, error note, build row, feedback, capture, frame breakdown): the one copy helper, called only from their taps' },
   'src/ui/shell/tutorial-link.ts': { calls: ['window.open'], tap: 'the Tutorial row of Settings › Help (opens the tutorial PDF in a new tab)' },

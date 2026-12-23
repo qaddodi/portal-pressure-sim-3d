@@ -18,7 +18,7 @@ const res = await build({
   ssr: { noExternal: ['peerjs'] },
   // (one file: the test writes out one bundle and imports it, so a dynamic import anywhere under the boundaries must not split a chunk off. Since 7c73ccc4a (9 Dec) the share
   // link's code reaches a lazy part, rollup split icon-paths into its own chunk, the test wrote the entry alone and failed to load it)
-  build: { ssr: entry, write: false, minify: false, emptyOutDir: false, rollupOptions: { output: { format: 'esm', inlineDynamicImports: true } } },
+  build: { ssr: entry, write: false, minify: false, emptyOutDir: false, rollupOptions: { external: ['virtual:search-index'], output: { format: 'esm', inlineDynamicImports: true } } },
 });
 const first = (Array.isArray(res) ? res[0]! : res) as unknown as { output: { code?: string }[] };
 const out = first.output.find((o) => typeof o.code === 'string') as { code: string };

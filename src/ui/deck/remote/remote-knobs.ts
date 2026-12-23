@@ -6,11 +6,8 @@ import type { Knob } from './remote-wire.ts';
 export interface Read { knob: Knob; press(i: number): void; set(v: number): void; hold(on: boolean): void }
 const CARD = '.dk-card[data-card]:not([data-phase="out"])';
 /** An element's words as they are read: a number's kept room (a hidden copy of it) is not among them. */
-const words = (e: Element | null | undefined): string => {
-  const read = e?.cloneNode(true) as Element | undefined;
-  read?.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove());
-  return (read?.textContent ?? '').replace(/\s+/g, ' ').trim();
-};
+const read = (n: Node): string => (n instanceof Element && n.getAttribute('aria-hidden') === 'true' ? '' : n.childNodes.length ? Array.from(n.childNodes, read).join('') : n.textContent ?? '');
+const words = (e: Element | null | undefined): string => (e ? Array.from(e.childNodes, read).join('') : '').replace(/\s+/g, ' ').trim();
 const none = { press: () => {}, set: () => {}, hold: () => {} };
 const idle = (e: Element): boolean => !!e.closest('[inert], [aria-hidden="true"]');
 /** Longer answers than this stand one under the other. */

@@ -27,8 +27,8 @@
 .rm-knob { display: flex; flex-direction: column; gap: 4px; }
 .rm-knob p { text-align: center; font-size: var(--t-lab); color: var(--text-3); }
 .rm-knob .ui-seg { width: 100%; }
-.rm-knob .ui-seg > button { flex: 1; font-size: var(--t-name); }
-.rm .rm-hold { width: 100%; justify-content: center; touch-action: none; }
+.rm-knob .ui-seg > button { flex: 1; min-height: var(--hit); font-size: var(--t-name); }
+.rm .rm-hold { width: 100%; min-height: var(--hit); justify-content: center; touch-action: none; }
 .rm-answers h3 { font-size: var(--t-lab); font-weight: 600; color: var(--text-3); }
 .rm .rm-answers .rw.rm-hit { padding-inline: 0; }
 .rm-answers .rw + .rw { border-top: 1px solid var(--hairline); border-radius: 0; }
