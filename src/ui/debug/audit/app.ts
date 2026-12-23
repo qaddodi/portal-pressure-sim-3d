@@ -42,7 +42,7 @@ const sleep = (ms: number) => new Promise<void>((ok) => clock.after(ok, ms));
 /** Waits (up to `ms` of real time) for something that arrives late: a busy machine or a download takes as long at any page speed, and 25 s of page time at speed 20 is 1.25 s. */
 export const until = async (cond: () => boolean, ms: number) => { for (let t = 0; t < ms && !cond(); t += 50) await sleep(50 * clock.scale); };
 /** On a talk's slide, waits for its first card: a page with nothing on it yet is as still as a finished one. */
-const cardsUp = () => until(() => !(talkOn() && useUi.getState().stops.length > 0) || !!document.querySelector('.dk-card[data-phase="in"]'), 6000);
+const cardsUp = () => until(() => !(talkOn() && useUi.getState().stops.length > 0) || !!document.querySelector('.dk-card[data-phase="in"]'), 20000);
 export const settle = async () => { await cardsUp(); return pageSettle({ timeoutMs: 45000, quietMs: QUIET_MS, pollMs: 50 }); };
 const talkUp = () => talkOn() && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
 

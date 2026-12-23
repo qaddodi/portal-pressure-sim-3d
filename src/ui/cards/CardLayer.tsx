@@ -59,7 +59,7 @@ import { lapseCanSkip } from '../deck/lapse-next.ts';
 import { procCanStep } from '../deck/proc-step.ts';
 import { toolCanStep } from '../talk/tool-step.ts';
 import { useCardDrag, justDragged } from './useCardDrag.ts';
-import { cardZoom, emptyTap, keepCardTap, zoomPlan, zoomMargin, zoomsOn } from './card-zoom.ts';
+import { cardZoom, emptyTap, keepCardTap, offerZoom, type Offer, zoomPlan, zoomMargin, zoomsOn } from './card-zoom.ts';
 import { fitOf } from '../charts/fit.ts';
 import { reduced } from '../a11y/motion.ts';
 import { isSwapSwipe } from '../wallet/wallet-machine.ts';
@@ -433,7 +433,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   };
   // the corner button is offered where the card has room to grow (presenter-ladders.js `zoomOn`: wide, and `zoom.plan()` is not null), which is when it would grow by at least ZOOM_MIN
   const dataBox = dataShown?.rect;
-  const zoomableData = zoomsHere && !!dataBox && !!zoomPlan({ left: dataBox.x, top: dataBox.y, width: dataBox.w, height: dataBox.h }, zoomArea(), zoomMargin(zoomArea(), plan.layout));
+  const grows = zoomsHere && !!dataBox && !!zoomPlan({ left: dataBox.x, top: dataBox.y, width: dataBox.w, height: dataBox.h }, zoomArea(), zoomMargin(zoomArea(), plan.layout));
+  const offer = useRef<Offer | null>(null);
+  if (dataBox) offer.current = offerZoom(offer.current, `${dataKey}|${vp.w}x${vp.h}`, grows);
+  const zoomableData = !!dataBox && !!offer.current?.on;
   // a slide change, a new size (the window's or a card's: the plan was made for the card's size at the tap) or a leaving layout glides the zoom back (nothing in the app snaps: Mohammad, 20 Nov), as the slide's own cards go out and come in on the rail
   useEffect(() => { void cardZoom.close({ reduce: reduceMotion() }); }, [wordsKey, dataKey, vp.w, vp.h, zoomsHere, wordsShown?.rect.h, dataShown?.rect.h]);
   useEffect(() => () => cardZoom.reset(), []);
