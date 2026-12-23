@@ -17,7 +17,7 @@ const SPLEEN_DATA: CopiedDeck = {
   topic: "more",
   minutes: 18,
   summary: "How portal hypertension enlarges and stiffens the spleen, what spleen stiffness shows, and what embolization and splenectomy do to pressure, "
-    + "platelets, thrombosis and infection.",
+        + "platelets, thrombosis and infection.",
   objectives: [
     "Explain why the spleen enlarges; why platelets estimate portal pressure poorly",
     "Read spleen stiffness against the Baveno VIII cut-offs; name its pitfalls",
@@ -131,7 +131,7 @@ const SPLEEN_DATA: CopiedDeck = {
         who: "20 patients with liver disease.",
         counted: "Splenic, mesenteric and portal venous flow by duplex ultrasound, and portal venous pressure through a transhepatic catheter.",
         found: "Splenic venous flow fell from 708 to 241 mL/min, portal flow from 993 to 807 mL/min and portal pressure from 17.4 to 14.4 mmHg. "
-          + "Mesenteric venous flow rose from 475 to 630 mL/min.",
+        + "Mesenteric venous flow rose from 475 to 630 mL/min.",
         result: {
           what: "Venous flow before and during occlusion, mL/min",
           numbers: [
@@ -196,7 +196,7 @@ const SPLEEN_DATA: CopiedDeck = {
         who: "55 patients with cirrhosis given a TIPS and 110 matched controls without a shunt.",
         counted: "Platelet counts at 1 and 3 months and then at 3-month intervals for one year.",
         found: "The median count rose from 104K to 124.5K after TIPS and fell from 102.5K to 85K in controls. No patient who began at 100K or below "
-          + "reached 150K.",
+        + "reached 150K.",
         result: {
           what: "Change in the median platelet count over one year",
           numbers: [{ value: "+19.7%", label: "after a TIPS (55)" }, { value: "−17.1%", label: "in controls (110)" }],
@@ -241,7 +241,7 @@ const SPLEEN_DATA: CopiedDeck = {
       ask: [
         "A TIPS lowers a patient's gradient from 18 to 8 mmHg. Will a platelet count of 70K become normal?",
         "Probably not. Reduced thrombopoietin production continues, and in a controlled study no patient who began at 100K or below reached 150K in the "
-          + "year after TIPS.",
+        + "year after TIPS.",
       ],
     },
     {
@@ -274,7 +274,7 @@ const SPLEEN_DATA: CopiedDeck = {
       ask: [
         "A patient with compensated cirrhosis has a spleen stiffness of 46 kPa with the 100 Hz probe. What does it establish?",
         "Neither CSPH nor its absence. The value is neither {fact:ssm.rulein} nor {fact:ssm.spare}, so it is combined with liver stiffness, platelets and "
-          + "body mass index.",
+        + "body mass index.",
       ],
     },
     {
@@ -310,18 +310,20 @@ const SPLEEN_DATA: CopiedDeck = {
       title: "Does spleen stiffness fall when portal pressure falls?",
       line: "It does, most clearly after a TIPS. After a beta-blocker the fall is smaller, and it does not yet replace the HVPG.",
       notes: "After a beta-blocker the studies disagree. In 20 patients treated for three months the change in spleen stiffness followed the change in HVPG closely "
-        + "(r = 0.78); in 31 patients measured by acoustic radiation force impulse imaging no correlation was found. In 94 patients given intravenous propranolol, "
-        + "the change in spleen stiffness separated those whose HVPG fell by at least 10% with an area under the curve of 0.72, which the authors judged "
-        + "insufficient for clinical use. Cure of hepatitis C lowered spleen stiffness from 45.7 to 33.8 kPa by week 4 in 41 patients, yet CSPH persisted in "
-        + "54% of a second group of 146 after cure. In recompensated cirrhosis Baveno VIII accepts a spleen stiffness {fact:ssm.lt-25-kpa} with a liver "
-        + "stiffness {fact:lsm.lt-15-kpa} as possible evidence that CSPH has resolved. Myeloproliferative neoplasms, splenic vein thrombosis and splenic infarcts "
-        + "make the value misleading, so it cannot be read against these cut-offs after partial splenic embolization. Sources: Buechter 2018, PMID 29102174; "
-        + "Marasco 2020, PMID 32557193; Binzberger 2022, PMID 36117519; Thöne 2026, PMID 42424093; Baveno VIII 7.19, 8.44; Pons 2017, PMID 28835776; "
-        + "Ravaioli 2018, PMID 30386466; Xu 2024, PMID 39944747; Atzori 2026, PMID 42287016.",
+        + "(r = 0.78); in 31 patients measured by acoustic radiation force impulse imaging no correlation was found. In 94 patients given intravenous "
+        + "propranolol, the change in spleen stiffness separated those whose HVPG fell by at least 10% with an area under the curve of 0.72, which the authors "
+        + "judged insufficient for clinical use. A 2026 meta-analysis of 8 studies with 445 patients gave an area of 0.79, and AASLD (2024) sees no role for "
+        + "spleen stiffness in monitoring the response to a beta-blocker. Cure of hepatitis C lowered spleen stiffness from 45.7 to 33.8 kPa by week 4 in 41 "
+        + "patients, yet CSPH persisted in 54% of a second group of 146 after cure. In recompensated cirrhosis Baveno VIII accepts a spleen stiffness "
+        + "{fact:ssm.lt-25-kpa} with a liver stiffness {fact:lsm.lt-15-kpa} as possible evidence that CSPH has resolved. Myeloproliferative neoplasms, splenic "
+        + "vein thrombosis and splenic infarcts make the value misleading, so it cannot be read against these cut-offs after partial splenic embolization. "
+        + "Sources: Buechter 2018, PMID 29102174; Marasco 2020, PMID 32557193; Binzberger 2022, PMID 36117519; Thöne 2026, PMID 42424093; Tambaki 2026, PMID "
+        + "40783458; AASLD 2024; Baveno VIII 7.19, 8.44; Pons 2017, PMID 28835776; Ravaioli 2018, PMID 30386466; Xu 2024, PMID 39944747; Atzori 2026, PMID "
+        + "42287016.",
       ask: [
         "Which conditions make a spleen stiffness misleading?",
         "Myeloproliferative neoplasms, splenic vein thrombosis and splenic infarcts, as after partial splenic embolization. A deep held breath also lowers "
-          + "its accuracy.",
+        + "its accuracy.",
       ],
     },
     {
@@ -338,10 +340,10 @@ const SPLEEN_DATA: CopiedDeck = {
         rule: "US prescribing information, 2025",
         rows: [
           "**Avatrombopag** for {fact:avatrombopag.for-5-days}: {fact:avatrombopag.dose-60-mg} daily for a count {fact:platelets.lt-40k}, "
-            + "{fact:avatrombopag.dose-40-mg} daily from 40K to {fact:platelets.lt-50k}",
+        + "{fact:avatrombopag.dose-40-mg} daily from 40K to {fact:platelets.lt-50k}",
           "It is started {fact:avatrombopag.window-10-to-13-days} before the procedure",
           "**Lusutrombopag**: {fact:lusutrombopag.dose-3-mg} daily for {fact:lusutrombopag.for-7-days}, with the procedure "
-            + "{fact:lusutrombopag.procedure-2-to-8-days} after the last dose",
+        + "{fact:lusutrombopag.procedure-2-to-8-days} after the last dose",
         ],
       },
       data: "tiles",
@@ -359,16 +361,17 @@ const SPLEEN_DATA: CopiedDeck = {
         + "splenectomy. Major spontaneous bleeding is generally not seen until the platelet count is below 10K. Among 1,187 hospitalized patients with cirrhosis "
         + "who had 3,006 procedures, major bleeding followed 0.9%, and the platelet count did not predict it. In two randomized trials of 435 patients with "
         + "counts {fact:platelets.lt-50k}, avatrombopag allowed 66% to 69% of patients with counts {fact:platelets.lt-40k} to avoid platelet transfusion and "
-        + "rescue treatment for bleeding, against 23% to 35% with placebo; the proportions were 88% against 33% to 38% from 40K to {fact:platelets.lt-50k}. Lusutrombopag gave 65% "
-        + "against 29% in 215 patients. Portal vein thrombosis occurred in 1 of 274 patients taking avatrombopag and in 2 of 171 taking lusutrombopag, against "
-        + "2 of 170 taking placebo. None of the original trials showed a difference in procedural bleeding, and guidelines differ for this reason: AASLD advises "
-        + "against routine use, and EASL (2022) considers platelets or these drugs case by case when the count is {fact:platelets.lt-50k}, the risk is high and "
-        + "local hemostasis is impossible. Sources: Mitchell 2016, PMID 27186144; Intagliata 2023, PMID 37271290; Baveno VIII 5.24; Terrault 2018, "
-        + "PMID 29778606; Peck-Radosavljevic 2019, PMID 30762895; Doptelet label 2025; Mulpleta label 2025; Davis 2025, PMID 40629245.",
+        + "rescue treatment for bleeding, against 23% to 35% with placebo; the proportions were 88% against 33% to 38% from 40K to {fact:platelets.lt-50k}. "
+        + "Lusutrombopag gave 65% against 29% in 215 patients. Portal vein thrombosis occurred in 1 of 274 patients taking avatrombopag and in 2 of 171 taking "
+        + "lusutrombopag, against 2 of 170 taking placebo. None of the original trials showed a difference in procedural bleeding, and guidelines differ for "
+        + "this reason. AASLD (2021) and AGA (2021) advise against routine use. EASL (2022) considers platelets or these drugs case by case when the count is "
+        + "{fact:platelets.lt-50k}, the risk is high and local hemostasis is impossible. ACG (2025) recommends one of these drugs before an invasive procedure "
+        + "at such a count, to reduce transfusion. Sources: Mitchell 2016, PMID 27186144; Intagliata 2023, PMID 37271290; Baveno VIII 5.24; Terrault 2018, PMID "
+        + "29778606; Peck-Radosavljevic 2019, PMID 30762895; Doptelet label 2025; Mulpleta label 2025; Davis 2025, PMID 40629245; AASLD 2021; AGA 2021; ACG 2025.",
       ask: [
         "Why must avatrombopag be started {fact:avatrombopag.window-10-to-13-days} before the procedure?",
         "It acts by increasing platelet production. The count begins to rise after {fact:avatrombopag.onset-3-to-5-days} and peaks after "
-          + "{fact:avatrombopag.window-10-to-13-days}.",
+        + "{fact:avatrombopag.window-10-to-13-days}.",
       ],
     },
     {
@@ -382,7 +385,7 @@ const SPLEEN_DATA: CopiedDeck = {
         who: "68 patients with cirrhosis and hypersplenism, embolized at one department from 2007 to 2020.",
         counted: "The HVPG before the embolization and immediately after it.",
         found: "The HVPG fell from 12.2 to 9.4 mmHg, a mean fall of 22.2%. It fell by 20% or more in 55.9%, and the volume of spleen left alive predicted "
-          + "this response (cut-off 139.2 cm³).",
+        + "this response (cut-off 139.2 cm³).",
         result: {
           what: "HVPG before and immediately after embolization",
           numbers: [{ value: "12.2", label: "mmHg before" }, { value: "9.4", label: "mmHg just after" }],
@@ -440,7 +443,7 @@ const SPLEEN_DATA: CopiedDeck = {
       ask: [
         "How much of the spleen is embolized?",
         "One group advised a target of {fact:pse.target-50-to-70}, because counts stayed improved for years only after an infarct above 50%. A 2026 series "
-          + "reported similar benefit and fewer complications below 50%.",
+        + "reported similar benefit and fewer complications below 50%.",
       ],
     },
     {
@@ -468,13 +471,14 @@ const SPLEEN_DATA: CopiedDeck = {
       line: "Added to endoscopic treatment it lowered rebleeding in randomized trials, but not mortality. Severe complications rise with infarct volume "
         + "and with Child–Pugh class C.",
       notes: "Among 108 patients followed for two years, rebleeding occurred in 16% with embolization and 31% without it. Among 114 patients followed for five "
-        + "years, rebleeding occurred in 19.3% and 40.4%, and mortality was comparable. Both reports carry the same trial registration number, so they may "
-        + "share patients and should not be counted as two independent confirmations. Neither compared embolization with TIPS, and Baveno VIII does not include "
-        + "embolization of the spleen among its recommendations for variceal bleeding in cirrhosis. Pain and fever for several days, the postembolization "
-        + "syndrome, are usual. Severe complications include splenic abscess, thrombosis of the splenic or portal vein, ascites and liver failure. In another "
-        + "70 patients, class C disease and an infarct of 540 mL or more each predicted complications, so the volume is calculated before the procedure "
-        + "and not the percentage alone. Sources: Sun 2021, PMID 33638769; Wei 2023, PMID 37486372; Pavel 2023, PMID 37226088; Sakai 2002, PMID 11855556; "
-        + "N'Kontchou 2005, PMID 15674095; Zhu 2009, PMID 19070555; Hayashi 2008, PMID 18412294.",
+        + "years, rebleeding occurred in 19.3% and 40.4%, and mortality was comparable. Both reports carry the same trial registration number, so they may share "
+        + "patients and should not be counted as two independent confirmations. Neither compared embolization with TIPS. Baveno VIII does not include "
+        + "embolization of the spleen among its recommendations for variceal bleeding in cirrhosis, and AASLD (2024) names splenic artery embolization only for "
+        + "bleeding from isolated splenic vein thrombosis. Pain and fever for several days, the postembolization syndrome, are usual. Severe complications "
+        + "include splenic abscess, thrombosis of the splenic or portal vein, ascites and liver failure. In another 70 patients, class C disease and an infarct "
+        + "of 540 mL or more each predicted complications, so the volume is calculated before the procedure and not the percentage alone. Sources: Sun 2021, "
+        + "PMID 33638769; Wei 2023, PMID 37486372; Pavel 2023, PMID 37226088; Sakai 2002, PMID 11855556; N'Kontchou 2005, PMID 15674095; Zhu 2009, PMID "
+        + "19070555; Hayashi 2008, PMID 18412294; AASLD 2024.",
       ask: [
         "Two patients each have 60% of the spleen infarcted. Their spleens measure 500 mL and 1,000 mL. Which patient has the higher risk?",
         "The patient with the 1,000 mL spleen. The infarct is 600 mL, above the 540 mL associated with complications, against 300 mL in the other patient.",
@@ -561,7 +565,7 @@ const SPLEEN_DATA: CopiedDeck = {
         short: "Vaccines",
         ticks: false,
         lead: "All four.",
-        rule: "US adult immunization schedule, 2026",
+        rule: "CDC adult immunization schedule, 2025",
         rows: [
           "**Pneumococcal**: one dose of PCV20 or PCV21, or PCV15 then PPSV23 {fact:ppsv23.after-8-weeks} later",
           "**Meningococcal ACWY**: two doses {fact:menacwy.apart-8-weeks} apart, repeated {fact:menacwy.every-5-years}",
@@ -580,11 +584,13 @@ const SPLEEN_DATA: CopiedDeck = {
         + "antibody against their capsules.",
       notes: "After splenectomy encapsulated bacteria, most often Streptococcus pneumoniae, can multiply in the blood quickly. In 8,149 US veterans who had "
         + "undergone splenectomy, the rate of hospitalization for pneumonia, meningitis or septicemia was 1.9 to 3.4 times that of other veterans, and many of "
-        + "the risks persisted for more than ten years. A review of older reports found severe infection in 0.9% of adults and death in 0.8%, so most adults "
-        + "who became infected died; coexisting liver disease raises the risk substantially. Fever in a person without a spleen is an emergency: blood cultures "
-        + "are drawn and empirical antibiotics are started at once, and the patient should know this before discharge. Meningococcal B vaccine has a booster "
-        + "one year after the series and then {fact:menb.every-2-to-3-years}. The schedule's section on asplenia does not mention partial embolization. "
-        + "Sources: Tahir 2020, PMID 32195065; Kristinsson 2014, PMID 24056815; Holdsworth 1991, PMID 1933181; US adult immunization schedule 2026.",
+        + "the risks persisted for more than ten years. A review of older reports found severe infection in 0.9% of adults and death in 0.8%, so most adults who "
+        + "became infected died; coexisting liver disease raises the risk substantially. Fever in a person without a spleen is an emergency: blood cultures are "
+        + "drawn and empirical antibiotics are started at once, and the patient should know this before discharge. Meningococcal B vaccine has a booster one "
+        + "year after the series and then {fact:menb.every-2-to-3-years}. The CDC adult immunization schedule (2025, amended in April 2026) lists these entries, "
+        + "and the 2026 schedule of the American Academy of Family Physicians agrees. Neither mentions partial embolization. Sources: Tahir "
+        + "2020, PMID 32195065; Kristinsson 2014, PMID 24056815; Holdsworth 1991, PMID 1933181; CDC adult immunization schedule 2025; AAFP adult immunization "
+        + "schedule 2026.",
       ask: [
         "A patient without a spleen has a fever. What is done?",
         "It is treated as an emergency. Blood cultures are drawn and empirical antibiotics are started at once.",
@@ -614,14 +620,14 @@ const SPLEEN_DATA: CopiedDeck = {
         + "in 12.3% of 805 reported patients with splenic vein thrombosis from pancreatitis, and in only 4% of a single-center series of 53, whose authors "
         + "advised against routine splenectomy. After a bleed, AASLD (2024) advises evaluation for splenectomy, splenic vein stenting or splenic artery "
         + "embolization without ranking them. A 2024 meta-analysis of 624 patients found less bleeding after splenectomy than after other treatments (odds ratio "
-        + "0.12) and no significant difference in mortality; all but one of its 18 studies were retrospective. In 22 patients with hepatosplenic "
-        + "schistosomiasis, splenectomy with ligation of the left gastric vein lowered esophageal variceal pressure from 24.4 to 17.3 mmHg within eight days. "
-        + "Sources: El-Khishen 1985, PMID 3975794; Butler 2011, PMID 22081918; Heider 2004, PMID 15166967; AASLD 2024; Liu 2024, PMID 38450104; "
-        + "Lacerda 2002, PMID 12125910; Costa Lacet 2016, PMID 27493113.",
+        + "0.12) and no significant difference in mortality; all but one of its 18 studies were retrospective. The same analysis favored splenectomy over "
+        + "partial splenic artery embolization. In 22 patients with hepatosplenic schistosomiasis, splenectomy with ligation of the left gastric vein lowered "
+        + "esophageal variceal pressure from 24.4 to 17.3 mmHg within eight days. Sources: El-Khishen 1985, PMID 3975794; Butler 2011, PMID 22081918; Heider "
+        + "2004, PMID 15166967; AASLD 2024; Liu 2024, PMID 38450104; Lacerda 2002, PMID 12125910; Costa Lacet 2016, PMID 27493113.",
       ask: [
         "Is a low platelet count from portal hypertension an indication for splenectomy?",
         "Not by itself. Splenectomy remains for variceal bleeding from isolated splenic vein thrombosis and, with devascularization, for bleeding in "
-          + "hepatosplenic schistosomiasis.",
+        + "hepatosplenic schistosomiasis.",
       ],
     },
     {
@@ -656,7 +662,7 @@ const SPLEEN_DATA: CopiedDeck = {
       ask: [
         "What happens to the hepatic artery when portal flow is too high?",
         "It constricts, because the high portal flow washes out adenosine: the hepatic arterial buffer response. Splenic artery embolization lowered the "
-          + "arterial resistive index from 0.92 to 0.76.",
+        + "arterial resistive index from 0.92 to 0.76.",
       ],
     },
     {
@@ -695,7 +701,10 @@ const SPLEEN_DATA: CopiedDeck = {
         + "artery aneurysms, especially in the third trimester. In 86 transplant candidates whose aneurysms were left alone, four ruptured after transplantation "
         + "and two of these patients died. EASL (2025) therefore recommends intervention at any size in transplant candidates and in women of childbearing "
         + "potential, on low-level evidence. In other patients it recommends treatment when a true aneurysm is symptomatic, fast-growing or "
-        + "{fact:aneurysm.gt-2-to-2p5-cm}, and it prefers the endovascular route. Sources: EASL 2025; Phan 2022, PMID 35272877.",
+        + "{fact:aneurysm.gt-2-to-2p5-cm}, and it prefers the endovascular route. US guidance differs on the size. The Society for Vascular Surgery (2020) also "
+        + "treats any size in women of childbearing age but treats other true aneurysms when they are {fact:aneurysm.gt-3-cm}, growing or symptomatic. AASLD "
+        + "(2021) states that no size is agreed and that the added risk in transplant candidates is unclear. Sources: EASL 2025; Phan 2022, PMID 35272877; SVS "
+        + "2020; AASLD 2021.",
       ask: [
         "Why is a splenic artery aneurysm treated at any size in a transplant candidate?",
         "In 86 candidates whose aneurysms were left alone, four ruptured after transplantation and two of these patients died.",
