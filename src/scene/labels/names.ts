@@ -38,6 +38,10 @@ export const LABEL_NAMES = {
         "barW": 4,
         "barH": 0.5
       },
+      "RULED": {
+        "w": 9,
+        "num": 0.9
+      },
       "BAR": {
         "w": 4.4,
         "h": 0.55
@@ -106,6 +110,12 @@ export const LABEL_NAMES = {
     },
     "FLUID_FROM": 390,
     "FLUID_SPAN": 510,
+    "ROOM": {
+      "from": 900,
+      "full": 1080,
+      "k": 1.45,
+      "to": 1212
+    },
     "ROLE_VAL_FROM": 13,
     "ROLE_LAB_FROM": 10.5,
     "LABEL_K": 1.5,

@@ -8,7 +8,7 @@ import { CatmullRomCurve3, Vector3 } from 'three';
 import { STENT_SITES } from '../../engine/hales/portal/topology.js';
 import type { Station } from './stations.ts';
 import { vesselFit } from '../devices/stent/fit.ts';
-import { LS, fontPx, lineSize, type Measure, type Run, type Vp } from './type.ts';
+import { LS, fontPx, gapPx, lineSize, type Measure, type Run, type Vp } from './type.ts';
 
 export const STENT_IDS = ['TIPS', 'DIPS'] as const;
 export type StentId = (typeof STENT_IDS)[number];
@@ -83,7 +83,7 @@ export function geoSize(lines: GeoLine[], vp: Vp, measure: Measure): { w: number
 }
 /** The px a run is written at on this screen, and its gap (for the layer's DOM). */
 export const geoPx = (r: GeoRun, vp: Vp): number => fontPx(r.size, vp);
-export const geoGapPx = (r: GeoRun): number => r.gap * LS.LABEL_K;
+export const geoGapPx = (r: GeoRun, vp: Vp): number => gapPx(r.gap, vp);
 
 /** A label's words as one string (the controller's `word`: it is what a crossfade compares and keeps for the picture it leaves). Lines end with "\n", runs with "\u0001", a run is kind, size, weight, gap, text. */
 export const encodeGeo = (lines: GeoLine[]): string => lines.map((l) => l.map((r) => `${r.k}|${r.size}|${r.weight}|${r.gap}|${r.t}`).join('\u0001')).join('\n');
