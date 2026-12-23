@@ -32,6 +32,8 @@ export function roleOf(el: Element): RawText['role'] {
   // (cards wear the pz-* classes: the title is .pz-h, the words are .pz-line or the case's .pz-case-p; a pill, a chip, a step marker (.pz-step: {#1}) or a sub/superscript is smaller by design)
   if (c.contains('dk-title') || c.contains('pz-h') || c.contains('pz-dtitle')) return 'title';
   if (c.contains('dk-body') || el.closest('.dk-body, .dk-obj, .dk-q-text, .dk-a')) return 'body';
+  // (the words under a trial's big numbers have their own size by design: docs/approved/trial-card.md)
+  if (el.closest('.pz-tm ~ *')) return 'data';
   if (el.closest('.pz-line, .pz-case-p') && !el.closest('[class*="pill"], [class*="chip"], .pz-step, sub, sup, small, .pz-eq')) return 'body';
   if (el.closest('.dk-ladder, .dk-gap, .dk-data, .dk-pill')) return 'data';
   return 'other';
@@ -98,13 +100,28 @@ export function labelAlpha(on: boolean, own: number, inner: number[]): number {
   return inner.length ? Math.max(...inner) : own;
 }
 
+type Edges = { left: number; top: number; right: number; bottom: number };
+/** The box round the drawn pieces of a column of readings (its own box, and its brace's, keep room for rows that are not up), or its own when none is. */
+export function drawnBox(own: Edges, pieces: readonly Edges[]): Edges {
+  const up = pieces.filter((b) => b.right > b.left && b.bottom > b.top);
+  if (!up.length) return own;
+  return { left: Math.min(...up.map((b) => b.left)), top: Math.min(...up.map((b) => b.top)), right: Math.max(...up.map((b) => b.right)), bottom: Math.max(...up.map((b) => b.bottom)) };
+}
+
 export function collectLabels(doc: Document, win: Window): RawLabel[] {
   const out: RawLabel[] = [];
   const read = (el: HTMLElement, kind: RawLabel['kind'], name: string) => {
-    const b = el.getBoundingClientRect(), own = num(win.getComputedStyle(el).opacity);
+    // lint-ok layout-read: the audit reads the page once, on request, never in a frame
+    const own = num(win.getComputedStyle(el).opacity);
+    const parts = el.matches('.cl-sum') ? Array.from(el.querySelectorAll(':scope > .cl-row, :scope > .cl-brace path')) : [];
+    // lint-ok layout-read: the same one read
+    const drawn = parts.filter((c) => { const cs = win.getComputedStyle(c); return cs.visibility !== 'hidden' && cs.display !== 'none' && num(cs.opacity) > 0.02; });
+    // lint-ok layout-read: the same one read
+    const b = drawnBox(el.getBoundingClientRect(), drawn.map((c) => c.getBoundingClientRect()));
     const inner = kind === 'callout' ? Array.from(el.querySelectorAll<HTMLElement>('[style*="opacity"]')).map((c) => num(win.getComputedStyle(c).opacity)) : [];
     const op = kind === 'key' ? own : labelAlpha(el.hasAttribute('data-on'), own, inner);
-    out.push({ name, kind, x: r1(b.left), y: r1(b.top), w: r1(b.width), h: r1(b.height), opacity: Math.round(op * 100) / 100, on: el.hasAttribute('data-on'), tone: el.dataset.tone ?? '' });
+    out.push({ name, kind, x: r1(b.left), y: r1(b.top), w: r1(b.right - b.left), h: r1(b.bottom - b.top),
+      opacity: Math.round(op * 100) / 100, on: el.hasAttribute('data-on'), tone: el.dataset.tone ?? '' });
   };
   doc.querySelectorAll<HTMLElement>('.lb').forEach((el) => read(el, 'label', (el.querySelector('.lb-name')?.textContent ?? '').trim()));
   doc.querySelectorAll<HTMLElement>('.cl-pill, .cl-sum').forEach((el) => read(el, 'callout', `callout ${el.dataset.k ?? ''}`.trim()));

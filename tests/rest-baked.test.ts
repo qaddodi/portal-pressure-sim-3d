@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { handRest } from '../src/engine/rest.ts';
-import { steady } from './timing.ts';
+import { steady, stopwatch } from './timing.ts';
 
 const baked = JSON.parse(readFileSync(new URL('../src/engine/rest-baked.json', import.meta.url), 'utf8'));
 // (this file runs in a process of its own: nothing has made the rest yet when the first test starts)
@@ -32,7 +32,7 @@ test('a worker start from the baked rest runs no step of the 40 s, and answers h
     assert.deepStrictEqual(h.metrics, baked.reading.metrics);
     // (a start over its budget is measured again, fresh, and the best judged: a CPU taken by a neighbour is not the code's time, tests/timing.ts)
     const best = steady(() => { const t2 = performance.now(), c2 = createCore(() => {}); const m = performance.now() - t2; c2.dispose(); return m; }, (m) => m < 400, (m) => m, 3);
-    assert.ok(Math.min(ms, best) < 400, `createCore took ${ms.toFixed(0)} ms (best of three ${best.toFixed(0)}) from the bake`);
+    stopwatch(Math.min(ms, best) < 400, `createCore took ${ms.toFixed(0)} ms (best of three ${best.toFixed(0)}) from the bake`);
   } finally { Engine.prototype.step = step; }
 });
 

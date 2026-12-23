@@ -103,8 +103,8 @@ export function installGrow(ctx: LayCtx): void {
   ctx.levelUnderWide = (): void => {
     const prev = ctx.region.previousElementSibling as HTMLElement | null, hs = ctx.colsIn(ctx.region).map(ctx.held1);
     if (!prev || !ctx.classed(prev, 'wide-band') || Math.max(...hs) - Math.min(...hs) <= HOLE_MM || !ctx.placed.length) return;
-    const us = joined(ctx.placed);
-    if (ctx.balance() && !ctx.growWide()) ctx.relay(us, null);
+    const us = joined(ctx.placed), back = ctx.standing();
+    if (ctx.balance() && !ctx.growWide()) ctx.asWas(us, back);
   };
   /** The column figures grown back (growNarrow), each with the width it was set at: a version of a sheet that is not kept puts them back (unnarrow). */
   ctx.narrowed = new Map<HTMLElement, string>();

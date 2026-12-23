@@ -66,14 +66,14 @@ sheet 5 blank 1.4% fill 1.00
       div.plate-body y7.8 h87.3 w185.9 fig 185.9x87.3 "PV 20PV 21PV 22aPV 20PV 21"
         figure.fig.group y0.0 h87.3 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
         div.plate-text y87.3 h0.0 w0.0 ""
-sheet 6 blank 1.4% fill 1.00
+sheet 6 blank 0.4% fill 1.00
   div.cols y0.0 h227.8 w185.9 "SummaryEVL shrinks the var"
     div.col y0.0 h226.0 w90.0 "SummaryEVL shrinks the var"
       section.slide.open y0.0 h145.8 w90.0 "SummaryEVL shrinks the var"
       section.slide.cont.open y145.8 h80.3 w90.0 "Fig. 13 Flowtime. Ten mont"
-    div.col y226.0 h223.0 w90.0 "On the EVL path, three ses"
+    div.col y226.0 h227.6 w90.0 "On the EVL path, three ses"
       section.slide.cont y0.0 h89.5 w90.0 "On the EVL path, three ses"
-      section.slide y89.5 h133.5 w90.0 "EVL treats the varix, carv"
+      section.slide y89.5 h138.2 w90.0 "EVL treats the varix, carv"
 sheet 7 blank 3.7% fill 1.00
   div.band.wide-band y0.0 h68.7 w185.9 "PlanEsophageal varixHVPGPS"
     section.slide.cont y0.0 h68.7 w185.9 "PlanEsophageal varixHVPGPS"

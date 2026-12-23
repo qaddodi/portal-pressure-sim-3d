@@ -29,6 +29,8 @@ import { holdAwakeWhileTalk } from './talk-awake.ts';
 
 holdAwakeWhileTalk();   // (the screen stays awake while a talk is on, on this page as in the presenter's window: talk-awake.ts)
 let saved: Saved | null = null;
+/** The patient a closed talk still owes the person: a talk started before he is back keeps this one, never the half-restored figure. */
+let owed: Saved | null = null;
 /** The charts' chunk was asked for and has answered once (it is never asked for again: where it cannot be fetched the talk still opens, and a card asks again when it mounts). */
 let chartsTried = false;
 /** A start overtaken by a newer start, or by leaving: the older one installs nothing. Taken when a start has its talk in hand (`startTalk`), not when the cover begins:
@@ -91,7 +93,7 @@ async function begin(deck: Deck, at: number, slideId: string | null, mine: numbe
   if (mine !== startGen) return;
   mark('talk:cover-up');
   rememberFocus(typeof document !== 'undefined' ? document.activeElement : null, talkOn());   // (focus returns here when the talk ends: talk-focus.ts)
-  if (!talkOn()) saved = captureSaved();   // (starting another talk while one runs keeps the patient from before the first)
+  if (!talkOn()) { saved = owed ?? captureSaved(); owed = null; }   // (starting another talk while one runs keeps the patient from before the first)
   cel.setView('body');
   // (the cover lifts at the first landing the new talk makes; landing.ts begins it once the talk's stops are in)
   const off = onLanded(() => { off(); if (mine === startGen) void coverDown(); });
@@ -112,8 +114,8 @@ export function leaveTalk(): void {
   startGen++; void coverDown();
   closeTalk();
   cleanAddress();
-  const s = saved; saved = null;
-  if (s) void restoreSaved(s);
+  const s = saved ?? owed, mine = startGen; saved = owed = null;
+  if (s) void restoreSaved(s, () => mine === startGen);
 }
 
 /** Leaving the talk, every way (Esc, ✕, Finish, a swipe past the last), as stop() and putHealthy do: the cards and the presenter's bar fade out (D_SMALL, on the rail), then the talk is taken down
@@ -150,9 +152,11 @@ export function stopTalk(): void {
       cleanAddress();
       saved = null;
       if (s) {
+        owed = s;
+        const current = () => mineStop === startGen;   // (a talk asked while this puts the patient back takes the figure over: nothing more lands on it)
         await dim;
-        await restoreSaved(s);   // (under the dim: the patient and clock the person came with; the view's own fit follows the figure's return to free play)
-        await wait(260);
+        if (current()) await restoreSaved(s, current);   // (under the dim: the patient and clock the person came with; the view's own fit follows the figure's return to free play)
+        if (current()) { owed = null; await wait(260); }
         await dipOut(who);
       }
     } finally { stopping = false; }

@@ -52,14 +52,14 @@ sheet 3 blank 5.6% fill 1.00
       section.slide.cont.open y0.0 h65.2 w90.0 "The time-lapse covers two "
     div.col y65.2 h66.5 w90.0 "Fig. 6 Flowtime. In sectio"
       section.slide.cont y0.0 h66.5 w90.0 "Fig. 6 Flowtime. In sectio"
-sheet 4 blank 5.8% fill 1.00
+sheet 4 blank 4.9% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Where does the leak beyond"
     div.col y0.0 h208.6 w90.0 "Where does the leak beyond"
       section.slide.open y0.0 h208.6 w90.0 "Where does the leak beyond"
-    div.col y208.6 h219.5 w90.0 "QuestionWhy does ascites k"
+    div.col y208.6 h224.1 w90.0 "QuestionWhy does ascites k"
       section.slide.cont y0.0 h32.3 w90.0 "QuestionWhy does ascites k"
-      section.slide y32.3 h121.9 w90.0 "Where the pressure isWhy i"
-      section.slide.open y154.2 h65.2 w90.0 "What do the lymphatics do "
+      section.slide y32.3 h126.6 w90.0 "Where the pressure isWhy i"
+      section.slide.open y158.9 h65.2 w90.0 "What do the lymphatics do "
 sheet 5 blank 6.1% fill 1.00
   div.band.plate-band y0.0 h175.7 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
     section.slide.plate.at-c y0.0 h175.7 w185.9 "PV 20PV 21PV 22aPV 20PV 21"

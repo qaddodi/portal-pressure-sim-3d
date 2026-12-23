@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fold, filterRows, emptyNoteOf, stepRow, wordsOf, GROUP_WHERE } from '../src/ui/menu/umenu-logic.ts';
+import { stylesheets, parseCss } from './css-parse.ts';
 // (the two-list emptyNote is gone, review 4 Dec E-33: the menu's one note is emptyNoteOf; a two-list case is three lists with no histories)
 const emptyNote = (tab: 'present' | 'patients', here: number, there: number, q: string) => {
   const { show, text, other } = emptyNoteOf(tab, tab === 'present' ? { present: here, patients: there, histories: 0 } : { present: there, patients: here, histories: 0 }, q);
@@ -77,4 +78,9 @@ test('Help and the other pages are pushed inside Settings, on the .menu-page mar
   assert.ok(!/openChart/.test(settings) && !/push\('history'\)/.test(settings), 'Settings has no Chart row: the play bar has the one Chart button');
   assert.ok(!/runFeature\('history'/.test(settings) && !/sheet: 'help'/.test(settings), 'neither closes Settings to open its own sheet');
   assert.ok(/inert=\{pushed\}/.test(pop) && /inert=\{!pushed\}/.test(pop), 'the rows under a page take no touch, and a page that has gone takes none');
+});
+
+test('a group\'s accent words (New, Import) keep full ink: at rest .76 they fell to 4.06 : 1 in Soft', () => {
+  const rules = stylesheets().flatMap(([f, css]) => parseCss(f, css)).filter((r) => r.sel === '.um-gl .um-link');
+  assert.equal(rules.flatMap((r) => r.decls).find((d) => d.prop === '--ink-rest')?.value, '1');
 });

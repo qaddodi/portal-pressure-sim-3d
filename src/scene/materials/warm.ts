@@ -107,7 +107,8 @@ export async function warmPrograms(gl: WarmRenderer, scene: Object3D, camera: Ca
       if (clock.now() - from > WARM_SLICE_MS) { await pageTurn(); beat?.(); from = clock.now(); }
     }
   }
-  await bound(() => gl.compileAsync(scene, camera));
+  const closing = bound(() => gl.compileAsync(scene, camera));
+  await linking(drawnPrograms(gl, scene, true), beat, closing);
   await primeFirstUse(drawnPrograms(gl, scene), beat);
   return 1;
 }
@@ -131,18 +132,33 @@ function programsOfMaterial(gl: Pick<WarmRenderer, 'properties'>, m: Material, o
   if (isProgram(rec.currentProgram)) out.add(rec.currentProgram);
   for (const p of rec.programs?.values() ?? []) if (isProgram(p)) out.add(p);
 }
-/** The programs of everything shown under `root` (each object and every parent visible): what its first frame draws with. */
-export function drawnPrograms(gl: Pick<WarmRenderer, 'properties'>, root: Object3D): ProgramUse[] {
+/** The programs of everything shown under `root` (each object and every parent visible): what its first frame draws with; `all`: the hidden ones too. */
+export function drawnPrograms(gl: Pick<WarmRenderer, 'properties'>, root: Object3D, all = false): ProgramUse[] {
   const out = new Set<ProgramUse>();
   if (!gl.properties) return [];
   const walk = (o: Object3D): void => {
-    if (!o.visible) return;
+    if (!o.visible && !all) return;
     const m = (o as Mesh).material as Material | Material[] | undefined;
     if (m) for (const x of Array.isArray(m) ? m : [m]) programsOfMaterial(gl, x, out);
     for (const c of o.children) walk(c);
   };
   walk(root);
   return [...out];
+}
+/** Waits for the links of `list` (and of `also`), saying `beat` each time more are in: a slow driver still linking is not a stalled start,
+ *  and the first frame drawn before its links freezes the cover (iPhone, 23 Dec: the 5 s stall guard fired, then 6.5 s in one frame). */
+export async function linking(list: readonly ProgramUse[], beat?: () => void, also?: Promise<unknown>): Promise<void> {
+  const ready = (): number => list.filter((p) => { const q = p as { isReady?: () => boolean }; return !q.isReady || q.isReady(); }).length;
+  let over = !also, seen = 0;
+  const end = (): void => { over = true; };
+  void also?.then(end, end);
+  for (;;) {
+    const n = ready();
+    if (n > seen) { seen = n; beat?.(); }
+    if (over && n >= list.length) break;
+    await new Promise<void>((done) => { clock.afterReal(done, 30, 'warm-link'); });
+  }
+  await also;
 }
 /** Finishes each program (three's first-use reads), WARM_SLICE_MS at a time, the page getting a turn and `beat` said between slices. */
 export async function primeFirstUse(list: readonly ProgramUse[], beat?: () => void): Promise<number> {

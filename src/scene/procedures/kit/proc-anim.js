@@ -488,7 +488,7 @@ export const PLUGS = {
     before: { occluded: { C6: false } },
   },
   // PARTO and CARTO close the gastrorenal shunt, C5, as BRTO does and the model takes the same switch (the patient records which way: occludedBy). The sources (Cho 2025; Yamamoto 2020; the gastric
-  // varices talk's notes): PARTO deploys a vascular plug in the shunt and fills the varix with gelatin sponge (no sclerosant, no balloon dwell); CARTO packs coils into the shunt and then injects sclerosant.
+  // varices talk's notes): PARTO deploys a vascular plug in the shunt and fills the varix with gelatin sponge (no sclerosant, no balloon dwell); CARTO (Lee 2014) packs coils, then gelatin sponge.
   parto: {
     name: PROCEDURES.parto.label, label: PROCEDURES.parto.label, route: 'brto', device: 'plug', T: PARTO_T, stops: deviceStops(PARTO_T), shotMs: OBLIT_SHOT_MS, holdEnd: true,
     steps: [
@@ -509,7 +509,7 @@ export const PLUGS = {
     steps: [
       ['enter', 'Catheter in', 'Right femoral venous access: the catheter passes through the IVC and the left renal vein into the gastrorenal shunt.', 'In', 'way', 'C5', ['IVCI', 'LRV'], 0.8],
       ['coil', 'Coils packed', 'Coils are pushed out of the catheter and packed into the shunt near the renal vein, in place of a balloon. They stay there.', 'Coils', 'tip', 'C5', ['LRV'], 0.84],
-      ['fill', 'Sclerosant', 'Sclerosant is injected behind the coils, into the shunt and the fundal varices, which thrombose.', 'Fill', 'fill', 'C5', ['LRV'], 0.35],
+      ['fill', 'Gelatin sponge', 'Gelatin sponge and contrast are injected behind the coils, into the shunt and the fundal varices, until flow stops.', 'Fill', 'fill', 'C5', ['LRV'], 0.35],
       ['done', 'Shunt occluded', 'The shunt and the varices are obliterated. Their flow is diverted back into the portal circulation, so the portal pressure rises.', 'Closed', 'work', 'C5', ['LRV'], 0.5],
     ],
     can: oblitCan,

@@ -40,8 +40,8 @@ const PREPARED_KINDS: readonly string[] = [PROCS, MEASURES, GRAFTS, ENDO, PLUGS]
 const procFrame = procFrameJs as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null, from?: number) => Rec;
 /** How a procedure's devices leave when the slide is left: the balloon and the column to nothing in 400 ms, the whole device's opacity in 650 ms, in place. */
 export const LEAVE_BALLOON_MS = 400, LEAVE_MS = 650;
-/** What the still column is, by procedure: the sclerosant (translucent warm white) for BRTO, BATO, CARTO and the shunt embolization; PARTO's is gelatin sponge, a pale gray, not a sclerosant. */
-const COLUMN_TONE: Record<string, DeviceTone> = { brto: 'trScler', brtoC6: 'trScler', bato: 'trScler', carto: 'trScler', parto: 'ptfe' };
+/** What the still column is, by procedure: the sclerosant (translucent warm white) for BRTO, BATO and the shunt embolization; gelatin sponge (pale gray) for PARTO and CARTO. */
+const COLUMN_TONE: Record<string, DeviceTone> = { brto: 'trScler', brtoC6: 'trScler', bato: 'trScler', carto: 'ptfe', parto: 'ptfe' };
 /** The scope's glue cast: how long it takes to fill, stands, and eases away. */
 export const EGD_FILL_MS = 1800, EGD_HOLD_MS = 2000, EGD_FADE_MS = 900;
 const smooth = (k: number): number => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x); };

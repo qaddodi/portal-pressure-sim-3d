@@ -7,7 +7,7 @@ import { createShared } from '../src/scene/materials/cel.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
 import { Lobule3D } from '../src/scene/micro3d/lobule3d.ts';
 import type { LobuleModel } from '../src/scene/lobule/model.ts';
-import { timeOf } from './timing.ts';
+import { timeOf, stopwatch } from './timing.ts';
 
 const model = (o: Partial<LobuleModel> = {}): LobuleModel => ({
   zone: { pre: 1, sin: 1, post: 1 }, Qs: { pre: 18, sin: 9, post: 18 }, Q0: { pre: 18, sin: 9, post: 18 }, oxy: [0.85, 0.85, 0.75], P1: 11, P2: 8, P3: 5, P4: 4, flow: 1, portal: 1, art: 1, rev: { pre: false, sin: false, post: false },
@@ -36,7 +36,7 @@ test('an eased patient change builds the tiles once, and no frame of it takes mo
   assert.ok(l3.paints - before <= 1, `the plate is painted once (${l3.paints - before})`);
   // (wall time on a shared CPU spikes on a frame the machine starved; a per-step rebuild would make most frames slow, so the 90th percentile is held to the same 40 ms)
   const p90 = [...times].sort((a, b) => a - b)[Math.floor(times.length * 0.9)]!;
-  assert.ok(p90 < 40, `frames build no more than a slice (90th percentile ${p90.toFixed(1)} ms)`);
+  stopwatch(p90 < 40, `frames build no more than a slice (90th percentile ${p90.toFixed(1)} ms)`);
 });
 
 test('with a worker the plate is painted off the page: one ask for the whole ease, no paint here, and the new plate crossfades in and becomes the front one', () => {

@@ -450,8 +450,16 @@
         "The whole table, also on ? on a Mac."
       ],
       [
+        "Copy link (in a talk)",
+        "A link that opens the slide you are on. On iPhone and iPad it opens the share sheet."
+      ],
+      [
         "Capture screen",
         "One picture of everything on screen, with the build and the settings behind it."
+      ],
+      [
+        "Figure for a paper",
+        "The figure alone on white at a journal column’s width, 600 dpi, as a PNG or TIFF, with names, numbers or the model’s pressures."
       ],
       [
         "Record window",

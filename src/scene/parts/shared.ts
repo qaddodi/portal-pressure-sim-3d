@@ -69,6 +69,8 @@ export function sinusoidCorners(): Vec3[] {
 
 export interface SceneOptions {
   look?: LookId;
+  /** A ground of its own in place of the look's page colour (the paper figure's white, ui/paper/). */
+  ground?: string;
   phone?: boolean;
   flowMode?: FlowMarkMode;
   reduceMotion?: boolean;

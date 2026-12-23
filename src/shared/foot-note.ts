@@ -26,7 +26,7 @@ export function footBlocker(rect: FootRect | null): FootRect | null {
 // Here the shell publishes the value once, and each reader (the zoom pill, the note, the view pill, the case's own line) writes it on its own box, where the restyle is that box and its children.
 // Lint rule `root-custom-property` keeps it so.
 /** Every reader var: what the shell and the card layer publish, and the one place their names are written. */
-export type ReaderVar = '--card-occ' | '--stain-lift' | '--case-lift' | '--note-dx' | '--note-lift' | '--note-w';
+export type ReaderVar = '--card-occ' | '--stain-lift' | '--case-lift' | '--note-dx' | '--note-dy' | '--note-lift' | '--note-w';
 
 const held = new Map<ReaderVar, string>();
 const readers = new Set<(name: ReaderVar) => void>();
@@ -63,4 +63,6 @@ export const TOAST_VARS = ['--card-occ', '--stain-lift', '--note-dx', '--note-li
 export const ZOOM_PILL_VARS = ['--card-occ', '--stain-lift', '--case-lift'] as const satisfies readonly ReaderVar[];
 export const VIEW_PILL_VARS = ['--case-lift'] as const satisfies readonly ReaderVar[];
 export const CASE_LINE_VARS = ['--card-occ'] as const satisfies readonly ReaderVar[];
+/** (wait-cue.ts: in a talk the "Preparing…" pill stands in the middle of the figure's free room, not over a card's title) */
+export const CUE_VARS = ['--note-dx', '--note-dy'] as const satisfies readonly ReaderVar[];
 export const NOTE_VARS = ['--note-dx', '--note-lift', '--note-w'] as const satisfies readonly ReaderVar[];

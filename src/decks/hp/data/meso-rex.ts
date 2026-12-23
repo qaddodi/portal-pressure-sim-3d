@@ -161,7 +161,8 @@ const DECK_DATA: CopiedDeck = {
    "notes": "Baveno VIII calls liver stiffness a valuable complementary tool in children at risk of portal hypertension from chronic liver disease, and for following its progress, within the limit that stiffness cannot be relied on alone in children. A rule that combines the age-adjusted Z-score of spleen length with the platelet count and the serum albumin may predict high-risk varices and set the interval between endoscopies. In the model liver stiffness stays normal with PVT, and spleen stiffness tracks portal pressure. Sources: Baveno VIII 1.25, 1.26, 1.27.",
    "ask": [
     "A child has a normal liver stiffness. Does that exclude varices?",
-    "No. Liver stiffness cannot be relied on alone in children, and with prehepatic PVT it stays normal while spleen stiffness is high (Baveno VIII 1.26)."
+    "No. Neither liver nor spleen stiffness can be relied on alone in children (Baveno VIII 1.26). With prehepatic PVT, liver stiffness stays normal while " +
+     "spleen stiffness is high."
    ]
   },
   {

@@ -8,6 +8,12 @@ export const CONTEXT = 'gate/quality';
  *  file runs: 634 files took the runner past 1,500 s on 21 Dec, so no run could end and none could turn green. An ordinary push still ends in five minutes. */
 export const CAP_SECONDS = 5400;
 
+/** How long the server gate's `plan` waits for the commit's chart bake, so the gate judges once and complete (owner, 22 Dec). */
+export const BAKE_WAIT_SECONDS = 1500;
+
+/** The Bake runs of one commit: 'none' (not started, or a push the bake ignores), 'busy', or 'done' (finished, whatever it made). */
+export const bakeState = (runs) => (!runs?.length ? 'none' : runs.some((r) => r.status !== 'completed') ? 'busy' : 'done');
+
 /** Chart-data tests that were not run are the one NOT RUN that makes a run PARTIAL (a stale bake: other threads' wording, or a re-pin); the other lists are by design and are only named. */
 export function gateResult(o) {
   const notRun = { charts: [], deep: [], slow: [], budget: [], sweeps: [], treeWide: [], ...o.notRun };
@@ -17,7 +23,7 @@ export function gateResult(o) {
   return {
     version: 1, ok: !!o.ok, partial, base: o.base ?? '', fork: o.fork ?? '', changed: o.changed ?? 0, ran: o.ran ?? 0, seconds: Math.round(o.seconds ?? 0),
     checks: o.checks ?? {}, failed: o.failed ?? [], failedQuarantined: o.failedQuarantined ?? [], passedQuarantined: o.passedQuarantined ?? [],
-    quarantineExpired: o.quarantineExpired ?? [], staleDecks: o.staleDecks ?? 0, notRun: flat,
+    quarantineExpired: o.quarantineExpired ?? [], staleDecks: o.staleDecks ?? 0, notRun: flat, stopwatch: o.stopwatch ?? [],
   };
 }
 
@@ -37,7 +43,7 @@ export function mergeShards(results, count) {
   const most = (k) => Math.max(0, ...got.map((r) => r[k]));
   return {
     ...gateResult({
-      ok: got.every((r) => r.ok) && !failed.length, failed, failedQuarantined: all('failedQuarantined'), passedQuarantined: all('passedQuarantined'), quarantineExpired: all('quarantineExpired'),
+      ok: got.every((r) => r.ok) && !failed.length, failed, failedQuarantined: all('failedQuarantined'), passedQuarantined: all('passedQuarantined'), quarantineExpired: all('quarantineExpired'), stopwatch: all('stopwatch'),
       base: got[0]?.base, fork: got[0]?.fork, changed: most('changed'), ran: got.reduce((n, r) => n + r.ran, 0), seconds: most('seconds'), checks, staleDecks: most('staleDecks'),
     }),
     notRun: Object.fromEntries(lists.map((k) => [k, [...new Set(got.flatMap((r) => r.notRun[k] ?? []))]])),
@@ -47,7 +53,7 @@ export function mergeShards(results, count) {
 
 /** One line per list that was left out, so a run that left things out says what and how many. */
 export function notRunLines(r) {
-  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'over 45 s each', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
+  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'too long to run on a push', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
   return Object.entries(why).filter(([k]) => r.notRun[k]?.length).map(([k, w]) => `${r.notRun[k].length} test file(s) ${w}: ${r.notRun[k].slice(0, 6).join(', ')}${r.notRun[k].length > 6 ? ', ...' : ''}`);
 }
 
@@ -87,6 +93,7 @@ export function summaryMarkdown(r, rec, extra = {}) {
   if (r.failedQuarantined.length) out.push('', `**Known red (quarantined, did not fail the run):** ${r.failedQuarantined.join(', ')}`);
   if (r.passedQuarantined.length) out.push('', `**Quarantined and passing, delete their entries:** ${r.passedQuarantined.join(', ')}`);
   if (r.quarantineExpired.length) out.push('', `**Quarantine expired (ordinary tests again):** ${r.quarantineExpired.join(', ')}`);
+  if (r.stopwatch?.length) out.push('', '**Stopwatch warnings (timing only, did not fail the run):**', ...r.stopwatch.map((l) => `- ${l}`));
   const nr = notRunLines(r);
   if (nr.length) out.push('', '**Not run here:**', ...nr.map((l) => `- ${l}`));
   if (rec) {
@@ -95,6 +102,9 @@ export function summaryMarkdown(r, rec, extra = {}) {
   for (const l of extra.lines ?? []) out.push('', l);
   return `${out.join('\n')}\n`;
 }
+
+/** HEAD's ancestors, newest first, through every parent: a merge thread's first parents skip the preview's own green commits (22 Dec). */
+export const ancestorsOf = (git, head, n = 200) => git('rev-list', '--date-order', '-n', String(n + 1), head).split('\n').filter(Boolean).slice(1);
 
 /** The commit the run is judged against: the newest earlier commit that has a complete green gate status, else what the push replaced, else the parent. `shas` are HEAD's ancestors, newest first. */
 export function gateBase({ shas, isGreen, before = '', has = () => true }) {

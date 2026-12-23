@@ -1,5 +1,5 @@
-// PARTO and CARTO (2 Dec 2026, owner: "Yes should get everything"): the gastrorenal shunt closed by a vascular plug and gelatin sponge, or by coils and sclerosant, on BRTO's route, with no balloon.
-// What each does is from the papers in the gastric varices talk's notes (Cho 2025: PARTO plug plus gelatin sponge, no balloon dwell; Yamamoto 2020 and Lee 2014: CARTO coils then sclerosant). Node only.
+// PARTO and CARTO (2 Dec 2026, owner: "Yes should get everything"): the gastrorenal shunt closed by a vascular plug or by coils, then gelatin sponge, on BRTO's route, with no balloon.
+// What each does is from the papers in the gastric varices talk's notes (Cho 2025: PARTO plug plus gelatin sponge, no balloon dwell; Lee 2014: CARTO coils then gelatin sponge). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fadeFrames } from './device-clock.ts';
@@ -66,9 +66,9 @@ test('BRTO\'s route carries the site of a device in the shunt, up from the tip, 
     assert.equal(visible(shown(), 'plug'), plug, `${kind}: plug`);
     assert.equal(visible(shown(), 'coil'), coil, `${kind}: coils`);
   }
-  // the fill is the sclerosant's (a warm white) for CARTO and BRTO, gelatin sponge (pale gray, not a sclerosant) for PARTO
+  // the fill is the sclerosant's (a warm white) for BRTO, gelatin sponge (pale gray, not a sclerosant) for PARTO and CARTO
   const tone = (kind: string): string => { pr.seek(kind, (specOf(kind) as Any).T.fill1 - 10); return (shown() as Any).column.deviceTone; };
-  assert.equal(tone('parto'), 'ptfe'); assert.equal(tone('carto'), 'trScler'); assert.equal(tone('brto'), 'trScler');
+  assert.equal(tone('parto'), 'ptfe'); assert.equal(tone('carto'), 'ptfe'); assert.equal(tone('brto'), 'trScler');
   pr.stop(); fadeFrames();
 });
 

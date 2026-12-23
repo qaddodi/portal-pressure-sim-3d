@@ -41,11 +41,11 @@ sheet 3 blank 3.8% fill 1.00
     div.col y222.3 h222.0 w90.0 "Both fluid 1 and fluid 2 h"
       section.slide.cont y0.0 h63.1 w90.0 "Both fluid 1 and fluid 2 h"
       section.slide.open y63.1 h159.0 w90.0 "Fluid 3Fluid 3: where do y"
-sheet 4 blank 11.1% fill 1.00
+sheet 4 blank 10.2% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 7 SAAG. In section 4."
-    div.col y0.0 h194.5 w90.0 "Fig. 7 SAAG. In section 4."
-      section.slide.cont y0.0 h194.5 w90.0 "Fig. 7 SAAG. In section 4."
-    div.col y194.5 h208.6 w90.0 "Fluid 4Fluid 4: where does"
+    div.col y0.0 h199.2 w90.0 "Fig. 7 SAAG. In section 4."
+      section.slide.cont y0.0 h199.2 w90.0 "Fig. 7 SAAG. In section 4."
+    div.col y199.2 h208.6 w90.0 "Fluid 4Fluid 4: where does"
       section.slide.open y0.0 h208.6 w90.0 "Fluid 4Fluid 4: where does"
 sheet 5 blank 2.5% fill 1.00
   div.cols y0.0 h227.8 w185.9 "If a low SAAG conflicts wi"
@@ -55,14 +55,14 @@ sheet 5 blank 2.5% fill 1.00
     div.col y220.5 h223.3 w90.0 "A later meta-analysis of 2"
       section.slide.cont y0.0 h48.0 w90.0 "A later meta-analysis of 2"
       section.slide.open y48.0 h175.3 w90.0 "Fluid 6Fluid 6: what does "
-sheet 6 blank 7.9% fill 1.00
+sheet 6 blank 4.9% fill 1.00
   div.cols y0.0 h227.8 w185.9 "When the infection may not"
-    div.col y0.0 h216.8 w90.0 "When the infection may not"
-      section.slide.cont y0.0 h82.5 w90.0 "When the infection may not"
-      section.slide.open y82.5 h134.4 w90.0 "SummarySix fluids on one m"
-    div.col y216.8 h201.6 w90.0 "Then the protein shifts th"
-      section.slide.cont y0.0 h62.9 w90.0 "Then the protein shifts th"
-      section.check.later y62.9 h138.7 w90.0 "Review questionsMore quest"
+    div.col y0.0 h226.2 w90.0 "When the infection may not"
+      section.slide.cont y0.0 h91.8 w90.0 "When the infection may not"
+      section.slide.open y91.8 h134.4 w90.0 "SummarySix fluids on one m"
+    div.col y226.2 h206.2 w90.0 "Then the protein shifts th"
+      section.slide.cont y0.0 h67.5 w90.0 "Then the protein shifts th"
+      section.check.later y67.5 h138.7 w90.0 "Review questionsMore quest"
 sheet 7 blank 15.4% fill 0.28
   div.cols y0.0 h64.2 w185.9 "Chapter reviewCheck what y"
     div.col y0.0 h43.2 w90.0 "Chapter reviewCheck what y"

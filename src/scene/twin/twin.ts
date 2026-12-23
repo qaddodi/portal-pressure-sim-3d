@@ -69,7 +69,7 @@ let alive = 0;
 export const liveTwins = (): number => alive;
 
 /** What a twin is made for: the look, the phone flag, whether its scene is made in slices (`buildStep`), and a test's junction method (the page's default meshes the skins live in node, 20 s). */
-export interface TwinOptions { look: LookId; phone: boolean; sliced?: boolean; joins?: JoinsMode }
+export interface TwinOptions { look: LookId; phone: boolean; sliced?: boolean; joins?: JoinsMode; ground?: string }
 
 export class Twin {
   readonly source: ReturnType<typeof fixedSource>;
@@ -90,7 +90,8 @@ export class Twin {
     this.look = opts.look; this.phone = opts.phone;
     this.source = fixedSource(frame, params, reference);
     // (sliced: the scene makes nothing until `buildStep` is called; one vessel a step, so no step is a frame's work)
-    this.scene = new CelScene({ look: opts.look, phone: opts.phone, source: this.source, ...(opts.joins ? { joins: opts.joins } : {}), ...(opts.sliced ? { sliced: true, vesselsPerStep: 1 } : {}) });
+    const extra = { ...(opts.ground ? { ground: opts.ground } : {}), ...(opts.joins ? { joins: opts.joins } : {}), ...(opts.sliced ? { sliced: true, vesselsPerStep: 1 } : {}) };
+    this.scene = new CelScene({ look: opts.look, phone: opts.phone, source: this.source, ...extra });
     this.made = !opts.sliced;
     if (this.made) this.scene.bindData(this.data.texture);
   }

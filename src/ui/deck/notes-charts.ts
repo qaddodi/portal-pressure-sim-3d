@@ -17,7 +17,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { ToolCard } from '../talk/ToolCardBody.tsx';
-import { loadBakedDeckWhole, trustBaked } from '../charts/baked/store.ts';
+import { bakedResultsById, loadBakedDeckWhole, trustBaked } from '../charts/baked/store.ts';
+import { decodeBakedStates } from '../../decks/hp/baked-states.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { idPrefix } from '../charts/svg.ts';
 import { passOfNotes } from '../charts/scores/paper-note.ts';
@@ -339,6 +340,13 @@ const lacking = new Map<string, number>();
  *  The notes are then not made (openHandout, as for readings that did not come), never made with a chart gone and the words that point at it left standing ("The graph follows…").
  *  0 for a talk whose file is in. */
 export const chartsLacking = (id: string): number => lacking.get(id) ?? 0;
+/** Whether the talk's numbers and charts can be read from the files the build made, with no engine asked. */
+export async function numbersBaked(deck: Deck): Promise<boolean> {
+  const copied = copiedOf(deck.id);
+  if (!copied) return false;
+  await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
+  return trustBaked(copied) && !!decodeBakedStates(copied, bakedResultsById(deck.id));
+}
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
   await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
   const copied = copiedOf(deck.id);

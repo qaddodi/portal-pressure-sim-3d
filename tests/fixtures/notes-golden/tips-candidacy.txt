@@ -76,8 +76,8 @@ sheet 6 blank 9.1% fill 1.00
   div.cols y187.9 h39.9 w185.9 "The illustration varies on"
     div.col y0.0 h32.6 w90.0 "The illustration varies on"
       section.slide.cont.open y0.0 h32.6 w90.0 "The illustration varies on"
-    div.col y32.6 h18.6 w90.0 "AASLD 2021 reports that th"
-      section.slide.cont.open y0.0 h18.6 w90.0 "AASLD 2021 reports that th"
+    div.col y32.6 h18.6 w90.0 "AASLD 2021 reports a survi"
+      section.slide.cont.open y0.0 h18.6 w90.0 "AASLD 2021 reports a survi"
 sheet 7 blank 1.5% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 12 Curve. MELD and th"
     div.col y0.0 h225.8 w90.0 "Fig. 12 Curve. MELD and th"

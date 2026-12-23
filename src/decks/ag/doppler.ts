@@ -279,8 +279,8 @@ const DOPPLER_DATA: CopiedDeck = {
      + "artery. Hepatofugal flow is associated with a higher risk of portal vein thrombosis and of hepatic encephalopathy, and it is a caution before TIPS. "
      + "Bidirectional (to-and-fro) flow precedes full reversal. On the color map the reversed portal and splenic veins are blue, the color of flow away from "
      + "the transducer. Read the direction in the portal trunk and also in the splenic and superior mesenteric veins. In 222 patients with "
-     + "cirrhosis, 10.8% had bidirectional or reversed portal flow. These patients had lower albumin, worse Child–Pugh and MELD scores, a splenorenal shunt, "
-     + "and lower survival in Child–Pugh B and C (Kondo and colleagues, World J Gastroenterol 2015).",
+     + "cirrhosis, 10.8% had bidirectional or reversed portal flow. These patients had lower albumin, worse Child–Pugh and MELD scores, more often a short "
+     + "gastric vein, splenorenal shunt or inferior mesenteric collateral, and lower survival in Child–Pugh B and C (Kondo and colleagues, World J Gastroenterol 2015).",
    "ask": [
     "What does hepatofugal portal flow tell you about the liver?",
     "Intrahepatic resistance exceeds that of the collaterals, so portal blood leaves through them: advanced cirrhosis."

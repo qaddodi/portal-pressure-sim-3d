@@ -306,7 +306,18 @@ const fpsOf = (d: Deck): Fp[] => d.slides.map(() => new Proxy({}, { get: (_t, k)
 // ---------- laying a talk and measuring its sheets ----------
 /** The figures and charts under `e` (a picture and its caption, laid or not yet). */
 export const countFigs = (e: El): number => (e.tagName === 'figure' && (e.hasClass('fig') || e.hasClass('pic')) && !e.hasClass('cap-row') ? 1 : 0) + e.children.reduce((a, k) => a + countFigs(k), 0);
-export interface Laid { id: string; paper: PaperName; sheets: El[]; blank: number[]; lastFill: number; why: Record<string, number>[]; figsIn: number }
+export interface Laid { id: string; paper: PaperName; sheets: El[]; blank: number[]; lastFill: number; why: Record<string, number>[]; figsIn: number; saidIn: Said[] }
+/** A paragraph the notes carry: its letters, and its block's heading when it is the first of the block's words. */
+export interface Said { p: string; head: string | null }
+/** Text as its letters alone (a broken line, a soft hyphen or a space the setting changed is no difference). */
+export const letters = (t: string): string => t.replace(/[\s\u00ad\u2060\u00a0]+/g, '');
+const saidOf = (full: El): Said[] => full.children.flatMap((sec) => {
+  const under = (e: El): El[] => [e, ...e.children.flatMap(under)], es = under(sec);
+  const h = es.find((e) => e.tagName === 'h2'), first = es.find((e) => e.matches('div.say'))?.children[0];
+  // (a caption is numbered anew as it prints)
+  return es.filter((e) => e.tagName === 'p').map((e) => ({ p: letters(e.textContent), head: h && e === first ? letters(h.textContent) : null }))
+    .filter((x) => x.p.length > 20 && !/^Fig\.\d/.test(x.p));
+});
 const decks = new Map<string, Deck>();
 /** A talk's notes laid on a paper by the app's page maker, in the model; each sheet's blank share (the last measured down to where the notes end) and how much of its page the last fills. */
 /** `once`: the talk's first full laying only, none of the fuller layings after it (LayWatch.spare), as a device short of time prints it: for a rule every laid sheet keeps. */
@@ -317,7 +328,7 @@ export async function layTalk(id: string, paper: PaperName, algorithms = false, 
   const html = handoutHTML(d, fpsOf(d), '', chartsOf(d, algorithms), figuresOf(d));
   const full = find(parse(doc, html), 'full')!;
   flatten(full);
-  const figsIn = countFigs(full);
+  const figsIn = countFigs(full), saidIn = saidOf(full);
   doc.parseInto = (e, html): void => e.replaceChildren(...parse(doc, html).children);
   doc.model = modelOf(box, doc);
   doc.body.append(full);
@@ -328,7 +339,7 @@ export async function layTalk(id: string, paper: PaperName, algorithms = false, 
   try { paginate(doc as unknown as Document, full as unknown as HTMLElement, { box, head: d.title, label: 'Lecture notes', watch }); } finally { g.getComputedStyle = had; }
   const sheets = full.children[0]!.children;
   const m = sheets.map((s, i) => measure(s, box, i === sheets.length - 1));
-  return { id, paper, sheets, blank: m.map((x) => x.blank), lastFill: m.at(-1)?.fill ?? 0, why: m.map((x) => x.why), figsIn };
+  return { id, paper, sheets, blank: m.map((x) => x.blank), lastFill: m.at(-1)?.fill ?? 0, why: m.map((x) => x.why), figsIn, saidIn };
 }
 
 /** The blank of one sheet, as a share of its type area (the page inside its margins less its head and foot): columns short of their region, paper beside a plate's figure its words did not

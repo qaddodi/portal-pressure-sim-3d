@@ -1,6 +1,6 @@
 # The server-side quality gate (20 Dec 2026, the owner's audit H1: "nothing server-side gates quality"). It runs the same checks as `npm run pre-push` (typecheck, lint, the tests that import what the push changed,
 # the sweeps, every fast tree-wide test) plus the four core walks, on a runner where `git push --no-verify` and a missing `npm run hooks` cannot skip them, and writes the result on the commit as the status `gate/quality`.
-# The tests are split over four runners (free on a public repository), so a run takes minutes; `plan` picks the commit and base for all four and `verdict` writes the one status.
+# The tests are split over eight runners (free on a public repository), so a run takes minutes; `plan` picks the commit and base for all of them and `verdict` writes the one status.
 # A complete green status is what main's build requires (scripts/build.mjs, scripts/gate-record.mjs). A run that could not read the chart numbers (a stale bake) is PARTIAL: amber, named, never green; the Bake workflow starts this one again when it lands.
 name: Gate
 
@@ -32,7 +32,8 @@ jobs:
   # one commit and one base for every runner, taken once: the branch may move while they start
   plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # (it waits for this commit's chart bake, up to BAKE_WAIT_SECONDS in scripts/gate-result.mjs, so the gate judges once)
+    timeout-minutes: 35
     outputs:
       head: ${{ steps.plan.outputs.head }}
       base: ${{ steps.plan.outputs.base }}
@@ -58,12 +59,16 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
     outputs:
       r1: ${{ steps.run.outputs.r1 }}
       r2: ${{ steps.run.outputs.r2 }}
       r3: ${{ steps.run.outputs.r3 }}
       r4: ${{ steps.run.outputs.r4 }}
+      r5: ${{ steps.run.outputs.r5 }}
+      r6: ${{ steps.run.outputs.r6 }}
+      r7: ${{ steps.run.outputs.r7 }}
+      r8: ${{ steps.run.outputs.r8 }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -121,7 +126,7 @@ jobs:
       - name: Run this share of the gate
         id: run
         working-directory: preview
-        run: node scripts/ci-gate.mjs shard ${{ matrix.shard }}/4 --base ${{ needs.plan.outputs.base }}
+        run: node scripts/ci-gate.mjs shard ${{ matrix.shard }}/8 --base ${{ needs.plan.outputs.base }}
 
   verdict:
     needs: [plan, gate]
@@ -142,4 +147,8 @@ jobs:
           GATE_R2: ${{ needs.gate.outputs.r2 }}
           GATE_R3: ${{ needs.gate.outputs.r3 }}
           GATE_R4: ${{ needs.gate.outputs.r4 }}
-        run: node scripts/ci-gate.mjs verdict 4
+          GATE_R5: ${{ needs.gate.outputs.r5 }}
+          GATE_R6: ${{ needs.gate.outputs.r6 }}
+          GATE_R7: ${{ needs.gate.outputs.r7 }}
+          GATE_R8: ${{ needs.gate.outputs.r8 }}
+        run: node scripts/ci-gate.mjs verdict 8

@@ -294,7 +294,7 @@ const DECK_DATA: CopiedDeck = {
      + "any bleed, Baveno VIII keeps a lower cut-off, a fall of {fact:nsbb.response.primary} or an HVPG {fact:nsbb.response.hvpg}. Sources: PMID 7564785.",
    "ask": [
     "Why is the HVPG measured again after three months of a beta-blocker?",
-    "The change separates the patients who will rebleed from those who will not, on the same drug."
+    "The change separates patients at low risk of rebleeding from those at high risk, on the same drug."
    ]
   },
   {
@@ -582,11 +582,12 @@ const DECK_DATA: CopiedDeck = {
    "title": "EVL treats the varix, carvedilol treats the portal pressure",
    "line": "EVL obliterates the varices but leaves the portal pressure unchanged, so the varices recur. Carvedilol lowers the pressure and slows recurrence. Rebleeding despite both calls for a TIPS.",
    "notes": "After a first esophageal variceal bleed: carvedilol (or propranolol) with EVL {fact:bleed.evl.interval} until the varices are eradicated, then surveillance "
-     + "endoscopy. A TIPS can come earlier when another indication exists. A covered TIPS lowers the portosystemic gradient (PSG) to {fact:psg.target}. AASLD 2024 does "
-     + "not require a beta-blocker after it, but states that only for gastric varices, so for an esophageal bleed whether to stop carvedilol is a judgment "
-     + "call; portal perfusion of the liver then falls sharply, so hepatic encephalopathy is the main risk, and rifaximin is considered beforehand. The {talk:tips-complete} "
+     + "endoscopy. A TIPS can come earlier when another indication exists. A covered TIPS lowers the portosystemic gradient (PSG) to {fact:psg.target}. Carvedilol can then stop "
+     + "unless it is needed for another reason: AASLD 2016 says a functional TIPS needs no other treatment for portal hypertension, and the AASLD 2024 TIPS "
+     + "guidance adds a beta-blocker only if the gradient does not reach that target. Portal perfusion of the liver then falls sharply, so hepatic "
+     + "encephalopathy is the main risk, and rifaximin is considered beforehand. The {talk:tips-complete} "
      + "talk follows the TIPS itself. Fundal varices (GOV2, IGV1) follow another path: cyanoacrylate, balloon-occluded retrograde transvenous obliteration "
-     + "(BRTO) or a TIPS (the {talk:gastric-varices} talk). Sources: Baveno VIII 4.13, 6.16; AASLD 2024 statement 39.",
+     + "(BRTO) or a TIPS (the {talk:gastric-varices} talk). Sources: Baveno VIII 4.13, 6.16; AASLD 2016; AASLD 2024 statement 39.",
    "ask": [
     "Which two treatments are first-line after a first variceal bleed?",
     "Carvedilol or propranolol with EVL, repeated {fact:bleed.evl.interval} until the varices are eradicated."

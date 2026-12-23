@@ -1,10 +1,12 @@
 // new-feature: docs/ci-gate.md (the server-side quality gate, owner audit 20 Dec H1)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
-import { alwaysOnServer, parseShard, planId, shardFiles } from '../scripts/gate-shard.mjs';
+import { ancestorsOf, bakeState, gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
+import { alwaysOnServer, chartRoots, parseShard, planId, serverFor, shardFiles } from '../scripts/gate-shard.mjs';
 
 const ok = (o: object = {}) => gateResult({ ok: true, ran: 120, seconds: 200, checks: { typecheck: true, lint: true }, ...o });
 
@@ -74,7 +76,7 @@ test('a quarantine entry can own the suite file a record names, a removed file i
 
 const planned = Array.from({ length: 23 }, (_, i) => `t${String(i).padStart(2, '0')}.test.ts`);
 const share = (index: number, o: object = {}) => {
-  const files = shardFiles(planned, { index, count: 3 }, { seconds: (f: string) => (f === 't07.test.ts' ? 300 : 20), lane: new Set(['t07.test.ts']) });
+  const files = shardFiles(planned, { index, count: 3 }, { seconds: (f: string) => (f === 't07.test.ts' ? 900 : 20), lane: new Set(['t07.test.ts']) });
   const checks = index === 1 ? { typecheck: true, lint: true } : {};
   return { ...ok({ ran: files.length, checks }), shard: { index, count: 3, plan: planId(planned), planned: planned.length, files }, ...o };
 };
@@ -104,4 +106,50 @@ test('the verdict is complete only when every shard ran its share and the checks
 test('every server run has the printed notes chart and name tests', () => {
   for (const t of ['notes-chart-labels.test.ts', 'notes-chart-names.test.ts', 'notes-names-safari.test.ts']) assert.ok(alwaysOnServer(t), t);
   assert.equal(alwaysOnServer('notes-words.test.ts'), false);
+});
+
+test('a runner with stale charts also holds the tests that read every talk\'s chain results', () => {
+  assert.deepEqual(chartRoots(null), ['tests/baked-decks.ts']);
+  assert.deepEqual(chartRoots({ index: 2, count: 8 }), ['tests/baked-decks.ts', 'tests/chain-results.ts']);
+  for (const f of chartRoots({ index: 1, count: 8 })) assert.ok(readFileSync(f, 'utf8'), f);
+});
+
+test('the green commit a run is judged against is found through a merge, not only down the first parents', (t) => {
+  const dir = mkdtempSync(`${tmpdir()}/gate-base-`);
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  const git = (...a: string[]) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'commit.gpgsign=false', ...a], { cwd: dir, encoding: 'utf8' }).trim();
+  const commit = (m: string) => { git('commit', '-q', '--allow-empty', '-m', m); return git('rev-parse', 'HEAD'); };
+  git('init', '-q', '-b', 'preview');
+  const start = commit('start');
+  git('checkout', '-q', '-b', 'merger');
+  commit('a change on the merge thread');
+  git('checkout', '-q', 'preview');
+  const green = commit('the green tip of the preview');
+  git('checkout', '-q', 'merger');
+  git('merge', '-q', '--no-ff', '-m', 'take the preview in', 'preview');
+  const shas = ancestorsOf(git, commit('the next batch'));
+  assert.equal(gateBase({ shas, isGreen: (s: string) => s === green || s === start }), green);
+});
+
+test('the gate waits for a chart bake that is queued or running, and no longer for one that ended or never started', () => {
+  assert.equal(bakeState([]), 'none');
+  assert.equal(bakeState(undefined), 'none');
+  assert.equal(bakeState([{ status: 'queued' }]), 'busy');
+  assert.equal(bakeState([{ status: 'completed' }, { status: 'in_progress' }]), 'busy');
+  assert.equal(bakeState([{ status: 'completed' }]), 'done');
+});
+
+test('a stopwatch warning is carried from a runner to the verdict and its summary, and does not turn a run red', () => {
+  const share = (index: number, extra: object) => ({ ...ok(extra), shard: { index, count: 2, plan: 'p', planned: 2, files: [`f${index}`] } });
+  const whole = mergeShards([share(1, { stopwatch: ['slow.test.ts: 21 ms of 15'] }), share(2, {})], 2);
+  assert.deepEqual(whole.stopwatch, ['slow.test.ts: 21 ms of 15']);
+  assert.equal(statusFor(whole).state, 'success');
+  assert.match(summaryMarkdown(whole), /Stopwatch warnings[^]*slow\.test\.ts: 21 ms of 15/);
+});
+
+test('a server run has the printed notes layout when the change touches the words or the page maker, and not otherwise', () => {
+  assert.ok(serverFor('notes-journal-letter.test.ts', ['src/decks/varices.ts']));
+  assert.ok(serverFor('notes-journal-letter.test.ts', ['src/ui/deck/notes/page.ts']));
+  assert.equal(serverFor('notes-journal-letter.test.ts', ['src/scene/organs/liver.ts']), false);
+  assert.equal(serverFor('other.test.ts', ['src/decks/varices.ts']), false);
 });

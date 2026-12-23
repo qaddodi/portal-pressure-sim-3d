@@ -327,9 +327,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "year": 2013,
     "journal": "N Engl J Med",
     "who": "921 patients with severe upper gastrointestinal bleeding: 461 transfused below {fact:hemoglobin.below-7-gdl} (restrictive), 460 below {fact:hemoglobin.below-9-gdl} (liberal).",
-    "counted": "Survival at 6 weeks, further bleeding, and the portal pressure gradient over the first 5 days in the patients with cirrhosis.",
+    "counted": "Survival at 6 weeks, further bleeding, and the portal pressure gradient over the first 5 days in the patients with variceal bleeding.",
     "found": "Alive at 6 weeks 95% restrictive against 91% liberal (hazard ratio 0.55); further bleeding 10% against 16%. The gradient rose only in the liberal arm.",
-    "limit": "No survival benefit in Child–Pugh C (hazard ratio 1.04); the benefit was in Child–Pugh A and B and in ulcer bleeding.",
+    "limit": "No survival benefit in Child–Pugh C (hazard ratio 1.04); the benefit was in Child–Pugh A and B.",
     "where": "Sant Pau, Barcelona, Spain.",
     "result": {
      "what": "Alive at 6 weeks",

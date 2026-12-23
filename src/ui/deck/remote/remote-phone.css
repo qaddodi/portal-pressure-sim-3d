@@ -5,15 +5,21 @@
 .rm p, .rm h1, .rm h2, .rm h3, .rm figure { margin: 0; }
 .rm-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; font-size: var(--t-val); color: var(--text-2); font-variant-numeric: tabular-nums; }
 .rm-top output { font-size: var(--t-title); font-weight: 600; color: var(--text); }
+.rm .rm-clock { display: flex; align-items: baseline; gap: 8px; min-height: var(--hit); padding: 0; border: 0; background: none; color: var(--text-3); font-size: var(--t-lab); }
+.rm .rm-clock[data-up] span { color: var(--caution-ink); font-weight: 600; }
+.rm-flash { position: fixed; inset: 0; z-index: var(--z-chrome); pointer-events: none; background: var(--caution-ink); opacity: 0; animation: rm-flash var(--d-surface) var(--ease) 6 alternate; }
+@keyframes rm-flash { from { opacity: 0; } to { opacity: .3; } }
 .rm-late { color: var(--caution-ink); }
 .rm-lost { color: var(--caution-ink); font-size: var(--t-name); }
 .rm-picture { display: flex; flex-direction: column; gap: 4px; }
 .rm-frame { position: relative; width: 100%; min-height: var(--hit); aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-inner); background: var(--surface); box-shadow: var(--shadow-1); touch-action: none; }
 .rm-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: rm-in var(--d-small) var(--ease-arrive) both; }
+.rm-ink { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
 .rm-black { position: absolute; inset: 0; display: grid; place-items: center; background: var(--black); color: rgb(var(--white-rgb) / .75); font-size: var(--t-name); }
 .rm-ring { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; pointer-events: none; opacity: 0; transition: opacity var(--d-flip) linear;
   background: radial-gradient(circle closest-side, transparent 72%, var(--danger) 78%, var(--danger) 86%, transparent 92%); }
-.rm-picture figcaption { text-align: center; font-size: var(--t-lab); color: var(--text-3); }
+/* (the row keeps the button's height on every slide: nothing moves when the button comes and goes) */
+.rm-picture figcaption { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--hit); text-align: center; font-size: var(--t-lab); color: var(--text-3); }
 .rm-words { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; animation: rm-in var(--d-small) var(--ease-arrive) both; }
 .rm-say { font-size: var(--t-big); line-height: 1.4; }
 .rm-ask { font-size: var(--t-val); line-height: 1.4; color: var(--text-2); }
@@ -41,5 +47,17 @@
 .rm-list h3 { font-size: var(--t-lab); font-weight: 600; color: var(--text-3); padding: 12px 8px 4px; }
 .rm .rm-slide { min-height: var(--hit); font-size: var(--t-val); }
 .rm-num { color: var(--text-3); font-variant-numeric: tabular-nums; font-size: var(--t-name); }
+/* Each slide by its number and its last picture; a slide not yet on screen has an empty frame. */
+.rm .rw.rm-slide { grid-template-columns: 128px 1fr auto; }
+.rm-thumb { display: grid; grid-template-columns: 24px 96px; align-items: center; gap: var(--sp-2); }
+.rm-thumb > i { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-inner); background: rgb(var(--black-rgb) / .3); }
+.rm-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* A screen on its side (an iPad, a phone turned): the picture on the left, the words and buttons beside it. */
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; column-gap: 16px; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > * { grid-column: 2; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > :is(.rm-top, .rm-lost) { grid-column: 1 / -1; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > .rm-picture { grid-column: 1; grid-row: 3 / -1; align-self: center; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > .rm-words { grid-row: 3; }
 @keyframes rm-in { from { opacity: 0; } to { opacity: 1; } }
 }

@@ -163,6 +163,9 @@ export class CelScene {
   onMicroPrimed: (() => void) | null = null;
   /** A mesh whose program the boot warm-up could not know was added to the scene (the Lobule's strand lines): the page compiles it in the background. */
   onLateProgram: ((mesh: Object3D) => void) | null = null;
+  /** False while shaders are still being built after the lift (materials/warm-split.ts): nothing is drawn ahead until they are in. */
+  programsIn = true;
+  rushPrograms: (() => void) | null = null;
   /** The sinusoid's constructor, a step of its own in the idle slices (the lobule's is the next one: L4, 21 Nov). */
   microSinus: Sinusoid3D | null = null;
   /** The weld plan is wanted: by a dive straight away, by the quiet ladder when the page is usable (boot/warm.ts). Asks the Lobule once it is built (a later build asks as it is made). */
@@ -243,6 +246,8 @@ export class CelScene {
   readonly eases: readonly Ease[] = [this.shadow, this.cavaE, this.lumbarE, this.diveReady, this.passHold];
   readonly tipFades: { o: VesselObject; connect: readonly string[] }[] = [];
   look!: LookId;
+  /** The ground in place of the look's own (SceneOptions.ground); null on the page's scene. */
+  ground!: string | null;
   phone!: boolean;
   lastNow = -1;
   /** The build's phase now (?perf's startup spans: parts/build.ts finishSliced sums each phase's work under this name). */

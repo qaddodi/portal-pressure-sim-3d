@@ -10,6 +10,7 @@ import { advance } from '../cards/advance.ts';
 import { openPresenterView, canPresenterView } from './presenter-link.ts';
 import { W } from './words.ts';
 import { createLaser, keepLaser, type Laser } from './laser.ts';
+import { useRemote, remoteAsk } from './remote/remote-store.ts';
 import './laser.css';
 
 // (which controls keep Enter and the arrows: the gesture table, surface/gesture.ts)
@@ -69,6 +70,7 @@ const useDialogOpen = () => !!useDialogs.getState().dialog;
  */
 function talkEscape(ui: ReturnType<typeof useUi.getState>): void {
   if (ui.black) { ui.setBlack(false); return; }
+  if (useRemote.getState().asked) { remoteAsk(false); return; }
   if (cardZoom.on) { void cardZoom.close(); return; }
   if (scopeLens.isOpen()) { scopeLens.close(); return; }
   const step = escNow();
@@ -87,6 +89,7 @@ function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: Return
     case 'jump': ui.setJump(); break;
     case 'presenter': if (canPresenterView() && !openPresenterView()) sh.say(W.noNotesWindow, 'bad'); break;
     case 'laser': laser.toggle(); break;
+    case 'remote': if (canPresenterView()) remoteAsk(!useRemote.getState().asked); break;
     case 'swallow': if (a.clear) d.clear(); break;
     // (the scope view shuts before the talk ends: it has no close button, 4 Dec)
     case 'escape': talkEscape(ui); break;

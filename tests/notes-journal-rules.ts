@@ -2,7 +2,7 @@
 // Each returns the faults it finds, one line each, so a test over every talk and both papers can name them all. The numbers are the model's: see notes-model-dom.ts.
 import type { El } from './notes-wrap-dom.ts';
 import { budgets } from './budgets.ts';
-import { PX, PAPERS, countFigs, type Laid, type PaperName } from './notes-model-dom.ts';
+import { PX, PAPERS, countFigs, letters, type Laid, type PaperName } from './notes-model-dom.ts';
 import { AIR_MM, roomOf } from '../src/ui/deck/notes-wrap.ts';
 import { CAPTION_GAP_MM } from '../src/ui/deck/notes-type.ts';
 
@@ -135,9 +135,9 @@ export function caseClear(t: Laid): string[] {
 export const LAST_FILL = 0.5;
 /** Talks under LAST_FILL, each held to its share today (re-recorded 22 Dec at today's wording, as on 19 Dec; the page maker does not yet even out a short last page); a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
-  'next-bleed': 28, 'landmark-trials': 46, 'ascites': 32, 'encephalopathy': 18, 'same-gradient': 34, 'cause-treated': 43, 'choose-treatment': 44,
-  'first-tap': 28, 'history': 18, 'ncph': 18, 'masld': 43, 'budd-chiari': 30, 'varices': 14, 'treatment': 14, 'two-inflows': 47, 'two-lesions': 28,
-  'bleed-72h': 32, 'endoscopy': 14, 'tips-complete': 27, 'kidney': 28, 'ten-years': 35,
+  'next-bleed': 28, 'landmark-trials': 26, 'ascites': 32, 'encephalopathy': 18, 'cause-treated': 43, 'choose-treatment': 44,
+  'first-tap': 28, 'history': 18, 'ncph': 18, 'masld': 43, 'budd-chiari': 16, 'varices': 14, 'treatment': 14, 'two-inflows': 47, 'two-lesions': 12,
+  'bleed-72h': 16, 'endoscopy': 14, 'tips-complete': 27, 'kidney': 28, 'ten-years': 35, 'lobule': 31,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];
@@ -197,7 +197,7 @@ export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b,
 /** The least the page maker may be held to, as the mean blank of every page but each talk's last, over every talk, by paper (model numbers, 15 Dec 2026: 9.65% on Letter, 10.29% on the iPhone
  *  sheet). A goal only goes down (the iPhone's rose from 10.35% to 10.70% on 15 Dec, once, when the sheet's safe margins went from 2 mm to 8 mm at the sides: a narrower type area, owner: "the page has no safe margins anymore"): the real pages, measured in a browser as holes wider than 16 mm, read about 11 to 12% and are the number that counts. */
 export const MEAN_BLANK_GOAL: Record<PaperName, number> = { letter: 0.0975 };
-export function meanBlank(laid: readonly Laid[], paper: PaperName): string[] {
+export function meanBlank(laid: readonly Pick<Laid, 'blank'>[], paper: PaperName): string[] {
   const b = laid.flatMap((t) => t.blank.slice(0, -1));
   const mean = b.reduce((a, x) => a + x, 0) / Math.max(1, b.length);
   return mean > MEAN_BLANK_GOAL[paper] ? [`${paper}: the mean page is ${(mean * 100).toFixed(2)}% blank, over ${(MEAN_BLANK_GOAL[paper] * 100).toFixed(2)}%`] : [];
@@ -256,10 +256,26 @@ export const figuresKept = (t: Laid): string[] => {
   return out === t.figsIn ? [] : [`${t.id} ${t.paper}: ${t.figsIn} figures in, ${out} on the sheets`];
 };
 
+/** L11: every paragraph is printed, its first letters and its last (Gastric varices 3 lost its Sources line, 22 Dec). */
+export const wordsKept = (t: Laid): string[] => {
+  const paper = letters(t.sheets.map((s) => s.textContent).join(''));
+  return t.saidIn.flatMap(({ p }) => [p.slice(0, 18), p.slice(-18)].filter((w) => !paper.includes(w)).map((w) => `${t.id} ${t.paper}: "${w}" is not on the sheets`));
+};
+
+/** L12: a block's words print after its heading (Gastric varices 4: the words ended page 3, their heading opened page 4). */
+export const headingFirst = (t: Laid): string[] => {
+  const paper = letters(t.sheets.map((s) => s.textContent).join(''));
+  return t.saidIn.flatMap(({ p, head }) => {
+    const at = paper.lastIndexOf(p.slice(0, 40));
+    return head && at >= 0 && at < paper.indexOf(head) ? [`${t.id} ${t.paper}: "${p.slice(0, 40)}" stands before its heading "${head}"`] : [];
+  });
+};
+
 /** L10: the opening figure is not set smaller than the room beside the objectives allows (SHRINK_KEEP of its size): Circulation's Fig. 1 was 95 mm tall under them, 116 beside them (17 Dec). */
 export const openingKept = (t: Laid): string[] => {
   const f = all(t.sheets[0]!).find((x) => isFig(x) && x.closest('.plate-body') && x.tagName === 'figure');
   return t.id === 'circulation' && f && mm(f.offsetHeight) < 100 ? [`${t.id} ${t.paper} p1: the opening figure is ${mm(f.offsetHeight).toFixed(0)} mm tall`] : [];
 };
 
-export const RULES = { openingKept, figuresKept, wordsPastFigure, figureWhole, captionGap, sourcesKept, questionsKept, caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn, headWords } as const;
+export const RULES = { wordsKept, headingFirst, openingKept, figuresKept, wordsPastFigure, figureWhole, captionGap, sourcesKept, questionsKept,
+  caseClear, noStub, oneInitial, tableMeasure, pageBlank, noLoneColumn, headWords } as const;

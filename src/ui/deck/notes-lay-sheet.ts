@@ -121,6 +121,8 @@ export function installSheet(ctx: LayCtx): void {
     };
     ctx.newSheet(q[0], close);
     const queue = [...q];
+    /** Whether `u` carries the heading that `next`, words of its own block, stand under. */
+    const headed = (u: Unit, next: Unit): boolean => !!u.from && next.from === u.from && ctx.kidsOf(u.el).some(ctx.headish);
     out: while (queue.length || ctx.held.length) {
       // (a place to rest between two units: one version of a sheet is a few hundred ms of layout)
       yield;
@@ -226,9 +228,9 @@ export function installSheet(ctx: LayCtx): void {
         if (t.wideWaits && !ctx.regionEmpty()) {
           let m = 1;
           while (queue[m] && queue[m]!.from === u.from && queue[m]!.el.matches('p.src')) m++;
-          const us = joined(ctx.placed), hs = ctx.balance() ? ctx.colsIn(ctx.region).map(ctx.held1) : [0];
-          ctx.relay(us, null);
-          const nx = queue[m], runs = !!nx && (ctx.ahead(nx, u) || !!ctx.headAhead(nx, ctx.wordsPast(nx, queue.slice(m + 1)), u));
+          const us = joined(ctx.placed), back = ctx.standing(), hs = ctx.balance() ? ctx.colsIn(ctx.region).map(ctx.held1) : [0];
+          ctx.asWas(us, back);
+          const nx = queue[m], runs = !!nx && !headed(u, nx) && (ctx.ahead(nx, u) || !!ctx.headAhead(nx, ctx.wordsPast(nx, queue.slice(m + 1)), u));
           if (runs && Math.max(...hs) - Math.min(...hs) >= HOLE_MM) { floated.push(...queue.splice(0, m)); continue; }
         }
         const w = ctx.wideStep(u);
@@ -244,6 +246,9 @@ export function installSheet(ctx: LayCtx): void {
           // 14 Dec pm: the table that did not fit ended the sheet over a column half blank, hvpg p12, where-resistance p10))
           let n = 1;
           while (queue[n] && queue[n]!.from === u.from && queue[n]!.el.matches('p.src')) n++;
+          // (its own block's words never run on ahead of the heading it carries: heading and words here, the table after them (Gastric varices 4, 22 Dec))
+          const own = queue[n] && !u.later && headed(u, queue[n]!) ? ctx.besideFirst(u, queue) : null;
+          if (own) { queue.splice(0, own.n, ...own.units); continue; }
           if (queue[n] && ctx.ahead(queue[n]!, u)) {
             floated.push(...queue.splice(0, n));
             // (where this column holds only the charts that waited for its head, the words that run ahead fill the column before it first, under the words above them, as they would have run on

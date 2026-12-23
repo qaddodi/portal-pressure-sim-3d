@@ -53,6 +53,7 @@
  "micro-lazy.test.ts": 15,
  "micro-slices.test.ts": 45,
  "notes-charts.test.ts": 15.5,
+ "notes-journal-letter.test.ts": 311,
  "notes-live-numbers.test.ts": 3,
  "notes-no-repeats.test.ts": 3.6,
  "notes-recorded.test.ts": 11.5,

@@ -109,7 +109,7 @@ const DECK_DATA: CopiedDeck = {
    "site": "presin",
    "title": "Why does her liver function stay normal?",
    "line": "Schistosome eggs lodge in the portal venules; granulomas and fibrosis narrow them, while the sinusoids downstream stay at {sin}.",
-   "notes": "Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins; their eggs embolize to the liver. The granulomas heal as periportal (pipestem) fibrosis. The sinusoids and hepatocytes are spared, which is why liver function is preserved and ascites is less common. Praziquantel treats the infection and belongs in her care, but it does not undo the periportal fibrosis already laid down. When the fibrosis does regress, it regresses slowly (on ultrasound from 7 months to more than 2 years after treatment) and more often with earlier treatment, though some adults improve too. She therefore still needs variceal prophylaxis and bleeding management as in cirrhosis, and the evidence for choosing among beta-blockers, ligation, surgery and TIPS in hepatosplenic schistosomiasis is thin. Sources: Richter, Acta Trop 2003, PMID 12745135; Tamarozzi, PLoS Negl Trop Dis 2021, PMID 33764979.",
+   "notes": "Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins; their eggs embolize to the liver. The granulomas heal as periportal (pipestem) fibrosis. The sinusoids and hepatocytes are spared, which is why liver function is preserved and ascites is less common. Praziquantel treats the infection and belongs in her care, but it does not reliably undo the periportal fibrosis already laid down. When the fibrosis does regress, it regresses slowly (on ultrasound from 7 months to more than 2 years after treatment) and more often with earlier treatment, though some adults improve too. She therefore still needs variceal prophylaxis and bleeding management as in cirrhosis, and the evidence for choosing among beta-blockers, ligation, surgery and TIPS in hepatosplenic schistosomiasis is thin. Sources: Richter, Acta Trop 2003, PMID 12745135; Tamarozzi, PLoS Negl Trop Dis 2021, PMID 33764979.",
    "ask": [
     "Why is liver function preserved for years in schistosomiasis?",
     "The resistance is in the portal venules; the sinusoids and hepatocytes are spared."
@@ -251,12 +251,12 @@ const DECK_DATA: CopiedDeck = {
      "where the venule is. The lesion runs from a narrowed lumen to a venule that has gone, and a narrowed venule inside a thickened muscular wall " +
      "is called muscularized. Tracts are affected unevenly, so the tract next door can look normal, and in the drawing the mix of spared, narrowed " +
      "and closed tracts is a drawing choice, not a measured proportion. Baveno VIII counts muscularized portal venules, or stenosis of the portal " +
-     "venules in {fact:share.ormore-50-pct} or more of the portal tracts, as a major histologic criterion, and less extensive stenosis as a minor " +
-     "one (8.43). A venule that has gone cannot carry portal blood to its sinusoids, which is why the resistance sits upstream of them. Sources: " +
+     "venules in {fact:share.ormore-50-pct} or more of the portal tracts, as a major histologic criterion " +
+     "(8.43). A venule that has gone cannot carry portal blood to its sinusoids, which is why the resistance sits upstream of them. Sources: " +
      "Baveno VIII 8.43; the 2026 multisociety consensus (Hernandez-Gea et al., Hepatol Int 2026, PMID 42207228).",
    "ask": [
     "A biopsy tract shows a hepatic artery and a bile duct but no portal venule. What is the lesion, and what share of the tracts must show it to count as a major criterion?",
-    "Obliterative portal venopathy. Stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts is a major criterion, and less than that a minor one (Baveno VIII 8.43)."
+    "Obliterative portal venopathy. Stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts is a major criterion, and in {fact:share.range-25-to-49-pct} a minor one (Baveno VIII 8.43)."
    ]
   },
   {

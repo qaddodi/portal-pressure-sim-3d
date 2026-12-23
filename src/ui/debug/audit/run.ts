@@ -25,6 +25,8 @@ export interface Reads {
   /** the renderer and stall instruments for the step (null: the renderer was not up) */
   gpu?: RowGpu | null;
   layout: LayoutRead | null;
+  /** a talk's slide is up, so at least one card must be */
+  slideUp?: boolean;
   /** the screen rules' findings for what is standing now */
   problems: { kind: string; text: string; where?: string }[];
   console: ConsoleLine[];
@@ -49,6 +51,8 @@ export interface AuditDeps {
   quietMs: number;
 }
 
+/** The finding of a slide read with no card up: the walk passed it by, which is never a pass. */
+export const SLIDE_UNSEEN = 'slide-unseen';
 const FAMILIES = /^(fit|edge|label)/;
 
 /** The step's row, judged. `openMs` is how long the step took to hand back (a Next press is instant; opening a talk is its cover). */
@@ -59,6 +63,7 @@ export function judgeStep(step: Step, label: string, r: Reads, busyMs: number, s
   flags.push(...fadeFindings(fades, stallWindows(r.samples, r.stalls)));
   for (const f of judgeMotion({ samples: r.samples, events: [] })) flags.push({ kind: f.rule, sev: 'fail', what: `${f.what}: ${f.where}`, where: f.at });
   if (r.layout) flags.push(...layoutFindings(r.layout));
+  if (r.slideUp && !r.layout?.cards.length) flags.push({ kind: SLIDE_UNSEEN, sev: 'fail', what: 'no card was on the screen when this slide was read, so nothing on it was checked', where: '' });
   // the generic sweep: the same kinds can come from the card reader above (named by card); one line per thing, not two
   const firstQuote = (w: string) => /"([^"]*)"/.exec(w)?.[1] ?? w;
   const fam = (k: string) => (/^(clipped|spill|off-screen)$/.test(k) ? 'edge' : k);   // (a word past its card is one finding whichever reader saw it)

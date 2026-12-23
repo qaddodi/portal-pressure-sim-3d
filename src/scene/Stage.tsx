@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './three-console.ts';   // (before the Canvas makes R3F's store: names the one library warning dropped, three-console.ts)
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Raycaster, WebGLRenderTarget } from 'three';
+import { Raycaster, Vector2, WebGLRenderTarget } from 'three';
 import { CANVAS_COLOUR } from './materials/cel.ts';
 import { ClockBridge } from '../clock/r3f.tsx';
 import { layoutOnly } from '../boot/layout-only.ts';
@@ -23,6 +23,7 @@ import { coverPlace } from './camera/cover-place.ts';
 import { watchContext } from './context-loss.ts';
 import { setGlLoss } from '../clock/gl-loss.ts';
 import { firstDraw, spanAsync } from '../boot/spans.ts';
+import { plainStart, splitForFirstPicture, warmRest, warmShown, type Split } from './materials/warm-split.ts';
 import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
@@ -133,6 +134,7 @@ function SceneBridge() {
   // The first frame waits for this (let go when no stage of the start has been stamped for BOOT_STALL_MS: boot/ready.ts watchStall; the clock does not decide),
   // and so does the cover's lift (boot/ready.ts compileDone), so nothing compiles in front of the viewer.
   const compiled = useRef(false);
+  const split = useRef<Split | null>(null);
   useEffect(() => {
     let alive = true;
     cel.drawAhead = drawAheadFor(gl as unknown as UploadRenderer, cel.rig.camera, cel.post.target(gl),   // lint-ok unsafe-cast: as the uploader below takes it
@@ -142,8 +144,17 @@ function SceneBridge() {
     // (the passes' quads and the uploader's material compile in the same breath, into the post target; the anti-aliasing quad into the canvas's colour space)
     const pm = passMaterials(cel.post, cel.glowFx, cel.organStill), warmPass = passWarmScene(pm.target), warmAa = passWarmScene(pm.canvas);
     const wgl = gl as unknown as WarmRenderer;
-    const warmP = (): Promise<unknown> => spanAsync('compile:warm', () => Promise.all([
-      warmPrograms(wgl, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat),
+    const whole = (): Promise<unknown> => warmPrograms(wgl, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat);
+    // (a plain start: only what the first picture draws is waited for, the rest follows the lift: materials/warm-split.ts)
+    const shownOnly = (): Promise<unknown> => {
+      // (the organs came after the stall guard let the first frame go: nothing would start the rest, so all is built here)
+      if (compiled.current || !plainStart(location.search) || cel.figureView !== 'body') return whole();
+      split.current = splitForFirstPicture(cel.scene, [cel.lobule.group, cel.sinus.group]);
+      cel.programsIn = false;
+      return warmShown(wgl, split.current, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat);
+    };
+    const warmP = (figure = whole): Promise<unknown> => spanAsync('compile:warm', () => Promise.all([
+      figure(),
       warmPrograms(wgl, warmPass, cel.rig.camera, cel.post.target(gl), bootBeat),
       warmPrograms(wgl, warmAa, cel.rig.camera, null, bootBeat),
     ])).catch(() => undefined).finally(() => stamp('compile'));
@@ -151,10 +162,10 @@ function SceneBridge() {
     cel.onLateProgram = (o) => { void warmPrograms(wgl, o, cel.rig.camera, cel.post.target(gl)).catch(() => undefined); };
     rewarm.current = () => {
       cel.contextRestored();
-      rebaseLateWatch(); void warmP().then(rebaseLateWatch); cel.onMicroPrimed?.();
+      rebaseLateWatch(); void warmP().then(() => { rebaseLateWatch(); cel.programsIn = true; cel.resumeMicro(); }); cel.onMicroPrimed?.();
     };   // (after a lost context: the programs and the geometry again, off the frame; what a restore rebuilds is not late)
     // (the organs arrive after their geometry and art files do, and are the largest set of programs: the compile waits for them, within the cap; one that comes in after the cap is compiled when it does)
-    const all = cel.organsBuilt.then(() => warmP());
+    const all = cel.organsBuilt.then(() => warmP(shownOnly));
     void Promise.race([all, new Promise<void>((r) => { watchStall(() => r(), undefined, () => alive && !compiled.current); })]).then(() => {
       if (!alive || compiled.current) return;
       compiled.current = true; compileDone(); clock.invalidate('compiled');
@@ -196,7 +207,15 @@ function SceneBridge() {
     });
     // (the end of a batch that kept its size: the renderer back at the ratio it rests at)
     figureShot.bindRelease(() => { if (heldRest !== null) { gl.setPixelRatio(heldRest); heldRest = null; } clock.invalidate('figure-shot'); });
-    return () => { figureShot.bind(null); figureShot.bindRelease(null); };
+    figureShot.bindBorrow((draw) => {
+      const ratio = gl.getPixelRatio(), size = gl.getSize(new Vector2());
+      try { return draw(gl); } finally {
+        gl.setPixelRatio(ratio); gl.setSize(size.x, size.y, false);
+        if (cel.rig.placed) cel.render(gl);
+        clock.invalidate('figure-shot');
+      }
+    });
+    return () => { figureShot.bind(null); figureShot.bindRelease(null); figureShot.bindBorrow(null); };
   }, [gl]);
 
   // the one draw of the frame: the cel scene on the R3F renderer (a positive priority stops R3F drawing its own)
@@ -230,7 +249,9 @@ function SceneBridge() {
       // (the programs the first frame did not draw with are finished one a quiet slice: three's first-use reads, each a wait on the GPU,
       // materials/warm.ts primeFirstUse; the dive's and a pick's first frame waited for them)
       const primer = new ProgramPrimer(() => gl.info.programs);
-      whenQuiet(() => { let more = false; try { more = primer.step(); } catch { /* left to its own first draw */ } return !more; }, { tag: 'prime-programs', budgetMs: 0 });
+      const prime = (): void => {
+        whenQuiet(() => { let more = false; try { more = primer.step(); } catch { /* left to its own first draw */ } return !more; }, { tag: 'prime-programs', budgetMs: 0 });
+      };
       // (what the devices and procedures make at their first use, made ahead one a quiet slice: scene/prepare.ts; tests/first-open-spikes.test.ts holds every first open to a frame's budget)
       for (const [tag, run] of [...cel.procs.prepareJobs(), ...cel.probes.prepareJobs(), ...cel.disease.prepareJobs()]) prepareAhead(tag, run);
       whenQuiet(() => !prepareStep(), { tag: 'prepare', budgetMs: 0, label: () => preparedLast });
@@ -238,12 +259,24 @@ function SceneBridge() {
       // and the first view that wanted the map built them in its own frame, iPhone ?perf at 229357a9 #598)
       const mapWarm = organMapWarmers(gl, cel.rig.camera, cel.uploadRoots);
       const chip = gl.getContext?.() as WebGL2RenderingContext | undefined;
-      whenQuiet(oneOnTheChip(chip, () => {
+      const warmMap = (): void => { whenQuiet(oneOnTheChip(chip, () => {
         try { mapWarm.find((w) => w.pending > 0)?.step(); } catch { /* a draw the driver refuses is left to its own first frame */ }
         const more = mapWarm.some((w) => w.pending > 0);
         if (!more) for (const w of mapWarm) w.dispose();
         return !more;
-      }), { tag: 'warm-organ-map', budgetMs: 0, maxWaitMs: 2000, label: () => mapWarm.find((w) => w.pending > 0)?.what ?? '' });
+      }), { tag: 'warm-organ-map', budgetMs: 0, maxWaitMs: 2000, label: () => mapWarm.find((w) => w.pending > 0)?.what ?? '' }); };
+      // (both finish or draw with shaders, so on a plain start they wait for the rest to be built; asked late, a link would be waited for in a frame)
+      const rest = split.current;
+      split.current = null;
+      if (!rest) { prime(); warmMap(); }
+      else {
+        void spanAsync('compile:rest', () => new Promise<void>((over) => {   // (named in ?perf's startup spans)
+          const wgl = gl as unknown as WarmRenderer;   // lint-ok unsafe-cast: as the warm-up above takes it
+          const job = warmRest(wgl, rest, cel.scene, cel.rig.camera, () => cel.post.target(gl), rebaseLateWatch,
+            () => { rebaseLateWatch(); cel.programsIn = true; cel.rushPrograms = null; prime(); warmMap(); cel.resumeMicro(); over(); });
+          cel.rushPrograms = () => job.rush();
+        }));
+      }
       cel.onMicroPrimed = () => {
         stamp('micro');
         const ugl = gl as unknown as UploadRenderer;

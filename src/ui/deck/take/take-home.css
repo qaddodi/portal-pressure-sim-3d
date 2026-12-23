@@ -1,0 +1,11 @@
+@layer components {
+/* The check's two columns: the questions, and the take-home code beside them (black on white in every look, as a camera needs). */
+.deck-ui.pz .dk-card.pz-panel.pz-take > .dk-in { display: grid; grid-template-columns: minmax(0, 1fr) 150px; column-gap: 32px; align-content: start; }
+.pz-take > .dk-in > :is(.pz-ph, .pz-check) { grid-column: 1; }
+.pzc-take { grid-column: 2; grid-row: 1 / span 2; align-self: center; display: flex; flex-direction: column; gap: var(--sp-3); text-align: center; }
+.pzc-code { width: 150px; height: 150px; border-radius: var(--r-inner); background: var(--white); fill: var(--black); }
+.pzc-code path { opacity: 0; transition: opacity var(--d-small) var(--ease-arrive); }
+.pzc-code.on path { opacity: 1; }
+.pzc-take p { display: flex; flex-direction: column; gap: var(--sp-1); margin: 0; font: 400 var(--t-lab)/1.35 var(--font-ui); color: var(--text); text-wrap: balance; }
+.pzc-take span { color: var(--text-2); }
+}

@@ -1,6 +1,6 @@
 
 import { readMetric } from '../layout-snap.ts';
-import type { Memo, Search } from './notes-recipe.ts';
+import type { Memo, Recipe, Search } from './notes-recipe.ts';
 import type { Rect } from './notes-holes.ts';
 import { type Knobs } from './notes-knobs.ts';
 import { ROUND_CAP } from './chart-widths.ts';
@@ -47,7 +47,11 @@ export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try
 /** `replay`: the versions the first sheets are laid in (the rest are searched); `plan` and `blanks` come back: each kept sheet's plan and its blank share once the talk is finished. */
 export interface SheetsOf { box: Box; head?: string; label?: string; foot?: string; rule?: LayRule; replay?: readonly Try[]; plan?: SheetPlan[]; blanks?: number[]; fill?: number; watch?: LayWatch
   /** versions remembered by where a sheet starts (notes-recipe.ts), the sheets that found none, and the blank rectangles of the finished sheets, mm */
-  memo?: Memo; missed?: number; holes?: Rect[][]; small?: number; figs?: Map<string, number> | null; chosen?: { of?: SheetsOf; flat?: boolean }; search?: Search }
+  memo?: Memo; missed?: number; holes?: Rect[][]; small?: number; figs?: Map<string, number> | null; chosen?: { of?: SheetsOf; flat?: boolean }; search?: Search;
+  /** the recorder's own: a record to lay by in place of the talk's (null: none) */
+  recipe?: Recipe | null;
+  /** page 1 alone (the loading sheet's page, figures/first-page.ts), in its recorded version where `recipe` allows */
+  first?: boolean }
 /** Who hears the laying (the notes' loading sheet, notes-pdf.ts): each sheet kept and each whole laying begun; `spare` false stops the optional layings that only make the pages fuller,
  *  so a talk is laid once at least and never for minutes (20 Dec, ascites stuck at 94%: up to 25 layings of about 35 s each). */
 export interface LayWatch { sheet?(n: number): void; laying?(k: number, why: 'first' | 'better'): void; spare?(): boolean }
@@ -345,7 +349,8 @@ export function joined(us: readonly Unit[]): Unit[] {
   const out: Unit[] = [];
   for (const u of us) {
     const prev = out.at(-1);
-    if (!u.goesOn || !prev || prev.from !== u.from) { out.push(u); continue; }
+    // (the first half of a broken piece never carries the Sources line: what does is whole, and a figure that waited for the next column stands after it, not in it)
+    if (!u.goesOn || !prev || prev.from !== u.from || prev.tail) { out.push(u); continue; }
     const contLi = u.el.matches('ol') ? (u.el.firstElementChild as HTMLElement | null) : null;
     if (contLi?.matches('li.cont') && (prev.el.matches('div.qhead') || prev.el.matches('ol'))) {
       const el = prev.el.cloneNode(true) as HTMLElement, ol = el.matches('div.qhead') ? (el.lastElementChild as HTMLElement | null) : el;

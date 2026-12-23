@@ -94,12 +94,12 @@ sheet 7 blank 2.2% fill 1.00
     div.col y221.3 h223.9 w90.0 "Fig. 15 Trace.Removing the"
       section.slide.cont y0.0 h68.0 w90.0 "Fig. 15 Trace.Removing the"
       section.slide.open y68.0 h155.9 w90.0 "SummaryRecompensated on ca"
-sheet 8 blank 6.9% fill 1.00
+sheet 8 blank 6.0% fill 1.00
   div.cols y0.0 h52.2 w185.9 "Recompensation moves the p"
     div.col y0.0 h51.2 w90.0 "Recompensation moves the p"
       section.slide.cont.open y0.0 h51.2 w90.0 "Recompensation moves the p"
-    div.col y51.2 h42.7 w90.0 "QuestionHe has recompensat"
-      section.slide.cont y0.0 h42.7 w90.0 "QuestionHe has recompensat"
+    div.col y51.2 h47.1 w90.0 "QuestionHe has recompensat"
+      section.slide.cont y0.0 h47.1 w90.0 "QuestionHe has recompensat"
   div.band.wide-band y52.2 h83.4 w185.9 "Two years, from decompensa"
     section.slide y0.0 h83.4 w185.9 "Two years, from decompensa"
       div.top y4.7 h76.5 w185.9 "Two years, from decompensa"

@@ -237,7 +237,7 @@
    "teaching | progressively by | 43.5%",
    "teaching | numbers value | 43.5%",
    "teaching | low value | 10.9%",
-   "teaching | is about | 5 mmHg",
+   "teaching | is about | 5 to 7 mmHg",
    "teaching | MAP is | 80 mmHg",
    "teaching | IAP is | 15 mmHg",
    "teaching | the APP | 65 mmHg"
@@ -494,7 +494,6 @@
    "case | man with | 6 weeks",
    "teaching | protein over | 2.5 g/dL",
    "teaching | SAAG under | 1.1 g/dL",
-   "teaching | 'organism in | 45%",
    "teaching | nodules in | 94%",
    "teaching | granulomas in | 93%",
    "teaching | sensitivity of | 100%",
@@ -505,9 +504,8 @@
    "teaching | was still | 89%",
    "teaching | protein over | 1 g/dL",
    "teaching | glucose under | 50 mg/dL",
-   "case | specificity of | 45%",
+   "teaching | specificity of | 45%",
    "teaching | ascites protein | 1.0 g/dL",
-   "teaching | not over | 1 g/dL",
    "teaching | paracentesis at | 48 hours",
    "teaching | SAAG of | 1.6 g/dL",
    "teaching | protein of | 3.9 g/dL",
@@ -542,7 +540,6 @@
    "teaching | you that | 12 mmHg",
    "teaching | 12 and | 24 months",
    "teaching | 'who reached | 12 mmHg",
-   "teaching | stayed over | 12 mmHg",
    "teaching | fell to | 12 mmHg",
    "teaching | fell from | 18.1 to 15.7 mmHg",
    "teaching | mmHg at | 3 months",
@@ -648,6 +645,7 @@
    "teaching | of 63 | 29%",
    "teaching | had fallen | 20%",
    "teaching | more at | 3 months",
+   "teaching | mean of | 28 months",
    "teaching | alive at | 6 weeks",
    "trial | text 'About | 80%",
    "trial | why 'Higher | 95%",
@@ -821,9 +819,11 @@
    "case | the last | 3 months",
    "teaching | PVT. Is | 6 months",
    "case | liver transplant | 10 days",
-   "teaching | would keep | 71%",
-   "teaching | 71% and | 38%",
-   "teaching | up 44 | 4%",
+   "model | this patient | 45%",
+   "model | instead of | 83%",
+   "model | would keep | 76%",
+   "model | buffer and | 40%",
+   "model | up 44 | 4%",
    "teaching | Gastroenterology 1990 | 44%",
    "teaching | leave about | 58%"
   ],
@@ -897,6 +897,11 @@
    "teaching | More than | 5 L",
    "teaching | more than | 6 months"
   ],
+  "src/decks/say/learner/budd-chiari.ts": [
+   "case | … normal | 5 to 10 mmHg",
+   "teaching | pressure about | 25 mmHg",
+   "teaching | pressure from | 6 to 11 mmHg"
+  ],
   "src/decks/say/more.ts": [
    "case | LSM of | 5.6 kPa",
    "teaching | 'Mediastinal radiation | 20 years",
@@ -919,6 +924,10 @@
   "src/decks/say/prose.ts": [
    "case | it at | 3 months",
    "case | and at | 3 months"
+  ],
+  "src/decks/say/textbook.ts": [
+   "model | buffer' 'and | 40%",
+   "model | model.' 'and | 40%"
   ],
   "src/decks/study-draws.ts": [
    "teaching | HVPG fell | 20%",
@@ -953,7 +962,8 @@
    "model | cirrhosis. HVPG | ≥20 mmHg",
    "teaching | HVPG of | 12 mmHg",
    "teaching | variceal bleeding | 12 mmHg",
-   "teaching | mean HVPG | 5.5 mmHg"
+   "teaching | mean HVPG | 5.5 mmHg",
+   "teaching | 48 bleeders | 14.7%"
   ]
  }
 }

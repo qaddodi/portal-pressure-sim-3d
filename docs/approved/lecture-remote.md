@@ -5,18 +5,35 @@ It extends the 29 Nov "Presenter view only for Macs": the Mac's notes window sta
 test `tests/remote-lecture.test.ts`.
 
 ## Traits
-- **Joining:** a Mac's title slide carries a small card, lower left: a code, "Run this talk from your iPhone", "Point the camera here." The card goes once a phone is in.
+- **Joining** (changed 22 Dec, his card "Code on request, lock first phone"): the code is never on the screen unasked. A Mac's title slide has a button, lower left, "Run from
+  iPhone or iPad"; it (or the R key, on any slide) shows the card: a code, "Run this talk from your iPhone or iPad", "Point the camera here.", "Hide code". The card goes
+  once a phone is in, when the talk moves on, on Esc, black screen or the slide list.
 - **Big screen:** with a phone in, the bar's buttons leave the screen and the glass keeps only the colour key. The bar comes back if the phone is silent for 8 s.
 - **Phone (layout B, dark):** "4 of 18 · On time" and the talk clock; the big screen's picture with "Hold to point"; the line to say; "Ask" when a question is asked aloud;
   "Next" and the next title; Slides and Black screen; Back and a wide Next ("Finish" at the end).
-- **Hold to point:** a finger held on the picture (150 ms, or moved) puts the talk's spotlight at that place on the big screen; lifting puts it away. A held point that goes
-  silent for 2 s is let go.
+- **The picture's gestures** (22 Dec, he asked for the lot; the gestures are our choice): hold still (220 ms) and then move points, lifting puts the spotlight away; a tap
+  enlarges the card there and the next puts it back; a drag turns the figure; two fingers zoom it about the place between them and slide it when they move together (at any zoom, never out of reach), in a talk too (his 4 Dec "the screen is the slide's" still holds for
+  the computer's own mouse); "Reset view", Next or Back puts the slide's own view back. A held point silent for 2 s is let go.
+- **Draw:** "Draw" under the picture gives the finger a pen in the laser's red (one finger only draws, nothing else happens) until "Done"; Erase, or moving on, clears it.
+  An Apple Pencil draws without asking (it turns Draw on); after that fingers leave no ink, so a resting palm does nothing until "Done".
+- **iPad and sideways screens** (22 Dec, he expects the remote to work there): held sideways the picture is on the left and the words and buttons beside it.
+- **Tap to enlarge:** the talk's card zoom, a case or check card too. A card already too large to grow by a fifth stays as it is.
+- **Play, pause, replay:** one button beside the picture's caption, only on a slide that has something to play: a time-lapse says Pause, Resume and then Replay;
+  a procedure says what its card's round button says (Play, Next step, Replay).
+- **Read a graph:** tap a graph's card to enlarge it, then hold and slide along it: a hairline, a dot on each line and the values, large, over the plot. Line graphs over
+  time only (the time-lapse graphs and the procedure graph); on anything else the held finger points as before.
+- **Jump to a slide:** "Slides" lists every slide with the last picture the big screen showed of it, for questions at the end. A slide not yet on screen has only its
+  number and title (nothing is drawn ahead or downloaded for it).
+- **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
 - **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
 
 ## How they connect
-- WebRTC, straight between the two where the network allows. The PeerJS project's free service introduces them (the one off-origin address in the page's policy,
-  `scripts/csp.mjs`) and PeerJS's public relay carries them where a network keeps them apart. Either way the two are encrypted end to end.
+- WebRTC, straight between the two. The PeerJS project's free service introduces them (the one off-origin address in the page's policy, `scripts/csp.mjs`); the two are
+  encrypted end to end. There is no relay (the PeerJS project's relay hosts no longer exist, checked 22 Dec), so on Wi-Fi that keeps devices apart the computer joins the
+  iPhone's hotspot. Unreached after 10 s, the phone says so and how. No relay: his pick, 22 Dec (card, "Hotspot only").
+- The words on screen say "computer", not "Mac" (22 Dec).
 - The code's key rides after the `#` of the address, which no server is sent. Each side proves it holds it, over the line, naming the line's own certificate
   (`remote-wire.ts` helloFrom): the service cannot pose as either.
-- The first phone in keeps the talk while it is heard; a second scan of the projected code is told another phone has it. The code is on the screen for anyone to read
-  until a phone joins.
+- The service is needed only to meet. If it drops during a talk the line between the two stays up, and each side goes back to the service quietly (`remote-place.ts`).
+- The first phone in keeps the talk until the computer's page is reloaded, however long it is silent (22 Dec, the same card). Any other phone is told so and stops
+  asking. The same phone comes back by itself. To change phones, reload the page on the computer and show the code again.

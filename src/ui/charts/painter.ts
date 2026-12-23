@@ -8,7 +8,7 @@ import { onZoomK } from '../cards/zoom-k.ts';
 import { tessellate } from './geometry.ts';
 import { blend } from './morph.ts';
 import { backScale } from './fit-frame.ts';
-import { scaleFrame, type Frame } from './scene.ts';
+import { scaleFrame, type Frame, type Read } from './scene.ts';
 import { TextLayer } from './text-layer.ts';
 import { legible } from './legible.ts';
 import { paletteOf } from './palette.ts';
@@ -24,6 +24,10 @@ export const CHART_BLEND_MS = D_SMALL;
  *  (figure-glide.ts), and blending shapes laid out for the old size (or for another form of the chart) into the new one moved them a second time, once per size the card passed through. */
 export const glides = (shown: Frame | null, next: Frame, glide: boolean): boolean =>
   glide && !!shown && !next.scrolls && Math.abs(shown.w - next.w) < 0.5 && Math.abs(shown.h - next.h) < 0.5;
+
+/** The values a drawn chart can be asked for, by its box: `w` is the width its places are measured in. */
+const READERS = new WeakMap<Element, () => { read: Read; w: number } | null>();
+export const readerOf = (box: Element): { read: Read; w: number } | null => READERS.get(box)?.() ?? null;
 
 export class ChartPainter {
   readonly box: HTMLDivElement;
@@ -44,6 +48,7 @@ export class ChartPainter {
   constructor(tag = 'chart', doc: Document = document) {
     this.tag = tag;
     this.box = doc.createElement('div');
+    READERS.set(this.box, () => this.reader);
     this.box.style.cssText = 'position:relative;width:100%;overflow:hidden;';
     const canvas = doc.createElement('canvas');
     canvas.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;display:block;';
@@ -75,9 +80,11 @@ export class ChartPainter {
   /** `k` the zoom, `bw` the width the chart was built at (the box's, in the screen's pixels): a frame wider than that (a family's least width) is scaled to the box instead. */
   setFit(k: number, bw = 0) { if (k > 0) { this.k = k; this.bw = bw; } }
 
+  private reader: { read: Read; w: number } | null = null;
   /** Show a frame. glide: blend from the one now shown (when there is one). */
   show(next: Frame, glide = true) {
     next = this.legible(next);
+    this.reader = next.read ? { read: next.read, w: next.w } : null;
     if (this.k !== 1) next = scaleFrame(next, backScale(this.k, this.bw, next.w));
     // (the height the chart wants, written where the card reads it with the box's real height: card-want.ts)
     if (next.want != null && next.want > next.h + 0.5) this.box.dataset.wantGap = String(Math.round(next.want - next.h)); else delete this.box.dataset.wantGap;

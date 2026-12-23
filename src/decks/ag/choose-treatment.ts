@@ -506,7 +506,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "line": "From {ppg}, the drugs lower the PPG a little and liver blood flow with it, carvedilol at least as much as propranolol. " +
     "A TIPS or shunt lowers the PPG further and diverts the most portal blood.",
    "notes": "Each dot shows this patient's calculated state after one treatment, and the ring shows his current state. Carvedilol lowers the gradient at least as "
-     + "much as propranolol, because it also lowers intrahepatic resistance. In the one randomized comparison (Hobolth 2012) the difference was not "
+     + "much as propranolol, because it also lowers intrahepatic resistance. In one long-term randomized comparison (Hobolth 2012) the difference was not "
      + "statistically significant, while a pooled analysis of five trials (Sinagra 2014) favors carvedilol. Beta-blockers work by cutting splanchnic inflow, "
      + "so the liver receives less portal blood too. The shunts are therefore reserved for patients whom drugs and banding cannot control. The horizontal axis "
      + "shows the share of portal blood diverted around the liver.",

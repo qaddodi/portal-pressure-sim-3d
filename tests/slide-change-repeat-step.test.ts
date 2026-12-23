@@ -6,7 +6,7 @@ import { copiedDecks } from './helpers-deck-chain.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import { trustBaked, bakedById, encodeResults, decodeResults } from '../src/ui/charts/baked/store.ts';
 import { ensureStates, useStates } from '../src/decks/hp/calc.ts';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 // Mohammad, 1 Dec: "going from slide 6 to 7 in ascites takes sooooo long". Cause: a talk's states were one chain on the second engine, step after step (the ascites SAAG slide is the fourth
 // step: 3.3 s in node, ten times that on a phone), so a viewer a few slides in waited on it. Now the build ships every slide's whole result in the talk's file (baked/results.ts) and the talk opens with them.
@@ -40,7 +40,7 @@ test('a deck\'s baked results come back as the live chain made them, snapshots a
   const at: unknown = (back[5]!.fp as Record<string, unknown>).at;
   assert.ok((at as { P?: unknown }).P instanceof Float32Array, 'a Float32Array comes back as one');
   assert.ok(back[5]!.snap && back[5]!.base, 'the SAAG slide has the snapshot the figure eases to');
-  assert.ok(ms < SLIDE_CHANGE_MS, `reading the whole talk's results took ${ms.toFixed(0)} ms`);
+  stopwatch(ms < SLIDE_CHANGE_MS, `reading the whole talk's results took ${ms.toFixed(0)} ms`);
 });
 
 test('results made from other steps, or missing a slide, are not used', async () => {
@@ -61,7 +61,7 @@ test('every talk that has its baked file opens with every slide\'s state at once
     // (a read over the cap is timed again before the test fails: tests/timing.ts)
     const ms = steady(() => timeOf(() => { got = decodeResults(bakedById(d.id)!.results, steps, d.slides.length); }), (m) => m < SLIDE_CHANGE_MS * 2, (m) => m);
     assert.ok(got, `${d.id}: the baked file lacks a slide's result or was made from other steps`);
-    assert.ok(ms < SLIDE_CHANGE_MS * 2, `${d.id}: reading its results took ${ms.toFixed(0)} ms`);
+    stopwatch(ms < SLIDE_CHANGE_MS * 2, `${d.id}: reading its results took ${ms.toFixed(0)} ms`);
     await ensureStates(d);
     assert.equal(useStates.getState().results[d.id]!.length, d.slides.length, d.id);
   }

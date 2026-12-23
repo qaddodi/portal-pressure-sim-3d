@@ -42,6 +42,14 @@ export function zoomPlan(card: Box, area: Box, margin = zoomMargin(area)): Cur |
   return { s, dx: area.left + area.width / 2 - (card.left + card.width / 2), dy: area.top + area.height / 2 - (card.top + card.height / 2) };
 }
 
+/** Whether the corner button is offered on the card `key`. It takes room in the header, so it can make its own card too tall to grow: taken back once, it stays off for that card,
+ *  or the two sizes take turns and the slide never shows (Ten years, Mac, 22 Dec). */
+export interface Offer { key: string; on: boolean; spent: boolean }
+export function offerZoom(was: Offer | null, key: string, grows: boolean): Offer {
+  const o = was?.key === key ? was : { key, on: false, spent: false }, spent = o.spent || (o.on && !grows);
+  return { key, on: grows && !spent, spent };
+}
+
 /** `?zoomflat=1`: a carrier's `translate3d(x, y, 0)` as the flat `translate(x, y)` (null for any other spelling), so no ancestor of the zoomed card holds a 3D transform. The same place. */
 export function flatCarrier(transform: string): string | null {
   const m = /^translate3d\(\s*([^,()]+),\s*([^,()]+),\s*0(?:px)?\s*\)$/.exec(transform.trim());
@@ -230,3 +238,11 @@ export function useCardZoomOn(): boolean {
 
 /** The talk's one card zoom. */
 export const cardZoom = createCardZoom();
+
+/** The card layer's tap at a place on the window, for a finger that is not on this screen (the iPhone remote). */
+let farTap: ((x: number, y: number) => void) | null = null;
+export function keepCardTap(tap: (x: number, y: number) => void): () => void {
+  farTap = tap;
+  return () => { if (farTap === tap) farTap = null; };
+}
+export const tapCardAt = (x: number, y: number): void => farTap?.(x, y);

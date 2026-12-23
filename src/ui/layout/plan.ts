@@ -213,7 +213,22 @@ const clampN = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, 
 /** `--pzh`: 1vh, and on a portrait screen 700 px or wider the smaller of 1vh and .75vw. */
 export const pzhOf = (vp: Viewport) => (vp.h > vp.w && vp.w >= 700 ? Math.min(vp.h / 100, (0.75 * vp.w) / 100) : vp.h / 100);
 /** The visual a centred panel is (its width is that kind's): the outline, the quick check, or a visual slide's own. */
-export const panelVisual = (n: { id: CardId; visual?: string }): string => (n.id === 'title' ? 'outline' : n.id === 'check' ? 'check' : n.visual || 'table');
+export const panelVisual = (n: { id: CardId; visual?: string }): string => (n.id === 'title' ? 'outline' : n.id === 'check' ? (n.visual === 'take' ? 'check-take' : 'check') : n.visual || 'table');
+/** The closing check stands enlarged on a wide screen (Mohammad, 22 Dec: "make it default zoomed in"): at most this many times its old size. */
+export const CHECK_BIG = 1.32;
+/** The width the take-home code takes beside the check's questions, before the enlargement: its 150 px and the 32 px gap. */
+export const TAKE_W = 182;
+/** Whether this screen's centred check is enlarged: not a phone or an upright iPad, not a phone on its side. */
+const wideCheck = (vp: Viewport) => { const l = layoutOf(vp.w, vp.h); return l !== 'stack' && l !== 'tab' && !isSideways(vp.w, vp.h); };
+/** The closing check on a wide screen: its width and how many times its old size it stands (CardFrame's fit starts there and comes down where the screen is short). */
+export function checkSize(vp: Viewport, take: boolean): { w: number; k: number } | null {
+  if (!wideCheck(vp)) return null;
+  const B = clampN(2.311 * pzhOf(vp), 17, 28), max = vp.w - 2 * Math.max(clampN(0.03 * vp.w, 16, 64), vp.safe.left, vp.safe.right);
+  // (its old width: 82% of the 82% its box was given)
+  const base = 0.82 * Math.min(42 * B, 0.82 * vp.w) + (take ? TAKE_W : 0);
+  const k = Math.max(1, Math.min(CHECK_BIG, max / base));
+  return { w: Math.round(Math.min(base * k, max)), k };
+}
 /** A centred card's box: its width, its tallest, the top of its room, the room's height and `foot`, the lowest its foot may stand (above the pill where the card's column meets it). */
 export interface CentredBox { w: number; maxH: number; top: number; room: number; foot: number }
 /** The least a words card at its fit floor may take from the figure's floor on a stacked screen (px): 24, about a seventh of that floor (162 px on a 736 px phone).
@@ -263,7 +278,8 @@ export function centredBox(vp: Viewport, kind: CentredKind, visual = 'outline'):
     // a wide screen's reading widths (app-09 .pz-rw-*): the outline, the table, the quick check, a chart, a plane, in the teaching card's body size B
     const B = clampN(2.311 * pzh, 17, 28), at = (n: number, share: number) => Math.min(n * B, share * vp.w);
     // (the six ladders, `.pz-panel.fill`, keep the screen's width: every other panel is a reading width)
-    if (visual !== 'ladders') w = visual === 'outline' ? at(50, 0.82) : visual === 'check' ? at(42, 0.82) : visual === 'plane' || visual === 'ranked' ? at(48, 0.74) : at(54, 0.82);
+    if (visual !== 'ladders') w = visual === 'outline' ? at(50, 0.82) : visual === 'plane' || visual === 'ranked' ? at(48, 0.74) : at(54, 0.82);
+    if (visual === 'check' || visual === 'check-take') w = checkSize(vp, visual === 'check-take')?.w ?? w;
   }
   const top = Math.max(m, safe.top), foot = Math.round(wideFoot(vp, Math.round(w), vp.h - Math.max(m, safe.bottom)));
   return { w: Math.round(w), maxH: Math.round(Math.min(vp.h - 2 * m, foot - top)), top: m, room: vp.h - 2 * m, foot };
@@ -548,9 +564,9 @@ export function largestFreeRect(bounds: Rect, blockers: Rect[], gap = 0, aspect 
 
 /** Where a note (the toast, the figure's note, the error note: shell.css) stands in a talk: on the foot of the figure's free room, centred on it and no wider than it, so it never covers a card
  *  or the pill (4 Dec UI review, L-04: in a talk the notes stood at free play's dock height, --bot-occ, over the cards). `foot` is measured from the bottom safe area up, as --bot-occ is. */
-export function noteRoom(plan: Pick<Plan, 'free' | 'pillKey'>, vp: Viewport): { foot: number; cx: number; w: number } {
+export function noteRoom(plan: Pick<Plan, 'free' | 'pillKey'>, vp: Viewport): { foot: number; cx: number; cy: number; w: number } {
   const f = plan.free, cx = Math.round(f.x + f.w / 2), w = Math.max(0, Math.round(f.w - 24)), half = Math.min(440, w) / 2, k = plan.pillKey;
   // (a pill on the figure, a sideways phone's, under the note's band: the note stands over it)
   const overPill = k && k.x < cx + half && k.x + k.w > cx - half ? k.y : Infinity;
-  return { foot: Math.max(0, Math.round(vp.h - vp.safe.bottom - Math.min(f.y + f.h, overPill))), cx, w };
+  return { foot: Math.max(0, Math.round(vp.h - vp.safe.bottom - Math.min(f.y + f.h, overPill))), cx, cy: Math.round(f.y + f.h / 2), w };
 }

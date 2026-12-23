@@ -2,10 +2,18 @@
 // The iPhone remote of a talk (docs/approved/lecture-remote.md): the code in the join card, the hello each side proves itself by, and the shape of every message on the line.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, PIECE, PROTOCOL,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL, createSeat,
 } from '../src/ui/deck/remote/remote-wire.ts';
+import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
+import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
+import { keepPlace } from '../src/ui/deck/remote/remote-place.ts';
+import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
+import { withoutAddresses } from '../scripts/library-addresses.mjs';
+import { strayAddresses } from '../scripts/dist-addresses.mjs';
 
 test('the code travels after the # of the address, and reads back; anything else is no code', () => {
   const c = newCode();
@@ -68,4 +76,218 @@ test('a finger on the picture is a place on the Mac\'s window from 0 to 1, held 
   assert.deepEqual(picturePoint(box, 201, 215.5), { x: 0.5, y: 0.5 });
   assert.deepEqual(picturePoint(box, 0, 999), { x: 0, y: 1 });
   assert.deepEqual(picturePoint({ left: 0, top: 0, width: 0, height: 0 }, 5, 5), { x: 0, y: 0 });
+});
+
+test('the connection library is bundled without the address in its error text, which would stop the deploy', () => {
+  const file = fileURLToPath(new URL('../node_modules/peerjs/dist/bundler.mjs', import.meta.url));
+  const code = readFileSync(file, 'utf8'), out = withoutAddresses(code, file);
+  assert.ok(strayAddresses(code).length > 0, 'the library no longer carries one: drop scripts/library-addresses.mjs');
+  assert.deepEqual(strayAddresses(out ?? ''), []);
+  assert.equal(withoutAddresses(code, '/app/src/own.ts'), null, 'an address in the app\'s own words is never hidden: it must stop the build');
+});
+
+test('the phone never waits under "connecting" for good: a talk that ended, or a computer not reached, is said', () => {
+  assert.equal(noticeOf(true, 'on', false, true), 'ended');
+  assert.equal(noticeOf(true, 'failed', false, false), 'failed');
+  assert.equal(noticeOf(true, 'connecting', false, false), 'connecting');
+  assert.equal(noticeOf(true, 'failed', true, false), null, 'a talk already on the phone stays on it');
+  assert.equal(noticeOf(false, 'connecting', false, false), 'code');
+});
+
+/** A finger on the picture, with the hold's wait run by hand. */
+function finger() {
+  const said: string[] = [];
+  let due: (() => void) | null = null, pen = false;
+  const timers: Timers = { afterReal: (run) => { due = run; return 1 as never; }, every: () => 2 as never, cancel: () => {} };
+  const press = createPress({
+    point: (x, y) => said.push(`point ${x},${y}`), lift: () => said.push('lift'), tap: (x, y) => said.push(`tap ${x},${y}`),
+    turn: (dx, dy) => said.push(`turn ${dx},${dy}`), two: (x, y, dx, dy, k) => said.push(`two ${x},${y} by ${dx},${dy} x${k}`),
+    pen: () => pen, ink: (x, y, start) => said.push(`ink ${x},${y}${start ? ' start' : ''}`), stylus: () => { pen = true; said.push('stylus'); },
+  }, timers);
+  return { press, said, held: () => due!(), draw: () => { pen = true; } };
+}
+
+test('a held finger points whatever number the phone gives it (iPhone Safari gives large negative ones)', () => {
+  for (const pointerId of [1, 0, -972113959]) {
+    const f = finger();
+    assert.equal(f.press.down({ pointerId, clientX: 10, clientY: 20 }), true);
+    f.held();
+    f.press.move({ pointerId, clientX: 30, clientY: 40 });
+    f.press.up({ pointerId, clientX: 30, clientY: 40 });
+    assert.deepEqual(f.said, ['point 10,20', 'point 30,40', 'lift'], String(pointerId));
+  }
+});
+
+test('a finger let go at once is a tap; one that dragged turns the figure; one the system took away is neither', () => {
+  const f = finger(), at = { pointerId: -5, clientX: 10, clientY: 20 };
+  f.press.down(at); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['tap 10,20']);
+  f.press.down(at); f.press.move({ ...at, clientX: 40 }); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['turn 30,0']);
+  f.press.down(at); f.held(); f.press.move({ ...at, clientX: 40 }); f.press.up(at);
+  assert.deepEqual(f.said.splice(0), ['point 10,20', 'point 40,20', 'lift'], 'held first, a move points');
+  f.press.down(at); f.press.cancel(); f.press.up(at);
+  assert.deepEqual(f.said, []);
+  assert.deepEqual(phoneMsg({ t: 'tap', x: 0.5, y: 0.25 }), { t: 'tap', x: 0.5, y: 0.25 });
+  assert.equal(phoneMsg({ t: 'tap', x: 2, y: 0 }), null);
+});
+
+test('a finger is measured on the picture, not on the bars a wider screen leaves above and below it', () => {
+  const frame = { left: 16, top: 100, width: 370, height: 231 }, box = containBox(frame, 1512 / 850);
+  assert.ok(Math.abs(box.width - 370) < 1 && Math.abs(box.height - 208) < 1 && Math.abs(box.top - 111.5) < 1, JSON.stringify(box));
+  assert.equal(picturePoint(box, 201, box.top + box.height).y, 1, 'the picture\'s lower edge is the screen\'s');
+  assert.deepEqual(containBox(frame, 0), frame, 'no picture size yet: the frame');
+});
+
+test('two fingers spreading zoom, and neither lift is a tap', () => {
+  const f = finger(), a = { pointerId: -1, clientX: 0, clientY: 0 }, b = { pointerId: -2, clientX: 100, clientY: 0 };
+  f.press.down(a); f.press.down(b);
+  assert.equal(f.press.down({ pointerId: -3, clientX: 5, clientY: 5 }), false, 'a third finger is not followed');
+  f.press.move({ ...b, clientX: 150 });
+  f.press.up(a); f.press.up({ ...b, clientX: 150 });
+  assert.deepEqual(f.said, ['two 75,0 by 25,0 x1.5']);
+  assert.deepEqual(phoneMsg({ t: 'turn', x: 0.1, y: 0, k: 1 }), { t: 'turn', x: 0.1, y: 0, k: 1 });
+  assert.equal(phoneMsg({ t: 'turn', x: 9, y: 0, k: 1 }), null);
+  assert.equal(phoneMsg({ t: 'turn', x: 0, y: 0, k: 0 }), null);
+});
+
+test('two fingers moving together slide the figure, at the fit zoom too, and never out of reach', () => {
+  const f = finger(), a = { pointerId: -1, clientX: 0, clientY: 0 }, b = { pointerId: -2, clientX: 100, clientY: 0 };
+  f.press.down(a); f.press.down(b);
+  f.press.move({ ...a, clientY: 40 }); f.press.move({ ...b, clientY: 40 });
+  f.press.up(a); f.press.up({ ...b, clientY: 40 });
+  assert.equal(f.said.length, 2, 'no tap and no turn');
+  assert.match(f.said[1]!, /^two 50,40 by 0,20 /);
+  assert.deepEqual(phoneMsg({ t: 'two', x: 0.5, y: 0.5, dx: 0.1, dy: 0, k: 1 }), { t: 'two', x: 0.5, y: 0.5, dx: 0.1, dy: 0, k: 1 });
+  assert.equal(phoneMsg({ t: 'two', x: 0.5, y: 0.5, dx: 9, dy: 0, k: 1 }), null);
+  let hand = { k: 1, x: 0, y: 0 };
+  const none = { addEventListener() {}, removeEventListener() {} };
+  const host = { hand: () => hand, setHand: (v: typeof hand) => { hand = { ...v }; }, holdHand: () => {}, centre: () => ({ x: 400, y: 300 }),
+    fitRect: () => ({ x0: 100, y0: 50, x1: 700, y1: 550 }), orbit: () => 0, setOrbit: () => false } as unknown as GestureHost;
+  const env = { now: () => 0, ask: () => 1, cancel: () => {}, timer: () => 1, clearTimer: () => {}, reduceMotion: () => false,
+    viewport: () => ({ w: 800, h: 600 }), guided: () => true } as GestureEnv;
+  const g = createGestures(none, host, env, none);
+  assert.equal(g.farPinch(400, 300, 60, -30, 1), true, 'in a talk too');
+  assert.deepEqual(hand, { k: 1, x: 60, y: -30 });
+  g.farPinch(400, 300, 5000, 0, 1);
+  assert.equal(hand.x, 300, 'the figure\'s edge stops at the middle of the room');
+});
+
+test('with the pen out a finger only draws: no tap, no point, no turn, no pinch', () => {
+  const f = finger(), a = { pointerId: -1, clientX: 10, clientY: 10 };
+  f.draw();
+  f.press.down(a);
+  assert.equal(f.press.down({ pointerId: -2, clientX: 0, clientY: 0 }), false);
+  f.press.move({ ...a, clientX: 40 });
+  f.press.up({ ...a, clientX: 40 });
+  assert.deepEqual(f.said, ['ink 10,10 start', 'ink 40,10']);
+  assert.deepEqual(phoneMsg({ t: 'ink', x: 0.5, y: 0.5, s: true }), { t: 'ink', x: 0.5, y: 0.5, s: true });
+  assert.equal(phoneMsg({ t: 'ink', x: -1, y: 0.5, s: false }), null);
+  assert.deepEqual(phoneMsg({ t: 'wipe' }), { t: 'wipe' });
+});
+
+test('an Apple Pencil draws at once, over a resting palm, and from then on a finger leaves no ink', () => {
+  const f = finger(), palm = { pointerId: 5, clientX: 300, clientY: 300, pointerType: 'touch' }, tip = { pointerId: 6, clientX: 10, clientY: 10, pointerType: 'pen' };
+  f.press.down(palm);
+  assert.equal(f.press.down(tip), true, 'the palm that came first gives way');
+  f.press.move({ ...palm, clientX: 340 }); f.press.move({ ...tip, clientX: 40 });
+  f.press.up({ ...tip, clientX: 40 }); f.press.up(palm);
+  assert.deepEqual(f.said.splice(0), ['stylus', 'ink 10,10 start', 'ink 40,10']);
+  assert.equal(f.press.down(palm), false, 'with the pen out, the palm is not followed');
+  assert.deepEqual(f.said, []);
+});
+
+test('paused days stand still and do not land; resumed they run to their end, and then replay', async () => {
+  const lapse = await import('../src/decks/hp/lapse.ts');
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let landed = 0, replayed = 0;
+  lapse.offerReplay(() => { replayed++; });
+  lapse.playLapse('t/x', { days: 60, lapse: { seconds: 1 } } as never, null, {}, () => { landed++; });
+  await wait(300);
+  assert.equal(lapse.lapseAct(), 'pause');
+  lapse.pauseLapse();
+  const held = lapse.useLapse.getState().d;
+  await wait(1200);
+  assert.equal(lapse.useLapse.getState().d, held, 'the counter holds');
+  assert.equal(landed, 0, 'no landing while paused');
+  assert.equal(lapse.lapseAct(), 'resume');
+  lapse.resumeLapse();
+  await wait(1300);
+  assert.equal(landed, 1);
+  assert.equal(lapse.lapseAct(), 'replay');
+  lapse.replayLapse();
+  assert.equal(replayed, 1);
+  lapse.offerReplay(null);
+  lapse.stopLapse();
+});
+
+test('the phone asks for a slide\'s play button by the word it shows, and nothing else', () => {
+  assert.deepEqual(phoneMsg({ t: 'act', a: 'pause' }), { t: 'act', a: 'pause' });
+  assert.equal(phoneMsg({ t: 'act', a: 'toString' }), null);
+  assert.equal(phoneMsg({ t: 'act' }), null);
+});
+
+test('a finger on a line chart reads each line at that day, and never past the head', async () => {
+  const { flowTimeSeries } = await import('../src/ui/charts/flowtime/model.ts');
+  const { flowTimeFrame } = await import('../src/ui/charts/flowtime/frame.ts');
+  const { ctxOf } = await import('./charts-helpers.ts');
+  const { readAt } = await import('../src/ui/charts/scene.ts');
+  const ser = flowTimeSeries(Array.from({ length: 11 }, (_, i) => [10 * i, 20 - i / 2, 12 - i / 2]), 'days', ['pv', 'ppg'])!;
+  const r = flowTimeFrame({ ser, clock: 'days', keys: ['pv', 'ppg'] }, 100, ctxOf('light', 500)).frame.read!, whole = (x: number) => readAt(r, x);
+  assert.equal(whole(-1000).head, 'Day 0');
+  assert.equal(whole(5000).head, 'Day 100');
+  assert.match(whole(5000).dots[0]!.s, /15(\.0)? mmHg/);
+  assert.equal(whole(5000).dots.length, 2);
+  assert.equal(readAt(flowTimeFrame({ ser, clock: 'days', keys: ['pv', 'ppg'] }, 40, ctxOf('light', 500)).frame.read!, 5000).head, 'Day 40');
+});
+
+test('a picture says which slide it shows, so the list of slides can keep it', () => {
+  const [one] = pieces(3, 'abc', 4);
+  assert.equal((macMsg(one) as { at?: number }).at, 4);
+  assert.equal((macMsg(pieces(3, 'abc')[0]) as { at?: number }).at, undefined);
+  assert.equal((macMsg({ ...one, at: -1 }) as { at?: number }).at, undefined);
+});
+
+test('the first phone keeps the talk, however long it is silent; R shows and hides the code', () => {
+  const seat = createSeat();
+  assert.equal(seat('lecturer'), true);
+  assert.equal(seat('someone in the room'), false);
+  assert.equal(seat('lecturer'), true, 'the same phone, back after a lock screen or a reload');
+  assert.equal(seat('someone in the room'), false);
+  const ctx = { digits: '', jumpOpen: false, wallet: false, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 18 };
+  assert.deepEqual(clickerKey({ key: 'r' }, ctx), { type: 'remote' });
+});
+
+test('a service that drops leaves the line to the phone up: the same place goes back to it; only one never let in is made anew', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  // (the library's own order: it says the error, then leaves the service with its lines up)
+  type Fake = { destroyed: boolean; back: number; on(k: string, f: (x: { type: string }) => void): void; say(k: string, type?: string): void; destroy(): void; reconnect(): void };
+  const newPeer = (): Fake => {
+    const on: Record<string, (x: { type: string }) => void> = {};
+    const p: Fake = {
+      destroyed: false, back: 0, on(k: string, f: (x: { type: string }) => void) { on[k] = f; }, say(k: string, type = '') { on[k]?.({ type }); },
+      destroy() { p.destroyed = true; }, reconnect() { p.back++; },
+    };
+    made.push(p);
+    return p;
+  };
+  const made: Fake[] = [], ups: boolean[] = [];
+  const place = keepPlace(newPeer, (up) => ups.push(up));
+  const [a] = made;
+  a!.say('error', 'network'); a!.say('disconnected');
+  assert.ok(a!.destroyed, 'never let in: nothing to keep');
+  t.mock.timers.tick(3000);
+  const b = made[1]!;
+  b.say('open');
+  for (let i = 1; i <= 2; i++) {
+    b.say('error', i > 1 ? 'socket-closed' : 'network'); b.say('disconnected');
+    assert.equal(ups.at(-1), false);
+    t.mock.timers.tick(3000);
+    assert.equal(b.destroyed, false, 'a destroy closes the direct line too');
+    assert.equal(b.back, i);
+  }
+  b.say('open');
+  assert.equal(ups.at(-1), true);
+  assert.equal(made.length, 2);
+  place.close();
 });

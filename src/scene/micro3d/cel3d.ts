@@ -340,12 +340,12 @@ uniform float uDpr;        // device px per CSS px (the heads' sizes are the Ana
 varying float vArc;
 varying float vAcross;
 float fh(float x) { return fract(sin(x * 91.7 + 13.3) * 43758.5453); }
-// the heads: THE flow head of every view (blood/chevron-glsl.ts, the Anatomy's own shape), one every uFlowPitch along the tube, as wide as 0.55 of its radius (uFlowR); the blood's are
+// the heads: THE flow head of every view (blood/chevron-glsl.ts, the Anatomy's own shape), one every uFlowPitch along the tube, sized by chevHw from its radius (uFlowR); the blood's are
 // near black with their dark ring (uFlowDark 1, uFlowInk), as the Anatomy's are; the lymph's and the bile's in their own lighter tone. Returns (coverage, ring).
 vec2 flowHeads() {
   if (vAcross > 2.0) return vec2(0.0);
   // the Anatomy's rules, in its CSS px (blood/chevron-glsl.ts CHEV, the one table: vessels/shaders.ts chevOne): one head every PITCH_PX CSS px along the tube on the SCREEN, on a lattice that halves and doubles with the zoom (nothing jumps),
-  // a head 55 percent of the lumen wide (at least 4 px, never over 60 percent), 1.4 x its width long, sharp: blood/chevron-glsl.ts CHEV, chevHw; and none on a tube under MIN_R_PX of radius
+  // a head's width by the CHEV table (chevHw), 1.4 x its width long, sharp: blood/chevron-glsl.ts; and none on a tube under MIN_R_PX of radius
   float R = max(uFlowR, 1e-5);
   float pxA = gArcW, wpc = pxA * uDpr;
   float lv = max(${F(CHEV_LEVEL_MIN)}, log2(${F(CHEV.PITCH_PX)} * wpc / max(uFlowPitch, 1e-5)));

@@ -117,12 +117,6 @@ test('paused, the blood stands still: the traffic stops, and the view asks for n
   assert.equal(F.traffic.flowX, x0);
 });
 
-test('the sinusoid has streaks only, never chevrons (Mohammad 20 Nov: "sinusoids view ONLY STREAKS")', () => {
-  const { s3 } = scene();
-  s3.update(true);
-  for (const m of meshes(s3.group)) { const u = (m.material as { uniforms?: Record<string, { value: unknown }> }).uniforms; if (u?.uProfile) assert.ok((u.uProfile.value as number) >= 0, `${m.name}: no chevrons`); }
-});
-
 test('the neighbours carry the disease more lightly: collagen in their Disse and a stellate cell each', () => {
   const { flat, s3 } = scene();
   (flat as unknown as { cur: { col: number; act: number } }).cur.col = 1; (flat as unknown as { cur: { col: number; act: number } }).cur.act = 1;

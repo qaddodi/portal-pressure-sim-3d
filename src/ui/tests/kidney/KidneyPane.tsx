@@ -165,7 +165,7 @@ export function BloodScreen() {
         {has ? <>
           {/* Baveno VIII 4.6 MAP 65 floor reference line on the shared mmHg axis. 16 Dec: it said "hold", which read as advice to hold the beta-blocker; */}
           {/* the line is the lower limit the MAP stays above. */}
-          <text x="100%" dx={-6} y={MAP_LABEL_Y} textAnchor="end" className="kd-t" fill="var(--text-3)" opacity="0.75">MAP 65 floor</text>
+          <text x="100%" dx={-6} y={MAP_LABEL_Y} textAnchor="end" className="kd-t">MAP 65 floor</text>
           {/* the gap: a double arrow from vessel to vessel, its shaft a unit line stretched by a scale, its heads carried by translation */}
           <K as="path" className="kd-arrow kd-gap" d="M4,0 V1" vectorEffect="non-scaling-stroke"
             style={(v) => ({ transform: `translateY(${(bloodOf(v).yA + 7).toFixed(2)}px) scaleY(${(bloodOf(v).yV - bloodOf(v).yA - 15).toFixed(3)})` })} />

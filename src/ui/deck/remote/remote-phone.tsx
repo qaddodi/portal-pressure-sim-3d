@@ -1,45 +1,50 @@
 // The iPhone's page of the talk remote (?remote#<code>; docs/approved/lecture-remote.md, his pick of layout B): the big screen's picture with hold to point on it, the line to say,
 // the next title, the slide list, black screen, Back and Next. A plain page: no engine and no GL. The Mac sends the words and the picture; this draws them.
-import { useEffect, useRef, useState, type PointerEvent as Pressed } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as Pressed } from 'react';
 import { createRoot } from 'react-dom/client';
 import { create } from 'zustand';
 import './remote-phone.css';
-import { clock, type TimerId } from '../../../clock/frame.ts';
+import { installLayoutClass } from '../../layout/layout-class.ts';
+import { clock } from '../../../clock/frame.ts';
 import { fontsReady } from '../../../boot/fonts.ts';
 import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
 import { useSettings } from '../../../state/settings.ts';
-import { Button, Control } from '../../surface/Button.tsx';
-import { Fade } from '../../fade.tsx';
+import { Button } from '../../surface/Button.tsx';
+import { Fade, useLast } from '../../fade.tsx';
 import { Row } from '../../surface/Row.tsx';
 import { readBox } from '../../layout-snap.ts';
 import { capturePointer } from '../../../shared/gesture.ts';
 import { keepAwake } from '../kit/wake-lock.js';
-import { paceOf, mmss } from '../talk-clock.ts';
+import { Where } from './remote-clock.tsx';
+import { Sheet } from './remote-sheet.tsx';
 import { jumpGroups } from '../presenter-views.ts';
-import { codeOf, joiner, picturePoint, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { codeOf, joiner, picturePoint, containBox, noticeOf, ACT_WORDS, type Act, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { createPress } from './remote-press.ts';
+import { createInk, type Ink } from './remote-ink.ts';
 import { phoneLink, type LinkState, type PhoneLink } from './remote-phone-link.ts';
 
-/** A still finger lights the spotlight after this; a finger that moves this far lights it at once. */
-const HOLD_MS = 150, SLIDE_PX = 8, REPEAT_MS = 500;
 
 interface Shown {
   state: LinkState; talk: TalkState | null; at: number; ended: boolean;
   list: { name: string; items: SlideName[] } | null;
   /** the picture on show and the one it fades in over */
   pics: { id: number; src: string }[];
+  /** each slide's last picture, by its place in the list */
+  thumbs: Readonly<Record<number, string>>;
 }
-const useShown = create<Shown>(() => ({ state: 'connecting', talk: null, at: 0, ended: false, list: null, pics: [] }));
+const useShown = create<Shown>(() => ({ state: 'connecting', talk: null, at: 0, ended: false, list: null, pics: [], thumbs: {} }));
 
 let pictureId = 0;
 const join = joiner();
 export function take(m: MacMsg): void {
   if (m.t === 'talk') useShown.setState({ talk: m.s, at: clock.now(), ended: false });
-  else if (m.t === 'list') useShown.setState({ list: { name: m.name, items: m.items } });
+  else if (m.t === 'list') useShown.setState((s) => ({ list: { name: m.name, items: m.items }, ...(s.list?.name === m.name ? {} : { thumbs: {} }) }));
   else if (m.t === 'end') useShown.setState({ ended: true });
   else if (m.t === 'pic') {
     const data = join(m);
     if (!data) return;
-    const id = ++pictureId, src = `data:image/jpeg;base64,${data}`;
+    const id = ++pictureId, src = `data:image/jpeg;base64,${data}`, at = m.at;
+    if (at !== undefined) useShown.setState((s) => ({ thumbs: { ...s.thumbs, [at]: src } }));
     // (shown once it is decoded, so it never paints in bands)
     const ready = new Image();
     ready.src = src;
@@ -47,114 +52,123 @@ export function take(m: MacMsg): void {
   }
 }
 
-/** The big screen's picture. A finger held on it points: the Mac's spotlight goes where the finger is. */
-function Picture({ link, black }: { link: PhoneLink; black: boolean }) {
+/** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back,
+ *  a drag turns the figure, two fingers zoom and slide it. */
+function Picture({ link, black, moved, pen, draw, slide, act }: {
+  link: PhoneLink; black: boolean; moved(): void; pen: boolean; draw(): void; slide: string; act: Act | '';
+}) {
+  const shownAct = useLast(act || null);
   const pics = useShown((s) => s.pics);
-  const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null);
-  const press = useRef({ id: -1, n: 0, on: false, x: 0, y: 0, x0: 0, y0: 0, wait: null as TimerId | null, repeat: null as TimerId | null });
-  const place = () => {
-    const p = press.current, el = frame.current;
-    if (!el) return;
-    const box = readBox(el), at = picturePoint(box, p.x, p.y);
-    link.fast({ t: 'pt', ...at, n: p.n });
-    if (ring.current) ring.current.style.transform = `translate(${at.x * box.width}px, ${at.y * box.height}px)`;
-  };
-  const start = () => {
-    const p = press.current;
-    if (p.on || p.id < 0) return;
-    clock.cancel(p.wait);
-    p.on = true; p.n += 1;
-    place();
-    // (a finger held still sends nothing of itself, and the Mac lets go of a silent point)
-    p.repeat = clock.every(place, REPEAT_MS, 'remote-point');
-    if (ring.current) ring.current.style.opacity = '1';
-  };
-  const stop = () => {
-    const p = press.current;
-    clock.cancel(p.wait); clock.cancel(p.repeat);
-    if (p.on) link.send({ t: 'lift', n: p.n });
-    p.on = false; p.id = -1;
-    if (ring.current) ring.current.style.opacity = '0';
-  };
-  useEffect(() => stop, []);
-  useEffect(() => { if (black) stop(); }, [black]);
+  const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), sheet = useRef<HTMLCanvasElement>(null);
+  const drawing = useRef(pen), ink = useRef<Ink | null>(null);
+  drawing.current = pen;
+  useEffect(() => { ink.current = createInk(sheet.current!, () => readBox(frame.current!)); }, []);
+  // (the strokes belong to the slide they were drawn on, as the computer's do)
+  useEffect(() => { ink.current?.clear(); }, [slide]);
+  const press = useMemo(() => {
+    const on = (x: number, y: number) => {
+      const outer = readBox(frame.current!), img = frame.current!.querySelector<HTMLImageElement>('img:last-of-type');
+      const box = containBox(outer, img ? img.naturalWidth / img.naturalHeight : 0);
+      return { outer, box, at: picturePoint(box, x, y) };
+    };
+    return createPress({
+      point: (x, y, n) => {
+        if (!frame.current || !ring.current) return;
+        const { outer, box, at } = on(x, y);
+        link.fast({ t: 'pt', ...at, n });
+        ring.current.style.transform = `translate(${box.left - outer.left + at.x * box.width}px, ${box.top - outer.top + at.y * box.height}px)`;
+        ring.current.style.opacity = '1';
+      },
+      lift: (n) => { link.send({ t: 'lift', n }); if (ring.current) ring.current.style.opacity = '0'; },
+      tap: (x, y) => { if (frame.current) link.send({ t: 'tap', ...on(x, y).at }); },
+      turn: (dx, dy) => {
+        if (!frame.current) return;
+        const wide = readBox(frame.current).width;
+        link.fast({ t: 'turn', x: dx / wide, y: dy / wide, k: 1 }); moved();
+      },
+      two: (x, y, dx, dy, k) => {
+        if (!frame.current) return;
+        const { box, at } = on(x, y);
+        link.fast({ t: 'two', ...at, dx: dx / box.width, dy: dy / box.width, k }); moved();
+      },
+      pen: () => drawing.current,
+      stylus: () => { drawing.current = true; draw(); },
+      ink: (x, y, start) => {
+        if (!frame.current) return;
+        const { outer, at } = on(x, y);
+        link.send({ t: 'ink', ...at, s: start });
+        ink.current?.point(x - outer.left, y - outer.top, start);
+      },
+    }, clock);
+  }, [link, moved, draw]);
+  // (iPadOS takes some Pencil strokes for handwriting unless the touch is claimed: Apple forum 662874)
+  useEffect(() => {
+    const el = frame.current!, claim = (e: Event) => e.preventDefault();
+    el.addEventListener('touchmove', claim, { passive: false });
+    return () => el.removeEventListener('touchmove', claim);
+  }, []);
+  useEffect(() => press.cancel, [press]);
+  useEffect(() => { if (black) press.cancel(); }, [black, press]);
   const down = (e: Pressed<HTMLDivElement>) => {
-    const p = press.current;
-    if (black || p.id >= 0 || !pics.length) return;
-    capturePointer(e.currentTarget, e.pointerId);
-    p.id = e.pointerId; p.x = p.x0 = e.clientX; p.y = p.y0 = e.clientY;
-    p.wait = clock.afterReal(start, HOLD_MS, 'remote-point');
+    if (black || !pics.length) return;
+    if (press.down(e)) capturePointer(e.currentTarget, e.pointerId);
   };
-  const move = (e: Pressed) => {
-    const p = press.current;
-    if (e.pointerId !== p.id) return;
-    p.x = e.clientX; p.y = e.clientY;
-    if (p.on) place();
-    else if (Math.hypot(p.x - p.x0, p.y - p.y0) > SLIDE_PX) start();
-  };
-  const up = (e: Pressed) => { if (e.pointerId === press.current.id) stop(); };
   return (
     <figure className="rm-picture">
-      <div ref={frame} className="rm-frame" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onContextMenu={(e) => e.preventDefault()}>
+      <div ref={frame} className="rm-frame" onPointerDown={down} onPointerMove={(e) => press.move(e)} onPointerUp={(e) => press.up(e)}
+        onPointerCancel={press.cancel} onContextMenu={(e) => e.preventDefault()}>
         {pics.map((p) => <img key={p.id} src={p.src} alt="The big screen" draggable={false} />)}
         <Fade on={black} as="p" className="rm-black">The room sees a black screen</Fade>
+        <canvas ref={sheet} className="rm-ink" aria-hidden="true" />
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
-      <figcaption>Hold to point</figcaption>
+      <figcaption>
+        <span>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn · two fingers move'}</span>
+        <Fade on={!!act && !black} as="span">
+          <Button kind="secondary" className="rm-act" onClick={() => { if (shownAct) link.send({ t: 'act', a: shownAct }); }}>{shownAct ? ACT_WORDS[shownAct] : ''}</Button>
+        </Fade>
+      </figcaption>
     </figure>
   );
 }
 
-/** The talk's clock and where it stands against its planned length, ticking here from what the Mac last said. */
-function Where({ talk, at }: { talk: TalkState; at: number }) {
-  const [, tick] = useState(0);
-  useEffect(() => { const t = clock.every(() => tick((n) => n + 1), 500, 'remote-clock'); return () => clock.cancel(t); }, []);
-  const ms = talk.ms + (clock.now() - at), pace = paceOf(ms, talk.i, talk.n, talk.minutes);
-  return (
-    <header className="rm-top">
-      <p role="status">{talk.i + 1} of {talk.n}{pace ? <> · <span className={/behind/.test(pace) ? 'rm-late' : ''}>{pace}</span></> : null}</p>
-      <output role="timer" aria-live="off">{mmss(ms)}</output>
-    </header>
-  );
-}
-
 function Slides({ open, here, close, go }: { open: boolean; here: number; close(): void; go(i: number): void }) {
-  const list = useShown((s) => s.list);
+  const list = useShown((s) => s.list), thumbs = useShown((s) => s.thumbs);
   const groups = jumpGroups((list?.items ?? []).map((x) => ({ kicker: x.kicker })));
   return (
-    <Fade on={open} as="div" className="rm-over">
-      <Control className="rm-scrim" aria-label="Close the slide list" onClick={close} />
-      <nav className="rm-sheet" data-open={open ? '' : undefined} aria-label="Slides">
-        <header><h2>{list?.name ?? 'Slides'}</h2><Button kind="text" onClick={close}>Done</Button></header>
-        <div className="rm-list">
-          {groups.map((g) => (
-            <section key={g.items[0]}>
-              {g.k ? <h3>{g.k}</h3> : null}
-              {g.items.map((i) => (
-                <Row key={i} className="rm-slide" lead={<span className="rm-num">{i + 1}</span>} name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }}
-                  onClick={() => { go(i); close(); }} />
-              ))}
-            </section>
+    <Sheet open={open} label="Slides" title={list?.name ?? 'Slides'} close={close}>
+      {groups.map((g) => (
+        <section key={g.items[0]}>
+          {g.k ? <h3>{g.k}</h3> : null}
+          {g.items.map((i) => (
+            <Row key={i} className="rm-slide" lead={<span className="rm-thumb"><span className="rm-num">{i + 1}</span><i>{thumbs[i] ? <img src={thumbs[i]} alt="" /> : null}</i></span>}
+              name={list!.items[i]!.title} end={{ kind: 'check', on: i === here }} onClick={() => { go(i); close(); }} />
           ))}
-        </div>
-      </nav>
-    </Fade>
+        </section>
+      ))}
+    </Sheet>
   );
 }
 
 const NOTICE: Record<'connecting' | 'failed' | 'busy' | 'old' | 'code' | 'ended', [string, string]> = {
-  connecting: ['Connecting to your Mac…', 'Keep the talk open on the Mac.'],
-  failed: ['Couldn\u2019t reach your Mac', 'Put both on the same Wi-Fi, or connect the Mac to your iPhone\u2019s hotspot, then try again.'],
-  busy: ['Another phone is running this talk', 'This one takes over when that one goes quiet.'],
-  old: ['The two pages are different versions', 'Reload the Mac, then point the camera at its code again.'],
-  code: ['This link has no code', 'Point the camera at the code on the Mac\u2019s title slide.'],
-  ended: ['The talk has ended', 'Start a talk on the Mac and it shows here.'],
+  connecting: ['Connecting to your computer…', 'Keep the talk open on the computer.'],
+  failed: ['Couldn\u2019t reach your computer', 'This Wi-Fi may be keeping the two apart. Turn on Personal Hotspot on your iPhone, join it from the computer, then try again.'],
+  busy: ['Another phone is running this talk', 'To use this one instead, reload the page on the computer, show its code and point the camera at it.'],
+  old: ['The two pages are different versions', 'Reload the page on the computer, then point the camera at its code again.'],
+  code: ['This link has no code', 'On the computer\u2019s title slide, choose Run from iPhone or iPad, then point the camera at the code.'],
+  ended: ['The talk has ended', 'Start a talk on the computer and it shows here.'],
 };
 
 export function Remote({ link }: { link: PhoneLink | null }) {
   const { state, talk, at, ended } = useShown();
   const [listed, setListed] = useState(false);
-  const notice = !link ? 'code' : state === 'old' || state === 'busy' ? state : !talk ? (state === 'failed' ? 'failed' : 'connecting') : ended ? 'ended' : null;
+  /** The slide on which he turned the figure: the computer puts it back itself when the talk moves. */
+  const [turned, setTurned] = useState('');
+  const here = talk ? `${talk.i}.${talk.beat}` : '';
+  const moved = useCallback(() => setTurned(here), [here]);
+  const [pen, setPen] = useState(false), [wiped, setWiped] = useState(0);
+  const draw = useCallback(() => setPen(true), []);
+  const notice = noticeOf(!!link, state, !!talk, ended);
   if (notice || !link || !talk) {
     const [title, body] = NOTICE[notice ?? 'connecting'];
     return (
@@ -169,8 +183,8 @@ export function Remote({ link }: { link: PhoneLink | null }) {
   return (
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
-      <Fade on={lost} as="p" axis="y" className="rm-lost">Reconnecting…</Fade>
-      <Picture link={link} black={talk.black} />
+      <Fade on={lost} as="p" axis="y" className="rm-lost">{state === 'failed' ? 'Lost the computer. Check its Wi-Fi.' : 'Reconnecting…'}</Fade>
+      <Picture link={link} black={talk.black} moved={moved} pen={pen} draw={draw} slide={`${here}.${wiped}`} act={talk.act || ''} />
       <div className="rm-words" key={`${talk.i}:${talk.beat}`}>
         <p className="rm-say">{talk.say || talk.title}</p>
         {talk.ask ? <p className="rm-ask"><b>Ask</b> {talk.ask}</p> : null}
@@ -181,6 +195,11 @@ export function Remote({ link }: { link: PhoneLink | null }) {
       </p>
       <div className="rm-actions">
         <Button kind="text" onClick={() => setListed(true)}>Slides</Button>
+        <Fade on={pen || turned === here} as="span">
+          {pen ? <Button kind="text" onClick={() => { link.send({ t: 'wipe' }); setWiped((n) => n + 1); }}>Erase</Button>
+            : <Button kind="text" onClick={() => { link.send({ t: 'fit' }); setTurned(''); }}>Reset view</Button>}
+        </Fade>
+        <Button kind="text" aria-pressed={pen} onClick={() => setPen((v) => !v)}>{pen ? 'Done' : 'Draw'}</Button>
         <Button kind="text" onClick={() => link.send({ t: 'black' })}>{talk.black ? 'Show screen' : 'Black screen'}</Button>
       </div>
       <div className="rm-foot">
@@ -194,6 +213,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
 
 export function run(): void {
   document.documentElement.removeAttribute('data-boot');
+  installLayoutClass();
   document.title = 'Talk remote';
   // (a dark page in the hand in a dim room: the chosen look when it is a dark one, else Dark)
   const look = resolveLook(useSettings.getState().look, window.matchMedia('(prefers-color-scheme: dark)').matches);

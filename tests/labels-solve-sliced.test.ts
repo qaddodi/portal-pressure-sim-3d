@@ -10,7 +10,7 @@ import { LabelController, NO_STATE, GHOST, type LabelDeps } from '../src/scene/l
 import { rectToBox } from '../src/scene/labels/geometry.ts';
 import { SOLVE_BUDGET_MS } from '../src/scene/labels/ride.ts';
 import { FADE } from '../src/scene/labels/alpha.ts';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => [...t].reduce((w, c) => w + size * (c === '.' || c === '1' ? 0.3 : c === ' ' ? 0.25 : 0.56), 0) + track * t.length;
 
@@ -46,7 +46,7 @@ test('a placement carried over frames lands where the whole one does, and is spr
   assert.deepEqual(sliced.at, whole.at, 'the same names at the same places');
   assert.equal(whole.solvingTicks, 0, 'without a budget it is placed in the frame that asked');
   assert.ok(sliced.solvingTicks >= 4, `the placement ran on over frames (${sliced.solvingTicks})`);
-  assert.ok(sliced.worst < whole.worst * 0.6, `no frame does the whole placement: worst sliced frame ${sliced.worst.toFixed(1)} ms against ${whole.worst.toFixed(1)} ms whole`);
+  stopwatch(sliced.worst < whole.worst * 0.6, `no frame does the whole placement: worst sliced frame ${sliced.worst.toFixed(1)} ms against ${whole.worst.toFixed(1)} ms whole`);
 });
 
 // Rule 12 (nothing pops, nothing snaps): while a placement runs over frames, and when it lands, no name is seen jumping. Each picture of a name (the standing one and,

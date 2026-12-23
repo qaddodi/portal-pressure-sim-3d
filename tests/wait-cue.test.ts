@@ -4,9 +4,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sceneSource } from './helpers/scene-source.ts';
 
-interface FakeEl { tag: string; className: string; children: FakeEl[]; text: string; attrs: Record<string, string>; removed: boolean; classList: { add(c: string): void; remove(c: string): void; has(c: string): boolean }; append(...n: FakeEl[]): void; setAttribute(k: string, v: string): void; remove(): void; textContent: string }
+interface FakeEl { tag: string; className: string; children: FakeEl[]; text: string; attrs: Record<string, string>; removed: boolean; style: { setProperty(k: string, v: string): void; removeProperty(k: string): void }; vars: Record<string, string>; classList: { add(c: string): void; remove(c: string): void; has(c: string): boolean }; append(...n: FakeEl[]): void; setAttribute(k: string, v: string): void; remove(): void; textContent: string }
 const mk = (tag: string): FakeEl => {
-  const el: FakeEl = { tag, className: '', children: [], text: '', attrs: {}, removed: false,
+  const el: FakeEl = { tag, className: '', children: [], text: '', attrs: {}, removed: false, vars: {}, style: { setProperty: (k, v) => { el.vars[k] = v; }, removeProperty: (k) => { delete el.vars[k]; } },
     classList: { add: (c) => { if (!el.className.split(' ').includes(c)) el.className += ` ${c}`; }, remove: (c) => { el.className = el.className.split(' ').filter((x) => x !== c).join(' '); }, has: (c) => el.className.split(' ').includes(c) },
     append: (...n) => { el.children.push(...n); }, setAttribute: (k, v) => { el.attrs[k] = v; }, remove: () => { el.removed = true; }, get textContent() { return el.text; }, set textContent(v: string) { el.text = v; } };
   return el;
@@ -33,6 +33,18 @@ test('a wait that passes the delay shows the spinner and words, over the figure 
   done(); assert.ok(!cue.classList.has('on'), 'fading out');
   await wait(400); assert.equal(cue.removed, true, 'then gone');
   done();   // (twice is harmless)
+});
+
+test('in a talk the cue stands in the middle of the figure\'s free room and follows it; in free play it stays in the middle of the screen', async () => {
+  const { publishReaderVar } = await import('../src/ui/shell/foot-note.ts');
+  body.children.length = 0;
+  const done = waitCue('the lobule', { after: 5 });
+  await wait(60);
+  const cue = body.children[0]!;
+  assert.deepEqual(cue.vars, {}, 'free play');
+  publishReaderVar('--note-dx', '0px'); publishReaderVar('--note-dy', '-180px');
+  assert.deepEqual(cue.vars, { '--note-dx': '0px', '--note-dy': '-180px' });
+  done(); publishReaderVar('--note-dx', null); publishReaderVar('--note-dy', null); await wait(400); body.children.length = 0;
 });
 
 test('a cue inside a host sits in the host; the default wait is 300 ms', async () => {

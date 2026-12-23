@@ -3,7 +3,7 @@
 // at its default, and the hand's pan, in canvas px, was read on another screen as if it were the same size).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { shareUrl, readShare, type ShareNow } from '../src/ui/shell/share.ts';
+import { shareUrl, readShare, courseOf, cleanCourse, type ShareNow } from '../src/ui/shell/share.ts';
 import { FIGURE_FLAGS, UNIT_IDS } from '../src/ui/shell/share-state.ts';
 import { BLOOD_SWITCHES, LAYER_SWITCHES } from '../src/ui/shell/figure-switch.ts';
 import { UNIT_IDS as SCENE_UNITS } from '../src/scene/lobule/geometry.ts';
@@ -104,4 +104,22 @@ test('in a talk, the learner\'s changes ride in the link and come back over the 
   // a link made with no changes leaves the slide's settings as they are
   const same = readShare(new URL(shareUrl({ preset: 'csph', params: slide, view: 'anatomic', sel: null, cam: null, deck: { id: 'hvpg', slide: 4 } }, 'https://example.org/')).hash, IDS)!;
   assert.deepEqual(sharedParams(same.params, slide).params, JSON.parse(JSON.stringify(slide)));
+});
+
+test('a link says a course only where the settings cannot say it all, and an edited address cannot make one up', () => {
+  const p = defaultParams() as Record<string, any>;
+  const still = { loaded: p, origin: p, back: null, steps: [] };
+  assert.equal(courseOf(undefined, 0, still), undefined, 'a patient on day 0 with no action keeps the link it had');
+  assert.deepEqual(courseOf(undefined, 30, still), { at: 30 });
+  assert.deepEqual(courseOf('hist-ascites', 150, still), { at: 150, h: 'hist-ascites' });
+  // two changes on one day are one step; an action keeps its place; a Valsalva is over in seconds and is left out
+  const on = (patch: object) => ({ ...p, drugs: { ...p.drugs, ...patch } });
+  const c = courseOf(undefined, 30, { ...still, steps: [{ d: 0, set: on({ carvedilol: true }) }, { d: 0, set: on({ carvedilol: true, octreotide: true }) },
+    { d: 30, act: { kind: 'valsalva' } }, { d: 30, act: { kind: 'band' } }] })!;
+  assert.deepEqual(c.j, [{ d: 0, s: { 'drugs.carvedilol': true, 'drugs.octreotide': true } }, { d: 30, a: { kind: 'band' } }]);
+  const s = readShare(hash({ preset: 'csph', params: p, view: 'anatomic', sel: null, cam: null, deck: null, course: c }), IDS)!;
+  assert.deepEqual(s.course, c);
+  assert.equal(cleanCourse({ at: 30, h: 'hist-none' }), undefined);
+  assert.equal(cleanCourse({ at: 1e9 }), undefined);
+  assert.deepEqual(cleanCourse({ at: 5, j: [{ d: 1, a: { kind: 'format' } }, { d: -1, s: {} }, { d: 2, s: { '__proto__.x': 1 } }] }), { at: 5 });
 });

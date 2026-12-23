@@ -24,13 +24,15 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/ui/settings/SettingsSheet.tsx': { calls: ['requestFullscreen'], tap: 'the Full screen switch in Settings' },
   'src/ui/capture/save-files.ts': { calls: ['navigator.share'], tap: 'the Save or Share button of a capture' },
   'src/ui/capture/capture.ts': { calls: ['navigator.share'], tap: 'the Share button of a capture' },
+  'src/ui/paper/save.ts': { calls: ['navigator.share'], tap: 'Save figure (Settings › Figure for a paper), or its Share button once the figure is drawn' },
   'src/ui/deck/download.ts': { calls: ['.click()'], tap: 'a Download button (a file the person asked for)' },
   'src/ui/deck/DeckDialogs.tsx': { calls: ['.click()'], tap: 'the Choose a file button of Import' },
   'src/ui/menu/UMenu.tsx': { calls: ['.click()'], tap: 'Enter in the menu the person is typing in' },
   'src/ui/perf/mount.ts': { calls: ['navigator.clipboard'], tap: 'the Copy button of the frame-time panel (?perf)' },
   'src/ui/shell/copy-text.ts': { calls: ['navigator.clipboard'], tap: 'every Copy button the app has (crash card, error note, build row, feedback, capture, frame breakdown): the one copy helper, called only from their taps' },
   'src/ui/shell/tutorial-link.ts': { calls: ['window.open'], tap: 'the Tutorial row of Settings › Help (opens the tutorial PDF in a new tab)' },
-  'src/ui/talk/library.ts': { calls: ['navigator.clipboard', 'window.open'], tap: 'the Copy link button of a script; Print notes of a talk whose figures this device kept for this build opens its notes in a tab, in the tap (deck/figures/keep.ts); any other leaves for the notes page in the same tab' },
+  'src/ui/shell/give-link.ts': { calls: ['navigator.share'], tap: 'a Copy link button: a view, a talk, a script, the capture note\'s own' },
+  'src/ui/talk/library.ts': { calls: ['window.open'], tap: 'Print notes of a talk whose figures this device kept for this build opens its notes in a tab, in the tap (deck/figures/keep.ts); any other leaves for the notes page in the same tab' },
 };
 const CALL = /\b(requestPermission|window\.open|requestFullscreen|navigator\.share|navigator\.clipboard|getUserMedia|geolocation|showModal|showPopover|Notification\.requestPermission)\b|[^\w.](alert|confirm|prompt)\(|\.click\(\)/g;
 

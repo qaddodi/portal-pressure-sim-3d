@@ -266,6 +266,42 @@ test('the split counts no gap the clock did not choose: not across a switch of k
   assert.equal(sp.idle.gaps, 6, 'idle gaps: frames 1 and 2, and 6 to 9 (frame 0 woke, frame 5 follows a moving frame)');
   assert.equal(sp.moving.gaps, 1); assert.equal(sp.moving.fps, null, 'under 4 gaps gives no rate');
   assert.equal(splitFrames(w, g, k, 0, 0).idle.n, 0);
+  const by = rows([0, 4, 0, 4, 0, 0]); by.g.set([0, 17, 50, 17, 50, 17]);
+  assert.deepEqual(splitFrames(by.w, by.g, by.k, 0, 6).moving.after, { figure: { n: 3, p50: 17 }, cards: { n: 2, p50: 50 } }, 'each gap is the frame before it\'s');
+});
+
+test('a pause the clock chose is not a slow frame: full asks 20 times a second between flow marks do not read as a 20 fps phone (his report at 450fdad6)', () => {
+  let t = 0, cb: ((n: number) => void) | null = null, ask = false;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t }), paces: number[] = [];
+  c.setAmbientFps(15);
+  c.on('render', (f) => { paces.push(f.pace); t += 6; c.invalidate('flow', { ambient: true }); }, 0, { name: 'fake' });
+  const tick = () => { t += 1000 / 60 - (t % (1000 / 60)); if (ask) { c.invalidate('reading'); ask = false; } cb?.(t); };
+  const h0 = c.hold('start'); for (let i = 0; i < 12; i++) tick(); h0.release();
+  c.resetStats(); paces.length = 0;
+  for (let i = 1; i <= 240; i++) { ask = i % 3 === 0; tick(); }
+  const waited = c.stats().split.moving;
+  assert.ok(waited.n > 60, `the asked frames are moving ones: ${waited.n}`);
+  assert.equal(waited.gaps, 0, 'every one came after ticks the clock let go');
+  assert.equal(waited.paused, waited.n);
+  assert.match(perfReport(c.stats(), { ua: 'x', dpr: 3, size: '440×956', look: 'light', hash: 'h' }), /moving frames .*; \d+ more came after a pause the clock chose/);
+  assert.ok(paces.every((p) => p > 0), 'and the upload pacing is told the wait was chosen');
+  const h = c.hold('camera'); for (let i = 0; i < 60; i++) tick(); h.release();
+  const held = c.stats().split.moving;
+  assert.ok(held.gaps > 50 && held.fps! > 55, `a held move still reads its true rate: ${held.fps}`);
+});
+
+test('?perf says when in a session the figure slowed: its frames\' waits by ten seconds, pauses the clock chose left out', () => {
+  let t = 0, cb: ((n: number) => void) | null = null, cost = 4;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t });
+  c.on('render', () => { t += cost; }, 0, { name: 'fake' });
+  const h = c.hold('orbit'), step = (ms: number, until: number) => { while (t < until) { t += ms - cost; cb?.(t); } };
+  step(1000 / 60, 20_000); step(70, 40_000); h.release();
+  const rows = c.stats().drift!;
+  assert.deepEqual(rows.map((r) => r.fromS), [0, 10, 20, 30, 40].slice(0, rows.length));
+  assert.ok(Math.abs(rows[1]!.ms - 1000 / 60) < 1 && Math.abs(rows[3]!.ms - 70) < 1, `fast, then slow: ${rows.map((r) => r.ms.toFixed(0))}`);
+  assert.match(perfReport(c.stats(), { ua: 'x', dpr: 3, size: '440×956', look: 'black', hash: 'h' }), /figure frames through the session .*10 s 16\.7 \(\d+\)/);
+  c.resetStats();
+  assert.equal(c.stats().drift!.length, 0);
 });
 
 test('the Bench reads each step\'s moving rate, gap and chip median from the text ?perf pastes', async () => {

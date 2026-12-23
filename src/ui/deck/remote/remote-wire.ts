@@ -48,38 +48,57 @@ export async function helloFrom(c: Code, side: Hello['side'], proof: unknown, fp
   return ok ? (h as Hello) : null;
 }
 
-/** What a phone may ask of the talk. `pt` is a point on the Mac's window, 0 to 1 each way; `lift` puts the spotlight away. `n` numbers the hold: a place from a lifted one is late. */
+/** The one button for a slide's time-lapse or procedure: what it does now. */
+export type Act = 'play' | 'step' | 'pause' | 'resume' | 'replay';
+export const ACT_WORDS: Record<Act, string> = { play: 'Play', step: 'Next step', pause: 'Pause', resume: 'Resume', replay: 'Replay' };
+const isAct = (v: unknown): v is Act => typeof v === 'string' && Object.hasOwn(ACT_WORDS, v);
+
+/** What a phone may ask; places are parts of the computer's window. `pt` points, `tap` enlarges, `turn` turns the figure, `two` zooms and slides it, `fit` puts it back.
+ *  `ink` draws; `n` numbers the hold: a place from a lifted one is late. */
 export type PhoneMsg =
   | { t: 'hello'; proof: string }
   | { t: 'next' | 'prev' | 'black' | 'ping' }
   | { t: 'go'; i: number }
+  | { t: 'act'; a: Act }
   | { t: 'pt'; x: number; y: number; n: number }
-  | { t: 'lift'; n: number };
+  | { t: 'lift'; n: number } | { t: 'tap'; x: number; y: number }
+  | { t: 'turn'; x: number; y: number; k: number }
+  | { t: 'two'; x: number; y: number; dx: number; dy: number; k: number } | { t: 'fit' } | { t: 'wipe' }
+  | { t: 'ink'; x: number; y: number; s: boolean };
 
 const str = (v: unknown): v is string => typeof v === 'string';
 const int = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
 const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <= 1;
+const span = (v: unknown, most: number): v is number => typeof v === 'number' && v >= -most && v <= most;
 export function phoneMsg(m: unknown): PhoneMsg | null {
   if (!m || typeof m !== 'object') return null;
-  const o = m as { t?: unknown; i?: unknown; x?: unknown; y?: unknown; n?: unknown; proof?: unknown };
+  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; proof?: unknown };
   if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
   if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
   if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
+  if (o.t === 'act') return isAct(o.a) ? { t: 'act', a: o.a } : null;
   if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
   if (o.t === 'lift') return int(o.n) ? { t: 'lift', n: o.n } : null;
+  if (o.t === 'turn') return span(o.x, 2) && span(o.y, 2) && span(o.k, 5) && o.k > 0.2 ? { t: 'turn', x: o.x, y: o.y, k: o.k } : null;
+  if (o.t === 'two' && unit(o.x) && unit(o.y) && span(o.dx, 2) && span(o.dy, 2) && span(o.k, 5) && o.k > 0.2) {
+    return { t: 'two', x: o.x, y: o.y, dx: o.dx, dy: o.dy, k: o.k };
+  }
+  if (o.t === 'fit' || o.t === 'wipe') return { t: o.t };
+  if (o.t === 'ink') return unit(o.x) && unit(o.y) ? { t: 'ink', x: o.x, y: o.y, s: o.s === true } : null;
+  if (o.t === 'tap') return unit(o.x) && unit(o.y) ? { t: 'tap', x: o.x, y: o.y } : null;
   return null;
 }
 
 /** The talk as the phone shows it. `ms` is how long the talk has run when this was sent: the two clocks are never compared. */
 export interface TalkState {
   n: number; i: number; beat: number; beats: number; minutes: number; ms: number;
-  title: string; say: string; ask: string; next: string | null; black: boolean;
+  title: string; say: string; ask: string; next: string | null; black: boolean; act?: Act | '';
 }
 export interface SlideName { title: string; kicker: string }
 export type MacMsg =
   | { t: 'talk'; s: TalkState }
   | { t: 'list'; name: string; items: SlideName[] }
-  | { t: 'pic'; id: number; i: number; n: number; d: string }
+  | { t: 'pic'; id: number; i: number; n: number; d: string; at?: number }
   | { t: 'hello'; proof: string }
   | { t: 'busy' | 'old' | 'end' | 'ping' };
 
@@ -87,7 +106,8 @@ function talkState(s: unknown): s is TalkState {
   if (!s || typeof s !== 'object') return false;
   const o = s as Record<string, unknown>;
   return int(o.n) && int(o.i) && o.i < (o.n as number) && int(o.beat) && int(o.beats) && typeof o.minutes === 'number' && typeof o.ms === 'number'
-    && str(o.title) && str(o.say) && str(o.ask) && (o.next === null || str(o.next)) && typeof o.black === 'boolean';
+    && str(o.title) && str(o.say) && str(o.ask) && (o.next === null || str(o.next)) && typeof o.black === 'boolean'
+    && (o.act === undefined || o.act === '' || isAct(o.act));
 }
 /** A message from the Mac, checked (a tab of another build sends another shape: it is not shown and changes nothing). */
 export function macMsg(m: unknown): MacMsg | null {
@@ -100,15 +120,15 @@ export function macMsg(m: unknown): MacMsg | null {
     const ok = str(o.name) && Array.isArray(o.items) && o.items.every((x: SlideName) => !!x && str(x.title) && str(x.kicker));
     return ok ? { t: 'list', name: o.name as string, items: o.items as SlideName[] } : null;
   }
-  if (o.t === 'pic') return int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d) ? { t: 'pic', id: o.id, i: o.i, n: o.n, d: o.d } : null;
+  if (o.t === 'pic') return int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d) ? { t: 'pic', id: o.id, i: o.i, n: o.n, d: o.d, ...(int(o.at) ? { at: o.at } : {}) } : null;
   return null;
 }
 
-/** A picture cut into messages small enough for every browser's data channel. */
+/** A picture cut into messages small enough for every browser's data channel. `at`: the slide it shows, when it surely shows one. */
 export const PIECE = 15000;
-export function pieces(id: number, data: string): MacMsg[] {
+export function pieces(id: number, data: string, at?: number): MacMsg[] {
   const n = Math.max(1, Math.ceil(data.length / PIECE));
-  return Array.from({ length: n }, (_, i): MacMsg => ({ t: 'pic', id, i, n, d: data.slice(i * PIECE, (i + 1) * PIECE) }));
+  return Array.from({ length: n }, (_, i): MacMsg => ({ t: 'pic', id, i, n, d: data.slice(i * PIECE, (i + 1) * PIECE), ...(at === undefined ? {} : { at }) }));
 }
 /** Puts the pieces back together (they arrive in order, on the ordered channel); a newer picture drops an unfinished one. */
 export function joiner(): (m: Extract<MacMsg, { t: 'pic' }>) => string | null {
@@ -125,4 +145,26 @@ export function joiner(): (m: Extract<MacMsg, { t: 'pic' }>) => string | null {
 export function picturePoint(box: { left: number; top: number; width: number; height: number }, x: number, y: number): { x: number; y: number } {
   const unitOf = (v: number, size: number) => (size > 0 ? Math.round(Math.max(0, Math.min(1, v / size)) * 10000) / 10000 : 0);
   return { x: unitOf(x - box.left, box.width), y: unitOf(y - box.top, box.height) };
+}
+
+/** The full-screen notice the phone shows instead of the talk, if any. A talk left on the computer is said as ended even when the phone never had it. */
+export function noticeOf(coded: boolean, state: string, talk: boolean, ended: boolean): 'code' | 'old' | 'busy' | 'ended' | 'failed' | 'connecting' | null {
+  if (!coded) return 'code';
+  if (state === 'old' || state === 'busy') return state;
+  if (ended) return 'ended';
+  if (talk) return null;
+  return state === 'failed' || state === 'lost' ? 'failed' : 'connecting';
+}
+
+/** Where the picture itself stands in its frame (object-fit: contain), so a finger is measured on the picture, not on the bars a wider or taller screen leaves. */
+export function containBox(frame: { left: number; top: number; width: number; height: number }, ratio: number): { left: number; top: number; width: number; height: number } {
+  if (!(ratio > 0) || !(frame.width > 0) || !(frame.height > 0)) return frame;
+  const width = Math.min(frame.width, frame.height * ratio), height = width / ratio;
+  return { left: frame.left + (frame.width - width) / 2, top: frame.top + (frame.height - height) / 2, width, height };
+}
+
+/** The first phone in keeps the talk until the computer's page is reloaded (his card, 22 Dec): whether `who` may have it, taking it if nobody has. */
+export function createSeat(): (who: string) => boolean {
+  let owner = '';
+  return (who) => (owner ||= who) === who;
 }

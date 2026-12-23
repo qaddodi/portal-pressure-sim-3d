@@ -193,6 +193,25 @@ export function installFit(ctx: LayCtx): void {
       return ctx.held.length === 0 && ctx.colsIn(ctx.region).every((c) => !ctx.overCol(c));
     } finally { ctx.held = outer; ctx.early = outerEarly; ctx.keep = outerKeep; }
   };
+  /** The region as it stands, and a way to put it back piece for piece. */
+  ctx.standing = (): (() => void) => {
+    const { region, col, placed } = ctx, own = new Set(placed.flatMap((u) => [u.el, u.tail]));
+    const cols = ctx.colsIn(region).map((c) => ({ c, held: ctx.kidsOf(c).map((h) => ({ h, cls: h.className, kids: own.has(h) ? null : ctx.kidsOf(h) })) }));
+    const figs = placed.flatMap((u) => { const f = u.el.matches('figure.pic') ? u.el : ctx.ownFig(u); return f ? [{ f, w: f.style.getPropertyValue('width') }] : []; });
+    const set = ['flex', 'height'].map((k) => ({ k, v: region.style.getPropertyValue(k) }));
+    return () => {
+      for (const { k, v } of set) if (v) region.style.setProperty(k, v); else region.style.removeProperty(k);
+      for (const { c, held } of cols) {
+        for (const { h, cls, kids } of held) if (kids) { h.replaceChildren(...kids); h.className = cls; }
+        c.replaceChildren(...held.map((x) => x.h));
+      }
+      for (const { f, w } of figs) if (w) f.style.setProperty('width', w); else f.style.removeProperty('width');
+      ctx.region = region; ctx.col = col; ctx.placed = placed;
+    };
+  };
+  /** Lays `us` again at the room the sheet leaves. Laid afresh they can break otherwise and no longer fit; what did not fit was left off the paper
+   *  (Gastric varices 3 lost its Sources, 22 Dec), so the region is then put back as it stood. */
+  ctx.asWas = (us: readonly Unit[], back: () => void): void => { if (!ctx.relay(us, null)) back(); };
   /** Whether the region's columns came out near level (what each column holds, not its box): no column holding under a third of the fullest, or ending more than LONE_MM short of it
    *  (a unit that cannot be shared may stand beside the words after it). */
   ctx.level = (): boolean => {
@@ -204,30 +223,31 @@ export function installFit(ctx: LayCtx): void {
   };
   /** The least height, mm, at which `us` fit the current region's columns, or null where they do not fit its room; the region is laid again at its room. */
   ctx.leastOf = (us: readonly Unit[]): number | null => {
-    const full = ctx.room();
-    if (!ctx.relay(us, full)) { ctx.relay(us, null); return null; }
+    const full = ctx.room(), back = ctx.standing();
+    if (!ctx.relay(us, full)) { ctx.asWas(us, back); return null; }
     let lo = 0, hi = full;
     while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (ctx.relay(us, mid)) hi = mid; else lo = mid; }
-    ctx.relay(us, null);
+    ctx.asWas(us, back);
     return hi + BALANCE_SLACK_MM;
   };
   /** The current region's columns balanced: the least height (to half a millimetre) at which what it holds still fits, so its columns end level. False (the region as it was) when it cannot be. */
   ctx.balance = (loose = false): boolean => {
-    const us = joined(ctx.placed), full = ctx.room();
+    const us = joined(ctx.placed), full = ctx.room(), back = ctx.standing();
     // (laid a little taller than the least height: at the very edge a column's fraction of a pixel decides, and a single chart went to the second column beside an empty first, run8 proof)
     // (`loose`: as short as what it holds allows even when the columns cannot end level, a chart that does not break standing alone in its column)
-    const least = (defer: boolean): number | null => {
+    const least = (defer: boolean): { h: number; again: () => void } | null => {
       let lo = 0, hi = full;
       while (hi - lo > 0.5) { const mid = (lo + hi) / 2; if (ctx.relay(us, mid, defer)) hi = mid; else lo = mid; }
-      return ctx.relay(us, Math.min(full, hi + BALANCE_SLACK_MM), defer) && (loose || ctx.level()) ? hi : null;
+      return ctx.relay(us, Math.min(full, hi + BALANCE_SLACK_MM), defer) && (loose || ctx.level()) ? { h: hi, again: ctx.standing() } : null;
     };
     // (and, where a figure or a chart opens the region, with it at the head of the second column, the words that follow it filling the first: a chart alone over its column
     // could not end level with the words beside it, 40 to 70 mm of the column blank over each plate of where-resistance, 15 Dec)
     const a = least(false), b = us.length > 1 && ctx.floats(us[0]!) ? least(true) : null;
-    const defer = b != null && (a == null || b < a - BAND_MM);
-    const h = defer ? b : a;
-    if (h != null) { ctx.relay(us, Math.min(full, h + BALANCE_SLACK_MM), defer); return true; }
-    ctx.relay(us, null);
+    const defer = b != null && (a == null || b.h < a.h - BAND_MM);
+    const kept = defer ? b : a;
+    // (put back piece for piece, not laid again: the try after it can leave a figure at another width, and the words that then found no room were left off the paper)
+    if (kept) { kept.again(); return true; }
+    ctx.asWas(us, back);
     return false;
   };
 }

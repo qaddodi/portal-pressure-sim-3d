@@ -221,9 +221,9 @@ const DECK_DATA: CopiedDeck = {
    "title": "HVPG and bleeding in 93 patients",
    "line": "In this 1985 cohort, none of the 49 patients who had bled from varices had an HVPG less than 12 mmHg, and all 72 with varices, of 87 examined by endoscopy, were over 12.",
    "notes": "Ask the room before the answer. " +
-    "This 1985 study was the first look at the HVPG against bleeding, from one measurement in each patient and before any trial aimed at a target. " +
+    "This 1985 study set the HVPG against bleeding from one measurement in each patient and before any trial aimed at a target. " +
     "Six of the 15 patients without varices also had a gradient lower than that of any patient who had bled. " +
-    "The mean HVPG did not differ between small and large varices (19.8 against 18.3 mmHg). " +
+    "The mean HVPG did not differ between large and small varices (19.8 against 18.3 mmHg). " +
     "Source: Garcia-Tsao, Hepatology 1985 (abstract read).",
    "ask": [
     "Why can one measurement in each of 93 patients not show that lowering the HVPG protects?",

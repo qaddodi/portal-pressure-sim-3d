@@ -1,0 +1,89 @@
+# The engine repository's full check, split over eight free machines (Mohammad, 22 Dec 2026: "All six" on the audit speedups card). That repository is private, so its own Actions would cost money.
+# Started by `npm run merge-proof:server` there, never by a push here, and it gates nothing in this repository. The machines read the engine with a read-only key (the secret ENGINE_READ_KEY: a fine-grained GitHub token for that one repository, Contents read-only).
+# This log is public: it shows the names and times of the checks and nothing they say (--names-only).
+name: Engine
+run-name: Engine ${{ inputs.tag }}
+
+on:
+  # (a change to this file runs nothing: GitHub lists a workflow for starting by hand only once it has run)
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/engine.yml']
+  workflow_dispatch:
+    inputs:
+      engine_ref:
+        description: 'The engine commit (full hash)'
+        required: true
+      only:
+        description: 'Checks, comma separated; empty for all of them'
+        default: ''
+      tag:
+        description: 'A word to find this run by'
+        default: ''
+
+permissions: {}
+
+jobs:
+  check:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8]
+    outputs:
+      r1: ${{ steps.run.outputs.r1 }}
+      r2: ${{ steps.run.outputs.r2 }}
+      r3: ${{ steps.run.outputs.r3 }}
+      r4: ${{ steps.run.outputs.r4 }}
+      r5: ${{ steps.run.outputs.r5 }}
+      r6: ${{ steps.run.outputs.r6 }}
+      r7: ${{ steps.run.outputs.r7 }}
+      r8: ${{ steps.run.outputs.r8 }}
+      started: ${{ steps.run.outputs.started }}
+    steps:
+      - &engine
+        uses: actions/checkout@v4
+        with:
+          repository: qaddodi/hales-engine
+          ref: ${{ inputs.engine_ref }}
+          token: ${{ secrets.ENGINE_READ_KEY }}
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run this share of the checks
+        id: run
+        env:
+          ONLY: ${{ inputs.only }}
+          SHARE: ${{ matrix.share }}
+        run: |
+          echo "started=$(date +%s)" >> "$GITHUB_OUTPUT"
+          code=0
+          node test/run-all.mjs --share "$SHARE/8" ${ONLY:+--only "$ONLY"} --names-only --json r.json || code=$?
+          echo "r$SHARE=$(cat r.json)" >> "$GITHUB_OUTPUT"
+          exit "$code"
+
+  verdict:
+    needs: check
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - *engine
+      - *node
+      - name: Join the shares
+        env:
+          ONLY: ${{ inputs.only }}
+          STARTED: ${{ needs.check.outputs.started }}
+          SHARE_1: ${{ needs.check.outputs.r1 }}
+          SHARE_2: ${{ needs.check.outputs.r2 }}
+          SHARE_3: ${{ needs.check.outputs.r3 }}
+          SHARE_4: ${{ needs.check.outputs.r4 }}
+          SHARE_5: ${{ needs.check.outputs.r5 }}
+          SHARE_6: ${{ needs.check.outputs.r6 }}
+          SHARE_7: ${{ needs.check.outputs.r7 }}
+          SHARE_8: ${{ needs.check.outputs.r8 }}
+        run: WALL_SECONDS=$(( $(date +%s) - STARTED )) node scripts/join-shares.mjs --shares 8 ${ONLY:+--only "$ONLY"}

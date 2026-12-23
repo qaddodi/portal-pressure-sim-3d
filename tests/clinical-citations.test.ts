@@ -225,6 +225,6 @@ test('the MASLD case keeps the beta-blocker citation separate from HCC surveilla
   assert.ok(commit.kind === 'choose');
   const why = commit.options.find((option) => option.right)!.why;
   assert.match(why, /carvedilol[^.]*Baveno VIII 3\.16\)\./);
-  assert.ok(why.includes('ultrasound ' + factText('surveillance.every-6-months')));
+  assert.ok(why.includes('ultrasound and AFP ' + factText('surveillance.every-6-months')));
   assert.doesNotMatch(why, /ultrasound[^.]*Baveno/);
 });

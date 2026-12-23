@@ -6,8 +6,7 @@ import { ORBIT_LIMIT } from '../camera/shots.ts';
 import { CAM_MS_MAX, type View, carried, camMs, createGlideTracker, easeCamera, lerpView, springSlope } from './ease.ts';
 import { FLICK, runFlick } from './flick.ts';
 import {
-  FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
-} from './view.ts';
+  FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout, reachPan } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
 import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, capturePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../shared/gesture.ts';
 import { clock } from '../../clock/frame.ts';
@@ -141,6 +140,10 @@ export interface Gestures {
   zoomStep(factor: number): boolean;
   /** Glide the hand's view to `to`. */
   animateTo(to: View, ms?: number): void;
+  /** A hand that is not on this screen (the iPhone remote), in a talk too: turns by canvas px and zooms by `k`. False where the camera is held. */
+  farHand(dx: number, dy: number, k: number): boolean;
+  /** The phone's two fingers: zoom by `k` about (x, y), then slide by (dx, dy), at any zoom but never out of reach. */
+  farPinch(x: number, y: number, dx: number, dy: number, k: number): boolean;
   dispose(): void;
 }
 
@@ -592,6 +595,22 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       animateTo(toWhole ? { ...whole! } : { ...IDENTITY }, undefined, null); orbitToShot();
     },
     animateTo(to, ms) { handsOff(); animateTo(to, ms, null); },
+    farHand(dx, dy, k) {
+      if (env.locked?.()) return false;
+      homeCancel(); handsOff(); host.holdHand();
+      if (k !== 1) { const c = host.centre(); zoomBy(k, c.x, c.y, false); }
+      // (no spring home after: the turn stays where it was put until the talk moves)
+      if (dx || dy) { turnBy(host.orbit(), dx); if (host.free?.()) host.setOrbitPitch?.(dragToPitch(host.orbitPitch?.() ?? 0, dy)); }
+      return true;
+    },
+    farPinch(x, y, dx, dy, k) {
+      if (env.locked?.()) return false;
+      homeCancel(); handsOff(); host.holdHand();
+      if (k !== 1) zoomBy(k, x, y, false);
+      const v = host.hand();
+      host.setHand(reachPan({ k: v.k, x: v.x + dx, y: v.y + dy }, fitRect(), host.centre()));
+      return true;
+    },
     zoomStep(factor) { if (still()) return false; const goal = animId && animGoal ? { ...animGoal } : null; handsOff(); const c = host.centre(); animZoomAt(c.x, c.y, factor, goal); return true; },
     dispose() {
       handsOff(); stopOrbitHome(); holdClear(); if (tapT) env.clearTimer(tapT); tapT = 0;

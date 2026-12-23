@@ -77,6 +77,11 @@ const bandOff = (o: number, L: number, inv: boolean): number => (inv ? Math.atan
 /** The nearest resting place of a view: at the fit zoom the shot's own framing, otherwise the figure may be panned until the middle of the room meets its edge, no further. */
 export function hardPan(v: View, r0: Rect, c: Pt, out: View = { k: 1, x: 0, y: 0 }, home: Readonly<View> | null = null): View {
   if (v.k <= FIT_K) { const p = homePan(v.k, home); out.k = v.k; out.x = p.x; out.y = p.y; return out; }
+  return reachPan(v, r0, c, out);
+}
+
+/** A pan held so the middle of the room stays on the figure, at any zoom (the phone's two fingers slide it at the fit too). */
+export function reachPan(v: View, r0: Rect, c: Pt, out: View = { k: 1, x: 0, y: 0 }): View {
   const r = rectUnder(r0, v, c);
   out.k = v.k;
   out.x = v.x + (c.x < r.x0 ? c.x - r.x0 : c.x > r.x1 ? c.x - r.x1 : 0);

@@ -921,7 +921,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: bleeding occurred at {fact:psg.target}. ",
+       "Directly measured portal pressure gradient and variceal hemorrhage in patients undergoing TIPS: 7 of 48 bleeders (14.7%) had a gradient under {fact:gradient.under-12-mmhg}. ",
        {
         "t": "a",
         "p": {
@@ -961,7 +961,7 @@ const ABOUT_DATA: Page = {
      {
       "t": "li",
       "k": [
-       "Guyton AC. Venous return and the systemic filling pressure."
+       "Guyton AC. Determination of cardiac output by equating venous return curves with cardiac response curves. Physiol Rev, 1955;35:123–129."
       ]
      }
     ]

@@ -154,6 +154,25 @@ test('a card that stands whole on its own part: the words, the caveat and the so
   for (const k of ['pregnancy/scope', 'tips-complete/reduce', key]) assert.ok(CUTS.phone?.[k]?.tools?.some((t) => t.kind === 'card' && t.bare), `${k}: cut so on the phone`);
 });
 
+// (22 Dec, his pick: on a short Mac window the first-visit algorithm and its case's words stood on each other; the chart takes a slide of its own)
+test('a case whose algorithm chart cannot stand beside its words on a short window says them first and shows the chart on the next slide', async () => {
+  const cls = screenClassAt(1440, 780)!;
+  for (const [id, slide] of [['stiffness', 'path'], ['carvedilol', 'first']] as const) {
+    await loadBuiltin(id);
+    const key = `${id}/${slide}`, c = CUTS[cls]![key]!;
+    assert.ok(c?.cardLast && c.tools, `${cls}: ${key} is cut`);
+    const src = await loadSource(id, false);
+    const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: c.n }, new Set([key]), new Set(), new Map([[key, c.tools!]]));
+    const parts = Array.from({ length: c.n }, (_, i) => cut.slides.find((s) => s.id === partId(slide, i)) as Record<string, any>);
+    const whole = src.slides.find((s) => s.id === slide) as Record<string, any>, last = parts[parts.length - 1]!;
+    assert.equal(parts.slice(0, -1).map((p) => p.line).join(' '), sentences(whole.line).join(' '), `${key}: every sentence is said before the chart`);
+    assert.ok(parts.slice(0, -1).every((p) => p.cardLater), `${key}: no chart beside the words`);
+    assert.equal(last.line, '');
+    assert.deepEqual(last.tool, whole.tool, `${key}: the chart is the slide's own, whole`);
+    assert.ok(!last.cardLater);
+  }
+});
+
 // (17 Dec, the short phone: a stent card cut into its side view and its loss chart, a forest card's trials shared out, a trial card's lines and result each on a part of their own after the words)
 test('a stent card, a forest card or a trial card cut apart draws all of it between its parts, and lays on', async () => {
   const seen = { stent: 0, forest: 0, apart: 0 };

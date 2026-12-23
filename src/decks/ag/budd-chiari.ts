@@ -98,7 +98,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "site": "post",
    "title": "A man with polycythemia vera and a swollen abdomen",
    "line": "The [hepatic veins](hv) are occluded, so the liver is congested. Portal pressure rises to {pv}, and {asc} of ascites accumulates.",
-   "notes": "Source: Baveno VIII 8.3, 8.21 to 8.23. Budd–Chiari syndrome (BCS) is hepatic venous outflow obstruction at any level from the small hepatic veins to the cavoatrial junction, and it is the preferred name for any obstruction of the hepatic venous outflow tract. It is secondary when caused by extrinsic compression or by a tumor or parasite within the lumen, and primary otherwise. Vascular liver diseases in adults without cirrhosis often have more than one cause, which may be occult, so the workup is thorough. In this patient all three hepatic veins are occluded.",
+   "notes": "Source: Baveno VIII 8.3, 8.21 to 8.23. Budd–Chiari syndrome (BCS) is hepatic venous outflow obstruction at any level from the small hepatic veins to the cavoatrial junction, and it is the preferred name for any obstruction of the hepatic venous outflow tract. It is secondary when caused by extrinsic compression or by a tumor or parasite within the lumen, and primary otherwise. Vascular liver diseases in adults without cirrhosis often have one or more causes, which may be occult, so the workup is thorough. In this patient all three hepatic veins are occluded.",
    "ask": [
     "Where can the obstruction lie in Budd–Chiari syndrome?",
     "At any level from the small hepatic veins to the cavoatrial junction, where the IVC enters the right atrium (Baveno VIII 8.21)."
@@ -160,12 +160,12 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "site": "post",
    "title": "What made his veins clot?",
    "question": "He has polycythemia vera. Is the search for a cause finished?",
-   "line": "Causes are often several, some occult. Test for thrombophilia, antiphospholipid antibodies, JAK2 V617F (then CALR, marrow) and paroxysmal nocturnal hemoglobinuria; ask about hormones.",
+   "line": "One cause or several, some occult. Test for thrombophilia, antiphospholipid antibodies, JAK2 V617F (then CALR, marrow) and paroxysmal nocturnal hemoglobinuria; ask about hormones.",
    "ask": [
     "A man with polycythemia vera has Budd–Chiari syndrome. Is the search for a cause finished?",
-    "No. Adults without cirrhosis often have more than one cause, which may be occult, so the work-up is systematic and thorough (Baveno VIII 8.3)."
+    "No. Adults without cirrhosis often have one or more causes, which may be occult, so the work-up is systematic and thorough (Baveno VIII 8.3)."
    ],
-   "notes": "Source: Baveno VIII 8.3, 8.15. In adults without cirrhosis, vascular liver diseases are often associated with more than one etiological factor, which may be occult at presentation, so Baveno VIII makes a strong recommendation for a comprehensive work-up. The EASL 2016 guideline on vascular diseases of the liver details it: inherited and acquired thrombophilia (protein S, protein C, antithrombin, factor V Leiden, the prothrombin gene variant, and antiphospholipid antibodies, repeated later if positive); a myeloproliferative neoplasm (JAK2 V617F first, then CALR if it is negative, then bone marrow histology and a hematologist); paroxysmal nocturnal hemoglobinuria (PNH); autoimmune disorders. Oral contraceptives and pregnancy are risk factors, which is why Baveno VIII counsels women with vascular liver disease on non-estrogen contraception. Finding one cause does not end the search, and the cause changes the plan: with a myeloproliferative neoplasm anticoagulation is indefinite and the neoplasm is treated. This patient is already known to have polycythemia vera; the model does not simulate the cause."
+   "notes": "Source: Baveno VIII 8.3, 8.15. In adults without cirrhosis, vascular liver diseases are often associated with one or more etiological factors, which may be occult at presentation, so Baveno VIII makes a strong recommendation for a comprehensive work-up. The EASL 2025 guideline on vascular liver diseases details it: inherited and acquired thrombophilia (protein S, protein C, antithrombin, factor V Leiden, the prothrombin gene variant, and antiphospholipid antibodies, repeated later if positive); a myeloproliferative neoplasm (JAK2 V617F first, then CALR if it is negative, then bone marrow histology and a hematologist); paroxysmal nocturnal hemoglobinuria (PNH); autoimmune disorders. Oral contraceptives and pregnancy are risk factors, which is why Baveno VIII counsels women with vascular liver disease on non-estrogen contraception. Finding one cause does not end the search, and the cause changes the plan: with a myeloproliferative neoplasm anticoagulation is indefinite and the neoplasm is treated. This patient is already known to have polycythemia vera; the model does not simulate the cause."
   },
   {
    "id": "ladder",

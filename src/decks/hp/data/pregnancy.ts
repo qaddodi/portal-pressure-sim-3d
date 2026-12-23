@@ -68,8 +68,8 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "What does she need before she conceives?",
    "line": "Her HVPG is {hvpg} ({fact:csph.hvpg|pill}): clinically significant portal hypertension (CSPH). Her last EGD, 3 years ago, is too old to count: arrange " +
-    "an updated EGD at this visit, before she conceives. Baveno VIII recommends propranolol now, so she begins it at this visit and the slides that follow " +
-    "show her on it.",
+    "an updated EGD at this visit, before she conceives. Baveno VIII recommends a nonselective beta-blocker for CSPH; with pregnancy planned, propranolol " +
+    "is chosen, so she begins it at this visit and the slides that follow show her on it.",
    "notes": "She wants to become pregnant, so counseling starts from how pregnancy will affect her varices and what can lower her risk. Women with compensated " +
     "cirrhosis can carry a pregnancy, but the risks rise with the severity of the liver disease. Preconception counseling includes upper endoscopy (EGD) " +
     "within the year before conception, with large varices treated first; her last EGD is older than that, so she counts as unscreened. Of the nonselective " +
@@ -204,9 +204,9 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Does the second-trimester EGD show an enlarging varix?",
    "cite": "Baveno VIII 8.17",
-   "line": "If screening was not done in the year before conception, screen early in the second trimester (Baveno VIII 8.17). On propranolol the varix measures " +
-     "{varix}, with red wale marks; press Untreated to see it enlarge.",
-   "notes": "Baveno VIII, written for vascular liver disease, advises the EGD early in the second trimester. The second trimester follows organogenesis and " +
+   "line": "If screening was not done in the year before conception, screen in the second trimester (Baveno VIII 8.17, written for vascular liver disease). On " +
+     "propranolol the varix measures {varix}, with red wale marks; press Untreated to see it enlarge.",
+   "notes": "AASLD 2024 places the EGD early in the second trimester. That trimester follows organogenesis and " +
     "precedes both the peak in blood volume and labor. Varices can enlarge quickly, so a normal EGD before pregnancy does not settle the question. For " +
     "medium and large varices AASLD 2024 recommends a nonselective beta-blocker or band ligation in pregnancy, and prefers band ligation when cherry-red " +
     "spots or red wale marks are present, as in this patient. AASLD 2024 notes that few data exist to guide the management of varices in pregnancy. " +
@@ -289,7 +289,7 @@ const DECK_DATA: CopiedDeck = {
     "title": "At delivery",
     "ticks": false,
     "lead": "In the absence of obstetric contraindications.",
-    "rule": "Baveno VIII 8.18, 8.19",
+    "rule": "Baveno VIII 8.18, 8.19, written for vascular liver disease",
     "rows": [
      "**Propranolol** continues",
      "**Vaginal** delivery is preferred to **cesarean**",
@@ -306,13 +306,13 @@ const DECK_DATA: CopiedDeck = {
    "title": "Why is the second stage of labor shortened?",
    "line": "Repeated Valsalva in the second stage is thought to raise the risk of variceal bleeding, so the second stage is shortened. At 38 weeks her HVPG is {hvpg}.",
    "notes": "The second stage is usually shortened by assisted delivery with forceps or vacuum. The model does not show this risk: a sustained Valsalva lowers the " +
-    "transmural variceal pressure here. The delivery advice, vaginal delivery in preference to cesarean when there is no obstetric contraindication and the " +
-    "platelet count is >20K, is a weak Baveno VIII recommendation, and AASLD guidance on pregnancy and liver disease gives it too. Baveno VIII continues " +
-    "propranolol. Both are written for vascular liver disease, and they are applied here to cirrhosis. Cesarean delivery transects abdominal wall " +
+    "transmural variceal pressure here. The advice to prefer vaginal delivery to cesarean when there is no obstetric contraindication and the platelet count " +
+    "is >20K is a weak Baveno VIII recommendation (8.19). AASLD 2021 says mode of delivery follows obstetric indications and advises an assisted second " +
+    "stage. Baveno VIII continues propranolol. Both Baveno statements are written for vascular liver disease, and they are applied here to cirrhosis. Cesarean delivery transects abdominal wall " +
     "collaterals, which can bleed, so it is reserved for obstetric indications. If a varix bleeds, AASLD 2024 advises somatostatin or octreotide rather " +
     "than terlipressin, which stimulates uterine contraction, and reports band ligation in case series. EASL 2025 gives the platelet thresholds for " +
-    "anesthesia: above 75K is safe for an epidural and above 50K for spinal anesthesia, so her platelets of about {plt} clear both. None of the guidance " +
-    "cited here gives the advice on forceps or vacuum: it is standard obstetric practice. Sources: Baveno VIII 8.18, 8.19.",
+    "anesthesia: above 75K is safe for an epidural and above 50K for spinal anesthesia, so her platelets of about {plt} clear both. Sources: " +
+    "Baveno VIII 8.18, 8.19; AASLD 2021.",
    "ask": [
     "Why is the second stage of labor shortened?",
     "Repeated Valsalva is thought to raise the risk of variceal bleeding."
@@ -343,14 +343,14 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Do the hemodynamics return to baseline after delivery?",
    "cite": "Baveno VIII 8.20",
-   "line": "On propranolol the HVPG falls to {hvpg}, and blood volume falls back to {bv}.",
+   "line": "On propranolol the HVPG falls to {hvpg}, and blood volume falls back to {bv}. The Baveno VIII breastfeeding advice is written for vascular liver disease.",
    "notes": "Propranolol is continued, and Baveno VIII says nonselective beta-blockers are safe during breastfeeding. Hepatic decompensation can still occur in " +
     "the months after delivery, so she is followed closely and EGD is repeated. Postpartum flares of autoimmune hepatitis are common as the immune " +
     "tolerance of pregnancy ends, so her liver tests are checked every few weeks and immunosuppression is maintained. The model returns to baseline at " +
     "once; in patients it takes about {fact:interval.range-6-to-12-weeks}, and no Baveno VIII statement gives that figure. Sources: Baveno VIII 8.20.",
    "ask": [
     "Can a mother on propranolol breastfeed?",
-    "Yes. Baveno VIII 8.20 says nonselective beta-blockers are safe during breastfeeding."
+    "Yes. Baveno VIII 8.20, written for vascular liver disease, says nonselective beta-blockers are safe during breastfeeding."
    ]
   },
   {

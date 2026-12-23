@@ -302,11 +302,11 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "How is the splenorenal shunt closed?",
    "line": "Via the left renal vein, the shunt is catheterized and occluded. Immediately afterward the portal pressure gradient (PPG) is {ppg}, and hepatic flow is {liver} of normal.",
-   "notes": "The occlusion uses coils, a vascular plug or a sclerosant, placed at the shunt's junction with the renal vein. Source: Baveno VIII 6.12 (strong). "
+   "notes": "Baveno VIII 6.12 (strong) says to consider embolizing a large shunt. The occlusion uses coils, a vascular plug or a sclerosant, placed at the shunt's junction with the renal vein. "
     + "The next slide shows the state two months later.",
    "ask": [
     "From which vein is the splenorenal shunt occluded?",
-    "The left renal vein, with coils, a vascular plug or a sclerosant, at the junction of the shunt with the renal vein (Baveno VIII 6.12)."
+    "Embolize it (Baveno VIII 6.12): from the left renal vein, with coils, a vascular plug or a sclerosant, at the junction of the shunt with the renal vein."
    ],
    "lineAhead": "Via the left renal vein, the shunt will be catheterized and occluded. Immediately afterward the portal pressure gradient (PPG) will rise and hepatic flow will improve."
   },

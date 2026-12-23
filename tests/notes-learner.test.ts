@@ -8,14 +8,17 @@ import type { Slide } from '../src/decks/schema.ts';
 
 const tokens = (t: unknown): string[] => [...String(Array.isArray(t) ? t.join(' ') : t ?? '').matchAll(/\{[^}]+\}/g)].map((m) => m[0]).sort();
 
-test('every learner entry names a slide that exists and keeps the tokens of the field it replaces', async () => {
+test('every learner entry names a slide that exists and keeps the tokens of the field it replaces, and its background types none the slide does not show', async () => {
   for (const [key, fields] of Object.entries(LEARNER)) {
     const [deckId, slideId] = key.split('/') as [string, string];
     const deck = await loadBuiltin(deckId);
     assert.ok(deck, `${key}: no talk ${deckId}`);
     const s = deck!.slides.find((x) => x.id === slideId);
     assert.ok(s, `${key}: no slide ${slideId}`);
-    for (const [k, v] of Object.entries(fields)) assert.deepEqual(tokens(v), tokens(s![k as keyof Slide]), `${key}.${k}: the same {tokens} as the talk`);
+    for (const [k, v] of Object.entries(fields)) {
+      if (k === 'notes') for (const x of tokens(v)) assert.ok(tokens([s!.line, s!.notes]).includes(x), `${key}.notes: ${x} is a reading the slide shows`);
+      else assert.deepEqual(tokens(v), tokens(s![k as keyof Slide]), `${key}.${k}: the same {tokens} as the talk`);
+    }
   }
 });
 

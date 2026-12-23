@@ -115,7 +115,15 @@ test('every page that is not the app lifts the loading cover and sets its own co
 });
 
 test('a callout that is not on is gone, whatever its own element says (the audit called hidden callouts f and w overlapping labels on every screen)', async () => {
-  const { labelAlpha } = await import('../src/ui/debug/screen/raw.ts');
+  const { seenBox, scrolledAway } = await import('../src/ui/debug/audit/scan.ts');
+  assert.deepEqual([scrolledAway([24, 706, 190, 721], [8, 180, 394, 686]), scrolledAway([24, 662, 190, 677], [8, 180, 394, 686])], [true, false], 'the menu on an iPhone');
+  const bare = { backgroundColor: 'rgba(0, 0, 0, 0)', backgroundImage: 'none', boxShadow: 'none', borderTopWidth: '0px', paddingLeft: '9px', paddingRight: '9px', paddingTop: '14px', paddingBottom: '14px' };
+  assert.deepEqual(seenBox([16, 137, 60, 181], bare), [25, 151, 51, 167], 'a button with no paint is its words');
+  assert.deepEqual(seenBox([16, 137, 60, 181], { ...bare, backgroundColor: 'rgb(255, 255, 255)' }), [16, 137, 60, 181], 'a painted one is its whole box');
+  const { labelAlpha, drawnBox } = await import('../src/ui/debug/screen/raw.ts');
+  const e = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom });
+  assert.deepEqual(drawnBox(e(42, 352, 329, 502), [e(42, 400, 178, 424), e(42, 430, 178, 454), e(208, 415, 329, 439)]), e(42, 400, 329, 454), 'a column of readings is as tall as its rows (Ten years 8, iPhone, 22 Dec)');
+  assert.deepEqual(drawnBox(e(1, 2, 3, 4), [e(0, 0, 0, 0)]), e(1, 2, 3, 4));
   assert.equal(labelAlpha(false, 1, [1, 1]), 0);   // (cath-dom hides a pill by removing data-on and fading its pieces: the element's own opacity stays 1)
   assert.equal(labelAlpha(true, 1, [0.25, 0.6]), 0.6);
   assert.equal(labelAlpha(true, 0.7, []), 0.7);
@@ -187,6 +195,8 @@ test('the sweep: text or a picture cut by a clipping ancestor, past the screen, 
   assert.deepEqual(k(scan({ items: [item({ what: 'Wide', box: [300, 100, 420, 120] })] })), ['off-screen']);
   assert.deepEqual(k(scan({ items: [item({ what: 'Inside a scroller', box: [20, 900, 120, 920], clip: [0, 0, 390, 844], scrolls: true })] })), []);
   assert.deepEqual(k(scan({ items: [item({ what: 'Alpha', box: [20, 100, 120, 118] }), item({ what: 'Beta', box: [60, 104, 160, 122] })] })), ['text-overlap']);
+  const row = (away: boolean) => scan({ items: [item({ what: 'Alpha', box: [20, 100, 120, 118], scrolls: true, away }), item({ what: 'Beta', box: [60, 104, 160, 122] })] });
+  assert.deepEqual([k(row(true)), k(row(false))], [[], ['text-overlap']], 'a row scrolled out of its list is not over the foot');
   assert.deepEqual(k(scan({ items: [item({ what: 'Same', box: [20, 100, 120, 118] }), item({ what: 'Same', box: [21, 101, 121, 119] })] })), [], 'the same words twice is a halo, not an overlap');
   assert.deepEqual(k(scan({ items: [item({ what: 'tiny', box: [20, 100, 60, 108], px: 7 })] })), ['small-text']);
   assert.deepEqual(k(scan({ items: [item({ what: 'fitted', box: [20, 100, 60, 108], px: 10.5, fitted: true })] })), [], 'a card the app zoomed down to fit keeps its shrink (22 Nov: keep shrink)');

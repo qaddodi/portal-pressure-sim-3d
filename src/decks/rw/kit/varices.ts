@@ -419,7 +419,7 @@ const VARICES_DATA: CopiedDeck = {
    "decompensation and improve survival, and a patient on one needs no screening endoscopy. Banding is kept for large esophageal (OV) and GOV1 varices in " +
    "the patient who cannot take an NSBB, and it does nothing to prevent ascites or the other non-bleeding decompensations. With ascites and varices, " +
    "carvedilol still prevents the first bleed, and it is reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or the mean " +
-   "arterial pressure is {fact:carvedilol.hold.map}, or with HRS-AKI. Two trials compared carvedilol with banding (Tripathi, Hepatology 2009; Shah, J " +
+   "arterial pressure is {fact:carvedilol.hold.map}, or with HRS-AKI. Two earlier trials compared carvedilol with banding (Tripathi, Hepatology 2009; Shah, J " +
    "Hepatol 2014): the first found fewer first bleeds on carvedilol, and the second found no difference but was too small to tell. Neither found banding " +
    "better, and only carvedilol lowers the portal pressure " +
     "behind the varix, which is why it comes first. Who gets it, and when, is taught on one patient in the {talk:carvedilol} talk. Sources: Baveno VIII 3.15, 3.18, 3.19, 4.4, 4.6; AASLD 2024.",

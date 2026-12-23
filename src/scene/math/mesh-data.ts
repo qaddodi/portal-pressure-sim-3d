@@ -53,15 +53,20 @@ export class MeshData {
   dispose(): void { /* (nothing is held on a GPU) */ }
 }
 
+/** Each ring's centre (x, y, z a ring) and tangent as `tubeData` worked them out: a caller that needs them again reads them here, the same numbers. */
+export interface TubeRings { centres: Float64Array; tangents: Vector3[] }
+
 /** Three's TubeGeometry on an open path: positions, normals, uvs and the index. */
-export function tubeData(path: CatmullRomCurve3, tubularSegments: number, radius: number, radialSegments: number): MeshData {
+export function tubeData(path: CatmullRomCurve3, tubularSegments: number, radius: number, radialSegments: number, rings?: TubeRings): MeshData {
   const frames = path.computeFrenetFrames(tubularSegments);
   const rows = tubularSegments + 1, per = radialSegments + 1;
-  const vertices = new Float32Array(rows * per * 3), normals = new Float32Array(rows * per * 3), uvs = new Float32Array(rows * per * 2), indices: number[] = [];
+  const vertices = new Float32Array(rows * per * 3), normals = new Float32Array(rows * per * 3), uvs = new Float32Array(rows * per * 2);
   const vertex = new Vector3(), normal = new Vector3();
   let P = new Vector3();
+  if (rings) rings.tangents = frames.tangents;
   for (let i = 0; i <= tubularSegments; i++) {
     P = path.getPointAt(i / tubularSegments, P);
+    if (rings) { rings.centres[3 * i] = P.x; rings.centres[3 * i + 1] = P.y; rings.centres[3 * i + 2] = P.z; }
     const N = frames.normals[i]!, B = frames.binormals[i]!;
     for (let j = 0; j <= radialSegments; j++) {
       const v = j / radialSegments * Math.PI * 2, sin = Math.sin(v), cos = -Math.cos(v);
@@ -74,13 +79,18 @@ export function tubeData(path: CatmullRomCurve3, tubularSegments: number, radius
       uvs[(i * per + j) * 2] = i / tubularSegments; uvs[(i * per + j) * 2 + 1] = j / radialSegments;
     }
   }
+  // (the index is written where it stays: the greatest is the last ring's last vertex, which says 16 or 32 bits as `setIndex` would)
+  const quads = Math.max(0, tubularSegments) * Math.max(0, radialSegments), wide = quads > 0 && rows * per - 1 >= 65535;
+  const indices = wide ? new Uint32Array(quads * 6) : new Uint16Array(quads * 6);
+  let q = 0;
   for (let j = 1; j <= tubularSegments; j++) {
     for (let i = 1; i <= radialSegments; i++) {
       const a = per * (j - 1) + (i - 1), b = per * j + (i - 1), c = per * j + i, d = per * (j - 1) + i;
-      indices.push(a, b, d, b, c, d);
+      indices[q] = a; indices[q + 1] = b; indices[q + 2] = d; indices[q + 3] = b; indices[q + 4] = c; indices[q + 5] = d; q += 6;
     }
   }
-  const g = new MeshData().setIndex(indices);
+  const g = new MeshData();
+  g.index = new Attr(indices, 1);
   g.setAttribute('position', new Attr(vertices, 3)).setAttribute('normal', new Attr(normals, 3)).setAttribute('uv', new Attr(uvs, 2));
   return g;
 }
@@ -122,14 +132,17 @@ export function sphereData(radius: number, widthSegments: number, heightSegments
 
 /** Three's mergeGeometries (no groups): the indices run on past the vertices before them, every attribute is the parts' arrays one after another. */
 export function mergeData(parts: readonly MeshData[]): MeshData {
-  const out = new MeshData(), merged: number[] = [];
-  let indexOffset = 0;
+  const out = new MeshData();
+  let total = 0, indexOffset = 0, at = 0, wide = false;
+  for (const g of parts) total += g.index!.array.length;
+  const merged = new Uint32Array(total);
   for (const g of parts) {
-    const ix = g.index!;
-    for (let j = 0; j < ix.count; j++) merged.push(ix.getX(j) + indexOffset);
+    const ix = g.index!.array;
+    for (let j = 0; j < ix.length; j++) { const v = ix[j]! + indexOffset; merged[at++] = v; if (v >= 65535) wide = true; }
     indexOffset += g.attributes.position!.count;
   }
-  out.setIndex(merged);
+  // (16 bits when every index fits, as `setIndex` chooses)
+  out.index = new Attr(wide ? merged : new Uint16Array(merged), 1);
   for (const name of Object.keys(parts[0]!.attributes)) {
     const first = parts[0]!.attributes[name]!, Ctor = first.array.constructor as new (n: number) => Typed;
     const array = new Ctor(parts.reduce((n, g) => n + g.attributes[name]!.array.length, 0));

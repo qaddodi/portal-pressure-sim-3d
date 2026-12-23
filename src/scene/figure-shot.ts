@@ -1,3 +1,4 @@
+import type { WebGLRenderer } from 'three';
 // One still picture of the figure at a scale of its own, for Copy / Save figure (ui/shell/figure-image-dom.ts). Stage binds the function that draws it (it owns the renderer); nothing here draws.
 export interface Shot {
   canvas: HTMLCanvasElement;
@@ -19,10 +20,16 @@ export interface ShotOpts {
   asIs?: boolean;
 }
 export type FigureShot = (want: number, o?: ShotOpts) => Shot | null;
+/** The stage's renderer lent for one task to draw another scene at a size of its own (the paper figure); it is put back and the figure redrawn before the task ends. */
+export type Borrow = <T>(draw: (gl: WebGLRenderer) => T) => T;
+let lend: Borrow | null = null;
 let shot: FigureShot | null = null;
 let off: (() => void) | null = null;
 export const figureShot = {
   bind(f: FigureShot | null): void { shot = f; },
+  bindBorrow(f: Borrow | null): void { lend = f; },
+  /** `draw` with the stage's renderer; null when the stage is not there. */
+  borrow<T>(draw: (gl: WebGLRenderer) => T): T | null { return lend ? lend(draw) : null; },
   /** The figure drawn at up to `want` times its CSS size (less where the device cannot) and copied onto a canvas of its own; null when the stage is not there. */
   take(want: number, o?: ShotOpts): Shot | null { return shot ? shot(want, o) : null; },
   /** The end of a batch of `keepSize` shots: the renderer goes back to the pixel ratio it rested at, once. */

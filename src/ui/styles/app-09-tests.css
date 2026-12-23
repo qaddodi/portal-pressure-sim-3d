@@ -103,8 +103,6 @@
 :where(:root[data-layout="phone-side"]) #app.app.dock-open.dock-side .vdock .readouts { display: none; }
 /* A vessel card opened with the side Tests card up ends 6 px before it, as the bar below does, so Tests no longer covers its close,
    Why?, Details and right-hand controls (the card was the full width, half of it under Tests). `right` eases both ways. */
-
-:where(:root[data-layout="phone-side"]) #app.app.dock-open:not(.instrument-focus).dock-side .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
 :where(:root[data-layout="phone-side"]) .instrument-workspace.side .dock-pane { padding-left: 12px; padding-right: 12px; }
 :where(:root[data-layout="phone-side"]) #app.app.dock-open.dock-side .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
 @media (max-width: 720px) and (max-height: 500px) and (orientation: landscape) {
@@ -379,6 +377,9 @@
 .pz:not(.stack):not(.low) .pz-panel[data-visual="outline"] { width: var(--pz-rw-outline); }
 .pz:not(.stack):not(.low) .pz-panel[data-visual="table"] { width: min(var(--pz-rw-table), max(calc(var(--pz-tu, 99) * var(--s-body, 16px) + 120px), 560px)); }   /* (a table is as wide as its columns want, centred, never past the reading width: spread over the whole card its first column was a third of the screen and the Doppler traces sat in empty space) */
 .pz:not(.stack):not(.low) .pz-panel[data-visual="check"] { width: var(--pz-rw-check); }
+/* The closing check stands enlarged on a wide screen (plan.ts checkSize): the card fills its box and its contents are zoomed by --pz-big until the fit brings them down. */
+.deck-ui.pz:not(.stack):not(.low) .dk-card.pz-panel.pz-big[data-visual="check"] { width: 100%; }
+.deck-ui.pz .pz-panel.pz-big > * { zoom: var(--pz-fit, var(--pz-big, 1)); }
 .pz:not(.stack):not(.low) .pz-panel[data-visual="plane"] { width: var(--pz-rw-plane); }   /* (a plane is an illustration, not a table: a narrower card than the other charts', its margin wider on every side) */
 /* A ladder card on a laptop or tablet: the ladder's words at the cards' sizes (presenter.js fitNow reads --ch-<role>), never
    zoomed; the ladder takes the card's width and the fit shortens only its plot (presenter.js LADDER_FILL). With a tile, the
