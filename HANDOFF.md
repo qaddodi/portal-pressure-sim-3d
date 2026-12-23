@@ -29,7 +29,7 @@ One report per push, under 80 words: the hash; what was wrong; how it was fixed;
 ## 2. Getting started in a fresh container
 
 - Check out `claude/project-thread-ge1swr`, then `npm ci --ignore-scripts`.
-- Run `npm run pre-push` before every push (it prints progress, always ends, aims for under 5 minutes; more after an engine pin move, `-- --bake` bakes the chart numbers first). Install the git hook once with `npm run hooks`. If it says chart-data tests were NOT RUN, say so in your report. Known-red tests live in `tests/quarantine.json`; never `--no-verify`. Never run the whole suite in a thread.
+- Run `npm run pre-push` before every push: the short check (typecheck, lint, your changed tests, a trial build), a few minutes. The server gate runs everything else after the push reaches the preview branch: read `gate/quality` and fix or revert a red. `--full` runs it all here (`-- --bake` bakes stale chart numbers first). Install the git hook once with `npm run hooks`. Known-red tests live in `tests/quarantine.json`; never `--no-verify`. Never run the whole suite in a thread.
 - The server runs the same gate (`.github/workflows/gate.yml`, status `gate/quality` on the commit; docs/ci-gate.md), split over eight runners: green is complete, amber is PARTIAL (chart numbers not baked yet), red failed. The other two workflows are pages.yml (builds and deploys) and bake.yml (chart numbers).
 - The push gate ends with a speed guard (docs/speed-guard.md): a push that downloads more, loads slower or draws more fails. A cost he accepts carries a `Speed-Raise:` trailer.
 - The gate does not run the deploy's own build (on 22 Dec an address inside a library stopped every deploy). After adding a library or changing the build, run it once:

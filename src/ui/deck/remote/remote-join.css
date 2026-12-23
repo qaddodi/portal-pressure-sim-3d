@@ -1,5 +1,6 @@
 @layer components {
-/* The join card: lower left of a Mac's title slide, above the corner credit. The code is black on white in every look, as a camera needs. */
+/* The join card and the title slide's button for it: lower left, above the corner credit. The code is black on white in every look, as a camera needs. */
+.remote-offer { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(40px + var(--safe-b)); z-index: var(--z-cards); pointer-events: auto; }
 .remote-join { position: absolute; left: calc(12px + var(--safe-l)); bottom: calc(40px + var(--safe-b)); z-index: var(--z-cards); display: flex; flex-direction: column; align-items: center; gap: 12px; width: 156px; padding: 12px;
   border-radius: var(--r-card); box-shadow: var(--shadow-1); background: var(--surface); pointer-events: auto; text-align: center; }
 .remote-join-code { width: 112px; height: 112px; flex: none; border-radius: var(--r-inner); background: var(--white); fill: var(--black); }

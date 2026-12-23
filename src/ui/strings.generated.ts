@@ -442,6 +442,11 @@ export const UI = {
   },
   {
    "group": "While presenting",
+   "keys": "R",
+   "what": "The code that lets an iPhone or iPad run the talk"
+  },
+  {
+   "group": "While presenting",
    "keys": "B or .",
    "what": "Black screen"
   },

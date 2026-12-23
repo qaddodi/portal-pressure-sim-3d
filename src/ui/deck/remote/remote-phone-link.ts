@@ -59,7 +59,8 @@ export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: Mac
     heard = clock.now(); got(m);
   }
 
-  const seat = () => station(`pps-p-${code.room}-${randomId(8)}`, (ready) => { up = ready; if (ready && !line) call(); });
+  // (a refusal is final: a phone left waiting would take the talk the moment the computer's page was reloaded)
+  const seat = () => station(`pps-p-${code.room}-${randomId(8)}`, (ready) => { up = ready; if (ready && !line && last !== 'busy') call(); });
   let place = seat();
 
   function tick(): void {
@@ -69,7 +70,7 @@ export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: Mac
       if (now - pinged >= PING_MS) { pinged = now; line?.send({ t: 'ping' }); }
       return;
     }
-    if (last === 'old') return;
+    if (last === 'old' || last === 'busy') return;
     if (up && (ringing ? now - ringing >= OPENING_MS : now - tried >= UNANSWERED_MS)) call();
     if ((last === 'connecting' || last === 'lost') && now - since >= FAIL_MS) say('failed');
   }

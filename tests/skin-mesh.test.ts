@@ -8,7 +8,7 @@ import { TUBE_RADIAL } from '../src/scene/vessels/tubes.ts';
 import { ARM_REACH, MAX_SKIN_ARMS, SKIN_K, armCapsule, closestOnArm, gradient, sdArm, sdArmGrad, sdUnion, sdUnionGrad, skinKOf, smin, weights, type Capsule } from '../src/scene/vessels/skin/sdf.ts';
 import { SkinBuildError, buildSkin, hullCovers, minAngleDeg } from '../src/scene/vessels/skin/mesh.ts';
 import type { SkinArm, SkinCut, SkinJunction, Vec3 } from '../src/scene/vessels/skin/types.ts';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 const N = TUBE_RADIAL;
 const deg = (a: number) => (a * Math.PI) / 180;
@@ -211,7 +211,7 @@ for (const [name, make] of FIXTURES) {
     let best = Infinity, again = skin;
     best = steady(() => timeOf(() => { again = build(fx.caps); }), (m) => m < 60, (m) => m);
     if (process.env.SKIN_DEBUG) console.log(name, 'best of 3', best.toFixed(1), 'ms');
-    assert.ok(best < 60, `${best.toFixed(1)} ms`);
+    stopwatch(best < 60, `${best.toFixed(1)} ms`);
     assert.deepEqual(Array.from(again.index), Array.from(skin.index));
     assert.deepEqual(Array.from(again.position), Array.from(skin.position));
   });

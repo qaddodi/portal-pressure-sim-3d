@@ -15,14 +15,14 @@ import { readBox } from '../../layout-snap.ts';
 import { watchTalk, type Talk } from '../talk-feed.ts';
 import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
-import { newCode, codeOf, remoteUrl, seal, helloFrom, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+import { newCode, codeOf, remoteUrl, seal, helloFrom, createSeat, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
 import { createReadout } from './remote-read.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
-import { remoteAddress, remoteHeard } from './remote-store.ts';
+import { remoteAddress, remoteHeard, remoteLinked } from './remote-store.ts';
 
 const PICTURE_W = 1200, QUALITY = 0.78;
-/** A phone unheard this long gets the bar back on the Mac and another phone may take its place; a held point unheard this long is let go. */
+/** A phone unheard this long gets the bar back on the Mac; a held point unheard this long is let go. */
 export const QUIET_MS = 8000, HELD_MS = 2000;
 /** How often the screen is looked at, how still it must be for a picture, how long it moves before one is made mid-motion, and the second look after a change. */
 const LOOK_MS = 200, STILL_MS = 300, MOVING_MS = 5000, AGAIN_MS = 3000;
@@ -42,6 +42,7 @@ export function hostRemote(): void {
   const code = keptCode();
   let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
   let turned = false, at = '', acted: Act | '' = '';
+  const seat = createSeat();
   const sheet = document.createElement('canvas');
   sheet.className = 'remote-ink';
   sheet.setAttribute('aria-hidden', 'true');
@@ -185,8 +186,8 @@ export function hostRemote(): void {
       const h = await helloFrom(code, 'phone', proof, l.remote());
       if (!h) { l.close(); return; }
       if (h.v !== PROTOCOL) { l.send({ t: 'old' }); return; }
-      // (the first phone keeps the talk while it is heard: a second scan of the screen cannot take it)
-      if (live() && h.who !== who) { l.send({ t: 'busy' }); return; }
+      if (!seat(h.who)) { l.send({ t: 'busy' }); return; }
+      remoteLinked();
       if (line !== l) line?.close();
       line = l; who = h.who; open = true; listed = ''; lifted = -1; heard = clock.now();
       l.send({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who, fp: l.local() }) });

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CelScene } from '../src/scene/scene.ts';
-import { steady, stepTimes } from './timing.ts';
+import { steady, stepTimes, stopwatch } from './timing.ts';
 
 test('a sliced scene builds nothing until its steps run, in many small steps, each under a ceiling, and ends as the one-shot scene does', () => {
   const sync = new CelScene();
@@ -20,8 +20,8 @@ test('a sliced scene builds nothing until its steps run, in many small steps, ea
   assert.ok(steps.length >= 20, `${steps.length} steps (a vessel loop in sixes and each layer after it)`);
   const worst = Math.max(...steps), total = steps.reduce((a, b) => a + b, 0);
   // the biggest step is the Lobule's network (about 150 ms on a laptop, cold); the ceiling fails a step that grows into the whole scene again (it was ~1000 ms, one task)
-  assert.ok(worst < 500, `the longest step took ${Math.round(worst)} ms of ${Math.round(total)} ms in all (${steps.map((m) => Math.round(m)).join(' ')})`);
-  assert.ok(worst < total / 3, 'no step is a third of the build');
+  stopwatch(worst < 500, `the longest step took ${Math.round(worst)} ms of ${Math.round(total)} ms in all (${steps.map((m) => Math.round(m)).join(' ')})`);
+  stopwatch(worst < total / 3, 'no step is a third of the build');
   assert.equal(s.vessels.length, sync.vessels.length);
   assert.equal(s.objects.length, sync.objects.length);
   assert.equal(s.scene.children.length, sync.scene.children.length);

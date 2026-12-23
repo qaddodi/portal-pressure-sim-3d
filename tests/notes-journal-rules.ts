@@ -197,7 +197,7 @@ export const pagesOver = (t: Laid): number[] => t.blank.slice(0, -1).flatMap((b,
 /** The least the page maker may be held to, as the mean blank of every page but each talk's last, over every talk, by paper (model numbers, 15 Dec 2026: 9.65% on Letter, 10.29% on the iPhone
  *  sheet). A goal only goes down (the iPhone's rose from 10.35% to 10.70% on 15 Dec, once, when the sheet's safe margins went from 2 mm to 8 mm at the sides: a narrower type area, owner: "the page has no safe margins anymore"): the real pages, measured in a browser as holes wider than 16 mm, read about 11 to 12% and are the number that counts. */
 export const MEAN_BLANK_GOAL: Record<PaperName, number> = { letter: 0.0975 };
-export function meanBlank(laid: readonly Laid[], paper: PaperName): string[] {
+export function meanBlank(laid: readonly Pick<Laid, 'blank'>[], paper: PaperName): string[] {
   const b = laid.flatMap((t) => t.blank.slice(0, -1));
   const mean = b.reduce((a, x) => a + x, 0) / Math.max(1, b.length);
   return mean > MEAN_BLANK_GOAL[paper] ? [`${paper}: the mean page is ${(mean * 100).toFixed(2)}% blank, over ${(MEAN_BLANK_GOAL[paper] * 100).toFixed(2)}%`] : [];

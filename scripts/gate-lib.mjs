@@ -209,3 +209,6 @@ export function unexpectedSkip(out, files, maySkip) {
   if (files.length > 1 && files.every((f) => may.has(f))) return null;
   return `UNEXPECTED SKIP: ${count} test(s) did not run${names.length ? ` (${names.slice(0, 3).join('; ')}${names.length > 3 ? '; ...' : ''})` : ''}; a gate that skips did not run. Only the files in tests/may-skip.json may skip; fix what the skip waits for (a missing parser, a bake that did not run)`;
 }
+
+/** The warnings a run's stopwatch tests printed (tests/timing.ts `stopwatch`), each once, without TAP's own marks. */
+export const stopwatchLines = (out) => [...new Set([...String(out).matchAll(/^[#\s]*STOPWATCH: (.+)$/gm)].map((m) => m[1].trim().slice(0, 300)))];

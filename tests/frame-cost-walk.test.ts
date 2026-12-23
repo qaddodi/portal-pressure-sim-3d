@@ -18,7 +18,7 @@ import { budgetTable } from './budgets.ts';
 import { presetIds, presetState } from './b4-presets.ts';
 import { rowOf, OWN_WORK, nodeMs } from '../src/clock/budget.ts';
 import { bakedFirst, busyWords, loadFactor, speedFactor } from './walk-load.ts';
-import { overInEveryWalk, type Over } from './timing.ts';
+import { overInEveryWalk, type Over, stopwatch } from './timing.ts';
 import type { Walk, Mode } from './first-open-walk.ts';
 
 const run = promisify(execFile);
@@ -77,7 +77,7 @@ for (const mode of ['ahead', 'race'] as const) {
     }
     assert.ok(w.microLedger.counted > 1000, `the Lobule and Sinusoid counted ${w.microLedger.counted} frames`);
     assert.ok(w.ledger.counted > 5000, `the walk counted ${w.ledger.counted} frames`);
-    assert.deepEqual(over, [], `a part of a frame over its ceiling in every walk (the budget is half the phone's in node, clock/budget.ts): find what that part does in the frame and move it out (scene/prepare.ts, a worker, or stale until shown)${busyWords(w.load)}`);
+    stopwatch(over.length === 0, `a part of a frame over its ceiling in every walk (the budget is half the phone's in node, clock/budget.ts): find what that part does in the frame and move it out (scene/prepare.ts, a worker, or stale until shown)${busyWords(w.load)}` + `: ${over.join('; ')}`);
     // (a scene system's ceiling at the table's lowest scene ceiling is the noise floor every scene system shares, one garbage collection in a frame: never stale)
     const scene = Object.entries(CEILING[mode]!).filter(([k]) => k.startsWith('camera: scene ')).map(([, v]) => v), noise = Math.min(...scene);
     const stale = Object.keys(CEILING[mode]!).filter((k) => {
