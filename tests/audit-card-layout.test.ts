@@ -115,7 +115,8 @@ test('the curve and the course are held to the card\'s room too (the audit\'s 18
 
 test('the audit reads a scrolling list\'s rows below its fold, and a sheet over the page, as what they are (the Settings rows "covered by the canvas", the Menu\'s words "over" the bar)', () => {
   const sc = src('src/ui/debug/audit/scan.ts');
-  assert.match(sc, /view: cuts \|\| scrolling \?/);
+  assert.match(sc, /const own = cuts \|\| scrolling \?/);
+  assert.match(sc, /view = own \? meet\(up\.view, own\) : up\.view/);
   assert.match(sc, /const view = vis\(el\)\.view/);
   assert.match(src('src/ui/debug/audit/scan-judge.ts'), /!!a\.modal !== !!b\.modal/);
   assert.match(src('src/ui/debug/audit/judge.ts'), /overlap\(k\.box, k\.clip\) <= 0\) continue/);
