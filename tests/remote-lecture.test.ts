@@ -9,6 +9,7 @@ import {
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
 import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
+import { keepPlace } from '../src/ui/deck/remote/remote-place.ts';
 import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
 import { withoutAddresses } from '../scripts/library-addresses.mjs';
 import { strayAddresses } from '../scripts/dist-addresses.mjs';
@@ -244,4 +245,38 @@ test('a picture says which slide it shows, so the list of slides can keep it', (
   assert.equal((macMsg(one) as { at?: number }).at, 4);
   assert.equal((macMsg(pieces(3, 'abc')[0]) as { at?: number }).at, undefined);
   assert.equal((macMsg({ ...one, at: -1 }) as { at?: number }).at, undefined);
+});
+
+test('a service that drops leaves the line to the phone up: the same place goes back to it; only one never let in is made anew', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  // (the library's own order: it says the error, then leaves the service with its lines up)
+  type Fake = { destroyed: boolean; back: number; on(k: string, f: (x: { type: string }) => void): void; say(k: string, type?: string): void; destroy(): void; reconnect(): void };
+  const newPeer = (): Fake => {
+    const on: Record<string, (x: { type: string }) => void> = {};
+    const p: Fake = {
+      destroyed: false, back: 0, on(k: string, f: (x: { type: string }) => void) { on[k] = f; }, say(k: string, type = '') { on[k]?.({ type }); },
+      destroy() { p.destroyed = true; }, reconnect() { p.back++; },
+    };
+    made.push(p);
+    return p;
+  };
+  const made: Fake[] = [], ups: boolean[] = [];
+  const place = keepPlace(newPeer, (up) => ups.push(up));
+  const [a] = made;
+  a!.say('error', 'network'); a!.say('disconnected');
+  assert.ok(a!.destroyed, 'never let in: nothing to keep');
+  t.mock.timers.tick(3000);
+  const b = made[1]!;
+  b.say('open');
+  for (let i = 1; i <= 2; i++) {
+    b.say('error', i > 1 ? 'socket-closed' : 'network'); b.say('disconnected');
+    assert.equal(ups.at(-1), false);
+    t.mock.timers.tick(3000);
+    assert.equal(b.destroyed, false, 'a destroy closes the direct line too');
+    assert.equal(b.back, i);
+  }
+  b.say('open');
+  assert.equal(ups.at(-1), true);
+  assert.equal(made.length, 2);
+  place.close();
 });
