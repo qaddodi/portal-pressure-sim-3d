@@ -174,7 +174,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     dx: 'Consider Budd–Chiari in any acute or chronic liver disease. Imaging that shows the obstruction makes the diagnosis; biopsy is rarely needed.',
     cause: 'He has polycythemia vera, and that is not the end of the search. Causes are often several and some are hidden: test for thrombophilia, JAK2, PNH and antiphospholipid antibodies.',
     ladder: 'Four steps in order: anticoagulation, recanalization, TIPS, transplant, each added when the one before is not enough. In acute liver failure, transplant and a salvage TIPS come at once.',
-    anticoag: 'Start anticoagulation at diagnosis and continue it long term, even after a transplant. Here it lowers the pressure, but the ascites stays.',
+    anticoag: 'Start anticoagulation at diagnosis and continue it long term, even after a transplant. Here the pressure and the ascites stay as they were.',
     agent: 'Start with LMWH, then an oral agent. A DOAC is fine except in double- or triple-positive antiphospholipid syndrome, pregnancy, Child–Pugh C or a GFR <30 mL/min. '
       + 'In pregnancy she takes LMWH throughout.',
     stent: 'Look for a short stenosis. A stent in one hepatic vein can decompress the whole liver, and the ascites falls.',

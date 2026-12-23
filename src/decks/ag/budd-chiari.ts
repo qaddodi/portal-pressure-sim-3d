@@ -134,7 +134,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "What it is",
    "site": "post",
    "title": "How is it diagnosed?",
-   "line": "Consider BCS in any acute, acute-on-chronic or chronic liver disease. Imaging that shows the obstructed vein or collaterals makes the diagnosis without biopsy. An enlarged [caudate lobe](caudate) supports it.",
+   "line": "Imaging of the obstructed hepatic veins makes the diagnosis, and an enlarged [caudate lobe](caudate) supports it. A biopsy is needed only when no large vein is obstructed on imaging.",
    "notes": "Source: Baveno VIII 8.24 to 8.27. The presentation is highly variable. Collaterals count as evidence only when no hepatic vein is patent. A biopsy is reserved for suspected small hepatic vein disease when imaging finds no large vein obstruction. On Doppler the hepatic vein flow is absent or reversed. The caudate lobe drains straight into the IVC through its own short veins, so it is spared and hypertrophies, but its enlargement is not itself diagnostic. This is a clinical imaging sign, not a Baveno VIII statement.",
    "ask": [
     "When is a liver biopsy needed in suspected Budd–Chiari syndrome?",
@@ -160,7 +160,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "site": "post",
    "title": "What made his veins clot?",
    "question": "He has polycythemia vera. Is the search for a cause finished?",
-   "line": "One cause or several, some occult. Test for thrombophilia, antiphospholipid antibodies, JAK2 V617F (then CALR, marrow) and paroxysmal nocturnal hemoglobinuria; ask about hormones.",
+   "line": "He has polycythemia vera, but a second cause may be present, so the search continues. Test for thrombophilia, antiphospholipid antibodies and paroxysmal nocturnal hemoglobinuria.",
    "ask": [
     "A man with polycythemia vera has Budd–Chiari syndrome. Is the search for a cause finished?",
     "No. Adults without cirrhosis often have one or more causes, which may be occult, so the work-up is systematic and thorough (Baveno VIII 8.3)."
@@ -200,7 +200,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Stepwise management",
    "site": "post",
    "title": "In what order is it treated?",
-   "line": "Baveno VIII sets four steps in order: anticoagulation, recanalization, TIPS and liver transplant. Each is added only when the previous step is insufficient.",
+   "line": "Anticoagulation is started first. Recanalization, TIPS and liver transplant follow in that order, each when the step before it is insufficient.",
    "notes": "Source: Baveno VIII 8.31, 8.33, 8.34, 8.37. The next question is whether hepatic venous outflow can be restored directly. A short focal stenosis may be amenable to percutaneous recanalization, by interventional radiology with or without a stent, and such stenoses are sought and treated. Diffuse occlusion raises a different question: can the liver be decompressed with a shunt? When medical management alone is insufficient and recanalization is not an option or has failed, TIPS is the next step. Baveno VIII makes a strong recommendation that a patient who presents with acute liver failure is considered for urgent liver transplant, with a salvage TIPS placed if possible, regardless of listing; transplant is then the last step, reached at once. The model does not simulate liver failure. The next slides take the steps one at a time in the same patient.",
    "ask": [
     "In what order are the treatments for Budd–Chiari syndrome added, and what is done in acute liver failure?",
@@ -245,7 +245,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Stepwise management",
    "site": "post",
    "title": "Anticoagulation first",
-   "line": "Start anticoagulation as soon as the diagnosis is made. In the model it lowers portal pressure to {pv}, but {asc} of ascites remains.",
+   "line": "Anticoagulation is continued long term, to keep the thrombus from extending. It does not reopen the occluded hepatic veins, so the portal pressure and the ascites do not fall.",
    "notes": "Source: Baveno VIII 8.32, 8.10. Therapeutic anticoagulation is continued long term, including after a liver transplant. It should not be postponed to wait for endoscopic prophylaxis of variceal bleeding. In this patient anticoagulation prevents thrombus extension but does not recanalize the three occluded veins, which is why the next step is angioplasty and stenting.",
    "ask": [
     "How long is anticoagulation continued in Budd–Chiari syndrome?",
@@ -342,7 +342,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Stepwise management",
    "site": "post",
    "title": "Is there a short stenosis to open?",
-   "line": "A short stenosis amenable to angioplasty is sought. A right hepatic vein stent lowers portal pressure to {pv} and ascites to {asc}.",
+   "line": "A short stenosis of a [hepatic vein](hv) can be opened with a stent. The liver then drains through that vein, so the portal pressure falls to {pv}.",
    "notes": "Source: Baveno VIII 8.33, 8.31. A short stenosis of a hepatic vein or the IVC is treated by angioplasty, usually with stenting, and anticoagulation is continued. One patent hepatic vein can drain the whole liver, as in this patient, although in most patients the recovery is slower. In cross-section, two months on, the right hepatic vein is open through the stent.",
    "ask": [
     "After the diagnosis, what do you look for before a TIPS?",
@@ -406,7 +406,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Stepwise management",
    "site": "post",
    "title": "No hepatic vein can be opened: what now?",
-   "line": "Baveno VIII's third step is a TIPS (8.34). With no usable hepatic vein, the shunt runs from the IVC through the [caudate lobe](caudateLobe), a DIPS, and the portal pressure falls to {pv}.",
+   "line": "No hepatic vein can be used for a TIPS, so the shunt runs from the IVC through the [caudate lobe](caudateLobe) (a DIPS). The portal pressure falls to {pv}.",
    "notes": "Source: Baveno VIII 8.34. When medical management is not enough and recanalization is not an option or has failed, TIPS is the recommended next step. A standard TIPS runs from a hepatic vein to the portal vein; DIPS stands for direct intrahepatic portosystemic shunt, and Baveno VIII names TIPS and not this variant. The portal vein becomes the hepatic outflow tract and the ascites resolves. In the model a TIPS changes nothing here. Like any portosystemic shunt it diverts portal flow from the liver, so patients are monitored for hepatic encephalopathy.",
    "ask": [
     "Why can a standard TIPS not be placed when all three hepatic veins are occluded?",
@@ -446,7 +446,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Response and risks",
    "site": "post",
    "title": "How do you know he is improving?",
-   "line": "Improvement means slower ascites reaccumulation and falling bilirubin, creatinine and INR. After the DIPS, ascites is {asc}; the model has no laboratory values.",
+   "line": "He is improving if the ascites reaccumulates more slowly and the bilirubin, creatinine and INR fall. After the DIPS, his ascites is {asc}.",
    "notes": "Source: Baveno VIII 8.35, 8.36. The INR counts when it is elevated, a rising factor V replaces it in patients on vitamin K antagonists, and the markers are evaluated periodically, for example {fact:interval.every-2-weeks} (a strong recommendation). The available prognostic scores should not decide an individual patient's management on their own and are for research.",
    "ask": [
     "Name the signs that show a patient with Budd–Chiari syndrome is improving.",
@@ -531,7 +531,7 @@ const BUDD_CHIARI_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "What each step of management does",
    "line": "Anticoagulation comes first, and stenting treats a short stenosis. A TIPS or DIPS decompresses the liver when no vein can be recanalized, and transplant follows treatment failure.",
-   "notes": "In this patient anticoagulation prevents thrombus extension and lowers the pressure slightly. A stent in one hepatic vein can decompress the whole liver. Acute liver failure is the other indication for liver transplant. Response is assessed on ascites, bilirubin, creatinine and INR, and chronic disease needs HCC surveillance {fact:surveillance.every-6-months}.",
+   "notes": "In this patient anticoagulation prevents thrombus extension but does not lower the pressure. A stent in one hepatic vein can decompress the whole liver. Acute liver failure is the other indication for liver transplant. Response is assessed on ascites, bilirubin, creatinine and INR, and chronic disease needs HCC surveillance {fact:surveillance.every-6-months}.",
    "ask": [
     "Which step decompresses the liver when no hepatic vein can be recanalized?",
     "A portosystemic shunt: TIPS if a hepatic vein can be catheterized, or a DIPS from the IVC if not."

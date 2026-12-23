@@ -110,8 +110,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ],
   // Budd–Chiari
   ['; the model does not simulate the cause', ''],
-  ['In the model it lowers portal pressure', 'It lowers the portal pressure'],
-  ['; the model has no laboratory values', ''],
   // Carvedilol
   [' (model values)', ''],
   // Treating the cause
