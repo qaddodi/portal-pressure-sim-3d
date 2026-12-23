@@ -106,5 +106,10 @@
  "treatment/talk | checks[1][0] | 18 mmHg": "asked",
  "treatment/talk | checks[1][0] | 17.5 mmHg": "asked",
  "recompensation/talk | checks[3][0] | 18 mmHg": "asked",
- "recompensation/talk | checks[3][0] | 12 mmHg": "asked"
+ "recompensation/talk | checks[3][0] | 12 mmHg": "asked",
+ "spleen/platelets | interact.prompt | 70K": "other",
+ "spleen/platelets | ask[0] | 70K": "other",
+ "spleen/stiffness | ask[0] | 46 kPa": "other",
+ "spleen/artery | vignette | 1.6 cm": "setting",
+ "spleen/talk | checks[1][1] | 139 cm": "trial"
 }
