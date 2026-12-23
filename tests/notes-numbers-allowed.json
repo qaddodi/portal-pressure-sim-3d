@@ -39,5 +39,13 @@
  "day/summary | 19.0 mmHg": "trial",
  "day/summary | 12.9 mmHg": "trial",
  "history/groszmann | 15.7 mmHg": "trial",
- "gastric-varices/relation | 9.2 mm": "curve"
+ "gastric-varices/relation | 9.2 mm": "curve",
+ "spleen/stiffness | 16.1 kPa": "normal",
+ "spleen/stiffness | 10 mmHg": "guideline",
+ "spleen/procedure | 1,187": "trial",
+ "spleen/procedure | 3,006": "trial",
+ "spleen/splenectomy | 3.6 mmHg": "trial",
+ "spleen/splenectomy | 8.1 mmHg": "trial",
+ "spleen/splenectomy-pvt | 1,968": "trial",
+ "spleen/infection | 8,149": "trial"
 }

@@ -48,14 +48,14 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
       + 'quarters. Doppler measurement in 20 patients with liver disease gave a splenic venous flow of 708 mL/min. Both groups were small and the values varied'
       + ' widely. They show how large the splenic share can become, compared with about one fifth in health. ¶ The pressure gradient across the liver is the '
       + 'product of portal flow and resistance. A fall in splenic inflow should therefore lower portal pressure. This was tested in the same 20 patients by '
-      + 'inflating a balloon in the splenic artery while portal pressure was measured directly. Splenic venous flow fell from 708 to 241 mL/min, portal flow '
-      + 'from 993 to 807 mL/min, and portal pressure from 17.4 to 14.4 mmHg. The falls in portal flow and pressure were smaller than expected because '
-      + 'mesenteric venous flow rose from 475 to 630 mL/min. This compensation limits what any treatment of the spleen can do for portal pressure. ¶ '
-      + 'Investigators disagree about how much splenic flow contributes in ordinary patients. The 1985 study of 25 patients found no relation between total '
-      + 'splenic flow and the pressure gradient and concluded that the contribution was not significant. A later review and the balloon study support a '
-      + 'contribution. Both findings can be true. Patients differ in hepatic resistance and collateral flow, and this variation may hide the effect of splenic '
-      + 'flow in a comparison between patients. The effect appears when splenic flow alone is changed in the same patient. Source: Koh 2011, PMID 21776814; '
-      + 'Nishida 1987, PMID 3570155; Merkel 1985, PMID 4092413; Bolognesi 2002, PMID 11926560.',
+      + 'inflating a balloon in the splenic artery while portal pressure was measured directly. With the balloon inflated, splenic venous flow fell to 241 '
+      + 'mL/min, portal flow fell from 993 to 807 mL/min, and portal pressure from 17.4 to 14.4 mmHg. Both falls were smaller than expected, because mesenteric'
+      + ' venous flow rose from 475 to 630 mL/min. This compensation limits what any treatment of the spleen can do for portal pressure. ¶ Investigators '
+      + 'disagree about how much splenic flow contributes in ordinary patients. The 1985 study of 25 patients found no relation between total splenic flow and '
+      + 'the pressure gradient and concluded that the contribution was not significant. A later review and the balloon study support a contribution. Both '
+      + 'findings can be true. Patients differ in hepatic resistance and collateral flow, and this variation may hide the effect of splenic flow in a '
+      + 'comparison between patients. The effect appears when splenic flow alone is changed in the same patient. Source: Koh 2011, PMID 21776814; Nishida 1987,'
+      + ' PMID 3570155; Merkel 1985, PMID 4092413; Bolognesi 2002, PMID 11926560.',
   },
   platelets: {
     title: 'Platelet count and portal pressure',
@@ -146,76 +146,78 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
     title: 'Partial splenic embolization: the hemodynamic effect',
     line: 'Partial splenic embolization infarcts part of the spleen and reduces splenic inflow. In 68 patients the HVPG fell at once from 12.2 to 9.4 mmHg, and '
       + 'more than half had a fall of at least 20%.',
-    notes: 'In partial splenic embolization a catheter is passed into the splenic artery and particles are injected until part of the spleen has lost its blood '
-      + 'supply and infarcts. The rest continues to filter blood, which preserves some protection against infection. ¶ Portal pressure falls immediately. In 68'
-      + ' patients the HVPG fell by a mean of 22%. The volume of spleen left alive predicted a fall of 20% or more, with a cut-off of 139 cm³. In 18 patients '
-      + 'the wedged hepatic venous pressure fell by 10% and the HVPG by 17%. Both studies measured pressure at the time of the procedure, so they do not show '
-      + 'how long the fall lasts. ¶ Reports of portal flow conflict. Four-dimensional flow MRI after 16 procedures showed a fall in median portal flow from 751'
-      + ' to 442 mL/min and in splenic venous flow from 483 to 323 mL/min. Doppler ultrasound in 95 patients showed no significant change in portal flow volume'
-      + ' during the first week, although the portal vein narrowed and the velocity in it rose. The methods and timing differed. A compensating rise in '
-      + 'mesenteric flow, as in the balloon study, may conceal part of the effect, although mesenteric flow did not change in the MRI study. Source: Ishikawa '
-      + '2021, PMID 33629147; Liu 2020, PMID 33076704; Kato 2026, PMID 42089988; Helaly 2015, PMID 26547369; Nishida 1987, PMID 3570155.',
+    caveat: 'In this patient the HVPG falls only from {hvpg@procedure} to {hvpg}, less than the mean fall in the study.',
+    notes: 'A catheter is passed into the splenic artery, and particles are injected until the chosen share of the organ has lost its blood supply. The rest '
+      + 'continues to filter blood, which preserves some protection against infection. ¶ Portal pressure falls immediately. In 68 patients the HVPG fell by a '
+      + 'mean of 22%. The volume of spleen left alive predicted a fall of 20% or more, with a cut-off of 139 cm³. In 18 patients the wedged hepatic venous '
+      + 'pressure fell by 10% and the HVPG by 17%. Both studies measured pressure at the time of the procedure, so they do not show how long the fall lasts. ¶ '
+      + 'Reports of portal flow conflict. Four-dimensional flow MRI after 16 procedures showed a fall in median portal flow from 751 to 442 mL/min and in '
+      + 'splenic venous flow from 483 to 323 mL/min. Doppler ultrasound in 95 patients showed no significant change in portal flow volume during the first '
+      + 'week, although the portal vein narrowed and the velocity in it rose. The methods and timing differed. A compensating rise in mesenteric flow, as in '
+      + 'the balloon study, may conceal part of the effect, although mesenteric flow did not change in the MRI study. Source: Ishikawa 2021, PMID 33629147; Liu'
+      + ' 2020, PMID 33076704; Kato 2026, PMID 42089988; Helaly 2015, PMID 26547369; Nishida 1987, PMID 3570155.',
   },
   'pse-month': {
     title: 'Partial splenic embolization: the volume infarcted',
     line: 'A larger infarct gives a longer rise in the blood counts. One group advised a target of {fact:pse.target-50-to-70} of the spleen, and part of the '
       + 'early gain is usually lost.',
-    notes: 'A larger infarct gives a longer hematologic effect. Among 40 patients, hypersplenism returned in seven, and all seven had less than 50% of the spleen '
-      + 'embolized. In 62 patients followed for five years, counts stayed improved after infarction of more than 50%, but only for six months after a smaller '
-      + 'infarct. The authors advised a target of {fact:pse.target-50-to-70}. A 2026 series of 47 patients disagrees, reporting similar long-term benefit and '
-      + 'fewer complications below 50%. Part of the early gain is usually lost. In one series the count had risen by 185% at one month and by 95% at six '
-      + 'months. ¶ In this patient the platelet count rises from {plt@pse} to {plt} in the month after the embolization, and systemic treatment can be given. '
-      + 'Source: Amin 2009, PMID 19513783; Sangro 1993, PMID 8340060; Zhu 2009, PMID 19070555; Srivastava 2026, PMID 41689742; N\'Kontchou 2005, PMID 15674095.',
+    notes: 'Among 40 patients, hypersplenism returned in seven, and all seven had less than 50% of the spleen embolized. In 62 patients followed for five years, '
+      + 'counts stayed improved after infarction of more than 50%, but only for six months after a smaller infarct, and the advised target comes from this '
+      + 'study. A 2026 series of 47 patients disagrees, reporting similar long-term benefit and fewer complications below 50%. In one series the count had '
+      + 'risen by 185% at one month and by 95% at six months. ¶ In this patient the platelet count rises from {plt@pse} to {plt} in the month after the '
+      + 'embolization, and systemic treatment can be given. Source: Amin 2009, PMID 19513783; Sangro 1993, PMID 8340060; Zhu 2009, PMID 19070555; Srivastava '
+      + '2026, PMID 41689742; N\'Kontchou 2005, PMID 15674095.',
   },
   'pse-outcomes': {
     title: 'Bleeding and complications after embolization',
     line: 'Adding partial splenic embolization to endoscopic treatment lowered variceal rebleeding in randomized comparisons without lowering mortality. Severe '
       + 'complications increase with the volume infarcted and with Child–Pugh class C.',
     notes: 'Two randomized reports compared endoscopic and drug treatment with the same treatment plus embolization in patients with cirrhosis, variceal bleeding '
-      + 'and hypersplenism. Among 108 patients followed for two years, rebleeding occurred in 16% with embolization and 31% without it. Among 114 patients '
-      + 'followed for five years, rebleeding occurred in 19.3% and 40.4%, and mortality was comparable. Both reports carry the same trial registration number, '
-      + 'so they may share patients and should not be counted as two independent confirmations. Neither compared embolization with TIPS, and Baveno VIII does '
-      + 'not include embolization of the spleen among its recommendations for variceal bleeding in cirrhosis. ¶ As a rescue, partial splenic embolization was '
-      + 'followed by no rebleeding over six months in 25 patients who could not have a TIPS or in whom one had failed. This was an uncontrolled series, and '
-      + 'about half of the patients did not have cirrhosis. ¶ Pain and fever for several days, called the postembolization syndrome, are usual. In 17 patients '
-      + 'abdominal pain occurred in 82% and fever in 94%. Severe complications include splenic abscess, thrombosis of the splenic or portal vein, ascites and '
-      + 'liver failure. Among 32 patients, five had a severe complication. Two of them died of a splenic abscess, and in both more than 70% of the spleen had '
-      + 'necrosed. ¶ The risk rises with the size of the infarct. In the 62 patients followed for five years, severe complications occurred in 6 of 12 with an '
-      + 'infarct above 70%, in 3 of 34 with 50% to 70%, and in none below 50%. In another 70 patients, class C disease and an infarct of 540 mL or more each '
-      + 'predicted complications. The same percentage infarcts far more tissue in a very large spleen, so the volume should be calculated before the procedure '
-      + 'and not the percentage alone. Source: Sun 2021, PMID 33638769; Wei 2023, PMID 37486372; Pavel 2023, PMID 37226088; Sakai 2002, PMID 11855556; '
-      + 'N\'Kontchou 2005, PMID 15674095; Zhu 2009, PMID 19070555; Hayashi 2008, PMID 18412294.',
+      + 'and hypersplenism. Among 108 patients followed for two years, rebleeding occurred in 16% with embolization and 31% without it. The five-year report on'
+      + ' 114 patients gave 19.3% and 40.4%, with comparable mortality. Both reports carry the same trial registration number, so they may share patients and '
+      + 'should not be counted as two independent confirmations. Neither compared embolization with TIPS, and Baveno VIII does not include embolization of the '
+      + 'spleen among its recommendations for variceal bleeding in cirrhosis. ¶ As a rescue, partial splenic embolization was followed by no rebleeding over '
+      + 'six months in 25 patients who could not have a TIPS or in whom one had failed. This was an uncontrolled series, and about half of the patients did not'
+      + ' have cirrhosis. ¶ Pain and fever for several days, called the postembolization syndrome, are usual. In 17 patients abdominal pain occurred in 82% and'
+      + ' fever in 94%. Severe complications include splenic abscess, thrombosis of the splenic or portal vein, ascites and liver failure. In one series five '
+      + 'of 32 patients had one. Two of them died of a splenic abscess, and in both more than 70% of the spleen had necrosed. ¶ The risk rises with the size of'
+      + ' the infarct. In the 62 patients followed for five years, severe complications occurred in 6 of 12 with an infarct above 70%, in 3 of 34 with 50% to '
+      + '70%, and in none below 50%. In another 70 patients, class C disease and an infarct of 540 mL or more each predicted complications. The same percentage'
+      + ' infarcts far more tissue in a very large spleen, so the volume should be calculated before the procedure and not the percentage alone. Source: Sun '
+      + '2021, PMID 33638769; Wei 2023, PMID 37486372; Pavel 2023, PMID 37226088; Sakai 2002, PMID 11855556; N\'Kontchou 2005, PMID 15674095; Zhu 2009, PMID '
+      + '19070555; Hayashi 2008, PMID 18412294.',
   },
   splenectomy: {
     title: 'Splenectomy and portal pressure',
     line: 'Splenectomy lowered the HVPG by about one quarter in small series, although the effect varies. It raises the platelet count more than embolization '
       + 'does and causes more complications.',
+    caveat: 'In this patient the HVPG is {hvpg} after splenectomy, a smaller fall than in the series.',
     notes: 'In 59 patients with cirrhosis measured 7 to 10 days after laparoscopic splenectomy, portal flow fell. The HVPG fell by 25% in the 18 patients in whom '
       + 'it was measured, and portal vascular resistance fell by 21%. The plasma concentration of endothelin-1, a vasoconstrictor, fell as well, which may '
       + 'explain the lower resistance. The effect varies. In 57 patients measured again after splenectomy with devascularization of the stomach and esophagus, '
       + 'the mean fall was 3.6 mmHg with a standard deviation of 8.1 mmHg, and the HVPG did not fall in 19 of them. ¶ In one randomized trial of 40 patients, '
-      + 'portal vein thrombosis occurred in one after embolization and three after splenectomy. Across 23 studies, splenectomy raised the platelet count more '
-      + 'and embolization caused fewer complications (odds ratio 0.53). For a patient whose only need is a platelet count that permits treatment, embolization '
-      + 'is the smaller intervention. Source: Kawanaka 2014, Br J Surg, PMID 25200126; Zhang 2024, PMID 39427122; Amin 2009, PMID 19513783; Huang 2022, PMID '
+      + 'portal vein thrombosis occurred in one after embolization and three after splenectomy. A meta-analysis of 23 studies supports both statements, with an'
+      + ' odds ratio of 0.53 for complications after embolization. For a patient whose only need is a platelet count that permits treatment, embolization is '
+      + 'the smaller intervention. Source: Kawanaka 2014, Br J Surg, PMID 25200126; Zhang 2024, PMID 39427122; Amin 2009, PMID 19513783; Huang 2022, PMID '
       + '34106805.',
   },
   'splenectomy-pvt': {
     title: 'Portal vein thrombosis after splenectomy',
     line: 'Portal vein thrombosis follows splenectomy in many patients with cirrhosis, more than a third in one untreated group, and anticoagulation reduces it.',
     notes: 'Splenectomy favors thrombosis. Portal flow is lower, blood is nearly static in the stump of the splenic vein, and antithrombin activity falls after '
-      + 'surgery. In 25 patients with cirrhosis given no prophylaxis, 36% had portal vein thrombosis by day 7. When the splenic vein measured 15 mm or more, 8 '
-      + 'of 11 patients developed thrombosis despite prophylaxis, although it cleared within three months. ¶ Anticoagulation reduces the risk without '
-      + 'abolishing it. In a randomized trial of 80 patients, 38.5% of those given warfarin and 12.8% of those given aspirin remained free of thrombosis at one'
-      + ' year. A network analysis of 19 studies with 1,968 patients ranked rivaroxaban with an antiplatelet drug highest, without more bleeding. Apixaban for '
-      + 'six months was followed by thrombosis in 7.8%, against 36.8% in earlier patients given aspirin, a nonrandomized comparison. One meta-analysis found no'
-      + ' gain beyond three months of treatment and another favored six. Most of these studies come from China and Japan, and neither Baveno VIII nor AASLD '
-      + '(2024) gives a regimen. Source: Kawanaka 2010, PMID 19864937; Kawanaka 2014, J Am Coll Surg, PMID 25256370; Bai 2019, PMID 30851458; Cao 2025, PMID '
-      + '40961230; Chen 2026, PMID 42815197; Liao 2023, PMID 37582105.',
+      + 'surgery. Of 25 patients given no prophylaxis, 36% had a thrombus by day 7. When the splenic vein measured 15 mm or more, 8 of 11 patients developed '
+      + 'thrombosis despite prophylaxis, although it cleared within three months. ¶ Anticoagulation reduces the risk without abolishing it. In a randomized '
+      + 'trial of 80 patients, 38.5% of those given warfarin and 12.8% of those given aspirin remained free of thrombosis at one year. A network analysis of 19'
+      + ' studies with 1,968 patients ranked rivaroxaban with an antiplatelet drug highest, without more bleeding. Apixaban for six months was followed by '
+      + 'thrombosis in 7.8%, against 36.8% in earlier patients given aspirin, a nonrandomized comparison. One meta-analysis found no gain beyond three months '
+      + 'of treatment and another favored six. Most of these studies come from China and Japan, and neither Baveno VIII nor AASLD (2024) gives a regimen. '
+      + 'Source: Kawanaka 2010, PMID 19864937; Kawanaka 2014, J Am Coll Surg, PMID 25256370; Bai 2019, PMID 30851458; Cao 2025, PMID 40961230; Chen 2026, PMID '
+      + '42815197; Liao 2023, PMID 37582105.',
   },
   infection: {
     title: 'Infection after splenectomy and vaccination',
-    line: 'Removal of the spleen raises the risk of severe infection for more than ten years. Pneumococcal, meningococcal and Haemophilus influenzae type b '
-      + 'vaccines are given, the last preferably {fact:hib.before-14-days} before elective surgery.',
+    line: 'Removal of the spleen raises the risk of severe infection for more than ten years. Four vaccines against encapsulated bacteria are given, before '
+      + 'elective surgery when possible.',
     notes: 'The spleen removes bacteria from the blood and makes antibody against the polysaccharide capsules that protect some of them. After splenectomy '
       + 'encapsulated bacteria, most often Streptococcus pneumoniae, can therefore multiply in the blood quickly. In 8,149 US veterans who had undergone '
       + 'splenectomy, the rate of hospitalization for pneumonia, meningitis or septicemia was 1.9 to 3.4 times that of other veterans, and many of the risks '
@@ -250,6 +252,7 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
   graft: {
     title: 'The splenic artery in transplantation',
     line: 'A small liver graft can receive too much portal flow, and reducing splenic inflow lowers it.',
+    caveat: 'This illustration uses her own cirrhotic liver, not a graft.',
     notes: 'After transplantation the enlarged spleen of the recipient still drains into the portal vein. A partial graft, usually called small when it weighs '
       + '{fact:graft.small-lt-0p8-percent} of the recipient\'s body weight, must accept this whole inflow. Excess portal flow injures it and can produce '
       + 'small-for-size syndrome, with prolonged jaundice and ascites, in up to 20% of living donor transplants. In 154 recipients of living donor grafts, '
@@ -262,7 +265,7 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
       + ' 25604488.',
   },
   artery: {
-    title: 'Aneurysm of the splenic artery',
+    title: 'Splenic artery aneurysm',
     vignette: 'A 29-year-old woman with chronic portal vein thrombosis and a spleen of {spleen} plans a pregnancy. CT shows a 1.6 cm true aneurysm of the splenic '
       + 'artery near the hilum. She has no symptoms, and it is treated by endovascular embolization before she conceives.',
     line: 'A splenic artery aneurysm of any size is treated in transplant candidates and in women who may become pregnant.',
@@ -271,5 +274,12 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
       + 'and two of these patients died. EASL (2025) therefore recommends intervention at any size in transplant candidates and in women of childbearing '
       + 'potential, on low-level evidence. In other patients it recommends treatment when a true aneurysm is symptomatic, fast-growing or '
       + '{fact:aneurysm.gt-2-to-2p5-cm}, and it prefers the endovascular route. Source: EASL 2025; Phan 2022, PMID 35272877.',
+  },
+  summary: {
+    notes: 'The fall in HVPG after either procedure is modest in this patient and varies in the studies, because mesenteric flow rises when splenic inflow falls. '
+      + 'The platelet count responds to both procedures, and far more to splenectomy. Hypersplenism without a clinical consequence needs no treatment. When '
+      + 'treatment is needed for a procedure, a thrombopoietin receptor agonist is the smallest step and embolization the next. Splenectomy remains for '
+      + 'bleeding from isolated splenic vein thrombosis and for hepatosplenic schistosomiasis. Source: Nishida 1987, PMID 3570155; Ishikawa 2021, PMID '
+      + '33629147; Kawanaka 2014, PMID 25200126; Huang 2022, PMID 34106805.',
   },
 };

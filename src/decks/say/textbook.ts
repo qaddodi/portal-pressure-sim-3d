@@ -449,7 +449,7 @@ export function withoutFigureWords(t: string): string {
 export const US_SPELLING: readonly (readonly [RegExp, string])[] = [
   [/\boestrogen/g, 'estrogen'], [/\bOestrogen/g, 'Estrogen'],
   [/\baetiolog/g, 'etiolog'], [/\bAetiolog/g, 'Etiolog'], [/\boedema/g, 'edema'], [/\bOedema/g, 'Edema'],
-  [/\b([Hh])aem(o|a)/g, '$1em$2'], [/\banaemi/g, 'anemi'], [/\bischaemi/g, 'ischemi'], [/\boesophag/g, 'esophag'], [/\bdiarrhoea/g, 'diarrhea'],
+  [/\b([Hh])aem(o(?!philus)|a)/g, '$1em$2'], [/\banaemi/g, 'anemi'], [/\bischaemi/g, 'ischemi'], [/\boesophag/g, 'esophag'], [/\bdiarrhoea/g, 'diarrhea'],
   [/\btumour/g, 'tumor'], [/\bcolour/g, 'color'], [/\bcentre\b/g, 'center'], [/\bcaesarean/g, 'cesarean'], [/\bCaesarean/g, 'Cesarean'], [/\bpaediatric/g, 'pediatric'], [/\bfoetal/g, 'fetal'],
 ];
 

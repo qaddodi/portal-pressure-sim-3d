@@ -2114,7 +2114,7 @@ export const UI = {
   },
   {
    "id": "spleen",
-   "title": "The spleen in portal hypertension: stiffness, embolization and splenectomy",
+   "title": "The spleen: stiffness, embolization and splenectomy",
    "short": "The spleen in portal hypertension",
    "summary": "How portal hypertension enlarges and stiffens the spleen, what spleen stiffness shows, and what embolization and splenectomy do to pressure, platelets, thrombosis and infection.",
    "topic": "more",

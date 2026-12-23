@@ -11,7 +11,7 @@ const EARLIER = { plateletOutput: 0.65, fibrosis: { R: { pre: 6 }, L: { pre: 6 }
 const SPLEEN_DATA: CopiedDeck = {
   id: "spleen",
   level: "advanced",
-  title: "The spleen in portal hypertension: stiffness, embolization and splenectomy",
+  title: "The spleen: stiffness, embolization and splenectomy",
   short: "The spleen in portal hypertension",
   head: "The spleen",
   topic: "more",
@@ -359,7 +359,7 @@ const SPLEEN_DATA: CopiedDeck = {
         + "splenectomy. Major spontaneous bleeding is generally not seen until the platelet count is below 10K. Among 1,187 hospitalized patients with cirrhosis "
         + "who had 3,006 procedures, major bleeding followed 0.9%, and the platelet count did not predict it. In two randomized trials of 435 patients with "
         + "counts {fact:platelets.lt-50k}, avatrombopag allowed 66% to 69% of patients with counts {fact:platelets.lt-40k} to avoid platelet transfusion and "
-        + "rescue treatment for bleeding, against 23% to 35% with placebo; the proportions were 88% against 33% to 38% from 40K to 50K. Lusutrombopag gave 65% "
+        + "rescue treatment for bleeding, against 23% to 35% with placebo; the proportions were 88% against 33% to 38% from 40K to {fact:platelets.lt-50k}. Lusutrombopag gave 65% "
         + "against 29% in 215 patients. Portal vein thrombosis occurred in 1 of 274 patients taking avatrombopag and in 2 of 171 taking lusutrombopag, against "
         + "2 of 170 taking placebo. None of the original trials showed a difference in procedural bleeding, and guidelines differ for this reason: AASLD advises "
         + "against routine use, and EASL (2022) considers platelets or these drugs case by case when the count is {fact:platelets.lt-50k}, the risk is high and "
@@ -421,7 +421,6 @@ const SPLEEN_DATA: CopiedDeck = {
       terms: ["spleen"],
       glow: ["spleen"],
       calipers: ["spleen"],
-      tool: { kind: "flowtime", clock: "days", lines: ["pvFlow", "hvpg"], keepTiles: true, title: "Portal flow and HVPG over one month" },
       data: "tiles",
       tiles: ["plt", "spleen", "hvpg"],
       key: ["plt"],
