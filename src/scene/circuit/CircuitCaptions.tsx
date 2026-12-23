@@ -45,6 +45,8 @@ import { halfWidthOfVessel, halfWidthPx } from './cap-width.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
 import { resReading, resSig } from './res-model.ts';
 import { selectStructure } from '../../ui/action/selection.ts';
+import { keepReadings, type PlainHold } from '../labels/room-size.ts';
+import type { Vp } from '../labels/type.ts';
 import { SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
 import { boxKey } from '../labels/claim-store.ts';
@@ -70,6 +72,7 @@ export function CircuitCaptions() {
 
 /** The Circuit's part: the map's items, the readings written in place and the Liver's and Heart's links; the rest is the shared core (caption-layer.ts). */
 function circuitAdapter(core: CaptionCore) {
+    const hold: PlainHold = { key: null };
     const { root, measure, gate, ghosts, hand } = core;
     const els = new Map<string, El>();
     const tmp = { x: 0, y: 0 };
@@ -122,7 +125,7 @@ function circuitAdapter(core: CaptionCore) {
 
     /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
-      const { vp } = useUi.getState();
+      const { vp: screen, pos, deck } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const picked = usePick.getState().picked;
       const named = useLabels.getState().named;
@@ -163,6 +166,7 @@ function circuitAdapter(core: CaptionCore) {
       }
       const walls = blockers();
       const clear = (box: Box, own: string): boolean => within(box, room) && !walls.some((w) => hits(box, w)) && !owned.some((o) => o.id !== own && crosses(o.s[0], o.s[1], o.s[2], o.s[3], grow(box, o.w)));
+      const attempt = function* (vp: Viewport & Vp) {
       const built = buildCaptions({
         proj: (x, y) => { cel.mapPoint(x, y, tmp); return [tmp.x, tmp.y]; },
         upright, vp, measure,
@@ -191,12 +195,17 @@ function circuitAdapter(core: CaptionCore) {
       yield;
       const out = yield* solveSteps({ items: shown.map(withWas), view: view(), blockers: blockers(), lines, leaderLineCost: LEADER_LINE_COST,
         leads: calloutClaims.leads.map((l) => [l[0], l[1], l[2], l[3]]), stay: was.size ? STAY : 0 });
+      const reads = (id: string): boolean => { const k = built.meta.get(id)?.kind; return k === 'station' || k === 'res'; };
+      return { built, out, readings: out.placed.filter((p) => reads(p.id)).length, asked: shown.filter((it) => reads(it.id)).length };
+      };
+      const { got: { built, out }, vp } = yield* keepReadings(screen as Viewport & Vp, `${deck?.id}/${pos.stop}`, hold, attempt);
       const next = new Map(out.placed.map((p) => [p.id, p]));
       const byId = new Map(built.items.map((it) => [it.id, it]));
       const spots = new Map<string, Spot>();
       for (const [id, p] of next) { const it = byId.get(id); if (it) spots.set(id, { p, ax: it.ax, ay: it.ay }); }
       const write = () => {
         placed = next;
+        for (const [k, v] of Object.entries(typeVars(vp))) if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v);
         metas = built.meta;
         // what stands: write each element's words and size
         for (const [id, p] of placed) {

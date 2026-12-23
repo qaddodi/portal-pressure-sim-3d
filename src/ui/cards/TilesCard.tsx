@@ -187,7 +187,17 @@ export function useTileFit(row: RefObject<HTMLDivElement | null>, sig: string) {
       names.forEach((k) => { const r = room(k); if (r > 0 && k.scrollWidth > r + 0.5) k.classList.add('wrap'); });
       const bars = [...el.querySelectorAll<HTMLElement>('.pzt-bar')].map((bar) => ({ bar, ls: [...bar.querySelectorAll<HTMLElement>('.pzb-l')] }));
       bars.forEach(({ ls }) => ls.forEach((l) => l.classList.remove('lo', 'hi', 'off')));
-      const boxes = bars.map((b) => ({ B: b.bar.getBoundingClientRect(), rs: b.ls.map((l) => l.getBoundingClientRect()) }));
+      // lint-ok layout-read: one pass at a slide's change, as before; a second only where a cut-off would be lost
+      const measure = () => bars.map((b) => ({ B: b.bar.getBoundingClientRect(), rs: b.ls.map((l) => l.getBoundingClientRect()) }));
+      const lost = (bs: ReturnType<typeof measure>) => bs.reduce((n, { B, rs }) => n + (B.width ? fitLabels(B, rs).filter((f, i) => f.off && rs[i]!.width > 0).length : 0), 0);
+      // (on a lecture-room screen the row's cut-offs keep the laptop's size where a grown one would be left out: type.md)
+      el.classList.remove('pzb-plain');
+      let boxes = measure();
+      if (lost(boxes)) {
+        el.classList.add('pzb-plain');
+        const small = measure();
+        if (lost(small) < lost(boxes)) boxes = small; else el.classList.remove('pzb-plain');
+      }
       let anyShown = false, measured = true;
       bars.forEach(({ ls }, n) => {
         const { B, rs } = boxes[n]!;

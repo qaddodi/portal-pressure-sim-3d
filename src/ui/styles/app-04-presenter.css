@@ -129,7 +129,7 @@
    A laptop's or tablet's: about three quarters of the card's padding tall (--pz-cp), its words about half of that. A phone
    on its side: its full-height panel's top right, above the words' top gap. */
 .pz-shade, .pz-panel { --pz-tabf: calc(12px * var(--ts, 1)); --pz-tabh: calc(var(--pz-tabf) * 1.85); --pz-tab-bg: color-mix(in srgb, var(--text) 8%, transparent); }
-:is(.pz-shade.pz-card:not(.stack):not(.low), .pz:not(.stack):not(.low) .pz-panel) { --pz-tabh: calc(var(--pz-cp) * .72); --pz-tabf: max(12px, calc(var(--pz-tabh) * .56)); }
+:is(.pz-shade.pz-card:not(.stack):not(.low), .pz:not(.stack):not(.low) .pz-panel) { --pz-tabh: calc(var(--pz-cp) * .72); --pz-tabf: max(12px, calc(var(--pz-tabh) * .56 + var(--room) * .02)); }
 /* (A phone's deck tab is never wider than its card: 24 capitals at most (presenter.js deckTab) with the tab's padding are 18.5 times its size upright and 18.2 on its side.
    At a large text size it grows as far as that and stops, never under 12 px; at the standard size it is 12 px on every phone, as it was.) */
 .pz-shade.stack, .pz.stack .pz-panel { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((100vw - 32px) / 18.5))); }

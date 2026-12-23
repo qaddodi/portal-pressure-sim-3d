@@ -7,17 +7,25 @@ import { tokensOfLook } from '../../ui/charts/kit/theme-tokens.js';
 
 export const LS = LABEL_NAMES.LABEL_STYLE;
 export type Role = 'cap' | 'lab' | 'val';
-export interface Vp { w: number; h: number }
+export interface Vp { w: number; h: number; /** this figure keeps the laptop's size on a lecture-room screen: grown, a reading would be lost (room-size.ts) */ plain?: boolean }
 
 /** A run's role from its design size (the roleOf): readings are 'val', names 'lab', units and captions 'cap'. */
 export const roleOf = (size: number): Role => (size >= LS.ROLE_VAL_FROM ? 'val' : size >= LS.ROLE_LAB_FROM ? 'lab' : 'cap');
 /** How far the screen is from a phone (0) to a laptop (1), by its short side. */
 export const fluid = (vp: Vp): number => Math.min(1, Math.max(0, (Math.min(vp.w, vp.h) - LS.FLUID_FROM) / LS.FLUID_SPAN));
-/** A run's size on screen, px. */
-export const fontPx = (size: number, vp: Vp): number => { const [a, b] = LS.ROLES[roleOf(size)]; return a + (b - a) * fluid(vp); };
-
+/** How much larger every word on the figure stands on a lecture-room screen (landscape, taller than 900 points): 1.45 at 1080, then with the
+ *  height to where the slide's sentences stop (Mohammad, 23 Dec 2026; docs/approved/type.md). 1 on every phone, tablet held upright and laptop. */
+export function roomK(vp: Vp): number {
+  const R = LS.ROOM;
+  if (vp.plain || vp.w <= vp.h || vp.h <= R.from) return 1;
+  return vp.h < R.full ? 1 + ((R.k - 1) * (vp.h - R.from)) / (R.full - R.from) : (R.k * Math.min(vp.h, R.to)) / R.full;
+}
 /** A role's size at this screen, px. */
-export const rolePx = (role: keyof typeof LS.ROLES, vp: Vp): number => { const [a, b] = LS.ROLES[role]; return a + (b - a) * fluid(vp); };
+export const rolePx = (role: keyof typeof LS.ROLES, vp: Vp): number => { const [a, b] = LS.ROLES[role]; return (a + (b - a) * fluid(vp)) * roomK(vp); };
+/** A run's size on screen, px. */
+export const fontPx = (size: number, vp: Vp): number => rolePx(roleOf(size), vp);
+/** A gap between two runs of a line, px (label-size units). */
+export const gapPx = (gap: number, vp: Vp): number => gap * LS.LABEL_K * roomK(vp);
 
 export type RunKind = 'name' | 'val' | 'unit' | 'delta' | 'alert' | 'note' | 'rev' | 'organ';
 // (`k`: a screen's own enlargement of this run, the Lobule's readings, LOBULE_K; 1 when absent)
@@ -63,7 +71,7 @@ export function lineSize(runs: readonly Run[], vp: Vp, measure: Measure): { w: n
   let w = 0, hi = 0;
   runs.forEach((r, i) => {
     const px = fontPx(r.size, vp) * (r.k ?? 1);
-    w += measure(r.text, px, r.weight, r.track * px) + (i ? r.gap * LS.LABEL_K : 0);
+    w += measure(r.text, px, r.weight, r.track * px) + (i ? gapPx(r.gap, vp) : 0);
     hi = Math.max(hi, px);
   });
   return { w, h: hi * LS.LINE_H };
@@ -88,7 +96,7 @@ export const nameAbove = (lines: number, vp: Vp): number => Math.max(0, lines - 
 export const linesOf = (word: string): number => (word.match(/\n/g)?.length ?? 0) + 1;
 
 /** The halo's width round a letter, px (the stroke: at least 2, else 3 times the label size). */
-export const haloPx = (): number => Math.max(LS.HALO.min, LS.HALO.perK * LS.LABEL_K);
+export const haloPx = (vp?: Vp): number => Math.max(LS.HALO.min, LS.HALO.perK * LS.LABEL_K) * (vp ? roomK(vp) : 1);
 
 /** The weight of the name of the stent point the Doppler samples (class lb-gate): 600, the ladder's heaviest (docs/approved/type.md weights 400, 500, 600; it was once 750; 4 Dec review T-02). */
 export const GATE_WEIGHT = 600;
@@ -112,7 +120,7 @@ export function lobuleTypeVars(vp: Vp): Record<string, string> {
   const v = typeVars(vp), px = (n: number) => `${Math.round(n * 100) / 100}px`;
   for (const k of ['--lb-f-val', '--lb-f-unit']) v[k] = px(parseFloat(v[k]!) * LOBULE_K);
   v['--lb-w-name'] = String(LOBULE_NAME_WEIGHT); v['--zm-k'] = String(ZONE_NUM_K);
-  v['--lb-halo-w'] = px(haloPx() * LOBULE_HALO_K);
+  v['--lb-halo-w'] = px(haloPx(vp) * LOBULE_HALO_K);
   return v;
 }
 
@@ -123,12 +131,12 @@ export function typeVars(vp: Vp): Record<string, string> {
     '--lb-f-name': px(fontPx(LS.NAME.size, vp)), '--lb-w-name': String(LS.NAME.weight), '--lb-w-gate': String(GATE_WEIGHT),
     '--lb-f-val': px(fontPx(LS.VALUE.size, vp)), '--lb-w-val': String(LS.VALUE.weight),
     '--lb-f-rev': px(fontPx(LS.REVERSED.size, vp)), '--lb-w-rev': String(LS.REVERSED.weight),
-    '--lb-f-unit': px(fontPx(LS.UNIT.size, vp)), '--lb-w-unit': String(LS.UNIT.weight), '--lb-g-unit': px(LS.UNIT.gap * LS.LABEL_K),
-    '--lb-f-delta': px(fontPx(LS.DELTA.size, vp)), '--lb-w-delta': String(LS.DELTA.weight), '--lb-g-delta': px(LS.DELTA.gap * LS.LABEL_K),
+    '--lb-f-unit': px(fontPx(LS.UNIT.size, vp)), '--lb-w-unit': String(LS.UNIT.weight), '--lb-g-unit': px(gapPx(LS.UNIT.gap, vp)),
+    '--lb-f-delta': px(fontPx(LS.DELTA.size, vp)), '--lb-w-delta': String(LS.DELTA.weight), '--lb-g-delta': px(gapPx(LS.DELTA.gap, vp)),
     '--lb-f-organ': px(fontPx(LS.ORGAN.size, vp)), '--lb-w-organ': String(LS.ORGAN.weight), '--lb-track-organ': `${LS.ORGAN.track}em`,
-    '--lb-g-val': px(LS.NAME_TO_VALUE * LS.LABEL_K), '--lb-g-rev': px(LS.REVERSED.gap * LS.LABEL_K),
-    '--lb-halo-w': px(haloPx()),
-    '--lb-ring': px(LS.RING.r * 2 + LS.RING.stroke), '--lb-ring-w': px(LS.RING.stroke), '--lb-lead-w': px(LS.LEADER_WIDTH),
+    '--lb-g-val': px(gapPx(LS.NAME_TO_VALUE, vp)), '--lb-g-rev': px(gapPx(LS.REVERSED.gap, vp)),
+    '--lb-halo-w': px(haloPx(vp)),
+    '--lb-ring': px(LS.RING.r * 2 + LS.RING.stroke), '--lb-ring-w': px(LS.RING.stroke), '--lb-lead-w': px(LS.LEADER_WIDTH * roomK(vp)),
     '--lb-pad-x': px(LS.PAD.x), '--lb-pad-y': px(LS.PAD.y),
     '--co-w': px(RING_STROKE),
   };

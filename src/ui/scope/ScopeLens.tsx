@@ -257,7 +257,7 @@ export function ScopeLens() {
               <Suspense fallback={null}><ScopeView square={placed.r * 2} opt={OPT} slide /></Suspense>
             </div>
           </div>
-          {(() => { const cp = placeCaption(cap, placed.r, fontPx(LS.NAME.size, vp), haloPx()); return (
+          {(() => { const cp = placeCaption(cap, placed.r, fontPx(LS.NAME.size, vp), haloPx(vp)); return (
             <span className="pz-lens-cap lb-word" data-under={cp.inside ? undefined : ''} style={{ ...capType, left: placed.x, top: Math.round(placed.y + cp.top) }}>{cp.lines.join('\n')}</span>
           ); })()}   {/* (inside the inset's own foot, never under it: the caption sat past the lens where the teaching card covered it, Resuscitating an acute variceal bleed 8) */}
         </div>

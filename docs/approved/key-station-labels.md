@@ -43,3 +43,12 @@ Code: `labels/readings.ts` (`dropAt`, `heatAt`, `changeAt`, `fmtChange`, `Readin
 - Pressure drop: Circuit 2; Circulation 3; HVPG 6, 7, 9, 11; NCPH 2, 5; Same gradient 1, 2; Sites and causes 2 to 8.
 - Congestion: HVPG 12; Outflow 1 to 9; TIPS candidacy 8 to 10; Two lesions 4, 6, 7.
 - Change and Since (B-02): Landmark trials (PREDESCI arms, transfusion arms, early TIPS, covered stents), Cause treated (hepatitis C, year 1), Recompensation (sodium restriction and diuretics), Treatment (propranolol); free play under Change and Compare's Change view.
+
+## The First pass slides name the blood (23 Dec 2026)
+
+**Ruling (his words: "Lecture room: all 4 except the bar under lining the arrows"):** on a slide in the First pass lens the figure says Raw, Clear, Hepatic artery and Systemic on its vessels, because raw and arterial blood look alike to a color-blind reader and from the back row.
+
+- One name a place: the superior mesenteric vein, the varices' feeder and the paraumbilical vein when open, a hepatic vein, the hepatic artery, the lower cava. The place gives way to the next vessel of its row where the slide names that vessel itself.
+- The words are the lens's own: every stream that is a quarter or more of that vessel's blood, side by side as it is drawn ("Clear, arterial" in a hepatic vein in cirrhosis, "Arterial" or "Raw" behind an open TIPS). Only the artery itself is called Hepatic artery. The gut's vein, the collaterals and the cava are named only while they carry one stream.
+- They carry no number, are never dimmed, and stand only where there is room.
+- Code: src/scene/labels/streams.ts. Test: tests/labels-routes.test.ts.

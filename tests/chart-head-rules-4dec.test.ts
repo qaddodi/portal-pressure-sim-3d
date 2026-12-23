@@ -1,11 +1,14 @@
 // The Chart's header and the chart words, by the approved rules (4 Dec UI review, verified/06-charts-instruments.md and 03-colour.md):
 // I-09 no unit after the dash, I-10 Beats | Mean is the one raised control (Seg), I-15 a slide card's chart words take the screen's data size on a Mac or an iPad,
 // I-06 the splenic vein and SMV colours come from the one origin table in every look, C-03 the WHVP line wears the WHVP's colour on the talk chart.
+import { SlideSize, wordsLost } from '../src/ui/charts/slide-size.ts';
+import type { Frame, Shape } from '../src/ui/charts/scene.ts';
+import type { ChartCtx } from '../src/ui/charts/Chart.tsx';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { heroOf, NOT_SHOWN } from '../src/ui/bigtime/hero.ts';
-import { chartType, slideType, SLIDE_SM_CAP } from '../src/ui/charts/type.ts';
+import { chartType, slideType, SLIDE_SM_CAP, slideSmCap } from '../src/ui/charts/type.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
@@ -40,9 +43,10 @@ test('Beats | Mean is the one raised control, Seg, with no corner or fill of its
 test('a slide card\'s chart words: the screen\'s data size on a Mac or an iPad up to the cap, never under the class size; a phone unchanged (I-15)', () => {
   for (const [w, h, d] of [[1440, 900, 'desktop'], [1280, 800, 'desktop'], [1728, 1117, 'desktop'], [834, 1112, 'tablet-portrait'], [1194, 834, 'desktop']] as const) {
     const t = slideType(w, h, d), base = chartType(d);
-    assert.ok(t.sm >= base.sm && t.sm <= Math.max(base.sm, SLIDE_SM_CAP), `${w}x${h}: ${t.sm}`);
-    assert.equal(t.sm, Math.max(base.sm, Math.min(SLIDE_SM_CAP, Math.round(typeFor(w, h).data * 10) / 10)));
+    assert.ok(t.sm >= base.sm && t.sm <= Math.max(base.sm, slideSmCap(w, h)), `${w}x${h}: ${t.sm}`);
+    assert.equal(t.sm, Math.max(base.sm, Math.min(slideSmCap(w, h), Math.round(typeFor(w, h).data * 10) / 10)));
   }
+  assert.equal(slideSmCap(1440, 900), SLIDE_SM_CAP); assert.equal(slideSmCap(1032, 1376), SLIDE_SM_CAP); assert.equal(slideSmCap(1920, 1080), SLIDE_SM_CAP + 3, 'a lecture room (23 Dec)');
   assert.ok(slideType(1440, 900, 'desktop').sm > chartType('desktop').sm, 'a Mac\'s ticks grow toward its 18 px data');
   for (const [w, h, d] of [[402, 874, 'phone-portrait'], [440, 956, 'phone-portrait'], [874, 402, 'phone-landscape']] as const) assert.deepEqual(slideType(w, h, d), chartType(d), `${w}x${h}`);
 });
@@ -65,4 +69,22 @@ test('the talk chart: the WHVP line wears the WHVP\'s colour, the HVPG band and 
   assert.equal(HVPG_C, RC.hvpg);
   assert.equal(LINES.find(([k]) => k === 'whvp')![2], RC.whvp);
   assert.equal(LINES.find(([k]) => k === 'pv')![2], RC.pv);
+});
+
+test('a slide\'s chart keeps the laptop\'s words on a lecture-room screen where the larger ones would leave a word or a value out, and keeps them while its numbers move (Mohammad, 23 Dec)', () => {
+  const small = { sm: 16, val: 27, name: 20 }, large = { sm: 19, val: 32, name: 24 };
+  const text = (s: string, weight = 400): Shape => ({ k: 'text', x: 0, y: 0, s, size: 12, weight, color: [0, 0, 0, 1] });
+  const frame = (...shapes: Shape[]): Frame => ({ w: 100, h: 100, label: '', shapes });
+  assert.equal(wordsLost(frame(text('PPG 10 mmHg'), text('5'), text('8 mm')), frame(text('PPG'), text('10 mmHg'), text('8 mm'))), 0, 'wrapped otherwise, and a tick fewer: nothing lost');
+  assert.equal(wordsLost(frame(text('8 mm'), text('10 mm')), frame(text('8 mm'))), 1);
+  assert.equal(wordsLost(frame(text('17.5', 600)), frame()), 1, 'a bold number is a reading');
+  const ctx = { w: 100, type: large } as unknown as ChartCtx, drawn: number[] = [];
+  let tight = false;
+  const build = (c: ChartCtx): Frame => { drawn.push(c.type.sm); return frame(text('Healthy'), ...(tight && c.type.sm > 16 ? [] : [text('8 mm')])); };
+  const s = new SlideSize();
+  s.build(build, ctx, small, 'a'); assert.equal(s.now!.sm, 19); assert.equal(drawn.at(-1), 19, 'the size drawn is built last');
+  tight = true; s.build(build, ctx, small, 'a'); assert.equal(s.now!.sm, 16); assert.equal(drawn.at(-1), 16);
+  tight = false; s.build(build, ctx, small, 'a'); assert.equal(s.now!.sm, 16, 'it stays');
+  s.build(build, ctx, small, 'b'); assert.equal(s.now!.sm, 19, 'another box is judged again');
+  drawn.length = 0; s.build(build, { ...ctx, type: small }, small, 'b'); assert.deepEqual(drawn, [16], 'a laptop builds once');
 });

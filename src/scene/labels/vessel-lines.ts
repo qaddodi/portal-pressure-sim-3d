@@ -2,8 +2,8 @@
 // ("names clear the tube edge", docs/HUMANIZED-DESIGN.md section 6). One reading of the scene's courses,
 // for the label solver and for the figure's cards. Pure but for the projection it is given.
 import { Vector3 } from 'three';
-import { figureCourses, figureCoursesSteps } from './stations.ts';
-import type { NetVessel } from '../vessels/network.ts';
+import { figureCourses, figureCoursesSteps, type Station } from './stations.ts';
+import { MAPPED, type NetVessel } from '../vessels/network.ts';
 
 export type ScreenLine = [number, number, number, number];
 
@@ -58,4 +58,14 @@ export function vesselBands(project: (p: Vector3, out: { x: number; y: number })
     }
   }
   return bands;
+}
+
+const VESSEL_RADIUS = new Map(MAPPED.map((v) => [v.id, v.radius]));
+/** A station's vessel's half width on the canvas at its middle: its drawn radius times the pixels one scene unit covers there. */
+export function vesselHalfWidthPx(s: Station, project: (p: Vector3, out: { x: number; y: number }) => { x: number; y: number }, a: Vector3, b: Vector3): number {
+  if (!s.vessel) return 3;
+  s.at(s.u0, a); b.copy(a); b.x += 0.1;
+  const p = project(a, { x: 0, y: 0 }), q = project(b, { x: 0, y: 0 });
+  const perUnit = Math.hypot(q.x - p.x, q.y - p.y) / 0.1;
+  return Math.max(2, (VESSEL_RADIUS.get(s.vessel) ?? 0.06) * perUnit);
 }

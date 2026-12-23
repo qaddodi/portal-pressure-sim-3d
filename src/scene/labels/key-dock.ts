@@ -63,6 +63,14 @@ const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => KEY_PAD[keyFormOf(vp)];
 /** The key's side padding, both sides together, px. */
 export const keyPadX = (vp: Pick<Viewport, 'w' | 'h'>): number => padOf(vp).l + padOf(vp).r;
 
+/** The one-line key's bar, em: 12, and 9 on an iPad on its side, where Congestion's long unit leaves no more beside the data card. */
+export const ruledW = (vp: Pick<Viewport, 'w'>): number => (vp.w < K.RULED.fullFrom ? K.RULED.wShort : K.RULED.w);
+/** What the first and last numbers of the one-line key's bar reach past its ends, em: each number is centred on its place (labels.css `.lb-ruled`). */
+export function ruledEnds(m: Pick<KeyWords, 'scale'>): [number, number] {
+  const n = m.scale?.nums ?? [], over = (t: string | undefined) => (t ? (keyW(t, 100) / 200) * K.RULED.num : 0);
+  return [over(n[0]?.text), over(n.at(-1)?.text)];
+}
+
 /** The custom properties the key element carries (its type, padding and scale sizes). */
 export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<string, string> {
   const p = padOf(vp), em = (n: number) => `${n}em`;
@@ -70,6 +78,7 @@ export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<strin
     '--lb-key-fs': `${Math.round(keyFontPx(vp, gradient) * 100) / 100}px`, '--lb-key-line': String(K.TYPE.line), '--lb-key-weight': String(K.TYPE.weight),
     '--lb-key-gap': em(K.TYPE.gap), '--lb-key-pad': `${em(p.t)} ${p.r}px ${em(p.b)} ${p.l}px`,
     '--lb-key-bar-w': em(gradient ? K.GRAD.barW : K.BAR.w), '--lb-key-bar-h': em(gradient ? K.GRAD.barH : K.BAR.h),
+    '--lb-key-ruled-w': em(ruledW(vp)), '--lb-key-num': em(K.RULED.num),
     '--lb-key-sw-w': em(K.SWATCH.w), '--lb-key-sw-h': em(K.SWATCH.h), '--lb-key-sw-r': em(K.SWATCH.radius),
     // (the widest it stands beside a pill in the words card, from its first frame: its size never waits on its place; `more`, a recording's Stop, narrows it)
     '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyWidthLimit(vp, more)),
@@ -310,7 +319,8 @@ export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): 
   // (a scale's row: its words and gaps, and its bar at full length, K.GRAD.barW: two halves of half that around a middle word)
   const row = m.scale ? scaleMinW(m, px) - 2 * px + em(K.GRAD.barW) : sw.reduce((a, b) => a + b, 0);
   if (keyFormOf(vp) === 'line') {
-    return { w: Math.ceil(head + (head > 0 ? em(K.TYPE.gap) : 0) + row + pad), h: Math.ceil(px * K.TYPE.line + 2) };
+    const [a, b] = ruledEnds(m), long = m.scale ? em(a + ruledW(vp) + b) : row;
+    return { w: Math.ceil(head + (head > 0 ? em(K.TYPE.gap) : 0) + long + pad), h: Math.ceil(px * K.TYPE.line + 2) };
   }
   const room = keyWidthLimit(vp, more);
   const lines = room == null ? (head > 0 ? 2 : 1) : keyLines(m, vp, named, room);

@@ -24,7 +24,8 @@ html, body { height: 100%; }
      the card drops to 8 px above the screen's edge instead, its bottom corners concentric with the screen's (iOS gives pages no corner radius: 55 px is the iPhone 14 Pro to 16 size). */
   --pz-sb: var(--safe-b); --pz-card-br: 18px; }
 /* The presenter sizes its type by the screen height; an upright tablet is tall and narrow, so there it follows the width (as tall as a landscape screen of that width), or the words outgrow their column. A phone (< 700 px) keeps its own stack layout. */
-:root { --pzh: 1vh; }
+/* --room: 0 to 180 px, how far a landscape screen stands past 900 points tall: a slide card's small words grow by a share of it (Mohammad, 23 Dec 2026; docs/approved/type.md). */
+:root { --pzh: 1vh; --room: clamp(0px, min(100vh - 900px, (100vw - 100vh) * 999), 180px); }
 @media (orientation: portrait) and (min-width: 700px) { :root { --pzh: min(1vh, .75vw); } }
 html { overflow: hidden; overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }   /* (iOS never re-sizes text on its own) */
 body {

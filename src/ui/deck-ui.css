@@ -345,7 +345,7 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 /* The noun above a row of choices (Mohammad, 11 Dec 2026, B3 pick A; docs/approved/choice-noun.md): a noun and its row are one group in the card's column (the column's gap stays between groups, 6 px
    inside this one): the noun in the caption role, the quiet ink, centred over the row as the row is centred, plain words (no box, no tag, no underline). The row keeps its own fit and zoom rules. */
 .pz-text > .pz-abg { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; }
-.pz-abg > .pz-ab-k { margin: 0; max-width: 100%; text-align: center; font: 500 var(--t-cap) / 1.2 var(--font-ui); color: var(--text-3); }
+.pz-abg > .pz-ab-k { margin: 0; max-width: 100%; text-align: center; font: 500 calc(var(--t-cap) + var(--room) * .022) / 1.2 var(--font-ui); color: var(--text-3); }
 /* The responder rule on a ruler (mock 53, owner 21 Dec 2026): numbers above, the scale below; the mark and its label glide with a transform, nothing else moves. */
 .pz-text > .pz-rl { align-self: stretch; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; font-family: var(--font-ui); }
 .pz-rl-nums { display: grid; grid-template-columns: auto auto auto 1fr; align-items: end; column-gap: var(--sp-3); }
@@ -423,7 +423,7 @@ body[data-card-zoom] .pz-lens-cone g { opacity: 0; transition-timing-function: v
 .pz-lens.on .pz-lens-disc { transform: none; clip-path: circle(100% at 50% 50%); }
 
 /* The colour key as the first row of a data card (CardKey.tsx): plain words and short colour lines in the card's own ink, no pill, no glass; it is the card's content, so it comes and goes with the card. 12 px floor. */
-.pz-ckey { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .75em; margin: 2px 0 8px; font: 400 var(--t-cap)/1.3 var(--font-ui); color: var(--text-2); }
+.pz-ckey { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .75em; margin: 2px 0 8px; font: 400 calc(var(--t-cap) + var(--room) * .022)/1.3 var(--font-ui); color: var(--text-2); }
 .pz-ckey b { font-weight: 600; color: var(--text); }
 .pz-ckey-items { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .8em; }
 .pz-ckey-k { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }

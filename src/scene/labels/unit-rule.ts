@@ -3,7 +3,7 @@
 // made one label bare while its neighbours kept "mmHg". A figure's reading labels now all say the unit or none does:
 // where the first solve left any of them bare, the whole figure is solved again with the bare forms only (the lens key
 // says the unit once). Pure data: node judges it.
-import type { Item, Placement, Form } from './solver.ts';
+import { solveSteps, type Item, type Placement, type Form, type SolveInput, type Solved } from './solver.ts';
 
 
 /** How many of the reading labels placed stand bare and how many say their unit. */
@@ -55,6 +55,23 @@ export function unitItems(items: readonly Item[], full: ReadonlyMap<string, read
     const { was: _old, ...rest } = it;
     return { ...rest, forms: kept, ...(was && was.form >= 0 ? { was } : {}) };
   });
+}
+
+/** The same input with its labels' forms measured again (another size). */
+export const withForms = (input: SolveInput, full: ReadonlyMap<string, readonly Form[]>): SolveInput =>
+  ({ ...input, items: input.items.map((it) => ({ ...it, forms: (full.get(it.id) ?? it.forms).slice(0, it.optional ? 1 : undefined) })) });
+
+/** A placement under the one unit rule, with the input it was solved from (a placement's `form` indexes that input's forms). `unit`: the key's own. */
+export function* solveUnits(input: SolveInput, full: ReadonlyMap<string, readonly Form[]>, unit: string | null): Generator<void, { res: Solved; input: SolveInput }, void> {
+  let res = yield* solveSteps(input), from = input;
+  // (where the key says no unit, a figure with any bare reading label is tried again with the unit on every one of them, when nothing is lost for it)
+  if (unit == null && unitCounts(input.items, res.placed).bare > 0) {
+    const whole: SolveInput = { ...input, items: unitItems(input.items, full) }, tried = yield* solveSteps(whole);
+    if (tried.placed.length >= res.placed.length && unitCounts(whole.items, tried.placed).bare === 0) { res = tried; from = whole; }
+  }
+  // (else all bare: where the key says the unit that is the rule, and where it says none it is the last resort)
+  if (mixedUnits(from.items, res.placed)) { from = { ...input, items: bareItems(input.items, full) }; res = yield* solveSteps(from); }
+  return { res, input: from };
 }
 
 // ── Who says the unit: the key or the label (owner W19, 27 Nov: "bare labels, the key says the unit") ──
