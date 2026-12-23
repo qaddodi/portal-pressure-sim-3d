@@ -21,22 +21,24 @@ export function* keepReadings<V extends Vp, T extends Sized>(vp: V, key: string,
   return { got: small, vp: plain };
 }
 
-/** The body figure's size: the laptop's while the slide it was asked for stands. `slide` is what the slide names, so a tapped word does not try again. */
+/** The body figure's size: the laptop's while the slide it was asked for stands. `slide` is what the slide names in its words and beside them. */
 export class FigureSize {
   slide = '';
-  private state: 'room' | 'plain' | 'kept' = 'room';
+  private small = false;
+  /** The numbers lost at the room's size that the laptop's would lose too: only more than these are worth another try. */
+  private spared = 0;
   /** The slide on show; true when the size goes back to the room's. */
-  to(named: ReadonlySet<string>, key: string | null | undefined): boolean {
-    const now = named.size ? `${key ?? ''}|${[...named].join()}` : '';
+  to(named: ReadonlySet<string>, shown: ReadonlySet<string>, key: string | null | undefined): boolean {
+    const now = named.size + shown.size ? `${key ?? ''}|${[...named].join()}|${[...shown].join()}` : '';
     if (now === this.slide) return false;
-    const was = this.state;
-    this.slide = now; this.state = 'room';
-    return was === 'plain';
+    const was = this.small;
+    this.slide = now; this.small = false; this.spared = 0;
+    return was;
   }
-  /** Whether a number lost now is worth a second try: a slide, on a larger screen, not tried yet. */
-  trying(vp: Vp): boolean { return this.slide !== '' && this.state === 'room' && roomK(vp) > 1; }
-  plain(on: boolean): void { this.state = on ? 'plain' : 'kept'; }
-  of<V extends Vp>(vp: V): V { return this.state === 'plain' ? { ...vp, plain: true } : vp; }
+  /** Whether the numbers lost now are worth a second try: a slide, on a larger screen. */
+  worth(lost: number, vp: Vp): boolean { return lost > this.spared && this.slide !== '' && !this.small && roomK(vp) > 1; }
+  plain(on: boolean, lost = 0): void { this.small = on; if (!on) this.spared = lost; }
+  of<V extends Vp>(vp: V): V { return this.small ? { ...vp, plain: true } : vp; }
 }
 
 /** What a placement leaves out of what the slide asked its names to say: a name with its number, or the change beside it. */

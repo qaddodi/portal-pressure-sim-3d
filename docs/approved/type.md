@@ -39,9 +39,9 @@ Title (serif 540), Body, Data, Kicker, Big number. At 1440 x 900: 49.9 / 20.0 / 
 ## A lecture room (Mohammad, 23 Dec 2026: "Lecture room: all 4 except the bar under lining the arrows")
 On a landscape screen taller than 900 points the small words grow with it, so a room reads them. Nothing changes on a phone, a tablet held upright or a laptop, and there is no setting.
 - **Words on the figure:** every run, gap, halo and leader by one factor, `roomK` (`scene/labels/type.ts`, `LABEL_STYLE.ROOM`): 1 at 900, 1.45 at 1080 (names 20, readings 32, units 17), then with the height to 1212, where the slide's sentences stop.
-- **A slide card's small words** (`--pz-sm`), its corner tab, a table's group names and units, a slide's slider, and a chart's words (cap 16 to 19): by a share of `--room` (`app-01-chrome.css`, 0 to 180 px).
-- **Nothing is lost for it:** where a larger word would leave out a number on the figure, that slide's names keep the laptop's size, all of them, and the Lobule's callout with them (`scene/labels/room-size.ts`); a chart whose words or values would not all stand keeps the laptop's words (`ui/charts/slide-size.ts`); where a tile's bar would drop a cut-off, that row's cut-offs keep it (`.pzb-plain`).
-- The ladders six to a panel keep their size: their plot has no room to give.
+- **A slide card's small words** (`--pz-sm`), its corner tab, a table's group names and units, and a slide's slider: by a share of `--room` (`app-01-chrome.css`, 0 to 180 px).
+- **Nothing is lost for it:** where a larger word would leave out a number on the figure, that slide's names keep the laptop's size, all of them, and the Lobule's callout with them (`scene/labels/room-size.ts`); where a tile's bar would drop a cut-off, that row's cut-offs keep it (`.pzb-plain`).
+- A chart's own words stay at 16 (`SLIDE_SM_CAP`) and the ladders six to a panel keep their size: at 19, some charts dropped their point names or set one on an axis number (all slides walked, 23 Dec). The card's enlarge button makes them larger.
 - Not built, his word: a bar under a table's red arrows.
 
 ## Rejected

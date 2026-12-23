@@ -39,9 +39,7 @@ export const LABEL_NAMES = {
         "barH": 0.5
       },
       "RULED": {
-        "w": 12,
-        "wShort": 9,
-        "fullFrom": 1280,
+        "w": 9,
         "num": 0.9
       },
       "BAR": {

@@ -23,15 +23,13 @@ export function chartType(d: DeviceClass): ChartType {
 
 /** The most a slide card's chart words grow to (px): a chart's plot gives room to its words, so they follow the screen's data size only up to here (I-15). */
 export const SLIDE_SM_CAP = 16;
-/** That cap on this screen: 3 px more by 1080 points tall, for a lecture room (Mohammad, 23 Dec 2026; app-01-chrome.css `--room`, the same ramp). */
-export const slideSmCap = (w: number, h: number): number => SLIDE_SM_CAP + (w > h ? Math.min(180, Math.max(0, h - 900)) / 60 : 0);
 /** A chart on a slide card (`.pz`) on a Mac or an iPad draws its words at the live screen's data size, the size of the tiles beside it, not the representative screen's: 13.6 px ticks beside
  *  18 px data read as fine print on the Mac and iPad he presents from (I-15, 4 Dec, his overnight rule A; type.md). Capped at SLIDE_SM_CAP; never under `chartType`. A phone keeps
  *  `chartType` (its data size is the representative one already, and its cards are fitted to it). */
 export function slideType(w: number, h: number, d: DeviceClass): ChartType {
   const base = chartType(d);
   if (d === 'phone-portrait' || d === 'phone-landscape') return base;
-  const sm = Math.max(base.sm, Math.min(slideSmCap(w, h), Math.round(typeFor(w, h).data * 10) / 10));
+  const sm = Math.max(base.sm, Math.min(SLIDE_SM_CAP, Math.round(typeFor(w, h).data * 10) / 10));
   return { sm, val: Math.round(sm * 1.7), name: Math.round(sm * 1.25) };
 }
 

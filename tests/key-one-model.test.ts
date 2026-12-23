@@ -5,7 +5,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { keyModel, KEY_LENSES, keyNameShown } from '../src/scene/labels/key.ts';
-import { keySizeOf, keyRoom, keyLines, keyFormOf, keyFontPx, keyVars, ruledEnds, ruledW } from '../src/scene/labels/key-dock.ts';
+import { keySizeOf, keyRoom, keyLines, keyFormOf, keyFontPx, keyVars, ruledEnds } from '../src/scene/labels/key-dock.ts';
+import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { legendFor } from '../src/scene/lenses/legend.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { interWidth } from '../src/scene/labels/inter-width.ts';
@@ -59,7 +60,7 @@ test('the one-line key writes every number of the legend under its place on a lo
   for (const [name, vp] of Object.entries(SCREENS)) for (const lens of KEY_LENSES) {
     const m = keyModel(lens, 'light')!;
     if (!m.scale || keyFormOf(vp) !== 'line') continue;
-    const g = legendFor(lens as never, 'light').bar!.nums, px = keyFontPx(vp), bar = ruledW(vp) * px, num = parseFloat(keyVars(vp, true)['--lb-key-num']!) * px;
+    const g = legendFor(lens as never, 'light').bar!.nums, px = keyFontPx(vp), bar = LABEL_NAMES.LABEL_STYLE.KEY.RULED.w * px, num = parseFloat(keyVars(vp, true)['--lb-key-num']!) * px;
     assert.deepEqual(m.scale.nums, g.map(({ at, text }) => ({ at, text })), `${lens}: the legend's own numbers and places`);
     assert.ok(num >= 12, `${name}: ${num} px numbers`);
     const box = m.scale.nums.map((n) => { const w = interWidth(n.text, num, 400, true), x = (n.at / 100) * bar; return [x - w / 2, x + w / 2] as const; });

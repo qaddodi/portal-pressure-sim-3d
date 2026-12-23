@@ -327,7 +327,7 @@ export class LabelController {
 
   private readonly sized = new FigureSize();   // (the names' one size on a lecture-room screen)
   private vp(): Viewport & { plain?: boolean } { return this.sized.of(this.deps.vp()); }
-  setState(s: LabelState): void { this.state = s; this.dirty = true; if (this.sized.to(s.named, s.key)) this.formCache.clear(); }
+  setState(s: LabelState): void { this.state = s; this.dirty = true; if (this.sized.to(s.named, s.shown, s.key)) this.formCache.clear(); }
   markDirty(): void { this.dirty = true; }
   /** The key's size as drawn (its element reports it). Its form is the screen's (key-dock.ts keyFormOf), never the place's, so this never feeds back into where it stands. */
   setKeySize(w: number, h: number): void {
@@ -904,14 +904,14 @@ export class LabelController {
     const leads = (this.deps.leads?.() ?? []).map((l) => [l[0], l[1], l[2], l[3]] as [number, number, number, number]);
     const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, leads, ...(encircled.length ? { encircled } : {}), ...(why ? { why } : {}) };
     yield;
-    const unit = keyUnit(this.state.key), slide = this.sized.slide;
+    const unit = keyUnit(this.state.key), slide = this.sized.slide, says = new Map(metas.map((m) => [m.id, m] as const));
     let got = yield* solveUnits(input, new Map(metas.map((m) => [m.id, m.forms] as const)), unit);
     // (a lecture-room screen: a number lost to the larger words is asked for again at the laptop's size; room-size.ts)
-    const lost = this.sized.trying(d.vp()) ? readingsLost(got, this.metas) : 0;
-    if (lost > 0) {
+    const lost = readingsLost(got, says);
+    if (this.sized.worth(lost, d.vp())) {
       this.sized.plain(true); this.formCache.clear();
       const small = new Map(this.active().map((m) => [m.id, m.forms] as const)), again = yield* solveUnits(withForms(input, small), small, unit);
-      if (this.sized.slide === slide && readingsLost(again, this.metas) < lost) got = again; else { this.sized.plain(false); this.formCache.clear(); }
+      if (this.sized.slide === slide && readingsLost(again, says) < lost) got = again; else { this.sized.plain(false, lost); this.formCache.clear(); }
     }
     const res = got.res; this.solvedFrom = got.input;
     if (why) for (const p of res.placed) if (p.leader) console.info('[anatomy-labels]', p.id, 'form', p.form, 'dx,dy', Math.round(p.dx), Math.round(p.dy), 'near spots lost to', JSON.stringify(why.get(p.id) ?? {}));

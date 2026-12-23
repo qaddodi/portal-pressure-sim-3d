@@ -1,5 +1,4 @@
 import type { PrintStep } from './print-step.ts';
-import { SlideSize } from './slide-size.ts';
 import { createContext, useContext, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { LOOK_IDS, type LookId } from '../../looks/looks.ts';
@@ -116,9 +115,6 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   const [slide, setSlide] = useState(false);   // the chart stands on a slide card (`.pz`): its words are the screen's data size on a Mac or an iPad (slideType, I-15)
   const type = useMemo(() => (panel && !env?.device ? panelType(vp.w, vp.h, chartType(device)) : tool && !env?.device ? toolType(vp.w, vp.h)
     : slide && !env?.device ? slideType(vp.w, vp.h, device) : chartType(device)), [device, panel, tool, slide, vp.w, vp.h, env?.device]);
-  // (the most it may shrink back to on a lecture-room screen, where its larger words would leave one out: slide-size.ts)
-  const lap = useMemo(() => (slide && !panel && !tool && !env?.device ? slideType(vp.w, Math.min(vp.h, 900), device) : type), [slide, panel, tool, env?.device, vp.w, vp.h, device, type]);
-  const sized = useRef(new SlideSize());
   const first = useRef(true);
   const uid = useId();   // (a printed picture's clips and gradients are named apart from every other picture on the page)
 
@@ -158,10 +154,10 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     if (!p || w <= 0) return;
     // (under a card fit the chart is built at the screen's width and shown scaled back by 1 / fit: fit-frame.ts; the painter scales every frame a card draws)
     const k = builtScale(fit), bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
-    const frame = sized.current.build(build, bc, lap, `${bc.w}|${vp.w}x${vp.h}`), size = sized.current.now ?? type;
+    const frame = build(bc);
     p.setFit(k, bc.w);
     // a new width or look is set at once; the same chart with new numbers glides
-    const key = `${w}|${look}|${device}|${size.sm}|${fit}`;
+    const key = `${w}|${look}|${device}|${type.sm}|${fit}`;
     p.show(frame, glide && !first.current && key === lastKey.current);
     if (memo && frame.shapes.length) rememberBox(memo, w, frame.h * backScale(k, bc.w, frame.w));
     const t = frameTable(frame.tableOf ?? frame), tk = tableKey(t);
@@ -175,7 +171,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
       hostEl.toggleAttribute(WAITING_ATTR, !!frame.pending);
       if (!frame.pending) hostEl.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true }));
     }
-  }, [w, fit, look, type, lap, device, ...deps]);
+  }, [w, fit, look, type, device, ...deps]);
 
   // a live chart between renders: the newest build, at the newest numbers, on the clock (the same box, look and type; a new one of those re-runs the effect above first)
   const buildNow = useRef(build);
@@ -183,7 +179,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   useEffect(() => {
     if (!every || w <= 0) return;
     const id = clock.every(() => {
-      const p = painter.current, bc = builtCtx({ w, pal: paletteOf(look), type: sized.current.now ?? type, look, fit });
+      const p = painter.current, bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
       if (p) { p.setFit(builtScale(fit), bc.w); p.show(buildNow.current(bc), false); }
     }, every, `${tag}-live`);
     return () => clock.cancel(id);
