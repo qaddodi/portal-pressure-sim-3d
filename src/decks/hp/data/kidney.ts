@@ -403,13 +403,17 @@ const DECK_DATA: CopiedDeck = {
     "pv",
     "hvpg",
     "una",
-    "renin",
     "asc"
    ],
    "asc": false,
-   "vs": "first",
    "rowHead": "Patient",
    "of": [
+    {
+     "preset": "healthy",
+     "kicker": "Reference",
+     "title": "Healthy",
+     "ref": true
+    },
     {
      "id": "two",
      "kicker": "Sinusoidal block",

@@ -64,14 +64,12 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The “Doppler ultrasound of TIPS” talk covers the stent itself.', 'The stent itself is covered in “Doppler ultrasound of TIPS”.'],
   // Preventing the next variceal bleed
   ['is managed differently: the “Gastric varices” talk covers it.', 'is managed differently (see “Gastric varices”).'],
-  [', as on the “Collaterals and varices” talk.', ' (see “Collaterals and varices”).'],
   ['The “TIPS: indication to follow-up” talk follows the TIPS itself.', 'The TIPS itself is covered in “TIPS: indication to follow-up”.'],
   ['or a TIPS (the “Gastric varices” talk).', 'or a TIPS (see “Gastric varices”).'],
   // Resuscitating an acute variceal bleed
   ['The trace on the right runs live, beat by beat, for the rest of the talk.', ''],
   ['The “Landmark trials, replayed on the model” talk replays this trial.', 'This trial is also covered in “Landmark trials in portal hypertension”.'],
   ['Child–Pugh points in this case:', 'Child–Pugh points in this patient:'],
-  ['The next slides show the bridge and the salvage TIPS.', 'The bridge and the salvage TIPS follow.'],
   // How we learned portal hypertension
   ['Let the room choose before you go on.', ''],
   ['Most pick lower.', ''],
@@ -84,21 +82,10 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The other button shows the man with schistosomiasis.', 'He is compared with the man with schistosomiasis.'],
   ['The next two slides are the studies that separated the two pressures.', 'The next two sections are the studies that separated the two pressures.'],
   ['; the “Inside the lobule: the site of each disease” talk shows where each lesion lies.', ' (where each lesion lies: see “Inside the lobule: the site of each disease”).'],
-  [
-    'The tile is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',
-    'The APP is not the renal perfusion pressure either, which is the renal artery pressure minus the renal vein pressure.',
-  ],
-  [
-    '; this is the one slide that shows it, because the decisions that follow read the blood pressure and the creatinine, not the APP.',
-    '; it is shown only here, because the decisions that follow depend on the blood pressure and the creatinine, not the APP.',
-  ],
   [', as in the “Ascites: why it forms and how it is treated” talk.', ' (see “Ascites: why it forms and how it is treated”).'],
-  ['The tiles compare with the state on carvedilol.', 'The values are compared with the state on carvedilol.'],
   ['The other button shows the same infusion without terlipressin.', 'It is compared with the same infusion without terlipressin.'],
   ['No pressure on the card can do this.', 'None of these pressures can do this.'],
-  ['Which treatment in this talk acts on the MAP, and which on the IAP?', 'Which treatment acts on the MAP, and which on the IAP?'],
   // Albumin
-  ['so the slides that follow show what it can:', 'so what follows shows what it can:'],
   ['which the buttons compare: an early trend,', 'compared with and without albumin: an early trend,'],
   ['so this is a slide about the evidence,', 'so this section is about the evidence,'],
   // Ascites
@@ -117,17 +104,11 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     'The lymph made by the liver and the gut is compared with what the lymphatics can carry.',
   ],
   ['The lymph gauge reads well under capacity in schistosomiasis.', 'Lymph flow is well under capacity in schistosomiasis.'],
-  ['Left, the schistosomiasis patient of the lobule slide;', 'Left, the schistosomiasis patient of the lobule section;'],
   ['The buttons let a day pass after the paracentesis (an early trend:', 'A day after the paracentesis (an early trend:'],
   ['The kidney tiles read the end of the four weeks:', 'At the end of the four weeks:'],
-  ['so only the TIPS is shown on the figure, on a later slide.', 'so only the TIPS is shown, later.'],
   ['The kidney tiles show the other half:', 'The renal measurements show the other half:'],
   ['so this card lists them.', 'so they are listed here.'],
   ['The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides.', 'The ascitic PMN cut-off and the albumin dose for LVP are given above.'],
-  [
-    '; the “Same pressure, different kidney” talk shows the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change.',
-    '; the MAP and the abdominal perfusion pressure (MAP − IAP) that carvedilol and hemorrhage change are covered in “Same pressure, different kidney”.',
-  ],
   ['to {asc} at the end of the chart.', 'to {asc} at the end.'],
   ['The chart follows the model\'s patient day by day.', 'The graph follows one patient day by day.'],
   ['so the chart draws no grade lines.', 'so the graph draws no grade lines.'],
@@ -137,7 +118,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['they are set for this man so the score follows his story, and the card names them.', 'they are set for this man so the score follows his story.'],
   ['What is the first decompensation in this case?', 'What is the first decompensation in this patient?'],
   ['The MELD on the card has changed too.', 'The MELD has changed too.'],
-  ['The MELD on the card is higher.', 'The MELD is higher.'],
   ['Ten years on one chart', 'Ten years on one graph'],
   ['Which treatment lowered the portal pressure the most in this case?', 'Which treatment lowered the portal pressure the most in this patient?'],
   // Tipping into decompensation
@@ -160,18 +140,10 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
     '; the “Budd–Chiari syndrome, step by step” talk shows the DIPS used when no hepatic vein can be reached.',
     '; the DIPS used when no hepatic vein can be reached is shown in “Budd–Chiari syndrome, step by step”.',
   ],
-  [
-    '; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO).',
-    '; the last sections compare it with balloon-occluded retrograde transvenous obliteration (BRTO).',
-  ],
   ['; the “Who should get a TIPS” talk shows each on a patient.', '; “Who should get a TIPS” shows each on a patient.'],
   ['Surgical shunts are compared in the “Children with portal vein thrombosis” talk.', 'Surgical shunts are compared in “Children with portal vein thrombosis”.'],
   ['Which treatment on the chart lowers the gradient the most, and what is its downside?', 'Which treatment lowers the gradient the most, and what is its downside?'],
   ['The buttons compare the same patient with the stent open and with the waist.', 'The same patient is compared with the stent open and with the waist.'],
-  ['The buttons compare the TIPS and the DIPS in the same patient.', 'The TIPS and the DIPS are compared in the same patient.'],
-  ['The “Gastric varices” talk plays both procedures.', 'Both procedures are described in “Gastric varices”.'],
-  ['The buttons compare the two in the same patient.', 'The two are compared in the same patient.'],
-  ['The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.', 'The DIPS patient has Budd–Chiari syndrome and a table of her own.'],
   // The first paracentesis
   ['Ask the room before showing the answer, and wait.', ''],
   [
@@ -224,7 +196,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['Each ladder is one treatment, from the gut to the right atrium.', 'Each pressure profile is one treatment, from the gut to the right atrium.'],
   ['Read each ladder against the first: the red block is the fall across the sinusoids,', 'Read each profile against the first: the red block is the fall across the sinusoids,'],
   ['and shift the whole ladder down on the gut side.', 'and shift the whole profile down on the gut side.'],
-  [': see the slide before.', ': see above.'],
   ['Where does the pressure fall in every ladder, and what does a TIPS change?', 'Where does the pressure fall in every profile, and what does a TIPS change?'],
   ['Across the liver, in every ladder.', 'Across the liver, in every profile.'],
   // Where is the resistance?
