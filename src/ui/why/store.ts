@@ -5,7 +5,9 @@ import { clock, type TimerId } from '../../clock/frame.ts';
 import { D_SURFACE } from '../motion.ts';
 import { useShell } from '../shell/store.ts';
 import { announce } from '../timeline/announce.ts';
-import type { Explanation } from './model.ts';
+import { stentedBy } from '../../engine/hv-flag.ts';
+import { patient } from '../../engine/store.ts';
+import { asPsg, type Explanation } from './model.ts';
 
 interface WhyState {
   metric: string | null; state: 'loading' | 'ready' | 'failed'; result: Explanation | null;
@@ -25,9 +27,10 @@ async function ask(metric: string): Promise<void> {
     const { result } = (await engine().request({ type: 'explain', metric })) as unknown as { result?: Explanation };
     if (n !== asked || useWhy.getState().metric !== metric) return;
     if (!result) { useWhy.setState({ state: 'failed', stale: false }); return; }
+    const said = stentedBy(patient.params) ? asPsg(result) : result;
     const first = useWhy.getState().state !== 'ready';
-    useWhy.setState({ state: 'ready', result, stale: false });
-    if (first) announce(`${result.label}. ${result.sentence}`);
+    useWhy.setState({ state: 'ready', result: said, stale: false });
+    if (first) announce(`${said.label}. ${said.sentence}`);
   } catch {
     if (n === asked && useWhy.getState().metric === metric) useWhy.setState({ state: 'failed', stale: false });
   }

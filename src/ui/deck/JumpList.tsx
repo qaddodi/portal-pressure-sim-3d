@@ -8,7 +8,7 @@ import { useEffect, useLayoutEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useUi } from '../ui-store.ts';
 import { W } from './words.ts';
-import { viewsOf, jumpGroups } from './presenter-views.ts';
+import { viewsOf, jumpGroups, listTitles } from './presenter-views.ts';
 import { Menu, useMenu, type MenuState } from '../surface/Menu.tsx';
 import { Row, RowGroup } from '../surface/Row.tsx';
 
@@ -34,7 +34,7 @@ export function JumpList() {
   }, [open, ref]);
   if (!deck) return null;
   const views = viewsOf(deck);
-  const groups = jumpGroups(views);
+  const groups = jumpGroups(views), names = listTitles(views);
   return (
     <Menu id="slides" ctl={ctl} skin="jump" mount="inline" width="l" headAlways label={W.jumpTitle} title={deck.title} closeLabel={W.jumpClose}>
       <div className="pzj-list">
@@ -42,7 +42,7 @@ export function JumpList() {
           <section key={gi}>
             {g.k ? <h3>{g.k}</h3> : null}
             <RowGroup label={g.k || deck.title}>{g.items.map((i) => (
-              <Row key={i} lead={<span className="n">{i + 1}</span>} name={views[i].title} end={{ kind: 'check', on: i === at }}
+              <Row key={i} lead={<span className="n">{i + 1}</span>} name={names[i]} end={{ kind: 'check', on: i === at }}
                 onClick={() => { state.close(); useUi.getState().go(i); }} />
             ))}</RowGroup>
           </section>

@@ -6,11 +6,11 @@ import { previewKey, previewName, previewPatch } from '../src/ui/tests/ir/previe
 const answer = (ppg: number) => ({ base: { ppg: 9.04 }, rx: { ppg } }) as never;
 
 test('the shown number is the engine answer to one decimal, whatever it is', () => {
-  for (const v of [3.04, 6.25, 11.96, 14]) assert.equal(previewName(true, answer(v)), `Preview PPG ${v.toFixed(1)} mmHg`);
+  for (const v of [3.04, 6.25, 11.96, 14]) assert.equal(previewName(true, answer(v)), `Preview PSG ${v.toFixed(1)} mmHg`);
 });
 test('no answer yet, or no diameter tried: no number is shown', () => {
-  assert.equal(previewName(true, null), 'Preview PPG …');
-  assert.equal(previewName(true, { base: {}, rx: {} } as never), 'Preview PPG …');
+  assert.equal(previewName(true, null), 'Preview PSG …');
+  assert.equal(previewName(true, { base: {}, rx: {} } as never), 'Preview PSG …');
   assert.equal(previewName(false, answer(5)), 'Preview diameter');
 });
 test('the question changes only the diameter of the stent as it is', () => {

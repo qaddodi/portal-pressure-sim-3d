@@ -8,6 +8,7 @@ import { putStates, snapsOf, useStates } from '../../decks/hp/calc.ts';
 import { stateIndex } from '../../decks/hp/link.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { useEngine } from '../../engine/store.ts';
+import { PSG, stentedBy } from '../../engine/hv-flag.ts';
 import { useUi, type AskedRow, type Place } from '../ui-store.ts';
 import { currentParams, dryRun, type Params } from '../action/params.ts';
 import { commandWork } from '../treat/palette-orders.ts';
@@ -80,12 +81,14 @@ function madeOf(said: Said, before: StepResult, after: StepResult, compare: bool
   const { deck, copied } = askedDeck(said, tiles, compare, tabName(from, head ?? null) ?? '');
   putStates(copied, [before, after]);
   // (its two slides alone: no closing questions stand behind it)
-  return { to: { deck, stops: stopsOf(deck).slice(0, 3), pos: { stop: 2, beat: 0 } }, made: tiles.map((k) => rowOf(k, compare ? before.fp : null, after.fp)) };
+  return { to: { deck, stops: stopsOf(deck).slice(0, 3), pos: { stop: 2, beat: 0 } }, made: tiles.map((k) => rowOf(k, compare ? before.fp : null, after)) };
 }
 /** A reading for the hand, as its tile prints it. */
-function rowOf(key: string, was: Fp | null, now: Fp): AskedRow {
+function rowOf(key: string, was: Fp | null, now: StepResult): AskedRow {
   const t = tileOf(key), shown = (fp: Fp) => { const v = fp[key]; return typeof v === 'number' ? (tileShown(key, v) * (t.x ?? 1)).toFixed(t.d ?? 1) : '\u2013'; };
-  return { name: `${t.t}, ${t.u}`, was: was ? shown(was) : null, now: shown(now) };
+  // (beside a stent the portal gradient is the PSG, as the slide's own tile says)
+  const name = key === 'ppg' && stentedBy(now.params) ? PSG.name : t.t;
+  return { name: `${name}, ${t.u}`, was: was ? shown(was) : null, now: shown(now.fp) };
 }
 /** The slide a question's card speaks of. */
 const askedOn = (): string => { const ui = useUi.getState(); return homeOf((ui.aside?.from.pos ?? ui.pos).stop); };
