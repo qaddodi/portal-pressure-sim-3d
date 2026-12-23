@@ -204,14 +204,16 @@ test('every pass material is on the warm-up list (nothing is a gap), named, and 
   assert.equal(keys.size, 6, 'DoF gather, mix, copy, the glow blur and lay and the kept organs\' quad are six different programs');
 });
 
+// (one scene for the tests that only read the boot graph)
+let booted: Promise<InstanceType<typeof CelScene>> | undefined;
+const bootScene = () => (booted ??= (async () => { const sc = new CelScene(); await sc.organsBuilt; sc.constructMicro(); return sc; })());
+
 // 3 Dec (iPhone ?perf in a talk): "late programs ... body · 1 new: program · differs from its namesake by: 8388610", three's mask with hasPositionAttribute. A mesh whose geometry is still an empty
 // `new BufferGeometry()` at the boot's compile (the belly's flank line, the probes' beams, the Lobule's mark, the Circuit's resistor ribbons) compiled a program without the position bit, and the
 // program its filled geometry draws with linked at its first draw after the splash. The rule, over the whole boot graph: at the compile every drawable has a position attribute.
 test('the warm-up compiles every drawable as its filled geometry will draw: none is compiled without a position attribute', async () => {
   const { warmPrograms } = await import('../src/scene/materials/warm.ts');
-  const sc = new CelScene();
-  await sc.organsBuilt;
-  sc.constructMicro();
+  const sc = await bootScene();
   const empty: string[] = [];
   sc.scene.traverse((o) => { const g = (o as Mesh).geometry; if ((o as Mesh).material && g && !g.getAttribute('position')) empty.push(o.name || o.type); });
   assert.ok(empty.length > 0, 'the boot graph holds meshes whose geometry is filled later (the case this pins)');
@@ -230,9 +232,7 @@ test('a plain start splits the warm-up: the first picture first, every other mat
   const { plainStart, splitForFirstPicture } = await import('../src/scene/materials/warm-split.ts');
   assert.ok(plainStart('') && plainStart('?perf') && plainStart('?perf&r=12'));
   for (const q of ['?script=ascites', '?script=a&slide=3', '?capture=1', '?preset=healthy', '?audit']) assert.ok(!plainStart(q), `${q} builds everything under the splash`);
-  const sc = new CelScene();
-  await sc.organsBuilt;
-  sc.constructMicro();
+  const sc = await bootScene();
   const micro = [sc.lobule.group, sc.sinus.group];
   const { first, rest } = splitForFirstPicture(sc.scene, micro);
   const mats = (list: readonly Object3D[]) => new Set(list.flatMap((o) => [(o as Mesh).material].flat()).map((m) => m!.uuid));
