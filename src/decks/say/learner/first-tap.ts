@@ -55,7 +55,7 @@ export const FIRST_TAP: Readonly<Record<string, LearnerFields>> = {
       + 'cirrhotic range. The “Ascites: why it forms and how it is treated” talk explains this course. The published evidence for the high protein is small series, '
       + 'such as nine children with a membranous IVC obstruction, who had high-protein ascites when ascites was present (Hoffman, J Pediatr Gastroenterol Nutr '
       + '1987). '
-      + '¶ In sinusoidal obstruction syndrome the block is inside the sinusoids, and the protein is often low. In 116 patients with pyrrolizidine alkaloid–induced '
+      + '¶ In sinusoidal obstruction syndrome the block is inside the sinusoids, and the protein varies and is often low. In 116 patients with pyrrolizidine alkaloid–induced '
       + 'disease, the SAAG was high in all 23 in whom it was measured, and 53 of 71 had a protein {fact:protein.lt-2p5-gdl} (Liu, BMC Gastroenterol 2020). '
       + '¶ Ascites with abdominal pain and a large liver, in pregnancy, after delivery or with a myeloproliferative neoplasm, calls for Doppler of the hepatic '
       + 'veins. Source: Hoffman, J Pediatr Gastroenterol Nutr 1987, PMID 3316585; Liu, BMC Gastroenterol 2020, PMID 32019495.',

@@ -43,7 +43,7 @@ export const DAY: Readonly<Record<string, LearnerFields>> = {
   'breath-2': {
     title: 'Mean portal pressure and HVPG during breathing',
     line: 'The HVPG barely changes from {hvpg@fasting}, and the mean portal pressure stays at {pv}.',
-    notes: 'The HVPG shown here is calculated from mean pressures. In practice it is also read from the mean over a stable stretch of tracing, because the '
+    notes: 'The HVPG of this patient is calculated from mean pressures. In practice it is also read from the mean over a stable stretch of tracing, because the '
       + 'instantaneous pressures vary with respiration.',
   },
   strain: {

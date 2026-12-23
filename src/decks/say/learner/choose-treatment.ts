@@ -26,7 +26,7 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'liver transplant. The stent may be dilated only to the smallest diameter that controls the ascites, because a wider stent diverts more portal blood from '
       + 'the liver and increases the risk of hepatic encephalopathy and heart failure. Prior hepatic encephalopathy, an elevated bilirubin, heart failure or '
       + 'pulmonary hypertension weigh against a TIPS. Source: Baveno VIII 6.3 to 6.5; Tanaka and Iwakiri 2016.',
-    caveat: 'The fall in ascites shown here is the effect of the TIPS alone, with his diuretics off. In practice his diuretics are continued at first.',
+    caveat: 'The fall in ascites is the effect of the TIPS alone, with his diuretics off. In practice his diuretics are continued at first.',
   },
   'a2-fluid': {
     title: 'Lymph formation and lymphatic drainage after a TIPS',

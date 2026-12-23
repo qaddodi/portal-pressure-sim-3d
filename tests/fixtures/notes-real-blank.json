@@ -1418,7 +1418,7 @@
   "choose-treatment": {
    "plan": "212a2c5f2a0f",
    "pages": 11,
-   "commit": "568e156d",
+   "commit": "013b517c",
    "holes": 22,
    "largestMm2": 2263,
    "list": [
@@ -2053,7 +2053,7 @@
   "day": {
    "plan": "b8462dd52d22",
    "pages": 6,
-   "commit": "568e156d",
+   "commit": "013b517c",
    "holes": 8,
    "largestMm2": 3226,
    "list": [
@@ -2753,7 +2753,7 @@
   "first-tap": {
    "plan": "aa3557d0183a",
    "pages": 6,
-   "commit": "568e156d",
+   "commit": "013b517c",
    "holes": 13,
    "largestMm2": 2325,
    "list": [
@@ -3067,8 +3067,8 @@
   "history": {
    "plan": "3845dced0e6a",
    "pages": 8,
-   "commit": "568e156d",
-   "holes": 16,
+   "commit": "013b517c",
+   "holes": 17,
    "largestMm2": 3913,
    "list": [
     {
@@ -3197,6 +3197,14 @@
      "y": 192.8,
      "w": 48.8,
      "h": 16.3,
+     "kind": "hole"
+    },
+    {
+     "page": 6,
+     "x": 72.5,
+     "y": 230.3,
+     "w": 47,
+     "h": 15.3,
      "kind": "hole"
     },
     {
@@ -6925,7 +6933,7 @@
   "tipping": {
    "plan": "1383c9e66780",
    "pages": 6,
-   "commit": "568e156d",
+   "commit": "013b517c",
    "holes": 10,
    "largestMm2": 4673,
    "list": [

@@ -100,7 +100,7 @@ export const HISTORY: Readonly<Record<string, LearnerFields>> = {
       + 'severe. The arterial circulation is underfilled, and the renal perfusion falls. Albumin expands the plasma volume, and the activation of the '
       + 'renin–angiotensin–aldosterone system decreases. '
       + '¶ The infection resolved in 94% and 98% of the two arms, so the benefit of albumin was not in clearing the infection. Death at 3 months was 41% without '
-      + 'albumin and 22% with it. The patient shown here has no infection, and his readings show only the effect of albumin on the circulation. The “Albumin: when '
+      + 'albumin and 22% with it. This patient has no infection, and his readings show only the effect of albumin on the circulation. The “Albumin: when '
       + 'to give it” talk gives the dose in SBP. Source: Sort, N Engl J Med 1999; Heybe and Mehta 2024.',
   },
   summary: {
