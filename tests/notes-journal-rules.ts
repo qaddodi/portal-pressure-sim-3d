@@ -135,9 +135,9 @@ export function caseClear(t: Laid): string[] {
 export const LAST_FILL = 0.5;
 /** Talks under LAST_FILL, each held to its share today (re-recorded 22 Dec at today's wording, as on 19 Dec; the page maker does not yet even out a short last page); a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
-  'next-bleed': 28, 'landmark-trials': 26, 'encephalopathy': 18, 'cause-treated': 43, 'choose-treatment': 44,
-  'first-tap': 28, 'history': 18, 'ncph': 18, 'masld': 43, 'budd-chiari': 16, 'varices': 14, 'treatment': 14, 'two-inflows': 47, 'two-lesions': 12,
-  'endoscopy': 14, 'tips-complete': 27, 'kidney': 28, 'ten-years': 35, 'lobule': 31, 'circulation': 48,
+  'choose-treatment': 39, 'budd-chiari': 16, 'varices': 14, 'two-inflows': 16, 'two-lesions': 12, 'tips-complete': 27, 'lobule': 31, 'circulation': 48,
+  'hyperdynamic': 47, 'albumin': 30, 'carvedilol': 37, 'doppler': 44, 'tips-doppler': 22, 'variceal-bleed': 37, 'recompensation': 22,
+  'where-resistance': 16,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];

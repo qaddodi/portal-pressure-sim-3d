@@ -158,8 +158,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
     + 'central vein, the terminal hepatic venule.',
     'The sinusoids run along hepatocyte plates one cell thick, and the central vein is the terminal hepatic venule.',
   ],
-  ['show only the collagen that disease adds.', 'show only the collagen that disease adds, and where each disease deposits it, not how far it has advanced.'],
-  [' The stains that follow show where each disease deposits collagen, not how far it has advanced.', ''],
   [
     'A portal system is a set of veins running between two capillary beds, here the intestinal and splenic capillaries and then the hepatic sinusoids.',
     'A portal system is a set of veins running between two capillary beds.',

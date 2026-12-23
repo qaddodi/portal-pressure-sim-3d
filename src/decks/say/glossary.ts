@@ -72,8 +72,8 @@ function articleBefore(t: string, at: number): { from: number; word: string } | 
   const m = /\b(a|an|A|An) $/.exec(t.slice(Math.max(0, at - 4), at));
   return m ? { from: at - m[0].length, word: m[1]! } : null;
 }
-/** A sentence opens here (the start, or after a full stop, a question mark or a colon and a space). */
-const opensSentence = (t: string, at: number): boolean => /(?:^|[.?!:] |\n)$/.test(t.slice(Math.max(0, at - 3), at));
+/** A sentence opens here (the start, or after a full stop, a question mark or a colon and a space, or a learner's paragraph mark). */
+const opensSentence = (t: string, at: number): boolean => /(?:^|[.?!:¶] |\n)$/.test(t.slice(Math.max(0, at - 3), at));
 
 /** Words after which a measure needs no "the" of its own: a determiner, a possessive, a join or a list comma. */
 const NO_THE = new Set([
@@ -106,7 +106,8 @@ function spellSegment(seg: string, done: Set<string>): string {
   if (/ = /.test(t)) return t;
   for (const m of t.matchAll(WORD)) {
     const k = m[1]!, pl = m[2]!, at = m.index!;
-    if (done.has(k)) continue;
+    // (a talk's title named in quotes keeps its words: “MASLD and portal hypertension”)
+    if (done.has(k) || t.lastIndexOf('“', at) > t.lastIndexOf('”', at)) continue;
     const long = GLOSSARY[k]!.long, plong = pl ? `${long}s` : long;
     const before = t.slice(Math.max(0, at - 120), at), after = t.slice(at + m[0].length, at + m[0].length + 100);
     // (already a definition: "(HVPG)" or "(CSPH, ...", "HVPG (hepatic venous pressure gradient)", or the long form just before: "the hepatic venous pressure gradient, or HVPG")
@@ -116,7 +117,7 @@ function spellSegment(seg: string, done: Set<string>): string {
     const art = articleBefore(t, at);
     // (a measure spelled out takes its "the" where nothing stands before it: "Read the serum–ascites albumin gradient (SAAG)", "The hepatic venous pressure gradient (HVPG) falls")
     const prev = /([A-Za-z’']+)[ ]$/.exec(t.slice(Math.max(0, at - 20), at))?.[1]?.toLowerCase();
-    const bare = !art && !!GLOSSARY[k]!.the && (at === 0 || !prev ? at === 0 || /[.?!:] $|\n$/.test(t.slice(Math.max(0, at - 3), at)) : !NO_THE.has(prev) && !QUALIFIES.test(prev));
+    const bare = !art && !!GLOSSARY[k]!.the && (at === 0 || !prev ? at === 0 || /[.?!:¶] $|\n$/.test(t.slice(Math.max(0, at - 3), at)) : !NO_THE.has(prev) && !QUALIFIES.test(prev));
     const lead = art ? art.from : at, said = opensSentence(t, lead) ? cap(plong) : plong;
     const article = art ? `${art.word[0] === 'A' ? cap(articleOfLong(long)) : articleOfLong(long)} ` : '';
     // (a sentence that opens with the abbreviation opens with the long form: "Hepatic venous pressure gradient (HVPG) is ...")

@@ -1,6 +1,7 @@
 // The learner wording of a slide (src/decks/say/learner.ts) replaces a field of a slide that exists, keeps that field's runtime tokens, and reaches the printed notes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { LEARNER, learnerSlide } from '../src/decks/say/learner.ts';
 import { textbookDeck } from '../src/decks/say/textbook.ts';
@@ -37,4 +38,13 @@ test('a learner entry replaces the field before the textbook pass', async () => 
     assert.equal(learnerSlide('circulation', s).notes, 'Portal blood passes through two capillary beds.');
     assert.equal(textbookDeck(deck).slides[0]!.notes, 'Portal blood passes through two capillary beds.');
   } finally { delete (LEARNER as Record<string, unknown>)[`circulation/${s.id}`]; }
+});
+
+test('a slide cut for a screen prints the learner\'s words once: no later part adds its share of the talk\'s own words (Encephalopathy 5 to 8 told the rifaximin trial twice, 23 Dec)', () => {
+  for (const [w, h] of [[1280, 1000], [390, 844]]) {
+    const out = execFileSync(process.execPath, [new URL('./learner-cuts.ts', import.meta.url).pathname, String(w), String(h)], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+    const { cut, twice } = JSON.parse(out.trim().split('\n').at(-1)!) as { cut: number; twice: string[] };
+    assert.ok(cut > 20, `${w} x ${h}: ${cut} cut slides read`);
+    assert.deepEqual(twice, [], `${w} x ${h}`);
+  }
 });
