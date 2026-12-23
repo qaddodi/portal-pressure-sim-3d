@@ -5,14 +5,13 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
   start: {
     title: 'Origin of ascites in the sinusoids',
     line: 'The sinusoidal pressure drives plasma into the space of Disse. The hepatic lymphatics drain this fluid until filtration exceeds their capacity.',
-    notes: 'The wall of the hepatic sinusoid is fenestrated, and plasma passes through it easily. The force that drives the plasma out is the hydrostatic pressure in '
-      + 'the sinusoid, which is normally only about 5 mmHg. The fluid that enters the space of Disse is collected by the hepatic lymphatics, which return it to the '
-      + 'blood through the thoracic duct. '
-      + '¶ When the sinusoidal pressure increases, more plasma is filtered, and the hepatic lymph flow can rise many-fold. As long as the lymphatics carry all of '
-      + 'this fluid, no ascites forms. When filtration exceeds their capacity, lymph weeps from the liver surface into the peritoneal cavity. Ascites in portal '
-      + 'hypertension is therefore mostly lymph, from the liver and, to a lesser degree, the intestine. '
-      + '¶ This patient has clinically significant portal hypertension (CSPH). Ascites can develop once the HVPG is {fact:gradient.ge-10-mmhg}, the CSPH threshold, '
-      + 'and the risk rises with the gradient. Source: Tanaka and Iwakiri 2016.',
+    notes: 'The wall of the hepatic sinusoid is fenestrated, and plasma passes through it easily. The force that drives the plasma out is the hydrostatic '
+      + 'pressure in the sinusoid, which is normally only about 5 mmHg. The fluid that enters the space of Disse is collected by the hepatic lymphatics, which '
+      + 'return it to the blood through the thoracic duct. ¶ When the sinusoidal pressure increases, more plasma is filtered, and the hepatic lymph flow can rise '
+      + 'many-fold. As long as the lymphatics carry all of this fluid, no ascites forms. When filtration exceeds their capacity, lymph leaks from the liver '
+      + 'surface into the peritoneal cavity. The protein in this lymph draws more fluid out of the intestinal tissue, and this fluid adds to the ascites. ¶ This '
+      + 'patient has clinically significant portal hypertension (CSPH). Ascites can develop once the HVPG is {fact:gradient.ge-10-mmhg}, the CSPH threshold, and '
+      + 'the risk rises with the gradient. Source: Tanaka and Iwakiri 2016.',
   },
   lymph: {
     title: 'Hepatic lymph flow',
@@ -140,10 +139,11 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
     title: 'Ascites in Budd–Chiari syndrome',
     line: 'The resistance in the hepatic veins congests a liver that is not yet fibrotic. The sinusoids are still fenestrated, so the SAAG is high and the total '
       + 'protein is {fact:protein.ge-2p5-gdl}.',
-    notes: 'In Budd–Chiari syndrome the resistance lies in the hepatic veins, and the sinusoidal pressure rises. The ascitic fluid is the same as in heart failure, and '
-      + 'the JVP distinguishes the two. In Budd–Chiari syndrome the JVP is normal, because the right atrium lies downstream of the obstruction. '
-      + '¶ Over months the congested liver can become fibrotic and its sinusoids capillarized. The total protein then falls toward the cirrhotic range. Ascites with '
-      + 'abdominal pain and hepatomegaly, in a patient with a myeloproliferative neoplasm or in pregnancy, calls for Doppler ultrasound of the hepatic veins.',
+    notes: 'In Budd–Chiari syndrome the resistance lies in the hepatic veins, and the sinusoidal pressure rises. The ascitic fluid is the same as in heart '
+      + 'failure, and the JVP distinguishes the two. In Budd–Chiari syndrome the JVP is normal, because the right atrium lies downstream of the obstruction. ¶ '
+      + 'Over months the congested liver can become fibrotic and its sinusoids capillarized. The total protein then falls toward the cirrhotic range. Ascites '
+      + 'with abdominal pain and hepatomegaly, in a patient with a myeloproliferative neoplasm or in pregnancy, is evaluated with Doppler ultrasound of the '
+      + 'hepatic veins.',
   },
   map: {
     title: 'Causes of ascites by SAAG and total protein',
@@ -229,23 +229,21 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
   },
   tips: {
     title: 'TIPS for refractory ascites',
-    notes: 'A TIPS connects the portal vein to a hepatic vein, and portal blood flows through it instead of through the sinusoids. The sinusoidal pressure falls, and '
-      + 'less lymph forms. The kidneys also stop retaining sodium. The urine sodium rises and the renin falls over the weeks, as Quiroga and colleagues found a '
-      + 'month after a TIPS for refractory ascites (Hepatology 1995). In patients the resolution of the ascites can take months, and diuretics are continued at '
-      + 'first. '
-      + '¶ The portal perfusion of the liver falls as well, and blood from the intestine reaches the systemic circulation without passing through the liver. For '
-      + 'this reason the history of overt hepatic encephalopathy and its treatment is reviewed before the procedure. A prior episode is not an absolute '
-      + 'contraindication, and rifaximin is a strong recommendation. The usual contraindications are recurrent hepatic encephalopathy, heart failure, pulmonary '
-      + 'hypertension and advanced liver failure. '
-      + '¶ In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in selected patients. In the trial by Bureau et al '
-      + '(Gastroenterology 2017, 62 patients with recurrent ascites), the 1-year transplant-free survival was 93% with a covered TIPS and 52% with LVP plus albumin. '
-      + '¶ No PSG target is set for ascites. Baveno VIII asks for the smallest diameter that works, dilated stepwise. For variceal bleeding {fact:hvpg.lt-12-mmhg} '
-      + 'is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under {fact:gradient.under-12-mmhg}, stated for gastric varices). '
-      + 'Source: Baveno VIII 6.6, 6.14, 6.15; Quiroga, Hepatology 1995, PMID 7705810.',
+    notes: 'A TIPS connects the portal vein to a hepatic vein, and portal blood flows through it instead of through the sinusoids. The sinusoidal pressure falls, '
+      + 'and less lymph forms. The kidneys also stop retaining sodium. The urine sodium rises and the renin falls over the weeks, as Quiroga and colleagues found '
+      + 'a month after a TIPS for refractory ascites (Hepatology 1995). In patients the resolution of the ascites can take months, and diuretics are continued at '
+      + 'first. ¶ The portal perfusion of the liver falls as well, and blood from the intestine reaches the systemic circulation without passing through the '
+      + 'liver. For this reason the history of overt hepatic encephalopathy and its treatment is reviewed before the procedure. A prior episode is not an '
+      + 'absolute contraindication, and rifaximin is a strong recommendation. The usual contraindications are recurrent hepatic encephalopathy, heart failure, '
+      + 'pulmonary hypertension and advanced liver failure. ¶ In recurrent or refractory ascites, a covered TIPS improves survival over repeated paracentesis in '
+      + 'selected patients. In the trial by Bureau et al (Gastroenterology 2017, 62 patients with recurrent ascites), the 1-year transplant-free survival was 93% '
+      + 'with a covered TIPS and 52% with LVP plus albumin. ¶ No PSG target is set for ascites. Baveno VIII advises the smallest effective diameter, dilated '
+      + 'stepwise. For variceal bleeding {fact:hvpg.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under '
+      + '{fact:gradient.under-12-mmhg}, stated for gastric varices). Source: Baveno VIII 6.6, 6.14, 6.15; Quiroga, Hepatology 1995, PMID 7705810.',
   },
   complications: {
     title: 'Complications of ascites',
-    line: 'Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin.',
+    line: 'A diagnostic paracentesis is performed on every admission to exclude SBP. HRS-AKI is treated with terlipressin and albumin.',
     notes: 'Spontaneous bacterial peritonitis is an infection of the ascites. The admission paracentesis applies to every patient admitted with decompensation, and '
       + 'antibiotics are started promptly. Short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis. After an episode of SBP, '
       + 'antibiotic prophylaxis should be considered to prevent a recurrence, and it is stopped if the patient recompensates. '

@@ -1,0 +1,18 @@
+# engine pin healthy heart fill response
+
+Logged: 23 Dec 2026 12:58 PM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** a litre of fluid SLOWED the healthy model's heart by 1.2 beats. Every published fluid load speeds it up and none slows it: Di Donato 1982 +14 beats on a litre of dextran (n 10), Fujimoto 2013 +9 and +7 on about a litre of saline in five minutes (n 20 and 27), Kumar 2004 +3.8, Umgelter 2008 +1. Two of the engine's validation rows therefore moved the wrong way, which is the only kind of miss that cannot be explained by a cohort difference.
+
+**Fix:** engine pin 87d93b35 to b1ae6dea (engine PR 131, local full tier 119 of 119). Both ends of the atrial-stretch law were wrong. The ceiling on that arm (`REFLEX.stretchCap`) was 6 beats/min and the arterial arm takes about 2.8 off on this protocol, so the largest rise the healthy model could produce was about 3.2 at any gain: the published rises were unreachable by construction. Mohammad raised it to 15 on a card. That alone moved the rate only to -0.32, still a fall, so the rest of the cause was found: the healthy gain multiplied Di Donato's interval sensitivity by the patient's own resting rate squared, which at the model's 62 beats/min halved the paper's measured 1.538 beats/min/mmHg to 0.769. A change in rate is the product of the two rates and the change in interval, so the paper's own arithmetic is `* 81 * 95`, and the gain now reads the beats as measured. He chose "Keep both".
+
+Healthy on Fujimoto's protocol: -1.20 to +1.66 beats, and -1.19 to +1.71. Across the ledger: six rows better, one worse, and no comparison anywhere now moves the wrong way (ten this morning); 126 rows inside their study's range, up from 121.
+
+In this repo nothing a slide types moved. No deck source changed and no deck drifted outside its departure tolerance, so only the pin stamps changed in the four `*-3d.json` records. The csph fingerprint, the bedside rest, the action fresh frames, the five histories and the tutorial's 24 patients were remade by `npm run repin`; the moves are 0.1 mmHg and fractions of a beat (tutorial MAP 89.3 to 89.4, PPG 13.9 to 14.0). Both tutorial PDFs rebuilt. Heart rate is where it shows: about a beat on a patient whose filling a drug or a load has shifted, nothing at rest with neither.
+
+One test had pinned the bug. `test/reflex-cirrhosis.mjs` in the engine required the healthy rate NOT to rise above 0.5 beats on a load, so it guarded the very miss it was meant to catch; it now requires a rise, at most the largest measured 14.
+
+**To test:** on a device, open any talk with a transfusion or an albumin infusion and watch the heart rate: it rises where it used to sit still or dip. Settings > Help > Tutorial is rebuilt. Here: `node --test tests/engine-numbers.test.ts tests/histories.test.ts tests/tutorial.test.ts tests/advanced.test.ts`, or in the engine `node validation/run.mjs` then `node test/validation-ledger.mjs`.
+
+**Could still be wrong:** the magnitude is still short of Fujimoto's +9 and +7 (the model gives +1.7), and what is left of that gap is the model's healthy resting rate of 62 against those cohorts' 80 and 70. The ledger has no healthy resting-rate row at all, which is worth adding. Two tests were red at the fork point and are not from this change: `tests/walk-count-baseline.json` lost the line the failure message asked for, and `tests/ten-years-scores.test.ts` is quarantined to 5 Jan, owner "Critique the lecture notes' writing" (the Ten years Day 0 liver slide says MELD 3 where its own case card computes 7). The push gate ran 297 files and was PARTIAL: 1,576 files reach a pin change deeper than its budget allows.

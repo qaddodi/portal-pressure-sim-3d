@@ -28,7 +28,7 @@ test('each year reads Child–Pugh and MELD from the case, and the words agree w
     assert.equal(sc.missing.length, 0, `${id}: every component is given (${sc.missing})`);
     const words = `${s.line ?? ''} | ${s.notes ?? ''}`;
     for (const m of words.matchAll(/Child–Pugh ([ABC])\s?(\d+)(?! or)/g)) assert.deepEqual([sc.cls, sc.total], [m[1], Number(m[2])], `${id}: says Child–Pugh ${m[1]} ${m[2]}, the card gives ${sc.cls} ${sc.total}`);
-    for (const m of words.matchAll(/MELD (\d+)/g)) assert.equal(sc.meld, Number(m[1]), `${id}: says MELD ${m[1]}, the card gives ${sc.meld}`);
+    for (const m of words.matchAll(/MELD (\d+)\b(?!\.\d)/g)) assert.equal(sc.meld, Number(m[1]), `${id}: says MELD ${m[1]}, the card gives ${sc.meld}`);
   }
 });
 

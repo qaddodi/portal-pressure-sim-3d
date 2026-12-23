@@ -61,12 +61,12 @@ export const CIRCUIT: Readonly<Record<string, LearnerFields>> = {
     title: 'Transjugular intrahepatic portosystemic shunt in parallel with the sinusoids',
     line: 'A covered stent in parallel with the sinusoids has a far lower resistance than they or any collateral, so it carries most of the portal flow. The gradient '
       + 'falls from a PPG of {ppg@parallel} without a stent to a portosystemic gradient (PSG) of {ppg}.',
-    notes: 'Blood divides between parallel paths according to their resistances, and the path with the lowest resistance receives the largest share. When the stent is '
-      + 'open, most of the portal blood reaches the hepatic vein without passing through the sinusoids, and the gradient falls to {fact:hvpg.lt-12-mmhg}. The portal '
-      + 'perfusion of the liver decreases, and there is a risk of hepatic encephalopathy. '
-      + '¶ The figure shows the PSG and the shunted share of the blood for covered stents {fact:tips.stent.range} wide, and the ring marks the stent in this '
-      + 'patient. When the stent is wider, the PSG is lower and more portal blood bypasses the liver. An 8 mm stent is a compromise between the two effects. The '
-      + 'liver blood flow in this patient barely changes with the width, because the hepatic artery makes up the difference.',
+    notes: 'Blood divides between parallel paths according to their resistances, and the path with the lowest resistance receives the largest share. When the '
+      + 'stent is open, most of the portal blood reaches the hepatic vein without passing through the sinusoids, and the gradient falls to '
+      + '{fact:hvpg.lt-12-mmhg}. The portal perfusion of the liver decreases, and there is a risk of hepatic encephalopathy. ¶ The figure shows the PSG and the '
+      + 'shunted share of the blood for covered stents {fact:tips.stent.range} wide, and the ring marks the stent in this patient. When the stent is wider, the '
+      + 'PSG is lower and more portal blood bypasses the liver. An 8 mm stent is a compromise between the two effects. The liver blood flow in this patient '
+      + 'barely changes with the width, because the hepatic artery makes up part of the difference.',
   },
   relation: {
     title: 'Relation between portal flow and the PPG',

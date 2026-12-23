@@ -240,7 +240,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     },
   },
   'prehepatic/anticoag': {
-    prompt: 'She starts therapeutic anticoagulation at once and takes it for {fact:interval.ge-6-months}. What does the model show for the thrombus and the HVPG?',
+    prompt: 'She starts therapeutic anticoagulation at diagnosis and takes it for {fact:interval.ge-6-months}. What does the model show for the thrombus and the HVPG?',
     commit: {
       kind: 'choose',
       options: [

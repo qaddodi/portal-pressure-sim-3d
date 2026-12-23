@@ -26,8 +26,9 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
   },
   year2: {
     title: 'Resolution of CSPH two years after cure',
-    line: 'His HVPG, measured off carvedilol, is {hvpg} ({fact:gradient.lt-10-mmhg|pill}). CSPH has resolved, although the HVPG is not normal. He never decompensated, '
-      + 'and Baveno VIII gives no stiffness rule after cure for such a patient, so his LSM of {lsm} and platelets of {plt} do not decide it.',
+    line: 'His HVPG, measured off carvedilol, is {hvpg} ({fact:gradient.lt-10-mmhg|pill}). CSPH has resolved, although the HVPG is not normal. He never '
+      + 'decompensated, and Baveno VIII gives no stiffness rule after cure for such a patient, so his LSM of {lsm} and platelets of {plt} are not used to judge '
+      + 'it.',
     notes: 'After the cause has been treated, Baveno VIII advises reassessing CSPH. Its rules for showing that CSPH has resolved are an HVPG {fact:gradient.lt-10-mmhg} '
       + 'off the drug, an LSM {fact:lsm.lt-10-kpa}, or an LSM {fact:lsm.lt-15-kpa} with a spleen stiffness (SSM) {fact:ssm.lt-25-kpa}. These rules are written for '
       + 'recompensated patients and have no counterpart for others. In this patient the pressure itself, measured off carvedilol, is therefore the test. A fall in '
@@ -52,12 +53,13 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
       + 'rules CSPH out. After cure his stiffness has decreased and his platelet count has increased, but both still lie in the indeterminate zone.',
   },
   'path-stopcarv': {
-    title: 'Stopping carvedilol after CSPH has resolved',
-    line: 'CSPH has resolved at an HVPG of {hvpg} ({fact:gradient.lt-10-mmhg|pill}) measured off carvedilol, so carvedilol may be stopped. HCC surveillance continues.',
-    notes: 'The statement on stopping carvedilol is a weak recommendation. It is written for recompensated patients, as are the statements on showing that CSPH has '
-      + 'resolved. He never decompensated, so only the HVPG branch of the criteria applies to him. The stiffness cut-offs do not apply, and the older post-cure '
-      + 'rule, an LSM cut-off with platelets, is not part of Baveno VIII. '
-      + '¶ Varices and collaterals may persist after CSPH has resolved, so they are no reason to keep the drug. Source: Baveno VIII 3.14b, 7.15 to 7.19.',
+    title: 'Carvedilol after CSPH has resolved',
+    line: 'CSPH has resolved at an HVPG of {hvpg} ({fact:gradient.lt-10-mmhg|pill}) measured off carvedilol. Stopping the drug is considered in recompensated '
+      + 'patients, and it is not established for a patient who never decompensated. HCC surveillance continues.',
+    notes: 'The statement on stopping carvedilol is a weak recommendation. The statements on showing that CSPH has resolved are also written for recompensated '
+      + 'patients. Of those criteria, only the HVPG branch applies to him. The stiffness cut-offs do not apply, and the older post-cure rule, an LSM cut-off with '
+      + 'platelets, is not part of Baveno VIII. ¶ In a recompensated patient, varices and collaterals may persist after CSPH has resolved, and they are no reason '
+      + 'to keep the drug. Source: Baveno VIII 3.14b, 7.15 to 7.19.',
   },
   high: {
     title: 'A higher HVPG before cure',
@@ -69,8 +71,8 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
   },
   high2: {
     title: 'Persistence of CSPH two years after cure',
-    line: 'Her LSM of {lsm} is in the indeterminate zone and cannot decide alone. The HVPG is {hvpg} ({fact:csph.hvpg|pill}), so CSPH persists and she continues '
-      + 'carvedilol.',
+    line: 'Her LSM of {lsm} is in the indeterminate zone and is not sufficient alone. The HVPG is {hvpg} ({fact:csph.hvpg|pill}), so CSPH persists and she '
+      + 'continues carvedilol.',
     notes: 'When the HVPG starts well above {fact:hvpg.below-10-mmhg}, a partial fall leaves it above this value. CSPH therefore often persists after cure, and the '
       + 'risk of decompensation persists with it. HCC surveillance {fact:afp.every-6-months} continues.',
   },
@@ -84,26 +86,24 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
   masld: {
     title: 'Weight loss and liver stiffness in MASLD',
     line: 'A 12% weight loss over a year lowers her LSM from the indeterminate zone to {lsm} and raises her platelets to {plt}. These values now rule CSPH out.',
-    notes: 'In obesity the LSM often overestimates the portal pressure, so at a BMI of 30 or more an LSM {fact:lsm.rulein} no longer rules CSPH in. Baveno VIII then '
-      + 'uses ANTICIPATE-NASH, which adds the BMI, and calls CSPH present at a probability of {fact:anticipate.ormore-75-pct} or more. The rule-out thresholds, an '
-      + 'LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}, hold whatever the etiology. '
-      + '¶ When the excess weight is lost, the cause of the liver injury is reduced, and fibrosis can regress. In MASLD-related cACLD, Baveno VIII links a weight '
-      + 'loss of {fact:share.ge-10-pct} with a fall in LSM of {fact:lsmfall.ge-30-pct}. A confirmed change of {fact:lsmfall.ge-30-pct} goes with a meaningful change '
-      + 'in the risk of liver-related events, particularly when the LSM crosses {fact:lsm.crosses-15-kpa}. '
-      + '¶ Diet and exercise come first. GLP-1-based therapies can be used for their approved indications, obesity included. Bariatric surgery suits selected '
-      + 'patients without CSPH, and patients with CSPH only at expert centers. '
-      + '¶ In the figure her body weight falls from 100% to 88%, spread evenly over the year, and the fibrosis regresses in step. The LSM is calculated from the '
+    notes: 'In obesity the LSM often overestimates the portal pressure, so at a BMI of 30 or more an LSM {fact:lsm.rulein} no longer rules CSPH in. Baveno VIII '
+      + 'then uses ANTICIPATE-NASH, which adds the BMI, and calls CSPH present at a probability of {fact:anticipate.ormore-75-pct} or more. The rule-out '
+      + 'thresholds, an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}, hold whatever the etiology. ¶ When the excess weight is lost, the '
+      + 'cause of the liver injury is reduced, and fibrosis can regress. In MASLD-related cACLD, Baveno VIII links a weight loss of {fact:share.ge-10-pct} with a '
+      + 'fall in LSM of {fact:lsmfall.ge-30-pct}. A confirmed change of {fact:lsmfall.ge-30-pct} goes with a meaningful change in the risk of liver-related '
+      + 'events, particularly when the LSM crosses {fact:lsm.crosses-15-kpa}. ¶ Diet and exercise are the first treatment. GLP-1-based therapies can be used for '
+      + 'their approved indications, obesity included. Bariatric surgery suits selected patients without CSPH, and patients with CSPH only at expert centers. ¶ '
+      + 'In the figure her body weight falls from 100% to 88%, spread evenly over the year, and the fibrosis regresses in step. The LSM is calculated from the '
       + 'fibrosis alone, without the effect of steatosis. Source: Baveno VIII 2.9, 2.13; Zhou 2026.',
   },
   alcohol: {
     title: 'Abstinence in alcohol-associated cirrhosis',
     line: 'After a year of abstinence, his HVPG has fallen to {hvpg} and his LSM to {lsm}. A relapse to drinking would raise the HVPG again.',
-    notes: 'Abstinence is the etiologic treatment in alcohol-associated cirrhosis. The HVPG falls within months of the last drink, and it falls more in patients who '
-      + 'stop completely than in those who cut down. The alcohol-related inflammation resolves early, and much of the early fall in LSM reflects this, so the LSM is '
-      + 'best interpreted after some months of abstinence. '
-      + '¶ Support to maintain abstinence is part of the treatment. The choice of counseling and pharmacotherapy rests with an addiction specialist, because neither '
-      + 'guideline cited here names a drug. Carvedilol is continued while CSPH persists, and HCC surveillance {fact:afp.every-6-months} continues for life. In this '
-      + 'patient the fibrosis regresses evenly over the year, with no relapses.',
+    notes: 'Abstinence is the etiologic treatment in alcohol-associated cirrhosis. The HVPG falls within months of the last drink. The alcohol-related '
+      + 'inflammation resolves early, and much of the early fall in LSM reflects this, so the LSM is best interpreted after some months of abstinence. ¶ Support '
+      + 'to maintain abstinence is part of the treatment. The choice of counseling and pharmacotherapy rests with an addiction specialist, because neither '
+      + 'guideline cited here names a drug. Carvedilol is continued while CSPH persists, and HCC surveillance {fact:afp.every-6-months} continues for life. In '
+      + 'this patient the fibrosis regresses evenly over the year, with no relapses.',
   },
   allpatients: {
     title: 'HVPG of the four patients over two years',
@@ -118,14 +118,13 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
     title: 'Persistence of CSPH after cure',
     line: 'Cure lowered the HVPG of the first patient from {hvpg@before} to {hvpg@year2} ({fact:gradient.lt-10-mmhg|pill}). The second patient started at {hvpg@high} '
       + 'and is at {hvpg} two years later, still {fact:csph.hvpg|pill}.',
-    notes: 'The figure relates the LSM on the x-axis to the HVPG and the platelet count on the y-axis. It follows one liver at degrees of fibrosis from mild to severe '
-      + 'cirrhosis, with each point at steady state after a year. When the cause is cured the fibrosis regresses, and the patient moves down this line. The fibrosis '
-      + 'of the second patient regresses less over the two years. '
-      + '¶ The dashed lines mark 10 on both axes, which are the HVPG and LSM cut-offs that Baveno VIII gives for a recompensated patient. These two patients never '
-      + 'decompensated, so the HVPG off carvedilol decides. How far the HVPG must fall to prevent decompensation is not yet established (earlier Baveno consensus, '
-      + 'which Baveno VIII keeps). '
-      + '¶ Real recoveries vary far more than these points. The MASLD patient is not included, because at a BMI of 30 or more the LSM overestimates the portal '
-      + 'pressure and the line does not describe her. Source: Baveno VIII 1.16, 7.16, 7.19, Fig. 2.',
+    notes: 'The figure relates the LSM on the x-axis to the HVPG and the platelet count on the y-axis. It follows one liver at degrees of fibrosis from mild to '
+      + 'severe cirrhosis, with each point at steady state after a year. When the cause is cured the fibrosis regresses, and the patient moves down this line. '
+      + 'The fibrosis of the second patient regresses less over the two years. ¶ The dashed lines mark 10 on both axes, which are the HVPG and LSM cut-offs that '
+      + 'Baveno VIII gives for a recompensated patient. These two patients never decompensated, so the resolution of CSPH is judged by the HVPG off carvedilol. '
+      + 'How far the HVPG must fall to prevent decompensation is not yet established (earlier Baveno consensus, which Baveno VIII keeps). ¶ Real recoveries vary '
+      + 'far more than these points. The MASLD patient is not included, because at a BMI of 30 or more the LSM overestimates the portal pressure and the line '
+      + 'does not describe her. Source: Baveno VIII 1.16, 7.16, 7.19, Fig. 2.',
   },
   summary: {
     title: 'Summary of treating the cause',

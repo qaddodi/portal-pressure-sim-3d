@@ -41,7 +41,7 @@ export const TIPPING: Readonly<Record<string, LearnerFields>> = {
     notes: 'The arterial pressure can fall during an operation, and the cirrhotic liver is especially prone to ischemic injury when it does. The fluid given during and '
       + 'after the operation can raise the portal pressure further. In compensated cirrhosis with CSPH, Baveno VIII names both ACLF and decompensation as '
       + 'consequences of surgery, and it states that the risk rises with the severity of portal hypertension. '
-      + '¶ The HVPG threshold applies to candidates for non-hepatic abdominal surgery. It is an earlier Baveno statement that Baveno VIII leaves standing. A '
+      + '¶ The HVPG threshold applies to candidates for non-hepatic abdominal surgery. It comes from an earlier Baveno consensus, and Baveno VIII keeps it. A '
       + 'preoperative TIPS lowers the portal pressure, and it may be considered before major surgery to reduce the risk of postoperative decompensation (low-quality '
       + 'evidence, weak recommendation). '
       + '¶ Periodontal disease is also associated with a higher risk of decompensation, and regular dental and periodontal care may lower it (weak recommendations). '

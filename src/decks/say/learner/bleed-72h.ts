@@ -7,13 +7,12 @@ export const BLEED_72H: Readonly<Record<string, LearnerFields>> = {
     line: 'A 57-year-old man is vomiting blood. The heart rate is {hr} and the blood pressure {map}. The hemoglobin, {hb}, is still near his usual value, and it will '
       + 'settle near {hbTo} as the plasma refills.',
     notes: 'When blood is lost, the venous return and the stroke volume decrease, and the sympathetic nervous system raises the heart rate and constricts the '
-      + 'arterioles. These changes begin at once, and the hemoglobin changes later. Plasma and red cells are lost together, so the proportion of red cells in the '
-      + 'remaining blood is unchanged, and the first value may underestimate the acute blood loss. Over the next day or two interstitial fluid moves into the '
-      + 'capillaries and dilutes the remaining red cells. '
-      + '¶ For this reason his tachycardia and the history of hematemesis matter more than the first hemoglobin. He is no longer taking carvedilol, which would have '
-      + 'blunted the heart-rate response. In a patient on a beta-blocker, a normal heart rate is not reassuring. '
-      + '¶ Intubation before the endoscopy is for altered consciousness or active hematemesis. He goes to an ICU or intermediate care unit. Source: Baveno VIII 5.5, '
-      + '5.21; Carter 2015; Iijima 2013.',
+      + 'arterioles. These changes begin as the blood is lost, and the hemoglobin changes later. Plasma and red cells are lost together, so the proportion of red '
+      + 'cells in the remaining blood is unchanged, and the first value may underestimate the acute blood loss. Over the next day or two interstitial fluid moves '
+      + 'into the capillaries and dilutes the remaining red cells. ¶ For this reason his tachycardia and the history of hematemesis matter more than the first '
+      + 'hemoglobin. He is no longer taking carvedilol, which would have blunted the heart-rate response. In a patient on a beta-blocker, a normal heart rate is '
+      + 'not reassuring. ¶ Intubation before the endoscopy is for altered consciousness or active hematemesis. He goes to an ICU or intermediate care unit. '
+      + 'Source: Baveno VIII 5.5, 5.21; Carter 2015; Iijima 2013.',
   },
   'first-hour': {
     title: 'Treatment in the first hour',
@@ -71,14 +70,13 @@ export const BLEED_72H: Readonly<Record<string, LearnerFields>> = {
     title: 'TIPS after the preferred window',
     line: 'A later TIPS may still help, within {fact:tips.late.cps-b} for Child–Pugh B above 7 with active bleeding (Baveno VIII, a weak recommendation). Two days '
       + 'after admission the bands hold, and his hemoglobin has settled to {hb}.',
-    notes: 'The earliest TIPS slot for this patient is at hour 84. The statement on a later TIPS is new in Baveno VIII, and it applies when the criteria are met but '
-      + 'the preferred window was missed. Child–Pugh C 10 to 13 has the longer window, within {fact:tips.late.cps-c} (LoE 4). Baveno VIII still asks for 72 hours, '
-      + 'ideally 24, and the late window is for when that could not be done. '
-      + '¶ The evidence is limited. One retrospective series (Dong and colleagues, Heliyon 2024, Wuhan, China; 63 patients) found no difference in death or '
-      + 'rebleeding between a TIPS before 72 hours and one between 72 hours and 5 days. The research agenda of Baveno VIII asks for a trial of a delay of 1 or 2 '
-      + 'weeks against carvedilol or a beta-blocker with banding. '
-      + '¶ Octreotide is continued until the TIPS. The plasma has now refilled, and the hemoglobin has fallen to the level that reflects the blood he lost. Source: '
-      + 'Baveno VIII 5.7, 5.31, 5.32, RA5.7; PMID 38863871.',
+    notes: 'The earliest TIPS slot for this patient is at hour 84. The statement on a later TIPS is new in Baveno VIII, and it applies when the criteria are met '
+      + 'but the preferred window was missed. Child–Pugh C 10 to 13 has the longer window, within {fact:tips.late.cps-c} (LoE 4). The recommended window is still '
+      + '72 hours, ideally 24, and the late window is for when that could not be done. ¶ The evidence is limited. One retrospective series (Dong and colleagues, '
+      + 'Heliyon 2024, Wuhan, China; 63 patients) found no difference in death or rebleeding between a TIPS before 72 hours and one between 72 hours and 5 days. '
+      + 'The research agenda of Baveno VIII includes a trial of a delay of 1 or 2 weeks against carvedilol or a beta-blocker with banding. ¶ Octreotide is '
+      + 'continued until the TIPS. The plasma has now refilled, and the hemoglobin has fallen to the level that reflects the blood he lost. Source: Baveno VIII '
+      + '5.7, 5.31, 5.32, RA5.7; PMID 38863871.',
   },
   rebleed: {
     title: 'Treatment failure at hour 60',
@@ -124,8 +122,7 @@ export const BLEED_72H: Readonly<Record<string, LearnerFields>> = {
       + 'The TIPS lowers it.',
     notes: 'The vasoactive drug and the antibiotic are given at the door, transfusion is restrictive, to {fact:hb.transfuse.target}, and endoscopy follows '
       + '{fact:endoscopy.within-12-hours}. The need for a TIPS is decided at the endoscopy, before any rebleed. This patient had his TIPS at hour 62 as a salvage '
-      + 'TIPS, because the earliest slot was hour 84. '
-      + '¶ Baveno VIII asks for a preemptive TIPS within {fact:tips.window.max}, ideally 24, and allows a week for him as a weak recommendation. Source: Baveno VIII '
-      + '5.17, 5.31, 5.32.',
+      + 'TIPS, because the earliest slot was hour 84. ¶ Baveno VIII recommends a preemptive TIPS within {fact:tips.window.max}, ideally 24, and allows a week for '
+      + 'him as a weak recommendation. Source: Baveno VIII 5.17, 5.31, 5.32.',
   },
 };

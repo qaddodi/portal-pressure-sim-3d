@@ -18,13 +18,12 @@ export const VARICES: Readonly<Record<string, LearnerFields>> = {
   lapse: {
     title: 'Growth of varices as the gradient rises',
     line: 'Over six months here (years in most patients), the HVPG climbs from {hvpg@collat} to {hvpg}, and small varices become large.',
-    notes: 'The flow through the collaterals increases with the gradient, and the higher flow and pressure dilate the varices. By the end of this period about two '
-      + 'thirds of the portal flow is shunted around the liver. The figure compresses years of disease progression into six months. In patients, about 1 in 10 small '
-      + 'varices become large each year. '
-      + '¶ The spleen drains into the same high-pressure system, so it becomes congested and enlarged. More platelets are held in the enlarged spleen, and the '
-      + 'platelet count in the blood falls. This is called hypersplenism. For this reason thrombocytopenia with a high liver stiffness measurement (LSM) suggests '
-      + 'CSPH. Baveno VIII uses the same two measurements to spare patients an endoscopy: screening endoscopy can be avoided when the LSM is {fact:lsm.lt-20-kpa} '
-      + 'and the platelet count is {fact:lsm.ruleout.platelets}.',
+    notes: 'The flow through the collaterals increases with the gradient, and the higher flow and pressure dilate the varices. By the end of this period about '
+      + 'two thirds of the portal flow is shunted around the liver. The figure compresses years of disease progression into six months. In patients, about 1 in '
+      + '10 small varices become large each year. ¶ The spleen drains into the same high-pressure system, so it becomes congested and enlarged. More platelets '
+      + 'are held in the enlarged spleen, and the platelet count in the blood falls. This is called hypersplenism. For this reason thrombocytopenia with a high '
+      + 'liver stiffness measurement (LSM) suggests CSPH. Baveno VIII uses the same two measurements for screening endoscopy, which can be avoided when the LSM '
+      + 'is {fact:lsm.lt-20-kpa} and the platelet count is {fact:lsm.ruleout.platelets}.',
   },
   eso: {
     title: 'Esophageal varices',

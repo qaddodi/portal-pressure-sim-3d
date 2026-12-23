@@ -182,7 +182,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
      + "heartbeat, not a modeled ECG.",
    "ask": [
     "Why image the abdomen with contrast after a fundal variceal bleed?",
-    "To map the shunts and look for portal or splenic vein thrombosis; the anatomy decides between a TIPS and shunt obliteration."
+    "To map the shunts and look for portal or splenic vein thrombosis; the choice between a TIPS and shunt obliteration depends on the anatomy."
    ]
   },
   {

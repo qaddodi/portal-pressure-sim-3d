@@ -106,8 +106,9 @@ export const HYPERDYNAMIC: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of the circulatory changes',
-    notes: 'The hyperdynamic circulation increases with the portal pressure. Compensated cirrhosis shows little of it, and decompensated cirrhosis shows all of it. The '
-      + 'blood pressure is lower in advanced cirrhosis because the systemic vascular resistance falls more than the cardiac output rises. The same circulatory state '
-      + 'accompanies the sodium and water retention that leads to ascites. Every drug that lowers the portal pressure also acts on this circulation.',
+    notes: 'The hyperdynamic circulation increases with the portal pressure. Compensated cirrhosis shows little of it, and decompensated cirrhosis shows all of '
+      + 'it. The blood pressure is lower in advanced cirrhosis because the systemic vascular resistance falls more than the cardiac output rises. The same '
+      + 'circulatory state accompanies the sodium and water retention that leads to ascites. Beta-blockers and vasoconstrictors lower the portal pressure by '
+      + 'acting on this circulation.',
   },
 };

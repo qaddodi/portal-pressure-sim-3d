@@ -205,8 +205,8 @@ test('a part letter is keyed once: a panel named by its lens is said by the lens
   const { loadBuiltin } = await import('../src/decks/registry.ts');
   const d = (await loadBuiltin('prehepatic'))!;
   const page = handoutHTML(d);
-  assert.match(page, /<div class="line-say">(?:<p>[^]*?<\/p>)*?<p>[^<]*Choose the anticoagulant by liver function/, 'the second card\'s key line stands in the key block');
-  assert.doesNotMatch(page, /<div class="screen"><p>[^<]*Choose the anticoagulant by liver function/, 'and not as the first words of the On screen panel');
+  assert.match(page, /<div class="line-say">(?:<p>[^]*?<\/p>)*?<p>[^<]*The anticoagulant is chosen by liver function/, 'the second card\'s key line stands in the key block');
+  assert.doesNotMatch(page, /<div class="screen"><p>[^<]*The anticoagulant is chosen by liver function/, 'and not as the first words of the On screen panel');
 });
 
 test('the change-from-healthy chart names its states by what changed and its caption names the last one reached (B5)', async () => {

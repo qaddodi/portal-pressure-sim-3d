@@ -39,12 +39,12 @@ sheet 3 blank 12.5% fill 1.00
       section.slide.cont y0.0 h226.3 w90.0 "A 57-year-old man with met"
     div.col y226.3 h190.5 w90.0 "Lymph formation and lympha"
       section.slide y0.0 h190.5 w90.0 "Lymph formation and lympha"
-sheet 4 blank 5.8% fill 1.00
+sheet 4 blank 4.6% fill 1.00
   div.cols y0.0 h53.1 w185.9 "ThrombosisPortal vein thro"
     div.col y0.0 h52.0 w90.0 "ThrombosisPortal vein thro"
       section.slide.open y0.0 h52.0 w90.0 "ThrombosisPortal vein thro"
-    div.col y52.0 h29.5 w90.0 "Recent thrombosis that occ"
-      section.slide.cont.open y0.0 h29.5 w90.0 "Recent thrombosis that occ"
+    div.col y52.0 h34.9 w90.0 "Baveno VIII advises consid"
+      section.slide.cont.open y0.0 h34.9 w90.0 "Baveno VIII advises consid"
   div.band.plate-band y53.1 h98.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
     section.slide.plate.at-c y0.0 h98.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
       div.plate-head y4.7 h0.0 w185.9 ""
@@ -56,15 +56,15 @@ sheet 4 blank 5.8% fill 1.00
       section.slide.cont.open y0.0 h74.5 w90.0 "In cirrhosis the high resi"
     div.col y74.5 h76.0 w90.0 "Fig. 7 Flowtime in portal "
       section.slide.cont.open y0.0 h76.0 w90.0 "Fig. 7 Flowtime in portal "
-sheet 5 blank 0.5% fill 1.00
+sheet 5 blank 3.3% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Low-molecular-weight hepar"
     div.col y0.0 h225.5 w90.0 "Low-molecular-weight hepar"
       section.slide.cont y0.0 h67.7 w90.0 "Low-molecular-weight hepar"
       section.slide.open y67.7 h157.7 w90.0 "Portal vein lumen after si"
-    div.col y225.5 h227.6 w90.0 "The natural fibrinolytic s"
+    div.col y225.5 h214.5 w90.0 "The natural fibrinolytic s"
       section.slide.cont y0.0 h26.9 w90.0 "The natural fibrinolytic s"
-      section.slide.open y26.9 h200.8 w90.0 "Acute portal vein thrombos"
-sheet 6 blank 2.8% fill 1.00
+      section.slide.open y26.9 h187.6 w90.0 "Acute portal vein thrombos"
+sheet 6 blank 5.3% fill 1.00
   div.band.plate-band y0.0 h98.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
     section.slide.plate.at-c y0.0 h98.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
       div.plate-head y4.7 h0.0 w185.9 ""
@@ -72,10 +72,10 @@ sheet 6 blank 2.8% fill 1.00
         figure.fig.group y0.0 h87.3 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
         div.plate-text y87.3 h0.0 w0.0 ""
   div.cols y98.1 h129.6 w185.9 "Fig. 10 Flowtime in portal"
-    div.col y0.0 h127.2 w90.0 "Fig. 10 Flowtime in portal"
-      section.slide.cont y0.0 h127.2 w90.0 "Fig. 10 Flowtime in portal"
-    div.col y127.2 h119.1 w90.0 "Recanalization after six m"
-      section.slide.open y0.0 h119.1 w90.0 "Recanalization after six m"
+    div.col y0.0 h126.3 w90.0 "Fig. 10 Flowtime in portal"
+      section.slide.cont y0.0 h126.3 w90.0 "Fig. 10 Flowtime in portal"
+    div.col y126.3 h108.3 w90.0 "Recanalization after six m"
+      section.slide.open y0.0 h108.3 w90.0 "Recanalization after six m"
 sheet 7 blank 10.5% fill 1.00
   div.cols y0.0 h227.8 w185.9 "This is the portal vein of"
     div.col y0.0 h200.0 w90.0 "This is the portal vein of"
@@ -96,19 +96,20 @@ sheet 8 blank 4.9% fill 1.00
       section.slide.cont y0.0 h123.2 w90.0 "Fig. 14 Flowtime in Budd–C"
     div.col y123.2 h112.9 w90.0 "SummaryPortal pressure gra"
       section.slide.open y0.0 h112.9 w90.0 "SummaryPortal pressure gra"
-sheet 9 blank 9.3% fill 1.00
+sheet 9 blank 2.2% fill 1.00
   div.cols y0.0 h227.8 w185.9 "PV 20PV 21PV 22Fig. 15 Sho"
     div.col y0.0 h226.6 w90.0 "PV 20PV 21PV 22Fig. 15 Sho"
       section.slide.cont y0.0 h226.6 w90.0 "PV 20PV 21PV 22Fig. 15 Sho"
-    div.col y226.6 h191.4 w90.0 "Effect of each treatment o"
-      section.slide y0.0 h191.4 w90.0 "Effect of each treatment o"
-sheet 10 blank 3.6% fill 1.00
-  div.cols y0.0 h227.8 w185.9 "Summary of the choice of t"
-    div.col y0.0 h217.0 w90.0 "Summary of the choice of t"
-      section.slide y0.0 h84.9 w90.0 "Summary of the choice of t"
-      section.check.later.open y84.9 h132.2 w90.0 "Review questionsMore quest"
-    div.col y217.0 h221.8 w90.0 "Section 5 · Portal vein lu"
-      section.check.later.cont y0.0 h221.8 w90.0 "Section 5 · Portal vein lu"
+    div.col y226.6 h225.1 w90.0 "Effect of each treatment o"
+      section.slide y0.0 h186.8 w90.0 "Effect of each treatment o"
+      section.slide.open y186.8 h38.3 w90.0 "Summary of the choice of t"
+sheet 10 blank 11.2% fill 1.00
+  div.cols y0.0 h227.8 w185.9 "depends on where the throm"
+    div.col y0.0 h223.1 w90.0 "depends on where the throm"
+      section.slide.cont y0.0 h48.9 w90.0 "depends on where the throm"
+      section.check.later.open y48.9 h174.2 w90.0 "Review questionsMore quest"
+    div.col y223.1 h179.7 w90.0 "Section 6 · Acute portal v"
+      section.check.later.cont y0.0 h179.7 w90.0 "Section 6 · Acute portal v"
 sheet 11 blank 13.9% fill 0.39
   div.cols y0.0 h90.0 w185.9 "Chapter reviewCheck what y"
     div.col y0.0 h88.7 w90.0 "Chapter reviewCheck what y"

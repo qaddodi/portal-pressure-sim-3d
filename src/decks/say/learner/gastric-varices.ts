@@ -133,7 +133,7 @@ export const GASTRIC_VARICES: Readonly<Record<string, LearnerFields>> = {
   splenectomy: {
     title: 'Treatment of the spleen',
     line: 'Cyanoacrylate obliterated the varix and left its cause untreated. Removing or partially embolizing the spleen decompresses the splenic bed, so fundal '
-      + 'varices do not recur and the platelet count, {plt} now, rises.',
+      + 'varices recur less often and the platelet count, {plt} now, rises.',
     notes: 'When the spleen is removed, or when part of its arterial supply is embolized, less blood enters the obstructed splenic vein. The pressure in the short '
       + 'gastric veins falls. Fewer platelets are held in the spleen, and the platelet count in the blood rises. '
       + '¶ AASLD advises that bleeding gastric varices from isolated splenic vein thrombosis be considered for splenectomy, a splenic vein stent or splenic artery '
@@ -145,8 +145,8 @@ export const GASTRIC_VARICES: Readonly<Record<string, LearnerFields>> = {
   },
   relation: {
     title: 'Fundal and esophageal varices with the shunt open and closed',
-    line: 'With the gastrorenal shunt (GRS) open, the fundal varix grows with the HVPG, here to {gv}. After the GRS is occluded, the fundal varix stays small and the '
-      + 'esophageal varix grows instead.',
+    line: 'With the gastrorenal shunt (GRS) open, the fundal varix grows with the HVPG, here to {gv}. After the GRS is occluded, the fundal varix stays small and '
+      + 'the esophageal varix may grow.',
     notes: 'Each point in the figure is the same liver, with a gastrorenal shunt, at a different degree of cirrhosis, after 120 days at steady state. The varix '
       + 'diameters are plotted against the HVPG. The solid line is the shunt open, with part of the portal flow leaving through it, and the dashed lines are '
       + 'the shunt occluded by BRTO. The ring is the patient with the 9 mm fundal varix, with the shunt open. The other two rings show the effect of closing the '

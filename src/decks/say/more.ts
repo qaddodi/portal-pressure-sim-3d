@@ -25,7 +25,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     clot: 'Four days of periumbilical pain in a young woman with factor V Leiden on an OCP. Doppler shows no portal flow; CT confirms it and looks for mesenteric extension.',
     'path-pvtocc': 'CT grades the occlusion by the remnant lumen. Hers has none left: a complete occlusion.',
     cath: 'The thrombus is upstream of the sinusoids, so the HVPG is normal. Only the PPG, with a direct portal measurement, shows the resistance.',
-    anticoag: 'Start therapeutic anticoagulation at once and continue it for {fact:interval.ge-6-months}. Early treatment recanalizes the vein. Six months on, the lumen is open, which is the outcome you hope for.',
+    anticoag: 'Therapeutic anticoagulation is started at diagnosis and continued for {fact:interval.ge-6-months}. '
+      + 'Early treatment recanalizes the vein. Six months on, the lumen is open, which is the outcome you hope for.',
     'path-pvtgrid': 'The vein is open, but her risk factors set the duration, not the imaging. The OCP was reversible; homozygous factor V Leiden is permanent and major, so it is long term.',
     cavernoma: 'Without recanalization a cavernoma forms within weeks to months. It cannot decompress the portal system, so screen for varices and treat them as in cirrhosis.',
     liver: 'The parenchyma is spared: a normal LSM with a high spleen stiffness. Varices with an LSM {fact:lsm.lt-10-kpa} should make you think of vascular liver disease.',
