@@ -134,9 +134,6 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
     : text ? <p className="pz-line"><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
   const eq = slide.eq;
   const rich = richOf(slide);
-  // (a caveat may name a reading as the line does, "Her HVPG is {hvpg}": the spleen talk's printed the braces)
-  const caveat = !f.caveat ? null
-    : <p className="pz-caveat">{f.caveat.includes('{') ? <Line text={f.caveat} read={read} slide={rich} fp={rated} still={still} seen={seen} minus={live} raises={raises} /> : f.caveat}</p>;
   // the title's one step down when a sideways phone has no wider column left: its own knob for it (--pz-tk), set from the trimmed size
   const kick: CSSProperties | undefined = trim ? { ['--pz-tk' as string]: 'var(--pz-tk-trim)' } : undefined;
   if (panel) {
@@ -151,7 +148,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
             </div>
           )}
           {lines()}
-          {caveat}
+          {f.caveat ? <p className="pz-caveat">{f.caveat}</p> : null}
           {f.cite ? <p className="pz-cite">{f.cite}</p> : null}
         </div>
       </>
@@ -182,7 +179,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
           {f.sides.map((x) => <div key={x.who} className="pz-side"><b className="pz-side-who">{x.who.trim()}</b><p className="pz-side-p"><Line text={x.text} read={read} slide={rich} fp={rated} still={still} seen={seen} minus={live} raises={raises} /></p></div>)}
         </div>
       ) : null}
-      {caveat}
+      {f.caveat ? <p className="pz-caveat">{f.caveat}</p> : null}
       {f.cite ? <p className="pz-cite">{f.cite}</p> : null}
       {deck && slide.lapse ? <LapseRow slide={slide} deck={deck} /> : null}
       {deck ? <ProcRow slide={slide} deck={deck} /> : null}
