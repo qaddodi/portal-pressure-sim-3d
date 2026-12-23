@@ -445,6 +445,10 @@ const DECK_DATA: CopiedDeck = {
     + "Carvedilol is held in this state, so the heart rate is slightly higher than in the state on carvedilol. "
     + "Norepinephrine is for when terlipressin is unavailable, contraindicated or not tolerated (LoE 1, strong). The other button shows the same infusion without terlipressin. "
     + "AASLD 2021 gives norepinephrine as a continuous infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. "
+    + "The US label gives terlipressin by bolus, not infusion: {fact:terlipressin.label.dose} by slow IV injection {fact:terlipressin.label.every} on days 1 to 3. "
+    + "On day 4, continue if the creatinine has fallen by {fact:terlipressin.label.continue}, consider {fact:terlipressin.label.raise} if it has fallen by less, "
+    + "and stop if it is at or above baseline; the limit is {fact:terlipressin.label.max}. Do not start it while the oxygen saturation is {fact:terlipressin.label.spo2}, "
+    + "or with ongoing coronary, peripheral or mesenteric ischemia. The infusion is off label in the US. "
     + "The model has no creatinine, so it cannot show renal recovery.",
    "ask": [
     "How is terlipressin given in HRS-AKI, and what is given with it?",

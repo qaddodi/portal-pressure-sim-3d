@@ -469,15 +469,14 @@ const BLEED_72H_DATA: CopiedDeck = {
           ],
         },
       },
-      notes: "The first week, in order: the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS; the antibiotic for {fact:bleed.antibiotic.duration}, the duration AASLD 2024 gives, while "
-        + "Baveno VIII lets Child–Pugh A patients have a shorter course or none; lactulose; oral nutrition as soon as possible; contrast CT or MRI of the abdomen "
-        + "for portal vein thrombosis, hepatocellular carcinoma and the collaterals; anticoagulation held until the bleeding is controlled; and iron for blood "
-        + "loss anemia (the Baveno VIII algorithm names a hemoglobin under 10 g/dL). Six-week mortality is the outcome that counts for this bleed. Had there been "
-        + "no TIPS, carvedilol and banding would start as the octreotide stopped. Where an HVPG is "
-        + "measured on treatment after a bleed, the response is {fact:nsbb.response.after-bleed}, "
-        + "a larger fall than before a bleed. In the study of Feu and colleagues (Lancet 1995, Barcelona; 69 patients on propranolol), rebleeding at 1, 2 and 3 "
-        + "years was 4%, 9% and 9% with a fall of 20% or more, against 28%, 39% and 66%; none of the 8 who reached {fact:nsbb.response.hvpg} rebled. Sources: "
-        + "Baveno VIII 4.8, 5.7, 5.8, 5.10, 5.12, 5.15, 5.22, 5.26, 5.27, 5.30; AASLD 2024; PMID 7564785.",
+      notes: "The first week, in order: the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS; the antibiotic for {fact:bleed.antibiotic.duration}, the duration AASLD 2024 "
+        + "gives, while Baveno VIII lets Child–Pugh A patients have a shorter course or none and the ACG's 2026 guideline conditionally suggests {fact:bleed.antibiotic.short}; lactulose; oral "
+        + "nutrition as soon as possible; contrast CT or MRI of the abdomen for portal vein thrombosis, hepatocellular carcinoma and the collaterals; anticoagulation held until the bleeding is "
+        + "controlled; and iron for blood loss anemia (the Baveno VIII algorithm names a hemoglobin under 10 g/dL). Six-week mortality is the outcome that counts for this bleed. Had there been "
+        + "no TIPS, carvedilol and banding would start as the octreotide stopped. Where an HVPG is measured on treatment after a bleed, the response is "
+        + "{fact:nsbb.response.after-bleed}, a larger fall than before a bleed. In the study of Feu and colleagues (Lancet 1995, Barcelona; 69 patients on "
+        + "propranolol), rebleeding at 1, 2 and 3 years was 4%, 9% and 9% with a fall of 20% or more, against 28%, 39% and 66%; none of the 8 who reached {fact:nsbb.response.hvpg} rebled. "
+        + "Sources: Baveno VIII 4.8, 5.7, 5.8, 5.10, 5.12, 5.15, 5.22, 5.26, 5.27, 5.30; AASLD 2024; PMID 7564785.",
       ask: [
         "Which drug stopped when the TIPS went in?",
         "The vasoactive drug, which runs {fact:bleed.vasoactive.days} or until a TIPS (Baveno VIII 5.7).",

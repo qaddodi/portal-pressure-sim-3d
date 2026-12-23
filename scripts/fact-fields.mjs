@@ -3,7 +3,7 @@
 import { parseAst } from 'vite';
 
 export const BUILD_DROPS = ['means', 'source', 'also', 'note', 'guard', 'guardedBy', 'scope'];
-const FACT_FILE = /[\\/]src[\\/]clinical[\\/](?:facts|figures|figures-share)\.ts$/;
+const FACT_FILE = /[\\/]src[\\/]clinical[\\/](?:facts|figures|figures-newer|figures-share)\.ts$/;
 const keyOf = (p) => (p.type === 'Property' && !p.computed ? p.key.name ?? p.key.value : undefined);
 
 /** The properties to cut: the BUILD_DROPS of every object literal that has a fact's text, value and unit. */

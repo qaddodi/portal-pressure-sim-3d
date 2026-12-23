@@ -95,6 +95,8 @@ const ALBUMIN_DATA: CopiedDeck = {
    "notes": "Sources: AASLD 2021; EASL 2018; Baveno VIII 6.18. "
     + "Albumin is indicated for SBP, for AKI beyond stage 1A and for large-volume paracentesis, and with terlipressin for HRS-AKI. "
     + "Baveno VIII and AASLD 2024 give no dose; the doses given are AASLD 2021's: {fact:drug.dose-1p5-gkg} on day 1 and {fact:drug.dose-1-gkg} on day 3 for SBP, {fact:drug.dose-1-gkg} a day for 2 days as the volume challenge in AKI, {fact:albumin.lvp.dose} for every liter of ascites removed at paracentesis, and {fact:drug.dose-1-gkg} on day 1 then a daily dose with terlipressin in HRS-AKI. "
+    + "The two days of albumin in AKI are disputed: the 2024 consensus of ADQI and the International Club of Ascites advises against a routine two-day course and "
+    + "judges the response {fact:aki.albumin.reassess}, while Angeli and colleagues (J Hepatol 2025) defend it. "
     + "Local protocols vary. "
     + "The model has no infection, and its kidney balances sodium with no filtration rate or creatinine, so the slides that follow show what it can: the serum albumin, the blood volume and the pressures.",
    "ask": [
@@ -440,6 +442,8 @@ const ALBUMIN_DATA: CopiedDeck = {
    "line": "Suppose he now has HRS-AKI. Terlipressin constricts the splanchnic arteries: his blood pressure rises to {map} and the portal pressure falls to {pv}. Baveno VIII pairs it with albumin.",
    "notes": "Source: Baveno VIII 6.18 to 6.20. Pairing terlipressin with albumin is LoE 1, strong. "
     + "Terlipressin is preferably given as a continuous intravenous infusion starting at 2 to 3 mg/24 h, which causes fewer adverse events than boluses. "
+    + "In the US the infusion is off label: the labeled dose is {fact:terlipressin.label.dose} as a slow IV bolus {fact:terlipressin.label.every}, reviewed on day 4 against the "
+    + "creatinine, for no more than {fact:terlipressin.label.max}, and it is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing ischemia. "
     + "Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated. "
     + "Terlipressin also constricts the systemic arteries, and the portal inflow falls with the pressure. The model cannot show renal recovery. "
     + "Baveno VIII gives no albumin dose for this indication; the dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose for the duration of therapy is AASLD 2021.",
@@ -508,7 +512,8 @@ const ALBUMIN_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Why is albumin given with terlipressin?",
    "line": "One albumin infusion raises his serum albumin to {salb} and his cardiac output from {co@terli} to {co}. His blood pressure is {map}.",
-   "notes": "Source: Baveno VIII 6.18. Albumin expands the circulating volume while terlipressin constricts the arteries, which is why they are given together. In the model every infusion is worth about 0.25 g/dL, and it adds blood volume. The model cannot show the renal response. The dose is from AASLD 2021, not Baveno VIII or AASLD 2024: {fact:drug.dose-1-gkg} on day 1, then a daily dose for the duration of therapy. Watch for pulmonary edema from the albumin.",
+   "notes": "Source: Baveno VIII 6.18. Albumin expands the circulating volume while terlipressin constricts the arteries, which is why they are given together. In the model every infusion is worth about 0.25 g/dL, and it adds blood volume. The model cannot show the renal response. The dose is from AASLD 2021, not Baveno VIII or AASLD 2024: {fact:drug.dose-1-gkg} on day 1, then a daily dose for the duration of therapy. "
+    + "The 2024 consensus of ADQI and the International Club of Ascites gives {fact:albumin.hrs.daily} a day, adjusted to the volume status. Watch for pulmonary edema from the albumin.",
    "ask": [
     "Why is albumin given with terlipressin rather than terlipressin alone?",
     "It expands the circulating volume while terlipressin constricts the arteries (Baveno VIII 6.18)."

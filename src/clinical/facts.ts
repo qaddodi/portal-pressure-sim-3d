@@ -26,6 +26,7 @@ import { defaultParams } from '../engine/hales/portal/scenario.js';
 // the table registers them by import so they have a key, a source and a reviewer too)
 import { PTIPS, BLEED, DIURETICS, PSG, diureticRung } from './source.ts';
 import { FIGURES } from './figures.ts';
+import { NEWER } from './figures-newer.ts';
 
 export interface Source {
   /** the document: "Baveno VIII", "AASLD 2021", "AASLD 2024", "EASL 2025", a trial, or "house" for a choice the model makes that no guideline states */
@@ -461,7 +462,7 @@ const HAND = {
 } as const satisfies Record<string, Fact>;
 
 /** The hand-written facts above, and the thresholds the talks state (figures.ts: one keyed constant each, shared by every talk that says it). */
-const F = { ...HAND, ...FIGURES } as const;
+const F = { ...HAND, ...FIGURES, ...NEWER } as const;
 
 export type FactKey = keyof typeof F;
 /** The whole table. */

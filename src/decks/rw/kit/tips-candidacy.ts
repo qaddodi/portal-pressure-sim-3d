@@ -559,12 +559,12 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "MELD and the elective TIPS",
    "line": "A MELD that does not exclude a preemptive TIPS argues against an elective one: before any stent, his liver blood flow is only {liver} of normal.",
-   "notes": "AASLD 2021 regards patients with a MELD score of 18 or more as in general poor candidates for TIPS, but Baveno VIII sets no MELD threshold for TIPS " +
-    "(the only MELD 18 in Baveno VIII is the risk of post-banding ulcer bleeding). Advanced age, cardiopulmonary insufficiency and sarcopenia " +
-    "predispose to more complications and to encephalopathy, and patients with refractory ascites and liver dysfunction that precludes TIPS should be " +
-    "considered for liver transplant. For a bleed that meets the preemptive criteria the stent is lifesaving and the alternative is worse, so the same MELD " +
-    "is accepted there. Baveno VIII advises discussing TIPS and transplant together and staging renal function. Sources: Baveno VIII 5.33, 5.47, 6.4, 6.9; " +
-    "AASLD 2021.",
+   "notes": "AASLD 2021 regards patients with a MELD score of 18 or more as in general poor candidates for TIPS, but Baveno VIII sets no MELD threshold for TIPS (the only MELD 18 in Baveno "
+     + "VIII is the risk of post-banding ulcer bleeding). ALTA (2022) prefers a multidisciplinary decision to an absolute cut-off. US transplant allocation now uses "
+     + "MELD 3.0; this is the original score. Advanced age, cardiopulmonary insufficiency and sarcopenia predispose to more complications and to encephalopathy, and patients with refractory "
+     + "ascites and liver dysfunction that precludes TIPS should be considered for liver transplant. For a bleed that meets the preemptive criteria the stent is lifesaving and the alternative "
+     + "is worse, so the same MELD is accepted there. Baveno VIII advises discussing TIPS and transplant together and staging renal function. Sources: Baveno VIII 5.33, 5.47, 6.4, 6.9; AASLD "
+     + "2021.",
    "ask": [
     "Why can the same MELD allow a preemptive TIPS and argue against an elective one?",
     "In a bleed that meets the criteria the stent saves lives and waiting is worse; in ascites the survival benefit is smaller and not urgent, and a failing liver is harmed by the lost portal perfusion."

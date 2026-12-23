@@ -3089,5 +3089,86 @@
   "quote": "only 4.7% of these had evidence of portal hypertension",
   "evidence": "Autopsy series of 2,500 consecutive cases including 64 with nodular regenerative hyperplasia",
   "note": "The percentage refers to the subgroup with nodular regenerative hyperplasia."
+ },
+ "terlipressin.label.dose": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "bc90f4adc615",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the starting dose",
+  "quote": "\"The recommended starting dosage is TERLIVAZ 0.85 mg every 6 hours by slow intravenous bolus injection (over 2 minutes) on Days 1 through 3.\"",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.every": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "f708589ed72c",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the interval",
+  "quote": "\"TERLIVAZ 0.85 mg every 6 hours by slow intravenous bolus injection\"",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.raise": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "064aa671a511",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the day 4 dosing chart",
+  "quote": "\"TERLIVAZ 1.7 mg (2 vials) intravenously every\" 6 hours (highlights, day 4)",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.continue": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "e90590300e21",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the day 4 creatinine rule",
+  "quote": "Highlights, day 4: if SCr has decreased by at least 30% from baseline, continue 0.85 mg every 6 hours",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.max": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "33cd0a743f79",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: when to stop",
+  "quote": "\"or a maximum of 14 days\"",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.spo2": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "d92336b51b1d",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: boxed warning and contraindications: hypoxia",
+  "quote": "\"Do not initiate TERLIVAZ in patients experiencing hypoxia (e.g., SpO2 <90%) until oxygenation levels improve\"",
+  "evidence": "FDA-approved label"
+ },
+ "bleed.antibiotic.short": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "087ea3ee6ff3",
+  "status": "llm-source-check",
+  "source": "ACG preventive care guideline 2026 (Tapper, PMID 42831646): antibiotic prophylaxis in upper GI bleeding: conditional, low certainty",
+  "quote": "\"we suggest a short course (i.e., 2–3 days) of prophylactic antibiotics compared with a longer course or no antibiotics (Certainty of evidence: low; strength of recommendation: conditional)\"",
+  "evidence": "society guideline"
+ },
+ "albumin.hrs.daily": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "aa241565e0a1",
+  "status": "llm-source-check",
+  "source": "ADQI and International Club of Ascites consensus 2024 (PMC11193657): albumin during vasoconstrictor treatment",
+  "quote": "\"Daily 20–25% albumin (20–40 g/day) is recommended, however, amount and dose should be adjusted daily based on patients’ volume status.\"",
+  "evidence": "expert consensus"
+ },
+ "aki.albumin.reassess": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "4bdba51643be",
+  "status": "llm-source-check",
+  "source": "ADQI and International Club of Ascites consensus 2024 (PMC11193657): diagnostic criteria for HRS-AKI, and albumin before the diagnosis",
+  "quote": "\"We recommend against systematic administration of albumin for 48 h as a requisite for the diagnosis of HRS-AKI\"; \"absence of improvement in SCr and/or UO within 24 h following adequate volume resuscitation\"",
+  "evidence": "expert consensus"
  }
 }

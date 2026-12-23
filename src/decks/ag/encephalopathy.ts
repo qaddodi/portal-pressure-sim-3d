@@ -163,6 +163,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "notes": "The model has no ammonia or brain, so it cannot show a precipitant or a drug; the risk index stays as on the last slide. Source: Baveno VIII 6.16, 6.17. "
     + "The precipitants are infection or GI bleeding, constipation or missed lactulose, sedatives or opioids, and hyponatremia, hypokalemia or dehydration. "
     + "Treating them often resolves the episode. "
+    + "The ACG's 2026 guideline on hepatic encephalopathy also suggests adding rifaximin to lactulose during the acute episode, a conditional recommendation. "
     + "Baveno VIII considers rifaximin before an elective TIPS and reserves reducing the stent diameter or closing a shunt for HE that persists after the precipitants are removed and the drugs given. "
     + "The order of treatment is the authors' teaching; the Baveno VIII statements refer to precipitants without listing them.",
    "ask": [

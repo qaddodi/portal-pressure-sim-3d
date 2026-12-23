@@ -159,12 +159,11 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "How well does his liver work at year 0?",
    "line": "Child–Pugh A5: liver function is intact. His albumin is {salb}, from the model; the bilirubin, INR and creatinine are set for this man.",
-   "notes": "Child–Pugh adds points for bilirubin, albumin, INR, ascites and encephalopathy; the MELD uses bilirubin, INR and creatinine. Baveno VIII uses the " +
-    "Child–Pugh class twice in this story: a preemptive TIPS after a bleed depends on it, and recompensation needs Child–Pugh A5 or A6. Bilirubin, INR and " +
-    "creatinine are not model outputs: they are set for this man so the score follows his story, and the card names them. The albumin is the model's. " +
-    "Years 6, 8, 9 and 10 repeat the same scores, so his liver function can be followed as it worsens while his portal pressure is treated. Year 2 has no " +
-    "score of its own: his albumin at that visit sits on the line between one and two points, so the class would read as a rounding choice. Sources: Pugh " +
-    "1973; Kamath 2001; Baveno VIII 5.31, 7.4."
+   "notes": "Child–Pugh adds points for bilirubin, albumin, INR, ascites and encephalopathy; the MELD uses bilirubin, INR and creatinine. This is the original MELD of 2001; MELD 3.0, which adds "
+     + "sodium, albumin and sex, has set US transplant priority since 2023. Baveno VIII uses the Child–Pugh class twice in this story: a preemptive TIPS after a bleed depends on it, and "
+     + "recompensation needs Child–Pugh A5 or A6. Bilirubin, INR and creatinine are not model outputs: they are set for this man so the score follows his story, and the card names them. The "
+     + "albumin is the model's. Years 6, 8, 9 and 10 repeat the same scores, so his liver function can be followed as it worsens while his portal pressure is treated. Year 2 has no score of its "
+     + "own: his albumin at that visit sits on the line between one and two points, so the class would read as a rounding choice. Sources: Pugh 1973; Kamath 2001; Baveno VIII 5.31, 7.4."
   },
   {
    "id": "y2-lsm",
@@ -698,8 +697,9 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Year 9: what comes first for the encephalopathy?",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite these measures, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
-   "notes": "Baveno VIII makes embolization of a shunt and narrowing or closing of the TIPS a weak recommendation, and advises that rifaximin be considered before " +
-    "an elective TIPS. TIPS reduction is last because it reverses part of the portal decompression. Sources: Baveno VIII 6.16, 6.17.",
+   "notes": "Baveno VIII makes embolization of a shunt and narrowing or closing of the TIPS a weak recommendation, and advises that rifaximin be considered before an elective TIPS. For the acute "
+     + "episode, the ACG's 2026 guideline conditionally suggests giving rifaximin with the lactulose from the start. TIPS reduction is last because it reverses part of the portal decompression. "
+     + "Sources: Baveno VIII 6.16, 6.17.",
    "ask": [
     "When is the TIPS reduced for hepatic encephalopathy?",
     "Only when it persists or recurs despite removing the precipitant and giving lactulose and rifaximin."

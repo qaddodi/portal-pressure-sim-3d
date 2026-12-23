@@ -847,16 +847,15 @@ const ASCITES_DATA: CopiedDeck = {
    "title": "What do we watch for in every patient with ascites?",
    "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model's kidney has no filtration "
      + "rate or creatinine, and it has no infection or serum sodium, so this card lists them.",
-   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation; antibiotics are started promptly "
-     + "and short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis. The ascitic PMN cut-off and the albumin dose for "
-     + "LVP are on the earlier slides. Hepatorenal syndrome with acute kidney injury (HRS-AKI): terlipressin is preferably given as a continuous infusion "
-     + "starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses, and norepinephrine is the alternative when "
-     + "terlipressin is unavailable, contraindicated or not tolerated; transplant evaluation follows. Serum sodium is monitored on terlipressin because of the "
-     + "risk of hyponatremia. After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence, and it is stopped if the patient "
-     + "recompensates. In further decompensation a PPI is withdrawn unless there is a clear indication. Hepatic hydrothorax, usually right-sided, is treated "
-     + "as ascites, with a TIPS when it is refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic "
-     + "pressure stays {fact:carvedilol.hold.sbp} or the mean arterial pressure {fact:carvedilol.hold.map}, or HRS-AKI develops. Any of these is a reason to "
-     + "consider liver transplantation. Sources: AASLD 2021; EASL 2018; Baveno VIII 4.6, 6.20.",
+   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation; antibiotics are started promptly and short-term albumin is given "
+     + "in SBP, in AKI above stage 1A and after large-volume paracentesis. The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney "
+     + "injury (HRS-AKI): terlipressin is preferably given as a continuous infusion starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses, "
+     + "and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated; transplant evaluation follows. The US label instead gives "
+     + "{fact:terlipressin.label.dose} by slow IV bolus {fact:terlipressin.label.every}, and not while the oxygen saturation is {fact:terlipressin.label.spo2}. Serum sodium is monitored on "
+     + "terlipressin because of the risk of hyponatremia. After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence, and it is stopped if the patient "
+     + "recompensates. In further decompensation a PPI is withdrawn unless there is a clear indication. Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is "
+     + "refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or the mean arterial pressure "
+     + "{fact:carvedilol.hold.map}, or HRS-AKI develops. Any of these is a reason to consider liver transplantation. Sources: AASLD 2021; EASL 2018; Baveno VIII 4.6, 6.20.",
    "ask": [
     "A patient with ascites is admitted with confusion. What is the first test?",
     "A diagnostic paracentesis, to exclude spontaneous bacterial peritonitis and other infection."

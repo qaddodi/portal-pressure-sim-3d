@@ -715,11 +715,11 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Encephalopathy after the stent",
    "line": "Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a recurrence. If HE recurs or persists despite this, a large spontaneous shunt can be embolized or the stent reduced or occluded.",
-   "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic " +
-    "clearance. Baveno VIII makes embolization of a shunt and narrowing or closing of the TIPS a weak recommendation, recommends embolizing large " +
-    "spontaneous shunts in any recurrent or persistent encephalopathy together with a transplant discussion, and says that refractory encephalopathy after " +
-    "a TIPS may raise a patient's transplant priority. TIPS reduction comes last because it reverses part of the portal decompression. The model has no " +
-    "ammonia or brain; the fraction of the blood that bypasses the liver stands in for the risk. Sources: Baveno VIII 5.34, 6.12, 6.17.",
+   "notes": "Overt hepatic encephalopathy is a recognized complication of TIPS: more portal blood reaches the systemic circulation without first-pass hepatic clearance. Baveno VIII makes "
+     + "embolization of a shunt and narrowing or closing of the TIPS a weak recommendation, recommends embolizing large spontaneous shunts in any recurrent or persistent encephalopathy together "
+     + "with a transplant discussion, and says that refractory encephalopathy after a TIPS may raise a patient's transplant priority. In the acute episode the ACG (2026) conditionally suggests "
+     + "rifaximin together with lactulose. TIPS reduction comes last because it reverses part of the portal decompression. The model has no ammonia or brain; the fraction of the blood that "
+     + "bypasses the liver stands in for the risk. Sources: Baveno VIII 5.34, 6.12, 6.17.",
    "ask": [
     "When is the TIPS reduced for hepatic encephalopathy?",
     "Only when it persists or recurs despite removing the precipitant and giving lactulose and rifaximin."

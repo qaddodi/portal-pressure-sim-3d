@@ -404,13 +404,14 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Terlipressin in HRS-AKI and variceal bleeding",
    "line": "Terlipressin, a vasopressin analog, constricts the splanchnic arterioles, so portal inflow falls to {pvFlow}. In HRS-AKI it is given with albumin, and the abdominal perfusion pressure (APP) rises to {rpp}. In an acute variceal bleed, terlipressin is given for the bleed itself, and albumin is not part of that regimen.",
-   "notes": "Terlipressin is a first-line vasoactive drug for acute variceal bleeding ({fact:terlipressin.dose-2-mg} IV {fact:terlipressin.every-4-to-6-hours} for the first {fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} {fact:interval.every-4-to-6-hours}), "
-     + "and it lowers the portal pressure more than octreotide. In hepatorenal syndrome with acute kidney injury (HRS-AKI) it is given with albumin: Baveno "
-     + "VIII advises terlipressin and albumin for HRS-AKI, and terlipressin preferably as a continuous infusion, starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, because it "
-     + "causes fewer adverse events than boluses. It is avoided with hypoxia or volume overload, because of the risk of respiratory failure; ischemia is "
-     + "another risk, and serum sodium is monitored for hyponatremia. Norepinephrine is the alternative where terlipressin is unavailable or not tolerated. "
-     + "The abdominal perfusion pressure (APP) is the MAP minus the intra-abdominal pressure (APP = MAP − IAP), a pressure with no normal range; it is not a "
-     + "measure of renal function. The lower portal inflow narrows the mesenteric and portal veins. Sources: Baveno VIII 5.9, 6.18, 6.19, 6.20; AASLD 2024.",
+   "notes": "Terlipressin is a first-line vasoactive drug for acute variceal bleeding ({fact:terlipressin.dose-2-mg} IV {fact:terlipressin.every-4-to-6-hours} for the first "
+     + "{fact:interval.range-24-to-48-hours}, then {fact:drug.dose-1-mg} {fact:interval.every-4-to-6-hours}), and it lowers the portal pressure more than octreotide. In the US it is labeled only "
+     + "for hepatorenal syndrome, so octreotide is the usual drug for a bleed there. In hepatorenal syndrome with acute kidney injury (HRS-AKI) it is given with albumin: Baveno VIII advises "
+     + "terlipressin and albumin for HRS-AKI, and terlipressin preferably as a continuous infusion, starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, because it causes fewer adverse "
+     + "events than boluses. The US label gives boluses of {fact:terlipressin.label.dose} {fact:terlipressin.label.every}, for at most {fact:terlipressin.label.max}. It is avoided with hypoxia "
+     + "or volume overload, because of the risk of respiratory failure; ischemia is another risk, and serum sodium is monitored for hyponatremia. Norepinephrine is the alternative where "
+     + "terlipressin is unavailable or not tolerated. The abdominal perfusion pressure (APP) is the MAP minus the intra-abdominal pressure (APP = MAP − IAP), a pressure with no normal range; it "
+     + "is not a measure of renal function. The lower portal inflow narrows the mesenteric and portal veins. Sources: Baveno VIII 5.9, 6.18, 6.19, 6.20; AASLD 2024.",
    "caveat": limitLine('terli-days'),
    "ask": [
     "What is given with terlipressin for HRS-AKI?",
