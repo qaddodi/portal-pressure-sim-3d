@@ -24,6 +24,7 @@ const ASKS: Record<string, { calls: string[]; tap: string }> = {
   'src/ui/settings/SettingsSheet.tsx': { calls: ['requestFullscreen'], tap: 'the Full screen switch in Settings' },
   'src/ui/capture/save-files.ts': { calls: ['navigator.share'], tap: 'the Save or Share button of a capture' },
   'src/ui/capture/capture.ts': { calls: ['navigator.share'], tap: 'the Share button of a capture' },
+  'src/ui/paper/save.ts': { calls: ['navigator.share'], tap: 'Save figure (Settings › Figure for a paper), or its Share button once the figure is drawn' },
   'src/ui/deck/download.ts': { calls: ['.click()'], tap: 'a Download button (a file the person asked for)' },
   'src/ui/deck/DeckDialogs.tsx': { calls: ['.click()'], tap: 'the Choose a file button of Import' },
   'src/ui/menu/UMenu.tsx': { calls: ['.click()'], tap: 'Enter in the menu the person is typing in' },
