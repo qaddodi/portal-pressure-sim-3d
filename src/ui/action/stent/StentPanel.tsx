@@ -205,7 +205,7 @@ export function StentEditor({ id, lead = false }: StentEditorProps) {
   );
 }
 
-/** The TIPS and DIPS vessel card's three numbers (tips-vessel.js): the PPG, the flow, the peak velocity, as the engine's frame has them. */
+/** The TIPS and DIPS vessel card's three numbers (tips-vessel.js): the PSG, the flow, the peak velocity, as the engine's frame has them. */
 function VesselKeys({ id }: { id: string }) {
   // (the three numbers as printed, read in the engine's selector: a frame that prints the same re-renders nothing, so the row is built once and only its figures change)
   const printed = useEngine((s) => {

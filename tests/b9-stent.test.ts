@@ -87,8 +87,9 @@ test('the TIPS card lists the stent panel, and the editor is registered as the c
   assert.match(readFileSync(new URL('../src/ui/action/stent/stent-load.ts', import.meta.url), 'utf8'), /import\('\.\/StentPanel\.tsx'\)/);
 });
 
-test('the vessel card\'s line of three numbers is the list: PPG, flow, peak velocity', () => {
+test('the vessel card\'s line of three numbers is the list: PSG, flow, peak velocity', () => {
   assert.deepEqual(VESSEL_KEYS.map((k: { id: string }) => k.id), ['ppg', 'flow', 'peak']);
+  assert.equal(VESSEL_KEYS[0].k, 'PSG', 'the gradient through a stent has one name, the dock\'s');
   assert.equal(VESSEL_KEYS[0].v({ ppg: 6.2 }, null), 6.2);
   assert.equal(VESSEL_KEYS[1].v({ ppg: 0 }, { flow: 0.9 }), 0.9);
 });
