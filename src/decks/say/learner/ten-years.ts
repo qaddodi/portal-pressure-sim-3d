@@ -194,7 +194,7 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   'path-ladder-end': {
     title: 'Course through the four stages',
     line: 'He began at stage 1 of the four, compensated.',
-    notes: 'The figure shows the same algorithm as at year 0, now at its last stage. Each treatment over the ten years lowered the portal pressure for a time, but none '
+    notes: 'The figure shows the same algorithm as at year 0, now at its last stage. Carvedilol and the TIPS lowered the portal pressure, but no treatment '
       + 'moved him back a stage, and the cause was never removed. A patient who recompensates can move back.',
   },
   'path-ladder-end-2': {
@@ -205,7 +205,7 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   },
   course: {
     title: 'Course of the HVPG over ten years',
-    line: 'The HVPG rose with fibrosis and fell with each treatment. Carvedilol and the TIPS lowered it, but neither halted progression, and he ends at stage 4, '
+    line: 'The HVPG rose with fibrosis. Carvedilol and the TIPS lowered it, but neither halted progression, and he ends at stage 4, '
       + 'further decompensation.',
     notes: 'At diagnosis his HVPG was below the CSPH threshold, and he started weight loss and HCC surveillance. By year 2 it had risen into the CSPH range and '
       + 'carvedilol was started. At year 6 ascites developed, and diuretics were added. At year 8 he bled from varices despite carvedilol, and banding was added. '
@@ -228,7 +228,7 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of the ten years',
-    line: 'Each treatment lowered portal pressure for a time. Each decision followed a guideline, and the last is the transplant evaluation.',
+    line: 'Carvedilol and the TIPS lowered portal pressure. Each decision followed a guideline, and the last is the transplant evaluation.',
     notes: 'In the table, each row is one of his visits. The HVPG, varices and ascites columns show the effect of each treatment, and the shunt column shows the shunt '
       + 'fraction that the TIPS created. Removing the cause would have been the best treatment, and in this patient it never happened.',
     caveat: 'In this patient the TIPS clears all of the ascites. Other patients clear it more slowly and only in part.',
