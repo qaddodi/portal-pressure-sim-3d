@@ -34,5 +34,6 @@ test `tests/remote-lecture.test.ts`.
 - The words on screen say "computer", not "Mac" (22 Dec).
 - The code's key rides after the `#` of the address, which no server is sent. Each side proves it holds it, over the line, naming the line's own certificate
   (`remote-wire.ts` helloFrom): the service cannot pose as either.
+- The service is needed only to meet. If it drops during a talk the line between the two stays up, and each side goes back to the service quietly (`remote-place.ts`).
 - The first phone in keeps the talk until the computer's page is reloaded, however long it is silent (22 Dec, the same card). Any other phone is told so and stops
   asking. The same phone comes back by itself. To change phones, reload the page on the computer and show the code again.
