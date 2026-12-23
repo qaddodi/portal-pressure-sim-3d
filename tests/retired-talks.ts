@@ -21,9 +21,22 @@ export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
   'tips-complete/liver': 'tips-candidacy', 'tips-complete/heart': 'tips-candidacy', 'tips-complete/brain': 'tips-candidacy',
   // (Mohammad, 11 Dec 2026, deck review, "What the scope sees": one insufflation slide; the transmural pressure and its curve are taught on endoscopy/air)
   'endoscopy/across': 'endoscopy', 'endoscopy/relation': 'endoscopy',
+  // (Mohammad, 23 Dec 2026, "All 21 talks": the talks reordered, and the slides another slide already teaches taken out)
+  'ascites/path-hold': 'carvedilol', 'ascites/where-fig': 'ascites', 'carvedilol/low': 'carvedilol', 'cause-treated/high2-plane': 'cause-treated',
+  'cause-treated/path-stopcarv': 'carvedilol', 'cause-treated/relation': 'cause-treated', 'choose-treatment/a4-grid': 'prehepatic',
+  'choose-treatment/menu': 'treatment', 'encephalopathy/menu': 'treatment', 'encephalopathy/relation': 'tips-complete', 'hvpg/bc': 'sites',
+  'hvpg/heart': 'sites', 'hvpg/ppg': 'sites', 'kidney/carv': 'carvedilol', 'kidney/pressure': 'kidney', 'masld/start': 'cause-treated',
+  'masld/regress': 'cause-treated', 'masld/regress-lobule': 'cause-treated', 'ncph/eus': 'hvpg', 'ncph/eus-ladder': 'hvpg',
+  'ncph/wedge-direct': 'hvpg', 'ncph/wedge-revalid': 'hvpg', 'ten-years/bands-liver': 'ten-years', 'ten-years/path-ladder-end': 'ten-years',
+  'ten-years/path-secprop': 'next-bleed', 'ten-years/relation': 'varices', 'tips-complete/dips': 'budd-chiari',
+  'tips-complete/gastric': 'gastric-varices', 'treatment/flowres': 'circuit', 'two-inflows/path-pvtgrid': 'prehepatic',
+  'variceal-bleed/late': 'tips-candidacy', 'variceal-bleed/path2': 'variceal-bleed',
 };
 /** Slides moved from a retired talk into its successor: old "deck/slide" → new "deck/slide". */
-export const MOVED_SLIDES: Readonly<Record<string, string>> = { 'gradients/where': 'hvpg/where', 'gradients/how-ppg': 'hvpg/how-ppg' };
+export const MOVED_SLIDES: Readonly<Record<string, string>> = { 'gradients/where': 'hvpg/where', 'gradients/how-ppg': 'hvpg/how-ppg',
+  'ncph/wedge-valid': 'hvpg/wedge-valid', 'ncph/wedge-leak': 'hvpg/wedge-leak', 'ncph/wedge-rewedge': 'hvpg/wedge-rewedge',
+  'tips-complete/tube': 'tips-doppler/tube', 'tips-complete/waist': 'tips-doppler/waist',
+};
 /** Whether an inventory slide ("deck/slide") is no longer played where the inventory has it. */
 export const goneEarlier = (key: string): boolean => key.split('/')[0]! in RETIRED_TALKS || key in REMOVED_SLIDES;
 /** The 3D slides that come from another talk (they have no inventory row under their new talk). */

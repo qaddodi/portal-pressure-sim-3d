@@ -103,7 +103,7 @@ test('every chart card of every slide of every talk prints its own picture on th
         }
       });
       // (drawn at rest: the profile's red block stands on the clotted portal vein, not caught at the start of its fade in)
-      if (id === 'hvpg') assert.ok(((charts.get('ppg') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'hvpg/ppg: the clot block is in the picture');
+      if (id === 'sites') assert.ok(((charts.get('pvt') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'sites/pvt: the clot block is in the picture');
       const page: string = h.handoutHTML(d, fps, '', charts);
       // (a section written for the reader prints its case, the first of On screen, before its key line: Mohammad's approved Budd–Chiari pages, 22 Dec 2026)
       const caseFirst = new Set(d.slides.filter((s: Slide) => patientFirst(id, s.id)).map((s: Slide) => learnerSlide(id, s).title));

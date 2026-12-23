@@ -357,7 +357,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
      + "Baveno VIII advises a workup for permanent and reversible risk factors, because several often coexist. Recent PVT rarely resolves spontaneously, so "
      + "anticoagulation starts at diagnosis and continues for {fact:interval.ge-6-months}. When the thrombus extends to the superior mesenteric vein (SMV), the bowel is "
      + "assessed for ischemia; endovascular treatment is considered, in experienced centers, only if ischemia persists or worsens after {fact:interval.range-24-to-48-hours} of "
-     + "anticoagulation. Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic; the Baveno VIII algorithm for her follows. On "
+     + "anticoagulation. Neither thrombolysis nor TIPS is first-line. The long-term dose stays therapeutic. On "
      + "anticoagulation the thrombus recanalizes steadily in this example, and at six months part of the lumen is still occluded; in patients the vein "
      + "recanalizes in only some. Sources: Baveno VIII 9.5 to 9.10, 9.14, Fig. 5.",
    "ask": [
@@ -394,36 +394,6 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "ask": [
     "Why is recanalization more frequent when anticoagulation is started early?",
     "Recent PVT rarely resolves spontaneously, and recanalization is more frequent the earlier anticoagulation is started (Baveno VIII 9.6)."
-   ]
-  },
-  {
-   "id": "a4-grid",
-   "cam": "portal",
-   "labels": [
-    "CONF",
-    "SMV"
-   ],
-   "tool": {
-    "kind": "path",
-    "of": "pvtgrid",
-    "short": "Long-term grid",
-    "patient": {
-     "r": "yes",
-     "c": "maj"
-    }
-   },
-   "kicker": "Thrombosis",
-   "site": "pre",
-   "title": "Her risk factors on the Baveno VIII grid",
-   "line": "OCP use was a reversible risk factor, but homozygous factor V Leiden is a permanent major one. In that column the answer is long-term therapeutic-dose anticoagulation.",
-   "notes": "For PVT without cirrhosis, two questions place the patient in one cell: was the thrombosis provoked, by a reversible risk factor in the last 3 months, "
-     + "and is there a permanent risk factor, and if so is it major? Permanent major factors include a homozygous or combined thrombophilia and a "
-     + "myeloproliferative neoplasm, for which long-term anticoagulation is a strong recommendation. Isolated heterozygous factor V Leiden is a permanent "
-     + "factor that is not major; with the trigger removed, a lower-dose DOAC can be considered, a weak recommendation. She falls in the cell that calls for "
-     + "long-term anticoagulation. Sources: Baveno VIII Fig. 5, 9.5, 9.10a, 9.10b, supplement Table S4.",
-   "ask": [
-    "The same woman had isolated heterozygous factor V Leiden instead. What does Baveno VIII Fig. 5 offer?",
-    "A permanent factor that is not major, with the OCP stopped: a lower-dose DOAC can be considered for the long term (weak recommendation)."
    ]
   },
   {
@@ -488,37 +458,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    ]
   },
   {
-   "id": "menu",
-   "preset": "cirr-decomp",
-   "cam": "fit",
-   "tool": {
-    "kind": "menu"
-   },
-   "data": "tiles",
-   "tiles": [
-    "ppg",
-    "liver"
-   ],
-   "key": [
-    "ppg"
-   ],
-   "kicker": "Summary",
-   "site": "sin",
-   "title": "Each treatment against the portal blood it sends around the liver",
-   "line": "From {ppg}, the drugs lower the PPG a little and liver blood flow with it, carvedilol at least as much as propranolol. " +
-    "A TIPS or shunt lowers the PPG further and diverts the most portal blood.",
-   "notes": "Each dot shows this patient's calculated state after one treatment, and the ring shows his current state. Carvedilol lowers the gradient at least as "
-     + "much as propranolol, because it also lowers intrahepatic resistance. In one long-term randomized comparison (Hobolth 2012) the difference was not "
-     + "statistically significant, while a pooled analysis of five trials (Sinagra 2014) favors carvedilol. Beta-blockers work by cutting splanchnic inflow, "
-     + "so the liver receives less portal blood too. The shunts are therefore reserved for patients whom drugs and banding cannot control. The horizontal axis "
-     + "shows the share of portal blood diverted around the liver.",
-   "ask": [
-    "Why is carvedilol the first choice among the drugs here?",
-    "Among the drugs it lowers the PPG at least as much as propranolol, as it also lowers intrahepatic resistance."
-   ]
-  },
-  {
    "id": "relation",
+   "preset": "cirr-decomp",
    "cam": "fit",
    "visual": "plane",
    "plane": "hvpg-ppg",

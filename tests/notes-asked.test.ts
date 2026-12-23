@@ -107,8 +107,3 @@ test('the Presenter view reads the same notes model as the paper, with the paper
   }
   assert.doesNotMatch(readFileSync('src/ui/deck/presenter-window.ts', 'utf8'), /Discussion question/, 'one word for it: "Ask the room"');
 });
-
-test('HVPG slide 9 asks about another patient, on purpose (owner, 1 Dec, Q4 A): its case is a chronic portal vein thrombus', async () => {
-  const d = (await loadBuiltin('hvpg'))!;
-  assert.match(d.slides.find((s) => s.id === 'ppg')!.ask![0], /^Another patient has varices, a normal HVPG and a patent portal vein\./);
-});

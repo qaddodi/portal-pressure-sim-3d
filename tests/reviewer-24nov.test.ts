@@ -255,10 +255,11 @@ test('round 6 (fourth review): the tables compare each row with the state before
   const { ALBUMIN } = await import('../src/decks/ag/albumin.ts');
   const { COLS } = await import('../src/ui/deck/kit/table-marks.js');
   const k = at(KIDNEY, 'summary') as Slide & { cols: string[]; of: { id: string; vs?: string }[] };
-  assert.deepEqual(k.cols, ['map', 'iap']); assert.ok(COLS.iap);   // MAP and IAP: the APP is one slide's lesson, not a column (his Q9, 3 Dec 2026)
-  assert.deepEqual(k.of.map((r) => r.vs ?? null), [null, 'arteries', 'tense', 'arteries', 'carv']);   // (the hemorrhage row left with its slide, 2 Dec 2026)
+  // (his 21 talks, 23 Dec: the two men who open the talk, the second against the first)
+  assert.deepEqual(k.cols, ['pv', 'hvpg', 'una', 'renin', 'asc']); assert.ok(COLS.iap);
+  assert.equal((k as { vs?: string }).vs, 'first'); assert.equal(k.of.length, 2);
   const a = at(ALBUMIN, 'summary') as Slide & { of: { id: string; vs?: string; ref?: boolean }[] };
-  assert.deepEqual(a.of.map((r) => r.vs ?? (r.ref ? 'ref' : null)), ['ref', 'ind', 'ind', 'ref', 'terli', 'terli-alb']);   // each scenario against its own start
+  assert.deepEqual(a.of.map((r) => r.vs ?? (r.ref ? 'ref' : null)), ['ref', 'case', 'case', 'ref', 'terli', 'terli-alb']);   // each scenario against its own start
   assert.match(at(HVPG, 'wedge').line as string, /triplicate.*time-compressed/);
   assert.equal(COLS.he, 'HE risk (model)'); assert.equal(TILE.he!.t, 'HE risk (model)');
 });

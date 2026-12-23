@@ -30,7 +30,7 @@ const DECK_DATA: CopiedDeck = {
  "objectives": [
   "Explain why the HVPG can underestimate the PPG in MASLD with obesity, and why {fact:gradient.ge-10-mmhg} still counts",
   "Use ANTICIPATE-NASH instead of the {fact:stiffness.cutoff-25-kpa} rule at a BMI ≥30",
-  "State which drugs are safe in MASLD cirrhosis, and what a falling LSM after weight loss means"
+  "State which drugs are safe in MASLD cirrhosis, and when bariatric surgery is an option"
  ],
  "summary": "MASLD cirrhosis with obesity: what to measure when the HVPG underestimates the portal pressure gradient, and which rules and advice apply.",
  "checks": [
@@ -42,10 +42,6 @@ const DECK_DATA: CopiedDeck = {
    "Why is an LSM of 27 kPa not enough to rule CSPH in at a BMI of 34?",
    "The {fact:stiffness.cutoff-25-kpa} rule is for viral, alcohol-associated and non-obese (BMI <30) MASLD cirrhosis. At a BMI ≥30, ANTICIPATE-NASH is "
      + "used, and a probability {fact:anticipate.rulein} means CSPH."
-  ],
-  [
-   "A man with MASLD cirrhosis and no CSPH loses 12% of his weight, and two measurements show his LSM falling from {lsm@start} to {lsm@regress}. What may that mean?",
-   "Not yet regression: a confirmed fall {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage, and his fall is smaller. The statement is for patients without CSPH."
   ],
   [
    "A man with MASLD cirrhosis and type 2 diabetes asks about a GLP-1-based therapy or an SGLT2 inhibitor. Can he take one, and does either treat the cirrhosis?",
@@ -199,104 +195,6 @@ const DECK_DATA: CopiedDeck = {
    ]
   },
   {
-   "id": "start",
-   "preset": "cirr-comp",
-   "params": {
-    "cirrhosis": 0.40
-   },
-   "relax": 365,
-   "cam": "liver",
-   "tool": {
-    "kind": "fibroscan"
-   },
-   "data": "tiles",
-   "tiles": [
-    "plt",
-    "ssm"
-   ],
-   "key": [
-    "plt"
-   ],
-   "vignette": "A 50-year-old man with MASH cirrhosis and a BMI of 34 has an LSM of {lsm} and platelets of {plt}. He has never had ascites or bleeding, and begins a diet and exercise program.",
-   "kicker": "Liver stiffness and weight",
-   "site": "sin",
-   "title": "Without CSPH, what does a falling LSM mean?",
-   "cite": "Baveno VIII 1.15, 2.6",
-   "line": "An LSM of {lsm} with platelets of {plt} rules CSPH out. Without CSPH, Baveno VIII reads a large, confirmed fall in LSM as possible fibrosis regression.",
-   "notes": "The rule-out thresholds are an LSM {fact:lsm.ruleout} and platelets {fact:lsm.ruleout.platelets} LSM is measured fasting and confirmed on repeat measurement. Sources: Baveno VIII 1.4, 1.15.",
-   "ask": [
-    "Which patients does the regression statement cover?",
-    "Patients with MASLD-related cACLD without CSPH."
-   ]
-  },
-  {
-   "id": "regress",
-   "days": 365,
-   "ramp": {
-    "cirrhosis": [
-     0.42,
-     0.32
-    ]
-   },
-   "lapse": {
-    "seconds": 8,
-    "from": "Diet starts",
-    "to": "One year later"
-   },
-   "cam": "liver",
-   "tool": {
-    "kind": "flowtime",
-    "clock": "days",
-    "lines": [
-     "wt",
-     "lsm"
-    ],
-    "given": {
-     "wt": 12
-    },
-    "title": "Body weight and LSM over the year"
-   },
-   "data": "tiles",
-   "tiles": [
-    "lsm",
-    "plt"
-   ],
-   "key": [
-    "lsm"
-   ],
-   "kicker": "Liver stiffness and weight",
-   "site": "sin",
-   "title": "How far can a 12% weight loss lower the LSM?",
-   "cite": "Baveno VIII 2.13, 2.6",
-   "line": "After 1 year, his LSM has fallen from {lsm@start} to {lsm}, short of the {fact:lsmfall.ge-30-pct} fall that, once confirmed, may mean the fibrosis has regressed by ≥1 stage.",
-   "notes": "In MASLD-related cACLD, a weight loss of {fact:weightloss.ge-10-pct} is associated with a fall in LSM of {fact:lsmfall.ge-30-pct}. That reading holds only without CSPH, and combining it with an improving second test such as the ELF score improves accuracy. Baveno VIII prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage. Here the fibrosis regresses evenly over the year; in patients the course is less regular. The 12% weight loss is a value chosen for this illustration. Sources: Baveno VIII 2.6 to 2.9, 2.13.",
-   "ask": [
-    "His LSM falls from {lsm@start} to {lsm@regress} on two measurements, and he has no CSPH. What may that mean?",
-    "Not yet regression: a confirmed fall of {fact:lsmfall.ge-30-pct} may mean the fibrosis has regressed by ≥1 stage, and his fall is smaller."
-   ]
-  },
-  {
-   "id": "regress-lobule",
-   "cam": "lobule",
-   "data": "tiles",
-   "tiles": [
-    "lsm",
-    "plt"
-   ],
-   "key": [
-    "lsm"
-   ],
-   "kicker": "Liver stiffness and weight",
-   "site": "sin",
-   "title": "What has changed in the lobule a year on?",
-   "line": "After a year of weight loss the septa are thinner and his LSM is {lsm}. In patients the change is slower and less even.",
-   "notes": "This is the same patient one year on, seen inside the lobule. A fall in LSM is not the same as regressed fibrosis: it also follows resolving steatosis and inflammation. In patients without CSPH, Baveno VIII reads a confirmed fall of {fact:lsmfall.ge-30-pct} as possible fibrosis regression of ≥1 stage, and a second test such as the ELF score improves accuracy. It prefers to read these changes as a change in the risk of liver-related events, not as a fibrosis stage. Sources: Baveno VIII 2.6 to 2.9.",
-   "ask": [
-    "Does a fall in LSM prove the fibrosis has regressed?",
-    "No. LSM also falls as steatosis and inflammation settle, so a confirmed fall of {fact:lsmfall.ge-30-pct} only suggests regression, best read with a second test such as the ELF score."
-   ]
-  },
-  {
    "id": "surgery",
    "cam": "fit",
    "visual": "plane",
@@ -409,17 +307,6 @@ const DECK_DATA: CopiedDeck = {
      "title": "Obesity, HVPG underestimates"
     },
     {
-     "id": "start",
-     "kicker": "MASLD",
-     "title": "No CSPH, before weight loss"
-    },
-    {
-     "id": "regress",
-     "kicker": "MASLD",
-     "title": "A year after 12% weight loss",
-     "vs": "start"
-    },
-    {
      "id": "alcohol",
      "kicker": "MASLD",
      "title": "With alcohol"
@@ -427,8 +314,8 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "In MASLD the gradients, the rules and the advice change",
-   "line": "The HVPG can underestimate the PPG, a BMI ≥30 changes the LSM rule, and weight loss lowers the LSM. Abstinence matters more than reduction.",
-   "notes": "In the first patient, part of the resistance lies upstream of the sinusoids. The second patient has no CSPH, and his LSM falls from {lsm@start} to {lsm@regress}, about a quarter: short of the {fact:lsmfall.ge-30-pct} fall Baveno VIII reads as possible regression. The BMI, the drugs and the alcohol do not enter the pressures shown.",
+   "line": "The HVPG can underestimate the PPG, and a BMI ≥30 changes the LSM rule. Abstinence matters more than reduction.",
+   "notes": "In the first patient, part of the resistance lies upstream of the sinusoids. The BMI, the drugs and the alcohol do not enter the pressures shown.",
    "ask": [
     "Which gradient in MASLD cirrhosis with obesity can be higher than the HVPG?",
     "The PPG, measured in the portal vein."

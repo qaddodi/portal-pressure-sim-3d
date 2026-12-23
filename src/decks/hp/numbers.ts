@@ -17,17 +17,24 @@ export const MODEL = ['preset', 'presetDays', 'params', 'action', 'days', 'sameA
 export const changes = (s: CopiedSlide): boolean => MODEL.some((k) => !!s[k]);
 
 /** One step of the engine's 'sequence'. */
-export interface Step { preset?: string; presetDays?: number; params?: unknown; action?: unknown; days?: number; relax?: number; ramp?: unknown; fine?: boolean; trail?: true | readonly string[]; before?: unknown; /** this slide shows the settled state of an earlier step of the chain (its index), whatever its own fields say */ restoreStep?: number; sameAs?: string }
+export interface Step {
+  preset?: string; presetDays?: number; params?: unknown; action?: unknown; days?: number; relax?: number; ramp?: unknown; fine?: boolean;
+  trail?: true | readonly string[]; before?: unknown;
+  /** The slide starts from the settled state of an earlier step of the chain (its index), not from the step before; its own fields then act on it. */
+  restoreStep?: number; sameAs?: string;
+}
 const nz = <T,>(v: T | null | undefined): T | undefined => (v == null ? undefined : v);
 
 export function stepOf(s: CopiedSlide): Step {
   if (!changes(s)) return {};
-  // sameAs: the slide shows another slide's settled state, so the two read one set of numbers (chainOf puts the step's index in)
-  if (s.sameAs) return { sameAs: String(s.sameAs) };
+  // sameAs: the slide starts from another slide's settled state (chainOf puts the step's index in); with no steps of its own it shows that very state
+  if (s.sameAs && !MODEL.some((k) => k !== 'sameAs' && !!s[k])) return { sameAs: String(s.sameAs) };
   // (presenter.js modelStep: a flow-time chart keeps its lines day by day (trail), a procedure slide keeps the state before the procedure (before))
   const tool = s.tool as { kind?: string; lines?: readonly string[] } | undefined;
   const before = s.procedure ? (specOf(procKindOf(s.procedure as never) ?? '') as { before?: unknown } | null)?.before : undefined;
-  const st: Step = { preset: nz(s.preset) as string | undefined, presetDays: nz(s.presetDays), params: nz(s.params), action: nz(s.action), days: nz(s.days), relax: nz(s.relax), ramp: nz(s.ramp), fine: !!s.lapse,
+  const st: Step = {
+    sameAs: nz(s.sameAs) as string | undefined, preset: nz(s.preset) as string | undefined, presetDays: nz(s.presetDays),
+    params: nz(s.params), action: nz(s.action), days: nz(s.days), relax: nz(s.relax), ramp: nz(s.ramp), fine: !!s.lapse,
     ...(tool?.kind === 'flowtime' ? { trail: trailKeys(tool) } : {}), ...(before ? { before } : {}) };
   return JSON.parse(JSON.stringify(st)) as Step;
 }

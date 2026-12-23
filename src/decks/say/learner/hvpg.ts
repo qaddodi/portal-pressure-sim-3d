@@ -90,6 +90,31 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
       + 'normal, and the WHVP and the HVPG are normal or only mildly elevated, so they underestimate the portal pressure. A normal HVPG in a patient with varices or '
       + 'splenomegaly points to a presinusoidal or prehepatic cause.',
   },
+  'wedge-valid': {
+    title: 'Validity of a low HVPG',
+    line: 'The balloon isolates the segment and the tracing is clean, so the HVPG of {hvpg} is a valid measurement. It is low because it spans only the sinusoids.',
+    notes: 'A wedged pressure is valid when the segment behind the balloon is isolated. The balloon seals the hepatic vein, the column of blood behind it becomes '
+      + 'static and equilibrates with the sinusoids upstream, and the tracing loses its pulsatility. In presinusoidal resistance the sinusoidal pressure is near '
+      + 'normal. A clean, valid HVPG is therefore low in these patients, and it is not evidence against portal hypertension. Source: Baveno VIII; Seijo 2012 (PMID '
+      + '22721839).',
+  },
+  'wedge-leak': {
+    title: 'Hepatic vein communications and the wedged pressure',
+    line: 'A small injection of contrast should stay in the occluded vein. In this patient it fills a neighboring hepatic vein through a communication, so the segment '
+      + 'is not isolated and no HVPG is reported.',
+    notes: 'Hepatic vein-to-vein communications are common in idiopathic portal hypertension and can prevent a reading (Seijo 2012, PMID 22721839; EASL vascular liver '
+      + 'disease guidance). Blood leaves the occluded segment through the neighboring vein. The column of blood behind the balloon is then no longer static, and it '
+      + 'no longer equilibrates with the sinusoids alone. In this situation the wedged pressure is underestimated. The tracing is unstable, the venogram shows '
+      + 'contrast leaving the segment, and the reading is not reported. Source: Møller 2025.',
+  },
+  'wedge-rewedge': {
+    title: 'Repositioning of the balloon',
+    line: 'The balloon is deflated, the catheter is advanced past the communication, and the balloon is inflated again. The contrast now stays in the vein and the '
+      + 'tracing settles.',
+    notes: 'When the balloon lies beyond the branch, the segment that it seals no longer includes the communication. Blood cannot leave this segment, and the column '
+      + 'behind the balloon becomes static again. The wedge is confirmed with a second small injection of contrast that stays in place. Source: Seijo 2012 (PMID '
+      + '22721839); Baveno VIII.',
+  },
   eus: {
     title: 'Portal pressure gradient by endoscopic ultrasound',
     line: 'In the same woman with schistosomiasis, the pressures in the left portal vein and the left hepatic vein are measured with an EUS-guided transgastric '
@@ -122,38 +147,11 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
       + 'includes the whole path from the portal vein to the IVC, so it does not depend on the sinusoids being the site of the resistance. Source: AASLD 2024; '
       + 'Baveno VIII (carried over from earlier Baveno consensus).',
   },
-  ppg: {
-    title: 'PPG in portal vein thrombosis',
-    line: 'The HVPG stays normal because the thrombus lies upstream of the sinusoids. A direct measurement would show a PPG of {ppg}.',
-    notes: 'The large pressure drop in this patient lies at the thrombus. The pressure is high in the veins upstream of it, and varices develop. In this example the '
-      + 'portal pressure is measured at the confluence, upstream of the thrombus, so the PPG includes the resistance that the HVPG misses. '
-      + '¶ Portal vein thrombosis is used here because the discrepancy between the two gradients is clearest in this disease. In practice, Doppler ultrasound or CT '
-      + 'establishes the diagnosis, and a cavernoma is not punctured for a pressure measurement. When a direct measurement is needed in other patients, it can be '
-      + 'made during a TIPS, through a transhepatic or transjugular needle in a portal branch, or with an EUS-guided needle. After a TIPS the gradient across the '
-      + 'stent is called the portosystemic gradient (PSG).',
-  },
-  heart: {
-    title: 'HVPG in right heart failure',
-    line: 'The [wedged](whvp) {whvp} and [free](fhvp) {fhvp} hepatic venous pressures are both high, so the HVPG is normal. The elevated FHVP points to right heart '
-      + 'failure (Rt HF), a cardiac cause.',
-    notes: 'When the right ventricle fails, blood accumulates in the right atrium and its pressure rises. The pressure is transmitted back through the IVC and the '
-      + 'hepatic veins, which have no valves, to the sinusoids, the portal vein and the splanchnic veins. The WHVP and the FHVP rise by the same amount as the right '
-      + 'atrial pressure. The HVPG is a difference, so it does not change, and the PPG stays normal too. The rarer constrictive pericarditis has the same effect. '
-      + '¶ For this reason the FHVP and the right atrial pressure should be recorded alongside the gradient. The same pattern with a normal right atrial pressure '
-      + 'points to a resistance between the hepatic veins and the heart, such as an IVC web. Source: Fortea 2020.',
-  },
-  bc: {
-    title: 'Hepatic venous pressures in Budd–Chiari syndrome',
-    notes: 'Often only a stump of the hepatic vein remains. If a wedge is achieved in a stump, both the wedged and the free readings are taken upstream of the '
-      + 'resistance. The two pressures are then almost equal, and the HVPG would read near zero and mislead. '
-      + '¶ Doppler ultrasound, CT or MR venography make the diagnosis, and venography shows a spider-web of collaterals. Treatment is stepwise: anticoagulation, '
-      + 'angioplasty or a stent for short stenoses, TIPS, then liver transplantation.',
-  },
   plane: {
     title: 'HVPG and PPG in five patients',
     line: 'Both gradients are low in the healthy liver, and both are raised in cirrhosis. Schistosomiasis and portal vein thrombosis (PVT) raise only the PPG. Right '
       + 'heart failure raises every pressure but neither gradient.',
-    notes: 'Each point is one of the five patients described above, placed by its HVPG and its PPG. These are calculated profiles, and they are not measurements from '
+    notes: 'Each point is one of five patients, placed by its HVPG and its PPG. These are calculated profiles, and they are not measurements from '
       + 'study participants. The lines mark the cut-offs already given. An HVPG of {fact:hvpg.ormore-10-mmhg} or more marks CSPH, whatever the PPG. '
       + '¶ Budd–Chiari syndrome has no point in the figure, because the catheter cannot enter the thrombosed veins and there is no HVPG to plot. Source: Baveno '
       + 'VIII; AASLD 2024.',

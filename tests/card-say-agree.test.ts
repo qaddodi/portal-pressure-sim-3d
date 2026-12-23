@@ -49,7 +49,6 @@ test('the direction rule fails the sentences that taught it and passes the match
 const PINNED: ReadonlyArray<{ talk: string; slide: string; says: RegExp; notSays: RegExp; why: string }> = [
   { talk: 'treatment', slide: 'schisto', says: /slightly more than propranolol/, notSays: /no better than propranolol/, why: 'the card says carvedilol takes the pressure a little lower than propranolol' },
   { talk: 'pregnancy', slide: 'before', says: /starts propranolol/, notSays: /would start now|we hold it/, why: 'the card says she begins propranolol at this visit' },
-  { talk: 'ten-years', slide: 'path-ladder-end', says: /began at the first/, notSays: /^He ends/, why: 'the first card says where he began; the line covers both cards' },
   { talk: 'budd-chiari', slide: 'shunt', says: /For him/, notSays: /another patient/, why: 'the card goes on with the same patient' },
   { talk: 'hyperdynamic', slide: 'summary', says: /lower blood pressure/, notSays: /low blood pressure/, why: 'the model\'s MAP falls only about 7 mmHg from health, the relation slide says it changes little' },
   { talk: 'ascites', slide: 'saag', says: /supports portal hypertension/, notSays: /means portal hypertension/, why: 'the card says a SAAG of 1.1 or more supports portal hypertension' },

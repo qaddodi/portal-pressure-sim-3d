@@ -25,7 +25,6 @@ const KEY_STILL: Record<string, number[]> = {
   // (6 Dec, engine 76bb4e7, PR 45: the chest takes 15% of the belly's pressure, so every dot of these cards moved. The solver tried every column, side, over/under and
   //  free spot with leaders up to ten lines and found no clean place for next-bleed's first dot at any width, for outflow's at 300, nor for ten-years' at 370: each
   //  is rejected by a curve, another name or the nearest-dot rule, never one of those loosened. Their dots carry numbers and a key, Mohammad's 4 Dec pick.)
-  // (7 Dec: next-bleed names its dots at 790 again, after the kidney and albumin re-pins moved its dots; the ratchet's last test caught it, so 790 is off the list, and recompensation, which names its dots at 300, 350 and 370 again, is off it altogether)
   // (7 Dec, engine c346474, the kidney reading the sinusoid-to-cava gradient: cause-treated names its dots at 300 and 350 again and is off it altogether; recompensation's
   //  dots moved back into the crowd it was in until this morning, at 300, 350 and 370 in the light look, so it carries numbers and a key there (Mohammad's
   //  4 Dec pick); ten-years' dots also crowd at 532 and 790. Fourteen widths, against nine: from the engine's numbers, not the placement.)
@@ -33,8 +32,6 @@ const KEY_STILL: Record<string, number[]> = {
   //  dots at 532 and is off it there, and cause-treated's crowd at 300 in the light look, so it carries numbers and a key there (Mohammad's 4 Dec pick).)
   // (7 Dec, engine PR 61, the RA ramp: the decompensated dots moved again; ten-years names its dots at 790 and is off it there, and next-bleed's crowd at 790 in the
   //  light look, so it carries numbers and a key there (Mohammad's 4 Dec pick); cause-treated names its dots at 300 again and is off it. Thirteen widths.)
-  'ten-years/relation': [300, 350, 370],
-  // (11 Dec, carvedilol in the Recompensation case: its dots moved and the card names them at every width, so it is off the list altogether.)
   // (8 Dec, engine edd57d9, carvedilol and the renal arteries: next-bleed names its dots at 790 again and is off the list there, and outflow names its own at 300 and is off it altogether.)
   'next-bleed/relation': [300, 350, 370, 532],
   // (11 Dec, the engine moves of 237965f and 8a06daa, the renal tone and the kidney readings: outflow's dots crowd at 300, 350 and 370 in the light look and next-bleed's at 790 again, so they carry numbers and a key there (Mohammad's 4 Dec pick).)
@@ -62,8 +59,8 @@ for (const d of decks) {
 }
 
 test('the talks have curve cards that name their dots (the walk below is not empty)', () => {
-  // (nine since 286eba807, 11 Dec: the TIPS complete talk's curve slide went with its cut)
-  assert.ok(slides.length >= 9, `${slides.length} curve slides name their dots`);
+  // (seven since 23 Dec: two left with their slides)
+  assert.ok(slides.length >= 7, `${slides.length} curve slides name their dots`);
 });
 
 test('every curve card names each place once, in its column, clear of every other name and dot, inside the plot, at every width and look', () => {

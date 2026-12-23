@@ -51,7 +51,7 @@ test('the quick check pages by whole questions, none dropped', () => {
   const q = ['a', 'b', 'c', 'd'];
   assert.deepEqual([0, 1].flatMap((p) => pageOf(q, 2, p)), q);
   assert.deepEqual(pageOf(q, 2, 0), ['a', 'b']);
-  assert.equal(decks.get('hvpg')!.checks.length, 4, 'the HVPG talk keeps all four of the questions');
+  assert.equal(decks.get('hvpg')!.checks.length, 3, 'the HVPG talk keeps all three of its questions');
 });
 
 import { stopsOf, viewAt, goto } from '../src/ui/deck/presenter-machine.ts';

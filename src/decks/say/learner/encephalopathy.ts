@@ -114,23 +114,6 @@ export const ENCEPHALOPATHY: Readonly<Record<string, LearnerFields>> = {
       + 'measures for HE that persists after a TIPS as a weak recommendation (spontaneous shunt embolization, or reduction or occlusion of the TIPS). Source: Baveno '
       + 'VIII 6.17.',
   },
-  menu: {
-    title: 'Effect of each treatment on the PPG and the shunted blood',
-    line: 'The drugs lower the PPG a little, and the liver blood flow falls with it. The stents and shunts lower the PPG further and send portal blood around the '
-      + 'liver, and the hepatic artery maintains the liver blood flow.',
-    notes: 'When the portal flow to the liver decreases, the hepatic arterioles dilate and the arterial flow increases. The more portal blood bypasses the liver, the '
-      + 'more of what the intestine absorbs reaches the brain without first-pass clearance, and this is the link to HE. '
-      + '¶ Each dot in the figure is the same patient after one treatment, calculated from his current state, and the ring marks that state. The horizontal axis is '
-      + 'the shunted share of the blood. The dot of the 10 mm stent lies lower and further to the right than the dot of the 8 mm stent. For this reason the '
-      + 'narrowest stent that controls the indication is chosen. Source: Eipel 2010.',
-  },
-  relation: {
-    title: 'Stent diameter and the PSG',
-    notes: 'As the stent diameter increases, the PSG falls and more portal blood bypasses the liver, while the artery keeps the liver blood flow about level. Baveno '
-      + 'VIII advises the smallest diameter that works, to limit overshunting (HE, heart failure). '
-      + '¶ Each point in the figure is the same patient with a stent of that diameter, and the ring is the 8 mm stent. The HE risk index also rises with the '
-      + 'diameter, but it is High at every diameter, so the figure gives the shunted share of the blood beside the PSG. Source: Baveno VIII 6.5.',
-  },
   summary: {
     title: 'Summary of shunting and the portal gradient',
     line: 'When more portal blood bypasses the liver, the gradient is lower and the HE risk index is higher. The healthy row is the reference. The rows below it come '

@@ -8,9 +8,9 @@ import { knownTalk, talkId } from '../src/ui/deck/deck-of.ts';
 import { parseDeepLink } from '../src/ui/shell/deep-link.ts';
 import { readShare } from '../src/ui/shell/share.ts';
 import { UI } from '../src/ui/strings.generated.ts';
-import { REMOVED_SLIDES } from './retired-talks.ts';
+import { MOVED_SLIDES, REMOVED_SLIDES } from './retired-talks.ts';
 /** Slides Mohammad took out of a talk on purpose (2 Dec 2026): a link past the new end opens the talk's last slide (the stepper clamps), which he chose. */
-const removed = (id: string): number => Object.keys(REMOVED_SLIDES).filter((k) => k.startsWith(`${id}/`)).length;
+const removed = (id: string): number => [...Object.keys(REMOVED_SLIDES), ...Object.keys(MOVED_SLIDES)].filter((k) => k.startsWith(`${id}/`)).length;
 
 const fx = JSON.parse(readFileSync(new URL('./fixtures/links-v1.json', import.meta.url), 'utf8')) as { talks: { id: string; slides: number }[]; presets: { id: string; code: string }[] };
 const slidesNow = (id: string): number => { const d = [...builtinDecks()].find((x) => x.id === id); if (d) return (d as { stops?: unknown[]; slides?: unknown[] }).stops?.length ?? (d as { slides?: unknown[] }).slides?.length ?? 0; return lazyDecks().find((x) => x.id === id)?.slides ?? 0; };

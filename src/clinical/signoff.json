@@ -2034,32 +2034,6 @@
   "evidence": "—",
   "note": "Tile rating, not a published cut-off."
  },
- "pressure.below-65-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "6f7038db2200",
-  "status": "llm-source-check",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6 (cited 4.7)",
-  "quote": "systolic arterial pressure <90 mmHg or mean arterial pressure <65 mmHg",
-  "evidence": "4.6 LoE 2; agreement 95%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "Citation corrected 16 Dec 2026 (was cited as 4.7). The numbers are in 4.6; 4.7 only says re-initiate once pressure recovers. Fix: cite 4.6."
- },
- "pressure.below-90-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "b48ec8ea1f62",
-  "status": "llm-source-check",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6 (cited 4.7)",
-  "quote": "systolic arterial pressure <90 mmHg or mean arterial pressure <65 mmHg",
-  "evidence": "4.6 LoE 2; agreement 95%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "Citation corrected 16 Dec 2026 (was cited as 4.7). As pressure.below-65-mmhg."
- },
  "pressure.gt-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
@@ -2072,16 +2046,6 @@
    "baveno8"
   ],
   "note": "Used for \"fall of 6% and still >12: not a response\"."
- },
- "pressure.gt-20-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "1365c8288618",
-  "status": "model",
-  "source": "Case description in the Outflow talk",
-  "quote": "—",
-  "evidence": "—",
-  "note": "Describes the simulated patient."
  },
  "pressure.gt-90-mmhg": {
   "name": "Source check (Claude, against the readable source text)",

@@ -12,8 +12,8 @@ test('a treatment menu slide prints its dots from the baked numbers, not the wai
     const nc = await server.ssrLoadModule('/src/ui/deck/notes-charts.ts');
     const reg = await server.ssrLoadModule('/src/decks/registry.ts');
     const { WAIT_WORDS } = await server.ssrLoadModule('/src/ui/charts/fit.ts');
-    const d = await reg.loadBuiltin('choose-treatment');
-    const pics: string[] = (await nc.deckCharts(d) as Map<string, string[]>).get('menu') ?? [];
+    const d = await reg.loadBuiltin('tips-complete');
+    const pics: string[] = (await nc.deckCharts(d) as Map<string, string[]>).get('cost') ?? [];
     assert.equal(pics.length, 1, 'the menu slide prints one picture');
     assert.ok(!pics[0]!.includes(WAIT_WORDS), 'not the waiting line');
     assert.ok((pics[0]!.match(/<circle /g) ?? []).length >= 3, 'the treatments are drawn as dots');

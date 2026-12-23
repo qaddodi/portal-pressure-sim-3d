@@ -40,7 +40,7 @@ export const SLIDES: SnapSet = {
     { target: S('redwale-question', 'varices', 'redwale', 0, { hides: ['Child–Pugh B or C each raise'] }) },
     { target: S('redwale-answer', 'varices', 'redwale', 1) },
     { target: S('paper-question', 'hvpg', 'hvpg-paper', 0, { hides: ['none of the 49 patients'] }) },
-    { target: S('ppg-case', 'hvpg', 'ppg', 0) },
+    { target: S('pvt-case', 'sites', 'pvt', 0) },
     { target: S('hvpg-where', 'hvpg', 'where', 'rest') },
     { target: S('circ-ladder-again', 'circulation', 'ladder', 'rest'), sameAs: 'circ-ladder' },
     { target: S('varices-lapse', 'varices', 'lapse', 'rest'), expect: 'unsupported-moving' },
