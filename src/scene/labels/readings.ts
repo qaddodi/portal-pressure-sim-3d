@@ -127,6 +127,8 @@ export interface Extras {
   raw?: number;
   /** The change badge's value before it was formatted, where it is in mmHg (a pressure above or below its reference): the printed notes round it once from here. */
   deltaRaw?: number;
+  /** What the station read at the slide this one compares with (earlier.ts), as the label prints it: it stands before the number, "25.5 to", and no change badge beside it. */
+  was?: string;
   /** A stent point's number colour and whether the Doppler samples it (stent-labels.ts). */
   tint?: string; gate?: boolean;
 }

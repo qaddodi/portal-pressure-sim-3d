@@ -38,7 +38,7 @@ export const revRun = (): Run => run('rev', '⟲', LS.REVERSED.size, LS.REVERSED
 export const organRun = (text: string): Run => run('organ', text.toUpperCase(), LS.ORGAN.size, LS.ORGAN.weight, 0, LS.ORGAN.track);
 
 /** What a station says after its name (readings.ts decides; the layout reserves the widest of each): the number (laid out as wide as `value`), the unit, the change badge (laid out as wide as `delta`), an alert, or a note in place of the number. */
-export interface Say { value?: string; unit?: string; delta?: string; alert?: string; note?: string }
+export interface Say { was?: string; value?: string; unit?: string; delta?: string; alert?: string; note?: string }
 export const NO_SAY: Say = Object.freeze({});
 
 /** A station's line: its name, its reading (when it has one), the unit, the change badge, an alert, and the reversal mark last, when its blood runs backwards (it stays through every shortening). */
@@ -79,11 +79,11 @@ export function boxSize(runs: readonly Run[], vp: Vp, measure: Measure, organ = 
 /** Where the baseline stands from the top of a label's box (text sits at 0.78 of its line). `above`: the height of the lines a two-line name stands on (nameAbove): the baseline is the last line's. */
 export const baselineAt = (boxH: number, padY: number, above = 0): number => padY + above + LS.BASELINE * (boxH - padY * 2 - above);
 
-/** Names that may take two lines where one line has no room: the first line stands over the second, which carries the reading. Empty since 4 Dec: the one name it held, "Right sinusoids"
- *  (Mohammad, 25 Nov, "Yes": "Right" over "sinusoids 7.0"), is "Sinusoids" now, one word (Mohammad, 4 Dec: "sinusoids are sinusoids for pressure"; docs/approved/key-station-labels.md). */
-export const TWO_LINES: Readonly<Record<string, string>> = {};
-/** How high the lines above a name's last line stand at this screen (px): one line of the name at the line height for each. */
-export const nameAbove = (lines: number, vp: Vp): number => Math.max(0, lines - 1) * fontPx(LS.NAME.size, vp) * LS.LINE_H;
+/** A name over its earlier reading: the first line is the name, the second the earlier reading, which the new one follows ("Portal vein" over "25.5 to 22.8": labels/earlier.ts). */
+export const nameOverWas = (name: string, was: string): string => `${name}\n${was} to`;
+/** How high the lines above a name's last line stand at this screen (px): NAME_OVER of the name's size each, so the large reading under a "p" clears it (labels.css says the same). */
+export const NAME_OVER = 1.42;
+export const nameAbove = (lines: number, vp: Vp): number => Math.max(0, lines - 1) * fontPx(LS.NAME.size, vp) * NAME_OVER;
 /** The number of lines a form's words are written on. */
 export const linesOf = (word: string): number => (word.match(/\n/g)?.length ?? 0) + 1;
 
@@ -120,7 +120,7 @@ export function lobuleTypeVars(vp: Vp): Record<string, string> {
 export function typeVars(vp: Vp): Record<string, string> {
   const px = (n: number) => `${Math.round(n * 100) / 100}px`;
   return {
-    '--lb-f-name': px(fontPx(LS.NAME.size, vp)), '--lb-w-name': String(LS.NAME.weight), '--lb-w-gate': String(GATE_WEIGHT),
+    '--lb-f-name': px(fontPx(LS.NAME.size, vp)), '--lb-w-name': String(LS.NAME.weight), '--lb-w-was': String(LS.UNIT.weight), '--lb-w-gate': String(GATE_WEIGHT),
     '--lb-f-val': px(fontPx(LS.VALUE.size, vp)), '--lb-w-val': String(LS.VALUE.weight),
     '--lb-f-rev': px(fontPx(LS.REVERSED.size, vp)), '--lb-w-rev': String(LS.REVERSED.weight),
     '--lb-f-unit': px(fontPx(LS.UNIT.size, vp)), '--lb-w-unit': String(LS.UNIT.weight), '--lb-g-unit': px(LS.UNIT.gap * LS.LABEL_K),

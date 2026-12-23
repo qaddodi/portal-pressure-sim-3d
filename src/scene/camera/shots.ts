@@ -128,7 +128,7 @@ export function viewOffsetOf(p: readonly number[], s: Pick<Shot, 'yaw' | 'pitch'
 export const SHOT_MARGIN = 0.04;
 /** The whole figure's share of the free room and the margin kept round it (Mohammad, 25 Nov: "Zoom fit: decrease the upper and lower margin ... so it's more zoomed"; then "it doesn't look centered"; then "bottom needs to have less margin").
  *  The margin is 0.01 (a part keeps SHOT_MARGIN 0.04). Free play (the Fit button's frame) and a talk's overview fill WHOLE_FILL 0.96 of the room. The limit on a 393 pt phone is its names: at 0.98 the right hepatic vein and the left sinusoids' names find no
- *  place in the wide type (tests/labels-give-way.test.ts); the right sinusoids' name takes a second line where one has no room (type.ts TWO_LINES). */
+ *  place in the wide type (tests/labels-give-way.test.ts). */
 export const WHOLE_FILL = 0.96, WHOLE_MARGIN = 0.01;
 export const DECK_WHOLE_FILL = WHOLE_FILL;
 /** A shot carried onto the placed anatomy: the same turn, tilt and nearest distance; the target moved as its subject's middle moved, at the subject's depth; the half extents the shot's own,

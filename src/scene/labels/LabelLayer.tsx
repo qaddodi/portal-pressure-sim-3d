@@ -62,7 +62,8 @@ import { Vector3 } from 'three';
 import { presenceOf, type PresenceFrame } from '../vessels/network.ts';
 import { PLATE_BOUNDS, FIGURE_Z } from '../anatomy/placeholder.ts';
 import { showNumber, restyle, writeTone, writeTint } from './roll.ts';
-import { StationExtras, NO_EXTRAS } from './readings.ts';
+import { StationExtras, NO_EXTRAS, type ReadEnv } from './readings.ts';
+import { EarlierReads, earlierFp } from './earlier.ts';
 import { useLens } from '../lenses/store.ts';
 import { useCompare } from '../../ui/compare/store.ts';
 import { useBlood } from '../blood/options.ts';
@@ -152,7 +153,7 @@ export function LabelLayer() {
   useEffect(() => {
     const root = layer.current!, probeRoot = probeLayer.current!;
     const ui = useUi;
-    const readings = new StationExtras();
+    const readings = new StationExtras(), earlier = new EarlierReads();
     const stentView = stentReads(() => lookRef.current);
     const measure = makeMeasure();
     // (one share of the frame for both figures' placements: each frame's tags phase opens it, and each controller is given what is left of it when it runs: ride.ts LABELS_SHARE_MS)
@@ -200,11 +201,16 @@ export function LabelLayer() {
         const ref = patient.reference;
         // (a station's change counts from the healthy patient's number of the same kind as the one it prints: ui/action/read.ts refStationP)
         const refStation = !cmp.snap && cel.lens.refIsHealthy ? (id: string) => refStationP(ref, id) : null;
-        return readings.read(node, P, {
+        const env: ReadEnv = {
           f: f as never, healthy: ref ? { Q: ref.Q } : null, refP: cel.lens.sinceReference, refStation, lens, key: useLabels.getState().key,
           cmp: !!cmp.snap, before: !cel.lens.refIsHealthy, presenting: flags.presenting, selected: flags.selected, lit: flags.lit,
           veinShown: (edge) => { const v = NETWORK_BY_ID.get(edge); return !!v && v.tone !== 'artery' && deps.drawn!(v as never); }, params: shownParams(),
-        });
+        };
+        const ex = readings.read(node, P, env);
+        // (the printed notes keep their own figures: a page has the earlier figure beside the new one. One reference a figure: no "vs healthy" where the slide counts from an earlier one)
+        if (notesNames.on || !earlierFp()) return ex;
+        const was = earlier.read(node, P, ex, env);
+        return { ...ex, delta: '', ...(was ? { was } : {}) };
       },
       hidden: () => cel.circuit.t > 0 || cel.circuit.toCircuit || cel.diving || figurePending(),   // (the station names and their values stand only where the body is settled: not over a dive, going in or coming back; the small views have their own captions)
       anatomy: () => cel.view === 'body' && cel.circuit.t === 0 && !cel.circuit.toCircuit && !cel.diving,   // (the readout callouts: only where the body stands settled, never over a dive, going in or coming back)
@@ -329,7 +335,10 @@ export function LabelLayer() {
     const pushState = () => {
       const l = useLabels.getState();
       const { organNames, organOnly } = l;
-      ctl.setState({ named: l.named, shown: l.shown, tones: l.tones, picked: usePick.getState().picked, cath: l.cath, organNames, organOnly, quiet: l.quiet, panel: l.panel, proc: l.proc, key: l.key, presenting: l.presenting });
+      ctl.setState({
+        named: l.named, shown: l.shown, compared: l.compared, tones: l.tones, picked: usePick.getState().picked, cath: l.cath, organNames, organOnly,
+        quiet: l.quiet, panel: l.panel, proc: l.proc, key: l.key, presenting: l.presenting,
+      });
       // (the twin names the organs the slide names, with the page's own rules: `organ:` ids; no key, no card, nothing picked)
       const organs = new Set([...l.shown].filter((id) => id.startsWith('organ:')));
       twinCtl.setState({

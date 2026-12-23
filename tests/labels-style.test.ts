@@ -131,7 +131,7 @@ test('the label words and type numbers in the copied file are the ones the 3D la
 });
 
 // ── a name that may take two lines (Mohammad, 25 Nov: the right sinusoids' name, "Yes"; empty since 4 Dec, when that name became "Sinusoids", one word) ──
-import { TWO_LINES, nameAbove, linesOf } from '../src/scene/labels/type.ts';
+import { nameAbove, linesOf } from '../src/scene/labels/type.ts';
 import { stationById } from '../src/scene/labels/stations.ts';
 
 test('a two-line name: the sinusoids are one word on one line now; the two-line form keeps its geometry (one name line taller, the baseline the last line\'s) for a name listed later', () => {
@@ -140,7 +140,6 @@ test('a two-line name: the sinusoids are one word on one line now; the two-line 
   const ctl = new LabelController(deps);
   const s = stationById('SIN_R')!, forms = ctl.stationForms(s);
   assert.equal(forms[0]!.text, 'Sinusoids');
-  assert.deepEqual(Object.keys(TWO_LINES), [], 'no name takes two lines today');
   assert.equal(linesOf('Two\nlines'), 2); assert.equal(linesOf(forms[0]!.text), 1);
   assert.ok(nameAbove(2, PHONE) > 0 && nameAbove(1, PHONE) === 0);
   const pad = LS.PAD.y, h = forms[0]!.h + nameAbove(2, PHONE), above = nameAbove(2, PHONE);
