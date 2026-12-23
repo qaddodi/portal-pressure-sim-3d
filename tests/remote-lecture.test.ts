@@ -100,7 +100,7 @@ function finger() {
   const press = createPress({
     point: (x, y) => said.push(`point ${x},${y}`), lift: () => said.push('lift'), tap: (x, y) => said.push(`tap ${x},${y}`),
     turn: (dx, dy) => said.push(`turn ${dx},${dy}`), two: (x, y, dx, dy, k) => said.push(`two ${x},${y} by ${dx},${dy} x${k}`),
-    pen: () => pen, ink: (x, y, start) => said.push(`ink ${x},${y}${start ? ' start' : ''}`),
+    pen: () => pen, ink: (x, y, start) => said.push(`ink ${x},${y}${start ? ' start' : ''}`), stylus: () => { pen = true; said.push('stylus'); },
   }, timers);
   return { press, said, held: () => due!(), draw: () => { pen = true; } };
 }
@@ -182,6 +182,17 @@ test('with the pen out a finger only draws: no tap, no point, no turn, no pinch'
   assert.deepEqual(phoneMsg({ t: 'ink', x: 0.5, y: 0.5, s: true }), { t: 'ink', x: 0.5, y: 0.5, s: true });
   assert.equal(phoneMsg({ t: 'ink', x: -1, y: 0.5, s: false }), null);
   assert.deepEqual(phoneMsg({ t: 'wipe' }), { t: 'wipe' });
+});
+
+test('an Apple Pencil draws at once, over a resting palm, and from then on a finger leaves no ink', () => {
+  const f = finger(), palm = { pointerId: 5, clientX: 300, clientY: 300, pointerType: 'touch' }, tip = { pointerId: 6, clientX: 10, clientY: 10, pointerType: 'pen' };
+  f.press.down(palm);
+  assert.equal(f.press.down(tip), true, 'the palm that came first gives way');
+  f.press.move({ ...palm, clientX: 340 }); f.press.move({ ...tip, clientX: 40 });
+  f.press.up({ ...tip, clientX: 40 }); f.press.up(palm);
+  assert.deepEqual(f.said.splice(0), ['stylus', 'ink 10,10 start', 'ink 40,10']);
+  assert.equal(f.press.down(palm), false, 'with the pen out, the palm is not followed');
+  assert.deepEqual(f.said, []);
 });
 
 test('paused days stand still and do not land; resumed they run to their end, and then replay', async () => {

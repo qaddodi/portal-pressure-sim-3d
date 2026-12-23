@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { createRoot } from 'react-dom/client';
 import { create } from 'zustand';
 import './remote-phone.css';
+import { installLayoutClass } from '../../layout/layout-class.ts';
 import { clock } from '../../../clock/frame.ts';
 import { fontsReady } from '../../../boot/fonts.ts';
 import { applyLook, resolveLook, LOOKS } from '../../../looks/looks.ts';
@@ -53,7 +54,9 @@ export function take(m: MacMsg): void {
 
 /** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back,
  *  a drag turns the figure, two fingers zoom and slide it. */
-function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; black: boolean; moved(): void; pen: boolean; slide: string; act: Act | '' }) {
+function Picture({ link, black, moved, pen, draw, slide, act }: {
+  link: PhoneLink; black: boolean; moved(): void; pen: boolean; draw(): void; slide: string; act: Act | '';
+}) {
   const shownAct = useLast(act || null);
   const pics = useShown((s) => s.pics);
   const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), sheet = useRef<HTMLCanvasElement>(null);
@@ -89,6 +92,7 @@ function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; bla
         link.fast({ t: 'two', ...at, dx: dx / box.width, dy: dy / box.width, k }); moved();
       },
       pen: () => drawing.current,
+      stylus: () => { drawing.current = true; draw(); },
       ink: (x, y, start) => {
         if (!frame.current) return;
         const { outer, at } = on(x, y);
@@ -96,7 +100,13 @@ function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; bla
         ink.current?.point(x - outer.left, y - outer.top, start);
       },
     }, clock);
-  }, [link, moved]);
+  }, [link, moved, draw]);
+  // (iPadOS takes some Pencil strokes for handwriting unless the touch is claimed: Apple forum 662874)
+  useEffect(() => {
+    const el = frame.current!, claim = (e: Event) => e.preventDefault();
+    el.addEventListener('touchmove', claim, { passive: false });
+    return () => el.removeEventListener('touchmove', claim);
+  }, []);
   useEffect(() => press.cancel, [press]);
   useEffect(() => { if (black) press.cancel(); }, [black, press]);
   const down = (e: Pressed<HTMLDivElement>) => {
@@ -157,6 +167,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
   const here = talk ? `${talk.i}.${talk.beat}` : '';
   const moved = useCallback(() => setTurned(here), [here]);
   const [pen, setPen] = useState(false), [wiped, setWiped] = useState(0);
+  const draw = useCallback(() => setPen(true), []);
   const notice = noticeOf(!!link, state, !!talk, ended);
   if (notice || !link || !talk) {
     const [title, body] = NOTICE[notice ?? 'connecting'];
@@ -173,7 +184,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
     <main className="rm" data-lost={lost ? '' : undefined}>
       <Where talk={talk} at={at} />
       <Fade on={lost} as="p" axis="y" className="rm-lost">{state === 'failed' ? 'Lost the computer. Check its Wi-Fi.' : 'Reconnecting…'}</Fade>
-      <Picture link={link} black={talk.black} moved={moved} pen={pen} slide={`${here}.${wiped}`} act={talk.act || ''} />
+      <Picture link={link} black={talk.black} moved={moved} pen={pen} draw={draw} slide={`${here}.${wiped}`} act={talk.act || ''} />
       <div className="rm-words" key={`${talk.i}:${talk.beat}`}>
         <p className="rm-say">{talk.say || talk.title}</p>
         {talk.ask ? <p className="rm-ask"><b>Ask</b> {talk.ask}</p> : null}
@@ -202,6 +213,7 @@ export function Remote({ link }: { link: PhoneLink | null }) {
 
 export function run(): void {
   document.documentElement.removeAttribute('data-boot');
+  installLayoutClass();
   document.title = 'Talk remote';
   // (a dark page in the hand in a dim room: the chosen look when it is a dark one, else Dark)
   const look = resolveLook(useSettings.getState().look, window.matchMedia('(prefers-color-scheme: dark)').matches);

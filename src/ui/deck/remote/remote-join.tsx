@@ -26,13 +26,13 @@ export function RemoteJoin() {
   if (!wanted) return null;
   // (data-capture-skip: no picture of the screen ever carries the code)
   return (
-    <Fade as="aside" on={!!url && !!code && code.url === url && !on && first} className="remote-join" data-glass="" data-capture-skip="" aria-label="Run this talk from your iPhone">
+    <Fade as="aside" on={!!url && !!code && code.url === url && !on && first} className="remote-join" data-glass="" data-capture-skip="" aria-label="Run this talk from your iPhone or iPad">
       {shown && (
         <svg className="remote-join-code" viewBox={`0 0 ${shown.n} ${shown.n}`} role="img" aria-label="Code for the iPhone's camera" shapeRendering="crispEdges">
           <path d={shown.d} />
         </svg>
       )}
-      <p><b>Run this talk from your iPhone</b><span>Point the camera here.</span></p>
+      <p><b>Run this talk from your iPhone or iPad</b><span>Point the camera here.</span></p>
     </Fade>
   );
 }

@@ -1,11 +1,12 @@
-// The fingers on the phone's picture of the big screen (docs/approved/lecture-remote.md): a tap, a hold that points, a drag that turns, two fingers that zoom and slide it. Timers are handed in.
+// The fingers on the phone's picture of the big screen (docs/approved/lecture-remote.md): a tap, a hold that points, a drag that turns, two fingers that zoom and slide.
+// An Apple Pencil always draws. Timers are handed in.
 import type { TimerId } from '../../../clock/frame.ts';
 
 /** A still finger lights the spotlight after this (shorter and it is a tap), one that moves this far first is turning the figure, and a held one says where it is this often. */
 export const HOLD_MS = 220, SLIDE_PX = 8, REPEAT_MS = 500;   // lint-ok motion-literal: a finger's waits, not a motion
 
 export interface Timers { afterReal(run: () => void, ms: number, tag: string): TimerId; every(run: () => void, ms: number, tag: string): TimerId; cancel(id: TimerId | null): void }
-export interface Finger { pointerId: number; clientX: number; clientY: number }
+export interface Finger { pointerId: number; clientX: number; clientY: number; pointerType?: string }
 /** `n` numbers the hold, so the computer drops a place that arrives after its lift. */
 export interface PressHands {
   point(x: number, y: number, n: number): void; lift(n: number): void; tap(x: number, y: number): void
@@ -15,6 +16,8 @@ export interface PressHands {
   two(x: number, y: number, dx: number, dy: number, k: number): void
   /** with the pen out, one finger only draws */
   pen(): boolean; ink(x: number, y: number, start: boolean): void
+  /** a Pencil touched the picture: the pen comes out */
+  stylus(): void
 }
 
 /** Counted over the page's life, not one picture's: the computer remembers the last hold it saw lifted. */
@@ -26,6 +29,8 @@ export function createPress(hands: PressHands, timers: Timers) {
   let wait: TimerId | null = null, repeat: TimerId | null = null;
   /** The second finger of a pinch, where it is. */
   let other: { id: number; x: number; y: number } | null = null;
+  // (once a Pencil has touched, a finger never draws: the palm resting beside it leaves no mark)
+  let pencil = false, byPencil = false;
   const place = (): void => hands.point(x, y, n);
   const start = (): void => {
     if (mode !== 'wait' || id === null) return;
@@ -43,8 +48,17 @@ export function createPress(hands: PressHands, timers: Timers) {
   return {
     /** True when this finger is now followed (a third is not). */
     down(e: Finger): boolean {
+      if (e.pointerType === 'pen') {
+        if (mode === 'draw' && byPencil && id !== null) return false;
+        // (whatever a finger or palm was doing stops: the Pencil takes the picture)
+        end(); pencil = byPencil = true;
+        id = e.pointerId; x = e.clientX; y = e.clientY; mode = 'draw';
+        hands.stylus(); hands.ink(x, y, true);
+        return true;
+      }
       if (id === null) {
-        id = e.pointerId; x = x0 = e.clientX; y = y0 = e.clientY;
+        if (hands.pen() && pencil) return false;
+        id = e.pointerId; x = x0 = e.clientX; y = y0 = e.clientY; byPencil = false;
         if (hands.pen()) { mode = 'draw'; hands.ink(x, y, true); return true; }
         mode = 'wait';
         wait = timers.afterReal(start, HOLD_MS, 'remote-point');
