@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { layout, crosses, wrap, numbering, LINE_MM, PX_PER_MM, WIDTH_MM, type Anchor, type LayoutIn } from '../src/ui/paper/layout.ts';
 import { lzw, tiff } from '../src/ui/paper/tiff.ts';
-import { legendText } from '../src/ui/paper/legend.ts';
+import { gradients, legendText } from '../src/ui/paper/legend.ts';
 import { pngWithDpi } from '../src/ui/capture/png-text.ts';
 
 const measure = (s: string): number => s.length * 1.25;
@@ -105,6 +105,17 @@ test('the legend says who, that it is a model, and spells out only the abbreviat
   assert.match(t, /HVPG, hepatic venous pressure gradient; PPG, portal pressure gradient; PV, portal vein\./);
   assert.doesNotMatch(t, /RHV|LGV/);
   assert.match(legendText({ panels: 'patient', labels: 'names', patient: 'Budd–Chiari (hepatic vein occlusion)', used: [] }), /with Budd–Chiari/);
+});
+
+test('under a panel: no HVPG beside a stent or through a blocked vein, and a line wider than its panel breaks in two', () => {
+  assert.equal(gradients({ hvpg: 16.6 }, 17.5, {}), 'HVPG 16.6 mmHg    PPG 17.5 mmHg');
+  assert.equal(gradients({ hvpg: 4, tips: {} }, 8.1, { tips: { on: true } }), 'PSG 8.1 mmHg');
+  assert.equal(gradients({ hvpg: 9, hvpgValid: false }, 17, {}), 'HVPG not measurable    PPG 17.0 mmHg');
+  assert.equal(gradients({ hvpg: 2.4 }, 4.1, null, true), 'PPG 4.1 mmHg');
+  const p = page({ widthMm: WIDTH_MM.one, panels: [{ under: 'HVPG not measurable    PPG 17.0 mmHg', anchors: [] }, { under: 'PPG 4.1 mmHg', anchors: [] }] });
+  const narrow = layout({ widthMm: 30, aspect: 0.8, panels: [{ under: 'HVPG not measurable    PPG 17.0 mmHg', anchors: [] }], labels: 'none', scale: false, measure });
+  assert.deepEqual(narrow.words.map((w) => w.text), ['HVPG not measurable', 'PPG 17.0 mmHg']);
+  assert.equal(p.words.length, 2);
 });
 
 test('a name’s size at 7 pt is measured in the figure’s own millimetres', () => {

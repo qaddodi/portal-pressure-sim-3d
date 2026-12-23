@@ -1,8 +1,18 @@
 // The figure legend a person pastes under the figure in the manuscript (Copy legend). Pure.
+import { PSG, hvpgNotMeasurable, stentedBy, stentedMetrics } from '../../engine/hv-flag.ts';
 import type { Labels, Panels } from './options.ts';
 
+/** The gradients printed under a panel: no HVPG beside a stent (hv-flag.ts) or through a blocked vein. `noHvpg`: the healthy panel beside a stented patient. */
+export function gradients(metrics: unknown, ppg: number, params: unknown, noHvpg = false): string {
+  const m = (metrics ?? {}) as Record<string, unknown>;
+  if (stentedBy(params) || stentedMetrics(m)) return `${PSG.short} ${ppg.toFixed(1)} mmHg`;
+  const portal = `PPG ${ppg.toFixed(1)} mmHg`;
+  if (noHvpg) return portal;
+  return `${hvpgNotMeasurable(m) ? 'HVPG not measurable' : `HVPG ${Number(m.hvpg ?? 0).toFixed(1)} mmHg`}    ${portal}`;
+}
+
 const EXPANDED: Record<string, string> = {
-  HVPG: 'hepatic venous pressure gradient', PPG: 'portal pressure gradient', RHV: 'right hepatic vein', PV: 'portal vein',
+  HVPG: 'hepatic venous pressure gradient', PPG: 'portal pressure gradient', RHV: 'right hepatic vein', PV: 'portal vein', PSG: 'portosystemic gradient',
   IVC: 'inferior vena cava', LGV: 'left gastric vein', IMV: 'inferior mesenteric vein', TIPS: 'transjugular intrahepatic portosystemic shunt',
 };
 /** A patient's name inside a sentence: its first letter down unless the word is an abbreviation. */

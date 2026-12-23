@@ -132,7 +132,12 @@ export function layout(o: LayoutIn): Page {
       });
     }
     let bottom = fy + fh;
-    if (p.under) { page.words.push({ x: px + pw / 2, y: bottom + 1 + LINE_MM / 2, text: p.under, align: 'center' }); bottom += 1 + LINE_MM; }
+    if (p.under) {
+      // (two gradients wider than their panel stand one under the other)
+      const lines = o.measure(p.under) > pw ? p.under.split(/ {2,}/) : [p.under];
+      lines.forEach((text, k) => page.words.push({ x: px + pw / 2, y: bottom + 1 + LINE_MM * (k + 0.5), text, align: 'center' }));
+      bottom += 1 + LINE_MM * lines.length;
+    }
     rowBottom = Math.max(rowBottom, bottom);
     top = bottom + PANEL_GAP;
   });

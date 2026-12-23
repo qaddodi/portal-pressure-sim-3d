@@ -17,19 +17,13 @@ import { MARKS, PRESSURE_KEYS } from './marks.ts';
 import { DPI, WIDTH_MM, layout, type Anchor, type PanelIn } from './layout.ts';
 import { compose, inkBounds, measurer, union } from './compose.ts';
 import { drawFigures, type Drawn } from './render.ts';
-import { legendText } from './legend.ts';
+import { gradients, legendText } from './legend.ts';
+import { stentedBy } from '../../engine/hv-flag.ts';
 import { tiff } from './tiff.ts';
 
 const say = (text: string, tone?: 'info' | 'bad', action?: { label: string; run: () => void }, sticky?: boolean) => useShell.getState().say(text, tone, action, sticky);
 const nodeIx = new Map((NODES as { id: string }[]).map((n, i) => [n.id, i]));
 const one = (v: number): string => v.toFixed(1);
-
-/** The pressures a panel prints under it: HVPG and the portal pressure gradient (PV less the IVC above the hepatic veins when the frame has none of its own). */
-export function gradients(f: { P: ArrayLike<number>; metrics?: unknown }): string {
-  const m = (f.metrics ?? {}) as { hvpg?: number; ppg?: number };
-  const ppg = m.ppg ?? f.P[nodeIx.get('CONF')!]! - f.P[nodeIx.get('IVCS')!]!;
-  return `HVPG ${one(m.hvpg ?? 0)} mmHg    PPG ${one(ppg)} mmHg`;
-}
 
 /** What one drawn figure names, as shares of the crop. */
 export function anchorsOf(d: Pick<Drawn, 'at'>, labels: PaperChoice['labels'], f: { P: ArrayLike<number> }, crop: { x: number; y: number; w: number; h: number }): Anchor[] {
@@ -63,8 +57,15 @@ export async function makeFigure(c: PaperChoice): Promise<Figure | null> {
   const drawn = await drawFigures(who, healthy, reference, pair);
   const frames = pair ? [reference, frame] : [frame];
   const crop = union(drawn.map((d) => inkBounds(d.canvas)));
+  // (a stented patient's pair prints no HVPG in either panel)
+  const stented = stentedBy(who.params);
+  const under = (f: typeof frame, i: number): string => {
+    const ppg = (f.metrics as { ppg?: number } | undefined)?.ppg ?? f.P[nodeIx.get('CONF')!]! - f.P[nodeIx.get('IVCS')!]!;
+    const patientPanel = !pair || i === 1;
+    return gradients(f.metrics, ppg, patientPanel ? who.params : null, stented && !patientPanel);
+  };
   const panels: PanelIn[] = drawn.map((d, i) => ({
-    ...(pair ? { letter: 'AB'[i]! } : {}), ...(c.labels === 'pressures' ? { under: gradients(frames[i]!) } : {}), anchors: anchorsOf(d, c.labels, frames[i]!, crop),
+    ...(pair ? { letter: 'AB'[i]! } : {}), ...(c.labels === 'pressures' ? { under: under(frames[i]!, i) } : {}), anchors: anchorsOf(d, c.labels, frames[i]!, crop),
   }));
   const page = layout({ widthMm: WIDTH_MM[c.width], aspect: crop.w / crop.h, panels, labels: c.labels, scale: c.labels === 'pressures', measure: await measurer() });
   const used = [...panels.flatMap((p) => p.anchors.map((a) => a.text)), ...panels.map((p) => p.under ?? '')];

@@ -26,7 +26,7 @@ export const ROWS: readonly { key: keyof PaperChoice; label: string; options: re
     { value: 'patient', label: 'This patient', title: 'The patient on screen' }, { value: 'healthy', label: 'Beside healthy', title: 'A healthy adult (A) beside the patient on screen (B)' }] },
   { key: 'labels', label: 'Labels', options: [
     { value: 'names', label: 'Names', title: 'Vessel and organ names' }, { value: 'numbers', label: 'Numbers', title: 'Numbers with a key below' },
-    { value: 'pressures', label: 'Pressures', title: 'Model pressures, HVPG and PPG' }, { value: 'none', label: 'None', title: 'The figure alone' }] },
+    { value: 'pressures', label: 'Pressures', title: 'Model pressures and gradients' }, { value: 'none', label: 'None', title: 'The figure alone' }] },
   { key: 'file', label: 'File', options: [
     { value: 'png', label: 'PNG', title: 'PNG at 600 dpi' }, { value: 'tiff', label: 'TIFF', title: 'TIFF at 600 dpi, LZW' }] },
 ];
