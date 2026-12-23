@@ -7,6 +7,8 @@ import { textbookDeck } from '../src/decks/say/textbook.ts';
 import type { Slide } from '../src/decks/schema.ts';
 
 const tokens = (t: unknown): string[] => [...String(Array.isArray(t) ? t.join(' ') : t ?? '').matchAll(/\{[^}]+\}/g)].map((m) => m[0]).sort();
+/** The readings on the slide's data card (its tiles and chart), as {tokens}. */
+const drawn = (s: Slide): string[] => (s.tiles?.keys ?? []).map((k) => `{${k}}`);
 
 test('every learner entry names a slide that exists and keeps the tokens of the field it replaces, and its background types none the slide does not show', async () => {
   for (const [key, fields] of Object.entries(LEARNER)) {
@@ -17,7 +19,12 @@ test('every learner entry names a slide that exists and keeps the tokens of the 
     assert.ok(s, `${key}: no slide ${slideId}`);
     for (const [k, v] of Object.entries(fields)) {
       if (k === 'notes') for (const x of tokens(v)) assert.ok(tokens([s!.line, s!.notes]).includes(x), `${key}.notes: ${x} is a reading the slide shows`);
-      else assert.deepEqual(tokens(v), tokens(s![k as keyof Slide]), `${key}.${k}: the same {tokens} as the talk`);
+      else if (k === 'line') {
+        // (a card in the figure-legend voice leaves its other readings to its chart; the printed line may still say them)
+        const card = tokens(s!.line), printed = tokens(v);
+        for (const x of card) assert.ok(printed.includes(x), `${key}.line: keeps ${x} of the card`);
+        for (const x of printed) assert.ok(card.includes(x) || drawn(s!).includes(x), `${key}.line: ${x} is a reading the slide shows`);
+      } else assert.deepEqual(tokens(v), tokens(s![k as keyof Slide]), `${key}.${k}: the same {tokens} as the talk`);
     }
   }
 });
