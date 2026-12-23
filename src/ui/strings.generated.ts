@@ -2418,7 +2418,8 @@ export const UI = {
    "id": "two-inflows",
    "title": "Dual blood supply of the liver",
    "short": "Dual hepatic blood supply",
-   "summary": "The portal vein and the hepatic artery share hepatic blood flow. The artery buffers every fall in portal flow, after portal vein thrombosis, after TIPS or in cirrhosis; nothing buffers a fall in arterial flow.",
+   "summary": "The portal vein and the hepatic artery share hepatic blood flow. The artery buffers a fall in portal flow after portal vein thrombosis or a TIPS, and "
+     + "less so in cirrhosis; nothing buffers a fall in arterial flow.",
    "topic": "more",
    "level": "foundation",
    "minutes": 8

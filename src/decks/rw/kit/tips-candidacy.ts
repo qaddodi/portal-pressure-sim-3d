@@ -364,7 +364,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
   },
   {
    "title": "The stent reduces the ascites but bypasses the sinusoids",
-   "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of the blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up the difference.",
+   "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of the blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up part of the loss.",
    "ask": [
     "What does the liver lose when a TIPS reduces ascites?",
     "Portal perfusion: much of the portal blood bypasses the liver, and the artery makes up only part of the loss."

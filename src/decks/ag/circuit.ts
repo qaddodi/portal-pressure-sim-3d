@@ -438,7 +438,7 @@ const CIRCUIT_DATA: CopiedDeck = {
      + "falls from a PPG of {ppg@parallel} without a stent to a portosystemic gradient (PSG) of {ppg}.",
    "notes": "The chart includes covered stents {fact:tips.stent.range} wide. The gradient falls to {fact:psg.target}; the cost is reduced hepatic portal perfusion and a "
      + "risk of hepatic encephalopathy. An 8 mm stent is a compromise between the two. The wider the stent, the lower the PSG and the more portal blood "
-     + "bypasses the liver, while liver blood flow barely moves because the hepatic artery makes up the difference. The graph shows the PSG and the shunted "
+     + "bypasses the liver, while liver blood flow barely moves because the hepatic artery makes up part of the difference. The graph shows the PSG and the shunted "
      + "share of the blood at each stent width, and the ring marks this stent. Drag Stent width and the ring follows.",
    "ask": [
     "What does the liver lose with a TIPS?",

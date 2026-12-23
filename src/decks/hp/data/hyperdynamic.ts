@@ -417,7 +417,9 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "The circulation from health to a bleed",
    "line": "As cirrhosis advances, the cardiac output and the heart rate rise while the arterial pressure falls only a little. A 1 L blood loss then lowers the arterial and the portal pressure.",
-   "notes": "The hyperdynamic circulation increases with the portal pressure: compensated cirrhosis shows little of it, decompensated cirrhosis all of it. This circulatory state explains the lower blood pressure of advanced cirrhosis: the systemic vascular resistance falls more than the cardiac output rises. It also goes with the sodium and water retention behind ascites. Every drug that lowers the portal pressure also acts on this circulation.",
+   "notes": "The hyperdynamic circulation increases with the portal pressure: compensated cirrhosis shows little of it, decompensated cirrhosis all of it. This "
+     + "circulatory state explains the lower blood pressure of advanced cirrhosis: the systemic vascular resistance falls more than the cardiac output rises. It "
+     + "also goes with the sodium and water retention behind ascites. Beta-blockers and vasoconstrictors lower the portal pressure by acting on this circulation.",
    "ask": [
     "What does a 1 L blood loss do to the portal pressure in cirrhosis, and why?",
     "It lowers it, because a lower blood volume means a lower portal inflow."

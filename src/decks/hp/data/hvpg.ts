@@ -539,7 +539,10 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "When the HVPG is reliable",
    "line": "The HVPG tracks the PPG only when the resistance is in the sinusoids or small central veins. Elsewhere, measure the PPG (directly or by EUS) and the absolute pressures.",
-   "notes": "The sinusoids and the small central veins lie between the wedged and the free hepatic venous positions. Cirrhosis is the most common cause of resistance at this level, and in sinusoidal obstruction syndrome an HVPG {fact:hvpg.ge-10-mmhg} supports the diagnosis. In cirrhosis the HVPG is the standard for diagnosis, prognosis and monitoring treatment. The HVPG is normal with prehepatic and presinusoidal resistance, and near zero when the WHVP and FHVP rise together (posthepatic, cardiac). The pressures shown for Budd–Chiari syndrome are those upstream of the resistance.",
+   "notes": "The sinusoids and the small central veins lie between the wedged and the free hepatic venous positions. Cirrhosis is the most common cause of "
+     + "resistance at this level, and in sinusoidal obstruction syndrome an HVPG {fact:hvpg.ge-10-mmhg} supports the diagnosis. In cirrhosis the HVPG is the "
+     + "standard for diagnosis, prognosis and monitoring treatment. The HVPG is normal with prehepatic and presinusoidal resistance, and normal or low when the WHVP "
+     + "and FHVP rise together (posthepatic, cardiac). The pressures shown for Budd–Chiari syndrome are those upstream of the resistance.",
    "ask": [
     "Which measurements locate the level of resistance?",
     "The HVPG with the FHVP and the right atrial pressure, and the PPG when it can be measured."
