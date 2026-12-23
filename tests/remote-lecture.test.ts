@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL, createSeat,
 } from '../src/ui/deck/remote/remote-wire.ts';
+import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
 import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
@@ -244,4 +245,14 @@ test('a picture says which slide it shows, so the list of slides can keep it', (
   assert.equal((macMsg(one) as { at?: number }).at, 4);
   assert.equal((macMsg(pieces(3, 'abc')[0]) as { at?: number }).at, undefined);
   assert.equal((macMsg({ ...one, at: -1 }) as { at?: number }).at, undefined);
+});
+
+test('the first phone keeps the talk, however long it is silent; R shows and hides the code', () => {
+  const seat = createSeat();
+  assert.equal(seat('lecturer'), true);
+  assert.equal(seat('someone in the room'), false);
+  assert.equal(seat('lecturer'), true, 'the same phone, back after a lock screen or a reload');
+  assert.equal(seat('someone in the room'), false);
+  const ctx = { digits: '', jumpOpen: false, wallet: false, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 18 };
+  assert.deepEqual(clickerKey({ key: 'r' }, ctx), { type: 'remote' });
 });

@@ -162,3 +162,9 @@ export function containBox(frame: { left: number; top: number; width: number; he
   const width = Math.min(frame.width, frame.height * ratio), height = width / ratio;
   return { left: frame.left + (frame.width - width) / 2, top: frame.top + (frame.height - height) / 2, width, height };
 }
+
+/** The first phone in keeps the talk until the computer's page is reloaded (his card, 22 Dec): whether `who` may have it, taking it if nobody has. */
+export function createSeat(): (who: string) => boolean {
+  let owner = '';
+  return (who) => (owner ||= who) === who;
+}
