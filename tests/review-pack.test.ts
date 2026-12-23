@@ -280,6 +280,7 @@ test('a card\'s words leave out the screen-reader spans, so a number is not prin
   assert.equal(visibleWords(el('', el('', txt('10')), el('', txt('mmHg')))), '10 mmHg', 'two cells are two words');
   assert.equal(readerWords(el('', txt('no reader words here'))), '');
   assert.equal(visibleWords(el('', txt('HVPG 18.0'), el('pz-hi pz-probe', txt('HVPG'), el('', txt('00.0')), txt('mmHg')))), 'HVPG 18.0', 'a width probe is not a reading (Varices 6, 13 Dec audit)');
+  assert.equal(visibleWords(el('', txt('RA 14.5'), el('dk-roll-sizer', txt('00.0')))), 'RA 14.5', 'nor are the zeros that hold a rolling number');
 });
 
 test('a record reads the page\'s own words, keeps the ticket\'s apart when they differ, and carries the app\'s readings', () => {

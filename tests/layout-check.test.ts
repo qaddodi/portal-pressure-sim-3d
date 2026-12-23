@@ -6,7 +6,8 @@ import { parseArgs, layoutFindings, addressOf, screenOf, shareTalks, NOT_LAYOUT 
 import { reachOf } from '../scripts/changed-talks.mjs';
 import { nextMove, parseArgs as huntArgs, seeded } from '../scripts/tap-hunt.mjs';
 import { judgeStep, SLIDE_UNSEEN } from '../src/ui/debug/audit/run.ts';
-import { talksAsked } from '../src/ui/debug/audit/app.ts';
+import { talksAsked, until } from '../src/ui/debug/audit/app.ts';
+import { clock } from '../src/clock/frame.ts';
 import { SOURCE_IDS } from '../src/decks/source.ts';
 import { slideCountOf } from '../src/decks/slide-count.ts';
 
@@ -103,4 +104,17 @@ test('the tap hunt: the same seed gives the same taps, and all of them land on t
   for (const m of moves) for (const p of [m.at, m.to]) if (p) assert.ok(p[0] >= 0 && p[0] <= 402 && p[1] >= 0 && p[1] <= 874, JSON.stringify(m));
   assert.equal(nextMove(seeded(3), [], screen).on, undefined, 'a page with no controls is still tapped');
   assert.throws(() => huntArgs(['--talks', 'nope']), /no talk called nope/);
+});
+
+test('the walk waits real time for a talk that arrives late, whatever the page speed', async () => {
+  const was = clock.scale;
+  clock.setScale(20);
+  try {
+    const t0 = Date.now();
+    await until(() => Date.now() - t0 > 400, 3000);   // (3 s of page time at this speed is 150 ms)
+    assert.ok(Date.now() - t0 > 400, `gave up after ${Date.now() - t0} ms`);
+    const t1 = Date.now();
+    await until(() => false, 200);
+    assert.ok(Date.now() - t1 < 2000, 'and it does give up');
+  } finally { clock.setScale(was); }
 });
