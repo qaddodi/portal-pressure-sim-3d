@@ -19,6 +19,8 @@
 //   tips-ascites  Quiroga J et al, Hepatology 1995;21:986 (literature/pdf/quiroga1995.txt): tense ascites in all 17 before the TIPS, mild or none in 56% at 1 month and 66% at 3 to 6 months.
 //                 The model clears all of it (engine ledger row tips.ascites.1mo.quiroga, marked "low": model 0 against 0.1 to 3 L), in 5 to 10 days in the histories.
 
+import { ascitesGrade } from '../engine/hales/portal/grades.js';
+
 export type LimitId = 'bb-ascites' | 'terli-days' | 'tips-ascites' | 'nrh-stiffness';
 
 /** The note's own opening, two words and a colon, in the caption's own ink: no chip, no badge. */
@@ -26,7 +28,7 @@ export const LIMIT_LEAD = 'Model limit:';
 
 /** What each limit says. One sentence or two, no number. */
 export const LIMIT_WORDS: Readonly<Record<LimitId, string>> = {
-  'bb-ascites': 'The belly drains on a beta-blocker here. In the carvedilol trial the plasma volume rose.',
+  'bb-ascites': 'Ascites falls on a beta-blocker here. In the carvedilol trial the plasma volume rose.',
   'terli-days': 'Terlipressin stays at full effect here. The data stop after hours.',
   'tips-ascites': 'TIPS clears all ascites here. Patients clear it slower, in part.',
   'nrh-stiffness': 'Nodules add no liver stiffness here. Patients can read stiffer than their scar explains.',
@@ -53,6 +55,16 @@ export const ORDER_LIMITS: Readonly<Record<string, LimitId>> = {
   'drug:carvedilol': 'bb-ascites',
   'drug:terlipressin': 'terli-days',
   tips: 'tips-ascites',
+};
+
+/** The limits about ascites falling: nothing to say of a patient who never had any. */
+const ABOUT_ASCITES: ReadonlySet<LimitId> = new Set(['bb-ascites', 'tips-ascites']);
+/** Whether a volume is ascites by the engine's own grade (trace fluid is not). */
+export const isAscites = (liters: number | undefined): boolean => liters != null && ascitesGrade(liters * 1000).grade > 0;
+/** The limit to say under an order, or null. `hadAscites`: the patient has ascites, or had it on this record (the order may have cleared it since). */
+export const orderLimit = (key: string, hadAscites: boolean): LimitId | null => {
+  const id = ORDER_LIMITS[key];
+  return id && (hadAscites || !ABOUT_ASCITES.has(id)) ? id : null;
 };
 
 /**

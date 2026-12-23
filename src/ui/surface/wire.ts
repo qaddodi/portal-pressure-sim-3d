@@ -67,7 +67,8 @@ function step(): void {
     const away = putsAway(p, order, surfaceModeNow(), fitsNow(order.includes('action')));
     order = [...order.filter((q) => !away.includes(q)), p];
     // (each close comes back here as a store change; it is run after this pass, `again`)
-    for (const q of away) PANEL_STATE[q].close();
+    // (one put away leaves `open` too: met later in this pass it read as newly opened and put away the panel that had just replaced it)
+    for (const q of away) { open.delete(q); PANEL_STATE[q].close(); }
   }
   if (order.length !== was.length || order.some((p, i) => p !== was[i])) usePanelOrder.setState({ order });
 }

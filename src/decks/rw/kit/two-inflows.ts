@@ -137,41 +137,6 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    ]
   },
   {
-   "id": "path-pvtgrid",
-   "preset": "pvt-acute",
-   "cam": "portal",
-   "mark": {
-    "edges": [
-     "PV_TRUNK"
-    ],
-    "label": "Clot"
-   },
-   "tool": {
-    "kind": "path",
-    "of": "pvtgrid",
-    "short": "Long-term grid",
-    "patient": {
-     "r": "no",
-     "c": "maj"
-    }
-   },
-   "kicker": "The arterial buffer",
-   "site": "pre",
-   "title": "How long should he be anticoagulated?",
-   "line": "The arterial buffer maintains hepatic perfusion but does not treat the thrombus. His myeloproliferative neoplasm is a permanent major risk factor, so the grid calls for long-term, therapeutic-dose anticoagulation.",
-   "notes": "For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation, started early and given for "
-     + "{fact:anticoagulation.atleast-6-months}. Whether to continue depends on the risk factors. Two questions place the patient: was the thrombosis "
-     + "provoked by a reversible factor in the last 3 months, and is there a permanent factor, and is it major? A myeloproliferative neoplasm and "
-     + "thrombophilia are the examples of major permanent factors the guideline gives. This man has no reversible factor, so he falls in the group for whom "
-     + "long-term therapeutic anticoagulation is recommended (strong). Without a permanent major factor, long-term lower-dose DOACs can be considered (weak); "
-     + "stopping can be considered after a reversible factor resolves and with no permanent one (weak). Sources: Baveno VIII 9.5, 9.6, 9.8, 9.10 (Fig. 5), "
-     + "9.10a, 9.10b, 9.10c.",
-   "ask": [
-    "A man with a JAK2-positive myeloproliferative neoplasm has PVT. Is 6 months of anticoagulation enough?",
-    "No. A permanent major risk factor is a reason for long-term anticoagulation at a therapeutic dose (Baveno VIII 9.10a)."
-   ]
-  },
-  {
    "id": "switch",
    "pill": false,
    "cam": "portal",

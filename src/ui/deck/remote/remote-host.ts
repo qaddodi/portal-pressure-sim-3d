@@ -15,6 +15,7 @@ import { readBox } from '../../layout-snap.ts';
 import { watchTalk, type Talk } from '../talk-feed.ts';
 import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
+import { listTitles } from '../presenter-views.ts';
 import { newCode, codeOf, remoteUrl, seal, helloFrom, createSeat, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
 import { createReadout } from './remote-read.ts';
@@ -88,7 +89,7 @@ export function hostRemote(): void {
     const t = talk;
     if (listed !== t.deck.id) {
       listed = t.deck.id;
-      send({ t: 'list', name: t.say(0)(t.deck.title), items: t.views.map((v, i) => ({ title: t.say(i)(v.title), kicker: t.say(i)(v.kicker) })) });
+      send({ t: 'list', name: t.say(0)(t.deck.title), items: listTitles(t.views.map((v, i) => ({ title: t.say(i)(v.title) }))).map((title, i) => ({ title, kicker: t.say(i)(t.views[i]!.kicker) })) });
     }
     send({ t: 'talk', s: state(t) });
     changed = clock.now(); again = true;

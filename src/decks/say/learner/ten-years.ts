@@ -112,22 +112,6 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
       + 'but leaves the varices. Baveno VIII 4.8 combines them as first-line secondary prophylaxis, with carvedilol preferred, whether or not the patient was taking '
       + 'carvedilol before the bleed. Banding is repeated every {fact:bleed.range-2-to-4-weeks} until eradication.',
   },
-  'bands-liver': {
-    title: 'Year 8: Child–Pugh class and MELD after the bleed',
-    line: 'He remains Child–Pugh B 8, as at year 6, and the MELD is higher. The class is a coarse measure, and the MELD shows the change.',
-    notes: 'The class has not changed since year 6, but the INR and the bilirubin have risen, and the MELD rises with them. This difference between the two scores is '
-      + 'one reason to follow both.',
-  },
-  'path-secprop': {
-    title: 'Year 8: secondary prophylaxis after an earlier decompensation',
-    line: 'The algorithm first asks whether the bleed is the only decompensating event. He developed ascites at year 6, so TIPS and transplant may be considered '
-      + 'alongside carvedilol and banding.',
-    notes: 'Baveno VIII addresses the patient recovering from an esophageal variceal bleed who is not a candidate for rescue or preemptive TIPS. If the bleed is the '
-      + 'only decompensation, carvedilol with banding is first-line, and either is given alone if the patient cannot have both. '
-      + '¶ A bleed after another decompensating event is covered by a weak recommendation that TIPS and transplant be considered. This is his branch, and the '
-      + 'transplant referral of year 6 becomes more pressing. A TIPS is considered if he rebleeds on both treatments, as he does at year 9. Source: Baveno VIII 4.8, '
-      + '4.9, 4.10.',
-  },
   rebleed: {
     title: 'Year 9: rebleeding on carvedilol and banding',
     line: 'Nine months later he rebleeds on carvedilol, from varices that have recurred to {varix} since banding eradicated them.',
@@ -160,17 +144,13 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   'he-answer': {
     title: 'Year 9: treatment of hepatic encephalopathy',
     line: 'Infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia are looked for and treated while lactulose is given. Rifaximin is added '
-      + 'after a recurrence.',
+      + 'after a recurrence. The stent is reduced only if HE persists or recurs on lactulose and rifaximin.',
     notes: 'Most episodes of overt HE have a precipitating factor. Hypokalemia, and the hypovolemia of GI bleeding, increase the production of ammonia by the kidneys. '
       + 'Lactulose lowers the pH in the colon, and less ammonia is absorbed. For the acute episode, the ACG’s 2026 guideline conditionally suggests giving rifaximin '
-      + 'with the lactulose from the start. Baveno VIII also advises that rifaximin be considered before an elective TIPS. Source: Baveno VIII 6.16, 6.17; Schindler '
+      + 'with the lactulose from the start. Baveno VIII also advises that rifaximin be considered before an elective TIPS. '
+      + '¶ When HE recurs or persists despite these measures, a large spontaneous shunt can be embolized or the stent reduced or occluded, a weak recommendation. '
+      + 'TIPS reduction reverses part of the portal decompression. Source: Baveno VIII 6.16, 6.17; Schindler '
       + '2020; Pitton Rissardo 2026.',
-  },
-  'he-answer-2': {
-    title: 'Shunt embolization and stent reduction',
-    line: 'If HE recurs or persists despite these measures, a large spontaneous shunt can be embolized or the stent reduced or occluded.',
-    notes: 'Baveno VIII makes embolization of a shunt and narrowing or closing of the TIPS a weak recommendation. TIPS reduction reverses part of the portal '
-      + 'decompression. Source: Baveno VIII 6.16, 6.17.',
   },
   'tips-recomp': {
     title: 'Criteria for recompensation after TIPS',
@@ -183,25 +163,6 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
       + 'and the cause of his liver disease was never removed, so he has not recompensated. The full criteria are in Baveno VIII. Source: Baveno VIII 7.4, 7.7; Zhou '
       + 'and colleagues, Can J Gastroenterol Hepatol 2026.',
   },
-  list: {
-    title: 'Year 10: transplant evaluation',
-    line: 'He has had ascites, two variceal bleeds and hepatic encephalopathy, which is further decompensation. He was referred at year 6 and now faces the listing '
-      + 'decision. The TIPS treated the portal hypertension and did not treat the cirrhosis.',
-    notes: 'Further decompensation carries a higher mortality than first decompensation. Baveno VIII recommends transplant evaluation for these patients and says to '
-      + 'consider it in everyone with decompensated cirrhosis. Source: Baveno VIII 4.1, 4.3, 6.1.',
-  },
-  'path-ladder-end': {
-    title: 'Course through the four stages',
-    line: 'He began at stage 1 of the four, compensated.',
-    notes: 'The figure shows the same algorithm as at year 0, now at its last stage. Carvedilol and the TIPS lowered the portal pressure, but no treatment '
-      + 'moved him back a stage, and the cause was never removed. A patient who recompensates can move back.',
-  },
-  'path-ladder-end-2': {
-    title: 'Year 10: further decompensation',
-    line: 'Ascites, two variceal bleeds and hepatic encephalopathy have taken him to stage 4, further decompensation, where Baveno VIII recommends transplant '
-      + 'evaluation.',
-    notes: 'Ascites was his first decompensation, and the events that followed are further decompensation. Source: Baveno VIII Fig. 2, 4.1, 6.1, 7.4.',
-  },
   course: {
     title: 'Course of the HVPG over ten years',
     line: 'The HVPG rose with fibrosis. Carvedilol and the TIPS lowered it, but neither halted progression, and he ends at stage 4, '
@@ -211,25 +172,18 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
       + '¶ At year 9 he rebled, and a covered TIPS lowered the portosystemic gradient. Two months later he developed overt hepatic encephalopathy, which was treated '
       + 'before any reduction of the stent. By year 10 the transplant listing decision was in front of him.',
   },
-  relation: {
-    title: 'Varix size, wall stress and the HVPG at each visit',
-    line: 'Carvedilol lowered the HVPG from {hvpg@y2-hvpg} to {hvpg@carv}, and the TIPS lowered the gradient from a PPG of {ppg@rebleed} to a PSG of {ppg@tips}. The '
-      + 'varix lags behind the pressure, so both dots lie above the line. Banding put it below the line.',
-    notes: 'The line in the figure runs through the same liver at degrees of fibrosis from mild to severe cirrhosis, each point at steady state after a year. The varix '
-      + '(left) and its wall stress as a fraction of the rupture stress (right) are plotted against the HVPG, as in the “Collaterals and varices” talk. The dots '
-      + 'mark his visits, and the ring marks him after the TIPS. '
-      + '¶ A varix regresses over weeks to months after the pressure falls. With no further change it would return to the line, down to the vein’s resting caliber '
-      + 'on the flat part, under {fact:varix.none}, which is too small to count as a varix. Banding left the portal pressure unchanged, and the varix grows back to '
-      + 'the line within months. The “Preventing the next variceal bleed” talk explains this recurrence. '
-      + '¶ The wall stress rises faster than the diameter because it grows with both the transmural pressure and the radius (Laplace’s law). Baveno VIII combines '
-      + 'carvedilol with banding after a bleed and advises considering a TIPS when bleeding continues. Real patients vary far more than the points on this line. '
-      + 'Source: Baveno VIII 4.8, 4.13; AASLD 2024 p. 1193.',
-  },
   summary: {
     title: 'Summary of the ten years',
     line: 'Carvedilol and the TIPS lowered portal pressure. Each decision followed a guideline, and the last is the transplant evaluation.',
     notes: 'In the table, each row is one of his visits. The HVPG, varices and ascites columns show the effect of each treatment, and the shunt column shows the '
       + 'shunt fraction that the TIPS created. Removing the cause would have been the best treatment, and in this patient it was not achieved.',
     caveat: 'In this patient the TIPS clears all of the ascites. Other patients clear it more slowly and only in part.',
+  },
+  list: {
+    title: 'Year 10: transplant evaluation',
+    line: 'He has had ascites, two variceal bleeds and hepatic encephalopathy, which is further decompensation. He was referred at year 6 and now faces the listing '
+      + 'decision. The TIPS treated the portal hypertension and did not treat the cirrhosis.',
+    notes: 'Further decompensation carries a higher mortality than first decompensation. Baveno VIII recommends transplant evaluation for these patients and says to '
+      + 'consider it in everyone with decompensated cirrhosis. Source: Baveno VIII 4.1, 4.3, 6.1.',
   },
 };

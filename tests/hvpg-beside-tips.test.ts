@@ -10,6 +10,9 @@ import { stentedBy, hvpgBesideStent, PSG, psgAtTarget } from '../src/engine/hv-f
 import { NOT_SHOWN } from '../src/engine/hales/portal/pressure-cuts.js';
 import { tileView } from '../src/ui/cards/tile-model.ts';
 import { tileRows } from '../src/ui/tests/readouts-model.ts';
+import { createShownState } from '../src/ui/tests/readouts/kit/display-state.js';
+import { ReadoutsLive } from '../src/ui/tests/readouts/live.ts';
+import { asPsg } from '../src/ui/why/model.ts';
 import { stateOf } from '../src/ui/histories/state-words.ts';
 import { HISTORIES } from '../src/ui/histories/index.generated.ts';
 import { dayReadings, numbers, type StoryEntry } from '../src/ui/timeline/story.ts';
@@ -72,6 +75,24 @@ test('the Tests readouts: beside a stent the HVPG row has no number and says whe
   assert.equal(hvRow({ tips: { on: true } }).value, NOT_SHOWN);
   assert.equal(hvRow({ tips: { on: true } }).word, PSG.instead);
   assert.notEqual(hvRow({ tips: { on: false } }).value, NOT_SHOWN);
+});
+
+test('the Tests readouts name and rate the gradient beside a stent as the dock does: PSG on its target, never a PPG with the word of another cut-off', () => {
+  const m = new Proxy({ hvpg: 9.2, ppg: 10.6 } as Record<string, unknown>, { get: (t, k) => (k in t ? t[k as string] : 1) }) as never;
+  const row = (params: unknown) => tileRows(m, params).flatMap((g) => g.rows).find((r) => r.id === 'ppg')!;
+  const st = row({ tips: { on: true } }), open = row({ tips: { on: false } });
+  assert.deepEqual([st.name, st.word, st.band], [PSG.short, PSG.ok, 'ok'], '10.6 is at target under a stent');
+  assert.equal(open.name, 'PPG'); assert.equal(open.band, 'danger', 'and high without one');
+  // the live rows, and back again when the stent goes
+  const live = new ReadoutsLive({ shown: createShownState({ ask: () => 0, now: () => 0 } as never) as never, reduce: () => true, later: () => 0, unlater: () => {} });
+  const feed = (on: boolean) => { live.feed(m, { running: false, hidden: null, then: null, params: { tips: { on } }, now: 0 }); return live.get('ppg'); };
+  assert.equal(feed(true).name, PSG.short); assert.match(live.get('ppg').aria, /^Portosystemic gradient: 10\.6/); assert.equal(live.get('ppg').word, PSG.ok);
+  assert.equal(feed(false).name, '', 'the tile\'s own name');
+});
+
+test('Why? names the gradient beside a stent the PSG, against its target', () => {
+  const r = asPsg({ label: 'PPG (PV − IVC)', sentence: 'PPG (PV − IVC) is 3.1 mmHg.', unit: 'mmHg', digits: 1, total: 0, contributions: [], formula: 'PPG = portal vein − IVC = 8.2 − 5.1 = 3.1 mmHg  (normal ≤5)' });
+  assert.doesNotMatch(r.label + r.sentence + r.formula, /PPG|normal/); assert.match(r.formula!, /post-TIPS target <12/);
 });
 
 test('History rows (the menu): with a TIPS in no HVPG is written, the PSG is, with its target; every baked history with a stent today obeys it', () => {

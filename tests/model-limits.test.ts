@@ -9,9 +9,14 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { SLIDE_LIMITS } from '../src/decks/overlay/limits.ts';
 import { COURSES } from '../src/ui/histories/courses.ts';
 import { HISTORIES } from '../src/ui/histories/index.generated.ts';
-import { LIMIT_WORDS, HISTORY_LIMITS, ORDER_LIMITS, limitLine, historyLimits, chapterLimits, type LimitId } from '../src/clinical/model-limits.ts';
+import { LIMIT_WORDS, HISTORY_LIMITS, ORDER_LIMITS, limitLine, historyLimits, chapterLimits, isAscites, type LimitId } from '../src/clinical/model-limits.ts';
 
 const IDS = Object.keys(LIMIT_WORDS) as LimitId[];
+
+test('trace fluid is not ascites: the lines about it start at the engine\'s Grade 1', () => {
+  assert.deepEqual([undefined, 0, 0.1, 0.2, 2].map(isAscites), [false, false, false, true, true]);
+});
+
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/'/g, '&#x27;').replace(/"/g, '&quot;');
 
 test('a limit is one plain line: no number (a figure is typed once, in facts.ts), no guideline name, short enough for a card', () => {
@@ -99,9 +104,16 @@ test('the History card, the Story chapter, the Changes list and a teaching card 
     const row = (key: string, label: string) => ({ key, label, remove() {} });
     const orders: [string, string, LimitId | null][] = [['drug:carvedilol', 'Carvedilol', 'bb-ascites'], ['drug:propranolol', 'Propranolol', 'bb-ascites'], ['drug:terlipressin', 'Terlipressin', 'terli-days'], ['tips', 'TIPS 8 mm', 'tips-ascites'], ['drug:octreotide', 'Octreotide', null]];
     for (const [key, label, lim] of orders) {
-      const html = renderToString(createElement(ChangesBody, { about: [], mine: [row(key, label)] }));
+      const html = renderToString(createElement(ChangesBody, { about: [], mine: [row(key, label)], hadAscites: true }));
       for (const id of IDS) assert.equal(html.includes(esc(limitLine(id))), id === lim, `${key}: ${id}`);
       if (lim) assert.ok(html.indexOf('chg-lim') > html.indexOf('chg-n'), `${key}: the line is in the row, after the name`);
+    }
+
+    // (a line about ascites is hidden in a patient who never had any; the others stay)
+    const hidden = (key: string, hadAscites: boolean) => /chg-lim[^>]*data-fade="off"/.test(renderToString(createElement(ChangesBody, { about: [], mine: [row(key, key)], hadAscites })));
+    for (const [key, , lim] of orders) if (lim) {
+      assert.equal(hidden(key, true), false, `${key}: with ascites`);
+      assert.equal(hidden(key, false), lim === 'bb-ascites' || lim === 'tips-ascites', `${key}: no ascites`);
     }
 
     // a teaching card prints the caveat of its slide (the last part of a cut one)

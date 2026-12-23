@@ -6,7 +6,6 @@ import type { CopiedDeck } from './hp/types.ts';
 /** The notes' label of a button, by deck, slide id and the button's own label. */
 const NOTE_LABELS: Readonly<Record<string, Readonly<Record<string, Readonly<Record<string, string>>>>>> = {
   'budd-chiari': { shunt: { TIPS: 'TIPS: no hepatic vein' } },
-  'tips-complete': { dips: { TIPS: 'TIPS: no hepatic vein' } },
 };
 
 /** The deck with the notes' labels put on the buttons of NOTE_LABELS (a copy). A slide or button the deck does not have is an error, so a re-copy cannot leave an addition pointing at nothing. */

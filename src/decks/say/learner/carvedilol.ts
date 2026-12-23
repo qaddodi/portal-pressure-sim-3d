@@ -24,6 +24,23 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
       + 'patient ({fact:lsm.rulein.bmi}). With obesity it does not apply, and a validated model that includes the BMI is used. ¶ LSM and platelet count are '
       + 'inexpensive and repeatable. For this reason they are used to follow patients between HVPG measurements. Source: Baveno VIII 1.16.',
   },
+  forward: {
+    title: 'Splanchnic inflow and portal pressure',
+    line: 'Dilated splanchnic arteries increase the inflow into the [portal vein](pv) and keep its pressure at {pv}. Splanchnic vasoconstriction lowers the '
+      + 'pressure, as nonselective beta-blockers do.',
+    notes: 'The portal pressure is equal to the portal inflow multiplied by the resistance that it meets. The intrahepatic resistance rises first, in the '
+      + 'fibrotic liver. Once the gradient reaches about {fact:hvpg.below-10-mmhg}, collaterals form and the splanchnic arteries dilate, and the additional inflow '
+      + 'raises the portal pressure further. In the figure, her portal pressure is plotted against the splanchnic arterial inflow. ¶ Nonselective beta-blockers '
+      + '(NSBBs) reduce the portal inflow because they decrease the cardiac output and constrict the splanchnic arteries. Source: AASLD 2024, Figure 2; Qaqish '
+      + '2024.',
+  },
+  'carv-sin': {
+    title: 'Carvedilol and propranolol in the sinusoid',
+    line: 'Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls further than with propranolol.',
+    notes: 'In cirrhosis the activated hepatic stellate cells around the sinusoids are contractile, and when they relax, the intrahepatic resistance decreases. '
+      + 'Because both the inflow and the resistance fall, carvedilol lowers the HVPG more than propranolol does. In trials the difference is about 2 mmHg. It is '
+      + 'smaller in mild cirrhosis and widens as the sinusoidal resistance grows. Source: Baveno VIII 3.15.',
+  },
   start: {
     title: 'Start of carvedilol',
     line: 'Baveno VIII recommends carvedilol at CSPH to prevent decompensation and to improve survival. Before any bleed, a fall of 10% or more or an HVPG of 12 mmHg '
@@ -71,13 +88,6 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
       + 'and their blood flow fall with it, and for this reason a large bleed puts the kidneys at risk. Infection and overdiuresis can cause the same hypotension. '
       + '¶ Either threshold is enough to hold carvedilol, which she is still taking here. If acute kidney injury develops, the blood loss is assessed, and the '
       + 'patient is reassessed after resuscitation before the injury is attributed to HRS-AKI. Source: Baveno VIII 4.6.',
-  },
-  low: {
-    title: 'Carvedilol during hypotension',
-    line: 'The large bleed lowers her blood pressure to {map}. With a systolic pressure {fact:carvedilol.hold.sbp|pill}, a MAP {fact:carvedilol.hold.map|pill} or '
-      + 'HRS-AKI, carvedilol is reduced or stopped.',
-    notes: 'The hypotension must be persistent, and any one of the three findings is enough. She has no HRS-AKI, but her blood pressure is below the thresholds while '
-      + 'she takes the drug, and the rule applies to her. Source: Baveno VIII 4.6; AASLD 2024.',
   },
   restart: {
     title: 'Restart of carvedilol after recovery',

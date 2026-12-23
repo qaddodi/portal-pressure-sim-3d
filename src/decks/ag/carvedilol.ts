@@ -1,5 +1,6 @@
 // The deck, character for character (every slide field; the 3D fields are derived in plate.ts).
 import type { CopiedDeck } from './types.ts';
+import { CARV_SIN, FORWARD } from '../shared-slides.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 
 const CARVEDILOL_DATA: CopiedDeck = {
@@ -7,8 +8,9 @@ const CARVEDILOL_DATA: CopiedDeck = {
  "level": "core",
  "title": "Carvedilol, from the first visit to stopping",
  "minutes": 12,
- "summary": "Carvedilol through every stage of cirrhosis: when to start it, when to reduce or hold it, and when the HVPG lets it stop.",
+ "summary": "Carvedilol through every stage of cirrhosis: how it lowers portal pressure, when to start it, when to reduce or hold it, and when the HVPG lets it stop.",
  "objectives": [
+  "Explain how carvedilol lowers portal inflow and intrahepatic resistance",
   "State when to start carvedilol, and why not before CSPH",
   "State who needs no screening endoscopy while taking carvedilol",
   "Reduce, stop and restart carvedilol for low blood pressure or HRS-AKI"
@@ -23,7 +25,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "No. Endoscopy would not change his management (Baveno VIII 3.18). Only a patient who cannot take an NSBB needs endoscopy, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets}, or spleen stiffness (SSM) {fact:ssm.spare}."
   ],
   [
-   "After a bleed her blood pressure is {map@low} and she takes carvedilol. What now, and when is it restarted?",
+   "After a bleed her blood pressure is {map@mapbleed} and she takes carvedilol. What now, and when is it restarted?",
    "Reduce the dose or stop it. Restart and re-titrate once the blood pressure has recovered and any HRS-AKI has resolved (Baveno VIII 4.6, 4.7)."
   ],
   [
@@ -36,6 +38,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "Compensated",
    [
     "First visit",
+    "How it works",
     "Starting"
    ]
   ],
@@ -148,6 +151,32 @@ const CARVEDILOL_DATA: CopiedDeck = {
     "Her LSM was {lsm@first} two years ago and is now {lsm}. What changed?",
     "CSPH is now ruled in (LSM {fact:lsm.rulein} in non-obese MASLD), so carvedilol is started."
    ]
+  },
+  {
+   ...FORWARD,
+   "id": "forward",
+   "tool": {"kind": "curve", "x": "spl", "param": "splanchnicTone", "from": 0.6, "to": 1.6, "step": 0.1, "lines": ["pv"]},
+   "kicker": "How it works",
+   "notes": "The slider sets the splanchnic arteriolar tone. Portal pressure is portal inflow × the resistance it meets. Intrahepatic resistance rises first, in " +
+     "the fibrotic liver; once the gradient reaches about {fact:hvpg.below-10-mmhg}, collaterals and splanchnic vasodilation follow, and the extra inflow " +
+     "raises the pressure further. The chart draws her portal pressure against the splanchnic arterial inflow, and dragging the slider moves the ring " +
+     "along the line. That arterial inflow is not portal vein flow; in advanced cirrhosis much of it bypasses the liver through collaterals, so the " +
+     "portal vein can carry less while the inflow rises. Beta-blockers act on a circulation that is already vasodilated: Baveno VIII advises reducing or " +
+     "stopping carvedilol and the other NSBBs when the systolic pressure stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or in " +
+     "HRS-AKI, and restarting them once HRS-AKI has resolved or the pressure has recovered. Sources: AASLD 2024, Figure 2; Baveno VIII 4.6, 4.7.",
+  },
+  {
+   ...CARV_SIN,
+   "id": "carv-sin",
+   "params": {"drugs": {"propranolol": false, "carvedilol": true}, "nsbbGain": 0.87},
+   "delta": "rise",
+   "hvpgResp": "rise",
+   "kicker": "How it works",
+   "notes": "In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In this patient the difference between the two widens as the sinusoidal "
+     + "resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. Baveno VIII prefers carvedilol in compensated cirrhosis "
+     + "with clinically significant portal hypertension, to prevent decompensation, and it remains a choice with ascites and varices. Whenever systolic BP stays " +
+     "{fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, "
+     + "or HRS-AKI develops, reduce the dose or stop the drug, and restart it once these resolve. Sources: Baveno VIII 3.15, 4.6.",
   },
   {
    "id": "start",
@@ -311,46 +340,16 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "kicker": "Hypotension",
    "site": "sin",
    "title": "A large bleed, and carvedilol's limits",
-   "line": "After 1.3 L of blood loss her blood pressure is {map} and her heart rate rises. Baveno VIII sets two thresholds for holding carvedilol: systolic {fact:carvedilol.hold.sbp|pill}, MAP {fact:carvedilol.hold.map|pill}.",
-   "notes": "Either threshold is enough to hold carvedilol. Hemorrhage narrows the pulse pressure as stroke volume falls, so arterial pressure falls and the "
+   "line": "After 1.3 L of blood loss her blood pressure is {map} and her heart rate rises. Baveno VIII reduces or stops carvedilol at a systolic " +
+     "{fact:carvedilol.hold.sbp|pill}, a MAP {fact:carvedilol.hold.map|pill} or HRS-AKI.",
+   "notes": "The hypotension must be persistent, and any one of the three findings is enough to hold carvedilol. Hemorrhage narrows the pulse pressure as stroke " +
+     "volume falls, so arterial pressure falls and the "
      + "kidney's perfusion pressure and blood flow fall with it, which is why a large bleed puts the kidney at risk. If acute kidney injury develops, assess "
      + "the blood loss and reassess after resuscitation before attributing the injury to HRS-AKI. She is still taking carvedilol here. Infection and "
      + "overdiuresis can cause the same hypotension. Sources: Baveno VIII 4.6.",
    "ask": [
     "At what blood pressure is carvedilol held?",
     "A systolic blood pressure {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map} (Baveno VIII 4.6)."
-   ]
-  },
-  {
-   "id": "low",
-   "cam": "fit",
-   "data": "tiles",
-   "tiles": [
-    "map",
-    "rpp"
-   ],
-   "key": [
-    "map"
-   ],
-   "delta": "ascites",
-   "tool": {
-    "kind": "path",
-    "of": "holdcarv",
-    "short": "Carvedilol path",
-    "patient": {
-     "held": false,
-     "hrs": false
-    }
-   },
-   "kicker": "Hypotension",
-   "site": "sin",
-   "title": "What happens to carvedilol while her pressure is low?",
-   "line": "A large bleed lowers her blood pressure to {map}. Systolic {fact:carvedilol.hold.sbp|pill}, MAP {fact:carvedilol.hold.map|pill} or HRS-AKI means carvedilol is reduced or stopped.",
-   "notes": "The hypotension must be persistent, and any one of the three findings is enough. Hemorrhage is one cause; infection and overdiuresis are others. She "
-     + "has no HRS-AKI. She is still taking carvedilol, which is the situation the rule covers. Sources: Baveno VIII 4.6; AASLD 2024.",
-   "ask": [
-    "She bleeds and her blood pressure falls to 78/57 (64) mmHg while she takes carvedilol. What do you do with the drug?",
-    "Reduce the dose or stop it. The systolic is {fact:carvedilol.hold.sbp} and the MAP is {fact:carvedilol.hold.map}."
    ]
   },
   {
@@ -544,7 +543,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "title": "Two years abstinent: has CSPH resolved?",
    "line": "He has been abstinent for two years, and his HVPG on carvedilol is {hvpg}. Baveno VIII asks for the HVPG off the drug, so this reading cannot confirm resolution.",
    "notes": "He meets the recompensation criteria, with his liver function back to Child–Pugh A. The threshold is an HVPG {fact:hvpg.lt-10-mmhg}, measured off any NSBB, because "
-     + "the drug itself lowers the HVPG. This HVPG was measured on carvedilol; the HVPG after the drug has been stopped for a month follows. Sources: Baveno VIII 7.4, 7.16.",
+     + "the drug itself lowers the HVPG. This HVPG was measured on carvedilol; the next slide gives the HVPG after the drug has been stopped for a month. Sources: Baveno VIII 7.4, 7.16.",
    "ask": [
     "Why must the HVPG be measured off carvedilol to confirm that CSPH has resolved?",
     "Carvedilol lowers the HVPG itself, so a reading on the drug could hide CSPH that is still there (Baveno VIII 7.16)."
@@ -623,7 +622,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
      "title": "Ascites and varices"
     },
     {
-     "id": "low",
+     "id": "mapbleed",
      "kicker": "Hypotension",
      "title": "Bleed, MAP <65"
     },

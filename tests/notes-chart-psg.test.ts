@@ -42,6 +42,6 @@ test('every printed chart of every talk names its gradient as its legend does', 
       for (const f of gradientNameFaults(svg)) bad.push(`${id}/${sid}: ${f}`);
     }
   }
-  assert.ok(n >= 200 && psg >= 5, `${n} pictures walked, ${psg} with a PSG legend`);
+  assert.ok(n >= 200 && psg >= 4, `${n} pictures walked, ${psg} with a PSG legend`);
   assert.deepEqual(bad, []);
 });

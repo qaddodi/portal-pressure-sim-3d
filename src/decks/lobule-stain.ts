@@ -5,7 +5,7 @@
 import type { CopiedDeck } from './hp/types.ts';
 
 /** The slides, by deck and id, that show the lobule under the trichrome stain. */
-const STAINED: Readonly<Record<string, readonly string[]>> = { stiffness: ['fibrosis-lobule'], masld: ['regress-lobule'] };
+const STAINED: Readonly<Record<string, readonly string[]>> = { stiffness: ['fibrosis-lobule'] };
 
 /** Cirrhosis lobule slides with no row of their own get a Gross / Trichrome row, the presenter's pick (his word on the printed Sites Fig. 8, 17 Dec 2026).
  *  The notes print one figure for each button, so both stains print side by side. */

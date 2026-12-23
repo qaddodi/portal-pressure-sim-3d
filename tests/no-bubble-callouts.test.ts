@@ -128,7 +128,7 @@ test('every card, caliper and bracket of every slide of every deck is built as w
     calipers += calls.calipers.length; spans += calls.spans.length;
     fc.destroy();
   }
-  assert.ok(tags > 40 && calipers >= 8 && spans >= 4 && steps >= 5, `the decks give tags, calipers, brackets and steps to judge (${tags}, ${calipers}, ${spans}, ${steps}, ${ticks} frames)`);
+  assert.ok(tags > 40 && calipers >= 7 && spans >= 4 && steps >= 5, `the decks give tags, calipers, brackets and steps to judge (${tags}, ${calipers}, ${spans}, ${steps}, ${ticks} frames)`);
 });
 
 test('the catheter\'s readings (FHVP, WHVP, the HVPG stack) are tags with a leader and a dot: no glass, no clip, no path outside the bracket and the stack\'s leaders', () => {

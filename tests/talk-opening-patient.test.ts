@@ -35,7 +35,7 @@ test('the HVPG talk opened on a later slide with no patient of its own is not pu
   const deck = (await loadBuiltin('hvpg'))!;
   const stops = stopsOf(deck);
   assert.equal(firstModel(stops)?.preset, 'csph');
-  for (const id of ['eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary']) {
+  for (const id of ['eus-ladder', 'how-ppg', 'plane', 'summary']) {
     const stop = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === id);
     assert.ok(stop > 0, id);
     assert.equal(modelFor(stops, { stop, beat: 0 }, null), null, id);

@@ -71,12 +71,12 @@ test('PSVD: the score slide teaches the Baveno VIII score its card draws, and th
   for (const s of n) for (const t of [...screen(s), s.notes ?? '']) assert.doesNotMatch(t, /incomplete septal cirrhosis/, `${s.id}: the lesion is incomplete septal fibrosis`);
 });
 
-test('the kidney talk stands on the blood pressure: every slide after the APP slide keys the MAP or the IAP, and its objectives name the hold lines (his Q9)', () => {
+test('the kidney talk stands on the blood pressure: a slide keys the MAP, the IAP or a kidney reading; when to hold carvedilol is Carvedilol\'s (his 21 talks, 23 Dec)', () => {
   const k = decks.find((d) => d.id === 'kidney')!;
   // (the kidney readings joined on 11 Dec: Mohammad took all seven kidney-tile slides, "Take all 7", and the talk's rebuild opens on two kidneys, so a slide may key the urine sodium or the renin)
-  for (const s of k.slides) for (const key of s.key ?? []) if (s.id !== 'pressure') assert.ok(['map', 'iap', 'asc', 'una', 'renin'].includes(key), `kidney/${s.id} keys ${key}`);
+  for (const s of k.slides) for (const key of s.key ?? []) assert.ok(['map', 'iap', 'asc', 'una', 'renin'].includes(key), `kidney/${s.id} keys ${key}`);
   const obj = k.objectives!.join(' ');
-  assert.match(obj, /systolic BP/); assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
+  assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
 });
 
 // (his "give both choices then", 23 Dec, replaces the 8 Dec "banding is usually preferred")

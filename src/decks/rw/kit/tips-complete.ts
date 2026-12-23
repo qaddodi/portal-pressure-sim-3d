@@ -1,5 +1,7 @@
 // The deck "tips-complete" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { STENT_CARD } from '../../shared-slides.ts';
+import { stentWaist } from './stent-waist.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 import { DRAWS } from '../../study-draws.ts';
 
@@ -51,20 +53,13 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
   [
    "Placing the stent",
    [
-    "Placing the stent",
-    "The stent as a tube"
+    "Placing the stent"
    ]
   ],
   [
    "After the stent",
    [
     "After the stent"
-   ]
-  ],
-  [
-   "Other shunts",
-   [
-    "Other shunts"
    ]
   ]
  ],
@@ -266,7 +261,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     "DIPS used when no hepatic vein can be reached. TIPS is also recommended for patients with cirrhosis whose main portal vein thrombosis does not improve " +
     "on anticoagulation and who have complications of portal hypertension or are potential transplant candidates, and it may be first-line in main portal " +
     "vein thrombosis with complications and a contraindication to anticoagulation (weak). After a GOV2 or IGV1 bleed, TIPS with or without variceal " +
-    "embolization is advised as soon as possible; the last slides compare it with balloon-occluded retrograde transvenous obliteration (BRTO). Baveno VIII " +
+    "embolization is advised as soon as possible; the {talk:gastric-varices} talk compares it with balloon-occluded retrograde transvenous obliteration (BRTO). Baveno VIII " +
     "adds that TIPS is the most effective rescue therapy for severe or refractory bleeding from portal hypertensive gastropathy. Sources: Baveno " +
     "VIII 5.41, 5.44, 6.7, 8.34, 9.26, 9.27.",
    "ask": [
@@ -469,202 +464,6 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ]
   },
   {
-   "id": "tube",
-   "lens": "velocity",
-   "preset": "cirr-decomp",
-   "params": {
-    "cirrhosis": 0.92,
-    "tips": {
-     "on": true,
-     "d": 10
-    },
-    "splanchnicTone": 0.7,
-    "habrStrength": 1.5,
-    "apShunt": 0.5
-   },
-   "days": 30,
-   "cam": {
-    "on": [
-     "RHV_IVC",
-     "TIPS"
-    ]
-   },
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Covered stent",
-    "kind": "treat"
-   },
-   "tool": {
-    "kind": "stent",
-    "vessel": "TIPS",
-    "show": [
-     "lumen",
-     "loss"
-    ],
-    "to": "ppg"
-   },
-   "data": "tiles",
-   "tiles": [
-    "tipsFlow",
-    "tipsDp"
-   ],
-   "key": [
-    "tipsDp"
-   ],
-   "kicker": "The stent as a tube",
-   "site": "sin",
-   "title": "The stent resists flow with friction along it and losses at its ends",
-   "line": "In this patient {tipsFlow} crosses the device with {tipsDp} across it. That drop is not the PSG. The drawing shows where it is lost and the peak " +
-    "velocity Doppler would read.",
-   "notes": "The stent is a tube: part of the pressure across it is lost to friction along the stent and the tract, part to local losses where the blood enters and " +
-    "leaves it and where it jets through a narrowing. A smaller lumen raises the friction strongly; the flow that results also depends on those local " +
-    "losses and on how the circulation responds. The stent is drawn to scale in centimeters, with the narrowest lumen in millimeters and the peak velocity " +
-    "at each of the three Doppler points. The pressure drop across the device is split into its parts, and the part that falls outside the stent is shown " +
-    "beside the PSG. The two readings have different endpoints: the PSG is the portal vein pressure minus the IVC pressure, and the drop across the device " +
-    "is the pressure difference between its two ends. The heart, hepatic vein and IVC respond to the stent, so none of these pressures is held fixed. These " +
-    "numbers describe one illustrative patient, not measurements.",
-   "ask": [
-    "What does the flow through a stent depend on?",
-    "Friction along its length, the local losses at its ends and at any narrowing, and the way the portal and systemic pressures respond."
-   ]
-  },
-  {
-   "id": "waist",
-   "question": "The narrowest point stays the same. Does the length of the narrowed segment matter?",
-   "lens": "velocity",
-   "params": {
-    "tips": {
-     "on": true,
-     "d": 10
-    },
-    "stenosis": {
-     "TIPS": 0
-    },
-    "stentGeom": {
-     "TIPS": {
-      "len": 8,
-      "red": 0.4,
-      "waist": 1,
-      "trans": 0
-     }
-    }
-   },
-   "cam": {
-    "on": [
-     "RHV_IVC",
-     "TIPS"
-    ]
-   },
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Covered stent",
-    "kind": "treat"
-   },
-   "tool": {
-    "kind": "stent",
-    "vessel": "TIPS",
-    "show": [
-     "lumen",
-     "loss"
-    ],
-    "to": "ppg"
-   },
-   "data": "tiles",
-   "tiles": [
-    "tipsFlow",
-    "tipsDp"
-   ],
-   "key": [
-    "tipsDp"
-   ],
-   "compare": [
-    {
-     "label": "Short, 1 cm",
-     "short": "1 cm",
-     "own": true,
-     "params": {
-      "tips": {
-       "on": true,
-       "d": 10
-      },
-      "stenosis": {
-       "TIPS": 0
-      },
-      "stentGeom": {
-       "TIPS": {
-        "len": 8,
-        "red": 0.4,
-        "waist": 1,
-        "trans": 0
-       }
-      }
-     }
-    },
-    {
-     "label": "Long, 4 cm",
-     "short": "4 cm",
-     "params": {
-      "tips": {
-       "on": true,
-       "d": 10
-      },
-      "stenosis": {
-       "TIPS": 0
-      },
-      "stentGeom": {
-       "TIPS": {
-        "len": 8,
-        "red": 0.4,
-        "waist": 4,
-        "trans": 0
-       }
-      }
-     },
-     "line": "10 mm stent, 6 mm waist 4 cm long, abrupt ends. The same lumen over a longer segment adds friction: {tipsFlow} crosses with {tipsDp} across the device."
-    },
-    {
-     "label": "Short, tapered",
-     "short": "Taper",
-     "params": {
-      "tips": {
-       "on": true,
-       "d": 10
-      },
-      "stenosis": {
-       "TIPS": 0
-      },
-      "stentGeom": {
-       "TIPS": {
-        "len": 8,
-        "red": 0.4,
-        "waist": 1,
-        "trans": 1
-       }
-      }
-     },
-     "title": "Same minimum diameter, tapered ends",
-     "line": "10 mm stent, 6 mm waist 1 cm long, tapered ends. Gradual ends cut the modeled expansion loss and add friction along the cones: {tipsFlow}, {tipsDp} across the device."
-    }
-   ],
-   "kicker": "The stent as a tube",
-   "site": "sin",
-   "title": "Same minimum diameter, different waist length",
-   "line": "10 mm stent, 6 mm waist 1 cm long, abrupt ends. A short waist is a focal restriction: {tipsFlow} crosses the device with {tipsDp} across it.",
-   "notes": "The minimum diameter sets the jet, and the length of the narrowed segment adds friction along it; where the stent narrows or widens, an abrupt step " +
-    "loses more at the step and a taper trades that for friction along the cones, so which wins depends on the whole geometry. The resulting flow depends " +
-    "on the rest of the portal circulation: the portal pressure rises and pushes harder, so in the patient the flow falls by less than it would in the tube " +
-    "alone. The coefficients behind this result are provisional, so it illustrates a mechanism and is not a prediction; no clinical data give a pressure " +
-    "change for a given length. Each geometry is a complete 8 cm stent, narrowed in the middle, and the drawn stent does not stretch.",
-   "ask": [
-    "At the same narrowest diameter, what does a longer narrowed segment do?",
-    "It adds friction along the narrowing, so the drop across the device rises and the portal pressure with it; the circulation decides how much flow is lost."
-   ]
-  },
-  {
    "id": "he",
    "lens": "flow",
    "preset": "cirr-decomp",
@@ -726,49 +525,11 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    ]
   },
   {
+   ...STENT_CARD,
    "id": "reduce",
    "lens": "flow",
-   "params": {
-    "tips": {
-     "on": true,
-     "d": 10
-    },
-    "stenosis": {
-     "TIPS": 0
-    },
-    "stentGeom": {
-     "TIPS": {
-      "len": 8,
-      "red": 0.4,
-      "waist": 1,
-      "trans": 0
-     }
-    }
-   },
+   "params": stentWaist(0.4, 1, 0),
    "days": 30,
-   "cam": {
-    "on": [
-     "RHV_IVC",
-     "TIPS"
-    ]
-   },
-   "mark": {
-    "edges": [
-     "TIPS"
-    ],
-    "label": "Covered stent",
-    "kind": "treat"
-   },
-   "tool": {
-    "kind": "stent",
-    "vessel": "TIPS",
-    "show": [
-     "lumen",
-     "loss"
-    ],
-    "to": "ppg"
-   },
-   "data": "tiles",
    "tiles": [
     "liver",
     "ppg"
@@ -780,23 +541,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
     {
      "label": "10 mm, open",
      "short": "Open",
-     "params": {
-      "tips": {
-       "on": true,
-       "d": 10
-      },
-      "stenosis": {
-       "TIPS": 0
-      },
-      "stentGeom": {
-       "TIPS": {
-        "len": 8,
-        "red": 0,
-        "waist": 1,
-        "trans": 0
-       }
-      }
-     },
+     "params": stentWaist(0, 1, 0),
      "title": "Before the reduction the stent is open at 10 mm",
      "line": "The open 10 mm stent lets {shunt} of the blood bypass the liver, and liver blood flow is {liver} of normal, with a PSG of {ppg}."
     },
@@ -804,23 +549,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
      "label": "Reduced to 6 mm",
      "short": "6 mm",
      "own": true,
-     "params": {
-      "tips": {
-       "on": true,
-       "d": 10
-      },
-      "stenosis": {
-       "TIPS": 0
-      },
-      "stentGeom": {
-       "TIPS": {
-        "len": 8,
-        "red": 0.4,
-        "waist": 1,
-        "trans": 0
-       }
-      }
-     }
+     "params": stentWaist(0.4, 1, 0)
     }
    ],
    "kicker": "After the stent",
@@ -828,7 +557,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "title": "When HE persists, a smaller stent returns blood to the liver",
    "line": "A 6 mm waist sends more portal blood through the liver; total liver blood flow stays near {liver}, and the PSG rises to {ppg}. Baveno VIII makes reduction a weak recommendation.",
    "notes": "The reduction places a smaller stent coaxially inside the original, and occlusion is the alternative, for encephalopathy that persists despite " +
-    "lactulose and rifaximin (Baveno VIII 6.17). The waist in this illustration is focal, as in the preceding experiment on waist length, and is not a " +
+    "lactulose and rifaximin (Baveno VIII 6.17). The waist in this illustration is focal and is not a " +
     "uniform 6 mm stent: the two are different shapes with different resistance, and a coaxial device is a longer narrowing than this short one. Either " +
     "way, part of the portal hypertension that the TIPS was placed to treat returns, so the ascites or the variceal bleeding can recur. The buttons compare " +
     "the same patient with the stent open and with the waist. No guideline sets an end point for the reduction: none gives a gradient or a flow that a " +
@@ -836,133 +565,6 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "ask": [
     "What is the downside of reducing the stent?",
     "The portal pressure rises, so the ascites or variceal bleeding the TIPS treated can recur."
-   ]
-  },
-  {
-   "id": "dips",
-   "lens": "flow",
-   "preset": "budd-chiari",
-   "params": {
-    "dips": {
-     "on": true
-    }
-   },
-   "days": 60,
-   "cam": "dips",
-   "terms": [
-    "pv",
-    "ivc"
-   ],
-   "mark": {
-    "edges": [
-     "DIPS"
-    ],
-    "label": "DIPS",
-    "kind": "treat"
-   },
-   "compare": [
-    {
-     "label": "TIPS",
-     "preset": "budd-chiari",
-     "params": {
-      "dips": {
-       "on": false
-      }
-     },
-     "days": 60,
-     "title": "A TIPS cannot decompress the liver when no hepatic vein can be recanalized",
-     "line": "A TIPS starts in a hepatic vein, and none can be used, so the portal pressure stays at {pv}."
-    },
-    {
-     "label": "DIPS",
-     "own": true
-    }
-   ],
-   "tool": {
-    "kind": "flows"
-   },
-   "data": "tiles",
-   "tiles": [
-    "pv",
-    "asc"
-   ],
-   "key": [
-    "pv"
-   ],
-   "vignette": "A 31-year-old woman with Budd–Chiari syndrome has worsening symptoms despite anticoagulation. Imaging shows no hepatic vein that can be recanalized.",
-   "kicker": "Other shunts",
-   "site": "post",
-   "title": "No usable hepatic vein: a DIPS from the IVC instead",
-   "line": "A TIPS needs a hepatic vein, and none can be used. A DIPS runs from the IVC through the liver to the portal vein, lowering the pressure to {pv}.",
-   "notes": "When medical management alone is insufficient and recanalization is not an option or has failed, Baveno VIII recommends TIPS as the next step in " +
-    "Budd–Chiari syndrome. When all three hepatic veins are occluded, the DIPS tract crosses the caudate lobe; DIPS stands for direct intrahepatic " +
-    "portosystemic shunt. AASLD 2020: a TIPS or DIPS with PTFE-covered stents is the treatment of choice when medical therapy or angioplasty fail or are " +
-    "not feasible, and in more than 40% of patients a direct puncture from the IVC to the right portal vein is needed. EASL 2025: placement belongs in " +
-    "experienced referral centers, and dysfunction is managed by angioplasty or additional stenting with close follow-up. None of the five guidelines gives " +
-    "a DIPS recommendation outside hepatic vein outflow obstruction. The buttons compare the TIPS and the DIPS in the same patient. Sources: Baveno " +
-    "VIII 8.34.",
-   "ask": [
-    "Why can a standard TIPS not be placed when all three hepatic veins are occluded?",
-    "It needs a hepatic vein to start from; the stent goes from the IVC instead (a DIPS)."
-   ],
-   "procedure": "dips",
-   "lineAhead": "A TIPS needs a hepatic vein, and none can be used. A DIPS will run from the IVC through the liver to the portal vein, lowering the pressure."
-  },
-  {
-   "id": "gastric",
-   "lens": "flow",
-   "preset": "gastric-varix",
-   "params": {
-    "tips": {
-     "on": true,
-     "d": 8
-    }
-   },
-   "days": 60,
-   "cam": "fundus",
-   "terms": [
-    "gv"
-   ],
-   "data": "tiles",
-   "tiles": [
-    "ppg",
-    "gv"
-   ],
-   "key": [
-    "gv"
-   ],
-   "compare": [
-    {
-     "label": "TIPS",
-     "own": true
-    },
-    {
-     "label": "BRTO",
-     "params": {
-      "tips": {
-       "on": false
-      },
-      "occluded": {
-       "C5": true
-      }
-     },
-     "title": "BRTO shrinks the fundal varix but raises the PPG",
-     "line": "Occluding the shunt shrinks the fundal varix to {gv}, but the PPG rises to {ppg}, so ascites and esophageal varices can worsen."
-    }
-   ],
-   "kicker": "Other shunts",
-   "site": "sin",
-   "title": "Bleeding gastric varix: TIPS or BRTO depends on liver and shunt",
-   "line": "Cyanoacrylate stops the bleed. A TIPS lowers the PSG to {ppg} and the varix to {gv}; balloon-occluded retrograde transvenous obliteration (BRTO) shrinks the varix but raises the PPG. The shunt, liver function, encephalopathy and ascites decide.",
-   "notes": "A TIPS, with or without embolization of the varix, as soon as possible after a bleed from a GOV2 or IGV1 varix is the preferred definitive treatment " +
-    "in Baveno VIII; transvenous obliteration is kept for patients in whom a TIPS is not suitable. AASLD 2024: a TIPS may be preferred with preserved liver " +
-    "function (MELD-sodium under 20) and large esophageal varices, significant ascites or portal vein thrombosis, without encephalopathy; BRTO may be " +
-    "preferred with encephalopathy, a MELD-sodium above 20 or a Freiburg index of post-TIPS survival above 0.92. Occluding the gastrorenal shunt raises the " +
-    "portal pressure, so ascites and esophageal varices can worsen and surveillance endoscopy follows. The {talk:gastric-varices} talk plays both " +
-    "procedures. The buttons compare the two in the same patient. Sources: Baveno VIII 5.41; AASLD 2024.",
-   "ask": [
-    "A patient with encephalopathy bleeds from an IGV1 that drains through a gastrorenal shunt. Which treatment may fit, and why?",
-    "BRTO: it keeps portal blood in the liver, and a TIPS adds to the encephalopathy risk."
    ]
   },
   {
@@ -1005,8 +607,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
    "line": "Every shunt lowers the gradient by diverting portal flow from the liver. A wider stent diverts more; a reduced one gives flow back and the PSG rises.",
    "notes": "The table compares four patients with decompensated cirrhosis, each described in the preceding sections. An 8 mm stent takes the PSG below " +
     "{fact:ppg.under-12-mmhg} and a 12 mm stent only a little lower, while a short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm one. The " +
-    "last column is the model's index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in " +
-    "that talk.",
+    "last column is the model's index of encephalopathy risk, not a clinical score.",
    "ask": [
     "What is the trade-off of every portosystemic shunt?",
     "A lower gradient in exchange for less hepatic portal perfusion and a higher risk of hepatic encephalopathy."

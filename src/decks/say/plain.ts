@@ -10,7 +10,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // The graphs: each point is one degree of cirrhosis, not "the model's cirrhosis"
   ["the model's cirrhosis from", 'cirrhosis from'],
   [/ ?One model patient(?: per point)?[;:] real \w+ vary far more\./g, ''],
-  ["as a fraction of the model's tear stress", 'as a fraction of the tear stress'],
   ["The numbers are the model's for this one patient", 'The numbers are for this one patient'],
   ['; in the model it follows the pressure at once', ''],
   ["timed to the model's heart rate, not a modeled ECG", 'timed to the heart rate, not a recorded ECG'],
@@ -55,7 +54,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // The kidney
   ["The model's kidney reads the sinusoidal gradient", 'The kidney responds to the sinusoidal gradient'],
   ['In the model the kidney reads this underfilling: its renin', 'The kidney senses this underfilling: its renin'],
-  [': the model has no GFR or creatinine, and no guideline', ', and no guideline'],
   ['In the model, renin falls as', 'In this patient, renin falls as'],
   ['In patients, tense ascites also', 'Tense ascites also'],
   ['; the model has no GFR or creatinine and does not diagnose HRS-AKI', ''],
@@ -101,10 +99,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ],
   ['In the model, diuretics act', 'Diuretics act'],
   [
-    'The model\'s kidney has no filtration rate or creatinine, and no systolic pressure is set, so these values are set for the case, not read from the model',
-    'These values are given with the case',
-  ],
-  [
     "The timing is the model's, not a patient's; its kidney has no filtration rate or creatinine, and the graph shows the order of events and the size of each effect",
     'It shows the order of events and the size of each effect, not the exact timing in a patient',
   ],
@@ -115,7 +109,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // Treating the cause
   // (H5 item 1: the case is on carvedilol, so print drops the model's note rather than state it as a clinical fact)
   [' Note: in the model the patient is off carvedilol, so the changes that follow come from treating the cause alone.', ''],
-  [' The model shows him off carvedilol throughout.', ''],
   [' In the model she is off carvedilol, so the changes that follow come from treating the cause alone.', ''],
   [', and the LSM line comes from the model', ''],
   // Choosing a treatment
@@ -155,8 +148,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   [/; the model holds each drug's effect and draws this as a smaller fall \([^)]*\),/g, ','],
   ['In the model propranolol lowers the HVPG', 'Here propranolol lowers the HVPG'],
   ["are the model's peak and first-minutes effects, not their", 'show their peak effect of the first minutes, not their'],
-  ["its size here is the model's fitted peak, from small studies", 'its size here is the peak from small studies'],
-  [' and the model has the dot back at the ring within a quarter of an hour', ', and the dot is back at the ring within a quarter of an hour'],
   ['Of the drugs, the model has carvedilol lowering it furthest, and trials find it', 'Of the drugs, carvedilol lowers it furthest here, and trials find it'],
   [', in patients and in the model,', ','],
   // TIPS Doppler

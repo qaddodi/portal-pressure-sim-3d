@@ -81,7 +81,8 @@ test('every slide is planned; every need has an owner batch; a landed feature ha
       if (readiness(d.slides[p.index]!).wired) wired++;
     }
   }
-  assert.equal(total, 138 + 5 - 3 + 2 + 1 + 1 + 1 + 1 - 1 + 3 - 2 + 5 + 4 + 1);   // (+1: ncph psvd-sinusoid, 19 Dec) (+4: the NRH and PSVD slides of ncph, 18 Dec) (+5: the HVPG re-wedge slides of ncph, 18 Dec; -2: PVT's two lumen slides and its duration card became part of their neighbours, +1 for the tumor slide, 11 Dec) (+3: kidney/two, dogs and jalan, the Kidney rebuild of 11 Dec 2026; +1: lobule/units, the ways the lobule is drawn; +1 lobule/voronoi, 8 Dec 2026; +1 next-bleed/nsbb-paper, the paper card, 11 Dec; -1 next-bleed/gastric, the fundal detour, which the Gastric varices talk teaches in full, 11 Dec)
+  // (the count of the copies with each slide the reviews put in or took out; 23 Dec, "All 21 talks": 12 fewer)
+  assert.equal(total, 144);
   console.log(`B13b: ${total} slides planned, ${wired} wired now; open needs by batch ${[...owners].filter(([, n]) => n).map(([b, n]) => `${b} ${n}`).join(', ')}`);
 });
 
@@ -89,13 +90,14 @@ test('the decks the menu lists are the ids and slide counts of the copies', () =
   for (const m of HP_DECKS) assert.equal(decks.get(m.id)!.slides.length, SLIDE_COUNTS[m.id], m.id);   // (the count is the deck's own, counted by scripts/gen-slide-counts.mjs)
 });
 
-test('the HVPG talk plays the PPG slide after the two EUS slides (owner, 27 Nov), and its sections list the slides in that order', () => {
+test('the HVPG talk plays the bad wedge before the two EUS slides (23 Dec), and its sections list the slides in that order', () => {
   const d = decks.get('hvpg')!;
   const ids = d.slides.map((s) => s.id);
-  assert.deepEqual(ids.slice(ids.indexOf('presin'), ids.indexOf('heart')), ['presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg']);   // (how-ppg: the gradients talk's stepped PPG measurement, 2 Dec 2026)
+  const misses = ids.slice(ids.indexOf('presin'), ids.indexOf('plane') + 1);
+  assert.deepEqual(misses, ['presin', 'wedge-valid', 'wedge-leak', 'wedge-rewedge', 'eus', 'eus-ladder', 'how-ppg', 'plane']);   // (how-ppg: the gradients talk's stepped PPG measurement, 2 Dec 2026)
   // the sections name the same slides in the same order, so a section list never says what the deck does not
-  const part = d.sections!.find(([name]) => name === 'When the HVPG misses')![1] as string[];
-  assert.deepEqual(part, ids.slice(ids.indexOf('presin'), ids.indexOf('heart')));
+  const parts = ['When the HVPG misses', 'Measuring the PPG'].flatMap((n) => d.sections!.find(([name]) => name === n)![1] as string[]);
+  assert.deepEqual([...parts, 'plane'], misses);
   // a slide without a patient of its own plays the one before it, so each slide that follows another's patient must follow the right one: the ladder follows the EUS slide's woman
   const prev = (id: string) => d.slides[ids.indexOf(id) - 1]!;
   assert.equal((d.slides[ids.indexOf('eus-ladder')] as { preset?: string }).preset, undefined);

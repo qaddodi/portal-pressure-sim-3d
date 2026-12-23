@@ -57,8 +57,6 @@ const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 const SPLIT: Readonly<Record<string, SplitSlide>> = {
   'meso-rex/months': { against: 'Chronic PVT', againstNote: 'Before the bypass', label: 'Months later', labelNote: 'After the Rex bypass', with: 'child' },
   'cause-treated/year2': { against: 'Start carvedilol', againstNote: 'Before the virus is cured', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
-  // (owner, 8 Dec, "do it" on the ascites recs: a high portal pressure on both sides, ascites on one; the left figure is the lobule slide's schistosomiasis patient)
-  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Develops ascites', labelNote: 'Cirrhosis, a sinusoidal block', with: 'where' },
 };
 
 /** Questions inside the talk, by slide (decks/interact.ts). His 11 Dec 2026 picks (ask first, a decision a year in Ten years); the words come from the slides' own notes and statements. */
@@ -400,7 +398,7 @@ export const OVERLAY: Readonly<Record<string, SlideOverlay>> = (() => {
 
 /** Word amendments by deck: these make a slide agree with itself, anchored on its words (a test fails when an edit to the words moves an anchor). */
 const AMEND: Readonly<Record<string, (c: CopiedDeck) => CopiedDeck>> = {
-  ascites: amendAscites, albumin: amendAlbumin, stiffness: amendStain, masld: amendStain, sites: amendStain,
+  ascites: amendAscites, albumin: amendAlbumin, stiffness: amendStain, sites: amendStain,
   'budd-chiari': (c) => amendNoteLabels(amendSliderDays(c)), 'tips-complete': amendNoteLabels,
 };
 
@@ -467,13 +465,11 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
 /** How many slides a slide becomes, by "deck/slide" (the number of pages it paged into on the screens the walk measured, 28 Nov: iPhone 390x844, iPad 1180x820, Mac 1440x900).
  *  tips-candidacy/heart (3 Dec): its case and words filled an iPhone's card and left the route's veins 7.2 px (framing rule S6, tests/camera-framing-rules.test.ts), as treatment/prop did. */
 export const SPLIT_PAGES: Readonly<Record<string, number>> = {
-  'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 4,
-  'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2, 'landmark-trials/summary': 2,
-  'masld/bmi': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2, 'tips-candidacy/heart': 2,
-  'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
-  'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2,
-  // (summary tables still past their card at Mac size after the units moved under the heads, the no-GPU walk of 5 Dec; Gastric varices went from three slides to four
-  // when every part came to show the rows its arrows read against, so no part shows more rows than the three it was measured at: tests/table-parts.test.ts)
+  'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 2,
+  'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2, 'landmark-trials/summary': 2,
+  'masld/bmi': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'tips-candidacy/heart': 2, 'tips-doppler/waist': 2, 'treatment/prop': 2, 'treatment/terli': 2,
+  // (summary tables still past their card at Mac size after the units moved under the heads, the no-GPU walk of 5 Dec; Gastric varices is cut in two,
+  // cirrhosis and splenic vein thrombosis: tests/table-parts.test.ts)
   'prehepatic/summary': 2, 'carvedilol/summary': 2, 'cause-treated/summary': 2, 'variceal-bleed/summary': 2, 'same-gradient/summary': 2,
 };
 
@@ -537,21 +533,14 @@ export const eachPages = (table: Readonly<Record<string, number>> = splitPages()
 
 /** The title of a part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
  *  Every later part has one (tests/split-titles.test.ts): a part's words are the next sentences of the slide, so the slide's title fits at most one of them. A first part has one where the slide's
- *  title names what only the later part says (albumin: the TIPS comes first, the albumin without a TIPS second).
+ *  title names what only the later part says.
  *  Kidney's terlipressin slide is not split any more: its second sentence is the first slide's caveat. */
 export const SPLIT_TITLES: Readonly<Record<string, string>> = {
-  'albumin/path': 'For refractory ascites, the algorithm recommends a TIPS',
-  'albumin/path-2': 'When a TIPS is not possible',
-  'ascites/path-asc-2': 'What if a TIPS is not possible?',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
   'gastric-varices/brto-2': 'What do we watch for after BRTO?',
-  'gastric-varices/summary': 'Gastric varices: before treatment, and a TIPS',
-  'gastric-varices/summary-2': 'Gastric varices: when a TIPS is not an option',
-  'gastric-varices/summary-3': 'Splenic vein thrombosis: coils with cyanoacrylate',
-  'gastric-varices/summary-4': 'Splenic vein thrombosis: treating the cause',
-  'kidney/pressure-2': 'His IAP lowers his APP below his MAP',
-  'kidney/carv-2': 'When to reduce or stop carvedilol',
+  'gastric-varices/summary': 'Gastric varices in cirrhosis: glue, a TIPS or BRTO',
+  'gastric-varices/summary-2': 'Splenic vein thrombosis: coils with glue, then splenectomy',
   'landmark-trials/predesci-arms': 'What does propranolol do to his HVPG?',
   'landmark-trials/transfusion-arms': 'What do two more units do to his portal pressure?',
   'landmark-trials/summary': 'What propranolol and transfusion moved, and what trials counted',
@@ -568,30 +557,18 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'same-gradient/summary': 'One HVPG: sinusoidal and MASLD cirrhosis',
   'same-gradient/summary-2': 'One HVPG: high inflow and a splenorenal shunt',
   'stiffness/ssm-2': 'Spleen stiffness can rule CSPH in or spare an endoscopy',
-  'ten-years/he-answer': 'Year 9: what comes first for the encephalopathy?',
-  'ten-years/he-answer-2': 'When is the stent reduced?',
-  'ten-years/path-ladder-end': 'Where did he begin?',
   'tips-candidacy/heart-2': 'Congestion, not only the sinusoids, drives his ascites',
-  'tips-complete/waist-2': 'A short waist restricts flow at one point',
+  'tips-doppler/waist-2': 'A short waist restricts flow at one point',
   'treatment/prop-2': 'How a response is judged',
-  'treatment/carv-2': 'How carvedilol is judged',
   'treatment/terli': 'Terlipressin in HRS-AKI',
   'treatment/terli-2': 'Terlipressin in a variceal bleed',
-  'two-inflows/path-pvtgrid': 'Does the arterial buffer treat the clot?',
-  'two-inflows/path-pvtgrid-2': 'His permanent risk factor calls for long-term anticoagulation',
-  'variceal-bleed/path-2': 'Child–Pugh C 10 and the preemptive TIPS criteria',
-  'variceal-bleed/path2-2': 'Where next when banding does not control the bleeding?',
 };
 
 /** What a later part shows on the figure that the part before it does not, by "deck/part id"
- *  (capture 94f3447 S18, his pick "show the stent": Variceal bleed's two algorithm parts stood on
- *  one figure and read as a repeat; the second says "a covered esophageal stent as a bridge", so
- *  the figure marks the varices it would cover, as the bridge slide marks the tamponade tube).
+ *  (capture 94f3447 S18; no slide needs one since Variceal bleed's second algorithm part came out, 23 Dec).
  *  Only fields the figure reads (FIELD_HOME 'figure'); a part's figure differs from the one
  *  before it wherever this table says so (tests/split-figures.test.ts). */
-export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
-  'variceal-bleed/path2-2': { mark: { edges: ['C1a', 'C1b'], label: 'Covered esophageal stent (preferred bridge)', kind: 'treat' } },
-};
+export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {};
 
 /** How many slides a talk has more than the deck: every slide that became several adds the rest (the menu's count). */
 export const splitExtra = (deckId: string, table: Readonly<Record<string, number>> = splitPages()): number =>

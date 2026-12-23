@@ -24,7 +24,7 @@ export const SHORT_PHONE_H = 800;
 /** The screen height (css px) under which an upright phone gets a slide's extra cut, where it needs more than SHORT_PHONE_H: these stood past their card on a 402 x 874 iPhone and fit at 440 x 956.
  *  Tips candidacy on 9 Dec, Gastric varices' summary and Treatment's ladders on 22 Dec (layout-check). A slide with no entry here is cut under SHORT_PHONE_H. */
 export const SHORT_PHONE_NEEDS: Readonly<Record<string, number>> = Object.fromEntries([
-  ['tips-candidacy/summary', 920], ['ascites/walls', 1000], ['gastric-varices/summary', 920], ['treatment/lad', 920],   // (walls: every upright phone)
+  ['tips-candidacy/summary', 920], ['ascites/walls', 1000], ['gastric-varices/summary', 1000], ['treatment/lad', 920],   // (1000: every upright phone)
 ]);
 /** Which drawing each part of the cut walls slide shows: the gut capillary, then the sinusoid for its two sentences (both panels zoomed to 0.76 to 0.89 on every iPhone).
  *  Two panels and their words never stand in one phone card at full size. */

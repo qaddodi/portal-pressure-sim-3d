@@ -1,4 +1,4 @@
-// The hepatic vein-to-vein communication (psvd-wedge.ts) as a real tributary of the middle hepatic vein, drawn by the vein system:
+// The hepatic vein-to-vein communication (hvpg-wedge.ts) as a real tributary of the middle hepatic vein, drawn by the vein system:
 // the same tube, junction, colour and outline; a drawing choice, not anatomy (the engine knows only that a communication exists).
 import { PLACED_EDGE_3D, toPlane } from '../anatomy/placed-network.ts';
 import { firstPieceOf } from '../anatomy/whole-pieces.ts';
