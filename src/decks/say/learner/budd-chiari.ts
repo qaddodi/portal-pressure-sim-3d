@@ -5,16 +5,16 @@ import type { LearnerFields } from '../learner.ts';
 export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
   'budd-chiari/bcs': {
     title: 'Obstruction of the hepatic venous outflow',
-    line: 'When the [hepatic veins](hv) are occluded, the liver becomes congested. In this patient the portal pressure rises to {pv}, and {asc} of ascites accumulates.',
+    line: 'When the [hepatic veins](hv) are occluded, the liver becomes congested. In this patient the portal pressure rises to {pv} (normal, 5 to 10 mmHg), and {asc} of ascites accumulates.',
     notes: 'Budd–Chiari syndrome (BCS) is obstruction of the hepatic venous outflow at any level from the small hepatic veins to the cavoatrial junction, where '
       + 'the inferior vena cava (IVC) enters the right atrium, '
       + 'and it is the preferred name for any obstruction of the hepatic venous outflow tract. It is secondary when a vein is compressed from outside '
       + 'or when a tumor or parasite obstructs the lumen, and primary otherwise. In this patient all three hepatic veins are occluded. '
       + '¶ Blood from the portal vein and the hepatic artery flows through the hepatic sinusoids and leaves the liver through the hepatic veins. '
-      + 'The normal pressure in the sinusoids is only about 5 mmHg. When the hepatic veins are occluded, blood continues to enter the sinusoids '
-      + 'but can leave only through small collateral veins, and the sinusoids become congested. The sinusoidal pressure rises. The portal pressure rises with it, '
+      + 'The pressure in the sinusoids is normally low, only slightly higher than the pressure in the IVC. When the outflow is obstructed, blood continues to enter the sinusoids '
+      + 'but can leave only through small collateral veins. It accumulates in the sinusoids, and their pressure rises. The portal pressure rises with it, '
       + 'because blood flows from the portal vein into the sinusoids only when the portal pressure is higher than the sinusoidal pressure. '
-      + 'In this patient the portal pressure is {pv} (normal, 5 to 10 mmHg). The congestion also enlarges the liver, which is why he has tender hepatomegaly. '
+      + 'The congestion also enlarges the liver, which is why he has tender hepatomegaly. '
       + '¶ The increase in sinusoidal pressure causes ascites because the hepatic sinusoids are highly permeable to protein. In most other capillaries the plasma proteins '
       + 'remain in the blood, and their colloid osmotic pressure, about 25 mmHg, opposes the filtration of fluid. In the hepatic sinusoids the proteins pass through '
       + 'the fenestrae into the space of Disse, so the colloid osmotic pressure is almost the same on both sides of the sinusoidal wall. '
@@ -39,7 +39,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + 'when imaging finds no obstruction of a large vein. '
       + '¶ The caudate lobe drains directly into the IVC through its own short veins. When the three main hepatic veins are occluded, '
       + 'blood continues to flow through the caudate lobe, and the lobe hypertrophies while the congested parts of the liver atrophy. '
-      + 'An enlarged caudate lobe therefore supports the diagnosis, but it is not itself diagnostic. '
+      + 'This sign supports the diagnosis, but it is not itself diagnostic. '
       + 'This is a clinical imaging sign, not a Baveno VIII statement. Source: Baveno VIII 8.24 to 8.27; Amjad and Thuluvath 2026.',
   },
   'budd-chiari/cause': {
@@ -111,7 +111,7 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
       + 'and blood from the other regions flows through them to the stent. When this outflow is restored, the sinusoidal pressure falls and the portal pressure falls with it. '
       + 'Less fluid filters into the liver tissue, and the lymphatics can again return all of it to the blood. No new ascites forms, and the ascites already '
       + 'in the peritoneal cavity is gradually absorbed. '
-      + '¶ In this patient the right hepatic vein is still open through the stent after two months. In most patients the recovery is slower. '
+      + '¶ The stent in this patient is still patent at that time. In most patients the recovery is slower. '
       + 'Source: Baveno VIII 8.31, 8.33; Levitt and Levitt 2012; Montes López 2025.',
   },
   'budd-chiari/shunt': {
