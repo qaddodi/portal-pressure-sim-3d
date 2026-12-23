@@ -51,7 +51,8 @@ export function take(m: MacMsg): void {
   }
 }
 
-/** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back, a drag turns the figure, a pinch zooms. */
+/** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back,
+ *  a drag turns the figure, two fingers zoom and slide it. */
 function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; black: boolean; moved(): void; pen: boolean; slide: string; act: Act | '' }) {
   const shownAct = useLast(act || null);
   const pics = useShown((s) => s.pics);
@@ -82,7 +83,11 @@ function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; bla
         const wide = readBox(frame.current).width;
         link.fast({ t: 'turn', x: dx / wide, y: dy / wide, k: 1 }); moved();
       },
-      zoom: (k) => { link.fast({ t: 'turn', x: 0, y: 0, k }); moved(); },
+      two: (x, y, dx, dy, k) => {
+        if (!frame.current) return;
+        const { box, at } = on(x, y);
+        link.fast({ t: 'two', ...at, dx: dx / box.width, dy: dy / box.width, k }); moved();
+      },
       pen: () => drawing.current,
       ink: (x, y, start) => {
         if (!frame.current) return;
@@ -108,7 +113,7 @@ function Picture({ link, black, moved, pen, slide, act }: { link: PhoneLink; bla
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
       <figcaption>
-        <span>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn'}</span>
+        <span>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn · two fingers move'}</span>
         <Fade on={!!act && !black} as="span">
           <Button kind="secondary" className="rm-act" onClick={() => { if (shownAct) link.send({ t: 'act', a: shownAct }); }}>{shownAct ? ACT_WORDS[shownAct] : ''}</Button>
         </Fade>

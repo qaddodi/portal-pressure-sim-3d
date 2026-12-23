@@ -8,6 +8,7 @@ import {
   newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL,
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
+import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
 import { withoutAddresses } from '../scripts/library-addresses.mjs';
 import { strayAddresses } from '../scripts/dist-addresses.mjs';
@@ -98,7 +99,7 @@ function finger() {
   const timers: Timers = { afterReal: (run) => { due = run; return 1 as never; }, every: () => 2 as never, cancel: () => {} };
   const press = createPress({
     point: (x, y) => said.push(`point ${x},${y}`), lift: () => said.push('lift'), tap: (x, y) => said.push(`tap ${x},${y}`),
-    turn: (dx, dy) => said.push(`turn ${dx},${dy}`), zoom: (k) => said.push(`zoom ${k}`),
+    turn: (dx, dy) => said.push(`turn ${dx},${dy}`), two: (x, y, dx, dy, k) => said.push(`two ${x},${y} by ${dx},${dy} x${k}`),
     pen: () => pen, ink: (x, y, start) => said.push(`ink ${x},${y}${start ? ' start' : ''}`),
   }, timers);
   return { press, said, held: () => due!(), draw: () => { pen = true; } };
@@ -142,10 +143,32 @@ test('two fingers spreading zoom, and neither lift is a tap', () => {
   assert.equal(f.press.down({ pointerId: -3, clientX: 5, clientY: 5 }), false, 'a third finger is not followed');
   f.press.move({ ...b, clientX: 150 });
   f.press.up(a); f.press.up({ ...b, clientX: 150 });
-  assert.deepEqual(f.said, ['zoom 1.5']);
+  assert.deepEqual(f.said, ['two 75,0 by 25,0 x1.5']);
   assert.deepEqual(phoneMsg({ t: 'turn', x: 0.1, y: 0, k: 1 }), { t: 'turn', x: 0.1, y: 0, k: 1 });
   assert.equal(phoneMsg({ t: 'turn', x: 9, y: 0, k: 1 }), null);
   assert.equal(phoneMsg({ t: 'turn', x: 0, y: 0, k: 0 }), null);
+});
+
+test('two fingers moving together slide the figure, at the fit zoom too, and never out of reach', () => {
+  const f = finger(), a = { pointerId: -1, clientX: 0, clientY: 0 }, b = { pointerId: -2, clientX: 100, clientY: 0 };
+  f.press.down(a); f.press.down(b);
+  f.press.move({ ...a, clientY: 40 }); f.press.move({ ...b, clientY: 40 });
+  f.press.up(a); f.press.up({ ...b, clientY: 40 });
+  assert.equal(f.said.length, 2, 'no tap and no turn');
+  assert.match(f.said[1]!, /^two 50,40 by 0,20 /);
+  assert.deepEqual(phoneMsg({ t: 'two', x: 0.5, y: 0.5, dx: 0.1, dy: 0, k: 1 }), { t: 'two', x: 0.5, y: 0.5, dx: 0.1, dy: 0, k: 1 });
+  assert.equal(phoneMsg({ t: 'two', x: 0.5, y: 0.5, dx: 9, dy: 0, k: 1 }), null);
+  let hand = { k: 1, x: 0, y: 0 };
+  const none = { addEventListener() {}, removeEventListener() {} };
+  const host = { hand: () => hand, setHand: (v: typeof hand) => { hand = { ...v }; }, holdHand: () => {}, centre: () => ({ x: 400, y: 300 }),
+    fitRect: () => ({ x0: 100, y0: 50, x1: 700, y1: 550 }), orbit: () => 0, setOrbit: () => false } as unknown as GestureHost;
+  const env = { now: () => 0, ask: () => 1, cancel: () => {}, timer: () => 1, clearTimer: () => {}, reduceMotion: () => false,
+    viewport: () => ({ w: 800, h: 600 }), guided: () => true } as GestureEnv;
+  const g = createGestures(none, host, env, none);
+  assert.equal(g.farPinch(400, 300, 60, -30, 1), true, 'in a talk too');
+  assert.deepEqual(hand, { k: 1, x: 60, y: -30 });
+  g.farPinch(400, 300, 5000, 0, 1);
+  assert.equal(hand.x, 300, 'the figure\'s edge stops at the middle of the room');
 });
 
 test('with the pen out a finger only draws: no tap, no point, no turn, no pinch', () => {
