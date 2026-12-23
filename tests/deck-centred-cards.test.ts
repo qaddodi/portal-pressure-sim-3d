@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import { sideColW } from '../src/ui/layout/card-rules.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planLayout, barOf, centredBox, centredKind, pzhOf, type Need } from '../src/ui/layout/plan.ts';
+import { planLayout, barOf, centredBox, centredKind, checkSize, pzhOf, type Need } from '../src/ui/layout/plan.ts';
 import { viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { maxPages } from '../src/ui/cards/pages.ts';
 
@@ -23,7 +23,8 @@ test('which cards stand alone: the outline, the quick check and a case', () => {
 test('the outline is the lifted panel: on a Mac its reading width (50 body sizes, 82% at most), on a phone the width less 16 px, centred, the screen\'s room', () => {
   const B = Math.min(28, Math.max(17, 2.311 * 9));   // --pz-b on a 900 px high window
   assert.equal(centredBox(mac, 'panel', 'outline').w, Math.round(Math.min(50 * B, 0.82 * 1440)));
-  assert.equal(centredBox(mac, 'panel', 'check').w, Math.round(Math.min(42 * B, 0.82 * 1440)));
+  // (the quick check stands enlarged on a wide screen: Mohammad, 22 Dec, docs/approved/take-home.md)
+  assert.equal(centredBox(mac, 'panel', 'check').w, checkSize(mac, false)!.w);
   assert.equal(centredBox(mac, 'panel', 'table').w, Math.round(Math.min(54 * B, 0.82 * 1440)));
   assert.equal(centredBox(mac, 'panel', 'plane').w, Math.round(Math.min(48 * B, 0.74 * 1440)));
   assert.equal(centredBox(mac, 'panel', 'walls').w, Math.round(Math.min(54 * B, 0.82 * 1440)), 'any other chart takes the table\'s width');

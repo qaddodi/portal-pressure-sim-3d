@@ -85,7 +85,8 @@ test('the app draws nothing until its styles are on: main.tsx and every plain pa
     assert.ok(plain.lastIndexOf('await styles;', at) > plain.lastIndexOf('if (', at), `${mount} comes after "await styles" in its branch`);
   }
   assert.match(plain, /await import\('\.\/ui\/deck\/remote\/remote-phone\.tsx'\);\n    await styles;\n    run\(\);/, 'the iPhone remote waits too');
-  assert.equal([...plain.matchAll(/await styles;/g)].length, 7, 'one wait in each of the seven plain pages (the iPhone remote, 22 Dec 2026, is the seventh)');
+  assert.match(plain, /await import\('\.\/ui\/deck\/take\/take-page\.tsx'\);\n    await styles;\n    run\(takeOf\);/, 'the take-home page waits too');
+  assert.equal([...plain.matchAll(/await styles;/g)].length, 8, 'one wait in each of the eight plain pages (the take-home page, 22 Dec 2026, is the eighth)');
 });
 
 test('the cover needs none of the app\'s stylesheets: its style is inline, and the only blocking link is the small font sheet', () => {
