@@ -52,7 +52,10 @@ const WHERE_RESISTANCE_DATA: CopiedDeck = {
   ],
   [
    "The HVPG is raised and the ascites has a SAAG of 1.5 g/dL with a total protein of 4.2 g/dL. Does the protein decide between cirrhosis and sinusoidal obstruction syndrome?",
-   "No. In cirrhosis the loss of fenestrae (capillarization) keeps protein in the plasma, so the ascitic total protein is usually {fact:protein.lt-2p5-gdl}; in sinusoidal obstruction syndrome it varies: in one series of 116 patients with pyrrolizidine alkaloid–induced disease, 53 of the 71 measured had a low one. The history and the timing after the exposure decide. Sources: Liu, BMC Gastroenterol 2020, PMID 32019495."
+   "No. In cirrhosis the loss of fenestrae (capillarization) keeps protein in the plasma, so the ascitic total protein is usually "
+     + "{fact:protein.lt-2p5-gdl}; in sinusoidal obstruction syndrome it varies: in one series of 116 patients with pyrrolizidine alkaloid–induced "
+     + "disease, 53 of the 71 measured had a low one. The history and the timing after the exposure distinguish them. Sources: Liu, BMC Gastroenterol "
+     + "2020, PMID 32019495."
   ]
  ],
  "slides": [

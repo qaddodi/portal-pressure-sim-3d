@@ -104,7 +104,7 @@ const DECK_DATA: CopiedDeck = {
      + "relevant in a patient with new abdominal pain. Look for a cause: a myeloproliferative neoplasm (test for JAK2), an inherited thrombophilia, local "
      + "inflammation (pancreatitis, appendicitis, diverticulitis), abdominal surgery or cirrhosis. With superior mesenteric extension, look for clinical and "
      + "radiological signs of intestinal ischemia. Without cirrhosis, recent PVT rarely resolves spontaneously, and recanalization is more likely the earlier "
-     + "anticoagulation is started, so therapeutic anticoagulation is started at once and continued for {fact:anticoagulation.atleast-6-months}.",
+     + "anticoagulation is started, so therapeutic anticoagulation is started at diagnosis and continued for {fact:anticoagulation.atleast-6-months}.",
    "ask": [
     "What does Doppler show in acute occlusive portal vein thrombosis (PVT)?",
     "No flow in the main portal vein; an acute thrombus can be nearly anechoic, so the absent color Doppler signal matters more than the grayscale image. "
@@ -222,7 +222,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Acute thrombosis",
    "site": "pre",
    "title": "Early anticoagulation, six months on",
-   "line": "Start anticoagulation at once and continue it for {fact:interval.ge-6-months}; in this patient the vein recanalizes and the PPG falls to {ppg}. With a "
+   "line": "Anticoagulation is started at diagnosis and continued for {fact:interval.ge-6-months}. In this patient the vein recanalizes and the PPG falls to {ppg}. With a "
      + "normal liver the portal flow velocity is {pvVel}.",
    "notes": "Source: Baveno VIII 9.6, 9.8. In recent PVT without cirrhosis the thrombus rarely resolves spontaneously and recanalization follows early treatment, "
      + "so anticoagulation is given at a therapeutic dose (a strong recommendation), and the minimum duration is also a strong recommendation. The "
@@ -415,7 +415,7 @@ const DECK_DATA: CopiedDeck = {
    "line": "The ultrasound shows a clot, not its nature. Contrast CT or MRI decides: a tumor thrombus enhances and expands the vein; a bland clot does not.",
    "ask": [
     "His ultrasound shows a new portal vein thrombus. What tells a bland clot from tumor thrombus?",
-    "Contrast CT or MRI: enhancing soft tissue in the vein, restricted diffusion of the thrombus and vessel expansion suggest tumor thrombus."
+    "Contrast CT or MRI: enhancing soft tissue in the vein and expansion of the vessel suggest tumor thrombus."
    ],
    "notes": "On the 6-month surveillance ultrasound the main portal vein is always looked at, because many thrombi are found there by chance. The picture is "
      + "echogenic material in a distended vein with no flow, and the grayscale image alone does not separate the two. On contrast CT or MRI, unequivocal "
@@ -557,8 +557,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before anticoagulation",
    "site": "pre",
    "title": "Which clots are anticoagulated?",
-   "line": "This thrombus fills more than half the trunk, so anticoagulate at once. A smaller one may be left untreated: repeat imaging "
-     + "{fact:imaging.within-6-weeks}, then {fact:imaging.every-3-months}, and anticoagulate if it progresses. Main portal vein thrombosis that does not "
+   "line": "This thrombus fills more than half the trunk, and Baveno VIII advises considering anticoagulation. A smaller one may be left "
+     + "untreated: repeat imaging {fact:imaging.within-6-weeks}, then {fact:imaging.every-3-months}, and anticoagulate if it progresses. Main portal vein thrombosis that does not "
      + "improve may need TIPS.",
    "notes": "Baveno VIII advises surveillance of an untreated PVT in cirrhosis, especially in patients listed for transplant, with anticoagulation if it "
      + "progresses (a weak recommendation). TIPS can be considered for main portal vein thrombosis that does not improve, in patients with complications of "
@@ -569,7 +569,7 @@ const DECK_DATA: CopiedDeck = {
      + "Sources: Baveno VIII 5.45, 9.22, 9.23, 9.25, 9.26, 9.27, 9.28.",
    "ask": [
     "A patient with cirrhosis has a recent portal trunk thrombus filling more than half the lumen. What is done, and what if it fills less?",
-    "Anticoagulate: Baveno VIII advises it for a recent complete or {fact:share.gt-50-pct} trunk thrombus. A smaller thrombus is monitored: imaging "
+    "Baveno VIII advises considering anticoagulation for a recent trunk thrombus that is complete or fills {fact:share.gt-50-pct} of the lumen. A smaller thrombus is monitored: imaging "
       + "{fact:imaging.within-6-weeks}, then {fact:imaging.every-3-months}, and anticoagulation if it progresses (9.22)."
    ],
    "question": "A patient with cirrhosis has a recent portal trunk thrombus filling more than half the lumen. What is done, and what if it fills less?"

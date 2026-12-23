@@ -121,11 +121,11 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
   'path-2': {
     title: 'Child–Pugh C 10 and the preemptive TIPS criteria',
     line: 'Child–Pugh C 10 meets a preemptive TIPS criterion, so the algorithm leads to a TIPS within {fact:tips.window.max}.',
-    notes: 'When banding does not control the bleed, a dedicated covered stent bridges to a salvage TIPS. The second patient in this talk follows that path. '
-      + '¶ A bleed from a GOV2 or an IGV1, the varices of the gastric fundus, is high risk and is treated in two phases at once. The acute treatment is an '
-      + 'EUS-guided coil with cyanoacrylate in experienced centers, or else cyanoacrylate injection. The definitive treatment is a TIPS, with or without '
-      + 'embolization, as soon as possible for Child–Pugh C below 14, or another option after a team discussion. Source: Baveno VIII Fig. 3, 5.18, 5.31 to 5.33, '
-      + '5.35 to 5.37, 5.39 to 5.41, RA5.10.',
+    notes: 'When banding does not control the bleed, a dedicated covered stent bridges to a salvage TIPS. The second patient in this talk follows that path. ¶ A '
+      + 'bleed from a GOV2 or an IGV1, the varices of the gastric fundus, is high risk, and its acute and definitive treatments are planned together. The acute '
+      + 'treatment is an EUS-guided coil with cyanoacrylate in experienced centers, or else cyanoacrylate injection. The definitive treatment is a TIPS, with or '
+      + 'without embolization, as soon as possible for Child–Pugh C below 14, or another option after a team discussion. Source: Baveno VIII Fig. 3, 5.18, 5.31 '
+      + 'to 5.33, 5.35 to 5.37, 5.39 to 5.41, RA5.10.',
   },
   tips: {
     title: 'Preemptive TIPS',
@@ -146,11 +146,11 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
     line: 'Some patients meet the preemptive criteria and miss the preemptive window of 72 hours. Baveno VIII says that a TIPS within {fact:tips.late.cps-c} for '
       + 'Child–Pugh C 10 to 13, or within {fact:tips.late.cps-b} for Child–Pugh B above 7 with active bleeding, may still provide benefit. This is a weak '
       + 'recommendation on limited evidence.',
-    notes: 'The statement is new in Baveno VIII (level of evidence 4, weak recommendation, 88% agreement). It applies when the stent could not be placed in time, as '
-      + 'when an admission falls on a weekend. It does not change the preferred timing, and Baveno VIII still asks for the TIPS as early as possible, ideally '
-      + '{fact:interval.within-24-hours}. The 2 weeks and the 1 week are outer limits, and an earlier TIPS is better. '
-      + '¶ The conditions that are not absolute contraindications to a preemptive TIPS are the same after the window has passed. The patient in the figure is the '
-      + 'same man after band ligation and before any stent. Source: Baveno VIII 5.31 to 5.33.',
+    notes: 'The statement is new in Baveno VIII (level of evidence 4, weak recommendation, 88% agreement). It applies when the stent could not be placed in time, '
+      + 'as when an admission falls on a weekend. It does not change the preferred timing, and Baveno VIII still recommends the TIPS as early as possible, '
+      + 'ideally {fact:interval.within-24-hours}. The 2 weeks and the 1 week are outer limits, and an earlier TIPS is better. ¶ The conditions that are not '
+      + 'absolute contraindications to a preemptive TIPS are the same after the window has passed. The patient in the figure is the same man after band ligation '
+      + 'and before any stent. Source: Baveno VIII 5.31 to 5.33.',
   },
   controlled: {
     title: 'Control of the bleed in a second patient',
@@ -164,8 +164,8 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
     title: 'Rebleeding on day 3',
     line: 'On day 3 she has hematemesis again, on octreotide and with the band in place. Within minutes the heart rate rises to {hr} and the blood pressure falls to '
       + '{map}.',
-    notes: 'The rebleed is {fact:interval.within-5-days} of the index bleed, so the initial treatment has failed. She now has less physiologic reserve than at the '
-      + 'first bleed. Resuscitation restarts at once, and the endoscopist and the ICU team are called again. Source: Baveno VIII 5.16.',
+    notes: 'The rebleed is {fact:interval.within-5-days} of the index bleed, so the initial treatment has failed. She now has less physiologic reserve than at '
+      + 'the first bleed. Resuscitation is started again, and the endoscopist and the ICU team are called back. Source: Baveno VIII 5.16.',
   },
   failure: {
     title: 'Treatment failure',
@@ -201,15 +201,15 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
     title: 'Salvage TIPS',
     line: 'A covered TIPS lowers the PSG to {ppg}, {fact:hvpg.lt-12-mmhg|pill}, and the bleeding stops. The liver blood flow holds at {liver} of normal and is now '
       + 'mostly hepatic arterial.',
-    notes: 'The covered stent creates a channel from the portal vein to a hepatic vein, and most of the portal flow bypasses the liver through it. The portal pressure '
-      + 'falls, the bleeding stops, and the balloon can be removed. When the portal flow to the liver decreases, adenosine accumulates around the hepatic arterioles '
-      + 'and dilates them, so the arterial flow increases. This is the hepatic arterial buffer response. '
-      + '¶ Portal blood carries ammonia from the intestine, and the blood that passes through the shunt reaches the systemic circulation without first passing '
-      + 'through the liver. Hepatic encephalopathy is therefore the main risk after the procedure, and many centers give lactulose or rifaximin from the start. '
-      + '¶ Baveno VIII recommends a salvage TIPS when bleeding cannot be controlled despite drugs and endoscopy, and it counts a rebleed '
-      + '{fact:interval.within-5-days} as the same failure. The TIPS for this rebleed on day 3 is therefore a salvage TIPS. A rescue TIPS is placed later, for a '
-      + 'rebleed despite carvedilol and banding. AASLD 2024 also uses the word rescue for an early rebleed, and these notes do not follow that usage. Transplant '
-      + 'candidacy is assessed at once. Source: Baveno VIII 4.13, 5.16, 5.36, 5.37; AASLD 2024 statement 35; Eipel 2010; Xu 2025.',
+    notes: 'The covered stent creates a channel from the portal vein to a hepatic vein, and most of the portal flow bypasses the liver through it. The portal '
+      + 'pressure falls, the bleeding stops, and the balloon can be removed. When the portal flow to the liver decreases, adenosine accumulates around the '
+      + 'hepatic arterioles and dilates them, so the arterial flow increases. This is the hepatic arterial buffer response. ¶ Portal blood carries ammonia from '
+      + 'the intestine, and the blood that passes through the shunt reaches the systemic circulation without first passing through the liver. Hepatic '
+      + 'encephalopathy is therefore the main risk after the procedure, and many centers give lactulose or rifaximin from the start. ¶ Baveno VIII recommends a '
+      + 'salvage TIPS when bleeding cannot be controlled despite drugs and endoscopy, and it counts a rebleed {fact:interval.within-5-days} as the same failure. '
+      + 'The TIPS for this rebleed on day 3 is therefore a salvage TIPS. A rescue TIPS is placed later, for a rebleed despite carvedilol and banding. AASLD 2024 '
+      + 'also uses the word rescue for an early rebleed, and these notes do not follow that usage. Her candidacy for liver transplantation is assessed without '
+      + 'delay. Source: Baveno VIII 4.13, 5.16, 5.36, 5.37; AASLD 2024 statement 35; Eipel 2010; Xu 2025.',
   },
   relation: {
     title: 'Blood volume and portal pressure',

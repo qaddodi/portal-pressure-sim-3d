@@ -38,8 +38,8 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
   },
   a3: {
     title: 'Portal vein thrombosis in cirrhosis',
-    line: 'Recent thrombosis that occludes {fact:share.gt-50-pct} of the main portal vein is anticoagulated for {fact:interval.ge-6-months}. He is anticoagulated, and '
-      + 'the vein recanalizes. The portal flow is now {pvFlow}, and the PPG is {ppg}.',
+    line: 'Baveno VIII advises considering anticoagulation for recent thrombosis that occludes {fact:share.gt-50-pct} of the main portal vein. This patient '
+      + 'receives it for {fact:interval.ge-6-months}, and the vein recanalizes. The portal flow is now {pvFlow}, and the PPG is {ppg}.',
     notes: 'In cirrhosis the high resistance of the liver slows the flow of portal blood, and a thrombus forms more readily in slowly moving blood. Portal vein '
       + 'thrombosis (PVT) is therefore far more common in cirrhosis than without it, and Baveno VIII advises looking for it at each 6-month surveillance ultrasound '
       + 'for hepatocellular carcinoma (HCC). Contrast-enhanced imaging first excludes tumor invasion. A tumor in the vein enhances in the arterial phase and expands '
@@ -62,9 +62,9 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
   },
   a4: {
     title: 'Acute portal vein thrombosis without liver disease',
-    line: 'Therapeutic-dose anticoagulation starts at diagnosis. The earlier it starts, the more likely the vein recanalizes. A transient risk factor calls for '
-      + '{fact:interval.ge-6-months}, but her homozygous factor V Leiden is permanent, so anticoagulation continues long term. The portal flow is now {pvFlow}, and '
-      + 'the PPG is {ppg}.',
+    line: 'Therapeutic-dose anticoagulation is started at diagnosis, because recanalization is more likely with early treatment. After a transient risk factor it '
+      + 'is continued for {fact:interval.ge-6-months}. In this patient homozygous factor V Leiden is permanent, so anticoagulation continues long term. The '
+      + 'portal flow is now {pvFlow}, and the PPG is {ppg}.',
     notes: 'The mesenteric veins drain the intestine into the portal vein. When a thrombus extends into them, the intestinal wall becomes congested and can become '
       + 'ischemic. Recent PVT without cirrhosis therefore threatens the bowel. It also threatens the hepatic portal perfusion, because it obstructs the inflow to '
       + 'the liver. '
@@ -79,14 +79,14 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
   },
   'a4-lumen': {
     title: 'Recanalization after six months of anticoagulation',
-    line: 'The acute thrombus has partly recanalized, and {clot} of the lumen is still occluded. With anticoagulation, complete recanalization is reached in about '
-      + 'half of patients.',
-    notes: 'This is the portal vein of the same woman, six months after anticoagulation started. In a meta-analysis, anticoagulation gave complete recanalization in '
-      + '53% of patients, against 33% without it (Loffredo, Gastroenterology 2017). Source: PMID 28479379.',
+    line: 'The acute thrombus has partly recanalized, and {clot} of the lumen is still occluded.',
+    notes: 'This is the portal vein of the same woman, six months after anticoagulation started. In a meta-analysis of patients with cirrhosis, anticoagulation '
+      + 'gave complete recanalization in 53%, against 33% without it (Loffredo, Gastroenterology 2017). Source: PMID 28479379.',
   },
   'a4-grid': {
     title: 'Risk factors and the duration of anticoagulation',
-    line: 'Her OCP use was a reversible risk factor, but homozygous factor V Leiden is a permanent major one and calls for long-term therapeutic-dose anticoagulation.',
+    line: 'Her OCP use was a reversible risk factor, but homozygous factor V Leiden is a permanent major one. The anticoagulant is therefore continued long term '
+      + 'at the therapeutic dose.',
     notes: 'For PVT without cirrhosis, two questions place the patient in one cell of the Baveno VIII grid. One is whether the thrombosis was provoked in the last 3 '
       + 'months by a reversible trigger. The other is whether any cause is permanent, and if so, whether it is major. '
       + '¶ When a permanent cause remains, the tendency to thrombosis remains with it, and anticoagulation is continued. This is a strong recommendation for the '
@@ -121,13 +121,12 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
     line: 'Each ring is one of the five cases before treatment, and each dot is the same case after it. Carvedilol lowers both gradients, and anticoagulation lowers '
       + 'the PPG alone. After a TIPS or a DIPS the HVPG is not read, and in Budd–Chiari syndrome it cannot be read, so those cases have no dot.',
     notes: 'The HVPG is on the x-axis and the PPG on the y-axis, with the cut-offs used throughout (HVPG 5 and 10, PPG {fact:gradient.gt-5-mmhg}). An HVPG of '
-      + '{fact:hvpg.ormore-10-mmhg} or more is clinically significant portal hypertension (CSPH), whatever the PPG. '
-      + '¶ The two patients with cirrhosis start from their own rings, and the ring of the man with tense ascites is slightly higher. Carvedilol lowers the portal '
-      + 'inflow and, modestly, the intrahepatic resistance, so the fall is small. The TIPS creates a channel that bypasses the sinusoids, so its fall is much '
-      + 'larger. The gradient read after it is the PSG. '
-      + '¶ The two patients with PVT and the patient with Budd–Chiari syndrome start with a high PPG for their HVPG. In cirrhosis the thrombus adds a pressure drop '
-      + 'upstream of the sinusoids, and the HVPG alone would miss it. In Budd–Chiari syndrome the hepatic veins cannot be wedged, so she has no point in the figure. '
-      + 'Source: Baveno VIII 6.3, 9.19; AASLD 2024 Table 1.',
+      + '{fact:hvpg.ormore-10-mmhg} or more is clinically significant portal hypertension (CSPH), whatever the PPG. ¶ The two patients with cirrhosis start from '
+      + 'their own rings, and the ring of the man with tense ascites is slightly higher. Carvedilol lowers the portal inflow and, modestly, the intrahepatic '
+      + 'resistance, so the fall is small. The TIPS creates a channel that bypasses the sinusoids, so its fall is much larger. The gradient read after it is the '
+      + 'PSG. ¶ The two patients with PVT start with a high PPG for their HVPG. In cirrhosis the thrombus adds a pressure drop upstream of the sinusoids, and the '
+      + 'HVPG alone would miss it. In Budd–Chiari syndrome the hepatic veins cannot be wedged, so that patient has no point in the figure. Source: Baveno VIII '
+      + '6.3, 9.19; AASLD 2024 Table 1.',
   },
   summary: {
     title: 'Summary of the choice of treatment',

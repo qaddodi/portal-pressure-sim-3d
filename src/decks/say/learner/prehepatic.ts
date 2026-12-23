@@ -6,21 +6,19 @@ export const PREHEPATIC: Readonly<Record<string, LearnerFields>> = {
     title: 'Acute portal vein thrombosis',
     line: 'The portal pressure rises steeply upstream of the thrombus. Contrast CT defines the thrombus and shows any extension into the superior mesenteric vein, '
       + 'which risks mesenteric ischemia.',
-    notes: 'Acute portal vein thrombosis presents with abdominal pain, sometimes with fever, or is found incidentally on imaging. The portal vein carries the blood of '
-      + 'the intestine and the spleen to the liver. When a thrombus occludes the vein, this blood continues to arrive, and the pressure rises in all the veins '
-      + 'upstream of the occlusion. '
-      + '¶ When the thrombus extends into the superior mesenteric vein, blood cannot leave the intestine normally. The wall of the bowel becomes congested and '
-      + 'edematous, its arterial perfusion decreases, and it can infarct. Mesenteric extension is therefore especially relevant in a patient with new abdominal '
-      + 'pain, and clinical and radiological signs of intestinal ischemia are looked for. '
-      + '¶ Doppler ultrasound is the first-line test. Multiphase CT also assesses local factors. The consultant needs to know which vessels are involved, how much '
-      + 'of the lumen is occluded, and whether earlier imaging helps to date the thrombus. '
-      + '¶ A cause is sought in every patient. The causes are a myeloproliferative neoplasm (tested with JAK2), an inherited thrombophilia, local inflammation '
-      + '(pancreatitis, appendicitis, diverticulitis), abdominal surgery and cirrhosis. Activated protein C normally limits the formation of thrombin by '
-      + 'inactivating factor V. Factor V Leiden is resistant to this inactivation, so more thrombin forms in this patient, and the oral contraceptive further '
-      + 'reduces the sensitivity to activated protein C. '
-      + '¶ Without cirrhosis, recent portal vein thrombosis (PVT) rarely resolves spontaneously, and recanalization is more likely the earlier anticoagulation is '
-      + 'started. Therapeutic anticoagulation is therefore started at once and continued for {fact:anticoagulation.atleast-6-months}. Source: Baveno VIII 9.2, 9.4 '
-      + 'to 9.8; Yuan 2026; Yadav 2026; Khizroeva 2025.',
+    notes: 'Acute portal vein thrombosis presents with abdominal pain, sometimes with fever, or is found incidentally on imaging. The portal vein carries the '
+      + 'blood of the intestine and the spleen to the liver. When a thrombus occludes the vein, this blood continues to arrive, and the pressure rises in all the '
+      + 'veins upstream of the occlusion. ¶ When the thrombus extends into the superior mesenteric vein, blood cannot leave the intestine normally. The wall of '
+      + 'the bowel becomes congested and edematous, its arterial perfusion decreases, and it can infarct. Mesenteric extension is therefore especially relevant '
+      + 'in a patient with new abdominal pain, and clinical and radiological signs of intestinal ischemia are looked for. ¶ Doppler ultrasound is the first-line '
+      + 'test. Multiphase CT also assesses local factors. The consultant needs to know which vessels are involved, how much of the lumen is occluded, and whether '
+      + 'earlier imaging helps to date the thrombus. ¶ A cause is sought in every patient. The causes are a myeloproliferative neoplasm (tested with JAK2), an '
+      + 'inherited thrombophilia, local inflammation (pancreatitis, appendicitis, diverticulitis), abdominal surgery and cirrhosis. Activated protein C normally '
+      + 'limits the formation of thrombin by inactivating factor V. Factor V Leiden is resistant to this inactivation, so more thrombin forms in this patient, '
+      + 'and the oral contraceptive further reduces the sensitivity to activated protein C. ¶ Without cirrhosis, recent portal vein thrombosis (PVT) rarely '
+      + 'resolves spontaneously, and recanalization is more likely the earlier anticoagulation is started. Therapeutic anticoagulation is therefore started as '
+      + 'soon as the diagnosis is made, and it is continued for {fact:anticoagulation.atleast-6-months}. Source: Baveno VIII 9.2, 9.4 to 9.8; Yuan 2026; Yadav '
+      + '2026; Khizroeva 2025.',
   },
   'path-pvtocc': {
     title: 'Grades of portal vein occlusion on CT',
@@ -41,8 +39,8 @@ export const PREHEPATIC: Readonly<Record<string, LearnerFields>> = {
   },
   anticoag: {
     title: 'Early anticoagulation and recanalization',
-    line: 'Anticoagulation is started at once and continued for {fact:interval.ge-6-months}. In this patient the vein recanalizes and the PPG falls to {ppg}. With a '
-      + 'normal liver the portal flow velocity is {pvVel}.',
+    line: 'This patient is anticoagulated early in the course of the thrombosis and for {fact:interval.ge-6-months}. The vein recanalizes and the PPG falls to '
+      + '{ppg}. With a normal liver the portal flow velocity is {pvVel}.',
     notes: 'In recent PVT without cirrhosis, treatment at a therapeutic dose is a strong recommendation, and so is the minimum duration. The thrombophilia workup '
       + 'should not delay it. Anticoagulation limits the growth of the thrombus, and the patient’s own fibrinolytic system lyses it over days to weeks when lysis is '
       + 'possible. '
@@ -58,8 +56,8 @@ export const PREHEPATIC: Readonly<Record<string, LearnerFields>> = {
   },
   'path-pvtgrid': {
     title: 'Duration of anticoagulation',
-    line: 'Her OCP use was a reversible risk factor. Homozygous factor V Leiden is a permanent major risk factor, which calls for long-term, therapeutic-dose '
-      + 'anticoagulation.',
+    line: 'Her OCP use was a reversible risk factor. Homozygous factor V Leiden is a permanent major risk factor, so anticoagulation is continued long term at '
+      + 'the therapeutic dose.',
     notes: 'Baveno VIII Fig. 5 applies to PVT without cirrhosis. It classifies the patient by two kinds of risk factor. A reversible factor counts if it provoked the '
       + 'thrombosis in the last 3 months. A permanent factor is either major or not major. The guideline gives thrombophilia and myeloproliferative neoplasm as '
       + 'examples of major permanent factors. Its supplement (Table S4) lists the factors, and only an isolated heterozygous factor V G1691A or factor II G20210A '
@@ -89,13 +87,12 @@ export const PREHEPATIC: Readonly<Record<string, LearnerFields>> = {
     title: 'Liver and spleen stiffness in portal vein thrombosis',
     line: 'Liver stiffness (LSM) is {lsm} and the HVPG is normal, but spleen stiffness is {ssm}. Varices with normal liver stiffness indicate prehepatic or '
       + 'presinusoidal resistance.',
-    notes: 'The thrombus lies outside the liver, and the parenchyma is spared. The albumin and the INR are therefore usually normal too, and hepatic decompensation is '
-      + 'rare. The spleen drains into the portal system upstream of the thrombus, where the pressure is high. Its stiffness tracks the portal venous pressure and '
-      + 'remains elevated. '
-      + '¶ An LSM {fact:lsm.lt-10-kpa} with signs of portal hypertension should raise suspicion of vascular liver disease, which includes PVT, schistosomiasis and '
-      + 'porto-sinusoidal vascular disorder (PSVD). Doppler or CT distinguishes PVT from the others. '
-      + '¶ In PVT without cirrhosis, upper endoscopy (EGD) is performed at diagnosis. It can be spared only when the spleen stiffness is {fact:ssm.spare}. In this '
-      + 'patient the spleen stiffness is well above that, so EGD is indicated. Source: Baveno VIII 1.6, 9.11.',
+    notes: 'The thrombus lies outside the liver, and the parenchyma is spared. The albumin and the INR are therefore usually normal too, and hepatic '
+      + 'decompensation is rare. The spleen drains into the portal system upstream of the thrombus, where the pressure is high. Its stiffness tracks the portal '
+      + 'venous pressure and remains elevated. ¶ An LSM {fact:lsm.lt-10-kpa} with signs of portal hypertension should raise suspicion of vascular liver disease, '
+      + 'which includes PVT, schistosomiasis and porto-sinusoidal vascular disorder (PSVD). Doppler or CT distinguishes PVT from the others. ¶ In PVT without '
+      + 'cirrhosis, upper endoscopy (EGD) is performed at diagnosis. It can be omitted only when the spleen stiffness is {fact:ssm.spare}. In this patient the '
+      + 'spleen stiffness is well above that, so EGD is indicated. Source: Baveno VIII 1.6, 9.11.',
   },
   base: {
     title: 'Risk of portal vein thrombosis in cirrhosis',
@@ -111,15 +108,14 @@ export const PREHEPATIC: Readonly<Record<string, LearnerFields>> = {
   },
   tumor: {
     title: 'Bland thrombus and tumor thrombus',
-    line: 'Ultrasound shows the thrombus but does not show its nature. Contrast CT or MRI decides, because a tumor thrombus enhances and expands the vein and a bland '
-      + 'thrombus does not.',
-    notes: 'The main portal vein is always examined on the 6-month surveillance ultrasound, because many thrombi are found there by chance. In this patient the vein is '
-      + 'distended by echogenic material and has no flow. The grayscale image alone does not separate a bland thrombus from a tumor thrombus. '
-      + '¶ A tumor thrombus is macrovascular invasion by hepatocellular carcinoma (HCC). Tumor tissue is supplied with arterial blood, and contrast reaches it in '
-      + 'this blood. The most characteristic signs of tumor on contrast CT or MRI are unequivocal enhancing soft tissue within the vein, restricted diffusion of the '
-      + 'thrombus and expansion of the vessel (Cannella 2020, Diagn Interv Radiol 26:531, a review of the imaging). '
-      + '¶ When the thrombus is tumor, the decision is about treating the cancer, and the anticoagulation described in the following sections does not apply. Those '
-      + 'sections concern a bland thrombus. Source: Boccatonda 2024.',
+    line: 'Ultrasound shows the thrombus but does not show its nature. Contrast CT or MRI distinguishes the two, because a tumor thrombus enhances and expands '
+      + 'the vein and a bland thrombus does not.',
+    notes: 'The main portal vein is always examined on the 6-month surveillance ultrasound, because many thrombi are found there by chance. In this patient the '
+      + 'vein is distended by echogenic material and has no flow. The grayscale image alone does not separate a bland thrombus from a tumor thrombus. ¶ A tumor '
+      + 'thrombus is macrovascular invasion by hepatocellular carcinoma (HCC). Tumor tissue is supplied with arterial blood, and contrast reaches it in this '
+      + 'blood. The most characteristic signs of tumor on contrast CT or MRI are unequivocal enhancing soft tissue within the vein and expansion of the vessel '
+      + '(Cannella 2020, Diagn Interv Radiol 26:531, a review of the imaging). ¶ When the thrombus is tumor, the decision is about treating the cancer, and the '
+      + 'anticoagulation described in the following sections does not apply. Those sections concern a bland thrombus. Source: Boccatonda 2024.',
   },
   gradients: {
     title: 'Partial portal vein thrombosis in cirrhosis',
@@ -154,9 +150,10 @@ export const PREHEPATIC: Readonly<Record<string, LearnerFields>> = {
   },
   untreated: {
     title: 'Indications for anticoagulation in cirrhosis',
-    line: 'This thrombus fills more than half of the trunk, so anticoagulation is started at once. A smaller thrombus may be left untreated. Imaging is then repeated '
-      + '{fact:imaging.within-6-weeks} and {fact:anticoagulation.every-3-months} after that, and anticoagulation is started if the thrombus progresses. Main portal '
-      + 'vein thrombosis that does not improve may need a TIPS.',
+    line: 'This thrombus fills more than half of the trunk. For a recent partial thrombus of this size Baveno VIII advises considering anticoagulation, and this '
+      + 'patient receives it. When a smaller thrombus is left untreated, imaging is repeated {fact:imaging.within-6-weeks} and '
+      + '{fact:anticoagulation.every-3-months} after that, and anticoagulation is started if the thrombus progresses. Main portal vein thrombosis that does not '
+      + 'improve may need a TIPS.',
     notes: 'Baveno VIII advises this surveillance of an untreated PVT in cirrhosis, with anticoagulation if it progresses, especially in patients listed for transplant '
       + '(a weak recommendation). When an anticoagulant is chosen, the guideline names no preferred DOAC. It advises weighing age, frailty, renal function, '
       + 'decompensation and platelets <50K case by case. '

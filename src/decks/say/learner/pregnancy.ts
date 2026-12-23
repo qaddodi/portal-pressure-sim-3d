@@ -52,16 +52,16 @@ export const PREGNANCY: Readonly<Record<string, LearnerFields>> = {
   },
   propranolol: {
     title: 'Propranolol and band ligation in pregnancy',
-    line: 'She has taken propranolol since her first visit, and her HVPG is {hvpg} and her heart rate {hr}. Red wale marks indicate a high-risk varix. For a medium or '
-      + 'large one banding is usually preferred, and the two treatments are not combined.',
-    notes: 'Baveno VIII, written for vascular liver disease, says that prophylaxis in pregnancy follows the same principles as outside it, including propranolol. It '
-      + 'recommends a nonselective beta-blocker for CSPH whatever the varices, so she remains on propranolol throughout. AASLD 2024 allows one of the two treatments '
-      + 'for medium and large varices, and the choice between them is made at the EGD. '
-      + '¶ A beta-blocker does not shrink varices within days. Its early effect is on the portal pressure. Propranolol is titrated to a resting heart rate of 55 to '
-      + '60 beats/min, as outside pregnancy. The dose is fixed in this illustration, and her heart rate stays above that target. '
-      + '¶ Fetal growth is monitored by ultrasound. Propranolol taken by the mother may cause bradycardia and hypoglycemia in the newborn. Neonatal monitoring for '
-      + 'both is standard practice after in utero beta-blocker exposure, although neither Baveno VIII nor AASLD 2024 lists it. Source: Baveno VIII 3.15, 8.18; AASLD '
-      + '2024; de Bruin 2022.',
+    line: 'She has taken propranolol since her first visit, and her HVPG is {hvpg} and her heart rate {hr}. Red wale marks indicate a high-risk varix. It can be '
+      + 'treated with propranolol alone or with band ligation in its place, and either choice is reasonable.',
+    notes: 'Baveno VIII, written for vascular liver disease, says that prophylaxis in pregnancy follows the same principles as outside it, including propranolol. '
+      + 'It recommends a nonselective beta-blocker for CSPH whatever the varices, and this supports propranolol alone. AASLD 2024 supports either treatment and '
+      + 'favors ligation for red wale marks, and the choice is made at the EGD. Neither is established as better in pregnancy. In the illustrated course she '
+      + 'remains on propranolol. ¶ A beta-blocker does not shrink varices within days. Its early effect is on the portal pressure. Propranolol is titrated to a '
+      + 'resting heart rate of 55 to 60 beats/min, as outside pregnancy. The dose is fixed in this illustration, and her heart rate stays above that target. ¶ '
+      + 'Fetal growth is monitored by ultrasound. Propranolol taken by the mother may cause bradycardia and hypoglycemia in the newborn. Neonatal monitoring for '
+      + 'both is standard practice after in utero beta-blocker exposure, although neither Baveno VIII nor AASLD 2024 lists it. Source: Baveno VIII 3.15, 8.18; '
+      + 'AASLD 2024; de Bruin 2022.',
     caveat: 'In this illustration she responds well to propranolol, so the pressure falls. Individual responses vary.',
   },
   delivery: {

@@ -435,7 +435,8 @@ const DECK_DATA: CopiedDeck = {
    "notes": "The same approach covers noncirrhotic portal fibrosis (NCPF), and screening is set at diagnosis. Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely; a patient at exactly 40 kPa or 1 mg/dL is not spared. When EGD is done, it is repeated {fact:egd.every-2-years} if it shows no varices and every year if it shows small varices. At his spleen stiffness, EGD is indicated regardless of the bilirubin. The bilirubin of 0.8 mg/dL and the small varices are given with the case, and the follow-up intervals apply after an EGD that showed no varices or small varices. Sources: Baveno VIII 8.46 to 8.48.",
    "ask": [
     "A patient with PSVD has a spleen stiffness of 35 kPa and a bilirubin of 1.3 mg/dL. Does he need screening EGD?",
-    "Yes. His spleen stiffness is {fact:ssm.spare}, but his bilirubin is not {fact:bilirubin.lt-1-mgdl}, so the PSVD rule that spares the endoscopy does not hold: screen with EGD. Sources: Baveno VIII 8.47."
+    "Yes. His spleen stiffness is {fact:ssm.spare}, but his bilirubin is not {fact:bilirubin.lt-1-mgdl}, so the PSVD rule for omitting endoscopy does not "
+      + "apply and screening EGD is performed. Sources: Baveno VIII 8.47."
    ]
   },
   {

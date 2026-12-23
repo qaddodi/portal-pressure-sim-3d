@@ -28,10 +28,10 @@ export const TWO_LESIONS: Readonly<Record<string, LearnerFields>> = {
     title: 'Varices and platelet count after portal vein thrombosis',
     line: 'Upstream of the clot the portal pressure is {pv}. The HVPG has fallen from {hvpg@base} to {hvpg}, yet the varices reach {varix} and the platelets fall to '
       + '{plt}.',
-    notes: 'The varices follow the pressure upstream of the clot, and they enlarge when the portal pressure rises. The splenic vein drains into the same segment, so '
-      + 'the spleen enlarges and the platelet count falls. The wedged pressure is measured on the other side of the clot and does not reflect these changes. '
-      + '¶ A lower HVPG after a clot is therefore not evidence of a lower risk. Baveno VIII asks for upper endoscopy (EGD) at the diagnosis of PVT in cirrhosis, and '
-      + 'a low HVPG is no reason to skip it. Source: Baveno VIII 9.11.',
+    notes: 'The varices follow the pressure upstream of the clot, and they enlarge when the portal pressure rises. The splenic vein drains into the same segment, '
+      + 'so the spleen enlarges and the platelet count falls. The wedged pressure is measured on the other side of the clot and does not reflect these changes. ¶ '
+      + 'A lower HVPG after a clot is therefore not evidence of a lower risk. Baveno VIII advises upper endoscopy (EGD) at the diagnosis of PVT in cirrhosis, and '
+      + 'a low HVPG is no reason to omit it. Source: Baveno VIII 9.11.',
   },
   both: {
     title: 'Right heart failure added to portal vein thrombosis',
@@ -70,13 +70,12 @@ export const TWO_LESIONS: Readonly<Record<string, LearnerFields>> = {
   },
   measure: {
     title: 'Measurements when the gradients do not fit the clinical findings',
-    line: 'The portal vein is imaged. The FHVP, the IVC pressure and the right atrial pressure are measured beside the gradients, and a high right atrial pressure '
-      + 'calls for a search for its cause.',
-    notes: 'The HVPG technique calls for the IVC pressure at the hepatic vein outlet and the right atrial pressure to be recorded with the FHVP and the WHVP. The FHVP '
-      + 'is normally almost equal to the IVC pressure. When it is more than {fact:fhvp.morethan-2-mmhg} higher, venography is done to rule out obstruction between '
-      + 'the two. '
-      + '¶ When the right atrial pressure is high, right heart failure and tricuspid regurgitation are the more likely cardiac causes, and both show on an '
-      + 'echocardiogram. The HVPG reflects neither of them, and it does not reflect constrictive pericarditis. Source: Baveno VIII 9.16; AASLD 2024; EASL 2025.',
+    line: 'The portal vein is imaged. The FHVP, the IVC pressure and the right atrial pressure are measured beside the gradients, and when the right atrial '
+      + 'pressure is high its cause is sought.',
+    notes: 'In the HVPG technique, the IVC pressure at the hepatic vein outlet and the right atrial pressure are recorded with the FHVP and the WHVP. The FHVP is '
+      + 'normally almost equal to the IVC pressure. When it is more than {fact:fhvp.morethan-2-mmhg} higher, venography is done to rule out obstruction between '
+      + 'the two. ¶ When the right atrial pressure is high, right heart failure and tricuspid regurgitation are the more likely cardiac causes, and both show on '
+      + 'an echocardiogram. The HVPG reflects neither of them, and it does not reflect constrictive pericarditis. Source: Baveno VIII 9.16; AASLD 2024; EASL 2025.',
   },
   summary: {
     title: 'Effects of the two lesions on the gradients',

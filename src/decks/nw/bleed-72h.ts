@@ -144,7 +144,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "(doses).",
       ask: [
         "What does he get before the endoscope?",
-        "Octreotide and ceftriaxone at once, IV access, resuscitation, lactulose (Baveno VIII 5.7, 5.10, 5.22).",
+        "Octreotide and ceftriaxone as soon as the bleed is suspected, IV access, resuscitation, lactulose (Baveno VIII 5.7, 5.10, 5.22).",
       ],
     },
     {
@@ -509,7 +509,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "Sources: Baveno VIII 5.17, 5.31, 5.32.",
       ask: [
         "Put these in order: band ligation, octreotide, a transfusion target, ceftriaxone, the TIPS decision.",
-        "Octreotide and ceftriaxone at once, transfusion as needed, band ligation {fact:endoscopy.within-12-hours}, and the TIPS "
+        "Octreotide and ceftriaxone first, transfusion as needed, band ligation {fact:endoscopy.within-12-hours}, and the TIPS "
           + "decided at the endoscopy.",
       ],
     },

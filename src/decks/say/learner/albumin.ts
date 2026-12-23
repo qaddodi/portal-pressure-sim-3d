@@ -115,7 +115,7 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
   },
   more: {
     title: 'Repeated infusions and volume overload',
-    line: 'Two more albumin infusions leave his blood pressure at {map} and raise the portal pressure to {pv}. More volume than needed does harm, so the dose follows '
+    line: 'Two more albumin infusions leave his blood pressure at {map} and raise the portal pressure to {pv}. Excess volume is harmful, so the dose is set by '
       + 'the indication.',
     notes: 'The blood volume rises with each infusion, and part of the added volume reaches the splanchnic circulation. The portal pressure, which terlipressin had '
       + 'lowered, therefore rises again. This rise is calculated for this patient, and no guideline statement addresses it. '

@@ -39,8 +39,8 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
   },
   arteries: {
     title: 'Arterial vasodilation and the MAP in decompensated cirrhosis',
-    line: 'His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}, but his blood pressure is only {map}, '
-      + 'with the MAP in parentheses.',
+    line: 'His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}. His blood pressure is still {map}, '
+      + 'with the MAP in parentheses, because the cardiac output is high.',
     notes: 'The baroreceptors in the carotid arteries and the aortic arch detect the underfilling, and the renin–angiotensin–aldosterone system, the sympathetic '
       + 'nervous system and vasopressin are activated. The kidneys retain sodium and water. In this patient the renin is raised, and the urine sodium falls as soon '
       + 'as the diuretics stop. At a late stage compensatory renal vasoconstriction contributes to hepatorenal syndrome-acute kidney injury (HRS-AKI). '
@@ -51,9 +51,9 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
   pressure: {
     title: 'Abdominal perfusion pressure',
     line: 'The abdominal perfusion pressure (APP) is calculated by subtracting the intra-abdominal pressure (IAP) from the MAP.',
-    notes: 'The APP drives blood through the kidneys and the other abdominal organs. The definition comes from the World Society of the Abdominal Compartment Syndrome '
-      + '(WSACS). In critically ill adults a normal IAP is about 5 to 7 mmHg, which is too low to matter much. Tense ascites raises the IAP and lowers the APP, and '
-      + 'paracentesis raises the APP again. Source: WSACS consensus, PMID 23673399.',
+    notes: 'The APP drives blood through the kidneys and the other abdominal organs. The definition comes from the World Society of the Abdominal Compartment '
+      + 'Syndrome (WSACS). In critically ill adults a normal IAP is about 5 to 7 mmHg, which reduces the APP only slightly. Tense ascites raises the IAP and '
+      + 'lowers the APP, and paracentesis raises the APP again. Source: WSACS consensus, PMID 23673399.',
   },
   'pressure-2': {
     title: 'Abdominal perfusion pressure and renal function',
@@ -68,13 +68,13 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
     title: 'Tense ascites after four months without diuretics',
     line: 'Later he stops his diuretics. After four months {asc} of ascites has accumulated, and the IAP has risen from {iap@pressure} to {iap}, with his MAP at '
       + '{map}. His urine sodium, {una@two} the day after he stopped, is back to {una}.',
-    notes: 'The IAP rises with the volume of ascites, and it rises more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly because '
-      + 'the IAP rises. Tense ascites also compresses the renal veins and reduces the urine output. When the IAP was raised to 20 mmHg by external compression in '
-      + 'humans, the renal vein pressure increased from 5.8 to 18.3 mmHg and the urine flow fell by half. '
-      + '¶ In the first days without diuretics the kidneys excrete less sodium than he eats. The retained sodium and water refill the circulation, and the renin '
-      + 'falls, although it stays raised. The retained sodium then collects in the ascites, and the urine sodium increases until it again equals the intake. At this '
-      + 'steady state even a kidney that is signaled to retain sodium excretes what is eaten, and the ascites remains. The serum albumin falls over the four months, '
-      + 'as the “Ascites: why it forms and how it is treated” talk explains. Source: Lee 2015.',
+    notes: 'The IAP rises with the volume of ascites, and it rises more steeply once the ascites is tense. The MAP hardly changes, so the APP falls because the '
+      + 'IAP rises. Tense ascites also compresses the renal veins and reduces the urine output. When the IAP was raised to 20 mmHg by external compression in '
+      + 'humans, the renal vein pressure increased from 5.8 to 18.3 mmHg and the urine flow fell by half. ¶ In the first days without diuretics the kidneys '
+      + 'excrete less sodium than he eats. The retained sodium and water refill the circulation, and the renin falls, although it stays raised. The retained '
+      + 'sodium then collects in the ascites, and the urine sodium increases until it again equals the intake. At this steady state even a kidney that is '
+      + 'signaled to retain sodium excretes what is eaten, and the ascites remains. The serum albumin falls over the four months, as the “Ascites: why it forms '
+      + 'and how it is treated” talk explains. Source: Lee 2015.',
   },
   tap: {
     title: 'Large-volume paracentesis with albumin',
@@ -117,13 +117,12 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
   },
   staging: {
     title: 'Renal assessment before a TIPS',
-    line: 'Before a TIPS for recurrent or refractory ascites, assess renal function in every patient and stage chronic kidney disease by eGFR. None of the pressures '
-      + 'described here can replace this assessment.',
-    notes: 'Renal function is assessed first because baseline renal dysfunction predicts a worse course after a TIPS. Baveno VIII asks for this assessment for risk '
-      + 'stratification (LoE 2, strong). '
-      + '¶ The shunt itself raises the venous return and the cardiac output. In patients with refractory ascites, a month after a TIPS the urinary sodium excretion '
-      + 'had risen and renin, aldosterone and norepinephrine had fallen, with the arterial pressure unchanged (Quiroga 1995). The response of a given patient’s '
-      + 'kidneys and heart cannot be predicted from the pressures. Source: Baveno VIII 6.9.',
+    line: 'Before a TIPS for recurrent or refractory ascites, renal function is assessed in every patient, and chronic kidney disease is staged by eGFR. None of '
+      + 'the pressures described here can replace this assessment.',
+    notes: 'Renal function is assessed first because baseline renal dysfunction predicts a worse course after a TIPS. Baveno VIII recommends this assessment for '
+      + 'risk stratification (LoE 2, strong). ¶ The shunt itself raises the venous return and the cardiac output. In patients with refractory ascites, a month '
+      + 'after a TIPS the urinary sodium excretion had risen and renin, aldosterone and norepinephrine had fallen, with the arterial pressure unchanged (Quiroga '
+      + '1995). The response of a given patient’s kidneys and heart cannot be predicted from the pressures. Source: Baveno VIII 6.9.',
   },
   summary: {
     title: 'Summary of the effects on the MAP and the IAP',

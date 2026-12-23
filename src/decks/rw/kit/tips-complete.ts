@@ -21,7 +21,7 @@ const TIPS_COMPLETE_DATA: CopiedDeck = {
   ],
   [
    "A TIPS is placed for recurrent ascites. How is the result judged?",
-   "By the ascites response, with the PSG (portal vein minus IVC pressure, not the HVPG) and the risk of overshunting. Baveno VIII asks for the smallest " +
+   "By the ascites response, with the PSG (portal vein minus IVC pressure, not the HVPG) and the risk of overshunting. Baveno VIII advises the smallest " +
     "stent diameter that gives an adequate response and for stepwise dilation if ascites persists; it sets no gradient target. Sources: Baveno " +
     "VIII 6.5, 6.6."
   ],

@@ -102,12 +102,11 @@ export const NCPH: Readonly<Record<string, LearnerFields>> = {
     line: 'In presinusoidal disease such as schistosomiasis or PSVD, liver stiffness (LSM) stays low despite portal hypertension. In this patient it is {lsm}, '
       + '{fact:lsm.lt-10-kpa}. In cirrhosis the LSM tracks the HVPG. Varices with a normal LSM point to a noncirrhotic cause.',
     notes: 'The LSM rises with fibrosis and with hepatic congestion. In presinusoidal and prehepatic disease the parenchyma is not cirrhotic and the sinusoidal '
-      + 'pressure is near normal, so the LSM is normal or only mildly elevated. '
-      + '¶ The splenic vein drains into the portal vein upstream of the resistance, and the spleen is exposed to the high pressure. Spleen stiffness (SSM), where '
-      + 'available, is therefore typically high, and it tracks the portal pressure. Baveno VIII counts an SSM {fact:ssm.gt-40-kpa} as a specific sign of portal '
-      + 'hypertension in PSVD. '
-      + '¶ The LSM and platelet rules that spare a screening EGD in cirrhosis do not apply in PSVD. EGD is performed at diagnosis unless the SSM is {fact:ssm.spare} '
-      + 'with a bilirubin {fact:bilirubin.lt-1-mgdl}. Source: Baveno VIII 8.44, 8.46, 8.47.',
+      + 'pressure is near normal, so the LSM is normal or only mildly elevated. ¶ The splenic vein drains into the portal vein upstream of the resistance, and '
+      + 'the spleen is exposed to the high pressure. Spleen stiffness (SSM), where available, is therefore typically high, and it tracks the portal pressure. '
+      + 'Baveno VIII counts an SSM {fact:ssm.gt-40-kpa} as a specific sign of portal hypertension in PSVD. ¶ The LSM and platelet rules for omitting a screening '
+      + 'EGD in cirrhosis do not apply in PSVD. EGD is performed at diagnosis unless the SSM is {fact:ssm.spare} with a bilirubin {fact:bilirubin.lt-1-mgdl}. '
+      + 'Source: Baveno VIII 8.44, 8.46, 8.47.',
   },
   psvd: {
     title: 'Porto-sinusoidal vascular disorder',
@@ -184,31 +183,30 @@ export const NCPH: Readonly<Record<string, LearnerFields>> = {
   },
   'path-psvdscope': {
     title: 'Screening endoscopy in porto-sinusoidal vascular disorder',
-    line: 'A spleen stiffness of {ssm} does not spare the endoscopy. The stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so screening EGD '
-      + 'is performed at diagnosis.',
-    notes: 'The same approach covers noncirrhotic portal fibrosis (NCPF). Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness is '
-      + '{fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely. A patient at exactly 40 kPa or 1 mg/dL is '
-      + 'not spared. '
-      + '¶ This patient has a bilirubin of 0.8 mg/dL and small varices. At his spleen stiffness, EGD is indicated regardless of the bilirubin. After the first EGD, '
-      + 'the examination is repeated {fact:egd.every-2-years} if it shows no varices and every year if it shows small varices. Source: Baveno VIII 8.46 to 8.48.',
+    line: 'Endoscopy is still needed at a spleen stiffness of {ssm}. The stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so '
+      + 'screening EGD is performed at diagnosis.',
+    notes: 'The same approach covers noncirrhotic portal fibrosis (NCPF). Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness '
+      + 'is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely. A patient at exactly 40 kPa or 1 '
+      + 'mg/dL still has the endoscopy. ¶ This patient has a bilirubin of 0.8 mg/dL and small varices. At his spleen stiffness, EGD is indicated regardless of '
+      + 'the bilirubin. After the first EGD, the examination is repeated {fact:egd.every-2-years} if it shows no varices and every year if it shows small '
+      + 'varices. Source: Baveno VIII 8.46 to 8.48.',
   },
   'path-psvdscore': {
     title: 'Diagnostic score for porto-sinusoidal vascular disorder',
     line: 'A spleen stiffness of {ssm}, above {fact:ssm.above-40-kpa} without a myeloproliferative neoplasm, is a specific sign of portal hypertension and scores 3. A '
       + 'minor lesion on the biopsy adds 2, and the total of 5 is definite PSVD. A specific sign with normal histology scores 3, which is possible PSVD. Cirrhosis '
       + 'must first be excluded on an adequate biopsy.',
-    notes: 'This is the diagnostic score of Baveno VIII (Fig. 4). It applies only when cirrhosis has been ruled out and no exclusion criterion is present. The score '
-      + 'adds the clinical signs, the histology and the associated conditions. '
-      + '¶ Clinical signs of portal hypertension score 3 if specific (medium or large esophageal varices, gastric varices, spontaneous portosystemic collaterals), 2 '
-      + 'if nonspecific (clinical ascites, small esophageal varices, platelets <150K, splenomegaly) and 0 if there is none. '
-      + '¶ Histology scores 5 for a major lesion (nodular regenerative hyperplasia, muscularized portal venules, or stenosis of the portal venules in '
-      + '{fact:share.ormore-50-pct} or more of the portal tracts). It scores 2 for a minor lesion (an abnormal distribution of the vascular structures, stenosis in '
-      + '25% to 49% of the tracts, or regenerative changes without clear nodules) and 0 if normal. All three minor criteria together count as a major one. A '
-      + 'condition known to be associated with PSVD adds 1, and a concomitant cause of cirrhosis subtracts 1. '
-      + '¶ A total of 5 or more is a definite PSVD or NCPF. A total of 3 or 4 is possible PSVD. It calls for further tests such as a repeat biopsy or elastography, '
-      + 'referral to an expert center in vascular liver disease, and follow-up for new signs. A major lesion on the biopsy still scores 5 when there is no sign of '
-      + 'portal hypertension, because the 2026 multisociety consensus allows the diagnosis without portal hypertension (Baveno VIII 8.40 and 8.42). Source: Baveno '
-      + 'VIII 8.41 to 8.44.',
+    notes: 'This is the diagnostic score of Baveno VIII (Fig. 4). It applies only when cirrhosis has been ruled out and no exclusion criterion is present. The '
+      + 'score adds the clinical signs, the histology and the associated conditions. ¶ Clinical signs of portal hypertension score 3 if specific (medium or large '
+      + 'esophageal varices, gastric varices, spontaneous portosystemic collaterals), 2 if nonspecific (clinical ascites, small esophageal varices, platelets '
+      + '<150K, splenomegaly) and 0 if there is none. ¶ Histology scores 5 for a major lesion (nodular regenerative hyperplasia, muscularized portal venules, or '
+      + 'stenosis of the portal venules in {fact:share.ormore-50-pct} or more of the portal tracts). It scores 2 for a minor lesion (an abnormal distribution of '
+      + 'the vascular structures, stenosis in 25% to 49% of the tracts, or regenerative changes without clear nodules) and 0 if normal. All three minor criteria '
+      + 'together count as a major one. A condition known to be associated with PSVD adds 1, and a concomitant cause of cirrhosis subtracts 1. ¶ A total of 5 or '
+      + 'more is a definite PSVD or NCPF. A total of 3 or 4 is possible PSVD. Further tests such as a repeat biopsy or elastography are then done, and the '
+      + 'patient is referred to an expert center in vascular liver disease and followed for new signs. A major lesion on the biopsy still scores 5 when there is '
+      + 'no sign of portal hypertension, because the 2026 multisociety consensus allows the diagnosis without portal hypertension (Baveno VIII 8.40 and 8.42). '
+      + 'Source: Baveno VIII 8.41 to 8.44.',
   },
   'psvd-care': {
     title: 'Management of porto-sinusoidal vascular disorder',

@@ -89,12 +89,12 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
     title: 'Portal vein pressure and HVPG in the six cases',
     line: 'Every case plots to the right of the healthy liver. Only cirrhosis and sinusoidal obstruction syndrome reach an HVPG {fact:gradient.gt-5-mmhg}, because '
       + 'their resistance lies inside the HVPG bracket.',
-    notes: 'Each point is one of the six cases, placed by its portal vein pressure and its HVPG. All six have a raised portal vein pressure, but the HVPG measures only '
-      + 'the pressure drop between the WHVP and the free hepatic venous pressure (FHVP). The other four resistances lie outside these two positions. Portal vein '
-      + 'thrombosis and schistosomiasis are upstream of the wedged position, and the IVC web and constrictive pericarditis are downstream of the hepatic veins. '
-      + '¶ A normal HVPG with varices or a high portal pressure calls for the PPG, the IVC pressure and the right atrial pressure. The values in the figure are '
-      + 'generated for illustration and are not taken from patients. Source: AASLD 2024 Table 1 and p. 1181; a Baveno consensus statement carried over into Baveno '
-      + 'VIII.',
+    notes: 'Each point is one of the six cases, placed by its portal vein pressure and its HVPG. All six have a raised portal vein pressure, but the HVPG '
+      + 'measures only the pressure drop between the WHVP and the free hepatic venous pressure (FHVP). The other four resistances lie outside these two '
+      + 'positions. Portal vein thrombosis and schistosomiasis are upstream of the wedged position, and the IVC web and constrictive pericarditis are downstream '
+      + 'of the hepatic veins. ¶ When the HVPG is normal in a patient with varices or a high portal pressure, the PPG, the IVC pressure and the right atrial '
+      + 'pressure are measured. The values in the figure are generated for illustration and are not taken from patients. Source: AASLD 2024 Table 1 and p. 1181; '
+      + 'a Baveno consensus statement carried over into Baveno VIII.',
   },
   summary: {
     title: 'Level of resistance from the pressure profile',

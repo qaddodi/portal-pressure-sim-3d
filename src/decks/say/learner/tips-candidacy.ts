@@ -43,12 +43,12 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
     title: 'TIPS after the 72-hour window',
     line: 'He meets the preemptive criteria, but the stent can be placed only on day 5. He is Child–Pugh C, and day 5 is within {fact:tips.late.cps-c}, the window '
       + 'Baveno VIII allows, so the TIPS is placed. His PPG is {ppg}.',
-    notes: 'Rebleeding and death after a variceal bleed are concentrated in the first 6 weeks. A patient who misses the preferred window therefore remains at risk for '
-      + 'some time after it closes. Baveno VIII adds a new statement for this patient (level of evidence 4, a weak recommendation). A later TIPS may still provide '
-      + 'benefit when it is placed inside the windows given for Child–Pugh C and for Child–Pugh B with active bleeding. '
-      + '¶ The target does not change, because the preemptive recommendation asks for the stent within {fact:tips.window.max}, ideally '
-      + '{fact:interval.within-24-hours}. The later TIPS is meant for the patient who bleeds before a weekend or who presents to a center without TIPS on site. '
-      + 'AASLD 2024 adds that transfer to a center that can place one should be considered. Source: Baveno VIII 5.31, 5.32; AASLD 2024; Augustin 2011.',
+    notes: 'Rebleeding and death after a variceal bleed are concentrated in the first 6 weeks. A patient who misses the preferred window therefore remains at '
+      + 'risk for some time after it closes. Baveno VIII adds a new statement for this patient (level of evidence 4, a weak recommendation). A later TIPS may '
+      + 'still provide benefit when it is placed inside the windows given for Child–Pugh C and for Child–Pugh B with active bleeding. ¶ The target does not '
+      + 'change, because the preemptive recommendation is to place the stent within {fact:tips.window.max}, ideally {fact:interval.within-24-hours}. The later '
+      + 'TIPS is meant for the patient who bleeds before a weekend or who presents to a center without TIPS on site. AASLD 2024 adds that transfer to a center '
+      + 'that can place one should be considered. Source: Baveno VIII 5.31, 5.32; AASLD 2024; Augustin 2011.',
   },
   rescue: {
     title: 'Rebleeding on carvedilol and banding',
@@ -84,8 +84,8 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
   },
   price: {
     title: 'Ascites and liver blood flow after a TIPS',
-    line: 'Two months after the TIPS the ascites is {asc} and the PSG is {ppg}. About {shunt} of the blood bypasses the liver, but the liver blood flow remains at '
-      + '{liver} of normal because the arterial flow makes up the difference.',
+    line: 'Two months after the TIPS the ascites is {asc} and the PSG is {ppg}. About {shunt} of the blood bypasses the liver, but the liver blood flow remains '
+      + 'at {liver} of normal because the arterial flow makes up part of the difference.',
     notes: 'The stent is a low-resistance path for portal blood to the right heart. The portal pressure falls, the sinusoidal pressure falls with it, and less fluid '
       + 'filters into the liver tissue. In this patient the ascites decreases over several weeks without disappearing. '
       + '¶ The kidneys also retain less sodium. The urine sodium rises and the renin falls over the weeks after the stent is placed. Quiroga and colleagues found '
@@ -151,7 +151,7 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
   },
   he: {
     title: 'Previous overt encephalopathy',
-    line: 'Baveno VIII asks for a review of her encephalopathy history and medicines, and for rifaximin to be considered before the stent. Her HE risk index with the '
+    line: 'Baveno VIII advises a review of her encephalopathy history and medicines, and rifaximin is considered before the stent. Her HE risk index with the '
       + 'stent is {he} (0 to 1, not a chance of HE).',
     notes: 'The liver removes ammonia from portal blood by converting it to urea. After a TIPS part of the portal blood bypasses the liver, so more ammonia reaches the '
       + 'systemic circulation and the brain. A patient who has already had overt encephalopathy is therefore assessed with care before an elective TIPS. '
@@ -161,8 +161,8 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
   },
   age: {
     title: 'Age and frailty',
-    line: 'At 72 he is judged case by case, and frailty alone does not decide. The whole clinical picture is considered, and TIPS and liver transplant are discussed '
-      + 'together.',
+    line: 'At 72 he is assessed individually, and frailty alone does not exclude a TIPS. The whole clinical picture is considered, and TIPS and liver transplant '
+      + 'are discussed together.',
     notes: 'Baveno VIII addresses recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, with the benefit weighed against the risk '
       + '(weak recommendation). The age range of the preemptive TIPS trials ({fact:tips.preemptive.trial-age}) belongs to a different decision. '
       + '¶ Skeletal muscle also removes ammonia from the blood, and this path matters more when the liver removes less. A patient with sarcopenia is therefore at '
@@ -171,11 +171,11 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of the decision',
-    line: 'The indication comes first. The hepatic, cardiac, renal and neurologic status then decide whether the benefit outweighs the risk.',
-    notes: 'In each of the nine patients the stent lowers the PPG, and a wider stent returns more portal blood directly to the right atrium. Portal decompression is '
-      + 'therefore accompanied by less portal perfusion of the liver and more cardiac preload. A failing liver tolerates the loss of portal blood poorly, and a '
-      + 'congested heart tolerates the extra volume poorly, so an elective TIPS for ascites is weighed against both. '
-      + '¶ A preemptive or rescue TIPS for a bleed is placed more readily. A remote episode of encephalopathy, age and frailty are weighed with the rest, and they '
-      + 'decide alone only when the guideline says so.',
+    line: 'The indication is established first. The hepatic, cardiac, renal and neurologic status then determine whether the benefit outweighs the risk.',
+    notes: 'In each of the nine patients the stent lowers the PPG, and a wider stent returns more portal blood directly to the right atrium. Portal decompression '
+      + 'is therefore accompanied by less portal perfusion of the liver and more cardiac preload. A failing liver tolerates the loss of portal blood poorly, and '
+      + 'a congested heart tolerates the extra volume poorly, so an elective TIPS for ascites is weighed against both. ¶ A preemptive or rescue TIPS for a bleed '
+      + 'is placed more readily. A remote episode of encephalopathy, age and frailty are weighed with the rest, and each is a reason to exclude a TIPS only where '
+      + 'the guideline states it.',
   },
 };
