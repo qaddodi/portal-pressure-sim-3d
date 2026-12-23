@@ -12,6 +12,8 @@ import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
 import { spansFor, spansOf, catheterBlocked, HEPATIC_VEIN_SPANS, planProfile, goalOf, profileOf, profileWords, SPANS, type Fp } from '../src/ui/charts/profile/model.ts';
 import { profileFrameAtRest } from '../src/ui/charts/profile/frame.ts';
+import { LEARNER } from '../src/decks/say/learner.ts';
+import { SAY_MORE } from '../src/decks/say/more.ts';
 import { hvpgNotMeasurable } from '../src/ui/cuts.ts';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 import { ctxOf } from './charts-helpers.ts';
@@ -140,4 +142,29 @@ test('the shear-wave picture follows the liver stiffness: the speed is the squar
   const apart = (x: Uint8ClampedArray, y: Uint8ClampedArray) => { let n = 0; for (let i = 0; i < x.length; i++) if (Math.abs(x[i]! - y[i]!) > 24) n++; return n / x.length; };
   assert.ok(apart(a, b) > 0.15, `5 and 25 kPa differ in ${(apart(a, b) * 100).toFixed(0)} % of the picture`);
   assert.ok(apart(a, c) < apart(a, b), '5.0 and 5.8 kPa (3.10 and 4.7 of the review) are nearer one another than 5 and 25');
+});
+
+test('words that say every treatment lowered the pressure, or that portal flow stopped, hold for the states they describe', async () => {
+  const all = await decks();
+  const ten = all.find((d) => d.id === 'ten-years')!;
+  const at = await statesOf(ten);
+  const hvpg = (id: string): number => at[ten.slides.findIndex((s) => s.id === id)]!.hvpg!;
+  assert.ok(hvpg('carv') < hvpg('y2-hvpg') && hvpg('tips') < hvpg('rebleed'), 'carvedilol and the TIPS lower his HVPG');
+  assert.ok(hvpg('bands') >= hvpg('bleed'), 'banding does not');
+  const spoken = Object.values(SAY_MORE['ten-years'] ?? {});
+  const printed = Object.entries(LEARNER).filter(([k]) => k.startsWith('ten-years/')).map(([, f]) => JSON.stringify(f));
+  for (const w of [...ten.slides.map((s) => `${words(s as CopiedSlide)} ${(s as CopiedSlide).notes ?? ''}`), ...spoken, ...printed])
+    assert.doesNotMatch(w, /(each|every) treatment[^.;]*lowered|fell with (each|every) treatment/i);
+  let read = 0;
+  for (const d of all) for (const [i, s] of (d.slides as CopiedSlide[]).entries()) {
+    const lines = [s.line ?? '', String(LEARNER[`${d.id}/${s.id}`]?.line ?? '')].filter((l) => /portal (venous )?flow[^.;]*\{pvVel\}/.test(l));
+    if (!lines.length) continue;
+    const v = (await statesOf(d, i))[i]!.pvVel!;
+    read++;
+    for (const l of lines) {
+      if (v <= -1) assert.match(l, /revers|hepatofugal[^.;]*\{pvVel\}/, `${d.id}/${s.id}: ${v} cm/s is reversed flow`);
+      if (Math.abs(v) >= 1) assert.doesNotMatch(l, /standstill|no portal flow|stops/, `${d.id}/${s.id}: ${v} cm/s is not stopped`);
+    }
+  }
+  assert.ok(read > 0, 'a slide says its portal velocity in words');
 });

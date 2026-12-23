@@ -60,8 +60,8 @@ export const ENCEPHALOPATHY: Readonly<Record<string, LearnerFields>> = {
   },
   srs: {
     title: 'Spontaneous splenorenal shunt and recurrent encephalopathy',
-    line: 'The splenic venous flow is now hepatofugal, into the shunt. The liver blood flow is therefore {liver} of normal, and the portal venous flow comes to a '
-      + 'standstill ({pvVel}).',
+    line: 'The splenic venous flow is now hepatofugal, into the shunt. The liver blood flow is therefore {liver} of normal, and the portal venous flow is slow '
+      + 'and reversed ({pvVel}).',
     notes: 'A splenorenal shunt connects the splenic vein directly to the left renal vein. A large shunt lowers the portal pressure, but it diverts splanchnic venous '
       + 'blood directly into the systemic circulation. The ammonia in this blood is not cleared, and in this patient HE recurs although he takes lactulose and '
       + 'rifaximin. '

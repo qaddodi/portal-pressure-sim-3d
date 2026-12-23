@@ -805,8 +805,8 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "line": "He began at stage 1 of the four, compensated. Ascites, two variceal bleeds and hepatic encephalopathy have taken him to stage 4, further decompensation, where Baveno VIII recommends transplant evaluation.",
    "notes": "The algorithm is the same as at year 0, now at its last stage. Further decompensation is a second decompensating event (ascites, bleeding, OHE or " +
     "jaundice); after a first ascites, also ≥3 large-volume paracenteses {fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; " +
-    "after OHE, recurrent OHE. It carries a higher mortality than the first decompensation, and Baveno VIII recommends transplant evaluation. Each " +
-    "treatment over the ten years lowered portal pressure for a time; none moved him back a stage, and the cause was never removed. A patient who " +
+    "after OHE, recurrent OHE. It carries a higher mortality than the first decompensation, and Baveno VIII recommends transplant evaluation. Of " +
+    "his treatments over the ten years, carvedilol and the TIPS lowered portal pressure; none moved him back a stage, and the cause was never removed. A patient who " +
     "recompensates can move back, which this man did not. Sources: Baveno VIII Fig. 2, 4.1, 6.1, 7.4.",
    "ask": [
     "Where does the algorithm place him at year 10, and what does it advise?",
@@ -830,12 +830,12 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "Ten years on one chart",
-   "line": "The HVPG rose with fibrosis and fell with each treatment. Carvedilol and the TIPS lowered it, but neither halted progression: he ends at stage 4, further decompensation.",
+   "line": "The HVPG rose with fibrosis. Carvedilol and the TIPS lowered it, but neither halted progression: he ends at stage 4, further decompensation.",
    "notes": "At diagnosis he had compensated cirrhosis with an HVPG below the CSPH threshold, and he started weight loss and HCC surveillance. By year 2 his HVPG " +
     "had risen into the CSPH range and carvedilol was started. At year 6 ascites was his first decompensation, and diuretics were added. At year 8 he bled " +
     "from varices despite carvedilol, and banding was added. At year 9 he rebled, and a covered TIPS lowered the portosystemic gradient; two months later " +
     "he developed overt hepatic encephalopathy, which was treated before any reduction of the stent. By year 10 he had had ascites, two variceal bleeds and " +
-    "hepatic encephalopathy, and the transplant listing decision was in front of him. Each treatment lowered portal pressure for a time, but the cause of " +
+    "hepatic encephalopathy, and the transplant listing decision was in front of him. Carvedilol and the TIPS lowered portal pressure, but the cause of " +
     "the liver injury was never removed, so none halted the progression.",
    "ask": [
     "What did the TIPS treat, and what did it not?",
@@ -978,7 +978,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "Each treatment helped for a time; none removed the cause",
-   "line": "Each treatment lowered portal pressure for a time. Each decision followed a guideline, and the last is the transplant evaluation.",
+   "line": "Carvedilol and the TIPS lowered portal pressure. Each decision followed a guideline, and the last is the transplant evaluation.",
    "notes": "In the table, each row is one of his visits. The HVPG, varices and ascites columns show where each treatment helped, and the shunt column shows the " +
     "shunt fraction the TIPS created. Removing the cause would have been the best treatment; in this patient it never happened.",
    "ask": [

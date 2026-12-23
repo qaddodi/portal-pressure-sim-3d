@@ -251,7 +251,7 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Why does his HE keep recurring?",
    "vignette": "A 58-year-old man with hepatitis B cirrhosis on entecavir has been admitted four times in 8 months with overt hepatic encephalopathy despite lactulose and rifaximin. He has no ascites or varices.",
-   "line": "Splenic venous flow is now hepatofugal, into the shunt, so liver blood flow is {liver} of normal and portal venous flow comes to a standstill ({pvVel}).",
+   "line": "Splenic venous flow is now hepatofugal, into the shunt, so liver blood flow is {liver} of normal and portal venous flow is slow and reversed ({pvVel}).",
    "notes": "Overt HE is treated in order: identify and treat the precipitant, titrate lactulose to two or three soft bowel movements a day, and add rifaximin after a recurrence. "
     + "When HE recurs despite both drugs, look for a large spontaneous portosystemic shunt on contrast-enhanced CT or MRI. "
     + "L-ornithine-L-aspartate (LOLA) can also be considered for recurrent or persistent HE (a weak recommendation). "

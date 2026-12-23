@@ -365,7 +365,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     'tips-recomp': 'A TIPS that ends the bleeding is not recompensation. That needs the cause removed and no ascites, HE or bleeding off treatment for {fact:interval.gt-6-months}.',
     list: 'Year 10: ascites, two bleeds and HE. Further decompensation, and now the listing decision; the TIPS treated the pressure, not the cirrhosis.',
     'path-ladder-end': 'He began at the first of four stages, compensated. Ten years on he ends at the fourth, further decompensation, where transplant evaluation is recommended.',
-    course: 'Ten years on one chart. Each treatment lowered the pressure for a while; the liver disease kept progressing.',
+    course: 'Ten years on one chart. Carvedilol and the TIPS lowered the pressure; the liver disease kept progressing.',
     relation: 'The varix follows the HVPG, but it lags. Banding put him below the line.',
     summary: 'Every decision followed the guideline, and each helped for a time. None removed the cause, and that would have been the best treatment.',
   },
