@@ -49,5 +49,6 @@ export const ASKED: Record<string, readonly string[]> = {
   // talks written in 3D (src/decks/nw)
   'first-tap': ['cirrhosis', 'veins', 'infection'],
   'bleed-72h': ['door', 'volume', 'ptips'],
+  spleen: ['inflow', 'platelets', 'pse-outcomes'],
   history: ['garcia-tsao', 'feu', 'gines-1988'],
 };

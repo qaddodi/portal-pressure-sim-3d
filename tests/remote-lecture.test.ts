@@ -11,6 +11,7 @@ import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
 import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { keepPlace } from '../src/ui/deck/remote/remote-place.ts';
+import { createPace, LIVE_MS, UNSEEN_MS } from '../src/ui/deck/remote/remote-live.ts';
 import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
 import { withoutAddresses } from '../scripts/library-addresses.mjs';
 import { strayAddresses } from '../scripts/dist-addresses.mjs';
@@ -69,6 +70,22 @@ test('a picture cut into pieces comes back whole; a newer one drops an unfinishe
   const half = joiner();
   half(pieces(2, data)[0] as never);
   assert.equal(half(pieces(3, 'abc')[0] as never), 'abc');
+});
+
+test('the small moving pictures come one at a time: the next waits for the phone to show the last, and a phone that never answers does not stop them for good', () => {
+  const p = createPace();
+  assert.ok(p.due(0));
+  p.sent(7, 0);
+  assert.ok(!p.due(LIVE_MS), 'the phone has not shown it yet');
+  p.seen(6);
+  assert.ok(!p.due(LIVE_MS), 'an older one\'s word does not count');
+  p.seen(7);
+  assert.ok(!p.due(LIVE_MS - 1)); assert.ok(p.due(LIVE_MS));
+  p.sent(8, 1000);
+  assert.ok(!p.due(1000 + UNSEEN_MS - 1)); assert.ok(p.due(1000 + UNSEEN_MS));
+  const m = pieces(8, 'abc', undefined, 'live')[0]!;
+  assert.deepEqual(macMsg(m), m);
+  assert.deepEqual(phoneMsg({ t: 'seen', id: 8 }), { t: 'seen', id: 8 }); assert.equal(phoneMsg({ t: 'seen' }), null);
 });
 
 test('a finger on the picture is a place on the Mac\'s window from 0 to 1, held inside it', () => {

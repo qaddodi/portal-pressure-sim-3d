@@ -74,8 +74,8 @@ test('the page has the page\'s head (description, share card, a theme colour per
   assert.ok(!/[\w.-]+@[\w-]+\.[a-z]{2,}/i.test(html), 'no email address in the page');
 });
 
-test('the laser is a spotlight: R is min(W, H) x 0.09 between 50 and 100 px, a press of 500 ms on a touch screen, a 62% veil; L carries it out', () => {
-  assert.equal(radius(390, 844), 50); assert.equal(radius(1440, 900), 81); assert.equal(radius(3000, 2000), 100);
+test('the laser is a spotlight: R is min(W, H) x 0.15, at least 50 px, a press of 500 ms on a touch screen, a 62% veil; L carries it out', () => {
+  assert.equal(radius(300, 600), 50); assert.equal(radius(1440, 900), 135); assert.equal(radius(1920, 1080), 162, 'it grows with the screen');
   assert.equal(HOLD_MS, 380); assert.equal(VEIL, 0.62);   // (the gesture table's hold, surface/gesture.ts)
   assert.match(src('src/ui/deck/useDeckInput.ts'), /case 'laser': laser\.toggle\(\)/);
   const laser = src('src/ui/deck/laser.ts');

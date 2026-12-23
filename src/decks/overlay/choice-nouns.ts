@@ -75,4 +75,9 @@ export const CHOICE_NOUNS: Readonly<Record<string, string>> = {
   'where-resistance/a6': 'Color',
   'where-resistance/doppler': 'Case',
   'where-resistance/causes': 'Cause',
+  'spleen/inflow': 'Splenic artery',
+  'spleen/platelets': 'TIPS',
+  'spleen/change': 'Treatment',
+  'spleen/indications': 'Spleen',
+  'spleen/graft': 'Splenic artery',
 };

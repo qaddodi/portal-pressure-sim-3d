@@ -1925,6 +1925,11 @@ export const UI = {
      "head": "Gastric varices"
     },
     {
+     "id": "spleen",
+     "short": "The spleen in portal hypertension",
+     "head": "The spleen"
+    },
+    {
      "id": "recompensation",
      "short": "Decompensation and recovery",
      "head": "Recompensation"
@@ -2106,6 +2111,15 @@ export const UI = {
    "topic": "complications",
    "level": "advanced",
    "minutes": 12
+  },
+  {
+   "id": "spleen",
+   "title": "The spleen: stiffness, embolization and splenectomy",
+   "short": "The spleen in portal hypertension",
+   "summary": "How portal hypertension enlarges and stiffens the spleen, what spleen stiffness shows, and what embolization and splenectomy do to pressure, platelets, thrombosis and infection.",
+   "topic": "more",
+   "level": "advanced",
+   "minutes": 18
   },
   {
    "id": "budd-chiari",

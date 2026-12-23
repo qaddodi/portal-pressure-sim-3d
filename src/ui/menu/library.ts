@@ -27,7 +27,7 @@ export const SECTIONS: readonly { topic: string; label: string; ids: readonly st
   { topic: 'works', label: 'How it works', ids: ['two-inflows', 'circuit', 'hyperdynamic', 'lobule', 'day'] },
   { topic: 'measuring', label: 'Measuring', ids: ['doppler', 'endoscopy'] },
   { topic: 'vascular', label: 'Vascular liver disease', ids: ['prehepatic', 'meso-rex', 'ncph', 'budd-chiari', 'outflow'] },
-  { topic: 'treatment', label: 'Treatment', ids: ['treatment', 'gastric-varices', 'albumin', 'kidney', 'tips-doppler'] },
+  { topic: 'treatment', label: 'Treatment', ids: ['treatment', 'gastric-varices', 'spleen', 'albumin', 'kidney', 'tips-doppler'] },
   { topic: 'special', label: 'Special patients', ids: ['cause-treated', 'tipping', 'masld', 'pregnancy'] },
   {
     topic: 'cases', label: 'Cases and trials',

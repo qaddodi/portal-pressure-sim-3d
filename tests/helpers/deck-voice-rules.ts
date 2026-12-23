@@ -44,5 +44,5 @@ export const VOICE: readonly VoiceRule[] = [
   { id: 'voice-lay', why: 'A lay word for a clinical one (docs/HUMANIZED-DESIGN.md section 4): the abdomen, a paracentesis',
     re: /\bbelly\b|\b(?:first|every|each|next|last|after the|of the|large-volume) tap\b/i },
   { id: 'voice-us-spelling', why: 'British spelling: the learners are US physicians, and the words are fixed in the talk, never by a print-only replacement',
-    re: new RegExp(`\\b(?:${BRITISH})\\w*`, 'i') },
+    re: new RegExp(`\\b(?!haemophilus)(?:${BRITISH})\\w*`, 'i') },
 ];

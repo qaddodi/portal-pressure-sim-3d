@@ -127,6 +127,7 @@ test('a script of your own prints as a textbook too: no "Tap X:", no dragging, n
   assert.equal(textbook('Tap Pressure drop: the sinusoids light up. The HVPG is 14 mmHg.'), 'The sinusoids light up. The HVPG is 14 mmHg.');
   assert.equal(textbook('Drag the slider to watch it. Ask the room what they expect. Varices form.'), 'Varices form.');
   assert.equal(textbook('Collaterals follow (the “Collaterals and varices” talk).'), 'Collaterals follow (“Collaterals and varices”).');
+  assert.equal(textbook('Haemophilus influenzae is one cause. Haemodynamic changes follow.'), 'Haemophilus influenzae is one cause. Hemodynamic changes follow.');
   // (a sentence with a number is never dropped whole: it is a fact, and waits for its own wording)
   assert.equal(textbook('Drag it to 12 mmHg.'), 'Drag it to 12 mmHg.');
   // (a sentence that names the Next key is the speaker's, as the notes always left it out)

@@ -533,5 +533,22 @@
 "bleed-72h/rebleed": ["vomiting blood again at sixty hours","early treatment failure despite octreotide and bands","recurrent hemorrhage on the ward overnight","sudden tachycardia after initial control"],
 "bleed-72h/salvage": ["uncontrolled rebleed, emergency shunt options","esophageal stent as bridge until TIPS","salvage versus rescue TIPS meaning","what to do now after banding failed"],
 "bleed-72h/week": ["when to stop octreotide and ceftriaxone after TIPS","discharge plan after variceal bleed","iron for anemia on going home","duration of antibiotics after GI bleeding in cirrhosis"],
-"bleed-72h/summary": ["hour by hour variceal bleed timeline","recap from arrival to day seven","why hemoglobin lags behind vitals","what banding and shunt each accomplish"]
+"bleed-72h/summary": ["hour by hour variceal bleed timeline","recap from arrival to day seven","why hemoglobin lags behind vitals","what banding and shunt each accomplish"],
+"spleen/flow": ["big spleen and low platelets in cirrhosis","how much blood does the spleen send to the portal vein","why is splenic pressure high in portal hypertension","thrombocytopenia with splenomegaly and liver cancer"],
+"spleen/enlargement": ["cause of splenomegaly in cirrhosis","is the big spleen only congestion","does spleen size predict HVPG","splenic hyperplasia and fibrosis in portal hypertension"],
+"spleen/inflow": ["splenic artery balloon occlusion and portal pressure","how much of portal flow comes from the spleen","why does mesenteric flow rise when splenic flow falls","will reducing splenic inflow lower portal pressure"],
+"spleen/platelets": ["do platelets recover after TIPS","why are platelets low in cirrhosis","thrombopoietin and the liver","can I follow portal pressure with the platelet count"],
+"spleen/stiffness": ["spleen elastography cutoff for CSPH","spleen stiffness 100 Hz probe reading","SSM rule in value","what does a spleen stiffness of 46 mean"],
+"spleen/change": ["does spleen stiffness drop on carvedilol","spleen stiffness after TIPS","monitoring beta blocker response without HVPG","what makes spleen elastography unreliable"],
+"spleen/procedure": ["platelets before liver biopsy or ablation","avatrombopag dose and timing","lusutrombopag before a procedure","transfuse platelets under 50 before procedure?"],
+"spleen/pse": ["partial splenic embolization effect on HVPG","PSE for hypersplenism holding chemotherapy","does splenic embolization lower portal pressure","embolize the spleen to raise platelets"],
+"spleen/pse-month": ["platelet count after splenic embolization","how much spleen to embolize","how long does the platelet rise last after PSE","spleen shrinks after embolization"],
+"spleen/pse-outcomes": ["complications of partial splenic embolization","splenic abscess after embolization","does PSE reduce variceal rebleeding","postembolization syndrome pain and fever"],
+"spleen/splenectomy": ["splenectomy effect on portal pressure in cirrhosis","splenectomy versus splenic embolization","platelets after splenectomy","does removing the spleen lower HVPG"],
+"spleen/splenectomy-pvt": ["portal vein thrombosis after splenectomy","anticoagulation after splenectomy in cirrhosis","clot in the splenic vein stump","why does PVT form when the spleen is removed"],
+"spleen/infection": ["vaccines before splenectomy","overwhelming post-splenectomy infection","fever in an asplenic patient","pneumococcal meningococcal Hib vaccine schedule asplenia"],
+"spleen/indications": ["sinistral portal hypertension treatment","isolated gastric varices from splenic vein thrombosis","when is splenectomy indicated for varices","left-sided portal hypertension after pancreatitis"],
+"spleen/graft": ["splenic artery steal after liver transplant","small-for-size syndrome portal hyperperfusion","hepatic arterial buffer response","splenic artery embolization after transplant"],
+"spleen/artery": ["splenic artery aneurysm in pregnancy","when to treat a splenic artery aneurysm","aneurysm found in a liver transplant candidate","size threshold for splenic aneurysm repair"],
+"spleen/summary": ["embolization versus splenectomy comparison","recap of spleen treatments in portal hypertension","what each spleen procedure does to platelets and pressure","does a low platelet count need treatment"]
 }

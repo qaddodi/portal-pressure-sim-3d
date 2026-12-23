@@ -44,4 +44,5 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "first-tap": 8,
   "history": 12,
   "bleed-72h": 10,
+  "spleen": 17,
 };

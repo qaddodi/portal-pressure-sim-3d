@@ -80,7 +80,7 @@ test('no build or reading-process word and one spelling in any talk as printed (
   const bad: string[] = [];
   for (const id of deckOrder()) {
     const text = handoutHTML((await loadBuiltin(id))!, []).replace(/<[^>]+>/g, ' ');
-    for (const re of [/abstract read/, /titles were read/, /\bchecked on \d+ \w+ \d{4}/, /\bcaesarean/i, /\boestro|\baetiolog|\bhaemo/i, /\bthose notes\b/]) {
+    for (const re of [/abstract read/, /titles were read/, /\bchecked on \d+ \w+ \d{4}/, /\bcaesarean/i, /\boestro|\baetiolog|\bhaemo(?!philus)/i, /\bthose notes\b/]) {
       const m = re.exec(text);
       if (m) bad.push(`${id}: ${m[0]}`);
     }

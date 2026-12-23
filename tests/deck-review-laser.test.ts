@@ -57,8 +57,8 @@ test('no decided key is dropped where it is carried out: every act but "swallow"
 // (the hold and its slop are the gesture table's since 2 Dec, surface/gesture.ts: one press and hold for the figure, a reading's link, Play and the laser; it was 500 ms within 10 px)
 test('the spotlight: the table\'s hold within its slop, 62% veil, the window R = min(W, H) x 0.09 in 50 to 100 px, whole from 1.55 R', () => {
   assert.deepEqual([HOLD_MS, HOLD_SLOP, VEIL, EAT_MS], [380, 8, 0.62, 600]);
-  assert.equal(radius(390, 844), 50); assert.equal(radius(1440, 900), 81); assert.equal(radius(3000, 2000), 100);
-  assert.equal(halfOf(100), 155); assert.equal(halfOf(81), 126);
+  assert.equal(radius(300, 600), 50); assert.equal(radius(1440, 900), 135); assert.equal(radius(1920, 1080), 162, 'it grows with the screen');
+  assert.equal(halfOf(100), 155); assert.equal(halfOf(135), 209);
   const css = src('src/ui/deck/laser.css');
   assert.match(css, /--stage-bg/); assert.match(css, /62%/); assert.match(css, /var\(--d-flip\) linear/, 'it fades over D_FLIP, linearly');
   assert.match(css, /calc\(var\(--r\) \* \.8\)/); assert.match(css, /calc\(var\(--r\) \* \.75\)/, '0.8 R + 0.75 R = 1.55 R');

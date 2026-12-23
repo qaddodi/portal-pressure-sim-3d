@@ -251,7 +251,7 @@ function pseudoFlow(c: Ctx, el: Element, which: '::before' | '::after', cs: CSSS
 }
 
 /** Children in the browser's paint order (capture-model.ts stackRank): a positioned child with a z-index is drawn by it. */
-const inOrder = (kids: HTMLCollection): Element[] => paintOrder(Array.from(kids), (k) => { const cs = readStyle(k); return stackRank(cs.position, cs.zIndex); });
+export const inOrder = (kids: HTMLCollection): Element[] => paintOrder(Array.from(kids), (k) => { const cs = readStyle(k); return stackRank(cs.position, cs.zIndex); });
 
 /** An element and its subtree; a figure label that carries what the printed notes need (scene/labels/LabelLayer.tsx notesTags: the point it names, its reading whole) passes it to every
  *  text read under it, `lab` (page CSS px), so figures/svg.ts draws each leader to that point and prints the reading once rounded. */

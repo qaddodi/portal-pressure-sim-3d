@@ -8,6 +8,11 @@ import type { Sex } from '../case-sex.ts';
 export const CASE_SEX: Readonly<Record<string, Sex>> = {
   // (a talk whose case opens with no vignette: its first slide carries the case's sex, from its title, "A 57-year-old man vomiting blood")
   'bleed-72h/door': 'man',
+  'spleen/flow': 'woman',
+  'spleen/stiffness': 'woman',
+  'spleen/procedure': 'woman',
+  'spleen/pse': 'woman',
+  'spleen/artery': 'woman',
   'hvpg/route': 'man',
   'hvpg/presin': 'woman',
   'hvpg/ppg': 'man',
