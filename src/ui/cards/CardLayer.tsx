@@ -458,8 +458,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
     publishReaderVar('--note-dx', `${Math.round(note.cx - vp.w / 2)}px`);
     publishReaderVar('--note-lift', `calc(${note.foot}px - var(--bot-occ, 0px))`);
     publishReaderVar('--note-w', `${note.w}px`);
-  }, [note.foot, note.cx, note.w, vp.w]);
-  useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-lift', '--note-w'] as const) publishReaderVar(k, null); }, []);
+    publishReaderVar('--note-dy', `${Math.round(note.cy - vp.h / 2)}px`);
+  }, [note.foot, note.cx, note.cy, note.w, vp.w, vp.h]);
+  useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-dy', '--note-lift', '--note-w'] as const) publishReaderVar(k, null); }, []);
 
   // a swipe on the last slide's card bumps it once and a second one ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)
