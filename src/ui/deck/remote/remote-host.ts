@@ -18,7 +18,7 @@ import { NOTE_WORDS } from '../notes-model.ts';
 import { newCode, codeOf, remoteUrl, seal, helloFrom, createSeat, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
 import { createReadout } from './remote-read.ts';
-import { createLivePicture, createPace } from './remote-live.ts';
+import { createLivePicture, createPace, type LivePicture } from './remote-live.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
 import { remoteAddress, remoteHeard, remoteLinked } from './remote-store.ts';
 
@@ -49,8 +49,8 @@ export function hostRemote(): void {
   sheet.setAttribute('aria-hidden', 'true');
   document.body.append(sheet);
   const ink = createInk(sheet, () => ({ width: window.innerWidth, height: window.innerHeight }));
-  const readout = createReadout(), pace = createPace(), livePicture = createLivePicture();
-  let offLive: (() => void) | null = null, filming = false;
+  const readout = createReadout(), pace = createPace();
+  let livePicture: LivePicture | null = null, offLive: (() => void) | null = null, filming = false;
   let changed = 0, shot = 0, moved = 0, again = false, busy = false, picture = 0, listed = '';
 
   const send = (m: MacMsg): void => { if (open) line?.send(m); };
@@ -102,7 +102,7 @@ export function hostRemote(): void {
   /** After each frame the big screen draws for itself: while it moves, a small copy of it for the phone. */
   function film(): void {
     const now = clock.now();
-    if (!clock.figureFrame || clock.moving === 0 || filming || busy || pointed || !talk || !pace.due(now) || useUi.getState().black) return;
+    if (!livePicture || !clock.figureFrame || clock.moving === 0 || filming || busy || pointed || !talk || !pace.due(now) || useUi.getState().black) return;
     const id = ++picture, stood = at;
     filming = true;
     pace.sent(id, now);
@@ -195,7 +195,7 @@ export function hostRemote(): void {
     else if (m.t === 'black') { lift(); ui.setBlack(); }
   }
 
-  function gone(): void { offLive?.(); offLive = null; ink.clear(); line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
+  function gone(): void { offLive?.(); offLive = livePicture = null; ink.clear(); line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
 
   /** A call: nothing is done for it until its hello proves it holds the code. */
   function arrives(l: Line): Heard {
@@ -208,7 +208,9 @@ export function hostRemote(): void {
       if (line !== l) line?.close();
       line = l; who = h.who; open = true; listed = ''; lifted = -1; heard = clock.now();
       l.send({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who, fp: l.local() }) });
+      if (line !== l) return;   // (it left while the hello was being sealed)
       pace.reset();
+      livePicture ??= createLivePicture();
       offLive ??= clock.on('tags', film, 1e6, { name: 'remote-live' });
       shown(); pictureEncoder.warm(); tell();
     };
