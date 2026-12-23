@@ -14,3 +14,5 @@ and a rewritten talk not on the preview lost the end of a section. On the same p
 **Blank paper:** Same gradient was laid again and is one page shorter (6). Landmark trials now has 22 blank patches on its real Letter pages against a limit of 21: that one is from this change,
 two layout searches found nothing tighter, and no limit was raised. Measured again on the code before this change, The first 72 hours, Gastric varices and Two lesions were already over
 their limit on size; their records were out of date and now say so. The check that holds these limits is set aside to 4 Jan (`tests/quarantine.json`).
+**Last pages (node model):** Same gradient now meets the half-page goal. Landmark trials (46% to 26%), Two lesions (28% to 12%) and The first 72 hours (32% to 16%) end on a shorter last page,
+because the pages before it hold more.
