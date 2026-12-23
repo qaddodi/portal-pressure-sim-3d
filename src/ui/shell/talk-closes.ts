@@ -22,8 +22,8 @@ const inSlot = (id: Exclude<Sheet, null>): Closer => ({
   open: () => useShell.getState().sheet === id,
   close: () => { if (useShell.getState().sheet === id) useShell.getState().close(); },
 });
-/** A small dialog of the shell (Reset everything?, About, Privacy). */
-const shellDialog = (id: 'reset' | 'about' | 'privacy'): Closer => ({
+/** A small dialog of the shell (Reset everything?, About, Privacy, the study comparison). */
+const shellDialog = (id: 'reset' | 'about' | 'privacy' | 'studies'): Closer => ({
   open: () => useShell.getState().dialog === id,
   close: () => { if (useShell.getState().dialog === id) useShell.getState().closeDialog(true); },
 });
@@ -58,7 +58,7 @@ export const TALK_CLOSES: Record<SurfaceId, Closer> = {
   'tips-views': PANEL_STATE.tests,
   tests: PANEL_STATE.tests, treat: PANEL_STATE.treat, compare: comparing, why: PANEL_STATE.why, timeline: PANEL_STATE.timeline, action: PANEL_STATE.action,
   stop: caseStop,
-  search: inSlot('search'), guide: inSlot('guide'), reset: shellDialog('reset'), about: shellDialog('about'), privacy: shellDialog('privacy'),
+  search: inSlot('search'), guide: inSlot('guide'), reset: shellDialog('reset'), about: shellDialog('about'), privacy: shellDialog('privacy'), studies: shellDialog('studies'),
   'deck-dialog': deckDialog, 'case-guard': caseGuard,
 };
 
@@ -69,7 +69,7 @@ export const OTHER_CLOSES: Record<'figure-menu', Closer> = {
 
 /** Every closer, in the order they go: dialogs and menus first, then the panels, then the case. */
 const ORDER: readonly Closer[] = [
-  ...(['case-guard', 'deck-dialog', 'reset', 'about', 'privacy', 'search', 'guide'] as const).map((k) => TALK_CLOSES[k]),
+  ...(['case-guard', 'deck-dialog', 'reset', 'about', 'privacy', 'studies', 'search', 'guide'] as const).map((k) => TALK_CLOSES[k]),
   OTHER_CLOSES['figure-menu'],
   ...(Object.keys(TALK_CLOSES) as SurfaceId[]).map((k) => TALK_CLOSES[k]),
 ];

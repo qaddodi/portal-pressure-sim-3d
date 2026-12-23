@@ -198,7 +198,7 @@ const ABOUT_DATA: Page = {
       ]
      }
     ]
-   },
+   }, { "t": "studies-row" },
    {
     "t": "h3",
     "k": [

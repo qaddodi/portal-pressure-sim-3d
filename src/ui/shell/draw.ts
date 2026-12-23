@@ -4,9 +4,9 @@ import type { Node } from './about.ts';
 
 const ATTR: Record<string, string> = { class: 'className' };
 
-/** The nodes the app draws itself: the clear button ({t: 'clear-row'}) and the line that says whether anything is stored ({t: 'stored-line'}, read when the page opens). */
-export type OwnNode = 'clear-row' | 'stored-line';
-const OWN: ReadonlySet<string> = new Set<OwnNode>(['clear-row', 'stored-line']);
+/** The nodes the app draws itself: the clear button ({t: 'clear-row'}), the line that says whether anything is stored ({t: 'stored-line'}) and About's way to the study comparison. */
+export type OwnNode = 'clear-row' | 'stored-line' | 'studies-row';
+const OWN: ReadonlySet<string> = new Set<OwnNode>(['clear-row', 'stored-line', 'studies-row']);
 
 /** `own` draws the nodes the app owns. */
 export function draw(n: Node | string, key: number | string = 0, own?: (t: OwnNode) => ReactNode): ReactNode {

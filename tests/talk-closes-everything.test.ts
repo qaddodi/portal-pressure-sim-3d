@@ -36,6 +36,7 @@ const OPEN: Record<Id, () => void> = {
   action: () => useSelection.setState({ sel: { type: 'organ', id: 'liver' } }),
   stop: () => useCase.setState({ phase: 'stop' }),
   reset: () => useShell.setState({ dialog: 'reset' }), about: () => useShell.setState({ dialog: 'about' }), privacy: () => useShell.setState({ dialog: 'privacy' }),
+  studies: () => useShell.setState({ dialog: 'studies' }),
   'deck-dialog': () => useDialogs.setState({ dialog: { kind: 'confirm', title: 'Delete?', body: '', yes: 'Delete', danger: true, done: (v: boolean) => { answers.push(v); closeDialog(); } } }),
   'case-guard': () => useGuard.setState({ ask: { kind: 'patient', words: { title: '', body: '' }, done: (leave: boolean) => { answers.push(leave); useGuard.setState({ ask: null }); } } as never }),
   'figure-menu': () => useContextMenu.setState({ at: { x: 10, y: 10, touch: false }, target: null }),

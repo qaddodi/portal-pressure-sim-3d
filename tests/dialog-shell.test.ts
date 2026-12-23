@@ -22,6 +22,7 @@ const OWNER: Record<DialogId, [string, DialogSize]> = {
   guide: ['src/ui/shell/HelpSheets.tsx', 'l'],
   about: ['src/ui/shell/Pages.tsx', 'l'],
   privacy: ['src/ui/shell/Pages.tsx', 'l'],
+  studies: ['src/ui/shell/Pages.tsx', 'l'],
   reset: ['src/ui/shell/Sheets.tsx', 's'],
   'deck-dialog': ['src/ui/deck/DeckDialogs.tsx', 's'],
   'case-guard': ['src/ui/case/CaseGuard.tsx', 's'],

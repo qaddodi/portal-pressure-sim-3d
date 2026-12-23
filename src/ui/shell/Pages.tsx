@@ -1,9 +1,9 @@
-// About the model, References and Privacy: its own dialog (util.js openModal: .modal > header + .body, on the stylesheet), its pages copied by the retired copy script
+// About the model, References, Privacy and the study comparison (validation/): dialogs of util.js openModal's markup, pages copied by the retired script
 // from openAbout() and openPrivacy() and drawn here node for node. References is About scrolled to its list (openAbout('refs')). Where the dialog stands, how it comes and goes
 // and how it closes are the dialog shell's (surface/Dialog.tsx; `.modal-back` is not used); its leave is leaveMs('dialog') on the motion scale (surface/motion.ts).
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { ABOUT, PRIVACY, type Page } from './about.ts';
-import { draw } from './draw.ts';
+import { draw, type OwnNode } from './draw.ts';
 import { useShell } from './store.ts';
 import { registerFeature } from './features.ts';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
@@ -12,6 +12,8 @@ import { resetUrl } from './reset.ts';
 import { thisAboutLine } from '../../boot/release.ts';
 import { Dialog, DialogPage, useDialogPresence } from '../surface/Dialog.tsx';
 import { Button } from '../surface/Button.tsx';
+import { LazyBoundary } from './LazyBoundary.tsx';
+import { lazyRetry } from '../../boot/lazy-retry.ts';
 
 /** A wide page (openModal's `wide`) is wider than the shell's page width. */
 const WIDE = { width: 'min(960px, 100%)' } as const;
@@ -40,6 +42,21 @@ function StoredLine() {
   return <p className="sub">{some ? 'Your settings and choices are stored on this device. Clear them here:' : 'Nothing is stored on this device yet.'}</p>;
 }
 
+const Studies = lazyRetry(() => import('../validation/Studies.tsx').then((m) => ({ default: m.Studies })));
+const STUDIES_TITLE = 'Model against published studies';
+const openStudies = () => useShell.getState().showDialog('studies', null);
+function StudiesRow() {
+  return <div className="btn-row"><Button kind="secondary" onClick={openStudies}>Compare the model with published studies</Button></div>;
+}
+
+function StudiesDialog({ open }: { open: boolean }) {
+  const present = useDialogPresence(open);
+  return present ? <DialogPage open={open} title={STUDIES_TITLE} onClose={close}><LazyBoundary><Studies /></LazyBoundary></DialogPage> : null;
+}
+
+/** The parts of a page the app draws itself (draw.ts OwnNode). */
+const OWN: Record<OwnNode, () => ReactNode> = { 'clear-row': () => <ClearRow />, 'stored-line': () => <StoredLine />, 'studies-row': () => <StudiesRow /> };
+
 const pageOf = (d: 'about' | 'privacy'): Page => (d === 'about' ? ABOUT : PRIVACY);
 export const openAbout = (section: 'refs' | null = null) => useShell.getState().showDialog('about', section);
 registerFeature('guide-about', () => openAbout());
@@ -52,7 +69,7 @@ function PageOf({ which, open, section }: { which: 'about' | 'privacy'; open: bo
   const page = pageOf(which);
   const sub = which === 'about' ? thisAboutLine() : page.sub ?? null;
   return present ? (
-    <DialogPage open={open} title={page.title} sub={sub} section={open ? section : null} onClose={close}>{draw(page.body, 0, (t) => (t === 'clear-row' ? <ClearRow /> : <StoredLine />))}</DialogPage>
+    <DialogPage open={open} title={page.title} sub={sub} section={open ? section : null} onClose={close}>{draw(page.body, 0, (t) => OWN[t]())}</DialogPage>
   ) : null;
 }
 
@@ -68,6 +85,9 @@ export function PageDialog() {
       </Dialog>
       <Dialog id="privacy" size="l" open={dialog === 'privacy'} label={PRIVACY.title} onCancel={close} className="modal" style={PRIVACY.wide ? WIDE : undefined}>
         <PageOf which="privacy" open={dialog === 'privacy'} section={null} />
+      </Dialog>
+      <Dialog id="studies" size="l" open={dialog === 'studies'} label={STUDIES_TITLE} onCancel={close} className="modal" style={WIDE}>
+        <StudiesDialog open={dialog === 'studies'} />
       </Dialog>
     </>
   );

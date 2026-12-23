@@ -52,7 +52,7 @@ interface ShellState {
   /** which panels of the shell are open (Compare, Why), each on its own */
   panels: Record<ShellPanelId, boolean>;
   /** a small dialog over everything (Reset everything?) */
-  dialog: 'reset' | 'about' | 'privacy' | null;
+  dialog: 'reset' | 'about' | 'privacy' | 'studies' | null;
   /** the About page's section to scroll to (References) */
   aboutSection: 'refs' | null;
   menuTab: MenuTab;

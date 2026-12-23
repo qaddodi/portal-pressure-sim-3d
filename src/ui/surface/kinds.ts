@@ -29,7 +29,7 @@ export const SURFACES = {
   compare: { kind: 'panel', column: 'right' }, why: { kind: 'panel', column: 'right' },
   timeline: { kind: 'panel', column: 'full' }, action: { kind: 'panel', column: 'left', still: true }, stop: { kind: 'panel', column: 'left' },
   // dialogs
-  search: { kind: 'dialog' }, guide: { kind: 'dialog' }, reset: { kind: 'dialog' }, about: { kind: 'dialog' }, privacy: { kind: 'dialog' },
+  search: { kind: 'dialog' }, guide: { kind: 'dialog' }, reset: { kind: 'dialog' }, about: { kind: 'dialog' }, privacy: { kind: 'dialog' }, studies: { kind: 'dialog' },
   'deck-dialog': { kind: 'dialog' }, 'case-guard': { kind: 'dialog' },
 } as const satisfies Record<string, SurfaceDef>;
 

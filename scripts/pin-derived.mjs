@@ -34,6 +34,8 @@ export const DERIVED = [
   { id: 'histories', label: 'the five histories played on this engine', command: ['scripts/gen-histories.mjs'], writes: ['src/ui/histories/baked/*.generated.ts', 'src/ui/histories/index.generated.ts'], seconds: 150 },
   { id: 'tutorial', label: "the tutorial's numbers and both PDFs (PDFs need python3 with weasyprint)", command: ['scripts/tutorial/build.mjs'], writes: ['tutorial/data.json', 'tutorial/build.json', 'public/guides/*.pdf'],
     stamp: { file: 'tutorial/data.json', key: 'engine' }, seconds: 90 },
+  { id: 'validation', label: "the engine's validation ledger as the About page's study comparison shows it", command: ['scripts/gen-validation.mjs'],
+    writes: ['src/ui/validation/ledger.json'], seconds: 3 },
 ];
 
 /**
