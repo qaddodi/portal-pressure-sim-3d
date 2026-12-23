@@ -21,7 +21,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
   ],
   [
    "A surveillance ultrasound in Child–Pugh A cirrhosis finds new thrombus occluding {fact:share.gt-50-pct} of the main portal vein. Anticoagulate?",
-   "Yes, once tumor invasion is excluded (Baveno VIII 9.19). Variceal prophylaxis proceeds alongside and must not delay it."
+   "Baveno VIII advises considering it, once tumor invasion is excluded (9.19). Variceal prophylaxis proceeds alongside and must not delay it."
   ],
   [
    "How long is anticoagulation continued after recent PVT without cirrhosis?",
@@ -275,7 +275,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
      + "Baveno VIII 8.11, 9.16 to 9.20, 9.23, 9.24.",
    "ask": [
     "Which PVT in cirrhosis is anticoagulated?",
-    "Any PVT in a transplant candidate; otherwise recent PVT that is complete or occludes {fact:share.gt-50-pct} of the main portal vein, symptomatic PVT, or non-tumoral PVT with HCC."
+    "Any PVT in a transplant candidate. In other patients it is considered for recent PVT that is complete or occludes {fact:share.gt-50-pct} of the main "
+      + "portal vein, symptomatic PVT, or non-tumoral PVT with HCC."
    ]
   },
   {

@@ -35,7 +35,8 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "Why can no pressure on the card replace a renal assessment before a TIPS for ascites?",
-   "The MAP and the APP are pressures; neither measures filtration. Baveno VIII 6.9 asks for renal function to be assessed and chronic kidney disease staged by eGFR for risk stratification."
+   "The MAP and the APP are pressures; neither measures filtration. Baveno VIII 6.9 recommends that renal function be assessed and chronic kidney disease "
+     + "staged by eGFR for risk stratification."
   ]
  ],
  "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",

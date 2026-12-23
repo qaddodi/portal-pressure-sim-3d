@@ -4,14 +4,14 @@ import type { LearnerFields } from '../learner.ts';
 export const ENCEPHALOPATHY: Readonly<Record<string, LearnerFields>> = {
   firstpass: {
     title: 'First-pass clearance of portal blood',
-    line: 'In a healthy person, first-pass hepatic clearance removes what the intestine absorbs, and no portal blood bypasses the liver.',
-    notes: 'Intestinal bacteria and protein catabolism produce ammonia, which reaches the liver in portal blood. Periportal hepatocytes convert it to urea, and '
-      + 'perivenous hepatocytes convert the remainder to glutamine. Blood that bypasses the liver escapes both steps, and its ammonia reaches the brain. The neurons '
-      + 'cannot remove ammonia themselves, and the astrocytes convert it to glutamine. '
-      + '¶ In the figure, orange is splanchnic venous blood that has not passed through the liver, and teal is blood that has passed through the sinusoids. A '
-      + 'collateral, shunt or stent stays orange. The color shows the path of the blood and does not show an ammonia level. '
-      + '¶ The encephalopathy risk index is calculated from the fraction of the blood that bypasses the liver, scaled by the severity of cirrhosis. It runs from 0 '
-      + 'to 1 and is labeled Low, Moderate or High. It has no clinical validation and is not a calibrated probability of HE. Source: Ott 2024.',
+    line: 'In a healthy person, the liver removes most of the ammonia in portal blood on the first pass, and no portal blood bypasses the liver.',
+    notes: 'Enterocytes and intestinal bacteria produce ammonia, which reaches the liver in portal blood. Periportal hepatocytes convert it to urea, and '
+      + 'perivenous hepatocytes convert the remainder to glutamine. Blood that bypasses the liver escapes both steps, and its ammonia reaches the brain. The '
+      + 'neurons cannot remove ammonia themselves, and the astrocytes convert it to glutamine. ¶ In the figure, orange is splanchnic venous blood that has not '
+      + 'passed through the liver, and teal is blood that has passed through the sinusoids. A collateral, shunt or stent stays orange. The color shows the path '
+      + 'of the blood and does not show an ammonia level. ¶ The encephalopathy risk index is calculated from the fraction of the blood that bypasses the liver, '
+      + 'scaled by the severity of cirrhosis. It runs from 0 to 1 and is labeled Low, Moderate or High. It has no clinical validation and is not a calibrated '
+      + 'probability of HE. Source: Ott 2024.',
   },
   collat: {
     title: 'Collaterals and covert hepatic encephalopathy',

@@ -13,8 +13,8 @@ export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
   },
   'path-ladder': {
     title: 'Stages of cirrhosis',
-    line: 'An HVPG of {hvpg} is {fact:csph.hvpg|pill}, so he has compensated cirrhosis with CSPH. Ascites would move him to the third stage, and recompensation is the '
-      + 'way back.',
+    line: 'An HVPG of {hvpg} is {fact:csph.hvpg|pill}, so he has compensated cirrhosis with CSPH. With ascites he would enter the third stage, and with '
+      + 'recompensation he would return to a compensated state.',
     notes: 'Compensated cirrhosis means no decompensation now or before, and it has two stages, without and with CSPH. Varices, portosystemic collaterals or a liver '
       + 'stiffness measurement (LSM) {fact:lsm.ge-25-kpa} also place a patient in the second stage. The LSM cut-off applies only in viral or alcohol-related cACLD, '
       + 'or in MASLD-related cACLD with {fact:lsm.rulein.bmi}, and the stiffness pathway covers other cases. '
@@ -58,18 +58,18 @@ export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
   },
   recomp: {
     title: 'Criteria for recompensation',
-    line: 'He is off diuretics, with no ascites on imaging. Recompensation also needs the cause removed and no HE, all for {fact:interval.gt-6-months} in a row, and '
-      + 'Child–Pugh A5 or A6. He is at 60 days.',
-    notes: 'Recompensation means that the disease behaves as compensated cirrhosis again. Baveno VIII requires all of the following criteria. The cause is removed, '
-      + 'controlled or suppressed. No ascites is present on imaging off diuretics, and no clinical HE off lactulose, rifaximin or LOLA. These three criteria hold '
-      + 'for {fact:interval.gt-6-months} in a row. After a variceal bleed there is no recurrent variceal bleeding, and carvedilol or another NSBB may be continued. '
-      + 'The liver function has returned to Child–Pugh A5 or A6. '
-      + '¶ Diuretics control the ascites as a symptom, so ascites that clears on diuretics is not recompensation by itself. The same applies to HE prevented by '
-      + 'lactulose or rifaximin, and to bleeding prevented by a TIPS. Once the cause is controlled and the liver function recovers, the diuretics are considered for '
-      + 'withdrawal, and ascites that stays away off diuretics is the test. The decision therefore documents whether the cause has been controlled, which treatments '
-      + 'he still needs, how long complications have been absent and whether the liver function has recovered. '
-      + '¶ Recompensation is not a cure. The cirrhosis persists and still needs follow-up {fact:afp.every-6-months} with hepatocellular carcinoma (HCC) surveillance '
-      + 'and, while CSPH persists, the NSBB. Source: Baveno VIII 7.4, 7.6 to 7.8.',
+    line: 'He is off diuretics, with no ascites on imaging. Recompensation also needs the cause removed, no HE and, after a bleed, no rebleeding, all for '
+      + '{fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6. He is at 60 days.',
+    notes: 'Recompensation means that the disease behaves as compensated cirrhosis again. Baveno VIII requires all of the following criteria. The cause is '
+      + 'removed, controlled or suppressed. No ascites is present on imaging off diuretics, and no clinical HE off lactulose, rifaximin or LOLA. After a variceal '
+      + 'bleed there is no recurrent variceal bleeding, and carvedilol or another NSBB may be continued. All of these hold for the same '
+      + '{fact:interval.gt-6-months} in a row. The liver function has returned to Child–Pugh A5 or A6. ¶ Diuretics control the ascites as a symptom, so ascites '
+      + 'that clears on diuretics is not recompensation by itself. The same applies to HE prevented by lactulose or rifaximin, and to bleeding prevented by a '
+      + 'TIPS. Once the cause is controlled and the liver function recovers, the diuretics are considered for withdrawal, and recompensation is shown when the '
+      + 'ascites does not return without them. The decision therefore documents whether the cause has been controlled, which treatments he still needs, how long '
+      + 'complications have been absent and whether the liver function has recovered. ¶ Recompensation is not a cure. The cirrhosis persists and still needs '
+      + 'follow-up {fact:afp.every-6-months} with hepatocellular carcinoma (HCC) surveillance and, while CSPH persists, the NSBB. Source: Baveno VIII 7.4, 7.6 to '
+      + '7.8.',
   },
   'path-stopcarv': {
     title: 'Stopping carvedilol after recompensation',

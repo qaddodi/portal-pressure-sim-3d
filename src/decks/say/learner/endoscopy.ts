@@ -5,12 +5,12 @@ export const ENDOSCOPY: Readonly<Record<string, LearnerFields>> = {
   size: {
     title: 'Size grades of esophageal varices',
     line: 'A varix {fact:varix.small} is small, and a varix {fact:varix.large} is large. This one measures {varix}.',
-    notes: 'The size of a varix affects its risk of rupture. By Laplace’s law, the stress in the wall is proportional to the transmural pressure and to the radius, and '
-      + 'inversely proportional to the wall thickness. A large varix therefore has a higher wall stress than a small one at the same pressure. '
-      + '¶ Here a varix is graded by size alone, and AASLD 2024 also names a medium grade. AASLD 2024 classes large varices, and small varices with red wale marks '
-      + 'or in Child–Pugh C cirrhosis, as high risk and calls for primary prophylaxis. '
-      + '¶ The small varix in the figure is in a patient with clinically significant portal hypertension (CSPH). The large varix is in the decompensated patient '
-      + 'described first, and the same patient is used throughout. Source: AASLD 2024; Boregowda 2019.',
+    notes: 'The size of a varix affects its risk of rupture. By Laplace’s law, the stress in the wall is proportional to the transmural pressure and to the '
+      + 'radius, and inversely proportional to the wall thickness. A large varix therefore has a higher wall stress than a small one at the same pressure. ¶ Here '
+      + 'a varix is graded by size alone, and AASLD 2024 also names a medium grade. AASLD 2024 classes large varices, and small varices with red wale marks or in '
+      + 'Child–Pugh C cirrhosis, as high risk and recommends primary prophylaxis. ¶ The small varix in the figure is in a patient with clinically significant '
+      + 'portal hypertension (CSPH). The large varix is in the decompensated patient described first, and the same patient is used throughout. Source: AASLD '
+      + '2024; Boregowda 2019.',
   },
   red: {
     title: 'Red wale marks',
@@ -26,13 +26,12 @@ export const ENDOSCOPY: Readonly<Record<string, LearnerFields>> = {
       + 'elsewhere in the stomach.',
     notes: 'The classes differ in their blood supply. GOV1 are supplied mainly by the left gastric vein, as esophageal varices are, and they are managed like '
       + 'esophageal varices. GOV2 and IGV1 are the cardiofundal varices. They are supplied mainly by the short and posterior gastric veins, and they often drain '
-      + 'through a gastrorenal shunt into the left renal vein. Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same way, '
-      + 'judge the bleeding risk and choose the treatment. '
-      + '¶ A bleed from a cardiofundal varix is a high-risk event. It is stopped with cyanoacrylate or EUS-guided therapy and is followed as soon as possible by a '
-      + 'TIPS, with or without embolization. Before any bleed, a patient with gastric varices has CSPH and is given a nonselective beta-blocker (NSBB), carvedilol '
-      + 'preferred. '
-      + '¶ The endoscope in the figure stays in the esophagus, so the fundus is shown from outside. The “Gastric varices” talk follows one patient with a fundal '
-      + 'varix. Source: Baveno VIII 5.38, 5.39, 5.40, 5.41, 3.21; Giri 2026.',
+      + 'through a gastrorenal shunt into the left renal vein. Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same '
+      + 'way, judge the bleeding risk and choose the treatment. ¶ A bleed from a cardiofundal varix is a high-risk event. It is stopped with cyanoacrylate or '
+      + 'EUS-guided therapy and is followed as soon as possible by a TIPS, with or without embolization. Before any bleed, a patient with cirrhosis and gastric '
+      + 'varices has CSPH and is given a nonselective beta-blocker (NSBB), carvedilol preferred. ¶ The endoscope in the figure stays in the esophagus, so the '
+      + 'fundus is shown from outside. The “Gastric varices” talk follows one patient with a fundal varix. Source: Baveno VIII 5.38, 5.39, 5.40, 5.41, 3.21; Giri '
+      + '2026.',
   },
   phg: {
     title: 'Portal hypertensive gastropathy and GAVE',
@@ -50,7 +49,8 @@ export const ENDOSCOPY: Readonly<Record<string, LearnerFields>> = {
   },
   ulcer: {
     title: 'Bleeding from a post-banding ulcer',
-    line: 'Banding leaves ulcers. Bleeding from one is rare but serious. It is managed case by case, and a TIPS is the rescue.',
+    line: 'An ulcer forms where a band was placed. Bleeding from this ulcer is rare but serious. Its treatment is chosen for each patient, and a TIPS is used '
+      + 'when other treatment fails.',
     notes: 'The rubber band stops the blood flow in the part of the varix that it encloses. This tissue undergoes thrombosis and necrosis, and the band falls off about '
       + '3 to 7 days later. The ulcer that remains usually heals within 2 to 3 weeks. If the band falls off before the thrombus is mature, the vein beneath the '
       + 'ulcer can bleed. '
@@ -63,14 +63,13 @@ export const ENDOSCOPY: Readonly<Record<string, LearnerFields>> = {
     title: 'Ectopic varices',
     line: 'Ectopic varices are collaterals outside the esophagus and stomach, in the duodenum, in the rectum or around a stoma. Bleeding from one is treated at '
       + 'endoscopy or by an endovascular route, with a TIPS or transvenous obliteration.',
-    notes: 'Ectopic varices form where portal and systemic veins meet outside the gastroesophageal region. When the resistance to portal flow through the liver exceeds '
-      + 'the resistance of these collaterals, portal blood flows through them and they dilate. '
-      + '¶ Duodenal varices occur most often with extrahepatic portal vein obstruction. Rectal varices connect the superior rectal vein, which is portal, with the '
-      + 'middle and inferior rectal veins, which are systemic. They lie above the dentate line and collapse with pressure, unlike hemorrhoids, and portal '
-      + 'hypertension does not make hemorrhoids more common. Stomal varices give a purple ring around the stoma, as after colectomy for ulcerative colitis in '
-      + 'primary sclerosing cholangitis. '
-      + '¶ Baveno VIII advises either endovascular or endoscopic treatment, and the evidence consists of case series (level of evidence 4). The figure shows the '
-      + 'rectal veins carrying portal flow to the systemic veins. Source: Baveno VIII 5.42; PMC3170857; Kim 2026.',
+    notes: 'Ectopic varices form where portal and systemic veins meet outside the gastroesophageal region. When the resistance to portal flow through the liver '
+      + 'exceeds the resistance of these collaterals, portal blood flows through them and they dilate. ¶ Duodenal varices are strongly associated with '
+      + 'extrahepatic portal vein obstruction, but most patients who bleed from them have cirrhosis. Rectal varices connect the superior rectal vein, which is '
+      + 'portal, with the middle and inferior rectal veins, which are systemic. They lie above the dentate line and collapse with pressure, unlike hemorrhoids, '
+      + 'and portal hypertension does not make hemorrhoids more common. Stomal varices give a purple ring around the stoma, as after colectomy for ulcerative '
+      + 'colitis in primary sclerosing cholangitis. ¶ Baveno VIII advises either endovascular or endoscopic treatment, and the evidence consists of case series '
+      + '(level of evidence 4). The figure shows the rectal veins carrying portal flow to the systemic veins. Source: Baveno VIII 5.42; PMC3170857; Kim 2026.',
   },
   air: {
     title: 'Effect of insufflation on the varix',

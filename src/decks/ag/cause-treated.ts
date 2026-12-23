@@ -31,7 +31,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "Two years after hepatitis C cure, his LSM has fallen from {lsm@before} to {lsm@year2} and his platelets have risen to {plt@year2}. " +
     "He never decompensated. Has CSPH resolved, and what continues?",
    "Stiffness cannot say: Baveno VIII gives no non-invasive rule after cure in a patient who never decompensated (its cut-offs are for recompensated " +
-    "patients), so the HVPG off carvedilol decides. HCC surveillance {fact:surveillance.every-6-months} continues in anyone who had cirrhosis. Sources: " +
+    "patients), so CSPH is judged by the HVPG off carvedilol. HCC surveillance {fact:surveillance.every-6-months} continues in anyone who had cirrhosis. Sources: " +
     "Baveno VIII 7.19."
   ]
  ],
@@ -297,7 +297,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
     "they are no reason to keep the drug. The model shows him off carvedilol throughout. Sources: Baveno VIII 3.14b, 7.15 to 7.19.",
    "ask": [
     "His LSM is {lsm} and his SSM {ssm}. Can carvedilol be stopped?",
-    "Stiffness cannot decide it: he never decompensated, and Baveno VIII gives no non-invasive rule after cure in that case (its LSM and SSM cut-offs are " +
+    "Stiffness alone is not sufficient: he never decompensated, and Baveno VIII gives no non-invasive rule after cure in that case (its LSM and SSM cut-offs are " +
     "for recompensated patients). Measure the HVPG off carvedilol; {fact:hvpg.lt-10-mmhg} shows CSPH has resolved. Sources: Baveno VIII 7.19."
    ]
   },

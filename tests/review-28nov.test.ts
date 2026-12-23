@@ -130,9 +130,9 @@ test('a case card that types an ascitic protein agrees with the words of its own
 
 test('the owner\'s rulings of 28 Nov are in the words', async () => {
   const text = async (id: string) => JSON.stringify((await loadSource(id)).slides);
-  // 1: a recent trunk thrombus over half the lumen is anticoagulated
+  // 1: a recent trunk thrombus over half the lumen: "16. use baveno" (23 Dec), so anticoagulation is considered (9.19)
   const pre = await text('prehepatic');
-  assert.match(pre, /anticoagulate at once/);
+  assert.match(pre, /advises considering anticoagulation/);
   assert.ok(!/Untreated PVT is monitored, then treated/.test(pre));
   // 2: age alone does not exclude a TIPS; no "age <75" criterion row, no "past the age limit"
   assert.ok(!/past the age limit|Past the age limit/.test(await text('tips-candidacy')));

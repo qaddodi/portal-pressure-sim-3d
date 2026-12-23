@@ -947,10 +947,11 @@
    "trial | and at | 1 year",
    "trial | it was | 86%",
    "trial | 86% and | 73%",
-   "teaching | asks for | 72 hours",
+   "teaching | ' ' | 72 hours",
    "teaching | TIPS before | 72 hours",
    "trial | one between | 72 hours",
    "trial | hours and | 5 days",
+   "trial | 1 or | 2 weeks",
    "teaching | death at | 6 weeks",
    "teaching | the first | 24 hours",
    "teaching | failed in | 50%",
@@ -997,8 +998,8 @@
   ],
   "src/decks/say/learner/choose-treatment.ts": [
    "teaching | bilirubin of | 1.8 mg/dL",
-   "trial | ' ' | 53%",
-   "trial | patients against | 33%"
+   "trial | recanalization in | 53%",
+   "trial | 53% against | 33%"
   ],
   "src/decks/say/learner/circuit.ts": [
    "teaching | is about | 90 mmHg",
@@ -1099,7 +1100,6 @@
    "trial | stents and | 41%",
    "trial | year was | 71%",
    "trial | 71% and | 60%",
-   "case | the first | 72 hours",
    "trial | the first | 24 hours",
    "trial | in the | 72 hours",
    "teaching | line 'After | 4 months",
@@ -1187,10 +1187,9 @@
    "teaching | more than | 2 years",
    "teaching | hyperplasia in | 2.6%",
    "case | at exactly | 40 kPa",
-   "case | kPa or | 1 mg/dL",
    "case | bilirubin of | 0.8 mg/dL",
-   "teaching | ' ' | 25%",
-   "teaching | '25% to | 49%",
+   "teaching | stenosis in | 25%",
+   "teaching | 25% to | 49%",
    "case | of about | 5 mmHg"
   ],
   "src/decks/say/learner/next-bleed.ts": [
@@ -1269,12 +1268,12 @@
    "case | 15 and | 25 kPa",
    "case | under the | 40 kPa",
    "teaching | 15 and | 25 kPa",
-   "teaching | re-evaluation at | 12 months",
+   "case | re-evaluation at | 12 months",
    "teaching | Above about | 25 kPa"
   ],
   "src/decks/say/learner/ten-years.ts": [
    "teaching | 15 and | 25 kPa",
-   "model | probability at | ≥75%",
+   "model | 'probability at | ≥75%",
    "teaching | From about | 12 mmHg",
    "teaching | fall of | 10%",
    "teaching | HVPG of | 12 mmHg",
@@ -1349,7 +1348,7 @@
    "trial | TIPS and | 61%",
    "teaching | window of | 72 hours",
    "teaching | weak recommendation | 88%",
-   "teaching | '…. The | 2 weeks",
+   "teaching | …. The | 2 weeks",
    "teaching | and the | 1 week",
    "teaching | stent and | 24 hours",
    "case | ' 'pressure | 15%",

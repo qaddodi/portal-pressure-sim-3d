@@ -10,7 +10,7 @@ sheet 1 blank 4.6% fill 1.00
       div.plate-head y4.7 h26.6 w185.9 "First passFirst-pass clear"
         p.kick y0.0 h2.9 w185.9 "First pass"
         h2 y5.2 h7.5 w185.9 "First-pass clearance of po"
-        div.line-say y15.7 h10.9 w185.9 "In a healthy person, first"
+        div.line-say y15.7 h10.9 w185.9 "In a healthy person, the l"
       div.plate-body y34.4 h108.5 w185.9 fig 105.5x108.5 "PV 20PV 21PV 22Fig. 1 Show"
         figure.fig y0.0 h108.5 w105.5 "PV 20PV 21PV 22Fig. 1 Show"
         div.plate-text y108.5 h105.7 w74.9 "By the end you canExplain "

@@ -156,7 +156,8 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of treatment',
-    line: 'Anticoagulation comes first, and a stent treats a short stenosis. A TIPS or DIPS decompresses the liver when no vein can be recanalized, and transplant follows treatment failure.',
+    line: 'Anticoagulation is the first treatment, and a stent treats a short stenosis. A TIPS or DIPS decompresses the liver when no vein can be recanalized, '
+      + 'and transplant follows treatment failure.',
     notes: 'The portal pressure in BCS depends on the resistance to the outflow of blood from the liver. '
       + 'Anticoagulation prevents the thrombus from extending and lowers the pressure in this patient only slightly. '
       + 'A stent in one hepatic vein can decompress the whole liver, and a shunt can decompress it when no vein can be opened. In both cases the ascites '

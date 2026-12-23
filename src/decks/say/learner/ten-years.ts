@@ -6,13 +6,13 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
     title: 'Year 0: compensated cirrhosis without CSPH',
     line: 'His HVPG is {hvpg}, which does not meet {fact:csph.hvpg|pill}, so he is not given a beta-blocker yet. He starts weight loss, glycemic control and '
       + 'surveillance for hepatocellular carcinoma with ultrasound and AFP {fact:afp.every-6-months}.',
-    notes: 'At year 0 he is asymptomatic, with compensated cirrhosis. His liver stiffness (LSM) and platelets are in the indeterminate zone, so HVPG measurement '
-      + 'decides. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). '
-      + '¶ An HVPG {fact:gradient.gt-5-mmhg} is portal hypertension. An HVPG {fact:csph.hvpg} is CSPH, where varices and decompensation can develop, and the risk '
-      + 'rises with the gradient. HVPG measurement is the reference standard but is invasive, so most centers reserve it for trials, uncertain cases and evaluation '
-      + 'before liver resection. In compensated cirrhosis without CSPH, Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). '
-      + '¶ He works with his care team on weight loss, diabetes and lipid control, and avoids alcohol. His cirrhosis warrants HCC surveillance, and the interval '
-      + 'follows AASLD HCC guidance (PMID 37199193). In this patient the liver injury continues, and the fibrosis advances steadily.',
+    notes: 'At year 0 he is asymptomatic, with compensated cirrhosis. His liver stiffness (LSM) and platelets are in the indeterminate zone, so the HVPG is '
+      + 'measured. HVPG = WHVP − FHVP (wedged minus free hepatic venous pressure). ¶ An HVPG {fact:gradient.gt-5-mmhg} is portal hypertension. An HVPG '
+      + '{fact:csph.hvpg} is CSPH, where varices and decompensation can develop, and the risk rises with the gradient. HVPG measurement is the reference standard '
+      + 'but is invasive, so most centers reserve it for trials, uncertain cases and evaluation before liver resection. In compensated cirrhosis without CSPH, '
+      + 'Baveno VIII advises against a beta-blocker to prevent decompensation (3.16). ¶ He works with his care team on weight loss, diabetes and lipid control, '
+      + 'and avoids alcohol. His cirrhosis warrants HCC surveillance, and the interval follows AASLD HCC guidance (PMID 37199193). In this patient the liver '
+      + 'injury continues, and the fibrosis advances steadily.',
   },
   'path-ladder': {
     title: 'Four stages of cirrhosis',
@@ -42,13 +42,12 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
     title: 'Year 2: diagnosis of CSPH without catheterization',
     line: 'In non-obese MASLD, an LSM of {lsm} meets the {fact:lsm.rulein|pill} rule, and with platelets of {plt}, CSPH is ruled in without HVPG measurement. '
       + 'Carvedilol is started.',
-    notes: 'The stiffness rule-in ({fact:lsm.ge-25-kpa}) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning {fact:lsm.rulein.bmi}. In MASLD '
-      + 'with obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, decides. '
-      + '¶ Between 15 and 25 kPa the LSM alone does not decide. Baveno VIII also calls CSPH present when a validated model (ANTICIPATE, built on LSM and platelet '
-      + 'count, or in MASLD with obesity ANTICIPATE-NASH) puts its probability at ≥75%. CSPH is also present when the spleen stiffness (SSM) with the 100 Hz probe '
-      + 'is {fact:ssm.rulein}. '
-      + '¶ Over the two years his HVPG has risen above {fact:hvpg.above-12-mmhg}. The LSM and the platelet count are inexpensive and repeatable, and for this reason '
-      + 'they are used to follow patients between HVPG measurements. Source: Baveno VIII 1.15, 1.16, 1.16a, 1.16b.',
+    notes: 'The stiffness rule-in ({fact:lsm.ge-25-kpa}) holds in viral and alcohol-associated disease and in non-obese MASLD, meaning {fact:lsm.rulein.bmi}. In '
+      + 'MASLD with obesity it does not apply, and ANTICIPATE-NASH, which adds the BMI, is used. ¶ Between 15 and 25 kPa the LSM alone is not sufficient. Baveno '
+      + 'VIII also calls CSPH present when a validated model (ANTICIPATE, built on LSM and platelet count, or in MASLD with obesity ANTICIPATE-NASH) puts its '
+      + 'probability at ≥75%. CSPH is also present when the spleen stiffness (SSM) with the 100 Hz probe is {fact:ssm.rulein}. ¶ Over the two years his HVPG has '
+      + 'risen above {fact:hvpg.above-12-mmhg}. The LSM and the platelet count are inexpensive and repeatable, and for this reason they are used to follow '
+      + 'patients between HVPG measurements. Source: Baveno VIII 1.15, 1.16, 1.16a, 1.16b.',
   },
   'y2-hvpg': {
     title: 'Year 2: HVPG before carvedilol',
@@ -84,8 +83,8 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   },
   diuretics: {
     title: 'Year 6: diuretics and carvedilol',
-    line: 'Diuretics and less sodium reduce the ascites to {asc}. Carvedilol is kept unless systolic stays {fact:carvedilol.hold.sbp} or MAP '
-      + '{fact:carvedilol.hold.map}, or HRS-AKI develops.',
+    line: 'Diuretics and sodium restriction reduce the ascites to {asc}. Carvedilol is continued unless the systolic pressure stays {fact:carvedilol.hold.sbp} or '
+      + 'the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops.',
     notes: 'Diuretics increase the renal excretion of sodium and water. The plasma volume is replaced from the ascites, and the ascites decreases. '
       + '¶ Ascites with varices is a reason to continue carvedilol. Baveno VIII recommends it to prevent a first bleed and to lower the risk of ascites '
       + 'complications. When carvedilol has been reduced or stopped for hypotension or HRS-AKI, it is restarted when that problem resolves. Source: Baveno VIII 4.4, '
@@ -160,8 +159,8 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   },
   'he-answer': {
     title: 'Year 9: treatment of hepatic encephalopathy',
-    line: 'Look for infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia and treat them while giving lactulose. Add rifaximin after a '
-      + 'recurrence.',
+    line: 'Infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia are looked for and treated while lactulose is given. Rifaximin is added '
+      + 'after a recurrence.',
     notes: 'Most episodes of overt HE have a precipitating factor. Hypokalemia, and the hypovolemia of GI bleeding, increase the production of ammonia by the kidneys. '
       + 'Lactulose lowers the pH in the colon, and less ammonia is absorbed. For the acute episode, the ACG’s 2026 guideline conditionally suggests giving rifaximin '
       + 'with the lactulose from the start. Baveno VIII also advises that rifaximin be considered before an elective TIPS. Source: Baveno VIII 6.16, 6.17; Schindler '
@@ -229,8 +228,8 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   summary: {
     title: 'Summary of the ten years',
     line: 'Carvedilol and the TIPS lowered portal pressure. Each decision followed a guideline, and the last is the transplant evaluation.',
-    notes: 'In the table, each row is one of his visits. The HVPG, varices and ascites columns show the effect of each treatment, and the shunt column shows the shunt '
-      + 'fraction that the TIPS created. Removing the cause would have been the best treatment, and in this patient it never happened.',
+    notes: 'In the table, each row is one of his visits. The HVPG, varices and ascites columns show the effect of each treatment, and the shunt column shows the '
+      + 'shunt fraction that the TIPS created. Removing the cause would have been the best treatment, and in this patient it was not achieved.',
     caveat: 'In this patient the TIPS clears all of the ascites. Other patients clear it more slowly and only in part.',
   },
 };

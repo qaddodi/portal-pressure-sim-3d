@@ -67,7 +67,7 @@ export const HISTORY: Readonly<Record<string, LearnerFields>> = {
       + 'Neither difference was significant. Source: Bureau, Gastroenterology 2004; Saltini 2023.',
   },
   'early-tips': {
-    title: 'TIPS in the first 72 hours',
+    title: 'Early TIPS',
     line: 'With a covered stent placed in the first days after his bleed, his gradient is {ppg}.',
     notes: 'This trial was published twenty years after the first stent shunt, and it examined the timing of the TIPS. Patients were randomized in the first 24 hours '
       + 'after admission, and the stent was placed in the 72 hours after that. '

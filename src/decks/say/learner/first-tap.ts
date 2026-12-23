@@ -50,15 +50,15 @@ export const FIRST_TAP: Readonly<Record<string, LearnerFields>> = {
     line: 'This woman is 26 years old and 3 months postpartum, with 2 months of right upper quadrant pain and a large, tender liver. Doppler shows thrombosed [hepatic '
       + 'veins](hv), which is Budd–Chiari syndrome. The block lies past [sinusoids](sin) that are not yet fibrotic, so the fluid resembles cardiac ascites, with a '
       + 'SAAG of {saag} and a protein of {tp}.',
-    notes: 'In heart failure and in Budd–Chiari syndrome the pressure rises downstream of the sinusoids and is transmitted back to them. The sinusoids are congested '
-      + 'and their fenestrae remain open. Over months the congested liver can become fibrotic and its sinusoids capillarized, and the protein then falls toward the '
-      + 'cirrhotic range. The “Ascites: why it forms and how it is treated” talk explains this course. The published evidence for the high protein is small series, '
-      + 'such as nine children with a membranous IVC obstruction, who had high-protein ascites when ascites was present (Hoffman, J Pediatr Gastroenterol Nutr '
-      + '1987). '
-      + '¶ In sinusoidal obstruction syndrome the block is inside the sinusoids, and the protein varies and is often low. In 116 patients with pyrrolizidine alkaloid–induced '
-      + 'disease, the SAAG was high in all 23 in whom it was measured, and 53 of 71 had a protein {fact:protein.lt-2p5-gdl} (Liu, BMC Gastroenterol 2020). '
-      + '¶ Ascites with abdominal pain and a large liver, in pregnancy, after delivery or with a myeloproliferative neoplasm, calls for Doppler of the hepatic '
-      + 'veins. Source: Hoffman, J Pediatr Gastroenterol Nutr 1987, PMID 3316585; Liu, BMC Gastroenterol 2020, PMID 32019495.',
+    notes: 'In heart failure and in Budd–Chiari syndrome the pressure rises downstream of the sinusoids and is transmitted back to them. The sinusoids are '
+      + 'congested and their fenestrae remain open. Over months the congested liver can become fibrotic and its sinusoids capillarized, and the protein then '
+      + 'falls toward the cirrhotic range. The “Ascites: why it forms and how it is treated” talk explains this course. The published evidence for the high '
+      + 'protein is small series, such as nine children with a membranous IVC obstruction, who had high-protein ascites when ascites was present (Hoffman, J '
+      + 'Pediatr Gastroenterol Nutr 1987). ¶ In sinusoidal obstruction syndrome the block is inside the sinusoids, and the protein varies and is often low. In '
+      + '116 patients with pyrrolizidine alkaloid–induced disease, the SAAG was high in all 23 in whom it was measured, and 53 of 71 had a protein '
+      + '{fact:protein.lt-2p5-gdl} (Liu, BMC Gastroenterol 2020). ¶ Ascites with abdominal pain and a large liver, in pregnancy, after delivery or with a '
+      + 'myeloproliferative neoplasm, is evaluated with Doppler of the hepatic veins. Source: Hoffman, J Pediatr Gastroenterol Nutr 1987, PMID 3316585; Liu, BMC '
+      + 'Gastroenterol 2020, PMID 32019495.',
   },
   peritoneum: {
     title: 'Fluid 4: peritoneal carcinomatosis',
@@ -94,17 +94,17 @@ export const FIRST_TAP: Readonly<Record<string, LearnerFields>> = {
     title: 'Fluid 6: spontaneous bacterial peritonitis',
     line: 'Neutrophils {fact:pmn.ge-250-mm3} in his ascites make the diagnosis of spontaneous bacterial peritonitis (SBP). Antibiotics and albumin are started before '
       + 'the culture comes back. The SAAG of his fluid is {saag} and the protein is {tp}.',
-    notes: 'In cirrhosis bacteria pass from the intestine into the mesenteric lymph nodes and the blood and can reach the ascites. The low opsonic activity of the '
-      + 'fluid allows them to multiply. The diagnosis rests on the neutrophil count, and its cut-off was chosen for sensitivity. Up to one-third of patients have no '
-      + 'symptoms of the infection, or only encephalopathy or AKI. Baveno VIII keeps short-term albumin for SBP and prompt antibiotics for every bacterial '
-      + 'infection. The culture is taken in blood culture bottles at the bedside, before the first antibiotic dose. '
-      + '¶ Infection does not change the mechanism that formed the ascites. In the 901 samples the protein of most infected fluids was low, and for this reason the '
-      + 'classification as exudate or transudate failed (Runyon 1992). In infected ascites the SAAG was still 89% accurate (Akriviadis, Scand J Gastroenterol 1996). '
-      + '¶ Peritonitis can also be secondary to a gut perforation. The criteria are a protein over 1 g/dL, a glucose under 50 mg/dL and an LDH over the serum upper '
-      + 'limit of normal. At least two of the three identified every gut perforation, with a specificity of 45% (Akriviadis and Runyon, Gastroenterology 1990; the '
-      + 'two-of-three rule is as AASLD 2009 states it). The protein of this patient, 1.0 g/dL, does not meet the protein criterion, so the glucose and the LDH '
-      + 'decide. Source: AASLD 2021; EASL 2018; Runyon, Ann Intern Med 1992, PMID 1616215; Akriviadis, Scand J Gastroenterol 1996, PMID 8858753; Akriviadis and '
-      + 'Runyon, Gastroenterology 1990, PMID 2293571; Olaru-Stavila 2026.',
+    notes: 'In cirrhosis bacteria pass from the intestine into the mesenteric lymph nodes and the blood and can reach the ascites. The low opsonic activity of '
+      + 'the fluid allows them to multiply. The diagnosis rests on the neutrophil count, and its cut-off was chosen for sensitivity. Up to one-third of patients '
+      + 'have no symptoms of the infection, or only encephalopathy or AKI. Baveno VIII keeps short-term albumin for SBP and prompt antibiotics for every '
+      + 'bacterial infection. The culture is taken in blood culture bottles at the bedside, before the first antibiotic dose. ¶ Infection does not change the '
+      + 'mechanism that formed the ascites. In the 901 samples the protein of most infected fluids was low, and for this reason the classification as exudate or '
+      + 'transudate failed (Runyon 1992). In infected ascites the SAAG was still 89% accurate (Akriviadis, Scand J Gastroenterol 1996). ¶ Peritonitis can also be '
+      + 'secondary to a gut perforation. The criteria are a protein over 1 g/dL, a glucose under 50 mg/dL and an LDH over the serum upper limit of normal. At '
+      + 'least two of the three identified every gut perforation, with a specificity of 45% (Akriviadis and Runyon, Gastroenterology 1990; the two-of-three rule '
+      + 'is as AASLD 2009 states it). The protein of this patient, 1.0 g/dL, does not meet the protein criterion, so the glucose and the LDH are used. Source: '
+      + 'AASLD 2021; EASL 2018; Runyon, Ann Intern Med 1992, PMID 1616215; Akriviadis, Scand J Gastroenterol 1996, PMID 8858753; Akriviadis and Runyon, '
+      + 'Gastroenterology 1990, PMID 2293571; Olaru-Stavila 2026.',
   },
   summary: {
     title: 'Summary of the six fluids',

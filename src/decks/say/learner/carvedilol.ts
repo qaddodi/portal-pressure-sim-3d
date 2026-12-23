@@ -20,10 +20,9 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
     title: 'Diagnosis of CSPH two years later',
     line: 'Her LSM is now {lsm} ({fact:lsm.rulein|pill}), with platelets of {plt}. On the first-visit algorithm this rules in CSPH without an HVPG measurement, and '
       + 'she starts carvedilol.',
-    notes: 'Over two years the fibrosis has progressed and her HVPG has risen above {fact:hvpg.above-12-mmhg}. The rule applies to non-obese MASLD, as in this patient '
-      + '({fact:lsm.rulein.bmi}). With obesity it does not apply, and a validated model that includes BMI decides. '
-      + '¶ LSM and platelet count are inexpensive and repeatable. For this reason they are used to follow patients between HVPG measurements. Source: Baveno VIII '
-      + '1.16.',
+    notes: 'Over two years the fibrosis has progressed and her HVPG has risen above {fact:hvpg.above-12-mmhg}. The rule applies to non-obese MASLD, as in this '
+      + 'patient ({fact:lsm.rulein.bmi}). With obesity it does not apply, and a validated model that includes the BMI is used. ¶ LSM and platelet count are '
+      + 'inexpensive and repeatable. For this reason they are used to follow patients between HVPG measurements. Source: Baveno VIII 1.16.',
   },
   start: {
     title: 'Start of carvedilol',
@@ -97,10 +96,9 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
     line: 'The bleeding source was esophageal varices. Baveno VIII makes carvedilol with endoscopic variceal ligation (EVL) the first-line treatment, even if she took '
       + 'carvedilol before. Three sessions shrink the varices to {varix}.',
     notes: 'The two treatments act at different points. EVL obliterates the varix but leaves the portal pressure high. Carvedilol lowers the portal pressure that '
-      + 'refills the varix. Baveno VIII makes this combination a strong recommendation for the prevention of rebleeding, and a patient who cannot receive one of the '
-      + 'two continues the other. '
-      + '¶ Her ascites is a second decompensating event, so TIPS and liver transplantation may also be considered, a weak recommendation. Source: Baveno VIII 4.8, '
-      + '4.9, 4.10; AASLD 2024.',
+      + 'refills the varix. Baveno VIII makes this combination a strong recommendation for the prevention of rebleeding, and a patient who cannot receive one of '
+      + 'the two continues the other. ¶ The variceal bleed is her second decompensating event, so TIPS and liver transplantation may also be considered, a weak '
+      + 'recommendation. Source: Baveno VIII 4.8, 4.9, 4.10; AASLD 2024.',
     caveat: 'Her systolic pressure is borderline. It is not persistently below the limit at which carvedilol is held, and she has no HRS-AKI, so she stays on a low '
       + 'dose.',
   },
@@ -116,8 +114,8 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
   },
   cure: {
     title: 'Recompensation after two years of abstinence',
-    line: 'He has been abstinent for two years, and his HVPG on carvedilol is {hvpg}. Baveno VIII asks for the HVPG off the drug, so this reading cannot confirm '
-      + 'resolution of CSPH.',
+    line: 'He has been abstinent for two years, and his HVPG on carvedilol is {hvpg}. Baveno VIII judges resolution by the HVPG off the drug, so this reading '
+      + 'cannot confirm resolution of CSPH.',
     notes: 'When the cause of the liver injury is removed, the intrahepatic resistance decreases over months to years and the portal pressure falls. He meets the '
       + 'recompensation criteria, with his liver function back to Child–Pugh A. '
       + '¶ The threshold for resolution of CSPH is an HVPG {fact:gradient.lt-10-mmhg}, measured off any NSBB, because the drug itself lowers the HVPG. Carvedilol is '

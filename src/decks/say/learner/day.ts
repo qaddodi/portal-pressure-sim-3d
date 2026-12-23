@@ -50,12 +50,12 @@ export const DAY: Readonly<Record<string, LearnerFields>> = {
     title: 'Valsalva maneuver',
     line: 'During a Valsalva maneuver, the intrathoracic and intra-abdominal pressures rise. The portal vein pressure increases and the MAP falls. On release, both '
       + 'return to baseline.',
-    notes: 'A Valsalva maneuver is forced expiration against a closed glottis. In this patient the strain builds over 1.5 seconds, and the right atrial pressure rises '
-      + 'with the portal vein pressure. The high intrathoracic pressure opposes the return of venous blood to the heart. The cardiac output decreases, and the '
-      + 'arterial pressure falls with it. After release the venous return recovers, and the pressures return to baseline within a few seconds. '
-      + '¶ The HVPG is lower during the strain, because the same external pressure acts on both veins it is measured across. No trace of the strain is recorded '
-      + 'here. The guidelines do not state what a Valsalva maneuver does to the portal pressure, and the values are calculated for this patient. The same physiology '
-      + 'applies in the second stage of labor, and in coughing or straining in a patient with a hernia. Source: Shirbache 2025.',
+    notes: 'A Valsalva maneuver is forced expiration against a closed glottis. In this patient the strain builds over 1.5 seconds, and the right atrial pressure '
+      + 'rises with the portal vein pressure. The high intrathoracic pressure opposes the return of venous blood to the heart. The cardiac output decreases, and '
+      + 'the arterial pressure falls with it. After release the venous return recovers, and the pressures return to baseline within a few seconds. ¶ The HVPG is '
+      + 'lower during the strain, because less blood flows through the liver and a smaller pressure difference is needed to drive it. No trace of the strain is '
+      + 'recorded here. The guidelines do not state what a Valsalva maneuver does to the portal pressure, and the values are calculated for this patient. The '
+      + 'same physiology applies in the second stage of labor, and in coughing or straining in a patient with a hernia. Source: Shirbache 2025.',
   },
   summary: {
     title: 'Summary of changes in portal pressure over a day',
