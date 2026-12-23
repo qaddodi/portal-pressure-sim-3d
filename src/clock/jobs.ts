@@ -21,6 +21,7 @@ export const JOBS = {
   },
   'circuit-skins-build': { what: 'the Circuit\'s skins laid in a step at a time once the file is in (scene/parts/skins.ts)', notInNode: 'made by circuit-skins, which node never needs' },
   micro: { what: 'the Lobule and Sinusoid, built a step at a time (scene/parts/micro.ts)', notInNode: null },
+  'warm-rest': { what: 'the shaders the first picture does not draw (scene/materials/warm-split.ts)', notInNode: 'needs the chip: it links shaders' },
   'prime-programs': { what: 'each program\'s first-use reads, ahead of its first draw (scene/Stage.tsx)', notInNode: 'needs the chip: it reads programs back from a live context' },
   prepare: { what: 'the lazy caches made ahead: catheters, organ masks, the tamponade line, Doppler warm-up (scene/prepare.ts)', notInNode: null },
   'warm-organ-map': { what: 'the organ map\'s two target kinds, every organ drawn once off screen (scene/Stage.tsx)', notInNode: 'needs the chip: it draws' },
