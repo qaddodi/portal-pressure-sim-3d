@@ -3,6 +3,7 @@ import type { Deck } from '../../decks/schema.ts';
 import { CHECK_LINE, CHECK_TITLE } from '../../decks/check.ts';
 import { useUi } from '../ui-store.ts';
 import { NameTab } from './NameTab.tsx';
+import { TakeHome } from '../deck/take/take-home.tsx';
 import { Line } from './Line.tsx';
 import { I } from '../shell/icons.tsx';
 import { pageOf } from './pages.ts';
@@ -19,7 +20,7 @@ import { Control } from '../surface/Button.tsx';
  *  One change, one frame (content-resized.ts): the layout effect tells the card first, so the frame is at its new height and place before anything is read;
  *  the rows under the question then ease from where they stood to where they stand, the frame glides (CardFrame reveal / sink), and the answer's words
  *  wait for the frame's edge (opening) or are gone before it sinks (shutting): all on the one 420 ms glide (rail.ts GLIDE_MS). */
-export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: number; pages?: number }) {
+export function CheckCard({ deck, page = 0, pages = 1, take = false }: { deck: Deck; page?: number; pages?: number; take?: boolean }) {
   const [open, setOpen] = useState<ReadonlySet<number>>(new Set());
   // answers that have just shut: their words stay a moment, out of the layout (the rows below already ease up), fading, so nothing pops out
   const [leaving, setLeaving] = useState<ReadonlySet<number>>(new Set());
@@ -102,6 +103,7 @@ export function CheckCard({ deck, page = 0, pages = 1 }: { deck: Deck; page?: nu
           <div className="pzc-gstack">{shown.map(([, a], j) => (<div key={`a${j}`} className="pzc-a"><p><Line text={a} read={read} /></p></div>))}</div>
         </li>
       </ol>
+      {take && <TakeHome deckId={deck.id} />}
     </>
   );
 }

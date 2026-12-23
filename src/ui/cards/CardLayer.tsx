@@ -17,6 +17,7 @@ import { DataCap } from '../talk/tool-room.ts';
 import { usePaneIn, paneOf } from '../talk/pane-load.ts';
 import { shownAt, judge, nextSizing, withSizing, pageStands, walkedPage, measuredWhyOf, UNSIZED, type Lettering, type Growing, type Sizings } from './sizing.ts';
 import { planLayout, bareRoomOn, wordsOnTop, footReserve, figureAspect, widthOf, centredKind, centredBox, panelVisual, noteRoom, type CardId, type Need, type Plan } from '../layout/plan.ts';
+import { checkSize } from '../layout/plan.ts';
 import { SHOTS } from '../../scene/camera/shots.ts';
 import { phoneView } from './phone-panel.ts';
 import { layoutOf, isSideways } from '../layout/card-rules.ts';
@@ -187,7 +188,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // (an iPhone on its side has one width, its side column, and the same steps a Mac pair has: the title, the data card's blocks, its fit, then the words page; the old wallet's wider columns are gone)
   const step = 0, trim = false;
   const alone = view && !view.data ? centredKind(view.words) : null;   // the outline, the quick check and a case stand alone in the middle at its own width
-  const wide = alone ? centredBox(vp, alone, panelVisual({ id: view!.words, visual: view!.slide?.visual })).w : Math.round(widthOf(vp, pair, step));
+  // (the closing check of a built-in talk on a wide screen carries the take-home code and stands enlarged)
+  const big = view?.words === 'check' ? checkSize(vp, !deck.mine) : null;
+  const wordsVisual = view?.words === 'check' ? (big && !deck.mine ? 'take' : undefined) : view?.slide?.visual;
+  const wide = alone ? centredBox(vp, alone, panelVisual({ id: view!.words, visual: wordsVisual })).w : Math.round(widthOf(vp, pair, step));
   const hit = (key: string) => heights[`${key}@${wide}`];
   const h = (key: string) => hit(key)?.h ?? 0;
   // (what a card splits into: the quick check's questions, a summary table's rows; every other card its sentences)
@@ -213,7 +217,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const wordsKey = rekeys[wordsBase] ? `${wordsBase}~${rekeys[wordsBase]}` : wordsBase;
   // (the room the lens key beside a phone's pill takes above the pill, where it is taller than the card's foot keeps: key-dock.ts keyRise; 0 almost always)
   const keyRiseNow = keyRiseAt(stops, pos.stop, vp, keyHome);
-  const wordsLive = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
+  const risen = keyRiseNow > 0 ? { ...wordsVars, '--key-rise': `${keyRiseNow}px` } : wordsVars;
+  const wordsLive = big ? { '--pz-big': big.k.toFixed(3), ...risen } : risen;
   const sig = sigOf({ wordsKey, pages, at, w: vp.w, h: vp.h, lad, fitK, tight, wfitK });
   sigRef.current = sig;
 
@@ -222,7 +227,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dataKey = rekeys[baseKey] ? `${baseKey}~${rekeys[baseKey]}` : baseKey;
   // (a words card replaced by a fresh one at its final size stands at the height of the one it replaces until the fresh one has measured: the pair does not rearrange meanwhile)
   const wordsH = h(wordsKey) || h(wordsBase) || (parted ? h(partsBase) : 0);
-  const wordsNeed = (v: NonNullable<typeof view>): Need => ({ id: v.words, slot: 'words', visual: v.slide?.visual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0, hold: sizing.wordsHeld });
+  const wordsNeed = (v: NonNullable<typeof view>): Need => ({ id: v.words, slot: 'words', visual: wordsVisual, h: wordsH > 0 ? Math.max(wordsH, pageMax) : 0, hold: sizing.wordsHeld });
   const dataNeed = (id: CardId): Need => ({ id, slot: 'data', h: h(dataKey), want: hit(dataKey)?.want ?? 0, hold: sizing.dataHeld || keeps, keeps });
   const needs: Need[] = view ? [wordsNeed(view), ...(view.data ? [dataNeed(view.data)] : [])] : [];
   // (a body slide's room fits the shape of the shot the camera is really asked for, camera audit D2: camera-ask.ts, the one place, so a catheter slide's room fits the tip's close-up, not the
@@ -535,7 +540,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
         </>
       );
       case 'visual': return sn.slide ? <VisualCard deck={sn.deck} slide={sn.slide} read={readOwn} fp={own} /> : null;
-      case 'check': return <CheckCard deck={sn.deck} page={sn.at} pages={sn.pages} />;
+      case 'check': return <CheckCard deck={sn.deck} page={sn.at} pages={sn.pages} take={!sn.deck.mine && !!checkSize(vp, true) && sn.at >= sn.pages - 1} />;
     }
   };
   const labelOf = (id: CardId) => ({ title: 'Talk', case: 'Case', teach: 'Slide', ladder: 'Pressures', table: 'Summary', check: 'Quick check', visual: 'Summary' })[id];
@@ -566,7 +571,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // Each card is drawn from what it was let in with (frame-props.ts): a card on its way out keeps its own step, visual and signature, never the new slide's, so it is not re-spaced or measured while it goes
     const isCurrent = e.phase === 'in' && e.key === wantedKey;
     const cap = slot === 'data' ? (alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data) : alone === 'panel' && e.id === 'visual' ? plan.maxH.words : 0;
-    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual: view.slide?.visual, sig, tight, cap };
+    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual: slot === 'words' ? wordsVisual : view.slide?.visual, sig, tight, cap };
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
