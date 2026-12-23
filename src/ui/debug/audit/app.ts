@@ -38,14 +38,32 @@ import { talkOn } from '../../../state/deck.ts';
 
 export const SAMPLE_MS = 33;
 export const QUIET_MS = 300;   // (the page must be still this long before a step counts as settled: the shortest the checks can use; the copied default for a replay is 600)
-export const settle = () => pageSettle({ timeoutMs: 45000, quietMs: QUIET_MS, pollMs: 50 });
 const sleep = (ms: number) => new Promise<void>((ok) => clock.after(ok, ms));
+const CARD_WAIT_MS = 6000, CARD_POLL_MS = 50;
+/** On a talk's slide, waits (real time: a busy machine is late whatever the page clock says) for its first card. A page with nothing on it yet is as still as a finished one. */
+async function cardsUp(): Promise<void> {
+  const owed = () => talkOn() && useUi.getState().stops.length > 0 && !document.querySelector('.dk-card[data-phase="in"]');
+  for (let ms = 0; ms < CARD_WAIT_MS && owed(); ms += CARD_POLL_MS) await sleep(CARD_POLL_MS * clock.scale);
+}
+export const settle = async () => { await cardsUp(); return pageSettle({ timeoutMs: 45000, quietMs: QUIET_MS, pollMs: 50 }); };
 /** Waits (up to `ms`) for something an open starts asynchronously (a talk's cover, its charts, its first cards), so the walk's "is the page still?" never reads the instant before it begins. */
 const until = async (cond: () => boolean, ms: number) => { const t = clock.now(); while (!cond() && clock.now() - t < ms) await sleep(50); };
 const talkUp = () => talkOn() && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
 
+/** `talks=a,b`: the walk is of these talks alone, without the views, sheets and patients (`rest=1` keeps them). An unknown id stops the run: a walk of nothing must never read as a pass. */
+export function talksAsked(v: string | null = flagValue('talks') ?? null, ids: readonly string[] = builtinDecks().map((d) => d.id)): string[] | null {
+  if (v === null) return null;
+  const want = v.split(',').filter(Boolean), bad = want.filter((id) => !ids.includes(id));
+  if (bad.length) throw new Error(`no talk called ${bad.join(', ')}`);
+  return want;
+}
+const restToo = () => flagValue('rest') === '1';
+const talksWalked = () => { const want = talksAsked(); return want ? builtinDecks().filter((d) => want.includes(d.id)) : builtinDecks(); };
+
 /** How many steps plan() will yield (about: a full run's beat presses are known only by pressing). */
-export const planTotal = (depth: 'quick' | 'full'): number => estimateSteps(depth, { sheets: liveCatalog().filter((e) => e.section === 'sheet').length, presets: UI.presets.length, decks: builtinDecks().map((d) => d.slides.length), sequence: sequenceOn(flagValue('sequence'), depth) });
+export const planTotal = (depth: 'quick' | 'full'): number => estimateSteps(depth, {
+  only: talksAsked() !== null && !restToo(), sheets: liveCatalog().filter((e) => e.section === 'sheet').length, presets: UI.presets.length,
+  decks: talksWalked().map((d) => d.slides.length), sequence: sequenceOn(flagValue('sequence'), depth) });
 
 // ── the steps ──
 const SHEETS_QUICK = ['sheet:settings', 'sheet:help'];
@@ -88,8 +106,16 @@ export async function* plan(depth: 'quick' | 'full', note: (s: string) => void, 
   const cat = liveCatalog();
   const entry = (id: string): Entry | undefined => cat.find((e) => e.id === id);
   const open = (id: string): Step | null => { const e = entry(id); return e ? { group: e.group, id, label: e.label, run: async () => { await openEntry(e); if (id.startsWith('slide:')) await until(talkUp, 25000); if (id.startsWith('sheet:')) { await sleep(300); const k = await clickSelectors(); if (k) return `${e.label} (${k} selectors clicked)`; } } } : null; };
-  const shell = useShell.getState();
-  const keep = { collaterals: useBlood.getState().collaterals, patient: shell.patientId };
+  const keep = { collaterals: useBlood.getState().collaterals, patient: useShell.getState().patientId };
+  if (talksAsked() === null || restToo()) yield* planRest(depth, cat, open);
+  yield* planTalks(depth, open, note, cover, seq);
+  // put the app back as it was
+  yield { group: 'Views', id: 'restore', label: 'put the app back', run: async () => { setFigureSwitch('collaterals', keep.collaterals); await loadPatient(keep.patient); } };
+}
+type Open = (id: string) => Step | null;
+
+/** Everything that is not a talk: the views, the sheets, the patients. */
+async function* planRest(depth: 'quick' | 'full', cat: Entry[], open: Open): AsyncGenerator<Step> {
   const views = ['view:anatomic', 'view:lobule', 'view:sinusoid'].map(open);
   for (const s of views) if (s) yield s;
   // the Circuit is a free-play view too (the catalog leaves it out): the body's vessels fly onto the map, then back
@@ -105,9 +131,12 @@ export async function* plan(depth: 'quick' | 'full', note: (s: string) => void, 
   yield { group: 'Patients', id: 'collaterals:on', label: 'collaterals on (grow)', run: () => { setFigureSwitch('collaterals', true); } };
   yield pt('healthy', 'Healthy again (collaterals collapse)');
   if (depth === 'full') for (const p of UI.presets) { if (p.id !== 'healthy' && p.id !== 'cirr-decomp') yield pt(p.id, p.label); }
+}
+
+async function* planTalks(depth: 'quick' | 'full', open: Open, note: (s: string) => void, cover: (c: Coverage) => void, seq: (p: SequenceProof) => void): AsyncGenerator<Step> {
   // the talks: each one is opened straight at its outline, then every stop is jumped to by number (never by pressing Next from the one before, so a stop that will not advance cannot end the walk),
   // and a stop with beats is pressed through them. A stop the jump did not land on is named in the coverage, never skipped quietly.
-  for (const d of builtinDecks()) {
+  for (const d of talksWalked()) {
     const first = open(`slide:${d.id}:0`);
     if (!first) { note(`talk ${d.id} is not in the catalog`); continue; }
     yield { ...first, label: 'outline (opening the talk)' };
@@ -133,8 +162,6 @@ export async function* plan(depth: 'quick' | 'full', note: (s: string) => void, 
     }
     yield { group: d.title, id: `${d.id}:leave`, label: 'leave the talk', run: async () => { leaveTalk(); await until(() => !talkOn(), 15000); } };
   }
-  // put the app back as it was
-  yield { group: 'Views', id: 'restore', label: 'put the app back', run: async () => { setFigureSwitch('collaterals', keep.collaterals); await loadPatient(keep.patient); } };
 }
 
 /** Where a Next press landed: "<talk>: slide 4 of 12, beat 2". */
@@ -307,6 +334,7 @@ export function startTaps(win: Window = window, speed = 1): Tap {
       return {
         stalls: stalls.slice(), gpu,
         samples: rec.samples().filter((s) => s.t >= t0).map((s) => ({ ...s, t: s.t - t0 })), gaps: gaps.slice(), work: { p95: st.p95 / speed, max: st.max / speed },
+        slideUp: talkOn() && useUi.getState().stops.length > 0,
         layout: safe(() => readLayout(win.document, win)), ...figureReads(win), problems: safe(() => problems()) ?? [], console: lines.slice(markLine), hidden: hiddenSince || win.document.hidden,
         scan: safe(() => scanPage(win.document, win)), anims: led.anims,
         generic: [...led.findings, ...grewFindings(), ...lifeFindings(life)],

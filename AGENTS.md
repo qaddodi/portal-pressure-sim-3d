@@ -56,7 +56,8 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Branches.** Work on your own branch `claude/<name>` and merge into the integration branch `claude/project-thread-ge1swr` (it publishes the site).
   Claude project threads since 22 Dec push only their own branch; one merge thread puts it on the integration branch (HANDOFF.md section 1).
   Never push `main` directly; merge to `main` only when the owner says so. `main` holds the app and ships the live site (its 19 Dec merge, e216ef40, was intended: owner, 20 Dec).
-- **One server gate, no other checks or sweeps on Actions.** The workflows are `pages.yml` (build and publish), `bake.yml` (bakes the chart numbers, see Preview) and `gate.yml` (the server-side quality gate, `docs/ci-gate.md`: `npm run pre-push` plus the four core walks on a runner, the result written on the commit as the gate/quality status; owner's audit H1, 20 Dec). Nothing else runs tests there. Batch pushes: each deploy costs storage.
+- **One server gate; two more checks run on Actions only when someone starts them.** The workflows are `pages.yml` (build and publish), `bake.yml` (bakes the chart numbers, see Preview) and `gate.yml` (the server-side quality gate, `docs/ci-gate.md`: `npm run pre-push` plus the four core walks on runners, the result written on the commit as the gate/quality status; owner's audit H1, 20 Dec).
+  By hand (his "All six", 22 Dec; docs/audit.md): `walk.yml` walks every slide of the preview on eight machines, and `engine.yml` runs the engine repository's checks for its merge proof. Neither gates a push. Nothing else runs tests there. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
   **A test checks behaviour, not source text** (owner's audit, 20 Dec; `docs/tests-check-behaviour.md`): import the function and call it, fly the real scene (`tests/helpers/dive-fly.ts`), read shaders as the driver sees them (`tests/shader-text.ts`).
@@ -76,7 +77,8 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Every push is reported** to the owner: the hash, what was wrong, how it was fixed, how to test it, what could still be wrong.
 - **Layout checks.** For card sizes, placement, clipping, overlap, covered text, labels and menus, node layout tests (`planLayout`, `tests/audit-card-layout.test.ts`, about 1 s) come first.
   After that `npm run layout-check` (`scripts/layout-check.mjs`, `?layout&audit=here`, `src/boot/layout-only.ts`): the page boots with no WebGL, a headless Chromium walks the self-test at speed 20 and
-  only layout findings print. One size at a time (`--sizes mac`, about 8 minutes), bounded with `--cap <seconds>`. Full GPU runs are for how the figure looks (colour, shape, shaders).
+  only layout findings print. One size at a time, one walk a machine (`--sizes mac`), bounded with `--cap <seconds>`. `--changed` walks only the talks the branch changed, `--talks a,b` the named ones.
+  `slide-unseen` means a slide was read with no card up: it was not checked. `npm run tap-hunt` plays seeded random taps through the talks and replays a fault tap for tap. Full GPU runs are for how the figure looks (colour, shape, shaders).
   Runs the work needs, headless included, happen without asking the owner (21 Dec).
 - **Audits are one request and one zip** (`docs/audit.md`). `npm run audit -- "feature:junctions"` (also `deck:`, `slide:`, `random:12@4471`, `app checks=numbers,perf`) runs what node can judge
   with no browser and writes the one zip every runner writes; findings have stable ids (F-xxxxxx). A feature is a row of `src/ui/debug/request/features.ts`.

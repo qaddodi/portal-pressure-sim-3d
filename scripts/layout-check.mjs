@@ -4,15 +4,16 @@
 // self-test at speed 20 and prints only the layout findings. Timing findings (frame rates, stalls, fades) are not valid without a GPU and are left out, and said so.
 // Full GPU runs stay for how the figure looks (colour, shape, shaders). The owner's rule 20 still applies: a headless run needs his OK, each time, unless he has said otherwise.
 //
-//   npm run layout-check [-- --sizes iphone,ipad,mac] [--depth quick|full] [--speed 20] [--json] [--print] [--words-top] [--safe 62,0,34,0] [--screen 440x736] [--query k=v] [--out f.json]
+//   npm run layout-check [-- --sizes iphone,ipad,mac] [--depth quick|full] [--speed 20] [--json] [--print] [--words-top] [--safe 62,0,34,0] [--screen 440x736] [--query k=v] [--out f.json] [--talks a,b] [--changed [ref]] [--share 3/8] [--url <published copy>] (docs/audit.md)
 //
 // Exit 0: no layout finding. Exit 1: findings (listed). Exit 2: the run itself failed (no browser, page error).
-import { createRequire } from 'node:module';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { dirname, resolve } from 'node:path';
 import { FRAME_LIMITED_KINDS } from '../src/ui/debug/audit/speed.ts';
 import { DEVICES } from '../src/ui/debug/devices.ts';
+import { changedTalks } from './changed-talks.mjs';
+import { NO_GPU, browserModule, noChartPixels, servePage } from './app-page.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 /** Findings that read frames, the GPU, the figure's own canvas or the speed of a fade: not valid with no figure drawn and a sped-up clock.
@@ -22,7 +23,7 @@ export const DEFAULT_SIZES = ['iphone', 'ipad', 'mac'];
 
 /** The command line as plain choices. Pure (tests/layout-check.test.ts). */
 export function parseArgs(argv) {
-  const o = { sizes: DEFAULT_SIZES, depth: 'quick', speed: 20, json: false, print: false, capMs: 600000, wordsTop: false, safe: null, screen: null, query: '' };
+  const o = { sizes: DEFAULT_SIZES, depth: 'quick', speed: 20, json: false, print: false, capMs: 600000, wordsTop: false, safe: null, screen: null, query: '', talks: null, changed: null, share: null, url: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--sizes') o.sizes = String(argv[++i] ?? '').split(',').filter(Boolean);
@@ -35,7 +36,14 @@ export function parseArgs(argv) {
     else if (a === '--out') o.out = argv[++i];
     else if (a === '--words-top') o.wordsTop = true;
     else if (a === '--query') o.query = String(argv[++i] ?? '');
-    else if (a === '--safe') {
+    else if (a === '--talks') { o.talks = String(argv[++i] ?? '').split(',').filter(Boolean); if (!o.talks.length) throw new Error('--talks takes talk ids: a,b'); }
+    else if (a === '--changed') o.changed = argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : '';
+    else if (a === '--url') o.url = String(argv[++i] ?? '').replace(/\/+$/, '');
+    else if (a === '--share') {
+      const m = /^(\d+)\/(\d+)$/.exec(String(argv[++i] ?? ''));
+      if (!m || !(+m[1] >= 1 && +m[1] <= +m[2])) throw new Error('--share takes 1/8 to 8/8');
+      o.share = { i: +m[1], n: +m[2] };
+    } else if (a === '--safe') {
       const n = String(argv[++i] ?? '').split(',').map(Number);
       if (n.length !== 4 || n.some((v) => !(v >= 0))) throw new Error('--safe takes top,right,bottom,left');
       o.safe = { top: n[0], right: n[1], bottom: n[2], left: n[3] };
@@ -47,6 +55,8 @@ export function parseArgs(argv) {
   }
   // (a window size of its own stands for the one size walked: a phone's when it is narrow)
   if (o.screen) o.sizes = [`${o.screen.w}x${o.screen.h}`];
+  // (a named, changed or shared talk is walked slide by slide)
+  if (o.talks || o.changed !== null || o.share) o.depth = 'full';
   const bad = o.screen ? [] : o.sizes.filter((s) => !DEVICES.some((d) => d.id === s));
   if (bad.length) throw new Error(`unknown size: ${bad.join(', ')} (known: ${DEVICES.map((d) => d.id).join(', ')})`);
   return o;
@@ -65,7 +75,14 @@ export function layoutFindings(data) {
 }
 
 /** The address one size opens. Pure. */
-export const addressOf = (base, o) => `${base}/?layout&audit=here&speed=${o.speed}&depth=${o.depth}${o.query ? `&${o.query}` : ''}`;
+export const addressOf = (base, o) => `${base}/?layout&audit=here&speed=${o.speed}&depth=${o.depth}${o.talks ? `&talks=${o.talks.join(',')}${o.rest ? '&rest=1' : ''}` : ''}${o.query ? `&${o.query}` : ''}`;
+
+/** Machine `i` of `n`'s talks: longest first onto the least loaded, so each talk is on exactly one. Pure. @param {[string, number][]} talks id and slides */
+export function shareTalks(talks, { i, n }) {
+  const load = Array(n).fill(0), at = new Map();
+  for (const [id, slides] of [...talks].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))) { const k = load.indexOf(Math.min(...load)); load[k] += slides; at.set(id, k + 1); }
+  return talks.map(([id]) => id).filter((id) => at.get(id) === i);
+}
 
 /** The screen one size walks: a listed device, or the `--screen` window. Pure. */
 export const screenOf = (id, o) => (o.screen ? { ...o.screen, touch: o.screen.w < 1100 } : DEVICES.find((x) => x.id === id));
@@ -75,16 +92,27 @@ const say = (m) => console.log(`[layout-check ${new Date().toISOString().slice(1
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.print) { console.log(addressOf('http://localhost:<port>', o), o.sizes.join(',')); return 0; }
-  spawnSync(process.execPath, [resolve(ROOT, 'scripts/ensure-baked.mjs')], { stdio: 'inherit' });
-  let chromium;
-  try { ({ chromium } = createRequire(import.meta.url)('playwright')); } catch { console.error('layout-check: playwright is not installed here (the cloud container has it; on a Mac: npm i -g playwright)'); return 2; }
-  const { createServer } = await import(pathToFileURL(resolve(ROOT, 'node_modules/vite/dist/node/index.js')).href);
+  if (o.changed !== null) {
+    const c = changedTalks(o.changed || undefined);
+    say(`${c.talks === null ? 'every talk' : c.talks.join(', ') || 'no talk'} to walk: ${c.why}`);
+    if (c.talks?.length === 0) return 0;
+    o.talks = c.talks;
+  }
+  if (o.share) {
+    const { SOURCE_IDS } = await import('../src/decks/source.ts'), { slideCountOf } = await import('../src/decks/slide-count.ts');
+    // (the views, sheets and patients go with the first share of a whole walk)
+    o.rest = !o.talks && o.share.i === 1;
+    o.talks = shareTalks((o.talks ?? ['hvpg', ...SOURCE_IDS.filter((id) => id !== 'hvpg')]).map((id) => [id, slideCountOf(id)]), o.share);
+    say(`share ${o.share.i} of ${o.share.n}: ${o.talks.join(', ') || 'nothing'}`);
+    if (!o.talks.length && !o.rest) return 0;
+  }
+  if (!o.url) spawnSync(process.execPath, [resolve(ROOT, 'scripts/ensure-baked.mjs')], { stdio: 'inherit' });
+  const chromium = browserModule('layout-check');
+  if (!chromium) return 2;
   const t0 = Date.now();
-  // (no file watching: an edit made while a run walks would reload the page and lose the run)
-  const server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, host: '127.0.0.1', watch: null, hmr: false } });
-  await server.listen(); say('dev server up');
-  const base = `http://127.0.0.1:${server.httpServer.address().port}`;
-  const browser = await chromium.launch({ args: ['--disable-gpu', '--disable-webgl', '--disable-webgl2'] });
+  const server = await servePage(o.url), base = server.base;
+  say(o.url ? `walking ${base}` : 'dev server up');
+  const browser = await chromium.launch({ args: NO_GPU });
   say('browser launched');
   let all = [], failed = false;
   try {
@@ -92,6 +120,7 @@ async function main() {
       const d = screenOf(id, o);
       const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: 1, hasTouch: d.touch, isMobile: false });
       const page = await ctx.newPage();
+      await page.addInitScript(noChartPixels);
       if (o.safe) await (await ctx.newCDPSession(page)).send('Emulation.setSafeAreaInsetsOverride', { insets: o.safe });
       // (the key an app at the server's root keeps its settings under: state/settings.ts)
       if (o.wordsTop) await page.addInitScript(() => localStorage.setItem('pps3d.settings.v1', JSON.stringify({ wordsTop: true })));
@@ -131,6 +160,8 @@ async function main() {
       all = all.concat(found);
       if (o.out) (await import('node:fs')).writeFileSync(o.out, JSON.stringify({ size: id, screen: d, wordsTop: o.wordsTop, safe: o.safe, findings: found,
         rows: (part?.rows ?? []).map((r) => ({ group: r.group, id: r.id, label: r.label, names: r.names ?? [], cards: r.cardH ?? [] })) }));
+      // (a walk that read nothing is a failed walk, whatever it found)
+      if (!part?.rows?.length || (part.coverage ?? []).some((c) => c.reached < c.total)) { failed = true; console.error(`${id}: not every slide was reached: ${(part?.coverage ?? []).filter((c) => c.reached < c.total).map((c) => `${c.deck} ${c.reached} of ${c.total}`).join(', ') || 'no steps'}`); }
       if (errors.length) { failed = true; console.error(`${id}: page errors: ${errors.slice(0, 3).join(' | ')}`); }
       console.log(`${id} ${d.w}x${d.h}: ${part?.rows?.length ?? 0} steps, ${found.length} layout finding(s), ${((Date.now() - s0) / 1000).toFixed(1)} s`);
       await ctx.close();
