@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
+import type { Slide } from '../src/decks/schema.ts';
 import { learnerSlide, patientFirst } from '../src/decks/say/learner.ts';
 import { sheetBox, GAP, type Box } from '../src/ui/deck/notes-pages.ts';
 
@@ -105,7 +106,7 @@ test('every chart card of every slide of every talk prints its own picture on th
       if (id === 'hvpg') assert.ok(((charts.get('ppg') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'hvpg/ppg: the clot block is in the picture');
       const page: string = h.handoutHTML(d, fps, '', charts);
       // (a section written for the reader prints its case, the first of On screen, before its key line: Mohammad's approved Budd–Chiari pages, 22 Dec 2026)
-      const caseFirst = new Set(d.slides.filter((s) => patientFirst(id, s.id)).map((s) => learnerSlide(id, s).title));
+      const caseFirst = new Set(d.slides.filter((s: Slide) => patientFirst(id, s.id)).map((s: Slide) => learnerSlide(id, s).title));
       for (const block of page.split('<section class="slide">').slice(1)) {
         // (a table's arrow glyph is an inline svg too, aria-hidden, one drawing used many times: it is no picture)
         const svgs = (block.match(/<svg[\s\S]*?<\/svg>/g) ?? []).filter((x) => !/^<svg [^>]*aria-hidden="true"/.test(x));
