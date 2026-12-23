@@ -48,12 +48,11 @@ test('a blocked catheter draws no HVPG or EUS-PPG bracket, on every slide that h
   assert.deepEqual(spansFor(undefined, null, true).map((s) => s[0]), ['ppg'], 'a slide that names none gets the default pair, less the HVPG');
   assert.deepEqual(spansFor(['hvpg'], null, true), spansOf([]), 'a slide asking only for the HVPG has nothing left to draw');
   assert.ok(catheterBlocked({ cath: 'blocked' }) && !catheterBlocked({ cath: 'free' }) && !catheterBlocked(null));
-  let seen = 0;
+  // (no talk has such a slide since 23 Dec: Measuring HVPG's Budd–Chiari slide is taught in Sites and causes; the rule stands for the next one)
   for (const d of await decks()) {
     for (const s of d.slides as CopiedSlide[]) {
       const tool = (s.tool ?? {}) as { kind?: string; spans?: string[] };
       if (catheterBlocked(s) && tool.kind === 'profile') {
-        seen++;
         const got = spansFor(tool.spans, null, catheterBlocked(s)).map((x) => x[0]);
         assert.ok(!got.some((k) => HEPATIC_VEIN_SPANS.includes(k)), `${d.id}/${s.id}: a blocked catheter draws ${got.join(', ')}`);
       }
@@ -68,7 +67,6 @@ test('a blocked catheter draws no HVPG or EUS-PPG bracket, on every slide that h
       }
     }
   }
-  assert.ok(seen >= 1, 'at least the Gradients Budd-Chiari slide is a blocked profile');
 });
 
 test('the Budd-Chiari profile on a blocked slide prints no HVPG or EUS-PPG number, in words or in the picture', async () => {

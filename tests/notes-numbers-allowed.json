@@ -33,6 +33,7 @@
  "tips-complete/diameter | 10 mm": "trial",
  "tips-doppler/jet | 140 cm/s": "trial",
  "treatment/carv-sin | 2 mmHg": "derived",
+ "carvedilol/carv-sin | 2 mmHg": "derived",
  "variceal-bleed/oct | 0.5 mmHg": "derived",
  "variceal-bleed/oct | 1 L": "setting",
  "variceal-bleed/oct | 1.5 mmHg": "derived",
