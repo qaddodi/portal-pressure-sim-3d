@@ -17,7 +17,6 @@
   "tests/note-labels.test.ts",
   "tests/notes-fig-refs.test.ts",
   "tests/notes-glossary.test.ts",
-  "tests/notes-learner.test.ts",
   "tests/notes-live-numbers.test.ts",
   "tests/notes-never-waiting.test.ts",
   "tests/notes-no-braces.test.ts",
