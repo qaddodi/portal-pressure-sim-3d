@@ -11,5 +11,17 @@
     "expect": "talks over their ceiling"
    }
   ]
+ },
+ "tests/ten-years-scores.test.ts": {
+  "owner": "Thread \"Critique the lecture notes' writing\" (the Ten years wording), via the merge thread",
+  "why": "Not this thread's: red at the integration tip ec1c703c2, \"Ten years 23 and 25, Encephalopathy 6: the words match their own figures\", which edited this very deck. The Day 0 liver slide says MELD 3 where its own case card computes 7. Which number is right is a wording and clinical call in a deck that thread is editing now, so it fixes it, not the engine pin passing through. Nothing in the pin move touches a MELD: no deck source changed and no lab moved.",
+  "since": "2026-12-23",
+  "expires": "2027-01-05",
+  "tests": [
+   {
+    "name": "each year reads Child–Pugh and MELD from the case, and the words agree with the card",
+    "expect": "says MELD 3, the card gives 7"
+   }
+  ]
  }
 }

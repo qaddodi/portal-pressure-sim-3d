@@ -139,10 +139,11 @@ export const HV_ACCESS = Object.freeze({ shut: 0.95, narrow: 0.5 });
 //   Physiol Heart 305:H378, indirect). After a TIPS the MAP rises and the rate does not fall: +9.5 with RA +5.9 at 5 min (Huonker), +2 with
 //   +3.7 (Colombato), unchanged at 1 week (Busk 2018, n 25). The cohorts disagree on the rise. It is the heart's answer to a drive to speed it, so cirrhosis blunts it as it does the reflex's
 //   (RESERVOIR.chrono), and the response is small and saturates (it is smallest when the rate is already high): at most `stretchCap` beats.
-//   The TIPS-derived gain is the advanced cirrhosis end of the interpolation. The healthy end uses a net interval
-//   sensitivity estimate from dextran loading. The pressure and filling references are set when a preset is done
+//   The TIPS-derived gain is the advanced cirrhosis end of the interpolation. The healthy end is Di Donato 1982's own measurement, 14 beats
+//   over 9.1 mmHg of filling on a litre of dextran, read in beats as measured rather than rescaled to the patient's own resting rate (which
+//   halved it at the model's 62 and left a litre SLOWING the healthy heart). The pressure and filling references are set when a preset is done
 //   (blood.fillRef): an engine with no preset, or a snapshot from before it, has none and no stretch term.
-export const REFLEX = { cardiac: 0.9, iap: 0.045, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 6 };
+export const REFLEX = { cardiac: 0.9, iap: 0.045, iapFrom: 12, iapCap: 8, stretch: 2.3, stretchCap: 15 };
 // The hepatic artery takes a share of a drug's splanchnic vasoconstriction (HA_TONE.share, as a power of the drug's factor on the gut arterioles):
 // the adenosine of the hepatic arterial buffer, washed out less as the portal flow falls, blunts the hepatic artery's answer to a constrictor
 // (Lautt, Am J Physiol 1985 and later), so it constricts, but less than the mesenteric arterioles. With none (the buffer alone, before 5 Dec 2026)
@@ -1118,10 +1119,10 @@ export class Engine {
     // Møller 2007 (PMID 17293491): median supine sensitivity, ms/mmHg.
     const extraRR = withdrawal * this.mapSetOf() / 4 * (14.3 + (3.7 - 14.3) * vaso) * d.baroHr * d.baroSlow;
     const slower = tonic / (1 + tonic * extraRR / 60000);
-    // Sensitivity only: the net change in cardiac interval per mmHg of
-    // filling during dextran loading (PMID 6184163). Existing finite reserve.
+    // The net change in rate per mmHg of filling during dextran loading, as the
+    // paper measured it (PMID 6184163): 81 to 95 beats over 3.2 to 12.3 mmHg.
     const ref = this.blood.fillRef, fill = ref == null ? 0 : Math.max(0, this.raFill() - ref);
-    const healthyGain = ((1 / 81 - 1 / 95) / (12.3 - 3.2)) * tonic * tonic;
+    const healthyGain = ((1 / 81 - 1 / 95) / (12.3 - 3.2)) * 81 * 95;
     const drive = fill * (healthyGain + vaso * (this.K.REFLEX.stretch - healthyGain));
     const reserve = this.K.REFLEX.stretchCap, stretch = reserve > 0 ? blunt * drive / (1 + drive / reserve) : 0;
     const hr = clamp(d.hr * (slower + stretch), 38, 170);
