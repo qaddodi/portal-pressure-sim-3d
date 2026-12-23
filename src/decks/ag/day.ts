@@ -234,7 +234,11 @@ const DAY_DATA: CopiedDeck = {
    "site": "sin",
    "title": "A Valsalva maneuver",
    "line": "During a Valsalva maneuver, intrathoracic and intra-abdominal pressure rise: the portal vein pressure climbs and the MAP falls. On release, both return to baseline.",
-   "notes": "A Valsalva maneuver is forced expiration against a closed glottis. In the model, when held, the strain builds over 1.5 seconds, and the right atrial pressure rises with the portal vein pressure. The HVPG is lower during the strain, because the same external pressure acts on both veins it is measured across. Recovery after release takes a few seconds. The model does not record a trace of the strain. Neither guideline says what a Valsalva maneuver does to the portal pressure, so these numbers are the model's. The same physiology applies in the second stage of labor, and in coughing or straining in a patient with a hernia.",
+   "notes": "A Valsalva maneuver is forced expiration against a closed glottis. In the model, when held, the strain builds over 1.5 seconds, and the right atrial "
+     + "pressure rises with the portal vein pressure. The HVPG is lower during the strain, because less blood flows through the liver and a smaller pressure "
+     + "difference is needed to drive it. Recovery after release takes a few seconds. The model does not record a trace of the strain. Neither guideline says what a "
+     + "Valsalva maneuver does to the portal pressure, so these numbers are the model's. The same physiology applies in the second stage of labor, and in coughing "
+     + "or straining in a patient with a hernia.",
    "ask": [
     "What does a Valsalva maneuver do to the portal vein pressure and the MAP?",
     "It raises the portal vein pressure, because the raised intrathoracic and intra-abdominal pressure is transmitted to the veins, and it lowers the MAP. Both return to baseline on release."

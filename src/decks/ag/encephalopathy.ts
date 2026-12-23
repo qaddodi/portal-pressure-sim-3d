@@ -61,12 +61,12 @@ const ENCEPHALOPATHY_DATA: CopiedDeck = {
    "kicker": "First pass",
    "site": "sin",
    "title": "Where does portal blood go in a healthy liver?",
-   "line": "First-pass hepatic clearance removes what the intestine absorbs, and no portal blood bypasses the liver.",
+   "line": "First-pass hepatic clearance removes most of the ammonia in portal blood, and no portal blood bypasses the liver.",
    "notes": "Orange is splanchnic venous blood that has not passed through the liver, teal is blood that has passed through the sinusoids, and a collateral, shunt or stent stays orange. "
     + "This coloring shows the path the blood took, not an ammonia level. "
     + "The encephalopathy risk index is built from the fraction of the blood that bypasses the liver, scaled by the severity of cirrhosis. "
     + "It runs from 0 to 1 and is labeled Low, Moderate or High, but it has no clinical validation and is not a calibrated probability of HE. "
-    + "Intestinal bacteria and protein catabolism produce ammonia, which reaches the liver in portal blood. "
+    + "Enterocytes and intestinal bacteria produce ammonia, which reaches the liver in portal blood. "
     + "Periportal hepatocytes convert it to urea, and perivenous hepatocytes convert the remainder to glutamine. "
     + "Blood that bypasses the liver escapes both steps, and the ammonia reaches the brain.",
    "ask": [

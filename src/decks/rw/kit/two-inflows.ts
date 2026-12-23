@@ -30,7 +30,8 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "No. Portal perfusion of the liver falls, and the artery dilates to compensate: the hepatic arterial buffer response."
   ]
  ],
- "summary": "The portal vein and the hepatic artery share hepatic blood flow. The artery buffers every fall in portal flow, after portal vein thrombosis, after TIPS or in cirrhosis; nothing buffers a fall in arterial flow.",
+ "summary": "The portal vein and the hepatic artery share hepatic blood flow. The artery buffers a fall in portal flow after portal vein thrombosis or a TIPS, and "
+   + "less so in cirrhosis; nothing buffers a fall in arterial flow.",
  "slides": [
   {
    "id": "dual",
@@ -286,7 +287,10 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    "title": "The hepatic artery in cirrhosis",
    "vignette": "A 60-year-old man with alcohol-associated cirrhosis has ascites controlled on spironolactone and furosemide, large esophageal varices and platelets of {plt}. He couldn’t tolerate a beta-blocker.",
    "line": "Portosystemic collaterals divert {shunt} of the blood from the liver. The hepatic [artery](ha) dilates and supplies a larger share, but liver blood flow is only {liver} of normal.",
-   "notes": "The diverted fraction and the arterial share both grow as cirrhosis advances, and the artery's peak systolic velocity rises. First-pass hepatic clearance of gut-derived toxins and drugs falls. The fall in total liver blood flow adds to the loss of hepatic function. The Doppler gives the artery's resistive index beside its velocity; the usual hepatic artery range is 0.55 to 0.80, and in real cirrhosis a high index tracks stiff, advanced disease.",
+   "notes": "The diverted fraction and the arterial share both grow as cirrhosis advances, and the artery's peak systolic velocity rises. First-pass hepatic "
+     + "clearance of gut-derived toxins and drugs falls. The fall in total liver blood flow adds to the loss of hepatic function. The Doppler gives the artery's "
+     + "resistive index beside its velocity; the usual hepatic artery range is 0.55 to 0.80, and in real cirrhosis it is often high, but studies disagree on whether "
+     + "it follows the severity of the disease.",
    "ask": [
     "Why does hepatic artery velocity rise in advanced cirrhosis?",
     "Portal perfusion of the liver falls, and the hepatic arterial buffer response dilates the artery."
@@ -434,7 +438,7 @@ const TWO_INFLOWS_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "The artery buffers the portal vein, never the reverse",
-   "line": "The [artery](ha) buffers every fall in portal flow; nothing buffers a fall in arterial flow.",
+   "line": "The [artery](ha) buffers a fall in portal flow, and less so in cirrhosis; nothing buffers a fall in arterial flow.",
    "notes": "Portal flow falls with portal vein thrombosis, with portosystemic collaterals and after TIPS. Each time the arterial compensation is partial, and the larger it is, the higher the artery's Doppler velocity. When hepatic arterial flow fails, the bile ducts are injured first.",
    "ask": [
     "After TIPS, hepatic artery velocity has doubled. Is that a complication?",
