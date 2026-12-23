@@ -280,7 +280,9 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         const screenRoom = centredBox(vp, 'panel', panelVisual({ id: entry.id, visual })).maxH, size = () => el.getBoundingClientRect().height / (scaleOf(el) * carrierZoomOf(el)) + pad + 2 + heldBy(el);   // (+ what a picture held to its room still wants: the content zooms down until the picture has its height, never drawn past the panel, Plan 43)
         const landed = !full && gate.current && box.current.key === lockKey && box.current.h > 0 ? box.current.h : Infinity;
         const room = Math.min(screenRoom, landed);
-        const cur = parseFloat(card.style.getPropertyValue('--pz-fit')) || 1;
+        // (the closing check starts enlarged, --pz-big, and the fit brings it down from there)
+        const big = parseFloat(cs.getPropertyValue('--pz-big')) || 1;
+        const cur = parseFloat(card.style.getPropertyValue('--pz-fit')) || big;
         if (full) card.style.removeProperty('--pz-fit');
         // (every panel's floor is its own smallest lettering, never a teaching line's: a table's 12 px heads, a chart's ticks or an outline's kicker would otherwise be zoomed under 12 px,
         //  review 3 Dec P-11; a table that pages never zooms, text-floor.ts)
@@ -296,7 +298,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         } else {
           const smallest = smallestPx(card);
           const floor = (visual === 'table' && paged) || canPage ? 1 : floorOf(Number.isFinite(smallest) ? smallest : 0);
-          let k = full ? 1 : cur, hgt = size();
+          let k = full ? big : cur, hgt = size();
           for (let n = 0; n < 8 && hgt > room && k > floor; n++) { k = Math.max(floor, k * Math.min(0.97, (room / hgt) ** 0.9)); card.style.setProperty('--pz-fit', k.toFixed(3)); hgt = size(); }
         }
       }

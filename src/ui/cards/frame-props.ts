@@ -24,9 +24,11 @@ export function frameProps(current: boolean, live: FrameLive, snap: FrameLive | 
 /** The classes of a words card (the panel's name tab, the six ladders' fill, a tight table's air), from the frame it was let in with.
  *  It takes the whole frame, so a field of it is never left off the call: `pz-tight` was never written for a table panel
  *  on any screen because the call stopped at `visual` (found 12 Dec, HVPG 17 at 440 x 736). */
-export function wordsClasses(id: string, frame: Pick<FrameLive, 'visual' | 'tight'>, tabbed: boolean): string | undefined {
-  const panel = id === 'visual';
+export function wordsClasses(id: string, frame: Pick<FrameLive, 'visual' | 'tight'> & Partial<Pick<FrameLive, 'vars'>>, tabbed: boolean): string | undefined {
+  const panel = id === 'visual', check = id === 'check';
   return [
+    check && (frame.vars as Record<string, unknown> | undefined)?.['--pz-big'] != null ? 'pz-big' : '',
+    check && frame.visual === 'take' ? 'pz-take' : '',
     (id === 'check' || panel) && tabbed ? 'tabbed' : '',
     panel && frame.visual === 'ladders' ? 'fill' : '',
     panel && frame.tight ? 'pz-tight' : '',
