@@ -39,15 +39,11 @@ import { talkOn } from '../../../state/deck.ts';
 export const SAMPLE_MS = 33;
 export const QUIET_MS = 300;   // (the page must be still this long before a step counts as settled: the shortest the checks can use; the copied default for a replay is 600)
 const sleep = (ms: number) => new Promise<void>((ok) => clock.after(ok, ms));
-const CARD_WAIT_MS = 6000, CARD_POLL_MS = 50;
-/** On a talk's slide, waits (real time: a busy machine is late whatever the page clock says) for its first card. A page with nothing on it yet is as still as a finished one. */
-async function cardsUp(): Promise<void> {
-  const owed = () => talkOn() && useUi.getState().stops.length > 0 && !document.querySelector('.dk-card[data-phase="in"]');
-  for (let ms = 0; ms < CARD_WAIT_MS && owed(); ms += CARD_POLL_MS) await sleep(CARD_POLL_MS * clock.scale);
-}
+/** Waits (up to `ms` of real time) for something that arrives late: a busy machine or a download takes as long at any page speed, and 25 s of page time at speed 20 is 1.25 s. */
+export const until = async (cond: () => boolean, ms: number) => { for (let t = 0; t < ms && !cond(); t += 50) await sleep(50 * clock.scale); };
+/** On a talk's slide, waits for its first card: a page with nothing on it yet is as still as a finished one. */
+const cardsUp = () => until(() => !(talkOn() && useUi.getState().stops.length > 0) || !!document.querySelector('.dk-card[data-phase="in"]'), 20000);
 export const settle = async () => { await cardsUp(); return pageSettle({ timeoutMs: 45000, quietMs: QUIET_MS, pollMs: 50 }); };
-/** Waits (up to `ms`) for something an open starts asynchronously (a talk's cover, its charts, its first cards), so the walk's "is the page still?" never reads the instant before it begins. */
-const until = async (cond: () => boolean, ms: number) => { const t = clock.now(); while (!cond() && clock.now() - t < ms) await sleep(50); };
 const talkUp = () => talkOn() && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
 
 /** `talks=a,b`: the walk is of these talks alone, without the views, sheets and patients (`rest=1` keeps them). An unknown id stops the run: a walk of nothing must never read as a pass. */

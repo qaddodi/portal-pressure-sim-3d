@@ -139,6 +139,7 @@ export function judgeScan(s: RawScan): AuditFinding[] {
       if (b.box[0] >= a.box[2]) break;
       if (a.what === b.what) continue;
       if (!!a.modal !== !!b.modal) continue;   // (a sheet over the page is not words over words: what it hides is not read)
+      if (!!a.pinned !== !!b.pinned && a.scrolls && b.scrolls) continue;   // (a menu's list goes under its own pinned foot)
       const o = textOverlap(a, b);
       if (o > 0.2) add('text-overlap', 'fail', `${label(a)} and ${label(b)} overlap by ${Math.round(o * 100)}% of the smaller`, `${a.what} | ${b.what}`, n);
     }

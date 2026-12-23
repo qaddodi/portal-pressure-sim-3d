@@ -564,9 +564,9 @@ export function largestFreeRect(bounds: Rect, blockers: Rect[], gap = 0, aspect 
 
 /** Where a note (the toast, the figure's note, the error note: shell.css) stands in a talk: on the foot of the figure's free room, centred on it and no wider than it, so it never covers a card
  *  or the pill (4 Dec UI review, L-04: in a talk the notes stood at free play's dock height, --bot-occ, over the cards). `foot` is measured from the bottom safe area up, as --bot-occ is. */
-export function noteRoom(plan: Pick<Plan, 'free' | 'pillKey'>, vp: Viewport): { foot: number; cx: number; w: number } {
+export function noteRoom(plan: Pick<Plan, 'free' | 'pillKey'>, vp: Viewport): { foot: number; cx: number; cy: number; w: number } {
   const f = plan.free, cx = Math.round(f.x + f.w / 2), w = Math.max(0, Math.round(f.w - 24)), half = Math.min(440, w) / 2, k = plan.pillKey;
   // (a pill on the figure, a sideways phone's, under the note's band: the note stands over it)
   const overPill = k && k.x < cx + half && k.x + k.w > cx - half ? k.y : Infinity;
-  return { foot: Math.max(0, Math.round(vp.h - vp.safe.bottom - Math.min(f.y + f.h, overPill))), cx, w };
+  return { foot: Math.max(0, Math.round(vp.h - vp.safe.bottom - Math.min(f.y + f.h, overPill))), cx, cy: Math.round(f.y + f.h / 2), w };
 }

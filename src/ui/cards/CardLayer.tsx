@@ -59,7 +59,7 @@ import { lapseCanSkip } from '../deck/lapse-next.ts';
 import { procCanStep } from '../deck/proc-step.ts';
 import { toolCanStep } from '../talk/tool-step.ts';
 import { useCardDrag, justDragged } from './useCardDrag.ts';
-import { cardZoom, emptyTap, keepCardTap, zoomPlan, zoomMargin, zoomsOn } from './card-zoom.ts';
+import { cardZoom, emptyTap, keepCardTap, offerZoom, type Offer, zoomPlan, zoomMargin, zoomsOn } from './card-zoom.ts';
 import { fitOf } from '../charts/fit.ts';
 import { reduced } from '../a11y/motion.ts';
 import { isSwapSwipe } from '../wallet/wallet-machine.ts';
@@ -433,7 +433,10 @@ export function CardLayer({ deck }: { deck: Deck }) {
   };
   // the corner button is offered where the card has room to grow (presenter-ladders.js `zoomOn`: wide, and `zoom.plan()` is not null), which is when it would grow by at least ZOOM_MIN
   const dataBox = dataShown?.rect;
-  const zoomableData = zoomsHere && !!dataBox && !!zoomPlan({ left: dataBox.x, top: dataBox.y, width: dataBox.w, height: dataBox.h }, zoomArea(), zoomMargin(zoomArea(), plan.layout));
+  const grows = zoomsHere && !!dataBox && !!zoomPlan({ left: dataBox.x, top: dataBox.y, width: dataBox.w, height: dataBox.h }, zoomArea(), zoomMargin(zoomArea(), plan.layout));
+  const offer = useRef<Offer | null>(null);
+  if (dataBox) offer.current = offerZoom(offer.current, `${dataKey}|${vp.w}x${vp.h}`, grows);
+  const zoomableData = !!dataBox && !!offer.current?.on;
   // a slide change, a new size (the window's or a card's: the plan was made for the card's size at the tap) or a leaving layout glides the zoom back (nothing in the app snaps: Mohammad, 20 Nov), as the slide's own cards go out and come in on the rail
   useEffect(() => { void cardZoom.close({ reduce: reduceMotion() }); }, [wordsKey, dataKey, vp.w, vp.h, zoomsHere, wordsShown?.rect.h, dataShown?.rect.h]);
   useEffect(() => () => cardZoom.reset(), []);
@@ -455,8 +458,9 @@ export function CardLayer({ deck }: { deck: Deck }) {
     publishReaderVar('--note-dx', `${Math.round(note.cx - vp.w / 2)}px`);
     publishReaderVar('--note-lift', `calc(${note.foot}px - var(--bot-occ, 0px))`);
     publishReaderVar('--note-w', `${note.w}px`);
-  }, [note.foot, note.cx, note.w, vp.w]);
-  useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-lift', '--note-w'] as const) publishReaderVar(k, null); }, []);
+    publishReaderVar('--note-dy', `${Math.round(note.cy - vp.h / 2)}px`);
+  }, [note.foot, note.cx, note.cy, note.w, vp.w, vp.h]);
+  useLayoutEffect(() => () => { for (const k of ['--note-dx', '--note-dy', '--note-lift', '--note-w'] as const) publishReaderVar(k, null); }, []);
 
   // a swipe on the last slide's card bumps it once and a second one ends the talk (the figure comes back); anywhere else it moves the talk
   // (a swipe of any kind while a card is zoomed, on the card or on the dimmed page, or a trackpad's two-finger swipe, glides the zoom back and the slide stays: Plan 43. The buttons and arrow keys still change the slide)

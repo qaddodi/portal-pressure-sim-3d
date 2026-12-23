@@ -62,6 +62,8 @@ test('in a talk a note stands on the foot of the figure\'s free room, centred on
     // (the note's box: one sheet gap, 8 px, over its foot, two lines of body type tall)
     const y1 = vp.h - vp.safe.bottom - n.foot - 8, box = { x: n.cx - w / 2, y: y1 - 56, w, h: 56 };
     for (const c of [...p.cards.map((q) => q.rect), p.pillKey]) assert.ok(!hit(box, c), `${name}: the note ${JSON.stringify(box)} covers ${JSON.stringify(c)}`);
+    const cue = { x: n.cx - 105, y: n.cy - 20, w: 210, h: 40 };   // (the "Preparing…" pill, wait-cue.ts)
+    for (const c of p.cards.map((q) => q.rect)) assert.ok(!hit(cue, c), `${name}: the wait cue covers a card ${JSON.stringify(c)}`);
     assert.ok(box.y >= 0 && w > 120, `${name}: the note has its room`);
   }
 });

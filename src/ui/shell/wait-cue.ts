@@ -3,6 +3,7 @@
 // parts (scene.ts goTo), the Circuit's first open (view-actions.ts) and a pane whose code has not arrived (LazyBoundary). `tests/wait-cue.test.ts` checks that each held path calls it.
 import { clock } from '../../clock/frame.ts';
 import { D_SMALL, fadeMs } from '../a11y/motion.ts';
+import { bindReaderVars, CUE_VARS } from './foot-note.ts';
 
 export const CUE_AFTER_MS = 300;
 export interface CueOptions { /** where it sits: inside this element (centred in it), or over the whole screen when absent */ host?: HTMLElement | null; /** ms of wait before it shows */ after?: number }
@@ -15,7 +16,7 @@ export interface Cue { (): void; /** how far what is read in has come (0 to 1), 
 /** A wait has begun: returns `done`, to call when it ends. A wait shorter than `after` shows nothing at all. */
 export function waitCue(what: string, o: CueOptions = {}): Cue {
   if (typeof document === 'undefined') return () => undefined;
-  let el: HTMLDivElement | null = null, words: HTMLSpanElement | null = null, ended = false, share: number | undefined;
+  let el: HTMLDivElement | null = null, words: HTMLSpanElement | null = null, ended = false, share: number | undefined, unbind = () => {};
   const timer = clock.after(() => {
     if (ended) return;
     const c = document.createElement('div');
@@ -23,6 +24,7 @@ export function waitCue(what: string, o: CueOptions = {}): Cue {
     const spin = document.createElement('i'); spin.setAttribute('aria-hidden', 'true');
     const w = document.createElement('span'); w.textContent = cueWords(what, share);
     words = w; c.append(spin, w);
+    if (!o.host) unbind = bindReaderVars(c, CUE_VARS);
     (o.host ?? document.body).append(c);
     el = c;
     clock.after(() => { if (!ended) c.classList.add('on'); }, 0, 'wait-cue-on');   // (a task later, so the first paint is the cue at 0 and the fade is seen)
@@ -33,7 +35,7 @@ export function waitCue(what: string, o: CueOptions = {}): Cue {
     const c = el;
     if (!c) return;
     c.classList.remove('on');
-    clock.after(() => c.remove(), fadeMs(D_SMALL) + 40, 'wait-cue-off');
+    clock.after(() => { unbind(); c.remove(); }, fadeMs(D_SMALL) + 40, 'wait-cue-off');
   };
   // (the share is kept for a cue that has not shown yet: a short wait shows nothing at all, a longer one shows how far it has come)
   done.progress = (k) => {
