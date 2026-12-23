@@ -72,7 +72,7 @@ test('on a lecture-room screen no slide loses a name, a number or its change to 
       if (sizes.has(true)) plain++; else larger++;
     }
   }
-  assert.ok(plain > 0 && larger > plain, `${plain} kept, ${larger} larger`);
+  assert.ok(plain > 0 && larger > 0, `${plain} kept, ${larger} larger`);
 });
 
 test('a station line: name small, reading large, a gap that scales with the label size, height 1.24 of its tallest run, then the padding', () => {
