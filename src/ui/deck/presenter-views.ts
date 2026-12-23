@@ -29,6 +29,9 @@ export function viewsOf(d: Deck, sayOf: (deck: string, slide: string) => string 
   ];
 }
 
+/** The slide list's names: a slide cut into several for this screen has one title on every part (decks/screen-cuts.ts), so the parts after the first say they go on from it. */
+export const listTitles = (views: readonly { title: string }[]): string[] => views.map((v, i) => (i > 0 && views[i - 1]!.title === v.title ? `${v.title} (continued)` : v.title));
+
 /** The slide list's groups (toggleJump): the stops in order, a new group wherever the kicker changes, each item the stop's index. */
 export function jumpGroups(views: readonly { kicker: string }[]): { k: string; items: number[] }[] {
   const groups: { k: string; items: number[] }[] = [];

@@ -2,8 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { jumpGroups, viewsOf } from '../src/ui/deck/presenter-views.ts';
+import { jumpGroups, viewsOf, listTitles } from '../src/ui/deck/presenter-views.ts';
 import { builtinDeck } from '../src/decks/registry.ts';
+import { loadSource } from '../src/decks/source.ts';
+import { CUTS } from '../src/decks/screen-cuts.generated.ts';
+import { amendSplitPages, SPLIT_PAGES } from '../src/decks/overlay.ts';
 import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { keepAwake, awakeState } from '../src/ui/deck/kit/wake-lock.js';
@@ -16,6 +19,15 @@ test('the slide list groups the stops under their kicker, a new group wherever t
   assert.equal(views.length, stopsOf(d).length, 'the list has the stops the talk plays: the outline, each slide, the quick check');
   assert.deepEqual(groups.flatMap((x) => x.items), views.map((_, i) => i));
   assert.equal(groups[0]!.k, '', 'the outline has no kicker');
+});
+
+test('a slide cut into several for a screen never stands in the list as two rows with one name, on any talk and any screen', async () => {
+  assert.deepEqual(listTitles([{ title: 'A' }, { title: 'B' }, { title: 'B' }, { title: 'B' }, { title: 'C' }]), ['A', 'B', 'B (continued)', 'B (continued)', 'C']);
+  for (const [cls, table] of Object.entries(CUTS)) for (const key of Object.keys(table).filter((k) => k.startsWith('circulation/'))) {
+    const cut = amendSplitPages(await loadSource('circulation', false), { ...SPLIT_PAGES, [key]: table[key]!.n });
+    const names = listTitles(cut.slides.map((s) => ({ title: String(s.title) })));
+    assert.equal(new Set(names).size, names.length, `${cls}: ${key}`);
+  }
 });
 
 test('with the list open only G, Esc, Up and Down are the list\'s: Esc and G shut it, everything else is left to the focused title', () => {

@@ -1,9 +1,10 @@
 import { fmt } from '../ir-shims.js';
+import { PSG } from '../../../../engine/hv-flag.ts';
 export const NOTHING_PINNED = 'Nothing pinned yet. Tap Compare from here on the timeline (or press P) to pin this moment, then change the stent: the table shows what changed.';
 export const DASH = '—';
 // name, unit, decimals, the value from a metrics record (the stent's state, or null with no stent).
 export const ROWS = [
-  { k: 'ppg', n: 'PPG', u: 'mmHg', d: 1, v: (m) => m?.ppg },
+  { k: 'ppg', n: PSG.short, u: 'mmHg', d: 1, v: (m) => m?.ppg },
   { k: 'flow', n: 'Stent flow', u: 'L/min', d: 1, v: (m, st) => st?.flow },
   { k: 'dp', n: 'Across stent', u: 'mmHg', d: 1, v: (m, st) => st?.dp },
   { k: 'open', n: 'Open diameter', u: 'mm', d: 1, v: (m, st) => st?.d },

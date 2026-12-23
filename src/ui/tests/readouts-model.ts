@@ -5,7 +5,7 @@ import { VITALS, vitalReading, bpText } from './kit/vital-read.js';
 import { SCALE, RATE } from '../deck/kit/table-marks.js';
 import { fmt, clamp } from './kit/num.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../engine/hales/portal/pressure-cuts.js';
-import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, stentedBy, PSG, psgSev, psgWord } from '../../engine/hv-flag.ts';
 import type { M } from './frame.ts';
 
 export type Band = 'ok' | 'caution' | 'danger' | 'critical' | 'none';
@@ -67,6 +67,14 @@ export function vitalStatics(): Static[] {
   });
 }
 
+/** The tile as this patient reads it: beside a stent the portal gradient is the PSG, named and rated against its own target (the dock's rule, hv-flag.ts); every other tile is itself. */
+export function tileFor<T extends { id: string }>(t: T, params: unknown): T {
+  if (t.id !== 'ppg' || !stentedBy(params)) return t;
+  let psg = PSG_TILE.get(t);
+  if (!psg) PSG_TILE.set(t, psg = { ...t, k: PSG.short, title: PSG.name, st: psgSev, s: psgWord, ticks: [PSG.target] });
+  return psg as T;
+}
+const PSG_TILE = new WeakMap<object, object>();   // (made once a tile: it is asked for on every display frame)
 /** A tile's number for a frame: null when the HVPG cannot be measured (the engine's metrics hvpgValid: Budd–Chiari takes no catheter) or the tile hides its reading and none was measured. */
 export function readoutValue(t: { id: string; v(m: M): number; hideKey?: string; measured?: () => { hvpg: number } | null }, m: M, params: unknown, hidden: ReadonlySet<string> | null = null): number | null {
   // (a stent is in: no HVPG beside it, F-17)
@@ -87,7 +95,8 @@ export function changeFrom(t: { v(m: M): number; d: number }, now: number, then:
 export function tileRows(m: M, params: unknown, hidden: ReadonlySet<string> | null = null, then: M | null = null): { group: string; rows: Row[] }[] {
   return GROUP_LIST.map(([g]) => ({
     group: g,
-    rows: TILES.filter((t: { group: string }) => t.group === g).map((t: Record<string, any>) => {
+    rows: TILES.filter((t: { group: string }) => t.group === g).map((own: Record<string, any>) => {
+      const t = tileFor(own as Record<string, any> & { id: string }, params);
       const v = readoutValue(t as never, m, params, hidden);
       const lo = t.scale[0] as number, hi = t.scale[1] as number;
       const measured = v != null && !!hidden?.has(t.hideKey ?? '');
