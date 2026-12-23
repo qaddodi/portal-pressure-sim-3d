@@ -4,10 +4,16 @@
 // (textbook.ts textbookDeck), so the spelling and typography rules still apply. A number is never typed here: keep the talk's brace tokens and fact tokens as they are.
 // tests/notes-learner.test.ts holds every key to a slide that exists and every entry to the tokens of the field it replaces.
 import type { Slide } from '../schema.ts';
+import { BUDD_CHIARI } from './learner/budd-chiari.ts';
 
 export type LearnerFields = Partial<Pick<Slide, 'title' | 'line' | 'notes' | 'caveat' | 'vignette' | 'question' | 'caseQ' | 'ask'>>;
 
-export const LEARNER: Readonly<Record<string, LearnerFields>> = {};
+export const LEARNER: Readonly<Record<string, LearnerFields>> = { ...BUDD_CHIARI };
+
+/** Between two paragraphs of a learner's `notes`: the notes' text is one string, and the printed background sets each part as a paragraph (handout.ts blockHTML). */
+export const PARA = '¶';
+/** A slide written for the reader prints its case before its key line, so the reader meets the patient first (Mohammad's pick, 22 Dec 2026). */
+export const patientFirst = (deckId: string, slideId: string): boolean => `${deckId}/${slideId}` in LEARNER;
 
 /** The slide with its learner wording, if it has any. */
 export function learnerSlide(deckId: string, s: Slide): Slide {

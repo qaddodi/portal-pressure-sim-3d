@@ -31,6 +31,7 @@ import { download } from './download.ts';
 import { sayOf } from '../../decks/say/index.ts';
 import { textbookDeck, withoutFigureWords } from '../../decks/say/textbook.ts';
 import { ASKED } from '../../decks/say/asked.ts';
+import { parasOf, patientOver } from './notes-learner.ts';
 import { samePicture } from '../charts/svg.ts';
 import { readoutsOf, readoutsHTML, chartText, labelsOf } from './notes-readouts.ts';
 import { labsHTML, TABLE_SLOT } from './notes-labs.ts';
@@ -461,9 +462,6 @@ const laterOf = (d: Deck, b: NoteBlock): boolean => !b.asked && !!ASKED[d.id]?.l
 export const LEARNER = {
   name: 'Lecture notes', ask: 'Question', later: 'More questions', laterKick: 'Review questions', check: 'Chapter review', toc: 'In this chapter',
 } as const;
-/** A note's sentence that tells the speaker what to press ("Step through it with Next.", "Press Next to step through it: ..."): left off the learner's page. */
-const forSpeaker = (t: string): boolean => /\bNext\b/.test(t) || /^Press\b/.test(t);
-const forLearner = (t: string): string => t.split(/(?<=[.?!])\s+/).filter((x) => !forSpeaker(x)).join(' ');
 
 /** What the foot says of the patients' values and the figures: a textbook's plain statement, never a log of when the pages were made (reviewer, 14 Dec 2026: "reads like an export log"). */
 const ILLUSTRATIVE = 'Patient values and figures are illustrative.';
@@ -687,7 +685,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   // (a Doppler that records no flow prints no box: its sentence stands with the slide's words, notes-charts.ts noFlowLines)
   const said = b.parts.map((p) => lines?.get(p.id) ?? '').filter(Boolean);
   // (the no-flow Doppler's sentence runs on in the last paragraph: alone it stood a lone indented line)
-  const words = b.background.map(forLearner).filter(Boolean);
+  const words = parasOf(b.background);
   if (words.length && said.length) words[words.length - 1] = `${words[words.length - 1]} ${said.join(' ')}`;
   const pics = picturesHTML(b.parts, charts, o.chart, o.captions), key = keyHTML(b.parts, fpsOf, fpAt), bg = words.length ? words : said;
   const shownLabels = [...labelsOf(pics.html), ...(o.same ? [] : labelsOf(figureSvgOf(b, figures) ?? ''))];
@@ -695,7 +693,8 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   // (the slide's summary table, the comparison the talk ends on, across both columns: notes-table.ts. A table of trials keeps its own form (notes-trials.ts) and goes across both columns
   // too: set among what is on screen, it was crammed into one column, four columns of words in 90 mm (landmark-trials p9, design lead's A10, 14 Dec))
   // (the block's lab table prints in its words, before its summary or trial table: the numbers follow that order)
-  const screen = screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d, o.tables);
+  const { patient, screen } = patientOver(d.id, b,
+    screenHTML(b.parts, fpsOf, fpAt, fps[b.at - 1] ?? null, `${chartText(pics.html)} ${bg.join(' ')}`, shownLabels, b.asks, o.held ?? null, d, o.tables));
   const trials = trialsTableHTML(d, b.parts, fpAt);
   const tbl = trials ? `<figure class="pic wide tbl trials-tbl">${trials.replace(TABLE_SLOT, String((o.tables ? ++o.tables.n : 1)))}</figure>`
     : o.tables ? summaryTableHTML(d, b.parts, fpAt, o.tables.n + 1) : '';
@@ -704,7 +703,7 @@ function blockHTML(d: Deck, b: NoteBlock, fps: Fp[], fpAt: At, charts?: Readonly
   const picsHtml = pics.html.includes(TABLE_SLOT) ? pics.html.replace(TABLE_SLOT, o.tables ? String(++o.tables.n) : '1') : pics.html;
   return `<section class="slide">
 <div class="top">
-${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>
+${kick ? `<p class="kick">${esc(kick)}</p>` : ''}<h2><span class="hn n">${numText(b)}</span>${esc(b.title)}</h2>${patient}
 ${key ? `<div class="line-say">${key}</div>` : ''}${eqsHTML(b.parts, o.held?.eqs)}
 ${o.same ? '' : figureHTML(b, figures, o.fig, o.again, o.mons, panelReadings(b.parts.at(-1)!, fpAt), o.tell)}
 ${screen}
@@ -777,7 +776,7 @@ export function handoutHTML(talk: Deck, fpsIn: Fp[] = [], app = '',
   const stepMons = charts && drawn ? takeStepMonitors(blocks, drawn, charts, (id) => panelsOf(figures, id)) : new Map<string, string[]>();
   // (the figures and the charts numbered in one sequence, in the order they print, as a journal numbers its figures; the drop cap on the first block whose background prints)
   let figN = 0;
-  const leadAt = blocks.findIndex((b) => b.background.map(forLearner).some(Boolean));
+  const leadAt = blocks.findIndex((b) => parasOf(b.background).length > 0);
   // (the kicker only where the part changes; a figure's view (the view, its camera, lobule framing and lens) said once as a hero)
   const views = new Set<string>(), held = { last: [] as string[], labs: new Set<string>(), eqs: new Set<string>() }, tables = { n: 0 };
   let prevKick = '';

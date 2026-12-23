@@ -897,6 +897,12 @@
    "teaching | More than | 5 L",
    "teaching | more than | 6 months"
   ],
+  "src/decks/say/learner/budd-chiari.ts": [
+   "teaching | only about | 5 mmHg",
+   "case | … normal | 5 to 10 mmHg",
+   "teaching | pressure about | 25 mmHg",
+   "teaching | pressure from | 6 to 11 mmHg"
+  ],
   "src/decks/say/more.ts": [
    "case | LSM of | 5.6 kPa",
    "teaching | 'Mediastinal radiation | 20 years",
