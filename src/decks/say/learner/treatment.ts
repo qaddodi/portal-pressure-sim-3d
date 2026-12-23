@@ -69,12 +69,11 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
     title: 'Octreotide in an acute variceal bleed',
     line: 'In acute variceal bleeding, octreotide, a somatostatin analog, blocks vasodilator peptides, and the splanchnic inflow falls to {pvFlow}. Its effect on the '
       + 'portal pressure is modest and partly transient.',
-    notes: 'Glucagon is one of the peptides that dilate the splanchnic arterioles. When octreotide inhibits its effect, the arterioles constrict, less blood enters the '
-      + 'portal vein, and the vein becomes narrower. The fall in portal pressure is shorter-lived than with terlipressin, in line with HVPG studies of somatostatin '
-      + 'analogs (Escorsell 2001, Baik 2005). '
-      + '¶ In suspected variceal bleeding, octreotide is started at once (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h) and continued for 2 to 5 days. '
-      + 'Terlipressin and somatostatin are alternatives. The “Resuscitating an acute variceal bleed” talk explains the full sequence of management. Source: '
-      + 'Escorsell 2001; Baik 2005; Wesley 2025.',
+    notes: 'Glucagon is one of the peptides that dilate the splanchnic arterioles. When octreotide inhibits its effect, the arterioles constrict, less blood '
+      + 'enters the portal vein, and the vein becomes narrower. The fall in portal pressure is shorter-lived than with terlipressin, in line with HVPG studies of '
+      + 'somatostatin analogs (Escorsell 2001, Baik 2005). ¶ Octreotide is started as soon as variceal bleeding is suspected, with a {fact:octreotide.dose-50-ug} '
+      + 'bolus followed by 25 to 50 µg/h, and it is continued for 2 to 5 days. Terlipressin and somatostatin are alternatives. The “Resuscitating an acute '
+      + 'variceal bleed” talk explains the full sequence of management. Source: Escorsell 2001; Baik 2005; Wesley 2025.',
   },
   terli: {
     title: 'Terlipressin in HRS-AKI',
@@ -141,26 +140,24 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
     title: 'Fall in the gradient with each treatment',
     line: 'The ring is the patient before treatment, and the dot is the patient on treatment. A TIPS lowers the gradient most, and each drug lowers it by about a '
       + 'fifth or less.',
-    notes: 'Each row is one treatment given alone to the same decompensated patient, with the largest effect at the top and a scale that starts at zero. A TIPS lowers '
-      + 'the gradient by more than half.',
+    notes: 'Each row is one treatment given alone to the same decompensated patient, with the largest effect at the top and a scale that starts at zero. A TIPS '
+      + 'lowers the gradient by more than half. The value for terlipressin is its effect after {fact:terlipressin.dose-2-mg}.',
     caveat: '',
   },
   schisto: {
     title: 'Beta-blockers in a patient with schistosomiasis',
     line: 'The resistance lies in fibrosed portal venules, upstream of the sinusoids that carvedilol’s α1 effect relaxes. The portal vein pressure falls, mainly '
       + 'because the inflow falls, to {pv}. Carvedilol lowers it a little more than propranolol does, because it also lowers the blood pressure.',
-    notes: 'Schistosome eggs lodge in the small portal venules, and granulomas form around them and heal as periportal fibrosis. The resistance to portal flow rises at '
-      + 'this point, and the pressure rises in the portal vein upstream of it. The sinusoids are spared. The wedged hepatic venous pressure (WHVP) therefore '
-      + 'reflects a near-normal sinusoidal pressure, and the HVPG underestimates the portal pressure. Porto-sinusoidal vascular disorder (PSVD) gives the same '
-      + 'presinusoidal picture without the parasite. '
-      + '¶ The HVPG falls a little more on carvedilol because the sinusoidal tone falls. In presinusoidal disease the HVPG never reflected the portal pressure, so '
-      + 'this fall does not protect the varices. Reducing the inflow is the only remaining way to lower the portal pressure. '
-      + '¶ Most trials in non-cirrhotic portal hypertension used propranolol. In hepatosplenic schistosomiasis, a randomized trial (61 patients) and a retrospective '
-      + 'study (57) found no difference in rebleeding between carvedilol and propranolol, and neither measured the portal pressure. For vascular liver disease '
-      + 'Baveno VIII finds the evidence insufficient to prefer carvedilol over other beta-blockers, and it finds no evidence to favor banding over a beta-blocker '
-      + 'for primary prophylaxis. '
-      + '¶ In practice carvedilol is preferred in cirrhosis with CSPH. In PSVD either an NSBB or EVL is acceptable, with no beta-blocker preferred. Source: Baveno '
-      + 'VIII 3.15, 4.6, 8.8, 8.9; Shaker 2014.',
+    notes: 'Schistosome eggs lodge in the small portal venules, and granulomas form around them and heal as periportal fibrosis. The resistance to portal flow '
+      + 'rises at this point, and the pressure rises in the portal vein upstream of it. The sinusoids are spared. The wedged hepatic venous pressure (WHVP) '
+      + 'therefore reflects a near-normal sinusoidal pressure, and the HVPG underestimates the portal pressure. Porto-sinusoidal vascular disorder (PSVD) gives '
+      + 'the same presinusoidal picture without the parasite. ¶ The HVPG falls a little more on carvedilol because the sinusoidal tone falls. In presinusoidal '
+      + 'disease the HVPG never reflected the portal pressure, so this fall does not protect the varices. Of the drugs, only those that reduce the inflow can '
+      + 'lower the portal pressure in this patient. ¶ Most trials in non-cirrhotic portal hypertension used propranolol. In hepatosplenic schistosomiasis, a '
+      + 'randomized trial (61 patients) and a retrospective study (57) found no difference in rebleeding between carvedilol and propranolol, and neither measured '
+      + 'the portal pressure. For vascular liver disease Baveno VIII finds the evidence insufficient to prefer carvedilol over other beta-blockers, and it finds '
+      + 'no evidence to favor banding over a beta-blocker for primary prophylaxis. ¶ In practice carvedilol is preferred in cirrhosis with CSPH. In PSVD either '
+      + 'an NSBB or EVL is acceptable, with no beta-blocker preferred. Source: Baveno VIII 3.15, 4.6, 8.8, 8.9; Shaker 2014.',
   },
   relation: {
     title: 'Response to both drugs across the range of fibrosis',
@@ -177,13 +174,12 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
     title: 'Effect of each treatment on the gradient',
     line: 'Each treatment was given alone to the same patient. Drugs lower the gradient modestly, and a TIPS bypasses the resistance. Where the resistance is '
       + 'presinusoidal, carvedilol adds little.',
-    notes: 'Propranolol, octreotide and terlipressin reduce the portal inflow, and carvedilol reduces the intrahepatic resistance too. EVL eradicates the varices, but '
-      + 'the portal pressure remains high. A TIPS lowers the gradient most and resolves the ascites, at the cost of hepatic portal perfusion and a risk of hepatic '
-      + 'encephalopathy. '
-      + '¶ In practice the treatments are combined. After a bleed an NSBB is given with EVL. In acute variceal bleeding octreotide or terlipressin is given with EVL '
-      + 'and, for high-risk patients, a preemptive TIPS. The arterial pressure in the table is the reading to follow on a beta-blocker, because the dose depends on '
-      + 'it. '
-      + '¶ In schistosomiasis the HVPG misleads, because the WHVP reflects the sinusoids, which the periportal fibrosis spares. The table has no column for the '
-      + 'varix, because a varix shrinks over weeks after the pressure falls, and a value read days after a drug was started would show this delay.',
+    notes: 'Propranolol, octreotide and terlipressin reduce the portal inflow, and carvedilol reduces the intrahepatic resistance too. EVL eradicates the '
+      + 'varices, but the portal pressure remains high. A TIPS lowers the gradient most and resolves the ascites, at the cost of hepatic portal perfusion and a '
+      + 'risk of hepatic encephalopathy. ¶ In practice the treatments are combined. After a bleed an NSBB is given with EVL. In acute variceal bleeding '
+      + 'octreotide or terlipressin is given with EVL and, for high-risk patients, a preemptive TIPS. The arterial pressure in the table is the reading to follow '
+      + 'on a beta-blocker, because the dose depends on it. ¶ In schistosomiasis the HVPG underestimates the portal pressure, because the WHVP reflects the '
+      + 'sinusoids, and the fibrosis lies upstream of them. The table has no column for the varix, because a varix shrinks over weeks after the pressure falls, '
+      + 'and a value read days after a drug was started would show this delay.',
   },
 };

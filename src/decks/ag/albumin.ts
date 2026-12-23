@@ -16,7 +16,7 @@ const ALBUMIN_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "Which four situations call for short-term albumin in cirrhosis?",
+   "In which four situations is short-term albumin given in cirrhosis?",
    "SBP, AKI beyond stage 1A, a large-volume paracentesis, and HRS-AKI together with terlipressin (Baveno VIII 6.18 for HRS-AKI)."
   ],
   [

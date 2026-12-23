@@ -28,7 +28,8 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "When is screening EGD done, and what is the treatment if the varices are large with red wale marks?",
-   "In the second trimester, unless one was done in the year before conception. In primary prophylaxis a beta-blocker or band ligation is used, not both. Red wale marks indicate a high-risk varix. With them, band ligation is usually preferred in pregnancy, and propranolol is the beta-blocker otherwise."
+   "In the second trimester, unless one was done in the year before conception. In primary prophylaxis a beta-blocker or band ligation is used, not both. "
+     + "Red wale marks indicate a high-risk varix. With them, either propranolol alone or band ligation in its place is reasonable in pregnancy."
   ],
   [
    "Which vasoactive drug is avoided in variceal bleeding during pregnancy?",

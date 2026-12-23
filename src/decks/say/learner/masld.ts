@@ -48,11 +48,11 @@ export const MASLD: Readonly<Record<string, LearnerFields>> = {
     title: 'Diagnosis of CSPH at a BMI of 30 or more',
     line: 'The {fact:stiffness.cutoff-25-kpa} rule needs {fact:lsm.rulein.bmi}. ANTICIPATE-NASH, which includes the BMI, estimates the probability of CSPH, and ≥75% '
       + 'means CSPH.',
-    notes: 'Baveno VIII names two validated models for MASLD with obesity. One is ANTICIPATE-NASH, which is built on the LSM, the platelet count and the BMI, and the '
-      + 'other is NICER. The probability is calculated separately, with the BMI. '
-      + '¶ An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone. In this zone a validated model or a spleen stiffness measurement (SSM) decides. The '
-      + 'splenic vein drains into the portal vein, so when the portal pressure rises, the spleen becomes congested and its stiffness increases. An SSM '
-      + '{fact:ssm.rulein} rules CSPH in. Hers is below that cut-off, so her SSM does not decide her case. Source: Baveno VIII 1.16; Wu 2026.',
+    notes: 'Baveno VIII names two validated models for MASLD with obesity. One is ANTICIPATE-NASH, which is built on the LSM, the platelet count and the BMI, and '
+      + 'the other is NICER. The probability is calculated separately, with the BMI. ¶ An LSM of {fact:lsm.range-15-to-25-kpa} is the indeterminate zone. In this '
+      + 'zone a validated model or a spleen stiffness measurement (SSM) is used. The splenic vein drains into the portal vein, so when the portal pressure rises, '
+      + 'the spleen becomes congested and its stiffness increases. An SSM {fact:ssm.rulein} rules CSPH in. Hers is below that cut-off, so her SSM does not '
+      + 'establish CSPH. Source: Baveno VIII 1.16; Wu 2026.',
   },
   start: {
     title: 'Liver stiffness in a patient without CSPH',

@@ -60,8 +60,8 @@ export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   secprop: {
     title: 'Secondary prophylaxis in a patient with ascites',
-    line: 'After a bleed, carvedilol with EVL comes first. The ascites in this patient is a second decompensating event, so Baveno VIII adds that TIPS and liver '
-      + 'transplant may be considered.',
+    line: 'After a bleed, the first-line treatment is carvedilol with EVL. This patient also has ascites, which makes two decompensating events, so Baveno VIII '
+      + 'adds that TIPS and liver transplant may be considered.',
     notes: 'The figure shows the Baveno VIII algorithm for a patient who is recovering from an esophageal variceal bleed and is not eligible for rescue or preemptive '
       + 'TIPS. When the bleed is the only decompensating event, carvedilol is preferred over the other beta-blockers, with EVL, whether or not the patient took one '
       + 'before (a strong recommendation). A patient who cannot receive one of the two continues the other alone (a strong recommendation). '

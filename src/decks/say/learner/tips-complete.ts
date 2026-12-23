@@ -58,15 +58,15 @@ export const TIPS_COMPLETE: Readonly<Record<string, LearnerFields>> = {
     title: 'Assessment before a TIPS',
     line: 'A TIPS raises preload and diverts ammonia-rich portal blood past the liver. For this reason the heart, the kidneys and prior encephalopathy are assessed '
       + 'first. The “Who should get a TIPS” talk shows each on a patient. Age ≥70 or frailty alone does not exclude a TIPS.',
-    notes: 'The portal blood that passes through the stent returns directly to the systemic veins, and the preload and the cardiac output increase suddenly. A heart '
-      + 'with diastolic dysfunction may not accommodate this increase, and heart failure can develop. Cardiac and renal function carry the most weight in the '
-      + 'assessment. Baveno VIII asks for renal function to be staged before a TIPS for ascites, and for the history of hepatic encephalopathy and its medicines to '
-      + 'be reviewed. A history of overt hepatic encephalopathy is not an absolute contraindication, and rifaximin should be considered before an elective TIPS. '
-      + '¶ Several other findings are not absolute contraindications. For a preemptive TIPS these are acute-on-chronic liver failure, overt hepatic encephalopathy, '
+    notes: 'The portal blood that passes through the stent returns directly to the systemic veins, and the preload and the cardiac output increase suddenly. A '
+      + 'heart with diastolic dysfunction may not accommodate this increase, and heart failure can develop. Cardiac and renal function carry the most weight in '
+      + 'the assessment. Baveno VIII advises staging the renal function before a TIPS for ascites, and reviewing the history of hepatic encephalopathy and its '
+      + 'medicines. A history of overt hepatic encephalopathy is not an absolute contraindication, and rifaximin should be considered before an elective TIPS. ¶ '
+      + 'Several other findings are not absolute contraindications. For a preemptive TIPS these are acute-on-chronic liver failure, overt hepatic encephalopathy, '
       + 'a high bilirubin, the MELD score and severe alcohol-associated hepatitis. A liver tumor is not an absolute contraindication unless it lies along the '
-      + 'planned TIPS tract. Frailty or sarcopenia alone should neither indicate nor contraindicate a TIPS. At age 70 or over with refractory ascites, the decision '
-      + 'is made case by case. TIPS and liver transplant are discussed together. Source: Baveno VIII 4.15, 4.19, 5.33, 6.4, 6.8, 6.9, 6.14, 6.15, 6.16; Rajesh 2020; '
-      + 'Saltini 2023.',
+      + 'planned TIPS tract. Frailty or sarcopenia alone should neither indicate nor contraindicate a TIPS. At age 70 or over with refractory ascites, the '
+      + 'decision is made case by case. TIPS and liver transplant are discussed together. Source: Baveno VIII 4.15, 4.19, 5.33, 6.4, 6.8, 6.9, 6.14, 6.15, 6.16; '
+      + 'Rajesh 2020; Saltini 2023.',
   },
   play: {
     title: 'Placement of a TIPS',

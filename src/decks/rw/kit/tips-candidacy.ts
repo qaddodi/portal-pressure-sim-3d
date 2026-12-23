@@ -367,7 +367,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "line": "Two months on, the ascites is {asc} and the PSG {ppg}; {shunt} of the blood bypasses the liver, yet liver blood flow holds at {liver} of normal as the artery makes up the difference.",
    "ask": [
     "What does the liver lose when a TIPS reduces ascites?",
-    "Portal perfusion: much of the portal blood bypasses the liver, and the artery makes up the liver's blood flow."
+    "Portal perfusion: much of the portal blood bypasses the liver, and the artery makes up only part of the loss."
    ],
    "site": "sin",
    "cam": "liver",

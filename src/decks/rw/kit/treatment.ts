@@ -342,7 +342,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Octreotide in an acute bleed",
    "line": "In acute variceal bleeding, octreotide, a somatostatin analog, blocks vasodilator peptides, so splanchnic inflow falls to {pvFlow}. Its effect on portal pressure is modest, partly transient.",
-   "notes": "In suspected variceal bleeding, octreotide is started at once (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h), continued for {fact:bleed.vasoactive.days}. The full management "
+   "notes": "Octreotide is started as soon as variceal bleeding is suspected (a {fact:octreotide.dose-50-ug} bolus, then 25 to 50 µg/h) and is continued for {fact:bleed.vasoactive.days}. The full management "
      + "sequence is in the {talk:variceal-bleed} talk. Terlipressin and somatostatin are alternatives. Octreotide's fall in portal pressure is shorter-lived "
      + "than terlipressin's; the model holds each drug's effect and draws this "
      + "as a smaller fall (splanchnic resistance × 1.35 against × 1.9), in line with HVPG studies of somatostatin analogs (Escorsell 2001, Baik 2005). "

@@ -46,11 +46,11 @@ const STIFFNESS_DATA: CopiedDeck = {
   ],
   [
    "What LSM rules CSPH in at a first visit, and in whom does that rule not apply?",
-   "{fact:lsm.ge-25-kpa}, in viral and alcohol-associated cirrhosis and in MASLD with a BMI <30. At a BMI ≥30, ANTICIPATE-NASH decides."
+   "{fact:lsm.ge-25-kpa}, in viral and alcohol-associated cirrhosis and in MASLD with a BMI <30. At a BMI ≥30, ANTICIPATE-NASH is used."
   ],
   [
-   "A patient in the indeterminate zone cannot take carvedilol. What spares screening endoscopy?",
-   "LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets}, or spleen stiffness (SSM) {fact:ssm.spare}. Otherwise screening endoscopy goes ahead."
+   "A patient in the indeterminate zone cannot take carvedilol. When can screening endoscopy be omitted?",
+   "LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets}, or spleen stiffness (SSM) {fact:ssm.spare}. Otherwise screening endoscopy is performed."
   ],
   [
    "Name two situations where LSM misleads.",
@@ -416,7 +416,8 @@ const STIFFNESS_DATA: CopiedDeck = {
    "notes": "Between 15 and 25 kPa, or with platelets <150K, Baveno VIII does not decide on LSM alone. He is not obese, so ANTICIPATE can be used. ANTICIPATE estimates the probability of CSPH from LSM and platelet count, and an SSM {fact:ssm.rulein} with the 100 Hz probe also establishes it. Splenomegaly fits portal hypertension but does not establish it. Baveno VIII leaves him there: it prefers re-evaluation at 12 months (a weak recommendation), and reserves screening endoscopy for a patient who cannot take an NSBB, unless LSM {fact:lsm.spare} with platelets {fact:lsm.ruleout.platelets} or SSM {fact:ssm.spare} spares it. AASLD 2024 reads the same numbers differently: its rule of five presumes CSPH at an LSM of {fact:lsm.range-20-to-24p9-kpa} with platelets <150K, an NSBB, preferably carvedilol, is to be considered for CSPH, and a patient who takes one needs no screening endoscopy. His HVPG of {hvpg} is consistent with the AASLD reading. His SSM, {ssm}, lies between the two spleen cut-offs: too high to spare endoscopy and too low to establish CSPH, which is why he remains indeterminate under Baveno VIII. Most centers do not need HVPG measurement for this decision. Sources: Baveno VIII 1.16, 1.16c, 1.17, 1.19; AASLD 2024 statements 7, 12, 14.",
    "ask": [
     "An LSM of {lsm} with platelets of {plt}: what does Baveno VIII do?",
-    "He is indeterminate: re-evaluate {fact:interval.in-12-months} or add ANTICIPATE or an SSM; otherwise endoscopy or an HVPG decides (1.17, 1.19). No beta-blocker is indicated until CSPH is shown."
+    "He is indeterminate: re-evaluate {fact:interval.in-12-months} or add ANTICIPATE or an SSM; otherwise endoscopy or an HVPG measurement follows (1.17, "
+      + "1.19). No beta-blocker is indicated until CSPH is shown."
    ]
   },
   {
@@ -455,7 +456,7 @@ const STIFFNESS_DATA: CopiedDeck = {
    "notes": "Besides MASLD with a BMI <30, the rule-in covers viral and alcohol-associated cirrhosis. The validated model that Baveno VIII uses in this setting is ANTICIPATE-NASH, built on LSM, platelet count and BMI. The LSM is nearly as high as in case 2, so check the etiology and BMI before applying the zones. The BMI limit applies to LSM only: with the 100 Hz probe the SSM rule-in holds at any BMI (1.16c), so his SSM by itself establishes CSPH. If either test establishes CSPH, carvedilol is started, as in case 2. (Baveno VIII 1.14, 1.16.)",
    "ask": [
     "Why does an LSM {fact:lsm.rulein} rule CSPH in for case 2 but not for case 4?",
-    "The {fact:stiffness.cutoff-25-kpa} rule is for a BMI <30. At a BMI of 36, ANTICIPATE-NASH or an SSM {fact:ssm.rulein} decides."
+    "The {fact:stiffness.cutoff-25-kpa} rule is for a BMI <30. At a BMI of 36, ANTICIPATE-NASH or an SSM {fact:ssm.rulein} is used."
    ]
   },
   {

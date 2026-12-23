@@ -90,14 +90,14 @@ sheet 7 blank 4.4% fill 1.00
       div.plate-body y7.8 h109.1 w185.9 fig 185.9x109.1 "PV 20PV 21PV 22aPV 20PV 21"
         figure.fig.group y0.0 h109.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
         div.plate-text y109.1 h0.0 w0.0 ""
-sheet 8 blank 5.8% fill 1.00
+sheet 8 blank 6.8% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 11 Path. Case 1Case 1"
-    div.col y0.0 h223.9 w90.0 "Fig. 11 Path. Case 1Case 1"
+    div.col y0.0 h209.9 w90.0 "Fig. 11 Path. Case 1Case 1"
       section.slide.cont.open y0.0 h64.2 w90.0 "Fig. 11 Path."
-      section.slide.open y64.2 h159.7 w90.0 "Case 1Case 1: untreated he"
-    div.col y223.9 h204.4 w90.0 "Screening endoscopy is spa"
-      section.slide.cont y0.0 h36.2 w90.0 "Screening endoscopy is spa"
-      section.slide.open y36.2 h168.2 w90.0 "Case 2Case 2: abstinent al"
+      section.slide.open y64.2 h145.7 w90.0 "Case 1Case 1: untreated he"
+    div.col y209.9 h213.7 w90.0 "Of patients who meet this "
+      section.slide.cont y0.0 h45.5 w90.0 "Of patients who meet this "
+      section.slide.open y45.5 h168.2 w90.0 "Case 2Case 2: abstinent al"
 sheet 9 blank 6.2% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Screening endoscopy is omi"
     div.col y0.0 h203.6 w90.0 "Screening endoscopy is omi"

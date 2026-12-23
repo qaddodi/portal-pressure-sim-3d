@@ -317,7 +317,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
      + "the blood loss and reassess after resuscitation before attributing the injury to HRS-AKI. She is still taking carvedilol here. Infection and "
      + "overdiuresis can cause the same hypotension. Sources: Baveno VIII 4.6.",
    "ask": [
-    "What blood pressure thresholds call for holding carvedilol?",
+    "At what blood pressure is carvedilol held?",
     "A systolic blood pressure {fact:carvedilol.hold.sbp} or a MAP {fact:carvedilol.hold.map} (Baveno VIII 4.6)."
    ]
   },
