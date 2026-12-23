@@ -52,5 +52,12 @@
 .rm-thumb { display: grid; grid-template-columns: 24px 96px; align-items: center; gap: var(--sp-2); }
 .rm-thumb > i { display: block; aspect-ratio: 16 / 9; overflow: hidden; border-radius: var(--r-inner); background: rgb(var(--black-rgb) / .3); }
 .rm-thumb img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* A screen on its side (an iPad, a phone turned): the picture on the left, the words and buttons beside it. */
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) {
+  display: grid; grid-template-columns: minmax(0, 1fr) 360px; grid-template-rows: auto auto minmax(0, 1fr) auto auto auto; column-gap: 16px; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > * { grid-column: 2; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > :is(.rm-top, .rm-lost) { grid-column: 1 / -1; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > .rm-picture { grid-column: 1; grid-row: 3 / -1; align-self: center; }
+:where(:root[data-layout="wide"], :root[data-layout="phone-side"]) .rm:not(.rm-notice) > .rm-words { grid-row: 3; }
 @keyframes rm-in { from { opacity: 0; } to { opacity: 1; } }
 }

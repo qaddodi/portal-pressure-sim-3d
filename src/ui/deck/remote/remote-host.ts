@@ -150,6 +150,12 @@ export function hostRemote(): void {
     const wide = readBox(document.getElementById('root') ?? document.body).width;
     if (sceneApi.farHand(x * wide, y * wide, k)) { turned = true; changed = clock.now(); again = true; }
   }
+  /** Two fingers on the phone: zoom about the place midway between them, then slide the figure as far as they moved. */
+  function slide(x: number, y: number, dx: number, dy: number, k: number): void {
+    if (useUi.getState().black) return;
+    const wide = readBox(document.getElementById('root') ?? document.body).width;
+    if (sceneApi.farPinch(...onWindow(x, y), dx * wide, dy * wide, k)) { turned = true; changed = clock.now(); again = true; }
+  }
   function putBack(): void { turned = false; sceneApi.refit(); changed = clock.now(); again = true; }
 
   function carry(m: PhoneMsg): void {
@@ -160,6 +166,7 @@ export function hostRemote(): void {
     else if (m.t === 'lift') { lifted = m.n; lift(); }
     else if (m.t === 'tap') { lift(); enlarge(m.x, m.y); }
     else if (m.t === 'turn') { lift(); turn(m.x, m.y, m.k); }
+    else if (m.t === 'two') { lift(); slide(m.x, m.y, m.dx, m.dy, m.k); }
     else if (m.t === 'fit') { if (turned) putBack(); }
     else if (m.t === 'ink') { lift(); if (!ui.black) ink.point(...onWindow(m.x, m.y), m.s); }
     else if (m.t === 'wipe') ink.clear();

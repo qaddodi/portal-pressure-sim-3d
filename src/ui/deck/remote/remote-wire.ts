@@ -53,8 +53,8 @@ export type Act = 'play' | 'step' | 'pause' | 'resume' | 'replay';
 export const ACT_WORDS: Record<Act, string> = { play: 'Play', step: 'Next step', pause: 'Pause', resume: 'Resume', replay: 'Replay' };
 const isAct = (v: unknown): v is Act => typeof v === 'string' && Object.hasOwn(ACT_WORDS, v);
 
-/** What a phone may ask of the talk; places are parts of the computer's window. `pt` points, `tap` enlarges, `turn` turns the figure and zooms it by `k`, `fit` puts it back; `ink` draws.
- *  `n` numbers the hold: a place from a lifted one is late. */
+/** What a phone may ask; places are parts of the computer's window. `pt` points, `tap` enlarges, `turn` turns the figure, `two` zooms and slides it, `fit` puts it back.
+ *  `ink` draws; `n` numbers the hold: a place from a lifted one is late. */
 export type PhoneMsg =
   | { t: 'hello'; proof: string }
   | { t: 'next' | 'prev' | 'black' | 'ping' }
@@ -62,7 +62,8 @@ export type PhoneMsg =
   | { t: 'act'; a: Act }
   | { t: 'pt'; x: number; y: number; n: number }
   | { t: 'lift'; n: number } | { t: 'tap'; x: number; y: number }
-  | { t: 'turn'; x: number; y: number; k: number } | { t: 'fit' } | { t: 'wipe' }
+  | { t: 'turn'; x: number; y: number; k: number }
+  | { t: 'two'; x: number; y: number; dx: number; dy: number; k: number } | { t: 'fit' } | { t: 'wipe' }
   | { t: 'ink'; x: number; y: number; s: boolean };
 
 const str = (v: unknown): v is string => typeof v === 'string';
@@ -71,7 +72,7 @@ const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <
 const span = (v: unknown, most: number): v is number => typeof v === 'number' && v >= -most && v <= most;
 export function phoneMsg(m: unknown): PhoneMsg | null {
   if (!m || typeof m !== 'object') return null;
-  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; k?: unknown; s?: unknown; n?: unknown; proof?: unknown };
+  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; proof?: unknown };
   if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
   if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
   if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
@@ -79,6 +80,9 @@ export function phoneMsg(m: unknown): PhoneMsg | null {
   if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
   if (o.t === 'lift') return int(o.n) ? { t: 'lift', n: o.n } : null;
   if (o.t === 'turn') return span(o.x, 2) && span(o.y, 2) && span(o.k, 5) && o.k > 0.2 ? { t: 'turn', x: o.x, y: o.y, k: o.k } : null;
+  if (o.t === 'two' && unit(o.x) && unit(o.y) && span(o.dx, 2) && span(o.dy, 2) && span(o.k, 5) && o.k > 0.2) {
+    return { t: 'two', x: o.x, y: o.y, dx: o.dx, dy: o.dy, k: o.k };
+  }
   if (o.t === 'fit' || o.t === 'wipe') return { t: o.t };
   if (o.t === 'ink') return unit(o.x) && unit(o.y) ? { t: 'ink', x: o.x, y: o.y, s: o.s === true } : null;
   if (o.t === 'tap') return unit(o.x) && unit(o.y) ? { t: 'tap', x: o.x, y: o.y } : null;

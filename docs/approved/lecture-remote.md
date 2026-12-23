@@ -5,14 +5,16 @@ It extends the 29 Nov "Presenter view only for Macs": the Mac's notes window sta
 test `tests/remote-lecture.test.ts`.
 
 ## Traits
-- **Joining:** a Mac's title slide carries a small card, lower left: a code, "Run this talk from your iPhone", "Point the camera here." The card goes once a phone is in.
+- **Joining:** a Mac's title slide carries a small card, lower left: a code, "Run this talk from your iPhone or iPad", "Point the camera here." The card goes once a phone is in.
 - **Big screen:** with a phone in, the bar's buttons leave the screen and the glass keeps only the colour key. The bar comes back if the phone is silent for 8 s.
 - **Phone (layout B, dark):** "4 of 18 · On time" and the talk clock; the big screen's picture with "Hold to point"; the line to say; "Ask" when a question is asked aloud;
   "Next" and the next title; Slides and Black screen; Back and a wide Next ("Finish" at the end).
 - **The picture's gestures** (22 Dec, he asked for the lot; the gestures are our choice): hold still (220 ms) and then move points, lifting puts the spotlight away; a tap
-  enlarges the card there and the next puts it back; a drag turns the figure and a pinch zooms it, in a talk too (his 4 Dec "the screen is the slide's" still holds for
+  enlarges the card there and the next puts it back; a drag turns the figure; two fingers zoom it about the place between them and slide it when they move together (at any zoom, never out of reach), in a talk too (his 4 Dec "the screen is the slide's" still holds for
   the computer's own mouse); "Reset view", Next or Back puts the slide's own view back. A held point silent for 2 s is let go.
 - **Draw:** "Draw" under the picture gives the finger a pen in the laser's red (one finger only draws, nothing else happens) until "Done"; Erase, or moving on, clears it.
+  An Apple Pencil draws without asking (it turns Draw on); after that fingers leave no ink, so a resting palm does nothing until "Done".
+- **iPad and sideways screens** (22 Dec, he expects the remote to work there): held sideways the picture is on the left and the words and buttons beside it.
 - **Tap to enlarge:** the talk's card zoom, a case or check card too. A card already too large to grow by a fifth stays as it is.
 - **Play, pause, replay:** one button beside the picture's caption, only on a slide that has something to play: a time-lapse says Pause, Resume and then Replay;
   a procedure says what its card's round button says (Play, Next step, Replay).
