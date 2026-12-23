@@ -410,6 +410,7 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "path-psvdscope",
+   "preset": "psvd",
    "cam": "liver",
    "glow": [
     "liver"
@@ -439,6 +440,7 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "path-psvdscore",
+   "preset": "psvd",
    "cam": "lobule:triad",
    "glow": [
     "lobule:triad"
@@ -482,6 +484,7 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "psvd-care",
+   "preset": "psvd",
    "cam": "liver",
    "glow": [
     "liver"
