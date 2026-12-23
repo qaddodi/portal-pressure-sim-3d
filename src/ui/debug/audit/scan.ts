@@ -20,8 +20,8 @@ export interface ScanItem {
   fading?: boolean;
   /** inside an open sheet, menu or the cover: it stands over the page on purpose */
   modal?: boolean;
-  /** It stands in a pinned (sticky) part of a list, which the list scrolls under. */
-  pinned?: boolean;
+  /** It is scrolled out of its list, so nobody sees it where its box says. */
+  away?: boolean;
   /** text only: inside a card the app itself zoomed down to fit (`--pz-fit`, the data card's last step: owner, 22 Nov, "keep shrink"): its size on the screen is the fit's, not a fault */
   fitted?: boolean;
   /** text only: the element it is in (tag, id, two classes), so a bare number in a finding can be found */
@@ -48,6 +48,12 @@ const MAX_ITEMS = 2600, MAX_HIT = 900;
 const MODAL = '[role="dialog"], [aria-modal="true"], .pz-cover, #preview-badge';
 
 /** A computed colour as 'rgba(r, g, b, a)' (0-255), or null for a form this cannot read (color-mix and friends come back as color(srgb r g b / a)). */
+/** Less than a quarter of a line shows in what its scrolling list leaves of it. */
+export function scrolledAway(b: Box, view: Box): boolean {
+  const w = Math.min(b[2], view[2]) - Math.max(b[0], view[0]), h = Math.min(b[3], view[3]) - Math.max(b[1], view[1]);
+  return w <= 0 || h < (b[3] - b[1]) / 4;
+}
+
 type Paint = Pick<CSSStyleDeclaration, 'backgroundColor' | 'backgroundImage' | 'boxShadow' | 'borderTopWidth' | 'paddingLeft' | 'paddingRight' | 'paddingTop' | 'paddingBottom'>;
 /** What a person sees of a button: one with no paint of its own is its words, and the padding round them is only room to tap (the Chart's "10 s", 9 px of it past the row's edge). */
 export function seenBox(b: Box, cs: Paint): Box {
@@ -66,7 +72,7 @@ export function normColour(c: string): string | null {
 const alphaOf = (c: string): number => { const m = /,\s*([\d.]+)\)$/.exec(c); return m ? +m[1]! : 1; };
 
 /** `clip`: where a hidden or clipping ancestor cuts it (scrolling lists do not cut text off: you scroll to it). `view`: the same, plus scrolling ancestors: the only part of it a pointer can reach. */
-interface Vis { ok: boolean; opacity: number; clip: Box | null; view: Box | null; scrolls: boolean; pinned?: boolean }
+interface Vis { ok: boolean; opacity: number; clip: Box | null; view: Box | null; scrolls: boolean }
 const HIDDEN: Vis = { ok: false, opacity: 0, clip: null, view: null, scrolls: false };
 
 /** Short name of an element for a finding: tag, id, first two classes. */
@@ -111,8 +117,7 @@ export function scanPage(doc: Document = document, win: Window = window): RawSca
         // lint-ok layout-read: the audit reads the page once, on request, never in a frame
         const own = cuts || scrolling ? box(el.getBoundingClientRect()) : null;
         const clip = cuts && own ? meet(up.clip, own) : up.clip, view = own ? meet(up.view, own) : up.view;
-        const pinned = up.pinned || cs.position === 'sticky';
-        v = { ok: true, opacity: up.opacity * (parseFloat(cs.opacity) || 0), clip, view, scrolls: up.scrolls || scrolling, pinned };
+        v = { ok: true, opacity: up.opacity * (parseFloat(cs.opacity) || 0), clip, view, scrolls: up.scrolls || scrolling };
       }
     }
     memo.set(el, v);
@@ -205,7 +210,7 @@ export function scanPage(doc: Document = document, win: Window = window): RawSca
         if (w > 0 && h > 0) quad = turnedQuad((r.left + r.right) / 2, (r.top + r.bottom) / 2, w, h, fold);
       }
       const item: ScanItem = { kind: 'text', what: s.slice(0, 48), box: b, ...(quad ? { quad, turn: Math.round(fold) } : null),
-        clip: v.clip, scrolls: v.scrolls, ...(v.pinned ? { pinned: true } : null),
+        clip: v.clip, scrolls: v.scrolls, ...(v.scrolls && v.view && scrolledAway(b, v.view) ? { away: true } : null),
         opacity: v.opacity, fading: (v.opacity < 0.999 && fadingUp(p)) || undefined,
         modal: !!p.closest(MODAL) || undefined, fitted: !!p.closest('[style*="--pz-fit"]') || undefined, by: nameOf(p), px, bold, fg: fg ?? undefined, bg };
       items.push(item); holders.push({ el: p, item });
