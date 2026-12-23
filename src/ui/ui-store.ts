@@ -22,6 +22,7 @@ export const atEnd = (s: { stops: Stop[]; pos: Pos; page: number | 'last'; pageC
 
 /** The one place that says what Next does: a step of the talk (`'moved'`), or from the last stop with no page left `'end'` (the caller then ends the talk, cards/advance.ts `endTalk`). */
 export function stepNext(ui: ReturnType<typeof useUi.getState> = useUi.getState()): 'moved' | 'end' {
+  if (ui.aside && atEnd(ui)) { ui.endAside(); return 'moved'; }   // (an aside never ends the talk: it goes back to the slide it was asked on)
   if (atEnd(ui)) return 'end';
   ui.move('next');
   return 'moved';
@@ -43,6 +44,12 @@ export interface Boxes {
   stop?: number;
 }
 
+/** Where a talk stands: what an aside goes back to. */
+export interface Place { deck: Deck; stops: Stop[]; pos: Pos }
+/** A slide, a patient or a treatment shown to answer a question, with the slide it was asked on (`from`). `made`: a slide made for the question alone, by its readings. */
+export interface Aside { from: Place; made: readonly AskedRow[] | null }
+export interface AskedRow { name: string; was: string | null; now: string }
+
 export interface UiState {
   /** The talk on show (built in, or one of your own); null in free play. */
   deck: Deck | null;
@@ -53,6 +60,15 @@ export interface UiState {
   /** Rises with every start, so starting the talk already on show (From the start) opens it again. */
   nonce: number;
   openDeck(deck: Deck | null, at?: number, slideId?: string | null): void;
+  /** The talk has stepped aside for a question (null: it is on its own slides). Asides do not nest: each goes back to the slide the first was asked on. */
+  aside: Aside | null;
+  openAside(to: Place, made: Aside['made']): void;
+  /** Back to the slide the question was asked on, or (`stop`) to another slide of that talk. */
+  endAside(stop?: number): void;
+  /** The start whose stops are already in (an aside brings its own): the talk's UI does not lay them again. */
+  placed: number;
+  /** The position an aside came back to: its links take it as Back from the slide after, so its days are lived and its procedure done. */
+  returned: Pos | null;
   /** The black screen (B, . or W) and the slide list (G) are over the talk. */
   black: boolean;
   jump: boolean;
@@ -102,6 +118,13 @@ export const noBoxes = (): Boxes => ({ words: null, data: null, strip: null, bar
 export const talkRects = (b: Boxes): Rect[] => [b.words, b.data, b.strip, ...b.bars].filter((r): r is Rect => !!r && r.w > 0 && r.h > 0);
 const sameRect = (a: Rect | null, b: Rect | null) => (a === b) || (!!a && !!b && a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h);
 
+/** The talk put at a place in one write. Another deck comes with its stops; the room the last slide's cards left is not its own (`boxes.stop`), so its camera waits for its cards. */
+const placeAt = (s: UiState, to: Place): Partial<UiState> => ({
+  pos: to.pos, wallet: resetForSlide(s.wallet), page: 0, pageCount: 1, jump: false,
+  ...(to.deck === s.deck ? {} : {
+    deck: to.deck, stops: to.stops, startAt: to.pos.stop, startSlide: null, nonce: s.nonce + 1, placed: s.nonce + 1, readings: {}, docked: false, dockShown: false, boxes: { ...s.boxes, stop: -1 } }),
+});
+
 export const useUi = create<UiState>((set, get) => ({
   deck: null,
   startAt: 0,
@@ -110,7 +133,21 @@ export const useUi = create<UiState>((set, get) => ({
   // (Leaving a talk (deck null) takes its cards' boxes with it: they are what every label layer keeps its names off, and free play publishes none. Left behind, the last slide's words card went on walling
   //  off a side of the figure for good: after a talk the Circuit had no names left of the cards' place (Mohammad, 20 Nov: "no labels on circuit"), and the Anatomy's and the Lobule's kept off it too.)
   openDeck: (deck, at = 0, slideId = null) => set({
-    deck, startAt: at, startSlide: slideId, nonce: get().nonce + 1, black: false, jump: false, docked: false, dockShown: false, ...(deck ? {} : { boxes: noBoxes(), roomHint: null }) }),
+    deck, startAt: at, startSlide: slideId, nonce: get().nonce + 1, black: false, jump: false, docked: false, dockShown: false, aside: null, ...(deck ? {} : { boxes: noBoxes(), roomHint: null }) }),
+  aside: null,
+  placed: -1,
+  returned: null,
+  openAside: (to, made) => {
+    const { deck, stops, pos, aside } = get();
+    if (!deck) return;
+    set({ ...placeAt(get(), to), aside: { from: aside?.from ?? { deck, stops, pos }, made }, dir: 1 });
+  },
+  endAside: (stop) => {
+    const { aside } = get();
+    if (!aside) return;
+    const { from } = aside, pos = stop === undefined ? { ...from.pos } : goto(from.stops, stop, { case: stop > from.pos.stop });
+    set({ ...placeAt(get(), { ...from, pos }), aside: null, returned: stop === undefined ? pos : null, dir: -1 });
+  },
   black: false,
   jump: false,
   setBlack: (on) => set({ black: on ?? !get().black }),
@@ -130,8 +167,10 @@ export const useUi = create<UiState>((set, get) => ({
   setStops: (stops, at = 0) => set({ stops, pos: at > 0 ? goto(stops, at) : first(), wallet: walletStart(), page: 0, pageCount: 1 }),
 
   move: (m) => {
-    const { stops, pos, wallet, page, pageCount } = get();
+    const { stops, pos, wallet, page, pageCount, aside } = get();
     if (!stops.length) return false;
+    // (in an aside Back is the way back to the slide the question was asked on; Next goes on through a talk's own slides, and leaves one made for the question)
+    if (aside && (aside.made || m !== 'next')) { get().endAside(m === 'first' ? 0 : m === 'last' ? aside.from.stops.length - 1 : undefined); return true; }
     // a time-lapse still running its days: the first Next runs them to their end, the second moves on (V-SLIDE-10; ui/deck/lapse-next.ts)
     if (m === 'next' && lapseNext()) return true;
     // a split card turns its pages before the talk moves on
@@ -150,8 +189,9 @@ export const useUi = create<UiState>((set, get) => ({
   },
 
   go: (stop) => {
-    const { stops, pos, wallet } = get();
+    const { stops, pos, wallet, aside } = get();
     if (!stops.length) return;
+    if (aside) { get().endAside(stop); return; }   // (a number or the slide list means the talk's own slides)
     const to = goto(stops, stop, { case: stop > pos.stop });   // (a jump forward meets a slide's case card; a jump back does not)
     if (samePos(to, pos)) return;
     set({ pos: to, dir: to.stop >= pos.stop ? 1 : -1, wallet: resetForSlide(wallet), page: 0, pageCount: 1 });

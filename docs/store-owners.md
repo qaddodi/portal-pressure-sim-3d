@@ -72,7 +72,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useShell` | `src/ui/shell/store.ts` | The shell: the view, the sheet or menu open, panels, dialog, the toast, the figure's switches, the transport, the shown patient's id, the refit counter. Written only by its own actions (`open`, `close`, `closeAll`, `clearOverlays`, `showDialog`, `closeDialog`, `setMenu`, `setView`, `setLanded`, `bumpRefit`, `setTransport`, `setPatientId`, `say`, `setFigure` ...). |
 | `usePanelRoom` | `src/ui/surface/room.ts` | The box each open panel stands in: the one room channel the figure's room is taken from. |
 | `usePanelOrder` | `src/ui/surface/wire.ts` | The open panels in the order they came up. |
-| `useUi` | `src/ui/ui-store.ts` | The talk and the screen: the deck on show, the slide position, the viewport, the wallet card, the readings the cards print, the cards' boxes, the figure's room. `putPosition` and `clearReadings` are for the snapshot tool and a talk's link. |
+| `useUi` | `src/ui/ui-store.ts` | The talk and the screen: the deck on show, the slide position, the aside a question opened and the slide it goes back to, the viewport, the wallet card, the readings the cards print, the cards' boxes, the figure's room. `putPosition` and `clearReadings` are for the snapshot tool and a talk's link. |
 
 ### Cards, talks and the case
 
@@ -97,7 +97,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useTimeline` | `src/ui/timeline/store.ts` | What the History list and play bar read of the timeline: revision, count, can undo, can redo. Written by `publishTimeline`. |
 | `useTreat` | `src/ui/treat/store.ts` | Treat: whether its card is open, its tab, whether Changes is the page showing. |
 | `useWhy` | `src/ui/why/store.ts` | The Why panel: the metric asked about, its state and result. |
-| `useShown` | `src/ui/deck/remote/remote-phone.tsx` | The iPhone remote page's copy of the talk: the line's state, what the Mac last said, the slide list and the picture. Lives on the phone only. |
+| `useShown` | `src/ui/deck/remote/remote-shown.ts` | The iPhone remote page's copy of the talk: the line's state, what the Mac last said, the slide list, the picture and what Find found. Lives on the phone only. |
 | `useRemote` | `src/ui/deck/remote/remote-store.ts` | The iPhone remote on the Mac: the address its join code carries, and whether a phone is running the talk. Written by `remoteAddress` and `remoteHeard`. |
 
 ### Tests and actions

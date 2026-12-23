@@ -7,6 +7,7 @@ import { RESPONSE_CUT, bandsOf, rateOf, scaleOf, type ResponseRule } from './rat
 import { headKeys, tileKeys, toolOnly } from '../deck/kit/card-tiles.js';
 import { bpText } from '../tests/kit/vital-read.js';
 import { fmt, NOT_SHOWN, tightUnit } from '../charts/fmt.ts';
+import { stateBefore } from '../talk/flow-start.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { changes } from '../../decks/hp/numbers.ts';
 import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, stentedBy, absentWord } from '../cuts.ts';
@@ -170,7 +171,7 @@ function refsOf(slides: readonly CopiedSlide[], results: readonly ({ fp: Fp; par
   let last = 0;
   const stateOf = slides.map((x, j) => (j === 0 || changes(x) ? (last = j) : last));
   const fpAt = (j: number): Fp | null => (j >= 0 ? results?.[stateOf[j]!]?.fp ?? null : null);
-  const ref = (d: string | boolean | null): Fp | null => (d === true ? (i > 0 ? fpAt(i - 1) : null) : typeof d === 'string' ? fpAt(slides.findIndex((x) => x.id === d)) : null);
+  const ref = (d: string | boolean | null): Fp | null => (d === true ? fpAt(stateBefore(stateOf, i)) : typeof d === 'string' ? fpAt(slides.findIndex((x) => x.id === d)) : null);
   return { stateOf, fpAt, ref };
 }
 

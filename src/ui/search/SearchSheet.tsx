@@ -8,6 +8,7 @@ import { Icon } from '../shell/icons.tsx';
 import { startTalk } from '../shell/talk.ts';
 import { find, rowsOf, groupOf, telling, GROUP_NAME, type Row, type Hit, type Command } from './match.ts';
 import type { SlideIndex } from './rank.ts';
+import { slidesNow, loadSlides, indexNow, loadIndex, type SlideRow } from './chunks.ts';
 import { said } from './say.ts';
 import { buildCommands } from './commands.ts';
 import { readMetric } from '../tests/dock/layout-snap.ts';
@@ -21,20 +22,14 @@ import { Control } from '../surface/Button.tsx';
 import { Seg } from '../surface/Seg.tsx';
 import { SrHeading, LEVEL } from '../a11y/headings.tsx';
 import { currentParams } from '../action/params.ts';
+import { askedParams } from '../deck/aside.ts';
+import { talkOn } from '../../state/deck.ts';
 import { SLIDE_COUNTS } from '../../decks/slide-counts.generated.ts';
 import { rangeOf } from '../treat/palette-orders.ts';
 import { recents, remember, lastQuery, TRY } from './recent.ts';
 
 // (a press outside is recorded, so the tail of that press on Search's own opener does not open it again: store.ts closeByPress)
 const cancel = (by: CancelBy) => { if (by === 'press') useShell.getState().closeByPress(); else useShell.getState().close(); };
-type Slides = readonly (readonly [string, string, string, string])[];
-let slidesIn: Slides | null = null;
-/** The slide titles are their own chunk, read when Search first opens (the list shows the rest meanwhile). */
-const loadSlides = (): Promise<Slides> => import('./slides.generated.ts').then((m) => (slidesIn = m.SLIDES));
-let indexIn: SlideIndex | null = null;
-/** Every slide's words, made with the build (scripts/search-index.mjs), its own chunk too: until it is in, slides are found by their titles. */
-const loadIndex = (): Promise<SlideIndex> => import('virtual:search-index').then((m) => (indexIn = m.default));
-
 const talkOf = (c: Command): { short: string; slides: number; minutes: number; summary: string; level: string } | undefined => {
   const id = (c as Command & { deck?: string }).deck;
   const d = id ? UI.decks.find((x) => x.id === id) : undefined;
@@ -51,15 +46,15 @@ export function SearchSheet() {
   const [q, setQ] = useState('');
   const [at, setAt] = useState(0);
   const [more, setMore] = useState<ReadonlySet<string>>(new Set());
-  const [slides, setSlides] = useState<Slides>(slidesIn ?? []);
-  const [index, setIndex] = useState<SlideIndex | null>(indexIn);
+  const [slides, setSlides] = useState<readonly SlideRow[]>(slidesNow() ?? []);
+  const [index, setIndex] = useState<SlideIndex | null>(indexNow());
   const input = useRef<HTMLInputElement>(null), listEl = useRef<HTMLDivElement>(null), hl = useRef<HTMLDivElement>(null), rowEls = useRef<(HTMLButtonElement | null)[]>([]),
     pt = useRef<[number, number]>([-1, -1]);   // (pt: a list scrolling under a still pointer sends a move at the same spot: the keyboard keeps the highlight)
-  useEffect(() => { if (open && !slidesIn) void loadSlides().then(setSlides, () => undefined); }, [open]);
-  useEffect(() => { if (open && !indexIn) void loadIndex().then(setIndex, () => undefined); }, [open]);
+  useEffect(() => { if (open && !slidesNow()) void loadSlides().then(setSlides, () => undefined); }, [open]);
+  useEffect(() => { if (open && !indexNow()) void loadIndex().then(setIndex, () => undefined); }, [open]);
   const cmds = useMemo(() => (open ? buildCommands(startTalk, slides) : []), [open, slides]);
   const found = useMemo(() => find(cmds, q, index), [cmds, q, index]);
-  const P = open ? currentParams() : null;
+  const P = open ? (talkOn() ? askedParams() : currentParams()) : null;
   // The rows: an empty field offers what you ran last and what to try; a query, its best answer and the rest by kind; nothing found, what to try.
   const hits: Line[] = useMemo(() => {
     if (!open) return [];
@@ -136,7 +131,7 @@ export function SearchSheet() {
       if (c && !c.time && !c.slide) { e.preventDefault(); setQ(`${c.title}${r && r.kind === 'hit' && r.h.num != null ? ` ${r.h.num}` : ''} `); }
     }
   };
-  const sayOf = (h: Hit) => said(h.c, h.num, P, talkOf(h.c));
+  const sayOf = (h: Hit) => said(h.c, h.num, P, talkOf(h.c), talkOn());
   const chosen = hits[at];
   // closing: the shell fades it (leaveMs('dialog')); the list stays as it was until it has gone
   // The palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-side on a wide screen; .pal-foot), on the stylesheet; the shell's layer is its backdrop
@@ -223,7 +218,8 @@ function Side({ r, cmds, q, setQ, sayOf }: SideProps) {
     body = (<>
       <div><div className="pal-sk">{GROUP_NAME[groupOf(c)]}</div>{c.slide ? null : <div className="pal-sn">{c.time ? s.say.replace(/^Move | ahead$/g, '') : c.title}</div>}</div>
       {c.slide ? <div className="pal-slide"><span className="pal-sk">{c.slide.kicker}</span><span className="pal-st">{c.title}</span></div> : null}
-      <p className="pal-sp">{c.slide ? 'Enter starts the talk at this slide. The patient and the figure come with it.' : `Enter: ${s.say}.`}</p>
+      <p className="pal-sp">{!c.slide ? `Enter: ${s.say}.`
+        : talkOn() ? 'Enter shows this slide. Back returns to the one you are on.' : 'Enter starts the talk at this slide. The patient and the figure come with it.'}</p>
       {sizes && c.num ? (
         <div className="pal-sizes"><div className="pal-sk">Size</div>
           <div className="pal-sv"><Seg label={`${c.title} size`} options={sizes.map((n) => ({ value: String(n), label: String(n) }))} value={String(v)}

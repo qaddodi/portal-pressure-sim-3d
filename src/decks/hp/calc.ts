@@ -29,6 +29,16 @@ onBakedResultsLate((id) => {
   adopted.add(id);
   useStates.setState((s) => ({ results: { ...s.results, [id]: baked } }));
 });
+/** The states of a deck made for one question, worked out by whoever made it: no chain is run for them. The last such deck's are let go. */
+let made = '';
+export function putStates(deck: CopiedDeck, states: StepResult[]): void {
+  const was = made;
+  made = deck.id; started.add(deck.id); decks.set(deck.id, deck);
+  useStates.setState((s) => {
+    const { [was]: _, ...rest } = s.results;
+    return { results: { ...rest, [deck.id]: states } };
+  });
+}
 const retries = new Map<string, number>();   // (a run that failed asks again, twice at most: a card waiting for its numbers never waits on a failure nobody retried)
 let nextReq = 1;
 

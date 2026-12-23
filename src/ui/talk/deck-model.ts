@@ -8,6 +8,7 @@ import { beginNavigation } from '../patients/switching.ts';
 import { patient, setParams, setPresetId } from '../../engine/store.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { snapsOf } from '../../decks/hp/calc.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { MORPH_ONE_MS } from '../../decks/hp/slide-motion.ts';
 import { sendParams } from '../../engine/params-send.ts';
 import { deepMerge } from '../../engine/hales/portal/scenario.js';
@@ -124,7 +125,18 @@ export function linkModel(): () => void {
     }
   };
   sync();
-  return useUi.subscribe((s, p) => { if (s.pos !== p.pos || s.stops !== p.stops) sync(); });
+  // (a talk with no states of its own, one of his, has its patient kept over an aside; the others are put back by their slide's state, decks/hp/link.ts)
+  let kept: Saved | null = null;
+  return useUi.subscribe((s, p) => {
+    if (s.aside && !p.aside) kept = p.deck && !copiedOf(p.deck.id) ? captureSaved() : null;
+    if (p.aside && !s.aside && s.deck && kept) {
+      const was = kept, back = s.pos;
+      kept = null; seen = null; token++;
+      void restoreSaved(was, () => useUi.getState().pos === back).then(sync);
+      return;
+    }
+    if (s.pos !== p.pos || s.stops !== p.stops) sync();
+  });
 }
 
 export interface Saved { preset: string | null; params: unknown }

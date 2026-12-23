@@ -10,7 +10,7 @@ test `tests/remote-lecture.test.ts`.
   once a phone is in, when the talk moves on, on Esc, black screen or the slide list.
 - **Big screen:** with a phone in, the bar's buttons leave the screen and the glass keeps only the colour key. The bar comes back if the phone is silent for 8 s.
 - **Phone (layout B, dark):** "4 of 18 · On time" and the talk clock; the big screen's picture with "Hold to point"; the line to say; "Ask" when a question is asked aloud;
-  "Next" and the next title; Slides and Black screen; Back and a wide Next ("Finish" at the end).
+  "Next" and the next title; Find, Draw and Black screen; Back and a wide Next.
 - **The picture's gestures** (22 Dec, he asked for the lot; the gestures are our choice): hold still (220 ms) and then move points, lifting puts the spotlight away; a tap
   enlarges the card there and the next puts it back; a drag turns the figure; two fingers zoom it about the place between them and slide it when they move together (at any zoom, never out of reach), in a talk too (his 4 Dec "the screen is the slide's" still holds for
   the computer's own mouse); "Reset view", Next or Back puts the slide's own view back. A held point silent for 2 s is let go.
@@ -22,7 +22,17 @@ test `tests/remote-lecture.test.ts`.
   a procedure says what its card's round button says (Play, Next step, Replay).
 - **Read a graph:** tap a graph's card to enlarge it, then hold and slide along it: a hairline, a dot on each line and the values, large, over the plot. Line graphs over
   time only (the time-lapse graphs and the procedure graph); on anything else the held finger points as before.
-- **Jump to a slide:** "Slides" lists every slide with the last picture the big screen showed of it, for questions at the end. A slide not yet on screen has only its
+- **Questions from the room** (23 Dec, his pick "All three, Find first" of the mocks in `/mnt/project-files/stage-review-23dec/`; built to them, not yet seen by him):
+  - **Find** (it was "Slides"): the slide list, with a field over it, typed or dictated. It is the computer's own Search (`remote-find.ts`), with only what answers on the figure:
+    a treatment or change on this patient, another patient, a slide of this talk, a slide of another. The room keeps the slide it has until a row is tapped.
+  - **An aside.** What is chosen opens as a slide of its own (`src/ui/deck/aside.ts`): a treatment as the patient of the slide on show, before and after, worked out by the engine on a copy.
+    The phone shows the readings and a wide "Back to slide 5", which brings back that slide, its patient and its view. The clock and the pace never stop. Asides do not nest; Next goes on
+    through another talk's slides. The computer's own Search does the same during a talk, and there Back, the count ("Slide 5") and Esc are the way back.
+    A patient or a treatment is never put under a slide's own card. A choice that changes nothing says so.
+  - **The slide's own controls** (None, Usual, Strong; a slider; hold to strain) stand under the picture on the slides that have them, and a question's answers stand with the words.
+    The closing questions open and shut from the phone (Answer, Hide). They press the card's own controls (`remote-knobs.ts`), so they do what the big screen does.
+  - **The last slide:** "Take questions" in place of Finish keeps the closing slide and its code on the screen and opens Find. "End talk" stands where Black screen was. Next never ends a talk from the phone.
+- **Jump to a slide:** Find lists every slide with the last picture the big screen showed of it, for questions at the end. A slide not yet on screen has only its
   number and title (nothing is drawn ahead or downloaded for it).
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
 - **The picture** (23 Dec: "maybe less quality, to make it faster"; he does not read the figure on the phone). The phone draws no figure. While the big screen moves it gets a small

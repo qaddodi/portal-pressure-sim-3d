@@ -19,11 +19,13 @@ export function daysWords(d: number): string {
 const UNIT: Readonly<Record<string, string>> = { '%': '%', mm: ' mm', 'g/dL': ' g/dL', weeks: ' weeks', L: ' L' };
 
 /** The sentence for a command at the number typed (null: none typed), for the patient as it is now. */
-export function said(c: Command, n: number | null, p: P, talk?: { short: string; slides: number; minutes: number }): Said {
+export function said(c: Command, n: number | null, p: P, talk?: { short: string; slides: number; minutes: number }, inTalk = false): Said {
   const r = rangeOf(c.title);
   const v = r ? sized(c.title, n) : null;
   const lead = c.title === 'TIPS' || c.title === 'DIPS' ? `A ${c.title} is` : 'It goes from';
   const held = r && n != null && v !== n ? ` ${lead} ${fmt(r[0])} to ${fmt(r[1])}${UNIT[c.num ?? ''] ?? ''}, so ${fmt(n)} becomes ${fmt(v!)}.` : '';
+  if (inTalk && c.group === 'Patient') return { say: `Show ${lower(c.title)}`, sub: 'Your slide is kept. Back returns to it.' };
+  if (inTalk && c.time) return { say: `Show ${daysWords(n ?? 0)} later`, sub: 'Your slide is kept. Back returns to it.' };
   if (c.time) return { say: `Move ${daysWords(n ?? 0)} ahead`, sub: `${n} days on the disease clock. It goes into History, so Undo takes it back.` };
   if (c.slide) return { say: c.title, sub: talk ? `${talk.short}, slide ${c.slide.at} of ${talk.slides}` : '' };
   switch (c.group) {

@@ -9,3 +9,7 @@
 export function flowStartOf<T>(days: boolean, before: T | null, delta: T | null): T | null {
   return days ? before : delta;
 }
+
+/** The slide whose state slide `i` came from (-1: none), given the slide each slide's state was made at (`stateOf`).
+ *  Counted from where i's own state was made: "the slide before" a later part of a cut slide is that slide itself, after its days. */
+export const stateBefore = (stateOf: readonly number[], i: number): number => { const made = stateOf[i] ?? 0; return made > 0 ? stateOf[made - 1]! : -1; };
