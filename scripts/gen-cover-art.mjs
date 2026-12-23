@@ -151,32 +151,171 @@ function cuts(l) {
   return [...out, l.length - 1];
 }
 
+// ---- the veins as one shape: drawn as strokes, the wider trunk's round end showed as a nub at every join ---------------------------------------------------------------------------
+/** The shape's grid, in art units; how far a corner is rounded; how long a vein takes to reach a join's width. */
+const CELL = 0.25, ROUND = 3.5, RAMP = 11;
+// (where runs end together, each takes the second widest of their widths there, so no end sticks out past the others)
+const ends = lines.flatMap((l, ri) => [{ ri, end: l[0] }, { ri, end: l.at(-1) }]);
+const radii = lines.map((l) => l.map((q) => q.w / 2));
+for (const [ri, l] of lines.entries()) for (const end of [l[0], l.at(-1)]) {
+  const met = ends.filter((o) => hyp(o.end.p, end.p) < 1.5).map((o) => o.end.w / 2).sort((a, b) => b - a);
+  if (met.length < 2) continue;
+  l.forEach((q, i) => {
+    const t = Math.min(1, Math.abs(q.s - end.s) / RAMP), k = t * t * (3 - 2 * t);
+    radii[ri][i] = met[1] + (radii[ri][i] - met[1]) * k;
+  });
+}
+const GW = Math.ceil(W / CELL) + 1, GH = Math.ceil(H / CELL) + 1;
+/** Signed distance to each run alone (negative inside), near it. */
+const dist = lines.map((l, ri) => {
+  const d = new Float32Array(GW * GH).fill(1e3);
+  for (let i = 1; i < l.length; i++) {
+    const a = l[i - 1].p, b = l[i].p, ra = radii[ri][i - 1], rb = radii[ri][i], far = Math.max(ra, rb) + 2 * ROUND;
+    const dx = b[0] - a[0], dy = b[1] - a[1], ll = dx * dx + dy * dy || 1;
+    for (let y = Math.max(0, Math.floor((Math.min(a[1], b[1]) - far) / CELL)); y <= Math.min(GH - 1, Math.ceil((Math.max(a[1], b[1]) + far) / CELL)); y++) {
+      for (let x = Math.max(0, Math.floor((Math.min(a[0], b[0]) - far) / CELL)); x <= Math.min(GW - 1, Math.ceil((Math.max(a[0], b[0]) + far) / CELL)); x++) {
+        const px = x * CELL - a[0], py = y * CELL - a[1], t = Math.max(0, Math.min(1, (px * dx + py * dy) / ll));
+        const v = Math.hypot(px - t * dx, py - t * dy) - (ra + (rb - ra) * t);
+        if (v < d[y * GW + x]) d[y * GW + x] = v;
+      }
+    }
+  }
+  return d;
+});
+const nearest = new Float32Array(GW * GH).fill(1e3);
+for (const d of dist) for (let i = 0; i < d.length; i++) if (d[i] < nearest[i]) nearest[i] = d[i];
+
+/** Squared distance from every cell to the nearest cell where `on` is 0 (Felzenszwalb and Huttenlocher: rows, then columns). @param {Uint8Array} on */
+function away(on) {
+  const out = Float64Array.from(on, (v) => (v ? 1e12 : 0));
+  const pass = (/** @type {number} */ count, /** @type {number} */ len, /** @type {(k: number, i: number) => number} */ at) => {
+    const f = new Float64Array(len), v = new Int32Array(len), z = new Float64Array(len + 1);
+    for (let k = 0; k < count; k++) {
+      for (let i = 0; i < len; i++) f[i] = out[at(k, i)];
+      let n = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
+      for (let q = 1; q < len; q++) {
+        let s = (f[q] + q * q - (f[v[n]] + v[n] * v[n])) / (2 * q - 2 * v[n]);
+        while (s <= z[n]) { n--; s = (f[q] + q * q - (f[v[n]] + v[n] * v[n])) / (2 * q - 2 * v[n]); }
+        v[++n] = q; z[n] = s; z[n + 1] = Infinity;
+      }
+      for (let q = 0, j = 0; q < len; q++) { while (z[j + 1] < q) j++; out[at(k, q)] = (q - v[j]) ** 2 + f[v[j]]; }
+    }
+  };
+  pass(GH, GW, (y, x) => y * GW + x);
+  pass(GW, GH, (x, y) => y * GW + x);
+  return out;
+}
+// (grown by ROUND and shrunk back: inside corners fill as curves, outside edges stay where they were)
+// (the grid's own rim counts as outside: a vein end near the edge would otherwise be grown out to it)
+const grown = away(Uint8Array.from(nearest, (v, i) => (v <= ROUND && i % GW && i % GW < GW - 1 && i >= GW && i < GW * (GH - 1) ? 1 : 0)));
+const shape = Float32Array.from(nearest, (v, i) => Math.min(v, ROUND - Math.sqrt(grown[i]) * CELL));
+
+/** The closed outlines where `f` is zero (marching squares), each thinned. @param {(i: number) => number} f */
+function outlines(f) {
+  /** @type {Map<string, { p: number[]; to: string[] }>} */
+  const at = new Map();
+  const cross = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ side) => {
+    // (side 0 the top edge of the cell, 1 the right, 2 the bottom, 3 the left; an edge is named once for both its cells)
+    const [ex, ey, down] = side === 0 ? [x, y, 0] : side === 1 ? [x + 1, y, 1] : side === 2 ? [x, y + 1, 0] : [x, y, 1];
+    const key = `${ex},${ey},${down}`;
+    if (!at.has(key)) {
+      const a = f(ey * GW + ex), b = f((ey + down) * GW + ex + 1 - down), t = a / (a - b);
+      at.set(key, { p: [(ex + (down ? 0 : t)) * CELL, (ey + (down ? t : 0)) * CELL], to: [] });
+    }
+    return key;
+  };
+  const join = (/** @type {string} */ a, /** @type {string} */ b) => { at.get(a)?.to.push(b); at.get(b)?.to.push(a); };
+  for (let y = 0; y < GH - 1; y++) for (let x = 0; x < GW - 1; x++) {
+    const v = [f(y * GW + x), f(y * GW + x + 1), f((y + 1) * GW + x + 1), f((y + 1) * GW + x)];
+    const hit = [0, 1, 2, 3].filter((s) => v[s] <= 0 !== v[(s + 1) % 4] <= 0);
+    if (hit.length === 2) join(cross(x, y, hit[0]), cross(x, y, hit[1]));
+    else if (hit.length === 4) { const k = v[0] <= 0 ? [[0, 1], [2, 3]] : [[0, 3], [1, 2]]; for (const [a, b] of k) join(cross(x, y, a), cross(x, y, b)); }
+  }
+  const seen = new Set(), loops = [];
+  for (const start of at.keys()) {
+    if (seen.has(start)) continue;
+    const loop = [];
+    for (let k = start; k && !seen.has(k);) { seen.add(k); const v = at.get(k); loop.push(v.p); k = v.to.find((n) => !seen.has(n)); }
+    if (loop.length < 8) continue;
+    // (thinned in short stretches: over a long one the two sides of a narrow vein would fold onto each other)
+    const round = [...loop, loop[0]], out = [];
+    for (let i = 0; i < loop.length; i += 16) out.push(...thin(round.slice(i, i + 17), 0.22).slice(0, -1));
+    loops.push(out);
+  }
+  return loops;
+}
+/** A closed outline in art units, curved through the middles of its sides; written in steps from the last point, in tenths, to keep the page small. @param {number[][]} q */
+function smooth(q) {
+  const ten = (/** @type {number[]} */ p) => [Math.round(p[0] * 10), Math.round(p[1] * 10)];
+  const num = (/** @type {number} */ v) => String(v / 10).replace(/^(-?)0\./, '$1.');
+  const list = (/** @type {number[]} */ v) => v.map(num).join(' ').replace(/ -/g, '-');
+  let at = ten(mid(q[q.length - 1], q[0]));
+  let d = `M${list(at)}q`;
+  const steps = [];
+  for (let i = 0; i < q.length; i++) {
+    const c = ten(q[i]), to = ten(mid(q[i], q[(i + 1) % q.length]));
+    steps.push(c[0] - at[0], c[1] - at[1], to[0] - at[0], to[1] - at[1]);
+    at = to;
+  }
+  return `${d}${list(steps)}z`;
+}
+const outline = (/** @type {(i: number) => number} */ f) => outlines(f).map(smooth).join('');
+
+const BLUE = 'var(--art-blue)', VIOLET = 'var(--art-violet)';
+/** The colours a run's blood starts and ends in. @param {{ tone: string }} r */
+const tones = (r) => [r.tone === 'in' || r.tone === 'tip' ? VIOLET : BLUE, r.tone === 'out' || r.tone === 'tip' ? VIOLET : BLUE];
+/** The distance from a point to a polyline. @param {number[]} p @param {{ p: number[] }[]} l */
+const off = (p, l) => Math.min(...l.slice(1).map((b, i) => {
+  const a = l[i].p, dx = b.p[0] - a[0], dy = b.p[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / (dx * dx + dy * dy || 1)));
+  return hyp(p, [a[0] + t * dx, a[1] + t * dy]);
+}));
+/** Where a run leaves the side of another: the colour and strength the other has there (so nothing steps at the join), else null. @param {number} ri @param {number[]} p */
+function host(ri, p) {
+  const hi = lines.findIndex((l, i) => i !== ri && runs[i].tone !== 'tip' && off(p, l) < 1.5 && hyp(p, l[0].p) > 4 && hyp(p, l.at(-1).p) > 4);
+  if (hi < 0) return null;
+  const h = runs[hi], a = lines[hi][0].p, b = lines[hi].at(-1).p;
+  const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / hyp(a, b) ** 2));
+  // (the same stops as the run's own paint below)
+  const u = h.fade === 'start' ? Math.max(0, (t - 0.2) / 0.8) : h.fade === 'end' ? Math.min(1, t / 0.55) : t;
+  const [from, to] = tones(h);
+  return { colour: from === to ? from : `color-mix(in srgb,${to} ${Math.round(u * 100)}%,${from})`, strength: h.fade === 'end' ? Math.min(1, (1 - t) / 0.45) : 1 };
+}
+/** For a twig, the run it leaves. */
+const twigOf = runs.map((r) => (r.tone === 'tip' ? runs.findIndex((h) => h.ids.includes(byId.get(r.ids[0])?.host ?? '')) : -1));
 const defs = [], ink = [], bed = [], lumen = [], blood = [];
 runs.forEach((r, ri) => {
   const first = art(r.edges[0].pts[0]), last = art(r.edges[r.edges.length - 1].pts.at(-1));
   // (each run's three paints share one line from its first point to its last; the open end fades as the figure's does)
+  const starts = r.tone === 'tip' ? host(ri, lines[ri][0].p) : null, ends = r.tone === 'in' ? host(ri, lines[ri].at(-1).p) : null, weak = Math.round((starts?.strength ?? 1) * 100) / 100;
   const grad = (/** @type {string} */ id, /** @type {string} */ from, /** @type {string} */ to) => {
-    const stop = (/** @type {number} */ o, /** @type {string} */ c, /** @type {number} */ a) => `<stop offset="${o}" style="stop-color:var(${c})" stop-opacity="${a}"/>`;
-    const open = r.fade === 'start' ? [stop(0, from, 0), stop(0.2, from, 1)] : [stop(0, from, 1)];
-    const close = r.fade === 'end' ? [stop(0.55, to, 1), stop(1, to, 0)] : [stop(1, to, 1)];
+    const stop = (/** @type {number} */ o, /** @type {string} */ c, /** @type {number} */ a) => `<stop offset="${o}" style="stop-color:${c}" stop-opacity="${a}"/>`;
+    const open = r.fade === 'start' ? [stop(0, from, 0), stop(0.2, from, 1)] : [stop(0, from, weak)];
+    const close = r.fade === 'end' ? [stop(0.55, to, weak), stop(1, to, 0)] : [stop(1, to, 1)];
     defs.push(`<linearGradient id="${id}${ri}" gradientUnits="userSpaceOnUse" x1="${n(first[0])}" y1="${n(first[1])}" x2="${n(last[0])}" y2="${n(last[1])}">${[...open, ...close].join('')}</linearGradient>`);
   };
-  grad('ai', '--art-ink', '--art-ink'); grad('ae', '--art-empty', '--art-empty');
-  grad('ab', r.tone === 'in' || r.tone === 'tip' ? '--art-violet' : '--art-blue', r.tone === 'out' || r.tone === 'tip' ? '--art-violet' : '--art-blue');
-  const paint = r.edges.map((e) => {
-    const d = path(e.pts), w = e.w * S;
-    ink.push(`<path d="${d}" stroke="url(#ai${ri})" stroke-width="${n(w + 2 * WALL)}"/>`);
-    bed.push(`<path d="${d}" stroke="url(#ae${ri})" stroke-width="${n(w)}"/>`);
-    lumen.push(`<path d="${d}" stroke-width="${n(w - 0.5)}"/>`);
-    // (wider than the lumen, under the wall layer: a turned window can land a pixel off, and no pale line may show along a side)
-    return `<path d="${d}" stroke="url(#ab${ri})" stroke-width="${n(w + WALL)}"/>`;
-  }).join('');
+  grad('ai', 'var(--art-ink)', 'var(--art-ink)'); grad('ae', 'var(--art-empty)', 'var(--art-empty)');
+  const [from, to] = tones(r);
+  grad('ab', starts?.colour ?? from, ends?.colour ?? to);
+  // (this run's part of the one shape: what is no nearer to another run, with a hair of overlap so no seam shows)
+  // (a fading vein keeps its whole width where a twig leaves it, and the twig starts at its side: two faint paints never meet half and half)
+  const mine = (/** @type {number} */ k, /** @type {number} */ i) => dist[k][i] - nearest[i] - 0.6;
+  const own = (/** @type {number} */ i) => (twigOf[ri] >= 0 ? Math.max(mine(ri, i), -0.3 - dist[twigOf[ri]][i])
+    : twigOf.some((h) => h === ri) ? Math.min(mine(ri, i), dist[ri][i]) : mine(ri, i));
+  // (each outline is written once and used by the bed, the blood and the wall layer over it)
+  defs.push(`<path id="art-o${ri}" d="${outline((i) => Math.max(shape[i] - WALL, own(i)))}"/>`, `<path id="art-l${ri}" d="${outline((i) => Math.max(shape[i], own(i)))}"/>`);
+  const use = (/** @type {string} */ id, /** @type {string} */ fill) => `<use href="#art-${id}${ri}" fill="url(#${fill}${ri})"/>`;
+  ink.push(use('o', 'ai'));
+  bed.push(use('l', 'ae'));
+  lumen.push(`<use href="#art-l${ri}"/>`);
+  // (past the lumen, under the wall layer: a turned window can land a pixel off, and no pale line may show along a side)
+  // (only outside the lumen: a faded end painted twice would show a rim)
+  const paint = `<use href="#art-l${ri}" fill="url(#ab${ri})"/><g mask="url(#art-cut)"><use href="#art-l${ri}" fill="none" stroke="url(#ab${ri})" stroke-width="${WALL}" stroke-linejoin="round"/></g>`;
   const l = lines[ri], whole = l.at(-1).s, cut = cuts(l);
   cut.slice(1).forEach((j, k) => {
     const part = l.slice(cut[k], j + 1), from = part[0], to = part.at(-1);
     // (the window is turned to lie along the part; `u` runs along it and `v` across)
     const t = Math.atan2(to.p[1] - from.p[1], to.p[0] - from.p[0]), c = Math.cos(t), sn = Math.sin(t);
-    const u = part.map((q) => q.p[0] * c + q.p[1] * sn), v = part.map((q) => q.p[1] * c - q.p[0] * sn), m = Math.max(...part.map((q) => q.w)) / 2 + 1;
+    const u = part.map((q) => q.p[0] * c + q.p[1] * sn), v = part.map((q) => q.p[1] * c - q.p[0] * sn), m = Math.max(...part.map((q) => q.w)) / 2 + 2 + ROUND;
     const u0 = Math.min(...u) - m, v0 = Math.min(...v) - m, len = Math.max(...u) + m + SOFT - u0, across = Math.max(...v) + m - v0;
     const cx = (u0 + len / 2) * c - (v0 + across / 2) * sn, cy = (u0 + len / 2) * sn + (v0 + across / 2) * c;
     const pc = (/** @type {number} */ x, /** @type {number} */ of) => `${Math.round((x / of) * 10000) / 100}%`;
@@ -198,11 +337,11 @@ const markup = [
   ...defs,
   '</defs>',
   ...['liver', 'spleen'].map((o) => `<path class="boot-${o}" fill="url(#art-${o})" d="${path(organs[o], true)}"/>`),
-  '<g fill="none" stroke-linecap="round"><g id="art-walls">', ...ink, '</g>', ...bed, '</g></svg>',
+  '<g>', ...ink, ...bed, '</g></svg>',
   ...blood.map((p) => p.html),
-  // (the walls again, over the blood, with every lumen cut out; off until the fill starts, so the first paint stays the launch picture)
+  // (the walls again, over the blood; off until the fill starts, so the first paint stays the launch picture)
   `<svg class="boot-wall" viewBox="0 0 ${W} ${H}"><mask id="art-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}"><rect width="${W}" height="${H}" fill="#fff"/>`,
-  '<g fill="none" stroke="#000" stroke-linecap="round">', ...lumen, '</g></mask><g fill="none" stroke-linecap="round" mask="url(#art-cut)"><use href="#art-walls"/></g></svg>',
+  '<g fill="#000">', ...lumen, '</g></mask><g mask="url(#art-cut)">', ...ink, '</g></svg>',
   '</div>',
   '  <!-- cover-art:end -->',
 ].join('\n');
