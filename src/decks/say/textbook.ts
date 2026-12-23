@@ -432,6 +432,8 @@ const FIG_VERB = String.raw`(?:and the map )?(?:shows?|compares?|draws?|plays?|i
 const FIG_SENTENCE = new RegExp(String.raw`^(?:In the \w+ view, |On the figure, )?[Tt]he (?:flow lens on the )?figure ${FIG_VERB}`);
 export function withoutFigureWords(t: string): string {
   if (!/figure|[Cc]olored by|[Ii]n cross-section/.test(t)) return t;
+  // (a paragraph of a learner's notes, say/learner.ts PARA, may open on such a sentence: each paragraph is read on its own)
+  if (t.includes('¶')) return t.split('¶').map((p) => withoutFigureWords(p.trim())).filter(Boolean).join(' ¶ ');
   const parts = t.split(/(?<=[.?!])\s+(?=[A-Z(“])/).map((s) => {
     if (FIG_SENTENCE.test(s)) {
       const rest = /;\s+(.+)$/.exec(s)?.[1];

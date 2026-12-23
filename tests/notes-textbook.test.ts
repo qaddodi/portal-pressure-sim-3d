@@ -118,7 +118,8 @@ test('the slides keep their own words: only the notes take the textbook wording'
   assert.equal(JSON.stringify(d), before, 'the talk is not changed in place');
   const wall = d.slides.find((s) => s.id === 'wall')!;
   assert.match(wall.notes ?? '', /the card's 100 nm/, 'the Presenter view keeps the speaker\'s words');
-  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /; 100 nm is a round figure within that range/);
+  assert.match(textbook(wall.notes ?? ''), /; 100 nm is a round figure within that range/, 'the wording tables still read the talk');
+  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /100 nm is a round figure within that range/, 'and the notes print it');
   assert.doesNotMatch(printed(handoutHTML(d)), /the card's 100 nm/);
 });
 

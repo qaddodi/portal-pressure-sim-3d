@@ -899,10 +899,41 @@
    "teaching | More than | 5 L",
    "teaching | more than | 6 months"
   ],
+  "src/decks/say/learner/ascites.ts": [
+   "teaching | only about | 5 mmHg",
+   "teaching | ' ' | 4.0 to 2.8 g/dL",
+   "teaching | is about | 97%",
+   "case | the hospital | 30 to 60 mL",
+   "teaching | maintained. The | 20%",
+   "trial | survival was | 93%",
+   "trial | TIPS and | 52%",
+   "teaching | '… in | 24 hours",
+   "case | pressure of | 84 mmHg"
+  ],
   "src/decks/say/learner/budd-chiari.ts": [
    "case | … normal | 5 to 10 mmHg",
    "teaching | pressure about | 25 mmHg",
    "teaching | pressure from | 6 to 11 mmHg"
+  ],
+  "src/decks/say/learner/circulation.ts": [
+   "teaching | notes 'About | 1 to 1.2 L",
+   "teaching | an estimated | 25 to 50%",
+   "teaching | ' 'from | 10 mmHg",
+   "case | From about | 12 mmHg",
+   "case | HVPG reaches | 10 mmHg"
+  ],
+  "src/decks/say/learner/sites.ts": [
+   "teaching | hypertension. From | 10 mmHg",
+   "teaching | From about | 12 mmHg",
+   "teaching | of the | 10 mmHg"
+  ],
+  "src/decks/say/learner/varices.ts": [
+   "teaching | bleeding. About | 5%",
+   "teaching | varices and | 15%",
+   "teaching | fall of | 10%",
+   "teaching | HVPG of | 12 mmHg",
+   "teaching | from about | 70%",
+   "teaching | studies about | 15%"
   ],
   "src/decks/say/more.ts": [
    "case | LSM of | 5.6 kPa",
