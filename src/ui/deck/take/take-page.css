@@ -1,0 +1,11 @@
+@layer components {
+/* The take-home page on a phone: one column, centred, the two ways in at the foot of the words. */
+.tk { display: flex; flex-direction: column; justify-content: center; gap: var(--sp-4); min-height: 100dvh; max-width: 420px; margin: 0 auto; padding: calc(16px + var(--safe-t)) calc(24px + var(--safe-r)) calc(16px + var(--safe-b)) calc(24px + var(--safe-l));
+  color: var(--text); font-family: var(--font-ui); animation: tk-in var(--d-small) var(--ease-arrive) both; }
+.tk h1 { margin: 0; font-family: var(--display); font-size: var(--t-title); font-weight: 600; line-height: 1.25; }
+.tk p { margin: 0; font-size: var(--t-val); line-height: 1.45; color: var(--text-2); }
+.tk nav { display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-3); }
+.tk a.ui-b { min-height: 52px; justify-content: center; text-decoration: none; }
+.tk .tk-fine { font-size: var(--t-lab); color: var(--text-3); text-align: center; }
+@keyframes tk-in { from { opacity: 0; } to { opacity: 1; } }
+}

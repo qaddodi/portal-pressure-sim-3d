@@ -38,6 +38,14 @@ async function plain(): Promise<boolean> {
     run();
     return true;
   }
+  // ?take=<talk>: the page a phone opens from the code on a talk's last slide (docs/approved/take-home.md). The talk and its notes, no engine, no GL.
+  const takeOf = new URLSearchParams(location.search).get('take');
+  if (takeOf) {
+    const { run } = await import('./ui/deck/take/take-page.tsx');
+    await styles;
+    run(takeOf);
+    return true;
+  }
   // ?notes=<talk>: a talk's printed notes, which Print notes leaves the app for (same tab).
   // The page draws the slides' figures in a Mac-size frame (the only app on the device), then lays out the notes.
   const notesOf = new URLSearchParams(location.search).get('notes');
