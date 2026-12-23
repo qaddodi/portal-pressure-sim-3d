@@ -268,6 +268,24 @@ export const NEWER = {
     scope: 'words',
     guard: ["larger than 2 to 2\\.5 cm", "above 2 to 2\\.5 cm"],
   },
+  "aneurysm.gt-2-to-3-cm": {
+    text: "larger than 2 to 3 cm", value: [2, 3], unit: "cm",
+    means: "Guidelines differ on the size at which a true splenic artery aneurysm without symptoms is treated: above 2 to 2.5 cm or above 3 cm.",
+    source: {
+      doc: "EASL 2025 vascular liver diseases guideline",
+      ref: "splenic artery aneurysm: indications for treatment",
+      quote: "In patients with symptomatic or large (above 2–2.5 cm in",
+    },
+    also: [{
+      doc: "Society for Vascular Surgery 2020 clinical practice guidelines on the management of visceral aneurysms",
+      ref: "J Vasc Surg 2020;72(1S):3S-39S, splenic artery aneurysm: size for treatment (read in the guideline summary, not the full text)",
+      quote: "We recommend treating nonruptured splenic artery true aneurysms >3 cm, with a demonstrable increase in size, or with associated symptoms in "
+        + "patients of acceptable risk because of the risk of rupture.",
+    }],
+    note: 'Owner ruled 23 Dec 2026 (card "2 to 3 cm, guidelines differ"): the card shows the range of the two guidelines; the speaker notes name each.',
+    scope: 'words',
+    guard: ["larger than 2 to 3 cm"],
+  },
   "aneurysm.gt-3-cm": {
     text: "larger than 3 cm", value: 3, unit: "cm",
     means: "The US vascular surgery guideline treats a true splenic artery aneurysm that is larger than 3 cm, growing or symptomatic.",
