@@ -1,5 +1,5 @@
 # The engine repository's full check, split over eight free machines (Mohammad, 22 Dec 2026: "All six" on the audit speedups card). That repository is private, so its own Actions would cost money.
-# Started by `npm run merge-proof:server` there, never by a push here, and it gates nothing in this repository. The machines read the engine with a read-only key (the secret ENGINE_READ_KEY).
+# Started by `npm run merge-proof:server` there, never by a push here, and it gates nothing in this repository. The machines read the engine with a read-only key (the secret ENGINE_READ_KEY: a fine-grained GitHub token for that one repository, Contents read-only).
 # This log is public: it shows the names and times of the checks and nothing they say (--names-only).
 name: Engine
 run-name: Engine ${{ inputs.tag }}
@@ -48,7 +48,7 @@ jobs:
         with:
           repository: qaddodi/hales-engine
           ref: ${{ inputs.engine_ref }}
-          ssh-key: ${{ secrets.ENGINE_READ_KEY }}
+          token: ${{ secrets.ENGINE_READ_KEY }}
           persist-credentials: false
       - &node
         uses: actions/setup-node@v4
