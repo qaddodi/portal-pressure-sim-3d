@@ -37,6 +37,7 @@ import { PREHEPATIC } from './learner/prehepatic.ts';
 import { RECOMPENSATION } from './learner/recompensation.ts';
 import { SAME_GRADIENT } from './learner/same-gradient.ts';
 import { SITES } from './learner/sites.ts';
+import { SPLEEN } from './learner/spleen.ts';
 import { STIFFNESS } from './learner/stiffness.ts';
 import { TEN_YEARS } from './learner/ten-years.ts';
 import { TIPPING } from './learner/tipping.ts';
@@ -58,7 +59,8 @@ const TALKS: Readonly<Record<string, Readonly<Record<string, LearnerFields>>>> =
   'choose-treatment': CHOOSE_TREATMENT, circuit: CIRCUIT, circulation: CIRCULATION, day: DAY, doppler: DOPPLER, encephalopathy: ENCEPHALOPATHY, endoscopy: ENDOSCOPY,
   'first-tap': FIRST_TAP, 'gastric-varices': GASTRIC_VARICES, history: HISTORY, hvpg: HVPG, hyperdynamic: HYPERDYNAMIC, kidney: KIDNEY,
   'landmark-trials': LANDMARK_TRIALS, lobule: LOBULE, masld: MASLD, 'meso-rex': MESO_REX, ncph: NCPH, 'next-bleed': NEXT_BLEED, outflow: OUTFLOW, pregnancy: PREGNANCY,
-  prehepatic: PREHEPATIC, recompensation: RECOMPENSATION, 'same-gradient': SAME_GRADIENT, sites: SITES, stiffness: STIFFNESS, 'ten-years': TEN_YEARS, tipping: TIPPING,
+  prehepatic: PREHEPATIC, recompensation: RECOMPENSATION, 'same-gradient': SAME_GRADIENT, sites: SITES, spleen: SPLEEN, stiffness: STIFFNESS,
+  'ten-years': TEN_YEARS, tipping: TIPPING,
   'tips-candidacy': TIPS_CANDIDACY, 'tips-complete': TIPS_COMPLETE, 'tips-doppler': TIPS_DOPPLER, treatment: TREATMENT, 'two-inflows': TWO_INFLOWS,
   'two-lesions': TWO_LESIONS, 'variceal-bleed': VARICEAL_BLEED, varices: VARICES, 'where-resistance': WHERE_RESISTANCE,
 };

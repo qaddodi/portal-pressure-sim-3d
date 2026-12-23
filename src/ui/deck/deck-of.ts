@@ -12,7 +12,11 @@ import { userDeck } from './user-deck.ts';
  *  The tests that hold a talk to the retired-talks inventory read this too (tests/retired-talks.ts). */
 export const RETIRED_TALKS: Readonly<Record<string, string>> = { shunts: 'tips-complete', gradients: 'hvpg' };
 /** Old links and bookmarks: a talk merged into another, or renamed, still opens by its old id, at its first slide (decks.js DECK_ALIAS). */
-export const DECK_ALIAS: Readonly<Record<string, string>> = { 'where-block': 'sites', bleed: 'treatment', 'refractory-bleed': 'variceal-bleed', 'blood-volume': 'hyperdynamic', 'beta-blockers': 'treatment', 'read-doppler': 'doppler', 'pvt-cirrhosis': 'prehepatic', 'right-heart': 'outflow', 'tips-journey': 'tips-complete', ...RETIRED_TALKS, 'first-visit': 'stiffness', 'one-year': 'ten-years', tap: 'ascites', spleen: 'stiffness', 'transplant-doppler': 'doppler' };
+export const DECK_ALIAS: Readonly<Record<string, string>> = {
+  'where-block': 'sites', bleed: 'treatment', 'refractory-bleed': 'variceal-bleed', 'blood-volume': 'hyperdynamic', 'beta-blockers': 'treatment',
+  'read-doppler': 'doppler', 'pvt-cirrhosis': 'prehepatic', 'right-heart': 'outflow', 'tips-journey': 'tips-complete', ...RETIRED_TALKS,
+  'first-visit': 'stiffness', 'one-year': 'ten-years', tap: 'ascites', 'transplant-doppler': 'doppler',
+};
 export const isAlias = (id: string) => Object.hasOwn(DECK_ALIAS, id);
 
 export function deckOf(id: string): Deck | null {
