@@ -100,6 +100,7 @@ export const buildPart = scenePart<CelScene>()({
     this.twin = !!opts.source;
     this.flowRate = this.twin ? new FlowRate() : flowRate;
     this.look = opts.look ?? 'light';
+    this.ground = opts.ground ?? null;
     this.joins = opts.joins ?? joinsMode();
     this.phone = !!opts.phone;
     this.rig = new CameraRig('play', undefined, opts.reduceMotion);

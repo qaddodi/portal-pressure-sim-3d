@@ -25,6 +25,8 @@ import { HelpRows } from '../shell/HelpSheets.tsx';
 import { I, Icon } from '../shell/icons.tsx';
 import { barRowsInSettings } from '../shell/room.ts';
 import { FULLSCREEN, CAPTURE, RECORD } from '../shell/words.ts';
+import { PAPER } from '../paper/options.ts';
+import { PaperPage } from '../paper/PaperPage.tsx';
 import { useRecording, recordAvailable, toggleRecording, warmRecording, recordRow } from '../capture/record-model.ts';
 import { copyReport } from '../shell/copy-report.ts';
 import { giveLink } from '../shell/give-link.ts';
@@ -139,7 +141,7 @@ function useFullscreen() {
 }
 
 /** Capture screen (3D only): one picture of the whole screen, for troubleshooting. The sheet lets go first, so it is not in the picture; the code is fetched when the row is first tapped. */
-function CaptureRow() {
+function CaptureRow({ paper }: { paper(): void }) {
   const talk = useTalkOn();
   const touch = typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 1;
   return (<>
@@ -148,6 +150,7 @@ function CaptureRow() {
       <MenuItem icon="share" label={ACTION_NAMES.copyLink.short} title={CAPTURE.linkHint} onClick={() => { giveLink(shareLinkNow(), SHARE_WORDS.copied); useShell.getState().close(); }} />
     ) : null}
     <MenuItem icon="camera" label={CAPTURE.row} kb={touch ? null : '⌥⇧S'} title={CAPTURE.hint} onClick={() => { void import('../capture/capture.ts').then((m) => m.captureScreen({ settle: true })); }} />
+    <MenuItem icon="download" label={PAPER.title} title={PAPER.hint} onClick={paper} />
     <RecordRow touch={touch} />
     {talk ? <MenuItem icon="deck" label={CAPTURE.deckRow} title={CAPTURE.deckHint} onClick={() => { void import('../capture/capture-deck.ts').then((m) => m.captureThisDeck()); }} /> : null}
   </>);
@@ -170,7 +173,7 @@ function RecordRow({ touch }: { touch: boolean }) {
   );
 }
 
-type PageId = 'help' | 'advanced' | 'figure';
+type PageId = 'help' | 'advanced' | 'figure' | 'paper';
 function Item({ row, push }: { row: Row; push(p: PageId): void }) {
   const close = () => useShell.getState().close();
   const fs = useFullscreen();
@@ -251,7 +254,9 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
   const open = useShell((s) => s.sheet === 'settings');
   useEffect(() => { if (!open) setPageId(null); else void warmFromReadings().catch(() => undefined); }, [open]);   // (From readings is loaded by the time its row is tapped)
   const back = () => setPageId(null);
-  const page: MenuPage | null = pageId === 'help' ? { back: label, title: 'Help', body: <HelpRows /> } : pageId === 'advanced' ? { back: label, title: 'Advanced physiology', body: <Advanced /> } : pageId === 'figure' ? { back: label, title: MORE_PAGE_TITLE, body: <FigureMore /> } : null;
+  const sub = pageId === 'help' ? { title: 'Help', body: <HelpRows /> } : pageId === 'advanced' ? { title: 'Advanced physiology', body: <Advanced /> }
+    : pageId === 'figure' ? { title: MORE_PAGE_TITLE, body: <FigureMore /> } : pageId === 'paper' ? { title: PAPER.title, body: <PaperPage /> } : null;
+  const page: MenuPage | null = sub ? { back: label, ...sub } : null;
   return (<>
     <Menu id="settings" label={label} title={label} cls="app-menu" width="m" align="end" side={place === 'bar' ? 'above' : 'below'} page={page} onBack={back}>
       {SECTIONS.map((sec, i) => {
@@ -268,7 +273,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
             })}
             {sec.title === 'Display' && device !== 'desktop' ? <WordsTopRow /> : null}
             {sec.title === 'Diagnostics' && import.meta.env.VITE_CHANNEL === 'preview' ? <BuildPillRow /> : null}
-            {i === 0 ? <CaptureRow /> : null}
+            {i === 0 ? <CaptureRow paper={() => setPageId('paper')} /> : null}
             {sec.title === 'Model' ? <MenuItem icon="rewind" label={FR_WORDS.title} kb={FR_WORDS.sub} title={FR_WORDS.hint} onClick={openFromReadings} /> : null}
           </MenuGroup>
           {sec.title === 'Display' ? <><FlowGroup /><LabelsGroup /></> : null}

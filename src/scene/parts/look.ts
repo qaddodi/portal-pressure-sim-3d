@@ -15,10 +15,10 @@ export const lookPart = scenePart<CelScene>()({
   // ---- looks ---------------------------------------------------------------------------------
 
   get currentLook(): LookId { return this.look; },
-  get palette(): Palette { return PALETTES[this.look]; },
+  get palette(): Palette { return this.ground ? { ...PALETTES[this.look], bg: this.ground } : PALETTES[this.look]; },
   applyLook(look: LookId): void {
     this.look = look;
-    const p = PALETTES[look];
+    const p = this.palette;
     this.mapLayer.applyLook(look, p.ink, MAP_LOOKS[look]?.ground ?? p.bg);
     for (const o of this.objects) { o.applyPalette(p); o.setPhone(this.phone); }
     this.procs.applyPalette(p); this.probes.applyPalette(p);
@@ -29,11 +29,11 @@ export const lookPart = scenePart<CelScene>()({
     this.moving = true;
   },
   /** The canvas ground, for the renderer's clear colour. */
-  get background(): Color { return rawColor(PALETTES[this.look].bg); },
+  get background(): Color { return rawColor(this.palette.bg); },
   /** The colour the renderer clears to, on every path: the page's own ground as its numbers are (colour.ts), eased toward the circuit map's ground. */
   clearColor(): Color {
     const ground = MAP_LOOKS[this.look]?.ground;
-    rawColor(PALETTES[this.look].bg, this.clear);
+    rawColor(this.ground ?? PALETTES[this.look].bg, this.clear);
     if (ground) mixInLinear(this.clear, rawColor(ground, this.mapGround), mapRamp(this.circuit.t));
     return this.clear;
   },

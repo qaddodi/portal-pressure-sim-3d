@@ -557,7 +557,7 @@ export class OrganLayer {
     //  inside the frame the ease started, a switch to a scarred patient soon after the page opened: tests/first-open-walk.ts); a few ms a frame, the texture after them)
     const shape = this.liverShape, scarred = !!lv && liverSurface(t.cirrhosis).nod > 0.004;
     // (the static capture lays the whole of it in this one frame: it waits on no slice of idle time)
-    const slice = captureStillOn() ? 0 : NOD_STEP_MS;
+    const slice = captureStillOn() || this.layAtOnce ? 0 : NOD_STEP_MS;
     if (scarred && slice === 0 && shape && !shape.warmed) shape.warm(0);
     const holdLiver = scarred && (shape && !shape.warmed ? (shape.warm(slice), true) : lv!.toon.uniforms.nodTex!.value === NO_TEX && !this.layNodTexture(lv!, slice || Infinity));
     if (holdLiver && shape?.warmed && slice > 0) {   // (the first scarred apply's code run hot on scratch while the liver is held, then the normals' two loops)
@@ -666,7 +666,7 @@ export class OrganLayer {
   }
 
   private liverBake: LiverBake | null = null;
-  private liverSnap = false;
+  private liverSnap = false; layAtOnce = false;   // (layAtOnce: a scarred liver laid whole in one step, for a figure drawn once, ui/paper/)
   private shrinkWas = NaN;
   /** The scarred liver's texture, made a few ms at a time (the idle slots have been laying it since the liver was built):
   *  the texture goes to the shader once it is whole, and until then the nodules stay out (nodIn). */

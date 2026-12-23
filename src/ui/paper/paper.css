@@ -1,0 +1,4 @@
+/* Settings > Figure for a paper: the choices stand in the menu's own column, the action at its foot. */
+.paper-page { display: flex; flex-direction: column; }
+.paper-page .ui-seg { margin: 0 12px; }
+.paper-page .ui-actions { padding: 16px 12px 8px; }

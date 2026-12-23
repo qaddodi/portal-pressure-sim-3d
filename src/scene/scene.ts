@@ -243,6 +243,8 @@ export class CelScene {
   readonly eases: readonly Ease[] = [this.shadow, this.cavaE, this.lumbarE, this.diveReady, this.passHold];
   readonly tipFades: { o: VesselObject; connect: readonly string[] }[] = [];
   look!: LookId;
+  /** The ground in place of the look's own (SceneOptions.ground); null on the page's scene. */
+  ground!: string | null;
   phone!: boolean;
   lastNow = -1;
   /** The build's phase now (?perf's startup spans: parts/build.ts finishSliced sums each phase's work under this name). */
