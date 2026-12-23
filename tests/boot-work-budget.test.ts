@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
 import { touchWork } from '../src/scene/lobule/weld-nodes.ts';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 test('the scene\'s constructor measures the Lobule\'s junctions with boxes, not against every segment (work budget)', () => {
   // (a constructor over its ceiling is timed again, fresh, before the test fails: tests/timing.ts)
@@ -19,5 +19,5 @@ test('the scene\'s constructor measures the Lobule\'s junctions with boxes, not 
   // the plain loop did ~12 million segment distances a pass, three passes; the boxed one does a thousand or two
   assert.ok(segments < 20_000, `${segments} segment distances in the constructor (the plain loop: tens of millions)`);
   // (a ceiling for the whole constructor, about four times what a laptop takes cold: it fails on a loop that went quadratic again, never on a slow runner)
-  assert.ok(ms < 6000, `the scene's constructor took ${Math.round(ms)} ms`);
+  stopwatch(ms < 6000, `the scene's constructor took ${Math.round(ms)} ms`);
 });

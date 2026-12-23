@@ -9,6 +9,9 @@ const LANES = 4;
 /** Test files every server run has, whatever changed: the printed notes' charts and their names are reached only from far off, so a change to their words or layout never picked them. */
 export const alwaysOnServer = (t) => /^notes-(chart|names)/.test(t);
 
+/** The long printed notes layout (every talk, minutes on its own): a server run has it when the change touches the words or the page maker. */
+export const serverFor = (t, changed) => t === 'notes-journal-letter.test.ts' && changed.some((f) => /^(src\/decks\/|src\/ui\/deck\/|tests\/notes-|tests\/fixtures\/notes-golden\/)/.test(f));
+
 /** A file that takes longer than this on a runner holds the whole run up by itself, so a server run has it only when the change touches it. */
 export const GIANT_SECONDS = 420;
 

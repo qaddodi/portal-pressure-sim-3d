@@ -32,7 +32,8 @@ jobs:
   # one commit and one base for every runner, taken once: the branch may move while they start
   plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    # (it waits for this commit's chart bake, up to BAKE_WAIT_SECONDS in scripts/gate-result.mjs, so the gate judges once)
+    timeout-minutes: 35
     outputs:
       head: ${{ steps.plan.outputs.head }}
       base: ${{ steps.plan.outputs.base }}

@@ -4,7 +4,7 @@
 // Node only: a fake worker client and a fake page canvas (so the page's own painters WOULD run, and be slow, if they were called).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { timeOf } from './timing.ts';
+import { timeOf, stopwatch } from './timing.ts';
 
 const { CelScene } = await import('../src/scene/scene.ts');
 const { PLATE_PX } = await import('../src/scene/lobule/plate.ts');
@@ -43,7 +43,7 @@ test('with a plate worker the priming never paints the Lobule on the page, stand
   assert.equal(asks[0]!.a.times, true, 'with the arrival times');
   assert.equal(asks[0]!.a.strands, true, 'and the strands');
   // (a step here is the tiles' and the sinusoid's own slices; the first plate alone was 10 s on this thread)
-  assert.ok(longest < 1500, `the longest step of the priming took ${Math.round(longest)} ms`);
+  stopwatch(longest < 1500, `the longest step of the priming took ${Math.round(longest)} ms`);
   asks[0]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap() });
   assert.equal(resumed, 1, 'the plate coming back takes the priming up again');
   guard = 0; while (!s.microStep() && guard++ < 2000) { /* the rest */ }

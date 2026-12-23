@@ -3,6 +3,7 @@
 // was taken from it, not on its own work. A wall-clock budget judges the code only when the time is the code's: so a run that is over its budget is run
 // again, fresh, up to `tries` times, and the test judges the best run. The first run is the cold one, so a test that passes cold is judged exactly as before;
 // a real regression is over the budget on every run and still fails. Every file in tests/serial-lane.json times through here (tests/serial-lane.test.ts).
+import assert from 'node:assert/strict';
 import { performance } from 'node:perf_hooks';
 
 /** Runs `measure` (a whole, fresh measurement) until `ok` holds, at most `tries` times; returns the first run that is ok, else the run with the lowest `score`. */
@@ -57,4 +58,13 @@ export async function overInEveryWalk<T>(walk: () => Promise<T>, over: (t: T) =>
     if (!keep.size) break;
   }
   return { last: last!, over: [...keep!.values()] };
+}
+
+/** The line a stopwatch warning starts with, so the gate can list them (scripts/gate-lib.mjs stopwatchLines). */
+export const STOPWATCH = 'STOPWATCH:';
+// (owner, 22 Dec: stopwatch tests warn instead of failing the check, PPS_STOPWATCH=warn in both gates; a run by hand still fails)
+export function stopwatch(ok: boolean, line: string): void {
+  if (ok) return;
+  if (process.env.PPS_STOPWATCH !== 'warn') assert.fail(line);
+  console.log(`${STOPWATCH} ${line.replaceAll('\n', ' ')}`);
 }
