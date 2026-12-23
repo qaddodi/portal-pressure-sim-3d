@@ -15,7 +15,7 @@ The store is `/mnt/project-files/before-after/`: the last preview pictures, main
 
 ## Publish
 
-One artifact, updated in place (its address is in the project's memory). `<store>/publish.json` names the files to send, one publishing call a list (`batches`, paths under `site/`), and the ones to take away (`remove`).
+One artifact, updated in place (its address is in the project's memory). `<store>/publish.json` names the files to send, one publishing call a list (`batches`, paths under `site/`), and the ones to take away (`remove`). A version holds 256 MiB at most, so the oldest pushes are dropped to stay under it (`page.py`: `KEEP_BYTES`).
 
 ## What counts as different
 

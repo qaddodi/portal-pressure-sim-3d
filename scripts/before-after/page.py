@@ -14,6 +14,7 @@ WIDTH, QUALITY = 560, 70
 STRONG, STRONG_PIXELS = 40, 220      # a clear change in one place (a digit, a label)
 SOFT, SOFT_PIXELS = 12, 3000         # a faint change over a large area (a tint, a shadow)
 KEEP_UPDATES = 8
+KEEP_BYTES = 220e6                   # one version of the artifact holds 256 MiB, so old pushes are dropped before that
 READS = 2                            # how the words were read; two readings of different kinds are never compared
 EDGE, FAINT = 70, 18
 MOVED_PIXELS = 900                   # outlines that came or went outside the title and the bar: something moved, not only changed colour
@@ -237,6 +238,17 @@ def write_set(site, set_id, found, before, after, dir_before, dir_after):
     return examples + slides
 
 
+def drop_old(site, updates):
+    """Drops the oldest pushes until there are at most KEEP_UPDATES and the page fits. The newest always stays."""
+    removed = []
+    while len(updates) > 1 and (len(updates) > KEEP_UPDATES or sum(f.stat().st_size for f in site.glob('data/*.json')) > KEEP_BYTES):
+        gone = updates.pop()
+        for f in site.glob(f'data/{gone["id"]}-*.json'):
+            f.unlink()
+            removed.append(f'data/{f.name}')
+    return removed
+
+
 def main():
     ap = argparse.ArgumentParser()
     for name in ('store', 'new', 'sha'):
@@ -297,11 +309,7 @@ def main():
         slides = write_set(site, f'u{stamp}', since_last, last_set['slides'], new, work / 'last', work / 'new')
         index['updates'].insert(0, {'id': f'u{stamp}', 'at': index['built'], 'sha': o.sha[:8], 'from': last_set['sha'][:8],
                                     'subjects': [s for s in subjects if s][:12], 'slides': slides})
-    for gone in index['updates'][KEEP_UPDATES:]:
-        for f in site.glob(f'data/{gone["id"]}-*.json'):
-            f.unlink()
-            removed.append(f'data/{f.name}')
-    index['updates'] = index['updates'][:KEEP_UPDATES]
+    removed += drop_old(site, index['updates'])
     index_file.write_text(json.dumps(index))
     shutil.copyfile(pathlib.Path(__file__).with_name('index.html'), site / 'index.html')
 
