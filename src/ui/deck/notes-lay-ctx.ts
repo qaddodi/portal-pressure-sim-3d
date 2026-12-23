@@ -87,6 +87,8 @@ export interface LayCtx {
   early: Set<Unit>;
   relay: (us: readonly Unit[], h: number | null, defer?: boolean) => boolean;
   level: () => boolean;
+  standing: () => () => void;
+  asWas: (us: readonly Unit[], back: () => void) => void;
   leastOf: (us: readonly Unit[]) => number | null;
   balance: (loose?: boolean) => boolean;
   heroOff: boolean;

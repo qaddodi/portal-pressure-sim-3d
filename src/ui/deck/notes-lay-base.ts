@@ -349,7 +349,8 @@ export function joined(us: readonly Unit[]): Unit[] {
   const out: Unit[] = [];
   for (const u of us) {
     const prev = out.at(-1);
-    if (!u.goesOn || !prev || prev.from !== u.from) { out.push(u); continue; }
+    // (the first half of a broken piece never carries the Sources line: what does is whole, and a figure that waited for the next column stands after it, not in it)
+    if (!u.goesOn || !prev || prev.from !== u.from || prev.tail) { out.push(u); continue; }
     const contLi = u.el.matches('ol') ? (u.el.firstElementChild as HTMLElement | null) : null;
     if (contLi?.matches('li.cont') && (prev.el.matches('div.qhead') || prev.el.matches('ol'))) {
       const el = prev.el.cloneNode(true) as HTMLElement, ol = el.matches('div.qhead') ? (el.lastElementChild as HTMLElement | null) : el;

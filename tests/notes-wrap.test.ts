@@ -12,6 +12,7 @@ import {
   TRIM_ROWS, TRIM_SIDE, trimEmpty, CHART_SHARE, chartWidest,
 } from '../src/ui/deck/notes-wrap.ts';
 import { BALANCE_SLACK_MM, CAP_CROWDED, FREE_SHARE, OVERLEAF, PARTED, TRIES, gridShift, paginate, paginateIn, sheetBox, sheetScore } from '../src/ui/deck/notes-pages.ts';
+import { joined } from '../src/ui/deck/notes-lay-base.ts';
 import { GROW_MAX } from '../src/ui/deck/figures/grow.ts';
 import { CSS } from '../src/ui/deck/handout.ts';
 import type { Item } from '../src/ui/shell/figure-image.ts';
@@ -1610,4 +1611,26 @@ test('an inline ask question stays whole while its long answer continues in the 
     assert.deepEqual(colsOver(full), [], `${name}, ${pre}: every column holds what it has room for`);
   }
   assert.ok(broke > 0, 'the walk meets an inline ask answer that continues');
+});
+
+test('a figure that waited for the next column never joins the question before it, and that question keeps its Sources line when the columns are laid again (Gastric varices 3)', () => {
+  const d = new Doc(), from = asEl(el(d, 'section', 'slide', 0)), src = asEl(el(d, 'p', 'src', 14));
+  const ask = asEl(el(d, 'div', 'ask', 0, el(d, 'p', 'q', 14), el(d, 'p', 'a', 30))), fig = asEl(el(d, 'div', 'top cont', 0, el(d, 'figure', 'pic', 200)));
+  const out = joined([{ el: ask, from, first: false, last: false, tail: src }, { el: fig, from, first: false, last: true, goesOn: true }]);
+  assert.deepEqual(out.map((u) => u.el), [ask, fig]);
+  assert.equal(out[0]!.tail, src);
+});
+
+test('the words of a block whose heading stands over a wide algorithm never print before that heading (Gastric varices 4)', () => {
+  for (const [name, box] of BOXES) for (const pre of [6, 9, 12, 15, 18, 21, 24, 27, 30]) for (const second of [6, 14, 22]) {
+    const d = new Doc();
+    d.lineChars = 60;
+    const say = el(d, 'p', '', 0), h = el(d, 'h2', 'algo-h', 26);
+    say.text = Array.from({ length: 160 }, (_, i) => `own${i}`).join(' ') + '.';
+    const algo = el(d, 'section', 'slide', 0, el(d, 'div', 'top', 0, h, el(d, 'div', 'line-say', 56), el(d, 'figure', 'pic wide', 420)), el(d, 'div', 'say', 0, say));
+    const full = notes(d, [block(d, { say: pre }), block(d, { say: second }), algo, block(d, { say: 40 })]);
+    paginate(d as unknown as Document, asEl(full), { box });
+    const order = all(full), head = order.findIndex((e) => e.hasClass('algo-h')), words = order.findIndex((e) => /own0\b/.test(e.text));
+    assert.ok(head >= 0 && words > head, `${name}, ${pre}, ${second}: the words stand at ${words}, their heading at ${head}`);
+  }
 });

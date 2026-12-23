@@ -20,7 +20,7 @@ export function installPlate(ctx: LayCtx): void {
    * than `least` of that, its words filled beside the figure; the units that go on under it, or null (the sheet as it was) when it ... (full text: docs/notes-lay-comments.md) */
   ctx.heroOff = false;
   ctx.tryPlate = (s: Story, t: Try, least = MIN_FIG_SHARE, under = false, atFoot = false): HTMLElement[] | null => {
-    const above = ctx.region, aboveUnits = joined(ctx.placed);
+    const above = ctx.region, aboveUnits = joined(ctx.placed), back = ctx.standing();
     // (`atFoot`: a figure with no words of its own (headless) set at the sheet's foot, under the region that holds the words before it, which go on filling that region over it (the journal's
     // float at a page's foot): set under its words, between two regions, the words after it could not fill the room left under it, a ... (full text: docs/notes-lay-comments.md)
     if (atFoot && (ctx.regionEmpty() || ctx.kidsOf(ctx.sheet).some((k) => ctx.classed(k, 'at-foot')) || s.head.length || s.paras.length)) return null;
@@ -45,9 +45,9 @@ export function installPlate(ctx: LayCtx): void {
     }
     const fail = (): null => {
       ctx.drop(b);
-      if (atFoot) { ctx.relay(aboveUnits, null); return null; }
+      if (atFoot) { ctx.asWas(aboveUnits, back); return null; }
       // (laid again as they were, the columns go on from where they had reached: a block set in them next follows in its order)
-      if (!wasEmpty) { ctx.drop(ctx.region); ctx.region = above; ctx.relay(aboveUnits, null); } else ctx.col = ctx.region.firstElementChild as HTMLElement;
+      if (!wasEmpty) { ctx.drop(ctx.region); ctx.region = above; ctx.asWas(aboveUnits, back); } else ctx.col = ctx.region.firstElementChild as HTMLElement;
       return null;
     };
     // (the figure on the side its names stand on, the words on the other, so the names face the margin, never the words (owner, 15 Dec); a figure named on both sides alternates)
@@ -288,7 +288,7 @@ export function installPlate(ctx: LayCtx): void {
   /** A wide algorithm on this sheet: the columns above it balanced (they end level, as above a plate), the chart in a band across both at its natural size, a new region under it for what follows.
    * 'ok' when it is laid, 'end' when the room left cannot hold it (it opens the next sheet), null when it is taller than a whole ... (full text: docs/notes-lay-comments.md) */
   ctx.wideStep = (u: Unit): 'ok' | 'end' | null => {
-    const above = ctx.region, aboveUnits = joined(ctx.placed), wasEmpty = ctx.regionEmpty(), wasFresh = ctx.fresh();
+    const above = ctx.region, aboveUnits = joined(ctx.placed), wasEmpty = ctx.regionEmpty(), wasFresh = ctx.fresh(), back = ctx.standing();
     if (!wasEmpty && !ctx.balance() && !ctx.balance(true)) return null;
     const b = doc.createElement('div');
     b.className = 'band wide-band';
@@ -300,7 +300,7 @@ export function installPlate(ctx: LayCtx): void {
     b.append(holderEl);
     if (ctx.room() >= FIT_MM) { ctx.col = ctx.region.firstElementChild as HTMLElement; ctx.placed = []; return 'ok'; }
     ctx.drop(b);
-    if (!wasEmpty) { ctx.drop(ctx.region); ctx.region = above; ctx.relay(aboveUnits, null); } else ctx.col = ctx.region.firstElementChild as HTMLElement;
+    if (!wasEmpty) { ctx.drop(ctx.region); ctx.region = above; ctx.asWas(aboveUnits, back); } else ctx.col = ctx.region.firstElementChild as HTMLElement;
     return wasFresh ? null : 'end';
   };
   /** A wide unit and the units of its block after it (its words, its question; not its sources line, which closes the block under the table) as they go when the table follows the words:

@@ -43,6 +43,8 @@ test('L6: no last-page stub: the last page holds half its page or more', () => j
 test('L7: one drop cap a talk, on its first paragraph, on the opening page', () => judge('oneInitial'));
 test('L8: a table at its measure, flush left', () => judge('tableMeasure'));
 test('L9: every figure and chart the notes carry is printed on a sheet', () => judge('figuresKept'));
+test('L11: every paragraph is printed whole', () => judge('wordsKept'));
+test('L12: a block\'s words print after its heading', () => judge('headingFirst'));
 test('L10: the opening figure keeps its size: it is not set smaller to make room for the objectives under it', () => judge('openingKept'));
 if (paper === 'letter') {
   test('every talk is laid as its golden plan says (tests/fixtures/notes-golden: a change to a page shows in the diff of its plan; record with node scripts/notes-golden.mjs <talk>)', () => {
