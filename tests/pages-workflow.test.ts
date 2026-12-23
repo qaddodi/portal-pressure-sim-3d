@@ -127,11 +127,9 @@ test('a held run never cancels a deploy: the hold is its own job outside the gro
   assert.ok(!stepsOf('deploy').some((s) => str(withOf(s).path).includes('tests-status') || str(withOf(s).path).includes('tests-started')), 'the deploy lays no test result and keeps no test marker');
 });
 
-test('the feedback address is only ever a secret, handed to the two builds and never echoed', () => {
-  const withAddress = stepsOf('deploy').filter((s) => 'VITE_FEEDBACK_EMAIL' in obj(s.env ?? {}));
-  assert.equal(withAddress.length, 2, 'both builds (preview and live) get the address');
-  for (const s of withAddress) assert.equal(obj(s.env).VITE_FEEDBACK_EMAIL, '${{ secrets.FEEDBACK_EMAIL }}');
-  for (const j of ['deploy']) assert.ok(!runs(j).some((r) => /echo[^\n]*FEEDBACK_EMAIL|printenv|\benv\b\s*$/m.test(r)), 'no step prints the address or the environment');
+test('no step is given the feedback address, so neither site can ship it (main predates the build\'s own filter)', () => {
+  assert.equal(stepsOf('deploy').filter((s) => 'VITE_FEEDBACK_EMAIL' in obj(s.env ?? {})).length, 0);
+  for (const j of ['deploy']) assert.ok(!runs(j).some((r) => /echo[^\n]*FEEDBACK_EMAIL|printenv|\benv\b\s*$/m.test(r)), 'no step prints the environment');
 });
 
 test('no apt install on Actions: glslang is the glslang-wasm dev dependency (10 Dec audit 1.2)', () => {
