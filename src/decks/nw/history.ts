@@ -337,7 +337,7 @@ const HISTORY_DATA: CopiedDeck = {
     {
       id: 'early-tips',
       kicker: 'The stent',
-      title: 'A TIPS in the first 72 hours',
+      title: 'An early TIPS',
       lens: 'flow',
       preset: 'cirr-decomp',
       params: { tips: { on: true, d: 8 } },
@@ -360,7 +360,7 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'A cooperative study group; first author in Barcelona, Spain.',
       },
       interact: {
-        prompt: 'With drugs and banding, 61% were alive at a year. With a TIPS in the first 72 hours?',
+        prompt: 'With drugs and banding, 61% were alive at a year. With an early TIPS?',
         commit: {
           kind: 'choose',
           options: [

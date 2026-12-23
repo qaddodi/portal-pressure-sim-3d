@@ -223,6 +223,15 @@ test('a phone\'s small map draws tight rows when the card has no room for the lo
   }
 });
 
+// (his 23 Dec ruling on doubtful sentence 13: stopping is not established in a patient who never decompensated)
+test('stopping carvedilol: a cured man who never decompensated reaches "CSPH has resolved" and not "may be stopped"', () => {
+  const never = patientOf('stopcarv', { hv: 'low', never: true }, null), recomp = patientOf('stopcarv', { hv: 'low' }, null);
+  const lit = litOf('stopcarv', never);
+  assert.ok(lit.has('res') && !lit.has('stop') && !lit.has('keep'));
+  assert.match(readingFor('stopcarv', 'ctx', never)!.head, /not established/);
+  assert.ok(litOf('stopcarv', recomp).has('stop'), 'a recompensated patient still may stop');
+});
+
 // Owner's ruling L9 (27 Nov 2026, review 3531bdfa A-D16): the answers of a score card (04.10's points, the recompensation checklist) are plain words in a row, not outlined pills. Held over every score
 // algorithm, every answer of every row as the patient's, every look, width and the phone layout: no rect of the answer look is drawn, and the lit answer is told by its colour.
 test('a score card draws its answers as plain words: no box round an answer, whichever answer is lit, in every look and width', async () => {

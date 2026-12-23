@@ -445,7 +445,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "title": "She bleeds on carvedilol: is it stopped?",
    "line": "The bleeding source was esophageal varices. Baveno VIII makes carvedilol with endoscopic variceal ligation (EVL) first-line, even if she took carvedilol before. Three sessions shrink the varices to {varix}.",
    "caveat": "Her systolic pressure is borderline. Only a persistent systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}, or HRS-AKI, holds carvedilol, so she stays on a low dose.",
-   "notes": "Baveno VIII makes this rebleeding prevention a strong recommendation. Her ascites is a second decompensating event, so TIPS and liver transplantation "
+   "notes": "Baveno VIII makes this rebleeding prevention a strong recommendation. The variceal bleed is her second decompensating event, so TIPS and liver transplantation "
      + "may also be considered, a weak recommendation. EVL obliterates the varix and carvedilol lowers the portal pressure that refills it. A patient who "
      + "cannot receive one of the two continues the other. Sources: Baveno VIII 4.8, 4.9, 4.10; AASLD 2024.",
    "ask": [

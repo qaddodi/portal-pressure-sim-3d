@@ -263,7 +263,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "kicker": "Thrombosis",
    "site": "pre",
    "title": "New portal vein thrombosis (PVT) in cirrhosis",
-   "line": "Anticoagulate recent thrombosis occluding {fact:share.gt-50-pct} of the main portal vein for {fact:interval.ge-6-months}. He is anticoagulated, and the vein recanalizes: portal flow now {pvFlow}, PPG {ppg}.",
+   "line": "Baveno VIII advises considering anticoagulation for recent thrombosis occluding {fact:share.gt-50-pct} of the main portal vein. He receives it for "
+     + "{fact:interval.ge-6-months}, and the vein recanalizes: portal flow now {pvFlow}, PPG {ppg}.",
    "notes": "Portal vein thrombosis (PVT) is far more common in cirrhosis than without it; Baveno VIII advises looking for it at each 6-month surveillance "
      + "ultrasound for hepatocellular carcinoma (HCC). Contrast-enhanced imaging first excludes tumor invasion, which enhances in the arterial phase and "
      + "expands the vein. Anticoagulation should also be considered for symptomatic PVT and for non-tumoral PVT with HCC, and it is recommended in any "
@@ -388,8 +389,8 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "title": "Six months later, the lumen in cross-section",
    "line": "The acute thrombus has partly recanalized: {clot} of the lumen is still occluded. " +
     "With anticoagulation, complete recanalization is reached in about half of patients.",
-   "notes": "The same woman, six months after anticoagulation started. In a meta-analysis, anticoagulation gave complete recanalization in 53% against 33% without "
-     + "it (Loffredo, Gastroenterology 2017). Sources: PMID 28479379.",
+   "notes": "The same woman, six months after anticoagulation started. In a meta-analysis of patients with cirrhosis, anticoagulation gave complete recanalization "
+     + "in 53% against 33% without it (Loffredo, Gastroenterology 2017). Sources: PMID 28479379.",
    "ask": [
     "Why is recanalization more frequent when anticoagulation is started early?",
     "Recent PVT rarely resolves spontaneously, and recanalization is more frequent the earlier anticoagulation is started (Baveno VIII 9.6)."
@@ -582,7 +583,7 @@ const CHOOSE_TREATMENT_DATA: CopiedDeck = {
    "notes": "The HVPG runs across and the PPG up, against the cut-offs used throughout (HVPG 5 and 10, PPG {fact:gradient.gt-5-mmhg}). The HVPG 10 line marks clinically significant "
      + "portal hypertension (CSPH: an HVPG of {fact:hvpg.ormore-10-mmhg} or more), and an HVPG to its right is CSPH, whatever the PPG. The two patients with cirrhosis start from "
      + "their own rings, the man with tense ascites slightly higher. Carvedilol lowers inflow and, modestly, intrahepatic resistance, so the fall is small; the TIPS creates a channel that bypasses "
-     + "the sinusoids, so its fall is much larger. The two patients with PVT and the patient with Budd–Chiari syndrome start with a high PPG for their HVPG; "
+     + "the sinusoids, so its fall is much larger. The two patients with PVT start with a high PPG for their HVPG; "
      + "in cirrhosis the thrombus adds to a sinusoidal HVPG, so the HVPG alone would miss the pressure it adds. In Budd–Chiari syndrome the hepatic veins "
      + "cannot be wedged, so she has no point on this plane. After a TIPS the gradient read is the portosystemic gradient (PSG) across the stent, not the "
      + "HVPG, so the TIPS patient has his ring and no dot. Sources: Baveno VIII 6.3, 9.19; AASLD 2024 Table 1.",

@@ -279,7 +279,8 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
     "of": "stopcarv",
     "short": "Stopping carvedilol",
     "patient": {
-     "hv": "low"
+     "hv": "low",
+     "never": true
     }
    },
    "data": "tiles",
@@ -289,12 +290,14 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "kicker": "Hepatitis C cured",
    "site": "sin",
    "title": "With CSPH resolved, can carvedilol be stopped?",
-   "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): CSPH has resolved, though the HVPG is not normal, so carvedilol may be stopped. HCC surveillance continues.",
+   "line": "His HVPG, measured off carvedilol, is {hvpg} ({fact:hvpg.lt-10-mmhg|pill}): CSPH has resolved, though the HVPG is not normal. Stopping carvedilol is "
+     + "considered after recompensation; in a patient who never decompensated it is not established.",
    "notes": "After etiologic treatment CSPH can persist and should be reassessed. The statements on showing that CSPH has resolved and on stopping carvedilol (a " +
     "weak recommendation) are written for recompensated patients. He never decompensated, and Baveno VIII gives no non-invasive rule after cure in that " +
-    "case: its stiffness cut-offs do not apply to him, and the older post-cure rule, an LSM cut-off with platelets, is not Baveno VIII's. So the HVPG " +
-    "measured off carvedilol decides, and only the HVPG branch of the criteria applies. Varices and collaterals may persist after CSPH has resolved, so " +
-    "they are no reason to keep the drug. The model shows him off carvedilol throughout. Sources: Baveno VIII 3.14b, 7.15 to 7.19.",
+    "case: its stiffness cut-offs do not apply to him, and the older post-cure rule, an LSM cut-off with platelets, is not Baveno VIII's. So only the HVPG branch of "
+      + "the criteria applies, and whether he can stop the drug is not established. In a recompensated patient, varices and collaterals may persist after CSPH has "
+      + "resolved, and they are no reason to keep the drug. HCC surveillance continues. The model shows him off carvedilol throughout. Sources: Baveno VIII 3.14b, "
+      + "7.15 to 7.19.",
    "ask": [
     "His LSM is {lsm} and his SSM {ssm}. Can carvedilol be stopped?",
     "Stiffness alone is not sufficient: he never decompensated, and Baveno VIII gives no non-invasive rule after cure in that case (its LSM and SSM cut-offs are " +
@@ -512,10 +515,14 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "title": "What does a year of abstinence do to the HVPG?",
    "vignette": "A 49-year-old man with alcohol-associated cirrhosis and CSPH, Child–Pugh A 6, stops drinking after his first clinic visit. He has large esophageal varices and no ascites.",
    "line": "After a year of abstinence, his HVPG has fallen to {hvpg} and his LSM to {lsm}. A relapse to drinking would raise the HVPG again.",
-   "notes": "Abstinence is the etiologic treatment in alcohol-associated cirrhosis, and the HVPG falls within months of the last drink, more in those who stop completely than in those who cut down. Much of the early fall in LSM reflects resolving inflammation, so the LSM is best interpreted after some months of abstinence. Support to maintain abstinence is part of the treatment; the choice of counseling and pharmacotherapy rests with an addiction specialist, because neither guideline cited here names a drug. Carvedilol is continued while CSPH persists, and HCC surveillance {fact:surveillance.every-6-months} continues for life. In the model fibrosis regresses evenly over the year, with no relapses.",
+   "notes": "Abstinence is the etiologic treatment in alcohol-associated cirrhosis, and the HVPG falls within months of the last drink. Much of the early fall in "
+     + "LSM reflects resolving inflammation, so the LSM is best interpreted after some months of abstinence. Support to maintain abstinence is part of the "
+     + "treatment; the choice of counseling and pharmacotherapy rests with an addiction specialist, because neither guideline cited here names a drug. Carvedilol is "
+     + "continued while CSPH persists, and HCC surveillance {fact:surveillance.every-6-months} continues for life. In the model fibrosis regresses evenly over the "
+     + "year, with no relapses.",
    "ask": [
     "How soon after stopping alcohol does the portal pressure fall?",
-    "Within months, more with complete abstinence; a relapse raises it."
+    "Within months of the last drink; a relapse raises it again."
    ]
   },
   {

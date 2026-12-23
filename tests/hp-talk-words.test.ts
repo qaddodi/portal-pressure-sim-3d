@@ -79,10 +79,11 @@ test('the kidney talk stands on the blood pressure: every slide after the APP sl
   assert.match(obj, /systolic BP/); assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
 });
 
-test('pregnancy: with red wale marks banding is usually preferred, and the card says she responds well to propranolol (his yes, 8 Dec, which supersedes his 4 Dec pick of the six wordings)', () => {
+// (his "give both choices then", 23 Dec, replaces the 8 Dec "banding is usually preferred")
+test('pregnancy: with red wale marks propranolol alone or banding in its place is reasonable, and the card says she responds well to propranolol', () => {
   const s = decks.find((d) => d.id === 'pregnancy')!.slides.find((x) => x.id === 'propranolol')!;
-  assert.match(s.line!, /banding is usually preferred/); assert.match(s.caveat!, /responds well to propranolol, so the pressure falls/);
-  assert.match(decks.find((d) => d.id === 'pregnancy')!.checks!.flat().join(' '), /band ligation is usually preferred in pregnancy/);
+  assert.match(s.line!, /Propranolol alone or banding in its place is reasonable/); assert.match(s.caveat!, /responds well to propranolol, so the pressure falls/);
+  assert.match(decks.find((d) => d.id === 'pregnancy')!.checks!.flat().join(' '), /either propranolol alone or band ligation in its place is reasonable in pregnancy/);
   for (const d of decks) for (const t of [...d.slides.flatMap((x) => screen(x)), ...screen(d.checks), ...sayOf(d.id)]) assert.doesNotMatch(t, /marks mark/, `${d.id}: "red wale marks mark"`);
 });
 

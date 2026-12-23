@@ -109,9 +109,9 @@ const ASCITES_DATA: CopiedDeck = {
    "title": "Where does ascites start?",
    "vignette": "A 55-year-old woman with MASH cirrhosis comes for a routine visit. She feels well and has no ascites. Her platelets are {plt}, and EGD shows small esophageal varices.",
    "line": "Sinusoidal pressure drives plasma into the space of Disse. Hepatic lymphatics drain it until filtration exceeds their capacity.",
-   "notes": "Ascites in portal hypertension is mostly lymph, from the liver and, to a lesser degree, the intestine. The plasma crosses the fenestrated sinusoidal "
-     + "endothelium, and the hepatic lymphatics return it to the blood through the thoracic duct. Hepatic lymph flow can rise many-fold; beyond lymphatic "
-     + "capacity, lymph weeps from the liver surface into the peritoneal cavity. This patient has clinically significant portal hypertension (CSPH). Ascites "
+   "notes": "Plasma crosses the fenestrated sinusoidal endothelium, and the hepatic lymphatics return it to the blood through the thoracic duct. Hepatic lymph flow can rise "
+     + "many-fold; beyond lymphatic capacity, lymph weeps from the liver surface into the peritoneal cavity. The protein in this lymph draws more fluid out of the intestinal "
+     + "tissue, and this fluid adds to the ascites. This patient has clinically significant portal hypertension (CSPH). Ascites "
      + "can develop once the HVPG is {fact:hvpg.ge-10-mmhg}, the CSPH threshold, and the risk rises with the gradient.",
    "ask": [
     "What drains the sinusoidal filtrate before ascites forms?",

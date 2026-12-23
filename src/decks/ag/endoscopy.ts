@@ -166,8 +166,8 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "line": "Gastric varices are named by where they lie: GOV1 continue down the lesser curve, GOV2 run toward the fundus, IGV1 sit alone in the fundus and IGV2 lie elsewhere in the stomach.",
    "notes": "Baveno VIII recommends the Sarin classification for every gastric varix, to report them the same way, judge the bleeding risk and choose the "
      + "treatment. GOV1 are managed like esophageal varices. GOV2 and IGV1 are the cardiofundal varices: a bleed from one is a high-risk event, stopped with "
-     + "cyanoacrylate or EUS-guided therapy and followed as soon as possible by a TIPS, with or without embolization. Before any bleed, a patient with gastric "
-     + "varices has CSPH and is given a nonselective beta-blocker (NSBB), carvedilol preferred. The endoscope here stays in the esophagus, so the fundus is "
+     + "cyanoacrylate or EUS-guided therapy and followed as soon as possible by a TIPS, with or without embolization. Before any bleed, a patient with cirrhosis and "
+     + "gastric varices has CSPH and is given a nonselective beta-blocker (NSBB), carvedilol preferred. The endoscope here stays in the esophagus, so the fundus is "
      + "shown from outside. The {talk:gastric-varices} talk follows one patient with a fundal varix. Sources: Baveno VIII 5.38, 5.39, 5.40, 5.41, 3.21.",
    "ask": [
     "Which gastric varices are managed like esophageal varices?",
@@ -295,8 +295,9 @@ const ENDOSCOPY_DATA: CopiedDeck = {
    "line": "Ectopic varices are collaterals outside the esophagus and stomach: in the duodenum, the rectum or around a stoma. A bleed from one is treated at " +
     "endoscopy or from inside the veins, with a TIPS or transvenous obliteration.",
    "notes": "Baveno VIII advises either endovascular treatment (a TIPS or transvenous obliteration) or endoscopic treatment for ectopic varices; the evidence is " +
-   "case series (level of evidence 4). Reviews define them as dilated portosystemic collaterals outside the gastroesophageal region. Duodenal " +
-    "varices occur most often with extrahepatic portal vein obstruction. Rectal varices lie above the dentate line and collapse with pressure, unlike " +
+   "case series (level of evidence 4). Reviews define them as dilated portosystemic collaterals outside the gastroesophageal region. Duodenal varices are strongly "
+     + "associated with extrahepatic portal vein obstruction, but most patients who bleed from them have cirrhosis. Rectal varices lie above the dentate line and "
+     + "collapse with pressure, unlike " +
     "hemorrhoids, and portal hypertension does not make hemorrhoids more common. Stomal varices give a purple ring around the stoma, as after colectomy for " +
     "" +
     "ulcerative colitis in primary sclerosing cholangitis (Clinicopathological features and treatment of ectopic varices with portal hypertension). The "

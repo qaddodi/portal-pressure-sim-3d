@@ -193,8 +193,9 @@ const DECK_DATA: CopiedDeck = {
    "vignette": "Back on spironolactone and furosemide, the man with cirrhosis has his ascites controlled. He has large esophageal varices and a serum albumin of {salb}.",
    "kicker": "Blood pressure",
    "site": "sin",
-   "title": "Arterial vasodilation keeps the MAP low in decompensation",
-   "line": "His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}, yet his blood pressure is only {map}, with the MAP in parentheses.",
+   "title": "Arterial vasodilation and the MAP in decompensation",
+   "line": "His splanchnic and systemic arteries are dilated and underfilled. His heart rate is {hr} and cardiac output {co}, and because the output is high his "
+     + "blood pressure is still {map}, with the MAP in parentheses.",
    "notes": "The kidneys retain sodium and water, and at a late stage compensatory renal vasoconstriction contributes to hepatorenal syndrome-acute kidney injury (HRS-AKI). "
     + "The decisions about the nonselective beta-blocker that follow depend on this blood pressure: Baveno VIII reduces or stops it at a systolic "
     + "{fact:carvedilol.hold.sbp} or a mean arterial pressure (MAP) {fact:carvedilol.hold.map}, or with HRS-AKI. "
@@ -287,8 +288,9 @@ const DECK_DATA: CopiedDeck = {
    "title": "Off diuretics, ascites full",
    "line": "Later he stops his diuretics. Four months on, {asc} of ascites has accumulated and the IAP has risen from {iap@pressure} to {iap}, with his MAP at {map}. His urine sodium, " +
     "{una@two} the day after he stopped, is back to {una}.",
-   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP falls only slightly, so the APP falls mostly by the rise " +
-    "in IAP. At steady state sodium is in balance: even a kidney signaled to retain it excretes what is eaten once the retained sodium has collected somewhere. Here it has " +
+   "notes": "The IAP rises with the volume of ascites, and more steeply once the ascites is tense. The MAP hardly changes, so the APP falls because the IAP rises. "
+     + "At steady state sodium is in balance: even a kidney signaled to retain it excretes what is eaten once the retained sodium has collected somewhere. Here it "
+     + "has " +
     "gone into the ascites, so the urine sodium recovers while the ascites stays. In the model, renin falls as the retained fluid refills the circulation, " +
     "and stays raised. In patients, tense ascites also compresses the renal veins and reduces urine output; the model has no GFR or creatinine and does not " +
     "diagnose HRS-AKI. The serum albumin falls over the four months, as in the {talk:ascites} talk.",
