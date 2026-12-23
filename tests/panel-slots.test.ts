@@ -1,6 +1,7 @@
 // Menu unification, stage 0 (reports/menu-unification.md): one sheet-or-float answer for every surface, one table of what a panel coming up puts away.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { registerHooks } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { surfaceModeOf } from '../src/ui/surface/mode.ts';
 import { putsAway, SLOT_PANELS } from '../src/ui/surface/slots.ts';
@@ -94,4 +95,36 @@ test('the slot rules live in the table, not in hand-written subscriptions; menus
   assert.match(boot, /startSlots\(\)/);
   assert.doesNotMatch(boot, /CARD_SHEETS/);
   assert.doesNotMatch(boot, /usesBottomBar\(useUi\.getState\(\)\.device\) && useTreat/);
+});
+
+test('whichever panel is open, one that comes up stays up: only the ones the table names go (Treat, then Tests on an iPhone, closed both)', async () => {
+  registerHooks({ load: (url, ctx, next) => (new URL(url).pathname.slice(-4) === '.css' ? { format: 'module', source: '', shortCircuit: true } : next(url, ctx)) });
+  const g = globalThis as { innerWidth?: number; innerHeight?: number };
+  const { startSlots, openPanels } = await import('../src/ui/surface/wire.ts');
+  const { useUi } = await import('../src/ui/ui-store.ts');
+  const { useShell } = await import('../src/ui/shell/store.ts');
+  const { useTreat } = await import('../src/ui/treat/store.ts');
+  const { useTests } = await import('../src/ui/tests/store.ts');
+  const { useSelection } = await import('../src/ui/action/selection.ts');
+  const { PANEL_STATE } = await import('../src/ui/surface/panel-state.ts');
+  const open: Record<string, () => void> = {
+    tests: () => useTests.setState({ open: true }), treat: () => useTreat.setState({ open: true }), action: () => useSelection.setState({ sel: { type: 'organ', id: 'liver' } as never }),
+    compare: () => useShell.getState().open('compare'), why: () => useShell.getState().open('why'), timeline: () => useShell.getState().open('timeline'),
+  };
+  const stop = startSlots();
+  try {
+    for (const [device, w, h] of [['phone-portrait', 402, 874], ['desktop', 1440, 900], ['desktop', 1110, 700]] as const) {
+      g.innerWidth = w; g.innerHeight = h;
+      useUi.setState({ device, vp: { ...useUi.getState().vp, w, h } });
+      const mode = surfaceModeOf(w, h);
+      for (const a of SLOT_PANELS) for (const b of SLOT_PANELS) {
+        if (a === b) continue;
+        for (const p of SLOT_PANELS) PANEL_STATE[p].close();
+        open[a]!(); open[b]!();
+        const up = openPanels();
+        assert.ok(up.some((p) => p === b), `${w} x ${h}: ${a}, then ${b}: ${up.join(' and ') || 'nothing'} is up`);
+        if (mode === 'sheet') assert.equal(up.some((p) => p === a), putsAway(b, [a], 'sheet').length === 0, `${a}, then ${b}`);
+      }
+    }
+  } finally { for (const p of SLOT_PANELS) PANEL_STATE[p].close(); stop(); delete g.innerWidth; delete g.innerHeight; }
 });
