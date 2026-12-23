@@ -941,7 +941,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    },
    "kicker": "Summary",
    "title": "What does more volume do to the portal pressure?",
-   "line": "Blood loss lowers the portal pressure with the blood pressure. Three units beyond the prebleed volume raise the portal pressure 15% but the blood pressure only 4%.",
+   "line": "Blood loss lowers the portal pressure with the blood pressure. Three units beyond the prebleed volume raise the portal pressure 16% but the blood pressure only 4%.",
    "notes": "The ring is the patient before the bleed. To the left, blood is removed; to the right, units of packed red cells are given to an already euvolemic "
      + "circulation. The lower portal pressure is part of why bleeding slows, and every extra unit raises it again. Overtransfusion therefore adds little "
      + "blood pressure while it raises the portal pressure and the risk of rebleeding. That is the case for a restrictive target: transfuse at a hemoglobin of 7 "

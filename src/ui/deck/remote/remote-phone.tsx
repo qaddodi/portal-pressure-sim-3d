@@ -18,37 +18,61 @@ import { keepAwake } from '../kit/wake-lock.js';
 import { Where } from './remote-clock.tsx';
 import { Sheet } from './remote-sheet.tsx';
 import { jumpGroups } from '../presenter-views.ts';
-import { codeOf, joiner, picturePoint, containBox, noticeOf, ACT_WORDS, type Act, type TalkState, type SlideName, type MacMsg } from './remote-wire.ts';
+import { codeOf, joiner, picturePoint, containBox, noticeOf, ACT_WORDS, type Act, type TalkState, type SlideName, type MacMsg, type PhoneMsg } from './remote-wire.ts';
 import { createPress } from './remote-press.ts';
 import { createInk, type Ink } from './remote-ink.ts';
+import { liveView } from './remote-live-view.ts';
 import { phoneLink, type LinkState, type PhoneLink } from './remote-phone-link.ts';
 
 
 interface Shown {
   state: LinkState; talk: TalkState | null; at: number; ended: boolean;
   list: { name: string; items: SlideName[] } | null;
-  /** the picture on show and the one it fades in over */
-  pics: { id: number; src: string }[];
+  /** the picture on show and the one it fades in over; `under`: it came in under the moving picture, which fades off it */
+  pics: { id: number; src: string; under?: boolean }[];
   /** each slide's last picture, by its place in the list */
   thumbs: Readonly<Record<number, string>>;
 }
 const useShown = create<Shown>(() => ({ state: 'connecting', talk: null, at: 0, ended: false, list: null, pics: [], thumbs: {} }));
 
 let pictureId = 0;
-const join = joiner();
-export function take(m: MacMsg): void {
-  if (m.t === 'talk') useShown.setState({ talk: m.s, at: clock.now(), ended: false });
+const join = joiner(), joinLive = joiner();
+/** A picture once it is decoded, so it never paints in bands. */
+async function decoded(data: string): Promise<HTMLImageElement> {
+  const img = new Image();
+  img.src = `data:image/jpeg;base64,${data}`;
+  await img.decode().catch(() => undefined);
+  return img;
+}
+/** The last moving picture of a slide: the slide list's picture of it when the talk left before a sharp one came. */
+let filmed: { at: number; src: string } | null = null;
+function keepFilmed(): void {
+  const f = filmed;
+  filmed = null;
+  if (f) useShown.setState((s) => (s.thumbs[f.at] ? {} : { thumbs: { ...s.thumbs, [f.at]: f.src } }));
+}
+export function take(m: MacMsg, say: (m: PhoneMsg) => void): void {
+  if (m.t === 'talk') { if (m.s.i !== filmed?.at) keepFilmed(); useShown.setState({ talk: m.s, at: clock.now(), ended: false }); }
   else if (m.t === 'list') useShown.setState((s) => ({ list: { name: m.name, items: m.items }, ...(s.list?.name === m.name ? {} : { thumbs: {} }) }));
   else if (m.t === 'end') useShown.setState({ ended: true });
-  else if (m.t === 'pic') {
+  else if (m.t === 'live') {
+    const data = joinLive(m);
+    if (!data) return;
+    const id = ++pictureId;
+    if (m.at !== undefined) filmed = { at: m.at, src: `data:image/jpeg;base64,${data}` };
+    void decoded(data).then((img) => { if (id === pictureId) liveView.show(img); say({ t: 'seen', id: m.id }); });
+  } else if (m.t === 'pic') {
     const data = join(m);
     if (!data) return;
-    const id = ++pictureId, src = `data:image/jpeg;base64,${data}`, at = m.at;
-    if (at !== undefined) useShown.setState((s) => ({ thumbs: { ...s.thumbs, [at]: src } }));
-    // (shown once it is decoded, so it never paints in bands)
-    const ready = new Image();
-    ready.src = src;
-    void ready.decode().catch(() => undefined).then(() => useShown.setState((s) => ((s.pics.at(-1)?.id ?? 0) > id ? {} : { pics: [...s.pics.slice(-1), { id, src }] })));
+    const id = ++pictureId, at = m.at;
+    void decoded(data).then(({ src }) => {
+      if (at !== undefined) useShown.setState((s) => ({ thumbs: { ...s.thumbs, [at]: src } }));
+      if ((useShown.getState().pics.at(-1)?.id ?? 0) > id) return;
+      const under = liveView.on;
+      useShown.setState((s) => ({ pics: [...s.pics.slice(-1), { id, src, under }] }));
+      // (a newer moving picture is already on its way: it stays)
+      if (id === pictureId) liveView.hide();
+    });
   }
 }
 
@@ -59,10 +83,11 @@ function Picture({ link, black, moved, pen, draw, slide, act }: {
 }) {
   const shownAct = useLast(act || null);
   const pics = useShown((s) => s.pics);
-  const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), sheet = useRef<HTMLCanvasElement>(null);
+  const frame = useRef<HTMLDivElement>(null), ring = useRef<HTMLElement>(null), sheet = useRef<HTMLCanvasElement>(null), film = useRef<HTMLCanvasElement>(null);
   const drawing = useRef(pen), ink = useRef<Ink | null>(null);
   drawing.current = pen;
   useEffect(() => { ink.current = createInk(sheet.current!, () => readBox(frame.current!)); }, []);
+  useEffect(() => { liveView.bind(film.current); return () => liveView.bind(null); }, []);
   // (the strokes belong to the slide they were drawn on, as the computer's do)
   useEffect(() => { ink.current?.clear(); }, [slide]);
   const press = useMemo(() => {
@@ -117,7 +142,8 @@ function Picture({ link, black, moved, pen, draw, slide, act }: {
     <figure className="rm-picture">
       <div ref={frame} className="rm-frame" onPointerDown={down} onPointerMove={(e) => press.move(e)} onPointerUp={(e) => press.up(e)}
         onPointerCancel={press.cancel} onContextMenu={(e) => e.preventDefault()}>
-        {pics.map((p) => <img key={p.id} src={p.src} alt="The big screen" draggable={false} />)}
+        {pics.map((p) => <img key={p.id} src={p.src} alt="The big screen" draggable={false} data-under={p.under ? '' : undefined} />)}
+        <canvas ref={film} className="rm-live" aria-hidden="true" />
         <Fade on={black} as="p" className="rm-black">The room sees a black screen</Fade>
         <canvas ref={sheet} className="rm-ink" aria-hidden="true" />
         <i ref={ring} className="rm-ring" aria-hidden="true" />
@@ -219,7 +245,7 @@ export function run(): void {
   const look = resolveLook(useSettings.getState().look, window.matchMedia('(prefers-color-scheme: dark)').matches);
   applyLook(LOOKS[look].scheme === 'dark' ? look : 'dark');
   const code = codeOf(location.hash);
-  const link = code ? phoneLink(code, (state) => { useShown.setState({ state }); keepAwake(state === 'on'); }, take) : null;
+  const link: PhoneLink | null = code ? phoneLink(code, (state) => { useShown.setState({ state }); keepAwake(state === 'on'); }, (m) => take(m, (said) => link?.send(said))) : null;
   const root = document.getElementById('root')!;
   void fontsReady().catch(() => undefined).then(() => {
     createRoot(root).render(<Remote link={link} />);

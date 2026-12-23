@@ -25,8 +25,8 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
      + "reserved for high-risk varices when an NSBB cannot be taken."
   ],
   [
-   "After BRTO the fundal varix shrinks, but the PPG rises and esophageal varices grow. What explains the rise in the PPG?",
-   "The gastrorenal shunt, an outflow for portal blood, was occluded. That flow stays in the portal system, so the portal pressure rises and the esophageal collaterals enlarge."
+   "After BRTO the fundal varix shrinks, but the PPG rises and esophageal varices may grow. What explains the rise in the PPG?",
+   "The gastrorenal shunt, an outflow for portal blood, was occluded. That flow stays in the portal system, so the portal pressure rises and the esophageal collaterals may enlarge."
   ],
   [
    "Fundal varices, a normal liver and splenomegaly: what do you look for, and what treats it?",
@@ -82,7 +82,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
      + "risk and choose the treatment. GOV1 extend along the lesser curvature from the esophagus and are managed like esophageal varices. GOV2 and IGV1 are "
      + "the cardiofundal varices: they bleed less often than esophageal varices, but when they bleed, treatment failure, rebleeding and death are more common. "
      + "Gastric varices are more common in prehepatic portal hypertension, above all with splenic vein thrombosis, so finding one calls for contrast-enhanced "
-     + "CT or MRI. Before a first bleed, patients with gastric varices have CSPH and benefit from an NSBB, particularly carvedilol; Baveno VIII wrote this "
+     + "CT or MRI. Before a first bleed, patients with cirrhosis and gastric varices have CSPH and benefit from an NSBB, particularly carvedilol; Baveno VIII wrote this "
      + "statement for compensated cirrhosis, and AASLD's advice covers her ascites too. Local therapy (endoscopic cyanoacrylate, EUS-guided therapy or "
      + "transvenous obliteration) may be considered for high-risk GOV2 or IGV1 varices only when an NSBB cannot be taken, in centers with expertise; there is "
      + "little evidence for adding it to an NSBB. AASLD recommends neither TIPS nor balloon-occluded retrograde transvenous obliteration (BRTO) to prevent a "
@@ -529,8 +529,8 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "Splenic vein thrombosis",
    "site": "pre",
    "title": "What treats the cause?",
-   "line": "Cyanoacrylate obliterated the varix, not its cause. Removing or partially embolizing the spleen decompresses the splenic bed, so fundal varices do not "
-     + "recur and the platelet count, {plt} now, rises.",
+   "line": "Cyanoacrylate obliterated the varix, not its cause. Removing or partially embolizing the spleen decompresses the splenic bed, so fundal varices recur "
+     + "less often and the platelet count, {plt} now, rises.",
    "notes": "Leave the spleen, embolize part of it, or remove it: the presenter chooses. The varix obliterated on the previous slide stays occluded. Source: "
      + "AASLD 47. AASLD advises that bleeding gastric varices from isolated splenic vein thrombosis be considered for splenectomy, a splenic vein stent or "
      + "splenic artery embolization. The hypertension is confined to the splenic venous outflow, so a TIPS, which decompresses the portal vein, does not "
@@ -603,7 +603,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "kicker": "Summary",
    "site": "sin",
    "title": "What does closing the shunt do to the esophageal varices?",
-   "line": "With the gastrorenal shunt (GRS) open, the fundal varix grows with the HVPG, here to {gv}. Once the GRS is occluded, it stays small and the esophageal varix grows instead.",
+   "line": "With the gastrorenal shunt (GRS) open, the fundal varix grows with the HVPG, here to {gv}. Once the GRS is occluded, it stays small and the esophageal varix may grow.",
    "notes": "Each point is the same liver, with a gastrorenal shunt, at a different degree of cirrhosis, each settled for 120 days, with the varix diameters read "
      + "against the HVPG. The solid pink line is the shunt open, with part of portal flow leaving through it. BRTO occludes the shunt (the dashed lines): the "
      + "fundal varix falls under {fact:varix.none}, too small to count as a varix, at every HVPG, the flow stays in the portal system, and in the model the "
@@ -611,8 +611,8 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
      + "what closing the shunt would do at the same HVPG. A surveillance endoscopy follows BRTO, because AASLD 2024 notes that BRTO can bring more ascites and "
      + "bleeding from esophageal varices. Real patients vary far more than this single liver does. Sources: Baveno VIII 5.41; AASLD 2024.",
    "ask": [
-    "Why does the PPG rise and the esophageal varix grow after BRTO?",
-    "The shunt was an outflow for portal blood. Once it is occluded, that flow stays in the portal system, so the portal pressure rises and the esophageal collaterals enlarge."
+    "Why does the PPG rise and why may the esophageal varix grow after BRTO?",
+    "The shunt was an outflow for portal blood. Once it is occluded, that flow stays in the portal system, so the portal pressure rises and the esophageal collaterals may enlarge."
    ]
   },
   {

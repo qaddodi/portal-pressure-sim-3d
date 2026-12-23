@@ -64,7 +64,9 @@ export type PhoneMsg =
   | { t: 'lift'; n: number } | { t: 'tap'; x: number; y: number }
   | { t: 'turn'; x: number; y: number; k: number }
   | { t: 'two'; x: number; y: number; dx: number; dy: number; k: number } | { t: 'fit' } | { t: 'wipe' }
-  | { t: 'ink'; x: number; y: number; s: boolean };
+  | { t: 'ink'; x: number; y: number; s: boolean }
+  /** the moving picture of this number is on the phone: the next may come */
+  | { t: 'seen'; id: number };
 
 const str = (v: unknown): v is string => typeof v === 'string';
 const int = (v: unknown): v is number => Number.isInteger(v) && (v as number) >= 0;
@@ -72,13 +74,14 @@ const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <
 const span = (v: unknown, most: number): v is number => typeof v === 'number' && v >= -most && v <= most;
 export function phoneMsg(m: unknown): PhoneMsg | null {
   if (!m || typeof m !== 'object') return null;
-  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; proof?: unknown };
+  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; id?: unknown; proof?: unknown };
   if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
   if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
   if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
   if (o.t === 'act') return isAct(o.a) ? { t: 'act', a: o.a } : null;
   if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
   if (o.t === 'lift') return int(o.n) ? { t: 'lift', n: o.n } : null;
+  if (o.t === 'seen') return int(o.id) ? { t: 'seen', id: o.id } : null;
   if (o.t === 'turn') return span(o.x, 2) && span(o.y, 2) && span(o.k, 5) && o.k > 0.2 ? { t: 'turn', x: o.x, y: o.y, k: o.k } : null;
   if (o.t === 'two' && unit(o.x) && unit(o.y) && span(o.dx, 2) && span(o.dy, 2) && span(o.k, 5) && o.k > 0.2) {
     return { t: 'two', x: o.x, y: o.y, dx: o.dx, dy: o.dy, k: o.k };
@@ -94,11 +97,13 @@ export interface TalkState {
   n: number; i: number; beat: number; beats: number; minutes: number; ms: number;
   title: string; say: string; ask: string; next: string | null; black: boolean; act?: Act | '';
 }
+/** `pic` is the sharp picture of a screen at rest, `live` a small one of a screen that moves. */
+export interface PicturePiece { t: 'pic' | 'live'; id: number; i: number; n: number; d: string; at?: number }
 export interface SlideName { title: string; kicker: string }
 export type MacMsg =
   | { t: 'talk'; s: TalkState }
   | { t: 'list'; name: string; items: SlideName[] }
-  | { t: 'pic'; id: number; i: number; n: number; d: string; at?: number }
+  | PicturePiece
   | { t: 'hello'; proof: string }
   | { t: 'busy' | 'old' | 'end' | 'ping' };
 
@@ -120,18 +125,21 @@ export function macMsg(m: unknown): MacMsg | null {
     const ok = str(o.name) && Array.isArray(o.items) && o.items.every((x: SlideName) => !!x && str(x.title) && str(x.kicker));
     return ok ? { t: 'list', name: o.name as string, items: o.items as SlideName[] } : null;
   }
-  if (o.t === 'pic') return int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d) ? { t: 'pic', id: o.id, i: o.i, n: o.n, d: o.d, ...(int(o.at) ? { at: o.at } : {}) } : null;
+  if (o.t === 'pic' || o.t === 'live') {
+    const ok = int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d);
+    return ok ? { t: o.t, id: o.id as number, i: o.i as number, n: o.n as number, d: o.d as string, ...(int(o.at) ? { at: o.at } : {}) } : null;
+  }
   return null;
 }
 
 /** A picture cut into messages small enough for every browser's data channel. `at`: the slide it shows, when it surely shows one. */
 export const PIECE = 15000;
-export function pieces(id: number, data: string, at?: number): MacMsg[] {
+export function pieces(id: number, data: string, at?: number, t: PicturePiece['t'] = 'pic'): PicturePiece[] {
   const n = Math.max(1, Math.ceil(data.length / PIECE));
-  return Array.from({ length: n }, (_, i): MacMsg => ({ t: 'pic', id, i, n, d: data.slice(i * PIECE, (i + 1) * PIECE), ...(at === undefined ? {} : { at }) }));
+  return Array.from({ length: n }, (_, i): PicturePiece => ({ t, id, i, n, d: data.slice(i * PIECE, (i + 1) * PIECE), ...(at === undefined ? {} : { at }) }));
 }
 /** Puts the pieces back together (they arrive in order, on the ordered channel); a newer picture drops an unfinished one. */
-export function joiner(): (m: Extract<MacMsg, { t: 'pic' }>) => string | null {
+export function joiner(): (m: PicturePiece) => string | null {
   let id = -1, got: string[] = [];
   return (m) => {
     if (m.id !== id) { id = m.id; got = []; }

@@ -588,7 +588,6 @@
    "trial | 'significant survival | 71%",
    "trial | 71% and | 60%",
    "trial | gradient over | 12 mmHg",
-   "teaching | the first | 72 hours",
    "trial | a median | 16 months",
    "trial | 'One-year survival | 86%",
    "trial | the first | 72 hours",
@@ -596,7 +595,6 @@
    "teaching | value ' | 86%",
    "teaching | value ' | 61%",
    "teaching | and banding | 61%",
-   "teaching | the first | 72 hours",
    "teaching | text 'About | 70%",
    "case | text 'Over | 80%",
    "trial | ' ' | 24 hours",
@@ -974,7 +972,7 @@
    "case | title The | 72 hours",
    "teaching | weak recommendation | 88%",
    "teaching | balloon for | 24 hours",
-   "case | portal pressure | 15%",
+   "case | portal pressure | 16%",
    "case | pressure only | 4%",
    "case | hemoglobin is | 7.5 g/dL"
   ],
@@ -1551,7 +1549,7 @@
    "teaching | …. The | 2 weeks",
    "teaching | and the | 1 week",
    "teaching | stent and | 24 hours",
-   "case | ' 'pressure | 15%",
+   "case | ' 'pressure | 16%",
    "case | pressure only | 4%"
   ],
   "src/decks/say/learner/varices.ts": [

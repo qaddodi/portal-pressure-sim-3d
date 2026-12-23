@@ -418,9 +418,9 @@ const DECK_DATA: CopiedDeck = {
     "Contrast CT or MRI: enhancing soft tissue in the vein and expansion of the vessel suggest tumor thrombus."
    ],
    "notes": "On the 6-month surveillance ultrasound the main portal vein is always looked at, because many thrombi are found there by chance. The picture is "
-     + "echogenic material in a distended vein with no flow, and the grayscale image alone does not separate the two. On contrast CT or MRI, unequivocal "
-     + "enhancing soft tissue within the vein, restricted diffusion of the thrombus and expansion of the vessel are the most characteristic signs of "
-     + "tumor (Cannella 2020, Diagn Interv Radiol 26:531, a review of the imaging). A tumor thrombus is macrovascular invasion by HCC, and the decision is "
+     + "echogenic material in a distended vein with no flow, and the grayscale image alone does not separate the two. On contrast CT or MRI, unequivocal enhancing "
+     + "soft tissue within the vein and expansion of the vessel are the most characteristic signs of tumor (Cannella 2020, Diagn Interv Radiol 26:531, a review of "
+     + "the imaging). A tumor thrombus is macrovascular invasion by HCC, and the decision is "
      + "then about treating the cancer, not about anticoagulation; the slides that follow are for a bland clot. The model simulates a bland clot only."
   },
   {

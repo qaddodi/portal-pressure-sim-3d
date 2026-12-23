@@ -214,7 +214,7 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
   relation: {
     title: 'Blood volume and portal pressure',
     line: 'Blood loss lowers the portal pressure together with the blood pressure. In this patient, three units beyond the volume before the bleed raise the portal '
-      + 'pressure 15% but the blood pressure only 4%.',
+      + 'pressure 16% but the blood pressure only 4%.',
     notes: 'The ring in the figure is the patient before the bleed. To the left blood is removed, and to the right units of packed red cells are given when the blood '
       + 'volume is already normal. '
       + '¶ As blood is lost, the splanchnic flow decreases and the portal pressure falls. The bleeding slows in part because the portal pressure is lower, and every '
