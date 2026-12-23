@@ -144,7 +144,7 @@ test('Compare: the rows, Then | Now | Change, a dash for what was not there, the
   const { compareRows, compareNote, compareHeads, NOTHING_PINNED, DASH } = await import('../src/ui/tests/ir/compare-model.ts');
   const tips = (flow: number, d: number, red = 0) => ({ flow, dp: 5, d, end: 0, red, dWaist: d * (1 - red), vPeak: 200, geom: { waist: 3, trans: 1 } });
   const rows = compareRows({ then: { ppg: 14, tips: tips(1.2, 8) }, now: { ppg: 11.8, tips: tips(1.5, 10, 0.2) }, which: 'TIPS' });
-  assert.deepEqual(rows.map((r) => r.name), ['PPG', 'Stent flow', 'Across stent', 'Open diameter', 'End narrowing', 'Waist narrowing', 'Narrowest lumen', 'Waist length', 'Taper, each end', 'Stent peak velocity']);
+  assert.deepEqual(rows.map((r) => r.name), ['PSG', 'Stent flow', 'Across stent', 'Open diameter', 'End narrowing', 'Waist narrowing', 'Narrowest lumen', 'Waist length', 'Taper, each end', 'Stent peak velocity']);
   const by = Object.fromEntries(rows.map((r) => [r.k, r]));
   assert.equal(by.ppg!.a, '14.0'); assert.equal(by.ppg!.b, '11.8'); assert.equal(by.ppg!.cls, 'd down'); assert.equal(by.ppg!.tri, '▼'); assert.equal(by.ppg!.txt, '−2.2');
   assert.equal(by.flow!.cls, 'd up'); assert.equal(by.flow!.txt, '+0.3');
@@ -184,7 +184,7 @@ test('Tube vs patient: the four settings, the curve tool the file asks the deck\
 
 test('the TIPS view\'s own parts are the file\'s: the numbers, the menu\'s views, the line under the chip', async () => {
   const { KEYS, SUBS, stentLine, stentIds, NO_STENT_WHY } = await import('../src/ui/tests/ir/kit/tips-parts.js');
-  assert.deepEqual(KEYS.map((k: { id: string; k: string }) => [k.id, k.k]), [['ppg', 'PPG'], ['dp', 'Across stent'], ['flow', 'Flow']]);
+  assert.deepEqual(KEYS.map((k: { id: string; k: string }) => [k.id, k.k]), [['ppg', 'PSG'], ['dp', 'Across stent'], ['flow', 'Flow']]);
   assert.deepEqual(SUBS, [['inside', 'Inside the stent'], ['curves', 'Tube vs patient'], ['compare', 'Compare']]);
   assert.deepEqual(stentIds({ tips: { on: true }, dips: { on: true } }), ['TIPS', 'DIPS']);
   assert.equal(stentLine(null), 'No stent'); assert.match(NO_STENT_WHY, /Place one from Treat/);
