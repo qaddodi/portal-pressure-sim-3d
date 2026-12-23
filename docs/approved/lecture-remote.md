@@ -25,7 +25,10 @@ test `tests/remote-lecture.test.ts`.
 - **Jump to a slide:** "Slides" lists every slide with the last picture the big screen showed of it, for questions at the end. A slide not yet on screen has only its
   number and title (nothing is drawn ahead or downloaded for it).
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
-- **The picture** is sent when the screen comes to rest after a change, never while pointing or during a glide (it costs the Mac one draw and a read back).
+- **The picture** (23 Dec: "maybe less quality, to make it faster"; he does not read the figure on the phone). The phone draws no figure. While the big screen moves it gets a small
+  picture (480 px wide, quality 0.5, at most ten a second, the figure's own labels left out): a copy of the frame the computer has just drawn, so nothing is drawn twice
+  (`remote-live.ts`). The next one waits until the phone has shown the last. The sharp picture (1200 px) follows once the screen rests. Neither is sent while a finger points.
+- **The pointer** (23 Dec: "a little small. Maybe make it bigger"): the lit window is 24% of the screen's height across (it was 14%), with a ring twice as thick; the L key's is the same one.
 
 ## How they connect
 - WebRTC, straight between the two. The PeerJS project's free service introduces them (the one off-origin address in the page's policy, `scripts/csp.mjs`); the two are

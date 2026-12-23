@@ -18,13 +18,14 @@ import { NOTE_WORDS } from '../notes-model.ts';
 import { newCode, codeOf, remoteUrl, seal, helloFrom, createSeat, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
 import { createReadout } from './remote-read.ts';
+import { createLivePicture, createPace } from './remote-live.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
 import { remoteAddress, remoteHeard, remoteLinked } from './remote-store.ts';
 
 const PICTURE_W = 1200, QUALITY = 0.78;
 /** A phone unheard this long gets the bar back on the Mac; a held point unheard this long is let go. */
 export const QUIET_MS = 8000, HELD_MS = 2000;
-/** How often the screen is looked at, how still it must be for a picture, how long it moves before one is made mid-motion, and the second look after a change. */
+/** How often the screen is looked at, how still it must be for a picture, how long it moves with no picture at all before one is made mid-motion, and the second look after a change. */
 const LOOK_MS = 200, STILL_MS = 300, MOVING_MS = 5000, AGAIN_MS = 3000;
 
 /** The tab's code, kept over a reload so the phone comes back by itself. */
@@ -48,7 +49,8 @@ export function hostRemote(): void {
   sheet.setAttribute('aria-hidden', 'true');
   document.body.append(sheet);
   const ink = createInk(sheet, () => ({ width: window.innerWidth, height: window.innerHeight }));
-  const readout = createReadout();
+  const readout = createReadout(), pace = createPace(), livePicture = createLivePicture();
+  let offLive: (() => void) | null = null, filming = false;
   let changed = 0, shot = 0, moved = 0, again = false, busy = false, picture = 0, listed = '';
 
   const send = (m: MacMsg): void => { if (open) line?.send(m); };
@@ -92,6 +94,22 @@ export function hostRemote(): void {
     changed = clock.now(); again = true;
   }
 
+  const text = (jpg: Uint8Array): string => {
+    let bin = '';
+    for (let i = 0; i < jpg.length; i += 32768) bin += String.fromCharCode(...jpg.subarray(i, i + 32768));
+    return btoa(bin);
+  };
+  /** After each frame the big screen draws for itself: while it moves, a small copy of it for the phone. */
+  function film(): void {
+    const now = clock.now();
+    if (!clock.figureFrame || clock.moving === 0 || filming || busy || pointed || !talk || !pace.due(now) || useUi.getState().black) return;
+    const id = ++picture, stood = at;
+    filming = true;
+    pace.sent(id, now);
+    void livePicture.take(at).then((jpg) => { if (!jpg) pace.seen(id); else for (const m of pieces(id, text(jpg), stood === at && talk ? talk.stop : undefined, 'live')) send(m); })
+      .catch((e: unknown) => { console.warn('[remote] the moving picture could not be made', e); }).finally(() => { filming = false; });
+  }
+
   async function snap(): Promise<void> {
     busy = true; shot = clock.now();
     try {
@@ -101,9 +119,7 @@ export function hostRemote(): void {
       if (!d) return;
       const jpg = (await pictureEncoder.encode(d.canvas, 'image/jpeg', QUALITY).bytes) ?? (await pageEncode(d.canvas, 'image/jpeg', QUALITY));
       if (!jpg) return;
-      let bin = '';
-      for (let i = 0; i < jpg.length; i += 32768) bin += String.fromCharCode(...jpg.subarray(i, i + 32768));
-      for (const m of pieces(++picture, btoa(bin), stood === at && talk ? talk.stop : undefined)) send(m);
+      for (const m of pieces(++picture, text(jpg), stood === at && talk ? talk.stop : undefined)) send(m);
     } catch (e) { console.warn('[remote] the picture could not be made', e); } finally { busy = false; }
   }
   /** A picture when the screen has come to rest after a change, now and then while it keeps moving, never while a finger points. */
@@ -113,8 +129,8 @@ export function hostRemote(): void {
     shown();
     if (open && talk && actNow() !== acted) tell();
     if (!open || !talk || busy || pointed || document.hidden) return;
-    // (a picture costs the big screen a draw and a read back: never during a glide, only in a film that keeps moving)
-    if (clock.moving > 0) { moved ||= now; changed = now; again = true; if (now - Math.max(moved, shot) >= MOVING_MS) void snap(); return; }
+    // (a sharp picture costs the big screen a draw and a read back: never during a glide, only in a film that keeps moving and gives the phone no small ones)
+    if (clock.moving > 0) { moved ||= now; changed = now; again = true; if (now - Math.max(moved, shot, pace.last) >= MOVING_MS) void snap(); return; }
     moved = 0;
     if (changed > shot && now - changed >= STILL_MS) void snap();
     else if (again && now - changed >= AGAIN_MS) { again = false; void snap(); }
@@ -162,6 +178,7 @@ export function hostRemote(): void {
   function carry(m: PhoneMsg): void {
     const ui = useUi.getState();
     if (m.t === 'ping') { send({ t: 'ping' }); return; }
+    if (m.t === 'seen') { pace.seen(m.id); return; }
     if (!ui.deck || !ui.stops.length) return;
     if (m.t === 'pt') { if (m.n > lifted) point(m.x, m.y); }
     else if (m.t === 'lift') { lifted = m.n; lift(); }
@@ -178,7 +195,7 @@ export function hostRemote(): void {
     else if (m.t === 'black') { lift(); ui.setBlack(); }
   }
 
-  function gone(): void { ink.clear(); line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
+  function gone(): void { offLive?.(); offLive = null; ink.clear(); line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
 
   /** A call: nothing is done for it until its hello proves it holds the code. */
   function arrives(l: Line): Heard {
@@ -191,6 +208,8 @@ export function hostRemote(): void {
       if (line !== l) line?.close();
       line = l; who = h.who; open = true; listed = ''; lifted = -1; heard = clock.now();
       l.send({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who, fp: l.local() }) });
+      pace.reset();
+      offLive ??= clock.on('tags', film, 1e6, { name: 'remote-live' });
       shown(); pictureEncoder.warm(); tell();
     };
     return {
