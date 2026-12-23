@@ -1,6 +1,6 @@
 // The clicker's keys, one pure decision (the presenter's onKey): a clicker sends arrows, Page Up and Down, Enter, Space, B or . and F5. A number then Enter jumps to that slide; G opens the
 // slide list; 0 (no number begun) brings a zoomed figure home to the slide's frame;
-// B, . or W blacks the screen; F is full screen; P the presenter view; L the laser; Esc puts the black screen away, then the list, then ends the talk.
+// B, . or W blacks the screen; F is full screen; P the presenter view; L the laser; R the phone remote's code; Esc puts the black screen away, then the list, then ends the talk.
 // A control the keyboard reached with Tab keeps its own Enter and Space (a clicker's Space after a mouse click is still the talk's).
 
 import { letterOf } from '../keys/keymap.ts';
@@ -13,7 +13,7 @@ export type ClickAct =
   | { type: 'go'; stop: number }
   | { type: 'move'; to: 'next' | 'back' | 'first' | 'last' }
   | { type: 'swap' }
-  | { type: 'black' } | { type: 'full' } | { type: 'jump' } | { type: 'laser' } | { type: 'presenter' }
+  | { type: 'black' } | { type: 'full' } | { type: 'jump' } | { type: 'laser' } | { type: 'presenter' } | { type: 'remote' }
   | { type: 'escape' }
   /** the 0 key with no slide number begun: the hand's look closer comes home to the slide's own frame (free play's 0, camera audit F3) */
   | { type: 'fit' }
@@ -73,6 +73,7 @@ function clickerAction(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (lk === 'g') return { type: 'jump' };
   if (lk === 'l') return { type: 'laser' };
   if (lk === 'p') return { type: 'presenter' };
+  if (lk === 'r') return { type: 'remote' };
   if (lk === 'n' || lk === 's' || k === 'F5') return { type: 'swallow' };   // (the app's own N and S stay off while presenting; a clicker's "start show" never reloads the page)
   return null;
 }

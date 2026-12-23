@@ -5,7 +5,9 @@ It extends the 29 Nov "Presenter view only for Macs": the Mac's notes window sta
 test `tests/remote-lecture.test.ts`.
 
 ## Traits
-- **Joining:** a Mac's title slide carries a small card, lower left: a code, "Run this talk from your iPhone or iPad", "Point the camera here." The card goes once a phone is in.
+- **Joining** (changed 22 Dec, his card "Code on request, lock first phone"): the code is never on the screen unasked. A Mac's title slide has a button, lower left, "Run from
+  iPhone or iPad"; it (or the R key, on any slide) shows the card: a code, "Run this talk from your iPhone or iPad", "Point the camera here.", "Hide code". The card goes
+  once a phone is in, when the talk moves on, on Esc, black screen or the slide list.
 - **Big screen:** with a phone in, the bar's buttons leave the screen and the glass keeps only the colour key. The bar comes back if the phone is silent for 8 s.
 - **Phone (layout B, dark):** "4 of 18 · On time" and the talk clock; the big screen's picture with "Hold to point"; the line to say; "Ask" when a question is asked aloud;
   "Next" and the next title; Slides and Black screen; Back and a wide Next ("Finish" at the end).
@@ -32,5 +34,6 @@ test `tests/remote-lecture.test.ts`.
 - The words on screen say "computer", not "Mac" (22 Dec).
 - The code's key rides after the `#` of the address, which no server is sent. Each side proves it holds it, over the line, naming the line's own certificate
   (`remote-wire.ts` helloFrom): the service cannot pose as either.
-- The first phone in keeps the talk while it is heard; a second scan of the projected code is told another phone has it. The code is on the screen for anyone to read
-  until a phone joins.
+- The service is needed only to meet. If it drops during a talk the line between the two stays up, and each side goes back to the service quietly (`remote-place.ts`).
+- The first phone in keeps the talk until the computer's page is reloaded, however long it is silent (22 Dec, the same card). Any other phone is told so and stops
+  asking. The same phone comes back by itself. To change phones, reload the page on the computer and show the code again.

@@ -76,14 +76,14 @@ test('the picture lands where the camera projects it; a turned camera gets no gl
 });
 
 test('inline cover: with a place, the picture glides to it and the ground fades under it, then both go; without one they just fade', async () => {
-  const run = async (at: object | null) => {
+  const run = async (at: object | null, when = 5000) => {
     const c = await runCover('ready-then-slow');
     const anims: { frames: Keyframe[]; delay: number }[] = [];
     const box: any = { style: {}, parentNode: { removeChild() { box.removed = true; } }, getBoundingClientRect: () => ({ left: 60, top: 200, width: 200 }),
       animate(frames: Keyframe[], o: { delay: number }) { anims.push({ frames, delay: o.delay }); return { cancel() {} }; } };
     const by = c.ctx.document.getElementById;
     c.ctx.document.getElementById = (i: string) => (i === 'boot-art' ? box : by(i));
-    c.ctx.innerWidth = 402; c.advance(5000); c.ctx.ppsBootLift(at);
+    c.ctx.innerWidth = 402; c.advance(when); c.ctx.ppsBootLift(at);
     return { c, box, anims };
   };
   const a = await run({ x: 20, y: 150, w: 324 });
@@ -98,6 +98,10 @@ test('inline cover: with a place, the picture glides to it and the ground fades 
   const b = await run(null);
   b.c.advance(5001);
   assert.equal(b.c.boot.className, 'done'); assert.equal(b.box.style.opacity, '0'); assert.equal(b.anims.length, 0);
+  // (a "Still loading" note put the picture out: it does not come back over the note for the hand-over)
+  const n = await run({ x: 20, y: 150, w: 324 }, 8500);
+  n.c.advance(8501);
+  assert.equal(n.c.boot.className, 'done'); assert.equal(n.box.style.opacity, '0'); assert.equal(n.anims.length, 0);
 });
 
 // ---- release review 21 Nov #1: the slow note must never strand a ready app behind the cover ------------------------------------------------------
