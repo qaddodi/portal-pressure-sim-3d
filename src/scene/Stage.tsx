@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './three-console.ts';   // (before the Canvas makes R3F's store: names the one library warning dropped, three-console.ts)
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Raycaster, WebGLRenderTarget } from 'three';
+import { Raycaster, Vector2, WebGLRenderTarget } from 'three';
 import { CANVAS_COLOUR } from './materials/cel.ts';
 import { ClockBridge } from '../clock/r3f.tsx';
 import { layoutOnly } from '../boot/layout-only.ts';
@@ -196,7 +196,15 @@ function SceneBridge() {
     });
     // (the end of a batch that kept its size: the renderer back at the ratio it rests at)
     figureShot.bindRelease(() => { if (heldRest !== null) { gl.setPixelRatio(heldRest); heldRest = null; } clock.invalidate('figure-shot'); });
-    return () => { figureShot.bind(null); figureShot.bindRelease(null); };
+    figureShot.bindBorrow((draw) => {
+      const ratio = gl.getPixelRatio(), size = gl.getSize(new Vector2());
+      try { return draw(gl); } finally {
+        gl.setPixelRatio(ratio); gl.setSize(size.x, size.y, false);
+        if (cel.rig.placed) cel.render(gl);
+        clock.invalidate('figure-shot');
+      }
+    });
+    return () => { figureShot.bind(null); figureShot.bindRelease(null); figureShot.bindBorrow(null); };
   }, [gl]);
 
   // the one draw of the frame: the cel scene on the R3F renderer (a positive priority stops R3F drawing its own)

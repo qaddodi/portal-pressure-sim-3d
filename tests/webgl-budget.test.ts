@@ -60,7 +60,9 @@ const TWO_D_ONLY = new Set([join('src', 'scene', 'labels', 'measure.ts'), join('
   // (?audit Notes pages: one flat canvas a printed sheet, drawn from the laid-out page and written as a JPEG, on a tap, then let go; no GL context; notes-paint.ts, notes-sheets.ts)
   join('src', 'ui', 'deck', 'notes-paint.ts'), join('src', 'ui', 'deck', 'notes-sheets.ts'),
   // (Print notes' PDF drawing a figure as what it is: a small flat canvas to read its wrap mask's alpha, and one to shrink a picture, per figure, then let go; notes-svg-pdf.ts)
-  join('src', 'ui', 'deck', 'notes-svg-pdf.ts')]);
+  join('src', 'ui', 'deck', 'notes-svg-pdf.ts'),
+  // (Figure for a paper: flat canvases made on Save figure to measure, crop and lay out the page, then let go; no GL context; ui/paper/compose.ts)
+  join('src', 'ui', 'paper', 'compose.ts')]);
 
 test('a chart, a card or a deck never makes a chart canvas by hand: it goes through ChartPainter', () => {
   const bad: string[] = [];

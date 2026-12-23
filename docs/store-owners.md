@@ -46,6 +46,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 |---|---|---|
 | `usePick` | `src/scene/api.ts` | The vessel picked in free play (topology edge id). |
 | `useBlood` | `src/scene/blood/options.ts` | The Blood menu's choices: moving blood, key routes only, pressure values, collaterals, organ names. Saved. `set` saves, `setUnsaved` is for this visit only. |
+| `usePaper` | `src/ui/paper/options.ts` | The Figure for a paper page's four choices (width, panels, labels, file) and whether a figure is being drawn. Not saved. |
 | `useCircuitTurn` | `src/scene/circuit/pref.ts` | Whether the Circuit stands upright or wide (follows the screen, the turn button changes it). |
 | `useProbes` | `src/scene/devices/probes/state.ts` | What the Tests devices on the figure are asked to show: the Doppler probe, the FibroScan probe, the endoscope. |
 | `useFileLoss` | `src/scene/file-loss.ts` | Which of the figure's data files did not load, for the note over the figure. |
