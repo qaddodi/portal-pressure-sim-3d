@@ -64,7 +64,7 @@ export function chaseAt(r: ChaseRoute, u: number, out?: ChasePose): ChasePose {
   return o;
 }
 
-/** What the vein-to-vein bridge asks of the chase (psvd-wedge.ts): the tip's advance past it and how much of it is drawn, each 0..1. */
+/** What the vein-to-vein bridge asks of the chase (hvpg-wedge.ts): the tip's advance past it and how much of it is drawn, each 0..1. */
 export interface ChaseComm { ahead: number; bridge: number }
 /** The camera backs off a third and turns a little to show the bridge's depth, aiming between the tip and the bridge's middle, so the bridge, both veins and the tip share one frame. */
 export const COMM_DIST_K = 0.35, COMM_YAW = -0.4, COMM_PITCH = 0.1, COMM_AIM = 0.7;

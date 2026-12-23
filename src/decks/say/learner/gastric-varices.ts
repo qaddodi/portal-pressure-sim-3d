@@ -161,28 +161,13 @@ export const GASTRIC_VARICES: Readonly<Record<string, LearnerFields>> = {
       + 'methods by the anatomy of the shunt and the bleeding site. In isolated splenic vein thrombosis, coils and cyanoacrylate stop the bleeding, and splenectomy '
       + 'treats the cause.',
     notes: 'The class of the varix and the anatomy of its shunt determine the treatment. GOV1 are treated as esophageal varices. Cardiofundal varices are treated with '
-      + 'an NSBB before a bleed, and a TIPS is preferred after one.',
+      + 'an NSBB before a bleed, and a TIPS is preferred after one. A TIPS lowers '
+      + 'every pressure and diverts portal flow from the liver, so the HE risk rises. BRTO preserves that flow and lowers the risk, but the PPG and the esophageal '
+      + 'varix rise.',
   },
   'summary-2': {
-    title: 'Treatment when a TIPS is contraindicated',
-    line: 'In cirrhosis, cyanoacrylate stops a fundal bleed and a TIPS prevents the next. If a TIPS is contraindicated, the team chooses BRTO, endoscopic or surgical '
-      + 'methods by the anatomy of the shunt and the bleeding site. In isolated splenic vein thrombosis, coils and cyanoacrylate stop the bleeding, and splenectomy '
-      + 'treats the cause.',
-    notes: 'A TIPS lowers every pressure and diverts portal flow from the liver, so the HE risk rises. BRTO preserves that flow and lowers the risk, but the PPG and '
-      + 'the esophageal varix rise.',
-  },
-  'summary-3': {
-    title: 'Splenic vein thrombosis, coils with cyanoacrylate',
-    line: 'In cirrhosis, cyanoacrylate stops a fundal bleed and a TIPS prevents the next. If a TIPS is contraindicated, the team chooses BRTO, endoscopic or surgical '
-      + 'methods by the anatomy of the shunt and the bleeding site. In isolated splenic vein thrombosis, coils and cyanoacrylate stop the bleeding, and splenectomy '
-      + 'treats the cause.',
-    notes: 'Fundal varices in a patient with a normal liver point to splenic vein thrombosis.',
-  },
-  'summary-4': {
-    title: 'Splenic vein thrombosis, treatment of the cause',
-    line: 'In cirrhosis, cyanoacrylate stops a fundal bleed and a TIPS prevents the next. If a TIPS is contraindicated, the team chooses BRTO, endoscopic or surgical '
-      + 'methods by the anatomy of the shunt and the bleeding site. In isolated splenic vein thrombosis, coils and cyanoacrylate stop the bleeding, and splenectomy '
-      + 'treats the cause.',
-    notes: 'The hypertension in these patients is relieved at the spleen or the splenic vein. Source: Baveno VIII 5.41; AASLD 47.',
+    title: 'Summary of treatment in splenic vein thrombosis',
+    notes: 'Fundal varices in a patient with a normal liver point to splenic vein thrombosis. The hypertension in these patients is relieved at the spleen or the '
+      + 'splenic vein. Source: Baveno VIII 5.41; AASLD 47.',
   },
 };

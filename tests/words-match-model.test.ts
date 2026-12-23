@@ -48,12 +48,11 @@ test('a blocked catheter draws no HVPG or EUS-PPG bracket, on every slide that h
   assert.deepEqual(spansFor(undefined, null, true).map((s) => s[0]), ['ppg'], 'a slide that names none gets the default pair, less the HVPG');
   assert.deepEqual(spansFor(['hvpg'], null, true), spansOf([]), 'a slide asking only for the HVPG has nothing left to draw');
   assert.ok(catheterBlocked({ cath: 'blocked' }) && !catheterBlocked({ cath: 'free' }) && !catheterBlocked(null));
-  let seen = 0;
+  // (no talk has such a slide since 23 Dec: Measuring HVPG's Budd–Chiari slide is taught in Sites and causes; the rule stands for the next one)
   for (const d of await decks()) {
     for (const s of d.slides as CopiedSlide[]) {
       const tool = (s.tool ?? {}) as { kind?: string; spans?: string[] };
       if (catheterBlocked(s) && tool.kind === 'profile') {
-        seen++;
         const got = spansFor(tool.spans, null, catheterBlocked(s)).map((x) => x[0]);
         assert.ok(!got.some((k) => HEPATIC_VEIN_SPANS.includes(k)), `${d.id}/${s.id}: a blocked catheter draws ${got.join(', ')}`);
       }
@@ -68,7 +67,6 @@ test('a blocked catheter draws no HVPG or EUS-PPG bracket, on every slide that h
       }
     }
   }
-  assert.ok(seen >= 1, 'at least the Gradients Budd-Chiari slide is a blocked profile');
 });
 
 test('the Budd-Chiari profile on a blocked slide prints no HVPG or EUS-PPG number, in words or in the picture', async () => {
@@ -92,9 +90,7 @@ test('words that say the plane\'s trail stays in a zone hold for every point of 
     const slides = d.slides as CopiedSlide[], claims = slides.map((s, i) => ({ s, i, m: STAYS.exec(words(s)) })).filter((x) => x.m && (x.s.tool as { kind?: string } | undefined)?.kind === 'plane');
     if (!claims.length) continue;
     const reads = claims.flatMap(({ s, i }) => [i, ...(((s.tool as { trail?: { slide: string }[] }).trail ?? []).map((t) => slides.findIndex((x) => x.id === t.slide)))]);
-    // (a slide a later test reads in this deck is in the same chain, so the deck's states are worked out once)
-    const later = d.id === 'cause-treated' ? slides.findIndex((x) => x.id === 'high2-plane') : 0;
-    const fps = await statesOf(d, Math.max(...reads, later));
+    const fps = await statesOf(d, Math.max(...reads));
     for (const { s, i, m } of claims) {
       const tool = s.tool as { plane?: never; trail?: { slide: string }[] }, pl = toolPlane(tool as never)!;
       const want = zoneName((m![1] ?? m![2])!);
@@ -108,20 +104,6 @@ test('words that say the plane\'s trail stays in a zone hold for every point of 
   }
   // (no slide may make the claim falsely, and today none makes it at all: the rule stays for the next one)
   assert.ok(checked >= 0);
-});
-
-test('Cause treated 10 names the zone the trail ends in, and the HVPG that stays', async () => {
-  const d = (await decks()).find((x) => x.id === 'cause-treated')!, slides = d.slides as CopiedSlide[];
-  const s = slides.find((x) => x.id === 'high2-plane')!, fps = await statesOf(d, slides.findIndex((x) => x.id === 'high2-plane'));
-  const pl = toolPlane(s.tool as never)!, zone = (id: string) => zoneOf(pl, shownReading(pl, fps[slides.findIndex((x) => x.id === id)] as never) as never)?.t;
-  assert.equal(zone('high'), 'CSPH', 'the trail starts in the CSPH zone');
-  assert.equal(zone('high2-plane'), 'Indeterminate', 'and ends outside it');
-  // (the title was shortened to two lines, docs/approved/slide-titles.md: "ends indeterminate too, but her HVPG stays ≥10 mmHg"; the line keeps the zone's full name)
-  // (11 Dec: the title asks, "Where does her trail end, and what is her HVPG?"; the answer is the line's)
-  assert.match((s.title ?? ''), /where does her trail end/i);
-  assert.match((s.line ?? ''), /ends in the indeterminate zone/);
-  assert.match((s.line ?? ''), /\{hvpg\}/, 'the HVPG that stays is the slide\'s own reading');
-  assert.ok((fps[slides.findIndex((x) => x.id === 'high2-plane')]!.hvpg as number) >= 10, 'and it is 10 mmHg or more, as the words say');
 });
 
 test('a title never breaks inside a two-word abbreviation, and a mixed-case acronym keeps its case', async () => {

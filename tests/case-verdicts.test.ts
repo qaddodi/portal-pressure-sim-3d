@@ -19,8 +19,6 @@ const fall = (a: number, b: number): number => (100 * (a - b)) / a;
 const VERDICTS: { q: string; holds: () => boolean }[] = [
   // "Yes. The HVPG falls by more than 10%, so it meets the response rule ... though it is still >12 mmHg."
   { q: 'treatment/relation ask: propranolol is a response, the HVPG still over 12', holds: () => fall(at('treatment', 'hvpg', 'target'), at('treatment', 'hvpg', 'prop')) >= 10 && at('treatment', 'hvpg', 'prop') > 12 },
-  // "Not yet regression: a confirmed fall of ≥30% may mean ... and his fall is smaller."
-  { q: 'masld/regress ask and check 3: the LSM fall is short of the regression fall', holds: () => fall(at('masld', 'lsm', 'start'), at('masld', 'lsm', 'regress')) < Number(factValue('lsmfall.ge-30-pct')) },
   // "his LSM has fallen ... and his platelets have risen"
   { q: 'cause-treated check 4: two years after cure the LSM has fallen and the platelets risen', holds: () => at('cause-treated', 'lsm', 'year2') < at('cause-treated', 'lsm', 'before') && at('cause-treated', 'plt', 'year2') > at('cause-treated', 'plt', 'before') },
   // "It rises with the right atrium, and the WHVP follows ... the HVPG, a difference, does not show the congestion."

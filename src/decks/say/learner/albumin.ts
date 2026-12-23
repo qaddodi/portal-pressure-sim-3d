@@ -2,17 +2,11 @@
 import type { LearnerFields } from '../learner.ts';
 
 export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
-  ind: {
-    title: 'Indications for short-term albumin',
-    notes: 'Albumin remains in the blood vessels and holds water there by its oncotic pressure. In decompensated cirrhosis the splanchnic arteries are dilated, and the '
-      + 'effective arterial blood volume is low. An infection or a large-volume paracentesis dilates the arteries further. The effective arterial blood volume then '
-      + 'falls again, the renal perfusion decreases, and AKI can develop. Albumin is given in these states to restore the volume. '
-      + '¶ Baveno VIII and AASLD 2024 give no dose, and the doses given here are from AASLD 2021. For SBP the dose is {fact:albumin.dose-1p5-gkg} on day 1 and '
-      + '{fact:albumin.dose-1-gkg} on day 3. In AKI the volume challenge is {fact:albumin.dose-1-gkg} a day for 2 days. At paracentesis 6 to 8 g is given for every '
-      + 'liter of ascites removed. With terlipressin in HRS-AKI the dose is {fact:albumin.dose-1-gkg} on day 1 and then a daily dose. Local protocols vary. '
-      + '¶ The two days of albumin in AKI are disputed. The 2024 consensus of ADQI and the International Club of Ascites advises against a routine two-day course '
-      + 'and judges the response {fact:aki.albumin.reassess}, while Angeli and colleagues (J Hepatol 2025) defend it. Source: AASLD 2021; EASL 2018; Baveno VIII '
-      + '6.18; Trebicka and Garcia-Tsao 2025.',
+  case: {
+    title: 'Tense ascites before paracentesis',
+    line: 'This man has {asc} of ascites, and it is removed first, by large-volume paracentesis (LVP).',
+    notes: 'He stopped his diuretics four months ago. The kidneys continued to retain sodium and water, and the fluid collected in the peritoneal cavity. His '
+      + 'serum albumin is a separate reading. The albumin given with the paracentesis is calculated from the liters of ascites removed.',
   },
   tap: {
     title: 'Albumin with a 6 L paracentesis',
@@ -44,6 +38,48 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
       + 'renal function and in survival. The plasma renin activity was higher on cefotaxime alone, and it was highest in the patients whose kidneys failed. Source: '
       + 'Sort, N Engl J Med 1999, PMID 10432325; Trebicka and Garcia-Tsao 2025.',
   },
+  terli: {
+    title: 'Terlipressin in HRS-AKI',
+    line: 'If he develops HRS-AKI, he is given terlipressin, which constricts the splanchnic arteries. His blood pressure rises to {map}, and the portal pressure '
+      + 'falls to {pv}. Baveno VIII pairs it with albumin.',
+    notes: 'Constriction of the splanchnic arteries reduces the portal inflow. Terlipressin also constricts the systemic arteries, so the arterial pressure rises. The '
+      + 'blood pressure alone does not show whether the renal function recovers. '
+      + '¶ The recommendation to pair terlipressin with albumin is LoE 1, strong. Terlipressin is preferably given as a continuous intravenous infusion starting at '
+      + '2 to 3 mg/24 h, which causes fewer adverse events than boluses. Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not '
+      + 'tolerated. Baveno VIII gives no albumin dose for this indication, and the AASLD 2021 dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose is '
+      + 'continued for the duration of therapy. '
+      + '¶ In the US the infusion is off label. The labeled dose is {fact:terlipressin.label.dose} as a slow IV bolus {fact:terlipressin.label.every}, reviewed on '
+      + 'day 4 against the creatinine, for no more than 14 days. It is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing '
+      + 'ischemia. Source: Baveno VIII 6.18 to 6.20; Liu 2025.',
+  },
+  'terli-alb': {
+    title: 'Albumin with terlipressin',
+    notes: 'Albumin expands the circulating volume, and the cardiac output increases, while terlipressin keeps the arteries constricted. Here each infusion is worth '
+      + 'about 0.25 g/dL, and it also adds blood volume. The renal response cannot be read from these values. The dose comes from AASLD 2021, because Baveno VIII '
+      + 'and AASLD 2024 give none. The 2024 consensus of ADQI and the International Club of Ascites gives 20 to {fact:albumin.dose-40-g} a day, adjusted to the '
+      + 'volume status. The patient is watched for pulmonary edema from the albumin. Source: Baveno VIII 6.18.',
+  },
+  confirm: {
+    title: 'CONFIRM trial of terlipressin in HRS-AKI',
+    line: 'CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.',
+    notes: 'CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients in a 2 to 1 ratio for {fact:interval.upto-14-days}. The syndrome reversed in 32% (63 of 199) with '
+      + 'terlipressin and in 17% (17 of 101) with placebo (P = 0.006). The higher rate of reversal did not establish a survival benefit. '
+      + '¶ Deaths from respiratory disorders by day 90 were 11% (22 of 199) with terlipressin and 2% (2 of 101) with placebo. The constriction of the splanchnic '
+      + 'vessels returns blood to the systemic circulation and increases both the preload and the afterload of the heart, and for this reason oxygenation and volume '
+      + 'status are watched. Baveno VIII says that terlipressin and albumin should be considered in HRS-AKI. Source: Baveno VIII 6.18; Liu 2025.',
+  },
+  ind: {
+    title: 'Indications for short-term albumin',
+    notes: 'Albumin remains in the blood vessels and holds water there by its oncotic pressure. In decompensated cirrhosis the splanchnic arteries are dilated, and the '
+      + 'effective arterial blood volume is low. An infection or a large-volume paracentesis dilates the arteries further. The effective arterial blood volume then '
+      + 'falls again, the renal perfusion decreases, and AKI can develop. Albumin is given in these states to restore the volume. '
+      + '¶ Baveno VIII and AASLD 2024 give no dose, and the doses given here are from AASLD 2021. For SBP the dose is {fact:albumin.dose-1p5-gkg} on day 1 and '
+      + '{fact:albumin.dose-1-gkg} on day 3. In AKI the volume challenge is {fact:albumin.dose-1-gkg} a day for 2 days. At paracentesis 6 to 8 g is given for every '
+      + 'liter of ascites removed. With terlipressin in HRS-AKI the dose is {fact:albumin.dose-1-gkg} on day 1 and then a daily dose. Local protocols vary. '
+      + '¶ The two days of albumin in AKI are disputed. The 2024 consensus of ADQI and the International Club of Ascites advises against a routine two-day course '
+      + 'and judges the response {fact:aki.albumin.reassess}, while Angeli and colleagues (J Hepatol 2025) defend it. Source: AASLD 2021; EASL 2018; Baveno VIII '
+      + '6.18; Trebicka and Garcia-Tsao 2025.',
+  },
   long: {
     title: 'Long-term albumin for recurrent ascites',
     line: 'Long-term albumin is an option if his ascites keeps recurring and he cannot have a TIPS. On this treatment his serum albumin is {salb}, and the ascites '
@@ -55,11 +91,6 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
       + 'with a TIPS. Source: Baveno VIII 6.10, RA4.12, RA4.13.',
   },
   path: {
-    title: 'Algorithm for recurrent or refractory ascites',
-    notes: 'Renal function is assessed first. A TIPS is then considered, and it is discussed together with liver transplantation. The algorithm is applied here to a '
-      + 'man who cannot have a TIPS and is a transplant candidate. Source: Baveno VIII 6.3 to 6.11.',
-  },
-  'path-2': {
     title: 'Treatment when a TIPS is not possible',
     notes: 'Long-term albumin also applies to a patient in whom a TIPS is not enough. A patient who is not a transplant candidate may have a home drainage device '
       + 'instead of repeated LVP. The device is a tunneled peritoneal catheter or a low-flow pump. Source: Baveno VIII 6.3 to 6.11.',
@@ -82,36 +113,6 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
       + '¶ Baveno VIII 6.10 is narrower than ANSWER. It applies to recurrent or refractory ascites in a patient who cannot have a TIPS, and the recommendation is '
       + 'weak. It concerns albumin alone and does not cover the MACHT regimen. Baveno VIII has no statement that encourages albumin to a target level in hospital, '
       + 'and its four indications for short-term albumin are unchanged.',
-  },
-  terli: {
-    title: 'Terlipressin in HRS-AKI',
-    line: 'If he develops HRS-AKI, he is given terlipressin, which constricts the splanchnic arteries. His blood pressure rises to {map}, and the portal pressure '
-      + 'falls to {pv}. Baveno VIII pairs it with albumin.',
-    notes: 'Constriction of the splanchnic arteries reduces the portal inflow. Terlipressin also constricts the systemic arteries, so the arterial pressure rises. The '
-      + 'blood pressure alone does not show whether the renal function recovers. '
-      + '¶ The recommendation to pair terlipressin with albumin is LoE 1, strong. Terlipressin is preferably given as a continuous intravenous infusion starting at '
-      + '2 to 3 mg/24 h, which causes fewer adverse events than boluses. Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not '
-      + 'tolerated. Baveno VIII gives no albumin dose for this indication, and the AASLD 2021 dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose is '
-      + 'continued for the duration of therapy. '
-      + '¶ In the US the infusion is off label. The labeled dose is {fact:terlipressin.label.dose} as a slow IV bolus {fact:terlipressin.label.every}, reviewed on '
-      + 'day 4 against the creatinine, for no more than 14 days. It is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing '
-      + 'ischemia. Source: Baveno VIII 6.18 to 6.20; Liu 2025.',
-  },
-  confirm: {
-    title: 'CONFIRM trial of terlipressin in HRS-AKI',
-    line: 'CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.',
-    notes: 'CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients in a 2 to 1 ratio for {fact:interval.upto-14-days}. The syndrome reversed in 32% (63 of 199) with '
-      + 'terlipressin and in 17% (17 of 101) with placebo (P = 0.006). The higher rate of reversal did not establish a survival benefit. '
-      + '¶ Deaths from respiratory disorders by day 90 were 11% (22 of 199) with terlipressin and 2% (2 of 101) with placebo. The constriction of the splanchnic '
-      + 'vessels returns blood to the systemic circulation and increases both the preload and the afterload of the heart, and for this reason oxygenation and volume '
-      + 'status are watched. Baveno VIII says that terlipressin and albumin should be considered in HRS-AKI. Source: Baveno VIII 6.18; Liu 2025.',
-  },
-  'terli-alb': {
-    title: 'Albumin with terlipressin',
-    notes: 'Albumin expands the circulating volume, and the cardiac output increases, while terlipressin keeps the arteries constricted. Here each infusion is worth '
-      + 'about 0.25 g/dL, and it also adds blood volume. The renal response cannot be read from these values. The dose comes from AASLD 2021, because Baveno VIII '
-      + 'and AASLD 2024 give none. The 2024 consensus of ADQI and the International Club of Ascites gives 20 to {fact:albumin.dose-40-g} a day, adjusted to the '
-      + 'volume status. The patient is watched for pulmonary edema from the albumin. Source: Baveno VIII 6.18.',
   },
   more: {
     title: 'Repeated infusions and volume overload',

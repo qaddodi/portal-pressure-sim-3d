@@ -8,26 +8,9 @@ const DECK_DATA: CopiedDeck = {
  "title": "Congestion: SOS, the heart and the IVC",
  "minutes": 14,
  "sections": [
-  [
-   "Sinusoidal obstruction syndrome",
-   [
-    "Sinusoidal obstruction syndrome"
-   ]
-  ],
-  [
-   "The heart",
-   [
-    "Normal heart",
-    "Heart failure",
-    "Constrictive pericarditis"
-   ]
-  ],
-  [
-   "The IVC",
-   [
-    "The IVC"
-   ]
-  ]
+  ["The heart", ["Normal heart", "Heart failure", "Constrictive pericarditis"]],
+  ["The IVC", ["The IVC"]],
+  ["Sinusoidal obstruction syndrome", ["Sinusoidal obstruction syndrome (SOS)", "Sinusoidal obstruction syndrome"]],
  ],
  "objectives": [
   "Name the causes of sinusoidal obstruction syndrome (SOS)",
@@ -44,120 +27,12 @@ const DECK_DATA: CopiedDeck = {
    "Right atrial pressure: normal with a web, elevated in heart failure and constrictive pericarditis."
   ]
  ],
- "summary": "Sinusoidal obstruction syndrome, heart failure, constrictive pericarditis and an IVC web: hepatic venous outflow obstruction, and what hepatic venous catheterization and Doppler show in each.",
+ "summary": "Heart failure, constrictive pericarditis, an IVC web and sinusoidal obstruction syndrome: hepatic venous outflow obstruction, and what hepatic " +
+   "venous catheterization and Doppler show in each.",
  "topic": "more",
  "short": "Postsinusoidal and posthepatic",
  "head": "Postsinusoidal",
  "slides": [
-  {
-   "id": "sos",
-   "lens": "heat",
-   "preset": "sos",
-   "cam": "lobule:central",
-   "callout": {
-    "at": "cv",
-    "label": "Resistance"
-   },
-   "terms": {
-    "central veins": "lobule:central"
-   },
-   "data": "tiles",
-   "tiles": [
-    "asc",
-    "hvpg"
-   ],
-   "key": [
-    "asc"
-   ],
-   "kicker": "Sinusoidal obstruction syndrome (SOS)",
-   "site": "postsin",
-   "title": "What does conditioning chemotherapy do to sinusoids?",
-   "vignette": "A 52-year-old man with AML, three weeks after busulfan and cyclophosphamide conditioning for HSCT, has RUQ pain, a 6% weight gain and new ascites. His bilirubin is 2.6 mg/dL.",
-   "line": "Sloughed endothelial cells and debris raise resistance at the central veins, and within weeks hepatomegaly and ascites develop.",
-   "causesHead": "Causes",
-   "causes": [
-    "HSCT conditioning",
-    "Oxaliplatin",
-    "Thiopurines",
-    "Pyrrolizidine alkaloids"
-   ],
-   "notes": "Sinusoidal obstruction syndrome (SOS, also called veno-occlusive disease) begins with injury to the sinusoidal endothelium from conditioning with busulfan, cyclophosphamide or total body irradiation, from oxaliplatin, from thiopurines or from pyrrolizidine alkaloids in herbal teas. It usually presents {fact:interval.within-3-weeks} of HSCT, although late-onset forms occur. Painful hepatomegaly and ascites can arise from different mechanisms. After conditioning chemotherapy, consider injury to the sinusoidal endothelium; with severe tricuspid regurgitation, look for elevated right atrial pressure transmitted back to the hepatic veins.",
-   "ask": [
-    "Two weeks after HSCT a patient has gained 5 kg and has tender hepatomegaly. What is the likely diagnosis?",
-    "SOS: weight gain, tender hepatomegaly and the timing after conditioning fit."
-   ]
-  },
-  {
-   "id": "soswedge",
-   "lens": "heat",
-   "cath": "result",
-   "tool": {
-    "kind": "profile"
-   },
-   "key": [
-    "whvp",
-    "hvpg"
-   ],
-   "kicker": "Sinusoidal obstruction syndrome",
-   "site": "postsin",
-   "title": "Can the HVPG be measured in SOS?",
-   "line": "The hepatic veins are patent, so the catheter wedges and the HVPG is {hvpg}, above the {10 mmHg} cut-off. An elevated HVPG supports SOS but does not prove it alone.",
-   "notes": "The resistance lies between the wedged and free hepatic venous pressures (WHVP, FHVP). The chart's line is the CSPH cut-off, and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. Sources: Baveno VIII 2.5, 7.16. A transjugular liver biopsy can be obtained in the same procedure without puncturing the liver capsule, which matters with thrombocytopenia and ascites.",
-   "ask": [
-    "Why can the WHVP be measured here but not when the hepatic veins are thrombosed?",
-    "Here the veins are patent, so the catheter can wedge, and the resistance lies between the WHVP and the FHVP."
-   ]
-  },
-  {
-   "id": "recover",
-   "lens": "heat",
-   "days": 30,
-   "ramp": {
-    "fibrosis.R.post": [
-     34,
-     1
-    ],
-    "fibrosis.L.post": [
-     34,
-     1
-    ]
-   },
-   "lapse": {
-    "seconds": 6
-   },
-   "cam": "lobule:central",
-   "terms": {
-    "central veins": "lobule:central"
-   },
-   "tool": {
-    "kind": "flowtime",
-    "clock": "days",
-    "lines": [
-     "hvpg",
-     "asc"
-    ],
-    "keepTiles": true,
-    "title": "HVPG and ascites over the month"
-   },
-   "data": "tiles",
-   "tiles": [
-    "asc",
-    "hvpg"
-   ],
-   "key": [
-    "asc"
-   ],
-   "delta": "sos",
-   "kicker": "Sinusoidal obstruction syndrome",
-   "site": "postsin",
-   "title": "As SOS improves, what happens to the ascites and the HVPG?",
-   "line": "As the endothelium heals, the central veins clear; over the following weeks the ascites shrinks to {asc} and the HVPG falls to {hvpg}.",
-   "notes": "The course shown is one recovery, not a rule that SOS resolves without treatment. Mild SOS is managed with supportive care (fluid and sodium management, diuretics, analgesia) and close monitoring, because it can progress; early treatment can be considered as it worsens. Defibrotide is the treatment for severe and very severe SOS, which carries high mortality with renal or respiratory failure. For prevention: reduced-intensity conditioning where possible, and ursodeoxycholic acid prophylaxis in many centers.",
-   "ask": [
-    "Which drug treats severe sinusoidal obstruction syndrome?",
-    "Defibrotide, which protects the injured sinusoidal endothelium."
-   ]
-  },
   {
    "id": "normal",
    "lens": "heat",
@@ -432,7 +307,7 @@ const DECK_DATA: CopiedDeck = {
     "lsm",
     "hvpg"
    ],
-   "kicker": "Summary",
+   "kicker": "The IVC",
    "site": "post",
    "title": "Why does congestion raise stiffness but not the HVPG?",
    "line": "In cirrhosis the HVPG rises with liver stiffness. Congestion raises stiffness without raising the HVPG: with the IVC web, LSM is {lsm} and the HVPG {hvpg}.",
@@ -440,6 +315,124 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "LSM is {lsm} and the HVPG {hvpg}. What do you check before diagnosing cirrhosis?",
     "The JVP and right atrial pressure, and an echocardiogram: congestion raises liver stiffness without raising the HVPG."
+   ]
+  },
+  {
+   "id": "sos",
+   "lens": "heat",
+   "preset": "sos",
+   "cam": "lobule:central",
+   "callout": {
+    "at": "cv",
+    "label": "Resistance"
+   },
+   "terms": {
+    "central veins": "lobule:central"
+   },
+   "data": "tiles",
+   "tiles": [
+    "asc",
+    "hvpg"
+   ],
+   "key": [
+    "asc"
+   ],
+   "kicker": "Sinusoidal obstruction syndrome (SOS)",
+   "site": "postsin",
+   "title": "What does conditioning chemotherapy do to sinusoids?",
+   "vignette": "A 52-year-old man with AML, three weeks after busulfan and cyclophosphamide conditioning for HSCT, has RUQ pain, a 6% weight gain and new ascites. His bilirubin is 2.6 mg/dL.",
+   "line": "Sloughed endothelial cells and debris raise resistance at the central veins, and within weeks hepatomegaly and ascites develop.",
+   "causesHead": "Causes",
+   "causes": [
+    "HSCT conditioning",
+    "Oxaliplatin",
+    "Thiopurines",
+    "Pyrrolizidine alkaloids"
+   ],
+   "notes": "Sinusoidal obstruction syndrome (SOS, also called veno-occlusive disease) begins with injury to the sinusoidal endothelium from conditioning with " +
+     "busulfan, cyclophosphamide or total body irradiation, from oxaliplatin, from thiopurines or from pyrrolizidine alkaloids in herbal teas. It usually " +
+     "presents {fact:interval.within-3-weeks} of HSCT, although late-onset forms occur. Painful hepatomegaly and ascites can arise from different " +
+     "mechanisms. After conditioning chemotherapy, consider injury to the sinusoidal endothelium; with severe tricuspid regurgitation, look for elevated " +
+     "right atrial pressure transmitted back to the hepatic veins.",
+   "ask": [
+    "Two weeks after HSCT a patient has gained 5 kg and has tender hepatomegaly. What is the likely diagnosis?",
+    "SOS: weight gain, tender hepatomegaly and the timing after conditioning fit."
+   ]
+  },
+  {
+   "id": "soswedge",
+   "lens": "heat",
+   "cath": "result",
+   "tool": {
+    "kind": "profile"
+   },
+   "key": [
+    "whvp",
+    "hvpg"
+   ],
+   "kicker": "Sinusoidal obstruction syndrome",
+   "site": "postsin",
+   "title": "Can the HVPG be measured in SOS?",
+   "line": "The hepatic veins are patent, so the catheter wedges and the HVPG is {hvpg}, above the {10 mmHg} cut-off. An elevated HVPG supports SOS but does not prove it alone.",
+   "notes": "The resistance lies between the wedged and free hepatic venous pressures (WHVP, FHVP). The chart's line is the CSPH cut-off, and neither Baveno " +
+     "VIII nor AASLD 2024 gives a separate cut-off for SOS. Sources: Baveno VIII 2.5, 7.16. A transjugular liver biopsy can be obtained in the same " +
+     "procedure without puncturing the liver capsule, which matters with thrombocytopenia and ascites.",
+   "ask": [
+    "Why can the WHVP be measured here but not when the hepatic veins are thrombosed?",
+    "Here the veins are patent, so the catheter can wedge, and the resistance lies between the WHVP and the FHVP."
+   ]
+  },
+  {
+   "id": "recover",
+   "lens": "heat",
+   "days": 30,
+   "ramp": {
+    "fibrosis.R.post": [
+     34,
+     1
+    ],
+    "fibrosis.L.post": [
+     34,
+     1
+    ]
+   },
+   "lapse": {
+    "seconds": 6
+   },
+   "cam": "lobule:central",
+   "terms": {
+    "central veins": "lobule:central"
+   },
+   "tool": {
+    "kind": "flowtime",
+    "clock": "days",
+    "lines": [
+     "hvpg",
+     "asc"
+    ],
+    "keepTiles": true,
+    "title": "HVPG and ascites over the month"
+   },
+   "data": "tiles",
+   "tiles": [
+    "asc",
+    "hvpg"
+   ],
+   "key": [
+    "asc"
+   ],
+   "delta": "sos",
+   "kicker": "Sinusoidal obstruction syndrome",
+   "site": "postsin",
+   "title": "As SOS improves, what happens to the ascites and the HVPG?",
+   "line": "As the endothelium heals, the central veins clear; over the following weeks the ascites shrinks to {asc} and the HVPG falls to {hvpg}.",
+   "notes": "The course shown is one recovery, not a rule that SOS resolves without treatment. Mild SOS is managed with supportive care (fluid and sodium " +
+     "management, diuretics, analgesia) and close monitoring, because it can progress; early treatment can be considered as it worsens. Defibrotide is " +
+     "the treatment for severe and very severe SOS, which carries high mortality with renal or respiratory failure. For prevention: reduced-intensity " +
+     "conditioning where possible, and ursodeoxycholic acid prophylaxis in many centers.",
+   "ask": [
+    "Which drug treats severe sinusoidal obstruction syndrome?",
+    "Defibrotide, which protects the injured sinusoidal endothelium."
    ]
   },
   {

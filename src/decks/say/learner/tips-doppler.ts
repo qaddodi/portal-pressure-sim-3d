@@ -61,6 +61,33 @@ export const TIPS_DOPPLER: Readonly<Record<string, LearnerFields>> = {
       + '¶ The hepatofugal segment, drawn in orange, is short because the stent starts close to the bifurcation. Beyond the stent the right portal branches drain '
       + 'back toward it, hepatofugal like the left. Source: Lechowicz 2015, Polish Ultrasound Society standards.',
   },
+  tube: {
+    title: 'Pressure drop across the stent',
+    line: 'In this patient {tipsFlow} crosses the device with {tipsDp} across it. This pressure drop is not the PSG.',
+    notes: 'Blood loses pressure as it flows through the stent. Part of the pressure is lost to friction along the stent and the tract. Part is lost locally, where the '
+      + 'blood enters and leaves the stent and where it jets through a narrowing. A smaller lumen increases the friction strongly. The flow that results also '
+      + 'depends on the local losses and on the response of the circulation. '
+      + '¶ The PSG is the portal vein pressure minus the IVC pressure, and the drop across the device is the pressure difference between its two ends. The two '
+      + 'differ by the pressure that is lost outside the stent. The heart, the hepatic vein and the IVC respond to the stent, so none of these pressures is fixed. '
+      + '¶ The figure shows the stent to scale in centimeters, with the narrowest lumen in millimeters and the peak velocity at each of the three Doppler points. '
+      + 'The figure shows the parts of the pressure drop, with the part that is lost outside the stent beside the PSG. The values describe one illustrative patient '
+      + 'and are not measurements.',
+  },
+  waist: {
+    title: 'Length of a narrowed segment',
+    line: 'The stent here is 10 mm in diameter. Its waist is 6 mm in diameter and 1 cm long, with abrupt ends.',
+    notes: 'A short narrowed segment of a stent is called a waist. Each stent compared here is 8 cm long and narrowed in the middle. Its minimum diameter sets the '
+      + 'velocity of the jet, and its length adds friction. Pressure is also lost where the stent narrows and widens. An abrupt step loses more pressure at the '
+      + 'step, and a taper loses less there but adds friction along its cones. The total loss therefore depends on the whole geometry.',
+  },
+  'waist-2': {
+    title: 'Flow through a short waist',
+    line: 'A short waist is a focal restriction. In this patient {tipsFlow} crosses the device with {tipsDp} across it.',
+    notes: 'The flow through the stent also depends on the rest of the portal circulation. When the resistance of the stent increases, the portal pressure rises and '
+      + 'drives the blood through it with more force. The flow in the patient therefore falls by less than it would in the tube alone. '
+      + '¶ The coefficients behind this result are provisional, so the result illustrates a mechanism and does not predict the pressure in a patient. No clinical '
+      + 'data give a pressure change for a given length.',
+  },
   narrow: {
     title: 'Stenosis at the hepatic vein end',
     line: 'At 6 months, {asc} of ascites has formed. The jet at the stenosis reads {tipsVel}, past the {190 cm/s} cut-off. The rest of the stent is '

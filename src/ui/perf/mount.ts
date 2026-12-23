@@ -15,7 +15,7 @@ import { arrivalLines } from '../cards/arrival-timing.ts';
 import { chartSurfaceStats } from '../charts/gl.ts';
 import { createLedger } from '../../clock/ledger.ts';
 import { gpuMeterStats, resetGpuMeter, startGpuMeter } from '../../clock/gpu-meter.ts';
-import { calibrationHistory, calibrationLine, calibrationMs, historyLine, startCalibration } from '../../clock/calibrate.ts';
+import { calibrateNow, calibrationHistory, calibrationLine, calibrationMs, historyLine, startCalibration } from '../../clock/calibrate.ts';
 import { stamps } from '../../boot/timeline.ts';
 import { benchText, runBench } from './bench.ts';
 
@@ -63,6 +63,8 @@ export function startMeter(): void {
   startGpuMeter({ from: lift, pageNow: () => clock.now(), view: () => cel.figureView, paced: () => clock.pacedFrame });
   startCalibration(() => clock.nowReal(), (run, ms) => { clock.every(run, ms, 'calibrate'); });
 }
+/** The report as Copy takes it: with the processor's speed read at that moment. */
+export const perfCopy = (): string => { calibrateNow(() => clock.nowReal()); return perfText(); };
 /** Reset: the clock's numbers, its ledger and the chip meter's. */
 export const resetPerf = (): void => { clock.resetStats(); cel.resetMovers(); resetGpuMeter(); };
 
@@ -86,7 +88,7 @@ export function mountPerf(): void {
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;margin-top:4px';
   const mk = (label: string, fn: () => void) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:11px ui-monospace,Menlo,monospace;padding:2px 8px;border-radius:6px;border:1px solid #fff6;background:#fff2;color:#fff'; b.onclick = fn; row.append(b); };
   const text = perfText;
-  mk('Copy', () => { void navigator.clipboard?.writeText(text()).catch(() => undefined); });
+  mk('Copy', () => { void navigator.clipboard?.writeText(perfCopy()).catch(() => undefined); });
   mk('Reset', resetPerf);
   // (Bench: the figure timed with the blur, the post pass and the pixel ratio each taken off, bench.ts)
   mk('Bench', () => { runBench(perfText, resetPerf, () => tick()); });

@@ -39,8 +39,8 @@ test('every procedure slide that shows a figure prints one figure for each step,
       figures += steps.length;
     }
   }
-  assert.ok(slides >= 18 && figures >= 65, `${slides} procedure slides, ${figures} step figures over ${IDS.length} talks`);
-  assert.ok(withRow >= 3, `${withRow} procedure slides that are also a compare row (Albumin, Ascites, DIPS)`);
+  assert.ok(slides >= 16 && figures >= 62, `${slides} procedure slides, ${figures} step figures over ${IDS.length} talks`);
+  assert.ok(withRow >= 2, `${withRow} procedure slides that are also a compare row (Albumin, Ascites)`);
 });
 
 test('the words under a step are the card\'s own title, short and in the textbook\'s voice', async () => {

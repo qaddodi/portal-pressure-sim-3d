@@ -31,23 +31,6 @@ export const TWO_INFLOWS: Readonly<Record<string, LearnerFields>> = {
       + '¶ On Doppler the diastolic flow rises as the arterioles dilate. The end-diastolic velocity comes closer to the peak systolic velocity, and the resistive '
       + 'index falls. Source: Eipel 2010.',
   },
-  'path-pvtgrid': {
-    title: 'Anticoagulation for portal vein thrombosis without cirrhosis',
-    line: 'The arterial buffer maintains hepatic perfusion but does not treat the thrombus.',
-    notes: 'The arterial flow that the buffer adds enters the liver downstream of the occluded portal vein. The vein remains occluded, and the pressure upstream '
-      + 'of the thrombus remains high. For portal vein thrombosis (PVT) without cirrhosis, Baveno VIII recommends therapeutic anticoagulation, started early and '
-      + 'given for {fact:anticoagulation.atleast-6-months}. Source: Baveno VIII 9.5, 9.6, 9.8, 9.10 (Fig. 5), 9.10a, 9.10b, 9.10c.',
-  },
-  'path-pvtgrid-2': {
-    title: 'Long-term anticoagulation for a permanent risk factor',
-    line: 'This patient’s myeloproliferative neoplasm is a permanent major risk factor, so he takes a therapeutic dose long term.',
-    notes: 'Whether anticoagulation continues after this time depends on the risk factors. A reversible factor counts if it provoked the thrombosis in the last 3 '
-      + 'months. A permanent factor is either major or not major, and the guideline gives myeloproliferative neoplasm and thrombophilia as examples of major ones. '
-      + 'This patient has no reversible factor and his neoplasm persists, so he is in the group for whom long-term treatment at a therapeutic dose is recommended '
-      + '(strong). '
-      + '¶ Without a permanent major factor, long-term lower-dose DOACs can be considered (weak). Stopping can be considered after a reversible factor resolves, '
-      + 'when there is no permanent one (weak). Source: Baveno VIII 9.5, 9.6, 9.8, 9.10 (Fig. 5), 9.10a, 9.10b, 9.10c.',
-  },
   switch: {
     title: 'Liver blood flow without the buffer response',
     line: 'Hepatic arterial flow adjusts to portal flow, and portal flow does not adjust to arterial flow. With the buffer response, liver blood flow is {liver} of '

@@ -22,13 +22,3 @@ test('every entry names a later part of a cut slide, and its figure differs from
     }
   }
 });
-
-test('Variceal bleed: the algorithm part that names the covered stent marks the esophageal varices it would cover', async () => {
-  await loadBuiltin('variceal-bleed');
-  const deck = copiedOf('variceal-bleed')!;
-  const first = deck.slides.find((s) => s.id === 'path2')! as unknown as { mark?: unknown }, second = deck.slides.find((s) => s.id === 'path2-2')! as unknown as { mark?: { edges: string[]; label: string } };
-  assert.equal(first.mark, undefined);
-  assert.deepEqual(second.mark?.edges, ['C1a', 'C1b']);
-  assert.match(second.mark?.label ?? '', /stent/i);
-  assert.match(String(deck.slides.find((s) => s.id === 'path2-2')!.line), /stent/i);
-});

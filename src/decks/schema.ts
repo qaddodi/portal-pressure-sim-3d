@@ -120,7 +120,7 @@ export interface Slide {
   ladder?: { rows: ReadingKey[]; result?: 'hvpg' };
   /** The catheter state the slide asks for; a slide with no catheter (most talks' slides) leaves it out. */
   cath?: CathState;
-  /** The vein-to-vein communication the figure shows with that catheter (psvd-wedge.ts); absent: none. */
+  /** The vein-to-vein communication the figure shows with that catheter (hvpg-wedge.ts); absent: none. */
   comm?: Comm;
   /** The patient the slide stands on (a preset id with its parameter changes): the model takes it when the slide is shown. A slide without one keeps the patient it is on. */
   model?: SlideModel;

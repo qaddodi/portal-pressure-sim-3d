@@ -142,7 +142,7 @@ test('one structure is named once in a figure: a name with no reading that anoth
     });
   }
   assert.ok(judged > 200, `${judged} names judged`);
-  for (const key of ['budd-chiari/shunt#2', 'tips-complete/dips#4']) assert.equal(nameGroups(laid(key, 90)).filter((g) => /^DIPS\b/.test(said(g))).length, 1, `${key}: one DIPS`);
+  for (const key of ['budd-chiari/shunt#2']) assert.equal(nameGroups(laid(key, 90)).filter((g) => /^DIPS\b/.test(said(g))).length, 1, `${key}: one DIPS`);
 });
 
 // (design lead's N5 and the ruling of 15 Dec 2026: "Probe kPa tags print level, never turned, clear of the probe": the app turns the FibroScan's reading with the probe's body; on paper it

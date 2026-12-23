@@ -7,6 +7,7 @@ import { PSG } from '../src/engine/hv-flag.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { test } from 'node:test';
 import { OWN_3D_SLIDES } from './own-slides.ts';
+import { goneEarlier, MOVED_SLIDES } from './retired-talks.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
@@ -35,8 +36,6 @@ const ADDED_TILES: Record<string, string[]> = {
   'prehepatic/anticoag': ['pvVel'],
   'prehepatic/pvt-anticoag': ['pvVel'],
   'prehepatic/relation': ['ppg', 'hvpg'],
-  // (18 Dec 2026: the EUS slide keeps the absolute portal vein pressure beside the EUS-PPG)
-  'ncph/eus': ['pv'],
   'ncph/path-psvdscope': ['ssm'],
   'ncph/path-psvdscore': ['ssm'],
   'ncph/relation': ['ppg', 'spleen', 'lsm'],
@@ -49,12 +48,11 @@ const ADDED_TILES: Record<string, string[]> = {
   'kidney/tap': ['iap'],
   'landmark-trials/predesci': ['hvpg'],
   'landmark-trials/who-tips': ['hvpg'],
-  'kidney/pressure': ['map', 'iap'],
 };
 // (slides whose tiles or key the owner's 3 Dec rulings changed, so they are no longer the recorded card: his Q9 built the kidney talk on the blood pressure with the APP on one slide,
 // and the review's key rule (a key names a number the slide shows) took the spleen stiffness off masld/bmi's key; tests/hp-talk-words.test.ts and tests/instrument-words.test.ts pin them)
 // (landmark-trials/earlytips: the card shows the shunted share its line cites, cccb7fdc8, 4 Dec UI review W-07; the recorded card showed liver flow)
-const OWN_TILES: ReadonlySet<string> = new Set(['masld/bmi', 'kidney/tense', 'kidney/tap', 'kidney/carv', 'kidney/terli', 'kidney/staging', 'landmark-trials/earlytips']);
+const OWN_TILES: ReadonlySet<string> = new Set(['masld/bmi', 'kidney/tense', 'kidney/tap', 'kidney/terli', 'kidney/staging', 'landmark-trials/earlytips']);
 // (ppg: his Q11 A, 3 Dec: 12 is the post-TIPS target only, so before a stent the PPG's bar has no 12 band, where the recorded card drew one; this file's last tests pin both bars)
 // (pvVel: his 4 Dec pick, TIPS Doppler 8: Stasis is near-zero flow only, under 5 cm/s (engine FLOW_CUTS.stasis), so its bar's first band is 5 wide where the recorded card drew 15, 76c401c7e)
 const OWN_RATING: ReadonlySet<string> = new Set(['pv', 'whvp', 'sin', 'plt', 'pvFlow', 'fhvp', 'ra', 'ivc', 'hvpgFall', 'hvpg', 'eus', 'ppg', 'pvVel']);
@@ -86,22 +84,26 @@ const departed = (id: string, sid: string): Record<string, number> | null => {  
   return rec && two && Object.entries(two).some(([k, v]) => Math.abs((rec[k] ?? NaN) - (v as number)) > 1e-9 + 2e-5 * Math.abs(v as number)) ? rec : null;
 };
 
+/** A recorded slide this talk no longer has: taken out, or moved to another talk (tests/retired-talks.ts). */
+const gone = (deck: string, id: string): boolean => [id, id.replace(/-\d+$/, '')].some((x) => goneEarlier(`${deck}/${x}`) || `${deck}/${x}` in MOVED_SLIDES);
+
 async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live = false) {
   // (a slide whose tiles the pressure ladder or a reused instrument took over, decks/overlay/ladder.ts and instruments.ts, is no longer the recorded tile card:
   // tests/ladder-for-tiles.test.ts and tests/instrument-cards.test.ts pin what it is now)
   const raw = ((await HP_LOADERS[d.id]?.()) as CopiedDeck | undefined)?.slides ?? [];
   for (const row0 of tilesBaseline.decks[d.id] ?? []) {
+    if (gone(d.id, row0.id)) continue;
     const row = row0;
     const i = d.slides.findIndex((s) => s.id === row.id);
     assert.ok(i >= 0, `${where}/${row.id}: not a slide of the copied deck`);
     if (raw.some((s) => s.id === row.id && showsLadder(s)) || INSTRUMENT_CARDS[`${d.id}/${row.id}`] || OWN_TILES.has(`${d.id}/${row.id.replace(/-\d+$/, '')}`)) continue;
     // (a reading the slide's instrument prints as a number of its own is not also in the card's header or tiles: 3 Dec 2026, tests/data-card-no-repeats.test.ts; every other is the recorded one)
-    const gone = shownBy(d.slides[i]) as string[];
-    const exp = { ...row, keys: row.keys.filter((k: string) => !gone.includes(k)), head: row.head.filter((k: string) => !gone.includes(k)), tiles: row.tiles.filter((t) => !gone.includes(t.k as string)) };
+    const shown = shownBy(d.slides[i]) as string[];
+    const exp = { ...row, keys: row.keys.filter((k: string) => !shown.includes(k)), head: row.head.filter((k: string) => !shown.includes(k)), tiles: row.tiles.filter((t) => !shown.includes(t.k as string)) };
     const got0 = tilesAt(d.slides, results as never, i, row.phone)!;
     // (a tile the owner added on a slide, 27 Nov 2026 ruling W14, stands beside the recorded tiles; tests/numbers-shown.test.ts pins that the number a slide's words cite is shown)
     // (one the slide's picture prints, a criteria row with its gauge, is shown there and not again in the header: bug hunt W1, 4 Dec 2026)
-    const added = (ADDED_TILES[`${d.id}/${row.id}`] ?? []).filter((k: string) => !gone.includes(k));
+    const added = (ADDED_TILES[`${d.id}/${row.id}`] ?? []).filter((k: string) => !shown.includes(k));
     for (const k of added) assert.ok(got0.keys.includes(k), `${where}/${row.id}: the added tile ${k} is on the slide`);
     const got = added.length ? { ...got0, keys: got0.keys.filter((k: string) => !added.includes(k)), head: got0.head.filter((k: string) => !added.includes(k)), tiles: got0.tiles.filter((t: { k: string }) => !added.includes(t.k)) } : got0;
     const at = `${where}/${row.id}${row.phone ? ' (phone)' : ''}`;
@@ -139,7 +141,7 @@ for (const id of HP_IDS) {
     let last = 0;
     const stateOf = d.slides.map((s, j) => (j === 0 || changes(s) ? (last = j) : last));
     const results = g.map((x) => ({ fp: x.fp, params: undefined as unknown }));
-    for (const r of tilesBaseline.decks[id] ?? []) if (r.tips) results[stateOf[d.slides.findIndex((s) => s.id === r.id)]!]!.params = { tips: { on: true } };
+    for (const r of tilesBaseline.decks[id] ?? []) if (r.tips && !gone(id, r.id)) results[stateOf[d.slides.findIndex((s) => s.id === r.id)]!]!.params = { tips: { on: true } };
     await check(d, results, id);
   });
 }
@@ -156,7 +158,7 @@ test('hvpg: the tiles on the numbers of this app\'s own engine replaying the tal
   await check(d, results, 'hvpg (engine)', true);
 });
 
-test('the HVPG slides: the recorded tiles by name (HVPG slides 4, 9 and 11), so a change to the model or a tile table shows here by slide', async () => {
+test('the HVPG slides: the recorded tiles by name (HVPG slides 4 and 12), so a change to the model or a tile table shows here by slide', async () => {
   const d = await loadHpDeck('hvpg');
   // (the numbers joined by slide id; a slide the deck had elsewhere, the gradients talk's two, reads the one before it)
   let prev: Fp = {} as Fp;
@@ -167,10 +169,7 @@ test('the HVPG slides: the recorded tiles by name (HVPG slides 4, 9 and 11), so 
   const eus = slide('eus');
   assert.equal(eus.toolOnly, true, 'the EUS slide is an instrument card: its readings are its header\'s');
   assert.deepEqual(eus.tiles.map((t) => [t.head.name, t.head.text, t.head.unit, t.rate]), [['HVPG', '3.4', 'mmHg', 'ok'], ['EUS-PPG', '14.9', 'mmHg', 'plain']]);
-  const heart = slide('heart');
-  // (3 Dec 2026: the Gut to Heart chart prints the three at its stations, so its header says none of them: tests/data-card-no-repeats.test.ts)
-  assert.deepEqual(heart.tiles.map((t) => [t.k, t.text, t.rate, t.key]), []);
-  for (const id of ['route', 'free', 'wedge', 'hvpg', 'presin', 'ppg', 'eus-ladder', 'bc', 'plane', 'summary']) assert.equal(slide(id).tiles.length, 0, `${id} has no tiles in the record`);
+  for (const id of ['route', 'free', 'wedge', 'hvpg', 'presin', 'eus-ladder', 'plane', 'summary']) assert.equal(slide(id).tiles.length, 0, `${id} has no tiles in the record`);
 });
 
 test('a tile prints, rates and sits on its bar', () => {
@@ -198,14 +197,14 @@ test('the tiles card is drawn on the card markup, and its data card wears the ca
   assert.match(layer, /'tiles-only'.*'col'.*'has-tool tool-only'/s);
 });
 
-test('the HVPG quick check has four questions and pages by whole questions, evenly, on a screen too short for them (never a smaller type)', async () => {
+test('the HVPG quick check has three questions and pages by whole questions, evenly, on a screen too short for them (never a smaller type)', async () => {
   const { maxPages, pageOf } = await import('../src/ui/cards/pages.ts');
   const d = await loadHpDeck('hvpg');
-  assert.equal(d.checks.length, 4);
-  assert.equal(maxPages('check', d.checks.length), 4);
+  assert.equal(d.checks.length, 3);
+  assert.equal(maxPages('check', d.checks.length), 3);
   const q = d.checks.map((_, i) => String(i));
-  assert.deepEqual([0, 1].map((p) => pageOf(q, 2, p)), [['0', '1'], ['2', '3']], 'two pages of two');
-  assert.deepEqual([0, 1, 2].map((p) => pageOf(q, 3, p)), [['0', '1'], ['2'], ['3']]);
+  assert.deepEqual([0, 1].map((p) => pageOf(q, 2, p)), [['0', '1'], ['2']], 'two pages');
+  assert.deepEqual([0, 1, 2].map((p) => pageOf(q, 3, p)), [['0'], ['1'], ['2']]);
   assert.deepEqual(pageOf(q, 1, 0), q, 'one page when the card fits');
 });
 

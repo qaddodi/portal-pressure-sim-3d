@@ -29,7 +29,7 @@ test('an iPad held upright takes the width rule, a phone held upright the small 
   assert.equal(phoneLayout('phone-portrait'), true);
   assert.equal(phoneLayout('tablet-portrait'), false);
   const ps = await paths();
-  assert.ok(ps.length >= 33);
+  assert.ok(ps.length >= 19);
   for (const vp of SCREENS) for (const p of ps) {
     const W = widthOf(vp as never) - 2 * cardPad(vp.w, vp.h).x - 2, phone = phoneLayout(deviceClass(vp.w, vp.h)), spec = (PATHS as any)[p.of];
     const L = pathLayout(p.of, patientOf(p.of, p.patient as never, null), W, { phone }), wide = isCardKind(spec.kind) ? W >= CARD_WIDE_MIN : W >= slots(spec.tree).n * COL_MIN;

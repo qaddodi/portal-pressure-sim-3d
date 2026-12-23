@@ -33,22 +33,22 @@ test('the engine\'s fingerprint carries the IAP the dial reads', async () => {
   assert.ok(b.iap >= a.iap, 'ascites raises it');
 });
 
-test('the slides that teach APP = MAP − IAP print both, the kidney talk keeps the APP to one slide, and kidney/tense charts the MAP and the IAP', () => {
-  // (his Q9 ruling, 3 Dec 2026: the kidney talk is built on systolic <90, MAP <65 and HRS-AKI; the APP is one slide, kidney/pressure)
-  const app: [string, string | undefined][] = [['kidney/pressure', slide(KIDNEY as never, 'pressure').line], ['ascites/tense', slide(ASCITES as never, 'tense').line]];
+test('the slides that teach APP = MAP − IAP print both, the kidney talk leaves the APP to Ascites, and kidney/tense charts the MAP and the IAP', () => {
+  // (his Q9 ruling, 3 Dec 2026: the kidney talk is built on systolic <90, MAP <65 and HRS-AKI; the APP is taught by ascites/tense since 23 Dec 2026)
+  const app: [string, string | undefined][] = [['ascites/tense', slide(ASCITES as never, 'tense').line]];
   for (const [id, line] of app) {
     assert.match(line!, /\{iap(@[\w-]+)?\}/, `${id} prints the IAP`);
     assert.match(line!, /\{rpp(@[\w-]+)?\}/, `${id} prints the APP`);
   }
   const k = KIDNEY as unknown as { slides: { id: string; line?: string; tiles?: string[]; cols?: string[]; key?: string[] }[] };
   const withApp = k.slides.filter((s) => /\{rpp(@[\w-]+)?\}/.test(s.line ?? '') || s.tiles?.includes('rpp') || s.cols?.includes('rpp') || s.key?.includes('rpp')).map((s) => s.id);
-  assert.deepEqual(withApp, ['pressure'], 'the APP stands on one kidney slide');
+  assert.deepEqual(withApp, [], 'no kidney slide prints the APP');
   for (const id of ['tense', 'tap']) {
     const line = slide(KIDNEY as never, id).line!;
     assert.match(line, /\{iap(@[\w-]+)?\}/, `kidney/${id} prints the IAP`);
     assert.match(line, /\{map(@[\w-]+)?\}/, `kidney/${id} prints the blood pressure`);
   }
-  assert.match(slide(KIDNEY as never, 'tense').line!, /\{iap@pressure\} to \{iap\}/, 'kidney/tense: from the IAP it started at to the one it reaches');
+  assert.match(slide(KIDNEY as never, 'tense').line!, /\{iap@arteries\} to \{iap\}/, 'kidney/tense: from the IAP it started at to the one it reaches');
   const t = slide(KIDNEY as never, 'tense').tool!;
   assert.deepEqual(t.lines, ['map', 'iap'], 'the flow-time chart plots the MAP and the IAP');
   assert.equal(t.title, 'MAP and IAP over four months');

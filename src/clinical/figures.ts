@@ -919,33 +919,12 @@ export const FIGURES = {
     scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?8 mmHg(?![\\w/])"],
   },
-  "pressure.below-65-mmhg": {
-    text: "65 mmHg", value: 65, unit: "mmHg",
-    means: "Treatment is dose-reduced or discontinued when blood pressure stays low, meaning a mean arterial pressure below 65 mmHg or a systolic pressure below 90 mmHg.",
-    source: { doc: "Baveno VIII", ref: "4.6", quote: null },
-    scope: 'words',
-    guard: ["\\bbelow\\s+(?:about\\s+)?65 mmHg(?![\\w/])"],
-  },
-  "pressure.below-90-mmhg": {
-    text: "90 mmHg", value: 90, unit: "mmHg",
-    means: "Treatment is dose-reduced or discontinued when blood pressure stays low, meaning a systolic pressure below 90 mmHg or a mean arterial pressure below 65 mmHg.",
-    source: { doc: "Baveno VIII", ref: "4.6", quote: null },
-    scope: 'words',
-    guard: ["\\bbelow\\s+(?:about\\s+)?90 mmHg(?![\\w/])"],
-  },
   "pressure.gt-12-mmhg": {
     text: ">12 mmHg", value: 12, unit: "mmHg",
     means: "In primary prophylaxis, an HVPG that is still above 12 mmHg after chronic NSBB treatment is not a response unless it has fallen by at least 10% from baseline.",
     source: { doc: "Baveno VIII", ref: "summary box of earlier statements", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>12 mmHg(?![\\w/])"],
-  },
-  "pressure.gt-20-mmhg": {
-    text: ">20 mmHg", value: 20, unit: "mmHg",
-    means: "In the simulated patient, the portal pressure is above 20 mmHg while the measured gradient stays small.",
-    source: { doc: "the model", ref: "the simulated patient in the Outflow talk", quote: null },
-    scope: 'words',
-    guard: ["(?<![\\w.,<>≥≤])>20 mmHg(?![\\w/])"],
   },
   "pressure.gt-90-mmhg": {
     text: ">90 mmHg", value: 90, unit: "mmHg",

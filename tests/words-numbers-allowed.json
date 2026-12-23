@@ -12,8 +12,6 @@
  "masld/still | ask[0] | 8 mmHg": "other",
  "masld/bmi-2 | ask[0] | 27 kPa": "other",
  "masld/surgery | ask[0] | 12 mmHg": "other",
- "kidney/pressure-2 | ask[0] | 80 mmHg": "other",
- "kidney/pressure-2 | ask[0] | 15 mmHg": "other",
  "albumin/trials | line | 3.0 g/dL": "trial",
  "ascites/saag | ask[0] | 0.8 g/dL": "other",
  "ascites/hf | ask[0] | 1.5 g/dL": "other",
@@ -106,5 +104,10 @@
  "treatment/talk | checks[1][0] | 18 mmHg": "asked",
  "treatment/talk | checks[1][0] | 17.5 mmHg": "asked",
  "recompensation/talk | checks[3][0] | 18 mmHg": "asked",
- "recompensation/talk | checks[3][0] | 12 mmHg": "asked"
+ "recompensation/talk | checks[3][0] | 12 mmHg": "asked",
+ "spleen/platelets | interact.prompt | 70K": "other",
+ "spleen/platelets | ask[0] | 70K": "other",
+ "spleen/stiffness | ask[0] | 46 kPa": "other",
+ "spleen/artery | vignette | 1.6 cm": "setting",
+ "spleen/talk | checks[1][1] | 139 cm": "trial"
 }
