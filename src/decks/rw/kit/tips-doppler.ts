@@ -1,5 +1,7 @@
 // The deck "tips-doppler" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
+import { STENT_CARD } from '../../shared-slides.ts';
+import { stentWaist } from './stent-waist.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const TIPS_DOPPLER_DATA: CopiedDeck = {
@@ -223,7 +225,84 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    ]
   },
   {
+   ...STENT_CARD,
+   "id": "tube",
+   "lens": "velocity",
+   "tiles": [
+    "tipsFlow",
+    "tipsDp"
+   ],
+   "key": [
+    "tipsDp"
+   ],
+   "kicker": "The stent as a tube",
+   "site": "sin",
+   "title": "The stent resists flow with friction along it and losses at its ends",
+   "line": "In this patient {tipsFlow} crosses the device with {tipsDp} across it. That drop is not the PSG. The drawing shows where it is lost and the peak " +
+    "velocity Doppler would read.",
+   "notes": "The stent is a tube: part of the pressure across it is lost to friction along the stent and the tract, part to local losses where the blood enters and " +
+    "leaves it and where it jets through a narrowing. A smaller lumen raises the friction strongly; the flow that results also depends on those local " +
+    "losses and on how the circulation responds. The stent is drawn to scale in centimeters, with the narrowest lumen in millimeters and the peak velocity " +
+    "at each of the three Doppler points. The pressure drop across the device is split into its parts, and the part that falls outside the stent is shown " +
+    "beside the PSG. The two readings have different endpoints: the PSG is the portal vein pressure minus the IVC pressure, and the drop across the device " +
+    "is the pressure difference between its two ends. The heart, hepatic vein and IVC respond to the stent, so none of these pressures is held fixed. These " +
+    "numbers describe one illustrative patient, not measurements.",
+   "ask": [
+    "What does the flow through a stent depend on?",
+    "Friction along its length, the local losses at its ends and at any narrowing, and the way the portal and systemic pressures respond."
+   ]
+  },
+  {
+   ...STENT_CARD,
+   "id": "waist",
+   "question": "The narrowest point stays the same. Does the length of the narrowed segment matter?",
+   "lens": "velocity",
+   "params": stentWaist(0.4, 1, 0),
+   "tiles": [
+    "tipsFlow",
+    "tipsDp"
+   ],
+   "key": [
+    "tipsDp"
+   ],
+   "compare": [
+    {
+     "label": "Short, 1 cm",
+     "short": "1 cm",
+     "own": true,
+     "params": stentWaist(0.4, 1, 0)
+    },
+    {
+     "label": "Long, 4 cm",
+     "short": "4 cm",
+     "params": stentWaist(0.4, 4, 0),
+     "line": "10 mm stent, 6 mm waist 4 cm long, abrupt ends. The same lumen over a longer segment adds friction: {tipsFlow} crosses with {tipsDp} across the device."
+    },
+    {
+     "label": "Short, tapered",
+     "short": "Taper",
+     "params": stentWaist(0.4, 1, 1),
+     "title": "Same minimum diameter, tapered ends",
+     "line": "10 mm stent, 6 mm waist 1 cm long, tapered ends. Gradual ends cut the modeled expansion loss and add friction along the cones: {tipsFlow}, {tipsDp} across the device."
+    }
+   ],
+   "kicker": "The stent as a tube",
+   "site": "sin",
+   "title": "Same minimum diameter, different waist length",
+   "line": "10 mm stent, 6 mm waist 1 cm long, abrupt ends. A short waist is a focal restriction: {tipsFlow} crosses the device with {tipsDp} across it.",
+   "notes": "The minimum diameter sets the jet, and the length of the narrowed segment adds friction along it; where the stent narrows or widens, an abrupt step " +
+    "loses more at the step and a taper trades that for friction along the cones, so which wins depends on the whole geometry. The resulting flow depends " +
+    "on the rest of the portal circulation: the portal pressure rises and pushes harder, so in the patient the flow falls by less than it would in the tube " +
+    "alone. The coefficients behind this result are provisional, so it illustrates a mechanism and is not a prediction; no clinical data give a pressure " +
+    "change for a given length. Each geometry is a complete 8 cm stent, narrowed in the middle, and the drawn stent does not stretch.",
+   "ask": [
+    "At the same narrowest diameter, what does a longer narrowed segment do?",
+    "It adds friction along the narrowing, so the drop across the device rises and the portal pressure with it; the circulation decides how much flow is lost."
+   ]
+  },
+  {
    "id": "narrow",
+   "sameAs": "left",
    "params": {
     "stenosis": {
      "TIPS": 0.65

@@ -74,17 +74,6 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'holds protein back. When filtration increases, the oncotic pressure of the plasma protein opposes it. The section on the capillary wall returns to this '
       + 'difference.',
   },
-  'where-fig': {
-    title: 'Two patients with a high portal vein pressure',
-    line: 'Both patients have a high portal vein pressure. Only the cirrhotic liver, with its sinusoids at {sin}, makes more lymph than the lymphatics can carry, and '
-      + 'the ascites is {asc}.',
-    notes: 'The patient on the left has schistosomiasis, and the patient on the right has decompensated cirrhosis and takes diuretics. Both have varices and a large '
-      + 'spleen, because these depend on the pressure in the portal and splenic veins. Only the patient with cirrhosis has ascites, because ascites depends on the '
-      + 'pressure in the sinusoids. '
-      + '¶ A patient with varices and a large spleen but no ascites is therefore likely to have a resistance before the sinusoids. The causes are a portal vein '
-      + 'clot, schistosomiasis and porto-sinusoidal vascular disorder. These patients can still develop ascites, although less often, and the search should then '
-      + 'include another cause.',
-  },
   ladder: {
     title: 'Sites of resistance and ascites',
     line: 'The portal vein pressure is high in every patient below the first row. Only a block in or beyond the sinusoids raises the sinusoidal pressure, and only '
@@ -186,6 +175,16 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'and the intestine still produce more lymph than the lymphatics can drain. The kidneys still retain the sodium and water that replace the plasma lost into '
       + 'the abdomen. Lymph continues to weep from the liver surface, and the ascites reaccumulates.',
   },
+  volume: {
+    title: 'Sodium retention and expansion of the blood volume',
+    line: 'Dilated arteries are sensed as underfilled, so the kidneys retain sodium and water. The blood volume is {bv}, and the extra fluid collects as ascites.',
+    notes: 'The effective arterial blood volume is the part of the arterial blood that perfuses the tissues. It falls when the splanchnic arteries dilate, '
+      + 'because blood collects in the splanchnic circulation. The fall activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and '
+      + 'vasopressin, and the plasma volume expands. The arteries remain underfilled even so, because the added volume stays in the dilated splanchnic vessels and '
+      + 'leaks into the peritoneal cavity. The stimulus to retain sodium therefore continues. ¶ In this patient the renal retention of sodium depends on the '
+      + 'arterial pressure and on the sinusoidal pressure gradient. The urine sodium and the renin follow both. Source: AASLD 2024, Figure 2; Badura 2023; '
+      + 'Trebicka and Garcia-Tsao 2025.',
+  },
   diuretics: {
     title: 'Diuretics and sodium restriction',
     notes: 'Diuretics act on the sodium balance of the kidney, not on the peritoneum. In cirrhosis with ascites, aldosterone increases the reabsorption of sodium in '
@@ -221,12 +220,6 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'stent may be dilated only to the smallest diameter that gives an adequate response, and it is dilated stepwise if the ascites does not improve. Source: '
       + 'Baveno VIII 6.3 to 6.11.',
   },
-  'path-asc-2': {
-    title: 'Treatment when a TIPS is not possible',
-    notes: 'If a TIPS is not possible, or is not sufficient, long-term albumin may be considered. A transplant candidate proceeds to transplant evaluation. A patient '
-      + 'who is not a candidate, and who cannot have a TIPS, may have a home drainage device in place of repeated large-volume paracentesis. The device is a '
-      + 'tunneled peritoneal catheter or a low-flow pump. Source: Baveno VIII 6.3 to 6.11.',
-  },
   tips: {
     title: 'TIPS for refractory ascites',
     notes: 'A TIPS connects the portal vein to a hepatic vein, and portal blood flows through it instead of through the sinusoids. The sinusoidal pressure falls, '
@@ -240,6 +233,16 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'with a covered TIPS and 52% with LVP plus albumin. ¶ No PSG target is set for ascites. Baveno VIII advises the smallest effective diameter, dilated '
       + 'stepwise. For variceal bleeding {fact:hvpg.lt-12-mmhg} is the reference (AASLD 2024: no beta-blocker is needed after a TIPS once the gradient is under '
       + '{fact:gradient.under-12-mmhg}, stated for gastric varices). Source: Baveno VIII 6.6, 6.14, 6.15; Quiroga, Hepatology 1995, PMID 7705810.',
+  },
+  relation: {
+    title: 'Course of ascites after paracentesis',
+    notes: 'On day 0, {asc@tense} of tense ascites is removed with albumin after four months off diuretics. The gray line shows the two weeks without treatment. The '
+      + 'ascites reaccumulates because the sinusoidal pressure and the renal retention of sodium and water are unchanged. '
+      + '¶ From week 2 each treatment starts from the same day. With diuretics alone the sodium retention is reduced and the ascites falls. With diuretics and a '
+      + 'TIPS the sinusoidal pressure is also reduced, and the ascites falls further. '
+      + '¶ The scale is in liters because the grades of ascites are not volumes. Grade 1 is ascites seen only on ultrasound, grade 2 is moderate symmetric abdominal '
+      + 'distension, and grade 3 is marked abdominal distension. The figure follows one calculated patient, and it shows the order of events and the size of each '
+      + 'effect. Real patients vary far more, and the timing differs. Source: AASLD 2021.',
   },
   complications: {
     title: 'Complications of ascites',
@@ -264,29 +267,6 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'structured. '
       + '¶ When a patient is frail or sarcopenic, targeted interventions are added to the counseling, because muscle mass and function can improve, and outcomes can '
       + 'improve with them. It is not yet known whether these interventions change the course of further decompensation.',
-  },
-  'path-hold': {
-    title: 'Beta-blockers in hypotension and HRS-AKI',
-    line: 'This patient is on carvedilol and develops HRS-AKI, with a systolic pressure of {84 mmHg}. The dose is reduced or the drug is stopped, and it is restarted '
-      + 'once both have resolved.',
-    notes: 'A nonselective beta-blocker decreases the cardiac output. In a patient with low arterial pressure this can reduce the renal perfusion further. In '
-      + 'decompensated cirrhosis carvedilol, or another nonselective beta-blocker, should therefore be dose-reduced or discontinued when the blood pressure stays '
-      + 'low (systolic below {fact:pressure.below-90-mmhg} or mean arterial pressure below {fact:pressure.below-65-mmhg}) and/or there is HRS-AKI. Either problem is '
-      + 'enough. '
-      + '¶ The drug should be restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered. A patient whose carvedilol is already '
-      + 'held and who still has either problem stays off it. '
-      + '¶ The systolic pressure here is set for the case. The “Same pressure, different kidney” talk shows how carvedilol and hemorrhage change the MAP and the '
-      + 'abdominal perfusion pressure (MAP − IAP). Source: Baveno VIII 4.6, 4.7; Qaqish 2024.',
-  },
-  relation: {
-    title: 'Course of ascites after paracentesis',
-    notes: 'On day 0, {asc@tense} of tense ascites is removed with albumin after four months off diuretics. The gray line shows the two weeks without treatment. The '
-      + 'ascites reaccumulates because the sinusoidal pressure and the renal retention of sodium and water are unchanged. '
-      + '¶ From week 2 each treatment starts from the same day. With diuretics alone the sodium retention is reduced and the ascites falls. With diuretics and a '
-      + 'TIPS the sinusoidal pressure is also reduced, and the ascites falls further. '
-      + '¶ The scale is in liters because the grades of ascites are not volumes. Grade 1 is ascites seen only on ultrasound, grade 2 is moderate symmetric abdominal '
-      + 'distension, and grade 3 is marked abdominal distension. The figure follows one calculated patient, and it shows the order of events and the size of each '
-      + 'effect. Real patients vary far more, and the timing differs. Source: AASLD 2021.',
   },
   summary: {
     title: 'Summary of treatment',

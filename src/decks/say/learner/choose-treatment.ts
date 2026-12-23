@@ -83,16 +83,6 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
     notes: 'This is the portal vein of the same woman, six months after anticoagulation started. In a meta-analysis of patients with cirrhosis, anticoagulation '
       + 'gave complete recanalization in 53%, against 33% without it (Loffredo, Gastroenterology 2017). Source: PMID 28479379.',
   },
-  'a4-grid': {
-    title: 'Risk factors and the duration of anticoagulation',
-    line: 'Her OCP use was a reversible risk factor, but homozygous factor V Leiden is a permanent major one. The anticoagulant is therefore continued long term '
-      + 'at the therapeutic dose.',
-    notes: 'For PVT without cirrhosis, two questions place the patient in one cell of the Baveno VIII grid. One is whether the thrombosis was provoked in the last 3 '
-      + 'months by a reversible trigger. The other is whether any cause is permanent, and if so, whether it is major. '
-      + '¶ When a permanent cause remains, the tendency to thrombosis remains with it, and anticoagulation is continued. This is a strong recommendation for the '
-      + 'permanent major factors, which include a homozygous or combined thrombophilia and a myeloproliferative neoplasm. Source: Baveno VIII Fig. 5, 9.5, 9.10a, '
-      + '9.10b, supplement Table S4.',
-  },
   a5: {
     title: 'Budd–Chiari syndrome with ascites despite medical treatment',
     line: 'With the hepatic veins thrombosed, the shunt runs from the portal vein directly to the IVC. Two months later the portosystemic gradient (PSG) is {ppg}, and '
@@ -104,17 +94,6 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + '¶ A standard TIPS starts from a hepatic vein, and in this patient all of them are thrombosed. The stent therefore runs through the caudate lobe into the '
       + 'inferior vena cava (IVC). This is a direct intrahepatic portosystemic shunt (DIPS). The values given here are calculated without the anticoagulant, so the '
       + 'change is due to the shunt alone. Source: Baveno VIII 8.31 to 8.34; Amjad and Thuluvath 2026.',
-  },
-  menu: {
-    title: 'Portal pressure gradient and shunted flow after each treatment',
-    line: 'From {ppg}, the drugs lower the PPG a little, and the liver blood flow falls with it. Carvedilol lowers the PPG at least as much as propranolol. A TIPS or '
-      + 'shunt lowers it further and diverts the most portal blood.',
-    notes: 'Both drugs decrease the cardiac output and constrict the splanchnic arterioles. Less blood flows into the portal vein, so the gradient falls, and the liver '
-      + 'receives less portal blood too. Carvedilol also lowers the intrahepatic resistance. In one long-term randomized comparison (Hobolth 2012) the difference '
-      + 'between the two drugs was not statistically significant, while a pooled analysis of five trials (Sinagra 2014) favors carvedilol. '
-      + '¶ The shunts divert portal blood from the liver, and they are reserved for patients whom drugs and banding cannot control. In the figure each dot is this '
-      + 'patient’s calculated state after one treatment, and the ring is his current state. The horizontal axis is the share of portal blood diverted around the '
-      + 'liver. Source: Brujats and Villanueva 2024.',
   },
   relation: {
     title: 'Effect of each treatment on the HVPG and the PPG',

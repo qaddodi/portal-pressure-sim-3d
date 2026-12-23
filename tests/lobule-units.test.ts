@@ -113,10 +113,10 @@ test('the ink crosses from one unit to the next and eases in and out, never a sn
   ink.dispose();
 });
 
-test('Inside the lobule, the optional "drawn three ways" slide: Classic, Portal and Acinus buttons; the slide owns the outline and its unit', () => {
+test('Inside the lobule, the "drawn three ways" slide: Classic, Portal and Acinus buttons; the slide owns the outline and its unit', () => {
   const s = lobule.slides.find((x) => x.id === 'units') as CopiedSlide;
   const ids = lobule.slides.map((x) => x.id);
-  assert.ok(ids.indexOf('units') > ids.indexOf('summary'), 'an optional slide after the summary (11 Dec 2026)');
+  assert.equal(ids.indexOf('units'), ids.indexOf('lobule') + 1, 'right after the lobule itself (his 21 talks, 23 Dec)');
   const c = controlsOf(s)!.compare!;
   assert.deepEqual(c.opts.map((o) => [o.label, o.unit, o.how]), [['Classic', 'classic', 'unit'], ['Portal', 'portal', 'unit'], ['Acinus', 'acinus', 'unit']]);
   assert.ok(c.opts[0]!.own);

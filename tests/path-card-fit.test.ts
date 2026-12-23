@@ -79,7 +79,7 @@ test('the fit\'s type: each role above 12 px steps down with k and never under 1
 
 test('every path slide of every deck on every screen: a path that fits its room is drawn as it was; one that does not is fitted, step by step, never under 12 px; what is left is only what the floor cannot give', async () => {
   const ps = await paths();
-  assert.ok(ps.length >= 33, `${ps.length} path slides`);
+  assert.ok(ps.length >= 19, `${ps.length} path slides`);
   let fitted = 0, past = 0, pastWithout = 0, cases = 0;
   const stillPast: string[] = [];
   for (const vp of SCREENS) for (const p of ps) {
@@ -104,7 +104,7 @@ test('every path slide of every deck on every screen: a path that fits its room 
     judge(f, 'dark', { onCard: false, slack: 8 });
     if (before > room) pastWithout++;
   }
-  assert.ok(cases >= 33 * SCREENS.length && fitted > 20, `${cases} cases, ${fitted} fitted`);
+  assert.ok(cases >= 19 * SCREENS.length && fitted > 20, `${cases} cases, ${fitted} fitted`);
   // the fit took paths into their room that the rows-closer and small-map steps left past it (strictly fewer past the room than before the fit)
   assert.ok(past < pastWithout, `${past} still past their room after the fit, ${pastWithout} before it`);
   assert.ok(stillPast.every((s) => s.includes('room')), 'the list names its cases');

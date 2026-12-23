@@ -90,7 +90,7 @@ export const rankOf = (c: CathState | null): number => (c === null ? 0 : c === '
 /** How long the catheter takes to come from the neck to a blocked vein's mouth (script ms from the start: the 300 ms of stillness and the travel at cruise speed up to OSTIUM_U). */
 export const ARRIVE_MS = targetT('blocked');
 
-// THE COMMUNICATION (psvd-wedge.ts): a slide's `comm` is 'leak' (bridge drawn, contrast escaping, tip withdrawn) or 'beyond' (tip back at the usual wedge, past the bridge, no escape).
+// THE COMMUNICATION (hvpg-wedge.ts): a slide's `comm` is 'leak' (bridge drawn, contrast escaping, tip withdrawn) or 'beyond' (tip at the usual wedge, past the bridge, no escape).
 // Its own small clock, as the script time does not move between slides: `ahead` hops (balloon down, tip moves, balloon up); `leak` and `bridge` ease.
 export interface CommGoal { ahead: number; leak: number; bridge: number }
 export const commGoal = (c: Comm | null): CommGoal => (c === 'leak' ? { ahead: 0, leak: 1, bridge: 1 } : c === 'beyond' ? { ahead: 1, leak: 0, bridge: 1 } : { ahead: 1, leak: 0, bridge: 0 });

@@ -2,7 +2,7 @@
 // every camera region, every named shot and every slide camera of every talk frames its subject where the placement puts it:
 // the subject's placed bounds lie inside the shot's half extents round its target, the target is at the subject's depth, and the shot is not empty space (most of it shows anatomy).
 // The organ names stand inside (or beside) their placed organs. Node only: the bounds are the placement's own data (art/anatomy-placement, placement.generated.ts).
-import { goneEarlier } from './retired-talks.ts';
+import { goneEarlier, MOVED_SLIDES } from './retired-talks.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -226,7 +226,7 @@ test('every region names only what today\'s region box shows at least half of (a
 test('every body slide of every talk draws its named subject inside the free room between the cards, at today\'s zoom or as close as the subject allows (iPhone, iPad, Mac)', () => {
   // every slide the figure framed is still a body slide (a slide that stopped being one is a decision, so the frozen frame is dropped on purpose); a slide added since has no frame of
   // today's, so it is held to the room alone (and a card split off a long slide, `<id>-2`, has none either)
-  assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames) && !goneEarlier(k)), []);   // (but the slides the 2 Dec review took out)
+  assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames) && !goneEarlier(k) && !(k in MOVED_SLIDES)), []);   // (but the slides the 2 Dec review took out)
   const circ = SCREENS[0]!.room;
   assert.ok(circ.y > 240 && circ.y + circ.h < 490, `the iPhone's room is the one the owner saw (${JSON.stringify(circ)})`);
   let n = 0;
@@ -244,7 +244,7 @@ test('every body slide of every talk draws its named subject inside the free roo
     }
     n++;
   }
-  assert.ok(n > 4 * 450, `only ${n} slide frames read`);
+  assert.ok(n > 4 * 430, `only ${n} slide frames read`);
   assert.ok(Object.keys(todayFrames).length >= 450, 'the frozen frames of today are all there');
 });
 

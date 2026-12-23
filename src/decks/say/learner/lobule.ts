@@ -11,6 +11,25 @@ export const LOBULE: Readonly<Record<string, LearnerFields>> = {
       + '¶ Each disease described below adds resistance at one point on this path. The pressure rises upstream of that point, so the site of the resistance '
       + 'determines the pressures, the HVPG and the character of the ascites.',
   },
+  units: {
+    title: 'Classic lobule, portal lobule and acinus',
+    line: 'Each drawing divides the same tissue in a different way. They differ in the structure at the center, and zones 1 to 3 belong only to the acinus.',
+    notes: 'The classic lobule (Kiernan, 1833) is drawn around the central vein, with a portal tract at each corner. It is the unit used here to follow the blood. The '
+      + 'portal lobule (Mall, 1906) is centered on one portal tract. Bile flows toward the portal tract, so this lobule is the unit of bile secretion. The acinus '
+      + '(Rappaport, 1954) is built on the terminal portal branches along the edge that two lobules share, with zone 1 nearest the inflow and zone 3 nearest the '
+      + 'outflow. '
+      + '¶ The zones are functional, and no histologic landmark marks them in any species (Lau and colleagues, Sci Rep 2021). The primary lobule (Matsumoto), the '
+      + 'single-sinusoid unit and the cholehepaton are used less and are not drawn.',
+  },
+  voronoi: {
+    title: 'Shape of the hepatic lobule',
+    line: 'When a cell is grown outward from each central vein, the cells meet in the pattern that a Voronoi diagram predicts. Most human lobules have 6 or 7 sides.',
+    notes: 'A Voronoi diagram assigns every point of the tissue to the nearest central vein. Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and '
+      + 'human liver and drew the Voronoi diagram of the central veins. In 1,035 human lobules from five sections, heptagons were the most common shape (34 %), '
+      + 'followed by hexagons (32 %). The mean lobule area was 0.89 mm². Pig lobules were most often pentagons (40 %). '
+      + '¶ The zones were then drawn from the Voronoi cells in five different ways. These zones placed 85 to 90 % of the landmarks correctly, with portal tracts in '
+      + 'zone 1 and glutamine synthetase-positive hepatocytes in zone 3. The study is two-dimensional, and the human sections came from one center.',
+  },
   zones: {
     title: 'Zones of the hepatic acinus',
     line: 'The oxygen tension of the blood falls as it flows from the portal tract to the central vein, so zone 3 hepatocytes are injured first.',
@@ -131,24 +150,5 @@ export const LOBULE: Readonly<Record<string, LearnerFields>> = {
       + '¶ The ascitic total protein depends on the sinusoidal wall. It is low when the wall is capillarized and high when the wall remains fenestrated, as in '
       + 'congestive hepatopathy. In SOS it varies, so it does not locate the resistance there. Presinusoidal disease causes ascites less often, and not through the '
       + 'sinusoids, which stay at normal pressure.',
-  },
-  units: {
-    title: 'Classic lobule, portal lobule and acinus',
-    line: 'Each drawing divides the same tissue in a different way. They differ in the structure at the center, and zones 1 to 3 belong only to the acinus.',
-    notes: 'The classic lobule (Kiernan, 1833) is drawn around the central vein, with a portal tract at each corner. It is the unit used above to follow the blood. The '
-      + 'portal lobule (Mall, 1906) is centered on one portal tract. Bile flows toward the portal tract, so this lobule is the unit of bile secretion. The acinus '
-      + '(Rappaport, 1954) is built on the terminal portal branches along the edge that two lobules share, with zone 1 nearest the inflow and zone 3 nearest the '
-      + 'outflow. '
-      + '¶ The zones are functional, and no histologic landmark marks them in any species (Lau and colleagues, Sci Rep 2021). The primary lobule (Matsumoto), the '
-      + 'single-sinusoid unit and the cholehepaton are used less and are not drawn.',
-  },
-  voronoi: {
-    title: 'Shape of the hepatic lobule',
-    line: 'When a cell is grown outward from each central vein, the cells meet in the pattern that a Voronoi diagram predicts. Most human lobules have 6 or 7 sides.',
-    notes: 'A Voronoi diagram assigns every point of the tissue to the nearest central vein. Lau and colleagues (Sci Rep 2021) traced classic lobules in normal pig and '
-      + 'human liver and drew the Voronoi diagram of the central veins. In 1,035 human lobules from five sections, heptagons were the most common shape (34 %), '
-      + 'followed by hexagons (32 %). The mean lobule area was 0.89 mm². Pig lobules were most often pentagons (40 %). '
-      + '¶ The zones were then drawn from the Voronoi cells in five different ways. These zones placed 85 to 90 % of the landmarks correctly, with portal tracts in '
-      + 'zone 1 and glutamine synthetase-positive hepatocytes in zone 3. The study is two-dimensional, and the human sections came from one center.',
   },
 };

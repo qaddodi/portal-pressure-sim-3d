@@ -19,16 +19,18 @@ export const OWN_3D_SLIDES: readonly string[] = [
   'lobule/units', 'lobule/voronoi', 'lobule/stain', 'lobule/schisto-stain', 'lobule/cirr-stain', 'lobule/sos-stain', 'ncph/psvd-stain',
   // (the NRH and PSVD slides of the Presinusoidal PH talk: Mohammad, 18 Dec 2026, "Agree with all your recommendations" on the NRH/PSVD plan)
   'ncph/psvd-venule', 'ncph/psvd-sinusoid', 'ncph/psvd-nodules', 'ncph/psvd-nodules-trichrome', 'ncph/nrh-no-ph',
-  // (the HVPG re-wedge slides of the PSVD patient: Mohammad, 18 Dec 2026, src/decks/psvd-wedge.ts)
-  'ncph/wedge-valid', 'ncph/wedge-direct', 'ncph/wedge-leak', 'ncph/wedge-rewedge', 'ncph/wedge-revalid',
+  // (the HVPG re-wedge slides of the PSVD patient: Mohammad, 18 Dec 2026, src/decks/hvpg-wedge.ts)
+  'hvpg/wedge-valid', 'hvpg/wedge-leak', 'hvpg/wedge-rewedge',
+  // (put in by the reshaping of 21 talks: Mohammad, 23 Dec 2026, "All 21 talks")
+  'albumin/case', 'ascites/volume', 'carvedilol/forward', 'carvedilol/carv-sin', 'tips-doppler/tube', 'tips-doppler/waist',
   // (where the pressure is: Mohammad, 8 Dec 2026, "do it" on the ascites talk recommendations)
-  'ascites/where', 'ascites/where-sin', 'ascites/where-fig', 'ascites/ladder',
+  'ascites/where', 'ascites/where-sin', 'ascites/ladder',
   // (ANSWER, MACHT and ATTIRE as one slide: Mohammad, 11 Dec 2026, the deck review's heavy merges; their three slides are gone from the fixture)
   'albumin/trials',
   // (the paper cards Mohammad picked, 11 Dec 2026: Feu 1995 beside the carvedilol slide, Villanueva 2013 beside the transfusion slide, and Baveno VIII 5.32's late TIPS)
-  'next-bleed/nsbb-paper', 'variceal-bleed/blood-paper', 'variceal-bleed/late',
+  'next-bleed/nsbb-paper', 'variceal-bleed/blood-paper',
   // (the liver-function card at years 0, 6 and 8 of Ten years: Mohammad, 11 Dec 2026, the deck review's last three)
-  'ten-years/d0-liver', 'ten-years/diuretics-liver', 'ten-years/bands-liver',
+  'ten-years/d0-liver', 'ten-years/diuretics-liver',
   // (late TIPS, Baveno VIII 5.32: Mohammad, 11 Dec 2026, deck review, "rebuild ... tips candidacy ... I agree")
   'tips-candidacy/late',
   // (early TIPS and GAVAPROSEC read across: Mohammad, 11 Dec 2026, "sure let's do it" on the two-trial card)

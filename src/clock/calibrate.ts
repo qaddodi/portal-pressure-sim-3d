@@ -61,15 +61,30 @@ export function startCalibration(now: () => number, every?: (run: () => void, ms
     whenQuiet(() => {
       times.push(timeKernel(now));
       if (times.length < STEPS) return false;
-      result = trimmedMean(times); running = false;
-      history.push([Math.round(now() / 1000), result]);
-      if (history.length > KEPT) history.splice(1, 1);
+      running = false;
+      keep(now, trimmedMean(times));
       return true;
     // (a patient who never stops moving must not stop the readings: they are what tells a warm phone apart)
     }, { tag: 'calibrate', delayMs, maxWaitMs: 10_000 });
   };
   run(4000);
   every?.(() => run(0), AGAIN_MS);
+}
+function keep(now: () => number, ms: number): void {
+  result = ms;
+  history.push([Math.round(now() / 1000), ms]);
+  if (history.length > KEPT) history.splice(1, 1);
+}
+const NOW_WARM = 3, NOW_MS = 30, NOW_RUNS = 100;
+/** One reading at once (about 30 ms), for a report opened or copied: the quiet background may not have had a turn, and a slowed phone shows at that moment. */
+export function calibrateNow(now: () => number): number {
+  for (let r = 0; r < NOW_WARM; r++) sink += kernel();
+  const t0 = now();
+  let runs = 0;
+  do { sink += kernel(); runs++; } while (now() - t0 < NOW_MS && runs < NOW_RUNS);
+  const ms = (now() - t0) / runs;
+  keep(now, ms);
+  return ms;
 }
 /** The kernel's time on this device (ms a run), or null before it has run. */
 export const calibrationMs = (): number | null => result;

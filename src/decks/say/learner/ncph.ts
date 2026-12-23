@@ -2,116 +2,10 @@
 import type { LearnerFields } from '../learner.ts';
 
 export const NCPH: Readonly<Record<string, LearnerFields>> = {
-  patient: {
-    title: 'Varices with normal liver function',
-    line: 'This young adult has varices of {varix}, a spleen length of {spleen} and platelets of {plt}, but no jaundice, no ascites and normal liver tests.',
-    notes: 'Noncirrhotic portal hypertension typically presents with a first variceal bleed or with incidental splenomegaly. The pressure is high in the portal vein '
-      + 'and in the veins that drain into it, so varices form and the spleen becomes congested and enlarges. The enlarged spleen holds more platelets, and the '
-      + 'platelet count falls. The hepatic reserve is preserved, and for this reason the bleed is usually well tolerated. '
-      + '¶ Worldwide, schistosomiasis is a leading cause. Where it is absent, porto-sinusoidal vascular disorder is the most common intrahepatic cause.',
-  },
-  tract: {
-    title: 'Obstruction of the portal venules in schistosomiasis',
-    line: 'Schistosome eggs lodge in the portal venules. Granulomas and fibrosis narrow the venules, and the sinusoids downstream stay at {sin}.',
-    notes: 'Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins, and their eggs embolize to the liver in the portal blood. A granulomatous reaction '
-      + 'forms around the trapped eggs and obliterates the small vessels. The granulomas heal as periportal (pipestem) fibrosis. '
-      + '¶ The resistance of the narrowed venules increases, and the pressure rises in the portal vein upstream of them. The sinusoids and the hepatocytes lie '
-      + 'downstream and are spared. This is why liver function is preserved and ascites is less common. '
-      + '¶ Praziquantel treats the infection and is part of her care, but it does not reliably reverse the periportal fibrosis that has already formed. When the '
-      + 'fibrosis does regress, it regresses slowly (on ultrasound from 7 months to more than 2 years after treatment). Regression is more frequent with earlier '
-      + 'treatment, and it also occurs in some adults. The portal hypertension therefore persists, and she still needs variceal prophylaxis and bleeding management '
-      + 'as in cirrhosis. The evidence for choosing among beta-blockers, ligation, surgery and TIPS in hepatosplenic schistosomiasis is limited. Source: Richter, '
-      + 'Acta Trop 2003, PMID 12745135; Tamarozzi, PLoS Negl Trop Dis 2021, PMID 33764979.',
-  },
-  wedge: {
-    title: 'The HVPG in presinusoidal resistance',
-    line: 'The resistance is presinusoidal, so the HVPG is {hvpg}. The portal vein pressure is {pv}, which gives a PPG of {ppg} over the vena cava. The wedged '
-      + 'catheter does not detect this gradient.',
-    notes: 'When a balloon occludes a hepatic vein, the wedged pressure becomes equal to the pressure in the sinusoids. In presinusoidal disease the blood loses its '
-      + 'pressure in the portal venules, before it reaches the sinusoids. The HVPG is therefore normal or only mildly elevated, and it underestimates the portal '
-      + 'pressure, often by a wide margin. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause. '
-      + '¶ The portal pressure can be measured directly at TIPS, with a percutaneous transhepatic needle or with an EUS-guided needle. The PPG given here is the '
-      + 'porto-caval gradient. The EUS-guided gradient is a different subtraction, the left portal vein minus the left hepatic vein.',
-  },
-  eus: {
-    title: 'Direct measurement by endoscopic ultrasound',
-    line: 'An EUS-guided needle passed through the stomach measures the pressures in the portal and hepatic veins. In this patient the EUS-PPG is {eus} with the '
-      + 'portal vein at {pv}. The HVPG was {hvpg}.',
-    notes: 'A linear echoendoscope in the proximal stomach images the left lobe of the liver. The needle enters the left portal vein first and then the left hepatic '
-      + 'vein, and both pressures are measured with one needle in one session. The needle measures the pressure inside the portal vein itself, so the gradient '
-      + 'detects the presinusoidal resistance that the HVPG misses. '
-      + '¶ The absolute portal vein pressure is read together with the gradient, because it is the pressure to which the portal system is exposed. A recent '
-      + 'multicenter study of cirrhotic and noncirrhotic patients together found that its discrimination of later decompensation was comparable to the gradient’s '
-      + '(Tarantino 2026). The cohort was not PSVD alone, so the study gives no PSVD threshold. '
-      + '¶ The measurement is done in expert centers under sedation, which can lower the measured pressures. Its value in PSVD or noncirrhotic portal fibrosis '
-      + '(NCPF) is still a research question for Baveno VIII, so it is not a standard test. Source: Baveno VIII RA8.18, RA8.24.',
-  },
-  'eus-ladder': {
-    title: 'Segments spanned by the three gradients',
-    line: 'The HVPG is {hvpg:0}. The EUS-PPG starts in the portal vein, upstream of the resistance, and is {eus:0}, close to the PPG of {ppg:0}.',
-    notes: 'The three gradients begin and end at different points. The HVPG is the wedged minus the free hepatic venous pressure, and it spans the sinusoids only. The '
-      + 'EUS-PPG runs from the left portal vein to the left hepatic vein, so it includes the portal tracts. The PPG begins in the portal vein and runs on to the '
-      + 'inferior vena cava. The resistance in this patient lies in the portal tracts, and only the last two gradients include it. '
-      + '¶ This comparison illustrates the physiology and does not establish a preferred diagnostic test. Source: Baveno VIII RA8.18, RA8.24.',
-  },
-  'wedge-valid': {
-    title: 'Validity of a low HVPG',
-    line: 'The balloon isolates the segment and the tracing is clean, so the HVPG of {hvpg} is a valid measurement. It is low because it spans only the sinusoids.',
-    notes: 'A wedged pressure is valid when the segment behind the balloon is isolated. The balloon seals the hepatic vein, the column of blood behind it becomes '
-      + 'static and equilibrates with the sinusoids upstream, and the tracing loses its pulsatility. In presinusoidal resistance the sinusoidal pressure is near '
-      + 'normal. A clean, valid HVPG is therefore low in these patients, and it is not evidence against portal hypertension. Source: Baveno VIII; Seijo 2012 (PMID '
-      + '22721839).',
-  },
-  'wedge-direct': {
-    title: 'The direct gradient across the portal tracts',
-    line: 'The portal vein pressure is {pv}, and the EUS-PPG is {eus}. The HVPG of {hvpg} does not show that gradient, because the wedged catheter lies downstream of '
-      + 'the resistance.',
-    notes: 'The pressure falls steeply across the narrowed portal venules. The EUS-guided gradient begins in the left portal vein, before this fall, and it crosses the '
-      + 'portal tracts that the wedged catheter never samples. The hepatic vein pressure used in the subtraction is the free pressure. Source: Santopaolo 2025 (PMID '
-      + '40251984); Bissonnette 2012 (PMID 22554152); Baveno VIII.',
-  },
-  'wedge-leak': {
-    title: 'Hepatic vein communications and the wedged pressure',
-    line: 'A small injection of contrast should stay in the occluded vein. In this patient it fills a neighboring hepatic vein through a communication, so the segment '
-      + 'is not isolated and no HVPG is reported.',
-    notes: 'Hepatic vein-to-vein communications are common in idiopathic portal hypertension and can prevent a reading (Seijo 2012, PMID 22721839; EASL vascular liver '
-      + 'disease guidance). Blood leaves the occluded segment through the neighboring vein. The column of blood behind the balloon is then no longer static, and it '
-      + 'no longer equilibrates with the sinusoids alone. In this situation the wedged pressure is underestimated. The tracing is unstable, the venogram shows '
-      + 'contrast leaving the segment, and the reading is not reported. Source: Møller 2025.',
-  },
-  'wedge-rewedge': {
-    title: 'Repositioning of the balloon',
-    line: 'The balloon is deflated, the catheter is advanced past the communication, and the balloon is inflated again. The contrast now stays in the vein and the '
-      + 'tracing settles.',
-    notes: 'When the balloon lies beyond the branch, the segment that it seals no longer includes the communication. Blood cannot leave this segment, and the column '
-      + 'behind the balloon becomes static again. The wedge is confirmed with a second small injection of contrast that stays in place. Source: Seijo 2012 (PMID '
-      + '22721839); Baveno VIII.',
-  },
-  'wedge-revalid': {
-    title: 'The HVPG after repositioning',
-    line: 'With the segment isolated, the HVPG is {hvpg}. The portal vein pressure is still {pv} and the EUS-PPG {eus}. The difference lies upstream of the sinusoids, '
-      + 'where the wedged catheter does not reach.',
-    notes: 'The valid HVPG after repositioning is still low, as is usual in presinusoidal disease. The communication therefore explains why a reading was lost, but it '
-      + 'does not explain the low value. '
-      + '¶ The two gradients also lie in different parts of the liver. The EUS gradient lies across the left lobe, from its portal branch to its hepatic vein. The '
-      + 'HVPG lies across the sinusoids of the right lobe, from the wedged to the free right hepatic vein. Source: Santopaolo 2025 (PMID 40251984); Bissonnette 2012 '
-      + '(PMID 22554152); Baveno VIII.',
-  },
-  stiff: {
-    title: 'Liver and spleen stiffness in presinusoidal disease',
-    line: 'In presinusoidal disease such as schistosomiasis or PSVD, liver stiffness (LSM) stays low despite portal hypertension. In this patient it is {lsm}, '
-      + '{fact:lsm.lt-10-kpa}. In cirrhosis the LSM tracks the HVPG. Varices with a normal LSM point to a noncirrhotic cause.',
-    notes: 'The LSM rises with fibrosis and with hepatic congestion. In presinusoidal and prehepatic disease the parenchyma is not cirrhotic and the sinusoidal '
-      + 'pressure is near normal, so the LSM is normal or only mildly elevated. ¶ The splenic vein drains into the portal vein upstream of the resistance, and '
-      + 'the spleen is exposed to the high pressure. Spleen stiffness (SSM), where available, is therefore typically high, and it tracks the portal pressure. '
-      + 'Baveno VIII counts an SSM {fact:ssm.gt-40-kpa} as a specific sign of portal hypertension in PSVD. ¶ The LSM and platelet rules for omitting a screening '
-      + 'EGD in cirrhosis do not apply in PSVD. EGD is performed at diagnosis unless the SSM is {fact:ssm.spare} with a bilirubin {fact:bilirubin.lt-1-mgdl}. '
-      + 'Source: Baveno VIII 8.44, 8.46, 8.47.',
-  },
   psvd: {
     title: 'Porto-sinusoidal vascular disorder',
-    line: 'In another patient, without schistosomiasis, the same picture comes from obliterative portal venopathy. The portal venules narrow, and in some tracts they '
-      + 'disappear. Liver biopsy makes the diagnosis.',
+    line: 'In obliterative portal venopathy the portal venules narrow, and in some tracts they disappear. The portal pressure rises, and the liver tests and the '
+      + 'liver stiffness stay normal. Liver biopsy makes the diagnosis.',
     notes: 'Porto-sinusoidal vascular disorder (PSVD) replaces older names such as idiopathic noncirrhotic portal hypertension and hepatoportal sclerosis. It is '
       + 'associated with immune disorders and immunodeficiency, with thiopurines, oxaliplatin and didanosine, with HIV and with thrombophilia. Diseases that injure '
       + 'the small and medium branches of the portal vein are likely causes. When these branches are obliterated, the resistance within the liver increases. '
@@ -152,6 +46,48 @@ export const NCPH: Readonly<Record<string, LearnerFields>> = {
       + 'regenerative hyperplasia better than the trichrome does. '
       + '¶ A biopsy counts as adequate at 15 mm or more with a fragment of 10 mm or more, or when an expert pathologist finds it adequate. Source: Baveno VIII 8.41.',
   },
+  patient: {
+    title: 'Varices with normal liver function',
+    line: 'This young adult has varices of {varix}, a spleen length of {spleen} and platelets of {plt}, but no jaundice, no ascites and normal liver tests.',
+    notes: 'Noncirrhotic portal hypertension typically presents with a first variceal bleed or with incidental splenomegaly. The pressure is high in the portal vein '
+      + 'and in the veins that drain into it, so varices form and the spleen becomes congested and enlarges. The enlarged spleen holds more platelets, and the '
+      + 'platelet count falls. The hepatic reserve is preserved, and for this reason the bleed is usually well tolerated. '
+      + '¶ Worldwide, schistosomiasis is a leading cause. Where it is absent, porto-sinusoidal vascular disorder is the most common intrahepatic cause.',
+  },
+  tract: {
+    title: 'Obstruction of the portal venules in schistosomiasis',
+    line: 'Schistosome eggs lodge in the portal venules. Granulomas and fibrosis narrow the venules, and the sinusoids downstream stay at {sin}.',
+    notes: 'Adult Schistosoma mansoni and S. japonicum live in the mesenteric veins, and their eggs embolize to the liver in the portal blood. A granulomatous reaction '
+      + 'forms around the trapped eggs and obliterates the small vessels. The granulomas heal as periportal (pipestem) fibrosis. '
+      + '¶ The resistance of the narrowed venules increases, and the pressure rises in the portal vein upstream of them. The sinusoids and the hepatocytes lie '
+      + 'downstream and are spared. This is why liver function is preserved and ascites is less common. '
+      + '¶ Praziquantel treats the infection and is part of her care, but it does not reliably reverse the periportal fibrosis that has already formed. When the '
+      + 'fibrosis does regress, it regresses slowly (on ultrasound from 7 months to more than 2 years after treatment). Regression is more frequent with earlier '
+      + 'treatment, and it also occurs in some adults. The portal hypertension therefore persists, and she still needs variceal prophylaxis and bleeding management '
+      + 'as in cirrhosis. The evidence for choosing among beta-blockers, ligation, surgery and TIPS in hepatosplenic schistosomiasis is limited. Source: Richter, '
+      + 'Acta Trop 2003, PMID 12745135; Tamarozzi, PLoS Negl Trop Dis 2021, PMID 33764979.',
+  },
+  wedge: {
+    title: 'The HVPG in presinusoidal resistance',
+    line: 'The resistance is presinusoidal, so the HVPG is {hvpg}. The portal vein pressure is {pv}, which gives a PPG of {ppg} over the vena cava. The wedged '
+      + 'catheter does not detect this gradient.',
+    notes: 'When a balloon occludes a hepatic vein, the wedged pressure becomes equal to the pressure in the sinusoids. In presinusoidal disease the blood loses its '
+      + 'pressure in the portal venules, before it reaches the sinusoids. The HVPG is therefore normal or only mildly elevated, and it underestimates the portal '
+      + 'pressure, often by a wide margin. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause. '
+      + '¶ The portal pressure can be measured directly at TIPS, with a percutaneous transhepatic needle or with an EUS-guided needle. The PPG given here is the '
+      + 'porto-caval gradient. The EUS-guided gradient is a different subtraction, the left portal vein minus the left hepatic vein.',
+  },
+  stiff: {
+    title: 'Liver and spleen stiffness in presinusoidal disease',
+    line: 'In presinusoidal disease such as schistosomiasis or PSVD, liver stiffness (LSM) stays low despite portal hypertension. In this patient it is {lsm}, '
+      + '{fact:lsm.lt-10-kpa}. In cirrhosis the LSM tracks the HVPG. Varices with a normal LSM point to a noncirrhotic cause.',
+    notes: 'The LSM rises with fibrosis and with hepatic congestion. In presinusoidal and prehepatic disease the parenchyma is not cirrhotic and the sinusoidal '
+      + 'pressure is near normal, so the LSM is normal or only mildly elevated. ¶ The splenic vein drains into the portal vein upstream of the resistance, and '
+      + 'the spleen is exposed to the high pressure. Spleen stiffness (SSM), where available, is therefore typically high, and it tracks the portal pressure. '
+      + 'Baveno VIII counts an SSM {fact:ssm.gt-40-kpa} as a specific sign of portal hypertension in PSVD. ¶ The LSM and platelet rules for omitting a screening '
+      + 'EGD in cirrhosis do not apply in PSVD. EGD is performed at diagnosis unless the SSM is {fact:ssm.spare} with a bilirubin {fact:bilirubin.lt-1-mgdl}. '
+      + 'Source: Baveno VIII 8.44, 8.46, 8.47.',
+  },
   'psvd-nodules': {
     title: 'Nodular regenerative hyperplasia and cirrhosis on reticulin stain',
     line: 'Under reticulin both livers look nodular. The stain outlines the cell plates, and it does not show whether collagen surrounds the nodules.',
@@ -181,16 +117,6 @@ export const NCPH: Readonly<Record<string, LearnerFields>> = {
       + '¶ The 2026 consensus and Baveno VIII 8.40 state that PSVD or NCPF can be diagnosed with no sign of portal hypertension, and that it can coexist with other '
       + 'liver disease. Source: Wanless 1990 (PMID 2189821); Bissonnette et al., J Gastroenterol Hepatol 2012 (PMID 22554152); Baveno VIII 8.40.',
   },
-  'path-psvdscope': {
-    title: 'Screening endoscopy in porto-sinusoidal vascular disorder',
-    line: 'Endoscopy is still needed at a spleen stiffness of {ssm}. The stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so '
-      + 'screening EGD is performed at diagnosis.',
-    notes: 'The same approach covers noncirrhotic portal fibrosis (NCPF). Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness '
-      + 'is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely. A patient at exactly 40 kPa or 1 '
-      + 'mg/dL still has the endoscopy. ¶ This patient has a bilirubin of 0.8 mg/dL and small varices. At his spleen stiffness, EGD is indicated regardless of '
-      + 'the bilirubin. After the first EGD, the examination is repeated {fact:egd.every-2-years} if it shows no varices and every year if it shows small '
-      + 'varices. Source: Baveno VIII 8.46 to 8.48.',
-  },
   'path-psvdscore': {
     title: 'Diagnostic score for porto-sinusoidal vascular disorder',
     line: 'A spleen stiffness of {ssm}, above {fact:ssm.above-40-kpa} without a myeloproliferative neoplasm, is a specific sign of portal hypertension and scores 3. A '
@@ -207,6 +133,16 @@ export const NCPH: Readonly<Record<string, LearnerFields>> = {
       + 'patient is referred to an expert center in vascular liver disease and followed for new signs. A major lesion on the biopsy still scores 5 when there is '
       + 'no sign of portal hypertension, because the 2026 multisociety consensus allows the diagnosis without portal hypertension (Baveno VIII 8.40 and 8.42). '
       + 'Source: Baveno VIII 8.41 to 8.44.',
+  },
+  'path-psvdscope': {
+    title: 'Screening endoscopy in porto-sinusoidal vascular disorder',
+    line: 'Endoscopy is still needed at a spleen stiffness of {ssm}. The stiffness and platelet rules for compensated cirrhosis do not apply to PSVD, so '
+      + 'screening EGD is performed at diagnosis.',
+    notes: 'The same approach covers noncirrhotic portal fibrosis (NCPF). Screening can be omitted, at diagnosis and in follow-up, only when the spleen stiffness '
+      + 'is {fact:ssm.spare} and the bilirubin is {fact:bilirubin.lt-1-mgdl} (<17 µmol/L), because varices are then unlikely. A patient at exactly 40 kPa or 1 '
+      + 'mg/dL still has the endoscopy. ¶ This patient has a bilirubin of 0.8 mg/dL and small varices. At his spleen stiffness, EGD is indicated regardless of '
+      + 'the bilirubin. After the first EGD, the examination is repeated {fact:egd.every-2-years} if it shows no varices and every year if it shows small '
+      + 'varices. Source: Baveno VIII 8.46 to 8.48.',
   },
   'psvd-care': {
     title: 'Management of porto-sinusoidal vascular disorder',

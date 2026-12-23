@@ -81,3 +81,11 @@ test('a slide that changes nothing asks the engine for nothing; the first slide 
   assert.equal(c[0]!.preset, 'csph');
   assert.deepEqual(c[1], {});
 });
+
+test('a slide may start from another slide\'s state and still take steps of its own', () => {
+  const s = (id: string, more: object) => ({ id, kicker: '', title: '', line: '', notes: '', ask: ['', ''], ...more }) as never;
+  const c = chainOf([s('a', { preset: 'csph' }), s('b', { days: 30 }), s('c', { sameAs: 'a', params: { cirrhosis: 0.9 } }), s('d', { sameAs: 'a' })]);
+  assert.deepEqual(c[3]!.params, { cirrhosis: 0.9 });
+  assert.equal(c[3]!.restoreStep, c[4]!.restoreStep, 'both start from the first slide\'s state');
+  assert.equal(c[4]!.params, undefined);
+});

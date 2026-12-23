@@ -32,7 +32,7 @@ const TOOLS = SLIDES.filter((x) => rec(x.s.tool)).map((x) => ({ at: x.at, s: x.s
 const SOURCE = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
 
 test('the decks carry the whole set of slides, and a good share of them put a tool in the data card', () => {
-  assert.ok(SLIDES.length >= 508, `slides (${SLIDES.length})`);
+  assert.ok(SLIDES.length >= 490, `slides (${SLIDES.length})`);
   assert.ok(TOOLS.length >= 300, `tool slides (${TOOLS.length})`);
 });
 
@@ -123,7 +123,7 @@ test('a button\'s patch lies over its own slide\'s options only, and the slide\'
 
 test('a measurement card follows a script for every procedure a reading slide names, and the HVPG card follows the catheter\'s step', () => {
   const readings = TOOLS.filter((t) => t.kind === 'reading');
-  assert.ok(readings.length >= 4);   // (10 until the gradients talk, which stepped through all three measurements, was folded into HVPG on 2 Dec: its PPG measurement went with it; the HVPG is the slice's own catheter card)
+  assert.ok(readings.length >= 3);   // (10 until the gradients talk, which stepped through all three measurements, was folded into HVPG on 2 Dec: its PPG measurement went with it; the HVPG is the slice's own catheter card)
   const ids = new Set<string>();
   for (const t of readings) {
     const { script, title } = readingPlan(t.s.procedure, t.tool.of);

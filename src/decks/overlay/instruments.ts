@@ -27,13 +27,8 @@ const VARIX_CURVE: Tool = {
 
 /** The instrument each tiles-only slide takes, by "deck/slide". */
 export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
-  // Kidney 6, "Carvedilol lowers the MAP, and the APP with it": the monitor with the Baveno VIII 4.6 hold rail (carvedilol/mapbleed), so the MAP is seen against the 65 line
-  // (the hold rule itself is taught in the Carvedilol talk); the None and Carvedilol buttons drive it as they drive the terlipressin monitor (kidney/terli). The APP stays a header tile.
-  'kidney/carv': { kind: 'vitals', show: ['map', 'hr'], hold: true },
   // Sites 2, "named for the site of resistance": the healthy patient's ladder (sites/healthy), its stations the ones the words number 1 to 5, before the next slides use it.
   'sites/overview': LADDER,
-  // HVPG 12, "In Budd–Chiari the catheter often cannot enter the hepatic veins": the ladder with the gradients' brackets and no HVPG to measure (gradients/bc, sites/post).
-  'hvpg/bc': { kind: 'profile', spans: ['hvpg', 'eus', 'ppg'] },
   // Who should get a TIPS 10, "a stent sends more blood to a full atrium": the ladder with the state before the stent drawn faint (shunts/heart, the same claim).
   'tips-candidacy/heart-stent': { kind: 'profile', from: 'heart', fromLabel: 'Before' },
   // TIPS complete 11, the same heart: the ladder; its Before and Stent buttons lift the whole floor (shunts/heart).
@@ -49,7 +44,7 @@ export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
   // so the fall in the portal pressure is drawn; the heart rate stays a header tile, the beta-blockade.
   'prehepatic/carv': { kind: 'profile', from: 'gradients', fromLabel: 'Before' },
   // Children with PVT 7, "a vein graft carries mesenteric blood past the thrombus": where the portal blood goes (meso-rex/flows, the next slide); the graft is not a shunt, so the
-  // liver keeps it all. The Rex procedure plays as before (a flows card beside a procedure: tips-complete/dips).
+  // liver keeps it all. The Rex procedure plays as before.
   'meso-rex/bypass': FLOWS,
   // Gastric varices 11, "Splenectomy or splenic embolization treats the cause": where the portal blood goes (gastric-varices/shunt), so the gastrorenal share falls with each button.
   'gastric-varices/splenectomy': FLOWS,
@@ -78,6 +73,7 @@ export const INSTRUMENT_CARDS: Readonly<Record<string, Tool>> = {
 export const KEEP_TILES: Readonly<Record<string, string>> = {
   'kidney/two': 'the schistosomiasis patient: his portal pressure, no ascites, and the urine sodium and renin side by side are the point; the kidney tiles are the instrument',
   'ncph/patient': 'the case opens: varix, spleen and platelets are unrelated findings, and the next slides bring the instruments',
+  'albumin/case': 'the case opens: the ascites and the serum albumin set the scene, and the paracentesis follows on the next slide',
   'meso-rex/child': 'the case opens: the spleen and the platelets are the findings that bring the child in',
   'ncph/psvd': 'another patient opens: the diagnosis is a biopsy, not a pressure; the two numbers set the scene',
   'outflow/sos': 'the case opens (SOS after conditioning) with its list of causes; the next slides bring the pressures',
@@ -87,7 +83,6 @@ export const KEEP_TILES: Readonly<Record<string, string>> = {
   'prehepatic/tumor': 'what tells a bland clot from tumor is the contrast imaging, not a pressure: the tiles keep the portal pressure in view',
   'stiffness/spleen': 'the figure is the instrument: the spleen\'s calipers and the normal outline measure it; the tiles are its two numbers',
   'masld/alcohol': 'advice (abstinence over cutting down): the numbers are context, not the claim',
-  'masld/regress-lobule': 'the thinner septa in the lobule are the picture; the plane follows on the next slide',
   'cause-treated/year2-lobule': 'the thinner septa in the lobule are the picture; the plane follows on the next slide',
   'lobule/cirr-stain': 'the stained septa in the lobule are the picture; the HVPG beside them is the one number they track',
   'lobule/sos-stain': 'the blue collar round the central vein is the picture; the HVPG says the wedge sees it',
@@ -100,7 +95,6 @@ export const PENDING: Readonly<Record<string, string>> = {
   'day/strain': 'trace: the beat card prints the slide\'s settled state, so while the Valsalva is held its numbers would stand at rest; needs the beat card to follow the strain',
   'stiffness/fibrosis-lobule': 'fibroscan holds its probe on the body\'s liver, and this slide dives into the lobule; slide 3 just before carries the FibroScan on the same slider',
   'tipping/stable': 'R4: the HVPG-over-time chart of the next slide, standing at today; not in this batch',
-  'tips-complete/gastric': 'unreviewed: where the portal blood goes (flows, as gastric-varices/shunt) under TIPS and BRTO is a candidate',
 };
 
 /** The deck with each listed slide's tiles card given its instrument (a copy; the loaded module is never changed). Laid on twice it changes nothing: a slide with a tool keeps it. */

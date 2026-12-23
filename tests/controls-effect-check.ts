@@ -166,7 +166,7 @@ async function checkDeck(id: string): Promise<{ seen: Seen[]; fails: string[]; p
 /** The decks that have live controls, in shares of about equal time (tests/controls-effect-*.test.ts). */
 export const SHARES: readonly (readonly string[])[] = [
   ['carvedilol', 'albumin', 'endoscopy', 'ncph'],
-  ['ten-years'],
+  ['ten-years', 'spleen'],
   ['tips-complete', 'lobule'],
   ['cause-treated', 'tips-candidacy', 'budd-chiari', 'varices'],
   ['stiffness', 'ascites', 'hyperdynamic', 'tipping'],

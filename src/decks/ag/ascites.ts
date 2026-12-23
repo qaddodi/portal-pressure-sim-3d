@@ -644,6 +644,27 @@ const ASCITES_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "volume",
+   "cam": "fit",
+   "lens": "flow",
+   "tool": { "kind": "vitals", "show": ["hr", "map", "co"] },
+   "data": "tiles",
+   "tiles": ["una", "renin"],
+   "key": ["bv"],
+   "kicker": "Treatment",
+   "title": "Why does she keep retaining sodium?",
+   "line": "Dilated arteries are sensed as underfilled, so the kidneys retain sodium and water. The blood volume is {bv}, and the extra fluid collects as ascites.",
+   "notes": "The fall in effective arterial blood volume activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. "
+     + "The plasma volume expands, yet the arteries stay underfilled, because the extra volume sits in the dilated splanchnic circulation and leaks into the "
+     + "peritoneal cavity. At the end stage, renal vasoconstriction contributes to hepatorenal syndrome-acute kidney injury (HRS-AKI). In the model the kidney "
+     + "does retain sodium: its urine sodium and renin follow the arterial pressure and, in cirrhosis, the sinusoidal pressure gradient. Diuretics act on this "
+     + "retention. Sources: AASLD 2024, Figure 2.",
+   "ask": [
+    "Why does the blood volume rise in cirrhosis although the arteries seem underfilled?",
+    "The kidneys retain sodium and water in response to the low effective arterial blood volume, but the extra fluid sits in the dilated splanchnic circulation and the peritoneal cavity."
+   ]
+  },
+  {
    "id": "diuretics",
    "params": {
     "diuretics": true
@@ -742,15 +763,14 @@ const ASCITES_DATA: CopiedDeck = {
    },
    "kicker": "Refractory ascites",
    "title": "Where does the algorithm lead if her ascites is refractory?",
-   "line": "For recurrent or refractory ascites the algorithm recommends a TIPS, with liver transplantation discussed alongside. Other branches of the algorithm "
-     + "serve a patient who cannot have a TIPS.",
+   "line": "For recurrent or refractory ascites the algorithm recommends a TIPS, with liver transplantation discussed alongside.",
    "notes": "This is the Baveno VIII algorithm for recurrent or refractory ascites, applied to this patient. Considering a TIPS is the first step, and discussing a "
      + "liver transplant alongside it is the second. Renal function is assessed and chronic kidney disease staged by eGFR first. To limit overshunting, with "
      + "hepatic encephalopathy and heart failure, the stent may be dilated only to the smallest diameter that gives an adequate response, and dilated stepwise "
      + "if the ascites does not improve. If a TIPS is not possible, or is not sufficient, long-term albumin may be considered. A transplant candidate proceeds "
      + "to transplant evaluation; a patient who is not, and who cannot have a TIPS, may have a home drainage device, a tunneled peritoneal catheter or a "
      + "low-flow pump, in place of repeated large-volume paracentesis. Here a TIPS is possible and she is a transplant candidate, so the highlighted path ends "
-     + "at the TIPS. The model has no transplant list and no drainage device, so only the TIPS is shown on the figure, on a later slide. Sources: Baveno "
+     + "at the TIPS. The model has no transplant list and no drainage device, so only the TIPS is shown on the figure, on the next slide. Sources: Baveno "
      + "VIII 6.3 to 6.11.",
    "ask": [
     "A patient with refractory ascites cannot have a TIPS and is not a transplant candidate. What does the algorithm offer?",
@@ -816,92 +836,6 @@ const ASCITES_DATA: CopiedDeck = {
    "ask": [
     "Name a contraindication to a TIPS for ascites.",
     "Recurrent hepatic encephalopathy, heart failure, pulmonary hypertension or advanced liver failure."
-   ]
-  },
-  {
-   "id": "complications",
-   "cam": "fit",
-   "data": "tiles",
-   "tiles": [
-    "asc",
-    "pv"
-   ],
-   "key": [
-    "asc"
-   ],
-   "cite": "Baveno VIII 5.9, 6.18, 6.19, 6.21, 6.22, 6.24",
-   "tool": {
-    "kind": "criteria",
-    "title": "Complications of ascites",
-    "short": "Complications",
-    "ticks": false,
-    "lead": "Each has its own first step.",
-    "rows": [
-     "**SBP**: paracentesis on admission; antibiotics, albumin, then **prophylaxis**",
-     "**HRS-AKI**: **terlipressin** infusion with albumin (6.18, 6.19)",
-     "**Hyponatremia**: monitor serum sodium, especially on terlipressin (5.9)",
-     "**Hepatic hydrothorax**: treat as ascites; a TIPS if refractory"
-    ]
-   },
-   "kicker": "Complications",
-   "title": "What do we watch for in every patient with ascites?",
-   "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model's kidney has no filtration "
-     + "rate or creatinine, and it has no infection or serum sodium, so this card lists them.",
-   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation; antibiotics are started promptly and short-term albumin is given "
-     + "in SBP, in AKI above stage 1A and after large-volume paracentesis. The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney "
-     + "injury (HRS-AKI): terlipressin is preferably given as a continuous infusion starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses, "
-     + "and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated; transplant evaluation follows. The US label instead gives "
-     + "{fact:terlipressin.label.dose} by slow IV bolus {fact:terlipressin.label.every}, and not while the oxygen saturation is {fact:terlipressin.label.spo2}. Serum sodium is monitored on "
-     + "terlipressin because of the risk of hyponatremia. After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence, and it is stopped if the patient "
-     + "recompensates. In further decompensation a PPI is withdrawn unless there is a clear indication. Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is "
-     + "refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or the mean arterial pressure "
-     + "{fact:carvedilol.hold.map}, or HRS-AKI develops. Any of these is a reason to consider liver transplantation. Sources: AASLD 2021; EASL 2018; Baveno VIII 4.6, 6.20.",
-   "ask": [
-    "A patient with ascites is admitted with confusion. What is the first test?",
-    "A diagnostic paracentesis, to exclude spontaneous bacterial peritonitis and other infection."
-   ]
-  },
-  {
-   "id": "frailty",
-   "cam": "fit",
-   "cite": "Baveno VIII 4.16, 4.17, 4.18",
-   "kicker": "Complications",
-   "title": "What else shortens survival in decompensated cirrhosis?",
-   "line": "Frailty, malnutrition and sarcopenia shorten survival in decompensated cirrhosis. Every patient gets a nutritional assessment, an individual plan and counseling on regular exercise.",
-   "notes": "Baveno VIII adds myosteatosis and asks that all four conditions be assessed with a standardized tool, and it makes the nutritional assessment "
-     + "structured. When a patient is frail or sarcopenic, targeted interventions are added to that counseling, because muscle mass and function can improve, "
-     + "and outcomes with them; whether they change the course of further decompensation is not yet known. The model has no muscle or diet, so the figure "
-     + "shows only the abdomen.",
-   "ask": [
-    "A patient with ascites has lost muscle mass and weight. What does Baveno VIII advise?",
-    "A standardized frailty and nutrition assessment, an individual nutrition plan and exercise counseling, with targeted interventions if the patient is frail or sarcopenic (4.16 to 4.18)."
-   ]
-  },
-  {
-   "id": "path-hold",
-   "cam": "fit",
-   "tool": {
-    "kind": "path",
-    "of": "holdcarv",
-    "short": "Carvedilol path",
-    "patient": {
-     "held": false,
-     "sbp": 84,
-     "hrs": true
-    }
-   },
-   "kicker": "Complications",
-   "title": "What happens to carvedilol if she develops HRS-AKI?",
-   "line": "Suppose she is on carvedilol and develops HRS-AKI, with a systolic pressure of {84 mmHg}. The algorithm says dose-reduce or stop, and restart once both have resolved.",
-   "notes": "In decompensated cirrhosis carvedilol, or another nonselective beta-blocker, should be dose-reduced or discontinued when the blood pressure stays "
-     + "low (systolic below {fact:pressure.below-90-mmhg} or mean arterial pressure below {fact:pressure.below-65-mmhg}) and/or there is HRS-AKI. It should be "
-     + "restarted and re-titrated once the HRS-AKI has resolved and/or the blood pressure has recovered. Either problem is enough. A patient whose carvedilol "
-     + "is already held and who still has either problem stays off it. The model's kidney has no filtration rate or creatinine, and no systolic pressure is "
-     + "set, so these values are set for the case, not read from the model; the {talk:kidney} talk shows the MAP and the abdominal perfusion pressure (MAP − "
-     + "IAP) that carvedilol and hemorrhage change. Sources: Baveno VIII 4.6, 4.7.",
-   "ask": [
-    "A patient with ascites on carvedilol develops HRS-AKI. What do you do with the carvedilol, and when is it restarted?",
-    "Reduce the dose or stop it. Restart and re-titrate once the HRS-AKI has resolved and the pressure has recovered."
    ]
   },
   {
@@ -984,6 +918,65 @@ const ASCITES_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "complications",
+   "cam": "fit",
+   "data": "tiles",
+   "tiles": [
+    "asc",
+    "pv"
+   ],
+   "key": [
+    "asc"
+   ],
+   "cite": "Baveno VIII 5.9, 6.18, 6.19, 6.21, 6.22, 6.24",
+   "tool": {
+    "kind": "criteria",
+    "title": "Complications of ascites",
+    "short": "Complications",
+    "ticks": false,
+    "lead": "Each has its own first step.",
+    "rows": [
+     "**SBP**: paracentesis on admission; antibiotics, albumin, then **prophylaxis**",
+     "**HRS-AKI**: **terlipressin** infusion with albumin (6.18, 6.19)",
+     "**Hyponatremia**: monitor serum sodium, especially on terlipressin (5.9)",
+     "**Hepatic hydrothorax**: treat as ascites; a TIPS if refractory"
+    ]
+   },
+   "kicker": "Complications",
+   "title": "What do we watch for in every patient with ascites?",
+   "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model's kidney has no filtration "
+     + "rate or creatinine, and it has no infection or serum sodium, so this card lists them.",
+   "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation; antibiotics are started promptly and short-term albumin is given "
+     + "in SBP, in AKI above stage 1A and after large-volume paracentesis. The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney "
+     + "injury (HRS-AKI): terlipressin is preferably given as a continuous infusion starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses, "
+     + "and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated; transplant evaluation follows. The US label instead gives "
+     + "{fact:terlipressin.label.dose} by slow IV bolus {fact:terlipressin.label.every}, and not while the oxygen saturation is {fact:terlipressin.label.spo2}. Serum sodium is monitored on "
+     + "terlipressin because of the risk of hyponatremia. After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence, and it is stopped if the patient "
+     + "recompensates. In further decompensation a PPI is withdrawn unless there is a clear indication. Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is "
+     + "refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or the mean arterial pressure "
+     + "{fact:carvedilol.hold.map}, or HRS-AKI develops. Any of these is a reason to consider liver transplantation. Sources: AASLD 2021; EASL 2018; Baveno VIII 4.6, 6.20.",
+   "ask": [
+    "A patient with ascites is admitted with confusion. What is the first test?",
+    "A diagnostic paracentesis, to exclude spontaneous bacterial peritonitis and other infection."
+   ]
+  },
+  {
+   "id": "frailty",
+   "cam": "fit",
+   "cite": "Baveno VIII 4.16, 4.17, 4.18",
+   "kicker": "Complications",
+   "title": "What else shortens survival in decompensated cirrhosis?",
+   "line": "Frailty, malnutrition and sarcopenia shorten survival in decompensated cirrhosis. Every patient gets a nutritional assessment, an individual plan and counseling on regular exercise.",
+   "notes": "Baveno VIII adds myosteatosis and asks that all four conditions be assessed with a standardized tool, and it makes the nutritional assessment "
+     + "structured. When a patient is frail or sarcopenic, targeted interventions are added to that counseling, because muscle mass and function can improve, "
+     + "and outcomes with them; whether they change the course of further decompensation is not yet known. The model has no muscle or diet, so the figure "
+     + "shows only the abdomen.",
+   "ask": [
+    "A patient with ascites has lost muscle mass and weight. What does Baveno VIII advise?",
+    "A standardized frailty and nutrition assessment, an individual nutrition plan and exercise counseling, with targeted interventions if the patient is frail or sarcopenic (4.16 to 4.18)."
+   ]
+  },
+  {
    "id": "summary",
    "visual": "table",
    "cols": [
@@ -1034,6 +1027,6 @@ const ASCITES_DATA: CopiedDeck = {
   }
  ]
 };
-// The "Where the pressure is" slides (owner, 8 Dec) stand after the fluid balance; they are written in ascites-where.ts.
+// The "Where the pressure is" slides (owner, 8 Dec) stand after the fluid balance, written in ascites-where.ts.
 ASCITES_DATA.slides.splice(ASCITES_DATA.slides.findIndex((x) => x.id === 'balance') + 1, 0, ...WHERE_SLIDES);
 export const ASCITES: CopiedDeck = expandFactsIn(ASCITES_DATA);

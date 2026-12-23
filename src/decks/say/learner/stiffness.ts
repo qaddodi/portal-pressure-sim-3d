@@ -72,6 +72,15 @@ export const STIFFNESS: Readonly<Record<string, LearnerFields>> = {
       + '¶ Baveno VIII shifts the aim from estimating the probability of CSPH to predicting decompensation as the direct endpoint. The main prognostic indicators '
       + 'are CSPH, liver function and the cause (LoE 2, new). Source: Baveno VIII 1.15, 1.16, 1.18, 1.19; Berzigotti 2013.',
   },
+  reliable: {
+    title: 'Reliability of an LSM',
+    line: 'The LSM is measured fasting, a value {fact:lsm.ge-10-kpa} is repeated or confirmed, and the most recent value is used. In alcohol-associated disease, a '
+      + 'confirmed change of {fact:lsmfall.ge-30-pct} is meaningful.',
+    notes: 'The fasting rule applies to the diagnosis of cACLD and of CSPH alike. Another validated test for advanced fibrosis can confirm cACLD in place of a repeat '
+      + 'LSM. '
+      + '¶ Changes in LSM carry prognostic information. The change is judged as a relative one, and it goes with a corresponding change in the risk of liver-related '
+      + 'events. Congestion and obesity are the other two sources of error.',
+  },
   path: {
     title: 'First-visit algorithm in a patient with MASH cirrhosis',
     line: 'Her LSM is {lsm} and her platelet count is {plt}. Neither Baveno VIII rule applies, so she needs ANTICIPATE, NICER or a spleen stiffness measurement. '
@@ -142,15 +151,6 @@ export const STIFFNESS: Readonly<Record<string, LearnerFields>> = {
       + 'sinusoids with blood, and the LSM rises. The wedged and free hepatic venous pressures (WHVP and FHVP) rise together, so the HVPG, which is the difference '
       + 'between them, is normal. When diuresis lowers the venous pressure, the congestion decreases and the LSM falls. '
       + '¶ Hepatic venous outflow obstruction, as in Budd–Chiari syndrome, has the same effect. Source: Rinaldi 2023.',
-  },
-  reliable: {
-    title: 'Reliability of an LSM',
-    line: 'The LSM is measured fasting, a value {fact:lsm.ge-10-kpa} is repeated or confirmed, and the most recent value is used. In alcohol-associated disease, a '
-      + 'confirmed change of {fact:lsmfall.ge-30-pct} is meaningful.',
-    notes: 'The fasting rule applies to the diagnosis of cACLD and of CSPH alike. Another validated test for advanced fibrosis can confirm cACLD in place of a repeat '
-      + 'LSM. '
-      + '¶ Changes in LSM carry prognostic information. The change is judged as a relative one, and it goes with a corresponding change in the risk of liver-related '
-      + 'events. Congestion and obesity, discussed above, are the other two sources of error.',
   },
   relation: {
     title: 'LSM, HVPG and platelet count',

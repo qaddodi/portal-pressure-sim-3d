@@ -38,11 +38,12 @@ test('no talk names a guideline other than Baveno VIII on screen (speaker notes 
   assert.deepEqual(bad, []);
 });
 
-test('the sources moved to the notes: the speaker notes still name AASLD, EASL and WSACS where the slides lean on them', () => {
+test('the sources moved to the notes: the speaker notes still name AASLD and EASL where the slides lean on them', () => {
   const notes: { at: string; text: string }[] = [];
   for (const { id, deck } of DECKS) walk(deck, id, [], notes);
   const all = notes.map((n) => n.text).join('\n');
-  for (const name of ['AASLD 2024', 'AASLD 2021', 'EASL 2025', 'WSACS']) assert.ok(all.includes(name), `${name} is named in a note`);
+  // (WSACS left with Kidney's pressure slide, 23 Dec)
+  for (const name of ['AASLD 2024', 'AASLD 2021', 'EASL 2025']) assert.ok(all.includes(name), `${name} is named in a note`);
   const of = (deck: string, slide: string) => notes.find((n) => n.at.startsWith(`${deck}.slides[`) && n.at.endsWith('.notes') && DECKS.find((d) => d.id === deck) && (DECKS.find((d) => d.id === deck)!.deck as { slides: { id: string; notes: string }[] }).slides.find((s) => s.id === slide)?.notes === n.text)?.text ?? '';
   assert.match(of('stiffness', 'path'), /rule of five/);
   assert.match(of('prehepatic', 'anticoag'), /EASL 2025/);

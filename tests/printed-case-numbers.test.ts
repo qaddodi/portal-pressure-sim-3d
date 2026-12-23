@@ -170,6 +170,7 @@ test('the albumin talk prints the case\'s own serum albumin on its tap slide too
   assert.ok(!(copiedOf('albumin')!.slides.find((s) => s.id === 'tap')!.params as { albumin?: number } | null | undefined)?.albumin, 'the tap slide types no albumin of its own');
 });
 
+const SAYS = /\b(short of|not by|less than|reaches|meets)\b[^.]*?[≥>](\d+)%/;
 test('words that say a fall is short of a threshold (or reaches it) are true of the model\'s own two readings, in every talk (owner, 15 Dec: MASLD 12.4 to 9.2 kPa is 26%, short of 30%)', () => {
   const bad: string[] = [];
   let n = 0;
@@ -179,7 +180,7 @@ test('words that say a fall is short of a threshold (or reaches it) are true of 
       const at = (a: string | undefined): Fp | null => (a ? fps[byId.get(a) ?? -1] ?? null : fps[i] ?? null);
       for (const [path, text] of [['line', s.line], ['notes', s.notes]] as const) {
         for (const sentence of (text ?? '').split(/(?<=[.?!])\s+/)) {
-          const says = /\b(short of|not by|less than|reaches|meets)\b[^.]*?[≥>](\d+)%/.exec(sentence);
+          const says = SAYS.exec(sentence);
           const reads = [...sentence.matchAll(/\{(\w+)(?:@([\w-]+))?\}/g)];
           if (!says || reads.length < 2 || reads[0]![1] !== reads[1]![1]) continue;
           const key = reads[0]![1]!, a = at(reads[0]![2])?.[key], b = at(reads[1]![2])?.[key];
@@ -191,8 +192,9 @@ test('words that say a fall is short of a threshold (or reaches it) are true of 
       }
     });
   }
-  assert.ok(n >= 2, `${n} such sentences judged`);
-  assert.deepEqual(bad, []);
+  // (the two MASLD sentences left with their slides, 23 Dec: the rule stands for the next one, and still knows the sentence it was written for)
+  assert.equal(SAYS.exec('The stiffness falls from {lsm@a} to {lsm}, short of the ≥30% fall.')?.[2], '30');
+  assert.deepEqual(bad, [], `${n} such sentences judged`);
 });
 
 test('a gradient beside its whole stations subtracts, in every talk, in the words, the readouts, a table and a figure (owner, 15 Dec, H3: WHVP 20, FHVP 8, HVPG 13 prints FHVP 7)', async () => {

@@ -38,7 +38,7 @@ test('every card key of every talk, slide and beat belongs to one talk; the slid
   const shared = [...bare].filter(([, t]) => t.size > 1);
   assert.ok(cards > 500, `cards walked: ${cards}`);
   // the cause, in numbers: before, this many card keys stood in more than one talk (the outline, the quick check and the kept instrument in every talk, and the slides that share an id)
-  assert.ok(shared.length > 30 && shared.some(([k]) => k === 'teach:eus-ladder'), `${shared.length} card keys were shared by several talks`);
+  assert.ok(shared.length > 30 && shared.some(([k]) => k === 'teach:forward'), `${shared.length} card keys were shared by several talks`);
 });
 
 test('the layer builds every key under its talk, and the frame\'s lock is the card\'s key, its width and its step', () => {
