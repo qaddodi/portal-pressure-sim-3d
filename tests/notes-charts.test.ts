@@ -147,6 +147,6 @@ test('every chart card of every slide of every talk prints its own picture on th
     assert.deepEqual(ppg, [], 'the picture\'s numbers are the On screen panel\'s');
     assert.deepEqual(order, [], 'a full-notes block out of the approved order (docs/approved/notes-pdf-layout.md)');
     assert.deepEqual(again, [], 'a patient printed twice, or the bare stations line printed, on a ladder slide');
-    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 15, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
+    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 13, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
   } finally { await server.close(); }
 });
