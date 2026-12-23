@@ -13,6 +13,9 @@ import { type Box, hits, within, grow, crosses, segsCross } from './geometry.ts'
 import { PILL_GAP, tagType, tagSize, type TagType, type Measure } from './cath.ts';
 import { calloutClaims } from './callout-claims.ts';
 import { lobuleLines, type CourseLine } from './lobule-lines.ts';
+import { toneOf } from './card-tone.ts';
+import { writeSize } from './room-size.ts';
+export { toneOf };
 import { PAIR_AIR, PAIR_AT, PAIR_RING_R, PAIR_SIN_AT, PAIR_STROKE, ringDisc } from './pair.ts';
 import { AIR_BLOCKER, LineGrid, onLine } from './solver.ts';
 import { makeTag, words, fade, place, size, show, painted, TagLead, type Tag } from './tag-dom.ts';
@@ -505,7 +508,7 @@ interface Rec extends Riding {
   card: Tag; spec: FigCard; a: number; box: CardOut | null; sig: string;
   /** the colour the card was last written in */
   look?: string;
-  root: HTMLElement; lead?: Lead; co?: Ring;
+  root: HTMLElement; lead?: Lead; co?: Ring; plain?: boolean;
 }
 interface SpanRec extends Riding { root: HTMLElement; segs: HTMLElement[]; tx: string[]; card: Tag; lead: TagLead; spec: FigSpan; a: number; box: CardOut | null }
 interface CalRec extends Riding {
@@ -560,7 +563,7 @@ export class FigureCards {
   placedOf(id: string): { ok: boolean; box: Box; leads: LeadSeg[] } | null {
     const r = this.recs.get(id), o = r?.draw ?? r?.box;
     if (!r || !o) return null;
-    const z = cardSize(r.spec, tagType(this.deps.vp()), this.deps.measure);
+    const z = cardSize(r.spec, tagType(this.vp()), this.deps.measure);
     const own: Box = { x0: o.x0, y0: o.y0, x1: o.x0 + z.w, y1: o.y0 + z.h };
     return { ok: o.ok, box: own, leads: r.spec.kind === 'step' || isLabelMark(r.spec) ? this.leadSegs(r.spec, o, z.w, z.h) : [] };
   }
@@ -569,7 +572,7 @@ export class FigureCards {
   shownOf(id: string): { a: number; at: Box | null; p: { x: number; y: number } | null } | null {
     const r = id.startsWith('cal:') ? this.cals.get(id.slice(4)) : this.recs.get(id);
     if (!r) return null;
-    const o = r.draw ?? r.box, z = 'spec' in r && 'kind' in r.spec ? cardSize(r.spec, tagType(this.deps.vp()), this.deps.measure) : this.textSize((r.spec as FigCaliper).text, tagType(this.deps.vp()));
+    const o = r.draw ?? r.box, z = 'spec' in r && 'kind' in r.spec ? cardSize(r.spec, tagType(this.vp()), this.deps.measure) : this.textSize((r.spec as FigCaliper).text, tagType(this.vp()));
     return { a: r.a, at: o ? { x0: o.x0, y0: o.y0, x1: o.x0 + z.w, y1: o.y0 + z.h } : null, p: this.anchors.get(id) ?? null };
   }
 
@@ -622,7 +625,7 @@ export class FigureCards {
   tick(): boolean {
     const d = this.deps, now = d.now(), dt = this.last < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.last);
     this.last = now; this.dt = dt; this.easing = false;
-    const vp = d.vp(), t = tagType(vp), view = d.view();
+    const vp = this.vp(), t = tagType(vp), view = d.view();
     // the cards of this slide: made once each, gone with the slide
     const want = new Set(this.cards.map((c) => c.id));
     for (const [id, r] of this.recs) if (!want.has(id) && r.a <= 0) { r.root.remove(); r.lead?.root.remove(); r.co?.root.remove(); this.recs.delete(id); }
@@ -816,6 +819,7 @@ export class FigureCards {
     // (each tag is drawn at its solved place carried by its point's drift; one carried under a card or out of the view fades out whole and comes back placed again: never seen cut)
     const roomView = view, roomBlk = blockers;
     for (const [id, r] of this.recs) {
+      this.sizeRing(r, vp);
       const clear = this.ride(r, anchors.get(id), roomView, roomBlk, cardSize(r.spec, t, d.measure));
       const live = want.has(id) && !!r.box?.ok && !r.next && clear && !hold && !lone(id) && anchors.has(id) && age >= (r.spec.at ?? 0) && !isPending(r.spec.value);
       const next = Math.min(1, Math.max(0, r.a + (live ? inn : -out)));
@@ -1051,6 +1055,13 @@ export class FigureCards {
     if (r.co) this.paintRing(r, box, a, sz);
   }
 
+  /** The screen the words are sized for: the lobule's callout takes the size of the lobule's names, while it is out of sight (`settle` has it leave and come back). */
+  private vp(): Vp { const v = this.deps.vp(); return lobuleLines.plain && this.hasRing() ? { ...v, plain: true } : v; }
+  private sizeRing(r: Rec, vp: Vp): void {
+    if (!r.co || r.a > 0 || !!r.plain === !!vp.plain) return;
+    r.plain = !!vp.plain;
+    writeSize(r.root, vp, r.plain);
+  }
   /** A slide's ring callout is on the figure: only then do the lobule's courses decide where its words stand. */
   private hasRing(): boolean { return this.cards.some((c) => c.kind === 'mark' && 'lobule' in c.anchor); }
 
@@ -1164,15 +1175,4 @@ const fadeKids = (c: Tag, a: number) => fade(c, a);
 function fadeRing(co: Ring, a: number): void {
   const o = String(Math.round(a * 1000) / 1000);
   if (co.ring.style.opacity !== o) { co.ring.style.opacity = o; co.line.style.opacity = o; }
-}
-
-/** A card tone: block is the danger red, treat the accent, note the quiet ink; any other token is a station colour.
- *  `css` is the colour (rings, leaders, glows); `ink` is the same colour as WORDS, its ink twin from the look table
- *  (4.5:1 on every card and the page: scripts/contrast-pairs.mjs walks every twin a tone can take). */
-export function toneOf(tone: string): { attr: string; css: string | null; ink: string | null } {
-  if (tone === 'block') return { attr: 'danger', css: null, ink: null };
-  if (tone === 'note') return { attr: 'note', css: null, ink: null };
-  if (tone === 'treat' || tone === 'accent') return { attr: 'custom', css: 'var(--accent)', ink: 'var(--accent-ink)' };
-  const css = tone.startsWith('--') ? `var(${tone})` : `var(--tr-${tone})`;
-  return { attr: 'custom', css, ink: `var(${tone.startsWith('--') ? tone : `--tr-${tone}`}-ink, ${css})` };
 }

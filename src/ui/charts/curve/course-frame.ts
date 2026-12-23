@@ -169,7 +169,7 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
     if (G.keyRow) {
       const ends = ser.tails.map((q: Any, j: number) => ({ j, x: tailPx[j]!.at(-1)![0]!, y: tailPx[j]!.at(-1)![1]!, v: q.pts.at(-1)[1] as number, c: q.c as string }));
       const top = Math.min(...ends.map((e: Any) => e.y as number));
-      for (const e of ends) say(e.x - r - 5, e.y + (e.y === top ? -0.7 : 1.35) * f, endText(e.v, ser.unit), lk('cv.dname', {}, e.c), { anchor: 'end' });
+      for (const e of ends) say(e.x - r - 5, e.y + (e.y === top || e.y + 1.5 * f > B ? -0.7 : 1.35) * f, endText(e.v, ser.unit), lk('cv.dname', {}, e.c), { anchor: 'end' });
     }
     const fmt = (v: number) => withUnit(v < 0.05 ? '0' : v.toFixed(1), ser.unit === 'L' ? 'liters' : ser.unit);
     label = `${co.words.label}: ${co.words.before ? `${co.words.before.toLowerCase()}, ` : ''}${fmt(ser.before)}; after the ${co.words.event.toLowerCase()} ${fmt(ser.head[0][1])}, `
@@ -178,6 +178,7 @@ export function courseFrame(spec: CourseSpec, c: ChartCtx): { frame: Frame; G: A
   // the bands and the grade words span the whole card; everything on the plot stands gutter px to the right of where the layout put it (the caption row stays at the left)
   if (gutter) for (const sh of shapes as Any[]) {
     if (sh.k === 'text' && sh.y < py) continue;
+    if (sh.k === 'line' && sh.y1 === sh.y2 && sh.y1 < py) continue;   // (the key row's strokes stay with their names)
     if (sh.k === 'rect' && sh.x === 0) { sh.x = 0; sh.w = w; continue; }
     if (sh.k === 'clip') { sh.w = w; continue; }
     for (const k of ['x', 'x1', 'x2', 'cx']) if (k in sh) sh[k] += gutter;

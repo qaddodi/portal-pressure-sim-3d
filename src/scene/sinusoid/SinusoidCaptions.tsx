@@ -23,7 +23,7 @@ import { cel } from '../api.ts';
 import { DIM_ALPHA, labelOpacity } from '../labels/alpha.ts';
 import { paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
 import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
-import { lookVars, typeVars } from '../labels/type.ts';
+import { lookVars, roomK, typeVars } from '../labels/type.ts';
 import type { Viewport } from '../../shared/layout/device.ts';
 import { sinusoidWorld } from '../lobule/frames.ts';
 import { SINUSOID_L } from '../lobule/shots.ts';
@@ -141,16 +141,15 @@ function sinusoidAdapter(core: CaptionCore) {
       }
       return e;
     };
-    // A caption's size as the page sets it (the stylesheet's type, read once when its words change). 12-prong review P10-10, 3 Dec: the size was read from the live caption right after its
-    // words were
-    // written, one caption at a time inside the tags phase, so every caption forced a layout of its own. Now each size is kept by what the caption says (its words, its arrow, one line or two)
-    // until the
-    // type changes, and the ones a solve has not seen are written into measuring copies all at once and read all at once: one layout for the lot (`solveNow`), none when every size is known.
+    // A caption's size as the page sets it, kept by what the caption says until the type changes. The sizes a solve has not seen are written into
+    // measuring copies all at once and read all at once (P10-10): one layout for the lot, none when every size is known.
+    // (`scale`: a lecture-room screen's larger words, roomK; each caption and ruler wears its own, so a name being left keeps the size it had)
+    let scale = 1, small = '';
     const wanted = new Map<string, { key: NameKey; name: string; value: string; note: string | null; inline: boolean }>();
     const sizeKey = (key: NameKey, name: string, value: string, note: string | null, inline: boolean): string => {
       const co = calloutOf(key), arrow = key === 'in' || key === 'out' ? endArrow(key) : '';
       const tree = regionTree(name, value, note ? SV_NOTE[key] ?? null : null, co ? { fill: co.mark.fill, edge: co.mark.edge, px: MARK_PX } : null);
-      return `${key}\u0001${treeKey(tree)}${arrow}\u0001${inline ? 1 : 0}`;
+      return `${scale}${key}\u0001${treeKey(tree)}${arrow}\u0001${inline ? 1 : 0}`;
     };
     /** the size of a caption, known or asked for (an unknown one is measured with the rest after the solve, and the solve runs again) */
     const size = (key: NameKey, name: string, value: string, note: string | null, inline = false): readonly [number, number] => {
@@ -174,6 +173,7 @@ function sinusoidAdapter(core: CaptionCore) {
       asks.forEach(([, a], i) => {
         const e = rulers[i]!;
         e.root.className = regionClass(a.key);
+        e.root.style.setProperty('--label-scale', String(scale));
         fill(e, a.name, a.value, a.key, a.note ? a.key : null);
         e.root.toggleAttribute('data-inline', a.inline);   // (names.css: the name and its readings on one line; measured so)
       });
@@ -181,7 +181,7 @@ function sinusoidAdapter(core: CaptionCore) {
     };
 
     const solveNow = () => {
-      const { vp } = useUi.getState();
+      const { vp, pos, deck } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const m = readModel(cel.lobule.inkContext()?.model) ?? null;
       const st = useSinusoidNames.getState();
@@ -191,8 +191,17 @@ function sinusoidAdapter(core: CaptionCore) {
         model: m ? capOf(m) : null, pUnit: pUnit(), lens: lensNow(), ref: refNow(), explain: st.explain, lit: st.lit,
       });
       // (a solve that met a size it did not know is solved again once they are all read: the layout is the one the true sizes give, as before)
-      let built = solve();
-      for (let n = 0; wanted.size && n < 4; n++) { measureWanted(); built = solve(); }
+      const solveAt = (k: number) => {
+        scale = k;
+        let got = solve();
+        for (let n = 0; wanted.size && n < 4; n++) { measureWanted(); got = solve(); }
+        return got;
+      };
+      // (the larger words, unless a name or a reading is left out for them: then the laptop's for as long as the slide stands, labels/room-size.ts)
+      const k = roomK(vp), at = `${deck?.id}/${pos.stop}|${vp.w}x${vp.h}`, says = (l: readonly NamePlacement[]) => l.reduce((n, p) => n + 1 + (p.value ? 1 : 0), 0);
+      let built = solveAt(1);
+      if (k > 1 && small !== at) { const large = solveAt(k); if (says(large) >= says(built)) built = large; else { small = at; scale = 1; } }
+      const written = String(scale);
       const next = level === 'none' ? [] : built;
       // (the layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
       const spots = new Map<string, Spot>();
@@ -205,6 +214,7 @@ function sinusoidAdapter(core: CaptionCore) {
         setSinusoidPlaced(placed);
         for (const p of placed) {
           const e = els.get(p.key) ?? make(p.key);
+          e.root.style.setProperty('--label-scale', written);
           fill(e, p.name, p.value, p.key, st.explain);
           e.root.toggleAttribute('data-inline', !!p.inline);
         }

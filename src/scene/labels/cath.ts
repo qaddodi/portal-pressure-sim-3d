@@ -8,7 +8,7 @@
 // join them to a screen of the 3D figure: how big a tag is (worked out from the text's width, so node can judge it), where the stack's rows stand, and the leaders'
 // paths. Pure: no DOM, no three.js.
 import { easeMove, easeArrive } from '../../clock/tween.ts';
-import { LS, fontPx, rolePx, type Vp } from './type.ts';
+import { LS, fontPx, gapPx, rolePx, type Vp } from './type.ts';
 import { DEVICE_TOKENS } from '../procedures/kit/device-tokens.ts';
 import type { Box } from './geometry.ts';
 import { PILL_GAP, placePillsInto, pillsClear } from './cath-kit/cath-pill.js';
@@ -36,8 +36,8 @@ export const TAG_AIR = 2;
 /** A reading's type at this screen: the station labels' own roles (a name, a number, a unit), so "FHVP 8.1 mmHg" reads as "Varices 17.7" does. */
 export interface TagType { name: number; num: number; unit: number; /** the portal blood's split headline only */ big: number; gapVal: number; gapUnit: number; air: number; line: number }
 export function tagType(vp: Vp): TagType {
-  const k = LS.LABEL_K, name = fontPx(LS.NAME.size, vp), num = fontPx(LS.VALUE.size, vp), unit = fontPx(LS.UNIT.size, vp);
-  return { name, num, unit, big: rolePx('big', vp), gapVal: LS.NAME_TO_VALUE * k, gapUnit: LS.UNIT.gap * k, air: TAG_AIR, line: Math.max(name, num, unit) * LS.LINE_H };
+  const name = fontPx(LS.NAME.size, vp), num = fontPx(LS.VALUE.size, vp), unit = fontPx(LS.UNIT.size, vp);
+  return { name, num, unit, big: rolePx('big', vp), gapVal: gapPx(LS.NAME_TO_VALUE, vp), gapUnit: gapPx(LS.UNIT.gap, vp), air: TAG_AIR, line: Math.max(name, num, unit) * LS.LINE_H };
 }
 
 /** The custom properties a layer carries so the stylesheet holds no number of its own for these tags (the leader's and the bracket's strokes; the tags' own type is the station labels': typeVars). */

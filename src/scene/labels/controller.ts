@@ -15,10 +15,12 @@ import { COMPACT_W, ZOOM_IN, ZOOM_OUT, extraRoom, freeSet, keepExtras, type Labe
 import { NO_EXTRAS, reservedDelta, reservedNumber, type Extras } from './readings.ts';
 import { LabelFader, smootherstep, lookKey, type Want } from './fade.ts';
 import { type Box, leaderGeom } from './geometry.ts';
-import { type Form, type Item, type SolveInput, type Solved, STAY, boxOf, solveSteps } from './solver.ts';
-import { mixedUnits, bareItems, unitItems, unitCounts, keyUnit, namesQuantity } from './unit-rule.ts';
-import { vesselBands, vesselLinesSteps } from './vessel-lines.ts';
+import { type Form, type Item, type SolveInput, STAY, boxOf } from './solver.ts';
+import { solveUnits, withForms, keyUnit, namesQuantity } from './unit-rule.ts';
+import { FigureSize, readingsLost } from './room-size.ts';
+import { vesselBands, vesselHalfWidthPx, vesselLinesSteps } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, type Station } from './stations.ts';
+import { isStream, streamStations, type Stream } from './streams.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, organPaperAt, type Silhouettes, type To2Screen } from './organ-screen.ts';
 import { x3, y3 } from '../figure-frame.ts';
@@ -92,6 +94,8 @@ export interface LabelDeps {
   figureH?(): number;
   /** Whether a vessel (a network id) is drawn now (a collateral only once it is open; a shunt only while a procedure has put it in). Present: every drawn vessel's course is a line the names keep off; absent: the named vessels' only. */
   drawn?(v: { id: string; kind: string; feeder?: unknown }): boolean;
+  /** The streams the First pass lens draws in a vessel now (streams.ts streamsOf). Absent: no stream names. */
+  streams?(edge: string): readonly Stream[];
   /** What a station says beside its name (readings.ts: the unit, the change badge, the lens's own reading, an alert). Absent: the name and the pressure only. `P` is the station's pressure now. */
   extras?(node: string, P: number | null, flags: { selected: boolean; lit: boolean; presenting: boolean }): Extras;
   /** The camera's zoom over the shot's own framing (1 as framed; > 1.3 counts as zoomed in). Absent: 1. */
@@ -147,6 +151,8 @@ export interface LabelState {
   key: string | null;
   /** A talk is on: the figure names exactly what the slide names (`named` and `shown`, and the one picked), nothing else; free play names its own set (free-set.ts). */
   presenting: boolean;
+  /** The figure wears the First pass lens on a slide: its blood is named on it (streams.ts). */
+  streams?: boolean;
 }
 
 /** What a leader crossing a vessel costs the solver, per line (solver `leaderLineCost`; the Circuit's captions pass theirs): a name's leader over the figure's vessels points at nothing useful. */
@@ -185,7 +191,7 @@ export interface Draw {
   /** The unit after the reading, the change badge ("+7.9") and its direction, an alert ("no flow"), and words standing in for the number ("microcirculation"): readings.ts. */
   unit: string; delta: string; up: boolean; alert: string; note: string;
   /** A stent point's number colour (the velocity lens's, toward the text) and whether the Doppler samples it (named in bold); the stent's own label (a few lines: its `word` is encodeGeo's). */
-  tint?: string; gate?: boolean; geo?: boolean;
+  tint?: string; gate?: boolean; geo?: boolean; /** written at the laptop's size on a lecture-room screen */ plain?: boolean;
   /** The label is its name alone, with no reading (an organ, the hepatic artery, a stent's own label, every name while the numbers are off): its name is the lead and wears the full ink. */
   bare?: boolean;
   /** This picture's share of the label's opacity (1 standing still; while the label crosses to a new spot or new words, the new picture's smootherstep share and the old picture's rest). */
@@ -231,7 +237,8 @@ interface Meta {
 interface Motion { moved: boolean; following: boolean; drifting: boolean; byHand: boolean }
 /** Whether the labels hold, rest or are behind the loading cover (LabelController.pace). */
 interface Pace { covered: boolean; hold: boolean; resting: boolean }
-interface Snap { word: string; unit: string; delta: boolean; alert: string; note: string; rev: boolean; bare: boolean; /** the colour the slide gave the label, whether it wore a velocity tint (its colour is live, never snapped) and the Doppler gate: part of the fader's key, so a new look crosses over like new words (polish B) */ tone: string | null; tinted: boolean; gate: boolean }
+/** A label as it was placed. Its look (the slide's tone, whether it wears a velocity tint, the Doppler gate, `plain`: at the laptop's size) is in the fader's key: a new one crosses over. */
+interface Snap { word: string; unit: string; delta: boolean; alert: string; note: string; rev: boolean; bare: boolean; tone: string | null; tinted: boolean; gate: boolean; plain: boolean }
 export const GHOST = '~old';
 /** The words after a station's name as the layout reserves them: the widest number the lens ever sets, the unit, the badge (at its widest), the alert, or a note in place of the number. */
 function sayOf(ex: Extras): Say {
@@ -318,7 +325,9 @@ export class LabelController {
   private readonly deps: LabelDeps;
   constructor(deps: LabelDeps) { this.deps = deps; }
 
-  setState(s: LabelState): void { this.state = s; this.dirty = true; }
+  private readonly sized = new FigureSize();   // (the names' one size on a lecture-room screen)
+  private vp(): Viewport & { plain?: boolean } { return this.sized.of(this.deps.vp()); }
+  setState(s: LabelState): void { this.state = s; this.dirty = true; if (this.sized.to(s.named, s.shown, s.key)) this.formCache.clear(); }
   markDirty(): void { this.dirty = true; }
   /** The key's size as drawn (its element reports it). Its form is the screen's (key-dock.ts keyFormOf), never the place's, so this never feeds back into where it stands. */
   setKeySize(w: number, h: number): void {
@@ -395,6 +404,12 @@ export class LabelController {
         list.push(m);
       }
     }
+    // a First pass slide names the blood in its vessels, where the slide does not name the vessel itself
+    if (st.presenting && st.streams && d.streams) {
+      const has = (id: string) => st.named.has(id) || st.shown.has(id);
+      const drawn = (edge: string) => { const v = NETWORK_BY_ID.get(edge); return !!v && (d.drawn?.(v) ?? true); };
+      for (const s of streamStations(has, drawn, (e) => d.streams!(e))) list.push(this.metaOf(s));
+    }
     // a TIPS or DIPS stent that is drawn and settled has its own label, and where a slide reads it at its three Doppler points, three more
     const sv = d.stents?.() ?? null;
     if (sv) {
@@ -431,7 +446,7 @@ export class LabelController {
 
   /** A stent's label (geomItem / velItem). Its stent: one label, a line each for the diameter, the waist and the end stenosis, shortened by whole lines. A point: its name and velocity, one form. */
   private stentMeta(s: Station, v: StentView, all: boolean): Meta | null {
-    const { sid, pt } = s.stent!, d = this.deps, vp = d.vp(), padX = LS.PAD.x, padY = LS.PAD.y;
+    const { sid, pt } = s.stent!, d = this.deps, vp = this.vp(), padX = LS.PAD.x, padY = LS.PAD.y;
     if (pt === 'geo') {
       const sets = geoSets(geoLines(sid, v.facts(sid as StentId)));
       const words = sets.map((ls) => encodeGeo(ls));
@@ -474,7 +489,7 @@ export class LabelController {
     const key = s.id + (reversed ? '|r' : '') + '|' + vkey + '|' + s.name;
     const c = this.formCache.get(key);
     if (c) return c;
-    const d = this.deps, vp = d.vp(), forms: Form[] = [];
+    const d = this.deps, vp = this.vp(), forms: Form[] = [];
     const form = (text: string, runs: ReturnType<typeof stationRuns>, organ = false): Form => { const b = boxSize(runs, vp, d.measure, organ); return { text, w: Math.ceil(b.w * 100) / 100, h: Math.ceil(b.h * 100) / 100 }; };
     if (s.kind === 'organ') forms.push(form(s.name.toUpperCase(), [organRun(s.name)], true));
     else {
@@ -738,7 +753,7 @@ export class LabelController {
       if (ra > 0) this.taken.push(box);
       if (ra > 0 && ra < 1) roomBusy = true;
       if (ra <= 0) continue;   // (invisible: nothing to draw, the layer hides it)
-      const dim = this.state.named.size > 0 && !this.isNamed(m) ? s.dim : 0;
+      const dim = this.state.named.size > 0 && !this.isNamed(m) && !isStream(id) ? s.dim : 0;
       const organ = m.station.kind === 'organ';
       const pad = organ ? { x: LS.ORGAN.padX, y: LS.ORGAN.padY } : { x: LS.PAD.x, y: LS.PAD.y };
       const leader = s.p.leader && !organ ? leaderGeom(ax, ay, { x0: box.x0 + pad.x, y0: box.y0 + pad.y, x1: box.x1 - pad.x, y1: box.y1 - pad.y }) : null;
@@ -779,8 +794,8 @@ export class LabelController {
   }
 
   /** What a label says beside its name, drawn: the words it had when it was placed (its box is that wide), the number and the badge's text from now. A form that has let the unit, badge and alert go says none of them. */
-  private live(m: Meta, snap: Snap | undefined): Pick<Draw, 'unit' | 'delta' | 'deltaWhole' | 'up' | 'alert' | 'note' | 'tint' | 'gate' | 'geo'> {
-    const sx = { tint: !snap || snap.tinted ? m.ex.tint ?? '' : '', gate: snap ? snap.gate : !!m.ex.gate, geo: m.station.stent?.pt === 'geo' };
+  private live(m: Meta, snap: Snap | undefined): Pick<Draw, 'unit' | 'delta' | 'deltaWhole' | 'up' | 'alert' | 'note' | 'tint' | 'gate' | 'geo' | 'plain'> {
+    const sx = { tint: !snap || snap.tinted ? m.ex.tint ?? '' : '', gate: snap ? snap.gate : !!m.ex.gate, geo: m.station.stent?.pt === 'geo', plain: !!snap?.plain };
     if (snap?.bare) return { unit: '', delta: '', up: false, alert: '', note: '', ...sx };
     // (a stent point with no flow says "No flow" and no unit)
     const unit = m.stent && !m.ex.unit ? '' : snap ? snap.unit : m.say.unit ?? '', alert = snap ? snap.alert : m.say.alert ?? '', note = snap ? snap.note : m.say.note ?? '';
@@ -804,7 +819,7 @@ export class LabelController {
       if (!m || !was) continue;
       const now = this.lookOf(m);
       if (now.tone !== was.tone || now.tinted !== was.tinted || now.gate !== was.gate) w.snap = { ...was, ...now };
-      const ws = w.snap as Snap; w.look = lookKey(ws.tone, ws.tinted, ws.gate);
+      const ws = w.snap as Snap; w.look = lookKey(ws.tone, ws.tinted, ws.gate, ws.plain);
     }
   }
 
@@ -854,7 +869,7 @@ export class LabelController {
       if (m.station.slides) {
         for (let i = 0; i < PATH_SAMPLES; i++) { const q = m.station.at(i / (PATH_SAMPLES - 1), this.tmp); const r = d.project(q, { x: 0, y: 0 }); path.push([r.x, r.y]); }
         for (let i = 1; i < path.length; i++) lines.push([path[i - 1][0], path[i - 1][1], path[i][0], path[i][1]]);
-        vw = vesselHalfWidthPx(m.station, d, this.tmp, this.tmp2);
+        vw = vesselHalfWidthPx(m.station, d.project, this.tmp, this.tmp2);
       }
       this.halfWidths.set(m.id, vw);
       const picked = this.state.picked && m.station.vessel === this.state.picked;
@@ -889,21 +904,16 @@ export class LabelController {
     const leads = (this.deps.leads?.() ?? []).map((l) => [l[0], l[1], l[2], l[3]] as [number, number, number, number]);
     const input: SolveInput = { items, view, blockers, lines, stay, leaderLineCost: LEADER_LINE_COST, leads, ...(encircled.length ? { encircled } : {}), ...(why ? { why } : {}) };
     yield;
-    let res: Solved = yield* solveSteps(input);
-    this.solvedFrom = input;
-    // one unit rule for the figure (unit-rule.ts): its reading labels all say the unit or none does. Where a label of the key's unit stands bare the key says it; where the key says none, the labels
-    // are tried again all with the unit (when nothing is lost for it), and only then all bare.
-    {
-      const full = new Map(metas.map((m) => [m.id, m.forms] as const));
-      let at: readonly Item[] = items;
-      // (where the key says no unit, a figure with any bare reading label is tried again with the unit on every one of them, when nothing is lost for it)
-      if (keyUnit(this.state.key) == null && unitCounts(at, res.placed).bare > 0) {
-        const withUnit: SolveInput = { ...input, items: unitItems(items, full) }, tried: Solved = yield* solveSteps(withUnit);
-        if (tried.placed.length >= res.placed.length && unitCounts(withUnit.items, tried.placed).bare === 0) { this.solvedFrom = withUnit; res = tried; at = withUnit.items; }
-      }
-      // (else all bare: where the key says the unit that is the rule, and where it says none it is the last resort)
-      if (mixedUnits(at, res.placed)) { const again: SolveInput = { ...input, items: bareItems(items, full) }; res = yield* solveSteps(again); this.solvedFrom = again; }
+    const unit = keyUnit(this.state.key), slide = this.sized.slide, says = new Map(metas.map((m) => [m.id, m] as const));
+    let got = yield* solveUnits(input, new Map(metas.map((m) => [m.id, m.forms] as const)), unit);
+    // (a lecture-room screen: a number lost to the larger words is asked for again at the laptop's size; room-size.ts)
+    const lost = readingsLost(got, says);
+    if (this.sized.worth(lost, d.vp())) {
+      this.sized.plain(true); this.formCache.clear();
+      const small = new Map(this.active().map((m) => [m.id, m.forms] as const)), again = yield* solveUnits(withForms(input, small), small, unit);
+      if (this.sized.slide === slide && readingsLost(again, says) < lost) got = again; else { this.sized.plain(false, lost); this.formCache.clear(); }
     }
+    const res = got.res; this.solvedFrom = got.input;
     if (why) for (const p of res.placed) if (p.leader) console.info('[anatomy-labels]', p.id, 'form', p.form, 'dx,dy', Math.round(p.dx), Math.round(p.dy), 'near spots lost to', JSON.stringify(why.get(p.id) ?? {}));
     this.dropped = res.dropped; this.hiddenIds = res.hidden;
     const wants = new Map<string, Want>();
@@ -913,10 +923,11 @@ export class LabelController {
     const solved = new Map(this.solvedFrom?.items.map((it) => [it.id, it.forms] as const));
     for (const p of res.placed) {
       const m = this.metas.get(p.id);
-      const dim = !!m && named.size > 0 && !this.isNamed(m);
+      const dim = !!m && named.size > 0 && !this.isNamed(m) && !isStream(p.id);
       const f = (solved.get(p.id) ?? m?.forms)?.[p.form];
-      const snap: Snap | undefined = m ? { word: f?.text ?? '', unit: m.say.unit ?? '', delta: !!m.say.delta, alert: m.say.alert ?? '', note: m.say.note ?? '', rev: !!m.rev, bare: !!f?.bare, ...this.lookOf(m) } : undefined;
-      wants.set(p.id, { p, dim, key: m ? `${p.form}|${m.vkey}|${m.rev ? 1 : 0}` : '', look: m ? lookKey(snap!.tone, snap!.tinted, snap!.gate) : '', snap });
+      const say = m?.say ?? {}, plain = !!this.vp().plain, word = f?.text ?? '';
+      const snap: Snap | undefined = m && { word, unit: say.unit ?? '', delta: !!say.delta, alert: say.alert ?? '', note: say.note ?? '', rev: !!m.rev, bare: !!f?.bare, plain, ...this.lookOf(m) };
+      wants.set(p.id, { p, dim, key: m ? `${p.form}|${m.vkey}|${m.rev ? 1 : 0}` : '', look: m ? lookKey(snap!.tone, snap!.tinted, snap!.gate, snap!.plain) : '', snap });
     }
     this.wants = wants;
     if (keyBox) this.wants.set('key', { p: { id: 'key', form: 0, dx: keyBox.x0, dy: keyBox.y0, w: keyBox.x1 - keyBox.x0, h: keyBox.y1 - keyBox.y0, leader: false, au: 0.5 }, dim: false });
@@ -946,17 +957,6 @@ export class LabelController {
   /** The cards themselves (no pointer's run). */
   cathCards(): Box[] { return this.show.cards; }
 }
-
-/** The vessel's half width on the canvas at its middle: its drawn radius times the pixels one scene unit covers there. */
-function vesselHalfWidthPx(s: Station, d: LabelDeps, a: Vector3, b: Vector3): number {
-  if (!s.vessel) return 3;
-  s.at(s.u0, a); b.copy(a); b.x += 0.1;
-  const p = d.project(a, { x: 0, y: 0 }), q = d.project(b, { x: 0, y: 0 });
-  const perUnit = Math.hypot(q.x - p.x, q.y - p.y) / 0.1;
-  return Math.max(2, (VESSEL_RADIUS.get(s.vessel) ?? 0.06) * perUnit);
-}
-import { MAPPED } from '../vessels/network.ts';
-const VESSEL_RADIUS = new Map(MAPPED.map((v) => [v.id, v.radius]));
 
 export { calloutsFor };
 export type { CalloutKind };
