@@ -55,7 +55,7 @@ const SPLEEN_DATA: CopiedDeck = {
       days: 540,
       cam: "splenic",
       lens: "flow",
-      labels: ["SV", "CONF"],
+      labels: ["SV"],
       terms: ["spleen", "sv", "pv"],
       data: "tiles",
       tiles: ["pv", "spleen", "plt", "hvpg"],
@@ -396,11 +396,11 @@ const SPLEEN_DATA: CopiedDeck = {
       delta: "procedure",
       kicker: "Embolization",
       site: "sin",
-      title: "What does partial splenic embolization do to portal pressure?",
+      title: "Does partial splenic embolization lower portal pressure?",
       vignette: "Nine months after ablation the tumor recurs at several sites. Her platelet count is {plt}, and systemic treatment is held for this reason. "
         + "Partial splenic embolization infarcts 60% of the spleen.",
       line: "Splenic inflow falls at once, and the HVPG falls with it. In 68 patients the mean fall was 22%.",
-      caveat: "Her HVPG falls only from {hvpg@procedure} to {hvpg}: the model does not lower hepatic resistance.",
+      caveat: "Her HVPG falls far less than this: the model does not lower hepatic resistance.",
       notes: "A catheter is passed into the splenic artery and particles are injected until part of the spleen has lost its blood supply and infarcts. The rest "
         + "continues to filter blood, which preserves some protection against infection. In 18 patients the wedged hepatic venous pressure fell by 10% and the "
         + "HVPG by 17%. Reports of portal flow conflict: four-dimensional flow MRI after 16 procedures showed a fall in median portal flow from 751 to "
@@ -486,7 +486,7 @@ const SPLEEN_DATA: CopiedDeck = {
       days: 7,
       cam: "splenic",
       lens: "flow",
-      labels: ["SV", "CONF"],
+      labels: ["SV"],
       terms: ["sv", "pv"],
       tool: {
         kind: "study", authors: "Kawanaka", year: 2014, journal: "Br J Surg", pmid: "25200126",
@@ -508,7 +508,7 @@ const SPLEEN_DATA: CopiedDeck = {
       site: "sin",
       title: "What would splenectomy have done instead?",
       line: "It removes all splenic inflow and raises platelets more than embolization. In small series the HVPG fell by about one quarter.",
-      caveat: "Her HVPG is {hvpg}, a smaller fall: the model removes splenic inflow only, not hepatic resistance.",
+      caveat: "Her HVPG falls less than this: the model removes splenic inflow only, not hepatic resistance.",
       notes: "The plasma concentration of endothelin-1, a vasoconstrictor, fell after splenectomy, which may explain the lower resistance. The effect varies: in "
         + "57 patients measured again after splenectomy with devascularization of the stomach and esophagus, the mean fall was 3.6 mmHg with a standard "
         + "deviation of 8.1 mmHg, and the HVPG did not fall in 19 of them. In one randomized trial of 40 patients, portal vein thrombosis occurred in one "
@@ -600,6 +600,7 @@ const SPLEEN_DATA: CopiedDeck = {
         { label: "In place", short: "In place", own: true },
         { label: "Removed", short: "Removed", params: { splenicRx: 2 } },
       ],
+      tool: { kind: "flows" },
       data: "tiles",
       tiles: ["gv", "spleen", "pv"],
       key: ["gv"],
@@ -640,7 +641,7 @@ const SPLEEN_DATA: CopiedDeck = {
       key: ["pvFlow"],
       kicker: "The splenic artery",
       site: "sin",
-      title: "Why is the splenic artery embolized after some liver transplants?",
+      title: "Why embolize the splenic artery after some transplants?",
       line: "A small graft must accept the whole portal inflow of the recipient's enlarged spleen. Excess portal flow injures it and constricts the hepatic "
         + "artery, and a lower splenic inflow relieves both.",
       caveat: "Shown in her own cirrhotic liver: the model has no graft.",
@@ -663,7 +664,7 @@ const SPLEEN_DATA: CopiedDeck = {
       preset: "pvt-chronic",
       cam: "splenic",
       terms: ["spleen", "pv"],
-      labels: ["SV", "CONF"],
+      labels: ["SV"],
       tool: {
         kind: "criteria",
         title: "Splenic artery aneurysm: when to treat",
