@@ -1,6 +1,6 @@
 // ?audit progress: how many steps the walk will take (counted up front from what the walk will do, so a bar can show "step N of TOTAL · X%") and the pace so far (an ETA). Pure: a Node test reads it.
 /** What the walk's plan() will yield, counted without running it. A full run presses through a stop's beats too, and how many a stop has is known only by pressing, so the total is "about": it grows when the run turns out longer. */
-export function estimateSteps(depth: 'quick' | 'full', a: { sheets: number; presets: number; decks: number[]; sequence?: boolean }): number {
+export function estimateSteps(depth: 'quick' | 'full', a: { sheets: number; presets: number; decks: number[]; sequence?: boolean; /** the talks alone (`talks=`) */ only?: boolean }): number {
   const views = 4, close = 1, patients = 5 + (depth === 'full' ? Math.max(0, a.presets - 2) : 0), restore = 1;
   const sheets = depth === 'quick' ? Math.min(2, a.sheets) : a.sheets;
   let talks = 0;
@@ -9,6 +9,7 @@ export function estimateSteps(depth: 'quick' | 'full', a: { sheets: number; pres
     talks += 1 + jumps + 1;   // the outline (opening the talk), every jump, leaving
     if (a.sequence) talks += 1 + Math.round(stops * 2.6);   // the sequential pass: the start, a Next per stop and beat (about 1.6 a stop) and a Back and Next at each edge
   }
+  if (a.only) return talks + restore;
   return views + sheets + close + patients + talks + restore;
 }
 export interface Pace { pct: number; text: string; total: number }

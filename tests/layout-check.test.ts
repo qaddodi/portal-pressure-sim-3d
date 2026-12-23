@@ -2,7 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseArgs, layoutFindings, addressOf, screenOf, NOT_LAYOUT } from '../scripts/layout-check.mjs';
+import { parseArgs, layoutFindings, addressOf, screenOf, shareTalks, NOT_LAYOUT } from '../scripts/layout-check.mjs';
+import { reachOf } from '../scripts/changed-talks.mjs';
+import { nextMove, parseArgs as huntArgs, seeded } from '../scripts/tap-hunt.mjs';
+import { judgeStep, SLIDE_UNSEEN } from '../src/ui/debug/audit/run.ts';
+import { talksAsked } from '../src/ui/debug/audit/app.ts';
+import { SOURCE_IDS } from '../src/decks/source.ts';
+import { slideCountOf } from '../src/decks/slide-count.ts';
 
 test('the command line: default sizes, depth and speed; a bad size is refused', () => {
   const o = parseArgs([]);
@@ -50,4 +56,51 @@ test('the layout stage draws nothing: no renderer, canvas or programs in its bri
   const body = src.slice(a, b);
   assert.ok(a > 0 && b > a);
   assert.doesNotMatch(body, /useThree|<Canvas|warmPrograms|\.render\(|setRenderer/);
+});
+
+test('a slide read with no card up is a layout finding, never a pass; a page with no talk open owes no card', () => {
+  const step = { group: 'Talks', id: 'x:go:3', label: 'stop 4', run: () => undefined };
+  const reads = (slideUp: boolean, cards: { id: string; title: string; box: [number, number, number, number]; kids: []; charts: [] }[]) =>
+    ({ samples: [], gaps: [], work: { p95: 0, max: 0 }, layout: { vw: 402, vh: 874, cards, bars: [], labels: [] }, slideUp, problems: [], console: [], hidden: false });
+  const unseen = (r: ReturnType<typeof reads>) => layoutFindings({ rows: [judgeStep(step, step.label, r, 100, true)] }).filter((f: { kind: string }) => f.kind === SLIDE_UNSEEN).length;
+  assert.equal(unseen(reads(true, [])), 1);
+  assert.equal(unseen(reads(true, [{ id: 'words', title: '', box: [10, 500, 390, 800], kids: [], charts: [] }])), 0);
+  assert.equal(unseen(reads(false, [])), 0);
+});
+
+test('named talks, a share of them and a published copy: the address, the shares and what is refused', () => {
+  const o = parseArgs(['--talks', 'varices,ascites', '--url', 'https://x/preview/']);
+  assert.deepEqual([o.talks, o.depth, o.url], [['varices', 'ascites'], 'full', 'https://x/preview']);
+  assert.match(addressOf('http://x', o), /&talks=varices,ascites$/);
+  assert.deepEqual([parseArgs(['--changed', '--json']).changed, parseArgs(['--changed', 'main']).changed, parseArgs([]).changed], ['', 'main', null]);
+  assert.throws(() => parseArgs(['--share', '9/8']), /1\/8 to 8\/8/);
+  assert.throws(() => parseArgs(['--talks', '']), /talk ids/);
+  const talks: [string, number][] = SOURCE_IDS.map((id) => [id, slideCountOf(id)]), shares = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => shareTalks(talks, { i, n: 8 }));
+  assert.deepEqual(shares.flat().sort(), [...SOURCE_IDS].sort(), 'every talk is on exactly one machine');
+  const slides = shares.map((s) => s.reduce((n: number, id: string) => n + slideCountOf(id), 0));
+  assert.ok(Math.max(...slides) - Math.min(...slides) <= Math.max(...talks.map((t) => t[1])), `about as many slides each: ${slides}`);
+  assert.deepEqual(talksAsked('ascites', ['varices', 'ascites']), ['ascites']);
+  assert.equal(talksAsked(null, ['varices']), null);
+  assert.throws(() => talksAsked('asites', ['varices', 'ascites']), /no talk called asites/, 'a misspelt talk stops the run: a walk of nothing is not a pass');
+});
+
+test('which talks a change reaches: the page reaches all, a deck its own, notes and tests none', () => {
+  assert.equal(reachOf(['src/ui/styles/app-09-tests.css', 'src/decks/ag/ascites.ts']).reach, 'every');
+  assert.equal(reachOf(['src/engine/hales/portal/engine.js']).reach, 'every');
+  assert.equal(reachOf(['package.json', 'package-lock.json']).reach, 'every');
+  assert.equal(reachOf(['src/decks/ag/ascites.ts', 'tests/x.test.ts']).reach, 'decks');
+  assert.equal(reachOf(['HANDOFF.md', 'package.json', 'docs/audit.md', 'tests/x.test.ts', 'src/ui/deck/first-pages/varices.json']).reach, 'none');
+  assert.equal(reachOf(['src/a-new-folder/thing.ts']).reach, 'every', 'a file nobody has placed counts as the page');
+});
+
+test('the tap hunt: the same seed gives the same taps, and all of them land on the screen', () => {
+  const targets = [{ x: 40, y: 60, name: 'Next' }, { x: 300, y: 700, name: 'Back' }], screen = { w: 402, h: 874 };
+  const run = (seed: number) => { const rnd = seeded(seed); return Array.from({ length: 400 }, () => nextMove(rnd, targets, screen)); };
+  assert.deepEqual(run(7), run(7));
+  assert.notDeepEqual(run(7), run(8));
+  const moves = run(7);
+  assert.deepEqual([...new Set(moves.map((m) => m.do))].sort(), ['key', 'swipe', 'tap', 'turn']);
+  for (const m of moves) for (const p of [m.at, m.to]) if (p) assert.ok(p[0] >= 0 && p[0] <= 402 && p[1] >= 0 && p[1] <= 874, JSON.stringify(m));
+  assert.equal(nextMove(seeded(3), [], screen).on, undefined, 'a page with no controls is still tapped');
+  assert.throws(() => huntArgs(['--talks', 'nope']), /no talk called nope/);
 });
