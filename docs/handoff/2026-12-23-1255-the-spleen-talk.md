@@ -11,6 +11,6 @@ The old link alias `spleen` (it opened Stiffness) is gone: the id now names this
 **To test:** open the talk and step through it; or `node --test tests/spleen.test.ts`.
 **Could still be wrong:** the model's HVPG falls about 4% after embolization and 7% after splenectomy; the studies report 22% and 25%. Each slide says so, and the notes' case
 (14 to 11 mmHg) is not what the tiles show. The vaccine schedule is not confirmed by him. The splenic artery and the aneurysm are not drawn.
-On a 736 px high phone the stiffness slide's words are set 3% small. The printed notes are 16 Letter pages with 27 blank patches and no blank-paper limit of their own
+On a 736 px high phone the stiffness slide's words are set 3% small. The printed notes are 16 Letter pages with 18 blank patches and no blank-paper limit of their own
 (`tests/notes-hole-ceiling.json` is frozen; that check is set aside for every talk to 4 Jan).
 Also in this push: the printed notes keep the genus name Haemophilus (`US_SPELLING`), and the screen-cut table is remade (`prehepatic/untreated` was stale on the preview).
