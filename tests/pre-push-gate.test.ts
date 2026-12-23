@@ -6,7 +6,8 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { FILE_LEVEL, failuresOf, runnerArgs, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts } from '../scripts/gate-lib.mjs';
+import { FILE_LEVEL, failuresOf, runnerArgs, FIXED_SECONDS, INTEGRATION, QUARANTINE_MAX_DAYS, SLOW_LEFT_SECONDS, fileLimit, fitBudget, foldTimings, knownSeconds, lateFrom, leftWhenLate, judgeQuarantine, newFailures, parseRunReport, progressLine, readQuarantine, resolveBase, splitByCharts, stopwatchLines } from '../scripts/gate-lib.mjs';
+import { stopwatch } from './timing.ts';
 import { cacheDir, wanted } from '../scripts/bake-cache.mjs';
 import { checkRelease, checkRoot, manifestVerdict } from '../scripts/release-gate.mjs';
 import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles, judgeManifest } from '../scripts/gate-manifest.mjs';
@@ -229,4 +230,16 @@ test('what a build says of its checks is named, and the live line always says wh
   assert.equal(checksNote({ checks: 'typecheck ok, lint ok, bakes ok', tests: 'not verified: no pre-push manifest for this tree (x)' }), '; tests: not verified: no pre-push manifest for this tree (x)');
   assert.match(checksNote({ checks: 'typecheck 2 errors, lint ok, bakes ok', tests: 'gate ran 4 test file(s)' }), /^; checks: typecheck 2 errors.*; tests: gate ran 4/);
   assert.equal(checksNote({ checks: 'ok' }), '', 'an older build says "checks ok" and nothing of tests');
+});
+
+test('a stopwatch miss fails a run by hand and only warns in a gate, where the gate reads the warning back from the report', (t) => {
+  const was = process.env.PPS_STOPWATCH, log = console.log, said: string[] = [];
+  t.after(() => { console.log = log; if (was === undefined) delete process.env.PPS_STOPWATCH; else process.env.PPS_STOPWATCH = was; });
+  delete process.env.PPS_STOPWATCH;
+  assert.throws(() => stopwatch(false, '21 ms of 15'), /21 ms of 15/);
+  process.env.PPS_STOPWATCH = 'warn';
+  console.log = (m: string) => { said.push(m); };
+  stopwatch(true, 'never said'); stopwatch(false, '21 ms of 15\nat frame 3');
+  console.log = log;
+  assert.deepEqual(stopwatchLines(`ok 1 - a\n# ${said[0]}\n${said[0]}\n`), ['21 ms of 15 at frame 3']);
 });

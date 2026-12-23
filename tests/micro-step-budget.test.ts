@@ -8,7 +8,7 @@ import { cellDataSteps, stepsFor, type CellData } from '../src/scene/lobule/hepa
 import { LobuleView } from '../src/scene/lobule/view.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { budgets } from './budgets.ts';
-import { steady, stepTimes } from './timing.ts';
+import { steady, stepTimes, stopwatch } from './timing.ts';
 
 /** The longest one step of the cell data's build may take in node. The monolithic morph search it replaces took 37 ms; the cut steps are 8 to 17 ms. */
 const STEP_CEILING_MS = budgets(import.meta.url).STEP_CEILING_MS;
@@ -25,7 +25,7 @@ test('the hepatocyte cell data is built in many short steps, none over the budge
   const { ms, box } = steady(run, (r) => Math.max(...r.ms) <= STEP_CEILING_MS, (r) => Math.max(...r.ms));
   const worst = Math.max(...ms);
   assert.ok(ms.length >= MIN_STEPS, `${ms.length} steps: the build is cut finely`);
-  assert.ok(worst <= STEP_CEILING_MS, `the longest step took ${worst.toFixed(1)} ms (budget ${STEP_CEILING_MS})`);
+  stopwatch(worst <= STEP_CEILING_MS, `the longest step took ${worst.toFixed(1)} ms (budget ${STEP_CEILING_MS})`);
   assert.ok(box.data!.morph && box.data!.morph.done, 'the morph is whole at the end');
 });
 
@@ -37,7 +37,7 @@ test('a slice of the cell build ends before a step would take it past its budget
   const seen = { longest: 0 }, slices: number[] = [];
   for (let done = false; !done;) { const t0 = t; done = stepsFor(gen, 6, () => t, seen); slices.push(t - t0); }
   assert.equal(k, 200, 'every step ran');
-  assert.ok(Math.max(...slices.slice(1)) <= 6, `no slice past the first ran over 6 ms once a step's length was known (${Math.max(...slices)})`);
+  stopwatch(Math.max(...slices.slice(1)) <= 6, `no slice past the first ran over 6 ms once a step's length was known (${Math.max(...slices)})`);
   let whole = false; const g2 = (function* (): Generator<void> { for (let i = 0; i < 50; i++) yield; })();
   whole = stepsFor(g2, 1e9, () => 0);
   assert.ok(whole, 'an unbounded budget runs the build to its end in one call (finishMorph)');

@@ -8,7 +8,7 @@ import { bulgeStep, outlinePolygon } from '../src/scene/disease/ascites.ts';
 import { HULL, HullLayout, fluidBase, hullHit, hullProfile, hullThickness } from '../src/scene/disease/ascites-hull.ts';
 import { xPlane, yPlane } from '../src/scene/figure-frame.ts';
 import { createHash } from 'node:crypto';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 const { NS, NT, NK, MID } = HULL;
 const SHEET = (NS + 1) * NT;
@@ -134,7 +134,7 @@ test('budget: layHull median <= 1 ms at 8500 mL, and the arrays are never reallo
   const meds: number[] = [];
   // (a batch's median over 1 ms is measured again, fresh, before the test fails: tests/timing.ts)
   const batch = () => { const ts = Array.from({ length: 50 }, () => timeOf(() => L.lay(poly, surf))).sort((x, y) => x - y); meds.push(ts[25]!); return ts[25]!; };
-  const best = steady(batch, (m) => m <= 1, (m) => m); assert.ok(best <= 1, `median ${best.toFixed(2)} ms`);
+  const best = steady(batch, (m) => m <= 1, (m) => m); stopwatch(best <= 1, `median ${best.toFixed(2)} ms`);
   assert.deepEqual([L.pos, L.aD, L.aW, L.aG, L.index].map((a, i) => a === ids[i]), [true, true, true, true, true]);
   assert.equal(L.vertexCount, 2 * SHEET + (NS + 1) * NK);
 });

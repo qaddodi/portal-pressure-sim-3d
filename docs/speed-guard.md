@@ -4,7 +4,7 @@ Owner's pick, 22 Dec 2026: a check that stops a push when frame time, load time 
 
 ## What runs
 
-`scripts/pre-push.mjs` runs `scripts/speed-guard.mjs` last (on the server it is shard 1's job). It checks out the commit the push goes onto beside your tree, then measures both on the same machine. No figure is kept in a file.
+`scripts/pre-push.mjs` runs `scripts/speed-guard.mjs` last on the server (shard 1's job) and in a `--full` run; the short push check leaves it to the server (22 Dec). It checks out the commit the push goes onto beside your tree, then measures both on the same machine. No figure is kept in a file.
 
 | What | How | Stops the push when |
 |---|---|---|

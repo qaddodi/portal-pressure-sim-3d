@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readQuarantine } from './gate-lib.mjs';
-import { CAP_SECONDS, CONTEXT, ancestorsOf, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown } from './gate-result.mjs';
+import { BAKE_WAIT_SECONDS, CAP_SECONDS, CONTEXT, ancestorsOf, bakeState, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown } from './gate-result.mjs';
 import { codeTree } from './gate-record.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -20,8 +20,24 @@ const statusOf = async (sha) => { const r = await api(`commits/${sha}/statuses?p
 const out = (text) => { console.log(text); if (env.GITHUB_STEP_SUMMARY) appendFileSync(env.GITHUB_STEP_SUMMARY, `${text}\n`); };
 const output = (name, value) => { if (env.GITHUB_OUTPUT) appendFileSync(env.GITHUB_OUTPUT, `${name}=${value}\n`); else console.log(`${name}=${value}`); };
 
+/** Waits for the commit's own chart bake, so the shards read current numbers. A push the bake ignores has no run: three looks, then on. */
+async function waitForBake() {
+  if (!token || !repo) return;
+  const until = Date.now() + BAKE_WAIT_SECONDS * 1000;
+  for (let none = 0; ;) {
+    const r = await api(`actions/workflows/bake.yml/runs?head_sha=${head}&per_page=20`);
+    if (!r.ok) return console.log(`gate: the bake's runs could not be read (${r.status}): not waiting`);
+    const state = bakeState((await r.json()).workflow_runs);
+    if (state === 'done') return console.log('gate: the chart bake of this commit is finished');
+    if (state === 'none' && ++none >= 3) return console.log('gate: no chart bake for this commit');
+    if (Date.now() > until) return console.log(`gate: the chart bake is still running after ${BAKE_WAIT_SECONDS} s: judging without it (a PARTIAL run is made again when it lands)`);
+    await new Promise((done) => setTimeout(done, state === 'none' ? 10_000 : 20_000));
+  }
+}
+
 /** The base: the newest ancestor with a complete green status (a cancelled or amber run covers nothing), else what the push replaced. */
 async function plan() {
+  await waitForBake();
   const ancestors = ancestorsOf(git, head);
   const greens = new Set();
   if (token && repo) for (const sha of ancestors) { if (isComplete(await statusOf(sha))) { greens.add(sha); break; } }
@@ -61,6 +77,7 @@ async function verdict(count) {
   const lines = shares.map((s, i) => (s ? `Runner ${i + 1}: ${s.ran} test file(s) in ${s.seconds} s${s.failed.length ? `, failed: ${s.failed.join(', ')}` : ''}` : `Runner ${i + 1}: did not finish`));
   out(summaryMarkdown(result, rec, { lines: [lines.join('  \n')] }));
   if (result.partial) console.log(`::warning title=Gate PARTIAL::${st.description}`);
+  for (const line of result.stopwatch) console.log(`::warning title=Stopwatch::${line}`);
   if (token && repo) {
     const r = await api(`statuses/${head}`, { method: 'POST', body: JSON.stringify({ state: st.state, context: CONTEXT, description: st.description, target_url: env.GITHUB_SERVER_URL ? `${env.GITHUB_SERVER_URL}/${repo}/actions/runs/${env.GITHUB_RUN_ID}` : undefined }) });
     console.log(`gate: status ${st.state} written on ${head.slice(0, 9)} (${r.status})`);

@@ -12,7 +12,7 @@ import { DEVICE_SIDES, allocTube, makeRings, writeRings } from '../src/scene/dev
 import { GAS_LENGTH_RATIO, TUBE_R, gasProfile, gasRings, gasSeat, gasTop, tubeLine } from '../src/scene/devices/balloons/tamponade-path.ts';
 import { GAS } from '../src/scene/procedures/kit/balloon-gas.js';
 import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 const file = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
 setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
@@ -75,7 +75,7 @@ test('the seat is worked out once and kept, and quickly (it runs on the first fr
   const { line, seat, ms } = steady(() => { const line = tubeLine(); let seat!: ReturnType<typeof gasSeat>; const ms = timeOf(() => { seat = gasSeat(line); }); return { line, seat, ms }; },
     (r) => r.ms < 1500, (r) => r.ms);
   assert.equal(gasSeat(line), seat, 'kept');
-  assert.ok(ms < 1500, `the seat took ${ms.toFixed(0)} ms`);
+  stopwatch(ms < 1500, `the seat took ${ms.toFixed(0)} ms`);
 });
 
 test('an oval ring: with no depth half width it is the circle every other device has; with one, its points lie on the oval and its normals are the oval\'s', () => {

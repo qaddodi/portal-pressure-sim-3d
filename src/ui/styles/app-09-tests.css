@@ -377,6 +377,9 @@
 .pz:not(.stack):not(.low) .pz-panel[data-visual="outline"] { width: var(--pz-rw-outline); }
 .pz:not(.stack):not(.low) .pz-panel[data-visual="table"] { width: min(var(--pz-rw-table), max(calc(var(--pz-tu, 99) * var(--s-body, 16px) + 120px), 560px)); }   /* (a table is as wide as its columns want, centred, never past the reading width: spread over the whole card its first column was a third of the screen and the Doppler traces sat in empty space) */
 .pz:not(.stack):not(.low) .pz-panel[data-visual="check"] { width: var(--pz-rw-check); }
+/* The closing check stands enlarged on a wide screen (plan.ts checkSize): the card fills its box and its contents are zoomed by --pz-big until the fit brings them down. */
+.deck-ui.pz:not(.stack):not(.low) .dk-card.pz-panel.pz-big[data-visual="check"] { width: 100%; }
+.deck-ui.pz .pz-panel.pz-big > * { zoom: var(--pz-fit, var(--pz-big, 1)); }
 .pz:not(.stack):not(.low) .pz-panel[data-visual="plane"] { width: var(--pz-rw-plane); }   /* (a plane is an illustration, not a table: a narrower card than the other charts', its margin wider on every side) */
 /* A ladder card on a laptop or tablet: the ladder's words at the cards' sizes (presenter.js fitNow reads --ch-<role>), never
    zoomed; the ladder takes the card's width and the fit shortens only its plot (presenter.js LADDER_FILL). With a tile, the
