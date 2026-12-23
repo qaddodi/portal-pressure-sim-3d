@@ -63,10 +63,10 @@ function Reading({ s }: { s: Static }) {
     if (s.id === 'hvpg' && out.hiddenVal) { show('hvpg'); return; }   // (an HVPG not yet measured opens the procedure that measures it)
     if (s.why) void openWhy(s.why);
   };
-  const title = `${s.title}${s.pane ? '\nClick to open the Ascites view.' : s.why ? '\nClick for what is driving it.' : ''}`;
+  const title = `${out.title || s.title}${s.pane ? '\nClick to open the Ascites view.' : s.why ? '\nClick for what is driving it.' : ''}`;
   const body = (
     <>
-      <span className="rp-k">{s.name}</span>
+      <span className="rp-k">{out.name || s.name}</span>
       <span className="rp-v" data-tnum="">
         {s.bp ? <><span className="rp-n">{out.pre}</span><span className="rp-map"><span className="rp-n">{out.pre ? ' (' : ''}</span><Num out={out} nref={valRef} /><span className="rp-n">{out.pre ? ')' : ''}</span></span></>
           : <Num out={out} nref={valRef} />}

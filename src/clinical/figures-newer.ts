@@ -193,7 +193,7 @@ export const NEWER = {
     text: "at least 14 days", value: 14, unit: "days",
     means: "Haemophilus influenzae type b vaccine is given preferably at least 14 days before an elective splenectomy.",
     source: {
-      doc: "Recommended adult immunization schedule, United States, 2026",
+      doc: "CDC recommended adult immunization schedule, United States, 2025 (revised 2 July 2025, amended 27 April 2026)",
       ref: "Haemophilus influenzae type b vaccination: elective splenectomy",
       quote: "Elective splenectomy: 1 dose preferably at least 14 days before splenectomy.",
     },
@@ -204,9 +204,10 @@ export const NEWER = {
     text: "at least 8 weeks", value: 8, unit: "weeks",
     means: "In asplenia the two doses of meningococcal ACWY vaccine are given at least 8 weeks apart.",
     source: {
-      doc: "Recommended adult immunization schedule, United States, 2026",
+      doc: "CDC recommended adult immunization schedule, United States, 2025 (revised 2 July 2025, amended 27 April 2026)",
       ref: "meningococcal vaccination: anatomical or functional asplenia",
-      quote: "2-dose series Menveo or MenQuadfi at least 8 weeks apart and revaccinate every 5 years if risk remains",
+      quote: "2-dose primary series Menveo or MenQuadfi at least 8 weeks apart; 1 booster dose 5 years after primary series and every 5 years if risk "
+        + "remains",
     },
     scope: 'words',
     guard: ["at least 8 weeks apart"],
@@ -215,9 +216,10 @@ export const NEWER = {
     text: "every 5 years", value: 5, unit: "years",
     means: "In asplenia meningococcal ACWY vaccine is repeated every 5 years while the risk remains.",
     source: {
-      doc: "Recommended adult immunization schedule, United States, 2026",
+      doc: "CDC recommended adult immunization schedule, United States, 2025 (revised 2 July 2025, amended 27 April 2026)",
       ref: "meningococcal vaccination: anatomical or functional asplenia",
-      quote: "2-dose series Menveo or MenQuadfi at least 8 weeks apart and revaccinate every 5 years if risk remains",
+      quote: "2-dose primary series Menveo or MenQuadfi at least 8 weeks apart; 1 booster dose 5 years after primary series and every 5 years if risk "
+        + "remains",
     },
     scope: 'words',
     guard: ["repeated every 5 years", "revaccinate every 5 years"],
@@ -226,7 +228,7 @@ export const NEWER = {
     text: "0, 1 to 2 and 6 months", value: [0, 6], unit: "months",
     means: "In asplenia the primary series of meningococcal B vaccine is three doses at 0, 1 to 2 and 6 months.",
     source: {
-      doc: "Recommended adult immunization schedule, United States, 2026",
+      doc: "CDC recommended adult immunization schedule, United States, 2025 (revised 2 July 2025, amended 27 April 2026)",
       ref: "meningococcal B vaccination: anatomical or functional asplenia",
       quote: "3-dose primary series at 0, 1–2, 6 months",
     },
@@ -237,7 +239,7 @@ export const NEWER = {
     text: "every 2 to 3 years", value: [2, 3], unit: "years",
     means: "In asplenia a meningococcal B booster is given one year after the primary series and then every 2 to 3 years while the risk remains.",
     source: {
-      doc: "Recommended adult immunization schedule, United States, 2026",
+      doc: "CDC recommended adult immunization schedule, United States, 2025 (revised 2 July 2025, amended 27 April 2026)",
       ref: "meningococcal B vaccination: boosters",
       quote: "1 booster dose one year after primary series and every 2–3 years if risk remains",
     },
@@ -248,7 +250,7 @@ export const NEWER = {
     text: "at least 8 weeks", value: 8, unit: "weeks",
     means: "When PCV15 is used in an adult without a spleen, PPSV23 follows after a minimum interval of 8 weeks.",
     source: {
-      doc: "Recommended adult immunization schedule, United States, 2026",
+      doc: "CDC recommended adult immunization schedule, United States, 2025 (revised 2 July 2025, amended 27 April 2026)",
       ref: "pneumococcal vaccination: immunocompromising conditions",
       quote: "If PCV15 is used, administer 1 dose PPSV23 at least 1 year after the PCV15 dose (may use minimum interval of 8 weeks",
     },
@@ -265,6 +267,18 @@ export const NEWER = {
     },
     scope: 'words',
     guard: ["larger than 2 to 2\\.5 cm", "above 2 to 2\\.5 cm"],
+  },
+  "aneurysm.gt-3-cm": {
+    text: "larger than 3 cm", value: 3, unit: "cm",
+    means: "The US vascular surgery guideline treats a true splenic artery aneurysm that is larger than 3 cm, growing or symptomatic.",
+    source: {
+      doc: "Society for Vascular Surgery 2020 clinical practice guidelines on the management of visceral aneurysms",
+      ref: "J Vasc Surg 2020;72(1S):3S-39S, splenic artery aneurysm: size for treatment (read in the guideline summary, not the full text)",
+      quote: "We recommend treating nonruptured splenic artery true aneurysms >3 cm, with a demonstrable increase in size, or with associated symptoms in "
+        + "patients of acceptable risk because of the risk of rupture.",
+    },
+    scope: 'words',
+    guard: ["larger than 3 cm", "above 3 cm"],
   },
   "graft.small-lt-0p8-percent": {
     text: "less than 0.8%", value: 0.8, unit: "%",
