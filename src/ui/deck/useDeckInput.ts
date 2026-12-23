@@ -66,7 +66,7 @@ const useDialogOpen = () => !!useDialogs.getState().dialog;
 
 /**
  * The talk's Esc, in its order: the black screen, the enlarged card, the scope view, then anything over the slide (Tests, Treat: keys/esc-now.ts,
- * the page's one order), and last the end. One Esc closes one thing.
+ * the page's one order), an aside, and last the end. One Esc closes one thing.
  */
 function talkEscape(ui: ReturnType<typeof useUi.getState>): void {
   if (ui.black) { ui.setBlack(false); return; }
@@ -74,7 +74,7 @@ function talkEscape(ui: ReturnType<typeof useUi.getState>): void {
   if (cardZoom.on) { void cardZoom.close(); return; }
   if (scopeLens.isOpen()) { scopeLens.close(); return; }
   const step = escNow();
-  if (isOver(step, true)) closeEscStep(step); else stopTalk();
+  if (isOver(step, true)) closeEscStep(step); else if (ui.aside) ui.endAside(); else stopTalk();
 }
 
 function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>, laser: Laser, d: { digits(): string; set(v: string): void; clear(): void }): void {

@@ -50,7 +50,7 @@ export const TIPS_COMPLETE: Readonly<Record<string, LearnerFields>> = {
       + 'patients with cirrhosis whose main portal vein thrombosis does not improve on anticoagulation and who have complications of portal hypertension or are '
       + 'potential transplant candidates. It may be the first-line treatment of main portal vein thrombosis with complications when anticoagulation is '
       + 'contraindicated (weak recommendation). '
-      + '¶ After a GOV2 or IGV1 bleed, a TIPS with or without variceal embolization is advised as soon as possible. The section on gastric varices compares it with '
+      + '¶ After a GOV2 or IGV1 bleed, a TIPS with or without variceal embolization is advised as soon as possible. The “Gastric varices” talk compares it with '
       + 'balloon-occluded retrograde transvenous obliteration (BRTO). In portal hypertensive gastropathy, a TIPS is the most effective rescue therapy for severe or '
       + 'refractory bleeding. Source: Baveno VIII 5.41, 5.44, 6.7, 8.34, 9.26, 9.27; Mendes 2026; Mejía-Quiñones 2026.',
   },
@@ -108,33 +108,6 @@ export const TIPS_COMPLETE: Readonly<Record<string, LearnerFields>> = {
       + 'response, and it keeps the liver blood flow close to where it started. The figure describes one illustrative patient, and its values are not trial results. '
       + 'The “Children with portal vein thrombosis” talk compares the surgical shunts. Source: Eipel 2010; Rajesh 2020.',
   },
-  tube: {
-    title: 'Pressure drop across the stent',
-    line: 'In this patient {tipsFlow} crosses the device with {tipsDp} across it. This pressure drop is not the PSG.',
-    notes: 'Blood loses pressure as it flows through the stent. Part of the pressure is lost to friction along the stent and the tract. Part is lost locally, where the '
-      + 'blood enters and leaves the stent and where it jets through a narrowing. A smaller lumen increases the friction strongly. The flow that results also '
-      + 'depends on the local losses and on the response of the circulation. '
-      + '¶ The PSG is the portal vein pressure minus the IVC pressure, and the drop across the device is the pressure difference between its two ends. The two '
-      + 'differ by the pressure that is lost outside the stent. The heart, the hepatic vein and the IVC respond to the stent, so none of these pressures is fixed. '
-      + '¶ The figure shows the stent to scale in centimeters, with the narrowest lumen in millimeters and the peak velocity at each of the three Doppler points. '
-      + 'The figure shows the parts of the pressure drop, with the part that is lost outside the stent beside the PSG. The values describe one illustrative patient '
-      + 'and are not measurements.',
-  },
-  waist: {
-    title: 'Length of a narrowed segment',
-    line: 'The stent here is 10 mm in diameter. Its waist is 6 mm in diameter and 1 cm long, with abrupt ends.',
-    notes: 'A short narrowed segment of a stent is called a waist. Each stent compared here is 8 cm long and narrowed in the middle. Its minimum diameter sets the '
-      + 'velocity of the jet, and its length adds friction. Pressure is also lost where the stent narrows and widens. An abrupt step loses more pressure at the '
-      + 'step, and a taper loses less there but adds friction along its cones. The total loss therefore depends on the whole geometry.',
-  },
-  'waist-2': {
-    title: 'Flow through a short waist',
-    line: 'A short waist is a focal restriction. In this patient {tipsFlow} crosses the device with {tipsDp} across it.',
-    notes: 'The flow through the stent also depends on the rest of the portal circulation. When the resistance of the stent increases, the portal pressure rises and '
-      + 'drives the blood through it with more force. The flow in the patient therefore falls by less than it would in the tube alone. '
-      + '¶ The coefficients behind this result are provisional, so the result illustrates a mechanism and does not predict the pressure in a patient. No clinical '
-      + 'data give a pressure change for a given length.',
-  },
   he: {
     title: 'Hepatic encephalopathy after a TIPS',
     line: 'Infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia are sought and treated while lactulose is given. Rifaximin is added after a '
@@ -154,33 +127,9 @@ export const TIPS_COMPLETE: Readonly<Record<string, LearnerFields>> = {
       + 'portal flow increases, so the total liver blood flow changes little. Part of the portal hypertension that the TIPS was placed to treat returns, and the '
       + 'ascites or the variceal bleeding can recur. '
       + '¶ In practice a smaller stent is placed coaxially inside the original, and occlusion is the alternative. Either is used for encephalopathy that persists '
-      + 'despite lactulose and rifaximin. The waist here is focal, as in the section on the length of a narrowed segment. A coaxial stent is a longer narrowing, and '
+      + 'despite lactulose and rifaximin. The waist here is focal. A coaxial stent is a longer narrowing, and '
       + 'its resistance is different. No guideline sets an end point for the reduction, and none gives a gradient or a flow that a reduction should reach. Source: '
       + 'Baveno VIII 6.17; Eipel 2010.',
-  },
-  dips: {
-    title: 'Direct intrahepatic portosystemic shunt',
-    line: 'A TIPS needs a hepatic vein, and in this patient none can be used. A DIPS runs from the IVC through the liver to the portal vein, and it lowers the portal '
-      + 'pressure to {pv}.',
-    notes: 'DIPS stands for direct intrahepatic portosystemic shunt. When all three hepatic veins are occluded, the DIPS tract crosses the caudate lobe. Portal blood '
-      + 'then flows through the stent to the IVC, and the congested sinusoids are decompressed. This patient meets the condition that Baveno VIII sets for a TIPS in '
-      + 'Budd–Chiari syndrome, because medical management is insufficient and no vein can be recanalized. '
-      + '¶ AASLD 2020 states that a TIPS or DIPS with PTFE-covered stents is the treatment of choice when medical therapy or angioplasty fails or is not feasible. '
-      + 'In more than 40% of patients a direct puncture from the IVC to the right portal vein is needed. EASL 2025 states that placement belongs in experienced '
-      + 'referral centers, and that dysfunction is managed by angioplasty or additional stenting with close follow-up. None of the five guidelines gives a DIPS '
-      + 'recommendation outside hepatic venous outflow obstruction. Source: Baveno VIII 8.34; AASLD 2020; EASL 2025; Amjad and Thuluvath 2026.',
-  },
-  gastric: {
-    title: 'TIPS and BRTO for bleeding gastric varices',
-    line: 'Cyanoacrylate stops the bleeding. A TIPS lowers the PSG to {ppg} and the varix to {gv}. Balloon-occluded retrograde transvenous obliteration (BRTO) shrinks '
-      + 'the varix but raises the PPG. The choice depends on the shunt, the liver function, encephalopathy and ascites.',
-    notes: 'Fundal varices often drain through a gastrorenal shunt into the systemic veins. BRTO occludes this shunt, and the portal blood that left through it flows '
-      + 'to the liver again. The portal pressure rises, so ascites and esophageal varices can worsen, and surveillance endoscopy follows. '
-      + '¶ In Baveno VIII a TIPS is the preferred definitive treatment after a bleed from a GOV2 or IGV1 varix. Transvenous obliteration is reserved for patients in '
-      + 'whom a TIPS is not suitable. AASLD 2024 states that a TIPS may be preferred with preserved liver function (MELD-sodium under 20) and large esophageal '
-      + 'varices, significant ascites or portal vein thrombosis, without encephalopathy. BRTO may be preferred with encephalopathy, a MELD-sodium above 20 or a '
-      + 'Freiburg index of post-TIPS survival above 0.92. The “Gastric varices” talk explains both procedures. Source: Baveno VIII 5.41; AASLD 2024; Giri 2026; '
-      + 'Almohannadi 2025.',
   },
   summary: {
     title: 'Summary of TIPS',
@@ -188,6 +137,6 @@ export const TIPS_COMPLETE: Readonly<Record<string, LearnerFields>> = {
       + 'rises.',
     notes: 'The table compares four patients with decompensated cirrhosis, each described in the preceding sections. An 8 mm stent takes the PSG below '
       + '{fact:ppg.under-12-mmhg}, and a 12 mm stent takes it only a little lower. A short 6 mm waist in a 10 mm stent leaves it about as open as an 8 mm stent. The '
-      + 'last column is an index of encephalopathy risk, not a clinical score. The DIPS patient has Budd–Chiari syndrome and a table of her own in that talk.',
+      + 'last column is an index of encephalopathy risk, not a clinical score.',
   },
 };

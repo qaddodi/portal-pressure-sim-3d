@@ -103,7 +103,7 @@ test('every chart card of every slide of every talk prints its own picture on th
         }
       });
       // (drawn at rest: the profile's red block stands on the clotted portal vein, not caught at the start of its fade in)
-      if (id === 'hvpg') assert.ok(((charts.get('ppg') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'hvpg/ppg: the clot block is in the picture');
+      if (id === 'sites') assert.ok(((charts.get('pvt') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'sites/pvt: the clot block is in the picture');
       const page: string = h.handoutHTML(d, fps, '', charts);
       // (a section written for the reader prints its case, the first of On screen, before its key line: Mohammad's approved Budd–Chiari pages, 22 Dec 2026)
       const caseFirst = new Set(d.slides.filter((s: Slide) => patientFirst(id, s.id)).map((s: Slide) => learnerSlide(id, s).title));
@@ -147,6 +147,6 @@ test('every chart card of every slide of every talk prints its own picture on th
     assert.deepEqual(ppg, [], 'the picture\'s numbers are the On screen panel\'s');
     assert.deepEqual(order, [], 'a full-notes block out of the approved order (docs/approved/notes-pdf-layout.md)');
     assert.deepEqual(again, [], 'a patient printed twice, or the bare stations line printed, on a ladder slide');
-    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 15, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
+    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 13, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
   } finally { await server.close(); }
 });

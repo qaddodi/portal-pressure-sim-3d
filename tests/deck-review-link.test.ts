@@ -96,5 +96,5 @@ test('everything that opens a talk by id goes through the one path: no caller as
   assert.ok(!/deckOf\(/.test(lib), 'Present, Print notes and the presenter view ask knownTalk / loadDeck');
   assert.match(src('src/ui/deck/figures/notes-page.ts'), /const deck = .*loadDeck\(id\)[\s\S]*openHandout\(deck, /, 'Print notes (its page) reads a talk that is read on opening');
   assert.match(lib, /presenterView = .*openPresenterView\(\).*present\(id, at\b/, 'the presenter\'s window opens inside the tap, then the talk');
-  assert.match(src('src/ui/DeckUi.tsx'), /landOn\(deck\.id, useUi\.getState\(\)\.startAt, stops\.length\)/);
+  assert.match(src('src/ui/DeckUi.tsx'), /landOn\(deck\.id, startAt, stops\.length\)/);
 });

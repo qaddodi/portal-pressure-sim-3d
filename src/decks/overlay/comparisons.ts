@@ -25,14 +25,14 @@ export const COMPARISON_HOLDS: Readonly<Record<string, ComparisonHold>> = {
   'prehepatic/anticoag': { lens: 'pressure' }, 'prehepatic/cavernoma': { lens: 'pressure' }, 'prehepatic/pvt-anticoag': { lens: 'pressure' },
   'prehepatic/carv': { labels: ['CONF', 'SIN_R', 'RHV', 'IVCS'], cam: { was: 'portal', to: ALONG, floor: 0.45 } },
   // (a labeled station is kept in the room, so on a phone a comparison that dropped one stood nearer: these keep the station)
-  'carvedilol/low': { labels: ['VAR'] }, 'carvedilol/mapbleed': { labels: ['VAR'] }, 'carvedilol/restart': { labels: ['VAR'] }, 'bleed-72h/slot': { labels: ['VAR', 'CONF'] },
+  'carvedilol/mapbleed': { labels: ['VAR'] }, 'carvedilol/restart': { labels: ['VAR'] }, 'bleed-72h/slot': { labels: ['VAR', 'CONF'] },
   'pregnancy/before': { cam: { was: 'varices', to: 'fit' } }, 'pregnancy/inflow': { lens: 'pressure', labels: ['VAR', 'CONF'], cam: { was: 'portal', to: 'fit' } },
   'pregnancy/delivery': { cam: { was: 'varices', to: 'gej' } },
   'encephalopathy/srs': { lens: 'flow' }, 'encephalopathy/plug': { cam: { was: 'fit', to: ['splenic', 'portal'] } }, 'encephalopathy/embolize': { cam: { was: 'fit', to: ['splenic', 'portal'] } },
   'encephalopathy/narrow': { lens: 'firstpass' },
   'gastric-varices/classes': { cam: { was: 'fundus', to: FUNDUS_LIVER } }, 'gastric-varices/brto': { lens: 'pressure' },
   'gastric-varices/variants': { lens: 'pressure', cam: { was: 'fundus', to: FUNDUS_LIVER } }, 'gastric-varices/svt': { lens: 'pressure' },
-  'two-inflows/clot': { cam: { was: 'portal', to: 'liver' } }, 'two-inflows/path-pvtgrid': { cam: { was: 'portal', to: 'liver' } }, 'two-inflows/switch': { cam: { was: 'portal', to: 'liver' } },
+  'two-inflows/clot': { cam: { was: 'portal', to: 'liver' } }, 'two-inflows/switch': { cam: { was: 'portal', to: 'liver' } },
   'two-inflows/artery': { lens: 'origin' },
   // (the figure counted from the first ascites, the card from the diuretics)
   'recompensation/cure': { lens: 'pressure', cam: { was: 'liver', to: 'fit' } }, 'cause-treated/year1': { lens: 'pressure' },

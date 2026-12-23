@@ -64,6 +64,19 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'endoscopy, clears blood from the stomach, and it is used when QT prolongation is absent. Source: Baveno VIII 5.5, 5.7 to 5.11, 5.20 to 5.22; AASLD 2024 '
       + 'Table 5; Kim 2014; Mallet 2017; Bellafante 2023; Faccioli 2023; Szczupak 2024.',
   },
+  relation: {
+    title: 'Blood volume and portal pressure',
+    line: 'Blood loss lowers the portal pressure together with the blood pressure. In this patient, three units beyond the volume before the bleed raise the portal '
+      + 'pressure 16% but the blood pressure only 4%.',
+    notes: 'The ring in the figure is the patient before the bleed. To the left blood is removed, and to the right units of packed red cells are given when the blood '
+      + 'volume is already normal. '
+      + '¶ As blood is lost, the splanchnic flow decreases and the portal pressure falls. The bleeding slows in part because the portal pressure is lower, and every '
+      + 'extra unit raises it again. Overtransfusion therefore adds little to the blood pressure while it increases the portal pressure and the risk of rebleeding. '
+      + 'For this reason Baveno VIII and AASLD 2024 both recommend a restrictive target. Baveno VIII also notes that plasma given to correct coagulation tests adds '
+      + 'volume of its own and can raise the portal pressure. '
+      + '¶ The hemoglobin is not on the axis, because it falls only with hemodilution, hours after the blood is lost. Source: Baveno VIII 5.4, 5.23; AASLD 2024 '
+      + 'statement 28.',
+  },
   blood: {
     title: 'Transfusion volume and hemoglobin target',
     line: 'A second unit raises the blood pressure to {map}. The hemoglobin lags, at {hb} now and near {hbTo} after hemodilution. Once the patient is stable, red '
@@ -108,7 +121,8 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   path: {
     title: 'Algorithm after band ligation',
-    line: 'In this first patient, band ligation controlled the bleeding.',
+    line: 'In this first patient, band ligation controlled the bleeding. Child–Pugh C 10 meets a preemptive TIPS criterion, so the algorithm leads '
+      + 'to a TIPS within {fact:tips.window.max}.',
     notes: 'The figure shows the Baveno VIII algorithm for acute variceal bleeding, applied to this patient. The path depends first on whether banding controls the '
       + 'bleed, and then on the severity of the liver disease and the fitness for TIPS. '
       + '¶ When banding controls a bleed from an esophageal varix or a GOV1, some patients still have a high risk of rebleeding, and they receive a preemptive TIPS, '
@@ -116,16 +130,9 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'endoscopy, or an HVPG of {fact:hvpg.ormore-20-mmhg} or more. The patient must also be aged {fact:tips.preemptive.trial-age}, with a '
       + 'creatinine {fact:creatinine.lt-3-mgdl} and no heart '
       + 'failure. Whether to extend the preemptive TIPS above age 75 is a research question. All other patients receive carvedilol plus EVL every '
-      + '{fact:bleed.range-2-to-4-weeks} until the varices are eradicated.',
-  },
-  'path-2': {
-    title: 'Child–Pugh C 10 and the preemptive TIPS criteria',
-    line: 'Child–Pugh C 10 meets a preemptive TIPS criterion, so the algorithm leads to a TIPS within {fact:tips.window.max}.',
-    notes: 'When banding does not control the bleed, a dedicated covered stent bridges to a salvage TIPS. The second patient in this talk follows that path. ¶ A '
-      + 'bleed from a GOV2 or an IGV1, the varices of the gastric fundus, is high risk, and its acute and definitive treatments are planned together. The acute '
-      + 'treatment is an EUS-guided coil with cyanoacrylate in experienced centers, or else cyanoacrylate injection. The definitive treatment is a TIPS, with or '
-      + 'without embolization, as soon as possible for Child–Pugh C below 14, or another option after a team discussion. Source: Baveno VIII Fig. 3, 5.18, 5.31 '
-      + 'to 5.33, 5.35 to 5.37, 5.39 to 5.41, RA5.10.',
+      + '{fact:bleed.range-2-to-4-weeks} until the varices are eradicated. '
+      + '¶ When banding does not control the bleed, a dedicated covered stent bridges to a salvage TIPS. The second patient in this talk follows that path. Source: '
+      + 'Baveno VIII Fig. 3, 5.18, 5.31 to 5.33.',
   },
   tips: {
     title: 'Preemptive TIPS',
@@ -140,17 +147,6 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'preemptive TIPS and 61% with drugs and EVL. '
       + '¶ A raised bilirubin, a high MELD score, ACLF, overt encephalopathy or severe alcohol-associated hepatitis is not an absolute contraindication to a '
       + 'preemptive TIPS. Source: Baveno VIII 5.31 to 5.33.',
-  },
-  late: {
-    title: 'TIPS after the 72-hour window',
-    line: 'Some patients meet the preemptive criteria and miss the preemptive window of 72 hours. Baveno VIII says that a TIPS within {fact:tips.late.cps-c} for '
-      + 'Child–Pugh C 10 to 13, or within {fact:tips.late.cps-b} for Child–Pugh B above 7 with active bleeding, may still provide benefit. This is a weak '
-      + 'recommendation on limited evidence.',
-    notes: 'The statement is new in Baveno VIII (level of evidence 4, weak recommendation, 88% agreement). It applies when the stent could not be placed in time, '
-      + 'as when an admission falls on a weekend. It does not change the preferred timing, and Baveno VIII still recommends the TIPS as early as possible, '
-      + 'ideally {fact:interval.within-24-hours}. The 2 weeks and the 1 week are outer limits, and an earlier TIPS is better. ¶ The conditions that are not '
-      + 'absolute contraindications to a preemptive TIPS are the same after the window has passed. The patient in the figure is the same man after band ligation '
-      + 'and before any stent. Source: Baveno VIII 5.31 to 5.33.',
   },
   controlled: {
     title: 'Control of the bleed in a second patient',
@@ -175,19 +171,6 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'maintain organ perfusion, and red cells are transfused to a hemoglobin of {fact:hb.transfuse.target}, because extra volume raises the portal pressure. '
       + 'Repeat banding is omitted in this patient so that the effects of ongoing bleeding can be followed. Source: Baveno VIII 5.16, 5.17.',
   },
-  path2: {
-    title: 'Algorithm after treatment failure',
-    line: 'She rebled on day 3 despite octreotide and band ligation, and the bleeding is not controlled.',
-    notes: 'The figure shows the same algorithm, applied to the second patient. Once banding and drugs have failed to control an esophageal variceal bleed, the '
-      + 'preemptive TIPS criteria no longer apply. A TIPS placed for this indication is called a salvage TIPS. It should be considered in every patient with '
-      + 'refractory bleeding, whatever the age, Child–Pugh class or MELD score, case by case.',
-  },
-  'path2-2': {
-    title: 'Covered stent, then a salvage TIPS',
-    line: 'The algorithm leads to a covered esophageal stent as a bridge, then to a TIPS.',
-    notes: 'The stent is a dedicated covered self-expanding metal stent, and it bridges to a TIPS or to liver transplantation. In the United States these stents are '
-      + 'not FDA approved, so balloon tamponade is the usual bridge, according to AASLD 2024. Source: Baveno VIII 5.35 to 5.37; AASLD 2024 statement 34.',
-  },
   bridge: {
     title: 'Esophageal stent and balloon tamponade',
     line: 'A covered esophageal stent is the preferred bridge to a TIPS (Baveno VIII 5.35). Balloon tamponade is used when the stent is unavailable or unsuitable. In '
@@ -210,19 +193,6 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'The TIPS for this rebleed on day 3 is therefore a salvage TIPS. A rescue TIPS is placed later, for a rebleed despite carvedilol and banding. AASLD 2024 '
       + 'also uses the word rescue for an early rebleed, and these notes do not follow that usage. Her candidacy for liver transplantation is assessed without '
       + 'delay. Source: Baveno VIII 4.13, 5.16, 5.36, 5.37; AASLD 2024 statement 35; Eipel 2010; Xu 2025.',
-  },
-  relation: {
-    title: 'Blood volume and portal pressure',
-    line: 'Blood loss lowers the portal pressure together with the blood pressure. In this patient, three units beyond the volume before the bleed raise the portal '
-      + 'pressure 16% but the blood pressure only 4%.',
-    notes: 'The ring in the figure is the patient before the bleed. To the left blood is removed, and to the right units of packed red cells are given when the blood '
-      + 'volume is already normal. '
-      + '¶ As blood is lost, the splanchnic flow decreases and the portal pressure falls. The bleeding slows in part because the portal pressure is lower, and every '
-      + 'extra unit raises it again. Overtransfusion therefore adds little to the blood pressure while it increases the portal pressure and the risk of rebleeding. '
-      + 'For this reason Baveno VIII and AASLD 2024 both recommend a restrictive target. Baveno VIII also notes that plasma given to correct coagulation tests adds '
-      + 'volume of its own and can raise the portal pressure. '
-      + '¶ The hemoglobin is not on the axis, because it falls only with hemodilution, hours after the blood is lost. Source: Baveno VIII 5.4, 5.23; AASLD 2024 '
-      + 'statement 28.',
   },
   summary: {
     title: 'Summary of hemodynamics and treatment',

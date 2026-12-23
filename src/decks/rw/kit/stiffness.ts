@@ -267,6 +267,49 @@ const STIFFNESS_DATA: CopiedDeck = {
    ]
   },
   {
+   "id": "reliable",
+   "preset": "cirr-comp",
+   "cam": "liver",
+   "glow": [
+    "liver"
+   ],
+   "data": "tiles",
+   "tiles": [
+    "lsm",
+    "plt"
+   ],
+   "key": [
+    "lsm"
+   ],
+   "tool": {
+    "kind": "criteria",
+    "title": "Interpreting an LSM",
+    "short": "Interpreting LSM",
+    "ticks": false,
+    "lead": "Before acting on the value.",
+    "rule": "Baveno VIII 1.4, 1.10, 2.3",
+    "rows": [
+     "Measure it **fasting**",
+     "Index LSM **{fact:lsm.ge-10-kpa}**: repeat it or add a second test",
+     "Act on the **most recent** value",
+     "In alcohol-associated disease, a confirmed **{fact:share.ge-30-pct}** change is meaningful"
+    ]
+   },
+   "kicker": "The rules",
+   "site": "sin",
+   "title": "Before you act on an LSM",
+   "line": "Measure LSM fasting, repeat or confirm a value {fact:lsm.ge-10-kpa}, and act on the most recent value. In alcohol-associated disease, a confirmed " +
+     "change of {fact:share.ge-30-pct} is meaningful.",
+   "notes": "The fasting rule applies to the diagnosis of cACLD and of CSPH alike. Instead of a repeat, another validated test for advanced fibrosis can confirm " +
+     "cACLD. Changes in LSM carry prognostic information; the change is judged as a relative one, and it goes with a corresponding change in the risk of " +
+     "liver-related events. Congestion and obesity are the other two sources of error. The model gives a single LSM for the patient; it does not show the " +
+     "variability between repeated measurements.",
+   "ask": [
+    "VCTE done after breakfast gives an LSM of 22 kPa. What next?",
+    "Repeat it fasting. LSM is always measured fasting, and a value {fact:lsm.ge-10-kpa} is repeated or confirmed with a second test. Sources: Baveno VIII 1.4."
+   ]
+  },
+  {
    "id": "path",
    "preset": "cirr-comp",
    "params": {
@@ -522,45 +565,6 @@ const STIFFNESS_DATA: CopiedDeck = {
    "ask": [
     "LSM 32 kPa with an elevated JVP. What is the likely explanation?",
     "Congestive hepatopathy from right heart failure, rather than cirrhosis, is the likely explanation."
-   ]
-  },
-  {
-   "id": "reliable",
-   "preset": "cirr-comp",
-   "cam": "liver",
-   "glow": [
-    "liver"
-   ],
-   "data": "tiles",
-   "tiles": [
-    "lsm",
-    "plt"
-   ],
-   "key": [
-    "lsm"
-   ],
-   "tool": {
-    "kind": "criteria",
-    "title": "Interpreting an LSM",
-    "short": "Interpreting LSM",
-    "ticks": false,
-    "lead": "Before acting on the value.",
-    "rule": "Baveno VIII 1.4, 1.10, 2.3",
-    "rows": [
-     "Measure it **fasting**",
-     "Index LSM **{fact:lsm.ge-10-kpa}**: repeat it or add a second test",
-     "Act on the **most recent** value",
-     "In alcohol-associated disease, a confirmed **{fact:share.ge-30-pct}** change is meaningful"
-    ]
-   },
-   "kicker": "Where LSM misleads",
-   "site": "sin",
-   "title": "Before you act on an LSM",
-   "line": "Measure LSM fasting, repeat or confirm a value {fact:lsm.ge-10-kpa}, and act on the most recent value. In alcohol-associated disease, a confirmed change of {fact:share.ge-30-pct} is meaningful.",
-   "notes": "The fasting rule applies to the diagnosis of cACLD and of CSPH alike. Instead of a repeat, another validated test for advanced fibrosis can confirm cACLD. Changes in LSM carry prognostic information; the change is judged as a relative one, and it goes with a corresponding change in the risk of liver-related events. Congestion and obesity, discussed above, are the other two sources of error. The model gives a single LSM for the patient; it does not show the variability between repeated measurements.",
-   "ask": [
-    "VCTE done after breakfast gives an LSM of 22 kPa. What next?",
-    "Repeat it fasting. LSM is always measured fasting, and a value {fact:lsm.ge-10-kpa} is repeated or confirmed with a second test. Sources: Baveno VIII 1.4."
    ]
   },
   {

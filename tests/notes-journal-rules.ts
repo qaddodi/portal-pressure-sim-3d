@@ -137,7 +137,7 @@ export const LAST_FILL = 0.5;
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
   'choose-treatment': 39, 'budd-chiari': 16, 'varices': 14, 'two-inflows': 16, 'two-lesions': 12, 'tips-complete': 27, 'lobule': 31, 'circulation': 48,
   'hyperdynamic': 47, 'albumin': 30, 'carvedilol': 37, 'doppler': 44, 'tips-doppler': 22, 'variceal-bleed': 37,
-  'where-resistance': 16,
+  'where-resistance': 16, 'spleen': 44,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];

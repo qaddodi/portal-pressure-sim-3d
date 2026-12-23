@@ -108,7 +108,7 @@ test('every key has a name, a short name and a unit; no two tiles share a name',
 });
 
 test('a slide that lists the keys gets the four tiles from its own state, and counts the change from the slide before', () => {
-  const slides = [{ id: 'a', tiles: [...KEYS] }, { id: 'b', tiles: [...KEYS], delta: true }] as unknown as CopiedSlide[];
+  const slides = [{ id: 'a', tiles: [...KEYS] }, { id: 'b', tiles: [...KEYS], delta: true, days: 7 }] as unknown as CopiedSlide[];
   const a = stateOf('cirr-decomp').fp, b = { ...a, una: 40, renin: 9.5 };
   const t = tilesAt(slides, [{ fp: a }, { fp: b }], 1, false)!;
   assert.deepEqual(t.keys, [...KEYS]);
@@ -161,14 +161,15 @@ test('a slide that lists the keys mounts in the card layer: the data card draws 
     const { stopsOf } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
     const deck = await reg.loadBuiltin('masld');
     const copied = copiedOf('masld') as { slides: { id: string; tiles?: string[]; tool?: unknown }[] };
-    // (a slide that carries a tiles card and no instrument, the MASLD talk's "regress-lobule": its tiles are swapped for the four in memory, for this test only, and put back; no talk is changed)
-    const at = copied.slides.findIndex((s) => s.id === 'regress-lobule');
+    // (a slide that carries a tiles card and no instrument, the MASLD talk's "alcohol": its tiles are swapped for the four in memory, for this test only, and put back; no talk is changed)
+    const at = copied.slides.findIndex((s) => s.id === 'alcohol');
     assert.ok(at >= 0 && !copied.slides[at]!.tool && (copied.slides[at]!.tiles?.length ?? 0) > 0, 'a tiles-card slide to stand in');
     const was = copied.slides[at]!.tiles;
     copied.slides[at]!.tiles = [...KEYS];
     restore = () => { copied.slides[at]!.tiles = was; };
     const stops = stopsOf(deck) as { kind: string; slide?: { id: string }; beats?: number }[];
-    const pos = { stop: stops.findIndex((s) => s.kind === 'slide' && s.slide?.id === 'regress-lobule'), beat: 0 };
+    const pos = { stop: stops.findIndex((s) => s.kind === 'slide' && s.slide?.id === 'alcohol'), beat: 0 };
+    pos.beat = Math.max(0, (stops[pos.stop]?.beats ?? 1) - 1);   // (she opens on her case card since 23 Dec: her tiles come with the answer)
     assert.ok(pos.stop >= 0, 'the slide has a stop');
     for (const size of [{ w: 1440, h: 900 }, { w: 402, h: 874 }]) {
       useUi.getState().setViewport({ ...size, safe: { top: 0, right: 0, bottom: 0, left: 0 } });

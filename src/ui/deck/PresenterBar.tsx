@@ -19,6 +19,7 @@ import { useLabels } from '../../scene/labels/store.ts';
 import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
 import { Control } from '../surface/Button.tsx';
 import { useRemote } from './remote/remote-store.ts';
+import { homeOf } from './home-of.ts';
 
 // the family's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const Chevron = ({ icon }: { icon: string }) => (
@@ -33,7 +34,9 @@ export function PresenterBar() {
   const vp = useUi((s) => s.vp);
   const move = useUi((s) => s.move);
   const jump = useUi((s) => s.jump);
-  const first = isFirst(pos), end = useUi((s) => atEnd(s));
+  // (in an aside the pill is the way back: Back, the count and a slide made for the question all return to the slide it was asked on, ui-store.ts `aside`)
+  const aside = useUi((s) => s.aside), home = aside ? homeOf(aside.from.pos.stop) : '', back = `Back to ${home}`;
+  const first = !aside && isFirst(pos), end = useUi((s) => !s.aside && atEnd(s));
   // (an iPhone runs the talk: the buttons fade off the big screen and the glass draws back to the colour key, deck-ui.css)
   const remote = useRemote((s) => s.on);
   const place = barOf(vp), barEl = useRef<HTMLDivElement>(null);
@@ -84,8 +87,16 @@ export function PresenterBar() {
         {barControls('pill', layout).map((c) => {
           // (the table says what stands in the pill and in which order: Back, the count, Next, the gear, End talk. A wide screen adds the key to a tooltip, a phone has none to press)
           switch (c.id) {
-            case 'prev': return <Control key={c.id} type="button" className="ib" aria-label={c.word} title={c.tip!} disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></Control>;
+            case 'prev': return <Control key={c.id} type="button" className="ib" aria-label={aside ? back : c.word} title={aside ? back : c.tip!}
+              disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></Control>;
             case 'slides':
+              if (aside) {
+                return (
+                  <Control key={c.id} type="button" className="pzb-n" title={back} aria-label={back} onClick={() => useUi.getState().endAside()}>
+                    <span className="pzb-nt">{home[0]!.toUpperCase() + home.slice(1)}</span>
+                  </Control>
+                );
+              }
               // presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
               return (
                 <Control key={c.id} type="button" className="pzb-n" {...opener('slides', jump)} title={c.tip!} onClick={() => useUi.getState().setJump()}
@@ -95,8 +106,8 @@ export function PresenterBar() {
               );
             case 'next':
               return (
-                <Control key={c.id} type="button" className="ib pzb-next" data-done={end ? 'true' : undefined} aria-label={end ? W.finishTalk : c.word}
-                  title={end ? 'Finish (→)' : c.tip!} onClick={() => advance('press')}>
+                <Control key={c.id} type="button" className="ib pzb-next" data-done={end ? 'true' : undefined} aria-label={aside?.made ? back : end ? W.finishTalk : c.word}
+                  title={aside?.made ? back : end ? 'Finish (→)' : c.tip!} onClick={() => advance('press')}>
                   <span className="pzb-ic pzb-ic-next"><Chevron icon={c.icon!} /></span>
                   <span className="pzb-ic pzb-ic-done" aria-hidden="true"><Chevron icon="check" />{stacked || sideways ? null : <span className="pzb-fin">Finish</span>}</span>
                 </Control>

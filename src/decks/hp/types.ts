@@ -33,7 +33,7 @@ export interface CopiedSlide {
   action?: Table | Table[] | null;
   days?: number | null;
   relax?: number | null;
-  /** the id of an earlier slide whose settled state this slide shows (the engine's restoreStep) */
+  /** the id of an earlier slide whose settled state this slide starts from (the engine's restoreStep), in place of the slide before's: its own steps, if any, act on it */
   sameAs?: string | null;
   ramp?: Table | null;
   lapse?: Table | null;

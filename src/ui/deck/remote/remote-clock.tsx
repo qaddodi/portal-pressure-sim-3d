@@ -24,7 +24,10 @@ export function Where({ talk, at }: { talk: TalkState; at: number }) {
   };
   return (
     <header className="rm-top">
-      <p role="status">{talk.i + 1} of {talk.n}{pace ? <> · <span className={/behind/.test(pace) ? 'rm-late' : ''}>{pace}</span></> : null}</p>
+      <p role="status">
+        {talk.aside ? `Aside from slide ${talk.i + 1}` : `${talk.i + 1} of ${talk.n}`}
+        {pace && !talk.aside ? <> · <span className={/behind/.test(pace) ? 'rm-late' : ''}>{pace}</span></> : null}
+      </p>
       <Control className="rm-clock" aria-label="Talk timer" data-up={up ? '' : undefined} onClick={() => setChoosing(true)}>
         <span>{up ? 'Time' : minutes ? `of ${minutes} min` : 'Set timer'}</span>
         <output role="timer" aria-live="off">{mmss(ms)}</output>

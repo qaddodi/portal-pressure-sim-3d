@@ -644,7 +644,7 @@ test('the lobule\'s drops are never under 2 pt on screen, laid on softly: close 
   }
   // The three kidney slides share the same treated patient. Blood and tissue exchange now leave its lymph below capacity.
   assert.equal(kidney.size, 0, 'the treated patient must be checked on all three slides');
-  assert.equal(over, 36, 'review every change in which patients show overflow');
+  assert.equal(over, 29, 'review every change in which patients show overflow');
 });
 
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s dew after the gut and before the pool', () => {

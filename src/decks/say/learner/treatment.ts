@@ -53,10 +53,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'was propranolol, or carvedilol according to their HVPG response to propranolol. Decompensation or death occurred in 16% with a beta-blocker and in 27% with '
       + 'placebo (hazard ratio 0.51), mostly because fewer patients developed ascites. Source: Baveno VIII 3.15; Villanueva, Lancet 2019; Yoon 2021.',
   },
-  'carv-2': {
-    title: 'Response to carvedilol',
-    line: 'The response to carvedilol is judged by the same rule as the response to propranolol.',
-  },
   'carv-sin': {
     title: 'Carvedilol and propranolol in the sinusoid',
     line: 'Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls further than with propranolol.',
@@ -109,23 +105,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'carvedilol lowers it to {hvpg@carv}, close to what they do in patients. '
       + '¶ The “TIPS: indication to follow-up” talk explains the stent and its complications, and the “Doppler ultrasound of TIPS” talk explains the flow through '
       + 'it.',
-  },
-  flowres: {
-    title: 'Flow, resistance and gradient with each treatment',
-    line: 'Each ring is the patient before treatment, and each dot is the patient on treatment. Drugs that reduce the inflow move the dot to the left. A TIPS moves it '
-      + 'down to a line of lower resistance.',
-    notes: 'The portal flow is on the x-axis and the gradient is on the y-axis. The gradient is the portal pressure gradient (PPG), or the PSG once a stent is in. By '
-      + 'Ohm’s law the gradient is equal to the flow multiplied by the resistance, so every line from the origin is one resistance, in mmHg per L/min. This is the '
-      + 'resistance of the whole portal circuit (gradient ÷ flow), which includes more than the intrahepatic resistance. '
-      + '¶ Propranolol, octreotide and terlipressin reduce the inflow. The pressure falls less than the flow does, and the dot therefore ends on a steeper line. '
-      + 'Carvedilol lowers the inflow about as much as propranolol, and it also ends on a steeper line. Its dot is the lowest of the drugs, but its α1 effect on the '
-      + 'intrahepatic resistance does not appear as a lower line in this figure. '
-      + '¶ Terlipressin lowers the inflow most, and the mean arterial pressure rises with it. The size of its effect here is the peak from small studies, and a '
-      + 'larger 2-hour cohort measured a much smaller fall, so only the direction should be read from it. With octreotide, tolerance develops quickly. A bolus acts '
-      + 'for minutes, and the dot is back at the ring within a quarter of an hour. '
-      + '¶ A TIPS is a channel from the portal vein to a hepatic vein, and the blood in it does not pass through the sinusoids. The flow rises and the pressure '
-      + 'falls, and the dot lands on a much lower line. All the values are calculated for this one patient and are not trial results.',
-    caveat: 'The value for terlipressin is its peak effect, and the value for octreotide is its effect in the first minutes. Neither shows the effect over hours.',
   },
   lad: {
     title: 'Pressure profile with each treatment',

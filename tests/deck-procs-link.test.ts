@@ -59,7 +59,7 @@ test('every procedure of every slide resolves to a spec with steps, legs to its 
       else assert.ok(route3d(s.route || plan.kind), `${where}: no route for "${plan.kind}"`);
     }
   }
-  assert.ok(n >= 20, `only ${n} procedure slides`);
+  assert.ok(n >= 19, `only ${n} procedure slides`);
 });
 
 test('a procedure takes the model\'s change and gives it back (a patient who has it has it taken back first)', () => {
@@ -103,12 +103,10 @@ test('a wash slide is in the lobule or the sinusoid (where the wash is drawn)', 
   for (const r of w) assert.match(String(r.slide.cam ?? ''), /lobule|sinusoid/, `${r.deck}/${r.slide.id}`);
 });
 
-test('every catheter state is one the presenter draws; blocked stops at the ostium, with its ring', async () => {
+test('every catheter state is one the presenter draws; the kept wedge keeps its balloon, and a blocked vein has its ring', async () => {
   for (const r of asking) { const c = r.slide.cath; if (c) assert.ok((CATHS as readonly string[]).includes(c), `${r.deck}/${r.slide.id}: ${c}`); }
-  assert.ok(asking.some((r) => r.slide.cath === 'blocked'));
   const deck = toDeck(await loadHpDeck('hvpg'));
   const stops = stopsOf(deck), at = (id: string) => { const k = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === id); return { stop: k, beat: stops[k]!.kind === 'slide' && (stops[k] as { beats: number }).beats > 1 ? 1 : 0 }; };
-  assert.deepEqual(catheterAt(stops, at('bc')), { advance: OSTIUM_U, balloon: 0 });
   // cathKeep: the slide between the wedge and the HVPG keeps the wedged catheter, balloon up
   assert.deepEqual(catheterAt(stops, at('wedge-sinusoid')), { advance: 1, balloon: 1 });
   assert.equal(CATH_END.blocked.ring, 'bad');

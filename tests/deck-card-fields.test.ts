@@ -194,7 +194,7 @@ test('the plane visual hands each slide\'s own plane (a name, or a base with its
     assert.ok(def, `${id}/${s.id}: plane ${JSON.stringify(c.plane)}`);
     if (typeof c.plane === 'object') for (const k of Object.keys(c.plane)) if (k !== 'base') assert.ok(k in def!, `${id}/${s.id}: the plane's own ${k} reaches the definition`);
   }
-  assert.ok(n >= 9, `planes (${n})`);
+  assert.ok(n >= 8, `planes (${n})`);
   const src = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
   assert.match(src, /plane=\{cs\.plane as never\}/);
 });

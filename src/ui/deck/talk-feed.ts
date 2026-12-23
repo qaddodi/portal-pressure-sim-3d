@@ -1,6 +1,6 @@
 // The talk as words, for a screen that runs beside it (the Presenter view, presenter-link.ts, and the iPhone remote, remote/remote-host.ts): each stop the talk reaches,
 // with the model's numbers for it. The notes model and the say lines come when the first watcher asks, so the boot never carries them.
-import { useUi } from '../ui-store.ts';
+import { useUi, type Aside } from '../ui-store.ts';
 import { lineText } from './line-text.ts';
 import { plainText } from '../text/tokens.ts';
 import { slideFps, type Fp } from '../talk/slide-states.ts';
@@ -10,6 +10,8 @@ import type { View } from './presenter-views.ts';
 export interface Talk {
   deck: { id: string; title: string; minutes?: number | undefined };
   views: View[]; stop: number; beat: number; beats: number;
+  /** in an aside: the slide the question was asked on, of how many (`deck.id` stays that talk's, so its clock goes on) */
+  aside: { stop: number; n: number; title: string; made: Aside['made'] } | null;
   /** slide i's words with its own numbers in them */
   say(i: number): (t: string) => string;
 }
@@ -23,7 +25,7 @@ const say = (fp: Fp | null) => (t: string) => { try { return lineText(String(t ?
 
 /** The talk on screen now; null with no talk, undefined while its words are still coming. */
 function talkNow(): Talk | null | undefined {
-  const { deck, stops, pos } = useUi.getState();
+  const { deck, stops, pos, aside } = useUi.getState(), home = aside?.from;
   if (!deck || !stops.length) return null;
   if (!viewsOf) return undefined;
   const fps = numbers?.deck === deck.id ? numbers.fps : [];
@@ -33,7 +35,9 @@ function talkNow(): Talk | null | undefined {
   const views = viewsOf(deck, sayOf ?? undefined, (t, at) => plainText(t, fps[at] ?? null, fpAt));
   const at = stops[pos.stop];
   return {
-    deck: { id: deck.id, title: deck.title, minutes: deck.minutes }, views, stop: pos.stop, beat: pos.beat, beats: at?.kind === 'slide' ? at.beats : 1,
+    deck: { id: (home?.deck ?? deck).id, title: (home?.deck ?? deck).title, minutes: (home?.deck ?? deck).minutes }, views,
+    aside: aside && home ? { stop: home.pos.stop, n: home.stops.length, title: viewsOf(home.deck)[home.pos.stop]?.title ?? '', made: aside.made } : null,
+    stop: pos.stop, beat: pos.beat, beats: at?.kind === 'slide' ? at.beats : 1,
     say: (i) => say(fps[i - 1] ?? null),
   };
 }
@@ -59,7 +63,7 @@ export function watchTalk(on: (t: Talk | null) => void): () => void {
     void Promise.all([import('./presenter-views.ts'), import('../../decks/say/index.ts')]).then(([v, s]) => { viewsOf = v.viewsOf; sayOf = s.sayOf; tell(); }, () => { loading = false; });
   }
   let at = useUi.getState();
-  const off = useUi.subscribe((s) => { if (s.deck !== at.deck || s.pos !== at.pos || s.stops !== at.stops) { at = s; tell(); } });
+  const off = useUi.subscribe((s) => { if (s.deck !== at.deck || s.pos !== at.pos || s.stops !== at.stops || s.aside !== at.aside) { at = s; tell(); } });
   tell();
   return () => { dead = true; off(); };
 }

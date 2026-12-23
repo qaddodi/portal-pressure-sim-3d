@@ -59,6 +59,7 @@ export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute' | 'secon
   // two rules (owner, 11 Dec 2026, deck review card 1; his one-rule Q12 of 3 Dec is replaced): the post-bleed slide is judged by ≥20% or an HVPG ≤12 mmHg
   'next-bleed/nsbb': 'secondary',
   'landmark-trials/predesci-test': 'acute',
+  'carvedilol/carv-sin': 'primary',
   'carvedilol/start': 'primary',
   'varices/predesci': 'primary',
   'treatment/prop': 'primary',
@@ -71,6 +72,7 @@ export const RESPONSE_RULE: Readonly<Record<string, 'primary' | 'acute' | 'secon
  *  a drug (PREDESCI), `fall` where it names the fall's two bands. The slide also names its baseline (`hvpgResp`) and its rule (RESPONSE_RULE). */
 export const RESPONSE_RULER: Readonly<Record<string, { kind: 'choice' | 'fall'; whose?: 'his' | 'her' }>> = {
   'landmark-trials/predesci-test': { kind: 'choice', whose: 'his' },
+  'carvedilol/carv-sin': { kind: 'fall' },
   'carvedilol/start': { kind: 'fall' },
   'varices/predesci': { kind: 'fall' },
   'treatment/carv-sin': { kind: 'fall' },

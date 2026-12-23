@@ -4,6 +4,7 @@ import { UI } from '../strings.generated.ts';
 import { norm, type Command } from './match.ts';
 import { useShell, openGuide } from '../shell/store.ts';
 import { sceneApi } from '../../scene/api.ts';
+import type { SlideRow } from './chunks.ts';
 import type { LensId } from '../../scene/lenses/model.ts';
 import { isWiredCommand, TESTS_PANE } from './wired.ts';
 import { useSettings } from '../../state/settings.ts';
@@ -26,7 +27,14 @@ import { shareView, notes } from '../talk/library.ts';
 import { HISTORIES } from '../histories/index.generated.ts';
 import { stopTalk } from '../shell/talk.ts';
 import { talkOn } from '../../state/deck.ts';
-export interface Extra extends Command { wired: boolean; deck?: string }
+import { askDays, askedParams, askOrder, askPatient, askSlide, type Answer } from '../deck/aside.ts';
+import { dryRun } from '../action/params.ts';
+import { said, daysWords } from './say.ts';
+export interface Extra extends Command {
+  wired: boolean; deck?: string;
+  /** in a talk: opens it as an aside; says what came of it */
+  ask?: (n: number | null) => Promise<Answer>;
+}
 
 const DAYS: Record<string, number> = { '+1 week': 7, '+1 month': 30, '+6 months': 180, '+1 year': 365 };
 const FEATURE_OF: Record<string, FeatureId> = { 'Undo the last change': 'undo', 'Compare from here': 'compare', Tests: 'tests', 'Doppler of the portal vein': 'tests', Endoscopy: 'tests' };
@@ -66,8 +74,36 @@ export function work(group: string, title: string): ((n: number | null) => void)
   return null;
 }
 
+/** In a talk a patient, an order, days ahead or a slide opens as an aside (deck/aside.ts), so the slide's own card never stands over another patient. Null: the command does as it always does. */
+function asideRun(c: Extra): ((n: number | null) => Promise<Answer>) | null {
+  if (c.slide) { const { deck, id } = c.slide; return () => askSlide(deck, id); }
+  const words = (n: number | null): string => said(c, n, askedParams()).say;
+  if (c.group === 'Treat' || c.group === 'Change') return (n) => askOrder(c.group, c.title, n, words(n));
+  if (c.group === 'Time' && (c.time || c.title in DAYS)) return (n) => { const d = c.time ? n ?? 0 : DAYS[c.title]!; return askDays(d, `${daysWords(d)} later`); };
+  const preset = c.group === 'Patient' ? UI.presets.find((p) => p.label === c.title) : undefined;
+  return preset ? () => askPatient(preset.id, preset.label) : null;
+}
+/** A question whose answer is the patient already on show. */
+export const SAME = 'That changes nothing for this patient.';
+/** The rows a talk leaves out: each puts a patient of its own on the figure for good, under the slide. */
+const NOT_IN_TALK = (c: Extra): boolean => c.group === 'History' || (c.group === 'App' && c.title === 'From readings')
+  || (c.group === 'Time' && (c.title === 'Restart this patient' || c.title === 'Until something happens'));
+type Start = (deckId: string, at?: number, slideId?: string | null) => void;
+
+/** Every command the search offers now. In a talk they are read against the patient of the slide on show, and `ask` is what a phone waits on. */
+export function buildCommands(start: Start, slides: readonly SlideRow[] = []): Extra[] {
+  if (!talkOn()) return allCommands(start, slides);
+  const params = askedParams();
+  let out: Extra[] = [];
+  if (params) dryRun(params, () => { out = allCommands(start, slides); }); else out = allCommands(start, slides);
+  return out.filter((c) => !NOT_IN_TALK(c)).map((c) => {
+    const ask = asideRun(c);
+    return ask ? { ...c, ask, run: (n) => { void ask(n).then((a) => { if (a === 'same') useShell.getState().say(SAME); }); } } : c;
+  });
+}
+
 /** Every command the search offers, with the work behind it where there is some. Rebuilt on open (cheap: a few hundred rows). */
-export function buildCommands(start: (deckId: string, at?: number, slideId?: string | null) => void, slides: readonly (readonly [string, string, string, string])[] = []): Extra[] {
+function allCommands(start: Start, slides: readonly SlideRow[]): Extra[] {
   const out: Extra[] = [];
   const add = (group: string, title: string, run: ((n: number | null) => void) | null, kw: string, num: string | null, hint: string, feat?: FeatureId) => {
     out.push({ group, title, kw: norm(`${title} ${kw}`), num, hint, wired: isWiredCommand(group, title), run: run ?? (() => { if (feat) runFeature(feat, title); else useShell.getState().say(notYet(title)); }) });

@@ -1,6 +1,6 @@
 // The iPhone remote's wire (docs/approved/lecture-remote.md): the code in the join card's QR, the hello by which each side proves it holds that code, and every message's shape.
 // Pure of the page, so a Node test drives it.
-export const PROTOCOL = 1;
+export const PROTOCOL = 2;
 export const REMOTE_QUERY = 'remote';
 const ROOM = /^[0-9a-z]{16}$/, KEY = /^[A-Za-z0-9_-]{43}$/;
 
@@ -58,6 +58,12 @@ const isAct = (v: unknown): v is Act => typeof v === 'string' && Object.hasOwn(A
 export type PhoneMsg =
   | { t: 'hello'; proof: string }
   | { t: 'next' | 'prev' | 'black' | 'ping' }
+  /** `home`: back to the slide a question was asked on; `finish`: the talk ends */
+  | { t: 'home' | 'finish' }
+  /** what he looks for, and the row he chose of the answer `n` */
+  | { t: 'find'; q: string; n: number } | { t: 'pick'; n: number; id: number }
+  /** the slide's own controls, as state `c` listed them: button i of set g, a slider's value, a button held down */
+  | { t: 'press'; c: number; g: number; i: number } | { t: 'set'; c: number; g: number; v: number } | { t: 'hold'; c: number; g: number; on: boolean }
   | { t: 'go'; i: number }
   | { t: 'act'; a: Act }
   | { t: 'pt'; x: number; y: number; n: number }
@@ -74,9 +80,18 @@ const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <
 const span = (v: unknown, most: number): v is number => typeof v === 'number' && v >= -most && v <= most;
 export function phoneMsg(m: unknown): PhoneMsg | null {
   if (!m || typeof m !== 'object') return null;
-  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; id?: unknown; proof?: unknown };
+  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; id?: unknown; proof?: unknown;
+    q?: unknown; c?: unknown; g?: unknown; v?: unknown; on?: unknown };
   if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
   if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
+  if (o.t === 'home' || o.t === 'finish') return { t: o.t };
+  if (o.t === 'find') return str(o.q) && o.q.length <= QUERY && int(o.n) ? { t: 'find', q: o.q, n: o.n } : null;
+  if (o.t === 'pick') return int(o.n) && int(o.id) ? { t: 'pick', n: o.n, id: o.id } : null;
+  if (int(o.c) && int(o.g)) {
+    if (o.t === 'press') return int(o.i) ? { t: 'press', c: o.c, g: o.g, i: o.i } : null;
+    if (o.t === 'set') return typeof o.v === 'number' && Number.isFinite(o.v) ? { t: 'set', c: o.c, g: o.g, v: o.v } : null;
+    if (o.t === 'hold') return { t: 'hold', c: o.c, g: o.g, on: o.on === true };
+  }
   if (o.t === 'go') return int(o.i) && o.i < 10000 ? { t: 'go', i: o.i } : null;
   if (o.t === 'act') return isAct(o.a) ? { t: 'act', a: o.a } : null;
   if (o.t === 'pt') return unit(o.x) && unit(o.y) && int(o.n) ? { t: 'pt', x: o.x, y: o.y, n: o.n } : null;
@@ -92,10 +107,29 @@ export function phoneMsg(m: unknown): PhoneMsg | null {
   return null;
 }
 
+/** The longest thing he may look for. */
+export const QUERY = 120;
+
+/** One of the slide's own controls: a row of buttons (`rows`: long answers, one under the other; `asks`: the closing questions, each opening its answer),
+ *  a slider, or a button that works while it is held. */
+export type Knob =
+  | { k: 'pick' | 'rows' | 'asks'; head: string; opts: { t: string; on: boolean }[] }
+  | { k: 'slide'; head: string; min: number; max: number; step: number; v: number; say: string }
+  | { k: 'hold'; head: string };
+/** In an aside: the slide it was asked on, whether Next goes on from here (a talk's own slide), and the readings before and after. */
+export interface AsideState { title: string; on: boolean; rows: { name: string; was: string | null; now: string }[] }
+export interface FoundRow { id: number; head: string; title: string; sub: string }
+
 /** The talk as the phone shows it. `ms` is how long the talk has run when this was sent: the two clocks are never compared. */
 export interface TalkState {
   n: number; i: number; beat: number; beats: number; minutes: number; ms: number;
   title: string; say: string; ask: string; next: string | null; black: boolean; act?: Act | '';
+  /** a Next from here ends the talk */
+  end: boolean;
+  /** the slide's own controls, and the number of this set of them */
+  knobs: Knob[]; c: number;
+  /** `i` is then the slide the question was asked on */
+  aside: AsideState | null;
 }
 /** `pic` is the sharp picture of a screen at rest, `live` a small one of a screen that moves. */
 export interface PicturePiece { t: 'pic' | 'live'; id: number; i: number; n: number; d: string; at?: number }
@@ -103,6 +137,9 @@ export interface SlideName { title: string; kicker: string }
 export type MacMsg =
   | { t: 'talk'; s: TalkState }
   | { t: 'list'; name: string; items: SlideName[] }
+  | { t: 'found'; n: number; rows: FoundRow[] }
+  /** what came of a chosen row: '' when it opened, else why not, in words */
+  | { t: 'picked'; why: string }
   | PicturePiece
   | { t: 'hello'; proof: string }
   | { t: 'busy' | 'old' | 'end' | 'ping' };
@@ -112,7 +149,19 @@ function talkState(s: unknown): s is TalkState {
   const o = s as Record<string, unknown>;
   return int(o.n) && int(o.i) && o.i < (o.n as number) && int(o.beat) && int(o.beats) && typeof o.minutes === 'number' && typeof o.ms === 'number'
     && str(o.title) && str(o.say) && str(o.ask) && (o.next === null || str(o.next)) && typeof o.black === 'boolean'
-    && (o.act === undefined || o.act === '' || isAct(o.act));
+    && (o.act === undefined || o.act === '' || isAct(o.act)) && typeof o.end === 'boolean' && int(o.c)
+    && Array.isArray(o.knobs) && o.knobs.every(isKnob) && (o.aside === null || isAside(o.aside));
+}
+const num = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+function isKnob(k: Record<string, unknown> | null): boolean {
+  if (!k || !str(k.head)) return false;
+  if (k.k === 'pick' || k.k === 'rows' || k.k === 'asks') return Array.isArray(k.opts) && k.opts.every((x) => !!x && str(x.t) && typeof x.on === 'boolean');
+  if (k.k === 'slide') return [k.min, k.max, k.step, k.v].every(num) && str(k.say);
+  return k.k === 'hold';
+}
+function isAside(a: unknown): boolean {
+  const o = a as Partial<AsideState> | undefined;
+  return !!o && str(o.title) && typeof o.on === 'boolean' && Array.isArray(o.rows) && o.rows.every((r) => !!r && str(r.name) && (r.was === null || str(r.was)) && str(r.now));
 }
 /** A message from the Mac, checked (a tab of another build sends another shape: it is not shown and changes nothing). */
 export function macMsg(m: unknown): MacMsg | null {
@@ -124,6 +173,11 @@ export function macMsg(m: unknown): MacMsg | null {
   if (o.t === 'list') {
     const ok = str(o.name) && Array.isArray(o.items) && o.items.every((x: SlideName) => !!x && str(x.title) && str(x.kicker));
     return ok ? { t: 'list', name: o.name as string, items: o.items as SlideName[] } : null;
+  }
+  if (o.t === 'picked') return str(o.why) ? { t: 'picked', why: o.why } : null;
+  if (o.t === 'found') {
+    const ok = int(o.n) && Array.isArray(o.rows) && o.rows.every((r: FoundRow) => !!r && int(r.id) && str(r.head) && str(r.title) && str(r.sub));
+    return ok ? { t: 'found', n: o.n as number, rows: o.rows as FoundRow[] } : null;
   }
   if (o.t === 'pic' || o.t === 'live') {
     const ok = int(o.id) && int(o.i) && int(o.n) && o.n <= 400 && o.i < o.n && str(o.d);

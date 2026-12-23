@@ -1,16 +1,15 @@
-// The HVPG re-wedge sequence of the presinusoidal talk (ncph), spread in after eus-ladder: a real low HVPG, the high direct gradient, a wedge that leaks, the re-wedge, a valid HVPG still low.
-
-// No pressure is typed: words read live tokens ({hvpg}, {eus}, {pv}). The communication is a catheter finding only: the engine's params.catheter.communication/.beyond decide validity, no pressure.
+// The isolated wedge in the HVPG talk, after its presinusoidal slide: a real low HVPG, a wedge that leaks through a communication, the re-wedge.
+// No pressure is typed. The communication is a catheter finding only: the engine's params.catheter decides whether a reading is valid.
 import type { CopiedSlide } from './hp/types.ts';
 
 const CATH = { kind: 'hvpg', catheter: true } as const;
-const KICKER = 'Site of resistance';
+const KICKER = 'Where HVPG misleads';
 /** The catheter the engine reports for: the right hepatic vein, wedged, with the communication present or not and the balloon beyond it or not. */
 const catheter = (communication?: boolean, beyond?: boolean) => ({
   catheter: { vein: 'R', wedged: true, ...(communication === undefined ? {} : { communication, beyond }) },
 });
 
-const ALL: CopiedSlide[] = [
+export const WEDGE_SLIDES: CopiedSlide[] = [
   {
     id: 'wedge-valid',
     cath: 'result',
@@ -23,31 +22,11 @@ const ALL: CopiedSlide[] = [
     notes:
       'A valid wedge is an isolated one: the balloon seals the hepatic vein, the static column equilibrates with the sinusoids upstream, and the ' +
       'tracing loses its pulsatility. In presinusoidal resistance that sinusoidal pressure is near normal, so a clean, valid HVPG is low and is not ' +
-      'evidence against portal hypertension. The sequence goes on to ask what the HVPG leaves out and then what happens when the wedge is not isolated. ' +
+      'evidence against portal hypertension. ' +
       'Sources: Baveno VIII; Seijo 2012 (PMID 22721839).',
     ask: [
       'The wedge is isolated and the tracing is clean. What does a low HVPG tell you in a patient with varices?',
       'That the sinusoids are not where the resistance lies. It does not exclude portal hypertension upstream of them.',
-    ],
-  },
-  {
-    id: 'wedge-direct',
-    cath: 'result',
-    tool: CATH,
-    data: 'tiles',
-    tiles: ['hvpg', 'eus', 'pv'],
-    key: ['hvpg', 'eus'],
-    kicker: KICKER,
-    site: 'presin',
-    title: 'What does the direct gradient show?',
-    line: 'The portal vein reads {pv}, and the EUS-PPG is {eus}. The HVPG of {hvpg} does not see that gradient, because the wedge sits downstream of the resistance.',
-    notes:
-      'The EUS-guided gradient is the pressure in the left portal vein minus the free pressure in the left hepatic vein, so it crosses the portal ' +
-      'tracts that the wedged catheter never samples. The HVPG is the wedged minus the free hepatic venous pressure, which spans the sinusoids ' +
-      'only. Sources: Santopaolo 2025 (PMID 40251984); Bissonnette 2012 (PMID 22554152); Baveno VIII.',
-    ask: [
-      'The portal vein pressure is high and the HVPG is low in the same patient. Is one of them wrong?',
-      'No. They sample different segments: the portal vein is upstream of the resistance, the wedge is downstream of it.',
     ],
   },
   {
@@ -91,31 +70,4 @@ const ALL: CopiedSlide[] = [
       'Deflate, advance the catheter beyond the communication, wedge again, and confirm with contrast that it stays in the vein.',
     ],
   },
-  {
-    id: 'wedge-revalid',
-    cath: 'result',
-    comm: 'beyond',
-    tool: { ...CATH, rewedge: true },
-    data: 'tiles',
-    tiles: ['hvpg', 'eus', 'pv'],
-    key: ['hvpg', 'eus'],
-    kicker: KICKER,
-    site: 'presin',
-    title: 'A valid HVPG, still low',
-    line: 'Isolated, the wedge reads an HVPG of {hvpg}. The portal vein still reads {pv} and the EUS-PPG {eus}: the gap lies upstream of the sinusoids, where the wedge does not reach.',
-    notes:
-      'The re-wedged HVPG is valid and, in presinusoidal disease, still low, so the communication explains why a reading was lost and not why it is ' +
-      'low. The two sample different segments, so they differ: the EUS gradient lies across the left lobe, from its portal branch to its hepatic vein, ' +
-      'and the HVPG across the sinusoids of the right lobe, from the wedged to the free right hepatic vein. Sources: Santopaolo 2025 (PMID 40251984); Bissonnette ' +
-      '2012 (PMID 22554152); Baveno VIII.',
-    ask: [
-      'After the re-wedge the HVPG is valid and still low, with a high portal pressure. What does that mean?',
-      'The HVPG is correct for what it measures, the sinusoids. The resistance is upstream of them, in the portal tracts.',
-    ],
-  },
 ];
-
-/** The two slides that need nothing new from the engine: they stand in the talk now. */
-export const WEDGE_SEQUENCE: CopiedSlide[] = ALL.slice(0, 2);
-/** The leak, the re-wedge and the valid HVPG again (they read the engine's communication params). */
-export const WEDGE_COMMUNICATION: CopiedSlide[] = ALL.slice(2);

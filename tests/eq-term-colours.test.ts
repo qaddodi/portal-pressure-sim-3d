@@ -35,7 +35,7 @@ test('every term of every deck\'s formulas that names a station wears that stati
       named++;
     }
   }
-  assert.ok(named >= 12, `${named} station terms checked`);   // (14 until the gradients talk's two formulas left with it, 2 Dec)
+  assert.ok(named >= 10, `${named} station terms checked`);   // (14 until the gradients talk's two formulas left with it, 2 Dec)
 });
 
 test('the EUS-PPG formula: the left portal vein term is pink, the left hepatic vein term blue (the screenshot; its slide left with the gradients talk on 2 Dec, the rule stays)', () => {

@@ -263,17 +263,17 @@ test('the communication clock: the tip hops past the bridge with the balloon dow
   assert.deepEqual([c.ahead, c.leak, c.bridge, c.dip], [1, 0, 0, 1]);
 });
 
-test('the re-wedge slides: five slides on a wedged catheter, no pressure typed, they validate and stand in the talk', async () => {
+test('the re-wedge slides: three slides of the HVPG talk on a wedged catheter, no pressure typed, they validate and stand in the talk', async () => {
   const { toDeck } = await import('../src/decks/hp/deck.ts');
   const { validateDeck } = await import('../src/decks/schema.ts');
-  const { DECK } = await import('../src/decks/hp/data/ncph.ts');
+  const { DECK } = await import('../src/decks/hp/data/hvpg.ts');
   const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-valid');
-  assert.ok(at >= 0 && ids.includes('wedge-revalid'));
+  assert.ok(at >= 0 && ids.includes('wedge-rewedge'));
   assert.deepEqual(validateDeck(deck), []);
   const by = (id: string) => deck.slides[ids.indexOf(id)]!;
-  assert.deepEqual(['wedge-valid', 'wedge-direct', 'wedge-leak', 'wedge-rewedge', 'wedge-revalid'].map((id) => [by(id).cath, by(id).comm]),
-    [['result', undefined], ['result', undefined], ['wedge', 'leak'], ['wedge', 'beyond'], ['result', 'beyond']]);
-  for (const id of ['wedge-valid', 'wedge-direct', 'wedge-leak', 'wedge-rewedge', 'wedge-revalid']) {
+  assert.deepEqual(['wedge-valid', 'wedge-leak', 'wedge-rewedge'].map((id) => [by(id).cath, by(id).comm]),
+    [['result', undefined], ['wedge', 'leak'], ['wedge', 'beyond']]);
+  for (const id of ['wedge-valid', 'wedge-leak', 'wedge-rewedge']) {
     const text = `${by(id).line ?? ''} ${(by(id).ask ?? []).join(' ')}`;
     assert.equal(/(?<![{:\w])\d/.test(text.replace(/\{[^}]*\}/g, '')), false, `${id}: a pressure or a count typed in the words`);
   }

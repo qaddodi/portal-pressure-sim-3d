@@ -2080,7 +2080,7 @@ export const UI = {
    "id": "albumin",
    "title": "Albumin: when to give it",
    "short": "Albumin: when to give it",
-   "summary": "The four indications for short-term albumin, large-volume paracentesis, long-term albumin when a TIPS is not possible, and terlipressin with albumin in HRS-AKI, with what the volume does to the pressures.",
+   "summary": "Albumin with large-volume paracentesis, in SBP and with terlipressin in HRS-AKI, the four indications side by side, and long-term albumin when a TIPS is not possible.",
    "topic": "more",
    "level": "advanced",
    "minutes": 9
@@ -2134,7 +2134,7 @@ export const UI = {
    "id": "carvedilol",
    "title": "Carvedilol, from the first visit to stopping",
    "short": "Carvedilol, start to stopping",
-   "summary": "Carvedilol through every stage of cirrhosis: when to start it, when to reduce or hold it, and when the HVPG lets it stop.",
+   "summary": "Carvedilol through every stage of cirrhosis: how it lowers portal pressure, when to start it, when to reduce or hold it, and when the HVPG lets it stop.",
    "topic": "more",
    "level": "core",
    "minutes": 12
@@ -2243,7 +2243,7 @@ export const UI = {
    "id": "kidney",
    "title": "Same pressure, different kidney",
    "short": "Same pressure, different kidney",
-   "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",
+   "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, HRS-AKI, and the steps before a TIPS.",
    "topic": "more",
    "level": "advanced",
    "minutes": 13
@@ -2315,7 +2315,8 @@ export const UI = {
    "id": "outflow",
    "title": "Congestion: SOS, the heart and the IVC",
    "short": "Postsinusoidal and posthepatic",
-   "summary": "Sinusoidal obstruction syndrome, heart failure, constrictive pericarditis and an IVC web: hepatic venous outflow obstruction, and what hepatic venous catheterization and Doppler show in each.",
+   "summary": "Heart failure, constrictive pericarditis, an IVC web and sinusoidal obstruction syndrome: hepatic venous outflow obstruction, and what hepatic " +
+     "venous catheterization and Doppler show in each.",
    "topic": "more",
    "level": "advanced",
    "minutes": 14
@@ -2460,8 +2461,8 @@ export const UI = {
    "id": "varices",
    "title": "Collaterals and varices",
    "short": "Collaterals and varices",
-   "summary": "Six months of progression, then the esophageal varices, what makes one bleed, the prophylaxis in outline, carvedilol at CSPH, and the other collateral " +
-    "routes. Ends with why heart failure rarely causes varices.",
+   "summary": "Six months of progression, then the esophageal varices and the other collateral routes, why heart failure rarely causes varices, what makes a " +
+     "varix bleed, carvedilol at CSPH, and how a first and a second bleed are prevented.",
    "topic": "complications",
    "level": "core",
    "minutes": 13

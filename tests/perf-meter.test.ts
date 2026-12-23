@@ -177,6 +177,15 @@ test('the calibration kernel is fixed work and its line names the device\'s fact
   assert.match(calibrationLine(1.76), /takes 1\.76 ms here, 0\.88 in node: node's ms times 2\.0 is this device's/);
 });
 
+test('a report opened or copied reads the processor at that moment, whether or not the quiet background had a turn', async () => {
+  const { calibrateNow, calibrationHistory, calibrationMs } = await import('../src/clock/calibrate.ts');
+  let t = 0;
+  const before = calibrationHistory().length;
+  assert.equal(calibrateNow(() => (t += 4)), calibrationMs());
+  assert.equal(calibrationHistory().length, before + 1);
+  assert.ok(calibrationMs()! > 0 && calibrationMs()! <= 8, `time over runs: ${calibrationMs()}`);
+});
+
 test('the chip meter splits a frame by pass: the wait before its first command, each pass, and the end; plain frames carry two fences and give the whole', () => {
   const { gl, signals } = fakeGl();
   let now = 0;

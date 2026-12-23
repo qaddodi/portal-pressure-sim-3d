@@ -52,15 +52,6 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
     notes: 'The zones of the LSM and platelet plane are the rules for untreated disease, in which an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} '
       + 'rules CSPH out. After cure his stiffness has decreased and his platelet count has increased, but both still lie in the indeterminate zone.',
   },
-  'path-stopcarv': {
-    title: 'Carvedilol after CSPH has resolved',
-    line: 'CSPH has resolved at an HVPG of {hvpg} ({fact:gradient.lt-10-mmhg|pill}) measured off carvedilol. Stopping the drug is considered in recompensated '
-      + 'patients, and it is not established for a patient who never decompensated. HCC surveillance continues.',
-    notes: 'The statement on stopping carvedilol is a weak recommendation. The statements on showing that CSPH has resolved are also written for recompensated '
-      + 'patients. Of those criteria, only the HVPG branch applies to him. The stiffness cut-offs do not apply, and the older post-cure rule, an LSM cut-off with '
-      + 'platelets, is not part of Baveno VIII. ¶ In a recompensated patient, varices and collaterals may persist after CSPH has resolved, and they are no reason '
-      + 'to keep the drug. Source: Baveno VIII 3.14b, 7.15 to 7.19.',
-  },
   high: {
     title: 'A higher HVPG before cure',
     line: 'With an HVPG of {hvpg}, large varices and a trace of ascites on ultrasound, she starts carvedilol with the antivirals, for her CSPH and her large varices.',
@@ -75,13 +66,6 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
       + 'continues carvedilol.',
     notes: 'When the HVPG starts well above {fact:hvpg.below-10-mmhg}, a partial fall leaves it above this value. CSPH therefore often persists after cure, and the '
       + 'risk of decompensation persists with it. HCC surveillance {fact:afp.every-6-months} continues.',
-  },
-  'high2-plane': {
-    title: 'LSM and platelet count of the second patient',
-    line: 'The trail of her values runs from before the cure to two years later and ends in the indeterminate zone. Her HVPG is still {hvpg} '
-      + '({fact:hvpg.ormore-10-mmhg} or more), so carvedilol is continued.',
-    notes: 'The plane describes untreated disease, and her trail ends in its indeterminate zone. The stiffness and the platelet count therefore cannot settle whether '
-      + 'CSPH persists, and the measured HVPG does.',
   },
   masld: {
     title: 'Weight loss and liver stiffness in MASLD',
@@ -113,18 +97,6 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
       + 'HVPG, the LSM and the platelet count before treatment, at 1 year and at 2 years, with the highest pressure first. '
       + '¶ The MASLD and alcohol patients were followed for one year in the sections above. Their second year assumes that fibrosis regresses at the same pace as in '
       + 'the first. Real patients vary far more, and the pressure can stop falling. The patient who starts highest continues carvedilol.',
-  },
-  relation: {
-    title: 'Persistence of CSPH after cure',
-    line: 'Cure lowered the HVPG of the first patient from {hvpg@before} to {hvpg@year2} ({fact:gradient.lt-10-mmhg|pill}). The second patient started at {hvpg@high} '
-      + 'and is at {hvpg} two years later, still {fact:csph.hvpg|pill}.',
-    notes: 'The figure relates the LSM on the x-axis to the HVPG and the platelet count on the y-axis. It follows one liver at degrees of fibrosis from mild to '
-      + 'severe cirrhosis, with each point at steady state after a year. When the cause is cured the fibrosis regresses, and the patient moves down this line. '
-      + 'The fibrosis of the second patient regresses less over the two years. ¶ The dashed lines mark 10 on both axes, which are the HVPG and LSM cut-offs that '
-      + 'Baveno VIII gives for a recompensated patient. These two patients never decompensated, so the resolution of CSPH is judged by the HVPG off carvedilol. '
-      + 'How far the HVPG must fall to prevent decompensation is not yet established (earlier Baveno consensus, which Baveno VIII keeps). ¶ Real recoveries vary '
-      + 'far more than these points. The MASLD patient is not included, because at a BMI of 30 or more the LSM overestimates the portal pressure and the line '
-      + 'does not describe her. Source: Baveno VIII 1.16, 7.16, 7.19, Fig. 2.',
   },
   summary: {
     title: 'Summary of treating the cause',

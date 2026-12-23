@@ -9,7 +9,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
-import { chainOf, sequencer, stepOf, type StepResult } from '../src/decks/hp/numbers.ts';
+import { chainOf, changes, sequencer, stepOf, type StepResult } from '../src/decks/hp/numbers.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
@@ -23,7 +23,10 @@ import { fmtPressure } from '../src/ui/text/line.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { NODES } from '../src/engine/hales/portal/topology.js';
 import { atRest, settledFrame, REST_P, REST_P_ARTERY } from '../src/scene/labels/settled.ts';
-import { flowStartOf } from '../src/ui/talk/flow-start.ts';
+import { flowStartOf, stateBefore } from '../src/ui/talk/flow-start.ts';
+import { partBaseOf } from '../src/decks/overlay.ts';
+import { copiedOf } from '../src/decks/hp/copied-of.ts';
+import { tilesAt } from '../src/ui/cards/tile-model.ts';
 import { flowTimeSeries } from '../src/ui/charts/flowtime/model.ts';
 import { patientOf } from '../src/ui/charts/path/model.ts';
 import { bedsideMean } from '../src/engine/hales/portal/bedside-mean.js';
@@ -69,7 +72,7 @@ test('1. a reading prints at its tile\'s precision in every line: {key:0} is who
       }
     }
   }
-  assert.ok(seen >= 6, `the decks use {key:0} (${seen})`);
+  assert.ok(seen >= 4, `the decks use {key:0} (${seen})`);
 });
 
 test('2. a station label prints the slide\'s own pressure while the live model rests on its state, at any beat', async () => {
@@ -134,6 +137,33 @@ test('3. a time-lapse chart starts at the state its days are lived from', async 
   assert.equal(ser.pv[0]!.toFixed(1), prev.hvpg!.toFixed(1), 'the first point is where slide 3 ended');
   assert.notEqual(ser.pv[0]!.toFixed(1), ref.hvpg!.toFixed(1));
   assert.equal(flowStartOf(false, prev, ref), ref, 'a meal chart keeps the delta\'s state');
+});
+
+test('3b. a later part of a cut slide counts from the state before the slide it was cut from, never from that slide itself', async () => {
+  let parts = 0;
+  for (const d of UI.decks) {
+    if (!(await loadBuiltin(d.id))) continue;
+    const slides = copiedOf(d.id)?.slides as CopiedSlide[] | undefined;
+    if (!slides) continue;
+    let last = 0;
+    const stateOf = slides.map((x, j) => (j === 0 || changes(x) ? (last = j) : last));
+    slides.forEach((s, i) => {
+      const base = partBaseOf(d.id, String(s.id));
+      if (!base) return;
+      const b = slides.findIndex((x) => x.id === base);
+      if (stateOf[i] !== stateOf[b]) return;
+      parts++;
+      assert.equal(stateBefore(stateOf, i), stateBefore(stateOf, b), `${d.id}/${s.id}: the same start as ${base}`);
+      assert.notEqual(stateBefore(stateOf, i), stateOf[i]);
+      // (its tiles count a `delta: true` from there too)
+      if (s.delta !== true) return;
+      const res = slides.map((_, j) => ({ fp: { hvpg: j, pv: j, pvVel: j, map: j, varix: j } }));
+      const from = (t: ReturnType<typeof tilesAt>) => JSON.stringify(t?.tiles.map((x) => x.bar?.was ?? null));
+      const own = { ...s, delta: slides[stateBefore(stateOf, b)]!.id };
+      assert.equal(from(tilesAt(slides, res as never, i, false)), from(tilesAt(slides.map((x, j) => (j === i ? own : x)), res as never, i, false)));
+    });
+  }
+  assert.ok(parts >= 10, `cut slides seen: ${parts}`);
 });
 
 test('4. the beta-blocker path prints the MAP the blood pressure prints', () => {

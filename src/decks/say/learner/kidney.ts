@@ -45,31 +45,15 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
       + 'nervous system and vasopressin are activated. The kidneys retain sodium and water. In this patient the renin is raised, and the urine sodium falls as soon '
       + 'as the diuretics stop. At a late stage compensatory renal vasoconstriction contributes to hepatorenal syndrome-acute kidney injury (HRS-AKI). '
       + '¶ A nonselective beta-blocker can lower a blood pressure that is already low. Baveno VIII therefore reduces or stops the drug at a systolic '
-      + '{fact:carvedilol.hold.sbp} or a mean arterial pressure (MAP) {fact:carvedilol.hold.map}, or with HRS-AKI, and the decisions in the sections that follow '
-      + 'depend on this blood pressure. Source: AASLD 2024, introduction and Figure 2; Baveno VIII 4.6; Badura 2023.',
-  },
-  pressure: {
-    title: 'Abdominal perfusion pressure',
-    line: 'The abdominal perfusion pressure (APP) is calculated by subtracting the intra-abdominal pressure (IAP) from the MAP.',
-    notes: 'The APP drives blood through the kidneys and the other abdominal organs. The definition comes from the World Society of the Abdominal Compartment '
-      + 'Syndrome (WSACS). In critically ill adults a normal IAP is about 5 to 7 mmHg, which reduces the APP only slightly. Tense ascites raises the IAP and '
-      + 'lowers the APP, and paracentesis raises the APP again. Source: WSACS consensus, PMID 23673399.',
-  },
-  'pressure-2': {
-    title: 'Abdominal perfusion pressure and renal function',
-    line: 'At a blood pressure of {map} and an IAP of {iap}, the abdominal perfusion pressure (APP) is {rpp}.',
-    caveat: 'The APP is a pressure and does not measure kidney function. No guideline gives it a normal range.',
-    notes: 'The APP also differs from the renal perfusion pressure, which is the renal artery pressure minus the renal vein pressure. The WSACS consensus made no '
-      + 'recommendation on an APP-directed resuscitation target. The Baveno VIII thresholds for the beta-blocker apply to the blood pressure itself. The decisions '
-      + 'that follow therefore depend on the blood pressure and the creatinine, and the APP is given only here. No creatinine is given for this patient, and the '
-      + 'pressures alone do not show whether a kidney is injured or recovering. Source: WSACS consensus, PMID 23673399; Baveno VIII 4.6.',
+      + '{fact:carvedilol.hold.sbp} or a mean arterial pressure (MAP) {fact:carvedilol.hold.map}, or with HRS-AKI. '
+      + 'Source: AASLD 2024, introduction and Figure 2; Baveno VIII 4.6; Badura 2023.',
   },
   tense: {
     title: 'Tense ascites after four months without diuretics',
-    line: 'Later he stops his diuretics. After four months {asc} of ascites has accumulated, and the IAP has risen from {iap@pressure} to {iap}, with his MAP at '
-      + '{map}. His urine sodium, {una@two} the day after he stopped, is back to {una}.',
-    notes: 'The IAP rises with the volume of ascites, and it rises more steeply once the ascites is tense. The MAP hardly changes, so the APP falls because the '
-      + 'IAP rises. Tense ascites also compresses the renal veins and reduces the urine output. When the IAP was raised to 20 mmHg by external compression in '
+    line: 'Later he stops his diuretics. After four months {asc} of ascites has accumulated, and the intra-abdominal pressure (IAP) has risen '
+      + 'from {iap@arteries} to {iap}, with his MAP at {map}. His urine sodium, {una@two} the day after he stopped, is back to {una}.',
+    notes: 'The IAP rises with the volume of ascites, and it rises more steeply once the ascites is tense. The MAP hardly changes. '
+      + 'Tense ascites also compresses the renal veins and reduces the urine output. When the IAP was raised to 20 mmHg by external compression in '
       + 'humans, the renal vein pressure increased from 5.8 to 18.3 mmHg and the urine flow fell by half. ¶ In the first days without diuretics the kidneys '
       + 'excrete less sodium than he eats. The retained sodium and water refill the circulation, and the renin falls, although it stays raised. The retained '
       + 'sodium then collects in the ascites, and the urine sodium increases until it again equals the intake. At this steady state even a kidney that is '
@@ -80,32 +64,17 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
     title: 'Large-volume paracentesis with albumin',
     line: 'Large-volume paracentesis (LVP) drains the ascites to {asc}, and the IAP falls to {iap}. Albumin is given with it, and his blood pressure stays close to '
       + 'its earlier value, {map} from {map@tense}.',
-    notes: 'The IAP has returned to its resting level. The MAP changes little with the paracentesis, so the APP rises as the IAP falls. '
+    notes: 'The IAP has returned to its resting level. The MAP changes little with the paracentesis. '
       + '¶ Without albumin, LVP can lower the effective arterial blood volume further and cause AKI. Infused albumin raises the serum albumin, and its oncotic '
       + 'pressure draws water into the vessels and expands the plasma volume. Source: AASLD 2021; EASL 2018; Heybe and Mehta 2024.',
-  },
-  carv: {
-    title: 'Carvedilol and the blood pressure',
-    line: 'Carvedilol’s α1 blockade lowers his MAP to {map:mean}.',
-    notes: 'All nonselective beta-blockers (NSBBs) decrease the cardiac output. Carvedilol also blocks the α1 receptors through which norepinephrine constricts the '
-      + 'arteries, and the vessels dilate. In this patient the fall in pressure is small, and the MAP stays above the Baveno VIII threshold. In a patient with a '
-      + 'lower baseline MAP, or with hemorrhage or infection, the same fall can take the MAP below that threshold. Source: Baveno VIII 4.4, 4.6, 4.7; Qaqish 2024; '
-      + 'Sauerbruch 2023.',
-  },
-  'carv-2': {
-    title: 'Dose reduction and discontinuation of carvedilol',
-    line: 'The dose is reduced or the drug is stopped if the systolic stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or with HRS-AKI.',
-    notes: 'AASLD 2024 adds that a low systolic pressure may attenuate the survival benefit of an NSBB, possibly by lowering the renal perfusion and raising the risk '
-      + 'of HRS-AKI. It suggests a switch to propranolol or nadolol for a patient whose blood pressure is low on low-dose carvedilol. Carvedilol is otherwise the '
-      + 'preferred NSBB. The “Carvedilol, from the first visit to stopping” talk explains when to reduce, stop and restart it. Source: Baveno VIII 4.4, 4.6, 4.7.',
   },
   terli: {
     title: 'Terlipressin with albumin in HRS-AKI',
     line: 'Terlipressin with albumin is considered for HRS-AKI, preferably as a continuous infusion from {2 to 3 mg/24 h}. His blood pressure rises to {map}.',
     notes: 'Terlipressin is a vasopressin analog that constricts the splanchnic and systemic arteries. Blood moves from the splanchnic circulation back into the '
       + 'systemic circulation, and the MAP rises. The albumin expands the circulating volume. As the arteries are filled again, the activity of the '
-      + 'renin–angiotensin–aldosterone and sympathetic nervous systems, which constrict the renal vessels, decreases. Carvedilol is held during the infusion, so his '
-      + 'heart rate is slightly higher than it was on carvedilol. The blood pressure alone does not show whether the renal function recovers. '
+      + 'renin–angiotensin–aldosterone and sympathetic nervous systems, which constrict the renal vessels, decreases. The '
+      + 'blood pressure alone does not show whether the renal function recovers. '
       + '¶ The Baveno VIII recommendation for terlipressin with albumin is LoE 1, strong, and the infusion is preferred to reduce adverse events. Norepinephrine is '
       + 'the alternative when terlipressin is unavailable, contraindicated or not tolerated (LoE 1, strong). AASLD 2021 gives norepinephrine as a continuous '
       + 'infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. '
@@ -125,12 +94,12 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
       + '1995). The response of a given patient’s kidneys and heart cannot be predicted from the pressures. Source: Baveno VIII 6.9.',
   },
   summary: {
-    title: 'Summary of the effects on the MAP and the IAP',
-    line: 'When the diuretics are stopped, ascites accumulates until the urine sodium matches the diet again. Paracentesis lowers the IAP. Carvedilol lowers the MAP, '
-      + 'and terlipressin with albumin raises it.',
-    notes: 'A raised sinusoidal pressure may signal the kidneys to retain sodium, as the hepatorenal reflex proposes. Vasodilation of the splanchnic arteries keeps the '
-      + 'MAP low, and for this reason a vasoconstrictor helps. Carvedilol lowers the MAP further. It is reduced or stopped when the blood pressure is below the '
-      + 'Baveno VIII thresholds or HRS-AKI develops, and it is restarted once these have resolved. Norepinephrine is the alternative to terlipressin. Chronic kidney '
-      + 'disease is staged by eGFR before a TIPS, because no pressure in the table measures renal function.',
+    title: 'Summary: sinusoidal pressure and renal sodium retention',
+    line: 'Both men have a high portal vein pressure. Only the man with cirrhosis has a high pressure in the sinusoids, and only his kidneys retain sodium.',
+    notes: 'The table compares the two men described at the beginning. In schistosomiasis the HVPG is near normal, the urine sodium matches the diet and there is '
+      + 'no ascites. In cirrhosis the HVPG is high, the urine sodium is low and ascites accumulates. The studies of Unikowsky and Jalan support the same '
+      + 'conclusion, that the kidneys respond to the pressure inside the liver. ¶ In decompensated cirrhosis the vasodilation of the splanchnic arteries keeps the '
+      + 'MAP low, and for this reason a vasoconstrictor helps in HRS-AKI. Norepinephrine is the alternative to terlipressin. Chronic kidney disease is staged by '
+      + 'eGFR before a TIPS. Source: Unikowsky 1983; Jalan 1997.',
   },
 };

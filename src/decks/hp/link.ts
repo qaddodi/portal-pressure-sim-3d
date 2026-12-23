@@ -85,7 +85,7 @@ export function linkStates(deck: Deck): () => void {
     const { stops, pos } = useUi.getState();
     const stop = stops[pos.stop];
     if (!stop) return;
-    if (pos.stop !== lastStop) { from = lastStop; lastStop = pos.stop; waiting = null; lapseShown = 'none'; offerReplay(null); }
+    if (pos.stop !== lastStop) { from = useUi.getState().returned === pos ? pos.stop + 1 : lastStop; lastStop = pos.stop; waiting = null; lapseShown = 'none'; offerReplay(null); }
     if (pushedAt >= 0 && pos.stop !== pushedAt) { pushedAt = -1; reframe(); }
     const res = useStates.getState().results[deck.id];
     const i = stateIndex(stop.kind, pos.stop, ids.length);

@@ -58,12 +58,12 @@ test('Albumin 3\'s amendments anchor on the copied deck, and are made from the o
   }
   assert.equal(at(raw, 'tap').action.kind, 'paracentesis');
   assert.equal(at(d, 'tap').action.mL, LVP_ML);
-  assert.deepEqual(at(d, 'ind').ramp.albumin, [2.8, CASE_ALBUMIN]);
+  assert.deepEqual(at(d, 'case').ramp.albumin, [2.8, CASE_ALBUMIN]);
   assert.match(at(d, 'tap').line, /^LVP drains 6 L, leaving \{asc\}\. Above 5 L, albumin is recommended at \{6 to 8 g\} per liter removed: 36 to 48 g here\./);
   // (the note no longer retells the dose the line gives: 1 Dec, "NO repetitions", tests/notes-no-repeats.test.ts)
   assert.doesNotMatch(at(d, 'tap').notes, /\d+ to \d+ g after/, 'the grams are the line\'s alone');
   // (the case reads the ramp's end, CASE_ALBUMIN, from the model: words read the model, H1)
-  assert.match(at(d, 'ind').vignette, /serum albumin is \{salb\}\./);
+  assert.match(at(d, 'case').vignette, /serum albumin is \{salb\}\./);
   assert.equal(at(raw, 'tap').action.mL, 5100, 'the copy itself is untouched (amend works on a clone)');
 });
 

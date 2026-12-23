@@ -22,6 +22,8 @@ His rule while building from mocks (21 Dec): apply the build everywhere it makes
   as typed, every slide title (`slides.generated.ts`, `scripts/gen-search-slides.mjs`), time phrases (`+3 months`,
   `in 2 weeks`, capped at 10 years), unit words ignored (`tips 10 mm`).
 - **Keys**: ↑↓ move, Enter run, Tab finishes the name and keeps the number, Esc closes.
+- **During a talk** (23 Dec) a patient, a treatment, days ahead or a slide opens as a slide of its own, and Back, the count or Esc returns to the slide you were on
+  (`docs/approved/lecture-remote.md`, "Questions from the room"). Histories, From readings, Restart and "Until something happens" are not offered there.
 - **Sizes are one table** (`RANGES` in `src/ui/treat/palette-orders.ts`): what Search says and what the order does read
   the same range, so the words can never promise a size the order will not place.
 

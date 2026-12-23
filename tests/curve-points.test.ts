@@ -100,6 +100,6 @@ test('a typed percent change or note value is what the baked chart or state give
   const clot = chartOf('two-inflows', 'relation')!, end = (n: string): number => clot.series.get(n)!.at(-1)!;
   const note = slideOf('two-inflows', 'relation').notes, [wi, wo] = [Math.round(end('liver')), Math.round(end('No buffer'))];
   assert.ok(note.includes(`leaves this patient ${wo}% of normal liver flow instead of ${wi}%: a fall of ${100 - wo} points instead of ${100 - wi}`), 'the Two inflows note gives the chart\'s two ends');
-  const lymph = (bakedById('ascites')!.states[decks.find((d) => d.id === 'ascites')!.slides.findIndex((s) => s.id === 'where-fig')]!.fp as { hepLymph: number }).hepLymph;
+  const lymph = (bakedById('ascites')!.states[decks.find((d) => d.id === 'ascites')!.slides.findIndex((s) => s.id === 'ladder')]!.fp as { hepLymph: number }).hepLymph;
   assert.ok(slideOf('ascites', 'where-sin').notes.includes(`decompensated cirrhotic liver about ${lymph.toFixed(1)};`), `the lymph note gives the decompensated liver's ${lymph.toFixed(2)} mL/min`);
 });

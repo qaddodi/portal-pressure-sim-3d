@@ -1,5 +1,6 @@
 // The deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
+import { FORWARD } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 
 const DECK_DATA: CopiedDeck = {
@@ -161,43 +162,13 @@ const DECK_DATA: CopiedDeck = {
    ]
   },
   {
+   ...FORWARD,
    "id": "forward",
-   "cam": "portal",
-   "terms": [
-    "pv"
-   ],
    "tool": {
     "kind": "shift"
    },
-   "data": "tiles",
-   "tiles": [
-    "hr",
-    "map"
-   ],
-   "key": [
-    "spl",
-    "pv"
-   ],
-   "whatIf": {
-    "label": "Splanchnic arteriolar tone",
-    "param": "splanchnicTone",
-    "min": 0.6,
-    "max": 1.6,
-    "step": 0.05,
-    "ends": [
-     "Dilated",
-     "Constricted"
-    ]
-   },
    "kicker": "Cirrhosis",
-   "site": "sin",
-   "title": "What keeps the portal pressure up?",
-   "line": "Dilated splanchnic arteries increase inflow into the [portal vein](pv) and keep its pressure at {pv}. Splanchnic vasoconstriction lowers it, as nonselective beta-blockers do.",
    "notes": "The slider sets the splanchnic arteriolar tone. Portal pressure is portal inflow × the resistance it meets. Intrahepatic resistance rises first, in the fibrotic liver; once the gradient reaches about {fact:hvpg.below-10-mmhg}, collaterals and splanchnic vasodilation follow, and the extra inflow raises the pressure further. On the chart, the lower panel shows the splanchnic arterial inflow and the portal pressure rising together from healthy, and dragging the slider moves a ring off the last state. That arterial inflow is not portal vein flow; in advanced cirrhosis much of it bypasses the liver through collaterals, so the portal vein can carry less while the inflow rises. Beta-blockers act on a circulation that is already vasodilated: Baveno VIII advises reducing or stopping carvedilol and the other NSBBs when the systolic pressure stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or in HRS-AKI, and restarting them once HRS-AKI has resolved or the pressure has recovered. Sources: AASLD 2024, Figure 2; Baveno VIII 4.6, 4.7.",
-   "ask": [
-    "Two factors determine the portal pressure. Name them.",
-    "The resistance to portal flow (the liver and the collaterals) and the portal inflow from the splanchnic arteries."
-   ]
   },
   {
    "id": "full",

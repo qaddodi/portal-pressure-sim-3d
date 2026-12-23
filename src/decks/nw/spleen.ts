@@ -402,7 +402,7 @@ const SPLEEN_DATA: CopiedDeck = {
       title: "Does partial splenic embolization lower portal pressure?",
       vignette: "Nine months after ablation the tumor recurs at several sites. Her platelet count is {plt}, and systemic treatment is held for this reason. "
         + "Partial splenic embolization infarcts 60% of the spleen.",
-      line: "Splenic inflow falls at once, and the HVPG falls with it. In 68 patients the mean fall was 22%.",
+      line: "Splenic inflow falls immediately, and the HVPG falls with it. In 68 patients the mean fall was 22%.",
       caveat: "Her HVPG falls far less than this: the model does not lower hepatic resistance.",
       notes: "A catheter is passed into the splenic artery and particles are injected until part of the spleen has lost its blood supply and infarcts. The rest "
         + "continues to filter blood, which preserves some protection against infection. In 18 patients the wedged hepatic venous pressure fell by 10% and the "
@@ -580,20 +580,20 @@ const SPLEEN_DATA: CopiedDeck = {
       kicker: "Splenectomy",
       site: "sin",
       title: "What protects a patient after the spleen is removed?",
-      line: "Vaccination against encapsulated bacteria, and antibiotics at once for any fever. The spleen removes these bacteria from the blood and makes "
+      line: "Vaccination against encapsulated bacteria, and immediate antibiotics for any fever. The spleen removes these bacteria from the blood and makes "
         + "antibody against their capsules.",
       notes: "After splenectomy encapsulated bacteria, most often Streptococcus pneumoniae, can multiply in the blood quickly. In 8,149 US veterans who had "
         + "undergone splenectomy, the rate of hospitalization for pneumonia, meningitis or septicemia was 1.9 to 3.4 times that of other veterans, and many of "
         + "the risks persisted for more than ten years. A review of older reports found severe infection in 0.9% of adults and death in 0.8%, so most adults who "
         + "became infected died; coexisting liver disease raises the risk substantially. Fever in a person without a spleen is an emergency: blood cultures are "
-        + "drawn and empirical antibiotics are started at once, and the patient should know this before discharge. Meningococcal B vaccine has a booster one "
+        + "drawn and empirical antibiotics are started without delay, and the patient should know this before discharge. Meningococcal B vaccine has a booster one "
         + "year after the series and then {fact:menb.every-2-to-3-years}. The CDC adult immunization schedule (2025, amended in April 2026) lists these entries, "
         + "and the 2026 schedule of the American Academy of Family Physicians agrees. Neither mentions partial embolization. Sources: Tahir "
         + "2020, PMID 32195065; Kristinsson 2014, PMID 24056815; Holdsworth 1991, PMID 1933181; CDC adult immunization schedule 2025; AAFP adult immunization "
         + "schedule 2026.",
       ask: [
         "A patient without a spleen has a fever. What is done?",
-        "It is treated as an emergency. Blood cultures are drawn and empirical antibiotics are started at once.",
+        "It is treated as an emergency. Blood cultures are drawn and empirical antibiotics are started without delay.",
       ],
     },
     {
@@ -681,7 +681,7 @@ const SPLEEN_DATA: CopiedDeck = {
           "A **transplant candidate**, at any size",
           { text: "A **woman who may become pregnant**, at any size", lit: true },
           "**Symptoms** or fast growth",
-          "A true aneurysm {fact:aneurysm.gt-2-to-2p5-cm}",
+          "A true aneurysm {fact:aneurysm.gt-2-to-3-cm}, depending on the guideline",
         ],
         verdict: "She plans a pregnancy, so hers is treated at 1.6 cm.",
       },
@@ -719,7 +719,7 @@ const SPLEEN_DATA: CopiedDeck = {
       rowHead: "State",
       of: [
         { id: "flow", kicker: "Before", title: "Before any procedure", note: "Large spleen, low platelets" },
-        { id: "pse", kicker: "Embolization", title: "Embolization, at once", note: "Splenic inflow and HVPG fall" },
+        { id: "pse", kicker: "Embolization", title: "Just after embolization", note: "Splenic inflow and HVPG fall" },
         { id: "pse-month", kicker: "Embolization", title: "One month later", note: "Smaller spleen, more platelets" },
         { id: "splenectomy", kicker: "Splenectomy", title: "Splenectomy", note: "No splenic inflow, no spleen" },
         { id: "splenectomy-pvt", kicker: "Splenectomy", title: "Portal vein thrombosis", note: "Portal flow falls further" },

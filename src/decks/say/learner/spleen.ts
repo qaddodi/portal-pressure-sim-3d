@@ -147,7 +147,7 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
   },
   pse: {
     title: 'Partial splenic embolization: the hemodynamic effect',
-    line: 'Partial splenic embolization infarcts part of the spleen and reduces splenic inflow. In 68 patients the HVPG fell at once from 12.2 to 9.4 mmHg, and '
+    line: 'Partial splenic embolization infarcts part of the spleen and reduces splenic inflow. In 68 patients the HVPG fell immediately from 12.2 to 9.4 mmHg, and '
       + 'more than half had a fall of at least 20%.',
     caveat: 'In this patient the HVPG falls far less than the mean fall in the study.',
     notes: 'A catheter is passed into the splenic artery, and particles are injected until the chosen share of the organ has lost its blood supply. The rest '
@@ -227,7 +227,7 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
       + 'splenectomy, the rate of hospitalization for pneumonia, meningitis or septicemia was 1.9 to 3.4 times that of other veterans, and many of the risks '
       + 'persisted for more than ten years. A review of older reports found severe infection in 0.9% of adults and death in 0.8%, so most adults who became '
       + 'infected died. The same review noted that coexisting liver disease raises the risk substantially. ¶ Fever in a person without a spleen is an '
-      + 'emergency. Blood cultures are drawn and empirical antibiotics are started at once. The patient should know this before discharge. ¶ The CDC adult '
+      + 'emergency. Blood cultures are drawn and empirical antibiotics are started without delay. The patient should know this before discharge. ¶ The CDC adult '
       + 'immunization schedule (2025, amended in April 2026) lists asplenia as an indication for four vaccines, and the 2026 schedule of the American Academy '
       + 'of Family Physicians gives the same entries. One dose of Haemophilus influenzae type b vaccine is given to an adult who has not had it, preferably '
       + '{fact:hib.before-14-days} before elective splenectomy. Meningococcal ACWY vaccine is given as two doses {fact:menacwy.apart-8-weeks} apart and '
