@@ -224,3 +224,25 @@ test('the warm-up compiles every drawable as its filled geometry will draw: none
   const flank = (sc.disease.landmarks as unknown as { flank: Mesh }).flank;
   assert.equal(flank.geometry.getAttribute('position').count, 0);
 });
+
+// 23 Dec (iPhone ?perf, 13.9 s to load): a plain start builds only what the first picture draws under the splash; the rest follows the lift.
+test('a plain start splits the warm-up: the first picture first, every other material after, the closer views last', async () => {
+  const { plainStart, splitForFirstPicture } = await import('../src/scene/materials/warm-split.ts');
+  assert.ok(plainStart('') && plainStart('?perf') && plainStart('?perf&r=12'));
+  for (const q of ['?script=ascites', '?script=a&slide=3', '?capture=1', '?preset=healthy', '?audit']) assert.ok(!plainStart(q), `${q} builds everything under the splash`);
+  const sc = new CelScene();
+  await sc.organsBuilt;
+  sc.constructMicro();
+  const micro = [sc.lobule.group, sc.sinus.group];
+  const { first, rest } = splitForFirstPicture(sc.scene, micro);
+  const mats = (list: readonly Object3D[]) => new Set(list.flatMap((o) => [(o as Mesh).material].flat()).map((m) => m!.uuid));
+  const all: Object3D[] = [];
+  sc.scene.traverse((o) => { if ((o as Mesh).material) all.push(o); });
+  const covered = mats([...first, ...rest]);
+  assert.deepEqual(all.filter((o) => [(o as Mesh).material].flat().some((m) => !covered.has(m!.uuid))).map((o) => o.name || o.type), [], 'a material left out would link in a frame');
+  assert.ok(first.length > 0 && rest.length > first.length, `first ${first.length}, rest ${rest.length}`);
+  for (const o of first) for (let p: Object3D | null = o; p; p = p.parent) assert.ok(p.visible, `${o.name || o.type} is not shown at the start`);
+  const inMicro: number[] = [];
+  rest.forEach((o, i) => { for (let p: Object3D | null = o; p; p = p.parent) if (micro.includes(p as never)) { inMicro.push(i); break; } });
+  assert.ok(inMicro.length > 0 && inMicro[0]! === rest.length - inMicro.length, 'the closer views are built last');
+});

@@ -80,6 +80,7 @@ export const microPart = scenePart<CelScene>()({
     // (a dive into the Lobule whose own parts are primed waits for nothing: what is left, the sinusoid's shapes, is made at the idle slices' pace)
     if (urgent && this.figureView === 'lobule' && this.lobuleReadyNow) urgent = false;
     if (urgent) this.wantWelds();   // (a person is about to look: the weld plan is wanted now, whatever the quiet ladder was going to do)
+    if (urgent && !this.programsIn) this.rushPrograms?.();
     // (a job that ended without priming (a step threw: the slot marks it done) is made again, so one bad slice can never leave every later dive waiting on a job that will not run)
     if (this.microJob?.done) this.microJob = null;
     // (many small steps per slice up to SLICE_MS, one slot with the rest of the page's background work: clock/idle.ts)
@@ -161,6 +162,9 @@ export const microPart = scenePart<CelScene>()({
         // (the sinusoid's shapes and pieces do not wait for the plate: made now, while the worker paints it. 1.2 s of the 8.8 s opening
         //  in the 13 Dec headless run, with the page idle for the 5.2 s of the plate. The job stands down only when there is nothing else to make)
         if (!this.micro.lobule.plateIn && !this.sinusStep()) { this.microJob = null; return true; }
+      }
+      else if (!this.programsIn) {   // (a draw now would wait for its shader's link in the frame: the CPU work goes on, the drawing waits)
+        this.microWhat = 'shaders'; if (!this.sinusStep()) { this.microJob = null; return true; }
       }
       else if (this.drawStep('lobule')) { /* (the Lobule's graphics to the chip, a mesh a step, while the picture before is still up) */ }
       else if (this.sinusStep()) { /* (the sinusoid's shapes and pieces, a step each) */ }
