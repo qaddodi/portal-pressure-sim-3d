@@ -10,7 +10,7 @@
 import { easeMove, easeArrive } from '../../clock/tween.ts';
 import { LS, fontPx, gapPx, rolePx, type Vp } from './type.ts';
 import { DEVICE_TOKENS } from '../procedures/kit/device-tokens.ts';
-import type { Box } from './geometry.ts';
+import { grow, type Box } from './geometry.ts';
 import { PILL_GAP, placePillsInto, pillsClear } from './cath-kit/cath-pill.js';
 import { placeBeside } from './cath-kit/cath-place.js';
 import { planStack } from './cath-kit/cath-leads.js';
@@ -102,6 +102,8 @@ export interface PillOut {
   /** the tag and its leader's run to the point, a box a station's name keeps clear of */ box: Box;
 }
 
+/** The clear air between two readings, px, as cath-pill.js leaves it: a tag moved off a vessel's wall kept none (iPhone Pro Max, 1 px). */
+const TAGS_APART = 8;
 const shiftBox = (b: Box, dx: number): Box => ({ x0: b.x0 - dx, y0: b.y0, x1: b.x1 - dx, y1: b.y1 });
 
 /** The two readings' places, together (cath-pill.js placePillsInto, the own): above or below their points and slid sideways so neither stands on a
@@ -129,7 +131,7 @@ export function placePills(items: readonly PillIn[], band: Band, blockers: reado
       return { cx, cy, rect: { x0: cx - half + band.x0, y0: cy, x1: cx + half + band.x0, y1: cy + r.h } };
     };
     let cur = at(side.above, side.dx);
-    if (bands.length && (tagOnVessel(cur.rect, bands) || placed.some((b) => boxesMeet(b, cur.rect)))) {
+    if (bands.length && (tagOnVessel(cur.rect, bands) || placed.some((b) => boxesMeet(grow(b, 2), cur.rect)))) {
       let best: { above: boolean; dx: number; cost: number; cur: ReturnType<typeof at> } | null = null;
       // (sideways first, then farther from the point along its leader: a wide vein that runs across the tag is cleared by standing further off)
       for (const above of [side.above, !side.above]) for (const ex of [0, 10, 20, 32, 46, 62]) {
@@ -138,7 +140,7 @@ export function placePills(items: readonly PillIn[], band: Band, blockers: reado
           // (the clamp may have pulled it back onto the place it was asked to leave: that is no place at all)
           if (Math.abs(c.cx - (r.x + dx)) > 0.5 || (ex && Math.abs(c.cy - (above ? r.y - PILL_GAP - ex - r.h : r.y + PILL_GAP + ex)) > 0.5)) continue;
           const local = { x0: c.rect.x0 - band.x0, y0: c.rect.y0, x1: c.rect.x1 - band.x0, y1: c.rect.y1 };
-          if (tagOnVessel(c.rect, bands) || placed.some((b) => boxesMeet(b, c.rect))) continue;
+          if (tagOnVessel(c.rect, bands) || placed.some((b) => boxesMeet(grow(b, TAGS_APART), c.rect))) continue;
           if (blockers.some((b) => boxesMeet(shiftBox(b, band.x0), local))) continue;
           const cost = k * 6 + ex * 1.5 + (above === side.above ? 0 : 40);
           if (!best || cost < best.cost) best = { above, dx, cost, cur: c };

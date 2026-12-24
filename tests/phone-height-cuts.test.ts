@@ -15,7 +15,7 @@ test('which tables an upright phone gets cut, by its screen height', () => {
   assert.deepEqual(at(844), pro, 'iPhone 390 x 844');
   assert.deepEqual(at(874), pro, 'iPhone 18 Pro, 402 x 874: what stood past its card in the walks of 9 and 22 Dec');
   assert.deepEqual(at(919), pro);
-  assert.deepEqual(at(956), ['ascites/walls'], 'iPhone 18 Pro Max, 440 x 956: the walls alone');
+  assert.deepEqual(at(956), ['ascites/walls', 'gastric-varices/summary'], 'iPhone 18 Pro Max, 440 x 956: the walls and the gastric summary, cut on every upright phone');
   for (const k of Object.keys(SHORT_PHONE_NEEDS)) assert.ok(SHORT_PHONE_NEEDS[k]! > SHORT_PHONE_H && SHORT_PHONE_PAGES[k]! > (SPLIT_PAGES[k] ?? 1), k);
 });
 

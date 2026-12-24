@@ -35,7 +35,6 @@
   "tests/shown-state.test.ts",
   "tests/slide-counts.test.ts",
   "tests/split-titles.test.ts",
-  "tests/ten-years-stage-four.test.ts",
   "tests/tiles-after-procedure.test.ts",
   "tests/title-objectives.test.ts"
  ]
