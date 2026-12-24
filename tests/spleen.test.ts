@@ -74,10 +74,14 @@ test('the model tells the story the words tell, slide by slide', { timeout: 300_
   const before = at('procedure'), pse = at('pse'), month = at('pse-month');
   assert.ok(Math.abs(pse.plt - 36) < 2, `platelets of 36K at the embolization (${pse.plt})`);
   assert.ok(pse.hvpg < before.hvpg - 0.3 && pse.pvFlow < before.pvFlow, `the HVPG and portal flow fall at once (${before.hvpg} to ${pse.hvpg})`);
+  // (as the cards' studies: Ishikawa 2021 a mean 22 % right after embolization, Kawanaka 2014 25 % after splenectomy; the engine's SPLEEN_BED and SPLEEN_TONE, 24 Dec 2026)
+  const fall = (a: Fp) => (1 - a.hvpg / before.hvpg) * 100;
+  assert.ok(fall(pse) > 12 && fall(pse) < 27, `embolization lowers her HVPG ${fall(pse).toFixed(0)} %, as the card's study`);
   assert.ok(month.spleen < pse.spleen - 2 && month.plt > pse.plt * 1.8, `a smaller spleen and more platelets at a month (${month.spleen} cm, ${month.plt}K)`);
   // splenectomy: no spleen, a higher count than after embolization, the lowest portal flow; a clot lowers the flow further
   const out = at('splenectomy'), clot = at('splenectomy-pvt'), clear = at('infection');
   assert.ok(out.spleen === 0 && out.plt > month.plt + 100 && out.pvFlow < month.pvFlow && out.hvpg < month.hvpg, `splenectomy does more of each (${out.plt}K, ${out.pvFlow} L/min)`);
+  assert.ok(fall(out) > 20 && fall(out) < 30, `splenectomy lowers her HVPG ${fall(out).toFixed(0)} %, about one quarter`);
   assert.ok(clot.pvFlow < out.pvFlow - 0.03, `the thrombus lowers portal flow (${out.pvFlow} to ${clot.pvFlow})`);
   assert.ok(Math.abs(clear.pvFlow - out.pvFlow) < 0.02, `the thrombus is gone on the next slide (${clear.pvFlow})`);
   // splenic vein thrombosis: a normal portal pressure and liver, fundal varices that splenectomy decompresses

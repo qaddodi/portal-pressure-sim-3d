@@ -188,7 +188,7 @@ export const BELLY_LIFT = { wedge: 1.10, tau: 30 };
 // ongoing prescription when constructing a separate acute endpoint.
 const bolusPatch = (d) => ({ DRUGS: { terlipressin: { ...d, bolus: true } } });
 const ivResistancePatch = (d) => {
-  const sysIV = 1.638;
+  const sysIV = 1.649;
   return { DRUGS: { propranolol: { sys: sysIV, spl: sysIV * d.spl / d.sys } } };
 };
 // The drugs that lower the portal pressure within seconds (holdVarices: they do not regrade a varix until it has remodelled).
@@ -418,6 +418,36 @@ const EXT_ASC_OWN = 1;
 // the length shrinks by the cube root of what is left and the platelets, which the spleen was pooling, climb with it (play-test, 16 Nov 2026: "embolization does not
 // change the spleen"). It moves on the disease clock like every other change of an organ's size, so it shows in a time-lapse, not in the first minute at the bedside.
 export const SPLEEN_INFARCT = { share: 0.6, tauDays: 14 };
+// A large spleen carries more blood. Its arterial bed and its venules grow with the organ, so the splenic artery's resistance and the red pulp's outflow
+// resistance fall as (length / from) ^ power: nothing at the healthy 11 cm, 1.9 times the bed at 18 cm. Until 23 Dec 2026 the spleen kept a healthy bed at
+// every size, so its inflow was 27 % of the splanchnic inflow in every patient (0.46 L/min in decompensated cirrhosis) and closing the splenic artery lowered the portal
+// pressure gradient 9 %. Flow MRI measures 0.94 L/min in the splenic artery in cirrhosis with portosystemic shunting against 0.87 in the superior mesenteric
+// artery (Brunsing 2021, J Magn Reson Imaging 53:1410, table 4), Doppler 708 mL/min in the splenic vein (Nishida 1987, Hepatology 7:442), and a balloon in
+// the splenic artery lowers the gradient by a median 20 %, more the larger the spleen (Luca 2006, Liver Transpl 12:1237). power is fitted to the MRI flow
+// (decompensated cirrhosis 0.92 L/min) and checked against the occlusion (validation rows spleen.*). The flow rises less than the volume (length cubed).
+// The spleen takes that flow out of the same splanchnic inflow: the hyperdynamic inflow was fitted as a total (cardiac output, azygos flow, the portal flow
+// after a TIPS, the drugs' responses: rows Mohammad has bound), so the gut's arterioles give up the conductance the spleen's bed gains (SPLEEN_TO_GUT, the healthy
+// spleen's inflow over the gut's), as far as there is vasodilation to give up: at most the chronic splanchnic tone to the power -give, so nothing with no
+// vasodilation (a splenic vein clot enlarges the spleen and the gut keeps its inflow). give is a model choice: at 1, exactly a healthy gut's tone, the limit
+// cut in on carvedilol, where the tone recovers before the spleen shrinks, and a bound row left its interval. Added to the total instead, six bound rows did.
+// The superior mesenteric artery then reads 0.60 L/min in decompensated cirrhosis, a healthy gut's, under Brunsing's 0.87 and near Nishida's mesenteric
+// vein (475 mL/min): an open miss, row spleen.flow.sma.shunting.brunsing.
+// A bed's venules carry its share as its arterioles do (computeG, bedVeinE), the gut's as the spleen's. With the gut's arterioles alone narrowed its capillary
+// pressure fell 1 mmHg, the gut made less lymph, and the decompensated patient held less ascites and a higher output (the full tier, 24 Dec 2026: untreated
+// ascites 5.99 L under its 6 L bar, the gastric varix patient's output after a TIPS 6.1 % under untreated against Mohammad's 5 %). And the grown spleen
+// holds as much more blood as its bed is larger (liverStiff): a larger bed with a healthy spleen's reservoir passed the splenic artery's pulse into the
+// portal vein, whose beat then grew as the liver stiffened (test/portal-beat-cirrhosis.mjs).
+export const SPLEEN_BED = { from: 11, power: 1.3, give: 1.5 };
+// An enlarged spleen also raises the cirrhotic liver's own resistance, and taking it out of the circulation lowers it: after laparoscopic splenectomy the portal
+// vascular resistance fell 21 % with the HVPG 25 % down, and endothelin-1 fell in peripheral and hepatic venous blood (Kawanaka 2014, Br J Surg 101:1585, 59
+// patients, HVPG in 18); right after partial embolization the HVPG fell 22 % (Ishikawa 2021, J Gastroenterol 56:382, 68 patients) with the portal flow 16 % down
+// (the same unit, Intern Med 60:1331), more than the lost inflow gives, and the response followed the volume of spleen left perfused. So the cirrhotic rise of the
+// sinusoids' resistance carries a share for the perfused spleen above a healthy one's volume: perVolume of it for each healthy spleen's volume of extra spleen
+// (volume as the length cubed), counted up to upTo extra volumes, the spleens those cohorts had (about 540 to 690 mL). A patient's settings hold that share
+// already, so nothing moves until a share of the spleen is embolized (SPLEEN_INFARCT.share, at once: the tissue stops being perfused) or the spleen is out
+// (spleenTone). Fitted to Kawanaka's 25 % at 8 days (CSPH: HVPG 25 % down, the sinusoids' cirrhotic resistance 21 %; the lost inflow alone gives 15 %); his ruling,
+// 23 Dec 2026, card "Grow flow and relax the liver".
+export const SPLEEN_TONE = { perVolume: 0.14, upTo: 3 };
 // What drives the hyperdynamic circulation (the chronic splanchnic and systemic vasodilation and the plasma expansion, slowStep): the larger
 // of the portal hypertension, (PPG − 6) / 14, and the share of the liver-bound blood that bypasses the liver (shunt-share.js). The gradient
 // starts it (shear and stretch in the splanchnic vessels release nitric oxide); the shunting keeps it up, because the gut's vasodilators
@@ -468,6 +498,8 @@ const PROT = { sigHep0: 0.15, sigHepCirr: 0.45, sigGlob: 0.1, sigGut: 0.9, psHep
 /** Filtrate-to-plasma ratio across a membrane at steady state: (1 − σ) / (1 − σ·e^(−Pe)), Pe = Jv(1 − σ)/PS. */
 const sieve = (sig, jv, ps) => (1 - sig) / (1 - sig * Math.exp(-Math.max(0, jv) * (1 - sig) / ps));
 
+/** A healthy spleen's arterial inflow over the gut's (the other splanchnic arterioles'): what the gut gives up for each healthy bed the spleen gains (SPLEEN_BED). */
+const SPLEEN_TO_GUT = (() => { const a = EDGES.filter((e) => e.tone === 'splanchnic'), spl = a.find((e) => e.id === 'A_SPL').Q; return spl / (a.reduce((t, e) => t + e.Q, 0) - spl); })();
 /** Splenic artery resistance multiplier: none, partial embolization (about 60 % infarct), splenectomy (no inflow). */
 const SPLENIC_RX_R = [1, 2.5, 80];
 /** Systemic share of the chronic splanchnic vasodilation (fraction of the splanchnic tone drop). */
@@ -559,7 +591,11 @@ export class Engine {
     this.E = EDGES.length;
     this.ni = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
     this.ei = Object.fromEntries(EDGES.map((e, i) => [e.id, i]));
+    this.kSPL = this.ni.SPL;
     this.kPVT = this.ei.PV_TRUNK;   // (the portal trunk, whose width is the patient's own: params.pvWidth)
+    // (Each splanchnic bed's venules, every piece of them, by the bed they drain: 1 the spleen's, which grow with it, 2 the gut's, which give up what it takes: SPLEEN_BED.)
+    const bedOf = new Map(EDGES.filter((e) => e.tone === 'splanchnic').map((e) => [e.to, e.id === 'A_SPL' ? 1 : 2]));
+    this.bedVeinE = Uint8Array.from(EDGES, (e) => (e.kind === 'vein' && bedOf.get(EDGES[this.ei[e.part ?? e.id]].from)) || 0);
     this.A = new Float64Array(this.N * this.N);
     this.b = new Float64Array(this.N);
     this.G = new Float64Array(this.E);
@@ -1007,9 +1043,18 @@ export class Engine {
     this.settle();
   }
 
+  /** The cirrhotic sinusoids' tone with part of the spleen embolized or the spleen out, over their tone with the whole spleen perfused (SPLEEN_TONE). */
+  spleenTone() {
+    const rx = this.params.splenicRx | 0;
+    if (!rx) return 1;
+    const v = Math.pow(Math.max(1, this.slow.spleen / SPLEEN_BED.from), 3), left = rx === 2 ? 0 : 1 - SPLEEN_INFARCT.share;
+    const tone = (extra) => 1 + SPLEEN_TONE.perVolume * clamp(extra, 0, SPLEEN_TONE.upTo);
+    return tone(left * v - 1) / tone(v - 1);
+  }
+
   zoneMult(lobe, zone) {
     const p = this.params, s = p.cirrhosis;
-    const sinM = 1 + 20 * Math.pow(s, 2.5);
+    const sinM = 1 + 20 * Math.pow(s, 2.5) * this.spleenTone();
     let cz = { pre: 1 + 2 * s, sin: sinM, post: 1 + 2 * s, inter: sinM }[zone];
     // (Porto-sinusoidal vascular disorder: the portal venules' and the perisinusoids' own rise, on top of whatever the cirrhosis setting gives, scenario.js PSVD.)
     if (p.psvd > 0) { if (zone === 'pre') cz *= psvdPre(p.psvd); else if (zone === 'sin' || zone === 'inter') cz *= psvdSin(p.psvd); }
@@ -1218,6 +1263,8 @@ export class Engine {
       const e = EDGES[k];
       const f = this.edgeF[k], t = this.edgeT[k];
       let R = this.Rbase[k];
+      // (A bed's venules carry its share as its arterioles do, so each bed's capillary pressure, which the gut's lymph reads, is not moved by the share: SPLEEN_BED.)
+      if (this.bedVeinE[k]) R *= this.bedVeinE[k] === 1 ? 1 / this._edge.bed : this._edge.gut;
       if (k === this.kPVT && p.pvWidth !== e.d) R *= Math.pow(e.d / p.pvWidth, 4);   // (the portal trunk's own width: Poiseuille, as the Rex graft's; at its typical 12 mm nothing changes)
       switch (e.kind) {
         case 'arteriole': R = this.arterioleR(e, f, t, R, P); break;
@@ -1275,6 +1322,9 @@ export class Engine {
     // splanchnic bed: SVR falls and, with the expanded plasma volume, cardiac output rises (hyperdynamic circulation).
     const sysBase = p.systemicTone * (1 - PREGNANCY.sys * pg);
     const sys = (bolus ? sysBase * (this.baro + d.sys - 1) : sysBase * d.sys * this.baro) * (1 - SYS_DILATION * (1 - this.slow.splTone));
+    c.bed = Math.pow(Math.max(1, this.slow.spleen / SPLEEN_BED.from), SPLEEN_BED.power);   // (the spleen's vascular bed over a healthy one's: SPLEEN_BED)
+    // (The gut's arterioles give up what the larger spleen takes, as far as there is vasodilation to give up: the splanchnic inflow the cohorts fix stays the total.)
+    c.gut = Math.min(Math.pow(this.slow.splTone, -SPLEEN_BED.give), 1 / Math.max(0.3, 1 - SPLEEN_TO_GUT * (c.bed - 1)));
     c.renal = renalToneOf(this);   // (the renal arterioles narrowed by the kidney's retaining drive, kidney.js)
     c.spl = spl; c.sys = sys;
     // (The caudate lobe flattens the cava behind it: the share of each piece that lies there takes flattenedR's resistance, CAUDATE.)
@@ -1288,7 +1338,7 @@ export class Engine {
   /** An arteriole's resistance (R: its resting one) at its tone, and what it drains into. */
   arterioleR(e, f, t, R, P) {
     const p = this.params, c = this._edge;
-    if (e.id === 'A_SPL') R *= SPLENIC_RX_R[p.splenicRx | 0] ?? 1;
+    if (e.id === 'A_SPL') R *= (SPLENIC_RX_R[p.splenicRx | 0] ?? 1) / c.bed; else if (e.tone === 'splanchnic') R *= c.gut;
     R *= e.tone === 'splanchnic' ? c.spl : e.tone === 'systemic' ? c.sys : Math.pow(this._drug.spl, HA_TONE.share) / this.habr;
     // The gut's and the liver's arterioles keep their flow when tense ascites lifts the pressure they drain into (BELLY_LIFT): their resistance falls
     // by the share of their driving pressure the belly has taken, so the inflow holds as the belly fills.
@@ -1878,6 +1928,7 @@ export class Engine {
 
   liverStiff(i) {
     const k = NODES[i].kind;
+    if (i === this.kSPL) return this._edge.bed ?? 1;   // (a grown spleen holds as much more blood as its bed is larger, SPLEEN_BED: the reservoir that keeps the splenic artery's pulse out of the portal vein)
     return (k === 'liver') ? 1 - 0.6 * this.params.cirrhosis : 1;
   }
 
@@ -2596,7 +2647,9 @@ export class Engine {
       // (a NaN counts as a move: it never ends the loop early) Ten steps with the last still moving is reported, not dropped: noteSettle. A swing of two steps is relaxed in small steps first.
       const d = this._lastMove(ring[(steps - 1) & 3]);
       if (d < tol) { out = (this.lastSettle = { converged: true, residual: d, steps }); break; }
-      if (i === SETTLE_QUICK_STEPS - 1) out = this.noteSettle(ring[(steps - 1) & 3], tol, steps, ring);
+      // (No small-step fallback on the fit's loosened clock, inverse-run.js FIT_CLOCK_TOL: a collapsed cava's 12 s flicker of 0.004 mmHg is not a long step's swing and small steps
+      // do not cure it, so each such day spent all SETTLE_FINE_STEPS for nothing: 2,135 patient-days of the Work-backward library, 24 Dec 2026. The load's closing settle() keeps it.)
+      if (i === SETTLE_QUICK_STEPS - 1) out = this.noteSettle(ring[(steps - 1) & 3], tol, steps, this.clockTol == null ? ring : null);
     }
     this.quiet = q; this.t = t; this.cyc = cyc;
     return out;
@@ -2745,7 +2798,8 @@ export class Engine {
     // congestive hepatopathy rarely causes splenomegaly or more than mild thrombocytopenia.
     const advanced = clamp((p.cirrhosis - RELAX.advLow) / (RELAX.advHigh - RELAX.advLow), 0, 1);
     const spTarget = clamp(11 + 0.5 * Math.max(0, P[this.ni.SPL] - 12 - CAVAL_GAP - 0.6 * Math.max(0, P[this.ni.IVCS] - this.Pbase[this.ni.IVCS] - CAVAL_GAP)), 9, 22);
-    s.spleen += (spTarget - s.spleen) * (spTarget < s.spleen ? lag(days, RELAX.spleenBase + RELAX.spleenExtra * advanced) : lag(days, RELAX.spleenBase));
+    // (A spleen that is out keeps the length it had: there is no organ to shrink, and SPLEEN_TONE reads what was taken.)
+    if (p.splenicRx !== 2) s.spleen += (spTarget - s.spleen) * (spTarget < s.spleen ? lag(days, RELAX.spleenBase + RELAX.spleenExtra * advanced) : lag(days, RELAX.spleenBase));
     { const target = this.params.splenicRx === 1 ? SPLEEN_INFARCT.share : 0, was = s.spInf || 0; s.spInf = was + (target - was) * lag(days, SPLEEN_INFARCT.tauDays); }   // (the infarcted share of the spleen: SPLEEN_INFARCT)
     // Chronic splanchnic vasodilation & plasma expansion (hyperdynamic circulation)
     // The drive is the portal hypertension OR the portosystemic shunting, whichever is the larger (HYPERDYNAMIC): the gradient starts the
@@ -3566,6 +3620,6 @@ function offShunts(p) {
 // Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
 for (const t of [
   KD, DIA, HV_WEDGE, HV_ORDER, HV_ACCESS, REFLEX, HA_TONE, BELLY_LIFT,
-  VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
+  VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, SPLEEN_BED, SPLEEN_TONE, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
   CLOT_LYSIS, THORAX, PERIT, BREATH_BELLY, BEAT_LIVER,
 ]) deepFreeze(t);

@@ -78,15 +78,17 @@ test('the Advanced physiology table: a recorded row is a row of the recorded tab
     'systemicTone=0.4 ra': 0.2, 'systemicTone=2.5 co': 0.15,
     'srShunt=true pvFlow': 0.3, 'srShunt=true pvVel': 0.3,
     'systemicTone=0.4 fhvp': 0.16, 'systemicTone=0.4 ivc': 0.2, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
+    // engine ee31496 (the spleen's bed, his card 23 Dec 2026): the IVC moves 0.005 mmHg and the portal velocity follows the flow pinned below (+0.2 cm/s).
+    'systemicTone=2.5 ivc': 0.11, 'systemicTone=2.5 pvVel': 0.11,
   };
   // The engine's named level shift (hales-engine 6abeae3, "Fix resting liver pressures", 6 Dec 2026): every node that drains through the IVC rests CAVAL_GAP mmHg higher
   // than recorded, so FHVP − RA reads 2.6 as the cohorts do. A pressure read below the cava's way to the atrium (WHVP, FHVP, portal vein, IVC) is judged after
   // taking that level off; the gradients (HVPG, PPG) and the atrium do not carry it. Anything left over 10% is still a model change to look at.
   const LIFTED: ReadonlySet<string> = new Set(['whvp', 'fhvp', 'pv', 'ivc']);
   // At the highest systemic tone, restoring only the prior heartState in 0677f14 reproduced the old app (61.575 bpm, 4.244 mmHg, 1.697 L/min). Check the three
-  // readings exactly at the fixture precision; the rate and atrium moved 0.04 bpm and 0.001 mmHg at engine b1ae6dea (the healthy stretch law, his card 23 Dec 2026).
+  // readings exactly at the fixture precision; b1ae6dea (the healthy stretch law) moved the rate 0.04 bpm, ee31496 (the spleen's bed, his card 23 Dec 2026) 0.05 bpm and the flow 0.012.
   const highTone = 'systemicTone=2.5';
-  const reflexReadings: Readonly<Record<string, number>> = { hr: 68.178, ra: 4.061, pvFlow: 1.728 };
+  const reflexReadings: Readonly<Record<string, number>> = { hr: 68.23, ra: 4.061, pvFlow: 1.74 };
   assert.ok(rec.cases[highTone], 'the high resistance response must be recorded');
   const small = (a: Record<string, number>, b: Record<string, number>, where: string) => {
     assert.ok(keys.some((k) => a[k] !== b[k]), `${where}: recorded but no reading moved: delete it, the recorded numbers are the truth`);
