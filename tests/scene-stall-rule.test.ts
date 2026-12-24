@@ -11,6 +11,7 @@ function scene() {
   const s = {
     lastNow: -1, eases: [], ambientIds: new Set<string>(), moverIds: [] as string[], systemMs: new Map(), moving: false, ambientOnly: false,
     shared: { time: { value: 0 } },
+    disease: { bleed: { loopOnly: false } },
     systems: [{ id: 'probe', step: ({ dt }: { dt: number }) => { seen.push(dt); return false; } }],
   };
   const update = (framePart as unknown as { update(this: typeof s, now: number, motionDt?: number): boolean }).update;
