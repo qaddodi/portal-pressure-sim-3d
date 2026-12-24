@@ -30,7 +30,7 @@ export class AscitesLayer {
   /** The hull: one geometry, two meshes (the BackSide material draws its back sheet before the organs, the FrontSide one its front sheet and lid after them). */
   private readonly hull = new HullLayout();
   private readonly back: Mesh;
-  private readonly fill: Mesh;
+  readonly fill: Mesh;
   private readonly mats: ShaderMaterial[];
   private shared: CelShared | null = null;
   private lastH = NaN; private lastStep = -1;
@@ -84,6 +84,8 @@ export class AscitesLayer {
   }
   /** The scene's shared uniforms: the canvas size in CSS px (the pool's sizes are pixels), the one world light and the camera's rest eye and turn (read each frame in `step`). */
   bindShared(shared: CelShared): void { this.uniforms.uRes = shared.res; this.uniforms.uLight = shared.light; this.shared = shared; }
+  /** The back sheet, under the organs, is all but unseen near the rest view: its alpha is its share of the turn (ascites-hull-glsl.ts HULL_BACK; the resting tilt is 0.12). */
+  get backFaint(): boolean { return this.uniforms.uOff.value < 0.2; }
   /** The canvas size in CSS px (the scene's shared `res`). */
   bindRes(res: { value: Vector2 }): void { this.uniforms.uRes = res; }
   /** The look's straw (tokens.css --ascites, --ascites-a): two uniforms, nothing is laid again. */

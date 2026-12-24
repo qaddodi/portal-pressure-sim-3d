@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Vector2, WebGLRenderTarget, type Material } from 'three';
+import { Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector2, WebGLRenderTarget, type Camera, type Material } from 'three';
 import { PostAA, aaMode, canvasBuffers, AA_FS, COPY_FS, MSAA_SAMPLES, type AaRenderer } from '../src/scene/post-aa.ts';
 import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
 import { sceneSource } from './helpers/scene-source.ts';
@@ -195,6 +195,44 @@ test('while only the flow marks move the organs are kept and laid back, not draw
   still.dispose();
 });
 
+test('what moves over the organs is left out of the kept picture and drawn on it in every such frame, unless something else is drawn after it', async () => {
+  const { OrganStill, organsOverOf } = await import('../src/scene/organ-still.ts');
+  const scene = new Scene(), cam = new PerspectiveCamera(), into = new WebGLRenderTarget(8, 8, { samples: 4 });
+  const mesh = (name: string, order: number) => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true })); m.name = name; m.renderOrder = order; scene.add(m); return m; };
+  mesh('liver', 4); const drops = mesh('drops', 15.85), pool = mesh('pool', 19);
+  const log: string[] = [];
+  const gl = {
+    autoClear: true,
+    setRenderTarget: () => {},
+    render(s: Scene, c: Camera) {
+      if (s !== scene) { log.push('quad'); return; }
+      const seen = s.children.filter((o) => o.visible && o.layers.test(c.layers)).map((o) => o.name);
+      log.push(`${seen.join('+')}${this.autoClear ? '' : ' over'}`);
+    },
+  };
+  const still = new OrganStill();
+  const frame = (quiet: boolean): string[] => {
+    log.length = 0;
+    const over = quiet ? organsOverOf(gl, into, cam, scene, [drops, pool]) : null;
+    still.draw(gl, into, quiet && over !== false, () => 'k', () => gl.render(scene, cam), over || null);
+    assert.equal(gl.autoClear, true); assert.equal(cam.layers.mask, 1, 'the camera is put back');
+    for (const o of [drops, pool]) assert.equal(o.layers.mask, 1, 'and so are the meshes');
+    return [...log];
+  };
+  assert.deepEqual(frame(false), ['liver+drops+pool']);
+  assert.deepEqual(frame(true), ['liver+drops+pool']);
+  assert.deepEqual(frame(true), ['liver', 'quad', 'quad', 'drops+pool over'], 'kept without them, then they are drawn on it');
+  assert.deepEqual(frame(true), ['quad', 'drops+pool over'], 'no organ drawn');
+  pool.visible = false;
+  assert.deepEqual(frame(true), ['quad', 'drops over'], 'a pool that is not shown is not drawn');
+  const mark = mesh('mark', 20);
+  assert.equal(organsOverOf(gl, into, cam, scene, [drops, pool]), false);
+  assert.deepEqual(frame(true), ['liver+drops+mark'], 'something lies over them: the pass is drawn whole');
+  mark.visible = false; drops.visible = false;
+  assert.equal(organsOverOf(gl, into, cam, scene, [drops, pool]), null, 'nothing to draw over');
+  still.dispose();
+});
+
 test('the organs are still only on the body at rest, asked by the scene\'s own motion alone, with only the flow marks moving', async () => {
   const { CelScene } = await import('../src/scene/scene.ts');
   const { clock } = await import('../src/clock/frame.ts');
@@ -210,6 +248,8 @@ test('the organs are still only on the body at rest, asked by the scene\'s own m
     (sc as unknown as { probes: { loopOnly: boolean } }).probes = { loopOnly: false };
     assert.equal(sc.organsStill(), false, 'a probe coming or going is a change');
     sc.moverIds.length = 1; sc.moverIds.push('disease'); assert.equal(sc.organsStill(), false, 'anything else moving may be in the organ pass');
+    Object.defineProperty(sc, 'disease', { value: { overOnly: true }, writable: true, configurable: true });
+    assert.equal(sc.organsStill(), true, 'the weeping and the pool are drawn over the kept organs: a cirrhotic liver drew every organ in every frame (his iPhone, 23 Dec)');
     sc.moverIds.length = 1; sc.figureView = 'lobule'; assert.equal(sc.organsStill(), false);
     sc.figureView = 'body'; quiet = false; assert.equal(sc.organsStill(), false, 'an ordinary ask may have changed anything');
   } finally { Object.defineProperty(clock, 'figureSceneOnly', ambient!); }

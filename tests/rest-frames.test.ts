@@ -47,6 +47,8 @@ test('Anatomy playing with nobody touching it: every frame asked for is ambient 
   assert.ok(r.asked > 0, 'the marks go round');
   assert.equal(r.ambient, r.asked, `not ambient: ${r.named.join(', ')}`);
   assert.ok(r.named.every((id) => ['flow', 'disease'].includes(id)), r.named.join(', '));
+  assert.ok(r.named.includes('disease'), 'the decompensated liver weeps and its pool ripples');
+  assert.equal(s.disease.overOnly, true, 'both are drawn over the organs, so their picture stands (his iPhone: every organ was redrawn for the drops)');
   s.dispose();
 });
 
@@ -80,6 +82,7 @@ test('a bleed\'s stomach pool ripple alone is ambient motion; an ease in the org
   assert.equal(s.update(20000), true, 'the ripple asks for frames');
   assert.deepEqual([...s.movingSystems], ['disease']);
   assert.equal(s.ambientOnly, true, 'the pool ripple alone is ambient');
+  assert.equal(s.disease.overOnly, false, 'the stomach is in the organ pass: its ripple is drawn with it');
   as('eases+ripple');
   s.update(20017);
   assert.equal(s.ambientOnly, false, 'an ease beside it is a change');

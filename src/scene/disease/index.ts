@@ -3,7 +3,7 @@
 // the bleed. `feed` takes the newest model state (cheap, call it whenever a frame arrives); `update(now)` eases and returns true while something moves.
 //   const d = new DiseaseLayer(shared, vesselObjects); scene.add(d.group); d.applyLook(look, palette);
 //   d.feed(frame, params, healthyP, { instant, presence, recruit });  …  in the clock's render phase: if (d.update(now)) clock.invalidate('disease');
-import { Group, Matrix4 } from 'three';
+import { Group, Matrix4, type Object3D } from 'three';
 import type { CelObject, CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
@@ -133,6 +133,7 @@ export class DiseaseLayer {
     let moving = this.moving;
     this.moving = false;
     this.ambientOnly = false;
+    this.overOnly = false;
     moving = this.scopeRing.step(dt) || moving;
     if (!t || !f || !ctx) return this.organs.update(now, motionDt) || moving;
     // (the static capture draws a state once: every ease lands in that frame, as the organs' do: organs/layer.ts)
@@ -190,6 +191,7 @@ export class DiseaseLayer {
     const quiet = weeping.cycling ? 'disease: weep' : still;
     if (!this.firstMover) this.firstMover = rippling ? `disease: ascites ${this.ascites.rippleOnly ? 'ripple' : 'slosh'}` : quiet;
     this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple) && (!rippling || this.ascites.rippleOnly);
+    this.overOnly = this.ambientOnly && !poolRipple && (!rippling || this.ascites.backFaint);
     return moving || rippling || weeping.cycling || poolRipple;
   }
   private poolWarm: Generator<void, void, void> | null = null;
@@ -221,6 +223,10 @@ export class DiseaseLayer {
   }
   /** The last `update` moved only because the ascites surface's ripple goes round (nothing eased): ambient. */
   ambientOnly = false;
+  /** The last `update` moved only what `overMeshes` draws, so the organs' picture stands (organ-still.ts). */
+  overOnly = false;
+  /** What is drawn over every organ and can move on its own: the weeping's trails and drops, the pool's front. */
+  overMeshes(): Object3D[] { return [...this.weep.group.children, this.ascites.fill]; }
   /** The first part of the last frame that reported motion (diagnosis only). */
   firstMover = '';
 

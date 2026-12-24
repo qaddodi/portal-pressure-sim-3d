@@ -55,7 +55,7 @@ export function startCaptionLayer(root: HTMLDivElement, spec: CaptionSpec, look:
   const offs: (() => void)[] = [];
   const core: CaptionCore = {
     root, measure: makeMeasure(), gate: new CaptionRide(), ghosts: new CaptionGhosts(root), hand: new HandWatch(),
-    look, wake: () => { clock.invalidate(spec.tag); }, own: (off) => { offs.push(off); },
+    look, wake: () => { clock.invalidate(spec.tag, DOM); }, own: (off) => { offs.push(off); },
   };
   const view = spec.setup(core);
   const retype = () => {

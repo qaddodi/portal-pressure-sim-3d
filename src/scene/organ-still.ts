@@ -1,6 +1,8 @@
 // THE ORGANS HELD STILL while only the flow marks move (Mohammad, 22 Dec: the iPhone ran hot; the idle figure was drawn whole many times a second to move dots in its vessels).
-// The organ pass's picture is kept, and such a frame lays it back and draws the vessels over it. Any other frame draws the organs as ever and drops the kept picture.
-import { DataTexture, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderTarget, type Camera, type Texture, type WebGLRenderer } from 'three';
+// The organ pass's picture is kept, and such a frame lays it back and draws the moving things and the vessels over it. Any other frame draws the organs as ever and drops it.
+import { DataTexture, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderTarget } from 'three';
+import type { Camera, Material, Object3D, Texture, WebGLRenderer } from 'three';
+import { ORGANS_OVER_LAYER, PASSES } from './compositor.ts';
 import { drawUnresolved } from './post-aa.ts';
 
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -8,6 +10,42 @@ const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 const FRAG = 'uniform sampler2D map; varying vec2 vUv; void main() { gl_FragColor = texture2D(map, vUv); }';
 /** The program the shader test compiles (tests/glsl-compile.test.ts). */
 export const GL_PROGRAMS = [{ name: 'organs kept', vs: VERT, fs: FRAG }] as const;
+/** What moves over the organs (the liver's weeping, the pool): left out of the picture kept, and drawn on it each frame. */
+export interface Over {
+  /** Draws the organs without it. */ under(organs: () => void): void;
+  /** Draws it over what stands, nothing cleared. */ top(): void;
+}
+const shown = (o: Object3D): boolean => { for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
+/** Whether another part of the organ pass is drawn after `from`: its place over the moving ones cannot be kept in a picture under them. */
+function covered(scene: Object3D, over: readonly Object3D[], from: number): boolean {
+  let found = false;
+  scene.traverseVisible((o) => {
+    const m = (o as Mesh).material as Material | undefined;
+    if (!found && m && !over.includes(o) && o.layers.isEnabled(PASSES.organs.layer) && m.visible && m.transparent && o.renderOrder >= from) found = true;
+  });
+  return found;
+}
+/** `meshes` (what is drawn over every organ and may move alone) as the organ picture's top layer: null when none shows, false when it cannot be split off. */
+export function organsOverOf(gl: Pick<WebGLRenderer, 'render' | 'autoClear'>, into: WebGLRenderTarget | null, cam: Camera, scene: Scene, meshes: readonly Object3D[]): Over | null | false {
+  const on = meshes.filter(shown);
+  if (!on.length) return null;
+  if (covered(scene, on, Math.min(...on.map((o) => o.renderOrder)))) return false;
+  return {
+    under: (organs) => {
+      for (const o of on) o.layers.disable(PASSES.organs.layer);
+      organs();
+      for (const o of on) o.layers.enable(PASSES.organs.layer);
+    },
+    top: () => {
+      const mask = cam.layers.mask, ac = gl.autoClear;
+      for (const o of on) o.layers.enable(ORGANS_OVER_LAYER);
+      cam.layers.set(ORGANS_OVER_LAYER); gl.autoClear = false;
+      drawUnresolved(into, () => gl.render(scene, cam));
+      for (const o of on) o.layers.disable(ORGANS_OVER_LAYER);
+      cam.layers.mask = mask; gl.autoClear = ac;
+    },
+  };
+}
 /** What the sampler holds before a picture is kept (a sampler with no value is a bug the uniform check names). */
 const NONE = new DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
 NONE.needsUpdate = true;
@@ -37,21 +75,22 @@ export class OrganStill {
     gl.render(this.quad, this.cam);
   }
 
-  /** The organ pass into `into` (set as the target by the caller, auto clear on): `still` says only the flow marks moved since the last frame, */
-  /** `key` what else the picture depends on (size, camera, ground), `organs` draws it. */
-  draw(gl: Pick<WebGLRenderer, 'render' | 'setRenderTarget'>, into: WebGLRenderTarget | null, still: boolean, key: () => string, organs: () => void): void {
+  /** The organ pass into `into` (set as the target by the caller, auto clear on): `still` says nothing of the organs moved since the last frame, */
+  /** `key` what else the picture depends on (size, camera, ground), `organs` draws the pass, `over` what of it may have moved. */
+  draw(gl: Pick<WebGLRenderer, 'render' | 'setRenderTarget'>, into: WebGLRenderTarget | null, still: boolean, key: () => string, organs: () => void, over: Over | null = null): void {
     this.run = still && into ? this.run + 1 : 0;
     const k = this.run >= KEEP_AFTER ? key() : '';
     if (k && k === this.key && this.kept) {
       this.stats.laid++;
       drawUnresolved(into, () => this.lay(gl, this.kept!.texture));
+      over?.top();
       return;
     }
     this.key = k;
     this.stats.drawn++;
     if (!k || !into) { drawUnresolved(into, organs); return; }
     // (drawn with its resolve this once, copied, and laid back as every later frame will lay it)
-    organs();
+    if (over) over.under(organs); else organs();
     if (!this.kept || this.kept.width !== into.width || this.kept.height !== into.height) {
       this.kept?.dispose();
       this.kept = new WebGLRenderTarget(into.width, into.height, { depthBuffer: false, stencilBuffer: false, generateMipmaps: false });
@@ -60,6 +99,7 @@ export class OrganStill {
     this.lay(gl, into.texture);
     gl.setRenderTarget(into);
     drawUnresolved(into, () => this.lay(gl, this.kept!.texture));
+    over?.top();
   }
 
   dispose(): void { this.kept?.dispose(); this.kept = null; this.material.dispose(); (this.quad?.children[0] as Mesh | undefined)?.geometry.dispose(); this.quad = null; this.key = ''; }

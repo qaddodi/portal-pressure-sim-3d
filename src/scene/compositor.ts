@@ -118,6 +118,8 @@ export const PASSES = {
   vessels: { layer: VESSEL_LAYER, clear: 'depth and stencil', unlessDof: true },
 } as const;
 export type PassName = keyof typeof PASSES;
+/** Holds, for one draw, what of the organs' pass is drawn again over its kept picture (organ-still.ts). */
+export const ORGANS_OVER_LAYER = 31;
 
 /** The stencil bits (the buffer has 8). Each is written by exactly one owner; `passes` are the passes it is written and read in. */
 export const STENCIL = {
