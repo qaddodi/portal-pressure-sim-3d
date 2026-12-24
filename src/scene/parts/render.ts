@@ -12,7 +12,7 @@ import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
 import { mapSide } from '../organ-veil/organ-map.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
-import { drawUnresolved, resolveNow } from '../post-aa.ts';
+import { drawUnresolved, dropSamples, resolveNow } from '../post-aa.ts';
 import { organsOverOf } from '../organ-still.ts';
 import { cullView } from '../micro3d/view-cull.ts';
 import { bandStrength } from '../post-dof.ts';
@@ -119,7 +119,7 @@ export const renderPart = scenePart<CelScene>()({
     //  resolve each pass made covered only its own half; the twin's two and this scene's two are now one, over both halves. The glow's lay resolves the whole target itself, when it is on.)
     const lateResolve = !!sp && !glowInto;
     if (glowInto || lateResolve) drawUnresolved(into, () => gl.render(this.scene, cam));
-    else gl.render(this.scene, cam);
+    else { gl.render(this.scene, cam); if (!(blurNext && !fold)) dropSamples(gl, into); }   // (that was the frame's last draw into the samples, unless the blur is laid into them next)
     lap('render: pass 2, vessel layer');
     gpuMark('vessels pass');
     if (sp && into) { confine(into, null); gl.setRenderTarget(into); if (lateResolve) resolveNow(gl, into, cam); }

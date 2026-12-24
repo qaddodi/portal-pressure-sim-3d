@@ -289,3 +289,15 @@ test('a frame is the scene\'s own only while nothing but its motion asks: its se
   const h = c.hold('glide'); tick(); h.release(); tick(); tick();
   assert.deepEqual(seen, [false, true, false, true, false, true, true]);
 });
+
+test('after the last resolve the samples and their depth are given up, on a multisampled target only', async () => {
+  const { dropSamples } = await import('../src/scene/post-aa.ts');
+  const { WebGLRenderTarget } = await import('three');
+  const said: unknown[][] = [];
+  const c = { DRAW_FRAMEBUFFER: 1, COLOR_ATTACHMENT0: 2, DEPTH_STENCIL_ATTACHMENT: 3, invalidateFramebuffer: (t: number, a: number[]) => { said.push([t, a]); } };
+  const gl = { getContext: () => c as unknown as WebGL2RenderingContext };
+  dropSamples(gl, null); dropSamples(gl, new WebGLRenderTarget(4, 4));
+  assert.deepEqual(said, []);
+  dropSamples(gl, new WebGLRenderTarget(4, 4, { samples: 4 }));
+  assert.deepEqual(said, [[1, [2, 3]]]);
+});

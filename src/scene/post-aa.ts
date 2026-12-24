@@ -44,6 +44,13 @@ const NOTHING = new Scene();
 export function resolveNow(gl: Pick<WebGLRenderer, 'render'>, rt: WebGLRenderTarget | null, cam: Camera): void {
   if (rt && rt.samples > 0) gl.render(NOTHING, cam);
 }
+/** After the frame's last resolve nothing reads the 4x samples, so a tile GPU is told not to store them (three says so only for one headset's browser). */
+// Call right after the resolving render: the multisampled framebuffer is still the draw one.
+export function dropSamples(gl: Pick<WebGLRenderer, 'getContext'>, rt: WebGLRenderTarget | null): void {
+  if (!rt || rt.samples <= 0) return;
+  const c = gl.getContext() as WebGL2RenderingContext;
+  c.invalidateFramebuffer(c.DRAW_FRAMEBUFFER, [c.COLOR_ATTACHMENT0, c.DEPTH_STENCIL_ATTACHMENT]);
+}
 /** The samples the figure's target asks for. A device that offers fewer than 2 gets none (and FXAA); one that offers fewer than this gets what it offers. */
 export const MSAA_SAMPLES = 4;
 /** The anti-aliasing the page asks for: `?aa=fxaa` or `?aa=off`; anything else is the default, MSAA. */
