@@ -76,8 +76,11 @@ export function seenFrom(cam: Camera, centre: Vector3, bufferH: number): Seen {
   *  other way, so a figure sitting on the
  *  threshold does not swap every frame. */
 export const PPU_MAX = 620, TILT_MAX = (14 * Math.PI) / 180, HYST = 0.12;
+/** ?perf's Bench holds every organ at one level for a step (ui/perf/bench.ts); null is the rule. */
+export const lodHold: { level: 0 | 1 | null } = { level: null };
 /** `rule` false: an organ whose coarse level is not approved for every figure, drawn coarse only when the flag asks. */
 export function levelFor(s: Seen, now: 0 | 1, rule = true): 0 | 1 {
+  if (lodHold.level !== null) return lodHold.level;
   const forced = flagValue('lod');
   if (forced === '0') return 0;
   if (forced === '1') return 1;

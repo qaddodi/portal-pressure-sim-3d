@@ -320,16 +320,23 @@ test('the Bench turns the figure past the coarse organs\' tilt, and times each s
   for (let i = 0; i <= 100; i++) assert.ok(swayAt(i / 10) > TILT_MAX * (1 + HYST) && swayAt(i / 10) < 25 * Math.PI / 180, `${i / 10} s`);
   assert.ok(Math.abs(swayAt(0) - swayAt(0.5)) > 0.01, 'it moves');
   assert.ok(MEASURE_MS >= CYCLE_MS);
-  // (the held run comes first, and every cost taken off stands between two runs as set)
-  assert.deepEqual(STEPS.map((x) => (x.floor ? 'h' : Object.keys(x.patch).length || x.post === 'off' ? 'x' : 'a')).join(''), 'hhhaxaxaxa');
+  // (a warm-up first, then pixels, edge smoothing and triangles each taken off between two runs as set)
+  assert.deepEqual(STEPS.map((x) => (x.settle ? 'w' : x.patch || x.unsampled || x.lod ? 'x' : 'a')).join(''), 'waxaxaxa');
 });
 
-test('the Bench reads each step\'s moving rate, gap and chip median from the text ?perf pastes', async () => {
-  const { readStep } = await import('../src/ui/perf/bench.ts');
-  const t = 'moving frames (a hold or a change asked, the display\'s rate): 235 frames, work median 6.0 ms, p95 13.0 ms, worst 23.0 ms · 22.2 fps (frame to frame median 45.0 ms, p95 77.0 ms over 232 gaps)\n'
+test('the Bench reads each step\'s average rate with the chip and triangles, and judges a step against the runs as set on both sides', async () => {
+  const { readStep, verdicts } = await import('../src/ui/perf/bench.ts');
+  const t = 'renderer, last frame: 158 draw calls · 1212640 triangles · 0 lines\n'
     + 'the chip, timed by a fence after each drawn frame (read every 2 ms): 74 frames, median 35.0 ms, p95 57.0, worst 85.0; 0 never signalled';
-  assert.equal(readStep(t), '22.2 fps, gap 45.0 ms, chip 35.0 ms');
-  assert.equal(readStep(''), 'no moving frames, chip not read');
+  assert.equal(readStep(t, 22.24), '22.2 fps on average, chip 35.0 ms, 1212640 triangles');
+  assert.equal(readStep(t, 22.24, '880x1788 4 samples'), '22.2 fps on average, chip 35.0 ms, 1212640 triangles, 880x1788 4 samples');
+  assert.equal(readStep('', 0), '0.0 fps on average, chip not read');
+  // (a phone slowing all the way through: 30, then 20 in the 1x step against 22 and 18 as set)
+  const v = verdicts([40, 22, 30, 18, 60, 58, 58, 57]);
+  assert.match(v[0]!, /canvas 1x[^:]*: \+50% frames a second$/);
+  assert.match(v[1]!, /edge smoothing[^:]*: \+58% or more frames a second \(its speed moved a lot/);
+  assert.match(v[2]!, /full speed around it/);
+  assert.deepEqual(verdicts([40, 22]), [], 'nothing judged until the run after it is in');
 });
 
 test('a warm phone and a heavy view read apart: chip time by view, first minute against latest, the load, and the calibration again through the session (his reports, 22 Dec)', () => {

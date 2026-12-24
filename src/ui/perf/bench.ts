@@ -1,64 +1,78 @@
-// ?perf's Bench: times the figure on this device with each fixed per-frame cost taken off in turn (the glass blur, the post pass with its MSAA target, the canvas's
-// pixel ratio), the figure turning and redrawn every display tick as in a drag. One paste answers what a software GPU cannot: what Safari's chip and compositor spend (19 Dec).
+// ?perf's Bench: which part of a figure frame costs this device most. The figure turns and is redrawn every display tick while it takes off, in turn, pixels (canvas 1x),
+// edge smoothing (the 4x samples) and triangles (the organs' lighter shapes), each between two runs as set, so a phone that is slowing down is told from the step.
 import { clock } from '../../clock/frame.ts';
 import { CYCLE_MS } from '../../clock/gpu-meter.ts';
 import { useSettings, type Settings } from '../../state/settings.ts';
-import { LITE_FRAME_MS } from '../../state/lite.ts';
 import { cel } from '../../scene/api.ts';
+import { lodHold } from '../../scene/organs/lod.ts';
 
-interface Step { name: string; patch: Partial<Settings>; post: 'msaa' | 'off'; floor?: number }
-const HELD_MS = 33;
-const held = (when: string): Step => ({ name: `held at 30 a second, ${when}`, patch: {}, post: 'msaa', floor: HELD_MS });
-const asSet: Step = { name: 'as set', patch: {}, post: 'msaa' };
-// The held run first, while the phone is at its coolest: does it stay steady where the free run slows? Then each cost off in turn, "as set" between, so a slowing phone
-// is told from the step's own effect.
-export const STEPS: readonly Step[] = [
-  held('first 10 s'), held('next 10 s'), held('last 10 s'),
-  asSet,
-  { name: 'blur off', patch: { blur: false }, post: 'msaa' },
-  asSet,
-  { name: 'post pass off (no MSAA target, no glow)', patch: {}, post: 'off' },
-  asSet,
-  { name: 'canvas 1x', patch: { figureDetail: 0 }, post: 'msaa' },
-  asSet,
-];
+interface Step { name: string; patch?: Partial<Settings>; unsampled?: true; lod?: 1; settle?: number }
 /** Each step settles this long, then is measured a whole cycle of the chip meter (ms): a shorter step could fall in its rest and read no chip time. */
 export const SETTLE_MS = 1500, MEASURE_MS = CYCLE_MS;
+/** The first step's settle: long enough that a cool phone has begun to slow, or every step would run at the display's full rate and read alike. */
+export const WARM_MS = 25_000;
+const asSet: Step = { name: 'as set' };
+export const STEPS: readonly Step[] = [
+  { name: 'warm-up, as set', settle: WARM_MS },
+  asSet,
+  { name: 'canvas 1x (fewer pixels)', patch: { figureDetail: 0 } },
+  asSet,
+  { name: 'edge smoothing off (no 4x samples)', unsampled: true },
+  asSet,
+  { name: 'lighter organ shapes (fewer triangles)', lod: 1 },
+  asSet,
+];
 /** The turn's angle at `s` seconds (radians): always past the coarse organs' tilt limit (organs/lod.ts), so a step draws what a hand's turn draws. */
 export const swayAt = (s: number): number => 0.36 + 0.07 * Math.sin(2 * s);
 
-const lines: string[] = [];
+const lines: string[] = [], rates: number[] = [];
 let running = false;
 
-/** The two numbers a step reports, read from the ?perf text it would paste: the moving frames' rate and gap, and the chip's median. */
-export function readStep(text: string): string {
-  const mv = /moving frames[^:]*: [^·]*·[^·]*?([\d.]+) fps \(frame to frame median ([\d.]+) ms/.exec(text);
-  const chip = /timed by a fence[^:]*: \d+ frames, median ([\d.]+) ms/.exec(text);
-  return `${mv ? `${mv[1]} fps, gap ${mv[2]} ms` : 'no moving frames'}, chip ${chip ? `${chip[1]} ms` : 'not read'}`;
+/** A step's line: its average frame rate (counted, not the median gap's, which jumps by whole display ticks), the chip's median and triangles from ?perf's text, */
+/** and `drawn`, the size and samples the figure was drawn at, so each line shows its step took effect. */
+export function readStep(text: string, fps: number, drawn = ''): string {
+  const chip = /timed by a fence[^:]*: \d+ frames, median ([\d.]+) ms/.exec(text), tris = /(\d+) triangles/.exec(text);
+  return `${fps.toFixed(1)} fps on average, chip ${chip ? `${chip[1]} ms` : 'not read'}${tris ? `, ${tris[1]} triangles` : ''}${drawn ? `, ${drawn}` : ''}`;
+}
+/** A rate this high is the display's own: the phone was not held back, and nothing taken off can show. */
+const FULL_FPS = 55;
+/** What each step that took something off gained over the mean of the two runs as set around it. */
+export function verdicts(fps: readonly number[]): string[] {
+  return STEPS.flatMap((s, i) => {
+    const a = fps[i - 1], x = fps[i], b = fps[i + 1];
+    if (!(s.patch || s.unsampled || s.lod) || a === undefined || x === undefined || b === undefined) return [];
+    const base = (a + b) / 2;
+    if (base >= FULL_FPS) return [`  ${s.name}: the phone ran at full speed around it, so this says nothing`];
+    const gain = Math.round((x / base - 1) * 100), unsure = Math.abs(a - b) > 0.25 * base ? ' (its speed moved a lot around this step: unsure)' : '';
+    return [`  ${s.name}: ${gain >= 0 ? '+' : ''}${gain}%${x >= FULL_FPS ? ' or more' : ''} frames a second${unsure}`];
+  });
 }
 
 /** Runs the steps one after another; `read` is ?perf's text, `reset` its Reset. The person's own settings are put back at the end. */
 export function runBench(read: () => string, reset: () => void, done: () => void): void {
   if (running) return;
-  running = true; lines.length = 0;
+  running = true; lines.length = 0; rates.length = 0;
   const own = useSettings.getState(), keep = { blur: own.blur, figureDetail: own.figureDetail }, hold = clock.hold('bench');
   const was = cel.rig.orbitAngle, turn = clock.on('camera', (f) => { cel.rig.setOrbit(swayAt(f.time / 1000)); }, -1, { name: 'bench turn' });
   // (two minutes with no touch: the screen is asked to stay on, or the phone locks part way)
   const awake = navigator.wakeLock?.request('screen').catch(() => null);
-  const ownFloor = () => (useSettings.getState().lite ? LITE_FRAME_MS : 0);
   let i = 0;
   const finish = () => {
-    useSettings.getState().setUnsaved(keep); cel.post.setMode('msaa'); clock.setFrameFloor(ownFloor()); turn(); cel.rig.setOrbit(was);
+    useSettings.getState().setUnsaved(keep); cel.post.unsampled = false; lodHold.level = null; turn(); cel.rig.setOrbit(was);
     hold.release(); void awake?.then((l) => l?.release()); running = false; done();
   };
   const next = () => {
     const s = STEPS[i];
     if (!s) { finish(); return; }
-    useSettings.getState().setUnsaved({ ...keep, ...s.patch }); cel.post.setMode(s.post); clock.setFrameFloor(s.floor ?? ownFloor());
+    useSettings.getState().setUnsaved({ ...keep, ...s.patch }); cel.post.unsampled = !!s.unsampled; lodHold.level = s.lod ?? null;
     clock.after(() => {
       reset();
-      clock.after(() => { lines.push(`  ${s.name}: ${readStep(read())}`); i++; done(); next(); }, MEASURE_MS, 'bench');
-    }, SETTLE_MS, 'bench');
+      clock.after(() => {
+        const fps = (clock.stats().figureDraws ?? 0) / (MEASURE_MS / 1000);
+        const d = cel.post.describe();
+        rates.push(fps); lines.push(`  ${s.name}: ${readStep(read(), fps, `${d.width}x${d.height} ${d.samples || 1} sample${d.samples > 1 ? 's' : ''}`)}`); i++; done(); next();
+      }, MEASURE_MS, 'bench');
+    }, s.settle ?? SETTLE_MS, 'bench');
   };
   next();
 }
@@ -66,5 +80,6 @@ export function runBench(read: () => string, reset: () => void, done: () => void
 /** The bench's lines for the pasted text, empty until it has run. */
 export const benchText = (): string => {
   if (!lines.length) return running ? '\nbench: running' : '';
-  return `\nbench (each step ${MEASURE_MS / 1000} s, the figure turning, redrawn every tick${running ? ', running' : ''}):\n${lines.join('\n')}`;
+  const found = verdicts(rates);
+  return `\nbench (each step ${MEASURE_MS / 1000} s, the figure turning, redrawn every tick${running ? ', running' : ''}):\n${[...lines, ...found].join('\n')}`;
 };

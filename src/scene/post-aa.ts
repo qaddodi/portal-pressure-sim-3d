@@ -210,6 +210,8 @@ export class PostAA {
 
   /** Whether the next frame goes through the pass (a target, then a resolve onto the canvas). */
   get on(): boolean { return this.mode !== 'off' && !this.copyFailed; }
+  /** ?perf's Bench takes the 4x samples away for a step: the target keeps its depth and stencil and goes to the canvas by the plain copy (ui/perf/bench.ts). */
+  unsampled = false;
   /** The inspector's switch (`?inspect`): the pass on ('msaa') or off, live. 'fxaa' is a side-by-side for the address, so it is not offered here. */
   setMode(m: 'msaa' | 'off'): void { if (this.mode === m) return; this.mode = m; if (!this.on) this.free(); }
   get aaMode(): AaMode { return this.mode; }
@@ -218,14 +220,14 @@ export class PostAA {
 
   /** The samples the target gets on this renderer: MSAA_SAMPLES (or what it offers, if less), 0 when the mode is not msaa or the device offers fewer than 2. */
   samplesFor(gl: AaRenderer): number {
-    if (this.mode !== 'msaa') return 0;
+    if (this.mode !== 'msaa' || this.unsampled) return 0;
     const max = gl.capabilities?.maxSamples ?? MSAA_SAMPLES;
     const n = Math.min(MSAA_SAMPLES, Math.floor(max));
     return n >= 2 ? n : 0;
   }
   /** The program that takes the target to the canvas: FXAA when that is the asked mode, or MSAA could not be had (and the driver took the program); the plain copy otherwise. */
   private resolver(samples: number): ShaderMaterial {
-    return (this.mode === 'fxaa' || (this.mode === 'msaa' && samples === 0)) && !this.fxaaFailed ? this.material : this.copyMaterial;
+    return (this.mode === 'fxaa' || (this.mode === 'msaa' && samples === 0 && !this.unsampled)) && !this.fxaaFailed ? this.material : this.copyMaterial;
   }
   /** Whether this frame's copy can take the glow and the blur (`resolve` with `Folded`): the target goes to the canvas by the plain copy (MSAA, or the copy as FXAA's fallback) and the
    *  composite program was not refused. Under FXAA the filter must see the glow and the blur, so they are drawn into the target first, as before. */

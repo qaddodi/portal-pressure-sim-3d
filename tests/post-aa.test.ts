@@ -59,6 +59,17 @@ test('a device that offers fewer samples gets what it offers; one that offers fe
   p.dispose();
 });
 
+test("?perf's Bench takes only the 4x samples away: the same pass, depth and stencil, resolved by the plain copy and not FXAA", () => {
+  const p = new PostAA('msaa');
+  p.unsampled = true;
+  const rt = p.target(gl(786, 1704))!;
+  assert.equal(rt.samples, 0); assert.ok(rt.depthBuffer && rt.stencilBuffer, 'the vessels still overlap as they do');
+  assert.deepEqual(p.describe(), { aa: 'none', samples: 0, width: 786, height: 1704 });
+  p.unsampled = false;
+  assert.equal(p.target(gl(786, 1704))!.samples, 4);
+  p.dispose();
+});
+
 test('?aa=fxaa is the filter on a target with no samples, with the texel size the taps need', () => {
   const p = new PostAA('fxaa');
   const b = p.target(gl(1179, 2556))!;
