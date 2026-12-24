@@ -313,6 +313,17 @@ test('?perf says when in a session the figure slowed: its frames\' waits by ten 
   assert.equal(c.stats().drift!.length, 0);
 });
 
+test('the Bench turns the figure past the coarse organs\' tilt, and times each step over a whole cycle of the chip meter', async () => {
+  const { swayAt, MEASURE_MS, STEPS } = await import('../src/ui/perf/bench.ts');
+  const { TILT_MAX, HYST } = await import('../src/scene/organs/lod.ts');
+  const { CYCLE_MS } = await import('../src/clock/gpu-meter.ts');
+  for (let i = 0; i <= 100; i++) assert.ok(swayAt(i / 10) > TILT_MAX * (1 + HYST) && swayAt(i / 10) < 25 * Math.PI / 180, `${i / 10} s`);
+  assert.ok(Math.abs(swayAt(0) - swayAt(0.5)) > 0.01, 'it moves');
+  assert.ok(MEASURE_MS >= CYCLE_MS);
+  // (the held run comes first, and every cost taken off stands between two runs as set)
+  assert.deepEqual(STEPS.map((x) => (x.floor ? 'h' : Object.keys(x.patch).length || x.post === 'off' ? 'x' : 'a')).join(''), 'hhhaxaxaxa');
+});
+
 test('the Bench reads each step\'s moving rate, gap and chip median from the text ?perf pastes', async () => {
   const { readStep } = await import('../src/ui/perf/bench.ts');
   const t = 'moving frames (a hold or a change asked, the display\'s rate): 235 frames, work median 6.0 ms, p95 13.0 ms, worst 23.0 ms · 22.2 fps (frame to frame median 45.0 ms, p95 77.0 ms over 232 gaps)\n'
