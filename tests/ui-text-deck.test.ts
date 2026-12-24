@@ -16,7 +16,7 @@ const readings = { whvp: fixture.whvp, fhvp: fixture.fhvp, hvpg: fixture.hvpg, i
 test('the deck is valid and every field the cards need is there', () => {
   assert.deepEqual(validateDeck(HVPG_DECK), []);
   // lint-ok long-line: as it stood, one word changed
-  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'wedge-valid', 'wedge-leak', 'wedge-rewedge', 'eus', 'eus-ladder', 'how-ppg', 'plane', 'summary'], 'the order of his 21 talks (23 Dec): the three wedge slides from Presinusoidal, no PVT, right heart or Budd–Chiari slide');
+  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'wedge-low', 'wedge-leak', 'wedge-rewedge', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'plane', 'summary'], 'the order of his 21 talks (23 Dec): the three wedge slides from Presinusoidal, no PVT, right heart or Budd–Chiari slide');
 });
 
 test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine states them', () => {

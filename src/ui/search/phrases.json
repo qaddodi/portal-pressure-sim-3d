@@ -231,7 +231,7 @@
 "ncph/patient": ["young African immigrant with hematemesis and normal liver enzymes","varices without jaundice or ascites, differential diagnosis","non-drinker in twenties with big spleen and bleeding","how does noncirrhotic portal hypertension usually first present"],
 "ncph/tract": ["why is synthetic function preserved in schistosomiasis","hepatocytes spared despite severe portal hypertension","where do schisto eggs cause the block","bilharzia damage sparing the liver parenchyma"],
 "ncph/wedge": ["normal HVPG but obvious varices, why","balloon measurement misses the obstruction in schisto","false reassurance from hepatic vein catheterization","portal pressure high while wedged pressure is fine"],
-"hvpg/wedge-valid": ["is this low gradient a measurement error","how to confirm a trustworthy hepatic vein tracing","low HVPG in a bleeder, can I believe it","quality check for proper balloon occlusion"],
+"hvpg/wedge-low": ["is this low gradient a measurement error","HVPG too low for a cirrhotic with ascites and varices","low HVPG in a bleeder, can I believe it","falsely low hepatic venous pressure gradient"],
 "hvpg/wedge-leak": ["contrast spills into another hepatic vein during wedge","veno-venous shunting during HVPG measurement","incomplete balloon occlusion, is the value usable","hepatic vein-to-vein collaterals ruining the reading"],
 "hvpg/wedge-rewedge": ["how to fix venovenous communication during catheterization","what to do when balloon segment isn't sealed","repositioning technique for a valid wedge","troubleshooting a leaky hepatic venogram"],
 "ncph/stiff": ["normal FibroScan but varices, what does that suggest","why is elastography low in PSVD","portal hypertension with soft liver","clue to noncirrhotic disease on stiffness testing"],

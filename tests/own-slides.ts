@@ -20,7 +20,7 @@ export const OWN_3D_SLIDES: readonly string[] = [
   // (the NRH and PSVD slides of the Presinusoidal PH talk: Mohammad, 18 Dec 2026, "Agree with all your recommendations" on the NRH/PSVD plan)
   'ncph/psvd-venule', 'ncph/psvd-sinusoid', 'ncph/psvd-nodules', 'ncph/psvd-nodules-trichrome', 'ncph/nrh-no-ph',
   // (the HVPG re-wedge slides of the PSVD patient: Mohammad, 18 Dec 2026, src/decks/hvpg-wedge.ts)
-  'hvpg/wedge-valid', 'hvpg/wedge-leak', 'hvpg/wedge-rewedge',
+  'hvpg/wedge-low', 'hvpg/wedge-leak', 'hvpg/wedge-rewedge',
   // (put in by the reshaping of 21 talks: Mohammad, 23 Dec 2026, "All 21 talks")
   'albumin/case', 'ascites/volume', 'carvedilol/forward', 'carvedilol/carv-sin', 'tips-doppler/tube', 'tips-doppler/waist',
   // (where the pressure is: Mohammad, 8 Dec 2026, "do it" on the ascites talk recommendations)

@@ -5,7 +5,7 @@ import { setCopied } from './copied-of.ts';
 import { ownKeys } from '../../ui/deck/kit/card-tiles.js';
 import { TERM_STATIONS } from '../../scene/labels/stations.ts';
 import { eqToneOf, eqToneOfClass } from '../eq-tone.ts';
-import { CATHS, type CathState, type Deck, type EqPart, type Slide, type SlideScene, type SlideTiles, type TableSpec } from '../schema.ts';
+import { CATHS, COMMS, type CathState, type Comm, type Deck, type EqPart, type Slide, type SlideScene, type SlideTiles, type TableSpec } from '../schema.ts';
 import { planSlide } from './plan.ts';
 import { frameReach, HOLD_REACH } from '../../scene/camera/slide-time.ts';
 import { controlsOf } from '../controls.ts';
@@ -151,7 +151,7 @@ export function slideOf(deckId: string, s: CopiedSlide, i: number, prevCath: Cat
     ...(beats ? { beats } : {}),
     ...(Array.isArray(s.ask) && s.ask[0] ? { ask: s.ask } : {}),
     ...(cath ? { cath } : {}),
-    ...(cath && (s.comm === 'leak' || s.comm === 'beyond') ? { comm: s.comm } : {}),
+    ...(cath && COMMS.includes(s.comm as Comm) ? { comm: s.comm as Comm } : {}),
     ...(tiles ? { tiles } : {}),
     ...(s.ruler && typeof s.hvpgResp === 'string' && s.hvpgResp
       ? { ruler: { ...s.ruler, from: s.hvpgResp, rule: s.hvpgRule ?? 'primary' } } : {}),

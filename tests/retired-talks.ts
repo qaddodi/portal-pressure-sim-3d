@@ -34,7 +34,7 @@ export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
 };
 /** Slides moved from a retired talk into its successor: old "deck/slide" → new "deck/slide". */
 export const MOVED_SLIDES: Readonly<Record<string, string>> = { 'gradients/where': 'hvpg/where', 'gradients/how-ppg': 'hvpg/how-ppg',
-  'ncph/wedge-valid': 'hvpg/wedge-valid', 'ncph/wedge-leak': 'hvpg/wedge-leak', 'ncph/wedge-rewedge': 'hvpg/wedge-rewedge',
+  'ncph/wedge-valid': 'hvpg/wedge-low', 'ncph/wedge-leak': 'hvpg/wedge-leak', 'ncph/wedge-rewedge': 'hvpg/wedge-rewedge',
   'tips-complete/tube': 'tips-doppler/tube', 'tips-complete/waist': 'tips-doppler/waist',
 };
 /** Whether an inventory slide ("deck/slide") is no longer played where the inventory has it. */

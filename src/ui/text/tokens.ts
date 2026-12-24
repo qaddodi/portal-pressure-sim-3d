@@ -8,6 +8,7 @@ import { meanOf } from '../charts/mean.ts';
 import { varixFloorRunning } from '../cuts.ts';
 import { VALUE_PENDING } from '../../engine/hales/portal/pressure-cuts.js';
 import { readingGoneWord, readingGone, readingNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
+import { readingOrLeak } from '../../engine/wedge-leak.ts';
 
 export { meanOf };
 export type Fp = Readonly<Record<string, number | boolean | null | undefined | number[]>>;
@@ -57,7 +58,7 @@ export function paperLeft(key: string, start: unknown, taken: number, own: unkno
 /** A reading's number as paper prints it, rounded once from the model's own value; a difference from its printed parts (PAPER_DIFFERENCE); the MAP as its brackets print it. Null where
  *  the reading is not a whole number on paper or is not known. */
 export function paperNumber(key: string, fp: Readonly<Record<string, unknown>> | null | undefined): number | null {
-  const v = fp?.[key], num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
+  const v = readingOrLeak(key, fp), num = (x: unknown): x is number => typeof x === 'number' && Number.isFinite(x);
   if (key === 'map') return num(v) ? meanOf(fp!.sbp as number, fp!.dbp as number, v) : null;
   const parts = PAPER_DIFFERENCE[key];
   if (parts) {
@@ -89,7 +90,7 @@ export const PROSE_BESIDE_STENT = 'not read with a stent in';
 export const proseGoneWord = (key: string, fp: Fp | null | undefined): string | null =>
   (readingGone(key, fp) ? (readingNotMeasurable(key, fp) ? PROSE_NOT_MEASURABLE : PROSE_BESIDE_STENT) : null);
 export function valueText(key: string, fp: Fp | null | undefined, whole = false, place: Place = 'tile', mean = false, tenths = false): string {
-  const T = TILE[key], v = fp?.[key];
+  const T = TILE[key], v = readingOrLeak(key, fp);
   // (the HVPG of a patient whose hepatic vein is blocked is no number: ui/cuts.ts, "Not measurable")
   // (or beside a stent: no HVPG is read, the PSG is, F-17: hv-flag.ts)
   const gone = place === 'tile' ? readingGoneWord(key, fp) : proseGoneWord(key, fp);

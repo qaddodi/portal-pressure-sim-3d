@@ -1,6 +1,6 @@
 import { fmt } from '../ir-shims.js';
 import { hvpgSev, HVPG_WORDS, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
-import { T, k01, ease, balloonAt, levelAt, dampAt, pressureAt, WEDGE_DAMP } from '../../kit/hvpg-clock.js';
+import { T, balloonAt, levelAt, dampAt, pressureAt, WEDGE_DAMP } from '../../kit/hvpg-clock.js';
 import { drawMonitor, SEV_C, HVPG_TEXT } from './monitor.js';
 import { rateOf } from '../../../deck/kit/table-marks.js';
 export { NOT_SHOWN, NOT_MEASURABLE };   // (whether the vein is blocked is the engine's metrics hvpgValid, read by engine/hv-flag.ts hvpgNotMeasurable: ir/hvpg.ts)
@@ -55,29 +55,23 @@ export const HVPG_SCRIPT = {
   ticks: [[T.inflate, 'balloon up']],   // (the balloon's tick and its words come with the balloon, not before: Mohammad, 12 Nov 2026)
   ymax: (v) => Math.max(15, Math.ceil((Math.max(v.whvp, v.fhvp) + 5) / 5) * 5),
 };
-// A wedge that is not isolated (a vein-to-vein communication drains the segment): the balloon is up, the tracing rises and gives way, and no WHVP or HVPG is reported. The shape of the sag
-// is DRAWN, not computed: no source read gives the size of the error, so the model adds none (the engine reports only that the wedge is not valid). It reaches LEAK_PEAK of the way to the
-// pressure the sinusoids hold, then falls to LEAK_REST of it; a leaking wedge keeps more of its beat than a sealed one (LEAK_DAMP of the wedged damping).
-export const LEAK_PEAK = 0.75, LEAK_REST = 0.1, LEAK_DAMP = 0.35;
-const leakLevelAt = (tt, v) => {
-  const b = balloonAt(tt), g = ease(k01(tt, T.wedge, T.callout)), at = LEAK_PEAK * (1 - g) + LEAK_REST * g;
-  const k = at * (b < 1 ? b : 1);
-  return v.fhvp * (1 - k) + v.whvp * k;
-};
-const leakDampAt = (tt) => WEDGE_DAMP * LEAK_DAMP * balloonAt(tt);
+// A wedge that is not isolated (a venovenous collateral drains the segment). The levels handed in are already the leaking wedge's own (engine/wedge-leak.ts), so the pressure rises
+// only that far; the tracing keeps more of its beat than a sealed one (LEAK_DAMP of the wedged damping, a drawing choice).
+export const LEAK_DAMP = 0.35;
+/** The leaking wedge read as if it were sound: the low WHVP and HVPG an operator would write down before the contrast injection. */
+export const LOW_SCRIPT = { ...HVPG_SCRIPT, damp: (tt) => WEDGE_DAMP * LEAK_DAMP * balloonAt(tt) };
 export const LEAK_SCRIPT = {
-  ...HVPG_SCRIPT, lv: leakLevelAt, damp: leakDampAt, at: (tt, v) => leakLevelAt(tt, v),
+  ...LOW_SCRIPT,
   status(t, v, st, o) {
-    if (t < T.inflate) { o.label = 'FHVP'; o.num = fmt(v.fhvp, 1); o.col = 'free'; }
-    else { o.label = t < T.settle ? 'Balloon inflating' : 'Not isolated'; o.num = ''; o.col = t < T.settle ? 'wedge' : 'danger'; }
+    if (t < T.callout) { HVPG_SCRIPT.status(t, v, st, o); return; }
+    o.label = 'Not isolated'; o.num = fmt(v.whvp, 1); o.col = 'danger';
   },
-  drops: [HVPG_SCRIPT.drops[0]], levels: [HVPG_SCRIPT.levels[0]], result: null, foot: [T.callout, 'no HVPG reported'],
-  ymax: (v) => Math.max(15, Math.ceil((v.fhvp * (1 - LEAK_PEAK) + v.whvp * LEAK_PEAK + 5) / 5) * 5),
+  result: null, foot: [T.callout, 'HVPG not valid'],
 };
 // After the balloon is advanced past the branch: the same wedge as ever, its tick says what was done.
 export const REWEDGE_SCRIPT = { ...HVPG_SCRIPT, ticks: [[T.inflate, 're-wedged']] };
-/** The script a tracing is drawn on: the leaking wedge's, the re-wedge's, else the HVPG's. */
-export const scriptOf = (st) => (st.leak ? LEAK_SCRIPT : st.rewedge ? REWEDGE_SCRIPT : HVPG_SCRIPT);
+/** The script a tracing is drawn on: the leaking wedge's (`low`: before anyone knows it leaks), the re-wedge's, else the HVPG's. */
+export const scriptOf = (st) => (st.leak ? (st.low ? LOW_SCRIPT : LEAK_SCRIPT) : st.rewedge ? REWEDGE_SCRIPT : HVPG_SCRIPT);
 const MST = { ph: 'idle', t: 0, v: null, running: false, wave: null, probing: false };   // (what the monitor is handed: kept, written in place)
 export function drawTrace(cv, st, g = null) {
   MST.ph = st.ph === 'idle' || st.ph === 'enter' || st.ph === 'abort' ? st.ph : 'run';

@@ -7,7 +7,7 @@ import { setSlidePressures, setLiveReads } from '../../scene/lobule/read-model.t
 import { sceneApi } from '../../scene/api.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
 import { earlierFp, setEarlierFp } from '../../scene/labels/earlier.ts';
-import { deltaFpAt } from '../cards/tile-model.ts';
+import { deltaFpAt } from '../cards/counts-from.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { edgeIndex, liveFp, tenthsKey, engineFrames } from '../../decks/hp/figure-engine.ts';
 import { useSlidePin } from '../tests/slide/pin.ts';

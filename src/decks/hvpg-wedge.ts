@@ -1,73 +1,76 @@
-// The isolated wedge in the HVPG talk, after its presinusoidal slide: a real low HVPG, a wedge that leaks through a communication, the re-wedge.
-// No pressure is typed. The communication is a catheter finding only: the engine's params.catheter decides whether a reading is valid.
+// A falsely low HVPG in the HVPG talk: a patient whose gradient is truly high, a venovenous collateral that drains the wedge, the re-wedge past it (his ruling, 23 Dec 2026).
+// No pressure is typed: the true readings are the model's, the leaking wedge's are engine/wedge-leak.ts on the same state ({whvpLeak}, {hvpgLeak}).
 import type { CopiedSlide } from './hp/types.ts';
 
 const CATH = { kind: 'hvpg', catheter: true } as const;
 const KICKER = 'Where HVPG misleads';
-/** The catheter the engine reports for: the right hepatic vein, wedged, with the communication present or not and the balloon beyond it or not. */
-const catheter = (communication?: boolean, beyond?: boolean) => ({
-  catheter: { vein: 'R', wedged: true, ...(communication === undefined ? {} : { communication, beyond }) },
-});
+/** The catheter the engine reports for: the right hepatic vein, wedged, with the collateral there and the balloon beyond it or not. */
+const catheter = (beyond: boolean) => ({ catheter: { vein: 'R', wedged: true, communication: true, beyond } });
 
 export const WEDGE_SLIDES: CopiedSlide[] = [
   {
-    id: 'wedge-valid',
+    id: 'wedge-low',
+    preset: 'cirr-decomp',
     cath: 'result',
-    params: catheter(),
+    comm: 'unseen',
+    params: catheter(false),
     tool: CATH,
     kicker: KICKER,
-    site: 'presin',
-    title: 'Is the low HVPG real?',
-    line: 'With the balloon isolating the segment and a clean tracing, the HVPG of {hvpg} is a valid measurement. It is low because it spans only the sinusoids.',
+    site: 'sin',
+    title: 'Does this HVPG fit the patient?',
+    vignette: 'A man with decompensated cirrhosis has ascites and large esophageal varices.',
+    line: 'He has ascites and large varices, which form only at {fact:hvpg.ge-10-mmhg}, yet the HVPG reads {hvpgLeak}. A faulty wedge is more likely than mild disease.',
     notes:
-      'A valid wedge is an isolated one: the balloon seals the hepatic vein, the static column equilibrates with the sinusoids upstream, and the ' +
-      'tracing loses its pulsatility. In presinusoidal resistance that sinusoidal pressure is near normal, so a clean, valid HVPG is low and is not ' +
-      'evidence against portal hypertension. ' +
-      'Sources: Baveno VIII; Seijo 2012 (PMID 22721839).',
+      'Ascites and varices from cirrhosis form at an HVPG of {fact:hvpg.ge-10-mmhg}, so a reading well under that does not fit this patient. The usual ' +
+      'reason in cirrhosis is technical: the balloon has not isolated the segment. Venovenous collaterals between hepatic veins are common. ' +
+      'In 222 measurements made at TIPS placement they were seen in 36.5%, and in 134 patients with alcohol-associated cirrhosis in 19.4%. ' +
+      'The free pressure is not affected. The patient on this slide, and his pressures, are the same on the next two slides. ' +
+      'Sources: Ma 2020 (PMID 33261743); Zhang 2023 (PMID 38111777); Baveno VIII.',
     ask: [
-      'The wedge is isolated and the tracing is clean. What does a low HVPG tell you in a patient with varices?',
-      'That the sinusoids are not where the resistance lies. It does not exclude portal hypertension upstream of them.',
+      'A patient with cirrhosis, ascites and large varices has a low HVPG. What do you suspect first?',
+      'A wedge that is not isolated. Inject a little contrast beyond the balloon and look for a venovenous collateral.',
     ],
   },
   {
     id: 'wedge-leak',
     cath: 'wedge',
     comm: 'leak',
-    params: catheter(true, false),
+    params: catheter(false),
     tool: CATH,
     kicker: KICKER,
-    site: 'presin',
-    title: 'What if the contrast escapes?',
-    line: 'A small injection should stay in the vein. Here it fills a neighboring hepatic vein through a communication, so the segment is not isolated and no HVPG is reported.',
+    site: 'sin',
+    title: 'Why does the wedge read low?',
+    line: 'Contrast escapes through a venovenous collateral into a neighboring hepatic vein. The wedged segment drains the same way, so the WHVP reads only {whvpLeak}.',
     notes:
-      'Hepatic vein-to-vein communications are common in idiopathic portal hypertension and can prevent a reading (Seijo 2012, PMID 22721839; EASL ' +
-      'vascular liver disease guidance). Blood leaves the occluded segment through a neighboring vein, so the wedged column no longer equilibrates ' +
-      'with the sinusoids alone: the tracing is unstable, the venogram shows contrast leaving, and the reading is not reported. Model limit: the ' +
-      'model carries the communication only as a catheter finding. The size of the pressure error it causes is not modeled, because no source read ' +
-      'here gives it, so the sag drawn on the tracing is an illustration and not a computed value. Where the communication lies in relation to the ' +
-      'balloon is a drawing choice.',
+      'Contrast injected beyond the inflated balloon should stay in the vein. Here it fills a neighboring hepatic vein, so blood behind the balloon ' +
+      'still flows out, and the WHVP falls from the sinusoidal pressure toward the free pressure. How far it falls depends on the size of the ' +
+      'collateral. In 222 measurements, mild shunts changed little; with moderate shunts the mean HVPG was 13.9 mmHg against a portal gradient of ' +
+      '25.0 mmHg, and with severe shunts 8.3 against 23.5 mmHg (Ma 2020). The HVPG is not valid and is not reported. The low readings here are the ' +
+      'severe-shunt ratio from that study applied to the pressures of this patient. The place of the collateral is a drawing choice. ' +
+      'Sources: Ma 2020 (PMID 33261743); Seijo 2012 (PMID 22721839).',
     ask: [
       'Contrast injected beyond the inflated balloon fills a neighboring hepatic vein. Can you report the HVPG?',
-      'No. The segment is not isolated, so the wedged pressure is not a sinusoidal pressure. Re-wedge beyond the communication.',
+      'No. The segment is not isolated, so the wedged pressure is lower than the sinusoidal pressure and the HVPG is falsely low.',
     ],
   },
   {
     id: 'wedge-rewedge',
-    cath: 'wedge',
+    cath: 'result',
     comm: 'beyond',
-    params: catheter(true, true),
+    params: catheter(true),
     tool: { ...CATH, rewedge: true },
     kicker: KICKER,
-    site: 'presin',
-    title: 'How is the wedge made valid again?',
-    line: 'Deflate the balloon, advance the catheter past the communication and inflate it again. The contrast now stays in the vein and the tracing settles.',
+    site: 'sin',
+    title: 'What is his true HVPG?',
+    line: 'With the balloon advanced past the collateral, the contrast stays and the WHVP rises to {whvp}. The HVPG is {hvpg}, not {hvpgLeak}.',
     notes:
-      'The catheter is advanced beyond the branch so the segment the balloon seals no longer includes the communication, then the wedge is ' +
-      'confirmed again with a small contrast injection that stays in place. How far the tip advances here is a drawing choice for the picture: the ' +
-      'engine knows only whether a communication exists and whether the balloon lies beyond it. Sources: Seijo 2012 (PMID 22721839); Baveno VIII.',
+      'Deflate the balloon, advance the catheter past the collateral, inflate again and repeat the contrast injection. The segment beyond the ' +
+      'balloon is now isolated, its column is static, and the WHVP again reflects the sinusoidal pressure. The free pressure has not changed. If no ' +
+      'position gives an isolated wedge, try another hepatic vein or measure the portal vein directly; direct portal measurement is what Ma 2020 ' +
+      'advises for moderate and severe shunts. Sources: Ma 2020 (PMID 33261743); Seijo 2012 (PMID 22721839); Baveno VIII.',
     ask: [
-      'The wedge leaks through a communication. What do you do next?',
-      'Deflate, advance the catheter beyond the communication, wedge again, and confirm with contrast that it stays in the vein.',
+      'The wedge leaks through a venovenous collateral. What do you do next?',
+      'Deflate, advance the catheter beyond the collateral, wedge again, and confirm with contrast that it stays in the vein.',
     ],
   },
 ];

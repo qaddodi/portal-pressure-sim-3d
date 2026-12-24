@@ -411,6 +411,13 @@
    "case | HVPG of | 3 mmHg",
    "teaching | title At | 6 months"
   ],
+  "src/decks/hvpg-wedge.ts": [
+   "teaching | seen in | 36.5%",
+   "case | cirrhosis in | 19.4%",
+   "teaching | HVPG was | 13.9 mmHg",
+   "trial | ' ' | 25.0 mmHg",
+   "trial | 8.3 against | 23.5 mmHg"
+  ],
   "src/decks/nw/bleed-72h.ts": [
    "teaching | The first | 72 hours",
    "teaching | The first | 72 hours",
@@ -1209,7 +1216,13 @@
    "teaching | fall of | 10%",
    "teaching | less than | 12 mmHg",
    "case | ' 'and | 18.3 mmHg",
-   "teaching | 5 and | 10 mmHg"
+   "teaching | 5 and | 10 mmHg",
+   "teaching | seen in | 36.5%",
+   "teaching | 'and in | 19.4%",
+   "teaching | HVPG was | 13.9 mmHg",
+   "teaching | gradient was | 25.0 mmHg",
+   "teaching | it was | 8.3 mmHg",
+   "teaching | gradient was | 23.5 mmHg"
   ],
   "src/decks/say/learner/hyperdynamic.ts": [
    "case | 'Hemorrhage of | 1 L",
