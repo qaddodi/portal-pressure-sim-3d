@@ -375,3 +375,10 @@ test('each sheet laid again in the version it kept, with nothing else tried, sta
   const replayed = await lay(searched.map((x) => x.t));
   assert.deepEqual(replayed.map((x) => x.at), searched.map((x) => x.at));
 });
+
+// (a record that lacks a talk's last sheets has to say so after the tail is laid again, or the recorder keeps it for ever)
+test('a record that knows none of the sheets counts every one of them as missed, the ones the tail pass laid again too', async () => {
+  const chosen: { of?: SheetsOf } = {};
+  await layTalk('kidney', 'letter', false, { once: true, chosen, recipe: { rule: { twoLine: true, noise: undefined, leadHere: undefined, wide: undefined }, flat: false, sheets: [] } });
+  assert.equal(chosen.of!.missed, chosen.of!.plan!.length);
+});

@@ -50,6 +50,8 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
       if (first) ctx.aimsOut = true;
       /** What each kept sheet started from, so the sheets from one of them on can be laid again. */
       const log: { q: Unit[]; at: string; aims: boolean; plates: number; t: Try; laid: number; left: string; score: number; alts: SheetPlan['alts']; known: boolean }[] = [];
+      // (starts this laying searched itself: the tail pass finds them in the memo, and they still count as missed by a record)
+      const added = new Set<string>();
       /** Lays sheets from `q` until the notes end: the first in the versions of `tries`, the rest in TRIES, or each in the version `replay` names. */
       function* pass(q: Unit[], tries: readonly Try[], replay: Try[] = []): Generator<void, void> {
         for (let guard = 0; q.length && guard < 400 && !(o.first && ctx.kept); guard++) {
@@ -97,9 +99,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
             if (ctx.sheetOver()) { ctx.drop(ctx.sheet); fresh(); got = yield* ctx.laySheet(q, best!.t, true); }
           }
           const keptT = best!.t, keptLeft = tried.find((x) => x.t === keptT)?.left ?? '';
-          if (!seen && todo.length > 1) o.memo?.set(at, { t: keptT, tried: [...tried] });
+          if (!seen && todo.length > 1) { o.memo?.set(at, { t: keptT, tried: [...tried] }); added.add(at); }
           const alts = (seen && !seen.tried.length ? tried : seen?.tried ?? tried).filter((x) => x.t !== keptT);
-          log.push({ q, at, aims: aimsBefore, plates: platesBefore, t: keptT, laid: ctx.laidPlates, left: keptLeft, score: best!.score, alts, known: !!seen });
+          log.push({ q, at, aims: aimsBefore, plates: platesBefore, t: keptT, laid: ctx.laidPlates, left: keptLeft, score: best!.score, alts, known: !!seen && !added.has(at) });
           ctx.plates += ctx.laidPlates;
           ctx.kept++;
           o.watch?.sheet?.(ctx.kept);
