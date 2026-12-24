@@ -1,5 +1,5 @@
 // A slide that compares with an earlier one prints both readings at the vessel, "25.5 to 22.8" (docs/approved/earlier-reading.md), the earlier one from the
-// state its own card counts from (ui/cards/tile-model.ts deltaFpAt), so the figure and the card never compare with two different patients.
+// state its own card counts from (ui/cards/counts-from.ts deltaFpAt), so the figure and the card never compare with two different patients.
 import { stationP } from '../../ui/action/read.ts';   // lint-ok scene-imports-ui: the one rule for the pressure a station prints
 import { StationExtras, type Extras, type FrameIn, type ReadEnv } from './readings.ts';
 import type { ShownFp } from './settled.ts';
