@@ -227,7 +227,7 @@ test('Gastric varices 13: each treatment is compared with its own scenario, name
 });
 test('Albumin 3 and Ascites 6, 7: the dose rule apart from the serum albumin; combined lymph and a balance that holds; both albumins of the SAAG', () => {
   assert.match(at(ALBUMIN, 'tap').line, /more than 5 L, albumin is recommended at \{6 to 8 g\} per liter removed\. His serum albumin \(\{salb\}\) is a separate reading/);
-  const b = at(ASCITES, 'balance'); assert.match(b.line, /hepatic and intestinal together/); assert.match(b.line, /returns most of it, so the ascites grows more slowly than the leak does/); assert.ok(!/every day/.test(b.line));
+  const b = at(ASCITES, 'balance'); assert.match(b.line, /hepatic and intestinal together/); assert.match(b.line, /returns part of it, so the ascites grows more slowly than the leak does/); assert.ok(!/every day/.test(b.line));
   const g = at(ASCITES, 'saag'); assert.match(g.line, /\{salb\}.*\{aalb\}.*\{saag\}/); assert.match(g.line, /supports portal hypertension as the cause/); assert.ok(TILE.aalb);
 });
 test('no gauge, tile or chart axis prints a clinical ascites grade from a volume', () => {

@@ -35,6 +35,8 @@ bead's place, size and colour), `peak5.mjs`. Artifact: https://claude.ai/artifac
   runners, trails and glow in `src/scene/disease/weep.ts`; colours `dew-*` in `theme-tokens.js` (light and dark the same); tests/lymph-dew.test.ts.
 - How much shows follows the engine's own lymph overflow at the liver (`lymphOver` times the liver's share of the lymph flow), eased: none before the
   overflow, all of it at the overrun's end.
+- 24 Dec 2026: the engine's refit of the belly's take-back (engine fe743f5) settles every patient at a smaller overflow, so the scale follows it:
+  all the dew at 0.12 mL/min (`WEEP_FULL`, was 0.35), the standard decompensated patient's settled liver overflow, which showed all of it before.
 
 ## His words, 9 Dec 2026 (iPhone captures of 191a449ee)
 - Free play, Anatomy, day 30, ascites: "No dew". Built: the dew shows wherever the patient's liver overflows, free play and every slide of every

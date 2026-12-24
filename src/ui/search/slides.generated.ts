@@ -49,7 +49,7 @@ export const SLIDES: readonly (readonly [string, string, string, string])[] = [
   ["budd-chiari","response","Response and risks","How do you know he is improving?"],
   ["budd-chiari","hcc","Response and risks","Surveillance in chronic disease"],
   ["budd-chiari","summary","Summary","What each step of management does"],
-  ["carvedilol","first","First visit","LSM 12.4 kPa, platelets 156K: does she need carvedilol?"],
+  ["carvedilol","first","First visit","LSM 12.4 kPa, platelets 153K: does she need carvedilol?"],
   ["carvedilol","rise","First visit","Two years later: what has changed?"],
   ["carvedilol","forward","How it works","What keeps the portal pressure up?"],
   ["carvedilol","carv-sin","How it works","Carvedilol and propranolol in the sinusoid"],

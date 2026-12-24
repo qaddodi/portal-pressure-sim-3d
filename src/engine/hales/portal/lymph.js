@@ -30,7 +30,7 @@ import { CAVAL_GAP } from './topology.js';
 //   (test/ascites-hvpg-rule.mjs), so it waits on that gap (tap-map-fall). The sinusoid nodes' outside pressure ('liv', the belly's whole) and
 //   their interstitium's (tissueP, part of it) differ on purpose: the first sets the tethered sinusoids' width, which the belly barely changes,
 //   the second the filtrate's back-pressure. Thread "Raise the untreated ascites plateau", 5 and 6 Dec 2026; test/ascites-untreated.mjs.
-// - Capacity (slow.lymphCap): `base` in a healthy adult (about 7.2 L/day, several times what a healthy liver and gut make: the lymphatics'
+// - Capacity (slow.lymphCap): `base` in a healthy adult (about 9.6 L/day, several times what a healthy liver and gut make: the lymphatics'
 //   reserve); it remodels toward chronic demand (the duct and the hilar lymphatics dilate) by `adaptFrac` of the demand beyond it, over
 //   two to three weeks (`adapt` per day), and levels off at `max` (about 14 L/day). What the lymphatics carry is the lymph made up to that
 //   capacity; the rest is ascites.
@@ -44,8 +44,8 @@ import { CAVAL_GAP } from './topology.js';
 // liver and gut lymph, Henriksen 1983's ascitic albumin, the untreated plateau, the refill after a tap, Orloff's Budd-Chiari, the compensated presets dry):
 // base 5 to 3.83, kfCap 0 to 0.3 (a capillarized wall conducts less water: the decompensated liver's lymph 5.9 to 3.35 mL/min, Witte 2.8 +/- 0.59 SE);
 // kfHep, kfSpl, max and adaptFrac were retained. See validation/parameters.json for the
-// revised capacity fit after coupling the renal and ascites steps under the pressure frame.)
-export const LYMPH = { hepBase: 0.5, hepOffset: 0.75 + CAVAL_GAP + 0.4, splOffset: CAVAL_GAP, kfHep: 0.775, kfSpl: 0.25, base: 6, max: 10, adapt: 0.06, adaptFrac: 0.55, kfCap: 0.3 };
+// revised capacity fit after coupling the renal and ascites steps under the pressure frame. base 6 to 6.7 and adaptFrac 0.55 to 0.78 with the take-back's refit, 24 Dec 2026.)
+export const LYMPH = { hepBase: 0.5, hepOffset: 0.75 + CAVAL_GAP + 0.4, splOffset: CAVAL_GAP, kfHep: 0.775, kfSpl: 0.25, base: 6.7, max: 10, adapt: 0.06, adaptFrac: 0.78, kfCap: 0.3 };
 /** The tissue pressure the liver's sinusoidal filtrate meets (mmHg) at a belly pressure `iap` (5 at rest): the belly's own, whole (6 Dec 2026, kidney thread,
  *  lane 1, on the pressure-frame thread's finding). The liver lies in the belly and its interstitium, under Glisson's capsule, is at the belly's pressure;
  *  the sinusoids rise with the belly by about half (their outside pressure is the belly's, their outlets lift only once they collapse), so a filling belly

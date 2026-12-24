@@ -61,14 +61,16 @@ export function albuminStep(e, st, dtMin) {
   const raw = V + st.net * dtMin, V1 = Math.min(VMAX, Math.max(0, raw)), inVol = q * dtMin;
   const admit = raw > VMAX && inVol > 0 ? Math.max(0, 1 - (raw - VMAX) / inVol) : 1;
   // Peritoneum: in with the overflow lymph (from the interstitium), out by the lymphatics whole and through the capillaries with a share held back.
-  let back = 0, finG = 0;
+  let back = 0, finG = 0, swap = 0;
   if (V1 < 1 && V < 1) { back = a.ma; a.ma = 0; a.mg = 0; s.ascAlb = s.ascGlob = null; }
   else {
-    finG = Math.min(a.mi, admit * q * dtMin * st.prot.inAlb / 100);
-    const Vm = Math.max(1, 0.5 * (V + V1));
-    const out = Math.max(0, st.bulk) / Vm;   // per minute
-    const r = perit(a.ma, finG, out, dtMin); a.ma = r.c1; back = r.back;
-    const g = perit(a.mg, admit * q * dtMin * st.prot.inGlob / 100, out, dtMin); a.mg = g.c1;
+    // (The fluid exchanges both ways far faster than its net take-back: PERIT.turn of the belly a day leaves by the lymphatics and as much weeps in, lymph for
+    // fluid, so the protein follows its inflow in a day or two whatever the net. Those grams come from the interstitium and go back to it: `swap`.)
+    const Vm = Math.max(1, 0.5 * (V + V1)), kx = ((e.K && e.K.PERIT && e.K.PERIT.turn) || 0) / 1440, xIn = kx * Vm * dtMin;
+    finG = Math.min(a.mi, (admit * q * dtMin + xIn) * st.prot.inAlb / 100);
+    const net = Math.max(0, st.bulk) / Vm, out = net + kx;   // per minute
+    const r = perit(a.ma, finG, out, dtMin); a.ma = r.c1; swap = out > 0 ? r.back * kx / out : 0; back = r.back - swap;
+    const g = perit(a.mg, (admit * q * dtMin + xIn) * st.prot.inGlob / 100, out, dtMin); a.mg = g.c1;
     if (V1 < 1) { back += a.ma; a.ma = 0; a.mg = 0; s.ascAlb = s.ascGlob = null; }
     else { s.ascAlb = a.ma / V1 * 100; s.ascGlob = a.mg / V1 * 100; }
   }
@@ -76,7 +78,7 @@ export function albuminStep(e, st, dtMin) {
   // (Synthesis answers the serum albumin's shortfall over tauSyn days, as the hepatocytes' transcription does: its share of the patient's own rate,
   // synF, relaxes toward clamp(1 + gS·(1 − c/c0)). At once (gS 5, no lag) an infused dose's extra grams were half gone in 5 days, against about
   // 19 for albumin's own half-life (independent review, 7 Dec 2026).)
-  const d = days, A12 = -d * kL, A21 = -d * C.kE, A22 = 1 + d * kL, b2 = a.mi - finG;
+  const d = days, A12 = -d * kL, A21 = -d * C.kE, A22 = 1 + d * kL, b2 = a.mi - finG + swap;
   const vp = Math.max(1000, plasmaOf(e)), c = a.mp / vp * 100, c0 = a.c0 ?? e.params.albumin;
   const want = Math.min(C.synMax ?? 1, Math.max(C.synMin ?? 1, 1 + (C.gS ?? 0) * (1 - c / c0)));
   a.synF = want + ((a.synF ?? 1) - want) * Math.exp(-d / (C.tauSyn || 1e-9));
