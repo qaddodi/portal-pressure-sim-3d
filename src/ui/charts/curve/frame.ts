@@ -448,7 +448,10 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       const cs = [-0.9, -1.8, 1.9, 2.8, 0.3, -2.7, 3.7, -3.6].flatMap((dy) => [
         { x: px + 0.7 * f, y: py + dy * f, anchor: 'start' }, { x: px - 0.7 * f, y: py + dy * f, anchor: 'end' }, { x: px, y: py + dy * f, anchor: 'middle' },
         { x: px + 1.6 * f, y: py + dy * f, anchor: 'start' }, { x: px - 1.6 * f, y: py + dy * f, anchor: 'end' }]);
-      const { pl, size } = placeNum(cs, txt, obs, { x: px, y: py, k: 0.05, hard: true });
+      // (and the plot round the dot on a finer grid, taken only where every near place touches something: "56%" on the 2.5 line again in a tall drawing, engine ee31496)
+      const far: typeof cs = [];
+      for (let dy = -4; dy <= 4; dy += 0.45) for (let dx = 0.7; dx <= 7; dx += 0.6) far.push({ x: px + dx * f, y: py + dy * f, anchor: 'start' }, { x: px - dx * f, y: py + dy * f, anchor: 'end' });
+      const { pl, size } = placeNum([...cs, ...far], txt, obs, { x: px, y: py, k: 0.05, hard: true });
       boxes.push(pl.box);
       const dl = lk('cv.dot', {}, l.c);
       dotShapes.push({ k: 'circle', cx: px, cy: py, r: dr, fill: dl.fill, pen: { color: rim(dl), w: dl.width ?? 1 } });
@@ -507,7 +510,10 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     const room = (q: Spot) => box0(q) >= 1 && box0(q) + ww <= G.w - 1 && q.y - 0.72 * f >= 0 && q.y + 0.2 * f <= B;
     // (a curve's line, a gridline or a cut-off's rule through the name is a hit as well as any word, ring or tick)
     const cut = (q: Spot) => P.boxScore([box0(q), q.y - 0.72 * f, box0(q) + ww, q.y + 0.2 * f], { ...nameOb, boxes: [] });
-    const hit = (q: Spot) => cut(q) + taken.filter((t) => box0(q) < t[2]! && box0(q) + ww > t[0]! && q.y - 0.72 * f < t[3]! && q.y + 0.2 * f > t[1]!).length;
+    const onWord = (q: Spot) => taken.filter((t) => box0(q) < t[2]! && box0(q) + ww > t[0]! && q.y - 0.72 * f < t[3]! && q.y + 0.2 * f > t[1]!).length;
+    // (a dot's name's leader through the name is a hit too: "This case" stood on the leader of "Cirrhosis, CSPH", ncph/relation at engine ee31496)
+    const onLead = (q: Spot) => leads.filter((l) => leadHitsBox(l, [box0(q), q.y - 0.72 * f, box0(q) + ww, q.y + 0.2 * f] as Box)).length;
+    const hit = (q: Spot) => cut(q) + onWord(q) + onLead(q);
     const rows = Math.max(1, Math.floor((B - T) / (0.8 * f))), dys = Array.from({ length: rows }, (_, i) => 0.9 + i * 0.8);
     // (beside each ring first, one gap off it; then beside the case's upright and each x cut-off's, with a leader to the nearest ring)
     const sideOf = (rx: number, ry: number, k: number): Spot[] => [

@@ -96,7 +96,8 @@ function placePills(
     for (let row = 0; row < Math.max(maxRows, 1) && !put; row++) {
       const spans = (rowsL[row] ??= []), last = Math.max(-Infinity, ...spans.map((s) => s[1]));
       const clear = (L: number) => spans.every(([a, b]) => L + tw <= a - geo.gx + 1e-6 || L >= b + geo.gx - 1e-6)
-        && rowsL.slice(0, row).every((above) => above.every(([a, b]) => it.mid < a - 2 || it.mid > b + 2));   // (its leader runs down past the rows above)
+        && rowsL.slice(0, row).every((above) => above.every(([a, b]) => it.mid < a - 2 || it.mid > b + 2))   // (its leader runs down past the rows above)
+        && pills.every((p) => p.row <= row || p.lx < L - 2 || p.lx > L + tw + 2);   // (and it stands on no leader that runs down to a name on a row below)
       const lean0 = lean ? order.filter((o) => o.mid > it.mid).map((o) => o.mid - 3 - tw) : [];   // (its right edge stops short of the next part's leader)
       const tries = [...lean0.map((l) => Math.min(want, l)), want, last + geo.gx];
       for (const L of tries) if (!put && L >= -1e-6 && L + tw <= w + 1e-6 && L <= it.mid + 1e-6 && it.mid <= L + tw + 1e-6 && clear(L)) put = { row, L };

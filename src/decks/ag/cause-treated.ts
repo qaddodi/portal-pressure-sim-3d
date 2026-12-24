@@ -391,7 +391,7 @@ const CAUSE_TREATED_DATA: CopiedDeck = {
    "kicker": "MASLD",
    "site": "sin",
    "title": "Does a 12% weight loss lower her LSM?",
-   "vignette": "A 54-year-old woman with MASH cirrhosis and a BMI of 34 has an LSM of 15.3 kPa by VCTE. Her platelets are 134K, and she has never had ascites or bleeding.",
+   "vignette": "A 54-year-old woman with MASH cirrhosis and a BMI of 34 has an LSM of 15.3 kPa by VCTE. Her platelets are 132K, and she has never had ascites or bleeding.",
    "line": "A 12% weight loss over a year lowers her LSM from the indeterminate zone to {lsm} and raises her platelets to {plt}, which now rules CSPH out.",
    "notes": "At a BMI ≥30 an LSM {fact:lsm.rulein} no longer rules CSPH in, because it often overestimates portal pressure in obesity. Baveno VIII then uses " +
     "ANTICIPATE-NASH, which adds the BMI, and calls CSPH present at a probability of {fact:anticipate.ormore-75-pct} or more. In MASLD-related cACLD, " +
