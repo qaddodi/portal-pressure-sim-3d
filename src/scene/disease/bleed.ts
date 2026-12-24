@@ -94,6 +94,8 @@ export class BleedLayer {
   private body = 1;
   private wanted = false;
   private time = 0;
+  /** The last `set` asked for a frame only because the jet's flow runs: a loop, no change. */
+  loopOnly = false;
   private rows = makeBleedRows();
   /** The depth the stream is drawn at over a figure point: the bleeding vein's own surface at the tear, easing to the organ's wall (stream-fit.ts streamDepth). */
   private zAt = (x: number, y: number): number => streamDepth(this.last?.site ?? 'VAR', x, y, this.params.yl);
@@ -123,6 +125,7 @@ export class BleedLayer {
     if (b.active) this.last = { ...b };
     const live = b.active && this.seat < SEAT_STOPS_JET;
     let moving = false;
+    this.loopOnly = false;
     if (instant) { this.grow.value = live ? 1 : 0; this.drain.value = 0; }
     else if (live) { moving = this.grow.to(1, dt) || moving; moving = this.drain.to(0, dt) || moving; }   // (it grows out, whatever it was doing)
     else if (this.grow.value > 0.003) moving = this.drain.to(1, dt) || moving;   // (the tail leaves; the head stays where it was)
@@ -166,6 +169,7 @@ export class BleedLayer {
     if (this.ghost) { const u = (this.ghost.material as ShaderMaterial).uniforms; u.landY!.value = y3(p.yl); }
     this.ghostAlpha();
     if (this.inkMat) this.inkMat.uniforms.inkK!.value = smooth(0, 0.45, thick);
+    this.loopOnly = !moving && !still;
     return moving || !still;
   }
   /** The mesh, made the first time it is wanted. */

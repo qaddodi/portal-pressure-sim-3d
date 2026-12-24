@@ -76,7 +76,7 @@ export class ProbeLayer {
       e = this.scope.update(dt, on(sc.on), sc.mode, sc.station, sc.u, sc.needle, this.env.eus?.() ?? null, now, !!sc.place, sc.site, still);
     }
     if (this.env.screen) this.writeLabels(s.doppler.edge, s.doppler.seg);
-    this.loop = f && !a && !e && this.fibro.loopOnly;
+    this.loop = (f || e) && !a && (!f || this.fibro.loopOnly) && (!e || this.scope.loopOnly);
     return a || f || e;
   }
   private loop = false;
@@ -92,7 +92,7 @@ export class ProbeLayer {
     this.maskJobs.set(organ, job);
     return false;
   }
-  /** The last update moved only the FibroScan probe's tap and waves: a loop that never rests, no change a still picture waits for. */
+  /** The last update moved only the FibroScan's tap and waves or a reading's ripples: loops, no change a still picture waits for. */
   get loopOnly(): boolean { return this.loop; }
 
   /** What the label layer draws of the devices: the FibroScan probe's screen number (labels/probe-labels.ts). */

@@ -321,7 +321,7 @@ export class EndoScope {
   tgt = 0;
   /** the hit's rings (0 none to 1) and the reading (0 none, 1 portal, 2 hepatic) the last drive gave */
   flash = 0; read = 0;
-  private drove = false;
+  private drove = false; loopOnly = false;   // (loopOnly: the last ask was for a reading's ripples alone)
   /** The Tests card's EUS run (or a slide's) is driving the scope: the camera may follow its tip. */
   get driven(): boolean { return this.drove; }
   private readonly tgtPt: P2 = [0, 0];
@@ -630,7 +630,7 @@ export class EndoScope {
     now = 0, place = false, site: ScopeSite = 'eso', snap = false,
   ): boolean {
     const dt = Math.max(0, dtMs) / 1000;
-    let moving = false;
+    let moving = false, rings = this.loopOnly = false;   // (`rings`: a frame wanted only for the reading's ripples, which go round)
     const driven = !!drive && on && mode === 'eus', glued = !!drive && mode === 'glue';
     // (the drive let go: the port, the sector and the needle ease home from where the drive left them (the steps below), and the flashback fades: nothing is set to 0 in one frame, review A8-16)
     if (!driven && this.drove) { this.drove = false; this.read = 0; this.dirty = true; }
@@ -645,7 +645,7 @@ export class EndoScope {
       moving = Math.abs(goal - this.d) > 1e-6 || D.aim !== this.aim || D.fan !== this.fan || D.needle !== this.needle || D.tgt !== this.tgt || D.flash !== this.flash || D.read !== this.read || this.mode !== 'eus';
       this.mode = 'eus'; this.station = D.tgt >= 0.5 ? 'hv' : 'pv'; this.drove = true;
       this.d = goal; this.aim = D.aim; this.fan = D.fan; this.needle = D.needle; this.tgt = D.tgt; this.flash = D.flash; this.read = D.read;
-      if (this.read > 0 || this.flash > 0) moving = true;
+      if (this.read > 0 || this.flash > 0) rings = true;
     } else {
       if (mode !== this.mode || station !== this.station) {
         // another job or station: the needle goes in, and the tip travels to the new place
@@ -740,8 +740,8 @@ export class EndoScope {
     }
     if (this.applyDepth()) moving = true;
     this.layRings(now, vis);
-    if (vis && (this.mode === 'eus' || this.mode === 'glue') && (this.read > 0 || this.flash > 0)) moving = true;   // (the ripples run on their own clock while a reading is taken)
-    return moving;
+    if (vis && (this.mode === 'eus' || this.mode === 'glue') && (this.read > 0 || this.flash > 0)) rings = true;   // (the ripples run on their own clock while a reading is taken)
+    this.loopOnly = rings && !moving && (driven || this.flash === 0); return moving || rings;   // (a flashback fading out is a change)
   }
   /** How far behind the vessels the scope lies, 0 to 1: how far along the retroflexed way it is beyond the esophagus's hold. Any other way, or the EUS and glue jobs, none. */
   behind(): number {
@@ -776,7 +776,7 @@ export class EndoScope {
   }
   /** The glue slide's scope once its procedure is taken off: parked where it stood, it fades out in place (600 ms), never travelling back up the esophagus. True while it fades. */
   leave(dtMs: number): boolean {
-    if (this.d < 0.5 && this.gone === 0) return false;
+    this.loopOnly = false; if (this.d < 0.5 && this.gone === 0) return false;
     this.gone = Math.min(1, this.gone + Math.max(0, dtMs) / 600);
     const k = 1 - ease01(this.gone);
     this.wearFade();

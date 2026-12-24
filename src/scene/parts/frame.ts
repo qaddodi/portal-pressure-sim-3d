@@ -31,9 +31,10 @@ export const framePart = scenePart<CelScene>()({
     if (this.moving) { needs = true; this.moverIds.push('change'); }
     this.moving = false;
     this.ambientOnly = needs && this.moverIds.every((id) => this.ambientIds.has(id));
-    // (the pace of this frame's ambient ask: the Lobule's and Sinusoid's traffic and the FibroScan's waves are 30 a second
-    //  even on a phone, where the flow marks go at 15; 0 is the clock's own)
-    this.ambientFps = this.ambientOnly && (this.ambientIds.has('micro') || this.ambientIds.has('probes')) ? MICRO_AMBIENT_FPS : 0;
+    // (this ambient ask's pace: the micro traffic, the probes' waves and rings and a bleed's jet go at 30, so their drops do not step;
+    //  0 is the clock's own, where the flow marks go at 15 on a phone)
+    const fast = this.ambientIds.has('micro') || this.ambientIds.has('probes') || this.ambientIds.has('procedures') || this.disease.bleed.loopOnly;
+    this.ambientFps = this.ambientOnly && fast ? MICRO_AMBIENT_FPS : 0;
     this.moverUpdates++;
     for (const id of this.moverIds) this.moverFrames[id] = (this.moverFrames[id] ?? 0) + 1;
     return needs;
@@ -156,9 +157,11 @@ export const framePart = scenePart<CelScene>()({
         if (moving && traffic) c.ambient.add('micro');
         return moving;
       } },
-      { id: 'procedures', step: ({ now, dt }) => {
+      { id: 'procedures', step: (c) => {
+        const { now, dt } = c;
         const procMoving = this.procs.update(now, dt);
         this.syncWedge();
+        if (procMoving && this.procs.loopOnly) c.ambient.add('procedures');   // (a reading's ring pulsing)
         return procMoving;   // (split from the disease and the probes: the iPhone audit's 100 ms frames sat in one lap that named three systems)
       } },
       { id: 'disease', step: (c) => {

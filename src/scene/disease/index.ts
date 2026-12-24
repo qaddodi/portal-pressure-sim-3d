@@ -179,7 +179,9 @@ export class DiseaseLayer {
       wale: this.lensGrey ? 0 : varixWale(!!(m.varix as { redWale?: boolean } | undefined)?.redWale, ((m.varix as { ratioMean?: number; ratio?: number } | undefined)?.ratioMean ?? (m.varix as { ratio?: number } | undefined)?.ratio) as number, t.varix.VAR),
     }, dt * 1000, inst) || moving;
     lap('disease: strands');
-    moving = this.bleed.set(t.bleed, dt, inst, this.organs.poolShown, this.organs.rippleShown) || moving;
+    // (the running jet is a loop, as the pool's ripple is: asked as a change, a bleeding slide drew the whole figure at the display's rate for as long as it was up)
+    moving = (this.bleed.set(t.bleed, dt, inst, this.organs.poolShown, this.organs.rippleShown) && !this.bleed.loopOnly) || moving;
+    const jet = this.bleed.loopOnly;
     lap('disease: bleed');
     this.organs.setStreamRun(this.bleed.run, this.bleed.openness);
     // the scope ring stands on the tear while a varix bleeds, so the ring and the words that name it are one place
@@ -188,11 +190,11 @@ export class DiseaseLayer {
     // (what kept it moving when no lap saw an ease: the ascites surface's slosh or a paused ripple, the dew's cycle, the pool's ripple.
     //  The snapshot log said "unnamed", 12 Dec)
     const still = poolRipple ? 'disease: pool ripple' : '';
-    const quiet = weeping.cycling ? 'disease: weep' : still;
+    const quiet = weeping.cycling ? 'disease: weep' : jet ? 'disease: bleed' : still;
     if (!this.firstMover) this.firstMover = rippling ? `disease: ascites ${this.ascites.rippleOnly ? 'ripple' : 'slosh'}` : quiet;
-    this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple) && (!rippling || this.ascites.rippleOnly);
-    this.overOnly = this.ambientOnly && !poolRipple && (!rippling || this.ascites.backFaint);
-    return moving || rippling || weeping.cycling || poolRipple;
+    this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple || jet) && (!rippling || this.ascites.rippleOnly);
+    this.overOnly = this.ambientOnly && !poolRipple && !jet && (!rippling || this.ascites.backFaint);
+    return moving || rippling || weeping.cycling || poolRipple || jet;
   }
   private poolWarm: Generator<void, void, void> | null = null;
   private poolMade = false;

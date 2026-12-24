@@ -9,6 +9,7 @@ import { fixedSource } from '../src/scene/model-source.ts';
 import { presetState } from './b4-presets.ts';
 import { perfReport } from '../src/ui/perf/report.ts';
 import { liverLaying } from '../src/shared/figure-pending.ts';
+import { MICRO_AMBIENT_FPS } from '../src/clock/frame.ts';
 
 async function sceneOf(running: boolean) {
   const p = await presetState('cirr-decomp');
@@ -86,5 +87,21 @@ test('a bleed\'s stomach pool ripple alone is ambient motion; an ease in the org
   as('eases+ripple');
   s.update(20017);
   assert.equal(s.ambientOnly, false, 'an ease beside it is a change');
+  s.dispose();
+});
+
+// His 24 Dec 51ee67ef report, on the variceal bleed talk: the running jet counted as a change, so every frame of a bleeding slide was asked at the display's rate for as long as it was up.
+test('a running bleed jet is a loop: ambient, at the micro pace, never a change', async () => {
+  const s = await sceneOf(true);
+  run(s, 15);
+  const bleed = s.disease.bleed;
+  const real = bleed.set.bind(bleed);
+  bleed.set = (_b, dt, instant, fill, ripple) => real({ active: true, site: 'VAR', rate: 90, total: 600 }, dt, instant, fill, ripple);
+  const r = run(s, 15);
+  assert.ok(r.asked > 0, 'the jet runs');
+  assert.equal(r.ambient, r.asked, `not ambient: ${r.named.join(', ')}`);
+  assert.equal(bleed.loopOnly, true, 'the jet is what runs');
+  assert.equal(s.ambientFps, MICRO_AMBIENT_FPS, 'at the micro pace, so its drops do not step');
+  assert.equal(s.disease.overOnly, false, 'its opening in the stomach is drawn with the organs');
   s.dispose();
 });
