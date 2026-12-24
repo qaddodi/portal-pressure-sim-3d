@@ -21,13 +21,17 @@ function refuse(p: PostAA, m: Material): void {
   try { fn(glx, program, {}, {}); } finally { console.error = origError; }
 }
 
-test('the address picks the mode: MSAA by default, ?aa=fxaa the older filter, ?aa=off nothing', () => {
+test('the address picks the mode: MSAA by default, FXAA on an iPhone, ?aa= whichever is named', () => {
   assert.equal(aaMode(''), 'msaa');
   assert.equal(aaMode('?x=1'), 'msaa');
   assert.equal(aaMode('?aa=msaa'), 'msaa');
   assert.equal(aaMode('?aa=fxaa'), 'fxaa');
   assert.equal(aaMode('?aa=off'), 'off');
   assert.equal(aaMode('?aa=bogus'), 'msaa');
+  const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15';
+  assert.equal(aaMode('', phone), 'fxaa', 'his iPhone ran far faster without the 4x samples (24 Dec)');
+  assert.equal(aaMode('?aa=msaa', phone), 'msaa', 'the way back to 4x, to compare');
+  assert.equal(aaMode('', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), 'msaa', 'a Mac and an iPad keep 4x');
 });
 
 test('the default target is 4x multisampled with a depth buffer and a stencil, the size of the drawing buffer, made again only when that changes', () => {
@@ -68,6 +72,11 @@ test("?perf's Bench takes only the 4x samples away: the same pass, depth and ste
   p.unsampled = false;
   assert.equal(p.target(gl(786, 1704))!.samples, 4);
   p.dispose();
+  const f = new PostAA('fxaa');
+  f.unsampled = true;
+  f.target(gl(10, 10));
+  assert.equal(f.describe().aa, 'none', 'on an iPhone the step takes the filter away');
+  f.dispose();
 });
 
 test('?aa=fxaa is the filter on a target with no samples, with the texel size the taps need', () => {
@@ -121,10 +130,9 @@ test('the scene draws both passes into the texture, then the canvas takes the re
   assert.ok(stage.indexOf('warmPrograms(gl') < stage.indexOf('figureDrawn();'), 'before the first frame, under the splash (L3)');
 });
 
-test('the fallback pass is classic FXAA: four corner taps and the middle, a direction from their luma, two or four taps along it, no more than four texels; the copy is one tap', () => {
-  assert.match(AA_FS, /FXAA_SPAN_MAX 4\.0/);
-  assert.equal((AA_FS.match(/texture2D\(/g) ?? []).length, 9);
-  assert.match(AA_FS, /lumaB < lumaMin \|\| lumaB > lumaMax/, 'a result outside the neighbours\' luma range falls back to the shorter blend');
+test('the filter leaves a flat pixel after five reads and walks an edge to its ends (the short form beaded thin outlines); the copy is one tap', () => {
+  assert.match(AA_FS, /if \(range < max\(EDGE_MIN, lMax \* EDGE_REL\)\)/);
+  assert.match(AA_FS, /for \(int i = 0; i < 8; i\+\+\)/);
   assert.equal((COPY_FS.match(/texture2D\(/g) ?? []).length, 1);
 });
 

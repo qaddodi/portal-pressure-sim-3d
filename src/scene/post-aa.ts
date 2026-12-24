@@ -6,7 +6,7 @@
 // bandwidth. The shaders keep their own
 // `fwidth` smoothing; the screen-door dissolve's dither is no longer softened by a filter.
 //
-// Modes (`?aa=` on the address): msaa (the default), fxaa (the one-pass filter on a target with no samples: for a side-by-side capture, and what a device with no
+// Modes (`?aa=` on the address): msaa (the default), fxaa (the one-pass filter on a target with no samples: the default on an iPhone, and what a device with no
 // multisampling gets), off (nothing at all:
 // the figure is drawn straight to the canvas). `describe()` says which one is drawing (shown on `?perf`).
 //
@@ -53,10 +53,11 @@ export function dropSamples(gl: Pick<WebGLRenderer, 'getContext'>, rt: WebGLRend
 }
 /** The samples the figure's target asks for. A device that offers fewer than 2 gets none (and FXAA); one that offers fewer than this gets what it offers. */
 export const MSAA_SAMPLES = 4;
-/** The anti-aliasing the page asks for: `?aa=fxaa` or `?aa=off`; anything else is the default, MSAA. */
-export function aaMode(search: string = typeof location === 'undefined' ? '' : location.search): AaMode {
+/** The anti-aliasing the page asks for: `?aa=msaa`, `fxaa` or `off`; else FXAA on an iPhone, whose figure ran far faster without the 4x samples (his ?perf, 24 Dec), and MSAA elsewhere. */
+export function aaMode(search: string = typeof location === 'undefined' ? '' : location.search, ua: string = typeof navigator === 'undefined' ? '' : navigator.userAgent): AaMode {
   const v = new URLSearchParams(search).get('aa');
-  return v === 'fxaa' || v === 'off' ? v : 'msaa';
+  if (v === 'msaa' || v === 'fxaa' || v === 'off') return v;
+  return /iPhone/.test(ua) ? 'fxaa' : 'msaa';
 }
 
 /**
@@ -78,37 +79,56 @@ void main() {
   gl_Position = vec4(position.xy, 0.0, 1.0);
 }`;
 
-// FXAA as in NVIDIA's 2009 white paper (the "quality" console path of Lottes, in the short form most engines carry): the colours are the picture's own numbers, as written to the canvas.
-// SPAN_MAX 4 keeps a 1.5 px line from being smeared along its length; REDUCE_* stop a flat patch from taking a direction out of noise.
+// FXAA 3.11 quality (Lottes, NVIDIA): it walks each edge to its ends, so a thin outline keeps its line; the short 2009 form beaded the vessels' outlines (24 Dec, pictured side by side).
 export const AA_FS = /* glsl */ `
 uniform sampler2D tDiffuse;
 uniform vec2 resolution;
 varying vec2 vUv;
-#define FXAA_REDUCE_MIN (1.0 / 128.0)
-#define FXAA_REDUCE_MUL (1.0 / 8.0)
-#define FXAA_SPAN_MAX 4.0
-float lumaOf(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
+#define EDGE_MIN 0.0312
+#define EDGE_REL 0.125
+#define SUBPIX 0.25
+float lumaAt(vec2 uv) { return dot(texture2D(tDiffuse, uv).xyz, vec3(0.299, 0.587, 0.114)); }
 void main() {
-  vec3 rgbNW = texture2D(tDiffuse, vUv + vec2(-1.0, -1.0) * resolution).xyz;
-  vec3 rgbNE = texture2D(tDiffuse, vUv + vec2(1.0, -1.0) * resolution).xyz;
-  vec3 rgbSW = texture2D(tDiffuse, vUv + vec2(-1.0, 1.0) * resolution).xyz;
-  vec3 rgbSE = texture2D(tDiffuse, vUv + vec2(1.0, 1.0) * resolution).xyz;
-  vec4 rgbaM = texture2D(tDiffuse, vUv);
-  vec3 rgbM = rgbaM.xyz;
-  float lumaNW = lumaOf(rgbNW), lumaNE = lumaOf(rgbNE), lumaSW = lumaOf(rgbSW), lumaSE = lumaOf(rgbSE), lumaM = lumaOf(rgbM);
-  float lumaMin = min(lumaM, min(min(lumaNW, lumaNE), min(lumaSW, lumaSE)));
-  float lumaMax = max(lumaM, max(max(lumaNW, lumaNE), max(lumaSW, lumaSE)));
-  vec2 dir;
-  dir.x = -((lumaNW + lumaNE) - (lumaSW + lumaSE));
-  dir.y = ((lumaNW + lumaSW) - (lumaNE + lumaSE));
-  float dirReduce = max((lumaNW + lumaNE + lumaSW + lumaSE) * (0.25 * FXAA_REDUCE_MUL), FXAA_REDUCE_MIN);
-  float rcpDirMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
-  dir = min(vec2(FXAA_SPAN_MAX), max(vec2(-FXAA_SPAN_MAX), dir * rcpDirMin)) * resolution;
-  vec3 rgbA = 0.5 * (texture2D(tDiffuse, vUv + dir * (1.0 / 3.0 - 0.5)).xyz + texture2D(tDiffuse, vUv + dir * (2.0 / 3.0 - 0.5)).xyz);
-  vec3 rgbB = rgbA * 0.5 + 0.25 * (texture2D(tDiffuse, vUv + dir * -0.5).xyz + texture2D(tDiffuse, vUv + dir * 0.5).xyz);
-  float lumaB = lumaOf(rgbB);
-  gl_FragColor = vec4((lumaB < lumaMin || lumaB > lumaMax) ? rgbA : rgbB, 1.0);
-}`;
+  vec3 rgbM = texture2D(tDiffuse, vUv).xyz;
+  float lM = dot(rgbM, vec3(0.299, 0.587, 0.114));
+  float lS = lumaAt(vUv + vec2(0.0, -resolution.y)), lN = lumaAt(vUv + vec2(0.0, resolution.y));
+  float lW = lumaAt(vUv + vec2(-resolution.x, 0.0)), lE = lumaAt(vUv + vec2(resolution.x, 0.0));
+  float lMin = min(lM, min(min(lN, lS), min(lW, lE))), lMax = max(lM, max(max(lN, lS), max(lW, lE)));
+  float range = lMax - lMin;
+  // (a flat pixel leaves here, after five reads)
+  if (range < max(EDGE_MIN, lMax * EDGE_REL)) { gl_FragColor = vec4(rgbM, 1.0); return; }
+  float lNW = lumaAt(vUv + resolution * vec2(-1.0, 1.0)), lNE = lumaAt(vUv + resolution);
+  float lSW = lumaAt(vUv - resolution), lSE = lumaAt(vUv + resolution * vec2(1.0, -1.0));
+  float edgeH = abs(lNW + lSW - 2.0 * lW) + 2.0 * abs(lN + lS - 2.0 * lM) + abs(lNE + lSE - 2.0 * lE);
+  float edgeV = abs(lNW + lNE - 2.0 * lN) + 2.0 * abs(lW + lE - 2.0 * lM) + abs(lSW + lSE - 2.0 * lS);
+  bool horz = edgeH >= edgeV;
+  float across = horz ? resolution.y : resolution.x;
+  float l1 = horz ? lS : lW, l2 = horz ? lN : lE;
+  bool first = abs(l1 - lM) >= abs(l2 - lM);
+  float limit = 0.25 * max(abs(l1 - lM), abs(l2 - lM));
+  float lAvg = 0.5 * ((first ? l1 : l2) + lM);
+  if (first) across = -across;
+  vec2 uv = vUv + (horz ? vec2(0.0, 0.5 * across) : vec2(0.5 * across, 0.0));
+  vec2 along = horz ? vec2(resolution.x, 0.0) : vec2(0.0, resolution.y);
+  vec2 a = uv - along, b = uv + along;
+  float endA = lumaAt(a) - lAvg, endB = lumaAt(b) - lAvg;
+  bool hitA = abs(endA) >= limit, hitB = abs(endB) >= limit;
+  for (int i = 0; i < 8; i++) {
+    if (hitA && hitB) break;
+    float q = i < 2 ? 1.0 : (i < 5 ? 2.0 : 4.0);
+    if (!hitA) { a -= along * q; endA = lumaAt(a) - lAvg; hitA = abs(endA) >= limit; }
+    if (!hitB) { b += along * q; endB = lumaAt(b) - lAvg; hitB = abs(endB) >= limit; }
+  }
+  float dA = horz ? vUv.x - a.x : vUv.y - a.y, dB = horz ? b.x - vUv.x : b.y - vUv.y;
+  bool turns = ((dA < dB ? endA : endB) < 0.0) != (lM < lAvg);
+  float shift = turns ? 0.5 - min(dA, dB) / (dA + dB) : 0.0;
+  float mean = (2.0 * (lN + lS + lW + lE) + lNW + lNE + lSW + lSE) / 12.0;
+  float sub = clamp(abs(mean - lM) / range, 0.0, 1.0);
+  sub = (3.0 - 2.0 * sub) * sub * sub;
+  shift = max(shift, sub * sub * SUBPIX);
+  gl_FragColor = vec4(texture2D(tDiffuse, vUv + (horz ? vec2(0.0, shift * across) : vec2(shift * across, 0.0))).xyz, 1.0);
+}
+`;
 
 // The plain copy: the resolved texture to the canvas, the picture's own numbers as they are. The pass for MSAA (the samples are already resolved), and FXAA's own fallback.
 export const COPY_FS = /* glsl */ `
@@ -210,7 +230,7 @@ export class PostAA {
 
   /** Whether the next frame goes through the pass (a target, then a resolve onto the canvas). */
   get on(): boolean { return this.mode !== 'off' && !this.copyFailed; }
-  /** ?perf's Bench takes the 4x samples away for a step: the target keeps its depth and stencil and goes to the canvas by the plain copy (ui/perf/bench.ts). */
+  /** ?perf's Bench takes edge smoothing away for a step: no samples, no filter; the target keeps its depth and stencil and goes to the canvas by the plain copy. */
   unsampled = false;
   /** The inspector's switch (`?inspect`): the pass on ('msaa') or off, live. 'fxaa' is a side-by-side for the address, so it is not offered here. */
   setMode(m: 'msaa' | 'off'): void { if (this.mode === m) return; this.mode = m; if (!this.on) this.free(); }
@@ -227,7 +247,7 @@ export class PostAA {
   }
   /** The program that takes the target to the canvas: FXAA when that is the asked mode, or MSAA could not be had (and the driver took the program); the plain copy otherwise. */
   private resolver(samples: number): ShaderMaterial {
-    return (this.mode === 'fxaa' || (this.mode === 'msaa' && samples === 0 && !this.unsampled)) && !this.fxaaFailed ? this.material : this.copyMaterial;
+    return !this.unsampled && (this.mode === 'fxaa' || (this.mode === 'msaa' && samples === 0)) && !this.fxaaFailed ? this.material : this.copyMaterial;
   }
   /** Whether this frame's copy can take the glow and the blur (`resolve` with `Folded`): the target goes to the canvas by the plain copy (MSAA, or the copy as FXAA's fallback) and the
    *  composite program was not refused. Under FXAA the filter must see the glow and the blur, so they are drawn into the target first, as before. */

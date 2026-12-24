@@ -1,5 +1,5 @@
 // ?perf's Bench: which part of a figure frame costs this device most. The figure turns, redrawn every display tick, while one thing at a time is taken off between two runs as set:
-// edge smoothing (the 4x samples, twice), pixels and triangles; one step only makes the drawing surface again, so a phone that changes pace is told from the step.
+// edge smoothing (twice), pixels and triangles; one step only makes the drawing surface again, so a phone that changes pace is told from the step.
 import { clock } from '../../clock/frame.ts';
 import { CYCLE_MS } from '../../clock/gpu-meter.ts';
 import { useSettings, type Settings } from '../../state/settings.ts';
@@ -12,7 +12,7 @@ export const SETTLE_MS = 1500, MEASURE_MS = CYCLE_MS;
 /** The first step's settle: long enough that a cool phone has begun to slow, or every step would run at the display's full rate and read alike. */
 export const WARM_MS = 25_000;
 const asSet: Step = { name: 'as set', say: 'as set' };
-const smoothing: Step = { name: 'edge smoothing off (no 4x samples)', say: 'no edge smoothing', unsampled: true };
+const smoothing: Step = { name: 'edge smoothing off', say: 'no edge smoothing', unsampled: true };
 export const STEPS: readonly Step[] = [
   { name: 'warm-up, as set', say: 'warming up', settle: WARM_MS },
   asSet,
