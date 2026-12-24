@@ -103,7 +103,7 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
   'wedge-rewedge': {
     title: 'Measurement beyond the collateral',
     line: 'The balloon is deflated, the catheter is advanced past the collateral, and the balloon is inflated again. The contrast stays in the vein, the WHVP is {whvp}, and the '
-      + 'HVPG is {hvpg} rather than {hvpgLeak}.',
+      + 'HVPG is {hvpg} rather than {hvpgLeak@wedge-low}.',
     notes: 'When the balloon lies beyond the collateral, the segment that it seals has no other outlet. The column behind the balloon becomes static again, and its pressure rises '
       + 'to that of the sinusoids. The wedge is confirmed with a second small injection of contrast that stays in place. In some patients no position gives an isolated segment, '
       + 'and the pressure is then measured in another hepatic vein or directly in the portal vein. Source: Ma 2020 (PMID 33261743); Seijo 2012 (PMID 22721839).',

@@ -1,6 +1,7 @@
 import type { Readings } from '../../ui/ui-store.ts';
 import { validityReading, eusValidityReading, HV_VALID_KEY } from '../../engine/hv-flag.ts';
 import { leakReadings } from '../../engine/wedge-leak.ts';
+export { readingOrLeak } from '../../engine/wedge-leak.ts';
 
 /** The readings a slide's words print: its state's numbers, else (until the state is in) the live figure's six headline ones. With them the engine's verdict on the HVPG (hvpgValid, a
  *  boolean the numbers-only map carries as 0: hv-flag.ts validityReading), so a word prints "Not measurable" where the engine says no catheter can take it. */

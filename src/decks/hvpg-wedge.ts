@@ -62,7 +62,7 @@ export const WEDGE_SLIDES: CopiedSlide[] = [
     kicker: KICKER,
     site: 'sin',
     title: 'What is his true HVPG?',
-    line: 'With the balloon advanced past the collateral, the contrast stays and the WHVP rises to {whvp}. The HVPG is {hvpg}, not {hvpgLeak}.',
+    line: 'With the balloon advanced past the collateral, the contrast stays and the WHVP rises to {whvp}. The HVPG is {hvpg}, not {hvpgLeak@wedge-low}.',
     notes:
       'Deflate the balloon, advance the catheter past the collateral, inflate again and repeat the contrast injection. The segment beyond the ' +
       'balloon is now isolated, its column is static, and the WHVP again reflects the sinusoidal pressure. The free pressure has not changed. If no ' +
