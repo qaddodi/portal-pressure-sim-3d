@@ -46,7 +46,7 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'eight times the lymph of a healthy liver, more than in the earlier section on lymph flow. The lymphatics carry about ten times the healthy flow, which is '
       + 'their full capacity. In cirrhosis the thoracic duct can carry 8 to 20 L/day, compared with about 1 L/day normally. The lymph that they cannot carry leaks '
       + 'from the liver surface. '
-      + '¶ The peritoneum reabsorbs most of the leaked fluid. The part that it does not reabsorb is the daily accumulation of ascites. In the lymph gauge the leak '
+      + '¶ The peritoneum reabsorbs part of the leaked fluid. The part that it does not reabsorb is the daily accumulation of ascites. In the lymph gauge the leak '
       + 'is the amber part, and the daily accumulation is the value under the gauge. '
       + '¶ The strip in the same figure shows the net filtration pressure across the sinusoidal wall, which is the hydrostatic pressure driving fluid out minus the '
       + 'oncotic pressure of the plasma protein. The ascites has raised the intra-abdominal pressure, but this opposes filtration only slightly. At this time the '
@@ -67,7 +67,7 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
   },
   'where-sin': {
     title: 'Lymph flow in presinusoidal portal hypertension',
-    notes: 'A healthy liver makes about 0.5 mL/min of lymph. In schistosomiasis the liver makes about 2 mL/min, and in decompensated cirrhosis about 3.7 mL/min. The '
+    notes: 'A healthy liver makes about 0.5 mL/min of lymph. In schistosomiasis the liver makes about 2 mL/min, and in decompensated cirrhosis about 3.8 mL/min. The '
       + 'lymph gauge in the figure compares the lymph that the liver and the intestine make with the amount that the lymphatics can carry. Only in cirrhosis do the '
       + 'liver and the intestine together exceed this capacity. '
       + '¶ The intestinal capillaries drain into the portal vein, so they are exposed to the high portal pressure in both patients. Their wall is continuous and '

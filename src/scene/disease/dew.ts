@@ -15,8 +15,9 @@ export const DEW_PERIOD_S = 14;
 export const DEW_K = 0.8;
 /** The most a bead shows (v5's peak opacity). */
 export const DEW_PEAK = 0.8;
-/** The liver's lymph beyond capacity, mL/min, at which all the dew shows (the Ascites talk's overrun state makes about 0.38; it starts weeping near day 20 of the two months). */
-export const WEEP_FULL = 0.35;
+/** The liver's lymph beyond capacity, mL/min, at which all the dew shows: the standard decompensated patient's settled overflow, 0.118
+ *  (engine fe743f5, the belly's smaller take-back; the Ascites talk's overrun state makes about 0.28). */
+export const WEEP_FULL = 0.12;
 
 const clamp01 = (v: number): number => (v < 0 ? 0 : v > 1 ? 1 : v);
 const ease = (t: number): number => { const k = clamp01(t); return k * k * (3 - 2 * k); };

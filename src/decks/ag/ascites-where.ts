@@ -122,7 +122,7 @@ export const WHERE_SLIDES: Slide[] = [
     notes:
       "The card's lymph gauge sets the lymph the liver and the gut make against what the lymphatics can carry. In the" +
       " model a healthy liver makes about 0.5 mL/min of lymph, the liver in schistosomiasis about 2 and the " +
-      "decompensated cirrhotic liver about 3.7; only in cirrhosis do the liver and the gut together pass the " +
+      "decompensated cirrhotic liver about 3.8; only in cirrhosis do the liver and the gut together pass the " +
       "lymphatics' capacity. The gut's capillaries are exposed to the portal pressure in both patients, but their continuous " +
       "wall holds protein back (the next section).",
     ask: [
