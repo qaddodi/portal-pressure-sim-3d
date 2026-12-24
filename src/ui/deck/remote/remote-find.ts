@@ -17,7 +17,7 @@ void loadIndex().catch(() => undefined);
 
 const HEADS = { here: 'Try it on this patient', talk: 'In this talk', other: 'Other talks', patient: 'Patients' } as const;
 const MOST = 4;
-const UNOPENED = 'That could not be opened.';
+const UNOPENED = 'That didn’t open.';
 
 let commands: { key: unknown; slides: unknown; list: Extra[] } | null = null;
 /** The rows for the slide on show now (an order reads this patient: a drug already given is stopped). */

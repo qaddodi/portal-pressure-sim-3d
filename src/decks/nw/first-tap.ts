@@ -158,7 +158,7 @@ const SLIDES: CopiedSlide[] = [
         kind: 'choose',
         options: [
           { text: 'The hepatic veins, by Doppler', right: true, why: 'With a normal heart, the other block that keeps the sinusoids open and congested sits in the hepatic veins or the IVC.' },
-          { text: 'The peritoneum, by biopsy', why: 'A SAAG of 1.5 supports portal hypertension; peritoneal disease gives a low SAAG.' },
+          { text: 'The peritoneum, by biopsy', why: 'A high SAAG supports portal hypertension; peritoneal disease gives a low SAAG.' },
           { text: 'The liver, by biopsy', why: 'Image the outflow first. A Doppler ultrasound answers this without a needle.' },
         ],
       },

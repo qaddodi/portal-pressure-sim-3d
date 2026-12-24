@@ -13,7 +13,9 @@ import { WORDING } from '../src/ui/debug/selfcheck/rules-wording.ts';
 // (the rules that read a screen's numbers and dashes are for a finished screen, not for source with ${holes} in it)
 const SOURCE_RULES = WORDING.filter((w) => !['wording-em-dash', 'wording-no-number', 'wording-open-token'].includes(w.id));
 /** Where a rule does not apply: the trial summaries report what a trial found ("did not prevent"), the search keywords carry the British spellings on purpose so a UK reader finds the row. */
-const ALLOWED = (id: string, f: string): boolean => (id === 'wording-could-not' && /\/charts\/trial\//.test(f)) || (id === 'wording-british' && /\/search\/commands\.ts$/.test(f));
+const ALLOWED = (id: string, f: string): boolean => (id === 'wording-could-not' && /\/charts\/trial\//.test(f)) || (id === 'wording-british' && /\/search\/commands\.ts$/.test(f))
+  // (ideas.ts is what a trainee may type, matched and never shown)
+  || (id.startsWith('wording-lay-') && /\/search\/ideas\.ts$/.test(f));
 /** A literal's text with its `${...}` holes (an identifier such as `colour` is code) and its `/* ... *\/` comments taken out. */
 const wordsOf = (t: string): string => {
   let out = '', depth = 0;
