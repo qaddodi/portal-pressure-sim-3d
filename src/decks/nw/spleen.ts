@@ -3,7 +3,7 @@
 import type { CopiedDeck } from '../hp/types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 
-/** Her liver and spleen today: MASH cirrhosis on carvedilol, Child–Pugh A, no ascites (spleen 17 cm, platelets 42K, HVPG 14 mmHg in the model). */
+/** Her liver and spleen today: MASH cirrhosis on carvedilol, Child–Pugh A, no ascites (spleen 17 cm, platelets 40K, HVPG 14 mmHg in the model). */
 const NOW = { cirrhosis: 0.88, albumin: 4.0, plateletOutput: 0.65, fibrosis: { R: { pre: 6 }, L: { pre: 6 } }, drugs: { carvedilol: true } } as const;
 /** The same liver two years earlier, compensated and untreated: the visit at which her spleen stiffness was measured. */
 const EARLIER = { plateletOutput: 0.65, fibrosis: { R: { pre: 6 }, L: { pre: 6 } } } as const;
@@ -403,13 +403,12 @@ const SPLEEN_DATA: CopiedDeck = {
       vignette: "Nine months after ablation the tumor recurs at several sites. Her platelet count is {plt}, and systemic treatment is held for this reason. "
         + "Partial splenic embolization infarcts 60% of the spleen.",
       line: "Splenic inflow falls immediately, and the HVPG falls with it. In 68 patients the mean fall was 22%.",
-      caveat: "Her HVPG falls far less than this: the model does not lower hepatic resistance.",
       notes: "A catheter is passed into the splenic artery and particles are injected until part of the spleen has lost its blood supply and infarcts. The rest "
         + "continues to filter blood, which preserves some protection against infection. In 18 patients the wedged hepatic venous pressure fell by 10% and the "
         + "HVPG by 17%. Reports of portal flow conflict: four-dimensional flow MRI after 16 procedures showed a fall in median portal flow from 751 to "
-        + "442 mL/min, while Doppler ultrasound in 95 patients showed no significant change in portal flow volume during the first week. The model's HVPG "
-        + "falls by less than the published mean because it reduces splenic inflow only; after splenectomy a fall in portal vascular resistance was also "
-        + "measured. Sources: Ishikawa 2021, PMID 33629147; Liu 2020, PMID 33076704; Kato 2026, PMID 42089988; Helaly 2015, PMID 26547369; Nishida 1987, "
+        + "442 mL/min, while Doppler ultrasound in 95 patients showed no significant change in portal flow volume during the first week. In the model "
+        + "part of the fall in HVPG comes from the lost splenic inflow and part from a fall in hepatic resistance, which was measured after splenectomy and "
+        + "is assumed here after embolization. Sources: Ishikawa 2021, PMID 33629147; Liu 2020, PMID 33076704; Kato 2026, PMID 42089988; Helaly 2015, PMID 26547369; Nishida 1987, "
         + "PMID 3570155; Kawanaka 2014, PMID 25200126.",
       ask: [
         "What predicted a fall in HVPG of 20% or more after embolization?",
@@ -512,7 +511,6 @@ const SPLEEN_DATA: CopiedDeck = {
       site: "sin",
       title: "What would splenectomy have done instead?",
       line: "It removes all splenic inflow and raises platelets more than embolization. In small series the HVPG fell by about one quarter.",
-      caveat: "Her HVPG falls less than this: the model removes splenic inflow only, not hepatic resistance.",
       notes: "The plasma concentration of endothelin-1, a vasoconstrictor, fell after splenectomy, which may explain the lower resistance. The effect varies: in "
         + "57 patients measured again after splenectomy with devascularization of the stomach and esophagus, the mean fall was 3.6 mmHg with a standard "
         + "deviation of 8.1 mmHg, and the HVPG did not fall in 19 of them. In one randomized trial of 40 patients, portal vein thrombosis occurred in one "
@@ -728,7 +726,7 @@ const SPLEEN_DATA: CopiedDeck = {
       title: "The spleen before and after each procedure",
       line: "Embolization and splenectomy both lower splenic inflow and raise the platelet count. Splenectomy does more of each, and it adds portal vein "
         + "thrombosis and a lasting risk of infection.",
-      notes: "Run down the table. The fall in HVPG is modest in the model and varies in the studies, because mesenteric flow rises when splenic inflow falls. "
+      notes: "Run down the table. The fall in HVPG varies in the studies, in part because mesenteric flow rises when splenic inflow falls. "
         + "The platelet count responds to both procedures, and far more to splenectomy. Hypersplenism without a clinical consequence needs no treatment; when "
         + "treatment is needed for a procedure, a thrombopoietin receptor agonist is the smallest step, embolization the next, and splenectomy remains for "
         + "bleeding from isolated splenic vein thrombosis and for hepatosplenic schistosomiasis. Sources: Nishida 1987, PMID 3570155; Ishikawa 2021, "

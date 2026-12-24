@@ -3,6 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { kidneyView, BLOOD_NORMAL } from '../src/ui/tests/kidney/model.ts';
+import { tileView } from '../src/ui/cards/tile-model.ts';
 
 const base = { una: 78, own: 11, d: 67, diu: 67, naIn: 88, need: 78, renin: 7.7, inL: 88 / 140, urineL: 78 / 140, otherL: 10 / 140, netL: 0, plasma: 0.7, interstitial: 4.0, ascites: 2.7,
   perf: 72.4, perfMap: 84.2, perfVein: 11.8, rbf: 0.77 };
@@ -16,6 +17,13 @@ test('the Blood readings: sourced normals, perfusion and flow without one, arter
   const low = kidneyView({ ...base, perfMap: 60, perfVein: 2, perf: 58 }, 2700, true, 14)!.blood!;
   assert.deepEqual([low.art.dir, low.vein.dir, low.iap.dir, low.perf.dir], [-1, -1, 1, 0], 'outside each way; perfusion never rated');
   assert.equal(kidneyView({ ...base, perf: null as never }, 2700, true, 8)!.blood, null, 'no Blood numbers before the clock has run a day');
+});
+
+test('the perfusion on the card is the perfusion as the tile rounds it, also where the rounded artery less the rounded vein is one more', () => {
+  // (Budd-Chiari at engine ee31496: 75.58 less 10.48 is 65.1; 76 less 10 printed 66 beside a tile that read 65)
+  const b = kidneyView({ ...base, perfMap: 75.58, perfVein: 10.48, perf: 65.1 }, 2700, true, 8)!.blood!;
+  assert.deepEqual([b.perf.n, b.vein.n, b.art.n], ['65', '10', '75']);
+  assert.equal(b.perf.n, tileView('renalPerf', { renalPerf: 65.1 }).text, 'the card and the tile print one number');
 });
 
 test('the IAP arrow uses the measured pressure and the ring stays near it even when the number needs a less-than sign', () => {

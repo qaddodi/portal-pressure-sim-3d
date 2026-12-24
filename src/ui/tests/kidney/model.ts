@@ -66,12 +66,13 @@ const within = (n: number, lo: number, hi: number): Dir => (n > hi ? 1 : n < lo 
 function bloodOf(k: Record<string, number | null>, iap: number | null | undefined): KidneyView['blood'] {
   const perf = k.perf, map = k.perfMap, vein = k.perfVein;
   if (perf == null || map == null || vein == null || !Number.isFinite(perf)) return null;
-  const a = Math.round(map), v = Math.round(vein), i = iap != null && Number.isFinite(iap) ? iapReading(iap) : null, [vlo, vhi] = BLOOD_NORMAL.vein;
+  // (perfusion is the number its tile prints and the artery is that plus the rounded vein, so the three agree on the card and with the tile; engine ee31496 moved Budd-Chiari apart)
+  const p = Number(fmt(perf, TILE.renalPerf.d)), v = Math.round(vein), a = p + v;
+  const i = iap != null && Number.isFinite(iap) ? iapReading(iap) : null, [vlo, vhi] = BLOOD_NORMAL.vein;
   return {
     art: { n: String(a), unit: WORDS.mmHg, range: `(≥${BLOOD_NORMAL.mapMin})`, dir: a < BLOOD_NORMAL.mapMin ? -1 : 0 },
     vein: { n: String(v), unit: WORDS.mmHg, range: `(${vlo}–${vhi})`, dir: within(v, vlo, vhi) },
-    // (perfusion = artery less vein exactly, from the rounded two, so the three numbers agree on the card)
-    perf: { n: String(a - v), unit: WORDS.mmHg, range: '', dir: 0 },
+    perf: { n: String(p), unit: WORDS.mmHg, range: '', dir: 0 },
     iap: { n: i?.n ?? '–', unit: WORDS.mmHg, range: `(<${BLOOD_NORMAL.iapMax})`, dir: i && i.sev !== 'ok' ? 1 : 0 },
     iapN: i?.position ?? null,
     rbf: { n: k.rbf == null ? '–' : fmt(k.rbf, TILE.rbf.d), unit: WORDS.lMin, range: '', dir: 0 },

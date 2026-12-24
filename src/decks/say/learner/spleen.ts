@@ -149,7 +149,6 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
     title: 'Partial splenic embolization: the hemodynamic effect',
     line: 'Partial splenic embolization infarcts part of the spleen and reduces splenic inflow. In 68 patients the HVPG fell immediately from 12.2 to 9.4 mmHg, and '
       + 'more than half had a fall of at least 20%.',
-    caveat: 'In this patient the HVPG falls far less than the mean fall in the study.',
     notes: 'A catheter is passed into the splenic artery, and particles are injected until the chosen share of the organ has lost its blood supply. The rest '
       + 'continues to filter blood, which preserves some protection against infection. ¶ Portal pressure falls immediately. In 68 patients the HVPG fell by a '
       + 'mean of 22%. The volume of spleen left alive predicted a fall of 20% or more, with a cut-off of 139 cm³. In 18 patients the wedged hepatic venous '
@@ -195,7 +194,6 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
     title: 'Splenectomy and portal pressure',
     line: 'Splenectomy lowered the HVPG by about one quarter in small series, although the effect varies. It raises the platelet count more than embolization '
       + 'does and causes more complications.',
-    caveat: 'In this patient the fall is smaller than the published one.',
     notes: 'In 59 patients with cirrhosis measured 7 to 10 days after laparoscopic splenectomy, portal flow fell. The HVPG fell by 25% in the 18 patients in whom '
       + 'it was measured, and portal vascular resistance fell by 21%. The plasma concentration of endothelin-1, a vasoconstrictor, fell as well, which may '
       + 'explain the lower resistance. The effect varies. In 57 patients measured again after splenectomy with devascularization of the stomach and esophagus, '
@@ -285,7 +283,7 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
       + '2020; AASLD 2021.',
   },
   summary: {
-    notes: 'The fall in HVPG after either procedure is modest in this patient and varies in the studies, because mesenteric flow rises when splenic inflow falls. '
+    notes: 'The fall in HVPG after either procedure varies in the studies, in part because mesenteric flow rises when splenic inflow falls. '
       + 'The platelet count responds to both procedures, and far more to splenectomy. Hypersplenism without a clinical consequence needs no treatment. When '
       + 'treatment is needed for a procedure, a thrombopoietin receptor agonist is the smallest step and embolization the next. Splenectomy remains for '
       + 'bleeding from isolated splenic vein thrombosis and for hepatosplenic schistosomiasis. Source: Nishida 1987, PMID 3570155; Ishikawa 2021, PMID '
