@@ -67,3 +67,19 @@ test('Gentle tilt on a device that asks for its motion (owner, 28 Nov): off unti
   assert.equal(parseSettings('{"tiltMotion":"yes"}').tiltMotion, false);
   assert.equal(DEPTH_DEFAULTS.tilt, true, 'the laptop pointer\'s lean and devices that do not ask keep their default');
 });
+
+test("what is set for this visit only is never saved by a later change, and a 1x left that way is put back (a ?perf Bench left his phone soft, 24 Dec)", async () => {
+  const mem = new Map<string, string>();
+  (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => mem.get(k) ?? null, setItem: (k: string, v: string) => { mem.set(k, v); }, removeItem: (k: string) => { mem.delete(k); } };
+  const { useSettings } = await import('../src/state/settings.ts');
+  const st = () => useSettings.getState(), raw = () => [...mem.values()][0]!, saved = () => parseSettings(raw());
+  st().setUnsaved({ figureDetail: 0 });
+  st().setLook('dark');
+  assert.equal(saved().figureDetail, 1, 'a change made during a Bench keeps the saved detail');
+  assert.equal(saved().look, 'dark');
+  assert.equal(st().figureDetail, 0, 'the visit still has what was set for it');
+  st().set('figureDetail', 0);
+  assert.equal(saved().figureDetail, 0, 'the same switch chosen by the person is saved, and kept');
+  assert.equal(parseSettings('{"figureDetail":0,"sharpMoving":true}').figureDetail, 1, 'an older save as a Bench left it');
+  assert.equal(parseSettings('{"figureDetail":0,"sharpMoving":false}').figureDetail, 0, 'the Basic preset is left as it is');
+});

@@ -339,6 +339,16 @@ test('the Bench reads each step\'s average rate with the chip and triangles, and
   assert.deepEqual(verdicts([40, 22]), [], 'nothing judged until the run after it is in');
 });
 
+test('the Bench says which step it is on and how long is left, so a copy is not taken part way', async () => {
+  const { stepLine, benchStatus, benchRunning, BENCH_MS, WARM_MS, SETTLE_MS, MEASURE_MS, STEPS } = await import('../src/ui/perf/bench.ts');
+  assert.equal(BENCH_MS, WARM_MS + MEASURE_MS + (STEPS.length - 1) * (SETTLE_MS + MEASURE_MS));
+  assert.equal(stepLine(0, BENCH_MS), 'step 1 of 8, warming up, 1:56 left');
+  assert.equal(stepLine(2, 69_100), 'step 3 of 8, fewer pixels, 1:10 left');
+  assert.equal(stepLine(7, -500), 'step 8 of 8, as set, 0:01 left');
+  assert.equal(benchRunning(), false);
+  assert.equal(benchStatus(), '', 'nothing before the first run');
+});
+
 test('a warm phone and a heavy view read apart: chip time by view, first minute against latest, the load, and the calibration again through the session (his reports, 22 Dec)', () => {
   const { gl, signals } = fakeGl();
   let now = 0, view = 'body';

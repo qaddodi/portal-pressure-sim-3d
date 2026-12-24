@@ -78,17 +78,20 @@ export const DEFAULTS: Settings = {
 
 /** Saves that carry this word hold the person's own choice of the preview pill (Mohammad, 1 Dec: off by default); older saves held only the old default. */
 const BUILD_PILL_VERSION = 1;
+/** A save without this word may hold a ?perf Bench's 1x as if chosen: Soft with Sharp while moving on is read as the default once (24 Dec). */
+const DETAIL_VERSION = 1;
 const bool = (v: unknown, d: boolean) => (typeof v === 'boolean' ? v : d);
 export function parseSettings(raw: string | null): Settings {
   try {
     const o = raw ? JSON.parse(raw) : {};
     const fig = o.figureV === FIGURE_SETTINGS_VERSION ? o : {};
+    const leftSoft = o.detailV !== DETAIL_VERSION && o.figureDetail === 0 && o.sharpMoving !== false;
     // (an older save never chose the figure switches: the defaults; a key the app no longer has, like the retired blood streaks' `particles`, is never read, and the next save leaves it out)
     return {
       look: o.lookChosen === true && (o.look === 'system' || LOOK_IDS.includes(o.look)) ? o.look : DEFAULTS.look,
       lookChosen: o.lookChosen === true && (o.look === 'system' || LOOK_IDS.includes(o.look)),
       blur: bool(o.blur, DEFAULTS.blur),
-      figureDetail: Number.isInteger(o.figureDetail) && o.figureDetail >= 0 && o.figureDetail < FIGURE_DETAIL.length ? o.figureDetail : DEFAULTS.figureDetail,
+      figureDetail: !leftSoft && Number.isInteger(o.figureDetail) && o.figureDetail >= 0 && o.figureDetail < FIGURE_DETAIL.length ? o.figureDetail : DEFAULTS.figureDetail,
       sharpMoving: bool(o.sharpMoving, DEFAULTS.sharpMoving), keys: bool(o.keys, true), showFps: bool(o.showFps, false), showBreakdown: bool(o.showBreakdown, false),
       // (a save from before the pill went off by default holds its old "on" only because that was the default: it is read as no choice)
       showBuildPill: o.pillV === BUILD_PILL_VERSION ? bool(o.showBuildPill, DEFAULTS.showBuildPill) : DEFAULTS.showBuildPill,
@@ -121,26 +124,36 @@ const dropRetired = (): void => { try { for (const k of RETIRED_KEYS) localStora
 dropRetired();
 const initial = read();
 let own: LiteOwn = ownOf(initial);
-const save = (s: Settings) => { try { localStorage.setItem(KEY, JSON.stringify({ ...pick(s), ...own, figureV: FIGURE_SETTINGS_VERSION, pillV: BUILD_PILL_VERSION })); } catch { /* private window: the choice lasts for this visit */ } };
+// (the saved values of what was set for this visit only: a later save writes these, not the visit's, until the person chooses that switch)
+let held: Partial<Settings> = {};
+const chosen = (...keys: string[]): void => { held = Object.fromEntries(Object.entries(held).filter(([k]) => !keys.includes(k))) as Partial<Settings>; };
+const save = (s: Settings) => {
+  const out = { ...pick(s), ...held, ...own, figureV: FIGURE_SETTINGS_VERSION, pillV: BUILD_PILL_VERSION, detailV: DETAIL_VERSION };
+  try { localStorage.setItem(KEY, JSON.stringify(out)); } catch { /* private window: the choice lasts for this visit */ }
+};
 
 /** The settings with the person's own values of the quiet switches (what a preset reads back, so Settings still shows the person's own choice while lite stands). */
 export const ownSettings = (s: Settings): Settings => ({ ...s, ...own });
 
 export const useSettings = create<Store>((set, get) => ({
   ...initial, ...withLite(own, initial.lite),
-  setLook: (look) => { set({ look, lookChosen: true }); save({ ...get(), look, lookChosen: true }); },
-  setBlur: (blur) => { own.blur = blur; set({ blur }); save({ ...get(), blur }); },
+  setLook: (look) => { chosen('look', 'lookChosen'); set({ look, lookChosen: true }); save({ ...get(), look, lookChosen: true }); },
+  setBlur: (blur) => { chosen('blur'); own.blur = blur; set({ blur }); save({ ...get(), blur }); },
   set: (key, value) => {
     if (isLiteKey(key)) own[key] = value as boolean;   // (a switch chosen while lite stands is the person's: it reads on, and stays theirs when lite goes)
-    set({ [key]: value } as Pick<Settings, typeof key>); save({ ...get(), [key]: value });
+    chosen(key); set({ [key]: value } as Pick<Settings, typeof key>); save({ ...get(), [key]: value });
   },
   setMany: (patch) => {
     for (const k of Object.keys(patch)) if (isLiteKey(k)) own[k] = patch[k as keyof typeof patch] as boolean;   // (a preset's switches are the person's own, as one switch is)
-    set(patch); save({ ...get(), ...patch });
+    chosen(...Object.keys(patch)); set(patch); save({ ...get(), ...patch });
   },
-  setUnsaved: (patch) => set(patch),
+  setUnsaved: (patch) => {
+    const now = get(), before = Object.fromEntries(Object.keys(patch).map((k) => [k, now[k as keyof Settings]]));
+    held = { ...before, ...held } as Partial<Settings>;
+    set(patch);
+  },
   setLite: (on, by) => { const next = { lite: on, liteBy: by, ...withLite(own, on) }; set(next); save({ ...get(), ...next }); },
-  reset: () => { const d = parseSettings(null); own = ownOf(d); set({ ...d, ...withLite(own, d.lite) }); save(d); },
+  reset: () => { const d = parseSettings(null); own = ownOf(d); held = {}; set({ ...d, ...withLite(own, d.lite) }); save(d); },
 }));
 
 /** Blur off is the page's solid look: html[data-noglass] (the stylesheet draws no glass under it). Written before anything paints, then on every change. */

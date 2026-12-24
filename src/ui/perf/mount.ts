@@ -17,7 +17,7 @@ import { createLedger } from '../../clock/ledger.ts';
 import { gpuMeterStats, resetGpuMeter, startGpuMeter } from '../../clock/gpu-meter.ts';
 import { calibrateNow, calibrationHistory, calibrationLine, calibrationMs, historyLine, startCalibration } from '../../clock/calibrate.ts';
 import { stamps } from '../../boot/timeline.ts';
-import { benchText, runBench } from './bench.ts';
+import { benchRunning, benchStatus, benchText, runBench } from './bench.ts';
 
 // The text ?perf and Settings > Diagnostics > Show frame breakdown both show and Copy: one source, so the two never differ.
 // what the figure is drawn with now: the canvas's pixel ratio against the screen's, and what takes the edges (post-aa.ts describe)
@@ -84,22 +84,31 @@ export function mountPerf(): void {
   const pill = document.createElement('div');
   pill.style.cssText = 'display:none;margin-bottom:6px;padding:2px 8px;border-radius:999px;background:#d32f2f;color:#fff;font-weight:700;width:fit-content';
   const pre = document.createElement('div'); pre.style.cssText = 'display:none;white-space:pre-wrap;max-height:min(40vh,320px);overflow:auto;margin-top:4px;-webkit-overflow-scrolling:touch';
-  let open = false;
+  // (the Bench's own line, large enough to be read at arm's length: where it is, and when it has finished)
+  const note = document.createElement('div'); note.style.cssText = 'display:none;margin-bottom:4px;padding:4px 8px;border-radius:6px;font-weight:700;font-size:13px;white-space:normal';
+  let open = false, copied = false;
   const row = document.createElement('div'); row.style.cssText = 'display:flex;gap:6px;margin-top:4px';
   const mk = (label: string, fn: () => void) => { const b = document.createElement('button'); b.textContent = label; b.style.cssText = 'font:11px ui-monospace,Menlo,monospace;padding:2px 8px;border-radius:6px;border:1px solid #fff6;background:#fff2;color:#fff'; b.onclick = fn; row.append(b); };
   const text = perfText;
-  mk('Copy', () => { void navigator.clipboard?.writeText(perfCopy()).catch(() => undefined); });
+  // (no copy part way through a Bench: he pasted three unfinished ones, 24 Dec)
+  mk('Copy', () => {
+    if (benchRunning()) { tick(); return; }
+    void navigator.clipboard?.writeText(perfCopy()).then(() => { copied = true; tick(); }, () => undefined);
+  });
   mk('Reset', resetPerf);
   // (Bench: the figure timed with the blur, the post pass and the pixel ratio each taken off, bench.ts)
-  mk('Bench', () => { runBench(perfText, resetPerf, () => tick()); });
+  mk('Bench', () => { copied = false; runBench(perfText, resetPerf, () => tick()); tick(); });
   mk('Detail', () => { open = !open; pre.style.display = open ? 'block' : 'none'; tick(); });
   mk('Hide', () => { box.style.display = 'none'; hidden = true; });
-  box.append(pill, strip, pre, row);
+  box.append(pill, note, strip, pre, row);
   document.body.append(box);
   let hidden = false;
   const tick = () => {
     if (hidden) return;
     const s = shaderFailureLine(); pill.textContent = s; pill.style.display = s ? 'block' : 'none';
+    const bench = copied && !benchRunning() ? 'Copied. Paste it in the chat.' : benchStatus();
+    // lint-ok raw-colour: ?perf is a diagnostic panel on its own black ground, outside the app's looks
+    if (note.textContent !== bench) { note.textContent = bench; note.style.display = bench ? 'block' : 'none'; note.style.background = benchRunning() ? '#8a5a00' : '#1b7f3a'; }
     const full = text(); strip.textContent = perfStrip(full);
     if (open) pre.textContent = full;   // (closed, the long text is not rebuilt: less layout while timings are collected)
   };
