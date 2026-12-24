@@ -320,8 +320,8 @@ test('the Bench turns the figure past the coarse organs\' tilt, and times each s
   for (let i = 0; i <= 100; i++) assert.ok(swayAt(i / 10) > TILT_MAX * (1 + HYST) && swayAt(i / 10) < 25 * Math.PI / 180, `${i / 10} s`);
   assert.ok(Math.abs(swayAt(0) - swayAt(0.5)) > 0.01, 'it moves');
   assert.ok(MEASURE_MS >= CYCLE_MS);
-  // (a warm-up first, then pixels, edge smoothing and triangles each taken off between two runs as set)
-  assert.deepEqual(STEPS.map((x) => (x.settle ? 'w' : x.patch || x.unsampled || x.lod ? 'x' : 'a')).join(''), 'waxaxaxa');
+  // (a warm-up first, then each thing taken off between two runs as set; smoothing twice, and once only a new surface)
+  assert.deepEqual(STEPS.map((x) => (x.settle ? 'w' : x.patch || x.unsampled || x.lod || x.fresh ? 'x' : 'a')).join(''), 'waxaxaxaxaxa');
 });
 
 test('the Bench reads each step\'s average rate with the chip and triangles, and judges a step against the runs as set on both sides', async () => {
@@ -331,10 +331,10 @@ test('the Bench reads each step\'s average rate with the chip and triangles, and
   assert.equal(readStep(t, 22.24), '22.2 fps on average, chip 35.0 ms, 1212640 triangles');
   assert.equal(readStep(t, 22.24, '880x1788 4 samples'), '22.2 fps on average, chip 35.0 ms, 1212640 triangles, 880x1788 4 samples');
   assert.equal(readStep('', 0), '0.0 fps on average, chip not read');
-  // (a phone slowing all the way through: 30, then 20 in the 1x step against 22 and 18 as set)
+  // (a phone slowing all the way through: 30 with no smoothing against 22 and 18 as set)
   const v = verdicts([40, 22, 30, 18, 60, 58, 58, 57]);
-  assert.match(v[0]!, /canvas 1x[^:]*: \+50% frames a second$/);
-  assert.match(v[1]!, /edge smoothing[^:]*: \+58% or more frames a second \(its speed moved a lot/);
+  assert.match(v[0]!, /edge smoothing[^:]*: \+50% frames a second$/);
+  assert.match(v[1]!, /new drawing surface[^:]*: \+58% or more frames a second \(its speed moved a lot/);
   assert.match(v[2]!, /full speed around it/);
   assert.deepEqual(verdicts([40, 22]), [], 'nothing judged until the run after it is in');
 });
@@ -342,9 +342,9 @@ test('the Bench reads each step\'s average rate with the chip and triangles, and
 test('the Bench says which step it is on and how long is left, so a copy is not taken part way', async () => {
   const { stepLine, benchStatus, benchRunning, BENCH_MS, WARM_MS, SETTLE_MS, MEASURE_MS, STEPS } = await import('../src/ui/perf/bench.ts');
   assert.equal(BENCH_MS, WARM_MS + MEASURE_MS + (STEPS.length - 1) * (SETTLE_MS + MEASURE_MS));
-  assert.equal(stepLine(0, BENCH_MS), 'step 1 of 8, warming up, 1:56 left');
-  assert.equal(stepLine(2, 69_100), 'step 3 of 8, fewer pixels, 1:10 left');
-  assert.equal(stepLine(7, -500), 'step 8 of 8, as set, 0:01 left');
+  assert.equal(stepLine(0, BENCH_MS), 'step 1 of 12, warming up, 2:42 left');
+  assert.equal(stepLine(2, 69_100), 'step 3 of 12, no edge smoothing, 1:10 left');
+  assert.equal(stepLine(11, -500), 'step 12 of 12, as set, 0:01 left');
   assert.equal(benchRunning(), false);
   assert.equal(benchStatus(), '', 'nothing before the first run');
 });

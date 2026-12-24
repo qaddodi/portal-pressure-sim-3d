@@ -278,6 +278,9 @@ export class PostAA {
     gl.render(this.quad, this.cam);
   }
 
+  /** ?perf's Bench has the target made again at the next frame, as it is: it tells a slow surface from the cost of its samples. */
+  renew(): void { this.free(); }
+
   private free(): void { this.rt?.depthTexture?.dispose(); this.rt?.dispose(); this.rt = null; this.rtSamples = 0; }
   dispose(): void { this.free(); this.dof.dispose(); }
 }
