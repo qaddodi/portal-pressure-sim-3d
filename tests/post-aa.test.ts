@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, Vector2, WebGLRenderTarget, type Camera, type Material } from 'three';
+import { Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Camera, type Material } from 'three';
 import { PostAA, aaMode, canvasBuffers, AA_FS, COPY_FS, MSAA_SAMPLES, type AaRenderer } from '../src/scene/post-aa.ts';
 import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
 import { sceneSource } from './helpers/scene-source.ts';
@@ -231,6 +231,26 @@ test('what moves over the organs is left out of the kept picture and drawn on it
   mark.visible = false; drops.visible = false;
   assert.equal(organsOverOf(gl, into, cam, scene, [drops, pool]), null, 'nothing to draw over');
   still.dispose();
+});
+
+test('the organ pass reads the same as a frame ago while only the flow marks step or what is drawn over it moves; anything else of it does not', async () => {
+  const { OrganStill } = await import('../src/scene/organ-still.ts');
+  const scene = new Scene(), cam = new PerspectiveCamera();
+  const material = new ShaderMaterial({ uniforms: { time: { value: 0 }, tint: { value: 0 } }, vertexShader: 'uniform float time; uniform float tint;', fragmentShader: '' });
+  const liver = new Mesh(new PlaneGeometry(1, 1), material), drops = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial()), vessel = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial());
+  vessel.layers.set(1);
+  scene.add(liver, drops, vessel);
+  const still = new OrganStill();
+  const same = (): boolean => { scene.updateMatrixWorld(); still.see(scene, cam, [0], [drops]); return still.unchanged; };
+  assert.equal(same(), false, 'nothing seen before');
+  assert.equal(same(), true);
+  material.uniforms.time!.value = 3; drops.position.x = 2; vessel.position.x = 2;
+  assert.equal(same(), true, 'the marks, the drops and a vessel over the organs are not the organs');
+  material.uniforms.tint!.value = 0.01;
+  assert.equal(same(), false, 'an organ changed');
+  liver.geometry.attributes.position!.needsUpdate = true;
+  assert.equal(same(), false, 'an organ reshaped');
+  assert.equal(same(), true);
 });
 
 test('the organs are still only on the body at rest, asked by the scene\'s own motion alone, with only the flow marks moving', async () => {

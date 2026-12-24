@@ -3,6 +3,7 @@
 import { DataTexture, Mesh, NoBlending, OrthographicCamera, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderTarget } from 'three';
 import type { Camera, Material, Object3D, Texture, WebGLRenderer } from 'three';
 import { ORGANS_OVER_LAYER, PASSES } from './compositor.ts';
+import { sceneKey } from './organ-veil/scene-key.ts';
 import { drawUnresolved } from './post-aa.ts';
 
 const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
@@ -49,6 +50,8 @@ export function organsOverOf(gl: Pick<WebGLRenderer, 'render' | 'autoClear'>, in
 /** What the sampler holds before a picture is kept (a sampler with no value is a bug the uniform check names). */
 const NONE = new DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
 NONE.needsUpdate = true;
+/** The uniforms that only step the flow marks: a vessel drawn under the organs holds its marks in the kept picture, as it has at rest since 22 Dec. */
+const FLOW_UNIFORMS: ReadonlySet<string> = new Set(['time', 'streamTex', 'chainTex']);
 /** Still frames in a row before the picture is kept: keeping it costs a copy, wasted where ordinary frames come between the ambient ones. */
 export const KEEP_AFTER = 2;
 
@@ -64,6 +67,19 @@ export class OrganStill {
   private readonly cam = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
   /** ?perf: organ passes drawn and frames that laid the kept picture instead. */
   readonly stats = { drawn: 0, laid: 0 };
+
+  private content = NaN;
+  /** Whether what the organ pass draws, `apart` aside, read by `see` a frame ago, is the same (the flow marks' own steps aside): */
+  /** a vessel or a lens can move for seconds after a patient change with every organ standing. */
+  unchanged = false;
+  see(scene: Scene, cam: Camera, extra: ArrayLike<number>, apart: readonly Object3D[]): void {
+    // (walked whole: compositor.ts LayerIndex lists only the mask passes' own layers)
+    const mask = 1 << PASSES.organs.layer, objects: Object3D[] = [];
+    scene.traverseVisible((o) => { if ((o.layers.mask & mask) !== 0 && !apart.includes(o)) objects.push(o); });
+    const k = sceneKey(scene, cam, mask, 1, 1, extra, objects, FLOW_UNIFORMS);
+    this.unchanged = k === this.content;
+    this.content = k;
+  }
 
   private lay(gl: Pick<WebGLRenderer, 'render'>, map: Texture): void {
     if (!this.quad) {
