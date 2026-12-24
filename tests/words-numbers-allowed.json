@@ -109,5 +109,6 @@
  "spleen/platelets | ask[0] | 70K": "other",
  "spleen/stiffness | ask[0] | 46 kPa": "other",
  "spleen/artery | vignette | 1.6 cm": "setting",
- "spleen/talk | checks[1][1] | 139 cm": "trial"
+ "spleen/talk | checks[1][1] | 139 cm": "trial",
+ "hvpg/hvpg-paper | interact.commit.options[2].why | 20.4 mmHg": "trial"
 }

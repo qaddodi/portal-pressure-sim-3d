@@ -27,7 +27,7 @@ const HISTORY_DATA: CopiedDeck = {
   ],
   summary: 'Eleven papers from 1981 to 2010 that set the pressure numbers, the stent shunt and albumin as we use them: who was studied, what was counted, what was found and its limit.',
   checks: [
-    ['In 1985, below what HVPG had none of the 49 patients who had bled from varices?', '12 mmHg (Garcia-Tsao, Hepatology 1985).'],
+    ['In 1985, no patient who had bled from varices had an HVPG below which value?', '12 mmHg (Garcia-Tsao, Hepatology 1985).'],
     [
       'After a variceal bleed, what HVPG response on propranolol predicted a low risk of rebleeding?',
       'A fall of 20% or more at 3 months: 2 of 25 rebled, against 23 of 44 with smaller falls. None of the 8 who reached 12 mmHg or less rebled (Feu, Lancet 1995).',
@@ -69,7 +69,7 @@ const HISTORY_DATA: CopiedDeck = {
             { text: 'About one in four', why: 'More than that.' },
             { text: 'About half', why: 'That was the placebo arm.' },
             { text: 'About three in four', why: 'More than that.' },
-            { text: 'Nearly all', right: true, why: 'And the dose was set by the heart rate, a 25% fall, not by the pressure.' },
+            { text: 'Nearly all', right: true, why: 'The dose was set by the heart rate, a 25% fall, not by the pressure.' },
           ],
         },
       },
@@ -103,11 +103,11 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'Not given in the PubMed record.',
       },
       interact: {
-        prompt: 'Below what HVPG had none of the 49 bled?',
+        prompt: 'No patient who had bled had an HVPG below which value?',
         commit: {
           kind: 'choose',
           options: [
-            { text: '8 mmHg', why: 'Higher than that.' },
+            { text: '8 mmHg', why: 'The line is higher: none of the 49 who had bled had an HVPG of less than 12 mmHg.' },
             { text: '12 mmHg', right: true, why: 'Mean HVPG was 20.4 mmHg in those who had bled and 16.0 in those who had not.' },
             { text: '16 mmHg', why: 'Lower than that: 16.0 mmHg was the mean in those who had not bled.' },
             { text: '20 mmHg', why: 'Lower than that: 20.4 mmHg was the mean in those who had bled.' },
@@ -186,14 +186,14 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'Hospital Clínic, Barcelona, Spain.',
       },
       interact: {
-        prompt: 'What fall in HVPG at 3 months separated those who rebled from those who did not?',
+        prompt: 'Of the 25 whose HVPG fell 20% or more on propranolol, what share rebled?',
         commit: {
           kind: 'choose',
           options: [
-            { text: 'A 10% fall', why: 'That is the bar before a first bleed. After one, it was higher.' },
-            { text: 'A 20% fall', right: true, why: 'Rebleeding at 3 years was 9% with a fall that size or more and 66% with less.' },
-            { text: 'A 30% fall', why: 'Smaller than that.' },
-            { text: 'A 40% fall', why: 'Smaller than that.' },
+            { text: 'About 1 in 12', right: true, why: 'Rebleeding at 3 years was 9% with a fall of 20% or more and 66% with less.' },
+            { text: 'About 1 in 4', why: 'Fewer than that: 2 of the 25 rebled.' },
+            { text: 'About half', why: 'That is nearer the 44 whose HVPG fell less: 23 of them rebled.' },
+            { text: 'Most of them', why: 'Far fewer: 2 of the 25 rebled, against 23 of the 44 with smaller falls.' },
           ],
         },
       },
@@ -360,12 +360,12 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'A cooperative study group; first author in Barcelona, Spain.',
       },
       interact: {
-        prompt: 'With drugs and banding, 61% were alive at a year. With an early TIPS?',
+        prompt: 'With drugs and banding, 61% were alive at one year. What share were alive with an early TIPS?',
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Fewer', why: 'More were alive with the early TIPS, not fewer.' },
-            { text: 'No more', why: 'More were alive with the early TIPS.' },
+            { text: 'About 50%', why: 'More were alive with the early TIPS, not fewer.' },
+            { text: 'About 60%', why: 'That was drugs and banding. More were alive with the early TIPS.' },
             { text: 'About 70%', why: 'More than that.' },
             { text: 'Over 80%', right: true, why: 'Bleeding failed to stop or came back in 1 patient with the early TIPS and in 14 without.' },
           ],
@@ -445,7 +445,7 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'Hospital Clínic, Barcelona, Spain.',
       },
       interact: {
-        prompt: 'Without albumin, what happened?',
+        prompt: 'What happened to the patients given no albumin?',
         commit: {
           kind: 'choose',
           options: [

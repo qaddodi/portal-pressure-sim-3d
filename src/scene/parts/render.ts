@@ -13,6 +13,7 @@ import { mapSide } from '../organ-veil/organ-map.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
 import { drawUnresolved, resolveNow } from '../post-aa.ts';
+import { organsOverOf } from '../organ-still.ts';
 import { cullView } from '../micro3d/view-cull.ts';
 import { bandStrength } from '../post-dof.ts';
 import type { CelScene } from '../scene.ts';
@@ -97,8 +98,11 @@ export const renderPart = scenePart<CelScene>()({
     cam.layers.set(PASSES.organs.layer);
     lap('render: setup (dof, band, blur frame)');
     // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved; with only the flow marks moving it is not drawn again, organ-still.ts)
-    const still = !sp && !dof && !band && !og && !inspectEnd && this.organsStill();
-    this.organStill.draw(gl, into, still, () => this.organKey(cam), () => gl.render(this.scene, cam));
+    const plain = !sp && !dof && !band && !og && !inspectEnd;
+    if (plain && this.figureView === 'body') this.organStill.see(this.scene, cam, [this.clearColor().getHex(), this.organMap.stats.drawn], this.disease.overMeshes());
+    const rest = plain && this.organsStill();
+    const over = rest ? organsOverOf(gl, into, cam, this.scene, this.disease.overMeshes()) : null;   // (the weeping and the pool's front: drawn over the kept organs)
+    this.organStill.draw(gl, into, rest && over !== false, () => this.organKey(cam), () => gl.render(this.scene, cam), over || null);
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gpuMark('organs pass');
     gl.autoClear = false;
@@ -132,11 +136,11 @@ export const renderPart = scenePart<CelScene>()({
     cam.layers.mask = mask;
     inspectEnd?.();
   },
-  /** Whether nothing the organ pass draws can have changed since the frame before: the body at rest, asked by the scene's own motion alone, */
-  /** and only the flow marks or the FibroScan's waves moved (both are drawn over the organs, in the vessel pass). */
+  /** Whether the kept organs stand: the body, asked by the scene's own motion alone, */
+  /** with only what is drawn over them moving, or the organ pass reading the same as a frame ago (organ-still.ts see). */
   organsStill(): boolean {
     return this.figureView === 'body' && !this.inDive() && clock.figureSceneOnly
-      && this.movingSystems.every((id) => id === 'flow' || (id === 'probes' && this.probes.loopOnly));
+      && (this.organStill.unchanged || this.movingSystems.every((id) => id === 'flow' || (id === 'probes' && this.probes.loopOnly) || (id === 'disease' && this.disease.overOnly)));
   },
   /** What the organ pass's picture depends on beside the scene's own state: the camera, the ground it is cleared to, and the organ map it samples. */
   organKey(cam: PerspectiveCamera): string {

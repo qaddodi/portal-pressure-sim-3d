@@ -76,7 +76,8 @@ test('a catheter run prints its whole tracing once, on its last slide, and each 
   const { copiedOf } = await server.ssrLoadModule('/src/decks/hp/copied-of.ts');
   const d = await reg.loadBuiltin('hvpg');
   const early = nc.earlierSteps(d, copiedOf('hvpg'));
-  assert.deepEqual([...early].sort(), ['free', 'wedge'], 'the free and wedge slides of the run print nothing; the result slide prints the whole record');
+  assert.deepEqual([...early].sort(), ['free', 'wedge', 'wedge-leak'],
+    'the free and wedge slides of a run print nothing, nor the leaking wedge between its low result and the re-wedge: the result slides print the whole record');
   const c = nc.instrumentCaption('fibroscan', 'Liver elastogram', 'map', { named: ', case 1: untreated hepatitis C', zone: ': the reading falls in the zone "suggests cACLD"' });
   assert.match(c, /elastography, case 1: untreated hepatitis C: the shear wave/);
   assert.match(c, /rule of five: the reading falls in the zone "suggests cACLD"\.$/);

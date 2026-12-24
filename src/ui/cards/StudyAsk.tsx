@@ -19,7 +19,7 @@ export function StudyAsk({ study }: { study: Study }) {
   if (!d) {
     return (
       <p className="pz-study-ask" aria-label={label}>
-        {study.who} <span className="pz-study-counted">Counted: {lcFirst(study.counted)}</span>
+        {/[.?!]$/.test(study.who) ? study.who : `${study.who}.`} <span className="pz-study-counted">Counted: {lcFirst(study.counted)}</span>
       </p>
     );
   }

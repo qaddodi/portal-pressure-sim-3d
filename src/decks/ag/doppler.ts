@@ -270,7 +270,7 @@ const DOPPLER_DATA: CopiedDeck = {
     "mode": "color"
    },
    "vignette": "A 63-year-old man with HCV cirrhosis has had two admissions for hepatic encephalopathy this year. He comes fasting for Doppler ultrasound before TIPS is considered.",
-   "caseQ": "What direction will his portal flow be?",
+   "caseQ": "Which way will his portal vein flow?",
    "kicker": "Portal inflow",
    "site": "sin",
    "title": "Doppler before a TIPS is considered",
@@ -465,7 +465,7 @@ const DOPPLER_DATA: CopiedDeck = {
     "ppg"
    ],
    "vignette": "A 60-year-old man had a covered TIPS for refractory ascites 6 months ago. Over the last month his ascites has recurred.",
-   "caseQ": "What direction will his left portal vein flow be?",
+   "caseQ": "Which way will his left portal vein flow?",
    "kicker": "After TIPS",
    "site": "sin",
    "title": "Ascites back six months after TIPS",
