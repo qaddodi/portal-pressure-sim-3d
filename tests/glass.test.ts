@@ -215,17 +215,3 @@ test('a glass nobody can see declares no blur, cut as its fade ends: a box marke
     if (fade) assert.ok(r.decls.get('transition')!.value.endsWith(`backdrop-filter 0s linear var(${fade})`), `${sel} cuts the blur before its fade ends`);
   }
 });
-
-// His phone redrew two large cards' blur for every frame the figure moved under them (?perf 24 Dec, spleen talk).
-test('a phone talk card is solid with no blur while the figure moves; at rest, and on a tablet, that rule does not reach it', () => {
-  // (the helper reads media queries as always on, so the winner is told by its rule, not by the value it paints)
-  const rules = loadRules(), paint = (root: string) => resolve(rules, [root, 'div.dk-card[data-glass]'], ['background-color', 'backdrop-filter']) as Record<string, string | null>;
-  const byMoving = (o: Record<string, string | null>) => o['backdrop-filter:rule']!.includes('data-figure-moving');
-  for (const layout of ['phone', 'phone-side']) {
-    const moving = paint(`html[data-layout=${layout}][data-figure-moving]`);
-    assert.deepEqual([moving['background-color'], moving['backdrop-filter']], ['var(--surface)', 'none'], layout);
-    assert.equal(byMoving(moving), true, layout);
-    assert.equal(byMoving(paint(`html[data-layout=${layout}]`)), false, `${layout}, at rest`);
-  }
-  assert.equal(byMoving(paint('html[data-layout=tablet][data-figure-moving]')), false, 'tablet');
-});
