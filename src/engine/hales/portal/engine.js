@@ -485,8 +485,11 @@ const ASC_NEAR_CAP = 0.75;
 // The linear increase above that scale and transfer to saline are hypotheses.
 const SALINE_RATE = 0.072 / (0.75 * 60), SALINE_SCALE = 397;
 const salineRate = (expansion) => SALINE_RATE * Math.max(1, expansion / SALINE_SCALE);
-// (Refit with the lymph layer, 6 Dec 2026: bulk 0.6 to 0.3 and kIap 0.16 to 0.24, fitted with the lymph constants under Shear 1970's ceiling; spikes/ascites.)
-export const PERIT = { bulk: 0.3, bulkL: 1 / 2000, kIap: 0.24, ceil: 930 / 1440 };
+// (Refit 24 Dec 2026, his ruling "Yes, at the belly": the 6 Dec values (0.3, 1/2000, 0.24) ran at Shear's maximum from 2.5 L up and emptied a belly in two weeks after a TIPS.
+// Fitted with LYMPH.base and adaptFrac to the presets' bellies and Quiroga 1995's month: validation/parameters.json PERIT.bulk.)
+// turn (per day): the share of the belly's fluid exchanged a day, for its protein only (albumin.js): Akay 2008 (PMID 18940718) found 4.5 +/- 4.5 mL/min of dextran
+// reabsorbed, in proportion to the volume; at a tense 9 L that is 0.72 of the belly a day, several times the net take-back above.
+export const PERIT = { bulk: 0.11, bulkL: 5.75e-5, kIap: 0.0075, ceil: 930 / 1440, turn: 0.72 };
 // Protein in lymph and ascites (Kedem–Katchalsky sieving per bed, then a peritoneal mass balance).
 // From the literature: the sinusoidal reflection coefficient for albumin, low in a fenestrated liver (lymph
 // about 85 % of plasma) and about 0.55 once cirrhosis capillarizes it (lymph about 52 %, PMID 1214504);
@@ -2840,19 +2843,23 @@ export class Engine {
     let urineRateSum = 0, diureticRateSum = 0;
     for (let j = 0; j < nSub; j++) {
       const sj = j === 0 ? st : this.starling(), dd = days / nSub;
-      this.ascitesProtein(sj, 1440 * dd);
       const a0 = s.ascites, iap0 = this.iap ?? 5, ia0 = iapFromAscites(a0), dt = 1440 * dd;
       const netAt = (a) => { s.ascites = a; this.iap = iap0 + iapFromAscites(a) - ia0; return this.starling().net; };
       // (Also taken implicitly when the net changes by a tenth of the step's own change on the way, as in the fast first litre of a refill, where the
       // net at the start would otherwise fill the belly for the whole day.)
       const a1 = clamp(a0 + sj.net * dt, 0, 18000);
       const n1 = a1 !== a0 ? netAt(a1) : sj.net;
+      // (The protein is booked with the flows the volume moves by: an implicit step booked the start's overflow for the whole step, more than the belly took in,
+      // and a belly held at its balance grew richer each day, SOS on diuretics to a SAAG of 0.69 once the take-back was small; test/saag-posthepatic.mjs.)
+      let aNew = a1, sP = sj;
       if (a1 !== a0 && (n1 * sj.net < 0 || Math.abs(n1 - sj.net) * dt > 0.1 * Math.abs(a1 - a0))) {
         let lo = Math.min(a0, a1), hi = Math.max(a0, a1);
         for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (m - a0 - netAt(m) * dt < 0) lo = m; else hi = m; }
-        s.ascites = (lo + hi) / 2;
-      } else s.ascites = a1;
-      this.iap = iap0;
+        aNew = (lo + hi) / 2; s.ascites = aNew; this.iap = iap0 + iapFromAscites(aNew) - ia0; sP = this.starling();
+      }
+      s.ascites = a0; this.iap = iap0;
+      this.ascitesProtein(sP, dt);
+      s.ascites = aNew;
       // Sodium handling continues in full. Only passive plasma/interstitial
       // equilibration yields to the fraction already handled by colloidStep.
       const covered = clamp(acuteS / 86400 - j * dd, 0, dd);

@@ -268,7 +268,7 @@ const ASCITES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Where does the leak beyond lymphatic capacity go?",
    "line": "At two months, lymph production (hepatic and intestinal together) exceeds lymphatic capacity. The lymphatics along the portal tracts carry many times "
-     + "their usual flow and still fall behind, so the leak weeps from the liver surface into the peritoneum. Peritoneal reabsorption returns most of it, so "
+     + "their usual flow and still fall behind, so the leak weeps from the liver surface into the peritoneum. Peritoneal reabsorption returns part of it, so "
      + "the ascites grows more slowly than the leak does.",
    "notes": "In the model the liver makes about eight times the lymph of a healthy liver, more than on the first lymph slide, and the lymphatics carry about ten "
      + "times the healthy flow at their full capacity; the thoracic duct in cirrhosis can carry 8 to 20 L/day, against about 1 L/day normally. Compare the "
