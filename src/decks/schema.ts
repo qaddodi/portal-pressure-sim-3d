@@ -8,8 +8,8 @@ export type ShotName = (typeof SHOTS)[number];
 /** The catheter state a slide asks for (the scene's catheter.ts plays it). */
 export const CATHS = ['route', 'free', 'wedge', 'result', 'blocked'] as const;
 export type CathState = (typeof CATHS)[number];
-/** The hepatic vein-to-vein communication on a catheter slide: contrast escaping through it from the wedge ('leak'), or the balloon advanced past it and re-wedged ('beyond'). */
-export const COMMS = ['leak', 'beyond'] as const;
+/** The hepatic vein-to-vein communication on a catheter slide: there but not yet shown ('unseen'), contrast escaping through it ('leak'), or the balloon re-wedged past it ('beyond'). */
+export const COMMS = ['unseen', 'leak', 'beyond'] as const;
 export type Comm = (typeof COMMS)[number];
 
 /** The readings a line or a ladder may name. Each is one engine value (mmHg). */

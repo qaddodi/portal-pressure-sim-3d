@@ -26,6 +26,7 @@ import { paramsNow } from '../frame.ts';
 import { useDopplerProbe } from './probe-state.ts';
 import { bankFor, BINS, type BankSpec, type ShapeBank } from './shape-bank.ts';
 import { useSliderAt } from '../../talk/variant-words.ts';
+import { deepestOf, withReplayLow, type Template } from './replay-low.ts';
 import { hepaticWords } from './constriction.ts';
 import { pinnedAt, useSlidePin } from '../slide/pin.ts';
 import { dopplerVel } from '../../../scene/lenses/vel-normal.js';
@@ -54,7 +55,6 @@ const ENTRY_SETTLE_S = 1.5, CHANGE_SETTLE_S = 0.5, BUSY_SETTLE_S = 0.3;
 type PinAt = { Q?: ArrayLike<number>; D?: ArrayLike<number>; P?: ArrayLike<number> } | null;
 const sigOf = (at: PinAt): number[] => (at ? [...Array.from(at.Q ?? []), ...Array.from(at.D ?? []), ...Array.from(at.P ?? [])] : []);
 const sameSig = (a: number[], b: number[]): boolean => a.length === b.length && a.every((x, i) => Math.abs(x - b[i]!) <= 1e-3 * (1 + Math.abs(x)));
-interface Template { t0: number; L: number; pts: number[][]; mean: number; pm: number; hasPair: boolean; mk: number[]; live: number }
 
 /** The labelled step of the velocity scale: every 1, 2, 5, 10, 20, 50... cm/s, the first that gives at most five a side with the labels at least 18 px apart (pxPerV: px for each cm/s). */
 export function tickStep(scale: number, pxPerV: number): number {
@@ -348,7 +348,7 @@ export class DopplerModel {
     const mean = pts.reduce((a, q) => a + q[1]!, 0) / pts.length;
     // (and the paired vessel's record beside it, a slide's pair: replayed unscaled, its swings eased out with the main one's)
     const pm = pts.reduce((a, q) => a + (q[2] || 0), 0) / pts.length;
-    return { t0: pts[0]![0]!, L, pts, mean, pm, hasPair: pts.every((q) => Number.isFinite(q[2])), mk: mk.length >= 2 && mk[mk.length - 1]! < L + 0.05 ? mk : [], live };
+    return { t0: pts[0]![0]!, L, pts, mean, low: deepestOf(pts), pm, hasPair: pts.every((q) => Number.isFinite(q[2])), mk: mk.length >= 2 && mk[mk.length - 1]! < L + 0.05 ? mk : [], live };
   }
   /** A slide's patient changes SHAPE, not only level (a what-if slider: tricuspid regurgitation turns the hepatic vein's S wave round while its mean hardly moves; a button; the model arriving).
    *  The replay only rescales its template to the slide's mean, so its shape is that of the moment the replay began. So the live record, which the model keeps laying whatever the card
@@ -555,7 +555,7 @@ export class DopplerModel {
     const rd = this.rd, f = this.frame;
     const kind = this.probe ? rd.meta().kind as string : 'portal';
     const base = { kind, tiles: this.tilesFor(null), gauge: null, aria: '' };
-    const r = this.probe ? rd.reading() : null;
+    const r = this.probe ? withReplayLow(rd.reading(), this.synth, this.mixOn ? null : this.tpl) : null;
     if (!r || (this.pinned && !this.synth)) {   // (a slide with its own velocity reads it only once the replay stands on it: never the live patient's)
       return { ...base, acquiring: true, text: f?.clock === 'disease' ? 'Not available during time lapse' : 'Acquiring…', dir: f?.clock === 'disease' ? 'Not available during time lapse' : 'Acquiring…', sev: '', vel: '—', none: false, pattern: '', note: '' };
     }
