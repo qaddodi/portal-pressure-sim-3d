@@ -152,7 +152,7 @@ export const GASTRIC_VARICES: Readonly<Record<string, LearnerFields>> = {
       + 'the shunt occluded by BRTO. The ring is the patient with the 9 mm fundal varix, with the shunt open. The other two rings show the effect of closing the '
       + 'shunt at the same HVPG. '
       + '¶ After BRTO the fundal varix falls under {fact:varix.none}, too small to count as a varix, at every HVPG. In the figure the esophageal varix then ranges '
-      + 'from none (under {fact:varix.none}) to 9.2 mm. AASLD 2024 notes that BRTO can bring more ascites and bleeding from esophageal varices, and this is the '
+      + 'from none (under {fact:varix.none}) to 9.1 mm. AASLD 2024 notes that BRTO can bring more ascites and bleeding from esophageal varices, and this is the '
       + 'reason for the surveillance endoscopy. Real patients vary far more than this single liver does. Source: Baveno VIII 5.41; AASLD 2024.',
   },
   summary: {

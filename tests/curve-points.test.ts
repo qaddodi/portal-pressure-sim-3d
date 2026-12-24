@@ -41,6 +41,12 @@ function cross(xs: number[], ys: number[], y: number): number | null {
   for (let i = 1; i < xs.length; i++) if ((ys[i - 1]! - y) * (ys[i]! - y) <= 0 && ys[i] !== ys[i - 1]) return xs[i - 1]! + ((xs[i]! - xs[i - 1]!) * (y - ys[i - 1]!)) / (ys[i]! - ys[i - 1]!);
   return null;
 }
+/** Where a line stops being flat: the last x of its unbroken run within 5% of where it starts, a start that is itself within 5% of `near`
+ *  (a later point that comes back into the band is not the flat part; engine ee31496 raised the Doppler talk's velocity 0.2 cm/s and a band round the typed 26 reached 13.5). */
+function flatEnd(xs: number[], ys: number[], near: number): number | null {
+  const y0 = ys[0]!, out = ys.findIndex((y) => Math.abs(y - y0) > 0.05 * y0);
+  return Math.abs(y0 - near) > 0.05 * near ? null : xs[(out < 0 ? xs.length : out) - 1]!;
+}
 /** Whether the typed number says the chart's value: rounded to the typed precision, or within 10% when the words say "about". */
 function says(typed: string, value: number, about: boolean): boolean {
   const n = Number(typed), dp = typed.split('.')[1]?.length ?? 0;
@@ -63,7 +69,7 @@ export function chartValue(entry: string, spec: Spec): { value: number } | { ski
   }
   const v = spec.kind === 'end' ? ys.at(-1)! : spec.kind === 'floor' ? Math.min(...ys) : spec.kind === 'at' ? at(c.xs, ys, x as number)
     : spec.kind === 'cross' ? cross(c.xs, ys, spec.y!) : spec.kind === 'flat' ? (ys.filter((_, i) => c.xs[i]! <= spec.upto!).reduce((a, b) => a + b, 0) / ys.filter((_, i) => c.xs[i]! <= spec.upto!).length)
-      : spec.kind === 'flat-x' ? Math.max(...c.xs.filter((_, i) => Math.abs(ys[i]! - spec.near!) <= 0.05 * spec.near!)) : null;
+      : spec.kind === 'flat-x' ? flatEnd(c.xs, ys, spec.near!) : null;
   return v == null || !Number.isFinite(v) ? { error: `the chart never gives a value for ${spec.kind}` } : { value: v };
 }
 
@@ -85,6 +91,7 @@ test('every number read off a chart says how it is read, and says what the chart
 test('the reading rules work out a crossing, a point and an end', () => {
   assert.equal(cross([0, 10], [20, 10], 15), 5);
   assert.equal(at([0, 10], [0, 10], 2.5), 2.5);
+  assert.equal(flatEnd([4, 10, 11, 13.5, 15], [26.4, 26.4, 24.5, 24.7, 22], 26), 10, 'a bump back into the band is not the flat part');
   assert.ok(says('15.5', 15.52, false) && !says('15.5', 19.1, true) && says('20', 21.2, true) && !says('8.5', 9.29, false));
 });
 
