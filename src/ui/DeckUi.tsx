@@ -4,6 +4,7 @@ import './styles/index.css';   // the app's base stylesheets (src/ui/styles); th
 import './deck-ui.css';
 import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
+import type { Deck } from '../decks/schema.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
 import { stopOfSlide, slideIdAt } from './deck/slide-at.ts';
 import { layoutClassOf } from './layout/card-rules.ts';
@@ -27,6 +28,13 @@ import { HV_VALID_KEY } from './cuts.ts';
 import { landOn } from './deck/deck-of.ts';
 import { observeThenFit } from './layout/fit-later.ts';
 
+/** A talk's stops, on the slide it was asked to open on. */
+function lay(deck: Deck): void {
+  const stops = stopsOf(deck), { startSlide, startAt, setStops } = useUi.getState();
+  // (a slide named by id opens where it is now, whatever its number; else the number, and a link's slide past the end opens the last one)
+  setStops(stops, stopOfSlide(stops, startSlide) ?? landOn(deck.id, startAt, stops.length));
+}
+
 /** The talk's UI: cards, the wallet, the presenter bar. One overlay above the stage; it measures itself, so it needs only a positioned, full-size parent. */
 export function DeckUi() {
   useState(() => { mark('deck-ui:render'); return 0; });   // (the first render of the talk's UI, so a main-thread block at a talk's opening says where it ended: clock/blocks.ts)
@@ -45,12 +53,10 @@ export function DeckUi() {
   // the talk: its stops (slide 0 is the title); `useUi` is the one place the scene and the cards read where the talk is (state/deck.ts)
   useEffect(() => {
     if (!deck) return;
-    const stops = stopsOf(deck);
-    // (a slide named by id opens where it is now, whatever its number; else the number, and a link's slide past the end opens the last one)
-    const named = stopOfSlide(stops, useUi.getState().startSlide);
-    const at = named ?? landOn(deck.id, useUi.getState().startAt, stops.length);
-    useUi.getState().setStops(stops, at);
-    const note = () => { const s = useUi.getState(); noteResume(deck.id, s.pos.stop, s.stops.length, slideIdAt(s.stops, s.pos.stop)); };
+    const ui = useUi.getState();
+    // (an aside comes with its stops in, and is no place to resume at; the way back brings the talk's own again)
+    if (ui.placed !== ui.nonce) lay(deck);
+    const note = () => { const s = useUi.getState(); if (!s.aside) noteResume(deck.id, s.pos.stop, s.stops.length, slideIdAt(s.stops, s.pos.stop)); };
     return useUi.subscribe((s, prev) => { if (s.pos.stop !== prev.pos.stop) note(); });
   }, [deck, nonce]);
 

@@ -146,7 +146,10 @@ test('on the first frame nothing pops in: every label starts invisible and fades
 });
 
 test('a slide that names parts of the figure dims the others to 65 %; with nothing named nothing is dim', () => {
-  const free = harness('mac', 13);      // heart (stop 13 since the Garcia-Tsao slide, 11 Dec; 12 before): names RA, IVC, hepatic vein (no catheter: the catheter hides the names)
+  // (the first slide on the body that names parts with no catheter, which hides the names)
+  const at = stops.findIndex((x, i) => x.kind === 'slide' && labelsAt(stops, { stop: i, beat: 0 }).named.size > 0 && !labelsAt(stops, { stop: i, beat: 0 }).cath);
+  assert.ok(at > 0, 'a slide names parts of the figure');
+  const free = harness('mac', at);
   free.settle();
   const dimmed = free.ctl.out.filter((d) => d.kind === 'station' && Math.abs(d.alpha - 0.65) < 1e-9).map((d) => d.id);
   const bright = free.ctl.out.filter((d) => d.kind === 'station' && d.alpha === 1).map((d) => d.id);

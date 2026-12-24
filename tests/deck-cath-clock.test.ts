@@ -267,15 +267,35 @@ test('the re-wedge slides: three slides of the HVPG talk on a wedged catheter, n
   const { toDeck } = await import('../src/decks/hp/deck.ts');
   const { validateDeck } = await import('../src/decks/schema.ts');
   const { DECK } = await import('../src/decks/hp/data/hvpg.ts');
-  const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-valid');
+  const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-low');
   assert.ok(at >= 0 && ids.includes('wedge-rewedge'));
   assert.deepEqual(validateDeck(deck), []);
   const by = (id: string) => deck.slides[ids.indexOf(id)]!;
-  assert.deepEqual(['wedge-valid', 'wedge-leak', 'wedge-rewedge'].map((id) => [by(id).cath, by(id).comm]),
-    [['result', undefined], ['wedge', 'leak'], ['wedge', 'beyond']]);
-  for (const id of ['wedge-valid', 'wedge-leak', 'wedge-rewedge']) {
+  assert.deepEqual(['wedge-low', 'wedge-leak', 'wedge-rewedge'].map((id) => [by(id).cath, by(id).comm]),
+    [['result', 'unseen'], ['wedge', 'leak'], ['result', 'beyond']]);
+  for (const id of ['wedge-low', 'wedge-leak', 'wedge-rewedge']) {
     const text = `${by(id).line ?? ''} ${(by(id).ask ?? []).join(' ')}`;
-    assert.equal(/(?<![{:\w])\d/.test(text.replace(/\{[^}]*\}/g, '')), false, `${id}: a pressure or a count typed in the words`);
+    assert.equal(/(?<![{:\w])\d/.test(text.replace(/\{[^}]*\}/g, '').replace(/≥10 mmHg/g, '')), false, `${id}: a pressure or a count typed in the words`);
   }
   assert.ok(!/\{(hvpg|whvp|fhvp)[:}]/.test(by('wedge-leak').line ?? ''), 'the leaking wedge names no HVPG token: none is reported');
+  // (his ruling, 23 Dec 2026: the collateral is taught on a patient whose HVPG is truly high, where it makes the reading low, never on one whose HVPG is low anyway)
+  const { chainOf, sequencer } = await import('../src/decks/hp/numbers.ts');
+  const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+  const { valueText } = await import('../src/ui/text/tokens.ts');
+  const { levelsOf } = await import('../src/ui/talk/hvpg-plan.ts');
+  const last = ids.indexOf('wedge-rewedge'), seq = sequencer(1), core = createCore((m: never) => seq.message(m));
+  core.handle({ type: 'run', running: false } as never);
+  await core.handle({ type: 'sequence', steps: chainOf(DECK.slides.slice(at, last + 1)), reqId: 1 } as never);
+  core.dispose();
+  const fps = [1, 2, 3].map((i) => seq.results[i]!.fp as Record<string, number | boolean>), [low, leak, true_] = fps as [typeof fps[0], typeof fps[0], typeof fps[0]];
+  assert.deepEqual(fps.map((f) => f.wedgeValid), [false, false, true], 'the wedge is sound only past the collateral');
+  assert.ok((true_.hvpg as number) > 12 && (low.asc as number) > 1000, `a decompensated patient with a high HVPG (${true_.hvpg}, ascites ${low.asc} mL)`);
+  assert.ok(Math.abs((low.fhvp as number) - (true_.fhvp as number)) < 0.01, 'the free pressure does not move');
+  const read = levelsOf(low, true)!;
+  assert.ok(read.hvpg < 10 && read.whvp < (true_.whvp as number) - 5, `through the collateral the HVPG reads under 10 mmHg (${read.hvpg.toFixed(1)})`);
+  // the card's words, the tracing and the figure's tag read one number; the re-wedge gives the engine's own
+  assert.equal(valueText('hvpgLeak', low as never), `${read.hvpg.toFixed(1)} mmHg`);
+  assert.equal(valueText('whvpLeak', leak as never), `${read.whvp.toFixed(1)} mmHg`);
+  assert.equal(valueText('hvpg', low as never, false, 'prose'), 'not measurable', 'the engine still refuses the true HVPG while the wedge leaks');
+  assert.deepEqual(levelsOf(true_), { fhvp: true_.fhvp, whvp: true_.whvp, hvpg: levelsOf(true_)!.hvpg });
 });

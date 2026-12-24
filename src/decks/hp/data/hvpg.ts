@@ -17,7 +17,7 @@ const DECK_DATA: CopiedDeck = {
  ],
  "sections": [
   ["Recording the pressures", ["Measuring portal pressure", "where"]],
-  ["When the HVPG misses", ["presin", "wedge-valid", "wedge-leak", "wedge-rewedge"]],
+  ["When the HVPG misses", ["wedge-low", "wedge-leak", "wedge-rewedge", "presin"]],
   ["Measuring the PPG", ["eus", "eus-ladder", "how-ppg"]],
   ["Putting them together", ["plane", "summary"]],
  ],
@@ -224,6 +224,8 @@ const DECK_DATA: CopiedDeck = {
     "The PPG only. The HVPG spans the sinusoids and the EUS-PPG starts at the intrahepatic left portal vein, so both lie downstream of it."
    ]
   },
+  // (a falsely low HVPG in cirrhosis, before the truly low one of schistosomiasis: hvpg-wedge.ts)
+  ...WEDGE_SLIDES,
   {
    "id": "presin",
    "lens": "drop",
@@ -250,14 +252,12 @@ const DECK_DATA: CopiedDeck = {
    "title": "Varices with a normal HVPG",
    "vignette": "A 34-year-old woman who grew up by the Nile has had variceal bleeding. Her liver tests are normal, she has splenomegaly, and her HVPG was normal.",
    "line": "In schistosomiasis the resistance is in the portal tracts, upstream of the sinusoids. The HVPG is {hvpg:0} and the portal pressure {pv}.",
-   "notes": "The WHVP reflects only the pressure downstream of the resistance, which in schistosomiasis lies in the portal venules. In presinusoidal disease (schistosomiasis, porto-sinusoidal vascular disorder, early primary biliary cholangitis) the sinusoids are near normal, so the WHVP and the HVPG are normal or only mildly elevated and underestimate the portal pressure. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause.",
+   "notes": "The WHVP reflects only the pressure downstream of the resistance, which in schistosomiasis lies in the portal venules. In presinusoidal disease (schistosomiasis, porto-sinusoidal vascular disorder, early primary biliary cholangitis) the sinusoids are near normal, so the WHVP and the HVPG are normal or only mildly elevated and underestimate the portal pressure. A normal HVPG in a patient with varices or splenomegaly points to a presinusoidal or prehepatic cause. Unlike the falsely low reading of a leaking wedge, this one is valid: the balloon isolates the segment, contrast stays in the vein, and the wedge reads a sinusoidal pressure that is truly near normal (Seijo 2012, PMID 22721839).",
    "ask": [
     "A 30-year-old man from Egypt has varices and a normal HVPG. What is the likely cause?",
     "Schistosomiasis: presinusoidal resistance that the WHVP does not reflect."
    ]
   },
-  // (is the low HVPG real: a valid wedge, one that leaks through a communication, and the re-wedge: hvpg-wedge.ts)
-  ...WEDGE_SLIDES,
   {
    "id": "eus",
    "preset": "schisto",

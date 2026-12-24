@@ -25,7 +25,7 @@ import { cardFields, railName } from './card-fields.ts';
 import { richOf } from '../text/rich.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { copiedOf, copiedSlideOf } from '../../decks/hp/copied-of.ts';
-import { deltaFpAt } from './tile-model.ts';
+import { deltaFpAt } from './counts-from.ts';
 import { tileShown } from '../deck/kit/table-marks.js';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { mergeStates } from '../charts/baked/view.ts';

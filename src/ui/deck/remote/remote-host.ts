@@ -1,7 +1,7 @@
 // The Mac's side of the iPhone remote (docs/approved/lecture-remote.md). Made once, at the first talk on a Mac. It waits under the code in the join card, takes one phone that
 // holds the code, tells it where the talk stands, sends it a picture of the screen when the screen changes, and does what the phone asks by the talk's own paths.
 import { clock } from '../../../clock/frame.ts';
-import { useUi } from '../../ui-store.ts';
+import { atEnd, useUi } from '../../ui-store.ts';
 import { advance } from '../../cards/advance.ts';
 import { tapCardAt } from '../../cards/card-zoom.ts';
 import { sceneApi } from '../../../scene/api.ts';
@@ -13,11 +13,14 @@ import { drawScreen } from '../../capture/capture.ts';
 import { pictureEncoder, pageEncode } from '../../capture/picture-encoder.ts';
 import { readBox } from '../../layout-snap.ts';
 import { watchTalk, type Talk } from '../talk-feed.ts';
+import { slideLanded } from '../landing.ts';
+import { stopTalk } from '../../shell/talk.ts';
 import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
 import { listTitles } from '../presenter-views.ts';
-import { newCode, codeOf, remoteUrl, seal, helloFrom, createSeat, phoneMsg, pieces, PROTOCOL, type Code, type Act, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+import { newCode, codeOf, remoteUrl, seal, helloFrom, createSeat, phoneMsg, pieces, PROTOCOL, type Code, type Act, type Knob, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
+import { readKnobs, shapeOf, type Read } from './remote-knobs.ts';
 import { createReadout } from './remote-read.ts';
 import { createLivePicture, createPace, type LivePicture } from './remote-live.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
@@ -26,6 +29,8 @@ import { remoteAddress, remoteHeard, remoteLinked } from './remote-store.ts';
 const PICTURE_W = 1200, QUALITY = 0.78;
 /** A phone unheard this long gets the bar back on the Mac; a held point unheard this long is let go. */
 export const QUIET_MS = 8000, HELD_MS = 2000;
+/** A button held down on a phone unheard this long is let go (it is heard every 2 s). */
+const STRAIN_MS = 4000;
 /** How often the screen is looked at, how still it must be for a picture, how long it moves with no picture at all before one is made mid-motion, and the second look after a change. */
 const LOOK_MS = 200, STILL_MS = 300, MOVING_MS = 5000, AGAIN_MS = 3000;
 
@@ -52,6 +57,9 @@ export function hostRemote(): void {
   const ink = createInk(sheet, () => ({ width: window.innerWidth, height: window.innerHeight }));
   const readout = createReadout(), pace = createPace();
   let livePicture: LivePicture | null = null, offLive: (() => void) | null = null, filming = false;
+  /** the slide's controls as the phone last heard them, and which set of them it is */
+  let knobs: Knob[] = [], shape = '', set = 0, straining: Read | null = null;
+  let found: { n: number; picks: (() => Promise<string | null>)[] } | null = null, sought = 0;
   let changed = 0, shot = 0, moved = 0, again = false, busy = false, picture = 0, listed = '';
 
   const send = (m: MacMsg): void => { if (open) line?.send(m); };
@@ -77,19 +85,23 @@ export function hostRemote(): void {
 
   function state(t: Talk): TalkState {
     const say = (i: number, words: string) => t.say(i)(words);
-    const cur = t.views[t.stop]!, next = t.views[t.stop + 1];
+    const cur = t.views[t.stop]!, next = t.aside?.made ? undefined : t.views[t.stop + 1], end = atEnd(useUi.getState());
     return {
-      n: t.views.length, i: t.stop, beat: t.beat, beats: t.beats, minutes: t.deck.minutes ?? 0, ms: Math.max(0, clock.now() - talk0),
+      n: t.aside?.n ?? t.views.length, i: t.aside?.stop ?? t.stop, beat: t.beat, beats: t.beats, minutes: t.deck.minutes ?? 0, ms: Math.max(0, clock.now() - talk0),
       title: say(t.stop, cur.title), say: (cur.say ?? '').trim(), ask: cur.ask && cur.askLabel === NOTE_WORDS.ask ? say(t.stop, cur.ask[0]) : '',
       next: next ? say(t.stop + 1, next.title) : null, black: useUi.getState().black, act: (acted = actNow()),
+      end: !t.aside && end, knobs, c: set,
+      aside: t.aside ? { title: t.aside.title, on: !t.aside.made && !end, rows: [...(t.aside.made ?? [])] } : null,
     };
   }
   function tell(): void {
     if (!talk) { send({ t: 'end' }); return; }
     const t = talk;
-    if (listed !== t.deck.id) {
+    // (an aside is not a slide of the talk in the list: the list goes when the talk is back on its own)
+    if (!t.aside && listed !== t.deck.id) {
       listed = t.deck.id;
-      send({ t: 'list', name: t.say(0)(t.deck.title), items: listTitles(t.views.map((v, i) => ({ title: t.say(i)(v.title) }))).map((title, i) => ({ title, kicker: t.say(i)(t.views[i]!.kicker) })) });
+      send({ t: 'list', name: t.say(0)(t.deck.title), items: listTitles(t.views.map((v, i) => ({ title: t.say(i)(v.title) })))
+        .map((title, i) => ({ title, kicker: t.say(i)(t.views[i]!.kicker) })) });
     }
     send({ t: 'talk', s: state(t) });
     changed = clock.now(); again = true;
@@ -107,7 +119,7 @@ export function hostRemote(): void {
     const id = ++picture, stood = at;
     filming = true;
     pace.sent(id, now);
-    void livePicture.take(at).then((jpg) => { if (!jpg) pace.seen(id); else for (const m of pieces(id, text(jpg), stood === at && talk ? talk.stop : undefined, 'live')) send(m); })
+    void livePicture.take(at).then((jpg) => { if (!jpg) pace.seen(id); else for (const m of pieces(id, text(jpg), stood === at && talk && !talk.aside ? talk.stop : undefined, 'live')) send(m); })
       .catch((e: unknown) => { console.warn('[remote] the moving picture could not be made', e); }).finally(() => { filming = false; });
   }
 
@@ -120,15 +132,46 @@ export function hostRemote(): void {
       if (!d) return;
       const jpg = (await pictureEncoder.encode(d.canvas, 'image/jpeg', QUALITY).bytes) ?? (await pageEncode(d.canvas, 'image/jpeg', QUALITY));
       if (!jpg) return;
-      for (const m of pieces(++picture, text(jpg), stood === at && talk ? talk.stop : undefined)) send(m);
+      for (const m of pieces(++picture, text(jpg), stood === at && talk && !talk.aside ? talk.stop : undefined)) send(m);
     } catch (e) { console.warn('[remote] the picture could not be made', e); } finally { busy = false; }
   }
+  /** The slide's own controls, once its cards stand: the phone is told when one has changed. */
+  function readControls(): void {
+    if (!slideLanded()) return;
+    const now = talk?.aside?.made ? [] : readKnobs().map((r) => r.knob);
+    if (JSON.stringify(now) === JSON.stringify(knobs)) return;
+    if (shapeOf(now) !== shape) { shape = shapeOf(now); set++; }
+    knobs = now; tell();
+  }
+  /** A control pressed in the hand: the one the phone was shown, on the slide it was shown for. */
+  function work(c: number, g: number, does: (r: Read) => void): void {
+    if (c !== set || useUi.getState().black) return;
+    const all = readKnobs(), r = all[g];
+    if (r && shapeOf(all.map((x) => x.knob)) === shape) does(r);
+  }
+  function unstrain(): void { straining?.hold(false); straining = null; }
+
+  /** What the phone looks for; only the newest question is answered. */
+  function seek(q: string, n: number): void {
+    sought = n;
+    void import('./remote-find.ts').then((f) => { if (n !== sought) return; const { rows, picks } = f.finds(q); found = { n, picks }; send({ t: 'found', n, rows }); })
+      .catch((e: unknown) => { console.warn('[remote] the search could not be read', e); send({ t: 'found', n, rows: [] }); });
+  }
+  function pick(n: number, id: number): void {
+    const go = found?.n === n ? found.picks[id] : undefined;
+    // (a row of an answer already replaced: he taps again)
+    if (!go) { send({ t: 'picked', why: 'Try that again.' }); return; }
+    void go().then((why) => send({ t: 'picked', why: why ?? '' }));
+  }
+
   /** A picture when the screen has come to rest after a change, now and then while it keeps moving, never while a finger points. */
   function look(): void {
     const now = clock.now();
     if (pointed && now - pointed > HELD_MS) lift();
     shown();
+    if (straining && now - heard > STRAIN_MS) unstrain();
     if (open && talk && actNow() !== acted) tell();
+    if (open && talk) readControls();
     if (!open || !talk || busy || pointed || document.hidden) return;
     // (a sharp picture costs the big screen a draw and a read back: never during a glide, only in a film that keeps moving and gives the phone no small ones)
     if (clock.moving > 0) { moved ||= now; changed = now; again = true; if (now - Math.max(moved, shot, pace.last) >= MOVING_MS) void snap(); return; }
@@ -190,13 +233,21 @@ export function hostRemote(): void {
     else if (m.t === 'ink') { lift(); if (!ui.black) ink.point(...onWindow(m.x, m.y), m.s); }
     else if (m.t === 'wipe') ink.clear();
     else if (m.t === 'act') { lift(); act(m.a); }
-    else if (m.t === 'next') { lift(); advance('press'); }
+    else if (m.t === 'find') seek(m.q, m.n);
+    else if (m.t === 'pick') { lift(); pick(m.n, m.id); }
+    else if (m.t === 'home') { lift(); ui.endAside(); }
+    else if (m.t === 'press') work(m.c, m.g, (r) => r.press(m.i));
+    else if (m.t === 'set') work(m.c, m.g, (r) => r.set(m.v));
+    else if (m.t === 'hold') { unstrain(); if (m.on) work(m.c, m.g, (r) => { straining = r; r.hold(true); }); }
+    else if (m.t === 'finish') { lift(); stopTalk(); }
+    // (a press sent before the phone knew it was on the last slide never ends the talk: End talk does)
+    else if (m.t === 'next') { lift(); if (ui.aside || !atEnd(ui)) advance('press'); }
     else if (m.t === 'prev') { lift(); ui.move('back'); }
     else if (m.t === 'go') { lift(); ui.go(Math.min(m.i, ui.stops.length - 1)); }
     else if (m.t === 'black') { lift(); ui.setBlack(); }
   }
 
-  function gone(): void { offLive?.(); offLive = livePicture = null; ink.clear(); line = null; open = false; who = ''; listed = ''; lift(); shown(); want(); }
+  function gone(): void { offLive?.(); offLive = livePicture = null; ink.clear(); line = null; open = false; who = ''; listed = ''; unstrain(); lift(); shown(); want(); }
 
   /** A call: nothing is done for it until its hello proves it holds the code. */
   function arrives(l: Line): Heard {
@@ -214,6 +265,8 @@ export function hostRemote(): void {
       livePicture ??= createLivePicture();
       offLive ??= clock.on('tags', film, 1e6, { name: 'remote-live' });
       shown(); pictureEncoder.warm(); tell();
+      // (Search's words, ready for the first question)
+      void import('./remote-find.ts').catch(() => undefined);
     };
     return {
       got: (raw) => {
@@ -239,9 +292,9 @@ export function hostRemote(): void {
     if (t && t.deck.id !== deckId) { deckId = t.deck.id; talk0 = clock.now(); }
     if (!t) { deckId = ''; listed = ''; lift(); }
     // (a figure the phone turned goes back to the slide's own view when the talk moves on)
-    const now = t ? `${t.stop}.${t.beat}` : '';
+    const now = t ? `${useUi.getState().nonce}.${t.stop}.${t.beat}` : '';
     if (turned && now !== at) putBack();
-    if (now !== at) ink.clear();
+    if (now !== at) { ink.clear(); unstrain(); knobs = []; shape = ''; set++; }
     at = now;
     talk = t; want(); tell();
   });

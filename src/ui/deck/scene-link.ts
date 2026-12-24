@@ -60,7 +60,10 @@ export function linkScene(): () => void {
 
   // the catheter: one frame, one time. Runs before the card systems (order -10) so the trace card reads this frame's time, not the last one's.
   const offClock = clock.on('tween', (f) => {
-    const cathMoving = stepCath(cc, f.dt, clock.hitchCap(64)), commMoving = stepComm(cm, Math.min(f.dt, clock.hitchCap(64)));
+    // lint-ok motion-literal: the frame cap these two clocks have always had
+    const cap = clock.hitchCap(64), commMoving = stepComm(cm, Math.min(f.dt, cap));
+    // (the readings wait for the tip's hop past the collateral: nothing is read while the balloon is down)
+    const cathMoving = cm.hop ? cc.clk.t !== cc.clk.goal : stepCath(cc, f.dt, cap);
     const moving = cathMoving || commMoving;
     cathScript.t = cc.clk.t;
     const rd = readTaken(cc.clk.t);

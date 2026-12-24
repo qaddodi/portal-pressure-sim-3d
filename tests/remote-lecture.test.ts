@@ -5,12 +5,13 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL, createSeat,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL, QUERY, createSeat, type Knob,
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
 import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { keepPlace } from '../src/ui/deck/remote/remote-place.ts';
+import { shapeOf } from '../src/ui/deck/remote/remote-knobs.ts';
 import { createPace, LIVE_MS, UNSEEN_MS } from '../src/ui/deck/remote/remote-live.ts';
 import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
 import { withoutAddresses } from '../scripts/library-addresses.mjs';
@@ -54,7 +55,7 @@ test('the Mac takes only the phone\'s known messages, with places inside the win
 });
 
 test('the phone shows only a whole, well-shaped message from the Mac', () => {
-  const s = { n: 18, i: 3, beat: 0, beats: 2, minutes: 20, ms: 5000, title: 't', say: 's', ask: '', next: null, black: false };
+  const s = { n: 18, i: 3, beat: 0, beats: 2, minutes: 20, ms: 5000, title: 't', say: 's', ask: '', next: null, black: false, end: false, knobs: [], c: 0, aside: null };
   assert.deepEqual(macMsg({ t: 'talk', s }), { t: 'talk', s });
   for (const bad of [{ t: 'talk' }, { t: 'talk', s: { ...s, i: 18 } }, { t: 'talk', s: { ...s, say: 4 } }, { t: 'list', name: 'x', items: [{}] }, { t: 'pic', id: 1, i: 2, n: 2, d: '' }]) {
     assert.equal(macMsg(bad), null, JSON.stringify(bad));
@@ -307,4 +308,69 @@ test('a service that drops leaves the line to the phone up: the same place goes 
   assert.equal(ups.at(-1), true);
   assert.equal(made.length, 2);
   place.close();
+});
+
+test('what the phone asks for in words, picks, presses and drags reaches the computer whole; anything misshapen does not', () => {
+  for (const m of [
+    { t: 'find', q: 'tips 8', n: 3 }, { t: 'pick', n: 3, id: 0 }, { t: 'home' }, { t: 'finish' },
+    { t: 'press', c: 2, g: 0, i: 1 }, { t: 'set', c: 2, g: 0, v: -1.5 }, { t: 'hold', c: 2, g: 0, on: true },
+  ]) assert.deepEqual(phoneMsg({ ...m, extra: 1 }), m);
+  for (const bad of [
+    { t: 'find', q: 'x'.repeat(QUERY + 1), n: 1 }, { t: 'find', n: 1 }, { t: 'pick', id: 1 }, { t: 'press', c: 2, g: 0 }, { t: 'press', g: 0, i: 1 }, { t: 'set', c: 1, g: 0, v: NaN },
+  ]) assert.equal(phoneMsg(bad), null, JSON.stringify(bad));
+});
+
+test('the phone takes a slide\'s controls, the readings of an aside and the answers to a search only whole', () => {
+  const knobs: Knob[] = [
+    { k: 'pick', head: 'Beta-blocker response', opts: [{ t: 'None', on: false }, { t: 'Usual', on: true }] },
+    { k: 'slide', head: 'What if: Resistance', min: 1, max: 4, step: 0.1, v: 2, say: '2.0' }, { k: 'hold', head: 'Strain' },
+  ];
+  const s = {
+    n: 18, i: 3, beat: 0, beats: 2, minutes: 20, ms: 5000, title: 't', say: 's', ask: '', next: null, black: false, end: false, knobs, c: 1,
+    aside: { title: 'home', on: false, rows: [{ name: 'PPG, mmHg', was: '12.6', now: '4.8' }] },
+  };
+  assert.deepEqual(macMsg({ t: 'talk', s }), { t: 'talk', s });
+  for (const bad of [{ knobs: [{ k: 'pick', head: 'x' }] }, { knobs: [{ k: 'slide', head: 'x', min: 0, max: 1, step: 1, v: 'a', say: '' }] }, { aside: { title: 'x', on: true, rows: [{}] } }]) {
+    assert.equal(macMsg({ t: 'talk', s: { ...s, ...bad } }), null, JSON.stringify(bad));
+  }
+  const found = { t: 'found', n: 1, rows: [{ id: 0, head: 'In this talk', title: 'After a TIPS', sub: 'Slide 13' }] };
+  assert.deepEqual(macMsg(found), found);
+  assert.equal(macMsg({ t: 'found', n: 1, rows: [{ id: 0 }] }), null);
+  assert.deepEqual(macMsg({ t: 'picked', why: '' }), { t: 'picked', why: '' });
+});
+
+test('a slide\'s controls are the same set while one is moved or another button chosen, and a new set on another slide', () => {
+  const at = (v: number, on: number): Knob[] => [{ k: 'slide', head: 'a', min: 0, max: 9, step: 1, v, say: String(v) }, { k: 'pick', head: 'b', opts: ['x', 'y'].map((t, i) => ({ t, on: i === on })) }];
+  assert.equal(shapeOf(at(1, 0)), shapeOf(at(5, 1)));
+  assert.notEqual(shapeOf(at(1, 0)), shapeOf(at(1, 0).slice(1)));
+});
+
+test('Find on the phone: a treatment, a patient and slides by their numbers, never a row that cannot answer on the figure; choosing one opens it, and one that changes nothing says so', async (t) => {
+  // (a talk on screen holds the screen awake: that is all it asks of a page here)
+  Object.assign(globalThis, { document: { hidden: true, addEventListener() {} } });
+  t.after(() => { Reflect.deleteProperty(globalThis, 'document'); });
+  const { finds, SAME } = await import('../src/ui/deck/remote/remote-find.ts');
+  const { loadSlides } = await import('../src/ui/search/chunks.ts');
+  const { useUi } = await import('../src/ui/ui-store.ts');
+  const { stopsOf, goto } = await import('../src/ui/deck/presenter-machine.ts');
+  const { loadDeck } = await import('../src/ui/deck/deck-of.ts');
+  const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+  const { setParams } = await import('../src/engine/store.ts');
+  const core = createCore((m: { type: string; params?: unknown }) => { if (m.type === 'seqStep') setParams(m.params as Parameters<typeof setParams>[0]); });
+  await core.handle({ type: 'sequence', steps: [{ preset: 'csph' }], reqId: 1 });
+  core.dispose();
+  await loadSlides();
+  const deck = (await loadDeck('carvedilol'))!, stops = stopsOf(deck);
+  useUi.getState().openDeck(deck); useUi.getState().setStops(stops); useUi.setState({ pos: goto(stops, 4) });
+  const tips = finds('tips 8');
+  assert.deepEqual([tips.rows[0]!.head, tips.rows[0]!.title], ['Try it on this patient', 'Place an 8 mm TIPS']);
+  const mine = finds('screening endoscopy').rows.find((r) => r.head === 'In this talk')!;
+  assert.match(mine.sub, /^Slide \d+$/);
+  assert.equal(await finds('screening endoscopy').picks[mine.id]!(), null);
+  assert.equal(`Slide ${useUi.getState().pos.stop + 1}`, mine.sub);
+  assert.equal(useUi.getState().aside!.from.pos.stop, 4);
+  assert.match(finds('ascites').rows.find((r) => r.head === 'Other talks')!.sub, /[a-z]/);
+  for (const q of ['settings', 'dark', 'share', 'restart', 'undo', 'doppler']) assert.ok(finds(q).rows.every((r) => ['Try it on this patient', 'Patients', 'In this talk', 'Other talks'].includes(r.head)), q);
+  assert.match(SAME, /nothing/);
+  useUi.getState().openDeck(null);
 });

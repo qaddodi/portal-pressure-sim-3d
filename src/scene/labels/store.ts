@@ -26,6 +26,8 @@ export interface LabelsState {
   named: ReadonlySet<string>;
   /** Stations the slide asks to have shown (its `labels`), whether or not its words light them: they join the figure's own names and dim nothing. */
   shown: ReadonlySet<string>;
+  /** Stations a slide that compares with an earlier one names only while their reading differs from it (ui/deck/compared.ts). */
+  compared: ReadonlySet<string>;
   /** The colour token ('pv', '--tour-sys', 'accent') each lit station's words take. */
   tones: Readonly<Record<string, string>>;
   cath: CathState | null;
@@ -52,7 +54,7 @@ export interface LabelsState {
 }
 
 export const useLabels = create<LabelsState>((set) => ({
-  named: new Set(), shown: new Set(), tones: {}, cath: null, key: null, keyBox: null, pressed: null, controls: [], organNames: false, organOnly: null,
+  named: new Set(), shown: new Set(), compared: new Set(), tones: {}, cath: null, key: null, keyBox: null, pressed: null, controls: [], organNames: false, organOnly: null,
   quiet: false, panel: false, proc: null, presenting: false,
   set: (p) => set(p),
 }));

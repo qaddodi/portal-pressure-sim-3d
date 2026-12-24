@@ -110,8 +110,8 @@ import { FRAME_FIXES } from '../src/decks/hp/cams.ts';
 import { boxOfNames, PLACED_ORGAN_BOX } from '../src/scene/anatomy/source.ts';
 
 async function copiedSlide(deck: string, slide: string): Promise<{ cam?: unknown } | undefined> {
-  const hp = HP_DECKS.some((d) => d.id === deck), ag = (AG_IDS as readonly string[]).includes(deck), rw = (RW_IDS as readonly string[]).includes(deck);
-  const c = hp ? await loadHpDeck(deck) : ag ? await loadAgDeck(deck as never) : rw ? await loadSource(deck as never) : null;
+  const hp = HP_DECKS.some((d) => d.id === deck), ag = (AG_IDS as readonly string[]).includes(deck);
+  const c = hp ? await loadHpDeck(deck) : ag ? await loadAgDeck(deck as never) : await loadSource(deck as never);
   return (c as unknown as { slides: { id: string; cam?: unknown }[] } | null)?.slides.find((s) => s.id === slide);
 }
 const shotOfSlide = (deck: string, slide: string): Shot => {
@@ -124,7 +124,7 @@ test('F1: each frame fix replaces the camera it says it does (a re-copy that mov
     const [deck, slide] = key.split('/') as [string, string];
     const s = await copiedSlide(deck, slide);
     assert.ok(s, `${key}: the slide exists`);
-    assert.equal(s!.cam, fix.was, `${key}: the copied camera is ${String(fix.was)}`);
+    assert.deepEqual(s!.cam, fix.was, `${key}: the copied camera is ${String(fix.was)}`);
     const shot = shotOfSlide(deck, slide);
     assert.ok(shot.half[0] >= fix.floor && shot.half[1] >= fix.floor, `${key}: never tighter than its floor ${fix.floor}`);
   }

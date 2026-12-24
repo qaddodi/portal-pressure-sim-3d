@@ -2,12 +2,14 @@
 // no backing, a small name, a large bold reading, a halo in the look's own colour, a thin leader to a small ring, uppercase spaced organ names.
 // The numbers are copied from the source by the retired copy script; these tests hold
 // the 3D side to the copied numbers: sizes, line, gaps, halo, ring, per-look ink, and a stylesheet that carries no figure of its own.
+import { loadDecks, slideFigure } from './helpers-slide-labels.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Vector3 } from 'three';
 import { LABEL_NAMES } from '../src/scene/labels/names.ts';
-import { LS, fontPx, fluid, roleOf, lineSize, boxSize, stationRuns, organRun, baselineAt, haloPx, typeVars, lookVars, inkTwin } from '../src/scene/labels/type.ts';
+import { LS, fontPx, fluid, roleOf, lineSize, boxSize, stationRuns, organRun, baselineAt, haloPx, typeVars, lookVars, inkTwin, roomK, gapPx } from '../src/scene/labels/type.ts';
+import { keepReadings, type PlainHold } from '../src/scene/labels/room-size.ts';
 import { LabelController, NO_STATE, type LabelDeps } from '../src/scene/labels/controller.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
 import { LOOKS, LOOK_IDS } from '../src/looks/looks.ts';
@@ -25,6 +27,54 @@ test('type sizes are the label roles: names 12 to 14 px, readings 16 to 22, unit
   assert.equal(fontPx(LS.ORGAN.size, PHONE), 12); assert.equal(fontPx(LS.ORGAN.size, LAPTOP), 12);
   const mid = fontPx(LS.VALUE.size, { w: 600, h: 900 });
   assert.ok(mid > 16 && mid < 22, 'between a phone and a laptop it grows with the short side');
+});
+
+test('on a lecture-room screen every figure word grows by one factor from 900 points tall; a phone, a tablet held upright and a laptop keep theirs (Mohammad, 23 Dec)', () => {
+  const at = (w: number, h: number) => ({ w, h, safe: NO_SAFE }), HALL = at(1920, 1080);
+  for (const vp of [PHONE, at(440, 956), at(956, 440), at(834, 1194), at(1032, 1376), at(1194, 834), LAPTOP]) assert.equal(roomK(vp), 1, `${vp.w}x${vp.h}`);
+  assert.equal(roomK(HALL), LS.ROOM.k);
+  assert.ok(Math.abs(fontPx(LS.NAME.size, HALL) - 20.3) < 1e-9 && fontPx(LS.UNIT.size, HALL) > 17, 'names 20 px, units 17 on a 1080 projector');
+  let was = 1;
+  for (let h = 900; h <= 1440; h += 20) { const k = roomK(at(2560, h)); assert.ok(k >= was && k - was < 0.06, `it grows without a step at ${h}`); was = k; }
+  assert.equal(roomK({ ...HALL, plain: true }), 1);
+  const line = stationRuns('Portal vein', true, false), a = lineSize(line, LAPTOP, measure), b = lineSize(line, HALL, measure);
+  assert.ok(Math.abs(b.w / a.w - LS.ROOM.k) < 1e-9 && Math.abs(b.h / a.h - LS.ROOM.k) < 1e-9, 'the box grows as the words do, gaps too');
+  assert.equal(typeVars(HALL)['--lb-g-val'], `${Math.round(gapPx(LS.NAME_TO_VALUE, HALL) * 100) / 100}px`);
+  assert.ok(parseFloat(typeVars(HALL)['--lb-halo-w']!) > haloPx());
+});
+
+test('a figure whose reading would be lost at the lecture-room size keeps the laptop\'s, whole and for as long as the slide stands', () => {
+  const hold: PlainHold = { key: null }, HALL = { w: 1920, h: 1080 }, tries: boolean[] = [];
+  const run = (key: string, room: number, plain: number, vp = HALL, walled = false) => {
+    const g = keepReadings(vp, key, hold, function* (v) { tries.push(!!(v as { plain?: boolean }).plain); return { readings: (v as { plain?: boolean }).plain ? plain : room, asked: 3, walled }; });
+    for (;;) { const r = g.next(); if (r.done) return roomK(r.value.vp); }
+  };
+  assert.equal(run('a', 3, 3), LS.ROOM.k, 'every reading stands: the larger words');
+  assert.equal(run('b', 2, 2), LS.ROOM.k, 'today\'s size would lose it too: the larger words');
+  assert.equal(run('w', 2, 2, HALL, true), 1, 'a larger callout holds the room: names and callout go back together');
+  assert.equal(run('v', 3, 3, HALL, true), LS.ROOM.k, 'a callout that costs no reading changes nothing');
+  assert.equal(run('c', 2, 3), 1, 'a reading saved: today\'s size');
+  tries.length = 0; assert.equal(run('c', 3, 3), 1, 'placed again on the same slide it stays'); assert.deepEqual(tries, [true]);
+  assert.equal(run('d', 3, 3), LS.ROOM.k); tries.length = 0; assert.equal(run('d', 1, 3, { w: 1440, h: 900 }), 1); assert.equal(tries.length, 1, 'a laptop is placed once');
+});
+
+test('on a lecture-room screen no slide loses a name, a number or its change to the larger words: that figure keeps the laptop\'s size, whole', async () => {
+  let plain = 0, larger = 0;
+  for (const [id, stops] of await loadDecks()) {
+    if (!['landmark-trials', 'sites', 'circulation', 'hvpg'].includes(id)) continue;
+    for (let i = 0; i < stops.length; i++) {
+      const at = (plainOnly: boolean) => { const f = slideFigure(id, stops, i, 'room', { plain: plainOnly, delta: '+11.3 vs healthy' }); if (!f || f.panel || !f.named.size) return null; f.settle(600); return f; };
+      const was = at(true), now = at(false);
+      if (!was || !now) continue;
+      const mine = (f: typeof now) => f.ctl.out.filter((d) => d.kind === 'station' && !d.ghost && f.named.has(d.id));
+      const says = (f: typeof now) => mine(f).reduce((n, d) => n + 1 + (d.delta ? 1 : 0), 0);
+      assert.ok(says(now) >= says(was), `${id} ${i}: ${says(was)} said on a laptop's size, ${says(now)} on the larger`);
+      const sizes = new Set(mine(now).map((d) => !!d.plain));
+      assert.ok(sizes.size <= 1, `${id} ${i}: one size a figure`);
+      if (sizes.has(true)) plain++; else larger++;
+    }
+  }
+  assert.ok(plain > 0 && larger > 0, `${plain} kept, ${larger} larger`);
 });
 
 test('a station line: name small, reading large, a gap that scales with the label size, height 1.24 of its tallest run, then the padding', () => {
@@ -131,7 +181,7 @@ test('the label words and type numbers in the copied file are the ones the 3D la
 });
 
 // ── a name that may take two lines (Mohammad, 25 Nov: the right sinusoids' name, "Yes"; empty since 4 Dec, when that name became "Sinusoids", one word) ──
-import { TWO_LINES, nameAbove, linesOf } from '../src/scene/labels/type.ts';
+import { nameAbove, linesOf } from '../src/scene/labels/type.ts';
 import { stationById } from '../src/scene/labels/stations.ts';
 
 test('a two-line name: the sinusoids are one word on one line now; the two-line form keeps its geometry (one name line taller, the baseline the last line\'s) for a name listed later', () => {
@@ -140,7 +190,6 @@ test('a two-line name: the sinusoids are one word on one line now; the two-line 
   const ctl = new LabelController(deps);
   const s = stationById('SIN_R')!, forms = ctl.stationForms(s);
   assert.equal(forms[0]!.text, 'Sinusoids');
-  assert.deepEqual(Object.keys(TWO_LINES), [], 'no name takes two lines today');
   assert.equal(linesOf('Two\nlines'), 2); assert.equal(linesOf(forms[0]!.text), 1);
   assert.ok(nameAbove(2, PHONE) > 0 && nameAbove(1, PHONE) === 0);
   const pad = LS.PAD.y, h = forms[0]!.h + nameAbove(2, PHONE), above = nameAbove(2, PHONE);

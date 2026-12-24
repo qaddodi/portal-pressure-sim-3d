@@ -15,7 +15,13 @@
 
 import { COMPASS, RING_SPOTS, type Box, type Dir, boxGap, crosses, grow, hits, nearestOn, offsetOf, segsCross, within } from './geometry.ts';
 
-export interface Form { text: string; w: number; h: number; /** a form that has let its unit, change badge and alert go for room: the number stays */ bare?: boolean }
+export interface Form {
+  text: string; w: number; h: number;
+  /** a form that has let its unit, change badge and alert go for room: the number stays */
+  bare?: boolean;
+  /** a form that says the earlier reading too (earlier.ts) */
+  was?: boolean;
+}
 
 export interface Item {
   id: string;
@@ -512,7 +518,7 @@ export function* solveSteps(input: SolveInput): Generator<void, Solved, void> {
           // (an organ's name too: on the 22e12b4a6 phone torso frame the stomach's and bowel's names lay on vessel lines on 116 phone figures,
           //  at a region's line cost. Asked for by nobody, it moves to a clear spot on its organ, the heart's beside it, or it gives way and
           //  fades as other names do; one the slide asks for keeps its place on its organ)
-          if (it.offVessels && lineHits > 0) { if (tally) no(c, 'line'); continue; }
+          if ((it.offVessels || f.was) && lineHits > 0) { if (tally) no(c, 'line'); continue; }   // (a form with the earlier reading as well: the new reading alone is what may touch one)
           if (beside && lineHits > 0) { if (tally) no(c, 'besideLine'); continue; }
           if (it.face) {
             const vx = (box.x0 + box.x1) / 2 - it.face.cx, vy = (box.y0 + box.y1) / 2 - it.face.cy, l = Math.hypot(vx, vy) || 1;

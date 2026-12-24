@@ -26,7 +26,14 @@ type Hook = (a: { label: string; history: boolean; prev?: Params; next?: Params 
 const hooks = new Set<Hook>();
 
 /** The patient's settings now (the `store.get().params`). Empty until the first patient is loaded. */
-export function currentParams(): Params { return (patient.params ?? null) as Params; }
+export function currentParams(): Params { return (trial ?? patient.params ?? null) as Params; }
+
+let trial: Params | null = null;
+/** What an order would make of `from`: the same order, run on a copy, with nothing sent to the model and nothing in History (a treatment shown to answer a question in a talk). */
+export function dryRun(from: Params, order: () => void): Params {
+  trial = structuredClone(from);
+  try { order(); return trial; } finally { trial = null; }
+}
 
 let base: { id: string; params: Params } | null = null;
 /** A patient was loaded (a preset, a restart, a deep link): what it came with is a fact about the patient, not a change to undo, and the history starts again from there,
@@ -61,6 +68,7 @@ export function updateParams(patchOrFn: Record<string, unknown> | ((p: Params) =
   let next: Params;
   if (typeof patchOrFn === 'function') { const copy = structuredClone(prev); next = (patchOrFn as (p: Params) => Params | void)(copy) ?? copy; } else next = deepMerge(prev, patchOrFn);
   if (!next) return false;
+  if (trial) { trial = migratePieceKeys(next); return true; }
   // (in a case, a change of the patient's settings asks first, and is made once the case is left, from the settings then: case/guard.ts)
   const q = caseAsk(() => paramsKind(prev, next), label);
   if (q) { void q.then((go) => { if (go) again(patchOrFn, opts); }); return false; }

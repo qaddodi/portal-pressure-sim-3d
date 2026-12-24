@@ -79,23 +79,23 @@ test('a hepatic vein slide replays its patient with its waves: the same pattern 
     // (the live record alone: what the instrument reads off the Tests card, no slide)
     setSlidePin(null);
     const feed0 = new SampleFeed(); const live = new DopplerModel();
-    for (const p of pieces) { feed0.adopt({ jump: false, probe: h.vessel, samples: p } as never); live.ingest(frame(), feed0); }
-    const want = live.report().pattern;
+    let want = '';
+    for (const p of pieces) { feed0.adopt({ jump: false, probe: h.vessel, samples: p } as never); live.ingest(frame(), feed0); want = live.report().pattern; }
     // (the slide: its state pinned, the record growing half a second at a time, then ten seconds of replay)
     setSlidePin(h.fp as never);
     const feed = new SampleFeed(); const m = new DopplerModel() as Any; m.slide = true; m.configure({ waves: true });
-    let first: string | null = null;
+    const seen = new Set<string>();   // (every word the replay reads over five loops: one, whatever part of the breath it is in)
     for (const p of pieces) { feed.adopt({ jump: false, probe: h.vessel, samples: p } as never); m.ingest(frame(), feed); }
-    for (let k = 0; k < 40; k++) {
+    for (let k = 0; k < 80; k++) {
       if (m.synth) m.synth.wall -= 250;
       m.ingest(frame(), feed);
-      if (m.synth && first == null) first = m.report().pattern;
+      if (m.synth) seen.add(m.report().pattern);
     }
     assert.ok(m.synth && m.tpl, `${h.deck}/${h.id}: the replay is standing`);
     const rep = m.report();
     const tag = `${h.deck}/${h.id} (${h.preset})`;
     if (rep.pattern !== want) bad.push(`${tag}: reads "${rep.pattern}", its live record reads "${want}"`);
-    if (first !== want) bad.push(`${tag}: the replay's first reading is "${first}", not "${want}"`);
+    if (seen.size !== 1) bad.push(`${tag}: the replay's word changes with the breath: ${[...seen].join(', ')}`);
     // the template is whole beats: it starts and ends on beat marks and holds at least 3 s
     assert.ok(m.tpl.L >= 3, `${tag}: the template holds ${m.tpl.L.toFixed(2)} s`);
     const marks: number[] = []; for (let j = Math.max(0, m.beatN - 16); j < m.beatN; j++) marks.push(m.rd.beatT[j % 16]);

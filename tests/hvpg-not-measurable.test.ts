@@ -179,7 +179,7 @@ test('every deck: each slide\'s state carries the engine\'s own verdict (the sea
 
 test('every deck: a slide on a blocked state prints no HVPG number, in its words, tiles, brackets, table cells, plane points or pills, and runs no tool that would', async () => {
   let slides = 0, tables = 0, planes = 0, ladders = 0;
-  const NUMBERY = /\bHVPG\b[^.;]{0,40}\b(near zero|normal|low)\b/i, SAYS = /cannot be measured|not measurable|no HVPG/i, UNROUTED = new Set(['trace', 'small', 'path', 'shift']);
+  const NUMBERY = /\bHVPG\b[^.;]{0,40}\b(near zero|normal|low)\b/i, SAYS = /cannot be measured|not measurable|no HVPG|falsely low/i, UNROUTED = new Set(['trace', 'small', 'path', 'shift']);
   for (const { d, states } of await every()) {
     const slidesOf = d.slides as CopiedSlide[], idx = (id: string) => slidesOf.findIndex((x) => x.id === id);
     const fpAt = (id: string): Fp | null => (idx(id) >= 0 ? states[idx(id)]?.fp ?? null : null);

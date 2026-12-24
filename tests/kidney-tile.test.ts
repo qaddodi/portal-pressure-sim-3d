@@ -108,7 +108,7 @@ test('every key has a name, a short name and a unit; no two tiles share a name',
 });
 
 test('a slide that lists the keys gets the four tiles from its own state, and counts the change from the slide before', () => {
-  const slides = [{ id: 'a', tiles: [...KEYS] }, { id: 'b', tiles: [...KEYS], delta: true }] as unknown as CopiedSlide[];
+  const slides = [{ id: 'a', tiles: [...KEYS] }, { id: 'b', tiles: [...KEYS], delta: true, days: 7 }] as unknown as CopiedSlide[];
   const a = stateOf('cirr-decomp').fp, b = { ...a, una: 40, renin: 9.5 };
   const t = tilesAt(slides, [{ fp: a }, { fp: b }], 1, false)!;
   assert.deepEqual(t.keys, [...KEYS]);

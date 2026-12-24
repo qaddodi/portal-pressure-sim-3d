@@ -32,6 +32,8 @@ import { PAIR_AT, pinAbove } from '../labels/pair.ts';
 import { SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
 import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
 import { boxKey, boxesKey } from '../labels/claim-store.ts';
+import { keepReadings, type PlainHold } from '../labels/room-size.ts';
+import type { Vp } from '../labels/type.ts';
 
 interface El {
   tone: string; root: HTMLElement; name: HTMLElement; val: HTMLElement | null; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; text: string; valText: string; size: string
@@ -58,6 +60,7 @@ function lobuleAdapter(core: CaptionCore) {
     const zoneMarks = new ZoneMarksDom(root);
     const pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
     let alpha = 0;
+    const hold: PlainHold = { key: null };
 
     const proj = (x: number, y: number): [number, number] => {
       cel.lobule.anchorAt(x, y, w3);
@@ -113,7 +116,7 @@ function lobuleAdapter(core: CaptionCore) {
     const refNow = () => cel.lobule.inkContext()?.ref ?? null;
     /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share of them; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
-      const { vp } = useUi.getState();
+      const { vp: screen, pos, deck } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const m = readModel(cel.lobule.inkContext()?.model) ?? null;
       const L = cel.lobule.currentLayers;
@@ -121,6 +124,7 @@ function lobuleAdapter(core: CaptionCore) {
       const ROOM = 64;   // (a tract takes the names only with room round it for them: the venule at least this far inside the view)
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const capLayers = { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null, zonemarks: !!L.zonemarks };
+      const attempt = function* (vp: Viewport & Vp) {
       const built = buildLobuleCaptions({
         proj, projCell, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, lymphOff: !!m && sinusoidUnsettled(m),
         shut: shutTracts(m?.psvdU ?? 0), inView,
@@ -154,13 +158,19 @@ function lobuleAdapter(core: CaptionCore) {
         console.info('[lobule-captions] why:', JSON.stringify({ vp, tri: built.tri, dropped: out.dropped, hidden: out.hidden, anchors, why: Object.fromEntries(why), walls }));
       }
       if (pinned) out.placed.push(pinned);
+      const reads = (id: string, form: number) => !!built.meta.get(id)?.forms[form]?.value;
+      const readings = out.placed.filter((p) => reads(p.id, p.form)).length, asked = items.filter((it) => reads(it.id, 0)).length;
+      return { built, out, items, readings, asked, walled: rings().length > 0 };
+      };
+      const { got: { built, out, items }, vp } = yield* keepReadings(screen as Viewport & Vp, `${deck?.id}/${pos.stop}`, hold, attempt);
       if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] solved:', JSON.stringify({ items: items.length, placed: out.placed.length, view: vw, room: cel.rig.targetRoom, fit: cel.rig.fitRoom, hand: cel.rig.handView, moving: cel.rig.isMoving, corners: [pa, pb, pc, pd], walls: bl.length }));
-      lobuleLines.set(built.lines);   // (the slide's ring callout stands its words clear of these courses: figure-cards.ts placeClear)
+      lobuleLines.set(built.lines, !!vp.plain);   // (the slide's ring callout stands its words clear of these courses: figure-cards.ts placeClear)
       const next = new Map(out.placed.map((p) => [p.id, p]));
       const spots = new Map<string, Spot>();
       for (const [id, p] of next) { const it = items.find((x) => x.id === id); if (it) spots.set(id, { p, ax: it.ax, ay: it.ay }); }
       const write = () => {
         placed = next;
+        for (const [k, v] of Object.entries(lobuleTypeVars(vp))) if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v);
         metas = built.meta;
         itemsNow = new Map(items.map((it) => [it.id, it]));
         for (const [id, p] of placed) {

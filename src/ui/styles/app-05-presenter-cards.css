@@ -305,7 +305,7 @@
 /* One tile design (Mac and iPad landscape, Mohammad 14 Oct): every tile of every data card is drawn the same way, centred lines:
    the name, the number with its unit, the status ("● Raised"), the change ("▲ 7.5 from 5.0"). Two sizes only: the number, and
    one small size (--pz-sm) for everything else, the instruments' own labels included. Only the name may take a second line. */
-.pz:not(.stack) .pz-data { --pz-sm: max(12px, calc(var(--s-cap) * .74)); --pz-num: calc(var(--s-val) * 1.08); }
+.pz:not(.stack) .pz-data { --pz-lap: max(12px, calc(var(--s-cap) * .74)); --pz-sm: calc(var(--pz-lap) + var(--room) * .027); --pz-num: calc(var(--s-val) * 1.08); }
 .pz:not(.stack) .pz-data .pz-tiles .pz-tile { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: .2em; padding: clamp(10px, calc(1.2 * var(--pzh)), 16px) clamp(8px, calc(1 * var(--pzh)), 14px); }
 .pz:not(.stack) .pz-data .pz-tiles .pzt-k { font-size: var(--pz-sm); letter-spacing: var(--caps-ls); min-height: 0; margin: 0 0 .15em; text-wrap: balance; }
 .pz:not(.stack) .pz-data .pz-tiles .pzt-v { font-size: min(var(--pz-num), 26cqi); }

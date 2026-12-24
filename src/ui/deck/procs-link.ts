@@ -370,7 +370,7 @@ export function linkProcs(): () => void {
 
   const sync = (): void => {
     const { deck, stops, pos } = useUi.getState();
-    if (pos.stop !== curStop) { prevStop = curStop; curStop = pos.stop; }
+    if (pos.stop !== curStop) { prevStop = useUi.getState().returned === pos ? pos.stop + 1 : curStop; curStop = pos.stop; }
     const v = stops.length ? viewAt(stops, pos) : null;
     const s = deck && v?.slide && v.words === 'teach' ? slideNow() : null;
     const k = s && deck && v?.slide ? `${deck.id}/${v.slide.id}` : '';

@@ -19,7 +19,7 @@ export function createReading(env) {
   // (Nothing until 1.5 s of this vessel is recorded: a pattern judged from part of a beat is a wrong one, a red "To-and-fro" for a moment.)
   const SETTLE = 1.5;
   // (The reading, and the same scaled to a stent's gate, are two kept records written in place: a caller uses one at once and does not keep it.)
-  const READ = { mean: 0, vmax: 0, vmin: 0, vmaxMean: 0, vminMean: 0, beatPi: -1, beatB0: 0, beatB1: 0, beatHi: 0, beatLo: 0 }, GATED = { mean: 0, vmax: 0, vmin: 0, vmaxMean: 0, vminMean: 0, beatPi: -1, beatB0: 0, beatB1: 0, beatHi: 0, beatLo: 0 };
+  const READ = { mean: 0, vmax: 0, vmin: 0, vmaxMean: 0, vminMean: 0, revMean: 0, beatPi: -1, beatB0: 0, beatB1: 0, beatHi: 0, beatLo: 0 }, GATED = { mean: 0, vmax: 0, vmin: 0, vmaxMean: 0, vminMean: 0, revMean: 0, beatPi: -1, beatB0: 0, beatB1: 0, beatHi: 0, beatLo: 0 };
   // (What interpret() answers, written in place, and the options it hands judgeFlow.)
   const IT = { dir: '', sev: '', pattern: '', note: '', pi: 0, expected: false, out: false }, OPT_SWINGS = { swings: false }, OPT_STENT = { stent: true };
   function reading() {
@@ -45,6 +45,9 @@ export function createReading(env) {
       const e = EFF[gi] || 1; vmax = gmax / e; vmin = gmin / e;
     }
     r.mean = k * sum / n; r.vmax = vmax * k; r.vmin = vmin * k; r.vmaxMean = vmax; r.vminMean = vmin;
+    // (the deepest reversal of the last breath's worth, CLASS_SPAN: a reversal that deepens with each breath is missed by a 3 s window, and the hepatic vein's word flickered)
+    r.revMean = vmin;
+    if (gi < 0) for (let i = buf.length - 1, lo = Math.max(tNow - CLASS_SPAN, heldTo ?? -Infinity); i >= 0 && buf[i][0] >= lo; i--) if (buf[i][1] < r.revMean) r.revMean = buf[i][1];
     const mb = medianBeat(from, tNow, sum / n); r.beatPi = mb.pi; r.beatB0 = mb.b0; r.beatB1 = mb.b1; r.beatHi = mb.hi * k; r.beatLo = mb.lo * k;
     return r;
   }
@@ -152,7 +155,7 @@ export function createReading(env) {
     const p = meta(), normal = normalOf(p), open = Math.abs(r0.mean);
     let r = r0;
     let jetOk = false;   // (a stent's jet at its deliberate reduction: expected, never drawn out of range)
-    if (g !== 1) { r = GATED; r.mean = r0.mean * g; r.vmax = r0.vmax * g; r.vmin = r0.vmin * g; r.vmaxMean = r0.vmaxMean * g; r.vminMean = r0.vminMean * g; r.beatPi = r0.beatPi; r.beatHi = r0.beatHi * g; r.beatLo = r0.beatLo * g; }
+    if (g !== 1) { r = GATED; r.mean = r0.mean * g; r.vmax = r0.vmax * g; r.vmin = r0.vmin * g; r.vmaxMean = r0.vmaxMean * g; r.vminMean = r0.vminMean * g; r.revMean = r0.revMean * g; r.beatPi = r0.beatPi; r.beatHi = r0.beatHi * g; r.beatLo = r0.beatLo * g; }
     const a = Math.abs(r.mean);
     const swing = r.vmaxMean - r.vminMean;
     const big = Math.max(Math.abs(r.vmaxMean), Math.abs(r.vminMean));
@@ -201,8 +204,8 @@ export function createReading(env) {
     } else if (p.kind === 'hepatic') {
       dir = r.mean < 0 ? 'Reversed' : 'Toward the heart'; sev = r.mean < 0 ? 'danger' : 'ok';
       // A reversal over 15 cm/s and 0.4 of the forward peak is more than the a-wave: tricuspid regurgitation or a high atrium.
-      const backflow = -r.vminMean > 15 && -r.vminMean > 0.4 * r.vmaxMean;
-      pattern = backflow ? 'Large reversal' : r.vminMean < -1 ? 'Triphasic' : pi > 0.3 ? 'Biphasic' : 'Monophasic';
+      const backflow = -r.revMean > 15 && -r.revMean > 0.4 * r.vmaxMean;
+      pattern = backflow ? 'Large reversal' : r.revMean < -1 ? 'Triphasic' : pi > 0.3 ? 'Biphasic' : 'Monophasic';
       if (pattern === 'Monophasic') sev = sev === 'ok' ? 'caution' : sev;
       if (backflow) sev = 'danger';
       note = backflow ? 'A large retrograde wave toward the liver with each beat: tricuspid regurgitation or elevated right atrial pressure.'
@@ -238,7 +241,7 @@ export function createReading(env) {
       note = none ? 'No flow in the stent: occluded.' : redJet ? REDUCTION_NOTE : rangeNoteOf(p, normal, frame?.D?.[EI[p.id]]);
     } else if (p.kind === 'ivc') {
       dir = r.mean < 0 ? 'Reversed' : 'Toward the heart'; sev = r.mean < 0 ? 'danger' : 'ok';
-      pattern = r.vminMean < -1 ? 'Phasic, with reversal' : pi > 0.3 ? 'Phasic' : 'Continuous';
+      pattern = r.revMean < -1 ? 'Phasic, with reversal' : pi > 0.3 ? 'Phasic' : 'Continuous';
       note = 'The IVC follows the right atrium: respiratory and cardiac phasicity.';
     } else {
       dir = j.none ? 'No flow' : r.mean > 0 ? 'Portal → systemic' : 'Systemic → portal'; sev = j.none ? 'ok' : 'caution';

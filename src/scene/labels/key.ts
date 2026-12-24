@@ -12,7 +12,9 @@ export interface KeyModel {
   /** The lens's name, capitalised ("Pressure"). */
   name: string;
   /** A colour scale (a CSS gradient) with its end numbers (the free play legend's first and last: 0 and 30 mmHg; lens key study, 2 Dec), or named swatches. */
-  scale: { gradient: string; lo: string; hi: string; /** the legend's middle word (Normal, 0) and the bar in two halves around it */ mid?: string; halves?: [string, string] } | null;
+  scale: { gradient: string; lo: string; hi: string;
+    /** the legend's own numbers along the bar, 0 to 100: the one-line key writes each under its place (Mohammad, 23 Dec 2026) */
+    nums: { at: number; text: string }[]; /** the legend's middle word (Normal, 0) and the bar in two halves around it */ mid?: string; halves?: [string, string] } | null;
   swatches: { colour: string; label: string; short?: string }[] | null;
   /** The unit the lens counts in, said beside its name once: the reading labels of that unit stand bare (unit-rule.ts); null for a lens that counts in none. */
   unit: string | null;
@@ -61,7 +63,7 @@ export function keyModel(lens: string | null, look: LookId): KeyModel | null {
     const ramp = lens === 'since' ? 'delta' : lens;
     return {
       lens, name, swatches: null, unit,
-      scale: { gradient: gradientOf(ramp, look), lo, hi, ...(mid ? { mid, halves: halves(g.bar.stops) } : {}) },
+      scale: { gradient: gradientOf(ramp, look), lo, hi, nums: nums.map(({ at, text }) => ({ at, text })), ...(mid ? { mid, halves: halves(g.bar.stops) } : {}) },
       aria: `Vessels colored by ${name.toLowerCase()}${unit ? `, ${unit}` : ''}: ${lo}${mid ? ` through ${mid}` : ''} to ${hi}`,
     };
   }

@@ -7,6 +7,7 @@ import { RESPONSE_CUT, bandsOf, rateOf, scaleOf, type ResponseRule } from './rat
 import { headKeys, tileKeys, toolOnly } from '../deck/kit/card-tiles.js';
 import { bpText } from '../tests/kit/vital-read.js';
 import { fmt, NOT_SHOWN, tightUnit } from '../charts/fmt.ts';
+import { deltaOf, refsOf } from './counts-from.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { changes } from '../../decks/hp/numbers.ts';
 import { NOT_MEASURABLE, PSG, hvpgBesideStent, hvpgNotMeasurable, readingNotMeasurable, stentedBy, absentWord } from '../cuts.ts';
@@ -62,9 +63,6 @@ export function ratedShown(k: string, f: Fp, tips = false): [string | null, stri
   const rated = (g: Fp): [string | null, string] => (tips && k === 'ppg' && g.ppg != null ? tipsGoal(g.ppg, true) : rateOf(k, g)) as [string | null, string];
   return f[k] != null ? rated({ ...f, [k]: tileShown(k, f[k]) }) : rated(f);
 }
-
-/** Which slide the tiles' change counts from (presenter-question.js deltaOf): the slide's own `delta`, else the slide before when this one changes the patient without bringing a new one. */
-export const deltaOf = (s: CopiedSlide, i: number, changes: (s: CopiedSlide) => boolean): string | boolean | null => s.delta ?? (i > 0 && !s.preset && changes(s) ? true : null);
 
 /** The HVPG response tile's inputs (presenter-case.js respFp): the percent fall in the HVPG from the slide `hvpgResp` names (true: the one before). */
 export function respFp(s: CopiedSlide, f: Fp | null, base: number | null | undefined): Fp | null {
@@ -158,20 +156,6 @@ export function tilesAt(slides: readonly CopiedSlide[], results: readonly ({ fp:
   const base = s.hvpgResp ? ref(s.hvpgResp as string | boolean)?.hvpg : null;
   const tips = stentedBy(results?.[stateOf[i]!]?.params);   // (every shunt the HVPG is not read beside: hv-flag.ts, one rule)
   return slideTiles(s, here, { ref: ref(deltaOf(s, i, changes as (x: CopiedSlide) => boolean)), respBase: base, phone, tips });
-}
-
-/** The state slide i counts from, the one its tiles say "from" under (its `delta`, else the slide before when it changes the patient: deltaOf); null for none. */
-export function deltaFpAt(slides: readonly CopiedSlide[], results: readonly ({ fp: Fp; params?: unknown } | undefined)[] | undefined, i: number): Fp | null {
-  const s = slides[i];
-  return s ? refsOf(slides, results, i).ref(deltaOf(s, i, changes as (x: CopiedSlide) => boolean)) : null;
-}
-
-function refsOf(slides: readonly CopiedSlide[], results: readonly ({ fp: Fp; params?: unknown } | undefined)[] | undefined, i: number) {
-  let last = 0;
-  const stateOf = slides.map((x, j) => (j === 0 || changes(x) ? (last = j) : last));
-  const fpAt = (j: number): Fp | null => (j >= 0 ? results?.[stateOf[j]!]?.fp ?? null : null);
-  const ref = (d: string | boolean | null): Fp | null => (d === true ? (i > 0 ? fpAt(i - 1) : null) : typeof d === 'string' ? fpAt(slides.findIndex((x) => x.id === d)) : null);
-  return { stateOf, fpAt, ref };
 }
 
 /** The deck's states with slide `i`'s reading replaced by the live one (its parameters stay: the live figure's own settings are not the slide's). */

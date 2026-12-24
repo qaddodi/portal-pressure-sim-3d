@@ -81,6 +81,33 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
       + '¶ The cut-offs for the HVPG and the EUS-PPG are 5 and 10 mmHg. A PPG {fact:gradient.gt-5-mmhg} is portal hypertension, and after a TIPS the target is '
       + '{fact:hvpg.lt-12-mmhg}. The patient in the figure is the one measured above, who has cirrhosis with CSPH. Source: AASLD 2024 Box 2.',
   },
+  'wedge-low': {
+    title: 'A falsely low HVPG',
+    line: 'In this man with decompensated cirrhosis the catheter gives an HVPG of {hvpgLeak}. Varices and ascites form at an HVPG of {fact:hvpg.ge-10-mmhg}, so this reading does '
+      + 'not agree with his disease.',
+    notes: 'The HVPG estimates the portal pressure only when the balloon isolates a segment of the liver. The balloon then stops the flow in the hepatic vein, the column of blood '
+      + 'behind it becomes static, and its pressure equals that of the sinusoids upstream. Any path by which blood leaves the segment lowers the wedged pressure, and the calculated '
+      + 'HVPG falls with it. ¶ Venovenous collaterals between hepatic veins are the usual path in cirrhosis. They were seen in 36.5% of 222 measurements made at TIPS placement, '
+      + 'and in 19.4% of 134 patients with alcohol-associated cirrhosis. Source: Ma 2020 (PMID 33261743); Zhang 2023 (PMID 38111777).',
+  },
+  'wedge-leak': {
+    title: 'Venovenous collaterals and the wedged pressure',
+    line: 'Contrast injected behind the balloon passes through a venovenous collateral into a neighboring hepatic vein. The WHVP is therefore only {whvpLeak}, '
+      + 'although the portal pressure has not changed.',
+    notes: 'Blood in the wedged segment follows the same path as the contrast. Flow through the sinusoids of the segment continues, pressure is lost along them, and the wedged '
+      + 'pressure settles between the sinusoidal pressure and the free hepatic venous pressure. The free pressure itself does not change. ¶ The size of the error depends on the '
+      + 'size of the collateral. With mild shunts the wedged pressure changes little. With moderate shunts the mean HVPG was 13.9 mmHg when the portal gradient was 25.0 mmHg, and '
+      + 'with severe shunts it was 8.3 mmHg when the portal gradient was 23.5 mmHg. An HVPG recorded in this way is not valid and is not reported. Source: Ma 2020 (PMID '
+      + '33261743).',
+  },
+  'wedge-rewedge': {
+    title: 'Measurement beyond the collateral',
+    line: 'The balloon is deflated, the catheter is advanced past the collateral, and the balloon is inflated again. The contrast stays in the vein, the WHVP is {whvp}, and the '
+      + 'HVPG is {hvpg} rather than {hvpgLeak}.',
+    notes: 'When the balloon lies beyond the collateral, the segment that it seals has no other outlet. The column behind the balloon becomes static again, and its pressure rises '
+      + 'to that of the sinusoids. The wedge is confirmed with a second small injection of contrast that stays in place. In some patients no position gives an isolated segment, '
+      + 'and the pressure is then measured in another hepatic vein or directly in the portal vein. Source: Ma 2020 (PMID 33261743); Seijo 2012 (PMID 22721839).',
+  },
   presin: {
     title: 'Normal HVPG in presinusoidal disease',
     notes: 'In schistosomiasis the resistance lies in the portal venules. The pressure rises in the portal vein, and varices and splenomegaly develop. Beyond the '
@@ -88,32 +115,8 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
       + 'resistance. '
       + '¶ The same occurs in the other presinusoidal diseases, porto-sinusoidal vascular disorder and early primary biliary cholangitis. The sinusoids are near '
       + 'normal, and the WHVP and the HVPG are normal or only mildly elevated, so they underestimate the portal pressure. A normal HVPG in a patient with varices or '
-      + 'splenomegaly points to a presinusoidal or prehepatic cause.',
-  },
-  'wedge-valid': {
-    title: 'Validity of a low HVPG',
-    line: 'The balloon isolates the segment and the tracing is clean, so the HVPG of {hvpg} is a valid measurement. It is low because it spans only the sinusoids.',
-    notes: 'A wedged pressure is valid when the segment behind the balloon is isolated. The balloon seals the hepatic vein, the column of blood behind it becomes '
-      + 'static and equilibrates with the sinusoids upstream, and the tracing loses its pulsatility. In presinusoidal resistance the sinusoidal pressure is near '
-      + 'normal. A clean, valid HVPG is therefore low in these patients, and it is not evidence against portal hypertension. Source: Baveno VIII; Seijo 2012 (PMID '
-      + '22721839).',
-  },
-  'wedge-leak': {
-    title: 'Hepatic vein communications and the wedged pressure',
-    line: 'A small injection of contrast should stay in the occluded vein. In this patient it fills a neighboring hepatic vein through a communication, so the segment '
-      + 'is not isolated and no HVPG is reported.',
-    notes: 'Hepatic vein-to-vein communications are common in idiopathic portal hypertension and can prevent a reading (Seijo 2012, PMID 22721839; EASL vascular liver '
-      + 'disease guidance). Blood leaves the occluded segment through the neighboring vein. The column of blood behind the balloon is then no longer static, and it '
-      + 'no longer equilibrates with the sinusoids alone. In this situation the wedged pressure is underestimated. The tracing is unstable, the venogram shows '
-      + 'contrast leaving the segment, and the reading is not reported. Source: Møller 2025.',
-  },
-  'wedge-rewedge': {
-    title: 'Repositioning of the balloon',
-    line: 'The balloon is deflated, the catheter is advanced past the communication, and the balloon is inflated again. The contrast now stays in the vein and the '
-      + 'tracing settles.',
-    notes: 'When the balloon lies beyond the branch, the segment that it seals no longer includes the communication. Blood cannot leave this segment, and the column '
-      + 'behind the balloon becomes static again. The wedge is confirmed with a second small injection of contrast that stays in place. Source: Seijo 2012 (PMID '
-      + '22721839); Baveno VIII.',
+      + 'splenomegaly points to a presinusoidal or prehepatic cause. ¶ This low reading is valid. The balloon isolates the segment, the column of blood behind it is static, and '
+      + 'it equilibrates with sinusoids whose pressure is truly near normal. Source: Seijo 2012 (PMID 22721839).',
   },
   eus: {
     title: 'Portal pressure gradient by endoscopic ultrasound',

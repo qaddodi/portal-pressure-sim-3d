@@ -17,7 +17,7 @@ import { mergeStates } from '../charts/baked/view.ts';
 import { bakedHealthy } from '../charts/baked/store.ts';
 import { healthyFp, beforeOf } from '../charts/profile/data.ts';
 import { useShown } from './shown-state.ts';
-import { flowStartOf } from './flow-start.ts';
+import { flowStartOf, stateBefore } from './flow-start.ts';
 import { CriteriaCard } from '../charts/criteria/CriteriaCard.tsx';
 import { PathCard } from '../charts/path/PathCard.tsx';
 import { ProfileCard } from '../charts/profile/ProfileCard.tsx';
@@ -57,7 +57,7 @@ import { LobuleCard } from '../charts/lobule/LobuleCard.tsx';
 import { engine } from '../../engine/index.ts';
 import { FlowTimeCard } from '../charts/flowtime/FlowTimeCard.tsx';
 import { refsOf } from '../charts/flowtime/model.ts';
-import type { FlowView } from '../charts/flowtime/model.ts';
+import type { FlowView, Trail } from '../charts/flowtime/model.ts';
 import { SaagCard } from '../charts/saag/SaagCard.tsx';
 import { EvGraphCard } from '../charts/evgraph/EvGraphCard.tsx';
 import { paperOf } from './paper-cards.ts';
@@ -206,7 +206,13 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
       return tool.pressure ? <PressureCard pressure={{ from: num(refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)?.hvpg), to: num(fp?.hvpg) }} /> : null;
     }
     case 'trialpair': return <TrialPairCard ids={tool.ids} ask={typeof tool.ask === 'string' ? tool.ask : undefined} rows={Array.isArray(tool.rows) ? (tool.rows as PairRow[]) : undefined} />;
-    case 'flowtime': return <FlowTime fpOf={fpOf} deck={deck} slide={slide} i={i} tool={tool} trail={((st as { trail?: unknown } | undefined)?.trail as never) ?? null} before={(tool.delta ?? (cs as Rec).delta) != null ? flowStartOf(tool.clock === 'days' && !cs.preset, i > 0 ? fpOf((copied.slides as CopiedSlide[])[stateOf[i - 1]!]!.id) : null, refOf(cs, i, copied.slides as CopiedSlide[], fpOf, stateOf)) : null} />;
+    case 'flowtime': {
+      // (the days were lived from the state before the slide that lives them, which for a later part of a cut slide is not the slide before it)
+      const slides = copied.slides as CopiedSlide[], lived = slides[stateOf[i]!]!, from = slides[stateBefore(stateOf, i)];
+      const before = (tool.delta ?? (cs as Rec).delta) == null ? null
+        : flowStartOf(tool.clock === 'days' && !lived.preset, from ? fpOf(from.id) : null, refOf(cs, i, slides, fpOf, stateOf));
+      return <FlowTime fpOf={fpOf} deck={deck} slide={slide} i={i} tool={tool} trail={(st?.trail as Trail | undefined) ?? null} before={before} />;
+    }
     case 'saag': return <SaagCard rows={(((tool.of ?? cs.of) as unknown[] | undefined) ?? []).map((o) => { const x = (typeof o === 'string' ? { id: o } : o) as { id?: string; name?: string; title?: string; short?: string }; return { id: x.id, name: x.name ?? x.title ?? deck.slides.find((s) => s.id === x.id)?.title ?? x.id ?? '', short: x.short, f: x.id ? (fpOf(x.id) as never) : null }; })} extra={(tool.extra as never) ?? []} own={(tool.own as string | undefined) ?? null} room={room} />;
     case 'evgraph': return <EvGraph runKey={`${deck.id}/${slide.id}`} cs={cs} fp={fp} before={results?.[i]?.before as { fp: Fp } | undefined} opened={i > 0 ? ((results?.[i - 1]?.fp as Fp | undefined) ?? null) : null} />;
     case 'vitals': return <VitalsCard tool={tool} fp={fp as never} />;
@@ -250,7 +256,7 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
 function refOf(cs: CopiedSlide, i: number, slides: CopiedSlide[], fpOf: (id: string) => Fp | null, stateOf: readonly number[]): Fp | null {
   const tool = (cs.tool ?? {}) as Rec;
   const d = tool.delta != null ? tool.delta : (cs as Rec).delta ?? (i > 0 && !(cs as Rec).preset && changes(cs) ? true : null);
-  if (d === true) return i > 0 ? fpOf(slides[stateOf[i - 1]!]!.id) : null;
+  if (d === true) { const from = slides[stateBefore(stateOf, i)]; return from ? fpOf(from.id) : null; }
   return typeof d === 'string' ? fpOf(d) : null;
 }
 
@@ -311,7 +317,7 @@ function Instrument({ kind, tool, slideKey, fp, cs, whatIf, own }: { kind: Instr
 }
 
 /** Two readings over a time-lapse: the slide's days, drawn as they play (the heads follow the lapse's progress), whole once it is done or when it does not play. */
-function FlowTime({ deck, slide, i, tool, trail, before, fpOf }: { deck: Deck; slide: Slide; i: number; tool: Rec; trail: never; before: Fp | null; fpOf: (id: string) => Fp | null }) {
+function FlowTime({ deck, slide, i, tool, trail, before, fpOf }: { deck: Deck; slide: Slide; i: number; tool: Rec; trail: Trail | null; before: Fp | null; fpOf: (id: string) => Fp | null }) {
   const mine = useLapse((s) => s.key === `${deck.id}/${slide.id}`), d = useLapse((s) => s.d), n = useLapse((s) => s.n);
   const k = slide.lapse?.plays && mine && n ? Math.min(1, d / n) : 1;
   void i;

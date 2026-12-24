@@ -55,7 +55,7 @@ test('Esc is the talk\'s, in its order, even from a field or a slider (no accide
   assert.doesNotMatch(uk, /stopTalk\(\)/, 'only the talk\'s own Esc (black, then enlarged, then the scope view, then what is over the slide, then end) ends a talk');
   const di = read('src/ui/deck/useDeckInput.ts');
   assert.match(di, /case 'escape': talkEscape\(ui\); break;/);
-  assert.match(di, /if \(isOver\(step, true\)\) closeEscStep\(step\); else stopTalk\(\);/);
+  assert.match(di, /if \(isOver\(step, true\)\) closeEscStep\(step\); else if \(ui\.aside\) ui\.endAside\(\); else stopTalk\(\);/);
 });
 test('the talk asks the one layer stack before it takes a key: a popup keeps every key, a slider\'s open − and + keep only Esc', () => {
   assert.equal(keyIsAbove('Escape'), false);

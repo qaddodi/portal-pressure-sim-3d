@@ -16,7 +16,7 @@ const readings = { whvp: fixture.whvp, fhvp: fixture.fhvp, hvpg: fixture.hvpg, i
 test('the deck is valid and every field the cards need is there', () => {
   assert.deepEqual(validateDeck(HVPG_DECK), []);
   // lint-ok long-line: as it stood, one word changed
-  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'wedge-valid', 'wedge-leak', 'wedge-rewedge', 'eus', 'eus-ladder', 'how-ppg', 'plane', 'summary'], 'the order of his 21 talks (23 Dec): the three wedge slides from Presinusoidal, no PVT, right heart or Budd–Chiari slide');
+  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'wedge-low', 'wedge-leak', 'wedge-rewedge', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'plane', 'summary'], 'the order of his 21 talks (23 Dec): the three wedge slides from Presinusoidal, no PVT, right heart or Budd–Chiari slide');
 });
 
 test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine states them', () => {
@@ -68,10 +68,12 @@ test('gap bands: normal, mild, CSPH (the engine\'s one table)', () => {
 const css = readFileSync('src/ui/deck-ui.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 test('no font size under 12 px in the cards\' CSS, and none that shrinks text to fit (vw, clamp, calc, scale, zoom)', () => {
   for (const m of css.matchAll(/font(?:-size)?\s*:\s*([^;{}]+)/g)) {
-    const v = m[1];
+    // (a lecture room's words, 23 Dec: a full size plus a share of --room, which is 0 up to 900 points tall and never negative, so it only adds; docs/approved/type.md)
+    const v = m[1].replace(/calc\(((?:var\(--t-[a-z]+\)|\d+px)(?: \* 1\.\d+)?) \+ var\(--room\) \* \.\d+\)/g, '$1');
     for (const px of v.matchAll(/(\d+(?:\.\d+)?)px/g)) if (m[0].includes('line-height') === false) assert.ok(Number(px[1]) >= 11 || /\/\s*\d/.test(v), `font ${v}`);
     assert.ok(!/vw|vh|vmin|clamp|calc|%/.test(v.replace(/var\([^)]*\)/g, '')), `text sized by the screen: ${v}`);
   }
+  assert.match(readFileSync('src/ui/styles/app-01-chrome.css', 'utf8'), /--room: clamp\(0px, min\(100vh - 900px, /, 'the share is never negative and is 0 on a laptop');
   // (the one scale to fit that is allowed: the six choices of a row on one phone row, owner 21 Nov, Sites and causes 10/14: `--ab-z`, set by ab-short.ts fitChoiceRow, never under MIN_AB_ZOOM = 0.8, i.e. 11 px of 14, the floor above)
   const AB_ZOOM = /\.pz\.pz \.pz-ab\[data-tight\] > \.pz-abb \{[^}]*?zoom:\s*var\(--ab-z, 1\);/;
   assert.match(css, AB_ZOOM, 'the choice row\'s one named zoom is still there');

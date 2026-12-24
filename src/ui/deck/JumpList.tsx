@@ -13,7 +13,8 @@ import { Menu, useMenu, type MenuState } from '../surface/Menu.tsx';
 import { Row, RowGroup } from '../surface/Row.tsx';
 
 export function JumpList() {
-  const deck = useUi((s) => s.deck), open = useUi((s) => s.jump), at = useUi((s) => s.pos.stop);
+  // (in an aside the list is still the talk's own, marked where the question was asked)
+  const deck = useUi((s) => s.aside?.from.deck ?? s.deck), open = useUi((s) => s.jump), at = useUi((s) => (s.aside?.from.pos ?? s.pos).stop);
   const state: MenuState = { open, close: () => useUi.getState().setJump(false) };
   const ctl = useMenu('slides', { state, side: 'above', align: 'end' });
   const ref = ctl.ref;

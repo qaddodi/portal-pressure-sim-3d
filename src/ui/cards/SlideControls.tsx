@@ -7,6 +7,7 @@ import { useUi } from '../ui-store.ts';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { useLapse, lapseText } from '../../decks/hp/lapse.ts';
 import { pickCompare, dragWhatIf, whatIfStart, pickScale, dragToolOption, toolOptionStart, strainHold } from '../talk/controls-run.ts';
+import { FAR_HOLD } from '../deck/remote/far-hold.ts';
 import { useVariant } from '../talk/variant-words.ts';
 import { notePartPress, partPress } from './part-press.ts';
 import { useStates } from '../../decks/hp/calc.ts';
@@ -106,16 +107,19 @@ function WhatIf({ slide, deck, i }: { slide: Slide; deck: Deck; i: number }) {
 
 /** A button that works only while it is held: pressed, the engine's Valsalva starts; let go (a lost pointer, a blur, a hidden page, the slide leaving too), the model recovers. */
 function Strain({ label, slideKey }: { label: string; slideKey: string }) {
-  const [down, setDown] = useState(false);
+  const [down, setDown] = useState(false), held = useRef<HTMLDivElement>(null);
   const release = () => { setDown(false); strainHold(false); };
   const press = () => { setDown(true); strainHold(true); };
   useEffect(() => {
     const hidden = () => { if (document.hidden) release(); };
     document.addEventListener('visibilitychange', hidden);
-    return () => { document.removeEventListener('visibilitychange', hidden); strainHold(false); };
+    // (a phone running the talk holds it too, deck/remote/remote-knobs.ts)
+    const el = held.current, far = (e: Event) => { if ((e as CustomEvent<boolean>).detail) press(); else release(); };
+    el?.addEventListener(FAR_HOLD, far);
+    return () => { document.removeEventListener('visibilitychange', hidden); el?.removeEventListener(FAR_HOLD, far); strainHold(false); };
   }, [slideKey]);
   return (
-    <div className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">
+    <div ref={held} className="pz-ab pz-strain" role="group" aria-label="Strain on the live model" data-own="">
       <Control className="pz-abb pz-strain-b" data-hold="" aria-pressed={down} aria-label={`${label}: press and hold, let go to recover`} title="Press and hold"
         onPointerDown={(e) => { if (e.button) return; capturePointer(e.currentTarget, e.pointerId); press(); }}
         onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release} onBlur={release} onContextMenu={(e) => e.preventDefault()}

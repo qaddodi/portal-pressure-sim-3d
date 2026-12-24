@@ -93,8 +93,8 @@ test('the decks the menu lists are the ids and slide counts of the copies', () =
 test('the HVPG talk plays the bad wedge before the two EUS slides (23 Dec), and its sections list the slides in that order', () => {
   const d = decks.get('hvpg')!;
   const ids = d.slides.map((s) => s.id);
-  const misses = ids.slice(ids.indexOf('presin'), ids.indexOf('plane') + 1);
-  assert.deepEqual(misses, ['presin', 'wedge-valid', 'wedge-leak', 'wedge-rewedge', 'eus', 'eus-ladder', 'how-ppg', 'plane']);   // (how-ppg: the gradients talk's stepped PPG measurement, 2 Dec 2026)
+  const misses = ids.slice(ids.indexOf('wedge-low'), ids.indexOf('plane') + 1);
+  assert.deepEqual(misses, ['wedge-low', 'wedge-leak', 'wedge-rewedge', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'plane']);   // (how-ppg: the gradients talk's stepped PPG measurement, 2 Dec 2026)
   // the sections name the same slides in the same order, so a section list never says what the deck does not
   const parts = ['When the HVPG misses', 'Measuring the PPG'].flatMap((n) => d.sections!.find(([name]) => name === n)![1] as string[]);
   assert.deepEqual([...parts, 'plane'], misses);

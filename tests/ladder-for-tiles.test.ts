@@ -11,6 +11,7 @@ import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { expandTalksIn } from '../src/decks/talk-links.ts';
 import { amendLadder, showsLadder } from '../src/decks/overlay/ladder.ts';
 import { amendControls } from '../src/decks/overlay/controls.ts';
+import { amendComparisons } from '../src/decks/overlay/comparisons.ts';
 import { controlsOf } from '../src/decks/controls.ts';
 import { headKeys, toolOnly } from '../src/ui/deck/kit/card-tiles.js';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
@@ -58,8 +59,8 @@ test('every slide the rule takes over carries the pressure ladder, and no tile t
   assert.ok(got.includes('ncph/tract'), 'the slide the owner asked about is one of them');
   for (const key of got) {
     const [d, id] = key.split('/') as [string, string];
-    // (the slide before the rule: the copy with the controls' changes laid on, decks/overlay/controls.ts, which come first)
-    const was = expandTalksIn(amendControls(await rawOf(d)).slides.find((s) => s.id === id)!), laid = (await loadSource(d)).slides, now = laid.find((s) => s.id === id)!;
+    // (the slide apart from the rule: the copy with the controls' changes and the lens a comparison holds, overlay/comparisons.ts)
+    const was = expandTalksIn(amendComparisons(amendControls(await rawOf(d))).slides.find((s) => s.id === id)!), laid = (await loadSource(d)).slides, now = laid.find((s) => s.id === id)!;
     // (a slide cut in two for its words, SPLIT_PAGES in decks/overlay.ts, says its line across the parts: the parts together are the line it had)
     const parts = [now, ...laid.filter((s) => new RegExp(`^${id}-\\d+$`).test(s.id))];
     assert.equal(now.tool?.kind, 'profile', `${key}: the ladder`);

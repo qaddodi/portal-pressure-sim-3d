@@ -8,7 +8,8 @@
 // Rules held by tests/deck-overlay.test.ts: every key names a slide that exists; every field is one of OVERLAY_FIELDS; applying the overlay twice changes nothing; a deck that is loaded
 // any other way has no overlay fields at all unless its author wrote them.
 import type { CopiedDeck, CopiedSlide } from './hp/types.ts';
-import { FRAME_FIXES, HOLD, resolvedCam, type FrameFix } from './overlay/frames.ts';
+import { FRAME_FIXES, HOLD, resolvedCam, sameCam, type FrameFix } from './overlay/frames.ts';
+import { amendComparisons } from './overlay/comparisons.ts';
 import { SCORES, type SlideScores } from './overlay/scores.ts';
 import type { SplitSlide } from './split-slides.ts';
 import type { Interact } from './interact.ts';
@@ -410,9 +411,8 @@ export function withOverlay(cIn: CopiedDeck, cut = true): CopiedDeck {
   const c1 = AMEND[c0.id] ? AMEND[c0.id]!(c0) : c0;
   // (the controls' changes, for every deck: decks/overlay/controls.ts)
   // (and the pressure ladder in place of side-by-side station tiles: decks/overlay/ladder.ts; then a tiles-only card's instrument, by slide: decks/overlay/instruments.ts;
-  // then the lobule strip on the slides that cross the lobule: decks/overlay/lobule.ts)
-  // (and each case's sex on the slide that opens it: decks/overlay/case-sex.ts)
-  const c = amendSex(amendLimits(amendLobule(amendStentCurves(amendInstruments(amendLadder(amendControls(c1)))))));
+  // then the lobule strip on the slides that cross the lobule: lobule.ts; each case's sex on the slide that opens it: case-sex.ts; a comparison's colors and stations: comparisons.ts)
+  const c = amendComparisons(amendSex(amendLimits(amendLobule(amendStentCurves(amendInstruments(amendLadder(amendControls(c1))))))));
   const mine = Object.entries(OVERLAY).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return cut ? cutFor(c) : c;
   const ids = new Set(c.slides.map((s) => s.id));
@@ -439,7 +439,7 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
   const out: CopiedSlide[] = [];
   for (const s of slides) {
     const f = s.frame;
-    if (f?.cam === HOLD && s.cam === f.was) {
+    if (f?.cam === HOLD && sameCam(s.cam, f.was)) {
       const p = out[out.length - 1];
       if (!p) throw new Error(`the 3D overlay holds "${deck}/${s.id}" on the slide before it, and it is the first slide`);
       const r = resolvedCam(p);

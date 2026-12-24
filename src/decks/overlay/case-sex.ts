@@ -14,6 +14,7 @@ export const CASE_SEX: Readonly<Record<string, Sex>> = {
   'spleen/pse': 'woman',
   'spleen/artery': 'woman',
   'hvpg/route': 'man',
+  'hvpg/wedge-low': 'man',
   'hvpg/presin': 'woman',
   'lobule/schisto': 'man',
   'lobule/cirr': 'woman',

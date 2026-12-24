@@ -49,6 +49,11 @@ test('no chart family is in the boot entry through the registry: only what a car
     'a chart family is statically imported by the boot entry');
 });
 
+test('the figure\'s labels ask which earlier slide a change counts from without the data card\'s model, which brings the chart drawing with it (46 kB, 23 Dec)', () => {
+  const cards = files.filter((f) => /\/(counts-from|tile-model|card-tiles)\.(ts|js)$/.test(f));
+  assert.deepEqual(cards, ['src/ui/cards/counts-from.ts'], cards.map(chain).join('; '));
+});
+
 test('the light list of chart kinds (what the decks\' hooks read) says what the registry says', () => {
   assert.deepEqual(CHART_KINDS, Object.fromEntries(CHARTS.map((c) => [c.kind, c.status])));
   for (const f of ['src/decks/hp/hooks.ts']) {

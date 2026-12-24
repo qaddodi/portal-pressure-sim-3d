@@ -27,3 +27,21 @@ test('the before word stands clear of the lines', () => {
     if (labels?.before) assert.equal(labels.before.n, 0, `${w}: before word lands on something`);
   }
 });
+
+// Landmark 18 on a lecture-room screen, 23 Dec: the strokes of the key row moved with the plot and crossed their names, and "0 L" stood on the axis's "4".
+test('in the key row each stroke stands before its name, and an end value keeps off the axis numbers', () => {
+  const ser = courseSeriesSpecimen()!;
+  let rows = 0;
+  for (const w of [330, 380, 430, 515]) for (const sm of [13, 16, 19]) {
+    const ctx = ctxOf('dark', w), { frame, G } = courseFrame({ tool: COURSE_TOOL, ser }, { ...ctx, type: { ...ctx.type, sm } });
+    if (!G.keyRow) continue;
+    rows++;
+    const texts = frame.shapes.filter((s): s is TextShape => s.k === 'text');
+    for (const k of G.keys as { name: string }[]) {
+      const t = texts.find((s) => s.s === k.name)!;
+      assert.ok(frame.shapes.some((s) => s.k === 'line' && s.x2 <= t.x && t.x - s.x2 < 8 && Math.abs(s.y1 - t.y) < sm), `${w} at ${sm}: the stroke of ${k.name}`);
+    }
+    for (const q of ser.tails as { pts: number[][] }[]) assert.ok(texts.find((s) => s.s === endText(q.pts.at(-1)![1]!, ser.unit as string))!.y < G.B, `${w} at ${sm}: above the axis`);
+  }
+  assert.ok(rows > 0);
+});
