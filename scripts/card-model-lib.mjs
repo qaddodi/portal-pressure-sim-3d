@@ -3,6 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { copiedOf, bakedCutOf } from '../src/decks/hp/copied-of.ts';
 import { wordsInOf as base, lapseSeen } from './text/words-model.ts';
+import { readingOrLeak } from '../src/engine/wedge-leak.ts';
 
 const BAKED = fileURLToPath(new URL('../public/baked/', import.meta.url));
 const files = new Map();
@@ -20,7 +21,7 @@ const bakedAt = (ids, id) => { const i = ids.indexOf(id); return i >= 0 ? i : id
 export async function readingsFor(deck, slide) {
   const st = statesOf(deck.id), ids = bakedIds(deck);
   const fpAt = (id) => { const i = bakedAt(ids, id); return i >= 0 ? st?.[i]?.fp ?? null : null; };
-  return (key, at) => { const fp = fpAt(at ?? slide.id); const v = fp?.[key]; return typeof v === 'number' ? v : null; };
+  return (key, at) => { const fp = fpAt(at ?? slide.id); const v = readingOrLeak(key, fp); return typeof v === 'number' ? v : null; };
 }
 
 /** The slide's words as the model takes them, with its readings and a time-lapse's seen values from the baked states. */
