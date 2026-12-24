@@ -5,6 +5,7 @@ import { Color, DepthStencilFormat, DepthTexture, LinearFilter, MeshBasicMateria
 import { ORGAN_VEIL_U, resetOrganVeil } from './uniforms.ts';
 import { sceneKey } from './scene-key.ts';
 import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
+import type { POOL_UNIFORMS } from '../organs/organ-art.ts';
 import { layerListsOf } from '../layer-pass.ts';
 
 /** The plain white every organ is drawn with into the back mask. Exported so the warm-up compiles its program under the splash
@@ -27,6 +28,9 @@ export const MAP_MOTION = { moving: false };
 export const mapSide = (full: number): number => Math.max(2, Math.ceil(full / (MAP_MOTION.moving ? 4 : 2)));
 
 const disposeTargets = (t: { map: WebGLRenderTarget; back: WebGLRenderTarget }): void => { t.map.depthTexture?.dispose(); t.map.dispose(); t.back.dispose(); };
+
+// (the stomach pool's level, ripple and stream opening move on every frame of a bleed and do not show in what veils the vessels: they alone draw no map, KEEP_MAX does)
+const POOL_MOVING: ReadonlySet<string> = new Set(['poolA', 'poolLand', 'poolRun'] satisfies readonly (typeof POOL_UNIFORMS)[number][]);
 
 export class OrganMap {
   private map: WebGLRenderTarget | null = null;
@@ -74,7 +78,7 @@ export class OrganMap {
     // (the scene's matrices are the frame's: the figure's render updated them once before this, 12-prong review P10-04)
     // (the maps draw a few meshes on layers of their own: the layer lists find them without walking the whole scene, compositor.ts)
     const lists = layerListsOf(scene), mapMask = (1 << ORGAN_MAP_LAYER) | (1 << ORGAN_BACK_LAYER);
-    const key = sceneKey(scene, cam, mapMask, fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()], lists.index.forMask(mapMask));
+    const key = sceneKey(scene, cam, mapMask, fullW, fullH, [+want.veil, +want.see, cc.r, cc.g, cc.b, gl.getClearAlpha()], lists.index.forMask(mapMask), POOL_MOVING);
     if (Number.isNaN(key)) { this.stats.unkeyed++; this.key = NaN; this.drawn = 0; }
     else if (key !== this.key) { this.key = key; this.drawn = 0; this.kept = 0; }
     if (this.drawn >= 1 && this.kept < OrganMap.KEEP_MAX) { this.kept++; this.stats.kept++; return; }
