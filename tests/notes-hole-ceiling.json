@@ -137,6 +137,10 @@
    "holes": 14,
    "largestMm2": 4156
   },
+  "spleen": {
+   "holes": 23,
+   "largestMm2": 3306
+  },
   "tips-candidacy": {
    "holes": 18,
    "largestMm2": 2621
