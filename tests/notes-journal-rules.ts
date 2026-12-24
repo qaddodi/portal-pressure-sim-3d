@@ -133,11 +133,11 @@ export function caseClear(t: Laid): string[] {
 
 /** L6: no last-page stub: the last page holds at least LAST_FILL of its page (else the talk ends higher on the page before). */
 export const LAST_FILL = 0.5;
-/** Talks under LAST_FILL, each held to its share today (re-recorded 22 Dec at today's wording, as on 19 Dec; the page maker does not yet even out a short last page); a talk that reaches LAST_FILL comes off. */
+/** Talks under LAST_FILL, each held to its share today (re-recorded 24 Dec at the reshaped talks' wording, as on 19 and 22 Dec; the page maker does not yet even out a short last page);
+ *  a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
-  'choose-treatment': 39, 'budd-chiari': 16, 'varices': 14, 'two-inflows': 16, 'two-lesions': 12, 'tips-complete': 27, 'lobule': 31, 'circulation': 48,
-  'hyperdynamic': 47, 'albumin': 30, 'carvedilol': 37, 'doppler': 44, 'tips-doppler': 22, 'variceal-bleed': 37,
-  'where-resistance': 16, 'spleen': 44,
+  'budd-chiari': 16, 'varices': 14, 'two-lesions': 12, 'tips-complete': 27, 'circulation': 48, 'hyperdynamic': 47, 'doppler': 44,
+  'where-resistance': 16, 'spleen': 44, 'outflow': 33, 'kidney': 12, 'ascites': 14,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];
