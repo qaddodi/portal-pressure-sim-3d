@@ -72,10 +72,10 @@ const STIFFNESS_DATA: CopiedDeck = {
    "line": "Vibration-controlled transient elastography (VCTE) times a shear wave through the right lobe: the faster it travels, the stiffer the liver. A liver stiffness measurement (LSM) {fact:lsm.range-7-to-8-kpa} rules out compensated advanced chronic liver disease (cACLD).",
    "notes": "VCTE (FibroScan) reports the LSM in kPa as the median of 10 valid measurements, with an IQR/median ratio {fact:iqr.lt-30-pct}. Elastography estimates stiffness from the shear wave velocity; fibrosis is one cause of increased stiffness, and inflammation and venous congestion also contribute. A normal liver measures {fact:stiffness.range-4-to-6-kpa}. Obesity, narrow intercostal spaces and ascites cause failed or unreliable measurements; the XL probe helps in obesity. Shear-wave elastography on a conventional ultrasound system gives similar values with its own cut-offs.",
    "ask": [
-    "What does VCTE time to estimate liver stiffness?",
+    "What does VCTE measure to estimate liver stiffness?",
     "A shear wave crossing the liver: the faster it travels, the stiffer the tissue."
    ],
-   "question": "What does VCTE time to estimate liver stiffness?"
+   "question": "What does VCTE measure to estimate liver stiffness?"
   },
   {
    "id": "fibrosis",
