@@ -3,8 +3,8 @@
 import { roomK, typeVars, type Vp } from './type.ts';
 import type { SolveInput, Solved } from './solver.ts';
 
-/** What one placement gives: the readings that stand, and the readings asked for. */
-export interface Sized { readings: number; asked: number }
+/** What one placement gives: the readings that stand, and the readings asked for. `walled`: a larger callout stands beside the names and goes back to the laptop's size with them. */
+export interface Sized { readings: number; asked: number; walled?: boolean }
 /** The slide and screen that keep the laptop's size (one a layer). */
 export interface PlainHold { key: string | null }
 
@@ -16,7 +16,8 @@ export function* keepReadings<V extends Vp, T extends Sized>(vp: V, key: string,
   if (got.readings >= got.asked) return { got, vp };
   yield;
   const small = yield* attempt(plain);
-  if (small.readings <= got.readings) return { got, vp };
+  // (the callout has not gone back yet, so this try cannot show the room it will leave: Schistosomiasis lost its portal venule's reading to a larger "Resistance")
+  if (small.readings < got.readings || (small.readings === got.readings && !got.walled)) return { got, vp };
   hold.key = at;
   return { got: small, vp: plain };
 }

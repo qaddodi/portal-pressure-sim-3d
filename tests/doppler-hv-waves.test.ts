@@ -79,8 +79,10 @@ test('a hepatic vein slide replays its patient with its waves: the same pattern 
     // (the live record alone: what the instrument reads off the Tests card, no slide)
     setSlidePin(null);
     const feed0 = new SampleFeed(); const live = new DopplerModel();
-    for (const p of pieces) { feed0.adopt({ jump: false, probe: h.vessel, samples: p } as never); live.ingest(frame(), feed0); }
-    const want = live.report().pattern;
+    // (the word of the deepest reversal in the live record's last breath, 5 s: a reversal comes and goes with the breath, and the replay holds the breath whole)
+    const DEPTH = ['Monophasic', 'Biphasic', 'Triphasic', 'Large reversal'], words: string[] = [];
+    for (const p of pieces) { feed0.adopt({ jump: false, probe: h.vessel, samples: p } as never); live.ingest(frame(), feed0); words.push(live.report().pattern); }
+    const want = words.slice(-10).sort((x, y) => DEPTH.indexOf(y) - DEPTH.indexOf(x))[0]!;
     // (the slide: its state pinned, the record growing half a second at a time, then ten seconds of replay)
     setSlidePin(h.fp as never);
     const feed = new SampleFeed(); const m = new DopplerModel() as Any; m.slide = true; m.configure({ waves: true });

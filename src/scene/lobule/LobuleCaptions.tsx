@@ -159,7 +159,8 @@ function lobuleAdapter(core: CaptionCore) {
       }
       if (pinned) out.placed.push(pinned);
       const reads = (id: string, form: number) => !!built.meta.get(id)?.forms[form]?.value;
-      return { built, out, items, readings: out.placed.filter((p) => reads(p.id, p.form)).length, asked: items.filter((it) => reads(it.id, 0)).length };
+      const readings = out.placed.filter((p) => reads(p.id, p.form)).length, asked = items.filter((it) => reads(it.id, 0)).length;
+      return { built, out, items, readings, asked, walled: rings().length > 0 };
       };
       const { got: { built, out, items }, vp } = yield* keepReadings(screen as Viewport & Vp, `${deck?.id}/${pos.stop}`, hold, attempt);
       if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] solved:', JSON.stringify({ items: items.length, placed: out.placed.length, view: vw, room: cel.rig.targetRoom, fit: cel.rig.fitRoom, hand: cel.rig.handView, moving: cel.rig.isMoving, corners: [pa, pb, pc, pd], walls: bl.length }));

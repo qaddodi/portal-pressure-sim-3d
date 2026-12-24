@@ -45,12 +45,14 @@ test('on a lecture-room screen every figure word grows by one factor from 900 po
 
 test('a figure whose reading would be lost at the lecture-room size keeps the laptop\'s, whole and for as long as the slide stands', () => {
   const hold: PlainHold = { key: null }, HALL = { w: 1920, h: 1080 }, tries: boolean[] = [];
-  const run = (key: string, room: number, plain: number, vp = HALL) => {
-    const g = keepReadings(vp, key, hold, function* (v) { tries.push(!!(v as { plain?: boolean }).plain); return { readings: (v as { plain?: boolean }).plain ? plain : room, asked: 3 }; });
+  const run = (key: string, room: number, plain: number, vp = HALL, walled = false) => {
+    const g = keepReadings(vp, key, hold, function* (v) { tries.push(!!(v as { plain?: boolean }).plain); return { readings: (v as { plain?: boolean }).plain ? plain : room, asked: 3, walled }; });
     for (;;) { const r = g.next(); if (r.done) return roomK(r.value.vp); }
   };
   assert.equal(run('a', 3, 3), LS.ROOM.k, 'every reading stands: the larger words');
   assert.equal(run('b', 2, 2), LS.ROOM.k, 'today\'s size would lose it too: the larger words');
+  assert.equal(run('w', 2, 2, HALL, true), 1, 'a larger callout holds the room: names and callout go back together');
+  assert.equal(run('v', 3, 3, HALL, true), LS.ROOM.k, 'a callout that costs no reading changes nothing');
   assert.equal(run('c', 2, 3), 1, 'a reading saved: today\'s size');
   tries.length = 0; assert.equal(run('c', 3, 3), 1, 'placed again on the same slide it stays'); assert.deepEqual(tries, [true]);
   assert.equal(run('d', 3, 3), LS.ROOM.k); tries.length = 0; assert.equal(run('d', 1, 3, { w: 1440, h: 900 }), 1); assert.equal(tries.length, 1, 'a laptop is placed once');
