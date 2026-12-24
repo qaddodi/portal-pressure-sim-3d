@@ -40,7 +40,9 @@ export function CaseCard({ slide, deck, read }: { slide: Slide; deck: Deck; read
     // lint-ok layout-read: the card's own height, read once per step on a layout change like the loop below
     const over = (): boolean => inner.getBoundingClientRect().height + pad + 2 > room;
     if (paper) {
-      paper.removeAttribute('data-tight');
+      paper.removeAttribute('data-tight'); paper.removeAttribute('data-snug');
+      // (a pictured card first closes its spacing and keeps the picture, docs/approved/study-card.md 23 Dec 2026; only if that is not enough does the picture give way)
+      if (over() && paper.hasAttribute('data-draw')) { paper.setAttribute('data-snug', ''); if (over()) paper.removeAttribute('data-snug'); }
       if (over()) for (const step of ['', 'compact', 'brief', 'bare']) { paper.setAttribute('data-tight', step); if (!over()) break; }
     }
     for (let k = parseFloat(cs.getPropertyValue('--case-max')) || 2.5; k > 1.2 && inner.getBoundingClientRect().height + pad + 2 > room; k -= 0.1) card.style.setProperty('--case-k', k.toFixed(1));

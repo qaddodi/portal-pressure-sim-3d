@@ -15,7 +15,7 @@ export function StudyScale({ draw, done, options }: { draw: StudyDraw; done: boo
   const { kind, title, min, max, ticks, mark, rows } = draw.scale;
   const x = (v: number): number => at(v, min, max), marks = lettered(draw, options);
   const said = rows.map((r) => `${r.text} ${r.label}`).join('; ');
-  const name = done ? `${title}: ${said}${mark ? `. Line at ${mark.label}` : ''}` : title;
+  const name = done ? `${title}: ${said}${mark ? `. ${mark.label}` : ''}` : title;
   return (
     <div className="pz-study-scale" data-kind={kind} data-mark={mark ? '' : undefined} data-done={done ? '' : undefined} role="img" aria-label={name}>
       <p className="pz-study-title">{title}</p>

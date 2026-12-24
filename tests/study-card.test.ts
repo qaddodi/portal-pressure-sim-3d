@@ -314,6 +314,32 @@ test('every picture is the record\'s own numbers: groups add to the people, rows
   assert.ok(all.length >= 6, 'the six papers are pictured');
 });
 
+// (his 23 Dec words "the question doesn't make any sense": History asked which fall mattered under a bar captioned "fell 20% or more", and HVPG asked for a cut-off over tiles named "Mean HVPG")
+test('a pictured question is not answered by its own card, and the picture shows the answer it asks for', async () => {
+  const mods = await Promise.all([import('../src/decks/source.ts'), import('../src/ui/cards/study-scale.ts')]);
+  const { loadSource, SOURCE_IDS } = mods[0], { lettered, optionNumber } = mods[1];
+  let seen = 0;
+  for (const id of SOURCE_IDS) for (const sl of (await loadSource(id)).slides) {
+    const st = studyOf(sl.tool), c = sl.interact?.commit;
+    if (!st?.draw || !sl.interact || c?.kind !== 'choose') continue;
+    seen++;
+    const at = `${id}/${sl.id}`, right = c.options.find((o) => o.right)!, d = st.draw;
+    const shown = [d.of, d.groups[0].label, d.groups[1].label].join(' ');
+    for (const n of right.text.match(/\d+(?:\.\d+)?\s?(?:%|mmHg)/g) ?? []) {
+      assert.ok(!shown.includes(n) || sl.interact.prompt.includes(n), `${at}: the people's line says "${n}", which is the answer the room is asked for`);
+    }
+    if (!lettered(d, c.options.map((o) => o.text))) continue;
+    const v = optionNumber(right.text)!, drawn = [d.scale.mark?.at, ...d.scale.rows.map((r) => r.value)];
+    assert.ok(drawn.includes(v), `${at}: the right answer (${v}) is the cut-off or a mean the picture draws`);
+    if (d.scale.mark?.at === v) {
+      assert.doesNotMatch(d.scale.title, /^mean\b/i, `${at}: the answers are cut-offs, so the scale over the tiles is not named a mean`);
+      assert.match(d.scale.mark.label, new RegExp(`\\b${v}\\b`), `${at}: the line that is the answer says its number`);
+      for (const r of d.scale.rows) assert.match(r.label, /\bmean\b/, `${at}: a row that draws a mean says so`);
+    }
+  }
+  assert.ok(seen >= 9, 'every pictured question is read');
+});
+
 test('the question card draws the picture asked and answered in one place, the axis empty before and filled after', { timeout: 120_000 }, async () => {
   const live = React.useSyncExternalStore;
   (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
@@ -325,7 +351,7 @@ test('the question card draws the picture asked and answered in one place, the a
     const { useInteract } = await server.ssrLoadModule('/src/ui/deck/interact-state.ts');
     const { CardLayer } = await server.ssrLoadModule('/src/ui/cards/CardLayer.tsx');
     const { useUi } = await server.ssrLoadModule('/src/ui/ui-store.ts');
-    const ASK_D: Interact = { prompt: 'Which HVPG did the paper report that none of the 49 who bled fell below?', commit: { kind: 'choose', options: [
+    const ASK_D: Interact = { prompt: 'No patient who had bled had an HVPG below which value?', commit: { kind: 'choose', options: [
       { text: '8 mmHg', why: 'Higher than that.' }, { text: '10 mmHg', why: 'Higher than that.' }, { text: '12 mmHg', right: true, why: 'None of the 49 who bled had an HVPG less than 12 mmHg.' }, { text: '16 mmHg', why: 'Lower than that.' }] } };
     const tool = { kind: 'study', ...PAPER, draw: DRAWS.hvpg, result: { what: 'Mean HVPG, mmHg', numbers: [{ value: '20.4', label: 'in the 49 who bled' }, { value: '16.0', label: 'in the 44 who had not' }] } };
     const d = play(author('my-paper-d', 'Mine', { slides: [{ id: 'a', title: 'A', line: 'a' }, { id: 'b', title: 'The twelve line', line: 'The line.', tool, interact: ASK_D }] }).deck);
@@ -345,7 +371,7 @@ test('the question card draws the picture asked and answered in one place, the a
         assert.ok(html.includes('<b>93</b> patients with alcohol-associated cirrhosis'), `${at}: the total and who they were`);
         assert.ok(html.includes('<b>49</b> had bled from varices') && html.includes('<b>44</b> had not'), `${at}: the two groups under the bar`);
         assert.match(html, /pz-study-split/); assert.match(html, /pz-study-scale/);
-        assert.ok(html.includes('<b>20.4</b> in the 49 who bled') && html.includes('<b>16.0</b> in the 44 who had not'), `${at}: the numbers are in their place before and after, so the card keeps its size`);
+        assert.ok(html.includes('<b>20.4</b> mean, 49 who had bled') && html.includes('<b>16.0</b> mean, 44 who had not'), `${at}: the numbers are in their place before and after, so the card keeps its size`);
         assert.ok(html.includes(ASK_D.prompt), `${at}: the question's words are kept as they were`);
       }
       assert.doesNotMatch(asked, /pz-study-scale"[^>]*data-done/, `${at}: the axis is empty while asked`);
