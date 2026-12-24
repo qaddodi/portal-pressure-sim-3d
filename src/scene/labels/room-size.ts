@@ -42,14 +42,14 @@ export class FigureSize {
   of<V extends Vp>(vp: V): V { return this.small ? { ...vp, plain: true } : vp; }
 }
 
-/** What a placement leaves out of what the slide asked its names to say: a name with its number, or the change beside it. */
-export function readingsLost(got: { res: Solved; input: SolveInput }, says: ReadonlyMap<string, { vkey: string; say: { delta?: string; alert?: string } }>): number {
+/** What a placement leaves out of what the slide asked its names to say: a name with its number, or the change or the earlier reading beside it. */
+export function readingsLost(got: { res: Solved; input: SolveInput }, says: ReadonlyMap<string, { vkey: string; say: { was?: string; delta?: string; alert?: string } }>): number {
   const at = new Map(got.res.placed.map((p) => [p.id, p.form]));
   let n = 0;
   for (const it of got.input.items) {
     const m = says.get(it.id), form = at.get(it.id);
     if (!m?.vkey || !it.must) continue;
-    if (form === undefined) n++; else if (it.forms[form]?.bare && (m.say.delta || m.say.alert)) n++;
+    if (form === undefined) n++; else if ((it.forms[form]?.bare && (m.say.delta || m.say.alert)) || (m.say.was && !it.forms[form]?.was)) n++;
   }
   return n;
 }

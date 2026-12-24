@@ -30,9 +30,10 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 /* (.lb-word: words that stand on the figure outside the label layer and are set exactly as a figure name, the scope lens's caption (ScopeLens.tsx): the same rule, so they never
    drift apart; the element carries typeVars and lookVars as the layer does. Mohammad, 4 Dec: the lens's labels "more look like the labels we use") */
 .lb .lb-name, .lb-word { min-width: 0; flex: none; font-size: var(--lb-f-name); font-weight: var(--lb-w-name); color: var(--lb-name); }
-/* (a two-line name: the first line stands over the last, which is the name beside the reading; one line of the name's size at the line height, 1.24, up) */
-.lb .lb-name[data-above] { position: relative; }
-.lb .lb-name[data-above]::before { content: attr(data-above); position: absolute; left: 0; bottom: calc(100% + 0.24em); white-space: nowrap; line-height: 1; }
+/* (a two-line name: the first line stands over the last, which is the name beside the reading; 1.42 of the name's size up, type.ts NAME_OVER) */
+/* (the last line is an earlier reading, "25.5 to": one weight lighter than the name over it) */
+.lb .lb-name[data-above] { position: relative; font-weight: var(--lb-w-was); }
+.lb .lb-name[data-above]::before { content: attr(data-above); position: absolute; left: 0; bottom: calc(100% + 0.42em); white-space: nowrap; line-height: 1; font-weight: var(--lb-w-name); }
 .lb .lb-val { margin-left: var(--lb-g-val); position: relative; display: inline-block; font-size: var(--lb-f-val); font-weight: var(--lb-w-val); color: var(--lb-val); }
 .lb[data-form="2"] .lb-val { margin-left: 0; }
 .lb.cc-zone .lb-val:empty { display: none; }   /* (a zone's reading is the oxygen lens's alone: with no reading it takes no room) */

@@ -25,7 +25,7 @@ import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, organPaperAt, type Silhouettes, type To2Screen } from './organ-screen.ts';
 import { x3, y3 } from '../figure-frame.ts';
 import { fmtPressure } from '../../ui/text/line.ts';
-import { LS, TWO_LINES, boxSize, nameAbove, nameRun, organRun, stationRuns, type Say } from './type.ts';
+import { LS, boxSize, nameAbove, nameOverWas, nameRun, organRun, stationRuns, type Say } from './type.ts';
 import { dockKey, type Dock } from './key-dock.ts';
 import { setKeyRoom } from './probe-boxes.ts';
 import { RoomFade, SolveJob, placementPass } from './ride.ts';
@@ -133,6 +133,7 @@ export interface LabelState {
   named: ReadonlySet<string>;
   /** Stations the slide asks to have shown besides the figure's own names (never dropped, dim nothing). */
   shown: ReadonlySet<string>;
+  compared?: ReadonlySet<string>;   // (stations a comparing slide names only while their reading differs from the earlier slide's: ui/deck/compared.ts)
   /** The colour token each lit station's words take. */
   tones: Readonly<Record<string, string>>;
   /** The picked vessel's edge ID (free play), or null. */
@@ -246,7 +247,7 @@ function sayOf(ex: Extras): Say {
   const say: Say = {};
   if (ex.number != null) say.value = ex.number === '—' ? '—' : reservedNumber(ex.lens, ex.number);
   if (ex.unit) say.unit = ex.unit;
-  if (ex.delta || false) say.delta = reservedDelta(ex.lens, ex.delta);
+  if (ex.was) say.was = ex.was; else if (ex.delta) say.delta = reservedDelta(ex.lens, ex.delta);
   if (ex.alert) say.alert = ex.alert;
   return say;
 }
@@ -376,10 +377,10 @@ export class LabelController {
       if (st.presenting) {
         // a slide names exactly the stations it talks about (store.presentLabels = the slide's `labels` and the stations its words light), the varices gated as before
         const onPaper = routeNotes(st.cath) && notesNames.route.includes(s.id);
-        if (!(st.named.has(s.id) || st.shown.has(s.id) || s.id === picked || onPaper)) continue;
-        if (gated === false && s.id !== picked) continue;
-        const word = routeNotes(st.cath) ? notesNames.rename[s.id] : undefined;
-        list.push(this.metaOf(word ? { ...s, name: word } : s));
+        const asked = st.named.has(s.id) || st.shown.has(s.id) || s.id === picked || onPaper;
+        if ((!asked && !st.compared?.has(s.id)) || (gated === false && s.id !== picked)) continue;
+        const word = routeNotes(st.cath) ? notesNames.rename[s.id] : undefined, m = this.metaOf(word ? { ...s, name: word } : s);
+        if (asked) list.push(m); else if (m.say.was) list.push({ ...m, forms: m.forms.filter((f) => f.was) });   // (there for the comparison alone)
         continue;
       }
       if (!free!.show.has(s.id) && !free!.extra.includes(s.id)) continue;
@@ -480,11 +481,10 @@ export class LabelController {
     const P = d.pressure(s.node!);
     const ex = d.extras ? d.extras(s.node!, P, { selected: !!st.picked && s.vessel === st.picked, lit: !!st.tones[s.id], presenting: st.presenting }) : NO_EXTRAS;
     const say = sayOf(ex);
-    const vkey = `${say.value ?? ''}|${say.unit ?? ''}|${say.delta ?? ''}|${say.alert ?? ''}|${say.note ?? ''}`;
+    const vkey = `${say.was ?? ''}|${say.value ?? ''}|${say.unit ?? ''}|${say.delta ?? ''}|${say.alert ?? ''}|${say.note ?? ''}`;
     return { id: s.id, kind: 'station', station: s, forms: this.stationForms(s, rev, vkey, say), vwUnits: 0, rev, say, vkey, ex };
   }
-  /** The forms a station can take, widest first (the full name and reading, the short name and reading, the reading alone).
-   *  Each is its words' width and height in the label type (type.ts) plus the padding; none has a pill. `say` is what follows the name (the unit, the badge, the alert: laid out at the widest). */
+  /** The forms a station can take, widest first (the full name and reading, the short name and reading). `say` is what follows the name (the unit, the badge, the alert: laid out at the widest). */
   stationForms(s: Station, reversed = false, vkey = '', say: Say = {}): Form[] {
     const key = s.id + (reversed ? '|r' : '') + '|' + vkey + '|' + s.name;
     const c = this.formCache.get(key);
@@ -493,21 +493,21 @@ export class LabelController {
     const form = (text: string, runs: ReturnType<typeof stationRuns>, organ = false): Form => { const b = boxSize(runs, vp, d.measure, organ); return { text, w: Math.ceil(b.w * 100) / 100, h: Math.ceil(b.h * 100) / 100 }; };
     if (s.kind === 'organ') forms.push(form(s.name.toUpperCase(), [organRun(s.name)], true));
     else {
-      const has = this.hasNumber(s);
-      forms.push(form(s.name, stationRuns(s.name, has, reversed, '00.0', say)));
-      // (a name that may take two lines: the words' first line over the last, which carries the reading; as wide as the wider of the first line and the last with its reading, and one line taller)
-      const two = TWO_LINES[s.name];
-      if (two) {
-        const [top, last] = two.split('\n') as [string, string], f = form(two, stationRuns(last!, has, reversed, '00.0', say)), w1 = boxSize([nameRun(top!)], vp, d.measure).w;
-        f.w = Math.max(f.w, Math.ceil(w1 * 100) / 100); f.h = Math.ceil((f.h + nameAbove(2, vp)) * 100) / 100; forms.push(f);
-      }
-      if (s.abbr && s.abbr !== s.name) forms.push(form(s.abbr, stationRuns(s.abbr, has, reversed, '00.0', say)));
+      // (the name over its earlier reading, in full, then short, then the short name on one line with both; with no room for any, the new reading alone)
+      const has = this.hasNumber(s), names = [...new Set([s.name, s.abbr || s.name])], was = has ? say.was : undefined, short = names.at(-1)!;
+      const compared = (sy: Say): Form[] => {
+        const w0 = `${was!.replace(/\d/g, '0')} to`, runs = (n: string) => stationRuns(n, true, reversed, '00.0', sy);   // (tabular digits: every digit is as wide as a 0)
+        const f = form('', runs(w0)), h = Math.ceil((f.h + nameAbove(2, vp)) * 100) / 100, wide = (n: string) => Math.max(f.w, form(n, [nameRun(n)]).w);
+        return [...names.map((n): Form => ({ ...f, text: nameOverWas(n, was!), w: wide(n), h, was: true })), { ...form(`${short} ${was} to`, runs(`${short} ${w0}`)), was: true }];
+      };
+      if (was) forms.push(...compared(say));
+      for (const n of names) forms.push(form(n, stationRuns(n, has, reversed, '00.0', say)));
       // (never the number alone: a bare reading says nothing, "5.0" floating in the liver. A name with no room as its short form is left out; Mohammad's play-test, 20 Nov)
       // (the shortenItem: where a label has no room, the unit and the badge go first and the number stays: "Azygos 6.7". Forms here are wider first, so the same steps follow each other.)
       if (has && (say.unit || say.delta || say.alert) && !say.note && !namesQuantity(say.unit ?? '')) {
         const bare: Say = { value: say.value };
-        const f1 = form(s.name, stationRuns(s.name, has, reversed, '00.0', bare)); f1.bare = true; forms.push(f1);
-        if (s.abbr && s.abbr !== s.name) { const f2 = form(s.abbr, stationRuns(s.abbr, has, reversed, '00.0', bare)); f2.bare = true; forms.push(f2); }
+        if (was) forms.push(...compared(bare).map((f) => ({ ...f, bare: true })));
+        for (const n of names) forms.push({ ...form(n, stationRuns(n, has, reversed, '00.0', bare)), bare: true });
       }
     }
     this.formCache.set(key, forms);
@@ -826,7 +826,7 @@ export class LabelController {
   private isNamed(m: Meta): boolean {
     const st = this.state;
     if (st.named.has(m.station.id)) return true;
-    return !!st.picked && m.station.vessel === st.picked;
+    return !!m.say.was || (!!st.picked && m.station.vessel === st.picked);
   }
 
   /** The reading whole, from its raw value (Draw.whole). */

@@ -53,7 +53,7 @@ export interface SlideFigure {
 }
 
 /** The slide at `stop` of a deck, on a screen, with a pressure unit on every reading (as a slide's labels carry it). Null for a view that is not the body figure. */
-export function slideFigure(deckId: string, stops: DeckStops, stop: number, screen: AnyScreen, opts: { unit?: string; organNames?: boolean; stents?: StentView; drawn?: (v: { kind: string; id?: string }) => boolean; plain?: boolean; /** the change every reading says beside its number */ delta?: string } = {}): SlideFigure | null {
+export function slideFigure(deckId: string, stops: DeckStops, stop: number, screen: AnyScreen, opts: { unit?: string; was?: string; organNames?: boolean; stents?: StentView; drawn?: (v: { kind: string; id?: string }) => boolean; plain?: boolean; /** the change every reading says beside its number */ delta?: string } = {}): SlideFigure | null {
   const vp = opts.plain ? { ...ALL_SCREENS[screen], plain: true } : ALL_SCREENS[screen], s = stops[stop]!;
   const pos = { stop, beat: s.kind === 'slide' && (s.slide.vignette || s.slide.question || (s.slide as { interact?: unknown }).interact) ? 1 : 0 };
   const v = viewAt(stops, pos, lastSlideShot(stops));
@@ -74,10 +74,13 @@ export function slideFigure(deckId: string, stops: DeckStops, stop: number, scre
     words: () => plan.cards.find((c) => c.slot === 'words')?.rect ?? null, blockers: () => blockers, measure,
     pressure: (n) => 4 + ((n.length * 1.7) % 18), reading: () => null, cathere: () => 0, drawn: opts.drawn ?? ((v) => v.kind !== 'collateral' && v.kind !== 'shunt'),
     ...(opts.stents ? { stents: () => opts.stents! } : {}),
-    extras: (_n, P) => ({ ...NO_EXTRAS, number: P == null ? null : P.toFixed(1), unit: labelUnit({ selected: false, presenting: true, key: lab.key, unit }) , ...(opts.delta ? { delta: opts.delta } : {}) }),
+    extras: (_n, P) => ({
+      ...NO_EXTRAS, ...(opts.was ? { was: opts.was } : {}), number: P == null ? null : P.toFixed(1), unit: labelUnit({ selected: false, presenting: true, key: lab.key, unit }),
+      ...(opts.delta ? { delta: opts.delta } : {}),
+    }),
   } as LabelDeps;
   const ctl = new LabelController(deps);
-  ctl.setState({ ...NO_STATE, key: lab.key, named: lab.named, shown: lab.shown, cath: lab.cath, presenting: true, organNames: opts.organNames ?? true });
+  ctl.setState({ ...NO_STATE, key: lab.key, named: lab.named, shown: lab.shown, compared: lab.compared, cath: lab.cath, presenting: true, organNames: opts.organNames ?? true });
   const lines: [number, number, number, number][] = [];
   for (const c of figureCourses()) {
     if (c.v.kind === 'collateral' || c.v.kind === 'shunt') continue;

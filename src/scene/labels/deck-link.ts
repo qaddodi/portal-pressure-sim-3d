@@ -3,8 +3,11 @@
 import { useUi } from '../../ui/ui-store.ts';
 import { viewAt, lastSlideShot, lastCath, type Stop } from '../../ui/deck/presenter-machine.ts';
 import type { CathState, Slide, SlideScene } from '../../decks/schema.ts';
-import { copiedSlideOf } from '../../decks/hp/copied-of.ts';
+// lint-ok layer-order: the slide's own record, as this file has always read it
+import { copiedOf, copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import { figurePlan } from '../../ui/deck/figure-plan.ts';
+// lint-ok scene-imports-ui: the talk tells the labels what its slide compares (this file is that link)
+import { comparedStations } from '../../ui/deck/compared.ts';
 import { stationsOfTerms } from './stations.ts';
 import { useLabels } from './store.ts';
 import { KEY_LENSES, STAIN_KEY, keyPlace, keyModel, keyNameShown } from './key.ts';
@@ -18,7 +21,9 @@ import { gatedSlide } from '../../ui/cards/proc-gate.ts';
 import { criteriaHasCase } from '../../ui/charts/criteria/rows.ts';
 
 export interface LabelsAt {
-  named: Set<string>; shown: Set<string>; tones: Record<string, string>; cath: CathState | null;
+  named: Set<string>; shown: Set<string>;
+  /** the stations a comparing slide names while their reading differs from the earlier slide's (ui/deck/compared.ts) */
+  compared: Set<string>; tones: Record<string, string>; cath: CathState | null;
   /** the lens whose colour key the slide shows on the figure (null: none) */
   key: string | null;
   /** a centred panel stands over the figure: its names stand aside */
@@ -28,7 +33,7 @@ export interface LabelsAt {
   /** only these organ stations are named (`organ:` ids) while Organ names is on; null/absent: all */
   organOnly?: ReadonlySet<string> | null;
 }
-const NONE = (cath: CathState | null = null, key: string | null = null): LabelsAt => ({ named: new Set(), shown: new Set(), tones: {}, cath, key });
+const NONE = (cath: CathState | null = null, key: string | null = null): LabelsAt => ({ named: new Set(), shown: new Set(), compared: new Set(), tones: {}, cath, key });
 
 /** The colour key a slide shows on the figure (Mohammad, 26 Nov: "every slide that colours the figure", captures 36b7deac and 2274649a).
  *  The rule is the figure's, not the slide's controls: a figure on screen is always drawn in some lens, Pressure included (the default colours the vessels
@@ -175,7 +180,8 @@ export function labelsAt(stops: Stop[], pos: { stop: number; beat: number }, dec
     // (an organ the slide outlines is named whatever the Organ names switch says, as a station it names is whatever the Labels setting says: 4 Dec bug hunt M7, Mohammad's rule of 24 Nov)
     const organs = p.organs.map((o) => `organ:${o.id.split('-')[0]}`);
     const organOnly = copied.organNames ? new Set(copied.organNames.map((o) => `organ:${o}`)) : null;
-    return { named: new Set(Object.keys(p.tones)), shown: new Set([...p.labels, ...organs]), tones: p.tones, cath: v.cath, key, panel, controls, organOnly };
+    const compared = new Set(comparedStations(copied, (deckId ? copiedOf(deckId) : null)?.slides.indexOf(copied) ?? 0));
+    return { named: new Set(Object.keys(p.tones)), shown: new Set([...p.labels, ...organs]), compared, tones: p.tones, cath: v.cath, key, panel, controls, organOnly };
   }
   return { ...NONE(v.cath, key), named: namedBy(v.slide), panel, controls };
 }
@@ -202,7 +208,7 @@ export function linkLabelsToDeck(): () => void {
     const keyed = deck ? true : owns;   // (no talk: the key is left as it is unless a talk had set it)
     const sameKey = !keyed || cur.key === next.key;
     const same = (cur.pressed === null || !keyed) && cur.presenting === !!deck
-      && cur.cath === next.cath && sameSet(cur.named, next.named) && sameSet(cur.shown, next.shown) && sameTones(cur.tones, next.tones) && sameKey
+      && cur.cath === next.cath && sameSet(cur.named, next.named) && sameSet(cur.shown, next.shown) && sameSet(cur.compared, next.compared) && sameTones(cur.tones, next.tones) && sameKey
       && cur.panel === !!next.panel && sameNames(cur.controls, next.controls ?? []) && sameOnly(cur.organOnly, next.organOnly);
     if (!same) {
       const { key, ...rest } = next, own = { controls: next.controls ?? [], panel: !!next.panel, presenting: !!deck, organOnly: next.organOnly ?? null };

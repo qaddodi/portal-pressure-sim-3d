@@ -6,6 +6,8 @@
 import { setSlidePressures, setLiveReads } from '../../scene/lobule/read-model.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
+import { earlierFp, setEarlierFp } from '../../scene/labels/earlier.ts';
+import { deltaFpAt } from '../cards/tile-model.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { edgeIndex, liveFp, tenthsKey, engineFrames } from '../../decks/hp/figure-engine.ts';
 import { useSlidePin } from '../tests/slide/pin.ts';
@@ -82,7 +84,7 @@ export function linkFigure(): () => void {
   const sync = () => {
     const { stops, pos, deck } = useUi.getState();
     lastPlan = null; lastReads = null; lastSlide = ''; lastDeck = ''; lastIndex = -1;
-    let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null, slideLymph: number | null = null;
+    let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null, slideLymph: number | null = null, earlier: Fp | null = null;
     const stop = stops[pos.stop];
     if (deck && stop?.kind === 'slide') {
       const v = viewAt(stops, pos);
@@ -98,11 +100,13 @@ export function linkFigure(): () => void {
         slideP = reads.fp?.at?.P ?? null;
         slideLymph = (reads.fp as { hepLymph?: number } | null | undefined)?.hepLymph ?? null;
         since = sinceP(deck.id, index, plan);
+        earlier = deltaFpAt(copiedOf(deck.id)!.slides, useStates.getState().results[deck.id] as Parameters<typeof deltaFpAt>[1], index) as Fp | null;
         // one signature for what the slide asks and the numbers its cards print: a repeat of either changes nothing
         next = `${deck.id}/${copied.id}|${JSON.stringify(calls)}|${since ? since.length : ''}`;
       }
     }
     setSlidePressures(slideP, slideLymph);   // (the lobule's and the sinusoid's names print the slide's own pressures, as its cards do)
+    if (earlierFp() !== earlier) { setEarlierFp(earlier); clock.invalidate('labels-earlier'); }   // (the figure's labels compare with the state the card counts from)
     if (next === key) return;
     const sameSlide = key.split('|')[0] === next.split('|')[0] && !!next;
     key = next;
@@ -165,6 +169,6 @@ export function linkFigure(): () => void {
   const offLanded = onLanded(flush);
   return () => {
     off(); offLive(); offLapse(); setLiveReads(false); offStates(); offVariant(); offLanded(); stopSeq(); pending = null;
-    apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null);
+    apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null); setEarlierFp(null);
   };
 }
