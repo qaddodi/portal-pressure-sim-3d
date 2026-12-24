@@ -81,7 +81,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   },
   // the two albumin papers' questions (11 Dec 2026, moved here from the copied deck: a copy carries no 3D field)
   'albumin/gines': {
-    prompt: "Without albumin after each paracentesis, what happened?",
+    prompt: "What happened to the patients given no albumin after each paracentesis?",
     commit: {
       kind: "choose",
       options: [
@@ -132,7 +132,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   },
   // the two papers Mohammad picked for the study card (11 Dec 2026): the room guesses the paper's share, then the card says what the paper found
   'next-bleed/nsbb-paper': {
-    prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 rebled over a mean of 28 months?',
+    prompt: 'Of the 25 whose HVPG fell 20% or more on propranolol, what share rebled?',
     commit: { kind: 'choose', options: [
       { text: 'Almost none: about 1 in 12', right: true, why: '2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
       { text: 'About 1 in 4', why: 'Fewer than that: 2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
@@ -141,7 +141,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     ] },
   },
   'variceal-bleed/blood-paper': {
-    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below {fact:hemoglobin.below-7-gdl} was compared with below {fact:hemoglobin.below-9-gdl}. What share of the restrictive group was alive at 6 weeks?',
+    prompt: 'What share of the restrictive group was alive at 6 weeks?',
     commit: { kind: 'choose', options: [
       { text: 'About 80%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
       { text: 'About 88%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
@@ -205,14 +205,14 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   },
   // (Mohammad picked the paper card for this slide, 11 Dec: the room guesses the lowest HVPG among the 49 who had bled, Garcia-Tsao, Hepatology 1985, PMID 3873388)
   'hvpg/hvpg-paper': {
-    prompt: 'Which HVPG did the paper report that none of the 49 who bled fell below?',
+    prompt: 'No patient who had bled had an HVPG below which value?',
     commit: {
       kind: 'choose',
       options: [
-        { text: '8 mmHg', why: 'In this cohort, none of the 49 who bled had an HVPG less than 12 mmHg, so 8 is not the threshold the paper reports.' },
-        { text: '10 mmHg', why: 'In this cohort, none of the 49 who bled had an HVPG less than 12 mmHg. Ten is the CSPH threshold, not the one this paper reports.' },
-        { text: '12 mmHg', right: true, why: 'In this cohort, none of the 49 who bled had an HVPG less than 12 mmHg. The abstract gives that threshold, not the lowest value.' },
-        { text: '16 mmHg', why: 'Sixteen is the mean of the 44 who had not bled. None of those who bled was under 12.' },
+        { text: '8 mmHg', why: 'The line is higher: none of the 49 who had bled had an HVPG less than 12 mmHg.' },
+        { text: '10 mmHg', why: 'Ten is where clinically significant portal hypertension begins. None of the 49 who had bled had an HVPG less than 12 mmHg.' },
+        { text: '12 mmHg', right: true, why: 'None of the 49 who had bled had an HVPG less than 12 mmHg. Their mean was 20.4 mmHg, against 16.0 in the 44 who had not bled.' },
+        { text: '16 mmHg', why: 'Sixteen is the mean of the 44 who had not bled. None of the 49 who had bled had an HVPG less than 12 mmHg.' },
       ],
     },
   },
@@ -345,8 +345,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   },
   // (Kidney rebuild, deck review approved 11 Dec: Unikowsky 1983, J Clin Invest, PMID 6630520, numbers from the abstract)
   'kidney/dogs': {
-    prompt: 'Dogs were given biliary cirrhosis and, at the same operation, a side-to-side portacaval shunt that let the liver drain. ' +
-      'On 35 mEq of sodium a day, how many retained sodium and formed ascites while the shunt stayed open?',
+    prompt: 'Dogs with biliary cirrhosis were given a side-to-side portacaval shunt that drained the liver. On 35 mEq of sodium a day, how many with an open shunt formed ascites?',
     commit: {
       kind: 'choose',
       options: [
@@ -359,7 +358,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   },
   // (Kidney rebuild, deck review approved 11 Dec: Jalan 1997, Gut, PMID 9203948, numbers from the abstract)
   'kidney/jalan': {
-    prompt: 'In patients with a TIPS, the shunt was occluded at a routine portogram while the blood flow to one kidney was measured. What happened to it?',
+    prompt: 'In patients with a TIPS, the shunt was occluded during a routine portogram. What happened to renal blood flow?',
     commit: {
       kind: 'choose',
       options: [
@@ -372,7 +371,7 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
   },
   // (the paper card's multiple choice on Bureau 2004, Gastroenterology, PMID 14762784: Mohammad, 11 Dec, "agree with all six", then "Make it multiple Choice not slider")
   'tips-complete/covered': {
-    prompt: 'Eighty patients were given a TIPS with a covered or a bare stent and followed for a median of 300 days. What share of the bare stents failed?',
+    prompt: 'Over a median of 300 days, what share of the bare stents became dysfunctional?',
     commit: {
       kind: 'choose',
       options: [

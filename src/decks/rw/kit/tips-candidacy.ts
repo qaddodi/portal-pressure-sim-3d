@@ -153,7 +153,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "ppg"
    ],
    "vignette": "A 79-year-old woman with MASLD cirrhosis bled from varices; banding controlled it. Child–Pugh C 12, creatinine 1.3 mg/dL, no heart failure.",
-   "caseQ": "Does she get the same TIPS?",
+   "caseQ": "Should she have a preemptive TIPS too?",
    "tool": {
     "kind": "criteria",
     "title": "Preemptive TIPS criteria beside Child–Pugh",
@@ -603,7 +603,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ],
    "vignette": "A 66-year-old man with MASLD cirrhosis has ascites that returns after every paracentesis. His jugular veins are distended with large v waves, and the " +
     "echocardiogram shows severe tricuspid regurgitation with a dilated, poorly contracting right ventricle.",
-   "caseQ": "Will a TIPS clear it?",
+   "caseQ": "Will a TIPS clear his ascites?",
    "kicker": "The heart",
    "site": "cardiac",
    "title": "The raised right atrial pressure",
@@ -704,7 +704,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
     "he"
    ],
    "vignette": "A 63-year-old woman with refractory ascites had one episode of overt encephalopathy after a GI bleed two years ago. She takes lactulose. MELD 12.",
-   "caseQ": "Does that rule out a TIPS?",
+   "caseQ": "Does her past encephalopathy rule out a TIPS?",
    "kicker": "The brain and age",
    "site": "sin",
    "title": "A past episode of overt encephalopathy",
