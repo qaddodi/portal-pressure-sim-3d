@@ -60,3 +60,8 @@ export function figureDpr(detail: number, sharpMoving: boolean, moving: boolean,
 
 /** The stage fills the window: its area in CSS pixels (0 where there is no window). */
 export const stagePixels = (): number => (typeof window === 'undefined' ? 0 : (window.innerWidth || 0) * (window.innerHeight || 0));
+
+// A phone held 60 a second for about ten seconds of turning, then slowed itself to 13 (?perf 24 Dec): half the frames, the same pictures.
+export const TURN_FRAME_MS = 33;
+/** The clock's frame floor for a moving figure: a phone's alone (the lite figure has its own, state/lite.ts). */
+export const turnFloor = (layout: string | undefined, moving: boolean): number => (moving && layout?.startsWith('phone') ? TURN_FRAME_MS : 0);

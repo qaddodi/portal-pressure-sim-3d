@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock, type Env } from '../src/clock/frame.ts';
+import { TURN_FRAME_MS, turnFloor } from '../src/scene/quality.ts';
 import { FrameProbe, LITE_FRAME_MS, LITE_KEYS, PROBE_FRAMES, SLOW_FIRST_MS, isSoftwareRenderer, withLite, type LiteOwn } from '../src/state/lite.ts';
 import { softwareRenderer } from '../src/boot/webgl.ts';
 import { figureDpr } from '../src/scene/quality.ts';
@@ -58,6 +59,21 @@ test('lite draws at 1x whatever Figure detail says, and at 2x when it is not lit
   assert.equal(figureDpr(0, false, true, 3, true), 1);
   assert.equal(figureDpr(2, true, false, 3), 1.5);
   assert.equal(figureDpr(2, true, false, 1, true), 1);
+});
+
+test('a moving figure on a phone is paced to 30 frames a second; a resting one, and a tablet\'s or a Mac\'s, are not', () => {
+  assert.equal(turnFloor('phone', true), TURN_FRAME_MS); assert.equal(turnFloor('phone-side', true), TURN_FRAME_MS);
+  for (const [layout, moving] of [['phone', false], ['tablet', true], ['desktop', true], [undefined, true]] as const) assert.equal(turnFloor(layout, moving), 0, `${layout} ${moving}`);
+  let t = 1000, id = 0;
+  const q = new Map<number, (t: number) => void>();
+  const c = createClock({ raf: (cb) => { q.set(++id, cb); return id; }, cancel: (i) => { q.delete(i); }, now: () => t });
+  let n = 0;
+  c.on('render', () => { n++; });
+  c.setFrameFloor(TURN_FRAME_MS);
+  const h = c.hold('turn');
+  for (let i = 0; i < 60; i++) { t += 16.7; const cbs = [...q.values()]; q.clear(); cbs.forEach((cb) => cb(t)); }   // one second of vsyncs
+  h.release();
+  assert.ok(n >= 29 && n <= 31, `30 frames in a second, got ${n}`);
 });
 
 test('the clock frame floor: about every third vsync at 60 Hz, none when off, real time, and an idle loop wakes at once', () => {
