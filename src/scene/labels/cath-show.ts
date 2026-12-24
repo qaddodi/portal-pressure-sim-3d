@@ -5,7 +5,6 @@
 // and something changed, and `step` every frame; the layer writes what `frame` holds as transform and opacity.
 import type { CathState, ReadingKey } from '../../decks/schema.ts';
 import { HV_VALID_KEY } from '../../engine/hv-flag.ts';
-import type { LeakKey } from '../../engine/wedge-leak.ts';
 import type { Box } from './geometry.ts';
 import { LABEL_NAMES } from './names.ts';
 import { LS, type Vp } from './type.ts';
@@ -28,9 +27,9 @@ export interface CathText {
 export const BLOCKED_SAYS = { first: 'Occluded', then: 'No reading', afterMs: 2600 } as const;
 /** What the tip says while the wedge is not isolated (the contrast escapes through a vein-to-vein communication): words only, in the free card's place, no pressure. */
 export const NOT_ISOLATED_SAY = 'Wedge not isolated';
-export type CathKey = ReadingKey | typeof HV_VALID_KEY | LeakKey;
+export type CathKey = ReadingKey | typeof HV_VALID_KEY | 'whvpLeak' | 'hvpgLeak';
 /** The readings as the cards print them. A wedge the engine calls not isolated (hvpgValid 0) says so in words while it stands wedged;
- *  read as a result, before the contrast gives it away, it shows the low numbers the operator sees (engine/wedge-leak.ts). */
+ *  read as a result, before the contrast gives it away, it shows the low numbers the operator sees (the engine's whvpLeak and hvpgLeak). */
 export function cathReadings(cath: CathState | null, r: (key: CathKey) => number | null, f: (v: number | null) => string): CathText {
   const leaks = r(HV_VALID_KEY) === 0, low = leaks && cath === 'result';
   if (leaks && cath === 'wedge') return { f: '', w: '', h: '', hv: null, say: NOT_ISOLATED_SAY };

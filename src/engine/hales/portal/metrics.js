@@ -101,14 +101,16 @@ export function computeMetrics(eng, out = null, opts = null) {
     measured = spareOf(r).meas;
     measured.vein = cath.vein; measured.fhvp = hold(eng, 'mfhvp', P[ni[HV_NODE[cath.vein]]]); measured.wedged = cath.wedged; measured.whvp = cath.wedged ? hold(eng, 'mwhvp', P[ni[WEDGE_NODE[cath.vein]]]) : null;
     // The catheter study's own state (18 Dec 2026, PSVD): a hepatic vein-to-vein communication (params.catheter.communication) lets the wedged segment drain through a
-    // neighbouring vein, so the balloon does not isolate it: the venogram shows the contrast escaping, the tracing is unstable and no HVPG is reported, until the balloon is re-wedged
-    // past the branch (params.catheter.beyond). It is a finding of the STUDY, not of the liver: it adds no edge and no pressure penalty (no source read gives the size of the error),
-    // nothing here reaches hvpgTrue, lsm or any pressure, and the pressures the physiology reads stay the same. Seijo 2012 (PMID 22721839): communications in 49 % of 39, no reading in 12.
+    // neighbouring vein, so the balloon does not isolate it: the venogram shows the contrast escaping and no HVPG is reported, until the balloon is re-wedged past the branch
+    // (params.catheter.beyond). It is a finding of the STUDY, not of the liver: nothing here reaches hvpgTrue, lsm or any pressure the physiology reads. What the operator sees
+    // meanwhile, falsely low, is whvpLeak and hvpgLeak (engine wedgeLeak; null when nothing leaks). Seijo 2012 (PMID 22721839): communications in 49 % of 39, no reading in 12.
     const leaks = !!(cath.communication && !cath.beyond && cath.wedged);
     measured.valid = !leaks; measured.reason = leaks ? 'vein-to-vein-communication' : null;
     measured.venogram = cath.wedged ? (leaks ? 'escapes' : 'contained') : null;
     if (leaks) measured.whvp = null;
     measured.hvpg = measured.whvp != null ? measured.whvp - measured.fhvp : null;
+    const low = leaks ? hold(eng, 'mleak', eng.wedgeLeak(cath.vein, P).whvp) : null;
+    measured.whvpLeak = low; measured.hvpgLeak = low != null ? tenthGap(low, measured.fhvp, low - measured.fhvp) : null;
   }
   // (the red wale is the event's own state (the two-breath mean, with the event's hold and its lower clear), so the scope, the cards and the event say one thing: wall-read.js redWaleFlag)
   const ratioMean = eng.vitM?.[4] ?? varE.ratio;

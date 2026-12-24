@@ -52,7 +52,9 @@ export interface Metrics {
   /** The catheter study as it stands (null with no catheter in a hepatic vein). valid false, reason 'vein-to-vein-communication': the wedged segment drains through a neighbouring
    *  vein (params.catheter.communication) and the balloon is not yet past the branch (params.catheter.beyond), so whvp and hvpg are null and no HVPG is reported. venogram: 'escapes'
    *  (contrast leaves the segment) or 'contained' when wedged, else null. The liver's own pressures are untouched. */
-  measured?: { vein: 'R' | 'M' | 'L'; fhvp: number; wedged: boolean; whvp: number | null; hvpg: number | null; valid: boolean; reason: 'vein-to-vein-communication' | null; venogram: 'contained' | 'escapes' | null } | null;
+  measured?: { vein: 'R' | 'M' | 'L'; fhvp: number; wedged: boolean; whvp: number | null; hvpg: number | null; valid: boolean; reason: 'vein-to-vein-communication' | null; venogram: 'contained' | 'escapes' | null;
+    /** What the leaking wedge reads, falsely low (null when it does not leak): never an HVPG to report. */
+    whvpLeak: number | null; hvpgLeak: number | null } | null;
   /** Each portal gradient at its own sampling sites, mmHg: portocaval (= ppg, to the IVC at the ostia), portoatrial (to the right atrium), eus (the left portal vein to the left hepatic vein, EUS_SITES; null when that vein is
    *  shut: eusValid false, eusReason 'left-hepatic-vein-shut', eusSite the two nodes and the vein it reads: show no bracket or number then), shunt[id] (to the solved node that shunt drains into), device[id] (the stent's own drop), ivcSolved (the suprahepatic
    *  IVC node) and ivcOffset (the ostial reference's lift above it). */

@@ -55,7 +55,7 @@ export const HVPG_SCRIPT = {
   ticks: [[T.inflate, 'balloon up']],   // (the balloon's tick and its words come with the balloon, not before: Mohammad, 12 Nov 2026)
   ymax: (v) => Math.max(15, Math.ceil((Math.max(v.whvp, v.fhvp) + 5) / 5) * 5),
 };
-// A wedge that is not isolated (a venovenous collateral drains the segment). The levels handed in are already the leaking wedge's own (engine/wedge-leak.ts), so the pressure rises
+// A wedge that is not isolated (a venovenous collateral drains the segment). The levels handed in are already the leaking wedge's own (the engine's wedgeLeak), so the pressure rises
 // only that far; the tracing keeps more of its beat than a sealed one (LEAK_DAMP of the wedged damping, a drawing choice).
 export const LEAK_DAMP = 0.35;
 /** The leaking wedge read as if it were sound: the low WHVP and HVPG an operator would write down before the contrast injection. */

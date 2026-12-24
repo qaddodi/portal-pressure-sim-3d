@@ -1,5 +1,5 @@
 // A falsely low HVPG in the HVPG talk: a patient whose gradient is truly high, a venovenous collateral that drains the wedge, the re-wedge past it (his ruling, 23 Dec 2026).
-// No pressure is typed: the true readings are the model's, the leaking wedge's are engine/wedge-leak.ts on the same state ({whvpLeak}, {hvpgLeak}).
+// No pressure is typed: the true readings are the model's, and so are the leaking wedge's ({whvpLeak}, {hvpgLeak}: the engine's wedgeLeak, his card, 24 Dec 2026).
 import type { CopiedSlide } from './hp/types.ts';
 
 const CATH = { kind: 'hvpg', catheter: true } as const;
@@ -45,8 +45,9 @@ export const WEDGE_SLIDES: CopiedSlide[] = [
       'Contrast injected beyond the inflated balloon should stay in the vein. Here it fills a neighboring hepatic vein, so blood behind the balloon ' +
       'still flows out, and the WHVP falls from the sinusoidal pressure toward the free pressure. How far it falls depends on the size of the ' +
       'collateral. In 222 measurements, mild shunts changed little; with moderate shunts the mean HVPG was 13.9 mmHg against a portal gradient of ' +
-      '25.0 mmHg, and with severe shunts 8.3 against 23.5 mmHg (Ma 2020). The HVPG is not valid and is not reported. The low readings here are the ' +
-      'severe-shunt ratio from that study applied to the pressures of this patient. The place of the collateral is a drawing choice. ' +
+      '25.0 mmHg, and with severe shunts 8.3 against 23.5 mmHg (Ma 2020). The HVPG is not valid and is not reported. The low readings here are ' +
+      'the model\'s: blood crosses the sinusoids of the wedged segment and leaves by the collateral, whose width was set to match the severe shunts in ' +
+      'that study. The place of the collateral is a drawing choice. ' +
       'Sources: Ma 2020 (PMID 33261743); Seijo 2012 (PMID 22721839).',
     ask: [
       'Contrast injected beyond the inflated balloon fills a neighboring hepatic vein. Can you report the HVPG?',

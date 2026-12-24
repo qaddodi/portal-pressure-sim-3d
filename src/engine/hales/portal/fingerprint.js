@@ -105,6 +105,8 @@ export function fingerprintOf(m, { P = null, Q = null, D = null, copy = false, p
     // The catheter study's verdict (metrics measured, 18 Dec 2026): wedgeValid false with wedgeReason 'vein-to-vein-communication' while the balloon has not been re-wedged past a
     // hepatic vein-to-vein branch (no HVPG is reported then); venogram 'contained' or 'escapes' (null: no wedged injection). hvpgValid above is untouched: it is the Budd-Chiari rule.
     wedgeValid: m.measured?.valid !== false, wedgeReason: m.measured?.reason ?? null, venogram: m.measured?.venogram ?? null,
+    // (What that leaking wedge reads, falsely low (metrics whvpLeak, hvpgLeak): only on a state whose wedge leaks, so no other state carries the keys.)
+    ...(m.measured?.whvpLeak != null ? { whvpLeak: m.measured.whvpLeak, hvpgLeak: m.measured.hvpgLeak } : null),
     svr: m.svr, spl: m.splanchnicIn,   // (the systemic vascular resistance, (MAP − RA) ÷ CO in mmHg·min/L, and the splanchnic arterial inflow in L/min: the change-from-healthy chart, tool-shift.js)
     // (rihValid and rihReason: false and 'flow-too-low' or 'flow-against-gradient' when a segment of a lobe carries too little flow, or runs against its drop, for a resistance to be read: then rih is null and a page prints no number. liverResRead.)
     ...rihOf(P, Q),

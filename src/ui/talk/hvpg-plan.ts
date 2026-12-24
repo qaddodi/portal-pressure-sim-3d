@@ -1,7 +1,6 @@
 // The pure parts of the HVPG tracing card (tool-hvpg.js): the readings' order and times, the step a catheter slide is at, the settled levels. No React, so node can hold them to the decks.
 import { T } from '../tests/kit/hvpg-clock.js';
 import { tenthGap } from '../../engine/hales/core/gap.js';
-import { leakReadings } from '../../engine/wedge-leak.ts';
 
 type Rec = Record<string, unknown>;
 export type HvpgStep = 'free' | 'wedge' | 'result';
@@ -14,8 +13,7 @@ export const stepsOf = (tool: Rec, cath: unknown): HvpgStep | null => (tool.cath
 
 /** The levels a card shows from a settled state: the two pressures (`leak`: the wedge as a venovenous collateral leaves it), and the HVPG as the difference of them as printed. */
 export function levelsOf(m: Rec | null | undefined, leak = false): { fhvp: number; whvp: number; hvpg: number } | null {
-  const low = leak ? leakReadings(m) : null, f = m?.fhvp, w = low ? low.whvpLeak : m?.whvp;
-  const own = low ? low.hvpgLeak : m?.hvpg;
+  const f = m?.fhvp, w = leak ? m?.whvpLeak : m?.whvp, own = leak ? m?.hvpgLeak : m?.hvpg;
   return typeof f === 'number' && typeof w === 'number' && Number.isFinite(f) && Number.isFinite(w)
     ? { fhvp: f, whvp: w, hvpg: (tenthGap as (a: number, b: number, c: unknown) => number)(w, f, own) } : null;
 }

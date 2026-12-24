@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "fe743f546a23ae2f238ce85e2a73095abbdfa852"
+    "commit": "bbe58893cb1ff702ea07f24cf136c24ac0e19f76"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -15,7 +15,7 @@
     "hales/host/handlers.js": "f4514caa3adc7a7fbc032f705a8d9e4be7a5618ef6de5daa978cecb0fc9836cd",
     "hales/host/history.js": "6659d60610bc8a719119a73e5c7b03c1fdf9761d992f3ddf29d6cf10afefbbc4",
     "hales/host/patients.js": "f0e2fcbfb6fa43ec647eb75042a145ee45d6ba2e82977679a087b461b5638d93",
-    "hales/host/protocol.d.ts": "8db5726d18145db1922cdee4d6b48033b060217a3d96b39b8187702df534be6b",
+    "hales/host/protocol.d.ts": "794251eabb67c97a12a57ac339469d34d06aea76b35e1110ca696af7c186def8",
     "hales/host/slides.js": "510b57f64de62b2cea98b6cb44c5c7797978019e0cddebb4f1b01529bb57cbbe",
     "hales/host/state.js": "64f346542fc349ed3a43352ccf0021850a09ed0626e411a22f2ca14c046f19cc",
     "hales/host/transitions.js": "aac0fa646d070713a40bbec913e6f0d6fab2af8e991695a65a2d8b23fbcddf31",
@@ -27,11 +27,11 @@
     "hales/portal/bedside-rest.js": "27db3dc7051edd8d9768e92116406b9a380f0bc155f77ba5e483438a6751fec9",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "efbd2946dcf6724a339569f24b15c2022d5e8ade9ac932028774a5192b61eca5",
+    "hales/portal/engine.js": "3a84f02a56f5cee8fdfb5785bdcda149ef19539885b1b849d6ee469e437c02a1",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "ac67dd0bf060d04a49c31ead779ceecec0c804ba5f68f16400be70e4b8942f0f",
-    "hales/portal/fingerprint.js": "8210b5ae676655b843fe0eccf1029d7d94be78bf055711cfeaedba78899c5ee6",
+    "hales/portal/fingerprint.js": "e414c0b6da0f7db53bd54b92b6c8e7bfd868aff26b41d8818fb5dc9e3963a29f",
     "hales/portal/flow-cuts.js": "6e4af0704b9ddb385cc0e341ac74fb19dcba65f9fc91c2405bd4c8dfb4b11cce",
     "hales/portal/grades.js": "33b0c024b1dd5d35971d3a8bee4a949428159143f84e1bea57f22071e72682c1",
     "hales/portal/hb-refill.js": "e2e824d6abf074860f3aa53976649bbc7653925c479adbd417b4263c288ead22",
@@ -48,7 +48,7 @@
     "hales/portal/lc-first.js": "9afb5c1db2a77b6747ec7e4ffb9612d40814222e8ad008a8c76f620a839a5e71",
     "hales/portal/lsm-cuts.js": "0cbde04a8bc0d421a8ec01499dba9d83d98e61720ae9edffcb7088d566cc2819",
     "hales/portal/lymph.js": "504728a3ef00517c6043b9be8db9b89eef086b7f9be906c007bd431a9365a85e",
-    "hales/portal/metrics.js": "50676eba5aff9f04ed5302c3348348086e42657159a82272c0852b6cc68b4249",
+    "hales/portal/metrics.js": "d7ed7012205b089148b2edbd287f37dcb483ad7001b0c48a7e25fb6ded905cb6",
     "hales/portal/pressure-cuts.js": "253620d838dea42a48f407f0f0b6ffe7650fc509b03b982d9244958ed0ef61ee",
     "hales/portal/risk-scores.js": "623e2f926b510e0f32d2cc80bd00ca16aac41a10314af4d4b58e6a9307c87bf3",
     "hales/portal/scenario.js": "e464c2fde5f043d4effdd850a2aa2f6b0e99d777f7a29ca871d1972f35b17dc7",

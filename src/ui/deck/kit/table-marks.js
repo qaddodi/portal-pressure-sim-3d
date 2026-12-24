@@ -172,7 +172,7 @@ export const TILE = {
   pv: { t: 'Portal vein pressure', n: 'PV pressure', s: 'Pressure', u: 'mmHg', better: -1, long: 'Portal vein pressure at the portal confluence, absolute (model value). Normal ≤10 mmHg.' },
   sin: { t: 'Sinusoidal pressure', n: 'Sinusoids', s: 'Pressure', u: 'mmHg', better: -1 },
   whvp: { t: 'WHVP', s: 'Wedged hepatic vein', u: 'mmHg', better: -1 },
-  // (what the wedge shows while a venovenous collateral drains it: engine/wedge-leak.ts; words only, never a tile)
+  // (what the wedge shows while a venovenous collateral drains it: the engine's wedgeLeak; words only, never a tile)
   whvpLeak: { t: 'WHVP', s: 'Wedge not isolated', u: 'mmHg' }, hvpgLeak: { t: 'HVPG', s: 'Wedge not isolated', u: 'mmHg' },
   fhvp: { t: 'FHVP', s: 'Free hepatic vein', u: 'mmHg', better: -1 },
   saag: { t: 'SAAG', s: 'Serum − ascitic fluid albumin', u: 'g/dL' },

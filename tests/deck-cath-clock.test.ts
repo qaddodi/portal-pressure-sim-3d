@@ -296,6 +296,10 @@ test('the re-wedge slides: three slides of the HVPG talk on a wedged catheter, n
   // the card's words, the tracing and the figure's tag read one number; the re-wedge gives the engine's own
   assert.equal(valueText('hvpgLeak', low as never), `${read.hvpg.toFixed(1)} mmHg`);
   assert.equal(valueText('whvpLeak', leak as never), `${read.whvp.toFixed(1)} mmHg`);
+  // (the leaking pressures are the engine's own, its circuit's: no ratio is applied here, and a sound wedge carries none. The size is Ma 2020's severe shunts, 0.35 of the portal gradient, CI 0.29 to 0.42)
+  assert.deepEqual([read.whvp, read.hvpg], [low.whvpLeak, low.hvpgLeak]);
+  assert.ok(!('whvpLeak' in true_) && !('hvpgLeak' in true_), 'past the collateral nothing leaks');
+  assert.ok(read.hvpg / (true_.ppg as number) > 0.29 && read.hvpg / (true_.ppg as number) < 0.42, `the leak's size (${(read.hvpg / (true_.ppg as number)).toFixed(2)})`);
   assert.equal(valueText('hvpg', low as never, false, 'prose'), 'not measurable', 'the engine still refuses the true HVPG while the wedge leaks');
   assert.deepEqual(levelsOf(true_), { fhvp: true_.fhvp, whvp: true_.whvp, hvpg: levelsOf(true_)!.hvpg });
 });

@@ -10,7 +10,7 @@ import { tokensOf } from '../../ui/text/tokens.ts';
 import type { Deck } from '../schema.ts';
 import { ensureStates, useStates } from './calc.ts';
 import { setFigurePending } from '../../ui/deck/figure-pending.ts';
-import { readingsOf, readingOrLeak } from './readings-of.ts';
+import { readingsOf } from './readings-of.ts';
 import { mergeStates } from '../../ui/charts/baked/view.ts';
 import { copiedOf } from './copied-of.ts';
 import { sceneApi } from '../../scene/api.ts';
@@ -108,7 +108,7 @@ export function linkStates(deck: Deck): () => void {
     const r: Readings = readingsOf(shown?.[i]?.fp, live);
     for (const n of named) {
       const fp = shown?.[ids.indexOf(n.at)]?.fp;
-      const v = readingOrLeak(n.key, fp); if (typeof v === 'number') r[`${n.key}@${n.at}`] = v;
+      const v = fp?.[n.key]; if (typeof v === 'number') r[`${n.key}@${n.at}`] = v;
       // (a reading at another slide whose HVPG the engine says cannot be measured says so beside its number, ui/cuts.ts: the words print "Not measurable")
       if (HV_READINGS.includes(n.key) && hvpgNotMeasurable(fp)) r[`${HV_VALID_KEY}@${n.at}`] = 0;
       if (n.key === 'eus' && fp) r[`${EUS_VALID_KEY}@${n.at}`] = eusNotMeasurable(fp) ? 0 : 1;

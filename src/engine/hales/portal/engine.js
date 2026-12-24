@@ -108,6 +108,17 @@ export const HV_WEDGE = Object.freeze({
   L: { hv: 'LHV', col: 'WC_L', leak: 'WL_L', ostium: 'LHV_IVC' },
 });
 export const HV_ORDER = Object.freeze(['R', 'M', 'L']);
+// A hepatic vein-to-vein (venovenous) collateral behind a wedged balloon (24 Dec 2026, Mohammad's card "Model it in the circuit"; wedgeLeak below). The balloon
+// isolates `share` of the vein's own bed; the collateral, L mm long and d mm wide, drains it into the next hepatic vein by Poiseuille's law, mu Pa.s. Only
+// d^4 / (L share) counts, so L and share are assumed (no source measures any of the three) and d is FITTED: the decompensated patient's wedge then shows the part of its
+// gradient that severe shunts left in Ma 2020 (PMID 33261743: HVPG 8.27 against a portal gradient of 23.45). WEDGE_WAY: a vein's sinusoids, its own venules, the ways out
+// that share those sinusoids, and the vein the collateral opens into.
+export const WEDGE_LEAK = Object.freeze({ share: 0.5, L: 40, d: 1.85, mu: 0.0035 });
+const WEDGE_WAY = Object.freeze({
+  R: { sin: 'SIN_RR', own: 'POST_R_RHV', all: ['POST_R_RHV', 'POST_R_MHV', 'CAUD'], to: 'MHV' },
+  M: { sin: 'SIN_RR', own: 'POST_R_MHV', all: ['POST_R_RHV', 'POST_R_MHV', 'CAUD'], to: 'RHV' },
+  L: { sin: 'SIN_LL', own: 'POST_L_LHV', all: ['POST_L_LHV', 'POST_L_MHV'], to: 'MHV' },
+});
 export const HV_ACCESS = Object.freeze({ shut: 0.95, narrow: 0.5 });
 // The reflex in decompensated cirrhosis. Three parts; only the first is scaled by the chronic vasodilation (`vaso`, 0 healthy to 1 at a
 // splanchnic tone of 0.55, as mapSetOf and RESERVOIR.chrono):
@@ -3422,6 +3433,20 @@ export class Engine {
     const sc = this.ni[EDGES[ei[k.col]].from], sl = this.ni[EDGES[ei[k.leak]].from];
     const whvp = lc + ll > 0 ? (lc * P[sc] + ll * P[sl]) / (lc + ll) : P[sc], fhvp = P[this.ni[k.hv]], occ = this.occlusion(k.ostium);
     return { vein: v, whvp, fhvp, hvpg: whvp - fhvp, occlusion: occ, accessible: occ < HV_ACCESS.shut, narrowed: occ >= HV_ACCESS.narrow && occ < HV_ACCESS.shut };
+  }
+  /** The wedged pressure of vein v while a venovenous collateral of bore d (mm) drains the segment behind the balloon (WEDGE_LEAK): blood still crosses the segment's own
+   *  sinusoids and venules (gs, this liver's) and leaves by the collateral (gc), so the pressure settles between the isolated wedge's and the next vein's. flow: mL/s.
+   *  A reading, not a vessel of the graph: that flow is under 0.15 L/min and reached a hepatic vein anyway; solved as a real vessel it moved the portal pressure by 0.5 mmHg
+   *  at most and the reading by 0.2, and a new vessel would refuse every saved patient (GRAPH_ID). */
+  wedgeLeak(v, P = this.P, d = WEDGE_LEAK.d) {
+    const w = this.hepaticVein(v, P), way = WEDGE_WAY[v], ei = this.ei, next = P[this.ni[way.to]], own = this.G[ei[way.own]];
+    let all = 0;
+    for (const id of way.all) all += this.G[ei[id]];
+    const sin = all > 0 ? this.G[ei[way.sin]] * own / all : 0;
+    const gs = sin + own > 0 ? WEDGE_LEAK.share * sin * own / (sin + own) : 0;
+    const gc = Math.PI * (d * 1e-3) ** 4 / (128 * WEDGE_LEAK.mu * this.viscosity() * WEDGE_LEAK.L * 1e-3) * 1e6 * 133.322;   // (m^3/s per Pa to mL/s per mmHg)
+    const whvp = gs + gc > 0 ? (gs * w.whvp + gc * next) / (gs + gc) : w.whvp;
+    return { vein: v, whvp, fhvp: w.fhvp, hvpg: whvp - w.fhvp, flow: gc * (whvp - next), gs, gc };
   }
   /** The HVPG as a catheter would read it: WHVP and FHVP in the same hepatic vein. The vein is the catheter's (params.catheter.vein) when one is
    *  placed, otherwise the first a catheter can reach of the right, middle and left (the right is the usual one). valid is false, with a reason, when
