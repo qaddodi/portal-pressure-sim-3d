@@ -36,6 +36,12 @@
     -webkit-backdrop-filter: none; backdrop-filter: none;
     transition: opacity var(--d-small) var(--ease-arrive), -webkit-backdrop-filter 0s linear var(--d-small), backdrop-filter 0s linear var(--d-small);
   }
+  /* A talk card on a phone stands solid while the figure turns or glides under it, and frosts again when it rests: no blur of a moving figure. */
+  :where(html:is([data-layout="phone"], [data-layout="phone-side"]) .dk-card[data-glass]) { transition: background-color var(--d-small) var(--ease-arrive); }
+  html:is([data-layout="phone"], [data-layout="phone-side"])[data-figure-moving]:not([data-noglass]) .dk-card[data-glass] { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  :where(html:is([data-layout="phone"], [data-layout="phone-side"])[data-figure-moving] .dk-card[data-glass]) {
+    transition: background-color var(--d-small) var(--ease-arrive), -webkit-backdrop-filter 0s linear var(--d-small), backdrop-filter 0s linear var(--d-small);
+  }
   /* the faces a talk fades out of the top bar and the dock (shell/deck-fade.ts plays the fade itself), and the Tests layer a talk puts away */
   html:not([data-noglass]) .sh-root[data-mode="deck"] > .app :is(.topbar, .vdock) [data-glass][data-fades] {
     -webkit-backdrop-filter: none; backdrop-filter: none;

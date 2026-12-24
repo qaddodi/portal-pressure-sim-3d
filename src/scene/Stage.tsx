@@ -391,6 +391,8 @@ function SceneBridge() {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
       if (MAP_MOTION.moving !== moving) { MAP_MOTION.moving = moving; clock.invalidate('figure-detail'); }
+      // (a phone's talk cards stand solid while this is set, ui/glass.css)
+      document.documentElement.toggleAttribute('data-figure-moving', moving);
       const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels());
       if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
