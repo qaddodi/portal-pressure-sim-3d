@@ -9,10 +9,11 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { PerspectiveCamera, Raycaster, Vector3 } from 'three';
+import { Matrix4, PerspectiveCamera, Raycaster, Vector2, Vector3 } from 'three';
 import { AscitesLayer, bellyZ, bulgeStep, outlinePolygon, SHELL_BACK_ORDER } from '../src/scene/disease/ascites.ts';
 import { HULL, HullLayout, hullThickness } from '../src/scene/disease/ascites-hull.ts';
-import { polyOf } from '../src/scene/disease/ascites-pool.ts';
+import { SLOSH_MAX, polyOf } from '../src/scene/disease/ascites-pool.ts';
+import { sheetRegion } from '../src/scene/disease/ascites-region.ts';
 import { HULL_MID, HULL_TB_MAX, HULL_TF_MAX, HULL_VS, hullVertex } from '../src/scene/disease/ascites-hull-glsl.ts';
 import { fluidBase, fluidLevel } from '../src/scene/disease/kit/fluid-step.js';
 import { ABDOMEN_OUTLINES } from '../src/scene/disease/kit/anatomy-b4.ts';
@@ -124,5 +125,28 @@ test('round when turned: the projected outline turns <= 15 degrees between rows 
     if (process.env.HULL_DEBUG) console.log(side, 'worst', worst.toFixed(1), 'longest straight', longest.toFixed(0), pts.map((q) => q.map((n) => n.toFixed(0)).join(',')).join(' | '));
     assert.ok(worst <= 15, `side ${side}: the silhouette turns ${worst.toFixed(1)} degrees between bands`);
     assert.ok(longest <= 40, `side ${side}: the longest straight run is ${longest.toFixed(0)} px`);
+  }
+});
+
+test('the back sheet\'s part of the picture holds every vertex its program can put there, from any turn, swing and size, and is a part (25 Dec: a swaying pool drew every organ)', () => {
+  for (const ml of [900, 4000, 8500]) {
+    const poly = polyOf(bulgeStep(ml)), { h, amp } = fluidLevel(ml), L = new HullLayout();
+    let ymin = Infinity; for (const q of poly) ymin = Math.min(ymin, q[1]);
+    L.lay(poly, (x) => Math.max(fluidBase(x, h), ymin));
+    const th = hullThickness(L.radius, 1, L.half), [tx, ty, tz] = VEIL_WHOLE.target, eye = new Vector3(tx, ty, tz + VEIL_WHOLE.r), world = new Matrix4();
+    for (const [w, ht, near] of [[440, 894, 1], [440, 894, 2.4], [1440, 900, 0.6]] as const) for (const yaw of [-1, 0, 0.12, 0.8]) for (const slosh of [-SLOSH_MAX, 0, SLOSH_MAX]) {
+      const r = VEIL_WHOLE.r * near, cam = new PerspectiveCamera(FOV, w / ht, r * 0.02, r * 120), dpr = 3;
+      cam.position.set(tx + Math.sin(yaw) * r, ty, tz + Math.cos(yaw) * r); cam.lookAt(tx, ty, tz); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const q = { box: L.box, uTf: { value: th.tf }, uTb: { value: th.tb }, uRestEye: { value: eye }, uAmp: { value: amp }, uSlosh: { value: slosh }, uRes: { value: new Vector2(w, ht) } };
+      const g = sheetRegion(q, world, cam, w * dpr, ht * dpr);
+      for (let v = 0; v < L.aK.length; v += 3) for (const phase of [0, 2]) {
+        const flat = new Vector3(L.pos[v * 3]!, L.pos[v * 3 + 1]!, HULL_MID), pxu = cam.projectionMatrix.elements[5]! * ht * 0.5 / -flat.clone().applyMatrix4(cam.matrixWorldInverse).z / 300;
+        const p = new Vector3(...hullVertex({ x: flat.x, y: flat.y, aW: L.aW[v]!, aD: L.aD[v]!, aK: L.aK[v]!, aLid: L.aLid[v]!, aE: L.aE[v]! },
+          { R: L.radius, Tf: th.tf, Tb: th.tb, off: 1, restEye: [eye.x, eye.y, eye.z], living: 1, phase, amp, slosh, pxu })).project(cam);
+        const x = Math.min(1, Math.max(0, p.x * 0.5 + 0.5)) * w * dpr, y = Math.min(1, Math.max(0, p.y * 0.5 + 0.5)) * ht * dpr;
+        assert.ok(x >= g.x && x <= g.x + g.w && y >= g.y && y <= g.y + g.h, `${ml} mL, ${w} px, yaw ${yaw}, slosh ${slosh}, vertex ${v}: ${x.toFixed(0)},${y.toFixed(0)} in ${JSON.stringify(g)}`);
+      }
+      if (near === 2.4) assert.ok(g.w * g.h < w * ht * dpr * dpr * 0.3, `${ml} mL: a part, ${JSON.stringify(g)}`);
+    }
   }
 });

@@ -225,8 +225,6 @@ export class DiseaseLayer {
   ambientOnly = false;
   /** What is drawn over every organ and can move on its own: the weeping's trails and drops, the pool's front. */
   overMeshes(): Object3D[] { return [...this.weep.group.children, this.ascites.fill]; }
-  /** The ascites pool's back sheet while it is too faint for its wave to be seen (organ-parts.ts); null once the figure is turned. */
-  get faintBack(): Object3D | null { return this.ascites.backFaint ? this.ascites.back : null; }
   /** The first part of the last frame that reported motion (diagnosis only). */
   firstMover = '';
 

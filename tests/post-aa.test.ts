@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Camera, type Material, type Object3D } from 'three';
+import { Group, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, Vector4, WebGLRenderTarget, type Camera, type Material, type Object3D } from 'three';
 import { PostAA, aaMode, canvasBuffers, AA_FS, COPY_FS, MSAA_SAMPLES, type AaRenderer } from '../src/scene/post-aa.ts';
 import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
 import { sceneSource } from './helpers/scene-source.ts';
@@ -195,6 +195,18 @@ function organScene() {
   return { scene, cam, add, set: (m: { material: ShaderMaterial }, u: string, v: number) => { m.material.uniforms[u]!.value = v; } };
 }
 
+/** What a render of `s` draws, in three's group order, each with the scissor its own draw sets ("vein[1,2,3,4]"); the kept picture is "quad". */
+function drawnBy(s: Object3D): string[] {
+  let test = false; const at = new Vector4();
+  const state = { setScissorTest: (on: boolean) => { test = on; }, scissor: (v: Vector4) => { at.copy(v); } };
+  const groups = [...s.children].sort((a, b) => ((a as { isGroup?: boolean }).isGroup ? a.renderOrder : 0) - ((b as { isGroup?: boolean }).isGroup ? b.renderOrder : 0));
+  return groups.flatMap((g) => ((g as { isGroup?: boolean }).isGroup ? g.children : [g])).map((o) => {
+    if (((o as Mesh).material as Material).name === 'organs kept') return 'quad';
+    (o.onBeforeRender as (...a: unknown[]) => void)({ state });
+    return `${o.name}${test ? `[${at.toArray().join()}]` : ''}`;
+  });
+}
+
 test('the organs are kept and laid back while they read the same; a changed camera or a frame that may not keep draws them (his iPhone ran hot, 22 Dec)', async () => {
   const { OrganStill, KEEP_AFTER } = await import('../src/scene/organ-still.ts');
   const { scene, cam, add, set } = organScene(), log: string[] = [];
@@ -205,7 +217,7 @@ test('the organs are kept and laid back while they read the same; a changed came
   const gl = {
     autoClear: true,
     setRenderTarget: (t: unknown) => { target = t; },
-    render: (s: unknown) => { log.push(`${(s as { children: unknown[] }).children.length === 1 ? 'quad' : '?'} into ${name()}${into.samples ? ', resolved' : ''}`); },
+    render: (s: Object3D) => { log.push(`${drawnBy(s).join('+')} into ${name()}${into.samples ? ', resolved' : ''}`); },
   };
   const still = new OrganStill();
   target = into;
@@ -244,7 +256,7 @@ test('what moves over the organs is left out of the kept picture and drawn on it
     autoClear: true,
     setRenderTarget: () => {},
     render(s: Scene, c: Camera) {
-      if (s !== scene) { log.push('quad'); return; }
+      if (s !== scene) { log.push(drawnBy(s).join('+')); return; }
       const seen = s.children.filter((o) => o.visible && o.layers.test(c.layers)).map((o) => o.name);
       log.push(`${seen.join('+')}${this.autoClear ? '' : ' over'}`);
     },
@@ -262,9 +274,9 @@ test('what moves over the organs is left out of the kept picture and drawn on it
   assert.deepEqual(frame(true), ['liver+drops+pool']); frame(true);
   assert.deepEqual(frame(true), ['liver', 'quad', 'quad', 'drops+pool over'], 'kept without them, then they are drawn on it');
   drops.position.x = 2;
-  assert.deepEqual(frame(true), ['quad', 'drops+pool over'], 'they moved: no organ drawn');
+  assert.deepEqual(frame(true), ['quad+drops+pool'], 'they moved: no organ drawn, and one render for all of it');
   pool.visible = false;
-  assert.deepEqual(frame(true), ['quad', 'drops over'], 'a pool that is not shown is not drawn');
+  assert.deepEqual(frame(true), ['quad+drops'], 'a pool that is not shown is not drawn');
   const mark = mesh('mark', 20);
   assert.equal(organsOverOf(gl, into, cam, scene, [drops, pool]), false);
   assert.deepEqual(frame(true), ['liver+drops+mark'], 'something lies over them: the pass is drawn whole');
@@ -278,32 +290,28 @@ test('a thing that changes on the kept organs has only its part drawn again, wit
   const { scene, cam, add, set } = organScene(), into = new WebGLRenderTarget(200, 200, { samples: 4 }), log: string[] = [];
   const vein = add('vein', -3, 1), liver = add('liver', -2.5, 1), spleen = add('spleen', 4, 1), group = new Group();
   scene.add(group); group.renderOrder = 7; group.add(liver);
-  const names = (o: Object3D): string[] => (o.name ? [o.name] : o.children.flatMap(names));
-  const gl = { autoClear: true, setRenderTarget: () => {}, render: (s: Scene) => {
-    const drawn = names(s);
-    if (drawn.length) log.push(`${drawn.join('+')} in ${into.scissorTest ? into.scissor.toArray().join() : 'all'}`); else log.push(s.children.length ? 'quad' : 'resolve');
-  } };
+  const gl = { autoClear: true, setRenderTarget: () => {}, render: (s: Scene) => { log.push(drawnBy(s).join('+') || 'resolve'); } };
   const still = new OrganStill();
   const frame = (): string[] => {
     log.length = 0; scene.updateMatrixWorld(); still.see(scene, cam, 200, 200, [0], [], null);
     still.draw(gl, into, true, cam, () => log.push('organs'));
-    assert.equal(into.scissorTest, false, 'the scissor is lifted'); assert.equal(into.samples, 4); assert.equal(gl.autoClear, true);
+    assert.equal(into.samples, 4); assert.equal(gl.autoClear, true);
     return [...log];
   };
   frame(); frame(); frame();
   assert.deepEqual(frame(), ['quad'], 'at rest');
   set(vein, 'tint', 1);
-  const [lay, part, ...rest] = frame();
-  assert.equal(lay, 'quad'); assert.deepEqual(rest, []);
-  assert.equal(part!.split(' in ')[0], 'vein+liver', 'the vein and what lies over it, in the order their groups give, not the spleen');
-  const [x, y, w, h] = part!.split(' in ')[1]!.split(',').map(Number) as [number, number, number, number], px = (at: number): number => 100 + (at / 10) * Math.sqrt(3) * 100;
+  const drew = frame(), part = drew[0]!.match(/\[(.*?)\]/)?.[1] ?? '';
+  assert.deepEqual(drew, [`quad+vein[${part}]+liver[${part}]`], 'one render: the picture, then the vein and what lies over it, in the order their groups give, not the spleen');
+  const [x, y, w, h] = part.split(',').map(Number) as [number, number, number, number], px = (at: number): number => 100 + (at / 10) * Math.sqrt(3) * 100;
   assert.ok(x <= px(-3.5) && x + w >= px(-2.5) && y <= px(-0.5) && y + h >= px(0.5), `the whole vein: ${part}`);
   assert.ok(w * h < 200 * 200 * 0.1, `and not much more: ${part}`);
-  for (let i = 1; i < FOLD_AFTER; i++) assert.equal(frame().length, 2, 'drawn again while it differs from the picture');
-  assert.deepEqual(frame().slice(2), ['resolve', 'quad', 'quad'], 'it stopped: taken into the picture');
+  for (let i = 1; i < FOLD_AFTER; i++) assert.deepEqual(frame(), drew, 'drawn again while it differs from the picture');
+  assert.deepEqual(frame().slice(1), ['resolve', 'quad', 'quad'], 'it stopped: taken into the picture');
   assert.deepEqual(frame(), ['quad'], 'which stands');
   set(spleen, 'tint', 1); set(vein, 'tint', 2);
-  assert.equal(frame().length, 3, 'two apart: two parts');
+  const two = frame(), parts = new Set([...two[0]!.matchAll(/\[(.*?)\]/g)].map((m) => m[1]));
+  assert.equal(two.length, 1); assert.equal(parts.size, 2, 'two apart: two parts, one render still');
   spleen.visible = false;
   assert.deepEqual(frame(), ['organs'], 'a thing gone is no change of paint: drawn whole');
   still.dispose();
@@ -314,8 +322,8 @@ test('the part of the picture a change can reach: whole when it is most of it or
   const { scene, cam, add, set } = organScene(), region = { x: 5, y: 6, w: 20, h: 30 };
   const small = add('small', 0, 1), marked = add('marked', 1, 1, { time: 0 }), stomach = add('stomach', -4, 1, { poolLand: 0, tint: 0 }), huge = add('huge', 0, 20), sheet = add('sheet', 0, 1, { uPhase: 0 });
   sheet.frustumCulled = false; marked.visible = false;
-  const see = (faint: Object3D | null = null) => { scene.updateMatrixWorld(); return sightOf(cam, 200, 200, [0], scene.children.filter((o) => o.visible), region, faint); };
-  const was = see(), after = (f: () => void, faint: Object3D | null = null) => { const a = see(faint); f(); const b = see(faint), c = changedIn(a, b); return c && partsOf(a, b, c, cam); };
+  const see = (sheeted: { o: Object3D; region: { x: number; y: number; w: number; h: number }; faint: boolean } | null = null) => { scene.updateMatrixWorld(); return sightOf(cam, 200, 200, [0], scene.children.filter((o) => o.visible), region, sheeted); };
+  const was = see(), after = (f: () => void, one: Parameters<typeof see>[0] = null, two = one) => { const a = see(one); f(); const b = see(two), c = changedIn(a, b); return c && partsOf(a, b, c, cam); };
   assert.deepEqual(changedIn(was, see()), []); assert.equal(changedIn(null, was), null);
   assert.deepEqual(after(() => {}), []);
   assert.deepEqual(after(() => set(small, 'tint', 1)), [regionOf(small, cam, 200, 200)]);
@@ -323,7 +331,9 @@ test('the part of the picture a change can reach: whole when it is most of it or
   assert.deepEqual(after(() => set(stomach, 'tint', 1)), [regionOf(stomach, cam, 200, 200)], 'its paint, all of it');
   assert.equal(after(() => set(huge, 'tint', 1)), null, 'most of the picture');
   assert.equal(after(() => set(sheet, 'uPhase', 1)), null, 'where the sheet reaches is not known');
-  assert.deepEqual(after(() => set(sheet, 'uPhase', 2), sheet), [], 'and nothing to draw while it is too faint for its wave to be seen');
+  const low = { x: 40, y: 40, w: 30, h: 20 }, high = { x: 40, y: 50, w: 30, h: 20 };
+  assert.deepEqual(after(() => set(sheet, 'uPhase', 2), { o: sheet, region: low, faint: false }, { o: sheet, region: high, faint: false }), [{ x: 40, y: 40, w: 30, h: 30 }], 'a sheet that says so: where it was and where it is');
+  assert.deepEqual(after(() => set(sheet, 'uPhase', 3), { o: sheet, region: low, faint: true }), [], 'and nothing to draw while it is too faint for its wave to be seen');
   assert.equal(after(() => { small.position.x = 0.1; }), null, 'a thing that moved'); assert.equal(after(() => { small.geometry.attributes.position!.needsUpdate = true; }), null, 'or was reshaped');
   marked.visible = true;
   assert.deepEqual(after(() => set(marked, 'time', 3)), [], 'the marks step: the picture stands');

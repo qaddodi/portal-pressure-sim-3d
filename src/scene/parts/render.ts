@@ -102,7 +102,7 @@ export const renderPart = scenePart<CelScene>()({
     const may = plain && !!into && this.figureView === 'body' && !this.inDive(), d = this.disease;
     if (may && into) {
       this.organStill.see(this.scene, cam, into.width, into.height, [this.clearColor().getHex(), this.organMap.stats.drawn], d.overMeshes(),
-        poolRegion(d.organs, d.bleed.site, cam, into.width, into.height), d.faintBack);
+        poolRegion(d.organs, d.bleed.site, cam, into.width, into.height), d.ascites.sheet(cam, into.width, into.height));
     }
     const over = may ? organsOverOf(gl, into, cam, this.scene, d.overMeshes()) : null;   // (the weeping and the pool's front: drawn over the kept organs)
     this.organStill.draw(gl, into, may && over !== false, cam, () => gl.render(this.scene, cam), over || null);
