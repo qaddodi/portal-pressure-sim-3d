@@ -4,7 +4,7 @@
 // bottom, the names still read across), and a tap takes the name's own card (`explainHit`, with the card's one line `SV_NOTE`).
 // What this does not do (`declutter`: names that still overlap at a large text size step apart): left to the label layer.
 import { boxGap } from '../labels/geometry.ts';
-import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt, cellOf } from './layout.ts';
+import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt } from './layout.ts';
 import { placeFenDisse } from './fen-place.js';
 import { calloutOf } from './legend.ts';
 import { KUP_REACH, bordersHit, circlesHit, structuresOf, toPx } from './structures.ts';

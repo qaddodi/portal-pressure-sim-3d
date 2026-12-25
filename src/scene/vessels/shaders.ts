@@ -17,11 +17,11 @@ import { FADE_GLSL } from '../materials/shaders.ts';
 import { VEIL_DECL } from '../organ-veil/glsl.ts';
 import { WEDGE_GLSL } from './wedge-glsl.ts';
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
-import { CHEV, CHEVRON_GLSL } from '../blood/chevron-glsl.ts';
+import { CHEVRON_GLSL } from '../blood/chevron-glsl.ts';
 import { QUIET_BACK } from '../camera/quiet.ts';
 import { CEL_STYLE } from '../cel-style.ts';
 import { CEL_LIGHT_GLSL, CEL_TUBE_GLSL, glslNum as F } from '../cel-glsl.ts';
-import { TUBE_RADIAL, TUBE_SAG } from './tubes.ts';
+import { TUBE_SAG } from './tubes.ts';
 import { SKIN_CIRC_IN, SKIN_CIRC_SPAN, SKIN_CUT_EPS } from './skin/types.ts';
 import { CHEV_OWN_PLAIN_GLSL, VANISH_BELOW, HEAD_FORE_MIN, HEAD_FORE_FROM, HEAD_FORE_TO, CAP_CARVED_GLSL, CIRC_WIDTH_OF_GLSL, FADE_ALPHA_GLSL, HIGHLIGHT_ALONG_GLSL, PROCEDURE_MARKS_GLSL, SEAM_STITCH_GLSL, STUMP_K_GLSL, LENS_OF_AT_GLSL, CHEV_ONE_GLSL, CHEV_CREAM_GLSL, FLOW_MARKS_GLSL, SWELL_OF_GLSL, inkColourGlsl, inkPxGlsl, wpcGlsl, glowWeightGlsl, glowToneGlsl } from './glsl-shared.ts';
 
@@ -41,7 +41,7 @@ export { TUBE_SAG };
  *  to be between the IVC and PV"). The vertex shader moves each vertex's depth (along its own ray: nothing moves on screen) to the axis's depth plus this share of the bulge, so a crossing is decided by the tiers and the thick tube's bulge
  *  (at most 0.15 x 0.035 = 0.005, under the narrowest gap that has to hold, cava to artery 0.02) only sorts two tubes of one tier. */
 export const TUBE_DEPTH_SHARE = 0.15;
-import { CIRC_INK_K, CIRC_INNER, SHADOW_FEATHER, TAPER_FROM, TAPER_TO } from './cel-ink.ts';
+import { CIRC_INK_K, CIRC_INNER, SHADOW_FEATHER } from './cel-ink.ts';
 import { VDBG_GLSL } from './debug-view.ts';
 import { CLOT_CONST_GLSL, CLOT_FN_GLSL, CLOT_INK_MAX_R, CLOT_LIFT_AT, CLOT_SHADE_AT } from '../disease/clot-field.ts';
 

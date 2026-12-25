@@ -151,8 +151,6 @@ export const readKeys = (/** @type {PlaneDef} */ pl) => {
   if (!ks) KEYS_OF.set(pl, (ks = [...new Set([pl.x.key, pl.y.key, ...[...pl.zones, ...(pl.boxes || [])].flatMap((z) => (Array.isArray(z.when) ? z.when.map((c) => c?.[0]) : []))])]));   // alloc-rare: once per plane, then kept
   return ks;
 };
-// One reading's value as the tiles print it (shownReading's rule for one key, with no copy of the reading).
-const shownVal = (/** @type {Fp} */ f, /** @type {string} */ k) => { const v = f[k]; return Number.isFinite(v) ? tileShown(k, /** @type {number} */ (v)) : v; };
 /** A reading as the tiles print it (table-marks tileShown: each tile's own decimals): the data card's dot, its zone and the words
  *  under the plot all read these, so the chart never puts the case anywhere but the numbers the tiles show. */
 export function shownReading(/** @type {PlaneDef} */ pl, /** @type {Fp} */ f) {

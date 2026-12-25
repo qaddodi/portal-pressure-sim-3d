@@ -4,7 +4,7 @@ import type { Memo, Recipe, Search } from './notes-recipe.ts';
 import type { Rect } from './notes-holes.ts';
 import { type Knobs } from './notes-knobs.ts';
 import { ROUND_CAP } from './chart-widths.ts';
-import { BAND_MM, COL_GAP_MM, FIG_W_SHARE, HALF_W_SHARE, HERO_W_SHARE, fill, LINES_CHARS, WIDOW_CHARS, HEAD_CHARS, isWideFig, storyOf, STRIP_W, type Story } from './notes-wrap.ts';
+import { BAND_MM, COL_GAP_MM, FIG_W_SHARE, HALF_W_SHARE, HERO_W_SHARE, isWideFig, storyOf, STRIP_W, type Story } from './notes-wrap.ts';
 
 /** The paper, mm: US Letter. */
 export const PAPER = { w: 215.9, h: 279.4 } as const;

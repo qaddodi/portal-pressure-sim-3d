@@ -559,9 +559,7 @@ export function oxygenFor(/** @type {readonly FlowEdge[]} */ edges, /** @type {r
 // outflow is the flow-weighted mean of the inflows (undyed inflow counts as zero), and each branch of a split gets the same concentration. The only other loss is a gentle washout.
 export const DYE_BINS = 48;
 export const DYE_SECONDS = 6, DYE_MAX_HOLD = 30;
-const MIN_C = 0.02, HIDDEN_S = 1, WASHOUT_S = 30, MAX_STEP = 0.1;
 
-const NO_INJECT = {};   // (inject's options when none are given: never written)
 
 // ── An active variceal bleed on the figure (veins-gl.js draws it) ──
 // A steady stream: a thread of blood leaves the tear, curves out and drops straight down through the stomach to the pool, thinning as it goes (a slow bleed breaks into drops lower down). It
@@ -723,14 +721,14 @@ export function createStreamChain() {
     if (p >= 0 && done[p] === 2) p = -1;
     if (p >= 0) go(p);
     // What this vessel should be drawn through: its parent's own pattern, or (once the parent's link is steady) the parent's root.
-    let want = -1, wantR = -1, Bw = 1, peA = 0, peB = 1;
+    let want = -1, wantR = -1, Bw = 1, peB = 1;
     if (p >= 0) {
       const pi = items[p], ps = slotOf(pi.key), ratio = Math.abs(pi.m / it.m);
       const thru = sR[ps] >= 0 && sW[ps] === 1 && sStable[ps];
       // (The parent's B it is going to: a child follows its parent's goal, not the B the parent has eased to so far. Each following the one before it, a chain of links
       // reached its goal one after the other, 22 s for the figure's 43 vessels, and a paused figure drew the whole time, 18 Nov 2026. The child's A is made from the parent's
       // B as it stands (below), so the junction still holds at every step.)
-      peA = thru ? sA[ps] : 0; peB = thru ? sBt[ps] : 1;
+      peB = thru ? sBt[ps] : 1;
       Bw = (peB * pi.m) / it.m;
       // (A link already drawn through this parent holds to wider bounds: CHAIN_HOLD.)
       const held = sW[s] > 0 && sP[s] === pi.key, rM = held ? CHAIN_RATIO * CHAIN_HOLD : CHAIN_RATIO, bM = held ? CHAIN_B_MAX * CHAIN_HOLD : CHAIN_B_MAX;

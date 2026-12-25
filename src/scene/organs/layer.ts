@@ -4,7 +4,8 @@
 // builds one. Everything moves on the clock: `update(now)` returns true while something eases, and nothing is touched when nothing moves.
 import { GUT_RENDER, ORGAN_BACK_LAYER, ORGAN_MAP_LAYER, ORGAN_ORDER, STENCIL, organOrder } from '../compositor.ts';
 import { DoubleSide, EqualStencilFunc, MeshBasicMaterial, ZeroStencilOp } from 'three';
-import { AlwaysStencilFunc, BackSide, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, RedFormat, type Camera, type Object3D, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
+import { AlwaysStencilFunc, KeepStencilOp, NotEqualStencilFunc, ReplaceStencilOp, type BufferGeometry, Color, DataTexture,
+  Float32BufferAttribute, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, RedFormat, type Camera, type Object3D, type Raycaster, ShaderMaterial, Vector2, Vector3, Vector4 } from 'three';
 import { PICK_OF } from './pick.ts';
 import { organDisplacement } from '../bounds.ts';
 import { ORGAN_FS, ORGAN_INK_VS, ORGAN_VS } from './organ-shader.ts';
@@ -13,8 +14,7 @@ import { LOD_BY_SIZE, LOD_IDS, LOD_TOGETHER, ORGAN_MESHES, bakedOrgans, onOrganL
 import { OrganLod, levelFor, seenFrom, shellOf, stateOf, sameKind } from './lod.ts';
 import { prepareOrgans } from './prepare.ts';
 import { CelObject, type CelShared } from '../materials/cel.ts';
-import { INK_FS } from '../materials/shaders.ts';
-import { type Palette, type ToneKey } from '../palette.ts';
+import { type Palette } from '../palette.ts';
 import { ORGAN_VEIL } from '../organ-veil/config.ts';
 import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
 import { FOCUS_REVEAL_U } from '../focus-reveal/uniforms.ts';
@@ -33,7 +33,7 @@ import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_
 import { xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
 import { OrganArt } from './organ-art.ts';
 import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
-import { mapX, mapY, planeMap, unmapBox, unmapX, unmapY } from './placed-map.ts';
+import { mapX, mapY, planeMap, unmapX, unmapY } from './placed-map.ts';
 import { ORGAN_PRE_FLAGS, PRE_DEPTH_MIN_FADE, organPreFs, organPreVs } from './organ-shader.ts';
 import { poleEnds, scaleAbout, placedPoint, growPivot } from './organ-axis.ts';
 /** Smoothing passes of the shade normal (the outline's own is 8: this one keeps the pillow's turn, a lighter hand). */

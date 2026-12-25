@@ -9,7 +9,7 @@
 //
 // REVERT: set HEPATOCYTE_LOOK to 'tiles' below. The 3D tiles (micro3d/lobule3d.ts cellSteps) are untouched and come back exactly as before this change (commit 21a6ac4d).
 import type { LobuleNet } from './geometry.ts';
-import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, hexAbout, hexFrac } from './geometry.ts';
+import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from './geometry.ts';
 import { LOBULE_R } from './sizes.ts';
 import { DISC_R, LT_R, congShare, sinRadius } from './widths.ts';
 import { DUCT_R } from './sizes.ts';
@@ -22,7 +22,7 @@ import { fromOklab, toOklab } from '../lenses/oklab.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { triPalette, TRI_NUC_MIX } from './trichrome.ts';
-import { retPalette, hnePalette, mixByStain, type StainWeights } from './trichrome.ts';
+import { retPalette, hnePalette } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 
 /** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */

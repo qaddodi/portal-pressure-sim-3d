@@ -68,10 +68,12 @@ test('the shape key reads only the lumen, the pinch and the collagen; the tail k
 test('easing the basement membrane or the microvilli rebuilds nothing; the activation redoes only the tail', () => {
   const shared = createShared(), flat = new SinusoidView(shared, { look: 'light' }), s3 = new Sinusoid3D(flat, shared);
   flat.group.add(s3.group); flat.setVisible(true); flat.update(1000); flat.update(1016);
-  const p = s3 as unknown as { buildShape(): void; buildTail(): void };
+  const p = s3 as unknown as { shapeSteps(): Generator<void>; buildTail(): void };
+  let full = 0, tail = 0; const b = p.shapeSteps.bind(s3), t = p.buildTail.bind(s3);
+  p.shapeSteps = () => { full++; return b(); }; p.buildTail = () => { tail++; t(); };
   s3.update(true);   // (the first: the shapes are prepared, the tail laid)
-  let full = 0, tail = 0; const b = p.buildShape.bind(s3), t = p.buildTail.bind(s3);
-  p.buildShape = () => { full++; b(); }; p.buildTail = () => { tail++; t(); };
+  assert.ok(full > 0, 'the counter sees a shape build');
+  full = 0; tail = 0;
   const cur = flat.cur;
   for (let i = 0; i <= 64; i++) { cur.bm = i / 64; cur.mv = 1 - i / 64; s3.update(true); }
   assert.equal(full + tail, 0, 'bm and mv ease with no rebuild');

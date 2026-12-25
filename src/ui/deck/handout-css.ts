@@ -1,6 +1,5 @@
 import { MARK_MM } from './figures/grow.ts';
 import { MATH_EQ_FILE, MATH_EQ_RANGE, MATH_REST_RANGE } from './math-ranges.ts';
-import { reading } from './line-text.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { READOUT_CSS } from './notes-readouts.ts';
 import { labsCSS } from './notes-labs.ts';

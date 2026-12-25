@@ -6,7 +6,6 @@ import { hvpgBesideShunt } from '../../../engine/hales/portal/topology.js';
 import { SURGICAL_BY_ID } from '../../../scene/procedures/kit/surgical-shunts.js';
 import { procLabel } from '../../../scene/procedures/kit/procedure-names.js';
 /** @import { MenuParams, MenuItem } from './types.d.ts' */
-const clamp = (/** @type {number} */ x, /** @type {number} */ a, /** @type {number} */ b) => Math.max(a, Math.min(b, x));
 const occluded = (/** @type {MenuParams} */ p, /** @type {string} */ id) => 1 - (1 - (p.stenosis?.[id] || 0)) * (1 - (p.thrombus?.[id] || 0));
 
 // One record for each treatment: its id, its names (the full one, a shorter for a tight spot), the change it makes to the patient's settings (a

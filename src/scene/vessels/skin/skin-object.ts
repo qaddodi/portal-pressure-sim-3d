@@ -9,7 +9,7 @@
 import { projectAxes } from './axis-place.ts';
 import { FINE, curveOf, fineInto } from './fine-axis.ts';
 import { CHEV_UNIFORMS } from '../../blood/chevron-glsl.ts';
-import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, VESSEL_LAYER, sinks } from '../../compositor.ts';
+import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, sinks } from '../../compositor.ts';
 import { WEDGE_ABSENT } from '../wedge-glsl.ts';
 import { facetSag } from './facet-sag.ts';
 import { tubeShareOf } from './exact-normal.ts';

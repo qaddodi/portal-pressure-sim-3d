@@ -5,7 +5,7 @@
 // for the same steps. This file builds those steps from the copied deck like decks.js withOverview, tests/deck-states.js stepsOf), reads
 // a slide's `{tokens}` (a reading, a reading at another slide, a cut-off, a typed number), and prints a reading as its tile does. It imports no engine:
 // tests feed it the host in node, the app feeds it the second engine worker (calc.ts).
-import { parseToken, type Fp } from '../../ui/text/tokens.ts';
+import { type Fp } from '../../ui/text/tokens.ts';
 import { trailKeys } from '../../ui/charts/flowtime/model.ts';
 import { procKindOf } from '../../ui/charts/evgraph/model.ts';
 import { specOf } from '../../scene/procedures/kit/proc-anim.js';

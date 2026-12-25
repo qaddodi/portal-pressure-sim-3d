@@ -12,7 +12,7 @@ import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { useFigure, useLabels } from '../labels/store.ts';
 import { cel } from '../api.ts';
-import { type Box, leaderGeom, rectToBox } from '../labels/geometry.ts';
+import { type Box, rectToBox } from '../labels/geometry.ts';
 import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
@@ -172,7 +172,6 @@ function lobuleAdapter(core: CaptionCore) {
         placed = next;
         for (const [k, v] of Object.entries(lobuleTypeVars(vp))) if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v);
         metas = built.meta;
-        itemsNow = new Map(items.map((it) => [it.id, it]));
         for (const [id, p] of placed) {
           const mt = metas.get(id)!;
           const e = els.get(id) ?? make(id, mt);
@@ -206,7 +205,6 @@ function lobuleAdapter(core: CaptionCore) {
     let job: SolveJob<Placed> | null = null;
     const resume = (): Placed | null => { const r = job ? job.run(captionsShareMs()) : null; if (r) job = null; return r; };
     const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
-    let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
     /** The readings as the model has them now, written in place into the names that stand (no solve, no fade): the numbers move with the pulse and the treatments, the places do not. */
     const refreshReadings = () => {

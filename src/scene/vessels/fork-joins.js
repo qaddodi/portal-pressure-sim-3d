@@ -10,8 +10,7 @@
 // without ending there. The answer is a kept record the caller reads at once (newJoinAnswer; the answer of the call before is
 // written over): groups[0 … ng) each { members: [end indexes], fillet, trunk (-1 for none), strand }, and ra, rb the pair that
 // runs on (-1 for none), whose courses and calibers are eased to meet. The figure's joins pass (vein-joins.js) makes one of these
-// for the whole stage and fills it in place for every node of every vessel morph frame; forkJoins and nodeJoins below hand the same
-// answer back as a plain record ({ groups, runOn }) for one-off callers and the tests.
+// for the whole stage and fills it in place for every node of every vessel morph frame.
 
 /** @import { JoinAnswer, JoinGroup, EndDir, NodeEnd } from './join-types.js' */
 
@@ -110,23 +109,6 @@ export function nodeJoinsInto(/** @type {NodeEnd[]} */ ends, /** @type {number} 
   }
   return out;
 }
-
-// The answer as a plain record, { groups: [{ members, fillet, trunk? , strand? }], runOn: [a, b] or null }, for one-off callers and the
-// tests (the figure's own passes read the kept answer).
-function plain(/** @type {JoinAnswer} */ out) {
-  const groups = [];
-  for (let gi = 0; gi < out.ng; gi++) {
-    const g = out.groups[gi];
-    /** @type {{ members: number[], fillet: number, trunk?: number, strand?: boolean }} */
-    const o = { members: g.members.slice(), fillet: g.fillet };
-    if (g.trunk >= 0) o.trunk = g.trunk;
-    if (g.strand) o.strand = true;
-    groups.push(o);
-  }
-  return { groups, runOn: out.ra >= 0 ? [out.ra, out.rb] : null };
-}
-const forkJoins = (/** @type {EndDir[]} */ dirs) => plain(forkJoinsInto(dirs, dirs.length, newJoinAnswer()));
-const nodeJoins = (/** @type {NodeEnd[]} */ ends) => plain(nodeJoinsInto(ends, ends.length, newJoinAnswer()));
 
 // inside the vein, a little short of its centreline. Over its last stretch there its lumen narrows (to SIDE_END_MIN), so
 // its round end sits well inside the vein's walls and never shows past the far wall as a bump: the scale of its radius at

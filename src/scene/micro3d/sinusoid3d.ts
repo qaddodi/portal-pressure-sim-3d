@@ -14,7 +14,7 @@
 // (cel3d.ts), and only the albumin, the red cells and the fenestrae's gap table are rewritten while the view is up.
 import { ORDER } from '../compositor.ts';
 import { whenQuiet, type QuietJob } from '../../clock/idle.ts';
-import { BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, Matrix4, NearestFilter, RGBAFormat, UnsignedByteType, Vector3, Vector4, type ShaderMaterial } from 'three';
+import { BufferAttribute, Color, DataTexture, Float32BufferAttribute, Group, Matrix4, NearestFilter, RGBAFormat, UnsignedByteType, Vector3, Vector4 } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import type { SinusoidView } from '../sinusoid/view.ts';
@@ -22,8 +22,8 @@ import { BLEND, INLET, blendShare, inletOn, venuleShare } from '../sinusoid/inle
 import { U } from '../sinusoid/view.ts';
 import { SIN_REL } from '../lobule/frames.ts';
 import { HCT_HEALTHY } from '../lobule/model.ts';
-import { CELL, SEED, SLOT, UM, canaliculusAt, cellOf, edgeAt, nucAt, poreOpenness, type Pore } from '../sinusoid/layout.ts';
-import { TROUGH_K, WALL, band, buildBore, buildCut, buildNucleusSection, buildShellSteps, clearPores, newWeights, phiAt, strip, wallColumns, type Weights } from './sinusoid-wall.ts';
+import { CELL, SEED, SLOT, UM, cellOf, edgeAt, nucAt, poreOpenness, type Pore } from '../sinusoid/layout.ts';
+import { WALL, band, buildBore, buildCut, buildNucleusSection, buildShellSteps, clearPores, newWeights, strip, wallColumns, type Weights } from './sinusoid-wall.ts';
 import { CEL_STYLE } from '../cel-style.ts';
 import { GRAIN, hepatocyteLook, nucleusWobble } from '../sinusoid/lens.ts';
 import { SHAPE_NODES, SHAPE_RAMP, inletUniforms, restDisseW, restHalfW, shapeInverse, shapeUniform } from './sinusoid-shape.ts';
@@ -681,7 +681,6 @@ export class Sinusoid3D {
 
   // ---- the shapes that follow the state (rebuilt at 1/64 steps of it) ------------------------------------------------------------
 
-  private buildShape(): void { for (const _ of this.shapeSteps()); this.shapeBs.clear(); }
   /** The shapes' builders, kept from one pass to the next while the passes run: every pass lays the same number of vertices, so from the second on each writes over the arrays the first
    *  grew (MeshBuilder.reset) instead of growing new ones (11 Dec: arrays grown by push to hundreds of thousands, nine times over, were most of a shapes step's 4 to 22 ms in node,
    *  and of its garbage). Let go once the shapes are ready. */

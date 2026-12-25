@@ -14,7 +14,6 @@ type Cmd = { c: 'next' | 'prev' | 'go'; i?: number } | { c: 'key'; k: string; co
 // lint-ok unsafe-cast: the untyped .js factory given its type, the cast this line has always made
 const createPresenterLink = createBase as unknown as (o: { onCmd(c: Cmd): void; onBlocked(): void }) => Link;
 let link: Link | null = null;
-let off: (() => void) | null = null;
 let last: Talk | null = null;
 
 function publish(t: Talk | null): void {
@@ -30,7 +29,7 @@ function ensure(): Link {
     onCmd: (c: Cmd) => runCmd(c),
     onBlocked: () => useShell.getState().say(W.noNotesWindow, 'bad'),
   });
-  off = watchTalk(publish);
+  watchTalk(publish);
   return link;
 }
 

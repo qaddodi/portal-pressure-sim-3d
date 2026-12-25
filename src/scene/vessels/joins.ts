@@ -9,7 +9,6 @@ export interface JoinEdge { id: string; from: string; to: string; art: boolean; 
 export interface RunOn { a: string; ia: 0 | 1; b: string; ib: 0 | 1; fork: boolean }
 
 const CLUSTER = 20;   // figure units: ends of one node that lie within this of the first are one join (vein-joins.js veinJoins)
-const E = 10, RUN_ON_MISS = 2;
 
 interface End { id: string; i: 0 | 1; q: Pt2; kind: string }
 
@@ -53,16 +52,3 @@ export function findRunOns(list: readonly JoinEdge[]): RunOn[] {
   }
   return out;
 }
-
-const runOnMiss = (p0x: number, p0y: number, p1x: number, p1y: number, p2x: number, p2y: number, p3x: number, p3y: number, jx: number, jy: number): number => {
-  let m = Infinity;
-  for (let k = 0; k <= 10; k++) {
-    const t = 0.25 + 0.05 * k, u = 1 - t;
-    const x = u * u * u * p0x + 3 * u * u * t * p1x + 3 * u * t * t * p2x + t * t * t * p3x;
-    const y = u * u * u * p0y + 3 * u * u * t * p1y + 3 * u * t * t * p2y + t * t * t * p3y;
-    const d = (x - jx) * (x - jx) + (y - jy) * (y - jy);
-    if (d < m) m = d;
-  }
-  return Math.sqrt(m);
-};
-

@@ -1,6 +1,6 @@
 // @ts-check
 
-/** @import { IrScript, IrValues, MonState, MonPen, Sev } from '../ir-types.d.ts' */
+/** @import { IrScript, MonState, MonPen, Sev } from '../ir-types.d.ts' */
 import { fmt } from '../ir-shims.js';
 import { hvpgSev, HVPG_WORDS, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
 import { T, balloonAt, levelAt, dampAt, pressureAt, WEDGE_DAMP } from '../../kit/hvpg-clock.js';

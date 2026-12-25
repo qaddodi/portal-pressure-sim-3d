@@ -4,7 +4,6 @@
 // lit never stays. The shot, the lens and the catheter are scene-link.ts's; the station names' own placing is the labels'.
 // Nothing here runs per frame: the glow sequence's steps are page-time waits (clock.after).
 import { setSlidePressures, setLiveReads } from '../../scene/lobule/read-model.ts';
-import { sceneApi } from '../../scene/api.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
 import { earlierFp, setEarlierFp } from '../../scene/labels/earlier.ts';
 import { deltaFpAt } from '../cards/counts-from.ts';

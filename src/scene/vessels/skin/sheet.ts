@@ -74,7 +74,7 @@ export function sdfSheet(node: string, caps: readonly Capsule[], k: number, seam
   };
 
   // one vertex in each cell the surface crosses (the mean of its edge crossings), numbered after the S ring vertices
-  const S = A * n, cellId = new Int32Array(nx * ny * nz).fill(-1), pos: number[] = [];
+  const cellId = new Int32Array(nx * ny * nz).fill(-1), pos: number[] = [];
   for (let a = 0; a < A; a++) for (let q = 0; q < n; q++) pos.push(seamRings[a]![3 * q]!, seamRings[a]![3 * q + 1]!, seamRings[a]![3 * q + 2]!);
   const E: [number, number][] = [[0, 1], [2, 3], [4, 5], [6, 7], [0, 2], [1, 3], [4, 6], [5, 7], [0, 4], [1, 5], [2, 6], [3, 7]];
   const corner = new Float64Array(8), cx = [0, 1, 0, 1, 0, 1, 0, 1], cy = [0, 0, 1, 1, 0, 0, 1, 1], cz = [0, 0, 0, 0, 1, 1, 1, 1];

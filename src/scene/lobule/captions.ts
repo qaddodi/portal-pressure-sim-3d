@@ -384,10 +384,8 @@ export class ZoneMarksDom {
   private level = 0;
   private shown = false;
   private easing = false;
-  private readonly root: HTMLElement;
 
   constructor(root: HTMLElement) {
-    this.root = root;
     for (let i = 0; i < 3; i++) {
       const n = document.createElement('b'); n.className = 'zm-n'; n.textContent = String(i + 1); n.setAttribute('aria-hidden', 'true');
       root.appendChild(n); this.nums.push(n); this.tx.push('');

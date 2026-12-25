@@ -5,7 +5,7 @@
 // organ's silhouette to know how near is near enough, and every name keeps off the other organs where it can ("RIGHT ATRIUM on the esophagus", 11 Nov). The
 // silhouettes are the approved placement's front silhouettes (anatomy/placed-organs.generated.ts), projected by the camera each time labels are solved, and the names stand at the
 // placed anchors (organ-kit/placed-spots.ts), by the same rules.
-import { NAME_ORGAN, OFF_NEAR } from './organ-kit/organ-names.js';
+import { NAME_ORGAN } from './organ-kit/organ-names.js';
 import type { Box } from './geometry.ts';
 import { PLACED_ORGAN_RINGS } from '../anatomy/source.ts';
 import { placedNameSpots, placedNameSpotsSteps } from './organ-kit/placed-spots.ts';

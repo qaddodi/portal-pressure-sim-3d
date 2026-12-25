@@ -80,7 +80,6 @@ function sinusoidAdapter(core: CaptionCore) {
       cel.rig.project(v3.set(w[0], w[1], w[2]), pt);
       return [pt.x, pt.y];
     };
-    const key = (p: NamePlacement) => p.key;
     /** the screen's visible sides, and the boxes drawn over the figure: the cards and the presenter bar (the ends' names stand between them along the vessel's band) */
     const edgeOf = (v: { w: number; safe: { left: number; right: number } }) => ({ l: v.safe.left, r: v.w - v.safe.right });
     // (and the room the app's chrome, the credit line and the slide's callouts take: chrome-claims.ts is the ONE list every writer on the figure keeps off, as the Anatomy's, the Circuit's and the

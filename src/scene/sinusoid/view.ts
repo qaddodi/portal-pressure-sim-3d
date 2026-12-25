@@ -6,7 +6,7 @@
 // The coordinates: x in micrometres along the flow (portal end left), y across, DOWN (its upper Disse is y < 0); the plane's y runs up and is its mirror.
 import type { Group } from 'three';
 import type { CelObject, CelShared } from '../materials/cel.ts';
-import { LOOKS, type LookId } from '../../looks/looks.ts';
+import { type LookId } from '../../looks/looks.ts';
 // lint-ok scene-imports-ui: the sinusoid already read this module's paletteOf here; moving the palette below the scene is docs/layers.md's list
 import { chartTokensSteps, paletteOf } from '../../ui/charts/palette.ts';
 import { parseColour } from '../../ui/charts/colour.ts';
