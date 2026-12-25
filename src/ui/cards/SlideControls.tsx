@@ -15,6 +15,7 @@ import { SliderRow } from '../controls/SliderRow.tsx';
 import { midSentence } from './what-if-name.ts';
 import { capturePointer } from '../surface/gesture.ts';
 import { Control } from '../surface/Button.tsx';
+import { useStood } from '../live/standing.ts';
 
 /** No scale pill (Anatomy, Lobule, Sinusoid) in a talk. */
 export const SCALE_PILL = false;
@@ -150,12 +151,18 @@ export const LAPSE_MODEL = 'Model, accelerated';
 export function LapseRow({ slide, deck }: { slide: Slide; deck: Deck }) {
   const l = slide.lapse!;
   const mine = useLapse((s) => s.key === `${deck.id}/${slide.id}`), d = useLapse((s) => s.d), done = useLapse((s) => s.done);
-  const shownD = l.plays ? (mine ? d : 0) : l.days, shownDone = l.plays ? mine && done : true;
+  const { d: shownD, done: shownDone } = useStood({ d: l.plays ? (mine ? d : 0) : l.days, done: l.plays ? mine && done : true });
+  // (the words while the days run, the words when they are done, and the longest count, unseen, all in one cell: the row is one width from the start and the two cross-fade)
+  const running = lapseText({ lapse: l }, shownD, l.days, false), after = lapseText({ lapse: l }, l.days, l.days, true), longest = lapseText({ lapse: l }, l.days, l.days, false);
+  const word = (t: string, on: boolean, w: string) => <span className="pzl-w" data-w={w} data-var={on ? 'on' : 'off'} aria-hidden={on ? undefined : true}>{t}</span>;
   const style = { ['--k' as string]: (shownD / l.days).toFixed(3) } as CSSProperties;
   return (
     <div className={`pz-lapse${shownDone ? ' done' : ''}`} role="status" style={style}>
       <span className="pzl-bar"><i /></span>
-      <span className="pzl-t"><span className="pzv-t">{lapseText({ lapse: l }, shownD, l.days, shownDone)}</span><span className="pzl-model">{LAPSE_MODEL}</span></span>
+      <span className="pzl-t">
+        <span className="pzv-t pz-vars">{word(running, !shownDone, 'run')}{word(after, shownDone, 'done')}{l.plays ? word(longest, false, 'room') : null}</span>
+        <span className="pzl-model">{LAPSE_MODEL}</span>
+      </span>
     </div>
   );
 }

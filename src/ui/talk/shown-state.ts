@@ -7,6 +7,7 @@
 import { useMemo } from 'react';
 import { useVariant, type VariantState } from './variant-words.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
+import { useStood } from '../live/standing.ts';
 
 type Res = { fp?: unknown; params?: unknown };
 interface VariantNow { key: string | null; state: VariantState | null }
@@ -35,7 +36,8 @@ export function shownResult<T extends Res>(deckId: string, results: readonly (T 
 /** `withVariant` for a component: re-read when a control is pressed or let go. */
 export function useShown<T extends Res>(deckId: string, results: readonly (T | undefined)[] | undefined): readonly (T | undefined)[] | undefined {
   const key = useVariant((s) => s.key), state = useVariant((s) => s.state);
-  return useMemo(() => withVariant(deckId, results, { key, state }), [deckId, results, key, state]);
+  // (a press is let go as its slide goes: the card on its way out keeps the patient it was read with, live/standing.ts)
+  return useStood(useMemo(() => withVariant(deckId, results, { key, state }), [deckId, results, key, state]));
 }
 
 /** A slide other than the pressed one is on show (another slide, the title, the quick check): the press belongs to the slide it was made on, so it is let go. */

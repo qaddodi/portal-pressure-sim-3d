@@ -2,7 +2,7 @@ import { mergedCss } from './merged-css.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { nameFit, railOf } from '../src/ui/cards/proc-rail.ts';
+import { fitRailName, nameFit, railOf } from '../src/ui/cards/proc-rail.ts';
 
 // Mohammad, 22 Nov: a procedure's steps (a wrapped paragraph of numbered words) and its Play button (a row of its own) were "wasting so much space" on the teaching card.
 // He picked mock A, the one-row step rail, "for all": ONE row for every procedure of every deck, from the one component, ui/cards/ProcRow.tsx.
@@ -88,7 +88,14 @@ test('a long name is never cut off: measured and scaled to fit its room (to the 
   const css = mergedCss('app-04-presenter.css');
   assert.doesNotMatch(css.slice(css.indexOf('.pz-prail {'), css.indexOf('.pz-prail-cap')), /text-overflow: ellipsis|cqi/);
   assert.match(css, /\.pz-prail-tx \{[^}]*font-size: max\(var\(--t-cap\), calc\(1em \* var\(--pr-z, 1\)\)\)/);
-  assert.match(css, /\.pz-prail-t\[data-wrap\] > \.pz-prail-tx \{[^}]*white-space: normal/);
+  assert.match(css, /\.pz-prail-tx\[data-wrap\] \{[^}]*white-space: normal/);
+  // the scale is on the words, not the room: the name they replace keeps its own size while it fades out behind them (motion review fault 5, 25 Dec)
+  const el = (w: number) => { const m = new Map<string, string>(), at = new Map<string, string>(); return { m, at, scrollWidth: w,
+    setAttribute: (k: string, v: string) => at.set(k, v), removeAttribute: (k: string) => at.delete(k), style: { setProperty: (k: string, v: string) => m.set(k, v), removeProperty: (k: string) => m.delete(k) } }; };
+  const now = el(250), old = el(160), room = { ...el(0), clientWidth: 200, firstElementChild: now };
+  old.m.set('--pr-z', '1');
+  fitRailName(room as never);
+  assert.deepEqual([now.m.get('--pr-z'), old.m.get('--pr-z'), room.m.size], ['0.8', '1', 0]);
 });
 
 test('a late font never resizes the name on screen: the words stay hidden until they are fitted with it, then fade in', () => {

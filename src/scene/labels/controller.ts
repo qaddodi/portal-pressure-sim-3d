@@ -62,7 +62,7 @@ export interface LabelDeps {
   /** Cards, the strip, the key: boxes a label never stands under. */
   blockers(): Box[];
   /** Boxes the solve keeps clear of as well (the settled probe's footprint), asked only when a solve runs: a label already standing there is not faded out, it eases to its new place at the next rest. */
-  claims?(): readonly Box[];
+  claims?(): readonly Box[]; /** A device that is about to stand has yet to choose its place: the names wait for it (due-rooms.ts). */ roomsDue?(): boolean;
   /** The figure's own leaders (a step's, a mark's: figure-cards.ts), [x0, y0, x1, y1]: no name stands across one (the solver's `leads`). */
   leads?(): readonly (readonly [number, number, number, number])[];
   /** Text width in px (the pill's font); called at build time only, never per frame. */
@@ -640,7 +640,7 @@ export class LabelController {
     // meant for a visible picture; Mac warm start, 26 Nov: 1.1 s between the first draw and the lift)
     const covered = coveredLook();
     const hold = !covered && now - this.lastMove < FADE.settleMs;
-    const resting = covered || now - this.lastFollow >= FOLLOW_MS;
+    const resting = covered || (now - this.lastFollow >= FOLLOW_MS && !this.deps.roomsDue?.());
     // a catheter against a blocked vein says "Occluded" at its tip, then, once its pushes have failed, "No reading" (cath-show.ts BLOCKED_SAYS): counted from when the words are first up
     if (this.state.cath !== 'blocked' || this.state.proc) this.blockedAt = -1;
     else if (this.cGot >= 1 && !hold && this.blockedAt < 0) this.blockedAt = now;

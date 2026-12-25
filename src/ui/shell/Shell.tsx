@@ -181,7 +181,8 @@ const KeptDeckUiSlot = memo(DeckUiSlot);
 
 export function Shell() {
   const probe = useRef<HTMLDivElement>(null);
-  const mode = useTalkOn() ? 'deck' : 'free';
+  // (the bars are a talk's until the person's own patient is back under them: store.ts comingHome)
+  const talk = useTalkOn(), mode = useShell((s) => s.comingHome) || talk ? 'deck' : 'free';
   const device = useUi((s) => s.device);
   const view = useShell((s) => s.view);
   const appRef = useRef<HTMLDivElement>(null);
@@ -222,7 +223,7 @@ export function Shell() {
     <>
       {/* (the page's one h1, first in the page and outside .app, which a talk makes inert: the talk's slides are h2 under it) */}
       <h1 className="sr-only">{APP_TITLE}</h1>
-      {mode === 'deck' && <KeptDeckUiSlot />}
+      {talk && <KeptDeckUiSlot />}
       <div className="sh-root" data-device={device} data-bottom={thumb} data-mode={mode} style={METRICS}>
         <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
         <div className={`app${thumb ? ' thumb' : ''}${view === 'sinusoid' ? ' sin-focus' : ''}${lensFixed}${sheetUp ? ' menu-sheet-open' : ''}${cardOver ? ' ac-over-pill' : ''}`

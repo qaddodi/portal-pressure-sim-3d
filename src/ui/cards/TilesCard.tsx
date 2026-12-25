@@ -16,6 +16,7 @@ import { useAfter, useProc } from '../deck/procs-state.ts';
 import { gatedSlide } from './proc-gate.ts';
 import { liveFp, useLiveFpKey } from '../../decks/hp/figure-engine.ts';
 import { useSlidePin } from '../tests/slide/pin.ts';
+import { useStood } from '../live/standing.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { layoutOf, isShortSide } from '../layout/card-rules.ts';
@@ -54,14 +55,14 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   // (Portal day 7: the strain raised the figure, the tiles stood at 17.7; bug hunt S-1: the same mid-drag on 19 slider slides)
   const strained = useSlidePin((p) => p.live === `${deckId}/${slideId}`);
   const liveKey = useLiveFpKey(strained);
-  return useMemo(() => {
+  return useStood(useMemo(() => {
     if (!copied) return null;
     const lay = layoutOf(vp.w, vp.h), slides = copied.slides as CopiedSlide[], i = slides.findIndex((x) => x.id === slideId);
     const fp = after ? after : liveKey ? liveFp() : lap > 0 ? liveFp() : lap === 0 ? (startFpOf(results, i, !!slides[i]?.preset) as Fp | null) : null;
     const live = fp ? liveResults(results, i, fp) : null;
     const t = tilesAt(slides, (live ?? results) as never, i, lay === 'stack' || lay === 'tab');
     return t && live ? { ...t, live: true } : t;
-  }, [copied, results, slideId, vp.w, vp.h, lap, after, liveKey]);
+  }, [copied, results, slideId, vp.w, vp.h, lap, after, liveKey]));
 }
 
 /** The card's header (.pz-dh): its title, and an instrument card's readings beside it. The title is the cardTitle (presenter-question.js): the slide's own `dataTitle`, else its instrument's

@@ -30,6 +30,7 @@ import { smallestPx } from './text-floor.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { emptyOnly } from './card-zoom.ts';
+import { Standing } from '../live/standing.ts';
 interface Props {
   entry: Entry;
   /** Where the card goes (its height is the one measured; 0 until measured). */
@@ -73,6 +74,8 @@ interface Props {
   paged?: boolean;
   /** the card can still take another page (the opening card's outline, the quick check's questions): its fit does not zoom it, it is measured whole and the layer cuts it into one more page first */
   canPage?: boolean;
+  /** false from the render its slide goes in, before the card is marked leaving: what is in it keeps its last picture and words (live/standing.ts) */
+  stands?: boolean;
 }
 
 /** markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
@@ -158,7 +161,7 @@ const PRE_CARD = (surface: string) => ({ className: `dk-pre-card ${surface}`, 'd
 
 /** One card: placed by transform, sized exactly to its content with a glide, invisible until its words are laid out, then it rises in. */
 // lint-ok long-line: the props of one signature, one more (canPage)
-export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false, top = false }: Props) {
+export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false, top = false, stands = true }: Props) {
   const vp = useUi((s) => s.vp);
   const r = CARD_R;
   const [atTop] = useState(top);   // (a new setting brings fresh cards, card-key.ts: a leaving card stays as it stood)
@@ -455,7 +458,9 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       <div ref={cardRef} data-glass className={`dk-card ${surface}`} data-card={entry.id} data-phase={phase} data-overflow={overflow || undefined}
         role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}
         {...(pre ? PRE_CARD(surface) : null)}>
-        <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
+        <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>
+          <Standing.Provider value={!out && stands}>{children}</Standing.Provider>
+        </div>
         {/* the handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
         {/* An iPhone's credit: one line in the card foot, in the same place on every slide, never over the words (`.pz-cred`; the foot's padding and the pill leave its row, plan.ts CRED_ROW) */}
         {/* (drawn only where its row is kept: plan.ts credRow on a phone and an upright iPad, every card with words on a sideways phone) */}
