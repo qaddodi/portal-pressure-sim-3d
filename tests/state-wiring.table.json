@@ -13,6 +13,10 @@
    "reach": "subscribe",
    "file": "src/main.tsx"
   },
+  "textSize": {
+   "reach": "subscribe",
+   "file": "src/main.tsx"
+  },
   "figureDetail": {
    "reach": "react",
    "file": "src/scene/Stage.tsx"

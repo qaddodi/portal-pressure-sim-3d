@@ -78,7 +78,7 @@ test('the card\'s pass: a title a little over one line takes one line and the st
   const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
   try {
   const { fitTitles } = await server.ssrLoadModule('/src/ui/cards/CardFrame.tsx') as { fitTitles: (root: unknown, ratio: number, narrow?: boolean) => void };
-  const body = {};
+  const body = { closest: () => null };   // (not on a teaching card's words, which Large text sizes)
   g.getComputedStyle = (e) => { if (e === body) return { fontSize: '27.45px' }; const t = e as ReturnType<typeof stand>, f = Number.isFinite(t.style.fit) ? t.style.fit : FULL; return { fontSize: `${f}px`, lineHeight: `${f * 1.06}px`, paddingBottom: `${f * 0.3 + 2}px` }; };
   const run = (lines: number, narrow: boolean) => { const t = stand(lines); fitTitles({ querySelector: () => body, querySelectorAll: () => [t] }, 1.4, narrow); return t; };
   const near = run(1.2, true);
