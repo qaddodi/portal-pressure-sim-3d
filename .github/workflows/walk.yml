@@ -39,7 +39,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
       # (a browser and nothing else: the walk opens the published preview, so the app's own packages are not needed)
       - name: Restore the browser
         id: browser

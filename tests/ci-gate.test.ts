@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { ancestorsOf, bakeState, gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown } from '../scripts/gate-result.mjs';
+import { ancestorsOf, bakeState, gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown, withRecord } from '../scripts/gate-result.mjs';
 import { alwaysOnServer, chartRoots, parseShard, planId, serverFor, shardFiles } from '../scripts/gate-shard.mjs';
 
 const ok = (o: object = {}) => gateResult({ ok: true, ran: 120, seconds: 200, checks: { typecheck: true, lint: true }, ...o });
@@ -43,7 +43,7 @@ test('what a run left out is named, with the PARTIAL verdict first in the summar
 test('a PARTIAL run ends with a banner that says so; a complete run has none', () => {
   assert.equal(partialBanner(ok()), '');
   const b = partialBanner(ok({ notRun: { charts: ['tests/a.test.ts'] }, staleDecks: 43 }));
-  assert.match(b, /PARTIAL, NOT FULLY CHECKED: 1 test file\(s\).*43 deck\(s\)/);
+  assert.match(b, /PARTIAL, NOT FULLY CHECKED: 1 chart-data test file\(s\).*43 deck\(s\)/);
   assert.match(b, /--strict/);
 });
 
@@ -152,4 +152,20 @@ test('a server run has the printed notes layout when the change touches the word
   assert.ok(serverFor('notes-journal-letter.test.ts', ['src/ui/deck/notes/page.ts']));
   assert.equal(serverFor('notes-journal-letter.test.ts', ['src/scene/organs/liver.ts']), false);
   assert.equal(serverFor('other.test.ts', ['src/decks/varices.ts']), false);
+});
+
+test('files a late run never started make it PARTIAL, not a green base for the next push', () => {
+  const r = ok({ notRun: { late: ['tests/z.test.ts'] } });
+  assert.equal(r.partial, true);
+  assert.equal(statusFor(r).state, 'pending');
+  assert.match(statusFor(r).description, /^PARTIAL: 1 test file\(s\) not started in time/);
+  assert.equal(isComplete(statusFor(r)), false);
+  assert.match(partialBanner(r), /Run the gate again/);
+});
+
+test('red in the last full run that nobody owns fails the gate; quarantined or re-run green does not', () => {
+  const record = { failures: [{ file: 'tests/a.test.ts' }] };
+  assert.equal(statusFor(withRecord(ok(), reconcileRecord(record, new Set()))).state, 'failure');
+  assert.equal(statusFor(withRecord(ok(), reconcileRecord(record, new Set(['tests/a.test.ts'])))).state, 'success');
+  assert.equal(statusFor(withRecord(ok(), null)).state, 'success');
 });

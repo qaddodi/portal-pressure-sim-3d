@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Engine } from '../src/engine/hales/portal/engine.js';
+import { SESSION_NAMES } from '../src/ui/shell/clear-data.ts';
 import { Timeline, type Entry, type Snap, type TimelineHost } from '../src/ui/timeline/model.ts';
 import {
   SESSION_KEY, BUDGET, slimTimeline, encodeSession, decodeSession, restoreWanted, worthRestoring, type SavedFree, type SavedSession,
@@ -19,7 +20,6 @@ const free = (over: Partial<SavedFree> = {}): SavedFree => {
 
 test('the record is this tab\'s own and has one name', () => {
   assert.equal(SESSION_KEY, 'pps3d.session');
-  assert.ok(SESSION_KEY.startsWith('pps3d.'), 'Clear my data on this device removes every key with the app\'s prefix, session storage included');
 });
 
 test('a moment the model saved goes through the record and the model takes it back as it was', () => {
@@ -128,5 +128,5 @@ test('an address that names a patient or a talk wins, except where it names the 
 
 test('Reset everything and Clear my data on this device forget the kept session', () => {
   assert.match(src('ui/shell/reset.ts'), /sessionStorage\.removeItem\(SESSION_KEY\)/);
-  assert.match(src('ui/shell/Pages.tsx'), /Object\.keys\(sessionStorage\)\) if \(k\.startsWith\(STORAGE_PREFIX\)\) sessionStorage\.removeItem\(k\)/);
+  assert.ok((SESSION_NAMES as readonly string[]).includes(SESSION_KEY), 'by name: the site\'s own prefix does not match it (tests/pages.test.ts runs the clear)');
 });

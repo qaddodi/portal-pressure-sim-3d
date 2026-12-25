@@ -59,7 +59,7 @@ Every menu, sheet, card pane and dialog is a **surface** of one of three kinds, 
   Shell `<Menu>` (`surface/Menu.tsx`, or `useMenu` and `<Menu ctl>`): placed by its opener (`shell/place.ts`), a sheet on the dock where surfaces are sheets, mounted while shown
   (`surface/presence.ts`). Closes on a press outside (`surface/outside.ts`), Esc, a choice, its opener, its X or a pull.
 - **Panel** (work beside the figure): Tests, Treat, History, Compare, Why, the action card, the case's stop card, and the timeline chart (the one full-width panel: its own centred card box, no room taken). Tests keeps its own place
-  rule (`tests/place.ts`, the right column's wide tier) with the shell's head, column step, room channel and pull; the stop card is the case's own, with the shared stops.
+  rule (`src/ui/tests/place.ts`, the right column's wide tier) with the shell's head, column step, room channel and pull; the stop card is the case's own, with the shared stops.
   Shell `<Panel>` / `<ShellPanel>` (`surface/Panel.tsx`), or `usePanelShell` (`surface/wire.ts`) on a panel's own flat markup (Treat, the action card). It places the panel in its column
   (`surface/panel-place.ts`: right column 420 px, Tests its own 500 to 600 px; left column 340 px), publishes its box to the one room channel (`surface/room.ts`: the figure pans to what
   is left), writes its role, and on a phone gives it Peek, Half and Full (`surface/use-sheet.ts`, `sheet-stops.ts`, `sheet-pull.ts`). Head: `<PanelHead>` and `<Tabs>`, the one X

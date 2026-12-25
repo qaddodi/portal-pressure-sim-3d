@@ -86,7 +86,7 @@ function GastricBody({ square, ghost = false, blur = false }: GastricProps) {
     const k = [Math.round(c.w), c.look, q(s.grow), q(s.lay.GOV2), q(s.lay.IGV1), q(s.red), q(s.glue), q(s.blood), q(o.jet), q(o.pool), bleedStep(bleeding, now, still())].join('|');
     if (k !== key.current || dirty.current) { key.current = k; dirty.current = false; p.show(build(c), false); }
     const want = scopeWantsFrames(busy, moving, bleeding, still());
-    if (want && !hold.current) hold.current = clock.hold('endo-scope', DOM); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
+    if (want && !hold.current) hold.current = clock.hold('endo-scope', { ...DOM, maxMs: Infinity }); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
     const off = onFrame(() => { dirty.current = false; clock.invalidate('endo-scope', DOM); });
