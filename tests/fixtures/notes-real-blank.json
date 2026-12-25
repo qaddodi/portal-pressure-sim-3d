@@ -2,11 +2,11 @@
  "_note": "What the printed notes really leave blank, per talk, on Letter: the largest empty rectangles of every page, measured in a browser (scripts/notes-proof.mjs, scripts/notes-real-blank.mjs). `plan` is the fingerprint of the talk's golden layout plan when it was measured; kind hole counts, balance (the last page's unbalanced end) and cover (the opening band's own design) do not.",
  "talks": {
   "albumin": {
-   "plan": "23cfa3231119",
+   "plan": "a008f0abfe2b",
    "pages": 10,
-   "commit": "213b6bad7",
-   "holes": 18,
-   "largestMm2": 2334,
+   "commit": "213b6bad",
+   "holes": 17,
+   "largestMm2": 3083,
    "list": [
     {
      "page": 1,
@@ -130,58 +130,50 @@
     },
     {
      "page": 8,
-     "x": 101.3,
-     "y": 234.5,
-     "w": 89,
-     "h": 22.5,
+     "x": 112,
+     "y": 149,
+     "w": 80.5,
+     "h": 38.3,
+     "kind": "hole"
+    },
+    {
+     "page": 8,
+     "x": 149,
+     "y": 91,
+     "w": 52,
+     "h": 16.5,
      "kind": "hole"
     },
     {
      "page": 8,
      "x": 148.3,
-     "y": 104.3,
+     "y": 199.3,
      "w": 52.8,
-     "h": 15.5,
-     "kind": "hole"
-    },
-    {
-     "page": 8,
-     "x": 63.5,
-     "y": 127.5,
-     "w": 47.8,
-     "h": 15,
+     "h": 15.8,
      "kind": "hole"
     },
     {
      "page": 9,
-     "x": 91.3,
-     "y": 236.8,
-     "w": 109.8,
-     "h": 20.3,
+     "x": 78,
+     "y": 234.3,
+     "w": 123,
+     "h": 22.8,
      "kind": "hole"
     },
     {
      "page": 9,
-     "x": 85.5,
+     "x": 85.3,
      "y": 118.8,
-     "w": 90.5,
-     "h": 16,
+     "w": 90.8,
+     "h": 15.8,
      "kind": "cover"
     },
     {
-     "page": 9,
-     "x": 41.3,
-     "y": 201.5,
-     "w": 75.5,
-     "h": 14.5,
-     "kind": "hole"
-    },
-    {
      "page": 10,
-     "x": 15,
-     "y": 47,
-     "w": 68.3,
-     "h": 202.3,
+     "x": 39.3,
+     "y": 132.3,
+     "w": 68.8,
+     "h": 117,
      "kind": "balance"
     }
    ]
@@ -6323,11 +6315,11 @@
    ]
   },
   "ten-years": {
-   "plan": "302a4a5abb8f",
-   "pages": 15,
-   "commit": "213b6bad7",
-   "holes": 26,
-   "largestMm2": 3737,
+   "plan": "dd5b97e168e8",
+   "pages": 14,
+   "commit": "213b6bad",
+   "holes": 24,
+   "largestMm2": 4158,
    "list": [
     {
      "page": 1,
@@ -6492,66 +6484,50 @@
     {
      "page": 12,
      "x": 145.5,
-     "y": 54.3,
-     "w": 50.3,
+     "y": 58.3,
+     "w": 52.8,
+     "h": 24.3,
+     "kind": "hole"
+    },
+    {
+     "page": 12,
+     "x": 150.5,
+     "y": 236.5,
+     "w": 50.5,
      "h": 20.5,
      "kind": "hole"
     },
     {
      "page": 13,
-     "x": 104.3,
-     "y": 210,
-     "w": 79.5,
-     "h": 47,
+     "x": 85.5,
+     "y": 221,
+     "w": 115.5,
+     "h": 36,
      "kind": "hole"
     },
     {
      "page": 13,
-     "x": 120.5,
-     "y": 66.8,
-     "w": 80.5,
-     "h": 14.5,
-     "kind": "hole"
-    },
-    {
-     "page": 14,
-     "x": 15,
-     "y": 239,
-     "w": 77.5,
-     "h": 18,
-     "kind": "hole"
-    },
-    {
-     "page": 14,
      "x": 63.8,
-     "y": 185.3,
-     "w": 47,
-     "h": 28.3,
+     "y": 182,
+     "w": 47.5,
+     "h": 17.8,
      "kind": "hole"
     },
     {
      "page": 14,
-     "x": 60.3,
-     "y": 21,
-     "w": 51,
-     "h": 15.8,
-     "kind": "hole"
-    },
-    {
-     "page": 14,
-     "x": 64.8,
-     "y": 83,
-     "w": 54.8,
-     "h": 14.5,
-     "kind": "hole"
-    },
-    {
-     "page": 15,
      "x": 15,
-     "y": 170.5,
-     "w": 86.5,
-     "h": 78.8,
+     "y": 208.3,
+     "w": 70.3,
+     "h": 48.8,
      "kind": "balance"
+    },
+    {
+     "page": 14,
+     "x": 149.8,
+     "y": 104.3,
+     "w": 51.3,
+     "h": 17,
+     "kind": "hole"
     }
    ]
   },
@@ -7869,7 +7845,7 @@
   "variceal-bleed": {
    "plan": "aacaff67911d",
    "pages": 14,
-   "commit": "213b6bad7",
+   "commit": "213b6bad",
    "holes": 22,
    "largestMm2": 3024,
    "list": [

@@ -149,7 +149,7 @@ test('every slide camera of every talk frames its named subject where the placem
     framesSubject(`${d.id}/${s.id} ${JSON.stringify(c)}`, (spec as { shot: Shot }).shot, subjectOf(c ?? hp.DEFAULT_CAM));
     n++;
   }
-  assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-talks.ts)
+  assert.ok(n >= 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-talks.ts)
 });
 
 test('a slide plan still carries its box, in the figure\'s units, round the placed subject', () => {

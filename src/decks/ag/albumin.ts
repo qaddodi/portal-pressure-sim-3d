@@ -17,16 +17,16 @@ const ALBUMIN_DATA: CopiedDeck = {
  ],
  "checks": [
   [
-   "In which four situations is short-term albumin given in cirrhosis?",
-   "SBP, AKI beyond stage 1A, a large-volume paracentesis, and HRS-AKI together with terlipressin (Baveno VIII 6.18 for HRS-AKI)."
+   "A woman with ascites is admitted with encephalopathy. Albumin 2.4 g/dL, no infection, no AKI, no paracentesis planned. Do you give albumin?",
+   "Not to raise the level. None of the four indications is present, and ATTIRE found no benefit from targeting 3 g/dL."
   ],
   [
-   "Who may be considered for long-term albumin?",
-   "A patient with recurrent or refractory ascites who is not a TIPS candidate. The recommendation is weak (Baveno VIII 6.10)."
+   "A man with refractory ascites has a TIPS booked next month. Do you start long-term albumin?",
+   "No. It may be considered when TIPS is not an option (Baveno VIII 6.10, weak)."
   ],
   [
-   "Terlipressin raises the MAP of a man with HRS-AKI from 62 to 70 mmHg. What is given with it, and why?",
-   "Albumin. It expands the circulating volume while terlipressin constricts the arteries (Baveno VIII 6.18)."
+   "A woman on terlipressin and albumin for HRS-AKI becomes breathless, with oxygen saturation 88%. What now?",
+   "Stop terlipressin (the US label's limit is 90%), give oxygen and reassess her volume before any more albumin."
   ],
   [
    "How much albumin goes with a large-volume paracentesis of {fact:albumin.gt-5-l}?",

@@ -163,26 +163,21 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
       + 'and the cause of his liver disease was never removed, so he has not recompensated. The full criteria are in Baveno VIII. Source: Baveno VIII 7.4, 7.7; Zhou '
       + 'and colleagues, Can J Gastroenterol Hepatol 2026.',
   },
-  course: {
-    title: 'Course of the HVPG over ten years',
-    line: 'The HVPG rose with fibrosis. Carvedilol and the TIPS lowered it, but neither halted progression, and he ends at stage 4, '
-      + 'further decompensation.',
-    notes: 'At diagnosis his HVPG was below the CSPH threshold, and he started weight loss and HCC surveillance. By year 2 it had risen into the CSPH range and '
-      + 'carvedilol was started. At year 6 ascites developed, and diuretics were added. At year 8 he bled from varices despite carvedilol, and banding was added. '
-      + '¶ At year 9 he rebled, and a covered TIPS lowered the portosystemic gradient. Two months later he developed overt hepatic encephalopathy, which was treated '
-      + 'before any reduction of the stent. By year 10 the transplant listing decision was in front of him.',
-  },
-  summary: {
-    title: 'Summary of the ten years',
-    notes: 'In the table, each row is one of his visits. The HVPG, varices and ascites columns show the effect of each treatment, and the shunt column shows the '
-      + 'shunt fraction that the TIPS created. Removing the cause would have been the best treatment, and in this patient it was not achieved.',
-    caveat: 'In this patient the TIPS clears all of the ascites. Other patients clear it more slowly and only in part.',
-  },
   list: {
     title: 'Year 10: transplant evaluation',
     line: 'He has had ascites, two variceal bleeds and hepatic encephalopathy, which is further decompensation. He was referred at year 6 and now faces the listing '
       + 'decision. The TIPS treated the portal hypertension and did not treat the cirrhosis.',
     notes: 'Further decompensation carries a higher mortality than first decompensation. Baveno VIII recommends transplant evaluation for these patients and says to '
       + 'consider it in everyone with decompensated cirrhosis. Source: Baveno VIII 4.1, 4.3, 6.1.',
+  },
+  summary: {
+    title: 'Summary of the ten years',
+    notes: 'At diagnosis his HVPG was below the CSPH threshold, and he started weight loss and HCC surveillance. By year 2 it had risen into the CSPH range and '
+      + 'carvedilol was started. At year 6 ascites developed, and diuretics were added. At year 8 he bled from varices despite carvedilol, and banding was added. '
+      + '¶ At year 9 he rebled, and a covered TIPS lowered the portosystemic gradient. Two months later he developed overt hepatic encephalopathy, which was treated '
+      + 'before any reduction of the stent. By year 10 the transplant listing decision was in front of him.'
+      + ' ¶ In the table, each row is one of his visits. The HVPG, varices and ascites columns show the effect of each treatment, and the shunt column shows the '
+      + 'shunt fraction that the TIPS created. Removing the cause would have been the best treatment, and in this patient it was not achieved.',
+    caveat: 'In this patient the TIPS clears all of the ascites. Other patients clear it more slowly and only in part.',
   },
 };

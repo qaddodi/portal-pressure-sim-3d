@@ -30,7 +30,7 @@ export const PROMO_SLIDES: readonly PromoSlide[] = Object.freeze([
   { deck: 'doppler', slide: 12, why: 'Five waveforms localize five lesions: one table that teaches a whole exam.' },
   { deck: 'carvedilol', slide: 5, why: 'Start carvedilol at CSPH: the treatment decision with its choices on the card.' },
   { deck: 'day', slide: 2, why: 'A meal raises portal flow, pressure and stiffness: the model changing in front of the viewer.' },
-  { deck: 'ten-years', slide: 17, why: 'Ten years on one chart: one patient from the first scan to the end of the story.' },
+  { deck: 'ten-years', slide: 18, why: 'Ten years in one table: one patient from the first scan to the end of the story.' },
 ]);
 
 /** What a picture can be of. Beside a slide (`deck:number`) there are two more, named the same way in the box and in the address:

@@ -165,7 +165,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
   },
   {
    "id": "minutes",
-   "question": "He is tachycardic. Has the hemoglobin fallen yet?",
+   "question": "His heart rate is rising. Has the hemoglobin fallen yet?",
    "action": [],
    "cam": "bleed",
    "tool": {
@@ -233,7 +233,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "rows": [
      "**Airway** and **resuscitation** first: **intubate** before EGD if consciousness is altered or there is active hematemesis",
      "**Vasoactive drug** and a third-generation **cephalosporin**, at once and together",
-     "**Transfuse** for shock; once stable, at {fact:hemoglobin.lt-7-gdl}, aiming for 7 to 8",
+     "**Transfuse** while still bleeding; once stable, at {fact:hemoglobin.lt-7-gdl}, aiming for 7 to 8",
      "**Erythromycin** before EGD",
      "**Lactulose**, oral or by enema"
     ],
@@ -251,10 +251,10 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Before endoscopy",
    "site": "sin",
    "title": "What goes in before the endoscopy?",
-   "line": "Octreotide, ceftriaxone and the first unit of red cells go in before endoscopy. He is transfused for shock; his hemoglobin ({hb}) has not yet fallen. "
+   "line": "Octreotide, ceftriaxone and the first unit of red cells go in before endoscopy. He is transfused while still bleeding; his hemoglobin ({hb}) has not yet fallen. "
      + "The blood pressure is {map}.",
    "notes": "Start vasoactive therapy, antibiotics and the first unit of red cells together as soon as variceal bleeding is suspected, in an ICU or step-down unit. Intubate before endoscopy if "
-     + "consciousness is altered or hematemesis is active. Because the initial hemoglobin has not equilibrated, transfuse for shock now and apply the restrictive threshold of "
+     + "consciousness is altered or hematemesis is active. Because the initial hemoglobin has not equilibrated, transfuse now, while he is still bleeding, and apply the restrictive threshold of "
      + "{fact:hemoglobin.thresholdof-7-gdl} once he is stable. With the unit, 1 L of crystalloid is infused.\n\nOctreotide (a somatostatin analogue), terlipressin and somatostatin all lower "
      + "portal pressure by cutting splanchnic inflow. Baveno VIII advises continuing the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS, and allows stopping it as early as "
      + "24 hours after successful band ligation once a beta-blocker is started. Octreotide is given as a {fact:octreotide.dose-50-ug} IV bolus, then 25 to 50 µg/h. Terlipressin is an alternative: "
@@ -908,7 +908,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     {
      "id": "minutes",
      "kicker": "The bleed",
-     "title": "Shock, minutes later"
+     "title": "Minutes after the rupture"
     },
     {
      "id": "oct",

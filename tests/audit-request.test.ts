@@ -182,7 +182,7 @@ const PICKED: Readonly<Record<string, Readonly<Record<number, string>>>> = {
   hyperdynamic: { 5: 'forward' },
   lobule: { 4: 'zones', 5: 'stain', 6: 'schisto', 7: 'schisto-stain', 8: 'cirr' },
   'same-gradient': { 4: 'shunt', 7: 'summary' },
-  'ten-years': { 17: 'course' },
+  'ten-years': { 18: 'summary' },
   'tips-candidacy': { 4: 'late', 10: 'heart' },
   'tips-complete': { 6: 'play', 10: 'he' },
   'tips-doppler': { 2: 'jet', 3: 'alias', 4: 'mpv', 5: 'left', 6: 'tube', 9: 'narrow', 13: 'relation', 14: 'summary' },
