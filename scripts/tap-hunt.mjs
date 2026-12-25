@@ -97,7 +97,7 @@ async function hunt(browser, base, talk, slide, o, recorded) {
       if (faults.length) break;   // (what follows a fault is the fault's own wreckage)
     }
     if (!faults.length && !(await alive(page.evaluate(() => document.getElementById('root')?.childElementCount ?? 0)))) found('blank', 'the app is gone from the page');
-  } catch (e) { found(/did not answer/.test(e.message) ? 'hang' : 'run', e.message); } finally { await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 5000))]); }
+  } catch (/** @type {any} */ e) { found(/did not answer/.test(e.message) ? 'hang' : 'run', e.message); } finally { await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 5000))]); }
   return { talk, slide, moves, faults };
 }
 /** A page that does not answer in HANG_MS is a fault, not a wait. */

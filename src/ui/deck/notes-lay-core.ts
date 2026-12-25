@@ -1,4 +1,5 @@
 import { CREDIT } from '../shell/words.ts';
+import { thisDatedCredit } from '../../boot/release.ts';
 import { type Unit } from './notes-lay-base.ts';
 import { colOf, roomOf } from './notes-wrap.ts';
 import { readMetric, readPlace } from '../layout-snap.ts';
@@ -65,7 +66,7 @@ export function installCore(ctx: LayCtx): void {
     }
     if (band && ctx.kept === 0) { const b = doc.createElement('div'); b.className = 'band'; b.append(band); ctx.sheet.append(b); }
     // (the copyright line and the page number close every sheet, so they are on every printed page; the number is filled in once the sheets are counted)
-    ctx.foot = ctx.line('sheet-foot', 'p', o.foot ?? CREDIT);
+    ctx.foot = ctx.line('sheet-foot', 'p', o.foot ?? thisDatedCredit(CREDIT));
     // (the notes' colophon over the copyright line of the sheet they end on: close)
     if (close && ctx.colo) ctx.foot.insertBefore(ctx.colo, ctx.foot.firstElementChild);
     ctx.sheet.append(ctx.foot);

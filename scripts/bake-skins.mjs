@@ -37,7 +37,7 @@ const set = new SkinSet({
   add: (o) => body.add(o), remove: (o) => body.remove(o), warn: () => {},
 });
 const t = Date.now();
-set.build(joinsPhase('mesh2'));
+set.build(/** @type {1 | 2} */ (joinsPhase('mesh2')));
 const baked = set.bake();
 // the Circuit's skins (src/scene/circuit/skins.ts): the same script, the map's frame
 const circuit = new CircuitSkinSet({

@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { layout, crosses, wrap, numbering, LINE_MM, PX_PER_MM, WIDTH_MM, type Anchor, type LayoutIn } from '../src/ui/paper/layout.ts';
 import { lzw, tiff } from '../src/ui/paper/tiff.ts';
 import { gradients, legendText } from '../src/ui/paper/legend.ts';
-import { pngWithDpi } from '../src/ui/capture/png-text.ts';
+import { pngWithDpi, pngWithSrgb } from '../src/ui/capture/png-text.ts';
+import { srgbProfile } from '../src/ui/paper/srgb-icc.ts';
 
 const measure = (s: string): number => s.length * 1.25;
 /** Names bunched where the figure is busiest: eight a side within a fifth of its height. */
@@ -88,6 +89,17 @@ test('the TIFF packs losslessly, past a full code table, and says it is 600 dpi'
     back.push(...row);
   }
   assert.deepEqual(back, Array.from(rgba).filter((_, i) => i % 4 !== 3));
+  const icc = tags.get(34675)!, profile = file.subarray(icc.value, icc.value + icc.count);
+  assert.deepEqual(profile, srgbProfile(), 'the file carries its colour profile');
+  assert.equal(new DataView(profile.buffer, profile.byteOffset).getUint32(0), profile.length);
+  assert.equal(String.fromCharCode(...profile.subarray(36, 40)), 'acsp');
+});
+
+test('the PNG says its colours are sRGB, once', () => {
+  const head = [137, 80, 78, 71, 13, 10, 26, 10, 0, 0, 0, 13, 73, 72, 68, 82, ...new Array(17).fill(0)];
+  const out = pngWithSrgb(new Uint8Array(head));
+  assert.equal(String.fromCharCode(...out.subarray(37, 41)), 'sRGB');
+  assert.equal(pngWithSrgb(out).length, out.length);
 });
 
 test('the PNG carries its resolution after the header; a file that is no PNG is left alone', () => {

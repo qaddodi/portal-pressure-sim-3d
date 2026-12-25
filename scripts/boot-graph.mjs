@@ -45,7 +45,8 @@ export function onlyThrough(entry, root) {
   }
   const reach = (skip) => { const s = new Set([start]); const st = [start]; while (st.length) { for (const c of kids.get(st.pop()) ?? []) if (c !== skip && !s.has(c)) { s.add(c); st.push(c); } } return s; };
   const total = graph.size;
-  return [...graph.keys()].filter((f) => f !== start).map((f) => [total - reach(f).size, relative(root, f).split('\\').join('/')]).sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
+  return [...graph.keys()].filter((f) => f !== start).map((f) => /** @type {[number, string]} */ ([total - reach(f).size, relative(root, f).split('\\').join('/')]))
+    .sort((a, b) => b[0] - a[0] || (a[1] < b[1] ? -1 : 1));
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

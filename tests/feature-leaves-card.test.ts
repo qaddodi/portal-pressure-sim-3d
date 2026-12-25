@@ -1,6 +1,7 @@
 // A card is left when its button carries the person to another section: the card closes, whichever card it is and whichever way the button is reached
 // (owner, 26 Nov: "when I hit IR from the TIPS card, the TIPS/DIPS etc. card should close"). The root is one rule in shell/features.ts runFeature (LEAVES_CARD), not a
 // select(null) written into each button; a card that grows a new "open it in X" button has to be named here as one that leaves or one that keeps its card.
+import type { Params } from '../src/shared/params-type.ts';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { PRESETS, defaultParams } from '../src/engine/hales/portal/scenario.js';
@@ -13,7 +14,7 @@ import { appAct } from '../src/ui/action/act.ts';
 import { registerFeature, runFeature, LEAVES_CARD, type FeatureId } from '../src/ui/shell/features.ts';
 import { handOverStent, takeStent } from '../src/ui/tests/from-orders.ts';
 
-const load = (id: string) => { const p = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams()); setParams(p); presetStarted(id, p); };
+const load = (id: string) => { const p = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams()); setParams(p as Params); presetStarted(id, p as Params); };
 beforeEach(() => { load('cirr-decomp'); useSelection.setState({ sel: null }); });
 
 /** Every feature a card's buttons and links can run, found by running each against a recording Act. */

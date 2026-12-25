@@ -2,6 +2,7 @@
 // DOM: the same entries, the same rules (a change is debounced into one entry, a jump or an action is its own, threshold events are entries, going back keeps the later
 // entries ahead until something new happens, Undo and Redo walk the restorable ones), so the History list, Undo and Compare behave as one history.
 // Pure: the engine, the clock and the screen reach it through `TimelineHost`, so a test drives it in Node.
+import type { Params } from '../../shared/params-type.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import { removedLabel } from './removed-label.ts';
 import { eventDetail } from './event-words.ts';
@@ -12,7 +13,7 @@ export type EntryKind = 'start' | 'change' | 'jump' | 'event';
 export interface Snap { t: number; day: number; /** seconds since this patient began (the engine's stay clock) */ clockS?: number; params: unknown; [k: string]: unknown }
 
 /** A frozen, self-contained copy of a frame (for a moment pinned in Compare and for History's "Compare with now"). */
-export interface Pinned { P: number[]; metrics: EngineFrame['metrics']; params: unknown; frame: EngineFrame }
+export interface Pinned { P: number[]; metrics: EngineFrame['metrics']; params: Params | null; frame: EngineFrame }
 
 export interface Entry {
   id: number; kind: EntryKind; label: string;
@@ -85,7 +86,7 @@ export const atOf = (f: { clockS?: number; day?: number; t?: number }): number =
 const clone = <T,>(v: T): T => (v === undefined ? v : structuredClone(v));
 
 /** timeline.js captureFrame. Typed arrays are copied, so the frame stays what it was when the model moves on. */
-export function captureFrame(f: EngineFrame, params: unknown): Pinned {
+export function captureFrame(f: EngineFrame, params: Params | null): Pinned {
   const copy = (a: Float32Array | undefined) => (a ? a.slice() : a);
   return {
     P: Array.from(f.P), metrics: clone(f.metrics), params: clone(params),
@@ -164,7 +165,7 @@ export class Timeline {
     // (a change keeps the moment it was made at, not the moment its snapshot was taken; a jump is where it landed)
     e.at = Math.max(e.at, e.kind === 'jump' ? atOf(snap) : snap.day);
     const f = this.host.frame();
-    if (f) e.frame = captureFrame(f, snap.params);
+    if (f) e.frame = captureFrame(f, snap.params as Params | null);
     this.sortEntries();
     this.fire();
   }

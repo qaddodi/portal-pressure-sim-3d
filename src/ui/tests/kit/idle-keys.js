@@ -1,3 +1,5 @@
+// @ts-check
+
 // What lets a loop that runs while nothing changes skip its work, and nothing else: the picture it draws stays the same.
 // (No DOM needed to import: the unit tests load it in Node.)
 
@@ -8,9 +10,12 @@
 // The comparison line's deltas as shown, [label, text]: what the line is rebuilt from, and only when one of them changes.
 // The rows (and the list of them) are kept and handed back each time, rewritten in place: a caller that keeps a result reads the
 // latest. A row's text is built only when its number (or the formatter) is not the one it was built from.
-const CMP_ROWS = [['HVPG', ''], ['Liver flow', ''], ['Shunting', '']];
-const cmpFrom = [undefined, undefined, undefined], cmpFmt = [null, null, null], cmpShown = [];
-function cmpRow(i, v, digits, unit, fmt) {
+/** @typedef {(v: number, d: number) => string} Fmt */
+/** @typedef {Record<string, number>} CompareSide the frame metrics of one side; hvpg, liverPerfPct and shuntFraction are read. */
+const CMP_ROWS = /** @type {[label: string, text: string][]} */ ([['HVPG', ''], ['Liver flow', ''], ['Shunting', '']]);
+const cmpFrom = /** @type {(number | undefined)[]} */ ([undefined, undefined, undefined]), cmpFmt = /** @type {(Fmt | null)[]} */ ([null, null, null]),
+  cmpShown = /** @type {[label: string, text: string][]} */ ([]);
+function cmpRow(/** @type {number} */ i, /** @type {number} */ v, /** @type {number} */ digits, /** @type {string} */ unit, /** @type {Fmt} */ fmt) {
   const row = CMP_ROWS[i];
   if (!Object.is(cmpFrom[i], v) || cmpFmt[i] !== fmt) {
     cmpFrom[i] = v; cmpFmt[i] = fmt;
@@ -19,7 +24,8 @@ function cmpRow(i, v, digits, unit, fmt) {
   }
   cmpShown[cmpShown.length] = row;
 }
-export function compareRows(a, b, hvpg, model, fmt) {
+export function compareRows(/** @type {CompareSide} */ a, /** @type {CompareSide} */ b,
+  /** @type {boolean} */ hvpg, /** @type {boolean} */ model, /** @type {Fmt} */ fmt) {
   cmpShown.length = 0;
   if (hvpg) cmpRow(0, b.hvpg - a.hvpg, 1, 'mmHg', fmt);
   if (model) {

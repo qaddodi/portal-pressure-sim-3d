@@ -99,8 +99,8 @@ async function report() {
   }
   if (sub === 'compare' && a && b) {
     const x = api.parseReport(readInput(a)), y = api.parseReport(readInput(b));
-    for (const [n, r] of [[a, x], [b, y]]) if (!r.ok) { console.error(`report: ${n}: ${r.why}`); return 1; }
-    console.log(api.compareRuns(x.run, y.run).lines.join('\n'));
+    for (const [n, r] of /** @type {const} */ ([[a, x], [b, y]])) if (!r.ok) { console.error(`report: ${n}: ${r.why}`); return 1; }
+    console.log(/** @type {string[]} */ (api.compareRuns(x.run, y.run).lines).join('\n'));
     return 0;
   }
   console.error('usage: debug -- report show <file | -> | report compare <before> <after>');
@@ -159,7 +159,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!steps) { console.error(`debug: no verb "${verb}".\n`); help(); code = 2; }
     else {
       code = 0;
-      for (const s of steps) {
+      for (const s of /** @type {{ node?: string[], file: string, args: string[] }[]} */ (steps)) {
         const cmd = s.node ? [...s.node] : [resolve(ROOT, 'scripts', s.file), ...s.args];
         if (print) { console.log(`node ${s.node ? s.node.join(' ') : `scripts/${s.file}${s.args.length ? ` ${s.args.join(' ')}` : ''}`}`); continue; }
         const r = spawnSync(process.execPath, cmd, { stdio: 'inherit', cwd: ROOT });

@@ -1,3 +1,5 @@
+// @ts-check
+
 // The pressure ladder's own looks (docs/chart-looks-in-code-plan.md WP6): tool-profile.js, hosts 'prof' (the chart), 'pstrip' and 'pstriph' (the
 // phone grid's strips). Written by hand from app.css's .ppf-* and .pps-* rules in cascade order (the old line numbers beside each entry), those
 // rules deleted in the same change. The gridlines, the unit and the numbers' type are plot.js (host 'prof').
@@ -6,15 +8,16 @@
 // alone here; every other piece is 1 em of the host (the size the chart was drawn at). A tspan under a piece is `prof.tspan`: it takes the
 // look of its text and nothing of its own.
 import { tok, mix, px, em, max } from './dsl.js';
+/** @import { Props } from './types.d.ts' */
 
 const ROW = ['wide', 'short', 'low'];
 const CELL = { layout: ROW, in: 'cell' };   // (.pz:not(.stack) .pz-cell: the instrument drawn once in a wide screen's grid cell, 2275-2280)
 const RATE = { rate: 'data-rate' };
-const rated = (mid, hi) => [[{ rate: 'mid' }, mid], [{ rate: 'hi' }, hi]];
+const rated = (/** @type {Props} */ mid, /** @type {Props} */ hi) => [[{ rate: 'mid' }, mid], [{ rate: 'hi' }, hi]];
 const halo = { stroke: tok('surface'), width: 4, join: 'round' };
 // (the readings' pills: the tone of the rating, green, amber or red; 7145-7147 set --tone for each)
-const pillRect = (t) => ({ fill: mix('srgb', tok(t), 15, tok('surface')), stroke: mix('srgb', tok(t), 50, 'transparent'), width: 1 });
-const pillText = (t) => ({ fill: tok(`${t}-ink`) });   // (the status ink, as the page's own pills wear it: LOOK-1)
+const pillRect = (/** @type {string} */ t) => ({ fill: mix('srgb', tok(t), 15, tok('surface')), stroke: mix('srgb', tok(t), 50, 'transparent'), width: 1 });
+const pillText = (/** @type {string} */ t) => ({ fill: tok(`${t}-ink`) });   // (the status ink, as the page's own pills wear it: LOOK-1)
 
 export const PROFILE = {
   // 7117-7119 .ppf-liver / .ppf-pre / .ppf-post rect: the zones' tints (the --chart-*-band theme tokens, which charts.js and stage.js read too)

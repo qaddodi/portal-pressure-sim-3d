@@ -193,9 +193,9 @@ export function paramsDiff(base: unknown, now: unknown, path = '', out: Record<s
   return out;
 }
 /** The settings a diff makes on a base (a copy): each named setting set whole. Read from an address anyone can edit: no prototype keys, bounded depth and count. */
-export function applyDiff(base: unknown, diff: unknown): Record<string, unknown> {
+export function applyDiff<T = Record<string, unknown>>(base: T, diff: unknown): T {
   const out = structuredClone(base) as Record<string, unknown>;
-  if (!isObj(diff)) return out;
+  if (!isObj(diff)) return out as T;
   let n = 0;
   for (const [path, value] of Object.entries(diff)) {
     const keys = diffPath(path);
@@ -204,7 +204,7 @@ export function applyDiff(base: unknown, diff: unknown): Record<string, unknown>
     for (const k of keys.slice(0, -1)) { if (!isObj(o[k]) || !Object.hasOwn(o, k)) o[k] = {}; o = o[k] as Record<string, unknown>; }
     o[keys[keys.length - 1]!] = structuredClone(value);
   }
-  return out;
+  return out as T;
 }
 
 // ── the course: a history, days gone by, actions ──

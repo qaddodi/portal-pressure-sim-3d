@@ -30,6 +30,9 @@ import { textWidth } from './text/measure.ts';
 import { wordsHeight, wordsSheet } from './text/words-model.ts';
 import { wordsInOf } from './card-model-lib.mjs';
 
+/** @typedef {import('../src/decks/screen-cuts.ts').ToolPart} ToolPart */
+/** @typedef {Extract<ToolPart, { kind: 'trial' }>} TrialPart */
+
 const root = (p) => fileURLToPath(new URL(`../${p}`, import.meta.url));
 const INPUTS = root('tests/fixtures/screen-cut-inputs.json'), OUT = root('src/decks/screen-cuts.generated.ts');
 /** Each class, decided at its smallest screen (css px), from the walks of its screens (a card's height is the tallest any of them drew). */
@@ -96,7 +99,7 @@ const fluidDrawn = (W, w, h, only) => fluidFrame(FLUID_F, FLUID_FORCES, { w: W, 
 const rowWeights = (tool, W, size) => criteriaRows(tool).map((r) => Math.max(1, Math.ceil(textWidth(r.text, { family: 'ui', weight: 500, size }) / (W * 0.6))) + (r.key || r.note ? 1 : 0));
 function criteriaSpans(weights, n) {
   const L = weights.length;
-  let best = null;
+  let best = /** @type {{ top: number, parts: number[][] } | null} */ (null);
   const walk = (from, left, acc) => {
     if (left === 1) { const w = weights.slice(from).reduce((a, b) => a + b, 0), parts = [...acc, [from, L]], top = Math.max(...parts.map(([a, b]) => weights.slice(a, b).reduce((x, y) => x + y, 0))); if (!best || top < best.top) best = { top, parts }; void w; return; }
     for (let i = from + 1; i <= L - (left - 1); i++) walk(i, left - 1, [...acc, [from, i]]);
@@ -112,7 +115,7 @@ const PLAYS = ['procedure', 'lapse', 'cath', 'monitor', 'vignette', 'question', 
 const deckOf = async (id) => { if (!decksCache.has(id)) decksCache.set(id, await loadBuiltin(id)); return decksCache.get(id); };
 
 /** The slide's parts as the page would show them cut into `n` (words first when `last`): the Slide of each part, from the deck cut that way. */
-async function partsOf(deckId, slideId, n, last, each = false, tools = null, first = false, btnLast = false) {
+async function partsOf(deckId, slideId, n, last, each = false, tools = /** @type {readonly ToolPart[] | null} */ (null), first = false, btnLast = false) {
   const key = `${deckId}/${slideId}`, keep = copiedOf(deckId);
   const cut = amendSplitPages(await sourceOf(deckId), { ...SPLIT_PAGES, [key]: n }, last ? new Set([key]) : new Set(), each ? new Set([key]) : new Set(), tools ? new Map([[key, tools]]) : new Map(), first ? new Set([key]) : new Set(), btnLast ? new Set([key]) : new Set());
   const deck = toDeck(cut);
@@ -128,7 +131,7 @@ async function cutsFor(cls, inputs) {
   let slack = 0;
   const fits = (wordsH, data) => {
     // (a data card keeps its size, as the page does: ui/cards/keeps-size.ts; what it lacks comes off the figure's floor, plan.ts FIG_GIVE)
-    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH + slack }, ...(data ? [{ id: data.id, slot: 'data', h: data.h, keeps: true, hold: true }] : [])]);
+    const p = planLayout(vp, [{ id: 'teach', slot: 'words', h: wordsH + slack }, ...(data ? [{ id: data.id, slot: /** @type {const} */ ('data'), h: data.h, keeps: true, hold: true }] : [])]);
     return { ok: p.overflow.length === 0 && !p.short, p };
   };
   // (the slides walked, by the slide they are parts of: a slide SPLIT_PAGES already cuts is judged as a whole)
@@ -193,11 +196,12 @@ async function cutsFor(cls, inputs) {
       const rowsH = data.h - CRIT_AROUND - top - foot;
       return CRIT_AROUND + (i === 0 ? top : 0) + (i === n - 1 ? foot : 0) + rowsH * (mine / tot) + CRIT_SAFE;
     };
-    const judge = async (n, last, each = false, tools = null, cardFirst = false) => {
+    const judge = async (n, last, each = false, tools = /** @type {readonly ToolPart[] | null} */ (null), cardFirst = false) => {
       const parts = await partsOf(deckId, slideId, n, last, each, tools, cardFirst, buttonsLast);
       if (parts.some((p) => !p)) return { ok: false, hs: [] };
       // (a part with no sentence of its own is never a cut, but the last of words-first parts: the words, then the card with its title, his pick of 17 Dec)
-      if (parts.some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !((last || cardFirst) && i === n - 1) && !(last && slide0.visual === 'table' && i > 0))) return { ok: false, hs: [] };
+      if (/** @type {NonNullable<(typeof parts)[number]>[]} */ (parts).some((p, i) => typeof p.line === 'string' && !p.line.trim() && !(tools?.[i] && isBare(tools[i])) && !((last || cardFirst) &&
+        i === n - 1) && !(last && slide0.visual === 'table' && i > 0))) return { ok: false, hs: [] };
       const hs = [];
       for (let i = 0; i < n; i++) {
         const inp = i === n - 1 ? lastIn : first, s = parts[i];
@@ -208,7 +212,8 @@ async function cutsFor(cls, inputs) {
       }
       // (one trial a part: that trial's own card where it was walked on its own slide, else the tallest trial card)
       const ids = (await sourceOf(deckId)).slides.find((s) => s.id === slideId)?.tool?.ids ?? [];
-      const card = (i) => (tools?.[0].kind === 'trial' ? { id: data.id, h: trialCard(tools[i].id, tools[i].only) } : tools ? { id: data.id, h: partHeight(tools[i], i, tools.length) } : each ? { id: data.id, h: trialOf.get(ids[Math.min(i, ids.length - 1)]) ?? trialH } : data);
+      const card = (i) => (tools?.[0].kind === 'trial' ? { id: data.id, h: trialCard(/** @type {TrialPart} */ (tools[i]).id, /** @type {TrialPart} */ (tools[i]).only) } : tools ? {
+        id: data.id, h: partHeight(tools[i], i, tools.length) } : each ? { id: data.id, h: trialOf.get(ids[Math.min(i, ids.length - 1)]) ?? trialH } : data);
       // (a height that is not a number would pass every comparison: the table is never made from one)
       if (hs.some((x) => !Number.isFinite(x))) throw new Error(`${deckId}/${slideId}: a part's words height is ${hs.join('/')}`);
       const ok = hs.every((hh, i) => fits(hh, (last && i < n - 1 && !(tools && tools[i].kind !== 'card')) || (cardFirst && i > 0) ? null : card(i)).ok);
@@ -245,21 +250,22 @@ async function cutsFor(cls, inputs) {
     }
     // (a fluid card's two halves, or a criteria card's rows in two or three parts, one a slide, where the card alone is past its room or no cut of the words fits beside it)
     const rowCut = async () => {
-      const cands = [];
+      const cands = /** @type {ToolPart[][]} */ ([]);
       if (tool0?.kind === 'fluid' && tool0.window && tool0.forces) cands.push([{ kind: 'fluid', only: 'forces' }, { kind: 'fluid', only: 'day' }]);
       // (a slide that plays its card with its first words, a question: its parts are not the card's to share)
       const plays0 = PLAYS.some((f) => (copied0 ?? {})[f]);
       if (!plays0 && tool0?.kind === 'stent' && tool0.show?.includes('lumen') && tool0.show.includes('loss')) cands.push([{ kind: 'stent', show: ['lumen'] }, { kind: 'stent', show: ['loss'] }]);
       if (!plays0 && tool0?.kind === 'forest' && (tool0.ids ?? []).length >= 2 && (tool0.ids ?? []).every((id) => trialById(id))) { const h = Math.ceil(tool0.ids.length / 2); cands.push([{ kind: 'forest', ids: tool0.ids.slice(0, h) }, { kind: 'forest', ids: tool0.ids.slice(h) }]); }
-      if (tool0?.kind === 'criteria') for (const n of [2, 3]) { const sp = criteriaRows(tool0).length >= n ? criteriaSpans(rowWeights(tool0, widthOf(vp) - 32, TF), n) : null; if (sp) cands.push(sp.map((span) => ({ kind: 'criteria', span }))); }
+      if (tool0?.kind === 'criteria') for (const n of [2, 3]) { const sp = criteriaRows(tool0).length >= n ? criteriaSpans(rowWeights(tool0, widthOf(vp) - 32, TF), n) : null;
+        if (sp) cands.push(sp.map((span) => ({ kind: 'criteria', span: /** @type {[number, number]} */ (span) }))); }
       // (a slide with fewer sentences than parts leaves its last parts bare: the card's rest with the title, as a trial's result part is)
       const said = sentences(String((await sourceOf(deckId)).slides.find((x) => x.id === slideId)?.line ?? '')).length;
-      if (process.env.CUT_DEBUG === key) for (const t of cands.map((c) => (c.length > said ? c.map((x, i) => (i >= Math.max(1, said) ? { ...x, bare: true } : x)) : c))) {
+      if (process.env.CUT_DEBUG === key) for (const t of cands.map((c) => (c.length > said ? c.map((x, i) => (i >= Math.max(1, said) ? { ...x, bare: /** @type {const} */ (true) } : x)) : c))) {
         const j = await judge(t.length, false, false, t);
         console.log(key, 'row cut', JSON.stringify(t), j.ok, j.hs.map(Math.round).join('/'), 'cards', t.map((x, i) => Math.round(partHeight(x, i, t.length))).join('/'), 'rooms', j.hs.map((hh, i) => JSON.stringify(fits(hh, { id: data.id, h: partHeight(t[i], i, t.length) }).p.maxH) + (fits(hh, { id: data.id, h: partHeight(t[i], i, t.length) }).ok ? ' ok' : ' NO')).join(' | '));
       }
       for (const t of data ? cands : []) {
-        const bare = t.length > said ? t.map((x, i) => (i >= Math.max(1, said) ? { ...x, bare: true } : x)) : null;
+        const bare = t.length > said ? t.map((x, i) => (i >= Math.max(1, said) ? { ...x, bare: /** @type {const} */ (true) } : x)) : null;
         for (const c of [t, ...(bare ? [bare] : [])]) if ((await judge(c.length, false, false, c)).ok) { cuts[key] = { n: c.length, tools: c }; return true; }
         // (the buttons on the last part only, where each part's own buttons leave it too tall)
         if (spread) {
@@ -275,20 +281,21 @@ async function cutsFor(cls, inputs) {
     const cardApart = async () => {
       // (a question slide's stent card: the question, then the side view with the first answer, then the loss chart with the buttons)
       if (data && tool0?.kind === 'stent' && tool0.show?.includes('lumen') && tool0.show.includes('loss') && PLAYS.some((f) => (copied0 ?? {})[f])) {
-        const t = [{ kind: 'card' }, { kind: 'stent', show: ['lumen'] }, { kind: 'stent', show: ['loss'], bare: true }];
+        const t = /** @type {ToolPart[]} */ ([{ kind: 'card' }, { kind: 'stent', show: ['lumen'] }, { kind: 'stent', show: ['loss'], bare: true }]);
         spread = buttonsOnEveryPart(slide0, true);
         if ((await judge(3, true, false, t)).ok) { cuts[key] = { n: 3, cardLast: true, tools: t }; return true; }
       }
       if (!data || !['scope', 'stent', 'trial', 'menu'].includes(tool0?.kind) || PLAYS.some((f) => (copied0 ?? {})[f])) return false;
       for (let n = Math.max(2, k) + (k > 1 ? 0 : 0); n <= MAX_N; n++) {
-        const t = Array.from({ length: n }, (_, i) => (i === n - 1 ? { kind: 'card', bare: true } : { kind: 'card' }));
+        const t = /** @type {ToolPart[]} */ (Array.from({ length: n }, (_, i) => (i === n - 1 ? { kind: 'card', bare: true } : { kind: 'card' })));
         spread = buttonsOnEveryPart(slide0, true);
         if ((await judge(n, true, false, t)).ok) { cuts[key] = { n, cardLast: true, tools: t }; return true; }
       }
       // (a trial card that is tall even whole on its own part: the words, then its labelled lines and its result a part each, every part with the title and the buttons)
       if (tool0.kind === 'trial' && trialById(tool0.id)) {
         for (let n = Math.max(2, k) + 1; n <= MAX_N; n++) {
-          const t = Array.from({ length: n }, (_, i) => (i < n - 2 ? { kind: 'card' } : { kind: 'trial', id: tool0.id, only: i === n - 2 ? 'who' : 'result', bare: true }));
+          const t = /** @type {ToolPart[]} */ (Array.from({ length: n }, (_, i) => (i < n - 2 ? { kind: 'card' }
+            : { kind: 'trial', id: tool0.id, only: i === n - 2 ? 'who' : 'result', bare: true })));
           spread = buttonsOnEveryPart(slide0, true);
           if ((await judge(n, true, false, t)).ok) { cuts[key] = { n, cardLast: true, tools: t }; return true; }
         }
@@ -342,7 +349,7 @@ async function cutsFor(cls, inputs) {
       if (!data || tool0?.kind !== 'path') return false;
       for (let n = Math.max(2, k); n <= MAX_N; n++) {
         if ((await judge(n, true)).ok) { cuts[key] = { n, cardLast: true }; return true; }
-        const t = Array.from({ length: n }, (_, i) => (i === n - 1 ? { kind: 'card', bare: true } : { kind: 'card' }));
+        const t = /** @type {ToolPart[]} */ (Array.from({ length: n }, (_, i) => (i === n - 1 ? { kind: 'card', bare: true } : { kind: 'card' })));
         if ((await judge(n, true, false, t)).ok) { cuts[key] = { n, cardLast: true, tools: t }; return true; }
       }
       return false;

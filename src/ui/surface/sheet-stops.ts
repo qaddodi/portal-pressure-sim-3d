@@ -9,9 +9,7 @@
 // Pure (no DOM): node tests load it (tests/sheet-detents.test.ts holds every panel's three stops and Tests' to the pixel of the stops it had).
 import type { DeviceClass, Viewport } from '../layout/device.ts';
 import { topBarH, sheetFoot } from '../shell/room.ts';
-// @ts-ignore plain JS copy
 import { testsHalfPx, MIN_HALF } from '../tests/kit/stack-plan.js';
-// @ts-ignore plain JS copy
 import { isFlick, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 
 export type Detent = 'peek' | 'half' | 'full';

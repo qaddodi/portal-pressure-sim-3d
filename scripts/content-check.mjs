@@ -18,20 +18,20 @@ export const CLASSES = {
 /** Listed and never failed: the section names are the owner's choice still to make. */
 export const REPORT_ONLY = new Set(['section']);
 /** What a sentence says of this patient, and the reading that would make it true (rows of tests/fixtures/*-numbers*.json). */
-export const VITALS = [
+export const VITALS = /** @type {[string, RegExp, (r: Record<string, number>) => boolean][]} */ ([
   ['tachycardic', /\b(?:he|she) is (?:now )?tachycardic\b/i, (r) => r.hr >= 100],
   ['in shock', /\bfor shock\b|\b(?:he|she) is (?:now )?in shock\b/i, (r) => r.sbp < 90 || r.map < 65],
   ['hypotensive', /\b(?:he|she) is (?:now )?hypotensive\b/i, (r) => r.sbp < 90 || r.map < 65],
-];
+]);
 /** Under this many seconds a slide, a talk cannot be given in the minutes it claims (the median talk is 60). */
 export const MIN_SECONDS = 40;
 /** Signatures two talks share on purpose (one patient carried across talks): `<signature>`: why. */
 export const SAME_PATIENT = {};
 
 /** The causes a case is told by; the first that matches is the patient's. */
-const CAUSES = [['alcohol', /alcohol-associated|drinks|drinking/i], ['mash', /\bMASH\b|\bMASLD\b/], ['hcv', /hepatitis C|\bHCV\b/i], ['hbv', /hepatitis B|\bHBV\b/i],
+const CAUSES = /** @type {[string, RegExp][]} */ ([['alcohol', /alcohol-associated|drinks|drinking/i], ['mash', /\bMASH\b|\bMASLD\b/], ['hcv', /hepatitis C|\bHCV\b/i], ['hbv', /hepatitis B|\bHBV\b/i],
   ['pbc', /\bPBC\b|biliary cholangitis/i], ['schisto', /schistosom|by the Nile|Nile Delta|Lake Victoria|Senegal River/i], ['budd', /Budd|polycythemia|myeloproliferative/i],
-  ['cardiac', /tricuspid|cardiomyopathy|pulmonary hypertension/i], ['pvt', /portal vein thrombosis|factor V Leiden/i]];
+  ['cardiac', /tricuspid|cardiomyopathy|pulmonary hypertension/i], ['pvt', /portal vein thrombosis|factor V Leiden/i]]);
 /** The clinical things a card names, each with the ways print may say it. */
 export const NOUNS = {
   carvedilol: /carvedilol/i, propranolol: /propranolol/i, 'beta-blocker': /beta[- ]?blocker|\bNSBB|carvedilol|propranolol|nadolol/i, albumin: /albumin/i,

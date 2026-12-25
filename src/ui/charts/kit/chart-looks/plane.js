@@ -1,3 +1,5 @@
+// @ts-check
+
 // The plane's looks (docs/chart-looks-in-code-plan.md WP9): visual-plane.js, hosts 'plane' (a summary's plot) and 'planecard' (the plot on a data
 // card). Written by hand from app.css's .pze-* rules in cascade order (the old line numbers beside each entry), those rules deleted in the same
 // change. The plot's own box, the key and the table's trace cells (.pze-plot, .pze-planewrap, .pze-key, .pze-ckey, .pze-wbox…) are page elements,
@@ -8,6 +10,7 @@
 // words, 7365) is the .pze-cwords group they sit in.
 import { tok, mix, ease } from './dsl.js';
 import { CRIT } from './crit.js';
+/** @import { Val } from './types.d.ts' */
 
 // Colours that never change with the look, all tokens (theme-tokens.js): the pressure ramp's violet and wine stops, and pure black.
 const VIOLET = tok('ramp-violet'), WINE = tok('ramp-wine'), BLACK = tok('pze-black');
@@ -15,18 +18,18 @@ const VIOLET = tok('ramp-violet'), WINE = tok('ramp-wine'), BLACK = tok('pze-bla
 // One row for each zone tone: [tone, its colour, % of it in the fill on the card (light looks), % in a dark look (over black), % in its words' ink].
 // The fill is `--pze-<tone>` and the words' ink `--pze-<tone>-ink` of app.css 7295-7311 (now printed from theme-tokens.js for the keys' swatches).
 // In a dark look the ink is the text colour itself. The mixes below must read as those tokens do: tests/plane-looks.test.js pins them.
-const TONES = [
+const TONES = /** @type {[string, Val, number, number, number][]} */ ([
   ['ok', tok('ok'), 28, 42, 55],
   ['mid', tok('caution'), 40, 55, 40],
   ['hi', tok('danger'), 30, 50, 55],
   ['ppg', tok('tr-hv'), 32, 45, 30],
   ['hvpg', VIOLET, 24, 55, 25],
   ['both', WINE, 26, 55, 35],
-];
+]);
 const NAMES = TONES.map((t) => t[0]);
-const fillL = (c, p, surface = tok('surface')) => mix('srgb', c, p, surface);
-const fillD = (c, p) => mix('srgb', c, p, BLACK);
-const inkL = (c, p) => mix('srgb', c, p, tok('text'));
+const fillL = (/** @type {Val} */ c, /** @type {number} */ p, /** @type {Val} */ surface = tok('surface')) => mix('srgb', c, p, surface);
+const fillD = (/** @type {Val} */ c, /** @type {number} */ p) => mix('srgb', c, p, BLACK);
+const inkL = (/** @type {Val} */ c, /** @type {number} */ p) => mix('srgb', c, p, tok('text'));
 
 // 7327-7332 .pze-zone: the zone's tint (data-tone); no tone is the plot's quiet panel colour
 const zone = {
@@ -56,8 +59,8 @@ const zt = {
 };
 
 // A halo in the card's colour: what the plot's own tone replaces in a scatter (axes)
-const HALO = (w) => ({ halo: { stroke: tok('surface'), width: w, join: 'round' } });
-const HALO_AXES = (w) => [{ axes: true }, { halo: { stroke: tok('surface-2'), width: w, join: 'round' } }];   // (the row that swaps the halo's colour in a scatter)
+const HALO = (/** @type {number} */ w) => ({ halo: { stroke: tok('surface'), width: w, join: 'round' } });
+const HALO_AXES = (/** @type {number} */ w) => [{ axes: true }, { halo: { stroke: tok('surface-2'), width: w, join: 'round' } }];   // (the row that swaps the halo's colour in a scatter)
 // The patient's site colour (data-site on the point's group; 3085-3091 [data-site] { --site }): the tour's portal and systemic ends, mixed
 const SITE = [
   [{ site: 'pre' }, tok('tour-portal')],
@@ -68,7 +71,7 @@ const SITE = [
   [{ site: 'cardiac' }, tok('tour-sys')],
 ];
 // A property that takes the site's colour (default text-2, as `var(--site, var(--text-2))`; `[data-site="none"]` takes text-3)
-const siteRows = (prop) => [[{ site: 'none' }, { [prop]: tok('text-3') }], ...SITE.map(([c, v]) => [c, { [prop]: v }])];
+const siteRows = (/** @type {string} */ prop) => [[{ site: 'none' }, { [prop]: tok('text-3') }], ...SITE.map(([c, v]) => [c, { [prop]: v }])];
 
 export const PLANE = {
   'plane.zone': zone,

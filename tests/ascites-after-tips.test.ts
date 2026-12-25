@@ -3,9 +3,7 @@
 // Mohammad's card "Accept, matches Quiroga" (Quiroga 1995: 57 % had no or mild ascites at 1 month): over half left at a week, gone within a month or so. The lag is the engine's (hales-engine ASC_HOLD); this holds the app's pinned copy to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-// @ts-ignore (the vendored engine is plain JS)
 import { Engine } from '../src/engine/hales/portal/engine.js';
-// @ts-ignore
 import { deepMerge } from '../src/engine/hales/portal/scenario.js';
 
 test('after a TIPS the portal pressure falls at once and the ascites clears over weeks to months', () => {

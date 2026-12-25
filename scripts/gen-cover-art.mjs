@@ -22,7 +22,7 @@ const view = (x, y, z) => { const k = D / (D - (z - ZT)); return [XT + (x - XT) 
 /** An organ's outline as the camera sees it: its triangles laid on a fine grid, the edge of the largest piece walked. @param {import('three').BufferGeometry} g */
 function silhouette(g, cell = 1 / 400) {
   const p = g.getAttribute('position').array, ix = /** @type {ArrayLike<number>} */ (g.index?.array);
-  const v = []; for (let i = 0; i < p.length; i += 3) v.push(view(p[i], p[i + 1], p[i + 2]));
+  const v = /** @type {number[][]} */ ([]); for (let i = 0; i < p.length; i += 3) v.push(view(p[i], p[i + 1], p[i + 2]));
   const x0 = Math.min(...v.map((q) => q[0])) - 2 * cell, y0 = Math.min(...v.map((q) => q[1])) - 2 * cell;
   const W = Math.ceil((Math.max(...v.map((q) => q[0])) - x0) / cell) + 3, H = Math.ceil((Math.max(...v.map((q) => q[1])) - y0) / cell) + 3;
   const on = new Uint8Array(W * H);
@@ -81,7 +81,7 @@ const WIDE = 1.12, WALL = 1.5;
 const file = gunzipSync(readFileSync(join(ROOT, 'public/anatomy/organs-baked.bin')));
 const baked = decodeOrgans(/** @type {ArrayBuffer} */ (file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)));
 if (!baked) throw new Error('public/anatomy/organs-baked.bin did not decode: run node scripts/bake-organs.mjs');
-const organ = (/** @type {string} */ id) => thin(silhouette(baked.organs.find(([i]) => i === id)[1]), 1 / 300);
+const organ = (/** @type {string} */ id) => thin(silhouette(/** @type {(typeof baked.organs)[number]} */ (baked.organs.find(([i]) => i === id))[1]), 1 / 300);
 const organs = { liver: organ('liver'), spleen: organ('spleen') };
 const byId = new Map(NETWORK.map((v) => [v.id, v]));
 // (edges of one width in a row are one path: two round ends over each other show as a knot where the paint is faint)
@@ -104,7 +104,7 @@ const frac = (/** @type {number} */ x) => Math.round(x * 1000) / 1000;
 const xy = (/** @type {number[]} */ p) => `${n(p[0])} ${n(p[1])}`;
 const mid = (/** @type {number[]} */ a, /** @type {number[]} */ b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
 /** A smooth path through a polyline: a curve at each point, from the middle of one side to the middle of the next. */
-function path(pts, closed = false) {
+function path(/** @type {number[][]} */ pts, closed = false) {
   const q = pts.map(art);
   if (closed) return `M${xy(mid(q[q.length - 1], q[0]))}${q.map((p, i) => `Q${xy(p)} ${xy(mid(p, q[(i + 1) % q.length]))}`).join('')}Z`;
   if (q.length < 3) return `M${q.map(xy).join('L')}`;
@@ -115,6 +115,8 @@ function path(pts, closed = false) {
 /** The soft edge of the front, in art units. */
 const SOFT = 7;
 const hyp = (/** @type {number[]} */ a, /** @type {number[]} */ b) => Math.hypot(b[0] - a[0], b[1] - a[1]);
+/** @typedef {{ p: number[], w: number, s: number }} Pt */
+
 /** A run as one polyline in art units, with the width and the length gone at every point. */
 const lines = runs.map((r) => {
   /** @type {{ p: number[]; w: number; s: number }[]} */
@@ -131,9 +133,9 @@ runs.forEach((r, ri) => {
   if (r.tone !== 'tip' || !v?.host) return;
   const hi = runs.findIndex((h) => h.ids.includes(v.host)), h = runs[hi], root = lines[ri][0].p;
   const near = lines[hi].reduce((a, b) => (hyp(b.p, root) < hyp(a.p, root) ? b : a));
-  const whole = lines[hi].at(-1).s;
+  const whole = /** @type {Pt} */ (lines[hi].at(-1)).s;
   r.a = h.a + (h.b - h.a) * (near.s / whole);
-  r.b = Math.min(1, r.a + (h.b - h.a) * (lines[ri].at(-1).s / whole));
+  r.b = Math.min(1, r.a + (h.b - h.a) * (/** @type {Pt} */ (lines[ri].at(-1)).s / whole));
 });
 
 /** Where a run is cut so that each part goes one way: every step of a part is within 70 degrees of its end-to-end line. @param {{ p: number[] }[]} l */
@@ -147,7 +149,7 @@ function cuts(l) {
     }
     return true;
   };
-  for (let j = 2; j < l.length; j++) if (!straight(out.at(-1), j)) out.push(j - 1);
+  for (let j = 2; j < l.length; j++) if (!straight(/** @type {number} */ (out.at(-1)), j)) out.push(j - 1);
   return [...out, l.length - 1];
 }
 
@@ -155,9 +157,9 @@ function cuts(l) {
 /** The shape's grid, in art units; how far a corner is rounded; how long a vein takes to reach a join's width. */
 const CELL = 0.25, ROUND = 3.5, RAMP = 11;
 // (where runs end together, each takes the second widest of their widths there, so no end sticks out past the others)
-const ends = lines.flatMap((l, ri) => [{ ri, end: l[0] }, { ri, end: l.at(-1) }]);
+const ends = lines.flatMap((l, ri) => [{ ri, end: l[0] }, { ri, end: /** @type {Pt} */ (l.at(-1)) }]);
 const radii = lines.map((l) => l.map((q) => q.w / 2));
-for (const [ri, l] of lines.entries()) for (const end of [l[0], l.at(-1)]) {
+for (const [ri, l] of lines.entries()) for (const end of [l[0], /** @type {Pt} */ (l.at(-1))]) {
   const met = ends.filter((o) => hyp(o.end.p, end.p) < 1.5).map((o) => o.end.w / 2).sort((a, b) => b - a);
   if (met.length < 2) continue;
   l.forEach((q, i) => {
@@ -235,7 +237,8 @@ function outlines(f) {
   for (const start of at.keys()) {
     if (seen.has(start)) continue;
     const loop = [];
-    for (let k = start; k && !seen.has(k);) { seen.add(k); const v = at.get(k); loop.push(v.p); k = v.to.find((n) => !seen.has(n)); }
+    for (let k = start; k && !seen.has(k);) { seen.add(k); const v = /** @type {{ p: number[]; to: string[] }} */ (at.get(k)); loop.push(v.p);
+      k = /** @type {string} */ (v.to.find((n) => !seen.has(n))); }
     if (loop.length < 8) continue;
     // (thinned in short stretches: over a long one the two sides of a narrow vein would fold onto each other)
     const round = [...loop, loop[0]], out = [];
@@ -271,9 +274,9 @@ const off = (p, l) => Math.min(...l.slice(1).map((b, i) => {
 }));
 /** Where a run leaves the side of another: the colour and strength the other has there (so nothing steps at the join), else null. @param {number} ri @param {number[]} p */
 function host(ri, p) {
-  const hi = lines.findIndex((l, i) => i !== ri && runs[i].tone !== 'tip' && off(p, l) < 1.5 && hyp(p, l[0].p) > 4 && hyp(p, l.at(-1).p) > 4);
+  const hi = lines.findIndex((l, i) => i !== ri && runs[i].tone !== 'tip' && off(p, l) < 1.5 && hyp(p, l[0].p) > 4 && hyp(p, /** @type {Pt} */ (l.at(-1)).p) > 4);
   if (hi < 0) return null;
-  const h = runs[hi], a = lines[hi][0].p, b = lines[hi].at(-1).p;
+  const h = runs[hi], a = lines[hi][0].p, b = /** @type {Pt} */ (lines[hi].at(-1)).p;
   const t = Math.max(0, Math.min(1, ((p[0] - a[0]) * (b[0] - a[0]) + (p[1] - a[1]) * (b[1] - a[1])) / hyp(a, b) ** 2));
   // (the same stops as the run's own paint below)
   const u = h.fade === 'start' ? Math.max(0, (t - 0.2) / 0.8) : h.fade === 'end' ? Math.min(1, t / 0.55) : t;
@@ -282,11 +285,13 @@ function host(ri, p) {
 }
 /** For a twig, the run it leaves. */
 const twigOf = runs.map((r) => (r.tone === 'tip' ? runs.findIndex((h) => h.ids.includes(byId.get(r.ids[0])?.host ?? '')) : -1));
-const defs = [], ink = [], bed = [], lumen = [], blood = [];
+const defs = /** @type {string[]} */ ([]), ink = /** @type {string[]} */ ([]), bed = /** @type {string[]} */ ([]), lumen = /** @type {string[]} */ ([]),
+  blood = /** @type {{ a: number, html: string }[]} */ ([]);
 runs.forEach((r, ri) => {
-  const first = art(r.edges[0].pts[0]), last = art(r.edges[r.edges.length - 1].pts.at(-1));
+  const first = art(r.edges[0].pts[0]), last = art(/** @type {number[]} */ (r.edges[r.edges.length - 1].pts.at(-1)));
   // (each run's three paints share one line from its first point to its last; the open end fades as the figure's does)
-  const starts = r.tone === 'tip' ? host(ri, lines[ri][0].p) : null, ends = r.tone === 'in' ? host(ri, lines[ri].at(-1).p) : null, weak = Math.round((starts?.strength ?? 1) * 100) / 100;
+  const starts = r.tone === 'tip' ? host(ri, lines[ri][0].p) : null, ends = r.tone === 'in' ? host(ri, /** @type {Pt} */ (lines[ri].at(-1)).p) : null,
+    weak = Math.round((starts?.strength ?? 1) * 100) / 100;
   const grad = (/** @type {string} */ id, /** @type {string} */ from, /** @type {string} */ to) => {
     const stop = (/** @type {number} */ o, /** @type {string} */ c, /** @type {number} */ a) => `<stop offset="${o}" style="stop-color:${c}" stop-opacity="${a}"/>`;
     const open = r.fade === 'start' ? [stop(0, from, 0), stop(0.2, from, 1)] : [stop(0, from, weak)];
@@ -310,9 +315,9 @@ runs.forEach((r, ri) => {
   // (past the lumen, under the wall layer: a turned window can land a pixel off, and no pale line may show along a side)
   // (only outside the lumen: a faded end painted twice would show a rim)
   const paint = `<use href="#art-l${ri}" fill="url(#ab${ri})"/><g mask="url(#art-cut)"><use href="#art-l${ri}" fill="none" stroke="url(#ab${ri})" stroke-width="${WALL}" stroke-linejoin="round"/></g>`;
-  const l = lines[ri], whole = l.at(-1).s, cut = cuts(l);
+  const l = lines[ri], whole = /** @type {Pt} */ (l.at(-1)).s, cut = cuts(l);
   cut.slice(1).forEach((j, k) => {
-    const part = l.slice(cut[k], j + 1), from = part[0], to = part.at(-1);
+    const part = l.slice(cut[k], j + 1), from = part[0], to = /** @type {Pt} */ (part.at(-1));
     // (the window is turned to lie along the part; `u` runs along it and `v` across)
     const t = Math.atan2(to.p[1] - from.p[1], to.p[0] - from.p[0]), c = Math.cos(t), sn = Math.sin(t);
     const u = part.map((q) => q.p[0] * c + q.p[1] * sn), v = part.map((q) => q.p[1] * c - q.p[0] * sn), m = Math.max(...part.map((q) => q.w)) / 2 + 2 + ROUND;
@@ -336,7 +341,7 @@ const markup = [
   `<defs>${organPaint}`,
   ...defs,
   '</defs>',
-  ...['liver', 'spleen'].map((o) => `<path class="boot-${o}" fill="url(#art-${o})" d="${path(organs[o], true)}"/>`),
+  ...['liver', 'spleen'].map((o) => `<path class="boot-${o}" fill="url(#art-${o})" d="${path(organs[/** @type {keyof typeof organs} */ (o)], true)}"/>`),
   '<g>', ...ink, ...bed, '</g></svg>',
   ...blood.map((p) => p.html),
   // (the walls again, over the blood; off until the fill starts, so the first paint stays the launch picture)

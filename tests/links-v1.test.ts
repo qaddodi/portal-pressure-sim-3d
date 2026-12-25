@@ -9,6 +9,8 @@ import { parseDeepLink } from '../src/ui/shell/deep-link.ts';
 import { readShare } from '../src/ui/shell/share.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { MOVED_SLIDES, REMOVED_SLIDES } from './retired-talks.ts';
+import { movedLink, MOVED_SLIDE_LINKS } from '../src/ui/deck/moved-slides.ts';
+import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 /** Slides Mohammad took out of a talk on purpose (2 Dec 2026): a link past the new end opens the talk's last slide (the stepper clamps), which he chose. */
 const removed = (id: string): number => [...Object.keys(REMOVED_SLIDES), ...Object.keys(MOVED_SLIDES)].filter((k) => k.startsWith(`${id}/`)).length;
 
@@ -42,4 +44,37 @@ test('every patient link of the beta still reads back to that patient', () => {
     assert.equal(s.missing, undefined);
     assert.equal(s.view, 'anatomic');
   }
+});
+
+const published = JSON.parse(readFileSync(new URL('./fixtures/slide-ids.json', import.meta.url), 'utf8')) as { slides: string[] };
+const slideSets = async (): Promise<Map<string, Set<string>>> => new Map(await Promise.all(deckOrder().map(async (id) => [id, new Set((await loadBuiltin(id))!.slides.map((s) => s.id))] as const)));
+const base = (k: string): string => k.replace(/-\d+$/, '');
+
+test('every slide a link could name still opens the slide that teaches it', async () => {
+  const now = await slideSets(), has = (d: string, s: string): boolean => !!now.get(d)?.has(s) || !!now.get(d)?.has(base(s));
+  const lost = published.slides.filter((key) => {
+    const [d, s] = key.split('/') as [string, string], to = movedLink({ id: d, slideId: s });
+    return !has(to.id, to.slideId);
+  });
+  assert.deepEqual(lost, [], 'these slides are gone: name where each is taught now in src/ui/deck/moved-slides.ts');
+  for (const [from, to] of Object.entries(MOVED_SLIDE_LINKS)) {
+    const [d, s] = to.split('/') as [string, string];
+    assert.ok(now.get(d)?.has(s), `${from} points at ${to}, which is not a slide`);
+    const [fd, fs] = from.split('/') as [string, string];
+    assert.ok(!now.get(fd)?.has(fs), `${from} is still a slide of its talk, so a link to it must not be moved`);
+  }
+});
+
+test('every slide id of today is in the list old links are held to', async () => {
+  const known = new Set(published.slides);
+  const missing = [...await slideSets()].flatMap(([d, ids]) => [...ids].map((s) => `${d}/${s}`)).filter((k) => !known.has(k));
+  assert.deepEqual(missing, [], 'run `node scripts/slide-ids.mjs`');
+});
+
+test('a link written as ?script=&at= opens that slide, and a moved one follows it', () => {
+  assert.deepEqual(parseDeepLink('?script=ascites&at=lymph').script, { id: 'ascites', slide: 0, slideId: 'lymph' });
+  assert.deepEqual(parseDeepLink('?script=ascites&slide=4&slideId=balance').script, { id: 'ascites', slide: 3, slideId: 'balance' });
+  assert.deepEqual(movedLink(parseDeepLink('?script=ascites&at=path-hold').script!), { id: 'carvedilol', slide: 0, slideId: 'ascites-2' });
+  assert.deepEqual(movedLink({ id: 'two-inflows', slideId: 'path-pvtgrid-2' }), { id: 'two-inflows', slideId: 'clot' });
+  assert.deepEqual(movedLink({ id: 'ascites' }), { id: 'ascites' });
 });

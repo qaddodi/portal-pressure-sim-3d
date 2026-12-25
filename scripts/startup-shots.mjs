@@ -32,7 +32,7 @@ const browser = await chromium.launch();
 try {
   for (const j of jobs) {
     const context = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: j.scale, colorScheme: j.look === 'dark' ? 'dark' : 'light' });
-    await context.addInitScript((look) => localStorage.setItem('pps3d.settings.v1', JSON.stringify({ look, lookChosen: true })), j.look);
+    await context.addInitScript((/** @type {string} */ look) => localStorage.setItem('pps3d.settings.v1', JSON.stringify({ look, lookChosen: true })), j.look);
     const tab = await context.newPage();
     await tab.goto(address);
     // (in the faces the cover's own words are set in)
@@ -40,7 +40,7 @@ try {
       const s = getComputedStyle(/** @type {Element} */ (document.querySelector(q)));
       return document.fonts.load(`${s.fontWeight} ${s.fontSize} ${s.fontFamily}`);
     })).then((l) => l.map((x) => x.length)));
-    if (faces.some((n) => !n)) throw new Error(`startup-shots: a face did not load (${faces.join(', ')})`);
+    if (faces.some((/** @type {number} */ n) => !n)) throw new Error(`startup-shots: a face did not load (${faces.join(', ')})`);
     await tab.screenshot({ path: j.file });
     await context.close();
   }

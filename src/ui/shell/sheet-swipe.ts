@@ -5,7 +5,6 @@
 // moment the let-go is a close: the sheet is already sliding out of sight (data-swiped is set, and the stylesheet gives its own entrance and exit way: chrome-3d.css), so it needs no motion of its own.
 // Two inputs reach it, and whichever begins a gesture owns it until it ends: pointer events of a finger or a pen, and touch events (a device or a test tool that sends only those, and the
 // page's own early claim of a pull: only a touchmove can say preventDefault before the browser takes the touch for scrolling). A mouse is never a swipe: a desktop window has no sheet to pull.
-// @ts-ignore plain JS copied
 import { releaseSpeed, carryCurve, cssCurve, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 

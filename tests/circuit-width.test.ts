@@ -9,7 +9,7 @@ import { circuitWidthMap, circuitBranchWidth, CIRC_ARTERY, CIRC_BED, MIN_PX } fr
 import { circBoostOf, mapPxPerUnit, MAP_K } from '../src/scene/circuit/map.ts';
 import { circuitWidth } from '../src/scene/vessels/vessel-object.ts';
 import { treeCircW } from '../src/scene/circuit/tubes.ts';
-import { halfWidthPx } from '../src/scene/circuit/cap-width.ts';
+import { halfWidthPx, bundleReach } from '../src/scene/circuit/cap-width.ts';
 import { vesselPx, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { ART_CIRC, circuitShot } from '../src/scene/circuit/shots.ts';
 import { buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
@@ -118,4 +118,11 @@ test('the Circuit holds nothing faint: the tip fades let go, the bands run full 
   assert.match(sc, /setCircCap\(free\(v\.from, v\.id\) \? 1 : 0, free\(v\.to, v\.id\) \? 1 : 0\)/);
   const cap = readFileSync(new URL('../src/scene/circuit/CircuitCaptions.tsx', import.meta.url), 'utf8');
   assert.match(cap, /CIRCUIT_TREES/, 'a caption keeps off the sinusoid bundle');
+});
+
+test('a name beside a bundle of branches keeps off the whole bundle: the sinusoids reach 30 map units each side of their lane ("Sinusoids 8.8" struck through, review 24 Dec)', () => {
+  assert.equal(bundleReach('SIN_R'), 30);
+  assert.equal(bundleReach('SIN_L'), 30);
+  assert.equal(bundleReach('PV_TRUNK'), 0, 'a single tube is its own width');
+  assert.ok(halfWidthPx('SIN_R', 0.9) > 30 * 0.9);
 });

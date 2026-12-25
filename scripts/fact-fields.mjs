@@ -34,6 +34,7 @@ export function stripFactFields(code) {
 export function factFields() {
   return {
     name: 'fact-fields', apply: 'build', enforce: 'pre',
+    /** @this {{ error: (message: string) => never }} */
     transform(code, id) {
       const file = id.split('?')[0];
       if (!FACT_FILE.test(file)) return null;

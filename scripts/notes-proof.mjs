@@ -32,10 +32,15 @@ const figureS = Number(opt('figure-s', 0)), tries = Number(opt('tries', 3)), ink
 const devices = opt('devices', Object.keys(DEVICES).join(',')).split(',').filter((d) => DEVICES[d]);
 const reuse = opt('figures', '') ? slash(opt('figures', '')) : '';
 mkdirSync(`${OUT}figures`, { recursive: true });
+/** @typedef {{ reused?: string, asked?: number, error?: string, drawn: number, misses: unknown[], tries: unknown[] }} Capture */
+/** @typedef {{ id: string, custom: boolean, capture: Capture | null, devices: object }} Talk */
+
+/** @typedef {{ commit: string, started: string, command: string, figureS: number, raised: boolean, devices: string[], ink: number, talks: Record<string, Talk>, ended?: string }} Run */
 const t0 = Date.now(), say = (m) => console.log(`[${String(Math.round((Date.now() - t0) / 1000)).padStart(5)} s] ${m}`);
 
 // (the baked chart data from the shared cache, as the gate restores it: without it a chart is worked out live and prints its waiting words)
-try { const { restore } = await import('./bake-cache.mjs'); say(`bake cache: ${await restore()} file(s) restored`); } catch (e) { say(`bake cache: not restored (${e?.message ?? e})`); }
+try { const { restore } = await import('./bake-cache.mjs'); say(`bake cache: ${await restore()} file(s) restored`);
+  } catch (e) { say(`bake cache: not restored (${/** @type {Error} */ (e)?.message ?? e})`); }
 
 const srv = await startServer({ port, figureMs: figureS * 1000 });
 say(`dev server ${srv.base}${figureS ? ` (one figure may take ${figureS} s, raised from the app's 45 s for this proof only)` : ''}`);
@@ -46,10 +51,12 @@ const mine = custom ? [custom] : [];
 if (custom) talks = [...talks, custom.id];
 
 const commit = (() => { try { return execSync('git rev-parse --short HEAD', { cwd: REPO }).toString().trim(); } catch { return 'unknown'; } })();
+/** @type {Run} */
 const run = { commit, started: new Date().toISOString(), command: `node scripts/notes-proof.mjs ${argv.join(' ')}`, figureS: figureS || 45, raised: !!figureS, devices, ink, talks: {} };
 const save = () => { writeFileSync(`${OUT}report.json`, JSON.stringify(run, null, 1)); writeReport(run, OUT); };
 try {
   for (const id of talks) {
+    /** @type {Talk} */
     const t = { id, custom: id === custom?.id, capture: null, devices: {} };
     run.talks[id] = t;
     let figs;
@@ -66,7 +73,7 @@ try {
         t.capture = { asked: c.blocks.length, drawn: Object.keys(c.shots).length, misses: c.misses, tries: c.tries };
       } catch (e) {
         figs = {};
-        t.capture = { error: String(e?.message ?? e).slice(0, 400), drawn: 0, misses: [], tries: [] };
+        t.capture = { error: String(/** @type {Error} */ (e)?.message ?? e).slice(0, 400), drawn: 0, misses: [], tries: [] };
         say(`${id}: capture FAILED ${t.capture.error}`);
       }
     }

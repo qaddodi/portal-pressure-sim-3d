@@ -94,6 +94,7 @@ export function judgeRatchet(counts, allow) {
   for (const [p, a] of Object.entries(allow)) { const c = entries(counts[p]); for (const [k, m] of Object.entries(entries(a))) if ((c[k] ?? 0) < m) under.push({ path: p, kind: k, count: c[k] ?? 0, allowed: m }); }
   return { over, under };
 }
+/** @type {('rawSpace' | 'type' | 'instrument')[]} */
 export const RATCHET_KEYS = ['rawSpace', 'type', 'instrument'];
 export const RATCHET_RULE = { rawSpace: 'raw-space', type: 'type-ladder', instrument: 'instrument-prefix' };
 export const RATCHET_HINT = {

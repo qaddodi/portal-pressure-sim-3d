@@ -65,11 +65,11 @@ export const curveHeight = (w: number, f: number) => { const t = tableH(); retur
 
 // A dot's place on line j (shown units), or null: with against every line is the one reading, so a dot sits once, on the first.
 function dotXY(t: CurveTool, d: Any, j: number, ls: Any[]): [number, number] | null {
-  const xk = P.xKeyOf(t), xm = P.lineMeta(xk), l = ls[j];
+  const xk = P.xKeyOf(t), xm = P.lineMeta(xk!), l = ls[j];
   if (!d.fp || (P.againstOf(t) && j) || (Array.isArray(d.on) && !d.on.includes(j))) return null;
   // (a visit with a stent in has no HVPG to put on an axis or a line: hv-flag.ts, F-17)
   if ((xk === 'hvpg' || l.k === 'hvpg') && hvpgBesideStent(d.fp)) return null;
-  const x = d.fp[xk], y = d.fp[l.k];
+  const x = d.fp[xk!], y = d.fp[l.k];
   return Number.isFinite(x) && Number.isFinite(y) ? [x * xm.x, y * l.x] : null;
 }
 const namedDots = (t: CurveTool, dots: Any[]) => { const ls = P.drawnLines(t); return dots.filter((d) => d.name && ls.some((_: unknown, j: number) => dotXY(t, d, j, ls))); };
@@ -459,10 +459,10 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     });
     const xtxt = `HVPG ${minusFixed(goal!.x as number, dOf(ax.unit, ax.d))}`, xw = 1.1 * cw(xtxt, f, true);
     // (on paper higher rows too: the one row above the axis stood on a cut-off's dashed line or the next reading, varices 12 "HVPG 17")
-    const xs2 = [
+    const xs2: import('./types.d.ts').Cand[] = [
       { x: cx, y: B - 1.15 * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: B - 1.15 * f, anchor: 'start' },
       { x: cx - 0.5 * f, y: B - 1.15 * f, anchor: 'end' }, { x: cx, y: B - 2.2 * f, anchor: 'middle' },
-      ...(c.paper ? [3.3, 4.4, 5.5, 7, 9].flatMap((dy) => [
+      ...(c.paper ? [3.3, 4.4, 5.5, 7, 9].flatMap((dy): import('./types.d.ts').Cand[] => [
         { x: cx, y: B - dy * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: B - dy * f, anchor: 'start' }, { x: cx - 0.5 * f, y: B - dy * f, anchor: 'end' }])
         .concat([{ x: cx, y: T - 0.45 * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: T - 0.45 * f, anchor: 'start' }, { x: cx - 0.5 * f, y: T - 0.45 * f, anchor: 'end' }]) : [])];
     const px2 = P.placeWord(xs2, xw, f, obs, c.paper ? { x: cx, y: B, k: 0.05, hard: true } : null);

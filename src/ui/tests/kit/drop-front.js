@@ -1,4 +1,5 @@
-export function dropFrontNums(a, n) {
+// @ts-check
+export function dropFrontNums(/** @type {number[]} */ a, /** @type {number} */ n) {
   const len = a.length;
   if (n <= 0) return a;
   if (n >= len) { a.length = 0; return a; }

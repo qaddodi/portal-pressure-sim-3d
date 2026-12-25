@@ -38,6 +38,8 @@
 .ac-card[data-bottom] .ac-grab { display: flex; }
 /* The X is the one close (surface/parts.tsx CloseX: --hit, 36 with a mouse, 44 on touch, no ring; 3 Dec review 06 B-04). Its glyph stays where the 32 px X put it (centre 24 px down, 22 px in), so the name's room is unchanged. */
 .ac-card > .ac-x.ac-x { position: absolute; top: calc(24px - var(--hit) / 2); right: calc(22px - var(--hit) / 2); color: var(--text-3); }
+/* The X hangs below a one-line name, over the span's right-hand caption: that caption stands clear of it (25 Dec review, the liver card's "FHVP" under the X). */
+.ac-card .ac-nr + .ac-sp > .ac-el.r { padding-right: calc(var(--hit) - var(--sp-3)); }
 
 /* the face: the name, the bar or the reading, the readings, the controls, the actions (what the card reads at the top, what it does at the foot) */
 .ac-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px 14px; animation: ac-in var(--d-small) var(--ease-arrive) backwards; }

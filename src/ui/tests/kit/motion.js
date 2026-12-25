@@ -1,3 +1,5 @@
+// @ts-check
+
 // The one motion module (production review PR-22, PR-28, 4 Nov 2026): the duration scale, the three curves, and the one Reduce Motion read.
 //   durations  D_FLIP, D_SMALL, D_SURFACE (tokens.css --d-flip, --d-small, --d-surface), CAM_MS_MIN/MAX for the camera
 //   curves     EASE_ARRIVE, EASE_MOVE, EASE_IN as CSS text; easeArrive, easeMove, easeIn as functions; cssCurve(text) for any other
@@ -38,7 +40,7 @@ export const COUNT_MS = 400;   // motion-scale: own pace (decided: one roll spee
 /** The slack a timer adds to a CSS transition it waits for (the transition ends, then the timer: closeModal's D_FLIP + 20), ms. */
 export const SLACK_MS = 20;
 /** A timer that waits for a CSS transition of `ms` to end: the token plus the fixed slack. */
-export const afterMs = (ms) => ms + SLACK_MS;
+export const afterMs = (/** @type {number} */ ms) => ms + SLACK_MS;
 
 /** The smoothstep 3t² − 2t³ of t clamped to 0..1: the ease of a FADE or a mix against a clock (a thing that travels takes easeMove). num.js. */
 export { smooth01 } from './num.js';

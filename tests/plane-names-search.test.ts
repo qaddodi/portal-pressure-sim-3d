@@ -7,7 +7,6 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { planeFrame } from '../src/ui/charts/plane/frame.ts';
 import { PLANES } from '../src/ui/charts/plane/model.ts';
-// @ts-ignore copied plain JS
 import { SEARCH, crosses } from '../src/ui/charts/plane/layout.generated.js';
 import { ctxOf } from './charts-helpers.ts';
 
