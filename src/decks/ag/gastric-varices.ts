@@ -39,8 +39,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
  "slides": [
   {
    "id": "classes",
-   "preset": "gastric-varix",
-   "params": { "anemia": 0.18 },
+   "preset": "gastric-varix", "params": { "anemia": 0.18 },
    "cam": "fundus",
    "terms": [
     "gv"

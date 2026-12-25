@@ -179,8 +179,7 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "full",
-   "preset": "cirr-decomp",
-   "params": { "anemia": 0.18 },
+   "preset": "cirr-decomp", "params": { "anemia": 0.18 },
    "cam": "route",
    "terms": [
     "pv"
@@ -307,8 +306,7 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "relation",
-   "preset": "cirr-decomp",
-   "params": { "anemia": 0.18 },
+   "preset": "cirr-decomp", "params": { "anemia": 0.18 },
    "cam": "fit",
    "tool": {
     "kind": "curve",

@@ -243,8 +243,7 @@ const DECK_DATA: CopiedDeck = {
   },
   {
    "id": "bleed",
-   "preset": "cirr-decomp",
-   "params": { "anemia": 0.18 },
+   "preset": "cirr-decomp", "params": { "anemia": 0.18 },
    "action": [
     {
      "kind": "hemorrhage",
