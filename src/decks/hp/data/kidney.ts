@@ -1,6 +1,7 @@
 // The deck, every field as it is there. The 3D fields (camera shot, lens, features a slide needs) are derived in src/decks/hp/plan.ts, never written here.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 const DECK_DATA: CopiedDeck = {
  "id": "kidney",
@@ -73,7 +74,7 @@ const DECK_DATA: CopiedDeck = {
    "caseQ": "They eat the same diet. Which kidney is holding on to sodium?",
    "kicker": "Two kidneys",
    "site": "sin",
-   "title": "The man with schistosomiasis",
+   "title": "Which kidney is holding on to sodium?",
    "line": "With his diuretics held, the man with cirrhosis has a portal vein pressure of {pv}, a urine sodium of only {una} and a renin of {renin}. The other " +
     "button shows the man with schistosomiasis.",
    "notes": "Schistosomiasis blocks the flow in the portal venules, upstream of the sinusoids, so his portal vein pressure is high while the pressure inside his " +
@@ -166,7 +167,8 @@ const DECK_DATA: CopiedDeck = {
    "notes": "Jalan and colleagues proposed a hepatorenal reflex to explain the fall in renal blood flow: a signal from the liver to the renal circulation, because "
      + "nothing they measured in the systemic circulation accounted for it. "
     + "The study did not directly measure a neural signal, so the reflex remains the investigators' proposed explanation. The cardiac output fell too, by much less. "
-    + "If such a reflex operates, the kidney would retain sodium as the sinusoidal gradient rises, which would explain why the two men described first differ.",
+    + "If such a reflex operates, the kidney would retain sodium as the sinusoidal gradient rises, which would explain why the two men described first differ. "
+    + " " + HRS_AKI,
    "ask": [
     "What happened to renal blood flow when a TIPS was occluded, and what did not change?",
     "It fell by almost half as the portal pressure rose, while the blood pressure, the right atrial pressure and the hormones measured stayed the same."
@@ -344,7 +346,7 @@ const DECK_DATA: CopiedDeck = {
    "title": "Terlipressin with albumin raises the MAP in HRS-AKI",
    "cite": "Baveno VIII 6.18, 6.19, 6.20",
    "line": "Terlipressin with albumin is considered for HRS-AKI, preferably as a continuous infusion from {2 to 3 mg/24 h}; his blood pressure rises to " +
-    "{map}. Norepinephrine, the alternative, is not modeled.",
+    "{map}. Norepinephrine is the alternative.",
    "notes": "Baveno VIII recommends terlipressin with albumin for HRS-AKI (LoE 1, strong) and prefers the infusion to reduce adverse events. "
     + "Terlipressin constricts the splanchnic and systemic arteries, so the MAP rises; the albumin expands the circulating volume. "
     + "Norepinephrine is for when terlipressin is unavailable, contraindicated or not tolerated (LoE 1, strong). The other button shows the same infusion without terlipressin. "
@@ -353,7 +355,7 @@ const DECK_DATA: CopiedDeck = {
     + "On day 4, continue if the creatinine has fallen by {fact:terlipressin.label.continue}, consider {fact:terlipressin.label.raise} if it has fallen by less, "
     + "and stop if it is at or above baseline; the limit is {fact:terlipressin.label.max}. Do not start it while the oxygen saturation is {fact:terlipressin.label.spo2}, "
     + "or with ongoing coronary, peripheral or mesenteric ischemia. The infusion is off label in the US. "
-    + "The model has no creatinine, so it cannot show renal recovery.",
+    + "Norepinephrine is not modeled. The model has no creatinine, so it cannot show renal recovery.",
    "ask": [
     "How is terlipressin given in HRS-AKI, and what is given with it?",
     "Preferably as a continuous IV infusion, starting at 2 to 3 mg/24 h, with albumin."
@@ -385,7 +387,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Before a TIPS",
    "site": "sin",
    "title": "Assess renal function before a TIPS for ascites",
-   "line": "Before a TIPS for recurrent or refractory ascites, assess renal function in every patient and stage chronic kidney disease by eGFR. No pressure on the card can do this.",
+   "line": "Before a TIPS for recurrent or refractory ascites, assess renal function in every patient and stage chronic kidney disease by eGFR.",
    "notes": "Baveno VIII asks for this assessment for risk stratification (LoE 2, strong). "
     + "Renal function is assessed first because baseline renal dysfunction predicts a worse course after a TIPS. The shunt itself raises venous return and cardiac output. "
     + "In patients with refractory ascites, a month after a TIPS the urinary sodium excretion had risen and renin, aldosterone and norepinephrine had fallen, "

@@ -3,6 +3,21 @@
 import type { Fact } from './facts.ts';
 
 export const NEWER = {
+  "hrs-aki.definition": {
+    text: "HRS-AKI is acute kidney injury in cirrhosis with ascites (creatinine up 0.3 mg/dL within 48 hours, or 50% from baseline)",
+    value: 0.3, unit: "mg/dL",
+    means: "HRS-AKI starts as acute kidney injury in cirrhosis with ascites: a creatinine rise of 0.3 mg/dL within 48 hours, or 50% from baseline.",
+    source: { doc: "AASLD 2021", ref: "diagnosis of acute kidney injury and of HRS-AKI", quote: null },
+    scope: 'words',
+    guard: ["creatinine up 0\\.3 mg/dL within 48 hours"],
+  },
+  "band.hvpg-return": {
+    text: "within 48 hours", value: 48, unit: "hours",
+    means: "After band ligation of bleeding varices the HVPG rises at once and is back to its earlier level within 48 hours.",
+    source: { doc: "Avgerinos, Hepatology 2004", ref: "PMID 15185303: HVPG after band ligation", quote: null },
+    scope: 'words',
+    guard: ["back to its earlier level within 48 hours"],
+  },
   "terlipressin.label.dose": {
     text: "0.85 mg", value: 0.85, unit: "mg",
     means: "The US label starts terlipressin for hepatorenal syndrome at 0.85 mg by slow intravenous bolus every 6 hours on days 1 to 3.",

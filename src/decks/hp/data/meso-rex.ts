@@ -155,7 +155,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": false,
    "kicker": "Chronic PVT",
    "site": "pre",
-   "title": "Liver stiffness is normal and spleen stiffness is high",
+   "title": "Does that exclude varices?",
    "cite": "Baveno VIII 1.25, 1.26",
    "line": "Liver stiffness is {lsm} and spleen stiffness is {ssm}. In children neither can rule varices in or out alone, because the cut-offs still need validation.",
    "notes": "Baveno VIII calls liver stiffness a valuable complementary tool in children at risk of portal hypertension from chronic liver disease, and for following its progress, within the limit that stiffness cannot be relied on alone in children. A rule that combines the age-adjusted Z-score of spleen length with the platelet count and the serum albumin may predict high-risk varices and set the interval between endoscopies. In the model liver stiffness stays normal with PVT, and spleen stiffness tracks portal pressure. Sources: Baveno VIII 1.25, 1.26, 1.27.",

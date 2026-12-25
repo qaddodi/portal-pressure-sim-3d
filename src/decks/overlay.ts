@@ -337,8 +337,8 @@ const INTERACT_DATA: Readonly<Record<string, Interact>> = {
           why: 'Baveno VIII 4.12 advises against it, SBP included. Older guidance still allows primary SBP prophylaxis in selected patients; the next card shows it.',
         },
         {
-          text: 'Yes, if his ascitic protein is low',
-          why: 'Older guidance allows that in selected patients, but SBP is a further decompensation, and Baveno VIII advises against it (4.12).',
+          text: 'Yes, until the ascites has gone',
+          why: 'Baveno VIII 4.12 advises against a long-term antibiotic to prevent further decompensation.',
         },
       ],
     },

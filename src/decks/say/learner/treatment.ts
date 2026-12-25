@@ -1,5 +1,6 @@
 // Lowering portal pressure: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
   target: {
@@ -29,7 +30,9 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'first variceal bleed from large varices and, with EVL, rebleeding. In refractory ascites with hypotension or hepatorenal syndrome with acute kidney injury '
       + '(HRS-AKI), the dose is reduced or stopped. '
       + '¶ About a third to a half of patients achieve a protective fall in the HVPG. In this patient the percent fall is measured from the untreated state, and the '
-      + 'rule for a patient who has never bled applies. Source: Avram 2025; Yoon 2021.',
+      + 'rule for a patient who has never bled applies. '
+      + HRS_AKI + ' '
+      + 'Source: Avram 2025; Yoon 2021.',
   },
   'prop-2': {
     title: 'Definition of a response',

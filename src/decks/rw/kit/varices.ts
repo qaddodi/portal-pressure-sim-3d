@@ -1,6 +1,7 @@
 // The deck "varices" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 const VARICES_DATA: CopiedDeck = {
  "id": "varices",
@@ -431,7 +432,7 @@ const VARICES_DATA: CopiedDeck = {
    ],
    "kicker": "Right heart failure (Rt HF)",
    "site": "cardiac",
-   "title": "Varices in heart failure",
+   "title": "Why are there no varices?",
    "vignette": "A 73-year-old man with severe TR has ascites, leg edema and an elevated JVP. Screening EGD shows no varices.",
    "caseQ": "His congested liver raises the portal pressure. Why are there no varices?",
    "line": "Collaterals need a portal pressure gradient, and in heart failure portal and systemic venous pressures are both high, so the PPG is {ppg} and varices are rare.",
@@ -533,7 +534,7 @@ const VARICES_DATA: CopiedDeck = {
    "kicker": "Bleeding risk",
    "site": "sin",
    "question": "Two varices sit at the same HVPG. What else decides which one bleeds first?",
-   "title": "Size, red wale marks and liver function predict a first bleed",
+   "title": "What else decides which one bleeds first?",
    "line": "Beyond the HVPG, a large varix, red wale marks (red streaks that show a thin wall) and Child–Pugh B or C each raise the risk of a first bleed.",
    "notes": "Wall stress depends on wall thickness and also on size and pressure, so of two varices of the same size and pressure one can rupture and the other " +
    "not. At endoscopy the red wale marks run lengthwise along the varix, where its wall is thinnest, so they identify the varix with the thinner wall. A " +
@@ -623,7 +624,10 @@ const VARICES_DATA: CopiedDeck = {
    "arterial pressure is {fact:carvedilol.hold.map}, or with HRS-AKI. Two earlier trials compared carvedilol with banding (Tripathi, Hepatology 2009; Shah, J " +
    "Hepatol 2014): the first found fewer first bleeds on carvedilol, and the second found no difference but was too small to tell. Neither found banding " +
    "better, and only carvedilol lowers the portal pressure " +
-    "behind the varix, which is why it comes first. Who gets it, and when, is taught on one patient in the {talk:carvedilol} talk. Sources: Baveno VIII 3.15, 3.18, 3.19, 4.4, 4.6; AASLD 2024.",
+    "behind the varix, which is why it comes first. Who gets it, and when, is taught on one patient in the {talk:carvedilol} talk. "
+      + HRS_AKI + " "
+      + "Sources: Baveno VIII 3.15, "
+      + "3.18, 3.19, 4.4, 4.6; AASLD 2024.",
    "ask": [
     "Which treatments prevent the first variceal bleed?",
     "An NSBB, preferably carvedilol, or band ligation when an NSBB cannot be given."

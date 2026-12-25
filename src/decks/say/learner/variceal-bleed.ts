@@ -1,5 +1,6 @@
 // Resuscitating an acute variceal bleed: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
   before: {
@@ -61,7 +62,9 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'main precipitants of hepatic encephalopathy. Lactulose is given orally or by enema to clear this blood and to prevent or treat overt encephalopathy (strong '
       + 'recommendation). Erythromycin acts on the motilin receptors of the stomach. A dose of {fact:erythromycin.dose-250-mg} IV, given '
       + '{fact:erythromycin.before-endoscopy} before '
-      + 'endoscopy, clears blood from the stomach, and it is used when QT prolongation is absent. Source: Baveno VIII 5.5, 5.7 to 5.11, 5.20 to 5.22; AASLD 2024 '
+      + 'endoscopy, clears blood from the stomach, and it is used when QT prolongation is absent. '
+      + HRS_AKI + ' '
+      + 'Source: Baveno VIII 5.5, 5.7 to 5.11, 5.20 to 5.22; AASLD 2024 '
       + 'Table 5; Kim 2014; Mallet 2017; Bellafante 2023; Faccioli 2023; Szczupak 2024.',
   },
   relation: {
@@ -112,8 +115,7 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'Band ligation obliterates the varix and the bleeding stops, but the portal pressure does not fall.',
     notes: 'At endoscopy the varix is bleeding. A rubber band is placed around it, the band strangulates the vein, and the jet stops. The banded tissue then becomes '
       + 'necrotic. Band ligation controls most variceal bleeds. '
-      + '¶ The varix was carrying portal blood to the systemic veins. As it is obliterated over the following days, this outflow is lost, and the HVPG rises '
-      + 'slightly. '
+      + '¶ The HVPG rises right after banding and is back to its earlier level {fact:band.hvpg-return} (Avgerinos 2004). '
       + '¶ Once the bleed is controlled, oral nutrition starts as soon as possible. A proton pump inhibitor (PPI) that was started before endoscopy is stopped once '
       + 'the bleed is shown to come from portal hypertension, unless there is a strong reason to continue it. Every patient has abdominal imaging, preferably '
       + 'contrast-enhanced CT or MRI. The imaging is done to exclude portal or splanchnic vein thrombosis and hepatocellular carcinoma and to map the collaterals. '

@@ -360,7 +360,7 @@ const TWO_LESIONS_DATA: CopiedDeck = {
    "delta": "base",
    "kicker": "Take them out",
    "site": "cardiac",
-   "title": "After the heart failure is treated",
+   "title": "Is the cirrhosis worse than it looked?",
    "line": "With the heart failure treated, the right atrium is {ra} and the HVPG {hvpg}, near the {hvpg@base} he started with. The cirrhosis was present throughout, and the two lesions masked it.",
    "notes": "The heart and the clot each lowered the HVPG, so for months it understated his portal hypertension. A gradient that fell when a lesion was added says "
      + "little about the underlying cirrhosis.",

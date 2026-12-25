@@ -6,7 +6,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
  "id": "gastric-varices",
  "level": "advanced",
  "title": "Gastric varices",
- "minutes": 9,
+ "minutes": 14,
  "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate, TIPS and balloon-occluded retrograde transvenous obliteration (BRTO) after one, and "
    + "the varix that follows splenic vein thrombosis.",
  "objectives": [

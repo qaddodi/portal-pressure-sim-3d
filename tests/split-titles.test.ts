@@ -57,9 +57,9 @@ test('the question for the room is asked once, on the last part', () => {
   assert.deepEqual(bad, []);
 });
 
-test('Kidney keeps the norepinephrine caveat on the terlipressin slide, not on a slide of its own', () => {
+test('Kidney keeps the norepinephrine caveat in the terlipressin slide notes, not on a slide of its own', () => {
   const k = DECKS.find((d) => d.id === 'kidney')!;
   const t = k.slides.find((s) => s.id === 'terli')!;
-  assert.match(String(t.line), /Norepinephrine, the alternative, is not modeled/);
+  assert.match(String((t as { notes?: unknown }).notes), /Norepinephrine is not modeled/);
   assert.equal(k.slides.some((s) => s.id === 'terli-2'), false);
 });

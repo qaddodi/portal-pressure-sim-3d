@@ -491,7 +491,7 @@
    "teaching | total protein | 4.6 g/dL",
    "teaching | 400 mm³ | 85%",
    "case | man with | 6 weeks",
-   "teaching | protein over | 2.5 g/dL",
+   "teaching | 'protein over | 2.5 g/dL",
    "teaching | SAAG under | 1.1 g/dL",
    "teaching | nodules in | 94%",
    "teaching | granulomas in | 93%",
@@ -1025,7 +1025,7 @@
    "teaching | maintained. The | 20%",
    "trial | survival was | 93%",
    "trial | TIPS and | 52%",
-   "teaching | '… in | 24 hours"
+   "teaching | … in | 24 hours"
   ],
   "src/decks/say/learner/bleed-72h.ts": [
    "trial | 'weeks was | 95%",

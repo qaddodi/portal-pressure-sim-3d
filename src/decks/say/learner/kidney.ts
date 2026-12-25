@@ -1,5 +1,6 @@
 // Same pressure, different kidney: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
   two: {
@@ -35,7 +36,9 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
       + 'flow. For this reason they proposed a hepatorenal reflex, which is a signal from the liver to the renal circulation. The study did not directly measure a '
       + 'neural signal, so the reflex remains the investigators’ proposed explanation. '
       + '¶ If such a reflex operates, the kidneys retain sodium when the sinusoidal gradient rises. This would explain the difference between the man with cirrhosis '
-      + 'and the man with schistosomiasis. Source: Jalan 1997.',
+      + 'and the man with schistosomiasis. '
+      + HRS_AKI + ' '
+      + 'Source: Jalan 1997.',
   },
   arteries: {
     title: 'Arterial vasodilation and the MAP in decompensated cirrhosis',

@@ -201,9 +201,9 @@ const SLIDES: CopiedSlide[] = [
     kicker: 'Fluid 4',
     title: 'Fluid 4: where does it fall, and why?',
     line: 'A 63-year-old woman with 2 months of early satiety and weight loss. A SAAG {fact:saag.lt-1p1-gdl} points away from portal hypertension: '
-      + 'look at the peritoneum. Cytology shows adenocarcinoma, peritoneal carcinomatosis. The model has no peritoneum to seed, so its portal '
-      + 'pressures stay normal, it makes no ascites, and this fluid is drawn on the map from her sample.',
-    notes: 'In 448 patients with ascites, 45 (10%) had malignancy-related ascites, and it did not give one type of fluid. Peritoneal '
+      + 'look at the peritoneum. Cytology shows adenocarcinoma, peritoneal carcinomatosis. Her portal pressures are normal.',
+    notes: 'The model has no peritoneum to seed, so it makes no ascites, and this fluid is drawn on the map from her sample. In 448 patients with ascites, 45 (10%) had malignancy-related '
+      + 'ascites, and it did not give one type of fluid. Peritoneal '
       + 'carcinomatosis without massive liver metastases gave a uniformly positive cytology, a high protein and a low SAAG; massive liver metastases '
       + 'alone gave a negative cytology, a low protein and a high SAAG; hepatocellular carcinoma on cirrhosis gave a negative cytology with the '
       + 'cirrhotic pattern. Of the patients with peritoneal carcinomatosis, 96.7% had a positive cytology (Runyon, Hepatology 1988). Cytology is '
@@ -241,9 +241,9 @@ const SLIDES: CopiedSlide[] = [
     kicker: 'Fluid 5',
     title: 'Fluid 5: what do you add on this fluid?',
     line: 'A 34-year-old man with 6 weeks of fevers, night sweats and weight loss. The SAAG is {fact:saag.lt-1p1-gdl} and the fluid is '
-      + 'lymphocytic. The adenosine deaminase is high, {fact:ada.ge-39-iul}, and laparoscopy finds peritoneal nodules with granulomas. Like fluid 4, '
-      + 'this fluid is drawn on the map from his sample: the model has no peritoneum.',
-    notes: 'In 13 patients with tuberculous peritonitis and no liver disease, every fluid had a protein over 2.5 g/dL, a SAAG under 1.1 g/dL '
+      + 'lymphocytic. The adenosine deaminase is high, {fact:ada.ge-39-iul}, and laparoscopy finds peritoneal nodules with granulomas.',
+    notes: 'Like fluid 4, this fluid is drawn on the map from his sample: the model has no peritoneum. In 13 patients with tuberculous peritonitis and no liver disease, every fluid had a '
+      + 'protein over 2.5 g/dL, a SAAG under 1.1 g/dL '
       + 'and an LDH over 90 U/L. The acid-fast stain was negative in every fluid examined, and the fluid culture grew the organism in 10 of the '
       + '22 cultured; laparoscopy found nodules in 94% and biopsy granulomas in 93% (Shakil, Am J Med 1996). In the same series, 11 of 21 '
       + 'patients with chronic liver disease had a high SAAG: with cirrhosis underneath, the map misleads, and the LDH helps more. A meta-analysis of '
@@ -280,9 +280,9 @@ const SLIDES: CopiedSlide[] = [
     kicker: 'Fluid 6',
     title: 'Fluid 6: what does the map add?',
     line: 'Neutrophils {fact:pmn.ge-250-mm3} in his ascites make the diagnosis: spontaneous bacterial peritonitis (SBP). Start antibiotics and albumin '
-      + 'before the culture comes back. The model has no white cells and no bacteria, so the figure and the map show his fluid as it was: SAAG '
-      + '{saag}, protein {tp}.',
-    notes: 'The diagnosis rests on the ascitic neutrophil count {fact:pmn.ge-250-mm3}, a cut-off chosen for sensitivity, and up to one-third '
+      + 'before the culture comes back. His SAAG {saag} and protein {tp} still point to portal hypertension.',
+    notes: 'The model has no white cells and no bacteria, so the figure and the map show his fluid as it was. The diagnosis rests on the ascitic neutrophil count {fact:pmn.ge-250-mm3}, a '
+      + 'cut-off chosen for sensitivity, and up to one-third '
       + 'of patients have no symptoms of it, or only encephalopathy or AKI. Baveno VIII keeps short-term albumin for SBP and prompt antibiotics for '
       + 'every bacterial infection. In the 901 samples the protein of most infected fluids was low, which is why the exudate split failed (Runyon '
       + '1992), and in infected ascites the SAAG was still 89% accurate (Akriviadis, Scand J Gastroenterol 1996). Ask the room when this is not '
