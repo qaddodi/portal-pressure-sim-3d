@@ -2,7 +2,6 @@
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 import { DRAWS } from '../../study-draws.ts';
-import { HRS_AKI } from '../../hrs-aki.ts';
 
 const DECK_DATA: CopiedDeck = {
  "id": "next-bleed",
@@ -244,7 +243,6 @@ const DECK_DATA: CopiedDeck = {
      + "is from Feu and colleagues (Lancet 1995); the paper is described next. Before a bleed, the fall needed is {fact:nsbb.response.primary}, a rule Baveno VIII retains from "
      + "earlier consensus. A beta-blocker does not shrink the varices within days; its early effect is on the portal pressure, and the varix follows over "
      + "weeks. "
-     + HRS_AKI + " "
      + "Sources: Baveno VIII 4.6, 4.8.",
    "ask": [
     "What fall in HVPG marks a response to a beta-blocker after a bleed?",

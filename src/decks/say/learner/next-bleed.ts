@@ -1,6 +1,5 @@
 // Preventing the next variceal bleed: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
-import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
   after: {
@@ -50,7 +49,6 @@ export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
       + 'response is usually assumed. Before any bleed, Baveno VIII keeps a lower cut-off from earlier consensus, a fall of {fact:nsbb.response.primary} or an HVPG '
       + '{fact:nsbb.response.hvpg}. '
       + '¶ A beta-blocker does not shrink the varices within days. The portal pressure falls first, and the varices become smaller over weeks. '
-      + HRS_AKI + ' '
       + 'Source: Baveno VIII '
       + '4.6, 4.8; Garbuzenko 2024; Brujats and Villanueva 2024.',
   },
