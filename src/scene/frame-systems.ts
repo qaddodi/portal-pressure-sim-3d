@@ -1,5 +1,5 @@
 // The scene's frame as a list of systems (R6), all run in order (never `a() || b()`); the strongest answer sets the frame's ask and pace.
-// Each says HOW it moves, so no motion is asked at the display's rate by default.
+// Each says HOW it moves, so no motion is asked at the display's rate by default, and whether it leaves the organ pass alone.
 
 // 'loop' never ends and no picture waits for it: the clock's ambient pace. 'fast-loop' is one at MICRO_AMBIENT_FPS, so its drops and
 // waves do not step. 'change' is on its way somewhere (an ease, a build, a dive): the display's rate.
@@ -15,6 +15,8 @@ export const motionOf = (moving: boolean, loopOnly: boolean, loop: 'loop' | 'fas
 export interface FrameSystem<C> {
   readonly id: string;
   step(ctx: C): Motion;
+  /** whether what it moved this frame leaves the organ pass's picture as it was (organ-still.ts): the kept picture stands only when every mover says so */
+  sparesOrgans(): boolean;
 }
 
 /** What the scene's systems hand each other within one frame (the time, and what an earlier system worked out that a later one needs). */

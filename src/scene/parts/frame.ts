@@ -43,8 +43,9 @@ export const framePart = scenePart<CelScene>()({
   /** What moved in the micro system at the last update, by part (diagnosis, and the snapshot's rest test: `sinus3d` alone is traffic). */
   microWhy: '' as string,
   makeSystems(): FrameSystem<FrameCtx>[] {
+    const touches = (): boolean => false;   // (what it moves may be in the organ pass)
     return [
-      { id: 'camera', step: ({ now, dt }) => {
+      { id: 'camera', sparesOrgans: touches, step: ({ now, dt }) => {
         // (a dive that waited for the chase camera to ease out starts the frame it is out, in this step, so its first frame is drawn with it)
         if (this.heldDive) this.releaseDive();
         this.followWhole(now);
@@ -57,7 +58,7 @@ export const framePart = scenePart<CelScene>()({
         const revealMoving = this.focusReveal.step(dt / 1000, (r) => lookOf(this.rig, r));
         return changing(anyMoving(camMoving, revealMoving));
       } },
-      { id: 'circuit', step: ({ now, dt }) => {
+      { id: 'circuit', sparesOrgans: touches, step: ({ now, dt }) => {
         const quiet = quietOf(this.rig.orbitAngle);
         for (const o of this.back) o.setQuiet(quiet);
         this.disease.organs.setQuiet(quiet);   // (quiet depth on a turn: the organs' wash eases back as the figure turns)
@@ -69,11 +70,11 @@ export const framePart = scenePart<CelScene>()({
         this.highlight.setGlowShown(glowGate(this.circuit.t));   // (it eases away over the change's first 15 %, never snaps at the switch)
         return changing(circMoving);
       } },
-      { id: 'highlight', step: ({ dt }) => {
+      { id: 'highlight', sparesOrgans: touches, step: ({ dt }) => {
         this.pins.dropGlow('spleen', this.disease.organs.spleenAltered);
         return changing(anyMoving(this.highlight.step(dt), this.pins.step(dt, this.disease.organs.byId)));
       } },
-      { id: 'flow', step: ({ now, dt }) => {
+      { id: 'flow', sparesOrgans: () => true, step: ({ now, dt }) => {
         this.blood.shared.projY.value = this.rig.camera.projectionMatrix.elements[5]!;
         this.flowRate.step(dt / 1000, flowTarget(this.src.liveFrame()?.running, this.calmFlow));   // (Pause and Play ease the visible flow, 0.5 s each way; the model's own numbers pause at once)
         // ONE GATE for the flow marks during procedures: while any procedure is on the figure (a catheter's run or its held step, the scope) the chevrons ease out, and back when it ends
@@ -88,8 +89,8 @@ export const framePart = scenePart<CelScene>()({
         // (the body's marks go round on their own clock, but a body that is not drawn (the Lobule or the Sinusoid at rest) has nobody watching them: they ask for no frame)
         return motionOf(this.body.visible && anyMoving(flowMoving, streamsMoving, chainMoving), loop, 'loop');
       } },
-      { id: 'lens', step: ({ now }) => changing(this.lens.step(now)) },
-      { id: 'presence', step: ({ dt }) => {
+      { id: 'lens', sparesOrgans: touches, step: ({ now }) => changing(this.lens.step(now)) },
+      { id: 'presence', sparesOrgans: touches, step: ({ dt }) => {
         const embolMoving = this.embol.step(dt);
         if (embolMoving) this.pushFades();   // (the faded vessel's opacity follows its thinning)
         this.disease.embolMarks.setReach(this.embol);
@@ -101,8 +102,8 @@ export const framePart = scenePart<CelScene>()({
         this.updateCaps();
         return changing(presMoving);
       } },
-      { id: 'shapes', step: ({ dt }) => changing(this.shapes.step(dt)) },
-      { id: 'skins', step: () => {
+      { id: 'shapes', sparesOrgans: touches, step: ({ dt }) => changing(this.shapes.step(dt)) },
+      { id: 'skins', sparesOrgans: touches, step: () => {
         // (one junction skin rebuilt at most, here in the render phase and before the handover, so the tubes and the skin change together; while one still waits, the clock is asked for the next frame under the tag `skin-build`)
         const skinPending = this.skins?.step() ?? false;
         if (skinPending) clock.invalidate(SKIN_BUILD_TAG);
@@ -110,7 +111,7 @@ export const framePart = scenePart<CelScene>()({
         const skin = this.skins?.sync() ?? false, circuit = this.circuitSkins?.sync() ?? false, sutures = this.sutures?.sync(this.skins) ?? false;
         return changing(anyMoving(skin, skinPending, circuit, sutures));
       } },
-      { id: 'micro', step: ({ now }) => {
+      { id: 'micro', sparesOrgans: touches, step: ({ now }) => {
         // (each part's own time goes to the frame's breakdown: iPhone ?perf at 7c785a55, frame #3918, said "camera: scene micro 60 ms" and no more.
         //  Seven reads of the clock a frame)
         const laps: [string, number][] = [];
@@ -153,13 +154,13 @@ export const framePart = scenePart<CelScene>()({
         const traffic = (!lob3 || this.lobule3d.trafficOnly) && (!sin3 || this.sinus3d.trafficOnly) && !det3 && !away && !lobMoving && (!sinMoving || this.sinus.trafficOnly);
         return motionOf(moving, traffic, 'fast-loop');
       } },
-      { id: 'procedures', step: ({ now, dt }) => {
+      { id: 'procedures', sparesOrgans: touches, step: ({ now, dt }) => {
         const procMoving = this.procs.update(now, dt);
         this.syncWedge();
         // (a reading's ring pulsing is a loop)
         return motionOf(procMoving, this.procs.loopOnly, 'fast-loop');   // (split from the disease and the probes: the iPhone audit's 100 ms frames sat in one lap that named three systems)
       } },
-      { id: 'disease', step: ({ now, dt }) => {
+      { id: 'disease', sparesOrgans: () => this.disease.overOnly, step: ({ now, dt }) => {
         this.procs.paracentesis.setBelly(this.disease.fluidMl);
         this.disease.bleed.seat = this.procs.tamponade.seat;   // (a seated tamponade balloon covers the tear: the jet never runs through it)
         const diseaseMoving = this.disease.update(now, this.flowRate.value, dt);
@@ -169,7 +170,7 @@ export const framePart = scenePart<CelScene>()({
       } },
       // (the probes' tracks time their eases on the one stall rule's time line: a stalled frame pauses them, 19 Dec review A-1.
       //  The FibroScan's tap and waves, going round for ever, are ambient: at the micro pace, the organs' picture kept under them)
-      { id: 'probes', step: ({ now }) => {
+      { id: 'probes', sparesOrgans: () => this.probes.loopOnly, step: ({ now }) => {
         const probesMoving = this.probes.update(clock.motionAt(now), this.circuit.t > 0.02, this.procs.glueDrive);
         return motionOf(probesMoving, this.probes.loopOnly, 'fast-loop');
       } },
