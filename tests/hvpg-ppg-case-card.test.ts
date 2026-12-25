@@ -8,7 +8,9 @@ import { MOVED_SLIDE_LINKS } from '../src/ui/deck/moved-slides.ts';
 
 test('the PPG slide, where it now stands, carries its portal vein thrombosis case card, and its line does not say it again', async () => {
   assert.equal(MOVED_SLIDE_LINKS['hvpg/ppg'], 'sites/pvt');
-  const s = (await loadBuiltin('sites'))!.slides.find((x) => x.id === 'pvt');
+  const slides = (await loadBuiltin('sites'))!.slides;
+  assert.ok(slides.length > 5, `${slides.length} Sites slides walked`);
+  const s = slides.find((x) => x.id === 'pvt');
   assert.ok(s?.vignette, 'the slide opens on a case card');
   assert.ok(s.line.includes('thrombus') && !s.line.includes(s.vignette), s.line);
 });
