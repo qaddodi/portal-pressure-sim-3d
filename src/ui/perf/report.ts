@@ -12,7 +12,7 @@ import type { SlotStat } from '../../clock/idle.ts';
 
 export interface PerfStats {
   framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number;
-  slow: SlowFrame[]; awake: boolean; holds: string[];
+  slow: SlowFrame[]; awake: boolean; holds: string[]; stale?: string[];
   boundCpu?: number; boundGpu?: number;
   typical?: [string, number][]; askedBy?: [string, number][];
   ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number;
@@ -96,6 +96,15 @@ const waitedLine = (s: PerfStats, lt: Blocks): string => {
 };
 
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+/** What the model gave up on or capped on this patient, as the worker's perfStats says it (an engine pin without the fields says nothing). */
+export interface ModelStats { unsettled?: number; settle?: { residual: number } | null; bellyCapped?: number }
+const modelLine = (m: ModelStats): string[] => {
+  const said = [
+    ...(m.unsettled ? [`${plural(m.unsettled, 'settle')} ended still moving${m.settle ? ` (the last one by ${m.settle.residual.toPrecision(2)} mmHg)` : ''}`] : []),
+    ...(m.bellyCapped ? [`the ascites was held at its cap in ${plural(m.bellyCapped, 'day step')}`] : []),
+  ];
+  return said.length ? [`!! model, this patient: ${said.join(' · ')}`] : [];
+};
 // (the charts' one shared surface: a size that changes often, or many hand-overs a frame, is the cost the time line card paid before 6 Dec)
 const chartsLine = (c: { w: number; h: number; resizes: number; charts: number; passes: number }): string =>
   `charts: one surface ${c.w}×${c.h}, made a new size ${plural(c.resizes, 'time')} so far · the last frame drew ${plural(c.charts, 'chart')} in ${plural(c.passes, 'hand-over')}`;
@@ -113,7 +122,8 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
   /** the chip meter (clock/gpu-meter.ts) */
   chip?: GpuMeterStats | null;
   /** the calibration line (clock/calibrate.ts) */
-  calibration?: string }): string {
+  calibration?: string;
+  model?: ModelStats }): string {
   const lines = [
     `Portal Pressure 3D ?perf · ${ctx.hash}`,
     ...(ctx.shaders ? [`!! ${ctx.shaders} (the device's driver refused a program; those parts are drawn plain; open ?gl for the log)`] : []),
@@ -124,6 +134,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(s.split ? splitLines(s.split, s.ambientFps) : []),
     ...driftLine(s.drift),
     s.holds.length ? `asking for frames: ${s.holds.join(', ')}` : 'asking for frames: nobody',
+    ...(s.stale?.length ? [`held past the limit, so drawn at the ambient pace (a bug, say which): ${s.stale.join(', ')}`] : []),
     ...askersLine(s.askedBy),
     ...(ctx.scene ? [sceneLine(ctx.scene, s.awake)] : []),
     ...moversLine(ctx.scene?.frames, ctx.scene?.updates),
@@ -141,6 +152,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(ctx.boot ? stepLines(ctx.boot.slots) : []),
     ...(ctx.chip ? chipLines(ctx.chip) : []),
     ...(ctx.calibration ? [ctx.calibration] : []),
+    ...(ctx.model ? modelLine(ctx.model) : []),
     `frames over ${SLOW_MS} ms or after a gap over 50 ms: ${s.slow.length ? '' : 'none'}`,
   ];
   // (the twelve slowest by the longer of work and gap, then the frames whose own work was long that the gaps crowded out: iPhone ?perf at e2e625d7 listed only gaps, and its six long tasks had no frame line)
