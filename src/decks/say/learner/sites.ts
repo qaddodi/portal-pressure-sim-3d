@@ -3,7 +3,6 @@ import type { LearnerFields } from '../learner.ts';
 
 export const SITES: Readonly<Record<string, LearnerFields>> = {
   overview: {
-    title: 'Levels of resistance along the route',
     line: 'Blood flows from the splanchnic veins {#1} through the portal vein {#2} and sinusoids {#3} to the hepatic veins {#4} and right atrium {#5}. A resistance at '
       + 'any point raises the pressure upstream of it.',
     notes: 'The splanchnic veins are the superior mesenteric, splenic and inferior mesenteric veins, and three hepatic veins drain the liver. The pressure decreases '
@@ -17,7 +16,6 @@ export const SITES: Readonly<Record<string, LearnerFields>> = {
       + 'sinusoidal wall is highly permeable to fluid and protein. Source: Levitt and Levitt 2012.',
   },
   healthy: {
-    title: 'The healthy reference',
     notes: 'The pressure in the sinusoids can be measured from a hepatic vein. When a balloon catheter occludes the vein, the blood behind it stops flowing, and this '
       + 'static column of blood transmits the sinusoidal pressure to the catheter. This is the wedged hepatic venous pressure (WHVP). When the balloon is deflated, '
       + 'the catheter records the free hepatic venous pressure (FHVP). The HVPG is the WHVP minus the FHVP, so it spans the segment from the sinusoids to the '

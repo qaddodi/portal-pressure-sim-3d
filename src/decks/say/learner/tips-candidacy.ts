@@ -3,7 +3,6 @@ import type { LearnerFields } from '../learner.ts';
 
 export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
   pre: {
-    title: 'Bilirubin, MELD and the preemptive TIPS',
     line: 'In this patient a covered TIPS is placed within {fact:tips.window.max}, ideally within 24, to lower the PPG of {ppg}. Once he meets the criteria, his '
       + 'bilirubin and MELD do not exclude it.',
     notes: 'A TIPS connects the portal vein to a hepatic vein, and it lowers the portal pressure directly. The portal pressure at the time of a variceal bleed strongly '
@@ -51,7 +50,6 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
       + 'that can place one should be considered. Source: Baveno VIII 5.31, 5.32; AASLD 2024; Augustin 2011.',
   },
   rescue: {
-    title: 'Rebleeding on carvedilol and banding',
     line: 'On carvedilol and after banding, his PPG is {ppg}. The bleed has returned despite both, and this is an indication to consider a TIPS. If bleeding does not '
       + 'stop, a covered esophageal stent, preferred over balloon tamponade, is the bridge to a salvage TIPS.',
     notes: 'Carvedilol lowers the portal pressure, and band ligation obliterates the varices. A patient who rebleeds despite this secondary prophylaxis has received '
@@ -107,7 +105,6 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
       + '¶ AASLD 2021 reports a survival benefit of TIPS in refractory ascites, which may be especially true in patients with a low MELD score.',
   },
   meld: {
-    title: 'MELD and the elective TIPS',
     line: 'A MELD that does not exclude a preemptive TIPS argues against an elective one. In this patient the liver blood flow is only {liver} of normal before any '
       + 'stent.',
     notes: 'AASLD 2021 regards patients with a MELD score of 18 or more as in general poor candidates for TIPS. Baveno VIII sets no MELD threshold for TIPS, and its '
@@ -160,7 +157,6 @@ export const TIPS_CANDIDACY: Readonly<Record<string, LearnerFields>> = {
       + 'treatment, reducing or occluding the stent may be considered. Source: Baveno VIII 6.5, 6.14, 6.15, 6.16, 6.17; AASLD 2021; Kerbert 2026.',
   },
   age: {
-    title: 'Age and frailty',
     line: 'At 72 he is assessed individually, and frailty alone does not exclude a TIPS. The whole clinical picture is considered, and TIPS and liver transplant '
       + 'are discussed together.',
     notes: 'Baveno VIII addresses recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, with the benefit weighed against the risk '

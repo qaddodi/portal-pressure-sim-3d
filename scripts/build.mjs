@@ -8,7 +8,7 @@ import { checkRelease, manifestVerdict, policyOf, readManifest } from './release
 import { deployLint } from './deploy-lint.mjs';
 import { contentTree } from './gate-manifest.mjs';
 import { bundleEnv } from './dist-addresses.mjs';
-import { manifestWithId } from './pwa.mjs';
+import { channelManifest } from './channel.mjs';
 import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
@@ -95,13 +95,14 @@ if (onMain) {
 
 const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
+// (the preview installs under its own name; before the worker, which holds the manifest)
+const manifestFile = `${root}dist/manifest.webmanifest`;
+writeFileSync(manifestFile, channelManifest(readFileSync(manifestFile, 'utf8'), process.env.VITE_CHANNEL));
 // No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
 const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
 if (da.status !== 0) process.exit(da.status ?? 1);
 // The MIT notices go with the app (About › Licenses links them; audit 10 Dec: the file stayed in the repo, so the shipped app carried none)
 copyFileSync(`${root}THIRD-PARTY-NOTICES.md`, `${root}dist/third-party-notices.txt`);
-const manifest = `${root}dist/manifest.webmanifest`;
-writeFileSync(manifest, manifestWithId(readFileSync(manifest, 'utf8'), process.env.GITHUB_REPOSITORY, process.env.VITE_CHANNEL));
 // Rules that style what this app never makes are cut from the BUILT file (scripts/css-unused.mjs; src/ui/styles was pruned once, so this finds what has gone dead since). PPS_NO_CSS_PRUNE=1 skips it.
 if (!process.env.PPS_NO_CSS_PRUNE) { const cp = spawnSync(process.execPath, [fileURLToPath(new URL('./css-unused.mjs', import.meta.url)), '--write'], { cwd: root, stdio: 'inherit' }); if (cp.status !== 0) { console.warn('warning: the stylesheet was not pruned; it ships whole'); failed.push('css prune'); if (onMain) { console.error('main does not ship with an unpruned stylesheet'); process.exit(1); } } }
 // The figure's data files get content-hashed names under assets/ (scripts/hash-data.mjs): a deploy that does not touch the figure downloads none of them again, and the worker needs no special case for them. A failure stops the build: the page would fetch a name that does not exist.

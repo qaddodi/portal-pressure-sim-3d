@@ -10,7 +10,7 @@ F4: 67 query names, six of which fell back to the live gate when unlisted. F11, 
 **Fix:**
 - A link that names a moved slide id opens the slide it became (`src/ui/deck/moved-slides.ts`, ids held in `tests/fixtures/slide-ids.json`; after a cut or move run `node scripts/slide-ids.mjs`). The app writes `?script=&at=`; the old form still opens.
 - Every query name is in the flag table, a lint rule (`unknown-flag`) keeps it so, an unlisted name is shut on the released app, and a name the app does not know no longer changes the boot.
-- The notes PDF says `en-US` and when it was made. TIFF and PNG carry sRGB. The deployed manifest names each copy by the identity it already had, so no installed app changes.
+- The notes PDF says `en-US` and when it was made. TIFF and PNG carry sRGB. The release manifest now names the identity it already had (the preview already did), so no installed app changes.
 - Not changed: nothing seen on screen, no deck wording, no engine pin.
 
 **Known limit:** a link with only `?slide=N` and no id cannot be dated, so it still opens by number. Copy link stays `#s=` (his 9 Dec ruling).

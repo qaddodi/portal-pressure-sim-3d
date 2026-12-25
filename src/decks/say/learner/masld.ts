@@ -86,6 +86,5 @@ export const MASLD: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of portal hypertension in MASLD',
-    notes: 'In the first patient, part of the resistance lies upstream of the sinusoids. The BMI, the drugs and the alcohol do not enter the pressures shown.',
   },
 };

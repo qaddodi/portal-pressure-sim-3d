@@ -4,7 +4,6 @@ import type { LearnerFields } from '../learner.ts';
 export const TWO_INFLOWS: Readonly<Record<string, LearnerFields>> = {
   dual: {
     title: 'Portal and arterial shares of hepatic blood flow',
-    line: 'About three quarters of hepatic blood flow arrives by the [portal vein](pv), {pvFlow} here, and a quarter by the [hepatic artery](ha).',
     notes: 'Portal blood has already passed through the intestinal and splenic capillary beds. It is therefore partly deoxygenated, but it is rich in absorbed '
       + 'nutrients and gut hormones. Arterial blood is fully saturated, so although the artery carries only a quarter of the flow, each vessel supplies about half '
       + 'of hepatic oxygen delivery. '
@@ -42,8 +41,6 @@ export const TWO_INFLOWS: Readonly<Record<string, LearnerFields>> = {
   },
   artery: {
     title: 'Hepatic artery thrombosis after liver transplant',
-    line: 'With [hepatic artery](ha) thrombosis, portal flow barely changes. Liver blood flow falls to {liver} of normal, and the bile ducts lose their only blood '
-      + 'supply.',
     notes: 'The portal flow does not increase to compensate for the loss of arterial flow. It is preserved, and this can give false reassurance when the artery '
       + 'is occluded. The hepatocytes may survive on portal blood, but often do not. ¶ In a liver graft the bile ducts depend on the hepatic artery alone, so '
       + 'they become ischemic first. Bile leaks, strictures and abscesses follow. Early thrombosis often needs revascularization or retransplantation. ¶ Doppler '
@@ -51,9 +48,6 @@ export const TWO_INFLOWS: Readonly<Record<string, LearnerFields>> = {
       + 'the artery. One is a high index early after transplant. The other is a low index (under 0.5) with a slow systolic upstroke (tardus parvus).',
   },
   cirr: {
-    title: 'The hepatic artery in cirrhosis',
-    line: 'Portosystemic collaterals divert {shunt} of the blood from the liver. The hepatic [artery](ha) dilates and supplies a larger share, but liver blood flow is '
-      + 'only {liver} of normal.',
     notes: 'As cirrhosis advances, the resistance of the liver increases and more of the portal blood flows through the collaterals. Less of it reaches the '
       + 'sinusoids, and the buffer response dilates the hepatic artery. The diverted fraction and the arterial share therefore both grow, and the artery’s peak '
       + 'systolic velocity rises. ¶ The blood in the collaterals reaches the systemic circulation without passing through the liver. First-pass hepatic clearance '
@@ -63,8 +57,6 @@ export const TWO_INFLOWS: Readonly<Record<string, LearnerFields>> = {
   },
   tips: {
     title: 'Hepatic blood flow after a TIPS',
-    line: 'After TIPS, intrahepatic portal flow turns hepatofugal, toward the stent, and the hepatic [artery](ha) dilates. Liver blood flow holds at {liver} of '
-      + 'normal, most of it now arterial.',
     notes: 'The stent has a lower resistance than the cirrhotic sinusoids, so the portal blood flows through it to the hepatic vein. The sinusoids lose portal '
       + 'perfusion, the buffer responds, and the hepatic artery velocity rises. '
       + '¶ In a patient with little hepatic reserve, the loss of portal perfusion can lead to liver failure. A rising bilirubin and hepatic encephalopathy are the '
@@ -72,7 +64,6 @@ export const TWO_INFLOWS: Readonly<Record<string, LearnerFields>> = {
   },
   relation: {
     title: 'Liver blood flow as a thrombus fills the portal vein',
-    line: 'With the portal vein occluded, the buffer maintains {liver} of normal liver blood flow. Without it, liver blood flow would fall below half of normal.',
     notes: 'Each point in the figure is a calculated normal liver with a thrombus that fills more of the portal vein lumen. The points illustrate the physiology '
       + 'and are not patient measurements. Both lines barely change until the thrombus fills about half of the lumen, and then both fall. The line with the '
       + 'buffer falls less. ¶ The lines end at the values of the patient with acute portal vein thrombosis described above, whose collaterals carry a little '

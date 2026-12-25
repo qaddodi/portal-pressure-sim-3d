@@ -197,6 +197,12 @@ export const RULES = {
       return layerOf(to) > layerOf(path);
     },
   },
+  /** The vendored engine is reached through src/engine only (25 Dec review, F1): src/engine/model/<name>.ts carries each of its modules, so a move inside the engine is mended in one file.
+   *  Old imports stand until their line is touched (TOUCHED_RULES); `import type` is not counted. */
+  'engine-through-facade': {
+    applies: (p) => under(p, 'src') && !vendored(p),
+    visit: (n, text, path) => n.importKind !== 'type' && n.exportKind !== 'type' && importTarget(path, importedFrom(n)).startsWith('src/engine/hales/'),
+  },
   /** src/shared is below the scene and the screen: it imports from neither (strict). */
   'shared-imports-up': {
     applies: (p) => under(p, 'src/shared'),
@@ -998,7 +1004,7 @@ export function importCycles(files) {
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
 
-export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'layer-order']);
+export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'layer-order', 'engine-through-facade']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {
