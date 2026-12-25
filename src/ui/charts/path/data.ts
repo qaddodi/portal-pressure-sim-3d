@@ -18,6 +18,12 @@ export function pathFingerprint(m: { lsm?: number | null; ssm?: number | null; s
 export const pathPatient = (of: string, patient: Record<string, unknown> | null | undefined, fp?: Fingerprint | null, onDrug = false) =>
   patientOf(of, onDrug && of === 'stopcarv' && patient ? { ...patient, hv: 'none' } : patient, fp);
 
+// (readings no slide types: a patient that changes under them takes its numbers from the model)
+const PROBE: Fingerprint = { lsm: -1, plt: -1, ssm: -1, hvpg: -1, sbp: -1, map: -1 };
+/** Whether this slide's path reads the model: until the slide's readings are in, such a card has no patient to show (never the algorithm's built-in one). */
+export const readsModel = (of: string, patient: Record<string, unknown> | null | undefined, onDrug = false) =>
+  JSON.stringify(pathPatient(of, patient, PROBE, onDrug)) !== JSON.stringify(pathPatient(of, patient, null, onDrug));
+
 /** Whether this device draws the small map whatever the room (a phone held upright). An iPad held upright and a phone held sideways take the width rule like a Mac:
  *  the whole chart where the card is wide enough for its leaves (owner, 30 Nov 2026, V1 of the path-card variations: docs/approved/path-card.md). */
 export const phoneLayout = (d: DeviceClass) => d === 'phone-portrait';

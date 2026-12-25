@@ -17,6 +17,7 @@ import { factText, factValue } from '../../../clinical/facts.ts';
 import { tenth } from '../../../engine/hales/core/gap.js';
 import { printsLitres } from '../../tests/abdomen/shown.ts';
 import { liverResistanceAt } from '../../../engine/liver-res.ts';
+import { absentWord } from '../../../shared/cuts.ts';
 /** @import { Rating, Facts, Tile, Rates, Scale } from './table-marks-types.d.ts' */
 
 export const NO_ASC = 150;
@@ -105,7 +106,7 @@ export const RATE = /** @type {Rates} */ ({
   tp: (v, f) => (/** @type {number} */ (/** @type {Facts} */ (f).asc) < NO_ASC ? T_null_No_ascites : v >= TP_HIGH ? T_info_High : v < TP_SBP ? T_mid_SBP_risk : T_info_Low),
   asc: (v) => (v < NO_ASC ? (printsLitres(v) ? T_ok_Trace : T_ok_None) : v < ASC_G2 ? T_mid_Grade_1 : v < 5000 ? T_hi_Grade_2 : T_hi_Grade_3),
   varix: vSize, gv: vSize,
-  spleen: (v) => (v > 16 ? T_hi_Large : v > 13 ? T_mid_Large : T_ok_Normal),
+  spleen: (v) => (absentWord('spleen', v) ? NO_RATE : v > 16 ? T_hi_Large : v > 13 ? T_mid_Large : T_ok_Normal),
   plt: (v) => (v < 100 ? T_hi_Severe : v < 150 ? T_mid_Low : T_ok_Normal),
   // (A flow that reads 0.0 is no flow, as with a clotted portal vein: it has no direction.)
   pvFlow: (v) => (v < 0 ? T_hi_Hepatofugal : v === 0 ? T_hi_No_flow : T_null_Hepatopetal),

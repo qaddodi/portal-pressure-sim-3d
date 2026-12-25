@@ -529,6 +529,10 @@ export class StayRecord implements RecordReader {
         put(t.oIdx * t.w, t.w, t.oN, t.oLo[ki]!, t.oHi[ki]!, t.oSum[ki]! / t.oCnt[ki]!);
       }
     }
+    // (a bin with no reading, a gap in the line, is left out)
+    let kept = 0;
+    for (let i = 0; i < n; i++) if (SM[i]! === SM[i]!) { SX[kept] = SX[i]!; SL[kept] = SL[i]!; SH[kept] = SH[i]!; SM[kept] = SM[i]!; kept++; }
+    n = kept;
     const out: Band = { x: new Float64Array(n), lo: new Float32Array(n), hi: new Float32Array(n), mean: new Float32Array(n), n, bin: w / DAY };
     for (let i = 0; i < n; i++) { out.x[i] = SX[i]! / DAY; out.lo[i] = SL[i]!; out.hi[i] = SH[i]!; out.mean[i] = SM[i]!; }
     return out;

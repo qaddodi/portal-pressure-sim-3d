@@ -17,7 +17,7 @@ import { SSM_CUTS } from '../../engine/hales/portal/ssm-cuts.js';
 import { MAP_BETA_CUT } from '../../engine/hales/portal/kidney-cuts.js';
 import { MEASURE_OF, HVPG, HE_CUTS, laneOf, nameAt, type LaneId, type Measure } from './measures.ts';
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
-import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
+import { maxOf, pointsIn, runsOf, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
 import { beadRoom, bedsideDays, chartName, cursorWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
@@ -551,7 +551,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     const jn = joined(id, s);
     if (jn && jn.x.length && Math.abs(day - jn.x[jn.x.length - 1]!) <= 1e-9) return newestOf(jn, MEASURE_OF[id]?.key ?? id, inp.now);
     for (const f of got.get(id) ?? []) {
-      if (day < f.a || day > f.b) continue;
+      if (day < f.a || day > f.b || (MEASURE_OF[id]?.hide === 'trueHVPG' && day < (f.band?.x[0] ?? day) - 1e-9)) continue;   // (no hepatic reading before its line's first: a shut vein)
       if (f.slow) return valueAt(f.slow as Series, day);
       const b = f.band;
       if (b && b.n) { let lo = 0, hi = b.n - 1; while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (b.x[mid]! <= day) lo = mid; else hi = mid - 1; } return b.mean[lo]!; }
@@ -692,7 +692,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     };
     // one measure: the day points where no visit is, then each visit's own record (a band with its mean through it, the beats as a line, or a slow measure's points)
     const measureLine = (id: string, sc: Series | null, col: Rgba, k: number, fill: boolean): void => {
-      if (sc) for (const [a, b] of stretches(id)) line(pointsIn(sc, a, b, X, Y), col, fill, sc.x.length === 1);
+      if (sc) for (const [a, b] of stretches(id)) for (const r of runsOf(sc)) line(pointsIn(r, a, b, X, Y), col, fill, r.x.length === 1);
       for (const f of got.get(id) ?? []) {
         if (f.slow) { line(pointsIn({ x: f.slow.x, y: f.slow.y.map((v) => v * k) }, f.a, f.b, X, Y), col, fill, false); continue; }
         const b = f.band;
@@ -780,7 +780,7 @@ export function stripFrame(inp: BigIn, c: ChartCtx, lead: { L: number; R: number
   const s = joinedSeries(inp.rec, visits, lead1 ?? 'hvpg', lead1 ? inp.series[lead1] : inp.hvpg);
   if (s && s.x.length > 1) {
     const peak = Math.max(1e-6, maxOf(s)), Y = (v: number) => H - 5 - v / peak * (H - 12);
-    shapes.push({ k: 'path', pts: pointsIn(s, f0, f1, X, Y), pen: pen(pal.alpha(lead1 ? colourOf(pal, MEASURE_OF[lead1]!.tok) : colourOf(pal, HVPG.tok), 0.9), 1.4) });
+    for (const r of runsOf(s)) shapes.push({ k: 'path', pts: pointsIn(r, f0, f1, X, Y), pen: pen(pal.alpha(colourOf(pal, lead1 ? MEASURE_OF[lead1]!.tok : HVPG.tok), 0.9), 1.4) });
   }
   // each day's time at the bedside is a bead on the strip, where it truly is (the stay strip as the navigator, direction A step 5): the minutes the plot opens into are seen across the stay
   for (const v of bedsideDays(visits)) {
