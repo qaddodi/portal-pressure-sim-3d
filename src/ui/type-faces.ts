@@ -20,17 +20,18 @@ export const DISPLAY_SIZE_ADJUST = 0.93;
 export const displayLoad = (weight: number, size: string): string => `${weight} ${size} "${DISPLAY_FAMILY}"`;
 /** The maths face's family name, as public/fonts/fonts.css declares it (the one maths exception to the two families). */
 export const MATHS_FAMILY = 'STIX Two Math';
-let mathsLoad: Promise<unknown> | null = null;
-/** Starts the maths face's download (403 kB, not in the install list: scripts/pwa.mjs LATE) and resolves when it is in or has failed; asked again it returns the same promise.
- *  Called under a talk's start cover when a slide of the talk has an equation (shell/talk.ts), so an equation's letters are set in it from the first frame;
- *  boot/fonts-ahead.ts reads it behind the first picture for every other case.
- *  Its glyph widths are a table (charts/math-metrics.ts), so a chart's layout never waits on the file; only the letters' shapes do. */
-export const loadMaths = (): Promise<unknown> => {
-  if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve();
-  return (mathsLoad ??= document.fonts.load(`400 16px "${MATHS_FAMILY}"`, 'x\u{1d465}\u03c3').catch(() => undefined));
-};
-/** Whether a talk draws equation letters: a slide with an equation (the teaching card's MathML) or the fluid chart (its Starling equation and the wall's symbols, charts/fluid/wall.ts). */
 type MathsSlide = { eq?: readonly unknown[]; tool?: { kind: string } };
+/** Loads the maths face's part an equation is set with (not in the install list: scripts/pwa.mjs LATE) and resolves when it is in or has failed.
+ *  Called under a talk's start cover when a slide of the talk has an equation (shell/talk.ts), so its letters are set in it from the first frame; `text` is the talk's
+ *  equations (mathsText), so a character only the whole file holds has it in under the cover too. boot/fonts-ahead.ts reads the part behind the first picture for every other case.
+ *  Its glyph widths are a table (charts/math-metrics.ts), so a chart's layout never waits on the file; only the letters' shapes do. */
+export const loadMaths = (text = ''): Promise<unknown> => {
+  if (typeof document === 'undefined' || !document.fonts?.load) return Promise.resolve();
+  return document.fonts.load(`400 16px "${MATHS_FAMILY}"`, `x\u{1d465}\u03c3${text}`).catch(() => undefined);
+};
+/** Every character a talk's equations are written with (and the punctuation of the data around them, which the face's part holds). */
+export const mathsText = (deck: { slides: readonly MathsSlide[] }): string => JSON.stringify(deck.slides.map((s) => s.eq ?? []));
+/** Whether a talk draws equation letters: a slide with an equation (the teaching card's MathML) or the fluid chart (its Starling equation and the wall's symbols, charts/fluid/wall.ts). */
 export const deckNeedsMaths = (deck: { slides: readonly MathsSlide[] }): boolean =>
   deck.slides.some((s) => (s.eq?.length ?? 0) > 0 || s.tool?.kind === 'fluid');
 /** The size-adjust of the lowercase Greek the display face is given from Inter's files (it has none of its own): Inter's x-height (0.546 em) set against Fraunces's (0.482) at the display face's own

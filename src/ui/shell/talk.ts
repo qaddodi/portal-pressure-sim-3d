@@ -4,7 +4,7 @@ import { plateOf } from '../cards/card-window.ts';
 import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
-import { displayLoad, loadMaths, deckNeedsMaths } from '../type-faces.ts';
+import { displayLoad, loadMaths, mathsText, deckNeedsMaths } from '../type-faces.ts';
 import { cel } from '../../scene/api.ts';
 import { openById, cancelOpen, isAlias } from '../deck/deck-of.ts';
 import { W } from '../deck/words.ts';
@@ -15,11 +15,11 @@ import { cleanAddress } from './talk-history.ts';
 import { captureSaved, restoreSaved, type Saved } from '../talk/deck-model.ts';
 import { loadToolCard, toolCardReady } from '../talk/tool-card-load.ts';
 import { loadDeckUi, deckUiReady, deckUiFailure } from './deck-ui-load.ts';
-import { chunkProblem, LAZY_WORDS } from '../../boot/lazy-retry.ts';
+import { chunkProblem, ChunkError } from '../../boot/lazy-retry.ts';
 import { coverUp, coverDown } from './curtain.ts';
 import { dipIn, dipOut } from './figure-dip.ts';
 import { onLanded } from '../deck/landing.ts';
-import { linkOpened } from '../../boot/link-open.ts';
+import { linkShown } from '../../boot/link-shown.ts';
 import { rail, OUT_DONE } from '../cards/rail.ts';
 import { reduced } from '../a11y/motion.ts';
 import { D_SMALL, EASE_IN } from '../motion.ts';
@@ -48,17 +48,19 @@ const fontsIn = (deck: Deck): Promise<unknown> => {
   const faces: Promise<unknown>[] = ['400 16px Inter', '600 16px Inter', displayLoad(600, '32px')].map((f) => document.fonts.load(f, 'Aāαἀ').catch(() => undefined));
   // (STIX Two Math is not in the install list: a talk with an equation has it in under the cover, so no card is measured while it loads
   // and its letters are never swapped in late; a talk with none never asks for it)
-  if (deckNeedsMaths(deck)) faces.push(loadMaths());
+  if (deckNeedsMaths(deck)) faces.push(loadMaths(mathsText(deck)));
   return Promise.race([Promise.all(faces), waitReal(1500)]);
 };
 
 /** A talk that is not there (a mistyped link, a session whose talk was deleted): the menu opens at Present, where the talks are, and says so,
  *  as a missing patient opens Patients (4 Dec review E-12). */
 export function talkMissing(): void {
-  linkOpened();
+  linkShown();
   useShell.getState().setMenu({ sheet: 'menu', menuTab: 'present' });
   useShell.getState().say(W.notFound);
 }
+/** A talk whose files would not come, in the chunk problem's words: offline it says to connect, never to reload. */
+function sayTalkUnread(err: unknown): void { useShell.getState().say(chunkProblem(err, {}, 'This talk').text, 'bad'); }
 /** Opens a talk at a slide (the slide number minus one: 0 is the outline), or at the slide `slideId` names where the talk still has it (a link or a restored session: 4 Dec review E-13).
  *  Returns false when there is no such talk, and then the menu opens at Present and says so. A built-in talk whose data is read
  *  when it opens (its own small chunk) opens as soon as it is in: `openById` is the one path, for the menu, the search, a link on a cold load and the debug page. */
@@ -66,7 +68,7 @@ export function startTalk(deckId: string, at = 0, slideId: string | null = null)
   // (an old id opens its new talk at the start: openById; its slide ids are the old talk's, so they name nothing)
   const named = isAlias(deckId) ? null : slideId;
   // (the start's number is taken where the talk's data is in hand and the shell begins to wait on its chunks, so a mistyped link, which opens nothing, overtakes nothing)
-  const ok = openById(deckId, at, { open: (d, n) => show(d, n, named, ++startGen), fail: () => useShell.getState().say(LAZY_WORDS.failed('This talk'), 'bad') });
+  const ok = openById(deckId, at, { open: (d, n) => show(d, n, named, ++startGen), fail: () => sayTalkUnread(new ChunkError('The talk was not read', false, false)) });
   if (!ok) talkMissing();
   // (everything free play has open goes, each by its own eased close, while the cover fades in: talk-closes.ts, the one table of what can be open)
   else closeForTalk();
@@ -78,7 +80,7 @@ function show(deck: Deck, at: number, slideId: string | null, mine: number): voi
   if (!deckUiReady()) {
     void loadDeckUi().then((ok) => {
       if (mine !== startGen) return;
-      if (ok) show(deck, at, slideId, mine); else useShell.getState().say(chunkProblem(deckUiFailure(), {}, 'This talk').text, 'bad');
+      if (ok) show(deck, at, slideId, mine); else sayTalkUnread(deckUiFailure());
     });
     return;
   }
@@ -98,7 +100,7 @@ async function begin(deck: Deck, at: number, slideId: string | null, mine: numbe
   if (!talkOn()) { saved = owed ?? captureSaved(); owed = null; }   // (starting another talk while one runs keeps the patient from before the first)
   cel.setView('body');
   // (the cover lifts at the first landing the new talk makes; landing.ts begins it once the talk's stops are in)
-  const off = onLanded(() => { off(); linkOpened(); if (mine === startGen) void coverDown(); });
+  const off = onLanded(() => { off(); if (mine === startGen) void coverDown(); linkShown(); });
   mark('talk:open-deck');
   useUi.getState().openDeck(deck, at, slideId);
   useShell.getState().setView('anatomic', true);

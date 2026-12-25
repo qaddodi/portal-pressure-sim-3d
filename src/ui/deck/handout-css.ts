@@ -1,4 +1,5 @@
 import { MARK_MM } from './figures/grow.ts';
+import { MATH_EQ_FILE, MATH_EQ_RANGE, MATH_REST_RANGE } from './math-ranges.ts';
 import { reading } from './line-text.ts';
 import { PAPER_VARS, PAPER_FONT } from './notes-wait.ts';
 import { READOUT_CSS } from './notes-readouts.ts';
@@ -33,7 +34,6 @@ const SYMBOLS = [
   'U+2248, U+2260, U+2264, U+2265, U+221A, U+221D, U+221E, U+2318',
   'U+2325, U+25B2, U+25BC, U+25CB, U+2713, U+2714, U+2715, U+27F2',
 ].join(', ');
-const MATH_RANGE = 'U+0-10FFFF';
 const FONTS: [string, string, string, number?][] = [
   ['Inter', 'inter-greek-ext.woff2', GREEK_EXT],
   ['Inter', 'inter-greek.woff2', GREEK],
@@ -49,7 +49,8 @@ const FONTS: [string, string, string, number?][] = [
   [DISPLAY_FAMILY, 'inter-greek.woff2', GREEK_LOWER, DISPLAY_GREEK_ADJUST],
   [DISPLAY_FAMILY, 'inter-greek.woff2', GREEK_CAPS],
   // (an equation's letters: the one maths exception, carried so an equation prints the same on every device; fetched only where one is drawn)
-  ['STIX Two Math', 'stix-two-math.woff2', MATH_RANGE],
+  ['STIX Two Math', MATH_EQ_FILE, MATH_EQ_RANGE],
+  ['STIX Two Math', 'stix-two-math.woff2', MATH_REST_RANGE],
 ];
 /** The app's own two typefaces, from its own fonts folder, so the page sets in Inter and the display face on any computer (no font is fetched from anywhere else). */
 export const fontFaces = (fonts: string): string => (fonts && /^https?:\/\/[^"'()\s]+$/.test(fonts)

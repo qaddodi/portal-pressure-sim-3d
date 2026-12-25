@@ -2,9 +2,7 @@
 // Opens a preset, puts a TIPS in, and widens it a small step at a time, settling each state, reading the portal gradient (the portal confluence less the cava
 // at the hepatic veins' ostia, the PPG the cards show), the hepatic arterial buffer's gain (habr) and the portal flow into the right lobe (PRE_R). Tests
 // over the vendored engine; nothing here changes the model.
-// @ts-ignore (the vendored engine is plain JS)
 import { Engine } from '../src/engine/hales/portal/engine.js';
-// @ts-ignore
 import { deepMerge, PRESETS } from '../src/engine/hales/portal/scenario.js';
 
 export interface SweepRow { w: number; ppg: number; habr: number; preR: number; converged: boolean }

@@ -1,3 +1,5 @@
+// @ts-check
+
 // The guideline path card's other kinds (7 Nov 2026): the score card and the checklist (kind 'score', allOf for the checklist), the grid
 // (kind 'grid') and the ladder (kind 'ladder'). The tree kinds are drawn by tool-path.js; this module lays these out and builds their
 // model, and tool-path.js keeps the head (the patient's chips the header tiles do not show, often none), the rule and the foot (the figure's number and the source's pill, 16 Nov 2026).
@@ -12,15 +14,19 @@
 
 export const CARD_WIDE_MIN = 420;   // (a card narrower than this, or a phone or an iPad held upright, is the small layout)
 /** Whether a card this wide in this page is the small layout (P2: a phone, an iPad held upright, or a card too narrow for the wide one). */
-export const cardCompact = (W, phone) => !!phone || !(W >= CARD_WIDE_MIN);
+export const cardCompact = (/** @type {number} */ W, /** @type {boolean | undefined} */ phone) => !!phone || !(W >= CARD_WIDE_MIN);
 /** The kinds this module draws. */
 export const CARD_KINDS = ['score', 'grid', 'ladder'];
-export const isCardKind = (kind) => CARD_KINDS.includes(kind);
+export const isCardKind = (/** @type {string | undefined} */ kind) => CARD_KINDS.includes(/** @type {string} */ (kind));
 
 const ROW_PAD = 9, PAD_X = 9, PAD_Y = 4, PILL_GAP = 6, COL_GAP = 14, STAIR = 18, STEP_GAP = 10, STAGE_COL = 52, NAME_MIN = 110;   // (STAGE_COL: the small ladder's column of "Stage n" ahead of each name)
-/** @typedef {{ k: string, face?: *, x?: *, y?: *, text?: *, on?: boolean, tone?: *, look?: *, w?: *, h?: *, rx?: *, pts?: *, rad?: *, x1?: *, y1?: *, x2?: *, y2?: *, box?: * }} Op */
-const memo = new WeakMap();   // alloc-rare: lines broken once for each helpers object, text and width, kept (a card has a dozen)
-/** @param {{ align?: string, gap?: number|((pi: number) => number) }} [o] */
+/** @import { Patient, ScorePatient, GridPatient, LadderPatient, ScoreSpec, GridSpec, LadderSpec, CardSpec, Op, TextOp, RectOp, LineOp, ScoreZone } from './types.d.ts' */
+/** @import { CARD_HELPERS, FlowOpts, ParaRun, Role } from './model.ts' */
+
+/** @typedef {Omit<typeof CARD_HELPERS, 'svg'>} Helpers @typedef {ReturnType<Helpers['flow']>} Flowed */
+
+const memo = /** @type {WeakMap<Helpers, Map<string, Flowed>>} */ (new WeakMap());   // alloc-rare: lines broken once for each helpers object, text and width, kept (a card has a dozen)
+/** @param {Helpers} H @param {ParaRun[][]} paras @param {number} width @param {FlowOpts} [o] */
 function fl(H, paras, width, o = {}) {
   let m = memo.get(H);
   if (!m) memo.set(H, m = new Map());
@@ -30,42 +36,49 @@ function fl(H, paras, width, o = {}) {
   return v;
 }
 /** The baseline of a single line of a face, from the top of its line box (as flow places it). */
-const baseOf = (R) => (R.lh - R.size * 1.21) / 2 + R.size * 0.97;
-const wOf = (H, face, text) => H.textWidth(text, { weight: H.ROLE[face].weight, size: H.ROLE[face].size });
+const baseOf = (/** @type {Role} */ R) => (R.lh - R.size * 1.21) / 2 + R.size * 0.97;
+const wOf = (/** @type {Helpers} */ H, /** @type {string} */ face, /** @type {string} */ text) => H.textWidth(text, { weight: H.ROLE[face].weight, size: H.ROLE[face].size });
 
 // ── ops: plain data, turned into svg-gl pieces by model() ──
+/** @type {(face: string, x: number, y: number, t: string, on?: boolean, tone?: string) => TextOp} */
 const text = (face, x, y, t, on, tone) => ({ k: 't', face, x, y, text: t, on: !!on, tone });
+/** @type {(look: string, x: number, y: number, w: number, h: number, rx: number, on?: boolean, tone?: string) => RectOp} */
 const rect = (look, x, y, w, h, rx, on, tone) => ({ k: 'r', look, x, y, w, h, rx, on: !!on, tone });
+/** @type {(look: string, x1: number, y1: number, x2: number, y2: number, on?: boolean, tone?: string) => LineOp} */
 const line = (look, x1, y1, x2, y2, on, tone) => ({ k: 'p', look, x1, y1, x2, y2, on: !!on, tone });
+/** @type {(ops: Op[], items: Flowed['items'], ox: number, oy: number, on?: boolean, tone?: string) => void} */
 const put = (ops, items, ox, oy, on, tone) => { for (const i of items) ops.push(text(i.face, ox + i.x, oy + i.y, i.text, on, tone)); };
 
 /** Every patient an algorithm of these kinds can have (each answer of each row; both questions; each stage with and without the way back). */
-export function patientsOf(spec) {
-  if (spec.kind === 'score') return spec.rows.reduce((acc, r) => acc.flatMap((p) => r.o.map((_, i) => ({ ...p, [r.k]: i }))), [{}]);
-  if (spec.kind === 'grid') return spec.rowsH.flatMap((r) => spec.colsH.map((c) => ({ r: r[0], c: c[0] })));
-  return spec.steps.flatMap((_, s) => [false, true].map((rc) => ({ s, rc })));
+export function patientsOf(/** @type {CardSpec | object} */ spec) {
+  if (/** @type {CardSpec} */ (spec).kind === 'score') return /** @type {ScoreSpec} */ (spec).rows.reduce(
+    (acc, r) => acc.flatMap((p) => r.o.map((_, i) => ({ ...p, [r.k]: i }))), /** @type {Patient[]} */ ([{}]));
+  if (/** @type {CardSpec} */ (spec).kind === 'grid') return /** @type {GridSpec} */ (spec).rowsH.flatMap(
+    (r) => /** @type {GridSpec} */ (spec).colsH.map((c) => ({ r: r[0], c: c[0] })));
+  return /** @type {LadderSpec} */ (spec).steps.flatMap((_, s) => [false, true].map((rc) => ({ s, rc })));
 }
 
 /** A score card's total and verdict for a patient. */
-export function scoreState(spec, p) {
+export function scoreState(/** @type {ScoreSpec} */ spec, /** @type {ScorePatient} */ p) {
   const t = spec.rows.reduce((s, r) => s + r.o[p[r.k]][1], 0);
   return { t, v: spec.verdict(t, p, spec.rows) };
 }
-const pointsText = (n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
+const pointsText = (/** @type {number} */ n) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 /** A zone's name on the bar: with its range of totals, or alone on a checklist. */
-export const zoneText = (z, allOf) => (allOf ? z[2] : `${z[2]} · ${z[1] === 99 ? `≥${z[0]}` : z[0] === z[1] ? z[0] : `${z[0]}–${z[1]}`}`);
+export const zoneText = (/** @type {ScoreZone} */ z, /** @type {boolean | undefined} */ allOf) =>
+  (allOf ? z[2] : `${z[2]} · ${z[1] === 99 ? `≥${z[0]}` : z[0] === z[1] ? z[0] : `${z[0]}–${z[1]}`}`);
 
 // ── score ──
-function drawScore(spec, W, compact, p, H) {
+function drawScore(/** @type {ScoreSpec} */ spec, /** @type {number} */ W, /** @type {boolean} */ compact, /** @type {ScorePatient} */ p, /** @type {Helpers} */ H) {
   /** @type {Op[]} */
   const ops = [];
   const { ROLE, TOKEN } = H, allOf = !!spec.allOf, { t, v } = scoreState(spec, p), tone = TOKEN[v.tone];
   const padY = compact ? 3 : PAD_Y, pillH = ROLE.op.lh + 2 * padY, rowPad = compact ? 6 : ROW_PAD;   // (the small layout's rows stand a little closer)
-  const pillW = (o) => 2 * PAD_X + wOf(H, 'op', o[0]) + (allOf ? 0 : PILL_GAP + wOf(H, 'pt', pointsText(o[1])));
+  const pillW = (/** @type {[string, number]} */ o) => 2 * PAD_X + wOf(H, 'op', o[0]) + (allOf ? 0 : PILL_GAP + wOf(H, 'pt', pointsText(o[1])));
   const natural = Math.max(...spec.rows.map((r) => r.o.reduce((s, o) => s + pillW(o), 0) + (r.o.length - 1) * PILL_GAP));
   const avail = W - COL_GAP, optsW = Math.min(Math.max(natural, avail * 0.28), avail * 0.68), namesW = avail - optsW;   // (the answers' column as wide as its widest row needs; the names get the rest)
   // a row's answers, wrapped in a width, from (x0, y0): → height
-  const pills = (r, x0, y0, width) => {
+  const pills = (/** @type {ScoreSpec['rows'][number]} */ r, /** @type {number} */ x0, /** @type {number} */ y0, /** @type {number} */ width) => {
     let x = 0, y = 0;
     r.o.forEach((o, oi) => {
       const w = pillW(o);
@@ -138,12 +151,12 @@ function drawScore(spec, W, compact, p, H) {
 // The grid's shapes (Mohammad, 7 Nov 2026, mock C at artifact DuDRLrqEd5tz6mfhbtNP6R): the cells that give the same answer are one shape (Fig. 5
 // has three answers, not six), each answer written once and centred in the widest block of its shape; the patient's cell is a filled inset in it.
 /** The cells of a grid joined by answer: → [{ key (the answer's words), tone, cells: [[ri, ci]], box: [r0, r1, c0, c1] (the block its words sit in) }]. */
-export function gridGroups(spec) {
-  const nr = spec.rowsH.length, nc = spec.colsH.length, ans = (ri, ci) => spec.cells[`${spec.rowsH[ri][0]}|${spec.colsH[ci][0]}`];
-  const seen = new Set(), out = [];
+export function gridGroups(/** @type {GridSpec} */ spec) {
+  const nr = spec.rowsH.length, nc = spec.colsH.length, ans = (/** @type {number} */ ri, /** @type {number} */ ci) => spec.cells[`${spec.rowsH[ri][0]}|${spec.colsH[ci][0]}`];
+  const seen = new Set(), out = /** @type {{ ce: string[], tone: string, cells: number[][], box: number[] }[]} */ ([]);
   for (let ri = 0; ri < nr; ri++) for (let ci = 0; ci < nc; ci++) {
     if (seen.has(ri * nc + ci)) continue;
-    const ce = ans(ri, ci), cells = [], q = [[ri, ci]];
+    const ce = ans(ri, ci), cells = /** @type {number[][]} */ ([]), q = [[ri, ci]];
     seen.add(ri * nc + ci);
     while (q.length) {   // the joined cells next to each other with the same words (one shape each)
       const [r, c] = /** @type {number[]} */ (q.pop());
@@ -155,7 +168,7 @@ export function gridGroups(spec) {
         if (o[0] === ce[0] && o[1] === ce[1] && o[2] === ce[2]) { seen.add(r2 * nc + c2); q.push([r2, c2]); }
       }
     }
-    const has = (r, c) => cells.some((x) => x[0] === r && x[1] === c);
+    const has = (/** @type {number} */ r, /** @type {number} */ c) => cells.some((x) => x[0] === r && x[1] === c);
     /** @type {number[]|null} */
     let box = null, best = -1;   // the block of whole cells inside the shape with the most cells (the wider on a tie): the words go there
     for (let r0 = 0; r0 < nr; r0++) for (let r1 = r0; r1 < nr; r1++) for (let c0 = 0; c0 < nc; c0++) for (let c1 = c0; c1 < nc; c1++) {
@@ -169,8 +182,8 @@ export function gridGroups(spec) {
   return out;
 }
 /** The outline of a set of grid cells (one piece, no holes) as corner points, clockwise, each side pulled in by `ins`: xs and ys are the lines between the cells. */
-function outlineOf(cells, xs, ys, ins) {
-  const has = (r, c) => cells.some((x) => x[0] === r && x[1] === c), edges = new Map();
+function outlineOf(/** @type {number[][]} */ cells, /** @type {number[]} */ xs, /** @type {number[]} */ ys, /** @type {number} */ ins) {
+  const has = (/** @type {number} */ r, /** @type {number} */ c) => cells.some((x) => x[0] === r && x[1] === c), edges = new Map();
   // the sides with no cell of the shape beyond them, clockwise (the inside on the right, y down): from (col, row) line points
   for (const [r, c] of cells) {
     if (!has(r - 1, c)) edges.set(`${c},${r}`, [c + 1, r]);
@@ -178,9 +191,9 @@ function outlineOf(cells, xs, ys, ins) {
     if (!has(r + 1, c)) edges.set(`${c + 1},${r + 1}`, [c, r + 1]);
     if (!has(r, c - 1)) edges.set(`${c},${r + 1}`, [c, r]);
   }
-  const k0 = edges.keys().next().value, pts = [];
+  const k0 = /** @type {string} */ (edges.keys().next().value), pts = /** @type {number[][]} */ ([]);
   let k = k0, guard = 0;
-  do { const [a, b] = k.split(',').map(Number); pts.push([a, b]); const n = edges.get(k); k = `${n[0]},${n[1]}`; } while (k !== k0 && ++guard < 64);
+  do { const [a, b] = k.split(',').map(Number); pts.push([a, b]); const n = /** @type {number[]} */ (edges.get(k)); k = `${n[0]},${n[1]}`; } while (k !== k0 && ++guard < 64);
   const corners = pts.filter((pt, i) => {   // drop the points along a straight side
     const a = pts[(i - 1 + pts.length) % pts.length], b = pts[(i + 1) % pts.length];
     return !((a[0] === pt[0] && pt[0] === b[0]) || (a[1] === pt[1] && pt[1] === b[1]));
@@ -193,7 +206,7 @@ function outlineOf(cells, xs, ys, ins) {
   });
 }
 /** A path through corner points with each corner rounded (at most half of either side). */
-function roundedPath(P, rad) {
+function roundedPath(/** @type {number[][]} */ P, /** @type {number} */ rad) {
   let d = '';
   P.forEach((p1, i) => {
     const p0 = P[(i - 1 + P.length) % P.length], p2 = P[(i + 1) % P.length];
@@ -205,26 +218,26 @@ function roundedPath(P, rad) {
 }
 
 /** The grid's measures at a width: the row names' column, the gap, the columns' width and the pads inside a cell. */
-const gridDims = (spec, W, compact) => {
+const gridDims = (/** @type {GridSpec} */ spec, /** @type {number} */ W, /** @type {boolean} */ compact) => {
   const hdrW = compact ? 76 : 100, g = compact ? 4 : 6;
   return { hdrW, g, ins: g / 2, cw: (W - hdrW) / spec.colsH.length, padX: compact ? 6 : 10, padY: compact ? 8 : 10, minH: compact ? 64 : 58, cFace: compact ? 'ctc' : 'ct' };
 };
 /** True when every word of the grid fits the place it is written in (words break at spaces only, never inside a word, and the type never shrinks). */
-function gridFits(spec, W, compact, H) {
+function gridFits(/** @type {GridSpec} */ spec, /** @type {number} */ W, /** @type {boolean} */ compact, /** @type {Helpers} */ H) {
   const { hdrW, ins, cw, padX, cFace } = gridDims(spec, W, compact);
-  const fit = (t, face, width) => !t || t.split(' ').every((w) => wOf(H, face, w) <= width);
+  const fit = (/** @type {string | undefined} */ t, /** @type {string} */ face, /** @type {number} */ width) => !t || t.split(' ').every((w) => wOf(H, face, w) <= width);
   return spec.colsH.every((c) => fit(c[1], 'gh', cw - 2 * ins - 4) && fit(c[2], 'gs', cw - 2 * ins - 4))
     && spec.rowsH.every((r) => fit(r[1], 'gr', hdrW - 6) && fit(r[2], 'gs', hdrW - 6))
     && Object.values(spec.cells).every((ce) => fit(ce[0], cFace, cw - 2 * ins - 2 * padX) && fit(ce[1], compact ? 'csc' : 'cs', cw - 2 * ins - 2 * padX));
 }
 /** The grid turned a quarter: its questions swap sides (the rows become the columns), each cell keeps its answer. */
-const turnGrid = (spec) => ({
+const turnGrid = (/** @type {GridSpec} */ spec) => ({
   ...spec, rowsH: spec.colsH, colsH: spec.rowsH,
-  cells: Object.fromEntries(Object.entries(spec.cells).map(([k, v]) => { const [r, c] = k.split('|'); return [`${c}|${r}`, v]; })),
+  cells: Object.fromEntries(Object.entries(spec.cells).map(([k, v]) => { const [r, c] = k.split('|'); return /** @type {[string, string[]]} */ ([`${c}|${r}`, v]); })),
 });
 // A grid whose columns cannot hold a word at this width is turned, so the question with the fewer answers runs across (the root fix for the pathway grid at
 // 280 px, root-cause audit 5 Dec 2026: "Permanent," overran its column; the type never shrinks and a word never breaks inside, the layout reflows instead).
-function drawGrid(spec0, W, compact, p0, H) {
+function drawGrid(/** @type {GridSpec} */ spec0, /** @type {number} */ W, /** @type {boolean} */ compact, /** @type {GridPatient} */ p0, /** @type {Helpers} */ H) {
   const turned = !gridFits(spec0, W, compact, H) && gridFits(turnGrid(spec0), W, compact, H);
   const spec = turned ? turnGrid(spec0) : spec0, p = turned ? { ...p0, r: p0.c, c: p0.r } : p0;
   /** @type {Op[]} */
@@ -234,20 +247,23 @@ function drawGrid(spec0, W, compact, p0, H) {
   const xs = [...spec.colsH, null].map((_, i) => hdrW + g / 2 + i * cw);   // the lines between the columns (a shape is pulled in by half a gap from each, so the last ends at W)
   const groups = gridGroups(spec);
   // a grid's words break at spaces only ("long-term" stays whole), each line its own paragraph, centred
-  const wrap = (t, face, width) => {
-    const out = [];
+  const wrap = (/** @type {string} */ t, /** @type {string} */ face, /** @type {number} */ width) => {
+    const out = /** @type {string[]} */ ([]);
     for (const w of t.replace(/(\d) (h|hours?|days?|weeks?|months?|mmHg|mm|kPa|%)(?![\w])/g, '$1\u00a0$2').split(' ')) { const last = out[out.length - 1], tryLn = last ? `${last} ${w}` : w; if (last && wOf(H, face, tryLn) > width * 0.97) out.push(w); else if (last) out[out.length - 1] = tryLn; else out.push(w); }
     return out.map((ln) => [{ text: ln, face }]);
   };
-  const block = (parts, width, gapAfter = 2) => {   // [[text, face]] → one flow, the lines of a part together, a small gap between parts
-    const paras = [], ends = new Set();
+  const block = (/** @type {[string | undefined, string][]} */ parts,
+    /** @type {number} */ width, gapAfter = 2) => {   // [[text, face]] → one flow, the lines of a part together, a small gap between parts
+    const paras = /** @type {ParaRun[][]} */ ([]), ends = new Set();
     for (const [t, face] of parts) { if (!t) continue; paras.push(...wrap(t, face, width)); ends.add(paras.length - 1); }
-    return fl(H, paras, width, { align: 'center', gap: (pi) => (ends.has(pi) ? gapAfter : 0) });
+    return fl(H, paras, width, { align: 'center', gap: (/** @type {number} */ pi) => (ends.has(pi) ? gapAfter : 0) });
   };
-  const word = (ce, width) => block([[ce[0], cFace], [ce[1], compact ? 'csc' : 'cs']], width);
+  const word = (/** @type {string[]} */ ce, /** @type {number} */ width) => block([[ce[0], cFace], [ce[1], compact ? 'csc' : 'cs']], width);
   const pTone = H.TOKEN[spec.cells[`${p.r}|${p.c}`][2]];
   // (each word of the grid is centred in its frame, kept on the op as box [x0, x1, y0, y1] so a test can hold it inside: nothing spills)
-  const putIn = (items, ox, oy, on, tone, box) => { const n = ops.length; put(ops, items, ox, oy, on, tone); for (let i = n; i < ops.length; i++) ops[i].box = box; };
+  const putIn = (/** @type {Flowed['items']} */ items, /** @type {number} */ ox, /** @type {number} */ oy, /** @type {boolean} */ on, /** @type {string} */ tone, /** @type {number[]} */ box) => {
+    const n = ops.length; put(ops, items, ox, oy, on, tone); for (let i = n; i < ops.length; i++) /** @type {TextOp} */ (ops[i]).box = box;
+  };
   let y = 0;
   // the column headers, centred over their columns, standing on the shapes (as tall as the tallest); lit on the patient's answer
   const hd = spec.colsH.map((c) => block([[c[1], 'gh'], [c[2], 'gs']], cw - 2 * ins - 4)), hh = Math.max(...hd.map((f) => f.h));
@@ -296,7 +312,7 @@ function drawGrid(spec0, W, compact, p0, H) {
 /** A word wider than its column ("decompensation" in a Mac staircase column) is hyphenated at the last syllable break that fits, so it
  *  wraps instead of running past the column and being cut at the card's edge. Words that fit are left as they are. */
 const VOW = /[aeiouy]/i;
-function hyphenate(H, face, textIn, width) {
+function hyphenate(/** @type {Helpers} */ H, /** @type {string} */ face, /** @type {string} */ textIn, /** @type {number} */ width) {
   const room = width * 0.97;
   return textIn.split(' ').map((w) => {
     if (wOf(H, face, w) <= room) return w;
@@ -308,12 +324,12 @@ function hyphenate(H, face, textIn, width) {
     return w;
   }).join(' ');
 }
-function drawLadder(spec, W, compact, p, H) {
+function drawLadder(/** @type {LadderSpec} */ spec, /** @type {number} */ W, /** @type {boolean} */ compact, /** @type {LadderPatient} */ p, /** @type {Helpers} */ H) {
   /** @type {Op[]} */
   const ops = [];
   const { ROLE, TOKEN } = H, n = spec.steps.length, s = p.s, rc = !!p.rc && s >= 2;
   // one step's words from (x, y) in a width: → height. The lit one says "Patient is here" above and what the stage means below.
-  const stepWords = (st, i, x, y0, width, reserveYou) => {
+  const stepWords = (/** @type {string[]} */ st, /** @type {number} */ i, /** @type {number} */ x, /** @type {number} */ y0, /** @type {number} */ width, /** @type {boolean} */ reserveYou) => {
     const on = i === s, tone = TOKEN[st[3]];
     let y = y0;
     if (on) ops.push(text('yo', x, y + baseOf(ROLE.yo), 'Patient is here', true, tone));
@@ -417,24 +433,28 @@ function drawLadder(spec, W, compact, p, H) {
 }
 
 /** One patient's card body at a width: { h, ops }, positions from the top of the body. */
-export function drawCard(spec, W, compact, p, H) {
-  return spec.kind === 'score' ? drawScore(spec, W, compact, p, H) : spec.kind === 'grid' ? drawGrid(spec, W, compact, p, H) : drawLadder(spec, W, compact, p, H);
+export function drawCard(/** @type {CardSpec | object} */ spec, /** @type {number} */ W, /** @type {boolean} */ compact, /** @type {Patient} */ p, /** @type {Helpers} */ H) {
+  return /** @type {CardSpec} */ (spec).kind === 'score' ? drawScore(/** @type {ScoreSpec} */ (spec), W, compact, /** @type {ScorePatient} */ (p), H)
+    : /** @type {CardSpec} */ (spec).kind === 'grid' ? drawGrid(/** @type {GridSpec} */ (spec), W, compact, /** @type {GridPatient} */ (p), H)
+    : drawLadder(/** @type {LadderSpec} */ (spec), W, compact, /** @type {LadderPatient} */ (p), H);
 }
 
 /**
  * The room a card of this kind needs at this width: the tallest body over every patient the algorithm can have (and the one given), so the
  * card never changes size with the case (own: this patient's alone, for a slide that fixes it). → { kind, W, compact, H } (H in px, whole).
  */
-export function layout(spec, W, compact, patient, H, own = false) {
+export function layout(/** @type {CardSpec | object} */ spec, /** @type {number} */ W, /** @type {boolean} */ compact,
+  /** @type {Patient | null | undefined} */ patient, /** @type {Helpers} */ H, own = false) {
   let max = 0;
   // (own: the slide's one patient alone. A guideline card's patient is the slide's own facts and never changes while it is up, so reserving the
   // tallest body of every other patient left dead space: the Stages card on an iPhone, 16 Nov 2026. Without it, every patient's, as before.)
   for (const q of own && patient ? [patient] : [...patientsOf(spec), ...(patient ? [patient] : [])]) max = Math.max(max, drawCard(spec, W, compact, q, H).h);
-  return { kind: spec.kind, W, compact, H: Math.ceil(max) };
+  return { kind: /** @type {CardSpec} */ (spec).kind, W, compact, H: Math.ceil(max) };
 }
 
 /** The body's pieces for svg-gl for this patient, y from oy: → the array of models. */
-export function model(spec, L, patient, H, oy = 0) {
+export function model(/** @type {CardSpec | object} */ spec, /** @type {{ W: number, compact: boolean }} */ L, /** @type {Patient} */ patient,
+  /** @type {Helpers & { svg: (tag: string, attrs: Record<string, string | number>, text?: string) => unknown }} */ H, oy = 0) {
   const { ROLE, svg } = H, { ops } = drawCard(spec, L.W, L.compact, patient, H);
   return ops.map((o) => {
     const cls = o.on ? 'lit' : '';

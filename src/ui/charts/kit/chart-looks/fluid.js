@@ -1,9 +1,12 @@
+// @ts-check
+
 // The fluid balance's looks (docs/chart-looks-in-code-plan.md WP10): tool-fluid.js, host 'fluid'. Written by hand from app.css's .gf-* and
 // .gs-* rules (7448-7507, the model's rules now deleted), in cascade order. Three pictures use them: the flow picture (gf), the day card's lymph
 // gauge (gs, 13 Nov 2026: Mohammad's pick "C, Two tiles") and the sinusoid-wall tug (gs). The card's own rows, tiles and slots are page elements and keep their rules.
 // The colours are the card's scoped variables written out (they were set on `.gf`, app.css 7445 and 7466-7471). The page keeps the ones the
 // slots read (--gs-lymph, --gs-slot): change one here, change it there.
 import { tok, mix, px, em, ease } from './dsl.js';
+/** @import { Val, Props } from './types.d.ts' */
 
 // ── the card's colours (7445, 7467-7469) ──
 const CARRIED = mix('srgb', tok('text'), 42, tok('surface'));        // --gf-carried, and --gs-pull
@@ -12,8 +15,8 @@ const LYMPH = tok('sv-gl-lymph-hi'), LYMPH_DARK = mix('srgb', tok('sv-gl-lymph-h
 const lymph = { fill: LYMPH }, lymphDark = { fill: LYMPH_DARK };
 const DASH = [3, 2.5];
 
-const node = (fill, extra = {}) => ({ base: { fill, ...extra } });
-const band = (fill) => ({ base: { fill, opacity: 0.55, ease: { opacity: ease('small') } } });   // 7450, with 7452-7454 for the fill
+const node = (/** @type {Val} */ fill, /** @type {Props} */ extra = {}) => ({ base: { fill, ...extra } });
+const band = (/** @type {Val} */ fill) => ({ base: { fill, opacity: 0.55, ease: { opacity: ease('small') } } });   // 7450, with 7452-7454 for the fill
 
 export const FLUID = {
   // ── the flow picture ──

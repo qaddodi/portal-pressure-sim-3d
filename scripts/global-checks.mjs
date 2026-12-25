@@ -12,7 +12,7 @@ export const GLOBAL_SLOW_SECONDS = 20;
  * Splits the tree-wide tests into those the pre-push runs every time and those it leaves to the full run by hand.
  * @param wide  names like `tests/x.test.ts` from `treeWideTests`
  * @param slow  the parsed tests/global-slow.json: { 'tests/x.test.ts': { seconds, why } }
- * @returns { run, left, stale }: `stale` names entries of the slow list that are not tree-wide tests any more (delete them)
+ * @returns an object of run, left and stale: `stale` names entries of the slow list that are not tree-wide tests any more (delete them)
  */
 export function splitGlobal(wide, slow) {
   const listed = new Set(Object.keys(slow ?? {}).filter((k) => !k.startsWith('_')));

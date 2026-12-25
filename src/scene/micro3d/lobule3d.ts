@@ -1642,7 +1642,7 @@ export class Lobule3D {
       mesh.position.z = LZ.marks + 0.0003; mesh.name = 'lobule3d/strand-lines'; mesh.renderOrder = ORDER.lobuleLines;
       this.lineMat = mat; this.lines = mesh; this.syncLines();
       this.askFrame('strand-lines'); this.onLines?.(mesh);
-    });
+    }).catch(() => { this.linesAsked = false; });   // (offline: the plate stands without its thin lines, and the next plate asks again)
   }
   /** The thin lines' least width, once a frame: MIN_HALF_PX device px each side, in the plate's local units at the camera's distance (one projected step along the plate's x). */
   stepLines(camera: Camera, camW: number): void {
@@ -1678,7 +1678,7 @@ export class Lobule3D {
           const top = { uStrD: mu.uStrD!, uDet: mu.uDet!, uDetHalf: mu.uDetHalf!, mapD: mu.mapD!, uDetT: mu.uDetT! };
           this.detail = new m.StrandDetail({ ...top, ...under }, this.blankColl, () => this.askFrame('strand-detail'));
           this.askFrame('strand-detail');
-        });
+        }, () => undefined);   // (offline: no sharper window, the plate's own picture stands)
       }
       return false;
     }

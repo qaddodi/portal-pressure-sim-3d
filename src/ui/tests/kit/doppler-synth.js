@@ -1,3 +1,5 @@
+// @ts-check
+
 // The Doppler spectrum's lines worked out on the GPU, the one place the spectrum is made (there is no CPU copy of this formula). The CPU
 // gives each new spectral line only its few numbers (its top, its low edge, its soft ends, its gain, its variance: doppler.js lineParams,
 // a handful of operations a column), and this shader writes the line's pixels into the ring texture (the band's power, the wall filter,
@@ -19,7 +21,7 @@ export const SPK_J = 6;
 // as the main portal vein is), and the soft ends' widths above P and below L. It takes no vessel kind: an artery, a TIPS and a vein at the same
 // mean and peak-to-mean factor get the same band. Written into `out` (doppler.js lineParams keeps one), nothing made.
 export const BAND_LOW = 0.05;
-export function lineBand(av, k, jit, out) {
+export function lineBand(/** @type {number} */ av, /** @type {number} */ k, /** @type {number} */ jit, /** @type {Record<string, number>} */ out) {
   const P = av * k * (1 + 0.035 * jit);
   out.P = P; out.L = av * BAND_LOW; out.sigHi = 0.02 * P + 0.4; out.sigLo = 0.08 * P + 1.2;
   return out;

@@ -21,6 +21,14 @@ import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { diffPixels } from '../src/debug/look-diff.ts';
 import { decodePng, encodePng } from './png-lite.mjs';
 
+/** @typedef {import('./snapshot-types').SnapshotOpts} Opts */
+/** @typedef {import('./snapshot-types').Opened} Opened */
+
+/** @typedef {import('./snapshot-types').Shot} Shot */
+/** @typedef {import('./snapshot-types').Repeat} Repeat */
+
+/** @typedef {{ kind?: string, deck: string }} Aimed  a target as the run reads which talk it opens */
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const GPU_ARGS = ['--use-gl=angle', '--use-angle=swiftshader-webgl', '--enable-unsafe-swiftshader'];   // (no GPU-disabling flags: the figure is drawn, in software)
 const t = () => performance.now();
@@ -40,7 +48,9 @@ export async function guarded(page, ms, label, fn, last) {
 
 /** A call into the page that never throws across the bridge: a refused request comes back as a named failure ({ ok: false, code, phase, message }). */
 export const call = (page, fn, arg) => page.evaluate(async ({ src, arg }) => {
-  try { return { ok: true, v: await (0, eval)(src)(arg) }; } catch (e) { return { ok: false, code: e?.code ?? 'page-error', phase: e?.phase ?? '', message: String(e?.message ?? e) }; }
+  try { return { ok: true, v: await (0, eval)(src)(arg) }; } catch (/** @type {any} */ e) {
+    return { ok: false, code: e?.code ?? 'page-error', phase: e?.phase ?? '', message: String(e?.message ?? e) };
+  }
 }, { src: fn.toString(), arg });
 
 export async function launch(o) {
@@ -52,9 +62,10 @@ export async function launch(o) {
   return { browser, sandbox };
 }
 
-/** One page on one screen size: a fresh non-persistent context with service workers blocked, the snapshot address, the app up. Returns its timings and what the page says about itself. */
+/** One page on one screen size: a fresh non-persistent context with service workers blocked, the snapshot address, the app up. Returns its timings and what the page says about itself.
+ *  @returns {Promise<Opened>} */
 export async function openPage(browser, base, dev, first, o) {
-  const t0 = t(), errors = [], marks = {};
+  const t0 = t(), errors = /** @type {Opened['errors']} */ ([]), marks = /** @type {Opened['marks']} */ ({});
   const ctx = await browser.newContext({
     viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dpr, serviceWorkers: 'block', hasTouch: dev.touch, isMobile: dev.touch,
     ...(dev.touch ? { userAgent: dev.phone ? PHONE_UA : PAD_UA } : {}),
@@ -85,7 +96,7 @@ export async function openPage(browser, base, dev, first, o) {
   if (!env.facts.canvasW || !env.facts.canvasH) throw new Error('the figure has no drawing buffer: a layout-only page is refused');
   if (env.facts.lite) throw new Error('the page is on the lite figure; a snapshot is the full figure');
   phase = 'run';
-  return { ctx, page, errors, marks, env, setPhase: (p) => { phase = p; }, bootMs: t() - t0 };
+  return { ctx, page, errors, marks, env, setPhase: (/** @type {string} */ p) => { phase = p; }, bootMs: t() - t0 };
 }
 
 /** Plain browser screenshot of the composited viewport, or the same through CDP (fromSurface, optimizeForSpeed). */
@@ -159,6 +170,7 @@ async function stopTrace({ cdp, events }, path, id) {
 }
 export async function takeShot(P, target, o, dir, method) {
   const id = target?.id ?? 'invalid';
+  /** @type {Shot} */
   const rec = { id, target, ok: false, reason: '', timings: {}, ticket: null, bytes: 0, sha: '', draws: {} };
   const s0 = (await call(P.page, () => window.__snapshot.stats())).v;
   const errors0 = P.errors.length;
@@ -167,14 +179,14 @@ export async function takeShot(P, target, o, dir, method) {
   const cap = target?.kind === 'micro' ? Math.max(o.shotCapMs, o.microCapMs) : o.shotCapMs;
   const ticker = target?.kind === 'micro' ? setInterval(() => { P.page.evaluate(() => window.__snapshot.trace().at(-1)).then((l) => say(`${id}: ${l ?? 'waiting'}`)).catch(() => undefined); }, 30000) : null;
   // (a page that does not answer is closed by the watchdog and the shot is a named failure, never a hang)
-  let lastTrace = null;
+  let lastTrace = /** @type {{ trace: string[], stats: import('../src/debug/snapshot/types.ts').Stats } | null} */ (null);
   const readLast = async () => { lastTrace = await P.page.evaluate(() => ({ trace: window.__snapshot.trace(), stats: window.__snapshot.stats() })); };
   // (--profile: the main thread's CPU profile over the prepare, with the functions and files that took the most of it printed; the .cpuprofile opens in Chrome's DevTools)
   const prof = o.profile ? await startProfile(P.page) : null;
   // (--trace: Chrome's own timeline over the prepare, the main thread's long tasks by what Chrome named them: a held thread with no script in it, 12 Dec, a second after the draw)
   const tracing = o.trace ? await startTrace(P.page) : null;
   const prep = await guarded(P.page, cap, `prepare ${id}`, () => call(P.page, (x) => window.__snapshot.prepare(x), target), readLast)
-    .catch((e) => ({ ok: false, code: 'runner-timeout', phase: 'runner', message: String(e.message ?? e) })).finally(() => clearInterval(ticker));
+    .catch((e) => ({ ok: false, code: 'runner-timeout', phase: 'runner', message: String(e.message ?? e) })).finally(() => clearInterval(/** @type {NodeJS.Timeout} */ (ticker)));
   rec.timings.prepareMs = ms1(t() - tp);
   if (prof) await stopProfile(prof, join(dir, `${id}.cpuprofile`), id);
   if (tracing) await stopTrace(tracing, join(dir, `${id}.trace.json`), id);
@@ -186,10 +198,10 @@ export async function takeShot(P, target, o, dir, method) {
   let ticket = rec.ticket = prep.v;
   // (--press <label>: the slide's compare button of that name is clicked, as a finger does, and the page is waited for until it settles; the picture is of the pressed state)
   if (o.press) {
-    const pressed = await call(P.page, (x) => window.__snapshot.again(x.ticket, async () => {
+    const pressed = await call(P.page, (x) => /** @type {Required<typeof window.__snapshot>} */ (window.__snapshot).again(x.ticket, async () => {
       const el = [...document.querySelectorAll('.pz-ab:not(.pz-strain) > .pz-abb')].find((b) => (b.textContent || '').trim() === x.label);
       if (!el) throw new Error(`no button called ${x.label}`);
-      el.click();
+      /** @type {HTMLElement} */ (el).click();
       await new Promise((r) => setTimeout(r, 4000));
     }), { ticket, label: o.press });
     if (!pressed.ok) { rec.reason = `press ${o.press}: ${pressed.message}`; rec.code = 'press'; return rec; }
@@ -223,6 +235,7 @@ const decode = (path) => decodePng(readFileSync(path));
 
 /** A, B, A: the pictures and the page's own keys for a repeat must agree. Records the pixel count that differs at no tolerance and at the board's. */
 function repeatCheck(dir, a, b) {
+  /** @type {Repeat} */
   const out = { of: a.id, repeat: b.id, reasons: sameStateReasons(a, b), changed0: null, changed12: null };
   if (a.ok && b.ok) {
     const pa = decode(`${dir}/${a.id}.png`), pb = decode(`${dir}/${b.id}.png`);
@@ -234,7 +247,8 @@ function repeatCheck(dir, a, b) {
       // (the two pictures and where they differ, on the contact sheet: red is more than 12 levels, the board's own tolerance, never relaxed)
       out.pathA = `${dir}/${a.id}.png`; out.pathB = `${dir}/${b.id}.png`; out.diffPath = `${dir}/repeat-${b.id}.png`;
       writeFileSync(out.diffPath, encodePng(pa.w, pa.h, d.image));
-      if (out.changed12 > 0) out.reasons.push(`${out.changed12} pixels differ by more than 12 levels (${((out.changed12 / out.total) * 100).toFixed(2)}%)`);
+      if (/** @type {number} */ (out.changed12) > 0) out.reasons.push(`${out.changed12} pixels differ by more than 12 levels (${((/** @type {number} */ (out.changed12) / out.total) * 100).toFixed(
+        2)}%)`);
     }
   } else out.reasons.push('one of the two was not taken');
   out.ok = out.reasons.length === 0;
@@ -242,12 +256,12 @@ function repeatCheck(dir, a, b) {
 }
 
 async function runSet(P, entries, o, dir, method, suffix = '') {
-  const recs = [];
+  const recs = /** @type {Shot[]} */ ([]);
   for (const e of entries) {
     P.setPhase(e.target.id);
     const target = suffix ? { ...e.target, id: `${e.target.id}${suffix}` } : e.target;
     recs.push(await takeShot(P, target, o, dir, method));
-    const r = recs.at(-1);
+    const r = /** @type {Shot} */ (recs.at(-1));
     // a target asked to end in a named refusal (a moving slide) has given the answer it should: it is reported as unsupported, with no picture
     if (!r.ok && (r.code === 'unsupported-moving' || r.code === 'perpetual-motion')) { r.unsupported = true; r.expected = e.expect === r.code; }
     say(`${r.id}: ${r.ok ? 'ok' : r.unsupported ? `${r.expected ? 'unsupported, as expected' : 'UNSUPPORTED, not expected'} (${r.code})` : `FAILED (${r.reason})`} prepare ${r.timings.prepareMs} ms, ${r.sceneDraws} figure draw(s)${r.timings.screenshotMs !== undefined ? `, screenshot ${r.timings.screenshotMs} ms` : ''}${r.draws.duringScreenshot ? `, ${r.draws.duringScreenshot} draw(s) during the screenshot` : ''}`);
@@ -257,16 +271,17 @@ async function runSet(P, entries, o, dir, method, suffix = '') {
 
 /** The three probes of the baseline, on an already paused page: the same state twice, only a DOM overlay changed, then the camera changed. Reads the real draw counter around each screenshot. */
 async function probes(P, o, method) {
-  const out = [], draws = async () => (await call(P.page, () => window.__snapshot.stats())).v.draws;
-  const shot = async (name) => { const d0 = await draws(), ts = t(); const png = await grab(P, method); const ms = ms1(t() - ts); out.push({ name, screenshotMs: ms, draws: (await draws()) - d0, bytes: png.length }); };
+  const out = /** @type {import('./snapshot-types').Probe[]} */ ([]), draws = async () => (await call(P.page, () => window.__snapshot.stats())).v.draws;
+  const shot = async (/** @type {string} */ name) => { const d0 = await draws(), ts = t(); const png = await grab(P, method); const ms = ms1(t() - ts);
+    out.push({ name, screenshotMs: ms, draws: (await draws()) - d0, bytes: png.length }); };
   P.setPhase('probe');
   const base = { id: 'probe-a', preset: 'healthy', view: 'anatomic', look: 'light', orbitDeg: 0, panel: 'none', chevrons: false };
   const a = await call(P.page, (x) => window.__snapshot.prepare(x), base);
   if (!a.ok) return [{ name: 'probe setup', error: a.message }];
   await shot('same state, first'); await shot('same state, second');
-  await P.page.evaluate(() => { const e = document.querySelector('.stage-credit'); if (e) e.style.visibility = 'hidden'; });
+  await P.page.evaluate(() => { const e = /** @type {HTMLElement | null} */ (document.querySelector('.stage-credit')); if (e) e.style.visibility = 'hidden'; });
   await shot('DOM overlay changed (no camera move)');
-  await P.page.evaluate(() => { const e = document.querySelector('.stage-credit'); if (e) e.style.visibility = ''; });
+  await P.page.evaluate(() => { const e = /** @type {HTMLElement | null} */ (document.querySelector('.stage-credit')); if (e) e.style.visibility = ''; });
   await call(P.page, (x) => window.__snapshot.release(x), a.v);
   const b = await call(P.page, (x) => window.__snapshot.prepare(x), { ...base, id: 'probe-turn', orbitDeg: 15 });
   if (b.ok) { await shot('camera changed (figure turned 15 degrees)'); await call(P.page, (x) => window.__snapshot.release(x), b.v); }
@@ -279,11 +294,12 @@ async function compareMethods(P, o, n = 5) {
   P.setPhase('methods');
   const a = await call(P.page, (x) => window.__snapshot.prepare(x), { id: 'method-a', preset: 'healthy', view: 'anatomic', look: 'light', orbitDeg: 0, panel: 'none', chevrons: false });
   if (!a.ok) return { error: a.message };
-  const res = { playwright: [], cdp: [] }; let equal = true, last = {};
+  const res = { playwright: /** @type {number[]} */ ([]), cdp: /** @type {number[]} */ ([]) };
+  let equal = true, last = /** @type {{ playwright?: ReturnType<typeof decodePng>, cdp?: ReturnType<typeof decodePng> }} */ ({});
   for (let i = 0; i < n; i++) for (const m of (i % 2 ? ['cdp', 'playwright'] : ['playwright', 'cdp'])) {
     const ts = t(); const png = await grab(P, m); const dec = decodePng(png); res[m].push(ms1(t() - ts)); last[m] = dec;
   }
-  const A = last.playwright, B = last.cdp;
+  const A = /** @type {ReturnType<typeof decodePng>} */ (last.playwright), B = /** @type {ReturnType<typeof decodePng>} */ (last.cdp);
   const sameSize = A.w === B.w && A.h === B.h;
   const changed = sameSize ? diffPixels(A.data, B.data, A.w, A.h, 0).changed : -1;
   equal = sameSize && changed === 0;
@@ -304,10 +320,11 @@ async function talkSet(o) {
   if (!d) throw new Error(`no talk ${o.talk}`);
   const slides = stopsOf(d).flatMap((st) => (st.kind === 'slide' ? [st.slide.id] : [])), from = (o.from ?? 1) - 1, n = o.count ?? 25;
   const pick = slides.slice(from, from + n);
-  const entries = [];
+  const entries = /** @type {import('./snapshot-manifest.ts').Entry[]} */ ([]);
   for (let p = 1; p <= (o.passes ?? 1); p++) {
     for (const [i, s] of pick.entries()) {
-      entries.push({ target: { kind: 'slide', id: `${o.talk}-${from + i + 1}-${s}${p > 1 ? `-pass${p}` : ''}`, deck: o.talk, slide: s, beat: 'rest', hides: [], look: 'light', chevrons: false } });
+      entries.push({ target: { kind: /** @type {'slide'} */ ('slide'), id: `${o.talk}-${from + i + 1}-${s}${p > 1 ? `-pass${p}` : ''}`, deck: o.talk, slide: s, beat: /** @type {'rest'} */ ('rest'),
+        hides: [], look: 'light', chevrons: false } });
     }
   }
   return { id: `talk-${o.talk}`, title: `${o.talk}: slides ${from + 1} to ${from + pick.length}, ${o.passes ?? 1} pass(es)`, entries };
@@ -317,7 +334,8 @@ async function main() {
   const o = parseArgs(process.argv.slice(2));
   // (--talk <deck> [--from k] [--count n] [--passes p]: that talk's slides k..k+n-1 in order, each at rest, the whole run p times on the one page: the warm throughput of a talk,
   //  the first pass's first slide being the cold one)
-  const set0 = o.talk ? await talkSet(o) : setOf(o.set), dev = deviceOf(o.device);
+  const set0 = /** @type {import('./snapshot-manifest.ts').SnapSet} */ (o.talk ? await talkSet(o) : setOf(o.set)),
+    dev = /** @type {import('./snapshot-types').Device} */ (deviceOf(o.device));
   if (o.talk) o.set = `talk-${o.talk}`;
   // (--only <id>: one target of the set, taken once, no second try on a fresh page)
   const set = o.only ? { ...set0, entries: set0.entries.filter((e) => e.target.id === o.only).map((e) => ({ ...e, sameAs: undefined })) } : set0;
@@ -325,8 +343,8 @@ async function main() {
   // (a high pixel ratio pass: the same screen at 2x or 3x, which the figure draws at in full: a drawing buffer of that many pixels each way)
   if (o.dpr) { dev.dpr = o.dpr; dev.id = `${dev.id}-dpr${o.dpr}`; }
   // (a bad manifest stops here, before any browser: the talks the slide targets name are loaded here, in Node, so a wrong talk, slide or beat is refused by name)
-  const decks = {};
-  for (const id of new Set(set.entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))) {
+  const decks = /** @type {Record<string, { id: string, beats: any }[]>} */ ({});
+  for (const id of new Set(set.entries.map((e) => /** @type {Aimed} */ (e.target)).filter((x) => x.kind === 'slide').map((x) => x.deck))) {
     const d = await loadBuiltin(id);
     if (d) decks[id] = stopsOf(d).flatMap((st) => (st.kind === 'slide' ? [{ id: st.slide.id, beats: st.beats }] : []));
   }
@@ -341,7 +359,7 @@ async function main() {
   const T0 = t();
   if (!base) {
     // (the baked files the page reads; the talks' chart files only for the talks this set opens, never all forty)
-    const decksNeeded = [...new Set(entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))].join(',');
+    const decksNeeded = [...new Set(entries.map((e) => /** @type {Aimed} */ (e.target)).filter((x) => x.kind === 'slide').map((x) => x.deck))].join(',');
     spawnSync(process.execPath, [resolve(ROOT, 'scripts/ensure-baked.mjs')], { stdio: 'inherit', env: { ...process.env, PPS_BAKE_DECKS: decksNeeded } });
     const { createServer } = await import(pathToFileURL(resolve(ROOT, 'node_modules/vite/dist/node/index.js')).href);
     server = await createServer({ root: ROOT, logLevel: 'error', server: { port: 0, host: '127.0.0.1' } });
@@ -361,15 +379,19 @@ async function main() {
     // (every face the page declares is read in before the first picture, whatever the set: a face first used by a figure's own names loaded while that picture was photographed)
     await P.page.evaluate(() => window.__snapshot.faces?.());
     // (page start: the set's talks read in once, so a slide's time is the slide's, not its talk's first fetch: the 12 Dec run spent 2.9 s of circ-ladder there)
-    const decksOpened = [...new Set(entries.map((e) => e.target).filter((x) => x.kind === 'slide').map((x) => x.deck))];
+    const decksOpened = [...new Set(entries.map((e) => /** @type {Aimed} */ (e.target)).filter((x) => x.kind === 'slide').map((x) => x.deck))];
     if (decksOpened.length) {
       const tw = t();
-      const open = entries.find((e) => e.target.kind === 'slide')?.target.deck;
+      const open = /** @type {Aimed | undefined} */ (entries.find((e) => /** @type {Aimed} */ (e.target).kind === 'slide')?.target)?.deck;
       const made = await P.page.evaluate(([d, o]) => window.__snapshot.warm?.(d, o), [decksOpened, open]);
       say(`talks read in as part of page start: ${decksOpened.join(', ')}; ${open} opened${made ? `; ${made}` : ''}; ${Math.round(t() - tw)} ms`);
     }
-    say(`page up in ${Math.round(P.bootMs)} ms (load ${Math.round(P.marks.loadMs)}, api ${Math.round(P.marks.apiMs)}, ready ${Math.round(P.marks.readyMs)}) · ${P.env.renderer} · drawing buffer ${P.env.facts.canvasW} x ${P.env.facts.canvasH} (css ${P.env.facts.cssW} x ${P.env.facts.cssH}, dpr ${P.env.facts.dpr})`);
-    const run = { id: runId, set: o.set, device: o.device, viewport: { w: dev.w, h: dev.h, dpr: dev.dpr }, commit, browser: browser.version(), sandbox, renderer: P.env.renderer, facts: P.env.facts, base, serverMs: ms1(serverMs), bootMs: ms1(P.bootMs), marks: P.marks, startedAt: new Date().toISOString() };
+    say(`page up in ${Math.round(P.bootMs)} ms (load ${Math.round(/** @type {number} */ (P.marks.loadMs))}, api ${Math.round(/** @type {number} */ (P.marks.apiMs))}, ready ${Math.round(
+      /** @type {number} */ (P.marks.readyMs))}) · ${P.env.renderer} · drawing buffer ${P.env.facts.canvasW} x ${
+      P.env.facts.canvasH} (css ${P.env.facts.cssW} x ${P.env.facts.cssH}, dpr ${P.env.facts.dpr})`);
+    /** @type {import('./snapshot-types').Run} */
+    const run = { id: runId, set: o.set, device: o.device, viewport: { w: dev.w, h: dev.h, dpr: dev.dpr }, commit, browser: browser.version(), sandbox, renderer: P.env.renderer,
+      facts: P.env.facts, base, serverMs: ms1(serverMs), bootMs: ms1(P.bootMs), marks: P.marks, startedAt: new Date().toISOString() };
     const method = 'playwright';
     // the set, once; a target that failed is taken once more on a fresh page, and both attempts stay in the report (the first is quarantined, never replaced)
     let recs = await runSet(P, entries, o, dir, method);
@@ -388,13 +410,14 @@ async function main() {
     if (o.talk) {
       for (let p = 1; p <= (o.passes ?? 1); p++) {
         const mine = recs.filter((r) => (p === 1 ? !/-pass\d+$/.test(r.id) : r.id.endsWith(`-pass${p}`)));
-        const ms = mine.filter((r) => r.ok).map((r) => r.timings.prepareMs).sort((a, b) => a - b), q = (k) => ms[Math.min(ms.length - 1, Math.floor(k * ms.length))];
+        const ms = mine.filter((r) => r.ok).map((r) => /** @type {number} */ (r.timings.prepareMs)).sort((a, b) => a - b),
+          q = (/** @type {number} */ k) => ms[Math.min(ms.length - 1, Math.floor(k * ms.length))];
         say(`pass ${p}: ${ms.length} of ${mine.length} taken; prepare median ${q(0.5)} ms, p90 ${q(0.9)} ms, fastest ${ms[0]} ms, slowest ${ms.at(-1)} ms`
           + `${mine.some((r) => !r.ok) ? `; not taken: ${mine.filter((r) => !r.ok).map((r) => `${r.id} (${r.code ?? r.reason})`).join(', ')}` : ''}`);
       }
     }
-    const repeats = [];
-    for (const e of entries) if (e.sameAs) repeats.push(repeatCheck(dir, recs.find((r) => r.id === e.sameAs), recs.find((r) => r.id === e.target.id)));
+    const repeats = /** @type {Repeat[]} */ ([]);
+    for (const e of entries) if (e.sameAs) repeats.push(repeatCheck(dir, /** @type {Shot} */ (recs.find((r) => r.id === e.sameAs)), /** @type {Shot} */ (recs.find((r) => r.id === e.target.id))));
     for (const rp of repeats) say(`${rp.repeat} against ${rp.of}: ${rp.ok ? `same state, ${rp.changed0} pixels differ (${rp.changed12} by more than 12 levels)` : `DISAGREES (${rp.reasons.join('; ')})`}`);
     const rows = recs.map((r) => ({ id: r.id, state: r.ok ? 'taken' : r.unsupported && r.expected ? 'unsupported' : 'failed', reason: r.unsupported ? `unsupported: ${r.reason}` : r.reason,
       note: r.ok ? `prepare ${r.timings.prepareMs} ms (${r.sceneDraws} figure draw(s)), screenshot ${r.timings.screenshotMs} ms, ${r.bytes} bytes` : 'not taken',
@@ -408,13 +431,13 @@ async function main() {
     run.pageErrors = P.errors;
     run.totalMs = ms1(t() - T0);
     if (o.benchmark) {
-      const bench = { shots: o.shots, boots: [] };
+      const bench = /** @type {Required<import('./snapshot-types').Bench>} */ ({ shots: o.shots, boots: [] });
       bench.probes = o.probes ? await probes(P, o, method) : [];
       bench.methods = await compareMethods(P, o);
       for (const x of bench.probes) say(`probe ${x.name}: screenshot ${x.screenshotMs} ms, ${x.draws} draw(s)`);
       say(`screenshot methods: playwright ${bench.methods.playwright?.median} ms median, cdp ${bench.methods.cdp?.median} ms; decoded pixels ${bench.methods.identical ? 'identical' : `differ (${bench.methods.pixelsDiffer})`}`);
       // warm: the set again and again on the same page; each shot has its own output id, nothing is written but the first set's pictures
-      const warm = [], start = await call(P.page, () => window.__snapshot.stats());
+      const warm = /** @type {Shot[]} */ ([]), start = await call(P.page, () => window.__snapshot.stats());
       let rep = 0;
       while (warm.length < o.shots) {
         rep++;
@@ -426,7 +449,8 @@ async function main() {
         prepare: summary(warm.filter((r) => r.id.startsWith(`${id}-w`) && r.ok).map((r) => r.timings.prepareMs)), screenshot: summary(warm.filter((r) => r.id.startsWith(`${id}-w`) && r.ok).map((r) => r.timings.screenshotMs)), failures: warm.filter((r) => r.id.startsWith(`${id}-w`) && !r.ok).length,
       }]));
       bench.warmAll = { prepare: summary(warm.filter((r) => r.ok).map((r) => r.timings.prepareMs)), screenshot: summary(warm.filter((r) => r.ok).map((r) => r.timings.screenshotMs)), failures: warm.filter((r) => !r.ok).length, shots: warm.length };
-      bench.phases = Object.fromEntries(['reset', 'model', 'ui', 'settle', 'commit'].map((p) => [p, summary(warm.filter((r) => r.ok && r.phases).map((r) => r.phases[p]))]));
+      bench.phases = Object.fromEntries(['reset', 'model', 'ui', 'settle', 'commit'].map((p) => [p, summary(warm.filter((r) => r.ok &&
+        r.phases).map((r) => /** @type {Record<string, number>} */ (r.phases)[p]))]));
       bench.drawsDuringScreenshot = summary(warm.filter((r) => r.ok).map((r) => r.draws.duringScreenshot));
       bench.clockBefore = start.v.clock; bench.clockAfter = end.v.clock;
       bench.sceneDrawsWarm = end.v.draws - start.v.draws;
@@ -439,7 +463,7 @@ async function main() {
     say(`${countsLine(counts)}; total ${Math.round(run.totalMs)} ms (server ${Math.round(serverMs)}, page ${Math.round(run.bootMs)}); files in ${dir}`);
     code = counts.ok ? 0 : 1;
     await P.ctx.close().catch(() => undefined);
-  } catch (e) { console.error(`snapshot: ${e.stack ?? e}`); code = 2; }
+  } catch (e) { console.error(`snapshot: ${/** @type {Error} */ (e).stack ?? e}`); code = 2; }
   finally { await browser.close().catch(() => undefined); await server?.close().catch(() => undefined); }
   return code;
 }

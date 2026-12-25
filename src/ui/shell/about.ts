@@ -1011,40 +1011,31 @@ const PRIVACY_DATA: Page = {
  "title": "Privacy",
  "sub": null,
  "wide": false,
- "body": {
-  "t": "div",
-  "k": [
-   {
-    "t": "p",
-    "k": [
-     "The simulator runs entirely in your browser. It makes no requests to any other site: no analytics, no trackers, no advertising, no third-party fonts or scripts. There is no account and no server that stores anything about you."
-    ]
-   },
-   {
-    "t": "p",
-    "k": [
-     "What stays on this device, in your browser’s storage: your settings and choices (the theme, the figure’s options, the views you last used, where you were in a talk), a patient you entered in From readings, and presenter scripts you create. It leaves the device only when you share it (a link or a script file)."
-    ]
-   },
-   {
-    "t": "p",
-    "k": [
-     "Copy feedback report (in Settings) puts a report on your clipboard: your device, screen size, how fast the page is running, which blurs the browser is drawing, a short list of recent errors and page reloads, a few lines on what the app's own checks found on the screen, and a link to the view you were on. Nothing is sent by the app: you paste the report into a message yourself, wherever you choose."
-    ]
-   },
-   {
-    "t": "p",
-    "k": [
+ "body": { "t": "div", "k": [
+   { "t": "p", "k": [
+     "The simulator runs entirely in your browser. There are no analytics, no trackers, no advertising and no third-party fonts or scripts. " +
+     "There is no account, and the app keeps nothing about you on a server. The site is hosted on GitHub Pages, which logs visitors’ IP addresses for security."
+   ] },
+   { "t": "p", "k": [
+     "Other services are contacted only if you ask to run a talk from an iPhone or iPad. The computer and the phone then find each other through " +
+     "the PeerJS project’s free service (0.peerjs.com, behind Cloudflare) and a Google server (stun.l.google.com) that tells each device its network " +
+     "address. These services see the devices’ IP addresses. The talk itself passes directly between the two devices, encrypted."
+   ] },
+   { "t": "p", "k": [
+     "What stays on this device, in your browser’s storage: your settings and choices (the theme, the figure’s options, the views you last used, " +
+     "where you were in a talk), a patient you entered in From readings, and presenter scripts you create. It leaves the device only when you share it " +
+     "(a link or a script file)."
+   ] },
+   { "t": "p", "k": [
+     "Copy feedback report (in Settings) puts a report on your clipboard: your device, screen size, how fast the page is running, which blurs the " +
+     "browser is drawing, a short list of recent errors and page reloads, a few lines on what the app's own checks found on the screen, and a link to " +
+     "the view you were on. Nothing is sent by the app: you paste the report into a message yourself, wherever you choose."
+   ] },
+   { "t": "p", "k": [
      "For institutions: no personal data is processed by the publisher, which supports FERPA and GDPR compliance."
-    ]
-   },
-   {
-    "t": "stored-line"
-   },
-   {
-    "t": "clear-row"
-   }
-  ]
- }
+   ] },
+   { "t": "stored-line" },
+   { "t": "clear-row" }
+ ] }
 };
 export const PRIVACY: Page = expandFactsIn(PRIVACY_DATA);

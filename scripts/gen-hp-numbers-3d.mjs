@@ -22,7 +22,7 @@ const scalars = (fp) => Object.fromEntries(Object.entries(fp || {}).filter(([, v
 
 async function replay(d) {
   const seq = sequencer(1);
-  const core = createCore((m) => seq.message(m));
+  const core = createCore((/** @type {Parameters<typeof seq.message>[0]} */ m) => seq.message(m));
   core.handle({ type: 'run', running: false });
   await core.handle({ type: 'sequence', steps: chainOf(d.slides), reqId: 1 });
   core.dispose();

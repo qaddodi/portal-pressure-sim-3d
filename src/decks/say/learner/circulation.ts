@@ -25,7 +25,6 @@ export const CIRCULATION: Readonly<Record<string, LearnerFields>> = {
       + 'vein and the mesenteric veins, and the pressure rises in each of them.',
   },
   ladder: {
-    title: 'Normal pressures from the portal vein to the right atrium',
     notes: 'Blood flows from the portal vein to the right atrium because the pressure decreases along the path. In a healthy person this decrease is small. The portal '
       + 'pressure gradient (PPG), which is the whole pressure drop from the portal vein to the IVC, is {fact:ppg.le-5-mmhg}. '
       + '¶ The hepatic venous pressure gradient (HVPG) is the pressure drop across the sinusoids, and it is normally {fact:hvpg.range-1-to-5-mmhg}. It is measured '

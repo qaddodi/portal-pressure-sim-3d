@@ -38,8 +38,8 @@ async function newPage(browser, view, mine, say) {
 
 /** The asks of a talk (blocks.ts figureAsks), read in the page. */
 const asksIn = (page, id) => page.evaluate(async (id) => {
-  const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
-  const { figureAsks } = await import('/src/ui/deck/figures/blocks.ts');
+  const { loadDeck } = await /** @type {Promise<typeof import('../../src/ui/deck/deck-of.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/deck-of.ts')));
+  const { figureAsks } = await /** @type {Promise<typeof import('../../src/ui/deck/figures/blocks.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/figures/blocks.ts')));
   const d = await loadDeck(id);
   return d ? figureAsks(d).map((a) => ({ block: a.block, wide: !!a.wide })) : null;
 }, id);
@@ -84,16 +84,16 @@ async function walkAgain(browser, base, id, want, warm, mine, say, ratio) {
     await page.goto(base, { waitUntil: 'commit' });
     await page.waitForFunction(async () => {
       try {
-        const { useEngine } = await import('/src/engine/index.ts');
+        const { useEngine } = await /** @type {Promise<typeof import('../../src/engine/index.ts')>} */ (import(/** @type {string} */ ('/src/engine/index.ts')));
         const s = useEngine.getState();
         return s.status === 'ready' && s.frames > 0 && document.documentElement.dataset.boot !== 'wait';
       } catch { return false; }
     }, null, { timeout: 180000, polling: 1000 });
     return await page.evaluate(async ([id, want, warm, ratio]) => {
-      const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
-      const { figureAsks } = await import('/src/ui/deck/figures/blocks.ts');
-      const { walkInApp } = await import('/src/ui/deck/figures/in-app.ts');
-      const d = await loadDeck(id);
+      const { loadDeck } = await /** @type {Promise<typeof import('../../src/ui/deck/deck-of.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/deck-of.ts')));
+      const { figureAsks } = await /** @type {Promise<typeof import('../../src/ui/deck/figures/blocks.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/figures/blocks.ts')));
+      const { walkInApp } = await /** @type {Promise<typeof import('../../src/ui/deck/figures/in-app.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/figures/in-app.ts')));
+      const d = /** @type {import('../../src/decks/schema.ts').Deck} */ (await loadDeck(id));
       const all = figureAsks(d), asks = [...all.filter((a) => a.block === warm), ...all.filter((a) => want.includes(a.block))], out = {};
       await walkInApp(d, asks, { at: () => {}, took: (i, svg) => { if (svg && asks[i].block !== warm) out[asks[i].block] = svg; }, stopped: () => false }, ratio);
       return out;
@@ -105,7 +105,7 @@ async function walkAgain(browser, base, id, want, warm, mine, say, ratio) {
  * Draws talk `id`'s figures. `mine`: custom decks to put in the library first (script-library.ts Script objects). Returns { blocks, shots, misses, tries: [{try, asked, drawn}] }:
  * `misses` are the blocks still without a figure after every retry.
  */
-export async function captureTalk({ base, id, mine = [], tries = 3, say = console.log, capMs = 1800000 }) {
+export async function captureTalk({ base, id, mine = /** @type {unknown[]} */ ([]), tries = 3, say = console.log, capMs = 1800000 }) {
   const browser = await chromium.launch({ args: GL });
   try {
     const first = await notesPass(browser, base, id, mine, say, capMs);
@@ -118,7 +118,7 @@ export async function captureTalk({ base, id, mine = [], tries = 3, say = consol
       say(`retry ${t}: ${want.join(', ')}`);
       let got = {};
       const warm = first.blocks.find((b) => shots[b]) ?? null;
-      try { got = await walkAgain(browser, base, id, want, warm, mine, say, ratio); } catch (e) { say(`retry ${t} failed: ${String(e?.message ?? e).slice(0, 200)}`); }
+      try { got = await walkAgain(browser, base, id, want, warm, mine, say, ratio); } catch (e) { say(`retry ${t} failed: ${String(/** @type {Error} */ (e)?.message ?? e).slice(0, 200)}`); }
       Object.assign(shots, got);
       log.push({ try: t, asked: want.length, drawn: Object.keys(got).length });
     }

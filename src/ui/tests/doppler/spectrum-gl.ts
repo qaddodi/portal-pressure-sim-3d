@@ -9,7 +9,7 @@
 //
 // The shader text is copied (kit/doppler-gl.js, ../kit/doppler-synth.js); only the join is ours: the line shader's main() becomes a function of
 // (column, row) and the display pass's read of the ring becomes a call to it.
-import type { Under } from '../../charts/gl.ts';
+import { onContext, type Under } from '../../charts/gl.ts';
 import { SYNTH_FS } from '../kit/doppler-synth.js';
 import { DISPLAY_FS } from './kit/doppler-gl.js';
 import { MAP } from './kit/doppler-colours.js';
@@ -78,19 +78,21 @@ function build(gl: WebGL2RenderingContext, gen: number): Built {
   return { gl, gen, prog, U, vao, quad, tA: tex(), tB: tex(), cw: 0 };
 }
 
+const builtOn = onContext(build);
+
 /**
  * The picture under the chart's shapes: the trace of the frame `read()` gives (null: draws nothing). `onFail` is called once if the program cannot be made
  * (the model then draws the spectrum from shapes again). `now` is the wall clock in ms (the noise floor takes a new view of its texture about ten times a second).
  */
 export function spectrumUnder(read: () => SpectrumDraw | null, onFail: () => void, now: () => number = () => clock.now()): Under {
-  let st: Built | null = null, failed = false, noiseAt = -Infinity, nx = 0, ny = 0;
+  let failed = false, noiseAt = -Infinity, nx = 0, ny = 0;
   return (gl, pw, ph, gen) => {
     const d = read();
     if (!d || failed) return;
+    let b: Built;
     try {
-      if (!st || st.gl !== gl || st.gen !== gen) st = build(gl, gen);
-    } catch (e) { failed = true; st = null; console.warn('Doppler spectrum: the shader could not be built; the trace is drawn from shapes.', e); onFail(); return; }
-    const b = st;
+      b = builtOn(gl, gen);
+    } catch (e) { failed = true; console.warn('Doppler spectrum: the shader could not be built; the trace is drawn from shapes.', e); onFail(); return; }
     // (the capture holds decorative motion still: the noise floor keeps one view of its texture, so two takes of a slide have the same grain)
     if (captureStillOn()) { nx = 0; ny = 0; } else if (now() - noiseAt > 100) { noiseAt = now(); nx = (Math.random() * 8192) | 0; ny = (Math.random() * 8192) | 0; }
     const oy = ph - d.dy - d.RH;

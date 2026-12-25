@@ -1,6 +1,7 @@
 // The session kept across a reload (review F-25, REL-11): what a person had on the screen when the page went away, written to this tab's sessionStorage (gone when the tab closes, so a
 // new tab or a new visit starts fresh, as it always did) and read on the next load of the same tab. The patient and the model's own moment, History, the days the chart draws, the view,
 // and the place in a talk. Pure: the stores reach it through patients/session-wire.ts, so a test drives it in Node.
+import type { Params } from '../../shared/params-type.ts';
 import type { Entry, Start, Snap } from '../timeline/model.ts';
 import type { DayPoint } from '../tests/feed.ts';
 
@@ -15,7 +16,7 @@ export interface SavedFree {
   view: string;
   timeline: { entries: Entry[]; cursor: number; baseline: unknown; start?: Start; trimmed: boolean };
   /** the patient's own settings, which the learner's changes are counted from */
-  base: { id: string; params: unknown } | null;
+  base: { id: string; params: Params } | null;
   days: DayPoint[];
 }
 /** `talk.slide` is the stop it was on; `slideId` names that slide, and wins where the talk still has it (4 Dec review E-13). */
@@ -74,7 +75,7 @@ export function decodeSession(text: string | null): SavedSession | null {
     const tl = isObj(f.timeline) && Array.isArray(f.timeline.entries) ? f.timeline : null;
     const entries = (tl?.entries as Entry[] | undefined)?.filter((e) => isObj(e) && Number.isInteger(e.id) && typeof e.label === 'string' && Number.isFinite(e.t) && Number.isFinite(e.day)) ?? [];
     const cursor = tl && Number.isInteger(tl.cursor) && (tl.cursor as number) < entries.length ? (tl.cursor as number) : -1;
-    const base = isObj(f.base) && typeof f.base.id === 'string' && 'params' in f.base ? { id: f.base.id, params: f.base.params } : null;
+    const base = isObj(f.base) && typeof f.base.id === 'string' && 'params' in f.base ? { id: f.base.id, params: f.base.params as Params } : null;
     free = {
       presetId: typeof f.presetId === 'string' ? f.presetId : null, patientId: f.patientId, label: typeof f.label === 'string' ? f.label : '',
       snap: f.snap, view: typeof f.view === 'string' ? f.view : 'anatomic',

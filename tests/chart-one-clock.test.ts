@@ -79,7 +79,7 @@ test('one record per line: just after the visit the reading is the visit\'s last
 test('with no crosshair the title row reads the window\'s right edge, beside it, inside the card, and agrees with the line\'s end (owner, 3 Dec, S3: the plot runs to the edge, no column of end readings)', () => {
   for (const w of [320, 390, 760, 1340]) {
     const f = bigFrame(inp({ win: [0, V0.b] }), ctxOf('dark', w)), lane = f.geo.lanes[0]!;
-    const end = words(f).find((t) => /^PV \d/.test(t.s) && t.y > lane.t && t.y < lane.t + 20);
+    const end = words(f).find((t) => /^(PV )?\d+\.\d$/.test(t.s) && t.y > lane.t && t.y < lane.t + 20);
     assert.ok(end, `${w}: the edge's reading in the title row`);
     assert.match(end!.s, /29\.9$/, `${w}: it reads the line's own end (${end!.s})`);
     assert.ok(end!.x + measure(end!.s, end!.size, 600) <= f.geo.w - 3, `${w}: inside the card`);
@@ -90,7 +90,7 @@ test('with no crosshair the title row reads the window\'s right edge, beside it,
 test('What to graph reads now (owner, 2 Dec: "the numbers on the right should be live"): the end of the line\'s own record, the number the line\'s end says, wherever the crosshair is', () => {
   // a run that ends inside the first visit: the title row at the window's edge and What to graph say the same; with the crosshair at 0:00 What to graph still reads now
   for (const w of [320, 1340]) {
-    const lane0 = (f: ReturnType<typeof bigFrame>) => words(f).find((t) => /^PV \d/.test(t.s) && t.y > f.geo.lanes[0]!.t && t.y < f.geo.lanes[0]!.t + 20)!;
+    const lane0 = (f: ReturnType<typeof bigFrame>) => words(f).find((t) => /^(PV )?\d+\.\d$/.test(t.s) && t.y > f.geo.lanes[0]!.t && t.y < f.geo.lanes[0]!.t + 20)!;
     const edge = lane0(bigFrame(inp({ win: [0, V0.b], full: [0, V0.b] }), ctxOf('dark', w)));
     const live = liveReading(rec, [V0, V4], 'pv', days, V0.b)!;
     assert.equal(live.toFixed(1), edge.s.replace(/^PV /, ''), `${w}: What to graph says what the title row says at the edge`);

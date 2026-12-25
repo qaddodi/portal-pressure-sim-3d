@@ -1,15 +1,17 @@
+// @ts-check
+
 // The stent cards' looks (src/ui/tool-stent.js, 16 Nov 2026): the side view of a TIPS or DIPS and the staircase of where its pressure goes.
 // New entries, so no stylesheet rule is behind them: the colours are the app's own tokens (the stent's metal, the veins' colours, the
 // flow and ramp colours the figure uses), the words' size is the builder's font-size attribute (12 px on screen, as the cross-section's).
 import { tok, mix } from './dsl.js';
 
 const halo = { stroke: tok('surface'), width: 3, join: 'round' };
-const stroke = (t) => ({ base: { fill: 'none', stroke: t === 'text-3' ? mix('srgb', tok(t), 70, 'transparent') : tok(t), width: 4.5, cap: 'butt', join: 'round' } });
-const dot = (t) => ({ base: { fill: mix('srgb', tok(t), 70, 'transparent') } });
+const stroke = (/** @type {string} */ t) => ({ base: { fill: 'none', stroke: t === 'text-3' ? mix('srgb', tok(t), 70, 'transparent') : tok(t), width: 4.5, cap: 'butt', join: 'round' } });
+const dot = (/** @type {string} */ t) => ({ base: { fill: mix('srgb', tok(t), 70, 'transparent') } });
 
-const area = (t) => ({ base: { fill: mix('srgb', tok(t), 16, 'transparent'), stroke: 'none' } });
-const line = (t) => ({ base: { fill: 'none', stroke: tok(t), width: 2, cap: 'round', join: 'round' } });
-const dotOn = (t) => ({ base: { fill: tok(t), stroke: tok('surface'), width: 1.4 } });
+const area = (/** @type {string} */ t) => ({ base: { fill: mix('srgb', tok(t), 16, 'transparent'), stroke: 'none' } });
+const line = (/** @type {string} */ t) => ({ base: { fill: 'none', stroke: tok(t), width: 2, cap: 'round', join: 'round' } });
+const dotOn = (/** @type {string} */ t) => ({ base: { fill: tok(t), stroke: tok('surface'), width: 1.4 } });
 
 export const STENT = {
   // the vein stubs either side, open ended: a faint fill in the vein's colour and its two walls running up to the stent

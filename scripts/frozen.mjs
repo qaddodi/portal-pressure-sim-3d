@@ -1,3 +1,5 @@
+// @ts-check
+
 // Frozen allowances (review 2 Dec, F-04: the source-grep allowance was raised by hand three times, 2,097 -> 2,662, and a ratchet that is raised when it blocks stops nothing).
 // A frozen file is an allowance that may only go DOWN: against the version on the branch this one forked from, no number rises, no key and no list item is added. The check reads git's own record,
 // not a number kept beside the file, because a number kept beside it can be edited in the same commit. Pure functions here, so tests/frozen.test.ts pins them; scripts/lint.mjs runs them (so the pre-push sees them).
@@ -28,18 +30,21 @@ export const FROZEN = [
   'tests/held-files.json',          // files from before the cut, held per file at their fork-point lint hits (scripts/lint-rules.mjs legacyFile); names only leave          // uniforms switched in one
 ];
 
+/** @typedef {(file: string) => string | null | undefined} Read */
+
 /** The trailer that lets a frozen file rise. */
 export const TRAILER = 'Allowance-Raise';
 
-const isObj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+/** @returns {v is Record<string, unknown>} */
+const isObj = (/** @type {unknown} */ v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /**
  * Every way `after` is above `before`, as plain sentences: a number that rose, a key that is new, a list item that is new. A value that went down or away is fine.
  * (Lists are compared as sets of their items, so reordering is not a raise.)
  */
-export function risesOf(before, after, path = '') {
-  const out = [];
-  const at = (k) => (path ? `${path}.${k}` : k);
+export function risesOf(/** @type {unknown} */ before, /** @type {unknown} */ after, path = '') {
+  const out = /** @type {string[]} */ ([]);
+  const at = (/** @type {string} */ k) => (path ? `${path}.${k}` : k);
   if (isObj(after)) {
     for (const k of Object.keys(after)) {
       if (k.startsWith('_') || (path === '' && k === 'why')) continue;   // (prose: a `_note`, and the `why` map that gives each listed file its reason)
@@ -59,21 +64,21 @@ export function risesOf(before, after, path = '') {
 }
 
 /** The repo-relative paths a log's `Allowance-Raise:` trailers name (the text is `git log --format=%B base..HEAD`). */
-export function raisedPaths(logText) {
-  const out = new Set();
+export function raisedPaths(/** @type {unknown} */ logText) {
+  const out = /** @type {Set<string>} */ (new Set());
   for (const m of String(logText).matchAll(new RegExp(`^${TRAILER}:\\s*(\\S+)`, 'gm'))) out.add(m[1]);
   return out;
 }
 
 /**
  * The problems with the frozen files.
- * @param files   which files to check
- * @param now     (file) => the working copy's text, or null when absent
- * @param then    (file) => the text at the fork point, or null when it was not there (a new file starts its own allowance)
- * @param raised  Set of paths a trailer in the commits since the fork allows to rise
+ * @param {string[]} files   which files to check
+ * @param {Read} now     (file) => the working copy's text, or null when absent
+ * @param {Read} then    (file) => the text at the fork point, or null when it was not there (a new file starts its own allowance)
+ * @param {Set<string>} [raised]  Set of paths a trailer in the commits since the fork allows to rise
  */
 export function frozenProblems(files, now, then, raised = new Set()) {
-  const problems = [];
+  const problems = /** @type {string[]} */ ([]);
   for (const f of files) {
     const a = now(f), b = then(f);
     if (a == null || b == null || raised.has(f)) continue;
@@ -86,8 +91,8 @@ export function frozenProblems(files, now, then, raised = new Set()) {
 }
 
 /** The branch this one forks from, as the pre-push reads it: the integration branch when it is fetched, else main. '' when neither is. */
-export function baseRef(root) {
-  const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
+export function baseRef(/** @type {string} */ root) {
+  const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim(); } catch { return ''; } };
   return ['origin/claude/project-thread-ge1swr', 'origin/main'].find((b) => git('rev-parse', '--verify', '-q', b)) ?? '';
 }
 
@@ -97,9 +102,10 @@ export const skipGit = (env = process.env) => env.PPS_SKIP_GIT === '1';
 
 /** Checks the frozen files in `root` against the fork point with the base branch; returns { problems, base }. With no base branch or no fork point the check could not run: that is a problem
  *  (base ''), unless `PPS_SKIP_GIT=1` (then { problems: [], base: '', skipped: true }). */
-export function checkFrozen(root, files = FROZEN, env = process.env) {
-  const git = (...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); } catch { return null; } };
-  const cannot = (why) => (skipGit(env) ? { problems: [], base: '', skipped: true }
+export function checkFrozen(/** @type {string} */ root, files = FROZEN, env = process.env) {
+  const git = (/** @type {string[]} */ ...a) => { try { return execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 26 }); } catch { return null;
+    } };
+  const cannot = (/** @type {string} */ why) => (skipGit(env) ? { problems: [], base: '', skipped: true }
     : { problems: [`frozen allowances: the check could not run (${why}); fetch it (git fetch origin claude/project-thread-ge1swr), or set PPS_SKIP_GIT=1 to skip the git checks on purpose`], base: '' });
   const base = baseRef(root);
   if (!base) return cannot('no origin/claude/project-thread-ge1swr or origin/main to compare with');

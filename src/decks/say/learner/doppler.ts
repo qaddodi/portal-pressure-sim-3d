@@ -4,8 +4,6 @@ import type { LearnerFields } from '../learner.ts';
 export const DOPPLER: Readonly<Record<string, LearnerFields>> = {
   probe: {
     title: 'Measurement of portal vein velocity',
-    line: 'The spectral display plots velocity over time. Portal flow runs toward the liver and, with the usual probe position, toward the transducer, so the waveform '
-      + 'lies above the baseline, at {fact:velocity.ge-16-cms|pill}.',
     notes: 'The transducer sends an ultrasound beam through the vein and receives the echoes from the moving red cells. The frequency of these echoes differs from the '
       + 'transmitted frequency, and this difference is called the Doppler shift. The scanner calculates the velocity from the shift and from the angle between the '
       + 'beam and the vessel, which is the angle of insonation. When this angle is wide, a small error in the angle causes a large error in the velocity. For this '
@@ -17,7 +15,6 @@ export const DOPPLER: Readonly<Record<string, LearnerFields>> = {
       + 'portal vein receives a steady inflow from the splanchnic capillaries. In health the portal flow is about {pvFlow}. Source: Oglat 2018; Kummari 2026.',
   },
   hepatic: {
-    title: 'The hepatic vein waveform',
     line: 'Flow toward the heart lies below the baseline, with an S wave and a D wave in each cardiac cycle and a small v wave between them. Atrial contraction '
       + 'briefly reverses the flow (the a wave).',
     notes: 'The hepatic veins drain into the right atrium through a short segment of IVC, so their waveform reflects the right atrial pressure. On color Doppler, '
@@ -29,7 +26,6 @@ export const DOPPLER: Readonly<Record<string, LearnerFields>> = {
       + 'flattened in the rest, more often with a worse Child–Pugh class (Bolondi and colleagues, Radiology 1991). Source: Shah 2026.',
   },
   meal: {
-    title: 'Portal Doppler after a meal',
     line: 'After a meal, the splanchnic arterioles dilate and portal flow rises. Portal Doppler is done fasting because a rise in velocity can mask the slow flow of '
       + 'early cirrhosis.',
     notes: 'The rise in portal flow after a meal is called postprandial hyperemia. A normal liver accommodates the extra flow with little rise in pressure. In '
@@ -77,7 +73,6 @@ export const DOPPLER: Readonly<Record<string, LearnerFields>> = {
   },
   a2: {
     title: 'Absent portal flow',
-    line: 'An occlusive thrombus leaves no Doppler signal in the portal vein, and the HVPG stays {hvpg} because the resistance is prehepatic.',
     notes: 'Baveno VIII makes Doppler ultrasound the first-line test for portal vein thrombosis. The examination looks for solid material in the lumen, or for a '
       + 'network of porto-portal collaterals that suggests cavernous transformation. On color Doppler the thrombosed segment shows no color fill. An acute thrombus '
       + 'may be nearly anechoic, so absent flow matters more than the grayscale image. '
@@ -88,8 +83,6 @@ export const DOPPLER: Readonly<Record<string, LearnerFields>> = {
   },
   a3: {
     title: 'Absent hepatic vein flow',
-    line: 'The hepatic veins are thrombosed, so flow is absent or flat. Portal vein velocity falls to {pvVel}, from the healthy {pvVel@normal}, and ascites '
-      + 'accumulates.',
     notes: 'A normal hepatic vein waveform is mostly below the baseline, with a brief reversal as the atrium contracts. The waveform depends on an open connection '
       + 'between the vein and the right atrium. When the hepatic veins are thrombosed, this connection is lost, and blood leaves the liver only slowly through small '
       + 'collaterals. The congested liver resists the inflow of portal blood, so the portal flow is slow and may even become hepatofugal. '
@@ -138,8 +131,5 @@ export const DOPPLER: Readonly<Record<string, LearnerFields>> = {
     title: 'Summary of the Doppler findings',
     line: 'Direction, velocity and shape localize the problem as prehepatic, intrahepatic, posthepatic, cardiac or in the stent, often before any pressure is '
       + 'measured.',
-    notes: 'An absent portal signal indicates occlusive thrombosis. Portal flow below the baseline is hepatofugal, as in advanced cirrhosis. Absent or flat hepatic '
-      + 'vein flow suggests Budd–Chiari syndrome. Pulsatile portal flow points to the heart. A hepatopetal intrahepatic portal branch after TIPS suggests TIPS '
-      + 'stenosis.',
   },
 };

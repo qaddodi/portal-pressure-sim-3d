@@ -16,7 +16,7 @@ export interface Env {
 }
 
 const W = TREAT_WORDS;
-export const DRUG_IDS = Object.keys(DRUGS) as string[];
+export const DRUG_IDS = Object.keys(DRUGS) as (keyof Params['drugs'])[];
 export type TabId = 'drugs' | 'fluids' | 'procs';
 export const TABS = W.lines.tabs as readonly (readonly [TabId, string])[];
 

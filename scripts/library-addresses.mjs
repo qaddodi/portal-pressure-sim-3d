@@ -6,7 +6,7 @@ import { strayAddresses } from './dist-addresses.mjs';
 const CARRIERS = /[\\/]node_modules[\\/]peerjs[\\/]/;
 
 /** `code` with every address said as "its makers", or null when this module is left as it is. */
-export function withoutAddresses(code, id) {
+export function withoutAddresses(/** @type {string} */ code, /** @type {string} */ id) {
   if (!CARRIERS.test(id)) return null;
   return strayAddresses(code).reduce((out, address) => out.split(address).join('its makers'), code);
 }

@@ -1,5 +1,6 @@
 // B11, the Doppler pane: the reading and its words are copied (createReading, interpret), the record is read from the page's kept samples, the spectrum is a chart frame,
 // and the probe's state is readable outside the pane (for the figure's ultrasound probe). Node only.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
@@ -101,7 +102,7 @@ test('the pane keeps to the shared chart drawer: no canvas or context of its own
 test('a TIPS is sampled at its gates: three segment tiles in place of Trough and Pulsatility, the gate chosen by the learner, and the words judge the stent', () => {
   const p = defaultParams() as { tips: { on: boolean; d: number } };
   p.tips = { ...p.tips, on: true, d: 8 };
-  setParams(p);
+  setParams(p as object as Params);
   const rec = new SampleFeed();
   useDopplerProbe.setState({ probe: 'TIPS', gate: null });
   record(rec, 'TIPS', 0, 8, 90, 10);

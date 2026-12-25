@@ -1,3 +1,5 @@
+// @ts-check
+
 // "From readings" (the patient menu's top row): the readings a person has, entered step by step, and the model scenarios that could give them
 // (src/engine/portal/inverse.js: a search over the engine's own lesion families, never a diagnosis). A sheet on a phone and a popover under the menu's
 // button elsewhere, built by util.js popover so it is the same glass, the same sheet over the dock and the same Esc and outside tap as every menu.
@@ -27,9 +29,10 @@ import { resultsModel, buildResults } from '../results-view.js';
 const patientForFacts = /** @type {(f: string, p: unknown, facts?: object | null) => ReturnType<typeof patientFor>} */ (patientFor);
 /** The after-TIPS key of each paired pressure ('whvp' -> 'whvpAfter'), and the set of them (the engine's READINGS rows with `needs: 'pair'`). */
 const AFTER = Object.freeze(Object.fromEntries(PAIR_KEYS.map((k) => [k, afterKey(k)])));
+/** @import { Raw, Reading, ReadingRow, Ranked, Family } from './readings-types.d.ts' */
 const AFTER_KEYS = new Set(Object.values(AFTER));
 /** What the facts hold and count against, in the engine's words: factsSummary of the normalised facts. */
-const summaryOf = (raw) => factsSummary(normalise(raw).facts);
+const summaryOf = (/** @type {Raw} */ raw) => factsSummary(normalise(raw).facts);
 
 // (11 Dec 2026, Mohammad's pick A of the From readings mocks, "Ok just do it": a first step of what imaging and labs already settled. Every row starts Unknown, and
 // Unknown leaves its key out of what the search reads. The TIPS question and the serum albumin moved here; the albumin is held as given.)
@@ -53,6 +56,7 @@ export const STEPS = Object.freeze([
 ]);
 
 // What each row says under its name: where it comes from. It never repeats the row's name (review U7), and the allowed errors are not here: the review explains them once.
+/** @type {Readonly<Record<string, string>>} */
 const SUBS = {
   whvp: 'Balloon wedged in a hepatic vein', fhvp: 'The same vein, free', hvpg: 'Only if you do not have both pressures above', pv: 'Direct or by EUS',
   ivc: 'Pressure in the IVC', ra: 'Right heart study',
@@ -65,13 +69,13 @@ const SUBS = {
 /** The stent rows: dimmed until a TIPS is said to be there (the rows stay put, so the step keeps its size). */
 export const NEEDS_TIPS = new Set(['tipsd', 'tipsMid', 'tipsProx', 'tipsDist']);
 /** A TIPS is there: the facts step's Yes (an older raw's `tips: 1` still means yes). */
-export const tipsIn = (raw) => raw.tips === 'yes' || Number(raw.tips) === 1;
+export const tipsIn = (/** @type {Raw} */ raw) => raw.tips === 'yes' || Number(raw.tips) === 1;
 /**
  * With a TIPS the pressures step is two columns, before and after it (11 Dec 2026, his pick of the merge mock, version 1: no switch). What the search reads is made from what
  * was typed (readingsOf): any before pressure is a paired study (pair: 1, the after column as the *After readings); only after pressures are a stent already in place (they are
  * read as the usual readings, no pair); nothing typed is a TIPS and no pressures.
  */
-export const pairOn = (raw) => readingsOf(raw).pair === 1;
+export const pairOn = (/** @type {Raw} */ raw) => readingsOf(raw).pair === 1;
 const WAITING_WORDS = 'The shipped grid holds stents of 8, 10 and 12 mm only, so starting patients at this diameter are run now. The list appears in a few seconds and then refines.';
 /** A reading the person does not type because it is made from two they did: the field shows it, read-only, and says where it comes from (review U8). */
 // (SAAG, Mohammad 4 Dec: "instead of asking for SAAG ask for Ascitic albumin and Serum albumin and make it calculate it just like HVPG". The two albumins are
@@ -90,28 +94,30 @@ export const ALBUMINS = Object.freeze({
   aalb: { label: 'Ascitic albumin', short: 'Ascitic albumin', unit: 'g/dL', kind: 'abs', min: 0, max: 6 },
 });
 /** The facts step's rows, by key, as the entry reads a row: a choice ('fact', its options) or a number (its unit and range). Labels and options are the engine's FACTS, never typed here. */
-export const FACT_ROWS = Object.freeze(Object.fromEntries(FACTS.map((r) => [r.id, {
+export const /** @type {Readonly<Record<string, ReadingRow>>} */ FACT_ROWS = Object.freeze(Object.fromEntries(FACTS.map((r) => [r.id, {
   label: r.label, short: r.label, sub: r.sub, group: r.group, unit: r.unit ?? '', kind: r.options ? 'fact' : 'abs', options: r.options ?? null,
   min: r.min ?? 0, max: r.max ?? Infinity, needs: r.needs,
 }])));
-const isChoice = (k) => FACT_ROWS[k]?.kind === 'fact';
+const isChoice = (/** @type {string} */ k) => FACT_ROWS[k]?.kind === 'fact';
 /** Every row of the entry: the model's readings (with the after-TIPS column), the ascitic albumin and the facts. */
-const ROWS = Object.freeze({ ...READINGS, ...ALBUMINS, ...FACT_ROWS });
+const /** @type {Readonly<Record<string, ReadingRow>>} */ ROWS = Object.freeze({ ...READINGS, ...ALBUMINS, ...FACT_ROWS });
 /** A step's rows now: with a TIPS the pressures step adds the after-TIPS column. */
-export const keysOf = (st, raw) => (st.id === 'pressures' && tipsIn(raw) ? [...st.keys, ...st.keys.map((k) => AFTER[k])] : st.keys);
-const tolText = (k) => { const r = READINGS[k]; return r.kind === 'grade' ? '' : r.kind === 'log' ? `±${Math.round(r.sigma * 100)}%` : `±${r.sigma}${r.unit ? ' ' + r.unit : ''}`; };
+export const keysOf = (/** @type {typeof STEPS[number]} */ st, /** @type {Raw} */ raw) =>
+  (st.id === 'pressures' && tipsIn(raw) ? [...st.keys, ...st.keys.map((/** @type {string} */ k) => AFTER[k])] : st.keys);
+const tolText = (/** @type {string} */ k) => { const r = /** @type {Readonly<Record<string, Reading>>} */ (READINGS)[k]; return r.kind === 'grade'
+  ? '' : r.kind === 'log' ? `±${Math.round(r.sigma * 100)}%` : `±${r.sigma}${r.unit ? ' ' + r.unit : ''}`; };
 const RESULT_MIN = MIN_READINGS;
 /** @typedef {{ open: Set<string>, caseId: string | null, guess: Set<string>, guessed: boolean, openTouched?: boolean }} FlowSets */
 
 /** Words for a family's status in the chips and cards. */
-const STATUS_WORD = { best: 'Closest match', tie: 'Matches about equally', possible: 'Possible', out: 'Does not match' };
+const /** @type {Record<string, string>} */ STATUS_WORD = { best: 'Closest match', tie: 'Matches about equally', possible: 'Possible', out: 'Does not match' };
 
 /** The state of the flow, kept for the page's life so the sheet can be closed and opened again where it was left. */
 /** @typedef {FlowSets & { step: number, raw: Record<string, string | number | undefined>, view: string, edit: boolean, back: string | null }} FlowState */
 /** @type {FlowState} */
 const state = { step: 0, raw: {}, view: 'steps', edit: false, back: null, open: new Set(), caseId: null, guess: new Set(), guessed: false };   // view: 'steps' | 'review' | 'results' | 'cases' | 'guess' (a case to guess before the scenarios; caseId the case, guess the lesions picked, guessed that they were revealed); edit: a step opened from the review (back: 'review') or from the results (back: 'results') to change one reading; open: the scenario rows that are open   // raw: what was typed, by reading key (a string, or a grade index for asc and varix)
 
-const parse = (k, v) => {
+const parse = (/** @type {string} */ k, /** @type {unknown} */ v) => {
   if (v == null || v === '') return null;
   if (typeof v === 'number') return v;
   // (a minus typed or pasted as the true minus sign or an en dash is still a minus)
@@ -122,19 +128,19 @@ const parse = (k, v) => {
  * What a typed row says about what is typed in it: whether it is wrong and the words for it. The one place a row's red border and its hint are worked out, from the typed text alone, so a row
  * built again, typed in, or switched back on (the stent rows after a TIPS Yes) shows what its text says, never what an earlier state left.
  */
-export function rowCheck(k, text) {
-  const r = ROWS[k], v = parse(k, text), bad = v !== null && (Number.isNaN(v) || v < r.min || v > r.max);
+export function rowCheck(/** @type {string} */ k, /** @type {unknown} */ text) {
+  const r = ROWS[k], v = parse(k, text), bad = v !== null && (Number.isNaN(v) || v < /** @type {number} */ (r.min) || v > /** @type {number} */ (r.max));
   return { bad, hint: bad ? (Number.isNaN(v) ? 'A number, please' : `Outside ${r.min} to ${r.max}`) : '' };
 }
 /**
  * The stent rows follow the TIPS answer: dimmed and read-only (and no red border, no hint) while no TIPS is there, and the typed text checked again when it is. `find(k)` gives a row's input or null.
  * Written for `body.querySelector`, kept apart so a test can drive it with plain objects.
  */
-export function syncStentRows(find, raw) {
+export function syncStentRows(/** @type {(k: string) => unknown} */ find, /** @type {Raw} */ raw) {
   const withTips = tipsIn(raw);
   for (const k of NEEDS_TIPS) {
-    const input = find(k); if (!input) continue;
-    const row = input.closest('.fr-row'), hint = row.querySelector('.fr-hint');
+    const input = /** @type {HTMLInputElement | null} */ (find(k)); if (!input) continue;
+    const row = /** @type {HTMLElement} */ (input.closest('.fr-row')), hint = row.querySelector('.fr-hint');
     input.disabled = !withTips; row.dataset.off = withTips ? '0' : '1';
     const c = withTips ? rowCheck(k, raw[k]) : { bad: false, hint: '' };
     row.dataset.bad = c.bad ? '1' : '0';
@@ -142,15 +148,16 @@ export function syncStentRows(find, raw) {
   }
 }
 /** A typed row's number when it is a number inside its range, else null. */
-const goodRaw = (raw, k) => { const v = parse(k, raw[k]), r = ROWS[k]; return v === null || Number.isNaN(v) || v < r.min || v > r.max ? null : v; };
+const goodRaw = (/** @type {Raw} */ raw, /** @type {string} */ k) => { const v = parse(k, raw[k]), r = ROWS[k];
+  return v === null || Number.isNaN(v) || v < /** @type {number} */ (r.min) || v > /** @type {number} */ (r.max) ? null : v; };
 /** SAAG = serum albumin − ascitic albumin (g/dL, to the hundredth so 1.05 stays under 1.1), or null until both are typed and in range. */
-export const saagOf = (raw) => { const s = goodRaw(raw, 'alb'), a = goodRaw(raw, 'aalb'); return s === null || a === null ? null : Math.round((s - a) * 100) / 100; };
+export const saagOf = (/** @type {Raw} */ raw) => { const s = goodRaw(raw, 'alb'), a = goodRaw(raw, 'aalb'); return s === null || a === null ? null : Math.round((s - a) * 100) / 100; };
 /** The keyboard a row asks for: the decimal pad, or the text keyboard where a value may be negative (iOS's decimal pad has no minus). */
-export const keyboardFor = (r) => (r.min < 0 ? 'text' : 'decimal');
+export const keyboardFor = (/** @type {{ min?: number }} */ r) => (/** @type {number} */ (r.min) < 0 ? 'text' : 'decimal');
 /** A typed-made value (the SAAG): one decimal, or two when the hundredth matters. */
-export const madeText = (v) => (Math.round(v * 10) === v * 10 ? v.toFixed(1) : v.toFixed(2));
+export const madeText = (/** @type {number} */ v) => (Math.round(v * 10) === v * 10 ? v.toFixed(1) : v.toFixed(2));
 /** A choice fact's value as the search reads it, or null for Unknown (an older raw's `tips: 1` or `0` is Yes or No). */
-const choiceOf = (k, v) => {
+const choiceOf = (/** @type {string} */ k, /** @type {unknown} */ v) => {
   if (FACT_ROWS[k].options?.some(([o]) => o === v)) return v;
   if (k === 'tips' && v != null && v !== '' && (Number(v) === 1 || Number(v) === 0)) return Number(v) === 1 ? 'yes' : 'no';
   return null;
@@ -159,7 +166,7 @@ const choiceOf = (k, v) => {
  * What the search reads: the typed readings, the facts (a choice left Unknown is no key at all), the paired column's switch, and the SAAG made from the two albumins when both are in
  * (a typed SAAG then is not used, as the HVPG is not with both pressures). The engine's normalise reads a TIPS as 'yes' or 'no' (and an older 1).
  */
-export function readingsOf(raw) {
+export function readingsOf(/** @type {Raw} */ raw) {
   /** @type {Record<string, number | string>} */
   const out = {};
   for (const k of Object.keys(raw)) {
@@ -167,7 +174,7 @@ export function readingsOf(raw) {
     // (an older raw's switch: the columns say it now)
     if (k === 'pair' || (AFTER_KEYS.has(k) && !tipsIn(raw))) continue;
     const v = isChoice(k) ? choiceOf(k, raw[k]) : parse(k, raw[k]);
-    if (v !== null) out[k] = v;
+    if (v !== null) out[k] = /** @type {string | number} */ (v);
   }
   const saag = saagOf(raw);
   if (saag !== null) out.saag = saag;
@@ -182,7 +189,7 @@ export function readingsOf(raw) {
 }
 // (the stent readings count only while a TIPS is said to be there: set back to No or Unknown, their rows go dim and what was typed in them is no reading, audit 10 Dec)
 // (11 Dec: the after column counts only while a TIPS is there; an older raw's switch is dropped)
-export const liveRaw = (raw) => {
+export const liveRaw = (/** @type {Raw} */ raw) => {
   const tips = tipsIn(raw);
   return Object.fromEntries(Object.entries(raw).filter(([k]) => k !== 'pair' && (tips || (!NEEDS_TIPS.has(k) && !AFTER_KEYS.has(k)))));
 };
@@ -192,18 +199,19 @@ const entered = () => readingsOf(liveRaw(state.raw));
  * ctx: { makeWorker(): the refinement worker, openYours(f, p, readings, steps): saves the scenario (and the steps after it, patientFor) as Yours and loads it }.
  * Returns { open(anchor), close() }.
  */
-export function createFromReadings(ctx) {
+export function createFromReadings(
+  /** @type {{ makeWorker: (() => Worker) | null, openYours: (f: string, p: Record<string, number>, readings: Record<string, number>, steps: unknown[]) => Promise<void> }} */ ctx) {
   const remote = createInverseRemote(ctx.makeWorker);
   /** @type {ReturnType<typeof setTimeout> | 0} */
   let askT = 0;
-  let body = null, el = null, offRemote = null;
+  let body = /** @type {HTMLElement | null} */ (null), el = /** @type {HTMLElement | null} */ (null), offRemote = /** @type {(() => void) | null} */ (null);
 
-  const chipState = (res, f) => (!res.ready && (f.status === 'best' || f.status === 'tie') ? 'possible' : f.status);
+  const chipState = (/** @type {Ranked} */ res, /** @type {Family} */ f) => (!res.ready && (f.status === 'best' || f.status === 'tie') ? 'possible' : f.status);
 
   // ── The strip under the progress bar: "3 of 8 lesions still fit" and every lesion as a pill, filled where it fits, outlined where it is possible,
   // struck through where the readings rule it out. Made once for a step and updated in place at each key (the state is an attribute the stylesheet
   // fades; the count crossfades), so nothing pops. ──
-  let still = null;
+  let still = /** @type {ReturnType<typeof makeStill> | null} */ (null);
   function makeStill() {
     const num = h('b', {}, String(LESION_IDS.length)), fine = h('p', { class: 'fr-fine' });
     const pillEls = new Map(LESION_IDS.map((id) => [id, h('span', { class: 'fr-pill', 'data-s': 'possible', role: 'listitem' }, LESION[id].short)]));
@@ -211,9 +219,9 @@ export function createFromReadings(ctx) {
       h('div', { class: 'fr-count' }, num, h('span', {}, `of ${LESION_IDS.length} lesions still fit`)),
       h('div', { class: 'fr-pills', role: 'list', 'aria-label': 'Lesions still in play' }, [...pillEls.values()]), fine);
     let first = true;
-    const update = (res) => {
+    const update = (/** @type {Ranked} */ res) => {
       // (a lesion is as possible as the best mix that holds it)
-      const order = ['best', 'tie', 'possible', 'out'], by = {};
+      const order = ['best', 'tie', 'possible', 'out'], by = /** @type {Record<string, Family['status']>} */ ({});
       for (const f of res.families) for (const id of FAMILY[f.id].axes) { const st = chipState(res, f); if (!by[id] || order.indexOf(st) < order.indexOf(by[id])) by[id] = st; }
       let fit = 0;
       for (const id of LESION_IDS) { const st = by[id] || 'possible', pe = /** @type {HTMLElement} */ (pillEls.get(id)); if (st !== 'out') fit++; pe.dataset.s = st; pe.setAttribute('aria-label', `${LESION[id].short}: ${STATUS_WORD[st].toLowerCase()}`); }
@@ -227,9 +235,11 @@ export function createFromReadings(ctx) {
   }
 
   // One fold for every row that opens: the shared transform slide (fold-slide.js), never a height eased.
-  const fold = (item, box, open) => slideFold({ item, inner: box.firstElementChild, root: body, open, set: (v) => box.classList.toggle('on', v), ms: D_SMALL });
+  const fold = (/** @type {HTMLElement} */ item, /** @type {HTMLElement} */ box, /** @type {boolean} */ open) =>
+    slideFold({ item, inner: /** @type {HTMLElement | null} */ (box.firstElementChild), root: body, open,
+    set: (/** @type {boolean} */ v) => box.classList.toggle('on', v), ms: D_SMALL });
   /** A closed line that opens its content under it (the limits of the model, how readings are compared). */
-  function disclosure(label, make) {
+  function disclosure(/** @type {string} */ label, /** @type {() => Node} */ make) {
     const box = h('div', { class: 'fr-cb' }, h('div', {}, make()));
     const btn = h('button', { type: 'button', class: 'fr-dh', 'aria-expanded': 'false' }, h('span', {}, label), svgIcon('chev-right', 'fr-chev'));
     const item = h('div', { class: 'fr-disc' }, btn, box);
@@ -238,11 +248,13 @@ export function createFromReadings(ctx) {
   }
 
   // ── A row of the entry ──
-  function numRow(k) {
+  function numRow(/** @type {string} */ k) {
     const r = ROWS[k];
     const off = NEEDS_TIPS.has(k) && !tipsIn(state.raw);
     // (a row whose range goes below zero, the portal vein's hepatofugal velocity, needs a minus key, which iOS's decimal pad does not have (audit 10 Dec): its keyboard is the text one)
-    const input = h('input', { type: 'text', inputmode: keyboardFor(r), autocomplete: 'off', spellcheck: 'false', placeholder: '–', 'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k });
+    const input = /** @type {HTMLInputElement} */ (h('input', { type: 'text', inputmode: keyboardFor(r), autocomplete: 'off', spellcheck: 'false', placeholder: '–',
+      'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '',
+      'data-k': k }));
     /** @type {HTMLInputElement} */ (input).disabled = off;
     // (a row built again for a step comes back as its text says: a wrong number still red, a dimmed stent row never; a made row, HVPG and SAAG, is checked by liveParts)
     const c = off || DERIVED[k] ? { bad: false, hint: '' } : rowCheck(k, state.raw[k]);
@@ -253,9 +265,9 @@ export function createFromReadings(ctx) {
     wireInput(input, k, row, hint);
     return row;
   }
-  const subOf = (k) => ROWS[k].sub ?? SUBS[k];
+  const subOf = (/** @type {string} */ k) => ROWS[k].sub ?? SUBS[k];
   /** Typing in a field: the raw, the box's known and red, its hint, and the live parts. `box` is a row or a paired cell. */
-  function wireInput(input, k, box, hint) {
+  function wireInput(/** @type {HTMLInputElement} */ input, /** @type {string} */ k, /** @type {HTMLElement} */ box, /** @type {HTMLElement | null} */ hint) {
     input.addEventListener('input', () => {
       state.raw[k] = input.value;
       if (!input.value.trim()) delete state.raw[k];
@@ -270,9 +282,9 @@ export function createFromReadings(ctx) {
    * A fact that is a choice (11 Dec 2026, his pick A): its name left and one raised control of three parts right, Unknown first and chosen until another is. Unknown takes the key
    * out of the raw, so the search never reads a guess. The parts are the button system's Seg (surface/button.css .ui-seg); the words are the engine's FACTS.
    */
-  function factRow(k) {
+  function factRow(/** @type {string} */ k) {
     const r = ROWS[k], cur = choiceOf(k, state.raw[k]);
-    const opts = [['', 'Unknown'], ...r.options];
+    const opts = [['', 'Unknown'], .../** @type {string[][]} */ (r.options)];
     const seg = h('div', { class: 'ui-seg fr-fseg', role: 'group', 'aria-label': r.label, 'data-k': k },
       opts.map(([v, label]) => h('button', { type: 'button', 'aria-pressed': String((cur ?? '') === v), 'data-v': v }, label)));
     seg.addEventListener('click', (e) => {
@@ -284,7 +296,7 @@ export function createFromReadings(ctx) {
     return h('div', { class: 'fr-row fr-fact' }, h('span', { class: 'fr-l' }, h('b', {}, r.label), r.sub ? h('i', {}, r.sub) : null), seg);
   }
   /** The facts step's rows, each group under its name, then what they hold and what they count against. */
-  function factRows(keys) {
+  function factRows(/** @type {string[]} */ keys) {
     const out = [];
     let group = null;
     for (const k of keys) {
@@ -295,7 +307,7 @@ export function createFromReadings(ctx) {
   }
   /** "Held as given: ... / Counts against: ..." and the one-line note, updated in place as a fact changes (liveParts). */
   const factsLines = () => {
-    const { held, against } = summaryOf(liveRaw(state.raw)), list = (xs) => (xs.length ? `${xs.join(', ')}.` : 'nothing yet.');
+    const { held, against } = summaryOf(liveRaw(state.raw)), list = (/** @type {string[]} */ xs) => (xs.length ? `${xs.join(', ')}.` : 'nothing yet.');
     return { held: list(held), against: list(against) };
   };
   function factsBox() {
@@ -310,20 +322,20 @@ export function createFromReadings(ctx) {
   // HVPG and PPG made in each column; each row keeps its unit, as the one-column step does ("keep mmHg") ──
   const PAIR_NOTE = 'Gray numbers are made from two others: WHVP − FHVP, portal vein − IVC.';
   /** One cell of the grid: a field for key k in the before or after column. */
-  function pairCell(k) {
+  function pairCell(/** @type {string} */ k) {
     const r = ROWS[k], c = DERIVED[k] ? { bad: false } : rowCheck(k, state.raw[k]);
-    const input = h('input', {
+    const input = /** @type {HTMLInputElement} */ (h('input', {
       type: 'text', inputmode: keyboardFor(r), autocomplete: 'off', spellcheck: 'false', placeholder: '–',
       'aria-label': `${r.label}${r.unit ? ' in ' + r.unit : ''}`, value: state.raw[k] ?? '', 'data-k': k,
-    });
+    }));
     const cell = h('span', { class: 'fr-in fr-cell', 'data-known': state.raw[k] ? '1' : '0', 'data-bad': c.bad ? '1' : '0' }, input);
     wireInput(input, k, cell, null);
     return cell;
   }
-  function pairGrid(keys) {
+  function pairGrid(/** @type {string[]} */ keys) {
     const rows = keys.map((k) => h('div', { class: 'fr-prow' },
-      h('span', { class: 'fr-l' }, h('b', {}, READINGS[k].short), subOf(k) ? h('i', {}, DERIVED[k] ? DERIVED[k].note : subOf(k)) : null),
-      pairCell(k), pairCell(AFTER[k]), h('em', { class: 'fr-pu' }, READINGS[k].unit)));
+      h('span', { class: 'fr-l' }, h('b', {}, /** @type {Readonly<Record<string, Reading>>} */ (READINGS)[k].short), subOf(k) ? h('i', {}, DERIVED[k] ? DERIVED[k].note : subOf(k)) : null),
+      pairCell(k), pairCell(AFTER[k]), h('em', { class: 'fr-pu' }, /** @type {Readonly<Record<string, Reading>>} */ (READINGS)[k].unit)));
     return h('div', { class: 'fr-pair' },
       h('div', { class: 'fr-prow fr-phead', 'aria-hidden': 'true' }, h('span', {}), h('span', {}, 'Before TIPS'), h('span', {}, 'After TIPS'), h('span', {})),
       rows, h('p', { class: 'fr-fine fr-pnote', 'aria-live': 'polite' }, PAIR_NOTE));
@@ -331,16 +343,16 @@ export function createFromReadings(ctx) {
   /** The grid's one line under it: the note, or what is wrong in the first red cell. */
   const pairNote = () => {
     for (const k of PRESSURES.flatMap((x) => [x, AFTER[x]])) {
-      const input = body?.querySelector(`input[data-k="${k}"]`);
+      const input = /** @type {HTMLInputElement | null | undefined} */ (body?.querySelector(`input[data-k="${k}"]`));
       if (!input || input.readOnly) continue;
       const c = rowCheck(k, state.raw[k]);
       if (c.bad) return `${ROWS[k].label}: ${c.hint.toLowerCase()}.`;
     }
     return PAIR_NOTE;
   };
-  function gradeRow(k) {
+  function gradeRow(/** @type {string} */ k) {
     const r = ROWS[k], cur = state.raw[k] == null ? null : Number(state.raw[k]);
-    const opts = [['Unknown', null], ...r.grades.map((g, i) => [g, i])];
+    const opts = [['Unknown', null], .../** @type {string[]} */ (r.grades).map((g, i) => [g, i])];
     const seg = h('div', { class: 'seg full fr-seg', role: 'group', 'aria-label': r.label, 'data-k': k },
       opts.map(([label, v]) => h('button', { type: 'button', 'aria-pressed': String(v === cur), 'data-v': v == null ? '' : String(v) }, label)));
     seg.addEventListener('click', (e) => {
@@ -378,14 +390,14 @@ export function createFromReadings(ctx) {
   const PAIR_Q = 'Pressures before and after the TIPS?';
   const PAIR_SUB = 'From the same procedure. Before readings find the disease. After readings check the stent. Leave a column empty if you have none.';
   /** Whether anything is entered on this step (its rows now, the after column too with a TIPS). */
-  const hereIn = (st) => keysOf(st, state.raw).some((k) => state.raw[k] != null && state.raw[k] !== '');
+  const hereIn = (/** @type {typeof STEPS[number]} */ st) => keysOf(st, state.raw).some((/** @type {string} */ k) => state.raw[k] != null && state.raw[k] !== '');
   // The one button's words: while a reading is being changed from the review (or the scenarios) it goes back there; otherwise the next step, or the review after the last.
   // (The facts step is never skipped: Unknown is an answer, so it always says where it goes next.)
-  const nextLabel = (here, last) => (state.edit ? (state.back === 'results' ? 'Back to the scenarios' : 'Back to your readings')
+  const nextLabel = (/** @type {boolean} */ here, /** @type {boolean} */ last) => (state.edit ? (state.back === 'results' ? 'Back to the scenarios' : 'Back to your readings')
     : last ? 'Review your readings' : here || STEPS[state.step].id === 'facts' ? `Next: ${STEPS[state.step + 1].name.toLowerCase()}` : 'I do not have these: skip');
-  const needText = (n) => (n >= RESULT_MIN ? `${n} readings entered. Enough to search.` : `${n} of the ${RESULT_MIN} readings the search needs.`);
+  const needText = (/** @type {number} */ n) => (n >= RESULT_MIN ? `${n} readings entered. Enough to search.` : `${n} of the ${RESULT_MIN} readings the search needs.`);
   /** A reading made from two others, or null: HVPG and PPG from the readings the search kept, SAAG from the two albumins as typed. */
-  const madeOf = (k, res) => {
+  const madeOf = (/** @type {string} */ k, /** @type {Ranked} */ res) => {
     const d = DERIVED[k]; if (!d) return null;
     if (d.typed) return saagOf(state.raw);
     // (with a TIPS each column is made from what was typed in it: the search may read the after column as the usual readings, so never from the search's own)
@@ -402,29 +414,31 @@ export function createFromReadings(ctx) {
     still?.update(res);
     const need = body.querySelector('.fr-need'); if (need) need.textContent = needText(res.n);
     // (The stent rows stand dimmed and read-only until a TIPS is said to be there: the rows stay, the step keeps its size.)
-    syncStentRows((k) => body.querySelector(`input[data-k="${k}"]`), state.raw);
+    syncStentRows((/** @type {string} */ k) => /** @type {HTMLElement} */ (body).querySelector(`input[data-k="${k}"]`), state.raw);
     const nb = body.querySelector('.fr-next');
     if (nb) nb.textContent = nextLabel(hereIn(STEPS[state.step]), state.step === STEPS.length - 1);
     // (the facts box says what the facts hold and count against, crossfading as a fact changes)
     const sum = body.querySelector('.fr-sum');
-    if (sum) { const t = factsLines(); for (const el of sum.querySelectorAll('[data-sum]')) swapText(el, t[el.dataset.sum]); }
+    if (sum) { const t = factsLines(); for (const el of /** @type {NodeListOf<HTMLElement>} */ (sum.querySelectorAll('[data-sum]')))
+      swapText(el, t[/** @type {'held' | 'against'} */ (el.dataset.sum)]); }
     for (const [k, d] of Object.entries(DERIVED)) {
-      const input = body.querySelector(`input[data-k="${k}"]`); if (!input) continue;
-      const v = madeOf(k, res), on = v !== null, row = input.closest('.fr-cell, .fr-row'), sub = row.querySelector('.fr-l i');
+      const input = /** @type {HTMLInputElement | null} */ (body.querySelector(`input[data-k="${k}"]`)); if (!input) continue;
+      const v = madeOf(k, res), on = v !== null, row = /** @type {HTMLElement} */ (input.closest('.fr-cell, .fr-row')), sub = /** @type {HTMLElement | null} */ (row.querySelector('.fr-l i'));
       if (on) { input.readOnly = true; input.tabIndex = -1; input.value = d.typed ? madeText(v) : v.toFixed(1); }
-      else if (input.readOnly) { input.readOnly = false; input.removeAttribute('tabindex'); input.value = state.raw[k] ?? ''; }
+      else if (input.readOnly) { input.readOnly = false; input.removeAttribute('tabindex'); input.value = /** @type {string} */ (state.raw[k] ?? ''); }
       const was = row.dataset.derived === '1';
       row.dataset.derived = on ? '1' : '0';
       // (a made SAAG below zero: the albumins are the wrong way round; the search leaves it out and the field says why)
       if (d.typed && (on || was)) {
-        const { min, max } = READINGS[k], off = on && v !== null && (v < min || v > max), hint = row.querySelector('.fr-hint');
+        const { min, max } = /** @type {{ min: number, max: number }} */ (/** @type {Readonly<Record<string, Reading>>} */ (READINGS)[k]),
+          off = on && v !== null && (v < min || v > max), hint = row.querySelector('.fr-hint');
         row.dataset.bad = off ? '1' : '0';
         if (hint) hint.textContent = !off ? '' : v < min ? 'Ascitic albumin is above serum: check which is which' : `Outside ${min} to ${max}`;
       }
       const t = on ? d.note : SUBS[k];
       if (sub && sub.textContent !== t) { if (sub.dataset.set) swapText(sub, t); else sub.textContent = t; sub.dataset.set = '1'; }
     }
-    const pn = body.querySelector('.fr-pnote'); if (pn) swapText(pn, pairNote());
+    const pn = /** @type {HTMLElement | null} */ (body.querySelector('.fr-pnote')); if (pn) swapText(pn, pairNote());
   }
   function changed() {
     liveParts();
@@ -433,21 +447,23 @@ export function createFromReadings(ctx) {
   }
 
   // ── Your readings: only what was entered, each a button that opens its step; what was not entered is one line of buttons that add it ──
-  const typed = (k) => String(state.raw[k] ?? '').trim().replace(',', '.');
-  function editReading(k, back) { state.caseId = null; state.step = STEPS.findIndex((st) => keysOf(st, state.raw).includes(k)); state.view = 'steps'; state.edit = true; state.back = back; show(k); }
-  function reviewRow(k, res, why) {
+  const typed = (/** @type {string} */ k) => String(state.raw[k] ?? '').trim().replace(',', '.');
+  function editReading(/** @type {string} */ k, /** @type {string} */ back) { state.caseId = null;
+    state.step = STEPS.findIndex((/** @type {typeof STEPS[number]} */ st) => keysOf(st, state.raw).includes(k));
+    state.view = 'steps'; state.edit = true; state.back = back; show(k); }
+  function reviewRow(/** @type {string} */ k, /** @type {Ranked} */ res, /** @type {Record<string, string>} */ why) {
     const made = madeOf(k, res), r = ROWS[k];
     const known = state.raw[k] != null && state.raw[k] !== '' && !(made !== null && DERIVED[k].typed);
     // (a known row has a typed value, so its parse is a number or NaN, never null)
     const v = /** @type {number} */ (parse(k, state.raw[k]));
     const derived = !known && made !== null;
-    const bad = known && r.kind !== 'fact' && (Number.isNaN(v) || (r.kind !== 'grade' && (v < r.min || v > r.max)));
+    const bad = known && r.kind !== 'fact' && (Number.isNaN(v) || (r.kind !== 'grade' && (v < /** @type {number} */ (r.min) || v > /** @type {number} */ (r.max))));
     let val, note = '';
     // (a fact that is a choice: the word chosen, "Open", "Hepatopetal"; it is always used as given)
-    if (known && r.kind === 'fact') { const c = choiceOf(k, state.raw[k]); val = h('b', {}, r.options.find(([o]) => o === c)?.[1] ?? typed(k)); }
-    else if (known && r.kind === 'grade') val = h('b', {}, r.grades[v] ?? typed(k));
+    if (known && r.kind === 'fact') { const c = choiceOf(k, state.raw[k]); val = h('b', {}, /** @type {string[][]} */ (r.options).find(([o]) => o === c)?.[1] ?? typed(k)); }
+    else if (known && r.kind === 'grade') val = h('b', {}, /** @type {string[]} */ (r.grades)[v] ?? typed(k));
     else if (known) val = h('span', { class: 'fr-val' }, h('b', {}, typed(k)), r.unit ? h('em', {}, r.unit) : null);
-    else val = h('span', { class: 'fr-val' }, h('b', {}, DERIVED[k].typed ? madeText(made) : /** @type {number} */ (made).toFixed(1)), h('em', {}, r.unit));
+    else val = h('span', { class: 'fr-val' }, h('b', {}, DERIVED[k].typed ? madeText(/** @type {number} */ (made)) : /** @type {number} */ (made).toFixed(1)), h('em', {}, r.unit));
     if (bad) note = `Not used: ${Number.isNaN(v) ? 'not a number' : `outside ${r.min} to ${r.max}`}`;
     else if (known && why[k]) note = `Not used: ${why[k]}`;
     else if (derived && why[k]) note = `Not used: ${why[k]}`;
@@ -457,17 +473,18 @@ export function createFromReadings(ctx) {
     row.addEventListener('click', () => editReading(k, 'review'));
     return h('li', {}, row);
   }
-  const isKnown = (k) => state.raw[k] != null && state.raw[k] !== '';
+  const isKnown = (/** @type {string} */ k) => state.raw[k] != null && state.raw[k] !== '';
   const compareView = () => h('div', { class: 'fr-cmp' },
     h('p', { class: 'fr-fine' }, 'A value the model gives fits when it is within one allowed error of yours, is close within two, and does not fit beyond that. The allowed errors:'),
-    h('ul', { class: 'fr-tol' }, READING_KEYS.filter((k) => READINGS[k].kind !== 'grade').map((k) => h('li', {}, h('span', {}, READINGS[k].short), h('b', {}, tolText(k))))),
+    h('ul', { class: 'fr-tol' }, READING_KEYS.filter((/** @type {string} */ k) => /** @type {Readonly<Record<string, Reading>>} */ (READINGS)[k].kind !== 'grade')
+      .map((/** @type {string} */ k) => h('li', {}, h('span', {}, /** @type {Readonly<Record<string, Reading>>} */ (READINGS)[k].short), h('b', {}, tolText(k))))),
     h('p', { class: 'fr-fine' }, 'Ascites and varices are grades: a model value inside the grade you chose fits, and outside it is counted from the nearer edge.'));
   // (11 Dec 2026, his pick: what was entered, grouped by step, "Known for sure" first; a tap on a row opens its step. A stent row with no TIPS and the after column
   // when it is off are not shown: they do not count.)
   function reviewView() {
     const res = remote.peek(entered()), why = Object.fromEntries(res.dropped.map((d) => [d.key, d.why]));
     const live = liveRaw(state.raw), have = Object.keys(live).filter((k) => k !== 'pair').length;
-    const shown = (k) => (k in live && isKnown(k)) || madeOf(k, res) !== null;
+    const shown = (/** @type {string} */ k) => (k in live && isKnown(k)) || madeOf(k, res) !== null;
     const groups = STEPS.filter((st) => keysOf(st, state.raw).some(shown)).map((st) => h('section', { class: 'fr-rg', 'aria-label': st.name, 'data-step': st.id },
       h('div', { class: 'fr-rgh' }, h('b', {}, st.name)),
       h('ul', {}, keysOf(st, state.raw).filter(shown).map((k) => reviewRow(k, res, why)))));
@@ -488,7 +505,7 @@ export function createFromReadings(ctx) {
         h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.step = STEPS.length - 1; state.view = 'steps'; state.edit = false; show(); } }, 'Back'), go2)));
   }
   /** "Ruled out: any mix with a heart lesion, an IVC web or a portal clot": said by lesion, not as a list of every mix (review U4). */
-  function ruledOutText(res) {
+  function ruledOutText(/** @type {Ranked} */ res) {
     const out = res.families.filter((f) => f.status === 'out');
     if (!out.length) return null;
     const outIds = new Set(out.map((f) => f.id)), gone = new Set(LESION_IDS.filter((id) => FAMILIES.filter((f) => f.axes.includes(id)).every((f) => outIds.has(f.id))));
@@ -496,7 +513,7 @@ export function createFromReadings(ctx) {
     if (heart) words.push('a heart lesion');
     for (const id of LESION_IDS) if (gone.has(id) && !(heart && (id === 'rhf' || id === 'constr'))) { const sh = LESION[id].short; words.push(/^[A-Z][a-z]/.test(sh) ? sh[0].toLowerCase() + sh.slice(1) : sh); }
     // (ruled out for what the mix does together, not for a lesion that is out on its own; a mix that only adds a trace to a smaller one is not ruled out, it is not needed)
-    const rest = out.filter((f) => f.id !== 'none' && !f.redundant && !FAMILY[f.id].axes.some((id) => gone.has(id)));
+    const rest = out.filter((f) => f.id !== 'none' && !f.redundant && !FAMILY[f.id].axes.some((/** @type {string} */ id) => gone.has(id)));
     const list = words.length > 1 ? `${words.slice(0, -1).join(', ')} or ${words[words.length - 1]}` : words[0];
     const parts = [];
     if (outIds.has('none')) parts.push('a normal liver');
@@ -505,9 +522,9 @@ export function createFromReadings(ctx) {
     return parts.length ? `Does not match your readings: ${parts.join(', and ')}.` : null;
   }
   // (Pressures that cannot all be true together are kept and said, quietly: a wrong zero level or a slip is not a disease. Review E8.)
-  const notes = (res) => (res.warnings?.length ? h('div', { class: 'fr-notes' }, res.warnings.map((w) => h('p', { class: 'fr-note' }, w.text))) : null);
+  const notes = (/** @type {Ranked} */ res) => (res.warnings?.length ? h('div', { class: 'fr-notes' }, res.warnings.map((w) => h('p', { class: 'fr-note' }, w.text))) : null);
   // The textbook case or the one to guess, with what the search found, once the scenarios are up (review T1, T2).
-  function caseBanner(res) {
+  function caseBanner(/** @type {Ranked} */ res) {
     const c = TRY_CASES.find((x) => x.id === state.caseId);
     if (!c) return null;
     const lead = res.families.find((f) => !f.redundant), play = res.play.length ? res.play : lead ? [lead] : [];
@@ -529,7 +546,7 @@ export function createFromReadings(ctx) {
         h('span', { class: 'fr-rl' }, h('b', {}, c.label), h('i', {}, `${Object.keys(c.readings).length} readings`)), h('span', {}), svgIcon('chev-right', 'fr-chev')))))),
       h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'steps'; show(); } }, 'Back'))));
   }
-  function startCase(c, guess) {
+  function startCase(/** @type {typeof TRY_CASES[number]} */ c, /** @type {boolean} */ guess) {
     state.raw = { ...c.readings }; state.caseId = c.id; state.guess = new Set(); state.guessed = false; state.open = new Set(); state.edit = false; state.back = null; state.step = 0;
     clearTimeout(askT); remote.set(entered());
     state.view = guess ? 'guess' : 'results';
@@ -538,7 +555,7 @@ export function createFromReadings(ctx) {
   /** Guess first: the readings, then the lesions the learner thinks explain them, then the scenarios. */
   function guessView() {
     const res = remote.peek(entered()), have = Object.keys(res.readings);
-    const picks = ['none', ...LESION_IDS], word = (id) => (id === 'none' ? 'No lesion' : LESION[id].short);
+    const picks = ['none', ...LESION_IDS], word = (/** @type {string} */ id) => (id === 'none' ? 'No lesion' : LESION[id].short);
     const reveal = h('button', { type: 'button', class: 'ui-b ui-b-primary fr-next', onclick: () => { state.guessed = true; state.view = 'results'; show(); } }, 'Show what the search finds');
     const revealBtn = /** @type {HTMLButtonElement} */ (reveal);
     revealBtn.disabled = !state.guess.size;
@@ -555,14 +572,16 @@ export function createFromReadings(ctx) {
     return h('div', { class: 'fr-guess' },
       h('p', { class: 'fr-q' }, 'Which lesion explains these readings?'),
       h('p', { class: 'fr-small' }, 'Pick up to three, or no lesion. Then see what the search finds.'),
-      h('div', { class: 'fr-yr' }, h('div', { class: 'fr-chips' }, have.map((k) => h('span', { class: 'fr-rc fr-rc-static' }, `${READINGS[k].short} ${chipText(k, res.readings[k])}`)))),
+      h('div', { class: 'fr-yr' }, h('div', { class: 'fr-chips' }, have.map((k) => h('span', { class: 'fr-rc fr-rc-static' },
+        `${/** @type {Readonly<Record<string, Reading>>} */ (READINGS)[k].short} ${chipText(k, res.readings[k])}`)))),
       pills,
       h('div', { class: 'fr-foot' }, h('div', { class: 'fr-btns' }, h('button', { type: 'button', class: 'ui-b ui-b-secondary', onclick: () => { state.view = 'cases'; show(); } }, 'Back'), reveal)));
   }
   // ── The scenarios: results-view.js (option A, "scenario first", 11 Dec 2026). The view is built once; each round of the live fit is written into it in place
   // (numbers, ticks, words), and it is built again under the shared fade only when the scenarios or their order change. ──
-  let live = null;
-  const resultCtx = (res) => ({ status: remote.status(), ...remote.progress(), raw: liveRaw(state.raw), ruled: res.ready ? ruledOutText(res) ?? '' : '', waitingWords: WAITING_WORDS });
+  let live = /** @type {ReturnType<typeof buildResults> | null} */ (null);
+  const resultCtx = (/** @type {Ranked} */ res) => ({ status: remote.status(), ...remote.progress(), raw: liveRaw(state.raw),
+    ruled: res.ready ? ruledOutText(res) ?? '' : '', waitingWords: WAITING_WORDS });
   function resultView() {
     const res = remote.peek(entered());   // (what was entered, over the grid and every patient the refinement has added: one source, never a result left over from earlier)
     // (the leader opens on arrival until a card is opened or shut by hand, as the mock shows it)
@@ -581,12 +600,12 @@ export function createFromReadings(ctx) {
   }
 
   // (11 Dec 2026: the patient a fit opens is the engine's patientFor: for a paired fit, the patient before the TIPS and then the steps that put the stent in, saved with the record)
-  async function openYours(f) {
+  async function openYours(/** @type {Family} */ f) {
     const res = remote.peek(entered()), r = { ...res.readings }, pt = patientForFacts(f.id, f.best.p, res.facts);
     try { await ctx.openYours(pt.f, pt.p, r, pt.steps); closePopover(); } catch { announce('The patient could not be made right now.'); }
   }
   function startOver() { state.openTouched = false; state.caseId = null; state.guess = new Set(); state.guessed = false; state.raw = {}; state.step = 0; state.view = 'steps'; state.edit = false; state.back = null; state.open = new Set(); remote.set({}); show(); }
-  function go(d) {
+  function go(/** @type {number} */ d) {
     if (state.view === 'review') { if (d > 0) { clearTimeout(askT); remote.set(entered()); state.view = 'results'; show(); } return; }
     const to = state.step + d;
     if (state.edit || to >= STEPS.length) {
@@ -601,12 +620,15 @@ export function createFromReadings(ctx) {
   const viewNow = () => (state.view === 'steps' ? stepView() : state.view === 'review' ? reviewView() : state.view === 'cases' ? casesView() : state.view === 'guess' ? guessView() : resultView());
   // The body's content swapped with the shared fade; the sheet itself never closes and opens again.
   // `focus`: a reading to put the cursor in once its step is up (a tap on it in the review).
-  function show(focus = null) {
+  function show(/** @type {string | null} */ focus = null) {
     if (!body) return;
     swapFade(body, () => {
-      body.replaceChildren(viewNow());
+      /** @type {HTMLElement} */ (body).replaceChildren(viewNow());
       if (state.view === 'steps') liveParts();
-      if (focus) { const t = body.querySelector(`input[data-k="${focus}"]`) || body.querySelector(`[data-k="${focus}"] button[aria-pressed="true"]`); t?.focus({ preventScroll: true }); }
+      if (focus) {
+        const t = /** @type {HTMLElement | null} */ (/** @type {HTMLElement} */ (body).querySelector(`input[data-k="${focus}"]`)
+          || /** @type {HTMLElement} */ (body).querySelector(`[data-k="${focus}"] button[aria-pressed="true"]`)); t?.focus({ preventScroll: true });
+      }
     });
   }
   // Each round of the live fit is written into the view that is up (results-view.js update: numbers, ticks and words in their slots, no layout), so the list follows
@@ -615,11 +637,11 @@ export function createFromReadings(ctx) {
     if (state.view !== 'results' || !body) return;
     const res = remote.peek(entered());
     if (live && live.update(resultsModel(res, resultCtx(res)))) return;
-    swapFade(body, () => body.replaceChildren(resultView()));
+    swapFade(body, () => /** @type {HTMLElement} */ (body).replaceChildren(resultView()));
   }
 
   return {
-    open(anchor) {
+    open(/** @type {unknown} */ anchor) {
       body = h('div', { class: 'fr-body' });
       el = popover(anchor, h('div', { class: 'fr' }, h('div', { class: 'fr-head' }, svgIcon('rewind', 'fr-ic'), h('b', {}, 'From readings'), h('span', {}, 'Work backward from what you measured')), body), { onClose: () => { clearTimeout(askT); offRemote?.(); offRemote = null; body = null; el = null; } });
       if (!el) return;

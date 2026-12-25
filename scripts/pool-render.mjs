@@ -6,7 +6,7 @@
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { deflateSync } from 'node:zlib';
-(globalThis).location = { search: '', pathname: '/', hostname: 'localhost' };
+globalThis.location = /** @type {Location} */ (/** @type {unknown} */ ({ search: '', pathname: '/', hostname: 'localhost' }));
 const { organsReady, setOrganData, ORGAN_MESHES } = await import('../src/scene/organs/meshes.ts');
 const { OrganLayer } = await import('../src/scene/organs/layer.ts');
 const { createShared } = await import('../src/scene/materials/cel.ts');
@@ -34,13 +34,13 @@ async function shot(look, total, phase = 0) {
   const t = bodyTargets((await presetState('cirr-decomp')).frame, {}, null);
   layer.setBody({ ...t, bleed: { active: true, site: 'VAR', rate: 90, total } }, true);
   for (let i = 0; i < 150; i++) layer.update(1000 + i * 33);
-  const o = layer.byId.get('stomach'), u = o.toon.uniforms, g = o.toonMesh.geometry;
+  const o = /** @type {NonNullable<ReturnType<typeof layer.byId.get>>} */ (layer.byId.get('stomach')), u = o.toon.uniforms, g = o.toonMesh.geometry;
   const v3 = (x) => [x.x, x.y, x.z], v4 = (x) => [x.x, x.y, x.z, x.w];
   const col = (x) => [x.r, x.g, x.b];
   const o1 = col(u.o1.value), o2 = col(u.o2.value), page = col(u.page.value), layerA = u.layer.value;
   const ogLight = v4(u.ogLight.value), ogDark = v4(u.ogDark.value), volLight = v4(u.volLight.value), volShade = v4(u.volShade.value), volGeo = v4(u.volGeo.value), steps = v3(u.shadeSteps.value);
   const box = v4(u.box.value), pa = v4(u.poolA.value), pl = v4(u.poolLand.value), pd = v3(u.poolDelta.value);
-  const pos = g.getAttribute('position'), nrm = g.getAttribute('shadeN'), idx = g.index.array;
+  const pos = g.getAttribute('position'), nrm = g.getAttribute('shadeN'), idx = /** @type {NonNullable<typeof g.index>} */ (g.index).array;
   const img = new Float32Array(W * H * 3);
   for (let i = 0; i < W * H; i++) { img[i * 3] = page[0]; img[i * 3 + 1] = page[1]; img[i * 3 + 2] = page[2]; }
   const zb = new Float32Array(W * H).fill(-1e9);

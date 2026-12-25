@@ -3,14 +3,16 @@
 import type { Camera, Material, Mesh, Object3D } from 'three';
 import { clock } from '../../clock/frame.ts';
 import { whenQuiet, type QuietJob } from '../../clock/idle.ts';
+import { knownName } from '../../shared/debug/flags.ts';
 import { drawnPrograms, linking, primeFirstUse, primeForCompile, warmPrograms, WARM_SLICE_MS, type WarmRenderer } from './warm.ts';
 
 export interface Split { first: Object3D[]; rest: Object3D[] }
 
-const LINK_KEYS = new Set(['perf', 'r', 'script', 'slide', 'slideId', 'preset', 'home']);
-/** The plain address and the links a person opens (a talk, a slide, a patient) split the warm-up; a tool's address (a capture, an audit) builds everything first. */
+const LINK_KEYS = new Set(['perf', 'r', 'script', 'slide', 'slideId', 'at', 'preset', 'home']);
+/** The plain address and the links a person opens (a talk, a slide, a patient) split the warm-up, as do words the app does not read (a messaging app's tracking tag);
+ *  a tool's address (a capture, an audit) builds everything first. */
 export function splitStart(search: string): boolean {
-  return [...new URLSearchParams(search).keys()].every((k) => LINK_KEYS.has(k));
+  return [...new URLSearchParams(search).keys()].every((k) => LINK_KEYS.has(k) || !knownName(k));
 }
 
 /** One object for each material, shown ones first (every parent visible); of the rest, those under `last` (the closer views) come last. */

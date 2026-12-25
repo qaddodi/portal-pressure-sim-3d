@@ -1,10 +1,11 @@
-const DX = [], SL = [], TN = [];   // (a curve's spans: run in x, slope, tangent)
+// @ts-check
+const DX = /** @type {number[]} */ ([]), SL = /** @type {number[]} */ ([]), TN = /** @type {number[]} */ ([]);   // (a curve's spans: run in x, slope, tangent)
 
 /**
  * Control points of the curve through pts (monotone cubic, Fritsch–Carlson), written into `out`, eight numbers to a span
  * [x0, y0, c1x, c1y, c2x, c2y, x1, y1]; returns the number of spans, or 0 where fewer than three points are joined by straight lines.
  */
-export function monotoneInto(pts, out) {
+export function monotoneInto(/** @type {ReadonlyArray<ReadonlyArray<number>>} */ pts, /** @type {number[]} */ out) {
   const n = pts.length;
   if (n < 3) return 0;
   for (let i = 0; i < n - 1; i++) { DX[i] = pts[i + 1][0] - pts[i][0] || 1e-6; SL[i] = (pts[i + 1][1] - pts[i][1]) / DX[i]; }
@@ -24,11 +25,11 @@ export function monotoneInto(pts, out) {
   return n - 1;
 }
 
-const SEGS = [];   // (monotoneInto's spans for the functions below, which finish with them before they return)
+const SEGS = /** @type {number[]} */ ([]);   // (monotoneInto's spans for the functions below, which finish with them before they return)
 
 // Control points of the curve through pts (monotone cubic, Fritsch–Carlson): one [x0, y0, c1x, c1y, c2x, c2y, x1, y1]
 // per span, or null where fewer than three points are joined by straight lines. (monotoneInto's numbers, as fresh lists.)
-export function monotoneSegs(pts) {
+export function monotoneSegs(/** @type {ReadonlyArray<ReadonlyArray<number>>} */ pts) {
   const spans = monotoneInto(pts, SEGS);
   if (!spans) return null;
   const out = [];

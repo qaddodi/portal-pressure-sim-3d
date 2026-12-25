@@ -5,7 +5,6 @@
 // SHEET_CLOSE_SHARE of the page's width, goes back; a short pull comes home) as the sheets' own do. It moves by `transform` (never `translate`, which a sheet's own ride writes), and what it
 // covers by `transform` and `opacity`; or, on a card whose height glide rides what is inside it by `transform` (Treat), by `translate` (prop), one property per mover;
 // written by the clock (menu/motion.ts), never by a timer. A sideways drag only: a vertical one scrolls the page's list (touch-action: pan-y).
-// @ts-ignore plain JS copied
 import { easeArrive, settleSlope, releaseSpeed, isFlick, D_SMALL, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 import { CARRY_MAX, easeCarry } from '../../shared/motion.ts';
 import { follow, glide, type Glide } from '../menu/motion.ts';

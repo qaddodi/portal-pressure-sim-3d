@@ -24,7 +24,7 @@ import { watchContext } from './context-loss.ts';
 import { setGlLoss } from '../clock/gl-loss.ts';
 import { firstDraw, spanAsync } from '../boot/spans.ts';
 import { splitStart, splitForFirstPicture, warmRest, warmShown, type RestJob, type Split } from './materials/warm-split.ts';
-import { whenLinkOpened } from '../boot/link-open.ts';
+import { whenLinkShown } from '../boot/link-shown.ts';
 import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
@@ -151,7 +151,7 @@ function SceneBridge() {
     // (only what the first picture draws is waited for, the rest follows the lift: materials/warm-split.ts)
     const shownOnly = async (): Promise<unknown> => {
       if (!splitStart(location.search)) return whole();
-      await spanAsync('link:open', () => whenLinkOpened(bootBeat));
+      await spanAsync('link:shown', () => whenLinkShown(bootBeat));
       // (the organs came after the stall guard let the first frame go: nothing would start the rest, so all is built here; a link into the Lobule or Sinusoid builds all, as their priming needs)
       if (compiled.current || (cel.figureView !== 'body' && cel.figureView !== 'circuit')) return whole();
       split.current = splitForFirstPicture(cel.scene, [cel.lobule.group, cel.sinus.group]);

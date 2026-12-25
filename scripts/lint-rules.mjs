@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseAst } from 'rolldown/parseAst';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
 import { FACTS, factKeyOf } from '../src/clinical/facts.ts';
+import { knownName } from '../src/shared/debug/flags.ts';
 
 const under = (p, ...dirs) => dirs.some((d) => p === d || p.startsWith(`${d}/`));
 // the copied engine and its worker host are not this app's code (and the host has no animation frames)
@@ -73,7 +74,7 @@ const landsAtOnce = (c, alt) => {
   return v === 0 && timed(top);
 };
 /** whether `node` or a node under it passes `pred` (not looking inside a node `stop` passes: a function defined in the branch is not the branch) */
-const has = (node, pred, stop = () => false) => {
+const has = (node, pred, stop = /** @type {(node: { type: string }) => boolean} */ (() => false)) => {
   if (!node || typeof node !== 'object') return false;
   if (Array.isArray(node)) return node.some((c) => has(c, pred, stop));
   if (typeof node.type === 'string') { if (pred(node)) return true; if (stop(node)) return false; }
@@ -195,6 +196,12 @@ export const RULES = {
       if (!to.startsWith('src/') || (under(path, 'src/scene') && under(to, 'src/ui') && !under(to, 'src/ui/debug'))) return false;
       return layerOf(to) > layerOf(path);
     },
+  },
+  /** The vendored engine is reached through src/engine only (25 Dec review, F1): src/engine/model/<name>.ts carries each of its modules, so a move inside the engine is mended in one file.
+   *  Old imports stand until their line is touched (TOUCHED_RULES); `import type` is not counted. */
+  'engine-through-facade': {
+    applies: (p) => under(p, 'src') && !vendored(p),
+    visit: (n, text, path) => n.importKind !== 'type' && n.exportKind !== 'type' && importTarget(path, importedFrom(n)).startsWith('src/engine/hales/'),
   },
   /** src/shared is below the scene and the screen: it imports from neither (strict). */
   'shared-imports-up': {
@@ -328,6 +335,18 @@ export const RULES = {
   'paper-round-twice': {
     applies: (p) => !vendored(p) && under(p, 'src/ui/charts'),
     visit: (n) => n.type === 'CallExpression' && unwrap(n.callee)?.type === 'Identifier' && unwrap(n.callee).name === 'paperWhole',
+  },
+  /** Every name read from the page's address is a row of FLAGS (src/shared/debug/flags.ts): an unlisted one is shut on the released app and reads as a tracking tag at boot (25 Dec review F4, F6). */
+  'unknown-flag': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'CallExpression') return false;
+      const c = unwrap(n.callee), a = n.arguments[0];
+      if (a?.type !== 'Literal' || typeof a.value !== 'string') return false;
+      const raw = c.type === 'MemberExpression' && !c.computed && ['get', 'has'].includes(c.property.name)
+        && unwrap(c.object).type === 'NewExpression' && unwrap(c.object).callee.name === 'URLSearchParams';
+      return (raw || ['flagValue', 'flagOn', 'flagNumber'].includes(callName(n))) && !knownName(a.value);
+    },
   },
   'raw-time': {
     applies: (p) => !vendored(p) && !under(p, 'src/clock'),
@@ -918,9 +937,9 @@ export function lintFiles(files) {
   const hits = [];
   for (const { path, text } of files) {
     const active = Object.entries(RULES).filter(([, r]) => r.applies(path));
-    if (!active.length) continue;
-    let ast;
-    try { ast = parseAst(text, { lang: /\.m?js$/.test(path) ? 'jsx' : path.endsWith('x') ? 'tsx' : 'ts' }); } catch (e) { hits.push({ rule: 'parse-error', path, line: 1, text: String(e.message ?? e).split('\n')[0] }); continue; }
+    if (!active.length) continue; let ast;
+    try { ast = parseAst(text, { lang: /\.m?js$/.test(path) ? 'jsx' : path.endsWith('x') ? 'tsx' : 'ts' }); } catch (/** @type {any} */ e) { hits.push({ rule: 'parse-error', path, line: 1,
+      text: String(e.message ?? e).split('\n')[0] }); continue; }
     const lineOf = (pos) => { let l = 1; for (let i = text.indexOf('\n'); i !== -1 && i < pos; i = text.indexOf('\n', i + 1)) l++; return l; };
     const walk = (n) => {
       for (const [rule, r] of active) {
@@ -985,7 +1004,7 @@ export function importCycles(files) {
  *  They are not counted in a file any more. A hit fails when it sits on a line the branch adds or changes (scripts/touched-lines.mjs), unless the line says `lint-ok <rule>: <why>`; the old hits
  *  stand until someone touches that line. Every other rule is strict: one hit fails. A new rule is strict unless it is added here, and a rule that reaches no hits is deleted from here. */
 
-export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'layer-order']);
+export const TOUCHED_RULES = new Set(['motion-literal', 'raw-time', 'layout-read', 'reduced-motion-skip', 'unsafe-cast', 'raw-colour', 'store-patch-set', 'scene-imports-ui', 'escape-outside-layers', 'layer-order', 'engine-through-facade']);
 
 /** The hits of TOUCHED_RULES that fail: on a touched line, and not marked `lint-ok <rule>`. `touched` is touchedLines().touched (null: not known, nothing fails here: the caller reports that). `textOf(path)` is the file's text. */
 export function touchedHits(hits, touched, textOf, isTouched) {
@@ -1046,6 +1065,14 @@ export function storeTableProblems(made, doc) {
   for (const k of listed) if (!have.has(k)) problems.push(`docs/store-owners.md: the row ${k.split(' ')[0]} in ${k.split(' ')[1]} names a store that is not made there (moved or gone: fix the row)`);
   if (rows.length !== listed.size) problems.push('docs/store-owners.md: a store is listed twice');
   return problems;
+}
+
+/** `@ts-ignore` and `@ts-nocheck` hide every error of a line or a file, a renamed engine export among them. Returns the lines holding one as a directive.
+ *  `@ts-expect-error` is the way: it fails as soon as there is nothing left to hide. */
+export function typeSilencers(text) {
+  const out = [];
+  text.split('\n').forEach((l, i) => { if (/(?<![`'"])(?:\/\/|\/\*+)\s*@ts-(?:ignore|nocheck)\b/.test(l)) out.push(i + 1); });
+  return out;
 }
 
 /** A directive for a linter this project does not run (16 Dec review PROC-08): there is no ESLint (no dependency, no config), so `eslint-disable` comments guard nothing and make a check look done that never ran.

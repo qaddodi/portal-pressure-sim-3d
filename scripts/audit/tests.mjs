@@ -7,17 +7,17 @@ import { ROOT } from './world.mjs';
 export const allTestFiles = () => readdirSync(`${ROOT}tests`).filter((f) => f.endsWith('.test.ts')).sort();
 
 /** Runs `names` (files under tests/) and returns one result per file: { file, pass, fail, skip, failures: [{ name, message }] }, and the seconds it took. `onFile(file)` is told as each file ends. */
-export async function runTestFiles(names, { concurrency = 4, onFile = () => {} } = {}) {
+export async function runTestFiles(names, { concurrency = 4, onFile = /** @type {(file: string) => void} */ (() => {}) } = {}) {
   const t0 = Date.now(), by = new Map(names.map((n) => [n, { file: n, pass: 0, fail: 0, skip: 0, failures: [] }]));
   const abs = names.map((n) => `${ROOT}tests/${n}`);
   if (!abs.length) return { results: [], seconds: 0 };
-  const stream = run({ files: abs, concurrency, forceExit: true, cwd: ROOT });
+  const stream = run(/** @type {Parameters<typeof run>[0]} */ ({ files: abs, concurrency, forceExit: true, cwd: ROOT }));
   const fileOf = (d) => (d.file ? d.file.replace(/^.*\/tests\//, '') : null);
   const seen = new Set();
   stream.on('test:pass', (d) => { const r = by.get(fileOf(d)); if (!r || d.nesting > 1) return; if (d.skip || d.todo) r.skip++; else r.pass++; });
   stream.on('test:fail', (d) => {
     const r = by.get(fileOf(d)); if (!r) return;
-    const e = d.details?.error, cause = e?.cause ?? e;
+    const e = /** @type {(Error & { failureType?: string, cause?: { message?: string } }) | undefined} */ (d.details?.error), cause = e?.cause ?? e;
     if (e?.failureType === 'subtestsFailed') return;
     r.fail++;
     r.failures.push({ name: d.name, message: String(cause?.message ?? e?.message ?? 'failed').split('\n').slice(0, 6).join('\n').slice(0, 600) });

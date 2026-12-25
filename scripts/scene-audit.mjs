@@ -44,13 +44,13 @@ const scene = new CelScene();
 const construct = { ms: Date.now() - t0, baked: !!bakedSkins() };
 
 /** The eased values that must never jump: [name, read]. Private fields are read on purpose; a renamed one reads undefined and is reported by `missing`. */
-const probes = new Map();
+const probes = /** @type {Map<string, () => number>} */ (new Map());
 // (what is DRAWN: the shader's reveal, which a driven vessel's own clock eases; `presence.amountOf` is only the state of those)
 for (const v of NETWORK) { const o = scene.vesselObject(v.id); if (o?.toon?.uniforms?.reveal) probes.set(`reveal:${v.id}`, () => (o.group.visible || v.id.includes('~F') ? o.toon.uniforms.reveal.value : 0)); }   // (a tributary fan's group is switched off at the change's half-way, where its shader has already faded it to nothing (scene.ts pushFades): the switch is no pop, only its reveal counts)
 probes.set('circuit.t', () => scene.circuit.t);
 probes.set('cavaWhole', () => scene.cavaE.value);   // (the cava's whole-ness is the Ease `cavaE` since R7a: .value is drawn, .target is where it is heading)
 probes.set('fadeNow', () => scene.fadeNow);
-const missing = ['circuit.t', 'cavaWhole', 'fadeNow'].filter((k) => typeof probes.get(k)() !== 'number');
+const missing = ['circuit.t', 'cavaWhole', 'fadeNow'].filter((k) => typeof /** @type {() => number} */ (probes.get(k))() !== 'number');
 
 // The audit turns the scene by hand on its own timeline (16 ms a frame). Page time must be that timeline: an Ease stamps clock.now() when it is asked to move, so on the wall clock the first step of every ease
 // measured the gap between the two timelines (up to 100 ms of motion in one frame) and the cava's ease read as a pop on four steps (27 Nov review, C2). It starts where the wall clock stands, so nothing built before it runs backwards.
@@ -58,23 +58,27 @@ const missing = ['circuit.t', 'cavaWhole', 'fadeNow'].filter((k) => typeof probe
 let clockNow = clock.now(), insideUpdateSince = null;
 driveClockTime(() => clockNow + (insideUpdateSince === null ? 0 : performance.now() - insideUpdateSince));
 const stats = () => ({ rebuilds: 0, worstMs: 0, lastNode: '', ...(scene.skins?.stats ?? {}) });
+/** @typedef {{ each?: ((t: number) => void) | null, goals?: (() => [string, number, number][]) | null, instant?: boolean }} StepOpts */
+
 /** Run `seconds` of frames from the scene's own clock; `each(t)` may feed a frame first. Returns the step's row. */
-function run(name, begin, { each = null, goals = null, instant = false } = {}) {
-  const before = new Map([...probes].map(([k, f]) => [k, f()])), s0 = stats();
+function run(/** @type {string} */ name, /** @type {() => void} */ begin, /** @type {StepOpts} */ { each = null, goals = null, instant = false } = {}) {
+  const before = new Map([...probes].map(([k, f]) => /** @type {[string, number]} */ ([k, f()]))), s0 = stats();
   begin();
   let worst = 0, worstAt = 0, worstLaps = '', prev = before, over50 = 0; const pops = new Map();
   for (let t = 0; t <= SECONDS * 1000; t += DT) {
     each?.(t); clockNow += DT;
     const lap0 = { ...scene.systemMs };
     const a = performance.now(); insideUpdateSince = a; scene.update(clockNow); insideUpdateSince = null; const ms = performance.now() - a;
-    if (ms > worst) { worst = ms; worstAt = t; worstLaps = Object.entries(scene.systemMs).map(([k, v]) => [k, v - (lap0[k] ?? 0)]).filter(([, v]) => v > 0.5).sort((x, y) => y[1] - x[1]).slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '); }
+    if (ms > worst) { worst = ms; worstAt = t; worstLaps = Object.entries(scene.systemMs).map(([k, v]) => /** @type {[string, number]} */ ([k, v - (lap0[k] ?? 0)])).filter(([, v]) => v > 0.5).sort((x,
+      y) => y[1] - x[1]).slice(0, 4).map(([k, v]) => `${k} ${v.toFixed(1)}`).join(', '); }
     if (ms > BUDGET.updateMs) over50++;
-    for (const [k, f] of probes) { const v = f(), d = Math.abs(v - prev.get(k)); if (d > BUDGET.pop && !pops.has(k)) pops.set(k, { at: t, from: +prev.get(k).toFixed(3), to: +v.toFixed(3) }); prev.set(k, v); }
+    for (const [k, f] of probes) { const v = f(), d = Math.abs(v - /** @type {number} */ (prev.get(k)));
+      if (d > BUDGET.pop && !pops.has(k)) pops.set(k, { at: t, from: +/** @type {number} */ (prev.get(k)).toFixed(3), to: +v.toFixed(3) }); prev.set(k, v); }
   }
   const s1 = stats(), stuck = [];
   for (const [k, goal, now] of goals?.() ?? []) if (Math.abs(goal - now) > BUDGET.settle) stuck.push(`${k}: goal ${goal}, now ${+now.toFixed(3)}`);
-  const row = { step: name, updateMaxMs: +worst.toFixed(1), at: worstAt, worstLaps, over50, rebuilds: s1.rebuilds - s0.rebuilds, worstRebuildMs: +s1.worstMs.toFixed(0), lastNode: s1.lastNode, pops: [...pops].map(([k, v]) => ({ k, ...v })), stuck };
-  row.fail = [];
+  const row = { step: name, updateMaxMs: +worst.toFixed(1), at: worstAt, worstLaps, over50, rebuilds: s1.rebuilds - s0.rebuilds, worstRebuildMs: +s1.worstMs.toFixed(0), lastNode: s1.lastNode,
+    pops: [...pops].map(([k, v]) => ({ k, ...v })), stuck, fail: /** @type {string[]} */ ([]) };
   if (row.updateMaxMs > BUDGET.updateMs) row.fail.push(`update ${row.updateMaxMs} ms > ${BUDGET.updateMs}`);
   if (row.rebuilds > BUDGET.rebuilds) row.fail.push(`${row.rebuilds} skin rebuilds > ${BUDGET.rebuilds} (${row.lastNode})`);
   if (instant) row.pops = [];
@@ -104,7 +108,7 @@ if (STEPS.includes('pick')) {
   rows.push(run('pick the cava, playing (2)', () => scene.setNamedVessels(['IVC_IS']), { each: (t) => { if (t % 96 === 0) adopt({ ...base, running: true, gen: (base.gen ?? 0) + 1000 + t }); }, goals: () => [['cavaWhole (playing)', scene.cavaE.target, scene.cavaE.value]] }));
   scene.setNamedVessels([]); scene.pick(null);
 }
-if (STEPS.includes('views')) for (const v of ['circuit', 'body', 'lobule', 'sinusoid', 'body']) rows.push(run(`view -> ${v}`, () => scene.setView(v, clockNow)));
+if (STEPS.includes('views')) for (const v of /** @type {const} */ (['circuit', 'body', 'lobule', 'sinusoid', 'body'])) rows.push(run(`view -> ${v}`, () => scene.setView(v, clockNow)));
 if (base && STEPS.includes('play')) rows.push(run('play (steady)', () => {}, { each: (t) => { if (t % 96 === 0) adopt({ ...base, running: true, gen: (base.gen ?? 0) + 5000 + t }); } }));
 
 const failed = rows.filter((r) => r.fail.length);

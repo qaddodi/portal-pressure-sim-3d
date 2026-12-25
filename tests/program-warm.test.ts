@@ -231,7 +231,8 @@ test('the warm-up compiles every drawable as its filled geometry will draw: none
 test('a plain start splits the warm-up: the first picture first, every other material after, the closer views last', async () => {
   const { splitStart, splitForFirstPicture } = await import('../src/scene/materials/warm-split.ts');
   // (25 Dec review F2: a talk or patient link built all 102 under the splash)
-  for (const q of ['', '?perf', '?perf&r=12', '?script=ascites', '?script=a&slide=3', '?script=a&slideId=x&r=1', '?preset=healthy', '?home=present']) assert.ok(splitStart(q), `${q} splits`);
+  for (const q of ['', '?perf', '?perf&r=12', '?script=ascites', '?script=a&slide=3', '?script=a&at=x&r=1', '?preset=healthy', '?home=present']) assert.ok(splitStart(q), `${q} splits`);
+  for (const q of ['?utm_source=mail&utm_medium=text', '?fbclid=IwAR0x', '?gclid=1&perf', '?script=a&utm_source=mail']) assert.ok(splitStart(q), `${q}: a tag the app does not read changes nothing`);
   for (const q of ['?capture=1', '?audit', '?script=ascites&capture']) assert.ok(!splitStart(q), `${q} builds everything under the splash`);
   const sc = await bootScene();
   const micro = [sc.lobule.group, sc.sinus.group];
@@ -268,9 +269,9 @@ test('after the lift, what has come into view since the split is asked for at on
 });
 
 test('the warm-up waits for what the address names to open, and no longer than its cap', async () => {
-  const { linkOpened, whenLinkOpened } = await import('../src/boot/link-open.ts');
-  linkOpened();
+  const { linkShown, whenLinkShown } = await import('../src/boot/link-shown.ts');
+  linkShown();
   let beats = 0;
-  await whenLinkOpened(() => { beats++; });
+  await whenLinkShown(() => { beats++; });
   assert.equal(beats, 0, 'an address already open is not waited for');
 });

@@ -1,3 +1,6 @@
+// @ts-check
+
+/** @import { IrScript, IrValues, MonState, MonPen, Sev } from '../ir-types.d.ts' */
 import { fmt } from '../ir-shims.js';
 import { hvpgSev, HVPG_WORDS, NOT_SHOWN, NOT_MEASURABLE } from '../../../../engine/hales/portal/pressure-cuts.js';
 import { T, balloonAt, levelAt, dampAt, pressureAt, WEDGE_DAMP } from '../../kit/hvpg-clock.js';
@@ -9,7 +12,8 @@ export { NOT_SHOWN, NOT_MEASURABLE };   // (whether the vein is blocked is the e
 export const TB = { probe0: T.zoom + 300, probe1: T.zoom + 3900, abort: T.zoom + 3900, back: T.zoom + 5300, end: T.zoom + 8700 };   // (from the end of the catheter's way in, as it was: 4600, 8200, 8200, 9600, 13000)
 export const ABORT_MSG = 'Unable to cannulate the hepatic vein: procedure aborted';
 /** The measure button's words: it says what is happening, and the result's arrival ends the measuring (the catheter still coming out is not a measurement). */
-export const measureLabel = (running, hasResult) => (running ? (hasResult ? 'Withdrawing the catheter…' : 'Measuring…') : hasResult ? 'Measure again' : 'Measure HVPG');
+export const measureLabel = (/** @type {boolean} */ running, /** @type {boolean} */ hasResult) =>
+  (running ? (hasResult ? 'Withdrawing the catheter…' : 'Measuring…') : hasResult ? 'Measure again' : 'Measure HVPG');
 export const STEPS = [
   ['enter', 'Catheter in', 'Right internal jugular access: the balloon catheter passes through the SVC, the right atrium and the IVC into the right hepatic vein.', 'Catheter'],
   ['free', 'Free pressure (FHVP)', 'With the balloon deflated, the tip records the hepatic venous outflow pressure.', 'Free'],
@@ -20,8 +24,10 @@ export const STEPS = [
 export const sevOf = hvpgSev;
 // The two readings carry the colour their tiles give them (the wedged as the portal pressure, the free as the IVC's).
 const SEV = { ok: 'ok', mid: 'caution', hi: 'danger' };
-const readOf = {};   // (the one reading rateOf is handed, {[k]: v}, rewritten in place: rateOf reads only that key and keeps nothing)
-export const sevOfRead = (k, v) => { readOf[k] = v; return SEV[rateOf(k, readOf)[0]] || ''; };
+const readOf = /** @type {Record<string, number>} */ ({});   // (the one reading rateOf is handed, {[k]: v}, rewritten in place: rateOf reads only that key and keeps nothing)
+export const sevOfRead = (/** @type {string} */ k, /** @type {number} */ v) => {
+  readOf[k] = v; return /** @type {Sev | ''} */ (SEV[/** @type {'ok' | 'mid' | 'hi'} */ (rateOf(k, readOf)[0])] || '');
+};
 export const SEV_WORD = { danger: HVPG_WORDS.danger[1], caution: HVPG_WORDS.caution[1], ok: HVPG_WORDS.ok[1] };   // (the one set of band words, pressure-cuts.js)
 // (The words a phase says, made once: a frame picks one by the band instead of building it.)
 export const ABORT_CAP = `${ABORT_MSG}. The hepatic vein is thrombosed (Budd–Chiari), so the catheter cannot enter it and no free or wedged pressure can be read. HVPG is not measurable.`;
@@ -34,6 +40,7 @@ export const RESULT_CAP = { danger: `${SEV_WORD.danger}. ${STEPS[3][2]}`, cautio
 // canvas left blank; null, or where the GPU cannot draw now, on this canvas as before.
 // The HVPG catheter's script: the free sweep, the balloon up and the pressure riding it to the wedge, the wedge read once it has held, then the HVPG.
 // (The monitor's number is the mean, as the callout on the figure reads it; it follows the trace only while the balloon is still changing it.)
+/** @type {IrScript} */
 export const HVPG_SCRIPT = {
   heads: HVPG_TEXT.heads, win: [T.free - 300, T.back], enterWord: 'Catheter advancing',   // (its words: the one table, monitor.js HVPG_TEXT)
   abort: ['Unable to cannulate hepatic vein', 'Unable to cannulate hepatic vein: procedure aborted', 'HVPG not measurable'],
@@ -45,7 +52,7 @@ export const HVPG_SCRIPT = {
     if (t < T.inflate) { o.label = 'FHVP'; o.num = fmt(v.fhvp, 1); o.col = 'free'; }
     else if (t < T.result) { o.label = t < T.wedge ? 'Balloon inflating' : t < T.callout ? 'Settling' : 'WHVP'; o.num = fmt(t < T.callout ? levelAt(t, v) : v.whvp, 1); o.col = 'wedge'; }
     else if (t < T.sum) { o.label = 'WHVP'; o.num = fmt(v.whvp, 1); o.col = 'wedge'; }
-    else { o.label = 'HVPG'; o.num = fmt(v.hvpg, 1); o.col = SEV_C[sevOf(v.hvpg)]; }
+    else { o.label = 'HVPG'; o.num = fmt(v.hvpg, 1); o.col = SEV_C[/** @type {Sev} */ (sevOf(v.hvpg))]; }
   },
   // (N6, trace callouts: a marker drops onto the trace where each reading is taken, the free as the free sweep ends, the wedge once the plateau has held.)
   drops: [[T.inflate - 80, 'Free', 'fhvp', 'free', 1], [T.callout, 'Wedge', 'whvp', 'wedge', -1]],
@@ -59,7 +66,8 @@ export const HVPG_SCRIPT = {
 // only that far; the tracing keeps more of its beat than a sealed one (LEAK_DAMP of the wedged damping, a drawing choice).
 export const LEAK_DAMP = 0.35;
 /** The leaking wedge read as if it were sound: the low WHVP and HVPG an operator would write down before the contrast injection. */
-export const LOW_SCRIPT = { ...HVPG_SCRIPT, damp: (tt) => WEDGE_DAMP * LEAK_DAMP * balloonAt(tt) };
+export const LOW_SCRIPT = /** @type {IrScript} */ ({ ...HVPG_SCRIPT, damp: (/** @type {number} */ tt) => WEDGE_DAMP * LEAK_DAMP * balloonAt(tt) });
+/** @type {IrScript} */
 export const LEAK_SCRIPT = {
   ...LOW_SCRIPT,
   status(t, v, st, o) {
@@ -69,11 +77,12 @@ export const LEAK_SCRIPT = {
   result: null, foot: [T.callout, 'HVPG not valid'],
 };
 // After the balloon is advanced past the branch: the same wedge as ever, its tick says what was done.
-export const REWEDGE_SCRIPT = { ...HVPG_SCRIPT, ticks: [[T.inflate, 're-wedged']] };
+export const REWEDGE_SCRIPT = /** @type {IrScript} */ ({ ...HVPG_SCRIPT, ticks: [[T.inflate, 're-wedged']] });
 /** The script a tracing is drawn on: the leaking wedge's (`low`: before anyone knows it leaks), the re-wedge's, else the HVPG's. */
-export const scriptOf = (st) => (st.leak ? (st.low ? LOW_SCRIPT : LEAK_SCRIPT) : st.rewedge ? REWEDGE_SCRIPT : HVPG_SCRIPT);
-const MST = { ph: 'idle', t: 0, v: null, running: false, wave: null, probing: false };   // (what the monitor is handed: kept, written in place)
-export function drawTrace(cv, st, g = null) {
+export const scriptOf = (/** @type {{ leak?: boolean, low?: boolean, rewedge?: boolean }} */ st) => (st.leak ? (st.low ? LOW_SCRIPT : LEAK_SCRIPT) : st.rewedge ? REWEDGE_SCRIPT : HVPG_SCRIPT);
+const MST = /** @type {MonState} */ ({ ph: 'idle', t: 0, v: null, running: false, wave: null, probing: false });   // (what the monitor is handed: kept, written in place)
+export function drawTrace(/** @type {object} */ cv,
+  /** @type {MonState & { leak?: boolean, low?: boolean, rewedge?: boolean }} */ st, /** @type {MonPen | null} */ g = null) {
   MST.ph = st.ph === 'idle' || st.ph === 'enter' || st.ph === 'abort' ? st.ph : 'run';
   MST.t = st.t; MST.v = st.v; MST.running = st.running; MST.wave = st.wave; MST.probing = !!st.blocked && st.t >= TB.probe0;
   drawMonitor(cv, g, scriptOf(st), MST);

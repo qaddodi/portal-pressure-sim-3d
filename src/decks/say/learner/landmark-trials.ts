@@ -32,7 +32,6 @@ export const LANDMARK_TRIALS: Readonly<Record<string, LearnerFields>> = {
   },
   'predesci-arms-2': {
     title: 'Effect on decompensation',
-    line: 'In PREDESCI, fewer patients on a beta-blocker decompensated, and most of the difference was ascites.',
   },
   groszmann: {
     title: 'Timolol before the development of varices',
@@ -47,7 +46,6 @@ export const LANDMARK_TRIALS: Readonly<Record<string, LearnerFields>> = {
   },
   bleed: {
     title: 'Red cell transfusion after a variceal bleed',
-    line: 'One unit of packed red cells brings his blood pressure to {map}. His portal vein pressure is {pv}. The transfusion trial asked when to give the next unit.',
     notes: 'Plasma and red cells are lost together, so the hemoglobin does not fall at the moment of the bleed. It falls over hours, as interstitial fluid enters the '
       + 'capillaries and the plasma volume is restored. The blood pressure and the heart rate therefore show the early loss better than the hemoglobin does. The '
       + '“Resuscitating an acute variceal bleed” talk explains this course. '
@@ -68,7 +66,6 @@ export const LANDMARK_TRIALS: Readonly<Record<string, LearnerFields>> = {
   },
   'transfusion-arms-2': {
     title: 'Portal pressure in the transfusion trial',
-    line: 'In the trial, the HVPG rose in the first 5 days only in the liberal arm.',
   },
   'who-tips': {
     title: 'Criteria for a preemptive TIPS',
