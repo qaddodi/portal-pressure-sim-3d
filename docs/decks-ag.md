@@ -18,7 +18,6 @@ doppler, encephalopathy, endoscopy, gastric-varices, gradients): 167 slides. H t
 | What a slide needs, and who owns each need | `src/decks/hp/hooks.ts` | one readiness table for every deck (`readiness(slide)`); see `docs/deck-authoring.md` |
 | The model chain (what the engine host's `sequence` plays) | `src/decks/hp/numbers.ts` (`chainOf`) | the presenter's rule, one copy for every deck |
 | `{pv}`, `{pv:0}`, `{co@slide}`, `{6 to 8 g}`, `{>=10 mmHg}`, `{#2}` | `src/ui/text/tokens.ts` | `valueText` is the formatter |
-| Parity rows | `src/parity/b13a.ts` | `deck:*` and `slide:*` rows, derived |
 
 **Present and wired.** A slide is present when its words, steps and camera are here. It is wired when every feature it needs has landed (`readiness(slide).wired`, `src/decks/hp/hooks.ts`). All 516 slides of the 42 decks are wired, and `tests/deck-readiness.test.ts` holds that, and that no slide needs a feature nobody owns.
 

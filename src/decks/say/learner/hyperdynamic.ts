@@ -36,7 +36,6 @@ export const HYPERDYNAMIC: Readonly<Record<string, LearnerFields>> = {
   },
   volume: {
     title: 'Sodium retention and expansion of the blood volume',
-    line: 'Dilated arteries are sensed as underfilled, so the kidneys retain sodium and water. The blood volume reaches {bv}, and ascites begins to accumulate.',
     notes: 'The effective arterial blood volume is the part of the arterial blood that perfuses the tissues. It falls when the splanchnic arteries dilate, because '
       + 'blood collects in the splanchnic circulation. The fall activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin, '
       + 'and the plasma volume expands. The arteries remain underfilled even so, because the added volume stays in the dilated splanchnic vessels and leaks into the '
@@ -63,7 +62,6 @@ export const HYPERDYNAMIC: Readonly<Record<string, LearnerFields>> = {
   },
   full: {
     title: 'Blood volume and portal pressure',
-    line: 'The blood volume is {bv}, and the [portal vein](pv) pressure is {pv}. Volume that expands the circulation expands the portal system too.',
     notes: 'Her blood volume is larger than in health, because the kidneys have retained sodium and water to fill the dilated arteries. The added volume increases the '
       + 'portal inflow, and the higher inflow raises the portal pressure while the intrahepatic resistance is unchanged. A loss of blood has the opposite effect. '
       + 'The next two sections follow this patient through a hemorrhage and a transfusion.',
@@ -81,8 +79,6 @@ export const HYPERDYNAMIC: Readonly<Record<string, LearnerFields>> = {
   },
   over: {
     title: 'Transfusion in variceal hemorrhage',
-    line: 'Eight units of red cells overshoot her starting volume and raise the portal pressure to {pv}, above the prebleed {pv@full}. The hemoglobin target is '
-      + '{fact:hb.transfuse.target}.',
     notes: 'In cirrhosis the dilated splanchnic circulation takes up the extra volume, and the portal inflow increases. The rise of the portal pressure above its '
       + 'prebleed level comes from work in portal hypertensive animals (Kravetz). For this reason transfusion in variceal hemorrhage is restrictive and starts at a '
       + 'hemoglobin {fact:hemoglobin.lt-7-gdl}. '

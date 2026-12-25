@@ -38,7 +38,7 @@ FILES = {
     'symbols': faces_of(CSS, 'Inter', lambda f: 'symbols' in f),
     'display': faces_of(CSS, DISPLAY, lambda f: not f.startswith('inter')),   # the display family's own files (its CSS also lists Inter's symbols and Greek for its fallback)
     'mono': faces_of(CSS, 'JetBrains Mono', latin_greek),
-    'math': faces_of(CSS, 'STIX Two Math', lambda f: True),   # the one maths exception (an equation's letters, the notes' .eq): cut down to the characters a lecture's equations use, below
+    'math': faces_of(CSS, 'STIX Two Math', lambda f: f == 'stix-two-math'),   # the whole file, not the screen's part   # the one maths exception (an equation's letters, the notes' .eq): cut down to the characters a lecture's equations use, below
 }
 # the instances the notes' type uses (handout.ts: body and titles in the display face at its optical sizes 10, 12 and 72, labels and figure words in Inter, a figure's readings in the mono face)
 INSTANCES = (

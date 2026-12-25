@@ -144,7 +144,6 @@ export const BUDD_CHIARI: Readonly<Record<string, LearnerFields>> = {
   },
   hcc: {
     title: 'Nodules and hepatocellular carcinoma',
-    line: `Nodules are frequent in chronic BCS and mostly benign, but hepatocellular carcinoma (HCC) occurs. Surveillance is imaging and AFP about ${factText('afp.every-6-months')}.`,
     notes: 'In chronic BCS the flow of portal blood is decreased in the congested parts of the liver, and the flow of hepatic arterial blood increases to compensate. '
       + 'Hepatocytes proliferate in the regions that still have venous drainage, and they form regenerative nodules. These nodules receive mostly arterial blood, '
       + 'so they enhance in the arterial phase of CT and MRI. '

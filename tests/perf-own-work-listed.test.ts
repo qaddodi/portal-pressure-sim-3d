@@ -38,3 +38,12 @@ test('the report lists the frames of long own work the gaps crowded out, and mar
   assert.match(txt, /that the longest gaps left off the list above:\n\s+#4 .*work 111\.0 ms.*under the splash \(before the lift\)\n\s+#2201 .*work 79\.0 ms · gap 38\.0 ms/);
   assert.doesNotMatch(txt.split('\n').find((l) => l.includes('#2201')) ?? '', /under the splash/);
 });
+
+test('the report says what the model gave up on or capped, and nothing when it did neither', () => {
+  const s = run([{ gap: 16, work: 4 }]);
+  const ctx = { ua: 'test', dpr: 3, size: '402×874', look: 'soft', hash: 'h' };
+  assert.ok(!perfReport(s, ctx).includes('model, this patient'));
+  assert.ok(!perfReport(s, { ...ctx, model: { unsettled: 0, bellyCapped: 0, settle: { residual: 0 } } }).includes('model, this patient'));
+  const said = perfReport(s, { ...ctx, model: { unsettled: 2, settle: { residual: 0.0069 }, bellyCapped: 1 } });
+  assert.match(said, /model, this patient: 2 settles ended still moving \(the last one by 0\.0069 mmHg\) · the ascites was held at its cap in 1 day step$/m);
+});

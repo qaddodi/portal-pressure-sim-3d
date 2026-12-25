@@ -3,7 +3,6 @@ import type { LearnerFields } from '../learner.ts';
 
 export const HVPG: Readonly<Record<string, LearnerFields>> = {
   route: {
-    title: 'Access through the right internal jugular vein',
     notes: 'The hepatic venous pressure gradient (HVPG) is the wedged minus the free hepatic venous pressure. The free pressure is recorded with the balloon deflated '
       + 'and the wedged pressure with it inflated. '
       + '¶ The vein is punctured under local anesthetic and ultrasound guidance, and the catheter is passed under fluoroscopy, usually into the right hepatic vein. '
@@ -14,8 +13,6 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
   },
   free: {
     title: 'Free hepatic venous pressure',
-    line: 'The free hepatic vein pressure (FHVP), 2 to 4 cm from the IVC, is within about 2 mmHg of the IVC pressure. Subtracting it cancels the intra-abdominal '
-      + 'pressure of ascites.',
     notes: 'The hepatic vein opens into the IVC, so the two pressures are almost equal when the tip lies free in a patent vein. A wider gap between the FHVP and the '
       + 'IVC pressure suggests malposition of the tip or an occluded hepatic vein. '
       + '¶ Tense ascites compresses the veins of the abdomen and raises the wedged and the free readings equally, so the difference between them does not change. '
@@ -70,7 +67,6 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
       + 'and 18.3 mmHg). Source: Garcia-Tsao, Hepatology 1985 (abstract read).',
   },
   where: {
-    title: 'HVPG, EUS-PPG and PPG',
     line: 'The HVPG spans the sinusoids. The EUS-PPG spans the liver, from the left portal vein to the left hepatic vein. The PPG spans the portal vein to the IVC.',
     notes: 'A resistance raises the pressure upstream of it. The difference between two measurement points therefore includes only the resistance that lies between '
       + 'them, and a resistance outside the two points does not change it. The figure shows five measurement sites, and each gradient is the difference between two '

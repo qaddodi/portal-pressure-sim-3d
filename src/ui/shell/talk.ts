@@ -4,7 +4,7 @@ import { plateOf } from '../cards/card-window.ts';
 import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
-import { displayLoad, loadMaths, deckNeedsMaths } from '../type-faces.ts';
+import { displayLoad, loadMaths, mathsText, deckNeedsMaths } from '../type-faces.ts';
 import { cel } from '../../scene/api.ts';
 import { openById, cancelOpen, isAlias } from '../deck/deck-of.ts';
 import { W } from '../deck/words.ts';
@@ -47,7 +47,7 @@ const fontsIn = (deck: Deck): Promise<unknown> => {
   const faces: Promise<unknown>[] = ['400 16px Inter', '600 16px Inter', displayLoad(600, '32px')].map((f) => document.fonts.load(f, 'Aāαἀ').catch(() => undefined));
   // (STIX Two Math is not in the install list: a talk with an equation has it in under the cover, so no card is measured while it loads
   // and its letters are never swapped in late; a talk with none never asks for it)
-  if (deckNeedsMaths(deck)) faces.push(loadMaths());
+  if (deckNeedsMaths(deck)) faces.push(loadMaths(mathsText(deck)));
   return Promise.race([Promise.all(faces), waitReal(1500)]);
 };
 

@@ -4,7 +4,6 @@ import type { LearnerFields } from '../learner.ts';
 export const DAY: Readonly<Record<string, LearnerFields>> = {
   fasting: {
     title: 'Fasting portal pressure and flow',
-    line: 'Before breakfast, the portal vein pressure is {pv} and the portal venous velocity is {pvVel}. Ordinary daily events change both.',
     notes: 'The portal pressure depends on the flow into the portal vein and on the resistance of the liver, and the flow changes during the day. Portal flow increases '
       + 'after a meal. Before a difference between two Doppler studies is attributed to progression of liver disease, check when each study was performed. '
       + '¶ This first measurement is made with no meal, no IV fluid and quiet breathing, and the Doppler sample volume is in the main portal vein. The fasting '

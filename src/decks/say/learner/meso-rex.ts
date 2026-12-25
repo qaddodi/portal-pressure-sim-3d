@@ -4,8 +4,6 @@ import type { LearnerFields } from '../learner.ts';
 export const MESO_REX: Readonly<Record<string, LearnerFields>> = {
   child: {
     title: 'Chronic portal vein thrombosis in a child',
-    line: 'Varices with splenomegaly, thrombocytopenia and normal liver tests point to prehepatic portal hypertension. In this child spleen length is {spleen} and '
-      + 'platelets are {plt}.',
     notes: 'In children, extrahepatic portal vein obstruction and chronic liver disease from biliary atresia are the two leading causes of portal hypertension. Chronic '
       + 'portal vein thrombosis in a child is a complete obstruction to the flow of portal blood into the liver. It can be congenital or acquired, and imaging '
       + 'establishes the diagnosis. '
@@ -17,7 +15,6 @@ export const MESO_REX: Readonly<Record<string, LearnerFields>> = {
   },
   cavernoma: {
     title: 'The cavernoma on Doppler',
-    line: 'The main portal vein shows no flow. A cavernoma of small collaterals carries blood around the thrombus, and the pressure upstream is {pv}.',
     notes: 'On color Doppler the cavernoma appears as tortuous collaterals at the porta hepatis. These periportal veins enlarge over months after the occlusion. They '
       + 'carry some portal flow into the liver, but the flow is not enough to decompress the portal system. The pressure upstream stays high, so varices form and '
       + 'splenomegaly develops. '
@@ -42,7 +39,6 @@ export const MESO_REX: Readonly<Record<string, LearnerFields>> = {
   },
   recess: {
     title: 'Requirements for a meso-Rex bypass',
-    line: 'The graft carries mesenteric blood to the umbilical portion of the left portal vein (the Rex recess), so the intrahepatic portal system must be patent.',
     notes: 'A meso-Rex bypass restores portal flow to the liver by carrying blood from the mesenteric circulation past the obstruction. The anastomosis is made in the '
       + 'umbilical fissure, where the Rex recess lies. From there the blood must pass through the intrahepatic portal branches to reach the sinusoids. If these '
       + 'branches are occluded, the graft has no outflow. For this reason preoperative imaging must show the left portal vein and the intrahepatic portal branches. '
@@ -52,15 +48,12 @@ export const MESO_REX: Readonly<Record<string, LearnerFields>> = {
   },
   bypass: {
     title: 'The meso-Rex bypass',
-    line: 'A graft joins the superior mesenteric vein to the left portal vein. Hepatopetal portal flow is restored, and the PPG falls to {ppg}.',
     notes: 'The graft is usually an autologous vein, and its mesenteric end lies below the thrombus. It bypasses the occluded main portal vein and the cavernoma. '
       + 'Mesenteric and splenic venous blood then reaches the sinusoids at low pressure, and the pressure in the splanchnic veins falls. '
       + '¶ A meso-Rex bypass is the preferred operation for secondary prophylaxis in a child with chronic portal vein thrombosis. Source: Baveno VIII 9.34.',
   },
   flows: {
     title: 'Hepatic portal perfusion after the bypass and after other shunts',
-    line: 'Liver blood flow is {liver} of normal, and {shunt} of the blood bypasses the sinusoids. Only the meso-Rex bypass raises hepatic portal perfusion above '
-      + 'baseline.',
     notes: 'A portosystemic shunt connects the portal system to a systemic vein. Portal blood flows through the shunt to the systemic circulation, so the gradient '
       + 'falls, but this blood no longer perfuses the liver. A TIPS and a portocaval shunt divert the most portal flow. '
       + '¶ The distal splenorenal shunt (DSRS) is selective. It decompresses the varices through the spleen and the left renal vein, and mesenteric venous blood '
@@ -71,7 +64,6 @@ export const MESO_REX: Readonly<Record<string, LearnerFields>> = {
   },
   months: {
     title: 'Recovery of the spleen and the platelet count',
-    line: 'At 6 months the spleen measures {spleen} and platelets have risen to {plt}, as portal pressure falls and the collaterals regress.',
     notes: 'When the bypass is patent, the pressure falls in the splenic vein as in the other splanchnic veins. The congestion of the spleen resolves, the spleen '
       + 'becomes smaller and softer, and it sequesters fewer platelets. The varices decompress too. In this child these changes take months. '
       + '¶ The function of the bypass is judged by the same signs, which are spleen size, platelet count and varices at endoscopy. Annual surveillance is advised '
@@ -89,8 +81,6 @@ export const MESO_REX: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary: the meso-Rex bypass and portosystemic shunts',
-    line: 'Every other shunt lowers the gradient by diverting portal flow from the liver. The meso-Rex bypass returns it to the liver, so the PPG falls and liver '
-      + 'blood flow rises.',
     notes: 'In a child with prehepatic PVT, the HVPG and liver stiffness are normal, and the cavernoma cannot carry enough flow. The bypass is the preferred operation '
       + 'for secondary prophylaxis when the intrahepatic portal system is patent and the surgical expertise is available. If it is not feasible, the options are '
       + 'portal vein recanalization, endoscopic treatment or a DSRS. Source: Baveno VIII 9.31, 9.34.',
