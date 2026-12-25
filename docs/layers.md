@@ -12,7 +12,7 @@ scene    (the 3D figure, its labels and camera)       clock   engine   state   l
 ui       (the page: cards, menus, sheets, charts, decks' cards)
 ```
 
-An arrow means "may import". `ui` may import `scene`. `scene` may import `shared`, never `ui`.
+An arrow means "may import". `ui` may import `scene`. `scene` may import `shared`, never `ui`. The order is held file by file, not folder by folder (docs/architecture.md).
 
 ## `src/shared/`
 
@@ -63,3 +63,7 @@ A module imports from its own tier or a lower one (lint rule `layer-order`, `lay
 | 8 | `debug`, `ui/debug`, `main.tsx`, `App.tsx`, `entry.ts` | tools and the entry |
 
 The old upward imports stand until their line is touched; on 20 Dec they were 70: decks to ui 44 (13 of them `decks/hp/link.ts`, the talk player's glue, with lapse, lapse-push, hooks, calc and numbers: the player belongs in `ui/talk`, its pure plans stay here), boot to ui or scene 13 (9 in `boot/warm.ts`, the idle ladder that warms the screen's charts and belongs above them), scene to decks 5, and one each from state, looks (2), clinical and pwa. The audit counted decks to scene (30) and scene to boot (19) as inverted: a talk is written against the figure, and boot is the loading layer under the scene, so both directions are allowed here.
+
+## The engine is reached through `src/engine` (25 Dec 2026)
+
+The app imports the running engine from `src/engine/index.ts` and the model's pure tables and rules from `src/engine/model/<name>.ts`, never from `src/engine/hales/` (lint rule `engine-through-facade`; tests and scripts may). Old imports stand until their line is touched. A module the app has not used before gets its one-line file in `model/`.

@@ -11,7 +11,7 @@ npm run build        # production build to dist/
 npm run repin -- --engine-ref <commit>   # move the engine pin and remake everything it feeds
 ```
 
-New here: read `HANDOFF.md` (rules, state, open problems), then `AGENTS.md`.
+New here: read `docs/architecture.md` (how it is put together), then `HANDOFF.md` (rules, state, open problems) and `AGENTS.md`.
 
 Stack: Vite, React, React Three Fiber, three, zustand. Docs: `docs/look-and-feel.md`, `docs/interfaces.md`.
 
