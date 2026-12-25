@@ -1,0 +1,9 @@
+# The Python the scripts use (fonts, guides, PDFs, launch pictures): pip install -r scripts/requirements.txt
+brotli
+cairosvg
+fonttools
+pillow
+pymupdf
+pypdf
+uharfbuzz
+weasyprint

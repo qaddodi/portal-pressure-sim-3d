@@ -25,3 +25,6 @@ src/engine/.hales-prev-*
 
 # (the pre-push gate's record of what it checked, scripts/gate-manifest.mjs: a release commit adds it with `git add -f`)
 /release-manifest.json
+
+# (npm run tap-hunt writes its result here by default)
+/tap-hunt.json
