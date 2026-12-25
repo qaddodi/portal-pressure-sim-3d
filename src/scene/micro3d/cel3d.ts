@@ -1197,7 +1197,6 @@ export function unitRbc(seg = 24, rings = 16): BufferGeometry {
   }
   return b.build();
 }
-
 /** A matrix for an instance: at (x, y, z), turned by `a` about z, scaled (sx, sy, sz). */
 export function placeAt(m: Matrix4, x: number, y: number, z: number, sx: number, sy: number, sz: number, a = 0, tiltX = 0): Matrix4 {
   const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tiltX), st = Math.sin(tiltX);
