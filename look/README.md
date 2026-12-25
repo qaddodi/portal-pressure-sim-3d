@@ -9,9 +9,9 @@ the pictures are saved on this computer and are not committed (`look/*` is ignor
 npm run look:serve        # Vite on this computer plus the save endpoint; prints the address
 ```
 
-Open `http://localhost:5173/?look` (add `&twod` for a button on each row that opens the 2D app's preview of the same patient in the row), press **Run all**.
+Open `http://localhost:5173/?look`, press **Run all**.
 It walks the states by device (one frame at a time; the app inside applies the next state in place), reads the figure's canvas in the frame that draws it, and shows each as
-**2D | 3D | baseline | difference**. When the server runs, each picture is written to `look/<commit>/<state>.png` (`-dirty` after the commit when the tree has changes).
+**3D | baseline | difference**. When the server runs, each picture is written to `look/<commit>/<state>.png` (`-dirty` after the commit when the tree has changes).
 Without the server (the preview copy on Pages) the board still runs, and the rows show the pictures and nothing is saved.
 
 - **Make this run the baseline** copies the run to `look/baseline/`. Do it when a run looks right; later runs show the difference from it (red where a pixel moved by more than 12 levels, and the share of pixels that moved).

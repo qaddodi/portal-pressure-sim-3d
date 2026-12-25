@@ -4,6 +4,7 @@
 // A file that fails for a reason that may pass (the network, a 5xx, a stall) is asked for once more; a 4xx means the file is not there, and the caller's own fallback takes over at once.
 // After the retry the error is thrown, and whoever needed the file says so in plain words (the callers: scene/organs/meshes.ts, scene/organs/organ-art.ts), or plans live (the baked skins, the welds).
 import { clock, type TimerId } from '../clock/frame.ts';
+import { caught } from '../shared/caught.ts';
 import { spanAsync } from './spans.ts';
 
 /** No bytes for this long: the download is stuck and is dropped (then asked for once more). Bytes arriving keep it alive for as long as they take. */
@@ -44,12 +45,16 @@ function quietWatch(ctl: AbortController, quietMs: number, what: string): { seen
 const retryable = (status: number): boolean => status >= 500 || status === 408 || status === 429;
 
 /** One try: the whole file, or null when it is not there (a 4xx), or an error (the network, a 5xx, a stall). */
-async function attempt(url: string, gunzip: boolean, quietMs: number, onProgress?: (share: number) => void): Promise<ArrayBuffer | null> {
+async function attempt(url: string, label: string, gunzip: boolean, quietMs: number, onProgress?: (share: number) => void): Promise<ArrayBuffer | null> {
   const ctl = new AbortController();
   const watch = quietWatch(ctl, quietMs, url);
   try {
     const r = await fetch(url, { signal: ctl.signal });
-    if (!r.ok) { if (retryable(r.status)) throw new Error(`${url} ${r.status}`); return null; }
+    if (!r.ok) {
+      if (retryable(r.status)) throw new Error(`${url} ${r.status}`);
+      caught(`baked:${label}`, new Error(`${r.status} for ${url}`));
+      return null;
+    }
     watch.seen();   // (the headers are bytes too: the body's first chunk gets the same quiet time)
     if (!r.body) return await r.arrayBuffer();   // (an old browser with no streaming body: no progress to watch, the whole file or an error)
     // (progress counts the bytes on the wire, before the unzip: what a link carries, against the size the host gave)
@@ -81,10 +86,12 @@ export async function fetchBin(url: string, o: FetchBinOptions = {}): Promise<Ar
   let last: unknown;
   for (let i = 0; i <= retries; i++) {
     if (i > 0) await new Promise<void>((done) => { clock.afterReal(done, BIN_RETRY_PAUSE_MS, 'fetch-retry'); });
-    try { return await spanAsync(`fetch:${label}`, () => attempt(url, gunzip, quietMs, onProgress)); } catch (e) {
+    try { return await spanAsync(`fetch:${label}`, () => attempt(url, label, gunzip, quietMs, onProgress)); } catch (e) {
       last = e;
       console.warn(`[boot] ${label}: try ${i + 1} of ${retries + 1} failed:`, e instanceof Error ? e.message : e);
     }
   }
-  throw last instanceof Error ? last : new Error(`${label} did not load`);
+  const failure = last instanceof Error ? last : new Error(`${label} did not load`);
+  caught(`baked:${label}`, failure);
+  throw failure;
 }

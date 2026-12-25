@@ -15,10 +15,9 @@ Sixteen decks, 207 slides, split by deck id with B13a (A to G) and B13b (H to P)
 |---|---|---|
 | Words, every slide field | `src/decks/rw/copied/*.ts` (edited directly, 28 Nov 2026) | The 3D files are the source; no script rewrites them. |
 | Camera shot of every slide | `src/decks/rw/cams.ts` | Arithmetic on the shared frame (X = (x − 700)/300, Y = (556 − y)/300): a region, box, list of regions or `{ on: [names] }` becomes a shot; `lobule*` and `sinusoid` are the scene's own shots; Circuit regions pass to B7. Shots register as `rw:<deck>/<slide>` (`registerShots`). |
-| Numbers | `src/decks/rw/numbers.ts`, `numbers-node.ts` | The presenter's step chain (outline first, `withOverview`) run through the engine host's `sequence`; `{hvpg}`, `{hvpg:0}`, `{ppg@slide}`, `{>=10 mmHg}`, `{#2}`, `[term](key)` parse to pieces and print as the tiles print. `tests/fixtures/rw-numbers.json` is the recorded reading of every slide (`scripts/gen-rw-numbers.mjs`). |
+| Numbers | `src/decks/rw/numbers.ts`, `numbers-node.ts` | The presenter's step chain (outline first, `withOverview`) run through the engine host's `sequence`; `{hvpg}`, `{hvpg:0}`, `{ppg@slide}`, `{>=10 mmHg}`, `{#2}`, `[term](key)` parse to pieces and print as the tiles print. `tests/fixtures/rw-numbers.json` is the recorded reading of every slide (`scripts/gen-rw-numbers-3d.mjs`). |
 | What each slide needs from other batches | `src/decks/hp/hooks.ts` | one readiness table for every deck (`readiness(slide)`), read from the registries; see `docs/deck-authoring.md` |
 | One built deck | `src/decks/rw/plan.ts` | `buildDeck(copiedDeck)` gives words (with pieces), placed camera and shot name, per slide. Nothing 3D is typed by hand. |
-| Parity rows | `src/parity/b13c.ts` | 16 `deck:*`, 207 `slide:*` and the 27 `camera:*` rows. Present = words, shot, steps are in; wired = every hook has landed. |
 
 
 ## For a batch that lands a feature

@@ -123,7 +123,9 @@ export class Copies {
       n++;
     }
     mesh.count = n;
-    m.needsUpdate = true; if (c) c.needsUpdate = true;
+    // (only the copies now drawn go up to the chip, as Cut.at does: the tail past `count` is never read)
+    m.clearUpdateRanges(); m.addUpdateRange(0, n * 16); m.needsUpdate = true;
+    if (c) { c.clearUpdateRanges(); c.addUpdateRange(0, n * 3); c.needsUpdate = true; }
     this.version = m.version;
   }
 }

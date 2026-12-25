@@ -196,7 +196,7 @@ test('the plane visual hands each slide\'s own plane (a name, or a base with its
   }
   assert.ok(n >= 8, `planes (${n})`);
   const src = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
-  assert.match(src, /plane=\{cs\.plane as never\}/);
+  assert.match(src, /plane=\{cs\.plane\b/);
 });
 
 test('the two walls are drawn on the GPU as a frame of their own for each wall, with its own words', () => {

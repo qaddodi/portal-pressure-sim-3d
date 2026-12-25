@@ -194,10 +194,10 @@ test('while only the flow marks move the organs are kept and laid back, not draw
   };
   const still = new OrganStill();
   target = into;
-  let key = 'a';
+  let key = 1;
   const frame = (quiet: boolean): string[] => {
     log.length = 0;
-    still.draw(gl, into, quiet, () => key, () => log.push(`organs${into.samples ? ', resolved' : ''}`));
+    still.draw(gl, into, quiet, (out) => { out[0] = key; }, () => log.push(`organs${into.samples ? ', resolved' : ''}`));
     assert.equal(into.samples, 4, 'the samples are put back'); assert.equal(target, into, 'and the target');
     return [...log];
   };
@@ -206,7 +206,7 @@ test('while only the flow marks move the organs are kept and laid back, not draw
   assert.deepEqual(frame(true), ['organs'], 'the first still frame: not yet worth keeping');
   assert.deepEqual(frame(true), ['organs, resolved', 'quad into kept, resolved', 'quad into figure'], 'kept, and laid as every later frame lays it');
   assert.deepEqual(frame(true), ['quad into figure'], 'laid: no organ pass');
-  key = 'b';
+  key = 2;
   assert.deepEqual(frame(true), ['organs, resolved', 'quad into kept, resolved', 'quad into figure'], 'the camera or the ground changed: kept again');
   assert.deepEqual(frame(false), ['organs']);
   assert.deepEqual(frame(true), ['organs'], 'and the old picture is not used after an ordinary frame');
@@ -233,7 +233,7 @@ test('what moves over the organs is left out of the kept picture and drawn on it
   const frame = (quiet: boolean): string[] => {
     log.length = 0;
     const over = quiet ? organsOverOf(gl, into, cam, scene, [drops, pool]) : null;
-    still.draw(gl, into, quiet && over !== false, () => 'k', () => gl.render(scene, cam), over || null);
+    still.draw(gl, into, quiet && over !== false, () => {}, () => gl.render(scene, cam), over || null);
     assert.equal(gl.autoClear, true); assert.equal(cam.layers.mask, 1, 'the camera is put back');
     for (const o of [drops, pool]) assert.equal(o.layers.mask, 1, 'and so are the meshes');
     return [...log];

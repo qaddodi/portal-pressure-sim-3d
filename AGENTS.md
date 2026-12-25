@@ -1,11 +1,13 @@
 # Working instructions for all coding agents (portal-pressure-sim-3d)
 
+**The copy that counts is on the integration branch.** `main` and older thread branches hold old rules: run `git fetch origin claude/project-thread-ge1swr && git show origin/claude/project-thread-ge1swr:AGENTS.md` first.
+
 **First, read `HANDOFF.md` at the repo root.** It is the running handoff for every agent (Claude, Codex, anyone): the rules in short form, where things stand,
 what is open, and the newest pushes. **Every push adds one file to `docs/handoff/`** (`npm run handoff -- new <words>`; never edit HANDOFF.md for a push): what was wrong, how it was fixed,
 how to test, "pushed, not yet seen"; the commit that adds it is the push, so no hash is written and no second commit is needed. `npm run handoff -- list` shows the newest.
 
 The 3D cel-shaded rebuild of the portal pressure simulator. The owner is a hepatologist teaching US physicians and sees the work on iPhone, iPad and Mac; he is not the tester.
-Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everything eases, plain words), `docs/look-and-feel.md` and `docs/slice-plan.md` first;
+Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everything eases, plain words), and `docs/look-and-feel.md` first;
 `docs/interfaces.md` says who owns which folder and how the pieces plug together.
 
 ## The bible (judge every change against all six before calling it done)
@@ -36,7 +38,8 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **Everything the pin feeds is listed and stamped (13 Dec).** `scripts/pin-derived.mjs` lists each family (departures `*-3d.json`, csph fingerprint, case numbers, histories, tutorial, action fresh frames);
   each generator writes the engine commit it was made at (`tests/fixtures/pin-stamps.json`, or its own stamp), `npm run repin -- --check` lists the stale ones, and `tests/pin-stamps.test.ts` fails while one is stale.
   A new `scripts/gen-*.mjs` must go in `DERIVED` (and stamp itself) or in `NOT_PIN_DERIVED` with the reason. Never edit a stamp.
-- **Numbers match the recorded baseline.** The recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline.
+- **Numbers have not moved since the last reviewed diff.** The recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline: they catch a change, not a wrong value.
+  Whether the model agrees with published studies is judged by the validation ledger in the engine repository `hales-engine`, which this app's gate does not read.
   When the engine deliberately moves on they are recorded from the engine by `repin` (every deck, every slide; `tests/engine-departures.ts`), never by hand; `tests/engine-departures.test.ts` fails until they are.
 - **A clinical number is typed once (`docs/clinical-facts.md`).** Every dose, duration, threshold and definition lives in `src/clinical/facts.ts` with its source statement
   and is read with `{fact:key}` in a deck's words, say lines and About, or `factText('key')` in code. `tests/clinical-facts.test.ts` fails when a fact's typed form appears outside the table,
@@ -59,11 +62,12 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 - **One server gate; two more checks run on Actions only when someone starts them.** The workflows are `pages.yml` (build and publish), `bake.yml` (bakes the chart numbers, see Preview) and `gate.yml` (the server-side quality gate, `docs/ci-gate.md`: `npm run pre-push` plus the four core walks on runners, the result written on the commit as the gate/quality status; owner's audit H1, 20 Dec).
   By hand (his "All six", 22 Dec; docs/audit.md): `walk.yml` walks every slide of the preview on eight machines, and `engine.yml` runs the engine repository's checks for its merge proof. Neither gates a push. Nothing else runs tests there. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
+  A chart or notes test on a fresh checkout or after a re-pin bakes about 8 minutes of chart data by itself: run `node scripts/ensure-baked.mjs` once first.
   `npm run typecheck`, `npm run lint` and `npm test` are node only.
   **A test checks behaviour, not source text** (owner's audit, 20 Dec; `docs/tests-check-behaviour.md`): import the function and call it, fly the real scene (`tests/helpers/dive-fly.ts`), read shaders as the driver sees them (`tests/shader-text.ts`).
   The lint's source-read ratchet fails a test file that reads more code files from `src/` than at its fork point. `npm run typecheck` judges `.js` too: a new `.js` file starts with `// @ts-check`, and `@ts-nocheck` is not used (`tests/typecheck-coverage.test.ts`).
 - **Check once: a short check before a push, the rest on the server** (owner, 22 Dec, card "All four"; docs/ci-gate.md). `npm run pre-push` (`scripts/pre-push.mjs`, the git hook) blocks on the typecheck, the lint,
-  the content check, the test files you changed and a trial build, a few minutes: never `--no-verify`. It judges the push against `origin/claude/project-thread-ge1swr` (fetched if missing; it stops with a message rather than fall back to `main`).
+  the content check, the test files you changed, the quickest tests that name a changed file (90 s of them, 25 Dec) and a trial build, a few minutes: never `--no-verify`. It judges the push against `origin/claude/project-thread-ge1swr` (fetched if missing; it stops with a message rather than fall back to `main`).
   Everything else runs once, on the server gate, after the push lands on the integration branch: the tests that import what changed, the sweeps (`tests/area-sweeps.json`), the fast tree-wide tests, the core walks and the speed guard
   (`scripts/speed-guard.mjs`, docs/speed-guard.md; a cost he accepts is a `Speed-Raise:` trailer). So a fault can sit on the preview for a few minutes: whoever pushed there reads the gate/quality status and fixes or reverts a red.
   `--full` runs what the server runs, here (`--deep` adds the slow ones in `tests/global-slow.json`). A stopwatch miss (`stopwatch` in `tests/timing.ts`) warns in both gates and fails only a run by hand.
@@ -136,4 +140,4 @@ Pages setup (the owner, once, in repo Settings): Pages > Source **GitHub Actions
 The tutorial (`public/guides/tutorial.pdf` and `tutorial-iphone.pdf`, Settings › Help › Tutorial) is built from `tutorial/content.json` by `npm run tutorial` (docs/tutorial.md);
 `tests/tutorial.test.ts` fails when a control it names is renamed or the model's numbers move.
 When a change alters anything a guide shows or says (buttons, Settings rows, Copy feedback report, the first steps), update both PDFs in the same push and keep the file names.
-The pictures are the 3D app's own (`scripts/capture-guide-shots.mjs`): retake them when one of the five screens they show changes. Keep Mohammad's email out of the guides: the address is a build variable only.
+The pictures are the 3D app's own (`scripts/capture-guide-shots.mjs`): retake them when one of the five screens they show changes. No email address goes in the guides or any build (docs/release.md).
