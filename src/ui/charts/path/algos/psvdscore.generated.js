@@ -8,7 +8,7 @@
 //   condition is in the notes).
 // The patient is the slide's own answers: { sg, hi, ac, cc }, each the index of the option chosen in its row (0 = the first listed).
 import { scoreKit } from './helpers.generated.js';
-/** @import { ScoreRow, ScoreZone, ScoreVerdict } from '../types.d.ts' */
+/** @import { ScoreRow, ScoreZone } from '../types.d.ts' */
 
 const rows = /** @type {ScoreRow[]} */ ([
   { k: 'sg', n: 'Clinical signs of portal hypertension', d: 'Specific: medium or large varices, gastric varices, collaterals, SSM >40 kPa without MPN. Non-specific: ascites, small varices, platelets <150, splenomegaly.', o: [['Specific', 3], ['Non-specific', 2], ['None', 0]] },

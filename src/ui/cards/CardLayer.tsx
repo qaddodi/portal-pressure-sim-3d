@@ -1,7 +1,7 @@
 import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { publishReaderVar } from '../shell/foot-note.ts';
 import { plateOf } from './card-window.ts';
-import { caseOf, type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
+import { caseOf, type Deck, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
 import { dock } from './dock.ts';
 import { advance, swipeEndArmed } from './advance.ts';
@@ -380,7 +380,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
   // Esc, a slide change or a new size puts it back. Only a card that stands whole (nothing leaving or waiting to come in).
   // (Plan 43: by device, not by screen height. 'wide' and 'short' are one card layout; the gate named 'wide' and so turned the zoom off on every iPad under 860 px tall)
   const zoomsHere = zoomsOn(plan.layout, plan.sideways) && !alone && !!(dataShown || wordsShown);
-  const veilRef = useRef<HTMLDivElement>(null), zveilRef = useRef<HTMLDivElement>(null);
+  useRef<HTMLDivElement>(null);
+  const zveilRef = useRef<HTMLDivElement>(null);
   const reduceMotion = reduced;
   // the room a zoomed card has: the window inside its safe areas (a notch, the home bar), the one box the tap, the corner button and the glide all measure
   const zoomArea = () => ({ left: vp.safe.left, top: vp.safe.top, width: vp.w - vp.safe.left - vp.safe.right, height: vp.h - vp.safe.top - vp.safe.bottom });

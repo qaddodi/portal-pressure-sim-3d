@@ -7,7 +7,7 @@ import { ART_FADE_BASE, FADE_DOWN_Y_PLANE, FADE_IN_BASE, FEEDER_FADE_Y_PLANE, SI
 import { EDGE_PATH_PLANE, IVC_EDGES, NODE_POS_PLANE } from '../anatomy/source.ts';
 import { JNODE, PLACED_EDGE_3D, PLACED_HV_TRUNK, PLACED_PATH_PLANE } from '../anatomy/placed-network.ts';
 import { lastPieceOf, piecesOf } from '../anatomy/whole-pieces.ts';
-import { alongVein, alongVeinCompanion, alongVeinStretch, originsOf, startInOrganShare, endOn } from './starts.ts';
+import { alongVeinCompanion, alongVeinStretch, originsOf, startInOrganShare, endOn } from './starts.ts';
 import { END_JOIN, LIVER_BRANCH_HOSTS, splitShare, treeOf } from './liver-branches.ts';
 import { CAUDATE_HOST, CAUDATE_VEIN_ID } from './caudate-veins.ts';
 import { BRIDGE_VEIN_ID } from './bridge-vein.ts';

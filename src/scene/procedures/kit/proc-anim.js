@@ -19,7 +19,7 @@ import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS, eusNotMeasurable, eus
 // (whether a TIPS has a route: a different question, the right hepatic vein's own patency, which the TIPS is made from; the engine's rule, pressure-cuts.js hvMeasure)
 import { hvMeasure } from '../../../engine/hales/portal/pressure-cuts.js';
 /** @import { ProcFrame, ProcStops } from './proc-anim-types.js' */
-/** @import { ProcSpec, GraftSpec, PlugSpec, ProcParams, ProcMetrics, ProcStep, DrawnStep, EventTimes, ProcReads } from './proc-spec.js' */
+/** @import { ProcSpec, GraftSpec, PlugSpec, ProcParams, ProcMetrics, ProcStep, DrawnStep, EventTimes } from './proc-spec.js' */
 /** @import { StepMark, ProcCan, ProcPatch, ProcHad, FrameFill, GradFill, ReachFill } from './proc-spec.js' */
 const rhvShut = (/** @type {ProcParams} */ p) => !hvMeasure(p, 'R').passes;
 import { tenthGap } from '../../../engine/hales/core/gap.js';

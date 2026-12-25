@@ -16,7 +16,6 @@
 import { ORDER } from '../compositor.ts';
 import { LinearSRGBColorSpace, Sphere, ShapeUtils, Vector2, CanvasTexture, CustomBlending, DataTexture, DoubleSide, Group, LinearFilter, LinearMipmapLinearFilter, Mesh, OneFactor, OneMinusSrcAlphaFactor, ShaderMaterial, Float32BufferAttribute, Texture, Vector3, Vector4, type BufferAttribute, BufferGeometry } from 'three';
 import type { CelShared } from '../materials/cel.ts';
-import type { CelObject } from '../materials/cel.ts';
 import type { LobuleView } from '../lobule/view.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { Course, LobuleNet, P2 as LP2 } from '../lobule/geometry.ts';
@@ -25,7 +24,7 @@ import { UnitInk } from '../lobule/mark.ts';
 import { TRACT_PATTERN, tractScales } from '../lobule/tract-venule.ts';
 import { LobuleDew } from '../lobule/dew.ts';
 import type { UnitShape } from '../lobule/geometry.ts';
-import { AN_K, DISC_R, DUCT_R, LT_R, RS_N, lyTaper, congShare, inletRadius, sinRadius, twigR } from '../lobule/widths.ts';
+import { DISC_R, DUCT_R, LT_R, RS_N, lyTaper, congShare, inletRadius, sinRadius, twigR } from '../lobule/widths.ts';
 /** The space of Disse's band and the widest bile canaliculus (lobule radii), which shrink to nothing as their layers go off. */
 const BILE_BC_R = 0.0036;
 import { CASING } from '../vessels/cel-ink.ts';
@@ -71,7 +70,7 @@ import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
 import { COPY_W, MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
 import { RUSH_FRAME_MS, bytesTexture, hasBytes, layIn, roomOf, rushPace, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
-import { bileWeldCourses, bloodWeldCourses, trimmedInside } from '../lobule/weld-courses.ts';
+import { bileWeldCourses, bloodWeldCourses } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
 import { HA_K, BD_K } from '../lobule/weld-bend.ts';
 import type { WeldCourseOut, WeldPlan } from '../lobule/welds.ts';
@@ -116,8 +115,6 @@ export const END_HUSH_R = 3;
 /** Where the sinusoids stop inside the central vein, as a share of its radius: just inside its rim, so each meets the rim and none is drawn over the pool. */
 export const CV_HOLE_K = 0.96;
 /** The tract's arteriole and ductule openings are drawn this much larger than plain dots, so each corner reads as one triad (Mohammad, 20 Nov): HA_K and BD_K, in weld-bend.ts. */
-/** The bile canaliculi and the canals of Hering: hairlines (radius, local units at R = 1) lying in the clefts between cells, not tubes as wide as a sinusoid ("bile is a mess"). */
-const CANALICULUS_R = 0.0016, HERING_R = 0.003;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const mix3 = (a: RGB, b: RGB, t: number): [number, number, number] => [lerp(a[0]!, b[0]!, t), lerp(a[1]!, b[1]!, t), lerp(a[2]!, b[2]!, t)];
@@ -1384,7 +1381,7 @@ export class Lobule3D {
    */
   askFirstPlate(): void { this.flat.primeField?.(); this.hep?.setKind(this.nrhKind()); this.hep?.start(); if (!this.plateWas) this.askPlate(this.plateGoal()); }
   private stepPlates(unseen: boolean, dt: number): boolean {
-    const f = this.flat, g = this.plateGoal(), { key, s } = g;
+    const g = this.plateGoal(), { key, s } = g;
     // A new state is painted ONCE, for where the model is going, in a worker (the 2048 px repaint is 100 to 300 ms on a phone: never on this thread), and the new plate crossfades over the old when it arrives.
     // The FIRST plate too: it brings the collagen, the strands and both sets of arrival times, 10 s of CPU on a laptop and 20 s or more on a phone, which froze the page about 7 s after
     // every load when the priming painted it here (Mohammad, 1 Dec: "it gets stuck for 20-25 seconds"). Only a page with no worker paints here (the old plate dips while the new is painted).

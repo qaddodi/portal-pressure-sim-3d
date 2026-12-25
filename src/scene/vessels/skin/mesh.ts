@@ -7,7 +7,7 @@ import { sdfSheet } from './sheet.ts';
 import { Vector3 } from '../../math/plain3.ts';
 import { ConvexHull } from '../../math/hull.ts';
 import { SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
-import { ARM_REACH, MAX_SKIN_ARMS, closestOnArm, gradient, localRadius, sdUnionGrad, skinKOf, weights, type Capsule } from './sdf.ts';
+import { ARM_REACH, MAX_SKIN_ARMS, closestOnArm, localRadius, sdUnionGrad, skinKOf, weights, type Capsule } from './sdf.ts';
 
 /** The target edge length is `EDGE_SCALE` times the circumference spacing `2 pi R / ring size` of the arm nearest the edge, so the skin's triangles are the size of the tube's own around
  *  a ring, and the thin branch's side gets finer ones than the trunk's.
@@ -237,7 +237,7 @@ export function buildSkin(j: SkinJunction, cuts: SkinCut[], seamRings: readonly 
   const hull = pace?.sdf ? null : ringHull(seamRings);
   if (hull && !hull.ok) throw new SkinBuildError(j.node, `the hull misses the seam rings: ${hull.why}`, { reason: 'hull-misses' });
   const caps = axes ?? seamRings.map((r) => axisFromRing(r, j.J));
-  const k = skinKOf(j.arms), h = GRADIENT_H * k, tau = (2 * Math.PI) / n;
+  const k = skinKOf(j.arms), tau = (2 * Math.PI) / n;
   const ekey = (a: number, b: number) => (a < b ? a * 1e7 + b : b * 1e7 + a);
 
   // the guess at the topology: the vertices are the rings, the triangles the hull's

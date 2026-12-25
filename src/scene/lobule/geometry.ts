@@ -114,7 +114,7 @@ export function buildLobule(seed = 7, opts: { bend?: boolean } = {}): LobuleNet 
 /** `buildLobule` in steps (a bend pass, the lymph runs): the scene's boot runs one per task. */
 export function* buildLobuleSteps(seed = 7, opts: { bend?: boolean } = {}): Generator<void, LobuleNet, unknown> {
   const r = rng(seed);
-  const R = 1, cx = 0, cy = 0;
+  const cx = 0, cy = 0;
   const rs0 = RS0, rsN = rs0 * SIN_NARROW, rcv0 = 0.07, rt = 0.1;
   const C: P2[] = Array.from({ length: 6 }, (_, i) => [Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3)] as P2);
   const courses: Course[] = [];

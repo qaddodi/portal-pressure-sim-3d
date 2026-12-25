@@ -8,7 +8,7 @@
 // arm (1, 0, 0)) draws only its front copy, as before, and a skin is never visible where its arms are not: it has no visibility of its own, it inherits the arms' shares, fades, layers and grow state.
 import { projectAxes } from './axis-place.ts';
 import { FINE, curveOf, fineInto } from './fine-axis.ts';
-import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, VESSEL_LAYER, sinks } from '../../compositor.ts';
+import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, sinks } from '../../compositor.ts';
 import { WEDGE_ABSENT } from '../wedge-glsl.ts';
 import { facetSag } from './facet-sag.ts';
 import { tubeShareOf } from './exact-normal.ts';

@@ -43,7 +43,6 @@ const MAX_TURN = 70, GO_ON_AT = [0.12, 0.18, 0.24], ROOM_TOLERANCE = 0.003;
 const DIRECTION_SPAN = 0.25;
 
 const sub = (a: V3, b: V3): [number, number, number] => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (a: V3): [number, number, number] => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 /** The slice of vertices at height y: the extents in x and z and their middle, or null where there are none. */
@@ -77,23 +76,19 @@ function edt1(f: Float32Array, n: number, off: number, stride: number, v: Int32A
   for (let q = 0; q < n; q++) f[off + q * stride] = d[q]!;
 }
 
+/** Runs a stepwise build to its end. */
+export function drain<T>(g: Generator<void, T, void>): T {
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+
 /**
  * The signed distance to a closed triangle mesh, as a distance field of voxels (the mesh's winding is outward: organ-outward.test.ts): the triangles between `yMin` and `yMax` (the
  * stomach and the foot of the oesophagus) are
  * laid in the grid, the distance to the nearest of them is taken for every voxel (an exact transform), and the voxels the outside reaches through the gaps are negative. Read back by
  * trilinear blending, so a query is
  * a handful of multiplies (the balloon's seat asks for tens of thousands). Positive in the lumen, negative outside the stomach; a point off the grid is outside.
- */
-function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): (x: number, y: number, z: number) => number {
-  return drain(meshClearanceSteps(pos, index, yMin, yMax));
-}
-/** Runs a stepwise build to its end. */
-export function drain<T>(g: Generator<void, T, void>): T {
-  for (;;) { const r = g.next(); if (r.done) return r.value; }
-}
-/**
- * meshClearance in steps of about a millisecond (each `yield`): the field is 101 x 161 x 73 voxels and took 150 ms in node, 250 ms on an iPhone, in one go (the tamponade tube's line,
- * made ahead in the quiet background: a step that long held the page, iPhone ?perf at 6425ffe6). The same field: only where it pauses differs.
+ * Built in steps of about a millisecond (each `yield`): the field is 101 x 161 x 73 voxels and took 150 ms in node, 250 ms on an iPhone, in one go (the tamponade tube's line,
+ * made ahead in the quiet background: a step that long held the page, iPhone ?perf at 6425ffe6).
  */
 export function* meshClearanceSteps(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): Generator<void, (x: number, y: number, z: number) => number, void> {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tris: number[] = [];

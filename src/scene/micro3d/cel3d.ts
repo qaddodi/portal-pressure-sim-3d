@@ -1022,7 +1022,7 @@ export type P2 = [number, number];
 export function outlineNormals(pts: readonly P2[]): P2[] {
   const n = pts.length, out: P2[] = [];
   for (let i = 0; i < n; i++) {
-    const a = pts[(i - 1 + n) % n]!, b = pts[i]!, c = pts[(i + 1) % n]!;
+    const a = pts[(i - 1 + n) % n]!, c = pts[(i + 1) % n]!;
     let ex = c[0] - a[0], ey = c[1] - a[1];
     const l = Math.hypot(ex, ey) || 1; ex /= l; ey /= l;
     out.push([ey, -ex]);   // (counter-clockwise: the outside is to the right of the way round)

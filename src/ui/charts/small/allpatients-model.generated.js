@@ -12,7 +12,7 @@
 import { clamp } from '../kit/num.js';
 import { TILE } from '../tiles.generated.ts';
 import { tickStep } from '../axes.ts';
-/** @import { Pt, Patient, Series, Cohort, Step, DeckLike, Geo, KeyHead } from './model.ts' */
+/** @import { Pt, Patient, Series, Cohort, Step, DeckLike, Geo } from './model.ts' */
 
 export const KEYS = ['hvpg', 'lsm', 'plt'];
 const FIELDS = ['preset', 'presetDays', 'params', 'action', 'days', 'relax', 'ramp'];

@@ -80,18 +80,6 @@ function readCopy(out: HTMLCanvasElement, w: number): { data: Uint8ClampedArray;
     return { data: g.getImageData(0, 0, w, h).data, w, h };
   } catch { return null; } finally { free(c); }
 }
-/** An alpha (w x h, 0..1) as the PNG the page stretches over the picture: white, the alpha in its alpha channel. */
-function alphaPng(alpha: Float32Array, w: number, h: number): string {
-  const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  try {
-    const g = c.getContext('2d');
-    if (!g) return '';
-    const m = g.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) { m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255; m.data[i * 4 + 3] = Math.round(alpha[i]! * 255); }
-    g.putImageData(m, 0, 0);
-    return c.toDataURL('image/png');
-  } finally { free(c); }
-}
 /** `island`: the outline the words are laid against; `soft`: the island's own shape on the coarse copy it was found on, which the picture is cut with at full size (wrap.ts bakedAlpha). */
 type Wrap = {
   id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array;

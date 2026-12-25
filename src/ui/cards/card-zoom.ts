@@ -7,7 +7,7 @@
 // transform and the height glide, which stay untouched). The tap, Esc, a slide change and a resize put it back.
 
 import { useSyncExternalStore } from 'react';
-import { clock as theClock, type Clock, type FrameInfo, type Hold, clock, DOM } from '../../clock/frame.ts';
+import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { fadeMs } from '../a11y/motion.ts';
 import { CARD_IN_MS, CARD_OUT_MS } from '../../shared/motion.ts';

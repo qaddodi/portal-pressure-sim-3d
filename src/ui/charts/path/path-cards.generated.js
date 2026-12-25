@@ -242,7 +242,6 @@ function drawGrid(/** @type {GridSpec} */ spec0, /** @type {number} */ W, /** @t
   const spec = turned ? turnGrid(spec0) : spec0, p = turned ? { ...p0, r: p0.c, c: p0.r } : p0;
   /** @type {Op[]} */
   const ops = [];
-  const nc = spec.colsH.length;
   const { hdrW, g, ins, cw, padX, padY, minH, cFace } = gridDims(spec, W, compact);
   const xs = [...spec.colsH, null].map((_, i) => hdrW + g / 2 + i * cw);   // the lines between the columns (a shape is pulled in by half a gap from each, so the last ends at W)
   const groups = gridGroups(spec);

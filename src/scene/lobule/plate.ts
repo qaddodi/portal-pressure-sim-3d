@@ -7,7 +7,7 @@ import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from './geometry.ts
 import { LOBULE_R } from './sizes.ts';
 /** The lobule's radius in the plate's local units, for the warp (geometry.ts lobWarp). */
 const WARP_R = LOBULE_R.toFixed(4);
-import { COLL_EDGE_LO, COLL_LOD_SEPTA, COLL_LOD_TRACT, COLL_EDGE_TOP, COLL_RELIEF_G, RELIEF_D_PX, RELIEF_GLSL, RELIEF_LOD } from './relief.ts';
+import { COLL_EDGE_LO, COLL_LOD_SEPTA, COLL_LOD_TRACT, COLL_EDGE_TOP, RELIEF_D_PX, RELIEF_GLSL, RELIEF_LOD } from './relief.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import type { Vector2, Vector4 } from 'three';
 import { paintWorldInto, useTokens } from './kit/lobule-paint.generated.js';
@@ -50,7 +50,6 @@ export function plateKey(s: PlateState, look: LookId): string {
   const q = (x: number) => Math.round(Math.min(1, Math.max(0, x || 0)) * 32);
   return `${look}|${q(s.congU)},${q(s.septU)},${q(s.fibSin)},${q(s.act)},${q(s.fibPre)},${q(s.fibPost)}`;
 }
-const unkey = (k: string): PlateState => { const v = k.split('|')[1]!.split(',').map((x) => Number(x) / 32); return { congU: v[0]!, septU: v[1]!, fibSin: v[2]!, act: v[3]!, fibPre: v[4]!, fibPost: v[5]! }; };
 
 /** The plate's one quantiser for a live goal: steps of 1/32 with hysteresis, so a value sitting on the line between two steps (a live model's does, every frame) keeps ONE step and so one painting.
  *  A value leaves its step only when it is 0.75 of a step away (more than the half a plain rounding uses), and 0 and 1 are exact. The field's tile has the same rule (field.ts fieldQuantizer). */

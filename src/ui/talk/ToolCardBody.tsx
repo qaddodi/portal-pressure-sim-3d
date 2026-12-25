@@ -36,7 +36,6 @@ import { PlaneCard } from '../charts/plane/PlaneCard.tsx';
 import { loadPoints, planeRows, pointsSync, trailStops } from '../charts/plane/data.ts';
 import { withPatient, type PlaneSpec } from '../charts/plane/model.ts';
 import { TrialCard, PressureCard, TrialPairCard } from '../charts/trial/TrialCard.tsx';
-import type { PairRow } from '../charts/trial/pair.ts';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
 import { StudyCard } from '../charts/study/StudyCard.tsx';
 import { studyOf } from '../../decks/study.ts';

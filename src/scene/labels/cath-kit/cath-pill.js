@@ -5,7 +5,7 @@
 // stage's edges or the other reading (his ask, 1 Nov 2026: "the callouts appear under the cards, the HVPG measuring too").
 // A reading keeps its side and offset while they stay clear, so nothing moves without a reason; the caller eases any move.
 
-/** @import { Box, Pill, PillSide, PillsAsk } from './kit-types.js' */
+/** @import { Box, PillSide, PillsAsk } from './kit-types.js' */
 
 export const PILL_GAP = 18;   // (the pointer's reach: the pill's near edge stands this far from its point, app.css .cath-label)
 

@@ -1,7 +1,7 @@
 // A slide's numbers: the model state each slide sets (the presenter's step chain, exactly), and the words' {tokens} read from that state.
 // Deck-agnostic: any deck (copied/*.ts) goes in. Numbers come from the engine, never typed: this file only decides WHICH state a slide is in and how a
 // reading is printed; the engine (src/engine/hales/host, the host's `sequence`) computes it. The state of slide i is its own when it changes the model, else the last one that did.
-import { fmt, NOT_SHOWN } from '../../ui/charts/fmt.ts';
+import { NOT_SHOWN } from '../../ui/charts/fmt.ts';   // lint-ok layer-order: an import from before the rule; it only lost an unused name
 import { TILE } from '../../ui/charts/tiles.generated.ts';
 import { bedsideMean } from '../../engine/hales/portal/bedside-mean.js';
 import { valueText as tokensValueText, VALUE_PENDING, type Fp as TokenFp } from '../../ui/text/tokens.ts';

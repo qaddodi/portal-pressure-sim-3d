@@ -76,7 +76,6 @@ export const neighbourBlur = (/** @type {number} */ R) => (R < 24 ? 0 : R * 0.02
  *  vein), the large ones with their sinusoids and fibres. */
 export const FIELD_RS = [6, 12, 24, 48, 96, 192, 384];
 // (The blend is one kept object, written anew by each call: every caller reads { a, b, mix } at once.)
-const BLEND = { a: 0, b: 0, mix: 0 };
 
 /** The GPU field's softness, as mip-level biases: [the whole field's (the focus pull as it comes in), where the depth of field
  *  starts (device px from the landing lobule's centre), where it is full, its bias there]. d: the dive's frame (blur, dof: 0 … 1),

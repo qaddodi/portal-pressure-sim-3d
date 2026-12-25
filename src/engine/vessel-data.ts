@@ -10,7 +10,7 @@
 // The vessel's name is its topology edge id (PV_TRUNK, SMV, SV…); `indexOf(id)` is the mapping from engine to mesh.
 import { EDGES, NODES } from './hales/portal/topology.js';
 import type { EngineFrame } from './hales/host/protocol.d.ts';
-import { clock } from '../clock/frame.ts';
+import '../clock/frame.ts';
 import { cappedShuntCount, cappedShuntId, cappedShuntRule, capShuntD } from './shunt-source.ts';
 import { drawnWidthD, hasDrawnDiameters } from './tract-override.ts';
 

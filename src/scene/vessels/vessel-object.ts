@@ -622,7 +622,6 @@ export class VesselObject extends CelObject {
   setWholeShare(k: number): void {
     const v = this.veil;
     if (!v) return;
-    this.whole = k;
     if (this.tip) { const a = this.toon.uniforms.fadeA!.value as Vector4, w0 = cavaWholeAlpha(this.tip.a0), w1 = cavaWholeAlpha(this.tip.a1); a.z = this.tip.a0 + (w0 - this.tip.a0) * k; a.w = this.tip.a1 + (w1 - this.tip.a1) * k; }   // (the faint cava rises to whole: body, outline and chevrons; its fade at a free end stays a fade: cavaWholeAlpha)
     const whole = k >= 1;
     if (whole !== v.whole) { v.whole = whole; this.applyBehind(); }
@@ -659,7 +658,7 @@ export class VesselObject extends CelObject {
     v.mesh.visible = !v.whole && k < 0.999;
     this.toonMesh.layers.set(v.whole ? v.overLayer : v.faint && k <= 0.001 ? FAINT_ONLY_LAYER : 0);
   }
-  private whole = 0; private lift = 0;
+  private lift = 0;
   /** Opaque (cel shaded) organs hide what the wash let through, so a veiled vessel's veil takes `lift` of it back (OrganLayer.veilLift); 0 is the veil unchanged. */
   setVeilLift(lift: number): void {
     const v = this.veil;

@@ -26,9 +26,6 @@ export const keepKey = (build: string, id: string, mine: object | null): string 
 /** What talk `id`'s notes are made of on this device (keepKey), or '' in a local run: the finished PDF is opened again while this is the same (pdf-keep.ts findPdf). */
 export const madeKey = (id: string, mine: object | null): string => { const b = buildNow(); return b ? keepKey(b, id, mine) : ''; };
 
-/** The talks known to be kept for this build (read ahead by `primeKept`): the menu decides in its tap whether Print notes may open a tab. */
-const known = new Set<string>();
-
 function open(): Promise<IDBDatabase | null> {
   if (typeof indexedDB === 'undefined') return Promise.resolve(null);
   return new Promise((ok) => {
@@ -50,16 +47,6 @@ function ask<T>(db: IDBDatabase, mode: IDBTransactionMode, f: (s: IDBObjectStore
   });
 }
 
-/** Whether talk `id`'s figures are kept for this build, read now: the menu calls it when it shows a talk, so its Print notes knows in the tap. */
-async function primeKept(id: string, mine: object | null = null): Promise<boolean> {
-  const build = buildNow(), db = build ? await open() : null;
-  if (!db) return false;
-  const k = keepKey(build, id, mine), has = (await ask(db, 'readonly', (s) => s.getKey(k))) !== undefined;
-  db.close();
-  if (has) known.add(k); else known.delete(k);
-  return has;
-}
-
 /** Talk `id`'s kept figures (block id to SVG), or null. */
 export async function readKept(id: string, mine: object | null = null): Promise<Map<string, string> | null> {
   const build = buildNow(), db = build ? await open() : null;
@@ -78,7 +65,7 @@ export async function keepFigures(id: string, figures: ReadonlyMap<string, strin
   // (each figure kept by its own key, below, is not a build's: it stays)
   for (const k of keys) if (typeof k === 'string' && !k.startsWith(`${build}|`) && !/^[fx]\|/.test(k)) await ask(db, 'readwrite', (s) => s.delete(k));
   const k = keepKey(build, id, mine);
-  if ((await ask(db, 'readwrite', (s) => s.put([...figures], k))) !== undefined) known.add(k);
+  await ask(db, 'readwrite', (s) => s.put([...figures], k));
   db.close();
 }
 

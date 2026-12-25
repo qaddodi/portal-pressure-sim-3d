@@ -5,9 +5,7 @@ import { lineMeta, cutsOf, fmtTick, placeWord } from './curve-pure.generated.js'
 import { measure } from '../measure.ts';
 /** @import { CourseTool, Cut, Cand, Obstacles, Seg } from './types.d.ts' */
 /** @import { State } from './data.ts' */
-const CO_MIN = 12;   // (px on the screen: the smallest the chart's words are drawn)
 const BRANCH_C = ['--tr-pv', '--tr-hv'];
-const HEAD_C = '--text-2';
 const obj = (/** @type {unknown} */ v) => /** @type {Record<string, unknown>} */ (v && typeof v === 'object' && !Array.isArray(v) ? v : {});
 const str = (/** @type {unknown} */ v, /** @type {string} */ d) => (typeof v === 'string' && v ? v : d);
 const int = (/** @type {unknown} */ v, /** @type {number} */ d, /** @type {number} */ lo, /** @type {number} */ hi) =>

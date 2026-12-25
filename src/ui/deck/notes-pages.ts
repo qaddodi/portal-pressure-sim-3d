@@ -6,14 +6,14 @@ import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
-import { type Rect, sheetHoles } from './notes-holes.ts';
+import { sheetHoles } from './notes-holes.ts';
 import { type Memo, type Recipe, type Search, SEARCH_TRIES, sheetCost, memoOf, recipeFrom, recipeOf, figWidths, shrunk } from './notes-recipe.ts';
 import { titleStep } from './notes-title.ts';
 import { keysOnce } from './figures/key-once.ts';
-import { AIR_MM, colOf, BLEED_MAX_MM, bleedOf, bleedRoom, COLUMN_BLEED_MM, fill, freeEdge, roomOf, trimEmpty } from './notes-wrap.ts';
+import { AIR_MM, colOf, BLEED_MAX_MM, bleedOf, bleedRoom, COLUMN_BLEED_MM, freeEdge, roomOf, trimEmpty } from './notes-wrap.ts';
 import {
   type Box, GOOD_ENOUGH, GROW_MM, pxMm, elKids, hasCls, centreLoneIn, growNarrowIn, LEAD_HERE_MIN, HOLE_MM, type LayRule, SIDE_W_SHARE, STRIP_LOOK,
-  type SheetMarks, type SheetPlan, type SheetsOf, TAIL_CANDS, TAIL_FILL, TAIL_TRIES, TRIES, type Try, type Unit, WIDE_TRIES, boxVars, marks,
+  type SheetMarks, type SheetPlan, type SheetsOf, TAIL_CANDS, TAIL_FILL, TAIL_TRIES, TRIES, type Try, type Unit, WIDE_TRIES, boxVars,
   sheetScore, strippable, unitsOf,
 } from './notes-lay-base.ts';
 import type { LayCtx } from './notes-lay-ctx.ts';

@@ -22,7 +22,6 @@ export class VesselData {
   private seen = -1;
   private ovSeen = 0;
   private ovOn = false;
-  private last: EngineFrame | null = null;
   private had = false;
   private t0 = 0;
   private gliding = false;
@@ -41,7 +40,6 @@ export class VesselData {
     let changed = false;
     // (a drawn diameter moved: the width is refilled from the same frame; the scene is told only when a vessel comes or goes, since its presence is the one thing that needs more than the texture)
     const ov = drawnDiameterVersion() + embolWidthVersion() * 4096, ovMoved = ov !== this.ovSeen && !!frame;
-    if (frame) this.last = frame;
     if (frame && (version !== this.seen || ovMoved)) {
       const newer = version !== this.seen, on = hasDrawnDiameters();
       this.seen = version; this.ovSeen = ov; changed = true;

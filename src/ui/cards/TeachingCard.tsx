@@ -6,7 +6,7 @@ import { Line } from './Line.tsx';
 import { sentences } from './pages.ts';
 import { titleText, titleEms } from './title-breaks.ts';
 import { useUi } from '../ui-store.ts';
-import { NameTab, nameTabOf, useShortTab } from './NameTab.tsx';
+import { NameTab, useShortTab } from './NameTab.tsx';
 import { SlideControls, LapseRow } from './SlideControls.tsx';
 import { ProcRow } from './ProcRow.tsx';
 import { ResponderRuler } from './ResponderRuler.tsx';

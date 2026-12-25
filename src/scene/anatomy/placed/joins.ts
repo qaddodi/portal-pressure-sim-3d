@@ -1,6 +1,6 @@
 // HOW TWO COURSES MEET: end to end as one curve (runOn), or one landing on the other's side along its flow (branch; geom.js joinEnd, the mock's Y-merge).
 import {
-  FAIR_SPAN, STEP, add, arc, dot, endOf, fair, hermiteAt, len, lengthOf, mul, nearestIdx, nearestOn, norm, relax, resample, rev, smooth, sub, tangentAt, type V3,
+  STEP, add, arc, dot, endOf, fair, hermiteAt, len, lengthOf, mul, nearestIdx, nearestOn, norm, relax, resample, rev, smooth, sub, tangentAt, type V3,
 } from './curve.ts';
 import { rOf, type Courses, type End } from './wholes.ts';
 

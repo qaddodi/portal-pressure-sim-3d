@@ -8,9 +8,8 @@ import { NODES } from '../../../engine/hales/portal/topology.js';
 import { measure } from '../measure.ts';
 import { tickDecimals, axisNumber } from '../axes.ts';
 import { safeParamPath, pathOf, getAt, patchOf, mergeOf } from '../../deck/kit/import-safety.js';
-/** @import { Tree, Step, Dot, CurveTool, LineMeta, AxisMeta, Cut, Scale, Seg, Obstacles, Cand, DotItem, DotName, TileLike, SeriesLike } from './types.d.ts' */
+/** @import { Tree, Step, Dot, CurveTool, LineMeta, AxisMeta, Cut, Seg, Obstacles, Cand, DotItem, DotName, TileLike, SeriesLike } from './types.d.ts' */
 /** @import { Fp, State } from './data.ts' */
-const CV_MIN = 12;   // (px on the screen: the smallest the chart's words are drawn)
 const MAX_PTS = 41;
 
 // The settings a curve knows by name: the axis's words, its unit, its decimals and a scale on the model's value.
@@ -240,7 +239,6 @@ export function xTicks(a, b, most = 6, d = null) {
 }
 // (one axis, one count of decimals: src/ui/charts/axes.ts tickDecimals / axisNumber)
 export const tickDec = tickDecimals;
-const dec = (/** @type {Scale} */ sc) => tickDecimals(sc.ticks);
 export const axisTick = axisNumber;
 /** A number that is its own thing, not one of an axis's ticks: a whole number stays whole whatever the decimals given (0, 5, 10, not 0.0, 5.0, 10.0). */
 export const fmtTick = (/** @type {number} */ v, /** @type {number} */ d) => fmt(v, Math.abs(v - Math.round(v)) < 1e-6 ? 0 : d);

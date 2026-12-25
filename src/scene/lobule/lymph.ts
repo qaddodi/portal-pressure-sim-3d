@@ -29,7 +29,6 @@ export interface LymphRun { pts: P2[]; sib: number; side: 1 | -1; lvl: number; f
 
 const hyp = Math.hypot;
 
-interface Axis { c: Course; seg: [number, number, number, number][]; }
 
 /** Where two lines cross, looking at the last stretch of each (the crotch is at their ends): the first crossing along `a`, as the index of the segment's start on each line and the point. */
 function firstCrossing(a: readonly P2[], b: readonly P2[]): { ia: number; ib: number; p: P2 } | null {
