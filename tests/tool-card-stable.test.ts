@@ -15,7 +15,7 @@ test('the body follows the engine\'s frames only for the charts of the live mode
 });
 
 test('the next slides\' curves and courses are worked out ahead, under the same key the card asks with', () => {
-  assert.match(body, /warmCurve\(tl as never/);
+  assert.match(body, /warmCurve\(tl, /);
   assert.match(curve, /export function warmCurve/);
   assert.match(curve, /kept\(curveKey\(t, id\), \(\) => curveWork\(t, slide, engineRun\(slide\), fpOf\)\)/);
   assert.match(curve, /kept\(key, \(\) => curveWork\(t, slide, run \?\? engineRun\(slide\), fpOf\)\)/, 'the card asks with the same key and the same work');
