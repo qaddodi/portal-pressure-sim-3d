@@ -12,7 +12,6 @@ export const HISTORY: Readonly<Record<string, LearnerFields>> = {
       + 'next three papers. Source: Lebrec, N Engl J Med 1981; Brujats and Villanueva 2024.',
   },
   'garcia-tsao': {
-    title: 'HVPG in 93 patients with alcohol-associated cirrhosis',
     line: 'This man’s HVPG is {hvpg}, which is above the threshold, as it was in all 49 patients who had bled.',
     notes: 'A varix ruptures when the stress in its wall exceeds the strength of the wall. The stress rises with the pressure inside the varix, and this pressure rises '
       + 'with the portal pressure. In this study the HVPG was compared with the presence of varices, their size and a history of variceal bleeding. '

@@ -26,8 +26,6 @@ export const TWO_LESIONS: Readonly<Record<string, LearnerFields>> = {
   },
   varices: {
     title: 'Varices and platelet count after portal vein thrombosis',
-    line: 'Upstream of the clot the portal pressure is {pv}. The HVPG has fallen from {hvpg@base} to {hvpg}, yet the varices reach {varix} and the platelets fall to '
-      + '{plt}.',
     notes: 'The varices follow the pressure upstream of the clot, and they enlarge when the portal pressure rises. The splenic vein drains into the same segment, '
       + 'so the spleen enlarges and the platelet count falls. The wedged pressure is measured on the other side of the clot and does not reflect these changes. ¶ '
       + 'A lower HVPG after a clot is therefore not evidence of a lower risk. Baveno VIII advises upper endoscopy (EGD) at the diagnosis of PVT in cirrhosis, and '
@@ -35,7 +33,6 @@ export const TWO_LESIONS: Readonly<Record<string, LearnerFields>> = {
   },
   both: {
     title: 'Right heart failure added to portal vein thrombosis',
-    line: 'Right heart failure raises the right atrial pressure to {ra}. The FHVP follows to {fhvp}, the WHVP to {whvp}, and the HVPG stays at {hvpg}.',
     notes: 'The patient now has right heart failure from severe tricuspid regurgitation. The kidneys retain sodium and water, and he takes diuretics. The high right '
       + 'atrial pressure is transmitted to the FHVP one for one, and the WHVP, which reflects the sinusoidal pressure, rises with it. The congestion therefore '
       + 'appears in the absolute pressures, and it does not appear in the HVPG. '
@@ -79,8 +76,6 @@ export const TWO_LESIONS: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Effects of the two lesions on the gradients',
-    line: 'The clot raises the PPG and lowers the HVPG. In this patient, right heart failure lowers both a little, the HVPG to {hvpg@unclot} and the PPG to '
-      + '{ppg@unclot}, because it raises the free hepatic and IVC pressures along with the wedged pressure.',
     notes: 'The table compares four states of the same patient with the first, cirrhosis alone. The clot is upstream of the liver and the congestion is downstream, and '
       + 'each of them increases the portal vein pressure and the ascites. A gradient measures the difference across the liver, and it does not show how high the '
       + 'pressures are throughout the circuit.',
