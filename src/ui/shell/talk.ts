@@ -15,7 +15,7 @@ import { cleanAddress } from './talk-history.ts';
 import { captureSaved, restoreSaved, type Saved } from '../talk/deck-model.ts';
 import { loadToolCard, toolCardReady } from '../talk/tool-card-load.ts';
 import { loadDeckUi, deckUiReady, deckUiFailure } from './deck-ui-load.ts';
-import { chunkProblem, LAZY_WORDS } from '../../boot/lazy-retry.ts';
+import { chunkProblem, ChunkError } from '../../boot/lazy-retry.ts';
 import { coverUp, coverDown } from './curtain.ts';
 import { dipIn, dipOut } from './figure-dip.ts';
 import { onLanded } from '../deck/landing.ts';
@@ -57,6 +57,8 @@ export function talkMissing(): void {
   useShell.getState().setMenu({ sheet: 'menu', menuTab: 'present' });
   useShell.getState().say(W.notFound);
 }
+/** A talk whose files would not come, in the chunk problem's words: offline it says to connect, never to reload. */
+function sayTalkUnread(err: unknown): void { useShell.getState().say(chunkProblem(err, {}, 'This talk').text, 'bad'); }
 /** Opens a talk at a slide (the slide number minus one: 0 is the outline), or at the slide `slideId` names where the talk still has it (a link or a restored session: 4 Dec review E-13).
  *  Returns false when there is no such talk, and then the menu opens at Present and says so. A built-in talk whose data is read
  *  when it opens (its own small chunk) opens as soon as it is in: `openById` is the one path, for the menu, the search, a link on a cold load and the debug page. */
@@ -64,7 +66,7 @@ export function startTalk(deckId: string, at = 0, slideId: string | null = null)
   // (an old id opens its new talk at the start: openById; its slide ids are the old talk's, so they name nothing)
   const named = isAlias(deckId) ? null : slideId;
   // (the start's number is taken where the talk's data is in hand and the shell begins to wait on its chunks, so a mistyped link, which opens nothing, overtakes nothing)
-  const ok = openById(deckId, at, { open: (d, n) => show(d, n, named, ++startGen), fail: () => useShell.getState().say(LAZY_WORDS.failed('This talk'), 'bad') });
+  const ok = openById(deckId, at, { open: (d, n) => show(d, n, named, ++startGen), fail: () => sayTalkUnread(new ChunkError('The talk was not read', false, false)) });
   if (!ok) talkMissing();
   // (everything free play has open goes, each by its own eased close, while the cover fades in: talk-closes.ts, the one table of what can be open)
   else closeForTalk();
@@ -76,7 +78,7 @@ function show(deck: Deck, at: number, slideId: string | null, mine: number): voi
   if (!deckUiReady()) {
     void loadDeckUi().then((ok) => {
       if (mine !== startGen) return;
-      if (ok) show(deck, at, slideId, mine); else useShell.getState().say(chunkProblem(deckUiFailure(), {}, 'This talk').text, 'bad');
+      if (ok) show(deck, at, slideId, mine); else sayTalkUnread(deckUiFailure());
     });
     return;
   }

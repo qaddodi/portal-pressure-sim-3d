@@ -11,7 +11,7 @@ import { isLate } from '../scripts/pwa.mjs';
 function fakeDist(chunk: string, data: Record<string, string> = {}) {
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
   mkdirSync(join(dist, 'assets')); mkdirSync(join(dist, 'anatomy'));
-  writeFileSync(join(dist, 'assets/main-abc.js'), chunk); writeFileSync(join(dist, "index.html"), "<html><head></head></html>");
+  writeFileSync(join(dist, 'assets/main-abc.js'), chunk); writeFileSync(join(dist, "index.html"), '<html><head><template id="pps-figure-data"></template></head></html>');
   for (const n of DATA_FILES) if (n in data) writeFileSync(join(dist, n), data[n]!);
   return dist;
 }
@@ -57,6 +57,18 @@ test('the page\'s head preloads the boot data (organs, skins, art) by their hash
   assert.ok(!page.includes(r['anatomy/circuit-skins.bin']!), 'the Circuit\'s skins are not on the boot path: not preloaded');
   assert.ok(!page.includes('organ-art'), 'a file the build lacks has no tag');
   assert.ok(page.indexOf('preload') < page.indexOf('</head>'));
+});
+
+test('the figure\'s preloads are taken up only by a page that draws the figure: not the phone remote, the notes window, the take-home page or the self-test', () => {
+  const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const script = /\n(\(function\(\)\{var t=document\.getElementById\('pps-figure-data'\).*)\n/.exec(html)![1]!;
+  const takes = (search: string) => {
+    let took = false;
+    new Function('document', 'location', script)({ getElementById: () => ({ content: { cloneNode: () => 1 } }), head: { appendChild: () => { took = true; } } }, { search });
+    return took;
+  };
+  for (const s of ['', '?script=hvpg&slide=2', '?preset=healthy', '?notes=hvpg', '?perf', '?remotely=1']) assert.equal(takes(s), true, s);
+  for (const s of ['?remote', '?remote=1', '?presenter-view=abc', '?take=ascites', '?audit', '?perf&audit=here']) assert.equal(takes(s), false, s);
 });
 
 test('the organs\' second level is a hashed data file the boot does not preload (it is read after the first picture)', () => {

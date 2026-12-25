@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as pillModule from '../src/ui/shell/build-pill.ts';
-import { buildLabel, pillColor, PILL_COLORS, updateText, buildNote, cachePrefix, reloadUrl, BADGE_H } from '../src/ui/shell/build-pill.ts';
+import { buildLabel, pillColor, PILL_COLORS, updateText, buildNote, cachePrefix, reloadUrl, withMenu, BADGE_H } from '../src/ui/shell/build-pill.ts';
 
 test('the label is the short commit the deploy stamped in', () => {
   assert.equal(buildLabel('claude/project-thread-ge1swr@56cb768a'), '56cb768a');
@@ -37,6 +37,19 @@ test('the reload carries what is on the screen, not where the page started: the 
   assert.equal(d.hash, ''); assert.equal(d.searchParams.get('script'), 'hvpg');
   // no state to carry (the app was not up): the page's own address, as before
   assert.equal(new URL(reloadUrl(`${base}?script=x&slide=2`, 9, null)).searchParams.get('slide'), '2');
+});
+
+test('a reload before the link has been shown keeps the link, and an open menu stays asked for', async () => {
+  const { linkWaiting, linkLanded } = await import('../src/ui/shell/deep-link.ts');
+  assert.equal(linkWaiting('?home=present', '', false), true, 'nothing applied yet');
+  linkLanded();
+  assert.equal(linkWaiting('?home=present', '', false), false);
+  assert.equal(linkWaiting('?script=hvpg&slide=7', '', false), true, 'its talk is still being read in');
+  assert.equal(linkWaiting('?script=hvpg&slide=7', '', true), false);
+  const base = 'https://x.github.io/portal-pressure-sim-3d/';
+  const u = new URL(reloadUrl(`${base}?home=present`, 5, withMenu(`${base}#s=abc123`, 'present')));
+  assert.equal(u.searchParams.get('home'), 'present'); assert.equal(u.hash, '#s=abc123');
+  assert.equal(new URL(reloadUrl(`${base}?home=present`, 5, withMenu(`${base}#s=abc123`, null))).searchParams.get('home'), null, 'a menu since closed is not asked again');
 });
 
 test('the pill reads the screen\'s address when it leaves, through the one link the app already makes (the shared reload, which Settings uses too)', async () => {

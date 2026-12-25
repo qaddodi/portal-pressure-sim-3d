@@ -23,6 +23,12 @@ export function parseDeepLink(search: string): DeepLink {
   return {};
 }
 
+let landed = false;
+/** The address has been read and applied (open-link.ts). Until then the screen does not speak for it. */
+export const linkLanded = (): void => { landed = true; };
+/** Whether the address still asks for something the screen does not show: nothing applied yet, or a talk still being read in. A reload then keeps the address as it is (review 24 Dec). */
+export const linkWaiting = (search: string, hash: string, talk: boolean): boolean => !landed || (!talk && !!(parseDeepLink(search).script ?? talkInHash(hash)));
+
 /** The first word of a mistyped id, the search the Patients list opens with (at most 40 characters). */
 export const queryFromId = (id: string): string => id.split(/[-_\s]/).find(Boolean)?.slice(0, 40) || '';
 
