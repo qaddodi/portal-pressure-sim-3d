@@ -2,7 +2,6 @@
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { lapTimer } from '../any-moving.ts';
 import { gpuMark } from '../../clock/gpu-meter.ts';
-import { clock } from '../../clock/frame.ts';
 import { WebGLRenderer, type PerspectiveCamera, type WebGLRenderTarget } from 'three';
 import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { splitRegions, confine, type Region } from '../twin/region.ts';
@@ -14,6 +13,7 @@ import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
 import { drawUnresolved, dropSamples, resolveNow } from '../post-aa.ts';
 import { organsOverOf } from '../organ-still.ts';
+import { poolRegion } from '../organs/pool-region.ts';
 import { cullView } from '../micro3d/view-cull.ts';
 import { bandStrength } from '../post-dof.ts';
 import type { CelScene } from '../scene.ts';
@@ -97,12 +97,15 @@ export const renderPart = scenePart<CelScene>()({
     }
     cam.layers.set(PASSES.organs.layer);
     lap('render: setup (dof, band, blur frame)');
-    // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved; with only the flow marks moving it is not drawn again, organ-still.ts)
+    // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved; what of it stands is not drawn again, organ-still.ts)
     const plain = !sp && !dof && !band && !og && !inspectEnd;
-    if (plain && this.figureView === 'body') this.organStill.see(this.scene, cam, [this.clearColor().getHex(), this.organMap.stats.drawn], this.disease.overMeshes());
-    const rest = plain && this.organsStill();
-    const over = rest ? organsOverOf(gl, into, cam, this.scene, this.disease.overMeshes()) : null;   // (the weeping and the pool's front: drawn over the kept organs)
-    this.organStill.draw(gl, into, rest && over !== false, (out) => this.organKey(cam, out), () => gl.render(this.scene, cam), over || null);
+    const may = plain && !!into && this.figureView === 'body' && !this.inDive(), d = this.disease;
+    if (may && into) {
+      this.organStill.see(this.scene, cam, into.width, into.height, [this.clearColor().getHex(), this.organMap.stats.drawn], d.overMeshes(),
+        poolRegion(d.organs, d.bleed.site, cam, into.width, into.height), d.ascites.sheet(cam, into.width, into.height));
+    }
+    const over = may ? organsOverOf(gl, into, cam, this.scene, d.overMeshes()) : null;   // (the weeping and the pool's front: drawn over the kept organs)
+    this.organStill.draw(gl, into, may && over !== false, cam, () => gl.render(this.scene, cam), over || null);
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gpuMark('organs pass');
     gl.autoClear = false;
@@ -135,17 +138,6 @@ export const renderPart = scenePart<CelScene>()({
     gl.autoClear = ac;
     cam.layers.mask = mask;
     inspectEnd?.();
-  },
-  /** Whether the kept organs stand: the body, with the organ pass reading the same as a frame ago whoever asked (organ-still.ts see), */
-  /** or asked by the scene's own motion alone with only what is drawn over them moving. */
-  organsStill(): boolean {
-    return this.figureView === 'body' && !this.inDive()
-      && (this.organStill.unchanged || clock.figureSceneOnly && this.movingSystems.every((id) => (this.systems ??= this.makeSystems()).find((s) => s.id === id)?.sparesOrgans()));
-  },
-  /** What the organ pass's picture depends on beside the scene's own state, into `out` (KEY_LEN numbers): the camera, the ground, the organ map it samples. */
-  organKey(cam: PerspectiveCamera, out: Float64Array): void {
-    out.set(cam.matrixWorld.elements, 0); out.set(cam.projectionMatrix.elements, 16);
-    out[32] = this.clearColor().getHex(); out[33] = this.organMap.stats.drawn;
   },
   /** The organ veil's two strengths now, each 0..1 of its maximum: the vessels' veil and the organs' show-through (render reads them; tests/dive-nothing-switches.test.ts steps them). */
   veilNow(dof = false): [number, number] {

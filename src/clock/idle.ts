@@ -38,6 +38,8 @@ export interface QuietOpts<T extends string = string> {
   delayMs?: number;
   /** A job not about the picture goes after this long even while something moves (ms); no limit by default. */
   maxWaitMs?: number;
+  /** Read after each step: the job can only wait for something a later task brings (the chip, whose fence never signals inside a task), so the slice ends there. */
+  waiting?: () => boolean;
 }
 export interface QuietJob { cancel(): void; rush(): void; readonly done: boolean }
 export interface SlotStat { tag: string; slices: number; steps: number; totalMs: number; worstStepMs: number; /** what the job said it was doing in its slowest step (QuietOpts.label), so a long step is named in the report, not guessed */ worstLabel?: string; done: boolean; /** page time (ms) of the job's first and last slice: a job that took 30 s of wall for 2 s of work says where it waited (?perf) */ firstAt?: number; lastAt?: number; /** the motion holds the job last waited behind (?perf, the boot digest): a tag here for long is a hold nobody lets go */ parkedBy?: string[];
@@ -71,7 +73,7 @@ export interface QuietEnv<H = number> {
 }
 
 interface Job {
-  step: () => boolean; label?: () => string; tag: string; budget: number; readyAt: number; since: number; maxWait: number;
+  step: () => boolean; label?: () => string; waiting?: () => boolean; tag: string; budget: number; readyAt: number; since: number; maxWait: number;
   rush: boolean; cancelled: boolean; done: boolean; stat: SlotStat;
   /** When it was rushed, on the slot's own count (a park by tag holds a job rushed before it: one asked for long ago, nobody waits on it now) */
   rushedAt: number;
@@ -164,6 +166,7 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
         j.stat.steps++; if (d > j.stat.worstStepMs) { j.stat.worstStepMs = d; if (j.label) j.stat.worstLabel = j.label(); }
         if (d > cap) overStep(j, d);
         if (fin) { j.done = true; break; }
+        if (j.waiting?.()) break;
       }
     } catch (e) {
       console.error(`[slot] ${j.tag} threw`, e);
@@ -180,7 +183,8 @@ export function createQuiet<H = number>(env: QuietEnv<H>) {
     whenQuiet(step: () => boolean, o: QuietOpts): QuietJob {
       const t = env.now();
       const stat: SlotStat = { tag: o.tag, slices: 0, steps: 0, totalMs: 0, worstStepMs: 0, done: false, overSteps: 0, overBy: {} };
-      const j: Job = { step, label: o.label, tag: o.tag, budget: o.budgetMs ?? DEFAULT_BUDGET_MS, readyAt: t + (o.delayMs ?? 0), since: t, maxWait: o.maxWaitMs ?? 0, rush: false, cancelled: false, done: false, stat, rushedAt: 0 };
+      const j: Job = { step, label: o.label, waiting: o.waiting, tag: o.tag,
+        budget: o.budgetMs ?? DEFAULT_BUDGET_MS, readyAt: t + (o.delayMs ?? 0), since: t, maxWait: o.maxWaitMs ?? 0, rush: false, cancelled: false, done: false, stat, rushedAt: 0 };
       jobs.push(j); stats.push(stat);
       pump(false);
       return {
