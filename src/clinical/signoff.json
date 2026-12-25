@@ -431,8 +431,8 @@
  },
  "diuretics.rung-1": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "ddba09a64db7",
+  "date": "2026-12-25",
+  "hash": "d3067ba63a05",
   "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (diuretic regimen)",
   "quote": "Combination therapy typically involves initiating both agents simultaneously … commonly 100 mg of spironolactone with 40 mg of furosemide",
@@ -443,8 +443,8 @@
  },
  "diuretics.rung-2": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "f1c44a757c29",
+  "date": "2026-12-25",
+  "hash": "fce5695badd2",
   "status": "partial",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (diuretic titration)",
   "quote": "\"stepwise fashion, with an interval of at least 72 hours\"; furosemide \"from 40 mg/day ... toward 160 mg/day\"; spironolactone 100 to 400 mg/day",
@@ -456,20 +456,20 @@
  },
  "diuretics.rung-3": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "02f33c103312",
+  "date": "2026-12-25",
+  "hash": "268481abf1f2",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "maximal tolerated doses of diuretics (spironolactone up to 400 mg/day and furosemide up to 160 mg/day)",
-  "evidence": "guideline definition",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (refractory ascites criteria)",
+  "quote": "\"Fails maximum doses of diuretics: Spironolactone 400 mg/day or amiloride 30 mg/day, Furosemide 160 mg/day, both for at least 1 week\"",
+  "evidence": "practice guidance table (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "diuretics.refractory.weeks": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "46f32624c47a",
+  "date": "2026-12-25",
+  "hash": "4d62a7ccb9bc",
   "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (refractory ascites criteria)",
   "quote": "\"Fails maximum doses of diuretics: spironolactone 400 mg/day ... furosemide 160 mg/day, both for at least 1 week\"; early recurrence \"within 4 weeks of initial mobilization\"",
@@ -494,8 +494,8 @@
  },
  "tips.stent.range": {
   "name": "Source check (Codex AI, PubMed abstracts)",
-  "date": "2026-12-20",
-  "hash": "35e40ce726e7",
+  "date": "2026-12-25",
+  "hash": "d52844efe7b6",
   "status": "llm-source-check",
   "source": "Wang 2017 (PMID 28506905), Riggio 2010 (PMID 20537753), Miraglia 2017 (PMID 28121521)",
   "quote": "Cirrhotic patients were randomly assigned to receive TIPS with an 8mm or 10mm covered stent to prevent variceal rebleeding.",
@@ -3134,5 +3134,215 @@
   "source": "ADQI and International Club of Ascites consensus 2024 (PMC11193657): diagnostic criteria for HRS-AKI, and albumin before the diagnosis",
   "quote": "\"We recommend against systematic administration of albumin for 48 h as a requisite for the diagnosis of HRS-AKI\"; \"absence of improvement in SCr and/or UO within 24 h following adequate volume resuscitation\"",
   "evidence": "expert consensus"
+ },
+ "avatrombopag.dose-60-mg": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "4bf2548664ec",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage for a platelet count below 40K",
+  "quote": "For platelet count less than 40×109/L, the dose is 60 mg (3 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "avatrombopag.dose-40-mg": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "92c8f82a8754",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage for a platelet count of 40K to below 50K",
+  "quote": "for platelet count 40 to less than 50×109/L the dose is 40 mg (2 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "avatrombopag.for-5-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "32ba0d7bf332",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: the duration",
+  "quote": "DOPTELET tablets should be taken orally once daily for 5 consecutive days with food",
+  "evidence": "US label"
+ },
+ "avatrombopag.window-10-to-13-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "f24e0600a859",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: when to begin; pharmacodynamics: the peak effect",
+  "quote": "Begin DOPTELET tablets dosing 10 days to 13 days prior to the scheduled procedure",
+  "evidence": "US label"
+ },
+ "avatrombopag.onset-3-to-5-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "720552931567",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): pharmacodynamics: the onset of the platelet response",
+  "quote": "The onset of the platelet count increase was observed within 3 to 5 days of the start of treatment, with peak effect after 10 to 13 days",
+  "evidence": "US label"
+ },
+ "platelets.lt-40k": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "554647aa5c90",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: the lower platelet band",
+  "quote": "For platelet count less than 40×109/L, the dose is 60 mg (3 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "platelets.lt-50k": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "477fc6489ce5",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: the upper platelet band",
+  "quote": "for platelet count 40 to less than 50×109/L the dose is 40 mg (2 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "lusutrombopag.dose-3-mg": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "47b527df1f1f",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Mulpleta (lusutrombopag), DailyMed, published 10 Dec 2025: recommended dosage",
+  "quote": "The recommended dosage of MULPLETA is 3 mg taken orally once daily with or without food for 7 days",
+  "evidence": "US label"
+ },
+ "lusutrombopag.for-7-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "de4739d51b4c",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Mulpleta (lusutrombopag), DailyMed, published 10 Dec 2025: recommended dosage: the duration",
+  "quote": "The recommended dosage of MULPLETA is 3 mg taken orally once daily with or without food for 7 days",
+  "evidence": "US label"
+ },
+ "lusutrombopag.procedure-2-to-8-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "a3f5c84be981",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Mulpleta (lusutrombopag), DailyMed, published 10 Dec 2025: recommended dosage: the timing of the procedure",
+  "quote": "Patients should undergo their procedure 2-8 days after the last dose",
+  "evidence": "US label"
+ },
+ "hib.before-14-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "35d6083b0979",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): Haemophilus influenzae type b vaccination: elective splenectomy",
+  "quote": "Elective splenectomy: 1 dose preferably at least 14 days before splenectomy.",
+  "evidence": "CDC schedule"
+ },
+ "menacwy.apart-8-weeks": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "6ded6ae02127",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal vaccination: anatomical or functional asplenia",
+  "quote": "2-dose primary series Menveo or MenQuadfi at least 8 weeks apart; 1 booster dose 5 years after primary series and every 5 years if risk remains",
+  "evidence": "CDC schedule"
+ },
+ "menacwy.every-5-years": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "598b3d17a075",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal vaccination: anatomical or functional asplenia",
+  "quote": "2-dose primary series Menveo or MenQuadfi at least 8 weeks apart; 1 booster dose 5 years after primary series and every 5 years if risk remains",
+  "evidence": "CDC schedule"
+ },
+ "menb.at-0-1to2-6-months": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "4c8a1db10dc0",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal B vaccination: anatomical or functional asplenia",
+  "quote": "3-dose primary series at 0, 1–2, 6 months",
+  "evidence": "CDC schedule"
+ },
+ "menb.every-2-to-3-years": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "862d11a36d3d",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal B vaccination: boosters",
+  "quote": "1 booster dose one year after primary series and every 2–3 years if risk remains",
+  "evidence": "CDC schedule"
+ },
+ "ppsv23.after-8-weeks": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "19e123cfdb9b",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): pneumococcal vaccination: immunocompromising conditions",
+  "quote": "\"If PCV15 is used, administer 1 dose PPSV23 at least 1 year after the PCV15 dose\"; \"may use minimum interval of 8 weeks for adults with an immunocompromising condition\"",
+  "evidence": "CDC schedule"
+ },
+ "pse.target-50-to-70": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "c26f669ee30f",
+  "status": "llm-source-check",
+  "source": "Zhu 2009, Dig Liver Dis 2009;41:411-6, PMID 19070555 (PubMed abstract)",
+  "quote": "the splenic infarction rate should be limited to 50%-70% in order to ensure the long-term efficacy in alleviating hypersplenism and reduce complications",
+  "evidence": "single-centre series of 62 patients, 5 years (abstract only)",
+  "note": "Read as the PubMed abstract; the full paper was not read."
+ },
+ "graft.small-lt-0p8-percent": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "0277c7afeb50",
+  "status": "llm-source-check",
+  "source": "Yoshizumi 2020, Surg Today 2020;50:21-29, PMID 31555908 (full text, PMC6949207)",
+  "quote": "a donor liver is considered a SFSG when the graft-to-recipient weight ratio (GRWR) is less than 0.8%",
+  "evidence": "review"
+ },
+ "share.range-25-to-49-pct": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "936b3d21ab5e",
+  "status": "llm-source-check",
+  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.43",
+  "quote": "Minor histological criteria include: abnormal distribution of vascular structures, or portal venule stenosis involving 25–49% of portal tracts",
+  "evidence": "consensus statement",
+  "files": [
+   "baveno8"
+  ]
+ },
+ "aneurysm.gt-2-to-2p5-cm": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "7e2a0c379224",
+  "status": "llm-source-check",
+  "source": "EASL Clinical Practice Guidelines on vascular diseases of the liver, J Hepatol 2025 (aneurysms of splanchnic arteries)",
+  "quote": "In patients with symptomatic or large (above 2–2.5 cm in the largest axis) or fast-growing true splanchnic artery aneurysms, and in all patients with splanchnic pseudoaneurysms (high risk of rupture), interventional treatment is recommended",
+  "evidence": "LoE 4",
+  "files": [
+   "easl2025vascular"
+  ]
+ },
+ "aneurysm.gt-2-to-3-cm": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "ce019dd48ac1",
+  "status": "partial",
+  "source": "EASL CPG vascular diseases of the liver 2025; Society for Vascular Surgery 2020 (secondary)",
+  "quote": "In patients with symptomatic or large (above 2–2.5 cm in the largest axis) or fast-growing true splanchnic artery aneurysms, and in all patients with splanchnic pseudoaneurysms (high risk of rupture), interventional treatment is recommended",
+  "evidence": "LoE 4 (EASL)",
+  "files": [
+   "easl2025vascular"
+  ],
+  "note": "The range joins two guidelines: EASL read in full text (2 to 2.5 cm), SVS only through secondary sources (3 cm). The guideline itself was not readable (publisher refused). Its \">3 cm\" sentence was seen in a search excerpt of recommendation 2.4; a 2025 study that tabulates the guideline (PMC12170097) prints the splenic threshold as 3 cm or more."
+ },
+ "aneurysm.gt-3-cm": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "d7ea644e4dd2",
+  "status": "partial",
+  "source": "Society for Vascular Surgery 2020, J Vasc Surg 2020;72(1S):3S-39S (secondary sources only)",
+  "quote": "\"The size thresholds for treatment intervention were set at 3 cm for renal artery aneurysms (RAAs) and SAAs\" (PMC12170097, on the 2020 SVS guidelines)",
+  "evidence": "secondary source",
+  "note": "The guideline itself was not readable (publisher refused). Its \">3 cm\" sentence was seen in a search excerpt of recommendation 2.4; a 2025 study that tabulates the guideline (PMC12170097) prints the splenic threshold as 3 cm or more."
  }
 }
