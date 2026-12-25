@@ -18,8 +18,22 @@ const BOOT_MS = 240000, STEP_MS = 120000;
 /** What a person would see when something broke (shell/AppBoundary, BootCrash, NoWebGL, ErrorNote, LazyBoundary, index.html's cover). */
 const BROKEN = ['.sh-nogl', '.sh-errnote', '.sh-lazyfail', '#boot.failed'];
 
+/** Playwright is not a dependency of this repo, so its handles have no types here (scripts/page-globals.d.ts). @typedef {any} Handle */
+/** @typedef {{ browser: string, dist: string, url: string | null, sizes: string[], talks: string[], slides: number, cap: number,
+ *    lanes: number, shots: string, json: string | null }} Options */
+/** @typedef {{ name: string, x: number, y: number, w: number, h: number }} Card */
+/** @typedef {{ moving: boolean, cards: Card[], bad: string[], at: string }} Screen */
+/** @typedef {{ tag: string, step: string, line: string, shot: string, times: number }} Fault */
+/** @typedef {{ tag: string, label: string, at: string, drawn: number, clear: number, cards: number[][] }} Share */
+/** @typedef {{ browser: string, faults: Fault[], steps: string[], shares: Share[] }} Result */
+/** @typedef {(label: string, how?: { talk?: boolean, figure?: boolean, ms?: number }) => Promise<unknown>} Check */
+/** @typedef {{ page: Handle, check: Check, found: (kind: string, text: unknown) => void, go: (query: string) => Promise<unknown> }} Walk */
+/** @typedef {{ size: string, name: string, run: (at: Walk) => Promise<void> }} Job */
+
+/** @param {string[]} argv @returns {Options} */
 export function parseArgs(argv) {
-  const o = { browser: 'chromium', dist: 'dist', url: null, sizes: ['iphone', 'mac'], talks: TALKS, slides: 5, cap: 480, lanes: 0, shots: join(tmpdir(), 'browser-check'), json: null };
+  const o = /** @type {Options} */ ({ browser: 'chromium', dist: 'dist', url: null, sizes: ['iphone', 'mac'], talks: TALKS,
+    slides: 5, cap: 480, lanes: 0, shots: join(tmpdir(), 'browser-check'), json: null });
   for (let i = 0; i < argv.length; i += 2) {
     // (the push check's share: the iPhone, free play and the first talk)
     if (argv[i] === '--quick') { Object.assign(o, { sizes: ['iphone'], talks: o.talks.slice(0, 1), slides: 4 }); i--; continue; }
@@ -39,11 +53,11 @@ export function parseArgs(argv) {
 }
 
 /** Chart numbers and saved starts are the bake workflow's, and the app works them out live when they are not there: a build without them is not a fault. */
-const mayBeMissing = (url) => /\/baked\/(charts|notes|starts|question)[\w-]*\.json/.test(url ?? '');
+const mayBeMissing = (/** @type {string | undefined} */ url) => /\/baked\/(charts|notes|starts|question)[\w-]*\.json/.test(url ?? '');
 
 /** The built folder over HTTP, as Pages serves it: a missing file is a real 404. */
-async function serve(dir) {
-  const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.pdf': 'application/pdf' };
+async function serve(/** @type {string} */ dir) {
+  const types = /** @type {Record<string, string>} */ ({ '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.webmanifest': 'application/manifest+json', '.txt': 'text/plain', '.pdf': 'application/pdf' });
   const server = createServer((req, res) => {
     let p = normalize(decodeURIComponent((req.url ?? '/').split('?')[0]));
     if (p.endsWith(sep)) p += 'index.html';
@@ -54,26 +68,28 @@ async function serve(dir) {
     res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream', 'content-length': size });
     createReadStream(file).pipe(res);
   });
-  await new Promise((done) => server.listen(0, '127.0.0.1', done));
-  return { base: `http://127.0.0.1:${server.address().port}`, close: () => new Promise((done) => { server.closeAllConnections(); server.close(done); }) };
+  await new Promise((done) => { server.listen(0, '127.0.0.1', () => done(undefined)); });
+  const { port } = /** @type {import('node:net').AddressInfo} */ (server.address());
+  return { base: `http://127.0.0.1:${port}`, close: () => new Promise((done) => { server.closeAllConnections(); server.close(done); }) };
 }
 
-/** Runs in the page: is the screen at rest, and what stands on it. */
+/** Runs in the page: is the screen at rest, and what stands on it. @param {{ talk: boolean, broken: string[] }} ask @returns {Screen} */
 function look({ talk, broken }) {
-  const cover = document.getElementById('boot'), shown = (e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && Number(s.opacity) > 0.05 && r.width > 2 && r.height > 2; };
+  const cover = document.getElementById('boot'), shown = (/** @type {Element} */ e) => { const s = getComputedStyle(e), r = e.getBoundingClientRect(); return s.visibility !== 'hidden' && Number(s.opacity) > 0.05 && r.width > 2 && r.height > 2; };
   const cards = [...document.querySelectorAll('.dk-card[data-phase="in"]')].filter(shown).map((e) => {
     const r = e.getBoundingClientRect();
     return { name: (e.querySelector('h1, h2, h3, [class*="title"]')?.textContent || e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48), x: r.x, y: r.y, w: r.width, h: r.height };
   });
-  const bad = broken.flatMap((s) => [...document.querySelectorAll(s)].filter(shown).map((e) => `${s}: ${(e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160)}`));
+  const bad = broken.flatMap((/** @type {string} */ s) => [...document.querySelectorAll(s)].filter(shown).map((e) => `${s}: ${(e.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 160)}`));
   const moving = !!cover || !!document.querySelector('.pz-cover, .sh-waitcue.on') || !document.querySelector('canvas') || (talk && (!cards.length || !!document.querySelector('.dk-card[data-phase="out"]')));
   return { moving, cards, bad, at: document.querySelector('.dk-bar')?.textContent?.match(/\d+ \/ \d+/)?.[0] ?? '' };
 }
 
-/** Waits until nothing is being prepared and the cards have stopped moving, and reads the screen. */
+/** Waits until nothing is being prepared and the cards have stopped moving, and reads the screen.
+ *  @param {Handle} page @param {boolean} talk @param {number} ms @returns {Promise<Screen & { rest: boolean }>} */
 async function settled(page, talk, ms) {
   const end = Date.now() + ms;
-  let last = '', now = null;
+  let last = '', now = /** @type {Screen} */ ({ moving: true, cards: [], bad: [], at: '' });
   while (Date.now() < end) {
     now = await page.evaluate(look, { talk, broken: BROKEN });
     if (now.bad.length) return { ...now, rest: true };
@@ -86,23 +102,24 @@ async function settled(page, talk, ms) {
 }
 
 /** The screen with everything but the figure's canvas hidden: what the figure itself drew. */
-async function figureOnly(page) {
+async function figureOnly(/** @type {Handle} */ page) {
   const style = await page.addStyleTag({ content: 'body * { visibility: hidden !important; transition: none !important; } body canvas[data-check-figure] { visibility: visible !important; }' }).catch(() => null);
   if (!style) return null;
   await page.evaluate(() => { const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]; c?.setAttribute('data-check-figure', ''); });
-  try { return await page.screenshot({ scale: 'css', timeout: STEP_MS }); } finally { await style.evaluate((e) => e.remove()); }
+  try { return await page.screenshot({ scale: 'css', timeout: STEP_MS }); } finally { await style.evaluate((/** @type {Element} */ e) => e.remove()); }
 }
 
-/** One journey: a page, the steps it takes, and everything that went wrong on the way. */
+/** One journey: a page, the steps it takes, and everything that went wrong on the way.
+ *  @param {Handle} browser @param {string} browserName @param {Handle} pw @param {string} base @param {Job} job @param {Options} o @param {Result} result */
 async function journey(browser, browserName, pw, base, job, o, result) {
-  const size = SIZES[job.size], tag = `${job.size} ${job.name}`;
+  const size = SIZES[/** @type {keyof typeof SIZES} */ (job.size)], tag = `${job.size} ${job.name}`;
   const ua = browserName === 'webkit' || job.size === 'iphone' ? pw.devices[size.device].userAgent : undefined;
   const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1, hasTouch: size.touch, ...(ua ? { userAgent: ua } : {}) });
   const page = await ctx.newPage();
   page.setDefaultTimeout(STEP_MS);
   let step = 'opening', loads = 0, pictures = 0;
-  const taking = [];
-  const found = (kind, text) => {
+  const taking = /** @type {Promise<unknown>[]} */ ([]);
+  const found = (/** @type {string} */ kind, /** @type {unknown} */ text) => {
     const line = `${kind}: ${String(text).replace(/\s+/g, ' ').slice(0, 300)}`;
     // (one broken shader or one missing file says itself many times: the first, with a count)
     const same = result.faults.find((f) => f.tag === tag && f.line.slice(0, 60) === line.slice(0, 60));
@@ -111,13 +128,13 @@ async function journey(browser, browserName, pw, base, job, o, result) {
     result.faults.push(f);
     if (pictures++ < 4) { f.shot = join(o.shots, `${browserName}-${result.faults.length}.png`); taking.push(page.screenshot({ path: f.shot }).catch(() => { f.shot = ''; })); }
   };
-  page.on('pageerror', (e) => found('uncaught error', e.stack || e.message));
+  page.on('pageerror', (/** @type {Error} */ e) => found('uncaught error', e.stack || e.message));
   page.on('crash', () => found('crash', 'the page crashed'));
-  page.on('console', (m) => { if (m.type() === 'error' && !isNoise(m.text()) && !mayBeMissing(m.location().url)) found('console error', m.text()); });
-  page.on('requestfailed', (r) => { const why = r.failure()?.errorText ?? ''; if (!/ERR_ABORTED|cancelled/i.test(why)) found('request failed', `${r.url().replace(base, '')} ${why}`); });
-  page.on('response', (r) => { if (r.status() >= 400 && !mayBeMissing(r.url())) found('request failed', `${r.url().replace(base, '')} answered ${r.status()}`); });
+  page.on('console', (/** @type {Handle} */ m) => { if (m.type() === 'error' && !isNoise(m.text()) && !mayBeMissing(m.location().url)) found('console error', m.text()); });
+  page.on('requestfailed', (/** @type {Handle} */ r) => { const why = r.failure()?.errorText ?? ''; if (!/ERR_ABORTED|cancelled/i.test(why)) found('request failed', `${r.url().replace(base, '')} ${why}`); });
+  page.on('response', (/** @type {Handle} */ r) => { if (r.status() >= 400 && !mayBeMissing(r.url())) found('request failed', `${r.url().replace(base, '')} answered ${r.status()}`); });
   // (a request for the page itself: history changes inside the app are not one)
-  page.on('request', (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) loads++; });
+  page.on('request', (/** @type {Handle} */ r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) loads++; });
   await page.addInitScript(() => {
     window.print = () => {}; window.open = () => null;
     // (as a browser with no offline worker: the walk reads the build's own files. Playwright's own block hands the app a registration of nothing)
@@ -125,7 +142,8 @@ async function journey(browser, browserName, pw, base, job, o, result) {
     addEventListener('webglcontextlost', () => { if (document.querySelector('canvas')) console.error('the figure lost its graphics context'); }, true);
   });
 
-  /** Is the figure drawn, and clear of the cards? Null, or what is wrong. */
+  /** Is the figure drawn, and clear of the cards? Null, or what is wrong.
+   *  @param {string} label @param {Screen} s @returns {Promise<[string, string] | null>} */
   const figureFault = async (label, s) => {
     const png = await figureOnly(page);
     if (!png) return null;
@@ -137,7 +155,9 @@ async function journey(browser, browserName, pw, base, job, o, result) {
     if (s.cards.length && !middle && share.clear < CLEAR_UNDER) return ['cards', `the cards cover the figure: ${(share.clear * 100).toFixed(1)}% of the screen shows figure clear of them`];
     return null;
   };
-  /** Reads the screen at rest and judges it. `figure`: the figure must be drawn and clear of the cards. */
+  const faulted = (/** @type {string} */ kind) => result.faults.some((f) => f.tag === tag && f.line.startsWith(kind));
+  /** Reads the screen at rest and judges it. `figure`: the figure must be drawn and clear of the cards.
+   *  @param {string} label @param {{ talk?: boolean, figure?: boolean, ms?: number }} [how] */
   const check = async (label, { talk = false, figure = true, ms = STEP_MS } = {}) => {
     step = label;
     const t = Date.now();
@@ -149,7 +169,7 @@ async function journey(browser, browserName, pw, base, job, o, result) {
     if (!figure || s.bad.length) return s;
     let why = await figureFault(label, s);
     // (a dive or a view still being made reads blank for a moment: only what stays is a fault; once it has, the walk no longer waits on it)
-    for (let again = 0; why && again < 6 && !result.faults.some((f) => f.tag === tag && f.line.startsWith(why[0])); again++) {
+    for (let again = 0; why && again < 6 && !faulted(why[0]); again++) {
       await page.waitForTimeout(3000);
       s = await settled(page, talk, ms);
       why = await figureFault(label, s);
@@ -157,17 +177,18 @@ async function journey(browser, browserName, pw, base, job, o, result) {
     if (why) found(...why);
     return s;
   };
-  try { await job.run({ page, check, found, go: (q) => page.goto(`${base}/${q}`, { waitUntil: 'commit', timeout: BOOT_MS }) }); if (loads > 1) found('reloaded', `the page loaded ${loads} times on its own`); } catch (e) {
-    found('stuck', `${step}: ${e.message.split('\n')[0]}`);
+  const go = (/** @type {string} */ q) => page.goto(`${base}/${q}`, { waitUntil: 'commit', timeout: BOOT_MS });
+  try { await job.run({ page, check, found, go }); if (loads > 1) found('reloaded', `the page loaded ${loads} times on its own`); } catch (e) {
+    found('stuck', `${step}: ${/** @type {Error} */ (e).message.split('\n')[0]}`);
   } finally {
     await Promise.race([Promise.all(taking), new Promise((r) => setTimeout(r, 10000))]);
     await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 5000))]);
   }
 }
 
-/** `capture=1` draws the full figure a graphics chip would (main.tsx bootLite). @returns {{ size: string, name: string, run: (at: any) => Promise<void> }[]} */
+/** `capture=1` draws the full figure a graphics chip would (main.tsx bootLite). @param {Options} o @returns {Job[]} */
 export function jobs(o) {
-  const free = (size) => async ({ page, check, go }) => {
+  const free = (/** @type {string} */ size) => async (/** @type {Walk} */ { page, check, go }) => {
     await go('?capture=1');
     await check('first screen', { ms: BOOT_MS });
     for (const view of size === 'iphone' ? ['Circuit', 'Lobule', 'Sinusoid', 'Anatomy'] : []) {
@@ -183,7 +204,7 @@ export function jobs(o) {
       await page.waitForTimeout(600);
     }
   };
-  const talk = (id) => async ({ page, check, go }) => {
+  const talk = (/** @type {string} */ id) => async (/** @type {Walk} */ { page, check, go }) => {
     await go(`?script=${id}&capture=1`);
     await check('slide 1', { talk: true, ms: BOOT_MS });
     for (let i = 2; i <= o.slides; i++) {
@@ -203,15 +224,15 @@ async function main() {
   if (!o.url && !existsSync(join(dist, 'index.html'))) { console.error(`browser-check: no built app at ${dist} (npm run build makes it)`); return 2; }
   const server = o.url ? { base: o.url, close: async () => {} } : await serve(dist);
   mkdirSync(o.shots, { recursive: true });
-  const result = { browser: o.browser, faults: [], steps: [], shares: [] };
+  const result = /** @type {Result} */ ({ browser: o.browser, faults: [], steps: [], shares: [] });
   const queue = jobs(o), total = queue.length, lanes = o.lanes || Math.max(1, Math.min(3, availableParallelism() - 1));
-  const browsers = [];
+  const browsers = /** @type {Handle[]} */ ([]);
   let done = 0;
   const cap = setTimeout(() => { console.error(`browser-check: FAILED: still running after ${o.cap} s (--cap), ${done} of ${total} walks finished, ${result.faults.length} fault(s) so far`); for (const f of result.faults) console.error(`  ${f.tag} [${f.step}] ${f.line}`); process.exit(1); }, o.cap * 1000);
   try {
     await Promise.all(Array.from({ length: Math.min(lanes, total) }, async () => {
       let browser;
-      try { browser = await pw[o.browser].launch(o.browser === 'chromium' ? { args: ['--enable-unsafe-swiftshader'] } : {}); } catch (e) { throw new Error(`${o.browser} did not start: ${e.message.split('\n')[0]}`); }
+      try { browser = await pw[o.browser].launch(o.browser === 'chromium' ? { args: ['--enable-unsafe-swiftshader'] } : {}); } catch (e) { throw new Error(`${o.browser} did not start: ${/** @type {Error} */ (e).message.split('\n')[0]}`); }
       browsers.push(browser);
       for (let job = queue.shift(); job; job = queue.shift()) {
         const at = Date.now();
@@ -220,7 +241,7 @@ async function main() {
         console.log(`[${String(Math.round((Date.now() - t0) / 1000)).padStart(3)} s] ${job.size} ${job.name}: ${((Date.now() - at) / 1000).toFixed(0)} s, ${result.faults.filter((f) => f.tag === `${job.size} ${job.name}`).length} fault(s)`);
       }
     }));
-  } catch (e) { console.error(`browser-check: ${e.message}`); return 2; } finally {
+  } catch (e) { console.error(`browser-check: ${/** @type {Error} */ (e).message}`); return 2; } finally {
     clearTimeout(cap);
     await Promise.all(browsers.map((b) => b.close().catch(() => undefined)));
     await server.close();
