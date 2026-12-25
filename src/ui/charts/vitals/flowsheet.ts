@@ -73,7 +73,7 @@ export function flowsheetFrame(spec: FlowSpec, c: ChartCtx): Frame {
   const cw = (W - gutter) / cols, cx = (i: number) => gutter + cw * (i + 0.5);
   // the numbers grow with the column, never past it: the step now is read from the back of the room
   const fit = (s: string, size: number, wt: number, room: number) => Math.max(unit, Math.min(size, Math.floor((size * room) / Math.max(1, measure(s, size, wt)))));
-  const big = fit('108/88', Math.round(fs * 1.5), 700, cw - 4), mid = fit('108/88', Math.round(fs * 1.1), 600, cw - 4);
+  const big = fit('108/88', Math.round(fs * 1.5), 600, cw - 4), mid = fit('108/88', Math.round(fs * 1.1), 600, cw - 4);
 
   const line = fs + 4, headH = line + 8;
   // each strip: its number's line, then the plot
@@ -91,20 +91,20 @@ export function flowsheetFrame(spec: FlowSpec, c: ChartCtx): Frame {
   const say = (x: number, y: number, s: string, color: Rgba, o: Partial<TextShape> = {}) => shapes.push({ k: 'text', x, y, s, size: fs, weight: 500, color, anchor: 'middle', ...o });
   // the step now stands on a soft ground, the height of the chart
   shapes.push({ k: 'rect', x: cx(now) - cw / 2 + 1, y: 0, w: cw - 2, h: H, r: 10, fill: ground, key: 'now' });
-  spec.moments.slice(0, now + 1).forEach((m, i) => say(cx(i), fs + 5, m.name, i === now ? text : text3, { weight: i === now ? 700 : 500, key: `head-${i}` }));
+  spec.moments.slice(0, now + 1).forEach((m, i) => say(cx(i), fs + 5, m.name, i === now ? text : text3, { weight: i === now ? 600 : 500, key: `head-${i}` }));
   if (later) say(cx(spec.moments.length), fs + 5, `${HB_LATER_H} h`, text3, { key: 'head-later' });
 
   let top = headH;
   const strip = (name: string, units: string, height: number) => {
     const at = { num: top + big + 2, top: top + big + 8, bottom: top + big + 8 + height };
     shapes.push({ k: 'line', x1: 0, y1: top + 1, x2: W, y2: top + 1, pen: { color: border, w: 1 }, key: `rule-${name}` });
-    say(0, at.num - (big - fs) / 2, name, text2, { anchor: 'start', weight: 700, key: `name-${name}` });
+    say(0, at.num - (big - fs) / 2, name, text2, { anchor: 'start', weight: 600, key: `name-${name}` });
     say(0, at.num - (big - fs) / 2 + line, units, text3, { anchor: 'start', size: unit, key: `unit-${name}` });
     top = at.bottom;
     return at;
   };
   const value = (i: number, y: number, s: string, ink: Rgba, bad: boolean, key: string) => say(cx(i), y, s, bad ? alarm : i === now ? ink : text3,
-    { size: i === now ? big : mid, weight: i === now ? 700 : 600, key: `${key}-${i}` });
+    { size: i === now ? big : mid, weight: 600, reading: true, key: `${key}-${i}` });
   const dotsLine = (pts: readonly number[], color: Rgba, key: string) => { if (pts.length > 2) shapes.push({ k: 'path', pts, pen: { color, w: 2, cap: 'round', join: 'round' }, key }); };
   const dot = (x: number, y: number, i: number, color: Rgba, key: string) => shapes.push(
     { k: 'circle', cx: x, cy: y, r: i === now ? 5 : 3.5, fill: i === now ? color : tint(color, 0.55), key: `${key}-${i}` });
@@ -151,7 +151,7 @@ export function flowsheetFrame(spec: FlowSpec, c: ChartCtx): Frame {
     const x = cx(spec.moments.length), y = hbY(last.hbTo);
     shapes.push({ k: 'line', x1: cx(now) + 7, y1: hbY(last.hb), x2: x - 7, y2: y, pen: { color: tint(hbInk, 0.7), w: 2, dash: [4, 4], cap: 'round' }, key: 'hb-later-line' });
     shapes.push({ k: 'circle', cx: x, cy: y, r: 4, pen: { color: hbInk, w: 2 }, key: 'hb-later-dot' });
-    say(x, hbAt.num, fmt(last.hbTo, 1), last.hbTo < TRANSFUSE.lo ? alarm : hbInk, { size: mid, weight: 600, key: 'hb-later' });
+    say(x, hbAt.num, fmt(last.hbTo, 1), last.hbTo < TRANSFUSE.lo ? alarm : hbInk, { size: mid, weight: 600, reading: true, key: 'hb-later' });
   }
   return { w: W, h: H, shapes, label: flowLabel(spec) };
 }
