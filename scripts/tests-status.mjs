@@ -19,7 +19,7 @@ export const MAX_FAILURES = 200;
  * @param root  the repo's absolute path with a trailing slash, taken off a location so it reads `tests/x.test.ts:12`
  */
 export function createTapReader(root = '') {
-  const entries = []; let tail = '', cur = null; const totals = {};
+  const entries = []; let tail = '', cur = null; const totals = /** @type {Record<string, number>} */ ({});
   const close = () => { cur = null; };
   const line = (raw) => {
     const head = /^(\s*)(not ok|ok) \d+ - (.*)$/.exec(raw);
@@ -34,7 +34,7 @@ export function createTapReader(root = '') {
     if (!cur) return;
     const loc = /^\s+location: '(.*)'\s*$/.exec(raw);
     if (loc && !cur.file) {
-      const m = /^(?:file:\/\/)?(.*?)(?::(\d+):\d+)?$/.exec(loc[1]);
+      const m = /** @type {RegExpExecArray} */ (/^(?:file:\/\/)?(.*?)(?::(\d+):\d+)?$/.exec(loc[1]));
       cur.file = m[1].startsWith(root) && root ? m[1].slice(root.length) : m[1]; cur.line = Number(m[2] ?? 0);
       return;
     }
@@ -42,7 +42,7 @@ export function createTapReader(root = '') {
     if (kind && !cur.kind) cur.kind = kind[1];
   };
   return {
-    write(chunk) { const parts = (tail + chunk).split('\n'); tail = parts.pop(); for (const l of parts) line(l); },
+    write(chunk) { const parts = (tail + chunk).split('\n'); tail = /** @type {string} */ (parts.pop()); for (const l of parts) line(l); },
     end() {
       if (tail) line(tail); tail = '';
       // a parent line comes AFTER its children and at a smaller indent: it takes the children inside its indent as its own and, when it only failed because of them, steps aside
@@ -79,7 +79,7 @@ export const MAX_SKIPS = 100;
  * @param root       the repo's absolute path with a trailing slash (taken off the file names)
  * @param maySkip    tests/may-skip.json: the test files that may skip (a key that starts with _ is prose); every other skip is unexpected
  * @param coreFiles  the four core checks' files: each must have run (a pass), with no failure and no skip
- * @returns { skipped, skips, unexpectedSkipsTotal, unexpectedSkips, core, files }
+ * @returns an object of skipped, skips, unexpectedSkipsTotal, unexpectedSkips, core and files
  */
 export function skipReport(json, root, maySkip, coreFiles = []) {
   const files = json?.files ?? {};

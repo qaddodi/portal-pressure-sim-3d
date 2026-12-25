@@ -3,9 +3,10 @@ import { availableParallelism } from 'node:os';
 import { Worker, parentPort, workerData } from 'node:worker_threads';
 
 if (workerData?.repin === import.meta.url) {
-  parentPort.on('message', async (job) => {
+  const port = /** @type {import('node:worker_threads').MessagePort} */ (parentPort);
+  port.on('message', async (job) => {
     const mod = await import(workerData.module);
-    parentPort.postMessage(await mod[workerData.fn](job));
+    port.postMessage(await mod[workerData.fn](job));
   });
 }
 
@@ -13,7 +14,7 @@ export async function patientRuns(module, fn, jobs, label) {
   const results = new Array(jobs.length);
   const workers = [];
   let next = 0, finished = 0;
-  const start = () => new Promise((resolve, reject) => {
+  const start = () => /** @type {Promise<void>} */ (new Promise((resolve, reject) => {
     const w = new Worker(new URL(import.meta.url), { workerData: { repin: import.meta.url, module, fn } });
     workers.push(w);
     let index;
@@ -30,7 +31,7 @@ export async function patientRuns(module, fn, jobs, label) {
       send();
     });
     send();
-  });
+  }));
   try {
     await Promise.all(Array.from({ length: Math.min(4, availableParallelism(), jobs.length) }, start));
     return results;

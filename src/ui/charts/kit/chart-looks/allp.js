@@ -1,9 +1,11 @@
+// @ts-check
+
 // The all-patients chart's own looks (visual-allpatients.js, host 'curve'): the four patients' HVPG over two years with the CSPH line, and the key beside it
 // (or under it on a phone). The grid, axis, series line, dot, ring, value and key text are the over-time charts' own (time.js, plot.js); what is here is
 // only what no other chart has: the zone words on the plot and the model's dotted year.
 import { tok, param, mix, em } from './dsl.js';
 
-const halo = (w) => ({ stroke: tok('surface-2'), width: w, join: 'round' });
+const halo = (/** @type {number} */ w) => ({ stroke: tok('surface-2'), width: w, join: 'round' });
 
 export const ALLP = {
   // "CSPH" over the line, "No CSPH" under it, each in its rating's colour

@@ -29,9 +29,9 @@ try {
     page.on('console', (m) => { if (/\[notes\] PDF|no PDF made/.test(m.text())) console.log(`${id}: ${m.text().slice(0, 300)}`); });
     await page.goto(`${srv.base}__proof/blank.html`);
     const b64 = await page.evaluate(async ([deckId, shots]) => {
-      await import('/src/boot/started.ts');
-      const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
-      const { makeNotesPdf } = await import('/src/ui/deck/notes-pdf.ts');
+      await import(/** @type {string} */ ('/src/boot/started.ts'));
+      const { loadDeck } = await /** @type {Promise<typeof import('../src/ui/deck/deck-of.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/deck-of.ts')));
+      const { makeNotesPdf } = await /** @type {Promise<typeof import('../src/ui/deck/notes-pdf.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-pdf.ts')));
       const made = await makeNotesPdf(loadDeck(deckId), window, new Map(Object.entries(shots)), { progress() {} });
       if (!made) return null;
       let s = ''; const u = made.bytes;

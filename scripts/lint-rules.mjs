@@ -73,7 +73,7 @@ const landsAtOnce = (c, alt) => {
   return v === 0 && timed(top);
 };
 /** whether `node` or a node under it passes `pred` (not looking inside a node `stop` passes: a function defined in the branch is not the branch) */
-const has = (node, pred, stop = () => false) => {
+const has = (node, pred, stop = /** @type {(node: { type: string }) => boolean} */ (() => false)) => {
   if (!node || typeof node !== 'object') return false;
   if (Array.isArray(node)) return node.some((c) => has(c, pred, stop));
   if (typeof node.type === 'string') { if (pred(node)) return true; if (stop(node)) return false; }
@@ -918,9 +918,9 @@ export function lintFiles(files) {
   const hits = [];
   for (const { path, text } of files) {
     const active = Object.entries(RULES).filter(([, r]) => r.applies(path));
-    if (!active.length) continue;
-    let ast;
-    try { ast = parseAst(text, { lang: /\.m?js$/.test(path) ? 'jsx' : path.endsWith('x') ? 'tsx' : 'ts' }); } catch (e) { hits.push({ rule: 'parse-error', path, line: 1, text: String(e.message ?? e).split('\n')[0] }); continue; }
+    if (!active.length) continue; let ast;
+    try { ast = parseAst(text, { lang: /\.m?js$/.test(path) ? 'jsx' : path.endsWith('x') ? 'tsx' : 'ts' }); } catch (/** @type {any} */ e) { hits.push({ rule: 'parse-error', path, line: 1,
+      text: String(e.message ?? e).split('\n')[0] }); continue; }
     const lineOf = (pos) => { let l = 1; for (let i = text.indexOf('\n'); i !== -1 && i < pos; i = text.indexOf('\n', i + 1)) l++; return l; };
     const walk = (n) => {
       for (const [rule, r] of active) {

@@ -44,7 +44,7 @@ export function hashData(dist, files = DATA_FILES) {
   }
   // (the preload tags: only for a file this build has, named as the chunks name it, relative to the page like the chunks' own `./assets/...` reads)
   const tags = BOOT_PRELOAD.filter((n) => out[n]).map((n) => `<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="./${out[n]}">`).join('\n    ');
-  if (tags && texts.has(page) && texts.get(page).includes('</head>')) texts.set(page, texts.get(page).replace('</head>', `    ${tags}\n  </head>`));
+  if (tags && texts.has(page) && /** @type {string} */ (texts.get(page)).includes('</head>')) texts.set(page, /** @type {string} */ (texts.get(page)).replace('</head>', `    ${tags}\n  </head>`));
   for (const [p, t] of texts) writeFileSync(p, t);
   // (a hidden source map is made for the chunk before its data names were rewritten: move its columns the same way, or a trace would read the wrong place)
   for (const [p, was] of before) {

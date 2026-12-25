@@ -77,6 +77,11 @@ export function chooseDevices(spec) {
   if (bad.length || !out.length) throw new Error(`--device is letter (got "${spec}")`);
   return [...new Set(out)];
 }
+/** @typedef {Partial<Record<'help' | 'list' | 'fresh', boolean>>} Flags */
+/** @typedef {Partial<Record<'talks' | 'seed' | 'port' | 'device' | 'pages' | 'out' | 'random-pages' | 'figure-s', string>>} Values */
+
+/** @typedef {{ _: string[] } & Flags & Values} Args */
+
 /** `--random-pages N` across talks: how many pages each talk gets (N draws over the talks; a talk may get 0). */
 export function spreadRandomPages(n, talks, rand) {
   const per = Object.fromEntries(talks.map((t) => [t, 0]));
@@ -84,6 +89,7 @@ export function spreadRandomPages(n, talks, rand) {
   return per;
 }
 export function parseArgs(argv) {
+  /** @type {Args} */
   const o = { _: [] };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -103,7 +109,8 @@ export function parseArgs(argv) {
 const t0 = Date.now();
 const say = (m) => console.log(`[${String(Math.round((Date.now() - t0) / 1000)).padStart(5)} s] ${m}`);
 const sh = (cmd, args, env = {}) => spawnSync(cmd, args, { cwd: REPO, stdio: 'inherit', env: { ...process.env, ...env } }).status === 0;
-const freePort = () => new Promise((ok, no) => { const s = netServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const p = s.address().port; s.close(() => ok(p)); }); });
+const freePort = () => new Promise((ok, no) => { const s = netServer(); s.on('error', no); s.listen(0, '127.0.0.1', () => { const p = /** @type {import('node:net').AddressInfo} */ (s.address()).port;
+  s.close(() => ok(p)); }); });
 
 /** Everything the figures and charts need, made when missing or stale. */
 async function prepare(talks, { listOnly }) {
@@ -178,6 +185,9 @@ async function contactSheets(items, dir, device, chromium) {
   return files;
 }
 
+/** @typedef {{ talk: string, n: number, of: number, file: string, pdf: string }} Item */
+/** @typedef {Record<'talks' | 'failed' | 'pdfs', Record<string, any>> & { commit: string, seed: string, command: string, contact?: Record<string, string[]> }} Manifest */
+
 async function main() {
   const o = parseArgs(process.argv.slice(2));
   if (o.help) { console.log(USAGE); return 0; }
@@ -206,8 +216,9 @@ async function main() {
   mkdirSync(cacheDir, { recursive: true });
   const figureS = Number(o['figure-s'] ?? 120);
   srv = await startServer({ port, figureMs: figureS * 1000 });
+  /** @type {Manifest} */
   const manifest = { commit: key, seed, command: `npm run notes-pages -- ${process.argv.slice(2).join(' ')}`, talks: {}, failed: {}, pdfs: {} };
-  const items = Object.fromEntries(devices.map((d) => [d, []]));
+  const items = /** @type {Record<string, Item[]>} */ (Object.fromEntries(devices.map((d) => [d, []])));
   try {
     for (const id of talks) {
       try {
@@ -240,7 +251,7 @@ async function main() {
           want.forEach((n, i) => items[d].push({ talk: id, n, of: r.total, file: files[i], pdf: r.pdf }));
         }
       } catch (e) {
-        manifest.failed[id] = String(e?.message ?? e);
+        manifest.failed[id] = String(/** @type {Error} */ (e)?.message ?? e);
         say(`${id}: FAILED, nothing printed for it: ${manifest.failed[id]}`);
         // (what this talk did write before the failure is removed, so no half-checked page is looked at)
         for (const d of devices) items[d] = items[d].filter((it) => it.talk !== id);

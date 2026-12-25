@@ -1,12 +1,15 @@
+// @ts-check
+
 // The vessel cross-section's looks (docs/chart-looks-in-code-plan.md WP10): tool-lumen.js, host 'lumen'. Written by hand from app.css's .gl-*
 // rules (7431-7439, now deleted). The vessel's colour (--gl-v) was set by data-vessel on the card: the builder now writes data-vessel on the
 // picture's root, and a state reads it. The words' size is the builder's font-size attribute (12 on screen, held between 9 and 12 units: it
 // follows the picture's width), so no size here, as the criteria card's.
 import { tok, mix, px, ease } from './dsl.js';
+/** @import { Val, Props } from './types.d.ts' */
 
 // --gl-v by vessel: 7431 portal, 7432 systemic, 7433 artery
 const V = { portal: tok('tour-portal'), systemic: tok('tour-sys'), artery: tok('artery') };
-const byVessel = (f) => [['systemic', V.systemic], ['artery', V.artery]].map(([name, c]) => [{ vessel: name }, f(c)]);
+const byVessel = (/** @type {(c: Val) => Props} */ f) => [['systemic', V.systemic], ['artery', V.artery]].map(([name, c]) => [{ vessel: name }, f(c)]);
 const STATE = { vessel: 'data-vessel' };
 
 const NUMBER = { fill: tok('gl-in-ink'), halo: { stroke: tok('gl-in-edge'), width: 1.9, join: 'round' } };

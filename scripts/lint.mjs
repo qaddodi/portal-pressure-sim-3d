@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// @ts-check
+
 // `npm run lint`: the files nobody may hand-edit, then the project's rules over src/ (scripts/lint-rules.mjs, one pass, about a second).
 // A rule fails on any hit, except the few in TOUCHED_RULES (scripts/lint-rules.mjs) and the long-line rule: those fail only on a line this branch adds or changes (scripts/touched-lines.mjs). No counter file is kept.
 import { readFileSync, readdirSync, existsSync, writeFileSync, statSync } from 'node:fs';
@@ -21,7 +23,7 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
 // A check that cannot run is a problem, never a quiet pass (review 3 Dec, CH-04): each `catch` below names the check. PPS_SKIP_GIT=1 skips the git-backed checks on purpose, and says so.
 const skipped = [];
-const couldNotRun = (check, e) => {
+const couldNotRun = (/** @type {string} */ check, /** @type {any} */ e) => {
   if (skipGit()) { skipped.push(check); return; }
   problems.push(`${check}: the check could not run (${String(e?.message ?? e).split('\n')[0].slice(0, 160)}); set PPS_SKIP_GIT=1 to skip the git-backed checks on purpose`);
 };
@@ -34,7 +36,7 @@ if (!pinned.engine?.commit) problems.push('src/engine/PINNED.json has no pinned 
 for (const f of ['AGENTS.md', 'CLAUDE.md', 'index.html']) if (!existsSync(join(root, f))) problems.push(`missing ${f}`);
 
 // Conflict markers anywhere in a tracked text file (never allowed, no allowance): a merge that was committed with them breaks the build.
-let tracked = [];
+let tracked = /** @type {string[]} */ ([]);
 try {
   tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0')
     .filter((f) => /\.(m?[jt]sx?|json|css|html|md|ya?ml|glsl|vert|frag|txt)$/.test(f) && existsSync(join(root, f)));
@@ -59,7 +61,8 @@ try {
   const srcFiles = execFileSync('git', ['ls-files', '-z', 'src'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter((f) => f && existsSync(join(root, f)));
   const reach = reachability(srcFiles, (f) => readFileSync(join(root, f), 'utf8'));
   const verdict = judgeReach(reach.dead, readAllowed(root));
-  for (const f of verdict.fresh) problems.push(`${f}: nothing the app loads reaches this file (src/entry.ts walks its imports; imported only by ${reach.importers.get(f).slice(0, 2).join(', ') || 'nothing'}). Wire it in, or delete it with what only it feeds. tests/unreachable-allow.json is frozen, so it is not a place to add it.`);
+  for (const f of verdict.fresh) problems.push(`${f}: nothing the app loads reaches this file (src/entry.ts walks its imports; imported only by ${/** @type {string[]} */ (reach.importers.get(
+    f)).slice(0, 2).join(', ') || 'nothing'}). Wire it in, or delete it with what only it feeds. tests/unreachable-allow.json is frozen, so it is not a place to add it.`);
   if (verdict.stale.length) console.log(`lint: ${verdict.stale.length} file(s) on tests/unreachable-allow.json are reachable or gone now (${verdict.stale.slice(0, 3).join(', ')}): run node scripts/reachability.mjs --write and commit it`);
 } catch (e) { couldNotRun('reachability', e); }
 
@@ -91,8 +94,9 @@ try {
   const { printedCss } = await import('./gen-theme.mjs');
   const css = readFileSync(join(root, 'src/ui/styles/tokens.css'), 'utf8');
   if ((await printedCss(css)) !== css) problems.push('tokens.css: the generated block differs from the look table (src/ui/charts/kit/theme-tokens.js with looks.ts laid over it): run npm run gen:theme');
-} catch (e) { problems.push(`tokens.css generator: the check could not run (${String(e?.message ?? e).split('\n')[0].slice(0, 160)})`); }
+} catch (e) { problems.push(`tokens.css generator: the check could not run (${String(/** @type {{ message?: string } | null} */ (e)?.message ?? e).split('\n')[0].slice(0, 160)})`); }
 
+/** @type {(dir: string) => string[]} */
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
   const p = `${dir}/${e.name}`;
   // (every code file of the app: .ts/.tsx and, since review 3 Dec CH-01, the owned .js/.mjs too; the vendored engine is each rule's own exemption)
@@ -109,7 +113,7 @@ const hits = allHits.filter((h) => !legacyFile(h.path) || h.rule === 'parse-erro
 const wideHits = [];
 for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) {
   const lines = readFileSync(join(root, f), 'utf8').split('\n');
-  const ok = (n) => [lines[n - 1], lines[n - 2]].some((l) => l != null && /lint-ok:?\s+wide-has\b/.test(l));
+  const ok = (/** @type {number} */ n) => [lines[n - 1], lines[n - 2]].some((l) => l != null && /lint-ok:?\s+wide-has\b/.test(l));
   for (const p of wideHasHits(lines.join('\n'))) if (!ok(p.line)) wideHits.push({ path: f, line: p.line, message: p.message });
 }
 // The strict rules: any hit fails. The rules in TOUCHED_RULES fail only on a line this branch adds or changes, and the long-line rule likewise (no per-file count is kept).
@@ -117,7 +121,7 @@ const { counts, over } = judge(hits.filter((h) => !TOUCHED_RULES.has(h.rule)), {
 const mine = touchedLines(root, ['src']);
 if (mine.problem) problems.push(`touched lines: ${mine.problem}`);
 if (mine.skipped) skipped.push('rules on lines you changed');
-const textOf = (p) => files.find((f) => f.path === p)?.text ?? '';
+const textOf = (/** @type {string} */ p) => files.find((f) => f.path === p)?.text ?? '';
 const touchedFails = touchedHits(hits, mine.touched, textOf, isTouched);
 for (const h of wideHits) problems.push(`${h.path}:${h.line}: ${h.message}`);   // (strict: every line, 19 Dec 2026)
 const longAll = longLines(files);
