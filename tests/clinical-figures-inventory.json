@@ -1208,7 +1208,6 @@
    "case | 'albumin and | 22%"
   ],
   "src/decks/say/learner/hvpg.ts": [
-   "teaching | within about | 2 mmHg",
    "teaching | hypertension. From | 10 mmHg",
    "teaching | From about | 12 mmHg",
    "teaching | an HVPG | ≥20 mmHg",
@@ -1243,7 +1242,6 @@
    "trial | survival at | 6 weeks",
    "trial | restrictive strategy | 95%",
    "trial | 95% against | 91%",
-   "trial | the first | 5 days",
    "case | criterion needs | 20 mmHg",
    "teaching | an HVPG | ≥20 mmHg",
    "case | under the | 12 mmHg",
@@ -1278,8 +1276,7 @@
    "teaching | CSPH and | ≥75%"
   ],
   "src/decks/say/learner/meso-rex.ts": [
-   "teaching | overshoots. By | 6 months",
-   "teaching | line 'At | 6 months"
+   "teaching | overshoots. By | 6 months"
   ],
   "src/decks/say/learner/ncph.ts": [
    "teaching | ultrasound from | 7 months",
@@ -1309,8 +1306,7 @@
   "src/decks/say/learner/outflow.ts": [
    "teaching | and even | 25 kPa",
    "teaching | at about | 20 kPa",
-   "teaching | rises about | 2 kPa",
-   "teaching | above the | 10 mmHg"
+   "teaching | rises about | 2 kPa"
   ],
   "src/decks/say/learner/pregnancy.ts": [
    "case | last EGD | 3 years",
@@ -1320,11 +1316,9 @@
    "trial | 19% against | 5%",
    "trial | birth weight | 15%",
    "trial | 15% against | 3%",
-   "teaching | line 'At | 24 weeks",
    "teaching | rises by | 30%",
    "teaching | 30% to | 50%",
-   "teaching | 'peaks around | 32 weeks",
-   "case | shortened. At | 38 weeks"
+   "teaching | 'peaks around | 32 weeks"
   ],
   "src/decks/say/learner/prehepatic.ts": [
    "case | remnant lumen | 50%",
@@ -1500,8 +1494,6 @@
    "teaching | The remaining | 30%",
    "teaching | fall of | 10%",
    "teaching | HVPG of | 12 mmHg",
-   "case | fall of | 10%",
-   "case | HVPG of | 12 mmHg",
    "trial | occurred in | 16%",
    "trial | and in | 27%",
    "case | by about | 2 mmHg",
