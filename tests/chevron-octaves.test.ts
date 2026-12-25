@@ -3,7 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { shaderText } from './shader-text.ts';
-import { CHEV, CHEV_UNIFORMS, CHEVRON_GLSL, CHEV_LEAVE_FROM, CHEV_LEAVE_TO, CHEV_LEVEL_MIN, chevAlphaJs, chevKeepJs, chevLevel, chevSizeJs } from '../src/scene/blood/chevron-glsl.ts';
+import { CHEV, CHEVRON_GLSL, CHEV_LEAVE_FROM, CHEV_LEAVE_TO, CHEV_LEVEL_MIN, chevAlphaJs, chevKeepJs, chevLevel, chevSizeJs } from '../src/scene/blood/chevron-glsl.ts';
+import { CHEV_UNIFORMS } from '../src/scene/blood/chevron-uniforms.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { MICRO_FS } from '../src/scene/micro3d/cel3d.ts';
 

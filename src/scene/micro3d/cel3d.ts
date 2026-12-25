@@ -14,7 +14,8 @@ import {
   InstancedBufferAttribute, InstancedMesh, LinearSRGBColorSpace, Matrix4, Mesh, ShaderMaterial, type Texture, Vector2, Vector4,
 } from 'three';
 import { CEL_STYLE } from '../cel-style.ts';
-import { CHEV, CHEVRON_GLSL, CHEV_LEVEL_MIN, CHEV_UNIFORMS } from '../blood/chevron-glsl.ts';
+import { CHEV, CHEVRON_GLSL, CHEV_LEVEL_MIN } from '../blood/chevron-glsl.ts';
+import { CHEV_UNIFORMS } from '../blood/chevron-uniforms.ts';
 import { LENS_SHARED } from '../lenses/tokens.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';

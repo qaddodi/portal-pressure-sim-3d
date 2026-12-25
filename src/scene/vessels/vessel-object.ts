@@ -10,7 +10,7 @@ import { PALETTES, type Palette } from '../palette.ts';
 import { VESSEL_FS, VESSEL_VS } from './shaders.ts';
 import type { BloodShared } from '../blood/field.ts';
 import { CLOT_TONES } from '../disease/clot-uniforms.ts';
-import { CHEV_UNIFORMS } from '../blood/chevron-glsl.ts';
+import { CHEV_UNIFORMS } from '../blood/chevron-uniforms.ts';
 import type { MapGuest } from '../circuit/map-sewn.ts';
 import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.ts';
 import type { LookId } from '../palette.ts';
