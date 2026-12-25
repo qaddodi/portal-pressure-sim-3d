@@ -19,7 +19,7 @@ import { MEASURE_OF, HVPG, HE_CUTS, laneOf, nameAt, type LaneId, type Measure } 
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
-import { beadRoom, bedsideDays, cursorWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
+import { beadRoom, bedsideDays, chartName, cursorWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
@@ -759,7 +759,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
   }
   const f = frame();
-  return { frame: { ...f, label: `Chart, day ${Math.round(x0)} to ${Math.round(x1)}: ${specs.map((s) => [...(s.zone ? ['HVPG'] : []), ...s.ms.map((m) => (m.id === 'ppg' && inp.stentDay != null ? `${PSG.name} (${m.name})` : m.name))].join(', ')).join('; ')}.` }, geo };
+  return { frame: { ...f, label: chartName(x0, x1, specs, inp.stentDay != null ? PSG.name : null) }, geo };
 }
 
 /** The strip under the chart: the whole run as one thin line, the events as ticks, the window between its two grips. */

@@ -31,3 +31,13 @@ export function frameTable(f: Frame): DataTable {
 }
 
 export const tableKey = (t: DataTable): string => t.rows.map((r) => r.join('\u001f')).join('\u001e');
+
+/** How often a live chart rewrites its hidden table: often enough to be true when read, seldom enough to be no per-frame work. */
+export const TABLE_MS = 1000;
+export interface TableFollower { drew(f: Frame): void; stop(): void; forget(): void }
+/** Keeps a live chart's table with its drawing: rewritten at most every TABLE_MS, and with the last frame drawn when the redraw stops (a pause). */
+export function tableFollower(say: (f: Frame) => void, now: () => number): TableFollower {
+  let due = now() + TABLE_MS, waiting: Frame | null = null;
+  const put = () => { if (waiting) say(waiting); waiting = null; };
+  return { drew: (f) => { waiting = f; if (now() >= due) { due = now() + TABLE_MS; put(); } }, stop: put, forget: () => { waiting = null; } };
+}
