@@ -5,7 +5,7 @@
 // The march is drawn into a texture once and copied while its inputs hold (the same program with uCopy): a bleed's jet animating over the field, a sheet gliding, costs one copy a frame.
 // The texture is written only through drawIntoTexture (charts/gl.ts), which takes it off every unit and puts the chart's own target back by name (2 Dec: reading the bound framebuffer AFTER
 // binding the new one to attach it sent the copy back into the texture it read, a feedback loop, and the field stayed black).
-import { drawIntoTexture, onContext, type Under } from '../../charts/gl.ts';
+import { drawIntoTexture, chartTarget, onContext, type Under } from '../../charts/gl.ts';
 import { GASTRIC_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
 import { fieldBox } from './scope-geometry.ts';
 import { CASTS, GASTRIC_VS, MAX_PIECES, SPOTS, gastricShaderSource } from './gastric-shader.ts';
@@ -158,7 +158,7 @@ export function gastricUnder(read: () => GastricDraw | null, onFail: () => void 
           b.fbo = g.createFramebuffer()!;
           g.bindFramebuffer(g.FRAMEBUFFER, b.fbo);
           g.framebufferTexture2D(g.FRAMEBUFFER, g.COLOR_ATTACHMENT0, g.TEXTURE_2D, b.prev, 0);
-          g.bindFramebuffer(g.FRAMEBUFFER, null);
+          g.bindFramebuffer(g.FRAMEBUFFER, chartTarget(g));
           b.side = side;
         }
         inp = gastricInputs(s, inp);

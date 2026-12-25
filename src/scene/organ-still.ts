@@ -50,10 +50,13 @@ export function organsOverOf(gl: Pick<WebGLRenderer, 'render' | 'autoClear'>, in
 /** What the sampler holds before a picture is kept (a sampler with no value is a bug the uniform check names). */
 const NONE = new DataTexture(new Uint8Array([0, 0, 0, 0]), 1, 1);
 NONE.needsUpdate = true;
-/** The uniforms that only step the flow marks: a vessel drawn under the organs holds its marks in the kept picture, as it has at rest since 22 Dec. */
-const FLOW_UNIFORMS: ReadonlySet<string> = new Set(['time', 'streamTex', 'chainTex']);
+/** The uniforms that only step the flow marks, and the pool's wave: vessels under the organs and the pool's back hold still in the kept picture, */
+/** as they have at rest since 22 and 23 Dec, and step with each reading. */
+const FLOW_UNIFORMS: ReadonlySet<string> = new Set(['time', 'streamTex', 'chainTex', 'uPhase']);
 /** Still frames in a row before the picture is kept: keeping it costs a copy, wasted where ordinary frames come between the ambient ones. */
 export const KEEP_AFTER = 2;
+/** A picture laid this often paid for its copy: after the ordinary frame that ends it (a reading, once a second at rest) the next still frame keeps again. */
+const KEEP_PAID = 3;
 /** The numbers a key holds (parts/render.ts organKey): compared in place, so a resting frame makes no string. */
 const KEY_LEN = 34;
 const sameKey = (a: Float64Array, b: Float64Array): boolean => {
@@ -67,6 +70,7 @@ export class OrganStill {
   private next = new Float64Array(KEY_LEN);
   private keyed = false;
   private run = 0;
+  private lays = 0;
   private quad: Scene | null = null;
   // (made at once so the warm-up compiles it under the splash with the other pass quads, materials/warm.ts passMaterials)
   private readonly material = new ShaderMaterial({ name: 'organs kept', uniforms: { map: { value: NONE } }, vertexShader: VERT, fragmentShader: FRAG,
@@ -106,10 +110,10 @@ export class OrganStill {
     key: (out: Float64Array) => void, organs: () => void, over: Over | null = null,
   ): void {
     this.run = still && into ? this.run + 1 : 0;
-    const keep = this.run >= KEEP_AFTER;
+    const keep = this.run >= (this.lays >= KEEP_PAID ? 1 : KEEP_AFTER);
     if (keep) key(this.next);
     if (keep && this.keyed && sameKey(this.next, this.key) && this.kept) {
-      this.stats.laid++;
+      this.stats.laid++; this.lays++;
       drawUnresolved(into, () => this.lay(gl, this.kept!.texture));
       over?.top();
       return;
@@ -118,6 +122,7 @@ export class OrganStill {
     if (keep) [this.key, this.next] = [this.next, this.key];
     this.stats.drawn++;
     if (!keep || !into) { drawUnresolved(into, organs); return; }
+    this.lays = 0;
     // (drawn with its resolve this once, copied, and laid back as every later frame will lay it)
     if (over) over.under(organs); else organs();
     if (!this.kept || this.kept.width !== into.width || this.kept.height !== into.height) {

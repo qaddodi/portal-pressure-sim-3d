@@ -12,7 +12,9 @@ const CONTEXT_CAP = budgets(import.meta.url).CONTEXT_CAP;
 interface Rect { x: number; y: number; w: number; h: number }
 interface World { webgl: number; drawn: Map<unknown, number>; lostDedicated: number; offscreen: FakeOffscreen | null; calls: Map<string, number>;
   /** each drawArrays on the shared surface: the vertices it read (a chart's own mesh), the viewport and scissor box it was drawn with */
-  draws: { verts: unknown; viewport: Rect; scissor: Rect | null }[]; transfers: number; resizes: number }
+  draws: { verts: unknown; viewport: Rect; scissor: Rect | null }[]; transfers: number; resizes: number;
+  /** the sampled targets made (samples, width, height) and the resolves into the surface (width, height), and the attributes of the last shared context asked for */
+  sampled?: number[][]; blits?: number[][]; attrs?: { antialias?: boolean; preserveDrawingBuffer?: boolean } }
 let world: World;
 
 /** A WebGL2 context that records what is drawn: every method is a no-op, drawArrays is counted. */
@@ -28,6 +30,8 @@ function fakeGL(owner: object, w: World) {
       if (k === 'enable') return (c: number) => { if (c === SCISSOR_TEST) scissorOn = true; };
       if (k === 'disable') return (c: number) => { if (c === SCISSOR_TEST) scissorOn = false; };
       if (k === 'drawArrays') return (_m: number, _f: number, n: number) => { w.drawn.set(owner, (w.drawn.get(owner) ?? 0) + n); w.draws.push({ verts, viewport, scissor: scissorOn ? scissor : null }); };
+      if (k === 'renderbufferStorageMultisample') return (_t: number, n: number, _f: number, ww: number, h: number) => { (w.sampled ??= []).push([n, ww, h]); };
+      if (k === 'blitFramebuffer') return (...a: number[]) => { assert.deepEqual(a.slice(0, 4), a.slice(4, 8), 'pixel for pixel'); (w.blits ??= []).push(a.slice(2, 4)); };
       if (k === 'getShaderParameter' || k === 'getProgramParameter') return () => true;
       if (k === 'getAttribLocation') return () => 0;
       if (k === 'getExtension') return () => ({ loseContext() { /* */ } });
@@ -42,7 +46,7 @@ class FakeOffscreen extends Emitter {
   // (a new size makes the surface's buffers again: counted)
   get width() { return this.w; } set width(v: number) { if (v !== this.w) world.resizes++; this.w = v; }
   get height() { return this.h; } set height(v: number) { if (v !== this.h) world.resizes++; this.h = v; }
-  getContext(kind: string) { if (kind !== 'webgl2') return null; world.webgl++; return (this.ctx ??= fakeGL(this, world)); }
+  getContext(kind: string, attrs?: { antialias?: boolean; preserveDrawingBuffer?: boolean }) { if (kind !== 'webgl2') return null; world.webgl++; world.attrs = attrs; return (this.ctx ??= fakeGL(this, world)); }
   transferToImageBitmap() { world.transfers++; return { w: this.w, h: this.h, n: world.transfers, close() { /* */ } }; }
 }
 type Bmp = { w: number; h: number; n: number };
@@ -308,4 +312,23 @@ test('the surface is made at the screen\'s room and never remade for a chart tha
     assert.equal(world.resizes, 0, `made once at the screen's room, then ${world.resizes} remakes`);
     assert.deepEqual([world.offscreen!.width, world.offscreen!.height], [880, 1788]);
   } finally { driveClockTime(null); delete (globalThis as Record<string, unknown>).window; }
+});
+
+test('a small chart resolves only its own rows, in the shortest target that holds it: the surface itself has no samples (the scope paid for the whole phone at every hand-over, 25 Dec)', () => {
+  const win = (globalThis as Record<string, unknown>).window;
+  (globalThis as Record<string, unknown>).window = { innerWidth: 440, innerHeight: 894, devicePixelRatio: 2 };
+  try {
+    const chart = (w: number, h: number) => {
+      const g = new ChartGL(new FakeCanvas() as unknown as HTMLCanvasElement);
+      g.size(w, h, 2);
+      return () => { world.blits = []; world.sampled = []; g.draw(mesh); flushCharts(); return { blits: world.blits, sampled: world.sampled }; };
+    };
+    const scope = chart(158, 158), sheet = chart(398, 880), H = world.offscreen!.height;
+    assert.deepEqual([world.attrs?.antialias, world.attrs?.preserveDrawingBuffer], [false, true], 'unsampled, and preserved: WebKit handed over the picture before');
+    const first = scope();
+    assert.deepEqual(first.blits, [[world.offscreen!.width, 316]]);
+    assert.deepEqual(first.sampled, Array(2).fill([4, world.offscreen!.width, Math.ceil(H / 3)]), 'colour and the clip\'s stencil, a third of the surface');
+    assert.deepEqual(sheet().blits, [[world.offscreen!.width, 1760]]);
+    assert.deepEqual([scope().sampled, sheet().sampled], [[], []], 'each target is made once');
+  } finally { (globalThis as Record<string, unknown>).window = win; }
 });

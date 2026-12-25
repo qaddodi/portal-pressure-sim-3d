@@ -136,11 +136,11 @@ export const renderPart = scenePart<CelScene>()({
     cam.layers.mask = mask;
     inspectEnd?.();
   },
-  /** Whether the kept organs stand: the body, asked by the scene's own motion alone, */
-  /** with only what is drawn over them moving, or the organ pass reading the same as a frame ago (organ-still.ts see). */
+  /** Whether the kept organs stand: the body, with the organ pass reading the same as a frame ago whoever asked (organ-still.ts see), */
+  /** or asked by the scene's own motion alone with only what is drawn over them moving. */
   organsStill(): boolean {
-    return this.figureView === 'body' && !this.inDive() && clock.figureSceneOnly
-      && (this.organStill.unchanged || this.movingSystems.every((id) => (this.systems ??= this.makeSystems()).find((s) => s.id === id)?.sparesOrgans()));
+    return this.figureView === 'body' && !this.inDive()
+      && (this.organStill.unchanged || clock.figureSceneOnly && this.movingSystems.every((id) => (this.systems ??= this.makeSystems()).find((s) => s.id === id)?.sparesOrgans()));
   },
   /** What the organ pass's picture depends on beside the scene's own state, into `out` (KEY_LEN numbers): the camera, the ground, the organ map it samples. */
   organKey(cam: PerspectiveCamera, out: Float64Array): void {
