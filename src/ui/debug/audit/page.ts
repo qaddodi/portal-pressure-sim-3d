@@ -16,6 +16,7 @@ import { appWorld } from '../request/world.ts';
 import { deviceOf } from '../devices.ts';
 import { buildInfo } from '../packet/sources.ts';
 import { attach } from '../pps.ts';
+import { measuredTaps } from './taps.ts';
 import type { SequenceProof } from './sequence.ts';
 import { speedOf } from './speed.ts';
 import { SPEEDS } from './outer.ts';
@@ -250,7 +251,8 @@ export function mountAudit(mode: 'here' | 'run'): void {
   }
   document.body.append(root);
   hush();
-  attach('audit', { run: (d: 'quick' | 'full' = 'full') => go(d), text: () => (last ? renderText(last) : ''), json: () => (last ? renderJson(last) : ''), stop: () => { stop = true; } });
+  const report = (render: (b: Bundle) => string) => (): string => (last ? render(last) : '');
+  attach('audit', { run: (d: 'quick' | 'full' = 'full') => go(d), text: report(renderText), json: report(renderJson), stop: () => { stop = true; }, taps: () => measuredTaps() });
   if (mode === 'run') {
     post({ audit: 'hello' });
     // (the app inside a frame: wait for the page to be still after boot, then walk it)

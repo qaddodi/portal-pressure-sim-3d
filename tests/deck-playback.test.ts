@@ -74,9 +74,9 @@ test('a new position drops the landing of the one before; a landing that never s
 });
 
 test('slide-motion: a new patient dips, a lapse plays its days, a treated patient eases; a slide with a catheter or instrument eases for longer', () => {
-  assert.equal(freshPatient({ preset: 'cirrhosis' }, false, false), true);
-  assert.equal(freshPatient({ preset: 'cirrhosis' }, true, false), false, 'a lapse keeps its own way in');
-  assert.equal(freshPatient({ preset: 'cirrhosis' }, false, true), false, 'a procedure from the state before keeps its own way in');
+  assert.equal(freshPatient({ preset: 'cirr-decomp' }, false, false), true);
+  assert.equal(freshPatient({ preset: 'cirr-decomp' }, true, false), false, 'a lapse keeps its own way in');
+  assert.equal(freshPatient({ preset: 'cirr-decomp' }, false, true), false, 'a procedure from the state before keeps its own way in');
   assert.equal(freshPatient({}, false, false), false);
   assert.equal(changeKind({ preset: 'x' }, false, false), 'patient');
   assert.equal(changeKind({ lapse: {} }, false, false), 'time');

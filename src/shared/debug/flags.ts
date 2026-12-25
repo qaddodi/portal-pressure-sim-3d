@@ -1,70 +1,32 @@
-// The one place the debug tools read the page's address. Every flag is a row of FLAGS, with where it works
-// (`gate`: 'live' everywhere, 'local' the preview copy or a local run) and its old spellings. A file asks `flagOn('perf')` or `flagValue('debug')`; it never matches
-// location.search itself (tests/debug-flags.test.ts counts such reads in src/ui/debug). What each flag means is prose that only the doc table and `npm run debug -- flags` read, so it lives in flag-meanings.ts (the boot entry carries only this table: id, group, gate, spelling; tests/boot-entry.test.ts keeps it a stub).
-// Pure and dependency-free: a Node test loads it.
+// The one table of what the page's address can say: each row is a name, where it works (`gate`: 'live' everywhere, 'local' the preview or a local run)
+// and its old spellings. Ask with `flagOn('perf')` or `flagValue('debug')`; lint rule unknown-flag holds every name read in src/ to a row here.
+// What each means is in flag-meanings.ts (the boot entry carries only this table: tests/boot-entry.test.ts). Pure: a Node test loads it.
 import { isPreview } from './gate.ts';
 
 export type Gate = 'live' | 'local';
 export interface Flag { id: string; group: 'Measure' | 'Pages' | 'Open'; gate: Gate; alias?: string }
 
+const rows = (group: Flag['group'], gate: Gate, ids: string): Flag[] => ids.split(' ').map((id) => ({ id, group, gate }));
+
 export const FLAGS: readonly Flag[] = Object.freeze([
-  { id: 'perf', group: 'Measure', gate: 'live' },
-  { id: 'joins', group: 'Measure', gate: 'local' },
-  { id: 'inspect', group: 'Measure', gate: 'local' },
-  { id: 'gl', group: 'Measure', gate: 'live' },
-  { id: 'watch', group: 'Measure', gate: 'local' },
-  { id: 'debug', group: 'Pages', gate: 'local' },
-  { id: 'gallery', group: 'Pages', gate: 'local', alias: 'debug' },
-  { id: 'check', group: 'Pages', gate: 'local', alias: 'debug=check' },
-  { id: 'sweep', group: 'Pages', gate: 'local' },
-  { id: 'audit', group: 'Pages', gate: 'local' },
-  { id: 'layout', group: 'Pages', gate: 'local' },
-  { id: 'promotion', group: 'Pages', gate: 'local' },
-  { id: 'stress', group: 'Pages', gate: 'local' },
-  { id: 'req', group: 'Pages', gate: 'local' },
-  { id: 'go', group: 'Pages', gate: 'local' },
-  { id: 'layouts', group: 'Pages', gate: 'local' },
-  { id: 'safe', group: 'Pages', gate: 'local' },
-  { id: 'promo', group: 'Pages', gate: 'local' },
-  { id: 'extras', group: 'Pages', gate: 'local' },
-  { id: 'sizes', group: 'Pages', gate: 'local' },
-  { id: 'parallel', group: 'Pages', gate: 'local' },
-  { id: 'depth', group: 'Pages', gate: 'local' },
-  { id: 'speed', group: 'Pages', gate: 'local' },
-  { id: 'sequence', group: 'Pages', gate: 'local' },
-  { id: 'cases', group: 'Pages', gate: 'local' },
-  { id: 'slides', group: 'Pages', gate: 'local' },
-  { id: 'looks', group: 'Pages', gate: 'local' },
-  { id: 'fast', group: 'Pages', gate: 'local' },
-  { id: 'finish', group: 'Pages', gate: 'local' },
-  { id: 'method', group: 'Pages', gate: 'local' },
-  { id: 'apply', group: 'Pages', gate: 'local' },
-  { id: 'panels', group: 'Pages', gate: 'local' },
-  { id: 'quiet', group: 'Pages', gate: 'local' },
-  { id: 'bank', group: 'Pages', gate: 'local' },
-  { id: 'seed', group: 'Pages', gate: 'local' },
-  { id: 'noglass', group: 'Pages', gate: 'local' },
-  { id: 'lod', group: 'Measure', gate: 'local' },
-  { id: 'zoomflat', group: 'Pages', gate: 'local' },
-  { id: 'laidzoom', group: 'Pages', gate: 'local' },
-  { id: 'look', group: 'Pages', gate: 'local' },
-  { id: 'capture', group: 'Open', gate: 'local' },
-  { id: 'snapshot', group: 'Open', gate: 'local' },
-  { id: 'only', group: 'Pages', gate: 'local' },
-  { id: 'steps', group: 'Pages', gate: 'local' },
-  { id: 'fresh', group: 'Pages', gate: 'local' },
-  { id: 'script', group: 'Open', gate: 'live' },
-  { id: 'slide', group: 'Open', gate: 'live' },
-  { id: 'preset', group: 'Open', gate: 'live' },
-  { id: 'home', group: 'Open', gate: 'live' },
+  ...rows('Measure', 'live', 'perf'), ...rows('Measure', 'local', 'joins inspect'), ...rows('Measure', 'live', 'gl'), ...rows('Measure', 'local', 'watch'),
+  ...rows('Pages', 'local', 'debug'), { id: 'gallery', group: 'Pages', gate: 'local', alias: 'debug' }, { id: 'check', group: 'Pages', gate: 'local', alias: 'debug=check' },
+  ...rows('Pages', 'local', 'sweep audit layout promotion stress req go layouts safe promo extras sizes parallel depth speed sequence cases slides looks fast finish method apply'),
+  ...rows('Pages', 'local', 'panels quiet bank seed noglass'), ...rows('Measure', 'local', 'lod'), ...rows('Pages', 'local', 'zoomflat laidzoom look'),
+  ...rows('Open', 'local', 'capture snapshot'), ...rows('Pages', 'local', 'only steps fresh decks mode notespages pick rest talks'), ...rows('Open', 'local', 'view orbit chevrons paced'),
+  // (the names below are read straight off the address, so they work on the released app too)
+  ...rows('Open', 'live', 'script slide at slideId preset home presenter-view remote take notes tab r'),
+  ...rows('Measure', 'live', 'aa key capwhy split'), ...rows('Pages', 'live', 'trials embed'),
 ]);
+/** A name the app reads from its address. Any other (a tracking tag a messaging app adds) means nothing to it. */
+export const knownName = (name: string): boolean => FLAGS.some((f) => f.id === name);
 
 /** `?debug` is the one name for the debug page; its value says which form. `?gallery` and `?check` are the old spellings and hear the new one. */
 const DEBUG_FORMS: Record<string, Record<string, string>> = { gallery: { '': '', gallery: '' }, check: { check: '', full: 'full' } };
 
 type Loc = { search: string; pathname: string; hostname: string };
 type At = string | Loc | undefined;
-const gateOpen = (id: string, loc: Loc): boolean => (FLAGS.find((f) => f.id === id)?.gate ?? 'live') === 'live' || isPreview(loc);
+const gateOpen = (id: string, loc: Loc): boolean => (FLAGS.find((f) => f.id === id)?.gate ?? 'local') === 'live' || isPreview(loc);
 const here = (): Loc => (typeof location !== 'undefined' ? location : { search: '', pathname: '', hostname: '' });
 const parts = (at: At): { search: string; loc: Loc | null } => (typeof at === 'string' ? { search: at, loc: null } : { search: (at ?? here()).search || '', loc: at ?? here() });
 

@@ -3,6 +3,7 @@ import type { Params } from '../../shared/params-type.ts';
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
 import { slideIdAt } from '../deck/slide-at.ts';
+import { movedLink } from '../deck/moved-slides.ts';
 import { talkOn, talkId } from '../../state/deck.ts';
 import { latest, useEngine } from '../../engine/index.ts';
 import { UI } from '../strings.generated.ts';
@@ -142,7 +143,7 @@ export function watchSharedAddress(): () => void {
     open: (s) => { void openLink(s); },
     // (a link made in a talk opens the talk at its slide, then the learner's settings go back on, as at start)
     openTalk: (s, hash) => {
-      const t = s.talk!, current = linkTicket();
+      const t = movedLink(s.talk!), current = linkTicket();
       // (the settings are read from this address, not from whatever the address is when the talk's chunk has come in)
       void import('./talk.ts').then((m) => { if (current() && m.startTalk(t.id, t.slide, t.slideId ?? null)) applyTalkEdits(hash); })
         .catch((e) => { console.error(e); if (current()) useShell.getState().say(SHARE_WORDS.unreadOpen, 'bad'); });

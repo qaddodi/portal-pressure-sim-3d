@@ -20,7 +20,10 @@ test('the preview asks not to be indexed, unfurls no card and is named as the pr
 
 test('the preview installs under its own name and keeps the id an installed preview already has', () => {
   const manifest = readFileSync('public/manifest.webmanifest', 'utf8');
-  assert.equal(channelManifest(manifest, 'live'), manifest);
+  // the release names the id it already had too (25 Dec review F14), and nothing else in it changes
+  const { id, ...rest } = JSON.parse(channelManifest(manifest, 'live'));
+  assert.equal(new URL(id, SITE).href, new URL(rest.start_url, `${SITE}manifest.webmanifest`).href);
+  assert.deepEqual(rest, JSON.parse(manifest));
   const m = JSON.parse(channelManifest(manifest, 'preview'));
   assert.equal(m.short_name, 'Portal Preview');
   assert.notEqual(m.name, JSON.parse(manifest).name);

@@ -52,6 +52,8 @@ What the node runner cannot judge is written into every README-FIRST: pictures, 
 
 `npm run layout-check -- --sizes iphone --depth full --query sequence=0` opens every talk, slide by slide, and reads the cards for clipping, overlap and size.
 
+Every walk also measures the hit box of every control it sees (`src/ui/debug/audit/taps.ts`) and reports `tap-size` for one under 44 px (touch) or 36 px (mouse) that `tests/tap-measured.json` does not list for that kind of screen (`phone`, `phone-side`, `tablet`, `tablet-tall`, `mouse`), or that is shorter than listed. `--tap-update` lowers the list; `--tap-write` writes the walked screens' list anew (a frozen file: it may not rise).
+
 - **It never passes a slide it did not see.** Each slide is waited for until a card is up; one read with none is the finding `slide-unseen`, and a talk whose slides were not all reached fails the run. Until 22 Dec four walks on one machine read 21 of 71 slides with no card up and said nothing.
 - **Only what changed:** `--changed` builds each deck on both sides at every screen's cut and walks the talks that differ (`scripts/changed-talks.mjs`). A change to cards, styles, fonts or the engine reaches every talk, so all are walked. `--talks a,b` names them.
 - **Eight machines:** the Walk workflow gives each machine about the same number of slides (`--share 3/8`) on the published preview (`--url`), so nothing is built or baked:

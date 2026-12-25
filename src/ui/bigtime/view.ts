@@ -1,6 +1,7 @@
 // One clock per view (direction A, owner 2 Dec 2026; the Chart rethink page): what a window of the Chart is. Pure, so the frame, the header and the tests read one rule.
 // A window that lies inside one bedside visit is that visit's own minutes, counted from its start. Any other window is days (or the hours of a day), and each visit in it
 // stands where it truly is. A window never mixes the two clocks.
+import { BT } from './words.ts';
 import { clockWord, DAY_S, decimalsFor, minuteOrigin, WORDS_FROM_S } from './lod.ts';
 import type { RecordReader, Visit } from './reader-types.ts';
 import { MEASURE_OF, TRACE_KEY_OF } from './measures.ts';
@@ -169,3 +170,9 @@ export function liveWin(win: readonly [number, number], full: readonly [number, 
 /** What the Chart's plot crossfades on (3 Dec audit #17: turning a line on or off, Clear all and Show the usual changed the whole plot in one frame): the lines chosen and the bars and changes
  *  hidden. A window that moves or a live redraw is set at once: the window eases itself (use-glide.ts), and the live edge moves a pixel at a time. */
 export const laneKey = (ids: readonly string[], hidden: ReadonlySet<string>): string => `${ids.join(',')}|${[...hidden].sort().join(',')}`;
+
+/** The chart's name for a screen reader (its hidden table's caption): the window in the head's own words, then each lane's lines; `psg` renames the PPG after a stent. */
+export function chartName(a: number, b: number, lanes: readonly { zone?: boolean; ms: readonly { id: string; name: string }[] }[], psg: string | null): string {
+  const lines = lanes.map((l) => [...(l.zone ? ['HVPG'] : []), ...l.ms.map((m) => (m.id === 'ppg' && psg ? `${psg} (${m.name})` : m.name))].join(', '));
+  return `Chart, ${BT.range(a, b).toLowerCase()}: ${lines.join('; ')}.`;
+}

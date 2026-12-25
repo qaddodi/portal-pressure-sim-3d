@@ -13,3 +13,4 @@ Approved 8 Dec 2026 by Mohammad ("sure", on the coordinator's question 1).
   - A talk has its own Copy link row in Settings.
   - On iPhone and iPad every Copy link opens the share sheet. After a capture there, the message's button sends the link; the picture goes alone, so Save Image stays in the sheet. A computer copies as before.
   - Tests: tests/share-roundtrip.test.ts, tests/share-link-e2e.test.ts, tests/share-link.test.ts.
+- 25 Dec (review F3): a `?script=` slide address is written as `?script=<talk>&at=<slideId>`; `&slide=N&slideId=` still opens. A link that names a slide id which a later cut moved opens the slide it became (`src/ui/deck/moved-slides.ts`). When a slide is cut or moved, add it there and run `node scripts/slide-ids.mjs`. A `?slide=N` with no id cannot be dated and still opens by number. Test: tests/links-v1.test.ts.

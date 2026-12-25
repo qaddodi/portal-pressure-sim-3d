@@ -19,7 +19,7 @@ import { DisplayMean, holdAt, BREATH_S } from './display-mean.js';
 import { hvBlocked, psgSev } from './pressure-cuts.js';
 import { REFILL_TAU_S } from './hb-refill.js';
 import { KID, kidneyStart, kidneyEnsure, kidneyDay, kidneyTap, kidneyAscites, kidneyAlbumin, kidneyTransfer, kidneyBleed, kidneyInfused, startColloid, colloidStep, colloidSeconds, ageColloid, renalToneOf } from './kidney.js';
-import { ALB, albuminStep, albuminSync } from './albumin.js';
+import { ALB, VMAX, albuminStep, albuminSync } from './albumin.js';
 
 const KNEE = { artery: [1e9, 1], plexus: [1e9, 1], bed: [14, 10], portal: [14, 10], vein: [14, 6], hepvein: [10, 3], heart: [10, 4], liver: [9, 2], wedge: [9, 5], varix: [30, 10] };
 /** An arterioportal shunt's whole conductance (mL/s per mmHg, before the blood's viscosity), artery to portal branch: it opens with cirrhosis and the extra
@@ -592,6 +592,7 @@ export class Engine {
   /** @type {Float64Array | undefined} */ _sqF;   // (the small-step fallback's pressures before its last step)
   /** What the last settle() or settleQuick() found: `{ converged, residual, steps }` (residual: the largest pressure move, mmHg, of its last step). Not saved in a snapshot. @type {{ converged: boolean, residual: number, steps: number, fine?: number, unresolved?: boolean } | undefined} */ lastSettle;
   /** How many settle() and settleQuick() calls this engine has made that ended still moving (the relaxation gave up with the pressures not at rest). Not saved in a snapshot. */ unsettled = 0;
+  /** How many disease-clock fluid steps ended with the belly held at the most it holds (VMAX): a flat ascites curve there is the cap, not physiology. Not saved in a snapshot. */ bellyCapped = 0;
 
   /** @param {{ params?: object, seed?: number, constants?: object }} [opts] `constants`: this engine's own values for a TUNABLE table (a patch,
    *  deep-merged over the module's frozen table), for a counterfactual in a test, a spike or a sensitivity run; every other engine keeps the
@@ -964,7 +965,9 @@ export class Engine {
   }
 
   *loadPresetSteps(id, /** @type {{ days?: number, preset?: object }} */ { days, preset } = {}) {
-    const pr = preset || PRESETS.find((x) => x.id === id) || PRESETS[0];
+    const pr = preset || PRESETS.find((x) => x.id === id);
+    // (A renamed or mistyped id must not open as the healthy patient, whose numbers look plausible: 25 Dec 2026 review F5.)
+    if (!pr) throw new Error(`Unknown preset: ${id}`);
     const params = followAlbumin(pr.apply(defaultParams()), null);
     oneBetaBlocker(params, null);
     params.seed = this.params.seed;
@@ -2858,7 +2861,7 @@ export class Engine {
       const netAt = (a) => { s.ascites = a; this.iap = iap0 + iapFromAscites(a) - ia0; return this.starling().net; };
       // (Also taken implicitly when the net changes by a tenth of the step's own change on the way, as in the fast first litre of a refill, where the
       // net at the start would otherwise fill the belly for the whole day.)
-      const a1 = clamp(a0 + sj.net * dt, 0, 18000);
+      const a1 = clamp(a0 + sj.net * dt, 0, VMAX);
       const n1 = a1 !== a0 ? netAt(a1) : sj.net;
       // (The protein is booked with the flows the volume moves by: an implicit step booked the start's overflow for the whole step, more than the belly took in,
       // and a belly held at its balance grew richer each day, SOS on diuretics to a SAAG of 0.69 once the take-back was small; test/saag-posthepatic.mjs.)
@@ -2868,6 +2871,7 @@ export class Engine {
         for (let k = 0; k < 14; k++) { const m = (lo + hi) / 2; if (m - a0 - netAt(m) * dt < 0) lo = m; else hi = m; }
         aNew = (lo + hi) / 2; s.ascites = aNew; this.iap = iap0 + iapFromAscites(aNew) - ia0; sP = this.starling();
       }
+      if (a0 + sj.net * dt > VMAX && VMAX - aNew < 2) this.bellyCapped++;   // (within the bisection's last interval of the cap)
       s.ascites = a0; this.iap = iap0;
       this.ascitesProtein(sP, dt);
       s.ascites = aNew;

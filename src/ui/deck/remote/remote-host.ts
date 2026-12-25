@@ -19,13 +19,13 @@ import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
 import { listTitles } from '../presenter-views.ts';
 import { newCode, codeOf, remoteUrl, seal, helloFrom,
-  createSeat, createDoor, HELLO_MS, phoneMsg, pieces, PROTOCOL, type Code, type Act, type Knob, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+  createSeat, hostId, createDoor, HELLO_MS, phoneMsg, pieces, PROTOCOL, type Code, type Act, type Knob, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
 import { readKnobs, shapeOf, type Read } from './remote-knobs.ts';
 import { createReadout } from './remote-read.ts';
 import { createLivePicture, createPace, type LivePicture } from './remote-live.ts';
-import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
-import { useRemote, remoteNeeded, remoteAddress, remoteHeard, remoteLinked } from './remote-store.ts';
+import { station, type Station, type Line, type Heard } from './remote-peer.ts';
+import { useRemote, remoteNeeded, remoteAddress, remoteHeard, remoteLinked, remoteBack } from './remote-store.ts';
 
 const PICTURE_W = 1200, QUALITY = 0.78;
 /** A phone unheard this long gets the bar back on the Mac; a held point unheard this long is let go. */
@@ -43,6 +43,11 @@ function keptCode(): Code {
   return c;
 }
 
+/** The phone that has the talk, kept beside the code for the next load of this tab. */
+const SEAT = 'pps-remote-seat';
+const keptSeat = (): string | null => { try { return sessionStorage.getItem(SEAT); } catch { return null; } };
+const keepSeat = (who: string): void => { try { sessionStorage.setItem(SEAT, who); } catch { /* (no storage: the code is not kept either) */ } };
+
 let started = false;
 export function hostRemote(): void {
   if (started) return;
@@ -50,7 +55,7 @@ export function hostRemote(): void {
   const code = keptCode();
   let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
   let turned = false, at = '', acted: Act | '' = '';
-  const seat = createSeat();
+  const seat = createSeat(keptSeat());
   const door = createDoor<Line>((run) => { const id = clock.afterReal(run, HELLO_MS, 'remote-hello'); return () => clock.cancel(id); });
   const sheet = document.createElement('canvas');
   sheet.className = 'remote-ink';
@@ -258,10 +263,14 @@ export function hostRemote(): void {
       const h = await helloFrom(code, 'phone', proof, l.remote());
       if (!h) { l.close(); return; }
       if (h.v !== PROTOCOL) { l.send({ t: 'old' }); return; }
-      if (!seat(h.who)) { l.send({ t: 'busy' }); return; }
+      if (!seat(h.who, useRemote.getState().asked)) { l.send({ t: 'busy' }); return; }
+      keepSeat(h.who);
+      remoteBack(seat.returned());
       door.done(l);
       remoteLinked();
-      if (line !== l) line?.close();
+      // (another phone takes over: the one on the line is told so, and has a moment to hear it)
+      const old = line === l ? null : line;
+      if (old && who !== h.who) { old.send({ t: 'busy' }); clock.after(() => old.close(), 1000, 'remote-handover'); } else old?.close();
       line = l; who = h.who; open = true; listed = ''; lifted = -1; heard = clock.now();
       l.send({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who, fp: l.local() }) });
       if (line !== l) return;   // (it left while the hello was being sealed)

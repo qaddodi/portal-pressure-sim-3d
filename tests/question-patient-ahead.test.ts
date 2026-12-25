@@ -12,6 +12,9 @@ import { linkStates } from '../src/decks/hp/link.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { useUi } from '../src/ui/ui-store.ts';
 import { earlyCount, earlyPeek } from '../src/engine/boot.ts';
+import { setLiveSlide, judgeLive } from '../src/ui/talk/slide-live.ts';
+import { slideLive } from '../src/ui/tests/slide/pin.ts';
+import { setShownFp } from '../src/scene/labels/settled.ts';
 import { nodeEngine, bakeDeck } from '../src/ui/charts/baked/make.ts';
 import { setBaked, forgetBaked } from '../src/ui/charts/baked/store.ts';
 import { encodeStarts, forgetStarts, holdStarts, startFrom, startKey, startStep, type StartState } from '../src/ui/charts/baked/starts.ts';
@@ -126,6 +129,16 @@ test('mounted on a real talk: the patient of the next question is made ahead, an
   assert.ok(morph, 'a morph to the patient was sent on arrival, not later');
   const want = (await startOf(copied.slides[q]!.preset as string, copied.slides[q]!.presetDays)).snap;
   assert.deepEqual((morph as { snap: unknown }).snap, want, 'and it carries the patient as it starts');
+  // (the held patient is not the slide's: the case card's numbers must not follow it, however the model rests and moves; spleen talk 25 Dec)
+  const rest = [17.75, 5.5, 3], away = [24.4, 9, 6], frame = (P: number[]) => ({ P, Pf: P, Q: [1, 1], Qf: [1, 1], morphing: false });
+  setShownFp({ pv: 17.7, at: { P: [17.7, 5.5, 3], Q: [1, 1] } });
+  judgeLive(frame(rest)); judgeLive(frame(away));
+  assert.equal(slideLive(), false, 'the question beat never has its cards follow the held patient');
+  useUi.setState({ pos: { stop: stopAt(q), beat: 1 } });
+  setShownFp({ pv: 17.7, at: { P: [17.7, 5.5, 3], Q: [1, 1] } });
+  judgeLive(frame(rest)); judgeLive(frame(away));
+  assert.equal(slideLive(), true, 'on the answered beat the rule stands as before');
+  setLiveSlide(null); setShownFp(null);
   assert.equal(asked.length, madeAhead, 'arriving made nothing');
   // a second visit (back and forth): the same patient, nothing made
   useUi.setState({ pos: before });

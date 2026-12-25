@@ -1,7 +1,7 @@
 // Where the shell mounts the sheets (the chunk itself: ui/shell/sheets-load.ts). Nothing here is on screen until a person opens it, so it comes in behind the first picture: when the cover has lifted
 // and the page is quiet (the ladder's slot), or at once on the first touch, key or open sheet (a person never waits on a closed door). Save-Data pages read it on that first use only.
 import { createElement, useEffect, useState } from 'react';
-import { sheetsPart, loadSheets, slotStands, askedWord, holdSheets, sheetsFaultNote } from './sheets-load.ts';
+import { sheetsPart, loadSheets, slotStands, askedWord, holdSheets, sheetsFaultNote, type SheetsFault } from './sheets-load.ts';
 import { clock } from '../../clock/frame.ts';
 import { reloadKeepingState } from '../../boot/reload.ts';
 import { reloadOnGoneChunk } from '../../boot/chunk-reload.ts';
@@ -24,7 +24,10 @@ export function SheetsSlot() {
   // (the door: while this stands and the sheets are not in, a second tap on an opener keeps what the first asked for; shell/store.ts toggle)
   useEffect(() => { slotStands(true); return () => slotStands(false); }, []);
   // (a wait that ended in a fault: the cue is gone and words stand in its place, with the one button; `n` counts them, Try again clears `muted`)
-  const [fault, setFault] = useState<{ n: number; muted: boolean }>({ n: 0, muted: false });
+  const [fault, setFault] = useState<{ n: number; muted: boolean; why: SheetsFault }>({ n: 0, muted: false, why: 'failed' });
+  // (the note on screen about the wait: it goes once the sheets are in)
+  const [shown] = useState(() => ({ id: 0 }));
+  useEffect(() => { if (Ready && shown.id && useShell.getState().toast?.id === shown.id) useShell.getState().dismissToast(); }, [Ready]);
   // (the calm cue the app gives every wait it did not expect: a tap that has nothing to show yet says so after 300 ms, and goes when the sheet is up, or says why it will not come)
   useEffect(() => {
     if (Ready) return;
@@ -33,8 +36,8 @@ export function SheetsSlot() {
       if (asked() && !cue && !fault.muted) {
         cue = waitCue(askedWord(useShell.getState().sheet));
         stop = holdSheets({ load: loadSheets, after: (fn, ms) => clock.afterReal(fn, ms, 'sheets-stall'), cancel: (h) => clock.cancel(h as Parameters<typeof clock.cancel>[0]),
-          onFault: () => setFault((f) => ({ n: f.n + 1, muted: true })) });
-      } else if (!asked() && cue) { cue(); cue = null; stop?.(); stop = null; setFault((f) => (f.muted ? { n: f.n, muted: false } : f)); }
+          onFault: (why) => setFault((f) => ({ n: f.n + 1, muted: true, why })) });
+      } else if (!asked() && cue) { cue(); cue = null; stop?.(); stop = null; setFault((f) => (f.muted ? { ...f, muted: false } : f)); }
     };
     sync();
     const offs = [useShell.subscribe(sync), useSelection.subscribe(sync), useDialogs.subscribe(sync), useGuard.subscribe(sync)];
@@ -44,10 +47,11 @@ export function SheetsSlot() {
   useEffect(() => {
     if (!fault.n || Ready) return;
     const online = typeof navigator === 'undefined' || navigator.onLine !== false;
-    const note = sheetsFaultNote(sheetsPart.failure(), online);
-    const again = (): void => { setFault((f) => ({ n: f.n, muted: false })); };
-    if (!note.again && reloadOnGoneChunk()) return;   // (the file is gone with the deploy: the newest build has it)
+    const note = sheetsFaultNote(fault.why, sheetsPart.failure(), online);
+    const again = (): void => { setFault((f) => ({ ...f, muted: false })); };
+    if (note.gone && reloadOnGoneChunk()) return;   // (the file is gone with the deploy: the newest build has it)
     useShell.getState().say(note.text, 'bad', note.again ? { label: 'Try again', run: again } : { label: 'Reload', run: () => { void reloadKeepingState(); } }, true);
+    shown.id = useShell.getState().toast?.id ?? 0;
     addEventListener('online', again, { once: true });
     return () => removeEventListener('online', again);
   }, [fault.n, Ready]);

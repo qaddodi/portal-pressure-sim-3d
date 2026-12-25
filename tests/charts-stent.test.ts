@@ -109,7 +109,9 @@ test('every look and width: the side view, the traces and the staircase are soun
   const c = ctxOf('light', 330);
   const say = (f: { shapes: readonly { k: string }[] }) => (f.shapes as TextShape[]).filter((s) => s.k === 'text').map((s) => s.s);
   const side = say(tipsFigureFrame(open, c, { lens: 'velocity', labels: true, card: true }));
-  for (const s of ['RPV', 'RHV', '126', '188', '301']) assert.ok(side.includes(s), `the stent figure says "${s}": ${side.join(' | ')}`);
+  for (const s of ['RPV', 'RHV', '126', '188 cm/s', '301']) assert.ok(side.includes(s), `the stent figure says "${s}": ${side.join(' | ')}`);
+  const mm = say(tipsFigureFrame(open, c, { lens: 'pressure', labels: true, card: true }));
+  assert.ok(mm.some((w) => / mmHg$/.test(w)), `a bare stent figure names the unit of its pressures: ${mm.join(' | ')}`);
   assert.ok(side.some((w) => w.includes('5.0 mm')), 'the figure names the narrowed lumen');
   const drop = say(dropFrame(open, c, { to: 'ppg' }));
   for (const s of ['PPG 11.8', 'Portal vein', 'Stent', 'IVC', 'Outside', 'Tract', 'In and out', 'Friction', 'Jet', '6.2', '2.6', 'Across the stent 5.6 mmHg']) assert.ok(drop.includes(s), `the staircase says "${s}": ${drop.join(' | ')}`);
