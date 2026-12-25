@@ -921,8 +921,8 @@
    "teaching | line At | 6 months",
    "teaching | past the | 190 cm/s",
    "teaching | at about | 50%",
-   "teaching | at about | 60%",
-   "case | 60%. At | 65%",
+   "teaching | at about | 55%",
+   "case | 55%. At | 65%",
    "teaching | marks the | 65%",
    "case | fallen to | 25 cm/s",
    "teaching | sensitivity under | 58%",
@@ -1505,8 +1505,8 @@
    "teaching | line 'At | 6 months",
    "teaching | past the | 190 cm/s",
    "case | at about | 50%",
-   "teaching | ' 'about | 60%",
-   "teaching | 60%. At | 65%",
+   "teaching | ' 'about | 55%",
+   "teaching | 55%. At | 65%",
    "teaching | marks the | 65%",
    "teaching | sensitivity under | 58%",
    "teaching | value under | 73%"
@@ -1576,7 +1576,7 @@
    "teaching | a2 'A | 5 L",
    "teaching | HVPG about | 2 mmHg",
    "teaching | 'At about | 50%",
-   "teaching | at about | 60%"
+   "teaching | at about | 55%"
   ],
   "src/decks/say/prose.ts": [
    "case | it at | 3 months",

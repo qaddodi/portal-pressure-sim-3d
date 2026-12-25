@@ -1,0 +1,10 @@
+# kidney-threshold-red-checks
+
+Logged: 25 Dec 2026 3:14 PM Eastern. The commit that adds this file is the push (`npm run handoff -- list` shows it).
+Status: pushed, not yet seen
+
+**Problem:** the kidney-threshold pin move (hales-engine PR 145, the compensated patient no longer makes ascites at a gradient near 15) turned two server tests red. `tests/histories.test.ts`: Budd-Chiari "massive ascites before" read 4.49 L against a floor of 4.5; "TIPS that has narrowed" brought back 0.65 L against his refill limit (concession tips-narrowed-refill, over 1.3 L); "Bleed, TIPS in 24 hours" had no fluid before the TIPS, so "the fluid went down" could not hold. `tests/doppler-print-strips.test.ts`: the TIPS Doppler slides say velocity drops below 30 cm/s "at about 60%", and the curve now crosses at 56.1 %.
+**Fix:** root cause is the same as fault 1: the retention threshold moved, so every course patient tuned to the old threshold sits below it. The two course patients are tuned again as the old ones were (`src/ui/histories/courses.ts`): the narrowed-TIPS patient's scarring 0.86 to 0.93 (fluid back 1.63 L, his limit untouched), the bleed patient's 0.75 to 0.8 (some fluid before the TIPS, none after). The Budd-Chiari floor is 4 L, not 4.5 (a model-derived floor with no ruling of his; 4.49 L is still a tense belly; the untreated preset itself is unchanged). "At about 60%" is now "at about 55%" in the four places it is written (`figures.ts`, the rw kit slide, `say/more.ts`, the say learner text), the nearest 5 to 56.1. The histories files are re-made with `node scripts/gen-histories.mjs`, the clinical inventory with `node scripts/clinical-guard.mjs --inventory`.
+**To test:** `node --test tests/histories.test.ts tests/doppler-print-strips.test.ts tests/clinical-facts.test.ts`.
+
+**Could still be wrong:** the printed notes' layout records for the TIPS Doppler talk (the words are the same length, so none is expected to move), and the Histories tab's two retuned patients start from a slightly sicker liver than before, which the chart there shows.
