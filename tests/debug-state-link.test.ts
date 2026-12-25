@@ -61,3 +61,10 @@ test('a link without the new parts still reads (older links keep opening)', () =
   assert.deepEqual(back.x, { look: 'dark' });
   assert.equal(baseOf({ origin: 'https://a.b', pathname: '/p/' }), 'https://a.b/p/');
 });
+
+test('a link from a talk names the slide by its id (?script=&at=), and by number only where the screen has no id', () => {
+  const named = stateLink(captureState(app({ deck: { ...app().deck!, slideId: 'wedge' } }) as never), BASE);
+  assert.equal(new URL(named).search, '?script=hvpg&at=wedge');
+  assert.equal(readStateLink(named).at, 'wedge');
+  assert.equal(new URL(stateLink(captureState(app() as never), BASE)).search, '?script=hvpg&slide=3');
+});

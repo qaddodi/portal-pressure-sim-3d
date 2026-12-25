@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { CHARTS } from '../src/ui/charts/registry.ts';
-import { frameTable } from '../src/ui/charts/table.ts';
+import { TABLE_MS, frameTable, tableFollower } from '../src/ui/charts/table.ts';
 import { ctxOf, eachLook } from './charts-helpers.ts';
 import type { Frame, TextShape } from '../src/ui/charts/scene.ts';
 
@@ -35,6 +35,22 @@ test('every chart kind, every look: the table holds every word the chart draws, 
     });
   }
   assert.ok(kinds >= 10, `${kinds} chart kinds with a specimen`);
+});
+
+test('a live chart’s table follows its drawing: at most one rewrite a TABLE_MS, the last frame at a pause, and never over a newer render', () => {
+  let now = 0;
+  const said: string[] = [];
+  const f = tableFollower((x) => said.push(x.label), () => now);
+  const draw = (label: string, at: number) => { now = at; f.drew(frame([], label)); };
+  draw('a', 30); draw('b', 600);
+  assert.deepEqual(said, []);
+  draw('c', TABLE_MS); draw('d', TABLE_MS + 40);
+  assert.deepEqual(said, ['c']);
+  f.stop();
+  assert.deepEqual(said, ['c', 'd'], 'paused between two rewrites: the last frame drawn');
+  f.stop();
+  draw('e', TABLE_MS + 80); f.forget(); f.stop();
+  assert.deepEqual(said, ['c', 'd'], 'a render wrote a newer table: the held frame is dropped');
 });
 
 test('the Chart writes it as a table beside the image (an image role hides its children), out of sight and out of the Tab order', () => {

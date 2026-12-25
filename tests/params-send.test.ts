@@ -1,4 +1,5 @@
 // Plan 32: a parameter change the page sends reaches the page's own copy (the figure draws from `patient.params`), and the worker gets the whole merged set.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sendParams, mergedParams } from '../src/engine/params-send.ts';
@@ -27,7 +28,7 @@ const figureRead = () => JSON.stringify({ body: targets(), ...stentsRead(), clam
 const FRAME_ONLY = ['fibrosis.L.pre', 'fibrosis.R.pre', 'gestation', 'nsbbGain', 'respDepth', 'splanchnicTone', 'tr'];
 
 test('sendParams writes the page copy first: cirrhosis 0 reaches bodyTargets on the next feed, and the rest of the patient is kept', () => {
-  setParams({ ...(defaultParams() as P), cirrhosis: 0.8, splenicRx: 2 });
+  setParams({ ...(defaultParams() as P), cirrhosis: 0.8, splenicRx: 2 } as object as Params);
   const v = patient.paramsVersion;
   sendParams({ cirrhosis: 0 }, { settle: false });
   assert.equal((patient.params as P).cirrhosis, 0);
@@ -39,7 +40,7 @@ test('sendParams writes the page copy first: cirrhosis 0 reaches bodyTargets on 
 });
 
 test('a nested patch merges (tips.d), `replace` puts a whole set in place', () => {
-  setParams({ ...(defaultParams() as P), cirrhosis: 0.5 });
+  setParams({ ...(defaultParams() as P), cirrhosis: 0.5 } as object as Params);
   const m = mergedParams({ thrombus: { PV: 0.5 } }) as P;
   assert.equal((m.thrombus as P).PV, 0.5);
   assert.equal(m.cirrhosis, 0.5);

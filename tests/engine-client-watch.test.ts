@@ -1,5 +1,6 @@
 // Review 3 Dec, items 5 and 8: a worker that never answers rejects its waiting requests (the page says the engine stalled and never hangs); a frame built for the patient being left never puts that
 // patient's parameters over the new one's; the page tells the engine when it is hidden and when it has painted.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EngineClient, linkPage, type WorkerLike } from '../src/engine/client.ts';
@@ -79,7 +80,7 @@ test('switching A then B fast: a frame in flight for A never lands A\'s paramete
   w.say({ type: 'presetLoaded', id: 'B', params: { who: 'B' }, reqId: w.sent[1]!.reqId } as never);
   await Promise.all([a, b]);
   assert.equal(c.switching, false);
-  setParams({ who: 'B' });               // (loadPatient lands the answer's own parameters)
+  setParams({ who: 'B' } as object as Params);               // (loadPatient lands the answer's own parameters)
   w.say(frame('B'));
   assert.deepEqual(pageParams, { who: 'B' }, 'frames after both answers carry on as before');
 });

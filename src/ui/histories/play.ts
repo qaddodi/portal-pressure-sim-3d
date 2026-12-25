@@ -250,7 +250,7 @@ const MARK_WORD: Record<string, string> = {
 /** how many different medicines the history ran (Treat's drugs, diuretics, anticoagulation): the card's "3 medicines" */
 const medCount = (b: Baked): number => {
   const keys = new Set<string>();
-  for (const x of b.entries) if (x.params) for (const [k] of labelsOf(x.params)) if (TREATMENTS(k)) keys.add(k);
+  for (const x of b.entries) if (x.params) for (const [k] of labelsOf(x.params as Params)) if (TREATMENTS(k)) keys.add(k);
   return keys.size;
 };
 export { lengthWords };

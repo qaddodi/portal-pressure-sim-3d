@@ -8,6 +8,7 @@ import { useSettings } from '../../../state/settings.ts';
 import { useLens } from '../../../scene/lenses/store.ts';
 import { usePick, cel } from '../../../scene/api.ts';
 import { viewAt } from '../../deck/presenter-machine.ts';
+import { slideIdAt } from '../../deck/slide-at.ts';
 import { resolveLook } from '../../../looks/looks.ts';
 import { clock } from '../../../clock/frame.ts';
 import { renderStats } from '../../../clock/render-stats.ts';
@@ -17,7 +18,7 @@ export interface AppSnapshot {
   build: string; look: string;
   device: string; vp: { w: number; h: number; safe: { top: number; right: number; bottom: number; left: number } }; dpr: number;
   mode: 'free' | 'deck'; view: string; sheet: string | null; patient: string | null; lens: string; picked: string | null;
-  deck: { id: string | null; number: number; of: number; words: string; data: string | null; title: string | null; page: number | string; pages: number } | null;
+  deck: { id: string | null; slideId?: string | null; number: number; of: number; words: string; data: string | null; title: string | null; page: number | string; pages: number } | null;
   readings: Record<string, number | null>;
   camera: { moving: boolean; placed: boolean; orbitDeg: number; zoom: number; pan: [number, number]; stage: { w: number; h: number } };
   engine: { status: string; frames: number; crash: string | null; running: boolean; day: number | null };
@@ -52,7 +53,8 @@ export function appSnapshot(): AppSnapshot {
     build: String(import.meta.env.VITE_BUILD ?? 'dev'), look: resolveLook(useSettings.getState().look, matchMedia('(prefers-color-scheme: dark)').matches),
     device: ui.device, vp: ui.vp, dpr: devicePixelRatio,
     mode: talkOn() ? 'deck' : 'free', view: sh.view, sheet: sh.sheet, patient: eng.presetId ?? sh.patientId, lens: useLens.getState().lens, picked: usePick.getState().picked,
-    deck: view ? { id: talkId(), number: view.number, of: view.of, words: view.words, data: view.data, title: view.slide?.title ?? null, page: ui.page, pages: ui.pageCount } : null,
+    deck: view ? { id: talkId(), slideId: slideIdAt(ui.stops, ui.pos.stop), number: view.number, of: view.of, words: view.words, data: view.data,
+      title: view.slide?.title ?? null, page: ui.page, pages: ui.pageCount } : null,
     readings: { hvpg: eng.hvpg, whvp: eng.whvp, fhvp: eng.fhvp, pv: eng.pv, ivc: eng.ivc, ra: eng.ra },
     camera: { moving: cel.rig.isMoving, placed: cel.rig.placed, orbitDeg: r1((cel.rig.orbitAngle * 180) / Math.PI), zoom: Math.round(hand.k * 1000) / 1000, pan: [Math.round(hand.x), Math.round(hand.y)], stage: cel.rig.stageSize },
     engine: { status: eng.status, frames: eng.frames, crash: eng.crash, running: !!latest.frame?.running, day: latest.frame ? Math.round(latest.frame.day * 10) / 10 : null },

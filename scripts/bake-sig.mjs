@@ -36,7 +36,7 @@ export function graph(entry, skip = /** @type {(r: string) => boolean} */ (() =>
   const seen = new Set(), todo = [resolve(entry)];
   const out = (f) => { const r = f.startsWith(root) ? f.slice(root.length) : f; return SHADER_FILE.test(r) || BAKED_OUTPUT.test(r) || skip(r); };
   while (todo.length) {
-    const f = todo.pop();
+    const f = /** @type {string} */ (todo.pop());
     if (seen.has(f) || (f !== resolve(entry) && out(f))) continue;
     seen.add(f);
     if (!/\.(ts|tsx|js|mjs)$/.test(f)) continue;   // (a .json or a data file is a leaf)

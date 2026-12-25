@@ -8,7 +8,6 @@
 // stylesheets give it no transition, sheet-swipe.css), and taken off once the sheet has shut and opened again, so the next close is the usual one.
 // The sheet's tail (--sheet-tail): extra sheet below its foot, so that a sheet lifted off its foot (a pull up, or a sheet that has just shrunk and eases down) never shows a
 // gap under it; each sheet's stylesheet draws it (tests.css, treat.css, action.css, shell.css).
-// @ts-ignore plain JS copied
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL, EASE_ARRIVE } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { PULL_AWAY_FALLBACK_MS } from './motion.ts';

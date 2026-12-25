@@ -19,7 +19,7 @@ const argv = process.argv.slice(2);
 const flag = (n) => argv.includes(n);
 const opt = (n) => { const i = argv.indexOf(n); return i >= 0 && argv[i + 1] ? argv[i + 1] : null; };
 
-globalThis.location = { search: '', pathname: '/', hostname: 'localhost' };
+globalThis.location = /** @type {Location} */ (/** @type {unknown} */ ({ search: '', pathname: '/', hostname: 'localhost' }));
 const { loadSource, SOURCE_IDS } = await import('../src/decks/source.ts');
 if (flag('--list')) { console.log(SOURCE_IDS.join('\n')); process.exit(0); }
 

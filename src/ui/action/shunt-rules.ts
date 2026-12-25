@@ -9,7 +9,7 @@ export const NAMED_RULES: Record<string, ShuntRule> = {
     'SVD>LRV': { key: 'dsrs', label: 'Distal splenorenal shunt' },
     'SMV>IVCI': { key: 'mesocaval', label: 'Mesocaval shunt' },
 };
-export interface ShuntRule { key: string; label: string; id?: string }
+export interface ShuntRule { key: 'tips' | 'dips' | 'custom' | 'portocaval' | 'dsrs' | 'mesocaval'; label: string; id?: string }
 /** The rule for a shunt from vessel `a` (its middle at ax, ay) to vessel `b` (bx, by): what it would make, or null. `edgeOf(id)` is the vessel's topology edge, `nodePos(node)` where a station is (the same plane as the points), `EI` the edge index. */
 export function makeShuntRule({ edgeOf, nodePos, EI, hostEnds }: { edgeOf(id: string): { from: string; to: string }; nodePos(node: string): [number, number]; EI: Record<string, number | undefined>; hostEnds?(id: string): readonly string[] | null }): (a: string, b: string, ax: number, ay: number, bx: number, by: number) => ShuntRule | null {
   // The stations a vessel can be joined at: its own ends, or, for a piece of a split vein whose own ends are junction nodes (a middle piece of the right portal vein), the ends of the whole vein it is a piece of.

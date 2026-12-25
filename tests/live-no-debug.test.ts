@@ -29,7 +29,11 @@ test('every debug tool main.tsx opens is behind DEBUG', () => {
 
 test('only ?perf, ?gl and the links that open a talk, a slide, a patient or the menu are live flags', () => {
   const live = FLAGS.filter((f) => f.gate === 'live').map((f) => f.id).sort();
-  assert.deepEqual(live, ['gl', 'home', 'perf', 'preset', 'script', 'slide']);
+  // the gated ones and the links, then the pages a shared link or the remote opens, then old switches the app reads from the address itself (25 Dec review F4: listed, so none is live unseen)
+  const links = ['at', 'gl', 'home', 'perf', 'preset', 'script', 'slide', 'slideId'];
+  const pages = ['notes', 'presenter-view', 'r', 'remote', 'tab', 'take'];
+  const ownRead = ['aa', 'capwhy', 'embed', 'key', 'split', 'trials'];
+  assert.deepEqual(live, [...links, ...pages, ...ownRead].sort());
 });
 
 test('on the live address the debug flags read as absent, on the preview address they read', () => {

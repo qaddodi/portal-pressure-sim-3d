@@ -1,3 +1,5 @@
+// @ts-check
+
 // The dock instruments' model pieces (docs/chart-looks-in-code-plan.md WP11b): the Ascites pane's abdominal-pressure dial in instruments.js
 // (iapDial, host 'dock'). Written by hand from app.css's .ab-dial* rules in cascade order (the old line numbers beside each entry), those rules
 // deleted in the same change. The panes' page elements (.ab-big, .ab-grade, .ab-tile, .ab-dp, the switches…, and .ab-dial-box that holds the
@@ -7,7 +9,7 @@
 // (the font-size attribute, as the dial shrinks), so the entries that it moves set no size.
 import { tok, own } from './dsl.js';
 
-const SEV = (prop) => [[{ sev: 'ok' }, { [prop]: tok('ok') }], [{ sev: 'caution' }, { [prop]: tok('caution') }], [{ sev: 'danger' }, { [prop]: tok('danger') }]];
+const SEV = (/** @type {string} */ prop) => [[{ sev: 'ok' }, { [prop]: tok('ok') }], [{ sev: 'caution' }, { [prop]: tok('caution') }], [{ sev: 'danger' }, { [prop]: tok('danger') }]];
 const MID = { anchor: 'middle' };   // 5145 .ab-dial text:not(.ab-dial-tl) and 5139 .ab-dial-tl: text-anchor: middle
 
 export const INST = {

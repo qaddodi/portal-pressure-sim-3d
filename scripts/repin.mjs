@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// @ts-check
+
 // `npm run repin`: move the engine pin and make again every file the pin feeds, in one command (13 Dec 2026, recs.md section 1 cause A).
 // Before this, scripts/sync-engine.mjs printed five commands to remember; two pin moves in a week left records on the engine before. The list of what the pin feeds is
 // scripts/pin-derived.mjs; each generator stamps what it made with the engine commit, and tests/pin-stamps.test.ts (node, under a second) fails while any stamp is not the pin.
@@ -17,16 +19,16 @@ import { resolve } from 'node:path';
 import { DERIVED, ROOT, pinNow, stampOf } from './pin-derived.mjs';
 
 const argv = process.argv.slice(2);
-const has = (f) => argv.includes(f);
-const arg = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
+const has = (/** @type {string} */ f) => argv.includes(f);
+const arg = (/** @type {string} */ n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
 const root = ROOT.replace(/\/$/, '');
-const short = (c) => (c ? c.slice(0, 8) : 'none');
-const fmt = (s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.round(s)} s`);
+const short = (/** @type {string | null} */ c) => (c ? c.slice(0, 8) : 'none');
+const fmt = (/** @type {number} */ s) => (s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${Math.round(s)} s`);
 
 const only = arg('--only')?.split(',').filter(Boolean);
 if (only) for (const id of only) if (!DERIVED.some((d) => d.id === id)) { console.error(`repin: no family called ${id}; the ids are ${DERIVED.map((d) => d.id).join(', ')}`); process.exit(2); }
 
-const table = (pin) => {
+const table = (/** @type {string} */ pin) => {
   console.log(`engine pin ${short(pin)}`);
   for (const d of DERIVED) {
     const s = stampOf(d);
@@ -47,7 +49,8 @@ if (has('--check')) {
 const ref = arg('--engine-ref');
 const oldPin = pinNow();
 if (ref && !has('--plan')) {
-  const pass = ['--engine-ref', ref, ...(arg('--engine') ? ['--engine', arg('--engine')] : []), ...(has('--allow-unmerged') ? ['--allow-unmerged'] : []), ...(has('--no-fetch') ? ['--no-fetch'] : [])];
+  const pass = ['--engine-ref', ref, ...(arg('--engine') ? ['--engine', /** @type {string} */ (arg('--engine'))] : []), ...(has('--allow-unmerged') ? ['--allow-unmerged'] : []),
+    ...(has('--no-fetch') ? ['--no-fetch'] : [])];
   console.log(`\n== sync the engine to ${ref}`);
   const r = spawnSync(process.execPath, [resolve(root, 'scripts/sync-engine.mjs'), ...pass], { cwd: root, stdio: 'inherit' });
   if (r.status !== 0) { console.error('repin: the sync failed; nothing was made again'); process.exit(r.status || 1); }
@@ -55,22 +58,22 @@ if (ref && !has('--plan')) {
 }
 
 /** What the engine moved between two pins: its commits and the golden readings that changed (from the engine checkout the sync read). */
-function report(from, to) {
+function report(/** @type {string} */ from, /** @type {string} */ to) {
   if (from === to) { console.log(`\nthe pin did not move (${short(to)})`); return; }
   const dir = resolve(root, arg('--engine') || '../hales-engine');
-  const git = (...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 64 << 20 });
+  const git = (/** @type {string[]} */ ...a) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8', maxBuffer: 64 << 20 });
   try {
     console.log(`\n== what the engine moved: ${short(from)} -> ${short(to)}`);
     const log = git('log', '--oneline', '--no-merges', `${from}..${to}`).trim().split('\n').filter(Boolean);
     console.log(`${log.length} commit(s):\n${log.slice(0, 25).map((l) => `  ${l}`).join('\n')}${log.length > 25 ? `\n  ... and ${log.length - 25} more` : ''}`);
-    const lines = (f) => { try { return git('show', `${from}:${f}`).split('\n'); } catch { return null; } };
+    const lines = (/** @type {string} */ f) => { try { return git('show', `${from}:${f}`).split('\n'); } catch { return null; } };
     const was = lines('test/golden-numbers.json');
     if (!was) { console.log('the old pin has no readings table (test/golden-numbers.json): the golden hashes alone say what moved'); return; }
     const now = git('show', `${to}:test/golden-numbers.json`).split('\n'), wasSet = new Set(was);
     const moved = now.filter((l) => l.trim() && !wasSet.has(l));
     console.log(`${moved.length} golden case(s) changed their headline readings (new line shown; the old one is in the engine's git history):`);
     console.log(moved.slice(0, 40).map((l) => `  ${l.trim().slice(0, 230)}`).join('\n') + (moved.length > 40 ? `\n  ... and ${moved.length - 40} more` : ''));
-  } catch (e) { console.log(`(could not read the engine's history for the report: ${String(e.message).split('\n')[0]})`); }
+  } catch (e) { console.log(`(could not read the engine's history for the report: ${String(/** @type {Error} */ (e).message).split('\n')[0]})`); }
 }
 
 // 2. the families

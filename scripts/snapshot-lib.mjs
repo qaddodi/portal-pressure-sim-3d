@@ -7,7 +7,8 @@ import { DEVICES } from '../src/ui/debug/devices.ts';
 import { DESKTOP, SETS } from './snapshot-manifest.ts';
 
 /** The screen a set is taken on: `desktop` (1200 x 820 at pixel ratio 1, the timing size) or one of the repository's own device ids. */
-export function deviceOf(id) {
+/** @returns {import('./snapshot-types').Device | null} */
+export function deviceOf(/** @type {string} */ id) {
   if (id === DESKTOP.id) return { ...DESKTOP };
   const d = DEVICES.find((x) => x.id === id);
   return d ? { id: d.id, w: d.w, h: d.h, dpr: d.dpr, touch: d.touch, phone: d.phone } : null;
@@ -15,6 +16,7 @@ export function deviceOf(id) {
 
 /** The command line as plain choices; throws a plain sentence for a wrong one. */
 export function parseArgs(argv) {
+  /** @type {import('./snapshot-types').SnapshotOpts} */
   const o = { base: '', set: 'smoke', device: 'desktop', benchmark: false, out: '', baseline: '', shots: 20, boots: 1, probes: true, noSandbox: false, startCapMs: 300000, shotCapMs: 120000, microCapMs: 17 * 60 * 1000, dpr: 0, headed: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => { const v = argv[++i]; if (v === undefined) throw new Error(`${a} needs a value`); return v; };
@@ -82,7 +84,7 @@ export function sameStateReasons(a, b) {
  *  paused or running are compared. Within one ticket (verify) the count is still compared: a frame adopted during the screenshot is a change. */
 function sameKey(k, v) { return k === 'modelKey' && typeof v === 'string' ? v.replace(/^([^|]*)\|\d+:/, '$1|') : v; }
 
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const esc = (s) => String(s).replace(/[&<>"]/g, (/** @type {string} */ c) => /** @type {Record<string, string>} */ ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
 /** The counts a run reports, from its rows (`state`: taken, unsupported (a target asked to end in a named refusal, which it did), failed) and its repeat checks. One place, so the sheet's
  *  head, the run's last line and the exit code say the same (the owner's run of 3ebae30d3, 12 Dec: the sheet said "10 of 10 taken" over 8 pictures and a failed repeat check). */

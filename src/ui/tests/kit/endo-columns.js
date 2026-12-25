@@ -1,10 +1,12 @@
+// @ts-check
+
 // Where the four varix columns run in the scope's field (endo-gl.js shades them; endo-bleed.js puts a tear on one). Each is an
 // angle round the lumen (radians, clockwise from the right, the picture's y down) that wanders with the depth z along the tube:
 // the same seeded constants and the same two sines as the shader's centreOf, so a mark placed here lies on the drawn column.
 export const NCOL = 4, TAU = Math.PI * 2;
 /** The depth a picture radius rho (0..1 of the lumen) shows: the field's z = 1 / (rho * T). */
 export const FIELD_T = 1.55;
-export const depthAt = (rho) => 1 / (Math.max(rho, 0.01) * FIELD_T);
+export const depthAt = (/** @type {number} */ rho) => 1 / (Math.max(rho, 0.01) * FIELD_T);
 
 // Per-column constants, in the same order the CPU renderer draws them from its seeded generator.
 // (Made once when the module loads and once for each GL context the scope opens, never in a frame.)
@@ -26,7 +28,7 @@ export function columnConsts() {
 const K = columnConsts();
 
 /** Column c's angle at depth z, for an engorgement grow (0..1) and a deflation df (0 engorged .. 1 strangulated). */
-export function columnAngle(c, z, grow, df = 0) {
+export function columnAngle(/** @type {number} */ c, /** @type {number} */ z, /** @type {number} */ grow, df = 0) {
   const k0 = K.c0, k1 = K.c1, o = c * 4;
   const A1 = (0.025 + 0.3 * grow) * (1 - 0.55 * df), A2 = A1 * 0.45;
   return k0[o] + A1 * Math.sin(k1[o] * z + k0[o + 1]) + A2 * Math.sin(k1[o + 1] * z + k0[o + 2]);

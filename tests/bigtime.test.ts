@@ -153,6 +153,14 @@ test('no cursor: the lane titles are the names alone (a reading at the left edge
   assert.ok(!none.some((t) => /Nothing graphed/.test(t.s)), 'the card says it, in the plot\'s place');
 });
 
+test('a lane of one series says its name once: the reading beside the line is the number alone ("HVPG HVPG 2.4", review 24 Dec)', () => {
+  for (const cursor of [null, 84]) {
+    const words = bigFrame(inp({ on: ['hvpg', 'asc', 'shunt'], cursor }), ctxOf('light', 760)).frame.shapes.filter((s): s is TextShape => s.k === 'text' && s.weight !== undefined).map((s) => s.s.trim());
+    for (const name of ['Ascites', 'Shunt fraction']) assert.equal(words.filter((w) => w === name || w.startsWith(`${name} `)).length, 1, `${name} at cursor ${cursor}: ${words.join(' | ')}`);
+    assert.ok(words.some((w) => /^\d+(\.\d)?%$/.test(w)), `the shunt's reading is there: ${words.join(' | ')}`);
+  }
+});
+
 test('Clear all (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): every measure off and every bar hidden, the record untouched; the same place puts the usual set back; the empty chart says so in the plot\'s place, with the way to What to graph', async () => {
   const { useBig, DEFAULT_ON } = await import('../src/ui/bigtime/store.ts');
   const { readFileSync } = await import('node:fs');
@@ -173,6 +181,12 @@ test('Clear all (owner, 2 Dec: "hide all so nothing to be graphed so I start fre
     assert.match(html(true, true), /data-on.*Nothing graphed.*Pick the lines you want to follow\..*<button.*What to graph/s);
     assert.match(html(false, true), /inert/, 'with a line graphed it takes no tap');
   } finally { await server.close(); }
+});
+
+test('the chart names its window as the head does, so a window inside one day is never read as “day 0 to 0”', () => {
+  const label = (win: [number, number]) => bigFrame(inp({ win }), ctxOf('light', 760)).frame.label;
+  assert.match(label([0, 19 / 86_400]), /^Chart, day 0 · 19 s: /);
+  assert.match(label([58, 112]), /^Chart, days 58 to 112: /);
 });
 
 test('every measure has a unit lane and a colour the palette (or its own fallback) gives', () => {

@@ -10,7 +10,7 @@ import { isCustomCase } from '../action/case-name.ts';
 import { copyText } from '../shell/copy-text.ts';
 import { saveBlob } from '../deck/download.ts';
 import { deliverWay } from '../capture/capture-model.ts';
-import { pngWithDpi } from '../capture/png-text.ts';
+import { pngWithDpi, pngWithSrgb } from '../capture/png-text.ts';
 import { pictureEncoder, pageEncode } from '../capture/picture-encoder.ts';
 import { PAPER, usePaper, type PaperChoice } from './options.ts';
 import { MARKS, PRESSURE_KEYS } from './marks.ts';
@@ -78,7 +78,7 @@ async function fileOf(fig: Figure, kind: PaperChoice['file']): Promise<Blob | nu
     return new Blob([await tiff(rgba, w, h, DPI, nextTask) as BlobPart], { type: 'image/tiff' });
   }
   const png = (await pictureEncoder.encode(fig.canvas, 'image/png').bytes) ?? (await pageEncode(fig.canvas, 'image/png'));
-  return png ? new Blob([pngWithDpi(png, DPI) as BlobPart], { type: 'image/png' }) : null;
+  return png ? new Blob([pngWithDpi(pngWithSrgb(png), DPI) as BlobPart], { type: 'image/png' }) : null;
 }
 
 function copyLegend(text: string): void {

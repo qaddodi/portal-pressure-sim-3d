@@ -98,7 +98,7 @@ export function reconcileRecord(record, active) {
 }
 
 /** The Markdown of the run's summary page: the verdict first, then what was left out and what the record still owes. */
-export function summaryMarkdown(r, rec, extra = {}) {
+export function summaryMarkdown(r, rec, extra = /** @type {{ lines?: string[], [key: string]: unknown }} */ ({})) {
   const st = statusFor(r);
   const head = !r.ok ? '## Gate FAILED' : r.partial ? '## Gate PARTIAL (not a green run)' : '## Gate complete';
   const out = [head, '', `${st.description}`, '', `Judged against \`${(r.base || '?').slice(0, 9)}\`; ${r.changed} changed file(s), ${r.ran} test file(s) run in ${r.seconds} s.`];
@@ -120,7 +120,7 @@ export function summaryMarkdown(r, rec, extra = {}) {
 export const ancestorsOf = (git, head, n = 200) => git('rev-list', '--date-order', '-n', String(n + 1), head).split('\n').filter(Boolean).slice(1);
 
 /** The commit the run is judged against: the newest earlier commit that has a complete green gate status, else what the push replaced, else the parent. `shas` are HEAD's ancestors, newest first. */
-export function gateBase({ shas, isGreen, before = '', has = () => true }) {
+export function gateBase({ shas, isGreen, before = '', has = /** @type {(sha: string) => boolean} */ (() => true) }) {
   const green = shas.find((s) => isGreen(s));
   if (green) return green;
   if (before && !/^0+$/.test(before) && has(before)) return before;

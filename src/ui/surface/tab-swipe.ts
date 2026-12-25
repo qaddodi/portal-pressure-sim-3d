@@ -6,10 +6,8 @@
 // The Tests card, Treat and the main menu wire this one; each says how its panes are found, put beside the open one and landed (the API below).
 // What is written while the finger moves is `transform` alone, by the clock (menu/motion.ts follow and glide); the page is read at the touch or at the claim, never as the
 // finger moves.
-// @ts-ignore plain JS copied as it is
 import { ownsSideways, pageGo } from '../menu/swipe.js';
 import { OWNS_DRAG, axisFrom } from './gesture.ts';
-// @ts-ignore plain JS copied as it is
 import { releaseSpeed, carryCurve, cssCurve, D_SMALL } from '../tests/kit/ease.js';
 import { follow, glide, type Glide } from '../menu/motion.ts';
 import { clock } from '../../clock/frame.ts';

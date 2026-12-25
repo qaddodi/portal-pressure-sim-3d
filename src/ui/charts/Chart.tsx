@@ -11,7 +11,7 @@ import { paletteOf, type Palette } from './palette.ts';
 import { paperCapped, paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
-import { frameTable, tableKey, type DataTable } from './table.ts';
+import { frameTable, tableFollower, tableKey, type DataTable, type TableFollower } from './table.ts';
 import { frameSvg } from './svg.ts';
 import { backScale, builtCtx, builtScale } from './fit-frame.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
@@ -56,7 +56,7 @@ interface Props {
   memo?: string;
   /** the instrument's own readings (name, value) a Tests pane shows beside its picture: written after the picture's words in the same hidden table (tests/readings-rows.ts) */
   readings?: readonly (readonly [string, string])[];
-  /** a chart that follows a live source: redrawn on the clock every `every` ms with the build it was last given (no render; its hidden table follows the page's own renders). 0: off */
+  /** a chart that follows a live source: redrawn on the clock every `every` ms with the build it was last given; its hidden table is rewritten every TABLE_MS (table.ts). 0: off */
   every?: number;
   /** on paper, the case the picture is of where the card names it beside the picture, not in it (a ladder's cell): printed over the picture (svg.ts frameSvg `data-name`) */
   name?: string;
@@ -149,6 +149,12 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   }, [tag]);
 
   const lastKey = useRef('');
+  // the live redraw's hold on the hidden table (a render's own frame is newer than anything it still holds)
+  const follower = useRef<TableFollower | null>(null);
+  const say = (frame: Frame) => {
+    const t = frameTable(frame.tableOf ?? frame), tk = tableKey(t);
+    setTable((o) => (o && tableKey(o) === tk && o.caption === t.caption ? o : t));
+  };
   useLayoutEffect(() => {
     const p = painter.current;
     if (!p || w <= 0) return;
@@ -160,8 +166,8 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     const key = `${w}|${look}|${device}|${type.sm}|${fit}`;
     p.show(frame, glide && !first.current && key === lastKey.current);
     if (memo && frame.shapes.length) rememberBox(memo, w, frame.h * backScale(k, bc.w, frame.w));
-    const t = frameTable(frame.tableOf ?? frame), tk = tableKey(t);
-    setTable((o) => (o && tableKey(o) === tk && o.caption === t.caption ? o : t));
+    follower.current?.forget();
+    say(frame);
     first.current = false;
     lastKey.current = key;
     if (host.current && !host.current.hasAttribute('data-built')) { host.current.setAttribute('data-built', ''); host.current.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }   // (a card that holds this chart comes in only once it is drawn at its final box: cards/card-want.ts openCharts)
@@ -178,11 +184,17 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   buildNow.current = build;
   useEffect(() => {
     if (!every || w <= 0) return;
+    const table = tableFollower(say, () => clock.now());
+    follower.current = table;
     const id = clock.every(() => {
       const p = painter.current, bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
-      if (p) { p.setFit(builtScale(fit), bc.w); p.show(buildNow.current(bc), false); }
+      if (!p) return;
+      const frame = buildNow.current(bc);
+      p.setFit(builtScale(fit), bc.w);
+      p.show(frame, false);
+      table.drew(frame);
     }, every, `${tag}-live`);
-    return () => clock.cancel(id);
+    return () => { clock.cancel(id); table.stop(); };
   }, [every, w, fit, look, type, tag]);
 
   // The numbers beside the picture, for a screen reader (table.ts): the image role would hide them, so they are its sibling, out of the way, never in the Tab order.

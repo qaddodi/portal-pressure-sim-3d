@@ -9,12 +9,16 @@ import { deviceOf } from '../snapshot-lib.mjs';
 import { READING_ROOTS } from '../../src/ui/debug/audit/capture-still.ts';
 
 const HERE = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+/** @typedef {import('../snapshot-types.d.ts').Opened} Opened */
 const say = (m) => console.log(`[before-after ${new Date().toISOString().slice(11, 19)}] ${m}`);
 export const FORMAT = 3;   // (how a picture's words are recorded: main is taken again when this moves)
 export const keyOf = (deck, slide) => `${deck}__${slide}`;
 
+/** @typedef {{ talks: string[] | null, only: Set<string> | null, shard: number[], serve: boolean, device: string, dpr: number } & Record<'base' | 'out' | 'root', string>} Args */
+
 /** The command line as plain choices. */
 export function parseArgs(argv) {
+  /** @type {Args} */
   const o = { base: '', out: '', root: HERE, talks: null, only: null, shard: [1, 1], serve: false, device: 'iphone', dpr: 2 };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i], next = () => { const v = argv[++i]; if (v === undefined) throw new Error(`${a} needs a value`); return v; };
@@ -32,7 +36,7 @@ export function parseArgs(argv) {
 }
 
 /** Every slide of every built-in talk of the tree, in the menu's order. `stop` is the number a link uses (?script=deck&slide=n). */
-export async function slidesOf(root, talks = null) {
+export async function slidesOf(root, talks = /** @type {string[] | null} */ (null)) {
   const at = (p) => pathToFileURL(join(root, p)).href;
   const reg = await import(at('src/decks/registry.ts'));
   const { stopsOf } = await import(at('src/ui/deck/presenter-machine.ts'));
@@ -49,13 +53,13 @@ export async function slidesOf(root, talks = null) {
 
 const targetOf = (s, extra = {}) => ({ kind: 'slide', id: keyOf(s.deck, s.slide).toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 64), deck: s.deck, slide: s.slide, beat: 'rest', hides: [], look: 'light', chevrons: false, ...extra });
 /** What the slide's cards, charts and figure labels say, a line a block, and where the two things every slide shares stand (the card's title, the bottom bar), as parts of the screen. */
-export const readScreen = (roots) => {
+export const readScreen = (/** @type {string} */ roots) => {
   const lines = new Map(), places = {};
   for (const root of document.querySelectorAll(roots)) {
     if (root.parentElement?.closest(roots)) continue;
     const walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let t = walk.nextNode(); t; t = walk.nextNode()) {
-      const el = t.parentElement, words = t.textContent.replace(/\s+/g, ' ');
+      const el = /** @type {HTMLElement} */ (t.parentElement), words = /** @type {string} */ (t.textContent).replace(/\s+/g, ' ');
       if (!words.trim() || el.closest('.sr-only, .pz-probe, [hidden]') || !el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
       const block = el.closest('p, h1, h2, h3, li, td, th, text, div') ?? el;
       // (a chart's label is often drawn twice, outline under fill: said once)
@@ -88,7 +92,7 @@ async function main() {
   const o = parseArgs(process.argv.slice(2));
   const [part, parts] = o.shard;
   let slides = await slidesOf(o.root, o.talks);
-  if (o.only) slides = slides.filter((s) => o.only.has(`${s.deck}/${s.slide}`));
+  if (o.only) slides = slides.filter((s) => /** @type {Set<string>} */ (o.only).has(`${s.deck}/${s.slide}`));
   // (a talk stays on one worker: opening a talk is the slow part)
   const decks = [...new Set(slides.map((s) => s.deck))];
   slides = slides.filter((s) => decks.indexOf(s.deck) % parts === part - 1);
@@ -110,15 +114,15 @@ async function main() {
   const dev = { ...deviceOf(o.device), dpr: o.dpr };
   const opts = { startCapMs: 300000, shotCapMs: 120000, microCapMs: 17 * 60 * 1000 };
   const { browser } = await launch(opts);
-  let P = null;
+  let P = /** @type {import('../snapshot-types.d.ts').Opened | null} */ (null);
   const scratch = join(o.out, `scratch-${part}`);
   mkdirSync(scratch, { recursive: true });
   const fresh = async (s) => { await P?.ctx.close().catch(() => undefined); P = await openPage(browser, base, dev, targetOf(s), opts); await P.page.evaluate(() => window.__snapshot.faces?.()); };
   const shoot = async (s) => {
     if (!P || P.page.isClosed()) await fresh(s);
-    let t = targetOf(s), r = await takeShot(P, t, opts, scratch, 'playwright');
+    let t = targetOf(s), r = await takeShot(/** @type {Opened} */ (P), t, opts, scratch, 'playwright');
     // (a slide that plays days is asked for at their end)
-    if (!r.ok && r.code === 'unsupported-moving' && /time-lapse/.test(r.reason)) { t = targetOf(s, { lapse: 'end' }); r = await takeShot(P, t, opts, scratch, 'playwright'); }
+    if (!r.ok && r.code === 'unsupported-moving' && /time-lapse/.test(r.reason)) { t = targetOf(s, { lapse: 'end' }); r = await takeShot(/** @type {Opened} */ (P), t, opts, scratch, 'playwright'); }
     return { r, png: join(scratch, `${t.id}.png`) };
   };
   let n = 0;
@@ -129,13 +133,14 @@ async function main() {
       for (let attempt = 1; attempt <= 2 && !rec.ok; attempt++) {
         try {
           const shot = await shoot(s);
-          if (shot.r.ok) { writeFileSync(png, readFileSync(shot.png)); rmSync(shot.png); rec = { ...rec, ok: true, ...(await wordsOf(P.page)) }; }
+          if (shot.r.ok) { writeFileSync(png, readFileSync(shot.png)); rmSync(shot.png); rec = { ...rec, ok: true, ...(await wordsOf(/** @type {Opened} */ (P).page)) }; }
           else if (/unsupported-moving|perpetual-motion/.test(shot.r.code ?? '')) rec = { ...rec, ok: true, moving: true, ...(await plain(browser, base, dev, s, png)) };
           else { rec.reason = shot.r.reason; if (attempt === 1) await fresh(s); }
-        } catch (e) { rec.reason = String(e.message ?? e).slice(0, 300); await P?.ctx.close().catch(() => undefined); P = null; }
+        } catch (/** @type {any} */ e) { rec.reason = String(e.message ?? e).slice(0, 300); await P?.ctx.close().catch(() => undefined); P = null; }
       }
       // (still no vouched still: opened by its link and compared by its words, so no slide goes unwatched)
-      if (!rec.ok) try { rec = { ...rec, ok: true, moving: true, ...(await plain(browser, base, dev, s, png)) }; } catch (e) { rec.reason += ` | by link: ${String(e.message ?? e).slice(0, 160)}`; }
+      if (!rec.ok) try { rec = { ...rec, ok: true, moving: true, ...(await plain(browser, base, dev, s, png)) };
+        } catch (/** @type {any} */ e) { rec.reason += ` | by link: ${String(e.message ?? e).slice(0, 160)}`; }
       done[key] = rec;
       writeFileSync(manifest, JSON.stringify(done));
       n++;

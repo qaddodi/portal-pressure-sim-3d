@@ -1,3 +1,5 @@
+// @ts-check
+
 // A trace that keeps sweeping while the model's own clock stands still (a state easing in: the frame says how long, parkSecs). The model sends no
 // samples then, and a chart that waits for them stops at its last one, which looks frozen. The freewheel replays the last whole beat of the
 // record over the time that passes instead: at the heart rate shown (the beats close in or open out with the number, ekg.js walkBeats), and
@@ -12,7 +14,7 @@ import { ekgRate, beatWalk, walkBeats } from './ekg.js';
 const STEP_MIN = 0.004, STEP_MAX = 0.03, MAX_STEPS = 400, LEVEL_S = 0.4;   // (spacing of the samples laid, s: the live ones' own, kept within these; most steps in a call)
 
 /** `keys`: the record's value columns (its samples carry t and ph besides). */
-export function createFreewheel(keys) {
+export function createFreewheel(/** @type {readonly string[]} */ keys) {
   const N = new Float64Array(2);   // [the head, the wall time it was last moved on] (numbers in a typed array: a closure's variable is a heap object per write)
   /** @type {number[]} */
   const drop = [];
@@ -26,7 +28,7 @@ export function createFreewheel(keys) {
   const base = new Float64Array(keys.length), shift = new Float64Array(keys.length);   // the readings when it began, and the replayed levels' move since, eased
   let on = false, laid = false;
 
-  const valueAt = (k, u) => {
+  const valueAt = (/** @type {string} */ k, /** @type {number} */ u) => {
     const n = ref.n, v = cols[k], j = firstAtOrAbove(ref.u, u);
     if (j <= 0) return v[0];
     if (j >= n) return v[n - 1];
@@ -34,7 +36,7 @@ export function createFreewheel(keys) {
     return Number.isFinite(a) && Number.isFinite(b) ? a + (b - a) * f : Number.isFinite(b) ? b : a;
   };
   /** The last whole beat on the record, copied (the record is cut from the front while the wait goes on). False: there is none to replay. */
-  function takeBeat(fine, ts) {
+  function takeBeat(/** @type {Record<string, number[]>} */ fine, /** @type {number[]} */ ts) {
     const n = ts.length;
     if (n < 2 || fine.t.length < 8) return false;
     const a = ts[n - 2], b = ts[n - 1], len = b - a;
@@ -66,7 +68,10 @@ export function createFreewheel(keys) {
      * data runs ahead of the head; `hr`: the heart rate shown; `phase`, `left`: the phase the model's beat resumes at and the seconds until it does
      * (NaN for neither); `lvl`: the model's reading for each key now (NaN: none), so the beat replayed moves up or down with them as the model's state eases or the days run, glided over about 0.4 s. The result is one kept object, valid until the next call.
      */
-    advance(now, fine, beats, lastT, headNow, lag, hr, phase, left, lvl = null) {
+    advance(/** @type {number} */ now, /** @type {Record<string, number[]>} */ fine,
+      /** @type {number[]} */ beats, /** @type {number} */ lastT, /** @type {number} */ headNow, /** @type {number} */ lag,
+      /** @type {number} */ hr, /** @type {number} */ phase, /** @type {number} */ left,
+      /** @type {ArrayLike<number> | null} */ lvl = null) {
       if (!on) {
         if (!takeBeat(fine, beats)) return null;
         const ph = fine.ph[fine.ph.length - 1];

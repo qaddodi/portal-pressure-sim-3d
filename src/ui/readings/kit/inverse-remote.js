@@ -1,3 +1,5 @@
+// @ts-check
+
 // Work backward as the screen sees it: the search over the shipped library at once (ranking the library's patients is a few milliseconds, so
 // it runs on the page at every reading typed) and the live refinement, which adds patients near the best fits round by round until the best score stops moving.
 // The same calls whether or not a worker could be made:
@@ -30,46 +32,50 @@ export const EARLY_STOP = 0.2;
 export const STALLED = 3;
 /** The stent seed patients appear in lots of this many as they come. */
 export const SEED_LOT = 8;
+/** @import { Raw, Ranked, Point, Job, Runner, Slot, Wait, Reply, Timer } from './readings-types.d.ts' */
 /** How many runners: one core is left to the page and the live figure's engine worker; at most four (a phone's memory holds an engine in each). */
-export const poolSize = (cores) => Math.min(4, Math.max(1, (cores || 2) - 1));
+export const poolSize = (/** @type {number | undefined} */ cores) => Math.min(4, Math.max(1, (cores || 2) - 1));
 /** Whether these readings ask for the hepatic artery's beat (it costs every run a tenth of a second, so it runs only when an artery velocity is entered). */
-export const needsArtery = (readings) => 'haPsv' in readings || 'haEdv' in readings;
+export const needsArtery = (/** @type {object} */ readings) => 'haPsv' in readings || 'haEdv' in readings;
 
 /** `makeWorker()` returns one runner worker (the module that holds the URL builds it, so the bundle can point it at its file); it is called once per runner. */
-export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTimer = clearTimeout, size = poolSize(globalThis.navigator?.hardwareConcurrency) } = {}) {
-  const points = new Map(pointsOf(LIBRARY).map((pt) => [keyOf(pt.f, pt.p), pt]));
+export function createInverseRemote(/** @type {(() => Runner | null) | null} */ makeWorker,
+  /** @type {{ setTimer?: (fn: () => void, ms: number) => Timer, clearTimer?: (t: Timer) => void, size?: number }} */ {
+  setTimer = setTimeout, clearTimer = clearTimeout, size = poolSize(globalThis.navigator?.hardwareConcurrency) } = {}) {
+  const points = new Map(pointsOf(LIBRARY).map((/** @type {Point} */ pt) => [keyOf(pt.f, pt.p), pt]));
   // (The patients run without the artery's beat: their artery velocities are null, so a ranking with an artery velocity entered leaves them out and the fit runs them again with it.)
   const bare = new Set();
-  let pool = null, state = typeof Worker === 'function' && makeWorker ? 'idle' : 'library', seq = 0, res = rank({}, []), raw = {}, round = 0, timer = null;
+  let pool = /** @type {Slot[] | null} */ (null), state = typeof Worker === 'function' && makeWorker ? 'idle' : 'library', seq = 0,
+    res = /** @type {Ranked} */ (rank({}, [])), raw = /** @type {Raw} */ ({}), round = 0, timer = /** @type {Timer | null} */ (null);
   // The patients waiting for a runner ({ key, f, p, artery, seq }), the ones running (by key, and `|a` when with the beat), and what the refinement waits on now.
-  let queue = [], wait = null;
+  let queue = /** @type {Job[]} */ ([]), wait = /** @type {Wait | null} */ (null);
   const running = new Map();
   const subs = new Set();
   const emit = () => { for (const fn of subs) fn(res); };
-  const table = (r) => {
+  const table = (/** @type {Raw} */ r) => {
     if (!bare.size || !needsArtery(normalise(r).readings)) return points;
     return new Map([...points].filter(([k]) => !bare.has(k)));
   };
-  const rerank = () => { res = rank(raw, [...table(raw).values()]); };
+  const rerank = () => { res = /** @type {Ranked} */ (rank(raw, [...table(raw).values()])); };
   const quiet = () => { if (timer != null) { clearTimer(timer); timer = null; } };
-  const settle = (ok) => { const w0 = wait; wait = null; if (w0) w0.resolve(ok); };
+  const settle = (/** @type {boolean} */ ok) => { const w0 = wait; wait = null; if (w0) w0.resolve(ok); };
   const stop = () => { queue = []; settle(false); };
   const giveUp = () => { quiet(); if (state === 'refining') { state = 'library'; stop(); emit(); } };
   const fail = () => { state = 'library'; quiet(); stop(); emit(); };
   const arm = () => { quiet(); timer = setTimer(giveUp, REFINE_TIMEOUT_MS); };
-  const runKey = (key, artery) => (artery ? key + '|a' : key);
+  const runKey = (/** @type {string} */ key, /** @type {boolean} */ artery) => (artery ? key + '|a' : key);
 
   // Hand each idle runner the next waiting patient.
   function pump() {
     if (!pool) return;
     for (const r of pool) {
       if (r.job || !queue.length) continue;
-      const job = queue.shift();
+      const job = /** @type {Job} */ (queue.shift());
       r.job = job; running.set(runKey(job.key, job.artery), job);
       try { r.w.postMessage({ t: 'run', seq: job.seq, key: job.key, f: job.f, p: job.p, artery: job.artery }); } catch { fail(); return; }
     }
   }
-  function onReply(r, m) {
+  function onReply(/** @type {Slot} */ r, /** @type {Reply} */ m) {
     if (!m || (m.t !== 'row' && m.t !== 'error')) return;
     r.job = null;
     running.delete(runKey(m.key, m.artery));
@@ -91,7 +97,7 @@ export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTi
   }
   // Runs the patients of `list` not yet in the table; resolves true when every one is in, false when the request it belongs to is over.
   /** @param {(() => void) | null} [onRow] */
-  function runAll(list, artery, mySeq, onRow = null) {
+  function runAll(/** @type {{ f: string, p: object }[]} */ list, /** @type {boolean} */ artery, /** @type {number} */ mySeq, onRow = null) {
     return new Promise((resolve) => {
       if (mySeq !== seq) { resolve(false); return; }
       const keys = new Set();
@@ -108,7 +114,7 @@ export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTi
       pump();
     });
   }
-  async function refine(mySeq, req) {
+  async function refine(/** @type {number} */ mySeq, /** @type {Raw} */ req) {
     const { facts, readings } = normalise(req), artery = needsArtery(readings);
     const live = () => mySeq === seq && state === 'refining';
     // The patients the facts need before the first ranking (the engine's startPoints): a stent in place, or a paired study, at a diameter the library holds no patient for.
@@ -141,21 +147,21 @@ export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTi
     const made = [];
     for (let i = 0; i < Math.max(1, size); i++) {
       let w = null;
-      try { w = makeWorker(); } catch { w = null; }
+      try { w = /** @type {() => Runner | null} */ (makeWorker)(); } catch { w = null; }
       if (!w) break;
       made.push(w);
     }
     if (!made.length) { state = 'library'; return false; }
     pool = made.map((w) => {
       const r = { w, job: null };
-      w.onmessage = (e) => onReply(r, e.data);
+      w.onmessage = (/** @type {MessageEvent} */ e) => onReply(r, e.data);
       w.onerror = w.onmessageerror = () => fail();
       return r;
     });
     return true;
   }
   return {
-    set(next) {
+    set(/** @type {Raw | null} */ next) {
       raw = next || {};
       rerank();
       seq++; quiet(); stop();
@@ -167,12 +173,12 @@ export function createInverseRemote(makeWorker, { setTimer = setTimeout, clearTi
       } else if (state !== 'library') state = 'idle';
       return res;
     },
-    peek: (next) => rank(next || {}, [...table(next || {}).values()]),
+    peek: (/** @type {Raw | null} */ next) => /** @type {Ranked} */ (rank(next || {}, [...table(next || {}).values()])),
     result: () => res,
     status: () => state,
     progress: () => ({ round, rounds: ROUNDS }),
     held: () => points.size,
-    on(fn) { subs.add(fn); return () => subs.delete(fn); },
+    on(/** @type {(res: Ranked) => void} */ fn) { subs.add(fn); return () => subs.delete(fn); },
     dispose() {
       quiet(); subs.clear(); stop();
       for (const r of pool || []) { r.w.onmessage = r.w.onerror = r.w.onmessageerror = null; try { r.w.terminate(); } catch { /* (already gone) */ } }

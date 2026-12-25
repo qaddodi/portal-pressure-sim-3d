@@ -237,8 +237,10 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
       ticks.push([xg, yl, xg, L.gateY! - 8]);
     }
     for (let q = 0; q < 3; q++) p.line(ticks[q]!, 'stent.gate.tick', ex);
-    for (let q = 0; q < 3; q++) p.text(ticks[q]![0]!, L.gateY!, int(st.g[q]!), 'tf.num', W12, 'middle', ex * (1 - cm));
-    for (let q = 0; q < 3; q++) p.text(ticks[q]![0]!, L.gateY!, ten(ivc + t.P[gateIndex(GATES[q] as number, len)]!), 'tf.num', W12, 'middle', ex * cm);
+    // (with no chart under it, whose axis names the unit, the middle number carries it for the row)
+    const unit = (q: number, u: string) => (q === 1 && !chart ? ` ${u}` : '');
+    for (let q = 0; q < 3; q++) p.text(ticks[q]![0]!, L.gateY!, int(st.g[q]!) + unit(q, 'cm/s'), 'tf.num', W12, 'middle', ex * (1 - cm));
+    for (let q = 0; q < 3; q++) p.text(ticks[q]![0]!, L.gateY!, ten(ivc + t.P[gateIndex(GATES[q] as number, len)]!) + unit(q, 'mmHg'), 'tf.num', W12, 'middle', ex * cm);
     // the stent's two ends: the trace's own numbers where blood enters and leaves it
     const kd = scanK(id), ends: number[][] = [];
     for (let q = 0; q < 2; q++) {

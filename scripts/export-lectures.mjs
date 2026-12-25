@@ -33,7 +33,7 @@ const words = argv.filter((a, i) => !a.startsWith('--') && !valued.has(argv[i - 
 const log = (...a) => process.stderr.write(`${a.join(' ')}\n`);
 const ms = () => performance.now();
 
-(globalThis).location = { search: '', pathname: '/', hostname: 'localhost' };
+globalThis.location = /** @type {Location} */ (/** @type {unknown} */ ({ search: '', pathname: '/', hostname: 'localhost' }));
 const world = await readWorld();
 if (flag('--list')) { for (const d of world.decks) console.log(`${d.id.padEnd(20)} ${d.slides} slides`); process.exit(0); }
 
@@ -50,7 +50,7 @@ if (!resolved.ok) { log(`export-lectures: ${resolved.error}`); process.exit(2); 
 const scope = resolved.scope;
 const pick = new Map();   // deck id -> the slides asked for (1-based), or null for the whole talk
 for (const id of scope.decks) {
-  const n = world.decks.find((d) => d.id === id).slides;
+  const n = /** @type {(typeof world.decks)[number]} */ (world.decks.find((d) => d.id === id)).slides;
   const ns = scope.slides.filter((k) => k.startsWith(`${id}:`)).map((k) => Number(k.split(':')[1]));
   pick.set(id, ns.length === n ? null : ns);
 }
