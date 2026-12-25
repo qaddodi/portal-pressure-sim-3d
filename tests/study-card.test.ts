@@ -16,6 +16,9 @@ import { CHART_TOOLS, hasToolChart } from '../src/decks/charts.ts';
 import { splitAnswer, wires, lettered } from '../src/ui/cards/study-scale.ts';
 import { studyLayout } from '../src/ui/charts/study/model.ts';
 import { studyFrame } from '../src/ui/charts/study/frame.ts';
+import { frameSvg } from '../src/ui/charts/svg.ts';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { toolTitle, cardTitle } from '../src/ui/talk/tool-title.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
@@ -421,3 +424,16 @@ test('a trial question card whose words are said on the part before it says the 
     await server.close();
   }
 });
+
+// The notes tell a study's card from any other chart by the sentence it speaks (handout.ts isStudyCard): a reworded sentence would quietly print the table as a figure.
+test('the lecture notes number a study\'s card as a table, known by the sentence the card itself speaks', async () => {
+  const deck = (await loadBuiltin('hvpg'))!;
+  eachLook((c) => {
+    for (const paper of [PAPER, PAPER_R]) {
+      const picture = frameSvg(studyFrame(paper, { ...ctxOf(c, 360), paper: true }));
+      const html = handoutHTML(deck, [], '', new Map([['presin', [picture]]]), undefined, new Map());
+      assert.match(html, /class="tk-no">Table /, `${paper.authors} prints as a numbered table`);
+    }
+  });
+});
+

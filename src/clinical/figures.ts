@@ -31,8 +31,8 @@ export const FIGURES = {
   "albumin.dose-36-to-48-g": {
     text: "36 to 48 g", value: [36, 48], unit: "g",
     means: "An albumin dose of 36 to 48 g is the amount for a 6 L paracentesis, at 6 to 8 g per liter removed.",
-    source: { doc: "KASL ascites guideline 2026", ref: "Albumin per liter removed at paracentesis, applied to the case volume", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "albumin dose per liter removed", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "Albumin per liter removed at paracentesis, applied to the case volume", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])36 to 48 g(?![\\w/])"],
   },
   "albumin.dose-40-g": {
@@ -230,8 +230,8 @@ export const FIGURES = {
   "drug.dose-160-mgday": {
     text: "160 mg/day", value: 160, unit: "mg/day",
     means: "Furosemide is increased stepwise to a maximum of 160 mg/day, with spironolactone up to 400 mg/day, before ascites is called refractory.",
-    source: { doc: "KASL ascites guideline 2026", ref: "Refractory ascites definition: maximal tolerated diuretic doses", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "furosemide titration", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "Refractory ascites definition: maximal tolerated diuretic doses", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg/day(?![\\w/])"],
   },
   "drug.dose-1p5-gkg": {
@@ -251,8 +251,8 @@ export const FIGURES = {
   "drug.dose-400-mgday": {
     text: "400 mg/day", value: 400, unit: "mg/day",
     means: "Spironolactone is increased stepwise to a maximum of 400 mg/day, with furosemide up to 160 mg/day, to treat grade 2 ascites.",
-    source: { doc: "KASL ascites guideline 2026", ref: "Refractory ascites definition: maximal tolerated diuretic doses", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "spironolactone titration", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "Refractory ascites definition: maximal tolerated diuretic doses", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg/day(?![\\w/])"],
   },
   "drug.dose-6p25-mg": {
@@ -354,11 +354,11 @@ export const FIGURES = {
     scope: 'words',
     guard: ["\\bevery\\s+(?:about\\s+)?6 months(?![\\w/])"],
   },
-  "furosemide.dose-2-g": {
+  "sodium.restriction-2-g": {
     text: "2 g", value: 2, unit: "g",
     means: "Dietary sodium is restricted to 2 g a day, about 5 g of salt, alongside spironolactone and furosemide for ascites.",
-    source: { doc: "KASL ascites guideline 2026", ref: "Sodium restriction: less than 5 g of salt per day", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "sodium restriction", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "Sodium restriction: less than 5 g of salt per day", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 g(?![\\w/])"],
   },
   "furosemide.dose-25-mgday": {
@@ -378,8 +378,8 @@ export const FIGURES = {
   "spironolactone.max-400-mg": {
     text: "400 mg", value: 400, unit: "mg",
     means: "The maximum daily dose of spironolactone is 400 mg, with furosemide up to 160 mg, in diuretic therapy for ascites.",
-    source: { doc: "KASL ascites guideline 2026", ref: "Refractory ascites definition: maximal tolerated diuretic doses", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "spironolactone titration", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "Refractory ascites definition: maximal tolerated diuretic doses", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg(?![\\w/])"],
   },
   "gradient.ge-10-mmhg": {
@@ -443,8 +443,7 @@ export const FIGURES = {
     text: "7 g/dL", value: 7, unit: "g/dL",
     means: "A hemoglobin of 7 g/dL is the restrictive transfusion threshold, applied once the patient is stable and not to the first reading.",
     source: { doc: "Baveno VIII", ref: "5.4", quote: null },
-    also: [{ doc: 'Villanueva, N Engl J Med 2013', ref: 'transfusion below 7 g/dL against below 9 g/dL', quote: null }],
-    scope: 'words',
+    also: [{ doc: 'Villanueva, N Engl J Med 2013', ref: 'transfusion below 7 g/dL against below 9 g/dL', quote: null }], scope: 'words',
     guard: ["\\bthreshold of\\s+(?:about\\s+)?7 g/dL(?![\\w/])"],
   },
   "hvpg.above-12-mmhg": {
@@ -880,15 +879,15 @@ export const FIGURES = {
   "paracentesis.above-8-l": {
     text: "8 L", value: 8, unit: "L",
     means: "The risk of post-paracentesis circulatory dysfunction may rise when more than 8 L is removed in one session, although no strict upper limit has been established.",
-    source: { doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "PICD", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "post-paracentesis circulatory dysfunction", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "PICD", quote: null }], scope: 'words',
     guard: ["\\babove\\s+(?:about\\s+)?8 L(?![\\w/])"],
   },
   "paracentesis.morethan-5-l": {
     text: "5 L", value: 5, unit: "L",
     means: "Large-volume paracentesis is defined as the removal of more than 5 L of ascitic fluid in a single procedure.",
-    source: { doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "LVP definition", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "large-volume paracentesis definition", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "LVP definition", quote: null }], scope: 'words',
     guard: ["\\bmore than\\s+(?:about\\s+)?5 L(?![\\w/])"],
   },
   "ppg.le-5-mmhg": {
@@ -1018,8 +1017,8 @@ export const FIGURES = {
   "protein.gt-2p5-gdl": {
     text: ">2.5 g/dL", value: 2.5, unit: "g/dL",
     means: "An ascitic total protein above 2.5 g/dL suggests a cardiac cause or early Budd-Chiari syndrome rather than cirrhosis.",
-    source: { doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "SAAG of 1.1 or more with ascitic protein", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "ascitic protein in high-SAAG ascites", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "SAAG of 1.1 or more with ascitic protein", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>2\\.5 g/dL(?![\\w/])"],
   },
   "protein.lt-1p5-gdl": {
@@ -1082,8 +1081,8 @@ export const FIGURES = {
   "saag.ge-1p1-gdl": {
     text: "≥1.1 g/dL", value: 1.1, unit: "g/dL",
     means: "A serum-ascites albumin gradient of 1.1 g/dL or more is suggestive of portal hypertension.",
-    source: { doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "SAAG section", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "the serum-ascites albumin gradient", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026 (Clin Mol Hepatol)", ref: "SAAG section", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])≥1\\.1 g/dL(?![\\w/])"],
   },
   "saag.lt-1p1-gdl": {
@@ -1097,8 +1096,8 @@ export const FIGURES = {
   "sodium.dose-2-gday": {
     text: "2 g/day", value: 2, unit: "g/day",
     means: "Moderate sodium restriction in ascites means about 2 g/day of sodium, which is about 5 g of salt.",
-    source: { doc: "KASL ascites guideline 2026", ref: "sodium restriction", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "sodium restriction", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "sodium restriction", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])2 g/day(?![\\w/])"],
   },
   "sodium.dose-5-g": {
@@ -1115,25 +1114,25 @@ export const FIGURES = {
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])100 mg/day(?![\\w/])"],
   },
-  "spironolactone.dose-160-mg": {
+  "furosemide.dose-160-mg": {
     text: "160 mg", value: 160, unit: "mg",
     means: "The maximum diuretic dose of furosemide is 160 mg/day, given with spironolactone up to 400 mg/day.",
-    source: { doc: "KASL ascites guideline 2026", ref: "refractory ascites definition", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "furosemide titration", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "refractory ascites definition", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg(?![\\w/])"],
   },
   "furosemide.max-160-mgday": {
     text: "160 mg/day", value: 160, unit: "mg/day",
     means: "Diuretic doses are raised stepwise to a maximum of 160 mg/day of furosemide, alongside spironolactone up to 400 mg/day.",
-    source: { doc: "KASL ascites guideline 2026", ref: "refractory ascites definition", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "refractory ascites criteria: maximum diuretic doses", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "refractory ascites definition", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])160 mg/day(?![\\w/])"],
   },
   "spironolactone.dose-400-mgday": {
     text: "400 mg/day", value: 400, unit: "mg/day",
     means: "The maximum diuretic dose of spironolactone is 400 mg/day, given with furosemide up to 160 mg/day.",
-    source: { doc: "KASL ascites guideline 2026", ref: "refractory ascites definition", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "refractory ascites criteria: maximum diuretic doses", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "refractory ascites definition", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])400 mg/day(?![\\w/])"],
   },
   "ssm.above-40-kpa": {
@@ -1338,7 +1337,7 @@ export const FIGURES = {
   "velocity.gt-50-cms": {
     text: ">50 cm/s", value: 50, unit: "cm/s",
     means: "A change of more than 50 cm/s in peak stent velocity from the post-TIPS baseline study suggests stenosis.",
-    source: { doc: "Foshager, AJR 1995", ref: "change in peak stent velocity from the post-TIPS baseline", quote: null },
+    source: { doc: "Dodd, AJR 1995", ref: "PMID 7717217: change in peak stent velocity from the post-TIPS baseline", quote: null },
     scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>50 cm/s(?![\\w/])"],
   },
@@ -1389,15 +1388,15 @@ export const FIGURES = {
   "volume.gt-5-l": {
     text: ">5 L", value: 5, unit: "L",
     means: "Large-volume paracentesis is the removal of more than 5 L of ascitic fluid, after which albumin is recommended.",
-    source: { doc: "KASL ascites guideline 2026", ref: "large-volume paracentesis", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "large-volume paracentesis and albumin", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "large-volume paracentesis", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])>5 L(?![\\w/])"],
   },
   "volume.lt-5-l": {
     text: "<5 L", value: 5, unit: "L",
     means: "When less than 5 L is removed by paracentesis, albumin is optional.",
-    source: { doc: "KASL ascites guideline 2026", ref: "large-volume paracentesis", quote: null },
-    scope: 'words',
+    source: { doc: "AASLD 2021", ref: "paracentesis under 5 L", quote: null },
+    also: [{ doc: "KASL ascites guideline 2026", ref: "large-volume paracentesis", quote: null }], scope: 'words',
     guard: ["(?<![\\w.,<>≥≤])<5 L(?![\\w/])"],
   },
   "weightloss.ge-10-pct": {

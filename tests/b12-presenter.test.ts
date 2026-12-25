@@ -70,6 +70,24 @@ test('an imported deck file is read as data: a deck object is accepted, code in 
     assert.throws(() => checkDeck(parseDeckSource(bad)), Error, bad);
 });
 
+test('a damaged or crafted deck file only ever returns or throws: it cannot hang, fill the memory or touch a prototype', () => {
+  // (both once ran the page out of memory: an unclosed \u{ sent the reader back to the start, and consts that double were copied out in full)
+  const twice = Array.from({ length: 40 }, (_, i) => `const b${i} = [${i ? `b${i - 1}` : 'a'}, ${i ? `b${i - 1}` : 'a'}];`).join(' ');
+  assert.throws(() => parseDeckSource(`/*'*/ '\\u{41`), /escape/);
+  assert.throws(() => parseDeckSource(`const a = [1]; ${twice} export default { title: 't', slides: [{ title: 's', x: b39 }] };`), /too much/);
+  const text = `let s = 'ab'; const c = s + s; export default { title: 't', slides: [{ title: \`x${'${c}'}\`, line: "a \\u{41} b", n: [1, 2].map((v) => v * 2) }] };`;
+  assert.equal(parseDeckSource(text).slides[0].title, 'xabab');
+  let seed = 25;
+  const rnd = (n: number): number => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const bits = ['{', '}', '[', ']', '(', ')', '=>', '...', '`', "'", '"', '\\', '\\u{', '${', '/*', '//', '__proto__', 'constructor', ',', ':', '?', '.', 'const ', '\n'];
+  for (let k = 0; k < 1500; k++) {
+    const at = rnd(text.length), cut = rnd(6);
+    const src = rnd(4) === 0 ? text.slice(0, at) : text.slice(0, at) + bits[rnd(bits.length)] + bits[rnd(bits.length)] + text.slice(at + cut);
+    try { parseDeckSource(src); } catch (e) { assert.ok(e instanceof Error, src); }
+  }
+  assert.deepEqual(Object.keys(Object.prototype), []);
+});
+
 test('the clicker: a number then Enter jumps (three digits at most), arrows and Space move, B . W black, G the list, Esc one thing at a time, a control keeps its Enter', () => {
   const c: ClickCtx = { digits: '', jumpOpen: false, wallet: false, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 10 };
   const key = (k: string, o: Partial<ClickCtx> = {}, e: Record<string, unknown> = {}) => clickerKey({ key: k, ...e }, { ...c, ...o });

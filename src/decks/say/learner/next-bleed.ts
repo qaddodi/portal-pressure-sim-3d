@@ -83,8 +83,6 @@ export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   relation: {
     title: 'Varix size and the HVPG with each treatment',
-    line: 'EVL shrinks the varix from {varix@after} to {varix@bands} without lowering the HVPG, and ten months later it is back at {varix@slough}. Carvedilol lowers '
-      + 'the HVPG to {hvpg@nsbb}.',
     notes: 'The line in the figure runs through cirrhosis from mild to severe. Each point on it is the same patient at a different severity, after a year at steady '
       + 'state. The varix (left) and its wall stress as a fraction of the rupture stress (right) are plotted against the HVPG, as in the “Collaterals and varices” '
       + 'talk. The dots are the visits of this patient, along two paths. '

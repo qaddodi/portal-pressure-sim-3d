@@ -348,8 +348,9 @@ export async function numbersBaked(deck: Deck): Promise<boolean> {
   return trustBaked(copied) && !!decodeBakedStates(copied, bakedResultsById(deck.id));
 }
 export async function deckCharts(deck: Deck): Promise<Map<string, string[]>> {
-  await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
   const copied = copiedOf(deck.id);
+  // (only a talk that ships has baked files; one the learner brought is worked out live)
+  if (copied) await Promise.all([loadBakedDeckWhole(deck.id), loadNotesDeckWhole(deck.id)]).catch(() => undefined);
   const held = copied ? trustBaked(copied) : true;
   if (copied) trustNotes(copied);
   noFlow(deck.id).clear();

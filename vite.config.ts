@@ -8,6 +8,7 @@ import { reduceMirror } from './scripts/reduce-mirror.mjs';
 import { viewportUnits } from './scripts/viewport-units.mjs';
 import { appCssTags, appCssOrder } from './scripts/app-css.mjs';
 import { withCredit } from './scripts/credit.mjs';
+import { channelHead } from './scripts/channel.mjs';
 import { chartCodeSig } from './scripts/chart-code-sig.mjs';
 import { glslComments } from './scripts/glsl-comments.mjs';
 import { factFields } from './scripts/fact-fields.mjs';
@@ -17,6 +18,11 @@ import { libraryAddresses } from './scripts/library-addresses.mjs';
 /** The built page's Content-Security-Policy (scripts/csp.mjs). Build only: the dev server's own inline scripts would be refused. */
 function csp(): Plugin {
   return { name: 'csp', apply: 'build', transformIndexHtml: { order: 'post', handler: (html) => withCsp(html) } };
+}
+
+/** The preview copy says it is not to be indexed; the release names its own address (scripts/channel.mjs). Build only. */
+function channel(): Plugin {
+  return { name: 'channel', apply: 'build', transformIndexHtml: { order: 'pre', handler: (html) => channelHead(html, process.env.VITE_CHANNEL) } };
 }
 
 /** The page's copyright line from its one source (scripts/credit.mjs): in the dev server and the build alike. */
@@ -83,7 +89,7 @@ export default defineConfig({
   base: './',
   // (the signature of the code the baked chart numbers are made by: ui/charts/baked/key.ts, scripts/chart-code-sig.mjs)
   define: { __CHART_CODE_SIG__: JSON.stringify(chartCodeSig()) },
-  plugins: [libraryAddresses(), glslComments(), factFields(), react(), credit(), glModules(), searchWords(), appPreload(), csp()],
+  plugins: [libraryAddresses(), glslComments(), factFields(), react(), credit(), channel(), glModules(), searchWords(), appPreload(), csp()],
   // the 2D stylesheets' `:not([hidden])` also means "not faded off" here (scripts/fade-hidden.mjs; Plan 42)
   // (dkInTwins: the .dk-in twin of every 2D rule that names the card's direct child; on since Mohammad's review of the captures, 27 Nov: scripts/dk-in-twins.mjs)
   // (viewportUnits: every vh, vw and vmin is built as the registered px length --u-*, so a card laid out under CSS zoom is the resting card, scripts/viewport-units.mjs)

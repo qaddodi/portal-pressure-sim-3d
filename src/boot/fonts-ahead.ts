@@ -8,17 +8,20 @@
 import { lowData } from './data-saver.ts';
 
 /** The part of a FontFace this uses. */
-export interface FaceLike { family: string; status: string; load(): Promise<unknown> }
+export interface FaceLike { family: string; status: string; unicodeRange?: string; load(): Promise<unknown> }
 /** The part of `document.fonts` this uses (a FontFaceSet iterates its faces). */
 export interface FaceSet { forEach(fn: (face: FaceLike) => void): void }
 
 /** Families read first: the one a slide can first meet mid-talk and that costs the most. */
 export const FIRST = ['STIX Two Math'] as const;
 
+/** The maths face's whole file (its range starts at U+0, fonts.css): left to the character that needs it, never read ahead. */
+export const onUseOnly = (f: FaceLike): boolean => f.family.replace(/["']/g, '') === FIRST[0] && /^\s*u\+0+-/i.test(f.unicodeRange ?? '');
+
 /** The faces not yet asked for, the maths face first, then the rest in the order the sheet declares them. */
 export function pendingFaces(set: FaceSet): FaceLike[] {
   const all: FaceLike[] = [];
-  set.forEach((f) => { if (f.status === 'unloaded') all.push(f); });
+  set.forEach((f) => { if (f.status === 'unloaded' && !onUseOnly(f)) all.push(f); });
   const rank = (f: FaceLike): number => { const i = (FIRST as readonly string[]).indexOf(f.family.replace(/["']/g, '')); return i < 0 ? FIRST.length : i; };
   return all.map((f, i) => ({ f, i })).sort((a, b) => rank(a.f) - rank(b.f) || a.i - b.i).map((x) => x.f);
 }

@@ -1,5 +1,6 @@
-// Reads a presentation deck written as a .js file (the format of src/ui/decks/*.js, see
-// docs/deck-authoring-guide.md) without running it. The text is parsed and evaluated by a small
+// @ts-check
+// Reads a presentation deck written as a .js file (plain const declarations, as under src/decks/, see
+// docs/deck-authoring.md) without running it. The text is parsed and evaluated by a small
 // interpreter that knows only data: const declarations, objects, arrays, strings and template
 // literals, numbers, spreads, `+ - * /`, comparisons, `? :`, arrow functions with an expression
 // body, and the array methods map, filter, flatMap, concat, slice, join and includes. Nothing in
@@ -10,6 +11,16 @@
 //                           what was wrong and on which line.
 
 import { caught } from './caught.js';
+// (values are whatever the deck file built: data, a built-in or an Fn; the checks below are at run time)
+/** @typedef {any} Value */
+/** @typedef {{ t: string, v?: any, parts?: string[], exprs?: Tok[][], line: number }} Tok */
+/** @typedef {{ k: 'lit', v: unknown } | { k: 'name', v: string, line: number } | { k: 'tpl', parts: string[], exprs: Node[], line?: number }
+ *   | { k: 'fn', params: string[], body: Node } | { k: 'arr', items: Node[] } | { k: 'obj', props: Prop[] } | { k: 'spread', e: Node }
+ *   | { k: 'get', o: Node, key: Node, opt?: boolean, line: number } | { k: 'call', f: Node, args: Node[], opt?: boolean, line: number }
+ *   | { k: 'cond', c: Node, a: Node, b: Node } | { k: 'un', op: string, e: Node } | { k: 'bin', op: string, l: Node, r: Node, line: number }} Node */
+/** @typedef {{ spread: Node, key?: undefined, v?: undefined, line?: number } | { spread?: undefined, key: Node, v: Node, line: number }} Prop */
+/** @typedef {{ vars: Record<string, Value>, parent: Scope | null }} Scope */
+/** @type {Record<string, (...a: string[]) => string>} */
 const BUILTINS = {
   mi: (x) => `<mi>${x}</mi>`, mo: (x) => `<mo>${x}</mo>`, mn: (x) => `<mn>${x}</mn>`,
   sub: (b, i) => `<msub>${b}<mtext>${i}</mtext></msub>`,
@@ -25,7 +36,9 @@ const fail = (msg, line) => { throw new DeckError(line ? `Line ${line}: ${msg}` 
 
 // ── Tokens ──
 const PUNCT = ['...', '=>', '===', '!==', '==', '!=', '<=', '>=', '&&', '||', '??', '?.', '{', '}', '[', ']', '(', ')', ',', ':', ';', '.', '=', '?', '+', '-', '*', '/', '%', '<', '>', '!'];
+/** @param {string} src */
 function tokenize(src) {
+  /** @type {Tok[]} */
   const out = [];
   let i = 0, line = 1;
   const n = src.length;
@@ -51,7 +64,7 @@ function tokenize(src) {
     }
     if (c === '`') {
       // A template: alternating literal parts and the source of each ${…}, tokenized recursively.
-      const at = line, parts = [], exprs = []; let s = ''; i++;
+      const at = line, /** @type {string[]} */ parts = [], /** @type {Tok[][]} */ exprs = []; let s = ''; i++;
       while (true) {
         if (i >= n) fail('a template string is not closed', at);
         const d = src[i];
@@ -97,12 +110,19 @@ function tokenize(src) {
   out.push({ t: 'eof', line });
   return out;
 }
+/** @param {string} src @param {number} i @param {number} line @returns {{ s: string, i: number }} */
 function escape(src, i, line) {
   const c = src[i];
+  /** @type {Record<string, string>} */
   const simple = { n: '\n', t: '\t', r: '\r', b: '\b', f: '\f', v: '\v', 0: '\0', '\n': '' };
   if (c in simple) return { s: simple[c], i: i + 1 };
   if (c === 'u') {
-    if (src[i + 1] === '{') { const e = src.indexOf('}', i); return { s: String.fromCodePoint(parseInt(src.slice(i + 2, e), 16)), i: e + 1 }; }
+    if (src[i + 1] === '{') {
+      // (with no “}” the index would fall back to the start of the file and the tokenizer would loop for ever)
+      const e = src.indexOf('}', i), cp = e < 0 ? NaN : parseInt(src.slice(i + 2, e), 16);
+      if (!(cp >= 0 && cp <= 0x10ffff)) fail('a \\u escape is not valid', line);
+      return { s: String.fromCodePoint(cp), i: e + 1 };
+    }
     const hex = src.slice(i + 1, i + 5);
     if (!/^[0-9a-fA-F]{4}$/.test(hex)) fail('a \\u escape is not valid', line);
     return { s: String.fromCharCode(parseInt(hex, 16)), i: i + 5 };
@@ -112,16 +132,18 @@ function escape(src, i, line) {
 }
 
 // ── Parser (to a small tree) ──
+/** @param {Tok[]} toks */
 function parser(toks) {
   let k = 0;
   const peek = (o = 0) => toks[k + o];
-  const is = (v, o = 0) => toks[k + o].t === 'p' && toks[k + o].v === v;
-  const isId = (v, o = 0) => toks[k + o].t === 'id' && toks[k + o].v === v;
+  const is = (/** @type {string} */ v, o = 0) => toks[k + o].t === 'p' && toks[k + o].v === v;
+  const isId = (/** @type {string} */ v, o = 0) => toks[k + o].t === 'id' && toks[k + o].v === v;
   const next = () => toks[k++];
-  const want = (v) => { if (!is(v)) fail(`expected “${v}” but found ${show(peek())}`, peek().line); return next(); };
-  const show = (tk) => (tk.t === 'eof' ? 'the end of the file' : tk.t === 'str' ? 'a string' : tk.t === 'tpl' ? 'a template' : `“${tk.v}”`);
+  const want = (/** @type {string} */ v) => { if (!is(v)) fail(`expected “${v}” but found ${show(peek())}`, peek().line); return next(); };
+  const show = (/** @type {Tok} */ tk) => (tk.t === 'eof' ? 'the end of the file' : tk.t === 'str' ? 'a string' : tk.t === 'tpl' ? 'a template' : `“${tk.v}”`);
 
   function program() {
+    /** @type {Statement[]} */
     const body = [];
     while (peek().t !== 'eof') {
       if (is(';')) { next(); continue; }
@@ -148,7 +170,9 @@ function parser(toks) {
     }
     return body;
   }
+  /** @returns {Node} */
   function expr() { return arrowOr(); }
+  /** @returns {Node} */
   function arrowOr() {
     // (a, b) => body   |   a => body
     if (peek().t === 'id' && is('=>', 1)) { const p = next().v; next(); return { k: 'fn', params: [p], body: arrowBody() }; }
@@ -165,10 +189,12 @@ function parser(toks) {
     }
     return cond();
   }
+  /** @returns {Node} */
   function arrowBody() {
     if (is('{')) fail('an arrow function needs an expression body: write => ({ … }) for an object', peek().line);
     return expr();
   }
+  /** @returns {Node} */
   function cond() {
     const c = binary(0);
     if (!is('?')) return c;
@@ -176,16 +202,19 @@ function parser(toks) {
     return { k: 'cond', c, a, b };
   }
   const LEVELS = [['??'], ['||'], ['&&'], ['===', '!==', '==', '!='], ['<', '>', '<=', '>='], ['+', '-'], ['*', '/', '%']];
+  /** @param {number} lv @returns {Node} */
   function binary(lv) {
     if (lv === LEVELS.length) return unary();
     let l = binary(lv + 1);
     while (peek().t === 'p' && LEVELS[lv].includes(peek().v)) { const op = next(); l = { k: 'bin', op: op.v, l, r: binary(lv + 1), line: op.line }; }
     return l;
   }
+  /** @returns {Node} */
   function unary() {
     if (is('-') || is('!') || is('+')) { const op = next().v; return { k: 'un', op, e: unary() }; }
     return postfix(primary());
   }
+  /** @param {Node} e @returns {Node} */
   function postfix(e) {
     while (true) {
       const line = peek().line;
@@ -200,15 +229,17 @@ function parser(toks) {
       else return e;
     }
   }
+  /** @returns {Node[]} */
   function argList() {
-    want('('); const args = [];
+    want('('); const /** @type {Node[]} */ args = [];
     while (!is(')')) { if (is('...')) { next(); args.push({ k: 'spread', e: expr() }); } else args.push(expr()); if (!is(')')) want(','); }
     next(); return args;
   }
+  /** @returns {Node} */
   function primary() {
     const tk = peek();
     if (tk.t === 'num' || tk.t === 'str') { next(); return { k: 'lit', v: tk.v }; }
-    if (tk.t === 'tpl') { next(); return { k: 'tpl', parts: tk.parts, exprs: tk.exprs.map((ts) => { const p = parser(ts); const e = p.expr(); p.end(); return e; }) }; }
+    if (tk.t === 'tpl') { next(); return { k: 'tpl', parts: tk.parts ?? [], exprs: (tk.exprs ?? []).map((ts) => { const p = parser(ts); const e = p.expr(); p.end(); return e; }) }; }
     if (tk.t === 'id') {
       next();
       if (tk.v === 'true') return { k: 'lit', v: true };
@@ -220,22 +251,22 @@ function parser(toks) {
     }
     if (is('(')) { next(); const e = expr(); want(')'); return e; }
     if (is('[')) {
-      next(); const items = [];
+      next(); const /** @type {Node[]} */ items = [];
       while (!is(']')) { if (is('...')) { next(); items.push({ k: 'spread', e: expr() }); } else if (is(',')) { items.push({ k: 'lit', v: undefined }); next(); continue; } else items.push(expr()); if (!is(']')) want(','); }
       next(); return { k: 'arr', items };
     }
     if (is('{')) {
-      next(); const props = [];
+      next(); const /** @type {Prop[]} */ props = [];
       while (!is('}')) {
         if (is('...')) { next(); props.push({ spread: expr() }); }
         else {
-          const kt = next(); let key;
+          const kt = next(); let /** @type {Node | undefined} */ key;
           if (kt.t === 'id' || kt.t === 'str') key = { k: 'lit', v: kt.v };
           else if (kt.t === 'num') key = { k: 'lit', v: String(kt.v) };
           else if (kt.t === 'p' && kt.v === '[') { key = expr(); want(']'); }
           else fail(`expected a property name, found ${show(kt)}`, kt.line);
-          if (is(':')) { next(); props.push({ key, v: expr(), line: kt.line }); }
-          else if (kt.t === 'id' && (is(',') || is('}'))) props.push({ key, v: { k: 'name', v: kt.v, line: kt.line }, line: kt.line });
+          if (is(':')) { next(); props.push({ key: /** @type {Node} */ (key), v: expr(), line: kt.line }); }
+          else if (kt.t === 'id' && (is(',') || is('}'))) props.push({ key: /** @type {Node} */ (key), v: { k: 'name', v: kt.v, line: kt.line }, line: kt.line });
           else if (is('(')) fail('methods are not supported in a deck file', kt.line);
           else fail(`expected “:” after “${kt.v}”`, kt.line);
         }
@@ -249,17 +280,23 @@ function parser(toks) {
   return { program, expr, end };
 }
 
+/** @typedef {{ kind: 'default', expr: Node, line: number } | { kind: 'const', name: string, expr: Node, exported: boolean, line: number }} Statement */
+
 // ── Evaluation ──
 // Functions written in the file become Fn objects that only this interpreter can call; the built-ins are
 // marked so. Values that leave are plain data.
-class Fn { constructor(params, body, scope) { this.params = params; this.body = body; this.scope = scope; } }
-const isFn = (v) => v instanceof Fn || (typeof v === 'function' && Object.values(BUILTINS).includes(v));
+class Fn {
+  /** @param {string[]} params @param {Node} body @param {Scope} scope */
+  constructor(params, body, scope) { this.params = params; this.body = body; this.scope = scope; }
+}
+const isFn = (/** @type {Value} */ v) => v instanceof Fn || (typeof v === 'function' && Object.values(BUILTINS).includes(v));
 
 function evaluator() {
   let steps = 0, depth = 0;
   const tick = () => { if (++steps > MAX_STEPS) fail('the deck takes too long to evaluate'); };
+  /** @param {Scope} scope @param {string} name @param {number} line @returns {Value} */
   function lookup(scope, name, line) {
-    for (let s = scope; s; s = s.parent) if (Object.prototype.hasOwnProperty.call(s.vars, name)) {
+    for (let s = /** @type {Scope | null} */ (scope); s; s = s.parent) if (Object.prototype.hasOwnProperty.call(s.vars, name)) {
       const v = s.vars[name];
       if (v === TDZ) fail(`“${name}” is used before it is defined`, line);
       return v;
@@ -267,27 +304,30 @@ function evaluator() {
     if (Object.prototype.hasOwnProperty.call(BUILTINS, name)) return BUILTINS[name];
     fail(`“${name}” is not defined`, line);
   }
+  /** @param {Value} f @param {Value[]} args @param {number} line @returns {Value} */
   function call(f, args, line) {
-    if (typeof f === 'function' && isFn(f)) return f(...args.map((a) => text(a, line)));
+    if (typeof f === 'function' && isFn(f)) return f(...args.map((/** @type {Value} */ a) => text(a, line)));
     if (!(f instanceof Fn)) fail('that is not a function', line);
     if (++depth > MAX_DEPTH) fail('functions call each other too deeply', line);
     const vars = Object.create(null);
-    f.params.forEach((p, i) => { vars[p] = args[i]; });
+    f.params.forEach((/** @type {string} */ p, /** @type {number} */ i) => { vars[p] = args[i]; });
     try { return ev(f.body, { vars, parent: f.scope }); } finally { depth--; }
   }
+  /** @param {Value} v @param {number | undefined} line @returns {string} */
   const text = (v, line) => {
     if (v === null || v === undefined || typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') return String(v);
     fail('only text and numbers can go into a string', line);
   };
+  /** @param {Node} n @param {Scope} scope @returns {Value} */
   function ev(n, scope) {
     tick();
     switch (n.k) {
       case 'lit': return n.v;
       case 'name': return lookup(scope, n.v, n.line);
-      case 'tpl': return n.parts.reduce((s, p, i) => s + p + (i < n.exprs.length ? text(ev(n.exprs[i], scope), n.line) : ''), '');
+      case 'tpl': return n.parts.reduce((s, p, i) => bounded(s + p + (i < n.exprs.length ? text(ev(n.exprs[i], scope), n.line) : '')), '');
       case 'fn': return new Fn(n.params, n.body, scope);
       case 'arr': {
-        const out = [];
+        const /** @type {Value[]} */ out = [];
         for (const it of n.items) {
           if (it.k === 'spread') { const v = ev(it.e, scope); if (!Array.isArray(v)) fail('only an array can be spread into an array'); out.push(...v); }
           else out.push(ev(it, scope));
@@ -296,7 +336,7 @@ function evaluator() {
         return out;
       }
       case 'obj': {
-        const out = {};
+        const /** @type {Record<string, Value>} */ out = {};
         for (const p of n.props) {
           if (p.spread) {
             const v = ev(p.spread, scope);
@@ -322,9 +362,9 @@ function evaluator() {
       case 'call': {
         const f = ev(n.f, scope);
         if (f == null && n.opt) return undefined;
-        const args = [];
+        const /** @type {Value[]} */ args = [];
         for (const a of n.args) { if (a.k === 'spread') { const v = ev(a.e, scope); if (!Array.isArray(v)) fail('only an array can be spread into a call', n.line); args.push(...v); } else args.push(ev(a, scope)); }
-        if (f && f.method) return arrayMethod(f.method, f.of, args, n.line);
+        if (f && f.method) { const out = arrayMethod(f.method, f.of, args, n.line); return Array.isArray(out) || typeof out === 'string' ? bounded(out) : out; }
         return call(f, args, n.line);
       }
       case 'cond': return ev(n.c, scope) ? ev(n.a, scope) : ev(n.b, scope);
@@ -335,7 +375,7 @@ function evaluator() {
         if (n.op === '??') { const l = ev(n.l, scope); return l ?? ev(n.r, scope); }
         const l = ev(n.l, scope), r = ev(n.r, scope);
         switch (n.op) {
-          case '+': if (typeof l === 'string' || typeof r === 'string') return text(l, n.line) + text(r, n.line); return num(l) + num(r);
+          case '+': if (typeof l === 'string' || typeof r === 'string') return bounded(text(l, n.line) + text(r, n.line)); return num(l) + num(r);
           case '-': return num(l) - num(r);
           case '*': return num(l) * num(r);
           case '/': return num(l) / num(r);
@@ -351,14 +391,18 @@ function evaluator() {
     }
     fail('unsupported expression');
   }
-  const num = (v) => { if (typeof v !== 'number' && typeof v !== 'boolean' && v != null) fail('arithmetic needs numbers'); return Number(v); };
-  const prim = (v) => { if (v !== null && typeof v === 'object') fail('only numbers and text can be compared'); return v; };
+  /** @template {string | Value[]} T @param {T} v @returns {T} */
+  const bounded = (v) => { if (v.length > MAX_LEN) fail(typeof v === 'string' ? 'a text is too long' : 'an array is too long'); return v; };
+  const num = (/** @type {Value} */ v) => { if (typeof v !== 'number' && typeof v !== 'boolean' && v != null) fail('arithmetic needs numbers'); return Number(v); };
+  const prim = (/** @type {Value} */ v) => { if (v !== null && typeof v === 'object') fail('only numbers and text can be compared'); return v; };
+  /** @param {Record<string, Value>} o @param {string} key @param {Value} v @param {number | undefined} line */
   function put(o, key, v, line) {
     if (BAD_KEYS.has(key)) fail(`the property name “${key}” is not allowed`, line);
     o[key] = v;
   }
+  /** @param {string} m @param {Value[]} a @param {Value[]} args @param {number} line @returns {Value} */
   function arrayMethod(m, a, args, line) {
-    const cb = (f) => (x, i) => call(f, [x, i], line);
+    const cb = (/** @type {Value} */ f) => (/** @type {Value} */ x, /** @type {number} */ i) => call(f, [x, i], line);
     switch (m) {
       case 'map': return a.map(cb(args[0]));
       case 'filter': return a.filter(cb(args[0]));
@@ -368,7 +412,7 @@ function evaluator() {
       case 'flatMap': return a.flatMap(cb(args[0]));
       case 'concat': return a.concat(...args);
       case 'slice': return a.slice(args[0], args[1]);
-      case 'join': return a.map((x) => text(x, line)).join(args[0] === undefined ? ',' : text(args[0], line));
+      case 'join': return a.map((/** @type {Value} */ x) => text(x, line)).join(args[0] === undefined ? ',' : text(args[0], line));
       case 'includes': return a.includes(args[0]);
     }
   }
@@ -377,15 +421,19 @@ function evaluator() {
 const TDZ = Symbol('tdz');
 
 // The result must be plain data: no functions anywhere inside.
-function plain(v, path = 'deck') {
+// (counted: a few consts that each hold the one before twice are small to build and endless to copy)
+/** @param {Value} v @param {string} [path] @param {{ left: number }} [budget] @returns {Value} */
+function plain(v, path = 'deck', budget = { left: MAX_LEN }) {
+  if (--budget.left < 0) fail('the deck holds too much');
   if (isFn(v) || (v && v.method)) fail(`${path} is a function, not data`);
-  if (Array.isArray(v)) return v.map((x, i) => plain(x, `${path}[${i}]`));
-  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x, `${path}.${k}`)]));
+  if (Array.isArray(v)) return v.map((x, i) => plain(x, `${path}[${i}]`, budget));
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, plain(x, `${path}.${k}`, budget)]));
   if (typeof v === 'number' && !Number.isFinite(v)) fail(`${path} is not a finite number`);
   return v;
 }
 
 /** Parses a deck .js (or a deck as JSON) and returns the deck object; throws an Error saying what was wrong. */
+/** @param {unknown} src */
 export function parseDeckSource(src) {
   if (typeof src !== 'string' || !src.trim()) throw new DeckError('The file is empty.');
   if (src.length > 2e6) throw new DeckError('The file is too large for a deck.');
@@ -408,7 +456,7 @@ export function parseDeckSource(src) {
       if (st.kind === 'default') dflt = v;
       else { vars[st.name] = v; if (st.exported) exported.push(v); }
     }
-    const looks = (v) => v && typeof v === 'object' && Array.isArray(v.slides);
+    const looks = (/** @type {Value} */ v) => v && typeof v === 'object' && Array.isArray(v.slides);
     const named = Object.values(vars).filter(looks);
     deck = looks(dflt) ? dflt : exported.find(looks) || named[named.length - 1];
     if (!deck) fail('No deck found: the file should export an object with a slides array, e.g. export const MY_DECK = { title, slides: [ … ] }.');
@@ -418,11 +466,12 @@ export function parseDeckSource(src) {
 }
 
 /** The minimum a deck needs to be presented. Returns the deck. */
+/** @param {Value} d */
 export function checkDeck(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) fail('A deck must be an object.');
   if (typeof d.title !== 'string' || !d.title.trim()) fail('The deck needs a title.');
   if (!Array.isArray(d.slides) || !d.slides.length) fail('The deck needs at least one slide in slides.');
-  d.slides.forEach((s, i) => {
+  d.slides.forEach((/** @type {Value} */ s, /** @type {number} */ i) => {
     if (!s || typeof s !== 'object' || Array.isArray(s)) fail(`Slide ${i + 1} is not an object.`);
     if (typeof s.title !== 'string' || !s.title.trim()) fail(`Slide ${i + 1} needs a title.`);
     if (s.eq != null && !cleanEq(s.eq)) fail(`Slide ${i + 1}: the equation (eq) may hold only MathML (mi, mo, mn, mtext, mrow, mfrac, msub, msup …), with no HTML, scripts, event attributes or links.`);

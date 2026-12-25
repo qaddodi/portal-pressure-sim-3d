@@ -3,7 +3,6 @@ import type { LearnerFields } from '../learner.ts';
 
 export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
   a1: {
-    title: 'Controlled variceal bleed in Child–Pugh B cirrhosis',
     line: 'Child–Pugh B 8 without active bleeding at endoscopy does not meet the criteria for a preemptive TIPS. She starts carvedilol, which lowers the PPG to {ppg}, '
       + 'with banding every {fact:bleed.range-2-to-4-weeks} until eradication.',
     notes: 'A preemptive TIPS is placed within {fact:tips.window.max}, and ideally within 24, after the bleeding has been controlled. It lowers rebleeding and death '
@@ -61,7 +60,6 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'of the vein decreases and the portal flow increases. Source: Mogielnicki 2026; Peracaula 2024.',
   },
   a4: {
-    title: 'Acute portal vein thrombosis without liver disease',
     line: 'Therapeutic-dose anticoagulation is started at diagnosis, because recanalization is more likely with early treatment. After a transient risk factor it '
       + 'is continued for {fact:interval.ge-6-months}. In this patient homozygous factor V Leiden is permanent, so anticoagulation continues long term. The '
       + 'portal flow is now {pvFlow}, and the PPG is {ppg}.',
@@ -84,7 +82,6 @@ export const CHOOSE_TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'gave complete recanalization in 53%, against 33% without it (Loffredo, Gastroenterology 2017). Source: PMID 28479379.',
   },
   a5: {
-    title: 'Budd–Chiari syndrome with ascites despite medical treatment',
     line: 'With the hepatic veins thrombosed, the shunt runs from the portal vein directly to the IVC. Two months later the portosystemic gradient (PSG) is {ppg}, and '
       + 'the ascites is {asc}.',
     notes: 'In Budd–Chiari syndrome the blood that enters the sinusoids cannot leave through the hepatic veins. The sinusoidal pressure rises, and ascites forms. The '
