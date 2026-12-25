@@ -52,13 +52,13 @@ export const ON_DEVICE = [/^brand\/launch\//];
 
 /** Files the first picture does not need, kept out of the install list whatever names them (a boot script's string or `new URL` names them, but the page asks for them only later, or never on most devices):
  *  the Lobule's baked weld plan and the worker that plans it when there is none (read in by the quiet ladder once the cover is up, boot/warm.ts rung `welds`, or by the first dive into the Lobule), and the fonts' other alphabets
- *  (the browser fetches one only when a character in its range is drawn) the iPhone remote's parts (a talk on a Mac asks for them, or the phone that scanned its code) and STIX Two Math (403 kB, the face of an equation's letters: asked by a talk with an equation under its start cover, talk.ts fontsIn, and read in behind the first picture with every other face, boot/fonts-ahead.ts; 16 Dec review PERF-04). They are filled when the page is quiet, and a page that asks first is served from the network and keeps the copy. */
-export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-lod-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell|ink)-worker-[^/]*\.js$/, /^assets\/skin-aside-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/, /^fonts\/stix-two-math\.woff2$/, /^assets\/(?:remote-[\w-]+|qrcode)-[\w-]{8}\.(?:js|css)$/];
+ *  (the browser fetches one only when a character in its range is drawn) the iPhone remote's parts (a talk on a Mac asks for them, or the phone that scanned its code) and STIX Two Math, the face of an equation's letters (the part it is set with, 47 kB: asked by a talk with an equation under its start cover, talk.ts fontsIn, and read in behind the first picture with every other face, boot/fonts-ahead.ts; 16 Dec review PERF-04). They are filled when the page is quiet, and a page that asks first is served from the network and keeps the copy. */
+export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-lod-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell|ink)-worker-[^/]*\.js$/, /^assets\/skin-aside-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/, /^fonts\/stix-two-math(?:-eq)?\.woff2$/, /^assets\/(?:remote-[\w-]+|qrcode)-[\w-]{8}\.(?:js|css)$/];
 export const isLate = (f) => LATE.some((re) => re.test(f));
 
-/** Files the build ships but the worker never fetches ahead: the organs file (1.4 MB), read only when the baked organs cannot be used (a browser that cannot unzip, a failed bake): every
- *  finished organ and the raw stomach are in organs-baked.bin, so on a page that works it is a second copy of what the install already holds. A page that does ask for it is served from the network and the worker keeps its copy. */
-export const FALLBACK = [...ON_DEVICE, /^assets\/organs-[\w-]{8}\.bin$/];
+/** Files the build ships but the worker never fetches ahead: the organs file (1.4 MB, read only when the baked organs cannot be used; a second copy of organs-baked.bin) and the whole maths face
+ *  (394 kB; the app's equations are set from its 47 kB part, fonts.css). A page that does ask for one is served from the network and the worker keeps its copy. */
+export const FALLBACK = [...ON_DEVICE, /^assets\/organs-[\w-]{8}\.bin$/, /^fonts\/stix-two-math\.woff2$/];
 export const isFallback = (f) => FALLBACK.some((re) => re.test(f));
 
 /** What `list` costs on the wire, in bytes: text is sent gzipped by the host (Pages), the .bin data is already compressed or int16 and goes as it is. `read(file)` gives a file's bytes. */

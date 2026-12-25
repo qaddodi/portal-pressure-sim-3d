@@ -283,16 +283,18 @@ test('the organs\' second level (0.5 MB) is filled when quiet, never held at ins
   assert.ok(!isFallback('assets/organs-lod-Ab12Cd34.bin'));
 });
 
-test('STIX Two Math (403 kB) is filled when quiet, never held at install; the face a first screen draws with stays in it (16 Dec review PERF-04: the boot was 5,449 kB against 5,300 kB with it)', () => {
-  assert.ok(isLate('fonts/stix-two-math.woff2'));
+test('STIX Two Math: the part an equation is set with is filled when quiet and the whole 394 kB face is never fetched ahead, neither held at install; the face a first screen draws with stays in it (16 Dec review PERF-04: the boot was 5,449 kB against 5,300 kB with it)', () => {
+  assert.ok(isLate('fonts/stix-two-math.woff2') && isLate('fonts/stix-two-math-eq.woff2'));
+  assert.ok(isFallback('fonts/stix-two-math.woff2') && !isFallback('fonts/stix-two-math-eq.woff2'));
   for (const f of ['fonts/inter-latin.woff2', 'fonts/fraunces-latin.woff2', 'fonts/inter-symbols.woff2', 'fonts/jetbrains-mono-latin.woff2']) assert.ok(!isLate(f), `${f} is a boot face`);
   const built: Record<string, string> = {
     'index.html': '<link rel="stylesheet" href="./fonts/fonts.css">',
-    'fonts/fonts.css': '@font-face{src:url(inter-latin.woff2)} @font-face{src:url(stix-two-math.woff2)}',
-    'fonts/inter-latin.woff2': '', 'fonts/stix-two-math.woff2': '',
+    'fonts/fonts.css': '@font-face{src:url(inter-latin.woff2)} @font-face{src:url(stix-two-math-eq.woff2)} @font-face{src:url(stix-two-math.woff2)}',
+    'fonts/inter-latin.woff2': '', 'fonts/stix-two-math-eq.woff2': '', 'fonts/stix-two-math.woff2': '',
   };
   const { boot, later } = orderFiles(Object.keys(built).sort(), (f: string) => built[f] ?? '');
-  assert.ok(!boot.includes('fonts/stix-two-math.woff2') && later.includes('fonts/stix-two-math.woff2'), 'a style sheet that names it does not put it in the install list');
+  // (a style sheet that names them puts neither in the install list, and the whole face in neither list)
+  assert.deepEqual([boot, later].map((l) => l.filter((f) => /stix/.test(f))), [[], ['fonts/stix-two-math-eq.woff2']]);
   assert.ok(boot.includes('fonts/inter-latin.woff2'));
 });
 

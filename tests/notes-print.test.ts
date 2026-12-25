@@ -160,7 +160,7 @@ test('a long medical word breaks after its prefix, never inside it (the outside 
 test('an equation prints in the one maths face the notes carry (STIX Two Math), from the app\'s own fonts folder, on every device', async () => {
   const { existsSync, statSync, readFileSync } = await import('node:fs');
   const html = handoutHTML((await loadBuiltin('varices'))!, [], 'https://x.test/app/');
-  assert.match(html, /font-family: 'STIX Two Math'; [^}]*url\(https:\/\/x\.test\/app\/fonts\/stix-two-math\.woff2\)/);
+  for (const f of ['stix-two-math-eq', 'stix-two-math']) assert.match(html, new RegExp(`font-family: 'STIX Two Math'; [^}]*url\\(https://x\\.test/app/fonts/${f}\\.woff2\\)`));
   const file = new URL('../public/fonts/stix-two-math.woff2', import.meta.url);
   assert.ok(existsSync(file) && statSync(file).size > 100_000, 'the font file is bundled');
   assert.match(readFileSync(new URL('../public/fonts/fonts.css', import.meta.url), 'utf8'), /font-family: 'STIX Two Math'[^}]*stix-two-math\.woff2/);
