@@ -253,3 +253,31 @@ test('a score card draws its answers as plain words: no box round an answer, whi
   const gen = readFileSync('src/ui/charts/path/frame.ts', 'utf8');
   assert.match(gen, /if \(o\.look === 'path\.opt'\) continue;/, 'the painter leaves the answer box out');
 });
+
+test('with no readings yet, a path that reads the model draws the waiting box at its full height, never the built-in patient', { timeout: 120_000 }, async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+  try {
+    const { PathCard } = await server.ssrLoadModule('/src/ui/charts/path/PathCard.tsx');
+    const { ChartEnv } = await server.ssrLoadModule('/src/ui/charts/Chart.tsx');
+    const { WAIT_WORDS } = await server.ssrLoadModule('/src/ui/charts/fit.ts');
+    const draw = (of: string, patient: object | null, fp: object | null) =>
+      renderToStaticMarkup(createElement(ChartEnv.Provider, { value: { print: { w: 360 } } }, createElement(PathCard, { of, patient, fp })));
+    const words = (html: string) => [...html.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '')).join(' ');
+    const height = (html: string) => Number(/viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(html)![1]);
+    const fp = { lsm: 18, plt: 128, ssm: 40, hvpg: 16, sbp: 117, dbp: 69, map: 85 };
+    for (const id of ['first-visit', 'holdcarv', 'bleed', 'stopcarv', 'psvdscope']) {
+      const none = draw(id, null, null), read = draw(id, null, fp);
+      assert.equal(words(none), WAIT_WORDS, id);
+      assert.equal(/aria-label="([^"]*)"/.exec(none)?.[1], `${WAIT_WORDS}.`, `${id}: a screen reader hears no patient either`);
+      assert.notEqual(words(read), WAIT_WORDS, id);
+      assert.ok(Math.abs(height(none) - height(read)) <= 1, `${id}: ${height(none)} then ${height(read)}`);
+    }
+    // a path whose numbers are the slide's own reads nothing from the model: it is drawn at once
+    for (const [id, patient] of [['ladder', { s: 1 }], ['holdcarv', { held: true, sbp: 84 }], ['pvtocc', { rl: 0 }]] as const) {
+      assert.ok(!words(draw(id, patient, null)).includes(WAIT_WORDS), id);
+    }
+  } finally { await server.close(); }
+});

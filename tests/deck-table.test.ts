@@ -64,3 +64,13 @@ test('the table fits its heads: wrapped, then slanted when they do not fit, the 
   assert.match(css, /\.pz-table\.dk-pztable:is\(\.dk-slant, \.dk-st\) \{ --dk-name: max\(calc\(20\.5rem - var\(--nc\) \* 1\.75rem\)/);
   assert.match(model, /rowHead: spec\.rowHead \|\| 'Level'/, 'the words 1:1 (presenter.js summaryTable)');
 });
+
+test('a cell with no number is the blank mark: no dash with an arrow or a colour against a missing value', () => {
+  const row = (key: string, f: Record<string, number | null>) => ({ spec: { key }, i: -1, f, title: key, kicker: '' });
+  for (const vs of [undefined, 'first'] as const) {
+    const m = tableModel({ cols: ['co', 'hr'], asc: true, vs } as never, [row('first', { co: 6, hr: 70, asc: 2000, saag: 2, tp: 1 }), row('second', { co: null, hr: 90, asc: 2000, saag: null, tp: 1 })]);
+    const [co, hr, saag, tp] = m.rows[1]!.cells;
+    for (const c of [co!, saag!]) assert.deepEqual([c.kind, c.arrow, c.rate, c.eff, c.text], ['blank', 0, null, null, ''], `${c.k} ${vs}`);
+    assert.deepEqual([hr!.kind, tp!.kind], ['dir', 'dir'], 'a value that is there reads as before');
+  }
+});

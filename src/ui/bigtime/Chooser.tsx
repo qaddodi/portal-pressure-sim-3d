@@ -9,7 +9,7 @@ import { toCss } from '../charts/colour.ts';
 import { colourOf, inkOf } from './frame.ts';
 import { GROUPS, MEASURES, CASE_ONLY, nameAt, sparkPieces, type Measure } from './measures.ts';
 import { baseName, type Data } from './data.ts';
-import { columnMeans, pointsIn, drawsLine, maxOf, type Series } from './record.ts';
+import { columnMeans, pointsIn, drawsLine, maxOf, runsOf, type Series } from './record.ts';
 import { useBig } from './store.ts';
 import { graphedCount, groupShown } from './mark-count.ts';
 import { liveReading } from './view.ts';
@@ -25,7 +25,7 @@ function Spark({ s, m, off, stent }: { s: Series; m: Measure; off: boolean; sten
     const f0 = s.x[0]!, f1 = Math.max(f0 + 1e-6, s.x[s.x.length - 1]!), X = (d: number) => 1 + (d - f0) / (f1 - f0) * (w - 2), Y = (v: number) => h - 3 - v / peak * (h - 8);
     const p = pen(off ? c.pal.alpha(c.pal.tok('text-3'), 0.7) : col, 1.6, { cap: 'round', join: 'round' });
     // (a run with one reading has no history to draw: a one-point path would be a dot)
-    const paths = sparkPieces(m.id, f0, f1, stent).map(([a, b]) => columnMeans(pointsIn(s, a, b, X, Y))).filter(drawsLine);
+    const paths = sparkPieces(m.id, f0, f1, stent).flatMap(([a, b]) => runsOf(s).map((r) => columnMeans(pointsIn(r, a, b, X, Y)))).filter(drawsLine);
     return { w, h, label: `${m.name} over the run`, shapes: paths.map((pts) => ({ k: 'path' as const, pts, pen: p })) };
   };
   return <Chart tag="bigtime-spark" glide={false} label={`${m.name} over the run`} deps={[s, off, m.id, stent]} build={build} className="bt-spark" />;

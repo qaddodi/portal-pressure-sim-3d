@@ -41,6 +41,14 @@ test('an organ says: kicker, title, About, the stats under their names, for six 
   }
 });
 
+test('a removed spleen reads "Removed", never "0.0 cm"', () => {
+  const e = env(fx.presets[0]);
+  const gone = { ...e, f: { ...e.f, metrics: { ...e.f.metrics, spleen: { ...(e.f.metrics as J).spleen, length: 0 } } } } as Env;
+  const size = detailsFor({ type: 'organ', id: 'spleen' })!.stats[0]!;
+  assert.equal(size.read(gone), 'Removed');
+  assert.match(size.read(e), /^\d+\.\d cm$/);
+});
+
 test('a vessel says: its direction word and its eight readings', () => {
   for (const id of fx.edges) {
     const d = detailsFor({ type: 'edge', id })!;

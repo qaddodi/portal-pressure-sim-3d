@@ -172,6 +172,35 @@ test('a pinned moment: the tile says its change from then (live.ts takes the rul
   assert.match(r.live.get('hvpg').cmp!.text, /^\+\d+\.\d vs then$/);
 });
 
+test('a removed spleen is a dash that says "Removed", with no rating and no change, in the rows and on the live tile', async () => {
+  const { frame } = await frameFor('csph');
+  const m = frame.metrics as unknown as { spleen: { length: number } };
+  const gone = { ...frame.metrics, spleen: { ...m.spleen, length: 0 } } as unknown as typeof frame.metrics;
+  const spleen = (now: typeof gone, then: typeof gone | null) => tileRows(now, frame.params, null, then).flatMap((g) => g.rows).find((r) => r.id === 'spleen')!;
+  const row = spleen(gone, frame.metrics);
+  assert.deepEqual([row.value, row.word, row.band, row.fill, row.cmp], ['—', 'Removed', 'none', 0, undefined]);
+  assert.equal(spleen(frame.metrics, gone).cmp, undefined, 'no change from a spleen that was not there');
+  assert.deepEqual(spleen(frame.metrics, frame.metrics).cmp, { text: 'same as then', dir: 'same' });
+  const r = rig();
+  r.live.feed(gone, r.ctx({ params: frame.params, then: frame.metrics as never }));
+  const o = r.live.get('spleen');
+  assert.deepEqual([o.text, o.word, o.sev, o.hiddenVal, o.unmeas, o.cmp], ['—', 'Removed', 'none', true, false, null]);
+});
+
+test('no HVPG change from a pinned moment that showed none: a blocked hepatic vein, or a stent', async () => {
+  const csph = await frameFor('csph');
+  for (const preset of ['budd-chiari', 'cirr-decomp-tips']) {
+    const then = (await frameFor(preset)).frame.metrics;
+    const hv = tileRows(csph.frame.metrics, csph.frame.params, null, then).flatMap((g) => g.rows).find((r) => r.id === 'hvpg')!;
+    assert.equal(hv.value, CSPH_HVPG, preset);
+    assert.equal(hv.cmp, undefined, preset);
+    const r = rig();
+    r.live.feed(csph.frame.metrics, r.ctx({ params: csph.frame.params, then: then as never }));
+    assert.equal(r.live.get('hvpg').cmp, null, preset);
+    assert.ok(r.live.get('pv').cmp, `${preset}: the other tiles still say their change`);
+  }
+});
+
 test('the odometer plans a column for each digit that changes, climbing when the value rose, and none for a number whose shape changes', () => {
   assert.deepEqual(odoPlan('11.1', '12.1', true), [{ t: '1' }, { s: ['1', '2'], n: 1, up: true, end: '2' }, { t: '.1' }]);
   const down = odoPlan('9.9', '9.4', false)!;

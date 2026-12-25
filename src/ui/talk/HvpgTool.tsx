@@ -9,6 +9,8 @@ import { clock, DOM } from '../../clock/frame.ts';
 import { smoothstep } from '../../shared/motion.ts';
 import { latest } from '../../engine/index.ts';
 import { Monitor, type MonSource } from '../tests/ir/Monitor.tsx';
+import { usePaneHost } from '../tests/Cv.tsx';
+import { WAITING_ATTR } from '../charts/fit.ts';
 import { ChartEnv } from '../charts/Chart.tsx';
 import { hvpgFrame, type TraceSt } from '../tests/ir/hvpg.ts';
 import { T, newWave, syncWave } from '../tests/kit/hvpg-clock.js';
@@ -34,6 +36,7 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
   // (a wedge the engine calls not isolated reads low: `low` while the catheter's result stands, before the contrast; then "Not isolated", no HVPG: hvpg-script.js scriptOf)
   const leak = wedgeNotIsolated(fp), low = leak && follow === 'result';
   const lv = useMemo(() => levelsOf(fp, leak), [fp, leak]);
+  const host = usePaneHost();
   const first = useRef(true);
   // (on paper, the lecture notes: the whole tracing, free then wedged then released, filling the plot, whichever step the slide's catheter is at: a textbook prints the record, not
   // its first seconds; rendered to markup, no effect runs, so it starts there: notes-charts.ts)
@@ -42,6 +45,8 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
   const [n, setN] = useState(0);
   const L = useRef({ leak, low, rewedge, lv, t: paper ? STEP_T[HVPG_STEPS[at]!] : 0, to: 0, running: false, easing: false, at: -1, follow: false, off: null as null | (() => void) });
   L.current.follow = !!follow; L.current.leak = leak; L.current.low = low; L.current.rewedge = rewedge;
+  // (readings that land after the card: the monitor's first frame already has them, never zeros)
+  L.current.lv ??= lv;
   // a new state on the slide (a control pressed: the beta-blocker's response, a what-if) eases the levels from where they stand to the new ones, and the tracing redraws as they move
   // (the levels were set and never drawn: the chart's deps did not hold them, so "None" left the trace at the slide's own HVPG; Landmark trials 3, 26 Nov)
   const [lvN, setLvN] = useState(0);
@@ -108,10 +113,11 @@ export function HvpgTool({ fp, cath, catheter, forward, rewedge = false }: { fp:
     setToolStep({ can, step: (dir) => { if (!can(dir)) return false; stepped.current = true; setAt(at + dir); return true; } });
     return claimSlide('step', () => setToolStep(null));   // (a leaving HVPG card never clears the arriving card's stepper: slide-claim.ts)
   }, [at, follow]);
-  if (!lv) return null;
   return (
     <div className="pz-mon pz-hvpg dock-pane-host" data-instrument="hvpg" data-reading={at < 2 ? 'pending' : undefined}>
-      <Monitor src={src} h={190} deps={[n, at, lvN, leak, low, rewedge]} className="chart-box hvpg-box" />
+      {/* (no readings yet: the monitor's box, empty, at its height, never a tracing of zeros) */}
+      {lv ? <Monitor src={src} h={190} deps={[n, at, lvN, leak, low, rewedge]} className="chart-box hvpg-box" />
+        : <div className="chart-box hvpg-box" style={host.box(190)} data-fit={host.slide ? undefined : ''} {...{ [WAITING_ATTR]: '' }} />}
       {!follow && (
         <ol className="mon-steps" aria-label="Readings, one for each Next" data-at={at}>
           {([['FHVP', 'Free pressure'], ['WHVP', 'Wedge pressure'], ['HVPG', 'Wedge minus free']] as const).map(([k, t], i) => (

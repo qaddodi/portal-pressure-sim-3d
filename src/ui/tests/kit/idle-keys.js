@@ -1,5 +1,7 @@
 // @ts-check
 
+import { hvpgNotMeasurable, stentedMetrics } from '../../../engine/hv-flag.ts';
+
 // What lets a loop that runs while nothing changes skip its work, and nothing else: the picture it draws stays the same.
 // (No DOM needed to import: the unit tests load it in Node.)
 
@@ -27,7 +29,8 @@ function cmpRow(/** @type {number} */ i, /** @type {number} */ v, /** @type {num
 export function compareRows(/** @type {CompareSide} */ a, /** @type {CompareSide} */ b,
   /** @type {boolean} */ hvpg, /** @type {boolean} */ model, /** @type {Fmt} */ fmt) {
   cmpShown.length = 0;
-  if (hvpg) cmpRow(0, b.hvpg - a.hvpg, 1, 'mmHg', fmt);
+  // (no change from a pinned moment whose HVPG was not shown, a blocked vein or a stent: compare/model.ts)
+  if (hvpg && !hvpgNotMeasurable(a) && !stentedMetrics(a)) cmpRow(0, b.hvpg - a.hvpg, 1, 'mmHg', fmt);
   if (model) {
     cmpRow(1, b.liverPerfPct - a.liverPerfPct, 0, 'pts', fmt);
     cmpRow(2, (b.shuntFraction - a.shuntFraction) * 100, 0, 'pts', fmt);

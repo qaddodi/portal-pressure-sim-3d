@@ -10,11 +10,12 @@ import type { EngineFrame } from '../../engine/index.ts';
 import { createBeatClock } from './kit/ekg.js';
 import { bandsPlaced } from '../action/bands-on.ts';
 import { createFreewheel } from './kit/freewheel.js';
-import { recordDay, calmedDays } from '../../engine/hales/portal/trail-calm.js';
+import { recordDay } from '../../engine/model/trail-calm.ts';
 import { treatmentKey } from '../../engine/hales/portal/change-events.js';
 import { TRACES, LAG_S } from '../charts/trace-shared.ts';
 import { dayExtras } from '../bigtime/day-keys.ts';
-import { eusNotMeasurable } from '../../engine/hv-flag.ts';
+import { eusNotMeasurable, hvpgNotMeasurable, validityReading } from '../../engine/hv-flag.ts';
+import { calmedReadings } from '../bigtime/record.ts';
 import { chartRecord } from '../record/record.ts';
 import { CHANNELS as REC_CHANNELS, RAW_KEEP_S } from '../record/record.ts';
 
@@ -28,6 +29,8 @@ export const KEEP_S = RAW_KEEP_S;
 export const JUMP_S = 0.5;
 /** the stay moment (stay days) that ends disease day `day`, for an entry History goes back to that has none of its own: the whole day is the past (half a second short of the next) */
 export const keepOfDay = (day: number): number => ((day + 1) * 86400 - 0.5) / 86400;
+/** The samples as the stay record keeps them: a moment whose HVPG cannot be measured is a gap in the hepatic lines (the traces' own samples are whole). */
+const forStay = (s: Packed, metrics: object | undefined): Packed => (hvpgNotMeasurable(metrics) ? { ...s, hvpg: [], whvp: [], RHV: [] } : s);
 /** the width of a minutes-range bin, seconds */
 export const BIN_S = 0.25;
 
@@ -211,7 +214,7 @@ export class SampleFeed {
     if (this.wants.size) this.guard();
     // (the stay record takes every frame, in stay time: its own bedside visits, tiers and slow measures; the day's extras are made once and shared with the Days list)
     const ex = f.clock && f.day != null && f.metrics ? dayExtras(f) : null;
-    chartRecord.adopt(f, s, ex);
+    chartRecord.adopt(f, s && forStay(s, f.metrics), ex);
     if (ex) this.noteDay(f, ex);
   }
 
@@ -310,6 +313,7 @@ export class SampleFeed {
     for (const t of TRACES) if (t.day) v[t.id] = m[t.day]!;
     Object.assign(v, extras);   // (the timeline chart's own lanes: ascites, the shunt, the cardiac output, the varix: bigtime/day-keys.ts)
     v.eusValid = eusNotMeasurable(f.metrics) ? 0 : 1;   // (a day without an EUS-PPG says why: the engine's verdict, audit H3)
+    Object.assign(v, validityReading(f.metrics));   // (and whether the HVPG could be measured: calmedReadings leaves a gap where it could not)
     // (Playing the case: the days run along the course kept as the future, so they are its own points, laid in as the model reaches them, never a second copy that ends the course.)
     if (this.replaying) { this.replayTo(f.day!); chartRecord.consumeFuture(f.day!); this.stepNext = false; return; }
     // (The patient moved past the moment History went back to, or the clock went back: the course after it is not this patient's any more.)
@@ -342,7 +346,7 @@ export class SampleFeed {
     if (c && c.ver === this.daysVer) return c;
     const d = this.days;
     if (!d.length || !(key in d[d.length - 1]!.v)) { this.calmKept.delete(key); return null; }
-    const e = { ...(calmedDays(d, key) as { x: number[]; mid: number[] }), ver: this.daysVer };
+    const e = { ...calmedReadings(d, key), ver: this.daysVer };
     this.calmKept.set(key, e);
     return e;
   }
@@ -403,7 +407,7 @@ export class SampleFeed {
       for (const k of CHANNELS) this.ch[k] = chs[k].concat(this.ch[k].slice(from));
       this.offAll = true; this.setAt = 0;
       this.rebin();
-      chartRecord.prepend(s);
+      chartRecord.prepend(forStay(s, this.lastF?.metrics));
       this.beat.reset(); for (let i = 0; i < this.t.length; i++) this.beat.push(this.t[i]!, this.ch.ph[i]!);
       this.version++;
       return true;

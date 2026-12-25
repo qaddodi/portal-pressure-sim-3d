@@ -171,6 +171,8 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
   // (beside a stent no row shows an HVPG, the reference row included: hv-flag.ts, F-17)
   const afterTips = (r: ResolvedRow, k: string, _n: number) => k === 'hvpg' && hvpgBesideStent(r.f);
   const paperOf = (k: string, f: Fp): { pv?: number } => { const v = paperNumber(k, f); return v == null ? {} : { pv: v }; };
+  // (no number, no mark: an arrow or a colour against a missing value reads as a finding)
+  const unread = (k: string): Cell => ({ k, kind: 'blank', text: '', arrow: 0, rate: null, eff: null, miss: '', sr: NOT_MEASURABLE.toLowerCase() });
   const cell = (k: string, r: ResolvedRow, n: number): Cell => {
     const base: Cell = { k, kind: 'dir', text: '', arrow: 0, rate: null, eff: null, miss: '', sr: '' };
     if (r.spec.blank?.includes(k) || readingNotMeasurable(k, r.f)) return { ...base, kind: 'blank', sr: NOT_MEASURABLE.toLowerCase() };
@@ -182,6 +184,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     }
     if (!r.f || (rel && !isRef(r, n) && !refOfRow(r))) return { ...base, kind: 'pend', sr: 'calculating' };
     if (k === 'spleen' && !(fpv(k, r.f) > 0)) return { ...base, kind: 'removed', text: 'Removed', sr: 'removed' };
+    if (!Number.isFinite(fpv(k, r.f))) return unread(k);
     const text = valueText(k, r.f);
     if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, printedFp(k, r.f)))), sr: text + unitOf(k), v: fpv(k, r.f) ?? undefined, ...paperOf(k, r.f) };
     const ref = refOfRow(r), d: number = rel ? (ref ? dirAgainst(k, r.f, ref) : 0) : dirAbs(k, printedFp(k, r.f)), v = text + unitOf(k);
@@ -209,6 +212,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
       { k: 'tp', kind: 'dir', text: fmt(r.f.tp, 1), arrow: hiP ? 1 : -1, rate: rateP, eff: null, miss: '', sr: `protein ${hiP ? `${TP_HIGH} or more` : `under ${TP_HIGH}`}, ${fmt(r.f.tp, 1)} g/dL` },
     ];
   };
+  const ascRead = (r: ResolvedRow, n: number): Cell[] => asc(r, n).map((c) => (c.kind === 'pend' || c.kind === 'none' || Number.isFinite(r.f?.[c.k]) ? c : unread(c.k)));
   // (a unit names the numbers a row prints: only the reference row prints them, so a table where no row does has no units to give)
   const printsNumbers = rows.some((r, n) => isRef(r, n));
   const unitFor = (k: string) => (printsNumbers ? UNIT_SHORT[PRESS.has(k) ? 'press' : k] ?? '' : '');
@@ -223,7 +227,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     cont: n > 0 && sameHead(headRows[n - 1], headRows[n]),
     focus: !!spec.focusRow && (r.spec.key === spec.focusRow || r.spec.id === spec.focusRow),
     ref: isRef(r, n),
-    cells: [...cols.map((k) => cell(k, r, n)), ...(ascCols ? asc(r, n) : [])],
+    cells: [...cols.map((k) => cell(k, r, n)), ...(ascCols ? ascRead(r, n) : [])],
     notes: notes.map((_, j) => noteBesideTitle([r.spec.note].flat()[j] || '', r.title)),
   }));
   // One legend, built from the table itself: what the arrows compare with, the reference row's units, the ring.
