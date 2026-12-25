@@ -109,6 +109,8 @@ export class BleedLayer {
   /** Reduce Motion: the jet holds still (it still grows out and drains off, easing). */
   still = false;
   constructor(shared: CelShared) { this.shared = shared; this.group.visible = false; }
+  /** The site of the bleed drawn now, or of the last one while it drains. */
+  get site(): 'VAR' | 'GV' { return this.last?.site ?? 'VAR'; }
   /** The body's dissolve (disease/index.ts setFade): the stream is drawn on the anatomy, so it goes with it. */
   setFade(f: number): void { this.body = f; this.obj?.setFade(f); this.ghostAlpha(); this.group.visible = this.wanted && f > 0.001; }
   private ghostAlpha(): void { if (this.ghost) (this.ghost.material as ShaderMaterial).uniforms.alpha!.value = GHOST_K * this.openness * this.body; }

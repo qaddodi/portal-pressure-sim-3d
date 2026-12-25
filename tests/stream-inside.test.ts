@@ -11,6 +11,7 @@ import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { ORGAN_FS } from '../src/scene/organs/organ-shader.ts';
 import { GUT_RENDER } from '../src/scene/compositor.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
+import { poolRegion } from '../src/scene/organs/pool-region.ts';
 import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { shaderText } from './shader-text.ts';
 
@@ -91,4 +92,33 @@ test('the stream\'s last stretch is drawn again in the vessels\' pass, see-throu
   b.set({ active: false, site: 'VAR', rate: 90, total: 600 }, 0.05, true, 0.6, 0);
   assert.equal(ghost.material.uniforms.alpha.value, 0, 'gone when the bleed stops');
   b.dispose();
+});
+
+test('the part of the organs a bleed redraws holds the whole stream and the pool from any camera, and is none without a bleed', () => {
+  for (const site of ['VAR', 'GV'] as const) for (const fill of [0.05, 0.4, 1]) {
+    const o = new OrganLayer(createShared(), { stomach: () => new BoxGeometry(0.5, 1.4, 0.3, 3, 30, 1).translate(x3(850), y3(400), 0) }), b = new BleedLayer(createShared());
+    const u = o.byId.get('stomach')!.toon.uniforms, land = u.poolLand!.value as { z: number; w: number };
+    const cam = new PerspectiveCamera(30, 1.5, 0.1, 100);
+    Object.defineProperty(o, 'poolShown', { value: fill });
+    const from = (yaw: number, at = 5): void => { cam.position.set(Math.sin(yaw) * at, 0.1, Math.cos(yaw) * at); cam.lookAt(x3(800), y3(400), 0); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); };
+    from(0);
+    assert.equal(poolRegion(o, site, cam, 900, 600), null, 'nothing runs');
+    land.z = 1;
+    for (const yaw of [-0.8, 0, 0.5, 1.2]) {
+      from(yaw);
+      for (let i = 0; i < 12; i++) {
+        b.set({ active: true, site, rate: 90, total: 600 }, 0.09, i === 0, fill, 1);
+        assert.equal(b.site, site);
+        o.setStreamRun(b.run, b.openness); o.writeStreamWindow(cam, 900, 600, 1); land.w = i;
+        const r = poolRegion(o, site, cam, 900, 600)!, win = (u.poolWin!.value as { x: number }).x;
+        for (const p of u.poolRun!.value as { x: number; y: number; z: number }[]) {
+          const m = p.z + 3 * win, inX = p.x - m >= r.x && p.x + m <= r.x + r.w, inY = p.y - m >= r.y && p.y + m <= r.y + r.h;
+          assert.ok(inX && inY, `${site} fill ${fill} yaw ${yaw}: ring ${p.x.toFixed(0)},${p.y.toFixed(0)} in ${JSON.stringify(r)}`);
+        }
+        assert.ok(r.w * r.h < 900 * 600 * 0.5, 'a part, not the picture');
+      }
+    }
+    from(0, 0.2); assert.deepEqual(poolRegion(o, site, cam, 900, 600), { x: 0, y: 0, w: 900, h: 600 }, 'a camera inside the stomach: the whole target');
+    b.dispose();
+  }
 });
