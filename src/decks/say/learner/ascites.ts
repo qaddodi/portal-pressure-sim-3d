@@ -177,7 +177,6 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
   },
   volume: {
     title: 'Sodium retention and expansion of the blood volume',
-    line: 'Dilated arteries are sensed as underfilled, so the kidneys retain sodium and water. The blood volume is {bv}, and the extra fluid collects as ascites.',
     notes: 'The effective arterial blood volume is the part of the arterial blood that perfuses the tissues. It falls when the splanchnic arteries dilate, '
       + 'because blood collects in the splanchnic circulation. The fall activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and '
       + 'vasopressin, and the plasma volume expands. The arteries remain underfilled even so, because the added volume stays in the dilated splanchnic vessels and '

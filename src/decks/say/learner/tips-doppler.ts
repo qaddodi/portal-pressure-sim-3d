@@ -53,8 +53,6 @@ export const TIPS_DOPPLER: Readonly<Record<string, LearnerFields>> = {
   },
   left: {
     title: 'Left portal vein flow after TIPS',
-    line: 'With a patent TIPS the intrahepatic branches drain toward the stent, so the [left portal vein](lpv) is hepatofugal. In this patient only the right portal '
-      + 'segment before the stent is hepatopetal.',
     notes: 'The stent is the outflow from the liver with the lowest resistance. Hepatic arterial blood that has entered the sinusoids can leave through the portal '
       + 'branches, and it makes up much of the blood in the left portal vein. This blood flows back to the bifurcation and into the stent. Before TIPS this branch '
       + 'was hepatopetal. Without a TIPS, hepatofugal flow is a sign of advanced disease, but with a patent TIPS it is a normal finding in this vein. '
@@ -104,14 +102,11 @@ export const TIPS_DOPPLER: Readonly<Record<string, LearnerFields>> = {
   },
   warn: {
     title: 'Hepatopetal left portal vein flow',
-    line: 'Hepatopetal flow looks normal, but with a TIPS the [left portal vein](lpv) should flow toward the stent. In this branch, hepatopetal flow suggests '
-      + 'stenosis.',
     notes: 'As the resistance of the stenosed stent rises, the blood in the intrahepatic branches flows into the sinusoids again. The sign is easily missed when the '
       + 'branch is viewed in isolation. Reversal of branch flow is a late and insensitive sign, so it is interpreted with the stent and portal vein velocities and '
       + 'the change from the baseline study. When the stenosis is relieved, the branch flows back toward the stent.',
   },
   backup: {
-    title: 'Rebleeding after TIPS',
     line: 'Upstream of the stenosed stent, main portal vein velocity falls again, to {pvVel}. It was {pvVel@mpv} with the patent stent and {pvVel@before} before the '
       + 'TIPS. The varices refill.',
     notes: 'With the stent stenosed, portal flow is again directed through the liver and the collaterals. The gradient that drives blood into the collaterals has '

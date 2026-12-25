@@ -126,7 +126,7 @@ const took = shard ? { ...shard, plan: planId(listed), planned: listed.length, f
 const needCharts = new Set(graph ? [...affectedBy(graph, chartRoots(shard)).keys()].filter((f) => /^tests\/[^/]+\.test\.ts$/.test(f)).map((f) => f.replace(/^tests\//, '')) : tests.filter((t) => /baked-decks/.test(read(`tests/${t}`))));
 
 const reach = [...depths.values()].filter((d) => d > 1).length;
-if (short) say('pre-push: the short check (typecheck, lint, the test files you changed, a trial build). The server gate runs the rest after the push: read gate/quality on your commit. `--full` runs it here.');
+if (short) say('pre-push: the short check (typecheck, lint, content check, the test files you changed, a trial build). The server gate runs the rest after the push: read gate/quality on your commit. `--full` runs it here.');
 say(`pre-push: ${changed.length} changed file(s) against ${base} (fork ${fork.slice(0, 9)}); ${all ? 'the whole suite' : `${plan.run.length} test file(s) about them (${reach} reach a changed file through other files)`}`);
 if (longLeft.length) say(`pre-push: NOT RUN here, changed but over ${SHORT_FILE_SECONDS} s (the server gate runs it): ${longLeft.join(', ')}`);
 if (!short) say(`pre-push: ${globalRun.length} tree-wide test file(s) run every time (${alsoGlobal.length} not about your change)${treeLeft.length ? `; ${treeLeft.length} slow one(s) not run here (tests/global-slow.json): ${treeLeft.map((f) => f.replace(/^tests\//, '')).join(', ')}` : ''}`);
@@ -142,7 +142,7 @@ if (knownRedList) say(`pre-push: known red, one list (tests/quarantine.json): ${
 if (quarantine.expired.length) say(`pre-push: quarantine EXPIRED, these are ordinary tests again: ${quarantine.expired.map((f) => f.replace(/^tests\//, '')).join(', ')}. Fix them, or write a new \`since\` and a reason.`);
 
 // ---- the typecheck and the lint start at once (one core each); then the bakes the tests lay in
-const checkNames = !shard || shard.index === 1 ? ['typecheck', 'lint'] : [];
+const checkNames = !shard || shard.index === 1 ? ['typecheck', 'lint', 'content-check'] : [];
 const checks = Promise.all(checkNames.map((n) => step(n, [`scripts/${n}.mjs`])));
 // The tests build a CelScene, which lays the baked skins in instead of meshing them live, and tests/baked-patients.test.ts reads the patients bake, which is gitignored and made at build
 // (20 Dec 2026). Each bake skips itself on its signature, so this is 0 s unless what it is made from changed: a fresh container, or the engine pin moving.
