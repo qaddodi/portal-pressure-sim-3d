@@ -132,7 +132,7 @@ test('the deck hands every data card\'s instrument its room, measured from the c
   assert.match(layer, /DataCap\.Provider value=\{fp\.cap \?\? 0\}/, 'each card is given the cap it was let in with');
   assert.match(body, /<PathCard[^\n]*room=\{room\}/, 'the path card gets the room');
   assert.match(body, /<SaagCard[^\n]*room=\{room\}/, 'the SAAG card gets the room');
-  assert.match(body, /<PlaneCard plane=\{cs\.plane as never\} points=\{points\} room=/, 'the plane in a card gets the room');
+  assert.match(body, /<PlaneCard plane=\{cs\.plane[^\n]*points=\{points\} room=/, 'the plane in a card gets the room');
   assert.match(room, /--pz-room/, 'the stylesheets that read --pz-room get it on the card');
   assert.match(room, /toolRoomOf\(/, 'the arithmetic is the copied tool-room.js');
 });
