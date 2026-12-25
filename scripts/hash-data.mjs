@@ -18,6 +18,7 @@ export const DATA_FILES = ['anatomy/organs-baked.bin', 'anatomy/organs-lod.bin',
  *  long cold splash (24 Nov): each was fetched by the app's own code, which only began to run once its 1.5 MB (gzipped) had arrived and been read, so the line sat idle for that long and then carried 4 MB one after the other. A file
  *  the page's `fetch` asks for with the same settings (same origin, no credentials) is the one the preload fetched; a low priority leaves the script files the bandwidth they need first. */
 export const BOOT_PRELOAD = ['anatomy/organs-baked.bin', 'anatomy/skins.bin', 'anatomy/organ-art.json'];
+const PRELOAD_SLOT = '<template id="pps-figure-data"></template>';
 
 /** Moves each data file of `dist` to assets/<stem>-<hash><ext> and rewrites the chunks that name it. Returns old name -> new name.
  * @param {string} dist
@@ -44,7 +45,12 @@ export function hashData(dist, files = DATA_FILES) {
   }
   // (the preload tags: only for a file this build has, named as the chunks name it, relative to the page like the chunks' own `./assets/...` reads)
   const tags = BOOT_PRELOAD.filter((n) => out[n]).map((n) => `<link rel="preload" as="fetch" crossorigin fetchpriority="low" href="./${out[n]}">`).join('\n    ');
-  if (tags && texts.has(page) && /** @type {string} */ (texts.get(page)).includes('</head>')) texts.set(page, /** @type {string} */ (texts.get(page)).replace('</head>', `    ${tags}\n  </head>`));
+  // (into index.html's template, which its own script takes up only on a page that draws the figure: review 24 Dec, the phone remote fetched 1.8 MB it never used)
+  if (tags && texts.has(page)) {
+    const html = /** @type {string} */ (texts.get(page));
+    if (!html.includes(PRELOAD_SLOT)) throw new Error('hash-data: index.html has no <template id="pps-figure-data"> for the data preloads');
+    texts.set(page, html.replace(PRELOAD_SLOT, `<template id="pps-figure-data">\n    ${tags}\n  </template>`));
+  }
   for (const [p, t] of texts) writeFileSync(p, t);
   // (a hidden source map is made for the chunk before its data names were rewritten: move its columns the same way, or a trace would read the wrong place)
   for (const [p, was] of before) {

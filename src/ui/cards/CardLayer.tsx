@@ -1,7 +1,7 @@
 import { Activity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactElement } from 'react';
 import { publishReaderVar } from '../shell/foot-note.ts';
 import { plateOf } from './card-window.ts';
-import { type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
+import { caseOf, type Deck, type ReadingKey, type Slide } from '../../decks/schema.ts';
 import { useUi, atEnd, type Readings } from '../ui-store.ts';
 import { dock } from './dock.ts';
 import { advance, swipeEndArmed } from './advance.ts';
@@ -308,10 +308,11 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const liveStates = useStates((st) => st.results[deck.id]);
   const states = useMemo(() => mergeStates(deck.id, liveStates), [deck.id, liveStates]);
   const toolAt = view?.data && here?.key.startsWith('tool:') && carried && copiedOf(deck.id) ? deck.slides.findIndex((x) => x.id === carried.id) : -1;
-  // (and the words card whose line prints the slide's own readings waits for that slide's state too: no "…" holes in the sentence, wordsStateIndex)
+  // (and the words or case card that prints the slide's own readings waits for that slide's state too: no "…" holes in the sentence, wordsStateIndex)
   // (a ruler prints the slide's readings whether or not its line does)
   const printsOwn = (t: string) => !!view?.slide?.ruler || tokensOf(t).some((q) => q.token.kind === 'value' && !q.token.at);
-  const wordsAt = view?.slide && view.words === 'teach' ? wordsStateIndex(view.slide.line, deck.slides.findIndex((x) => x.id === view.slide!.id), !!copiedOf(deck.id), printsOwn) : -1;
+  const printed = view?.words === 'teach' ? view.slide?.line : view?.words === 'case' && view.slide ? caseOf(view.slide)?.text : undefined;
+  const wordsAt = printed !== undefined ? wordsStateIndex(printed, deck.slides.findIndex((x) => x.id === view!.slide!.id), !!copiedOf(deck.id), printsOwn) : -1;
   const numbers = inputsIn(toolAt, states) && inputsIn(wordsAt, states);
   const numbersKey = `${deck.id}:${toolAt}:${wordsAt}`;
   const [gaveUp, setGaveUp] = useState('');
