@@ -50,6 +50,11 @@ jobs:
           ref: ${{ inputs.engine_ref }}
           token: ${{ secrets.ENGINE_READ_KEY }}
           persist-credentials: false
+          # No check reads the publishers' copies, so they never reach these machines.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/literature/pdf/
       - &node
         uses: actions/setup-node@v4
         with:
