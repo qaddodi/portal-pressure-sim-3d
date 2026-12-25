@@ -13,6 +13,7 @@ type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
 
 const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
+  ['unknown-flag', 'src/ui/x.ts', "const a = flagValue('nosuch'); const b = new URLSearchParams(location.search).has('mystery');", "const a = flagValue('perf'); const b = new URLSearchParams(location.search).has('take'); const m = map.get('mystery');"],
   ['unnamed-system', 'src/ui/x.ts', "clock.on('tween', step, 5);", "clock.on('tween', step, 5, { name: 'x' });"],
   ['page-ask-without-dom', 'src/ui/x/Pane.tsx', "clock.hold('scope'); clock.invalidate('scope', { steady: true }); const v = new Ease(0, 'head');",
     "clock.hold('scope', DOM); clock.invalidate('scope', { ...DOM, steady: true }); clock.frameFor('t', 90, DOM); const v = new Ease(0, 'head', undefined, clock, DOM);\n"

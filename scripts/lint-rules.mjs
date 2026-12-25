@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import { parseAst } from 'rolldown/parseAst';
 import { JUNCTION_PIECES } from '../src/engine/hales/portal/topology.js';
 import { FACTS, factKeyOf } from '../src/clinical/facts.ts';
+import { knownName } from '../src/shared/debug/flags.ts';
 
 const under = (p, ...dirs) => dirs.some((d) => p === d || p.startsWith(`${d}/`));
 // the copied engine and its worker host are not this app's code (and the host has no animation frames)
@@ -328,6 +329,18 @@ export const RULES = {
   'paper-round-twice': {
     applies: (p) => !vendored(p) && under(p, 'src/ui/charts'),
     visit: (n) => n.type === 'CallExpression' && unwrap(n.callee)?.type === 'Identifier' && unwrap(n.callee).name === 'paperWhole',
+  },
+  /** Every name read from the page's address is a row of FLAGS (src/shared/debug/flags.ts): an unlisted one is shut on the released app and reads as a tracking tag at boot (25 Dec review F4, F6). */
+  'unknown-flag': {
+    applies: (p) => !vendored(p) && under(p, 'src'),
+    visit: (n) => {
+      if (n.type !== 'CallExpression') return false;
+      const c = unwrap(n.callee), a = n.arguments[0];
+      if (a?.type !== 'Literal' || typeof a.value !== 'string') return false;
+      const raw = c.type === 'MemberExpression' && !c.computed && ['get', 'has'].includes(c.property.name)
+        && unwrap(c.object).type === 'NewExpression' && unwrap(c.object).callee.name === 'URLSearchParams';
+      return (raw || ['flagValue', 'flagOn', 'flagNumber'].includes(callName(n))) && !knownName(a.value);
+    },
   },
   'raw-time': {
     applies: (p) => !vendored(p) && !under(p, 'src/clock'),

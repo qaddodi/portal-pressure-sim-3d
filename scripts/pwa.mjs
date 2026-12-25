@@ -65,6 +65,13 @@ export const isFallback = (f) => FALLBACK.some((re) => re.test(f));
 export function wireBytes(list, read) {
   return list.reduce((a, f) => { const b = read(f); return a + (/\.(html|js|mjs|css|json|svg|webmanifest)$/.test(f) ? gzipSync(b).length : b.length); }, 0);
 }
+/** The manifest with its `id`, the installed app's identity: this copy's own address, which is what a browser takes today, so a later change of start_url keeps the same app.
+ *  Only a deploy knows the address (its repository and channel); without them the file is left as it is. */
+export function manifestWithId(text, repository, channel) {
+  const name = String(repository ?? '').split('/')[1];
+  if (!name || !['live', 'preview'].includes(channel)) return text;
+  return `${JSON.stringify({ id: `/${name}/${channel === 'preview' ? 'preview/' : ''}`, ...JSON.parse(text) }, null, 2)}\n`;
+}
 const BOOT_META = /(<meta name="pps-boot-bytes" content=")\d*(">)/;
 /** The page with the install list's byte total written into its `pps-boot-bytes` meta (index.html reads it for the wait bar). A page without the meta is an error: the bar would never fill. */
 export function stampBootBytes(html, bytes) {

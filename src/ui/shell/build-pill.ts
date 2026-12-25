@@ -32,8 +32,8 @@ export function reloadUrl(href: string, now: number, state?: string | null): str
   const u = new URL(href);
   if (state) {
     const s = new URL(state, href);
-    for (const k of ['script', 'slide', 'preset', 'home']) u.searchParams.delete(k);
-    for (const k of ['script', 'slide']) { const v = s.searchParams.get(k); if (v != null) u.searchParams.set(k, v); }
+    for (const k of ['script', 'slide', 'slideId', 'at', 'preset', 'home']) u.searchParams.delete(k);
+    for (const k of ['script', 'slide', 'at']) { const v = s.searchParams.get(k); if (v != null) u.searchParams.set(k, v); }
     u.hash = s.hash;
   }
   u.searchParams.set('r', String(now));

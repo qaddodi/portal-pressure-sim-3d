@@ -79,11 +79,18 @@ async function addJpeg(pdf: PdfFile, j: Jpeg, mask: Pixels | null, turn: Turn): 
   return pdf.add(`/Type /XObject /Subtype /Image /Width ${j.w} /Height ${j.h} /ColorSpace ${cs} /BitsPerComponent 8${m ? ` /SMask ${m} 0 R` : ''} /Filter /DCTDecode`, j.bytes);
 }
 
+/** A time as a PDF writes it: D:YYYYMMDDHHmmSS and the zone's offset. */
+export function pdfDate(d: Date): string {
+  const two = (n: number): string => String(n).padStart(2, '0'), off = -d.getTimezoneOffset(), a = Math.abs(off);
+  return `D:${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}${two(d.getHours())}${two(d.getMinutes())}${two(d.getSeconds())}`
+    + `${off < 0 ? '-' : '+'}${two(Math.floor(a / 60))}'${two(a % 60)}'`;
+}
+
 /** Closes the file: the pages tree (reserved as `pagesId` before the first page), the catalog and the information; the finished bytes. */
-export function closePdf(pdf: PdfFile, pagesId: number, pages: readonly number[], title: string): Uint8Array {
+export function closePdf(pdf: PdfFile, pagesId: number, pages: readonly number[], title: string, made: Date = new Date()): Uint8Array {
   if (!pages.length) throw new Error('a PDF needs a page');
   pdf.write(pagesId, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((p) => `${p} 0 R`).join(' ')}] >>`);
-  const root = pdf.add(`<< /Type /Catalog /Pages ${pagesId} 0 R /PageLayout /OneColumn /ViewerPreferences << /DisplayDocTitle true >> >>`);
-  const info = pdf.add(`<< /Title ${pdfText(title)} /Producer ${pdfText('Portal Pressure Simulator 3D')} >>`);
+  const root = pdf.add(`<< /Type /Catalog /Pages ${pagesId} 0 R /PageLayout /OneColumn /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>`);
+  const info = pdf.add(`<< /Title ${pdfText(title)} /Producer ${pdfText('Portal Pressure Simulator 3D')} /CreationDate (${pdfDate(made)}) >>`);
   return pdf.finish(root, info);
 }

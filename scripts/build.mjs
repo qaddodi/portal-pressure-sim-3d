@@ -8,6 +8,7 @@ import { checkRelease, manifestVerdict, policyOf, readManifest } from './release
 import { deployLint } from './deploy-lint.mjs';
 import { contentTree } from './gate-manifest.mjs';
 import { bundleEnv } from './dist-addresses.mjs';
+import { manifestWithId } from './pwa.mjs';
 import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
@@ -99,6 +100,8 @@ const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.
 if (da.status !== 0) process.exit(da.status ?? 1);
 // The MIT notices go with the app (About › Licenses links them; audit 10 Dec: the file stayed in the repo, so the shipped app carried none)
 copyFileSync(`${root}THIRD-PARTY-NOTICES.md`, `${root}dist/third-party-notices.txt`);
+const manifest = `${root}dist/manifest.webmanifest`;
+writeFileSync(manifest, manifestWithId(readFileSync(manifest, 'utf8'), process.env.GITHUB_REPOSITORY, process.env.VITE_CHANNEL));
 // Rules that style what this app never makes are cut from the BUILT file (scripts/css-unused.mjs; src/ui/styles was pruned once, so this finds what has gone dead since). PPS_NO_CSS_PRUNE=1 skips it.
 if (!process.env.PPS_NO_CSS_PRUNE) { const cp = spawnSync(process.execPath, [fileURLToPath(new URL('./css-unused.mjs', import.meta.url)), '--write'], { cwd: root, stdio: 'inherit' }); if (cp.status !== 0) { console.warn('warning: the stylesheet was not pruned; it ships whole'); failed.push('css prune'); if (onMain) { console.error('main does not ship with an unpruned stylesheet'); process.exit(1); } } }
 // The figure's data files get content-hashed names under assets/ (scripts/hash-data.mjs): a deploy that does not touch the figure downloads none of them again, and the worker needs no special case for them. A failure stops the build: the page would fetch a name that does not exist.

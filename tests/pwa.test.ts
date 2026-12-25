@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes } from '../scripts/pwa.mjs';
+import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes, manifestWithId } from '../scripts/pwa.mjs';
 import { STORAGE_PREFIX } from '../src/state/settings.ts';
 import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, PERSIST_KEY_OLD, CHECK_MS, CHECK_GAP_MS, mayCheck, makeAsk, answerBuild, listenForBuildAsk, BUILD_ASK } from '../src/pwa/register.ts';
 import { lowData } from '../src/boot/data-saver.ts';
@@ -492,4 +492,13 @@ test('Print notes\' PDF: the worker answers its lasting address from the PDF cac
   assert.ok((await gone.text()).includes('Print notes again'), 'the page says what to do');
   assert.equal(w.fetched.length, 0, 'the host is never asked for a kept PDF');
   assert.equal(ask('https://x.test/other/notes-pdf/a/b.pdf', 'navigate'), undefined, 'another scope\'s address is not this worker\'s');
+});
+
+test('a deployed manifest names the installed app by its own copy\'s address, so it is the same app if start_url moves', () => {
+  const text = readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8');
+  const id = (channel: string) => JSON.parse(manifestWithId(text, 'qaddodi/portal-pressure-sim-3d', channel)).id;
+  assert.equal(id('live'), '/portal-pressure-sim-3d/');
+  assert.equal(id('preview'), '/portal-pressure-sim-3d/preview/');
+  assert.equal(manifestWithId(text, undefined, 'preview'), text);
+  assert.equal(manifestWithId(text, 'qaddodi/portal-pressure-sim-3d', undefined), text);
 });
