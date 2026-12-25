@@ -22,8 +22,8 @@
    "largestMm2": 4416
   },
   "cause-treated": {
-   "holes": 21,
-   "largestMm2": 3475
+   "holes": 20,
+   "largestMm2": 3344
   },
   "choose-treatment": {
    "holes": 21,
@@ -70,8 +70,8 @@
    "largestMm2": 3032
   },
   "hyperdynamic": {
-   "holes": 15,
-   "largestMm2": 2459
+   "holes": 14,
+   "largestMm2": 2311
   },
   "kidney": {
    "holes": 16,
@@ -98,8 +98,8 @@
    "largestMm2": 3213
   },
   "next-bleed": {
-   "holes": 21,
-   "largestMm2": 3002
+   "holes": 19,
+   "largestMm2": 2980
   },
   "outflow": {
    "holes": 15,
@@ -122,8 +122,8 @@
    "largestMm2": 3038
   },
   "sites": {
-   "holes": 20,
-   "largestMm2": 2300
+   "holes": 19,
+   "largestMm2": 1954
   },
   "stiffness": {
    "holes": 18,
@@ -134,8 +134,8 @@
    "largestMm2": 3816
   },
   "tipping": {
-   "holes": 14,
-   "largestMm2": 4156
+   "holes": 10,
+   "largestMm2": 3083
   },
   "spleen": {
    "holes": 23,
@@ -158,8 +158,8 @@
    "largestMm2": 2292
   },
   "two-inflows": {
-   "holes": 13,
-   "largestMm2": 3365
+   "holes": 12,
+   "largestMm2": 3120
   },
   "two-lesions": {
    "holes": 21,
