@@ -53,7 +53,7 @@ jobs:
       - &node
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
       - name: Run this share of the checks
         id: run
         env:

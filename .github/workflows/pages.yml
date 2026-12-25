@@ -66,7 +66,7 @@ jobs:
           path: preview
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
       - name: Restore node_modules
         id: modules
         uses: actions/cache/restore@v4
@@ -120,7 +120,7 @@ jobs:
           path: preview
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
       # restore and save are separate steps on purpose: a push that lands while a run is going CANCELS it (the deploy job's concurrency), and the plain cache action saves only when the whole job
       # succeeds, so a cold run (about 3 minutes of bakes) that kept being cancelled would never fill the cache. Each save runs the moment its files exist, and the bakes' save runs even on a cancel.
       - name: Restore node_modules
