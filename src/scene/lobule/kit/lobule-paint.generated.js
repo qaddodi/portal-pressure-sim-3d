@@ -1,3 +1,4 @@
+// @ts-check
 // The lobule's tissue as the lobule view paints it into its bitmap (lobule-zoom.js paintWorld): the plates, the zones, the collagen
 // of fibrosis and cirrhosis, the stellate cells and the nutmeg of congestion. Kept apart from the view, with no page and no styles
 // in it: it draws through a flat-canvas API that paint-gl.js records and the GPU paints (1 Nov 2026, nothing off the GPU), from
@@ -6,27 +7,32 @@
 import { clamp, lerp } from '../../../ui/charts/kit/num.js';
 import { cordToneInto, bandOutlineFlat } from './lobule-look.generated.js';
 
+/** @import { PaintCtx, Rgb, TokenReader, BandArg, SeptumOpt, TractOpt, CuffOpt, BandFlat, Fibre, Nucleus, Hexagon, Stellate, PaintInput } from './kit-types.js' */
+
 const TAU = Math.PI * 2;
 const TONE = [0, 0, 0];   // (a cell's tone, written anew for each cell and read at once)
 // A band's centre line along the septum's points o.pts, written into out (the `path` of a band's options: (o, u, out)).
-function septumPath(o, u, out) {
-  const pts = o.pts, f = clamp(u, 0, 1) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), t = f - i;
+function septumPath(/** @type {SeptumOpt} */ o, /** @type {number} */ u, /** @type {number[]} */ out) {
+  const pts = /** @type {number[][]} */ (o.pts), f = clamp(u, 0, 1) * (pts.length - 1), i = Math.min(pts.length - 2, Math.floor(f)), t = f - i;
   out[0] = lerp(pts[i][0], pts[i + 1][0], t); out[1] = lerp(pts[i][1], pts[i + 1][1], t);
 }
+/** @param {Rgb} a */
 export const css = (a, al = 1) => `rgba(${Math.round(a[0] * 255)},${Math.round(a[1] * 255)},${Math.round(a[2] * 255)},${al})`;   // alloc-rare: only a context without setFillRGBA / setStrokeRGBA (a test's stand-in) comes here; the recorder (paint-gl.js PaintRecorder) takes the numbers
 /** The fill (or stroke) colour a (r, g, b in 0 ... 1) at alpha al, handed to the recorder as numbers: the colour css(a, al) names, with no text. */
+/** @param {PaintCtx} c @param {Rgb} a @param {number} al */
 function fillRGB(c, a, al) { if (c.setFillRGBA) c.setFillRGBA(Math.round(a[0] * 255), Math.round(a[1] * 255), Math.round(a[2] * 255), al); else c.fillStyle = css(a, al); }
+/** @param {PaintCtx} c @param {Rgb} a @param {number} al */
 function strokeRGB(c, a, al) { if (c.setStrokeRGBA) c.setStrokeRGBA(Math.round(a[0] * 255), Math.round(a[1] * 255), Math.round(a[2] * 255), al); else c.strokeStyle = css(a, al); }
 
 // The colour tokens the painting reads (a token, optionally with an alpha): on the page the live tokens (lobule-zoom.js tk), in the
 // worker the same tokens' values, sent with each job (TOKENS, tokenReader).
-/** @type {(name: string, alpha?: number | string) => string} */
+/** @type {TokenReader} */
 let tk = () => { throw new Error('lobule-paint: no tokens'); };
-export const useTokens = (f) => { tk = f; };
+export const useTokens = (/** @type {TokenReader} */ f) => { tk = f; };
 /** Every token the painting reads (the worker is sent exactly these). */
 export const TOKENS = ['--lz-plate-line', '--lz-nodule-ink', '--lz-nutmeg', '--lz-zone-1', '--lz-zone-2', '--lz-zone-3', '--lz-zone-line', '--lz-hsc-body', '--lz-hsc-nucleus', '--lz-nodule-shadow', '--lz-shade'];
 /** A reader over sent values ({ name: [value, [r, g, b]] }) that gives the same strings as util.js cssVar and cssAlpha. */
-export const tokenReader = (T) => (n, a) => {
+export const tokenReader = (/** @type {Record<string, [string, number[]]>} */ T) => (/** @type {string} */ n, /** @type {number | string | undefined} */ a) => {
   const t = T[n];
   if (!t) throw new Error(`lobule-paint: token ${n} not sent`);
   return a === undefined ? t[0] : `rgba(${t[1].join(',')},${a})`;
@@ -38,7 +44,7 @@ export const tokenReader = (T) => (n, a) => {
 // A, B: ends; w: mean width; e0, e1: width at each end (1.5 at a tract, ~0.2 for a septum that
 // stops in the parenchyma); seed: a fixed number so the same septum always looks the same;
 // detail: 0 … 1, fewer fibres and no nuclei when small on screen.
-export const fibHash = (i) => { let q = (i * 374761393 + 668265263) >>> 0; q = ((q ^ (q >>> 13)) * 1274126177) >>> 0; return (q >>> 8) / 16777216; };
+export const fibHash = (/** @type {number} */ i) => { let q = (i * 374761393 + 668265263) >>> 0; q = ((q ^ (q >>> 13)) * 1274126177) >>> 0; return (q >>> 8) / 16777216; };
 /** A band's centre line and widths: 27 samples (n = 26), each with its point P, unit normal N and width Wd; L0, the chord's length. */
 /**
  * @param {number[]} A
@@ -68,7 +74,7 @@ export function bandGeom(A, B, { w, seed = 0, e0 = 1.5, e1 = 1.5, amp = 0, path 
  * then n and L0 set. The same numbers bandGeom gives, with no array made. `opt` is bandGeom's ({ w, seed, e0, e1, amp }, each already
  * set), and `pathFn(opt, u, out)`, when given, writes the centre line's point at u into out (out[0], out[1]) as opt.path did.
  */
-export function bandGeomInto(g, A, B, opt, pathFn) {
+export function bandGeomInto(/** @type {BandFlat} */ g, /** @type {number[]} */ A, /** @type {number[]} */ B, /** @type {BandArg} */ opt, /** @type {BandArg['path']} */ pathFn) {
   const { w, seed = 0, e0 = 1.5, e1 = 1.5, amp = 0 } = opt, n = 26, P = g.P, N = g.N, Wd = g.Wd, T = TMP2;
   const ph = fibHash(seed) * TAU, ph2 = fibHash(seed + 9) * TAU;
   const dx = B[0] - A[0], dy = B[1] - A[1], L0 = Math.hypot(dx, dy) || 1;
@@ -89,30 +95,31 @@ export function bandGeomInto(g, A, B, opt, pathFn) {
 }
 const TMP2 = [0, 0];
 /** bandFibre written into `out` (an object the caller keeps); returns out. */
-export function bandFibreInto(out, seed, f, w, n = 26) {
+export function bandFibreInto(/** @type {Fibre} */ out, /** @type {number} */ seed, /** @type {number} */ f, /** @type {number} */ w, n = 26) {
   out.off = (fibHash(seed * 31 + f) - 0.5) * 0.9; out.fp = fibHash(seed * 17 + f) * TAU; out.wav = 0.05 + 0.08 * fibHash(seed * 7 + f);
   const u0 = fibHash(seed * 13 + f) * 0.25, u1 = 1 - fibHash(seed * 19 + f) * 0.25;
   out.iA = Math.floor(u0 * n); out.iB = Math.ceil(u1 * n); out.lw = Math.max(0.45, w * (0.035 + 0.03 * fibHash(seed * 5 + f))); out.deep = f % 3 === 0;
   return out;
 }
 /** bandNucleus of a band made by bandGeomInto, written into `out` (an object the caller keeps); returns out. */
-export function bandNucleusInto(out, g, seed, k, w) {
+export function bandNucleusInto(/** @type {Nucleus} */ out, /** @type {BandFlat} */ g, /** @type {number} */ seed, /** @type {number} */ k, /** @type {number} */ w) {
   const { n, P, N, Wd } = g;
   const i = Math.min(n - 1, Math.max(1, Math.round(fibHash(seed * 41 + k) * n))), h = Wd[i] * (fibHash(seed * 43 + k) - 0.5) * 0.7;
   out.x = P[2 * i] + N[2 * i] * h; out.y = P[2 * i + 1] + N[2 * i + 1] * h; out.rx = Math.max(0.8, w * 0.16); out.ry = Math.max(0.35, w * 0.045); out.ang = Math.atan2(N[2 * i], -N[2 * i + 1]);
   return out;
 }
 /** Fibre f of a band: its offset across the band (in widths), phase, waviness, where along it (samples iA … iB) and how thick (world units). */
-export function bandFibre(seed, f, w, n = 26) {
+export function bandFibre(/** @type {number} */ seed, /** @type {number} */ f, /** @type {number} */ w, n = 26) {
   const off = (fibHash(seed * 31 + f) - 0.5) * 0.9, fp = fibHash(seed * 17 + f) * TAU, wav = 0.05 + 0.08 * fibHash(seed * 7 + f);
   const u0 = fibHash(seed * 13 + f) * 0.25, u1 = 1 - fibHash(seed * 19 + f) * 0.25;
   return { off, fp, wav, iA: Math.floor(u0 * n), iB: Math.ceil(u1 * n), lw: Math.max(0.45, w * (0.035 + 0.03 * fibHash(seed * 5 + f))), deep: f % 3 === 0 };
 }
 /** How many fibres a band has, and how many nuclei (0 when it is too small on screen or too narrow to show them). */
-export const bandFibreCount = (w, detail = 1) => (detail <= 0 || w < 1.2 ? 0 : Math.round((3 + Math.min(7, w / 1.6)) * detail));
+export const bandFibreCount = (/** @type {number} */ w, detail = 1) => (detail <= 0 || w < 1.2 ? 0 : Math.round((3 + Math.min(7, w / 1.6)) * detail));
+/** @param {{ L0: number }} g @param {number} w */
 export const bandNucleiCount = (g, w, detail = 1) => (detail <= 0 || w < 1.2 || detail < 0.6 || w < 3 ? 0 : Math.round((g.L0 / (w * 2.6)) * detail));
 /** Nucleus k of a band: its centre, half axes and angle. */
-export function bandNucleus(g, seed, k, w) {
+export function bandNucleus(/** @type {import('./kit-types.js').BandPoints} */ g, /** @type {number} */ seed, /** @type {number} */ k, /** @type {number} */ w) {
   const { n, P, N, Wd } = g;
   const i = Math.min(n - 1, Math.max(1, Math.round(fibHash(seed * 41 + k) * n))), h = Wd[i] * (fibHash(seed * 43 + k) - 0.5) * 0.7;
   return { x: P[i][0] + N[i][0] * h, y: P[i][1] + N[i][1] * h, rx: Math.max(0.8, w * 0.16), ry: Math.max(0.35, w * 0.045), ang: Math.atan2(N[i][0], -N[i][1]) };
@@ -123,8 +130,8 @@ const FB = { off: 0, fp: 0, wav: 0, iA: 0, iB: 0, lw: 0, deep: false }, NB = { x
 const LITE = [0, 0, 0], DEEP = [0, 0, 0], DEEP_K = [0.78, 0.74, 0.7], PASS_K = [2.1, 1.45, 1], PASS_A = [0.12, 0.24, 0.5];
 const BA = [0, 0], BB = [0, 0];
 /** o: { w, rgb, a, seed, e0, e1, amp, detail, path } as before, but a `path` is (o, u, out): it writes the centre line's point at u into out. */
-export function fibrousBand(c, A, B, o) {
-  const { w, rgb, a = 1, seed = 0, detail = 1 } = o, g = bandGeomInto(GB, A, B, o, o.path || null), n = g.n, P = g.P, N = g.N, Wd = g.Wd;
+export function fibrousBand(/** @type {PaintCtx} */ c, /** @type {number[]} */ A, /** @type {number[]} */ B, /** @type {BandArg} */ o) {
+  const { w, rgb, a = 1, seed = 0, detail = 1 } = /** @type {BandArg & { rgb: Rgb }} */ (o), g = bandGeomInto(GB, A, B, o, o.path || null), n = g.n, P = g.P, N = g.N, Wd = g.Wd;
   // (Round ends, so bands meeting at a tract blend; the widest, faintest pass narrows to the middle one's width at the
   // ends, so it leaves no outer halo round the tract.)
   // Soft edges: the band laid down in three passes, wide and faint to narrow and dense.
@@ -159,16 +166,18 @@ export function fibrousBand(c, A, B, o) {
 }
 
 // Visual scar growth is eased independently of the physiology and stays close to the vessels.
-export const scarGrowth = (fibrosis) => clamp(fibrosis, 0, 1) ** 1.1;
+export const scarGrowth = (/** @type {number} */ fibrosis) => clamp(fibrosis, 0, 1) ** 1.1;
 
 // Portal fibrosis has a compact circular footprint with interwoven collagen inside.
 // Cached with the tissue; fixed seeds keep the texture still as pressure changes.
 // A tract's bundle k: its options (kept) and its centre line in the tract's own frame (rx, ry: the tract's radius), written into out.
+/** @type {TractOpt} */
 const TRACT_O = { w: 0, rgb: null, a: 1, e0: 0.2, e1: 0.25, seed: 0, detail: 1, path: tractPath, a0: 0, span: 0, r0: 0, phase: 0, rx: 0, ry: 0 };
-function tractPath(o, u, out) {
+function tractPath(/** @type {TractOpt} */ o, /** @type {number} */ u, /** @type {number[]} */ out) {
   const a = o.a0 + o.span * u, r = o.r0 + 0.09 * Math.sin(5 * a + o.phase) + 0.12 * Math.sin(Math.PI * u);
   out[0] = Math.cos(a) * o.rx * r; out[1] = Math.sin(a) * o.ry * r;
 }
+/** @param {PaintCtx} c @param {number} x @param {number} y @param {number} radius @param {number} angle @param {Rgb} rgb @param {number} fibrosis @param {number} seed */
 export function fibrousTract(c, x, y, radius, angle, rgb, fibrosis, seed, detail = 1) {
   c.save(); c.translate(x, y); c.rotate(angle);
   const rx = radius, ry = radius;
@@ -190,13 +199,14 @@ export function fibrousTract(c, x, y, radius, angle, rgb, fibrosis, seed, detail
 // Perivenular collagen: overlapping curved bundles rather than a smooth, solid disc.
 // Like the bridging bands, this texture is painted only into the cached tissue bitmap.
 // A collar's bundle: its options (kept) and its centre line round (cx, cy), written into out.
+/** @type {CuffOpt} */
 const CUFF_O = { w: 0, rgb: null, a: 1, e0: 0.45, e1: 0.5, seed: 0, path: cuffPath, cx: 0, cy: 0, a0: 0, span: 0, r0: 0, th: 0 };
-function cuffPath(o, u, out) {
+function cuffPath(/** @type {CuffOpt} */ o, /** @type {number} */ u, /** @type {number[]} */ out) {
   const a = o.a0 + o.span * u, r = o.r0 + o.th * 0.1 * Math.sin(a * 5 + fibHash(o.seed + 5) * TAU);
   out[0] = o.cx + Math.cos(a) * r; out[1] = o.cy + Math.sin(a) * r;
 }
 // The collar's wavy outer edge and its inner circle, as one path on c (drawn evenodd).
-function cuffAnnulus(c, cx, cy, inner, outer) {
+function cuffAnnulus(/** @type {PaintCtx} */ c, /** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ inner, /** @type {number} */ outer) {
   c.beginPath();
   for (let i = 0; i <= 80; i++) {
     const a = TAU * i / 80, r = outer * (1 + 0.035 * Math.sin(3 * a) + 0.025 * Math.sin(7 * a + 0.8));
@@ -204,6 +214,7 @@ function cuffAnnulus(c, cx, cy, inner, outer) {
   }
   c.closePath(); c.moveTo(cx + inner, cy); c.arc(cx, cy, inner, 0, TAU); c.closePath();
 }
+/** @param {PaintCtx} c @param {number} cx @param {number} cy @param {number} inner @param {number} outer @param {Rgb} rgb @param {number} fibrosis */
 export function fibrousCuff(c, cx, cy, inner, outer, rgb, fibrosis) {
   c.save();
   cuffAnnulus(c, cx, cy, inner, outer); fillRGB(c, rgb, 0.4 * fibrosis); c.fill('evenodd'); c.clip('evenodd');
@@ -225,16 +236,18 @@ const PRE_DARK = [0.86, 0.78, 0.6], PRE_LIGHT = [0.78, 0.64, 0.44], SPURS = [1, 
 /** @type {[number, string][]} */
 const ZONE_AT = [[0, ZONE_TOK[2]], [0.18, ZONE_TOK[2]], [0.5, ZONE_TOK[1]], [0.85, ZONE_TOK[0]], [1, ZONE_TOK[0]]];   // (the gradient's stops by the share of R from the central vein)
 const SP = new Float64Array(33), PM = [0, 0];
-/** @type {{ w: number, rgb: number[] | null, a: number, e0: number, e1: number, amp: number, seed: number, pts: number[][] | null, path: ((o: object, u: number, out: number[]) => void) | null }} */
+/** @type {SeptumOpt} */
 const SO = { w: 0, rgb: null, a: 1, e0: 1.5, e1: 1.5, amp: 0, seed: 0, pts: null, path: null };
-function hexPath(c, l, k = 1) {
+function hexPath(/** @type {PaintCtx} */ c, /** @type {Hexagon} */ l, k = 1) {
   c.beginPath();
   for (let i = 0; i < l.corners.length; i++) { const px = l.x + (l.corners[i][0] - l.x) * k, py = l.y + (l.corners[i][1] - l.y) * k; if (i) c.lineTo(px, py); else c.moveTo(px, py); }
   c.closePath();
 }
 // A band's options set in place (every field, so none of the last band's is left): a plain septum has no path, e0 is 1.5.
+/** @param {number} w @param {Rgb} rgb @param {number} a @param {number} e1 @param {number} amp @param {number} seed @param {number[][] | null} pts */
 function septumOpt(w, rgb, a, e1, amp, seed, pts) { const o = SO; o.w = w; o.rgb = rgb; o.a = a; o.e0 = 1.5; o.e1 = e1; o.amp = amp; o.seed = seed; o.pts = pts; o.path = pts ? septumPath : null; return o; }
 // A tapered strand of a stellate cell: from (x0, y0) along the wall, bowing toward the sinusoid, width w0 -> 0 (points in SP: x, y, width).
+/** @param {PaintCtx} c @param {Stellate} k @param {number} rs0 @param {number} x0 @param {number} y0 @param {number} sgn @param {number} len @param {number} w0 @param {number} bow */
 function strand(c, k, rs0, x0, y0, sgn, len, w0, bow) {
   const ux = Math.cos(k.a) * sgn, uy = Math.sin(k.a) * sgn, n = 10;
   for (let i = 0; i <= n; i++) { const u = i / n, b = bow * Math.sin(Math.PI * u * 0.8) * rs0; SP[3 * i] = x0 + ux * len * u - k.nx * b; SP[3 * i + 1] = y0 + uy * len * u - k.ny * b; SP[3 * i + 2] = w0 * (1 - u) ** 1.3; }
@@ -247,7 +260,7 @@ function strand(c, k, rs0, x0, y0, sgn, len, w0, bow) {
 // The lobule in world space (plates, septa, tracts, lymph): drawn into the cached bitmap. P: the view's plain values (lobule-zoom.js
 // worldInput): m, the model's tissue values; G, the lobule's shape; dark, zonesOn; rgb, its colours; sin, the sinusoids' paths and
 // calibers; cvIn, the central vein's. (Drawn again on every step of a fibrosis or cirrhosis drag, so it makes no array, object or closure.)
-export function paintLobule(c, P) {
+export function paintLobule(/** @type {PaintCtx} */ c, /** @type {PaintInput} */ P) {
   const { m, G, dark, zonesOn, rgb } = P, { R, cx, cy, lobules } = G;
   { const l = lobules[0], bq = rgb.bg, gq = rgb.gap; for (let i = 0; i < 3; i++) MIXC[i] = lerp(bq[i], gq[i], 0.55); fillRGB(c, MIXC, 1); c.beginPath(); for (let i = 0; i < l.corners.length; i++) { const px = l.x + (l.corners[i][0] - l.x) * 1.015, py = l.y + (l.corners[i][1] - l.y) * 1.015; if (i) c.lineTo(px, py); else c.moveTo(px, py); } c.closePath(); c.fill(); }
   const gap = rgb.gap, cell = rgb.cell;
@@ -389,7 +402,7 @@ export function paintLobule(c, P) {
 }
 
 /** The lobule in world space into an n × n bitmap's context w, at sc px per world unit, its corner at world (bx, by). */
-export function paintWorldInto(w, n, sc, bx, by, P) {
+export function paintWorldInto(/** @type {PaintCtx} */ w, /** @type {number} */ n, /** @type {number} */ sc, /** @type {number} */ bx, /** @type {number} */ by, /** @type {PaintInput} */ P) {
   w.setTransform(1, 0, 0, 1, 0, 0); w.clearRect(0, 0, n, n);
   w.setTransform(sc, 0, 0, sc, -bx * sc, -by * sc);
   paintLobule(w, P);

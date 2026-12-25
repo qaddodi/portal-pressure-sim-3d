@@ -1,3 +1,5 @@
+// @ts-check
+
 // The bug packet (plan screen-report-recs section 3): what a person pastes into a thread after pressing "What's wrong here?".
 // One object, written two ways: text for a reader (an agent reads it as it is) and one JSON line a program reads back (`parsePacket`).
 // Pure: no DOM, no page. `buildPacket` is handed what the app can say (`sources`), so a unit test, a Node replay and the page all use it.
@@ -17,32 +19,40 @@
 
 import { packSamples, unpackSamples } from './history.js';
 
+/** @typedef {import('./types').Packet} Packet */
+/** @typedef {import('./types').PacketFinding} PacketFinding */
+
+/** @typedef {import('./types').LooseFinding} LooseFinding */
+/** @typedef {import('./types').History} History */
+
 export const PACKET_V = 1;
 export const BEGIN = '-----BEGIN PACKET JSON-----';
 export const END = '-----END PACKET JSON-----';
 export const MAX_JSON = 64 * 1024;   // (bytes of the JSON line: a paste stays something a thread can read)
 
 /** The identity of a finding: its rule and what it is about. Where and when it happened are not part of it (a fix may move or shrink them). */
-export const findingKey = (f) => `${f.rule}|${String(f.what || '').replace(/\s+/g, ' ').trim()}`;
+export const findingKey = (/** @type {{ rule?: unknown, what?: unknown }} */ f) => `${f.rule}|${String(f.what || '').replace(/\s+/g, ' ').trim()}`;
 
-const tidyFinding = (f) => {
+const tidyFinding = (/** @type {LooseFinding} */ f) => {
+  /** @type {PacketFinding} */
   const o = { rule: String(f.rule), what: String(f.what ?? ''), where: String(f.where ?? '') };
-  for (const k of ['why', 'owner', 'at', 'scope']) if (f[k] != null) o[k] = String(f[k]);
+  for (const k of /** @type {const} */ (['why', 'owner', 'at', 'scope'])) if (f[k] != null) o[k] = String(f[k]);
   return o;
 };
-const uniq = (list) => { const seen = new Set(), out = []; for (const f of list || []) { const k = `${findingKey(f)}|${f.where ?? ''}`; if (!seen.has(k)) { seen.add(k); out.push(tidyFinding(f)); } } return out; };
+const uniq = (/** @type {LooseFinding[]} */ list) => { const seen = new Set(), out = /** @type {PacketFinding[]} */ ([]);
+  for (const f of list || []) { const k = `${findingKey(f)}|${f.where ?? ''}`; if (!seen.has(k)) { seen.add(k); out.push(tidyFinding(f)); } } return out; };
 
 // A small stable hash (FNV-1a, 32 bit) for the packet's name and its check sum.
-export function hash32(s) {
+export function hash32(/** @type {string} */ s) {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
   return h.toString(16).padStart(8, '0');
 }
 
 /** Thins a recorder history (watch/history.js: v 1, samples with an unchanged part left out) so its JSON fits `maxBytes`: every n-th sample, the first and last kept, events and traces whole. */
-export function thinHistory(h, maxBytes = 24 * 1024) {
+export function thinHistory(/** @type {Partial<History> | null | undefined} */ h, maxBytes = 24 * 1024) {
   if (!h || !Array.isArray(h.samples)) return h || null;
-  const size = (x) => JSON.stringify(x).length;
+  const size = (/** @type {unknown} */ x) => JSON.stringify(x).length;
   if (size(h) <= maxBytes) return h;
   const whole = unpackSamples(h.samples);
   let n = 2, out = h;
@@ -53,19 +63,21 @@ export function thinHistory(h, maxBytes = 24 * 1024) {
   return out;
 }
 
+/** @param {import('./types').PacketSources} src @param {{ note?: string, now?: () => Date }} [opts] */
 export function buildPacket(src, { note = '', now = () => new Date() } = {}) {
   const missing = [];
-  const findings = uniq([...(src.findings || []), ...(src.watchFindings || [])]);
+  const findings = uniq(/** @type {LooseFinding[]} */ ([...(src.findings || []), ...(src.watchFindings || [])]));
   if (!src.screen) missing.push('screen report: this build has no pps.screen() yet');
   if (!src.history) missing.push('motion history: the recorder was not on (?watch)');
   if (!src.findings) missing.push('self-checks: no rules registry in this build');
+  /** @type {Packet} */
   const p = {
     kind: 'pps-bug-packet', v: PACKET_V, id: '', at: now().toISOString(), note: String(note || '').slice(0, 2000),
     build: src.build || {}, device: src.device || {}, health: src.health || {},
-    link: src.link || '', state: src.state || null,
+    link: src.link || '', state: /** @type {Packet['state']} */ (src.state || null),
     findings,
     screen: src.screen ? { text: src.screenText || '', json: src.screen } : null,
-    history: src.history ? thinHistory(src.history) : null,
+    history: src.history ? thinHistory(/** @type {Partial<History>} */ (src.history)) : null,
     missing,
   };
   p.id = hash32(`${p.link}|${findings.map(findingKey).sort().join(';')}`).slice(0, 8);
@@ -73,7 +85,7 @@ export function buildPacket(src, { note = '', now = () => new Date() } = {}) {
 }
 
 // A packet over MAX_JSON loses its detail first (the screen's JSON, then the history), never its findings, state or link: the replay rebuilds the rest.
-function trimToFit(p) {
+function trimToFit(/** @type {Packet} */ p) {
   const size = () => JSON.stringify(p).length;
   const cut = [];
   if (size() > MAX_JSON && p.history) { p.history = thinHistory(p.history, 8 * 1024); cut.push('motion history thinned'); }
@@ -82,13 +94,15 @@ function trimToFit(p) {
   if (cut.length) p.missing = [...p.missing, ...cut];
   return p;
 }
-function withSum(p) { const q = { ...p }; delete q.sum; q.sum = hash32(JSON.stringify(q)); return q; }
+/** @template {object} P @param {P} p @returns {P & { sum?: string }} */
+function withSum(p) { const q = /** @type {P & { sum?: string }} */ ({ ...p }); delete q.sum; q.sum = hash32(JSON.stringify(q)); return q; }
 /** The packet with its note changed (the person writes it after the packet is built); the check sum is made again. */
-export const withNote = (p, note) => withSum({ ...p, note: String(note || '').slice(0, 2000) });
-const sumOk = (p) => { const { sum, ...rest } = p; return sum === hash32(JSON.stringify(rest)); };
+export const withNote = /** @type {<P extends object>(p: P, note: unknown) => P} */ ((p, note) => withSum({ ...p, note: String(note || '').slice(0, 2000) }));
+const sumOk = (/** @type {{ sum?: string }} */ p) => { const { sum, ...rest } = p; return sum === hash32(JSON.stringify(rest)); };
 
-const when = (iso) => iso.replace('T', ' ').replace(/:\d\d\.\d+Z$/, ' UTC');
+const when = (/** @type {string} */ iso) => iso.replace('T', ' ').replace(/:\d\d\.\d+Z$/, ' UTC');
 
+/** @param {Packet | Record<string, any>} p the screens that call this hold the packet as Record<string, any> (packet/sources.ts) */
 export function packetText(p) {
   const b = p.build || {}, d = p.device || {}, h = p.health || {};
   const L = [];
@@ -100,7 +114,8 @@ export function packetText(p) {
   L.push(`Replay: ${p.link || '(no link)'}`);
   L.push('');
   L.push(p.findings.length ? `FINDINGS (${p.findings.length})` : 'FINDINGS (none: no self-check named this; the first job is the rule that would have)');
-  p.findings.forEach((f, i) => L.push(`${i + 1}. ${f.rule}: ${f.what}${f.where ? `, ${f.where}` : ''}.${f.why ? ` Why: ${f.why}.` : ''}${f.owner ? ` Owner: ${f.owner}.` : ''}${f.at ? ` At ${f.at}.` : ''}`));
+  p.findings.forEach((/** @type {PacketFinding} */ f, /** @type {number} */ i) =>
+    L.push(`${i + 1}. ${f.rule}: ${f.what}${f.where ? `, ${f.where}` : ''}.${f.why ? ` Why: ${f.why}.` : ''}${f.owner ? ` Owner: ${f.owner}.` : ''}${f.at ? ` At ${f.at}.` : ''}`));
   if (p.screen?.text) { L.push(''); L.push('SCREEN'); L.push(p.screen.text); }
   if (p.history) { L.push(''); L.push(`MOTION: last ${p.history.seconds ?? '?'} s, ${p.history.samples?.length ?? 0} samples${p.history.step > 1 ? ` (every ${p.history.step}th)` : ''}, ${p.history.events?.length ?? 0} events, ${p.history.traces?.length ?? 0} camera runs.`); }
   if (p.missing?.length) { L.push(''); L.push(`NOT IN THIS PACKET: ${p.missing.join('; ')}.`); }
@@ -112,12 +127,14 @@ export function packetText(p) {
 }
 
 /** Reads a packet back from what was pasted. Tolerates a chat's code fences and wrapped lines; refuses text that changed on the way (its check sum). */
-export function parsePacket(text) {
+/** @returns {{ ok: true, packet: Packet, why?: undefined } | { ok: false, why: string, packet?: Packet }} */
+export function parsePacket(/** @type {unknown} */ text) {
   const s = String(text ?? '');
   const a = s.indexOf(BEGIN), z = s.indexOf(END);
   let body = a >= 0 && z > a ? s.slice(a + BEGIN.length, z) : s.trim().startsWith('{') ? s : null;
   if (body == null) return { ok: false, why: 'no packet found: the text has no PACKET JSON block' };
   body = body.replace(/```(json)?/g, '').replace(/[\r\n]+/g, '').trim();
+  /** @type {Packet | null} */
   let p;
   try { p = JSON.parse(body); } catch (e) { return { ok: false, why: `the packet's JSON could not be read (${/** @type {Error} */ (e).message}); copy it again from the app` }; }
   if (!p || p.kind !== 'pps-bug-packet') return { ok: false, why: 'this JSON is not a bug packet' };

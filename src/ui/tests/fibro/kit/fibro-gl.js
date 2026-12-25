@@ -1,3 +1,5 @@
+// @ts-check
+
 // The FibroScan's elastogram on the GPU: the same map drawElastogram (fibroscan.js) computes pixel by pixel, from the same
 // noise grids and the same formula, one fragment per map pixel. On the CPU a map took 13 to 29 ms (140 to 300 pixels a
 // side), too long for a frame at 120 a second; here it costs a fraction of a millisecond.
@@ -82,8 +84,11 @@ void main() {
 
 const UNIS = ['uA1', 'uA2', 'uB1', 'uB2', 'uP1', 'uP2', 'uCell', 'uOffA', 'uOffB', 'uOffP', 'uN', 'uNB', 'uC', 'uT0', 'uCos', 'uSin', 'uRes', 'uRad', 'uLo', 'uHi'];
 const LIVER_LO = [20, 10, 8], LIVER_HI = [220, 126, 64];   // (fibroscan.js elastogramPixels: the checks' reference map is the liver's)
-const per = (v, P) => ((v % P) + P) % P;   // (a field's offset reduced by its own period)
-function setMap(gl, U, F, NB, t0, N, c, t) {
+const per = (/** @type {number} */ v, /** @type {number} */ P) => ((v % P) + P) % P;   // (a field's offset reduced by its own period)
+/** @typedef {ReturnType<typeof import('./fibro-model.js').elastogramInputs>['F']} Fields */
+/** @typedef {Record<string, WebGLUniformLocation | null>} Locs */
+function setMap(/** @type {WebGL2RenderingContext} */ gl, /** @type {Locs} */ U, /** @type {Fields} */ F,
+  /** @type {number} */ NB, /** @type {number} */ t0, /** @type {number} */ N, /** @type {number} */ c, /** @type {number} */ t) {
   const th1 = t * 1.3, th2 = t * 1.9 + 1, th3 = t * 2.3 + 2, flowY = t * 22, flowX = t * 9;
   // Each field's offset, reduced by the field's own period (exact in double precision).
   const { a1, a2, b1, b2, p1, p2 } = F;
@@ -97,7 +102,7 @@ function setMap(gl, U, F, NB, t0, N, c, t) {
 }
 
 // The map's two programs, grids and small target: made once a context and shared by every FibroScan panel on it (charts/gl.ts onContext).
-function build(gl, F, latest) {
+function build(/** @type {WebGL2RenderingContext} */ gl, /** @type {Fields} */ F, /** @type {WeakMap<WebGL2RenderingContext, object>} */ latest) {
   const started = startProgram(gl, VS, FS, [['p', 0]]);
   const started2 = startProgram(gl, VS, SHOW_FS, [['p', 0]]);
   const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -105,7 +110,7 @@ function build(gl, F, latest) {
   gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   gl.bindVertexArray(null);
-  const tex = ['a1', 'a2', 'b1', 'b2', 'p1', 'p2'].map((k) => {
+  const tex = /** @type {const} */ (['a1', 'a2', 'b1', 'b2', 'p1', 'p2']).map((k) => {
     const f = F[k], t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
@@ -121,8 +126,8 @@ function build(gl, F, latest) {
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.bindTexture(gl.TEXTURE_2D, null);
-  /** @typedef {Record<string, WebGLUniformLocation | null>} Locs */
-  const g = { vao, tex, mapT, fbo, mw: 0, mh: 0, prog: null, show: null, waiting: new Set(), U: /** @type {Locs} */ ({}), S: /** @type {Locs} */ ({}), failed: false };
+  const g = { vao, tex, mapT, fbo, mw: 0, mh: 0, prog: /** @type {WebGLProgram | null} */ (null), show: /** @type {WebGLProgram | null} */ (null),
+    waiting: /** @type {Set<{ onReady?: () => void }>} */ (new Set()), U: /** @type {Locs} */ ({}), S: /** @type {Locs} */ ({}), failed: false };
   // (Published once the driver says it is compiled: never a wait in a frame.)
   publishWhenDone(gl, [started, started2], () => {
     if (latest.get(gl) !== g || gl.isContextLost()) return;
@@ -144,8 +149,8 @@ function build(gl, F, latest) {
   return g;
 }
 
-const kept = new WeakMap();
-function onContextFor(F) {
+const kept = /** @type {WeakMap<Fields, (gl: WebGL2RenderingContext, gen: number) => ReturnType<typeof build>>} */ (new WeakMap());
+function onContextFor(/** @type {Fields} */ F) {
   let k = kept.get(F);
   if (!k) { const latest = new WeakMap(); kept.set(F, k = onContext((gl) => build(gl, F, latest))); }
   return k;
@@ -158,10 +163,11 @@ function onContextFor(F) {
  * px; its program and grids made once in that context (again whenever gen changes: the context made again), compiled beside the page
  * (nothing drawn until then: .ready()).
  */
-export function elastogramUnder(F) {
-  let args = null, drew = false;
+export function elastogramUnder(/** @type {Fields} */ F) {
+  /** @typedef {{ NB: number, t0: number, N: number, c: number, t: number, rad?: number, lo?: number[], hi?: number[] }} MapArgs */
+  let args = /** @type {MapArgs | null} */ (null), drew = false;
   const builtOn = onContextFor(F);
-  const under = (gl, W, H, gen) => {
+  const under = (/** @type {WebGL2RenderingContext} */ gl, /** @type {number} */ W, /** @type {number} */ H, /** @type {number} */ gen) => {
     drew = false;
     const G = builtOn(gl, gen);
     if (!G.prog && !G.failed) G.waiting.add(under);
@@ -201,7 +207,7 @@ export function elastogramUnder(F) {
   };
   /** @type {(() => void) | undefined} */
   under.onReady = undefined;
-  under.set = (a) => { args = a; };
+  under.set = (/** @type {MapArgs} */ a) => { args = a; };
   /** Whether the last frame drew the map. */
   under.drew = () => drew;
   return under;

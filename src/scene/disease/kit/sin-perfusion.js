@@ -1,3 +1,4 @@
+// @ts-check
 // The sinusoids' strands in the anatomy (STRANDS.SIN_RR / SIN_LL) peel off the sinusoid and gather back into it, and drawn
 // as solid channels they read as a net bulging at each lobe tip. They are drawn faint and fine instead (review G15; no glow
 // behind them: Mohammad, 16 Oct).
@@ -12,7 +13,7 @@ export const SIN_PERFUSION = { fade: 0.4, taper: 0.25 };
  * Outside the stretch it is `rk`; across it, it narrows to `taper` of the sinusoid's width, narrowest where it bows
  * farthest out (the same profile as its bow), so it meets the sinusoid at its own caliber with no step.
  */
-export function sinStrandRadius(rk, width, u, span) {
+export function sinStrandRadius(/** @type {number} */ rk, /** @type {number} */ width, /** @type {number} */ u, /** @type {readonly number[] | null | undefined} */ span) {
   const a = span ? span[0] : 0, b = span ? span[1] : 1, v = (u - a) / (b - a || 1);
   if (!(v > 0 && v < 1)) return rk;
   const rt = Math.min(rk, Math.max(0.4, (SIN_PERFUSION.taper * width) / 2));

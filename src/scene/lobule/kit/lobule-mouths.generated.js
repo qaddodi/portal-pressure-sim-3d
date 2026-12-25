@@ -1,3 +1,4 @@
+// @ts-check
 // Where the vessels that join a disc seen end-on (the lobule's central vein, portal venule, arteriole, bile ductule) open its rim.
 //
 // The Tube draws such a disc's wall as an ink line all round, and none where a vessel joins it, so the vessel flows in (tube-cel-glsl.js celDisc, ringOpen reads the mask
@@ -9,6 +10,8 @@
 // stub of ink beside every mouth. It is now worked out from the radii the vessels are drawn with, each time they change (mouthWords), and its edge is the lumen's own edge.
 //
 // A site is { cx, cy, rim (the disc's healthy radius), list: [{ ang, oid }] }: where the disc is and, for each vessel that joins it, which way it arrives and which row it is.
+/** @import { MouthTube, MouthJoin, MouthSite } from './kit-types.js' */
+
 const N_SAMPLES = 64;   // (veins-mesh.js N_SAMPLES, copied)
 
 export const MOUTH_BINS = 72;
@@ -18,29 +21,29 @@ export const END_ON = new Set(['cv', 'pv', 'ha', 'bd', 'lv']);
 /** The point on a disc's rim (centre c, radius r) toward p. A vessel that leaves a disc seen end-on starts there, never at its centre (16 Nov 2026, Mohammad: "the hepatic
  *  arteriole itself seems to be cropped, same for lymph"): the arteriole's twig ran from the disc's centre, and inside the disc's open mouth its body showed over the disc's fill,
  *  a flat cut across it; the lymphatics ran into the tract lymphatic's centre the same way. */
-export function rimToward(c, p, r) {
+export function rimToward(/** @type {number[]} */ c, /** @type {number[]} */ p, /** @type {number} */ r) {
   const dx = p[0] - c[0], dy = p[1] - c[1], l = Math.hypot(dx, dy) || 1;
   return [c[0] + (dx / l) * r, c[1] + (dy / l) * r];   // alloc-rare: geometry built only on a stage-size change
 }
 const TAU = Math.PI * 2;
 
 /** The disc's sites, from the lobule's geometry. t: the disc's tube; tubes, joins: the lobule's; rim: the disc's healthy radius (world units). null when nothing joins it. */
-export function mouthSite(t, tubes, joins, rim) {
+export function mouthSite(/** @type {MouthTube} */ t, /** @type {MouthTube[]} */ tubes, /** @type {MouthJoin[]} */ joins, /** @type {number} */ rim) {
   const a0 = t.pts[0], a1 = t.pts[t.pts.length - 1], cx = (a0[0] + a1[0]) / 2, cy = (a0[1] + a1[1]) / 2, list = [];
   for (const j of joins) {
     if (!j.members.includes(t.id)) continue;
     for (const oid of j.members) {
       if (oid === t.id) continue;
-      let best = null, bd = Infinity;
+      let best = /** @type {number[] | null} */ (null), bd = Infinity;
       for (const p of tubes[oid].pts) { const d = Math.abs(Math.hypot(p[0] - cx, p[1] - cy) - rim * 1.5); if (d < bd) { bd = d; best = p; } }
-      list.push({ ang: Math.atan2(best[1] - cy, best[0] - cx), oid });
+      list.push({ ang: Math.atan2(/** @type {number[]} */ (best)[1] - cy, /** @type {number[]} */ (best)[0] - cx), oid });
     }
   }
   return list.length ? { cx, cy, rim, list } : null;
 }
 
 /** The sample of a joining vessel that lies at the disc's rim (the one whose distance from the disc's centre is nearest `rD`). */
-export function rimSample(pts, cx, cy, rD) {
+export function rimSample(/** @type {number[][]} */ pts, /** @type {number} */ cx, /** @type {number} */ cy, /** @type {number} */ rD) {
   let k = 0, bd = Infinity;
   for (let i = 0; i < pts.length; i++) { const d = Math.abs(Math.hypot(pts[i][0] - cx, pts[i][1] - cy) - rD); if (d < bd) { bd = d; k = i; } }
   return Math.min(k, N_SAMPLES - 1);
@@ -51,6 +54,7 @@ export function rimSample(pts, cx, cy, rD) {
  * words: [a, b, c], written in place (zeroed first). Each mouth is the arc the vessel's lumen takes across the rim: asin(r / rD) either side of its direction, no margin
  * (the vessel's own outline then ends where the disc's wall begins, and the two are one line). Returns the mean radius `jr` of the joining vessels at the rim.
  */
+/** @param {MouthSite} site @param {number} rD @param {MouthTube[]} tubes @param {(t: MouthTube) => ArrayLike<number>} radiiOf @param {number[]} words */
 export function mouthWords(site, rD, tubes, radiiOf, words) {
   words[0] = words[1] = words[2] = 0;
   let sum = 0;
@@ -73,7 +77,7 @@ export function mouthWords(site, rD, tubes, radiiOf, words) {
  * 1 + FLARE at the wall, 1 a few radii out (FLARE_LEN of them), eased so the walls stay smooth (a quadratic in the smoothstep: no kink where it starts).
  */
 export const FLARE = 0.4, FLARE_LEN = 5;
-export function flareAt(d, r) {
+export function flareAt(/** @type {number} */ d, /** @type {number} */ r) {
   const u = Math.min(1, Math.max(0, d / (FLARE_LEN * Math.max(r, 1e-3))));
   const s = 1 - u * u * (3 - 2 * u);
   return 1 + FLARE * s * s;
@@ -87,15 +91,15 @@ export function flareAt(d, r) {
 export const MERGE_ANGLE = 0.85;
 
 /** The twig's radius along it (u 0..1): it leaves the arteriole at `r0` (a share of the disc's own) and tapers to its thread `base`, then opens to `rEnd` where it merges into the sinusoid. */
-export function twigRadius(base, r0, rEnd, u) {
-  const e = (a, b, x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+export function twigRadius(/** @type {number} */ base, /** @type {number} */ r0, /** @type {number} */ rEnd, /** @type {number} */ u) {
+  const e = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ x) => { const k = Math.min(1, Math.max(0, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
   return base + (Math.max(r0, base) - base) * (1 - e(0, 0.5, u)) + (Math.max(rEnd, base) - base) * e(0.7, 1, u);
 }
 
 /** The sinusoids' width as a share of the healthy width at distance `rho` (of the lobule's radius) from its centre: 1 at the portal end, 1.3 at the central vein, smooth between. One curve of position, so
  *  every leg of a merge, which meets at one place, has the same width there (16 Nov 2026, Mohammad: "on the bifurcation a disconnect"). */
 export const SIN_WIDEN = 0.3;
-export function sinK(rho) {
+export function sinK(/** @type {number} */ rho) {
   const x = Math.min(1, Math.max(0, (rho - 0.07) / 0.88)), e = x * x * (3 - 2 * x);
   return 1 + SIN_WIDEN * (1 - e);
 }

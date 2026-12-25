@@ -1,3 +1,4 @@
+// @ts-check
 // The HVPG and EUS-PPG summary's leaders and row order (pure, no DOM; kept state, so a frame makes no array or object).
 //
 // The stack has two readings in a column. Each reading has a leader to its point on the vein, and the leaders must never cross
@@ -8,10 +9,12 @@
 // Both orders are worked out from the rows' own sizes (never from where the rows stand now), so the answer is the same on the frame
 // the order changes as on the one after, when the rows have been measured again.
 import { segsCross, segHitsBox } from './seg-hits.js';
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));   // (num.js clamp: that file reads the engine)
+/** @import { Stack } from './kit-types.js' */
+const clamp = (/** @type {number} */ v, /** @type {number} */ a, /** @type {number} */ b) => Math.min(b, Math.max(a, v));   // (num.js clamp: that file reads the engine)
 
 
 /** One plan, rewritten by each call: swap, the rows' rects (by reading: x, y, w, h), the leaders' points (by reading, flat x y pairs). */
+/** @type {Stack} */
 export const STACK = {
   swap: false, clean: true,
   rect: [new Float64Array(4), new Float64Array(4)],
@@ -22,11 +25,11 @@ export const STACK = {
 };
 
 const probe = { x0: 0, y0: 0, x1: 0, y1: 0 }, segA = { x0: 0, y0: 0, x1: 0, y1: 0 }, boxB = { x0: 0, y0: 0, x1: 0, y1: 0 };
-const nrm = (v) => (v > 0 ? v : 0);
+const nrm = (/** @type {number} */ v) => (v > 0 ? v : 0);
 
 // The rows' rects for an order: the upper row (reading `top`) first, a gap between them (the gap and the rows' sizes taken from R, the measured
 // layout in whatever order it was measured in; R[j] = [left, top, width, height] from the box).
-function place(S, R, x, y, top) {
+function place(/** @type {Stack} */ S, /** @type {number[][]} */ R, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ top) {
   const bot = 1 - top, cur = R[0][1] <= R[1][1] ? 0 : 1;   // (the reading measured as the upper row)
   const y0 = Math.min(R[0][1], R[1][1]), gap = Math.max(0, Math.max(R[0][1], R[1][1]) - y0 - R[cur][3]);
   const a = S.rect[top], b = S.rect[bot];
@@ -38,6 +41,7 @@ function place(S, R, x, y, top) {
 
 // The leaders for the rects as placed. P: the points by reading ([[x, y], [x, y]]); box: x, y, w, h; mid: the stack stands midway between
 // its points (EUS-PPG's); beside: it stands right of them (each leader runs straight out of its row's left edge).
+/** @param {Stack} S @param {number[][]} P @param {number} bx @param {number} by @param {number} bh @param {boolean} mid @param {boolean} beside */
 function lead(S, P, bx, by, bh, mid, beside) {
   const a = S.rect[S.top], b = S.rect[S.bot];
   const colTop = a[1], colBot = b[1] + b[3];
@@ -61,7 +65,7 @@ function lead(S, P, bx, by, bh, mid, beside) {
 }
 
 // How many faults the plan has: leaders that cross, and a leader through the other reading's row.
-function faults(S) {
+function faults(/** @type {Stack} */ S) {
   let n = 0;
   for (let i = 0; i + 1 < S.n[0]; i++) for (let k = 0; k + 1 < S.n[1]; k++) {
     segA.x0 = S.lead[0][i * 2]; segA.y0 = S.lead[0][i * 2 + 1]; segA.x1 = S.lead[0][i * 2 + 2]; segA.y1 = S.lead[0][i * 2 + 3];
@@ -83,6 +87,7 @@ function faults(S) {
  * the box ([left, top, width, height], as measured); kept: the order now shown (true: reading 1 is the upper row), or undefined; mid: EUS-PPG's.
  * Fills and returns STACK: `swap` (reading 1 is the upper row), the rects, the leaders, the brackets' two middles, `clean` (no fault).
  */
+/** @param {number[][]} P @param {number[][]} R @param {number} x @param {number} y @param {number} bw @param {number} bh @param {boolean | undefined} kept @param {boolean} mid */
 export function planStack(P, R, x, y, bw, bh, kept, mid) {
   const S = STACK, dy = P[0][1] - P[1][1];
   // The order that follows the points: the reading whose point stands lower is the lower row; a near tie keeps the order shown.

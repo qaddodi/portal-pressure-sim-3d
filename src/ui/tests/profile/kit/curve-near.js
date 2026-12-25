@@ -1,3 +1,5 @@
+// @ts-check
+
 // The pressure ladder's monotone curve, and a cheap answer to "does this point fall on the curve's stroke?".
 //
 // The ladder places every value label, the LIVER caption and the HVPG and PPG pills where they keep clear of the curve,
@@ -11,13 +13,13 @@
 // and a tester keeps its lists for as long as the caller keeps it. The names without "Into" and the curveTester function keep their old
 // shape, a fresh result per call, for callers that keep what they get; they are thin wrappers over the same code.)
 
-const DX = [], SL = [], TN = [];   // (a curve's spans: run in x, slope, tangent)
+const DX = /** @type {number[]} */ ([]), SL = /** @type {number[]} */ ([]), TN = /** @type {number[]} */ ([]);   // (a curve's spans: run in x, slope, tangent)
 
 /**
  * Control points of the curve through pts (monotone cubic, Fritsch–Carlson), written into `out`, eight numbers to a span
  * [x0, y0, c1x, c1y, c2x, c2y, x1, y1]; returns the number of spans, or 0 where fewer than three points are joined by straight lines.
  */
-export function monotoneInto(pts, out) {
+export function monotoneInto(/** @type {number[][]} */ pts, /** @type {number[]} */ out) {
   const n = pts.length;
   if (n < 3) return 0;
   for (let i = 0; i < n - 1; i++) { DX[i] = pts[i + 1][0] - pts[i][0] || 1e-6; SL[i] = (pts[i + 1][1] - pts[i][1]) / DX[i]; }
@@ -37,14 +39,15 @@ export function monotoneInto(pts, out) {
   return n - 1;
 }
 
+/** @type {number[]} */
 const SEGS = [];   // (monotoneInto's spans for the functions below, which finish with them before they return)
 
 // Control points of the curve through pts (monotone cubic, Fritsch–Carlson): one [x0, y0, c1x, c1y, c2x, c2y, x1, y1]
 // per span, or null where fewer than three points are joined by straight lines. (monotoneInto's numbers, as fresh lists.)
-export function monotoneSegs(pts) {
+export function monotoneSegs(/** @type {number[][]} */ pts) {
   const spans = monotoneInto(pts, SEGS);
   if (!spans) return null;
-  const out = [];
+  const out = /** @type {number[][]} */ ([]);
   for (let i = 0; i < spans; i++) out.push(SEGS.slice(8 * i, 8 * i + 8));
   return out;
 }
@@ -54,7 +57,7 @@ export function monotoneSegs(pts) {
 const STEP_ERR = 0.05;   // (CSS px)
 const FLAT = { n: 0, err: 0 };   // (flattenInto's count and err)
 /** The curve through pts as a polyline in xs, ys (written in place); the count of points and err are left in FLAT. */
-function flattenInto(pts, xs, ys) {
+function flattenInto(/** @type {number[][]} */ pts, /** @type {number[]} */ xs, /** @type {number[]} */ ys) {
   const spans = monotoneInto(pts, SEGS);
   let n = 0, err = 0;
   if (pts.length) {
@@ -86,12 +89,16 @@ const SLACK = 1;
  * a point. The stroke's ends (round caps) are always asked of the browser. exact null (no canvas to ask): a point on the edge is settled by
  * its distance from the fine polyline. Nothing is built by fill or near once its lists have grown to the curve's size.
  */
+
+/** @typedef {{ x0: number, x1: number, y0: number, y1: number }} Box */
+/** @typedef {((px: number, py: number) => boolean) | null | undefined} Exact */
 export class CurveTester {
   constructor() {
-    this.xs = []; this.ys = []; this.sx0 = []; this.sx1 = []; this.sy0 = []; this.sy1 = []; this.segs = [];
+    this.xs = /** @type {number[]} */ ([]); this.ys = /** @type {number[]} */ ([]); this.sx0 = /** @type {number[]} */ ([]); this.sx1 = /** @type {number[]} */ ([]);
+    this.sy0 = /** @type {number[]} */ ([]); this.sy1 = /** @type {number[]} */ ([]); this.segs = /** @type {number[]} */ ([]);
     this.n = 0; this.err = 0; this.odd = false;
   }
-  fill(pts) {
+  fill(/** @type {number[][]} */ pts) {
     flattenInto(pts, this.xs, this.ys);
     const n = this.n = FLAT.n, err = this.err = FLAT.err, xs = this.xs, ys = this.ys;
     for (let i = 0; i < n - 1; i++) {
@@ -105,7 +112,7 @@ export class CurveTester {
     return this;
   }
   // The distance from (px, py) to the nearest of the spans listed (segs, `count` of them), or of all of them when segs is null.
-  dist(px, py, segs, count) {
+  dist(/** @type {number} */ px, /** @type {number} */ py, /** @type {number[] | null} */ segs, /** @type {number} */ count) {
     const { xs, ys, n } = this;
     if (n === 1) return Math.hypot(px - xs[0], py - ys[0]);
     let best = Infinity;
@@ -118,12 +125,12 @@ export class CurveTester {
     }
     return best;
   }
-  near(r, lineWidth, exact) {
+  near(/** @type {Box} */ r, /** @type {number} */ lineWidth, /** @type {Exact} */ exact) {
     const { n, err, odd, xs, ys, segs } = this;
     if (!exact && odd) return false;
     if (odd) {
       const sx = Math.min(2, (r.x1 - r.x0) / 2 || 2), sy = Math.min(2, (r.y1 - r.y0) / 2 || 2);
-      for (let px = r.x0; px <= r.x1 + 0.1; px += sx) for (let py = r.y0; py <= r.y1 + 0.1; py += sy) if (exact(px, py)) return true;
+      for (let px = r.x0; px <= r.x1 + 0.1; px += sx) for (let py = r.y0; py <= r.y1 + 0.1; py += sy) if (/** @type {NonNullable<Exact>} */ (exact)(px, py)) return true;
       return false;
     }
     if (!n) return false;
@@ -147,7 +154,7 @@ export class CurveTester {
 }
 
 /** A tester for one curve as a function near(r, lineWidth, exact) (a CurveTester made and filled for it). */
-export function curveTester(pts) {
+export function curveTester(/** @type {number[][]} */ pts) {
   const t = new CurveTester().fill(pts);
-  return (r, lineWidth, exact) => t.near(r, lineWidth, exact);
+  return (/** @type {Box} */ r, /** @type {number} */ lineWidth, /** @type {Exact} */ exact) => t.near(r, lineWidth, exact);
 }

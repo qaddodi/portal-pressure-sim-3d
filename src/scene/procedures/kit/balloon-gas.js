@@ -1,3 +1,4 @@
+// @ts-check
 // The tamponade tube: its path, its gastric balloon and the stomach they are fitted to (pure, no DOM).
 //
 // A Sengstaken–Blakemore or Minnesota tube goes down the esophagus and through the cardia into the stomach. Its gastric balloon is
@@ -15,6 +16,7 @@
 // flattens against it, softly and a little more with every unit of traction, and the rest of the balloon is as it was. The give is worked
 // out from the stomach's own outline (wallPress), so it follows a redrawn stomach too, and never goes through the wall.
 import { SEAM_D } from './anatomy.js';
+/** @import { GasFit, TubePath, Pt } from './kit-types.js' */
 import { flattenPath } from './shims.js';
 import { esoAt, BALLOON, setTubeLine } from './balloon-eso.js';
 
@@ -40,11 +42,12 @@ export const GAS = {
 
 // ── The stomach's outline ─────────────────────────────
 /** A path as a polygon: the points of its first subpath, [[x, y], …]. */
-export function outlineOf(d) {
-  const f = flattenPath(d, 0.25)[0].pts, out = [];
+export function outlineOf(/** @type {string} */ d) {
+  const f = flattenPath(d, 0.25)[0].pts, out = /** @type {Pt[]} */ ([]);
   for (let i = 0; i < f.length; i += 2) out.push([f[i], f[i + 1]]);
   return out;
 }
+/** @type {Pt[] | null} */
 let PAINTED = null;
 /**
  * The outline the stage paints: the esophagus and the stomach as one shape (anatomy.js SEAM_D), open at the cardia, the esophagus's edges running
@@ -53,7 +56,7 @@ let PAINTED = null;
 export function paintedOutline() {
   return PAINTED || (PAINTED = outlineOf(SEAM_D));
 }
-const inside = (poly, [x, y]) => {
+const inside = (/** @type {number[][]} */ poly, /** @type {number[]} */ [x, y]) => {
   let c = false;
   for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
     const a = poly[i], b = poly[j];
@@ -62,7 +65,7 @@ const inside = (poly, [x, y]) => {
   return c;
 };
 /** How far inside the polygon a point stands: its distance to the nearest wall, negative outside. */
-export function clearance(p, poly = paintedOutline()) {
+export function clearance(/** @type {number[]} */ p, poly = paintedOutline()) {
   let best = Infinity;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i], b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
@@ -72,7 +75,7 @@ export function clearance(p, poly = paintedOutline()) {
   return inside(poly, p) ? best : -best;
 }
 /** Where a point stands against the wall: { c: its clearance (negative outside), n: the unit vector at the nearest wall point, pointing into the stomach }. */
-function probe(p, poly) {
+function probe(/** @type {number[]} */ p, /** @type {number[][]} */ poly) {
   let best = Infinity, qx = 0, qy = 0;
   for (let i = 0; i < poly.length; i++) {
     const a = poly[i], b = poly[(i + 1) % poly.length], dx = b[0] - a[0], dy = b[1] - a[1], l2 = dx * dx + dy * dy;
@@ -83,11 +86,12 @@ function probe(p, poly) {
   const out = !inside(poly, p), l = best || 1;
   return { c: out ? -best : best, n: best > 1e-9 ? [((out ? -1 : 1) * (p[0] - qx)) / l, ((out ? -1 : 1) * (p[1] - qy)) / l] : [0, 1] };
 }
-const smooth = (t) => t * t * (3 - 2 * t);
+const smooth = (/** @type {number} */ t) => t * t * (3 - 2 * t);
 /** How much the junction counts at a point: 1 within GAS.reach[0] of the cardia, 0 beyond GAS.reach[1], eased between. */
+/** @param {number[]} p @param {number[]} mouth */
 const giveAt = (p, mouth) => 1 - smooth(Math.min(1, Math.max(0, (Math.hypot(p[0] - mouth[0], p[1] - mouth[1]) - GAS.reach[0]) / (GAS.reach[1] - GAS.reach[0]))));
 /** How near the wall the skin may come at a point: the seat at the junction, the margin away from it, eased between. */
-const standoff = (w) => GAS.seat + (GAS.margin - GAS.seat) * (1 - w);
+const standoff = (/** @type {number} */ w) => GAS.seat + (GAS.margin - GAS.seat) * (1 - w);
 /**
  * A balloon's outline (a ring of points) pressed on the wall: each point is eased back along the wall's normal to stand off the wall by at
  * least the standoff for where it is (the seat at the cardia, GAS.margin away from it), and softly: clearance c becomes
@@ -96,7 +100,7 @@ const standoff = (w) => GAS.seat + (GAS.margin - GAS.seat) * (1 - w);
  * → { ring, deepest (the most any point moved), over (how far past what the place allows the most-moved point went: GAS.nudge away from
  * the junction, up to GAS.push at it; a fit wants this at 0 or below) }
  */
-export function wallPress(ring, poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
+export function wallPress(/** @type {number[][]} */ ring, poly = paintedOutline(), mouth = /** @type {Pt} */ ([esoAt(251).c, 251])) {
   const { soft, nudge, push } = GAS;
   let deepest = 0, over = -Infinity;
   const out = ring.map((p) => {
@@ -111,9 +115,9 @@ export function wallPress(ring, poly = paintedOutline(), mouth = [esoAt(251).c, 
 
 // ── The pear ──────────────────────────────────────────
 /** The pear's outline from its upper end p0 down the unit vector dir: length L, widest half width b, a sheath of half width h0 at each end. */
-function pearOutline(p0, dir, L, b, h0, n) {
+function pearOutline(/** @type {number[]} */ p0, /** @type {number[]} */ dir, /** @type {number} */ L, /** @type {number} */ b, /** @type {number} */ h0, /** @type {number} */ n) {
   const [dx, dy] = dir, nx = -dy, ny = dx, { cone, pCone, pCap } = GAS;
-  const half = (u) => {
+  const half = (/** @type {number} */ u) => {
     const near = u < cone, t = near ? (cone - u) / cone : (u - cone) / (1 - cone), p = near ? pCone : pCap;
     return h0 + (b - h0) * Math.max(0, 1 - t ** p) ** (1 / p);
   };
@@ -135,7 +139,7 @@ const eso = () => {
  * line into the axis, tangent to both, evenly stepped (about 2 units apart, so a curve drawn through the points does not kink or loop). The points after the
  * start, as offsets from E (where the esophageal balloon ends); the last one is where the axis begins, the balloon's upper end.
  */
-export function bendArc(deg) {
+export function bendArc(/** @type {number} */ deg) {
   const { t } = eso(), n = [t[1], -t[0]], a = (deg * Math.PI) / 180, dir = [Math.cos(a), Math.sin(a)], th = Math.atan2(n[0] * dir[0] + n[1] * dir[1], t[0] * dir[0] + t[1] * dir[1]);
   const R = GAS.bend, N = Math.max(3, Math.ceil((R * th) / 2)), out = [];
   for (let i = 1; i <= N; i++) { const ph = (th * i) / N, s = R * Math.sin(ph), c = R * (1 - Math.cos(ph)); out.push([s * t[0] + c * n[0], s * t[1] + c * n[1]]); }
@@ -149,7 +153,7 @@ export function bendArc(deg) {
  * The axis is the middle of the run of angles that give the full size (not the sharpest of them), so a small change to the outline moves
  * the balloon a little, never a lot. → { mouth, dir, deg, p0 (the balloon's upper end, drawn up), b, L }
  */
-export function fitGas(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
+export function fitGas(poly = paintedOutline(), mouth = /** @type {Pt} */ ([esoAt(251).c, 251])) {
   const g = fitGasSteps(poly, mouth);
   for (;;) { const r = g.next(); if (r.done) return r.value; }
 }
@@ -157,19 +161,19 @@ export function fitGas(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
  * fitGas a step at a time (each `yield`, a widest() of a millisecond or so): the whole search took 40 ms in node in one go, inside the quiet
  * background's step that makes the tamponade tube's line (iPhone ?perf at 6425ffe6). The same fit; only where the work pauses differs.
  */
-export function* fitGasSteps(poly = paintedOutline(), mouth = [esoAt(251).c, 251]) {
+export function* fitGasSteps(poly = paintedOutline(), mouth = /** @type {Pt} */ ([esoAt(251).c, 251])) {
   const { slack, ratio, bMax, neck } = GAS;
   // (The balloon's upper end is where the tube's bend ends, the cardia being where it is on this outline: the same bend as the tube's, so the tube runs on into the balloon.)
   const { E } = eso(), start = [mouth[0] + E[0] - esoAt(251).c, mouth[1] + E[1] - 251];
-  const at = (deg) => {
-    const t = (deg * Math.PI) / 180, dir = [Math.cos(t), Math.sin(t)], end = /** @type {number[]} */ (bendArc(deg).at(-1));
+  const at = (/** @type {number} */ deg) => {
+    const t = (deg * Math.PI) / 180, dir = /** @type {Pt} */ ([Math.cos(t), Math.sin(t)]), end = /** @type {number[]} */ (bendArc(deg).at(-1));
     return { dir, p0: [start[0] + end[0], start[1] + end[1]] };
   };
   // The widest half width that fits with the axis at deg (bisected; n points round the outline, a coarse look first, a fine one at the end).
-  const widest = (deg, steps, n) => {
+  const widest = (/** @type {number} */ deg, /** @type {number} */ steps, /** @type {number} */ n) => {
     const { dir, p0 } = at(deg);
     // (Each stage of the traction as it is drawn, the skin pressed on the wall: the junction may give it up to GAS.push, the rest of the wall hardly.)
-    const fits = (b) => [0, slack / 2, slack].every((s) => {
+    const fits = (/** @type {number} */ b) => [0, slack / 2, slack].every((s) => {
       const q = [p0[0] + dir[0] * s, p0[1] + dir[1] * s];
       const pressed = wallPress(pearOutline(q, dir, ratio * b, b, neck, n).ring, poly, mouth);
       return pressed.over <= 0 && pressed.ring.every((pt) => clearance(pt, poly) >= standoff(giveAt(pt, mouth)) - 0.15);   // (and it has come to rest off the wall: a stomach too small to give room does not fit)
@@ -202,6 +206,7 @@ export function* fitGasSteps(poly = paintedOutline(), mouth = [esoAt(251).c, 251
   const { dir, p0 } = at(deg);
   return { mouth, poly, dir, deg, p0, b, L: ratio * b };
 }
+/** @type {GasFit | null} */
 let FIT = null;
 const fit = () => FIT || (FIT = fitGas());
 /** tubePath, its fit made a step at a time (fitGasSteps). */
@@ -212,6 +217,7 @@ export function* tubePathSteps() {
 }
 
 // ── The tube ──────────────────────────────────────────
+/** @type {TubePath | null} */
 let PATH = null;
 /**
  * The tube's whole course, from above the figure down the esophagus's middle, round the bend at the cardia and along the axis through
@@ -221,7 +227,7 @@ let PATH = null;
  */
 export function tubePath(f = fit()) {
   if (PATH && PATH.f === f) return PATH;
-  const pts = [];
+  const pts = /** @type {Pt[]} */ ([]);
   const { E } = eso();
   // (Stepped up from where the bend starts, at the bend's own step (about 2) for the last stretch into it and 4 above: a curve drawn through
   // steps that change length sharply kinks where they do.)
@@ -240,11 +246,11 @@ export function tubePath(f = fit()) {
   const total = arc[arc.length - 1];
   PATH = { f, pts, arc, total, final: total - GAS.slack, p0Arc: arc[p0i], mouth: f.mouth };
   // (The esophageal balloon lies on this line where the bend has begun inside it: balloon-eso.js.)
-  setTubeLine((y) => (y <= E[1] ? esoAt(y).c : pathAt(arcAtY(y, PATH), PATH).p[0]));
+  setTubeLine((y) => (y <= E[1] ? esoAt(y).c : pathAt(arcAtY(y, /** @type {TubePath} */ (PATH)), /** @type {TubePath} */ (PATH)).p[0]));
   return PATH;
 }
 /** The point and the unit tangent at length s along the path (clamped to its ends). */
-export function pathAt(s, path = tubePath()) {
+export function pathAt(/** @type {number} */ s, /** @type {{ pts: number[][], arc: number[], total: number }} */ path = tubePath()) {
   const g = Math.min(path.total, Math.max(0, s));
   let i = 1;
   while (i < path.pts.length - 1 && path.arc[i] <= g) i++;   // (at a vertex, the stretch after it)
@@ -252,7 +258,7 @@ export function pathAt(s, path = tubePath()) {
   return { p: [p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u], t: [(q[0] - p[0]) / len, (q[1] - p[1]) / len] };
 }
 /** How far down the path a height y on the esophagus's side of the cardia is. */
-export function arcAtY(y, path = tubePath()) {
+export function arcAtY(/** @type {number} */ y, /** @type {{ pts: number[][], arc: number[] }} */ path = tubePath()) {
   let i = 1;
   while (i < path.pts.length - 1 && path.pts[i][1] < y) i++;
   const p = path.pts[i - 1], q = path.pts[i], u = (y - p[1]) / ((q[1] - p[1]) || 1);
@@ -264,7 +270,7 @@ export function arcAtY(y, path = tubePath()) {
 export const PULL = { from: 152, to: 124, side: 17, head: 6.5, spread: 3 };
 /** { line: the shaft's points, head: the triangle's three points } of the arrow that shows the tube being drawn up. */
 export function pullArrow() {
-  const { from, to, side, head, spread } = PULL, at = (y) => [esoAt(y).c + side, y], line = [];
+  const { from, to, side, head, spread } = PULL, at = (/** @type {number} */ y) => [esoAt(y).c + side, y], line = [];
   for (let y = from; y >= to + head - 0.5; y -= 7) line.push(at(y));
   line.push(at(to + head - 0.5));
   const tip = at(to), base = at(to + head);

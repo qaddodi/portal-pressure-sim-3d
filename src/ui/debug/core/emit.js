@@ -1,9 +1,11 @@
+// @ts-check
+
 // Each runner's own results as a Run report (src/ui/report/run.js): one adapter per tool, so the shapes the tools keep (a Sweep's results, a Phone check's rows, a deck sweep's
 // slide visits) stay theirs and the report every tool ends with is one. Pure: handed data, returns a run.
 import { fromProblem, fromGroup, fromWalkFlag, finding } from './finding.js';
 import { buildRun } from './run.js';
 
-const secs = (ms) => `${Math.round(ms / 1000)} s`;
+const secs = (/** @type {number} */ ms) => `${Math.round(ms / 1000)} s`;
 
 /**
  * The Check button's problems ({ kind, text, where? }) on the screen in hand.

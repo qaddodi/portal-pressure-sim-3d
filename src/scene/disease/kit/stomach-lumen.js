@@ -1,3 +1,4 @@
+// @ts-check
 // The stomach's lumen as rows of the figure's own outline, for blood that collects in it (blood.js bleedShapes, veins-gl.js).
 // One span (left x, right x) at each of STO_N heights from STO_Y0 down in steps of STO_DY, read off the stomach drawn with the
 // esophagus (anatomy.js SEAM_D); a row below the stomach's lowest point is empty. Pure geometry, no DOM.
@@ -53,7 +54,7 @@ const AREA = (() => {
 export const LUMEN_AREA = AREA[0];
 
 /** The height (y, down the page) of a flat surface that has the given share (0..1) of the lumen's area under it. */
-export function lumenSurface(share) {
+export function lumenSurface(/** @type {number} */ share) {
   const want = Math.min(1, Math.max(0, share)) * LUMEN_AREA;
   for (let r = STO_N - 1; r >= 0; r--) {
     if (AREA[r] >= want) {
@@ -66,7 +67,7 @@ export function lumenSurface(share) {
 
 /** The lumen's left and right x at height y (rows interpolated), [x, x] where there is none. */
 const LUMEN_X = [0, 0];   // alloc-rare: made once; the caller takes both numbers out at once
-export function lumenAt(y) {
+export function lumenAt(/** @type {number} */ y) {
   const f = Math.min(STO_N - 1, Math.max(0, (y - STO_Y0) / STO_DY)), i = Math.floor(f), j = Math.min(STO_N - 1, i + 1), u = f - i;
   LUMEN_X[0] = LUMEN[i][0] + (LUMEN[j][0] - LUMEN[i][0]) * u; LUMEN_X[1] = LUMEN[i][1] + (LUMEN[j][1] - LUMEN[i][1]) * u;
   return LUMEN_X;

@@ -1,28 +1,41 @@
+// @ts-check
 // env: S (the state, eased: lum, pinch, col, por, v, filt ...), geo ({ xs, xk, pores: [up, down] }), VW ({ vis: [from, to] µm }), model ({ lyProt }), UM, rng, clamp, lerp, smooth, poreOpenness.
-export function createGeom(env) {
+
+/** @typedef {import('./layout.ts').Pore} Pore */
+/** @typedef {(x: number) => number} Along */
+/** @typedef {{ kind: string; side: number; x: number; t: number; y: number; ph: number }} Mover */
+/** @typedef {{ S: { lum: number; pinch: number; col: number }; geo: { xs: number }; UM: { lum: number; disse: number; endo: number } }} GeomEnv */
+/** @typedef {{ lum: number; por: number; v: number; filt: number }} TrafficState */
+/** @typedef {{ S: TrafficState; geo: { pores: readonly (readonly Pore[])[] }; VW: { vis: readonly number[] }; model: { lyProt: number } }} TrafficData */
+/** @typedef {{ rng: (seed: number) => () => number; clamp: (x: number, a: number, b: number) => number; lerp: (a: number, b: number, t: number) => number }} TrafficMath */
+/** @typedef {{ smooth: (a: number, b: number, x: number) => number; poreOpenness: (th: number, por: number) => number; halfW: Along; wallIn: Along; hepIn: Along }} TrafficShape */
+/** @typedef {TrafficData & TrafficMath & TrafficShape & { poreShut?: Along; along?: Along }} TrafficEnv */
+
+export function createGeom(/** @type {GeomEnv} */ env) {
   const { S, geo, UM } = env;
-  const halfW = (x) => UM.lum * S.lum * (1 - S.pinch * Math.exp(-(((x - geo.xs) / 11) ** 2))) + 0.15 * Math.sin(x * 0.11 + 1.3);
-  const disseW = (x) => UM.disse * (1 + 0.25 * S.col) + 0.2 * Math.sin(x * 0.07);
-  const wallIn = (x) => halfW(x) + UM.endo;            // Disse's lumen side (under the endothelium)
-  const hepIn = (x) => wallIn(x) + disseW(x);          // the hepatocytes' face on Disse
+  const halfW = (/** @type {number} */ x) => UM.lum * S.lum * (1 - S.pinch * Math.exp(-(((x - geo.xs) / 11) ** 2))) + 0.15 * Math.sin(x * 0.11 + 1.3);
+  const disseW = (/** @type {number} */ x) => UM.disse * (1 + 0.25 * S.col) + 0.2 * Math.sin(x * 0.07);
+  const wallIn = (/** @type {number} */ x) => halfW(x) + UM.endo;            // Disse's lumen side (under the endothelium)
+  const hepIn = (/** @type {number} */ x) => wallIn(x) + disseW(x);          // the hepatocytes' face on Disse
   return { halfW, disseW, wallIn, hepIn };
 }
 
-export function createTraffic(env) {
+export function createTraffic(/** @type {TrafficEnv} */ env) {
   const { S, geo, VW, model, rng, clamp, lerp, smooth, poreOpenness, halfW, wallIn, hepIn } = env;
-  const shut = env.poreShut ?? (() => 0), along = env.along ?? ((s) => s);   // (the inlet's venule has no fenestrae, and the stream speeds through its narrowing: inlet.ts)
+  const shut = env.poreShut ?? (() => 0), along = env.along ?? ((/** @type {number} */ s) => s);   // (the inlet's venule has no fenestrae, and the stream speeds through its narrowing: inlet.ts)
   // ── What moves ──
   // The blood: the shader's shimmer, at the flow. Albumin rides in it (amber dots), each at
   // its lane's speed (parabolic: fastest in the middle). Plasma crosses the wall into Disse: its water
   // wherever it can (not drawn), albumin only through open fenestrae; at a closed wall albumin is turned back.
   // In Disse the lymph runs back toward the portal triad, carrying what crossed.
   let flowX = 0, lymX = 0, spawnAcc = 0, bounceAcc = 0;
-  const albs = [], movers = [];   // movers: { kind: 'a' albumin | 'b' albumin turned back, side, x, y (depth in Disse, 0…1), t, ph }
+  // movers: { kind: 'a' albumin | 'b' albumin turned back, side, x, y (depth in Disse, 0…1), t, ph }
+  const albs = /** @type {{ u: number; y: number; ph: number }[]} */ ([]), movers = /** @type {Mover[]} */ ([]);
   const rnd = rng(17);
   { const R = rng(23); for (let i = 0; i < 150; i++) albs.push({ u: R(), y: R() * 1.9 - 0.95, ph: R() * Math.PI * 2 }); }
-  const poreW = (p) => p.w * poreOpenness(p.th, S.por) * (1 - shut(p.x));
-  const WTS = [];   // (each pore's weight, kept; it grows to the most pores once)
-  function pickPore(side, albumin) {
+  const poreW = (/** @type {Pore} */ p) => p.w * poreOpenness(p.th, S.por) * (1 - shut(p.x));
+  const WTS = /** @type {number[]} */ ([]);   // (each pore's weight, kept; it grows to the most pores once)
+  function pickPore(/** @type {number} */ side, /** @type {boolean} */ albumin) {
     const pores = geo.pores[side < 0 ? 0 : 1];
     let tot = 0;
     const wts = WTS;
@@ -36,7 +49,7 @@ export function createTraffic(env) {
     for (let i = 0; i < pores.length; i++) { r -= wts[i]; if (r <= 0 && wts[i] > 0) return pores[i]; }
     return null;
   }
-  function stepMovers(dt) {
+  function stepMovers(/** @type {number} */ dt) {
     const span = VW.vis[1] - VW.vis[0], vB = S.v * 24, vL = -(1.5 + 4.5 * Math.min(S.filt, 4));   // µm/s: blood, and lymph (back toward the portal triad)
     flowX += vB * dt; lymX += vL * dt;
     // Filtration: crossings per second over this stretch of both walls, rising with the lymph; the share of albumin among
@@ -74,8 +87,8 @@ export function createTraffic(env) {
     }
     movers.length = w;
   }
-  const movPool = [];
-  function addMover(kind, side, x, y, ph) {
+  const movPool = /** @type {Mover[]} */ ([]);
+  function addMover(/** @type {string} */ kind, /** @type {number} */ side, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ ph) {
     const q = movPool.pop() || { kind: 'a', side: 1, x: 0, t: 0, y: 0, ph: 0 };
     q.kind = kind; q.side = side; q.x = x; q.t = 0; q.y = y; q.ph = ph;
     movers.push(q);
@@ -85,7 +98,10 @@ export function createTraffic(env) {
   const BT = 1.6;   // how long an albumin turned back at a sealed wall is shown (s)
   let albN = -1, spriteDt = 0;
   let spN = 0;
-  function put(x, y, r, a, k) { if (spN >= 1400 || a <= 0.01) return; const o = spN * 5; pts[o] = x; pts[o + 1] = y; pts[o + 2] = r; pts[o + 3] = a; pts[o + 4] = k; spN++; }
+  function put(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {number} */ a, /** @type {number} */ k) {
+    if (spN >= 1400 || a <= 0.01) return;
+    const o = spN * 5; pts[o] = x; pts[o + 1] = y; pts[o + 2] = r; pts[o + 3] = a; pts[o + 4] = k; spN++;
+  }
   function sprites() {
     spN = 0;
     const [v0, v1] = VW.vis, span = v1 - v0 + 8;
@@ -116,5 +132,5 @@ export function createTraffic(env) {
     return spN;
   }
 
-  return { stepMovers, sprites, pts, get flowX() { return flowX; }, get lymX() { return lymX; }, setDt(v) { spriteDt = v; } };
+  return { stepMovers, sprites, pts, get flowX() { return flowX; }, get lymX() { return lymX; }, setDt(/** @type {number} */ v) { spriteDt = v; } };
 }

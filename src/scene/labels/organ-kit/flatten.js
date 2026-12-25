@@ -1,11 +1,14 @@
+// @ts-check
 // A path of M, L, C and Z (what the organs' outlines are made of) flattened to polylines: flattenPath(d, tol) as organ-names.js asks it (shape-gl.js
 // is the GPU drawer and has no place here). Each subpath comes back as { pts: [x0, y0, x1, y1, …] }; a curve is cut so no piece is longer than `tol` units.
-export function flattenPath(d, tol = 2) {
+export function flattenPath(/** @type {string} */ d, tol = 2) {
   const toks = d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi) || [];
+  /** @typedef {{ pts: number[], closed: boolean }} Sub */
+  /** @type {Sub[]} */
   const out = [];
-  let cur = null, i = 0, x = 0, y = 0, cmd = '';
+  let cur = /** @type {Sub | null} */ (null), i = 0, x = 0, y = 0, cmd = '';
   const num = () => parseFloat(toks[i++]);
-  const push = (px, py) => { cur.pts.push(px, py); x = px; y = py; };
+  const push = (/** @type {number} */ px, /** @type {number} */ py) => { /** @type {Sub} */ (cur).pts.push(px, py); x = px; y = py; };
   while (i < toks.length) {
     const t = toks[i];
     if (/^[MLCZ]$/i.test(t)) { cmd = t.toUpperCase(); i++; if (cmd === 'Z') { if (cur) { cur.closed = true; out.push(cur); cur = null; } continue; } }

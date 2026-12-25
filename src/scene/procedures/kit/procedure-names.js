@@ -1,9 +1,11 @@
+// @ts-check
 // The one table of procedure names (play-test and Mohammad's rules, 16 Nov 2026). Every place that names a procedure takes its button label, its full name
 // and its spoken line from here, so one procedure never reads three ways ("Band ligation" in Treat, "Band (EVL)" on the Varices card; "Warren shunt" beside
 // "Distal splenorenal"; "Play TIPS" and "Play BRTO" with no word of what they are). No imports: the engine's labels and the tests read it too.
 //   label  what the button and a history line say (the short, usual name, with the abbreviation a US physician says)
 //   long   the full name, in the tooltip and the spoken label
 // (The Warren shunt is the distal splenorenal shunt: US physicians say DSRS. The old eponym appears here and nowhere else in the app's words, tests/procedure-names.test.js.)
+/** @import { ProcParams } from './proc-spec.js' */
 export const PROCEDURES = Object.freeze({
   band: { label: 'Band (EVL)', long: 'Endoscopic variceal ligation (band ligation)' },
   balloon: { label: 'Balloon tamponade', long: 'Balloon tamponade of bleeding varices' },
@@ -25,7 +27,7 @@ export const PROCEDURES = Object.freeze({
 });
 
 /** The button's words for a procedure. */
-export const procLabel = (id) => PROCEDURES[id].label;
+export const procLabel = (/** @type {keyof typeof PROCEDURES} */ id) => PROCEDURES[id].label;
 
 // ── What closes a vessel (glue/embolization audit, 2 Dec 2026) ──
 // The engine knows only a switch, `params.occluded[vesselId]`: no material, no route. Everything the app says or draws about HOW a vessel was closed (the scope's cast, the Treat list's words, the story's
@@ -49,12 +51,14 @@ export const OCCLUSIONS = Object.freeze([
   { vessel: 'C1a', material: 'coil', procedure: 'tipsCoils', change: PROCEDURES.tipsCoils.label, treats: 'VAR' },
 ]);
 // (a vessel's own row is its first: C5 is BRTO unless the patient says how it was closed)
+/** @typedef {typeof OCCLUSIONS[number]} Occlusion */
+/** @type {Map<string, Occlusion>} */
 const BY_VESSEL = new Map();
 for (const r of OCCLUSIONS) if (!BY_VESSEL.has(r.vessel)) BY_VESSEL.set(r.vessel, r);
 const BY_HOW = new Map(OCCLUSIONS.filter((r) => r.how).map((r) => [`${r.vessel}:${r.how}`, r]));
 
 /** How a vessel was closed, as the patient records it (`occludedBy`), or null: a patient who loads with C5 closed and no record reads as BRTO. */
-export const occludedHow = (p, vessel) => p?.occludedBy?.[vessel] ?? null;
+export const occludedHow = (/** @type {ProcParams | null | undefined} */ p, /** @type {string} */ vessel) => p?.occludedBy?.[vessel] ?? null;
 
 /** The table's row for a vessel (and, for C5, how it was closed), or null (a vessel plugged by hand has no procedure of its own).
  *  @param {string} vessel
@@ -62,17 +66,17 @@ export const occludedHow = (p, vessel) => p?.occludedBy?.[vessel] ?? null;
 export const occlusionOf = (vessel, how) => (how && BY_HOW.get(`${vessel}:${how}`)) || BY_VESSEL.get(vessel) || null;
 
 /** Whether `occ:<vessel>` (a change's key) is a named procedure. */
-export const isOcclusionProcedureKey = (key) => key.startsWith('occ:') && BY_VESSEL.has(key.slice(4));
+export const isOcclusionProcedureKey = (/** @type {string} */ key) => key.startsWith('occ:') && BY_VESSEL.has(key.slice(4));
 
 /**
  * The closure that treats a varix, or null when none was done to it. This is the TREATED test: the engine's `closed` flag also reads true for a varix that was never there (the esophageal
  * varices of an isolated fundal varix, which have no feeder until BRTO), and that is not a treatment.
  */
-export function treatedVarix(p, site) {
+export function treatedVarix(/** @type {ProcParams | null | undefined} */ p, /** @type {string | null} */ site) {
   const o = p?.occluded;
   if (!o) return null;
   // (BRTO first: it closes the whole chain, glue or no glue before it)
-  for (const r of [BY_VESSEL.get('C5'), BY_VESSEL.get('C2'), BY_VESSEL.get('C1a')]) if (r.treats === site && o[r.vessel]) return r;
+  for (const r of /** @type {Occlusion[]} */ ([BY_VESSEL.get('C5'), BY_VESSEL.get('C2'), BY_VESSEL.get('C1a')])) if (r.treats === site && o[r.vessel]) return r;
   return null;
 }
 
@@ -80,4 +84,4 @@ export function treatedVarix(p, site) {
  * Whether glue is in the fundal varix: C2 closed (by the EUS slide or the Endoscopy Glue button, which set the same switch). A hard cast is there then, whatever was done after; a varix closed
  * by BRTO alone has none.
  */
-export const varixGlued = (p) => !!p?.occluded?.C2;
+export const varixGlued = (/** @type {ProcParams | null | undefined} */ p) => !!p?.occluded?.C2;

@@ -1,3 +1,4 @@
+// @ts-check
 // What the copied procedure modules take from three files this repo does not carry:
 // frame.js (its frame clock: here the one clock, src/clock/, drives procedures, so the callers that ask for frames are not used),
 // motion.js (the move helpers: the curves are from ease.js), and shape-gl.js (only `flattenPath`, the outline polygon the balloon is fitted to).
@@ -9,11 +10,13 @@ export { easeMove };
  * The polygons of an SVG path of absolute M, L, C and Z commands, curves cut finely enough to stay within `tol` (world units): [{ pts: [x0, y0, x1, y1, …], closed }].
  *
  */
-export function flattenPath(d, tol = 0.25) {
+export function flattenPath(/** @type {string} */ d, tol = 0.25) {
   const toks = d.match(/[MLCZ]|-?\d*\.?\d+(?:e-?\d+)?/gi) || [];
+  /** @typedef {{ pts: number[], closed: boolean }} Sub */
+  /** @type {Sub[]} */
   const out = [];
-  let cur = null, i = 0, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0;
-  const push = (x, y) => { cur.pts.push(x, y); cx = x; cy = y; };
+  let cur = /** @type {Sub | null} */ (null), i = 0, cmd = '', cx = 0, cy = 0, sx = 0, sy = 0;
+  const push = (/** @type {number} */ x, /** @type {number} */ y) => { /** @type {Sub} */ (cur).pts.push(x, y); cx = x; cy = y; };
   while (i < toks.length) {
     if (/^[MLCZ]$/i.test(toks[i])) cmd = toks[i++].toUpperCase();
     if (cmd === 'M') { cur = { pts: [], closed: false }; out.push(cur); sx = +toks[i++]; sy = +toks[i++]; push(sx, sy); cmd = 'L'; }

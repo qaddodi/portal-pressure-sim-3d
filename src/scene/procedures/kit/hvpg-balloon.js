@@ -1,6 +1,9 @@
+// @ts-check
 // The HVPG catheter's balloon fitted inside the vein (pure, no DOM). The balloon is an ellipse on the catheter's
 // course; the vein around it can narrow or bend along the balloon's length, so its half height is held to what fits
 // between the walls at every point it covers, a little shy of the lumen's edge so the latex never crosses a wall.
+
+/** @import { RouteAt } from './kit-types.js' */
 
 /** How far inside the lumen's radius the balloon stops (the drawn caliber pulses a little with the pressure). */
 export const BALLOON_MARGIN = 0.94;
@@ -10,7 +13,7 @@ export const BALLOON_MARGIN = 0.94;
  * at(d): the route at length d, { p: the catheter's point, t: its unit direction, w: the vein's own centre there, r: the lumen's radius }.
  * dC: the balloon centre's length along the route; rx: its half length; floor: never thinner than this (the shaft it sits on).
  */
-export function balloonRy(at, dC, rx, ryWant, { margin = BALLOON_MARGIN, floor = 0, n = 24 } = {}) {
+export function balloonRy(/** @type {RouteAt} */ at, /** @type {number} */ dC, /** @type {number} */ rx, /** @type {number} */ ryWant, { margin = BALLOON_MARGIN, floor = 0, n = 24 } = {}) {
   const c = at(dC), tx = c.t[0], ty = c.t[1], nx = -ty, ny = tx;
   let lim = Infinity;
   for (let i = 0; i <= n; i++) {
@@ -31,7 +34,7 @@ export function balloonRy(at, dC, rx, ryWant, { margin = BALLOON_MARGIN, floor =
  * vein's direction and fills the lumen to the wall at every point it covers (half width the lumen's radius there),
  * with rounded ends. at, dC, rx as balloonRy; floor: never thinner than this (the shaft it sits on).
  */
-export function balloonOutline(at, dC, rx, ry0, bl, { floor = 0, n = 40 } = {}) {
+export function balloonOutline(/** @type {RouteAt} */ at, /** @type {number} */ dC, /** @type {number} */ rx, /** @type {number} */ ry0, /** @type {number} */ bl, { floor = 0, n = 40 } = {}) {
   const out = [], p = 2 + 2 * bl, e = Math.max(1.2, rx * 0.1);
   for (let i = 0; i <= n; i++) {
     // Denser toward the ends, where the outline turns.

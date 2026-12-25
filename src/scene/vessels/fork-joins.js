@@ -1,3 +1,4 @@
+// @ts-check
 // How the ends meeting at one join are filleted on the GPU (veins-gl.js): which groups of vessels blend into each other,
 // and how much. Two ends meeting nearly head on are one vessel running on into the next and need little or no fillet:
 // the smooth union of two overlapping ends swells the tube there, a bump at the join. That holds inside a fork too:
@@ -12,17 +13,19 @@
 // for the whole stage and fills it in place for every node of every vessel morph frame; forkJoins and nodeJoins below hand the same
 // answer back as a plain record ({ groups, runOn }) for one-off callers and the tests.
 
+/** @import { JoinAnswer, JoinGroup, EndDir, NodeEnd } from './join-types.js' */
+
 /** A kept answer for forkJoinsInto and nodeJoinsInto. */
-export const newJoinAnswer = () => ({ groups: [], ng: 0, ra: -1, rb: -1 });   // alloc-rare: made once for the stage, then written in place
+export const newJoinAnswer = () => ({ groups: /** @type {JoinGroup[]} */ ([]), ng: 0, ra: -1, rb: -1 });   // alloc-rare: made once for the stage, then written in place
 // The next group of the answer, empty (its record and members list were made by an earlier call and are written again).
-function nextGroup(out) {
+function nextGroup(/** @type {JoinAnswer} */ out) {
   let g = out.groups[out.ng];
-  if (!g) { g = { members: [], fillet: 0, trunk: -1, strand: false }; out.groups.push(g); }   // alloc-rare: a group's record, made the first time an answer holds that many
+  if (!g) { g = { members: /** @type {number[]} */ ([]), fillet: 0, trunk: -1, strand: false }; out.groups.push(g); }   // alloc-rare: a group's record, made the first time an answer holds that many
   out.ng++;
   g.members.length = 0; g.fillet = 0; g.trunk = -1; g.strand = false;
   return g;
 }
-export function forkJoinsInto(dirs, n, out) {
+export function forkJoinsInto(/** @type {EndDir[]} */ dirs, /** @type {number} */ n, /** @type {JoinAnswer} */ out) {
   out.ng = 0; out.ra = -1; out.rb = -1;
   // A crowded join (more than four ends: the hepatic veins' at the cava) keeps every pair filleted.
   if (n > 4) {
@@ -77,8 +80,8 @@ export function forkJoinsInto(dirs, n, out) {
 //
 // ends: for each of the first n ends at the node, { dir (as forkJoins', or null), strand, soft (a strand that leaves the node held to its channel: STRAND_SOFT) }. Writes forkJoinsInto's answer, the indexes those of `ends`.
 // (Kept lists the pass sorts the ends into, written again each call; used inside one call, which the answer does not alias.)
-const LEAD = [], STRANDS = [], LEAD_DIRS = [];
-export function nodeJoinsInto(ends, n, out) {
+const LEAD = /** @type {number[]} */ ([]), STRANDS = /** @type {number[]} */ ([]), LEAD_DIRS = /** @type {EndDir[]} */ ([]);
+export function nodeJoinsInto(/** @type {NodeEnd[]} */ ends, /** @type {number} */ n, /** @type {JoinAnswer} */ out) {
   let nl = 0, ns = 0;
   for (let i = 0; i < n; i++) { if (ends[i].strand) STRANDS[ns++] = i; else LEAD[nl++] = i; }
   // Nothing to set apart (no strands, or fewer than two vessels): as forkJoins gives it.
@@ -110,7 +113,7 @@ export function nodeJoinsInto(ends, n, out) {
 
 // The answer as a plain record, { groups: [{ members, fillet, trunk? , strand? }], runOn: [a, b] or null }, for one-off callers and the
 // tests (the figure's own passes read the kept answer).
-function plain(out) {
+function plain(/** @type {JoinAnswer} */ out) {
   const groups = [];
   for (let gi = 0; gi < out.ng; gi++) {
     const g = out.groups[gi];
@@ -122,8 +125,8 @@ function plain(out) {
   }
   return { groups, runOn: out.ra >= 0 ? [out.ra, out.rb] : null };
 }
-const forkJoins = (dirs) => plain(forkJoinsInto(dirs, dirs.length, newJoinAnswer()));
-const nodeJoins = (ends) => plain(nodeJoinsInto(ends, ends.length, newJoinAnswer()));
+const forkJoins = (/** @type {EndDir[]} */ dirs) => plain(forkJoinsInto(dirs, dirs.length, newJoinAnswer()));
+const nodeJoins = (/** @type {NodeEnd[]} */ ends) => plain(nodeJoinsInto(ends, ends.length, newJoinAnswer()));
 
 // inside the vein, a little short of its centreline. Over its last stretch there its lumen narrows (to SIDE_END_MIN), so
 // its round end sits well inside the vein's walls and never shows past the far wall as a bump: the scale of its radius at
@@ -134,12 +137,12 @@ export const SIDE_END_MIN = 0.35;
 // anastomosis, not a pipe pushed against it: its radius grows by up to FLARE_K over FLARE_SPAN host radii in front of the wall, and holds inside it (where the
 // narrowing above takes over, out of sight). The scale at distance d (world units) from the shunt's end, for a vein of radius hostR.
 export const FLARE_K = 0.24, FLARE_SPAN = 2.4;
-export function flareScale(d, hostR) {
+export function flareScale(/** @type {number} */ d, /** @type {number} */ hostR) {
   if (!(hostR > 0)) return 1;
   const wall = 0.6 * hostR, u = Math.min(1, Math.max(0, 1 - (d - wall) / (FLARE_SPAN * hostR)));
   return 1 + FLARE_K * u * u * (3 - 2 * u);
 }
-export function sideEndScale(d, hostR) {
+export function sideEndScale(/** @type {number} */ d, /** @type {number} */ hostR) {
   const s = 0.6 * hostR;
   if (!(s > 0) || d >= s) return 1;
   const u = Math.max(0, d) / s;
