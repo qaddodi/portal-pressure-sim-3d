@@ -1,16 +1,49 @@
 // A measure's readings along the days, and how they are read at one day. Pure.
+import { calmedDays } from '../../engine/model/trail-calm.ts';
+import { hvpgNotMeasurable } from '../../engine/hv-flag.ts';
+
+/** A `y` of NaN is a gap: no reading could be taken then. */
 export interface Series { x: readonly number[]; y: readonly number[] }
 
-/** The reading at `day`: the last point at or before it (a step has two points on one day and the later wins), the first point's when the day is earlier, null for no points. */
+/** The day record's readings taken through a hepatic vein (the measures hidden with the true HVPG). */
+export const HV_DAY_KEYS: ReadonlySet<string> = new Set(['hvpg', 'whvp', 'RHV']);
+/** One trace along the days, calmed. A day whose HVPG cannot be measured (hv-flag.ts) is a gap in the hepatic readings, and no day left is no trace. */
+export function calmedReadings(days: readonly { day: number; v: Record<string, number>; start?: boolean }[], key: string): { x: number[]; mid: number[] } {
+  const had = HV_DAY_KEYS.has(key) ? days.filter((d) => d.v[key] != null) : [], gap = had.map((d) => hvpgNotMeasurable(d.v));
+  if (!gap.includes(true)) return calmedDays(days, key) as { x: number[]; mid: number[] };
+  // (the calming starts afresh where a gap ends, so no reading is averaged with one that could not be taken)
+  const c = calmedDays(had.map((d, i) => (i && gap[i] !== gap[i - 1] ? { ...d, start: true } : d)), key) as { x: number[]; mid: number[] };
+  const mid = c.mid.map((y, i) => (gap[i] ? NaN : y));
+  return mid.some(Number.isFinite) ? { x: c.x, mid } : { x: [], mid: [] };
+}
+
+const read = (v: number): number | null => (Number.isFinite(v) ? v : null);
+
+/** A series' stretches between its gaps: a line runs through each and never across one. A series with no gap is itself. */
+export function runsOf(s: Series): readonly Series[] {
+  if (s.y.every(Number.isFinite)) return [s];
+  const out: { x: number[]; y: number[] }[] = [];
+  let open = false;
+  s.y.forEach((y, i) => {
+    if (!Number.isFinite(y)) { open = false; return; }
+    if (!open) out.push({ x: [], y: [] });
+    open = true;
+    out[out.length - 1]!.x.push(s.x[i]!); out[out.length - 1]!.y.push(y);
+  });
+  return out;
+}
+
+/** The reading at `day`: the last point at or before it (a step has two points on one day and the later wins), the first point's when the day is earlier, null for no points or in a gap. */
 export function valueAt(s: Series | null | undefined, day: number): number | null {
   const n = s ? s.x.length : 0;
   if (!s || !n) return null;
-  if (day <= s.x[0]!) return s.y[0]!;
+  if (day <= s.x[0]!) return read(s.y[0]!);
   let lo = 0, hi = n - 1;
   while (lo < hi) { const mid = (lo + hi + 1) >> 1; if (s.x[mid]! <= day) lo = mid; else hi = mid - 1; }
   const a = lo, b = Math.min(n - 1, a + 1), xa = s.x[a]!, xb = s.x[b]!;
-  if (b === a || day >= xb) return s.y[b]!;
-  return s.y[a]! + (s.y[b]! - s.y[a]!) * (day - xa) / (xb - xa);
+  if (b === a || day >= xb) return read(s.y[b]!);
+  if (day === xa) return read(s.y[a]!);
+  return read(s.y[a]! + (s.y[b]! - s.y[a]!) * (day - xa) / (xb - xa));
 }
 
 /** The points of a series from `a` to `b` as [x, y, x, y, …] through `X` and `Y`: what a lane draws. The two ends are the readings at `a` and `b` themselves (the line runs to the edge of the plot, never past it). */

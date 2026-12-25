@@ -145,7 +145,6 @@ const EXEMPT: Record<string, string> = {
   'src/ui/histories/courses.ts': 'the Look closer label of a history\'s HVPG pane (a button, not a reading)',
   'src/ui/text/words-base.ts': 'the words copy (names only)',
   'src/ui/tests/kit/dock-tiles.js': 'the tile table (names the tile); the rows go through readouts-model.ts and tile-model.ts',
-  'src/ui/tests/kit/idle-keys.js': 'the copy (compare line); it takes the hidden set\'s answer (CompareLine.tsx)',
   'src/ui/tests/profile/kit/anatomy.js': 'the anatomy copy (names the bracket; the profile model drops it)',
   'src/ui/tests/ir/kit/hvpg-script.js': 'the catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',
 };

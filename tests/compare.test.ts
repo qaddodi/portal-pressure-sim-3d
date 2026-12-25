@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { diffRows, describe, ROWS, GROUPS } from '../src/ui/compare/model.ts';
+import { compareRows } from '../src/ui/tests/kit/idle-keys.js';
 import { useCompare, type Pin } from '../src/ui/compare/store.ts';
 import { liveBalance } from '../src/ui/compare/balance-hold.ts';
 import { patientStarted } from '../src/engine/store.ts';
@@ -70,6 +71,13 @@ test('an HVPG the engine cannot take is "Not measurable" in either column, with 
   assert.deepEqual(cells(hv(good, M({ hvpg: 4.4 }))), ['2.4', '4.4', '+2.0', '▲', 'd up']);
   // the other rows are not touched by an unmeasurable HVPG
   assert.equal(diffRows(good, bad, false).find((r) => r.label === 'Portal pressure')!.text, '—');
+});
+
+test('the line under the Tests head counts no HVPG change from a pinned moment that had none: a blocked vein or a stent', () => {
+  const fmt = (v: number, d: number) => v.toFixed(d);
+  const line = (then: Record<string, unknown>) => compareRows(M(then as never) as never, M({ hvpg: 14 }) as never, true, true, fmt).map((r) => r.join(' '));
+  assert.deepEqual(line({}), ['HVPG +2.4 mmHg', 'Liver flow 0 pts', 'Shunting 0 pts']);
+  for (const then of [{ hvpgValid: false }, { stentFlow: 0.9 }]) assert.deepEqual(line(then), ['Liver flow 0 pts', 'Shunting 0 pts'], JSON.stringify(then));
 });
 
 test('every Why? bar stays on its side of the zero line and inside the plot, however the changes interact (11 Dec review)', () => {

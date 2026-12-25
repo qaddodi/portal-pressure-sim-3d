@@ -15,7 +15,7 @@ import { COUNT_MS } from '../kit/motion.js';
 import { FILL_SMALL, fillQ } from './kit/display-state.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, stentedBy, PSG } from '../../../engine/hv-flag.ts';
-import { readoutValue, tileFor, changeFrom, vitalRateOpts, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';
+import { readoutValue, tileFor, changeFrom, goneWord, vitalRateOpts, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';
 import { odoPlan, ROLL_TAIL_MS, type Piece } from './odo.ts';
 import type { M } from '../frame.ts';
 
@@ -263,10 +263,10 @@ export class ReadoutsLive {
     const measured = v != null && !!hidden?.has(t.hideKey);
     let sev: Band, s: string;
     if (v == null) {
-      const nm = t.id === 'hvpg' && hvpgNotMeasurable(m), st = t.id === 'hvpg' && stentedBy(ctx.params);
-      x.nm = nm || st; x.noneGlyph = nm || st ? NOT_SHOWN : '?';
+      const nm = t.id === 'hvpg' && hvpgNotMeasurable(m), st = t.id === 'hvpg' && stentedBy(ctx.params), gone = goneWord(t.id, m);
+      x.nm = nm || st || !!gone; x.noneGlyph = x.nm ? NOT_SHOWN : '?';
       this.count(x, null, t.d, eased, now);
-      s = nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured'; sev = 'none'; x.hist.length = 0;
+      s = gone ?? (nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured'); sev = 'none'; x.hist.length = 0;
     } else {
       this.count(x, v, t.d, eased, now);   // (a paused edit or a treatment rolls to the new number: P17)
       const vs = shownOf(v, t.d);   // (the word judges the number shown)

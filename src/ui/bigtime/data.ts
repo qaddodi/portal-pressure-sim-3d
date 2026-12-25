@@ -53,7 +53,7 @@ export const stentDayOf = (entries: readonly { day: number; at?: number; params?
 export const cutFrom = (s: Series | null, at: number | null): Series | null => {
   if (!s || at == null) return s;
   const keep = s.x.map((x, i) => (x < at ? i : -1)).filter((i) => i >= 0);
-  return keep.length ? { x: keep.map((i) => s.x[i]!), y: keep.map((i) => s.y[i]!) } : null;
+  return keep.some((i) => Number.isFinite(s.y[i]!)) ? { x: keep.map((i) => s.x[i]!), y: keep.map((i) => s.y[i]!) } : null;
 };
 /** a series from the stent on: every point at or after `at`, none before it (the other half of the hand-over: the HVPG ends where this begins) */
 export const startFrom = (s: Series | null, at: number | null): Series | null => {
