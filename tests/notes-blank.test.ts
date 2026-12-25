@@ -43,12 +43,13 @@ test('columns short of their region and the page\'s foot count by their area; th
   assert.ok(Math.abs(end.blank - (50 * col) / (page.w * 200)) < 1e-3, String(end.blank));
 });
 
-test('a talk the first laying leaves a page over the blank limit is laid again: Resuscitating a variceal bleed stands with no page over, its key line broken at a column foot as the app breaks it', async () => {
+test('a talk the first laying leaves a page over the blank limit is laid again: Resuscitating a variceal bleed stands with no page over, and a key line breaks at a column foot as the app breaks it (Bleed in 72 hours)', async () => {
   const { layTalk } = await import('./notes-model-dom.ts');
   const { pagesOver } = await import('./notes-journal-rules.ts');
   const t = await layTalk('variceal-bleed', 'letter');
   assert.deepEqual(pagesOver(t), []);
-  const broken = t.sheets.some((s) => allClasses(s as never).some((c) => c.includes('line-say') && c.includes('cont')));
+  const other = await layTalk('bleed-72h', 'letter');
+  const broken = other.sheets.some((s) => allClasses(s as never).some((c) => c.includes('line-say') && c.includes('cont')));
   assert.ok(broken, 'a key line goes on at the head of the next column');
 });
 const allClasses = (e: { className: string; children: unknown[] }): string[] => [e.className, ...e.children.flatMap((k) => allClasses(k as never))];

@@ -44,10 +44,12 @@ export const alarms = (r: Reading) => ({ hr: r.hr > HR_CUT, bp: r.sbp < SBP_BETA
 export function flowLabel(spec: FlowSpec): string {
   const said = spec.moments.slice(0, spec.now + 1).map((m) => {
     const r = readingOf(m.fp);
-    return `${m.name}: heart rate ${fmt(r.hr, 0)}, blood pressure ${bp(r)}, hemoglobin ${fmt(r.hb, 1)}`;
+    return `${m.name}, heart rate ${fmt(r.hr, 0)}, blood pressure ${bp(r)}, hemoglobin ${fmt(r.hb, 1)}`;
   });
   const last = readingOf(spec.moments[spec.now]?.fp ?? null);
-  return `Vital signs. ${said.join('; ')}.${spec.later && lagOf(last) ? ` Hemoglobin about ${fmt(last.hbTo, 1)} by ${HB_LATER_H} hours.` : ''}`;
+  // (a later chart says an earlier one in full, so the notes print the later alone: handout.ts supersededCharts, which passes over a "this case" sentence)
+  const to = spec.later && lagOf(last) ? ` This case settles near ${fmt(last.hbTo, 1)} g/dL of hemoglobin by ${HB_LATER_H} hours.` : '';
+  return `Vital signs at each step: ${said.join('; ')}.${to}`;
 }
 
 /** The scale of one strip: the course's own lowest and highest, never closer than `span` apart, so a small change is not drawn as a large one. */
@@ -81,7 +83,9 @@ export function flowsheetFrame(spec: FlowSpec, c: ChartCtx): Frame {
   const room = spec.room && spec.room > 0 ? fitHeight(spec.room, c) : full;
   const k = Math.max(0.5, Math.min(1, (room - words) / (full - words)));
   const h = { hr: Math.round(want.hr * k), bp: Math.round(want.bp * k), hb: Math.round(want.hb * k) };
-  const H = Math.round(paperAsk(words + h.hr + h.bp + h.hb, c));
+  const own = words + h.hr + h.bp + h.hb, H = Math.round(paperAsk(own, c));
+  // (on paper the page may ask for a taller figure: the plots take it, so no blank stands under the last strip)
+  if (H > own + 1) for (const s of ['hr', 'bp', 'hb'] as const) h[s] *= (H - words) / (own - words);
 
   const shapes: Shape[] = [];
   const say = (x: number, y: number, s: string, color: Rgba, o: Partial<TextShape> = {}) => shapes.push({ k: 'text', x, y, s, size: fs, weight: 500, color, anchor: 'middle', ...o });

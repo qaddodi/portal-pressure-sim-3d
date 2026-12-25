@@ -272,3 +272,18 @@ test('the bleed talk\'s flowsheet: a column a step of each patient, every number
     });
   }
 });
+
+test('on paper the flowsheet fills the height it is asked for, and each patient prints the fullest chart once', async () => {
+  const { flowsheetFrame, flowLabel } = await import('../src/ui/charts/vitals/flowsheet.ts');
+  const { supersededCharts } = await import('../src/ui/deck/handout.ts');
+  const at = (hr: number, hb: number) => ({ hr, sbp: 100, dbp: 60, map: 73, hb, hbTo: hb - 1 });
+  const moments = [{ name: 'Before', fp: at(82, 9.2) }, { name: 'Rupture', fp: at(89, 9.2) }, { name: '1 unit', fp: at(93, 8.9) }];
+  const paper = { ...ctxOf('light', 340), paper: true, paperH: 420 };
+  const f = flowsheetFrame({ moments, now: 2, later: true }, paper);
+  const low = Math.max(...f.shapes.map((s) => ('cy' in s ? s.cy : s.k === 'text' ? s.y : 0)));
+  assert.equal(f.h, 420);
+  assert.ok(low > 420 - 45, `the last strip stands near the foot, not at ${low}`);
+  const svg = (now: number) => `<svg aria-label="${flowLabel({ moments, now, later: true })}" data-now="${now}"></svg>`;
+  const charts = [svg(0), svg(1), svg(2)];
+  assert.deepEqual([...supersededCharts(charts)], charts.slice(0, 2), 'a projection that differs from step to step does not keep an earlier chart');
+});

@@ -10,4 +10,5 @@ Traits:
 4. Hemoglobin by 48 h is a dashed fall to its own column, only once the talk has asked about it (`later`). The 7 to 8 target is shaded on the transfusion slide (`target`).
 5. A slide that plays a procedure holds its column back until the figure shows the result, as its words do.
 6. It replaces the beat-by-beat pressure trace on the bleeding slides and the dark monitor on "How much blood". The portal trace stays on "Large varices" and on banding.
+7. In the printed notes each patient has one chart, the fullest ("notes say each thing once"); its plots take any extra height the page gives.
 Tests: `tests/charts-vitals.test.ts`.
