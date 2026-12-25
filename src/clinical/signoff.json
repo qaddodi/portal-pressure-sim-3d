@@ -563,16 +563,15 @@
  },
  "albumin.dose-36-to-48-g": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "2bdbc9ea45ad",
+  "date": "2026-12-25",
+  "hash": "d3b52b29530c",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (6–8 g per liter) applied to the case volume",
-  "quote": "6–8 g albumin per liter removed; 36–48 g = 6 L removed",
-  "evidence": "derived",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): albumin dose per liter removed",
+  "quote": "6-8 g of albumin per liter of ascites removed",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "Arithmetic from the verified 6–8 g/L rule for the slide's 6 L."
+   "biggins2021"
+  ]
  },
  "albumin.dose-40-g": {
   "name": "Source check (Claude, against the readable source text)",
@@ -896,14 +895,14 @@
  },
  "drug.dose-160-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "8c71e7ffcff1",
+  "date": "2026-12-25",
+  "hash": "03a33c57b5dd",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): furosemide titration",
+  "quote": "toward 160 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "drug.dose-1p5-gkg": {
@@ -931,16 +930,15 @@
  },
  "drug.dose-400-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "f39c2a058d99",
+  "date": "2026-12-25",
+  "hash": "416c506d637c",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "maximal tolerated doses of diuretics (spironolactone up to 400 mg/day and furosemide up to 160 mg/day)",
-  "evidence": "guideline definition",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): spironolactone titration",
+  "quote": "increased up to 400 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "Not in Baveno VIII or VII; the app does not cite them for it. AASLD 2021 / EASL 2018 (the app's citations) could not be read."
+   "biggins2021"
+  ]
  },
  "drug.dose-6p25-mg": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1099,18 +1097,18 @@
    "baveno8"
   ]
  },
- "furosemide.dose-2-g": {
+ "sodium.restriction-2-g": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "0c721989e952",
+  "date": "2026-12-25",
+  "hash": "d0893e812dc3",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (sodium restriction)",
-  "quote": "less than 5 g of salt (2,000 mg of sodium, or 88 mmol per day)",
-  "evidence": "guideline recommendation",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): sodium restriction",
+  "quote": "Moderate sodium restriction (2 g or 90 mmol/day)",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ],
-  "note": "Key name is misleading: the value is 2 g of sodium, not a furosemide dose."
+  "note": "AASLD 2021 states 2 g of sodium (90 mmol) a day; the \"about 5 g of salt\" equivalence is the KASL 2026 wording."
  },
  "furosemide.dose-25-mgday": {
   "name": "Source check (Claude, against the readable source text)",
@@ -1135,14 +1133,14 @@
  },
  "spironolactone.max-400-mg": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "7864a10f15a2",
+  "date": "2026-12-25",
+  "hash": "4d804963248d",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "spironolactone up to 400 mg/day and furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): spironolactone titration",
+  "quote": "increased up to 400 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "gradient.ge-10-mmhg": {
@@ -1976,27 +1974,27 @@
  },
  "paracentesis.above-8-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "668f09b52c8d",
-  "status": "partial",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (PICD)",
-  "quote": "limiting the volume to less than 8 L and administering a mean of 9 g (minimum 6 g) of albumin per liter … did not increase the long-term risk of renal dysfunction",
-  "evidence": "observational study cited in guideline",
+  "date": "2026-12-25",
+  "hash": "772b576790df",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): post-paracentesis circulatory dysfunction",
+  "quote": "the risk of PPCD increases with >8 L of fluid evacuated in one single session",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ],
-  "note": "KASL says <8 L was safe in one study and no strict upper limit is established. The slide says PICD \"may rise above 8 L\", which is a softer reading of the same. No Baveno/AASLD cite."
+  "note": "AASLD 2021 states the risk plainly; KASL 2026 adds that no strict upper limit is established."
  },
  "paracentesis.morethan-5-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "da3089d8dedf",
+  "date": "2026-12-25",
+  "hash": "7c44a534f011",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (LVP definition)",
-  "quote": "LVP is defined as the removal of more than 5 L of ascitic fluid in a single procedure",
-  "evidence": "guideline text",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): large-volume paracentesis definition",
+  "quote": "LVP, arbitrarily defined as a paracentesis of >5 L",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "ppg.le-5-mmhg": {
@@ -2161,16 +2159,15 @@
  },
  "protein.gt-2p5-gdl": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "31d83f3d8e6f",
+  "date": "2026-12-25",
+  "hash": "78fd6bc380cc",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SAAG ≥1.1 with protein)",
-  "quote": "protein level ≥2.5 g/dL suggests cardiac disease or early Budd–Chiari syndrome",
-  "evidence": "guideline text",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): ascitic protein in high-SAAG ascites",
+  "quote": "a high ascitic fluid protein (>2.5 g/dL) supports a cardiac source for ascites",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "KASL says ≥2.5; the slide says >2.5 (AASLD 2021 wording not read)."
+   "biggins2021"
+  ]
  },
  "protein.lt-1p5-gdl": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2267,17 +2264,15 @@
  },
  "saag.ge-1p1-gdl": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "fac48afb9ed3",
+  "date": "2026-12-25",
+  "hash": "da084dc080f2",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SAAG); Baveno VII 5.4",
-  "quote": "A SAAG ≥1.1 g/dL is suggestive of portal hypertension (pooled sensitivity 91.7%, specificity 80.5%)",
-  "evidence": "guideline + meta-analysis",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): the serum-ascites albumin gradient",
+  "quote": "\"the serum albumin ascites gradient is calculated by subtracting the ascitic fluid albumin from the serum albumin\"; \"A serum albumin ascites gradient ≥1.1 g/dL\"",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "baveno7",
-   "kasl2026"
-  ],
-  "note": "The slides also say SAAG classifies \"with about 97% accuracy\" (a 1992 figure); KASL's 2026 meta-analysis gives sensitivity 91.7% and specificity 80.5%. Flag that 97% sentence."
+   "biggins2021"
+  ]
  },
  "saag.lt-1p1-gdl": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2517,15 +2512,16 @@
  },
  "sodium.dose-2-gday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "0800eaf59922",
+  "date": "2026-12-25",
+  "hash": "189bec7d4772",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (sodium restriction)",
-  "quote": "less than 5 g of salt (2,000 mg of sodium, or 88 mmol per day)",
-  "evidence": "guideline recommendation",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): sodium restriction",
+  "quote": "Moderate sodium restriction (2 g or 90 mmol/day)",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ]
+   "biggins2021"
+  ],
+  "note": "AASLD 2021 states 2 g of sodium (90 mmol) a day; the \"about 5 g of salt\" equivalence is the KASL 2026 wording."
  },
  "sodium.dose-5-g": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2552,41 +2548,40 @@
    "kasl2026"
   ]
  },
- "spironolactone.dose-160-mg": {
+ "furosemide.dose-160-mg": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "e6023a09959d",
+  "date": "2026-12-25",
+  "hash": "06b30d463b72",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): furosemide titration",
+  "quote": "toward 160 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "Key name is misleading: 160 mg is the furosemide maximum, not spironolactone."
+   "biggins2021"
+  ]
  },
  "furosemide.max-160-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "4fb33641e037",
+  "date": "2026-12-25",
+  "hash": "109b1e1cea1a",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "spironolactone up to 400 mg/day and furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): refractory ascites criteria: maximum diuretic doses",
+  "quote": "Furosemide 160 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "spironolactone.dose-400-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "33d67f4cd769",
+  "date": "2026-12-25",
+  "hash": "f7a9f460c268",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "spironolactone up to 400 mg/day",
-  "evidence": "guideline definition",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): refractory ascites criteria: maximum diuretic doses",
+  "quote": "Spironolactone 400 mg/day or amiloride 30 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "ssm.above-40-kpa": {
@@ -2915,12 +2910,13 @@
  },
  "velocity.gt-50-cms": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "d64fe62ecaf7",
+  "date": "2026-12-25",
+  "hash": "b7fbcf0020e9",
   "status": "llm-source-check",
-  "source": "Foshager et al., AJR 1995;164:1119 (PMID 7717217)",
+  "source": "Dodd et al., AJR 1995;164:1119 (PMID 7717217)",
   "quote": "\"a change (increase or decrease) in peak stent velocity greater than 50 cm/sec from the post-TIPS baseline sonogram ... 93% sensitivity and 77% specificity\"",
-  "evidence": "prospective study, 29 patients with follow-up"
+  "evidence": "prospective study, 29 patients with follow-up",
+  "note": "Recorded as Foshager until 25 Dec 2026; the PMID and the quoted words are Dodd's."
  },
  "velocity.lt-15-cms": {
   "name": "Source check (Claude, against the readable source text)",
@@ -2996,28 +2992,28 @@
  },
  "volume.gt-5-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "46ae520beb64",
+  "date": "2026-12-25",
+  "hash": "292f92b9f0e6",
   "status": "llm-source-check",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (LVP)",
-  "quote": "LVP is defined as the removal of more than 5 L … albumin recommended",
-  "evidence": "guideline text",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): large-volume paracentesis and albumin",
+  "quote": "Albumin infusion is particularly important if more than 5 L of ascites are removed to prevent the development of PPCD",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "volume.lt-5-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "f33e09e4fadb",
-  "status": "partial",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (LVP)",
-  "quote": "albumin 6–8 g/L is recommended when more than 5 L is removed",
-  "evidence": "guideline text",
+  "date": "2026-12-25",
+  "hash": "a3dc1312400b",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): paracentesis under 5 L",
+  "quote": "Paracenteses of a smaller volume are not associated with significant hemodynamic changes, and albumin infusion may not be required",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ],
-  "note": "\"Albumin optional below 5 L\" is implied, not stated."
+  "note": "AASLD 2021 also advises strongly considering albumin under 5 L with acute-on-chronic liver failure or AKI, which the app does not say."
  },
  "weightloss.ge-10-pct": {
   "name": "Source check (Claude, against the readable source text)",
