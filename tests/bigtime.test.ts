@@ -183,6 +183,12 @@ test('Clear all (owner, 2 Dec: "hide all so nothing to be graphed so I start fre
   } finally { await server.close(); }
 });
 
+test('the chart names its window as the head does, so a window inside one day is never read as “day 0 to 0”', () => {
+  const label = (win: [number, number]) => bigFrame(inp({ win }), ctxOf('light', 760)).frame.label;
+  assert.match(label([0, 19 / 86_400]), /^Chart, day 0 · 19 s: /);
+  assert.match(label([58, 112]), /^Chart, days 58 to 112: /);
+});
+
 test('every measure has a unit lane and a colour the palette (or its own fallback) gives', () => {
   for (const m of MEASURES) assert.ok(MEASURE_OF[m.id] === m && m.name && m.short && m.words(1).length > 0);
   assert.equal(MEASURE_OF.shunt!.words(0.254), '25%');

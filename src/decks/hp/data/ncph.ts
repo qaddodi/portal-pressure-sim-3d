@@ -6,7 +6,7 @@ const DECK_DATA: CopiedDeck = {
  "id": "ncph",
  "level": "advanced",
  "title": "Presinusoidal portal hypertension",
- "minutes": 8,
+ "minutes": 16,
  "objectives": [
   "Recognize portal hypertension: preserved function, normal stiffness",
   "Explain the near-normal HVPG in presinusoidal resistance",

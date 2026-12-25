@@ -22,6 +22,7 @@ import { codeOf, picturePoint, containBox, noticeOf, ACT_WORDS, type Act, type A
 import { createPress } from './remote-press.ts';
 import { createInk, type Ink } from './remote-ink.ts';
 import { liveView } from './remote-live-view.ts';
+import { station } from './remote-peer.ts';
 import { phoneLink, type PhoneLink } from './remote-phone-link.ts';
 
 
@@ -199,7 +200,7 @@ export function run(): void {
   const look = resolveLook(useSettings.getState().look, window.matchMedia('(prefers-color-scheme: dark)').matches);
   applyLook(LOOKS[look].scheme === 'dark' ? look : 'dark');
   const code = codeOf(location.hash);
-  const link: PhoneLink | null = code ? phoneLink(code, (state) => { heardLine(state); keepAwake(state === 'on'); }, (m) => take(m, (said) => link?.send(said))) : null;
+  const link: PhoneLink | null = code ? phoneLink(code, (state) => { heardLine(state); keepAwake(state === 'on'); }, (m) => take(m, (said) => link?.send(said)), station) : null;
   const root = document.getElementById('root')!;
   void fontsReady().catch(() => undefined).then(() => {
     createRoot(root).render(<Remote link={link} />);

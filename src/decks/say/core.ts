@@ -108,7 +108,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     nsbb: 'Carvedilol lowers the pressure behind the varices. After a bleed the response is a bigger fall than before one: {fact:nsbb.response.after-bleed}.',
     'nsbb-paper': 'Ask the room what share rebled when the HVPG fell. Then the paper: very few, and none of those who reached the lower pressure.',
     secprop: 'Carvedilol with banding comes first. His ascites makes this a second decompensating event, so TIPS and transplant may be considered too.',
-    both: 'Both together: banding shrinks the varices, carvedilol keeps the pressure down. Point out that closing a collateral raises the HVPG slightly.',
+    both: 'Both together: banding shrinks the varices, carvedilol keeps the pressure down. In the model, closing a collateral raises the HVPG slightly.',
     held: 'Ten months later the varices have regrown far less than on banding alone. Surveillance endoscopy bands whatever returns.',
     relation: 'On this plane, banding moves the varix down and carvedilol moves him left. Only the drug changes the pressure.',
     summary: 'Banding treats the varix; carvedilol treats the portal pressure. A rebleed despite both calls for a TIPS.',

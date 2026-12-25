@@ -2,6 +2,7 @@
 import type { CopiedDeck } from './types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 import { DRAWS } from '../study-draws.ts';
+import { HRS_AKI } from '../hrs-aki.ts';
 
 const ALBUMIN_DATA: CopiedDeck = {
  "id": "albumin",
@@ -283,7 +284,8 @@ const ALBUMIN_DATA: CopiedDeck = {
     + "creatinine, for no more than {fact:terlipressin.label.max}, and it is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing ischemia. "
     + "Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated. "
     + "Terlipressin also constricts the systemic arteries, and the portal inflow falls with the pressure. The model cannot show renal recovery. "
-    + "Baveno VIII gives no albumin dose for this indication; the dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose for the duration of therapy is AASLD 2021.",
+    + "Baveno VIII gives no albumin dose for this indication; the dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose for the duration of therapy is AASLD 2021. "
+    + " " + HRS_AKI,
    "ask": [
     "What is given with terlipressin in HRS-AKI?",
     "Albumin (Baveno VIII 6.18). Norepinephrine is the alternative if terlipressin cannot be used."
@@ -348,7 +350,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    "kicker": "HRS-AKI",
    "site": "sin",
    "title": "CONFIRM: terlipressin in HRS-AKI",
-   "line": "The model shows the pressures. CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.",
+   "line": "CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.",
    "notes": "CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients 2 to 1 for {fact:interval.upto-14-days}, and 32% (63 of 199) reversed with terlipressin " +
      "against 17% (17 of 101) with placebo (P = 0.006). "
     + "Deaths from respiratory disorders by day 90 were 11% (22 of 199) against 2% (2 of 101), so oxygenation and volume status are watched. "

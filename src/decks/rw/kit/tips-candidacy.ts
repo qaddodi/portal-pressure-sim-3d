@@ -606,7 +606,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    "caseQ": "Will a TIPS clear his ascites?",
    "kicker": "The heart",
    "site": "cardiac",
-   "title": "The raised right atrial pressure",
+   "title": "Will a TIPS clear his ascites?",
    "line": "His right atrial pressure is {ra}, and the portal vein pressure is {pv}. The HVPG of {hvpg} and the PPG of {ppg} are measured against the same raised pressure, so they understate it: congestion, not only sinusoidal resistance, drives the ascites.",
    "notes": "Right-sided congestion lifts the free and the wedged hepatic vein pressures together, so in pure congestion the HVPG stays normal or low; in this " +
     "patient the HVPG is still raised, which suggests that both the liver and the heart contribute. The PPG understates the portal pressure itself because " +
@@ -765,7 +765,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    },
    "kicker": "The brain and age",
    "site": "sin",
-   "title": "Age and frailty",
+   "title": "Do age and frailty exclude a TIPS?",
    "line": "At 72 he is judged case by case, and frailty alone does not decide. What counts is the whole picture, with TIPS and liver transplant discussed together.",
    "notes": "Baveno VIII addresses recurrent or refractory ascites or hydrothorax in selected adults of 70 years or more, weighing benefit and risk (weak " +
     "recommendation). Sarcopenia and frailty can improve after TIPS but also predict poor outcomes, so they are weighed in the work-up, and a liver tumor " +

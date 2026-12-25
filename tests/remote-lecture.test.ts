@@ -11,6 +11,8 @@ import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
 import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { keepPlace } from '../src/ui/deck/remote/remote-place.ts';
+import { phoneLink, type LinkState } from '../src/ui/deck/remote/remote-phone-link.ts';
+import type { Heard, Line } from '../src/ui/deck/remote/remote-peer.ts';
 import { remoteAsk, remoteNeeded } from '../src/ui/deck/remote/remote-store.ts';
 import { shapeOf } from '../src/ui/deck/remote/remote-knobs.ts';
 import { createPace, LIVE_MS, UNSEEN_MS } from '../src/ui/deck/remote/remote-live.ts';
@@ -409,4 +411,40 @@ test('a line that never proves it holds the code is closed, and only a few are w
   for (const run of [...runs]) run();
   assert.deepEqual(shut, ['extra', 'l1', 'l2', 'l3']);
   assert.ok(door.knock(line('later')), 'the room is free again');
+});
+
+test('after a reload the same phone comes back, and another takes its place only while the code is showing', () => {
+  const seat = createSeat('mine');
+  assert.equal(seat('mine'), true);
+  assert.equal(seat.returned(), true);
+  assert.equal(seat('other'), false, 'a photograph of the code takes nothing unasked');
+  assert.equal(seat('other', true), true, 'he reloaded and showed the code: the new phone');
+  assert.equal(seat.returned(), false);
+  assert.equal(seat('mine', true), false, 'and it is locked again');
+  const first = createSeat();
+  assert.equal(first('mine'), true);
+  assert.equal(first('other', true), false, 'no reload, no change of phone');
+  const late = createSeat('mine');
+  assert.equal(late('other'), true, 'the old phone asleep: whoever comes first, as before');
+  assert.equal(late('mine', true), false);
+});
+
+test('a phone that had the talk and is told another has it says so, and stops calling', async (t) => {
+  const had = globalThis.document;
+  globalThis.document = { addEventListener: () => {}, hidden: false } as unknown as Document;   // lint-ok as-never: a page stand-in
+  t.after(() => { globalThis.document = had; });
+  const code = newCode(), said: LinkState[] = [];
+  let heard!: Heard, ready!: (up: boolean) => void, calls = 0;
+  const line: Line = { send: () => {}, fast: () => {}, close: () => {}, local: () => 'phone-fp', remote: () => 'mac-fp' };
+  // (as the library does: hanging up a call says its line is gone)
+  phoneLink(code, (s) => said.push(s), () => {}, (_id, up) => { ready = up; return { dial: (_to, hear) => { calls++; heard = hear(line); return () => heard.gone(); }, close: () => {} }; });
+  ready(true);
+  heard.got({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who: 'me', fp: 'mac-fp' }) });
+  for (let i = 0; i < 100 && said.at(-1) !== 'on'; i++) await new Promise((r) => setImmediate(r));
+  assert.equal(said.at(-1), 'on');
+  heard.got({ t: 'busy' });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(said, ['on', 'busy']);
+  ready(true);
+  assert.equal(calls, 1);
 });

@@ -20,7 +20,8 @@
 .topbar .stage-bar.top { flex: 1 1 0; height: auto; min-height: 46px; padding: 0; gap: 8px; background: transparent; pointer-events: none; z-index: auto; }
 .topbar .stage-bar.top > * { pointer-events: auto; }
 .topbar #viewSeg, .topbar .sb-right > .chip-btn, .topbar .lens-btn { box-shadow: var(--shadow-pill); background: var(--glass); }
-.topbar #viewSeg { padding: 3px; border-radius: var(--r-card); }
+.topbar #viewSeg { padding: 3px; border-radius: var(--r-card); --glass-tint: color-mix(in srgb, var(--surface-2) var(--pz-frost, 66%), transparent); }
+.topbar #viewSeg.seg-glide::before { box-shadow: var(--shadow-raised); }
 .topbar #viewSeg button { padding: 6px 12px; }
 .topbar .sb-right > .chip-btn { border-color: transparent; height: var(--bar-h); border-radius: var(--r-control); }
 .topbar .lens-btn { height: var(--bar-h); border-radius: var(--r-control); border-color: transparent; padding: 0 10px; }
@@ -600,7 +601,7 @@ html:root .topbar .sb-right > .chip-btn[aria-expanded="true"], html:root .topbar
 .instr-tab > :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); flex: none; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .it-t { display: flex; min-width: 0; }
 .it-t b { font-weight: inherit; overflow: hidden; }
-.instr-tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
+.instr-tab[aria-selected="true"] { background: var(--key); color: var(--text); box-shadow: var(--shadow-raised); }
 .instr-tab[aria-selected="true"] > :is(svg, .ic) { stroke: var(--accent); }
 .instr-tabs.seg-glide::before { border-radius: 7px; box-shadow: var(--shadow-raised); }
 @media (forced-colors: none) { .instr-tabs.seg-glide .instr-tab[aria-selected="true"] { background: none; box-shadow: none; } }

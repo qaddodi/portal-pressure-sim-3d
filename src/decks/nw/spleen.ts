@@ -216,17 +216,17 @@ const SPLEEN_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
-              text: "Probably not",
-              why: "Reduced thrombopoietin production continues. In a controlled study no patient who began at 100K or below reached 150K in the year after TIPS.",
-              right: true,
-            },
-            {
               text: "Yes, within a few months",
               why: "Decompression raised the median count by about one fifth over a year. It did not make the count normal.",
             },
             {
               text: "Only if the gradient falls far enough",
               why: "The gradient after TIPS did not predict the platelet response.",
+            },
+            {
+              text: "Probably not",
+              why: "Reduced thrombopoietin production continues. In a controlled study no patient who began at 100K or below reached 150K in the year after TIPS.",
+              right: true,
             },
           ],
         },

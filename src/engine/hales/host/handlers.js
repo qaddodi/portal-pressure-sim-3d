@@ -39,6 +39,8 @@ export const handlers = deepFreeze({
     host.relaxUntil = ease > 0 ? performance.now() + ease : 0;
   },
   *preset(host, { id, days, reqId }) {
+    // (Refused before anything changes, so the patient on screen stays.)
+    if (!PRESETS.some((p) => p.id === id)) throw new Error(`Unknown preset: ${id}`);
     stateChanged(host);
     endTransitions(host);
     // (Healthy, with no days, is the bedside's rest itself: its readings hold still from the first frame and equal the reference, bedside-rest.js.)
@@ -225,7 +227,9 @@ export const handlers = deepFreeze({
     const now = performance.now(), w = host.wstat;
     host.post({ type: 'perfStats', reqId, secs: (now - w.since) / 1000, ticks: w.ticks, steps: w.steps, busy: w.busy, maxBusy: w.maxBusy, maxGap: w.maxGap, late: w.late, dropped: w.dropped,   // alloc-rare: runs in the simulation worker, once a second while the ?perf panel shows
       frames: w.frames, params: w.params, held: w.held, samples: w.samples, days: w.days, jobs: w.jobs, jobMs: w.jobMs,
-      running: host.running, visible: host.visible, ticking: !!host.timer, clock: host.clock, speed: host.speed, crashed: host.crashed, morph: !!host.morph, lapse: host.lapse ? (host.lapse.bedside ? 'bedside' : 'days') : '', relaxing: now < host.relaxUntil, easing: !!host.eng.easing?.(), ackOn: host.ackOn, unpainted: host.unpainted, edges: host.eng.E });
+      running: host.running, visible: host.visible, ticking: !!host.timer, clock: host.clock, speed: host.speed, crashed: host.crashed, morph: !!host.morph, lapse: host.lapse ? (host.lapse.bedside ? 'bedside' : 'days') : '', relaxing: now < host.relaxUntil, easing: !!host.eng.easing?.(), ackOn: host.ackOn, unpainted: host.unpainted, edges: host.eng.E,
+      // (What the model gave up on or capped, on this patient's engine: 25 Dec 2026 review F9, F16.)
+      unsettled: host.eng.unsettled, settle: host.eng.lastSettle ?? null, bellyCapped: host.eng.bellyCapped });
     w.ticks = w.steps = w.busy = w.maxBusy = w.maxGap = w.late = w.dropped = w.frames = w.params = w.held = w.samples = w.days = w.jobMs = 0; w.jobs = {}; w.since = now;   // alloc-rare: once a second while the ?perf panel shows
   },
   presets(host, { reqId }) { host.post({ type: 'presets', reqId, presets: PRESETS.map(({ id, label, group, summary, note, days }) => ({ id, label, group, summary, note, days })) }); },

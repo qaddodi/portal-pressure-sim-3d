@@ -8,7 +8,7 @@ import { handlers } from './handlers.js';
 import { endHistory } from './history.js';
 import { createState } from './state.js';
 
-export { hemoStep } from './clock.js';
+export { diseaseStep, hemoStep } from './clock.js';
 export { badReading } from './frames.js';
 export { STEP_DAYS, STEP_HEMO_S } from './handlers.js';
 export { atBedside, bedsideRun, keptKey, WARM_RUNS, WARM_SECS, WARM_STEPS } from './patients.js';

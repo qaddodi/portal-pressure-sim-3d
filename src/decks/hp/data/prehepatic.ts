@@ -6,7 +6,7 @@ const DECK_DATA: CopiedDeck = {
  "id": "prehepatic",
  "level": "advanced",
  "title": "Portal vein thrombosis",
- "minutes": 10,
+ "minutes": 18,
  "sections": [
   [
    "PVT without cirrhosis",
@@ -166,8 +166,7 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "Varices, splenomegaly and a normal HVPG. What does the HVPG tell you?",
     "The resistance is not sinusoidal: look upstream, in the portal vein (prehepatic) or the portal tracts (presinusoidal)."
-   ],
-   "question": "Varices, splenomegaly and a normal HVPG. What does the HVPG tell you?"
+   ]
   },
   {
    "id": "anticoag",
@@ -334,7 +333,7 @@ const DECK_DATA: CopiedDeck = {
    "delta": false,
    "kicker": "Months later",
    "site": "pre",
-   "title": "Varices, and a normal liver",
+   "title": "Which two causes do you consider first?",
    "line": "Liver stiffness (LSM) is {lsm} and the HVPG normal, yet spleen stiffness is {ssm}: varices with normal liver stiffness indicate prehepatic or presinusoidal resistance.",
    "notes": "Source: Baveno VIII 1.6, 9.11. The parenchyma is spared, so albumin and INR are usually normal too, and hepatic decompensation is rare. An LSM "
      + "{fact:lsm.lt-10-kpa} with signs of portal hypertension should raise suspicion of vascular liver disease: PVT, schistosomiasis or porto-sinusoidal "

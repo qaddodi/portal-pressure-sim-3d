@@ -11,8 +11,6 @@
 .nb-tab > :is(svg, .ic) { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .nb-l { max-width: 100%; overflow: hidden; white-space: nowrap; line-height: 1.25; }   /* (a line as tall as the letters: line-height 1 clipped the descenders of y and g) */
 @media (hover: hover) { .nb-tab:hover { color: var(--text); } }
-.nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--text); background: var(--surface-2); }
-.nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) > svg { stroke: var(--accent); }
 .nb-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* What moved to the tab row leaves the top bar and the play bar. */
 .app.thumb :is(.top-right, #btnBlood, #btnLobuleLayers, #zoomIn, #zoomOut) { display: none !important; }
@@ -29,7 +27,8 @@
 /* The pill's face: its glass, on a box of its own behind the buttons, so it can grow and shrink about its centre as buttons come
    and go (pill-motion.js) while the buttons keep their places. (A full pill, 42 px tall; only a 1 px contact shade, so the 8 px
    gap and the bar's edge keep the canvas's colour.) */
-.nb-views > .vp-face { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; translate: -50% 0; border-radius: inherit; background: var(--glass); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), var(--shadow-pill-edge); pointer-events: none; }
+.nb-views > .vp-face { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; translate: -50% 0; border-radius: inherit; background: var(--surface-2); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), var(--shadow-pill-edge); pointer-events: none; }
+.nb-views > .vp-face { --glass-tint: color-mix(in srgb, var(--surface-2) var(--pz-frost, 66%), transparent); }   /* (the track under the raised key, on glass) */
 .app:not(.presenting) .vdock:not(.mini) > .nb-views { bottom: calc(100% + 8px); }   /* (8 px above the play bar) */
 .nb-views :is(#viewSeg, #stainSeg) { position: relative; display: flex; gap: 2px; min-width: 0; height: auto; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
 /* Type-ladder exception (docs/approved/stain-pill.md: the view and stain pills' widths, 381 px on a laptop or iPad and 334 px on a phone, are their 14 px words; 12 px under 360): R5 had made them
@@ -37,10 +36,9 @@
 .nb-views :is(#viewSeg, #stainSeg) button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--fs-14); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 /* (The painted pill is 30 px; the touch reaches 7 px past it above and below, 44 px in all, unseen.) */
 .nb-views :is(#viewSeg, #stainSeg) button::after { content: ""; position: absolute; inset: -7px 0; }
-.nb-views :is(#viewSeg, #stainSeg) button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; color: var(--text); }
-/* (The gliding piece, seg-glide.js, wears this look: a 30 px pill tinted with the text colour. While the pill folds it travels on the fold's clock, below.) */
-.nb-views :is(#viewSeg, #stainSeg).seg-glide::before { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; border-radius: 15px; }
-@media (forced-colors: none) { .nb-views :is(#viewSeg, #stainSeg).seg-glide button[aria-pressed="true"] { background: transparent; } }
+/* (The chosen view wears the raised key, surface/button.css; the gliding piece, seg-glide.js, draws it: a 30 px pill. While the pill folds it travels on the fold's clock, below.) */
+.nb-views :is(#viewSeg, #stainSeg).seg-glide::before { background: var(--key); box-shadow: var(--shadow-raised); border-radius: 15px; }
+@media (forced-colors: none) { .nb-views :is(#viewSeg, #stainSeg).seg-glide button[aria-pressed="true"] { background: transparent; box-shadow: none; } }
 @media (max-width: 359px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 10px; font-size: var(--t-cap); } }   /* (the full 14 px pill is 340 px wide with four buttons, so it fits from 360 up) */
 @media (max-width: 299px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 6px; } }   /* (Safari's page zoom lays a 390 phone out 260 wide: the pill is 245 px, not 278) */
 /* A phone: the cards (Tests, Treat, Details) and the menus sit above the dock, inset like it, round on every corner. */

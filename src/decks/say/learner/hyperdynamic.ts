@@ -1,5 +1,6 @@
 // The circulation in cirrhosis: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const HYPERDYNAMIC: Readonly<Record<string, LearnerFields>> = {
   rest: {
@@ -43,7 +44,9 @@ export const HYPERDYNAMIC: Readonly<Record<string, LearnerFields>> = {
       + '¶ In this patient the renal retention of sodium depends on the arterial pressure and on the sinusoidal pressure gradient. The urine sodium and the renin '
       + 'follow both, and the blood volume given above is the result. '
       + '¶ The same systems also constrict the renal vessels and reduce the renal blood flow. At the end stage this renal vasoconstriction contributes to '
-      + 'hepatorenal syndrome-acute kidney injury (HRS-AKI). Source: AASLD 2024, Figure 2; Badura 2023; Trebicka and Garcia-Tsao 2025; Kamińska 2026.',
+      + 'hepatorenal syndrome-acute kidney injury (HRS-AKI). '
+      + HRS_AKI + ' '
+      + 'Source: AASLD 2024, Figure 2; Badura 2023; Trebicka and Garcia-Tsao 2025; Kamińska 2026.',
   },
   forward: {
     title: 'Splanchnic inflow and portal pressure',
