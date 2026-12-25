@@ -3,7 +3,6 @@ import type { LearnerFields } from '../learner.ts';
 
 export const CIRCUIT: Readonly<Record<string, LearnerFields>> = {
   ohm: {
-    title: 'Pressure, flow and resistance',
     line: 'The pressure drop across a segment equals its flow times its resistance (ΔP = Q × R). Across the liver it rises when the flow or the resistance rises, and '
       + 'usually both rise.',
     notes: 'Blood flows through a vessel because the pressure at its entrance is higher than the pressure at its exit. The difference between them is the pressure '

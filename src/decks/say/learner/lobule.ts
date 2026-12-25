@@ -50,7 +50,6 @@ export const LOBULE: Readonly<Record<string, LearnerFields>> = {
       + 'the disease has advanced.',
   },
   schisto: {
-    title: 'Schistosomiasis',
     notes: 'The eggs of Schistosoma mansoni and japonicum reach the liver in the portal blood. The inflammation around them obliterates small vessels and heals into '
       + 'pipestem fibrosis. Less of the vascular bed remains open, and its resistance to portal flow increases. '
       + '¶ The pressure rises in the portal vein and in the splenic vein, so varices and splenomegaly develop. Beyond the venules the pressure falls. The sinusoidal '
@@ -66,7 +65,6 @@ export const LOBULE: Readonly<Record<string, LearnerFields>> = {
       + 'eggs, lie in the portal tracts. A needle core can miss the large tracts, and ultrasound grades periportal fibrosis better than biopsy does.',
   },
   cirr: {
-    title: 'Cirrhosis',
     notes: 'In chronic liver injury the stellate cells in the space of Disse are activated and produce collagen. The sinusoidal endothelium also gains a basement '
       + 'membrane, and this change is called capillarization. Fibrosis and regenerative nodules distort and compress the sinusoids. This structural component '
       + 'accounts for about three quarters of the increased resistance. '
@@ -85,7 +83,6 @@ export const LOBULE: Readonly<Record<string, LearnerFields>> = {
       + 'cACLD with a BMI below 30, an LSM {fact:lsm.rulein} rules it in without a catheter.',
   },
   sos: {
-    title: 'Sinusoidal obstruction syndrome (SOS)',
     line: 'Sloughed endothelial cells occlude the sinusoids and the small central veins, between the wedged and the free positions. The HVPG rises to {hvpg} and the '
       + 'portal vein pressure to {pv}.',
     notes: 'The sinusoidal endothelium is injured by myeloablative conditioning, by oxaliplatin, or by pyrrolizidine alkaloids in herbal teas. The injured cells round '
@@ -108,7 +105,6 @@ export const LOBULE: Readonly<Record<string, LearnerFields>> = {
       + '¶ When the diagnosis is unclear and the platelet count is low, a transjugular biopsy gives the histology and the HVPG in one procedure.',
   },
   cong: {
-    title: 'Congestive hepatopathy',
     notes: 'The high right atrial pressure is transmitted back through the hepatic veins, which have no valves, to the central veins and the sinusoids of zone 3. When '
       + 'the cardiac output is also low, less oxygen reaches the liver. The hepatocytes of zone 3 receive the least, and they atrophy and undergo necrosis. The '
       + 'congested dark centers of the lobules alternate with paler tissue around the portal tracts, and the cut surface has a nutmeg appearance. Over years, '
@@ -145,7 +141,6 @@ export const LOBULE: Readonly<Record<string, LearnerFields>> = {
       + 'AASLD 2024 Table 1 and p. 1181.',
   },
   summary: {
-    title: 'Site of resistance in each disease',
     notes: 'The rows follow the path of the blood from the portal tract to the central vein. Among these diseases the HVPG rises only in cirrhosis and SOS. '
       + '¶ The ascitic total protein depends on the sinusoidal wall. It is low when the wall is capillarized and high when the wall remains fenestrated, as in '
       + 'congestive hepatopathy. In SOS it varies, so it does not locate the resistance there. Presinusoidal disease causes ascites less often, and not through the '

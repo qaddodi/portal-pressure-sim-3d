@@ -22,7 +22,6 @@ export const PREGNANCY: Readonly<Record<string, LearnerFields>> = {
   },
   weeks: {
     title: 'Blood volume and cardiac output in pregnancy',
-    line: 'At 24 weeks’ gestation, in a good responder to propranolol, blood volume is {bv} and cardiac output {co}.',
     notes: 'In pregnancy, estrogen and progesterone dilate the systemic arterioles, and the systemic vascular resistance falls. The renin–angiotensin–aldosterone '
       + 'system is activated, and the kidneys retain sodium and water. Blood volume therefore rises by 30% to 50%, mostly in the first and second trimesters, and it '
       + 'peaks around 32 weeks. Stroke volume and heart rate rise, and the cardiac output rises with them. '
@@ -33,7 +32,6 @@ export const PREGNANCY: Readonly<Record<string, LearnerFields>> = {
   },
   inflow: {
     title: 'Portal inflow and portal pressure',
-    line: 'On propranolol her portal flow is {pvFlow} and her HVPG {hvpg}. Without propranolol, both the flow and the pressure are higher.',
     notes: 'The splanchnic arterioles also dilate in pregnancy, and portal inflow increases. The normal liver has a low resistance and compliant vessels, and it '
       + 'accommodates the inflow by sinusoidal recruitment with little change in the portal pressure. A cirrhotic liver cannot do this. For this reason the varices '
       + 'enlarge most in the second trimester, when blood volume and cardiac output rise fastest. '
@@ -66,7 +64,6 @@ export const PREGNANCY: Readonly<Record<string, LearnerFields>> = {
   },
   delivery: {
     title: 'Labor and delivery',
-    line: 'Repeated Valsalva in the second stage is thought to raise the risk of variceal bleeding, so the second stage is shortened. At 38 weeks her HVPG is {hvpg}.',
     notes: 'During Valsalva the intra-abdominal pressure rises, and this may increase the risk of variceal bleeding. The second stage is usually shortened by assisted '
       + 'delivery with forceps or vacuum. AASLD 2021 advises an assisted second stage and says that the mode of delivery follows obstetric indications. '
       + '¶ Baveno VIII gives a weak recommendation (8.19) to prefer vaginal delivery to cesarean when there is no obstetric contraindication and the platelet count '
@@ -78,7 +75,6 @@ export const PREGNANCY: Readonly<Record<string, LearnerFields>> = {
   },
   after: {
     title: 'Return to baseline after delivery',
-    line: 'On propranolol the HVPG falls to {hvpg}, and blood volume falls back to {bv}. The Baveno VIII breastfeeding advice is written for vascular liver disease.',
     notes: 'After delivery the blood volume and the cardiac output decrease, the portal inflow decreases with them, and the portal pressure falls. The circulation '
       + 'returns to baseline over about {fact:interval.range-6-to-12-weeks}, and no Baveno VIII statement gives that figure. '
       + '¶ Propranolol is continued, and Baveno VIII says that nonselective beta-blockers are safe during breastfeeding. Hepatic decompensation can still occur in '

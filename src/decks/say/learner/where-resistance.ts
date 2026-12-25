@@ -3,7 +3,6 @@ import type { LearnerFields } from '../learner.ts';
 
 export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
   a1: {
-    title: 'Case 1: small varices and high liver stiffness',
     line: 'This patient has cirrhosis after hepatitis C. The pressure drop is in the sinusoids, inside the HVPG bracket, so the HVPG, {hvpg}, accounts for almost the '
       + 'whole PPG.',
     notes: 'In cirrhosis fibrosis and regenerative nodules narrow the sinusoids, and the resistance to portal flow increases there. The veins upstream and downstream '
@@ -13,7 +12,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
       + '¶ The thrombocytopenia, the high liver stiffness and the varices all reflect the resistance at this one level.',
   },
   a2: {
-    title: 'Case 2: varices after neonatal umbilical vein catheterization',
     line: 'This patient has portal vein thrombosis (PVT) with a cavernoma. The pressure drop is at the thrombus, upstream of the wedged position, so the HVPG stays at '
       + '{hvpg}.',
     notes: 'Neonatal umbilical vein catheterization is a classic cause of portal vein thrombosis in childhood. When the portal vein is occluded, the pressure rises in '
@@ -22,7 +20,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
       + '¶ The liver parenchyma is normal and the sinusoidal pressure is not raised, so ascites is less common.',
   },
   a3: {
-    title: 'Case 3: ascites, and a JVP that rises on inspiration',
     line: 'This patient has constrictive pericarditis. The noncompliant pericardium raises the [right atrial pressure](ra), and every venous pressure upstream rises '
       + 'with it.',
     notes: 'The resistance lies in the pericardium, which restricts the diastolic filling of the heart. Blood accumulates in the right atrium, and its pressure is '
@@ -34,7 +31,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
       + 'pressures are both high. Source: Fortea 2020; Chang and Oh 2019.',
   },
   a4: {
-    title: 'Case 4: tender hepatomegaly and ascites after comfrey tea',
     line: 'This patient has sinusoidal obstruction syndrome (SOS). Pyrrolizidine alkaloids in comfrey injure the sinusoids and the small central veins, upstream of '
       + 'the catheter tip, so the HVPG rises.',
     notes: 'The alkaloids injure the sinusoidal endothelium. The injured cells detach and are carried downstream, and they obstruct the flow of blood through the '
@@ -45,7 +41,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
       + 'measured had a low one. The protein therefore does not separate this case from cirrhosis. Source: Liu, BMC Gastroenterol 2020, PMID 32019495; Mohty 2015.',
   },
   a5: {
-    title: 'Case 5: large varices and normal liver stiffness',
     line: 'This patient has schistosomiasis. The eggs lodge in the portal venules, upstream of the sinusoids, so the HVPG stays at {hvpg} with a patent portal vein.',
     notes: 'Schistosoma mansoni is endemic around Lake Victoria. The eggs cause periportal fibrosis, and the resistance of the portal venules increases. The pressure '
       + 'rises in the portal vein, and large varices and splenomegaly develop. The hepatocytes are spared, so the liver tests, the liver stiffness and the albumin '
@@ -53,7 +48,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
       + '¶ The catheter readings resemble those of case 2. The patency of the portal vein distinguishes the two.',
   },
   a6: {
-    title: 'Case 6: ascites and dilated flank veins',
     line: 'This patient has an IVC web. The pressure drop lies between the IVC and the [right atrium](ra), outside the span of the PPG.',
     notes: 'A membranous web of the suprahepatic IVC is a common cause of hepatic venous outflow obstruction in South Asia. The pressure in the IVC rises below the '
       + 'web, which causes the leg edema, and collateral veins on the flanks carry blood around the obstruction. The hepatic veins drain into this high-pressure '
@@ -71,7 +65,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
   },
   doppler: {
     title: 'Doppler ultrasound of the portal vein in cases 2 and 5',
-    line: 'Cases 2 and 5 both have a low HVPG and a raised PPG. The portal vein has flow in case 5 (schistosomiasis) and none in case 2 (portal vein thrombosis).',
     notes: 'Doppler ultrasound is the first-line test for portal vein thrombosis. It shows solid material in the vein, or a network of porto-portal collaterals that '
       + 'suggests a cavernoma. In case 2 this network carries portal flow around the thrombosed trunk. In case 5 the trunk is patent, because the resistance lies '
       + 'beyond it in the portal venules. '
@@ -80,7 +73,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
   },
   causes: {
     title: 'Site of the pressure drop in each case',
-    line: 'The pressure falls where the resistance lies. In the IVC web and constrictive pericarditis the raised IVC pressure is subtracted, so the PPG misses them.',
     notes: 'Portal hypertension is classified by the site of the resistance. The figure follows the pressure from the intestine to the heart. It falls steeply in the '
       + 'sinusoids in cirrhosis, just after them in sinusoidal obstruction, in the portal venules in schistosomiasis, and across the thrombus in portal vein '
       + 'thrombosis. Source: AASLD 2024 Table 1.',
@@ -98,7 +90,6 @@ export const WHERE_RESISTANCE: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Level of resistance from the pressure profile',
-    line: 'The HVPG detects only sinusoidal and postsinusoidal resistance. A high portal pressure with a normal PPG points to the IVC or the heart.',
     notes: 'The PPG also spans the portal vein and the portal venules, but it ends at the IVC. When the HVPG and the PPG are both normal and the portal pressure is '
       + 'high, the comparison of the IVC pressure with the right atrial pressure locates the resistance. '
       + '¶ The ascitic fluid gives additional information. Protein-rich ascites suggests sinusoidal congestion caused by downstream resistance. Ascites is absent in '

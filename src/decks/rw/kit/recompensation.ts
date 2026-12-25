@@ -218,7 +218,7 @@ const RECOMPENSATION_DATA: CopiedDeck = {
      + "{fact:carvedilol.hold.sbp} (or the MAP {fact:carvedilol.hold.map}) or HRS-AKI develops, and restarting it when these resolve.",
    "ask": [
     "What are the maximum daily doses of spironolactone and furosemide?",
-    "{fact:spironolactone.max-400-mg} of spironolactone and {fact:spironolactone.dose-160-mg} of furosemide."
+    "{fact:spironolactone.max-400-mg} of spironolactone and {fact:furosemide.dose-160-mg} of furosemide."
    ],
    "question": "How is his first ascites treated, and what are the top daily doses?"
   },

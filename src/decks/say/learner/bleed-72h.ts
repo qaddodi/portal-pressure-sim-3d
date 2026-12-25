@@ -30,7 +30,6 @@ export const BLEED_72H: Readonly<Record<string, LearnerFields>> = {
   },
   volume: {
     title: 'Transfusion and portal pressure',
-    line: 'The target is {fact:hb.transfuse.target} once he is stable. A second unit brings the blood pressure to {map}, and the portal pressure rises to {pv}.',
     notes: 'When the lost volume is replaced, more blood enters the portal circulation, and the rebound in its pressure can lead to further bleeding. In the figure '
       + 'both pressures climb as blood is replaced, and the curve is illustrative and was not measured in patients. '
       + '¶ Villanueva and colleagues (NEJM 2013, Barcelona, Spain) randomized 921 patients with severe upper GI bleeding, stratified by cirrhosis, to transfusion '
