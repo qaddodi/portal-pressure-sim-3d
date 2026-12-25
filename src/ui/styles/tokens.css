@@ -96,6 +96,8 @@
   --shadow-pill: calc(1px * var(--light-slant)) 1px 2px rgb(var(--shadow-rgb) / .08), var(--shadow-pill-edge);
   /* the raised part of a control: the chosen word of a segmented switch, the open tab, the glide's pill (it was typed by hand in 8 sheets, tests/css-shape-ratchet.test.ts) */
   --shadow-raised: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline);
+  /* the raised key's face; the dark looks lift it below, where a surface is darker than its track */
+  --key: var(--surface);
   /* shape: three radii by hierarchy, and a pill for chips */
   --r-control: 6px; --r-inner: 10px; --r-card: 16px; --r-pill: 999px;
   /* a button's press and its off state, one of each for every button (docs/approved/buttons.md "Moves"; 4 Dec UI review K-08, K-09):
@@ -206,6 +208,8 @@
   --ease-arrive: cubic-bezier(.2, .8, .2, 1); --ease-move: cubic-bezier(.5, 0, .5, 1); --ease-in: cubic-bezier(.4, 0, 1, 1);
   --ease: var(--ease-arrive);
 }
+/* a dark look's raised key is lit with a little ink, so it stands out of its track (25 Dec 2026) */
+:root[data-theme="dark"] { --key: color-mix(in srgb, var(--text) 12%, var(--surface-2)); }
 :where(:root[data-layout="tablet-tall"]) { --dock-col-l: var(--col-inset); --dock-col-r: var(--col-inset); }   /* (an upright iPad: the dock and everything on it stand in the 70 % column; set on a name of their own so this rule needs no weight to win over :root) */
 /* (touch: the one number a finger needs; every control that reads --hit follows, nothing sets it per surface) */
 @media (pointer: coarse) { :root { --hit: 44px; } }
