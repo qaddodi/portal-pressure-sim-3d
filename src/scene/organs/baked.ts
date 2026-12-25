@@ -94,17 +94,17 @@ export function encodeOrgans(
     a.ringD = w.add(Uint8Array.from(g.getAttribute('ringD').array, (v) => v));
     const prof = g.userData.rimProfile as number[] | undefined;   // (rim-profile.ts: two whole bytes a vertex and the organ's eight-point profile)
     if (prof) for (const k of ['rimD', 'rimC']) a[k] = w.add(Uint8Array.from(g.getAttribute(k).array, (v) => Math.round(v * 255)));
-    // (the normals are guessed, not kept whole: the shade's from the file's own triangles, the hull's from the shade's; 195 kB off the first load, the same bits back)
+    // (the normals are guessed, not kept whole: the shade's from the organ's kept normals, else its triangles', the hull's from the shade's; the same bits back)
     const grid = gridNormals(q, sub ? splitIndex(Uint16Array.from(ix)).index : idx), guess = codesOf(grid);
+    const tube = !!g.userData.tube, nrm = tube || !gridKeepsNormals(grid, g.getAttribute('normal').array), own = nrm ? codesOf(g.getAttribute('normal').array) : guess;
     const shade = codesOf(g.getAttribute('shadeN').array);
-    a.shadeN = w.add(fold(shade, guess));
+    a.shadeN = w.add(fold(shade, own));
     a.hullN = w.add(fold(codesOf(g.getAttribute('hullN').array), shade));
     const eso = g.getAttribute('esoA');
     if (eso) a.esoA = w.add(eso.array as Float32Array);
     const extra = EXTRA_ATTRS.filter((k) => g.getAttribute(k));
     for (const k of extra) a[k] = w.add(Float32Array.from(g.getAttribute(k).array));
-    const tube = !!g.userData.tube, nrm = tube || !gridKeepsNormals(grid, g.getAttribute('normal').array);
-    if (nrm) a.nrm = w.add(fold(codesOf(g.getAttribute('normal').array), guess));
+    if (nrm) a.nrm = w.add(fold(own, guess));
     head.organs.push({
       id, a, verts: n, indices: idx.length, wide, eso: !!eso,
       ...(sub ? { sub: parent!.length } : {}),
@@ -183,12 +183,12 @@ export function decodeOrgans(buf: ArrayBuffer): BakedOrgans | null {
       g.setAttribute('depthAo', new BufferAttribute(get<Uint8Array>(A.depthAo), 1, true));
       g.setAttribute('ringD', new Float32BufferAttribute(Float32Array.from(get<Uint8Array>(A.ringD)), 1));
       if (o.prof) { for (const k of ['rimD', 'rimC']) g.setAttribute(k, new Float32BufferAttribute(Float32Array.from(get<Uint8Array>(A[k]), (v) => v / 255), 1)); g.userData.rimProfile = o.prof; }
-      const guess = codesOf(g.getAttribute('normal').array), shade = unfold(get<Int16Array>(A.shadeN), guess);
+      const guess = codesOf(g.getAttribute('normal').array), kn = o.nrm ? unfold(get<Int16Array>(A.nrm), guess) : guess, shade = unfold(get<Int16Array>(A.shadeN), kn);
       const kept = [['shadeN', shade], ['hullN', unfold(get<Int16Array>(A.hullN), shade)]] as const;
       for (const [k, codes] of kept) { const f = new Float32Array(n * 3); octDecode(codes, f); g.setAttribute(k, new Float32BufferAttribute(f, 3)); }
       if (o.eso) g.setAttribute('esoA', new Float32BufferAttribute(get<Float32Array>(A.esoA), 1));
       for (const k of o.extra ?? []) g.setAttribute(k, new Float32BufferAttribute(get<Float32Array>(A[k]), 1));
-      if (o.nrm) { const f = new Float32Array(n * 3); octDecode(unfold(get<Int16Array>(A.nrm), guess), f); g.setAttribute('normal', new Float32BufferAttribute(f, 3)); }
+      if (o.nrm) { const f = new Float32Array(n * 3); octDecode(kn, f); g.setAttribute('normal', new Float32BufferAttribute(f, 3)); }
       if (o.tube) g.userData.tube = true;
       g.computeBoundingBox(); g.boundingSphere = null;
       return [o.id, g];
