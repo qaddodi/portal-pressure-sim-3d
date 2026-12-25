@@ -407,8 +407,9 @@ const PERICARDIAL_FILL = 0.6;   // constriction limits diastolic filling: the he
 //   k: share of the deficit refilled, max: reservoir limit (mL), tau: seconds; cirrhotic vasoplegia (vascular
 //   hyporeactivity to vasoconstrictors) blunts it by up to `cirr`;
 // - the volume afferent (cardiopulmonary receptors and the narrowing pulse pressure): drives the sympathetic tone
-//   per fraction of the patient's own volume lost, before the mean pressure falls.
-export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 1.5, chrono: 0.4 };
+//   per fraction of the patient's own volume lost, before the mean pressure falls. Halved from 1.5 on 25 Dec (his ruling): the
+//   volunteer studies (Johnson 2014, Tomo 2021) rise less than the ATLS classes the first value was fitted to.
+export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 0.5, chrono: 0.4 };
 // Extra venous capacitance of cirrhosis, mL per mmHg of rising filling pressure at full splanchnic vasodilation; it grows with the square of the vasodilation.
 // Fitted jointly, 21 Dec 2026, to Umgelter 2008, Hadengue 1992 and Andreu 2002 at an assumed 70 kg (validation/EVIDENCE.md, "Venous capacitance in cirrhosis").
 const VENOUS_RESERVE_C = 90;
@@ -536,14 +537,14 @@ const MAP_SET = 93, MAP_DROP = 14;
 //   circulation back out, so a unit raises the hemoglobin by about 1 g/dL once it has settled, not the 0.4 it adds at once.
 //   `refillTau`: seconds, one time constant (about 90 % back by a day; hb-refill.js REFILL_TAU_S, which the app's Hb plot reads too);
 // - the anemia of chronic liver disease (marrow suppression, chronic loss, shortened red cell life, hypersplenism): the
-//   red cell mass the marrow keeps is a share of the healthy one, lower with the cirrhosis and the spleen's size; most
-//   decompensated patients sit near 10 to 11 g/dL, compensated near 13. `marrowDays`: the anemia's own time constant;
+//   red cell mass the marrow keeps is a share of the healthy one, lower with the cirrhosis and the spleen's size; small, because the
+//   plasma expansion already dilutes (26 Dec, his ruling; Simbrunner 2020: 12.0 at HVPG 18.8, Villanueva 2016: 13.7 to 14.7). `marrowDays`: the anemia's own time constant;
 // - after a bleed or a transfusion the red cell mass returns to the patient's own: the marrow makes up a loss over weeks
 //   (`upDays`, slower the sicker the liver), and transfused cells above it are cleared as they age (`downDays`).
 // blood.rbc keeps the red cell mass as a healthy marrow would hold it (mL; the true mass is marrow × rbc, slow.marrow), and blood.own
 // is the mass the marrow restores it to. The chronic anemia is the calibration's own (every preset was tuned at its hematocrit), so
 // the blood's viscosity reads rbc (hctEq): only a change from the patient's own (a bleed refilled, a transfusion) thins or thickens it.
-export const RED = { refillTau: REFILL_TAU_S, cirr: 0.25, spleen: 0.01, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
+export const RED = { refillTau: REFILL_TAU_S, cirr: 0.05, spleen: 0.002, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
 // `contr` is derived from `sys` so the two cannot part: the heart carries the extra output at the filling pressure it had, which is what was
 // measured (Clark et al., Am J Obstet Gynecol 1989 [PMID 2603895], ten women at 36 to 38 weeks against 11 to 13 weeks postpartum: systemic resistance
 // down, output and pulse up, and no significant change in central venous pressure, wedge pressure, mean pressure or stroke work; Clapp and Capeless,
