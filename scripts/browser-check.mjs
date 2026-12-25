@@ -8,6 +8,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { dirname, extname, join, normalize, resolve, sep } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { BLANK_UNDER, CLEAR_UNDER, cardFaults, decodePng, figureShares, isNoise } from './browser-lib.mjs';
+/** @import { Card, Check, Fault, Handle, Job, Options, Result, Screen, Walk } from './browser-check-types.d.ts' */
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SIZES = { iphone: { w: 440, h: 956, touch: true, device: 'iPhone 15 Pro Max' }, mac: { w: 1440, h: 900, touch: false, device: 'Desktop Safari' } };
@@ -17,18 +18,6 @@ export const TALKS = ['hvpg', 'variceal-bleed', 'tips-complete'];
 const BOOT_MS = 240000, STEP_MS = 120000;
 /** What a person would see when something broke (shell/AppBoundary, BootCrash, NoWebGL, ErrorNote, LazyBoundary, index.html's cover). */
 const BROKEN = ['.sh-nogl', '.sh-errnote', '.sh-lazyfail', '#boot.failed'];
-
-/** Playwright is not a dependency of this repo, so its handles have no types here (scripts/page-globals.d.ts). @typedef {any} Handle */
-/** @typedef {{ browser: string, dist: string, url: string | null, sizes: string[], talks: string[], slides: number, cap: number,
- *    lanes: number, shots: string, json: string | null }} Options */
-/** @typedef {{ name: string, x: number, y: number, w: number, h: number }} Card */
-/** @typedef {{ moving: boolean, cards: Card[], bad: string[], at: string }} Screen */
-/** @typedef {{ tag: string, step: string, line: string, shot: string, times: number }} Fault */
-/** @typedef {{ tag: string, label: string, at: string, drawn: number, clear: number, cards: number[][] }} Share */
-/** @typedef {{ browser: string, faults: Fault[], steps: string[], shares: Share[] }} Result */
-/** @typedef {(label: string, how?: { talk?: boolean, figure?: boolean, ms?: number }) => Promise<unknown>} Check */
-/** @typedef {{ page: Handle, check: Check, found: (kind: string, text: unknown) => void, go: (query: string) => Promise<unknown> }} Walk */
-/** @typedef {{ size: string, name: string, run: (at: Walk) => Promise<void> }} Job */
 
 /** @param {string[]} argv @returns {Options} */
 export function parseArgs(argv) {
