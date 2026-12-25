@@ -48,6 +48,9 @@ test('the copies outside the window are left out, and come back without the host
   assert.deepEqual(xs(), [0, 10]);
   c.apply(null);
   assert.deepEqual(xs(), [0, 10, 20, 30, 40]);
+  // (and only the copies now drawn are sent up)
+  c.apply({ x0: 15, x1: 35, y0: -1, y1: 1 });
+  assert.deepEqual(m.instanceMatrix.updateRanges, [{ start: 0, count: 2 * 16 }]);
 });
 
 test('the window is what the camera sees, and is kept through a small move', () => {
