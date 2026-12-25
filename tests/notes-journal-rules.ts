@@ -138,9 +138,7 @@ export const LAST_FILL = 0.5;
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
   'budd-chiari': 16, 'varices': 14, 'two-lesions': 12, 'tips-complete': 27, 'circulation': 48, 'hyperdynamic': 47, 'doppler': 44,
   'where-resistance': 16, 'spleen': 44, 'outflow': 33, 'ascites': 14,
-  // 25 Dec, the longer question cards: the node model spills the review onto a 15th sheet; Chromium lays these notes in 14 pages
-  'variceal-bleed': 14,
-  // and its new closing questions do the same to Albumin in the model; Chromium lays it in 10 pages
+  // 25 Dec, Albumin's new closing questions spill the review onto one more sheet in the node model; Chromium lays it in 10 pages
   'albumin': 18,
 };
 export function noStub(t: Laid): string[] {

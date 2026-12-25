@@ -91,3 +91,4 @@ One line each, with the date, so the code can keep a one-clause "why" and point 
 - 25 Dec 2026 (his card: "Fix the ten and do A, B and C"): what leaves the screen keeps its last picture, numbers and place until it has faded (cards, instruments, figure notes, the endoscope view, Tests, Search, step names, time-lapse words); a name lands once.
   A: a slide whose bleed runs on holds the numbers it opened on, only the tracing moves. B: the key and the endoscope view come in with the names, at 1.1 s. C: after a talk the bars come in once, with the person's own patient; the dimming stays.
 - 25 Dec 2026, owner: encephalopathy index Low under 0.35 (was 0.2): schistosomiasis, PSVD and Budd-Chiari read Low; High from 0.45 unchanged.
+- 25 Dec 2026 (his "Fix it use your judgement"): in the variceal bleed talk the vitals are a flowsheet that fills a column a step, not a pressure trace or the dark monitor (`docs/approved/vitals-flowsheet.md`).

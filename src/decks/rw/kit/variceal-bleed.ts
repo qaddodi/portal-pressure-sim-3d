@@ -4,6 +4,10 @@ import { expandFactsIn } from '../../../clinical/expand.ts';
 import { DRAWS } from '../../study-draws.ts';
 import { HRS_AKI } from '../../hrs-aki.ts';
 
+// The two patients' steps as the vital-sign flowsheet columns them: [the slide whose state it is, the column's name].
+const FIRST_BLEED: [string, string][] = [['before', 'Before'], ['tear', 'Rupture'], ['minutes', 'Later'], ['oct', '1 unit'], ['blood', '2 units']];
+const SECOND_BLEED: [string, string][] = [['controlled', 'Day 2'], ['rebleed', 'Rebleed'], ['failure', 'Blood'], ['bridge', 'Balloon']];
+
 const VARICEAL_BLEED_DATA: CopiedDeck = {
  "id": "variceal-bleed",
  "level": "core",
@@ -118,7 +122,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      + "been a nonselective beta-blocker (NSBB), carvedilol, or endoscopic variceal ligation (EVL). He is no longer taking carvedilol, so a beta-blocker will "
      + "not blunt his heart-rate response to blood loss; that changes how the bleed presents, and the case does not establish why he bled. While resuscitation "
      + "is underway, what treatment should begin before endoscopy? The sections that follow give separate reasons for vasoactive therapy and for antibiotic "
-     + "prophylaxis. The trace on the right runs live, beat by beat, for the rest of the talk. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
+     + "prophylaxis. The trace on the right runs live, beat by beat. "
+     + "From the rupture on, the card charts heart rate, blood pressure and hemoglobin at each step. "
+     + "The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
    "ask": [
     "Name three features that predict a first variceal bleed.",
     "Large varices, red wale marks on the varix and advanced liver disease (Child–Pugh B or C)."
@@ -139,10 +145,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "label": "Bleeding varix"
    },
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the bleed",
-    "bp": true
+    "kind": "vitals",
+    "course": FIRST_BLEED
    },
    "data": "tiles",
    "tiles": [
@@ -169,18 +173,16 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "action": [],
    "cam": "bleed",
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the bleed",
-    "bp": true
+    "kind": "vitals",
+    "course": FIRST_BLEED,
+    "later": true
    },
    "data": "tiles",
    "tiles": [
     "map",
     "hr",
     "hb",
-    "hbTo",
-    "renalPerf"
+    "hbTo"
    ],
    "key": [
     "hb",
@@ -373,12 +375,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "cam": "bleed",
    "tool": {
     "kind": "vitals",
-    "show": [
-     "hr",
-     "map",
-     "hb"
-    ],
-    "rail": "hb"
+    "course": FIRST_BLEED,
+    "later": true,
+    "target": true
    },
    "data": "tiles",
    "tiles": [
@@ -662,9 +661,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "VAR"
    ],
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the bleed"
+    "kind": "vitals",
+    "course": SECOND_BLEED
    },
    "data": "tiles",
    "tiles": [
@@ -682,7 +680,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "line": "Band ligation stopped the bleeding. Her heart rate is {hr}; after hemodilution, her hemoglobin is {hb}. Rebleeding {fact:rebleeding.within-5-days} counts as treatment failure.",
    "notes": "The first days after a variceal bleed carry the highest risk of rebleeding. Octreotide is continued for {fact:bleed.vasoactive.days} and ceftriaxone for {fact:ceftriaxone.upto-5-days} (AASLD 2024), "
      + "and an NSBB is started when octreotide is stopped. Iron replacement is considered before discharge for anemia from blood loss. EVL is repeated {fact:bleed.evl.interval} "
-     + "until the varices are eradicated. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG. Sources: Baveno VIII 5.27; AASLD 2024.",
+     + "until the varices are eradicated. Sources: Baveno VIII 5.27; AASLD 2024.",
    "ask": [
     "Why is rebleeding on day 3 not counted as a new bleed?",
     "Baveno VIII defines treatment failure as uncontrolled bleeding or rebleeding {fact:rebleeding.within-5-days} of the index bleed."
@@ -706,10 +704,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "label": "Bleeding varix"
    },
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the rebleed",
-    "bp": true
+    "kind": "vitals",
+    "course": SECOND_BLEED,
+    "later": true
    },
    "data": "tiles",
    "tiles": [
@@ -749,10 +746,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "VAR"
    ],
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the rebleed",
-    "bp": true
+    "kind": "vitals",
+    "course": SECOND_BLEED,
+    "later": true
    },
    "data": "tiles",
    "tiles": [
@@ -805,10 +801,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "kind": "treat"
    },
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the rebleed",
-    "bp": true
+    "kind": "vitals",
+    "course": SECOND_BLEED
    },
    "data": "tiles",
    "tiles": [

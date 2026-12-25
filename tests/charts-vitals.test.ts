@@ -162,11 +162,12 @@ test('the hemoglobin plot: where the EKG was, from the reading now (numbered) al
 // the two ends print the card's own numbers (the big Hb and the slide's settled Hb: one source), and the card is the rail's height.
 test('every Hb plot in every deck: its words never overlap, it stays in its box, its ends are the card\'s own numbers', async () => {
   const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
+  const { NW_IDS } = await import('../src/decks/nw/raw.ts');
   const { loadSource } = await import('../src/decks/source.ts');
   type Sl = { id: string; tool?: Record<string, unknown> };
   const plots: { at: string; tool: Record<string, unknown> }[] = [];
-  for (const id of RW_IDS) for (const s of (await loadSource(id)).slides as Sl[]) if (s.tool?.kind === 'vitals' && s.tool.rail === 'hb') plots.push({ at: `${id}/${s.id}`, tool: s.tool });
-  assert.ok(plots.length >= 1, 'the variceal bleed slide has one');
+  for (const id of [...RW_IDS, ...NW_IDS]) for (const s of (await loadSource(id)).slides as Sl[]) if (s.tool?.kind === 'vitals' && s.tool.rail === 'hb') plots.push({ at: `${id}/${s.id}`, tool: s.tool });
+  assert.ok(plots.length >= 1, 'Bleed in 72 hours has them');
   const pairs = [[10.8226, 8.2665], [13.5, 13.5], [6.4, 5.2], [7.5, 7.4], [12, 7.1], [9, 11.2], [4.8, 4.1]];
   for (const p of plots) {
     const ids = vitalsShown(p.tool as { show?: unknown });
@@ -229,4 +230,60 @@ test('the alarm arrow follows each vital\'s own definition: ▼ where a low valu
     assert.equal(words(f).find((t) => t.startsWith(def.k)), `${def.k} ${want}`, `${def.id} label`);
   }
   assert.equal(alarmArrow('co'), '▲', 'a high cardiac output is an up arrow');
+});
+
+// The flowsheet (owner, 25 Dec: "the data card with vitals suck"; docs/approved/vitals-flowsheet.md).
+test('the bleed talk\'s flowsheet: a column a step of each patient, every number printed once and never over another, nothing moving as it fills', async () => {
+  const { loadSource } = await import('../src/decks/source.ts');
+  const { flowsheetFrame } = await import('../src/ui/charts/vitals/flowsheet.ts');
+  type Sl = { id: string; tool?: { kind?: string; course?: [string, string][]; later?: boolean; target?: boolean } };
+  const slides = (await loadSource('variceal-bleed')).slides as Sl[];
+  const cards = slides.filter((x) => x.tool?.course);
+  assert.deepEqual(cards.map((x) => x.id), ['tear', 'minutes', 'blood', 'controlled', 'rebleed', 'failure', 'bridge']);
+  assert.ok(!slides.find((x) => x.id === 'tear')!.tool!.later, 'the 48 h value waits until the talk has asked about the hemoglobin');
+  const fpAt = (n: number) => ({ hr: 82 + n * 4, sbp: 119 - n * 9, dbp: 68 - n * 3, map: 85 - n * 5, hb: 9.2, hbTo: 7.8 });
+  for (const sl of cards) {
+    const course = sl.tool!.course!, ids = slides.map((x) => x.id);
+    assert.ok(course.every(([id]) => ids.includes(id)), `${sl.id}: every column is a slide of the talk`);
+    const now = course.reduce((best, [id], n) => (ids.indexOf(id) <= ids.indexOf(sl.id) ? n : best), 0);
+    assert.equal(course[now]![0], sl.id, `${sl.id}: the newest column is its own`);
+    const moments = course.map(([, name], n) => ({ name, fp: fpAt(n) }));
+    eachLook((look) => {
+      for (const w of [340, 378, 418, 484, 640]) {
+        const spec = { moments, now, later: !!sl.tool!.later, target: !!sl.tool!.target };
+        const f = flowsheetFrame(spec, ctxOf(look, w));
+        judge(f, look, { onCard: false });
+        const t = f.shapes.filter((x): x is TextShape => x.k === 'text');
+        const box = (x: TextShape) => {
+          const wide = measureText(x), x0 = x.anchor === 'middle' ? x.x - wide / 2 : x.x;
+          return { x0, x1: x0 + wide, y0: x.y - x.size * 0.75, y1: x.y + x.size * 0.22 };
+        };
+        for (let i = 0; i < t.length; i++) for (let j = i + 1; j < t.length; j++) {
+          const a = box(t[i]!), b = box(t[j]!);
+          const hit = a.x0 < b.x1 - 0.5 && b.x0 < a.x1 - 0.5 && a.y0 < b.y1 - 0.5 && b.y0 < a.y1 - 0.5;
+          assert.ok(!hit, `${sl.id} ${w}: "${t[i]!.s}" overlaps "${t[j]!.s}"`);
+        }
+        const early = flowsheetFrame({ ...spec, now: 0 }, ctxOf(look, w));
+        const x = (fr: typeof f) => (fr.shapes.find((q) => q.k === 'text' && q.key === 'head-0') as TextShape).x;
+        assert.equal(early.h, f.h, `${sl.id}: the card keeps its height as columns fill`);
+        assert.equal(x(early), x(f), `${sl.id}: a column never moves`);
+        assert.equal(t.some((q) => q.key === 'hb-later'), !!sl.tool!.later);
+      }
+    });
+  }
+});
+
+test('on paper the flowsheet fills the height it is asked for, and each patient prints the fullest chart once', async () => {
+  const { flowsheetFrame, flowLabel } = await import('../src/ui/charts/vitals/flowsheet.ts');
+  const { supersededCharts } = await import('../src/ui/deck/handout.ts');
+  const at = (hr: number, hb: number) => ({ hr, sbp: 100, dbp: 60, map: 73, hb, hbTo: hb - 1 });
+  const moments = [{ name: 'Before', fp: at(82, 9.2) }, { name: 'Rupture', fp: at(89, 9.2) }, { name: '1 unit', fp: at(93, 8.9) }];
+  const paper = { ...ctxOf('light', 340), paper: true, paperH: 420 };
+  const f = flowsheetFrame({ moments, now: 2, later: true }, paper);
+  const low = Math.max(...f.shapes.map((s) => ('cy' in s ? s.cy : s.k === 'text' ? s.y : 0)));
+  assert.equal(f.h, 420);
+  assert.ok(low > 420 - 45, `the last strip stands near the foot, not at ${low}`);
+  const svg = (now: number) => `<svg aria-label="${flowLabel({ moments, now, later: true })}" data-now="${now}"></svg>`;
+  const charts = [svg(0), svg(1), svg(2)];
+  assert.deepEqual([...supersededCharts(charts)], charts.slice(0, 2), 'a projection that differs from step to step does not keep an earlier chart');
 });

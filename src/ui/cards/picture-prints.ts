@@ -44,7 +44,8 @@ export const PICTURES: Readonly<Record<string, Picture>> = {
     namesItself: true,
   },
   // The bedside monitor prints each vital it shows; with rail 'hb' its Hb plot prints where the hemoglobin settles too (owner, 4 Dec 2026, pick 1a: docs/approved/vitals-hb.md).
-  vitals: { prints: (t) => [...arr(t.show), ...(t.rail === 'hb' && t.hold !== true ? ['hbTo'] : [])], namesItself: false },
+  // (the flowsheet prints heart rate, pressure and hemoglobin now and later: vitals/flowsheet.ts)
+  vitals: { prints: (t) => (t.course ? ['hr', 'map', 'hb', 'hbTo'] : [...arr(t.show), ...(t.rail === 'hb' && t.hold !== true ? ['hbTo'] : [])]), namesItself: false },
   // A curve's key row and x-axis name are its title's words ("{lines} by {axis}", tool-title.ts); the varix and wall-stress chart calls out the HVPG and the varix at the case's marker,
   // and a one-line chart prints the case's reading large with where it is read (22 Dec, look A; curve/solo.ts).
   curve: {
