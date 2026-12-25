@@ -12,10 +12,8 @@ export const TIPPING: Readonly<Record<string, LearnerFields>> = {
       + 'injury. '
       + '¶ The sections that follow describe the precipitants that Baveno VIII names, which are a second liver injury, an infection and surgery. Antibiotic '
       + 'prophylaxis is considered after them. Each course is calculated on carvedilol. Source: Baveno VIII 3.15.',
-    caveat: 'He takes carvedilol, and his hepatitis B is treated.',
   },
   injury: {
-    title: 'A second liver injury',
     line: 'A hepatitis B flare raises the resistance in his fibrotic sinusoids. After two weeks on carvedilol the HVPG is {hvpg}, and the ascites is {asc}.',
     notes: 'The necrosis and the inflammation of a flare disrupt the structure of the liver, and the resistance in the sinusoids increases. The same portal inflow '
       + 'meets this higher resistance at a higher pressure. The injured hepatocytes also synthesize less albumin, and the oncotic pressure of the plasma falls. Both '
