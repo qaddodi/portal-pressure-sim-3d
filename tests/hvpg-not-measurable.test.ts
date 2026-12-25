@@ -25,6 +25,20 @@ import { chipsOf } from '../src/ui/menu/umenu-logic.ts';
 import { hiddenOf, HV_BLOCKED } from '../src/ui/tests/hidden.ts';
 import { stripLabel } from '../src/ui/wallet/wallet-machine.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
+import { HISTORIES, LOAD } from '../src/ui/histories/index.generated.ts';
+import { entriesOf } from '../src/ui/histories/entries.ts';
+import { Timeline, type TimelineHost } from '../src/ui/timeline/model.ts';
+import { caseOf } from '../src/ui/case/story.ts';
+import { viewDayReadings } from '../src/ui/timeline/story.ts';
+import { stripReading } from '../src/ui/timeline/strip.ts';
+import { calmedDays } from '../src/engine/hales/portal/trail-calm.js';
+import { calmedReadings, runsOf, valueAt, HV_DAY_KEYS } from '../src/ui/bigtime/record.ts';
+import { buildData } from '../src/ui/bigtime/data.ts';
+import { entryInOf } from '../src/ui/bigtime/marks.ts';
+import { MEASURES } from '../src/ui/bigtime/measures.ts';
+import { bedsideOf } from '../src/ui/bigtime/view.ts';
+import { SampleFeed, CHANNELS, type FeedFrame } from '../src/ui/tests/feed.ts';
+import { chartRecord } from '../src/ui/record/record.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 ensureChartsBaked();
 
@@ -257,4 +271,62 @@ test('a wedge the engine calls not isolated (a vein-to-vein communication) hides
   assert.equal(hvpgNotMeasurable({ hvpgValid: true }), false);
   // a shut vein keeps its own reason
   assert.equal(hvpgReason({ hvpgValid: false, hvpgReason: 'vein-occluded', wedgeValid: false }), 'vein-occluded');
+});
+
+// (audit, Histories > Budd-Chiari: the day record kept the HVPG with no verdict, so Day 0 read "0.7 mmHg" and the angioplasty "0.6 → 4.4")
+test('the histories: a day or a bedside moment whose HVPG could not be measured is a gap wherever the record is read, and every other reading stands', async () => {
+  const h = HISTORIES.find((x) => x.id === 'hist-bcs')!, b = await LOAD[h.id]!();
+  const shut = b.days.filter((d) => d.v.hvpgValid === 0), open = b.days.find((d) => d.v.hvpgValid === 1)!.day;
+  assert.ok(shut.length > 0 && shut.every((d) => d.day < open), 'shut until the angioplasty, open from it');
+  assert.deepEqual([...HV_DAY_KEYS].sort(), MEASURES.filter((m) => m.hide === 'trueHVPG').map((m) => m.key).sort());
+  for (const k of HV_DAY_KEYS) {
+    const c = calmedReadings(b.days, k), was = calmedDays(b.days, k) as { x: number[]; mid: number[] };
+    assert.deepEqual(c.x, was.x);
+    const alone = (calmedDays(b.days.filter((d) => d.day >= open), k) as { mid: number[] }).mid, from = c.x.findIndex((d) => d >= open);
+    c.mid.forEach((y, i) => { if (c.x[i]! < open) assert.ok(Number.isNaN(y), `${k} Day ${c.x[i]}`); else assert.equal(y, alone[i - from], `${k} Day ${c.x[i]} is calmed from measurable days only`); });
+    const series = { x: c.x, y: c.mid };
+    assert.equal(valueAt(series, 0), null, 'never the first measurable value carried back');
+    assert.equal(runsOf(series)[0]!.x[0], open, 'the line starts where the reading does');
+  }
+  const tl = new Timeline({ cancel: () => undefined, later: () => 0, now: () => 0, say: () => undefined, announce: () => undefined, labelsOf: () => new Map() } as unknown as TimelineHost);
+  tl.adopt(entriesOf(b, h.name), b.snap.params);
+  const { story } = caseOf(tl, b.days, h, () => new Map());
+  for (const d of [0, 2, open - 1]) {
+    assert.deepEqual(viewDayReadings(story, d).rows.map((r) => r.k).filter((k) => k === 'hvpg' || k === 'ppg'), ['ppg'], `Day ${d}`);
+    assert.equal(stripReading(story.series, 'hvpg', d), null);
+  }
+  assert.ok(viewDayReadings(story, open).rows.some((r) => r.k === 'hvpg'));
+  const cards = story.chapters.flatMap((c) => c.moments).filter((m) => m.type === 'key');
+  assert.equal(cards.length, 2);
+  for (const m of cards) assert.ok(!m.nums.rows.some((r) => r.k === 'hvpg'), `${m.head.title}: no HVPG and no change from one`);
+  const data = buildData({ calm: (k) => calmedReadings(b.days, k), entries: tl.entries().map(entryInOf), labelsOf: () => new Map(), hidden: null });
+  assert.equal(valueAt(data.hvpg, 2), null);
+  assert.ok(valueAt(data.hvpg, open) != null && valueAt(data.series.ppg, 2) != null);
+
+  // at the bedside: 8 s with the veins shut, then 8 s open, as the feed adopts them
+  chartRecord.clearAll();
+  const feed = new SampleFeed(), frames = (from: number, hvpgValid: boolean) => {
+    for (let t = from; t < from + 8; t += 0.016) {
+      const samples = Object.fromEntries(['t', ...CHANNELS].map((c) => [c, [t + 0.008, t + 0.016].map((s) => (c === 't' ? s : 7))]));
+      feed.adopt({ samples, day: 0, gen: 1, clock: 'hemo', t: t + 0.016, metrics: { hvpg: 7, hvpgValid } } as unknown as FeedFrame, 0);
+    }
+  };
+  frames(10, false);
+  assert.equal(feed.days.at(-1)!.v.hvpgValid, 0);
+  frames(18, true);
+  assert.equal(feed.days.at(-1)!.v.hvpgValid, 1);
+  const bed = bedsideOf(chartRecord), a = chartRecord.visits()[0]!.a, s = 1 / 86400;
+  for (const k of ['hvpg', 'wedge', 'hv']) assert.equal(bed.read(k, a + 6 * s), null, `${k} before`);
+  assert.equal(bed.read('pv', a + 6 * s), 7, 'the portal pressure is read all along');
+  assert.equal(bed.read('hvpg', a + 15 * s), 7);
+  chartRecord.clearAll();
+});
+
+test('the days after a gap are not averaged with the days that could not be measured, and a removed spleen is no length', async () => {
+  const days = [0.6, 0.6, 0.6, 0.6, 5, 5, 5, 5].map((hvpg, day) => ({ day, v: { hvpg, hvpgValid: day < 4 ? 0 : 1 } }));
+  const { calmedReadings } = await import('../src/ui/bigtime/record.ts');
+  assert.deepEqual(calmedReadings(days, 'hvpg').mid.slice(4), [5, 5, 5, 5]);
+  const { MEASURE_OF } = await import('../src/ui/bigtime/measures.ts');
+  assert.equal(MEASURE_OF.spl!.words(0), 'Removed');
+  assert.equal(MEASURE_OF.spl!.words(12), '12.0 cm');
 });

@@ -25,8 +25,8 @@ test('the wallet swaps and a new slide brings the words back without counting as
 
 const stops = stopsOf(HVPG_DECK);
 
-test('the talk plays title, the 16 slides (the deck\'s 13, two from the gradients talk, 2 Dec 2026, and the Garcia-Tsao paper, 11 Dec; a case first where a slide has one), quick check', () => {
-  assert.deepEqual(stops.map((s) => (s.kind === 'slide' ? s.slide.id : s.kind)), ['title', 'route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary', 'check']);
+test('the talk plays title, the 16 slides the deck holds (reshaped 23 and 24 Dec 2026; a case first where a slide has one), quick check', () => {
+  assert.deepEqual(stops.map((s) => (s.kind === 'slide' ? s.slide.id : s.kind)), ['title', 'route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'wedge-low', 'wedge-leak', 'wedge-rewedge', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'plane', 'summary', 'check']);
   const walk = [first()]; for (let p = first(), n = next(stops, p); n.stop !== p.stop || n.beat !== p.beat; p = n, n = next(stops, p)) walk.push(n);
   const beats = stops.flatMap((s, i) => Array.from({ length: s.kind === 'slide' ? s.beats : 1 }, (_, b) => `${i}.${b}`));
   assert.deepEqual(walk.map((p) => `${p.stop}.${p.beat}`), beats);

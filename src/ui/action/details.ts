@@ -3,6 +3,7 @@
 // The words are lifted by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the formulas' answers by
 // tests/action-details.test.ts (tests/fixtures/details-baseline.json). Pure: nothing here draws.
 import { asName } from '../../shared/vessel-name.ts';
+import { absentWord } from '../../shared/cuts.ts';
 import { NODES, dMinOf } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { dopplerVel } from '../../scene/lenses/vel-normal.js';
@@ -95,7 +96,7 @@ const ORGAN_READ: Record<string, ((env: Env) => string)[]> = {
   heart: [({ f }) => mmHg(pf(f)[NI.RA!]!), (e) => lpm(m(e).co), (e) => num(m(e).map, 0, ' mmHg'), (e) => num(m(e).hr, 0, ' /min')],
   varices: [({ f }) => mmHg(pf(f)[NI.VAR!]!), (e) => num(m(e).varix.d, 1, ' mm'), (e) => num(m(e).varix.ratioShown * 100, 0, '% of tear stress'), (e) => String(m(e).varix.grade.label)],
   gastric: [({ f }) => mmHg(pf(f)[NI.GV!]!), (e) => num(m(e).gastricVarix.d, 1, ' mm'), (e) => num(m(e).gastricVarix.ratioShown * 100, 0, '% of tear stress')],
-  spleen: [(e) => num(m(e).spleen.length, 1, ' cm'), (e) => plateletReading(m(e).spleen.platelets)],
+  spleen: [(e) => absentWord('spleen', m(e).spleen.length) ?? num(m(e).spleen.length, 1, ' cm'), (e) => plateletReading(m(e).spleen.platelets)],
   abdomen: [(e) => num(m(e).ascites.volume / 1000, 2, ' L'), (e) => num(Math.round(m(e).ascites.ratePerDay / 100) * 100 || 0, 0, ' mL/day'), (e) => num(m(e).ascites.iap, 1, ' mmHg'), (e) => num(m(e).ascites.hepLymph, 1, ' mL/min')],
 };
 function organDetails(id: string): Details | null {

@@ -1,4 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { usePanelRoom } from '../surface/room.ts';
+import { pillSpace } from './room.ts';
 import { clock } from '../../clock/frame.ts';
 import { useShell } from './store.ts';
 import { setFootNote } from './foot-note.ts';
@@ -57,6 +59,8 @@ export function Toast() {
   // (Esc lets the note go as one step of the page's Esc order, keys/escape.ts 'toast': one Esc closes one thing, I-20)
   const down = useRef<{ x: number; y: number } | null>(null);
   const cardH = useActionRoom((s) => s.h);   // (the note's rect is measured again when a docked card comes or goes: it stands above it)
+  // (a phone's Treat sheet stands over the foot as a docked card does: the note rides above it, so a change's Undo can be pressed)
+  const sheetH = usePanelRoom((s) => { const b = s.boxes.treat; return b?.side === 'foot' ? Math.max(0, Math.round(b.rect.h - pillSpace())) : 0; });
   // the note's rect, measured when it shows or changes size (the layout's own place, not the transition's: the note slides 10 px up as it comes in), for the figure's names to keep out of
   useEffect(() => {
     const n = el.current;
@@ -65,7 +69,9 @@ export function Toast() {
       if (!t) { setFootNote(null); return; }
       const p = n.offsetParent?.getBoundingClientRect(), w = n.offsetWidth, h = n.offsetHeight;
       if (!p || !w || !h) return;
-      const x0 = Math.round(p.left + n.offsetLeft - w / 2), y0 = Math.round(p.top + n.offsetTop - useActionRoom.getState().h);   // (the note stands above a docked action card by `translate`, which the layout's offsetTop leaves out)
+      // (the note stands above a docked action card or the Treat sheet by `translate`, which the layout's offsetTop leaves out)
+      const over = Math.max(0, sheetH - useActionRoom.getState().h), x0 = Math.round(p.left + n.offsetLeft - w / 2);   // lint-ok layout-read: once per note or resize
+      const y0 = Math.round(p.top + n.offsetTop - useActionRoom.getState().h - over);   // lint-ok layout-read: once per note or resize
       setFootNote({ x0, y0, x1: x0 + w, y1: y0 + h });
     };
     put();
@@ -74,10 +80,11 @@ export function Toast() {
     ro.observe(n);
     addEventListener('resize', put);
     return () => { ro.disconnect(); removeEventListener('resize', put); };
-  }, [t, view.text, label, cardH]);
+  }, [t, view.text, label, cardH, sheetH]);
   const m = /^(.+?[.!?:])\s+(.+)$/.exec(view.text);   // the first sentence carries the weight, the rest is said quieter (B1)
   return (
     <div ref={el} className="sh-toast" data-glass role="status" aria-live="polite" data-on={!!t} data-tone={view.tone} data-action={label ? '' : undefined} data-swap={swap ? '' : undefined}
+      data-over={sheetH ? '' : undefined} style={sheetH ? ({ '--note-over': `${sheetH}px` } as CSSProperties) : undefined}
       onPointerEnter={() => useShell.getState().holdToast(true)} onPointerLeave={() => useShell.getState().holdToast(false)}
       onPointerDown={(e) => { down.current = { x: e.clientX, y: e.clientY }; }}
       onPointerUp={(e) => { const d = down.current; down.current = null; if (d && (e.clientY - d.y > TOAST_DOWN_PX || Math.abs(e.clientX - d.x) > TOAST_SIDE_PX)) useShell.getState().dismissToast(); }}

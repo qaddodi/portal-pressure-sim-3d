@@ -34,7 +34,8 @@ export { talkWholeShot as titleShot } from './hp/cams.ts';
 
 const mutable = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 
-export const HVPG_DECK: Deck = (() => {
+/** Built at import, and again when the words' size changes (registry.ts). */
+export function buildHvpg(): Deck {
   const full = toDeck(withOverlay(HVPG_BASE));
   const plates = new Map(Object.entries(SLICE).map(([id, keys]) => {
     const f = full.slides.find((x) => x.id === id) as Readonly<Record<string, unknown>> | undefined;
@@ -52,4 +53,5 @@ export const HVPG_DECK: Deck = (() => {
   }
   // (the quick check is the deck's four questions: the check card pages them on an iPhone on its side, cards/CheckCard.tsx)
   return { ...full, slides: full.slides.map((s) => plates.get(s.id) ?? s) };
-})();
+}
+export const HVPG_DECK: Deck = buildHvpg();

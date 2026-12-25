@@ -13,7 +13,8 @@ const mk = (tag: string): FakeEl => {
 };
 const body = mk('body');
 (globalThis as { document?: unknown }).document = { createElement: mk, body };
-const { waitCue, cueWords, CUE_AFTER_MS } = await import('../src/ui/shell/wait-cue.ts');
+const { waitCue, cueWords, CUE_AFTER_MS, CUE_LONG_MS, CUE_LONG_WORDS } = await import('../src/ui/shell/wait-cue.ts');
+const { clock } = await import('../src/clock/frame.ts');
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 test('a wait shorter than the delay shows nothing at all', async () => {
@@ -27,7 +28,7 @@ test('a wait that passes the delay shows the spinner and words, over the figure 
   await wait(120);
   const cue = body.children[0]!;
   assert.ok(cue, 'shown'); assert.equal(cue.attrs.role, 'status');
-  assert.equal(cue.children[1]!.text, cueWords('the sinusoid')); assert.match(cue.children[1]!.text, /^Preparing the sinusoid/);
+  assert.equal(cue.children[1]!.text, cueWords('the sinusoid')); assert.match(cue.children[1]!.text, /^Drawing the sinusoid/);
   assert.equal(cue.children[0]!.tag, 'i', 'the spinner');
   assert.ok(cue.classList.has('on'), 'brought up a task after it was added, so its fade is seen');
   done(); assert.ok(!cue.classList.has('on'), 'fading out');
@@ -45,6 +46,21 @@ test('in a talk the cue stands in the middle of the figure\'s free room and foll
   publishReaderVar('--note-dx', '0px'); publishReaderVar('--note-dy', '-180px');
   assert.deepEqual(cue.vars, { '--note-dx': '0px', '--note-dy': '-180px' });
   done(); publishReaderVar('--note-dx', null); publishReaderVar('--note-dy', null); await wait(400); body.children.length = 0;
+});
+
+test('a figure still being drawn after a long wait says it can take a minute; another wait never does', async () => {
+  body.children.length = 0;
+  clock.setScale(100);
+  const lobule = waitCue('the lobule', { after: 30 }), part = waitCue('this part', { after: 30 });
+  await wait(20);
+  const [a, b] = body.children as [FakeEl, FakeEl];
+  assert.equal(a.children[2]!.children[0]!.text, CUE_LONG_WORDS); assert.equal(b.children.length, 2, 'no second line for other waits');
+  assert.equal(b.children[1]!.text, cueWords('this part'));
+  assert.ok(cueWords('this part').startsWith('Preparing'), 'only a figure being drawn says Drawing');
+  assert.ok(!a.children[2]!.classList.has('on'), 'not at once');
+  await wait(CUE_LONG_MS / 100 + 60);
+  assert.ok(a.children[2]!.classList.has('on'), 'the long wait says so');
+  lobule(); part(); clock.setScale(1); await wait(500); body.children.length = 0;
 });
 
 test('a cue inside a host sits in the host; the default wait is 300 ms', async () => {

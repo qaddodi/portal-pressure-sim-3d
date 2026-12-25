@@ -2,6 +2,7 @@
 // Settings rows (Display: Blur effect, Figure detail, Sharp while moving, Keyboard shortcuts; Diagnostics: frame rate, frame breakdown).
 import { create } from 'zustand';
 import { LOOK_IDS, type LookChoice } from '../looks/looks.ts';
+import { setWordsLarge } from '../shared/words-size.ts';
 import { LITE_KEYS, withLite, type LiteBy, type LiteOwn } from './lite.ts';
 
 /** Settings › Figure detail: three steps, each aimed at a rung of the screen's own ladder of pixel ratios
@@ -10,6 +11,9 @@ import { LITE_KEYS, withLite, type LiteBy, type LiteOwn } from './lite.ts';
  *  (the same as Standard on a 2x screen, which the sheet says). Standard is the default, one step below is Soft, one above Sharp. */
 export const FIGURE_DETAIL = [{ name: 'Soft', aim: 'floor' }, { name: 'Standard', aim: 'default' }, { name: 'Sharp', aim: 'top' }] as const;
 export const FIGURE_DETAIL_DEFAULT = 1;
+
+export const TEXT_SIZES = ['normal', 'large'] as const;
+export type TextSize = (typeof TEXT_SIZES)[number];
 
 export interface Settings {
   look: LookChoice;
@@ -22,6 +26,8 @@ export interface Settings {
   sharpMoving: boolean;
   /** Keyboard shortcuts: single keys on (WCAG 2.1.4). Off leaves Esc and Ctrl or Cmd with a key. */
   keys: boolean;
+  /** Text size: a teaching card's words at their size, or about a fifth bigger (shared/words-size.ts). */
+  textSize: TextSize;
   showFps: boolean;
   showBreakdown: boolean;
   /** Preview pill (preview builds only): the orange "PREVIEW · commit · checks" tab at the top edge. Off by default; on shows it, and Settings › Diagnostics still says which build this is. */
@@ -72,7 +78,8 @@ export const DEPTH_KEYS = ['organDepth', 'tilt', 'dof', 'fluidSurface', 'deviceS
 export type DepthKey = (typeof DEPTH_KEYS)[number];
 export const DEPTH_DEFAULTS: Record<DepthKey, boolean> = { organDepth: true, tilt: true, dof: true, fluidSurface: true, deviceShadow: true };
 export const DEFAULTS: Settings = {
-  look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, keys: true, showFps: false, showBreakdown: false, showBuildPill: false, wordsTop: false,
+  look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, keys: true, textSize: 'normal',
+  showFps: false, showBreakdown: false, showBuildPill: false, wordsTop: false,
   ...DEPTH_DEFAULTS, tiltMotion: false, lite: false, liteBy: null,
 };
 
@@ -93,6 +100,7 @@ export function parseSettings(raw: string | null): Settings {
       blur: bool(o.blur, DEFAULTS.blur),
       figureDetail: !leftSoft && Number.isInteger(o.figureDetail) && o.figureDetail >= 0 && o.figureDetail < FIGURE_DETAIL.length ? o.figureDetail : DEFAULTS.figureDetail,
       sharpMoving: bool(o.sharpMoving, DEFAULTS.sharpMoving), keys: bool(o.keys, true), showFps: bool(o.showFps, false), showBreakdown: bool(o.showBreakdown, false),
+      textSize: TEXT_SIZES.includes(o.textSize) ? o.textSize : DEFAULTS.textSize,
       // (a save from before the pill went off by default holds its old "on" only because that was the default: it is read as no choice)
       showBuildPill: o.pillV === BUILD_PILL_VERSION ? bool(o.showBuildPill, DEFAULTS.showBuildPill) : DEFAULTS.showBuildPill,
       wordsTop: bool(o.wordsTop, false),
@@ -105,7 +113,8 @@ export function parseSettings(raw: string | null): Settings {
 const read = (): Settings => { try { return parseSettings(localStorage.getItem(KEY)); } catch { return parseSettings(null); } };
 // (lite is never saved: only the device's visit-long fallback sets it)
 const pick = (s: Settings): Settings => ({
-  look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, keys: s.keys, showFps: s.showFps, showBreakdown: s.showBreakdown,
+  look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, keys: s.keys, textSize: s.textSize,
+  showFps: s.showFps, showBreakdown: s.showBreakdown,
   showBuildPill: s.showBuildPill, wordsTop: s.wordsTop, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow,
   tiltMotion: s.tiltMotion, lite: false, liteBy: null,
 });
@@ -123,6 +132,7 @@ export const RETIRED_KEYS: readonly string[] = [
 const dropRetired = (): void => { try { for (const k of RETIRED_KEYS) localStorage.removeItem(k); } catch { /* no storage here: nothing was kept */ } };
 dropRetired();
 const initial = read();
+setWordsLarge(initial.textSize === 'large');
 let own: LiteOwn = ownOf(initial);
 // (the saved values of what was set for this visit only: a later save writes these, not the visit's, until the person chooses that switch)
 let held: Partial<Settings> = {};
@@ -155,6 +165,14 @@ export const useSettings = create<Store>((set, get) => ({
   setLite: (on, by) => { const next = { lite: on, liteBy: by, ...withLite(own, on) }; set(next); save({ ...get(), ...next }); },
   reset: () => { const d = parseSettings(null); own = ownOf(d); held = {}; set({ ...d, ...withLite(own, d.lite) }); save(d); },
 }));
+
+// (every path that changes a setting, a reset too, tells the cuts)
+useSettings.subscribe((s) => setWordsLarge(s.textSize === 'large'));
+
+/** Large text is html[data-words="large"]: the stylesheet sizes a teaching card's words under it. */
+export function applyWordsSize(size: TextSize, root: HTMLElement = document.documentElement): void {
+  if (size === 'large') root.setAttribute('data-words', 'large'); else root.removeAttribute('data-words');
+}
 
 /** Blur off is the page's solid look: html[data-noglass] (the stylesheet draws no glass under it). Written before anything paints, then on every change. */
 export function applyGlass(on: boolean, root: HTMLElement = document.documentElement): void {

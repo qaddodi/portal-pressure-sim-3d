@@ -1,9 +1,9 @@
 // The measures the timeline chart can draw (docs/approved/timeline-chart.md): what each is called, its unit and lane, where the record keeps it (feed.ts `days`, day-keys.ts) and how its reading is worded.
 // Pure data and words. The model makes no bilirubin, INR, creatinine or sodium: those are the case's own and appear as words only (CASE_ONLY).
-import { fmt } from '../charts/fmt.ts';
+import { fmt, NOT_SHOWN } from '../charts/fmt.ts';
 import type { TraceKey } from './reader-types.ts';
 import { PSG } from '../../engine/hv-flag.ts';
-import { varixFloorWord } from '../../shared/cuts.ts';
+import { absentWord, varixFloorWord } from '../../shared/cuts.ts';
 import { READING_COLOUR } from '../charts/plot/reading-colours.generated.js';
 
 /** A reading's series token from the charts' one table (READING_COLOUR), without its dashes: one colour per number (L13), so a measure on the Chart wears what its number wears
@@ -66,7 +66,8 @@ export const MEASURES: readonly Measure[] = [
     words: (v) => `${Math.round(v * 100)}%`, on: true },
   { id: 'co', key: 'co', name: 'Cardiac output', short: 'Cardiac output', group: 'heart', lane: 'co', tok: 'tr-ra', scale: same, words: (v) => `${fmt(v, 1)} L/min`, row: (v) => fmt(v, 1), on: false },
   // what the model also computes (metrics.js): the spleen and platelets, the liver's blood flow, the pressure and pulse, the varix, the encephalopathy risk and the hepatic artery's response; all off until chosen
-  { id: 'spl', key: 'spl', name: 'Spleen size', short: 'Spleen', group: 'blood', lane: 'spl', ...rc('spleen'), scale: same, words: (v) => `${fmt(v, 1)} cm`, row: (v) => fmt(v, 1), on: false },
+  { id: 'spl', key: 'spl', name: 'Spleen size', short: 'Spleen', group: 'blood', lane: 'spl', ...rc('spleen'), scale: same, words: (v) => absentWord('spleen', v) ?? `${fmt(v, 1)} cm`,
+    row: (v) => (absentWord('spleen', v) ? NOT_SHOWN : fmt(v, 1)), on: false },
   { id: 'plt', key: 'plt', name: 'Platelets', short: 'Platelets', group: 'blood', lane: 'plt', ...rc('plt'), scale: same,
     words: (v) => `${Math.round(v)}`, row: (v) => String(Math.round(v)), on: false },
   { id: 'pflow', key: 'pflow', name: 'Portal flow', short: 'Portal flow', group: 'liverflow', lane: 'co', ...rc('pvFlow'), scale: same, words: (v) => `${fmt(v, 2)} L/min`, row: (v) => fmt(v, 2), on: false },

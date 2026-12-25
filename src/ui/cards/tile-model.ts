@@ -96,9 +96,12 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
   // (`tips` is the parameters' own answer (stentedBy: every shunt the HVPG is not read beside); a fingerprint that carries no stent flow must not name the same gradient the PPG
   // beside a word that rates it against the PSG's line)
   const beside = tips || hvpgBesideStent(f), st = k === 'hvpg' && beside, psg = k === 'ppg' && beside;
-  const on = !none && !nm && !st && f[k] != null;
+  // (a spleen taken out is no length: "Removed" with no rating, no needle and nothing counted from or to it)
+  const absent = (v: number | null | undefined) => k === 'spleen' && !!absentWord(k, v);
+  const gone = absent(f[k]);
+  const on = !none && !nm && !st && !gone && f[k] != null;
   const x = T.x ?? 1, dg = T.d ?? 1;
-  const r0 = k === 'hvpgFall' ? null : ref?.[k];
+  const r0 = k === 'hvpgFall' || absent(ref?.[k]) ? null : ref?.[k];
   const ok = on && r0 != null;
   // (the number's place keeps its dash and the rating's place says why, as the Tests readouts do: no word the size of a number to fit in a tile)
   const text = nm || st || none ? NOT_SHOWN : tileVal(k, f[k], f);
@@ -119,7 +122,7 @@ export function tileView(k: string, f: Fp, o: { ref?: Fp | null; key?: boolean; 
   } : null;
   return {
     k, name: psg ? PSG.name : T.t, short: psg ? PSG.short : T.n ?? null, unit: none || nm || st || absentWord(k, f[k]) ? '' : T.u, pct: tightUnit(T.u), text, none: none || nm || st,
-    rate: nm || st ? 'none' : cls || (none ? 'none' : 'plain'),
+    rate: nm || st || gone ? 'none' : cls || (none ? 'none' : 'plain'),
     word: nm ? NOT_MEASURABLE : st ? PSG.instead : word, key: !!o.key, bar: st ? null : bar, delta: st ? '' : delta,
     head: { name: psg ? PSG.short : T.n || T.t, text: nm ? NOT_MEASURABLE : text, unit: none || nm || st || absentWord(k, f[k]) ? '' : headUnit(k, T.u) },
   };

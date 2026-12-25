@@ -56,7 +56,7 @@ const isAct = (v: unknown): v is Act => typeof v === 'string' && Object.hasOwn(A
 /** What a phone may ask; places are parts of the computer's window. `pt` points, `tap` enlarges, `turn` turns the figure, `two` zooms and slides it, `fit` puts it back.
  *  `ink` draws; `n` numbers the hold: a place from a lifted one is late. */
 export type PhoneMsg =
-  | { t: 'hello'; proof: string }
+  | { t: 'hello'; proof: string; pad?: boolean }
   | { t: 'next' | 'prev' | 'black' | 'ping' }
   /** `home`: back to the slide a question was asked on; `finish`: the talk ends */
   | { t: 'home' | 'finish' }
@@ -80,9 +80,9 @@ const unit = (v: unknown): v is number => typeof v === 'number' && v >= 0 && v <
 const span = (v: unknown, most: number): v is number => typeof v === 'number' && v >= -most && v <= most;
 export function phoneMsg(m: unknown): PhoneMsg | null {
   if (!m || typeof m !== 'object') return null;
-  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; id?: unknown; proof?: unknown;
+  const o = m as { t?: unknown; a?: unknown; i?: unknown; x?: unknown; y?: unknown; dx?: unknown; dy?: unknown; k?: unknown; s?: unknown; n?: unknown; id?: unknown; proof?: unknown; pad?: unknown;
     q?: unknown; c?: unknown; g?: unknown; v?: unknown; on?: unknown };
-  if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof } : null;
+  if (o.t === 'hello') return typeof o.proof === 'string' ? { t: 'hello', proof: o.proof, ...(o.pad === true ? { pad: true } : {}) } : null;
   if (o.t === 'next' || o.t === 'prev' || o.t === 'black' || o.t === 'ping') return { t: o.t };
   if (o.t === 'home' || o.t === 'finish') return { t: o.t };
   if (o.t === 'find') return str(o.q) && o.q.length <= QUERY && int(o.n) ? { t: 'find', q: o.q, n: o.n } : null;
@@ -142,7 +142,7 @@ export type MacMsg =
   | { t: 'picked'; why: string }
   | PicturePiece
   | { t: 'hello'; proof: string }
-  | { t: 'busy' | 'old' | 'end' | 'ping' };
+  | { t: 'busy' | 'old' | 'removed' | 'end' | 'ping' };
 
 function talkState(s: unknown): s is TalkState {
   if (!s || typeof s !== 'object') return false;
@@ -167,7 +167,7 @@ function isAside(a: unknown): boolean {
 export function macMsg(m: unknown): MacMsg | null {
   if (!m || typeof m !== 'object') return null;
   const o = m as Record<string, unknown>;
-  if (o.t === 'end' || o.t === 'ping' || o.t === 'busy' || o.t === 'old') return { t: o.t };
+  if (o.t === 'end' || o.t === 'ping' || o.t === 'busy' || o.t === 'old' || o.t === 'removed') return { t: o.t };
   if (o.t === 'hello') return str(o.proof) ? { t: 'hello', proof: o.proof } : null;
   if (o.t === 'talk') return talkState(o.s) ? { t: 'talk', s: o.s } : null;
   if (o.t === 'list') {
@@ -210,9 +210,9 @@ export function picturePoint(box: { left: number; top: number; width: number; he
 }
 
 /** The full-screen notice the phone shows instead of the talk, if any. A talk left on the computer is said as ended even when the phone never had it. */
-export function noticeOf(coded: boolean, state: string, talk: boolean, ended: boolean): 'code' | 'old' | 'busy' | 'ended' | 'failed' | 'connecting' | null {
+export function noticeOf(coded: boolean, state: string, talk: boolean, ended: boolean): 'code' | 'old' | 'busy' | 'removed' | 'ended' | 'failed' | 'connecting' | null {
   if (!coded) return 'code';
-  if (state === 'old' || state === 'busy') return state;
+  if (state === 'old' || state === 'busy' || state === 'removed') return state;
   if (ended) return 'ended';
   if (talk) return null;
   return state === 'failed' || state === 'lost' ? 'failed' : 'connecting';
@@ -244,15 +244,12 @@ export function createDoor<L extends { close(): void }>(after: (run: () => void)
 /** The computer's name at the meeting service. */
 export const hostId = (room: string): string => `pps-${room}`;
 
-/** The first phone in keeps the talk (his card, 22 Dec). `before` had it until a reload: it comes back by itself, and another takes its place while the code shows. */
+/** The first phone in keeps the talk (his card, 22 Dec), over a reload of the computer's page too, until he removes it. `before` had it at the last load. */
 export function createSeat(before: string | null = null) {
-  let holder: string | null = null;
-  const seat = (who: string, showing = false): boolean => {
-    if (holder !== null && holder !== who && !(showing && holder === before)) return false;
+  let holder = before;
+  return (who: string): boolean => {
+    if (holder !== null && holder !== who) return false;
     holder = who;
     return true;
   };
-  /** The phone that has the talk is the one from before the reload. */
-  seat.returned = (): boolean => holder !== null && holder === before;
-  return seat;
 }

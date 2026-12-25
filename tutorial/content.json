@@ -55,7 +55,7 @@
           "do": [
             "With **Healthy** loaded, open **Tests**, then **Readouts**. Each reading is a tile, with its rating in words.",
             "Read the **Portal pressure**, the **HVPG** and the **PPG**.",
-            "Open **Settings**, and under **Labels** turn on **Pressures**. Each vessel’s name on the figure now carries its pressure; find the right atrium.",
+            "Open **Settings**, and on **Figure**, under **Labels**, turn on **Pressures**. Each vessel’s name on the figure now carries its pressure; find the right atrium.",
             "Open the menu, choose **Patients**, and under Sinusoidal choose **Clinically significant PH**. Read the same four numbers again."
           ],
           "see": {
@@ -431,11 +431,15 @@
     "settings": [
       [
         "Appearance",
-        "Light, Soft, Dark, Navy, Black, or System to follow the device."
+        "Settings has three tabs: Look, Figure and Tools. On Look: Light, Soft, Dark, Navy, Black, or System to follow the device."
       ],
       [
-        "Display",
-        "Figure: Basic, Balanced or Rich. More holds the figure’s finer switches."
+        "Text size",
+        "On Look. Large makes the words on teaching cards about a fifth bigger."
+      ],
+      [
+        "Figure",
+        "Basic, Balanced or Rich, on the Figure tab. Each figure switch holds the finer ones."
       ],
       [
         "Figure depth",
@@ -443,7 +447,7 @@
       ],
       [
         "Teaching card on top",
-        "Under Display on iPhone and iPad. In slides held upright, the teaching card stands on top with the slide buttons in it, and the instrument card below; swipe down to tuck it."
+        "On Look, on iPhone and iPad. In slides held upright, the teaching card stands on top with the slide buttons in it, and the instrument card below; swipe down to tuck it."
       ],
       [
         "Keyboard shortcuts",
@@ -467,7 +471,7 @@
       ],
       [
         "Copy feedback report",
-        "Copies a report with the build, the device and a link to the exact view. Paste it into a message to the author: the app sends nothing."
+        "On Tools. Copies a report with the build, the device and a link to the exact view. Paste it into a message to the author: the app sends nothing."
       ],
       [
         "Advanced physiology",

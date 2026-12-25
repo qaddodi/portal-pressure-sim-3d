@@ -1,4 +1,5 @@
 import { snapPx } from '../snap-px.ts';
+import { wordsK } from '../../shared/words-size.ts';
 import { readRect, readStyle, readMetric } from '../layout-snap.ts';
 import { oneLineSize, glueFits, titleEms } from './title-breaks.ts';
 import { titleSecondPx, titleRatioFor } from '../layout/device.ts';
@@ -121,7 +122,8 @@ function nearOneLine(ttl: HTMLElement, second: number, lines: () => number): boo
 export function fitTitles(root: HTMLElement | null, ratio: number, narrow = false): void {
   if (!root) return;
   const body = root.querySelector<HTMLElement>('.pz-line');
-  const bodyPx = body ? parseFloat(readStyle(body).fontSize) : 0;
+  // (Large text sizes the words only: the second title size is set from their Normal size)
+  const bodyPx = body ? parseFloat(readStyle(body).fontSize) / (body.closest('.pz-text') && !body.hasAttribute('data-plain') ? wordsK() : 1) : 0;
   if (!bodyPx) return;
   const second = titleSecondPx(bodyPx, ratio);
   // (reads first, then writes: each title's line count read after the last title's write laid the card out again, one layout a title, and the fit of a card with several titles (a compare

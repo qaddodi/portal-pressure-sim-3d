@@ -28,6 +28,7 @@ import { criteriaRows } from '../src/ui/charts/criteria/rows.ts';
 import { deviceClass } from '../src/ui/layout/device.ts';
 import { textWidth } from './text/measure.ts';
 import { wordsHeight, wordsSheet } from './text/words-model.ts';
+import { WORDS_LARGE } from '../src/shared/words-size.ts';
 import { wordsInOf } from './card-model-lib.mjs';
 
 /** @typedef {import('../src/decks/screen-cuts.ts').ToolPart} ToolPart */
@@ -125,8 +126,8 @@ async function partsOf(deckId, slideId, n, last, each = false, tools = /** @type
 }
 
 /** The table for one class: the cut of each slide whose pair does not fit at full type, and the slides whose data card alone is past its room. */
-async function cutsFor(cls, inputs) {
-  const [w, h] = CLASSES[cls].vp, vp = { w, h, safe: CLASSES[cls].safe ?? { top: 0, right: 0, bottom: 0, left: 0 } }, sheet = wordsSheet(vp);
+async function cutsFor(cls, inputs, linek = 1) {
+  const [w, h] = CLASSES[cls].vp, vp = { w, h, safe: CLASSES[cls].safe ?? { top: 0, right: 0, bottom: 0, left: 0 } }, sheet = wordsSheet(vp, linek);
   const cuts = {}, alone = [];
   let slack = 0;
   const fits = (wordsH, data) => {
@@ -363,26 +364,35 @@ async function cutsFor(cls, inputs) {
 const args = process.argv.slice(2), at = args.indexOf('--walks');
 if (at >= 0) writeFileSync(INPUTS, `${JSON.stringify(inputsFrom(args[at + 1], args.includes('--merge') ? JSON.parse(readFileSync(INPUTS, 'utf8')) : {}))}\n`);
 const inputs = JSON.parse(readFileSync(INPUTS, 'utf8'));
-const table = {}, report = [];
-for (const cls of Object.keys(CLASSES)) {
-  if (!inputs[cls] || !Object.keys(inputs[cls]).length) continue;
-  const { cuts, alone } = await cutsFor(cls, inputs[cls]);
-  table[cls] = cuts;
-  report.push(`${cls} (${CLASSES[cls].vp.join(' x ')}): ${Object.keys(cuts).length} slides cut, ${alone.length} the cut cannot fit`);
-  for (const a of alone) report.push(`  ${a.at}: ${a.words ? 'no cut of the words fits' : `data card ${a.data} px in ${a.room}`}`);
+const table = {}, large = {}, report = [];
+// (two tables from the same walks: Settings › Text size Large changes only the words' own height)
+for (const [out, linek, name] of /** @type {const} */ ([[table, 1, ''], [large, WORDS_LARGE, ', Large text']])) {
+  for (const cls of Object.keys(CLASSES)) {
+    if (!inputs[cls] || !Object.keys(inputs[cls]).length) continue;
+    const { cuts, alone } = await cutsFor(cls, inputs[cls], linek);
+    // (Large: where no cut of the larger words fits, the slide keeps the Normal size and the Normal cut: `plain`)
+    if (linek !== 1) for (const a of alone) cuts[a.at] = { ...table[cls][a.at] ?? { n: 1 }, plain: true };
+    out[cls] = cuts;
+    report.push(`${cls} (${CLASSES[cls].vp.join(' x ')}${name}): ${Object.keys(cuts).length} slides cut, ${alone.length} the cut cannot fit`);
+    for (const a of alone) report.push(`  ${a.at}: ${a.words ? 'no cut of the words fits' : `data card ${a.data} px in ${a.room}`}`);
+  }
 }
 // (a card's parts are written once, as a named list each cut of every class reads: the same trial cut on five classes is one list, not five copies)
 const partLists = new Map();
 const listOf = (tools) => { const k = JSON.stringify(tools); if (!partLists.has(k)) partLists.set(k, `P${partLists.size + 1}`); return partLists.get(k); };
 const tool = (t) => `  ${JSON.stringify(t).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'").replace(/,/g, ', ')},`;
-const entry = ([k, c]) => `    '${k}': { n: ${c.n}${c.cardLast ? ', cardLast: true' : ''}${c.cardFirst ? ', cardFirst: true' : ''}${c.buttonsLast ? ', buttonsLast: true' : ''}${c.each ? ', each: true' : ''}${c.tools ? `, tools: ${listOf(c.tools)}` : ''} },`;
-const body = Object.entries(table).map(([cls, cuts]) => `  '${cls}': {\n${Object.entries(cuts).map(entry).join('\n')}\n  },`).join('\n');
+const entry = ([k, c]) => `    '${k}': { n: ${c.n}${c.cardLast ? ', cardLast: true' : ''}${c.cardFirst ? ', cardFirst: true' : ''}${c.buttonsLast ? ', buttonsLast: true' : ''}${c.each ? ', each: true' : ''}${c.plain ? ', plain: true' : ''}${c.tools ? `, tools: ${listOf(c.tools)}` : ''} },`;
+const bodyOf = (t) => Object.entries(t).map(([cls, cuts]) => `  '${cls}': {\n${Object.entries(cuts).map(entry).join('\n')}\n  },`).join('\n');
+const body = bodyOf(table), largeBody = bodyOf(large);
 const lists = [...partLists].map(([k, name]) => `const ${name}: readonly ToolPart[] = [\n${JSON.parse(k).map(tool).join('\n')}\n];`).join('\n');
 const text = `// Made by scripts/gen-screen-cuts.mjs from tests/fixtures/screen-cut-inputs.json: never edit by hand (screen-cuts.ts says what it is).
 import type { ScreenClass, ScreenCut, ToolPart } from './screen-cuts.ts';
 ${lists ? `\n${lists}\n` : ''}
 export const CUTS: Readonly<Partial<Record<ScreenClass, Readonly<Record<string, ScreenCut>>>>> = {
 ${body}
+};
+export const LARGE_CUTS: typeof CUTS = {
+${largeBody}
 };
 `;
 console.log(report.join('\n'));

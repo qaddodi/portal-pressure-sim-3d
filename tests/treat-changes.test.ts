@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PRESETS, defaultParams, deepMerge } from '../src/engine/hales/portal/scenario.js';
 import { activeInterventions, treatCount, factTarget } from '../src/ui/action/changes.ts';
+import { changeWords } from '../src/ui/action/change-note.ts';
 
 interface Case { name: string; preset: string; edit: Record<string, unknown> | null; changes: { key: string; label: string }[]; count: number }
 const fx = JSON.parse(readFileSync('tests/fixtures/changes-baseline.json', 'utf8')) as { cases: Case[] };
@@ -114,4 +115,15 @@ test('a patient fact opens the vessel or organ where it is set (fact-target.js)'
   assert.deepEqual(factTarget('fib:pre'), { type: 'organ', id: 'liver' });
   assert.equal(factTarget('drug:propranolol'), null);
   assert.equal(factTarget('diuretics'), null);
+});
+
+test('the note after a change says what changed: a drug started or stopped, anything else as History words it', () => {
+  const p = () => defaultParams() as Parameters<typeof changeWords>[0];
+  const on = p(); on.drugs.carvedilol = true;
+  assert.equal(changeWords(p(), on, 'x'), 'Carvedilol started');
+  assert.equal(changeWords(on, p(), 'x'), 'Carvedilol stopped');
+  const tips = p(); tips.tips = { on: true, d: 8 };
+  assert.equal(changeWords(p(), tips, 'TIPS'), 'TIPS 8 mm');
+  assert.equal(changeWords(tips, p(), 'x'), 'No TIPS');
+  assert.equal(changeWords(p(), p(), 'Pulsatile flow'), 'Pulsatile flow', 'a setting the list does not name says its own control');
 });

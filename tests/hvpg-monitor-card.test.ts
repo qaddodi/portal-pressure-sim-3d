@@ -73,3 +73,21 @@ test('the HVPG headline waits for the subtraction on the trace, and eases in', a
   assert.equal(draw(T.sum + 225, false).some((x) => x.s === '16.3' && x.a > 0 && x.a < 1), true, 'while the wedge reading eases out');
   assert.equal(draw(STEP_T.result, false).some((x) => x.s === 'HVPG 11.1' && x.a === 1), true, 'the finished tracing: the HVPG, whole');
 });
+
+test('with no readings yet the card is the monitor\'s empty box at its height, never a tracing of zeros', { timeout: 120_000 }, async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+  try {
+    const { HvpgTool } = await server.ssrLoadModule('/src/ui/talk/HvpgTool.tsx');
+    const draw = (fp: object | null) => renderToStaticMarkup(createElement(HvpgTool, { fp, cath: undefined, catheter: false, forward: true }));
+    const none = draw(null), read = draw({ fhvp: 5.2, whvp: 16.3, hvpg: 11.1 });
+    const box = (html: string) => /<div class="chart-box hvpg-box" style="[^"]*"/.exec(html)?.[0];
+    const holds = (html: string) => ({ waiting: /data-chart-waiting/.test(html), monitor: /data-chart=""/.test(html), steps: /class="mon-steps"/.test(html), zero: /0\.0/.test(html) });
+    assert.ok(box(none) && box(none) === box(read), 'the same box, the same height');
+    // (the readings' row stands while waiting too, so nothing moves when they come)
+    assert.deepEqual(holds(none), { waiting: true, monitor: false, steps: true, zero: false });
+    assert.deepEqual([holds(read).waiting, holds(read).monitor, holds(read).steps], [false, true, true]);
+  } finally { await server.close(); }
+});

@@ -103,6 +103,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
   // 5. settings: Copy feedback report
   await tap(mac ? '#btnSettings' : '.nb-tab[data-tab="settings"]'); await sleep(3000);
+  await p.locator('.set-tabbar').getByText('Tools', { exact: true }).click(); await sleep(1500);
   const fb = p.getByText('Copy feedback report').first();
   console.log('feedback row', await fb.isVisible().catch(() => false));
   const fr = await fb.evaluate((e) => { const r = (e.closest('button,[role=menuitem],li,a') || e).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
@@ -118,6 +119,6 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
       r.height + 8}px;`;
     document.body.appendChild(d); });
   await full('5');
-  if (mac) await clip('5-settings', W - 480, 0, 480, 270); else await clip('5-settings', 0, Math.max(0, fr.y - 60), 390, 160);
+  if (mac) await clip('5-settings', W - 608, 0, 608, 342); else await clip('5-settings', 0, Math.max(0, fr.y - 60), 390, 160);
   await b.close();
 }

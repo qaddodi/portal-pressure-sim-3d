@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Which slides page or scroll (owner 28 Nov: no card pages, no scrolling instrument card). Opens every talk in the no-GPU layout page at one screen size, goes to each stop, waits for the cards to land and
 // settle, and prints the stops whose words card has pages (`pageCount` > 1) or whose card holds something that scrolls.
-//   node scripts/paging-probe.mjs <iphone|ipad|mac|...> [deck,deck] [--out file.json] [--safe top,bottom]
+//   node scripts/paging-probe.mjs <iphone|ipad|mac|...> [deck,deck] [--out file.json] [--safe top,bottom] [--large]   (--large: Settings › Text size Large)
 // A slide's words never page now (decks/overlay.ts cuts them into slides), so what it lists is a card that does not fit its box: content taller than the card (clipped), or a box that scrolls.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
@@ -30,6 +30,7 @@ for (const id of ids) {
   const p = await ctx.newPage();
   await p.addInitScript(() => { /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts'))).then((m) => { window.__ui = m.useUi.getState();
     setInterval(() => { window.__ui = m.useUi.getState(); }, 100); }); });
+  if (args.includes('--large')) await p.addInitScript(() => { localStorage.setItem('pps3d.settings.v1', JSON.stringify({ textSize: 'large' })); });
   p.on('pageerror', (e) => console.error(id, 'page error', String(e.message).slice(0, 160)));
   try {
     await p.goto(`${base}/?layout&script=${id}&slide=1`, { waitUntil: 'commit', timeout: 60000 });

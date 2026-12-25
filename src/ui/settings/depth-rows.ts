@@ -16,7 +16,7 @@ export const DEPTH_ROWS: readonly DepthRow[] = [
 
 
 /**
- * Preview pill (Settings › Diagnostics, preview builds only; 3D only, so not in the parity table): shows or hides the orange build tab at the top edge.
+ * Preview pill (Settings › Tools › Diagnostics, preview builds only; 3D only, so not in the parity table): shows or hides the orange build tab at the top edge.
  * The build and "Update now" are one row at the top of Settings (SettingsSheet BuildRow), whether or not the pill is shown.
  */
 export const BUILD_PILL_ROW = {
@@ -24,7 +24,7 @@ export const BUILD_PILL_ROW = {
   updateHint: 'Loads the newest build and comes back to this same screen',
 };
 
-/** Settings › Display, on a phone or a tablet (settings.ts wordsTop): which card of a talk's slide stands on top. */
+/** Settings › Look, on a phone or a tablet (settings.ts wordsTop): which card of a talk's slide stands on top. */
 export const WORDS_TOP_ROW = {
   label: 'Teaching card on top',
   hint: 'In slides on iPhone and upright iPad. Swipe down to tuck the instrument card, up to bring it back',

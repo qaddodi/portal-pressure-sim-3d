@@ -72,10 +72,10 @@ test('a failed read is not kept: the next ask reads the file again', { skip: !ex
 
 test('the cue says how far a file has come, in fives of a hundred, and plain words without it', async () => {
   const body: { children: unknown[] } = { children: [] };
-  assert.equal(cueWords('the lobule'), 'Preparing the lobule…');
-  assert.equal(cueWords('the lobule', 0.4), 'Preparing the lobule… 40%');
-  assert.equal(cueWords('the lobule', 1.7), 'Preparing the lobule… 100%');
-  assert.equal(cueWords('the lobule', -1), 'Preparing the lobule… 0%');
+  assert.equal(cueWords('the lobule'), 'Drawing the lobule…');
+  assert.equal(cueWords('the lobule', 0.4), 'Drawing the lobule… 40%');
+  assert.equal(cueWords('the lobule', 1.7), 'Drawing the lobule… 100%');
+  assert.equal(cueWords('the lobule', -1), 'Drawing the lobule… 0%');
   void body;
   const done = waitCue('the lobule', { after: 10_000 });   // (no document here: a cue that cannot show still takes the calls)
   done.progress?.(0.33); done.progress?.(null); done();

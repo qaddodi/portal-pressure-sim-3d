@@ -1,5 +1,6 @@
 // Starting and leaving a talk. The talk's own UI (src/ui/DeckUi.tsx) opens its deck when it mounts; leaving takes the deck out of `useUi`: that is the whole of "a talk is on" (state/deck.ts).
 // A talk is a built-in deck (src/decks/registry.ts) or one of your own (a script or an imported deck kept on this device, ui/deck/script-library.ts).
+import { onWordsSize } from '../../shared/words-size.ts';
 import { plateOf } from '../cards/card-window.ts';
 import { talkOn } from '../../state/deck.ts';
 import { useShell } from './store.ts';
@@ -106,6 +107,16 @@ async function begin(deck: Deck, at: number, slideId: string | null, mine: numbe
   useShell.getState().setView('anatomic', true);
   mark('talk:opened');
 }
+
+/** The words' size changed while a talk is on (Settings › Text size): its slides are cut again, so it opens again where it was (registry.ts has already dropped the old cut). */
+function reopen(): void {
+  const s = useUi.getState(), at = s.aside?.from ?? s, deck = at.deck, st = at.stops[at.pos.stop];
+  if (!deck || !talkOn()) return;
+  // (a slide's later part may not be in the new cut: its first part is in both)
+  const here = st?.kind === 'slide' ? st.slide.id : null, base = here?.replace(/-[2-9]$/, '');
+  startTalk(deck.id, at.pos.stop, base && deck.slides.some((x) => x.id === base) ? base : here);
+}
+onWordsSize(reopen);
 
 export { cleanAddress } from './talk-history.ts';
 

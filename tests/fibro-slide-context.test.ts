@@ -53,3 +53,31 @@ test('FibroScan uses one patient for the map, platelets and verdict, including w
     await server.close();
   }
 });
+
+test('a printed spleen FibroScan with no spleen reading (after splenectomy) says no reading, never 0 kPa', { timeout: 120_000 }, async () => {
+  const React = (await import('react')).default;
+  const live = React.useSyncExternalStore;
+  (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
+  const server = await createServer({
+    configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom',
+    server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { ToolCard } = await server.ssrLoadModule('/src/ui/talk/ToolCardBody.tsx');
+    const { ChartEnv } = await server.ssrLoadModule('/src/ui/charts/Chart.tsx');
+    const { loadBuiltin } = await server.ssrLoadModule('/src/decks/registry.ts');
+    const { copiedOf } = await server.ssrLoadModule('/src/decks/hp/copied-of.ts');
+    const { useStates } = await server.ssrLoadModule('/src/decks/hp/calc.ts');
+    const deck = await loadBuiltin('spleen'), slides = copiedOf('spleen').slides as { tool?: { kind?: string; organ?: string } }[];
+    const i = slides.findIndex((s) => s.tool?.kind === 'fibroscan' && s.tool.organ === 'spleen');
+    assert.ok(i >= 0, 'the talk has a spleen FibroScan slide');
+    const print = (ssm: number | null) => {
+      useStates.setState({ results: { spleen: slides.map((_, j) => (j === i ? { fp: { ssm, lsm: 6, plt: 200 }, params: {} } : undefined)) } });
+      return renderToString(createElement(ChartEnv.Provider, { value: { print: { w: 360 } } }, createElement(ToolCard, { deck, slide: deck.slides[i] })));
+    };
+    assert.match(print(52), /Spleen stiffness 52\.0 kPa/);
+    const none = print(null);
+    assert.match(none, /Spleen stiffness on the 100 Hz probe: no reading/);
+    assert.doesNotMatch(none, /0\.0 kPa|CSPH not ruled in/);
+  } finally { await server.close(); }
+});

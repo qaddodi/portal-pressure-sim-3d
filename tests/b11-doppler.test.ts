@@ -123,6 +123,22 @@ test('a TIPS is sampled at its gates: three segment tiles in place of Trough and
   useDopplerProbe.setState({ gate: null });
 });
 
+test('a vessel with no flow has no pulsatility: a dash, never 0.00', () => {
+  const rec = new SampleFeed();
+  useDopplerProbe.setState({ probe: 'PV_TRUNK', gate: null });
+  record(rec, 'PV_TRUNK', 0, 8, 0, 0);
+  const m = new DopplerModel();
+  m.ingest(frame(), rec);
+  const r = m.report();
+  assert.equal(r.dir, 'No flow');
+  assert.equal(r.tiles.find((t) => t.k === 'Pulsatility')!.v, '—');
+  const on = new SampleFeed();
+  record(on, 'PV_TRUNK', 0, 8, 18, 3);
+  const flowing = new DopplerModel();
+  flowing.ingest(frame(), on);
+  assert.ok(Number(flowing.report().tiles.find((t) => t.k === 'Pulsatility')!.v) > 0, 'a flowing vein keeps its index');
+});
+
 // ── the grain: the line shader and display pass, joined, drawn under the chart's shapes ──
 test('the spectrum shader: the line shader\'s speckle and the display pass\'s noise floor and wall filter in one program, with no ring', () => {
   assert.ok(SPECTRUM_JOINED, 'both of the shaders were found and joined');

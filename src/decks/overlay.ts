@@ -187,7 +187,7 @@ export const splitPages = (): Readonly<Record<string, number>> => {
   const extra = shortPhonePagesAt(uprightPhoneHeight()), model = screenCutsAt(screenClass());
   if (!Object.keys(extra).length && !Object.keys(model).length) return SPLIT_PAGES;
   const out: Record<string, number> = { ...SPLIT_PAGES, ...extra };
-  for (const [k, c] of Object.entries(model)) out[k] = Math.max(out[k] ?? 1, c.n);
+  for (const [k, c] of Object.entries(model)) if (c.n > 1) out[k] = Math.max(out[k] ?? 1, c.n);
   return out;
 };
 /** The slides whose compare buttons stand on the last of their slides only on this screen (every part's buttons would leave it too tall beside its card: screen-cuts.ts `buttonsLast`). */

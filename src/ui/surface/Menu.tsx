@@ -140,7 +140,7 @@ export function menuKey(e: { key: string; shiftKey: boolean; preventDefault(): v
 export interface MenuPage { back: string; title: string; body: ReactNode }
 /** A page stays mounted while its slide runs: --d-small (page-push.ts) and a frame or two. */
 const PAGE_MS = D_SMALL + LEAVE_SLACK_MS;
-interface Geo { h: number; top: number; ch: number }
+interface Geo { h: number; top: number }
 
 /** The page over a menu's rows, on pushPage: it slides in, follows a swipe right and slides away; `pushed` going false (or a back tap) sends it back first. */
 function MenuPageView({ page, pushed, geo, leaving, onBack, onClose }: { page: MenuPage; pushed: boolean; geo: Geo | null; leaving: boolean; onBack(): void; onClose(): void }) {
@@ -158,7 +158,7 @@ function MenuPageView({ page, pushed, geo, leaving, onBack, onClose }: { page: M
   }, []);
   useEffect(() => { if (!pushed && !leaving) push.current?.pop(0); }, [pushed, leaving]);
   return (
-    <div ref={el} className="menu-page" role="group" aria-label={page.title} inert={!pushed} style={geo ? { top: geo.top, height: geo.ch } : undefined}>
+    <div ref={el} className="menu-page" role="group" aria-label={page.title} inert={!pushed} style={geo ? { top: geo.top, height: '100%' } : undefined}>
       <div className="sheet-head">
         <button type="button" className="menu-item menu-back" onClick={() => push.current?.pop(0)}><I n="chev-left" />{page.back}</button>
         <span className="sheet-t" {...heading(LEVEL.section)}>{page.title}</span>
@@ -201,7 +201,8 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const [geo, setGeo] = useState<Geo | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (page && open && el && !geo) setGeo({ h: el.offsetHeight, top: el.scrollTop, ch: el.clientHeight });
+    // lint-ok layout-read: read once, in the tap that pushes the page
+    if (page && open && el && !geo) setGeo({ h: el.offsetHeight, top: el.scrollTop });
     else if (!pg.shown && geo) setGeo(null);
   }, [page, open, pg.shown, geo, ref]);
   const found = useSheetRoot(), root = mount === 'sheets' ? found : null;

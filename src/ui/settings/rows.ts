@@ -10,20 +10,26 @@ export function settingsRow(section: string | null, label: string): Row {
   return r;
 }
 
-/** The sheet, section by section. `phone`: only on the bottom bar's Settings (withSearch); `talk: false`: not while presenting. */
-export interface Section { title: string | null; rows: { row: Row; phone?: boolean; talk?: boolean }[] }
+/** The sheet's three tabs (Mohammad, 25 Dec, mock C): each section stands in one, so no tab is long. */
+export const TABS = [{ id: 'look', label: 'Look' }, { id: 'figure', label: 'Figure' }, { id: 'tools', label: 'Tools' }] as const;
+export type TabId = (typeof TABS)[number]['id'];
+
+/** Settings › Text size (settings.ts textSize): the words on a talk's teaching cards. */
+export const TEXT_SIZE_ROW = { label: 'Text size', hint: 'The words on a talk\u2019s teaching cards, about a fifth bigger when Large', names: { normal: 'Normal', large: 'Large' } } as const;
+
+/** The sheet, tab by tab and section by section. `phone`: only on the bottom bar's Settings (withSearch); `talk: false`: not while presenting. */
+export interface Section { tab: TabId; title: string | null; rows: { row: Row; phone?: boolean; talk?: boolean }[] }
 export const SECTIONS: readonly Section[] = [
-  { title: null, rows: [
-    { row: settingsRow(null, 'Copy feedback report') }, { row: settingsRow(null, 'Help') }, { row: settingsRow(null, 'Enter full screen') },
-  ] },
-  { title: 'Appearance', rows: ['Light', 'Soft', 'Dark', 'Navy', 'Black', 'System'].map((l) => ({ row: settingsRow('Appearance', l) })) },
-  { title: 'Display', rows: [
+  { tab: 'look', title: 'Appearance', rows: ['Light', 'Soft', 'Dark', 'Navy', 'Black', 'System'].map((l) => ({ row: settingsRow('Appearance', l) })) },
+  { tab: 'look', title: null, rows: [{ row: settingsRow(null, 'Enter full screen') }, { row: settingsRow(null, 'Help') }] },
+  { tab: 'figure', title: 'Figure', rows: [
     { row: settingsRow('Display', 'Blur effect') }, { row: settingsRow('Display', 'Figure detail') },
     { row: settingsRow('Display', 'Figure detail: Less') }, { row: settingsRow('Display', 'Figure detail: More') },
-    { row: settingsRow('Display', 'Sharp while moving') }, { row: settingsRow('Display', 'Keyboard shortcuts') },
+    { row: settingsRow('Display', 'Sharp while moving') },
   ] },
-  { title: 'Model', rows: [{ row: settingsRow('Model', 'Advanced physiology'), talk: false }] },
-  { title: 'Diagnostics', rows: [{ row: settingsRow('Diagnostics', 'Show frame rate') }, { row: settingsRow('Diagnostics', 'Show frame breakdown') }] },
-  { title: null, rows: [{ row: settingsRow(null, 'Reset everything…'), talk: false }] },
+  { tab: 'figure', title: 'Model', rows: [{ row: settingsRow('Model', 'Advanced physiology'), talk: false }] },
+  { tab: 'tools', title: 'Capture', rows: [{ row: settingsRow(null, 'Copy feedback report') }] },
+  { tab: 'tools', title: 'Keyboard', rows: [{ row: settingsRow('Display', 'Keyboard shortcuts') }] },
+  { tab: 'tools', title: 'Diagnostics', rows: [{ row: settingsRow('Diagnostics', 'Show frame rate') }, { row: settingsRow('Diagnostics', 'Show frame breakdown') }] },
+  { tab: 'tools', title: null, rows: [{ row: settingsRow(null, 'Reset everything…'), talk: false }] },
 ];
-

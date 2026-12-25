@@ -102,7 +102,7 @@ test('every control a guide names in bold is a label the app shows (the bar, the
   const { SECTIONS } = await import('../src/ui/settings/rows.ts');
   const { cardFor } = await import('../src/ui/action/cards.ts');
   const { controlLabels } = await import('./helpers/control-labels.ts');   // (3 Dec 2026: the one table of labels the tutorial is checked against too)
-  const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');   // (Settings > Diagnostics > Preview pill, the switch the guides name since 4 Dec)
+  const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');   // (Settings > Tools > Preview pill, the switch the guides name since 4 Dec)
   const labels = new Set<string>([
     ...controlLabels().all,
     ...tabs, ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...BUILT_PANES.map((p) => shortName(p)),
@@ -133,7 +133,7 @@ test('wherever a guide names the orange build tab, it says where the switch is w
   const { DEFAULTS } = await import('../src/state/settings.ts');
   const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');
   if (DEFAULTS.showBuildPill) return;
-  const path = `Settings > Diagnostics > ${BUILD_PILL_ROW.label}`;
+  const path = `Settings > Tools > ${BUILD_PILL_ROW.label}`;
   for (const f of FILES) {
     const w = words(f);
     const tab = [...w.matchAll(/orange (PREVIEW )?tab/g)].length;

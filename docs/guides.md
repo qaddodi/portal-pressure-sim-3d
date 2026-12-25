@@ -11,7 +11,7 @@ Two PDFs for the beta testers of the 3D app, served under stable names that test
 
 ## The words (4 Dec 2026)
 
-`python3 scripts/guides-words.py` (needs `pip install pypdf pymupdf`) says every paragraph and caption of `tests/fixtures/guides-edits.json` again in both PDFs, in place: found by its `find3d` words, rewritten in its own text block at the same size, leading and place, never longer than the lines it had. A sentence the app makes untrue is a one-line edit of the table and a run of the script; no headless run. Since 4 Dec the guides say where the build tab is turned on (Settings > Diagnostics > Preview pill), in step 1, under the first pictures and in the bug report line, because the tab is off by default (1 Dec); `tests/guides.test.ts` holds that while the default is off.
+`python3 scripts/guides-words.py` (needs `pip install pypdf pymupdf`) says every paragraph and caption of `tests/fixtures/guides-edits.json` again in both PDFs, in place: found by its `find3d` words, rewritten in its own text block at the same size, leading and place, never longer than the lines it had. A sentence the app makes untrue is a one-line edit of the table and a run of the script; no headless run. Since 4 Dec the guides say where the build tab is turned on (Settings > Tools > Preview pill), in step 1, under the first pictures and in the bug report line, because the tab is off by default (1 Dec); `tests/guides.test.ts` holds that while the default is off.
 
 ## The pictures (25 Nov 2026, review R8)
 
@@ -35,4 +35,4 @@ python3 scripts/guides-pictures.py /tmp/shots                   # lays the ten s
 
 ## When to update them
 
-When a change alters anything a guide shows or says (buttons, Settings rows, Copy feedback report, the first steps), update both PDFs in the same push and keep the file names. A Settings picture and its rows must match the app's Settings sheet (Appearance: Light, Soft, Dark, Navy, Black, System; Display: Figure Basic, Balanced, Rich and a More page holding Blur effect, Figure detail, Sharp while moving and the Figure depth switches (docs/approved/figure-presets.md); Keyboard shortcuts; and on iPhone and iPad, Teaching card on top). Auto detail was removed on 19 Dec. `tests/guides.test.ts` checks the files exist, point at the 3D preview and carry no address.
+When a change alters anything a guide shows or says (buttons, Settings rows, Copy feedback report, the first steps), update both PDFs in the same push and keep the file names. A Settings picture and its rows must match the app's Settings sheet: three tabs, Look (Appearance: Light, Soft, Dark, Navy, Black, System; Text size: Normal, Large; on iPhone and iPad, Teaching card on top), Figure (Basic, Balanced or Rich, Each figure switch) and Tools (Copy feedback report, Keyboard shortcuts, Preview pill). Auto detail was removed on 19 Dec. `tests/guides.test.ts` checks the files exist, point at the 3D preview and carry no address.

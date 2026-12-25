@@ -25,7 +25,7 @@ import { readKnobs, shapeOf, type Read } from './remote-knobs.ts';
 import { createReadout } from './remote-read.ts';
 import { createLivePicture, createPace, type LivePicture } from './remote-live.ts';
 import { station, type Station, type Line, type Heard } from './remote-peer.ts';
-import { useRemote, remoteNeeded, remoteAddress, remoteHeard, remoteLinked, remoteBack } from './remote-store.ts';
+import { useRemote, remoteHeld, type Holder, remoteNeeded, remoteAddress, remoteHeard } from './remote-store.ts';
 
 const PICTURE_W = 1200, QUALITY = 0.78;
 /** A phone unheard this long gets the bar back on the Mac; a held point unheard this long is let go. */
@@ -38,24 +38,37 @@ const LOOK_MS = 200, STILL_MS = 300, MOVING_MS = 5000, AGAIN_MS = 3000;
 /** The tab's code, kept over a reload so the phone comes back by itself. */
 function keptCode(): Code {
   try { const had = codeOf(sessionStorage.getItem('pps-remote') ?? ''); if (had) return had; } catch { /* (no storage: a new code) */ }
-  const c = newCode();
+  return keepCode(newCode());
+}
+function keepCode(c: Code): Code {
   try { sessionStorage.setItem('pps-remote', `${c.room}.${c.key}`); } catch { /* (the code lasts as long as the page) */ }
   return c;
 }
 
 /** The phone that has the talk, kept beside the code for the next load of this tab. */
 const SEAT = 'pps-remote-seat';
-const keptSeat = (): string | null => { try { return sessionStorage.getItem(SEAT); } catch { return null; } };
-const keepSeat = (who: string): void => { try { sessionStorage.setItem(SEAT, who); } catch { /* (no storage: the code is not kept either) */ } };
+type Seated = Holder & { who: string };
+function keptSeat(): Seated | null {
+  try {
+    const k = JSON.parse(sessionStorage.getItem(SEAT) ?? 'null') as Partial<Seated> | null;
+    return k && typeof k.who === 'string' && typeof k.at === 'string' ? { who: k.who, at: k.at, pad: k.pad === true } : null;
+  } catch { return null; }
+}
+function keepSeat(s: Seated | null): void {
+  try { if (s) sessionStorage.setItem(SEAT, JSON.stringify(s)); else sessionStorage.removeItem(SEAT); } catch { /* (no storage: the code is not kept either) */ }
+}
 
 let started = false;
 export function hostRemote(): void {
   if (started) return;
   started = true;
-  const code = keptCode();
+  let code = keptCode(), seated = keptSeat();
+  /** codes of phones he removed, so one that slept through it is told */
+  const retired: Code[] = [];
   let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
   let turned = false, at = '', acted: Act | '' = '';
-  const seat = createSeat(keptSeat());
+  let seat = createSeat(seated?.who);
+  remoteHeld(seated);
   const door = createDoor<Line>((run) => { const id = clock.afterReal(run, HELLO_MS, 'remote-hello'); return () => clock.cancel(id); });
   const sheet = document.createElement('canvas');
   sheet.className = 'remote-ink';
@@ -259,18 +272,14 @@ export function hostRemote(): void {
   /** A call: nothing is done for it until its hello proves it holds the code. */
   function arrives(l: Line): Heard {
     if (!door.knock(l)) return { got: () => {}, gone: () => {} };
-    const greet = async (proof: string): Promise<void> => {
-      const h = await helloFrom(code, 'phone', proof, l.remote());
-      if (!h) { l.close(); return; }
+    const greet = async (proof: string, pad: boolean): Promise<void> => {
+      const used = code, h = await helloFrom(used, 'phone', proof, l.remote());
+      if (!h || used !== code) { await turnedAway(l, proof); return; }
       if (h.v !== PROTOCOL) { l.send({ t: 'old' }); return; }
-      if (!seat(h.who, useRemote.getState().asked)) { l.send({ t: 'busy' }); return; }
-      keepSeat(h.who);
-      remoteBack(seat.returned());
+      if (!seat(h.who)) { l.send({ t: 'busy' }); return; }
+      if (seated?.who !== h.who) { seated = { who: h.who, pad, at: new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) }; keepSeat(seated); remoteHeld(seated); }
       door.done(l);
-      remoteLinked();
-      // (another phone takes over: the one on the line is told so, and has a moment to hear it)
-      const old = line === l ? null : line;
-      if (old && who !== h.who) { old.send({ t: 'busy' }); clock.after(() => old.close(), 1000, 'remote-handover'); } else old?.close();
+      if (line !== l) line?.close();
       line = l; who = h.who; open = true; listed = ''; lifted = -1; heard = clock.now();
       l.send({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who, fp: l.local() }) });
       if (line !== l) return;   // (it left while the hello was being sealed)
@@ -285,11 +294,28 @@ export function hostRemote(): void {
       got: (raw) => {
         const p = phoneMsg(raw);
         if (!p) return;
-        if (p.t === 'hello') void greet(p.proof);
+        if (p.t === 'hello') void greet(p.proof, !!p.pad);
         else if (line === l) { heard = clock.now(); shown(); carry(p); }
       },
       gone: () => { door.done(l); if (line === l) gone(); },
     };
+  }
+
+  /** A call that does not know the code: a removed phone is told so, and any other is hung up on. */
+  async function turnedAway(l: Line, proof: string): Promise<void> {
+    for (const old of retired) if (await helloFrom(old, 'phone', proof, l.remote())) { l.send({ t: 'removed' }); return; }
+    l.close();
+  }
+
+  /** Remove phone, on the card: the one in is told, and the code gets a new key, so the code it scanned (or a photo of it) opens nothing. */
+  function removePhone(): void {
+    const old = line;
+    if (old) { old.send({ t: 'removed' }); clock.after(() => old.close(), 1000, 'remote-removed'); }
+    retired.push(code);
+    code = keepCode({ room: code.room, key: newCode().key });
+    seat = createSeat(); seated = null; keepSeat(null); remoteHeld(null);
+    if (useRemote.getState().url) remoteAddress(remoteUrl(location.href, code));
+    if (old) gone();
   }
 
   /** At the service while a phone is connected, or a talk is up and the code has been asked for; away otherwise. */
@@ -312,6 +338,6 @@ export function hostRemote(): void {
     talk = t; want(); tell();
   });
   useUi.subscribe((s, p) => { if (s.black !== p.black) { if (s.black) lift(); tell(); } if (s.deck !== p.deck) want(); });   // (lives for the page)
-  useRemote.subscribe((s, p) => { if (s.wanted !== p.wanted) want(); });   // (lives for the page)
+  useRemote.subscribe((s, p) => { if (s.wanted !== p.wanted) want(); if (s.removals !== p.removals) removePhone(); });   // (lives for the page)
   clock.every(look, LOOK_MS, 'remote-look');
 }

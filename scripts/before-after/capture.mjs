@@ -80,6 +80,9 @@ async function plain(browser, base, dev, s, png) {
   const ctx = await browser.newContext({ viewport: { width: dev.w, height: dev.h }, deviceScaleFactor: dev.dpr, serviceWorkers: 'block', hasTouch: true, isMobile: true });
   try {
     const page = await ctx.newPage();
+    // (the slide, not its question's card: a link asks a question this tab has not answered, src/ui/deck/answered.ts)
+    const { prefixFor } = await import('../../src/state/storage-scope.ts');
+    await page.addInitScript(([k, id]) => sessionStorage.setItem(k, JSON.stringify([id])), [`${prefixFor(new URL(base).pathname)}answered`, `${s.deck}/${s.slide}`]);
     await page.goto(`${base}?script=${s.deck}&slide=${s.stop}`, { waitUntil: 'load', timeout: 120000 });
     await page.waitForFunction(() => !!document.querySelector('.dk-card[data-phase="in"], .dk-plate[data-phase="in"]'), null, { timeout: 120000, polling: 500 });
     await page.waitForTimeout(8000);

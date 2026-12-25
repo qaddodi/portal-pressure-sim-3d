@@ -1,7 +1,7 @@
 // What the menu can open in the 3D app: the talks and patients that exist here, with the titles, topics and summaries (strings.generated.ts).
 // A talk is listed as soon as its deck is registered here (src/decks/*.ts); the batch that ports a deck adds one line.
 import { UI } from '../strings.generated.ts';
-import { builtinDecks, builtinDeck, lazyDecks } from '../../decks/registry.ts';
+import { builtinDecks, builtinDeck, lazyDecks, lazySlides } from '../../decks/registry.ts';
 import { DECK_ALIAS } from '../deck/deck-of.ts';
 
 export interface DeckMeta { id: string; title: string; short: string | null; summary: string | null; topic: string | null; level: string | null; minutes: number | null }
@@ -14,7 +14,7 @@ export const isPlayable = (id: string) => id in PLAYABLE || (Object.hasOwn(DECK_
 /** The menu's level words. */
 export const LEVELS: Record<string, string> = { foundation: 'Foundation', core: 'Core', advanced: 'Advanced' };
 /** The talk's stops, counting its slides (outline and quick check included). */
-export const slideCount = (id: string): number => { const d = builtinDeck(id); return d ? d.slides.length + 2 : id in PLAYABLE ? PLAYABLE[id]! + 2 : 0; };
+export const slideCount = (id: string): number => { const d = builtinDeck(id); return d ? d.slides.length + 2 : id in PLAYABLE ? (lazySlides(id) ?? PLAYABLE[id]!) + 2 : 0; };
 
 /** The 12 core talks, in teaching order (Mohammad, 2 Dec 2026, menu option A: Sites second; Who should get a TIPS moved to Cases and trials). */
 export const CORE_TALKS: readonly string[] = [

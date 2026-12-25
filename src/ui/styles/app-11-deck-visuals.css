@@ -706,7 +706,7 @@ body[data-card-zoom] .pz-lens-disc { pointer-events: none; }
 .pz-tm-out { margin: 0; font: 400 var(--t-cap)/1.4 var(--font-ui); color: var(--text-3); }
 .pz-tm-res { margin: 0; font: 600 var(--t-body)/1.3 var(--font-ui); color: var(--text); text-wrap: pretty; }
 .pz-tm ~ :is(.pz-vars, .pz-line) { margin-top: var(--sp-3); }
-.pz-tm ~ .pz-vars .pz-line, .pz-tm ~ .pz-line { font-size: var(--t-body); }
+.pz-tm ~ .pz-vars .pz-line, .pz-tm ~ .pz-line { font-size: calc(var(--t-body) * var(--words-k, 1)); }
 .pz-tm-fit { margin: var(--sp-3) 0 0; display: flex; align-items: center; gap: var(--sp-2); font: 500 var(--t-lab)/1.3 var(--font-ui); color: var(--text-2); }
 .pz-tm-fit svg { flex: none; width: 1.4em; height: 1.4em; }
 }
