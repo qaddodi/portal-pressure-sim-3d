@@ -5,7 +5,7 @@ import { SITES } from '../disease/kit/anatomy-b4.ts';
 import { bleedShapesInto, makeBleedRows } from '../disease/kit/bleed-shapes.js';
 import { lumenSurface } from '../disease/kit/stomach-lumen.js';
 import { PUDDLE_FILL } from '../disease/targets.ts';
-import { fitStream, tearOf } from '../disease/stream-fit.ts';
+import { fitStream } from '../disease/stream-fit.ts';
 import { TUBE_RINGS } from '../disease/jet.ts';
 import { UNITS_PER_SCENE, x3, y3 } from '../figure-frame.ts';
 
@@ -52,11 +52,6 @@ const smoother = (t: number): number => t * t * t * (t * (t * 6 - 15) + 10);
 export const poolFadeShare = (xf: number): number => 1 - smoother(clamp01((POOL_FADE_START - xf) / (POOL_FADE_START - POOL_FADE_END)));
 /** The fade's two ends as the shader reads them: the box's x (vBox.x) of POOL_FADE_START and POOL_FADE_END. */
 export const poolFadeBox = (box: PoolBox): [number, number] => [(x3(POOL_FADE_START) - box[0]) / Math.max(box[2], 1e-5), (x3(POOL_FADE_END) - box[0]) / Math.max(box[2], 1e-5)];
-
-/** How far past the tear and the waterline a running bleed changes a pixel, in figure units: the ripples and the mound, the stream's rise, its width and the window's soft edge. */
-const RUNS_PAST = 26;
-/** What a running bleed changes in the stomach, frame after frame: right of figure x `from` and below figure y `top` (y runs down the page). */
-export const poolReach = (site: 'VAR' | 'GV', fill: number): { from: number; top: number } => ({ from: POOL_FADE_END, top: Math.min(tearOf(site)[1], poolSurfaceY(fill)) - RUNS_PAST });
 
 /** Where the stream lands the surface stands up in a soft mound (Mohammad picked C, "mound", 4 Dec): MOUND figure units high at a fast bleed
  *  (half that at an ooze), a gaussian MOUND_HALF wide, eased with the bleed's ripples. The stream ends in its crest (bleed.ts),

@@ -57,43 +57,6 @@ export class KeyHash {
   }
 }
 
-/** What `o` is drawn from beside its paint, into `k`: its place, its geometry's versions and its materials' own state. */
-export function placeInto(k: KeyHash, o: Object3D): void {
-  const r: Renderable = o, g = r.geometry!;
-  k.num(o.id); k.num(o.renderOrder); k.nums(o.matrixWorld.elements);
-  k.num(g.id); k.num(g.drawRange.start); k.num(g.drawRange.count); k.num(g.index ? g.index.version : -1);
-  for (const n in g.attributes) k.num(g.attributes[n]!.version);
-  if (r.isInstancedMesh) { k.num(r.count ?? 0); k.num(r.instanceMatrix?.version ?? -1); }
-  for (const m of materialsOf(o)) { k.num(m.id); k.num(m.version); k.num(+m.visible); k.num(m.opacity); k.num(+m.transparent); k.num(m.side); }
-}
-/** The uniforms (or the colour) `o` is painted with, into `k`; `skip` leaves some out, `only` takes no other. */
-export function paintInto(k: KeyHash, o: Object3D, skip?: ReadonlySet<string>, only?: ReadonlySet<string>): void {
-  for (const m of materialsOf(o)) {
-    const sm = m as ShaderMaterial;
-    if (sm.uniforms) {
-      const used = reads(sm);
-      for (const n in sm.uniforms) {
-        if ((n in used && !used[n]) || skip?.has(n) || (only && !only.has(n))) continue;   // (a per-frame uniform this program never reads, or one the asker leaves out)
-        k.value(sm.uniforms[n]!.value);
-      }
-    } else if (!only) {
-      const c = (m as { color?: unknown }).color;
-      if (c) k.value(c);
-    }
-  }
-}
-const materialsOf = (o: Object3D): readonly Material[] => { const m = (o as Renderable).material!; return Array.isArray(m) ? m : [m]; };
-/** Whether `o` is something a pass draws. */
-export const drawable = (o: Object3D): boolean => { const r: Renderable = o; return !!((r.isMesh || r.isLine || r.isPoints) && r.geometry && r.material); };
-/** Whether a program of `o` reads one of these uniforms. */
-export const readsAny = (o: Object3D, names: ReadonlySet<string>): boolean => materialsOf(o).some((m) => {
-  const u = (m as ShaderMaterial).uniforms;
-  if (!u) return false;
-  const used = reads(m as ShaderMaterial);
-  for (const n of names) if (n in u && used[n] !== false) return true;
-  return false;
-});
-
 /** The key of everything drawn on `mask`'s layers by `cam`, in a target `w` x `h`; uniforms named in `skip` are left out. NaN when it cannot say. */
 /** Call after the scene's matrices are current (`scene.updateMatrixWorld()`). */
 export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, h: number, extra: ArrayLike<number> = [], objects?: readonly Object3D[], skip?: ReadonlySet<string>): number {
@@ -103,9 +66,29 @@ export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, 
   // `objects`: the layers' own list (compositor.ts), in the walk's order, in place of walking the whole scene for them
   const each = (fn: (o: Object3D) => void): void => { if (objects) { for (const o of objects) if (visibleChain(o)) fn(o); } else scene.traverseVisible(fn); };
   each((o) => {
-    if ((o.layers.mask & mask) === 0 || !drawable(o)) return;
-    if ((o as Renderable).isSkinnedMesh) { k.bad = true; return; }
-    placeInto(k, o); paintInto(k, o, skip);
+    if ((o.layers.mask & mask) === 0) return;
+    const r: Renderable = o;
+    if (!(r.isMesh || r.isLine || r.isPoints) || !r.geometry || !r.material) return;
+    if (r.isSkinnedMesh) { k.bad = true; return; }
+    k.num(o.id); k.num(o.renderOrder); k.nums(o.matrixWorld.elements);
+    const g = r.geometry;
+    k.num(g.id); k.num(g.drawRange.start); k.num(g.drawRange.count); k.num(g.index ? g.index.version : -1);
+    for (const n in g.attributes) k.num(g.attributes[n]!.version);
+    if (r.isInstancedMesh) { k.num(r.count ?? 0); k.num(r.instanceMatrix?.version ?? -1); }
+    for (const m of Array.isArray(r.material) ? r.material : [r.material]) {
+      k.num(m.id); k.num(m.version); k.num(+m.visible); k.num(m.opacity); k.num(+m.transparent); k.num(m.side);
+      const sm = m as ShaderMaterial;
+      if (sm.uniforms) {
+        const used = reads(sm);
+        for (const n in sm.uniforms) {
+          if ((n in used && !used[n]) || skip?.has(n)) continue;   // (a per-frame uniform this program never reads, or one the asker leaves out)
+          k.value(sm.uniforms[n]!.value);
+        }
+      } else {
+        const c = (m as { color?: unknown }).color;
+        if (c) k.value(c);
+      }
+    }
   });
   return k.bad ? NaN : k.h;
 }

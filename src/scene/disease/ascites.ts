@@ -29,7 +29,7 @@ export class AscitesLayer {
   readonly group = new Group();
   /** The hull: one geometry, two meshes (the BackSide material draws its back sheet before the organs, the FrontSide one its front sheet and lid after them). */
   private readonly hull = new HullLayout();
-  readonly back: Mesh;
+  private readonly back: Mesh;
   readonly fill: Mesh;
   private readonly mats: ShaderMaterial[];
   private shared: CelShared | null = null;
