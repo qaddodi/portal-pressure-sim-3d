@@ -1,7 +1,8 @@
 // ?perf on a device: a small readout of the clock (frame work times, the slowest frames and who asked for them) with Copy.
 // Diagnostic only: it exists when the page address has ?perf, writes its own text twice a second, and is not part of any card.
 import { clock } from '../../clock/frame.ts';
-import { perfReport, perfStrip } from './report.ts';
+import { perfReport, perfStrip, type ModelStats } from './report.ts';
+import { engine } from '../../engine/index.ts';
 import { useSettings } from '../../state/settings.ts';
 import { resolveLook } from '../../looks/looks.ts';
 import { renderStats } from '../../clock/render-stats.ts';
@@ -29,6 +30,14 @@ const figureLine = (): string => {
   if (!d.width) return `figure: no pass target yet · edges: ${d.aa} · ${glassWord()}`;
   return `figure: ${d.width}×${d.height} canvas = ${(d.width / w).toFixed(2)}x on a ${devicePixelRatio}x screen · edges: ${d.aa} · ${glassWord()}`;
 };
+// (the worker's own word: each read of the report asks again, at most every two seconds, and shows the last answer, since Copy cannot wait)
+let model: ModelStats = {}, modelAsked = -Infinity;
+const modelStats = (): ModelStats => {
+  if (clock.nowReal() - modelAsked < 2000) return model;
+  modelAsked = clock.nowReal();
+  try { void engine().request({ type: 'perfStats' }).then((r) => { model = r as ModelStats; }, () => undefined); } catch { /* the engine has not started yet */ }
+  return model;
+};
 export const perfText = (): string => perfReport(clock.stats(), {
   ua: navigator.userAgent,
   dpr: devicePixelRatio,
@@ -50,6 +59,7 @@ export const perfText = (): string => perfReport(clock.stats(), {
   ledger: clock.ledger ? { counted: clock.ledger.counted, overOwn: clock.ledger.overOwn, rows: clock.ledger.rows() } : null,
   chip: gpuMeterStats(),
   calibration: metering ? [calibrationLine(calibrationMs()), historyLine(calibrationHistory())].filter(Boolean).join('\n') : undefined,
+  model: modelStats(),
 }) + benchText();
 
 // The meter (spike plan, 10 Dec, section E): every frame after the lift held to the frame budget, the chip's time by a fence, what a frame made on the chip, and the calibration number.
