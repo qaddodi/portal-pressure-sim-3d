@@ -11,8 +11,8 @@ const VERT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(posit
 // (the target's own texels, unconverted: the same bytes go back; `open` is left as cleared, for the parts drawn again)
 const FRAG = `uniform sampler2D map; uniform vec4 open[${PARTS}]; varying vec2 vUv;
 void main() {
-  for (int i = 0; i < ${PARTS}; i++) { vec2 d = gl_FragCoord.xy - open[i].xy; if (d.x > 0.0 && d.y > 0.0 && d.x < open[i].z && d.y < open[i].w) discard; }
   gl_FragColor = texture2D(map, vUv);
+  for (int i = 0; i < ${PARTS}; i++) { vec2 d = gl_FragCoord.xy - open[i].xy; if (d.x > 0.0 && d.y > 0.0 && d.x < open[i].z && d.y < open[i].w) discard; }
 }`;
 /** The program the shader test compiles (tests/glsl-compile.test.ts). */
 export const GL_PROGRAMS = [{ name: 'organs kept', vs: VERT, fs: FRAG }] as const;
