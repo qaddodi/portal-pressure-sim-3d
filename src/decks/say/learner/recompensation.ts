@@ -26,7 +26,6 @@ export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
   },
   ascites: {
     title: 'First decompensation with ascites',
-    line: 'After a year of ongoing injury on carvedilol, the HVPG rises to {hvpg}, the serum albumin falls and {asc} of ascites accumulates.',
     notes: 'The continued injury adds fibrous tissue, and the resistance in the sinusoids increases. The sinusoidal pressure rises, and more fluid is filtered into the '
       + 'liver tissue. The injured hepatocytes also synthesize less albumin, so the oncotic pressure that holds fluid in the blood decreases. When filtration '
       + 'exceeds the capacity of the lymphatics, ascites forms. In this patient carvedilol lowers the HVPG and the first ascites is smaller, but the drug does not '
@@ -36,7 +35,6 @@ export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
   },
   diuretics: {
     title: 'Treatment of the first ascites',
-    line: 'Spironolactone, furosemide and moderate sodium restriction reduce the ascites to {asc} in a month.',
     notes: 'The kidneys of a patient with ascites retain sodium and water, and the retained fluid replaces the plasma that is lost into the peritoneal cavity. '
       + 'Spironolactone blocks the effect of aldosterone in the distal nephron, and furosemide inhibits sodium reabsorption in the loop of Henle. More sodium is '
       + 'excreted, and fluid from the peritoneal cavity is reabsorbed into the blood. '
@@ -49,7 +47,6 @@ export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
   },
   cure: {
     title: 'One year of abstinence',
-    line: 'After a year of abstinence, the serum albumin rises to {salb}, the ascites resolves and the HVPG falls to {hvpg}.',
     notes: 'When the cause of the injury is removed, inflammation resolves and some fibrosis regresses, so the intrahepatic resistance and the HVPG fall over months to '
       + 'years. The sinusoidal pressure falls with them, and less fluid is filtered. The liver function improves, and more albumin is synthesized. Ascites then no '
       + 'longer forms, and the ascites that is already present is reabsorbed. '
@@ -110,7 +107,6 @@ export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of decompensation and recompensation',
-    line: 'The largest fall in portal pressure followed removal of the cause. CSPH persists off the drug, so he stays on carvedilol, and HCC surveillance continues.',
     notes: 'The first decompensation changes the course of cirrhosis, but it is not always irreversible. The ascites and the portal pressure are treated, and above all '
       + 'the cause, because a patient who becomes abstinent or achieves viral cure can recompensate.',
   },

@@ -162,7 +162,7 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
     lvp: 'Drain it all in one session. More than 5 L removed calls for {fact:albumin.lvp.dose} of albumin per liter.',
     back: 'Two weeks later it is back, because the sinusoidal pressure and the sodium retention have not changed. She has had no diuretics, so this is not refractory.',
     volume: 'Her dilated arteries read as underfilled, so the kidneys hold on to sodium and water, and the fluid ends up in the abdomen. Diuretics act here.',
-    diuretics: 'Spironolactone with furosemide and a {fact:furosemide.dose-2-g} sodium restriction. The ascites falls and reaccumulates only slowly.',
+    diuretics: 'Spironolactone with furosemide and a {fact:sodium.restriction-2-g} sodium restriction. The ascites falls and reaccumulates only slowly.',
     refractory: 'Refractory means back {fact:recurs.within-4-weeks} of LVP on maximum diuretics, or diuretics that cannot be given. Hers is not.',
     'path-asc': 'If it were refractory, the Baveno VIII path leads to a TIPS, with transplant discussed alongside. The other branches are for the patient who cannot have one.',
     tips: 'A TIPS lowers the gradient and the ascites falls over weeks. The main risk is HE, so consider rifaximin before the stent.',
