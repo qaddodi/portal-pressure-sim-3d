@@ -137,7 +137,9 @@ export function flowsheetFrame(spec: FlowSpec, c: ChartCtx): Frame {
   if (spec.target) {
     const y0 = hbY(TRANSFUSE.hi), y1 = hbY(TRANSFUSE.lo);
     shapes.push({ k: 'rect', x: gutter, y: y0, w: W - gutter, h: y1 - y0, r: Math.min(4, (y1 - y0) / 2), fill: tint(good, 0.2), zone: true, key: 'target' });
-    say(gutter + 4, (y0 + y1) / 2 + fs * 0.35, `Target ${TRANSFUSE.lo} to ${TRANSFUSE.hi}`, text2, { anchor: 'start', weight: 600, key: 'target-name' });
+    // (a band thinner than its words carries them just above it)
+    const at = y1 - y0 < fs + 2 ? y0 - 4 : (y0 + y1) / 2 + fs * 0.35;
+    say(gutter + 4, at, `Target ${TRANSFUSE.lo} to ${TRANSFUSE.hi}`, text2, { anchor: 'start', weight: 600, key: 'target-name' });
   }
   dotsLine(shown.flatMap((r, i) => (Number.isFinite(r.hb) ? [cx(i), hbY(r.hb)] : [])), tint(hbInk, 0.55), 'hb-line');
   shown.forEach((r, i) => {
