@@ -166,8 +166,7 @@ const DECK_DATA: CopiedDeck = {
    "ask": [
     "Varices, splenomegaly and a normal HVPG. What does the HVPG tell you?",
     "The resistance is not sinusoidal: look upstream, in the portal vein (prehepatic) or the portal tracts (presinusoidal)."
-   ],
-   "question": "Varices, splenomegaly and a normal HVPG. What does the HVPG tell you?"
+   ]
   },
   {
    "id": "anticoag",
