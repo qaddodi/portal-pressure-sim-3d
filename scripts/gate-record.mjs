@@ -18,7 +18,7 @@ export async function recordProblem({ head, same, statusOf }) {
   let seen = '';
   for (const sha of same.slice(0, 12)) {
     let st;
-    try { st = await statusOf(sha); } catch (e) { return `the server gate record could not be read (${String(e?.message ?? e).split('\n')[0]}); main never ships on a guess`; }
+    try { st = await statusOf(sha); } catch (/** @type {any} */ e) { return `the server gate record could not be read (${String(e?.message ?? e).split('\n')[0]}); main never ships on a guess`; }
     if (isComplete(st)) return '';
     if (st && !seen) seen = `${sha.slice(0, 9)}: ${st.state}, ${st.description}`;
   }

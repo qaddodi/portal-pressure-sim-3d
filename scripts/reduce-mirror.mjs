@@ -52,7 +52,7 @@ export function reducedList(prop, value) {
   const props = prop === 'transition' ? items.map(itemProperty) : items.map((x) => (/^var\(/.test(x) ? null : x.toLowerCase()));
   if (props.some((p) => p == null)) return null;
   // ('all' is read as the fade only: a visibility it never named is never timed)
-  return props.map((p, i) => (p === 'all' ? 'opacity' : KEEP.has(p) ? p : stillAt(i))).join(', ');
+  return /** @type {string[]} */ (props).map((p, i) => (p === 'all' ? 'opacity' : KEEP.has(p) ? p : stillAt(i))).join(', ');
 }
 
 const reduceCtx = (node) => { for (let p = node.parent; p; p = p.parent) if (p.type === 'atrule' && (/prefers-reduced-motion/.test(p.params) || /keyframes|starting-style|font-face|property/i.test(p.name))) return true; return false; };
@@ -60,7 +60,7 @@ const reduceCtx = (node) => { for (let p = node.parent; p; p = p.parent) if (p.t
 /** The mirror for one rule: its selector and its Reduce Motion property list, or null when the rule writes no transition (or one that cannot be read). */
 export function mirrorOf(rule) {
   if (reduceCtx(rule)) return null;
-  let last = null;
+  let last = /** @type {import('postcss').Declaration | null} */ (null);
   rule.each((d) => { if (d.type === 'decl' && (d.prop === 'transition' || d.prop === 'transition-property')) last = d; });
   if (!last) return null;
   const list = reducedList(last.prop, last.value);
@@ -111,7 +111,7 @@ export function handLists(root) {
   const out = new Map();
   root.walkRules((rule) => {
     if (!inReduce(rule)) return;
-    let last = null;
+    let last = /** @type {import('postcss').Declaration | null} */ (null);
     rule.each((d) => { if (d.type === 'decl' && (d.prop === 'transition' || d.prop === 'transition-property')) last = d; });
     if (!last) return;
     const v = last.value.replace(/\s*!important\s*$/i, '').trim();
@@ -125,7 +125,7 @@ export function handLists(root) {
 
 /** The PostCSS plugin: for each rule that writes a transition, `@layer reduce { @media (prefers-reduced-motion: reduce) { [its own media] { <its selector> {
  *  transition-property: <its list> !important } } } }` at the sheet's end, in the rules' order, so the mirrors win among themselves as the rules they mirror do. */
-export function reduceMirror(opts = {}) {
+export function reduceMirror(opts = /** @type {{ hand?: Iterable<string> }} */ ({})) {
   return {
     postcssPlugin: 'reduce-mirror',
     async Once(root, { AtRule, Rule, Declaration }) {

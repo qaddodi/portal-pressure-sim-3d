@@ -1,3 +1,5 @@
+// @ts-check
+
 // Every chart's look entries in one map, and the base type size of each chart host (docs/chart-looks-in-code-plan.md §1, §2).
 // One import line is added for each chart package (plot.js, talk.js, …), and its LOOKS spread below.
 import { PLOT } from './plot.js';
@@ -20,9 +22,10 @@ import { STIFF } from './stiff.js';
 import { SAAG } from './saag.js';
 import { SHIFT } from './shift.js';
 import { STENT } from './stent.js';
+/** @import { Ctx, Entry } from './types.d.ts' */
 
 /** key → entry. A key is <group>.<part>[.<sub>] (lowercase, dots). */
-export const LOOKS = {
+export const LOOKS = /** @type {Record<string, Entry>} */ ({
   ...PLOT,
   ...TALK,
   ...CRIT,
@@ -43,10 +46,10 @@ export const LOOKS = {
   ...SAAG,
   ...SHIFT,
   ...STENT,
-};
+});
 
 /** host name → (ctx) → the host's base type size in px, what an `em` of that host means. A host missing here is 12. */
-export const HOSTS = {
+export const HOSTS = /** @type {Record<string, (c: Ctx) => number>} */ ({
   flowtime: (c) => c.scale.sm ?? 12,   // (a fitted chart: chart-ctx.js fittedType hands over the size it is drawn in, px, which wins; this is the card's small size it grows from)
   curve: (c) => c.scale.sm ?? 12,   // (the curve and the course)
   talk: (c) => c.scale.sm ?? 12,   // app.css 6177 .pz-talk { font-size: var(--pz-sm, var(--pz-psm, 12px)) }; --pz-psm on a stacked card = its cap = scale.sm
@@ -66,4 +69,4 @@ export const HOSTS = {
   stiff: (c) => c.scale.sm ?? 12,   // (the stiffness bar under the FibroScan number, stiff-bar.js: the card's small size, grown to 12 px at the least by fittedType)
   saag: (c) => c.scale.sm ?? 12,   // (the SAAG and protein plane, tool-saag.js)
   path: () => 12,   // (the guideline path card's small map: its words are 12 px, styles/path.css)
-};
+});

@@ -32,7 +32,7 @@ export const planId = (files) => createHash('sha1').update([...files].sort().joi
  *  A serial-lane file runs alone, so it costs its whole time; any other costs one lane's share. */
 export function shardFiles(files, { index, count }, { seconds, lane = new Set() }) {
   const cost = (f) => (lane.has(f) ? seconds(f) : seconds(f) / LANES);
-  const load = Array.from({ length: count }, (_, i) => (i === 0 ? FIRST_SHARD_SECONDS : 0));
+  const load = Array.from({ length: count }, (_, i) => /** @type {number} */ (i === 0 ? FIRST_SHARD_SECONDS : 0));
   const mine = [];
   for (const f of [...files].sort((a, b) => cost(b) - cost(a) || (a < b ? -1 : 1))) {
     const k = load.indexOf(Math.min(...load));

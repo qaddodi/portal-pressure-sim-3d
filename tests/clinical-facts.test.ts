@@ -22,11 +22,8 @@ import { SAY } from '../src/decks/say/index.ts';
 import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
 import { factFields } from '../scripts/fact-fields.mjs';
 import { signoffHash, checkOf, CHECKS, STATUSES, compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
-// @ts-ignore the pinned engine copy is plain JS
 import { HVPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { LSM_CUTS } from '../src/engine/hales/portal/lsm-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { SSM_CUTS } from '../src/engine/hales/portal/ssm-cuts.js';
 
 const root = new URL('..', import.meta.url);
@@ -46,6 +43,8 @@ test('the table is well formed: every fact has a key, its text, its meaning, a s
     else assert.ok(f.guard.length > 0, `${key}: the typed forms the guard refuses`);
     for (const g of f.guard) assert.doesNotThrow(() => new RegExp(g, 'gu'), `${key}: guard ${g} is a regular expression`);
     const nums = typeof f.value === 'number' ? [f.value] : [...f.value];
+    // (a renamed engine export would print "≥undefined mmHg", and that text carries its value too)
+    assert.ok(nums.every(Number.isFinite) && !/undefined|NaN/.test(`${f.text} ${f.means}`), `${key}: a number that is not there: "${f.text}"`);
     for (const n of nums) assert.ok(f.text.replace(/,/g, '').includes(String(n)), `${key}: the printed text "${f.text}" carries its value ${n}`);
   }
 });
@@ -154,7 +153,6 @@ test('every clinical quantity typed on a word surface is in the pinned inventory
 test('the SSM rule-in cut is ">55 kPa" in the table, the model, the chart marks and every word surface (only a sentence naming the figure may say "≥55")', async () => {
   assert.equal(factText('ssm.rulein'), '>55 kPa');
   assert.equal(factValue('ssm.rulein'), 55);
-  // @ts-ignore the pinned engine copy is plain JS
   const { ssmZone } = (await import('../src/engine/hales/portal/ssm-cuts.js')) as { ssmZone: (v: number) => string };
   assert.equal(ssmZone(55), 'gray', 'a spleen stiffness of exactly 55 is not above the cut');
   assert.equal(ssmZone(55.1), 'in');

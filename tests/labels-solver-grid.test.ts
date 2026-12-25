@@ -7,7 +7,6 @@ import { LineGrid, onLine, leaderTouches, type Line } from '../src/scene/labels/
 import { segsCross, type Box } from '../src/scene/labels/geometry.ts';
 import { silhouettes, onOtherOrgan } from '../src/scene/labels/organ-screen.ts';
 import { PLACED_ORGAN_RINGS } from '../src/scene/anatomy/source.ts';
-// @ts-ignore copied plain JS
 import { NAME_ORGAN } from '../src/scene/labels/organ-kit/organ-names.js';
 
 let seed = 12345;

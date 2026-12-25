@@ -29,7 +29,7 @@ function stateNow(): StepResult | null {
   return deck && at ? useStates.getState().results[deck.id]?.[stateIndex(at.kind, pos.stop, deck.slides.length)] ?? null : null;
 }
 /** The settings of the patient on show: the slide's own state's, so an order reads what the slide shows. */
-export const askedParams = (): Params => stateNow()?.params ?? currentParams();
+export const askedParams = (): Params => (stateNow()?.params as Params | undefined) ?? currentParams();
 
 /** What a Treat or Change order does to the patient on show, as a step of the engine: the order itself, run on a copy. */
 export function stepFor(group: string, title: string, n: number | null, from: Params): Step | null {
@@ -37,12 +37,12 @@ export function stepFor(group: string, title: string, n: number | null, from: Pa
   const params = dryRun(from, () => {
     const work = commandWork({ say() {}, select() {}, action: (a) => { action = a; } }, group, title);
     if (work) { ran = true; work(n); }
-  }) as Record<string, unknown>;
+  });
   if (!ran) return null;
   if (action) return { action };
   // (a step's settings are laid over the patient's, so one the order took away is named as none)
-  for (const k of ['stenosis', 'thrombus', 'occluded']) {
-    const had = (from as Record<string, Record<string, unknown>>)[k] ?? {}, has = params[k] as Record<string, unknown> | undefined;
+  for (const k of ['stenosis', 'thrombus', 'occluded'] as const) {
+    const had: Record<string, unknown> = from[k] ?? {}, has = params[k] as Record<string, unknown> | undefined;
     if (has) for (const id of Object.keys(had)) if (!(id in has)) has[id] = k === 'occluded' ? false : 0;
   }
   return JSON.stringify(params) === JSON.stringify(from) ? null : { params };

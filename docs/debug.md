@@ -277,10 +277,34 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `?only` | preview and local run | Pages | The Phone check or the Sweep: just these journeys or specimens (comma list). |
 | `?steps` | preview and local run | Pages | The Phone check: steps=0 leaves out the per-step rows. |
 | `?fresh` | preview and local run | Pages | The Phone check: fresh=1 forgets a walk the browser was part way through. |
-| `?script` | everywhere | Open | Open this deck (with ?slide=N). |
-| `?slide` | everywhere | Open | Open this slide of ?script. |
+| `?decks` | preview and local run | Pages | The capture panel starts with whole decks chosen (audit=capture&decks=1). |
+| `?mode` | preview and local run | Pages | The self-test frames: mode=test opens on the test side of the panel; otherwise capture. |
+| `?notespages` | preview and local run | Pages | The capture's printed-notes pages to take (audit=capture&notespages=...). |
+| `?pick` | preview and local run | Pages | The capture's random draw, as a line of the request (pick=...), and the panel starts on it. |
+| `?rest` | preview and local run | Pages | The self-test: rest=1 walks the views, sheets and patients as well when only some talks were asked for. |
+| `?talks` | preview and local run | Pages | The self-test: talks=a,b walks just these talks. |
+| `?view` | preview and local run | Open | With ?capture: the view of the state (view=circuit). |
+| `?orbit` | preview and local run | Open | With ?capture: the turn of the figure in degrees (orbit=25). |
+| `?chevrons` | preview and local run | Open | With ?capture: chevrons=0 takes the state without flow marks. |
+| `?paced` | preview and local run | Open | The snapshot tool: ?paced makes it wait for the page's own frames instead of drawing directly. |
+| `?script` | everywhere | Open | Open this talk (with ?at=<slide id>, or the older ?slide=N). |
+| `?slide` | everywhere | Open | Open this slide number of ?script; a slide id (?at=) wins over it. |
+| `?at` | everywhere | Open | Open this slide of ?script by its id: the form the app writes, which survives a talk being reordered. |
+| `?slideId` | everywhere | Open | The older spelling of ?at, in links made before it. |
 | `?preset` | everywhere | Open | Open this patient preset. |
 | `?home` | everywhere | Open | Open Patients or Present (?home=explore\|present). |
+| `?presenter-view` | everywhere | Open | The presenter's window: the talk's notes, clock and next slide on a second screen. |
+| `?remote` | everywhere | Open | The iPhone or iPad remote for a talk (the code is in the address). |
+| `?take` | everywhere | Open | The take-home page of one talk (take=<talk>): open the talk or its printed notes. |
+| `?notes` | everywhere | Open | Draw one talk's printed notes as a PDF (notes=<talk>). |
+| `?tab` | everywhere | Open | The printed notes opened in a tab of their own (with ?notes). |
+| `?r` | everywhere | Open | A mark the app adds when it reloads onto a newer build; it changes nothing. |
+| `?aa` | everywhere | Measure | Anti-aliasing: aa=msaa, fxaa or off (an iPhone defaults to fxaa, everything else to msaa). |
+| `?key` | everywhere | Measure | Show a lens's key before the lenses are built (key=velocity). |
+| `?capwhy` | everywhere | Measure | Log why each lobule caption was placed where it is, to the console. |
+| `?split` | everywhere | Measure | split=0 keeps the talks' slides whole, without the cuts made for smaller screens. |
+| `?trials` | everywhere | Pages | Mount the trials page over the app. |
+| `?embed` | everywhere | Pages | Run without the offline worker (a page inside another page). |
 <!-- /generated -->
 
 ## 14. For agents (appendix)

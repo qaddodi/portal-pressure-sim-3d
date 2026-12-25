@@ -1,3 +1,5 @@
+// @ts-check
+
 // Recent portal vein clot: how long to anticoagulate. Baveno VIII 9.6 to 9.10 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   9.6 anticoagulate at once, at a therapeutic dose (strong). 9.7 with recent SMV extension, assess for intestinal ischaemia.
 //   9.8 ≥6 months (strong); stopping may be considered (weak) after complete recanalisation at 3 months, with the reversible risk factor
@@ -6,6 +8,7 @@
 // The guideline gives nothing more for a clot that is still blocked at 6 months but did not extend, so that patient lands on the
 // long-term plan (9.10), with a reading that says so.
 import { inheritTone } from './helpers.generated.js';
+/** @import { PvtDurPatient, Tool } from '../types.d.ts' */
 
 const tree = inheritTone({
   id: 'root', t: 'Recent portal vein thrombosis', r: 'Anticoagulate now, full dose', s: 'If it extends to the SMV, assess for intestinal ischemia.', stmt: '9.6, 9.7', tone: 'n', kids: [
@@ -16,25 +19,26 @@ const tree = inheritTone({
 
 const mapWords = { stop: ['Can', 'stop'], cont: ['6 months'], lt: ['Long-term', 'plan'], ext: ['6 more'] };
 
-function lit(p) {
+function lit(/** @type {PvtDurPatient} */ p) {
   const L = new Set(['root']);
   if (p.at === '3' && p.rec && p.rev && !p.perm) L.add('stop');
   else { L.add('cont'); if (p.at === '6') L.add(p.ext && !p.rec ? 'ext' : 'lt'); }
   return L;
 }
-const outcomeOf = (L) => ['stop', 'ext', 'lt', 'cont'].find((k) => L.has(k)) || null;
+const outcomeOf = (/** @type {Set<string>} */ L) => ['stop', 'ext', 'lt', 'cont'].find((k) => L.has(k)) || null;
 const outcomes = ['stop', 'cont', 'lt', 'ext'];
 
-function reading(key, p) {
+function reading(/** @type {string} */ key, /** @type {PvtDurPatient} */ p) {
   if (key === 'stop') return { head: 'Stopping can be considered', tone: 'ok', stmt: '9.8', why: 'At 3 months the vein is fully recanalized, the reversible factor has resolved and there is no permanent factor.', next: 'This is a weak recommendation.' };
   if (key === 'ext') return { head: '6 more months, full dose', tone: 'bad', stmt: '9.9', why: 'The thrombus extended into the SMV or splenic vein, and the vein is not recanalized at 6 months.', next: 'Delayed recanalization can still occur. This is a weak recommendation.' };
   if (key === 'lt') return { head: 'Long-term plan by risk factors', tone: 'ok', stmt: '9.10', why: p.rec ? 'Six months of anticoagulation are complete and the vein is recanalized.' : 'Six months of anticoagulation are complete. The vein is not recanalized, but the thrombus did not extend into the SMV or splenic vein.', next: 'Whether to continue depends on the risk factors: see the risk-factor grid.' };
   return { head: 'Anticoagulate ≥6 months', tone: 'warn', stmt: '9.8', why: 'The conditions to stop early are not all met: the vein is not fully recanalized, a reversible factor persists or a permanent one is present.', next: 'Keep full-dose anticoagulation to 6 months, then review.' };
 }
 
-const chips = (p) => [`At ${p.at} months`, p.rec ? 'Recanalized' : 'Not recanalized', p.rev && 'Reversible factor resolved', p.perm && 'Permanent factor', p.ext && 'SMV or splenic extension'].filter(Boolean);
+const chips = (/** @type {PvtDurPatient} */ p) =>
+  [`At ${p.at} months`, p.rec ? 'Recanalized' : 'Not recanalized', p.rev && 'Reversible factor resolved', p.perm && 'Permanent factor', p.ext && 'SMV or splenic extension'].filter(Boolean);
 
-function patientFor(tool) {
+function patientFor(/** @type {Tool<PvtDurPatient>} */ tool) {
   const b = tool?.patient || {};
   return { at: String(b.at) === '6' ? '6' : '3', rec: !!b.rec, rev: !!b.rev, perm: !!b.perm, ext: !!b.ext };
 }

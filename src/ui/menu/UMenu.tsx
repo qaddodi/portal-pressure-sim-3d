@@ -23,7 +23,6 @@ import { glide, type Glide } from './motion.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
 import { readMetric } from '../layout-snap.ts';
 import { profileScene } from './profile-frame.ts';
-// @ts-ignore plain JS copied as it is
 import { SNAPSHOTS } from './snapshots.js';
 import { I } from '../shell/icons.tsx';
 import { Button, Control } from '../surface/Button.tsx';

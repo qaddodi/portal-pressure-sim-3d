@@ -8,7 +8,7 @@ import { hvpgNotMeasurable, stentedBy, HV_STENTED, PSG, psgWord } from '../../en
 import { fmt } from '../charts/fmt.ts';
 export { lcFirst };
 
-export interface FitRow { rule: string; state: 'yes' | 'no' | 'na'; value: string; defining: boolean; context?: boolean; need?: string; test?: string }
+export interface FitRow { rule: string; state: 'yes' | 'no' | 'na'; value: string; defining: boolean; context?: boolean; need?: string; test?: string | null }
 export interface TrialFit { verdict: 'fits' | 'no' | 'unknown'; rows: FitRow[]; met: number; of: number }
 export interface Placed { t: Trial; fit: TrialFit }
 export interface Groups { fits: Placed[]; possible: Placed[]; no: Placed[]; unknown: Placed[] }
@@ -81,7 +81,7 @@ const CHIP: Record<string, string> = {
   gastric_varices: 'Fundal varices', diuretics: 'On diuretics', tips: 'TIPS in place', no_tips: 'No TIPS',
 };
 /** A failing rule as a chip's words: what the trial needs that this patient lacks ("Bleeding now", "HVPG ≥10", "Albumin <3.0"). */
-export function chipOf(row: (FitRow & { test?: string }) | undefined): string | null {
+export function chipOf(row: FitRow | undefined): string | null {
   if (!row) return null;
   if (row.need) return `${({ hvpg_ge: 'HVPG', albumin_lt: 'Albumin', platelets_ge: 'Platelets', ascitic_protein_lt: 'Ascitic protein' } as Record<string, string>)[row.test ?? ''] || row.rule} ${row.need}`;
   return CHIP[row.test ?? ''] || row.rule;

@@ -11,10 +11,10 @@ export function channelHead(html, channel) {
     .replace(/(<meta name="apple-mobile-web-app-title" content=")[^"]*(">)/, '$1Portal Preview$2');
 }
 
-/** The web app manifest for its channel. The preview's `id` is the address it already had, so an installed preview stays the same app.
+/** The web app manifest for its channel. Each `id` is the address that copy already had, so an installed one stays the same app if start_url moves.
  *  @param {string} json @param {string | undefined} channel */
 export function channelManifest(json, channel) {
-  if (channel === 'live') return json;
   const m = JSON.parse(json);
+  if (channel === 'live') return `${JSON.stringify({ ...m, id: new URL(SITE).pathname }, null, 2)}\n`;
   return `${JSON.stringify({ ...m, id: `${new URL(SITE).pathname}preview/`, name: `${m.name} Preview`, short_name: 'Portal Preview' }, null, 2)}\n`;
 }

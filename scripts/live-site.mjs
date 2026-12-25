@@ -9,12 +9,14 @@ import { dirname, join, relative } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const MANIFEST = 'live-files.json';
-const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
+const sha = (/** @type {Uint8Array} */ bytes) => createHash('sha256').update(bytes).digest('hex');
 
-/** Writes `dir`/live-files.json: every file of the build (no dot files: the host does not serve them) with its hash. */
+/** Writes `dir`/live-files.json: every file of the build (no dot files: the host does not serve them) with its hash.
+ *  @param {string} dir @param {string} commit */
 export function seal(dir, commit) {
+  /** @type {Record<string, string>} */
   const files = {};
-  const walk = (d) => {
+  const walk = (/** @type {string} */ d) => {
     for (const n of readdirSync(d)) {
       if (n.startsWith('.')) continue;
       const p = join(d, n);
@@ -27,14 +29,14 @@ export function seal(dir, commit) {
   return files;
 }
 
-const safe = (f) => !f.startsWith('/') && !f.split('/').some((p) => p === '..' || p === '');
+const safe = (/** @type {string} */ f) => !f.startsWith('/') && !f.split('/').some((/** @type {string} */ p) => p === '..' || p === '');
 
 /** Copies the release into `out` (a new folder, made only when whole): 'recovered', 'none' (none published), or 'stuck' (publish nothing over it).
  *  @param {string} site @param {string} out @param {{ fetch?: typeof fetch, tries?: number, lanes?: number, wait?: (ms: number) => Promise<unknown>, stamp?: string }} [o] */
 export async function keep(site, out, { fetch: get = fetch, tries = 4, lanes = 8, wait = (ms) => new Promise((r) => setTimeout(r, ms)), stamp = '0' } = {}) {
   const base = site.endsWith('/') ? site : `${site}/`;
   // (a query of its own gets past the host's ten-minute copies)
-  const ask = async (f, ok) => {
+  const ask = async (/** @type {string} */ f, /** @type {((b: Buffer) => boolean) | undefined} */ ok = undefined) => {
     let status = 0;
     for (let i = 0; i < tries; i++) {
       if (i) await wait(1000 * 2 ** i);
@@ -64,7 +66,7 @@ export async function keep(site, out, { fetch: get = fetch, tries = 4, lanes = 8
   let next = 0, missing = '';
   const lane = async () => {
     while (next < names.length && !missing) {
-      const f = names[next++], got = await ask(f, (b) => sha(b) === manifest.files[f]);
+      const f = names[next++], got = await ask(f, (/** @type {Buffer} */ b) => sha(b) === manifest.files[f]);
       if (!got.bytes) { missing = `${f} (${got.status === -1 ? 'other bytes' : `status ${got.status}`})`; return; }
       mkdirSync(dirname(join(part, f)), { recursive: true });
       writeFileSync(join(part, f), got.bytes);
@@ -72,7 +74,7 @@ export async function keep(site, out, { fetch: get = fetch, tries = 4, lanes = 8
   };
   await Promise.all(Array.from({ length: lanes }, lane));
   if (missing) return { state: 'stuck', why: missing };
-  writeFileSync(join(part, MANIFEST), list.bytes);
+  writeFileSync(join(part, MANIFEST), /** @type {Buffer} */ (list.bytes));
   renameSync(part, out);
   return { state: 'recovered', commit: manifest.commit, files: names.length };
 }

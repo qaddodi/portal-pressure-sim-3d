@@ -1,5 +1,6 @@
 // Every order and card button: which Tests pane it opens, what it selects, what it starts.
 // A new order has to be put in the table here, so one that should open an instrument cannot land without it.
+import type { Params } from '../src/shared/params-type.ts';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -19,7 +20,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 
 type J = any;
 const preset = (id: string) => (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams());
-const load = (id: string) => { const p = preset(id); setParams(p); presetStarted(id, p); };
+const load = (id: string) => { const p = preset(id); setParams(p as Params); presetStarted(id, p as Params); };
 interface Spy extends Env { said: string[]; actions: { kind: string; [k: string]: unknown }[] }
 /** Treat's Env as the app's (env.ts), with the real selection, and the toast and the engine's actions kept. */
 const spy = (): Spy => { const s: Spy = { said: [], actions: [], say: (t) => { s.said.push(t); }, select: (x) => selectStructure(x), action: (a) => { s.actions.push(a); } }; return s; };

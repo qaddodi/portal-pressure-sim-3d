@@ -1,4 +1,5 @@
 // Treat's orders: each does what it says to the patient's settings (the words are generated: treat.generated.ts).
+import type { Params } from '../src/shared/params-type.ts';
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -12,7 +13,7 @@ import { TOAST_WORDS } from '../src/ui/treat/toast-words.ts';
 const preset = (id: string) => (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams());
 interface Spy extends Env { said: string[]; picked: unknown[]; actions: { kind: string }[] }
 const spy = (): Spy => { const s = { said: [] as string[], picked: [] as unknown[], actions: [] as { kind: string }[], say: (t: string) => { s.said.push(t); }, select: (x: unknown) => { s.picked.push(x); }, action: (a: { kind: string }) => { s.actions.push(a); } }; return s as Spy; };
-const load = (id: string) => { const p = preset(id); setParams(p); presetStarted(id, p); };
+const load = (id: string) => { const p = preset(id); setParams(p as Params); presetStarted(id, p as Params); };
 beforeEach(() => load('healthy'));
 
 
@@ -95,12 +96,12 @@ const rows = (JSON.parse(readFileSync('tests/fixtures/changes-baseline.json', 'u
 test('the surgical shunts check, apply and report as expected, for every preset', () => {
   assert.equal(SURGICAL.length, 5);
   for (const r of rows) {
-    const p = preset(r.preset) as Record<string, unknown>;
+    const p = preset(r.preset) as Params;
     for (const s of SURGICAL) {
       assert.equal(s.blocked(structuredClone(p)), r.blocked[s.id], `${r.preset} ${s.id} blocked`);
       assert.equal(s.on(p), r.on[s.id], `${r.preset} ${s.id} on`);
       const q = s.apply(structuredClone(p));
-      for (const [k, v] of Object.entries(r.applied[s.id])) assert.equal(q[k], v, `${r.preset} ${s.id} applied ${k}`);
+      for (const [k, v] of Object.entries(r.applied[s.id])) assert.equal(q[k as keyof Params], v, `${r.preset} ${s.id} applied ${k}`);
     }
   }
 });

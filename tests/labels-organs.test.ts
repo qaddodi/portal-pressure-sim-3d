@@ -6,9 +6,7 @@ import { readFileSync } from 'node:fs';
 import { silhouettes, onOtherOrgan, spotOffsets, organOfName, organPaperAt, onOrgan } from '../src/scene/labels/organ-screen.ts';
 import { organMidZ } from '../src/scene/organs/organ-front.ts';
 import { solve, type Item } from '../src/scene/labels/solver.ts';
-// @ts-ignore copied plain JS
 import { nameSpots, NAME_ORGAN, NEAR } from '../src/scene/labels/organ-kit/organ-names.js';
-// @ts-ignore copied plain JS
 import { ORGAN_LABELS } from '../src/scene/labels/organ-kit/outlines.js';
 import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';

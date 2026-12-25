@@ -1,5 +1,6 @@
 // Plan 38 (audit 3, state wiring): the figure's second input, the patient's parameters, has one owner. Gates G2 (the React tick follows the copy), G3 (the copy is the sanitized
 // copy) and G4 (no write-only figure switch, no twin store for a switch).
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
@@ -67,8 +68,8 @@ test('G3: the page copy equals sanitize(page copy) after sendParams, for every p
 
 test('W7: a slide\'s parameters are the preset\'s own settings plus the slide\'s, not the leftover of the last slider (applyModel gate, Plan 32 gate 3)', () => {
   const preset = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === 'cirr-decomp')!.apply(defaultParams()) as P;
-  presetStarted('cirr-decomp', preset);
-  setParams(preset);
+  presetStarted('cirr-decomp', preset as Params);
+  setParams(preset as Params);
   sendParams({ tips: { on: true, d: 10 }, splenicRx: 2 });   // a slider's leftover on the last slide
   const slide = { cirrhosis: 0.4 };
   const want = JSON.parse(JSON.stringify(sanitizeParams({ ...preset, ...slide })));
@@ -78,11 +79,11 @@ test('W7: a slide\'s parameters are the preset\'s own settings plus the slide\'s
 
 test('W9: a slide or a link is the new base: Treat counts the learner\'s own changes from it, and Undo does not walk back through what came before', () => {
   const preset = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === 'healthy')!.apply(defaultParams()) as P;
-  presetStarted('healthy', preset);
-  setParams(preset);
+  presetStarted('healthy', preset as Params);
+  setParams(preset as Params);
   updateParams({ cirrhosis: 0.3 }, { label: 'mine' });
   assert.equal(canUndo(), true);
-  updateParams((p: P) => { p.tips = { on: true, d: 8 }; return p; }, { history: false, base: true, label: 'From the link' });
+  updateParams((p) => { p.tips = { on: true, d: 8 }; return p; }, { history: false, base: true, label: 'From the link' });
   assert.equal(canUndo(), false, 'the history before the link is gone');
   assert.deepEqual((presetBase() as P).tips, { on: true, d: 8 }, 'the link\'s TIPS is the base, not "Your changes"');
   updateParams({ cirrhosis: 0.9 }, { label: 'mine again' });
@@ -119,10 +120,10 @@ import { useShell } from '../src/ui/shell/store.ts';
 
 test('G8: with a held frame, the figure and the Tests panes read the held parameters; the edit paths keep the patient\'s (W1)', () => {
   const now = { ...(defaultParams() as P), cirrhosis: 0.2, tips: { on: true, d: 8 } }, then = { ...(defaultParams() as P), cirrhosis: 0.9 };
-  setParams(now);
+  setParams(now as object as Params);
   assert.equal(shownParams(), patient.params);
   const t = tick();
-  holdFrame(frame() as never, then);
+  holdFrame(frame() as never, then as object as Params);
   assert.equal(shownParams(), then, 'the shown moment is Then');
   assert.equal(patient.params, now, 'the patient is still Now');
   assert.ok(viewingHeld());
@@ -135,10 +136,10 @@ test('G8: with a held frame, the figure and the Tests panes read the held parame
 
 test('W1: an edit while Then is shown returns to Now first, then applies to the live patient', () => {
   const now = { ...(defaultParams() as P), cirrhosis: 0.2 };
-  setParams(now);
+  setParams(now as object as Params);
   let left = 0;
   onLeaveHeld(() => { left++; holdFrame(null); });
-  holdFrame(frame() as never, { ...(defaultParams() as P), cirrhosis: 0.9 });
+  holdFrame(frame() as never, { ...(defaultParams() as P), cirrhosis: 0.9 } as object as Params);
   sendParams({ splenicRx: 1 });
   assert.equal(left, 1, 'Compare was told to go back to Now');
   assert.ok(!viewingHeld());
@@ -200,7 +201,7 @@ test('W6: togglePlay reads the live model, not the shown (pinned or forged) fram
 
 test('W5: a frame stamped with fewer setParams than the page has sent never overwrites the page\'s copy, even during a bedside lapse; the next frame is taken', () => {
   resetParamsRev();
-  setParams({ ...(defaultParams() as P), cirrhosis: 0.5 });
+  setParams({ ...(defaultParams() as P), cirrhosis: 0.5 } as object as Params);
   const stamped = (rev: number, cirrhosis: number) => ({ ...(frame({ ...(defaultParams() as P), cirrhosis }) as object), paramsRev: rev }) as never;
   adoptFrame(stamped(0, 0.5));
   sendParams({ cirrhosis: 0.1 });   // the slider: the page has sent 1
