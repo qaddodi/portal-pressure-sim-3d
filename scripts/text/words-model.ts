@@ -29,6 +29,8 @@ export interface WordsSheet {
   cw: number;
   title: Face & { lh: number; pb: number };
   line: Face & { lh: number };
+  /** the words' size before Settings › Text size (a long title's second size is set from it) */
+  body: number;
   /** a caveat's and a source line's type, and the air above each */
   small: Face & { lh: number; caveatMt: number; citeMt: number };
   /** the flex gap between the card's blocks; the card's padding above and below (below: the pill's room on a stacked screen); the half tab of air under the name tab */
@@ -40,7 +42,7 @@ export interface WordsSheet {
 const LETTER_TIGHT = -0.015;   // (.pz-h letter-spacing, var(--ls-tight), em)
 
 /** The sheet for a screen: every number from the type table and the planner, none measured. */
-export function wordsSheet(vp: Viewport): WordsSheet {
+export function wordsSheet(vp: Viewport, linek = 1): WordsSheet {
   const t = typeFor(vp.w, vp.h), lay = layoutOf(vp.w, vp.h), stacked = lay === 'stack' || lay === 'tab';
   const pad = cardPad(vp.w, vp.h);
   const cw = widthOf(vp, false, 0) - 2 * pad.x - 2;
@@ -50,7 +52,8 @@ export function wordsSheet(vp: Viewport): WordsSheet {
   return {
     cw,
     title: { family: 'display', weight: 540, size: t.slideTitle, ls: LETTER_TIGHT * t.slideTitle, lh: t.slideTitle * t.slideTitleLead, pb: t.slideTitle * (stacked ? 0.22 : 0.3) + 2 },
-    line: { family: 'ui', weight: 400, size: t.body, lh: t.body * t.bodyLead },
+    line: { family: 'ui', weight: 400, size: t.body * linek, lh: t.body * linek * t.bodyLead },
+    body: t.body,
     small: { family: 'ui', weight: 400, size: smallPx, lh: smallPx * 1.4, caveatMt: smallPx * 0.5, citeMt: smallPx * 0.4 },
     gap: stacked ? 8 : clamp(2.3 * pzh(vp.w, vp.h), 10, 30),
     padT: pad.y,
@@ -163,7 +166,7 @@ export function titleBlock(text: string, sheet: WordsSheet, vp: Viewport): { px:
   const hOf = (px: number, n: number) => ({ px, lines: n, h: n * lead * px + padEm * px + 2 });
   const full = linesAt(f.size), lay = layoutOf(vp.w, vp.h), stacked = lay === 'stack' || lay === 'tab';
   const long = !stacked && full * f.lh + f.pb > 2.4 * f.lh;
-  const second = titleSecondPx(sheet.line.size, titleRatioFor(vp.w, vp.h));
+  const second = titleSecondPx(sheet.body, titleRatioFor(vp.w, vp.h));
   // (CardFrame's one-line fit on a narrow line (nearOneLine, pick B 12 Dec) never takes on the page: it measures the title as an inline-block, which a flex column stretches to the card's
   //  width, so the unbroken width it reads is the card's and oneLineSize declines. The model sets what the page sets. Flagged 16 Dec: under "text never shrinks" it should go, not be fixed.)
   if (!long && full <= 2) return hOf(f.size, full);

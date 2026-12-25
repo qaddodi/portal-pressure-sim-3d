@@ -20,7 +20,7 @@ import './ui/shell/focus-ring.css';   // last: the one focus-ring rule, a ring o
 import { applyLook, launchImages, resolveLook } from './looks/looks.ts';
 import { lookGlide } from './looks/glide.ts';
 import { followDevice } from './looks/follow-device.ts';
-import { useSettings, applyGlass } from './state/settings.ts';
+import { useSettings, applyGlass, applyWordsSize } from './state/settings.ts';
 import { bootLite } from './state/lite.ts';
 import { fontsReady } from './boot/fonts.ts';
 import { appStylesReady } from './boot/styles.ts';
@@ -67,6 +67,8 @@ useSettings.subscribe((s, prev) => { if (s.look !== prev.look) launchImages(s.lo
 followDevice({ doc: document, win: window, mq: dark, glide: lookGlide, choice: () => useSettings.getState().look });
 applyGlass(useSettings.getState().blur);
 useSettings.subscribe((s, prev) => { if (s.blur !== prev.blur) applyGlass(s.blur); });
+applyWordsSize(useSettings.getState().textSize);
+useSettings.subscribe((s, prev) => { if (s.textSize !== prev.textSize) applyWordsSize(s.textSize); });
 installCrashNet();   // errors no boundary sees (handlers, timers, promises, a clock system): kept for the reports, and a quiet recovery when the app is left broken (boot/crash-net.ts)
 installReturnFocus();   // coming back to the window never shows a focus ring the keyboard did not ask for (ui/shell/return-focus.ts)
 installLayoutClass();   // (the root's data-layout, from the first line the window has a size: the stylesheets and every reader ask it, ui/layout/layout-class.ts)

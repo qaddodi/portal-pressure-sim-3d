@@ -2,9 +2,11 @@
 // slide its talk has, lays on (the page throws on a key with no slide), and a cut "words first" shows no data card on its earlier parts and the slide's card with its last words.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { screenClassAt, screenCutsAt, isBare, type ScreenClass, type ToolPart } from '../src/decks/screen-cuts.ts';
+import { screenClassAt, screenCutsAt, plainWords, isBare, type ScreenClass, type ToolPart } from '../src/decks/screen-cuts.ts';
 import { PAIR_WORDS, alignedParts } from '../src/decks/overlay/pair-words.ts';
-import { CUTS } from '../src/decks/screen-cuts.generated.ts';
+import { CUTS, LARGE_CUTS } from '../src/decks/screen-cuts.generated.ts';
+import { setWordsLarge, wordsLarge, WORDS_LARGE } from '../src/shared/words-size.ts';
+import { readFileSync } from 'node:fs';
 import { amendSplitPages, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
@@ -28,9 +30,26 @@ test('each screen has the class it is decided at', () => {
   assert.deepEqual(screenCutsAt(null), {}, 'node reads the cuts every screen shares');
 });
 
+test('Large text reads its own cuts, keeps Normal size where no cut fits, and the stylesheet sizes the words by the same number', () => {
+  const phone = screenCutsAt('phone');
+  setWordsLarge(true);
+  try {
+    const large = screenCutsAt('phone');
+    assert.ok(Object.keys(large).length > Object.keys(phone).length, 'larger words cut more slides');
+    const plain = Object.keys(large).find((k) => large[k]!.plain)!;
+    const [deck, id] = plain.split('/') as [string, string];
+    assert.equal(plainWords(deck, id, 'phone'), true);
+    assert.equal(large[plain]!.n, phone[plain]?.n ?? 1, 'a slide left at Normal size is cut as Normal cuts it');
+  } finally { setWordsLarge(false); }
+  assert.equal(wordsLarge(), false);
+  const css = readFileSync(new URL('../src/ui/styles/app-04-presenter.css', import.meta.url), 'utf8');
+  assert.ok(css.includes(`--words-k: ${WORDS_LARGE}; }`));
+});
+
 test('every cut of every class names a slide, lays on, and a words-first cut moves the card to the last part', async () => {
   let judged = 0, wordsFirst = 0;
-  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; cardLast?: true }>][]) {
+  const tables = [...Object.entries(CUTS), ...Object.entries(LARGE_CUTS)] as [ScreenClass, Record<string, { n: number; cardLast?: true }>][];
+  for (const [cls, cuts] of tables) {
     const decks = new Set(Object.keys(cuts).map((k) => k.split('/')[0]!));
     for (const id of decks) {
       await loadBuiltin(id);

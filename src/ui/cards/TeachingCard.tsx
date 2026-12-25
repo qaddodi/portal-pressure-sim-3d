@@ -1,4 +1,5 @@
 import { raisesOnly, printedEnds, seenAcross, readingsApart, readingsEase } from './roll-reserve.ts';
+import { plainWords } from '../../decks/screen-cuts.ts';
 import { Fragment, useMemo, useRef, type CSSProperties } from 'react';
 import type { EqPart, Slide } from '../../decks/schema.ts';
 import { eqClassOf } from '../../decks/eq-tone.ts';
@@ -129,9 +130,11 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   const titles = (Tag: 'h2', style?: CSSProperties) => many
     ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title, ems)}</Tag>; })}</div>
     : <Tag className="pz-h" style={style}>{titleText(shown.title, ems)}</Tag>;
+  // (a slide whose larger words no cut fits keeps them at the Normal size: screen-cuts.ts plainWords)
+  const plain = deck && plainWords(deck.id, slide.id) ? { 'data-plain': '' } : null;
   const lines = () => many
-    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }); return t ? <p key={idOf(w)} className="pz-line" data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still || apart} seen={apart ? undefined : seen} minus={live} raises={raises} eases={eases} /></p> : null; })}</div>
-    : text ? <p className="pz-line"><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
+    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }); return t ? <p key={idOf(w)} className="pz-line" {...plain} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still || apart} seen={apart ? undefined : seen} minus={live} raises={raises} eases={eases} /></p> : null; })}</div>
+    : text ? <p className="pz-line" {...plain}><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
   const eq = slide.eq;
   const rich = richOf(slide);
   // the title's one step down when a sideways phone has no wider column left: its own knob for it (--pz-tk), set from the trimmed size

@@ -6,13 +6,14 @@
 // The class is decided once, when the first talk is read in (as the short phone's height is, short-phone.ts), so the menu, the slides and the notes agree for the session.
 import { layoutClassOf, SHORT_H } from '../shared/layout/card-rules.ts';
 import { SHORT_PHONE_H } from './short-phone.ts';
-import { CUTS } from './screen-cuts.generated.ts';
+import { wordsLarge } from '../shared/words-size.ts';
+import { CUTS, LARGE_CUTS } from './screen-cuts.generated.ts';
 
 /** The classes the table is made for, each decided at its smallest screen (screen-cuts.generated.ts names the size). A phone on its side has its own column and paging and is not in it. */
 export type ScreenClass = 'phone-short' | 'phone' | 'tablet-tall' | 'wide-short' | 'wide';
 /** A slide's cut on a class: its number of slides, whether its data card stands on the last only, and whether each part shows one of the card's own items (`each`: two trials
  *  read across become one trial a part, the card the single-trial slides use, where the pair cannot stand at full size: the coordinator's call of 17 Dec, a card of words alone is cut). */
-export interface ScreenCut { n: number; cardLast?: true; cardFirst?: true; buttonsLast?: true; each?: true; tools?: readonly ToolPart[] }
+export interface ScreenCut { n: number; cardLast?: true; cardFirst?: true; buttonsLast?: true; each?: true; plain?: true; tools?: readonly ToolPart[] }
 /** The card of one part where the cut names each part's card (`tools`): one trial of a pair, or one trial cut at a row onto two slides where it cannot stand whole at full size
  *  ('who' its three labelled lines, 'result' the rest: the coordinator's call of 17 Dec, the figure gives room first, then the card is cut at a row). A 'result' part carries no sentence
  *  of the slide's own: the words go to the parts before it. */
@@ -44,8 +45,13 @@ export function screenClass(): ScreenClass | null {
   if (decided === undefined) decided = typeof window !== 'undefined' && window.innerWidth > 0 ? screenClassAt(window.innerWidth, window.innerHeight) : null;
   return decided;
 }
-/** The cuts a class gets, by "deck/slide". Pure. */
-export const screenCutsAt = (c: ScreenClass | null): Readonly<Record<string, ScreenCut>> => (c ? CUTS[c] ?? {} : {});
+/** The cuts a class gets, by "deck/slide", at the words' size now (Large words stand taller, so they cut more slides). */
+export const screenCutsAt = (c: ScreenClass | null, large = wordsLarge()): Readonly<Record<string, ScreenCut>> => (c ? (large ? LARGE_CUTS : CUTS)[c] ?? {} : {});
+/** Whether this slide's words stay at the Normal size under Large: no cut of the larger ones fits its cards on this screen (`id` may be a part's). */
+export function plainWords(deckId: string, id: string, c: ScreenClass | null = screenClass()): boolean {
+  const cuts = screenCutsAt(c), x = cuts[`${deckId}/${id}`] ?? cuts[`${deckId}/${id.replace(/-[2-9]$/, '')}`];
+  return !!x?.plain;
+}
 /** The slides of this screen whose card is cut into its own items, one a part (`each`), by "deck/slide". */
 export const eachPagesAt = (c: ScreenClass | null): ReadonlySet<string> => new Set(Object.entries(screenCutsAt(c)).filter(([, x]) => x.each).map(([k]) => k));
 /** The tool of part `i` of a slide whose card is cut into its items: a pair of trials, one trial a part (null: the slide's own tool, its card is not one that is cut). Pure. */

@@ -104,7 +104,7 @@
 .pz.stack .pz-kick { font-size: var(--s-lab); }
 /* (A phone's title: Regular or Compact with its words, never stepped down alone: src/ui/card-type.js.) */
 .pz.stack .pz-h { font-size: var(--slide-head); }
-.pz.stack .pz-line { font-size: var(--slide-words); }
+.pz.stack .pz-line { font-size: calc(var(--slide-words) * var(--words-k, 1)); }
 /* (A phone's lines run the card's full width: balancing and pretty-wrapping shorten lines well before the edge, so the words wrap plainly, first-fit.
    An upright iPad's wider card wraps them pretty, A11. A title's short last word is glued to the one before it on every screen: title-breaks.ts glueLastWord.) */
 .pz.stack .pz-h, .pz.stack .pz-line { text-wrap: wrap; }
