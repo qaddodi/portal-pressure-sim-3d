@@ -8,7 +8,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
  "id": "tips-doppler",
  "level": "advanced",
  "title": "Doppler ultrasound of TIPS",
- "minutes": 8,
+ "minutes": 14,
  "objectives": [
   "Describe Doppler of a patent TIPS: stent velocities and flow in each portal branch",
   "Recognize the Doppler signs of TIPS dysfunction wherever the stent narrows",

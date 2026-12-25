@@ -1,5 +1,6 @@
 // One patient, ten years: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   d0: {
@@ -24,7 +25,9 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
       + 'which is a second decompensating event (ascites, bleeding, OHE or jaundice). It also includes rebleeding after a variceal bleed, recurrent OHE after OHE '
       + 'and, after a first ascites, ≥3 large-volume paracenteses {fact:figure.within-1-year}, SBP or HRS-AKI. '
       + '¶ This man passes through all four stages. He has CSPH at year 2, ascites at year 6 and variceal bleeds at years 8 and 9. The guideline recommendations '
-      + 'change at each stage. Source: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 3.3, 4.1.',
+      + 'change at each stage. '
+      + HRS_AKI + ' '
+      + 'Source: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 3.3, 4.1.',
   },
   'd0-liver': {
     title: 'Year 0: Child–Pugh class and MELD',

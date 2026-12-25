@@ -84,7 +84,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['; the “Inside the lobule: the site of each disease” talk shows where each lesion lies.', ' (where each lesion lies: see “Inside the lobule: the site of each disease”).'],
   [', as in the “Ascites: why it forms and how it is treated” talk.', ' (see “Ascites: why it forms and how it is treated”).'],
   ['The other button shows the same infusion without terlipressin.', 'It is compared with the same infusion without terlipressin.'],
-  ['No pressure on the card can do this.', 'None of these pressures can do this.'],
   // Albumin
   ['which the buttons compare: an early trend,', 'compared with and without albumin: an early trend,'],
   ['so this is a slide about the evidence,', 'so this section is about the evidence,'],
@@ -107,7 +106,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The buttons let a day pass after the paracentesis (an early trend:', 'A day after the paracentesis (an early trend:'],
   ['The kidney tiles read the end of the four weeks:', 'At the end of the four weeks:'],
   ['The kidney tiles show the other half:', 'The renal measurements show the other half:'],
-  ['so this card lists them.', 'so they are listed here.'],
   ['The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides.', 'The ascitic PMN cut-off and the albumin dose for LVP are given above.'],
   ['to {asc} at the end of the chart.', 'to {asc} at the end.'],
   ['The chart follows the model\'s patient day by day.', 'The graph follows one patient day by day.'],

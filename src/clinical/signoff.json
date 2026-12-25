@@ -3340,5 +3340,24 @@
   "quote": "\"The size thresholds for treatment intervention were set at 3 cm for renal artery aneurysms (RAAs) and SAAs\" (PMC12170097, on the 2020 SVS guidelines)",
   "evidence": "secondary source",
   "note": "The guideline itself was not readable (publisher refused). Its \">3 cm\" sentence was seen in a search excerpt of recommendation 2.4; a 2025 study that tabulates the guideline (PMC12170097) prints the splenic threshold as 3 cm or more."
+ },
+ "band.hvpg-return": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "18f031620e72",
+  "status": "llm-source-check",
+  "source": "Avgerinos, Hepatology 2004: PMID 15185303: HVPG after band ligation",
+  "quote": "\"HVPG in the EBL group returned to baseline values within 48 hours after treatment\"",
+  "evidence": "PubMed abstract"
+ },
+ "hrs-aki.definition": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "496cc740b5b8",
+  "status": "llm-source-check",
+  "source": "AASLD 2021: diagnosis of acute kidney injury and of HRS-AKI",
+  "quote": "\"AKI is diagnosed by an increase in serum creatinine ≥0.3 mg/dL within 48 hours or ≥50% increase in serum creatinine that is known or presumed to have occurred within the preceding 7 days\"; \"Cirrhosis with ascites\"; \"No response after 2 consecutive days of diuretic withdrawal and plasma volume expansion with albumin infusion\"; \"Absence of shock\"; \"No current or recent use of nephrotoxic drugs\"; \"No signs of structural kidney injury\"",
+  "evidence": "AASLD 2021 guidance text",
+  "note": "The sentence in src/decks/hrs-aki.ts ends with the exclusions. AASLD 2021 asks for two days of albumin; the sentence says volume is given without a duration, since the 2024 ADQI and Ascites Club consensus advises against the two-day rule."
  }
 }

@@ -1,6 +1,7 @@
 // The deck "ten-years" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 const TEN_YEARS_DATA: CopiedDeck = {
  "id": "ten-years",
@@ -34,8 +35,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
   [
    "Compensated",
    [
-    "Year 0",
-    "Year 2"
+    "Year 0", "Year 2"
    ]
   ],
   [
@@ -47,15 +47,13 @@ const TEN_YEARS_DATA: CopiedDeck = {
   [
    "Bleeding",
    [
-    "Year 8",
-    "Year 9"
+    "Year 8", "Year 9"
    ]
   ],
   [
    "The end",
    [
-    "Year 10",
-    "Summary"
+    "Year 10", "Summary"
    ]
   ]
  ],
@@ -126,8 +124,9 @@ const TEN_YEARS_DATA: CopiedDeck = {
     "The second stage, cACLD with CSPH, is diagnosed from the LSM, a validated model, varices, collaterals or the HVPG. Ascites, bleeding or overt " +
     "encephalopathy is the first decompensation, and a second decompensating event is further decompensation: rebleeding, recurrent overt hepatic " +
     "encephalopathy (OHE), or, after ascites, ≥3 large-volume paracenteses {fact:rebleeding.within-1-year}, SBP or HRS-AKI. This man passes through all " +
-    "four stages: CSPH at year 2, ascites at year 6, and the variceal bleeds of years 8 and 9. Each stage changes the guideline recommendations, and the " +
-    "later slides take them in turn. Sources: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 3.3, 4.1.",
+    "four stages: CSPH at year 2, ascites at year 6, and the variceal bleeds of years 8 and 9. Each stage changes the guideline recommendations, and the later slides take them in turn. "
+      + HRS_AKI + " "
+      + "Sources: Baveno VIII Fig. 2, 1.16, 3.1, 3.2, 3.3, 4.1.",
    "ask": [
     "What places a compensated patient at the second stage, with CSPH?",
     "Evidence of CSPH: an HVPG {fact:csph.hvpg}, an LSM {fact:lsm.rulein} (viral or alcohol-related cACLD, or MASLD-related cACLD with a BMI <30; otherwise the stiffness pathway), varices or collaterals, or a model such as ANTICIPATE {fact:anticipate.rulein}."
@@ -158,8 +157,9 @@ const TEN_YEARS_DATA: CopiedDeck = {
    "kicker": "Year 0",
    "site": "sin",
    "title": "How well does his liver work at year 0?",
-   "line": "Child–Pugh A5: liver function is intact. His albumin is {salb}, from the model; the bilirubin, INR and creatinine are set for this man.",
-   "notes": "Child–Pugh adds points for bilirubin, albumin, INR, ascites and encephalopathy; the MELD uses bilirubin, INR and creatinine. This is the original MELD of 2001; MELD 3.0, which adds "
+   "line": "Child–Pugh A5: liver function is intact. His albumin is {salb}.",
+   "notes": "The albumin is from the model; the bilirubin, INR and creatinine are set for this man. Child–Pugh adds points for bilirubin, albumin, INR, ascites and encephalopathy; the "
+     + "MELD uses bilirubin, INR and creatinine. This is the original MELD of 2001; MELD 3.0, which adds "
      + "sodium, albumin and sex, has set US transplant priority since 2023. Baveno VIII uses the Child–Pugh class twice in this story: a preemptive TIPS after a bleed depends on it, and "
      + "recompensation needs Child–Pugh A5 or A6. Bilirubin, INR and creatinine are not model outputs: they are set for this man so the score follows his story, and the card names them. The "
      + "albumin is the model's. Years 6, 8, 9 and 10 repeat the same scores, so his liver function can be followed as it worsens while his portal pressure is treated. Year 2 has no score of its "

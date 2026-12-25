@@ -1,5 +1,6 @@
 // Carvedilol, from the first visit to stopping: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
   first: {
@@ -31,7 +32,9 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
     notes: 'The portal pressure is equal to the portal inflow multiplied by the resistance that it meets. The intrahepatic resistance rises first, in the '
       + 'fibrotic liver. Once the gradient reaches about {fact:hvpg.below-10-mmhg}, collaterals form and the splanchnic arteries dilate, and the additional inflow '
       + 'raises the portal pressure further. In the figure, her portal pressure is plotted against the splanchnic arterial inflow. ¶ Nonselective beta-blockers '
-      + '(NSBBs) reduce the portal inflow because they decrease the cardiac output and constrict the splanchnic arteries. Source: AASLD 2024, Figure 2; Qaqish '
+      + '(NSBBs) reduce the portal inflow because they decrease the cardiac output and constrict the splanchnic arteries. '
+      + HRS_AKI + ' '
+      + 'Source: AASLD 2024, Figure 2; Qaqish '
       + '2024.',
   },
   'carv-sin': {

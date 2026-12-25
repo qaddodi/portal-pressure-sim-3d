@@ -1,5 +1,6 @@
 // Decompensation and recompensation: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
   csph: {
@@ -21,7 +22,9 @@ export const RECOMPENSATION: Readonly<Record<string, LearnerFields>> = {
       + '¶ The third stage begins with the first decompensation, which is clinically evident ascites, variceal bleeding or overt hepatic encephalopathy (OHE). The '
       + 'fourth stage is further decompensation. This is a second decompensating event (ascites, bleeding, OHE or jaundice). After a first ascites it is also ≥3 '
       + 'large-volume paracenteses {fact:figure.within-1-year}, SBP or HRS-AKI. After a variceal bleed it is rebleeding, and after OHE it is recurrent OHE. '
-      + '¶ The sections that follow take this patient to the third stage and back. The section on recompensation gives its criteria. Source: Baveno VIII Fig. 2, 3.1 '
+      + '¶ The sections that follow take this patient to the third stage and back. The section on recompensation gives its criteria. '
+      + HRS_AKI + ' '
+      + 'Source: Baveno VIII Fig. 2, 3.1 '
       + 'to 3.3, 4.1, 7.4.',
   },
   ascites: {

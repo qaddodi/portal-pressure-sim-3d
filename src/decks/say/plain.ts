@@ -164,7 +164,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ["Off the drug the model's CSPH persists", 'Off the drug his CSPH persists'],
   ['fibrosis advances steadily in the model.', 'fibrosis advances steadily.'],
   ['or a model such as ANTICIPATE', 'or a validated model such as ANTICIPATE'],
-  [', from the model; the bilirubin, INR and creatinine are set for this man', '; the bilirubin, INR and creatinine are given with the case'],
   // Tipping points
   ['In the model the injury is', 'Here the injury is'],
   ['The model does not tell the causes apart, and its two weeks are one course: a real flare', 'A flare'],
@@ -185,10 +184,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ["The figure shows the model's cirrhotic sinusoid; the numbers shown are illustrative", 'The figure shows a cirrhotic sinusoid'],
   ["the model's congested sinusoid", 'a congested sinusoid'],
   ["the model's thrombosed hepatic veins", 'the thrombosed hepatic veins'],
-  ['The model has no peritoneum to seed, so its portal pressures stay normal, it makes no ascites, and this fluid', 'Her portal pressures are normal, and this fluid'],
   [", not the model's", ''],
-  [': the model has no peritoneum', ''],
-  ['The model has no white cells and no bacteria, so the figure and the map show his fluid as it was', 'The figure and the map show his fluid as sampled'],
   [
     "The three filled points are the model's patients; the two open ones are samples the model cannot make",
     "The filled points follow from the patients' pressures; the open ones are measured samples",

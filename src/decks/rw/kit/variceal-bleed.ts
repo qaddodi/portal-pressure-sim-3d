@@ -2,6 +2,7 @@
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 import { DRAWS } from '../../study-draws.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 const VARICEAL_BLEED_DATA: CopiedDeck = {
  "id": "variceal-bleed",
@@ -10,7 +11,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
  "minutes": 12,
  "objectives": [
   "Recognize early shock from heart rate and blood pressure, not hemoglobin",
-  "Give a vasoactive drug, antibiotics and lactulose before endoscopy, and transfuse to {fact:hb.transfuse.target}",
+  "Give a vasoactive drug and antibiotics before endoscopy, add lactulose against encephalopathy, and transfuse to {fact:hb.transfuse.target}",
   "Name who needs a preemptive TIPS, and how to manage bleeding that does not stop"
  ],
  "checks": [
@@ -117,8 +118,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      + "been a nonselective beta-blocker (NSBB), carvedilol, or endoscopic variceal ligation (EVL). He is no longer taking carvedilol, so a beta-blocker will "
      + "not blunt his heart-rate response to blood loss; that changes how the bleed presents, and the case does not establish why he bled. While resuscitation "
      + "is underway, what treatment should begin before endoscopy? The sections that follow give separate reasons for vasoactive therapy and for antibiotic "
-     + "prophylaxis. The trace on the right runs live, beat by beat, for the rest of the talk. The strip over the pressures is a schematic rhythm timed to the "
-     + "model's heartbeat, not a modeled ECG.",
+     + "prophylaxis. The trace on the right runs live, beat by beat, for the rest of the talk. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
    "ask": [
     "Name three features that predict a first variceal bleed.",
     "Large varices, red wale marks on the varix and advanced liver disease (Child–Pugh B or C)."
@@ -264,7 +264,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      + "{fact:ceftriaxone.dose-1-gday} IV for {fact:ceftriaxone.upto-5-days} (AASLD 2024), stopping earlier at discharge; prophylaxis lowers infection, rebleeding and mortality, though Baveno "
      + "VIII allows a shorter course or none in Child–Pugh A. The ACG's 2026 guideline on preventive care suggests {fact:bleed.antibiotic.short}, a conditional recommendation on low-certainty "
      + "evidence. Give lactulose orally or by enema to clear luminal blood and prevent or treat overt hepatic encephalopathy (strong recommendation). Erythromycin {fact:erythromycin.dose-250-mg} "
-     + "IV, {fact:erythromycin.before-endoscopy} before endoscopy, clears gastric blood when QT prolongation is absent. Sources: Baveno VIII 5.5, 5.7 to 5.11, 5.20 to 5.22; AASLD 2024 Table 5.",
+     + "IV, {fact:erythromycin.before-endoscopy} before endoscopy, clears gastric blood when QT prolongation is absent. "
+     + HRS_AKI + " "
+     + "Sources: Baveno VIII 5.5, 5.7 to 5.11, 5.20 to 5.22; AASLD 2024 Table 5.",
    "ask": [
     "Which drugs are given before endoscopy, and what does each do?",
     "Octreotide lowers the portal pressure; ceftriaxone lowers infection, rebleeding and mortality; lactulose prevents hepatic encephalopathy; erythromycin clears the stomach for endoscopy."
@@ -350,8 +352,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "line": "Blood loss lowers the portal pressure with the blood pressure. Three units beyond the prebleed volume raise the portal pressure 15% but the blood pressure only 4%.",
    "notes": "The ring is the patient before the bleed. To the left, blood is removed; to the right, units of packed red cells are given to an already euvolemic "
      + "circulation. The lower portal pressure is part of why bleeding slows, and every extra unit raises it again. Overtransfusion therefore adds little "
-     + "blood pressure while it raises the portal pressure and the risk of rebleeding. That is the case for a restrictive target: transfuse at a hemoglobin of 7 "
-     + "g/dL and aim for 7 to 8, as Baveno VIII advises; AASLD 2024 gives a target of about 7. Baveno VIII also notes that plasma given to correct coagulation "
+     + "blood pressure while it raises the portal pressure and the risk of rebleeding. That is the case for a restrictive target: transfuse below 7 "
+     + "g/dL, as in the Villanueva trial, and aim for 7 to 8, as Baveno VIII advises; AASLD 2024 gives a target of about 7. Baveno VIII also notes that plasma given to correct coagulation "
      + "tests adds volume of its own and can raise the portal pressure. The hemoglobin is not on the axis because it lags: it falls only with hemodilution, "
      + "hours after the blood is lost. Sources: Baveno VIII 5.4, 5.23; AASLD 2024 statement 28.",
    "ask": [
@@ -538,7 +540,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "site": "sin",
    "title": "How soon does he need endoscopy?",
    "line": "Endoscopy {fact:endoscopy.within-12-hours} of presentation, after initial resuscitation, and as soon as feasible if instability persists. Band ligation obliterates the varix and the bleeding stops, but the portal pressure does not fall.",
-   "notes": "Band ligation controls most variceal bleeds; over the following days it raises the HVPG slightly as the varix is obliterated. At endoscopy the varix "
+   "notes": "Band ligation controls most variceal bleeds. The HVPG rises right after banding and is back to its earlier level {fact:band.hvpg-return} (Avgerinos 2004). At endoscopy the varix "
      + "is bleeding, and the jet stops as the bands are placed. If bleeding cannot be controlled, a covered self-expanding esophageal stent (preferred over "
      + "balloon tamponade where available) is a bridge to a salvage TIPS. Once the bleed is controlled, oral nutrition "
      + "starts as soon as possible, and a proton pump inhibitor (PPI) started before endoscopy is stopped once the bleed is shown to come from portal "
@@ -629,8 +631,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      + "Child–Pugh B with active bleeding or C), one-year survival was 86% with a preemptive TIPS and 61% with drugs and EVL. An HVPG {fact:tips.preemptive.hvpg}, where "
      + "measured, also marks high risk. For everyone else, after the acute bleed: an NSBB with EVL {fact:bleed.evl.interval} until the varices are eradicated. "
      + "Salvage TIPS is for bleeding that drugs and banding do not control. A raised bilirubin, a high MELD, ACLF, overt encephalopathy or severe "
-     + "alcohol-associated hepatitis are not absolute contraindications to a preemptive TIPS. Sources: "
-     + "Baveno VIII 5.31 to 5.33.",
+     + "alcohol-associated hepatitis are not absolute contraindications to a preemptive TIPS. Sources: Baveno VIII 5.31 to 5.33.",
    "ask": [
     "Which patients get a preemptive TIPS after a variceal bleed?",
     "Child–Pugh C 10 to 13, Child–Pugh B >7 with active bleeding at endoscopy, or an HVPG {fact:tips.preemptive.hvpg}, with age {fact:tips.preemptive.trial-age}, a creatinine {fact:creatinine.lt-3-mgdl} and no heart failure (Baveno VIII Fig. 3)."
@@ -681,8 +682,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "line": "Band ligation stopped the bleeding. Her heart rate is {hr}; after hemodilution, her hemoglobin is {hb}. Rebleeding {fact:rebleeding.within-5-days} counts as treatment failure.",
    "notes": "The first days after a variceal bleed carry the highest risk of rebleeding. Octreotide is continued for {fact:bleed.vasoactive.days} and ceftriaxone for {fact:ceftriaxone.upto-5-days} (AASLD 2024), "
      + "and an NSBB is started when octreotide is stopped. Iron replacement is considered before discharge for anemia from blood loss. EVL is repeated {fact:bleed.evl.interval} "
-     + "until the varices are eradicated. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG. Sources: "
-     + "Baveno VIII 5.27; AASLD 2024.",
+     + "until the varices are eradicated. The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG. Sources: Baveno VIII 5.27; AASLD 2024.",
    "ask": [
     "Why is rebleeding on day 3 not counted as a new bleed?",
     "Baveno VIII defines treatment failure as uncontrolled bleeding or rebleeding {fact:rebleeding.within-5-days} of the index bleed."
