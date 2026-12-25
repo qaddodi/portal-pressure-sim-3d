@@ -71,9 +71,6 @@ export function chevPolygon(hw: number): [number, number][] {
   const L = 2 * CHEV.LEN_OF_W * hw, tipU = CHEV_SHAPE.TIP * L, backU = -CHEV_SHAPE.BACK * L, notchU = backU + CHEV_SHAPE.NOTCH * L;
   return [[0, 0], [tipU - backU, hw], [tipU - notchU, 0], [tipU - backU, -hw]];
 }
-/** The head's size as one uniform, so retuning it keeps the compiled programs: x SHARE_MAX, y SHARE, z half MIN_W_PX, w twice LEN_OF_W (all the skin's uniform budget has to spare).
- *  A plain {x,y,z,w}, which three uploads as a vec4: the route worker reaches this file and must not bundle three (tests/worker-math.test.ts). */
-export const CHEV_UNIFORMS = { uChevHead: { value: { x: CHEV.SHARE_MAX, y: CHEV.SHARE, z: 0.5 * CHEV.MIN_W_PX, w: 2 * CHEV.LEN_OF_W } } };
 export const CHEVRON_GLSL = /* glsl */ `
 uniform vec4 uChevHead;   // the head's size: CHEV_UNIFORMS
 // a head's half width: SHARE of the lumen's radius, at least MIN_W_PX wide (wpc: the units under one CSS px), never over SHARE_MAX of the radius
