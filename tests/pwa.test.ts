@@ -5,7 +5,7 @@ import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { readFileSync } from 'node:fs';
-import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes } from '../scripts/pwa.mjs';
+import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes, fileSum } from '../scripts/pwa.mjs';
 import { STORAGE_PREFIX } from '../src/state/settings.ts';
 import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, PERSIST_KEY_OLD, CHECK_MS, CHECK_GAP_MS, mayCheck, makeAsk, answerBuild, listenForBuildAsk, BUILD_ASK } from '../src/pwa/register.ts';
 import { lowData } from '../src/boot/data-saver.ts';
@@ -492,4 +492,49 @@ test('Print notes\' PDF: the worker answers its lasting address from the PDF cac
   assert.ok((await gone.text()).includes('Print notes again'), 'the page says what to do');
   assert.equal(w.fetched.length, 0, 'the host is never asked for a kept PDF');
   assert.equal(ask('https://x.test/other/notes-pdf/a/b.pdf', 'navigate'), undefined, 'another scope\'s address is not this worker\'s');
+});
+
+// ---- what a deploy downloads, and which copy a page is (25 Dec review) ----
+const res = (body: string) => new Response(body);
+const textsOf = async (m: Map<string, unknown>) => Object.fromEntries(await Promise.all([...m].map(async ([u, r]) => [u.replace('https://x.test/app/', ''), await (r as Response).clone().text()])));
+
+test('a new build copies every file an older copy holds byte for byte and downloads only what changed, whatever its name', async () => {
+  const pre = 'pps3d@/app/@', at = (f: string) => `https://x.test/app/${f}`;
+  const now = { 'index.html': 'page 2', 'assets/same-1.js': 'same', 'assets/kept-name-1.js': 'rewritten', 'anatomy/skins.bin': 'skins', 'baked/charts-k-a.json': 'charts 2' };
+  const sums = Object.fromEntries(Object.entries(now).map(([f, b]) => [f, fileSum(Buffer.from(b))]));
+  const sw = buildSw({ build: 'new', files: Object.keys(now), boot: ['index.html', 'assets/same-1.js'], later: ['assets/kept-name-1.js', 'anatomy/skins.bin', 'baked/charts-k-a.json'], sums });
+  const w = runSw(sw, [`${pre}older`, `${pre}old`], { fetch: async (u) => res(now[u.replace('https://x.test/app/', '') as keyof typeof now]) });
+  // the file is found in the build before or in an older one; a same-named file with other bytes is not taken
+  w.store.get(`${pre}old`)!.set(at('assets/same-1.js'), res('same'));
+  w.store.get(`${pre}old`)!.set(at('assets/kept-name-1.js'), res('as first written'));
+  w.store.get(`${pre}old`)!.set(at('baked/charts-k-a.json'), res('charts 1'));
+  w.store.get(`${pre}older`)!.set(at('anatomy/skins.bin'), res('skins'));
+  await w.fire('install');
+  assert.deepEqual(w.fetched.map((u) => u.replace('https://x.test/app/', '')).sort(), ['assets/kept-name-1.js', 'baked/charts-k-a.json', 'index.html']);
+  assert.deepEqual(await textsOf(w.store.get(`${pre}new`)!), now, 'and the new cache holds this build\'s bytes');
+});
+
+test('an asset the browser\'s own cache still holds under the same name is asked again past it', async () => {
+  const sw = buildSw({ build: 'n', files: [], boot: ['assets/a-1.js'], later: [], sums: { 'assets/a-1.js': fileSum(Buffer.from('new bytes')) } });
+  const w = runSw(sw, [], { fetch: async (_u, init) => res(init?.cache === 'reload' ? 'new bytes' : 'old bytes') });
+  await w.fire('install');
+  assert.deepEqual(w.inits.map((i) => i?.cache), [undefined, 'reload']);
+  assert.deepEqual(await textsOf(w.store.get('pps3d@/app/@n')!), { 'assets/a-1.js': 'new bytes' });
+});
+
+test('the worker a build writes takes every unchanged file from the copy before, the page as it is served included', async () => {
+  const { spawnSync } = await import('node:child_process');
+  const d = mkdtempSync(join(tmpdir(), 'pwa-sums-'));
+  mkdirSync(join(d, 'assets'));
+  writeFileSync(join(d, 'index.html'), '<meta name="pps-boot-bytes" content="0"><script type="module" src="./assets/a-1.js"></script>');
+  writeFileSync(join(d, 'assets/a-1.js'), 'export const a = 1;');
+  writeFileSync(join(d, '404.html'), 'not here');
+  const r = spawnSync(process.execPath, ['scripts/pwa.mjs', d, 'abc'], { encoding: 'utf8' });
+  assert.equal(r.status, 0, r.stderr);
+  const w = runSw(readFileSync(join(d, 'sw.js'), 'utf8'), ['pps3d@/app/@old']);
+  for (const f of ['index.html', 'assets/a-1.js']) w.store.get('pps3d@/app/@old')!.set(`https://x.test/app/${f}`, res(readFileSync(join(d, f), 'utf8')));
+  await w.fire('install');
+  assert.deepEqual(w.fetched, [], 'nothing changed, nothing downloaded');
+  // (the host's missing-page file is not part of the app)
+  assert.deepEqual([...w.store.get('pps3d@/app/@abc')!.keys()].sort(), ['https://x.test/app/assets/a-1.js', 'https://x.test/app/index.html']);
 });
