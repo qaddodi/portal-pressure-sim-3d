@@ -524,6 +524,8 @@ export const CAP_CROWDED = 0.05;
 export const PANEL_MIN_SHARE = 0.3;
 /** The tallest a group of panels may stand, as a share of the page's height, to span the measure when its panels are tall. */
 export const GROUP_TALL_SHARE = 0.84;
+/** Blank of at least this height takes words from below it, mm: about three lines (owner, 25 Dec: words do not wait for a picture). */
+export const LIFT_MIN_MM = 14;
 /** The widths, as shares of a column, a picture alone in its region is grown to, the largest first (centreLone). */
 export const LONE_GROW: readonly number[] = [1.3, 1.2, 1.1];
 /** A panel's width as a share of the measure, for a group of the width `figW` mm. */

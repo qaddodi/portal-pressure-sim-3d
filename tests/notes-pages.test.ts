@@ -7,6 +7,9 @@ import assert from 'node:assert/strict';
 import { pack, paginate, sheetBox, pageCSS, onIOS, PAPER, GAP, type Columns } from '../src/ui/deck/notes-pages.ts';
 import type { SheetPlan, SheetsOf, Try } from '../src/ui/deck/notes-lay-base.ts';
 import { layTalk } from './notes-model-dom.ts';
+import { Doc as PageDoc, type El as PageEl } from './notes-wrap-dom.ts';
+import { installSheet } from '../src/ui/deck/notes-lay-sheet.ts';
+import type { LayCtx } from '../src/ui/deck/notes-lay-ctx.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
 import { FIG_STEPS } from '../src/ui/deck/notes-wrap.ts';
 import { AUTHOR, CREDIT } from '../src/ui/shell/words.ts';
@@ -381,4 +384,43 @@ test('a record that knows none of the sheets counts every one of them as missed,
   const chosen: { of?: SheetsOf } = {};
   await layTalk('kidney', 'letter', false, { once: true, chosen, recipe: { rule: { twoLine: true, noise: undefined, leadHere: undefined, wide: undefined }, flat: false, sheets: [] } });
   assert.equal(chosen.of!.missed, chosen.of!.plan!.length);
+});
+
+test('words that end a section come up over a picture alone on its sheet; a new heading does not (owner, 25 Dec)', () => {
+  const run = (cls: string) => {
+    const doc = new PageDoc(), box = (tag: string, c: string, ...kids: PageEl[]): PageEl => { const e = doc.createElement(tag); e.className = c; e.append(...kids); return e; };
+    const band = box('div', 'band plate-band', box('section', 'plate at-c')), under = box('div', 'cols', box('div', 'col'), box('div', 'col')), sheet = box('div', 'sheet', band, under);
+    const ctx = {
+      doc, aims: null, sheet, region: under, col: under.firstElementChild, held: [] as unknown[], headish: () => false, carriesFig: () => false, room: () => 40, sheetOver: () => false, balance: () => true,
+      bandsOf: (s: PageEl) => s.children.filter((k) => k.classList.contains('band')), regionsOf: (s: PageEl) => s.children.filter((k) => k.classList.contains('cols')), colsIn: (r: PageEl) => r.children,
+      kidsOf: (e: PageEl) => e.children, classed: (e: PageEl, c: string) => e.classList.contains(c), drop: (e: PageEl) => { e.remove(); },
+      newRegion: () => { ctx.region = box('div', 'cols', box('div', 'col'), box('div', 'col')); ctx.col = ctx.region.firstElementChild; sheet.append(ctx.region); },
+      flow: (u: { el: PageEl }) => { ctx.col!.append(u.el); return 'ok'; }, wordsUp: (_q: unknown[]) => {},
+    };
+    installSheet(ctx as unknown as LayCtx);
+    const words = { el: box('section', cls), from: box('section', 'slide'), first: false, last: true, tail: box('p', 'src') }, next = { el: box('section', 'slide'), story: {}, first: true, last: true };
+    const queue: unknown[] = [words, next];
+    ctx.wordsUp(queue);
+    return { queue, sheet, words };
+  };
+  const up = run('slide cont');
+  assert.equal(up.queue.length, 1, 'the words and their Sources line left the queue');
+  assert.deepEqual(up.sheet.children.map((c) => c.className), ['cols raised', 'band plate-band'], 'they stand over the picture');
+  assert.equal(up.words.el.parentElement?.parentElement, up.sheet.children[0]);
+  const held = run('slide');
+  assert.equal(held.queue.length, 2);
+  assert.deepEqual(held.sheet.children.map((c) => c.className), ['band plate-band', 'cols']);
+});
+
+test('beside a lower picture the words start in the short column over it, not level with the picture (owner, 25 Dec; ascites)', async () => {
+  const laid = await layTalk('ascites', 'letter');
+  const lifted: PageEl[] = [];
+  const walk = (e: PageEl): void => { if (e.getAttribute('data-lift')) lifted.push(e); e.children.forEach(walk); };
+  for (const s of laid.sheets) walk(s);
+  assert.ok(lifted.length > 0, 'ascites has such a sheet');
+  for (const plate of lifted) {
+    const sheet = plate.parentElement!.parentElement!, at = sheet.children.indexOf(plate.parentElement!), above = sheet.children[at - 1]!;
+    assert.ok(above.querySelector('.lift-room'), 'the column keeps the room the words took');
+    assert.ok(plate.querySelector('.plate-text')!.children.some((k) => !k.classList.contains('plate-sp') && k.textContent.trim()), 'and words did take it');
+  }
 });

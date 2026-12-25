@@ -1,4 +1,4 @@
-import { GIVE_MM, HOLE_MM, RUN_ON_SHARE, SRC_LOOK, type SheetMarks, type Took, type Try, type Unit, joined, panoramaOf, stripOf, tailOf, wideOf } from './notes-lay-base.ts';
+import { GIVE_MM, HOLE_MM, LIFT_MIN_MM, RUN_ON_SHARE, SRC_LOOK, type SheetMarks, type Took, type Try, type Unit, joined, panoramaOf, stripOf, tailOf, wideOf } from './notes-lay-base.ts';
 import { MIN_FIG_SHARE, type Story } from './notes-wrap.ts';
 import { readMetric } from '../layout-snap.ts';
 import type { LayCtx } from './notes-lay-ctx.ts';
@@ -17,6 +17,31 @@ export function installSheet(ctx: LayCtx): void {
    *  14 Dec pm): words only, never a figure or a table; past a group's picture, the next block's words while the part goes on; past a wide algorithm or table, any words (ten-years p12). */
   ctx.ahead = (u: Unit, w: Unit): boolean => !u.story && !u.band && !wideOf(u) && ctx.wordsOnly(u.el)
     && (!!wideOf(w) || !ctx.review(u));
+  /** A picture alone on its sheet, blank round it: the words next in line that end a section already begun come up to stand over it (owner, 25 Dec). */
+  ctx.wordsUp = (queue: Unit[]): void => {
+    const bands = ctx.bandsOf(ctx.sheet), band = bands[0], under = ctx.region;
+    if (bands.length !== 1 || !band || !band.querySelector('.plate.at-c') || ctx.regionsOf(ctx.sheet).some((r) => ctx.colsIn(r).some((c) => c.children.length))) return;
+    if (!(ctx.room() >= LIFT_MIN_MM)) return;
+    const tail = (u: Unit): boolean => !u.story && !u.band && !wideOf(u) && ctx.wordsOnly(u.el) && ctx.classed(u.el, 'cont') && !ctx.kidsOf(u.el).some(ctx.headish);
+    const src = (u: Unit): boolean => !u.story && !u.band && u.el.matches('p.src');
+    let n = 0;
+    while (queue[n] && (tail(queue[n]!) || (n > 0 && src(queue[n]!)))) n++;
+    if (!n) return;
+    const up = queue.slice(0, n), waiting = ctx.held;
+    ctx.held = [];
+    ctx.drop(under);
+    ctx.newRegion();
+    ctx.sheet.insertBefore(ctx.region, band);
+    ctx.region.classList.add('raised');
+    // (a Sources line goes as a unit of its own, so it may stand in the other column from the words it follows)
+    const parts = up.flatMap((u) => [{ ...u, tail: undefined }, ...tailOf(u)]);
+    if (parts.every((u) => ctx.flow(u, false) === 'ok') && !ctx.sheetOver() && (ctx.balance() || ctx.balance(true)) && !ctx.sheetOver()) queue.splice(0, n);
+    else {
+      ctx.drop(ctx.region);
+      ctx.newRegion();
+    }
+    ctx.held = waiting;
+  };
   /** A block's heading top (its small line, title and key line, then its figure or group) that runs ahead of a waiting picture: its heading here, its figure waiting behind the picture,
    *  so figures still print in their order. Null when the top is not that, or no words of its block follow it to stand under the heading. */
   ctx.headAhead = (u: Unit, next: Unit | undefined, w: Unit): { head: Unit; fig: Unit } | null => {
@@ -342,6 +367,7 @@ export function installSheet(ctx: LayCtx): void {
     }
     const nx = ctx.held[0] ?? (ctx.held.length ? undefined : queue[0]);
     if (nx && !nx.story && !floated.length && ctx.footFig(nx)) { if (ctx.held[0] === nx) ctx.held.shift(); else queue.shift(); }
+    ctx.wordsUp(queue);
     const rest = [...floated, ...ctx.held, ...queue];
     ctx.held = [];
     // (the notes' last sheet ends as a journal page ends: its last columns balanced, level)

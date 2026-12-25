@@ -6,6 +6,7 @@ import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
+import { sideFives } from './notes-side.ts';
 import { sheetHoles } from './notes-holes.ts';
 import { type Memo, type Recipe, type Search, SEARCH_TRIES, sheetCost, memoOf, recipeFrom, recipeOf, figWidths, shrunk } from './notes-recipe.ts';
 import { titleStep } from './notes-title.ts';
@@ -182,8 +183,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   // (both leave the opening in the hidden copy the sheets are laid in, before any sheet is shown, as the plan that held them did)
   for (const k of [aims, toc]) k?.remove();
   yield* composer(doc, host, band, n, o, aims, colophon, toc).run(units);
-  // (page 1 alone: an empty sheet stands for the rest, so it is finished as a page that is not the last)
-  const rest = o.first ? host.appendChild(Object.assign(doc.createElement('section'), { className: 'sheet' })) : null;
+  const rest = o.first ? host.appendChild(Object.assign(doc.createElement('section'), { className: 'sheet' })) : null; // (page 1 alone: the rest's stand-in)
   const sheets = elKids(host);
   // (the folio: the page's number, then the talk's title, as a magazine's)
   sheets.forEach((sh, i) => {
@@ -198,6 +198,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   finishSheets(host);
   yield;
   // (final fill pass on every sheet but the last: grow plates, column bleeds and narrow figures into remaining empty space without changing pagination)
+  sideFives(host);
   fillSheets(host, o.box);
   yield;
   growAll(host);
@@ -208,8 +209,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   const measured = sheets2.map((sh, i) => sheetBlank(sh, o.box, i === sheets2.length - 1, readMetric));
   o.blanks = measured.map((m) => m.blank);
   o.fill = measured.at(-1)?.fill ?? 1;
-  // (only the recorder judges a laying by its blank rectangles)
-  if (o.search) {
+  if (o.search) { // (only the recorder judges a laying by its blank rectangles)
     o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
     o.small = shrunk(figWidths(host), o.search.base);
   }

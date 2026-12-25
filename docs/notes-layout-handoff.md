@@ -55,3 +55,7 @@ About 3 to 6% outside every box, 7 to 10% white inside figures (a rectangle crop
 - Searches run at most four at a time on a 16 GB machine.
 - Some records (ascites, tips-complete, albumin) were finished by changing one sheet's version and keeping the whole plan; a fresh search may not come out as tight. A record that splices sheets must name every sheet, or the layout after it moves.
 
+## Three page changes (25 Dec, his card "All three")
+- Five-panel groups: `notes-side.ts` runs after the sheets are laid and only takes blank, so no record moves. Groups with monitors, bleeds or words beside them keep three to a row.
+- Words over a lone picture: `wordsUp` (`notes-lay-sheet.ts`), continuations and their Sources line only, never a new heading; the region is marked `raised`.
+- Words beside a lower picture: the lift in `tryPlate` (`notes-lay-plate.ts`), only where nothing but figures stands in the other column; the short column keeps the room (`lift-room`).

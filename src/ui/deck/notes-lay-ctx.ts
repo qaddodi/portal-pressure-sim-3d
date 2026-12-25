@@ -93,6 +93,7 @@ export interface LayCtx {
   balance: (loose?: boolean) => boolean;
   heroOff: boolean;
   tryPlate: (s: Story, t: Try, least?: number, under?: boolean, atFoot?: boolean) => HTMLElement[] | null;
+  wordsUp: (queue: Unit[]) => void;
   wordsDeep: (plate: HTMLElement) => number;
   wideStep: (u: Unit) => "ok" | "end" | null;
   besideFirst: (u: Unit, q: readonly Unit[]) => { n: number; units: Unit[]; } | null;
