@@ -95,6 +95,11 @@ Still on the old looks: the `.seg`, `.ac-seg`, `.sr-seg`, `.dop-seg` copies (Com
 
 ### His 19 Dec 2026 picks, built (mocks `/mnt/project-files/codebase-review-19dec/r3r4-mocks/`, "Yes, all recommended")
 - **Chosen:** an icon toggle that is on (`.ib`, `.tb-act`, `.ui-b-icon`) is the Seg's raised part (`--surface-2`, `--shadow-raised`, `--text`), written once in `surface/button.css`; no accent box.
+
+### His 25 Dec 2026 pick, built (card "Raised key, Chart stays black"; sheet `/mnt/project-files/mocks-taps-25dec/2-one-chosen-look.png`)
+- **The raised key** (`--key` face, `--shadow-raised`) is what is chosen or open: the view and stain pills, the phone's tab row, a slide's choices (soft chips, the chosen one raised) and the Appearance tiles. No accent outline, ring or grey tint.
+- **An open Chart or Compare stays solid black** (his 22 Dec pick).
+- In Dark, Navy and Black `--key` is lit with ink (`tokens.css`), because their surface is darker than the track: our choice, shown to him after the build.
 - **One height:** a bar button is `--hit` (36 mouse, 44 touch). The top bar's own are `--bar-h` = `--hit` up to what its pill lets in (40 on a laptop or iPad, 36 under a phone's 42 px pill); a taller phone pill moves the figure's room (`shell/room.ts`), so it waits for his ruling.
 - **Focus ring:** 2 px outside (`-2px` inside a Seg part, row or tab); `tests/one-close-tap.test.ts` pins the offsets.
 - **Disabled text button** dims like every button; **Count** (`.tcp-n`) is accent words, no badge; **Compare** is the shared Seg.

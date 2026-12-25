@@ -15,6 +15,7 @@ import { liveCatalog, openEntry, settle as pageSettle, problems } from '../page/
 import type { Entry } from '../page/catalog.ts';
 import { flagValue } from '../flags.ts';
 import { scanPage } from './scan.ts';
+import { noteTaps } from './taps.ts';
 import { srOnlyMemo } from '../sr-only.ts';
 import { startLedger } from './ledger.ts';
 import { grewFindings, clearGrew } from '../../cards/box-lock.ts';
@@ -327,6 +328,7 @@ export function startTaps(win: Window = window, speed = 1): Tap {
         systemMs: Object.entries(cel.systemMs ?? {}).map(([k, v]) => [k, r1(v - (sys0[k] ?? 0))] as [string, number]).filter(([, v]) => v > 0.5).sort((a, b) => b[1] - a[1]).slice(0, 6),
         slow: st.slow.slice(0, 3).map((f) => { const g = f.gl as { calls?: number; triangles?: number } | undefined; return { ms: r1(f.ms / speed), gap: r1(f.gap / speed), bound: f.bound, tags: f.tags, calls: g?.calls, triangles: g?.triangles }; }),
       } : null;
+      safe(() => noteTaps(win.document, win));
       return {
         stalls: stalls.slice(), gpu,
         samples: rec.samples().filter((s) => s.t >= t0).map((s) => ({ ...s, t: s.t - t0 })), gaps: gaps.slice(), work: { p95: st.p95 / speed, max: st.max / speed },
