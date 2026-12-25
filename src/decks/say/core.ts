@@ -85,8 +85,8 @@ const SAY_CORE_DATA: Record<string, Record<string, string>> = {
   'variceal-bleed': {
     before: 'Child–Pugh C, large varices, and he stopped his carvedilol. Point to the thin wall: this varix is close to rupture.',
     tear: 'It ruptures. The heart rate rises first, unless a beta-blocker blunts it; the blood pressure has barely moved yet.',
-    minutes: 'Ask the room whether the hemoglobin has fallen. It has not: shock comes first, and the hemoglobin falls over hours.',
-    oct: 'Airway, resuscitation, then octreotide and ceftriaxone before endoscopy. He is transfused for shock, not for his hemoglobin.',
+    minutes: 'Ask the room whether the hemoglobin has fallen. It has not: the heart rate and blood pressure change first, and the hemoglobin falls over hours.',
+    oct: 'Airway, resuscitation, then octreotide and ceftriaxone before endoscopy. He is transfused while still bleeding, before his hemoglobin has fallen.',
     relation: 'Blood loss lowers the portal pressure with the blood pressure. Overtransfusion raises it more than the blood pressure: the reason for the {fact:hemoglobin.below-7-gdl} rule.',
     blood: 'Once he is stable, transfuse only below {fact:hemoglobin.below-7-gdl} and aim for 7 to 8. Overtransfusion raises the portal pressure and the rebleeding.',
     'blood-paper': 'Ask the room how many survived to six weeks on the lower target. The trial found more did, and the portal pressure rose only when more blood was given.',

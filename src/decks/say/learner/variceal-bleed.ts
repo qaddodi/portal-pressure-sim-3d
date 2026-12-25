@@ -40,10 +40,10 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   oct: {
     title: 'Treatment before endoscopy',
-    line: 'Octreotide, ceftriaxone and the first unit of red cells are given before endoscopy. He is transfused for shock, and his hemoglobin ({hb}) has not yet '
+    line: 'Octreotide, ceftriaxone and the first unit of red cells are given before endoscopy. He is transfused while still bleeding, and his hemoglobin ({hb}) has not yet '
       + 'fallen. The blood pressure is {map}.',
     notes: 'Vasoactive therapy, an antibiotic and the first unit of red cells are started together as soon as variceal bleeding is suspected, in an ICU or step-down '
-      + 'unit. The initial hemoglobin has not equilibrated, so shock is the indication for this unit. The restrictive threshold of '
+      + 'unit. The initial hemoglobin has not equilibrated, so this unit is given because he is still bleeding. The restrictive threshold of '
       + '{fact:hemoglobin.thresholdof-7-gdl} applies once he is stable. With the unit, 1 L of crystalloid is infused. '
       + '¶ Octreotide is an analog of somatostatin, which inhibits vasodilator peptides such as glucagon. The splanchnic arterioles constrict, less blood flows into '
       + 'the portal vein, and the portal pressure falls. Terlipressin and somatostatin also lower the portal pressure by decreasing the splanchnic inflow. In this '

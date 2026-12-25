@@ -44,7 +44,7 @@ export const STRESS_SLIDES: readonly { key: string; why: string }[] = Object.fre
   { key: 'tips-doppler:9', why: 'The Doppler instrument at work.' },
   { key: 'doppler:12', why: 'One table that must fit a card.' },
   { key: 'carvedilol:5', why: 'A treatment choice with its buttons on the card.' },
-  { key: 'ten-years:17', why: 'The long chart: ten years on one chart.' },
+  { key: 'ten-years:18', why: 'The long table: ten years on one slide.' },
 ]);
 
 // A transition: the talk is taken to the END of slide `from` (its last beat), then Next is pressed, and the screen is photographed inside the move.
@@ -60,7 +60,7 @@ export const STRESS_MOVES: readonly StressMove[] = Object.freeze([
   { id: 'tips-doppler-12-13', deck: 'tips-doppler', from: 12, why: 'The stent and the Doppler strip appear.' },
   { id: 'tips-complete-5-6', deck: 'tips-complete', from: 5, why: 'The procedure card replaces the criteria card.' },
   { id: 'doppler-11-12', deck: 'doppler', from: 11, why: 'A table card lands.' },
-  { id: 'ten-years-16-17', deck: 'ten-years', from: 16, why: 'The long chart arrives.' },
+  { id: 'ten-years-17-18', deck: 'ten-years', from: 17, why: 'The long table arrives.' },
 ]);
 /** The menu opening is the eleventh transition (no talk: the menu sheet rises over the free figure). */
 export const MENU_MOVE_ID = 'menu-open';

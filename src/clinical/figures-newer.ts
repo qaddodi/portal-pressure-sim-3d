@@ -55,8 +55,8 @@ export const NEWER = {
   },
   "terlipressin.label.spo2": {
     text: "below 90%", value: 90, unit: "%",
-    means: "The US label says not to start terlipressin while the oxygen saturation is below 90%.",
-    source: { doc: "US prescribing information for Terlivaz (terlipressin), revised 2026", ref: "boxed warning and contraindications: hypoxia", quote: null },
+    means: "The US label says not to start terlipressin while the oxygen saturation is below 90%, and to stop it if it falls below 90%.",
+    source: { doc: "US prescribing information for Terlivaz (terlipressin), revised 2026", ref: "boxed warning: hypoxia, before and during treatment", quote: null },
     scope: 'words',
     guard: ["saturation (?:is )?below 90%"],
   },
