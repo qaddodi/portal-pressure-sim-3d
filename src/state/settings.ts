@@ -78,7 +78,8 @@ export const DEPTH_KEYS = ['organDepth', 'tilt', 'dof', 'fluidSurface', 'deviceS
 export type DepthKey = (typeof DEPTH_KEYS)[number];
 export const DEPTH_DEFAULTS: Record<DepthKey, boolean> = { organDepth: true, tilt: true, dof: true, fluidSurface: true, deviceShadow: true };
 export const DEFAULTS: Settings = {
-  look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, keys: true, textSize: 'normal', showFps: false, showBreakdown: false, showBuildPill: false, wordsTop: false,
+  look: 'system', lookChosen: false, blur: true, figureDetail: FIGURE_DETAIL_DEFAULT, sharpMoving: true, keys: true, textSize: 'normal',
+  showFps: false, showBreakdown: false, showBuildPill: false, wordsTop: false,
   ...DEPTH_DEFAULTS, tiltMotion: false, lite: false, liteBy: null,
 };
 
@@ -112,7 +113,8 @@ export function parseSettings(raw: string | null): Settings {
 const read = (): Settings => { try { return parseSettings(localStorage.getItem(KEY)); } catch { return parseSettings(null); } };
 // (lite is never saved: only the device's visit-long fallback sets it)
 const pick = (s: Settings): Settings => ({
-  look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, keys: s.keys, textSize: s.textSize, showFps: s.showFps, showBreakdown: s.showBreakdown,
+  look: s.look, lookChosen: s.lookChosen, blur: s.blur, figureDetail: s.figureDetail, sharpMoving: s.sharpMoving, keys: s.keys, textSize: s.textSize,
+  showFps: s.showFps, showBreakdown: s.showBreakdown,
   showBuildPill: s.showBuildPill, wordsTop: s.wordsTop, organDepth: s.organDepth, tilt: s.tilt, dof: s.dof, fluidSurface: s.fluidSurface, deviceShadow: s.deviceShadow,
   tiltMotion: s.tiltMotion, lite: false, liteBy: null,
 });

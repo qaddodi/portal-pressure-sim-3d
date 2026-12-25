@@ -132,8 +132,17 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
     : <Tag className="pz-h" style={style}>{titleText(shown.title, ems)}</Tag>;
   // (a slide whose larger words no cut fits keeps them at the Normal size: screen-cuts.ts plainWords)
   const plain = deck && plainWords(deck.id, slide.id) ? { 'data-plain': '' } : null;
+  const lineOf = (w: (typeof list)[number]) => {
+    const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w });
+    if (!t) return null;
+    return (
+      <p key={idOf(w)} className="pz-line" {...plain} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>
+        <Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still || apart} seen={apart ? undefined : seen} minus={live} raises={raises} eases={eases} />
+      </p>
+    );
+  };
   const lines = () => many
-    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }); return t ? <p key={idOf(w)} className="pz-line" {...plain} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still || apart} seen={apart ? undefined : seen} minus={live} raises={raises} eases={eases} /></p> : null; })}</div>
+    ? <div className="pz-vars">{list.map(lineOf)}</div>
     : text ? <p className="pz-line" {...plain}><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
   const eq = slide.eq;
   const rich = richOf(slide);

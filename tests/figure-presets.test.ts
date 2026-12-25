@@ -84,7 +84,7 @@ test('choosing a preset writes the nine switches in one save and leaves the rest
 
 test('the words: a label and a line for each preset and for Custom, plain, and the More page names where it stands', () => {
   for (const id of PRESET_IDS) { assert.ok(PRESET_LABEL[id].length > 3); assert.ok(PRESET_LINE[id].length > 10); }
-  assert.ok(PRESET_LINE.custom.includes('More'));
+  assert.ok(PRESET_LINE.custom.includes('Each figure switch'));
   assert.match(MORE_NOW('rich'), /Rich/); assert.match(MORE_NOW(null), /Custom/);
   for (const w of Object.values(PRESET_LINE)) assert.doesNotMatch(w, /—|–|→/, 'no dashes or arrows in the words');
 });

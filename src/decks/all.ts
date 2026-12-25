@@ -17,7 +17,14 @@ const slidesOf = (id: string): number => slideCountOf(id) + splitExtra(id);
 
 type Register = (d: { id: string; slides: number; load(): Promise<Deck> }) => void;
 
+/** A talk's loader: its words and baked chart data in, then the one deck builder. */
+const loadOne = (id: string) => async (): Promise<Deck> => {
+  const c = (await Promise.all([loadSource(id), loadBakedDeck(id)]))[0];
+  trustBaked(c);
+  return toDeck(c as never);   // lint-ok unsafe-cast: a copied deck's JSON, typed by toDeck's own reads
+};
+
 export function registerAllDecks(register: Register): void {
-  for (const id of AG_IDS) register({ id, get slides() { return slidesOf(id); }, load: async () => { const c = (await Promise.all([loadSource(id), loadBakedDeck(id)]))[0]; trustBaked(c); return toDeck(c as never); } });
-  for (const id of [...RW_IDS, ...NW_IDS]) register({ id, get slides() { return slidesOf(id); }, load: async () => { const c = (await Promise.all([loadSource(id), loadBakedDeck(id)]))[0]; trustBaked(c); return toDeck(c as never); } });
+  // (slide counts are read as asked: they follow this screen and the words' size)
+  for (const id of [...AG_IDS, ...RW_IDS, ...NW_IDS]) register({ id, get slides() { return slidesOf(id); }, load: loadOne(id) });
 }

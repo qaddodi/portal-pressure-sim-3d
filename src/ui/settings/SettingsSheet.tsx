@@ -3,9 +3,12 @@
 // phone's bottom bar (a sheet from the foot) and from the presenter pill's gear (a panel above it). While a talk is on, the Model rows and Reset are left out.
 // Model: Advanced physiology is a page of this menu (Advanced.tsx, the panel's own rows); From readings opens its flow in its own menu (readings/FromReadings.tsx).
 import { copyText } from '../shell/copy-text.ts';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react';
 import { UI } from '../strings.generated.ts';
-import { useSettings, FIGURE_DETAIL } from '../../state/settings.ts';
+import { useSettings, FIGURE_DETAIL, TEXT_SIZES } from '../../state/settings.ts';
+import { useSurfaceMode } from '../surface/mode.ts';
+import { Fade } from '../fade.tsx';
+import { useSettingsTab, setSettingsTab } from './open-tab.ts';
 import { figureDpr } from '../../scene/quality.ts';
 import { DEPTH_ROWS, BUILD_PILL_ROW, WORDS_TOP_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
@@ -33,7 +36,8 @@ import { giveLink } from '../shell/give-link.ts';
 import { shareLinkNow } from '../shell/share-wire.ts';
 import { SHARE_WORDS } from '../shell/share.ts';
 import { ACTION_NAMES } from '../shell/action-names.ts';
-import { SECTIONS, settingsRow, type Row } from './rows.ts';
+import { SECTIONS, TABS, TEXT_SIZE_ROW, settingsRow, type Row, type Section, type TabId } from './rows.ts';
+import './settings-tabs.css';
 import { Advanced } from './Advanced.tsx';
 import { FlowGroup, LabelsGroup } from './LabelsGroup.tsx';
 import { FromReadings, FR_WORDS, openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
@@ -74,7 +78,7 @@ function FigureDetail() {
 /** Teaching card on top (settings.ts wordsTop): a phone's or a tablet's choice of which card stands on top in a talk. */
 function WordsTopRow() {
   const on = useSettings((s) => s.wordsTop);
-  return <MenuToggle checked={on} icon={WORDS_TOP_ROW.icon} label={WORDS_TOP_ROW.label} sub={WORDS_TOP_ROW.hint} onChange={(v) => useSettings.getState().set('wordsTop', v)} />;
+  return <MenuToggle checked={on} icon={WORDS_TOP_ROW.icon} label={WORDS_TOP_ROW.label} title={WORDS_TOP_ROW.hint} onChange={(v) => useSettings.getState().set('wordsTop', v)} />;
 }
 
 /** Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge. The build itself is the first row of Settings (BuildRow), pill shown or not. */
@@ -141,7 +145,7 @@ function useFullscreen() {
 }
 
 /** Capture screen (3D only): one picture of the whole screen, for troubleshooting. The sheet lets go first, so it is not in the picture; the code is fetched when the row is first tapped. */
-function CaptureRow({ paper }: { paper(): void }) {
+function CaptureRow({ paper, children }: { paper(): void; children?: ReactNode }) {
   const talk = useTalkOn();
   const touch = typeof navigator !== 'undefined' && (navigator.maxTouchPoints || 0) > 1;
   return (<>
@@ -150,8 +154,9 @@ function CaptureRow({ paper }: { paper(): void }) {
       <MenuItem icon="share" label={ACTION_NAMES.copyLink.short} title={CAPTURE.linkHint} onClick={() => { giveLink(shareLinkNow(), SHARE_WORDS.copied); useShell.getState().close(); }} />
     ) : null}
     <MenuItem icon="camera" label={CAPTURE.row} kb={touch ? null : '⌥⇧S'} title={CAPTURE.hint} onClick={() => { void import('../capture/capture.ts').then((m) => m.captureScreen({ settle: true })); }} />
-    <MenuItem icon="download" label={PAPER.title} title={PAPER.hint} onClick={paper} />
+    <MenuItem icon="download" label={PAPER.title} title={PAPER.hint} onClick={paper} opens />
     <RecordRow touch={touch} />
+    {children}
     {talk ? <MenuItem icon="deck" label={CAPTURE.deckRow} title={CAPTURE.deckHint} onClick={() => { void import('../capture/capture-deck.ts').then((m) => m.captureThisDeck()); }} /> : null}
   </>);
 }
@@ -188,7 +193,7 @@ function Item({ row, push }: { row: Row; push(p: PageId): void }) {
     else if (l === 'Reset everything…') useShell.getState().showDialog('reset');
     else if (l === 'Advanced physiology') push('advanced');
   };
-  return <MenuItem icon={ICON[l] ?? 'info'} label={l} onClick={go} />;
+  return <MenuItem icon={ICON[l] ?? 'info'} label={l} onClick={go} opens={l === 'Help' || l === 'Advanced physiology'} />;
 }
 
 /** The looks as a grid of tiles, each drawing its look (a ground, a card on it, two lines of ink and a bar of the accent); System shows Light and Dark side by side. */
@@ -244,41 +249,75 @@ function FigureMore() {
   </>);
 }
 
+/** Text size (mock C, 25 Dec): the words on a talk's teaching cards at their size, or about a fifth bigger. */
+function TextSizeGroup() {
+  const at = useSettings((s) => s.textSize);
+  return (
+    <MenuGroup title={TEXT_SIZE_ROW.label}>
+      <div className="seg full menu-seg set-textsize" role="group" aria-label={TEXT_SIZE_ROW.label}>
+        {TEXT_SIZES.map((v) => (
+          <Control key={v} type="button" title={TEXT_SIZE_ROW.hint} aria-pressed={at === v} onClick={() => useSettings.getState().set('textSize', v)}>{TEXT_SIZE_ROW.names[v]}</Control>
+        ))}
+      </div>
+    </MenuGroup>
+  );
+}
+
 export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
   const talk = useTalkOn();
   const device = useUi((s) => s.device);
   const phone = barRowsInSettings(device);
+  const sheet = useSurfaceMode() === 'sheet';
   const label = UI.topbar.find((t) => t.id === 'btnSettings')!.label!;
   // Help and the rest are pages inside this menu: they slide in over the rows with a back row, and the menu stays open
   const [pageId, setPageId] = useState<PageId | null>(null);
   const open = useShell((s) => s.sheet === 'settings');
+  const tab = useSettingsTab((s) => s.tab);
   useEffect(() => { if (!open) setPageId(null); else void warmFromReadings().catch(() => undefined); }, [open]);   // (From readings is loaded by the time its row is tapped)
   const back = () => setPageId(null);
   const sub = pageId === 'help' ? { title: 'Help', body: <HelpRows /> } : pageId === 'advanced' ? { title: 'Advanced physiology', body: <Advanced /> }
     : pageId === 'figure' ? { title: MORE_PAGE_TITLE, body: <FigureMore /> } : pageId === 'paper' ? { title: PAPER.title, body: <PaperPage /> } : null;
   const page: MenuPage | null = sub ? { back: label, ...sub } : null;
+  const preview = import.meta.env.VITE_CHANNEL === 'preview';
+  const rowOf = ({ row }: { row: Row }) => {
+    if (row.label.startsWith('Figure detail: ') || row.label === 'Blur effect' || row.label === 'Sharp while moving') return null;   // (under Each figure switch: FigureMore)
+    if (row.label === 'Figure detail') return <FigurePresets key={row.label} onMore={() => setPageId('figure')} />;
+    if (row.kind === 'switch') return <Switch key={row.label} row={row} />;
+    return <Item key={row.label} row={row} push={setPageId} />;
+  };
+  const section = (sec: Section) => {
+    const rows = sec.rows.filter((r) => !(r.phone && !phone) && !(r.talk === false && talk));
+    if (!rows.length) return null;
+    const first = sec.tab === 'look' && sec.title === null;
+    return (
+      <MenuGroup key={sec.title ?? rows[0]!.row.label} title={sec.title}>
+        {first && device !== 'desktop' ? <WordsTopRow /> : null}
+        {sec.title === 'Appearance' ? <Looks names={rows.map((r) => r.row)} />
+          : sec.title === 'Capture' ? <CaptureRow paper={() => setPageId('paper')}>{rows.map(rowOf)}</CaptureRow> : rows.map(rowOf)}
+        {sec.title === 'Diagnostics' && preview ? <BuildPillRow /> : null}
+        {sec.title === 'Model' ? <MenuItem icon="rewind" label={FR_WORDS.title} kb={FR_WORDS.sub} title={FR_WORDS.hint} onClick={openFromReadings} opens /> : null}
+      </MenuGroup>
+    );
+  };
+  const panel = (id: TabId) => (<>
+    {/* (the build is the first thing on the tab Settings opens on, preview builds only) */}
+    {id === 'look' && preview ? <MenuGroup><BuildRow /></MenuGroup> : null}
+    {SECTIONS.filter((s) => s.tab === id).map((s) => <Fragment key={s.title ?? s.rows[0]!.row.label}>
+      {section(s)}
+      {s.title === 'Appearance' ? <TextSizeGroup /> : null}
+      {s.title === 'Figure' ? <><FlowGroup /><LabelsGroup /></> : null}
+    </Fragment>)}
+  </>);
+  // (a floating menu that stands above its button was placed by its height: its tabs stand at one height there, so it never slides over the button)
+  const level = place === 'bar' && !sheet;
   return (<>
     <Menu id="settings" label={label} title={label} cls="app-menu" width="m" align="end" side={place === 'bar' ? 'above' : 'below'} page={page} onBack={back}>
-      {SECTIONS.map((sec, i) => {
-        const rows = sec.rows.filter((r) => !(r.phone && !phone) && !(r.talk === false && talk));
-        if (!rows.length) return null;
-        return (<Fragment key={i}>
-          <MenuGroup title={sec.title}>
-            {i === 0 && import.meta.env.VITE_CHANNEL === 'preview' ? <BuildRow /> : null}
-            {sec.title === 'Appearance' ? <Looks names={rows.map((r) => r.row)} /> : rows.map(({ row }) => {
-              if (row.label.startsWith('Figure detail: ') || row.label === 'Blur effect' || row.label === 'Sharp while moving') return null;   // (under Figure > More: FigureMore)
-              if (row.label === 'Figure detail') return <FigurePresets key={row.label} onMore={() => setPageId('figure')} />;
-              if (row.kind === 'switch') return <Switch key={row.label} row={row} />;
-              return <Item key={row.label} row={row} push={setPageId} />;
-            })}
-            {sec.title === 'Display' && device !== 'desktop' ? <WordsTopRow /> : null}
-            {sec.title === 'Diagnostics' && import.meta.env.VITE_CHANNEL === 'preview' ? <BuildPillRow /> : null}
-            {i === 0 ? <CaptureRow paper={() => setPageId('paper')} /> : null}
-            {sec.title === 'Model' ? <MenuItem icon="rewind" label={FR_WORDS.title} kb={FR_WORDS.sub} title={FR_WORDS.hint} onClick={openFromReadings} /> : null}
-          </MenuGroup>
-          {sec.title === 'Display' ? <><FlowGroup /><LabelsGroup /></> : null}
-        </Fragment>);
-      })}
+      <div className="seg full menu-seg set-tabbar" role="group" aria-label="Settings sections">
+        {TABS.map((t) => <Control key={t.id} type="button" aria-pressed={tab === t.id} onClick={() => setSettingsTab(t.id)}>{t.label}</Control>)}
+      </div>
+      <div className={`set-tabs${level ? ' level' : ''}`}>
+        {TABS.map((t) => <Fade key={t.id} as="div" axis="y" on={tab === t.id}>{panel(t.id)}</Fade>)}
+      </div>
     </Menu>
     <FromReadings />
   </>);

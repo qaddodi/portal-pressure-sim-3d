@@ -74,15 +74,17 @@ test('edge notes: no "could not", no dotted parameter path, no "Tap" in a note a
 });
 
 test('every Settings › … path an edge note names is a real row, page and section (E-18)', async () => {
-  const { SECTIONS } = await import('../src/ui/settings/rows.ts');
+  const { SECTIONS, TABS } = await import('../src/ui/settings/rows.ts');
   const { ADV_SECTIONS } = await import('../src/ui/settings/advanced.generated.ts');
   const rows = new Set(SECTIONS.flatMap((s) => s.rows.map((r) => r.row.label)));
   const pages: Record<string, Set<string>> = { 'Advanced physiology': new Set(ADV_SECTIONS.map((a) => a.title)) };
   let n = 0;
   for (const s of await edgeStrings()) {
-    for (const m of s.matchAll(/Settings › ([^›.,]+?)(?: › ([^›.,]+?))?(?=[.,]|$)/g)) {
+    for (const m of s.matchAll(/Settings › (?:(?:Look|Figure|Tools) › )?([^›.,]+?)(?: › ([^›.,]+?))?(?=[.,]|$)/g)) {
       n++;
       assert.ok(rows.has(m[1]!.trim()), `"${m[1]}" is a Settings row: ${s}`);
+      const tab = /Settings › (Look|Figure|Tools) ›/.exec(m[0])?.[1];
+      if (tab) assert.ok(SECTIONS.some((x) => TABS.find((t) => t.id === x.tab)!.label === tab && x.rows.some((r) => r.row.label === m[1]!.trim())), `"${m[1]}" is on the ${tab} tab: ${s}`);
       if (m[2]) assert.ok(pages[m[1]!.trim()]?.has(m[2].trim()), `"${m[2]}" is on ${m[1]}: ${s}`);
     }
     assert.doesNotMatch(s, /(?<!Settings › )Advanced ›/, `a path that starts nowhere: ${s}`);

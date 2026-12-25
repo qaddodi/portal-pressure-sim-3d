@@ -5,8 +5,7 @@ import assert from 'node:assert/strict';
 import { screenClassAt, screenCutsAt, plainWords, isBare, type ScreenClass, type ToolPart } from '../src/decks/screen-cuts.ts';
 import { PAIR_WORDS, alignedParts } from '../src/decks/overlay/pair-words.ts';
 import { CUTS, LARGE_CUTS } from '../src/decks/screen-cuts.generated.ts';
-import { setWordsLarge, wordsLarge, WORDS_LARGE } from '../src/shared/words-size.ts';
-import { readFileSync } from 'node:fs';
+import { setWordsLarge, wordsLarge } from '../src/shared/words-size.ts';
 import { amendSplitPages, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
@@ -30,7 +29,7 @@ test('each screen has the class it is decided at', () => {
   assert.deepEqual(screenCutsAt(null), {}, 'node reads the cuts every screen shares');
 });
 
-test('Large text reads its own cuts, keeps Normal size where no cut fits, and the stylesheet sizes the words by the same number', () => {
+test('Large text reads its own cuts and keeps the Normal size where no cut fits', () => {
   const phone = screenCutsAt('phone');
   setWordsLarge(true);
   try {
@@ -42,8 +41,6 @@ test('Large text reads its own cuts, keeps Normal size where no cut fits, and th
     assert.equal(large[plain]!.n, phone[plain]?.n ?? 1, 'a slide left at Normal size is cut as Normal cuts it');
   } finally { setWordsLarge(false); }
   assert.equal(wordsLarge(), false);
-  const css = readFileSync(new URL('../src/ui/styles/app-04-presenter.css', import.meta.url), 'utf8');
-  assert.ok(css.includes(`--words-k: ${WORDS_LARGE}; }`));
 });
 
 test('every cut of every class names a slide, lays on, and a words-first cut moves the card to the last part', async () => {

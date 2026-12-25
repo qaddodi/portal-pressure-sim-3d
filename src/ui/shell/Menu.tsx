@@ -17,13 +17,17 @@ export function MenuGroup({ title, radios, children }: { title?: string | null; 
 }
 
 /** menuItem: an icon, the words, a key hint at the end. It is the one row (surface/Row.tsx, UI production audit 2 Dec): a pick shows a check, an on/off with an icon a switch. */
-interface MenuItemProps { icon?: string; label: string; kb?: string | null; checked?: boolean; onClick?: () => void; title?: string; className?: string; id?: string }
-export function MenuItem({ icon, label, kb, checked, onClick, title, className, id }: MenuItemProps) {
-  const end: RowEnd | undefined = checked != null ? { kind: icon ? 'switch' : 'check', on: !!checked } : kb ? { kind: 'value', text: <span className="rw-kb">{kb}</span> } : undefined;
+interface MenuItemProps {
+  icon?: string; label: string; kb?: string | null; checked?: boolean; onClick?: () => void; title?: string; className?: string; id?: string;
+  /** the row opens a page: an arrow at its end (after `kb`, where it has words) */ opens?: boolean;
+}
+export function MenuItem({ icon, label, kb, checked, onClick, title, className, id, opens }: MenuItemProps) {
+  const end: RowEnd | undefined = checked != null ? { kind: icon ? 'switch' : 'check', on: !!checked }
+    : kb ? { kind: 'value', text: <span className="rw-kb">{kb}</span>, chevron: opens } : opens ? { kind: 'chevron' } : undefined;
   return <Row id={id} className={className} title={title} lead={icon} name={label} end={end} onClick={onClick} />;
 }
 
 /** main.js menuToggle: a row of the Settings menu: an icon, a name, a line under it, and a switch (the one row, surface/Row.tsx). */
-export function MenuToggle({ checked, icon, label, sub, onChange }: { checked: boolean; icon: string; label: string; sub?: string; onChange: (on: boolean) => void }) {
-  return <Row lead={icon} name={label} line={sub} end={{ kind: 'switch', on: checked }} onClick={() => onChange(!checked)} />;
+export function MenuToggle({ checked, icon, label, sub, title, onChange }: { checked: boolean; icon: string; label: string; sub?: string; title?: string; onChange: (on: boolean) => void }) {
+  return <Row lead={icon} name={label} line={sub} title={title} end={{ kind: 'switch', on: checked }} onClick={() => onChange(!checked)} />;
 }

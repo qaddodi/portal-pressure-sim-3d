@@ -1,5 +1,5 @@
 // The size of a teaching card's words (Settings › Text size). The stylesheet reads html[data-words]; the screen cuts and the card models read this.
-/** How much bigger Large sets the words (titles and data cards keep their size). app-04 `--words-k` is the same number (tests/screen-cuts.test.ts). */
+/** How much bigger Large sets the words (titles and data cards keep their size). app-04 `--words-k` is the same number. */
 export const WORDS_LARGE = 1.2;
 let large = false;
 const heard = new Set<() => void>();

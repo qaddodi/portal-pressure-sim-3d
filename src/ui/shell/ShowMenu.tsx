@@ -1,4 +1,5 @@
 import { UI } from '../strings.generated.ts';
+import { openSettingsAt } from '../settings/open-tab.ts';
 import { ZOOM_SINUSOID } from './words.ts';
 import { useShell } from './store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
@@ -70,7 +71,7 @@ function SettingsPointer() {
   return (
     <>
       <div className="sh-sep" />
-      <Row lead="gear" name={row.label} line={row.hint} end={{ kind: 'chevron' }} onClick={() => useShell.getState().open('settings')} />
+      <Row lead="gear" name={row.label} line={row.hint} end={{ kind: 'chevron' }} onClick={() => openSettingsAt('figure')} />
     </>
   );
 }

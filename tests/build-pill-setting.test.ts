@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseSettings, DEFAULTS, useSettings } from '../src/state/settings.ts';
 import { buildNote, settingsBuildRow } from '../src/ui/shell/build-pill.ts';
+import { TABS } from '../src/ui/settings/rows.ts';
+import { useSettingsTab } from '../src/ui/settings/open-tab.ts';
 
 const src = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -43,7 +45,7 @@ test('the pill draws nothing while hidden, and Settings offers the switch on a p
   assert.match(pill, /useSettings\(\(s\) => s\.showBuildPill\)/);
   assert.match(pill, /if \(!shown\) return null;/);
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
-  assert.match(sheet, /sec\.title === 'Diagnostics' && import\.meta\.env\.VITE_CHANNEL === 'preview' \? <BuildPillRow \/>/);
+  assert.match(sheet, /sec\.title === 'Diagnostics' && preview \? <BuildPillRow \/>/);
 });
 
 test('the pill and Settings reload through the one path (boot/reload.ts loadNewestBuild): drop this copy, then reload onto what is on the screen', () => {
@@ -57,17 +59,13 @@ test('the pill and Settings reload through the one path (boot/reload.ts loadNewe
   }
 });
 
-test('the build and the update are ONE row, the very first row of Settings (every size: one sheet serves Mac, iPad and iPhone), on preview builds only', () => {
+test('the build and the update are ONE row, the first thing on the tab Settings opens on (every size: one sheet serves Mac, iPad and iPhone), on preview builds only', () => {
   const sheet = src('../src/ui/settings/SettingsSheet.tsx');
-  // the first group's first child is the build row, ahead of Copy feedback report and every other row
-  const first = sheet.slice(sheet.indexOf('<MenuGroup title={sec.title}>'));
-  const firstChild = first.slice(first.indexOf('\n') + 1).trimStart();
-  assert.match(firstChild, /^\{i === 0 && import\.meta\.env\.VITE_CHANNEL === 'preview' \? <BuildRow \/> : null\}/);
+  assert.match(sheet, /\{id === 'look' && preview \? <MenuGroup><BuildRow \/><\/MenuGroup> : null\}\s*\{SECTIONS\.filter/, 'ahead of every section of Look');
+  assert.match(sheet, /const preview = import\.meta\.env\.VITE_CHANNEL === 'preview';/);
   assert.equal(sheet.split('<BuildRow />').length - 1, 1, 'drawn once, nowhere else');
-  assert.equal(sheet.indexOf('<MenuGroup title={sec.title}>'), sheet.lastIndexOf('<MenuGroup title={sec.title}>'), 'one Settings group renderer: no second layout for another size');
-  // Copy feedback report (the first listed row) is in the same first group, after it
-  const rows = src('../src/ui/settings/rows.ts');
-  assert.match(rows.slice(rows.indexOf('SECTIONS')), /^SECTIONS[^\n]*\n\s*\{ title: null, rows: \[\n\s*\{ row: settingsRow\(null, 'Copy feedback report'\) \}/);
+  assert.equal(TABS[0].id, 'look');
+  assert.equal(useSettingsTab.getState().tab, 'look', 'Settings opens on it');
   // the row: ONE element holding the build and its two icon actions (a button cannot hold a button, so the row itself is not one)
   const row = sheet.slice(sheet.indexOf('function BuildRow'), sheet.indexOf('function useFullscreen'));
   assert.equal(row.split('className="bt-act"').length - 1, 1, 'one button element draws the actions');

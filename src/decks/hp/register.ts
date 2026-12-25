@@ -7,5 +7,9 @@ import { HP_DECKS, loadHpDeck } from './index.ts';
 import { toDeck } from './deck.ts';
 
 export function registerHpDecks(register: (d: { id: string; slides: number; load(): Promise<Deck> }) => void): void {
-  for (const d of HP_DECKS) if (d.id !== 'hvpg') register({ id: d.id, get slides() { return slideCountOf(d.id) + splitExtra(d.id); }, load: async () => { const c = (await Promise.all([loadHpDeck(d.id), loadBakedDeck(d.id)]))[0]; trustBaked(c); return toDeck(c); } });
+  for (const d of HP_DECKS) {
+    if (d.id === 'hvpg') continue;
+    const load = async (): Promise<Deck> => { const c = (await Promise.all([loadHpDeck(d.id), loadBakedDeck(d.id)]))[0]; trustBaked(c); return toDeck(c); };
+    register({ id: d.id, get slides() { return slideCountOf(d.id) + splitExtra(d.id); }, load });
+  }
 }

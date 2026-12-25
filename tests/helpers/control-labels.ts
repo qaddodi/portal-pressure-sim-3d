@@ -3,7 +3,7 @@
 // anywhere in src/ passed). A word is added here only by being in one of these tables; a control with no table is a reason to make one, not to add it by hand.
 import { UI } from '../../src/ui/strings.generated.ts';
 import { barControls } from '../../src/ui/shell/features.ts';
-import { SECTIONS } from '../../src/ui/settings/rows.ts';
+import { SECTIONS, TABS, TEXT_SIZE_ROW } from '../../src/ui/settings/rows.ts';
 import { SECTIONS as TALK_SECTIONS } from '../../src/ui/menu/library.ts';
 import { BUILT_PANES, shortName } from '../../src/ui/tests/panes.ts';
 import { procedures } from '../../src/ui/treat/orders.ts';
@@ -29,7 +29,7 @@ export function controlLabels(): Labels {
   add('bar', ...barControls('thumb', 'phone').map((c) => c.word), ...barControls('top', 'wide').map((c) => c.word));
   add('menu', ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...UI.menus.mainMenu.actions);
   add('talks', ...TALK_SECTIONS.map((s) => s.label), 'Core talks');
-  add('settings', ...SECTIONS.flatMap((s) => [s.title, ...s.rows.map((r) => r.row.label)]));
+  add('settings', ...SECTIONS.flatMap((s) => [s.title, ...s.rows.map((r) => r.row.label)]), ...TABS.map((t) => t.label), TEXT_SIZE_ROW.label, ...Object.values(TEXT_SIZE_ROW.names));
   for (const k of ['flow', 'blood', 'lobule', 'stain', 'labels', 'showMore', 'layersPhone'] as const) add('menus', ...(UI.menus[k] as unknown as { label: string; section?: string }[]).flatMap((r) => [r.label, r.section]));
   add('show', ...Object.values(ROW_LABEL));
   add('lens', ...UI.lenses.map((l: { name: string }) => l.name));
