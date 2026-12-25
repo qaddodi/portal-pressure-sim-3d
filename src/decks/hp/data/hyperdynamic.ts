@@ -155,7 +155,7 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Cirrhosis",
    "site": "sin",
    "title": "Why does the blood volume rise?",
-   "line": "Dilated arteries are sensed as underfilled, so the kidneys retain sodium and water. The blood volume reaches {bv}, and ascites begins to accumulate.",
+   "line": "Dilated arteries are sensed as underfilled, so the kidneys retain sodium and water. The blood volume reaches {bv}; as the disease advances, the excess leaks into the abdomen as ascites.",
    "notes": "The fall in effective arterial blood volume activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and vasopressin. The plasma volume expands, yet "
      + "the arteries stay underfilled, because the extra volume sits in the dilated splanchnic circulation and leaks into the peritoneal cavity. At the end stage, renal vasoconstriction "
      + "contributes to hepatorenal syndrome-acute kidney injury (HRS-AKI). In the model the kidney does retain sodium: its urine sodium and renin follow the arterial pressure and, in "

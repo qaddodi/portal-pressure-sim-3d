@@ -69,7 +69,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "key": [
     "gv"
    ],
-   "vignette": "A 58-year-old woman with primary biliary cholangitis (PBC) cirrhosis and mild ascites has a 9 mm fundal varix and no esophageal varices on screening "
+   "vignette": "A 58-year-old woman with primary biliary cholangitis (PBC) cirrhosis and ascites has a 9 mm fundal varix and no esophageal varices on screening "
      + "EGD. She has never bled, and she starts carvedilol.",
    "kicker": "Where they lie",
    "site": "sin",

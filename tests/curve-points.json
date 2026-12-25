@@ -3,7 +3,7 @@
  "doppler/relation | line | 19 mmHg": {
   "kind": "cross",
   "series": "pvVel",
-  "y": 15,
+  "y": 16,
   "about": true
  },
  "doppler/relation | 26 cm/s": {

@@ -81,7 +81,8 @@ function bloodOf(k: Record<string, number | null>, iap: number | null | undefine
 
 export function kidneyView(k: Record<string, number> | null | undefined, ascitesML: number | null | undefined, diuretics: boolean, iap?: number | null): KidneyView | null {
   if (!k || !Number.isFinite(k.una)) return null;
-  const own = Math.round(k.own), diu = Math.round(k.diu), need = Math.round(k.need), una = own + diu, retained = Math.max(0, need - una);
+  // (the total is the number the tile prints, the diuretic's share rounds alone and the kidney's own is the rest, so own and diuretic add up to the total on the card and the tile)
+  const una = Math.round(k.una), diu = Math.round(k.diu), own = una - diu, need = Math.round(k.need), retained = Math.max(0, need - una);
   const naLine = diu >= NAME_MIN
     ? `The diuretic accounts for ${Math.round((100 * diu) / Math.max(1, una))}%.`
     : retained >= NAME_MIN ? 'Without the diuretic, the kidney retains sodium.' : 'The kidney keeps balance on its own.';
