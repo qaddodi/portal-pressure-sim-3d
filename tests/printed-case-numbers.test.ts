@@ -162,11 +162,11 @@ test('a remainder prints as the printed start less the printed amount taken off,
   assert.deepEqual(bad, []);
 });
 
-test('the albumin talk prints the case\'s own serum albumin on its tap slide too (2.2 g/dL, never a typed 2.7)', () => {
+test('the albumin talk prints the case\'s own serum albumin on its tap slide too (2.0 g/dL, never a typed 2.7)', () => {
   const t = talks.find((x) => x.d.id === 'albumin')!, at = (id: string) => t.d.slides.findIndex((s) => s.id === id);
   const ind = valueText('salb', t.fps[at('ind')]!, false, 'paper'), tap = valueText('salb', t.fps[at('tap')]!, false, 'paper');
   assert.equal(tap, ind);
-  assert.equal(tap, '2.2 g/dL');
+  assert.equal(tap, '2.0 g/dL');
   assert.ok(!(copiedOf('albumin')!.slides.find((s) => s.id === 'tap')!.params as { albumin?: number } | null | undefined)?.albumin, 'the tap slide types no albumin of its own');
 });
 
@@ -284,9 +284,11 @@ test('the abdomen picture says the page\'s remainder, not the model\'s ("leaving
 });
 
 test('a time-lapse chart\'s day-0 ascites says the remainder the page prints (Albumin Fig 4 read 0.5 L under "leaving 0.4 L": owner, 18 Dec)', async () => {
-  const d = (await loadBuiltin('albumin'))!, fps = fpsOf(d), { paperRemainders } = await import('../src/ui/deck/notes-remainder.ts'), now = paperRemainders(d, fps);
-  const i = d.slides.findIndex((s) => s.id === 'long'), chart = '<svg><text>0.5 L</text><text>0.7 L</text></svg>';
-  assert.notEqual(fps[i - 1]!.asc, now[i - 1]!.asc, 'the slide before the lapse prints a remainder of its own');
+  const d = (await loadBuiltin('albumin'))!, fps = fpsOf(d), { paperRemainders } = await import('../src/ui/deck/notes-remainder.ts');
+  const i = d.slides.findIndex((s) => s.id === 'long'), k = d.slides.findIndex((s) => s.id === 'tap'), chart = '<svg><text>0.5 L</text><text>0.7 L</text></svg>';
+  // (the readings of 18 Dec, set here: from the 25 Dec kidney threshold the engine's own tap leaves 15 mL, which already prints the remainder's 0.0 L)
+  const was = fps.map((f, j) => (j === k - 1 ? { ...f, asc: 6413.27 } : j >= k && j < i ? { ...f, asc: 413.27 } : f)), now = paperRemainders(d, was);
+  assert.notEqual(was[i - 1]!.asc, now[i - 1]!.asc, 'the slide before the lapse prints a remainder of its own');
   // (the volumes of his 18 Dec page, set here: the engine's own day 0 moves with the pin, and at 439 mL it already prints the remainder's 0.4 L)
   const at = (asc: number) => fps.map((f, j) => (j === i - 1 ? { ...f, asc } : f));
   const out = paperDayZero(new Map([['long', [chart]]]), d, at(451), at(400))!;

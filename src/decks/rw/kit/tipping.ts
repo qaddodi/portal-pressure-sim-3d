@@ -314,11 +314,11 @@ const TIPPING_DATA: CopiedDeck = {
    "ramp": {
     "cirrhosis": [
      0.6,
-     0.85
+     0.9
     ],
     "albumin": [
      4,
-     2.8
+     2.5
     ]
    },
    "lapse": {

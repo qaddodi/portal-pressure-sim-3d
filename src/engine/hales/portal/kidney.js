@@ -8,7 +8,7 @@ import { REFILL_TAU_S } from './hb-refill.js';
 
 // Provenance and calibration targets are recorded by symbol in validation/parameters.json.
 // Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
-export const KID = Object.freeze({ kRen: 0.45, uMax: 1000, kE: 14, kS0: 0.0025, kS: 0.4, sThr: 9.5, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78, toneKnee: 5, toneMax: 10,
+export const KID = Object.freeze({ kRen: 0.45, uMax: 1000, kE: 14, kS0: 0.0025, kS: 1.3, sThr: 12, nS: 2.3, kH: 0.0083, kB: 0.0151, sA: 4, capP: 3.83, betaRenin: 0.65, Dmax: 308, sR: 30, vD: 5000, dFloor: 0, tauH: 35, naIn: 88, naLoss: 10, na: 140, u0: 78, toneKnee: 5, toneMax: 10,
   vpShare: 0.25, gProx: 0, cPool: 0, vDil: 0, kPoolSym: 0, gTap: 8, gInfusion: 20, viDry: 3000, tauEx: 10 / 24 });
 const kidOf = (e) => (e.K && e.K.KID) || KID;
 // (viDry, mL: an interstitium this far below its start is dry, its tissue pressure low and stiff (Guyton's interstitial compliance), so what the
@@ -136,8 +136,8 @@ export function kidneyTerms(e, k = e.slow.kid) {
   const rppSet = Math.max(1, r.rpp + e.mapSetOf() - r.set);
   const pressure = KID.kE * Math.log(effectiveRpp / rppSet);
   const beta1 = e._drug?.b1 ?? 0;
-  // (The hepatorenal drive past its threshold: sThr mmHg of sinusoid-to-cava gradient above the healthy patient's (3.5), a gradient of 13: past
-  // the CSPH patient's (12.4) and level with the pregnant patient's (13.0, dry at 60 days), then kS per mmHg up to nS. Under the threshold the old slope (kS0) still holds.)
+  // (The hepatorenal drive past its threshold: sThr mmHg of sinusoid-to-cava gradient above the healthy patient's (3.5), a gradient of 15.5, past the
+  // never-decompensated CSPH patients' (HVPG 14.7, no ascites: Villanueva 2016 Table 2) and under the decompensated patient's (16.9), then kS per mmHg up to nS. Under it the slope kS0 holds.)
   const sDrive = (KID.kS0 ?? 0) * S + Math.min(KID.nS ?? Infinity, (KID.kS ?? 0) * Math.max(0, S - (KID.sThr ?? 0)));
   // A beta-blocker's renal share (DRUGS[k].renin, else its beta-1 share): propranolol 0, since Bañares 2002 (Table 3) saw its urinary sodium,
   // plasma volume, GFR and renin unchanged at 11 weeks (Mohammad's card, 7 Dec 2026); carvedilol keeps its beta-1 share.

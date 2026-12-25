@@ -111,11 +111,11 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "ramp": {
     "cirrhosis": [
      0.6,
-     0.85
+     0.9
     ],
     "albumin": [
      4,
-     2.8
+     2.5
     ]
    },
    "lapse": {
@@ -233,11 +233,11 @@ const RECOMPENSATION_DATA: CopiedDeck = {
    "days": 365,
    "ramp": {
     "cirrhosis": [
-     0.85,
+     0.9,
      0.6
     ],
     "albumin": [
-     2.8,
+     2.5,
      3.8
     ]
    },
