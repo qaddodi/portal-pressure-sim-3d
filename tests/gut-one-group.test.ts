@@ -36,9 +36,9 @@ test('only the colon and the bowel fills mark and test the gut stencil bit; no o
       assert.ok(m.stencilWrite && m.stencilRef === STENCIL.GUT_FILL && m.stencilFuncMask === STENCIL.GUT_FILL && m.stencilWriteMask === STENCIL.GUT_FILL, `${id}: the gut bit only`);
       assert.equal(m.stencilFunc, NotEqualStencilFunc); assert.equal(m.stencilZPass, ReplaceStencilOp);
       assert.equal(o.toonMesh.renderOrder, GUT_RENDER[id]!.fill, `${id}: fill order`);
-      // (placed path: a part's depth pass and the stomach's seat keep their own places in the group, GUT_RENDER pre and seat)
+      // (placed path: a part's depth pass keeps its own place in the group, GUT_RENDER pre)
       // (the focus reveal's passes are drawn before the liver, on their own bit: tests/focus-reveal.test.ts pins them)
-      for (const ch of o.group.children) if (ch !== o.toonMesh && !ch.name.startsWith('reveal-')) assert.equal(ch.renderOrder, ch.name === 'gut-depth' ? GUT_RENDER[id]!.pre : (ch as { material?: { name?: string } }).material?.name === 'organ seat' && GUT_RENDER[id]!.seat !== undefined ? GUT_RENDER[id]!.seat : GUT_RENDER[id]!.ink, `${id}: line order`);
+      for (const ch of o.group.children) if (ch !== o.toonMesh && !ch.name.startsWith('reveal-')) assert.equal(ch.renderOrder, ch.name === 'gut-depth' ? GUT_RENDER[id]!.pre : GUT_RENDER[id]!.ink, `${id}: line order`);
     } else if (id === 'caudate') {   // the lobe lies inside the liver and is drawn over it: its fill marks its own bit (compositor.ts STENCIL.CAUDATE), never the gut's, the strands' or the vessels'
       assert.ok(m.stencilWrite && m.stencilRef === STENCIL.CAUDATE && m.stencilWriteMask === STENCIL.CAUDATE, 'caudate: its own bit only');
     } else assert.ok(!m.stencilWrite, `${id}: its look and transparency are untouched`);

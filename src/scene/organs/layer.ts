@@ -78,8 +78,8 @@ export const ORGAN_CUT: { value: Vector4 } = { value: new Vector4(0, 0, -1, 1) }
 export const GUT_TUBES = ['duodenum', 'bowel', 'colon'] as const;
 /** The gut's draw order in the organ layer: fills first (the colon, which covers, then the bowel), then the outlines (the bowel's, then the colon's over it).
  *  The approved placement's gut is ONE surface (the mock's round 12: the stomach, the duodenum's funnel, the small bowel and the colon): a depth pass of every part first (`pre`: each pixel keeps only the nearest wall), then the
- *  fills (the tubes first: where the funnel overlaps the stomach it is the one drawn), each pixel once (stencil bit 2), the stomach's AO seat, and then all the outlines, so a line is never painted over by another part's fill and
- *  where the duodenum leaves the stomach there is no line at all. */
+ *  fills (the tubes first: where the funnel overlaps the stomach it is the one drawn), each pixel once (stencil bit 2), and then all the outlines, so a line is never painted
+ *  over by another part's fill and where the duodenum leaves the stomach there is no line at all. */
 export { GUT_RENDER };
 
 /** The organs whose shade steps are cut by the smoothed normal (organ-shader.ts shadeN): every organ (the gut parts are tubes, the lobe an egg: their own normals are only the triangulation's noise). */
@@ -97,7 +97,7 @@ const CAUDATE_ID = 'caudate', CAUDATE_STENCIL = STENCIL.CAUDATE;
  *  Two different programs are not bound to round a point to the same depth (GLSL gives no invariance across programs), and on the iPhone they do not: without it the wall lost to itself in specks.
  *  The margin (4 steps plus the face's slope) is far below the gap between a near and a far wall of the gut, so each pixel still keeps only its nearest wall. tests/organs-placed.test.ts pins it. */
 export const PRE_DEPTH_UNITS = 4, PRE_DEPTH_FACTOR = 1;
-function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { value: number }): ShaderMaterial | null {
+function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { value: number }): void {
   if (!g.boundingBox) g.computeBoundingBox();
   const b = g.boundingBox!;
   const m = o.toon;
@@ -128,7 +128,6 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
   m.needsUpdate = true;
   const ink = o.ink;
   ink.vertexShader = ORGAN_INK_VS;
-  ink.defines = { ...(ink.defines ?? {}), INK_EDGE: '' };   // (the outline's outer edge is feathered by arithmetic: INK_FS)
   ink.uniforms.dpr = { value: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1 };
   // in the sorted (transparent) list too, so it keeps its place right after its own fill; it stays opaque (pre-mixed against the page)
   ink.transparent = true;
@@ -160,20 +159,6 @@ function useOrganShader(o: CelObject, g: BufferGeometry, id: string, depth: { va
     ink.stencilWrite = true; ink.stencilWriteMask = 0; ink.stencilRef = CAUDATE_STENCIL; ink.stencilFuncMask = CAUDATE_STENCIL;
     ink.stencilFunc = NotEqualStencilFunc; ink.stencilFail = KeepStencilOp; ink.stencilZFail = KeepStencilOp; ink.stencilZPass = KeepStencilOp;
   }
-  if (!ORGAN_STYLE[id]?.ao) return null;
-  // .org-ao: a flat soft seat round the outline (the stroke's outer half), under the fill and the line, in the organ's group. Drawn after the fill with the hull's
-  // depth test, so it shows only where the fill is not, and before the outline, so the line lies over it.
-  const seat = new ShaderMaterial({ name: 'organ seat',
-    vertexShader: ORGAN_INK_VS, fragmentShader: INK_FS, side: BackSide, transparent: true, depthWrite: false,
-    uniforms: { color: { value: new Color() }, hiColor: { value: new Color() }, fade: m.uniforms.fade!, reveal: ink.uniforms.reveal!, inkA: { value: 0 }, px: { value: 0 }, dpr: ink.uniforms.dpr!, res: ink.uniforms.res!,
-      hiOn: { value: 0 }, hiPx: { value: 0 } },   // (every uniform the shader declares: a missing one keeps what the last material drawn with this program left in it, so a tapped spleen lit the stomach's seat and the esophagus)
-  });
-  seat.defines = { INK_EDGE: '', INK_SEAT: '' };   // (a soft halo, not a flat band: INK_FS)
-  const mesh = new Mesh(g, seat);
-  mesh.renderOrder = GUT_RENDER[id]?.seat ?? organOrder(i) + 0.5;
-  mesh.visible = false; mesh.name = 'org-ao';
-  o.group.add(mesh);
-  return seat;
 }
 
 /** The stencil bit the focus reveal marks the occluder's silhouette with (the bits are declared in scene/compositor.ts STENCIL). */
@@ -279,8 +264,6 @@ export class OrganLayer {
   private readonly uDepth = { value: 0 };
   private readonly depthE = new Eased(0, 0.14);
   private depthGoal = 0; private fillInstant = true;
-  /** the AO seats of the organs that have one, and the meshes that draw them */
-  private readonly seats = new Map<string, ShaderMaterial>();
   /** the art on the organs (the bowel's loops, the colon's haustra, the stomach's rugae) and the esophagus's fade: organ-art.ts */
   private readonly art = new OrganArt();
   /** The caudate lobe (caudate.ts): how far it is shown (a slide about it asks; it eases in and out, 0 to 1) and how far it has grown (its veins carry the liver's outflow, 0 to 1). */
@@ -326,11 +309,10 @@ export class OrganLayer {
       // (the liver's and the spleen's normals are made here: their shape and light read them; no organ carries per-vertex colour, tests/organ-vertex-paint.test.ts)
       if ((id === 'liver' || id === 'spleen') && !g.getAttribute('normal')) g.computeVertexNormals();
       const o = new CelObject(g, { tone: st.tone, bands: 3, spec: 0, px: st.px }, this.shared);
-      const seat = useOrganShader(o, g, id, this.uDepth);
-      if (seat) this.seats.set(id, seat);
-      // (the hull's reach on the geometry's rest sphere, bounds.ts: the outline and the seat are the only vertex work; the fill never moves)
-      this.shared.bounds.add(o.group.children[0] as Mesh, organDisplacement(o.ink, seat));
-      this.art.attach(id, o.toon, o.ink, g, seat);
+      useOrganShader(o, g, id, this.uDepth);
+      // (the hull's reach on the geometry's rest sphere, bounds.ts: the outline is the only vertex work; the fill never moves)
+      this.shared.bounds.add(o.group.children[0] as Mesh, organDisplacement(o.ink));
+      this.art.attach(id, o.toon, o.ink, g);
       // (an organ whose first picture is its coarse level is built from it and takes the fine one when the late file comes, A-5; the rest wait for their coarse one)
       if (lodable && bakedOrgans()!.coarseFirst?.has(id)) {
         if (!g.boundingSphere) g.computeBoundingSphere();
@@ -772,14 +754,6 @@ export class OrganLayer {
     // a pinned or tapped organ's heavy line is the organ's own colour, brighter (never the vessel's white: highlightColour is white on the dark looks, which an organ must not take)
     const hi = organSelectLine(c, o3, this.palette?.highlight === 'white');
     (o.ink.uniforms.hiColor!.value as Color).setRGB(hi[0], hi[1], hi[2]);
-    const seat = this.seats.get(id);
-    if (seat) {
-      // the .org-ao seat
-      (seat.uniforms.color!.value as Color).setRGB(og.ao[0] / 255, og.ao[1] / 255, og.ao[2] / 255);
-      seat.uniforms.inkA!.value = og.ao[3] * layer * shown ;   // in the organ's group: at the layer's opacity, and as faded as the organ
-      seat.uniforms.px!.value = og.aoW / 2;                             // the stroke is centred on the outline: its outer half shows
-      const m = o.group.children.find((c) => c.name === 'org-ao'); if (m) m.visible = (seat.uniforms.inkA!.value as number) > 0.0005;
-    }
   }
 
   /** The gut floats up on ascites: the bowel moves up by `units` of the figure (drawAscites: -bulge / 34 * 26). */
@@ -819,5 +793,5 @@ export class OrganLayer {
 
   dispose(): void {
     this.lodWait?.(); this.lodWait = null;
-    setLiverLaying(this, false); for (const o of this.objects) o.dispose(); for (const m of this.seats.values()) m.dispose(); this.art.dispose(); }
+    setLiverLaying(this, false); for (const o of this.objects) o.dispose(); this.art.dispose(); }
 }

@@ -13,7 +13,7 @@ const BUILT_IN = new Set(['modelMatrix', 'modelViewMatrix', 'projectionMatrix', 
 // (a block behind a define the material does not carry, the inspector's VDBG hooks on a page without ?inspect, is not part of its program: liveSource reads the material's own defines first)
 const declared = (src: string, defines: Record<string, unknown> = {}): string[] => [...liveSource(Object.keys(defines).map((k) => `#define ${k}`).join('\n') + '\n' + src).matchAll(/^\s*uniform\s+(?:(?:highp|mediump|lowp)\s+)?\w+\s+(\w+)(?:\[[^\]]*\])?\s*;/gm)].map((m) => m[1]!);
 
-test('every ShaderMaterial in the scene (organs, seats, vessels, devices) gives every uniform its vertex and fragment shaders declare', async () => {
+test('every ShaderMaterial in the scene (organs, vessels, devices) gives every uniform its vertex and fragment shaders declare', async () => {
   const b = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
   setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
   const s = new CelScene();

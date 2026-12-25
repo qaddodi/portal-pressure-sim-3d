@@ -167,3 +167,23 @@ export function refineRimRounds(pos: ArrayLike<number>, idx: ArrayLike<number>, 
   }
   return { pos: Float32Array.from(P), idx: Uint32Array.from(I) };
 }
+
+/** A rim vertex faces out the way the dome beside it does: the outline's own tangent jitters on a toothed rim and flipped at sharp tips, ticks in the shading of a turned organ (24 Dec).
+ *  Called on the finished mesh (placed.ts), so the refinement, which reads the normals `inflateOrgan` returns, splits the same edges as before. `nrm` is changed in place. */
+export function rimFacesOut(pos: ArrayLike<number>, idx: ArrayLike<number>, nrm: Float32Array): void {
+  const n = pos.length / 3, fr = new Uint8Array(n), bk = new Uint8Array(n);
+  for (let k = 0; k < idx.length; k += 3) {
+    const A = idx[k]! * 3, B = idx[k + 1]! * 3, C = idx[k + 2]! * 3, z = (pos[B]! - pos[A]!) * (pos[C + 1]! - pos[A + 1]!) - (pos[B + 1]! - pos[A + 1]!) * (pos[C]! - pos[A]!);
+    const m = z >= 0 ? fr : bk; m[idx[k]!] = m[idx[k + 1]!] = m[idx[k + 2]!] = 1;
+  }
+  const rim = (v: number) => !!(fr[v] && bk[v]), sx = new Float64Array(n), sy = new Float64Array(n);
+  for (let k = 0; k < idx.length; k += 3) for (let j = 0; j < 3; j++) {
+    const u = idx[k + j]!;
+    if (!rim(u)) continue;
+    for (const v of [idx[k + ((j + 1) % 3)]!, idx[k + ((j + 2) % 3)]!]) if (!rim(v)) { sx[u]! += nrm[v * 3]!; sy[u]! += nrm[v * 3 + 1]!; }
+  }
+  for (let i = 0; i < n; i++) {
+    const l = Math.hypot(sx[i]!, sy[i]!);
+    if (l > 1e-6) { nrm[i * 3] = sx[i]! / l; nrm[i * 3 + 1] = sy[i]! / l; nrm[i * 3 + 2] = 0; }
+  }
+}

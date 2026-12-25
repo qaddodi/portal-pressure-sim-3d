@@ -290,10 +290,6 @@ export const ORGAN_INK_VS = /* glsl */ `
 ${INK_RIM_GLSL}
 uniform float px;
 uniform float dpr;
-#ifdef INK_EDGE
-attribute float ringD;   // steps in from the rim ring (contour.ts ringDistance)
-varying float vRd;
-#endif
 attribute vec3 hullN;   // the smoothed normal the outline is pushed out along (normal-smooth.ts): the mesh's own normals jag at a coarse rim
 uniform vec2 res;
 uniform float hiOn;   // 0..1: a slide's pin or a tapped organ (highlight.ts OrganPins): the line widens by hiPx figure units and takes the organ's highlight colour
@@ -306,10 +302,6 @@ void main() {
   vHi = hiOn;
   float wpc = c.w * 2.0 / (res.y * projectionMatrix[1][1]) * 300.0;   // the figure's units under one CSS px here
   float w = max(1.0 / max(dpr, 1.0), (px + hiOn * hiPx) / max(wpc, 1e-6));
-#ifdef INK_EDGE
-  vRd = ringD;
-  w += 1.0 / max(dpr, 1.0);   // (one device pixel past the line: the coverage ramp takes it back, INK_FS)
-#endif
   vec2 nd = (projectionMatrix * vec4(normalMatrix * hullN, 0.0)).xy;
   float l = length(nd);
   nd = l > 1e-5 ? nd / l : vec2(0.0);

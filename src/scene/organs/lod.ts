@@ -1,6 +1,6 @@
 // Two levels of the same organ, and which one a frame draws (review 16 Dec, MESH-01). The organs' surface is refined for the closest the camera can come (6x the whole figure), and was
 // drawn like that at every zoom: on a phone at the
-// whole-figure fit a stomach triangle covered a tenth of a pixel, and every triangle is paid for three to four times (fill, line, seat, the gut's depth pass, the veil's map). placed.ts
+// whole-figure fit a stomach triangle covered a tenth of a pixel, and every triangle is paid for three to four times (fill, line, the gut's depth pass, the veil's map). placed.ts
 // LEVELS makes a second level, the same surface split
 // where it bends by about a pixel; the bake keeps it beside the first (baked.ts LOD_SUFFIX), and this file is what lets one organ wear either: the SAME BufferGeometry object, its index
 // and attributes replaced between frames, so

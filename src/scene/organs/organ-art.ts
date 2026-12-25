@@ -198,7 +198,7 @@ export class OrganArt {
   private stomachToon: ShaderMaterial | null = null;
 
   /** Patches the organ's materials when the art knows it (and the file is in). Returns whether it did. Call after the organ painter is on the material, before the first draw. */
-  attach(id: string, toon: ShaderMaterial, ink: ShaderMaterial, g: BufferGeometry, seat?: ShaderMaterial | null): boolean {
+  attach(id: string, toon: ShaderMaterial, ink: ShaderMaterial, g: BufferGeometry): boolean {
     if (id === 'stomach') { this.stomachToon = toon; this.shareGutLook(); }
     const d = data;
     // the approved placement: the gut is tubes, and the bowel's loops and the colon's haustra and bands painted on the pillows are retired (plan question 7); the colon's rectum fades by its tube's
@@ -212,11 +212,6 @@ export class OrganArt {
     const p = patchedShaders(toon.vertexShader, toon.fragmentShader, ink.vertexShader, ink.fragmentShader, { art: !!art, eso, fade, cut, tos });
     toon.vertexShader = p.vs; toon.fragmentShader = p.fs; ink.vertexShader = p.inkVs; ink.fragmentShader = p.inkFs;
     toon.needsUpdate = ink.needsUpdate = true;
-    // the AO seat (the soft halo round the outline) fades with the line: left whole it keeps a hollow outline where the fill and ink have gone (a faint box at the esophagus's top)
-    if (seat && (eso !== null || id === 'colon' || cut)) {
-      const q = patchedShaders(seat.vertexShader, seat.fragmentShader, seat.vertexShader, seat.fragmentShader, { art: false, eso: null, fade: eso !== null || id === 'colon', cut });
-      seat.vertexShader = q.inkVs; seat.fragmentShader = q.inkFs; seat.needsUpdate = true;
-    }
     const u = toon.uniforms;
     if (isStomach) {
       // the stomach gradient runs over the stomach's own outline, not over the pillow it shares with the esophagus (which is 2.4 times as tall)

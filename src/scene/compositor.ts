@@ -147,7 +147,7 @@ export const STENCIL_USERS: ReadonlyArray<{ owner: StencilOwner; passes: readonl
 
 /** The draw order (three.js `renderOrder`, ascending) of everything the figure draws, by band.
  *  Inside the organs' pass: the lobule's own space (before every organ: it is the organ's inside while diving), the flank and the ascites' back shell,
- *  the organs two slots each (fill, then its line), the gut's slots (a depth pass, the fills, the seat, the lines), the ascites pool over every organ,
+ *  the organs two slots each (fill, then its line), the gut's slots (a depth pass, the fills, the lines), the ascites pool over every organ,
  *  then the glows and marks. Inside the vessels' pass: the tubes (0), their veil copy (2), the crossing shadow (3), the thread (4), the glow (30),
  *  the devices (1000 and on). */
 export const ORDER = {
@@ -191,13 +191,13 @@ export const ORDER = {
 export const ORGAN_ORDER = ['heart', 'heart-ra', 'kidney-l', 'spleen', 'caudate', 'liver', 'stomach', 'duodenum', 'bowel', 'colon'];
 
 /** The organ layer's slot for an organ of rank `rank` in the drawing order (back to front): its fill is `organOrder(rank)`, its line `organOrder(rank) +
- *  1`, its seat or shadow half a slot after the fill. */
+ *  1`, its shadow half a slot after the fill. */
 export const organOrder = (rank: number): number => ORDER.organStep * rank;
 
 /** The gut's slots (organs/layer.ts GUT_RENDER): a depth pass of every part first (`pre`, each pixel keeps only the nearest wall), then the fills (the
- *  tubes first), the stomach's seat, then every line. */
-export const GUT_RENDER: Readonly<Record<string, { fill: number; ink: number; pre?: number; seat?: number }>> =
-  { duodenum: { pre: 14, fill: 14.4, ink: 15.4 }, bowel: { pre: 14.05, fill: 14.5, ink: 15.5 }, colon: { pre: 14.1, fill: 14.6, ink: 15.6 }, stomach: { pre: 14.15, fill: 14.7, seat: 15, ink: 15.7 } };
+ *  tubes first), then every line. */
+export const GUT_RENDER: Readonly<Record<string, { fill: number; ink: number; pre?: number }>> =
+  { duodenum: { pre: 14, fill: 14.4, ink: 15.4 }, bowel: { pre: 14.05, fill: 14.5, ink: 15.5 }, colon: { pre: 14.1, fill: 14.6, ink: 15.6 }, stomach: { pre: 14.15, fill: 14.7, ink: 15.7 } };
 
 /** The skin copies of a junction (vessels/skin/skin-object.ts): the front copy, the one under the organs, and the veil copy; and their camera layers. */
 export const SKIN_COPY_ORDER = [ORDER.vesselTube, ORDER.vesselTube, ORDER.vesselVeil] as const;

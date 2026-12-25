@@ -56,11 +56,10 @@ test('the organs pass: lobule, flank, shell back, then organs in two slots each,
   assert.equal(organOrder(3) + 1, organOrder(4) - 1, 'an organ\'s line is the slot right after its fill and before the next organ\'s fill');
   const last = organOrder(ORGAN_ORDER.length - 1) + 1;
   assert.ok(ORDER.pool >= last, `the pool (${ORDER.pool}) is drawn after every organ and its line (the last is ${last})`);
-  // the gut: a depth pass of every part, then fills, then the seat, then all the lines
+  // the gut: a depth pass of every part, then fills, then all the lines
   const g = Object.values(GUT_RENDER);
   const pre = g.map((r) => r.pre!), fill = g.map((r) => r.fill), ink = g.map((r) => r.ink);
   assert.ok(Math.max(...pre) < Math.min(...fill) && Math.max(...fill) < Math.min(...ink), 'depth pass, then fills, then lines');
-  assert.ok(GUT_RENDER.stomach!.seat! > Math.max(...fill) && GUT_RENDER.stomach!.seat! < Math.min(...ink), 'the stomach\'s seat after the fills, before the lines');
   // the gut is drawn where its rank puts it: after the liver's slot, and the gut's depth pass starts before any gut fill
   assert.ok(Math.min(...pre) > organOrder(ORGAN_ORDER.indexOf('liver')) + 1, 'the gut after the liver');
 });

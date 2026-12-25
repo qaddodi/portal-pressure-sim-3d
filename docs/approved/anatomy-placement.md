@@ -101,6 +101,8 @@ Stills (headless, software GL): `stills/`, front, right side and top in five loo
 
 _Copied into the repo by `scripts/copy-placement.mjs` from `/mnt/project-files/anatomy-placement-mocks/frozen/round-21` (round 21); its data is `art/anatomy-placement/`._
 
+- **Smooth turned too (24 Dec, his card: "Fix it, drop the grey halo"):** organs are shaded by their own surface normals, their outlines are drawn whole (never faded from the front view) and no grey halo stands round them. Rejected: a halo or feather measured from the front view (steps and specks once turned).
+
 ## TIPS reaching the cava: REJECTED, reverted (8 Dec 2026)
 The "re-weld" (2ed72b081, 23aefea47: the right hepatic vein's cut near the cava, a new TIPS course, the Circuit's RHV_T moved) was rejected by Mohammad: "Like the nub and how the hepatic vein joins in the first pic our of the three you show? Also the tips doesn't look good. Just revert to how it was before all this stupid re weld."
 The drawing is back to the cava, hepatic-vein junctions and TIPS course of 58146e8d0 (Anatomy and Circuit). The engine keeps RHV_T at 0.95 for the pressures (hales-engine PR 68); the drawing's own share is 0.529 in `src/scene/drawn-junctions.ts`, pinned by `tests/drawn-junctions.test.ts`. Never return: a TIPS drawn to the cava's wall, a re-cut right hepatic vein near the cava.

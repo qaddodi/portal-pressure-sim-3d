@@ -171,8 +171,8 @@ export function refineRim(g: BufferGeometry): number {
   return count - pos.count;
 }
 
-/** Each vertex's number of steps in from the rim ring, 0 on the ring and `cap` (3) at that or farther: the outline hull's outer edge is the pushed ring, and its coverage ramps from it (INK_FS, vRd), so the edge is
- *  anti-aliased by arithmetic where the canvas has no multisampling (a 2x screen: quality.ts). A mesh with no ring reads `cap` everywhere (no feather). */
+/** Each vertex's number of steps in from the rim ring, 0 on the ring and `cap` (3) at that or farther (a mesh with no ring reads `cap` everywhere): disease/weep.ts walks row 0 as the liver's outline.
+ *  It is the FRONT view's ring, so nothing that must hold while the figure turns may be drawn from it. */
 export function ringDistance(g: BufferGeometry, cap = 3): Float32Array {
   const w = weld(g), ring = silhouetteRing(g, w), n = g.getAttribute('position').count, out = new Float32Array(n).fill(cap);
   if (ring.size < 8) return out;

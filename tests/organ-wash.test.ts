@@ -140,7 +140,7 @@ const liverBox = (() => {
   return organsReady.then(() => { const g = ORGAN_MESHES.liver!(); g.computeBoundingBox(); return g.boundingBox!.clone(); });
 })();
 
-async function liverLayer(look: keyof typeof PALETTES): Promise<{ u: U; seat: U | undefined; at: (fx: number, fy: number) => { box: [number, number]; svg: [number, number] } }> {
+async function liverLayer(look: keyof typeof PALETTES): Promise<{ u: U; at: (fx: number, fy: number) => { box: [number, number]; svg: [number, number] } }> {
   const bb = await liverBox;
   const meshes: Record<string, () => BufferGeometry> = {};
   for (const id of Object.keys(ORGAN_STYLE)) meshes[id] = id === 'liver' ? ORGAN_MESHES.liver! : () => new BoxGeometry(0.4, 0.3, 0.1);
@@ -149,8 +149,7 @@ async function liverLayer(look: keyof typeof PALETTES): Promise<{ u: U; seat: U 
   const w = bb.max.x - bb.min.x, h = bb.max.y - bb.min.y;
   const at = (fx: number, fy: number) => ({ box: [fx, fy] as [number, number], svg: [700 + 300 * (bb.min.x + fx * w), 556 - 300 * (bb.max.y - fy * h)] as [number, number] });
   const o = layer.byId.get('liver')!;
-  const seat = o.group.children.map((c) => (c as { material?: { uniforms?: U } }).material?.uniforms).find((m) => m && m.px && m.inkA && m !== o.ink.uniforms && m.color && !m.inflate);
-  return { u: o.toon.uniforms as U, seat, at };
+  return { u: o.toon.uniforms as U, at };
 }
 
 for (const look of ['light', 'soft', 'dark'] as const) {
@@ -195,39 +194,23 @@ test('WP1b: Dark\'s #ogVol light is --light-ink at .22 (it was --og-light at .14
   assert.doesNotMatch(ORGAN_FS, /0\.22 \/ 0\.55/);
 });
 
-test('WP1b: the soft AO seat (.org-ao): round every plain organ at --og-ao under the layer\'s opacity, none on the atrium or the gut', async () => {
-  const { seat } = await liverLayer('dark');
-  assert.ok(seat, 'the liver has an AO seat');
-  assert.ok(Math.abs(seat!.inkA!.value - 0.3 * PALETTES.dark.organLayer) < 1e-9, `Dark: .3 at the layer's opacity, got ${seat!.inkA!.value}`);
-  assert.equal(seat!.px!.value, 4.5, 'the 9-unit stroke\'s outer half');
-  for (const id of Object.keys(ORGAN_STYLE)) assert.equal(!!ORGAN_STYLE[id]!.ao, ['heart', 'liver', 'spleen', 'stomach', 'kidney-l'].includes(id), id);
+test('no grey halo round any organ (24 Dec, his pick): the fill, the line and the gut\'s depth pass are all an organ draws', () => {
   const layer = new OrganLayer(createShared(), Object.fromEntries(Object.keys(ORGAN_STYLE).map((id) => [id, () => new BoxGeometry(0.4, 0.3, 0.1)])));
   layer.applyLook(PALETTES.light); layer.update(0);
   assert.ok(layer.byId.get('heart-ra')!.toon.uniforms.shadeSteps!.value.x < 0.06, 'the atrium\'s inner shade is its own, faint');
-  assert.equal(layer.byId.get('heart-ra')!.group.children.length, 2, 'no AO seat on the atrium');
-  // (re-pinned, placed only: the placed gut's parts carry a third child, the gut's depth pass (layer.ts 'organ gut depth'), which is not a seat; no gut part has the seat)
-  for (const id of ['stomach', 'duodenum', 'bowel', 'colon']) {
-    const kids = layer.byId.get(id)!.group.children as unknown as { material?: { name?: string } }[];
-    if (id !== 'stomach') assert.ok(!kids.some((c) => c.material?.name === 'organ seat'), `none on the gut (${id})`);
-    
+  for (const id of Object.keys(ORGAN_STYLE)) {
+    const kids = layer.byId.get(id)!.group.children as unknown as { name: string; material?: { name?: string } }[];
+    assert.deepEqual(kids.filter((c) => c.name === 'org-ao' || c.material?.name === 'organ seat'), [], `${id}: no halo mesh`);
   }
   layer.dispose();
 });
 
-test('WP1b: #ogVol and the AO seat: the terms are in the shader and the seat shows', async () => {
+test('WP1b: #ogVol: the terms are in the shader', () => {
   for (const term of [/volLight\.a \* \(1\.0 - clamp\(r \/ volGeo\.w, 0\.0, 1\.0\)\)/, /\(1\.0 - volShadeAt\), 0\.0, 1\.0\)/]) assert.match(ORGAN_FS, term);
-  const bb = await liverBox, meshes: Record<string, () => BufferGeometry> = {};
-  for (const id of Object.keys(ORGAN_STYLE)) meshes[id] = id === 'liver' ? ORGAN_MESHES.liver! : () => new BoxGeometry(0.4, 0.3, 0.1);
-  assert.ok(bb);
-  const layer = new OrganLayer(createShared(), meshes);
-  const seatOf = () => layer.byId.get('liver')!.group.children.find((c) => c.name === 'org-ao') as unknown as { visible: boolean; material: { uniforms: U } };
-  layer.applyLook(PALETTES.dark); layer.update(0);
-  assert.ok(seatOf().visible && seatOf().material.uniforms.inkA!.value > 0.1, 'see-through: the seat shows');
-  layer.dispose();
 });
 
-// Review 21 Nov, #16 (close-up organ rims read as concentric bands): the inner shade is ONE monotonic ramp reaching the strokes' stacked total at the rim, and the AO seat is one soft halo, not a flat band.
-test('the inner shade is one smooth monotonic ramp that matches the three strokes\' plateaus and total; the seat falls off from the outline to nothing at its outer edge', () => {
+// Review 21 Nov, #16 (close-up organ rims read as concentric bands): the inner shade is ONE monotonic ramp reaching the strokes' stacked total at the rim.
+test('the inner shade is one smooth monotonic ramp that matches the three strokes\' plateaus and total', () => {
   assert.doesNotMatch(ORGAN_FS, /smoothstep\(0\.45 - w/);
   const ss = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
   const kMax = 1 - 0.91 * 0.85 * 0.76, k = (t: number) => kMax * ss(0.35, 1, t);
@@ -235,9 +218,4 @@ test('the inner shade is one smooth monotonic ramp that matches the three stroke
   for (let t = 0; t <= 1.0001; t += 0.01) { assert.ok(k(t) >= last - 1e-12, 'never steps back'); assert.ok(k(t) - last < 0.02, `no jump at turn ${t.toFixed(2)}`); last = k(t); }
   assert.ok(Math.abs(k(1) - kMax) < 1e-9, 'the rim is the stack\'s total');
   for (const [t, plateau] of [[0.56, 1 - 0.91], [0.77, 1 - 0.91 * 0.85], [0.93, kMax]] as const) assert.ok(Math.abs(k(t) - plateau) < 0.075, `turn ${t}: ${k(t).toFixed(3)} near the stack's ${plateau.toFixed(3)}`);
-  const layer = new OrganLayer(createShared(), Object.fromEntries(Object.keys(ORGAN_STYLE).map((id) => [id, () => new BoxGeometry(0.4, 0.3, 0.1)])));
-  const seat = [...(layer as unknown as { seats: Map<string, { defines?: Record<string, unknown> }> }).seats.values()];
-  assert.ok(seat.length > 0, 'the organs with a seat');
-  for (const m of seat) assert.ok('INK_SEAT' in (m.defines ?? {}) && 'INK_EDGE' in (m.defines ?? {}), 'the seat is a soft halo');
-  assert.match(INK_FS, /#ifdef INK_SEAT[\s\S]*cov \*= 2\.0 \* sk \* sk \* \(3\.0 - 2\.0 \* sk\)/);
 });

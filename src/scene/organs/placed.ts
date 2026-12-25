@@ -4,7 +4,7 @@
 // prepare.ts as for every organ; this file only adds the stomach's cut where the duodenum's funnel takes over. Pure arithmetic.
 import { BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute, Uint32BufferAttribute } from 'three';
 import { PLACED_GUT } from '../anatomy/placement.generated.ts';
-import { type Height, inflateOrgan, poissonHeight, refineRimRounds } from './inflate.ts';
+import { type Height, inflateOrgan, poissonHeight, refineRimRounds, rimFacesOut } from './inflate.ts';
 import { INFLATED_IDS, PLACED_A } from './placed-map.ts';
 import { PYL_CUT, gutTubes } from './gut-tubes.ts';
 
@@ -13,7 +13,7 @@ import { PYL_CUT, gutTubes } from './gut-tubes.ts';
   *  at every zoom, where on a phone at the
   *  whole-figure fit a stomach triangle covered a tenth of a pixel (0.35 px an edge; GPUs shade in 2 x 2 quads, so a triangle under a pixel still costs four fragments, and every vertex
   *  is paid every frame, three to four times
-  *  an organ: fill, line, seat, the gut's depth pass, the veil's map). Level 1 splits an edge only past 20 degrees of turn and only when it is three times as long: the same height
+  *  an organ: fill, line, the gut's depth pass, the veil's map). Level 1 splits an edge only past 20 degrees of turn and only when it is three times as long: the same height
   *  function and the same outline, sampled where
  *  the surface bends by about a pixel instead of a third of one. The layer swaps them by the pixels a unit of the figure covers (organs/lod.ts). */
 export const LEVELS: readonly { TURN: number; MIN_EDGE: number }[] = [{ TURN: 14, MIN_EDGE: 0.0012 }, { TURN: 20, MIN_EDGE: 0.0036 }];
@@ -56,6 +56,7 @@ export function placedMesh(id: string, raw: () => BufferGeometry, level = 0): Bu
       f = refineRimRounds(f.pos, f.idx, 1, (ax, ay, bx, by) => mark.has(xyKey(ax, ay, bx, by)));
       inf = inflateOrgan(f.pos, f.idx, PLACED_A[id]!, on(f.pos), f0.pos.length / 3);
     }
+    rimFacesOut(inf.pos, f.idx, inf.normals);
     c = id === 'stomach' ? withoutTip(inf.pos, f.idx, inf.normals) : { pos: inf.pos, idx: f.idx, normals: inf.normals };
     cache.set(key, c);
   }

@@ -1,5 +1,5 @@
 export type Rgba = readonly [number, number, number, number];
-export interface OrganTonesBase { tones: Record<'liver' | 'stomach' | 'eso' | 'spleen' | 'kidney' | 'gut' | 'heart' | 'ra', readonly [string, string, string]>; light: Rgba; dark: Rgba; volShade: Rgba; gutA: number; /** the soft AO seat (.org-ao: --og-ao, its stroke's width) */ ao: Rgba; aoW: number; /** #ogVol: centre, radius, --light-ink with the first stop's opacity, where the light ends and the shade starts, the shade's opacity */ vol: { cx: number; cy: number; r: number; light: Rgba; lightEnd: number; shadeStart: number; shadeA: number }; /** the inner shade's three strokes' opacities, the rim light's, and the right atrium's own */ shade: readonly [number, number, number]; rim: number; raShade: number; raRim: number; /** the liver's capsule sheen (#lvSheen): its ellipses (cx, cy, rx, ry, turn, turn about x, y; the figure's units) and its stops */ gloss: { ellipses: readonly (readonly number[])[]; stops: readonly { off: number; a: number }[] }; /** the organ layer's opacity (#organs > .organ) */ layer: number; /** the kidney's own (.organ-kidney-l) */ kidney: number }
+export interface OrganTonesBase { tones: Record<'liver' | 'stomach' | 'eso' | 'spleen' | 'kidney' | 'gut' | 'heart' | 'ra', readonly [string, string, string]>; light: Rgba; dark: Rgba; volShade: Rgba; gutA: number; /** #ogVol: centre, radius, --light-ink with the first stop's opacity, where the light ends and the shade starts, the shade's opacity */ vol: { cx: number; cy: number; r: number; light: Rgba; lightEnd: number; shadeStart: number; shadeA: number }; /** the inner shade's three strokes' opacities, the rim light's, and the right atrium's own */ shade: readonly [number, number, number]; rim: number; raShade: number; raRim: number; /** the liver's capsule sheen (#lvSheen): its ellipses (cx, cy, rx, ry, turn, turn about x, y; the figure's units) and its stops */ gloss: { ellipses: readonly (readonly number[])[]; stops: readonly { off: number; a: number }[] }; /** the organ layer's opacity (#organs > .organ) */ layer: number; /** the kidney's own (.organ-kidney-l) */ kidney: number }
 export const ORGAN_TONES_BASE: Record<'light' | 'soft' | 'dark' | 'navy' | 'black', OrganTonesBase> = {
  "light": {
   "tones": {
@@ -63,13 +63,6 @@ export const ORGAN_TONES_BASE: Record<'light' | 'soft' | 'dark' | 'navy' | 'blac
    1
   ],
   "gutA": 0.66,
-  "ao": [
-   70,
-   40,
-   30,
-   0.09
-  ],
-  "aoW": 9,
   "vol": {
    "cx": 0.34,
    "cy": 0.26,
@@ -193,13 +186,6 @@ export const ORGAN_TONES_BASE: Record<'light' | 'soft' | 'dark' | 'navy' | 'blac
    1
   ],
   "gutA": 0.7,
-  "ao": [
-   70,
-   40,
-   30,
-   0.09
-  ],
-  "aoW": 9,
   "vol": {
    "cx": 0.34,
    "cy": 0.26,
@@ -323,13 +309,6 @@ export const ORGAN_TONES_BASE: Record<'light' | 'soft' | 'dark' | 'navy' | 'blac
    1
   ],
   "gutA": 0.55,
-  "ao": [
-   10,
-   4,
-   2,
-   0.3
-  ],
-  "aoW": 9,
   "vol": {
    "cx": 0.34,
    "cy": 0.26,
@@ -453,13 +432,6 @@ export const ORGAN_TONES_BASE: Record<'light' | 'soft' | 'dark' | 'navy' | 'blac
    1
   ],
   "gutA": 0.55,
-  "ao": [
-   0,
-   0,
-   0,
-   0.3
-  ],
-  "aoW": 9,
   "vol": {
    "cx": 0.34,
    "cy": 0.26,
@@ -583,13 +555,6 @@ export const ORGAN_TONES_BASE: Record<'light' | 'soft' | 'dark' | 'navy' | 'blac
    1
   ],
   "gutA": 0.55,
-  "ao": [
-   10,
-   4,
-   2,
-   0.3
-  ],
-  "aoW": 9,
   "vol": {
    "cx": 0.34,
    "cy": 0.26,

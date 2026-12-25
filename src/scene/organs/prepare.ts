@@ -14,7 +14,7 @@ import { TUBE_IDS, cutAttribute, stomachCut } from './placed.ts';
 import { nearestOnSurface, sampleFields } from './lod-resample.ts';
 import { INFLATED_IDS } from './placed-map.ts';
 
-/** Passes of smoothing of the normals the outline is pushed along (the hull's edge, a sawtooth otherwise). */
+/** Passes of smoothing of a shell organ's shade normals (not an inflated one's: its own are smooth). */
 export const SHADE_PASSES = 6;
 
 /** The organs of `meshes` that have a style, finished: position, index, normal, `depthAo`, `shadeN`, `ringD` and `hullN`. Order is the table's. */
@@ -40,8 +40,9 @@ export function prepareOrgans(meshes: Record<string, () => BufferGeometry>): [st
   const baked = one.split(bakeOrganDepth(one.parts));
   for (const [id, g] of made) {
     g.setAttribute('depthAo', new BufferAttribute(baked[id]!, 1, true));
-    // the outline is pushed out along the mesh's SMOOTHED normal: the mesh's own normals jag along a coarse rim, and the hull's edge with them (a sawtooth halo)
-    const shadeN = smoothRestNormals(g.getAttribute('position').array, g.getAttribute('normal').array, g.index ? g.index.array : [], SHADE_PASSES);
+    // an inflated organ's own normals are already smooth: averaging them over its uneven triangles cut saw-tooth shade edges, seen turned (24 Dec)
+    const own = g.getAttribute('normal').array;
+    const shadeN = INFLATED_IDS.includes(id) ? Float32Array.from(own) : smoothRestNormals(g.getAttribute('position').array, own, g.index ? g.index.array : [], SHADE_PASSES);
     if (id === 'stomach') stomachCut(g, shadeN);   // (the stomach's cut where the duodenum's funnel takes over, and the antrum's shade turned round the funnel's axis there: placed.ts)
     g.setAttribute('shadeN', new Float32BufferAttribute(shadeN, 3));
     g.setAttribute('ringD', new Float32BufferAttribute(ringDistance(g), 1));
@@ -55,9 +56,8 @@ export function prepareOrgans(meshes: Record<string, () => BufferGeometry>): [st
 
 /** The second level of the organs in `level1` (placed.ts LEVELS[1], organs/lod.ts): the coarser surface of each, and the FIRST level's baked fields read at its vertices
  *  (lod-resample.ts), so the two draw the same smooth shade, outline
-  *  direction and contact darkening and differ only by the coarser triangles. The rim steps `ringD` are the one field made again: they count rows from the outline, which is what the
-  *  line's anti-aliasing measures the pixels in
- *  (INK_FS: a distance over its own gradient, the same whatever the rows' spacing). The stomach's cut is a function of x, laid on exactly. `level0` is what `prepareOrgans` returned. */
+  *  direction and contact darkening and differ only by the coarser triangles. The rim steps `ringD` are made again (they count rows from the outline; disease/weep.ts walks row 0).
+ *  The stomach's cut is a function of x, laid on exactly. `level0` is what `prepareOrgans` returned. */
 export function prepareLevelOne(level0: ReadonlyMap<string, BufferGeometry>, level1: Record<string, () => BufferGeometry>): [string, BufferGeometry][] {
   const out: [string, BufferGeometry][] = [];
   for (const [id, make] of Object.entries(level1)) {
