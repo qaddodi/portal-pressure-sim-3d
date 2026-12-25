@@ -54,7 +54,8 @@ export type ToolSpec =
   }
   | { kind: 'saag'; of?: (string | { id?: string; name?: string; title?: string; short?: string })[]; extra?: { id?: string; name: string; saag: number; tp: number }[]; own?: string }
   | { kind: 'evgraph'; title?: string }
-  | { kind: 'vitals'; title?: string; show?: string[]; hold?: boolean; rail?: string }
+  /* course: the flowsheet instead of the monitor, one column a step ([slide id, column name]); target: the transfusion range; later: the hemoglobin by 48 h */
+  | { kind: 'vitals'; title?: string; show?: string[]; hold?: boolean; rail?: string; course?: [string, string][]; target?: boolean; later?: boolean }
   | { kind: 'lobule'; title?: string; view?: string }
   | {
     kind: 'study'; authors: string; year: number; journal: string; who: string; counted: string; found: string; limit: string;

@@ -1,6 +1,6 @@
 # Vital signs card: the Hb plot (Mohammad, 4 Dec 2026)
 
-Where: the bedside monitor (`tool { kind: 'vitals', rail: 'hb' }`, `src/ui/charts/vitals/model.ts` `hbPlot`), today on Variceal bleed, "Transfuse to a hemoglobin of 7 to 8".
+Where: the bedside monitor (`tool { kind: 'vitals', rail: 'hb' }`, `src/ui/charts/vitals/model.ts` `hbPlot`), today on Bleed in 72 hours. The Variceal bleed talk has its own card since 25 Dec (`vitals-flowsheet.md`).
 
 ## Approved: 1a, "Both ends numbered" (his pick on the decision card, 4 Dec 2026, 11:13 AM)
 Reference picture: `vitals-hb-1a-iphone-402.png` (mock round 4, iPhone 18 Pro, 1a against today). Mock source and all four devices: project files `mocks/hb-target-line-4dec/round4/`.

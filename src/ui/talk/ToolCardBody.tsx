@@ -56,6 +56,7 @@ import { ctxOf as stiffCtxOf } from '../charts/stiff/context.ts';
 import { ScoresCard } from '../charts/scores/ScoresCard.tsx';
 import { scoresUnderCriteria } from '../charts/scores/slides.ts';
 import { VitalsCard } from '../charts/vitals/VitalsCard.tsx';
+import { FlowsheetCard } from '../charts/vitals/FlowsheetCard.tsx';
 import { LobuleCard } from '../charts/lobule/LobuleCard.tsx';
 import { engine } from '../../engine/index.ts';
 import { FlowTimeCard } from '../charts/flowtime/FlowTimeCard.tsx';
@@ -251,7 +252,15 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
       return <SaagCard rows={rows} extra={extra} own={own} room={room} />;
     }
     case 'evgraph': return <EvGraph runKey={`${deck.id}/${slide.id}`} cs={cs} fp={fp} before={results?.[i]?.before as { fp: Fp } | undefined} opened={i > 0 ? ((results?.[i - 1]?.fp as Fp | undefined) ?? null) : null} />;
-    case 'vitals': return <VitalsCard tool={tool} fp={fp} />;
+    case 'vitals': {
+      const course = spec<'vitals'>().course;
+      if (!course) return <VitalsCard tool={tool} fp={fp} />;
+      // (the step now: the course's last slide the talk has reached, so a slide that shares another's state keeps its column)
+      const at = course.map(([id]) => copied.slides.findIndex((x) => x.id === id));
+      const reached = at.reduce((best, j, n) => (j >= 0 && j <= i ? n : best), 0);
+      const moments = course.map(([id, name], n) => ({ name, fp: n === reached && fp ? fp : fpOf(id) }));
+      return <FlowsheetCard moments={moments} now={reached} target={!!spec<'vitals'>().target} later={!!spec<'vitals'>().later} room={room} slide={slide} stepKey={`${deck.id}/${slide.id}`} />;
+    }
     // (across the lobule: the shown state's portal vein, mid-sinusoid and central vein, the stations the 3D lobule reads)
     case 'lobule': return <LobuleCard p={{ pv: num(fp?.pv), sin: num(fp?.sin), cv: num(fp?.cv) }} rest={spec<'lobule'>().view} />;
     // (a paper: every fact is the slide's own tool, read once; the question that comes before it keeps the finding back, ui/cards/StudyAsk.tsx)
