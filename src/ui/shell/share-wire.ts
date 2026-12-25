@@ -1,4 +1,5 @@
 // The share link on the real app: what it reads (the stores, the scene's camera) and what a link acts on (share.ts holds the rules, as the share-flow.js does).
+import type { Params } from '../../shared/params-type.ts';
 import { useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
 import { slideIdAt } from '../deck/slide-at.ts';
@@ -76,7 +77,7 @@ const deps: ShareDeps = {
   // (a patient this device already holds keeps its own record, readings and all: only a new one is saved, with no readings, and never over a full list: readings/yours.ts adoptShared)
   adoptYours: adoptShared,
   currentParams,
-  setParams: (params) => { updateParams(() => params, { settle: true, history: false, base: true, label: 'From the link' }); },
+  setParams: (params) => { updateParams(() => params as Params, { settle: true, history: false, base: true, label: 'From the link' }); },
   view: () => useShell.getState().view,
   goToView: (v) => { goToView(v); },
   select: (sel) => selectStructure(sel),

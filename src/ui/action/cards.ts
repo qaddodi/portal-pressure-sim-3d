@@ -262,7 +262,7 @@ function organCard(id: string): Card | null {
       value: (env) => pressureReading(cellOf('o:liver'), pOf(env, NI.SIN_R!), env.ref?.P[NI.SIN_R!], 'mmHg sinusoids') };
   }
   if (id === 'heart') {
-    const sl = (vid: string, key: string, label: string, short: string, min: number, max: number, def: number, info: string): Verb =>
+    const sl = (vid: string, key: 'contractility' | 'tr' | 'pericardial', label: string, short: string, min: number, max: number, def: number, info: string): Verb =>
       ({ type: 'slider', id: vid, key, label, short, icon: 'heart', min, max, step: 0.01, def, format: pct, get: (p) => p[key], set: (p, v) => { p[key] = v; }, hist: label, info });
     return { key: 'o:heart', sel, kicker: 'Organ', title: 'Right heart', why: 'ra', span: null,
       value: (env) => pressureReading(cellOf('o:heart'), pOf(env, NI.RA!), env.ref?.P[NI.RA!], 'mmHg RA'),
@@ -297,7 +297,8 @@ function organCard(id: string): Card | null {
       value: ({ f }) => { const s = (f.metrics as unknown as { spleen: { length: number; platelets: number } }).spleen; return s.length > 0 ? { v: fmt(s.length, 1), u: 'cm long' } : REMOVED; },
       verbs: [
         read('', ({ f }) => PLATELETS((f.metrics as unknown as { spleen: { platelets: number } }).spleen.platelets), 'Platelets'),
-        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0, set: (a, val) => a.update((p) => { p.splenicRx = val; return p; }, { label: SPLEEN_RX[val as number]! }) },
+        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0,
+          set: (a, val) => a.update((p) => { p.splenicRx = val as number; return p; }, { label: SPLEEN_RX[val as number]! }) },
         { type: 'slider', id: 'clot', key: 'thrombus', label: 'Splenic vein thrombosis', icon: 'clot', min: 0, max: 1, step: 0.01, def: 0, format: pct, get: (p) => p.thrombus.SV_CONF || 0,
           set: (p, v) => { if (v <= 0.004) delete p.thrombus.SV_CONF; else p.thrombus.SV_CONF = +v.toFixed(2); }, hist: 'Splenic vein thrombus', info: 'Sinistral (left-sided) portal hypertension: splenic outflow decompresses through the short gastric veins.' },
         { type: 'link', label: 'Splenic vein', icon: 'vessel', run: (a) => a.select({ type: 'edge', id: 'SV_CONF' }) },

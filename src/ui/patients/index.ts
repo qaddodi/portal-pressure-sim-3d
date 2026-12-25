@@ -1,5 +1,6 @@
 // Patients: loading one, restarting it, and the name the shell shows. The same message every load sends: one `preset` request; the model's first frames of
 // the new patient replace the old at once (a `jump` frame, nothing blends across it); the timeline starts over with the patient's name; Compare ends on a restart (restartPatient).
+import type { Params } from '../../shared/params-type.ts';
 import { engine, useEngine, onForeignPatient } from '../../engine/index.ts';
 import { patient, setParams, setPresetId } from '../../engine/store.ts';
 import { sendParams } from '../../engine/params-send.ts';
@@ -45,12 +46,12 @@ export async function loadPatient(id: string, opt: LoadOpts = {}): Promise<boole
   const gen = ++loadGen;
   historyLetGo();
   switchBegins();
-  let params: unknown;
+  let params: Params;
   try {
     if (yours) await syncYours();
     // (overtaken while the saved list was told: no newer load has begun, so the numbers stop rolling)
     if (!isCurrent()) { if (gen === loadGen) switchEnds(); keep?.switchKeep.replaced(); return false; }
-    params = (await engine().request<{ type: 'presetLoaded'; id: string; params: unknown }>({ type: 'preset', id })).params;
+    params = (await engine().request<{ type: 'presetLoaded'; id: string; params: Params }>({ type: 'preset', id })).params;
   } catch (e) {
     if (gen === loadGen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); keep?.switchKeep.ended(); } else keep?.switchKeep.replaced();
     console.error(e);

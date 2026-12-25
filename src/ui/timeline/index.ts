@@ -1,5 +1,6 @@
 // The one timeline of the page, joined to the engine and the shell: History, Undo and Redo, jumps, Compare's "Compare with now". `startTimeline()` is called once by the shell
 // (after the engine has booted); until then nothing is recorded.
+import type { Params } from '../../shared/params-type.ts';
 import { yoursName } from '../readings/yours.ts';
 import { historyName } from '../histories/meta.ts';
 import { engine, latest, onFrame, patient, useEngine } from '../../engine/index.ts';
@@ -22,7 +23,7 @@ export { fmtClock, captureFrame } from './model.ts';
 export type { Entry } from './model.ts';
 
 /** patientLabel (readouts-text.js): the preset's label, or Custom once the parameters have been moved. */
-export const patientLabel = (id: string | null = useEngine.getState().presetId, params: unknown = id === useEngine.getState().presetId ? patient.params : null): string =>
+export const patientLabel = (id: string | null = useEngine.getState().presetId, params: Params | null = id === useEngine.getState().presetId ? patient.params : null): string =>
   isCustomCase(id, params) ? 'Custom' : UI.presets.find((p) => p.id === id)?.label || historyName(id) || yoursName(id) || 'Custom';
 
 let labels: (params: unknown) => Map<string, string> = () => new Map();
