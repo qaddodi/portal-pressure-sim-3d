@@ -431,7 +431,7 @@ const EXT_ASC_OWN = 1;
 // change the spleen"). It moves on the disease clock like every other change of an organ's size, so it shows in a time-lapse, not in the first minute at the bedside.
 export const SPLEEN_INFARCT = { share: 0.6, tauDays: 14 };
 // A large spleen carries more blood. Its arterial bed and its venules grow with the organ, so the splenic artery's resistance and the red pulp's outflow
-// resistance fall as (length / from) ^ power: nothing at the healthy 11 cm, 1.9 times the bed at 18 cm. Until 23 Dec 2026 the spleen kept a healthy bed at
+// resistance fall as (length / past) ^ power: nothing up to 13 cm, 1.4 times the bed at 18.5 cm. Until 23 Dec 2026 the spleen kept a healthy bed at
 // every size, so its inflow was 27 % of the splanchnic inflow in every patient (0.46 L/min in decompensated cirrhosis) and closing the splenic artery lowered the portal
 // pressure gradient 9 %. Flow MRI measures 0.94 L/min in the splenic artery in cirrhosis with portosystemic shunting against 0.87 in the superior mesenteric
 // artery (Brunsing 2021, J Magn Reson Imaging 53:1410, table 4), Doppler 708 mL/min in the splenic vein (Nishida 1987, Hepatology 7:442), and a balloon in
@@ -449,7 +449,13 @@ export const SPLEEN_INFARCT = { share: 0.6, tauDays: 14 };
 // ascites 5.99 L under its 6 L bar, the gastric varix patient's output after a TIPS 6.1 % under untreated against Mohammad's 5 %). And the grown spleen
 // holds as much more blood as its bed is larger (liverStiff): a larger bed with a healthy spleen's reservoir passed the splenic artery's pulse into the
 // portal vein, whose beat then grew as the liver stiffened (test/portal-beat-cirrhosis.mjs).
-export const SPLEEN_BED = { from: 11, power: 1.3, give: 1.5 };
+// 25 Dec 2026 (his card "Fix the gut-to-spleen split", option A): the healthy splenic limb carries 7 of the 15 mL/s the gut, spleen, stomach and colon share, not 5
+// (topology.js), so a healthy spleen reads 0.42 L/min against 0.44 on flow MRI (Brunsing table 4, controls) and the bed law was fitted again. past is where the
+// bed starts to grow: in cirrhosis without portosystemic shunts the splenic artery carried a control's flow (0.38 against 0.44 L/min, p = 0.11, same table), so the
+// compensated patient's 12.9 cm spleen keeps a healthy bed; power then holds the decompensated spleen at 0.94 L/min (it was from 11 cm at power 1.3 on the old split).
+// from stays the healthy spleen's length, which the liver's share of tone counts volumes from (SPLEEN_TONE, spleenTone). The flows named above are those of
+// 23 Dec; on this split the decompensated mesenteric artery reads 0.56 L/min, still the open miss.
+export const SPLEEN_BED = { from: 11, past: 13, power: 1, give: 1.5 };
 // An enlarged spleen also raises the cirrhotic liver's own resistance, and taking it out of the circulation lowers it: after laparoscopic splenectomy the portal
 // vascular resistance fell 21 % with the HVPG 25 % down, and endothelin-1 fell in peripheral and hepatic venous blood (Kawanaka 2014, Br J Surg 101:1585, 59
 // patients, HVPG in 18); right after partial embolization the HVPG fell 22 % (Ishikawa 2021, J Gastroenterol 56:382, 68 patients) with the portal flow 16 % down
@@ -1340,7 +1346,7 @@ export class Engine {
     // splanchnic bed: SVR falls and, with the expanded plasma volume, cardiac output rises (hyperdynamic circulation).
     const sysBase = p.systemicTone * (1 - PREGNANCY.sys * pg);
     const sys = (bolus ? sysBase * (this.baro + d.sys - 1) : sysBase * d.sys * this.baro) * (1 - SYS_DILATION * (1 - this.slow.splTone));
-    c.bed = Math.pow(Math.max(1, this.slow.spleen / SPLEEN_BED.from), SPLEEN_BED.power);   // (the spleen's vascular bed over a healthy one's: SPLEEN_BED)
+    c.bed = Math.pow(Math.max(1, this.slow.spleen / SPLEEN_BED.past), SPLEEN_BED.power);   // (the spleen's vascular bed over a healthy one's: SPLEEN_BED)
     // (The gut's arterioles give up what the larger spleen takes, as far as there is vasodilation to give up: the splanchnic inflow the cohorts fix stays the total.)
     c.gut = Math.min(Math.pow(this.slow.splTone, -SPLEEN_BED.give), 1 / Math.max(0.3, 1 - SPLEEN_TO_GUT * (c.bed - 1)));
     c.renal = renalToneOf(this);   // (the renal arterioles narrowed by the kidney's retaining drive, kidney.js)

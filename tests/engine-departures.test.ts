@@ -88,7 +88,7 @@ test('the Advanced physiology table: a recorded row is a row of the recorded tab
   // At the highest systemic tone, restoring only the prior heartState in 0677f14 reproduced the old app (61.575 bpm, 4.244 mmHg, 1.697 L/min). Check the three
   // readings exactly at the fixture precision; b1ae6dea (the healthy stretch law) moved the rate 0.04 bpm, ee31496 (the spleen's bed, his card 23 Dec 2026) 0.05 bpm and the flow 0.012.
   const highTone = 'systemicTone=2.5';
-  const reflexReadings: Readonly<Record<string, number>> = { hr: 68.23, ra: 4.061, pvFlow: 1.74 };
+  const reflexReadings: Readonly<Record<string, number>> = { hr: 68.222, ra: 4.063, pvFlow: 1.736 };
   assert.ok(rec.cases[highTone], 'the high resistance response must be recorded');
   const small = (a: Record<string, number>, b: Record<string, number>, where: string) => {
     assert.ok(keys.some((k) => a[k] !== b[k]), `${where}: recorded but no reading moved: delete it, the recorded numbers are the truth`);
