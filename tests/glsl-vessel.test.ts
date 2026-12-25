@@ -18,8 +18,8 @@ async function compile(stage: 'vert' | 'frag', source: string, defines: string[]
 }
 
 test('the vessel vertex shader compiles', { skip: !have }, async () => { const r = await compile('vert', VESSEL_VS); assert.ok(r.ok, r.log); });
-test('the vessel fragment shader compiles, as the body and as the veil (VEIL defined)', { skip: !have }, async () => {
-  for (const d of [[], ['VEIL 1']]) { const r = await compile('frag', VESSEL_FS, d); assert.ok(r.ok, `${d.join(',')}: ${r.log}`); }
+test('the vessel fragment shader compiles, as the body and as the crossing shadow', { skip: !have }, async () => {
+  for (const d of [[], ['SHADOW 1']]) { const r = await compile('frag', VESSEL_FS, d); assert.ok(r.ok, `${d.join(',')}: ${r.log}`); }
 });
 test('the crossing shadow program (SHADOW defined) compiles, vertex and fragment', { skip: !have }, async () => {
   const v = await compile('vert', VESSEL_VS, ['SHADOW 1']); assert.ok(v.ok, v.log);

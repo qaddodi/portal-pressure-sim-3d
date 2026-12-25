@@ -7,9 +7,10 @@ import { drawnPrograms, linking, primeFirstUse, primeForCompile, warmPrograms, W
 
 export interface Split { first: Object3D[]; rest: Object3D[] }
 
-/** A start on the plain address (with ?perf or a reload's mark) opens on the resting body; a link to a slide or a tool builds everything first. */
-export function plainStart(search: string): boolean {
-  return [...new URLSearchParams(search).keys()].every((k) => k === 'perf' || k === 'r');
+const LINK_KEYS = new Set(['perf', 'r', 'script', 'slide', 'slideId', 'preset', 'home']);
+/** The plain address and the links a person opens (a talk, a slide, a patient) split the warm-up; a tool's address (a capture, an audit) builds everything first. */
+export function splitStart(search: string): boolean {
+  return [...new URLSearchParams(search).keys()].every((k) => LINK_KEYS.has(k));
 }
 
 /** One object for each material, shown ones first (every parent visible); of the rest, those under `last` (the closer views) come last. */
@@ -62,14 +63,28 @@ export async function warmShown(gl: WarmRenderer, split: Split, scene: Object3D,
   await primeFirstUse(programs, beat);
 }
 
+export interface RestJob extends QuietJob {
+  /** Asks for the shaders of whatever has come into view since the split, all at once, before the frame draws it (the driver then links them side by side). */
+  buildShown(): void;
+}
+const shownNow = (o: Object3D): boolean => { for (let p: Object3D | null = o; p; p = p.parent) if (!p.visible) return false; return true; };
+
 /** After the lift: the rest, a few each quiet slice (`rush` when a dive waits), and `done` once all have linked. */
 export function warmRest(gl: WarmRenderer, split: Split, scene: Object3D, camera: Camera, target: () => unknown,
-  step: () => void, done: () => void): QuietJob {
-  const queue = [...split.rest];
-  return whenQuiet(() => {
+  step: () => void, done: () => void): RestJob {
+  let queue = [...split.rest];
+  const buildShown = (): void => {
+    const now = queue.filter(shownNow);
+    if (!now.length) return;
+    queue = queue.filter((o) => !now.includes(o));
+    for (const o of now) compileInto(gl, o, camera, scene, target());
+    step();
+  };
+  const job = whenQuiet(() => {
     const o = queue.shift();
     if (o) { compileInto(gl, o, camera, scene, target()); step(); return false; }
     void linking(drawnPrograms(gl, scene, true)).then(done);
     return true;
   }, { tag: 'warm-rest', budgetMs: 8, maxWaitMs: 1500 });
+  return Object.assign(job, { buildShown });
 }

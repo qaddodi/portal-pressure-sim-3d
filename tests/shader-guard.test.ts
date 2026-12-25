@@ -12,7 +12,8 @@ const vessel = (defines?: Record<string, unknown>) => new ShaderMaterial({ verte
 const fakeGl = { getShaderInfoLog: (s: unknown) => (s === 'vs' ? 'ERROR: 0:76: \'rk\' : redefinition' : ''), getProgramInfoLog: () => 'link failed' };
 
 function rig() {
-  const solid = vessel(), veil = vessel({ VEIL: 1 }), other = new ShaderMaterial({ vertexShader: 'void main(){}', fragmentShader: 'void main(){}', uniforms: { color: { value: new Color(0.1, 0.1, 0.1) } }, name: 'toon' });
+  const solid = vessel(), veil = vessel(), other = new ShaderMaterial({ vertexShader: 'void main(){}', fragmentShader: 'void main(){}', uniforms: { color: { value: new Color(0.1, 0.1, 0.1) } }, name: 'toon' });
+  veil.userData.veil = true;
   const meshes = [solid, veil, other].map((m) => new Mesh(new BoxGeometry(), m));
   const root = new Group(); root.add(...meshes);
   const programOf = new Map<unknown, unknown>([[solid, BAD], [veil, BAD], [other, GOOD]]);

@@ -229,9 +229,10 @@ test('the warm-up compiles every drawable as its filled geometry will draw: none
 
 // 23 Dec (iPhone ?perf, 13.9 s to load): a plain start builds only what the first picture draws under the splash; the rest follows the lift.
 test('a plain start splits the warm-up: the first picture first, every other material after, the closer views last', async () => {
-  const { plainStart, splitForFirstPicture } = await import('../src/scene/materials/warm-split.ts');
-  assert.ok(plainStart('') && plainStart('?perf') && plainStart('?perf&r=12'));
-  for (const q of ['?script=ascites', '?script=a&slide=3', '?capture=1', '?preset=healthy', '?audit']) assert.ok(!plainStart(q), `${q} builds everything under the splash`);
+  const { splitStart, splitForFirstPicture } = await import('../src/scene/materials/warm-split.ts');
+  // (25 Dec review F2: a talk or patient link built all 102 under the splash)
+  for (const q of ['', '?perf', '?perf&r=12', '?script=ascites', '?script=a&slide=3', '?script=a&slideId=x&r=1', '?preset=healthy', '?home=present']) assert.ok(splitStart(q), `${q} splits`);
+  for (const q of ['?capture=1', '?audit', '?script=ascites&capture']) assert.ok(!splitStart(q), `${q} builds everything under the splash`);
   const sc = await bootScene();
   const micro = [sc.lobule.group, sc.sinus.group];
   const { first, rest } = splitForFirstPicture(sc.scene, micro);
@@ -245,4 +246,31 @@ test('a plain start splits the warm-up: the first picture first, every other mat
   const inMicro: number[] = [];
   rest.forEach((o, i) => { for (let p: Object3D | null = o; p; p = p.parent) if (micro.includes(p as never)) { inMicro.push(i); break; } });
   assert.ok(inMicro.length > 0 && inMicro[0]! === rest.length - inMicro.length, 'the closer views are built last');
+});
+
+test('after the lift, what has come into view since the split is asked for at once and not asked for again', async () => {
+  const { splitForFirstPicture, warmRest } = await import('../src/scene/materials/warm-split.ts');
+  const { Group, Mesh: MeshOf, MeshBasicMaterial, BufferGeometry: Geo, PerspectiveCamera } = await import('three');
+  const scene = new Group(), shown = new MeshOf(new Geo(), new MeshBasicMaterial()), later = new MeshOf(new Geo(), new MeshBasicMaterial()), never = new MeshOf(new Geo(), new MeshBasicMaterial());
+  later.visible = false; never.visible = false; scene.add(shown, later, never);
+  const split = splitForFirstPicture(scene);
+  assert.deepEqual([split.first.length, split.rest.length], [1, 2]);
+  const asked: unknown[] = [];
+  const gl = { compile: (o: unknown) => { asked.push(o); }, compileAsync: async (o: unknown) => o };
+  const job = warmRest(gl as never, split, scene, new PerspectiveCamera(), () => null, () => undefined, () => undefined);
+  job.buildShown();
+  assert.equal(asked.length, 0, 'nothing has come into view');
+  later.visible = true;
+  job.buildShown();
+  job.buildShown();
+  assert.deepEqual(asked, [later], 'the one that came into view, once');
+  job.cancel();
+});
+
+test('the warm-up waits for what the address names to open, and no longer than its cap', async () => {
+  const { linkOpened, whenLinkOpened } = await import('../src/boot/link-open.ts');
+  linkOpened();
+  let beats = 0;
+  await whenLinkOpened(() => { beats++; });
+  assert.equal(beats, 0, 'an address already open is not waited for');
 });

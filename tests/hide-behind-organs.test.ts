@@ -13,7 +13,7 @@ type Veiled = { veil: { mesh: { visible: boolean } } };
 const K = (s: CelScene, id: string) => { const u = s.vesselObject(id)!.toon.uniforms as unknown as { solidK: { value: number }; veilK: { value: number } }; return [u.solidK.value, u.veilK.value] as const; };
 
 test('the shader trades the two copies by solidK and veilK and drops a fully faded one', () => {
-  assert.match(shaderText(VESSEL_FS), /#ifdef VEIL\s+fadeHere \*= veilK;\s+#elif defined\(SHADOW\)\s+fadeHere \*= max\(solidK, veilK\);[^\n]*\s+#else\s+fadeHere \*= solidK;\s+#endif/);   // (the crossing shadow follows whichever copy shows: S3)
+  assert.match(shaderText(VESSEL_FS), /#ifndef SHADOW\s+fadeHere \*= veilCopy > 0\.5 \? veilK : solidK;\s+#else\s+fadeHere \*= max\(solidK, veilK\);[^\n]*\s+#endif/);   // (the crossing shadow follows whichever copy shows: S3)
   // (the glow's mask pass (#ifdef GLOW) returns between the trade and the drop: it paints the faded weight itself, so the drop still follows the trade)
   assert.ok(shaderText(VESSEL_FS).indexOf('fadeHere *= solidK;') < shaderText(VESSEL_FS).indexOf('if (fadeHere < 0.004) discard;'));
 });
