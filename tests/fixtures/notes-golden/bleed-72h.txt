@@ -21,7 +21,7 @@ sheet 2 blank 4.9% fill 1.00
   div.cols y0.0 h222.6 w185.9 "In this chapterThe door1Th"
     div.col y0.0 h221.4 w90.0 "In this chapterThe door1Th"
       nav.rail y5.0 h26.0 w90.0 "In this chapterThe door1Th"
-      section.slide.cont.open y31.0 h127.4 w90.0 "For this reason his tachyc"
+      section.slide.cont.open y31.0 h127.4 w90.0 "For this reason his pulse "
       section.slide.open y158.4 h62.9 w90.0 "Hour 1Treatment in the fir"
     div.col y221.4 h216.3 w90.0 "Table 1 Laboratory results"
       section.slide.cont y0.0 h216.3 w90.0 "Table 1 Laboratory results"
