@@ -11,17 +11,5 @@
     "expect": "talks over their ceiling"
    }
   ]
- },
- "tests/slider-days-engine.test.ts": {
-  "owner": "Thread \"Fix the disease clock's uneven steps\" (found it; it has asked the coordinator who cures it)",
-  "why": "Red on the preview itself since engine pin fe743f54 (24 Dec, engine pull request 138, the slower take-back of ascites he chose on 23 Dec): with the right hepatic vein reopened, the Budd-Chiari 1 slider's 30 days now leave 0.4 L of ascites, not none (60 days leave 0.02 L). No gate ran the file until a later push changed an engine file. The cure moves a number on that slide (30 days to 60, or new words), so it waits for his answer; it is not this push's change (same failure on 35cbd880 with the old pin).",
-  "since": "2026-12-25",
-  "expires": "2027-01-07",
-  "tests": [
-   {
-    "name": "Budd–Chiari 1: the thrombus slider lives days at each value, so the ascites at \"None\" is none and not the 5.0 L of the occluded patient",
-    "expect": "after the days, none"
-   }
-  ]
  }
 }

@@ -35,6 +35,7 @@ test `tests/remote-lecture.test.ts`.
 - **Jump to a slide:** Find lists every slide with the last picture the big screen showed of it, for questions at the end. A slide not yet on screen has only its
   number and title (nothing is drawn ahead or downloaded for it).
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
+- **The words come first** (25 Dec, from his "Fix the small ones"): where the line, the question and the slide's controls do not fit, the picture shrinks, down to two taps' height.
 - **The picture** (23 Dec: "maybe less quality, to make it faster"; he does not read the figure on the phone). The phone draws no figure. While the big screen moves it gets a small
   picture (480 px wide, quality 0.5, at most ten a second, the figure's own labels left out): a copy of the frame the computer has just drawn, so nothing is drawn twice
   (`remote-live.ts`). The next one waits until the phone has shown the last. The sharp picture (1200 px) follows once the screen rests. Neither is sent while a finger points.
@@ -45,8 +46,6 @@ test `tests/remote-lecture.test.ts`.
   From then on it stays there while a talk or a phone is up, also after a reload, so a phone that dropped comes back as before. A try that fails is made again after 3 s,
   then 6, 12 and 15 s.
 - A connection that has not proved it holds the code within 10 s is closed, and at most four are waited on at once (25 Dec).
-- **Changing phones** (25 Dec, so that "reload this page" is true): after a reload the same phone comes back by itself, but the code (button or R) can be shown over it, and a different
-  phone that joins while it is showing takes over. The old one is told another phone is running the talk.
 - WebRTC, straight between the two. The PeerJS project's free service introduces them (the one off-origin address in the page's policy, `scripts/csp.mjs`); the two are
   encrypted end to end. There is no relay (the PeerJS project's relay hosts no longer exist, checked 22 Dec), so on Wi-Fi that keeps devices apart the computer joins the
   iPhone's hotspot. Unreached after 10 s, the phone says so and how. No relay: his pick, 22 Dec (card, "Hotspot only").
@@ -54,5 +53,7 @@ test `tests/remote-lecture.test.ts`.
 - The code's key rides after the `#` of the address, which no server is sent. Each side proves it holds it, over the line, naming the line's own certificate
   (`remote-wire.ts` helloFrom): the service cannot pose as either.
 - The service is needed only to meet. If it drops during a talk the line between the two stays up, and each side goes back to the service quietly (`remote-place.ts`).
-- The first phone in keeps the talk until the computer's page is reloaded, however long it is silent (22 Dec, the same card). Any other phone is told so and stops
-  asking. The same phone comes back by itself. To change phones, reload the page on the computer and show the code again.
+- **Removing a phone** (25 Dec, mock A, `/mnt/project-files/phone-lock-mock-25dec/`): the first phone in keeps the talk, however long it is silent and over a reload of the
+  computer's page, until **Remove phone**. R with a phone in shows "An iPhone is running this talk", the time it joined, Remove phone and Hide. With the phone off the line, R shows the
+  code (that phone can scan it again) with the same Remove phone. Removing gives the code a new key at once; the removed phone says "This phone was removed", also if it slept through it.
+  Any other phone is told to use Remove phone, and stops asking.
