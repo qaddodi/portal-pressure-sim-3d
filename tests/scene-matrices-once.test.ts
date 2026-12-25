@@ -12,6 +12,7 @@ test('a frame of the figure updates the scene\'s matrices once, and neither pass
     const passes: boolean[] = [];
     const gl = {
       autoClear: true, setClearColor: () => {}, clear: () => {}, clearDepth: () => {}, clearStencil: () => {},
+      getContext: () => ({ invalidateFramebuffer: () => {} }),
       render: (sc: Scene) => { if (sc === s.scene) passes.push(sc.matrixWorldAutoUpdate); },   // (the post passes draw quads of their own)
       getDrawingBufferSize: (v: { set(x: number, y: number): void }) => v.set(800, 600), setRenderTarget: () => {}, getRenderTarget: () => null, getClearAlpha: () => 1, getClearColor: (c: unknown) => c,
     } as never;
