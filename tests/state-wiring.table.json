@@ -9,6 +9,10 @@
    "reach": "input",
    "file": "src/state/settings.ts"
   },
+  "textSize": {
+   "reach": "subscribe",
+   "file": "src/main.tsx"
+  },
   "blur": {
    "reach": "subscribe",
    "file": "src/main.tsx"
