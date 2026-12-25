@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import { tables, fill, GROUPS } from '../scripts/debug-doc.mjs';
-import { ruleList } from '../src/ui/debug/core/rules.copied.js';
+import { ruleList } from '../src/ui/debug/core/rules.js';
 
 const doc = readFileSync(new URL('../docs/debug.md', import.meta.url), 'utf8');
 
@@ -28,7 +28,7 @@ test('the doc has its fourteen sections, in order, and the rules that keep the c
 test('every verb the doc lists is one the command has, and every flag in the doc table is one the page reads', async () => {
   const src = readFileSync(new URL('../scripts/debug.mjs', import.meta.url), 'utf8');
   for (const v of ['rules', 'limits', 'flags', 'report', 'packet', 'links', 'test', 'scan', 'doc']) { assert.match(src, new RegExp(`debug -- ${v}`)); assert.match(doc, new RegExp(`\`${v}[ \`\\[]`)); }
-  assert.match(doc, /Copy full report/);
+  assert.match(doc, /Copy feedback report/);
 });
 
 test('every rule names an owner file that exists (the doc tells an agent where to go)', () => {

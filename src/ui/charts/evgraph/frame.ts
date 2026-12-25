@@ -4,10 +4,11 @@
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
-import { fitHeight, paperAsk, type Frame, type RectShape, type Shape, type TextShape } from '../scene.ts';
+import { fitHeight, paperAsk, readable, type Frame, type ReadAt, type RectShape, type Shape, type TextShape } from '../scene.ts';
 import { pushSlab } from '../slab.ts';
+import { clamp } from '../../../shared/num.ts';
 import { LINE, cw as cwReal, lineValue } from '../flowtime/model.ts';
-import { EVENT_S, PRE_S, TICK_S, evCw, evGeo, evHeight, evLabel, evX, evY, eventScales, fmtN, goalSpot, valAt, type EvRun, type EvSpec } from './model.ts';
+import { EVENT_S, PRE_S, TICK_S, evCw, evGeo, evHeight, evLabel, evX, evY, eventScales, fmtN, goalSpot, valAt, type EvRun, type EvScale, type EvSpec } from './model.ts';
 
 const tokOf = (v: string) => v.replace(/^--/, '');
 const fillOf = (l: Look): Rgba | undefined => { const o = l.fillOpacity ?? l.opacity; return l.fill && o !== undefined ? [l.fill[0], l.fill[1], l.fill[2], l.fill[3] * o] : l.fill; };
@@ -28,6 +29,20 @@ export const evBoxHeight = (c: ChartCtx, height?: number): number => Math.round(
 
 /** The graph's box with nothing drawn in it yet (the slide's numbers have not come): the height the drawn graph takes, so a card measured and locked now is the card it will be. */
 export const evPendingFrame = (spec: EvSpec, c: ChartCtx, height?: number): Frame => ({ w: Math.max(160, c.w), h: evBoxHeight(c, height), shapes: [], label: `${spec.lines.length} readings, not in yet` });
+
+interface EvRead {
+  L: number; R: number; T: number; B: number; t: number;
+  lines: { k: string; name: string; unit: string; d: number; color: Rgba; before: number; band: readonly [number, number]; scale: EvScale; run: Pick<EvRun, 'pts' | 'n' | 'on'> | null; j: number }[];
+}
+/** Under the iPhone remote's finger: each line at that second, never past the head, where nothing is drawn yet. */
+function evRead(r: EvRead, x: number): ReadAt {
+  const at = clamp(((x - r.L) / (r.R - r.L)) * (EVENT_S + PRE_S) - PRE_S, -PRE_S, r.t), whole = Math.round(at);
+  const dots = r.lines.map((l) => {
+    const v = valAt(l.run, l.j ? [l.before, l.before] : [l.before], l.j, at);
+    return { y: evY(l.band, l.scale)(v), s: `${l.name} ${lineValue(l.k, v, l.d, l.unit)}`, color: l.color };
+  });
+  return { x: r.L + ((r.R - r.L) * (at + PRE_S)) / (EVENT_S + PRE_S), top: r.T, bottom: r.B, head: `${whole > 0 ? '+' : ''}${whole} s`, dots };
+}
 
 /** The chart at t seconds after the change (t is where the heads stand; before the change, 0). */
 export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
@@ -168,5 +183,10 @@ export function evGraphFrame(inp: EvInput, t: number, c: ChartCtx): Frame {
     const said = lineValue(l.k, v, l.d, l.unit, !!c.paper);
     shapes.push({ k: 'text', x: at.x, y: at.y, s: said, size: vl.size!, weight: vl.weight, color: vl.fill!, anchor: at.anchor, ...(vl.halo ? { halo: vl.halo } : {}) });
   });
-  return { w, h, shapes, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
+  const read = readable(evRead, {
+    L, R, T, B, t: on ? t : 0,
+    lines: lines.map((l) => ({ k: l.k, name: G.keysL[l.j]!.name, unit: l.unit, d: l.d, color: lk('plot.line', {}, l.c).stroke!, before: before[l.j]!, band: bands[l.j]!, scale: scales[l.j]!,
+      run: run && { pts: run.pts, n: run.n, on: run.on }, j: l.j })),
+  });
+  return { w, h, shapes, read, label: evLabel(spec, before, heads.map((q) => q.v), on, t) };
 }

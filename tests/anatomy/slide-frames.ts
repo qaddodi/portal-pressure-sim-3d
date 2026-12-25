@@ -5,8 +5,8 @@ import { namesPlaced } from '../../src/decks/rw/cams.ts';
 import { boxOfNames, subjectOfBox2, VISIBLE_FIGURE_NAMES, HIDDEN_EDGES, REGION_SUBJECTS, type Box3 } from '../../src/scene/anatomy/source.ts';
 import { HP_IDS, loadHpDeck } from '../../src/decks/hp/index.ts';
 import { AG_IDS, loadAgDeck } from '../../src/decks/ag/index.ts';
-import { DECKS } from '../../src/decks/rw/copied/all.ts';
-import { RW_IDS } from '../../src/decks/rw/copied/index.ts';
+import { DECKS } from '../../src/decks/rw/kit/all.ts';
+import { RW_IDS } from '../../src/decks/rw/kit/index.ts';
 import type { Shot } from '../../src/scene/camera/shots.ts';
 
 export interface SlideFrame { cam: string; shot: Pick<Shot, 'yaw' | 'pitch' | 'r' | 'target' | 'half'>; subject: Box3 }

@@ -1,18 +1,19 @@
 // The talk draws what the slide's own fields ask of the figure: the stations its words light (in their colours), the vessels it names (one after another for a glowSeq), the organs it
 // outlines, a spotlight, the cards of its marks, sites, steps and calipers, the Circuit's brackets (`span`), the Circuit's resistors, and the colours of a `since` lens counted from another slide's state. It reads the
-// copied 2D slide (copiedOf), works out its plan (figure-plan.ts) and the scene's calls (figure-calls.ts), and applies them; a slide change starts from nothing, so what the slide before
+// copied slide (copiedOf), works out its plan (figure-plan.ts) and the scene's calls (figure-calls.ts), and applies them; a slide change starts from nothing, so what the slide before
 // lit never stays. The shot, the lens and the catheter are scene-link.ts's; the station names' own placing is the labels'.
 // Nothing here runs per frame: the glow sequence's steps are page-time waits (clock.after).
 import { setSlidePressures, setLiveReads } from '../../scene/lobule/read-model.ts';
-import { sceneApi } from '../../scene/api.ts';
 import { setLayer, clearLayer } from '../../scene/intent.ts';
+import { earlierFp, setEarlierFp } from '../../scene/labels/earlier.ts';
+import { deltaFpAt } from '../cards/counts-from.ts';
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { edgeIndex, liveFp, tenthsKey, engineFrames } from '../../decks/hp/figure-engine.ts';
 import { useSlidePin } from '../tests/slide/pin.ts';
 import { useUi } from '../ui-store.ts';
 import { viewAt } from './presenter-machine.ts';
 import { useFigure } from '../../scene/labels/store.ts';
-import { copiedSlideOf } from '../../scene/labels/deck-link.ts';
+import { copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import { useStates } from '../../decks/hp/calc.ts';
 import { useLapse, startFpOf } from '../../decks/hp/lapse.ts';
 import { useVariant } from '../talk/variant-words.ts';
@@ -53,7 +54,7 @@ export function linkFigure(): () => void {
   // (the glow sequence's steps are page-time waits, not a held clock: between steps nothing moves, so no frame is asked for;
   //  each step's setLayer asks the figure for its own frames, 10 Dec audit 2.2.1)
   let seqTimers: TimerId[] = [];
-  // 2D paints a slide's glows and marks after its move has landed (presenter.js paintOverlays: the camera still, the cards in), and clears the old slide's at the press: what the slide asks waits here
+  // The slide's glows and marks are painted after its move has landed (presenter.js paintOverlays: the camera still, the cards in), and clears the old slide's at the press: what a slide asks waits
   let pending: FigureCalls | null = null, applied = true, lastMarked = '';
   const flush = () => { if (pending && !applied) { applied = true; const c = pending; pending = null; apply(c); } };
 
@@ -82,7 +83,7 @@ export function linkFigure(): () => void {
   const sync = () => {
     const { stops, pos, deck } = useUi.getState();
     lastPlan = null; lastReads = null; lastSlide = ''; lastDeck = ''; lastIndex = -1;
-    let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null, slideLymph: number | null = null;
+    let calls: FigureCalls = EMPTY_CALLS, since: ArrayLike<number> | null = null, next = '', slideP: ArrayLike<number> | null = null, slideLymph: number | null = null, earlier: Fp | null = null;
     const stop = stops[pos.stop];
     if (deck && stop?.kind === 'slide') {
       const v = viewAt(stops, pos);
@@ -98,11 +99,13 @@ export function linkFigure(): () => void {
         slideP = reads.fp?.at?.P ?? null;
         slideLymph = (reads.fp as { hepLymph?: number } | null | undefined)?.hepLymph ?? null;
         since = sinceP(deck.id, index, plan);
+        earlier = deltaFpAt(copiedOf(deck.id)!.slides, useStates.getState().results[deck.id] as Parameters<typeof deltaFpAt>[1], index) as Fp | null;
         // one signature for what the slide asks and the numbers its cards print: a repeat of either changes nothing
         next = `${deck.id}/${copied.id}|${JSON.stringify(calls)}|${since ? since.length : ''}`;
       }
     }
     setSlidePressures(slideP, slideLymph);   // (the lobule's and the sinusoid's names print the slide's own pressures, as its cards do)
+    if (earlierFp() !== earlier) { setEarlierFp(earlier); clock.invalidate('labels-earlier'); }   // (the figure's labels compare with the state the card counts from)
     if (next === key) return;
     const sameSlide = key.split('|')[0] === next.split('|')[0] && !!next;
     key = next;
@@ -165,6 +168,6 @@ export function linkFigure(): () => void {
   const offLanded = onLanded(flush);
   return () => {
     off(); offLive(); offLapse(); setLiveReads(false); offStates(); offVariant(); offLanded(); stopSeq(); pending = null;
-    apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null);
+    apply(EMPTY_CALLS); clearLayer('talk'); setSlidePressures(null); setEarlierFp(null);
   };
 }

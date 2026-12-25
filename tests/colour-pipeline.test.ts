@@ -6,13 +6,13 @@ import { readFileSync } from 'node:fs';
 import { Color, ColorManagement, LinearSRGBColorSpace, ShaderMaterial, SRGBColorSpace, SRGBTransfer } from 'three';
 import { BUILT_IN_TONES, CANVAS_COLOUR, builtInTone, linearTone, mixInLinear, outputSpace } from '../src/scene/materials/cel.ts';
 import { LOOKS } from '../src/looks/looks.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 import { LOBULE_PALETTES } from '../src/scene/lobule/index.ts';
 import { highlightColour } from '../src/scene/palette.ts';
 import { rawColor } from '../src/scene/materials/cel.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { LOOK_IDS, PALETTES } from '../src/scene/palette.ts';
-import { plainFor } from '../src/debug/shader-guard.ts';
+import { plainFor } from '../src/scene/gl/shader-guard.ts';
 
 const PROBES = ['#000000', '#ffffff', '#f1ebe0', '#1a1917', '#d62d2d', '#3a2a33', '#7fb2a0', '#c2185b', '#808080', '#0b1d3a'];
 

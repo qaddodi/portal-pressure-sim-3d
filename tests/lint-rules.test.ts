@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, typeSilencers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits, importCycles } from '../scripts/lint-rules.mjs';
 import { commentRuns, commentExcess, commentJudged } from '../scripts/comment-lines.mjs';
 import { newTestFileProblems } from '../scripts/test-growth.mjs';
 import { TEXT_RATCHETS, countText } from '../scripts/text-ratchets.mjs';
@@ -13,6 +13,7 @@ type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
 
 const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
+  ['unknown-flag', 'src/ui/x.ts', "const a = flagValue('nosuch'); const b = new URLSearchParams(location.search).has('mystery');", "const a = flagValue('perf'); const b = new URLSearchParams(location.search).has('take'); const m = map.get('mystery');"],
   ['unnamed-system', 'src/ui/x.ts', "clock.on('tween', step, 5);", "clock.on('tween', step, 5, { name: 'x' });"],
   ['page-ask-without-dom', 'src/ui/x/Pane.tsx', "clock.hold('scope'); clock.invalidate('scope', { steady: true }); const v = new Ease(0, 'head');",
     "clock.hold('scope', DOM); clock.invalidate('scope', { ...DOM, steady: true }); clock.frameFor('t', 90, DOM); const v = new Ease(0, 'head', undefined, clock, DOM);\n"
@@ -20,10 +21,15 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['lower-first-letter', 'src/ui/x.tsx', 'const a = `Counted: ${t.charAt(0).toLowerCase()}${t.slice(1)}`; const b = t.slice(0, 1).toLowerCase() + t.slice(1);',
     'const a = `Counted: ${lcFirst(t)}`; const b = t.toLowerCase(); const c = t.charAt(1).toLowerCase(); const d = /^[A-Z][a-z]/.test(t) ? t[0].toLowerCase() + t.slice(1) : t;'],
   ['escape-outside-layers', 'src/ui/x/Menu.tsx', "const key = (e) => { if (e.key === 'Escape') close(); }; function f(k) { switch (k) { case 'Escape': return 1; } }", "const off = openLayer({ id: 'menu', close }); const k = e.key === 'Enter'; const s = 'Escape';"],
+  ['cached-import-no-reset', 'src/ui/x.ts', "let l; const f = () => (l ??= import('./a.ts').then((m) => m.a));", "const part = lazyPart(() => import('./a.ts').then((m) => m.a)); let m; const g = () => (m ??= build(1));"],
+  ['minus-after-tofixed', 'src/ui/x.ts', "const t = v.toFixed(1).replace('-', '−');", "const t = fmt(v, 1); const u = s.replace('-', '−'); const w = v.toFixed(1).replace('.', ',');"],
   ['raf-outside-clock', 'src/scene/x.ts', 'requestAnimationFrame(tick);', '// requestAnimationFrame is the clock\'s\nconst s = "requestAnimationFrame"; frameFor("x");'],
   ['chained-step', 'src/scene/x.ts', 'const m = a.moving() || this.stepCava(dt);', 'const m = anyMoving(a.moving(), this.stepCava(dt)); const g = ready && this.update(dt);'],
   ['fixed-stall-cap', 'src/scene/x.ts', 'const dt = Math.min(100, now - this.last); const s = Math.min(0.1, Math.max(0, (nowMs - this.at) / 1000)); let left = Math.min(0.1, Math.max(0, dt));',
     'const dt = Math.min(clock.hitchCap(100), now - this.last); const w = Math.min(120, width - pad); const k = Math.min(f.motionDt, 50);'],
+  ['raw-glide-time', 'src/scene/x.ts', 'const k = Math.min(1, (clock.now() - t0) / GLIDE_MS);', 'const k = Math.min(1, (clock.motionAt() - t0) / GLIDE_MS); const waited = clock.now() - t0;'],
+  ['motion-literal', 'src/ui/x.ts', "const e = 'cubic-bezier(.3, 0, .2, 1)'; const FADE_MS = 300; v.to(1, { ms: 240 }); el.animate(k, { duration: 380 }); fadeRate(180); const c = clock.hitchCap(100);",
+    "const e = EASE_MOVE; const FADE_MS = D_SMALL; v.to(1, { ms: D_SURFACE }); el.animate(k, { duration: CARD_IN_MS }); fadeRate(D_SMALL); const WAIT_MS = 600; const c = clock.hitchCap(MOTION_HITCH_MS);"],
   ['raw-time', 'src/ui/x.ts', 'const t = performance.now(); setTimeout(f, 1);', 'const t = clock.now(); // performance.now()\nconst o = { setTimeout: 1 };'],
   ['layout-read', 'src/ui/x.ts', 'const r = el.getBoundingClientRect(); const w = el.offsetWidth; const c = el.clientHeight; const t = list.scrollTop;',
     'const r = readBox(el); const w = readMetric(el, "offsetWidth");'],
@@ -43,8 +49,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
     "export function Chart({ print }: P) { const a = useRef(0); const rows = useMemo(() => [a], [a]); if (print) { return <svg />; } return <div>{rows}</div>; } function plain(x: number) { if (x) return 1; return useless(x); } const Row = () => { const r = useRef(1); return <i>{r}</i>; };"],
   ['discarded-unsubscribe', 'src/ui/x.ts', "function mount() { useThing.subscribe(run); }", "function mount() { const off = useThing.subscribe(run); return off; } function page() { useThing.subscribe(run); // (lives for the page)\n }"],
   ['canvas-own-loop', 'src/ui/x.tsx', 'export const A = () => <Canvas camera={c}><Scene /></Canvas>;', 'export const A = () => <Canvas frameloop="never"><Scene /></Canvas>;'],
-  ['anatomy-through-source', 'src/scene/x.ts', "import { EDGE_PATH_2D } from './vessels/paths.copied.ts'; import { REGIONS } from '../decks/hp/regions.copied.ts';", "import { EDGE_PATH_2D } from './anatomy/source.ts'; // paths.copied.ts is the source's\nconst s = 'paths.copied.ts';"],
-  ['plate-map-literal', 'src/scene/x.ts', 'const y = 556 - u * 300; const g = `vec2(${a}, 556.0 - p.y)`;', 'const y = y2d(u); const g = `vec2(${a}, ${ORIGIN_2D.y.toFixed(1)})`; const t = 5560;'],
+  ['anatomy-through-source', 'src/scene/x.ts', "import { EDGE_PATH_PLANE } from './vessels/paths.ts'; import { REGIONS } from '../decks/hp/regions.ts';", "import { EDGE_PATH_PLANE } from './anatomy/source.ts'; // paths.ts is the source's\nconst s = 'paths.ts';"],
+  ['plate-map-literal', 'src/scene/x.ts', 'const y = 556 - u * 300; const g = `vec2(${a}, 556.0 - p.y)`;', 'const y = yPlane(u); const g = `vec2(${a}, ${ORIGIN_PLANE.y.toFixed(1)})`; const t = 5560;'],
   ['swallowed-engine-send', 'src/decks/x.ts', "try { engine().send({ type: 'morph', snap, ms }); } catch { /* not up */ }", "sendEngine({ type: 'morph', snap, ms }); try { await engine().request(m); } catch { return; } engine().send(m);"],
   ['raw-gap', 'src/ui/x.ts', 'const ppg = pv.y.map((v, i) => v - (valueAt(ivc, i) ?? 0)); const h = m.whvp - m.fhvp;', 'const ppg = tenthGap(pv, ivc); const d = day - start; const w = ivcW - 2; const fell = now.fhvp - was.fhvp;'],
   ['hv-blocked-direct', 'src/ui/x.ts', "import { hvBlocked, NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js';", "import { NOT_MEASURABLE } from '../engine/hales/portal/pressure-cuts.js'; import { hvpgNotMeasurable } from '../engine/hv-flag.ts';"],
@@ -71,8 +77,14 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
     'const A = () => <button onClick={leave}><Icon n="close" />Leave</button>; const B = () => <span className="x" onClick={shut}>×</span>; const C = () => <i>{"✕"}</i>;',
     'const A = () => <CloseX onClose={close} />; const B = () => <span>2 × 3</span>;'],
   ['raw-button', 'src/ui/x/Card.tsx',
-    'const A = () => <button type="button" className="go">Go</button>;',
-    'const A = () => <Button kind="primary" onClick={go}>Go</Button>;'],
+    'const A = () => <button type="button" className="go">Go</button>; const b = document.createElement("button");',
+    'const A = () => <><Button kind="primary" onClick={go}>Go</Button><Control className="ib" onClick={go} /></>; const b = document.createElement("div");'],
+  ['live-surface', 'src/ui/tests/kidney/KidneyPane.tsx',
+    'const v = JSON.parse(useEngine((s) => { void s.frames; return JSON.stringify(view(s)); }));',
+    "const v = useLiveSel(kidneyShape, shallow); const o = { stringify: 1 }; const s = String(v); const e = useEngine((s) => s.status);"],
+  ['live-surface', 'src/ui/case/CaseBar.tsx',
+    'const s = useCase(); const c = useCompare();',
+    'const at = useCase((s) => s.at); const k = useTick(); const o = { parse: 1 };'],
   ['old-button-class', 'src/ui/x/Pane.tsx',
     'const A = () => <><button type="button" className="btn primary" /><div className={`pressure-switch ${c}`}><button className={on ? "ps-btn on" : "ps-btn"} /></div></>;',
     'const A = () => <><Button kind="primary" className="go" /><Seg className="inst-seg" label="x" value={v} options={o} onChange={f} /><div className="btn-row" /></>;'],
@@ -94,6 +106,15 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['scene-imports-ui', 'src/scene/labels/x.ts',
     "import { reduced } from '../../ui/a11y/motion.ts'; export { y } from '../../ui/y.ts'; const m = import('../../ui/z.ts'); import type { T } from '../../ui';",
     "import { reduced } from '../../shared/a11y/motion.ts'; import { u } from '../ui-like/x.ts'; const k = import('./ui/x.ts'); import { create } from 'zustand'; export { q } from './store.ts';"],
+  ['debug-import', 'src/ui/shell/x.ts',
+    "import { cleanExtras } from '../debug/packet/apply.ts'; export { a } from '../../debug/gl-check.tsx'; import { b, type C } from '../debug/audit/judge.ts';",
+    "import type { A } from '../debug/audit/judge.ts'; import { type B } from '../../debug/snapshot/types.ts'; const m = import('../debug/mount.ts'); import { f } from '../../shared/debug/flags.ts'; export type { D } from '../debug/x.ts';"],
+  ['layer-order', 'src/decks/x.ts',
+    "import { useUi } from '../ui/ui-store.ts'; export { s } from '../scene/api.ts'; import { b } from '../boot/spans.ts';",
+    "import type { U } from '../ui/ui-store.ts'; const m = import('../scene/api.ts'); import { c } from '../clock/frame.ts'; import { f } from '../clinical/facts.ts'; import { e } from '../engine/index.ts';"],
+  ['engine-through-facade', 'src/ui/x.ts',
+    "import { PRESETS } from '../engine/hales/portal/scenario.js'; export * from '../engine/hales/core/gap.js'; const m = import('../engine/hales/portal/yours.js');",
+    "import type { Metrics } from '../engine/hales/host/protocol.d.ts'; import { PRESETS } from '../engine/model/scenario.ts'; import { a } from './a.ts';"],
   ['shared-imports-up', 'src/shared/x.ts',
     "import { useShell } from '../ui/shell/store.ts'; import { cel } from '../scene/api.ts';",
     "import { clock } from '../clock/frame.ts'; import { a } from './a11y/motion.ts'; import { create } from 'zustand';"],
@@ -121,6 +142,9 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['reduced-motion-skip', 'src/scene/lobule/X.ts',
     "class V { reduce = false; step(dt: number) { const k = this.reduce ? 1 : dt / 300; return k; } }",
     "class V { step(dt: number) { const k = dt / motionFor('fade', 300).ms; const on = reduced() ? 'calm' : 'live'; return [k, on]; } }"],
+  ['scene-reads-held-metrics', 'src/scene/x.ts', 'const d = f.metrics?.varix?.d; const { metrics } = f; const g = f[\'metrics\'];',
+    "const d = figureMetricsOf(f)?.varix?.d; const t = { metrics: 1 }; // lint-ok scene-reads-held-metrics: a number a person reads\nconst k = f.metrics?.lsm;"],
+  ['readable-reads-figure-metrics', 'src/ui/x.ts', 'const m = f.figureMetrics; const n = figureMetricsOf(f);', 'const m = f.metrics; const n = tenthOf(m.hvpg);'],
 ];
 
 for (const [rule, path, bad, good] of CASES) {
@@ -130,14 +154,22 @@ for (const [rule, path, bad, good] of CASES) {
   });
 }
 
+test('@ts-ignore and @ts-nocheck are refused as directives; @ts-expect-error and a mention in a string are not', () => {
+  assert.deepEqual(typeSilencers('// @ts-ignore why\nimport x from "y";\n  /* @ts-nocheck */\nfoo(); // @ts-ignore'), [1, 3, 4]);
+  assert.deepEqual(typeSilencers('// @ts-expect-error why\nconst s = "// @ts-ignore";'), []);
+});
+
 test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual([...new Set(CASES.map((c) => c[0]))].sort(), Object.keys(RULES).sort());
   assert.deepEqual(lint('src/clock/frame.ts', 'requestAnimationFrame(f)'), [], 'the clock owns the animation frame');
+  assert.deepEqual(lint('src/scene/procedures/kit/proc-anim.js', 'const m = f?.metrics;'), [], 'a catheter monitor prints the settled readings');
+  assert.deepEqual(lint('src/ui/tests/x.ts', 'const m = f.metrics;'), [], 'a card reads the held metrics: that is the rule');
+  assert.ok(lint('src/scene/labels/x.ts', 'const m = latest.frame.metrics;').includes('scene-reads-held-metrics'), 'a label layer is the scene too');
   assert.ok(lint('src/scene/x.ts', 'let left = Math.min(0.1, Math.max(0, dt)); const d = Math.min(0.1, dtMs / 1000);').filter((r) => r === 'fixed-stall-cap').length >= 1, 'a frame delta capped by a number of its own');
   assert.deepEqual(lint('src/clock/frame.ts', 'performance.now()'), [], 'the clock owns time');
   assert.deepEqual(lint('src/clock/idle.ts', 'requestIdleCallback(f)'), [], 'the slot owns idle time');
   assert.deepEqual(lint('src/ui/layout-snap.ts', 'el.getBoundingClientRect()'), [], 'the layout service reads layout');
-  assert.deepEqual(lint('src/scene/anatomy/source.ts', "export { EDGE_PATH_2D } from '../vessels/paths.copied.ts';"), [], 'the anatomy source owns the copied courses');
+  assert.deepEqual(lint('src/scene/anatomy/source.ts', "export { EDGE_PATH_PLANE } from '../vessels/paths.ts';"), [], 'the anatomy source owns the copied courses');
   assert.deepEqual(lint('src/ui/other.ts', 'clock.after(f, 1); clock.now()'), [], 'the card rule is for the card layer only');
   assert.deepEqual(lint('src/engine/host/worker.ts', 'setTimeout(f, 1); requestAnimationFrame(f)'), [], 'the copied engine is not this app');
   // the shells own the surfaces' roles, the one mode rule and the motion tokens; the TIPS views menu is an inline menu; a file that renders no surface may read the bars' layout
@@ -151,8 +183,8 @@ test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual(lint('src/ui/surface/mode.ts', "import { THUMB_MQ } from '../shell/thumb.ts';"), [], 'the one rule may name what it replaced');
   assert.deepEqual(lint('src/ui/x/Card.tsx', "import { usePanelShell } from '../surface/wire.ts';\nimport { isThumb } from '../shell/thumb.ts';"), ['one-sheet-rule'], 'usePanelShell renders a panel');
   assert.deepEqual(lint('src/ui/surface/motion.ts', 'export const PREVIEW_HIDE_MS = 220;'), [], 'the surfaces\' named times live in surface/motion.ts');
-  // (review 3 Dec, CH-01: the 2D copies are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
-  assert.deepEqual(lint('src/ui/treat/card-glide.copied.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the 2D copies are linted too');
+  // (review 3 Dec, CH-01: the copied files are linted like any file; what they had on 3 Dec is held per file in scripts/lint-js-baseline.json, tests/lint-js-baseline.test.ts)
+  assert.deepEqual(lint('src/ui/treat/card-glide.ts', 'el.animate(f, 240);'), ['surface-motion-tokens'], 'the copied files are linted too');
   assert.deepEqual(lint('src/ui/cards/Other.tsx', 'clock.after(f, 1400);'), [], 'the motion rule is for the surfaces');
 });
 
@@ -183,6 +215,14 @@ test('touched rules: an old hit stands, a hit on a line the branch adds or chang
   assert.deepEqual(touchedHits(hits, null, textOf, isTouched), [], 'when the touched lines are not known the caller reports that, nothing is guessed here');
 });
 
+test('import cycles: a loop of value imports is found, a type import or a dynamic import closes none, and src has none (docs/layers.md)', () => {
+  const f = (path: string, text: string) => ({ path, text });
+  assert.deepEqual(importCycles([f('src/a/x.ts', "import { y } from './y.ts';"), f('src/a/y.ts', "export { x } from './x.ts';"), f('src/a/z.ts', "import { x } from './x.ts';")]), [['src/a/x.ts', 'src/a/y.ts']]);
+  assert.deepEqual(importCycles([f('src/a/x.ts', "import { y } from './y.ts';"), f('src/a/y.ts', "import type { X } from './x.ts'; const m = import('./x.ts');")]), []);
+  const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(`${dir}/${e.name}`) : /\.(tsx?|m?js)$/.test(e.name) && !e.name.endsWith('.d.ts') ? [`${dir}/${e.name}`] : []);
+  assert.deepEqual(importCycles(walk('src').map((p) => f(p, readFileSync(p, 'utf8')))), []);
+});
+
 test('unresolved merge conflict markers are found, ordinary lines and rulers are not', () => {
   const marks = ['<'.repeat(7) + ' HEAD', '='.repeat(7), '>'.repeat(7) + ' abc123'];
   assert.deepEqual(conflictMarkers(`a\n${marks.join('\n')}\nb`), [2, 3, 4]);
@@ -196,11 +236,11 @@ test('long-line: a new line over the limit is caught, existing ones are tolerate
     { path: 'src/scene/a.ts', text: `ok\n${long}\n${exactly}\n${long}` },
     { path: 'src/scene/b.ts', text: 'short\n// a comment on its own line' },
     { path: 'src/engine/hales/core/c.ts', text: long },
-    { path: 'src/decks/hp/data/d.copied.ts', text: long },
+    { path: 'src/decks/hp/data/hvpg.ts', text: long },
     { path: 'src/ui/strings.generated.ts', text: long },
   ]) as Record<string, number>;
-  // (review 3 Dec, CH-01: 2D copies and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
-  assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/d.copied.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
+  // (review 3 Dec, CH-01: the copied files and generated data are counted; scripts/lint-js-baseline.json holds their 3 Dec counts)
+  assert.deepEqual(counts, { 'src/scene/a.ts': 2, 'src/decks/hp/data/hvpg.ts': 1, 'src/ui/strings.generated.ts': 1 }, 'a line of exactly the limit passes; the copied engine is not counted');
   const touched = new Map<string, Set<number> | null>([['src/scene/a.ts', new Set([2])]]);
   const isTouched = (t: Map<string, Set<number> | null>, p: string, n: number) => { const s = t.get(p); return s === null ? true : !!s?.has(n); };
   const files = [{ path: 'src/scene/a.ts', text: `ok\n${long}\n${exactly}\n${long}\n// lint-ok long-line: a URL\n${long}` }];
@@ -223,9 +263,9 @@ test('raw-radius and raw-shadow: a px corner and a typed shadow are caught, toke
   assert.deepEqual(cssShapeOf(ok), {}, 'tokens, none, a percentage, zero and a calc on a token are all fine');
   assert.deepEqual(cssShapeOf('.a { border-radius: 7px; } .b { border-top-left-radius: 3px; border-radius: 0 0 6px 6px; } .c { transition: box-shadow .2s; }'), { 'border-radius': 3 }, 'any corner in px; a transition on box-shadow is not a shadow');
   assert.deepEqual(cssShapeOf('.a { box-shadow: 0 1px 2px rgb(var(--night-rgb) / .12), 0 0 0 .5px var(--hairline); } .b { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); } /* box-shadow: 0 0 4px red; */'), { 'box-shadow': 2 }, 'a ring or a drop typed out, alone or beside a token; a comment is not counted');
-  const files = [{ path: 'src/ui/a.css', text: '.a { border-radius: 7px; box-shadow: 0 1px 2px red; }' }, { path: 'src/ui/styles/tokens.css', text: ':root { --x: 1; } .t { border-radius: 9px; }' }, { path: 'src/ui/b.copied.css', text: '.b { border-radius: 9px; }' }, { path: 'src/ui/c.css', text: ok }];
+  const files = [{ path: 'src/ui/a.css', text: '.a { border-radius: 7px; box-shadow: 0 1px 2px red; }' }, { path: 'src/ui/styles/tokens.css', text: ':root { --x: 1; } .t { border-radius: 9px; }' }, { path: 'src/ui/tests/kit/cv.css', text: '.b { border-radius: 9px; }' }, { path: 'src/ui/c.css', text: ok }];
   const counts = cssShape(files);
-  assert.deepEqual(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }, 'the token sheet, the 2D copies and clean sheets are not counted');
+  assert.deepEqual(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }, 'the token sheet, the held files and clean sheets are not counted');
   assert.deepEqual(judgeCssShape(counts, { 'src/ui/a.css': { 'border-radius': 1, 'box-shadow': 1 } }).over, [], 'the sheet as it stands is inside its fork-point count');
   assert.deepEqual(judgeCssShape({ 'src/ui/a.css': { 'border-radius': 2 } }, { 'src/ui/a.css': { 'border-radius': 1 } }).over.map((o: { kind: string }) => o.kind), ['border-radius'], 'a second px corner fails');
   assert.equal(judgeCssShape({ 'src/ui/new.css': { 'box-shadow': 1 } }, {}).over.length, 1, 'a sheet that is not listed has an allowance of 0');
@@ -385,6 +425,25 @@ test('root-has: no stylesheet in src asks the page\'s root a :has() question (st
   for (const f of walk('src')) assert.deepEqual(rootHasHits(readFileSync(f, 'utf8')), [], f);
 });
 
+test('wide-has: a :has() on a whole layer (#app/.app, .sh-root, .deck-ui) fails; a mark on it, or the question asked of a small part, passes (19 Dec 2026)', () => {
+  const bad = ['.app.thumb:has(#treatCard:not([hidden])) .vdock { opacity: 0; }', ':root .app.thumb:has(.x) .y { top: 0; }', '.sh-root:has(.cs-own[data-open="true"]) .zoom-pill { top: 0; }',
+    '.deck-ui:has(.pz-cred) ~ .sh-root .c { top: 0; }', '#app:not(.thumb):has(.x) { top: 0; }', '.nb-stain:has(> #stainSeg[data-fade="off"]) { top: 0; }', '.t:has(.w:not([hidden])) .d { top: 0; }'];
+  for (const css of bad) assert.equal(wideHasHits(css).length, 1, css);
+  const good = ['.app.thumb.treat-up .vdock { opacity: 0; }', '.app .topbar:has(#viewSeg > .x) .y { top: 0; }', '.app-bar:has(.x) { top: 0; }', '.nb-views:has(> #stainSeg) { top: 0; }', '.nb-stain[data-off] { top: 0; }'];
+  for (const css of good) assert.deepEqual(wideHasHits(css), [], css);
+  // (every question the sheets asked at the 19 Dec sweep: a fade in the :has(), or a layer asked through a :not() or a list)
+  for (const css of ['.app.dock-open:has(#dock.side) .vdock { right: 0; }', '.app.dock-open.tests-grad:not(:has(#dock[data-state="peek"])) .vdock { display: none; }',
+    '.deck-ui:is([data-layout="phone"]):has(.pz-cred) ~ .sh-root .stage-credit { opacity: 0; }', '.umenu:has(.um-empty[data-fade="off"]) .um-cols { flex: 1 1 auto; }',
+    '.pz-tile:has(.pzb-was:not([hidden])) .pzt-d { visibility: hidden; }', '#app:not(.thumb) .topbar:has(#viewSeg > [data-view="sinusoid"]:not([hidden])) .lg-scale { width: 64px; }']) assert.equal(wideHasHits(css).length, 1, css);
+  for (const css of ['.sh-root.sh-root[data-case-own] .zoom-pill { translate: 0 0; }', '.dock-body:has(.swipe-peer) .dock-pane.active { animation: none; }', '.pz .pz-data.has-tool > .pz-dh:has(> .pz-hr:not([data-n="0"])) { top: 0; }',
+    '.vdock:has(.readouts.all) { top: 0; }', '.card-head.tabbed[data-tabs="head"] > .card-title { display: none; }']) assert.deepEqual(wideHasHits(css), [], css);
+});
+
+test('wide-has: no stylesheet in src asks a layer or a fade a :has() question (strict, every line)', () => {
+  const walk = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : e.name.endsWith('.css') ? [`${d}/${e.name}`] : []));
+  for (const f of walk('src')) assert.deepEqual(wideHasHits(readFileSync(f, 'utf8')).map((h) => `${f}:${h.line}`), [], f);
+});
+
 test('text-cloud: a text-shadow on the teaching card\'s words fails; elsewhere, or none, passes (owner ruling Q13, 3 Dec)', () => {
   assert.equal(textCloud('.pz-text, .pz-data { text-shadow: 0 0 10px red; }').length, 1);
   assert.equal(textCloud('.a {}\n.pz-data { color: red; text-shadow: 0 0 4px red }').length, 1);
@@ -420,8 +479,20 @@ test('comment-lines: judged against the file at the fork point: shorter or the s
   assert.equal(judgeRatchet({ 'src/ui/a.ts': same }, old).over.length, 0);
   assert.equal(judgeRatchet({ 'src/ui/a.ts': grown }, old).over.length, 1);
   assert.equal(judgeRatchet({ 'src/ui/new.ts': excess('src/ui/new.ts', '// 1\n// 2\n// 3\n') }, {}).over.length, 1);   // a new file starts clean
-  for (const p of ['src/engine/hales/x.ts', 'src/ui/x.copied.ts', 'src/ui/x.generated.ts', 'src/ui/x.d.ts', 'docs/x.ts', 'tests/fixtures/x.json']) assert.equal(commentJudged(p), false, p);
+  for (const p of ['src/engine/hales/x.ts', 'src/ui/action/shunt-rules.ts', 'src/ui/x.generated.ts', 'src/ui/x.d.ts', 'docs/x.ts', 'tests/fixtures/x.json']) assert.equal(commentJudged(p), false, p);
   for (const p of ['src/ui/x.ts', 'src/ui/x.css', 'tests/x.test.ts', 'scripts/x.mjs']) assert.equal(commentJudged(p), true, p);
+});
+
+test('file-lines: a file over 800 lines may not grow and a new one may not start over; generated, copied, engine and type stubs are not judged', () => {
+  const rule = TEXT_RATCHETS.find((r) => r.id === 'file-lines')!;
+  const lines = (n: number) => 'x();\n'.repeat(n);
+  const at = (path: string, n: number) => (countText(rule, [{ path, text: lines(n) }]) as Record<string, number>)[path] ?? 0;
+  assert.equal(at('src/ui/a.ts', 800), 0);
+  assert.equal(at('src/ui/a.ts', 850), 50);
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': at('src/ui/a.ts', 850) }, { 'src/ui/a.ts': 50 }).over.length, 0);
+  assert.equal(judgeRatchet({ 'src/ui/a.ts': at('src/ui/a.ts', 851) }, { 'src/ui/a.ts': 50 }).over.length, 1);
+  assert.equal(judgeRatchet({ 'src/ui/new.ts': at('src/ui/new.ts', 801) }, {}).over.length, 1);
+  for (const p of ['src/engine/hales/x.ts', 'src/ui/x.generated.ts', 'src/ui/x.copied.js', 'src/ui/x.d.ts', 'tests/x.test.ts']) assert.equal(at(p, 2000), 0, p);
 });
 
 test('new-test-file: a new tests/**/*.test.ts must name its feature with a path that exists; old files and other new files are not judged', () => {

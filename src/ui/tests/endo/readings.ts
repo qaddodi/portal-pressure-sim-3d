@@ -1,14 +1,15 @@
-// What the Endoscopy readings print for a frame, and a slide's options for the scope (2D instruments.js createEndoscopy update() and configure()). Pure: the pane renders it and the test reads it.
-import { fmt } from '../copied/num.copied.js';
-import { airRatio } from '../copied/endo-size.copied.js';
-import { endoscopyLabel } from '../copied/instrument-aria.copied.js';
-import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
-import { metricsOf } from '../frame.ts';
+// What the Endoscopy readings print for a frame, and a slide's options for the scope (instruments.js createEndoscopy update() and configure()). Pure: the pane renders it and the test reads it.
+import { fmt } from '../kit/num.js';
+import { airRatio } from '../kit/endo-size.js';
+import { endoscopyLabel } from '../kit/instrument-aria.js';
+import { ENDO_WORDS as W } from '../kit/endo-words.js';
+import { scopeExam } from './exam.ts';
+import type { VarixPin } from '../slide/pin.ts';
 import { bandsPlaced } from '../../action/bands-on.ts';
 
 type Any = any;
 
-/** A slide's options for the scope (2D configure): the air's pressure in the lumen (mmHg; the varix is drawn and measured as seen at that pressure, the grade, the pressure inside it and the model are not touched),
+/** A slide's options for the scope (configure): the air's pressure in the lumen (mmHg; the varix is drawn and measured at that pressure; the grade, inner pressure and model are untouched),
  *  red (true or false: the red wale marks shown or hidden whatever the wall stress; absent: the model's rule) and readings (three more rows: the pressure in the varix, in the lumen and across the wall). */
 export interface EndoOpt { air: number; red: boolean | null; readings: boolean }
 export const scopeOptions = (t?: Record<string, unknown> | null): EndoOpt => ({
@@ -25,20 +26,25 @@ export function cornerWords(rd: { present: boolean; grade: string; redOn: boolea
 }
 
 /** What the readings print for a frame (one place: the pane renders it and the test reads it). */
-export function readingsOf(f: Any, opt: EndoOpt = NO_OPT, pin: { d: number; ptm: number } | null = null) {
-  const m = metricsOf(f), vx = m?.varix;
-  if (!vx) return null;
-  const nb = bandsPlaced(f.bands), present = !!vx.present;
-  const grade: string = vx.grade.label;
-  const rest = pin && Number.isFinite(pin.d) ? pin.d : vx.d;   // (a slide's own number when it has one: the size the tiles and the words show)
-  const diam = `${fmt(rest * (airRatio(vx.air, opt.air) as number), 1)} mm`;
-  const red = !present ? W.red.none : (opt.red ?? vx.redWale) ? `${W.red.word}${W.red.more}` : W.red.none;
-  const inV = (pin && Number.isFinite(pin.ptm) ? pin.ptm : vx.ptm) as number;
-  return {
-    present, grade, sev: grade === 'Small' ? 'caution' : grade === 'None' ? 'ok' : 'danger', diam, wall: `${fmt(vx.w, 1)} mm`, red, redOn: red !== W.red.none, bands: nb,
-    // the three pressures of a lesson slide: the varix's, the lumen's (the air's) and the difference across its wall
-    pressures: [fmt(inV, 1), fmt(opt.air, 1), fmt(inV - opt.air, 1)].map((x) => `${x} mmHg`),
-    label: endoscopyLabel({ present, grade, diam, red: red !== W.red.none, bands: nb }) as string,
-  };
+export function readingsOf(f: Any, opt: EndoOpt = NO_OPT, pin: VarixPin | null = null) {
+  return examReadings(scopeExam(f, pin), opt, pin);
 }
 
+export function examReadings(exam: ReturnType<typeof scopeExam>, opt: EndoOpt, pin: VarixPin | null) {
+  const vx = exam?.varix;
+  if (!vx && !pin) return null;
+  const nb = bandsPlaced(exam?.bands), present = !!vx?.present;
+  const grade = vx?.grade.label ?? '—';
+  const rest = pin?.d ?? vx?.d;
+  const diam = rest == null ? '—' : `${fmt(rest * (airRatio(vx?.air, opt.air) as number), 1)} mm`;
+  const red = !vx ? '—' : !present ? W.red.none : (opt.red ?? vx.redWale) ? `${W.red.word}${W.red.more}` : W.red.none;
+  const redOn = !!vx && red !== W.red.none;
+  const inV = pin && Number.isFinite(pin.ptm) ? pin.ptm : vx?.ptm;
+  const pressure = (v?: number) => Number.isFinite(v) ? `${fmt(v, 1)} mmHg` : '—';
+  const label = vx ? endoscopyLabel({ present, grade: grade === 'None' && present ? 'banded' : grade, diam, red: redOn, bands: nb }) : W.viewAria;
+  return {
+    present, grade, sev: grade === 'Small' ? 'caution' : grade === 'None' || !vx ? 'ok' : 'danger', diam,
+    wall: vx ? `${fmt(vx.w, 1)} mm` : '—', red, redOn, bands: nb, label,
+    pressures: [pressure(inV), pressure(opt.air), pressure(inV == null ? undefined : inV - opt.air)],
+  };
+}

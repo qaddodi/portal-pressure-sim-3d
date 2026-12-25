@@ -1,11 +1,11 @@
-// B13c: the R-to-W decks are the 2D app's decks, whole. Words are copied by script, so these tests only have to show that the copy is complete and in the 2D order.
+// B13c: the R-to-W decks are the decks, whole. Words are copied by script, so these tests only have to show that the copy is complete and in the order.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { RW_IDS, DECKS } from './decks-rw-helpers.ts';
 import { OWN_3D_SLIDES } from './own-slides.ts';
-import { RETIRED_TALKS, goneFrom2D } from './retired-2d.ts';
+import { RETIRED_TALKS, goneEarlier } from './retired-talks.ts';
 
 test('the fifteen decks of R to W, split by deck id with A to G and H to P', () => {
   assert.equal(RW_IDS.length, 15);

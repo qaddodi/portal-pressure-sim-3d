@@ -1,18 +1,17 @@
 // THE ROUTES ON THE PLACED ANATOMY (anatomy integration, docs/approved/anatomy-placement.md). A catheter's route is laid IN 3D on the vessels' drawn centrelines
-// (vessels/centreline.ts centrelineOf: the course and radius each tube is built from, whatever placement the network holds), never on the 2D courses with tier depths: the same specs as route.ts (the 2D
-// app's legs, names, stops and shares), the same builder, on a geometry whose points are [figure x, figure y, depth in figure units]. The route's `raw3` is the vessels' own centreline at every sample
+// (vessels/centreline.ts centrelineOf: the course and radius each tube is built from, whatever placement it holds), never on courses with tier depths: the same specs as route.ts (its
+// legs, names, stops and shares), the same builder, on a geometry whose points are [figure x, figure y, depth in figure units]. The route's `raw3` is the vessels' own centreline at every sample
 // (route3d.ts lays the device on it and rounds the corners inside the lumen), `pts` its projection on the figure, `cum` its length in 3D, so every reader of a route keeps working.
 // The HVPG wedges in the MAIN right hepatic vein, not its branch (Mohammad 24 Nov, replacing question 4): the tip goes out along the vein's trunk and stops short of its fork (WEDGE_ALONG).
 import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
 import { NETWORK, NETWORK_BY_ID } from '../vessels/network.ts';
 import { PLACED_BRANCHES } from '../anatomy/placed-network.ts';
 import { firstPieceOf } from '../anatomy/whole-pieces.ts';
-import { centrelineOf } from '../vessels/centreline.ts';
 import { REST, coursesOf } from '../vessels/shape.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
-import { UNITS_PER_SCENE as U, x2d, x3, y2d, y3 } from '../frame2d.ts';
-import { legSubs, pieceAt, procSpecs } from './copied/proc-routes.js';
-import { expandPieces } from './copied/part-names.js';
+import { UNITS_PER_SCENE as U, xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
+import { legSubs, pieceAt, procSpecs } from './kit/proc-routes.js';
+import { expandPieces } from './kit/part-names.js';
 import type { Route, RoutePart, P2 } from './route.ts';
 import { clamp } from '../../shared/num.ts';
 
@@ -36,7 +35,7 @@ function sampled(id: string): P3[] | null {
     const d = (L * i) / (n - 1);
     while (j < c.length - 1 && cum[j]! < d) j++;
     const u = cum[j]! > cum[j - 1]! ? clamp((d - cum[j - 1]!) / (cum[j]! - cum[j - 1]!), 0, 1) : 0, a = c[j - 1]!, b = c[j]!;
-    out.push([x2d(lerp(a[0], b[0], u)), y2d(lerp(a[1], b[1], u)), lerp(a[2], b[2], u) * U]);
+    out.push([xPlane(lerp(a[0], b[0], u)), yPlane(lerp(a[1], b[1], u)), lerp(a[2], b[2], u) * U]);
   }
   return out;
 }
@@ -159,8 +158,8 @@ function dipsPlaced(g: Geo3, rad: (id: string) => number): Spec {
 
 /** The nearest any point of `pts` comes to `q`. */
 const nearest = (pts: readonly P3[], q: readonly number[]): number => pts.reduce((m, x) => Math.min(m, dist(x, q)), Infinity);
-/** The BRTO of the spontaneous splenorenal shunt (C6) on the placed anatomy. The 2D spec (proc-routes.js brtoC6) goes out along the whole left renal vein to the kidney and back along the renal venules
- *  (V_KID_L) to C6's mouth, because in the 2D figure C6 joins the renal vein beyond the gastrorenal shunt's mouth. The approved placement brings C6 down medial to and in front of the kidney into the
+/** The BRTO of the spontaneous splenorenal shunt (C6) on the placed anatomy. The spec (proc-routes.js brtoC6) goes out along the whole left renal vein to the kidney and back along the renal venules
+ *  (V_KID_L) to C6's mouth, because in the figure C6 joins the renal vein beyond the gastrorenal shunt's mouth. The approved placement brings C6 down medial to and in front of the kidney into the
  *  renal vein (round 14), so its mouth lies on the renal vein's piece at the cava (LRV_IVC): run as written, the catheter went out past that mouth to the kidney and came straight back (a turn of pi).
  *  Placed, the catheter goes up the cava and out along the renal vein only as far as C6's mouth, wherever the placement puts it (on LRV_IVC, or beyond it on V_KID_L), then up the shunt. */
 /** How many lumen radii before the renal vein's mouth the BRTO route starts to turn into it (and as far into it it ends the turn). */
@@ -186,10 +185,10 @@ function brtoC6Placed(g: Geo3, radOf: (id: string) => number): Spec {
   };
 }
 
-/** How far up the gastrorenal shunt the BRTO's tip and balloon stand (share of the shunt's length): near the renal end, as the 2D app has it (0.2), but short of where the splenic vein crosses in front of the shunt (the tip is 2.4 radii clear of its
+/** How far up the gastrorenal shunt the BRTO tip and balloon stand (of its length): near the renal end (0.2), short of where the splenic vein crosses the shunt (the tip is 2.4 radii clear of its
  *  outline at 0.2, 0.7 at 0.24, so the sclerosant's column, which runs on from the tip, goes under it a hair beyond: Mohammad, 25 Nov, "hidden behind the splenic vein, we can't see the tip while it's injecting"); 0.13 is 5 radii clear. */
 export const BRTO_TIP_AT = 0.13;
-/** The BRTO of the gastrorenal shunt (C5) on the placed anatomy: the 2D spec, carried on from the shunt's end into the fundal varices that it drains (C2, against its flow, as the sclerosant goes: "Sclerosant is injected retrograde through the
+/** The BRTO of the gastrorenal shunt (C5) on the placed anatomy: carried on from the shunt's end into the fundal varices it drains (C2: "Sclerosant is injected retrograde through the
  *  shunt into the fundal varices"). The column then fills the drawn varices, not just the shunt, and the injection's frame (focus) is the shunt and the varices, not the whole way up from the cava. */
 function brtoPlaced(base: Spec): Spec {
   return {

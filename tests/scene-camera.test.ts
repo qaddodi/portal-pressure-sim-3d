@@ -220,7 +220,7 @@ test('the scene draws only the background until the camera is placed, then the f
   const { CelScene } = await import('../src/scene/scene.ts');
   const s = new CelScene();
   const calls: string[] = [];
-  const gl = { autoClear: true, setClearColor: () => {}, render: () => { calls.push('render'); }, clear: () => { calls.push('clear'); }, clearDepth: () => { calls.push('depth'); }, clearStencil: () => {}, getDrawingBufferSize: (v: { set(x: number, y: number): void }) => v.set(800, 600), setRenderTarget: (t: unknown) => { calls.push(t ? 'into texture' : 'to canvas'); }, getRenderTarget: () => null, getClearAlpha: () => 1, getClearColor: (c: unknown) => c } as never;
+  const gl = { autoClear: true, setClearColor: () => {}, render: () => { calls.push('render'); }, clear: () => { calls.push('clear'); }, clearDepth: () => { calls.push('depth'); }, getContext: () => ({ invalidateFramebuffer: () => {} }), clearStencil: () => {}, getDrawingBufferSize: (v: { set(x: number, y: number): void }) => v.set(800, 600), setRenderTarget: (t: unknown) => { calls.push(t ? 'into texture' : 'to canvas'); }, getRenderTarget: () => null, getClearAlpha: () => 1, getClearColor: (c: unknown) => c } as never;
   s.resize(800, 600);
   s.render(gl);
   s.goTo('play', { x: 300, y: 80, w: 480, h: 420 }, 0);
@@ -229,12 +229,12 @@ test('the scene draws only the background until the camera is placed, then the f
   assert.deepEqual(calls, ['clear', 'into texture', 'render', 'to canvas', 'into texture', 'render', 'depth', 'render', 'to canvas', 'render'], 'at the whole-figure framing the organ veil first draws its half-size map (organ-veil/), back to the canvas; then into the texture: the organs, the depth cleared, the vessels over them; then the canvas takes the filtered picture');
 });
 
-test('every shot looks at the 2D figure\'s own places (frame2d.ts), not at the old plate\'s', async () => {
-  const { x3, y3 } = await import('../src/scene/frame2d.ts');
+test('every shot looks at the figure\'s own places (figure-frame.ts), not at the plate\'s', async () => {
+  const { x3, y3 } = await import('../src/scene/figure-frame.ts');
   const { SHOTS: S } = await import('../src/scene/camera/shots.ts');
   const inFigure = (t: readonly number[]) => t[0]! >= x3(0) && t[0]! <= x3(1400) && t[1]! >= y3(1000) && t[1]! <= y3(-100);
   for (const [name, s] of Object.entries(S)) assert.ok(inFigure(s.target), `${name} target ${s.target}`);
-  // the hepatic-vein shots are centred on the right hepatic vein's own place (2D x 500 to 620, y 206 to 246), on the viewer's left of the trunk
+  // the hepatic-vein shots are centred on the right hepatic vein's own place (x 500 to 620, y 206 to 246), on the viewer's left of the trunk
   for (const n of ['free', 'wedge', 'hvpg'] as const) {
     assert.ok(S[n].target[0] < x3(620) && S[n].target[0] > x3(440), n);
     assert.ok(Math.abs(S[n].target[1] - y3(240)) < 0.4, n);
@@ -307,7 +307,7 @@ test('a move is smooth: the camera never reverses on its way, and a move retarge
 });
 
 import { LongPath, shotsOverlap } from '../src/scene/camera/arc.ts';
-test('2D\'s long-move path: overlapping framings glide plainly; far apart ones pull back (never past the fit) and land exactly; reachMs is 2D\'s camMs', () => {
+test('the long-move path: overlapping framings glide plainly; far apart ones pull back (never past the fit) and land exactly; reachMs is camMs', () => {
   const room = { x: 0, y: 0, w: 800, h: 600 };
   const near = { ...SHOTS.wedge, target: [...SHOTS.wedge.target] as [number, number, number] }, far = { ...SHOTS.route };
   const a = { ...SHOTS.hvpg, target: [0, 0, 0] as [number, number, number], half: [0.3, 0.25] as [number, number] }, b = { ...a, target: [3, -2, 0] as [number, number, number] };
@@ -350,6 +350,8 @@ test('a camera that is re-aimed every 700 ms (the way in following a catheter ti
   const shots = ['route', 'free', 'wedge', 'pick', 'play'] as const;
   rig.goTo(shots[0], room, 0, 900);
   // (the speed is the eye's, what is drawn: the shot's extents miss the zoom of a shot fitted by its height (the whole figure, 25 Nov), whose distance grows while its half[0] does not)
+  // (the first frame places the camera: read before it, `E` was where an unplaced camera stands, the first "speed" was that jump of 16 units, and no retarget ever counted as under way)
+  rig.update(0);
   let i = 0, E = rig.camera.position.clone(); const sp: number[] = [], retarget: number[] = [];
   for (let t = 16; t <= 3000; t += 16) {
     if (t % 700 < 16 && i < shots.length - 1) { i++; rig.goTo(shots[i]!, room, t, 900); retarget.push(sp.length); }
@@ -358,11 +360,13 @@ test('a camera that is re-aimed every 700 ms (the way in following a catheter ti
   }
   // (a retarget in a glide's last stretch, where it is all but landed, may start the next one slower: only one under way is judged)
   const top = Math.max(...sp);
+  let underWay = 0;
   for (const r of retarget) {
     const before = sp[r - 1]!, after = sp[r]!;
     assert.ok(after > 0, 'the retarget frame moves');
-    if (before > 0.25 * top) assert.ok(after > before * 0.4, `speed carried across the retarget (${before.toFixed(4)} -> ${after.toFixed(4)})`);
+    if (before > 0.25 * top) { underWay++; assert.ok(after > before * 0.4, `speed carried across the retarget (${before.toFixed(4)} -> ${after.toFixed(4)})`); }
   }
+  assert.ok(underWay >= 2, `a retarget landed while the camera was under way (${underWay} of ${retarget.length})`);
 });
 
 test('follow: the aim eases after a moving point as one smooth glide (no steps, no restart), and a new shot ends it', () => {

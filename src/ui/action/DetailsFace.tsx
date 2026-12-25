@@ -1,10 +1,10 @@
-// The card's Details face (2D: the inspector's selection panel, opened by tapping the card's name): the same structure as 2D builds it. The kicker and name with Back, the
+// The card's Details face (the inspector's selection panel, opened by tapping the card's name). The kicker and name with Back, the
 // direction word, the readings in a grid, Doppler here and Why this value?, the vessel's own line, About; a compartment lists the vessels that meet there. Readings are
 // worked out from the newest frame by details.ts and the face re-renders only when a printed word changes.
 import { setDopplerProbe } from '../tests/doppler/probe-state.ts';
 import { useEffect, useState } from 'react';
 import { Icon } from '../shell/icons.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import { useEngine } from '../../engine/store.ts';
 import { useParamsTick } from './params.ts';
 import { useLens } from '../../scene/lenses/store.ts';
@@ -29,7 +29,7 @@ function useReads(d: Details): { texts: string[]; dir: readonly [string, string]
   return r;
 }
 
-/** What a structure's Details face is made of, for a selection (null where 2D's card has no Details). */
+/** What a structure's Details face is made of, for a selection (null where the card has no Details). */
 export function DetailsFace({ sel, onBack }: { sel: Sel; onBack(): void }) {
   const d = detailsFor(sel);
   if (!d) return null;
@@ -50,14 +50,16 @@ function Panel({ d, onBack }: { d: Details; onBack(): void }) {
         {d.stats.map((s, i) => <div key={s.k} className={`ac-stat${s.wide ? ' wide' : ''}`}><span className="k">{s.k}</span><span className="v">{texts[i]}</span></div>)}
       </div>
       <div className="ac-as">
-        {d.probe && <button type="button" className="ac-btn" onClick={() => { setDopplerProbe(d.probe!); appAct.feature('doppler', 'Doppler'); }}><Icon n="doppler" className="ac-ic" /><span className="ac-bl">{WORDS.doppler}</span></button>}
-        {d.why && <button type="button" className="ac-btn" onClick={() => void openWhy(d.why!)}><Icon n="bulb" className="ac-ic" /><span className="ac-bl">{WORDS.why}</span></button>}
+        {d.probe && <Control className="ac-btn" onClick={() => { setDopplerProbe(d.probe!); appAct.feature('doppler', 'Doppler'); }}>
+          <Icon n="doppler" className="ac-ic" /><span className="ac-bl">{WORDS.doppler}</span></Control>}
+        {d.why && <Control className="ac-btn" onClick={() => void openWhy(d.why!)}><Icon n="bulb" className="ac-ic" /><span className="ac-bl">{WORDS.why}</span></Control>}
       </div>
       {d.note && <p className="ac-dnote">{d.note}</p>}
       {d.about && <section className="ac-dabout"><h3>{d.about.title}</h3><p>{d.about.text}</p></section>}
       {d.connections && (
         <section className="ac-dabout"><h3>{WORDS.connections}</h3>
-          <div className="ac-as">{d.connections.map((c) => <button key={c.id} type="button" className="ac-btn" onClick={() => selectStructure({ type: 'edge', id: c.id })}><span className="ac-bl">{c.label}</span></button>)}</div>
+          <div className="ac-as">{d.connections.map((c) => <Control key={c.id} className="ac-btn" onClick={() => selectStructure({ type: 'edge', id: c.id })}>
+            <span className="ac-bl">{c.label}</span></Control>)}</div>
         </section>
       )}
       </div>

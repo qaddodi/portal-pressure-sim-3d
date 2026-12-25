@@ -66,7 +66,7 @@ test('the right-click Figure row says what Show holds on this screen', () => {
 test('Show carries no section header, and ends with a row that goes to Settings (labels, flow arrows)', () => {
   const menu = read('src/ui/shell/ShowMenu.tsx');
   assert.ok(!/title = lobule/.test(menu) && !/On the figure/.test(menu), 'no "On the figure" or "On the lobule" header over a one-group menu');
-  assert.match(menu, /onClick=\{\(\) => useShell\.getState\(\)\.open\('settings'\)\}/);
+  assert.match(menu, /onClick=\{\(\) => openSettingsAt\('figure'\)\}/, 'on the tab that holds them');
   assert.deepEqual(UI.menus.showMore.map((r) => r.label), ['Labels and flow arrows']);
   assert.ok(!UI.topbar.find((b) => b.id === 'btnBlood')!.title!.includes('what the figure draws'), 'the tooltip does not claim the labels and arrows');
 });

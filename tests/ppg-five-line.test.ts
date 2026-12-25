@@ -10,8 +10,8 @@ import { join } from 'node:path';
 import { PPG_CUTS, HVPG_CUTS, PPG_WORDS, ppgSev } from '../src/engine/hales/portal/pressure-cuts.js';
 import { cutsOf, yCutsOf } from '../src/ui/charts/curve/curve-pure.generated.js';
 import { PLANES, zoneOf } from '../src/ui/charts/plane/layout.generated.js';
-import { CUT } from '../src/ui/deck/from2d/table-marks.js';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
+import { CUT } from '../src/ui/deck/kit/table-marks.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
 import { INSTRUMENT_CARDS } from '../src/decks/overlay/instruments.ts';
 
 type Any = any;
@@ -33,10 +33,15 @@ test('Circuit 2 and every PPG curve draw the dashed line at 5, not 6', () => {
   assert.equal(ohm.kind, 'curve');
   const lines = yCutsOf(ohm, 'ppg').map((c: Any) => c.v);
   assert.ok(lines.includes(5) && !lines.includes(6), `Circuit 2's lines: ${lines}`);
+  // (every curve that draws the PPG, by the cut-offs it really draws: no card lists its own `cuts` as numbers today, so judging only those lists judged none)
+  let drawn = 0;
   for (const [id, t] of Object.entries(INSTRUMENT_CARDS) as [string, Any][]) {
-    if (t.kind !== 'curve' || !Array.isArray(t.cuts)) continue;
-    assert.ok(!(t.lines ?? ['ppg']).includes('ppg') || !t.cuts.includes(6), `${id} asks for a PPG line at 6`);
+    if (t.kind !== 'curve' || !(t.lines ?? ['ppg']).includes('ppg')) continue;
+    const at = yCutsOf(t, 'ppg').map((c: Any) => c.v);
+    assert.ok(!at.includes(6), `${id} draws a PPG line at 6: ${at}`);
+    drawn++;
   }
+  assert.ok(drawn >= 1, 'a curve card draws the PPG');
 });
 
 test('the tile, the plane and the table read the same 5', () => {

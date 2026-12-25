@@ -1,6 +1,6 @@
 // Phase 1 of the anatomy integration (plan approved by Mohammad, 24 Nov 2026): every reader of the anatomy goes through src/scene/anatomy/source.ts, and what each reader gets is frozen here.
 // The approved placement (the only one since the cut-over, 25 Nov): nothing may move without this file being written again in the same push (`ANATOMY_DUMP_WRITE=1 node --test tests/anatomy-source.test.ts`)
-// and the push report listing what moved. (Before the cut-over this froze the 2D figure's placement, last at f17b151a.)
+// and the push report listing what moved. (Before the cut-over this froze the figure's placement, last at f17b151a.)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';

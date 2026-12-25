@@ -1,11 +1,11 @@
-// Copied from the 2D app's src/ui/tool-course.js (smoothPath) at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck
+// @ts-check
+
 /** A smooth path through points [x, y] (x rising): a cubic through each that never overshoots its neighbours (Fritsch–Carlson, so a flat
  *  stretch stays flat and a fall to zero does not dip under it). With join the path goes on from where one stands (L, not M). */
-export function smoothPath(pts, join = false) {
-  const n = pts.length, r = (v) => +v.toFixed(1);
+export function smoothPath(/** @type {readonly (readonly [number, number])[]} */ pts, join = false) {
+  const n = pts.length, r = (/** @type {number} */ v) => +v.toFixed(1);
   if (n < 2) return n ? `${join ? 'L' : 'M'}${r(pts[0][0])} ${r(pts[0][1])}` : '';
-  const dx = [], m = [];
+  const dx = /** @type {number[]} */ ([]), m = /** @type {number[]} */ ([]);
   for (let i = 0; i < n - 1; i++) { dx[i] = pts[i + 1][0] - pts[i][0]; m[i] = dx[i] ? (pts[i + 1][1] - pts[i][1]) / dx[i] : 0; }
   const s = [m[0]];
   for (let i = 1; i < n - 1; i++) s[i] = m[i - 1] * m[i] <= 0 ? 0 : (m[i - 1] + m[i]) / 2;

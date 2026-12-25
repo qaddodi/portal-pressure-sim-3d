@@ -3,6 +3,7 @@
 // rest (the labels' own STAY and ease; none jumps). The probe itself never moves for them (devices/probes/doppler-probe.ts picks its place once). Boxes are grown outward to an 8 px grid, so the view's gentle
 // drift (the tilt) does not change them every frame and ask the solver again. Pure data and arithmetic: node judges it.
 import type { Box } from './geometry.ts';
+import { boxStore } from './claim-store.ts';
 
 /** The grid the claimed boxes snap outward to, px. */
 export const CLAIM_GRID = 8;
@@ -11,22 +12,21 @@ export const CLAIM_CAP = 12;
 /** How far a box may wander (px) and still be the same box, widened rather than replaced. */
 export const CLAIM_STAY = 16;
 
-let boxes: readonly Box[] = [];
-const key = (b: readonly Box[]): string => b.map((x) => `${x.x0},${x.y0},${x.x1},${x.y1}`).join(';');
+const store = boxStore();
 
 export const probeClaims = {
   /** The boxes the settled probe stands in now (empty while it is not placed or is leaving). */
-  get boxes(): readonly Box[] { return boxes; },
+  get boxes(): readonly Box[] { return store.now; },
   /** Written each frame by the probe layer; a place that has not moved past the grid changes nothing. */
   set(next: readonly Box[]): void {
-    if (key(next) === key(boxes)) return;
+    const boxes = store.now;
     // (a box of the same probe that has only wandered a little keeps the room it had and widens to take in the new: the view's drift asks the solver a couple of times, not at every grid line it crosses;
     //  a box that has moved on, or a different count of them, is taken as it is)
     const near = next.length === boxes.length && next.every((n, i) => { const o = boxes[i]!; return Math.abs(n.x0 - o.x0) <= CLAIM_STAY && Math.abs(n.y0 - o.y0) <= CLAIM_STAY && Math.abs(n.x1 - o.x1) <= CLAIM_STAY && Math.abs(n.y1 - o.y1) <= CLAIM_STAY; });
     const out = near ? next.map((n, i) => { const o = boxes[i]!; return { x0: Math.min(n.x0, o.x0), y0: Math.min(n.y0, o.y0), x1: Math.max(n.x1, o.x1), y1: Math.max(n.y1, o.y1) }; }) : next.map((b) => ({ ...b }));
-    if (near && key(out) === key(boxes)) return;
-    boxes = out;
+    store.put(out);
   },
+  subscribe: store.subscribe,
 };
 
 /** The most boxes a long tube (the scope's shaft) may claim: a box every STRIDE_PX of its length, so the whole of it is held, not the first stretch. */

@@ -7,13 +7,15 @@
 //   RA IVCS RHV CONF SIN_R VAR AO SV SMV  node pressures (mmHg)
 import { onFrame, engine, holdTraces } from '../../engine/index.ts';
 import type { EngineFrame } from '../../engine/index.ts';
-import { createBeatClock } from './copied/ekg.copied.js';
+import { createBeatClock } from './kit/ekg.js';
 import { bandsPlaced } from '../action/bands-on.ts';
-import { createFreewheel } from './copied/freewheel.copied.js';
-import { recordDay, calmedDays } from '../../engine/hales/portal/trail-calm.js';
+import { createFreewheel } from './kit/freewheel.js';
+import { recordDay } from '../../engine/model/trail-calm.ts';
 import { treatmentKey } from '../../engine/hales/portal/change-events.js';
 import { TRACES, LAG_S } from '../charts/trace-shared.ts';
 import { dayExtras } from '../bigtime/day-keys.ts';
+import { eusNotMeasurable, hvpgNotMeasurable, validityReading } from '../../engine/hv-flag.ts';
+import { calmedReadings } from '../bigtime/record.ts';
 import { chartRecord } from '../record/record.ts';
 import { CHANNELS as REC_CHANNELS, RAW_KEEP_S } from '../record/record.ts';
 
@@ -23,17 +25,19 @@ export const CHANNELS = REC_CHANNELS;
 export type Channel = (typeof CHANNELS)[number];
 /** seconds of model time kept (the two-minute range plus slack) */
 export const KEEP_S = RAW_KEEP_S;
-/** a first sample this far ahead of the last kept one is a clock that was set, not the next frame (2D JUMP_S) */
+/** a first sample this far ahead of the last kept one is a clock that was set, not the next frame */
 export const JUMP_S = 0.5;
 /** the stay moment (stay days) that ends disease day `day`, for an entry History goes back to that has none of its own: the whole day is the past (half a second short of the next) */
 export const keepOfDay = (day: number): number => ((day + 1) * 86400 - 0.5) / 86400;
-/** the width of a minutes-range bin, seconds (2D BIN) */
+/** The samples as the stay record keeps them: a moment whose HVPG cannot be measured is a gap in the hepatic lines (the traces' own samples are whole). */
+const forStay = (s: Packed, metrics: object | undefined): Packed => (hvpgNotMeasurable(metrics) ? { ...s, hvpg: [], whvp: [], RHV: [] } : s);
+/** the width of a minutes-range bin, seconds */
 export const BIN_S = 0.25;
 
 type Packed = Record<string, ArrayLike<number>>;
-/** the columns the trace lines and the HVPG lane read (2D KEYS): what the freewheel replays */
+/** the columns the trace lines and the HVPG lane read: what the freewheel replays */
 export const KEYS = [...TRACES.map((t) => t.id), 'hvpg'] as const;
-/** a time-lapse's newest sample's seconds the trace runs behind the model (2D LAG_S, charts/trace-shared.ts): the freewheel lays samples this far ahead of its head */
+/** a time-lapse's newest sample's seconds the trace runs behind the model (LAG_S, charts/trace-shared.ts): the freewheel lays samples this far ahead of its head */
 const FW_LAG_S = 0.12;
 /** the frames' own fields the feed reads (the engine's frame, loosely: the params and the bands change the Days chart's steps) */
 export type FeedFrame = Pick<EngineFrame, 'jump'> & {
@@ -67,13 +71,13 @@ export class SampleFeed {
   bin: Record<Channel, { lo: number[]; hi: number[]; mean: number[]; sum: number[]; n: number[] }> = Object.fromEntries(CHANNELS.map((k) => [k, { lo: [], hi: [], mean: [], sum: [], n: [] }])) as never;
   /** when the cardiac phase wrapped: each wrap starts a beat on the EKG strip */
   readonly beat = createBeatClock();
-  /** the freewheel (2D freewheel.js): while the model's own clock stands still under a running page it lays the last beat over the time that passes */
+  /** the freewheel: while the model's own clock stands still under a running page it lays the last beat over the time that passes */
   readonly wheel = createFreewheel(KEYS);
   /** [the head as last drawn, the wall time it was drawn at]: the freewheel goes on from it */
   readonly head = new Float64Array(2);
   /** the model's time plus `off` is the trace's (the model's clock was set while the trace went on: a state restored, a time-lapse ended) */
   off = 0;
-  /** the Days chart's points, one a day (2D days), and what changed them */
+  /** the Days chart's points, one a day, and what changed them */
   days: DayPoint[] = [];
   /** the days after the moment History went back to: still the patient's course (Redo comes back to them), until the patient moves on from that moment or something new is done there */
   future: DayPoint[] = [];
@@ -164,7 +168,7 @@ export class SampleFeed {
   }
 
   /** Take in one frame: its samples into the record and its day into the Days list. A new patient (a jump) starts the record again; a clock that was set under
-   *  a trace that went on (a state restored, a time-lapse ended, the freewheel's sweep) moves the trace's time on to start where it left off (2D ingest). */
+   *  a trace that went on (a state restored, a time-lapse ended, the freewheel's sweep) moves the trace's time on to start where it left off. */
   adopt(f: FeedFrame, nowMs = clock.now()) {
     const s = f.samples;
     this.lastF = f;
@@ -210,7 +214,7 @@ export class SampleFeed {
     if (this.wants.size) this.guard();
     // (the stay record takes every frame, in stay time: its own bedside visits, tiers and slow measures; the day's extras are made once and shared with the Days list)
     const ex = f.clock && f.day != null && f.metrics ? dayExtras(f) : null;
-    chartRecord.adopt(f, s, ex);
+    chartRecord.adopt(f, s && forStay(s, f.metrics), ex);
     if (ex) this.noteDay(f, ex);
   }
 
@@ -298,7 +302,7 @@ export class SampleFeed {
   /** The samples the freewheel laid over a wait (they follow the record's newest; the live ones that come next land it). */
   layWheel(smp: Packed) { this.push(smp, 0); }
 
-  /** Today's readings into the Days list (2D ingest): a treatment or a procedure is a step, so the list cuts its trend there. */
+  /** Today's readings into the Days list: a treatment or a procedure is a step, so the list cuts its trend there. */
   private noteDay(f: FeedFrame, extras: Record<string, number>) {
     const m = f.metrics as Record<string, number>;
     if (f.params) { const k = treatmentKey(f.params); if (k !== this.treatKey) { this.stepNext = this.stepNext || this.treatKey != null; this.treatKey = k; } }
@@ -308,6 +312,8 @@ export class SampleFeed {
     const v: Record<string, number> = { hvpg: m.hvpg! };
     for (const t of TRACES) if (t.day) v[t.id] = m[t.day]!;
     Object.assign(v, extras);   // (the timeline chart's own lanes: ascites, the shunt, the cardiac output, the varix: bigtime/day-keys.ts)
+    v.eusValid = eusNotMeasurable(f.metrics) ? 0 : 1;   // (a day without an EUS-PPG says why: the engine's verdict, audit H3)
+    Object.assign(v, validityReading(f.metrics));   // (and whether the HVPG could be measured: calmedReadings leaves a gap where it could not)
     // (Playing the case: the days run along the course kept as the future, so they are its own points, laid in as the model reaches them, never a second copy that ends the course.)
     if (this.replaying) { this.replayTo(f.day!); chartRecord.consumeFuture(f.day!); this.stepNext = false; return; }
     // (The patient moved past the moment History went back to, or the clock went back: the course after it is not this patient's any more.)
@@ -334,13 +340,13 @@ export class SampleFeed {
   keepDaysTo(day: number, at?: number) { this.keepTo = day; this.keepAt = at ?? null; }
   /** Something new was done at the moment History went back to (timeline.ts truncateFuture): the days after it go, as the entries after it do. */
   dropFuture() { this.futureAt = null; chartRecord.dropFuture(); if (this.future.length) { this.future = []; this.daysVer++; } }
-  /** The Days list's trace, calmed (2D calmOf): made once for each change of the days, never for a frame that drew the same ones. */
+  /** The Days list's trace, calmed: made once for each change of the days, never for a frame that drew the same ones. */
   calmOf(key: string): { x: number[]; mid: number[] } | null {
     const c = this.calmKept.get(key);
     if (c && c.ver === this.daysVer) return c;
     const d = this.days;
     if (!d.length || !(key in d[d.length - 1]!.v)) { this.calmKept.delete(key); return null; }
-    const e = { ...(calmedDays(d, key) as { x: number[]; mid: number[] }), ver: this.daysVer };
+    const e = { ...calmedReadings(d, key), ver: this.daysVer };
     this.calmKept.set(key, e);
     return e;
   }
@@ -401,7 +407,7 @@ export class SampleFeed {
       for (const k of CHANNELS) this.ch[k] = chs[k].concat(this.ch[k].slice(from));
       this.offAll = true; this.setAt = 0;
       this.rebin();
-      chartRecord.prepend(s);
+      chartRecord.prepend(forStay(s, this.lastF?.metrics));
       this.beat.reset(); for (let i = 0; i < this.t.length; i++) this.beat.push(this.t[i]!, this.ch.ph[i]!);
       this.version++;
       return true;

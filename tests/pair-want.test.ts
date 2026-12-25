@@ -1,13 +1,14 @@
-// Plan 43 Part A: a pair is judged by what its instrument WANTS, so the title steps before a chart is squeezed (2D's order). Node only.
+// Plan 43 Part A: a pair is judged by what its instrument WANTS, so the title steps before a chart is squeezed. Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout } from '../src/ui/layout/plan.ts';
 import { pzhOf } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
 import { layoutHeight, layoutCeiling, fitToRoom, heldToRoom } from '../src/ui/charts/profile/model.ts';
 import { chartH } from '../src/ui/layout/card-size.ts';
 import { heldPx } from '../src/ui/cards/card-want.ts';
+import { judge, shownAt, UNSIZED } from '../src/ui/cards/sizing.ts';
 
 const S = [
   { n: 'iPad side', w: 1180, h: 820, safe: { top: 24, bottom: 20, left: 0, right: 0 } },
@@ -72,7 +73,7 @@ test('fitToRoom: held down to the room (never under 11 em), grown up to the ceil
   assert.equal(fitToRoom(own, 60, f, ceil), 11 * f);
   assert.equal(fitToRoom(own, 226, f, ceil), own, 'a room that only just holds it');
   assert.equal(fitToRoom(own, 280, f, ceil), 278, 'room to spare: it takes the room less 2 px');
-  assert.equal(fitToRoom(own, 900, f, ceil), ceil, 'never past 2D\'s own ceiling');
+  assert.equal(fitToRoom(own, 900, f, ceil), ceil, 'never past its own ceiling');
   assert.equal(fitToRoom(own, 900, f), own, 'no ceiling (a phone on its side, a stacked card): unchanged');
   for (let room = 0; room <= 600; room += 7) {
     const h = fitToRoom(own, room, f, ceil)!;
@@ -98,6 +99,10 @@ test('the wiring: the chart frames carry a want, the painter writes it, the card
   assert.match(rd('src/ui/cards/CardFrame.tsx'), /onHeight\(entry\.key, Math\.round\(rect\.w\), h, h \+ heldBy\(el\)/);
   const cl = rd('src/ui/cards/CardLayer.tsx');
   assert.match(cl, /want: hit\(dataKey\)\?\.want/);
-  assert.match(cl, /plan\.overflow\.length > 0 \|\| plan\.short/, 'the pair is over when its instrument was squeezed');
+  const both = { h: 100, open: 0, sig: 's', f: true }, show = { cap: 1, page: 0, live: false, late: false, ladOn: true, keeps: false, alone: false } as const;
+  const asks = (short: boolean) => judge(UNSIZED, shownAt(UNSIZED, show), {
+    ...show, sig: 's', words: both, data: both, wordsId: 'teach', dataId: 'ladder', visual: undefined, plan: { overflow: [], short, maxH: { words: 300, data: 300 } },
+  }).growing;
+  assert.deepEqual([asks(true), asks(false)], ['ladder', ''], 'the pair is over when its instrument was squeezed');
   assert.match(rd('src/ui/layout/plan.ts'), /short = !!data && \(data\.want \?\? 0\) > maxH\.data \+ 0\.5/);
 });

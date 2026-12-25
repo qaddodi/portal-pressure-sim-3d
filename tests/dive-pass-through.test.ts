@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 import { passedThrough, type DiveView } from '../src/scene/camera/dive.ts';
 import { diveBlur, DOF_DIVE_PEAK, DOF_PASS_PEAK } from '../src/scene/post-dof.ts';
 import { DIVE_IN, DIVE_OUT } from '../src/scene/parts/shared.ts';
-import type { Vector3 } from 'three';
+import { fly, type Frame } from './helpers/dive-fly.ts';
 import { FOCUS_PEAK } from '../src/scene/micro3d/sinusoid3d.ts';
 
 const VIEWS: DiveView[] = ['body', 'circuit', 'lobule', 'sinusoid'];
@@ -32,44 +32,6 @@ test('held, the blur stays at its peak from where the body is gone all the way i
   assert.ok(Math.abs(diveBlur(rest, rest, gone, DIVE_OUT, 0.5) - (DOF_DIVE_PEAK + 0.5 * (DOF_PASS_PEAK - DOF_DIVE_PEAK)) / 2) < 1e-12, 'a hold easing in or out is a blend, never a step');
   assert.ok(DOF_PASS_PEAK > DOF_DIVE_PEAK * 1.5, 'over a lobule only passed through the blur is clearly stronger than the landing dive\'s (Mohammad, 27 Nov)');
 });
-
-type Scene = {
-  resize(w: number, h: number): void; setView(v: string, now: number): void; goTo(shot: unknown, room: unknown, now: number, ms?: number): void; update(now: number): boolean;
-  buildMicroIdle: (u?: boolean) => void; microStep(): boolean; diveReady: { step(now: number): void }; passHold: { step(now: number): void; value: number };
-  focusNow(): { band: number; whole: number }; micro: { sinus: { focusOpen: number } }; dive: { visible: boolean }; lobule: { field: { softNow: number } };
-  rig: { camera: { position: Vector3 } }; livePoint: Vector3; lobuleRest(): number;
-};
-interface Frame { k: number; open: number; lobule: boolean; soft: number; d: number; hold: number }
-const FRAME = 1000 / 60;
-/** What the frame blurs over the whole screen: the band draws the stronger of the two at its uniform level (render.ts), and the uniform pass the dive's own blur when the band is off. */
-const read = (s: Scene): Frame => {
-  const f = s.focusNow();
-  return { k: f.band > 0 ? Math.max(f.band, f.whole) : f.whole, open: f.band > 0 ? s.micro.sinus.focusOpen : 0, lobule: s.dive.visible, soft: s.lobule.field.softNow, hold: s.passHold.value,
-    d: s.rig.camera.position.distanceTo(s.livePoint) };
-};
-
-async function fly(size: [number, number], moves: [string, number, number?][]): Promise<{ s: Scene; runs: Frame[][] }> {
-  const { CelScene } = await import('../src/scene/scene.ts');
-  const { clock } = await import('../src/clock/frame.ts');
-  const { lobuleShot, sinusoidShot } = await import('../src/scene/lobule/shots.ts');
-  const { shortSide } = await import('../src/scene/sinusoid/portrait.ts');
-  const s = new CelScene() as unknown as Scene;
-  s.resize(size[0], size[1]);
-  const room = { x: 0, y: 0, w: size[0], h: size[1] }, portrait = size[0] < size[1] * 0.95;
-  const shot = (v: string) => v === 'body' ? 'play' : v === 'sinusoid' ? sinusoidShot(portrait, shortSide(portrait, room)) : lobuleShot('lobule');
-  s.buildMicroIdle = () => {};
-  while (!s.microStep()) { /* the micro views built and primed, as the slot does before any dive */ }
-  let now = clock.now() + 1000;
-  const runs: Frame[][] = [];
-  for (const [view, ms, cut] of moves) {
-    s.setView(view, now); s.goTo(shot(view), room, now, ms);
-    const frames: Frame[] = [];
-    // (`cut`: the move is turned after that many ms, by the next entry, mid-flight)
-    for (let t = 0; t < (cut ?? ms + 600); t += FRAME) { now += FRAME; s.update(now); s.diveReady.step(now); s.passHold.step(now); frames.push(read(s)); }
-    runs.push(frames);
-  }
-  return { s, runs };
-}
 
 /** From where the body is gone until the sinusoid's own band begins to open, the lobule (whenever drawn) is never in focus: the blur stays at its peak and the neighbours stay soft. */
 function assertHeld(name: string, frames: Frame[]): void {

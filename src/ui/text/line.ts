@@ -1,11 +1,11 @@
 // A slide's line as pieces the card can set: plain words, a live reading, a cut-off, a term that points at the figure, bold words.
-// The same markup the 2D deck uses ({hvpg}, {hvpg:0}, {>=10 mmHg}, [label](term), **bold**).
+// The same markup the deck uses ({hvpg}, {hvpg:0}, {>=10 mmHg}, [label](term), **bold**).
 
-import { parseToken, valueText } from './tokens.ts';
+import { parseToken } from './tokens.ts';
 
 export type Piece =
   | { t: 'text'; text: string }
-  /** A reading of any tile (the 2D app's), now or `at` another slide of the deck; `decimals` 0 prints it whole. */
+  /** A reading of any tile, now or `at` another slide of the deck; `decimals` 0 prints it whole. */
   | { t: 'value'; key: string; decimals: number | null; at?: string; /** {map:mean}: the MAP alone */ mean?: true }
   /** A number typed in braces (a rule from the literature, not the patient): outlined like a cut-off. */
   | { t: 'literal'; text: string }
@@ -89,7 +89,7 @@ export interface Glued {
   /** that bracket, taken out of the words before it and held with the pill, so the two never part across a line ("an SSM >55 kPa (" over "59.4 kPa)") */
   before?: string;
 }
-/** A pill keeps the word before it and the stop after it on its line (2D rich glue(), pill(), termPill()): the space before a value, cut-off, number or step marker becomes a no-break space,
+/** A pill keeps the word before it and the stop after it on its line (glue(), pill(), termPill()): the space before a value, cut-off, number or step marker becomes a no-break space,
  *  and a following , . ; : (for a figure term also a closing bracket) is taken out of the words and held with its pill, so the two never part across a line. */
 export function gluePieces(pieces: readonly Piece[]): Glued[] {
   const items: Glued[] = pieces.map((p) => ({ p, stop: '' }));

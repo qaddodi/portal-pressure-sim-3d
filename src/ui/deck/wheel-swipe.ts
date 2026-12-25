@@ -1,4 +1,4 @@
-// A Mac trackpad's two-finger sideways swipe works the slide as a finger does (2D presenter.js, "A trackpad or wheel on a Mac", ported). One slide a gesture: a gesture is a run of wheel
+// A Mac trackpad's two-finger sideways swipe works the slide as a finger does (presenter.js, "A trackpad or wheel on a Mac", ported). One slide a gesture: a gesture is a run of wheel
 // events with no more than WHEEL_QUIET ms between them, the glide after the fingers lift included, and once it has moved a slide it is spent, so momentum never skips a second one.
 // Only a sideways gesture is taken (its events are cancelled, so the browser's own back/forward swipe and the figure's pan stay out of the talk); anything up or down is left to the cards' own scroll.
 // (WHEEL_X: px of fingers moving sideways before it moves a slide; WHEEL_QUIET: ms without a wheel event ends a gesture; both in the gesture table)

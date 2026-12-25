@@ -1,9 +1,9 @@
 // Boot order: the saved look (before anything paints) → fonts and the engine's first patient, in parallel → React → the first card.
 // Nothing is shown before it is ready: the screen is the look's ground until then, never white, never half-styled.
-// The first two imports, before any module that could pull in a component's own sheet: the bundler orders stylesheets by first import, so the lifted 2D sheets are always below the app's own and
+// The first two imports, before any module that could pull in a component's own sheet: the bundler orders stylesheets by first import, so the lifted base sheets are always below the app's own and
 // equal-specificity rules cannot flip with the load order of a chunk (24 Nov: a lone slider filled half the action card). tests/css-same-selector.test.ts holds this.
 // The first names the cascade's layers once, in order (first line of styles/tokens.css): a layer is placed where first named, so no sheet is read before it (tests/css-layers.test.ts).
-// (the app's base stylesheets, src/ui/styles, begun as the 2D app's: the lifted chrome is styled by them)
+// (the app's base stylesheets, src/ui/styles, the lifted chrome is styled by them)
 import './ui/styles/index.css';
 // (the page rules: in the `components` layer with the sheets it restates, where specificity and then order decide, as the build has always loaded it, after them)
 import './ui/shell/global.css';
@@ -11,16 +11,16 @@ import './boot/started.ts';
 import { engineBooted } from './boot/engine-start.ts';   // (second, before any other module is evaluated: the engine's worker computes the first patient while the main thread builds the scene; boot/engine-start.ts)
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import './ui/css3d-over-2d.css';   // 3D's own changes to the copied 2D rules, same selectors, loaded after them (the copies are never edited)
+import './ui/base-overrides.css';   // 3D's own changes to the copied base rules, same selectors, loaded after them (the copies are never edited)
 import './ui/shell/ease.css';   // every control eases its state changes (zero weight: a control's own transition wins)
-import './ui/humanized.css';   // the 2D pills, chips and badges taken off: plain words (docs/HUMANIZED-DESIGN.md; tests/no-dot-pills.test.ts)
+import './ui/humanized.css';   // the pills, chips and badges taken off: plain words (docs/HUMANIZED-DESIGN.md; tests/no-dot-pills.test.ts)
 import './ui/numbers.css';   // which digits are tabular (the `numbers` layer): after every component, no !important (tests/numbers-proportional.test.ts)
 import './ui/glass.css';   // the one glass for every panel, menu, pill and card (tests/glass.test.ts)
 import './ui/shell/focus-ring.css';   // last: the one focus-ring rule, a ring only for the keyboard and one per control (tests/focus-ring.test.ts)
-import { applyLook, resolveLook } from './looks/looks.ts';
+import { applyLook, launchImages, resolveLook } from './looks/looks.ts';
 import { lookGlide } from './looks/glide.ts';
 import { followDevice } from './looks/follow-device.ts';
-import { useSettings, applyGlass } from './state/settings.ts';
+import { useSettings, applyGlass, applyWordsSize } from './state/settings.ts';
 import { bootLite } from './state/lite.ts';
 import { fontsReady } from './boot/fonts.ts';
 import { appStylesReady } from './boot/styles.ts';
@@ -50,10 +50,9 @@ import { nextTask } from './clock/idle.ts';
 import { mountTrials } from './ui/trials/mount.tsx';
 import { mountA11y } from './ui/a11y/mount.ts';
 import { installCrashNet } from './boot/crash-net.ts';
-import { mountDebug } from './ui/debug/mount.ts';
-import { isPreview } from './ui/debug/gate.ts';
+import { isPreview } from './shared/debug/gate.ts';
 import { isNotesFrame } from './boot/started.ts';
-import { flagOn, inspectRequested } from './ui/debug/flags.ts';
+import { flagOn, inspectRequested } from './shared/debug/flags.ts';
 
 /** False in the live site's build (VITE_CHANNEL=live, set by the Pages workflow for main): the bundler then drops every branch below that opens a debug tool, so the debug chunks are not built, not downloaded and not held offline.
  *  On the preview copy and in a local run it is true, and each tool still asks isPreview()/its flag's gate. Only ?gl and ?perf (and the open-a-slide links) work on the live site. tests/live-no-debug.test.ts holds this. */
@@ -64,9 +63,12 @@ lookGlide.onLook((id) => applyLook(id));   // (the page's colours; the figure's 
 const paint = () => lookGlide.change(resolveLook(useSettings.getState().look, dark.matches));
 paint();
 useSettings.subscribe(paint);
+useSettings.subscribe((s, prev) => { if (s.look !== prev.look) launchImages(s.look); });
 followDevice({ doc: document, win: window, mq: dark, glide: lookGlide, choice: () => useSettings.getState().look });
 applyGlass(useSettings.getState().blur);
 useSettings.subscribe((s, prev) => { if (s.blur !== prev.blur) applyGlass(s.blur); });
+applyWordsSize(useSettings.getState().textSize);
+useSettings.subscribe((s, prev) => { if (s.textSize !== prev.textSize) applyWordsSize(s.textSize); });
 installCrashNet();   // errors no boundary sees (handlers, timers, promises, a clock system): kept for the reports, and a quiet recovery when the app is left broken (boot/crash-net.ts)
 installReturnFocus();   // coming back to the window never shows a focus ring the keyboard did not ask for (ui/shell/return-focus.ts)
 installLayoutClass();   // (the root's data-layout, from the first line the window has a size: the stylesheets and every reader ask it, ui/layout/layout-class.ts)
@@ -120,7 +122,8 @@ async function start() {
   if (DEBUG && inspectRequested()) void import('./ui/debug/inspect/panel.ts').then((m) => m.mountInspect());   // ?inspect, ?joins=debug: the inspector's panel (turn the figure, switch shaders, passes and layers live)
   if (flagOn('gl')) void import('./debug/gl-check.tsx').then((m) => m.mountGl());   // ?gl: every shader program, compiled on this device (WP10)
   if (DEBUG) {
-    void mountDebug();   // ?watch / ?debug / ?audit on the preview copy only (batch B14)
+    // ?watch / ?debug / ?audit on the preview copy only (batch B14): fetched, never in the boot entry (docs/layers.md)
+    if (isPreview()) void import('./ui/debug/mount.ts').then((m) => m.mountDebug());
     if (isPreview()) { mountTrials(); }   // ?trials: the Trials pane on its own (batch B12; the Tests card mounts the same pane)
   }
   if (notesFrame) return;   // (the frame keeps nothing and installs nothing: the notes page around it is the app's own page)

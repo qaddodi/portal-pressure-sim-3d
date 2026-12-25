@@ -1,21 +1,15 @@
 {
- "_note": "Known-red test files the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry: owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart). An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete its entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
- "tests/device-presence.test.ts": {
-  "owner": "Sinusoid inlet thread (dbe14eea6)",
-  "why": "src/scene/micro3d/sinusoid3d.ts has 7 raw `.visible =` writes against an allowance of 3 since the inlet push; red at the integration branch tip on 18 Dec, not touched by the HVPG bridge push.",
-  "since": "2026-12-18",
-  "expires": "2026-12-25"
- },
- "tests/dive-blur-anatomy.test.ts": {
-  "owner": "Whoever last changed the dive blur line in src/scene/scene.ts (red at the integration tip, 18 Dec)",
-  "why": "The test greps scene.ts for the `o.whole = ... diveBlur(d, this.lobuleRest(), ...)` line and it no longer matches; red at the integration branch tip before the HVPG communication push, which does not touch it.",
-  "since": "2026-12-18",
-  "expires": "2026-12-25"
- },
- "tests/shader-bindings.test.ts": {
-  "owner": "Whoever next changes a vessel shader (the test needs a speed fix: build the programs once)",
-  "why": "Takes 4.6 to 5 minutes alone, on the integration tip too, so the gate's 150 s limit times it out whenever a shader changes; it passes 17 of 17 when run alone after the HVPG bridge push.",
-  "since": "2026-12-19",
-  "expires": "2026-12-26"
+ "_note": "Known-red TESTS the pre-push gate (scripts/pre-push.mjs) still runs and prints but does not fail on. Each entry is a test file with owner (a thread or a person who will fix it), why (what is red and why it is not fixed now), since and expires (days, YYYY-MM-DD; at most 14 days apart), and `tests`: the exact NAMES of the red tests, each optionally with `expect`, text its failure message must contain. A failure the entry does not name, or one whose text changed, fails the gate like any other (a new red inside a quarantined file is not hidden). `(file)` names a file that times out or crashes before any test reports. An expired entry is an ordinary test again, so a quarantine cannot become a hiding place: renew it with a new `since` and a new reason, in the open. A quarantined test that passes is named by the gate: delete it from the entry. tests/pre-push-gate.test.ts checks this file. Never quarantine a test to get a push through that your own change broke.",
+ "tests/notes-real-blank.test.ts": {
+  "owner": "Thread \"Check every citation in the talks\"",
+  "why": "Owner's card, 22 Dec: \"Send now, pause the blank check\". The citation wording (his card \"Apply A, B and C\") goes to the preview with talks over their blank-paper ceiling on real Letter pages; 12 at this push (ascites, carvedilol, day, encephalopathy, first-tap, lobule, next-bleed, sites, ten-years, tipping, tips-candidacy, treatment), some of them over before the wording changed. No ceiling is raised.",
+  "since": "2026-12-22",
+  "expires": "2027-01-04",
+  "tests": [
+   {
+    "name": "the hard blank gate: no talk has more holes on its real Letter pages, or a larger one, than its ceiling (tests/notes-hole-ceiling.json, a frozen file that only goes down)",
+    "expect": "talks over their ceiling"
+   }
+  ]
  }
 }

@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
-import { SkinSet } from '../src/scene/vessels/skin/skin-set.ts';
+import { SkinSet, capsuleOf } from '../src/scene/vessels/skin/skin-set.ts';
 import { isLiverBranch } from '../src/scene/vessels/skin/inventory.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { SkinObject, type ArmAxis } from '../src/scene/vessels/skin/skin-object.ts';
@@ -24,7 +24,7 @@ const arm = (dir: V3, r: number, lean = 0): ArmAxis => {
   const l = Math.hypot(...dir), d = dir.map((x) => x / l) as V3, at = (t: number): V3 => [d[0] * t + lean * t * t, d[1] * t, d[2] * t];
   return { pts: [[0, 0, 0], at(0.1), at(0.2), at(0.6)], radii: [r, r, r, r] };
 };
-const capsOf = (ax: readonly ArmAxis[]): Capsule[] => ax.map((a) => ({ n: 4, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii), mate: a.mate }));
+const capsOf = (ax: readonly ArmAxis[]): Capsule[] => ax.map(capsuleOf);
 
 test('two arms leaving a node in opposite directions are a run; a Y (120 degrees) and a growing arm are not', () => {
   const T = [arm([0, 1, 0], 0.025), arm([0, -1, 0], 0.025), arm([1, 0, 0], 0.01)];
@@ -153,14 +153,14 @@ test('real network: through the weld the skin keeps the trunk\'s calibre: on the
 });
 
 test('real network: no two skins on a vessel leave less than MIN_STUB_R radii of it between their seams (the SVC\'s azygos and epigastric junctions are two skins in the placed anatomy, 6.2 radii apart on the trunk)', () => {
-  // (the 2D figure put the azygos arch and the epigastric vein 0.9 radii apart on the SVC, and the rule merged them into ONE skin 'SVC_E+SVC'; the placed anatomy puts them 6.2 radii apart (SVC_RA_1, 0.129 long at radius 0.0209), past MIN_STUB_R,
+  // (the old figure put the azygos arch and epigastric vein 0.9 radii apart on the SVC, merged into one skin 'SVC_E+SVC'; the placed anatomy has them 6.2 radii apart (SVC_RA_1), past MIN_STUB_R,
   //  so they are two skins with the trunk's own tube between, and what the rule guarantees is pinned on every vessel instead: the stretch between two skins' seams is never a sliver)
   const b = built();
   try {
     const nodes = b.draws.map(nodeOf);
     assert.ok(nodes.includes('SVC') && nodes.includes('SVC_E') && !nodes.includes('SVC_E+SVC'), nodes.join(','));
     assert.ok(b.set.skinOf('SVC')!.junction.arms.some((a) => a.vesselId === 'SVC_RA_1') && b.set.skinOf('SVC_E')!.junction.arms.some((a) => a.vesselId === 'SVC_RA_1'), 'the piece between them is an arm of both');
-    assert.ok(MIN_STUB_R > 0.9 && MIN_STUB_R < 2.18, 'the threshold still splits a sliver (the 2D SVC pair, 0.9) from a stretch of trunk (the 2D CONF / PVT_L pair, 2.2)');
+    assert.ok(MIN_STUB_R > 0.9 && MIN_STUB_R < 2.18, 'the threshold still splits a sliver (the SVC pair, 0.9) from a stretch of trunk (the CONF / PVT_L pair, 2.2)');
     const ends = new Map<string, { node: string; u: number; end: number }[]>();
     const sideCut = new Set<string>();   // (a vessel with a hole in its wall, a side-wall junction's two cuts: the end 1 cut lies before the end 0 cut there, on purpose)
     for (const d of b.draws) { const sm = b.set.skinOf(nodeOf(d))!; for (const c of sm.cuts) if (c.side) sideCut.add(c.vesselId); }

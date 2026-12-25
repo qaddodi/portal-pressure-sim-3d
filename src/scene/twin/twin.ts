@@ -4,6 +4,7 @@
 import { WebGLRenderTarget, type WebGLRenderer } from 'three';
 import { GeometryUploader, TextureUploader, type TextureRenderer, type UploadRenderer } from '../materials/warm.ts';
 import { VesselData } from '../../engine/vessel-texture.ts';
+import { clock } from '../../clock/frame.ts';
 import type { EngineFrame } from '../../engine/hales/host/protocol.d.ts';
 import type { HealthyRef } from '../../engine/store.ts';
 import { fixedSource } from '../model-source.ts';
@@ -22,6 +23,7 @@ export function healthyFrame(h: HealthyProfile): EngineFrame {
   return {
     type: 'frame', changed: true, gen: 0, jump: false, t: 0, day: 0, clockS: 0, running: true, speed: 1, clock: 'hemo',
     pulsing: false, morphing: false, settling: false, phase: 0, P, Pf: P, Q, Qf: Q, ext: new Float32Array(0), D,
+    // lint-ok scene-reads-held-metrics: the healthy profile's own metrics (a reply, not a frame) go into the forged frame
     metrics: (h.metrics ?? { hvpg: 0, whvp: 0, fhvp: 0 }) as EngineFrame['metrics'], events: [], paramsRev: 0,
   };
 }
@@ -67,7 +69,7 @@ let alive = 0;
 export const liveTwins = (): number => alive;
 
 /** What a twin is made for: the look, the phone flag, whether its scene is made in slices (`buildStep`), and a test's junction method (the page's default meshes the skins live in node, 20 s). */
-export interface TwinOptions { look: LookId; phone: boolean; sliced?: boolean; joins?: JoinsMode }
+export interface TwinOptions { look: LookId; phone: boolean; sliced?: boolean; joins?: JoinsMode; ground?: string }
 
 export class Twin {
   readonly source: ReturnType<typeof fixedSource>;
@@ -88,7 +90,8 @@ export class Twin {
     this.look = opts.look; this.phone = opts.phone;
     this.source = fixedSource(frame, params, reference);
     // (sliced: the scene makes nothing until `buildStep` is called; one vessel a step, so no step is a frame's work)
-    this.scene = new CelScene({ look: opts.look, phone: opts.phone, source: this.source, ...(opts.joins ? { joins: opts.joins } : {}), ...(opts.sliced ? { sliced: true, vesselsPerStep: 1 } : {}) });
+    const extra = { ...(opts.ground ? { ground: opts.ground } : {}), ...(opts.joins ? { joins: opts.joins } : {}), ...(opts.sliced ? { sliced: true, vesselsPerStep: 1 } : {}) };
+    this.scene = new CelScene({ look: opts.look, phone: opts.phone, source: this.source, ...extra });
     this.made = !opts.sliced;
     if (this.made) this.scene.bindData(this.data.texture);
   }
@@ -118,7 +121,7 @@ export class Twin {
   step(now: number): boolean {
     if (this.gone || !this.built) return false;
     if (this.version === 0) this.version = 1;
-    const changed = this.data.update(this.source.frame(), this.version, now);
+    const changed = this.data.update(this.source.frame(), this.version, clock.motionAt(now));
     if (changed && this.data.fresh) this.scene.dataChanged();
     return this.scene.update(now) || this.data.easing;
   }

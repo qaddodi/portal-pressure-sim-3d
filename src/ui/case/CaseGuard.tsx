@@ -6,6 +6,7 @@ import { useCase } from './store.ts';
 import { ActionRow, Button } from '../surface/Button.tsx';
 import { Dialog } from '../surface/Dialog.tsx';
 import { CASE_LINE_VARS, useReaderVars } from '../shell/foot-note.ts';
+import { useMark } from '../shell/marks.ts';
 import './guard.css';
 
 /** "Draining fluid changes this patient's course." with Leave and Stay. Esc and a press outside are Stay, and Stay has the focus. */
@@ -47,6 +48,7 @@ export function CaseOwnLine({ away }: { away: boolean }) {
   // (the day stays while the line fades out)
   if (left && day != null) kept.current = day;
   const open = left && !away;
+  useMark(line, '.sh-root', 'case-own', open);   // (guard.css reads the mark, not :has() on the root layer)
   return (
     <div ref={line} className="cs-own" data-glass data-open={open} role="group" aria-label="Your own course" inert={!open}>
       <span className="cs-own-w"><b>Your own course</b> from Day {Math.round(kept.current ?? 0)}</span>

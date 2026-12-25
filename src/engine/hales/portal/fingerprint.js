@@ -20,17 +20,40 @@ const LOBE_K = LOBES.map((ids) => ids.map((id) => EI[id]));
 const EDGE_FROM = EDGES.map((ed) => NI[ed.from]), EDGE_TO = EDGES.map((ed) => NI[ed.to]);
 const NO_OPTS = {};
 
-/** The resistance inside the liver (mmHg per L/min) from the network's pressures and flows (smoothed, in the topology's order). */
-export function liverRes(P, Q) {
-  let g = 0;
+// (Whether the EUS needle's hepatic vein can be reached, metrics gradients.eusValid; a metrics record without it, an older one, reads as reachable.)
+const eusOk = (m) => m.gradients?.eusValid !== false;
+const rihOf = (P, Q) => { if (!(P && Q)) return { rih: null, rihValid: false, rihReason: 'no-network' }; const r = liverResRead(P, Q); return { rih: r.value, rihValid: r.valid, rihReason: r.reason }; };   // alloc-rare: made with the record
+
+/** The flow (mL/s) under which a liver segment's resistance is not read: ΔP over a flow that small is the quotient of two numbers that are mostly the smoothing's noise
+ *  (0.05 mL/s, 3 mL/min, under a hundredth of a healthy lobe's flow; a hepatic lobe carries 5 to 20 mL/s). */
+export const LIVER_RES_Q_MIN = 0.05;
+
+/** The resistance inside the liver (mmHg per L/min) from the network's pressures and flows (smoothed, in the topology's order), and whether it can be read at all: `{ value, valid, reason }`.
+ *  Each segment of a lobe is a passive resistor, so its resistance is its SIGNED pressure drop over its SIGNED flow, ΔP/Q: the same number whichever way the blood runs (audit M2, 20 Dec 2026:
+ *  signed ΔP over |Q| made a reversed segment, bleed-72h's PRE_R at ΔP −0.34 mmHg and Q −5.6 mL/s, subtract 0.0 from its lobe's sum; 104 of 565 baked states). A segment with |Q| under
+ *  LIVER_RES_Q_MIN, or a drop against its flow (a transient while the smoothed means disagree), has no resistance to read: its lobe is unavailable, and so is the composite (`valid` false, `value` null,
+ *  `reason` 'flow-too-low', 'flow-against-gradient' or 'no-pressure-drop'), never floored to a number. The composite is an illustrative series-parallel index (each lobe's three segments in series, the two lobes in parallel,
+ *  as the circuit view draws them), not a measured quantity: the collaterals and the stent are not in it. A healthy liver's number is what the |Q| form gave (every segment concordant and well above the floor). */
+export function liverResRead(P, Q) {
+  let g = 0, reason = null;
   for (let l = 0; l < LOBE_K.length; l++) {
     const ks = LOBE_K[l];
     let s = 0;
-    for (let j = 0; j < ks.length; j++) { const k = ks[j]; s += (P[EDGE_FROM[k]] - P[EDGE_TO[k]]) / Math.max(1e-6, Math.abs(Q[k]) * 0.06); }
-    g += 1 / Math.max(1e-6, s);
+    for (let j = 0; j < ks.length; j++) {
+      const k = ks[j], dp = P[EDGE_FROM[k]] - P[EDGE_TO[k]], q = Q[k];
+      if (!(Math.abs(q) >= LIVER_RES_Q_MIN)) { reason = 'flow-too-low'; continue; }
+      if (dp * q < 0) { reason = reason || 'flow-against-gradient'; continue; }
+      s += dp / (q * 0.06);
+    }
+    if (reason) break;
+    // (s is 0 only for a lobe with no drop at all: an infinite conductance is no reading either)
+    if (!(s > 0)) { reason = 'no-pressure-drop'; break; }
+    g += 1 / s;
   }
-  return 1 / g;
+  return reason ? { value: null, valid: false, reason } : { value: 1 / g, valid: true, reason: null };   // alloc-rare: made with the record
 }
+/** The resistance inside the liver (mmHg per L/min), or null when it cannot be read (liverResRead says why). */
+export function liverRes(P, Q) { return liverResRead(P, Q).value; }
 
 // (The stent readings that are a card's own, beside the geometry thread's tipsFlow, tipsDp, tipsVw, tipsFric and tipsLocal (mmHg): null for a stent that is not in.)
 const stentTiles = (k, t) => ({
@@ -59,9 +82,16 @@ export function fingerprintOf(m, { P = null, Q = null, D = null, copy = false, p
   // alloc-rare: a state's fingerprint is a new record by design (callers keep it, e.g. cath.fp): one per slide state in the worker, in the presenter only while a time-lapse or what-if plays, polled every 150 ms (wait(150)), never per frame
   return {
     pv: m.pv, whvp: m.whvp, fhvp: m.fhvp, hvpg: tenthGap(m.whvp, m.fhvp, m.hvpg), ra: m.vitals?.ra ?? m.ra, ivc: m.ivc, ppg: tenthGap(m.pv, m.ivc, m.ppg),
-    eus: P ? tenthGap(P[NI[EUS_SITES.portal]], P[NI[EUS_SITES.hepatic]], P[NI[EUS_SITES.portal]] - P[NI[EUS_SITES.hepatic]]) : null,
+    // The EUS-PPG: the left portal vein less the left hepatic vein, null (never a number, never a zero) when metrics says the needle's hepatic vein is shut (gradients.eusValid false: audit H3,
+    // 20 Dec 2026; the subtraction of the two raw site pressures went on printing 1.9 behind a shut left vein and 0.3 in Budd-Chiari). eusValid, eusReason ('left-hepatic-vein-shut') and eusSite say so
+    // for a page that must suppress the bracket and explain why; a valid zero is a number and eusValid true. lpv and lhv stay the two sites' pressures (a reader that only plots them keeps working;
+    // one that prints a difference of them checks eusValid first).
+    eus: P && eusOk(m) ? tenthGap(P[NI[EUS_SITES.portal]], P[NI[EUS_SITES.hepatic]], P[NI[EUS_SITES.portal]] - P[NI[EUS_SITES.hepatic]]) : null,
+    eusValid: eusOk(m), eusReason: m.gradients?.eusReason ?? null, eusSite: EUS_SITES,
     lpv: P ? P[NI[EUS_SITES.portal]] : null, lhv: P ? P[NI[EUS_SITES.hepatic]] : null,   // (the EUS needle's two veins: the readings the EUS-PPG takes)
-    asc: a.volume, saag: a.saag, tp: a.totalProtein, aalb: a.albumin, salb: params?.albumin, sigma: a.lymphSigma, lymphProt: a.lymphProt, hepLymph: a.hepLymph, splLymph: a.splLymph,
+    // (The SAAG as the screen shows it: the serum albumin less the fluid's, each as printed, as the pressure gradients above: a room that subtracts 4.0 and 2.5 reads 1.5, never the model's 1.4.
+    //  Owner, 21 Dec 2026. Without the patient's settings there is no serum albumin to print, and it is the model's own.)
+    asc: a.volume, saag: tenthGap(params?.albumin, a.albumin, a.saag), tp: a.totalProtein, aalb: a.albumin, salb: params?.albumin, sigma: a.lymphSigma, lymphProt: a.lymphProt, hepLymph: a.hepLymph, splLymph: a.splLymph,
     sin: P ? P[NI.SIN_R] : null, cv: P ? P[NI.CV_R] : null, int: P ? P[NI.INT] : null, varix: m.varix.d, redWale: m.varix.redWale === true, varixAir: m.varix.air, wall: m.varix.ratioShown, gv: m.gastricVarix.d, spleen: m.spleen.length, plt: m.spleen.platelets,
     pvFlow: m.pvFlowMean, shunt: m.shuntFraction, he: m.heRisk?.index, liver: m.liverPerfPct, lsm: m.lsm, hvCongest: m.hvCongest ?? null, stentFlow: m.stentFlow ?? null, scar: m.scar, ssm: m.ssm, pvVel: m.pvVelMean, map: m.map, sbp: m.sbp, dbp: m.dbp, rpp: m.rpp, iap: a.iap, hr: m.hr, hb: m.blood?.hb, hbTo: m.blood?.hbSettled, co: m.co, bv: m.blood?.volume,
     // The kidney's day as a slide's data card reads it (metrics.kidney, kidney.js kidneyRead; null before the kidney starts): the urine sodium (mmol/day, the kidney's own plus
@@ -75,8 +105,11 @@ export function fingerprintOf(m, { P = null, Q = null, D = null, copy = false, p
     // The catheter study's verdict (metrics measured, 18 Dec 2026): wedgeValid false with wedgeReason 'vein-to-vein-communication' while the balloon has not been re-wedged past a
     // hepatic vein-to-vein branch (no HVPG is reported then); venogram 'contained' or 'escapes' (null: no wedged injection). hvpgValid above is untouched: it is the Budd-Chiari rule.
     wedgeValid: m.measured?.valid !== false, wedgeReason: m.measured?.reason ?? null, venogram: m.measured?.venogram ?? null,
+    // (What that leaking wedge reads, falsely low (metrics whvpLeak, hvpgLeak): only on a state whose wedge leaks, so no other state carries the keys.)
+    ...(m.measured?.whvpLeak != null ? { whvpLeak: m.measured.whvpLeak, hvpgLeak: m.measured.hvpgLeak } : null),
     svr: m.svr, spl: m.splanchnicIn,   // (the systemic vascular resistance, (MAP − RA) ÷ CO in mmHg·min/L, and the splanchnic arterial inflow in L/min: the change-from-healthy chart, tool-shift.js)
-    rih: P && Q ? liverRes(P, Q) : null,
+    // (rihValid and rihReason: false and 'flow-too-low' or 'flow-against-gradient' when a segment of a lobe carries too little flow, or runs against its drop, for a resistance to be read: then rih is null and a page prints no number. liverResRead.)
+    ...rihOf(P, Q),
     // The TIPS (metrics tips, engine stentState): its flow (L/min), the pressure across it (mmHg, portal end less hepatic vein end), the waist's
     // mean velocity (cm/s), and the drop its friction (tract and wall) and its local losses (entrance, exit, the waist's jet and inlet) take. null without one.
     tipsFlow: m.tips ? m.tips.flow : null, tipsDp: m.tips ? m.tips.dp : null, tipsVw: m.tips ? m.tips.vWaist : null,

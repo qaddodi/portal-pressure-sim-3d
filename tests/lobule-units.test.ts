@@ -18,7 +18,7 @@ import { VIEW_ROWS, ROW_LABEL } from '../src/ui/shell/show-rows.ts';
 import { UNIT_ID } from '../src/ui/shell/show-rows.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { FIGURE_DEFAULTS } from '../src/ui/shell/store.ts';
-import { DECK as lobule } from '../src/decks/hp/data/lobule.copied.ts';
+import { DECK as lobule } from '../src/decks/hp/data/lobule.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 
 const S3 = Math.sqrt(3);
@@ -113,10 +113,10 @@ test('the ink crosses from one unit to the next and eases in and out, never a sn
   ink.dispose();
 });
 
-test('Inside the lobule, the optional "drawn three ways" slide: Classic, Portal and Acinus buttons; the slide owns the outline and its unit', () => {
+test('Inside the lobule, the "drawn three ways" slide: Classic, Portal and Acinus buttons; the slide owns the outline and its unit', () => {
   const s = lobule.slides.find((x) => x.id === 'units') as CopiedSlide;
   const ids = lobule.slides.map((x) => x.id);
-  assert.ok(ids.indexOf('units') > ids.indexOf('summary'), 'an optional slide after the summary (11 Dec 2026)');
+  assert.equal(ids.indexOf('units'), ids.indexOf('lobule') + 1, 'right after the lobule itself (his 21 talks, 23 Dec)');
   const c = controlsOf(s)!.compare!;
   assert.deepEqual(c.opts.map((o) => [o.label, o.unit, o.how]), [['Classic', 'classic', 'unit'], ['Portal', 'portal', 'unit'], ['Acinus', 'acinus', 'unit']]);
   assert.ok(c.opts[0]!.own);
@@ -138,7 +138,7 @@ test('Inside the lobule, the optional Voronoi slide: Textbook and Voronoi button
   assert.ok(c.opts[1]!.own);
   assert.equal(unitOf(s), 'voronoi');
   assert.equal(s.cam, 'lobule:unit-voronoi');
-  const rows = ((s.tool as { rows: { text: string }[] }).rows).map((r) => r.text);
+  const rows = ((s.tool as { kind: 'criteria'; rows: { text: string }[] }).rows).map((r) => r.text);
   assert.deepEqual(rows, ['Heptagons', 'Hexagons', 'Mean lobule area', 'Landmarks in the right zone']);
 });
 

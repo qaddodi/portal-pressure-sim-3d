@@ -70,21 +70,25 @@ export function joinSmoothness(): JoinSmooth[] {
   return out;
 }
 
-export interface OrganSmooth { id: string; /** the sharpest fold between neighbouring triangles of the shading normals, degrees (a crease or a facet) */ crease: number; /** the 99.9th percentile of it */ p999: number }
+export interface OrganSmooth { id: string; /** the sharpest fold between neighbouring triangles of the shading normals, degrees (a crease or a facet) */ crease: number; /** the 99.9th percentile of it */ p999: number; /** the sharpest fold on an edge from an inflated organ's outline vertex, where its round wall stands up (0 when no outline is named) */ wall: number }
 
 /** Folds between neighbouring vertices' shading normals along every edge of the mesh (the normal the picture is shaded by: what a person sees as a crease). */
-export function organSmoothness(id: string, g: BufferGeometry, normal = 'normal'): OrganSmooth {
+export function organSmoothness(id: string, g: BufferGeometry, normal = 'normal', outline?: (v: number) => boolean): OrganSmooth {
   const N = g.getAttribute(normal), I = g.getIndex();
   const folds: number[] = [];
+  let wall = 0;
   const nv = (i: number): V => [N.getX(i), N.getY(i), N.getZ(i)];
   const tri = I ? (k: number) => I.getX(k) : (k: number) => k;
   const count = I ? I.count : N.count;
   for (let k = 0; k < count; k += 3) {
     const a = tri(k), b = tri(k + 1), c = tri(k + 2);
-    folds.push(ang(nv(a), nv(b)), ang(nv(b), nv(c)), ang(nv(c), nv(a)));
+    for (const [u, v] of [[a, b], [b, c], [c, a]] as const) {
+      const d = ang(nv(u), nv(v));
+      if (outline && (outline(u) || outline(v))) wall = Math.max(wall, d); else folds.push(d);
+    }
   }
   folds.sort((x, y) => x - y);
-  return { id, crease: folds[folds.length - 1] ?? 0, p999: folds[Math.floor(folds.length * 0.999)] ?? 0 };
+  return { id, crease: folds[folds.length - 1] ?? 0, p999: folds[Math.floor(folds.length * 0.999)] ?? 0, wall };
 }
 
 /** Where one organ's surface hands over to another's (the stomach to the duodenum's funnel at its cut): every vertex of `a` that `from` picks, against the nearest vertex of `b`, the fold between their shading normals,
@@ -100,7 +104,7 @@ export function handoffSmoothness(id: string, a: BufferGeometry, from: (i: numbe
     folds.push(ang([NA.getX(i), NA.getY(i), NA.getZ(i)], [NB.getX(bj), NB.getY(bj), NB.getZ(bj)]));
   }
   folds.sort((x, y) => x - y);
-  return { id, crease: folds[folds.length - 1] ?? 0, p999: folds[Math.floor(folds.length * 0.999)] ?? 0, gap, n: folds.length };
+  return { id, crease: folds[folds.length - 1] ?? 0, p999: folds[Math.floor(folds.length * 0.999)] ?? 0, wall: 0, gap, n: folds.length };
 }
 
 /** The largest step of a per-vertex fade (`esoA`, the rectum's) between two vertices of one triangle: a fade that pops shows as a big step. */
@@ -114,7 +118,8 @@ export function fadeStep(g: BufferGeometry, attr = 'esoA'): number {
 export const BAR = {
   vessel: { turn: 12, jerk: 8, widen: 0.06 },
   join: { gap: 0.002, turn: 5, step: 0.06, wturn: 12, wjerk: 8, widen: 0.06 },
-  organ: { crease: 25 },
+  // (wall, 24 Dec: an inflated organ is shaded by its own normals, so the edge from its outline up the round wall carries that wall's real turn; a flipped rim normal reads 160 and more)
+  organ: { crease: 25, wall: 45 },
 } as const;
 
 /** The measures over the bar, by kind (the approved placement allows none: anatomy-smooth.test.ts). */
@@ -125,6 +130,6 @@ export function overBar(v: VesselSmooth[], j: JoinSmooth[], o: OrganSmooth[]): [
   const out: [keyof SmoothKinds, string, string, number][] = [];
   for (const x of v) for (const k of ['turn', 'jerk', 'widen'] as const) if (x[k] > BAR.vessel[k]) out.push(['vessel', x.id, k, x[k]]);
   for (const x of j) for (const k of ['gap', 'turn', 'step', 'wturn', 'wjerk', 'widen'] as const) if (x[k] > BAR.join[k]) out.push(['join', `${x.a}>${x.b}`, k, x[k]]);
-  for (const x of o) if (x.crease > BAR.organ.crease) out.push(['organ', x.id, 'crease', x.crease]);
+  for (const x of o) for (const k of ['crease', 'wall'] as const) if (x[k] > BAR.organ[k]) out.push(['organ', x.id, k, x[k]]);
   return out;
 }

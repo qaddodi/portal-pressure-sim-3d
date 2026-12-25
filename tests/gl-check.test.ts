@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Group } from 'three';
 import { checkText, limitsOf, runGlCheck } from '../src/debug/gl-check-run.ts';
-import type { GlHandle } from '../src/debug/gl-ref.ts';
+import type { GlHandle } from '../src/shared/gl-ref.ts';
 import { rawPrograms } from '../src/debug/gl-registry.ts';
 
-const FIBRO = readFileSync('src/ui/tests/fibro/copied/fibro-gl.copied.js', 'utf8');
+const FIBRO = readFileSync('src/ui/tests/fibro/kit/fibro-gl.js', 'utf8');
 
 /** A driver that links every program except the ones whose source holds `refuse`. */
 function fakeDriver(refuse: string) {

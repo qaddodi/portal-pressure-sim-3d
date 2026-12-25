@@ -22,12 +22,15 @@ export const QUARANTINE_MAX_DAYS = 14;
 const DAY = 86400000;
 const isDay = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
 
+/** The name a quarantine entry gives to a failure of the whole file (a timeout, a crash before any test reported, an unexpected skip): it covers nothing a single test reports. */
+export const FILE_LEVEL = '(file)';
+
 /**
- * Reads tests/quarantine.json: known-red test files, each with an owner, a reason, the day it was written and the day it stops counting.
+ * Reads tests/quarantine.json: known-red tests per file, with an owner, a reason, the days it runs and `tests` (`{ name, expect? }`: the exact test name and text its failure must contain).
  * @param {Record<string, any>} q  the parsed file (keys starting with `_` are notes)
  * @param {string} today  `YYYY-MM-DD`
  * @param {(file: string) => boolean} exists  whether the test file is in the repository
- * @returns {{ active: Map<string, any>, expired: string[], problems: string[] }}  `active` is honoured by the gate; `expired` entries count as ordinary tests again; `problems` fail the gate
+ * @returns {{ active: Map<string, any>, expired: string[], problems: string[] }}  `active` is honoured by the gate; `expired` entries are ordinary tests again; `problems` fail the gate
  */
 export function readQuarantine(q, today, exists) {
   const active = new Map(), expired = [], problems = [];
@@ -43,9 +46,62 @@ export function readQuarantine(q, today, exists) {
     if (span <= 0) { bad('`expires` must be after `since`'); continue; }
     if (span > QUARANTINE_MAX_DAYS) { bad(`lasts ${span} days; at most ${QUARANTINE_MAX_DAYS} from \`since\` (to renew, write a new \`since\` and say why)`); continue; }
     if (e.since > today) { bad('`since` is in the future'); continue; }
-    if (e.expires < today) expired.push(file); else active.set(file, e);
+    const tests = namedTests(e.tests);
+    if (typeof tests === 'string') { bad(tests); continue; }
+    if (e.expires < today) expired.push(file); else active.set(file, { ...e, tests });
   }
   return { active, expired, problems };
+}
+
+/** The `tests` of a quarantine entry as `{ name, expect }` rows, or the sentence that says what is wrong with them. */
+function namedTests(list) {
+  if (!Array.isArray(list) || !list.length) return `needs \`tests\`: the names of the tests that are red (a whole file is never quarantined; \`${FILE_LEVEL}\` names a file that times out or crashes)`;
+  const rows = [], seen = new Set();
+  for (const t of list) {
+    const row = typeof t === 'string' ? { name: t } : t;
+    if (!row || typeof row.name !== 'string' || !row.name.trim()) return 'every entry of `tests` needs a `name` (the test\'s exact name)';
+    if (row.expect !== undefined && (typeof row.expect !== 'string' || !row.expect.trim())) return `\`expect\` of "${row.name}" must be text its failure message contains`;
+    if (seen.has(row.name)) return `"${row.name}" is named twice`;
+    seen.add(row.name); rows.push({ name: row.name, expect: row.expect ?? '' });
+  }
+  return rows;
+}
+
+/** How the gate starts node on test files. One file runs as itself: under `--test` a child that is force-exited loses the end of its report (22 Dec). A shared sweep runs in one process. */
+export const runnerArgs = (shared) => [...(shared ? ['--test', '--experimental-test-isolation=none'] : []), '--test-force-exit'];
+
+/** The failures of a run that did not pass: the tests the reporter named, and the file itself when they are not the whole story (a failed test exits 1; any other code is a crash). */
+export function failuresOf(r) {
+  const list = [...r.report.failures];
+  if (r.timedOut) list.push({ name: FILE_LEVEL, message: `timed out after ${Math.round(r.seconds)} s` });
+  else if (!list.length || r.code !== 1) list.push({ name: FILE_LEVEL, message: r.out.trim().split('\n').slice(-6).join(' ').slice(-600) });
+  return list;
+}
+
+/** Parses the gate reporter's lines (scripts/gate-reporter.mjs) of one run: `failures` and `passed` are `{ name, message }` / names. A line that is not JSON is ignored. */
+export function parseRunReport(text) {
+  const failures = [], passed = [];
+  for (const line of String(text ?? '').split('\n')) {
+    let r; try { r = JSON.parse(line); } catch { continue; }
+    if (!r || typeof r.name !== 'string') continue;
+    // (a file that dies before any test reports is one failure named for the file itself)
+    if (r.r === 'fail') failures.push({ name: r.file && r.name === r.file ? FILE_LEVEL : r.name, message: String(r.message ?? '') }); else if (r.r === 'pass') passed.push(r.name);
+  }
+  return { failures, passed };
+}
+
+/** What an entry covers of one run: a failure is `known` only when a listed test of that name fails with its `expect` text; `fresh` fails the gate; `mended` passes now; `missing` was not reported. */
+export function judgeQuarantine(entry, run) {
+  const flat = (s) => String(s).replace(/\s+/g, ' ');
+  const known = [], fresh = [];
+  for (const f of run.failures) {
+    const t = entry.tests.find((x) => x.name === f.name);
+    if (!t) fresh.push({ name: f.name, why: 'a test the quarantine does not name' });
+    else if (t.expect && !flat(f.message).includes(flat(t.expect))) fresh.push({ name: f.name, why: `it fails differently than the entry expects ("${t.expect}")` });
+    else known.push(f.name);
+  }
+  const failing = new Set(run.failures.map((f) => f.name)), passing = new Set(run.passed);
+  return { known, fresh, mended: entry.tests.filter((t) => passing.has(t.name)).map((t) => t.name), missing: entry.tests.filter((t) => !failing.has(t.name) && !passing.has(t.name) && t.name !== FILE_LEVEL).map((t) => t.name) };
 }
 
 /**
@@ -65,14 +121,15 @@ export function progressLine({ done, total, running, seconds, failed }) {
 /** The record's rows, newest first whatever order the file keeps them in. */
 export const newestFirst = (rows) => [...(rows ?? [])].sort((a, b) => String(b.date).localeCompare(String(a.date)));
 
-/** The failures of a run that are not already known: `now` and `before` are lists of { file, name }; `known` is a set of test files whose red is accepted (the quarantine). */
+/** The failures of a run that are not already known: `now` and `before` are lists of { file, name }; `known` is a set of test files whose red is accepted, or a function `(failure) => boolean` (the quarantine, by test name). */
 export function newFailures(now, before, known = new Set()) {
+  const isKnown = typeof known === 'function' ? known : (f) => known.has(f.file);
   const key = (f) => `${f.file}::${f.name}`;
   const was = new Set(before.map(key)), is = new Set(now.map(key));
   return {
-    added: now.filter((f) => !was.has(key(f)) && !known.has(f.file)),
+    added: now.filter((f) => !was.has(key(f)) && !isKnown(f)),
     fixed: before.filter((f) => !is.has(key(f))),
-    still: now.filter((f) => was.has(key(f)) || known.has(f.file)),
+    still: now.filter((f) => was.has(key(f)) || isKnown(f)),
   };
 }
 
@@ -92,7 +149,7 @@ export function fitBudget(priority, seconds, { cores, budget, deep = false }) {
   // (0.8: the seconds on record are alone or lightly loaded, and a run of 327 files took 301 s against an estimate of 239)
   const capacity = Math.max(30, budget - FIXED_SECONDS) * Math.max(1, cores - 1) * 0.8;
   const order = [...priority].sort((a, b) => a[1] - b[1] || seconds(a[0]) - seconds(b[0]) || (a[0] < b[0] ? -1 : 1));
-  const run = [], left = [];
+  const run = [], left = /** @type {{ file: string, why: 'slow' | 'budget', seconds: number }[]} */ ([]);
   let used = 0;
   for (const [file, p] of order) {
     const s = seconds(file);
@@ -104,6 +161,18 @@ export function fitBudget(priority, seconds, { cores, budget, deep = false }) {
   }
   return { run, left, estimate: Math.round(used / Math.max(1, cores - 1)) };
 }
+
+/** The seconds a file is known to take: what the slow list declares (tests/global-slow.json), then the committed timings, then what earlier runs saw. A file the repository itself calls slow was
+ *  planned as an unknown 5 s on a machine with no memory (the server's runner), run, and stopped at the timeout: the gate's first red of 21 Dec, glsl-compile at 240 s. */
+export const knownSeconds = (slowList, committed, seen) =>
+  ({ ...Object.fromEntries(Object.entries(slowList ?? {}).filter(([, v]) => v?.seconds > 0).map(([f, v]) => [f.replace(/^tests\//, ''), v.seconds])), ...committed, ...seen });
+
+/** A file's own time limit: the run's, or five times the seconds it is known to take (the server's runner, three files beside it: shader-bindings, declared 90 s, had printed nothing at 240 s). */
+export const fileLimit = (timeout, seconds) => Math.max(timeout, 5 * (seconds ?? 0));
+/** The second after which the run starts only what the change touched or names (priority 0 and 1): late enough to use the time, early enough that what runs then ends before the cap. */
+export const lateFrom = ({ budget, cap, timeout }) => Math.max(budget, cap - 2 * timeout - 30);
+/** Whether a unit of the queue (a file, or a group of sweep files run in one process) may be left out once the run is late: no file in it is one the change touched or names. */
+export const leftWhenLate = (unit, priority) => (Array.isArray(unit) ? unit : [unit]).every((f) => (priority.get(f) ?? 9) > 1);
 
 /** Folds this run's seconds into the remembered ones (halfway, so one loaded run does not decide). */
 export function foldTimings(before, now) {
@@ -140,3 +209,6 @@ export function unexpectedSkip(out, files, maySkip) {
   if (files.length > 1 && files.every((f) => may.has(f))) return null;
   return `UNEXPECTED SKIP: ${count} test(s) did not run${names.length ? ` (${names.slice(0, 3).join('; ')}${names.length > 3 ? '; ...' : ''})` : ''}; a gate that skips did not run. Only the files in tests/may-skip.json may skip; fix what the skip waits for (a missing parser, a bake that did not run)`;
 }
+
+/** The warnings a run's stopwatch tests printed (tests/timing.ts `stopwatch`), each once, without TAP's own marks. */
+export const stopwatchLines = (out) => [...new Set([...String(out).matchAll(/^[#\s]*STOPWATCH: (.+)$/gm)].map((m) => m[1].trim().slice(0, 300)))];

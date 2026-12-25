@@ -2,7 +2,9 @@
 // pitch in screen px (CHEV.PITCH_PX), a coarser octave's heads are every other head of the finer one (a head never moves when the octave changes), and the in-between heads leave across a narrow band of the octave (chevKeep).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { shaderText } from './shader-text.ts';
 import { CHEV, CHEVRON_GLSL, CHEV_LEAVE_FROM, CHEV_LEAVE_TO, CHEV_LEVEL_MIN, chevAlphaJs, chevKeepJs, chevLevel, chevSizeJs } from '../src/scene/blood/chevron-glsl.ts';
+import { CHEV_UNIFORMS } from '../src/scene/blood/chevron-uniforms.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { MICRO_FS } from '../src/scene/micro3d/cel3d.ts';
 
@@ -80,10 +82,10 @@ test('the shaders choose the octave from the screen px with no floor short of CH
   assert.match(MICRO_FS, /chevKeep\(j, n0, lv\)/);
 });
 
-// Mohammad, 20 Nov: "WAY TOO MANY chevrons" (the portal vein packed nose to tail, two sizes alternating). The spacing is one table: CHEV.PITCH_PX, 2D's own 130 CSS px (b3058ef3 CHEV_PITCH). It had been 60 since the Mac fit was judged "no chevrons":
-// at 60 the lattice (0.5 to 1 pitch) was 30 to 60 px and the density 2.2x 2D's. The pitch is a CSS-px length at every device pixel ratio and every zoom, never a device-px or a per-zoom number.
-test('the spacing is 2D\'s 130 CSS px at every device pixel ratio and zoom: the shader\'s pitch comes from CSS px (wpc), never from dpr', () => {
-  assert.equal(CHEV.PITCH_PX, 130, '2D\'s pitch');
+// Mohammad, 20 Nov: "WAY TOO MANY chevrons". The spacing is one table: CHEV.PITCH_PX, 130 CSS px (b3058ef3 CHEV_PITCH). It had been 60 since the Mac fit was judged "no chevrons":
+// at 60 the lattice (0.5 to 1 pitch) was 30 to 60 px and the density 2.2x. The pitch is a CSS-px length at every device pixel ratio and every zoom, never a device-px or a per-zoom number.
+test('the spacing is 130 CSS px at every device pixel ratio and zoom: the shader\'s pitch comes from CSS px (wpc), never from dpr', () => {
+  assert.equal(CHEV.PITCH_PX, 130, 'the pitch');
   for (const dpr of [1, 2, 3]) for (const [name, w, h] of FITS) for (const z of ZOOMS) {
     const ppuCss = pxPerUnit(w, h, z), wpc = 1 / ppuCss * 300 / 300;   // figure units under one CSS px (the canvas is w x h CSS px at every ratio: only the drawing buffer is x dpr)
     const lvl = chevLevel(CHEV.PITCH_PX * (1 / ppuCss), BASE);
@@ -98,4 +100,14 @@ test('the spacing is 2D\'s 130 CSS px at every device pixel ratio and zoom: the 
   const pitchLine = VESSEL_FS.split('\n').find((l) => l.includes('float Pt ='))!;
   assert.doesNotMatch(pitchLine, /dpr/); assert.match(pitchLine, /\* wpc;/);
   assert.ok(VESSEL_FS.includes('vW * 2.0 / (res.y * projY) * vU'), 'wpc: scene units under one CSS px (res is the canvas in CSS px), handed to flowHeads');
+});
+
+// (25 Dec review F1: a shader's program is its source text, so a number written into it throws away the phone's compiled programs when it is retuned)
+test('retuning the head\'s size changes no shader text: it reaches every program as one uniform', () => {
+  assert.match(shaderText(CHEVRON_GLSL), /min\(uChevHead\.x \* R, max\(uChevHead\.y \* R, uChevHead\.z \* wpc\)\)/);
+  assert.match(shaderText(CHEVRON_GLSL), /float L = uChevHead\.w \* hw/);
+  assert.doesNotMatch(shaderText(VESSEL_FS), /0\.85 \* R|0\.92 \* R|4\.2 \* wpc|2\.8 \* hw/);
+  assert.doesNotMatch(shaderText(MICRO_FS), /0\.85 \* R|0\.92 \* R|4\.2 \* wpc|2\.8 \* hw/);
+  const u = CHEV_UNIFORMS.uChevHead.value;
+  assert.deepEqual([u.x, u.y, u.z, u.w], [CHEV.SHARE_MAX, CHEV.SHARE, 0.5 * CHEV.MIN_W_PX, 2 * CHEV.LEN_OF_W]);
 });

@@ -1,6 +1,6 @@
-// The fluid balance as a frame (2D: tool-fluid.js, looks chart-looks/fluid.js, host 'fluid'). Three pictures in one card: the flow picture (the lymph made and where it goes), the day card
-// (window: two tiles, a number and a thin gauge each, the answer in a sentence) and the forces strip across the sinusoid wall. The page rules of the 2D card (app-11-deck-visuals.css .gf, .gs,
-// .gc-*) are written here as em of the host size: the same rows, gaps, paddings and multipliers. Pieces that carry a look entry ask the 2D table for their colour, width, dash and size.
+// The fluid balance as a frame (tool-fluid.js, looks chart-looks/fluid.js, host 'fluid'). Three pictures in one card: the flow picture (the lymph made and where it goes), the day card
+// (window: two tiles, a number and a thin gauge each, the answer in a sentence) and the forces strip across the sinusoid wall. The page rules of the card (app-11-deck-visuals.css .gf, .gs,
+// .gc-*) are written here as em of the host size: the same rows, gaps, paddings and multipliers. Pieces that carry a look entry ask the table for their colour, width, dash and size.
 import type { ChartCtx } from '../Chart.tsx';
 import { measure } from '../measure.ts';
 import { look, type Look } from '../looks.ts';
@@ -11,7 +11,6 @@ import {
   BAND_N, END_POINT, END_ROUND, FLOW_H, NAMES, bandPts, dayWords, fluidDay, fluidFlows, fluidWords, forcesWords, gaugeParts, mlInt, mlMin, nodeValue, partPts, tugParts,
   type EndKind, type Forces, type Fluid, type NodeId,
 } from './model.ts';
-import { NOT_SHOWN } from '../fmt.ts';
 import { wallBlock, wallLabel } from './wall.ts';
 
 export interface FluidOpts {
@@ -38,22 +37,11 @@ const WORDS_CAVEAT = 'Model rates, not clinical figures.';
 const a = (c: Rgba, k: number): Rgba => [c[0], c[1], c[2], c[3] * k];
 const fillOf = (k: Look): Rgba => a(k.fill ?? [0, 0, 0, 0], (k.opacity ?? 1) * (k.fillOpacity ?? 1));
 const penOf = (k: Look, o: number = 1) => ({ color: a(k.stroke!, o * (k.strokeOpacity ?? 1)), w: k.width ?? 1, dash: k.dash, cap: k.cap, join: k.join });
-/** words cut with an ellipsis to w px (the 2D chips never wrap: white-space nowrap, text-overflow ellipsis) */
-function ellip(s: string, w: number, size: number, weight: number): string {
-  if (measure(s, size, weight) <= w + 1e-6) return s;
-  let t = s;
-  while (t.length > 1 && measure(`${t}…`, size, weight) > w) t = t.slice(0, -1);
-  return `${t}…`;
-}
-
 
 /** The widest numbers the card can print (mL/day, mmHg), for the room its words take: a card keeps the line count of its longest wording at its width, so it never changes size
  *  when the patient moves (owner's rule "grow": a card never changes size on screen; 1 Dec, the lymph card was 18 px shorter on an iPhone once ascites built). */
 const ML = '88,888', MM = '88.8';
 const DAY_TITLES = ['Ascites accumulating', 'Ascites decreasing', 'Ascites stable', 'No ascites'];
-const DAY_DETAILS = [`Transudation ${ML}; peritoneal reabsorption ${ML}.`, `Transudation ${ML}; no peritoneal reabsorption.`, `No transudation; peritoneal reabsorption ${ML}.`,
-  `Liver ${ML} + gut ${ML}, all drained; ${ML} capacity unused.`];
-const DAY_FOOTS = [`Capacity ${ML} · full`, `ΔP ${MM} − σΔπ ${MM}`];
 const FLOW_WORDS = [`Ascites accumulates at about ${ML} mL/day.`, `Ascites decreases by about ${ML} mL/day.`, 'Ascites is stable: peritoneal reabsorption matches transudation.',
   `No ascites: the lymphatics drain all the lymph made, with ${ML} mL/day of capacity unused.`];
 const FORCES_NET = `Hydrostatic ${MM} − oncotic ${MM} = net ${MM} outward`;

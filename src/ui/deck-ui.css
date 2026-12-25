@@ -13,13 +13,32 @@
   -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
 }
 .deck-ui[data-device="phone-portrait"], .deck-ui[data-device="phone-landscape"] { --rise: 16px; }
-/* a stacked screen's data card: the 2D app's 10 px by 12 px */
+/* a stacked screen's data card: the 10 px by 12 px */
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card[data-card="ladder"] .dk-in { padding: 10px 12px; }
 /* a stacked words card keeps its foot clear for the pill that stands in it (--pill-room: plan.ts pillRoom, the planner's own number, L-02), and for a lens key beside the pill that stands taller
    than it (key-dock.ts keyRise: --key-rise, set before the card shows). A data card (the ladder, a summary table) has no pill in it and keeps no foot (L-15, 4 Dec). */
-.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--key-rise, 0px)); }
-/* an iPhone's credit row (plan.ts CRED_ROW, written on the card as --cred-row) stands under the pill in the same foot; 2D shows it from 601 px tall (plan.ts credRow), and the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
-@media (min-height: 601px) { .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--cred-row) + var(--key-rise, 0px)); } }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos:not([data-order])) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--key-rise, 0px)); }
+/* (words on top, plan.ts wordsOnTop: the pill stands at the head; the instrument card stands at the foot with the credit's row, its handle at its top, where it tucks from) */
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos[data-order="foot"]) .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: var(--sp-3); }
+.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-pos[data-order="foot"] .dk-card .pz-grip { bottom: auto; top: 3px; }
+.deck-ui[data-layout="tablet-tall"] .dk-pos[data-order="foot"] .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-top: 16px; }   /* (the handle stands in it) */
+.deck-ui[data-layout="tablet-tall"] .dk-pos[data-order="foot"] .dk-card .pz-grip { top: 8px; }
+/* (the slide list keeps its place over the foot and stops under the pill at the head) */
+.deck-ui.deck-ui[data-bar-head] .pz-jump { max-height: calc(100% - var(--safe-t) - var(--safe-b) - 144px); }
+/* (the controls stand bare in the teaching card's top line, his pick of 22 Dec: no glass of their own, the talk's tab at the left, the title under them) */
+.deck-ui .dk-bar[data-edge="head"]::before { opacity: 0; }
+.deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .dk-in { padding-top: var(--sp-4); }
+.deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .pz-tabname { right: auto; left: 0; border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; padding-inline: var(--pad-x) var(--sp-3); }
+/* (The tab's letters start on the words' own margin, whichever side it stands; pick B's one edge.) */
+.deck-ui .dk-card[data-card="teach"] .pz-sitetab { padding-left: var(--pad-x); }
+.deck-ui .dk-card[data-card="teach"] .pz-tabname { padding-right: var(--pad-x); }
+/* A teaching card's title stands centred (Mohammad, 21 Dec); its lines still fill the card (never balanced, tests/title-measure.test.ts). */
+.deck-ui .dk-card[data-card="teach"] .pz-h { text-align: center; }
+/* an iPhone's credit row (plan.ts CRED_ROW, as --cred-row) stands under the pill, shown from 601 px tall (plan.ts credRow); the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
+@media (min-height: 601px) {
+  .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos:not([data-order])) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--cred-row) + var(--key-rise, 0px)); }
+  .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos[data-order="foot"]) .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--cred-row) + var(--sp-2)); }
+}
 .deck-ui [hidden] { display: none !important; }
 
 /* ── a card's place (transform only) and its surface ── */
@@ -32,38 +51,38 @@
   position: relative; box-sizing: border-box; overflow: hidden; pointer-events: auto;
   touch-action: none;   /* (every touch on the slide is the deck's: sideways moves the talk, up and down the instrument card; swipe-own.ts) */
 }
-/* The card's surface, type and colours are the 2D app's own rules, lifted unchanged (src/ui/styles: .pz-shade, .pz-text, .pz-data, .pz-bar). Those rules also place the cards on
-   their screen; here the planner has placed them (.dk-pos), so the place-taking properties are taken back, at a specificity above the 2D selectors that set them. */
+/* The card's surface, type and colours are the rules, lifted unchanged (src/ui/styles: .pz-shade, .pz-text, .pz-data, .pz-bar). Those rules also place the cards on
+   their screen; here the planner has placed them (.dk-pos), so the place-taking properties are taken back, at a specificity above the selectors that set them. */
 .deck-ui.pz .dk-card[data-card].pz-shade, .deck-ui.pz .dk-card[data-card].pz-data {
   position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: auto; max-height: none; margin: 0; padding: 0; pointer-events: auto; translate: none;
 }
-/* The planner's width is the card's width, always. The lifted 2D rules size a data card by its instrument (app-11 `.pz-data.has-tool:has(.pz-tool:is([data-kind="curve"], [data-kind="course"]))`, app-05 `:has(... flowtime)`,
+/* The planner's width is the card's width, always. The lifted rules size a data card by instrument (app-11 `.pz-data.has-tool:has(.pz-tool:is([data-kind="curve"], ...))`, app-05 `:has(... flowtime)`,
    `.has-tool`, `.tiles-only` and their `max-width`): each of those carries a `:has()`, so each outranks the reset above, and the HVPG-and-PPG chart's card stood 480 px wide under a words card 680 px wide
    (Mohammad, 20 Nov: "the instrument card is width smaller wtf"; the pair shares one width, plan.ts). `!important` here, so no lifted rule, present or future, can take the width back. */
 .deck-ui.pz .dk-card[data-card]:is(.pz-shade, .pz-data) { width: auto !important; min-width: 0 !important; max-width: none !important; }
 .deck-ui.pz .dk-card[data-card] > .dk-in.pz-text { position: static; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: auto; max-height: none; height: auto; margin: 0; }
 .deck-ui.pz .dk-card[data-card].pz-data > .dk-in { display: flex; flex-direction: column; gap: var(--pz-gap); }
-/* 2D's profile and flows boxes are containers (app-11-deck-visuals.css `.pz-data > .pz-tool`: the chart's height is a share of the box's width, `62cqi`); here the card's words sit in `.dk-in`, one level down */
+/* the profile and flows boxes are containers (app-11-deck-visuals.css `.pz-data > .pz-tool`: the chart's height is a share of its width, `62cqi`); here the words sit in `.dk-in`, one level down */
 .deck-ui.pz:not(.stack):not(.low) .pz-data > .dk-in > .pz-tool:is([data-kind="profile"], [data-kind="flows"]) { container-type: inline-size; }
-/* ── the cards that stand alone in the middle: 2D's `.pz-panel` (the outline, the quick check) and `.pz-case` ──
-   Their surface, type, padding, gap, corner and shadow are the lifted 2D rules (src/ui/styles/app-04-presenter.css, app-05); the planner places them (plan.ts centredBox, the same
-   measures as 2D's CSS), so the place-taking properties are taken back here and the card's words sit in a column that carries 2D's own gap. The padding stays on the card, as in 2D.
-   A panel keeps 2D's reading width (app-09 `.pz-rw-*`, a share of its box, which here is the planner's slot), so it is narrower than the slot on a wide screen and a phone on its side:
+/* ── the cards that stand alone in the middle: the `.pz-panel` (the outline, the quick check) and `.pz-case` ──
+   Their surface, type, padding, gap, corner and shadow are the lifted rules (src/ui/styles/app-04-presenter.css, app-05); the planner places them (plan.ts centredBox, the same
+   measures as the lifted CSS), so the place-taking properties are taken back here and the card's words sit in a column that carries the gap. The padding stays on the card, as before.
+   A panel keeps the reading width (app-09 `.pz-rw-*`, a share of its box, which here is the planner's slot), so it is narrower than the slot on a wide screen and a phone on its side:
    it is centred in the slot (margin-inline auto), never hung from its left edge (4 Dec: the Mac title card stood 98 px left of centre; tests/centred-panel.test.ts). */
 .deck-ui.pz .dk-card.pz-panel, .deck-ui.pz .dk-card.pz-case { position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: auto; max-height: none; margin: 0 auto; translate: none; pointer-events: auto; }
 .deck-ui.pz .dk-card.pz-case { opacity: 1; }
 .deck-ui.pz .dk-card:is(.pz-panel, .pz-case) > .dk-in { display: flex; flex-direction: column; gap: inherit; align-items: inherit; align-self: stretch; min-width: 0; padding: 0; }
 .dk-pos[data-centred] > .dk-plate { opacity: 0; visibility: hidden; transition: opacity var(--d-small) var(--ease), visibility var(--d-small) linear; }
 .deck-ui .pz-veil { z-index: 0; }
-.deck-ui .pz-veil.soft { opacity: 0.5; }   /* the quick check (2D has none): the figure the talk ended on stays in view behind it, never a black screen in a dark look */
+.deck-ui .pz-veil.soft { opacity: 0.5; }   /* the quick check: the figure the talk ended on stays in view behind it, never a black screen in a dark look */
 
 /* every touch that lands on the slide's own pieces (the root, the cards' places, the pill) is the deck's: nothing here lets the browser take a touch over as a pan or a zoom (a touch that did was cancelled after its first move, and the swipe never began) */
 .deck-ui, .deck-ui .dk-pos, .deck-ui .dk-bar, .deck-ui .dk-card :not(input) { touch-action: none; }
-/* the quick check's list is a scroll box in 2D's rules, and a touch inside a scroll box takes that box's own touch-action, not the card's: the list never scrolls here (a card pages, it does not scroll), so a swipe that starts on a question is the card's */
+/* the quick check's list is a scroll box in the lifted rules and a touch in it takes the box's touch-action, not the card's: the list never scrolls here, so a swipe from a question is the card's */
 .deck-ui .dk-card .pz-check { overflow: visible; }
 .deck-ui[data-layout="phone"] .dk-card .pz-check, .deck-ui[data-layout="tablet-tall"] .dk-card .pz-check, .deck-ui[data-layout="phone"] .dk-card .pz-check *, .deck-ui[data-layout="tablet-tall"] .dk-card .pz-check * { touch-action: none; }
 
-/* the outer shadow is the plate's (a height glide clips the card); the card keeps the 2D hairline */
+/* the outer shadow is the plate's (a height glide clips the card); the card keeps the hairline */
 .deck-ui.pz .dk-card[data-card].pz-shade, .deck-ui.pz .dk-card[data-card].pz-data { box-shadow: inset 0 0 0 1px var(--glass-edge); }
 /* the shadow lives on a plate behind the card so a height glide can scale it (clip-path would cut a shadow off) */
 .dk-plate { position: absolute; left: 0; top: 0; width: 100%; border-radius: var(--r); transform-origin: 50% 0; pointer-events: none;
@@ -77,7 +96,7 @@
 .dk-in { padding: var(--pad-y) var(--pad-x); }
 
 /* ── type ──
-   The words' type (.pz-kick, .pz-h, .pz-line, .pz-eq, .pz-val, .pz-term) and the data card's (.pz-dh, .pz-tile) are the lifted 2D rules. What is left here is the card-owned bits. */
+   The words' type (.pz-kick, .pz-h, .pz-line, .pz-eq, .pz-val, .pz-term) and the data card's (.pz-dh, .pz-tile) are the lifted rules. What is left here is the card-owned bits. */
 /* A data card's title that must wrap breaks in the middle, in two even lines: "WHERE PORTAL BLOOD GOES, % OF PORTAL / FLOW" left one word alone on its second line (Mohammad, 25 Nov). One rule on the one header every data card uses; a title that fits one line is untouched, and the line count (so the card's height) does not change. */
 .pz-dh > span:first-child { text-wrap: balance; }
 .dk-num { font-variant-numeric: tabular-nums lining-nums; font-weight: 600; white-space: nowrap; }
@@ -100,11 +119,11 @@
 
 /* ── the wallet's strip (iPhone) ── */
 .dk-strip { box-sizing: border-box; display: block; width: 100%; height: 48px; padding: 0; margin: 0; color: var(--text); text-align: left; cursor: pointer; pointer-events: auto; touch-action: none; -webkit-tap-highlight-color: transparent; font: inherit; }
-/* (width !important: the 2D phone rule `.pz-shade.stack { width: auto !important }` shrank this button to its empty content, so on a phone the strip of a data card too tall to show was a 2 px stub with its grab bar hanging off the left edge: the grey bar at top left on fibrosis and spleen stiffness, 22 Nov) */
-/* the strip is the 2D wallet's: its glass, hairline and radius are .pz-shade.pz-card, its grab bar and name the .pz-shuf pseudo-elements; the planner places it (.dk-pos) */
+/* (width !important: the phone rule `.pz-shade.stack { width: auto !important }` shrank it to its content: a 2 px stub on a phone, the grey bar top left on fibrosis and spleen stiffness, 22 Nov) */
+/* the strip is the wallet's: its glass, hairline and radius are .pz-shade.pz-card, its grab bar and name the .pz-shuf pseudo-elements; the planner places it (.dk-pos) */
 .deck-ui.pz .dk-strip.pz-shade { position: relative; inset: auto; left: auto; right: auto; top: auto; bottom: auto; width: 100% !important; max-height: none; margin: 0; padding: 0; }
 .deck-ui.pz .dk-strip.pz-shuf::after { opacity: 1; }
-.dk-strip[data-dock] { height: 34px; }   /* the data card put away: 2D's closed card's edge, 34 px, its grab bar in the foot (.pz-grip's place) and no name */
+.dk-strip[data-dock] { height: 34px; }   /* the data card put away: the closed card's edge, 34 px, its grab bar in the foot (.pz-grip's place) and no name */
 .deck-ui.pz .dk-strip[data-dock].pz-shuf::after { content: none; }
 .deck-ui.pz .dk-strip[data-dock].pz-shuf::before { top: auto; bottom: 3px; }
 .dk-strip[data-phase="wait"] { opacity: 0; visibility: hidden; }
@@ -128,9 +147,14 @@ body[data-jump] .lb-key-layer { --kg-w: 0px; --kg-h: 0px; }
 body[data-card-zoom] { --lb-fade: var(--d-zoom-in); }
 /* (the jump list hides the key: the glass draws back with it) */
 body[data-jump] .deck-ui .dk-bar { --dk-face: -1px; }
+/* An iPhone runs the talk (deck/remote): the buttons leave the big screen and the glass draws back to the colour key, or away where no key is up. */
+.deck-ui .dk-bar[data-remote] { pointer-events: none; }
+.deck-ui .dk-bar[data-remote] > :not(.dk-settings), .deck-ui .dk-bar[data-remote] .dk-settings > .ib { opacity: 0; pointer-events: none; }
+.deck-ui .dk-bar[data-remote][data-keyed] { --dk-face: -1px 100% -1px calc(-1px - var(--key-l, 0px)); }
+.deck-ui .dk-bar[data-remote]:not([data-keyed])::before, html[data-noglass] .deck-ui .dk-bar[data-remote]:not([data-keyed]) { opacity: 0; }
 /* (blur off: the same face, glass.css, with no blur; it eases its reach the same way) */
 html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
-/* the 2D app's pill (.pz-bar.pzb-pill): 44 px tall, back, where you are, next, settings; a wide screen's lower right, a phone's inside the words card's foot */
+/* the pill (.pz-bar.pzb-pill): 44 px tall, back, where you are, next, settings; a wide screen's lower right, a phone's inside the words card's foot */
 .dk-bar { position: absolute; z-index: 4; pointer-events: auto; box-sizing: border-box; }   /* above the cards: on a phone the pill stands inside the words card's foot, and the cards come after it in the page */
 .deck-ui .pz-jump { z-index: 5; }   /* the slide list over the pill */
 .deck-ui[data-layout="phone"] .dk-bar.phone { display: inline-flex; border-radius: var(--r-card); }
@@ -138,7 +162,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
    docs/approved/slide-pill.md, key-dock.ts phoneCell and phoneIcon; every button keeps its 44 px tap box by reaching over its
    neighbours' edges (--tap-ox each side), so a narrower cell is not a smaller target */
 .deck-ui[data-layout="phone"] .dk-bar.phone { --tap-ox: calc((44px - var(--cell, 40px)) / 2); }   /* (how far each button's box reaches over its slot, each side: the one number the margins and the tap cells below share) */
-.deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 3px; }   /* (an upright iPad: 2D's own `.pz.stack .pz-bar .ib { margin: -4px -3px }`, tests/tap-cells.test.ts holds the 3) */
+.deck-ui[data-layout="tablet-tall"] .dk-bar.phone { --tap-ox: 3px; }   /* (an upright iPad: the `.pz.stack .pz-bar .ib { margin: -4px -3px }`, tests/tap-cells.test.ts holds the 3) */
 .deck-ui[data-layout="phone"] .dk-bar.phone .ib { width: 44px; height: 44px; margin: 0 calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone"] .dk-bar.phone .ib :is(svg, .ic) { width: var(--icon, 20px); height: var(--icon, 20px); }
 /* The pill's two ends (Back, Exit) are 28 px slots, not 32 (Plan 44, Mohammad 23 Nov: "on iPhone make the pill little less wide"): the same rule with a deeper reach, 8 px each side, so the box is still 44 px, the icon is still
@@ -169,27 +193,27 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 
 /* ── a number rolling: its rules are in shell/global.css, the boot sheet, because the bar and the patient switch roll numbers before this sheet is read (tests/boot-css.test.ts) ── */
 
-/* ── the name tab is 2D's `.pz-tabname` (src/ui/styles/app-04-presenter.css), unchanged; only the half tab of air under it is here ── */
-/* half a tab's height of air between the tab strip and the title (2D `.pz-tabgap`) */
+/* ── the name tab is the `.pz-tabname` (src/ui/styles/app-04-presenter.css), unchanged; only the half tab of air under it is here ── */
+/* half a tab's height of air between the tab strip and the title (`.pz-tabgap`) */
 .dk-tabgap { display: block; height: calc(var(--pz-tabh) * 0.5); }
-/* The tab stands at its own size whatever the card's fit: 2D's `.pz-panel > .pz-tabname { zoom: 1 }` names a child of the panel, but here the tab is inside `.dk-in`, which the fit zooms (`.pz-panel > *`,
+/* The tab keeps its size whatever the card's fit: the lifted `.pz-panel > .pz-tabname { zoom: 1 }` names a child of the panel, but the tab is inside `.dk-in`, which the fit zooms (`.pz-panel > *`,
    `.pz-text > *`), so a fitted card drew its tab under 12 px, and its 12 px set every tabbed panel's zoom floor to 1 (text-floor.ts NOT_ZOOMED). Counter-zoomed, the tab is 12 px at any fit. */
 .dk-card .pz-tabname { zoom: calc(1 / var(--pz-fit, 1)); }
 
-/* ── the opening card: the 2D "Outline and objectives" (a numbered run of sections, the objectives ticked on a tinted card) ── */
+/* ── the opening card: the "Outline and objectives" (a numbered run of sections, the objectives ticked on a tinted card) ── */
 
-/* ── the quick check (2D `.pz-check`): numbered questions, a tap opens the answer under its question ── */
+/* ── the quick check (`.pz-check`): numbered questions, a tap opens the answer under its question ── */
 
 /* ── the summary table (visual: table) ── */
 .sr-only { display: block; position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
-/* The table is 2D's own (styles `.pz-table`: one heading row, a row per patient, arrows in the cells; on a phone each row is one line of a grid). What is added here: the Doppler column is wider than a
+/* The table is the (styles `.pz-table`: one heading row, a row per patient, arrows in the cells; on a phone each row is a grid line). What is added here: the Doppler column is wider than a
    pressure's, a row's note stands under it across the row, a cell that is still being worked out is a faint bar, and the Doppler trace is the charts' drawer. */
 .dk-tpend { display: inline-block; width: 2.4em; height: 0.55em; border-radius: 0.3em; background: currentColor; opacity: 0.22; vertical-align: -0.05em; }
 .dk-tnone { display: block; text-align: center; color: var(--text-3); }
 .pz-table td.wave { padding-block: 2px; }
 .pz-table .dk-tfind { margin-top: .25em; }   /* (a row's finding: the quiet line under its name, the size of a `vs` line) */
 .pz-table td.wave .dk-wave { display: block; width: 100%; animation: dk-fade 0.6s ease-out both; }   /* (own pace: a trace eases in when it is drawn; baked, that is the card's first frame) */
-/* One line per case at EVERY width (docs/approved/comparison-table.md; Prehepatic review 1, 23 Nov 2026): the phone's grid rows were behind a media query, so a laptop took 2D's old wide table, with the group headings
+/* One line per case at EVERY width (docs/approved/comparison-table.md; Prehepatic review 1, 23 Nov): the grid rows were behind a media query, a laptop got the old wide table, with the group headings
    (REFERENCE, NO CIRRHOSIS...) over the names and a name column a third of the table. The grid is the table's own now: the name has the room its words need (`--dk-name`: the fewer value columns the wider),
    the value columns and the Doppler share the rest, and a case's finding is the small line under its name. No group heading anywhere. */
 .pz-table.dk-pztable { --dk-name: max(calc(14.5rem - var(--nc) * 1.1rem), calc(var(--dk-wn, 0) * .62em + 20px)); }   /* (the name's least width: the fewer value columns, the wider) */
@@ -213,7 +237,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .pz-panel.pz-tight { gap: var(--sp-2); padding-bottom: var(--sp-3); }
 /* (a stacked phone's panel sets its own gap and padding with three classes, app-05 `.pz.stack .pz-panel` (12 and 16 px), which the rule above never beat: HVPG 17 stood 13.2 px past at 440 x 736 with the class on, 12 Dec) */
 .pz.stack .pz-panel.pz-tight { gap: var(--sp-2); padding-bottom: var(--sp-3); }
-/* (2D pinned a table's legend to the foot of a table that scrolls; nothing scrolls in a card here, so a pinned legend only ever stood over the rows a clipped card cut off: it follows the last row, A-D1 of capture 3531bdfa) */
+/* (a legend pinned to the foot of a scrolling table; nothing scrolls here, so a pinned legend only stood over rows a clipped card cut off: it follows the last row, A-D1 of capture 3531bdfa) */
 .deck-ui .pz-table .pz-foot { position: static; }
 .pz-table.dk-pztable .tn { margin: 0; line-height: 1.15; overflow-wrap: normal; -webkit-hyphens: manual; hyphens: manual; }
 .deck-ui .pz-table.dk-pztable tbody tr th[scope="row"] .pz-kick { display: none; }
@@ -223,7 +247,7 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 .pz-table td.wave { position: relative; min-width: 0; }
 .pz-table td.wave .dk-noflow { position: absolute; inset: auto 10px 3px; white-space: nowrap; }
 /* The trace and its label keep 10 px of air each side inside the cell (WAVE_AIR_PX, table-wave.ts): the cell's own padding was 2 px on a phone and the last column's trace ran to the table's edge and clipped there (Dual supply 11, 28 Nov). The trace's height is still read from the cell's width WITH that air, so no row changes height. */
-.deck-ui .pz-table.dk-pztable tbody td.num.wave { padding-inline: 10px; }   /* (a longer selector than 2D's `.pz:not(.stack) … td.num` that sets .45em) */
+.deck-ui .pz-table.dk-pztable tbody td.num.wave { padding-inline: 10px; }   /* (a longer selector than the `.pz:not(.stack) … td.num` that sets .45em) */
 
 /* ── settings ── */
 .dk-settings { position: relative; }
@@ -233,12 +257,12 @@ html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--glide-ms, 
 
 /* (The glass is one style in glass.css, for every panel, menu, pill and card.) */
 
-/* The level rail's block (2D presenter-cards.js railBlock: a rounded box hatched at 45 degrees in neutral ink, round the blocked level's whole bar; it was the danger red until 4 Dec, C-08: red is failure only). 2D draws it as a GPU
-   model; here it is one static background, so nothing is painted per frame. The rest of the rail is 2D's own stylesheet (styles/app-04-presenter.css). */
+/* The level rail's block (railBlock: a rounded box hatched at 45° in neutral ink, round the blocked level's bar; it was the danger red until 4 Dec, C-08: red is failure only). It was a GPU
+   model; here it is one static background, so nothing is painted per frame. The rest of the rail is the stylesheet (styles/app-04-presenter.css). */
 .pz-rail-blk { box-sizing: border-box; border: 1.2px solid color-mix(in srgb, var(--text) 45%, transparent); border-radius: var(--r-control);
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--text) 30%, transparent) 0 3.5px, color-mix(in srgb, var(--text) 6%, transparent) 3.5px 7px); }
 
-/* ── card zoom (2D card-zoom.js, app.css .pz-zscrim): the tapped card grows to the middle, the page dims a little, the figure's labels sit out ── */
+/* ── card zoom (card-zoom.js, app.css .pz-zscrim): the tapped card grows to the middle, the page dims a little, the figure's labels sit out ── */
 .deck-ui .pz-zveil { position: absolute; inset: 0; z-index: 1; background: color-mix(in srgb, var(--stage-bg) 20%, transparent); opacity: 0; pointer-events: none; cursor: zoom-out; transition: opacity var(--d-zoom-out) var(--ease-arrive); }
 .deck-ui .pz-zveil.on { opacity: 1; pointer-events: auto; transition-duration: var(--d-zoom-in); }
 /* One panel of a grid zoomed (Plan 43 part B: a ladder's cell, card-zoom.ts `cell`): the card lets the grown panel out (it clips its own corners otherwise), the panel stands over its neighbours on its own opaque
@@ -255,7 +279,7 @@ body[data-card-zoom] .lb-layer:not(.lb-key-layer) { opacity: 0; transition: opac
 body[data-card-zoom] .lb-key-layer .lb-key { opacity: 0; }   /* (the key fades itself: its layer holds glass, deck-fade-blur.test.ts) */
 /* A zoomed card owns the screen: the slide pill fades with the veil and comes back as the card starts home (Plan 44: data-card-zoom is "" going in, "up" landed, "back" going home).
    The pill holds glass (its frost is .dk-bar::before, glass.css), so the whole never fades, or the frost would go flat on the first frame (deck-fade-blur.test.ts): its face and its parts do, on the veil's own timing.
-   (!important: 2D's button rules are more specific and carry a transition list of their own.) While it is hidden it takes no touch, so a tap where it stood reaches the card or the veil, which both put the card home. */
+   (!important: the lifted button rules are more specific and carry their own transition list.) While hidden it takes no touch, so a tap there reaches the card or the veil, both put the card home. */
 html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive), inset var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 /* (reduced motion: the glass takes the key in at once; the key's words still fade) */
 /* Reduce Motion: the face still reaches for the key, as a short reveal over --d-small, never a jump in width (his "yes, all four", 4 Dec M-11; lens-key.md); the key's clip goes with it */
@@ -281,15 +305,15 @@ html[data-noglass] .deck-ui .dk-bar[data-leaving] { opacity: 0; transition: opac
 .dk-card { z-index: 2; }
 .dk-pos { z-index: 2; }
 
-/* The profile chart's height is the model's (charts/profile/model.ts layoutHeight: 2D's `--prof-h` worked out for the layout, at least what its plot needs), and the chart box takes it.
-   2D's CSS also gives `.pz-prof` a height of its own, a second figure for the same thing: where the two differ, the box was taller than the chart (a spare strip under "sinusoidal") or shorter (the chart over the card's foot). One source: the chart's. */
+/* The profile chart's height is the model's (charts/profile/model.ts layoutHeight: the `--prof-h` worked out for the layout, at least what its plot needs), and the chart box takes it.
+   The lifted CSS also gives `.pz-prof` a height, a second figure for the same thing: where the two differ, the box was taller or shorter than the chart. One source: the chart's. */
 .deck-ui.pz .pz-tool > .pz-prof { height: auto; min-height: 0; max-height: none; }
 
 /* The dock (ui/cards/dock.ts): up and down are the finger's on a phone or an upright iPad, wherever it lands on a card, so the browser keeps none of them */
 .deck-ui[data-layout="phone"] .dk-card, .deck-ui[data-layout="tablet-tall"] .dk-card { touch-action: none; }
 
 /* A card hangs from the edge that stays where it is when its height changes (CardFrame.tsx: the foot of a phone's words card, the middle of a centred card): the place `.dk-pos` is at is that
-   edge, a zero-height box, and the card grows from it by itself in the frame its words change. (After the 2D reset rules above: the same specificity, so it has to come last.) */
+   edge, a zero-height box, and the card grows from it by itself in the frame its words change. (After the reset rules above: the same specificity, so it has to come last.) */
 /* (the card stands in its glide windows, card-window.ts: the outer window is what hangs from the edge, and the card fills it) */
 .deck-ui.pz .dk-pos[data-anchor] > .dk-win { position: absolute; left: 0; right: 0; width: auto; margin: 0; }
 .deck-ui.pz .dk-pos[data-anchor="foot"] > .dk-win { top: auto; bottom: 0; }
@@ -299,13 +323,13 @@ html[data-noglass] .deck-ui .dk-bar[data-leaving] { opacity: 0; transition: opac
 .dk-win[data-gliding], .dk-win[data-gliding] > .dk-win-b { overflow: hidden; border-radius: var(--dk-win-r); }
 .dk-pos[data-anchor="foot"] > .dk-plate { position: absolute; left: 0; right: 0; top: auto; bottom: 0; width: auto; }
 
-/* ── the corner button that enlarges an instrument's card (2D app-09-tests.css .pz-zoomable > .pz-dh > .pz-zbtn): the rules are 2D's, with the header one box deeper (the words sit in .dk-in here);
-   the icon swap follows the zoom (2D: .pz-zoomed on the app; here body[data-card-zoom], card-zoom.ts) ── */
+/* ── the corner button that enlarges an instrument's card (app-09-tests.css .pz-zoomable > .pz-dh > .pz-zbtn): the same rules, with the header one box deeper (the words sit in .dk-in here);
+   the icon swap follows the zoom (here body[data-card-zoom], card-zoom.ts) ── */
 .pz.pz-wide .pz-data.pz-zoomable > .dk-in > .pz-dh { position: relative; padding-inline: calc(28px / var(--pz-z, 1)); }   /* (a long title wraps before the expand button's corner, 8 px short of it, and stays centered) */
 .pz.pz-wide .pz-data.pz-zoomable > .dk-in > .pz-dh:has(> .pz-hr:not([data-n="0"])) { padding-left: 0; }   /* (a head with readings is set at the left, so it keeps the room on the button's side only: its words start at the chart's own edge, not 28 px in; treatment card capture, 2 Dec; tests/card-head-edge.test.ts) */
 .pz.pz-wide .pz-data.pz-zoomable > .dk-in > .pz-dh > .pz-zbtn { display: grid; place-items: center; position: absolute; right: calc((8px - var(--hit) / 2) / var(--pz-z, 1)); top: 50%; translate: 0 -50%; width: calc(var(--hit) / var(--pz-z, 1)); height: calc(var(--hit) / var(--pz-z, 1)); margin: 0; padding: 0; border: 0; border-radius: calc(var(--r-control) / var(--pz-z, 1)); background: none; color: var(--text-3); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive); }
-/* ── an instrument card's readings, in its header (2D app-11-deck-visuals.css `.pz-data.has-tool > .pz-dh > .pz-hr`): the same rules, one box deeper, because the header sits in `.dk-in` here.
-   The 2D rules name the header as the card's direct child, so with the extra box none of them matched and `.pz-hr { display: none }` stood for every card: no instrument card showed its readings
+/* ── an instrument card's readings, in its header (app-11-deck-visuals.css `.pz-data.has-tool > .pz-dh > .pz-hr`): the same rules, one box deeper, because the header sits in `.dk-in` here.
+   The rules name the header as the card's direct child, so with the extra box none of them matched and `.pz-hr { display: none }` stood for every card: no instrument card showed its readings
    (owner, 27 Nov, Presinusoidal portal hypertension 3: the sinusoidal pressure beside the ladder was not on screen). tests/header-readings-show.test.ts holds the twin of each rule. ── */
 .pz .pz-data.has-tool > .dk-in > .pz-dh > .pz-hr:not([data-n="0"]) {
   display: flex; flex: 0 1 auto; flex-wrap: wrap; min-width: 0; max-width: 100%; align-items: baseline; justify-content: flex-start;
@@ -321,8 +345,34 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 /* The noun above a row of choices (Mohammad, 11 Dec 2026, B3 pick A; docs/approved/choice-noun.md): a noun and its row are one group in the card's column (the column's gap stays between groups, 6 px
    inside this one): the noun in the caption role, the quiet ink, centred over the row as the row is centred, plain words (no box, no tag, no underline). The row keeps its own fit and zoom rules. */
 .pz-text > .pz-abg { align-self: stretch; display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); min-width: 0; }
-.pz-abg > .pz-ab-k { margin: 0; max-width: 100%; text-align: center; font: 500 var(--t-cap) / 1.2 var(--font-ui); color: var(--text-3); }
-/* A row of choices is one row (2D presenter-ladders.js abShort, src/ui/cards/ab-short.ts): where the full names would wrap, each button that has a compact label shows it instead (the full name stays its accessible name and tooltip). */
+.pz-abg > .pz-ab-k { margin: 0; max-width: 100%; text-align: center; font: 500 calc(var(--t-cap) + var(--room) * .022) / 1.2 var(--font-ui); color: var(--text-3); }
+/* The responder rule on a ruler (mock 53, owner 21 Dec 2026): numbers above, the scale below; the mark and its label glide with a transform, nothing else moves. */
+.pz-text > .pz-rl { align-self: stretch; display: flex; flex-direction: column; gap: var(--sp-3); min-width: 0; font-family: var(--font-ui); }
+.pz-rl-nums { display: grid; grid-template-columns: auto auto auto 1fr; align-items: end; column-gap: var(--sp-3); }
+.pz-rl-n { margin: 0; display: flex; flex-direction: column; gap: var(--sp-1); min-width: 0; }
+.pz-rl-k { font: 500 var(--t-cap) / 1.2 var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.pz-rl-n .pz-val { font-size: var(--t-big); line-height: 1; }
+.pz-rl-to { padding-bottom: var(--sp-1); font-size: var(--t-body); color: var(--text-3); }
+.pz-rl-fall { align-items: flex-end; text-align: end; }
+.pz-rl-fall .pz-val { color: var(--text); }
+.pz-rl-bar { position: relative; display: grid; row-gap: var(--sp-1); transition: opacity var(--d-small) var(--ease); }
+.pz-rl-bar[data-off] .pz-rl-pin, .pz-rl-bar[data-off] .pz-rl-mark { opacity: 0; }
+.pz-rl-pin, .pz-rl-track, .pz-rl-ticks, .pz-rl-drugs { position: relative; container-type: inline-size; }
+.pz-rl-pin { height: calc(var(--t-cap) * 1.2); }
+.pz-rl-his { position: absolute; left: 0; bottom: 0; translate: clamp(2.2em, calc(var(--p) * 1cqw), calc(100cqw - 2.2em)) 0; transform: translateX(-50%); transition: translate var(--d-surface) var(--ease-move); font: 600 var(--t-cap) / 1.2 var(--font-ui); color: var(--text); white-space: nowrap; }
+.pz-rl-track { height: var(--sp-3); display: flex; }
+.pz-rl-side { display: block; flex: 0 0 auto; width: calc(var(--p) * 1%); }
+.pz-rl-side[data-drug="carvedilol"] { border-radius: var(--r-control) 0 0 var(--r-control); }
+.pz-rl-side[data-drug="propranolol"] { border-radius: 0 var(--r-control) var(--r-control) 0; }
+.pz-rl-side[data-drug="carvedilol"] { background: color-mix(in srgb, var(--text) 8%, transparent); }
+.pz-rl-side[data-drug="propranolol"] { background: color-mix(in srgb, var(--text) 20%, transparent); }
+.pz-rl-mark { position: absolute; top: calc(var(--sp-1) * -.75); bottom: calc(var(--sp-1) * -.75); left: 0; width: 2px; background: var(--text); translate: calc(var(--p) * 1cqw - 1px) 0; transition: translate var(--d-surface) var(--ease-move), opacity var(--d-small) var(--ease); }
+.pz-rl-ticks, .pz-rl-drugs { height: calc(var(--t-cap) * 1.3); }
+.pz-rl-ticks span, .pz-rl-drugs span { position: absolute; top: 0; left: 0; translate: calc(var(--p) * 1cqw) 0; transform: translateX(-50%); font: 500 var(--t-cap) / 1.3 var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.pz-rl-ticks span:first-child { transform: none; }
+.pz-rl-ticks span:last-child { transform: translateX(-100%); }
+.pz-rl-drugs span { font-weight: 600; color: var(--text-2); }
+/* A row of choices is one row (presenter-ladders.js abShort, ab-short.ts): where the full names would wrap, each button with a compact label shows it (the full name stays its accessible name). */
 .pz-abb .ab-s { display: none; }
 .pz-ab[data-compact] .pz-abb .ab-f { display: none; }
 .pz-ab[data-compact] .pz-abb .ab-s { display: inline; }
@@ -334,7 +384,7 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 /* Three choices in two rows would leave one alone on row 2: it takes the whole row, so nothing stands alone and off to one side (fitChoiceRow sets data-lone; loneOnLastRow). */
 .pz.pz .pz-ab[data-two][data-lone] > .pz-abb:last-of-type { grid-column: 1 / -1; justify-self: stretch; }
 
-/* (A pressure's name stands in one of three equal columns: it wraps inside its column, in the word only when the word is wider than the column, never on past it into the next name: "Intravariceal" lay over "Intraluminal" on a phone, 21 Nov. The 2D sheet's rule is nowrap; this file is the 3D app's own.) */
+/* (A pressure's name stands in one of three columns: it wraps inside its column, in the word only when wider, never into the next name: "Intravariceal" lay over "Intraluminal" on a phone, 21 Nov.) */
 
 /* A value's pill gives up its own padding beside punctuation (21 Nov): the pill's .45em side room read as a space, "2.2 g/dL ." and "( 59.4 kPa )". The stop (or bracket) sits at the pill's edge. */
 .pz-stop > :is(.pz-val, .pz-term) { padding-inline-end: 0; margin-inline-end: 0; }
@@ -357,7 +407,7 @@ body[data-card-zoom] .pz-zbtn :is(svg, .ic):last-child { display: block; }
 :root .pz-prail-box[data-why] .pz-prail-cap { color: var(--text-3); }
 :root .pz-prail-t b, :root .pz-prail-cap { transition: color var(--d-small) var(--ease); }
 
-/* The scope view's tap and its cone (ScopeLens.tsx; the lens itself is the 2D stylesheet's .pz-lens). The tap is a transparent circle at least 44 px across, moved over the ring by a transform each frame. */
+/* The scope view's tap and its cone (ScopeLens.tsx; the lens itself is the lifted .pz-lens). The tap is a transparent circle at least 44 px across, moved over the ring by a transform each frame. */
 .pz-lens-hit { position: absolute; left: 0; top: 0; width: 44px; height: 44px; margin: 0; padding: 0; border: 0; border-radius: 50%; background: transparent; pointer-events: auto; cursor: pointer; transform-origin: 50% 50%; -webkit-tap-highlight-color: transparent; }
 .pz-lens-hit:focus-visible { outline: 2px solid var(--focus); outline-offset: 0; }
 .pz-lens-cone { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
@@ -367,13 +417,13 @@ body[data-card-zoom] .pz-lens-cone g { opacity: 0; transition-timing-function: v
 .pz-lens-cone .halo line { stroke: var(--label-halo, var(--surface)); stroke-width: 2.2; opacity: .45; }
 .pz-lens-cone .ink line { stroke: var(--text); stroke-width: .85; opacity: .38; }
 
-/* The lens grows out of the ring by a clip, not a scale (the 2D stylesheet scaled the disc from .12: a chart measures its box by its rect, and a rect under a transform scale is that share of the box: the scope drew itself at
+/* The lens grows out of the ring by a clip, not a scale (the disc was scaled from .12: a chart measures its rect, and a rect under a scale is that share of the box: the scope drew itself at
    12 % of the lens, in its corner, outside the round clip, and the disc stood as its bare red ground; 22 Nov). A clip leaves the box at its own size from the first frame, so the scope is drawn whole. */
 .pz-lens-disc { transform: none; clip-path: circle(8px at var(--lens-ox, 50%) var(--lens-oy, 50%)); transition: clip-path var(--d-surface) var(--ease-arrive); }
 .pz-lens.on .pz-lens-disc { transform: none; clip-path: circle(100% at 50% 50%); }
 
 /* The colour key as the first row of a data card (CardKey.tsx): plain words and short colour lines in the card's own ink, no pill, no glass; it is the card's content, so it comes and goes with the card. 12 px floor. */
-.pz-ckey { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .75em; margin: 2px 0 8px; font: 400 var(--t-cap)/1.3 var(--font-ui); color: var(--text-2); }
+.pz-ckey { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .75em; margin: 2px 0 8px; font: 400 calc(var(--t-cap) + var(--room) * .022)/1.3 var(--font-ui); color: var(--text-2); }
 .pz-ckey b { font-weight: 600; color: var(--text); }
 .pz-ckey-items { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .2em .8em; }
 .pz-ckey-k { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; }
@@ -416,9 +466,9 @@ body[data-card-zoom] .pz-lens-cone g { opacity: 0; transition-timing-function: v
 .deck-ui[data-layout="phone-side"] .dk-bar.phone .dk-settings > .ib::after { content: ""; position: absolute; top: 0; bottom: 0; left: var(--tap-ox); right: var(--tap-ox); pointer-events: auto; }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:first-child::after { left: calc(-1 * var(--tap-ox)); }
 .deck-ui[data-layout="phone-side"] .dk-bar.phone > .ib:last-child::after { right: calc(-1 * var(--tap-ox)); }
-/* the type: the approved mock's sizes (title 20, words 13.5, the card's small words 12, the numbers 26: docs/approved/landscape-phone.md); nothing below 12 px */
+/* the type: the approved mock's sizes (title 22 since pick B, words 13.5, small words 12, numbers 26: docs/approved/landscape-phone.md); nothing below 12 px */
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] :is(.pz-text, .pz-panel, .pz-data, .pz-table) {
-  --s-cap: 12px; --s-lab: 13px; --s-body: 13.5px; --s-val: 16px; --s-big: 26px; --s-title: calc(20px * var(--pz-tk, 1));
+  --s-cap: 12px; --s-lab: 13px; --s-body: 13.5px; --slide-words: 13.5px; --s-val: 16px; --s-big: 26px; --s-title: calc(22px * var(--pz-tk, 1));
 }
 /* (the data card: body at the sideways floor 13 (device.ts FLOORS.body.sideways; it was 12.5) and numbers 26, as landscape-phone.md says (they were 28); 4 Dec review T-13) */
 .deck-ui.deck-ui.deck-ui.deck-ui.deck-ui.deck-ui[data-layout="phone-side"] .pz-data { --s-cap: 12px; --s-lab: 12px; --s-body: 13px; --s-val: 15px; --s-big: 26px; }

@@ -17,7 +17,7 @@ const files = walk('src');
 const text = (p: string) => readFileSync(join(root, p), 'utf8');
 
 test('every card, its plate, its carrier and all inside are never pinned at a raster scale, over an inline will-change too', () => {
-  const css = text('src/ui/css3d-over-2d.css');
+  const css = text('src/ui/base-overrides.css');
   const m = css.match(/\n:is\(([^)]*)\) \{ will-change: auto !important; \}/);
   assert.ok(m, 'the one rule is there, !important (the chart words carry their will-change inline)');
   const sel = m![1]!.split(',').map((s) => s.trim());
@@ -31,7 +31,7 @@ test('a place written for a layer of its own is whole device pixels (snap-px.ts)
   assert.equal(snapPx(-5.26, 3), -5.333333333333333);
   assert.equal(snapPx(10.4, 0), 10, 'an unknown ratio is 1');
   assert.equal(snapPx(10.4, NaN), 10);
-  for (const [f, needle] of [['src/ui/cards/CardFrame.tsx', /className="dk-pos"[^\n]*translate3d\(\$\{snapPx\(rect\.x\)\}px/], ['src/ui/charts/text-layer.ts', /translate3d\(\$\{snapPx\(w\.x\)\}px,\$\{snapPx\(w\.y/]] as const) {
+  for (const [f, needle] of [['src/ui/cards/CardFrame.tsx', /translate3d\(\$\{snapPx\(rect\.x\)\}px/], ['src/ui/charts/text-layer.ts', /translate3d\(\$\{snapPx\(w\.x\)\}px,\$\{snapPx\(w\.y/]] as const) {
     assert.match(text(f), needle, `${f} snaps its place`);
   }
   for (const f of ['src/ui/cards/CardFrame.tsx', 'src/ui/charts/text-layer.ts']) assert.doesNotMatch(text(f), /translate3d\(\$\{rect\.x\}|Math\.round\(w\.x \* 100\)/, f);
@@ -94,7 +94,7 @@ for (const [name, tScale] of [['a browser that scales a translate with the zoom'
     assert.ok(Math.abs(at.width - REST.width * 2.2) < 0.01, 'its width is s times the rest width, by layout');
     assert.equal(pg.carrier.style.v.zoom, '2.2000');
     assert.equal(pg.card.style.v.scale, undefined, 'no scale at rest'); assert.equal(pg.card.style.v.translate, undefined);
-    assert.match(pg.carrier.style.v.transform ?? '', /^translate\(/, 'a plain 2D translate, no 3D');
+    assert.match(pg.carrier.style.v.transform ?? '', /^translate\(/, 'a plain flat translate, no 3D');
     assert.equal(pg.carrier.style.v.transition, 'none', 'the swap is not eased');
   });
 }
@@ -163,7 +163,7 @@ test('the card measures its own height through the carrier zoom (a rect under it
   assert.equal((t.match(/\/ \(scaleOf\(el\) \* carrierZoomOf\(el\)\)/g) ?? []).length, 2, 'both measures divide it out');
 });
 
-test('a carrier the ?zoom2d flag wrote flat is laid out too, and put back as it was', () => {
+test('a carrier the ?zoomflat flag wrote flat is laid out too, and put back as it was', () => {
   const pg = page({ rest: REST });
   pg.carrier.style.setProperty('transform', `translate(${REST.left}px, ${REST.top}px)`);
   const got = settleByZoom([{ els: [pg.card as never], rest: REST, unit: 1 }], CUR, CX, CY, 2);

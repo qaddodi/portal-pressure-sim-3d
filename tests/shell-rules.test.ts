@@ -1,5 +1,5 @@
-// The shell's pure rules against the 2D app's: the generated words are current, the search ranks as the palette does, deep links read as main.js reads them, the view pills
-// follow view-tap.js, Settings lists every 2D row once, and the commands the empty field offers all have work behind them.
+// The shell's pure rules: the generated words are current, the search ranks as the palette does, deep links read as main.js reads them, the view pills
+// follow view-tap.js, Settings lists every row once, and the commands the empty field offers all have work behind them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -14,7 +14,7 @@ import { SECTIONS } from '../src/ui/settings/rows.ts';
 import { freeRoom, usesBottomBar, footHeight } from '../src/ui/shell/room.ts';
 import { fmtClock } from '../src/ui/shell/transport.ts';
 import { resetUrl } from '../src/ui/shell/reset.ts';
-import { feedbackHref } from '../src/ui/shell/feedback.ts';
+import { feedbackReport } from '../src/ui/shell/feedback.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 
@@ -61,7 +61,7 @@ test('view pills: a second tap refits; the pill shows every view from any view; 
   assert.equal(zoomInDisabled('sinusoid'), true);
 });
 
-test('Settings: every 2D row once, in its sheet order, and none that the 2D sheet does not have', () => {
+test('Settings: every row once, in its sheet order, and none that the sheet does not have', () => {
   const labels = SECTIONS.flatMap((s) => s.rows.map((r) => `${r.row.section ?? 'Top'}/${r.row.label}`));
   assert.equal(new Set(labels).size, labels.length);
   const inv = UI.settings.filter((r) => r.kind !== 'title').map((r) => `${r.section ?? 'Top'}/${r.label}`);
@@ -82,7 +82,7 @@ test('the figure\'s room: a laptop keeps the top bar and the play bar; a phone k
   assert.ok(footHeight('phone-portrait') > footHeight('desktop'));
 });
 
-test('the clock reads as the 2D timeline\'s: m:ss, then h:mm:ss, then the day alone', () => {
+test('the clock reads as the timeline\'s: m:ss, then h:mm:ss, then the day alone', () => {
   assert.equal(fmtClock(14, 0), '0:14');
   assert.equal(fmtClock(3725, 0), '1:02:05');
   assert.equal(fmtClock(8, 142), 'Day 142');
@@ -92,9 +92,9 @@ test('Reset everything reloads to the healthy patient and keeps no talk or cache
   assert.equal(resetUrl('https://x.test/app/?script=hvpg&slide=3&r=99#a'), 'https://x.test/app/?preset=healthy');
 });
 
-test('Send feedback is a draft in the viewer\'s own mail app with what a report needs', () => {
-  const h = feedbackHref('a@b.test', { build: 'PREVIEW · abc12345', device: 'UA', screen: '390 × 844 at 3×', view: 'https://x.test/?preset=healthy' });
-  assert.ok(h.startsWith('mailto:a@b.test?subject=Portal%20Pressure%20Simulator%20feedback&body='));
-  const body = decodeURIComponent(h.split('body=')[1]);
-  for (const k of ['Build: PREVIEW · abc12345', 'Device: UA', 'Screen: 390 × 844 at 3×', 'View: https://x.test/?preset=healthy']) assert.ok(body.includes(k));
+test('Copy feedback report is the title, then what a report needs, as plain text to paste anywhere', () => {
+  const t = feedbackReport({ build: 'PREVIEW · abc12345', device: 'UA', screen: '390 × 844 at 3×', view: 'https://x.test/?preset=healthy' });
+  assert.ok(t.startsWith('Portal Pressure Simulator feedback\n\nWhat happened, and what did you expect to happen?'));
+  for (const k of ['Build: PREVIEW · abc12345', 'Device: UA', 'Screen: 390 × 844 at 3×', 'View: https://x.test/?preset=healthy']) assert.ok(t.includes(k));
+  assert.ok(!/mailto|@/.test(t), 'no address, no mail link');
 });

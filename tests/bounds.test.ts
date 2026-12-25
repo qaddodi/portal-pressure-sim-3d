@@ -30,7 +30,7 @@ test('the shaders\' own maxima are the numbers the keeper pads with: the swell c
   assert.ok(VESSEL_VS.includes('shadowPx * wpcV / vU') && VESSEL_VS.includes('(inflate + radius * rkE * (swell * narrowK - 1.0) + inkW + shW + (lumenW + inkW + shW) *'), 'the displacement the pad is derived from');
   assert.ok(TUBE_SAG > 0 && TUBE_SAG < 0.1);
   assert.ok(ORGAN_INK_VS.includes(`* ${ORGAN_FIGURE_UNITS}.0;   // the figure's units under one CSS px here`), 'the organ hull\'s units');
-  assert.ok(ORGAN_INK_VS.includes('w += 1.0 / max(dpr, 1.0)') && ORGAN_INK_VS.includes('(px + hiOn * hiPx) / max(wpc, 1e-6)'), 'the organ hull\'s width');
+  assert.ok(ORGAN_INK_VS.includes('max(1.0 / max(dpr, 1.0), (px + hiOn * hiPx) / max(wpc, 1e-6))'), 'the organ hull\'s width');
 });
 
 test('a registered geometry\'s sphere is its rest sphere plus the world reach plus the pixel reach at its depth; culling comes on at registration', () => {
@@ -78,7 +78,7 @@ test('a tube\'s reach is the shader\'s: inflate, the swell at its most, the face
   assert.ok(Math.abs(d.world() - (0.01 + R * (SWELL_MAX - 1) + R * SWELL_MAX * TUBE_SAG)) < 1e-12);
   assert.ok(Math.abs(d.px() - (TUBE_EDGE_PX + 1.6) * (1 + TUBE_SAG)) < 1e-12);
   assert.equal(d.mapMoves, true);
-  const o = organDisplacement({ uniforms: { px: { value: 1.1 }, hiPx: { value: 0 } } } as never, { uniforms: { px: { value: 9 } } } as never);
+  const o = organDisplacement({ uniforms: { px: { value: 9 }, hiPx: { value: 0 } } } as never);
   assert.ok(Math.abs(o.world() - 9 / ORGAN_FIGURE_UNITS) < 1e-12 && o.px() >= 1 && !o.mapMoves);
 });
 

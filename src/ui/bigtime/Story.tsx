@@ -4,7 +4,6 @@
 // "Show on the figure" is pressed (a restore, through the switch), and the sheet goes then, since it covers the figure. Each moment keeps its ways back and to Compare; Undo and Redo
 // are the chart head's tools (`UndoRedo`) and Play the case is the sheet's foot (`PlayCase`), by the placement rules (docs/approved/buttons.md).
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useShell } from '../shell/store.ts';
 import { runFeature } from '../shell/features.ts';
 import { timeline, getInterventionLabels, type Entry } from '../timeline/index.ts';
 import { useTimeline } from '../timeline/store.ts';
@@ -24,7 +23,7 @@ import { fmt, unitAfter } from '../charts/fmt.ts';
 import { PANEL_TICK_MS } from '../surface/motion.ts';
 import { useCase } from '../case/store.ts';
 import { playCase, showInCase } from '../case/doors.ts';
-import { ActionRow, Button } from '../surface/Button.tsx';
+import { ActionRow, Button, Control } from '../surface/Button.tsx';
 import { Fade, useLast } from '../fade.tsx';
 import { useBig } from './store.ts';
 import { leaveChart, momentFor } from './story-pins.ts';
@@ -82,13 +81,13 @@ function Acts({ m, here }: { m: Moment; here: boolean }) {
     <div className="hs-acts">
       {/* (while a case plays, the figure goes to that moment's stop and the case waits there: case/doors.ts) */}
       {/* (both come and go by the one fade, never mounted in one frame: review A8-05) */}
-      <Fade on={go >= 0} axis="x"><button type="button" className="hs-go" onClick={() => { leaveChart(); if (!showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</button></Fade>
+      <Fade on={go >= 0} axis="x"><Control className="hs-go" onClick={() => { leaveChart(); if (!showInCase(go, m.day)) timeline.goTo(go); }}>{STORY.show}</Control></Fade>
       <Fade on={!!pin} as="div" axis="y">{pinShown && <Compare e={pinShown} />}</Fade>
     </div>
   );
 }
 function Compare({ e }: { e: Entry }) {
-  return <button type="button" className="hs-go plain" onClick={() => { leaveChart(); pinEntry(e); }}>{HIST.compare}</button>;
+  return <Control className="hs-go plain" onClick={() => { leaveChart(); pinEntry(e); }}>{HIST.compare}</Control>;
 }
 
 /** what followed a cause, each with its seconds after it ("+5 s") when both are on the bedside clock (one clock with the Chart) */
@@ -188,7 +187,6 @@ export function PlayCase() {
   );
 }
 
-
 /** Undo and Redo, History's two ways along the course, as two icon buttons among the chart head's tools (the play bar's Undo is under the sheet while it is up).
  *  Each is the play bar's own feature, so a case asks first. */
 export function UndoRedo() {
@@ -206,7 +204,7 @@ export const storyEmpty = (): boolean => timeline.entries().length <= 1;
 
 /** The story. `onPick(day)` puts the chart's playhead on a day (and brings the day into the window). */
 export function Story({ onPick }: { onPick(day: number): void }) {
-  const v = useView(true), entries = timeline.entries();
+  const v = useView(true);
   const pin = useBig((s) => s.pin), preset = useEngine((s) => s.presetId);
   const list = useRef<HTMLDivElement>(null);
   // `user`: the hand is on the story (a scroll is the learner's, and moves the playhead); `own`: the day the story itself last put the playhead on, so its own pin does not scroll it back

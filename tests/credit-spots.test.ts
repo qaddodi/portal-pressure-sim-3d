@@ -1,10 +1,10 @@
-// The corner credit keeps clear of bars and cards as 2D's credit.js does (copied: the retired copy script): a bar over its corner lifts it above the bar, and it never sits on one.
+// The corner credit keeps clear of bars and cards (credit.js, copied): a bar over its corner lifts it above the bar, and it never sits on one.
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { test } from 'node:test';
-import { CORNERS, freeSpots as free2D, hit } from '../src/ui/shell/credit-spots.copied.js';
+import { CORNERS, freeSpots as freeBase, hit } from '../src/ui/shell/credit-spots.js';
 type Spot = { x: number; y: number } | null;
-const freeSpots = free2D as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, Spot>;
+const freeSpots = freeBase as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, Spot>;
 import { readFileSync } from 'node:fs';
 
 

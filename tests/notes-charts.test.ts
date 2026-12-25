@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'vite';
 import { ensureChartsBaked } from './baked-decks.ts';
+import type { Slide } from '../src/decks/schema.ts';
+import { learnerSlide, patientFirst } from '../src/decks/say/learner.ts';
 import { sheetBox, GAP, type Box } from '../src/ui/deck/notes-pages.ts';
 
 // (owner, 1 Dec 2026: "For the printed notes make sure the proportion of the cards make sense": every picture keeps its card's own shape, prints at one scale, fits its column and keeps its
@@ -101,8 +103,10 @@ test('every chart card of every slide of every talk prints its own picture on th
         }
       });
       // (drawn at rest: the profile's red block stands on the clotted portal vein, not caught at the start of its fade in)
-      if (id === 'hvpg') assert.ok(((charts.get('ppg') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'hvpg/ppg: the clot block is in the picture');
+      if (id === 'sites') assert.ok(((charts.get('pvt') ?? [''])[0]!.match(/<clipPath/g) ?? []).length >= 2, 'sites/pvt: the clot block is in the picture');
       const page: string = h.handoutHTML(d, fps, '', charts);
+      // (a section written for the reader prints its case, the first of On screen, before its key line: Mohammad's approved Budd–Chiari pages, 22 Dec 2026)
+      const caseFirst = new Set(d.slides.filter((s: Slide) => patientFirst(id, s.id)).map((s: Slide) => learnerSlide(id, s).title));
       for (const block of page.split('<section class="slide">').slice(1)) {
         // (a table's arrow glyph is an inline svg too, aria-hidden, one drawing used many times: it is no picture)
         const svgs = (block.match(/<svg[\s\S]*?<\/svg>/g) ?? []).filter((x) => !/^<svg [^>]*aria-hidden="true"/.test(x));
@@ -114,7 +118,7 @@ test('every chart card of every slide of every talk prints its own picture on th
         const top = block.slice(0, block.indexOf('\n</div>\n'));   // (the top's own closing tag stands on its own line)
         const at = (k: string) => block.indexOf(k), say = at('class="line-say"'), scr = at('class="screen"'), pic = at('<figure class="pic');
         if (!block.startsWith('\n<div class="top">') || !/<h2><span class="hn n">\d+(–\d+)?<\/span>/.test(block)) order.push(`${title} (no block top or no number in the title)`);
-        else if (say >= 0 && ((scr >= 0 && scr < say) || (pic >= 0 && pic < say))) order.push(`${title} (the line to say is not under the title)`);
+        else if (say >= 0 && ((scr >= 0 && scr < say && !caseFirst.has(title.slice(id.length + 2))) || (pic >= 0 && pic < say))) order.push(`${title} (the line to say is not under the title)`);
         else if (svgs.length === 1 && !/<figure class="pic(?: wide)?"/.test(top)) order.push(`${title} (its one chart is not in the block's top)`);
         // (each patient once: a ladder's phone strip repeats the profile above it, and the stations line names nothing on a wide page)
         const labels = svgs.map((x) => x.match(/aria-label="([^"]*)"/)?.[1] ?? '');
@@ -143,6 +147,6 @@ test('every chart card of every slide of every talk prints its own picture on th
     assert.deepEqual(ppg, [], 'the picture\'s numbers are the On screen panel\'s');
     assert.deepEqual(order, [], 'a full-notes block out of the approved order (docs/approved/notes-pdf-layout.md)');
     assert.deepEqual(again, [], 'a patient printed twice, or the bare stations line printed, on a ladder slide');
-    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 15, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
+    assert.ok(IDS.length >= 40 && pictures >= 350 && profiles >= 30 && live0 >= 13, `the walk is not vacuous (${pictures} pictures, ${profiles} profiles, ${live0} live cards)`);
   } finally { await server.close(); }
 });

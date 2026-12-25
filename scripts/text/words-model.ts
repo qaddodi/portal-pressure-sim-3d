@@ -1,11 +1,11 @@
 // A teaching card's height decided from the slide and the screen, before anything is drawn (review 16 Dec, lane 23 CARD-01, Mohammad's ruling of 16 Dec: "text never shrinks; a slide that does
 // not fit at full type is split, per screen"). Pure (node; the split table it decides is what the app reads). The words are set by scripts/text/measure.ts from the app's own faces; the card's padding,
-// gaps and type are the stylesheet's own formulas, read from the one type table (layout/device.ts typeFor, rules2d.ts). What is not words (a time-lapse row, a slider, the answer
+// gaps and type are the stylesheet's own formulas, read from the one type table (layout/device.ts typeFor, card-rules.ts). What is not words (a time-lapse row, a slider, the answer
 // buttons, a procedure's rail, an equation) stands in `rows`, a height the caller hands in (scripts/card-drift-probe.mjs records them per screen).
 // The model is judged against the page by scripts/card-drift.mjs (every paragraph and every card of every talk, on four screens) and tests/words-model.test.ts (a recorded sample).
 import { breakLines, type Face, type Run } from './measure.ts';
-import { typeFor, type Viewport } from '../../src/ui/layout/device.ts';
-import { layoutOf, cardPad, pzh, clamp } from '../../src/ui/layout/rules2d.ts';
+import { typeFor, type Viewport, SLIDE_TYPE } from '../../src/ui/layout/device.ts';
+import { layoutOf, cardPad, pzh, clamp } from '../../src/ui/layout/card-rules.ts';
 import { widthOf, pillRoom, credRow } from '../../src/ui/layout/plan.ts';
 import { rolePx } from '../../src/shared/type-roles.ts';
 import { parseLine, gluePieces } from '../../src/ui/text/line.ts';
@@ -29,6 +29,8 @@ export interface WordsSheet {
   cw: number;
   title: Face & { lh: number; pb: number };
   line: Face & { lh: number };
+  /** the words' size before Settings › Text size (a long title's second size is set from it) */
+  body: number;
   /** a caveat's and a source line's type, and the air above each */
   small: Face & { lh: number; caveatMt: number; citeMt: number };
   /** the flex gap between the card's blocks; the card's padding above and below (below: the pill's room on a stacked screen); the half tab of air under the name tab */
@@ -40,19 +42,20 @@ export interface WordsSheet {
 const LETTER_TIGHT = -0.015;   // (.pz-h letter-spacing, var(--ls-tight), em)
 
 /** The sheet for a screen: every number from the type table and the planner, none measured. */
-export function wordsSheet(vp: Viewport): WordsSheet {
+export function wordsSheet(vp: Viewport, linek = 1): WordsSheet {
   const t = typeFor(vp.w, vp.h), lay = layoutOf(vp.w, vp.h), stacked = lay === 'stack' || lay === 'tab';
   const pad = cardPad(vp.w, vp.h);
   const cw = widthOf(vp, false, 0) - 2 * pad.x - 2;
   // (a stacked card's caveat and source: max(--t-cap, 0.8 of the words); a floating card's: the small-caps role)
-  const smallPx = stacked ? Math.max(rolePx('cap', Math.min(vp.w, vp.h)), t.body * 0.8) : t.kicker;
+  const smallPx = stacked ? Math.max(rolePx('cap', Math.min(vp.w, vp.h)), (t.body / SLIDE_TYPE.stackedBody) * 0.8) : t.kicker;
   const tabH = stacked ? 12 * 1.85 : pad.y * 0.72;
   return {
     cw,
     title: { family: 'display', weight: 540, size: t.slideTitle, ls: LETTER_TIGHT * t.slideTitle, lh: t.slideTitle * t.slideTitleLead, pb: t.slideTitle * (stacked ? 0.22 : 0.3) + 2 },
-    line: { family: 'ui', weight: 400, size: t.body, lh: t.body * t.bodyLead },
+    line: { family: 'ui', weight: 400, size: t.body * linek, lh: t.body * linek * t.bodyLead },
+    body: t.body,
     small: { family: 'ui', weight: 400, size: smallPx, lh: smallPx * 1.4, caveatMt: smallPx * 0.5, citeMt: smallPx * 0.4 },
-    gap: stacked ? 6 : clamp(2.3 * pzh(vp.w, vp.h), 10, 30),
+    gap: stacked ? 8 : clamp(2.3 * pzh(vp.w, vp.h), 10, 30),
     padT: pad.y,
     padB: stacked ? pillRoom() + credRow(vp) : pad.y,
     tabGap: tabH / 2,
@@ -155,7 +158,7 @@ export interface WordsIn {
 }
 
 /** A title's size and height, as CardFrame decides them before the card lands (markLong, fitTitles; owner, 3 Dec: "One second size, reword the rest"): the card's size, or where that sets in
- *  more than two lines (or 2D's long step, past 2.4 lines on a floating card) ONE second size, the body x the title ratio. The title's own padding below it is in ems of the size it is set at. */
+ *  more than two lines (or a long step, past 2.4 lines on a floating card) ONE second size, the body x the title ratio. The title's own padding below it is in ems of the size it is set at. */
 export function titleBlock(text: string, sheet: WordsSheet, vp: Viewport): { px: number; lines: number; h: number } {
   const f = sheet.title, lead = f.lh / f.size, padEm = (f.pb - 2) / f.size, lsEm = (f.ls ?? 0) / f.size;
   const at = (px: number) => ({ ...f, size: px, ls: lsEm * px });
@@ -163,7 +166,7 @@ export function titleBlock(text: string, sheet: WordsSheet, vp: Viewport): { px:
   const hOf = (px: number, n: number) => ({ px, lines: n, h: n * lead * px + padEm * px + 2 });
   const full = linesAt(f.size), lay = layoutOf(vp.w, vp.h), stacked = lay === 'stack' || lay === 'tab';
   const long = !stacked && full * f.lh + f.pb > 2.4 * f.lh;
-  const second = titleSecondPx(sheet.line.size, titleRatioFor(vp.w, vp.h));
+  const second = titleSecondPx(sheet.body, titleRatioFor(vp.w, vp.h));
   // (CardFrame's one-line fit on a narrow line (nearOneLine, pick B 12 Dec) never takes on the page: it measures the title as an inline-block, which a flex column stretches to the card's
   //  width, so the unbroken width it reads is the card's and oneLineSize declines. The model sets what the page sets. Flagged 16 Dec: under "text never shrinks" it should go, not be fixed.)
   if (!long && full <= 2) return hOf(f.size, full);

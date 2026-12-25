@@ -1,4 +1,4 @@
-// The registry entry of the timeline chart: the clock's GPU-drawn words and the jump's day count (the one piece of 2D's timeline.js that is a drawing; look small.day).
+// The registry entry of the timeline chart: the clock's GPU-drawn words and the jump's day count (the one piece of the timeline.js that is a drawing; look small.day).
 import type { ChartKind } from '../registry.ts';
 import { clockFrame } from './frame.ts';
 

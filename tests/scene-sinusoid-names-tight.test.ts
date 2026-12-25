@@ -1,6 +1,6 @@
 // (tight room, 23 Nov 2026) The sinusoid's names in the room the camera really frames it in (Mohammad's Mac play-test: the Kupffer cell's name printed over the portal venule's reading at the left edge; Fenestrae, Bile
 // canaliculus and Hepatocyte jammed against the screen edge and clipped). Root cause: the layer read the cards' plan (`boxes.free`), which free play never publishes (an empty rect), so every
-// name was clamped into a zero-width room at the left edge. It now reads the figure's own room (cel.rig.targetRoom) through `namesFree`, 2D's freeRect margins. Pure numbers: no DOM, no GPU.
+// name was clamped into a zero-width room at the left edge. It now reads the figure's own room (cel.rig.targetRoom) through `namesFree`, the freeRect margins. Pure numbers: no DOM, no GPU.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createShared } from '../src/scene/materials/cel.ts';
@@ -16,7 +16,7 @@ import { M } from '../src/ui/shell/metrics.ts';
 import type { SinusoidTargets } from '../src/scene/lobule/model.ts';
 
 const targets = (o: Partial<SinusoidTargets> = {}): SinusoidTargets => ({ por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1, ...o });
-/** A name's size in px as the label type sets it (about 8 px a capital, 16 a line, 2D's padding). */
+/** A name's size in px as the label type sets it (about 8 px a capital, 16 a line, the padding). */
 const measure = (_k: NameKey, name: string, value: string): [number, number] => {
   const lines = [...name.split('\n'), ...(value ? value.split(' · ') : [])];
   return [Math.max(...lines.map((l) => l.replace('~', ' ').length)) * 8 + 16, lines.length * 16 + 8];

@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { SAY } from '../src/decks/say/index.ts';
 

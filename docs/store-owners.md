@@ -39,6 +39,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useParamsTick` | `src/engine/store.ts` | A counter that rises with every change to the page's copy of the patient's parameters, so a card that lists them reads again. Written by `bumpParamsTick` (and `setParams`). |
 | `useUpdate` | `src/pwa/update-state.ts` | Whether a newer build than this page is out (its short commit). Written by `found` and `clear`. |
 | `useSettings` | `src/state/settings.ts` | The viewer's settings, saved on this device (look, blur, figure detail, switches). `set`, `setMany`, `setLook`, `setBlur` save; `setUnsaved` is for this visit only. |
+| `useSettingsTab` | `src/ui/settings/open-tab.ts` | Which of Settings' three tabs is on show. Written by `setSettingsTab`; the sheet opening sets Look, or the tab a row asked for (`openSettingsAt`). |
 
 ### Scene (the figure)
 
@@ -46,10 +47,11 @@ To change who may write a fact, change the owner's file (add the action), not th
 |---|---|---|
 | `usePick` | `src/scene/api.ts` | The vessel picked in free play (topology edge id). |
 | `useBlood` | `src/scene/blood/options.ts` | The Blood menu's choices: moving blood, key routes only, pressure values, collaterals, organ names. Saved. `set` saves, `setUnsaved` is for this visit only. |
+| `usePaper` | `src/ui/paper/options.ts` | The Figure for a paper page's four choices (width, panels, labels, file) and whether a figure is being drawn. Not saved. |
 | `useCircuitTurn` | `src/scene/circuit/pref.ts` | Whether the Circuit stands upright or wide (follows the screen, the turn button changes it). |
 | `useProbes` | `src/scene/devices/probes/state.ts` | What the Tests devices on the figure are asked to show: the Doppler probe, the FibroScan probe, the endoscope. |
 | `useFileLoss` | `src/scene/file-loss.ts` | Which of the figure's data files did not load, for the note over the figure. |
-| `useGlLoss` | `src/scene/gl-loss.ts` | Whether the graphics context is gone. |
+| `useGlLoss` | `src/clock/gl-loss.ts` | Whether the graphics context is gone. |
 | `useIntent` | `src/scene/intent.ts` | What the figure should show, as plain data in layers (one writer per layer). |
 | `useFigure` | `src/scene/labels/store.ts` | The slide's figure marks the labels draw: cards, calipers, spans, reads, lit parts. Written through its `set` patch (an open door). |
 | `useLabels` | `src/scene/labels/store.ts` | What the label layer needs from the talk and the viewer: pressed lens, key, quiet, organ names, procedure cards. Written through its `set` patch (an open door: see the follow-ups below). |
@@ -71,7 +73,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useShell` | `src/ui/shell/store.ts` | The shell: the view, the sheet or menu open, panels, dialog, the toast, the figure's switches, the transport, the shown patient's id, the refit counter. Written only by its own actions (`open`, `close`, `closeAll`, `clearOverlays`, `showDialog`, `closeDialog`, `setMenu`, `setView`, `setLanded`, `bumpRefit`, `setTransport`, `setPatientId`, `say`, `setFigure` ...). |
 | `usePanelRoom` | `src/ui/surface/room.ts` | The box each open panel stands in: the one room channel the figure's room is taken from. |
 | `usePanelOrder` | `src/ui/surface/wire.ts` | The open panels in the order they came up. |
-| `useUi` | `src/ui/ui-store.ts` | The talk and the screen: the deck on show, the slide position, the viewport, the wallet card, the readings the cards print, the cards' boxes, the figure's room. `putPosition` and `clearReadings` are for the snapshot tool and a talk's link. |
+| `useUi` | `src/ui/ui-store.ts` | The talk and the screen: the deck on show, the slide position, the aside a question opened and the slide it goes back to, the viewport, the wallet card, the readings the cards print, the cards' boxes, the figure's room. `putPosition` and `clearReadings` are for the snapshot tool and a talk's link. |
 
 ### Cards, talks and the case
 
@@ -96,6 +98,8 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useTimeline` | `src/ui/timeline/store.ts` | What the History list and play bar read of the timeline: revision, count, can undo, can redo. Written by `publishTimeline`. |
 | `useTreat` | `src/ui/treat/store.ts` | Treat: whether its card is open, its tab, whether Changes is the page showing. |
 | `useWhy` | `src/ui/why/store.ts` | The Why panel: the metric asked about, its state and result. |
+| `useShown` | `src/ui/deck/remote/remote-shown.ts` | The iPhone remote page's copy of the talk: the line's state, what the Mac last said, the slide list, the picture and what Find found. Lives on the phone only. |
+| `useRemote` | `src/ui/deck/remote/remote-store.ts` | The iPhone remote on the Mac: the address its join code carries, and whether a phone is running the talk. Written by `remoteAddress` and `remoteHeard`. |
 
 ### Tests and actions
 

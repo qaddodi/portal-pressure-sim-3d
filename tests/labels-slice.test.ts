@@ -31,7 +31,7 @@ const SCREENS = {
 const sideways = (name: string): boolean => name.startsWith('iphone') && name.endsWith('landscape');
 
 const stops = stopsOf(HVPG_DECK);
-/** What a slide's own `labels` add to the stations its words light: the slide shows these too (2D presentLabels). A slide shows only these and the stations it lights, never the free-play set. */
+/** What a slide's own `labels` add to the stations its words light: the slide shows these too (presentLabels). A slide shows only these and the stations it lights, never the free-play set. */
 const SHOWN_WITH = new Set(['CONF', 'SV', 'SMV', 'SIN_R', 'RHV', 'IVCS', 'IVCI', 'RA']);
 const measure: LabelDeps['measure'] = (t, size, _w, track = 0) => t.length * size * 0.56 + track * t.length;
 
@@ -76,15 +76,15 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
       if (s.kind === 'slide' && s.slide.scene && s.slide.scene.view !== 'body') return;
       // (an ask-first slide opens on its question, a centred case card with no figure labels; its figure and names come with the reveal, the next beat)
       const h = harness(name, i, s.kind === 'slide' && (s.slide.vignette || (s.slide as { interact?: unknown }).interact) ? 1 : 0);
-      // the outline, the quick check and a summary or chart slide are one centred panel with the page veiled behind it (2D `.pz-panel`, `.pz-veil`): the figure's names lie under the veil, so there is nothing to judge
+      // the outline, the quick check and a summary or chart slide are one centred panel with the page veiled (`.pz-panel`, `.pz-veil`): the figure's names lie under the veil: nothing to judge
       if (h.plan.cards.length === 1 && !h.plan.strip && centredKind(h.plan.cards[0]!.id) === 'panel') return;
       h.settle();
       const view: Box = { x0: vp.safe.left, y0: talkTop(vp), x1: vp.w - vp.safe.right, y1: vp.h - vp.safe.bottom };
-      // a small screen may drop the least important stations (the 2D app does too); never one the slide names, and never the portal vein
-      // (On the sideways iPhone the wallet's card stays centred as in 2D, leaving two strips beside it; a name that would fall under the card
+      // a small screen may drop the least important stations; never one the slide names, and never the portal vein
+      // (On the sideways iPhone the wallet's card stays centred, leaving two strips beside it; a name that would fall under the card
       // drops or fades there and is never kept by moving the card: so there, only what is shown is judged, and the strips still carry labels.)
       const never = new Set([...h.lab.named, 'CONF']);
-      // Under the HVPG catheter the figure's names are hidden, as in 2D (`cath-on`): its cards stand alone.
+      // Under the HVPG catheter the figure's names are hidden (`cath-on`): its cards stand alone.
       if (h.lab.cath) assert.equal(h.ctl.out.filter((d) => d.kind === 'station').length, 0, 'the names are hidden under the catheter');
       else {
         // (every screen, the sideways phones too: UI review 4 Dec, B-12, the sideways phone had been exempt)
@@ -113,7 +113,7 @@ for (const [name, vp] of Object.entries(SCREENS) as [keyof typeof SCREENS, (type
         for (let m = n + 1; m < cards.length; m++) assert.ok(!hits(c, grow(cards[m], 2)), `cath card ${n} overlaps ${m}`);
         const under = h.blockers.some((b) => hits(c, b));
         if (sideways(name)) {
-          // beside the centred wallet card the strips can be narrower than a card: the 2D app then stands it where it covers least, and so do we (never dropped)
+          // beside the centred wallet card the strips can be narrower than a card: it then stands where it covers least, and so do we (never dropped)
           const strip = Math.max(Math.min(...h.blockers.map((b) => b.x0)) - view.x0, view.x1 - Math.max(...h.blockers.map((b) => b.x1)));
           assert.ok(!under || strip < c.x1 - c.x0, `cath card ${n} stands under a card although a strip of ${Math.round(strip)} px is wide enough`);
         } else assert.ok(!under, `cath card ${n} stands under a card`);
@@ -146,7 +146,10 @@ test('on the first frame nothing pops in: every label starts invisible and fades
 });
 
 test('a slide that names parts of the figure dims the others to 65 %; with nothing named nothing is dim', () => {
-  const free = harness('mac', 13);      // heart (stop 13 since the Garcia-Tsao slide, 11 Dec; 12 before): names RA, IVC, hepatic vein (no catheter: the catheter hides the names)
+  // (the first slide on the body that names parts with no catheter, which hides the names)
+  const at = stops.findIndex((x, i) => x.kind === 'slide' && labelsAt(stops, { stop: i, beat: 0 }).named.size > 0 && !labelsAt(stops, { stop: i, beat: 0 }).cath);
+  assert.ok(at > 0, 'a slide names parts of the figure');
+  const free = harness('mac', at);
   free.settle();
   const dimmed = free.ctl.out.filter((d) => d.kind === 'station' && Math.abs(d.alpha - 0.65) < 1e-9).map((d) => d.id);
   const bright = free.ctl.out.filter((d) => d.kind === 'station' && d.alpha === 1).map((d) => d.id);

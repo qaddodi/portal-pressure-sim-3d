@@ -1,4 +1,4 @@
-// Across the lobule (charts/lobule) on the slides that teach the path across it (owner approved the mock, 27 Nov: instrument-cards-27nov/lobule-strip.png). The copy stays the 2D deck character
+// Across the lobule (charts/lobule) on the slides that teach the path across it (owner approved the mock, 27 Nov: instrument-cards-27nov/lobule-strip.png). The copy stays the deck character
 // for character; the card is laid on when a deck loads (decks/overlay.ts withOverlay), by "deck/slide", only on a slide with no card of its own, so laying it on twice changes nothing.
 //
 // The strip follows the lens the figure wears, which the slide's own compare buttons set (Inside the lobule 2: Oxygen | Pressure); `view` is what it shows under any other lens.

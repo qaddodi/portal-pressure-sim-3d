@@ -1,7 +1,7 @@
-// The "What's wrong here?" sheet (the 2D app's packet/sheet.js): shows what the packet found, takes an optional note, and copies the packet on a tap (a copy needs a tap on a
+// The "What's wrong here?" sheet: shows what the packet found, takes an optional note, and copies the packet on a tap (a copy needs a tap on a
 // phone, so the packet is built when the sheet opens and copied by its button). Preview only. Plain DOM, one style block, nothing per frame; the sheet fades (240 ms), and
 // nothing in it scrolls sideways.
-import { packetText, withNote } from '../core/packet.copied.js';
+import { packetText, withNote } from '../core/packet.js';
 
 import { clock } from '../../../clock/frame.ts';
 const CSS = `

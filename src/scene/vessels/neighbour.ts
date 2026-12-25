@@ -1,7 +1,7 @@
 // The vein and the side branch that leaves it, each seen from the other (20 Nov: eyes crops of 4089d1a to 73cbe44, "one outline rule at every junction"). The outline of the two tubes together is the outline of their UNION: a vessel draws no
 // line, and no fill past its own lumen, where that pixel lies inside the other's lumen. So every vertex of each tube carries where it stands against the other's axis: `nbr` = (signed distance to that axis, the other's radius there), both in scene
 // units, and the fragment shader (shaders.ts) takes the pixel's depth inside the other lumen from it, exactly, at every point of the fork, with no windows or distances to line up. Beyond the other tube's ends there is none (its ends are open cuts, not round).
-import { NETWORK, NETWORK_BY_ID } from './network.ts';
+import { NEEDS_C3_IDS, NETWORK, NETWORK_BY_ID } from './network.ts';
 import { BRIDGE_HOST, BRIDGE_VEIN_ID } from './bridge-vein.ts';
 import { SMOOTH, isPlain } from './smooth-joins.ts';
 import { smoothJoinsOn } from './join-mode.ts';
@@ -48,7 +48,7 @@ export const JUNCTION_MATES: ReadonlyMap<string, readonly string[]> = (() => {
 /** Every vessel `id` is a fork mate of (its side branch or vein, the cava it opens into, or the vessels it meets at a junction), first the one its live width is read against. */
 export function nbrMatesOf(id: string): readonly string[] {
   const f = forkMateOf(id) ?? cavaMateOf(id) ?? trunkMateOf(id);   // (the middle hepatic vein sees the common trunk it opens into: fades.ts trunkMateOf)
-  return f ? [f] : smoothJoinsOn() ? JUNCTION_MATES.get(id) ?? [] : [];   // (the junctions are forks only with Smooth vessel joins on: off, the figure is the 2D rule's own)
+  return f ? [f] : smoothJoinsOn() ? JUNCTION_MATES.get(id) ?? [] : [];   // (the junctions are forks only with Smooth vessel joins on: off, the figure is the plain rule's own)
 }
 
 interface MateAxis { P: readonly (readonly number[])[]; R: number[]; n: number }
@@ -139,3 +139,6 @@ export const neighbourAttr2 = (id: string, positions: ArrayLike<number>): Float3
   const m = secondMateOf(id);
   return m ? neighbourAttr(id, positions, REST, [m]) : null;
 };
+
+/** The mates of a vessel that are drawn only while the umbilical route is open (the epigastric vein on the superior cava). */
+export const routeMatesOf = (id: string): readonly string[] => (NEEDS_C3_IDS.has(id) ? [] : nbrMatesOf(id).filter((m) => NEEDS_C3_IDS.has(m)));

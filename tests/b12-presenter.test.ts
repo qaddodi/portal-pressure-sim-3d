@@ -10,19 +10,19 @@ import { deckOf, isAlias, DECK_ALIAS } from '../src/ui/deck/deck-of.ts';
 import { enc, dec, exportName } from '../src/ui/deck/script-library.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
-import { parseDeckSource, checkDeck } from '../src/ui/deck/from2d/deck-source.js';
+import { parseDeckSource, checkDeck } from '../src/ui/deck/kit/deck-source.js';
 import { clickerKey, addDigit, type ClickCtx } from '../src/ui/deck/clicker.ts';
 import { lineText, handoutHTML } from '../src/ui/deck/handout.ts';
 import { viewsOf } from '../src/ui/deck/presenter-views.ts';
 import { stopsOf, catheterAt, viewAt } from '../src/ui/deck/presenter-machine.ts';
-import { commandOf, validSession, newSession, fromTalk, PROTOCOL } from '../src/ui/deck/from2d/presenter-view.js';
+import { commandOf, validSession, newSession, fromTalk, PROTOCOL } from '../src/ui/deck/kit/presenter-view.js';
 
 test('every deck the app has opens with an outline of 3 to 5 lines and 2 to 4 objectives of 100 characters or fewer, and is valid', () => {
   assert.ok(builtinDecks().length >= 1);
   for (const d of builtinDecks()) { assert.deepEqual(outlineProblems(d), [], d.id); assert.deepEqual(validateDeck(d), [], d.id); }
 });
 
-test('the outline is the deck\'s sections (the 2D deck\'s own), else its kicker groups, else its slide titles; the tab is its short name', () => {
+test('the outline is the deck\'s sections (the deck\'s own), else its kicker groups, else its slide titles; the tab is its short name', () => {
   const h = builtinDeck('hvpg')!;
   assert.equal(outlineOf(h).length, h.sections!.length);
   assert.equal(OUTLINE_TITLE, 'Outline and objectives');
@@ -35,14 +35,14 @@ test('the outline is the deck\'s sections (the 2D deck\'s own), else its kicker 
   assert.deepEqual(outlineProblems({ id: 'x', slides: [], objectives: ['a'] } as unknown as Deck).length, 2, 'no outline and one objective are both named');
 });
 
-test('a talk is found by id: a built-in one, an old id the 2D app renamed (a renamed one that is not here yet opens nothing), none other', () => {
+test('a talk is found by id: a built-in one, a renamed id (a renamed one that is not here yet opens nothing), none other', () => {
   assert.equal(deckOf('hvpg')?.id, 'hvpg');
   assert.ok(isAlias('bleed') && DECK_ALIAS.bleed === 'treatment');
   assert.equal(deckOf('nonsense'), null);
   assert.ok(!isAlias('toString') && !isAlias('__proto__'), 'an inherited name is no alias');
 });
 
-test('a script travels as a link and comes back the same, with any letters (the 2D encoding)', () => {
+test('a script travels as a link and comes back the same, with any letters', () => {
   const s = { id: 'my-1', title: 'Ascítes: “a talk” — 肝', summary: 'x', steps: [{ title: 'Step', preset: 'csph', params: { a: 1.5 }, notes: '' }] };
   assert.deepEqual(dec(enc(s)), s);
   assert.match(enc(s), /^[\w-]+$/, 'url-safe');
@@ -70,6 +70,24 @@ test('an imported deck file is read as data: a deck object is accepted, code in 
     assert.throws(() => checkDeck(parseDeckSource(bad)), Error, bad);
 });
 
+test('a damaged or crafted deck file only ever returns or throws: it cannot hang, fill the memory or touch a prototype', () => {
+  // (both once ran the page out of memory: an unclosed \u{ sent the reader back to the start, and consts that double were copied out in full)
+  const twice = Array.from({ length: 40 }, (_, i) => `const b${i} = [${i ? `b${i - 1}` : 'a'}, ${i ? `b${i - 1}` : 'a'}];`).join(' ');
+  assert.throws(() => parseDeckSource(`/*'*/ '\\u{41`), /escape/);
+  assert.throws(() => parseDeckSource(`const a = [1]; ${twice} export default { title: 't', slides: [{ title: 's', x: b39 }] };`), /too much/);
+  const text = `let s = 'ab'; const c = s + s; export default { title: 't', slides: [{ title: \`x${'${c}'}\`, line: "a \\u{41} b", n: [1, 2].map((v) => v * 2) }] };`;
+  assert.equal(parseDeckSource(text).slides[0].title, 'xabab');
+  let seed = 25;
+  const rnd = (n: number): number => { seed = (seed * 48271) % 2147483647; return seed % n; };
+  const bits = ['{', '}', '[', ']', '(', ')', '=>', '...', '`', "'", '"', '\\', '\\u{', '${', '/*', '//', '__proto__', 'constructor', ',', ':', '?', '.', 'const ', '\n'];
+  for (let k = 0; k < 1500; k++) {
+    const at = rnd(text.length), cut = rnd(6);
+    const src = rnd(4) === 0 ? text.slice(0, at) : text.slice(0, at) + bits[rnd(bits.length)] + bits[rnd(bits.length)] + text.slice(at + cut);
+    try { parseDeckSource(src); } catch (e) { assert.ok(e instanceof Error, src); }
+  }
+  assert.deepEqual(Object.keys(Object.prototype), []);
+});
+
 test('the clicker: a number then Enter jumps (three digits at most), arrows and Space move, B . W black, G the list, Esc one thing at a time, a control keeps its Enter', () => {
   const c: ClickCtx = { digits: '', jumpOpen: false, wallet: false, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 10 };
   const key = (k: string, o: Partial<ClickCtx> = {}, e: Record<string, unknown> = {}) => clickerKey({ key: k, ...e }, { ...c, ...o });
@@ -95,6 +113,20 @@ test('the clicker: a number then Enter jumps (three digits at most), arrows and 
   assert.equal(key('x'), null);
   assert.equal(key('a', { inField: true }), null);
   assert.equal(key('b', {}, { ctrlKey: true }), null, 'Ctrl or Cmd with a key stays the browser\'s');
+});
+
+test('a held presenter key runs only once, and the list and controls keep their repeating keys', () => {
+  const base: ClickCtx = { digits: '', jumpOpen: false, wallet: true, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 20 };
+  const held = (key: string, ctx: Partial<ClickCtx> = {}) => clickerKey({ key, repeat: true }, { ...base, ...ctx });
+  for (const key of ['b', 'B', '.', 'w', 'g', 'l', 'f', 'p', 'Escape', '0', '3', 'Enter', ' ', 'Home', 'End', 'ArrowRight', 'ArrowUp', 'PageDown']) {
+    assert.deepEqual(held(key), { type: 'swallow' }, key);
+  }
+  for (const key of ['g', 'Escape']) assert.deepEqual(held(key, { jumpOpen: true }), { type: 'swallow' });
+  assert.deepEqual(held('Enter', { digits: '12' }), { type: 'swallow' });
+  assert.equal(held('ArrowDown', { jumpOpen: true }), null);
+  assert.equal(held('ArrowRight', { controlOwnsArrows: true }), null);
+  assert.equal(held('Enter', { controlOwnsEnter: true }), null);
+  assert.equal(held('b', { inField: true }), null);
 });
 
 test('the handout fills a slide\'s line with the model\'s numbers, prints a dash for one not known, carries the outline, objectives, notes, questions and the quick check', () => {
@@ -129,7 +161,7 @@ test('the presenter\'s window: a talk is one session; a command from another ses
 // ── the summary table ──
 import { tableModel, DEFAULT_COLS, bpText, valueText } from '../src/ui/talk/table-model.ts';
 import type { ResolvedRow } from '../src/ui/talk/table-model.ts';
-import { CUT, dirAbs, COLS } from '../src/ui/deck/from2d/table-marks.js';
+import { CUT, dirAbs, COLS } from '../src/ui/deck/kit/table-marks.js';
 
 const healthy = { pv: 6, whvp: 6, fhvp: 3, ivc: 3, ra: 3, hvpg: 3, ppg: 3, asc: 0, saag: 0, tp: 0 };
 const cirrhosis = { pv: 21, whvp: 19, fhvp: 3, ivc: 3, ra: 3, hvpg: 16, ppg: 18, asc: 3000, saag: 1.6, tp: 1.2 };
@@ -233,7 +265,10 @@ test('the Presenter view works (1 Dec 2026, "presenter view is just broken"): it
   const win = rd('src/ui/deck/presenter-window.ts');
   assert.doesNotMatch(win, /getElementById\('boot'\)\?\.remove\(\)/, 'the cover is never taken off by hand (that left #root inert: the buttons did nothing)');
   assert.match(win, /ppsBootLift\?\.\(\)/);
-  for (const m of win.matchAll(/font-size:\s*(\d+(?:\.\d+)?)px/g)) assert.ok(Number(m[1]) >= 12, `no text under the 12 px floor (type.md): ${m[0]}`);
+  // (the window's sizes are clamps, `font-size: clamp(14px, ...)` or inside `font:`, so the floor is the first px of each declaration; a plain `font-size: Npx` pattern matched none of them)
+  const fonts = [...win.matchAll(/(?<![-\w])font(?:-size)?:\s*([^;}]+)/g)].map((m) => m[1]!.trim()).filter((v) => v !== 'inherit');
+  assert.ok(fonts.length >= 8, `the window's type is found (${fonts.length})`);
+  for (const v of fonts) assert.ok(Number(/(\d+(?:\.\d+)?)px/.exec(v)?.[1]) >= 12, `no text under the 12 px floor (type.md): ${v}`);
   assert.doesNotMatch(win, /letter-spacing:\s*\.08em/, 'caps use the one caps tracking, --caps-ls');
   const { forwards } = await import('../src/ui/deck/presenter-window.ts');
   const k = (key: string, code = '') => forwards({ key, code, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false });
@@ -245,8 +280,8 @@ test('the Presenter view works (1 Dec 2026, "presenter view is just broken"): it
   assert.deepEqual(commandOf({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: 'b', code: 'KeyB', shift: false }, sid), { c: 'key', k: 'b', code: 'KeyB', shift: false });
   assert.equal(commandOf({ v: PROTOCOL, sid, t: 'cmd', c: 'key', k: '<script>' }, sid), null, 'a key is a key name, nothing else');
   const link = rd('src/ui/deck/presenter-link.ts');
-  assert.match(link, /if \(c\.c === 'next'\) \{ if \(atEnd\(ui\)\) void import\('..\/cards\/finish.ts'\)\.then\(\(m\) => m\.finishTalk\(\)\); else ui\.move\('next'\); \}/, 'Next on the last slide finishes the talk, as the pill\'s does');
-  assert.match(rd('src/ui/deck/from2d/presenter-view.js'), /window\.open\([^;]*, CHANNEL, 'popup=yes/, 'one window name for every talk');
+  assert.match(link, /if \(c\.c === 'next'\) \{ if \(stepNext\(ui\) === 'end'\) void import\('..\/cards\/advance.ts'\)\.then\(\(m\) => m\.endTalk\('press'\)\); \}/, 'Next on the last slide finishes the talk, as the pill\'s does');
+  assert.match(rd('src/ui/deck/kit/presenter-view.js'), /window\.open\([^;]*, CHANNEL, 'popup=yes/, 'one window name for every talk');
 });
 
 test('the Presenter view is Prompter C1 (owner, 1 Dec 2026; docs/approved/presenter-view.md): the line to say, the asked question, the next title, the clock and the pace, no buttons', async () => {
@@ -263,5 +298,5 @@ test('the Presenter view is Prompter C1 (owner, 1 Dec 2026; docs/approved/presen
   assert.equal(paceOf(4.5 * 60000, 7, 17, 15), '1 min ahead');
   assert.equal(paceOf(0, 0, 17, 15), 'On time', 'the outline');
   assert.equal(paceOf(60000, 3, 17, 0), null, 'a talk with no length shows no pace');
-  assert.match(readFileSync(join(import.meta.dirname, '..', 'src/ui/deck/from2d/presenter-view.js'), 'utf8'), /minutes: Number\(deck\.minutes\) \|\| 0/, 'the talk sends its length');
+  assert.match(readFileSync(join(import.meta.dirname, '..', 'src/ui/deck/kit/presenter-view.js'), 'utf8'), /minutes: Number\(deck\.minutes\) \|\| 0/, 'the talk sends its length');
 });

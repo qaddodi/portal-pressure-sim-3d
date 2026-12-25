@@ -10,7 +10,6 @@ import type { CopiedSlide } from '../src/decks/hp/types.ts';
 /** Rows whose words hold for every button (checked 4 Dec 2026): a definition, a rule, or a comparison that names both. */
 const TRUE_FOR_EVERY: Readonly<Record<string, string>> = {
   'endoscopy/size': 'a definition (<5 mm small, >=5 mm large) with the reading of the varix shown',
-  'kidney/carv-2': 'when to reduce or stop carvedilol: a rule, no reading',
   'meso-rex/flows': 'the readings of the button shown, then a comparison of all three',
   'treatment/terli-2': 'the regimen of terlipressin in a bleed, no reading',
   'ncph/psvd-nodules-trichrome': 'names both livers and where the collagen lies in each',

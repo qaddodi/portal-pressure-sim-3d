@@ -20,11 +20,14 @@ export const MAX_BUFFER_PIXELS = 8_300_000;
 const EPS = 1e-9;
 
 /** The device's divisor ratios from 1x up, ascending, within MAX_FIGURE_DPR; 1x is always on it (the Soft rung: where the screen divides by no whole number the figure still has its floor). */
-export function ratioLadder(deviceRatio: number): number[] {
+export function ratioLadder(deviceRatio: number): readonly number[] {
+  if (deviceRatio === lastRatio) return lastLadder;   // (asked on every camera frame of a move: the one screen's ladder is kept, review 19 Dec B-13)
   const r = deviceRatio > 1 ? deviceRatio : 1, out = new Set<number>([1]);
   for (let k = 1; k <= Math.floor(r + EPS); k++) { const x = r / k; if (x >= 1 - EPS && x <= MAX_FIGURE_DPR + EPS) out.add(x); }
-  return [...out].sort((a, b) => a - b);
+  lastRatio = deviceRatio; lastLadder = Object.freeze([...out].sort((a, b) => a - b));
+  return lastLadder;
 }
+let lastRatio = NaN, lastLadder: readonly number[] = [1];
 
 /** The largest rung at or under `limit`; the ladder's floor (1x) when the limit is under every rung. A limit between two rungs (the pixel budget) takes the rung under it. */
 const snapDown = (ladder: readonly number[], limit: number): number => { let at = ladder[0]!; for (const x of ladder) if (x <= limit + EPS) at = x; return at; };
@@ -42,19 +45,17 @@ export function stepRung(aim: 'floor' | 'default' | 'top', ladder: readonly numb
 }
 
 /**
- * The pixel ratio the figure draws at. `cssPixels` is the canvas's area in CSS pixels (the window's, for the full-window stage); 0 or left out means no budget (a test, a tool). `drop` is the notches
- * the governor has taken off (detail-governor.ts): each is one rung down THIS screen's ladder, so a notch always changes the picture (it never lands on the rung it left).
+ * The pixel ratio the figure draws at. `cssPixels` is the canvas's area in CSS pixels (the window's, for the full-window stage); 0 or left out means no budget (a test, a tool).
  * The result is always a rung of the ladder (so never a stretch the browser has to resample); the pixel budget takes the rung under what fits, and the floor is 1x.
  */
-export function figureDpr(detail: number, sharpMoving: boolean, moving: boolean, deviceRatio: number, lite = false, cssPixels = 0, drop = 0): number {
+export function figureDpr(detail: number, sharpMoving: boolean, moving: boolean, deviceRatio: number, lite = false, cssPixels = 0): number {
   const ladder = ratioLadder(deviceRatio);
   const fit = cssPixels > 0 ? Math.sqrt(MAX_BUFFER_PIXELS / cssPixels) : Infinity;
   const settle = (rung: number): number => Math.min(rung, snapDown(ladder, fit));   // (the budget takes the rung under it, never under the floor)
   if (lite) return settle(snapDown(ladder, LITE_DPR));   // (the lite figure draws at 1x, whatever Figure detail says)
   const step = FIGURE_DETAIL[Math.max(0, Math.min(FIGURE_DETAIL.length - 1, Math.round(detail)))]!;
   const chosen = moving && !sharpMoving ? ladder[0]! : stepRung(step.aim, ladder);
-  const at = Math.max(0, ladder.indexOf(chosen) - Math.max(0, Math.round(drop)));
-  return settle(ladder[at]!);
+  return settle(chosen);
 }
 
 /** The stage fills the window: its area in CSS pixels (0 where there is no window). */

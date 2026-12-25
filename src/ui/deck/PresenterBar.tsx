@@ -1,36 +1,46 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { clock } from '../../clock/frame.ts';
 import { useUi, atEnd } from '../ui-store.ts';
-import { isFirst, isLast } from './presenter-machine.ts';
+import { isFirst } from './presenter-machine.ts';
+import { W } from './words.ts';
 import { SettingsMenu } from '../settings/SettingsMenu.tsx';
 import { barOf, pillExtra } from '../layout/plan.ts';
-import { layoutOf, isSideways } from '../layout/rules2d.ts';
+import { useMark } from '../shell/marks.ts';
+import { layoutOf, isSideways } from '../layout/card-rules.ts';
 import { Icon } from '../shell/icons.tsx';
 import { ICON_PATHS } from '../shell/icon-paths.ts';
 import { barControls } from '../shell/features.ts';
 import { useLayout } from '../layout/layout-class.ts';
 import { opener } from '../surface/kinds.ts';
 import { stopTalk } from '../shell/talk.ts';
-import { finishTalk } from '../cards/finish.ts';
+import { advance } from '../cards/advance.ts';
 import { RecordStop, useRecordingNow } from '../capture/RecordIndicator.tsx';
 import { useLabels } from '../../scene/labels/store.ts';
 import { setKeyGlass, pillReach, pillWidth, glassBehindKey, glassCloses, phoneCell, phoneIcon, ARM_MS, CLOSE_MS, GLASS_MS, type Reach } from '../../scene/labels/key-dock.ts';
+import { Control } from '../surface/Button.tsx';
+import { useRemote } from './remote/remote-store.ts';
+import { homeOf } from './home-of.ts';
 
 // the family's chev-left / chev-right (its `.ib` rules size and stroke them); the control's icon in the bar table says which
 const Chevron = ({ icon }: { icon: string }) => (
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS[icon]} /></svg>
 );
 
-/** The 2D app's pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad.
- */
+/** The pill: Back, where you are, Next (and the settings). Lower right of a wide screen; inside the foot of the words' card on a phone or an upright iPad,
+ *  and bare in its top line with "Teaching card on top". */
 export function PresenterBar() {
   const stops = useUi((s) => s.stops);
   const pos = useUi((s) => s.pos);
   const vp = useUi((s) => s.vp);
   const move = useUi((s) => s.move);
   const jump = useUi((s) => s.jump);
-  const first = isFirst(pos), end = useMemo(() => isLast(stops, pos), [stops, pos]);
-  const place = barOf(vp);
+  // (in an aside the pill is the way back: Back, the count and a slide made for the question all return to the slide it was asked on, ui-store.ts `aside`)
+  const aside = useUi((s) => s.aside), home = aside ? homeOf(aside.from.pos.stop) : '', back = `Back to ${home}`;
+  const first = !aside && isFirst(pos), end = useUi((s) => !s.aside && atEnd(s));
+  // (an iPhone runs the talk: the buttons fade off the big screen and the glass draws back to the colour key, deck-ui.css)
+  const remote = useRemote((s) => s.on);
+  const place = barOf(vp), barEl = useRef<HTMLDivElement>(null);
+  useMark(barEl, '.deck-ui', 'bar-head', place.edge === 'head');
   const sideways = isSideways(vp.w, vp.h);
   const stacked = layoutOf(vp.w, vp.h) === 'stack' || layoutOf(vp.w, vp.h) === 'tab';
   const phone = layoutOf(vp.w, vp.h) === 'stack';
@@ -65,32 +75,42 @@ export function PresenterBar() {
   // (the bar leaves with the talk: the key's clip closes with it)
   useLayoutEffect(() => () => { setKeyGlass({ '--kg-w': '0px', '--kg-h': '0px' }); }, []);
   const face = { '--key-l': `${reach.l}px`, '--key-t': `${reach.t}px`, '--cell': `${phoneCell(vp)}px`, '--icon': `${phoneIcon(vp)}px`, '--glide-ease': ease, '--glide-ms': ms } as CSSProperties;
-  // the 2D app's own pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
+  // the pill markup: `.pz-bar` with `.pzb-pill` on a wide screen, `.phone` stacked; `.ib` buttons, the count `.pzb-n` > `.pzb-nt`
   return (
     <>
       {/* (data-keyed: the lens key stands in this pill, beside its buttons or above them on a sideways phone) */}
-      <div className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter"
-        data-keyed={keyed ? (sideways ? 'top' : 'side') : undefined} style={phone
+      <div ref={barEl} className={`dk-bar pz-bar ${stacked || sideways ? 'phone' : 'pzb-pill'}`} data-edge={place.edge} role="toolbar" aria-label="Presenter" data-remote={remote ? '' : undefined}
+        data-keyed={keyed && place.edge !== 'head' ? (sideways ? 'top' : 'side') : undefined} style={phone
         // an iPhone's pill is anchored by its lower right corner (its width is its buttons', never a guessed one), inside the words card
         ? { ...face, right: vp.w - (place.rect.x + place.rect.w), top: place.rect.y, left: 'auto', bottom: 'auto', height: place.rect.h, width: pillWidth(vp, more) }
         : { ...face, left: place.rect.x - more, top: place.rect.y, width: pillWidth(vp, more), height: place.rect.h, right: 'auto', bottom: 'auto' }}>
         {barControls('pill', layout).map((c) => {
           // (the table says what stands in the pill and in which order: Back, the count, Next, the gear, End talk. A wide screen adds the key to a tooltip, a phone has none to press)
           switch (c.id) {
-            case 'prev': return <button key={c.id} type="button" className="ib" aria-label={c.word} title={c.tip!} disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></button>;
+            case 'prev': return <Control key={c.id} type="button" className="ib" aria-label={aside ? back : c.word} title={aside ? back : c.tip!}
+              disabled={first} onClick={() => move('back')}><Chevron icon={c.icon!} /></Control>;
             case 'slides':
-              // 2D presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
+              if (aside) {
+                return (
+                  <Control key={c.id} type="button" className="pzb-n" title={back} aria-label={back} onClick={() => useUi.getState().endAside()}>
+                    <span className="pzb-nt">{home[0]!.toUpperCase() + home.slice(1)}</span>
+                  </Control>
+                );
+              }
+              // presenter-scales.js: the count is a button that opens the slide list (G); a slide with two beats (a case, then its slide) shows them as strokes under the number
               return (
-                <button key={c.id} type="button" className="pzb-n" {...opener('slides', jump)} title={c.tip!} onClick={() => useUi.getState().setJump()}
+                <Control key={c.id} type="button" className="pzb-n" {...opener('slides', jump)} title={c.tip!} onClick={() => useUi.getState().setJump()}
                   aria-label={`Slide ${pos.stop + 1} of ${stops.length}. Open the ${c.word.toLowerCase()}`}>
                   <span className="pzb-nt">{pos.stop + 1} / {stops.length}</span>
-                </button>
+                </Control>
               );
             case 'next':
               return (
-                <button key={c.id} type="button" className="ib pzb-next" aria-label={c.word} title={end ? 'Finish (→)' : c.tip!} onClick={() => (atEnd(useUi.getState()) ? finishTalk() : move('next'))}>
-                  <Chevron icon={c.icon!} />
-                </button>
+                <Control key={c.id} type="button" className="ib pzb-next" data-done={end ? 'true' : undefined} aria-label={aside?.made ? back : end ? W.finishTalk : c.word}
+                  title={aside?.made ? back : end ? 'Finish (→)' : c.tip!} onClick={() => advance('press')}>
+                  <span className="pzb-ic pzb-ic-next"><Chevron icon={c.icon!} /></span>
+                  <span className="pzb-ic pzb-ic-done" aria-hidden="true"><Chevron icon="check" />{stacked || sideways ? null : <span className="pzb-fin">Finish</span>}</span>
+                </Control>
               );
             case 'settings': return [<RecordStop key="stop" />, <SettingsMenu key={c.id} stop={false} />];
             // the pill ends with End talk, Esc too: the way-out arrow, never the X, which only closes a surface (the UI audit's W5), nor the recorder's stop beside it.
@@ -98,9 +118,9 @@ export function PresenterBar() {
             // Its name is the one word everywhere; a screen with Esc says so in the tooltip
             case 'end-talk':
               return (
-                <button key={c.id} type="button" className="ib pzb-exit" aria-label={c.word} title={stacked || sideways ? c.word : c.tip!} onClick={() => stopTalk()}>
+                <Control key={c.id} type="button" className="ib pzb-exit" aria-label={c.word} title={stacked || sideways ? c.word : c.tip!} onClick={() => stopTalk()}>
                   <Icon n={c.icon!} />
-                </button>
+                </Control>
               );
             default: return null;
           }

@@ -1,9 +1,9 @@
-// The patient in one line, for a screen reader (the 2D app's a11y.js `caption`, the same words from the same cut-off tables):
+// The patient in one line, for a screen reader (a11y.js `caption`, the same words from the same cut-off tables):
 // "Cirrhosis. Portal pressure 23 mmHg, HVPG 17.0 mmHg (CSPH). Large varices, 0.8 L ascites, flow toward the liver."
 // It hides what the figure hides. Pure: handed the numbers, so a Node test drives it; the app's glue is mount.ts.
 import { EDGES } from '../../engine/hales/portal/topology.js';
 import { hvpgSev, HVPG_WORDS } from '../../engine/hales/portal/pressure-cuts.js';
-import { judgeFlow } from '../../scene/lenses/vel-normal.copied.js';
+import { judgeFlow } from '../../scene/lenses/vel-normal.js';
 import { fmt } from '../charts/fmt.ts';
 import { PSG, psgWord, stentedMetrics } from '../../engine/hv-flag.ts';
 
@@ -25,7 +25,7 @@ export interface CaptionOptions {
   scenario?: boolean;
   /** the patient's label ("Cirrhosis"); 'Custom patient' when none */
   label?: string;
-  /** readouts the figure hides, as the 2D app's `hidden` set ('pv', 'trueHVPG') */
+  /** readouts the figure hides, as the `hidden` set ('pv', 'trueHVPG') */
   hidden?: ReadonlySet<string> | null;
   /** the healthy patient's edge flows (the reference a slow flow is judged against) */
   healthyQ?: ArrayLike<number> | null;
@@ -37,7 +37,7 @@ export function caption(f: CaptionFrame | null | undefined, { scenario = true, l
   const parts: string[] = scenario ? [`${label || 'Custom patient'}.`] : [];
   if (f.bleed?.active) parts.push(`Active variceal bleed, HR ${fmt(m.vitals?.hr ?? m.hr, 0)}, MAP ${fmt(m.vitals?.map ?? m.map, 0)}.`);
   const p: string[] = [];
-  // The absolute portal pressure is read out as a number with no severity word of its own: no guideline grades it (the 2D app's R09). The gradient carries the
+  // The absolute portal pressure is read out as a number with no severity word of its own: no guideline grades it (R09). The gradient carries the
   // interpretation, the band the HVPG tile shows, from the same table (pressure-cuts.js), the number at one decimal as the tile prints and rates it.
   if (!hidden?.has('pv') && m.pv != null) p.push(`Portal pressure ${fmt(m.pv, 0)} mmHg`);
   // (a stent is in: no HVPG is read beside it, the gradient across the stent is, against its target: hv-flag.ts PSG, F-17)

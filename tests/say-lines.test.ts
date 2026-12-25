@@ -1,3 +1,5 @@
+import { fact } from '../src/clinical/facts.ts';
+import { DECK } from '../src/decks/hp/data/landmark-trials.ts';
 // The "say this" line of every slide of every talk (owner, 29 Nov 2026: notes "perfect and beautiful" for every deck; src/decks/say).
 // Each is short enough to say in one breath or two, names no reading of the case (the room reads those on the card), and is printed first in the notes and in the Presenter view.
 import { test } from 'node:test';
@@ -58,4 +60,18 @@ test('the say line shows in the Presenter view and not on the learner\'s page, w
   assert.equal(v[1 + d.slides.findIndex((s) => s.id === 'hvpg')]!.say, line);
   // (a slide cut into cards carries the line on its first card only)
   for (const s of d.slides) if (/-\d+$/.test(s.id)) assert.equal(sayOf('hvpg', s.id), '');
+});
+
+test('the early TIPS trial starts its intervention window at randomization on every teaching surface (PMID 20573925)', () => {
+  const trial = fact('trial.early-tips.window');
+  const notes = DECK.slides.find((slide) => slide.id === 'earlytips')?.notes;
+  for (const text of [trial.means, notes, sayOf(DECK.id, 'earlytips')]) {
+    assert.ok(String(text).includes(trial.text + ' after randomization'), String(text));
+  }
+});
+
+test('the trial summary distinguishes overall survival from transplant-free survival (PMIDs 20573925 and 27663604)', () => {
+  const summary = String(DECK.slides.find((slide) => slide.id === 'forest')?.notes);
+  assert.match(summary, /overall survival[^.]*86% against 61%/i);
+  assert.match(summary, /transplant-free survival[^.]*93% against 52%/i);
 });

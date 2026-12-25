@@ -9,7 +9,7 @@ import { RESPONSE_RULE } from '../src/decks/overlay/controls.ts';
 import { RESPONSE_CUT } from '../src/ui/cards/ratings.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { factText } from '../src/clinical/facts.ts';
 
 const BEFORE = factText('nsbb.response'), AFTER = factText('nsbb.response.after-bleed');
@@ -40,7 +40,8 @@ test('every slide with a response tile is ruled, and its rule is the one in RESP
 
 test('a slide names the cut its tile applies: the rule before a bleed, the rule after one, or "10%" with its use', async () => {
   for (const [key, rule] of Object.entries(RESPONSE_RULE)) {
-    const { line } = await slideOf(key);
+    // (Treatment's carvedilol card is judged by the rule its propranolol card has just said, 23 Dec)
+    const { line } = await slideOf(key === 'treatment/carv' ? 'treatment/prop' : key);
     const cut = RESPONSE_CUT[rule];
     assert.ok(names(line, cut), `${key} (${rule}) names ≥${cut}%`);
     if (rule === 'primary' && !line.includes(BEFORE)) assert.match(line, /primary prophylaxis|before any bleed/, `${key} says it is the primary rule`);

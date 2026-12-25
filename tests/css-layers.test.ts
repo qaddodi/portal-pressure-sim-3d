@@ -70,7 +70,7 @@ test('the layers come in the order a person would ask: tokens, base, shell, comp
 
 test('the retired pills, the glass and the focus gate are decided by their layer: none of the three sheets says !important (W3)', () => {
   for (const f of ['ui/humanized.css', 'ui/glass.css', 'ui/shell/focus-ring.css']) assert.equal(importantIn(sheets.find(([x]) => x === f)![1]), 0, `${f} wins by its layer`);
-  // and html:root, the weight added to out-rank the lifted 2D rules, is gone from the humanized sheet
+  // and html:root, the weight added to out-rank the lifted rules, is gone from the humanized sheet
   assert.doesNotMatch(sheets.find(([x]) => x === 'ui/humanized.css')![1].replace(/\/\*[\s\S]*?\*\//g, ''), /html:root/);
 });
 

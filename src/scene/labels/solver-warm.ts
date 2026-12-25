@@ -3,7 +3,7 @@
 // Small deterministic problems in the shape of a real one (names with forms, leaders, lines with a width, a card), a few per slice: the hot loops are compiled long before they are needed. Nothing is drawn or kept.
 import { solveSteps, type Item, type Line } from './solver.ts';
 import { STATIONS, figureCoursesSteps } from './stations.ts';
-import { placedNameSpotsSteps } from './organ2d/placed-spots.ts';
+import { placedNameSpotsSteps } from './organ-kit/placed-spots.ts';
 
 /** One small problem: `n` names across a 600 by 400 view, a card and a dozen lines with a width; the same input each time. */
 function problem(n: number): Parameters<typeof solveSteps>[0] {
@@ -18,7 +18,7 @@ function problem(n: number): Parameters<typeof solveSteps>[0] {
 }
 
 /** One warm-up step: a step of a small solve (solver.ts solveSteps: a name's try, or a slice of it), then, once `rounds` solves are done, a vessel's course or a column of an organ
- *  name's spot search, made once for good (stations.ts figureCoursesSteps, organ2d/placed-spots.ts placedNameSpotsSteps), so the first placement on show finds them made.
+ *  name's spot search, made once for good (stations.ts figureCoursesSteps, organ-kit/placed-spots.ts placedNameSpotsSteps), so the first placement on show finds them made.
  *  Returns true when all of it is done. */
 // (a whole small solve a step was 4 to 14 ms in node, 11 to 24 by the meter thread's background cap, 10 Dec: over the slot's 4 ms cap; one solve of 10 to 18 names was a 33 ms step on an iPhone)
 export function solverWarmer(rounds = 30): () => boolean {
@@ -37,5 +37,5 @@ export function solverWarmer(rounds = 30): () => boolean {
 /** What the names' placement makes once and keeps, made a step at a time. */
 function* madeAhead(): Generator<void, void, void> {
   yield* figureCoursesSteps();
-  for (const s of STATIONS) if (s.kind === 'organ' && s.at2d) yield* placedNameSpotsSteps(s.name);
+  for (const s of STATIONS) if (s.kind === 'organ' && s.atPlane) yield* placedNameSpotsSteps(s.name);
 }

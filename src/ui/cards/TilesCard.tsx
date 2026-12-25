@@ -1,7 +1,7 @@
-// The data card's tiles, on the 2D app's own markup (presenter-cards.js buildTiles) and so its own stylesheet (src/ui/styles): per tile the name (.pzt-k), the number and its unit
+// The data card's tiles, on the markup (presenter-cards.js buildTiles) and so its own stylesheet (src/ui/styles): per tile the name (.pzt-k), the number and its unit
 // (.pzt-vu > .pzt-v + small), the rating's word (.pzt-r), the line that says where it started (.pzt-d) and the scale bar (.pzt-bar: bands, cut-off ticks and numbers, a ring where it
-// started and a dot where it is). Which tiles, their words and their numbers are tiles-2d.ts, from the slide's own state in the engine; this file only draws them.
-// An instrument card's readings stand in its header row instead (.pz-dh > .pz-hr > .pz-hi) and its tiles card is not drawn (2D: .pz-data.tool-only .pz-tiles is hidden).
+// started and a dot where it is). Which tiles, their words and their numbers are tile-model.ts, from the slide's own state in the engine; this file only draws them.
+// An instrument card's readings stand in its header row instead (.pz-dh > .pz-hr > .pz-hi) and its tiles card is not drawn (.pz-data.tool-only .pz-tiles is hidden).
 import { tightUnit } from '../charts/fmt.ts';
 import { headClass, headKind } from './head-class.ts';
 import { fitLabels } from './tile-labels.ts';
@@ -18,11 +18,11 @@ import { liveFp, useLiveFpKey } from '../../decks/hp/figure-engine.ts';
 import { useSlidePin } from '../tests/slide/pin.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
-import { layoutOf, isShortSide } from '../layout/rules2d.ts';
+import { layoutOf, isShortSide } from '../layout/card-rules.ts';
 import { cardTitle, titleUnits } from '../talk/tool-title.ts';
 import { useUi } from '../ui-store.ts';
-import { tilesAt, tileView, liveResults, type Fp, type SlideTiles, type TileView } from './tiles-2d.ts';
-import { shownBy } from '../deck/from2d/card-tiles.js';
+import { tilesAt, tileView, liveResults, type Fp, type SlideTiles, type TileView } from './tile-model.ts';
+import { shownBy } from '../deck/kit/card-tiles.js';
 import { Roll } from './Roll.tsx';
 import { useSwapped, swapKey, swapParts } from '../surface/use-swapped.ts';
 import { I } from '../shell/icons.tsx';
@@ -30,9 +30,10 @@ import { useCardZoomOn } from './card-zoom.ts';
 import { Fade, fadeAttrs } from '../fade.tsx';
 import { readMetric, readStyle } from '../treat/sheet-shim.ts';
 import { seriesAttrs } from '../text/series-tone.ts';
+import { Control } from '../surface/Button.tsx';
 
 const slideOf = (copied: { slides: readonly object[] } | null | undefined, id: string): object | null => copied?.slides.find((x) => (x as { id?: string }).id === id) ?? null;
-/** A slide's tiles from its state: the slide's own (the last one before it that changed the patient, as 2D has it), the state its change counts from, and the page's phone-ness. */
+/** A slide's tiles from its state: the slide's own (the last one before it that changed the patient), the state its change counts from, and the page's phone-ness. */
 export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { live?: boolean }) | null {
   // (the baked states count as in: the words card has always read them, and a tile that waited for the live chain showed "—" under words that already had the number, audit f9a5d2e0, tips-complete 10 and two-lesions 9)
   const liveResults_ = useStates((s) => s.results[deckId]);
@@ -41,7 +42,7 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   const results = useShown(deckId, merged) as typeof liveResults_;
   const vp = useUi((s) => s.vp);
   const copied = copiedOf(deckId);
-  // while the slide's days run the tiles stand where they begin and then climb with them (2D presenter-case.js playLapse: every poll `dataTo(liveFp(fr))`, but "only once a day has run: before that the live
+  // while the slide's days run the tiles stand where they begin and then climb with them (playLapse: every poll `dataTo(liveFp(fr))`, but "only once a day has run: before that the live
   // figure is at the bedside, its numbers swinging with each beat, while the card already shows the settled start"); when the days are done they ease to the slide's own end (the counter's `done`)
   const lap = useLapse((s) => (s.key === `${deckId}/${slideId}` && !s.done ? (s.d >= 1 ? s.d : 0) : -1));
   // a procedure graph's slide, once its procedure is done: the tiles read the state the procedure leaves, the graph's own end (proc-after.ts),
@@ -63,9 +64,9 @@ export function useSlideTiles(deckId: string, slideId: string): (SlideTiles & { 
   }, [copied, results, slideId, vp.w, vp.h, lap, after, liveKey]);
 }
 
-/** The card's header (.pz-dh): its title, and an instrument card's readings beside it. The title is 2D's cardTitle (presenter-question.js): the slide's own `dataTitle`, else its instrument's
+/** The card's header (.pz-dh): its title, and an instrument card's readings beside it. The title is the cardTitle (presenter-question.js): the slide's own `dataTitle`, else its instrument's
  *  (ui/talk/tool-title.ts), else "The patient" for a tiles card with no instrument; a phone, or a phone held sideways, takes the short form of a long one. A unit in it keeps its own case (.pz-unit). */
-export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId: string; /** the corner button that zooms the card (2D .pz-zbtn: an instrument's card, wide screens, shown only while the card is `pz-zoomable`) */ onZoom?: (e: MouseEvent<HTMLButtonElement>) => void }) {
+export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId: string; /** the corner zoom button */ onZoom?: (e: MouseEvent<HTMLButtonElement>) => void }) {
   const t = useSlideTiles(deckId, slideId);
   const zoomed = useCardZoomOn();
   const vp = useUi((s) => s.vp);
@@ -136,8 +137,8 @@ export function TilesHead({ deckId, slideId, onZoom }: { deckId: string; slideId
           <span key={x.k} className="pz-hi pz-probe" aria-hidden="true"><span className="pz-hk">{x.head.name}</span><b>00.0</b><small>{x.head.unit}</small></span>
         ))}
       </span>
-      {onZoom && <button type="button" className="pz-zbtn" aria-label={zoomed ? 'Shrink this card' : 'Enlarge this card'} aria-expanded={zoomed}
-        title={zoomed ? 'Shrink' : 'Enlarge'} onClick={onZoom}><I n="enlarge" /><I n="shrink" /></button>}
+      {onZoom && <Control className="pz-zbtn" aria-label={zoomed ? 'Shrink this card' : 'Enlarge this card'} aria-expanded={zoomed}
+        title={zoomed ? 'Shrink' : 'Enlarge'} onClick={onZoom}><I n="enlarge" /><I n="shrink" /></Control>}
     </div>
   );
 }
@@ -151,7 +152,7 @@ export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   const wordRef = useRef<HTMLSpanElement>(null);
   const [rate, word] = swapParts(useSwapped(swapKey(t.rate, t.word), wordRef, false));
   return (
-    <div className={`pz-tile${b ? ' scaled' : ''}${t.key ? ' key' : ''}`} data-rate={t.rate}>
+    <div className={`pz-tile${b ? ' scaled' : ''}${t.key ? ' key' : ''}`} data-rate={t.rate} data-was-on={b && b.was != null ? '' : undefined}>
       <span className="pzt-k" data-s={t.short ?? undefined}>{t.name}</span>
       <span className={`pzt-vu${t.pct ? ' pct' : ''}`}><span className="pzt-v" {...seriesAttrs(t.k)}>
         <Roll text={t.text} still={live} at={t.k} />
@@ -172,7 +173,7 @@ export function Tile({ t, live }: { t: TileView; live?: boolean }) {
   );
 }
 
-/** The 2D card fit that is a decision of layout, not of the numbers (presenter-zoom.js fitCards): a name wider than its tile takes its short form, then wraps; a scale bar's cut-off
+/** The card fit that is a decision of layout, not of the numbers (presenter-zoom.js fitCards): a name wider than its tile takes its short form, then wraps; a scale bar's cut-off
  *  numbers stay inside it, and where two would come within 8 px of each other it shows none; a row whose bars show no number keeps no row for them. Read once, written once. */
 export function useTileFit(row: RefObject<HTMLDivElement | null>, sig: string) {
   useLayoutEffect(() => {
@@ -186,7 +187,17 @@ export function useTileFit(row: RefObject<HTMLDivElement | null>, sig: string) {
       names.forEach((k) => { const r = room(k); if (r > 0 && k.scrollWidth > r + 0.5) k.classList.add('wrap'); });
       const bars = [...el.querySelectorAll<HTMLElement>('.pzt-bar')].map((bar) => ({ bar, ls: [...bar.querySelectorAll<HTMLElement>('.pzb-l')] }));
       bars.forEach(({ ls }) => ls.forEach((l) => l.classList.remove('lo', 'hi', 'off')));
-      const boxes = bars.map((b) => ({ B: b.bar.getBoundingClientRect(), rs: b.ls.map((l) => l.getBoundingClientRect()) }));
+      // lint-ok layout-read: one pass at a slide's change, as before; a second only where a cut-off would be lost
+      const measure = () => bars.map((b) => ({ B: b.bar.getBoundingClientRect(), rs: b.ls.map((l) => l.getBoundingClientRect()) }));
+      const lost = (bs: ReturnType<typeof measure>) => bs.reduce((n, { B, rs }) => n + (B.width ? fitLabels(B, rs).filter((f, i) => f.off && rs[i]!.width > 0).length : 0), 0);
+      // (on a lecture-room screen the row's cut-offs keep the laptop's size where a grown one would be left out: type.md)
+      el.classList.remove('pzb-plain');
+      let boxes = measure();
+      if (lost(boxes)) {
+        el.classList.add('pzb-plain');
+        const small = measure();
+        if (lost(small) < lost(boxes)) boxes = small; else el.classList.remove('pzb-plain');
+      }
       let anyShown = false, measured = true;
       bars.forEach(({ ls }, n) => {
         const { B, rs } = boxes[n]!;

@@ -14,10 +14,10 @@ test('the menu shell mounts a menu in the sheets clip, outside every bar, never 
   const inline = [...['src/ui/deck/JumpList.tsx', 'src/ui/shell/PlayBar.tsx', 'src/ui/shell/TopBar.tsx', 'src/ui/shell/ShowMenu.tsx', 'src/ui/menu/UMenu.tsx']
     .flatMap((f) => [...readFileSync(f, 'utf8').matchAll(/<Menu id="(\w+)"[^>]*mount="inline"/g)].map((m) => m[1]))];
   assert.deepEqual(inline, ['slides']);
-  // the buttons stay in their bars, where the 2D stylesheet addresses them (`.tl-split > .tl-speed`, `.tl-jumps > .tl-ff`, `.sb-right > .chip-btn`)
+  // the buttons stay in their bars, where the stylesheet addresses them (`.tl-split > .tl-speed`, `.tl-jumps > .tl-ff`, `.sb-right > .chip-btn`)
   const bar = readFileSync('src/ui/shell/PlayBar.tsx', 'utf8');
-  assert.match(bar, /<div className="tl-split">\s*<button type="button" className=\{`tl-speed/);
-  assert.match(bar, /<div className="tl-jumps">\s*<button type="button" className="ib tl-ff"/);
+  assert.match(bar, /<div className="tl-split">\s*<Control className=\{`tl-speed/);
+  assert.match(bar, /<div className="tl-jumps">\s*<Control className="ib tl-ff"/);
 });
 test('the Mac dock is centred with a transform (why a menu inside it cannot be fixed to the screen), and #app has none', () => {
   const css = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8');
@@ -29,11 +29,11 @@ test('the Mac dock is centred with a transform (why a menu inside it cannot be f
   assert.ok(clip.length > 0 && clip.every((r) => !/transform|filter|contain\s*:/.test(r)));
 });
 
-test('a menu is put by the 2D placer (`translate` from the corner, left and top 0, bottom and right auto), or a fixed box stretched between `top` and a CSS `bottom` has no height (no panel, rows spilled over the figure)', () => {
+test('a menu is put by the placer (`translate` from the corner, left/top 0, bottom/right auto), or a box stretched between `top` and a CSS `bottom` has no height (no panel, rows spilled)', () => {
   const src = readFileSync('src/ui/surface/Menu.tsx', 'utf8');
   assert.match(src, /placePopover\(el, a, \{ align, place: side \}\)/);
   assert.match(src, /vv\?\.addEventListener\('resize', put\)/, 'a keyboard coming up moves it');
-  // `.menu` and `.umenu` stand at left 0, top 0 by their 2D rule; the slide list's deck rule centres it by left and a bottom, which the shell takes off where it floats
+  // `.menu` and `.umenu` stand at left 0, top 0 by their rule; the slide list's deck rule centres it by left and a bottom, which the shell takes off where it floats
   const css = readFileSync('src/ui/styles/app-02-controls.css', 'utf8') + readFileSync('src/ui/styles/app-07-floating.css', 'utf8');
   assert.match(css, /\.menu \{\s*position: fixed; left: 0; top: 0;/);
   assert.match(css, /\.umenu \{\s*position: fixed; left: 0; top: 0;/);

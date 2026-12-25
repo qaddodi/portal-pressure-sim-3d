@@ -1,8 +1,8 @@
-// The six ladders (2D: visual: 'ladders', presenter-question.js laddersGrid and tool-profile.js createProfileStrip): each case's Gut to heart pressures on one line with the
+// The six ladders (visual: 'ladders', presenter-question.js laddersGrid and tool-profile.js createProfileStrip): each case's Gut to heart pressures on one line with the
 // red blocks where the pressure falls, the stations named once over the six under the sinusoidal brace, and each case's HVPG and PPG as pills. The profile chart in a wide
 // screen's cell is the `profile` chart; what is here is the grid, the strips, the names strip and the rows.
 // The profile itself (the stations, a fingerprint's readings, the blocks, the names' fit, the pills) is the profile chart's own model (../profile/model.ts) and its number
-// formatters are ../readings.ts: ONE source for the chart, the strip and the pills. (This file once held a second copy of the 2D tool's pure parts, whose "closed" wedge reading
+// formatters are ../readings.ts: ONE source for the chart, the strip and the pills. (This file once held a second copy of the tool's pure parts, whose "closed" wedge reading
 // and whole-number pills printed schistosomiasis 8 where the chart printed 9: capture 36b7deac.)
 import * as P from '../profile/model.ts';
 import { causeFit as causeFit0 } from './cause-fit.generated.js';
@@ -10,8 +10,6 @@ import { stationTexts } from '../readings.ts';
 
 /** A fingerprint (the engine's: the tile keys in engine units, and `at.P` the model's node pressures). */
 export type Fp = P.Fp;
-export type Profile = P.Prof;
-export type Pill = ReturnType<typeof P.pillReadings>[number];
 export interface Fit { names: string[]; rows: number; dx: number[]; low: boolean[] }
 export type TextWidth = (t: string, weight?: number) => number;
 
@@ -41,7 +39,7 @@ export const slotOf = (w: number) => { const slot = (w - 10) / STATIONS.length; 
 export const stripHeight = (f: number): number => Math.ceil(1.9 * f);
 
 export interface StripLayout { w: number; h: number; cy: number; slot: number; x(i: number): number; labels: string[]; segs: [number, number][]; blocks: [number, number][]; zones: [number, number][]; label: string }
-/** One case on one line at w px and type f px (2D drawStrip): the readings, the line between them (it stops NUM_PAD px short of each), the red blocks and the zones' tints. */
+/** One case on one line at w px and type f px (drawStrip): the readings, the line between them (it stops NUM_PAD px short of each), the red blocks and the zones' tints. */
 export function stripLayout(w: number, f: number, fp: Fp, healthy: Fp | null, tw: TextWidth): StripLayout | null {
   const p = profileOf(fp);
   if (!p) return null;
@@ -57,7 +55,7 @@ export function stripLayout(w: number, f: number, fp: Fp, healthy: Fp | null, tw
 export const stripLabel = (fp: Fp | null | undefined): string => { const p = profileOf(fp); return p ? `Pressure from gut to heart: ${STATIONS.map((s, i) => `${SPOKEN[s]} ${whole(p.v[i]!)}`).join(', ')} mmHg.` : 'Pressure from gut to heart: not available'; };
 
 export interface NamesLayout { w: number; h: number; ends: number; base: number; fit: Fit; slot: number; x(i: number): number; brace: { xa: number; xb: number; d: number; textX: number } | null }
-/** The stations named once over the six (2D drawStrip with namesOnly): the names under the sinusoidal brace. */
+/** The stations named once over the six (drawStrip with namesOnly): the names under the sinusoidal brace. */
 export function namesLayout(w: number, f: number, tw: TextWidth): NamesLayout {
   const { slot, x } = slotOf(w), fit = nameFit(slot, tw), ends = 1.85 * f, base = ends + 1.05 * f;
   const h = Math.ceil(base + (fit.rows - 1) * 1.25 * f + 0.3 * f);
@@ -81,7 +79,7 @@ export function braceLine(d: string, flipAt?: number): number[] {
   return out;
 }
 
-// ── the rows: which patients the grid shows (2D presenter-question.js rowsOf) ──
+// ── the rows: which patients the grid shows (presenter-question.js rowsOf) ──
 /** A row of the slide's `of`: a slide of the deck by id (or { id, name }), or a patient no slide shows ({ preset, params, relax, name }); `at` shows another patient under the slide's name. */
 export type OfRow = string | { id?: string; name?: string; short?: string; kicker?: string; title?: string; site?: string; preset?: string; params?: unknown; relax?: number; presetDays?: number; at?: { preset?: string; params?: unknown; relax?: number } };
 export interface LadderRow { id: string | null; name: string; kicker: string; title: string; site: string | null; f: Fp }
@@ -116,11 +114,11 @@ export function holdRows(of: readonly OfRow[], slides: readonly SlideLike[]): La
     return { id, name: x.name || title, kicker: x.kicker ?? sl?.kicker ?? '', title, site: x.site ?? sl?.site ?? null, f: {} as Fp };
   });
 }
-/** The heading over a row's name (2D table-marks.js headOf: a site's "Intrahepatic · " is left off, its colour says it). */
+/** The heading over a row's name (table-marks.js headOf: a site's "Intrahepatic · " is left off, its colour says it). */
 export const headOf = (r: { kicker?: string }) => (r.kicker || '').replace('Intrahepatic · ', '');
 
 /** The heads of a ladders grid stand alike (capture 36b7deac, slide 11 of Sites and causes: two causes fit beside their site,
- *  four stood under it, so the rows had two heights). Each cell measures whether its own cause fits beside its site (2D's causeFit);
+ *  four stood under it, so the rows had two heights). Each cell measures whether its own cause fits beside its site (causeFit);
  *  the grid has one answer for all of them: when any cell must stack, every cell stacks. natural: each cell's own verdict, true for "under". */
 export const headsStack = (natural: readonly boolean[]): boolean => natural.some(Boolean);
 /** The six causes are one size: the least any cell's own fit needs (a cell that has not measured yet says nothing). */

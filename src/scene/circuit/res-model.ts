@@ -1,7 +1,8 @@
 // The circuit's resistors, as numbers: the ratio each shows against the healthy liver, and how its zigzag is drawn from that ratio (width, heat colour, the widest line that still
-// reads as teeth). A port of the 2D app's stage-resistors.js (resRatio, liverRes, resWidth, resWidthFit, resHeat); the sizes come from data.copied.ts (RES_SIZES). No DOM, no GPU.
+// reads as teeth). (resRatio, liverRatio, resWidth, resWidthFit, resHeat); the sizes come from data.ts (RES_SIZES). No DOM, no GPU.
 import { EDGES, NODES, edgePresent } from '../../engine/hales/portal/topology.js';
-import { RES_SIZES } from './data.copied.ts';
+import { RES_SIZES } from './data.ts';
+import { Q_TO_LMIN, gutResistance, liverResistance, type ResFrame } from '../../engine/liver-res.ts';
 
 type Edge = { id: string; from: string; to: string; kind?: string };
 const edges = EDGES as Edge[];
@@ -13,41 +14,43 @@ export type ResKind = 'liver' | 'coll' | 'gut';
 export const RES_KINDS: Readonly<Record<ResKey, ResKind>> = { rLiver: 'liver', rColl: 'coll', rGut: 'gut' };
 export const RES_KEYS: readonly ResKey[] = ['rLiver', 'rColl', 'rGut'];
 
-/** The pressures (mmHg a node) and flows (mL/s an edge) a ratio reads. */
-export interface ResFrame { P: ArrayLike<number>; Q: ArrayLike<number> }
+export type { ResFrame };
 
 const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
-const rOf = (P: ArrayLike<number>, Q: ArrayLike<number>, id: string): number => {
-  const k = EI[id]!, e = edges[k]!;
-  return (P[NI[e.from]!]! - P[NI[e.to]!]!) / Math.max(1e-6, Math.abs(Q[k]!));
-};
-// Resistance as dP / Q: the liver's lobes, each its venules, sinusoids and outflow in series, in parallel with each other.
-const LOBES: readonly (readonly string[])[] = [['PRE_R', 'SIN_RR', 'POST_R_RHV'], ['PRE_L', 'SIN_LL', 'POST_L_LHV']];
-const GUT_ART = ['A_SMA', 'A_IMA', 'A_SPL', 'A_LGA'];
+/** The healthy-liver dead band, presentation only: the live frame breathes a few percent around the settled value, so a liver within 8% of the healthy one reads exactly x1.0. */
+export const LIVER_DEAD_BAND = 0.08;
+export const settleRatio = (r: number): number => (Math.abs(r - 1) < LIVER_DEAD_BAND ? 1 : r);
 
-export function liverRes(P: ArrayLike<number>, Q: ArrayLike<number>): number {
-  let g = 0;
-  for (const ids of LOBES) { let r = 0; for (const id of ids) r += rOf(P, Q, id); g += 1 / Math.max(1e-6, r); }
-  return 1 / g;
+/** The liver's resistance now against the healthy liver's, unsettled; null when either cannot be read (liver-res.ts: flow too small, or a drop against its flow). */
+export function liverRatio(now: ResFrame, healthy: ResFrame): number | null {
+  const r0 = liverResistance(healthy.P, healthy.Q), r = liverResistance(now.P, now.Q);
+  return r === null || r0 === null ? null : r / r0;
 }
+const gutRatio = (now: ResFrame, healthy: ResFrame): number | null => {
+  const r0 = gutResistance(healthy.P, healthy.Q), r = gutResistance(now.P, now.Q);
+  return r === null || r0 === null ? null : r / r0;
+};
 
 /**
- * The ratio a resistor shows against the healthy liver, or null when there is nothing to show (no healthy reference yet, or the collaterals are closed).
- * `now` is the frame on the figure, `healthy` the healthy patient at rest, `params` the patient's (which collaterals exist).
+ * The ratio a resistor shows against the healthy liver, or null when there is nothing to show (no healthy reference, a flow too small to read, or closed collaterals).
+ * `now` is the frame on the figure, `healthy` the healthy patient at rest, `params` the patient's; the liver's and the gut's read liver-res.ts, as the table does.
  */
 export function resRatio(kind: ResKind, now: ResFrame, healthy: ResFrame | null, params: unknown): number | null {
   if (!healthy?.P || !healthy?.Q) return null;
-  const r0 = liverRes(healthy.P, healthy.Q);
   const { P, Q } = now;
-  // (The live frame breathes a few percent around the settled value, so a liver within 8% of the healthy one reads exactly x1.0, not x0.9 and x1.0 by turns.)
-  if (kind === 'liver') { const r = liverRes(P, Q) / r0; return Math.abs(r - 1) < 0.08 ? 1 : r; }
-  if (kind === 'gut') { let g = 0; for (const id of GUT_ART) g += 1 / Math.max(1e-6, rOf(P, Q, id)); return 1 / g / r0; }
+  if (kind === 'liver') { const r = liverRatio(now, healthy); return r === null ? null : settleRatio(r); }
+  if (kind === 'gut') return gutRatio(now, healthy);
+  const r0 = liverResistance(healthy.P, healthy.Q);
+  if (r0 === null) return null;
   let qc = 0;
   for (const e of edges) if (e.kind === 'collateral' && edgePresent(e, params)) qc += Math.max(0, Q[EI[e.id]!]!);
-  if (qc * 0.06 < 0.05) return null;
-  return (P[NI.CONF!]! - P[NI.IVCS!]!) / qc / r0;
+  if (qc * Q_TO_LMIN < 0.05) return null;
+  const dp = P[NI.CONF!]! - P[NI.IVCS!]!;
+  return dp > 0 ? dp / (qc * Q_TO_LMIN) / r0 : null;
 }
 
+/** A reading that may be unavailable: its text, or a dash when there is no ratio (never an invented x1.0). */
+export const resReading = (ratio: number | null | undefined): string => (ratio == null ? '—' : resText(ratio));
 /** The reading's text: "x2.3" (one decimal under 10). */
 export const resText = (ratio: number): string => '×' + (ratio < 10 ? ratio.toFixed(1) : String(Math.round(ratio)));
 /** What a resistor's reading changes about where the words may stand: how wide the reading prints, never its value (a ratio that eases a tenth must not send the captions through fade out, solve and fade in:
@@ -60,7 +63,7 @@ const resLog = (r: number): number => Math.log2(Math.max(0.25, r || 1));
 /** The line's width in px at ratio r: 2.5 at x1, 6.9 at x2, 11.3 at x4, 13 from x5.3. */
 export const resWidth = (r: number): number => Math.round(clamp(W0 + WK * resLog(r), W0, W1) * 10) / 10;
 /**
- * The widest the line may be on screen and still read as teeth (2D resWidthFit): its parallel strokes keep 2 px of black between their outlines, and a V fills no deeper than
+ * The widest the line may be on screen and still read as teeth (resWidthFit): its parallel strokes keep 2 px of black between their outlines, and a V fills no deeper than
  * 45% of the teeth's height. `len` the zigzag's length and `amp` its amplitude (map units), `scQ` px a map unit. Where that caps the line the range is drawn in proportion below it.
  */
 export function resWidthFit(r: number, len: number, amp: number, scQ: number): number {

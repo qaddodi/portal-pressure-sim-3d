@@ -1,4 +1,4 @@
-// Where the foot note stands (the toast: a preset's note, a change's word), measured by the Toast and published for the figure's labels: 2D stands a note
+// Where the foot note stands (the toast: a preset's note, a change's word), measured by the Toast and published for the figure's labels: a note stands
 // above the dock (toast-foot.js) and a name under it is unreadable, so the lobule's and the sinusoid's names keep out of its rectangle while it shows and come back, as the layer settles, when it goes.
 // Set when the note shows, hides or changes size; never per frame.
 import { create } from 'zustand';
@@ -26,7 +26,7 @@ export function footBlocker(rect: FootRect | null): FootRect | null {
 // Here the shell publishes the value once, and each reader (the zoom pill, the note, the view pill, the case's own line) writes it on its own box, where the restyle is that box and its children.
 // Lint rule `root-custom-property` keeps it so.
 /** Every reader var: what the shell and the card layer publish, and the one place their names are written. */
-export type ReaderVar = '--card-occ' | '--stain-lift' | '--case-lift' | '--note-dx' | '--note-lift' | '--note-w';
+export type ReaderVar = '--card-occ' | '--stain-lift' | '--case-lift' | '--note-dx' | '--note-dy' | '--note-lift' | '--note-w';
 
 const held = new Map<ReaderVar, string>();
 const readers = new Set<(name: ReaderVar) => void>();
@@ -58,9 +58,11 @@ export function useReaderVars(ref: RefObject<HTMLElement | null>, names: readonl
   useLayoutEffect(() => (ref.current ? bindReaderVars(ref.current, names) : undefined), [ref, names]);
 }
 
-/** Who reads what (the stylesheets that do: shell.css .sh-toast, css3d-over-2d.css and case/guard.css .zoom-pill, case/case.css .nb-views, case/guard.css .cs-own). */
+/** Who reads what (the stylesheets that do: shell.css .sh-toast, base-overrides.css and case/guard.css .zoom-pill, case/case.css .nb-views, case/guard.css .cs-own). */
 export const TOAST_VARS = ['--card-occ', '--stain-lift', '--note-dx', '--note-lift', '--note-w'] as const satisfies readonly ReaderVar[];
 export const ZOOM_PILL_VARS = ['--card-occ', '--stain-lift', '--case-lift'] as const satisfies readonly ReaderVar[];
 export const VIEW_PILL_VARS = ['--case-lift'] as const satisfies readonly ReaderVar[];
 export const CASE_LINE_VARS = ['--card-occ'] as const satisfies readonly ReaderVar[];
+/** (wait-cue.ts: in a talk the "Preparing…" pill stands in the middle of the figure's free room, not over a card's title) */
+export const CUE_VARS = ['--note-dx', '--note-dy'] as const satisfies readonly ReaderVar[];
 export const NOTE_VARS = ['--note-dx', '--note-lift', '--note-w'] as const satisfies readonly ReaderVar[];

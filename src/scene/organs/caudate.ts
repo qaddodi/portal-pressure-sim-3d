@@ -1,11 +1,11 @@
-// The caudate lobe and its short hepatic veins in the anatomy (2D: anatomy.js CAUDATE, drawn by stage.js `caud`; pin b3058ef3). The 2D plate shows them only on a slide about them: the lobe is a soft lighter dome of the liver's own tone
+// The caudate lobe and its short hepatic veins (anatomy.js CAUDATE, stage.js; pin b3058ef3). The plate shows them on a slide about them only: the lobe is a soft lighter dome of the liver's own tone
 // between the hepatic vein confluence above, the portal bifurcation below and the IVC, and it grows about `anchor` as its veins take over the liver's outflow (Budd-Chiari). The 3D app drew neither (Mohammad, 21 Nov, slide 8 of Sites and
 // causes: "No real caudate lobe or veins from it at all"; its callout pointed at empty liver). Here the lobe is the approved placement's egg on the liver's back (docs/approved/anatomy-placement.md, round 15), built once in the organs' frame (organs/meshes.ts),
-// and the veins are a tributary group on the IVC (vessels/caudate-veins.ts). (2D's own outline, a pillow on the cava's plane, was the lobe until the cut-over, last at f17b151a.)
+// and the veins are a tributary group on the IVC (vessels/caudate-veins.ts). (a pillow outline on the cava's plane was the lobe until the cut-over, last at f17b151a.)
 import { BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute } from 'three';
 import { PLACED_CAUDATE } from '../anatomy/placement.generated.ts';
 
-/** CAUDATE.grow: the lobe grows about its anchor by up to this share in x and y (2D plane). */
+/** CAUDATE.grow: the lobe grows about its anchor by up to this share in x and y. */
 export const CAUDATE_GROW: readonly [number, number] = [0.12, 0.2];
 
 /** The placed lobe (docs/approved/anatomy-placement.md, round 15): an upright soft egg on the liver's back about PLACED_CAUDATE.c with half-axes .ax, fuller toward its papillary end below, its IVC side drawn in.
@@ -46,6 +46,6 @@ export function caudateGeometry(): BufferGeometry {
 }
 
 /** Where the lobe grows from, in the scene (CAUDATE.anchor). */
-export const caudateAnchor3 = (): [number, number] => [PLACED_CAUDATE.c[0] - PLACED_CAUDATE.ax[0], PLACED_CAUDATE.c[1]];   // (placed: the egg's IVC side at its middle, the side it is seated on, as 2D's anchor is on the cava's wall)
-/** The lobe's scale at growth `k` (0 normal to 1 fully grown): 2D's `scale(1 + grow * k)` about the anchor. */
+export const caudateAnchor3 = (): [number, number] => [PLACED_CAUDATE.c[0] - PLACED_CAUDATE.ax[0], PLACED_CAUDATE.c[1]];   // (placed: the egg's IVC side at its middle)
+/** The lobe's scale at growth `k` (0 normal to 1 fully grown): `scale(1 + grow * k)` about the anchor. */
 export const caudateScale = (k: number): [number, number] => [1 + CAUDATE_GROW[0] * k, 1 + CAUDATE_GROW[1] * k];

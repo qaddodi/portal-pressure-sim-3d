@@ -1,5 +1,5 @@
-// B11 scene devices: the Doppler probe, the FibroScan probe and the endoscope with its ligator cap and EUS needle (src/scene/devices/probes/). Numbers are the 2D app's, copied by script; here: the copy is
-// current (when a 2D checkout is named), the geometry keeps the 2D app's rules (the Doppler angle, the gate, the stations' order), the devices ease in and out and leave with the Circuit, and the Tests card drives them.
+// B11 scene devices: the Doppler probe, the FibroScan probe and the endoscope with its ligator cap and EUS needle (src/scene/devices/probes/). Numbers are copied by script; here: the copy is
+// current (when named), the geometry keeps its rules (the Doppler angle, the gate, the stations' order), the devices ease in and out and leave with the Circuit, the Tests card drives them.
 import { fadeFrames } from './device-clock.ts';
 import { NEEDLE_POINT } from '../src/scene/devices/probes/scope.ts';
 import { test } from 'node:test';
@@ -9,23 +9,24 @@ import { existsSync, readFileSync } from 'node:fs';
 import { Box3, Vector3 } from 'three';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { PALETTES } from '../src/scene/palette.ts';
-import { PROBE, awayFromProbe } from '../src/scene/devices/probes/copied/dop-probe.copied.js';
-import { SCAN } from '../src/scene/devices/probes/copied/scan-probe.copied.js';
-import { EUS_STATIONS } from '../src/scene/devices/probes/copied/eus-scope.copied.js';
+import { PROBE, awayFromProbe } from '../src/scene/devices/probes/kit/dop-probe.js';
+import { SCAN } from '../src/scene/devices/probes/kit/scan-probe.js';
+import { EUS_STATIONS } from '../src/scene/devices/probes/kit/eus-scope.js';
 import { dopplerPose, gateFraction, DopplerProbe } from '../src/scene/devices/probes/doppler-probe.ts';
 import { fibroPlace, waveSpeed, FibroProbe } from '../src/scene/devices/probes/fibro-probe.ts';
 import { scopeWay, workD, EndoScope, SCOPE_SPEED } from '../src/scene/devices/probes/scope.ts';
 import { ProbeLayer } from '../src/scene/devices/probes/layer.ts';
 import { useProbes } from '../src/scene/devices/probes/state.ts';
+import { movingEases } from '../src/clock/ease.ts';
 import { bindTests } from '../src/scene/devices/probes/bind-tests.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
-import { len3 } from '../src/scene/frame2d.ts';
+import { len3 } from '../src/scene/figure-frame.ts';
 
 const deg = (r: number) => (r * 180) / Math.PI;
 
 
-test('the FibroScan numbers are the 2D app\'s: tip, arc, pace, turns and the place on each organ', () => {
+test('the FibroScan numbers are fixed: tip, arc, pace, turns and the place on each organ', () => {
   assert.deepEqual(SCAN.TIP, [66, 48]); assert.equal(SCAN.SPAN, 150); assert.equal(SCAN.HALF, 0.5);
   assert.equal(SCAN.TURN.liver, 45); assert.equal(SCAN.TURN.spleen, 135);
   assert.deepEqual(SCAN.AT.liver, [0.13, 0.09]); assert.deepEqual(SCAN.AT.spleen, [0.8, 0.16]);
@@ -61,7 +62,7 @@ test('the Doppler probe keeps the monitor\'s angle to the flow: 50 degrees where
   assert.equal(dopplerPose('NOT_A_VESSEL', null), null);
 });
 
-test('the Doppler gate stands where 2D puts it: the vessel\'s middle, the hepatic artery four fifths along, a stent at its proximal, middle or distal third', () => {
+test('the Doppler gate stands on the vessel\'s middle, the hepatic artery four fifths along, a stent at its proximal, middle or distal third', () => {
   assert.equal(gateFraction('PV_TRUNK', null), null);
   assert.equal(gateFraction('A_HEP', null), 0.8);
   assert.ok(gateFraction('TIPS', 'proximal')! < gateFraction('TIPS', 'mid')! && gateFraction('TIPS', 'mid')! < gateFraction('TIPS', 'distal')!);
@@ -137,7 +138,7 @@ test('a new vessel eases the probe out and in at its new place; a new organ does
   for (let i = 0; i < 60; i++) { d.update(16, true, 'PV_TRUNK', null); f.update(16, i * 16, true, 'liver', box, 5); }
   const first = d.placed!.gate.clone(), tip = f.placement.tip.clone();
   d.update(16, true, 'RHV_IVC', null); f.update(16, 2000, true, 'spleen', box, 5);
-  f.update(16, 2016, true, 'spleen', box, 5);   // (2D's ease starts at the clock of the change: one frame on, it has begun)
+  f.update(16, 2016, true, 'spleen', box, 5);   // (the ease starts at the clock of the change: one frame on, it has begun)
   assert.ok(d.shown < 1 && d.shown > 0, 'it starts to leave, it does not jump');
   assert.ok(f.shown < 1 && f.shown > 0);
   assert.equal(f.loopOnly, false, 'leaving is a change a still picture waits for, not the probe\'s loop');
@@ -209,16 +210,16 @@ test('the Tests card drives the devices: Doppler, FibroScan (with the exam\'s or
   off();
 });
 
-// ── the devices keep clear of the cards (2D stage-doppler.js, stage-scan.js), and wear their readings ──
+// ── the devices keep clear of the cards, and wear their readings ──
 import { basisAt, toPlate, toScreen, newBasis, type Box, type ScreenEnv } from '../src/scene/devices/probes/screen.ts';
-import { scanTilt, scanBody, headCovered, scanTurnOf } from '../src/scene/devices/probes/fibro-place.ts';
+import { scanTilt, scanBody, scanTurnOf } from '../src/scene/devices/probes/fibro-place.ts';
 import { probeCards, CARD_PAD } from '../src/scene/devices/probes/cards.ts';
 import { scanText, scanTransform, scanFlips } from '../src/scene/labels/probe-labels.ts';
 import { beginLabelBoxes, addLabelBox, probeAvoid } from '../src/scene/labels/probe-boxes.ts';
 import { useUi } from '../src/ui/ui-store.ts';
 import { figureTop } from '../src/ui/layout/figure-top.ts';
 
-/** A stand-in camera: the figure's plane drawn at `k` px per 2D px, centred in a stage of 1000 by 700, the cards given. */
+/** A stand-in camera: the figure's plane drawn at `k` px per figure px, centred in a stage of 1000 by 700, the cards given. */
 const stageEnv = (cards: Box[] = [], k = 1.5, presenting = false): ScreenEnv => ({
   project: (p, out) => { out.x = 500 + (p.x / len3(1)) * k; out.y = 350 - (p.y / len3(1)) * k; return out; },
   size: () => ({ w: 1000, h: 700 }),
@@ -247,7 +248,6 @@ test('the FibroScan probe tilts 45 degrees in the open, steeper where its body w
   assert.ok(hits(scanBody(400, 300, 45), card), 'the card is across the default body');
   const d = scanTilt(400, 300, false, 1000, [card]);
   assert.ok(d !== 45 && !hits(scanBody(400, 300, d), card), `the probe turned to ${d}`);
-  assert.equal(headCovered(400, 300, 45, [card]), true); assert.equal(headCovered(400, 300, 45, []), false);
 });
 
 test('the cards the devices keep off: the slide\'s boxes, the Tests card and the bars, each grown by 6 px', () => {
@@ -259,27 +259,42 @@ test('the cards the devices keep off: the slide\'s boxes, the Tests card and the
   assert.equal(probeCards(null).some((b) => b.x0 === 94), false);
 });
 
-test('the FibroScan probe on a screen: it turns, fades its head under a card (the waves stay), and its reading eases to the model\'s', () => {
+test('the FibroScan probe on a screen: it turns off a card it can clear, stays drawn whole under one it cannot, and its reading eases to the model\'s', () => {
   const f = new FibroProbe(createShared());
   const box = () => new Box3(new Vector3(-1, -0.5, -0.2), new Vector3(1, 0.5, 0.2));
   let env = stageEnv([], 1.5, true), now = 0;
   const run = (ms: number) => { for (let t = 0; t < ms; t += 16) { now += 16; f.update(16, now, true, 'liver', box, 12, env); } };
   run(1200);
-  assert.equal(f.shown, 1); assert.equal(f.screenAt.headOp, 1);
+  assert.equal(f.shown, 1);
   assert.ok(f.reading != null && Math.abs(f.reading - 12) < 0.5, 'the reading reached the model\'s number');
   assert.ok(Number.isFinite(f.screenAt.dx) && Number.isFinite(f.screenAt.dy), 'the lifted display\'s offset from the tip is known (the number printed on it stands there: iPhone play-test, 21 Nov, the kPa out of line with its orange screen)');
   const open = f.deg, at = { x: f.screenAt.x, y: f.screenAt.y };
-  // a card over the body: the probe turns to clear it, or fades its head where nothing clears
-  const q = scanBody(at.x, at.y, f.screenAt.turn);
-  env = stageEnv([{ x0: q.x0 - 3, y0: q.y0 - 3, x1: q.x1 + 3, y1: q.y1 + 3 }], 1.5, true);
+  // a card over the body: the probe turns to clear it
+  const a = (f.screenAt.turn * Math.PI) / 180, cx = at.x - 70 * Math.cos(a), cy = at.y - 70 * Math.sin(a);
+  env = stageEnv([{ x0: cx - 12, y0: cy - 12, x1: cx + 12, y1: cy + 12 }], 1.5, true);
   run(2500);
-  assert.ok(f.deg !== open || f.screenAt.headOp < 1, 'it made way');
-  // a slide not presenting leaves the turn alone but still fades the head under a card
+  assert.notEqual(f.deg, open, 'it made way');
+  // a card over everything: the probe is drawn whole, the card stands over it (Mohammad, 22 Dec: "have it behind the cards it's ok don't just hide it")
   const f2 = new FibroProbe(createShared());
   env = stageEnv([{ x0: 0, y0: 0, x1: 1000, y1: 700 }], 1.5, false);
   for (let t = 0; t < 2000; t += 16) { now += 16; f2.update(16, now, true, 'liver', box, 12, env); }
-  assert.equal(f2.deg, 45); assert.ok(f2.screenAt.headOp < 0.01, 'the head is gone under a card over everything');
+  assert.equal(f2.deg, 45); assert.equal(f2.shown, 1);
+  const drawn = f2.group.children.filter((g) => g.visible).length;
+  assert.ok(drawn >= 5, `the body, its tip, its screen, its cable and the beam are all drawn (${drawn})`);
   f.dispose(); f2.dispose();
+});
+
+test('a standing FibroScan probe starts no ease for its ripples: an ease is a hold, and the whole figure was redrawn 60 times a second under it (his stiffness talk, 22 Dec)', () => {
+  const f = new FibroProbe(createShared());
+  const box = () => new Box3(new Vector3(-1, -0.5, -0.2), new Vector3(1, 0.5, 0.2));
+  const env = stageEnv([], 1.5, true);
+  let now = 0;
+  for (let t = 0; t < 4000; t += 33) { now += 33; f.update(33, now, true, 'liver', box, 12, env); }
+  assert.equal(f.loopOnly, true);
+  const eased = new Set<string>();
+  for (let t = 0; t < 3000; t += 33) { now += 33; f.update(33, now, true, 'liver', box, 12, env); for (const tag of movingEases()) eased.add(tag); }
+  assert.ok(!eased.has('device-presence'), 'a ripple born or gone eases nothing');
+  f.dispose();
 });
 
 test('the Doppler probe on a screen keeps its body out from under the cards it can clear', () => {
@@ -294,11 +309,12 @@ test('the Doppler probe on a screen keeps its body out from under the cards it c
   const card: Box = { x0: first.x0 - 4, y0: first.y0 - 4, x1: first.x1 + 4, y1: first.y1 + 4 };
   env = stageEnv([card], 1.5);
   run(4000);
-  assert.ok(!hits(d.bodyBox, card) || d.stand.headOff, 'the body made way, or its head left');
+  assert.ok(!hits(d.bodyBox, card) || d.stand.headOff, 'the body made way, or the card stands over it');
+  assert.equal(d.shown, 1, 'never hidden by it');
   d.dispose();
 });
 
-test('the readings the devices wear: the probe\'s screen number, turned with its body and flipped where it points left (2D draws nothing on the Doppler probe)', () => {
+test('the readings the devices wear: the probe\'s screen number, turned with its body and flipped where it points left (nothing is drawn on the Doppler probe)', () => {
   assert.equal(scanText(5), '5.0'); assert.equal(scanText(null), '—'); assert.equal(scanText(12.34), '12.3');
   assert.equal(scanFlips(45), false); assert.equal(scanFlips(135), true);
   assert.ok(scanTransform(100, 50, 135).includes('rotate(180deg)') && !scanTransform(100, 50, 45).includes('rotate(180deg)'));
@@ -320,7 +336,7 @@ test('the echoendoscope follows the EUS-PPG\'s procedure frame: the way in, the 
   assert.ok(priv.parts_.port.group.visible, 'the port opens with the aim');
   assert.equal(priv.parts_.needle.group.visible, false, 'no needle until it is out');
   assert.equal(priv.flashPart.group.visible, false); assert.equal(priv.rippleRings[0]!.group.visible, false);
-  // the needle out: steel to a bevelled point (the last rings narrow to NEEDLE_POINT of the width: a sharp point, owner 20 Nov 2026 "more needle-y"; it was 2D's fifth), its end on the line from the port
+  // the needle out: steel to a bevelled point (the last rings narrow to NEEDLE_POINT of the width: a sharp point, owner 20 Nov 2026 "more needle-y"; it was a fifth), its end on the line from the port
   drive.needle = 1; run();
   const rs = priv.needleBuf.rings, full = rs[0]!.r;
   assert.ok(priv.parts_.needle.group.visible);
@@ -348,11 +364,11 @@ test('the echoendoscope follows the EUS-PPG\'s procedure frame: the way in, the 
   sc.dispose();
 });
 
-// ── a measurement's reading cards and the names standing aside (2D proc-anim.js `labels`, `quiet`) ──
+// ── a measurement's reading cards and the names standing aside ──
 import { cardsOf, toneOfCls } from '../src/scene/labels/proc-cards.ts';
 import { useLabels, type ProcCards } from '../src/scene/labels/store.ts';
 import { LabelController, NO_STATE } from '../src/scene/labels/controller.ts';
-import { specOf, READS } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf, READS } from '../src/scene/procedures/kit/proc-anim.js';
 
 const blankCards = (): ProcCards => ({ kinds: [], sig: '', kickers: { f: '', w: '', h: '' }, tones: { f: 'free', w: 'wedge' }, text: { f: '', w: '', h: '', hv: null }, points: () => false });
 
@@ -394,7 +410,7 @@ test('quiet: the figure\'s names stand aside while a measurement plays, and a pr
   ctl.setState({ ...NO_STATE, named: new Set(['LHV']), quiet: false });
   const some = ctl.active().length;
   ctl.setState({ ...NO_STATE, named: new Set(['LHV']), quiet: true });
-  assert.ok(some > 0 && ctl.active().length === 0, 'quiet takes the names away (they fade, 2D cathHid)');
+  assert.ok(some > 0 && ctl.active().length === 0, 'quiet takes the names away (they fade)');
   const pc = blankCards(); pc.text.f = '5.0'; pc.text.w = '9.0';
   ctl.setState({ ...NO_STATE, proc: pc });
   assert.equal(ctl.cathText(), pc.text, 'the cards print the procedure\'s own words');

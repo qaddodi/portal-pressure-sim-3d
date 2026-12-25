@@ -35,7 +35,7 @@ renders each slide's data card to markup with its charts set to print. `src/ui/d
 - Flat Doppler pictures are slides about no flow (hepatic artery thrombosis, acute portal clot, Budd-Chiari, an occluded stent), checked against each slide's words.
 
 ## Instruments as figures (14 Dec 2026, his ask: "figures and instrument cards ... included" in the notes; no card boxes, rounded or faded, crisp, as the app draws them)
-- **The Doppler** prints the app's own picture: the notes run the spectrum's shader (`ui/tests/doppler/spectrum-gl.ts`, 2D's line shader and display pass) once into a canvas of their own at 3 device pixels a CSS pixel
+- **The Doppler** prints the app's own picture: the notes run the spectrum's shader (`ui/tests/doppler/spectrum-gl.ts`, the line shader and display pass) once into a canvas of their own at 3 device pixels a CSS pixel
   (`print-gl.ts`, a JPEG) from the recording the build made, so the paper has the app's grain, band and wall filter (the vector stand-in laid stripes). It is the app's black monitor with its corners rounded to the card's own;
   the scale, baseline, probe name and settings stay vector text over it. No WebGL2 (a node test, a device without it): the stand-in from shapes as before (`dopplerPaperFrame`).
 - **The pressure tracings** (HVPG free / wedged / gradient, EUS-PPG, PPG by catheter) print on the page's own ground: the monitor's rounded plate is left off (`notes-charts.ts onThePage`), so the tracing stands as a plot does.
@@ -56,7 +56,7 @@ monitors and graphs, 60 slides with no data card and 47 criteria or table cards 
 - Every picture keeps its card's own shape: the SVG's box, its viewBox and an explicit aspect ratio say the same, and the page sets only its width (its column), never a height.
 - One scale: every card is laid out at 330 px, so every picture prints at the same millimetres a pixel and words of one size in two cards print the same size.
   The wide algorithm cards (score, grid, ladder: 420 px) are the exception, drawn whole and scaled to 330 (words about 7 pt).
-- Every picture fits its column on Letter, A4 and the iPhone/iPad sheet, and no word in it prints under 7 pt (`tests/notes-charts.test.ts`).
+- Every picture fits its column on Letter (the only paper since 16 Dec 2026; A4 and the iPhone sheet are history), and no word in it prints under 7 pt (`tests/notes-charts.test.ts`).
 
 ## Rejected, then reversed
 - Screenshots of the 3D figure per slide (eb1a327c, 30 Nov: "those captures suck"). Reversed on 13 Dec 2026: he asked for "the actual figure from the slides now that we have a

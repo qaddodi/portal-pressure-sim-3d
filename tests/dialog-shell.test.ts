@@ -1,6 +1,6 @@
 // The dialog shell (menu unification, stage 5: reports/menu-unification.md 3.2 "Dialog shell"; owner, 27 Nov: Guide and Search become dialogs). Before it, six dialogs answered for
 // themselves where they stood, how they came and went and what closed them: the deck dialogs and the case guard each caught Esc with a listener of their own, Search caught it in its
-// field, About and Search had a 2D backdrop each with its own leave (180, 260 ms, --d-flip), and the Guide was a sheet. This holds the one rule: every dialog renders through
+// field, About and Search had a backdrop each with its own leave (180, 260 ms, --d-flip), and the Guide was a sheet. This holds the one rule: every dialog renders through
 // <Dialog> (src/ui/surface/Dialog.tsx), only the shell is a modal, only the shell answers Esc, a press outside and Tab, and the sheet-mode keyboard fit is one pure function.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,6 +10,7 @@ import { SURFACES } from '../src/ui/surface/kinds.ts';
 import { keyboardFit, dialogFoot, dialogAlign, trapStep, DIALOG_EDGE, type DialogId, type DialogSize } from '../src/ui/surface/dialog-fit.ts';
 import { openDialog, dialogKey, dialogPress, dialogOpen, cancelTopDialog, openDialogIds } from '../src/ui/surface/dialog-stack.ts';
 import { lintFiles } from '../scripts/lint-rules.mjs';
+import { stylesheets, parseCss } from './css-parse.ts';
 
 const read = (p: string) => readFileSync(p, 'utf8');
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(f) ? [p] : []; });
@@ -104,7 +105,7 @@ test('the keyboard fit: the room ends at the on-screen keyboard, and a phone\'s 
   assert.match(d, /keyboardFit\(innerHeight, vv \?\? null\)/);
   assert.match(d, /vv\?\.addEventListener\('resize', fit\); vv\?\.addEventListener\('scroll', fit\);/);
   assert.match(d, /setProperty\('--dlg-kb', `\$\{kb\}px`\); el\.style\.setProperty\('--dlg-vh', `\$\{vh\}px`\)/);
-  // Search's list keeps the visible height on a phone (2D --pal-vh, read by the lifted sheet)
+  // Search's list keeps the visible height on a phone (the --pal-vh, read by the lifted sheet)
   assert.match(css, /--pal-vh: var\(--dlg-vh, 100svh\)/);
 });
 
@@ -118,7 +119,7 @@ test('Tab is trapped: it walks the controls and wraps at either end; focus outsi
 /** A stand-in for a dialog's box and its controls (node has no DOM). */
 function fakeBox(n: number) {
   const focused: number[] = [];
-  const ctl = Array.from({ length: n }, (_, i) => ({ i, closest: () => null, focus: () => { focused.push(i); } }));
+  const ctl = Array.from({ length: n }, (_, i) => ({ i, tabIndex: 0, closest: () => null, focus: () => { focused.push(i); } }));
   const box = { contains: (t: unknown) => t === box || ctl.includes(t as never), querySelectorAll: () => ctl, focus: () => { focused.push(-1); } };
   return { box: box as unknown as HTMLElement, ctl, focused };
 }
@@ -126,6 +127,23 @@ const key = (k: string, extra: Record<string, unknown> = {}) => {
   const e = { key: k, prevented: false, stopped: false, preventDefault() { e.prevented = true; }, stopImmediatePropagation() { e.stopped = true; }, ...extra };
   return e;
 };
+
+test('Search wraps Tab between its field and Close, skipping the result buttons reached with the arrows', () => {
+  const { box, ctl, focused } = fakeBox(4);
+  ctl[2].tabIndex = -1;
+  ctl[3].tabIndex = -2;
+  const [input, close] = box.querySelectorAll('input,button');
+  const off = openDialog({ id: 'search', box: () => box, cancel() {} });
+  try {
+    assert.ok(dialogKey(key('Tab', { shiftKey: true }), { activeElement: input }));
+    assert.deepEqual(focused, [1]);
+    assert.ok(dialogKey(key('Tab'), { activeElement: close }));
+    assert.deepEqual(focused, [1, 0]);
+    ctl[1].tabIndex = -1;
+    assert.ok(dialogKey(key('Tab'), { activeElement: input }));
+    assert.deepEqual(focused, [1, 0, 0]);
+  } finally { off(); }
+});
 
 test('one Esc closes one thing, the top dialog first, and no one else hears it; a press outside the top one cancels it, a press inside does not', () => {
   const log: string[] = [];
@@ -153,4 +171,11 @@ test('one Esc closes one thing, the top dialog first, and no one else hears it; 
   assert.ok(!dialogKey(key('Tab'), { activeElement: a.ctl[0] as never }), 'a step inside is the browser\'s');
   offA();
   assert.ok(!dialogOpen()); assert.ok(!cancelTopDialog('esc')); assert.ok(!dialogKey(key('Escape'), { activeElement: null }), 'with no dialog, Esc is the page\'s (useKeys)');
+});
+
+test('a dialog\'s stuck head is solid: scrolled words do not show through its title', () => {
+  const rules = stylesheets().flatMap(([f, css]) => parseCss(f, css)).filter((r) => r.sel.endsWith('.modal > header'));
+  const grounds = rules.flatMap((r) => r.decls).filter((d) => d.prop === 'background');
+  assert.ok(grounds.length > 0);
+  for (const d of grounds) assert.equal(d.value, 'var(--surface)');
 });

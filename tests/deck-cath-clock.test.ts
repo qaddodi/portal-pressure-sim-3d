@@ -1,8 +1,8 @@
-// The deck's HVPG catheter on the 2D app's one clock (hvpg-clock.js), and a procedure guided by Next, one step a press (2D presenter.js procNext / procBack).
+// The deck's HVPG catheter on the one clock (hvpg-clock.js), and a procedure guided by Next, one step a press.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3 } from 'three';
-import { T, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS, balloonAt, cruise, k01 } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T, legMs, ROUTE_LEN, BALLOON_IN_MS, BALLOON_OUT_MS, balloonAt, cruise, k01 } from '../src/ui/tests/kit/hvpg-clock.js';
 import { STEP_T } from '../src/ui/talk/hvpg-plan.ts';
 import { makeStepClock, stepClock, aim, landed, BACK_SPEED, rateOf } from '../src/scene/procedures/step-clock.ts';
 import { makeCathClock, aimCath, stepCath, poseAt, targetT, FREE_T, WEDGE_T, RESULT_T, rankOf, ARRIVE_MS, JUMP_MS, makeCommClock, aimComm, stepComm } from '../src/ui/deck/cath-clock.ts';
@@ -42,20 +42,20 @@ test('the step clock lands exactly on a stop, and turns round without a jump of 
   assert.ok(BACK_SPEED > 1);
 });
 
-test('the cath states stand where the tracing card reads its readings, and its numbers are 2D\'s own', () => {
+test('the cath states stand where the tracing card reads its readings, and its numbers are its own', () => {
   assert.equal(FREE_T, STEP_T.free);
   assert.equal(WEDGE_T, STEP_T.wedge);
   assert.equal(RESULT_T, STEP_T.result);
   assert.equal(targetT(null), 0);
   assert.equal(targetT('route'), T.travel1);
-  // the way in is 2D's route time at its travel speed
+  // the way in is the route time at its travel speed
   assert.equal(T.travel1 - T.travel0, legMs(ROUTE_LEN.hvpg));
   assert.ok(ARRIVE_MS > T.travel0 && ARRIVE_MS < T.travel1);
   assert.ok(Math.abs(poseAt(ARRIVE_MS).advance - OSTIUM_U) < 1e-3, 'the blocked vein\'s tip stands at the ostium');
   assert.ok([null, 'route', 'free', 'wedge', 'result'].every((s, i, a) => i === 0 || rankOf(s as never) > rankOf(a[i - 1] as never)));
 });
 
-test('Next from the way in to the free reading to the wedge: the route takes the 2D time, the balloon fills over BALLOON_IN_MS on easeMove, the column after it, and the trace reads the same time', () => {
+test('Next from the way in to the free reading to the wedge: the route takes its time, the balloon fills over BALLOON_IN_MS on easeMove, then the column; the trace reads that time', () => {
   const c = makeCathClock();
   aimCath(c, 'route');
   let moved = -1;
@@ -137,7 +137,7 @@ test('the free, wedge and result steps frame the tip and the balloon close up: f
   assert.equal(closeUpOf('blocked'), 'ostium');
 });
 
-test('the point ahead of the HVPG tip is 2D\'s (6.4 of the vein\'s radii on), not the tip again', () => {
+test('the point ahead of the HVPG tip is 6.4 of the vein\'s radii on, not the tip again', () => {
   const sc = new CelScene();
   sc.procs.showHvpgState(1, 1, 'wedge', 0, 1);
   const tip = new Vector3(), ahead = new Vector3();
@@ -263,19 +263,43 @@ test('the communication clock: the tip hops past the bridge with the balloon dow
   assert.deepEqual([c.ahead, c.leak, c.bridge, c.dip], [1, 0, 0, 1]);
 });
 
-test('the re-wedge slides: five slides on a wedged catheter, no pressure typed, they validate and stand in the talk', async () => {
+test('the re-wedge slides: three slides of the HVPG talk on a wedged catheter, no pressure typed, they validate and stand in the talk', async () => {
   const { toDeck } = await import('../src/decks/hp/deck.ts');
   const { validateDeck } = await import('../src/decks/schema.ts');
-  const { DECK } = await import('../src/decks/hp/data/ncph.copied.ts');
-  const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-valid');
-  assert.ok(at >= 0 && ids.includes('wedge-revalid'));
+  const { DECK } = await import('../src/decks/hp/data/hvpg.ts');
+  const deck = toDeck(DECK), ids = deck.slides.map((s) => s.id), at = ids.indexOf('wedge-low');
+  assert.ok(at >= 0 && ids.includes('wedge-rewedge'));
   assert.deepEqual(validateDeck(deck), []);
   const by = (id: string) => deck.slides[ids.indexOf(id)]!;
-  assert.deepEqual(['wedge-valid', 'wedge-direct', 'wedge-leak', 'wedge-rewedge', 'wedge-revalid'].map((id) => [by(id).cath, by(id).comm]),
-    [['result', undefined], ['result', undefined], ['wedge', 'leak'], ['wedge', 'beyond'], ['result', 'beyond']]);
-  for (const id of ['wedge-valid', 'wedge-direct', 'wedge-leak', 'wedge-rewedge', 'wedge-revalid']) {
+  assert.deepEqual(['wedge-low', 'wedge-leak', 'wedge-rewedge'].map((id) => [by(id).cath, by(id).comm]),
+    [['result', 'unseen'], ['wedge', 'leak'], ['result', 'beyond']]);
+  for (const id of ['wedge-low', 'wedge-leak', 'wedge-rewedge']) {
     const text = `${by(id).line ?? ''} ${(by(id).ask ?? []).join(' ')}`;
-    assert.equal(/(?<![{:\w])\d/.test(text.replace(/\{[^}]*\}/g, '')), false, `${id}: a pressure or a count typed in the words`);
+    assert.equal(/(?<![{:\w])\d/.test(text.replace(/\{[^}]*\}/g, '').replace(/≥10 mmHg/g, '')), false, `${id}: a pressure or a count typed in the words`);
   }
   assert.ok(!/\{(hvpg|whvp|fhvp)[:}]/.test(by('wedge-leak').line ?? ''), 'the leaking wedge names no HVPG token: none is reported');
+  // (his ruling, 23 Dec 2026: the collateral is taught on a patient whose HVPG is truly high, where it makes the reading low, never on one whose HVPG is low anyway)
+  const { chainOf, sequencer } = await import('../src/decks/hp/numbers.ts');
+  const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+  const { valueText } = await import('../src/ui/text/tokens.ts');
+  const { levelsOf } = await import('../src/ui/talk/hvpg-plan.ts');
+  const last = ids.indexOf('wedge-rewedge'), seq = sequencer(1), core = createCore((m: never) => seq.message(m));
+  core.handle({ type: 'run', running: false } as never);
+  await core.handle({ type: 'sequence', steps: chainOf(DECK.slides.slice(at, last + 1)), reqId: 1 } as never);
+  core.dispose();
+  const fps = [1, 2, 3].map((i) => seq.results[i]!.fp as Record<string, number | boolean>), [low, leak, true_] = fps as [typeof fps[0], typeof fps[0], typeof fps[0]];
+  assert.deepEqual(fps.map((f) => f.wedgeValid), [false, false, true], 'the wedge is sound only past the collateral');
+  assert.ok((true_.hvpg as number) > 12 && (low.asc as number) > 1000, `a decompensated patient with a high HVPG (${true_.hvpg}, ascites ${low.asc} mL)`);
+  assert.ok(Math.abs((low.fhvp as number) - (true_.fhvp as number)) < 0.01, 'the free pressure does not move');
+  const read = levelsOf(low, true)!;
+  assert.ok(read.hvpg < 10 && read.whvp < (true_.whvp as number) - 5, `through the collateral the HVPG reads under 10 mmHg (${read.hvpg.toFixed(1)})`);
+  // the card's words, the tracing and the figure's tag read one number; the re-wedge gives the engine's own
+  assert.equal(valueText('hvpgLeak', low as never), `${read.hvpg.toFixed(1)} mmHg`);
+  assert.equal(valueText('whvpLeak', leak as never), `${read.whvp.toFixed(1)} mmHg`);
+  // (the leaking pressures are the engine's own, its circuit's: no ratio is applied here, and a sound wedge carries none. The size is Ma 2020's severe shunts, 0.35 of the portal gradient, CI 0.29 to 0.42)
+  assert.deepEqual([read.whvp, read.hvpg], [low.whvpLeak, low.hvpgLeak]);
+  assert.ok(!('whvpLeak' in true_) && !('hvpgLeak' in true_), 'past the collateral nothing leaks');
+  assert.ok(read.hvpg / (true_.ppg as number) > 0.29 && read.hvpg / (true_.ppg as number) < 0.42, `the leak's size (${(read.hvpg / (true_.ppg as number)).toFixed(2)})`);
+  assert.equal(valueText('hvpg', low as never, false, 'prose'), 'not measurable', 'the engine still refuses the true HVPG while the wedge leaks');
+  assert.deepEqual(levelsOf(true_), { fhvp: true_.fhvp, whvp: true_.whvp, hvpg: levelsOf(true_)!.hvpg });
 });

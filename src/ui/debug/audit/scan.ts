@@ -20,6 +20,8 @@ export interface ScanItem {
   fading?: boolean;
   /** inside an open sheet, menu or the cover: it stands over the page on purpose */
   modal?: boolean;
+  /** It is scrolled out of its list, so nobody sees it where its box says. */
+  away?: boolean;
   /** text only: inside a card the app itself zoomed down to fit (`--pz-fit`, the data card's last step: owner, 22 Nov, "keep shrink"): its size on the screen is the fit's, not a fault */
   fitted?: boolean;
   /** text only: the element it is in (tag, id, two classes), so a bare number in a finding can be found */
@@ -46,6 +48,20 @@ const MAX_ITEMS = 2600, MAX_HIT = 900;
 const MODAL = '[role="dialog"], [aria-modal="true"], .pz-cover, #preview-badge';
 
 /** A computed colour as 'rgba(r, g, b, a)' (0-255), or null for a form this cannot read (color-mix and friends come back as color(srgb r g b / a)). */
+/** Less than a quarter of a line shows in what its scrolling list leaves of it. */
+export function scrolledAway(b: Box, view: Box): boolean {
+  const w = Math.min(b[2], view[2]) - Math.max(b[0], view[0]), h = Math.min(b[3], view[3]) - Math.max(b[1], view[1]);
+  return w <= 0 || h < (b[3] - b[1]) / 4;
+}
+
+type Paint = Pick<CSSStyleDeclaration, 'backgroundColor' | 'backgroundImage' | 'boxShadow' | 'borderTopWidth' | 'paddingLeft' | 'paddingRight' | 'paddingTop' | 'paddingBottom'>;
+/** What a person sees of a button: one with no paint of its own is its words, and the padding round them is only room to tap (the Chart's "10 s", 9 px of it past the row's edge). */
+export function seenBox(b: Box, cs: Paint): Box {
+  const px = (v: string) => parseFloat(v) || 0, clear = cs.backgroundColor === 'transparent' || /,\s*0\)$/.test(cs.backgroundColor);
+  if (!clear || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none' || px(cs.borderTopWidth) > 0) return b;
+  return [b[0] + px(cs.paddingLeft), b[1] + px(cs.paddingTop), b[2] - px(cs.paddingRight), b[3] - px(cs.paddingBottom)];
+}
+
 export function normColour(c: string): string | null {
   const m = /^rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/i.exec(c.trim());
   if (m) { const a = m[4] === undefined ? 1 : m[4].endsWith('%') ? parseFloat(m[4]) / 100 : +m[4]; return `rgba(${+m[1]!}, ${+m[2]!}, ${+m[3]!}, ${a})`; }
@@ -98,7 +114,10 @@ export function scanPage(doc: Document = document, win: Window = window): RawSca
         const clips = (x: string) => x === 'hidden' || x === 'clip';
         const scrolling = /auto|scroll|overlay/.test(cs.overflowX + cs.overflowY);
         const cuts = clips(cs.overflowX) || clips(cs.overflowY) || /paint|strict|content/.test(cs.contain) || el.tagName.toLowerCase() === 'svg';
-        v = { ok: true, opacity: up.opacity * (parseFloat(cs.opacity) || 0), clip: cuts ? meet(up.clip, box(el.getBoundingClientRect())) : up.clip, view: cuts || scrolling ? meet(up.view, box(el.getBoundingClientRect())) : up.view, scrolls: up.scrolls || scrolling };
+        // lint-ok layout-read: the audit reads the page once, on request, never in a frame
+        const own = cuts || scrolling ? box(el.getBoundingClientRect()) : null;
+        const clip = cuts && own ? meet(up.clip, own) : up.clip, view = own ? meet(up.view, own) : up.view;
+        v = { ok: true, opacity: up.opacity * (parseFloat(cs.opacity) || 0), clip, view, scrolls: up.scrolls || scrolling };
       }
     }
     memo.set(el, v);
@@ -190,7 +209,10 @@ export function scanPage(doc: Document = document, win: Window = window): RawSca
         const k = scaleOf(p), w = readMetric(p, 'offsetWidth') * k, h = readMetric(p, 'offsetHeight') * k * (1 - 2 * GLYPH_INSET);
         if (w > 0 && h > 0) quad = turnedQuad((r.left + r.right) / 2, (r.top + r.bottom) / 2, w, h, fold);
       }
-      const item: ScanItem = { kind: 'text', what: s.slice(0, 48), box: b, ...(quad ? { quad, turn: Math.round(fold) } : null), clip: v.clip, scrolls: v.scrolls, opacity: v.opacity, fading: (v.opacity < 0.999 && fadingUp(p)) || undefined, modal: !!p.closest(MODAL) || undefined, fitted: !!p.closest('[style*="--pz-fit"]') || undefined, by: nameOf(p), px, bold, fg: fg ?? undefined, bg };
+      const item: ScanItem = { kind: 'text', what: s.slice(0, 48), box: b, ...(quad ? { quad, turn: Math.round(fold) } : null),
+        clip: v.clip, scrolls: v.scrolls, ...(v.scrolls && v.view && scrolledAway(b, v.view) ? { away: true } : null),
+        opacity: v.opacity, fading: (v.opacity < 0.999 && fadingUp(p)) || undefined,
+        modal: !!p.closest(MODAL) || undefined, fitted: !!p.closest('[style*="--pz-fit"]') || undefined, by: nameOf(p), px, bold, fg: fg ?? undefined, bg };
       items.push(item); holders.push({ el: p, item });
     }
     texts++;
@@ -212,7 +234,9 @@ export function scanPage(doc: Document = document, win: Window = window): RawSca
     if (tag === 'canvas' && r.width >= vw * 0.9 && r.height >= vh * 0.9) continue;   // (the figure's own full-screen picture)
     if (r.width < 4 || r.height < 4) continue;
     const kind: ScanItem['kind'] = tag === 'svg' ? 'svg' : tag === 'canvas' ? 'canvas' : tag === 'img' || tag === 'video' ? 'img' : 'control';
-    const item: ScanItem = { kind, what: nameOf(el), box: b, clip: tag === 'svg' ? (el.parentElement ? vis(el.parentElement).clip : null) : v.clip, scrolls: v.scrolls, opacity: v.opacity };
+    // lint-ok layout-read: the audit reads the page once, on request, never in a frame
+    const seen = tag === 'button' ? seenBox(b, win.getComputedStyle(el)) : b;
+    const item: ScanItem = { kind, what: nameOf(el), box: seen, clip: tag === 'svg' ? (el.parentElement ? vis(el.parentElement).clip : null) : v.clip, scrolls: v.scrolls, opacity: v.opacity };
     items.push(item); holders.push({ el, item }); media++;
   }
 

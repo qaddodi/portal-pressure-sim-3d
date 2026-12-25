@@ -9,7 +9,7 @@
 - Laterality is allowed only on a slide that compares the two lobes (a segmental or lobar process). No slide does today. A slide that needs it is added to `ALLOWED` in the test with its reason.
 - The two-line form "Right" over "sinusoids 7.0" (his "Yes", 25 Nov) is retired with the name: "Sinusoids" is one word (`type.ts` `TWO_LINES` is empty).
 - Engine: `qaddodi/hales-engine` b01f0a2 (`SIN_RR`/`SIN_LL` label "Sinusoids", nodes "Sinusoids (inlet)"). Names only; no number moved (`npm run gen:departures` changed only the pin).
-- Code: `src/scene/labels/names.copied.ts` (SHORT, ANAT_EXTRA, ANAT_PRI, CIRCUIT_PRI), `src/scene/circuit/captions.ts` (`shows`), `src/ui/action/cards.ts` (`NORM_EDGE`, `NODE_SEL`), `src/ui/action/read.ts` (`sinusoidStats`), `src/ui/strings.generated.ts`, `src/ui/action/details.generated.ts`, `src/ui/tests/profile/copied/anatomy.copied.js`.
+- Code: `src/scene/labels/names.ts` (SHORT, ANAT_EXTRA, ANAT_PRI, CIRCUIT_PRI), `src/scene/circuit/captions.ts` (`shows`), `src/ui/action/cards.ts` (`NORM_EDGE`, `NODE_SEL`), `src/ui/action/read.ts` (`sinusoidStats`), `src/ui/strings.generated.ts`, `src/ui/action/details.generated.ts`, `src/ui/tests/profile/kit/anatomy.js`.
 - Test: `tests/sinusoids-one-name.test.ts` (every string in src and the tutorial; one station, one Search row, one card).
 
 ## The central veins are "Central veins" (4 Dec 2026)

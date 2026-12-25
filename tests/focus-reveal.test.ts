@@ -21,15 +21,17 @@ import { reconcile, type ReconcileTarget } from '../src/scene/reconcile.ts';
 import { EMPTY_INTENT } from '../src/scene/intent.ts';
 import { figurePlan } from '../src/ui/deck/figure-plan.ts';
 import { figureCalls } from '../src/ui/deck/figure-calls.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
+import { parseGlsl } from './glsl-parse.ts';
 
 const GEJ = FOCI.find((r) => r.id === 'gej')!;
 
 test('looked at: off at the whole figure, on when the camera frames the junction close, off when it stands at the room\'s edge', () => {
   // (measured in the app, 26 Nov: the whole figure is zoom 0.96 to 1.12 with the junction 0.3 to 0.45 from the middle; the bleed, feeder and GE junction frames 1.5 to 2.5 with it within 0.4)
-  for (const z of [0.9, 1, 1.1]) assert.equal(lookShare(GEJ, 0.4, z), 0, `whole figure at zoom ${z}`);
+  // (21 Dec, read off the running app: the opening view is 1.18 on the 440 wide iPhone, iPad and Mac, 1.24 on the 402 wide iPhone)
+  for (const z of [0.9, 1, 1.1, 1.18, 1.24, 1.29]) assert.equal(lookShare(GEJ, 0.4, z), 0, `whole figure at zoom ${z}`);
   for (const z of [1.5, 1.8, 2.5, 4]) assert.equal(lookShare(GEJ, 0.2, z), 1, `framed at zoom ${z}`);
   for (const u of [0.8, 0.95, 1.4]) assert.equal(lookShare(GEJ, u, 3), 0, `at ${u} of the room's half: not what is looked at`);
   // (smooth, never a step: between the ends it rises monotonically with the zoom and falls with the distance from the middle)
@@ -162,6 +164,7 @@ test('the organs draw the rule: the liver\'s fill reads the fade, the stomach is
   assert.ok(cover.renderOrder < fill.renderOrder && fill.renderOrder < line.renderOrder && line.renderOrder < liver.toonMesh.renderOrder);
   const cm = cover.material as MeshBasicMaterial, fm = fill.material as ShaderMaterial, lm = line.material as ShaderMaterial;
   assert.ok(!cm.colorWrite && !cm.depthWrite && !cm.depthTest && cm.stencilFunc === AlwaysStencilFunc && cm.stencilZPass === ReplaceStencilOp && cm.stencilWriteMask === REVEAL_STENCIL, 'the silhouette marks bit 8 only');
+  assert.ok(cm.forceSinglePass, 'and in one pass: a see-through two-sided material is otherwise drawn twice');
   for (const x of [fm, lm]) {
     assert.ok(x.stencilFunc === EqualStencilFunc && x.stencilRef === REVEAL_STENCIL && x.stencilFuncMask === REVEAL_STENCIL && x.stencilZPass === ZeroStencilOp && x.stencilWriteMask === REVEAL_STENCIL, `${x.name}: once per pixel, inside the silhouette`);
     assert.equal(x.depthWrite, false, `${x.name}: writes no depth (the organs after it draw as ever)`);
@@ -221,13 +224,11 @@ test('the shaders: every organ\'s fill reads the reveal through the one chunk; t
   assert.ok(q.startsWith(FOCUS_REVEAL_DECL) && q.split('float frvAt(').length === 2, 'the line gets the chunk');
 });
 
-const parserName = '@shaderfrog/glsl-parser';
-let parse: ((s: string) => unknown) | null = null;
-try { const mod = await import(parserName); parse = (s) => mod.parser.parse(s.replace(/^#include.*$/gm, ''), { quiet: true }); } catch { /* not installed */ }
-test('the reveal\'s programs parse', { skip: !parse }, () => {
-  parse!(ORGAN_FS.replace(/^\n/, ''));
-  parse!(revealPassFs(ORGAN_FS).replace(/^\n/, ''));
-  parse!(revealPassFs(INK_FS).replace(/^\n/, ''));
+const parse = parseGlsl;
+test('the reveal\'s programs parse', () => {
+  parse(ORGAN_FS.replace(/^\n/, ''));
+  parse(revealPassFs(ORGAN_FS).replace(/^\n/, ''));
+  parse(revealPassFs(INK_FS).replace(/^\n/, ''));
 });
 
 test('the probe layer opens the junction exactly while the Tests card asks the scope to the Stomach site, never on a slide\'s scope or another site', async () => {

@@ -10,7 +10,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { ALL_TALKS } from './core-walk.ts';
 import { typeFor, type Viewport } from '../src/ui/layout/device.ts';
 import { widthOf } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
 
 const read = (f: string) => readFileSync(f, 'utf8');

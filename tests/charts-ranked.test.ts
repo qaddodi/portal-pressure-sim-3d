@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { rankedRows, rankedMax, changeText, rankedWords } from '../src/ui/charts/ranked/model.ts';
 import { rankedFrame } from '../src/ui/charts/ranked/frame.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
-import { TREATMENT } from '../src/decks/rw/copied/treatment.ts';
+import { TREATMENT } from '../src/decks/rw/kit/treatment.ts';
 import { VISUALS } from '../src/decks/author.ts';
 import { CHART_VISUALS } from '../src/decks/charts.ts';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
@@ -56,12 +56,7 @@ test('the treatments deck has the ranked slide: its rows are every treatment, ea
   assert.equal(CHARTS.find((c) => c.kind === 'ranked')?.status, 'done');
 });
 
-test('the one-treatment replays of the plane were folded into the plane slide (11 Dec, deck review): no step slide is left, and the plane carries the caution for a fitted or fading drug', () => {
+test('the one-treatment replays of the plane are gone (11 Dec), and so is the plane slide itself (23 Dec: Circuit teaches it)', () => {
   assert.deepEqual(TREATMENT.slides.filter((x) => x.id.startsWith('step-')).map((x) => x.id), []);
-  const plane = TREATMENT.slides.find((x) => x.id === 'flowres') as { visual?: string; caveat?: string; of?: { id: string; from?: string }[]; notes?: string };
-  assert.equal(plane.visual, 'plane');
-  assert.deepEqual(plane.of?.map((r) => r.id), ['target', 'prop', 'carv', 'oct', 'terli', 'vs']);
-  assert.ok(plane.caveat, 'the plane has a caution for terlipressin and octreotide');
-  assert.match(plane.notes ?? '', /Terlipressin[^.]*fitted peak/);
-  assert.match(plane.notes ?? '', /Octreotide[^.]*tolerance/);
+  assert.equal(TREATMENT.slides.find((x) => x.id === 'flowres'), undefined);
 });

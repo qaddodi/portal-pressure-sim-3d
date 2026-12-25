@@ -1,4 +1,4 @@
-// The 3D app's amendments to the copied ascites deck (the copy stays the 2D deck character for character; these are applied when it loads, by slide id, and tests/ascites-deck-agree.test.ts
+// The 3D app's amendments to the copied ascites deck (the copy stays the deck character for character; these are applied when it loads, by slide id, and tests/ascites-deck-agree.test.ts
 // holds each one and fails if a re-copy moves the words it anchors on). Each makes a slide agree with itself: a card and its chart measure the same thing, a colour means what it says.
 
 type Loose = Record<string, any>;
@@ -16,7 +16,7 @@ export const AMEND = {
   refractoryLine: { slide: 'refractory', from: 'Here it stabilizes at {asc}: not refractory.', to: 'Here it falls to {asc} and reaccumulates only slowly: not refractory.' },
   /** Slide 13 said the tap drains "the whole 6 L" while its own counter reads what the model took off (7.0 to 7.2 L, capture 4fb2f869): the line prints the model's own litres of the slide before it (tense), the very ones the tap takes off. */
   lvpLine: { slide: 'lvp', from: 'LVP drains the whole 6 L, and', to: 'LVP drains the whole {asc@tense}, and' },
-  /** The taps named 6.5 L (the 2D belly's 6 L and a little) while the line says the whole: once the kidney was refit to renal data (7 Dec 2026) the tense belly
+  /** The taps named 6.5 L (the belly's 6 L and a little) while the line says the whole: once the kidney was refit to renal data (7 Dec 2026) the tense belly
    *  holds 8.4 L, and a 6.5 L tap left 1.9 L behind under words that say it drained all of it. A tap with no mL drains the whole belly (the engine's host), so
    *  the LVP slide and the course chart after it both run the paracentesis to dryness, whatever the model's tense volume is. */
   lvpTap: { slides: ['lvp', 'relation'], from: 6500 },

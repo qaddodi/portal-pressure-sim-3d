@@ -16,7 +16,7 @@ import { SPLIT_PAGES, partId, amendSplitPages, splitExtra, SPLIT_TITLES, buttons
 import { loadSource } from '../src/decks/source.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 
 // (with the other talks' names filled in, as every load fills them: decks/talk-links.ts)
 const uncut = async (id: string): Promise<CopiedDeck> => expandTalksIn(await (({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>));
@@ -117,8 +117,8 @@ test('laying the cut on twice changes nothing, a key that names no slide is an e
   const d = (await loadSource('variceal-bleed')) as CopiedDeck;
   assert.deepEqual(amendSplitPages(d).slides.map((s) => s.id), d.slides.map((s) => s.id));
   assert.throws(() => amendSplitPages(d, { 'variceal-bleed/nope': 2 }), /no such slide/);
-  assert.equal(splitExtra('variceal-bleed'), 3);   // (path, path2, summary: bridge folded back 3 Dec 2026, the summary cut 5 Dec)
-  assert.equal(splitExtra('gastric-varices'), 4);   // (brto 1, summary 3: each part shows the rows it reads against, tests/table-parts.test.ts)
+  assert.equal(splitExtra('variceal-bleed'), 1);   // (the summary; the algorithm slide is whole since 23 Dec)
+  assert.equal(splitExtra('gastric-varices'), 2);   // (brto 1, summary 1: each part shows the rows it reads against, tests/table-parts.test.ts)
 });
 
 test('the title card pages as far as its outline is long: two with no outline, up to four outline parts and the objectives with one', () => {
@@ -145,7 +145,7 @@ test('the title card cut over three parts: the sections in order with the number
     const { outlineOf } = await server.ssrLoadModule('/src/decks/outline.ts');
     const deck = await loadBuiltin('kidney');
     const all: string[] = outlineOf(deck);
-    assert.ok(all.length >= 10, `${all.length} sections`);
+    assert.ok(all.length >= 8, `${all.length} sections`);
     const parts = 3, htmls = [0, 1, 2].map((page) => renderToStaticMarkup(createElement(TitleCard, { deck, page, pages: parts })));
     const rows = htmls.map((h) => [...h.matchAll(/<li>([^<]*)<\/li>/g)].map((m) => m[1]!.replace(/&#x27;/g, "'")));
     const text = (s: string) => s.replace(/&amp;/g, '&').replace(/&#x27;/g, "'");

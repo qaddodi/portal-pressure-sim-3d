@@ -21,7 +21,7 @@ const { route3d } = await import('../src/scene/procedures/route3d.ts');
 const { ROUTE_KINDS } = await import('../src/scene/procedures/route.ts');
 const { prepareAhead, prepareStep, preparePending } = await import('../src/scene/prepare.ts');
 const prepareMod = await import('../src/scene/prepare.ts');
-const { PROCS, MEASURES, GRAFTS, ENDO, PLUGS } = await import('../src/scene/procedures/copied/proc-anim.js');
+const { PROCS, MEASURES, GRAFTS, ENDO, PLUGS } = await import('../src/scene/procedures/kit/proc-anim.js');
 const { fixedSource } = await import('../src/scene/model-source.ts');
 const { presetState } = await import('./b4-presets.ts');
 const { createLedger } = await import('../src/clock/ledger.ts');
@@ -189,7 +189,8 @@ export async function walk(budget: number, stepBudget: number, mode: Mode = null
   const over: string[] = [], worsts: string[] = [];
   for (const [name, on, off] of opens) {
     gc();
-    doing = `open ${name}`;
+    // (a device of the step before may still be leaving, and its frames fall in this step: 22 Dec's slow "TIPS" frame was the endoscope's, so the tag says it)
+    doing = `open ${name}${s.probes.active ? ', a device of the step before still leaving' : ''}`;
     on();
     let worst = { ms: 0, by: '', at: 0 };
     // (what an open makes it makes in its first frames: the Doppler places itself once the camera has landed, a procedure lays its catheter as it starts; a later slow frame is the machine's)

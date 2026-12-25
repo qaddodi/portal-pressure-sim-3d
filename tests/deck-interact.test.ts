@@ -9,6 +9,8 @@ import { authorDeck } from '../src/decks/author.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { caseOf } from '../src/decks/schema.ts';
 import { OVERLAY } from '../src/decks/overlay.ts';
+import { hpNumbers, withDepartures } from './engine-departures.ts';
+import { DECKS as RW } from './decks-rw-helpers.ts';
 import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 import { stopsOf, goto, next, back } from '../src/ui/deck/presenter-machine.ts';
 
@@ -65,6 +67,18 @@ test('every ask in a built-in deck can be played, and says which slide to go bac
     assert.deepEqual(interactProblems(o.interact, deck.slides.map((s) => s.id)), [], key);
   }
   assert.ok(SOURCE_IDS.length > 0);
+});
+
+test('a guess at the HVPG is keyed to what the model reads on that slide, so a re-pin that moves it is seen', () => {
+  const sites = withDepartures<Record<string, number>[]>('rw-numbers.json', 'rw-numbers-3d.json').sites!;
+  // (the rw fixture's first row is the outline, so slide i is row i + 1)
+  const hvpg = (slide: string): number => sites[RW.sites!.slides.findIndex((x) => x.id === slide) + 1]!.hvpg!;
+  const keyed = (key: string): string => (OVERLAY[key]!.interact!.commit as { options: { text: string; right?: boolean }[] }).options.find((o) => o.right)!.text;
+  const clot = hpNumbers().prehepatic!.find((r) => r.id === 'cath')!.fp.hvpg!;
+  assert.ok(Math.abs(clot - Number(/\d+/.exec(keyed('prehepatic/cath'))![0])) < 1, `portal clot: ${clot}`);
+  for (const slide of ['presin', 'cardiac']) { assert.ok(hvpg(slide) < 5, `${slide}: ${hvpg(slide)}`); assert.match(keyed(`sites/${slide}`), /Normal/); }
+  assert.ok(hvpg('postsin') >= 10, `postsin: ${hvpg('postsin')}`);
+  assert.match(keyed('sites/postsin'), /Raised/);
 });
 
 test('no reason in any built-in deck starts with a verdict, so no card says "Right. Right." or "Not quite. The answer is B. No."', async () => {

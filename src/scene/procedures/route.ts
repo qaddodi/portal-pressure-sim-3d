@@ -1,12 +1,12 @@
-// The routes a catheter travels, laid on the vessels' own courses (B5). The 2D app lays them in stage-cath.js `procRoute` / `cathRoute` from the figure's drawn courses
-// and the vessels' drawn radii; route-placed.ts runs the same code on the approved placement's drawn courses, in 3D, in the 2D figure's world units, so every rule that
-// belongs to a route (where the tip stops, where each leg starts) is the 2D app's. `route3d.ts` carries the result into the scene.
+// The routes a catheter travels, laid on the vessels' own courses (B5). stage-cath.js lays them in `procRoute` / `cathRoute` from the figure's drawn courses
+// and the vessels' drawn radii; route-placed.ts runs the same code on the approved placement's drawn courses, in 3D, in the figure's world units, so every rule that
+// belongs to a route (where the tip stops, where each leg starts) is the same. `route3d.ts` carries the result into the scene.
 //
 // A route is a smoothed polyline `pts` through the vessels' centrelines, with `raw` (the vessels' own centrelines, where the walls are), `rad` (the lumen's radius at each
 // point), `cum` (arc length) and `parts` (each leg: its vessel, name, and where it starts and ends along the route). Positions along a route are lengths `d` in figure units.
-import { EDGE_PATH_2D } from '../anatomy/source.ts';
+import { EDGE_PATH_PLANE } from '../anatomy/source.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { placedRoute } from './route-placed.ts';
 import { smoothJoinsOn } from '../vessels/join-mode.ts';
 import { clamp } from '../../shared/num.ts';
@@ -27,10 +27,10 @@ export interface Route {
   raw3?: [number, number, number][];
 }
 
-/** The 2D figure's drawn courses by edge ID: `{ cur }`, the shape the copied routing code reads. */
-export const GEO2D: Record<string, { cur: P2[] }> = Object.fromEntries(Object.entries(EDGE_PATH_2D).map(([id, pts]) => [id, { cur: pts as P2[] }]));
+/** The figure's drawn courses by edge ID: `{ cur }`, the shape the copied routing code reads. */
+export const GEO_PLANE: Record<string, { cur: P2[] }> = Object.fromEntries(Object.entries(EDGE_PATH_PLANE).map(([id, pts]) => [id, { cur: pts as P2[] }]));
 
-/** A vessel's lumen radius in figure units at share f along it (its drawn width at its healthy diameter, as the 2D figure draws it); '=0.5' ids are a fixed radius (the tract through the liver). */
+/** A vessel's lumen radius in figure units at share f along it (its drawn width at its healthy diameter, as the figure draws it); '=0.5' ids are a fixed radius (the tract through the liver). */
 export function lumenRadius(id: string, _f = 0.5): number {
   if (id[0] === '=') return Number(id.slice(1));
   const v = NETWORK_BY_ID.get(id);
@@ -67,7 +67,7 @@ export function smoothRoute(pts: P2[], rad: number[], marks: number[]): { P: P2[
   return { P, raw, Rr, idx };
 }
 
-/** The route kinds this module lays (the 2D app's catheter routes; the echoendoscope's are B11's). */
+/** The route kinds this module lays (the catheter routes; the echoendoscope's are B11's). */
 export const ROUTE_KINDS = ['hvpg', 'tips', 'tipscoil', 'tipscoilin', 'brto', 'brtoC6', 'ivcread', 'ppgperc', 'bato', 'dips'] as const;
 
 const kept = new Map<string, Route>();

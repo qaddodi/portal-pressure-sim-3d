@@ -15,6 +15,7 @@ import type { CaseCut } from '../../ui/case/room.ts';
 import { dockHeight, dockInset, topBarH, usesBottomBar } from '../../ui/shell/room.ts';
 import type { TestsPlace } from '../../ui/tests/place.ts';
 import type { Box } from './geometry.ts';
+import { boxStore } from './claim-store.ts';
 
 /** The stop card's top, under the top bar (case.css `.cs-card { top: calc(var(--top-safe) + 8px) }`). */
 export const CASE_CARD_TOP_GAP = 8;
@@ -65,20 +66,14 @@ export function chromeBoxes(i: ChromeIn): Box[] {
   return out.filter((b) => b.x1 > b.x0 && b.y1 > b.y0);
 }
 
-let boxes: readonly Box[] = [];
-const subs = new Set<() => void>();
-const key = (b: readonly Box[]) => b.map((x) => `${Math.round(x.x0)},${Math.round(x.y0)},${Math.round(x.x1)},${Math.round(x.y1)}`).join(';');
+const store = boxStore();
 
 export const chromeClaims = {
   /** The boxes the app's chrome stands in now. */
-  get boxes(): readonly Box[] { return boxes; },
+  get boxes(): readonly Box[] { return store.now; },
   /** Written by the shell; a list that has not moved a pixel changes nothing, a change tells the listeners (the words place again at rest). */
-  set(next: readonly Box[]): void {
-    if (key(next) === key(boxes)) return;
-    boxes = next.slice();
-    for (const f of subs) f();
-  },
-  subscribe(fn: () => void): () => void { subs.add(fn); return () => { subs.delete(fn); }; },
+  set(next: readonly Box[]): void { store.put(next.slice()); },
+  subscribe: store.subscribe,
   /** Reads the painted chips again and writes the list (the shell's writer sets this while it is mounted; a no-op before).
    *  The snapshot tool calls it when what is painted and what is claimed disagree. */
   reread: (() => undefined) as () => void,

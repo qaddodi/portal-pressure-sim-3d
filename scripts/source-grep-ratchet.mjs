@@ -19,8 +19,19 @@ export function countGreps(text) {
   const src = strip(text);
   if (!READS_SOURCE.test(src) && !SHADER_NAME.test(src)) return 0;
   let n = 0;
-  for (const m of src.matchAll(/assert\.(?:match|doesNotMatch)\(\s*([^,]+?)\s*,\s*\//g)) if (!/^(?:shaderText|driverText|block)\(/.test(m[1])) n++;
+  const assembled = /^(?:shaderText|driverText|block)\(/;
+  for (const m of src.matchAll(/assert\.(?:match|doesNotMatch)\(\s*([^,]+?)\s*,\s*\//g)) if (!assembled.test(m[1])) n++;
+  // the same grep written as a boolean: assert(src.includes('x')), assert.ok(!src.match(/x/)), assert.ok(/x/.test(src)) (review L-4, 19 Dec)
+  for (const m of src.matchAll(/assert(?:\.ok|\.equal|\.strictEqual)?\(\s*!?\s*([^,;]*?)\.(?:includes|match)\(/g)) if (!assembled.test(m[1].trim())) n++;
+  n += [...src.matchAll(/assert(?:\.ok)?\(\s*!?\s*\/[^/\n]+\/[a-z]*\.test\(/g)].length;
   return n;
+}
+
+/** The code files (.ts .tsx .js .mjs under src/ or scripts/, and sceneSource() calls) a test file reads as text, 20 Dec audit M5: a test checks behaviour, not source text. */
+export function countReads(text) {
+  const src = strip(text);
+  const files = [...src.matchAll(/readFileSync\([^)]*?\b(?:src|scripts)\/[^'"`)]*\.(?:ts|tsx|js|mjs)\b/g)].length;
+  return files + [...src.matchAll(/\bsceneSource\(/g)].length;
 }
 
 /** The tests that hold sample sources as strings to prove the rule (and the helper's own): their quoted greps are fixtures, not greps. */
@@ -28,11 +39,11 @@ const FIXTURES = new Set(['source-grep-ratchet.test.ts', 'shader-text.test.ts', 
 /** A test file whose quoted greps are fixtures (given by repo path, `tests/x.test.ts`). */
 export const grepExempt = (p) => FIXTURES.has(p.split('/').pop());
 
-/** { 'tests/x.test.ts': count } for every test file with at least one. */
-export function countAll(root = ROOT) {
+/** { 'tests/x.test.ts': count } for every test file with at least one (`count` is countGreps, or countReads for the reads). */
+export function countAll(root = ROOT, count = countGreps) {
   const out = {};
   for (const f of readdirSync(join(root, 'tests')).filter((n) => n.endsWith('.test.ts') && !FIXTURES.has(n)).sort()) {
-    const n = countGreps(readFileSync(join(root, 'tests', f), 'utf8'));
+    const n = count(readFileSync(join(root, 'tests', f), 'utf8'));
     if (n) out[`tests/${f}`] = n;
   }
   return out;
@@ -53,5 +64,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { over, under } = judgeGreps(v.now, v.then);
   for (const u of under) console.log(`fewer than at the fork point: ${u}`);
   for (const o of over) console.log(`MORE than at the fork point: ${o}`);
-  process.exit(over.length ? 1 : 0);
+  const rv = versus(fk, list, (l) => Object.fromEntries(l.map(({ path, text }) => [path, countReads(text)]).filter(([, n]) => n)));
+  const reads = judgeGreps(rv.now, rv.then);
+  for (const o of reads.over) console.log(`MORE source reads than at the fork point: ${o}`);
+  process.exit(over.length || reads.over.length ? 1 : 0);
 }

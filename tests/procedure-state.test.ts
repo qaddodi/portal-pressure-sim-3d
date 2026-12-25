@@ -18,7 +18,7 @@ test('the store holds what the layer published and clears with nulls', () => {
 
 test('the procedure layer publishes at every change and after every frame it advanced', () => {
   const s = read('src/scene/procedures/layer.ts');
-  assert.match(s, /update\(now: number\): boolean \{\s*const moving = this\.advance\(now\);\s*this\.publish\(\);/, 'update = advance, then publish');
+  assert.match(s, /update\(now: number, motionDt\?: number\): boolean \{\s*const moving = this\.advance\(now, motionDt\);\s*this\.publish\(\);/, 'update = advance, then publish');
   // every place that starts, aims or ends a run/step says so at once (a page card reads between frames)
   for (const m of ['play(kind', 'drive(kind', 'aimAt(goal', 'stop(keep', 'private endReplaced']) {
     const at = s.indexOf(m); assert.ok(at > 0, `${m} found`);

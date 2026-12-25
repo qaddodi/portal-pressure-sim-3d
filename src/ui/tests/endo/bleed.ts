@@ -1,10 +1,10 @@
-// An active variceal bleed as the scope sees it (2D endo-bleed.js, drawn over the field each frame): a wet spot at the tear on a varix column, a jet thrown into the lumen (jet.ts: arcing, beading, with a spray off its tip) and drops falling from it,
+// A variceal bleed as the scope sees it (endo-bleed.js, drawn over the field): a wet spot at the tear on a varix, a jet into the lumen (jet.ts: arcing, beading) and drops falling from it,
 // a rivulet running down the wall round the tube into a pool that lies flat at the bottom (the wedge between its two edges, widening as it fills), a red haze that thickens with the blood lost.
-// The 2D painter fills radial gradients on a canvas; the charts' drawer fills flat shapes, so each gradient is a few nested flat ones (the same colours, the same geometry, the same motion).
-// Every number of the picture comes from the copied modules (endo-motion.copied.js: the tear, the pool, the drops); the colours are the scope's own tokens.
-import { scopeDrops, scopePool, inScopePool } from '../copied/endo-motion.copied.js';
-import { bleedPulse } from '../copied/blood-slice.copied.js';
-import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
+// The painter fills radial gradients on a canvas; the charts' drawer fills flat shapes, so each gradient is a few nested flat ones (the same colours, the same geometry, the same motion).
+// Every number of the picture comes from the copied modules (endo-motion.js: the tear, the pool, the drops); the colours are the scope's own tokens.
+import { scopeDrops, scopePool, inScopePool } from '../kit/endo-motion.js';
+import { bleedPulse } from '../kit/blood-slice.js';
+import { SCOPE_TOKENS } from '../kit/scope-tokens.js';
 import { parseColour, withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Shape } from '../../charts/scene.ts';
 import { ribbon } from './ribbon.ts';
@@ -19,8 +19,6 @@ const NMAIN = 20, NE = 16;
 const sway = (t: number, rho: number, side: number) => (0.016 * Math.sin(rho * 9 + t * 0.9 + side * 2) + 0.01 * Math.sin(rho * 23 - t * 1.3 + side)) * Math.min(1, rho * 3);
 /** The angle a pool edge leaves the centre at, rho of the way out (grow widens the wedge: the thin skirt). */
 const edgeAng = (t: number, phi: number, grow: number, side: number, rho: number) => (side > 0 ? phi - grow + sway(t, rho, 1) : Math.PI - phi + grow - sway(t, rho, -1));
-
-export { ribbon };
 
 export interface BleedIn {
   cx: number; cy: number; R: number;

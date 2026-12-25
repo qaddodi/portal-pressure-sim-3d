@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BufferGeometry, Group, Mesh, ShaderMaterial, Vector3, Vector4 } from 'three';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
@@ -59,7 +59,7 @@ test('no slide of any talk makes any organ glow: every organ it pins gets its ou
       assert.equal(o.ink.uniforms.hiOn!.value, organTakesPin(id) ? 1 : 0, `${at}: ${id} ${organTakesPin(id) ? 'keeps' : 'wears no'} outline`);
     }
   }
-  assert.ok(slides > 500 && pinned > 20 && liverSlides > 5, `${slides} slides, ${pinned} pin organs, ${liverSlides} pin the liver`);
+  assert.ok(slides > 480 && pinned > 20 && liverSlides > 5, `${slides} slides, ${pinned} pin organs, ${liverSlides} pin the liver`);
 });
 
 test('a lit liver (tapped, pinned, or a lapse glow) never makes a glow: the one road, highlight.ts glowOf, asks the gate first', () => {

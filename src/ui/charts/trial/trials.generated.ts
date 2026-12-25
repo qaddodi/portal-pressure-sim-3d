@@ -1,4 +1,3 @@
-// Copied from the 2D app's src/ui/trials.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
 export interface TrialArm { label: string; short?: string; rate: number; n?: number; events?: number; side: 'treat' | 'control' }
 export interface TrialRatio { kind: 'HR' | 'OR' | 'RR'; est: number; lo: number; hi: number; of: string; vs?: string }
 export interface TrialEntry { rule: string; test: string | null; value?: number; minor?: boolean; context?: boolean }
@@ -881,7 +880,7 @@ export const TRIALS: Record<string, Trial> = {
   "name": "Covered TIPS for recurrent ascites",
   "short": "Covered TIPS 2017",
   "card": {
-   "patients": "Recurrent ascites (≥2 large paracenteses in 3 weeks)",
+   "patients": "Recurrent ascites (≥2 large paracenteses over at least 3 weeks)",
    "treatment": "Covered TIPS vs repeated paracentesis with albumin",
    "outcome": "Alive without transplant, 1 year",
    "result": "More alive with TIPS"
@@ -1455,7 +1454,7 @@ export const TRIALS: Record<string, Trial> = {
   "status": "checked",
   "lessonStatus": "approved",
   "outcome": "kidney failure",
-  "lesson": "Albumin given with antibiotics for SBP prevented kidney failure and lowered deaths in hospital."
+  "lesson": "Albumin given with antibiotics for SBP reduced renal impairment and lowered deaths in hospital."
  },
  "rifaximin": {
   "id": "rifaximin",
@@ -1603,7 +1602,7 @@ export const TRIALS: Record<string, Trial> = {
   "name": "Lactulose to prevent recurrent HE",
   "short": "Lactulose for HE 2009",
   "card": {
-   "patients": "After a first overt HE",
+   "patients": "After recovery from overt HE",
    "treatment": "Lactulose vs placebo",
    "outcome": "Overt HE again, about 14 months",
    "result": "Less HE with lactulose"

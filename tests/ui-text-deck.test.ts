@@ -15,13 +15,8 @@ const readings = { whvp: fixture.whvp, fhvp: fixture.fhvp, hvpg: fixture.hvpg, i
 
 test('the deck is valid and every field the cards need is there', () => {
   assert.deepEqual(validateDeck(HVPG_DECK), []);
-  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'ppg', 'heart', 'bc', 'plane', 'summary'], 'all 13 slides of the 2D deck, two of the gradients talk (2 Dec 2026) and the Garcia-Tsao paper slide (11 Dec), in its order but for the PPG slide, which plays after the two EUS slides (27 Nov)');
-});
-
-test('the deck file names the 2D commit it was copied from', async () => {
-  const header = readFileSync('src/decks/hp/data/hvpg.copied.ts', 'utf8').split('\n')[0];
-  assert.match(header, / at [0-9a-f]{10}\./, 'the generated file names the 2D commit it was copied at');
-  
+  // lint-ok long-line: as it stood, one word changed
+  assert.deepEqual(HVPG_DECK.slides.map((x) => x.id), ['route', 'free', 'wedge', 'wedge-sinusoid', 'hvpg', 'hvpg-paper', 'where', 'wedge-low', 'wedge-leak', 'wedge-rewedge', 'presin', 'eus', 'eus-ladder', 'how-ppg', 'plane', 'summary'], 'the order of his 21 talks (23 Dec): the three wedge slides from Presinusoidal, no PVT, right heart or Budd–Chiari slide');
 });
 
 test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine states them', () => {
@@ -29,10 +24,10 @@ test('clinical wording: Baveno VIII only, never VII; cut-offs as the engine stat
   assert.ok(!/Baveno VII(?!I)/.test(all) && !/Baveno 7/.test(all), 'Baveno VII appears');
   assert.deepEqual([HVPG_CUTS.amber, HVPG_CUTS.red], [5, 10]);
   const hvpg = HVPG_DECK.slides.find((s) => s.id === 'hvpg')!;
-  assert.match(hvpg.line, /\{(?:>=|≥)10 mmHg\}/);   // (the fact prints the symbol; the 2D source spelled it ">=")
+  assert.match(hvpg.line, /\{(?:>=|≥)10 mmHg\}/);   // (the fact prints the symbol; the source spelled it ">=")
 });
 
-test('every line parses, a cut-off reads with its symbol, and values fill in as the 2D app prints them', () => {
+test('every line parses, a cut-off reads with its symbol, and values fill in as the deck prints them', () => {
   assert.equal(cutoffText('>=10 mmHg'), '≥10 mmHg');
   assert.equal(cutoffText('<12'), '<12');
   assert.equal(cutoffText('hvpg'), null);
@@ -56,7 +51,7 @@ test('numbers: a pressure has one decimal and a true minus; the gap is the diffe
 test('the csph ladder reads what the engine reads: the displayed WHVP minus the displayed FHVP is the HVPG, CSPH', () => {
   const g = gapOf(readings);
   assert.deepEqual([g.whvp, g.fhvp, g.hvpg, g.sev, g.pill], [one(fixture.whvp), one(fixture.fhvp), one(fixture.hvpg), 'danger', '≥10 · CSPH']);
-  assert.equal(g.value, fixture.hvpg, 'equal to the engine and the 2D app');
+  assert.equal(g.value, fixture.hvpg, 'equal to the engine and the recorded fixture');
   const rows = ladderRows(['whvp', 'fhvp', 'ivc'], readings);
   assert.deepEqual(rows.map((r) => r.text), [one(fixture.whvp), one(fixture.fhvp), one(fixture.ivc)]);
   assert.ok(rows.every((r) => r.frac > 0 && r.frac <= 1) && AXIS_MAX >= Math.max(readings.whvp, readings.pv));
@@ -73,10 +68,12 @@ test('gap bands: normal, mild, CSPH (the engine\'s one table)', () => {
 const css = readFileSync('src/ui/deck-ui.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 test('no font size under 12 px in the cards\' CSS, and none that shrinks text to fit (vw, clamp, calc, scale, zoom)', () => {
   for (const m of css.matchAll(/font(?:-size)?\s*:\s*([^;{}]+)/g)) {
-    const v = m[1];
+    // (a lecture room's words, 23 Dec: a full size plus a share of --room, which is 0 up to 900 points tall and never negative, so it only adds; docs/approved/type.md)
+    const v = m[1].replace(/calc\(((?:var\(--t-[a-z]+\)|\d+px)(?: \* 1\.\d+)?) \+ var\(--room\) \* \.\d+\)/g, '$1');
     for (const px of v.matchAll(/(\d+(?:\.\d+)?)px/g)) if (m[0].includes('line-height') === false) assert.ok(Number(px[1]) >= 11 || /\/\s*\d/.test(v), `font ${v}`);
     assert.ok(!/vw|vh|vmin|clamp|calc|%/.test(v.replace(/var\([^)]*\)/g, '')), `text sized by the screen: ${v}`);
   }
+  assert.match(readFileSync('src/ui/styles/app-01-chrome.css', 'utf8'), /--room: clamp\(0px, min\(100vh - 900px, /, 'the share is never negative and is 0 on a laptop');
   // (the one scale to fit that is allowed: the six choices of a row on one phone row, owner 21 Nov, Sites and causes 10/14: `--ab-z`, set by ab-short.ts fitChoiceRow, never under MIN_AB_ZOOM = 0.8, i.e. 11 px of 14, the floor above)
   const AB_ZOOM = /\.pz\.pz \.pz-ab\[data-tight\] > \.pz-abb \{[^}]*?zoom:\s*var\(--ab-z, 1\);/;
   assert.match(css, AB_ZOOM, 'the choice row\'s one named zoom is still there');

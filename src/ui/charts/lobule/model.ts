@@ -4,6 +4,7 @@
 // pressure falls. Pure: numbers in, layout out (tests/charts-lobule.test.ts).
 import type { Measure } from '../flows/layout.ts';
 import { wrapWords } from '../trial/model.ts';
+import { fmt } from '../fmt.ts';
 
 export type LobuleView = 'oxygen' | 'pressure';
 /** The three pressures, mmHg: the portal vein (the strip's portal end), the sinusoid at its middle, the central vein (its other end). */
@@ -37,7 +38,7 @@ export const FALL_WORDS: Readonly<Record<Fall, string>> = {
   sinusoid: 'The fall sits at the narrowed sinusoids, before the central vein',
 };
 
-export const fmtP = (v: number | null, paper = false): string => (Number.isFinite(v) ? `${v! < -0.05 ? '−' : ''}${Math.abs(v!).toFixed(paper ? 0 : 1)} mmHg` : '—');
+export const fmtP = (v: number | null, paper = false): string => (Number.isFinite(v) ? `${fmt(v, paper ? 0 : 1)} mmHg` : '—');
 
 /** The chart in a sentence (a screen reader's). */
 export function lobuleWords(a: LobuleIn): string {

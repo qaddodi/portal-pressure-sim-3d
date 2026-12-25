@@ -1,13 +1,13 @@
-// How a vessel fades at a free end, as the 2D figure does it (tables copied by the retired copy script): the veins that end in the organ they drain (the splenic hilum, the bowel, the
+// How a vessel fades at a free end, as the figure does it (tables copied by the retired copy script): the veins that end in the organ they drain (the splenic hilum, the bowel, the
 // colon, the kidney) fade in from nothing over the first part of their length; the hepatic artery fades in at its start and its branches out at their ends, where they turn into
 // sinusoids; the veins that run on out of the plate fade out down it. A fading tip is solid to its end while a collateral attaches there (TIP_CONNECT).
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
-import { x3, y3 } from '../frame2d.ts';
-import { ART_FADE_2D, FADE_DOWN_Y_2D, FADE_IN_2D, FEEDER_FADE_Y_2D, SIN_EDGES_2D, SIN_FADE_C9_2D, SIN_FADE_ROW_2D, TIP_CONNECT_2D, TIP_FADE_2D } from './fades.copied.ts';
-import { EDGE_PATH_2D, IVC_EDGES, NODE_POS_2D } from '../anatomy/source.ts';
-import { JNODE, PLACED_EDGE_3D, PLACED_HV_TRUNK, PLACED_PATH_2D } from '../anatomy/placed-network.ts';
+import { x3, y3 } from '../figure-frame.ts';
+import { ART_FADE_BASE, FADE_DOWN_Y_PLANE, FADE_IN_BASE, FEEDER_FADE_Y_PLANE, SIN_EDGES_BASE, SIN_FADE_C9_BASE, SIN_FADE_ROW_BASE, TIP_CONNECT_BASE, TIP_FADE_BASE } from './fade-table.ts';
+import { EDGE_PATH_PLANE, IVC_EDGES, NODE_POS_PLANE } from '../anatomy/source.ts';
+import { JNODE, PLACED_EDGE_3D, PLACED_HV_TRUNK, PLACED_PATH_PLANE } from '../anatomy/placed-network.ts';
 import { lastPieceOf, piecesOf } from '../anatomy/whole-pieces.ts';
-import { alongVein, alongVeinCompanion, alongVeinStretch, originsOf, startInOrganShare, endOn } from './starts.ts';
+import { alongVeinCompanion, alongVeinStretch, originsOf, startInOrganShare, endOn } from './starts.ts';
 import { END_JOIN, LIVER_BRANCH_HOSTS, splitShare, treeOf } from './liver-branches.ts';
 import { CAUDATE_HOST, CAUDATE_VEIN_ID } from './caudate-veins.ts';
 import { BRIDGE_VEIN_ID } from './bridge-vein.ts';
@@ -32,12 +32,12 @@ export const IVC_JOIN_LEN = 60;
  *  which opens into the cava. Its tube is cut at that trunk's wall, its outline is the union's with it, and its Budd-Chiari clot runs to that wall, as a vein that opens into the cava does with the cava. Null for every other vessel. */
 export const trunkMateOf = (id: string): string | null => (PLACED_HV_TRUNK.length > 0 && id === PLACED_HV_TRUNK.joiner ? PLACED_HV_TRUNK.piece : null);
 /** A carried-on start in the placed anatomy (starts.ts START_IN_ORGAN): the share of the placed course before the point where the collaterals that end on its start node land on it (their last points' nearest point of the course), or null with none.
- *  The fade-in covers exactly that, so the vein is whole where they join it. The 2D share (startInOrganShare: the 30 units carried on behind the 2D landing, over the 2D course's length) measured the 2D figure: the placed azygos arch is 0.14 long and
- *  its esophageal collateral (C1b) lands 0.7 of the way along it, so the 2D share (0.37) faded it over 1.6 of its widths and left it solid for half its run before the landing (the arch "should fade to the left", Mohammad 22 Nov). A vessel that runs on
+ *  The fade-in covers that, so the vein is whole at the join. The old share (startInOrganShare: 30 units behind landing, over the course's length) measured: the placed azygos arch is 0.14 long and
+ *  its esophageal collateral C1b lands 0.7 along, so that share (0.37) faded over 1.6 widths and left half its run solid (the arch "should fade to the left", Mohammad 22 Nov). A vessel that runs on
  *  into the start (originsOf: the ascending lumbar into the azygos) is its origin, not a landing. */
 function placedLandingShare(id: string): number | null {
   const e = edgeById.get(id), c = PLACED_EDGE_3D[id];
-  if (!e || !c || c.length < 2 || startInOrganShare(id, EDGE_PATH_2D[id] ?? []) <= 0) return null;
+  if (!e || !c || c.length < 2 || startInOrganShare(id, EDGE_PATH_PLANE[id] ?? []) <= 0) return null;
   const origins = new Set(originsOf(id)), cum = [0];
   for (let i = 1; i < c.length; i++) cum.push(cum[i - 1]! + Math.hypot(c[i]![0] - c[i - 1]![0], c[i]![1] - c[i - 1]![1], c[i]![2] - c[i - 1]![2]));
   const L = cum[cum.length - 1]!;
@@ -89,7 +89,7 @@ export function landsOnCava(id: string): boolean { const e = edgeById.get(id); r
 /** The superior cava's two stretches are the cava itself, not a vein that joins it: they run on into the right atrium solid, as the inferior cava does (Mohammad, 20 Nov: "a hard
  *  colour step in the IVC at the right atrium": the SVC faded to 0.3 at the atrium where the IVC meets it whole). */
 const SVC_STRETCH: ReadonlySet<string> = new Set(piecesOf('SVC_RA'));
-/** Its alpha at the cava's wall: the cava's own (2D's IVC_JOIN was 0.3 against its veil of 0.4; the cava here is drawn at CAVA_RECEDE, and a vessel that merges into a faded one comes
+/** Its alpha at the cava's wall: the cava's own (the cava is drawn at CAVA_RECEDE, and a vessel that merges into a faded one comes
  *  to the same fade at the junction: Mohammad, 20 Nov). */
 export const IVC_JOIN_ALPHA = CAVA_RECEDE;
 /** A branching portal vein and its side branch stay whole until the side branch has cleared the vein (a share of the run past the split): fading both over the overlap stacked their alphas into a dark ghost stub at every fork (Mohammad, 20 Nov). */
@@ -97,19 +97,19 @@ export const FORK_CLEAR = 0.5;
 // (the ends the figure draws, the arterial plexus collapsed: the hepatic artery ends at the sinusoids, engine/vessel-data.ts)
 const edgeById = new Map((FIGURE_EDGES as { id: string; from: string; to: string; kind: string }[]).map((e) => [e.id, e]));
 const lenOfPath = (p: readonly (readonly [number, number])[]): number => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i]![0] - p[i - 1]![0], p[i]![1] - p[i - 1]![1]); return l; };
-// (a node the 2D drawing has a place for, or a junction node of the engine's table, which the 2D drawing never had: the shunts and collaterals that land on the cava land on those now)
-const drawn2D = (n: string): boolean => !!NODE_POS_2D[n] || JNODE.has(n);
+// (a node the drawing has a place for, or a junction node of the engine's table, which the drawing never had: the shunts and collaterals that land on the cava land on those now)
+const drawnPlane = (n: string): boolean => !!NODE_POS_PLANE[n] || JNODE.has(n);
 /** The share of its length over which vessel `id` fades into the faint cava, or 0 for a vessel that does not end on it. */
 export function ivcJoinSpan(id: string): number {
-  const e = edgeById.get(id), path = EDGE_PATH_2D[id];
-  if (!e || !path || IVC_EDGES.has(id) || SVC_STRETCH.has(id) || HEPATIC_VEINS.has(id) || !IVC_NODES.has(e.to) || !drawn2D(e.to) || !drawn2D(e.from)) return 0;
+  const e = edgeById.get(id), path = EDGE_PATH_PLANE[id];
+  if (!e || !path || IVC_EDGES.has(id) || SVC_STRETCH.has(id) || HEPATIC_VEINS.has(id) || !IVC_NODES.has(e.to) || !drawnPlane(e.to) || !drawnPlane(e.from)) return 0;
   if (e.kind === 'shunt' && id !== 'S_PC' && id !== 'S_MC') return 0;   // (the stents' ends stand as strong as their middle: JOIN_F_NOFADE)
   const l = lenOfPath(path);
   return l > 0 ? Math.min(id === 'S_PC' || id === 'S_MC' ? 12 : IVC_JOIN_LEN, l) / l : 0;
 }
 
 export interface TipFade {
-  /** 1: along the vessel (0 to 1), 2: down the figure (scene y), 3: along a line across the figure (2D's linear mask: solid from `from` = its offset), 4: along a line, with a dip (faintest at `from`, solid at the end) */
+  /** 1: along the vessel (0 to 1), 2: down the figure (scene y), 3: across the figure (linear mask: solid from `from` = offset), 4: along a line, with a dip (faintest at `from`, solid at the end) */
   mode: 1 | 2 | 3 | 4;
   from: number; to: number;
   /** modes 3 and 4: the line, scene (x1, y1, x2, y2) */
@@ -127,23 +127,23 @@ export interface TipFade {
 }
 
 const sceneLine = (x1: number, y1: number, x2: number, y2: number): readonly [number, number, number, number] => [x3(x1), y3(y1), x3(x2), y3(y2)];
-const SIN_SET: ReadonlySet<string> = new Set(SIN_EDGES_2D);
+const SIN_SET: ReadonlySet<string> = new Set(SIN_EDGES_BASE);
 /** stage-geo.js SIN_FADE: a liver bed is faded along its course (the line from its portal node to its venous one), faintest mid-lobe, solid at its end; the ascending lumbar collateral dips behind the liver the same way, down the figure. */
 function sinFade(id: string): TipFade | null {
-  if (id === 'C9') { const r = SIN_FADE_C9_2D; return { mode: 4, from: r[4]!, to: 1, a0: r[5]!, a1: r[6]!, line: sceneLine(r[0]!, r[1]!, r[2]!, r[3]!), keep: false, connect: [] }; }
-  const e = edgeById.get(id), a = e && NODE_POS_2D[e.from], b = e && NODE_POS_2D[e.to];
+  if (id === 'C9') { const r = SIN_FADE_C9_BASE; return { mode: 4, from: r[4]!, to: 1, a0: r[5]!, a1: r[6]!, line: sceneLine(r[0]!, r[1]!, r[2]!, r[3]!), keep: false, connect: [] }; }
+  const e = edgeById.get(id), a = e && NODE_POS_PLANE[e.from], b = e && NODE_POS_PLANE[e.to];
   if (!SIN_SET.has(id) || !a || !b) return null;
-  const r = SIN_FADE_ROW_2D;
+  const r = SIN_FADE_ROW_BASE;
   return { mode: 4, from: r[0]!, to: 1, a0: r[1]!, a1: r[2]!, line: sceneLine(a[0], a[1], b[0], b[1]), keep: false, connect: [] };
 }
 /** stage-geo.js FADE_IN: a vein fades into the vessel it sinks into (the hepatic veins and the renal veins into the cava, the caudate vein, C5 into the renal vein). */
 function fadeIn(id: string): TipFade | null {
-  const r = FADE_IN_2D[id];
+  const r = FADE_IN_BASE[id];
   if (!r) return null;
   return { mode: 3, from: r[4]!, to: 1, a0: 1, a1: r[5] ?? 0.3, line: sceneLine(r[0]!, r[1]!, r[2]!, r[3]!), keep: false, connect: [] };
 }
 
-/** The share of the hepatic artery's drawn length it fades in over (2D: 0.28 of its whole run, most of which is not drawn now). */
+/** The share of the hepatic artery's drawn length it fades in over. */
 export const HEP_FADE_IN = 0.85;
 
 /** The portal branches end, and the hepatic veins begin, in the liver's tissue (the sinusoids between are not drawn): the share of each one's length it fades over. */
@@ -176,9 +176,9 @@ export const PLACED_LIVER_FADE_HOST: Readonly<Record<string, readonly [number, n
 export const PLACED_LIVER_FADE: Readonly<Record<string, readonly [number, number]>> = placedHostFade(PLACED_LIVER_FADE_HOST);
 export const LIVER_FADE_IN: Readonly<Record<string, number>> = { [piecesOf('RHV_IVC')[0]!]: 0.6, MHV_IVC: 0.6, LHV_IVC: 0.6 };
 
-/** The rectal varices run on further down (starts.ts END_ON): they fade out over the new stretch instead of the 2D one. */
+/** The rectal varices run on further down (starts.ts END_ON): they fade out over the new stretch instead of the shorter one. */
 const FADE_DOWN_ON: Readonly<Record<string, readonly [number, number]>> = { C4: [940, 1005] };
-/** The lobar arteries' ends on the map (2D's circuit lets them run out under the lane tips; here they fade to nothing over the last 70 % of the short course, gone before the lane, so no blunt end can show). */
+/** The lobar arteries' map ends (they fade to nothing over the last 70 % of the course, gone before the lane, so no blunt end shows). */
 export const MAP_ART_FADE: readonly [number, number] = [0.3, 0.9];
 const ART_OUT_SHARE: Readonly<Record<string, number>> = { A_HR: 0.6, A_HL: 0.5 };
 
@@ -188,18 +188,18 @@ const ART_OUT_SHARE: Readonly<Record<string, number>> = { A_HR: 0.6, A_HL: 0.5 }
 export const RECEDE: Readonly<Record<string, number>> = { ...Object.fromEntries(piecesOf('V_KID_L').map((id) => [id, 0.55])), V_KID_R: 0.55, LRV_IVC: 0.55, RRV_IVC: 0.55 };
 /** The vessels drawn as the cava is: behind the liver, receded to CAVA_RECEDE, whole when named. The ascending lumbar collateral is the cava's own collateral, lying behind the liver
  *  beside it (Mohammad, 20 Nov: "the ascending lumbar vein
- *  should be faded just like the IVC, and behind the liver"); its 2D dip behind the liver (SIN_FADE.C9) keeps its shape, scaled, and it comes out solid above the dome where it joins the azygos. */
+ *  should be faded just like the IVC, and behind the liver"); its dip behind the liver (SIN_FADE.C9) keeps its shape, scaled, and it comes out solid above the dome where it joins the azygos. */
 export const CAVA_LIKE: ReadonlySet<string> = new Set([...IVC_EDGES, 'C9']);
 const CAVA_RA_RAMP = 0.5;
 export const C9_JOIN_RAMP = 0.12;
 export function cavaEndSpan(_id: string): number { return 0; }
-/** A hepatic vein that opens into the cava (not a renal vein, which is receded to the cava's tone already) keeps its alpha to the wall: 2D's end alpha for it (0.5) is dropped. */
+/** A hepatic vein that opens into the cava (not a renal vein, which is receded to the cava's tone already) keeps its alpha to the wall: an end alpha of 0.5 for it is dropped. */
 export const keepsAlphaToCava = (id: string): boolean => opensIntoCava(id) && id !== 'LRV_IVC' && id !== 'RRV_IVC';
 export function fadeOf(id: string, isArtery: boolean, feederHost?: string): TipFade | null {
   const f = placedFade(id, fadeOf0(id, isArtery, feederHost));
   if (CAVA_LIKE.has(id)) {
     // (the ascending lumbar collateral: the cava's tone along its whole run behind the liver and over the dome, climbing to full only over its last stretch where it joins the azygos arch, as the cava does at the atrium;
-    //  2D's dip behind the liver and its solid return above the dome are gone: the part above the dome was a full-strength purple in a faded figure)
+    //  the dip behind the liver and its solid return above the dome are gone: the part above the dome was a full-strength purple in a faded figure)
     if (id === 'C9') return { mode: 1, from: 1 - C9_JOIN_RAMP, to: 1, a0: CAVA_RECEDE, a1: 1, keep: false, connect: [] };
     if (id === 'IVCS_RA') return { mode: 1, from: 1 - CAVA_RA_RAMP, to: 1, a0: CAVA_RECEDE, a1: 1, keep: false, connect: [] };
     return f ? { ...f, a0: f.a0 * CAVA_RECEDE, a1: f.a1 * CAVA_RECEDE } : { mode: 1, from: 0, to: 1, a0: CAVA_RECEDE, a1: CAVA_RECEDE, keep: false, connect: [] };
@@ -208,13 +208,13 @@ export function fadeOf(id: string, isArtery: boolean, feederHost?: string): TipF
   if (k == null) return f;
   return f ? { ...f, a0: f.a0 * k, a1: f.a1 * k } : { mode: 1, from: 0, to: 1, a0: k, a1: k, keep: false, connect: [] };
 }
-/** Placed (the approved placement): a fade written in the figure's places (down the figure, mode 2; across a line, modes 3 and 4) moves with the vessel: by how far the end it is nearest moved from the 2D course to the
+/** Placed: a fade written in the figure's places (down the figure, mode 2; across a line, modes 3 and 4) moves with the vessel: by how far the end it is nearest moved from the rest course to the
  *  placed one, so the vessel still fades where it did along itself (the veins into the cava fade at the cava's new wall, the cava down where it leaves the figure). A fade along the vessel (mode 1) needs nothing. */
 function placedFade(id: string, f: TipFade | null): TipFade | null {
   if (!f || f.mode === 1) return f;
-  const was = EDGE_PATH_2D[id], now = PLACED_EDGE_3D[id];
+  const was = EDGE_PATH_PLANE[id], now = PLACED_EDGE_3D[id];
   if (!was || !now || was.length < 2 || now.length < 2) return f;
-  // (a vessel that runs on further than 2D draws it (starts.ts END_ON: the rectal varices) had its fade laid on that carried-on end, so that end is what moved to the placed one; read off 2D's own last
+  // (a vessel that runs on further than drawn (starts.ts END_ON: the rectal varices) had its fade laid on that carried-on end, so that end moved to the placed one; read off the rest course's own last
   //  point instead, the rectal varices' band was shifted 82 units too far down, below the placed course's end, and the varices ended solid in mid-belly)
   const last = endOn(id) ?? was[was.length - 1]!;
   const ends = [[x3(was[0]![0]), y3(was[0]![1]), now[0]!] as const, [x3(last[0]), y3(last[1]), now[now.length - 1]!] as const];
@@ -228,16 +228,16 @@ function placedFade(id: string, f: TipFade | null): TipFade | null {
  *  still had alpha where the vein's was gone). Its fade ENDS where its companion's does: the share of the artery's course nearest to the point where the portal branch (the last vein it runs beside) reaches nothing, so both vanish together and the rest of
  *  the artery is fully faded (not drawn). 1 for an artery with no branching companion. */
 const COMPANION_END = new Map<string, number>();
-/** The artery's course as the network draws it, in the same frame as its companion's tree (treeOf): the placed course itself on the placed anatomy (network.ts basePathOf), the 2D course run on beside the vein
- *  otherwise. (Measured on the 2D course while the tree was the placed one, the fade's end was read off a different figure: A_HR's ended about 40 units from its portal branch's.) */
-const drawnArtery = (id: string): readonly (readonly [number, number])[] | null => (PLACED_PATH_2D[id] ?? null);
+/** The artery's course as the network draws it, in the same frame as its companion's tree (treeOf): the placed course on the placed anatomy (network.ts basePathOf), the course run on beside the vein
+ *  otherwise. (Measured on the rest course while the tree was the placed one, the fade's end was read off a different figure: A_HR's ended about 40 units from its portal branch's.) */
+const drawnArtery = (id: string): readonly (readonly [number, number])[] | null => (PLACED_PATH_PLANE[id] ?? null);
 export function companionEnd(id: string): number {
   const hit = COMPANION_END.get(id); if (hit != null) return hit;
   const host = alongVeinCompanion(id), f = host ? fadeOf0(host, false) : null, tree = host ? treeOf(host) : null, art = drawnArtery(id);
   let u = 1;
   // (the companion's course as drawn: its through branch where it branches; on the placed anatomy a vein the placement draws unbranched (the left portal vein, PVH_L_1) is its own placed course, whose fade
   //  PLACED_LIVER_FADE ends early in the left lobe, so the left hepatic artery goes with it instead of running on to its bed: Mohammad 25 Nov, "the left portal vein ... fade earlier")
-  const th = tree?.through ?? (host ? PLACED_PATH_2D[host] ?? null : null);
+  const th = tree?.through ?? (host ? PLACED_PATH_PLANE[host] ?? null : null);
   if (f && th && th.length > 1 && art && art.length > 1) {
     const k = Math.min(th.length - 1, Math.max(0, f.to * (th.length - 1))), i = Math.floor(k), j = Math.min(th.length - 1, i + 1), w = k - i;
     const px = th[i]![0] + (th[j]![0] - th[i]![0]) * w, py = th[i]![1] + (th[j]![1] - th[i]![1]) * w;
@@ -262,8 +262,8 @@ function fadeOf0(id: string, isArtery: boolean, feederHost?: string): TipFade | 
   if (feederHost && LIVER_FADE_OUT[feederHost]) return { mode: 1, from: FORK_CLEAR, to: 0.92, a0: 1, a1: 0, keep: false, connect: [] };
   if (feederHost && LIVER_FADE_IN[feederHost]) return { mode: 1, from: 0.08, to: 0.75, a0: 0, a1: 1, keep: false, connect: [] };
   if (feederHost === 'C3' && id.endsWith('~F:b')) return { mode: 1, from: 0.25, to: 1, a0: 1, a1: 0, keep: false, connect: [] };
-  if (feederHost) { const yy = FEEDER_FADE_Y_2D[feederHost]; return yy ? { mode: 2, from: y3(yy[0]), to: y3(yy[1]), a0: 1, a1: 0, keep: false, connect: [] } : null; }
-  const art = ART_FADE_2D[id];
+  if (feederHost) { const yy = FEEDER_FADE_Y_PLANE[feederHost]; return yy ? { mode: 2, from: y3(yy[0]), to: y3(yy[1]), a0: 1, a1: 0, keep: false, connect: [] } : null; }
+  const art = ART_FADE_BASE[id];
   // (a vein that branches is one tube to its tip: it fades out of / in from the liver along its through branch, over the same stretch of the course as its side branch does)
   const sp = isArtery ? null : splitShare(id);
   if (sp != null) return (LIVER_BRANCH_HOSTS.out as readonly string[]).includes(id) ? { mode: 1, from: sp + FORK_CLEAR * (1 - sp), to: sp + 0.92 * (1 - sp), a0: 1, a1: 0, keep: false, connect: [] } : { mode: 1, from: 0.08 * sp, to: 0.75 * sp, a0: 0, a1: 1, keep: false, connect: [] };
@@ -274,17 +274,20 @@ function fadeOf0(id: string, isArtery: boolean, feederHost?: string): TipFade | 
   if (art?.in) return { mode: 1, from: 0, to: id === 'A_HEP' ? HEP_FADE_IN : art.in, a0: 0, a1: 1, keep: true, connect: [] };
   // (the lobar arteries fade out with the portal branch they run beside, over the same share of their length: Mohammad, 20 Nov, "the right branch doesn't fade at the end")
   // (the artery runs on to its bed's node now, starts.ts alongVein: the fade starts where it always did along the portal branch)
-  if (art?.out) { const from = (1 - (ART_OUT_SHARE[id] ?? art.out)) * alongVeinStretch(id, EDGE_PATH_2D); return { mode: 1, from, to: Math.max(from + 0.1, companionEnd(id)), a0: 1, a1: 0, keep: false, mapFade: MAP_ART_FADE, connect: [] }; }
-  const inOrgan = placedLandingShare(id) ?? startInOrganShare(id, EDGE_PATH_2D[id] ?? []);
+  if (art?.out) {
+    const from = (1 - (ART_OUT_SHARE[id] ?? art.out)) * alongVeinStretch(id, EDGE_PATH_PLANE);
+    return { mode: 1, from, to: Math.max(from + 0.1, companionEnd(id)), a0: 1, a1: 0, keep: false, mapFade: MAP_ART_FADE, connect: [] };
+  }
+  const inOrgan = placedLandingShare(id) ?? startInOrganShare(id, EDGE_PATH_PLANE[id] ?? []);
   // (the vein a carried-on start runs on from: the start is solid while it is drawn, eased: scene.ts syncTipJoins)
   if (inOrgan > 0 && !isArtery) {
-    return { mode: 1, from: 0, to: inOrgan, a0: 0, a1: 1, keep: false, connect: [...(TIP_CONNECT_2D[id] ?? []), ...originsOf(id)] };
+    return { mode: 1, from: 0, to: inOrgan, a0: 0, a1: 1, keep: false, connect: [...(TIP_CONNECT_BASE[id] ?? []), ...originsOf(id)] };
   }
-  const tip = TIP_FADE_2D[id];
-  if (tip && !isArtery) return { mode: 1, from: 0, to: tip, a0: 0, a1: 1, keep: false, connect: TIP_CONNECT_2D[id] ?? [] };
+  const tip = TIP_FADE_BASE[id];
+  if (tip && !isArtery) return { mode: 1, from: 0, to: tip, a0: 0, a1: 1, keep: false, connect: TIP_CONNECT_BASE[id] ?? [] };
   const join = isArtery ? 0 : ivcJoinSpan(id);
   if (join > 0) return { mode: 1, from: 1 - join, to: 1, a0: 1, a1: IVC_JOIN_ALPHA, keep: false, connect: [], ivcJoin: true };
-  const down = FADE_DOWN_ON[id] ?? FADE_DOWN_Y_2D[id];
+  const down = FADE_DOWN_ON[id] ?? FADE_DOWN_Y_PLANE[id];
   if (down) return { mode: 2, from: y3(down[0]), to: y3(down[1]), a0: 1, a1: 0, keep: false, connect: [] };
   const fi = fadeIn(id);
   return fi && keepsAlphaToCava(id) ? { ...fi, a1: 1 } : (sinFade(id) ?? fi);

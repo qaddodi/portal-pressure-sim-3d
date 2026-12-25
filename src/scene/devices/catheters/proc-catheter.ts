@@ -1,12 +1,12 @@
 // One catheter on its route: the HVPG's, the TIPS kit's (sheath, needle, wire, dilation balloon, coil), BRTO's and BATO's occlusion balloon and the sclerosant, the PPG catheters. It draws what
-// `procFrame(kind, t)` of the 2D app says at time t (proc-anim.js): how far in the tip is (u), the balloon (0 to 1), the needle and wire tips, the portal hit's rings, the coil and the column
+// `procFrame(kind, t)` says at time t (proc-anim.js): how far in the tip is (u), the balloon (0 to 1), the needle and wire tips, the portal hit's rings, the coil and the column
 // (wedged blood or sclerosant) — each laid on the route as stage-cath.js cathGL lays them, in the same proportions (the shaft's radius rc, the taper, the marker bands, the balloon fitted to the
 // vein by hvpg-balloon.js, the needle's bevel, the wire's hairline). Parts are device objects: drawn over the anatomy, never under a vessel they sit in.
 import { Color, Group, CylinderGeometry, RingGeometry, type BufferGeometry, Vector3, Float32BufferAttribute } from 'three';
 import { rawColor, type CelShared } from '../../materials/cel.ts';
 import { PALETTES, type LookId, type Palette } from '../../palette.ts';
-import { DEVICE_TOKENS } from '../../procedures/copied/device-tokens.copied.ts';
-import { TIER_Z, UNITS_PER_SCENE, x3, y3 } from '../../frame2d.ts';
+import { DEVICE_TOKENS } from '../../procedures/kit/device-tokens.ts';
+import { TIER_Z, UNITS_PER_SCENE, x3, y3 } from '../../figure-frame.ts';
 import { NETWORK, NETWORK_BY_ID } from '../../vessels/network.ts';
 import { type Centreline, centrelineOf } from '../../vessels/centreline.ts';
 import { smoothJoinsOn } from '../../vessels/join-mode.ts';
@@ -18,8 +18,8 @@ import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, showRings, writeRings }
 import { FLASHBACK_K, flashbackEnv, flashbackFront } from '../flashback.ts';
 import { BALLOON_EDGE, CATH_EDGE, type EdgeRule } from '../edges.ts';
 import { type Route3D, drawnShare } from '../../procedures/route3d.ts';
-import { GEO2D, routeAt } from '../../procedures/route.ts';
-import { balloonOutline, balloonRy } from '../../procedures/copied/hvpg-balloon.js';
+import { GEO_PLANE, routeAt } from '../../procedures/route.ts';
+import { balloonOutline, balloonRy } from '../../procedures/kit/hvpg-balloon.js';
 import { BRIDGE_MOUTH_U, BRIDGE_VEIN, aheadD, bridgeOfRoute } from '../../procedures/bridge.ts';
 import { BRIDGE_VEIN_ID } from '../../vessels/bridge-vein.ts';
 
@@ -28,7 +28,7 @@ const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
 const clamp01 = (x: number): number => Math.min(1, Math.max(0, x));
 const withTang = (g: BufferGeometry): BufferGeometry => { if (!g.getAttribute('tang')) g.setAttribute('tang', new Float32BufferAttribute(new Float32Array(g.getAttribute('position').count * 3), 3)); return g; };
 
-/** What a procedure shows at one moment: the fields of the 2D `procFrame` record the catheter draws, and the colour name of the tip's reading ring. */
+/** What a procedure shows at one moment: the fields of the `procFrame` record the catheter draws, and the colour name of the tip's reading ring. */
 /** The reading ripples' colour, by name: the HVPG's free and wedged pressures, a bad (aborted) read, the portal vein's and the IVC's. */
 export type RingName = 'free' | 'wedge' | 'bad' | 'pv' | 'ivc';
 export interface CatheterState {
@@ -86,10 +86,9 @@ export function tipRadius(s: number, rc: number): number {
 export const SHAFT_MAX_SHARE = 0.2;
 export const MARK_UNITS = 22, MARK_HALF = 0.26, MARK_CLEAR = 36, MARK_HEX = '#7E889A';
 
-
-/** The balloon's rings (centre, direction, radius) fitted in the vein, as the 2D app fits it (stage-cath.js cathGL): along a TIPS tract its whole length, else just behind the tip. It sits ON the vessel's own
+/** The balloon's rings (centre, direction, radius) fitted in the vein (stage-cath.js cathGL): along a TIPS tract its whole length, else just behind the tip. It sits ON the vessel's own
  *  centreline once wedged (on the shaft while it is small) and its radius is held under the lumen's with a margin, so the glass and its outline stay inside the drawn wall at any zoom (Mohammad, 20 Nov:
- *  "the balloon has to be maintained within the bounds of the vessel"). Before, its centre was 2D's own and only the depth was the 3D vessel's: a vessel drawn a unit off 2D's course put one wall outside. */
+ *  "the balloon has to be maintained within the bounds of the vessel"). Before, its centre was the route's and only the depth the vessel's: a vessel a unit off the route put one wall outside. */
 export const HUG = 0.985;
 /** The barrel's end shape: 2 is an ellipse (a lens), higher is a flat barrel with short round caps (a real balloon). */
 export const BARREL_POW = 8;
@@ -109,11 +108,11 @@ export function balloonFit(r3: Route3D, rc: number, bl: number, tipD: number, sp
     const q = rings[i]!, d = dC + rx * o.s;
     r3.point(d, a); r3.centre(d, b);
     q.c.copy(a).lerp(b, bl); q.t.set(o.t[0], -o.t[1], 0);
-    // (the radius the 2D route knows may be wider than the vein the 3D scene draws: the drawn vessel's own radius, less how far the ring's centre is off its centreline, is the last word)
+    // (the radius the route knows may be wider than the vein the 3D scene draws: the drawn vessel's own radius, less how far the ring's centre is off its centreline, is the last word)
     // (the DRAWN radius of the vein there, its end tapers included, not the nominal one)
     let room = Infinity;
     for (const id of r.ids) { const c = drawnShare(id, q.c.x, q.c.y, q.c.z); if (c && c.share < 1) room = Math.min(room, Math.max(c.radius * Math.min(r3.swellAt(d), SWELL_FILL) - c.dist, 0)); }
-    // (a wedged balloon HUGS: each ring takes the drawn lumen there, at the wall less a hair, whatever width the 2D route knew. The 2D radius capped it at 0.92 of itself, and where the 3D vein is drawn wider than the
+    // (a wedged balloon HUGS: each ring takes the drawn lumen, at the wall less a hair, whatever the route's width. The old radius capped it at 0.92, and where the 3D vein is drawn wider than the
     // route's (BATO's splenic vein: 0.81) the glass floated free of the wall, Mohammad 25 Nov: "balloons everywhere on any catheter should wedge, hug the blood vessel, not be smaller than it".)
     const shoulder = Math.pow(Math.max(0, 1 - Math.pow(Math.abs(o.s), BARREL_POW)), 1 / BARREL_POW);
     const lumen = room === Infinity ? (at(d).r / U) : room;
@@ -265,7 +264,6 @@ export class ProcCatheter {
   applyPalette(p: Palette): void {
     for (const o of this.objects) o.applyPalette(p);
     const look = (Object.keys(PALETTES) as LookId[]).find((id) => PALETTES[id] === p) ?? 'light';
-    this.latexA = Number(DEVICE_TOKENS[look].latexA) || 0.4;
     this.wedgeColor.copy(rawColor(DEVICE_TOKENS[look].trWedge));
   }
   setPhone(phone: boolean): void { for (const o of this.objects) o.setPhone(phone); }
@@ -274,10 +272,10 @@ export class ProcCatheter {
   tipAt(u = this.last.u, out = new Vector3()): Vector3 { return this.r3.point(this.tipDist(u), out); }
   /** The tip's place on the route for a share u of its way: on past where it first wedged by the re-wedge's advance (`ahead`), the HVPG's only. */
   private tipDist(u: number): number { return this.r3.tipD(u) + aheadD(this.r3, this.last.ahead ?? 1); }
-  /** The point just ahead of the tip, where a wedged reading hangs. On the HVPG's route that is 2D's own place (stage-cath.js: the route's point 6.4 of the free vein's radii on, which runs on past the end of the tip's way); on the others, `share` of the way on. */
+  /** The point just ahead of the tip, where a wedged reading hangs. On the HVPG's route: the point 6.4 free-vein radii on (stage-cath.js), past the tip's way; on the others, `share` of the way on. */
   aheadAt(u: number, out = new Vector3(), share = 0.04): Vector3 {
     const { r3 } = this, r = r3.route;
-    // (inside the amber column, which runs from the tip to the end of the vein it is in: 2D's place, held to 0.6 of that stretch so the reading hangs IN the column, never past it)
+    // (inside the amber column, which runs from the tip to the end of the vein it is in: its place, held to 0.6 of that stretch so the reading hangs IN the column, never past it)
     if (r.kind === 'hvpg') {
       const d = this.tipDist(u), end = r.parts.find((q) => q.id && d <= q.d1 + 1e-6 && d >= q.d0 - 1e-6)?.d1 ?? r.total;
       return r3.point(d + Math.min(r3.lumen(r.free) * U * 6.4, (end - d) * 0.6), out);
@@ -323,7 +321,7 @@ export class ProcCatheter {
       pieces.set(id, { d0: dStart + uStart * len, slope: -len, fade });
       far = Math.max(far, dStart + uStart * len);
     };
-    // WHERE a distance along the route is on the vein AS DRAWN: the shader's u is the share of the DRAWN tube's own length, and the vein's drawn course is not the 2D course the route was laid on, so the balloon's
+    // WHERE a distance along the route is on the vein AS DRAWN: the shader's u is the share of the DRAWN tube's length, and the drawn course is not the course the route was laid on, so the balloon's
     // edge is placed by projecting the route's own point there (it lies ON the drawn centreline) on that centreline.
     const uAt = (id: string, d: number, fb: number): number => { const c = this.courseOf(id); if (!c) return fb; const p = r3.centre(d, this.v); return c.nearestU([p.x, p.y, p.z]); };
     const hv = r.parts.find((q) => q.name === 'hv'), br = r.parts.find((q) => q.name === 'branch');
@@ -352,7 +350,7 @@ export class ProcCatheter {
       if (NETWORK_BY_ID.has(BRIDGE_VEIN_ID)) pieces.set(BRIDGE_VEIN_ID, { d0: dRoot, slope: dEnter - dRoot, fade: 0.3 });
       pieces.set(BRIDGE_VEIN, { d0: dEnter - slope * BRIDGE_MOUTH_U, slope, fade: 0 });
     }
-    // the front: LINEAR in the column, from the balloon (0) to past the farthest tip by its own softness. The column is already eased once by the procedure's clock (2D's own `reach = a + (total - a) * col`);
+    // the front: LINEAR in the column, from the balloon (0) to past the farthest tip by its own softness. The column is already eased once by the procedure's clock (`reach = a + (total - a) * col`);
     // easing it a second time here (a smootherstep) made the middle of the fill 3.5 times as fast, so whole vessels flooded at once (Mohammad, 21 Nov: "filling in segments")
     const front = col * (far + frontSoft);
     return { amount: clamp01(col * 6) * clamp01(s.opacity), color: this.wedgeColor, front, frontSoft, behind: soft, pieces };
@@ -405,7 +403,7 @@ export class ProcCatheter {
     // (the HVPG's column is a tint on the vessels themselves, upstream of the balloon: wedgeTint, laid by the scene; the other procedures' columns are still this tube)
     if (col > 0.001 && r.kind !== 'hvpg') {
       lit.add(this.column);
-      // (2D's `reach = a + (total - a) * col`, ONE arc length over the whole route: it flows out of the tip's vessel on into the next and its branches, never stopping at the end of the part the tip is in)
+      // (`reach = a + (total - a) * col`, ONE arc length over the whole route: it flows out of the tip's vessel on into the next and its branches, never stopping at the end of the part the tip is in)
       this.column.setTone(s.columnTone ?? 'trWedge'); this.column.setAlpha(WEDGE_COLUMN_ALPHA * op);
       const reach = tipD + (r.total - tipD) * col, i0 = Math.max(0, Math.floor((tipD / r.total) * (this.n - 1))), i1 = Math.min(this.n - 1, Math.ceil((reach / r.total) * (this.n - 1)));
       showRings(this.columnGeo, i0, i1, DEVICE_SIDES);
@@ -452,7 +450,7 @@ export class ProcCatheter {
     o.group.quaternion.setFromUnitVectors(X, this.w);
   }
 
-  /** The balloon, fitted inside the vein as the 2D app fits it (stage-cath.js cathGL): along a TIPS tract its whole length, else just behind the tip; wedged it lies on the vein's own centreline and fills the lumen. */
+  /** The balloon, fitted inside the vein (stage-cath.js cathGL): along a TIPS tract its whole length, else just behind the tip; wedged it lies on the vein's own centreline and fills the lumen. */
   private fitBalloon(bl: number, tipD: number, op: number): void {
     const { rc } = this, r3 = this.r3;
     // it swells on a smootherstep of the model's own 0..1, so it starts and ends gently and never jumps (owner, 20 Nov 2026: "easing as it inflates")
@@ -491,7 +489,6 @@ export class ProcCatheter {
       this.glints[k]!.o.setAlpha(arc.a * e * op);
     });
   }
-  private latexA = 0.4;
   private ballRings: ReturnType<typeof makeRings> | null = null;
 
   /** The portal hit as flashback: portal blood runs back along the needle from its point (as it does through a real needle's hub), holds, and drains; the sleeve is the needle's own course, so it can never read as a disc floating in the liver.
@@ -556,14 +553,14 @@ export const plugProfile = (t: number): number => {
 const Z = new Vector3(0, 0, 1);
 /** A point and direction `len` figure units from share f along vein `id`, going with its drawn course (dir +1) or against it (-1), in the scene. */
 export function veinPoint(id: string, f: number, dir: number, len: number, pos: Vector3, tan: Vector3): void {
-  // (on the vein's drawn centreline, depth included, never its 2D course on a tier)
+  // (on the vein's drawn centreline, depth included, never its course on a tier)
   const c = centrelineOf(id);
   if (c) {
     const u = Math.min(1, Math.max(0, f + (dir * len) / Math.max(1e-6, c.length * U))), p = c.pointAt(u), t = c.tangentAt(u);
     pos.set(p[0], p[1], p[2]); tan.set(dir * t[0], dir * t[1], dir * t[2]).normalize();
     return;
   }
-  const P = GEO2D[id]!.cur, cum = [0];
+  const P = GEO_PLANE[id]!.cur, cum = [0];
   for (let i = 1; i < P.length; i++) cum.push(cum[i - 1]! + Math.hypot(P[i]![0] - P[i - 1]![0], P[i]![1] - P[i - 1]![1]));
   const L = cum[cum.length - 1]!, s = Math.min(L, Math.max(0, f * L + dir * len));
   let i = 1; while (i < P.length - 1 && cum[i]! < s) i++;

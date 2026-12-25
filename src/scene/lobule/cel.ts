@@ -1,17 +1,17 @@
-// The lobule's tissue, cel shaded (owner, 20 Nov 2026: "everything cel shaded in the figures, it should look beautiful"). 2D's painter paints the plate with soft gradients; here the same painted
+// The lobule's tissue, cel shaded (owner, 20 Nov 2026: "everything cel shaded in the figures, it should look beautiful"). The painter uses soft gradients; here the same painted
 // colours go through the figure's one cel style (src/scene/cel-style.ts CEL_STYLE, no number of its own): three flat tones, shade / base / lit, the shade taking SHADE off the base and the lit
-// lifting LIT toward white, the edge between them a hard line one anti-aliased pixel wide, and a clean ink line (2D's casing colour at casing alpha, LINE_MIN CSS px) on every strong edge.
+// lifting LIT toward white, the edge between them a hard line one anti-aliased pixel wide, and a clean ink line (the casing colour at casing alpha, LINE_MIN CSS px) on every strong edge.
 //
-// The base of a pixel is its OWN local lightness (the painted colour blurred a few mip levels): a flat cell is exactly 2D's colour; only what the painter shades round it (the membranes' halo,
+// The base of a pixel is its OWN local lightness (the painted colour blurred a few mip levels): a flat cell is exactly the colour; only what the painter shades round it (the membranes' halo,
 // the vignette, the nutmeg, the collagen's soft edge) steps into the shade or lit tone, so no stripes on a near-flat area and no new palette. A pixel keeps its own hue and chroma (a nucleus stays
 // the nucleus's colour); only its lightness is set to the tone's. A pixel much darker or lighter than the tones (a membrane line, a nucleolus) is detail and is left as the painter drew it.
-// The vessels on top keep their three screen-space tones and 2D's line (shading.ts, vessels/cel-ink.ts), from the same CEL_STYLE.
+// The vessels on top keep their three screen-space tones and the line (shading.ts, vessels/cel-ink.ts), from the same CEL_STYLE.
 import { CEL_QUANT_GLSL } from '../materials/cel-quant.ts';
 import { CEL_STYLE } from '../cel-style.ts';
 import { lookColours } from './lz-colours.ts';
 import type { LookId } from '../../looks/looks.ts';
 
-/** The radial Zones' hard boundaries (share of R): the middle of 2D's 0.18 → 0.5 and 0.5 → 0.85 ramps. */
+/** The radial Zones' hard boundaries (share of R): the middle of the 0.18 → 0.5 and 0.5 → 0.85 ramps. */
 export const ZONE_EDGES = [0.34, 0.675] as const;
 /** How strong a lightness jump per device pixel must be to count as an edge worth an ink line (the painted lines' own contrast, CEL_STYLE.TISSUE, not a share of the tone strength: a membrane is, a soft gradient is not). */
 export const EDGE_LO = CEL_STYLE.TISSUE.EDGE_LO, EDGE_HI = CEL_STYLE.TISSUE.EDGE_HI;
@@ -43,7 +43,7 @@ vec3 celTissue(vec3 c, float lb, float w) {
 }
 `;
 
-/** The look's cell colour (2D's --og-liver-1; on a dark look the cell as the plate shows it: the painter's gap toward the cell by .28) and 2D's casing laid over it: the ink of the lobule's lines. */
+/** The look's cell colour (--og-liver-1; on a dark look the cell as the plate shows it: the painter's gap toward the cell by .28) and the casing laid over it: the ink of the lobule's lines. */
 export function tissueInk(look: LookId): [number, number, number] {
   const L = lookColours(look);
   const cellRaw = L.rgb01('--og-liver-1'), gap = L.rgb01('--og-liver-2');

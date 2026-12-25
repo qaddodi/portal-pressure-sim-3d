@@ -9,8 +9,11 @@ import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { loadHpDeck } from '../src/decks/hp/index.ts';
 import { chainOf, sequencer } from '../src/decks/hp/numbers.ts';
 import { NODES } from '../src/engine/hales/portal/topology.js';
-import { specOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf } from '../src/scene/procedures/kit/proc-anim.js';
 import '../src/scene/procedures/instrument-specs.ts';
+import { eusValue, eusReason, hvpgNotMeasurable, hvpgReason } from '../src/engine/hv-flag.ts';
+import { nodeEngine } from '../src/ui/charts/baked/make.ts';
+import { decodeState, encodeState } from '../src/ui/charts/baked/store.ts';
 import { readFrame } from '../src/ui/tests/slide/reads.ts';
 import { setSlidePin } from '../src/ui/tests/slide/pin.ts';
 import { sceneSource } from './helpers/scene-source.ts';
@@ -73,8 +76,40 @@ test('the lobule and the procedures are fed the shown pressures and flows, never
 
 test('the EUS-PPG scope stands at the vein of its step: portal vein, then hepatic vein, and the result step stays in the hepatic vein where the needle read last', async () => {
   const { eusStationOf } = await import('../src/ui/deck/procs-plan.ts');
-  const { specOf: spec } = await import('../src/scene/procedures/copied/proc-anim.js');
+  const { specOf: spec } = await import('../src/scene/procedures/kit/proc-anim.js');
   const ids = (spec('eus') as { steps: unknown[][] }).steps.map((s) => String(s[0]));
   assert.deepEqual(ids, ['enter', 'pv', 'hv', 'done']);
   assert.deepEqual(ids.map(eusStationOf), ['pv', 'pv', 'hv', 'hv']);
+});
+
+test('saved and live studies keep the catheter verdict separate from the left EUS sites across slide changes', async () => {
+  const eng = nodeEngine();
+  try {
+    const steps = [
+      { preset: 'healthy', params: { thrombus: { LHV_IVC: 1 } } },
+      { preset: 'healthy', params: { thrombus: { PVH_L: 1 } } },
+    ];
+    const [closed, portal] = await eng.sequence(steps);
+    const fp = decodeState<typeof closed.fp>(encodeState(closed.fp));
+    assert.equal(fp.eus, null, 'an inaccessible site cannot bake a raw pressure difference');
+    assert.equal(fp.eusValid, false);
+    assert.equal(fp.hvpgValid, true);
+    assert.ok(Number.isFinite(portal.fp.eus), 'an isolated left portal clot keeps the engine reading');
+    assert.equal(portal.fp.eusValid, true);
+    const live = { P: [1], Q: [2], metrics: { gradients: { eus: 3.7 }, hvpgValid: true, measured: { valid: false } } };
+    setSlidePin(fp);
+    const pinned = readFrame(live).metrics;
+    assert.equal(eusValue(pinned), null);
+    assert.equal(eusReason(pinned), 'left-hepatic-vein-shut');
+    assert.ok(!hvpgNotMeasurable(pinned));
+    setSlidePin({ ...portal.fp, hvpgValid: false, hvpgReason: 'vein-occluded' });
+    const other = readFrame(live).metrics;
+    assert.equal(hvpgReason(other), 'vein-occluded');
+    assert.equal(eusValue(other), portal.fp.eus);
+    assert.equal(eusReason(other), null);
+    setSlidePin(null);
+    assert.equal(readFrame(live).metrics, live.metrics);
+    assert.equal(eusValue(live.metrics), 3.7);
+    assert.equal(hvpgReason(live.metrics), 'vein-to-vein-communication');
+  } finally { setSlidePin(null); eng.dispose(); }
 });

@@ -15,7 +15,7 @@ import assert from 'node:assert/strict';
 import { copiedDecks } from './helpers-deck-chain.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import { bakedById } from '../src/ui/charts/baked/store.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { printedBy } from '../src/decks/overlay/instruments.ts';
 import { hvpgBesideStent } from '../src/engine/hv-flag.ts';
 import { SAY } from '../src/decks/say/index.ts';

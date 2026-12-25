@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-// The deck's flow bar reads the slide's own fingerprint (fp.at.Q) and the healthy one for its mark, as 2D's tool-flows does. The live frame's
+// The deck's flow bar reads the slide's own fingerprint (fp.at.Q) and the healthy one for its mark. The live frame's
 // flows pulse with every beat, which made the "Hepatic inflow" bar jump between 57 % and 81 % on a still slide (play-test, 20 Nov).
 const src = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
 

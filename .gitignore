@@ -1,5 +1,6 @@
 node_modules
 dist
+dist-maps
 *.log
 .DS_Store
 look/*
@@ -19,3 +20,11 @@ __pycache__/
 
 # (a stray Python wheel once rode in with a commit; lint refuses big files)
 *.whl
+src/engine/.hales-next-*
+src/engine/.hales-prev-*
+
+# (the pre-push gate's record of what it checked, scripts/gate-manifest.mjs: a release commit adds it with `git add -f`)
+/release-manifest.json
+
+# (npm run tap-hunt writes its result here by default)
+/tap-hunt.json

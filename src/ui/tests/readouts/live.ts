@@ -1,4 +1,4 @@
-// What the Readouts tiles SHOW between the model's frames, as 2D's readouts-pane.js update() works it out (the rules, ported line for line; the DOM writes become an `Out` per tile that the pane draws):
+// What the Readouts tiles SHOW between the model's frames, as readouts-pane.js update() works it out (the rules, ported line for line; the DOM writes become an `Out` per tile that the pane draws):
 //   - a running mean (about 1.2 s) keeps a number steady through the beat; a real step or a paused model shows at once;
 //   - the page's one shown state (display-state.js createShownState, copied) glides the number and the bar after each model frame, so they move with the figure instead of stepping ten times a second;
 //   - a number that is not carried by the glide (a paused edit, a treatment) rolls to its new value, each changed digit in its own column (countTo, odo.ts);
@@ -6,16 +6,16 @@
 //   - a trend arrow marks a change sustained over five seconds, larger than 3 % of the scale.
 // Pure of the page: the clock, the shown state and Reduce Motion come in as `deps`, so a node test steps it by hand. The pane subscribes per tile and draws `Out`s; only the bar's length is
 // written straight to its element (a transform: translate and scale), never through React.
-import { TILES, GROUPS } from '../copied/dock-tiles.copied.js';
-import { VITALS, vitalReading, bpText } from '../copied/vital-read.copied.js';
-import { SCALE, RATE } from '../../deck/from2d/table-marks.js';
-import { fmt, clamp } from '../copied/num.copied.js';
-import { bandStepFor, BAND_RECHECK_MS, BAND_LONG_MS } from '../copied/band-settle.copied.js';
-import { COUNT_MS } from '../copied/motion.copied.js';
-import { FILL_SMALL, fillQ } from './copied/display-state.copied.js';
+import { TILES, GROUPS } from '../kit/dock-tiles.js';
+import { VITALS, vitalReading, bpText } from '../kit/vital-read.js';
+import { SCALE, RATE } from '../../deck/kit/table-marks.js';
+import { fmt, clamp } from '../kit/num.js';
+import { bandStepFor, BAND_RECHECK_MS, BAND_LONG_MS } from '../kit/band-settle.js';
+import { COUNT_MS } from '../kit/motion.js';
+import { FILL_SMALL, fillQ } from './kit/display-state.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../../engine/hales/portal/pressure-cuts.js';
 import { hvpgNotMeasurable, stentedBy, PSG } from '../../../engine/hv-flag.ts';
-import { readoutValue, changeFrom, vitalRateOpts, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';
+import { readoutValue, tileFor, changeFrom, goneWord, vitalRateOpts, SYSTEMIC, type Band, type Row } from '../readouts-model.ts';
 import { odoPlan, ROLL_TAIL_MS, type Piece } from './odo.ts';
 import type { M } from '../frame.ts';
 
@@ -46,6 +46,8 @@ export interface Out {
   trend: '' | 'up' | 'down';
   flash: '' | 'flash' | 'flash2';
   aria: string;
+  /** the name and the full name where this patient's differ from the tile's own (the PPG beside a stent is the PSG), else '' */
+  name: string; title: string;
   hiddenVal: boolean;
   /** a blood pressure's systolic/diastolic ("120/80") before the mean, or '' */
   pre: string;
@@ -78,9 +80,11 @@ interface X {
   out: Out;
 }
 
-const blank = (id: string): Out => ({ id, text: '', roll: null, fade: 0, stale: false, sev: 'none', word: '', unmeas: false, bandFade: false, cmp: null, trend: '', flash: '', aria: '', hiddenVal: true, pre: '' });
+const blank = (id: string): Out => ({
+  id, text: '', roll: null, fade: 0, stale: false, sev: 'none', word: '', unmeas: false, bandFade: false, cmp: null, trend: '', flash: '', aria: '', name: '', title: '', hiddenVal: true, pre: '',
+});
 const same = (a: Out, b: Out): boolean => a.text === b.text && a.roll === b.roll && a.fade === b.fade && a.stale === b.stale && a.sev === b.sev && a.word === b.word && a.unmeas === b.unmeas && a.bandFade === b.bandFade
-  && a.trend === b.trend && a.flash === b.flash && a.aria === b.aria && a.hiddenVal === b.hiddenVal && a.pre === b.pre && a.cmp?.text === b.cmp?.text && a.cmp?.dir === b.cmp?.dir;
+  && a.trend === b.trend && a.flash === b.flash && a.aria === b.aria && a.name === b.name && a.hiddenVal === b.hiddenVal && a.pre === b.pre && a.cmp?.text === b.cmp?.text && a.cmp?.dir === b.cmp?.dir;
 
 /** The glide's options: one step of the last digit printed is `small` (a number prints only whole steps of it, so a move of one step or less shows the same whether it glides or lands at once). */
 const followOpts = (d: number, snap: boolean) => ({ snap, small: Math.pow(10, -d), eps: 0.05 * Math.pow(10, -d) });
@@ -251,7 +255,7 @@ export class ReadoutsLive {
   }
 
   private paintTile(x: X, m: M, ctx: FeedCtx, follow: boolean, sh: ShownLike, now: number, hidden: ReadonlySet<string> | null, reduce: boolean, prev: Out): void {
-    const t = x.t!;
+    const t = tileFor(x.t! as Record<string, any> & { id: string }, ctx.params);
     const v = this.shownFor(x, hidden), eased = follow || x.eased;
     // (A display frame between model frames repaints only the tiles whose shown number or bar moved since they were last painted.)
     if (follow) { const fk = `${v}|${sh.or('rpfill:' + t.id, '' as unknown as number)}`; if (fk === x.followKey) return; x.followKey = fk; } else x.followKey = null;
@@ -259,10 +263,10 @@ export class ReadoutsLive {
     const measured = v != null && !!hidden?.has(t.hideKey);
     let sev: Band, s: string;
     if (v == null) {
-      const nm = t.id === 'hvpg' && hvpgNotMeasurable(m), st = t.id === 'hvpg' && stentedBy(ctx.params);
-      x.nm = nm || st; x.noneGlyph = nm || st ? NOT_SHOWN : '?';
+      const nm = t.id === 'hvpg' && hvpgNotMeasurable(m), st = t.id === 'hvpg' && stentedBy(ctx.params), gone = goneWord(t.id, m);
+      x.nm = nm || st || !!gone; x.noneGlyph = x.nm ? NOT_SHOWN : '?';
       this.count(x, null, t.d, eased, now);
-      s = nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured'; sev = 'none'; x.hist.length = 0;
+      s = gone ?? (nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured'); sev = 'none'; x.hist.length = 0;
     } else {
       this.count(x, v, t.d, eased, now);   // (a paused edit or a treatment rolls to the new number: P17)
       const vs = shownOf(v, t.d);   // (the word judges the number shown)
@@ -279,7 +283,10 @@ export class ReadoutsLive {
     const un = v == null && !x.nm;
     const aria = `${t.title || t.k}: ${v == null ? s.toLowerCase() : `${fmt(v, t.d)} ${t.u}${t.ux || ''}, ${s}`}${trend ? `, ${trend === 'up' ? 'rising' : 'falling'}` : ''}`;
     const word = band.sev === sev ? s : prev.word || s;
-    this.commit(x, { id: x.id, text: x.text, roll: x.roll, fade: x.fadeN, stale: x.stale, sev: band.sev, word: band.sev === sev ? word : prev.word, unmeas: band.sev === sev ? un : prev.unmeas, bandFade: band.fade, cmp, trend, flash: band.flash, aria, hiddenVal: v == null, pre: '' });
+    this.commit(x, {
+      id: x.id, text: x.text, roll: x.roll, fade: x.fadeN, stale: x.stale, sev: band.sev, word: band.sev === sev ? word : prev.word, unmeas: band.sev === sev ? un : prev.unmeas, bandFade: band.fade,
+      cmp, trend, flash: band.flash, aria, name: t === x.t ? '' : t.k, title: t === x.t ? '' : t.title, hiddenVal: v == null, pre: '',
+    });
     this.writeFill(x);
   }
 
@@ -300,7 +307,10 @@ export class ReadoutsLive {
     x.fillL = 0; x.fillW = none ? 0 : fillQ(clamp((sh.or('rpfill:' + x.id, rv) - S[0]) / (S[1] - S[0]), 0, 1));
     const band = this.band(x, sev, sh.isMoving('rp:' + x.id), reduce, now, !none ? () => ((SEV_OF_RATE as Record<string, Band>)[rate(sh.or('rpfill:' + x.id, rv))[0]!] ?? 'none') as Band : null);
     const aria = `${def.title}: ${none ? 'not measured' : `${def.s ? bpText(rr?.s, rr?.d, rv) : fmt(rv, def.d)} ${def.u}, ${word}`}`;
-    this.commit(x, { id: x.id, text: x.text, roll: x.roll, fade: x.fadeN, stale: x.stale, sev: band.sev, word: band.sev === sev ? (word as string) : prev.word, unmeas: band.sev === sev ? none : prev.unmeas, bandFade: band.fade, cmp: null, trend: '', flash: band.flash, aria, hiddenVal: none, pre });
+    this.commit(x, {
+      id: x.id, text: x.text, roll: x.roll, fade: x.fadeN, stale: x.stale, sev: band.sev, word: band.sev === sev ? (word as string) : prev.word, unmeas: band.sev === sev ? none : prev.unmeas,
+      bandFade: band.fade, cmp: null, trend: '', flash: band.flash, aria, name: '', title: '', hiddenVal: none, pre,
+    });
     this.writeFill(x);
   }
 

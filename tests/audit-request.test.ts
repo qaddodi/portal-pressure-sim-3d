@@ -5,6 +5,9 @@ import { existsSync, readdirSync } from 'node:fs';
 import { parseRequest, formatRequest, CHECKS, RUNNER_CHECKS } from '../src/ui/debug/request/grammar.ts';
 import { resolveRequest, randomSpread, type World, type Scope } from '../src/ui/debug/request/resolve.ts';
 import { FEATURES, featureOf, testsOfFeature } from '../src/ui/debug/request/features.ts';
+import { STRESS_SLIDES, STRESS_MOVES } from '../src/ui/debug/stress/plan.ts';
+import { PROMO_SLIDES } from '../src/ui/debug/promo/slides.ts';
+import { loadBuiltin } from '../src/decks/registry.ts';
 import { nodeTestPlan, BASE_FEATURES } from '../src/ui/debug/request/plan.ts';
 import { randomPick } from '../src/ui/debug/audit/capture-pick.ts';
 import { readWorld } from '../scripts/audit/world.mjs';
@@ -162,4 +165,41 @@ test('a frame keeps no history entry of its own: the joint history is the parent
   assert.equal(inFrame({ self: top, top }), false);
   assert.equal(inFrame({ self: {}, top }), true);
   assert.equal(inFrame({ get self(): unknown { throw new Error('cross-origin'); }, top }), true);
+});
+
+/** The slide each numbered entry of the feature, stress and promotion lists was picked for. A talk reordered fails here: move the number in the list and here together. */
+const PICKED: Readonly<Record<string, Readonly<Record<number, string>>>> = {
+  ascites: { 3: 'fill', 8: 'saag', 13: 'tense', 14: 'lvp' },
+  carvedilol: { 5: 'start' },
+  circuit: { 3: 'meal', 4: 'resist', 5: 'both' },
+  circulation: { 1: 'inflow', 2: 'series' },
+  day: { 2: 'meal' },
+  doppler: { 12: 'summary' },
+  encephalopathy: { 5: 'prevent' },
+  endoscopy: { 7: 'air', 8: 'flat' },
+  'gastric-varices': { 6: 'brto' },
+  hvpg: { 3: 'wedge', 12: 'eus' },
+  hyperdynamic: { 5: 'forward' },
+  lobule: { 4: 'zones', 5: 'stain', 6: 'schisto', 7: 'schisto-stain', 8: 'cirr' },
+  'same-gradient': { 4: 'shunt', 7: 'summary' },
+  'ten-years': { 18: 'summary' },
+  'tips-candidacy': { 4: 'late', 10: 'heart' },
+  'tips-complete': { 6: 'play', 10: 'he' },
+  'tips-doppler': { 2: 'jet', 3: 'alias', 4: 'mpv', 5: 'left', 6: 'tube', 9: 'narrow', 13: 'relation', 14: 'summary' },
+  'variceal-bleed': { 2: 'tear', 4: 'oct', 12: 'controlled', 14: 'failure' },
+  varices: { 1: 'collat' },
+};
+test('a numbered slide in the feature, stress and promotion lists is the slide it was picked for (23 Dec: 21 talks reordered and the lists kept the old numbers)', async () => {
+  const keys = new Set([...FEATURES.flatMap((f) => f.slides), ...STRESS_SLIDES.map((s) => s.key), ...STRESS_MOVES.map((m) => `${m.deck}:${m.from + 1}`), ...PROMO_SLIDES.map((s) => `${s.deck}:${s.slide}`)]);
+  const off: string[] = [];
+  let looked = 0;
+  for (const k of keys) {
+    const [d, n] = k.split(':');
+    if (!n) continue;
+    looked++;
+    const is = (await loadBuiltin(d!))!.slides[Number(n) - 1]?.id, was = PICKED[d!]?.[Number(n)];
+    if (is !== was) off.push(`${k} is "${is}", picked for "${was}"`);
+  }
+  assert.ok(looked > 30, `${looked} numbered slides looked at`);
+  assert.deepEqual(off, []);
 });

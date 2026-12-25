@@ -1,6 +1,6 @@
 // THE GASTRO-OESOPHAGEAL JUNCTION AS THE STOMACH MESH HAS IT, in all three axes (owner, 26 Nov 2026: "the direction the gastric balloon is being tugged is not right; these are anterior
 // and posterior views and you can
-// clearly see it's missing the GE junction"). The tamponade tube and its balloon were seated from the 2D app's waypoints (the cardia at figure y 251 on the painted outline, the way
+// clearly see it's missing the GE junction"). The tamponade tube and its balloon were seated from waypoints (the cardia at figure y 251 on the painted outline, the way
 // down at 41 degrees), but the stomach
 // mesh is a different, placed shape with depth, so from any other view the tube left the oesophagus's wall early and the balloon sat in the fundus below and beside the opening. The
 // junction is read here from the
@@ -43,7 +43,6 @@ const MAX_TURN = 70, GO_ON_AT = [0.12, 0.18, 0.24], ROOM_TOLERANCE = 0.003;
 const DIRECTION_SPAN = 0.25;
 
 const sub = (a: V3, b: V3): [number, number, number] => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const dot = (a: V3, b: V3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const unit = (a: V3): [number, number, number] => { const l = Math.hypot(a[0], a[1], a[2]) || 1; return [a[0] / l, a[1] / l, a[2] / l]; };
 
 /** The slice of vertices at height y: the extents in x and z and their middle, or null where there are none. */
@@ -77,23 +76,19 @@ function edt1(f: Float32Array, n: number, off: number, stride: number, v: Int32A
   for (let q = 0; q < n; q++) f[off + q * stride] = d[q]!;
 }
 
+/** Runs a stepwise build to its end. */
+export function drain<T>(g: Generator<void, T, void>): T {
+  for (;;) { const r = g.next(); if (r.done) return r.value; }
+}
+
 /**
  * The signed distance to a closed triangle mesh, as a distance field of voxels (the mesh's winding is outward: organ-outward.test.ts): the triangles between `yMin` and `yMax` (the
  * stomach and the foot of the oesophagus) are
  * laid in the grid, the distance to the nearest of them is taken for every voxel (an exact transform), and the voxels the outside reaches through the gaps are negative. Read back by
  * trilinear blending, so a query is
  * a handful of multiplies (the balloon's seat asks for tens of thousands). Positive in the lumen, negative outside the stomach; a point off the grid is outside.
- */
-export function meshClearance(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): (x: number, y: number, z: number) => number {
-  return drain(meshClearanceSteps(pos, index, yMin, yMax));
-}
-/** Runs a stepwise build to its end. */
-export function drain<T>(g: Generator<void, T, void>): T {
-  for (;;) { const r = g.next(); if (r.done) return r.value; }
-}
-/**
- * meshClearance in steps of about a millisecond (each `yield`): the field is 101 x 161 x 73 voxels and took 150 ms in node, 250 ms on an iPhone, in one go (the tamponade tube's line,
- * made ahead in the quiet background: a step that long held the page, iPhone ?perf at 6425ffe6). The same field: only where it pauses differs.
+ * Built in steps of about a millisecond (each `yield`): the field is 101 x 161 x 73 voxels and took 150 ms in node, 250 ms on an iPhone, in one go (the tamponade tube's line,
+ * made ahead in the quiet background: a step that long held the page, iPhone ?perf at 6425ffe6).
  */
 export function* meshClearanceSteps(pos: ArrayLike<number>, index: ArrayLike<number>, yMin: number, yMax: number): Generator<void, (x: number, y: number, z: number) => number, void> {
   const lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity], tris: number[] = [];
@@ -159,10 +154,15 @@ export function* meshClearanceSteps(pos: ArrayLike<number>, index: ArrayLike<num
   // (signed, in scene units; measured against the true distance to the mesh's vertices, the field reads 0.7 voxel short, put back)
   const sdf = new Float32Array(N);
   for (let q = 0; q < N; q++) { const dist = (Math.sqrt(field[q]!) + 0.4) * VOXEL; sdf[q] = out[q] ? -dist : dist; if (q % 300000 === 299999) yield; }
+  return fieldSampler(sdf, o, n);
+}
+
+// (made outside the build: a closure made inside it would keep the build's scratch grids, 12 MB, for as long as the junction is kept)
+function fieldSampler(sdf: Float32Array, o: number[], [nx, ny, nz]: [number, number, number]): (x: number, y: number, z: number) => number {
   return (px, py, pz) => {
     const gx = (px - o[0]!) / VOXEL, gy = (py - o[1]!) / VOXEL, gz = (pz - o[2]!) / VOXEL;
     if (gx < 0 || gy < 0 || gz < 0 || gx >= nx - 1 || gy >= ny - 1 || gz >= nz - 1) return -1;
-    const i = Math.floor(gx), j = Math.floor(gy), k = Math.floor(gz), fx = gx - i, fy = gy - j, fz = gz - k, q = at(i, j, k);
+    const i = Math.floor(gx), j = Math.floor(gy), k = Math.floor(gz), fx = gx - i, fy = gy - j, fz = gz - k, q = (k * ny + j) * nx + i;
     const c00 = sdf[q]! * (1 - fx) + sdf[q + 1]! * fx, c10 = sdf[q + nx]! * (1 - fx) + sdf[q + nx + 1]! * fx;
     const c01 = sdf[q + nx * ny]! * (1 - fx) + sdf[q + nx * ny + 1]! * fx, c11 = sdf[q + nx * ny + nx]! * (1 - fx) + sdf[q + nx * ny + nx + 1]! * fx;
     return (c00 * (1 - fy) + c10 * fy) * (1 - fz) + (c01 * (1 - fy) + c11 * fy) * fz;

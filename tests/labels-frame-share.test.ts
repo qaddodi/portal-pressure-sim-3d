@@ -17,11 +17,11 @@ import { StationExtras, NO_EXTRAS } from '../src/scene/labels/readings.ts';
 import { LABELS_SHARE_MS, SolveJob } from '../src/scene/labels/ride.ts';
 import { rectToBox } from '../src/scene/labels/geometry.ts';
 import { presenceOf } from '../src/scene/vessels/network.ts';
-import { flowReversed } from '../src/scene/lenses/vel-normal.copied.js';
+import { flowReversed } from '../src/scene/lenses/vel-normal.js';
 import { indexOf } from '../src/engine/vessel-data.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { presetState, type PresetState } from './b4-presets.ts';
-import { steady } from './timing.ts';
+import { steady, stopwatch } from './timing.ts';
 import { budgets } from './budgets.ts';
 
 // (MAX_FRAMES: the most frames a placement may be carried over before the walk calls it stuck)
@@ -115,8 +115,8 @@ test('the names take one small share of a frame and land where a whole placement
   const worstStep = Math.max(...codeSteps(walks));
   assert.ok(r.at.length >= 8, `the names stand (${r.at.length})`);
   assert.ok(r.twinAt.length >= 3, `the twin's organs are named (${r.twinAt.length})`);
-  assert.ok(worstStep <= STEP_MAX_MS, `no step of a placement is long: worst ${worstStep.toFixed(2)} ms (the lowest of ${WALKS} walks), ceiling ${STEP_MAX_MS} ms (node)`);
-  assert.ok(r.worstShare <= LABELS_SHARE_MS + r.worstStep + 0.5, `both figures' placements keep to one share of a frame: ${r.worstShare.toFixed(2)} ms, share ${LABELS_SHARE_MS} ms`);
+  stopwatch(worstStep <= STEP_MAX_MS, `no step of a placement is long: worst ${worstStep.toFixed(2)} ms (the lowest of ${WALKS} walks), ceiling ${STEP_MAX_MS} ms (node)`);
+  stopwatch(r.worstShare <= LABELS_SHARE_MS + r.worstStep + 0.5, `both figures' placements keep to one share of a frame: ${r.worstShare.toFixed(2)} ms, share ${LABELS_SHARE_MS} ms`);
   assert.deepEqual(r.at, whole.at, 'the page\'s names land where a whole placement puts them');
   assert.deepEqual(r.twinAt, whole.twinAt, 'the twin\'s names land where a whole placement puts them');
   for (const w of walks) { assert.deepEqual(w.run.at, whole.at); assert.deepEqual(w.run.twinAt, whole.twinAt); assert.equal(w.steps.length, walks[0]!.steps.length, 'every walk takes the same steps'); }

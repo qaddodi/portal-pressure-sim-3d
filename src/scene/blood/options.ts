@@ -1,7 +1,8 @@
-// The Blood menu's choices (the 2D top bar's Blood menu, main.js bloodItems): the moving blood (chevrons, all or the key routes only) and what the
-// figure shows beside it (pressure values, potential collaterals, organ names). Kept in localStorage like the other settings. The words are the 2D
+// The Blood menu's choices (main.js bloodItems): the moving blood (chevrons, all or the key routes only) and what the
+// figure shows beside it (pressure values, potential collaterals, organ names). Kept in localStorage like the other settings. The words are
 // app's (tests/blood-options.test.ts finds each in main.js when PPS_2D_REPO is set).
 import { create } from 'zustand';
+import { STORAGE_PREFIX } from '../../state/storage-scope.ts';
 
 export interface BloodChoice {
   /** Moving blood: chevrons that point the way blood moves in each vessel, orange where the flow is reversed */
@@ -18,7 +19,7 @@ export interface BloodChoice {
 // Flow arrows start on the main routes (owner, 1 Dec 2026 3:28 PM ET: "just keep main routes as default, and move the selection to settings"; docs/approved/show-menu.md)
 export const BLOOD_DEFAULT: Readonly<BloodChoice> = { chevrons: true, keyChevrons: true, chips: true, collaterals: false, labels: true };
 
-const KEY = 'pps3d.blood';
+const KEY = `${STORAGE_PREFIX}blood`;
 function load(): BloodChoice {
   try {
     const raw = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<BloodChoice> | null;

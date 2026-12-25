@@ -1,17 +1,18 @@
 // A slide's procedure on its teaching card: ONE row (Mohammad, 22 Nov, mock A "one-row step rail", for every procedure): a round play button, a track with one dot per step and
-// the step on show by name, and, where every step has its short line (EUS glue), the current step's line under it, crossfading. It replaced 2D's paragraph of numbered words and the Play button's own row (presenter-lapse.js procEl), which took about 100 px of a 340 px card.
+// the step on show by name, where every step has a short line (EUS), that line under it, crossfading. It replaced a numbered paragraph and the Play row (presenter-lapse.js procEl): 100 px of 340.
 // The fill is the step the animation is on, the ring the step Next or Back has navigated to (his two marks, 13 Nov); both move by transform and glide, the dots change colour
 // with an ease, the name fades in, so nothing pops and the row never reflows. One a patient cannot have shows dimmed with why. The procedure is guided by Next
 // (ui/deck/procs-link.ts); the button is the same press for a hand on the card. What the row says is ui/cards/proc-rail.ts (tests/proc-rail.test.ts).
 import { useLayoutEffect, useRef, type CSSProperties } from 'react';
 import { observeThenFit } from '../layout/fit-later.ts';
-import { Icon } from '../shell/icons.tsx';
+import { SwapIcon } from '../shell/icons.tsx';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { procPlanOf, specFor, stepsOfPlan } from '../deck/procs-plan.ts';
 import { useProc, NO_PROC } from '../deck/procs-state.ts';
 import { playProcedure } from '../deck/procs-link.ts';
 import { fitRailName, railOf } from './proc-rail.ts';
+import { Control } from '../surface/Button.tsx';
 
 // The button draws the family's own stroke glyphs (icon fixes sheet, 3 Dec 2026, card 1): Play's outline, and Restart for Replay as the play bar does.
 const ICON = { play: 'play', replay: 'restart' } as const;
@@ -43,9 +44,9 @@ export function ProcRow({ slide, deck }: { slide: Slide; deck: Deck }) {
   return (
     <div className="pz-prail-box" role="group" aria-label={`${st.name}, step by step: Next plays each step`} {...(r.why ? { 'data-why': r.why, title: r.why } : {})}>
     <div className="pz-prail">
-      <button type="button" className="pz-prail-go" disabled={r.disabled} aria-label={r.action} title={r.why || r.action} onClick={() => playProcedure()}>
-        <Icon n={ICON[r.icon]} />
-      </button>
+      <Control className="pz-prail-go" disabled={r.disabled} aria-label={r.action} title={r.why || r.action} onClick={() => playProcedure()}>
+        <SwapIcon n={ICON[r.icon]} of={Object.values(ICON)} />
+      </Control>
       <span className="pz-prail-track" style={track} role="list" aria-hidden={n < 2 ? true : undefined}>
         <i className="pz-prail-line" />
         <i className="pz-prail-fill" style={{ transform: `scaleX(${r.fill.toFixed(4)})` }} />

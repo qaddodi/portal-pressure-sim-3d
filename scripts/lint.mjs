@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+// @ts-check
+
 // `npm run lint`: the files nobody may hand-edit, then the project's rules over src/ (scripts/lint-rules.mjs, one pass, about a second).
 // A rule fails on any hit, except the few in TOUCHED_RULES (scripts/lint-rules.mjs) and the long-line rule: those fail only on a line this branch adds or changes (scripts/touched-lines.mjs). No counter file is kept.
 import { readFileSync, readdirSync, existsSync, writeFileSync, statSync } from 'node:fs';
@@ -13,15 +15,15 @@ import { commentJudged } from './comment-lines.mjs';
 import { newTestFileProblems } from './test-growth.mjs';
 import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
-import { countGreps, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
+import { countGreps, countReads, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems } from './lint-rules.mjs';
+import { held, saysWhy, legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, typeSilencers, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems, importCycles } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
 // A check that cannot run is a problem, never a quiet pass (review 3 Dec, CH-04): each `catch` below names the check. PPS_SKIP_GIT=1 skips the git-backed checks on purpose, and says so.
 const skipped = [];
-const couldNotRun = (check, e) => {
+const couldNotRun = (/** @type {string} */ check, /** @type {any} */ e) => {
   if (skipGit()) { skipped.push(check); return; }
   problems.push(`${check}: the check could not run (${String(e?.message ?? e).split('\n')[0].slice(0, 160)}); set PPS_SKIP_GIT=1 to skip the git-backed checks on purpose`);
 };
@@ -34,14 +36,15 @@ if (!pinned.engine?.commit) problems.push('src/engine/PINNED.json has no pinned 
 for (const f of ['AGENTS.md', 'CLAUDE.md', 'index.html']) if (!existsSync(join(root, f))) problems.push(`missing ${f}`);
 
 // Conflict markers anywhere in a tracked text file (never allowed, no allowance): a merge that was committed with them breaks the build.
-let tracked = [];
+let tracked = /** @type {string[]} */ ([]);
 try {
   tracked = execFileSync('git', ['ls-files', '-z'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0')
     .filter((f) => /\.(m?[jt]sx?|json|css|html|md|ya?ml|glsl|vert|frag|txt)$/.test(f) && existsSync(join(root, f)));
 } catch (e) { couldNotRun('tracked files (conflict markers, stylesheets)', e); }
 for (const f of tracked) { const at = conflictMarkers(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: unresolved merge conflict markers at line ${at.slice(0, 5).join(', ')}`); }
 // (no ESLint here: a comment that silences it silences nothing. Copied code and the rule's own text are not ours to edit.)
-for (const f of tracked) { if (!/\.(m?[jt]sx?)$/.test(f) || f.includes('.copied.') || f === 'scripts/lint-rules.mjs' || f === 'tests/lint-rules.test.ts') continue; const at = deadLintDirectives(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: an eslint-disable comment at line ${at.slice(0, 5).join(', ')}: there is no ESLint here, so it guards nothing; delete it (a real rule is silenced with \`lint-ok <rule>: <why>\`)`); }
+for (const f of tracked) { if (!/\.(m?[jt]sx?)$/.test(f) || held(f) || f === 'scripts/lint-rules.mjs' || f === 'tests/lint-rules.test.ts') continue; const at = deadLintDirectives(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: an eslint-disable comment at line ${at.slice(0, 5).join(', ')}: there is no ESLint here, so it guards nothing; delete it (a real rule is silenced with \`lint-ok <rule>: <why>\`)`); }
+for (const f of tracked) { if (!/\.(m?[jt]sx?)$/.test(f) || held(f) || f === 'scripts/lint-rules.mjs' || f === 'tests/lint-rules.test.ts') continue; const at = typeSilencers(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: @ts-ignore or @ts-nocheck at line ${at.slice(0, 5).join(', ')}: it hides every error there. Delete it, or use @ts-expect-error with the reason`); }
 
 // A big file that is not an asset (a Python wheel rode in with a commit, 55 MB, 2 Dec): nothing outside public/ and art/ may be tracked above MAX_PLAIN_BYTES. No allowance; put real assets in public/ or art/.
 const MAX_PLAIN_BYTES = 2 * 1024 * 1024;
@@ -58,7 +61,8 @@ try {
   const srcFiles = execFileSync('git', ['ls-files', '-z', 'src'], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 26 }).split('\0').filter((f) => f && existsSync(join(root, f)));
   const reach = reachability(srcFiles, (f) => readFileSync(join(root, f), 'utf8'));
   const verdict = judgeReach(reach.dead, readAllowed(root));
-  for (const f of verdict.fresh) problems.push(`${f}: nothing the app loads reaches this file (src/entry.ts walks its imports; imported only by ${reach.importers.get(f).slice(0, 2).join(', ') || 'nothing'}). Wire it in, or delete it with what only it feeds. tests/unreachable-allow.json is frozen, so it is not a place to add it.`);
+  for (const f of verdict.fresh) problems.push(`${f}: nothing the app loads reaches this file (src/entry.ts walks its imports; imported only by ${/** @type {string[]} */ (reach.importers.get(
+    f)).slice(0, 2).join(', ') || 'nothing'}). Wire it in, or delete it with what only it feeds. tests/unreachable-allow.json is frozen, so it is not a place to add it.`);
   if (verdict.stale.length) console.log(`lint: ${verdict.stale.length} file(s) on tests/unreachable-allow.json are reachable or gone now (${verdict.stale.slice(0, 3).join(', ')}): run node scripts/reachability.mjs --write and commit it`);
 } catch (e) { couldNotRun('reachability', e); }
 
@@ -74,6 +78,9 @@ for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) for (co
   const grepsVs = versus(fk, testFiles, (list) => Object.fromEntries(list.map(({ path, text }) => [path, countGreps(text)]).filter(([, n]) => n)));
   const greps = judgeGreps(grepsVs.now, grepsVs.then);
   if (greps.over.length) problems.push(`source-grep ratchet: ${greps.over.length} test file(s) have more raw-source greps than at the fork point (read the assembled text through tests/shader-text.ts, check the behaviour or add a lint rule; the allowance is frozen):`, ...greps.over.slice(0, 12).map((o) => `  ${o}`), ...(greps.over.length > 12 ? [`  ... and ${greps.over.length - 12} more (node scripts/source-grep-ratchet.mjs lists them all)`] : []));
+  const readsVs = versus(fk, testFiles, (list) => Object.fromEntries(list.map(({ path, text }) => [path, countReads(text)]).filter(([, n]) => n)));
+  const reads = judgeGreps(readsVs.now, readsVs.then);
+  if (reads.over.length) problems.push(`source-read ratchet: ${reads.over.length} test file(s) read more code files than at the fork point (a test checks behaviour, not source text: docs/tests-check-behaviour.md; import the function and call it):`, ...reads.over.slice(0, 12).map((o) => `  ${o}`));
   const frozen = checkFrozen(root);
   problems.push(...frozen.problems);
   if (frozen.skipped) skipped.push('frozen allowances');
@@ -86,9 +93,10 @@ for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) for (co
 try {
   const { printedCss } = await import('./gen-theme.mjs');
   const css = readFileSync(join(root, 'src/ui/styles/tokens.css'), 'utf8');
-  if ((await printedCss(css)) !== css) problems.push('tokens.css: the generated block differs from the look table (src/ui/charts/looks2d/theme-tokens.js with looks.ts laid over it): run npm run gen:theme');
-} catch (e) { problems.push(`tokens.css generator: the check could not run (${String(e?.message ?? e).split('\n')[0].slice(0, 160)})`); }
+  if ((await printedCss(css)) !== css) problems.push('tokens.css: the generated block differs from the look table (src/ui/charts/kit/theme-tokens.js with looks.ts laid over it): run npm run gen:theme');
+} catch (e) { problems.push(`tokens.css generator: the check could not run (${String(/** @type {{ message?: string } | null} */ (e)?.message ?? e).split('\n')[0].slice(0, 160)})`); }
 
+/** @type {(dir: string) => string[]} */
 const walk = (dir) => readdirSync(join(root, dir), { withFileTypes: true }).flatMap((e) => {
   const p = `${dir}/${e.name}`;
   // (every code file of the app: .ts/.tsx and, since review 3 Dec CH-01, the owned .js/.mjs too; the vendored engine is each rule's own exemption)
@@ -98,20 +106,28 @@ const files = walk('src').map((path) => ({ path, text: readFileSync(join(root, p
 // One owner per fact (docs/store-owners.md): every store the source makes has a row, and every row has its store.
 if (existsSync(join(root, 'docs/store-owners.md'))) problems.push(...storeTableProblems(files.flatMap((f) => storesMade(f.path, f.text)), readFileSync(join(root, 'docs/store-owners.md'), 'utf8')));
 else problems.push('docs/store-owners.md is missing: it says which module owns each store');
+for (const c of importCycles(files)) problems.push(`import cycle: ${c.join(' <-> ')} import one another; move what both need into a leaf module (docs/layers.md)`);
 const allHits = lintFiles(files);
 // (the once-skipped files are judged per file against their frozen baseline; the rest against the per-rule allowances, as before)
 const hits = allHits.filter((h) => !legacyFile(h.path) || h.rule === 'parse-error');
+const wideHits = [];
+for (const f of tracked) if (f.endsWith('.css') && f.startsWith('src/')) {
+  const lines = readFileSync(join(root, f), 'utf8').split('\n');
+  const ok = (/** @type {number} */ n) => [lines[n - 1], lines[n - 2]].some((l) => l != null && /lint-ok:?\s+wide-has\b/.test(l));
+  for (const p of wideHasHits(lines.join('\n'))) if (!ok(p.line)) wideHits.push({ path: f, line: p.line, message: p.message });
+}
 // The strict rules: any hit fails. The rules in TOUCHED_RULES fail only on a line this branch adds or changes, and the long-line rule likewise (no per-file count is kept).
 const { counts, over } = judge(hits.filter((h) => !TOUCHED_RULES.has(h.rule)), {});
 const mine = touchedLines(root, ['src']);
 if (mine.problem) problems.push(`touched lines: ${mine.problem}`);
 if (mine.skipped) skipped.push('rules on lines you changed');
-const textOf = (p) => files.find((f) => f.path === p)?.text ?? '';
+const textOf = (/** @type {string} */ p) => files.find((f) => f.path === p)?.text ?? '';
 const touchedFails = touchedHits(hits, mine.touched, textOf, isTouched);
+for (const h of wideHits) problems.push(`${h.path}:${h.line}: ${h.message}`);   // (strict: every line, 19 Dec 2026)
 const longAll = longLines(files);
 const longCounts = Object.fromEntries(Object.entries(longAll).filter(([p]) => !legacyFile(p)));
 const longTouched = longLinesTouched(files.filter((f) => !legacyFile(f.path)), mine.touched, isTouched);
-const legacyVs = versus(fk, files.filter((f) => legacyFile(f.path)), (list) => legacyCounts((lintFiles(list)).filter((h) => h.rule !== 'parse-error'), longLines(list)));
+const legacyVs = versus(fk, files.filter((f) => legacyFile(f.path)), (list) => legacyCounts(lintFiles(list).filter((h) => h.rule !== 'parse-error' && !saysWhy(list, h)), longLines(list)));
 const legacy = judgeLegacy(legacyVs.now, legacyVs.then);
 
 // The shape ratchets (rules raw-radius and raw-shadow): a stylesheet may not have more px corners or hand-typed shadows than at the fork point.
@@ -149,7 +165,7 @@ const rmVs = versus(fk, cssFiles, reducedMotionCounts);
 const rm = judgeReducedMotion(rmVs.now, rmVs.then);
 
 for (const o of legacy.over) {
-  problems.push(`${o.rule}: ${o.path} has ${o.count}, ${o.allowed} at the fork point (a .js, .copied. or .generated. file may not gain a hit; the rule's comment in scripts/lint-rules.mjs says what to do)`);
+  problems.push(`${o.rule}: ${o.path} has ${o.count}, ${o.allowed} at the fork point (a .js, .generated. or held file (tests/held-files.json) may not gain a hit; the rule's comment in scripts/lint-rules.mjs says what to do)`);
   for (const h of allHits.filter((x) => x.path === o.path && x.rule === o.rule).slice(0, 5)) problems.push(`  ${h.path}:${h.line}  ${h.text}`);
 }
 for (const o of shape.over) problems.push(`${o.kind === 'box-shadow' ? 'raw-shadow' : 'raw-radius'}: ${o.path} has ${o.count} raw ${o.kind} declaration(s), ${o.allowed} at the fork point (a corner is --r-control, --r-inner, --r-card or --r-pill; a shadow is a --shadow-* token, tokens.css)`);

@@ -66,11 +66,11 @@ const waitReal = (ms: number): Promise<null> => new Promise((ok) => { clock.afte
  * Draws `asks` of built-in talk `deck` on the snapshot method in this page, handing each figure over as it is drawn. Throws SnapUnavailable before drawing anything when the host cannot start
  * (nothing of the page was changed then, so the caller may walk the talk the old way). Puts back what it changed when it ends: the look, the flow marks, the drawing, the talk.
  */
-export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: WalkHooks, ratio: number, laps?: SnapLaps): Promise<void> {
+export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: WalkHooks, ratio: number, laps?: SnapLaps, shape?: (wide: boolean) => Promise<void>): Promise<void> {
   const t0 = clock.nowReal();
   const [{ createSnapshotApi }, plan, { stopsOf }, { procOfStop }, { prepareDeck }, { pagePrepare }, { setStaticLayout }, { setStaticApply }, { setCaptureStill }, { setCaptureSettle },
     { setCaptureFigureOnly }, { holdCssStill }, { setModelBank }, { drawFigure }, { restoreStep }, { choicesNow }] = await Promise.all([
-    import('../../../debug/snapshot/mount.ts'), import('../../debug/audit/capture-fast-plan.ts'), import('../presenter-machine.ts'), import('../../debug/audit/capture-proc.ts'),
+    import('../../../debug/snapshot/mount.ts'), import('../../debug/audit/capture-fast-plan.ts'), import('../presenter-machine.ts'), import('../proc-of-stop.ts'),
     import('../../../debug/snapshot/prepare-deck.ts'), import('../../debug/audit/capture-prepare.ts'), import('../../../debug/snapshot/static/layout-once.ts'),
     import('../../../debug/snapshot/static/apply-pos.ts'), import('../../../shared/a11y/motion.ts'), import('../../cards/arrival.ts'),
     import('../../debug/audit/capture-settle.ts'), import('../../debug/audit/capture-still-css.ts'), import('../../talk/model-bank.ts'),
@@ -97,14 +97,14 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
   const up = await Promise.race([api.ready.then(() => true), waitReal(READY_MS).then(() => false)]);
   if (!up) throw new SnapUnavailable(`the figure had not drawn after ${READY_MS / 1000} s`);
 
-  const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen, autoDetail: s.autoDetail };
+  const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen };
   const b = useBlood.getState(), marks = { chevrons: b.chevrons, keyChevrons: b.keyChevrons };
   setStaticLayout(true); setStaticApply(true); setCaptureStill(true); setCaptureSettle(true); setCaptureFigureOnly(true);
   const unholdCss = holdCssStill();
   setModelBank(true);
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
-    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true });
     notesCamera.still = true;
     notesFrame.inset = frameInset;
     notesNames.on = true;
@@ -135,9 +135,12 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
       ? await Promise.all([import('../../tests/endo/print.ts'), import('../../tests/endo/readings.ts'), import('../../tests/abdomen/print.ts')])
       : null;
     // (a timeline's day 0 is drawn after the days done of its slide: timeline.ts walkOrder)
+    // (`shape`: the frame made wide for a figure of a wide view and back, inside this one walk, so the talk is opened once for all its figures, 20 Dec)
+    let wideNow = false;
     for (const i of walkOrder(asks)) {
       if (on.stopped()) break;
       const a = asks[i]!, f0 = clock.nowReal();
+      if (shape && !!a.wide !== wideNow) { wideNow = !!a.wide; await shape(wideNow); sizedAt = 0; }
       on.at(i);
       notesCamera.stationWiden = widenOf(asks, a);
       paperWedge.tenths = nearPair(deck.slides, a.slide);

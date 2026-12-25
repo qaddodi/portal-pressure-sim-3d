@@ -1,11 +1,11 @@
-// The deck's HVPG catheter on the 2D app's ONE clock (hvpg-clock.js, copied at scene/procedures/copied/): the catheter, its balloon, its still column and the tracing card all read one time, the HVPG
+// The deck's HVPG catheter on the ONE clock (hvpg-clock.js, copied at scene/procedures/copied/): the catheter, its balloon, its still column and the tracing card all read one time, the HVPG
 // script's `t` (ms), so the balloon fills and the trace steps in the same frame (V-CARD-4, V-CHART-5).
 //   advance  cruise(k01(t, T.travel0, T.travel1))      the route takes legMs(274) = 3.4 s at the travel speed, on the cruise curve
 //   balloon  balloonAt(t) = easeMove(k01(t, T.inflate, T.wedge))   BALLOON_IN_MS, one curve (easeMove)
-//   column   ease(k01(t, T.settle, T.callout))     the still column fills after the balloon is up (2D cathTo: balloon, THEN column, THEN the WHVP pill)
+//   column   ease(k01(t, T.settle, T.callout))     the still column fills after the balloon is up (cathTo: balloon, THEN column, THEN the WHVP pill)
 // A step of the talk is a place on that script (route, free, wedge, result, blocked); Next runs `t` on to the next place at the script's own pace, Back runs it back (the balloon lets down over
 // BALLOON_OUT_MS), and a press while it moves turns it round without a jump (scene/procedures/step-clock.ts). Pure: no scene, no clock; scene-link.ts steps it once a frame.
-import { T, cruise, k01, balloonAt, ease, BALLOON_IN_MS, BALLOON_OUT_MS } from '../tests/copied/hvpg-clock.copied.js';
+import { T, cruise, k01, balloonAt, ease, BALLOON_IN_MS, BALLOON_OUT_MS } from '../tests/kit/hvpg-clock.js';
 import { OSTIUM_U } from '../../scene/procedures/ostium.ts';
 import { BACK_SPEED, type StepClock, makeStepClock, stepClock } from '../../scene/procedures/step-clock.ts';
 import type { CathState, Comm } from '../../decks/schema.ts';
@@ -90,10 +90,11 @@ export const rankOf = (c: CathState | null): number => (c === null ? 0 : c === '
 /** How long the catheter takes to come from the neck to a blocked vein's mouth (script ms from the start: the 300 ms of stillness and the travel at cruise speed up to OSTIUM_U). */
 export const ARRIVE_MS = targetT('blocked');
 
-// THE COMMUNICATION (psvd-wedge.ts): a slide's `comm` is 'leak' (bridge drawn, contrast escaping, tip withdrawn) or 'beyond' (tip back at the usual wedge, past the bridge, no escape).
+// THE COMMUNICATION (hvpg-wedge.ts): `comm` is 'unseen' (tip where it leaks, nothing drawn), 'leak' (bridge and escape drawn, tip withdrawn) or 'beyond' (tip at the usual wedge, past the bridge).
 // Its own small clock, as the script time does not move between slides: `ahead` hops (balloon down, tip moves, balloon up); `leak` and `bridge` ease.
 export interface CommGoal { ahead: number; leak: number; bridge: number }
-export const commGoal = (c: Comm | null): CommGoal => (c === 'leak' ? { ahead: 0, leak: 1, bridge: 1 } : c === 'beyond' ? { ahead: 1, leak: 0, bridge: 1 } : { ahead: 1, leak: 0, bridge: 0 });
+const COMM_GOALS: Readonly<Record<Comm, CommGoal>> = { unseen: { ahead: 0, leak: 0, bridge: 0 }, leak: { ahead: 0, leak: 1, bridge: 1 }, beyond: { ahead: 1, leak: 0, bridge: 1 } };
+export const commGoal = (c: Comm | null): CommGoal => (c ? COMM_GOALS[c] : { ahead: 1, leak: 0, bridge: 0 });
 export interface CommClock { ahead: number; leak: number; bridge: number; goal: CommGoal; hop: { from: number; to: number; p: number } | null; dip: number }
 export const makeCommClock = (): CommClock => ({ ahead: 1, leak: 0, bridge: 0, goal: commGoal(null), hop: null, dip: 1 });
 /** The hop's length, its shares (balloon down, tip on, balloon up), and how fast the bridge and the escape come and go (script ms). */

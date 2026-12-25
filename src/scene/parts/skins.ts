@@ -16,10 +16,10 @@ import { bakedSkins, bakedCircuitSkins, bakedCircuitPending, requestCircuitSkins
 import { CircuitSkinSet } from '../circuit/skins.ts';
 import { SKIN_CUT_C_NONE } from '../vessels/skin/types.ts';
 import { SMOOTH, BURY } from '../vessels/smooth-joins.ts';
-import { VesselObject, circuitWidth } from '../vessels/vessel-object.ts';
+import { VesselObject, type VesselTie, circuitWidth } from '../vessels/vessel-object.ts';
 import { BACK_EDGES } from '../anatomy/source.ts';
 import { type Centreline, centrelineOf } from '../vessels/centreline.ts';
-import { nbrMatesOf, cavaMateOf, secondMateOf } from '../vessels/neighbour.ts';
+import { nbrMatesOf, cavaMateOf, routeMatesOf, secondMateOf } from '../vessels/neighbour.ts';
 import { opensIntoCava, cavaJoinShare, fadeOf, cavaEndSpan, CAVA_RECEDE, CAVA_LIKE } from '../vessels/fades.ts';
 import { CIRCUIT_MATES, mateUniform, skinnedEase, skinnedEaseCap } from '../circuit/mates.ts';
 import { markSpeed } from '../flow.ts';
@@ -31,12 +31,15 @@ import { clock } from '../../clock/frame.ts';
 import { COURSES } from '../circuit/course.ts';
 import { mapDepthOf, mouthDepthOf } from '../circuit/map-depth.ts';
 import { shadowEndsOf } from '../vessels/shadow.ts';
+import { bodyRingsOf, thinnedIndex } from '../vessels/body-rings.ts';
 import { slicesFor, attachRuns } from '../circuit/geometry.ts';
 import { sewOnMap, mapCapsulesOf, mapGuestsOf } from '../circuit/map-sewn.ts';
 import { GLOW_LAYER } from '../glow.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { NETWORK_MATE, CAVA_BURY, withNeighbour, STUB_Q } from './shared.ts';
+
+const tieOf = (v: NetVessel): VesselTie => ({ id: v.id, index: indexOf(v.lensId), baseD: v.baseD, widthKind: v.widthKind });
 
 export const skinsPart = scenePart<CelScene>()({
   /** What the junction-skin rebuilds have cost so far (?perf and ?audit read it; null while no skins are built). */
@@ -138,7 +141,7 @@ export const skinsPart = scenePart<CelScene>()({
       }
       // (a junction's fork: the outline of the branch and its trunk is the union's, with the switch on)
       { const nm = nbrMatesOf(def.id)[0], md = nm ? NETWORK_BY_ID.get(nm) : undefined; o.setNbrOn(!!md); if (md) o.setNbrMate(indexOf(md.lensId), md.baseD, md.widthKind); }
-      { const m2 = secondMateOf(def.id), d2 = m2 ? NETWORK_BY_ID.get(m2) : undefined; if (d2) o.setNbrMate2(indexOf(d2.lensId), d2.baseD, d2.widthKind); }
+      { const m2 = secondMateOf(def.id), d2 = m2 ? NETWORK_BY_ID.get(m2) : undefined; if (d2) o.setNbrMate2(tieOf(d2)); }
       // (a declared branch's end buried in its trunk: the ink stays off inside it, and only there. One rule for every junction, Mohammad 20 Nov: a child's outline is not drawn where it lies inside its parent's lumen.
       //  Besides the declared branches: a hepatic vein's last stretch inside the cava, and a liver branch's first stretch inside the vein it leaves, as far as that vein is wide)
       const bury: [number, number] = [0, 0];
@@ -190,8 +193,9 @@ export const skinsPart = scenePart<CelScene>()({
       bands: 2, spec: 1, px: def.kind === 'liver' ? 0.9 : def.tone === 'artery' ? 1 : 1.2,
       vessel: { index: indexOf(def.lensId), len: built.length, stubSpeed: markSpeed(q), radius: def.radius, baseD: def.baseD }, shadow: !def.feeder,
     }, this.shared, this.lens.shared, this.blood.shared, this.circuit.shared);
+    o.setBodyRings(thinnedIndex(built.geometry.index!.array, built.runs, bodyRingsOf(def)));
     if (circ) this.circuit.attach({ id: def.id, setCourseLen: (lenC, t) => o.setCourseLen(lenC, t), circRow: o.toon.uniforms.circRow as { value: number } });
-    else this.fans.set(o, def.id);   // a fan of tributaries has no map course: it never morphs, and the Circuit's shader fades it as 2D does (clamp(1 - 2 * T0))
+    else this.fans.set(o, def.id);   // a fan of tributaries has no map course: it never morphs, and the Circuit's shader fades it (clamp(1 - 2 * T0))
     // (the map's own pairs and their taper, circuit/mates.ts: whatever the joins switch or a skin says)
     { const mh = mapCapsulesOf(def); o.setMapHosts(mh[0], mh[1]); o.setMapGuests(mapGuestsOf(def)); }
     {
@@ -199,7 +203,8 @@ export const skinsPart = scenePart<CelScene>()({
       if (cm) o.setCircuitMates(mateUniform(cm[0]), mateUniform(cm[1]), [cm[0]?.ease ?? 0, cm[1]?.ease ?? 0], skinnedEaseCap(def.id, cm, [false, false], SKIN_CUT_C_NONE));
     }
     { const nm = nbrMatesOf(def.id)[0], md = nm ? NETWORK_BY_ID.get(nm) : undefined; if (md) { o.setNbrOn(true); o.setNbrMate(indexOf(md.lensId), md.baseD, md.widthKind); } }
-    { const m2 = secondMateOf(def.id), d2 = m2 ? NETWORK_BY_ID.get(m2) : undefined; if (d2) o.setNbrMate2(indexOf(d2.lensId), d2.baseD, d2.widthKind); }
+    { const r = NETWORK_BY_ID.get(routeMatesOf(def.id)[0] ?? ''); if (r) o.setNbrRoute(tieOf(r)); }
+    { const m2 = secondMateOf(def.id), d2 = m2 ? NETWORK_BY_ID.get(m2) : undefined; if (d2) o.setNbrMate2(tieOf(d2)); }
     {
       const cm = cavaMateOf(def.id);
       if (cm) {

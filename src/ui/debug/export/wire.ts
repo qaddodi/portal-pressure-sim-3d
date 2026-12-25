@@ -5,7 +5,7 @@ import { PLACED_ORGAN_RINGS, PLACED_ORGAN_BOX, PLACED_ORGAN_NAMES } from '../../
 import { MAPPED } from '../../../scene/vessels/network.ts';
 import { stationDot } from '../../../decks/hp/cams.ts';
 import { stationById } from '../../../scene/labels/stations.ts';
-import { x3, y3 } from '../../../scene/frame2d.ts';
+import { x3, y3 } from '../../../scene/figure-frame.ts';
 import { inside, type Framing, type V3 } from './frame.ts';
 
 /** The organs' display names, by ring key. */
@@ -140,7 +140,7 @@ export function wireSvg(fr: Framing, o: WireOptions): string {
   if (o.notDrawn) {
     out.push(`<text x="${r1(free.x + free.w / 2)}" y="${r1(free.y + free.h / 2)}" text-anchor="middle" font-size="${Math.max(12, Math.round(vp.h / 45))}" fill="#6b6b6b">${esc(o.notDrawn)}</text>`);
   } else {
-    for (const [key, rings] of organRings(fr)) {
+    for (const [, rings] of organRings(fr)) {
       out.push(`<g fill="#e8d9cc" stroke="#b79d8c" stroke-width="1.2" opacity="0.9">${rings.map((r) => `<path d="${path(r, true)}"/>`).join('')}</g>`);
     }
     const col = { portal: '#3b6fb5', sys: '#a84b4b', artery: '#d08a2e' } as Record<string, string>;

@@ -1,4 +1,4 @@
-// Clots (thrombus): the 2D figure's lumpy plug that lies against one wall of the vein, grows from that wall as the occlusion rises, lengthens, and at full occlusion spans the lumen with blunt ends (copied/clot-shape.js).
+// Clots (thrombus): a lumpy plug against one wall of the vein that grows from it as the occlusion rises, lengthens, and at full occlusion spans the lumen with blunt ends (kit/clot-shape.js).
 // PLAN 26: the clot is PAINTED IN ITS VEIN'S OWN FRAGMENT SHADER (clot-field.ts), not drawn as a mesh. A separate mesh inside an opaque tube had to win a depth contest against that tube at every pixel and every angle and stay inside an outline
 // it did not share (root cause of the torn, angle-dependent clots with faded ends: plans 11, 19). This layer is only the eased occlusion of each clot and the writer of its uniforms: for each piece of the vein, where along the whole clot the piece
 // lies (f0, df), the clot's length, its side times its occlusion, its seed's lump phases. The vessel's shader and the junction skins' shaders (the arms that carry the vein) do the rest.
@@ -35,7 +35,7 @@ export function pieceRanges(host: Host): Array<[number, number]> {
   return host.pieces.map((_, k) => [k === 0 ? 0 : end[k - 1]!, end[k]!] as [number, number]);
 }
 
-/** Where a vein's clot is anchored (plan 34c): Budd-Chiari is hepatic vein thrombosis, so the hepatic veins and the caudate vein are clotted at their OSTIUM and upstream; every other vein (the portal trunk, the splenic confluence, the renal veins) keeps 2D's clot from the middle. A table, not inferred. */
+/** Where a vein's clot is anchored (plan 34c): Budd-Chiari is hepatic vein thrombosis: hepatic and caudate veins clot from the OSTIUM up; every other vein keeps its clot from the middle. A table. */
 const OSTIUM = new Set(['RHV_IVC', 'MHV_IVC', 'LHV_IVC', CAUDATE_VEIN_ID]);
 export const clotAnchor = (id: string): 'ostium' | 'mid' => (OSTIUM.has(id) ? 'ostium' : 'mid');
 

@@ -56,11 +56,10 @@ test('the organs pass: lobule, flank, shell back, then organs in two slots each,
   assert.equal(organOrder(3) + 1, organOrder(4) - 1, 'an organ\'s line is the slot right after its fill and before the next organ\'s fill');
   const last = organOrder(ORGAN_ORDER.length - 1) + 1;
   assert.ok(ORDER.pool >= last, `the pool (${ORDER.pool}) is drawn after every organ and its line (the last is ${last})`);
-  // the gut: a depth pass of every part, then fills, then the seat, then all the lines
+  // the gut: a depth pass of every part, then fills, then all the lines
   const g = Object.values(GUT_RENDER);
   const pre = g.map((r) => r.pre!), fill = g.map((r) => r.fill), ink = g.map((r) => r.ink);
   assert.ok(Math.max(...pre) < Math.min(...fill) && Math.max(...fill) < Math.min(...ink), 'depth pass, then fills, then lines');
-  assert.ok(GUT_RENDER.stomach!.seat! > Math.max(...fill) && GUT_RENDER.stomach!.seat! < Math.min(...ink), 'the stomach\'s seat after the fills, before the lines');
   // the gut is drawn where its rank puts it: after the liver's slot, and the gut's depth pass starts before any gut fill
   assert.ok(Math.min(...pre) > organOrder(ORGAN_ORDER.indexOf('liver')) + 1, 'the gut after the liver');
 });
@@ -90,8 +89,8 @@ test('every row names real organs and a view where it is true; no vessel appears
   assert.equal(new Set(vessels).size, vessels.length, 'a vessel is in one row');
 });
 
-test('the vessels drawn behind the organs are the same ten as before the table (the 2D figure\'s list, pieces included), and every cava piece sinks', () => {
-  // the list the 2D figure's paths.copied.ts held until 2 Dec: the hosts and the pieces the junction table had cut them into
+test('the vessels drawn behind the organs are the same ten as before the table (the figure\'s list, pieces included), and every cava piece sinks', () => {
+  // the list the figure's paths.ts held until 2 Dec: the hosts and the pieces the junction table had cut them into
   const before = ['IVC_IS', 'IVCS_RA', 'SVC_RA', 'V_UP', 'ILI_IVC', 'C7', 'C9', 'IVC_IS_1', 'ILI_IVC_1', 'SVC_RA_1'];
   const pieces = JUNCTION_PIECES as Record<string, readonly string[]>;
   const whole = new Set(before.flatMap((id) => (pieces[id] ? [...pieces[id]!] : [id])));

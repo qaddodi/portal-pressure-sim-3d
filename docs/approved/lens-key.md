@@ -14,6 +14,8 @@ Study: the lens key placement page (artifact, project files `mocks/lens-key-plac
 
 The screen decides, never what fits: one line on a wide screen; two short lines (the name and unit over the scale or swatches) beside a phone's or an upright iPad's pill and on a sideways phone's pill (`keyFormOf`). Where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter, never under 2 em) and the key grows taller. It never gives up its name or its unit to fit. The words card keeps room for a key taller than its foot before the card shows (`keyRise`, `--key-rise`), so a card never grows while it stands.
 
+**The bar is a ruler (Mohammad, 23 Dec 2026, "Lecture room: all 4 except the bar under lining the arrows"):** in the one-line form the scale is a 9 em bar (12 took the room of a number beside it on four slides at 1920 x 1080, and Congestion's on an iPad on its side), and every number the free play legend has stands under its place with a tick (Pressure 0, 10, 20, 30, ≥45; Velocity Slow, Normal, Fast). It was a 4 em bar with its two end numbers. The two-line form on a phone and an upright iPad is as it was. `ruledW`, `ruledEnds` (key-dock.ts), `.lb-ruled` (labels.css).
+
 ## The pill's width is one number (2 Dec, Mohammad: "the slide pill on iPhone doesn't fit correctly, especially the lens legend")
 
 **Superseded 3 Dec 2026 by option B (docs/approved/slide-pill.md):** the phone's pill is now five even cells, 202 px (36 to 40 px cells), and the key has 14 px of padding to a 1 px hairline; the transitions are one cross-fade and glide, not two steps. The text below is the history.
@@ -33,7 +35,7 @@ A slide's key says the free play legend's words, numbers and colours (`legendFor
 | First pass | "First pass, not ammonia", Raw and Clear as short words |
 | Blood origin | SMV, IMV, SV, Systemic, HA (4 Dec: "Sys" spelled out; First pass keeps Sys, its key has no room for the longer word on an iPad on its side: 448 px in 430) |
 | Congestion | "mmHg above healthy" |
-| Ramps | their end numbers (Pressure 0 to 30 mmHg, Change −12, 0, +12) |
+| Ramps | their end numbers (Pressure 0 to ≥45 mmHg, Change −12, 0, +12) |
 
 ## The unit rule
 

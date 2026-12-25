@@ -6,36 +6,40 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import './three-console.ts';   // (before the Canvas makes R3F's store: names the one library warning dropped, three-console.ts)
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { Raycaster, WebGLRenderTarget } from 'three';
+import { Raycaster, Vector2, WebGLRenderTarget } from 'three';
 import { CANVAS_COLOUR } from './materials/cel.ts';
 import { ClockBridge } from '../clock/r3f.tsx';
 import { layoutOnly } from '../boot/layout-only.ts';
 import { whenQuiet } from '../clock/idle.ts';
 import { prepareAhead, prepareStep, preparedLast } from './prepare.ts';
+import { awaitBent } from './procedures/route3d.ts';
+import { ROUTE_KINDS } from './procedures/route.ts';
 import { clock, type TimerId } from '../clock/frame.ts';
 import { VesselData, latest } from '../engine/index.ts';
 import { useEngine } from '../engine/store.ts';
 import { lookGlide } from '../looks/glide.ts';
 import { bootBeat, compileDone, figureDrawn, rendererFailed, setRevealHooks, splashHeld, watchStall } from '../boot/ready.ts';
-import { easeArrive } from '../clock/tween.ts';
+import { coverPlace } from './camera/cover-place.ts';
 import { watchContext } from './context-loss.ts';
-import { setGlLoss } from './gl-loss.ts';
+import { setGlLoss } from '../clock/gl-loss.ts';
 import { firstDraw, spanAsync } from '../boot/spans.ts';
+import { splitStart, splitForFirstPicture, warmRest, warmShown, type RestJob, type Split } from './materials/warm-split.ts';
+import { whenLinkShown } from '../boot/link-shown.ts';
 import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
 import { useSettings } from '../state/settings.ts';
 import { figureDpr, stagePixels } from './quality.ts';
 import { liveDpr, onLiveDpr, setLiveDpr } from './figure-dpr.ts';
-import { govern, newGovernor } from './detail-governor.ts';
+import { MAP_MOTION } from './organ-veil/organ-map.ts';
 import { FrameProbe, LITE_FRAME_MS } from '../state/lite.ts';
 import { aaMode, canvasBuffers } from './post-aa.ts';
 import { INSPECT } from './vessels/debug-view.ts';
-import { installShaderGuard } from '../debug/shader-guard.ts';
-import { setRenderer } from '../debug/gl-ref.ts';
+import { installShaderGuard } from './gl/shader-guard.ts';
+import { setRenderer } from '../shared/gl-ref.ts';
 import { frameBegin, frameEnd, slowFrameStats, watchUploads } from '../clock/render-stats.ts';
 import { sinusoidTap } from './sinusoid/explain-store.ts';
-import { lookCapture } from '../debug/look-hook.ts';
+import { lookCapture } from './gl/look-hook.ts';
 import { figureShot, copyOfCanvas } from './figure-shot.ts';
 import { remeasureViewport } from '../ui/shell/viewport-watch.ts';
 import { pictureScale } from '../shared/figure-image.ts';
@@ -44,12 +48,10 @@ import { lobuleSel } from './lobule/pick.ts';
 import { cel, frames, gesturesRef, sceneApi } from './api.ts';
 import { partsSince } from './frame-systems.ts';
 import { useLens } from './lenses/store.ts';
-import { dragToOrbit } from './camera/rig.ts';
 import { installTilt } from './camera/tilt-input.ts';
 import { reduced } from '../shared/a11y/motion.ts';
 import { D_SMALL, EASE_ARRIVE } from '../shared/motion.ts';
 import { K_MAX, zoomLimits } from './gesture/view.ts';
-import { SHOTS } from './camera/shots.ts';
 import { wholeShot } from './camera/whole.ts';
 import type { Shot } from './camera/shots.ts';
 import { circuitShot } from './circuit/shots.ts';
@@ -64,7 +66,7 @@ import { labelAt } from './labels/hit.ts';
 import { bindSplit, splitActive, splitLook, splitPhone, splitResize, splitTurnable, splitTurnBegin, splitTurnMove, splitTurnEnd } from './twin/split.ts';
 import { SplitLabels } from './twin/SplitLabels.tsx';
 import {
-  GeometryUploader, PipelineWarmer, organMapWarmers, ProgramPrimer, TextureUploader, bindAheadRenderer, passMaterials, passWarmScene, warmPrograms,
+  GeometryUploader, PipelineWarmer, organMapWarmers, ProgramPrimer, TextureUploader, bindAheadRenderer, oneOnTheChip, drawAheadFor, passMaterials, passWarmScene, warmPrograms,
   type UploadRenderer, type WarmRenderer } from './materials/warm.ts';
 import { GLOW_LAYER, ORGAN_GLOW_LAYER } from './glow.ts';
 
@@ -80,15 +82,16 @@ export function wireScene(): void {
   wired = true;
   cel.bindData(vesselData.texture);
   unwire.push(clock.on('engine', (f) => {
-    if (vesselData.update(latest.frame, latest.version, f.time)) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
+    if (vesselData.update(latest.frame, latest.version, clock.motionAt(f.time))) { if (vesselData.fresh) cel.dataChanged(); clock.invalidate('vessel-data'); }
     if (vesselData.easing) clock.invalidate('patient-glide');
   }, 0, { name: 'vessel data' }));
-  unwire.push(clock.on('tween', (f) => frames.run(f.time), 0, { name: 'gestures' }));
+  // (the glides run on the one stall rule's time line, so a stalled frame pauses them where they stood: 19 Dec review A-1)
+  unwire.push(clock.on('tween', (f) => frames.run(clock.motionAt(f.time)), 0, { name: 'gestures' }));
   unwire.push(clock.on('camera', (f) => {
     const moved = cel.update(f.time, f.motionDt);
     // (what the scene's update went to, by system: a slow frame in ?perf names it, "camera: scene lens")
     clock.noteParts('camera', 'scene', partsSince(cel.systemMs, sceneLaps));
-    if (moved) clock.invalidate(cel.ambientOnly ? 'scene-ambient' : 'scene', { ambient: cel.ambientOnly, fps: cel.ambientFps || undefined });
+    if (moved) clock.invalidate(cel.ambientOnly ? 'scene-ambient' : 'scene', { ambient: cel.ambientOnly, fps: cel.ambientFps || undefined, self: true });
   }, 0, { name: 'scene' }));
 }
 let gestureTimerN = 0;
@@ -113,7 +116,7 @@ function SceneBridge() {
   // The lite figure's first-frames check (state/lite.ts FrameProbe): until the device or the person has decided, the first five drawn frames of the figure
   // are timed; a machine that averages over 250 ms picks lite for itself.
   const probe = useRef<FrameProbe | null>(useSettings.getState().liteBy === null ? new FrameProbe() : null);
-  // The renderer lost its context. Before the first picture the splash cannot wait for a figure that will not come (boot/ready.ts says so, with Reload and the 2D link). After it, the figure is kept and brought back
+  // The renderer lost its context. Before the first picture the splash cannot wait for a figure that never comes (boot/ready.ts: Reload, the old link). After it, the figure is kept and brought back
   // (scene/context-loss.ts): the render phase pauses, a note fades in, and on restore the warm-up runs again (three re-sends its own textures, targets and geometry; it does not know which programs were warm).
   const rewarm = useRef<() => void>(() => undefined);
   useEffect(() => watchContext(gl.domElement, {
@@ -130,15 +133,31 @@ function SceneBridge() {
   // The first frame waits for this (let go when no stage of the start has been stamped for BOOT_STALL_MS: boot/ready.ts watchStall; the clock does not decide),
   // and so does the cover's lift (boot/ready.ts compileDone), so nothing compiles in front of the viewer.
   const compiled = useRef(false);
+  const split = useRef<Split | null>(null);
+  const restJob = useRef<RestJob | null>(null);
+  const rushedForTalk = useRef(false);
   useEffect(() => {
     let alive = true;
+    cel.drawAhead = drawAheadFor(gl as unknown as UploadRenderer, cel.rig.camera, cel.post.target(gl),   // lint-ok unsafe-cast: as the uploader below takes it
+      gl.getContext?.() as WebGL2RenderingContext);
     cel.constructMicro();
     cel.takeWeldCalls();   // (the quiet ladder's weld rung, boot/warm.ts, reaches the Lobule through this scene)
-    // (the passes drawn outside the scene graph compile in the same breath: the DoF and glow quads and the uploader's plain material into the post target, the anti-aliasing quad into the canvas's colour space)
-    const pm = passMaterials(cel.post, cel.glowFx), warmPass = passWarmScene(pm.target), warmAa = passWarmScene(pm.canvas);
+    // (the passes' quads and the uploader's material compile in the same breath, into the post target; the anti-aliasing quad into the canvas's colour space)
+    const pm = passMaterials(cel.post, cel.glowFx, cel.organStill), warmPass = passWarmScene(pm.target), warmAa = passWarmScene(pm.canvas);
     const wgl = gl as unknown as WarmRenderer;
-    const warmP = (): Promise<unknown> => spanAsync('compile:warm', () => Promise.all([
-      warmPrograms(wgl, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat),
+    const whole = (): Promise<unknown> => warmPrograms(wgl, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat);
+    // (only what the first picture draws is waited for, the rest follows the lift: materials/warm-split.ts)
+    const shownOnly = async (): Promise<unknown> => {
+      if (!splitStart(location.search)) return whole();
+      await spanAsync('link:shown', () => whenLinkShown(bootBeat));
+      // (the organs came after the stall guard let the first frame go: nothing would start the rest, so all is built here; a link into the Lobule or Sinusoid builds all, as their priming needs)
+      if (compiled.current || (cel.figureView !== 'body' && cel.figureView !== 'circuit')) return whole();
+      split.current = splitForFirstPicture(cel.scene, [cel.lobule.group, cel.sinus.group]);
+      cel.programsIn = false;
+      return warmShown(wgl, split.current, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat);
+    };
+    const warmP = (figure = whole): Promise<unknown> => spanAsync('compile:warm', () => Promise.all([
+      figure(),
       warmPrograms(wgl, warmPass, cel.rig.camera, cel.post.target(gl), bootBeat),
       warmPrograms(wgl, warmAa, cel.rig.camera, null, bootBeat),
     ])).catch(() => undefined).finally(() => stamp('compile'));
@@ -146,10 +165,10 @@ function SceneBridge() {
     cel.onLateProgram = (o) => { void warmPrograms(wgl, o, cel.rig.camera, cel.post.target(gl)).catch(() => undefined); };
     rewarm.current = () => {
       cel.contextRestored();
-      rebaseLateWatch(); void warmP().then(rebaseLateWatch); cel.onMicroPrimed?.();
+      rebaseLateWatch(); void warmP().then(() => { rebaseLateWatch(); cel.programsIn = true; cel.resumeMicro(); }); cel.onMicroPrimed?.();
     };   // (after a lost context: the programs and the geometry again, off the frame; what a restore rebuilds is not late)
     // (the organs arrive after their geometry and art files do, and are the largest set of programs: the compile waits for them, within the cap; one that comes in after the cap is compiled when it does)
-    const all = cel.organsBuilt.then(() => warmP());
+    const all = cel.organsBuilt.then(() => warmP(shownOnly));
     void Promise.race([all, new Promise<void>((r) => { watchStall(() => r(), undefined, () => alive && !compiled.current); })]).then(() => {
       if (!alive || compiled.current) return;
       compiled.current = true; compileDone(); clock.invalidate('compiled');
@@ -157,11 +176,12 @@ function SceneBridge() {
     return () => { alive = false; };
   }, [gl]);
 
-  // The boot reveal (boot/ready.ts, splash plan A2): the camera a little closer than rest under the cover, then the rig's own glide home as the cover lifts (crisp at full resolution, the labels following by projection).
+  // The hand-over from the loading cover (boot/ready.ts): where the figure stands, for the cover's picture to glide onto.
   useEffect(() => {
-    setRevealHooks({ prime: (zoom) => cel.primeReveal(zoom), play: (ms) => { cel.playReveal(clock.now(), ms, easeArrive); clock.invalidate('boot-reveal'); } });
+    // lint-ok layout-read: once, at the lift, on a canvas that has drawn
+    setRevealHooks({ place: () => (cel.figureView === 'body' && cel.rig.placed ? coverPlace(cel.rig, gl.domElement.getBoundingClientRect()) : null) });
     return () => setRevealHooks(null);
-  }, []);
+  }, [gl]);
 
   // Copy / Save figure (ui/shell/figure-image-dom.ts): the stage drawn once at `want` times its CSS size, in this task (the canvas is read before anything else can clear it), then put back at the pixel
   // ratio it rests at and drawn again in the same task, so the screen never shows the other size. The size is kept inside what the device can draw (figure-image.ts pictureScale).
@@ -171,7 +191,7 @@ function SceneBridge() {
       const el = gl.domElement, r = el.getBoundingClientRect();
       if (r.width <= 0 || !cel.rig.placed) return null;
       // (a batch that keeps its size: the resting ratio is read once, at its first shot, and the ratio is set only when the picture's differs)
-      const rest = heldRest ?? gl.getPixelRatio(), s = pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
+      const rest = heldRest ?? gl.getPixelRatio(), s = o?.asIs ? rest : pictureScale({ w: r.width, h: r.height }, want, gl.capabilities.maxTextureSize);
       let out: HTMLCanvasElement, ms: { draw: number; readback: number } | undefined;
       try {
         if (o?.keepSize) heldRest = rest;
@@ -183,19 +203,30 @@ function SceneBridge() {
         out = copyOfCanvas(el);
         if (o?.timed) ms = { draw: t1 - t0, readback: clock.nowReal() - t1 };
       } finally {
-        if (!o?.keepSize) { gl.setPixelRatio(rest); heldRest = null; if (o?.restore !== false) cel.render(gl); }
-        clock.invalidate('figure-shot');
+        if (!o?.keepSize && !o?.asIs) { gl.setPixelRatio(rest); heldRest = null; if (o?.restore !== false) cel.render(gl); }
+        if (!o?.asIs) clock.invalidate('figure-shot');
       }
       return { canvas: out, css: { x: r.left, y: r.top, w: r.width, h: r.height }, ...(ms ? { ms } : {}) };
     });
     // (the end of a batch that kept its size: the renderer back at the ratio it rests at)
     figureShot.bindRelease(() => { if (heldRest !== null) { gl.setPixelRatio(heldRest); heldRest = null; } clock.invalidate('figure-shot'); });
-    return () => { figureShot.bind(null); figureShot.bindRelease(null); };
+    figureShot.bindBorrow((draw) => {
+      const ratio = gl.getPixelRatio(), size = gl.getSize(new Vector2());
+      try { return draw(gl); } finally {
+        gl.setPixelRatio(ratio); gl.setSize(size.x, size.y, false);
+        if (cel.rig.placed) cel.render(gl);
+        clock.invalidate('figure-shot');
+      }
+    });
+    return () => { figureShot.bind(null); figureShot.bindRelease(null); figureShot.bindBorrow(null); };
   }, [gl]);
 
   // the one draw of the frame: the cel scene on the R3F renderer (a positive priority stops R3F drawing its own)
   useFrame(() => {
     if (!compiled.current) return;   // (the first frame waits for the compile above)
+    // (a slide that moved on before the rest was built: its shaders are asked for together; a talk takes the rest without waiting for quiet where the driver links beside the page)
+    restJob.current?.buildShown();
+    if (restJob.current && !rushedForTalk.current && talkOn() && gl.extensions.has('KHR_parallel_shader_compile')) { rushedForTalk.current = true; restJob.current.rush(); }
     frameBegin(gl.info);
     const drawAt = clock.now();
     firstDraw(cel.view, () => cel.render(gl));   // (the first drawn frame of each view is timed: boot/spans.ts, ?perf)
@@ -224,19 +255,35 @@ function SceneBridge() {
       // (the programs the first frame did not draw with are finished one a quiet slice: three's first-use reads, each a wait on the GPU,
       // materials/warm.ts primeFirstUse; the dive's and a pick's first frame waited for them)
       const primer = new ProgramPrimer(() => gl.info.programs);
-      whenQuiet(() => { let more = false; try { more = primer.step(); } catch { /* left to its own first draw */ } return !more; }, { tag: 'prime-programs', budgetMs: 0 });
+      const prime = (): void => {
+        whenQuiet(() => { let more = false; try { more = primer.step(); } catch { /* left to its own first draw */ } return !more; }, { tag: 'prime-programs', budgetMs: 0 });
+      };
       // (what the devices and procedures make at their first use, made ahead one a quiet slice: scene/prepare.ts; tests/first-open-spikes.test.ts holds every first open to a frame's budget)
       for (const [tag, run] of [...cel.procs.prepareJobs(), ...cel.probes.prepareJobs(), ...cel.disease.prepareJobs()]) prepareAhead(tag, run);
       whenQuiet(() => !prepareStep(), { tag: 'prepare', budgetMs: 0, label: () => preparedLast });
       // (the organ map's draw pipelines, from the first quiet slice: the organs' buffers went with the first draw,
       // and the first view that wanted the map built them in its own frame, iPhone ?perf at 229357a9 #598)
       const mapWarm = organMapWarmers(gl, cel.rig.camera, cel.uploadRoots);
-      whenQuiet(() => {
+      const chip = gl.getContext?.() as WebGL2RenderingContext | undefined;
+      const warmMap = (): void => { whenQuiet(oneOnTheChip(chip, () => {
         try { mapWarm.find((w) => w.pending > 0)?.step(); } catch { /* a draw the driver refuses is left to its own first frame */ }
         const more = mapWarm.some((w) => w.pending > 0);
         if (!more) for (const w of mapWarm) w.dispose();
         return !more;
-      }, { tag: 'warm-organ-map', budgetMs: 0, maxWaitMs: 2000 });
+      }), { tag: 'warm-organ-map', budgetMs: 0, maxWaitMs: 2000, label: () => mapWarm.find((w) => w.pending > 0)?.what ?? '' }); };
+      // (both finish or draw with shaders, so on a plain start they wait for the rest to be built; asked late, a link would be waited for in a frame)
+      const rest = split.current;
+      split.current = null;
+      if (!rest) { prime(); warmMap(); }
+      else {
+        void spanAsync('compile:rest', () => new Promise<void>((over) => {   // (named in ?perf's startup spans)
+          const wgl = gl as unknown as WarmRenderer;   // lint-ok unsafe-cast: as the warm-up above takes it
+          const job = warmRest(wgl, rest, cel.scene, cel.rig.camera, () => cel.post.target(gl), rebaseLateWatch,
+            () => { rebaseLateWatch(); cel.programsIn = true; cel.rushPrograms = null; restJob.current = null; prime(); warmMap(); cel.resumeMicro(); over(); });
+          restJob.current = job;
+          cel.rushPrograms = () => job.rush();
+        }));
+      }
       cel.onMicroPrimed = () => {
         stamp('micro');
         const ugl = gl as unknown as UploadRenderer;
@@ -264,7 +311,7 @@ function SceneBridge() {
             const quadsTarget = new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post.samples });
             let quadsAt = 0;
             const pipes = [pipe, ...maskPipes];
-            whenQuiet(() => {
+            whenQuiet(oneOnTheChip(chip, () => {
               let more = false;
               const cur = pipes.find((w) => w.pending > 0);
               try {
@@ -274,7 +321,7 @@ function SceneBridge() {
               more = more || pipes.some((w) => w.pending > 0);
               if (!more) { for (const w of pipes) w.dispose(); quadsTarget.dispose(); }
               return !more;
-            }, { tag: 'warm-pipelines', budgetMs: 0, label: () => (pipes.find((w) => w.pending > 0) ?? pipe).what });
+            }), { tag: 'warm-pipelines', budgetMs: 0, label: () => (pipes.find((w) => w.pending > 0) ?? pipe).what });
           }
         };
         whenQuiet(() => {
@@ -296,9 +343,10 @@ function SceneBridge() {
         }, { tag: 'upload-textures', budgetMs: 0, label: () => tex.what });
       };
       cel.startCircuitSkins();   // (the Circuit's baked skins are fetched in the background slot, after the first picture: they are not on the boot path)
-      // (every catheter route's rounded corners, laid in a worker: a slide that first shows a catheter no longer lays it on the page, procedures/route-client.ts;
-      // read in after the first picture, so it stays out of the boot entry, tests/boot-entry.test.ts)
-      void import('./procedures/route-client.ts').then((m) => m.layRoutesAside());
+      // (catheter corners are laid in a worker, read in after the first picture: procedures/route-client.ts. Said
+      // now, not when the chunk lands, so the catheter jobs above do not lay on the page what the worker is about to)
+      awaitBent(ROUTE_KINDS);
+      void import('./procedures/route-client.ts').then((m) => m.layRoutesAside()).catch(() => awaitBent(null));
       clock.after(() => cel.buildMicroIdle(), 400);   // (the programs are all compiled already: nothing to wait for but the reveal's first moments)
     }
   }, 1);
@@ -341,31 +389,24 @@ function SceneBridge() {
     clock.invalidate('look');
   }), [gl]);
 
-  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles (2D's rule)
+  // Settings > Figure detail caps the pixel ratio; with Sharp while moving off, the figure drops to 1x while a gesture or a camera move runs and comes back sharp when it settles
   const setDpr = useThree((s) => s.setDpr);
   useEffect(() => {
-    let was = -1, settle: TimerId | null = null, applied = 0;
-    // N1: the governor judges the frames that are drawn (detail-governor.ts); a notch it asks for is taken at rest, so the figure never changes size under a move
-    const gov = newGovernor(clock.now());
+    let was = -1, settle: TimerId | null = null;
+    // (the figure's detail never steps down by itself: he asked for full detail always, 19 Dec, docs/decisions.md)
     const apply = () => {
       const st = useSettings.getState();
       const moving = !!(cel.rig.isMoving || gesturesRef.current?.active);
-      if (!moving) applied = st.autoDetail ? gov.drop : 0;
-      // (a notch is a rung down this screen's own ladder of ratios, quality.ts)
-      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels(), applied);
-      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); document.documentElement.dataset.detailDrop = String(applied); }
+      if (MAP_MOTION.moving !== moving) { MAP_MOTION.moving = moving; clock.invalidate('figure-detail'); }
+      const d = figureDpr(st.figureDetail, st.sharpMoving, moving, window.devicePixelRatio || 1, st.lite, stagePixels());
+      if (d !== was) { was = d; setDpr(d); setLiveDpr(d); clock.invalidate('figure-detail'); }
       // (no frame runs once everything has stopped, so a motion that ended between frames is looked at again shortly)
       clock.cancel(settle);
-      if (moving && (!st.sharpMoving || (st.autoDetail ? gov.drop : 0) !== applied)) settle = clock.after(apply, 200);
+      // (always: the organ map is a quarter while the camera moves and comes back to half when it settles)
+      if (moving) settle = clock.after(apply, 200);
     };
     apply();
     const off = clock.on('camera', apply, 1, { name: 'figure detail' });
-    // (only a frame that followed a frame that drew the figure: a card glide's frames cost the figure nothing, and would read as calm)
-    const offGov = clock.on('tags', (f) => {
-      if (!useSettings.getState().autoDetail || !f.prevFig) return;
-      const was = gov.drop;
-      if (govern(gov, f.time, f.dt, f.prevMs, f.pace) !== was) { clock.cancel(settle); settle = clock.after(apply, 200); }
-    }, 90, { name: 'detail governor' });
     const un = useSettings.subscribe(apply);
     // (a window that grows past the pixel budget, or shrinks back under it, changes the ratio at once)
     window.addEventListener('resize', apply);
@@ -378,7 +419,7 @@ function SceneBridge() {
       ratioQuery?.addEventListener('change', onRatio);
     };
     watchRatio();
-    return () => { off(); offGov(); un(); window.removeEventListener('resize', apply); ratioQuery?.removeEventListener('change', onRatio); clock.cancel(settle); };
+    return () => { off(); un(); window.removeEventListener('resize', apply); ratioQuery?.removeEventListener('change', onRatio); clock.cancel(settle); };
   }, [setDpr]);
 
   // The lite figure paces its frames (clock.setFrameFloor): about 20 a second, the same frames further apart. Its pixel ratio is the Figure detail
@@ -391,10 +432,10 @@ function SceneBridge() {
     return () => { un(); clock.setFrameFloor(0); };
   }, []);
 
-  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, the 2D app's pan and zoom ported
+  // the figure's gestures (src/scene/gesture/): turn, pinch, pan, wheel and trackpad, pan and zoom
   useEffect(() => {
     const el = gl.domElement;
-    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (2D's label is a button over the stage: src/ui/action/label-tap.ts),
+    // what a tap or a double tap at (x, y) is on: a station's label above the figure first, the structure it stands for (a label is a button over the stage: src/ui/action/label-tap.ts),
     // else the vessel or organ under the point
     const hitAt = (x: number, y: number, touch: boolean) => {
       const node = cel.view === 'body' ? labelAt(x, y) : null;
@@ -410,7 +451,7 @@ function SceneBridge() {
       centre: () => cel.rig.roomCentre(),
       fitRect: () => cel.rig.fitRect(),
       // (the sinusoid and the lobule keep their subject framed, and Anatomy never rests zoomed out past its fit (owner, 20 Nov: "spring back zoom to fit when i try to zoom out"): a pinch out stretches a little and springs back on release)
-      // Zoom limits are 2D's, measured on the WHOLE figure (the body, the whole Circuit map), not on the shot now up: from a close shot (a pick, a Tests shot, a Circuit slide's box) a pinch or − reaches the whole figure and
+      // Zoom limits are measured on the WHOLE figure (body or Circuit map), not on the shot now up: from a close shot (a pick, a Tests shot, a Circuit box) a pinch or − reaches the whole figure and
       // no further (the least rests at its fit), and the most is 6 x its fit, never 6 x the close-up. The lobule and the sinusoid keep their own subject framed (limits on their own fit).
       kMin: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? 1 : zoomLimits(wholeHome(), 1).kMin),
       kMax: () => (cel.view === 'sinusoid' || cel.view === 'lobule' ? K_MAX : zoomLimits(wholeHome(), 1).kMax),
@@ -425,11 +466,11 @@ function SceneBridge() {
       holdTurn: () => cel.rig.inspectOn,
       orbitPitch: () => cel.rig.pitchAngle,
       setOrbitPitch: (rad) => { const changed = cel.rig.setOrbitPitch(rad); if (changed) clock.invalidate('orbit'); return changed; },
-      // a tap picks what 2D's does (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
+      // a tap picks (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away
       tap: (x, y, touch) => {
-        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (2D's explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
+        if (cel.view === 'sinusoid' && sinusoidTap(x, y, talkOn())) return;   // (the explain rule: a tap on a sinusoid name, in a talk: sinusoid/explain-store.ts)
         if (talkOn()) return;
-        if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by 2D's own rule: lobule/pick.ts)
+        if (cel.view === 'lobule') { const h = cel.pickLobule(x, y, raycaster.current); lobulePicked(h ? lobuleSel(h) : null, h); return; }   // (the lobule's parts, by its own rule: lobule/pick.ts)
         tapSelect(hitAt(x, y, !!touch), { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: cel.view === 'body' });
       },
       // a finger's tap on a vessel or organ the tap would pick (Anatomy and Circuit, free play) picks at once; on empty space, the lobule and the sinusoid it waits out a double tap (INT-04)
@@ -484,7 +525,7 @@ function SceneBridge() {
         openContextMenu(x, y, !!touch, { sel, open: () => tapSelect(hit, { picked: cel.highlight.picked, pick: (id) => sceneApi.pick(id), body: true }, false) });
       },
     }, {
-      now: () => clock.now(),
+      now: () => clock.now(), motionNow: () => clock.motionAt(),
       ask: frames.ask, cancel: frames.cancel,
       // (the controller keeps numeric handles, as its tests do; the clock's own handles are opaque, so they are kept here by number)
       timer: (fn, ms) => { const n = ++gestureTimerN; gestureTimers.set(n, clock.after(() => { gestureTimers.delete(n); fn(); }, ms)); return n; },
@@ -517,7 +558,7 @@ function SceneBridge() {
   // Locked (it eases to square) while a gesture runs or the view is not the body; a camera move locks it in the rig itself.
   useEffect(() => {
     const rig = cel.rig;
-    // (owner, 20 Nov: no 'Tilt all around'. Every device turns and tilts within the limits in shots.ts (TURN_LIMIT, TILT_LIMIT), mouse drag or two fingers; one finger pans.
+    // (owner, 20 Nov: no 'Tilt all around'. Every device turns and tilts within the limits in shots.ts (TURN_LIMIT, TILT_LIMIT), mouse or one-finger drag.
     //  Body and lobule turn; the Circuit's map and the flat sinusoid do not, and a talk's camera is the slide's.)
     rig.freeGate = () => (cel.view === 'body' || cel.view === 'lobule') && !talkOn();
     rig.wideGate = () => cel.view === 'body';

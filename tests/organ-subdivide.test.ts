@@ -1,5 +1,5 @@
 // The coarse organs (kidney, spleen, heart, atrium, duodenum, the caudate lobe: 600 to 2400 points) get one round of interpolating subdivision when they are built (organs/subdivide.ts, run by prepare.ts, so in
-// the build's bake): their outlines and shade bands were jagged up close (Mohammad, 22 Nov). New points follow the cubic through each edge's ends and normals (a butterfly stencil rippled the duodenum's skinny triangles). Pinned here: every original point stays, the surface stays closed and about the same size, the surface really is
+// the build's bake): their outlines were jagged up close (Mohammad, 22 Nov). New points follow the cubic through edge ends. Pinned: every point stays, the surface stays closed, same size, and is
 // smoother (the angle between neighbouring triangles falls), the big organs and the liver's nodular outline are untouched, and the baked file rebuilds the children from the parent triangles alone.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,6 +19,20 @@ setOrganData(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLengt
 const ALL: Record<string, () => BufferGeometry> = { ...ORGAN_MESHES, caudate: caudateGeometry };
 // (placed path: a gut tube and an inflated organ are never subdivided, prepare.ts: the tube's rings are already round, and the mock's organs are refined twice already)
 const COARSE = Object.keys(ALL).filter((id) => !(TUBE_IDS.has(id) || INFLATED_IDS.includes(id)) && ALL[id]!().getAttribute('position').count < COARSE_VERTS);
+
+/** A low-poly ball (an octahedron refined by plain midpoints `rounds` times): no approved organ is coarse enough to be split any more, so the split and everything that carries it are tried on this. */
+function ball(rounds: number): BufferGeometry {
+  const pos: number[] = [1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1];
+  let idx = [0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5];
+  for (let r = 0; r < rounds; r++) {
+    const { index, edges } = splitIndex(idx);
+    for (const [a, b] of edges) { const q = [0, 1, 2].map((k) => (pos[3 * a + k]! + pos[3 * b + k]!) / 2), l = Math.hypot(q[0]!, q[1]!, q[2]!); pos.push(q[0]! / l, q[1]! / l, q[2]! / l); }
+    idx = Array.from(index);
+  }
+  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  return g;
+}
+const SPLIT_ON: [string, () => BufferGeometry][] = [['ball', () => ball(3)], ...COARSE.map((id) => [id, ALL[id]!] as [string, () => BufferGeometry])];
 
 /** The mean angle (radians) between the face normals of triangles that share an edge: how faceted the surface is. */
 function facet(g: BufferGeometry): number {
@@ -71,13 +85,13 @@ test('no organ of the approved placement is coarse enough to subdivide', () => {
   assert.deepEqual(COARSE, []);
 });
 
-test('subdivideOrgan: every original point stays exactly, each triangle becomes four, the surface stays closed and the same size', () => {
-  for (const id of COARSE) {
-    const g = ALL[id]!(); smoothSilhouette(g);
+test('subdivideOrgan: every point it had stays exactly, each triangle becomes four, the surface stays closed and the same size', () => {
+  for (const [id, make] of SPLIT_ON) {
+    const g = make(); smoothSilhouette(g);
     const before = Float32Array.from(g.getAttribute('position').array), t0 = g.index!.count / 3, a0 = area(g), c0 = edgeCounts(g);
     const added = subdivideOrgan(g), p = g.getAttribute('position');
     assert.ok(added > 0 && p.count === before.length / 3 + added, `${id}: points added`);
-    for (let i = 0; i < before.length; i++) assert.equal(p.array[i], before[i], `${id}: original coordinate ${i} kept`);
+    for (let i = 0; i < before.length; i++) assert.equal(p.array[i], before[i], `${id}: coordinate ${i} kept`);
     assert.equal(g.index!.count / 3, t0 * 4, `${id}: four triangles each`);
     for (let i = 0; i < g.index!.count; i++) assert.ok(g.index!.array[i]! < p.count, `${id}: index in range`);
     for (let i = 0; i < p.array.length; i++) assert.ok(Number.isFinite(p.array[i]!), `${id}: finite`);
@@ -88,27 +102,19 @@ test('subdivideOrgan: every original point stays exactly, each triangle becomes 
 
 test('subdivideOrgan: the surface is smoother (the mean angle between neighbouring triangles falls, by about half on the pillows, and the sharpest one does not grow)', () => {
   const falls: number[] = [];
-  for (const id of COARSE) {
-    const g = ALL[id]!(); smoothSilhouette(g);
+  for (const [id, make] of SPLIT_ON) {
+    const g = make(); smoothSilhouette(g);
     const f0 = facet(g), m0 = sharpest(g); subdivideOrgan(g); const f1 = facet(g);
     falls.push(1 - f1 / f0);
     assert.ok(f1 < f0 * 0.88, `${id}: ${f0.toFixed(4)} -> ${f1.toFixed(4)} rad`);
     assert.ok(sharpest(g) <= m0 * 1.02, `${id}: the sharpest edge does not get sharper (${m0.toFixed(3)} -> ${sharpest(g).toFixed(3)})`);
   }
-  if (!COARSE.length) return;   // (placed path: no organ is split, the test above)
   assert.ok(falls.reduce((a, b) => a + b, 0) / falls.length > 0.35, `on average the facets fall by a third or more (${falls.map((x) => x.toFixed(2)).join(' ')})`);
 });
 
 test('subdivideOrgan on a coarse sphere: the new points land on the sphere, much closer than edge middles would', () => {
   // an octahedron refined twice by plain midpoints (a 66-point ball), then one round
-  const pos: number[] = [1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1, 0, 0, 0, 1, 0, 0, -1];
-  let idx = [0, 2, 4, 2, 1, 4, 1, 3, 4, 3, 0, 4, 2, 0, 5, 1, 2, 5, 3, 1, 5, 0, 3, 5];
-  for (let r = 0; r < 2; r++) {
-    const { index, edges } = splitIndex(idx);
-    for (const [a, b] of edges) { const q = [0, 1, 2].map((k) => (pos[3 * a + k]! + pos[3 * b + k]!) / 2), l = Math.hypot(q[0]!, q[1]!, q[2]!); pos.push(q[0]! / l, q[1]! / l, q[2]! / l); }
-    idx = Array.from(index);
-  }
-  const g = new BufferGeometry(); g.setAttribute('position', new Float32BufferAttribute(pos, 3)); g.setIndex(idx);
+  const g = ball(2), pos = Array.from(g.getAttribute('position').array), idx = Array.from(g.index!.array);
   const n0 = pos.length / 3, parentEdges = splitIndex(idx).edges;
   subdivideOrgan(g);
   const p = g.getAttribute('position');
@@ -119,26 +125,23 @@ test('subdivideOrgan on a coarse sphere: the new points land on the sphere, much
   assert.ok(mean < chord / 3, `a third of the chords' sag or less (${mean.toFixed(4)} vs ${chord.toFixed(4)})`);
 });
 
-test('prepareOrgans: the coarse organs come out with four times the triangles, the big ones and the liver are as before', () => {
-  const made = Object.fromEntries(prepareOrgans({ ...ORGAN_MESHES, caudate: caudateGeometry }));
-  for (const id of COARSE) {
-    const g = made[id]; if (!g) continue;
-    assert.ok(g.getAttribute('position').count > ALL[id]!().getAttribute('position').count * 3.5, `${id} has about four times the points`);
-    assert.ok(g.getAttribute('ringD') && g.getAttribute('hullN') && g.getAttribute('depthAo'), `${id}: its attributes are made on the finer mesh`);
-    assert.equal(g.getAttribute('ringD').count, g.getAttribute('position').count);
-  }
+test('prepareOrgans: a coarse organ comes out with four times the triangles and its attributes; the liver is as before', () => {
+  const made = Object.fromEntries(prepareOrgans({ ...ORGAN_MESHES, caudate: () => ball(2) }));
+  const g = made.caudate!;
+  assert.ok(g.getAttribute('position').count > ball(2).getAttribute('position').count * 3.5, 'about four times the points');
+  assert.ok(g.getAttribute('ringD') && g.getAttribute('hullN') && g.getAttribute('depthAo'), 'its attributes are made on the finer mesh');
+  assert.equal(g.getAttribute('ringD').count, g.getAttribute('position').count);
   const liver = made.liver!, raw = ORGAN_MESHES.liver!();
   assert.ok(liver.getAttribute('position').count < raw.getAttribute('position').count * 1.2, 'the liver keeps its mesh (only its rim refined)');
 });
 
 test('the baked file keeps a subdivided organ as its parent triangles and the page splits them again: same organ, smaller file', () => {
-  const live = prepareOrgans({ ...ORGAN_MESHES, caudate: caudateGeometry });
+  const live = prepareOrgans({ ...ORGAN_MESHES, caudate: () => ball(2) });   // (a coarse organ, so one is stored as parents)
   const bytes = encodeOrgans(live, 'd'), back = decodeOrgans(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer)!;
   const head = JSON.parse(new TextDecoder().decode(bytes.subarray(8, 8 + new DataView(bytes.buffer, bytes.byteOffset).getUint32(4, true))));
   const subs = head.organs.filter((o: { sub?: number }) => o.sub);
-  assert.ok(subs.length >= COARSE.length - 1, `${subs.length} organs are stored as parents`);
+  assert.equal(subs.length, 1, `${subs.length} organs are stored as parents`);
   for (let k = 0; k < live.length; k++) assert.deepEqual(Array.from(back.organs[k]![1].index!.array), Array.from(live[k]![1].index!.array), `${live[k]![0]} triangles`);
   const plain = encodeOrgans(live.map(([id, g]) => { const c = g.clone(); c.userData = {}; return [id, c] as [string, BufferGeometry]; }), 'd');
-  if (!COARSE.length) return;   // (placed path: no organ is split, so the two files are the same)
   assert.ok(bytes.length < plain.length, `smaller than storing the children (${bytes.length} < ${plain.length})`);
 });

@@ -1,5 +1,5 @@
 // While the static capture runs, every CSS transition the page starts is finished the moment it runs: the page's own `transitionrun` event (sent before the frame is drawn) ends it, so the frame
-// shows the end state, and its `transitionend` is still sent (the Treat card's reduced glide places its piece on that event, seg-glide.copied.ts). A picture is never drawn across a transition:
+// shows the end state, and its `transitionend` is still sent (the Treat card's reduced glide places its piece on that event, seg-glide.ts). A picture is never drawn across a transition:
 // a transition that starts after the still check (a button's colour, a key layer's `--kg-w`) ran for its length and began its own frame, and a picture drawn across it fails its check and is taken
 // again (his eaf2ff76 brief, Kidney 11: a retake of 0.6 s).
 // Why not a style rule that makes every duration 1 ms (a73abc1a6, his 843594ed run: settle_still 33 to 90 ms): a universal `transition-duration` also gives the elements that had NO transition

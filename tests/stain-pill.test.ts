@@ -12,7 +12,7 @@ import { TRI_HEX, HNE_HEX, RET_HEX } from '../src/scene/lobule/trichrome.ts';
 
 const src = (f: string) => readFileSync(f, 'utf8');
 const css = src('src/ui/shell/shell.css'), pill = src('src/ui/shell/TopBar.tsx'), menu = src('src/ui/shell/ShowMenu.tsx'), dock = src('src/ui/shell/Dock.tsx');
-const app10 = src('src/ui/styles/app-10-thumb-dock.css'), cells = src('src/ui/shell/tap-cells.css'), glass = src('src/ui/glass.css'), glide = src('src/ui/treat/seg-glide.copied.ts');
+const app10 = src('src/ui/styles/app-10-thumb-dock.css'), cells = src('src/ui/shell/tap-cells.css'), glass = src('src/ui/glass.css'), glide = src('src/ui/treat/seg-glide.ts');
 
 // Wiring checks over source text, by exact substring (the repo's ratchet keeps regexes over source out of new tests, tests/source-grep-allow.json).
 const has = (text: string, part: string, msg?: string): void => assert.ok(text.includes(part), msg ?? `missing: ${part}`);
@@ -162,7 +162,7 @@ test('the pill is never wider than the screen less 16 px, on every phone, an iPa
 
 test('the zoom pill and the note stand over the pill\'s slot by the one published lift', () => {
   has(src('src/ui/shell/Shell.tsx'), 'publishReaderVar(\'--stain-lift\', `${Math.round(stain)}px`)');
-  for (const [f, head] of [['src/ui/css3d-over-2d.css', '.zoom-pill {'], ['src/ui/shell/shell.css', '.sh-toast {'], ['src/ui/case/guard.css', '.zoom-pill {'], ['src/ui/case/guard.css', '.sh-toast {']] as const)
+  for (const [f, head] of [['src/ui/base-overrides.css', '.zoom-pill {'], ['src/ui/shell/shell.css', '.sh-toast {'], ['src/ui/case/guard.css', '.zoom-pill {'], ['src/ui/case/guard.css', '.sh-toast {']] as const)
     has(rule(src(f), head), '--stain-lift', f);
 });
 

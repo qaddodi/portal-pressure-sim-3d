@@ -1,18 +1,18 @@
-// The cirrhotic liver's shape on the 3D mesh: the 2D figure's own displacement field (liver-morph.js liverField: the right lobe draws toward the hilum, the left
-// lobe grows) applied to every vertex in the 2D plane, and the regenerative nodules as bumps along the normal, larger and deeper with scarring (CIRR.nod, liverSurface).
-// The mesh keeps its z; the 2D figure's own rule is that the vessels never move, so the field is gentle (CIRR.field 0.5).
+// The cirrhotic liver's shape on the 3D mesh: the figure's own displacement field (liver-morph.js liverField: the right lobe draws toward the hilum, the left
+// lobe grows) applied to every vertex in the flat plane, and the regenerative nodules as bumps along the normal, larger and deeper with scarring (CIRR.nod, liverSurface).
+// The mesh keeps its z; the figure's own rule is that the vessels never move, so the field is gentle (CIRR.field 0.5).
 import { BufferGeometry, Float32BufferAttribute } from 'three';
-import { CIRR, liverField, liverSurface } from '../disease/copied/liver-morph.js';
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { liverField, liverSurface } from '../disease/kit/liver-morph.js';
+import { xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
 import { noduleBumpAt, rimDomeAt, rimScale } from './liver-texture.ts';
 import { addFaceNormals, unitNormals } from './vertex-normals.ts';
 import { type PlaneMap, mapX, mapY, unmapX, unmapY } from './placed-map.ts';
 
 
 import { clock } from '../../clock/frame.ts';
-/** Nodule bump height at full strength, scene units (the 2D nodules stand out about 2 to 3 units: 0.01). */
+/** Nodule bump height at full strength, scene units (nodules stand out about 2 to 3 units: 0.01). */
 export const NODULE_HEIGHT = 0.011;
-/** How far a nodule at the liver's rim stands out of its outline at full scarring, scene units (about 4 units of the 2D figure: a scalloped edge, never inward, so the vessels keep their margin). */
+/** How far a nodule at the liver's rim stands out of its outline at full scarring, scene units (about 4 units of the figure: a scalloped edge, never inward, so the vessels keep their margin). */
 export const RIM_HEIGHT = 0.014;
 /** Vertices `warm` finds between two looks at the clock: 256 ran 4 to 8 ms past a 3 ms slice, cold. */
 const WARM_CHUNK = 32;
@@ -51,7 +51,7 @@ export class LiverShape {
   /** What depends on a vertex's REST place only, never on the scarring (the nodule's height there, the share of it that goes sideways, the rim's scallop): found once, on the first frame that needs it, so a frame of the easing is arithmetic, not a height field per vertex (root cause of the 90 to 690 ms frames of a patient glide: 13.7 k vertices x a noise field, every frame). */
   private nb: Float32Array | null = null; private nbk!: Float32Array; private rk!: Float32Array;
   readonly position: { array: Float32Array; needsUpdate: boolean };
-  /** The liver's move with the approved placement (placed-map.ts; the identity with the switch off): the 2D field and the texture are read where the 2D figure has this point, and the shape is laid back where the liver is. */
+  /** The liver's move with the approved placement (placed-map.ts; identity with the switch off): the plane field and texture are read at this point, and the shape is laid back where the liver is. */
   private readonly map: PlaneMap;
   constructor(position: { array: Float32Array; needsUpdate: boolean }, normals: ArrayLike<number>, map: PlaneMap = { sx: 1, ox: 0, oy: 0 }) {
     this.position = position; this.map = map;
@@ -68,7 +68,8 @@ export class LiverShape {
     const t0 = clock.nowReal();
     while (this.baked < cnt) {
       for (let e = Math.min(cnt, this.baked + WARM_CHUNK); this.baked < e; this.baked++) {
-        const v = this.baked, i = v * 3, x2 = x2d(unmapX(this.map, r[i]!)), y2 = y2d(unmapY(this.map, r[i + 1]!)), h = noduleBumpAt(x2, y2), k = edgeFree(Math.abs(n[i + 2]!)), m = Math.hypot(n[i]!, n[i + 1]!);
+        const v = this.baked, i = v * 3, x2 = xPlane(unmapX(this.map, r[i]!)), y2 = yPlane(unmapY(this.map, r[i + 1]!));
+        const h = noduleBumpAt(x2, y2), k = edgeFree(Math.abs(n[i + 2]!)), m = Math.hypot(n[i]!, n[i + 1]!);
         this.nb[v] = h; this.nbk[v] = h * k;
         this.rk[v] = m > 1e-3 ? ((1 - k) * rimDomeAt(x2, y2)) / m : 0;
       }
@@ -79,7 +80,7 @@ export class LiverShape {
   /** One vertex's place for scarring `c`, written into `pos` (the apply loop's body; `rehearse` runs it on scratch). */
   private put(pos: Float32Array, v: number, i: number, c: number, bump: number, rim: number): void {
     const r = this.rest, n = this.normals, m = this.map, nb = this.nb!, nbk = this.nbk, rk = this.rk;
-    const f = liverField(x2d(unmapX(m, r[i]!)), y2d(unmapY(m, r[i + 1]!)), c);
+    const f = liverField(xPlane(unmapX(m, r[i]!)), yPlane(unmapY(m, r[i + 1]!)), c);
     let x = mapX(m, x3(f[0]!)), y = mapY(m, y3(f[1]!));
     if (bump > 0) {
       // bumps push along the normal, not sideways at the edge (nbk, edgeFree); the rim stands out the same dome (rk, Mohammad 20 Nov)
@@ -120,7 +121,7 @@ export class LiverShape {
   apply(c: number): boolean {
     if (c === this.lastC) return false;
     this.lastC = c;
-    const pos = this.position.array, r = this.rest, n = this.normals;
+    const pos = this.position.array, r = this.rest;
     const nodS = liverSurface(c).nod, bump = nodS * NODULE_HEIGHT;
     if (bump > 0) this.warm();
     const rim = bump > 0 ? RIM_HEIGHT * rimScale() * nodS : 0;

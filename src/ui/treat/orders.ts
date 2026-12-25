@@ -1,13 +1,12 @@
-// The Treat card's orders, as the 2D app's chart.js and surgical-shunts.js make them: what each one changes in the patient's settings, what says it is in place, what it
-// says to the learner (a toast, from the 2D app's own words: treat.generated.ts), and where it takes the figure. Pure on the params and on an injected Env, so a test runs it
+// The Treat card's orders, as chart.js and surgical-shunts.js make them: what each one changes in the patient's settings, what says it is in place, what it
+// says to the learner (a toast, from the words: treat.generated.ts), and where it takes the figure. Pure on the params and on an injected Env, so a test runs it
 // without a screen. The model is the engine's: an order only edits the params (or sends the engine one of its actions: a fluid, a band).
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { TREAT_WORDS } from './treat.generated.ts';
 import { TOAST_WORDS } from './toast-words.ts';
 import { updateParams, currentParams, type Params } from '../action/params.ts';
 import type { Sel } from '../action/selection.ts';
-import { activeInterventions } from '../action/changes.ts';
-import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/copied/procedure-names.js';
+import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/kit/procedure-names.js';
 
 export interface Env {
   say(text: string): void;
@@ -17,7 +16,7 @@ export interface Env {
 }
 
 const W = TREAT_WORDS;
-export const DRUG_IDS = Object.keys(DRUGS) as string[];
+export const DRUG_IDS = Object.keys(DRUGS) as (keyof Params['drugs'])[];
 export type TabId = 'drugs' | 'fluids' | 'procs';
 export const TABS = W.lines.tabs as readonly (readonly [TabId, string])[];
 
@@ -40,8 +39,6 @@ export const giveFluid = (env: Env, id: string): void => env.action({ kind: 'inf
 
 // ── the surgical shunts (surgical-shunts.js; the Meso-Rex checks are proc-anim.js GRAFTS.rex) ──
 const occludedAt = (p: Params, id: string): number => 1 - (1 - (p.stenosis?.[id] || 0)) * (1 - (p.thrombus?.[id] || 0));
-/** The portal trunk is clotted (the case for a Meso-Rex bypass) and the left portal vein is open (the Rex recess it joins). */
-export const rexSuitable = (p: Params): boolean => occludedAt(p, 'PV_TRUNK') >= 0.8 && occludedAt(p, 'PVH_L') < 0.8;
 export interface Shunt { id: string; key: string; edge: string; label: string; the: string; short: string | null; sub: string; kw: string; done: string; proc: string | null;
   on(p: Params): boolean; apply(p: Params): Params; remove(p: Params): Params; blocked(p: Params): string }
 const BEHAVIOUR: Record<string, Pick<Shunt, 'on' | 'apply' | 'remove' | 'blocked'>> = {
@@ -76,7 +73,6 @@ export function removeShunt(env: Env, id: string): boolean {
   return true;
 }
 
-
 /** The three ways the gastrorenal shunt (C5) is closed before the varix is filled (Thiruvengadam & Sedarat 2021; Cho 2025; Yamamoto 2020, in the speaker notes of the gastric varices talk). */
 type ShuntWay = 'brto' | 'parto' | 'carto';
 const SHUNT_CLOSURE: Record<Exclude<ShuntWay, 'brto'>, { names: { label: string; long: string }; sub: string; done: string }> = {
@@ -87,8 +83,8 @@ const SHUNT_CLOSURE: Record<Exclude<ShuntWay, 'brto'>, { names: { label: string;
   },
   carto: {
     names: { label: PROCEDURES.carto.label, long: PROCEDURES.carto.long },
-    sub: 'coils close the shunt, sclerosant fills the varix',
-    done: 'CARTO: coils occlude the gastrorenal shunt and sclerosant fills the fundal varices.',
+    sub: 'coils close the shunt, gelatin sponge fills the varix',
+    done: 'CARTO: coils occlude the gastrorenal shunt and gelatin sponge fills the fundal varices.',
   },
 };
 /** Whether the gastrorenal shunt was closed this way (a patient who loads closed with no record reads as BRTO). */
@@ -108,7 +104,7 @@ function closeShunt(env: Env, how: ShuntWay): void {
 export interface Proc { id: string; icon: string; label: string; long: string; sub: string; placed?: (p: Params) => boolean; run(env: Env): void }
 const P = W.procedures, SUB = W.lines.procSubs, T = TOAST_WORDS;
 const proc = (id: keyof typeof P): { label: string; long: string } => P[id];
-/** The Procedures tab's orders, in the 2D app's order. `placed` says a procedure is in place (its tile takes the accent tint and a tick). */
+/** The Procedures tab's orders, in the order. `placed` says a procedure is in place (its tile takes the accent tint and a tick). */
 export function procedures(): Proc[] {
   const out: Proc[] = [
     { id: 'band', icon: 'band', ...proc('band'), sub: SUB.band, run: (env) => { env.select({ type: 'organ', id: 'varices' }); env.action({ kind: 'band' }); } },
@@ -156,4 +152,3 @@ export function ranOn(tab: TabId, p: Params): number {
   if (tab === 'procs') return procedures().filter((x) => x.placed?.(p)).length;
   return 0;
 }
-export { activeInterventions };

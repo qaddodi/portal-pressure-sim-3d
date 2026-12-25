@@ -1,11 +1,11 @@
 @layer components {
-/* The tap-anything card (2D: app-03-layouts.css .action-card .ac-*). The look's tokens only; always in the page and faded in and out; per-frame moves are transform and opacity.
+/* The tap-anything card (app-03-layouts.css .action-card .ac-*). The look's tokens only; always in the page and faded in and out; per-frame moves are transform and opacity.
    Text never shrinks to fit, nothing scrolls inside it, and a number's room is kept so the card does not move as it changes. */
 .ac-card { position: absolute; z-index: 3; pointer-events: auto; display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
   font: 400 var(--t-lab) / 1.35 var(--ui); color: var(--text); border: 1px solid transparent; border-radius: var(--r-card);
   left: calc(var(--safe-l, 0px) + var(--sh-pad-x, 16px)); top: calc(var(--sh-pad-top, 8px) + 52px + 8px); width: var(--m-side-card-w, 340px); max-height: calc(100% - var(--sh-pad-top, 8px) - 52px - 84px);
   visibility: hidden; transform: translateX(-12px); transition: transform var(--d-small) var(--ease-arrive), visibility 0s linear var(--d-small); }
-/* The card's paper is its own plate (a child, like 2D's .sheet-plate; frosted by glass.css), so that its height glides when its content changes height (ActionCard.tsx glide): the plate is scaled from the old
+/* The card's paper is its own plate (a child, like .sheet-plate; frosted by glass.css), so its height glides when its content changes (ActionCard.tsx glide): the plate is scaled from the old
    height to the new about the edge that stays, by a transform, and the words ride. The card itself is clear; the fade in and out is the plate's and the words' own opacity (a blur inside a fading parent is not drawn). */
 /* Its edge is the glass pills' and menus' (.pz-bar, .fcm): a 1 px line in the text ink at 10 % round the glass's hairline rim (--glass-edge). The plate stood at inset -1px, over the card's own
    1 px border, and the card clips to its padding box (overflow: hidden), so the plate's whole border and drop shadow were cut away and the card showed no edge at all (Mohammad, 11 Dec: "no hairline").
@@ -38,11 +38,13 @@
 .ac-card[data-bottom] .ac-grab { display: flex; }
 /* The X is the one close (surface/parts.tsx CloseX: --hit, 36 with a mouse, 44 on touch, no ring; 3 Dec review 06 B-04). Its glyph stays where the 32 px X put it (centre 24 px down, 22 px in), so the name's room is unchanged. */
 .ac-card > .ac-x.ac-x { position: absolute; top: calc(24px - var(--hit) / 2); right: calc(22px - var(--hit) / 2); color: var(--text-3); }
+/* The X hangs below a one-line name, over the span's right-hand caption: that caption stands clear of it (25 Dec review, the liver card's "FHVP" under the X). */
+.ac-card .ac-nr + .ac-sp > .ac-el.r { padding-right: calc(var(--hit) - var(--sp-3)); }
 
 /* the face: the name, the bar or the reading, the readings, the controls, the actions (what the card reads at the top, what it does at the foot) */
 .ac-body { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 16px 18px 14px; animation: ac-in var(--d-small) var(--ease-arrive) backwards; }
-/* The card's body is in the card's flow, which gives the card its height. The 2D stylesheets (styles/app-03-layouts.css) lay a body over its box (`.ac-body { position: absolute; inset: 0 }`) and
-   put it back in the flow only under 2D's own `.action-card`, which this card is not: with them loaded the body took no room and the card stood 12 px high with its words cut off (a vessel's tap
+/* The card's body is in the card's flow, which gives the card its height. The base stylesheets (styles/app-03-layouts.css) lay a body over its box (`.ac-body { position: absolute; inset: 0 }`) and
+   put it back in the flow only under `.action-card`, which this card is not: with them loaded the body took no room and the card stood 12 px high with its words cut off (a vessel's tap
    "opened no card", 20 Nov). The card grows to all the room it has (no fixed 500 px cap: 16 Dec review DES-04, the tallest vessel and stent cards were cut at 500 on a Mac with 750 px free); only a screen too short for the words scrolls the body, and its thin scrollbar shows (it was hidden, so a clinician could not tell there was more). tests/ac-card-flow.test.ts */
 .ac-card > .ac-body { position: relative; inset: auto; flex: 0 1 auto; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--text-3) transparent; }
 .ac-card > .ac-body.ac-details { overflow: hidden; }   /* (the Details face scrolls what is under its head itself) */
@@ -88,14 +90,14 @@
 @keyframes ac-note-in { from { opacity: 0; } }
 /* the controls: one to a row, each its icon, its word and its value over a slider, a meter or a switch */
 .ac-cs { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: auto; }
-.ac-card .ac-cs { grid-template-columns: minmax(0, 1fr); }   /* (one control to a row by specificity, not by which stylesheet loaded last: the lifted 2D sheet's two-column `.ac-cs` won when the sheets came in another order, and a lone slider filled half the card, 24 Nov) */
+.ac-card .ac-cs { grid-template-columns: minmax(0, 1fr); }   /* (one control to a row by specificity, not by sheet order: the base sheet's two-column `.ac-cs` won in another order, 24 Nov) */
 .ac-card[data-bottom][data-device="phone-landscape"] .ac-cs, .ac-card[data-bottom]:not([data-device="phone-portrait"]) .ac-cs { grid-template-columns: minmax(0, 1fr); }
 .ac-c { display: flex; flex-direction: column; gap: 6px; min-width: 0; position: relative; }
 .ac-c .ctl-top { display: flex; align-items: center; gap: 6px; height: 16px; min-width: 0; font-size: var(--t-lab); color: var(--text-2); white-space: nowrap; }
 .ac-c .ctl-val { margin-left: auto; color: var(--text); font-variant-numeric: tabular-nums; }
 .ac-ic { width: 16px; height: 16px; flex: none; color: var(--text-2); }
-/* the sliders are 2D's own `.range-wrap` (app-02-controls.css: the wrapper draws the track and fill from --p, the input keeps a clear track and the dot; app-03-layouts.css: the ticks) */
-.ac-card [data-key]::after { display: none; }   /* (2D hides the number-key mark under .action-card; this card is .ac-card, so the global `[data-key]::after` printed the id, "o:liver") */
+/* the sliders are its own `.range-wrap` (app-02-controls.css: the wrapper draws the track and fill from --p, the input keeps a clear track and the dot; app-03-layouts.css: the ticks) */
+.ac-card [data-key]::after { display: none; }   /* (`.action-card` hides the number-key mark under .action-card; this card is .ac-card, so the global `[data-key]::after` printed the id, "o:liver") */
 .ac-meter { position: relative; height: 6px; margin: 5px 0; border-radius: 3px; overflow: hidden; background: color-mix(in srgb, var(--text) 10%, transparent); }
 .ac-meter-fill { position: absolute; inset: 0; border-radius: inherit; background: var(--text); transform-origin: 0 50%; }
 .ac-toggle { padding: 0; border: 0; background: none; text-align: left; } .ac-toggle .ctl-top { height: var(--hit); }
@@ -115,7 +117,7 @@
 .ac-btn .ac-ic { width: var(--ic-m); height: var(--ic-m); color: currentColor; }
 .ac-btn.danger { color: var(--danger-ink); margin-left: auto; } .ac-btn.quiet { color: var(--text-2); }
 /* The card's actions (Remove, Doppler, Shunt, IR…) are one row of equal columns on every card, side or sheet, each icon attached to its word and centred in its column. A column is never narrower than its icon and word
-   (min-width: max-content), so when they do not fit one row the last wrap to the next line instead of printing over each other (the Mac's TIPS card, 22 Nov 2026). The row outranks the 2D stent rule's fixed grid
+   (min-width: max-content), so when they do not fit one row the last wrap to the next line instead of printing over each other (TIPS card, 22 Nov). The row outranks the stent rule's fixed grid
    (app-06-plate.css `.ac-panel:has(> .tv) + .ac-as`, columns that could shrink below their words). */
 .ac-card > .ac-body > .ac-as.ac-acts { display: flex; flex-wrap: wrap; gap: 0 4px; justify-content: center; align-content: center; }
 .ac-card > .ac-body > .ac-as.ac-acts > .ac-btn { flex: 1 1 0; min-width: max-content; justify-content: center; margin: 0; padding: 10px 2px; min-height: 44px; gap: 5px; }
@@ -123,7 +125,7 @@
 /* Reduce Motion: the card does not slide, it fades (its parts' opacity keeps its time; the box stays visible for the fade out) */
 @media (prefers-reduced-motion: reduce) { .ac-card { transform: none; transition: visibility var(--d-small) linear; } @keyframes ac-in { from { opacity: 0; } } @keyframes ac-in-up { from { opacity: 0; } } }
 
-/* the Details face (2D: the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
+/* the Details face (the inspector's selection panel): a head with Back, the direction word, the readings in a grid, the actions, the vessel's line, About */
 .ac-name-btn { display: inline-flex; align-items: center; gap: 2px; padding: 0; border: 0; background: transparent; text-align: left; font: inherit; }
 .ac-name-btn .ac-chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); flex: none; }
 @media (hover: hover) { .ac-name-btn:hover .ac-chev { color: var(--text); } }
@@ -145,8 +147,8 @@
 .ac-state-row .st-word.ok { color: var(--text-2); }
 .ac-state-row :is(.st-word.rev, .st-word.bad) { color: var(--danger-ink); }
 .ac-state-row .st-word.warn { color: var(--caution-ink); }
-/* (a short screen, an iPhone on its side: 2D's own rule, app-03-layouts.css .ad-scroll: the head stays, and what is under it scrolls up and down, never sideways, only when it is taller than the card's room
-   (2D grows the card with its words as far as the room allows and scrolls past that, so no row is ever cut off), the scrollbar hidden, a touch panning vertically only) */
+/* (a short screen, an iPhone on its side: app-03-layouts.css .ad-scroll: the head stays, and what is under it scrolls up and down, never sideways, only when it is taller than the card's room
+   (it grows the card with its words as far as the room allows and scrolls past that, so no row is ever cut off), the scrollbar hidden, a touch panning vertically only) */
 .ac-details { min-height: 0; flex: 0 1 auto; overflow: hidden; }
 .ad-scroll { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--text-3) transparent; touch-action: pan-y; }
 .ad-scroll > :first-child { margin-top: 0; }

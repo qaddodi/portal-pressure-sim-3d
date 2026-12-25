@@ -86,9 +86,10 @@ test('a host names FibroScan\'s box by its hook and sets its box only: never its
 test('FibroScan\'s parts are the sheet\'s, in order: head (Liver | Spleen), the elastogram, the approved stiffness bar, the line (the bar\'s note, Mohammad 3 Dec 2026)', () => {
   const src = read('src/ui/tests/fibro/FibroPane.tsx');
   const at = (re: RegExp) => { const m = re.exec(src); assert.ok(m, `${re}`); return m.index; };
-  const head = at(/<Seg className="inst-seg fibroscan-organ" label="Organ"/), screen = at(/className="chart-box fibroscan-box"/), bar = at(/<div className="fibroscan-bar">\s*<StiffCard /);
+  const head = at(/<Seg className="inst-seg fibroscan-organ" label="Organ"/), screen = at(/className="chart-box fibroscan-box"/), bar = at(/<StiffBar organ=/);
   const line = at(/<p className="fibroscan-line" \{\.\.\.fadeAttrs\(!noteAside, 'y'\)\}><span className="fade-in">\{stiffNote\(/);
-  assert.ok(head < screen && screen < bar && bar < line, 'head, screen, bar, line');
+  // (the bar and its line are one part, StiffBar: the bar first, then the line)
+  assert.ok(head < screen && screen < bar && at(/<div className="fibroscan-bar">\s*<StiffCard /) < line, 'head, screen, bar, line');
   assert.doesNotMatch(src, /note=\{/, 'the bar draws no note of its own: the words are the line, set once');
   assert.match(read('src/ui/tests/fibro/fibro.css'), /\.fibroscan-line \{[^}]*--fibroscan-line: 13px;[^}]*color: var\(--text-3\)/, 'the line is 13 px in the third ink');
   assert.doesNotMatch(src, /fs-key|ctl-sub|className="kv/, 'nothing else stands in the pane');
@@ -102,7 +103,7 @@ test('Trials\' parts are the sheet\'s, in order: head (List | Forest), the patie
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'in the sheet\'s order');
   assert.match(src, /<Row className="trials-row" name=\{t\.short \?\? t\.name\} end=\{\{ kind: 'chevron' \}\}/, 'a trial is a ruled Row with a chevron');
   assert.match(src, /key rules met/, 'the closest say how many key rules they meet');
-  assert.doesNotMatch(src, /ratesOf|tr-pips|className="tr-/, 'the rates, the pips and the old 2D classes are gone');
+  assert.doesNotMatch(src, /ratesOf|tr-pips|className="tr-/, 'the rates, the pips and the old classes are gone');
   assert.match(read('src/ui/tests/pane-need.ts'), /trials: \{ kind: 'scrolls'/, 'Trials stays a declared scrolling list');
 });
 
@@ -118,4 +119,13 @@ test('the patient\'s four facts as figures: HVPG and PPG with their words, then 
   const [bl, none] = figuresOf({ hvpg: null, ppg: 12, blocked: true, stented: false, varix: '', ascites: '' }, { varix: { present: false }, ascites: { grade: 0, volume: 0 } });
   assert.equal(bl[0]!.quiet, true); assert.equal(bl[0]!.value, 'Not measurable');
   assert.deepEqual(none.map((r) => r.value), ['None', 'None']);
+});
+
+test('Trials: the closest and the also-possible rows carry the fit meter (one bar per key rule, the count the words say); the folded sections are counts; a phone sheet sets the closest on a plate', () => {
+  const src = read('src/ui/trials/TrialsPane.tsx'), css = strip(read('src/ui/trials/trials.css'));
+  assert.match(src, /metered=\{hero \|\| k === 'also'\}/, 'the meter is on the closest and the also-possible rows');
+  assert.match(src, /<Meter pips=\{pips\} \/>/, 'the meter reads the same pips the words count');
+  assert.match(css, /\.trials-meter > i::before \{[^}]*opacity: 0;[^}]*transition: opacity/, 'a met bar is an ink layer that fades in, never a colour step');
+  assert.match(css, /\.rw\.trials-fold > \.rw-value \{ grid-area: n;/, 'a folded section is a count over its name');
+  assert.match(css, /@container \(max-width: 420px\) \{[^@]*\.trials-sec\[data-sec="closest"\] \.rw\.trials-row \{[^}]*background: var\(--surface-2\)/, 'a phone sheet sets each closest trial on a plate');
 });

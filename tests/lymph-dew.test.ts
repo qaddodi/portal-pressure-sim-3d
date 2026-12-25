@@ -59,9 +59,9 @@ test('nothing asks for the dew: no slide of any talk, no figure intent and no sc
 test('the amount follows the liver\'s own overflow: none without it, all of it at the overrun\'s end, eased between', () => {
   assert.equal(weepAmount(liverOverflow({ lymphOver: 0, hepLymph: 0.91, splLymph: 0 })), 0, 'a healthy liver (healthy preset metrics) does not weep');
   assert.equal(weepAmount(liverOverflow(undefined)), 0);
-  // (the engine's overrun end, day 60 of the slide's ramp: 0.764 mL/min over capacity, the liver making 3.67 of the 7.35 mL/min of lymph)
-  const end = liverOverflow({ lymphOver: 0.764, hepLymph: 3.67, splLymph: 3.68 });
-  assert.ok(Math.abs(end - 0.3815) < 0.001, `the liver's share ${end}`);
+  // (the engine's overrun end, day 60 of the slide's ramp: 0.535 mL/min over capacity, the liver making 3.97 of the 7.65 mL/min of lymph)
+  const end = liverOverflow({ lymphOver: 0.535, hepLymph: 3.97, splLymph: 3.68 });
+  assert.ok(Math.abs(end - 0.2776) < 0.001, `the liver's share ${end}`);
   assert.equal(weepAmount(end), 1, 'full dew at the end');
   assert.ok(end >= WEEP_FULL);
   let last = 0;
@@ -630,14 +630,21 @@ test('the lobule\'s drops are never under 2 pt on screen, laid on softly: close 
   assert.ok(tv.includes('float r = aB.x * lobDropOnScreen(aB.x, 0.0, lobPxPerR(lobWarp(aC))).x,'));
   // (and the drops show wherever the liver overflows: on every recorded slide whose lymph runs over, the dew's amount is above nothing)
   const decks = JSON.parse(readFileSync('tests/fixtures/decks-hp-numbers-3d.json', 'utf8')).decks as Record<string, { id: string; fp: Record<string, number> }[]>;
+  const kidney = new Set(['terli', 'staging', 'summary']);
   let over = 0;
   for (const [deck, slides] of Object.entries(decks)) for (const s of slides) {
+    if (deck === 'kidney' && kidney.delete(s.id)) {
+      assert.ok(s.fp.hepLymph! + s.fp.splLymph! < s.fp.lymphCap!, s.id);
+      assert.equal(s.fp.lymphOver, 0, s.id);
+    }
+    if (s.fp.lymphOver === 0) assert.equal(weepAmount(liverOverflow(s.fp)), 0, `${deck} ${s.id}: dew without overflow`);
     if (!(s.fp.lymphOver! > 0)) continue;
     over++;
     assert.ok(weepAmount(liverOverflow(s.fp)) > 0, `${deck} ${s.id}: overflow ${s.fp.lymphOver} but no dew`);
   }
-  // (39 since the six-deck and ten-deck merges, 11 Dec: slides that overflowed went with the cuts)
-  assert.ok(over >= 39, `${over} overflowing slides`);
+  // The three kidney slides share the same treated patient. Blood and tissue exchange now leave its lymph below capacity.
+  assert.equal(kidney.size, 0, 'the treated patient must be checked on all three slides');
+  assert.equal(over, 28, 'review every change in which patients show overflow');
 });
 
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s dew after the gut and before the pool', () => {

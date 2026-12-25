@@ -1,14 +1,14 @@
-// The summary table (the 2D `visual: 'table'`), drawn as the 2D app draws it (presenter.js summaryTable, its own stylesheet in src/ui/styles: `.pz-table`): ONE heading row, a row per patient
+// The summary table (`visual: 'table'`; its own stylesheet in src/ui/styles: `.pz-table`): ONE heading row, a row per patient
 // (its site's heading over its name), and in each cell an arrow, against normal (or against the row it is compared with), in the colour that goes with it;
 // only the reference row prints its numbers (owner, 27 Nov: arrows without numbers on each row; this reversed L6's value in every cell).
 // On a phone each row is one line of a grid (styles: `.pz-table tr`). Every cell is computed by
-// table-model.ts from the 2D app's own cut-offs. A row's finding (its `note`) is one quiet line under its name, never a row of its own (the approved one-line-per-case layout, docs/approved/comparison-table.md). A row that names a slide opens that slide. Text keeps its size and nothing scrolls inside the card.
+// table-model.ts from the cut-offs. A row's finding (its `note`) is one quiet line under its name (docs/approved/comparison-table.md). A row naming a slide opens it. Nothing scrolls.
 import { Fragment, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { useUi } from '../ui-store.ts';
 import { tableModel, shownRows, type Cell } from '../talk/table-model.ts';
 import { resolveTable, useTables, fpOfSlide, pendingRows } from '../talk/table-rows.ts';
-import { CUT } from '../deck/from2d/table-marks.js';
+import { CUT } from '../deck/kit/table-marks.js';
 import { missWords, longestWord, twoLineWidest, colChars, gridOf, waveMaxH, pastEdge } from './table-words.ts';
 import { WaveCell } from './WaveCell.tsx';
 import { observeThenFit } from '../layout/fit-later.ts';
@@ -16,12 +16,12 @@ import { readBox, readStyle, readMetric, readTextRects } from '../layout-snap.ts
 import { chooseHeads, wrapFits, roomFits, HEAD_AIR_PX, slantPitch, slantHeight, slantReach, slantLeftover, setHeads, headModeOf, groupRuns, showGroups, type HeadMode } from './table-heads.ts';
 import { unitRuns, bandNeeds, bandFits } from './table-heads.ts';
 
-/** 2D's purpose-drawn arrow (styles `.pz-arr`): one arrow, two, or the level dash for a cell within normal. */
+/** the purpose-drawn arrow (styles `.pz-arr`): one arrow, two, or the level dash for a cell within normal. */
 export const Arrow = ({ n }: { n: number }) => (
   <span className={`pz-arr${n < 0 ? ' dn' : ''}${n === 0 ? ' zero' : ''}`} aria-hidden="true"><i className="pz-ag"><i /></i></span>
 );
 const None = () => <span className="pz-nm" aria-hidden="true" />;
-/** A legend line with its symbols drawn as the table's own (2D withArrows): arrows, the dash and the ring. */
+/** A legend line with its symbols drawn as the table's own: arrows, the dash and the ring. */
 /** `rated`: the table's cells are rated against normal (not against a row), so a legend arrow wears the colour its cells do: one arrow past normal amber, two past the red cut-off red, below and level quiet (the cells' `data-rate`). */
 export const withArrows = (t: string, rated = false) => t.split(/(red ↑|↑↑|↓↓|↑|↓|•|○)/).map((x, i) => {
   const tone = (r: 'mid' | 'hi' | null, el: ReactNode) => (rated && r ? <span key={i} className="pz-lg" data-rate={r}>{el}</span> : el);
@@ -160,7 +160,7 @@ export function TableCard({ deck, slide }: { deck: Deck; slide: Slide }) {
     // The bands over and under the heads (table-heads.ts "The bands"): the group names and the units. Each is judged by its text against the columns it stands over
     // (a unit may break between its words, a group name never; a unit shared by neighbouring columns is one band across them, in every way and at every width).
     // Where one is wider, the columns are made wider (the name giving way), and where the name cannot give more a group name stands wider than its columns,
-    // never cut and never smaller (`dk-gt`, css3d-over-2d.css).
+    // never cut and never smaller (`dk-gt`, base-overrides.css).
     const bandCells = () => Array.from(box.querySelectorAll<HTMLElement>('thead tr.th-grp th.g, thead tr.th-unit th.u'));
     /** One band: the room it has, the widest it needs (a unit: its widest word; a group: all of it) and the columns it stands over. */
     const bandOf = (th: HTMLElement) => {

@@ -6,7 +6,7 @@ import { sceneSource } from './helpers/scene-source.ts';
 
 const doc = { documentElement: { dataset: {} as Record<string, string> } };
 (globalThis as { document?: unknown }).document = doc;
-const { holdSplash, figureDrawn, labelsShown, release, compileDone, programsCompiled, setRevealHooks, watchStall, BOOT_STALL_MS, REVEAL_MS, REVEAL_DELAY_MS, REVEAL_ZOOM } = await import('../src/boot/ready.ts');
+const { holdSplash, figureDrawn, labelsShown, release, compileDone, programsCompiled, setRevealHooks, watchStall, BOOT_STALL_MS } = await import('../src/boot/ready.ts');
 const readyNs = await import('../src/boot/ready.ts');
 const { stamp, stamps, resetTimeline } = await import('../src/boot/timeline.ts');
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
@@ -54,28 +54,54 @@ test('index.html\'s inline boot script is valid JavaScript (a syntax error there
   assert.match(html, /w\.ppsBootLift=lift/);
 });
 
-// ---- splash plan A2 + A6 (22 Nov): the settle is the rig's own glide, so each frame is drawn crisp at full resolution and the labels follow by projection (the CSS scale of the finished canvas resampled both soft) ----
-test('the reveal: the closer view is put in under the cover on the first drawn frame, the glide home starts 120 ms after the lift, and a start released without a first frame never plays it', async () => {
-  const calls: string[] = [];
-  setRevealHooks({ prime: (z) => calls.push(`prime ${z}`), play: (ms) => calls.push(`play ${ms}`) });
-  holdSplash(() => calls.push('lift'));
-  compileDone(); figureDrawn(); labelsShown();
-  for (let i = 0; i < 100 && !calls.includes('lift'); i++) await wait(4);
-  assert.equal(calls[0], `prime ${REVEAL_ZOOM}`, 'primed with the first frame, behind the cover');
-  assert.ok(calls.includes('lift'));
-  assert.equal(calls.filter((c) => c.startsWith('play')).length, 0, 'the glide waits for the cover to begin its fade (A6)');
-  await wait(REVEAL_DELAY_MS + 60);
-  assert.deepEqual(calls.filter((c) => c.startsWith('play')), [`play ${REVEAL_MS}`], 'played once, 900 ms');
-  assert.ok(REVEAL_ZOOM > 1 && REVEAL_ZOOM <= 1.05 && REVEAL_DELAY_MS === 120);
+// ---- the hand-over (22 Dec, his pick 2c): the cover's picture glides onto the figure, so the lift carries where the figure stands ----
+test('the lift carries where the figure stands, or nothing when no flat picture can stand on it', async () => {
+  const got: unknown[] = [];
+  const lifted = async (): Promise<void> => { holdSplash((at) => got.push(at)); compileDone(); figureDrawn(); labelsShown(); for (let i = 0; i < 100 && !got.length; i++) await wait(4); };
+  setRevealHooks({ place: () => ({ x: 10, y: 20, w: 300 }) });
+  await lifted(); assert.deepEqual(got.pop(), { x: 10, y: 20, w: 300 });
   setRevealHooks(null);
+  await lifted(); assert.equal(got.pop(), null);
 });
 
-test('the zoom is no longer a CSS scale of the canvas; the rig glides it (primed under the cover, settled at the lift); LabelLayer reports full labels', () => {
-  const css = readFileSync('src/ui/shell/global.css', 'utf8');
-  assert.doesNotMatch(css, /boot-reveal|data-reveal/, 'no keyframes on the figure or its label layer: nothing resamples a finished bitmap');
-  assert.match(readFileSync('src/scene/Stage.tsx', 'utf8'), /setRevealHooks\(\{ prime: \(zoom\) => cel\.primeReveal\(zoom\), play: \(ms\) => \{ cel\.playReveal\(clock\.now\(\), ms, easeArrive\)/);
-  assert.match(readFileSync('src/scene/Stage.tsx', 'utf8'), /className="stage-root"/);
+test('the picture lands where the camera projects it; a turned camera gets no glide; the labels report themselves', async () => {
+  const { coverPlace } = await import('../src/scene/camera/cover-place.ts');
+  const { COVER_ART } = await import('../src/boot/cover-art.generated.ts');
+  const flat = { project: (p: { x: number; y: number }) => ({ x: 200 + 100 * p.x, y: 300 - 100 * p.y }) };
+  const at = coverPlace(flat, { left: 7, top: 9 })!;
+  assert.ok(Math.abs(at.x - (207 + 100 * COVER_ART.x)) < 1e-9 && Math.abs(at.y - (309 - 100 * COVER_ART.y)) < 1e-9 && Math.abs(at.w - 100 * COVER_ART.unit * COVER_ART.w) < 1e-9);
+  const turned = { project: (p: { x: number; y: number }) => ({ x: 100 * p.x + 30 * p.y, y: -100 * p.y }) };
+  assert.equal(coverPlace(turned, { left: 0, top: 0 }), null);
   assert.match(readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8'), /labelsShown\(\)/);
+});
+
+test('inline cover: with a place, the picture glides to it and the ground fades under it, then both go; without one they just fade', async () => {
+  const run = async (at: object | null, when = 5000) => {
+    const c = await runCover('ready-then-slow');
+    const anims: { frames: Keyframe[]; delay: number }[] = [];
+    const box: any = { style: {}, parentNode: { removeChild() { box.removed = true; } }, getBoundingClientRect: () => ({ left: 60, top: 200, width: 200 }),
+      animate(frames: Keyframe[], o: { delay: number }) { anims.push({ frames, delay: o.delay }); return { cancel() {} }; } };
+    const by = c.ctx.document.getElementById;
+    c.ctx.document.getElementById = (i: string) => (i === 'boot-art' ? box : by(i));
+    c.ctx.innerWidth = 402; c.advance(when); c.ctx.ppsBootLift(at);
+    return { c, box, anims };
+  };
+  const a = await run({ x: 20, y: 150, w: 324 });
+  a.c.advance(5001);
+  assert.equal(a.c.boot.className, 'done hand');
+  assert.equal(a.box.style.left, '20px'); assert.equal(a.box.style.top, '150px');
+  assert.equal(a.box.style.width, '324px', 'as wide as the figure has it');
+  assert.equal(a.anims[0]!.frames[0]!.transform, `translate(40px,50px) scale(${200 / 324})`, 'it starts where it stood');
+  assert.equal(a.anims[0]!.frames[1]!.transform, 'none');
+  assert.ok(a.anims[1]!.delay >= a.anims[0]!.delay + 600, 'it fades only once it has arrived');
+  a.c.advance(6300); assert.ok(a.box.removed && a.c.boot.removed);
+  const b = await run(null);
+  b.c.advance(5001);
+  assert.equal(b.c.boot.className, 'done'); assert.equal(b.box.style.opacity, '0'); assert.equal(b.anims.length, 0);
+  // (a "Still loading" note put the picture out: it does not come back over the note for the hand-over)
+  const n = await run({ x: 20, y: 150, w: 324 }, 8500);
+  n.c.advance(8501);
+  assert.equal(n.c.boot.className, 'done'); assert.equal(n.box.style.opacity, '0'); assert.equal(n.anims.length, 0);
 });
 
 // ---- release review 21 Nov #1: the slow note must never strand a ready app behind the cover ------------------------------------------------------
@@ -132,10 +158,10 @@ test('inline cover: Keep waiting restores the splash and a ready signal after it
   assert.equal(d.boot.className, 'done', 'the app being ready does');
 });
 
-test('inline cover: a genuinely failed renderer stays up with Reload (no link to the retired 2D simulator, owner 1 Dec), and nothing lifts it', async () => {
+test('inline cover: a genuinely failed renderer stays up with Reload (no link to another simulator, owner 1 Dec), and nothing lifts it', async () => {
   const c = await runCover('renderer-failure');
   c.ctx.ppsBootRendererFail('context lost');
-  assert.equal(c.boot.className, 'failed'); assert.match(c.boot.innerHTML, /Reload/); assert.ok(!/portal-pressure-simulator|2D simulator/.test(c.boot.innerHTML), 'no 2D link');
+  assert.equal(c.boot.className, 'failed'); assert.match(c.boot.innerHTML, /Reload/); assert.ok(!/portal-pressure-simulator|2D simulator/.test(c.boot.innerHTML), 'no link');
   c.ready(); c.advance(30000);
   assert.equal(c.boot.className, 'failed', 'a terminal failure is not lifted by a late ready or the 20 s timer');
 });
@@ -208,7 +234,6 @@ test('a quiet spell before the first frame never lifts the cover (nothing does b
   const lab = readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8');
   assert.match(lab, /labelsProgress\(ctl\.out\.reduce/);
   assert.match(src, /Math\.max\(firstAt, labelsAt\) > LABELS_GRACE_MS/);
-  assert.match(src, /export function compileDone\(\): void \{\n  compiled = true;\n  reveal\?\.prime\(REVEAL_ZOOM\)/, 'the closer view is in before the first frame: the labels are placed over the view they are lifted over');
 });
 
 // The old computer sat at "Almost there 96%" with nothing drawn (25 Nov): the labels are placed by projection and were fully in before the first frame, so the bar said

@@ -2,8 +2,8 @@
 // (print-gl.ts), its depth and time words, the fitted line and the reading over it as vector (the same fibroFrame the pane lays). With no picture (a device that cannot draw it) nothing prints.
 import { Chart } from '../../charts/Chart.tsx';
 import type { Frame } from '../../charts/scene.ts';
-import { ORGAN, shearSpeed } from './copied/fibro-model.copied.js';
-import { fix1 } from '../copied/num.copied.js';
+import { ORGAN, shearSpeed } from './kit/fibro-model.js';
+import { fix1 } from '../kit/num.js';
 import { fibroFrame, layoutOf, driftOf, MAP_RADIUS, type OrganId } from './model.ts';
 import { elastogramPrint } from './print-gl.ts';
 import { lcFirst } from '../../../engine/hales/portal/lc-first.js';

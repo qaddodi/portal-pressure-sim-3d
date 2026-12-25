@@ -17,7 +17,7 @@ import { samePrint } from '../src/scene/fingerprint.ts';
 import { ROUNDED_KEYS, ROUND_DROPS, decodeSkins, encodeSkins, normalsAsStored, octDecode, octEncode, octable, roundInterior, roundMantissa, roundedKey, skinsDigest, type BakedSkins } from '../src/scene/vessels/skin/baked.ts';
 import type { SkinMesh } from '../src/scene/vessels/skin/types.ts';
 import { sceneSource } from './helpers/scene-source.ts';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 const text = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 
@@ -90,7 +90,7 @@ test('the baked file unpacks to the skins it was made from, and a build that is 
     assert.deepEqual(baked.meshes.map((m) => m.position.length), live.meshes.map((m) => m.position.length));
     for (const m of baked.meshes) assert.ok(back.skins.some((b) => b.mesh === m), `${m.junction.node}: the skin drawn is the baked mesh itself, not a new one`);
     for (const x of back.skins) if (x.plain) assert.equal(baked.set.plainOf(x.plan.junction.node), x.plain.mesh, `${x.plan.junction.node}: the plain trunk drawn is the baked mesh itself`);
-    assert.ok(bakedMs < liveMs / 4 && bakedMs < 2000, `baked ${Math.round(bakedMs)} ms against ${Math.round(liveMs)} ms live`);
+    stopwatch(bakedMs < liveMs / 4 && bakedMs < 2000, `baked ${Math.round(bakedMs)} ms against ${Math.round(liveMs)} ms live`);
   } finally { scene.dispose(); setSmoothJoins(was); }
 });
 
@@ -134,7 +134,7 @@ test('the digest walks what the tubes are made FROM: noise on every vertex chang
   const j = [{ node: 'N', J: [0, 0, 0] as [number, number, number], arms: [] }];
   const d = (dy = 0, noise = 0) => skinsDigest(j, make(dy, noise));
   assert.ok(samePrint(d(), d(0, 3e-4)), 'noise on the vertices does not reach the digest');
-  assert.ok(!samePrint(d(), d(0.05)), 'a course moved by 0.05 of a unit (15 px of the 2D figure)');
+  assert.ok(!samePrint(d(), d(0.05)), 'a course moved by 0.05 of a unit (15 px of the figure)');
 });
 
 test('the build bakes the skins before the bundler, the scene builds nothing before the file is in, and the boot waits for it with the fonts and the engine', () => {
@@ -159,7 +159,7 @@ test('under node the baked files are read from disk, so a scene does not remesh 
   assert.ok(bakedSkins() && bakedCircuitSkins(), 'both files are held under node');
   // (a lay-in over its bar is timed again before the test fails: tests/timing.ts)
   const ms = steady(() => timeOf(() => { new CelScene({ joins: 'old' }); }), (m) => m < 15000, (m) => m);
-  assert.ok(ms < 15000, `a scene laid in from the baked file in ${ms.toFixed(0)} ms (live meshing is about 35 000)`);
+  stopwatch(ms < 15000, `a scene laid in from the baked file in ${ms.toFixed(0)} ms (live meshing is about 35 000)`);
 });
 
 test('the normals are written octahedral: every unit normal reads back within 1e-4 radian (ten times finer than the 2^-11 rounding it replaced), unit length, on every side of the sphere; a non-unit list is kept as it is', () => {

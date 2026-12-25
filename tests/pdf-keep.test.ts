@@ -3,7 +3,7 @@
 // and every later read of it by the viewer (Download, Share, Print, reload) finds nothing. src/ui/deck/pdf-keep.ts, scripts/pwa.mjs (the worker's route; tests/pwa.test.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { keepPdf, pdfAddress, pdfName, pdfCacheName, PDF_KEEP, PDF_KEPT_HEADER, type KeepEnv } from '../src/ui/deck/pdf-keep.ts';
+import { findPdf, keepPdf, pdfAddress, pdfName, pdfCacheName, PDF_KEEP, PDF_KEPT_HEADER, type KeepEnv } from '../src/ui/deck/pdf-keep.ts';
 
 const SCOPE = 'https://x.test/portal-pressure-sim-3d/preview/';
 /** A page with cache storage, a worker in charge that answers the kept PDFs as scripts/pwa.mjs does (or not, `route` false: an older worker or none), and a host that has no such file. */
@@ -76,4 +76,18 @@ test('Print notes goes to the lasting address when the page can keep it, and to 
     await showPdf(b.win, bytes, 'circulation', 'The portal circulation', env, blob);
     assert.deepEqual(b.went, ['blob:https://x.test/0f3c'], 'no worker to keep it: the blob, as before');
   }
+});
+
+test('a second Print notes finds the finished PDF only while it was made of the same build and words, and the worker answers it', async () => {
+  const p = page(), made = 'preview@abc|circulation|', url = await keepPdf(p.env, SCOPE, 'circulation', 'The portal circulation', bytes, made);
+  assert.ok(url);
+  assert.equal(await findPdf(p.env, SCOPE, 'circulation', made), url);
+  assert.equal(await findPdf(p.env, SCOPE, 'circulation', 'preview@def|circulation|'), null, 'a new build draws it again');
+  assert.equal(await findPdf(p.env, SCOPE, 'circ', made), null, 'another talk whose id begins alike is not it');
+  assert.equal(await findPdf(p.env, SCOPE, 'circulation', ''), null, 'a local run keeps nothing');
+  assert.equal(await findPdf({ ...p.env, controller: null }, SCOPE, 'circulation', made), null, 'no worker in charge: the address would answer nothing');
+  await keepPdf(p.env, SCOPE, 'hvpg', 'HVPG', bytes);
+  assert.equal(await findPdf(p.env, SCOPE, 'hvpg', made), null, 'one with a figure missing says nothing of what it was made of, so it is made again');
+  p.env.fetch = async () => { throw new Error('offline'); };
+  assert.equal(await findPdf(p.env, SCOPE, 'circulation', made), null, 'never throws');
 });

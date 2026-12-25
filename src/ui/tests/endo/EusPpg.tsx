@@ -1,4 +1,4 @@
-// EUS-PPG on the Endoscopy tab (2D eus-ppg.js): the endoscopic ultrasound-guided portal pressure gradient, played step by step on the anatomy as the HVPG is (the figure's own procedure, proc-anim.js
+// EUS-PPG on the Endoscopy tab (eus-ppg.js): the endoscopic ultrasound-guided portal pressure gradient, played step by step on the anatomy as the HVPG is (the figure's own procedure, proc-anim.js
 // MEASURES.eus: the echoendoscope, its ultrasound sector and the 25-gauge needle, scene/procedures). Two parts: the "Measure EUS-PPG" text button beside Band in the pane's action row
 // (EusButton; docs/approved/instrument-layout.md, 3 Dec 2026: it left its own row for a text button beside Band) and the panel over the scope's screen: the one pressure monitor on the
 // needle's clock, the two readings and their difference as the needle takes them, the numbered steps and the step's words.
@@ -10,8 +10,9 @@ import { hvpgSev } from '../../../engine/hales/portal/pressure-cuts.js';
 import { Monitor } from '../ir/Monitor.tsx';
 import { useBlocker } from '../OwnerNote.tsx';
 import { Button } from '../../surface/Button.tsx';
+import { Icon } from '../../shell/icons.tsx';
 import { useScope } from './scope-state.ts';
-import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
+import { ENDO_WORDS as W } from '../kit/endo-words.js';
 import { E, tk, reads, playEus, resetEus, useEus } from './eus-run.ts';
 import { EUS, TECHNIQUE, word, monitorHeight, captionSegs, type Reads } from './eus-words.ts';
 import { eusSource, eusWords, M } from './eus-source.ts';
@@ -37,6 +38,7 @@ export function EusPpg({ width }: { width: number }) {
   useEus((s) => s.n);
   const rd = reads(), sev = Number.isFinite(rd.ppg) ? hvpgSev(rd.ppg) : '';
   const h = monitorHeight(width);
+  const state = (i: number) => (phase === 'run' ? (i < step ? 'done' : i === step ? 'now' : undefined) : phase === 'hold' ? 'done' : undefined);
   return (
     <div className="eus-ppg" data-eus="" data-state={phase}>
       <div className="eus-panel" aria-hidden={phase === 'idle' ? true : undefined} onClick={() => tk.close()}
@@ -50,7 +52,9 @@ export function EusPpg({ width }: { width: number }) {
           ))}
         </dl>
         <ol className="eus-steps">
-          {EUS.steps.map(([id, title, , short], i) => <li key={id} data-step={id} title={title} data-state={phase === 'run' ? (i < step ? 'done' : i === step ? 'now' : undefined) : phase === 'hold' ? 'done' : undefined}><span>{short}</span></li>)}
+          {EUS.steps.map(([id, title, , short], i) => (
+            <li key={id} data-step={id} title={title} data-state={state(i)}>{state(i) === 'done' ? <Icon n="check" className="eus-ic" /> : null}<span>{short}</span></li>
+          ))}
         </ol>
         <p className="eus-cap eq-line" aria-live="polite"><Toned segs={captionSegs(phase, step, rd)} /></p>
       </div>

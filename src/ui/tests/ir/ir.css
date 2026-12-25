@@ -74,12 +74,12 @@
 .ir-top { position: relative; display: flex; align-items: center; gap: var(--sp-1) calc(var(--sp-2) + var(--sp-1) / 2); min-height: 36px; flex: none; }
 .ir-chips { display: flex; gap: calc(var(--sp-1) / 2); font-size: var(--ir-read); }   /* (the stents: a Choice by weight, surface/Choice.tsx; one stent is the title) */
 .ir-one { display: inline-flex; align-items: center; min-height: 32px; color: var(--text); font: 600 var(--ir-read) var(--font-ui); }
-.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.ir-more:focus-visible, .ir-mi:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ir-status { display: inline-flex; align-items: center; gap: calc(var(--sp-1) * 1.5); font: 500 var(--ir-cap) var(--font-ui); color: var(--text-2); white-space: nowrap; }
 .ir-status[data-sev="caution"] { color: var(--text); font-weight: 600; }   /* (no status dot, 15 Oct: the state shows in the colour of its own words) */
 .ir-lens { margin: 0 0 0 auto; flex: none; transition: opacity var(--d-small) var(--ease); }
 .ir-tips:not([data-sub="inside"]) .ir-lens { opacity: 0; pointer-events: none; }   /* (it colours the stent: no stent drawn, no switch; faded, never popped) */
-.ir-more { flex: none; display: grid; place-items: center; width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: var(--r-control); background: none; color: var(--text-2); cursor: pointer; }
+.ir-more { flex: none; display: grid; place-items: center; width: var(--hit); height: var(--hit); border: 0; border-radius: var(--r-control); background: none; color: var(--text-2); cursor: pointer; }
 .ir-more[aria-expanded="true"] { color: var(--text); background: color-mix(in srgb, var(--text) 7%, transparent); }
 .ir-menu { position: absolute; top: 40px; right: 0; z-index: 6; display: grid; min-width: 200px; padding: 4px; border-radius: var(--r-inner); background: var(--surface); box-shadow: var(--shadow-menu); border: 1px solid var(--hairline);
   opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: 100% 0; pointer-events: none; transition: opacity var(--d-small) var(--ease), transform var(--d-small) var(--ease); }
@@ -90,10 +90,10 @@
 .ir-mi[aria-checked="true"] .ir-mi-ic { opacity: 1; }
 /* (the menu's states ease: fill, ink, edge and ring, ease-states.css's rule for them, moved here) */
 .ir-mi, .ir-mi-ic, .ir-more { transition: background-color var(--d-small) var(--ease-arrive), color var(--d-small) var(--ease-arrive), border-color var(--d-small) var(--ease-arrive), box-shadow var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive); }
-/* The one line of numbers never wraps, at any value or width (play-test 17 Nov 2026). Each number has a width of its own (so a changing digit moves nothing) and the type scales with the line's
-   width (cqi), up to its usual size. The vessel card (action/stent/StentPanel.tsx, `.tv-keys`) draws the same line a size down and a little tighter. */
+/* The one line of numbers never wraps, at any value or width (play-test 17 Nov 2026). Each number has a width of its own (so a changing digit moves nothing) and the caption stays at the readable type size.
+   The vessel card (action/stent/StentPanel.tsx, `.tv-keys`) draws the same line a size down and a little tighter. */
 :where(.ir-keys) { --ir-cap: 12px; display: flex; flex-wrap: nowrap; align-items: baseline; column-gap: clamp(calc(var(--sp-1) * 1.5), 3cqi, var(--sp-4)); row-gap: 0; flex: none; container-type: inline-size; min-width: 0; }
-.ir-kv { white-space: nowrap; min-width: 0; font: 500 min(var(--ir-cap), 3.2cqi) var(--font-ui); color: var(--text-3); }
+.ir-kv { white-space: nowrap; min-width: 0; font: 500 var(--ir-cap) var(--font-ui); color: var(--text-3); }
 .ir-kv em { font-style: normal; color: var(--text-2); }
 .ir-kv b { display: inline-block; margin: 0 var(--ir-kv-gap, 3px); font-size: var(--ir-kv-b, 1.33em); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--text); text-align: right; }
 .ir-kv[data-k="ppg"] b { min-width: 4.2ch; }   /* (18.3, up to 100.0) */
@@ -103,6 +103,19 @@
 .ir-kv u { text-decoration: none; }
 .tv-keys > .ir-kv { flex: none; font-size: var(--ir-cap); --ir-kv-b: 1.17em; --ir-kv-gap: 2px; }   /* (the vessel card's three readings: 12 px, on one line in a 240 px card) */
 :where(.tv) .ir-keys { margin-bottom: calc(var(--sp-1) / 2); }
+/* Tighten the spacing first. In the narrowest pane, keep the three values on one line with a common row of labels above. */
+@container ir-pane (max-width: 390px) {
+  .ir-top { column-gap: var(--sp-1); }
+  .ir-inside .ir-keys { column-gap: calc(var(--sp-1) * 1.5); justify-content: space-between; }
+  .ir-inside .ir-kv { --ir-kv-b: 1.17em; --ir-kv-gap: 2px; }
+}
+@container ir-pane (max-width: 310px) {
+  .ir-lens.ui-seg > button { padding-inline: var(--sp-1); }
+}
+@container ir-pane (max-width: 351px) {
+  .ir-kv em { display: block; }
+  .ir-kv b { margin-left: 0; text-align: left; }
+}
 .ir-zone { flex: none; }
 .ir-zone .sr-rows { border-bottom: 1px solid var(--hairline); }   /* (the Tests view has no actions under the editor's rows: the last one is closed here) */
 .ir-inside { flex: none; display: flex; flex-direction: column; gap: 8px; }

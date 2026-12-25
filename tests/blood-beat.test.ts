@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as host from '../src/engine/hales/host/worker-core.js';
 import { Engine } from '../src/engine/hales/portal/engine.js';
+import { BREATH_S } from '../src/engine/hales/portal/display-mean.js';
 import { PRESETS } from '../src/engine/hales/portal/scenario.js';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { LobuleView } from '../src/scene/lobule/view.ts';
@@ -47,7 +48,8 @@ test('the shown flow has no beat in it and the live one does: the cause of the l
 test('the cardiac presets pulse hard (right heart failure with TR runs backwards in the beat, constriction nearly stops and rushes), every preset has a beat, and the mean stays the shown speed', () => {
   const want: Record<string, number> = { rhf: 1.5, constrictive: 0.8 };
   for (const p of PRESETS as { id: string }[]) {
-    const r = run(p.id, 2), live = speeds(r), shownV = r.Qf.map((q) => { const b = bloodBeat(q, r.healthy); return bloodSpeed(b.flow, b.rev, 1); });
+    // The displayed flow averages a whole breath. Sampling just one half missed the fastest beats on alternating respiratory phases.
+    const r = run(p.id, BREATH_S), live = speeds(r), shownV = r.Qf.map((q) => { const b = bloodBeat(q, r.healthy); return bloodSpeed(b.flow, b.rev, 1); });
     assert.ok(swing(live) > Math.max(0.02, want[p.id] ?? 0), `${p.id}: the blood's beat swings ${swing(live).toFixed(2)}`);
     const mean = live.reduce((a, b) => a + b, 0) / live.length, shown = shownV.reduce((a, b) => a + b, 0) / shownV.length;
     assert.ok(Math.abs(mean - shown) < 0.2 * Math.max(0.3, Math.abs(shown)) + 0.1, `${p.id}: the beat's mean ${mean.toFixed(2)} is the shown ${shown.toFixed(2)}`);
@@ -97,4 +99,21 @@ test('the lobule view\'s blood follows the live beat in its flow, the model it k
   v.snapModel(m, { flow: 2, rev: false }); assert.equal(v.cur.flow, 2);
   v.snapModel(m, { flow: 0.4, rev: true }); assert.equal(v.cur.flow, -0.4);
   v.snapModel(m); assert.equal(v.cur.flow, Math.abs(m.flow), 'no beat: the shown mean');
+});
+
+test('a running patient\'s beat keeps neither the lobule nor the sinusoid at full rate: speed eases with the traffic, a hair of drift lands (his Lobule slide drew 60 a second, 22 Dec)', () => {
+  const m = lobuleModel({ P: new Float32Array(60).fill(8), Q: new Float32Array(120).fill(1) }, null, {});
+  const v = new LobuleView(createShared());
+  v.setVisible(true); v.snapModel(m);
+  for (let i = 0; i < 200; i++) v.update(i * 16);
+  v.setModel(m, { flow: 1.4, rev: false });
+  v.update(3216);   // (the reading itself is one changed frame)
+  assert.equal(v.update(3232), false, 'the lobule draws no speed, so a beat leaves it at rest');
+  const s = new SinusoidView(createShared()), t = sinusoidTargets(m);
+  s.setVisible(true); s.snapTargets({ ...t, v: 1 });
+  for (let i = 0; i < 200; i++) s.update(i * 16);
+  s.setTargets({ ...t, v: 1 }, 1.4);
+  s.update(3216);
+  s.update(3232);
+  assert.equal(s.trafficOnly, true, 'while the pace eases to the beat, only the blood moves');
 });

@@ -6,7 +6,7 @@ import { sliderOf } from '../src/ui/deck/figures/slider-stops.ts';
 
 test('Budd–Chiari 1: the thrombus slider lives days at each value, so the ascites at "None" is none and not the 5.0 L of the occluded patient', async () => {
   const d = (await loadBuiltin('budd-chiari'))!, s = d.slides.find((x) => x.id === 'bcs')!, w = sliderOf(s)!;
-  assert.equal(w.days, 30, 'the slider carries the days its readings need');
+  assert.equal(w.days, 60, 'the slider carries the days its readings need');
   const { createCore } = await import('../src/engine/hales/host/worker-core.js');
   const out: { type: string; reqId?: number; fp?: Record<string, number> }[] = [];
   const core = createCore((m: (typeof out)[number]) => out.push(m));

@@ -1,13 +1,14 @@
 // A time-lapse slide plays its days on the live figure, and the figure's own numbers (the callout, the marks, the calipers) read what its tiles read: the state the days begin from at day 0, the live
 // model once a day has run, and the slide's own end when the days are done (11 Dec 2026 outside review: "Ascites 5.6 L" at day 22 over a chart at 1.5 L, because the marks were worked out from the
 // slide's settled end for the whole lapse). One source per number: every time-lapse slide whose figure words print a model value is walked through the three phases on the real link.
+import type { Params } from '../src/shared/params-type.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { fingerprintOf } from '../src/engine/hales/portal/fingerprint.js';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { playsLapse, useLapse } from '../src/decks/hp/lapse.ts';
@@ -78,7 +79,7 @@ for (const w of walked) {
     useStates.setState({ results: { ...useStates.getState().results, [w.deck.id]: results } as never });
     useLapse.setState({ key: '', d: 0, n: 60, done: false });
     adoptFrame({ metrics: metricsWith(0.5), P, Q, D } as never);
-    patient.params = base.params;
+    patient.params = base.params as Params;
     const plan = figurePlan(w.slide);
     const expect = (fp: Fp) => wordsOf(figureCalls(plan, reads(fp) as never));
     const loaded = await loadDeck(w.deck.id);

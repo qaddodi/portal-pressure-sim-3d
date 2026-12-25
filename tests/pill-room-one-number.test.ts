@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { barOf, pillRoom, PILL_CORNER, PILL_WORDS_GAP, credRow, footReserve } from '../src/ui/layout/plan.ts';
 import { slideVars } from '../src/ui/layout/slide-scale.ts';
-import { layoutOf } from '../src/ui/layout/rules2d.ts';
+import { layoutOf } from '../src/ui/layout/card-rules.ts';
 import { parseCss } from './css-parse.ts';
 import { SCREENS, PHONES } from './key-dock-helpers.ts';
 
@@ -35,7 +35,7 @@ test('the stylesheet reserves the foot from --pill-room alone, and never on a da
 test('a sideways phone: the pill is centred on the figure\'s room, and the lens key standing on it is one keep-out box with it (L-11, L-03)', async () => {
   const { planLayout, sideBox } = await import('../src/ui/layout/plan.ts');
   const { dockKey } = await import('../src/scene/labels/key-dock.ts');
-  const { isSideways } = await import('../src/ui/layout/rules2d.ts');
+  const { isSideways } = await import('../src/ui/layout/card-rules.ts');
   const needs = [{ id: 'teach' as const, slot: 'words' as const, h: 200 }, { id: 'ladder' as const, slot: 'data' as const, h: 160 }];
   let n = 0;
   for (const [name, vp] of Object.entries({ ...SCREENS, ...PHONES })) {
@@ -62,6 +62,8 @@ test('in a talk a note stands on the foot of the figure\'s free room, centred on
     // (the note's box: one sheet gap, 8 px, over its foot, two lines of body type tall)
     const y1 = vp.h - vp.safe.bottom - n.foot - 8, box = { x: n.cx - w / 2, y: y1 - 56, w, h: 56 };
     for (const c of [...p.cards.map((q) => q.rect), p.pillKey]) assert.ok(!hit(box, c), `${name}: the note ${JSON.stringify(box)} covers ${JSON.stringify(c)}`);
+    const cue = { x: n.cx - 105, y: n.cy - 20, w: 210, h: 40 };   // (the "Preparing…" pill, wait-cue.ts)
+    for (const c of p.cards.map((q) => q.rect)) assert.ok(!hit(cue, c), `${name}: the wait cue covers a card ${JSON.stringify(c)}`);
     assert.ok(box.y >= 0 && w > 120, `${name}: the note has its room`);
   }
 });

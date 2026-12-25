@@ -1,4 +1,4 @@
-// The painter the capture shares (ui/capture/capture-dom.ts): items read off the screen (figure-image.ts `Item`: boxes, paths, lines, words) drawn on one 2D canvas, once, on a tap,
+// The painter the capture shares (ui/capture/capture-dom.ts): items read off the screen (figure-image.ts `Item`: boxes, paths, lines, words) drawn on one flat canvas, once, on a tap,
 // never per frame. Save figure and its own reader were taken out (review 4 Dec, E-24: no menu had held it since 1 Dec); the capture is the one picture of the figure.
 import type { Item, Paint } from './figure-image.ts';
 

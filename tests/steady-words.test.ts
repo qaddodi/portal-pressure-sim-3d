@@ -1,7 +1,7 @@
 // Words that say a reading did not move are held to the model (number audit, 16 Dec 2026). Ten years, year 8: the data strip of the bleed printed "HVPG 15 mmHg unchanged" and
 // the next slide said "Carvedilol keeps the HVPG at 16 mmHg": both numbers were the model's (15.3 at the bleed, 16.2 after banding), but "keeps" told the reader the HVPG had
 // not moved while the page printed it moving. A word of steadiness ("keeps", "holds", "stays at", "remains") before a reading's token must agree with the card's own
-// "No change" (cards/tiles-2d.ts: the reading as paper prints it is the same as at the slide the card counts from, its `delta`).
+// "No change" (cards/tile-model.ts: the reading as paper prints it is the same as at the slide the card counts from, its `delta`).
 // A wording the owner has not yet ruled on stays in STEADY_ASKED until he does; the list only shrinks.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

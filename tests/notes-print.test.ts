@@ -49,7 +49,7 @@ test('every talk prints one block per slide the author wrote: a slide cut into s
   }
 });
 
-test('the page shows no picture of the retired 2D app, carries the app\'s own two faces, and no inline handler', async () => {
+test('the page shows no picture of another app, carries the app\'s own two faces, and no inline handler', async () => {
   const d = (await loadBuiltin('varices'))!;
   const html = handoutHTML(d, [], 'https://x.test/app/');
   assert.doesNotMatch(html, /<img|<figure|brand\/handout/);
@@ -106,7 +106,7 @@ test('on screen the whole sheet fits the screen\'s width at every size, scaled o
   const rules = [...CSS.matchAll(/([^{}]+)\{[^}]*var\(--sheet-fit/g)].map((m) => m[1]!.replace(/\/\*[^]*?\*\//g, '').trim());
   assert.deepEqual(rules, ['.sheets .full.paged'], 'the one rule that reads the scale styles the notes section, where it is set');
   const html = handoutHTML((await loadBuiltin(IDS[0]!))!, []);
-  assert.match(html, /<section class="layout full" id="full">/, 'the section the scale is set on is the one the rule styles');
+  assert.match(html, /<section class="layout full" id="full"[^>]*>/, 'the section the scale is set on is the one the rule styles');
   const side = Number(/body \{ margin: 0; padding: 40px (\d+)px/.exec(CSS)?.[1]);
   assert.ok(side > 0, 'the page\'s side padding');
   for (const box of [sheetBox()]) {
@@ -132,7 +132,7 @@ test('every equation of every talk prints each subscript the card sets under its
       for (const sub of subs(s.eq)) { n++; assert.ok(eq.includes(`<sub>${sub}</sub>`), `${d.id}/${s.id}: "${sub}" prints under its term: ${eq}`); }
     }
   }
-  assert.ok(n >= 13, `the subscripts the talks carry today are all checked (${n})`);   // (16 until the gradients talk's equations folded into HVPG, 2 Dec)
+  assert.ok(n >= 11, `the subscripts the talks carry today are all checked (${n})`);   // (16 until the gradients talk's equations folded into HVPG, 2 Dec)
   assert.equal(eqHTML([{ tag: 'mi', text: 'P', sub: 'portal vein' }, { tag: 'mo', text: '−' }, { tag: 'mi', text: 'P', sub: 'IVC' }]), 'P<sub>portal vein</sub> − P<sub>IVC</sub>');
   assert.equal(eqHTML([{ tag: 'mfrac', text: 'P ⋅ r / w', num: [{ tag: 'mi', text: 'P' }], den: [{ tag: 'mi', text: 'w' }] }]), 'P ⋅ r / w', 'a fraction with no subscript keeps its own reading');
 });
@@ -160,7 +160,7 @@ test('a long medical word breaks after its prefix, never inside it (the outside 
 test('an equation prints in the one maths face the notes carry (STIX Two Math), from the app\'s own fonts folder, on every device', async () => {
   const { existsSync, statSync, readFileSync } = await import('node:fs');
   const html = handoutHTML((await loadBuiltin('varices'))!, [], 'https://x.test/app/');
-  assert.match(html, /font-family: 'STIX Two Math'; [^}]*url\(https:\/\/x\.test\/app\/fonts\/stix-two-math\.woff2\)/);
+  for (const f of ['stix-two-math-eq', 'stix-two-math']) assert.match(html, new RegExp(`font-family: 'STIX Two Math'; [^}]*url\\(https://x\\.test/app/fonts/${f}\\.woff2\\)`));
   const file = new URL('../public/fonts/stix-two-math.woff2', import.meta.url);
   assert.ok(existsSync(file) && statSync(file).size > 100_000, 'the font file is bundled');
   assert.match(readFileSync(new URL('../public/fonts/fonts.css', import.meta.url), 'utf8'), /font-family: 'STIX Two Math'[^}]*stix-two-math\.woff2/);

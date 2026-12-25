@@ -1,0 +1,13 @@
+@layer components {
+/* Settings' three tabs (mock C): each panel folds by the one fade's track, so the sheet's height eases from one tab's to the next. */
+.set-tabbar { margin-bottom: var(--sp-2); }
+/* (a menu placed above its button stands at the tallest tab's height: the panels share one cell and keep their room) */
+.app-menu .set-tabs.level { display: grid; }
+.app-menu .set-tabs.level > [data-fade-axis="y"] { grid-area: 1 / 1; }
+.app-menu .set-tabs.level > [data-fade-axis="y"][data-fade="off"] { grid-template-rows: 1fr; }
+/* (the six looks in one row on the Look tab, mock C) */
+.app-menu .look-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* (a floating sheet on a short tab grows, eased, to hold the page it opens: Help scrolled in the Look tab's height) */
+.app-menu[data-mode="float"] { min-height: 0; transition: min-height var(--d-small) var(--ease); }
+.app-menu.pushed[data-mode="float"] { min-height: min(32.5rem, calc(100svh - 80px)); }
+}

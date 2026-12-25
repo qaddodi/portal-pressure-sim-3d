@@ -1,4 +1,4 @@
-// The menu's parity with the 2D app: the patient preview's curve and chips, the tab swipe's rule, the sheet's ride, the popover's placement, the pushed page's swipe back.
+// The menu's parity: the patient preview's curve and chips, the tab swipe's rule, the sheet's ride, the popover's placement, the pushed page's swipe back.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -8,10 +8,8 @@ import { chipsOf, shownOf, type Snap } from '../src/ui/menu/umenu-logic.ts';
 import { profileScene, steepest, PROF_H } from '../src/ui/menu/profile-frame.ts';
 import { glide, follow } from '../src/ui/menu/motion.ts';
 import { settleMs } from '../src/ui/surface/page-push.ts';
-// @ts-ignore plain JS copied from the 2D app
-import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.copied.js';
-// @ts-ignore plain JS copied from the 2D app
-import { pageGo, PAGE_FAR, PAGE_MIN } from '../src/ui/menu/swipe.copied.js';
+import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.js';
+import { pageGo, PAGE_FAR, PAGE_MIN } from '../src/ui/menu/swipe.js';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
 import type { LineShape, CircleShape, RectShape } from '../src/ui/charts/scene.ts';
@@ -44,7 +42,7 @@ test('the chips: HVPG amber past 5, red from 10; PPG amber past 5 (his pick 4 De
   assert.equal(shownOf(4.96), 5);
 });
 
-test('the chips of the real patients read as the 2D snapshots do', () => {
+test('the chips of the real patients read as the snapshots do', () => {
   const csph = chipsOf(SNAP.csph!);
   assert.deepEqual(csph.map((c) => [c.word, c.value, c.cls]), [['HVPG ', '11.6', 'hp-chip high'], ['PPG ', '13.5', 'hp-chip high'], ['PV ', '17.7', 'hp-chip']]);
   assert.equal(chipsOf(SNAP.healthy!)[0]!.cls, 'hp-chip ok');
@@ -80,7 +78,7 @@ test('the preview words and the curve are the menu\'s patient preview', () => {
 });
 
 
-test('paging between tabs: a third of the width or a quick flick goes on, a flick back springs back (2D pageGo)', () => {
+test('paging between tabs: a third of the width or a quick flick goes on, a flick back springs back', () => {
   assert.equal(pageGo(-(PAGE_FAR * 300 + 1), 600, 300, 0), true);
   assert.equal(pageGo(-50, 900, 300, 0), false, 'a short slow drag comes back');
   assert.equal(pageGo(-(PAGE_MIN + 5), 60, 300, 0), true, 'a short quick drag goes on');
@@ -95,19 +93,19 @@ test('the swipe and the pushed page are driven by the one clock, in transform an
   }
   const m = src('src/ui/menu/UMenu.tsx');
   assert.ok(/menuTabSwipe\(el/.test(m) && /attachTabSwipe\(panel, api\)/.test(m) && /enterCol\(/.test(m), 'the menu pages by the one tab swipe and plays the tab entrance');
-  assert.ok(/pvResize/.test(m) && /um-pv-old/.test(m) && /D_FLIP/.test(m), 'the preview cross-fades and eases its height as 2D does');
+  assert.ok(/pvResize/.test(m) && /um-pv-old/.test(m) && /D_FLIP/.test(m), 'the preview cross-fades and eases its height as expected');
   const menu = src('src/ui/surface/Menu.tsx');
-  assert.ok(/pushPage\(/.test(menu) && /placePopover\(/.test(menu) && /leaveMs\('menu', mode\)/.test(menu), 'pages swipe back; the popover is placed by 2D\'s rule; the leave takes the menus\' one time');
+  assert.ok(/pushPage\(/.test(menu) && /placePopover\(/.test(menu) && /leaveMs\('menu', mode\)/.test(menu), 'pages swipe back; the popover is placed by the rule; the leave takes the menus\' time');
 });
 
-test('every phone sheet has ONE motion: fade and a short rise in --d-small on --ease-arrive, both ways (owner, 23 Nov: unify menus)', () => {
+test('every phone sheet has ONE motion: fade and a short rise, in over --sheet-in on --ease-arrive, out over --sheet-out on --ease-in (owner, 23 Nov: unify menus; 19 Dec motion mock)', () => {
   const css = src('src/ui/shell/menu-motion.css');
-  assert.ok(/:root \{ --sheet-rise: 24px; --sheet-ease: var\(--ease-arrive\); \}/.test(css));
+  assert.ok(/:root \{ --sheet-rise: 24px; --sheet-ease: var\(--ease-arrive\); --sheet-in: var\(--d-surface\); --sheet-out: var\(--d-small\); --sheet-out-ease: var\(--ease-in\); \}/.test(css));
   assert.ok(/@keyframes mn-sheet-in \{ from \{ opacity: 0; translate: 0 var\(--sheet-rise\); \} to \{ opacity: 1; translate: 0 0; \} \}/.test(css));
   assert.ok(/@keyframes mn-sheet-out \{ from \{ opacity: 1; translate: 0 0; \} to \{ opacity: 0; translate: 0 var\(--sheet-rise\); \} \}/.test(css));
-  for (const sel of ['.menu.as-sheet', '.umenu.sheet']) assert.ok(css.includes(`.sh-clip-in > ${sel} { animation: mn-sheet-in var(--d-small) var(--sheet-ease) both; }`), sel);
-  assert.ok(css.includes('.menu.as-sheet.leaving { animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }') && css.includes('.umenu.sheet.out { animation: mn-sheet-out var(--d-small) var(--sheet-ease) forwards; }'), 'out is the same move back, on the same curve');
-  assert.ok(!/translate: 0 calc\(100%/.test(css) && !/ease-in/.test(css.split('um-inline')[0]!), 'no full-height slide, no other curve');
+  for (const sel of ['.menu.as-sheet', '.umenu.sheet']) assert.ok(css.includes(`.sh-clip-in > ${sel} { animation: mn-sheet-in var(--sheet-in) var(--sheet-ease) both; }`), sel);
+  assert.ok(css.includes('.menu.as-sheet.leaving { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }') && css.includes('.umenu.sheet.out { animation: mn-sheet-out var(--sheet-out) var(--sheet-out-ease) forwards; }'), 'out is the same move back, on the leaving curve');
+  assert.ok(!/translate: 0 calc\(100%/.test(css) && css.split('um-inline')[0]!.split('ease-in').length === 2, 'no full-height slide, no curve but the pair\'s');
   // the Frame sheets (Layers, History, Why?) and the Treat card take the same rise
   assert.ok(/max-height: 78%; transform: translateY\(var\(--sheet-rise, 24px\)\)/.test(src('src/ui/shell/shell.css')));
   assert.ok(/transform: translateY\(var\(--sheet-rise, 24px\)\)/.test(src('src/ui/treat/treat.css')));
@@ -123,7 +121,7 @@ test('every phone sheet sits behind the dock and the timeline: one z-index, in m
   // (Search, the Guide and the page dialogs are the dialog shell's size-l layers in the sheets' clip, whose own z-index is --z-sheet-phone: they go under the dock with it; tests/dialog-shell.test.ts)
   assert.ok(css.includes('html.thumb-ui .sh-clip[data-clip="sheets"] { z-index: var(--z-sheet-phone); }'));
   assert.ok(/\{ z-index: var\(--z-sheet-phone\); \}/.test(css) && /\.um-scrim \{ z-index: calc\(var\(--z-sheet-phone\) - 1\); \}/.test(css));
-  // the dock is --z-panel + 20 (2D app-10-thumb-dock.css), so 10 + 10 stays under it; the Frame sheets and the cards are lower still
+  // the dock is --z-panel + 20 (app-10-thumb-dock.css), so 10 + 10 stays under it; the Frame sheets and the cards are lower still
   assert.ok(/\.app\.thumb \.vdock:not\(\.mini\) \{ z-index: calc\(var\(--z-panel\) \+ 20\)/.test(src('src/ui/styles/app-10-thumb-dock.css')));
   for (const f of ['src/ui/shell/shell.css', 'src/ui/tests/tests.css', 'src/ui/action/action.css']) assert.ok(!/z-index: (?:[3-9]\d|\d{3,})\b[^;]*\}?/.test(src(f).split('\n').filter((l) => /\.sh-sheet \{|\.t-pos \{|\.ac-card \{/.test(l)).join('')), f);
 });
@@ -163,7 +161,7 @@ test('glide runs its frames to 1 and then says it is done; follow writes the num
   assert.deepEqual(wrote, [7]);
 });
 
-test('the Patients list is headed by 2D\'s From readings door (menu.js onFromReadings), which opens the readings sheet', async () => {
+test('the Patients list is headed by the From readings door, which opens the readings sheet', async () => {
   const { readFileSync } = await import('node:fs');
   const src = readFileSync(new URL('../src/ui/menu/UMenu.tsx', import.meta.url), 'utf8');
   assert.match(src, /className="um-row um-fromread"[^>]*onClick=\{\(\) => openFromReadings\(\)\}/);

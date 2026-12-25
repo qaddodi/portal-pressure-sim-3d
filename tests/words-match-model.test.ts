@@ -12,13 +12,15 @@ import { deckOrder, loadBuiltin } from '../src/decks/registry.ts';
 import { copiedOf } from '../src/decks/hp/deck.ts';
 import { spansFor, spansOf, catheterBlocked, HEPATIC_VEIN_SPANS, planProfile, goalOf, profileOf, profileWords, SPANS, type Fp } from '../src/ui/charts/profile/model.ts';
 import { profileFrameAtRest } from '../src/ui/charts/profile/frame.ts';
+import { LEARNER } from '../src/decks/say/learner.ts';
+import { SAY_MORE } from '../src/decks/say/more.ts';
 import { hvpgNotMeasurable } from '../src/ui/cuts.ts';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 import { ctxOf } from './charts-helpers.ts';
 import { toolPlane, shownReading, zoneOf } from '../src/ui/charts/plane/model.ts';
 import { titleUnits } from '../src/ui/talk/tool-title.ts';
 import { tieAbbreviations } from '../src/ui/cards/title-breaks.ts';
-import { shearSpeed, elastogramPixels } from '../src/ui/tests/fibro/copied/fibro-model.copied.js';
+import { shearSpeed, elastogramPixels } from '../src/ui/tests/fibro/kit/fibro-model.js';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
@@ -46,12 +48,11 @@ test('a blocked catheter draws no HVPG or EUS-PPG bracket, on every slide that h
   assert.deepEqual(spansFor(undefined, null, true).map((s) => s[0]), ['ppg'], 'a slide that names none gets the default pair, less the HVPG');
   assert.deepEqual(spansFor(['hvpg'], null, true), spansOf([]), 'a slide asking only for the HVPG has nothing left to draw');
   assert.ok(catheterBlocked({ cath: 'blocked' }) && !catheterBlocked({ cath: 'free' }) && !catheterBlocked(null));
-  let seen = 0;
+  // (no talk has such a slide since 23 Dec: Measuring HVPG's Budd–Chiari slide is taught in Sites and causes; the rule stands for the next one)
   for (const d of await decks()) {
     for (const s of d.slides as CopiedSlide[]) {
       const tool = (s.tool ?? {}) as { kind?: string; spans?: string[] };
       if (catheterBlocked(s) && tool.kind === 'profile') {
-        seen++;
         const got = spansFor(tool.spans, null, catheterBlocked(s)).map((x) => x[0]);
         assert.ok(!got.some((k) => HEPATIC_VEIN_SPANS.includes(k)), `${d.id}/${s.id}: a blocked catheter draws ${got.join(', ')}`);
       }
@@ -66,7 +67,6 @@ test('a blocked catheter draws no HVPG or EUS-PPG bracket, on every slide that h
       }
     }
   }
-  assert.ok(seen >= 1, 'at least the Gradients Budd-Chiari slide is a blocked profile');
 });
 
 test('the Budd-Chiari profile on a blocked slide prints no HVPG or EUS-PPG number, in words or in the picture', async () => {
@@ -90,9 +90,7 @@ test('words that say the plane\'s trail stays in a zone hold for every point of 
     const slides = d.slides as CopiedSlide[], claims = slides.map((s, i) => ({ s, i, m: STAYS.exec(words(s)) })).filter((x) => x.m && (x.s.tool as { kind?: string } | undefined)?.kind === 'plane');
     if (!claims.length) continue;
     const reads = claims.flatMap(({ s, i }) => [i, ...(((s.tool as { trail?: { slide: string }[] }).trail ?? []).map((t) => slides.findIndex((x) => x.id === t.slide)))]);
-    // (a slide a later test reads in this deck is in the same chain, so the deck's states are worked out once)
-    const later = d.id === 'cause-treated' ? slides.findIndex((x) => x.id === 'high2-plane') : 0;
-    const fps = await statesOf(d, Math.max(...reads, later));
+    const fps = await statesOf(d, Math.max(...reads));
     for (const { s, i, m } of claims) {
       const tool = s.tool as { plane?: never; trail?: { slide: string }[] }, pl = toolPlane(tool as never)!;
       const want = zoneName((m![1] ?? m![2])!);
@@ -106,20 +104,6 @@ test('words that say the plane\'s trail stays in a zone hold for every point of 
   }
   // (no slide may make the claim falsely, and today none makes it at all: the rule stays for the next one)
   assert.ok(checked >= 0);
-});
-
-test('Cause treated 10 names the zone the trail ends in, and the HVPG that stays', async () => {
-  const d = (await decks()).find((x) => x.id === 'cause-treated')!, slides = d.slides as CopiedSlide[];
-  const s = slides.find((x) => x.id === 'high2-plane')!, fps = await statesOf(d, slides.findIndex((x) => x.id === 'high2-plane'));
-  const pl = toolPlane(s.tool as never)!, zone = (id: string) => zoneOf(pl, shownReading(pl, fps[slides.findIndex((x) => x.id === id)] as never) as never)?.t;
-  assert.equal(zone('high'), 'CSPH', 'the trail starts in the CSPH zone');
-  assert.equal(zone('high2-plane'), 'Indeterminate', 'and ends outside it');
-  // (the title was shortened to two lines, docs/approved/slide-titles.md: "ends indeterminate too, but her HVPG stays ≥10 mmHg"; the line keeps the zone's full name)
-  // (11 Dec: the title asks, "Where does her trail end, and what is her HVPG?"; the answer is the line's)
-  assert.match((s.title ?? ''), /where does her trail end/i);
-  assert.match((s.line ?? ''), /ends in the indeterminate zone/);
-  assert.match((s.line ?? ''), /\{hvpg\}/, 'the HVPG that stays is the slide\'s own reading');
-  assert.ok((fps[slides.findIndex((x) => x.id === 'high2-plane')]!.hvpg as number) >= 10, 'and it is 10 mmHg or more, as the words say');
 });
 
 test('a title never breaks inside a two-word abbreviation, and a mixed-case acronym keeps its case', async () => {
@@ -140,4 +124,29 @@ test('the shear-wave picture follows the liver stiffness: the speed is the squar
   const apart = (x: Uint8ClampedArray, y: Uint8ClampedArray) => { let n = 0; for (let i = 0; i < x.length; i++) if (Math.abs(x[i]! - y[i]!) > 24) n++; return n / x.length; };
   assert.ok(apart(a, b) > 0.15, `5 and 25 kPa differ in ${(apart(a, b) * 100).toFixed(0)} % of the picture`);
   assert.ok(apart(a, c) < apart(a, b), '5.0 and 5.8 kPa (3.10 and 4.7 of the review) are nearer one another than 5 and 25');
+});
+
+test('words that say every treatment lowered the pressure, or that portal flow stopped, hold for the states they describe', async () => {
+  const all = await decks();
+  const ten = all.find((d) => d.id === 'ten-years')!;
+  const at = await statesOf(ten);
+  const hvpg = (id: string): number => at[ten.slides.findIndex((s) => s.id === id)]!.hvpg!;
+  assert.ok(hvpg('carv') < hvpg('y2-hvpg') && hvpg('tips') < hvpg('rebleed'), 'carvedilol and the TIPS lower his HVPG');
+  assert.ok(hvpg('bands') >= hvpg('bleed'), 'banding does not');
+  const spoken = Object.values(SAY_MORE['ten-years'] ?? {});
+  const printed = Object.entries(LEARNER).filter(([k]) => k.startsWith('ten-years/')).map(([, f]) => JSON.stringify(f));
+  for (const w of [...ten.slides.map((s) => `${words(s as CopiedSlide)} ${(s as CopiedSlide).notes ?? ''}`), ...spoken, ...printed])
+    assert.doesNotMatch(w, /(each|every) treatment[^.;]*lowered|fell with (each|every) treatment/i);
+  let read = 0;
+  for (const d of all) for (const [i, s] of (d.slides as CopiedSlide[]).entries()) {
+    const lines = [s.line ?? '', String(LEARNER[`${d.id}/${s.id}`]?.line ?? '')].filter((l) => /portal (venous )?flow[^.;]*\{pvVel\}/.test(l));
+    if (!lines.length) continue;
+    const v = (await statesOf(d, i))[i]!.pvVel!;
+    read++;
+    for (const l of lines) {
+      if (v <= -1) assert.match(l, /revers|hepatofugal[^.;]*\{pvVel\}/, `${d.id}/${s.id}: ${v} cm/s is reversed flow`);
+      if (Math.abs(v) >= 1) assert.doesNotMatch(l, /standstill|no portal flow|stops/, `${d.id}/${s.id}: ${v} cm/s is not stopped`);
+    }
+  }
+  assert.ok(read > 0, 'a slide says its portal velocity in words');
 });

@@ -8,10 +8,21 @@ import { reduceMirror } from './scripts/reduce-mirror.mjs';
 import { viewportUnits } from './scripts/viewport-units.mjs';
 import { appCssTags, appCssOrder } from './scripts/app-css.mjs';
 import { withCredit } from './scripts/credit.mjs';
+import { channelHead } from './scripts/channel.mjs';
+import { chartCodeSig } from './scripts/chart-code-sig.mjs';
+import { glslComments } from './scripts/glsl-comments.mjs';
+import { factFields } from './scripts/fact-fields.mjs';
+import { searchIndex } from './scripts/search-index.mjs';
+import { libraryAddresses } from './scripts/library-addresses.mjs';
 
 /** The built page's Content-Security-Policy (scripts/csp.mjs). Build only: the dev server's own inline scripts would be refused. */
 function csp(): Plugin {
   return { name: 'csp', apply: 'build', transformIndexHtml: { order: 'post', handler: (html) => withCsp(html) } };
+}
+
+/** The preview copy says it is not to be indexed; the release names its own address (scripts/channel.mjs). Build only. */
+function channel(): Plugin {
+  return { name: 'channel', apply: 'build', transformIndexHtml: { order: 'pre', handler: (html) => channelHead(html, process.env.VITE_CHANNEL) } };
 }
 
 /** The page's copyright line from its one source (scripts/credit.mjs): in the dev server and the build alike. */
@@ -52,11 +63,23 @@ function glModules(): Plugin {
   };
 }
 
+/** `virtual:search-index`: the words Search ranks every slide by, read from the decks as the build stands (scripts/search-index.mjs). */
+function searchWords(): Plugin {
+  const id = 'virtual:search-index';
+  return {
+    name: 'search-index',
+    resolveId: (s) => (s === id ? '\0' + id : undefined),
+    load: async (i) => (i === '\0' + id ? `export default ${JSON.stringify(await searchIndex())};` : undefined),
+  };
+}
+
 /** Which library chunk a module goes in (undefined: the bundler decides, as for all of the app's own code). */
 export function vendorChunk(id: string): string | undefined {
   const m = /node_modules\/((?:@[^/]+\/)?[^/]+)\//.exec(id.split('\\').join('/'));
   if (!m) return undefined;
   if (m[1] === 'three') return 'three';
+  // react-dom/server draws only the printed notes' charts: it goes with that lazy chunk, not the first load
+  if (m[1] === 'react-dom' && /\/react-dom\/(?:server[.?]|cjs\/react-dom-server)/.test(id.split('\\').join('/'))) return undefined;
   if (m[1] === 'react' || m[1] === 'react-dom' || m[1] === 'scheduler') return 'react';
   return undefined;
 }
@@ -64,13 +87,15 @@ export function vendorChunk(id: string): string | undefined {
 // `base: './'` so the built site works at any address: the repo's Pages URL, a preview folder, or a local server.
 export default defineConfig({
   base: './',
-  plugins: [react(), credit(), glModules(), appPreload(), csp()],
+  // (the signature of the code the baked chart numbers are made by: ui/charts/baked/key.ts, scripts/chart-code-sig.mjs)
+  define: { __CHART_CODE_SIG__: JSON.stringify(chartCodeSig()) },
+  plugins: [libraryAddresses(), glslComments(), factFields(), react(), credit(), channel(), glModules(), searchWords(), appPreload(), csp()],
   // the 2D stylesheets' `:not([hidden])` also means "not faded off" here (scripts/fade-hidden.mjs; Plan 42)
   // (dkInTwins: the .dk-in twin of every 2D rule that names the card's direct child; on since Mohammad's review of the captures, 27 Nov: scripts/dk-in-twins.mjs)
   // (viewportUnits: every vh, vw and vmin is built as the registered px length --u-*, so a card laid out under CSS zoom is the resting card, scripts/viewport-units.mjs)
   // (reduceMirror, last so the twins are mirrored too: under Reduce Motion each rule's transition keeps its own fades and drops its motion, scripts/reduce-mirror.mjs)
   css: { postcss: { plugins: [viewportUnits(), fadeHidden(), dkInTwins(), reduceMirror()] } },
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [factFields()] },
   build: {
     // (hidden source maps, 13 Dec 2026: a map is written beside each chunk and the chunk does not name it, so no browser fetches it; a tester's stack trace is read against it. The offline worker does not hold it: scripts/pwa.mjs listFiles. hash-data.mjs moves its columns when it rewrites a data file's name)
     target: 'es2022', sourcemap: 'hidden', chunkSizeWarningLimit: 700,

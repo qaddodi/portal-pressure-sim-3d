@@ -13,8 +13,12 @@ import { interactProblems, wasRight, type Interact } from '../src/decks/interact
 import { authorDeck } from '../src/decks/author.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { CHART_TOOLS, hasToolChart } from '../src/decks/charts.ts';
+import { splitAnswer, wires, lettered } from '../src/ui/cards/study-scale.ts';
 import { studyLayout } from '../src/ui/charts/study/model.ts';
 import { studyFrame } from '../src/ui/charts/study/frame.ts';
+import { frameSvg } from '../src/ui/charts/svg.ts';
+import { loadBuiltin } from '../src/decks/registry.ts';
+import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { measure } from '../src/ui/charts/measure.ts';
 import { toolTitle, cardTitle } from '../src/ui/talk/tool-title.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
@@ -249,6 +253,18 @@ test('the question card carries the paper over the question and the reveal says 
 });
 
 // ---- the picture on the question card (his pick B, 17 Dec 2026, /mnt/project-files/question-card-mocks/) ----
+test('answers that are numbers on the scale split for their tiles and wire to their places without two wires sharing a run', () => {
+  assert.deepEqual(splitAnswer('12 mmHg'), { num: '12', unit: 'mmHg' });
+  assert.deepEqual(splitAnswer('About 12 mmHg'), { num: 'About 12', unit: 'mmHg' });
+  assert.deepEqual(splitAnswer('A 20% fall'), { num: 'A 20% fall', unit: '' });
+  const sc = DRAWS.hvpg.scale, w = wires([8, 10, 12, 16], sc.min, sc.max);
+  assert.deepEqual(w.map((x) => x.dir), ['r', 'l', 'l', 'l'], 'A runs right, B C D run left');
+  const left = w.filter((x) => x.dir === 'l').map((x) => x.m);
+  assert.ok(left.every((m, i) => i === 0 || m > left[i - 1]!), 'the further right a left-running wire starts, the lower it turns');
+  assert.equal(lettered(DRAWS.hvpg, ['8 mmHg', '10 mmHg', '12 mmHg', '16 mmHg'])?.length, 4);
+  assert.equal(lettered(DRAWS.feu, ['A 10% fall', 'A 20% fall']), null, 'a share scale or words are no tiles');
+});
+
 test('a picture is the paper\'s own two groups and two numbers, and the rule says in plain words what is wrong', () => {
   assert.deepEqual(drawProblems(DRAWS.hvpg), []);
   const has = (x: unknown, re: RegExp) => assert.ok(drawProblems(x).some((p) => re.test(p)), `${JSON.stringify(x).slice(0, 70)} → ${re}`);
@@ -270,8 +286,8 @@ test('a picture is the paper\'s own two groups and two numbers, and the rule say
 /** Every slide of the decks that stand on a paper, by the paper's PMID, with its picture. */
 async function pictured(): Promise<{ deck: string; id: string; tool: Study & { draw: NonNullable<Study['draw']> }; said: string }[]> {
   const mods = await Promise.all([
-    import('../src/decks/hp/data/hvpg.copied.ts'), import('../src/decks/hp/data/next-bleed.copied.ts'), import('../src/decks/ag/albumin.copied.ts'),
-    import('../src/decks/rw/copied/variceal-bleed.ts'), import('../src/decks/rw/copied/tips-complete.ts'), import('../src/decks/nw/history.ts'),
+    import('../src/decks/hp/data/hvpg.ts'), import('../src/decks/hp/data/next-bleed.ts'), import('../src/decks/ag/albumin.ts'),
+    import('../src/decks/rw/kit/variceal-bleed.ts'), import('../src/decks/rw/kit/tips-complete.ts'), import('../src/decks/nw/history.ts'),
   ]);
   const out: { deck: string; id: string; tool: Study & { draw: NonNullable<Study['draw']> }; said: string }[] = [];
   for (const m of mods) for (const v of Object.values(m) as { id?: string; slides?: { id: string; tool?: Study & { kind?: string }; interact?: { commit?: { options?: { why?: string }[] } } }[] }[]) {
@@ -301,6 +317,32 @@ test('every picture is the record\'s own numbers: groups add to the people, rows
   assert.ok(all.length >= 6, 'the six papers are pictured');
 });
 
+// (his 23 Dec words "the question doesn't make any sense": History asked which fall mattered under a bar captioned "fell 20% or more", and HVPG asked for a cut-off over tiles named "Mean HVPG")
+test('a pictured question is not answered by its own card, and the picture shows the answer it asks for', async () => {
+  const mods = await Promise.all([import('../src/decks/source.ts'), import('../src/ui/cards/study-scale.ts')]);
+  const { loadSource, SOURCE_IDS } = mods[0], { lettered, optionNumber } = mods[1];
+  let seen = 0;
+  for (const id of SOURCE_IDS) for (const sl of (await loadSource(id)).slides) {
+    const st = studyOf(sl.tool), c = sl.interact?.commit;
+    if (!st?.draw || !sl.interact || c?.kind !== 'choose') continue;
+    seen++;
+    const at = `${id}/${sl.id}`, right = c.options.find((o) => o.right)!, d = st.draw;
+    const shown = [d.of, d.groups[0].label, d.groups[1].label].join(' ');
+    for (const n of right.text.match(/\d+(?:\.\d+)?\s?(?:%|mmHg)/g) ?? []) {
+      assert.ok(!shown.includes(n) || sl.interact.prompt.includes(n), `${at}: the people's line says "${n}", which is the answer the room is asked for`);
+    }
+    if (!lettered(d, c.options.map((o) => o.text))) continue;
+    const v = optionNumber(right.text)!, drawn = [d.scale.mark?.at, ...d.scale.rows.map((r) => r.value)];
+    assert.ok(drawn.includes(v), `${at}: the right answer (${v}) is the cut-off or a mean the picture draws`);
+    if (d.scale.mark?.at === v) {
+      assert.doesNotMatch(d.scale.title, /^mean\b/i, `${at}: the answers are cut-offs, so the scale over the tiles is not named a mean`);
+      assert.match(d.scale.mark.label, new RegExp(`\\b${v}\\b`), `${at}: the line that is the answer says its number`);
+      for (const r of d.scale.rows) assert.match(r.label, /\bmean\b/, `${at}: a row that draws a mean says so`);
+    }
+  }
+  assert.ok(seen >= 9, 'every pictured question is read');
+});
+
 test('the question card draws the picture asked and answered in one place, the axis empty before and filled after', { timeout: 120_000 }, async () => {
   const live = React.useSyncExternalStore;
   (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
@@ -312,7 +354,7 @@ test('the question card draws the picture asked and answered in one place, the a
     const { useInteract } = await server.ssrLoadModule('/src/ui/deck/interact-state.ts');
     const { CardLayer } = await server.ssrLoadModule('/src/ui/cards/CardLayer.tsx');
     const { useUi } = await server.ssrLoadModule('/src/ui/ui-store.ts');
-    const ASK_D: Interact = { prompt: 'Which HVPG did the paper report that none of the 49 who bled fell below?', commit: { kind: 'choose', options: [
+    const ASK_D: Interact = { prompt: 'No patient who had bled had an HVPG below which value?', commit: { kind: 'choose', options: [
       { text: '8 mmHg', why: 'Higher than that.' }, { text: '10 mmHg', why: 'Higher than that.' }, { text: '12 mmHg', right: true, why: 'None of the 49 who bled had an HVPG less than 12 mmHg.' }, { text: '16 mmHg', why: 'Lower than that.' }] } };
     const tool = { kind: 'study', ...PAPER, draw: DRAWS.hvpg, result: { what: 'Mean HVPG, mmHg', numbers: [{ value: '20.4', label: 'in the 49 who bled' }, { value: '16.0', label: 'in the 44 who had not' }] } };
     const d = play(author('my-paper-d', 'Mine', { slides: [{ id: 'a', title: 'A', line: 'a' }, { id: 'b', title: 'The twelve line', line: 'The line.', tool, interact: ASK_D }] }).deck);
@@ -332,12 +374,19 @@ test('the question card draws the picture asked and answered in one place, the a
         assert.ok(html.includes('<b>93</b> patients with alcohol-associated cirrhosis'), `${at}: the total and who they were`);
         assert.ok(html.includes('<b>49</b> had bled from varices') && html.includes('<b>44</b> had not'), `${at}: the two groups under the bar`);
         assert.match(html, /pz-study-split/); assert.match(html, /pz-study-scale/);
-        assert.ok(html.includes('<b>20.4</b> in the 49 who bled') && html.includes('<b>16.0</b> in the 44 who had not'), `${at}: the numbers are in their place before and after, so the card keeps its size`);
+        assert.ok(html.includes('<b>20.4</b> mean, 49 who had bled') && html.includes('<b>16.0</b> mean, 44 who had not'), `${at}: the numbers are in their place before and after, so the card keeps its size`);
         assert.ok(html.includes(ASK_D.prompt), `${at}: the question's words are kept as they were`);
       }
       assert.doesNotMatch(asked, /pz-study-scale"[^>]*data-done/, `${at}: the axis is empty while asked`);
       assert.match(done, /pz-study-scale"[^>]*data-done/, `${at}: and filled once answered`);
       assert.ok(asked.includes('class="pz-study-let"') && asked.includes('>A</span>'), `${at}: the answers are lettered on the axis while asked`);
+      // (answers that are numbers on the scale stand as tiles in one row, each tied to its place: same boxes asked and answered, the button's text still the option's whole text)
+      for (const html of [asked, done]) {
+        assert.match(html, /pz-study-card" data-draw="" data-tiles=""/, `${at}: the card knows its answers are tiles`);
+        assert.equal((html.match(/class="pz-study-wire"/g) ?? []).length, 4, `${at}: one wire to each answer's place`);
+        assert.ok(html.includes('<b class="pz-int-n">12</b> <span class="pz-int-u">mmHg</span>'), `${at}: the number large, its unit small, a space between so the text stays "12 mmHg"`);
+        assert.ok(html.includes('class="pz-study-over"'), `${at}: the scale's name stands over the tiles for a narrow card`);
+      }
       assert.ok(asked.includes('<span class="pz-study-cap">Counted</span>The hepatic venous pressure gradient'), `${at}: what was counted stands in the verdict's place while asked`);
     }
   } finally {
@@ -345,3 +394,46 @@ test('the question card draws the picture asked and answered in one place, the a
     await server.close();
   }
 });
+
+test('a trial question card whose words are said on the part before it says the trial\'s lesson, and on a wide tall screen holds its trial itself (mock 45, 65)', { timeout: 120_000 }, async () => {
+  const live = React.useSyncExternalStore;
+  (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = (sub, get) => live(sub, get, get);
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', plugins: [stackNow], server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { authorDeck: author } = await server.ssrLoadModule('/src/decks/author.ts');
+    const { toDeck: play } = await server.ssrLoadModule('/src/decks/hp/deck.ts');
+    const { stopsOf: stopsIn } = await server.ssrLoadModule('/src/ui/deck/presenter-machine.ts');
+    const { CardLayer } = await server.ssrLoadModule('/src/ui/cards/CardLayer.tsx');
+    const { useUi } = await server.ssrLoadModule('/src/ui/ui-store.ts');
+    const d = play(author('my-trial-q', 'Mine', { slides: [{ id: 'a', title: 'A', line: 'a' }, { id: 'b', title: 'In CSPH, did a beta-blocker prevent decompensation?', line: '', tool: { kind: 'trial', id: 'predesci' } }] }).deck);
+    useUi.getState().setStops(stopsIn(d));
+    const clean = (h: string) => h.replace(/<!-- -->/g, '');
+    const lesson = 'In compensated cirrhosis with CSPH, a beta-blocker lowered decompensation or death, mostly by preventing ascites.';
+    for (const [size, merged] of [[{ w: 1440, h: 900 }, true], [{ w: 1366, h: 768 }, false], [{ w: 402, h: 874 }, false]] as const) {
+      useUi.getState().setViewport({ ...size, safe: { top: 0, right: 0, bottom: 0, left: 0 } });
+      useUi.setState({ pos: { stop: 2, beat: 0 } });
+      const html = clean(renderToString(createElement(CardLayer, { deck: d })));
+      const at = `${size.w}x${size.h}`;
+      assert.ok(html.replace(/<[^>]+>/g, '').includes(lesson), `${at}: the lesson fills the card's empty middle`);
+      assert.equal(html.includes('pz-tm-arms'), merged, `${at}: the trial stands inside the words card only on a wide tall screen`);
+      assert.equal(html.includes('data-card="ladder"'), !merged, `${at}: the data card is folded in exactly when the trial is inside the words card`);
+      if (merged) for (const w of ['16 of 100', '27 of 101', 'Lancet 2019 · 201 patients', 'Fewer decompensated, mostly less ascites (hazard ratio 0.51)']) assert.ok(html.includes(w), `${at}: ${w}`);
+    }
+  } finally {
+    (React as { useSyncExternalStore: typeof live }).useSyncExternalStore = live;
+    await server.close();
+  }
+});
+
+// The notes tell a study's card from any other chart by the sentence it speaks (handout.ts isStudyCard): a reworded sentence would quietly print the table as a figure.
+test('the lecture notes number a study\'s card as a table, known by the sentence the card itself speaks', async () => {
+  const deck = (await loadBuiltin('hvpg'))!;
+  eachLook((c) => {
+    for (const paper of [PAPER, PAPER_R]) {
+      const picture = frameSvg(studyFrame(paper, { ...ctxOf(c, 360), paper: true }));
+      const html = handoutHTML(deck, [], '', new Map([['presin', [picture]]]), undefined, new Map());
+      assert.match(html, /class="tk-no">Table /, `${paper.authors} prints as a numbered table`);
+    }
+  });
+});
+

@@ -1,8 +1,8 @@
-// The 2D app's card rules name a card's contents as its direct children (`.pz-data > .pz-dh`, `.pz-data.has-tool > .pz-tool`). Here the contents sit one box deeper: the card is
+// The card rules name a card's contents as its direct children (`.pz-data > .pz-dh`, `.pz-data.has-tool > .pz-tool`). Here the contents sit one box deeper: the card is
 // `.pz-data > .dk-in > (.pz-dh, .pz-tool, ...)` (src/ui/cards/CardFrame.tsx), so none of those rules matched and the card went without them: 296 slides hid their header readings (d1a30038, found by hand), and
-// 31 more rules (tool boxes' width, zoom and container, the header's size and zoom, the criteria card's header) never applied either (27 Nov, the 2D-plate audit). Like scripts/fade-hidden.mjs, the meaning of the 2D
-// sheets is restored where the CSS is built: every rule that names the card's direct child gets its twin, right after it, through the `.dk-in` box. `:where()` keeps the twin at the 2D rule's own specificity,
-// so ties against other rules fall out as they did in 2D. A rule written for 3D that already goes through `.dk-in` has no twin made.
+// 31 more rules (tool boxes, headers, the criteria card's header) never applied either (27 Nov, the plate audit). Like scripts/fade-hidden.mjs, the meaning of the
+// sheets is restored where the CSS is built: every rule that names the card's direct child gets its twin, through the `.dk-in` box. `:where()` keeps the twin at the rule's own specificity,
+// so ties against other rules fall out as they did. A rule written for 3D that already goes through `.dk-in` has no twin made.
 const ROOTS = ['pz-data', 'pz-panel', 'pz-case'];
 /** Children a card keeps as its own direct children (CardFrame.tsx): the twin would match nothing. */
 const STAYS = ['dk-in', 'pz-grip', 'pz-cred'];
@@ -48,8 +48,8 @@ export function dkInTwins() {
     postcssPlugin: 'dk-in-twins',
     Rule(rule) {
       if (rule.parent?.type === 'atrule' && /keyframes$/i.test(rule.parent.name)) return;
-      // (a `zoom` rule is not carried over: in 2D `zoom: 1` or `zoom: var(--pz-z)` on a card's child REPLACES the card's fit zoom, but here the fit zoom sits on `.dk-in` and nests with the child's, so the same
-      //  rule would multiply: the card's zoom is its own work, css3d-over-2d.css `.pz-data > .dk-in { zoom: var(--pz-fit) }`)
+      // (a `zoom` rule is not carried over: `zoom: 1` or `zoom: var(--pz-z)` on a card's child REPLACES the fit zoom, but here the fit zoom sits on `.dk-in` and nests with the child's, so the same
+      //  rule would multiply: the card's zoom is its own work, base-overrides.css `.pz-data > .dk-in { zoom: var(--pz-fit) }`)
       if (rule.some((d) => d.type === 'decl' && d.prop === 'zoom')) return;
       const twins = rule.selectors.map(dkInTwin).filter((s) => !!s);
       if (!twins.length) return;

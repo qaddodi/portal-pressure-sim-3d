@@ -1,5 +1,5 @@
-// The tap-anything cards: for a vessel, an organ or a part of the lobule, what it reads and what can be done to it. A port of the 2D app's actions.js (the card catalogue):
-// the same words, verbs, ranges and readings, held to the 2D app's own answers by tests/action-cards.test.ts (tests/fixtures/actions-2d.json, scripts/gen-actions.mjs).
+// The tap-anything cards: for a vessel, an organ or a part of the lobule, what it reads and what can be done to it. A port of actions.js (the card catalogue):
+// the same words, verbs, ranges and readings, held to the recorded answers by tests/action-cards.test.ts (tests/fixtures/actions-baseline.json, scripts/gen-actions.mjs).
 // A card is a fixed description: its readings are functions of an Env (a frame, the patient's parameters, the healthy reference) and its verbs are carried out through an Act
 // (the changes go through updateParams, so each lands in History as one entry). Nothing here draws; ActionCard.tsx does.
 import { EDGES, JUNCTION_HOST_ENDS, partOf, SHUNT_PORTAL, SHUNT_SYSTEMIC, dMinOf, edgePresent } from '../../engine/hales/portal/topology.js';
@@ -7,7 +7,8 @@ import { EDGES, JUNCTION_HOST_ENDS, partOf, SHUNT_PORTAL, SHUNT_SYSTEMIC, dMinOf
 import { edgeWhy } from '../../engine/hales/portal/explain-ids.js';
 import { PREGNANCY_INFO } from '../../engine/hales/portal/scenario.js';
 import { stentStill } from '../../engine/hales/portal/flow-cuts.js';
-import { flowReversed } from '../../scene/lenses/vel-normal.copied.js';
+import { asName } from '../../shared/vessel-name.ts';
+import { flowReversed } from '../../scene/lenses/vel-normal.js';
 import { fmt, plateletReading, withUnit } from '../charts/fmt.ts';
 import { TREAT_WORDS } from '../treat/treat.generated.ts';
 import * as W from './actions.generated.ts';
@@ -16,12 +17,12 @@ import type { ViewId } from '../shell/views.ts';
 import type { Sel } from './selection.ts';
 
 import type { Params } from './params.ts';
-import { EI, NI, piecesOf, STATION_OF, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinusoidStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
+import { EI, NI, piecesOf, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinusoidStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
-import { lymphDay, lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
+import { lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 import { sinusoidUnsettled } from '../../scene/lobule/model.ts';
 import { useScope } from '../tests/endo/scope-state.ts';
-import { treatedVarix } from '../../scene/procedures/copied/procedure-names.js';
+import { treatedVarix } from '../../scene/procedures/kit/procedure-names.js';
 // The nodes a vessel's card is about: the ends of its whole vein, not of the piece the engine happens to give its id
 // (the engine cuts a vein where a shunt or a collateral joins it, so the first piece of the splenic vein
 // ends at a junction node that is on no list of portal or systemic nodes).
@@ -96,7 +97,6 @@ export function normalizeSel(sel: Sel | null): Sel | null {
 // ── the verbs a card is made of ──
 const read = (unit: string, value: (env: Env) => string, label: string | null = null): Verb => ({ type: 'read', label, unit, value });
 const PRESS_NOTE = (n: number) => `${Math.round(n)} band${n >= 1.5 ? 's' : ''} placed`;
-const FMT1 = (x: number) => fmt(x, 1);
 const qOf = (env: Env, k: number) => (env.f.Qf || env.f.Q)[k]!;
 const pOf = (env: Env, i: number) => (env.f.Pf || env.f.P)[i]!;
 const PROC = TREAT_WORDS.procedures;
@@ -213,7 +213,7 @@ function edgeCard(e: Edge): Card {
     if (at >= 0) verbs.splice(at + 1, 0, ir); else verbs.push(ir);
   }
   return {
-    key: `e:${id}`, sel: NORM_EDGE.get(id) ?? { type: 'edge', id }, kicker, title: e.label, why: edgeWhy(id), edge: id, verbs, span, noValue: id === 'TIPS' || id === 'DIPS',
+    key: `e:${id}`, sel: NORM_EDGE.get(id) ?? { type: 'edge', id }, kicker, title: asName(e.label), why: edgeWhy(id), edge: id, verbs, span, noValue: id === 'TIPS' || id === 'DIPS',
     value: (env) => edgeValue(e, env, true),
     status: (env) => {
       if (isArt) return null;
@@ -262,7 +262,7 @@ function organCard(id: string): Card | null {
       value: (env) => pressureReading(cellOf('o:liver'), pOf(env, NI.SIN_R!), env.ref?.P[NI.SIN_R!], 'mmHg sinusoids') };
   }
   if (id === 'heart') {
-    const sl = (vid: string, key: string, label: string, short: string, min: number, max: number, def: number, info: string): Verb =>
+    const sl = (vid: string, key: 'contractility' | 'tr' | 'pericardial', label: string, short: string, min: number, max: number, def: number, info: string): Verb =>
       ({ type: 'slider', id: vid, key, label, short, icon: 'heart', min, max, step: 0.01, def, format: pct, get: (p) => p[key], set: (p, v) => { p[key] = v; }, hist: label, info });
     return { key: 'o:heart', sel, kicker: 'Organ', title: 'Right heart', why: 'ra', span: null,
       value: (env) => pressureReading(cellOf('o:heart'), pOf(env, NI.RA!), env.ref?.P[NI.RA!], 'mmHg RA'),
@@ -297,7 +297,8 @@ function organCard(id: string): Card | null {
       value: ({ f }) => { const s = (f.metrics as unknown as { spleen: { length: number; platelets: number } }).spleen; return s.length > 0 ? { v: fmt(s.length, 1), u: 'cm long' } : REMOVED; },
       verbs: [
         read('', ({ f }) => PLATELETS((f.metrics as unknown as { spleen: { platelets: number } }).spleen.platelets), 'Platelets'),
-        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0, set: (a, val) => a.update((p) => { p.splenicRx = val; return p; }, { label: SPLEEN_RX[val as number]! }) },
+        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0,
+          set: (a, val) => a.update((p) => { p.splenicRx = val as number; return p; }, { label: SPLEEN_RX[val as number]! }) },
         { type: 'slider', id: 'clot', key: 'thrombus', label: 'Splenic vein thrombosis', icon: 'clot', min: 0, max: 1, step: 0.01, def: 0, format: pct, get: (p) => p.thrombus.SV_CONF || 0,
           set: (p, v) => { if (v <= 0.004) delete p.thrombus.SV_CONF; else p.thrombus.SV_CONF = +v.toFixed(2); }, hist: 'Splenic vein thrombus', info: 'Sinistral (left-sided) portal hypertension: splenic outflow decompresses through the short gastric veins.' },
         { type: 'link', label: 'Splenic vein', icon: 'vessel', run: (a) => a.select({ type: 'edge', id: 'SV_CONF' }) },
@@ -370,7 +371,7 @@ for (const id of ['liver', 'heart', 'varices', 'gastric', 'spleen']) { const c =
 for (const e of edges) if (e.kind !== 'wedge') EDGE_CARD.set(e.id, edgeCard(e));
 const LOBULE_CARD = lobuleCards(), HEP_CARD = hepatocyteCards();
 
-/** The card for a selection, or null where it has none (a structure the 2D app has no card for either). */
+/** The card for a selection, or null where it has none (a structure with no card). */
 export function cardFor(selIn: Sel | null): Card | null {
   const sel = normalizeSel(selIn);
   if (!sel) return null;

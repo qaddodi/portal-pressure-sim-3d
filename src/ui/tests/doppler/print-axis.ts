@@ -5,9 +5,9 @@
 // axis that holds the fastest of them: the same cm/s at the top and the bottom and the same baseline. A paired trace (the portal vein under a hepatic vein, or the reverse) reads on its own
 // vessel's axis, the same one its vessel has in the talk's own strips. Like with like only: a stent jet at 190 cm/s would flatten a portal vein to a line.
 // A slide that sets its own scale (a Nyquist limit, `tool.scale`: the aliasing slides) keeps it; its scale is the teaching point.
-import { PROBES } from './copied/doppler-tables.copied.js';
-import { VEL_STEPS } from '../copied/dopplerWindow.copied.js';
-import { pairOf } from '../copied/doppler-marks.copied.js';
+import { PROBES } from './kit/doppler-tables.js';
+import { VEL_STEPS } from '../kit/dopplerWindow.js';
+import { pairOf } from '../kit/doppler-marks.js';
 import { tickStep } from './model.ts';
 
 export interface Axis { scale: number; base: number }
@@ -22,9 +22,9 @@ export const kindOf = (probe: string): string => String((PROBES as { id: string;
 /** The kind of vessel a strip's paired trace samples. */
 export const pairKindOf = (probe: string): string => kindOf(pairOf(kindOf(probe)) as string);
 
-/** How much of its side a trace fills at most (the scanner's 85%: dopplerWindow.copied.js scaleFor). */
+/** How much of its side a trace fills at most (the scanner's 85%: dopplerWindow.js scaleFor). */
 const FILL = 0.85;
-/** The baseline for extremes pos above and neg below it: the monitor's own rule (model.ts frameFor, doppler-marks.copied.js pairScale), to a tenth. */
+/** The baseline for extremes pos above and neg below it: the monitor's own rule (model.ts frameFor, doppler-marks.js pairScale), to a tenth. */
 export function baseFor(pos: number, neg: number): number {
   const b = pos + neg < 1 ? 0.5 : neg < pos * 0.08 ? 0.88 : pos < neg * 0.08 ? 0.12 : Math.min(0.88, Math.max(0.12, 0.1 + 0.8 * (pos / (pos + neg))));
   return Math.round(b * 10) / 10;

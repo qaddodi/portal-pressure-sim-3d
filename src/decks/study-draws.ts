@@ -10,8 +10,8 @@ export const DRAWS = {
   hvpg: {
     of: 'patients with alcohol-associated cirrhosis',
     groups: [{ label: 'had bled from varices', n: 49 }, { label: 'had not', n: 44 }],
-    scale: { kind: 'mean', title: 'Mean HVPG, mmHg', unit: 'mmHg', min: 0, max: 30, ticks: [0, 10, 20, 30], mark: { at: 12, label: '12' },
-      rows: [{ text: '20.4', label: 'in the 49 who bled', value: 20.4, spread: 5.1 }, { text: '16.0', label: 'in the 44 who had not', value: 16.0, spread: 5.2 }] },
+    scale: { kind: 'mean', title: 'HVPG, mmHg', unit: 'mmHg', min: 0, max: 30, ticks: [0, 10, 20, 30], mark: { at: 12, label: 'No bleed below 12' },
+      rows: [{ text: '20.4', label: 'mean, 49 who had bled', value: 20.4, spread: 5.1 }, { text: '16.0', label: 'mean, 44 who had not', value: 16.0, spread: 5.2 }] },
   },
   // Feu 1995, PMID 7564785: rebleeding in 2 of the 25 whose HVPG fell 20% or more, 23 of the 44 with lesser falls
   feu: {

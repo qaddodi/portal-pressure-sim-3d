@@ -23,7 +23,7 @@ const cell = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\s+/g, ' ').t
 
 export async function tables() {
   await import('../src/ui/debug/selfcheck/plugins.ts');
-  const { ruleList } = await import('../src/ui/debug/core/rules.copied.js');
+  const { ruleList } = await import('../src/ui/debug/core/rules.js');
   const { LIMITS } = await import('../src/ui/debug/limits.ts');
   const { knownFlags } = await import('../src/ui/debug/flag-meanings.ts');
   const rules = ruleList(), used = new Set();

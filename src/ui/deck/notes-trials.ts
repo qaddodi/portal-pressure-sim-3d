@@ -10,7 +10,7 @@ import type { Fp } from '../talk/slide-states.ts';
 import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { TRIALS, type Trial } from '../charts/trial/trials.generated.ts';
 import { sameTime } from '../charts/trial/model.ts';
-import { TILE } from './from2d/table-marks.js';
+import { TILE } from './kit/table-marks.js';
 import { reading } from './line-text.ts';
 import { hvpgBesideStent, PSG } from '../cuts.ts';
 

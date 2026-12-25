@@ -5,9 +5,10 @@ The guides' own text is plain Helvetica; what shows the app's display face is th
 The retired copy-guides.py laid them in; this replaces it for the pictures alone. A picture is found by its pixel size, which the capture cuts each shot to (the table below), and replaced with
 the new shot of that name, so a guide keeps its layout and its words.
 
-    VITE_CHANNEL=preview VITE_BUILD=<branch>@<commit> VITE_FEEDBACK_EMAIL=feedback@example.invalid npx vite --port 5173 --host 127.0.0.1
+    VITE_CHANNEL=preview VITE_BUILD=<branch>@<commit> npx vite --port 5173 --host 127.0.0.1
     node scripts/capture-guide-shots.mjs <outdir>
     python3 scripts/guides-pictures.py <outdir>          # needs: pip install pymupdf
+    python3 scripts/guides-pictures.py <outdir> --present   # only the shots the folder holds (GUIDE_SHOTS=5 takes just Settings); the display-face stamp is left alone
 
 It stamps both guides with the display face the pictures were taken under (scripts/display-built.json; tests/display-one-token.test.ts).
 """
@@ -24,7 +25,7 @@ SHOTS = {(796, 116): 'mac-1-top', (980, 1500): 'mac-2-menu', (1740, 1554): 'mac-
 GUIDES = ['public/guides/beta-start-guide.pdf', 'public/guides/beta-start-guide-iphone.pdf']
 
 
-def main(shots_dir):
+def main(shots_dir, present=False):
     for g in GUIDES:
         path = os.path.join(ROOT, g)
         doc = pymupdf.open(path)
@@ -37,6 +38,7 @@ def main(shots_dir):
                     continue
                 shot = os.path.join(shots_dir, name + '.png')
                 if not os.path.exists(shot):
+                    if present: continue
                     raise SystemExit(f'missing shot {shot}')
                 img = Image.open(shot).convert('RGB')
                 if img.size != (w, h):
@@ -52,13 +54,14 @@ def main(shots_dir):
                     doc.xref_set_key(xref, k, 'null')
                 done.add(xref)
                 print(g, 'xref', xref, '->', name)
-        if len(done) < 5:
+        if len(done) < (1 if present else 5):
             raise SystemExit(f'{g}: only {len(done)} pictures replaced')
         doc.save(path + '.tmp', garbage=4, deflate=True)
         doc.close()
         os.replace(path + '.tmp', path)
-    display_font.stamp(*GUIDES)
+    if not present: display_font.stamp(*GUIDES)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else 'guide-shots')
+    args = [a for a in sys.argv[1:] if a != '--present']
+    main(args[0] if args else 'guide-shots', present='--present' in sys.argv)

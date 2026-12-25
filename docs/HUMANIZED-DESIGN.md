@@ -18,9 +18,9 @@ change is added here in the same push.
 | AI words in copy: delve, crucial, seamless, leverage, robust, "Let's", "Key takeaways", emoji | Plain words a person would say (section 4) |
 | Decorative gradients, glow accents, neon on dark, drop shadows for show | Colour only where it means something; the one shadow is the card's soft lift |
 
-Glass is the one owner exception to the usual "no glassmorphism" advice: cards, the bar and sheets are frosted like 2D's (owner, 19 Nov).
+Glass is the one owner exception to the usual "no glassmorphism" advice: cards, the bar and sheets are frosted (owner, 19 Nov).
 Keep it, but never add new glass surfaces or glows beyond it.
-One corner (3 Dec): `--r-control` 6 (a button, a field), `--r-inner` 10 (a block inside a card), `--r-card` 16 (every slide card, sheet, panel, menu, Treat and Tests card, on every device; it was 2D's clamp 16 to 28 floating and 18 stacked, and `--r-sheet` was this 16). `tests/card-corner.test.ts` holds it.
+One corner (3 Dec): `--r-control` 6 (a button, a field), `--r-inner` 10 (a block inside a card), `--r-card` 16 (every slide card, sheet, panel, menu, Treat and Tests card, on every device; it was a clamp 16 to 28 floating and 18 stacked, and `--r-sheet` was this 16). `tests/card-corner.test.ts` holds it.
 Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (Panel, Menu, Dialog and CardFrame do it for their box; a bar, plate, card or note a component draws sets it itself), and `glass.css` has one rule per state (blur, reduced transparency, blur off, both) that reads it. A new surface is frosted in all four by wearing the attribute; tests/glass.test.ts lists every site.
 
 ## 1. Before you design anything
@@ -30,7 +30,7 @@ Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (P
 - Load the `human-designer` (and for words, `human-writer`) skill before any mock.
 - Check every mock against section 0 before sending. A mock with a dot-pill is a failed mock.
 - Mocks use the app's real tokens, fonts and colour functions, and are checked at 4x before they are sent.
-- An approved look is the spec: read its sheet in `docs/approved/` and build exactly it. The 2D app is no longer the reference (owner, 22 Nov).
+- An approved look is the spec: read its sheet in `docs/approved/` and build exactly it.
 - Every option in a mock passes section 0 and the self-check in section 7 before the owner sees it. An option that breaks a rule is dropped, never offered and never recommended (owner, 24 Nov, on an underlined-tab option: "basically AI design and NOT humanized design").
 
 ## 2. Motion: everything eases
@@ -38,7 +38,7 @@ Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (P
 | Do | Don't |
 |---|---|
 | Every change glides or fades, palette changes included | A value, label, card or colour that changes in one frame |
-| Card rail: old card out 340 ms, new card in 520 ms from the right after the old is gone; back reverses; one at a time | Two cards overlapping, a card fading in place, a card that resizes on arrival |
+| Card rail: old card out 220 ms, new card in 360 ms from 16 px to the right after the old is gone; back reverses; one at a time (owner, 22 Dec) | Two cards overlapping, a card fading in place, a card that resizes on arrival |
 | A label's state change crossfades (`restyle()` in `src/scene/labels/roll.ts`) | Writing tone, text or visibility straight onto a showing label |
 | Theme change: labels, chrome and scene fade together on one 320 ms token; components read `useLookId()` | A component reading `useSettings(s => s.look)` and turning colour ahead of the figure |
 | Numbers roll (0.4 s, one roll time app-wide) | Digits that jump |
@@ -62,7 +62,7 @@ Glass belongs to the surface (3 Dec): a box that is frosted says `data-glass` (P
   danger) decides the look and whose device decides the size (36 px mouse, 44 px touch, the 6 px --r-control corner, his pick 4 Dec); at most one primary on a surface; the X is the one close, never a Done beside it;
   actions go where the placement rules put them (a panel's foot, a dialog's foot row at the right, a row's text action), never where a neighbour's look suggests.
 - **A choice has two allowed looks, and no others without the owner's pick:** words told by weight (above), or one raised control of two to four parts (owner, 30 Nov, Q2a: as the app has it today, the stent curves' "Setting to vary" and the instrument tab strips), as on the Over time side panel's "What to graph / What happened" (owner picked it 24 Nov, d118dc89). Never underlined tabs, underlined words or a pill with a sliding thumb.
-- **Tap size (rule 3a, owner's word "bigger" = visibly larger on screen):** every control a finger or pointer can press has a visible shorter side of at least **44 px on a touch screen** (iPhone, iPad) and **36 px on a mouse screen** (`--hit`). An invisible ring around a smaller control does not count toward it. `--hit` is that one number (tokens.css: 36 px, 44 px on a coarse pointer), and a control states its size as `var(--hit)` (or `max(40px, var(--hit))` where a mouse screen keeps a larger look). **Ratchet (W4, 2 Dec):** `tests/tap-size.test.ts` (reader: `tests/tap-size-helpers.ts`) reads the stylesheets and the source for each device and fails on a control under the rule that `tests/tap-size-baseline.json` does not list, or that is shorter than it says. The baseline is frozen (`scripts/frozen.mjs`): it only shrinks. When a control grows, `TAP_UPDATE=1 node --test tests/tap-size.test.ts` lowers it; new controls are built to the rule. `TAP_REPORT=<file> node --test tests/tap-size.test.ts` writes the full list. **Corners and shadows are tokens** too: `--r-control`, `--r-inner`, `--r-card`, `--r-pill`, `--shadow-1/2/3`, `--shadow-raised` (the chosen word of a switch, the open tab); lint rules `raw-radius` and `raw-shadow` count a px corner and a typed shadow per stylesheet (`scripts/lint-css-shape.json`, frozen) and only let them go down.
+- **Tap size (rule 3a, owner's word "bigger" = visibly larger on screen):** every control a finger or pointer can press has a visible shorter side of at least **44 px on a touch screen** (iPhone, iPad) and **36 px on a mouse screen** (`--hit`). An invisible ring around a smaller control does not count toward it. `--hit` is that one number (tokens.css: 36 px, 44 px on a coarse pointer), and a control states its size as `var(--hit)` (or `max(40px, var(--hit))` where a mouse screen keeps a larger look). **Ratchet (W4, 2 Dec):** `tests/tap-size.test.ts` (reader: `tests/tap-size-helpers.ts`) reads the stylesheets and the source for each device and fails on a control under the rule that `tests/tap-size-baseline.json` does not list, or that is shorter than it says. The baseline is frozen (`scripts/frozen.mjs`): it only shrinks. When a control grows, `TAP_UPDATE=1 node --test tests/tap-size.test.ts` lowers it; new controls are built to the rule. `TAP_REPORT=<file> node --test tests/tap-size.test.ts` writes the full list. That reader estimates from the stylesheets and runs with no browser; **the measured numbers are the truth (25 Dec):** `npm run layout-check` reads every control's rendered hit box (a ring is not counted) at each screen it walks, and fails one under the floor that `tests/tap-measured.json` does not list, or that got smaller. `--tap-update` lowers that list. **Corners and shadows are tokens** too: `--r-control`, `--r-inner`, `--r-card`, `--r-pill`, `--shadow-1/2/3`, `--shadow-raised` (the chosen word of a switch, the open tab); lint rules `raw-radius` and `raw-shadow` count a px corner and a typed shadow per stylesheet (`scripts/lint.mjs`, judged against the fork point) and let no file add one.
 - Room first: the cards take their room and the camera frames the subject in what is left.
 - **The lens legend (key) stands where it reads best, and only when needed** (owner, 22 Nov: "just choose best location", "only use the lens legend when needed").
   It never floats over the figure between cards. A stream lens (Origin, First pass) names what the instrument card beside it counts, so its key is
@@ -89,7 +89,7 @@ Note timing follows length (about 250 ms a word, 3.2-10 s) and a note stays whil
 
 ## 5. The figure
 
-- **Cel shaded:** ink outlines and clean shapes, flat light from the upper left. Mohammad, 4 Dec 2026: "Cel shading does not mean never visible tone steps." A crisp one-pixel antialiased tone step is part of the look (vessels' two tones, Organ depth, the pool's bands: "Keep today's hard step", `docs/approved/cel-tone-steps.md`). Do not smooth it. Organs keep their original look (3-tone organ bands were
+- **Cel shaded:** ink outlines and clean shapes, flat light from the upper left. Mohammad, 4 Dec 2026: "Cel shading does not mean never visible tone steps." A crisp one-pixel antialiased tone step is part of the look (vessels' two tones, Organ depth, the pool's bands: "Keep today's hard step", `docs/approved/cel-tone-steps.md`). Do not smooth it. Organs keep their soft wash (3-tone organ bands were
   tried and hated). The cirrhotic liver default is cel15: nodular outline, faint soft face, no drawn cells. Lobule fibrosis has no black ink.
 - **Flow marks are chevrons**, never bands or stripes: calm and laminar in healthy vessels, turbulence only past a real
   narrowing. A vessel shows ONE size of head at one zoom, whole heads standing 92 to 184 px apart (the lattice halves or doubles inside
@@ -111,7 +111,7 @@ Note timing follows length (about 250 ms a word, 3.2-10 s) and a note stays whil
 
 ## 6. Callouts and readouts
 
-- **Callouts follow 2D:** a 4 px red ring, a red leader of the same weight, red words, a soft blur inside the ring, placed in clear space.
+- **Callouts:** a 4 px red ring, a red leader of the same weight, red words, a soft blur inside the ring, placed in clear space.
 - Leaders never cross vessels; names clear the tube edge by 3 px; leaders keep 8 px of air; the © credit is a keep-out.
 - **Readouts appear only once the reading has settled and the camera has settled**, never mid-dive or mid-zoom, and never flicker while measuring.
   A small move of what they point at is carried (they glide), not a cut.

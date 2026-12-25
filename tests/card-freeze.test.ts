@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { measuredWhyOf } from '../src/ui/cards/sizing.ts';
 import { frameProps, wordsClasses, tightensTable, dataStepOf, sigOf, type FrameLive } from '../src/ui/cards/frame-props.ts';
 
 const rd = (p: string) => readFileSync(p, 'utf8');
@@ -25,7 +26,7 @@ test('the six ladders\' fill and the name tab come from the visual the card was 
 test('CardLayer hands every entry its own snapshot and no raw live values', () => {
   const cl = rd('src/ui/cards/CardLayer.tsx');
   assert.match(cl, /frameProps\(isCurrent, live, frameSnap\.current\[e\.key\]\)/);
-  assert.match(cl, /vars=\{fp\.vars as never\} remeasure=\{fp\.sig\}/);
+  assert.match(cl, /vars=\{fp\.vars\} remeasure=\{fp\.sig\}/);
   assert.match(cl, /visual=\{fp\.visual\}/);
   assert.doesNotMatch(cl, /remeasure=\{sig\}/, 'a leaving card is never told to measure for the new slide');
   assert.doesNotMatch(cl, /visual=\{view\.slide\?\.visual\}/);
@@ -42,7 +43,8 @@ test('CardFrame: a leaving card never measures; a card already let in is never r
 
 test('go waits for every chart to have drawn once (the give-up stays the net)', () => {
   const cl = rd('src/ui/cards/CardLayer.tsx');
-  assert.match(cl, /\.open \?\? 0\) === 0/);
+  const whyData = (open: number) => measuredWhyOf([{ slot: 'data', h: 200, at: { h: 200, open, sig: 's', f: true } }], { sig: 's', settleLeft: 0, docked: false });
+  assert.deepEqual([whyData(1), whyData(0)], [['data card has 1 chart or pane not drawn'], []]);
   assert.match(cl, /late === pagesKey/);
   assert.match(rd('src/ui/charts/Chart.tsx'), /setAttribute\('data-built'/);
   assert.match(rd('src/ui/cards/card-want.ts'), /\[data-chart\]:not\(\[data-built\]\)/);
@@ -53,7 +55,7 @@ test('a chart takes no room until the words are measured (the data card\'s cap i
 });
 
 test('the six ladders have one gap between boxes', () => {
-  const css = rd('src/ui/css3d-over-2d.css');
+  const css = rd('src/ui/base-overrides.css');
   assert.match(css, /\.pz-panel\.fill \{ --pz-grid-gap: clamp\(8px, calc\(1\.2 \* var\(--pzh\)\), 16px\); gap: var\(--pz-grid-gap\); \}/);
   assert.match(css, /\.pz-panel\.fill \.pz-grid \{ gap: var\(--pz-grid-gap\); \}/);
 });

@@ -8,13 +8,14 @@ import { clock } from '../../clock/frame.ts';
 import {
   AddEquation, CustomBlending, DataTexture, Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter,
   Mesh, MeshBasicMaterial, NearestFilter, OneFactor, OneMinusSrcAlphaFactor, PlaneGeometry, RGBAFormat, Scene,
-  SrcAlphaFactor, UnsignedByteType, ZeroFactor,
+  SrcAlphaFactor, UnsignedByteType, ZeroFactor, WebGLRenderTarget,
 } from 'three';
 import type { BufferGeometry, Camera, CompressedTextureMipmap, Material, Object3D, ShaderMaterial, Texture } from 'three';
 import type { MipLevel } from '../lobule/mip-chain.ts';
 import { organMapMaterial, organMapTargets } from '../organ-veil/organ-map.ts';
+import { targetTexture } from './target-texture.ts';
 import { ORGAN_VEIL } from '../organ-veil/config.ts';
-import { ORGAN_BACK_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
+import { GLOW_LAYER, ORGAN_BACK_LAYER, ORGAN_GLOW_LAYER, ORGAN_MAP_LAYER } from '../compositor.ts';
 
 /** Puts a material in one blend state: `transparent` (draw order) and the factors that go with it. The program does not change. */
 export function setBlendState<T extends Material>(m: T, on: boolean): T {
@@ -106,7 +107,8 @@ export async function warmPrograms(gl: WarmRenderer, scene: Object3D, camera: Ca
       if (clock.now() - from > WARM_SLICE_MS) { await pageTurn(); beat?.(); from = clock.now(); }
     }
   }
-  await bound(() => gl.compileAsync(scene, camera));
+  const closing = bound(() => gl.compileAsync(scene, camera));
+  await linking(drawnPrograms(gl, scene, true), beat, closing);
   await primeFirstUse(drawnPrograms(gl, scene), beat);
   return 1;
 }
@@ -130,18 +132,33 @@ function programsOfMaterial(gl: Pick<WarmRenderer, 'properties'>, m: Material, o
   if (isProgram(rec.currentProgram)) out.add(rec.currentProgram);
   for (const p of rec.programs?.values() ?? []) if (isProgram(p)) out.add(p);
 }
-/** The programs of everything shown under `root` (each object and every parent visible): what its first frame draws with. */
-export function drawnPrograms(gl: Pick<WarmRenderer, 'properties'>, root: Object3D): ProgramUse[] {
+/** The programs of everything shown under `root` (each object and every parent visible): what its first frame draws with; `all`: the hidden ones too. */
+export function drawnPrograms(gl: Pick<WarmRenderer, 'properties'>, root: Object3D, all = false): ProgramUse[] {
   const out = new Set<ProgramUse>();
   if (!gl.properties) return [];
   const walk = (o: Object3D): void => {
-    if (!o.visible) return;
+    if (!o.visible && !all) return;
     const m = (o as Mesh).material as Material | Material[] | undefined;
     if (m) for (const x of Array.isArray(m) ? m : [m]) programsOfMaterial(gl, x, out);
     for (const c of o.children) walk(c);
   };
   walk(root);
   return [...out];
+}
+/** Waits for the links of `list` (and of `also`), saying `beat` each time more are in: a slow driver still linking is not a stalled start,
+ *  and the first frame drawn before its links freezes the cover (iPhone, 23 Dec: the 5 s stall guard fired, then 6.5 s in one frame). */
+export async function linking(list: readonly ProgramUse[], beat?: () => void, also?: Promise<unknown>): Promise<void> {
+  const ready = (): number => list.filter((p) => { const q = p as { isReady?: () => boolean }; return !q.isReady || q.isReady(); }).length;
+  let over = !also, seen = 0;
+  const end = (): void => { over = true; };
+  void also?.then(end, end);
+  for (;;) {
+    const n = ready();
+    if (n > seen) { seen = n; beat?.(); }
+    if (over && n >= list.length) break;
+    await new Promise<void>((done) => { clock.afterReal(done, 30, 'warm-link'); });
+  }
+  await also;
 }
 /** Finishes each program (three's first-use reads), WARM_SLICE_MS at a time, the page getting a turn and `beat` said between slices. */
 export async function primeFirstUse(list: readonly ProgramUse[], beat?: () => void): Promise<number> {
@@ -189,8 +206,9 @@ export function passWarmScene(materials: readonly Material[]): Scene {
 }
 
 /** Every material a pass draws, by the colour space it is drawn into: `target` (a render target: the DoF's three, the glow's two and the uploader's) and `canvas` (the anti-aliasing pass's two programs (the copy and FXAA), drawn to the canvas). The one list Stage.tsx compiles. */
-export function passMaterials(post: { materials: readonly Material[]; dof: { materials: readonly Material[] } }, glow: { materials: readonly Material[] }): { target: Material[]; canvas: Material[] } {
-  return { target: [...post.dof.materials, ...glow.materials, uploaderMaterial, organMapMaterial], canvas: [...post.materials] };
+type HasMaterials = { materials: readonly Material[] };
+export function passMaterials(post: HasMaterials & { dof: HasMaterials }, glow: HasMaterials, still: HasMaterials): { target: Material[]; canvas: Material[] } {
+  return { target: [...post.dof.materials, ...glow.materials, ...still.materials, uploaderMaterial, organMapMaterial], canvas: [...post.materials] };
 }
 
 // ---- the geometries' first upload ---------------------------------------------------------------------------------------------------------------------------------------------------
@@ -303,13 +321,16 @@ export function pipelineKey(m: Mesh, material: Material = m.material as Material
     x.depthTest, x.depthWrite, x.depthFunc, x.colorWrite, x.stencilWrite, x.stencilFunc, x.stencilZPass, x.stencilFail, x.stencilZFail, x.stencilWriteMask, x.side,
     attrs, g.index ? 'indexed' : 'arrays'].join('|');
 }
+// (a mesh on a mask pass's layer alone is never drawn into the figure's target: a pipeline built for it there is a freeze for nothing, iPhone ?perf at f34ae760)
+const MASK_ONLY = (1 << GLOW_LAYER) | (1 << ORGAN_GLOW_LAYER);
+const inPass = (m: Mesh, layer: number | null): boolean => layer !== null ? m.layers.isEnabled(layer) : (m.layers.mask & MASK_ONLY) === 0 || (m.layers.mask & ~MASK_ONLY) !== 0;
 /** The meshes of `root` no frame has drawn (under a hidden object), one per pipeline key not seen yet; instanced, skinned and morphing meshes are left out (a stand-in would key another program). */
 export function hiddenPipelines(root: Object3D, seen: Set<string> = new Set(), layer: number | null = null, via: { every?: boolean; material?: Material } = {}): Mesh[] {
   const out: Mesh[] = [];
   const walk = (o: Object3D, shown: boolean): void => {
     const here = shown && o.visible, m = o as Mesh & { isInstancedMesh?: boolean; isSkinnedMesh?: boolean };
     if (m.isMesh && (!here || via.every)
-      && (layer === null || m.layers.isEnabled(layer)) && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
+      && inPass(m, layer) && m.geometry?.getAttribute('position') && !Array.isArray(m.material) && m.material && !m.isInstancedMesh && !m.isSkinnedMesh
       && !Object.keys(m.geometry.morphAttributes ?? {}).length) {
       const k = pipelineKey(m, via.material);
       if (!seen.has(k)) { seen.add(k); out.push(m); }
@@ -363,6 +384,75 @@ export class PipelineWarmer {
   }
 }
 
+// (a view's first dive sent its buffers and pictures and built its pipelines in the dive's own frames: Mohammad, 22 Dec, "the screen goes black until it loads")
+/** Every mesh, line and point set under `root`, shown or not, drawn once as it is (instanced too) into a 1 x 1 target of the figure's kind, one a step: on the chip before a frame asks. */
+export class DrawAhead {
+  private readonly queue: Mesh[] = [];
+  private readonly gl: UploadRenderer;
+  private readonly camera: Camera;
+  private readonly target: { dispose?: () => void } | null;
+  /** What the last step drew, for ?perf's slow background steps. */
+  what = '';
+  private readonly chip: FenceGl | undefined;
+  private fence: WebGLSync | null = null;
+  private since = 0;
+  constructor(gl: UploadRenderer, camera: Camera, target: { dispose?: () => void } | null, root: Object3D, chip?: FenceGl) {
+    this.gl = gl; this.camera = camera; this.target = target; this.chip = chip;
+    root.traverse((o) => {
+      const m = o as Mesh & { isLine?: boolean; isPoints?: boolean };
+      if ((m.isMesh || m.isLine || m.isPoints) && (m.geometry?.getAttribute('position')?.count ?? 0) > 0) this.queue.push(m);
+    });
+  }
+  /** Draws one; false when all are drawn. */
+  step(): boolean {
+    if (this.fence) {
+      // (one unfinished draw at a time, as oneOnTheChip; by the clock, not by asks, since a slice asks in a tight loop; a lost context is let go)
+      if (this.chip!.getSyncParameter(this.fence, this.chip!.SYNC_STATUS) !== this.chip!.SIGNALED && clock.now() - this.since < 1000) return true;
+      this.chip!.deleteSync(this.fence); this.fence = null;
+    }
+    const m = this.queue.shift() as (Mesh & { isInstancedMesh?: boolean; count?: number }) | undefined;
+    if (m) {
+      this.what = `${(m.material as Material).name || m.name || (m.material as Material).type}`;
+      const layers = this.camera.layers.mask, prev = this.gl.getRenderTarget();
+      // (a view of the mesh, shown, never culled and alone, so the mesh is not touched; an instanced one with nothing in it yet is given one, or it builds nothing)
+      const shown = Object.create(m, { visible: { value: true }, frustumCulled: { value: false }, children: { value: [] },
+        ...(m.isInstancedMesh && !m.count ? { count: { value: 1 } } : {}) }) as Scene;
+      this.camera.layers.enableAll();
+      this.gl.setRenderTarget(this.target);
+      try { this.gl.render(shown, this.camera); }
+      catch { /* a draw the driver refuses is left to its own first frame */ }
+      finally { this.gl.setRenderTarget(prev); this.camera.layers.mask = layers; }
+    }
+    if (this.queue.length) {
+      if (m && this.chip?.fenceSync) { this.fence = this.chip.fenceSync(this.chip.SYNC_GPU_COMMANDS_COMPLETE, 0); this.chip.flush(); this.since = clock.now(); }
+      return true;
+    }
+    this.target?.dispose?.();
+    return false;
+  }
+}
+/** `DrawAhead` for the figure's own target kind (`post`: the post pass's target now, null where the figure draws straight to the canvas). */
+export const drawAheadFor = (gl: UploadRenderer, camera: Camera, post: { samples: number } | null, chip?: FenceGl) => (root: Object3D): DrawAhead =>
+  new DrawAhead(gl, camera, new WebGLRenderTarget(1, 1, { depthBuffer: true, stencilBuffer: true, generateMipmaps: false, samples: post?.samples ?? 0 }), root, chip);
+
+/** The part of a WebGL2 context the chip pacing reads. */
+export type FenceGl = Pick<WebGL2RenderingContext, 'fenceSync' | 'getSyncParameter' | 'deleteSync' | 'flush' | 'SYNC_GPU_COMMANDS_COMPLETE' | 'SYNC_STATUS' | 'SIGNALED'>;
+
+/** A chip job held to one unfinished draw: a step is 1 ms on the page but the chip's pipeline build is not, and queued builds held the page together (iPhone ?perf, 21 Dec). */
+export function oneOnTheChip(gl: FenceGl | undefined, step: () => boolean, patience = 300): () => boolean {
+  let fence: WebGLSync | null = null, waited = 0;
+  return () => {
+    if (fence) {
+      // (a fence that never signals, a lost context, is let go after `patience` asks)
+      if (gl!.getSyncParameter(fence, gl!.SYNC_STATUS) !== gl!.SIGNALED && ++waited < patience) return false;
+      gl!.deleteSync(fence); fence = null;
+    }
+    const done = step();
+    if (!done && gl?.fenceSync) { fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0); gl.flush(); waited = 0; }
+    return done;
+  };
+}
+
 // ---- the textures' first upload ----------------------------------------------------------------------------------------------------------------------------------------------------
 // A texture is sent to the GPU by the first draw that samples it, as a geometry is. The Lobule's plate pictures are 2048 px with mipmaps, and its strands 4096 x 2048:
 // their first draw was the Lobule's first frame (iPhone ?perf in a talk, 3 Dec: 153 ms "most in render", with no late program). `TextureUploader` sends each texture
@@ -395,7 +485,8 @@ export function texturesOf(x: Material, seen: WeakSet<Texture>, out: Texture[] =
     // (an array of pictures is looked into; an array of numbers or vectors, some thousands long, is not)
     if (Array.isArray(v)) { if ((v[0] as Texture | undefined)?.isTexture) for (const t of v) take(t); return; }
     const t = v as Texture | null;
-    if (!t?.isTexture || seen.has(t) || t.image == null) return;
+    // (a target's texture is made by its target's first draw, never sent: target-texture.ts)
+    if (!t?.isTexture || seen.has(t) || t.image == null || targetTexture(t)) return;
     seen.add(t); out.push(t);
   };
   const u = (x as ShaderMaterial).uniforms;

@@ -16,7 +16,7 @@ test('the lens caption is a figure name: the names\' own rule and type', () => {
   assert.match(labels, /\.lb \.lb-name, \.lb-word \{[^}]*font-size: var\(--lb-f-name\); font-weight: var\(--lb-w-name\); color: var\(--lb-name\)/, 'one rule sets a figure name and the caption');
   assert.match(labels, /\.lb > span, \.lb-word \{[^}]*-webkit-text-stroke: var\(--lb-halo-w\) var\(--lb-halo\)/, 'one rule draws their halo');
   // (the caption's own rules position it and nothing else: no type of their own to drift from the names')
-  for (const f of ['src/ui/styles/app-11-deck-visuals.css', 'src/ui/css3d-over-2d.css']) {
+  for (const f of ['src/ui/styles/app-11-deck-visuals.css', 'src/ui/base-overrides.css']) {
     for (const m of read(f).matchAll(/\.pz-lens-cap[^{]*\{([^}]*)\}/g)) {
       assert.doesNotMatch(m[1]!, /font-size|font-weight|letter-spacing|text-transform|color:|text-shadow|-webkit-text-stroke/, `${f} sets the caption's type itself`);
     }
@@ -64,7 +64,7 @@ test('the lens caption is never broken by the browser, never leaves a dot dangli
 });
 
 test('the caption\'s lines are laid in code, never by the browser', () => {
-  const css = read('src/ui/css3d-over-2d.css') + read('src/ui/styles/app-11-deck-visuals.css');
+  const css = read('src/ui/base-overrides.css') + read('src/ui/styles/app-11-deck-visuals.css');
   for (const m of css.matchAll(/\.pz-lens-cap[^{]*\{([^}]*)\}/g)) assert.doesNotMatch(m[1]!, /white-space: normal|max-width/);
   assert.doesNotMatch(read('src/ui/scope/ScopeLens.tsx'), /maxWidth: Math\.round\(placed\.r/);
 });

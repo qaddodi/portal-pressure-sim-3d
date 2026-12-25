@@ -1,4 +1,4 @@
-// A vessel in cross-section (2D: tool-lumen.js, host 'lumen'): the open lumen in the vessel's colour, a clot shaped by its grade (EASL 2025), a narrowing as a
+// A vessel in cross-section (tool-lumen.js, host 'lumen'): the open lumen in the vessel's colour, a clot shaped by its grade (EASL 2025), a narrowing as a
 // thicker wall, a stent as a fine ring, and the open share as a percentage. Pure: the picture's numbers from the model's params, the clot's outline, the words,
 // and the follower that moves the picture from one state of the model to the next (explicit `now`, so a test can step it).
 import { EDGES, STENT_SITES as SITE_U, edgeById, tightSite, JUNCTION_PIECES } from '../../../engine/hales/portal/topology.js';
@@ -7,13 +7,14 @@ import { D_SMALL } from '../../motion.ts';
 import { measure } from '../measure.ts';
 import { piecesOf } from '../../../scene/anatomy/whole-pieces.ts';
 import { clamp } from '../../../shared/num.ts';
+import { asName, inSentence } from '../../../shared/vessel-name.ts';
 
 export interface LumenParams { stenosis?: Record<string, number>; thrombus?: Record<string, number>; stentGeom?: Record<string, unknown>; stenosisSite?: Record<string, string> }
 
 // ── How the picture follows the model: a stream of small steps (a time-lapse, a slider) is followed in a straight line over the stream's own interval; a jump glides ──
 export const FOLLOW_JUMP = 0.12, FOLLOW_LONE = 0.01;
 export const FOLLOW_STREAM_MS = 320, FOLLOW_MIN_MS = 16, FOLLOW_MAX_MS = 300, FOLLOW_GAP0 = 45;
-/** a jump glides over a card's arrival time (the 2D app's D_SURFACE is 420 ms; the 3D app's motion scale gives its cards 280) */
+/** a jump glides over a card's arrival time (D_SURFACE is 420 ms; the 3D app's motion scale gives its cards 280) */
 // (a token, review A8-12: it read the old 280 ms card time)
 export const FOLLOW_GLIDE_MS = D_SMALL;
 const arrive = (k: number) => 1 - (1 - k) ** 3;
@@ -68,7 +69,8 @@ function withPieces<T>(table: Record<string, T>): Record<string, T> {
 }
 const NAME = withPieces<string>({ PV_TRUNK: 'main portal vein', PVH_R: 'right portal vein', PVH_L: 'left portal vein', SV_CONF: 'splenic vein', SV_MID: 'splenic vein', V_SPL: 'splenic vein',
   SMV_CONF: 'superior mesenteric vein', RHV_IVC: 'right hepatic vein', MHV_IVC: 'middle hepatic vein', LHV_IVC: 'left hepatic vein', IVCS_RA: 'inferior vena cava', TIPS: 'TIPS', DIPS: 'DIPS' });
-export const lumenName = (id: string): string => NAME[id] || (EDGES as { id: string; label?: string }[]).find((e) => e.id === id)?.label?.toLowerCase() || 'portal vein';
+const engineLabel = (id: string): string | undefined => (EDGES as { id: string; label?: string }[]).find((e) => e.id === id)?.label;
+export const lumenName = (id: string): string => NAME[id] || inSentence(engineLabel(id) || 'portal vein');
 const LABEL = withPieces<string>({ PV_TRUNK: 'Portal vein', PVH_R: 'Right PV', PVH_L: 'Left PV', SV_CONF: 'Splenic vein', SV_MID: 'Splenic vein', V_SPL: 'Splenic vein',
   SMV_CONF: 'SMV', RHV_IVC: 'Right HV', MHV_IVC: 'Middle HV', LHV_IVC: 'Left HV', IVCS_RA: 'IVC', IVCI: 'IVC', IVCS: 'IVC' });
 export const STENT_SITES = ['proximal', 'mid', 'distal'] as const;
@@ -82,8 +84,8 @@ export function stentCut(params: LumenParams, id: string, site: Site): number {
   const g = (geomOf as (p: unknown, id: string, k: unknown, out: unknown) => never)(params, id, kind, CUT_G), s = clamp(+(params?.stenosis?.[id] ?? 0) || 0, 0, 1);
   return 1 - profileAt(g, s, (SITE_U as Record<string, number>)[endSiteOf(params, id)]!, (SITE_U as Record<string, number>)[site] ?? 0.5);
 }
-export const lumenLabel = (id: string, name?: string | null, site: Site = 'distal'): string => (typeof name === 'string' && name.trim())
-  || (STENTS.has(id) ? `${site[0]!.toUpperCase()}${site.slice(1)} ${id}` : LABEL[id]) || ((s: string) => s.charAt(0).toUpperCase() + s.slice(1))(lumenName(id));
+export const lumenLabel = (id: string, name?: string | null, site: Site = 'distal'): string => asName((typeof name === 'string' && name.trim())
+  || (STENTS.has(id) ? `${site} ${id}` : LABEL[id]) || engineLabel(id) || 'portal vein');
 
 export interface Lumen { stenosis: number; thrombus: number; occlusion: number; open: number; stent: boolean }
 export function lumenOf(params: LumenParams | null | undefined, id: string): Lumen {

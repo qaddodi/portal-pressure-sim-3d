@@ -2,15 +2,15 @@
 // seconds for a real-GPU answer, no Actions run, no headless browser (docs/atlas-look-plan.md section 8.1, layer 2). It borrows the scene's WebGL context (the app makes two, ever).
 import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import fibroText from '../ui/tests/fibro/copied/fibro-gl.copied.js?raw';
+import fibroText from '../ui/tests/fibro/kit/fibro-gl.js?raw';
 import { flagOn } from '../ui/debug/flags.ts';
 import { cel } from '../scene/api.ts';
 import { type Limits, type Row, checkText, runGlCheck } from './gl-check-run.ts';
-import { renderer, whenRenderer } from './gl-ref.ts';
+import { renderer, whenRenderer } from '../shared/gl-ref.ts';
 import { loseContextFor, LOSE_MS } from './gl-lose.ts';
 import { throwFaults } from './gl-fault.ts';
 import { isPreview } from '../ui/debug/gate.ts';
-import { onShaderFailure, shaderFailureLine, shaderFailures } from './shader-fail.ts';
+import { onShaderFailure, shaderFailureLine, shaderFailures } from '../scene/gl/shader-fail.ts';
 
 const build = String(import.meta.env.VITE_BUILD ?? 'dev');
 

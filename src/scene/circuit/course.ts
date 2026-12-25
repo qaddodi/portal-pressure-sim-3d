@@ -1,19 +1,18 @@
 // Every vessel's two courses and what the change between them needs: the body course (the scene's own, anatomy/vessels.ts and vessels/network.ts) and the map course (the
-// 2D circuit's, data.copied.ts), each sampled at the same N even steps of arc length, the one correspondence the 2D morph uses (stage-geo.js: sample i to sample i).
+// circuit's, data.ts), each sampled at the same N even steps of arc length, the one correspondence the morph uses (stage-geo.js: sample i to sample i).
 // Also each sample's flow rank (from its column in the wide map), the courses in the frame of their own chord (a vessel that reverses between the views), and the ends
 // that join another vessel part-way along it in one view and at a station in the other (the left gastric vein on the portal trunk), pinned to their host.
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { MAPPED, type NetVessel } from '../vessels/network.ts';
 import { vesselPoints } from '../anatomy/vessels.ts';
-import { VB_CIRC } from './data.copied.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { MAP_K, mapToScene, sceneToMap } from './map.ts';
 import { courseOf, cumulative, resample } from './paths.ts';
 import { chordShape, peelRank } from './peel.ts';
 
-/** Samples to a course, as the 2D app's N_SAMPLES. */
+/** Samples to a course: N_SAMPLES. */
 export const N_TRACK = 64;
-/** An end this near its host's course (scene units, in the plane) in both views is a side join; four map units as the 2D app has it, a little more for the body's warped courses. */
+/** An end this near its host's course (scene units, in the plane) in both views is a side join; four map units, a little more for the body's warped courses. */
 export const PIN_TOL = 4 * MAP_K * 2.5;
 /** The share of a pinned vessel the host's shift fades out over. */
 export const PIN_FALL = 0.4;
@@ -81,7 +80,7 @@ export function roundCorners(pts: readonly [number, number][], r = CORNER_R): [n
 /** The course's map polyline for an edge, in map units, its corners rounded. */
 export function mapCourse(id: string): [number, number][] | null {
   const d = CIRCUIT_COURSE_D[id];
-  // (as 2D draws it, to the last point: the hepatic arteries stop at the tips of the bed's lanes, 30 map units short of the bed's station, and never cross them. Mohammad, 21 Nov: "do it like 2D does it", which ends the 20 Nov run-on to the station)
+  // (the hepatic arteries stop at the bed's lane tips, 30 map units short of the station, and never cross them. Mohammad, 21 Nov: "do it like 2D does it", ending the 20 Nov run-on to the station)
   return d ? roundCorners(courseOf(d)) : null;
 }
 
@@ -165,8 +164,8 @@ function build(): Map<string, CircuitCourse> {
 /** Every drawn vessel's courses, by edge ID. */
 export const COURSES: ReadonlyMap<string, CircuitCourse> = build();
 
-/** Slices a tube needs for its map course to keep its rounded corners: 24 to a scene unit of the longer course (the body's own is 30 to a unit of its course). */
+/** Slices a tube needs for its map course to keep its rounded corners: 48 to a scene unit of the longer course (the body's own is 30 to a unit of its course). */
 export function slicesFor(id: string): number {
   const c = COURSES.get(id);
-  return c ? Math.min(360, Math.max(16, Math.ceil(c.lenC * 24))) : 0;
+  return c ? Math.min(360, Math.max(24, Math.ceil(c.lenC * 48))) : 0;
 }

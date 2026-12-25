@@ -72,15 +72,15 @@ export function resolve(value, vars, depth = 0) {
 }
 
 const lum = ([r, g, b]) => { const f = (x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-const flat = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+const flat = (top, under) => /** @type {[number, number, number]} */ ([0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])));
 /** WCAG ratio of `fg` laid over the opaque `bg`, to 2 places. */
 export function ratio(fg, bg) { const B = flat(bg, [0, 0, 0, 1]), a = lum(flat(fg, B)), b = lum(B); const [hi, lo] = a > b ? [a, b] : [b, a]; return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100; }
 
 
 /** The inks the code writes from a look (so no stylesheet declares them) come from the setters themselves, never a copy: scene/labels/type.ts lookVars (--lb-*) and scene/labels/cath.ts cathLook (--cl-*, the readings' inks).
- *  The three caption layers set `--cc-ink` from the look's `text-3` (scene/{circuit,lobule,sinusoid}/*Captions.tsx: tests/contrast-pairs.test.ts reads each file for it). */
+ *  The three caption layers set `--cc-ink` from the look's `text-3` through their one core (scene/labels/caption-layer.ts: tests/contrast-pairs.test.ts reads it). */
 export const CAPTION_INK = 'text-3';
-export const CAPTION_FILES = ['src/scene/circuit/CircuitCaptions.tsx', 'src/scene/lobule/LobuleCaptions.tsx', 'src/scene/sinusoid/SinusoidCaptions.tsx'];
+export const CAPTION_FILES = ['src/scene/labels/caption-layer.ts'];
 
 /** Every value a component sheet gives a custom property on a selector of its own (`.cl[data-tone="free"] { --c-ink: … }`), by name. A :root rule is `rootDecls`. */
 export function scopedDecls(texts) {
@@ -136,13 +136,14 @@ export async function contrastPairs(root = '.') {
   const texts = files.map((f) => readFileSync(`${root}/${f}`, 'utf8'));
   const inks = [...inksOf(texts)].sort(), base = rootDecls(texts), scoped = scopedDecls(texts);
   await import('../src/looks/looks.ts');
-  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/looks2d/theme-tokens.js');
+  const { LOOK_IDS, tokensOfLook } = await import('../src/ui/charts/kit/theme-tokens.js');
   const { lookVars } = await import('../src/scene/labels/type.ts'), { cathLook } = await import('../src/scene/labels/cath.ts');
   const rows = [], unread = [];
   for (const look of LOOK_IDS) {
     const tokens = Object.fromEntries(Object.entries(tokensOfLook(look)).filter(([, v]) => v != null));
     // (the inks the code writes from a look get the setters' own values, so a component rule that reads one, `--c-ink: var(--cl-hv-ink)`, resolves)
-    const vars = { ...base, ...tokens, ...Object.fromEntries(Object.entries({ ...lookVars(look, {}), ...cathLook(look) }).map(([k, v]) => [k.slice(2), v])), 'cc-ink': tokens[CAPTION_INK] };
+    const vars = { ...base, ...tokens, ...Object.fromEntries(Object.entries({ 
+      ...lookVars(look, /** @type {Parameters<typeof lookVars>[1]} */ ({})), ...cathLook(look) }).map(([k, v]) => [k.slice(2), v])), 'cc-ink': tokens[CAPTION_INK] };
     const runtime = await runtimeInks(look, vars);
     for (const ink of inks.filter((k) => !(k in ON_A_FILL) && !aliasOfFill(k, scoped))) {
       let { found, lost } = colours(ink, vars, scoped);

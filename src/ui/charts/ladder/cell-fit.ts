@@ -1,8 +1,8 @@
-// A ladder cell's fit (2D presenter-question.js fitChart), split into its read and its write so the six cells can all read before any writes (LaddersCard.tsx fitTogether).
+// A ladder cell's fit, split into its read and its write so the six cells can all read before any writes (LaddersCard.tsx fitTogether).
 import { chartScale } from '../profile/model.ts';
 import { readMetric, readRect, readStyle } from '../../layout-snap.ts';
 
-/** 2D presenter-question.js fitChart: the cell's chart is the data card's instrument drawn once at its own size and scaled down as one piece to the room the cell has
+/** The presenter-question.js fitChart: the cell's chart is the data card's instrument drawn once at its own size and scaled down as one piece to the room the cell has
  *  (`--lad-k`, never above 1), its words never under 12 px on the screen (`--lad-s`). */
 export function fitLadderChart(cc: HTMLElement): number | null {
   const r = readLadderFit(cc);

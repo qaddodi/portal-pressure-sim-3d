@@ -1,6 +1,7 @@
 {
  "abdomen-own-look.test.ts": 0.3,
  "ag-talk-words.test.ts": 3.8,
+ "background-step-cap.test.ts": 57.4,
  "baked-waves.test.ts": 1.6,
  "beat-numbers-follow-trace.test.ts": 2.3,
  "card-box-sequences.test.ts": 2,
@@ -32,6 +33,7 @@
  "flow-downhill.test.ts": 1.8,
  "flowtime-heads-off-lines.test.ts": 3.3,
  "flowtime-tick-pitch.test.ts": 2.8,
+ "frame-cost-walk.test.ts": 138.8,
  "free-play-step-camera.test.ts": 2.7,
  "heart-name-beside.test.ts": 9.7,
  "hvpg-not-measurable.test.ts": 5.4,
@@ -51,6 +53,7 @@
  "micro-lazy.test.ts": 15,
  "micro-slices.test.ts": 45,
  "notes-charts.test.ts": 15.5,
+ "notes-journal-letter.test.ts": 311,
  "notes-live-numbers.test.ts": 3,
  "notes-no-repeats.test.ts": 3.6,
  "notes-recorded.test.ts": 11.5,

@@ -57,3 +57,36 @@ test('the shader places a head by A + B s along the root stream, and runs it thr
   assert.match(VESSEL_FS, /clamp\(ends\.x, 0\.0, 1\.0\)/);
   assert.match(VESSEL_FS, /uniform sampler2D chainTex;/);
 });
+
+test('a speed that only creeps toward its mean is no change: the chain settles, so the flow marks are ambient and the figure rests at 15 a second on a phone (19 Dec: m drifting 3e-5 a frame kept it at 60)', () => {
+  const c = new StreamChain();
+  const drawn = (id: string) => INFO.some((i) => i?.id === id);
+  let v = 3, t = 0;
+  const creeping = () => ({ stream: () => ({ D: 0, vd: 0, vSlow: v, sgn: 1 }), flowOf: () => 5, moving: false }) as unknown as Streams;
+  for (; t < 5000; t += 16) { v += (3.0001 - v) * 0.01; c.step(t, creeping(), drawn); }
+  let moved = 0; const v0 = c.texture.version;
+  for (let i = 0; i < 60; i++, t += 16) { v += (3.0001 - v) * 0.01; if (c.step(t, creeping(), drawn)) moved++; }
+  assert.equal(moved, 0, `${moved} of 60 frames at rest were taken for a change`);
+  assert.equal(c.texture.version, v0, 'and nothing was sent to the GPU again');
+  v = 4; c.step(t += 16, creeping(), drawn);
+  assert.ok(c.texture.version > v0, 'a real change of speed is still taken');
+  assert.equal(c.reshaping, false, 'and its easing is ambient: no link was made or broken');
+  const someGone = (id: string) => drawn(id) && id !== 'PV_TRUNK';
+  c.step(t += 16, creeping(), someGone);
+  assert.equal(c.reshaping, true, 'a vessel no longer drawn breaks links: a change the eye follows, at the display\'s rate');
+});
+
+test('a broken link is followed at full rate only while it fades: the spacing still easing after it is ambient again', () => {
+  const c = new StreamChain();
+  const drawn = (id: string) => INFO.some((i) => i?.id === id);
+  let t = 0, drift = 0;
+  // (speeds that drift apart and back a little, so the spacing of the links goes on easing without any link changing)
+  const speeds = () => ({ stream: (i: number) => ({ D: 0, vd: 0, vSlow: 3 * (1 + (i % 2) * drift), sgn: 1 }), flowOf: () => 5, moving: true }) as unknown as Streams;
+  const run = (ms: number, on: (id: string) => boolean): boolean => { let moving = false; for (const end = t + ms; t < end; t += 16) { drift = 0.02 * Math.sin(t / 700); moving = c.step(t, speeds(), on); } return moving; };
+  run(3000, drawn);
+  const less = (id: string) => drawn(id) && id !== 'SV_MID';
+  c.step(t += 16, speeds(), less);
+  assert.equal(c.reshaping, true, 'the break is followed');
+  assert.equal(run(4000, less), true, 'the spacing is still easing');
+  assert.equal(c.reshaping, false, 'and no link is fading any more');
+});

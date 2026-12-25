@@ -1,16 +1,16 @@
-// The IR pane (Tests > IR): the 2D app's monitor, copied whole and drawn on a recording context, reads what 2D's does at each moment of the HVPG catheter's clock.
+// The IR pane (Tests > IR): the monitor, copied whole and drawn on a recording context, reads what it should at each moment of the HVPG catheter's clock.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { monitorFrame, type MonitorState } from '../src/ui/tests/ir/monitor.ts';
 import { HVPG_SCRIPT, STEPS, TB, measureLabel } from '../src/ui/tests/ir/hvpg.ts';
-import { T, newWave } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { T, newWave } from '../src/ui/tests/kit/hvpg-clock.js';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
 const V = { fhvp: 8.2, whvp: 22.6, hvpg: 14.4 };
 const words = (f: { shapes: readonly { k: string }[] }) => (f.shapes.filter((s) => s.k === 'text') as TextShape[]).map((s) => s.s);
 const st = (ph: MonitorState['ph'], t: number): MonitorState => ({ ph, t, v: V, running: true, wave: newWave(), probing: false });
 
-test('the monitor before the tip is in says so, with the 2D words', () => {
+test('the monitor before the tip is in says so, with its words', () => {
   const key = {};
   const f = monitorFrame(key, HVPG_SCRIPT, st('idle', 0), 460, 240, 'x');
   const w = words(f);
@@ -18,7 +18,7 @@ test('the monitor before the tip is in says so, with the 2D words', () => {
   assert.ok(w.some((s) => /tracing starts once the tip is in the hepatic vein/i.test(s)), w.join('|'));
 });
 
-test('the free sweep reads FHVP, then the balloon and the wedge, then HVPG with its band, as the 2D monitor does', () => {
+test('the free sweep reads FHVP, then the balloon and the wedge, then HVPG with its band', () => {
   const key = {};
   // the tape records as the clock passes: step through the run the way a frame loop would
   let f = monitorFrame(key, HVPG_SCRIPT, st('run', T.free), 460, 240, 'x');
@@ -41,7 +41,7 @@ test('a thrombosed hepatic vein aborts: the probe and the abort words', () => {
   assert.ok(words(f).includes('Aborted'));
 });
 
-test('the steps are the 2D four; the button says what is happening', () => {
+test('the steps are the four; the button says what is happening', () => {
   assert.deepEqual(STEPS.map((s) => s[3]), ['Catheter', 'Free', 'Wedged', 'HVPG']);
   assert.equal(measureLabel(false, false), 'Measure HVPG');
   assert.equal(measureLabel(true, false), 'Measuring…');
@@ -49,7 +49,7 @@ test('the steps are the 2D four; the button says what is happening', () => {
   assert.equal(measureLabel(false, true), 'Measure again');
 });
 
-test('the side words: idle says the 2D line; a finished measurement prints the three readings', async () => {
+test('the side words: idle says its line; a finished measurement prints the three readings', async () => {
   const { sideOf, IDLE_CAPTION } = await import('../src/ui/tests/ir/side.ts');
   const v = { fhvp: 4, whvp: 16, hvpg: 12 };
   const idle = sideOf({ ph: 'idle', t: 0, started: false, blocked: false, blockedNow: false, v, hasFrame: true });
@@ -58,7 +58,7 @@ test('the side words: idle says the 2D line; a finished measurement prints the t
   assert.ok(done.texts.hvpg.includes('12'), done.texts.hvpg);
 });
 
-// The monitor's WHVP−FHVP callout, 2D's result bar: an arrowed bar from the FHVP line to the WHVP line, with the "HVPG x.x" pill on it, tinted by the band.
+// The monitor's WHVP−FHVP callout, the result bar: an arrowed bar from the FHVP line to the WHVP line, with the "HVPG x.x" pill on it, tinted by the band.
 test('the trace\'s subtraction: the bar grows from the FHVP line to the WHVP line at T.result, the HVPG pill follows, tinted by the band, the two readings dropped as dots', () => {
   const play = (v: { fhvp: number; whvp: number; hvpg: number }, to: number) => {
     const key = {}; let f = monitorFrame(key, HVPG_SCRIPT, { ph: 'run', t: T.free, v, running: true, wave: newWave(), probing: false }, 460, 240, 'x');
@@ -79,11 +79,11 @@ test('the trace\'s subtraction: the bar grows from the FHVP line to the WHVP lin
   assert.notDeepEqual(hi, lo, 'the bar takes the band: red over 10, not the normal colour under 5');
 });
 
-// ── the TIPS view (2D ir-tips.js, tips-figure.js, ir-compare.js, ir-curves.js) ──
+// ── the TIPS view (ir-tips.js, tips-figure.js, ir-compare.js, ir-curves.js) ──
 const FP = { ppg: 11.8, ivc: 4.5, tipsFlow: 1.5, tipsDp: 5.6, tipsG0: 126, tipsG1: 188, tipsG2: 301, tipsTract: 1.1, tipsWall: 0.9, tipsEnds: 1, tipsJet: 2.6, tipsLumen: 5, tipsVel: 301, tipsD: 10, tipsLen: 8, tipsWaistLen: 3, tipsTrans: 1, tipsRed: 0.2, tipsStn: 0.5, tipsStnSite: 'distal' };
 
-test('the figure\'s rows are the 2D layout: the stent to scale, the words\' rows, the chart under it', async () => {
-  const { figLayout, xOf, vTop, pTop, sampleAt, VEIN_CM, REF_CM, GUTTER } = await import('../src/ui/tests/ir/copied/figure-parts.copied.js');
+test('the figure\'s rows are the layout: the stent to scale, the words\' rows, the chart under it', async () => {
+  const { figLayout, xOf, vTop, pTop, sampleAt, VEIN_CM, REF_CM, GUTTER } = await import('../src/ui/tests/ir/kit/figure-parts.js');
   const L = figLayout(320, { labels: true, chart: true }) as Record<string, number>;
   assert.equal(L.pxCm, 320 / (REF_CM + 2 * VEIN_CM));
   assert.equal(L.x0, VEIN_CM * L.pxCm);
@@ -140,11 +140,11 @@ test('the TIPS figure draws every look and width: words 12 px or more, inside th
   assert.deepEqual(subPaths('M1 2 L3 4 L5 6 M7 8 L9 10 Z').map((p) => [p.pts.length, p.closed]), [[6, false], [4, true]]);
 });
 
-test('Compare: the 2D rows, Then | Now | Change, a dash for what was not there, the pin\'s words', async () => {
+test('Compare: the rows, Then | Now | Change, a dash for what was not there, the pin\'s words', async () => {
   const { compareRows, compareNote, compareHeads, NOTHING_PINNED, DASH } = await import('../src/ui/tests/ir/compare-model.ts');
   const tips = (flow: number, d: number, red = 0) => ({ flow, dp: 5, d, end: 0, red, dWaist: d * (1 - red), vPeak: 200, geom: { waist: 3, trans: 1 } });
   const rows = compareRows({ then: { ppg: 14, tips: tips(1.2, 8) }, now: { ppg: 11.8, tips: tips(1.5, 10, 0.2) }, which: 'TIPS' });
-  assert.deepEqual(rows.map((r) => r.name), ['PPG', 'Stent flow', 'Across stent', 'Open diameter', 'End narrowing', 'Waist narrowing', 'Narrowest lumen', 'Waist length', 'Taper, each end', 'Stent peak velocity']);
+  assert.deepEqual(rows.map((r) => r.name), ['PSG', 'Stent flow', 'Across stent', 'Open diameter', 'End narrowing', 'Waist narrowing', 'Narrowest lumen', 'Waist length', 'Taper, each end', 'Stent peak velocity']);
   const by = Object.fromEntries(rows.map((r) => [r.k, r]));
   assert.equal(by.ppg!.a, '14.0'); assert.equal(by.ppg!.b, '11.8'); assert.equal(by.ppg!.cls, 'd down'); assert.equal(by.ppg!.tri, '▼'); assert.equal(by.ppg!.txt, '−2.2');
   assert.equal(by.flow!.cls, 'd up'); assert.equal(by.flow!.txt, '+0.3');
@@ -159,8 +159,8 @@ test('Compare: the 2D rows, Then | Now | Change, a dash for what was not there, 
   assert.deepEqual(compareHeads(null), ['Then', 'Now']); assert.deepEqual(compareHeads({ names: ['Before', 'After'] }), ['Before', 'After']);
 });
 
-test('Tube vs patient: the four settings, the curve tool the 2D file asks the deck\'s chart for, the sweep\'s key and its live setting', async () => {
-  const { SWEEPS, LABEL, curveToolOf, sweepMatters, NO_WAIST, SETTLE_MS } = await import('../src/ui/tests/ir/copied/curves-parts.copied.js');
+test('Tube vs patient: the four settings, the curve tool the file asks the deck\'s chart for, the sweep\'s key and its live setting', async () => {
+  const { SWEEPS, LABEL, curveToolOf, sweepMatters, NO_WAIST, SETTLE_MS } = await import('../src/ui/tests/ir/kit/curves-parts.js');
   const { sweepKey, liveParams, ringFp, paramsId } = await import('../src/ui/tests/ir/curves-model.ts');
   assert.deepEqual(SWEEPS, ['diameter', 'end', 'waist', 'length']);
   assert.deepEqual(SWEEPS.map((k: string) => (LABEL as Record<string, string>)[k]), ['Diameter', 'End narrowing', 'Waist length', 'Stent length (idealized)']);
@@ -182,9 +182,9 @@ test('Tube vs patient: the four settings, the curve tool the 2D file asks the de
   assert.equal(paramsId(p), paramsId({ tips: { d: 10 }, stentGeom: {} })); assert.notEqual(paramsId(p), paramsId({ tips: { d: 9 }, stentGeom: {} }));
 });
 
-test('the TIPS view\'s own parts are the 2D file\'s: the numbers, the menu\'s views, the line under the chip', async () => {
-  const { KEYS, SUBS, stentLine, stentIds, NO_STENT_WHY } = await import('../src/ui/tests/ir/copied/tips-parts.copied.js');
-  assert.deepEqual(KEYS.map((k: { id: string; k: string }) => [k.id, k.k]), [['ppg', 'PPG'], ['dp', 'Across stent'], ['flow', 'Flow']]);
+test('the TIPS view\'s own parts are the file\'s: the numbers, the menu\'s views, the line under the chip', async () => {
+  const { KEYS, SUBS, stentLine, stentIds, NO_STENT_WHY } = await import('../src/ui/tests/ir/kit/tips-parts.js');
+  assert.deepEqual(KEYS.map((k: { id: string; k: string }) => [k.id, k.k]), [['ppg', 'PSG'], ['dp', 'Across stent'], ['flow', 'Flow']]);
   assert.deepEqual(SUBS, [['inside', 'Inside the stent'], ['curves', 'Tube vs patient'], ['compare', 'Compare']]);
   assert.deepEqual(stentIds({ tips: { on: true }, dips: { on: true } }), ['TIPS', 'DIPS']);
   assert.equal(stentLine(null), 'No stent'); assert.match(NO_STENT_WHY, /Place one from Treat/);

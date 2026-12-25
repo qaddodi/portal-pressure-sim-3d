@@ -1,6 +1,6 @@
 // EVERY SHUNT IS ONE SEALED PATH (Mohammad, 26 Nov: "mesorex shunt is completely broken and the path is not right, the shunt breaks and is not continuous"). The Meso-Rex graft's tube was slid
 // 0.12 back in depth while it was
-// shown (procedures/layer.ts setRexUnder: the 2D figure's "draw it a tier under the splenic vein", carried into 3D as a move of the whole tube), so it left the junction skins that weld its two
+// shown (procedures/layer.ts setRexUnder: the figure's "draw it a tier under the splenic vein", carried into 3D as a move of the whole tube), so it left the junction skins that weld its two
 // ends: an open, cut stub
 // beside the left portal vein and a gap and a step beside the superior mesenteric vein, seen at any turn. The rules that hold for every shunt (TIPS, DIPS, the portocaval, mesocaval and distal
 // splenorenal shunts, the Meso-Rex
@@ -89,7 +89,9 @@ test('a surgical shunt\'s sewn ends leave their hosts end to side, and on the sc
     for (const end of [0, 1] as const) {
       const pts = end ? c.slice().reverse() : c, p = pts[0]!;
       // the host's through axis: the whole vein the landmark piece belongs to
-      const piece = LANDMARKS[id]![end].map((h) => ({ h, d: near(PLACED_EDGE_3D[h]! as V[], p).d })).sort((x, y) => x.d - y.d)[0]!.h;
+      // (an end on the node two pieces share is on both, to the last bit of a float: the divided one, if either is)
+      const found = LANDMARKS[id]![end].map((h) => ({ h, d: near(PLACED_EDGE_3D[h]! as V[], p).d })).sort((x, y) => x.d - y.d);
+      const piece = (found.find((f) => f.d < found[0]!.d + 1e-9 && certainlyDivided(id, f.h)) ?? found[0]!).h;
       const w = Object.entries(WHOLE_PIECES).find(([, ps]) => ps.includes(piece))?.[0], axis = w ? whole(w) : (PLACED_EDGE_3D[piece]! as V[]);
       let acc = 0, k = 1; for (; k < pts.length - 1 && acc < SEWN_HEAD_R * r; k++) acc += len(sub(pts[k]!, pts[k - 1]!));
       const ang = (Math.acos(Math.min(1, Math.abs(dot(nrm(sub(pts[k]!, p)), near(axis, p).t)))) * 180) / Math.PI;

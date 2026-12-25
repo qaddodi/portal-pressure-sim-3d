@@ -23,6 +23,7 @@ test('words about a figure go where the block prints none, and the sentence afte
   assert.equal(withoutFigureWords('Colored by oxygen, portal blood is darker.'), 'Portal blood is darker.');
   assert.equal(withoutFigureWords('Albumin rises slowly, and by less than the figure shows.'), 'Albumin rises slowly.');
   assert.equal(withoutFigureWords('A round figure of 100 nm.'), 'A round figure of 100 nm.');
+  assert.equal(withoutFigureWords('One. ¶ The figure shows it. Two. ¶ The figure shows this.'), 'One. ¶ Two.', 'a paragraph may open on the figure');
 });
 
 test('no talk, printed with no figures, says "the figure" or a view of it', async () => {
@@ -79,7 +80,7 @@ test('no build or reading-process word and one spelling in any talk as printed (
   const bad: string[] = [];
   for (const id of deckOrder()) {
     const text = handoutHTML((await loadBuiltin(id))!, []).replace(/<[^>]+>/g, ' ');
-    for (const re of [/abstract read/, /titles were read/, /\bchecked on \d+ \w+ \d{4}/, /\bcaesarean/i, /\boestro|\baetiolog|\bhaemo/i, /\bthose notes\b/]) {
+    for (const re of [/abstract read/, /titles were read/, /\bchecked on \d+ \w+ \d{4}/, /\bcaesarean/i, /\boestro|\baetiolog|\bhaemo(?!philus)/i, /\bthose notes\b/]) {
       const m = re.exec(text);
       if (m) bad.push(`${id}: ${m[0]}`);
     }

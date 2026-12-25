@@ -1,6 +1,6 @@
-// The plane's inputs from the 3D engine (2D: ext-panels.js rowsFp, visual-plane.js trailFrom). A summary's points are the slide's `of`: a slide id, { id, name }, or { preset, params?, days?,
+// The plane's inputs from the 3D engine (ext-panels.js rowsFp, visual-plane.js trailFrom). A summary's points are the slide's `of`: a slide id, { id, name }, or { preset, params?, days?,
 // presetDays?, name } for a patient no slide shows, each with an optional `from` (where the patient started: a slide id or the same kind of patient); a slide's reading is its state's fingerprint
-// (fpOf), a patient is worked out once in the engine's worker ('sequence', the same message the 2D presenter's ctx.run sends) and kept for the talk.
+// (fpOf), a patient is worked out once in the engine's worker ('sequence', the same message the presenter's ctx.run sends) and kept for the talk.
 import type { EngineClient } from '../../../engine/client.ts';
 import type { Fp, PlanePoint, Stop } from './model.ts';
 import { bakedPatient } from '../baked/store.ts';
@@ -14,7 +14,7 @@ export interface SlideLike { id?: string; title?: string; site?: string }
 export interface PlaneRow { x: RowSpec; name: string; short: string; site: string | undefined; f: Fp | null; from: Fp | null; fx: RowSpec | null }
 
 const specOf = (o: unknown): RowSpec | null => (typeof o === 'string' ? { id: o } : o && typeof o === 'object' ? (o as RowSpec) : null);
-/** A plane's rows from the slide's `of` (2D rowsFp, before any reading is in): name, short name and site from the row, else from the slide it names. */
+/** A plane's rows from the slide's `of` (rowsFp, before any reading is in): name, short name and site from the row, else from the slide it names. */
 export function planeRows(of: readonly unknown[] | null | undefined, slides: readonly SlideLike[] = []): PlaneRow[] {
   const out: PlaneRow[] = [];
   for (const o of Array.isArray(of) ? of : []) {
@@ -29,7 +29,7 @@ export function planeRows(of: readonly unknown[] | null | undefined, slides: rea
 export const patientKey = (o: RowSpec) => JSON.stringify([o.preset, o.params ?? null, o.days ?? null, o.presetDays ?? null]);
 
 const patients = new Map<string, Promise<Fp | null>>();
-/** A patient's fingerprint, worked out once in the engine's worker and kept (2D: the presenter's ctx.run for one preset). */
+/** A patient's fingerprint, worked out once in the engine's worker and kept (the presenter's ctx.run for one preset). */
 export function patientFp(client: Pick<EngineClient, 'sequence'>, o: PatientSpec): Promise<Fp | null> {
   const k = patientKey(o);
   const baked = bakedPatient(k) as Fp | null;

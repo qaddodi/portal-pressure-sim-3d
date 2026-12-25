@@ -9,21 +9,22 @@ import { tissuePlate, type PlateState } from './plate.ts';
 
 /** What the next slide's Lobule will ask the plate worker for: the tissue state as the plate is painted for it (plate.ts tissuePlate; raw, not yet rounded to the plate's steps:
  *  plateKey does that), the zones layer, and the stain it wears (none: the Gross). */
-export interface NextPlate { s: PlateState; zones: boolean; stain: StainKind | null }
+export interface NextPlate { s: PlateState; zones: boolean; stain: StainKind | null; nod?: boolean }
 
 /** The hint for a slide from its saved state: its parameters and the central vein's pressure (the fingerprint's `cv`), the slide's layers (procs-plan.ts layersWant) and the healthy reference.
  *  null when a number is missing (the slide's state is not in yet). */
 export function nextPlateOf(params: unknown, cv: unknown, layers: { zones: boolean; trichrome: boolean; reticulin: boolean; hne: boolean }, healthy?: HealthyRef | null): NextPlate | null {
   if (typeof cv !== 'number' || !Number.isFinite(cv) || params === null || params === undefined) return null;
   const t = tissueOf(params, cv, healthyCvOf(healthy));
-  return { s: tissuePlate({ congU: t.congU, septU: t.septU, fibSin: t.fibSin, act: t.act, fibPre: t.fibPre, fibPost: t.fibPost }), zones: layers.zones, stain: stainGoal(layers) };
+  const s = tissuePlate({ congU: t.congU, septU: t.septU, fibSin: t.fibSin, act: t.act, fibPre: t.fibPre, fibPost: t.fibPost });
+  return { s, zones: layers.zones, stain: stainGoal(layers), nod: t.nrhU > 0 || t.septU > 0 };
 }
 
 let hint: NextPlate | null = null;
 const listeners = new Set<() => void>();
 const KEYS = Object.keys(tissuePlate({ congU: 0, septU: 0, fibSin: 0, act: 0, fibPre: 0, fibPost: 0 })) as (keyof PlateState)[];
 const same = (a: NextPlate | null, b: NextPlate | null): boolean =>
-  a === b || (!!a && !!b && a.zones === b.zones && a.stain === b.stain && KEYS.every((k) => a.s[k] === b.s[k]));
+  a === b || (!!a && !!b && a.zones === b.zones && a.stain === b.stain && a.nod === b.nod && KEYS.every((k) => a.s[k] === b.s[k]));
 
 /** The next slide's plate, or null. */
 export const nextPlate = (): NextPlate | null => hint;

@@ -1,8 +1,11 @@
 // The label layer: the figure's station pills, their leaders, the catheter's reading cards and the colour key, drawn as DOM over the canvas
 // and moved by the clock. React builds the skeleton once; the clock's `tags` phase writes transform and opacity straight on the elements
 // (never through React state). The decisions (what is shown, where, when) are in controller.ts, the solver, the fader.
+import { writeSize } from './room-size.ts';
 import { labelsShareMs, placementPass } from './ride.ts';
 import { makeMeasure } from './measure.ts';
+import { ANATOMY_OWN_WALLS, onFigureWalls } from './figure-walls.ts';
+import { onFontsArrive } from '../../shared/fonts-arrive.ts';
 import { figurePending } from '../../shared/figure-pending.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { reduced } from '../../shared/a11y/motion.ts';
@@ -12,8 +15,8 @@ import './labels.css';
 import { clock, DOM } from '../../clock/frame.ts';
 import { whenQuiet } from '../../clock/idle.ts';
 import { solverWarmer } from './solver-warm.ts';
-import { latest, patient, shownParams, indexOf } from '../../engine/index.ts';
-import { flowReversed } from '../lenses/vel-normal.copied.js';
+import { latest, patient, shownParams, indexOf, figureMetricsOf } from '../../engine/index.ts';
+import { flowReversed } from '../lenses/vel-normal.js';
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
 import { useLookId } from '../../looks/use-look.ts';
@@ -32,10 +35,12 @@ import { labelsProgress, labelsShown } from '../../boot/ready.ts';
 import { LabelController, type Draw, type LabelDeps, GHOST } from './controller.ts';
 import { lobuleLines } from './lobule-lines.ts';
 import { baselineAt, linesOf, lookVars, nameAbove, typeVars } from './type.ts';
-import { keyGlassLayer, keyVars, keyFormOf, keyWidthLimit, scaleRows, swatchGrid, unitOwnLine, keyTransform } from './key-dock.ts';
+import { keyGlassLayer, keyVars, ruledEnds, keyFormOf, keyWidthLimit, keyFoot, scaleRows, swatchGrid, unitOwnLine, placeKey } from './key-dock.ts';
 import { useRecording } from '../../ui/capture/record-model.ts';
-import { pillExtra } from '../../ui/layout/plan.ts';
+// lint-ok scene-imports-ui: the planner's pure screen geometry, as before
+import { pillExtra, wordsOnTop } from '../../ui/layout/plan.ts';
 import { STATIONS } from './stations.ts';
+import { STREAM_STATIONS, streamsOf, type Stream } from './streams.ts';
 import { notesNames } from './notes-names.ts';
 import { STENT_STATIONS, decodeGeo, geoPx, geoGapPx, geoLineSize } from './stent-labels.ts';
 import { stentReads } from './stent-reads.ts';
@@ -59,7 +64,8 @@ import { Vector3 } from 'three';
 import { presenceOf, type PresenceFrame } from '../vessels/network.ts';
 import { PLATE_BOUNDS, FIGURE_Z } from '../anatomy/placeholder.ts';
 import { showNumber, restyle, writeTone, writeTint } from './roll.ts';
-import { StationExtras, NO_EXTRAS, type Extras } from './readings.ts';
+import { StationExtras, NO_EXTRAS, type ReadEnv } from './readings.ts';
+import { EarlierReads, earlierFp } from './earlier.ts';
 import { useLens } from '../lenses/store.ts';
 import { useCompare } from '../../ui/compare/store.ts';
 import { useBlood } from '../blood/options.ts';
@@ -80,7 +86,7 @@ function inHalf(b: Box, side: 'twin' | 'main'): Box {
 
 const NODE_AT = new Map<string, number>((NODES as unknown as { id: string }[] | [string][]).map((n, i) => [Array.isArray(n) ? n[0] : (n as { id: string }).id, i]));
 
-/** The stations either side of a narrowed vessel (2D `flagged`: the findings name them). */
+/** The stations either side of a narrowed vessel (the findings name them). */
 function stenosedNodes(): string[] {
   const sten = (shownParams() as { stenosis?: Record<string, number> } | null)?.stenosis;
   const out: string[] = [];
@@ -100,7 +106,7 @@ interface Rec {
   anchor?: HTMLElement;
   shown: boolean;
   tx: string; op: string;
-  form: number;
+  form: number; plain?: boolean;
   word?: string;
   size: string;
   value: string;
@@ -149,11 +155,12 @@ export function LabelLayer() {
   useEffect(() => {
     const root = layer.current!, probeRoot = probeLayer.current!;
     const ui = useUi;
-    const readings = new StationExtras();
+    const readings = new StationExtras(), earlier = new EarlierReads();
+    const streamWas = new Map<string, Stream[]>();
     const stentView = stentReads(() => lookRef.current);
     const measure = makeMeasure();
     // (one share of the frame for both figures' placements: each frame's tags phase opens it, and each controller is given what is left of it when it runs: ride.ts LABELS_SHARE_MS)
-    let shareEnd = 0;
+    let shareEnd = 0, figTop: number | null = ui.getState().boxes.data?.y ?? null;   // (figTop: the instrument card's top, or where its glide is taking the figure's foot)
     // (real time: the share is the labels' COST in a frame; on page time it shrank with the clock's speed, a snapshot's 200x left the solver microseconds a frame and its names moving 20 s)
     const shareLeft = (): number => Math.max(0, shareEnd - clock.nowReal());
     const deps: LabelDeps = {
@@ -178,6 +185,7 @@ export function LabelLayer() {
       figureH: () => { const a = sceneApi.project(plateTop, plateA), b = sceneApi.project(plateBottom, plateB); return Math.abs(b.y - a.y); },
       vp: () => ui.getState().vp,
       words: () => ui.getState().boxes.words,
+      keyFoot: () => keyFoot(ui.getState().vp, figTop),
       barMore: () => pillExtra(ui.getState().vp, useRecording.getState().phase === 'recording'),
       reversed: (edge) => { const f = latest.frame, ref = patient.reference; if (!f) return false; const k = indexOf(edge); return flowReversed(f.Qf[k] ?? 0, ref ? (ref.Q[k] ?? 0) : 0); },
       pressure: (node) => { const f = settledFrame(latest.frame), i = NODE_AT.get(node); return f && i !== undefined ? (stationP(f, node, f.Pf) ?? null) : null; },   // (the bottom bar's number where it has one, else the shown node pressure: a label, a card and the bar never disagree)
@@ -196,17 +204,23 @@ export function LabelLayer() {
         const ref = patient.reference;
         // (a station's change counts from the healthy patient's number of the same kind as the one it prints: ui/action/read.ts refStationP)
         const refStation = !cmp.snap && cel.lens.refIsHealthy ? (id: string) => refStationP(ref, id) : null;
-        return readings.read(node, P, {
+        const env: ReadEnv = {
           f: f as never, healthy: ref ? { Q: ref.Q } : null, refP: cel.lens.sinceReference, refStation, lens, key: useLabels.getState().key,
           cmp: !!cmp.snap, before: !cel.lens.refIsHealthy, presenting: flags.presenting, selected: flags.selected, lit: flags.lit,
           veinShown: (edge) => { const v = NETWORK_BY_ID.get(edge); return !!v && v.tone !== 'artery' && deps.drawn!(v as never); }, params: shownParams(),
-        });
+        };
+        const ex = readings.read(node, P, env);
+        // (the printed notes keep their own figures: a page has the earlier figure beside the new one. One reference a figure: no "vs healthy" where the slide counts from an earlier one)
+        if (notesNames.on || !earlierFp()) return ex;
+        const was = earlier.read(node, P, ex, env);
+        return { ...ex, delta: '', ...(was ? { was } : {}) };
       },
+      streams: (edge) => { const s = streamsOf(cel.lens.data, indexOf(edge), streamWas.get(edge)); streamWas.set(edge, s); return s; },
       hidden: () => cel.circuit.t > 0 || cel.circuit.toCircuit || cel.diving || figurePending(),   // (the station names and their values stand only where the body is settled: not over a dive, going in or coming back; the small views have their own captions)
       anatomy: () => cel.view === 'body' && cel.circuit.t === 0 && !cel.circuit.toCircuit && !cel.diving,   // (the readout callouts: only where the body stands settled, never over a dive, going in or coming back)
-      // the varices and the fundal varices: 2D's hasVarices (a label only where the patient has them; the one whose card is open stays)
+      // the varices and the fundal varices: hasVarices (a label only where the patient has them; the one whose card is open stays)
       present: (id) => {
-        const sel = useSelection.getState().sel, m = (latest.frame as unknown as { metrics?: { varix?: { present?: boolean }; gastricVarix?: { present?: boolean; d?: number } } } | null)?.metrics;
+        const sel = useSelection.getState().sel, m = figureMetricsOf(latest.frame) as { varix?: { present?: boolean }; gastricVarix?: { present?: boolean; d?: number } } | undefined;
         if (sel?.type === 'organ' && sel.id === (id === 'VAR' ? 'varices' : 'gastric')) return true;
         return id === 'VAR' ? !!m?.varix?.present : (m?.gastricVarix?.d ?? 0) > 0 && !!m?.gastricVarix?.present;
       },
@@ -290,7 +304,7 @@ export function LabelLayer() {
         return rec;
       }
     };
-    for (const s of [...STATIONS, ...STENT_STATIONS]) for (const ghost of [false, true]) recs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));
+    for (const s of [...STATIONS, ...STENT_STATIONS, ...STREAM_STATIONS]) for (const ghost of [false, true]) recs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));
     // the split orbit's twin has its own names, the organs' (a second controller below): each organ's two pictures, drawn in the same layer
     const twinRecs = new Map<string, Rec>();
     for (const s of STATIONS) if (s.kind === 'organ') for (const ghost of [false, true]) twinRecs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));
@@ -325,7 +339,10 @@ export function LabelLayer() {
     const pushState = () => {
       const l = useLabels.getState();
       const { organNames, organOnly } = l;
-      ctl.setState({ named: l.named, shown: l.shown, tones: l.tones, picked: usePick.getState().picked, cath: l.cath, organNames, organOnly, quiet: l.quiet, panel: l.panel, proc: l.proc, key: l.key, presenting: l.presenting });
+      ctl.setState({
+        named: l.named, shown: l.shown, compared: l.compared, tones: l.tones, picked: usePick.getState().picked, cath: l.cath, organNames, organOnly,
+        quiet: l.quiet, panel: l.panel, proc: l.proc, key: l.key, presenting: l.presenting, streams: useLens.getState().lens === 'firstpass',
+      });
       // (the twin names the organs the slide names, with the page's own rules: `organ:` ids; no key, no card, nothing picked)
       const organs = new Set([...l.shown].filter((id) => id.startsWith('organ:')));
       twinCtl.setState({
@@ -337,22 +354,25 @@ export function LabelLayer() {
     const offLabels = useLabels.subscribe(pushState);
     // (a twin coming or going moves both halves' bounds: both place again)
     const offSplit = useSplitUi.subscribe((s, p) => { if (s.on !== p.on || s.cx !== p.cx) { ctl.markDirty(); twinCtl.markDirty(); clock.invalidate('labels-split'); } });
-    const offPick = usePick.subscribe(pushState);
-    // the 2D type at this screen (sizes follow the short side) and the look's own ink, halo and ring: written on the layer, never in a frame
+    const offPick = usePick.subscribe(pushState), offLens = useLens.subscribe(pushState);
+    // the type at this screen (sizes follow the short side) and the look's own ink, halo and ring: written on the layer, never in a frame
     const putVars = (v: Record<string, string>) => { for (const [k, val] of Object.entries(v)) root.style.setProperty(k, val); };
-    const applyType = () => { const { vp } = ui.getState(); putVars(typeVars(vp)); putVars(lookVars(lookRef.current, vp)); putVars(cathVars(vp)); putVars(cathLook(lookRef.current)); ctl.invalidateForms(); clock.invalidate('labels-type'); };
+    // (the key wears the names' halo where it stands bare on the figure; it has a layer of its own)
+    const haloKey = () => { for (const k of ['--lb-halo', '--lb-halo-w']) keyLayer.current?.style.setProperty(k, root.style.getPropertyValue(k)); };
+    const applyType = () => { const { vp } = ui.getState(); putVars(typeVars(vp)); putVars(lookVars(lookRef.current, vp)); putVars(cathVars(vp)); putVars(cathLook(lookRef.current)); haloKey();
+      ctl.invalidateForms(); clock.invalidate('labels-type'); };
     applyType();
-    const offTests = useTestsRoom.subscribe(() => { ctl.markDirty(); clock.invalidate('labels-tests'); });
-    // (the case's cards and bar, the view pill, the zoom pill and the dock: the names place again when any of them moves)
-    const offChrome = chromeClaims.subscribe(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-tests'); });
-    // (the © settles after the cards: the names and the callouts place again off it)
-    const offCredit = creditClaim.subscribe(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-tests'); });
-    const offUi = ui.subscribe((s, p) => { if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp) { ctl.markDirty(); clock.invalidate('labels-boxes'); } });
+    // (every wall the names keep off, the one list each label layer hears: figure-walls.ts. The names and the callouts place again at rest when any moves)
+    const offWalls = onFigureWalls(() => { ctl.markDirty(); figCards.markDirty(); clock.invalidate('labels-walls'); }, ANATOMY_OWN_WALLS);
+    const offUi = ui.subscribe((s, p) => {
+      if (s.boxes !== p.boxes) figTop = s.boxes.data?.y ?? null;
+      else if (s.roomHint && s.roomHint !== p.roomHint) figTop = s.roomHint.free.y + s.roomHint.free.h;
+      if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp || s.roomHint !== p.roomHint) { ctl.markDirty(); clock.invalidate('labels-boxes'); }
+    });
     applyTypeRef.current = applyType;
     const offLink = linkLabelsToDeck();
     const refonts = () => { measure.reset(); ctl.invalidateForms(); clock.invalidate('labels-fonts'); };
-    void document.fonts?.ready.then(refonts);
-    document.fonts?.addEventListener?.('loadingdone', refonts);
+    const offFonts = onFontsArrive(refonts);
 
     // ── the frame: the clock's tags phase ──
     let hold: { release(): void } | null = null;
@@ -406,7 +426,13 @@ export function LabelLayer() {
       else if (!wantFrames && hold) { hold.release(); hold = null; }
     }, 0, { name: 'LabelLayer' });
 
-    return () => { warm.cancel(); figCards.destroy(); offLines(); offFigure(); cath.destroy(); clampMarks.destroy(); waistBrackets.destroy(); probeLabels.destroy(); offHits(); offTags(); offLabels(); offSplit(); offPick(); offUi(); offTests(); offChrome(); offCredit(); offLink(); offRec(); ro.disconnect(); keyMo.disconnect(); document.fonts?.removeEventListener?.('loadingdone', refonts); hold?.release(); root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()); };
+    // (one list, run in a loop: a remover added above is never left out of a hand-kept line, 19 Dec review C-16)
+    const offs: (() => void)[] = [
+      () => warm.cancel(), () => figCards.destroy(), offLines, offFigure, () => cath.destroy(), () => clampMarks.destroy(), () => waistBrackets.destroy(), () => probeLabels.destroy(),
+      offHits, offTags, offLabels, offSplit, offPick, offLens, offUi, offWalls, offLink, offRec, () => ro.disconnect(), () => keyMo.disconnect(), offFonts, () => hold?.release(),
+      () => root.querySelectorAll('.lb, .lb-lead, .lb-anchor').forEach((e) => e.remove()),
+    ];
+    return () => { for (const off of offs) off(); };
   }, []);
 
   return (
@@ -415,7 +441,7 @@ export function LabelLayer() {
       </div>
       <div ref={probeLayer} className="lb-layer lb-probe-layer" aria-hidden="true" />
       {/* the key has a layer of its own, over the cards: it stands beside the slide pill, joined to it (key-dock.ts), and the labels' layer is under the cards */}
-      <div ref={keyLayerAt} className="lb-layer lb-key-layer" aria-hidden="true">
+      <div ref={keyLayerAt} className="lb-layer lb-key-layer" data-figure={wordsOnTop(vpNow) ? '' : undefined} aria-hidden="true">
         <div ref={keyHost} className="lb-key-wrap">
           {keyItems.map((it) => <KeyBody key={it.id} model={it.model} vp={vpNow} leaving={it.leaving} />)}
         </div>
@@ -451,20 +477,18 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   // (the key is drawn from its corner on the pill, growing left and up, so it is never placed by a size or by an earlier lens's box: key-dock.ts keyCorner)
   // In still captures avoid reusing separately composited glyphs from a previous slide.
   const flat = placementPass && d.kind !== 'key';
-  const tx = d.kind === 'key' && d.dock ? keyTransform(d.dock.box)
-    : flat ? `translate(${px(d.x)}px,${px(d.y)}px)` : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
-  if (tx !== r.tx && d.kind !== 'key') el.style.willChange = flat ? 'auto' : '';
-  if (tx !== r.tx) { el.style.transform = tx; r.tx = tx; }
+  if (d.kind === 'key') placeKey(r, d.dock);
+  else {
+    const tx = flat ? `translate(${px(d.x)}px,${px(d.y)}px)` : `translate3d(${px(d.x)}px,${px(d.y)}px,0)`;
+    if (tx !== r.tx) { el.style.willChange = flat ? 'auto' : ''; el.style.transform = tx; r.tx = tx; }
+  }
   // (a label crossing to a new spot or new words: this picture's share of the label's opacity; the ring is the label's own)
   // (the key's wrap never fades: each key fades itself with the glass, labels.css; the wrap stays up for as long as the controller draws it)
   const op = d.kind === 'key' ? '1' : String(Math.round(d.alpha * d.mix * 1000) / 1000);
   if (op !== r.op) { el.style.opacity = op; r.op = op; }
   const ringOp = String(Math.round(d.ringAlpha * 1000) / 1000);
   if (d.kind === 'key') {
-    // (the pill's height as its least, so the two are one control; where it is joined to the pill)
-    const dock = d.dock, minh = `${dock?.minH ?? 0}px`, at = dock?.at ?? '';
-    if (el.style.getPropertyValue('--lb-key-minh') !== minh) el.style.setProperty('--lb-key-minh', minh);
-    if ((el.getAttribute('data-at') ?? '') !== at) { if (at) el.setAttribute('data-at', at); else el.removeAttribute('data-at'); }
+    const dock = d.dock;
     // (its box, for the pill: the pill's one glass grows by it to take the key in, PresenterBar; written only when it changes, never per frame)
     if (dock) {
       const w = Math.round(dock.box.x1 - dock.box.x0), h = Math.round(dock.box.y1 - dock.box.y0), was = useLabels.getState().keyBox;
@@ -473,6 +497,7 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
     return;
   }
   // a new spot or form is taken while the label is invisible: its size and words are written then, never in a visible frame
+  if (!!r.plain !== !!d.plain) { r.plain = !!d.plain; r.form = NaN; r.geoWord = undefined; writeSize(el, useUi.getState().vp, r.plain); }
   if (d.form !== r.form || r.word !== d.word || r.size !== `${d.w}x${d.h}` || r.rev !== d.rev) {
     r.form = d.form; r.word = d.word; r.size = `${d.w}x${d.h}`; r.rev = d.rev;
     el.style.width = `${px(d.w)}px`; el.style.height = `${px(d.h)}px`;
@@ -487,7 +512,7 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
       if (d.bare) el.setAttribute('data-bare', ''); else el.removeAttribute('data-bare');
       el.dataset.form = word ? '0' : '2';   // ('2' is the number alone, whatever index the form has: the solver's third form is the full name with its reading bare, whose gap was zeroed here: "Left portal vein22.4", capture 572259fd)
       if (d.rev) el.setAttribute('data-rev', ''); else el.removeAttribute('data-rev');
-      el.style.setProperty('--b', `${px(baselineAt(d.h, d.pad.y, nameAbove(linesOf(word), useUi.getState().vp)))}px`);
+      el.style.setProperty('--b', `${px(baselineAt(d.h, d.pad.y, nameAbove(linesOf(word), { ...useUi.getState().vp, plain: !!d.plain })))}px`);
     }
   }
   if (d.kind === 'station') notesTags(r, d);
@@ -501,7 +526,7 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
         if (d.note) el.setAttribute('data-note', ''); else el.removeAttribute('data-note');
       }
     }
-    // a stent point's number colour (the velocity lens's against the stent's own normal), the point the Doppler samples (its name in bold) and the colour the slide's words give this station (2D .lb.term).
+    // a stent point's number colour (the velocity lens's against the stent's own normal), the Doppler's point (its name in bold) and the colour the slide's words give this station (.lb.term).
     // Each is part of the label's look, which is in LabelFader's key: a change of it crosses over like new words (this picture is written while it stands at zero, the old one keeps the old look in its ghost),
     // so it is written here plainly. The station's ring is not crossed by the fader (it has no ghost): it restyles.
     const tint = d.tint ?? '', tone = d.tone ? toneCss(d.tone) : '', gate = !!d.gate;
@@ -535,30 +560,30 @@ function paint(r: Rec, d: Draw, ctl: LabelController): void {
   }
 }
 
-/** A stent's own label written as lines (stent-labels.ts encodeGeo): each line a row of runs at the 2D sizes of this screen, its baseline where the 2D app writes it. Written when its words change, while it is invisible. */
+/** A stent's own label written as lines (stent-labels.ts encodeGeo): each line a row of runs at this screen's sizes. Written when its words change, while it is invisible. */
 function writeGeo(r: Rec, word: string): void {
   if (!r.geo || r.geoWord === word) return;
   r.geoWord = word;
-  const vp = useUi.getState().vp;
+  const vp = { ...useUi.getState().vp, plain: !!r.plain };
   r.geo.textContent = '';
   for (const line of decodeGeo(word)) {
     const row = document.createElement('div');
     row.className = 'lb-gl';
-    const h = geoLineSize(line, vp, (t, size) => t.length * size * 0.56).h;   // (only the height is used: the line's tallest run at the 2D line height)
+    const h = geoLineSize(line, vp, (t, size) => t.length * size * 0.56).h;   // (only the height is used: the line's tallest run at the line height)
     row.style.height = `${px(h)}px`; row.style.setProperty('--b', `${px(baselineAt(h, 0))}px`);
     line.forEach((run, i) => {
       const sp = document.createElement('span');
       sp.className = `lb-g-${run.k}`;
       sp.textContent = run.t;
       sp.style.fontSize = `${px(geoPx(run, vp))}px`; sp.style.fontWeight = String(run.weight);
-      if (i) sp.style.marginLeft = `${px(geoGapPx(run))}px`;
+      if (i) sp.style.marginLeft = `${px(geoGapPx(run, vp))}px`;
       row.appendChild(sp);
     });
     r.geo.appendChild(row);
   }
 }
 
-/** The key's pill: the lens named, then its scale or its named swatches (the 2D app's presenter.js keyNodes). */
+/** The key's pill: the lens named, then its scale or its named swatches. */
 type KeyM = NonNullable<ReturnType<typeof keyModel>>;
 const KEY_BLEND_MS = D_SMALL;
 /** The keys on show: the one the slide has, and each one it replaces while it fades out (key-items.ts). */
@@ -574,6 +599,17 @@ function useKeyBlend(model: KeyM | null): KeyItem<KeyM>[] {
     return () => clock.cancel(t);
   }, [gone]);
   return st.items;
+}
+
+/** The one-line key's scale: a long bar with the legend's numbers under their places (Mohammad, 23 Dec 2026; docs/approved/lens-key.md). */
+function RuledBar({ model }: { model: KeyM }) {
+  const [a, b] = ruledEnds(model), s = model.scale!;
+  return (
+    <span className="lb-ruled" style={{ marginInline: `${a.toFixed(3)}em ${b.toFixed(3)}em` }}>
+      <i className="lb-ruled-bar" style={{ background: s.gradient }} />
+      {s.nums.map((n) => <span key={n.text} className="lb-ruled-n" style={{ left: `${n.at.toFixed(1)}%` }}>{n.text}</span>)}
+    </span>
+  );
 }
 
 function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof useUi.getState>['vp']; leaving: boolean }) {
@@ -600,7 +636,8 @@ function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof us
       {(named || model.unit) && <b>{named && model.name}{named && model.unit && ' '}
         {model.unit && <span className="lb-unit" data-alone={named ? undefined : ''} data-line={unitLine ? '' : undefined}>{model.unit}</span>}
       </b>}
-      {model.scale && (
+      {model.scale && form === 'line' && <RuledBar model={model} />}
+      {model.scale && form === 'stack' && (
         <span className="lb-ends" data-under={under}>
           <span className="lb-lo">{model.scale.lo}</span>
           {model.scale.halves

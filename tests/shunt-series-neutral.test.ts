@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { seriesToken, seriesInk, seriesAttrs } from '../src/ui/text/series-tone.ts';
-import { TILE, DERIVED_TILE } from '../src/ui/deck/from2d/table-marks.js';
+import { TILE, DERIVED_TILE } from '../src/ui/deck/kit/table-marks.js';
 
 test('the shunted share is the slate series colour (the right atrium\'s neutral), never the green of the wall and the albumin', () => {
   assert.equal(seriesToken('shunt'), '--tr-ra');

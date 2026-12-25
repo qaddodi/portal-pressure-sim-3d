@@ -1,8 +1,8 @@
 // The screen report's readers for the 3D app: one reader per part of what is on the screen, each handed the same two plain objects (the app's stores, app.ts; the page's
-// layout, raw.ts) and writing one JSON part and the words for it. Part names and the page part's fields are the 2D report's, so a 2D and a 3D report compare.
-// THE ONE RULE FOR READERS (the 2D app's): a reader takes the painter's own record and works nothing out a second way. No DOM and no app import here: a Node test hands in
+// layout, raw.ts) and writing one JSON part and the words for it. Part names and the page part's fields are the report's, so two reports compare.
+// THE ONE RULE FOR READERS: a reader takes the painter's own record and works nothing out a second way. No DOM and no app import here: a Node test hands in
 // made-up objects.
-import { registerReader } from '../core/registry.copied.js';
+import { registerReader } from '../core/registry.js';
 import type { AppSnapshot } from './app.ts';
 import type { RawDom, RawCard, RawLabel } from './raw.ts';
 
@@ -75,8 +75,17 @@ registerReader({
 // ── accessibility ──
 registerReader({
   id: 'a11y', owner: 'src/ui/a11y/describe.ts', order: 85,
-  read: ({ dom }: Ctx) => ({ lang: dom.a11y.lang, live: dom.a11y.live, figureName: dom.a11y.figureName, figureDescription: dom.a11y.figureDescription, reduced: dom.a11y.reduced, controls: dom.a11y.focusable, unnamed: dom.a11y.unnamed.slice(0, 12), cues: { n: dom.cues.length, bare: dom.cues.filter((c) => !c.text && !c.named).slice(0, 12).map((c) => ({ el: c.el, tone: c.tone })) } }),
-  text: (a: any) => [`Accessibility: lang ${a.lang || 'missing'}, live region ${a.live ? 'present' : 'MISSING'}, figure ${a.figureName ? 'named' : 'UNNAMED'}${a.figureDescription ? ` and described ("${a.figureDescription}")` : ', not yet described'}; Reduce Motion ${a.reduced ? 'on' : 'off'}; ${a.controls} controls, ${a.unnamed.length} without a name; ${a.cues.n} colour cues, ${a.cues.bare.length} with no words behind them.`],
+  read: ({ dom }: Ctx) => ({
+    lang: dom.a11y.lang, live: dom.a11y.live, figureName: dom.a11y.figureName, figureDescription: dom.a11y.figureDescription, reduced: dom.a11y.reduced,
+    controls: dom.a11y.focusable, unnamed: dom.a11y.unnamed.slice(0, 12), headings: dom.a11y.headings?.slice(0, 80),
+    cues: { n: dom.cues.length, bare: dom.cues.filter((c) => !c.text && !c.named).slice(0, 12).map((c) => ({ el: c.el, tone: c.tone })) },
+  }),
+  text: (a: any) => [
+    `Accessibility: lang ${a.lang || 'missing'}, live region ${a.live ? 'present' : 'MISSING'}, figure ${a.figureName ? 'named' : 'UNNAMED'}`
+    + `${a.figureDescription ? ` and described ("${a.figureDescription}")` : ', not yet described'}; Reduce Motion ${a.reduced ? 'on' : 'off'}; `
+    + `${a.controls} controls, ${a.unnamed.length} without a name; ${a.headings ? `${a.headings.length} headings` : 'headings not read'}; `
+    + `${a.cues.n} colour cues, ${a.cues.bare.length} with no words behind them.`,
+  ],
 });
 
 // ── the play bar's readouts ──

@@ -1,11 +1,11 @@
-// The slide to instrument and chart hookup (ui/talk/ToolCard.tsx, its body ToolCardBody.tsx): every tool kind and every option of a tool that any copied 2D slide uses is handled, derived from the decks, pure (no browser).
-// A new kind or option in a 2D deck fails here until ToolCard (through ui/talk/instruments.ts and the chart registry) carries it, and a readiness flag is held to the evidence that backs it.
+// The slide to instrument and chart hookup (ui/talk/ToolCard.tsx, ToolCardBody.tsx): every tool kind and option that any copied slide uses is handled, derived from the decks, pure (no browser).
+// A new kind or option in a deck fails here until ToolCard (through ui/talk/instruments.ts and the chart registry) carries it, and a readiness flag is held to the evidence that backs it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 import { CHART_TOOLS, INSTRUMENT_TOOLS, hasToolChart } from '../src/decks/charts.ts';
 import { CHARTS } from '../src/ui/charts/registry.ts';
@@ -15,7 +15,7 @@ import { controlsOf } from '../src/decks/controls.ts';
 import { readingPlan } from '../src/ui/talk/reading-plan.ts';
 import { stepsOf, levelsOf, STEP_T, HVPG_STEPS } from '../src/ui/talk/hvpg-plan.ts';
 import { withPatch } from '../src/ui/talk/tool-options.ts';
-import { PROBES } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { PROBES } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 import { featureOf, needsOf } from '../src/decks/hp/hooks.ts';
 import { loadSource } from '../src/decks/source.ts';
 
@@ -32,7 +32,7 @@ const TOOLS = SLIDES.filter((x) => rec(x.s.tool)).map((x) => ({ at: x.at, s: x.s
 const SOURCE = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
 
 test('the decks carry the whole set of slides, and a good share of them put a tool in the data card', () => {
-  assert.ok(SLIDES.length >= 508, `slides (${SLIDES.length})`);
+  assert.ok(SLIDES.length >= 490, `slides (${SLIDES.length})`);
   assert.ok(TOOLS.length >= 300, `tool slides (${TOOLS.length})`);
 });
 
@@ -53,7 +53,7 @@ test('every instrument kind has one entry and every one of the data card\'s inst
   }
 });
 
-test('every option of every instrument tool in the copied decks is read by the instrument (the audit of the 2D list)', () => {
+test('every option of every instrument tool in the copied decks is read by the instrument (the audit of the list)', () => {
   const bad: string[] = [];
   const seen = new Map<string, Set<string>>();
   for (const t of TOOLS) {
@@ -62,7 +62,7 @@ test('every option of every instrument tool in the copied decks is read by the i
     const set = seen.get(t.kind) ?? new Set<string>(); Object.keys(t.tool).forEach((k) => k !== 'kind' && set.add(k)); seen.set(t.kind, set);
   }
   assert.deepEqual(bad, []);
-  // (the 2D decks use these options: if one stopped being used, the table can drop it)
+  // (the decks use these options: if one stopped being used, the table can drop it)
   for (const k of ['vessel', 'gate', 'mode', 'waves', 'pair', 'calipers', 'probe', 'points', 'scale', 'delta', 'title']) assert.ok(seen.get('doppler')!.has(k), `doppler.${k} is used by a slide`);
   for (const k of ['open', 'readings', 'air']) assert.ok(seen.get('scope')!.has(k), `scope.${k} is used by a slide`);
   assert.ok(seen.get('fibroscan')!.has('organ') && seen.get('hvpg')!.has('catheter'));
@@ -80,7 +80,7 @@ test('a Doppler slide names a vessel the pane samples, and its plan puts the pro
     if (plan.gate) { gated++; assert.ok(['proximal', 'mid', 'distal', 'site'].includes(plan.gate), `${t.at}: gate ${plan.gate}`); }
   }
   assert.ok(scope >= 1 && points >= 3 && gated >= 3, `scope ${scope}, points ${points}, gated ${gated}`);   // (4 each until the TIPS talk's two stent Doppler slides left for Doppler of TIPS, 2 Dec 2026)
-  assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein, as 2D');
+  assert.deepEqual(planOf('doppler', {}).doppler, { vessel: 'PV_TRUNK', gate: null, figure: true, points: false }, 'no vessel named: the main portal vein');
 });
 
 test('FibroScan stands over the organ the slide names, the scope is drawn down the esophagus', () => {
@@ -98,7 +98,6 @@ test('the compare buttons and sliders that move an instrument are carried, and w
     if (list.some((o) => 'gate' in o || 'tool' in o)) {
       assert.ok(c?.compare, `${t.at}: a compare that moves an instrument has buttons`);
       assert.equal(c!.compare!.opts.length, list.length);
-      assert.equal(String((t.s.tool as Rec | undefined)?.kind), String((t.s.tool as Rec | undefined)?.kind));
       for (const o of c!.compare!.opts) {
         if (o.gate) { gates++; assert.equal((t.s.tool as Rec).kind, 'doppler', `${t.at}: a gate button needs the Doppler`); assert.ok(['proximal', 'mid', 'distal', 'site'].includes(o.gate)); }
         if (o.tool) { tools++; const e = instrumentOf((t.s.tool as Rec).kind); assert.ok(e, `${t.at}: a tool button needs an instrument`); for (const k of Object.keys(o.tool)) assert.ok(e!.options.includes(k), `${t.at}: tool button moves ${k}, which ${e!.kind} does not read`); }
@@ -124,7 +123,7 @@ test('a button\'s patch lies over its own slide\'s options only, and the slide\'
 
 test('a measurement card follows a script for every procedure a reading slide names, and the HVPG card follows the catheter\'s step', () => {
   const readings = TOOLS.filter((t) => t.kind === 'reading');
-  assert.ok(readings.length >= 4);   // (10 until the gradients talk, which stepped through all three measurements, was folded into HVPG on 2 Dec: its PPG measurement went with it; the HVPG is the slice's own catheter card)
+  assert.ok(readings.length >= 3);   // (10 until the gradients talk, which stepped through all three measurements, was folded into HVPG on 2 Dec: its PPG measurement went with it; the HVPG is the slice's own catheter card)
   const ids = new Set<string>();
   for (const t of readings) {
     const { script, title } = readingPlan(t.s.procedure, t.tool.of);

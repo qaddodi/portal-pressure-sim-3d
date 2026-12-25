@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
-import { EDGE_IDS, EDGE_COUNT, fillVesselData, indexOf, hasVessel } from '../src/engine/vessel-data.ts';
+import { EDGE_IDS, EDGE_COUNT, fillVesselData, VesselFillState, indexOf, hasVessel } from '../src/engine/vessel-data.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 
 const fixture = JSON.parse(readFileSync('tests/fixtures/csph-fingerprint.json', 'utf8'));
@@ -20,7 +20,7 @@ function assertClose(got: unknown, want: unknown, path: string): void {
   } else assert.deepEqual(got, want, path);
 }
 
-test('the slice patient (csph) reads the same numbers through the host as the recorded fingerprint (equal to the 2D app\'s)', async () => {
+test('the slice patient (csph) reads the same numbers through the host as the recorded fingerprint', async () => {
   const fp = await csphFingerprint();
   assertClose(JSON.parse(JSON.stringify(fp)), fixture, 'fingerprint');
   assert.ok(fp.hvpg >= 10);          // clinically significant: 10 or more
@@ -43,7 +43,7 @@ test('the data texture holds pressure, flow, width, downstream pressure per vess
   const Pf = Float32Array.from({ length: nodes }, (_, i) => i + 0.5);
   const Qf = Float32Array.from({ length: EDGE_COUNT }, (_, i) => i * 0.1);
   const D = Float32Array.from({ length: EDGE_COUNT }, (_, i) => 1 + i * 0.01);
-  const out = fillVesselData({ Pf, Qf, D }, new Float32Array(EDGE_COUNT * 4));
+  const out = fillVesselData({ Pf, Qf, D }, new Float32Array(EDGE_COUNT * 4), new VesselFillState());
   const i = indexOf('PV_TRUNK');
   assert.ok(Math.abs(out[i * 4 + 1]! - i * 0.1) < 1e-4);
   assert.ok(Math.abs(out[i * 4 + 2]! - (1 + i * 0.01)) < 1e-4);

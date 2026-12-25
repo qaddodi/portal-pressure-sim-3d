@@ -14,7 +14,8 @@ const bb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-baked.bin',
 const baked = decodeOrgans(bb.buffer.slice(bb.byteOffset, bb.byteOffset + bb.byteLength) as ArrayBuffer)!;
 // (the second levels are a file of their own, read after the first picture: the page's layers take them on arrival, organs/meshes.ts onOrganLod; here they are in before the scene is made)
 const lb = gunzipSync(readFileSync(new URL('../public/anatomy/organs-lod.bin', import.meta.url)));
-Object.assign(baked.lod, decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!.lod);
+const lateFile = decodeOrgans(lb.buffer.slice(lb.byteOffset, lb.byteOffset + lb.byteLength) as ArrayBuffer)!;
+Object.assign(baked.lod, lateFile.lod); Object.assign(baked.fine, lateFile.fine);
 const { CelScene } = await import('../src/scene/scene.ts');
 const B = budgets(import.meta.url);
 const CSS_W = 440, CSS_H = 894, DPR = 1.5;   // an iPhone's Anatomy
@@ -31,13 +32,13 @@ async function scene(zoom: number, level?: 0 | 1) {
   void level;
   return { sc, cam };
 }
-const ORGANS_LOD = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
+const ORGANS_LOD = ['stomach', 'spleen', 'kidney-l', 'heart-ra', 'duodenum', 'bowel', 'colon'], BY_SIZE = ['stomach', 'spleen', 'kidney-l', 'heart-ra'];
 
 test('the whole-figure fit on a phone draws the organs\' second level', async () => {
   const { sc } = await scene(1);
   const d = sc.disease.organs.detail as Record<string, number>;
   assert.deepEqual(Object.keys(d).sort(), [...ORGANS_LOD].sort());
-  for (const id of ORGANS_LOD) assert.equal(d[id], 1, `${id} at the fit is drawn at level 1`);
+  for (const id of BY_SIZE) assert.equal(d[id], 1, `${id} at the fit is drawn at level 1`);
 });
 
 test('close in, the organs go back to their finest level', async () => {
@@ -56,4 +57,34 @@ test('triangles sent per pass at the phone fit stay under their ceilings', async
   assert.ok(got.vessels!.facing <= B.VESSELS_FACING_MAX!, `vessels pass facing ${got.vessels!.facing} > ${B.VESSELS_FACING_MAX}`);
   assert.ok(got.organMap!.sent <= B.ORGAN_MAP_SENT_MAX!, `organ map sent ${got.organMap!.sent} > ${B.ORGAN_MAP_SENT_MAX}`);
   assert.ok(got.backMask!.sent <= B.BACK_MASK_SENT_MAX!, `back mask sent ${got.backMask!.sent} > ${B.BACK_MASK_SENT_MAX}`);
+});
+
+test('every organ with two levels is coarse at the phone\'s fit (the gut too since his yes, 19 Dec), and fine drawn three times as tall', async () => {
+  const { sc, cam } = await scene(1);
+  const lay = sc.disease.organs, at = (): Record<string, number> => lay.detail as Record<string, number>;
+  for (const [id, lv] of Object.entries(at())) assert.equal(lv, 1, `${id} at the phone's fit is coarse by its size`);
+  const coarse = countLayer(sc.scene, cam, PASSES.organs).sent;
+  try {
+    lay.setDetail(cam, 3 * CSS_H * DPR);
+    for (const [id, lv] of Object.entries(at())) assert.equal(lv, 0, `${id} drawn large is fine`);
+    const fine = countLayer(sc.scene, cam, PASSES.organs).sent;
+    assert.ok(coarse < fine * 0.85, `the coarse levels send ${coarse} triangles against ${fine}`);
+  } finally { lay.setDetail(cam, CSS_H * DPR); }
+});
+
+test('the body draws its own share of a tube\'s rings, both ends among them, and the Circuit every ring from the first of the change', async () => {
+  const { sc } = await scene(1);
+  const { bodyRingsOf } = await import('../src/scene/vessels/body-rings.ts');
+  const { NETWORK_BY_ID } = await import('../src/scene/vessels/network.ts');
+  const g = sc.vesselObject('C4').toonMesh.geometry, all = g.drawRange.start, body = g.drawRange.count, ix = g.index.array as ArrayLike<number>;
+  assert.ok(all > 0 && body < all / 2, `C4 sends ${body / 3} triangles of ${all / 3}`);
+  assert.equal(all + body, g.index.count, 'the two sets are the whole index');
+  const full = new Set(Array.from(ix).slice(0, all)), thin = new Set(Array.from(ix).slice(all));
+  assert.ok([...thin].every((v) => full.has(v)) && thin.has(0) && thin.has(Math.max(...full)), 'the body\'s vertices are the tube\'s own, from its first to its last');
+  assert.ok(bodyRingsOf(NETWORK_BY_ID.get('C4')!).every((n) => n >= 32), 'a tube keeps enough rings for a close look');
+  const { circT } = sc.circuit.shared;
+  circT.value = 0.01; sc.syncRings();
+  assert.deepEqual([g.drawRange.start, g.drawRange.count], [0, all], 'every ring as the change begins');
+  circT.value = 0; sc.syncRings();
+  assert.deepEqual([g.drawRange.start, g.drawRange.count], [all, body], 'and the body\'s share when it is back');
 });

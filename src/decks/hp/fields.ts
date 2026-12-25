@@ -1,4 +1,4 @@
-// Where every field of a 2D slide goes in the 3D app. A copied slide (src/decks/*/…copied.ts, the 2D deck's own fields) is read by several places; this table names, for each field,
+// Where every field of a slide goes in the 3D app. A copied slide (src/decks/*/…copied.ts, the deck's own fields) is read by several places; this table names, for each field,
 // the one that carries it, so a field nobody carries cannot appear unnoticed: tests/deck-card-fields.test.ts reads every slide of every deck, fails on a field this table
 // does not list, and holds each `slide` field to the Slide `slideOf` builds (a field of a copied slide that did not reach the Slide would be dropped quietly).
 //
@@ -8,7 +8,7 @@
 //   chart    read by a chart or instrument card from the copied slide itself (ui/talk/ToolCard.tsx hands it over whole)
 //   figure   drawn on the figure by another stream (glow, marks, callouts, the procedures): the slide's hooks list them until they land
 //
-// Nothing is typed per slide: the lists below are per FIELD NAME of the 2D deck format (src/ui/decks.js).
+// Nothing is typed per slide: the lists below are per FIELD NAME of the deck format (src/ui/decks.js).
 
 export type FieldHome = 'slide' | 'model' | 'scene' | 'chart' | 'figure';
 
@@ -20,7 +20,7 @@ export const FIELD_HOME: Record<string, FieldHome> = {
   // the data card and the controls on the teaching card
   visual: 'slide', tool: 'slide', lapse: 'slide', cath: 'slide', comm: 'slide', beats: 'slide',
   data: 'slide', tiles: 'slide', key: 'slide', delta: 'slide',
-  compare: 'slide', compareNoun: 'slide', whatIf: 'slide', response: 'slide', hvpgResp: 'slide', hvpgRule: 'slide', scales: 'slide',
+  compare: 'slide', compareNoun: 'slide', whatIf: 'slide', response: 'slide', hvpgResp: 'slide', hvpgRule: 'slide', scales: 'slide', ruler: 'slide',
   // (the response buttons' own gains and lines, decks/overlay/controls.ts)
   responseGains: 'slide', responseLines: 'slide',
   cols: 'slide', of: 'slide', vs: 'slide', asc: 'slide', rowHead: 'slide', foot: 'slide', note: 'slide', calm: 'slide', focusRow: 'slide', window: 'slide', numbers: 'slide',

@@ -58,6 +58,19 @@ test('the map is drawn once at a key, then kept while nothing moves; per-frame u
   map.dispose();
 });
 
+// His 24 Dec 3570e22b report, on the variceal bleed talk: the map was drawn again on every bleeding frame for the pool's own creep and ripple.
+test('the stomach pool creeping and rippling draws no map; its colour moving the wash still does', () => {
+  const f = fakeGl(), map = new OrganMap(), { scene, cam, m } = sceneWithOrgan();
+  const u = m.uniforms as Record<string, { value: Vector3 }>;
+  for (const n of ['poolA', 'poolLand', 'poolRun', 'poolDelta']) u[n] = { value: new Vector3() };
+  for (let i = 0; i < 10; i++) { for (const n of ['poolA', 'poolLand', 'poolRun']) u[n]!.value.x = i; map.render(f.gl, cam, scene, 400, 300, want); }
+  assert.equal(map.stats.drawn, 1, 'the pool moving alone keeps the map');
+  u.poolDelta!.value.x = 1;
+  map.render(f.gl, cam, scene, 400, 300, want);
+  assert.equal(map.stats.drawn, 2, 'the pool taking its colour is a change');
+  map.dispose();
+});
+
 test('a moved camera, a changed organ colour, a moved organ, a new size or the clear colour each draw again', () => {
   const f = fakeGl(), map = new OrganMap(), { scene, cam, organ, m } = sceneWithOrgan();
   const settle = () => { for (let i = 0; i < 4; i++) map.render(f.gl, cam, scene, 400, 300, want); };
@@ -126,4 +139,17 @@ test('the real figure: the key of the organ layers stands still at rest while th
     assert.notEqual(key(), k0, 'a different patient changes the organs, so the key moves');
   }
   s.dispose();
+});
+
+test('the organ map is a quarter while the camera moves and half at rest (his yes, 19 Dec), and keeps both sizes so a gesture never allocates', async () => {
+  const { MAP_MOTION, mapSide } = await import('../src/scene/organ-veil/organ-map.ts');
+  assert.equal(mapSide(1000), 500); MAP_MOTION.moving = true;
+  try { assert.equal(mapSide(1000), 250); } finally { MAP_MOTION.moving = false; }
+  const m = new OrganMap(), ensure = (w: number, h: number) => (m as unknown as { ensure(w: number, h: number): void }).ensure(w, h);
+  try {
+    ensure(500, 400); const half = ORGAN_VEIL_U.tOrgCol.value;
+    ensure(250, 200); const quarter = ORGAN_VEIL_U.tOrgCol.value;
+    ensure(500, 400); assert.equal(ORGAN_VEIL_U.tOrgCol.value, half, 'rest takes back the half map it had');
+    ensure(250, 200); assert.equal(ORGAN_VEIL_U.tOrgCol.value, quarter, 'the next move takes back the quarter one');
+  } finally { m.dispose(); }
 });

@@ -1,6 +1,5 @@
 // The vector and spline maths the background workers need, with no three.js in them: each method is three's own arithmetic in three's own order,
 // so a number made here equals the library's to the last bit (tests/worker-math.test.ts holds them against it).
-export type Triple = readonly [number, number, number];
 
 export class Vector3 {
   x: number; y: number; z: number;

@@ -1,5 +1,5 @@
-// The stiffness bar (2D: stiff-bar.js, host 'stiff'): Baveno VIII's rule of five under the FibroScan number, and the spleen's bar on the 100 Hz probe.
-// The cut-offs come from the engine copy (lsm-cuts.js, ssm-cuts.js), the words from the 2D file, the layout is its layout with every word at 12 px or more.
+// The stiffness bar: Baveno VIII's rule of five under the FibroScan number, and the spleen's bar on the 100 Hz probe.
+// The cut-offs come from the engine copy (lsm-cuts.js, ssm-cuts.js), the words from the stiffness-bar file, the layout is its layout with every word at 12 px or more.
 import { LSM_CUTS, LSM_STEPS, csphVerdict } from '../../../engine/hales/portal/lsm-cuts.js';
 import { SSM_CUTS, SSM_STEPS, ssmZone } from '../../../engine/hales/portal/ssm-cuts.js';
 import { plateletReading } from '../fmt.ts';
@@ -77,7 +77,7 @@ export interface SRect { x: number; y: number; w: number; h: number; r: number; 
 export interface StiffLayout { texts: SText[]; rects: SRect[]; /** the mark's triangle (x0,y0,x1,y1,x2,y2) or null with no reading */ mark: number[] | null; H: number }
 export interface StiffIn { lsm?: number | null; plt?: number | null; note?: boolean; organ?: Organ; ctx?: Context }
 
-/** The bar's drawing at width W and card type size f. Pure. Same order as the 2D layout; the sizes are never under 12 px. */
+/** The bar's drawing at width W and card type size f. Pure. Same order as the layout; the sizes are never under 12 px. */
 export function stiffLayout(W: number, f: number, meas: Measure, { lsm = null, plt = null, note = false, organ = 'liver', ctx: ctx0 = null }: StiffIn = {}): StiffLayout {
   const ctx = ctxFor(organ, ctx0), congested = !!ctx;
   const B = BARS[organ] ?? BARS.liver, spleen = B === BARS.spleen, zones = B.zones, AXIS = zones.at(-1)!.to;

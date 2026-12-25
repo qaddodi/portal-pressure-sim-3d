@@ -1,7 +1,7 @@
 // The vein a clot lies in, AS DRAWN: its pieces' own centrelines (the courses the tubes are built on, vessels/centreline.ts: depth, ends fitted to their trunks, the branching veins' taper),
 // the lumen's radius along them (tubes.ts radiusAtU), how opaque the vein is there (vessels/fade-alpha.ts) and which piece each place belongs to, so the live width of that piece
 // (vessels/live-width.ts) can scale it. A clot is sized from THIS and nothing else (Mohammad, 20 Nov: "the clots don't fill inside the blood vessels at all"). The root cause was that it was
-// sized from the vein's 2D course and the radius it was built at: a hepatic vein the engine narrows, tapers into the liver and fades there was drawn thin and faint, and its clot a thick solid
+// sized from the vein's course and the radius it was built at: a hepatic vein the engine narrows, tapers into the liver and fades there was drawn thin and faint, and its clot a thick solid
 // capsule lying over and beyond it.
 import { Vector3 } from 'three';
 import { JUNCTION_PIECES } from '../../engine/hales/portal/topology.js';
@@ -91,25 +91,6 @@ export function swellsOf(h: Host, D: ArrayLike<number> | null | undefined): Swel
   const out: Swells = h.pieces.map((p) => widthSwell(p.widthKind, p.baseD, D ? drawnShuntD(p.id, D[p.lens], (e) => D[indexOf(e)]) : undefined));
   const last = h.pieces[h.pieces.length - 1], om = last ? ostiumHostOf(last.id) : null, cm = om ? NETWORK_BY_ID.get(om) : undefined;
   if (cm) out.cava = widthSwell(cm.widthKind, cm.baseD, D ? D[indexOf(cm.lensId)] : undefined);
-  return out;
-}
-
-export interface HostPoint { p: Vector3; t: Vector3; /** the live lumen radius */ r: number; a: number }
-
-/** The vein at shares `shares` (0 to 1) of its arc length: the point, its heading, the lumen's live radius there (the piece's swell applied) and the vein's opacity. */
-export function hostAt(h: Host, swells: readonly number[], shares: readonly number[]): HostPoint[] {
-  const out: HostPoint[] = [];
-  let k = 1;
-  for (const sh of shares) {
-    const d = Math.min(1, Math.max(0, sh)) * h.length;
-    k = 1; while (k < h.s.length - 1 && h.s[k]! < d) k++;
-    const a = h.s[k - 1]!, span = h.s[k]! - a || 1, w = Math.min(1, Math.max(0, (d - a) / span));
-    const p = h.pts[k - 1]!.clone().lerp(h.pts[k]!, w), t = h.pts[k]!.clone().sub(h.pts[k - 1]!);
-    if (t.lengthSq() < 1e-14) t.set(1, 0, 0);
-    // (the swell of the piece the place is on; across a joint the two pieces' swells blend over the one step, as the shader's smooth joins do)
-    const s0 = swells[h.piece[k - 1]!] ?? 1, s1 = swells[h.piece[k]!] ?? 1;
-    out.push({ p, t: t.normalize(), r: (h.R[k - 1]! + (h.R[k]! - h.R[k - 1]!) * w) * (s0 + (s1 - s0) * w), a: h.A[k - 1]! + (h.A[k]! - h.A[k - 1]!) * w });
-  }
   return out;
 }
 

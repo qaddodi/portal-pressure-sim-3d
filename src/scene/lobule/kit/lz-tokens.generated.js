@@ -1,0 +1,11 @@
+// @ts-check
+export const LZ_TOKENS = {
+  'lz-shade': '#603A5C',
+  'lz-congestion': '#8C283C',
+  'lz-nutmeg': '#80162C',
+  'lz-zone-1': '#E86854',
+  'lz-zone-2': '#D6A05C',
+  'lz-zone-3': '#7C62CE',
+  'lz-hsc-body': '#96603E',
+  'lz-hsc-nucleus': '#603628',
+};

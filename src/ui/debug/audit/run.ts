@@ -25,6 +25,8 @@ export interface Reads {
   /** the renderer and stall instruments for the step (null: the renderer was not up) */
   gpu?: RowGpu | null;
   layout: LayoutRead | null;
+  /** a talk's slide is up, so at least one card must be */
+  slideUp?: boolean;
   /** the screen rules' findings for what is standing now */
   problems: { kind: string; text: string; where?: string }[];
   console: ConsoleLine[];
@@ -34,6 +36,9 @@ export interface Reads {
   /** every CSS animation and transition that ran since the mark, and the snaps the mutation ledger saw */
   anims?: AnimRec[];
   generic?: AuditFinding[];
+  /** the figure faults (figure-faults.ts) and the names the figure shows */
+  faults?: AuditFinding[];
+  names?: string[];
 }
 export interface AuditDeps {
   size: AuditSize;
@@ -46,6 +51,8 @@ export interface AuditDeps {
   quietMs: number;
 }
 
+/** The finding of a slide read with no card up: the walk passed it by, which is never a pass. */
+export const SLIDE_UNSEEN = 'slide-unseen';
 const FAMILIES = /^(fit|edge|label)/;
 
 /** The step's row, judged. `openMs` is how long the step took to hand back (a Next press is instant; opening a talk is its cover). */
@@ -56,12 +63,13 @@ export function judgeStep(step: Step, label: string, r: Reads, busyMs: number, s
   flags.push(...fadeFindings(fades, stallWindows(r.samples, r.stalls)));
   for (const f of judgeMotion({ samples: r.samples, events: [] })) flags.push({ kind: f.rule, sev: 'fail', what: `${f.what}: ${f.where}`, where: f.at });
   if (r.layout) flags.push(...layoutFindings(r.layout));
+  if (r.slideUp && !r.layout?.cards.length) flags.push({ kind: SLIDE_UNSEEN, sev: 'fail', what: 'no card was on the screen when this slide was read, so nothing on it was checked', where: '' });
   // the generic sweep: the same kinds can come from the card reader above (named by card); one line per thing, not two
   const firstQuote = (w: string) => /"([^"]*)"/.exec(w)?.[1] ?? w;
   const fam = (k: string) => (/^(clipped|spill|off-screen)$/.test(k) ? 'edge' : k);   // (a word past its card is one finding whichever reader saw it)
   const have = new Set(flags.map((f) => `${fam(f.kind)}|${firstQuote(f.what)}`));
   if (r.scan) for (const f of judgeScan(r.scan)) if (!have.has(`${fam(f.kind)}|${firstQuote(f.what)}`)) flags.push(f);
-  flags.push(...(r.generic ?? []));
+  flags.push(...(r.generic ?? []), ...(r.faults ?? []));
   for (const p of r.problems) flags.push({ kind: p.kind, sev: FAMILIES.test(p.kind) ? 'fail' : 'warn', what: p.text, where: p.where ?? '' });
   const fs = frameStats(r.gaps, r.work);
   if (!settled) flags.push({ kind: 'unsettled', sev: 'fail', what: `still moving after ${Math.round(busyMs / 1000)} s (${why || 'the camera, a card or an animation never stopped'})`, where: '' });
@@ -77,6 +85,7 @@ export function judgeStep(step: Step, label: string, r: Reads, busyMs: number, s
     group: step.group, id: step.id, label, cardH: (r.layout?.cards ?? []).map((c) => [c.id, Math.round(c.box[3] - c.box[1])] as [string, number]),
     busyMs: Math.round(busyMs), settled, cardsMs: tl.cardEndMs == null ? null : Math.round(tl.cardEndMs),
     fadeIn: ins.length ? Math.round(Math.max(...ins)) : null, fadeOut: outs.length ? Math.round(Math.max(...outs)) : null, frames: fs, flags,
+    names: r.names,
     anims: (r.anims ?? []).slice(0, 60), animN: (r.anims ?? []).length, scan: r.scan?.counts ?? null, gpu: r.gpu ?? null,
   };
 }

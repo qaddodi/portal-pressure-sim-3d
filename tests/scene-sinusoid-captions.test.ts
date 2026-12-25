@@ -1,5 +1,5 @@
-// The sinusoid's name layer (SinusoidCaptions.tsx) through its pure parts: the names stand only while the sinusoid is the view; a tap in a talk takes the card of the name under it (2D's explain rule);
-// a tall screen's names are level; the readings read as 2D writes them.
+// The sinusoid's name layer (SinusoidCaptions.tsx) through its pure parts: the names stand only while the sinusoid is the view; a tap in a talk takes the card of the name under it (the explain rule);
+// a tall screen's names are level; the readings read as written.
 import assert from 'node:assert/strict';
 import { beforeEach, test } from 'node:test';
 import { createShared } from '../src/scene/materials/cel.ts';
@@ -35,7 +35,7 @@ test('the names stand only while the sinusoid is the view and drawn', () => {
   assert.equal(namesOn('sinusoid', false), false);
 });
 
-test('wide: eleven names, readings as 2D writes them, and each name box is on the screen', () => {
+test('wide: eleven names, readings as written, and each name box is on the screen', () => {
   const { placed, W, H } = build(1440, 900);
   assert.equal(placed.length, 11);
   const by = (k: string) => placed.find((p) => p.key === k)!;
@@ -68,7 +68,7 @@ test('a portal-venule disease in a healthy-walled sinusoid prints no pore share 
   assert.equal(readings({ ...MODEL, unsettled: false }, 1).fen, '100%~open');
 });
 
-test('an explained name takes one more line, the one 2D says; the others do not', () => {
+test('an explained name takes one more line, the one its note says; the others do not', () => {
   const on = linesOf('Kupffer cell', '', 'kup', 'kup'), off = linesOf('Kupffer cell', '', 'kup', 'hep');
   assert.equal(on.note, SV_NOTE.kup); assert.equal(off.note, null);
   const a = build(1440, 900).placed.find((p) => p.key === 'kup')!, b = build(1440, 900, 'kup').placed.find((p) => p.key === 'kup')!;
@@ -95,7 +95,7 @@ test('outside a talk, and on nothing, a tap is not taken', () => {
   assert.equal(sinusoidTap(-500, -500, true), false);
 });
 
-test('a leader ends in 2D\'s ringed dot on the part it names: the layer draws one at every leader\'s end, and across a wide screen the accessory names stand beside their part with a short leader (owner, 17 Dec 2026)', async () => {
+test('a leader ends in a ringed dot on the part it names: the layer draws one per end, and on a wide screen accessory names stand beside their part, short leader (owner, 17 Dec 2026)', async () => {
   const { placed } = build(1440, 900);
   const led = placed.filter((p) => p.leader).map((p) => p.key).sort();
   for (const k of led) assert.ok(['fen', 'lymph', 'bc', 'alb', 'kup', 'hsc', 'disse'].includes(k), `${k} has a leader across a wide screen`);

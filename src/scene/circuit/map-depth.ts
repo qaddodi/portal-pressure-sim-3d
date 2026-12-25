@@ -1,5 +1,5 @@
 // The Circuit's lines lie on one plate, so where two cross there has been no over and under (the depth tied; the draw order decided). Each line gets its own depth on the plate, in the order the body's tiers give
-// (frame2d.ts TIER_Z: the same over and under as the Anatomy), the thinner of two of one tier over the thicker, so a crossing shadow (cel-ink.ts SHADOW) has a front line to fall from. The shader applies it as a depth
+// (figure-frame.ts TIER_Z, as in the Anatomy) the thinner of two of one tier over the thicker, so a crossing shadow (cel-ink.ts SHADOW) has a front line to fall from. The shader applies it as a depth
 // offset only (vessels/shaders.ts mapDepth, scaled by the Circuit's share), and the tube's own bulge in depth goes with the same share (a flat line has none): no vertex moves, so the courses, the skins and the labels stay exactly where they were.
 //
 // The map-only tubes are on the plate too (circuit/tubes.ts): the liver's 24 branches and the caudate lane. They had no depth of their own (every one stood at 0, behind the whole plate, and tied with each other), so where two overlapped
@@ -7,9 +7,9 @@
 // reaches (the branch's own fill covers the host's wall line at the mouth, which is what the union's outline is), a sinusoid branch in front of the portal venule it runs on from (downstream over upstream), and every line a depth of its own.
 import { MAPPED, NETWORK } from '../vessels/network.ts';
 import { permanentEndsByNode } from '../vessels/skin/inventory.ts';
-import { TIER_Z } from '../frame2d.ts';
+import { TIER_Z } from '../figure-frame.ts';
 import { MAP_DEPTH_STEP } from '../vessels/cel-ink.ts';
-import { CIRCUIT_TREES } from './data.copied.ts';
+import { CIRCUIT_TREES } from './data.ts';
 import { treeEndHost, treeHost } from './tree-hosts.ts';
 import { COURSES } from './course.ts';
 

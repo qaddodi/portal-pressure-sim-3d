@@ -32,3 +32,39 @@ test('the comparison line and the TIPS readings render their numbers, and re-ren
     assert.match(sel({ metrics: metrics(12.6), P: new Float32Array(64).fill(8) }), /<b>12\.6<\/b>/, 'a new figure is printed');
   } finally { await server.close(); }
 });
+
+test('a known refusal takes precedence over a missing number on current and referenced slides', { timeout: 120_000 }, async () => {
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error',
+    appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { Line } = await server.ssrLoadModule('/src/ui/cards/Line.tsx');
+    const show = (text: string, values: Record<string, number>) => renderToString(createElement(Line, {
+      text, read: (key: string, at?: string) => values[at ? key + '@' + at : key], still: true,
+    }));
+    assert.match(show('{eus}', { eusValid: 0, hvpgValid: 1 }), /not measurable/);
+    assert.match(show('{eus@prior}', { 'eusValid@prior': 0, eus: 4.2 }), /not measurable/);
+    assert.match(show('{hvpg}', { hvpgValid: 0 }), /not measurable/);
+    assert.match(show('{hvpg@prior}', { 'stentFlow@prior': 0 }), /not read with a stent in/);
+    assert.match(show('{eus}', { eusValid: 1, hvpgValid: 0, eus: 0 }), /0\.0/);
+    assert.match(show('{eus}', {}), /…/);
+  } finally { await server.close(); }
+});
+
+test('the endoscopy pane reserves all four measurement rows on first render, before there is a frame', { timeout: 120_000 }, async () => {
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error',
+    appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const eng = await server.ssrLoadModule('/src/engine/store.ts');
+    const { ScopeView } = await server.ssrLoadModule('/src/ui/tests/endo/EndoPane.tsx');
+    const draw = (frame: unknown) => {
+      eng.latest.frame = frame;
+      const html = renderToString(createElement(ScopeView, { square: 200, slide: false, opt: { air: 0, red: null, readings: false } }));
+      const figures = html.match(/<dl class="endo-figs">([\s\S]*?)<\/dl>/)?.[1] ?? '';
+      assert.deepEqual(Array.from(figures.matchAll(/<dt>(.*?)<\/dt>/g), (m) => m[1]), ['Diameter', 'Wall thickness', 'Bands placed', 'Cherry spots']);
+      return figures;
+    };
+    assert.equal(draw(null).match(/—/g)?.length, 4);
+    const varix = { present: true, grade: { label: 'Large' }, d: 7.5, w: 0.4, ptm: 20, redWale: true };
+    assert.match(draw({ metrics: { varix }, bands: 1 }), /7\.5/);
+  } finally { await server.close(); }
+});

@@ -1,4 +1,4 @@
-// The ends of the network's own vessels (collaterals, shunts, stents) that no junction skin of the map welds: they are SUNK and FLARED on the map as 2D draws every end (circuit/map-ends.ts), the same profile the map's own tubes
+// The ends of the network's vessels (collaterals, shunts, stents) that no junction skin welds: SUNK and FLARED on the map as every end is (circuit/map-ends.ts), the same profile the map's own tubes
 // have (circuit/tubes.ts). A growing arm's end is ALWAYS sewn, whether or not a skin welds it: the tube is what grows (sunk and flared as the body's are, shunt-ends.ts) and the map's welded skin comes in over
 // it from growth 0.9 to 1 (vessels/skin/plain.ts, circuit/skins.ts); a skin's seam ring is a ring of that sewn tube. An end with no skin (a node that is no junction) or whose arm the skin refuses (`MAP_DROPPED`, pinned against what the
 // build drops by tests/circuit-skins.test.ts) keeps the tube's own end as well. The one end a skin takes whole is a PERMANENT arm's. Pure: it reads the inventory, never the skins. The profile is the vessel's `rkc` on the map (the radius share
@@ -10,7 +10,7 @@ import { NETWORK } from '../vessels/network.ts';
 import type { TubeRun } from '../vessels/tubes.ts';
 import type { ShuntEnd } from '../vessels/shunt-ends.ts';
 import { COURSES } from './course.ts';
-import { circuitRadius, findCircuitJunctions } from './skins.ts';
+import { circuitRadius, findCircuitJunctions } from './inventory.ts';
 import { indexOf } from '../../engine/vessel-data.ts';
 import { ringShare, sunkEnd } from './map-ends.ts';
 
@@ -46,7 +46,7 @@ export function sewnEnds(def: NetVessel): { ends: readonly [ShuntEnd | null, Shu
   return ends[0] || ends[1] ? { ends, own } : null;
 }
 
-/** THE MAP DRAWS A VESSEL AS ONE TUBE (2D's map has one lane per vessel). A vessel built of a trunk and its strands (the liver's sinusoid lanes SIN_RR and SIN_LL: five strands; the collaterals' braids) carries every strand on the
+/** THE MAP DRAWS A VESSEL AS ONE TUBE (one lane per vessel). A vessel built of a trunk and strands (the liver's lanes SIN_RR and SIN_LL: five; the collaterals' braids) carries every strand on the
  *  vessel's one map course, so on the map each strand is a second tube along the same line, with its own ring spacing, inside the trunk's: the lane drew streaky dark specks along its length (Mohammad, 24 Nov, iPhone, Healthy, Circuit;
  *  with the strands' map radius share `rkc` set to 0 the lane draws clean, with them it does not: headless A/B on the same frame). Where the trunk is drawn, only run 0 has a map radius; every later run and its caps get none (the morph shrinks them
  *  to nothing with the change, as a fan fades). Laid wherever a vessel's tubes are built (scene.ts, shape-track.ts, skins.ts), so a rebuild at a new shape keeps it. A vessel with no map course is left alone. */
@@ -110,7 +110,7 @@ export function mapHostsOf(def: NetVessel): readonly [MapHost | null, MapHost | 
 }
 
 /** A sewn end that lands in this vessel, seen from the host: its node point, a second point one step up its own course (the way it leaves), and its own width rule. */
-export interface MapGuest { x: number; y: number; x2: number; y2: number; mate: { index: number; baseD: number; widthKind: number } }
+export interface MapGuest { x: number; y: number; x2: number; y2: number; mate: { id: string; index: number; baseD: number; widthKind: number } }
 
 /** Most guests one host holds at a time (the shader's arrays). */
 export const MAP_GUESTS = 3;
@@ -125,7 +125,7 @@ export function mapGuestsOf(def: NetVessel): readonly MapGuest[] {
       const h = hs[e];
       if (!h || h.id !== def.id) continue;
       const t = c.curveC.getTangentAt(e), sg = e === 0 ? 1 : -1;
-      out.push({ x: h.x, y: h.y, x2: h.x + sg * t.x * 0.01, y2: h.y + sg * t.y * 0.01, mate: { index: indexOf(g.lensId), baseD: g.baseD, widthKind: g.widthKind } });
+      out.push({ x: h.x, y: h.y, x2: h.x + sg * t.x * 0.01, y2: h.y + sg * t.y * 0.01, mate: { id: g.id, index: indexOf(g.lensId), baseD: g.baseD, widthKind: g.widthKind } });
     }
   }
   return out.slice(0, MAP_GUESTS);
@@ -157,7 +157,7 @@ export function mapCapsulesOf(def: NetVessel): readonly [readonly MapGuest[], re
     const c = COURSES.get(h.id);
     if (!c) return null;
     const he: 0 | 1 = h.from === node ? 0 : 1, p = own.curveC.getPointAt(e), t = c.curveC.getTangentAt(he), sg = he === 0 ? 1 : -1;
-    return { r: circuitRadius(h), g: { x: p.x, y: p.y, x2: p.x + sg * t.x * 0.01, y2: p.y + sg * t.y * 0.01, mate: { index: indexOf(h.lensId), baseD: h.baseD, widthKind: h.widthKind } } };
+    return { r: circuitRadius(h), g: { x: p.x, y: p.y, x2: p.x + sg * t.x * 0.01, y2: p.y + sg * t.y * 0.01, mate: { id: h.id, index: indexOf(h.lensId), baseD: h.baseD, widthKind: h.widthKind } } };
   };
   const one = (e: 0 | 1): MapGuest[] => {
     const own = COURSES.get(def.id), node = e ? def.to : def.from;

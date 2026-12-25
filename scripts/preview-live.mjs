@@ -9,12 +9,13 @@
 // PREVIEW_INFO_URL overrides the address; PREVIEW_WAIT_S and PREVIEW_EVERY_S shorten the wait. The fetch is curl, so the cloud's proxy settings apply as they do for every other tool.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { CONTEXT } from './gate-result.mjs';
 
 export const INFO_URL = 'https://qaddodi.github.io/portal-pressure-sim-3d/preview/build-info.txt';
 
 /** build-info.txt's lines ("commit 1a2b3c4d") as an object; {} for anything unreadable. */
 export function parseBuildInfo(text) {
-  const out = {};
+  const out = /** @type {Record<string, string>} */ ({});
   for (const line of String(text ?? '').split('\n')) { const m = /^(\w+) (.*)$/.exec(line.trim()); if (m) out[m[1]] = m[2]; }
   return out;
 }
@@ -23,11 +24,13 @@ export function namesCommit(served, want) {
   const a = (served ?? '').trim().toLowerCase(), b = (want ?? '').trim().toLowerCase();
   return a.length >= 7 && b.length >= 7 && (a.startsWith(b) || b.startsWith(a));
 }
+/** What build-info.txt says was checked, for the live line: failed static checks, and always what is known of the tests ("not verified" is said, never left out). Older builds wrote `checks ok`. */
+export const checksNote = (info) => `${info.checks && info.checks !== 'ok' && /fail|error/.test(info.checks) ? `; checks: ${info.checks}` : ''}${info.tests ? `; tests: ${info.tests}` : ''}`;
 /** The one line a thread may report: "live: …" only for a match, or for a newer build that CONTAINS the commit (`inside`: git says the wanted commit is an ancestor of the served one; parallel pushes
  *  cancel each other's deploys, so the preview often serves a later commit that carries this work). */
 export function verdict(info, want, minutes, inside = false) {
-  if (!namesCommit(info.commit, want) && inside) return { live: true, line: `live: ${want} is inside the served build ${info.commit} (built ${info.built ?? 'time unknown'}${info.checks && info.checks !== 'ok' ? `; checks: ${info.checks}` : ''})` };
-  if (namesCommit(info.commit, want)) return { live: true, line: `live: ${want} (built ${info.built ?? 'time unknown'}${info.checks && info.checks !== 'ok' ? `; checks: ${info.checks}` : ''})` };
+  if (!namesCommit(info.commit, want) && inside) return { live: true, line: `live: ${want} is inside the served build ${info.commit} (built ${info.built ?? 'time unknown'}${checksNote(info)})` };
+  if (namesCommit(info.commit, want)) return { live: true, line: `live: ${want} (built ${info.built ?? 'time unknown'}${checksNote(info)})` };
   const serving = info.commit ? `preview serves ${info.commit}${info.built ? ` (built ${info.built})` : ''}` : 'preview build-info.txt could not be read';
   return { live: false, line: `NOT LIVE after ${minutes} min: ${serving}, expected ${want}. The deploy may have failed or still be running: check the Pages run before saying "live".` };
 }
@@ -60,6 +63,18 @@ function bakeRest(info) {
   return ok ? `the build left ${n} talk(s)' chart numbers to bake: asked the Bake workflow for them (it starts a deploy when it has added files; until then they are worked out live)` : `the build left ${n} talk(s)' chart numbers to bake, and asking the Bake workflow failed`;
 }
 
+/** The server gate's word on a commit, from its statuses (newest first): green, amber, red, or not judged. "Live" alone said nothing about checked. */
+export function gateNote(statuses) {
+  const s = statuses?.find((x) => x.context === CONTEXT);
+  if (!s) return 'gate: no verdict on this build yet (it runs after the deploy; a notes-only push gets none)';
+  const word = s.state === 'success' && /^complete\b/.test(s.description ?? '') ? 'green' : s.state === 'failure' || s.state === 'error' ? 'RED' : s.description?.startsWith('PARTIAL') ? 'amber' : s.state === 'pending' ? 'running' : s.state;
+  return `gate: ${word}${s.description ? ` (${s.description})` : ''}`;
+}
+function gateOf(sha) {
+  const out = gh('api', `repos/${REPO}/commits/${sha}/statuses?per_page=100`);
+  try { return out == null ? 'gate: its status could not be read' : gateNote(JSON.parse(out)); } catch { return 'gate: its status could not be read'; }
+}
+
 const fetchInfo = (url) => {
   try { return execFileSync('curl', ['-fsS', '--max-time', '15', '-H', 'Cache-Control: no-cache', `${url}${url.includes('?') ? '&' : '?'}t=${process.hrtime.bigint()}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
 };
@@ -78,7 +93,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const waitS = Number(process.env.PREVIEW_WAIT_S) || 300, everyS = Number(process.env.PREVIEW_EVERY_S) || 10;
   const t0 = process.hrtime.bigint();
   const elapsedS = () => Number((process.hrtime.bigint() - t0) / 1_000_000_000n);
-  let info = {}, kicked = false;
+  let info = /** @type {Record<string, string>} */ ({}), kicked = false;
   for (;;) {
     info = parseBuildInfo(fetchInfo(url));
     if (namesCommit(info.commit, want) || elapsedS() >= waitS || containedIn(want, info.commit, info.branch)) break;
@@ -87,6 +102,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const v = verdict(info, want, Math.round(elapsedS() / 60), !namesCommit(info.commit, want) && containedIn(want, info.commit, info.branch));
   console.log(v.line);
-  if (v.live && !process.env.PREVIEW_INFO_URL) { const said = bakeRest(info); if (said) console.log(said); }
+  if (v.live && !process.env.PREVIEW_INFO_URL) { console.log(gateOf(info.commit)); const said = bakeRest(info); if (said) console.log(said); }
   process.exit(v.live ? 0 : 1);
 }

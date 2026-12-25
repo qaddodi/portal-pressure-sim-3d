@@ -1,8 +1,8 @@
-// The lobule's words, as 2D writes them (lobule-zoom-labels.js, lobule-tract-labels.js): the three zone names (Zone 1 periportal, Zone 2 midzonal, Zone 3 centrilobular, on the radius to the
+// The lobule's words, (lobule-zoom-labels.js, lobule-tract-labels.js): the three zone names (Zone 1 periportal, Zone 2 midzonal, Zone 3 centrilobular, on the radius to the
 // flat bottom edge, shown with the Zones layer), and the stations: the portal venule, the sinusoids and the central vein with the pressure in each, the hepatic arteriole and the bile
 // ductule named, and (Lymph layer on) the hepatic lymph. This builds what the one label solver (labels/solver.ts) is given, from the plate as it stands on the canvas. Pure: no DOM, no three.js.
-// Each tract name stands out along the ray from the venule through what it names (the 2D rule, lobule-tract-labels.js: spokes of one hub never cross), so the solver is given that spoke's
-// side first. The zone names rank above the stations (2D places them first: a station gives way to a zone name, not the other way).
+// Each tract name stands out along the ray from the venule through what it names (lobule-tract-labels.js: spokes of one hub never cross), so the solver is given that spoke's
+// side first. The zone names rank above the stations (they are placed first: a station gives way to a zone name, not the other way).
 import { sinusoidUnsettled } from './model.ts';
 import { MICRO_UNIT, MICRO_WIDEST, microText, type MicroAt, type MicroLens, type MicroModel } from './lens-reading.ts';
 import type { Box, Dir } from '../labels/geometry.ts';
@@ -16,13 +16,13 @@ import { BD_K, DISC_R, HA_K, RS_N } from './widths.ts';
 import { WALL_TISSUE } from './trichrome.ts';
 import { UNIT_WORDS, type UnitShape } from './geometry.ts';
 
-/** Where each zone's name stands along the radius to the flat bottom edge, in shares of the apothem (2D ZONE_Q), and the radius's direction (down, in 2D's y-down plane). */
+/** Where each zone's name stands along the radius to the flat bottom edge, in shares of the apothem, and the radius's direction (down, in the y-down plane). */
 export const ZONE_Q = [0.83, 0.51, 0.2] as const;
 export const APOTHEM = 0.866;
 /**
  * On a portrait phone (390 and 393 px wide are the ones the review measured) the zones' names crowd the tract's own: the middle zone,
  * whose name stands on the sinusoids between the two, ranks under every station there, so where the two compete it is Zone 2 that is left
- * out and never a station (owner W19, 27 Nov; review A-D11). Zones 1 and 3 keep their rank above the stations, as 2D has them.
+ * out and never a station (owner W19, 27 Nov; review A-D11). Zones 1 and 3 keep their rank above the stations.
  */
 export const PHONE_PORTRAIT_MAX_W = 430;
 export const zoneRank = (zone: number, vp: { w: number; h: number }): number => (zone === 2 && vp.w <= PHONE_PORTRAIT_MAX_W && vp.h > vp.w ? 40 : 95);
@@ -54,11 +54,11 @@ export interface CapCtx {
   shut?: ReadonlySet<number>;
   /** the slide names these station keys (they stand first) */
   must?: ReadonlySet<string>;
-  /** whether a canvas point is on screen and clear of the cards (the tract the names are about is one whose venule is: 2D labels the bottom tract of what it shows) */
+  /** whether a canvas point is on screen and clear of the cards (the tract the names are about is one whose venule is: the bottom tract of what it shows is the one labelled) */
   inView?(x: number, y: number): boolean;
   /** every part of the lobule is unmeasured (the model has no pressures): the readings are '?' */
   hide?: boolean;
-  /** a slide is on: a pressure carries its unit ("12.3 mmHg"), as every label on a slide does (2D B2, 16 Nov: "Varices 14.4" with no unit on a slide), where in free play the legend says it once */
+  /** a slide is on: a pressure carries its unit ("12.3 mmHg"), as every label on a slide does (B2, 16 Nov: "Varices 14.4" with no unit on a slide), where in free play the legend says it once */
   unit?: boolean;
   /** a pressure carries its unit: a slide is on and the lens key does not already say it (labels/unit-rule.ts); defaults to `unit` */
   pUnit?: boolean;
@@ -78,8 +78,8 @@ const WORDS: Record<CapKey, { name: string; short: string; pri: number; tone: st
 };
 /** The courses a name stands clear of or avoids: the blood's sinusoids and cross-links, the inlets and the arteriole's twigs. */
 export const LINE_KINDS: ReadonlySet<string> = new Set(['s0', 's1', 's2', 'an', 'in', 'tw']);
-/** The words of a station stand at least this far from its vessel's edge, so its leader and ring always show (2D keeps a visible stretch, lobule-zoom-records.js solve: 16 px from the vessel's middle; here from its edge, over the 12 px a leader needs, so the least that always shows). */
-export // the figure's names stay within about 70 px of their vessel (solver LONG_LEAD); the lobule's names reach as far as 2D's did, so the tract's names can stand on the side their vessels face
+/** A station's words stand at least this far from its vessel's edge, so its leader and ring show (lobule-zoom-records.js keeps 16 px from the middle; here from the edge, over a leader's 12 px). */
+export // the figure's names stay within about 70 px of their vessel (solver LONG_LEAD); the lobule's names reach as far as before, so the tract's names can stand on the side their vessels face
 const LOBULE_REACH = 140;
 const MIN_LEAD = 13;
 /** The central vein's name may stand this far from the vein (px) to find a place clear of the sinusoids that run into it (on a phone the hexagon fills the width, so the nearest clear band is past its rim). */
@@ -102,7 +102,7 @@ export function sidesToward(dx: number, dy: number): Dir[] {
 }
 
 type Tri2 = LobuleNet['triads'][number];
-/** The tract the tract names are about: the one lowest on the canvas now (2D labels the lobule's bottom tract, where its zone names stand too).
+/** The tract the tract names are about: the one lowest on the canvas now (the lobule's bottom tract is the one labelled, where its zone names stand too).
  *  A shut venule has no portal venule to name: the lowest open tract takes the names, a shut one only when no other is in view. */
 export function labelledTriad(ctx: Pick<CapCtx, 'proj' | 'net' | 'inView' | 'shut'>): number {
   const lowest = (skip: (t: Tri2) => boolean): number => {
@@ -125,7 +125,7 @@ export function labelledTriad(ctx: Pick<CapCtx, 'proj' | 'net' | 'inView' | 'shu
   return lowest(() => false);
 }
 
-/** The radius of what a station names, in lobule radii: the disc of an end-on vessel, the lumen of a sinusoid (2D lobule-zoom-field.js radiusAt). */
+/** The radius of what a station names, in lobule radii: the disc of an end-on vessel, the lumen of a sinusoid. */
 export const STATION_R: Record<CapKey, number> = { triad: DISC_R.pv, sin: RS_N, cv: DISC_R.cv, ha: DISC_R.ha, bd: DISC_R.bd, lymph: DISC_R.lv };
 /** What a name and its leader must clear round a station. Under a stain the triad's walls are drawn by tissue (trichrome.ts WALL_TISSUE): the arteriole's opening as drawn (HA_K, BD_K,
  *  lobule3d.ts mouths) and its muscle coat round it, the ductule's and its ring of cells; with DISC_R alone the "Portal venule" leader ran under the arteriole's coat and its name read
@@ -204,7 +204,7 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
   const venule = ctx.proj(ctx.net.triads[tri]!.x, ctx.net.triads[tri]!.y);
   const keys: CapKey[] = ['triad', 'sin', 'cv', 'ha', 'bd'];
   if (ctx.layers.lymph) keys.push('lymph');
-  // the tract's spokes (2D tractFan): the arteriole's, the ductule's and the lymphatic's names stand out along the ray from the venule through what they name; the venule's own straight out from the
+  // the tract's spokes (tractFan): the arteriole's, the ductule's and the lymphatic's names stand out along the ray from the venule through what they name; the venule's own straight out from the
   // central vein when the lymph's is not shown, else between the arteriole's and the lymphatic's, so the four run round the tract in the order of what they name and no leader crosses another
   const cvAt = ctx.proj(0, 0);
   const unit = (dx: number, dy: number, fb: readonly [number, number]): [number, number] => { const l = Math.hypot(dx, dy); return l < 1e-6 ? [fb[0], fb[1]] : [dx / l, dy / l]; };
@@ -251,7 +251,7 @@ export function buildLobuleCaptions(ctx: CapCtx): { items: Item[]; meta: Map<str
     // and the solver's cost took the narrower bare form over the wide one on a net this dense (Mohammad, 25 Nov, wedge slide: no 16.7 beside the WHVP card)
     const stand = reads && must;
     if (reads && !stand) { forms.push(mk(w.short, false)); formsM.push({ name: w.short, value: false }); }
-    // (No form is a number alone, as 2D's: its lobule label always builds the name, long or short, `.n-long` / `.n-short` in lobule-zoom-labels.js labBuild; a name with no room is left out whole.)
+    // (No form is a number alone: its lobule label always builds the name, long or short, `.n-long` / `.n-short` in lobule-zoom-labels.js labBuild; a name with no room is left out whole.)
     // a tract name stands out along the ray from the venule through what it names (its spoke); the others on the side their dot faces
     const spoke = spokeOf[k] ?? (k === 'cv' ? [0, 1] : [0, -1]);
     items.push({
@@ -318,7 +318,7 @@ export function readingSig(m: ReadModel | null | undefined, unit = false, pUnit 
   return `${lens}:` + (['P1', 'P2', 'P3', 'lymph', 'O1', 'O2', 'O3'] as const).map((k) => readingText(k, m, false, unit, pUnit, lens, ref).length).join(',');
 }
 
-/** The canvas the lobule's names may use: the screen inside its safe areas from the figure's top (`top`, ui/layout/figure-top.ts), down to the foot of the room the lobule is framed in plus 8 px (2D lobule-zoom.js liveFreeInto: the room
+/** The lobule's names' canvas: the screen inside its safe areas from the figure's top (`top`, ui/layout/figure-top.ts), to its room's foot plus 8 px (lobule-zoom.js liveFreeInto: the room
  *  ends 8 px over --bot-occ, the dock and the view pill; its labels keep to the free space, `fr`, which ends at --bot-occ). Nothing of a name stands over the dock. */
 export function lobuleLabelView(vp: { w: number; h: number; safe: { top: number; bottom: number; left: number; right: number } }, top: number, room: { y: number; h: number } | null): { x0: number; y0: number; x1: number; y1: number } {
   const bottom = vp.h - vp.safe.bottom;
@@ -384,10 +384,8 @@ export class ZoneMarksDom {
   private level = 0;
   private shown = false;
   private easing = false;
-  private readonly root: HTMLElement;
 
   constructor(root: HTMLElement) {
-    this.root = root;
     for (let i = 0; i < 3; i++) {
       const n = document.createElement('b'); n.className = 'zm-n'; n.textContent = String(i + 1); n.setAttribute('aria-hidden', 'true');
       root.appendChild(n); this.nums.push(n); this.tx.push('');

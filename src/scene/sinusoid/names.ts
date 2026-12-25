@@ -1,11 +1,11 @@
-// The sinusoid's names, as the 2D app lays them out (sinusoid-view.js: layoutEnds, layoutTags, layoutTall, region, leader; fen-place.js through fen-place.copied.js). Pure: no DOM, no GPU.
+// The sinusoid's names, laid out (layoutEnds, layoutTags, layoutTall, region, leader). Pure: no DOM, no GPU.
 // The caller (the label layer) gives the plane's place on the screen (where its centre is, how many px a micrometre is, which way it runs), the free room the cards leave, a way to measure a name
 // in px, and the readings; it gets back each name's centre, its box, the leader to what it names and the µm it names. Names are always LEVEL (a portrait screen runs the sinusoid top to
-// bottom, the names still read across), and a tap takes the name's own card (`explainHit`, 2D's label-explain.js hitLabel, with the card's one line `SV_NOTE`).
-// What this does not do (2D's `declutter`: names that still overlap at a large text size step apart): left to the label layer.
+// bottom, the names still read across), and a tap takes the name's own card (`explainHit`, with the card's one line `SV_NOTE`).
+// What this does not do (`declutter`: names that still overlap at a large text size step apart): left to the label layer.
 import { boxGap } from '../labels/geometry.ts';
-import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt, cellOf } from './layout.ts';
-import { placeFenDisse } from './fen-place.copied.js';
+import { type Pore, CELL, KUP_HALF, SEED, UM, calloutPore, canaliculusAt, cellAt } from './layout.ts';
+import { placeFenDisse } from './fen-place.js';
 import { calloutOf } from './legend.ts';
 import { KUP_REACH, bordersHit, circlesHit, structuresOf, toPx } from './structures.ts';
 import { INLET, WALL_MARK } from './inlet.ts';
@@ -16,7 +16,7 @@ import { clamp } from '../../shared/num.ts';
 export const LYMPH_NAME = 'Hepatic lymph', LYMPH_SHORT = 'Lymph';
 export type NameKey = 'in' | 'out' | 'sin' | 'fen' | 'hsc' | 'disse' | 'lymph' | 'hep' | 'kup' | 'bc' | 'alb' | 'inlet';
 
-/** The one line a tap on a name adds (2D: SV_NOTE), and what each name is called in a slide's terms (SV_TARGET: `sinusoid:<target>`). */
+/** The one line a tap on a name adds (SV_NOTE), and what each name is called in a slide's terms (SV_TARGET: `sinusoid:<target>`). */
 export const SV_NOTE: Readonly<Partial<Record<NameKey, string>>> = {
   fen: 'pores: plasma passes to the space of Disse', disse: 'perisinusoidal space between the endothelium and the hepatocytes', lymph: 'drains filtered fluid and protein',
   hep: 'hepatocytes: uptake and metabolism of plasma solutes', hsc: 'stores vitamin A; deposits collagen when activated', kup: 'resident macrophage of the sinusoid',
@@ -29,10 +29,10 @@ export const SV_TARGET: Readonly<Partial<Record<NameKey, string>>> = {
   bc: 'canaliculus', fen: 'fenestrae', hsc: 'stellate', kup: 'kupffer', hep: 'hepatocyte', sin: 'lumen', in: 'in', out: 'out', alb: 'protein', inlet: 'inlet',
 };
 export const END_NAMES = ['Portal venule', 'Central vein'] as const;
-/** The name a tap on a part of the plane takes, as 2D's slides call it: `sinusoid:<target>` (disse, lymph keep their own names). */
+/** The name a tap on a part of the plane takes, as the slides call it: `sinusoid:<target>` (disse, lymph keep their own names). */
 export const targetOf = (key: NameKey): string => `sinusoid:${SV_TARGET[key] ?? key}`;
 
-/** The geometry of the plane the names stand on (the widths 2D's shader draws), in µm. */
+/** The geometry of the plane the names stand on (the widths the shader draws), in µm. */
 export interface NameGeom {
   xs: number; xk: number; pores: readonly (readonly Pore[])[];
   halfW(x: number): number; wallIn(x: number): number; hepIn(x: number): number; disseW(x: number): number;
@@ -54,12 +54,12 @@ export interface NamesInput {
   g: NameGeom;
   /** The stellate cell's state (0 quiescent .. 1 activated). */
   act: number;
-  /** The readings, as 2D writes them ("22.4~mmHg"; "16%~open"; "0.5~L/day· Protein 91%"). Empty before the model is in. */
+  /** The readings, as written ("22.4~mmHg"; "16%~open"; "0.5~L/day· Protein 91%"). Empty before the model is in. */
   text: { inValue: string; outValue: string; sin: string; fen: string; lymph: string; lymphTall: string; inlet?: { name: string; value: string } | null };
   /** The terms a slide lights now (`sinusoid:canaliculus` names a canaliculus on a tall screen). */
   lit?: ReadonlySet<string>;
   /** A name's size in px: its capitals and its readings, as the label layer sets them. */
-  /** `inline`: the name and its readings on one line (a tall screen whose room is too short to stack the names, 2D has no such room): the layer sets the caption so, then measures it. */
+  /** `inline`: the name and its readings on one line (a tall screen whose room is too short to stack the names): the layer sets the caption so, then measures it. */
   measure(key: NameKey, name: string, value: string, inline?: boolean): readonly [number, number];
 }
 export interface NamePlacement {
@@ -80,7 +80,7 @@ const ARROW_PX = 36;
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 /** How far (µm) an accessory name stands off the lining, in the plate, so it never lies on the Disse stripe or a cell (owner, 17 Dec 2026). */
 const QUIET_AIR = 2.5;
-/** 2D's rule for when a name gets a leader: past LEAD_ON px from what it names, kept until it comes within LEAD_OFF (label-place.js). */
+/** The rule for when a name gets a leader: past LEAD_ON px from what it names, kept until it comes within LEAD_OFF (label-place.js). */
 export const LEAD_ON = 12, LEAD_OFF = 8;
 /** The least a name stands from the screen's side edges (px): the same 12 the figure's names keep (solver VIEW_INSET 8 plus the leader's ring). */
 export const EDGE = 12;
@@ -101,7 +101,7 @@ export function vesselReach(cx: number, y0: number, y1: number, edge: { l: numbe
   return { l, r };
 }
 
-/** Lays the names out for a screen. Wide: across the screen (2D layoutTags); tall: top to bottom, every name level (2D layoutTall). */
+/** Lays the names out for a screen. Wide: across the screen; tall: top to bottom, every name level. */
 export function layoutNames(inp: NamesInput): NamePlacement[] {
   const { portrait: V, g, k, C, W, free: fe0 } = inp;
   // where a name may stand: the free room less EDGE px at both sides, so no name touches the screen's edge (a name at its widest, "Fenestrae 100% open" or HEPATOCYTE on a phone, was held 4 px from it);
@@ -118,7 +118,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
   const by: Partial<Record<NameKey, NamePlacement>> = {};
   const ang = V ? Math.PI / 2 : 0, ca = Math.cos(ang), sa = Math.sin(ang);
   const toScreen = (x: number, y: number): [number, number] => [C[0] + k * (x * ca - y * sa), C[1] + k * (x * sa + y * ca)];
-  // the stretch of sinusoid in the free room, µm along it (2D: VW.fr)
+  // the stretch of sinusoid in the free room, µm along it
   const along = (X: number, Y: number) => ((X - C[0]) * ca + (Y - C[1]) * sa) / k;
   const f0 = along(feGeom.l, feGeom.t), f1 = along(feGeom.r, feGeom.b), fr: [number, number] = [Math.min(f0, f1), Math.max(f0, f1)];
   const pickTags = (u: number) => lerp(fr[0] + 8, fr[1] - 8, u);
@@ -150,7 +150,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     return P;
   };
   const half = (R: NamePlacement, alongName = false) => (alongName ? R.w : Math.abs(R.w * Math.cos(ang)) + Math.abs(R.hh * Math.sin(ang))) / 2 / k;
-  /** 2D leader(): from the name's box to what it names, none when the name already sits on it (gap under LEAD_ON, kept to LEAD_OFF). */
+  /** leader(): from the name's box to what it names, none when the name already sits on it (gap under LEAD_ON, kept to LEAD_OFF). */
   const aim = new Map<NameKey, [number, number]>();
   const leader = (R: NamePlacement, x: number, y: number, had = false) => {
     aim.set(R.key, [x, y]);
@@ -162,7 +162,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     R.leader = on ? { x1: sx, y1: sy, x2: tx, y2: ty, tx: x, ty: y } : null;
   };
 
-  /** 2D's declutter, here for every size: names that still overlap (a large text size, a small room, a card open) step apart, the later one moving the least way that clears every other and keeps it
+  /** the declutter, for every size: names that still overlap (a large text size, a small room, a card open) step apart, the later one moving the least way that clears every other and keeps it
    *  in the free room; the ends stay where their arrows are. A name that has moved gets its leader again from what it names. */
   const settle = (all: NamePlacement[]): NamePlacement[] => {
     // a name whose tissue is off the free room (panned or zoomed away) would be held over some other tissue (a plate's name in the lumen, over the Kupffer cell; Mohammad, 20 Nov 2026): it stands
@@ -237,7 +237,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
 
   /** A room too small for every name (both cards up on a phone leave a band 100 to 200 px tall): the names that still stand on another after the step-apart give way, the least important first, so no
    *  name is ever printed over another (Ascites 2 and First tap 3 at 440 x 736, 13 Dec: the Protein callout over the Lymph, the Lymph's reading over the ends' pressures). The ends stay
-   *  whatever stands on them, then the Sinusoid, then the terms the slide lights, then the lymph (a reading), the key callout (Protein), and the rest in the order 2D keeps them. A name
+   *  whatever stands on them, then the Sinusoid, then the terms the slide lights, then the lymph (a reading), the key callout (Protein), and the rest in their own order. A name
    *  dropped is fully off the
    *  layer (it fades out as any name does that has gone), its leader with it; every room with a place for all of them is unchanged. */
   const ORDER: readonly NameKey[] = ['inlet', 'lymph', 'alb', 'fen', 'hep', 'hsc', 'disse', 'kup', 'bc'];
@@ -257,7 +257,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     }
   };
 
-  // ── the ends: the portal venule above (left of) the vessel, the central vein below (right of) it, each with its arrow outside the name (2D layoutEnds) ──
+  // ── the ends: the portal venule above (left of) the vessel, the central vein below (right of) it, each with its arrow outside the name ──
   const band: [number, number] = [0, 0];
   const A = tight ? 36 : 22 + 26;
   // The wide screen's rule, in one place (Mohammad, 24 Nov "move the central vein label to the right", 25 Nov "still short of the end", 26 Nov "way on the right"):
@@ -411,7 +411,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
     return giveWay(settle(out));
   }
 
-  // ── across the screen (2D layoutTags) ──
+  // ── across the screen ──
   // the sinusoid's name stands in the middle of the vessel: halfway between the two ends' names, and clear of the Kupffer cell's arms whichever way they are (Mohammad, 24
   // Nov: it stood crowded against the portal venule)
   const mid = ((endBox[0]?.x1 ?? fe.l) + (endBox[1]?.x0 ?? fe.r)) / 2, sinW = meas('sin', 'Sinusoid', m.sin).w / 2 / k, kupHalf = KUP_HALF + 1;
@@ -492,7 +492,7 @@ export function layoutNames(inp: NamesInput): NamePlacement[] {
   return giveWay(settle(out));
 }
 
-/** A tap at (x, y) (px): the key of the explainable name drawn there, or null (2D explainHit: label-explain.js hitLabel with 8 px of slop, the names that have a note, the canaliculus only while it is named). */
+/** A tap at (x, y) (px): the key of the explainable name drawn there, or null (explainHit: label-explain.js hitLabel with 8 px of slop, names that have a note, the canaliculus only while named). */
 export function explainHit(names: readonly NamePlacement[], x: number, y: number, slop = 8): { key: NameKey; target: string } | null {
   let best: NamePlacement | null = null, bd = Infinity;
   for (const n of names) {

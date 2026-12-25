@@ -14,7 +14,7 @@ import { loadSource } from '../src/decks/source.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { planLayout, widthOf, credRow, figureAspect, type CardId } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 const ROOM_SCREENS = [
@@ -36,12 +36,12 @@ const ROOM_SCREENS = [
 const estLines = (text: string, px: number, width: number, em: number) => Math.max(1, Math.ceil((text.length * px * em * 1.08) / width));
 const DATA_H = 240;   // (the instrument card's height stands in as 240 px: the estimate ipad-credit-row-heights.test.ts uses)
 type Teach = { title: string; line: string; eq?: unknown };
-/** The words card's height for a slide at a number of pages, by the same conservative character count as ui-fit-estimate.test.ts. */
+/** The words card's height at a number of pages, by ui-fit-estimate.test.ts's character count (a title is never over two lines: title-two-lines.test.ts). */
 function wordsH(s: Teach, vp: (typeof ROOM_SCREENS)[number], pair: boolean, pages: number): number {
   const t = typeFor(vp.w, vp.h), pad = cardPad(vp.w, vp.h), inner = widthOf(vp, pair, 0) - 2 * pad.x - 2, list = sentences(s.line);
   const plain = (m: string) => plainLine(parseLine(m), () => 11.6);
   const chars = Math.max(...Array.from({ length: Math.min(pages, Math.max(list.length, 1)) }, (_, p) => plain(pageOf(list, pages, p).join(' ')).length));
-  return Math.ceil(2 * pad.y + 2 + (pages > 1 ? t.kicker + 10 : 0) + estLines(s.title, t.slideTitle, inner, 0.5) * t.slideTitle * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + estLines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead + 50 + credRow(vp));
+  return Math.ceil(2 * pad.y + 2 + (pages > 1 ? t.kicker + 10 : 0) + Math.min(2, estLines(s.title, t.slideTitle, inner, 0.5)) * t.slideTitle * t.slideTitleLead + 2 + (s.eq ? 10 + t.body * 1.2 + 12 : 10) + estLines('x'.repeat(chars), t.body, inner, 0.54) * t.body * t.bodyLead + 50 + credRow(vp));
 }
 /** The room the cards leave the figure for one teaching slide on a screen, or null when no estimate fits (the card pages itself further than the estimate counts). */
 export function roomOfSlide(s: Teach, hasData: boolean, vp: (typeof ROOM_SCREENS)[number], dock: boolean, shot?: Shot): { w: number; h: number } | null {
@@ -105,13 +105,13 @@ test('F3: every station a slide labels stands 40 px or more inside the free room
 // ---- F1: a slide framed on its subject (cams.ts FRAME_FIXES) ----
 import { HP_DECKS, loadHpDeck } from '../src/decks/hp/index.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { FRAME_FIXES } from '../src/decks/hp/cams.ts';
 import { boxOfNames, PLACED_ORGAN_BOX } from '../src/scene/anatomy/source.ts';
 
 async function copiedSlide(deck: string, slide: string): Promise<{ cam?: unknown } | undefined> {
-  const hp = HP_DECKS.some((d) => d.id === deck), ag = (AG_IDS as readonly string[]).includes(deck), rw = (RW_IDS as readonly string[]).includes(deck);
-  const c = hp ? await loadHpDeck(deck) : ag ? await loadAgDeck(deck as never) : rw ? await loadSource(deck as never) : null;
+  const hp = HP_DECKS.some((d) => d.id === deck), ag = (AG_IDS as readonly string[]).includes(deck);
+  const c = hp ? await loadHpDeck(deck) : ag ? await loadAgDeck(deck as never) : await loadSource(deck as never);
   return (c as unknown as { slides: { id: string; cam?: unknown }[] } | null)?.slides.find((s) => s.id === slide);
 }
 const shotOfSlide = (deck: string, slide: string): Shot => {
@@ -119,12 +119,12 @@ const shotOfSlide = (deck: string, slide: string): Shot => {
   return d.slides.find((s) => s.id === slide)!.scene!.shot;
 };
 
-test('F1: each frame fix replaces the camera it says it does (a re-copy that moves the 2D camera is noticed), and the slide plays the fix', async () => {
+test('F1: each frame fix replaces the camera it says it does (a re-copy that moves the camera is noticed), and the slide plays the fix', async () => {
   for (const [key, fix] of Object.entries(FRAME_FIXES)) {
     const [deck, slide] = key.split('/') as [string, string];
     const s = await copiedSlide(deck, slide);
     assert.ok(s, `${key}: the slide exists`);
-    assert.equal(s!.cam, fix.was, `${key}: the copied camera is ${String(fix.was)}`);
+    assert.deepEqual(s!.cam, fix.was, `${key}: the copied camera is ${String(fix.was)}`);
     const shot = shotOfSlide(deck, slide);
     assert.ok(shot.half[0] >= fix.floor && shot.half[1] >= fix.floor, `${key}: never tighter than its floor ${fix.floor}`);
   }
@@ -175,7 +175,7 @@ test('S9: every Circuit view fills 90 % or more of the limiting side of the free
           const fill = Math.max((shot.half[0] * 2 * pxu) / dv.room.w, (shot.half[1] * 2 * pxu) / dv.room.h);
           assert.ok(fill >= 0.9 && fill <= 0.93, `${deck.id}/${s.slide.id} ${dv.name}: fills ${(fill * 100).toFixed(0)} % of its limiting side`);
           assert.ok(d > shot.r, `${deck.id}/${s.slide.id} ${dv.name}: the room decides, not the nearest distance`);
-          if (sc.circuit?.kMax) {   // (2D's kMax: never more than kMax times the whole map's fit)
+          if (sc.circuit?.kMax) {   // (never more than kMax times the whole map's fit)
             const whole = circuitShot(upright), dw = effectiveDistance(whole, dv.room, dv.h, dv.w);
             assert.ok(d >= dw / sc.circuit.kMax - 1e-6, `${deck.id}/${s.slide.id} ${dv.name}: closer than kMax ${sc.circuit.kMax}`);
           }
@@ -327,23 +327,31 @@ test('F3 at full tilt in each slide\'s own card room: the same, upright and side
 // ---- F3 on a time-lapse's push end (C-05): the days end the camera on a frame built by the slide's own pipeline, so it keeps the stations the slide labels ----
 import { pushShotOf } from '../src/decks/hp/lapse-cam.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
+import { STATIONS } from '../src/scene/labels/stations.ts';
 test('F3 on a time-lapse push end: every station the slide labels stands 40 px or more inside the room on every screen', async () => {
-  let pushes = 0, checked = 0;
-  const bad: string[] = [];
+  const pushes: [string, CopiedSlide][] = [];
   for (const [id] of decks) {
     const hp = HP_DECKS.some((d) => d.id === id), ag = (AG_IDS as readonly string[]).includes(id), rw = (RW_IDS as readonly string[]).includes(id);
     const c = hp ? await loadHpDeck(id) : ag ? await loadAgDeck(id as never) : rw ? await loadSource(id as never) : null;
-    for (const s of ((c as unknown as { slides: CopiedSlide[] } | null)?.slides ?? [])) {
-      const shot = pushShotOf(s);
+    for (const s of ((c as unknown as { slides: CopiedSlide[] } | null)?.slides ?? [])) if (pushShotOf(s)) pushes.push([`${id}/${s.id}`, s]);
+  }
+  assert.ok(pushes.length > 0, 'the talks have time-lapse pushes');
+  // (no push slide names a station today, so checking only the authored labels checks nothing: each real push slide is also given every station in turn, and its push end has to take it in)
+  const bad: string[] = [];
+  let checked = 0, grew = 0;
+  for (const [at, slide] of pushes) {
+    const bare = pushShotOf(slide)!;
+    for (const labels of [slide.labels ?? [], ...STATIONS.map((st) => [st.id])]) {
+      const shot = pushShotOf({ ...slide, labels });
       if (!shot) continue;
-      pushes++;
-      for (const l of s.labels ?? []) {
+      if (JSON.stringify(shot) !== JSON.stringify(bare)) grew++;
+      for (const l of labels) {
         const p = stationDot(l); if (!p) continue;
-        for (const dv of DEVICES) { checked++; const m = marginPx(shot, p, dv); if (m < MIN_STATION_PX - 0.5) bad.push(`${id}/${s.id} push ${l} ${dv.name} ${m.toFixed(0)} px`); }
+        for (const dv of DEVICES) { checked++; const m = marginPx(shot, p, dv); if (m < MIN_STATION_PX - 0.5) bad.push(`${at} push ${l} ${dv.name} ${m.toFixed(0)} px`); }
       }
     }
   }
-  console.log(`# lapse pushes: ${pushes}, ${checked} station checks`);
-  assert.ok(pushes > 0, 'the talks have time-lapse pushes');
+  console.log(`# lapse pushes: ${pushes.length}, ${checked} station checks, ${grew} frames grown`);
+  assert.ok(checked > 0 && grew > 0, `the sweep reached stations (${checked}) and some stood outside the bare frame (${grew})`);
   assert.deepEqual(bad, []);
 });

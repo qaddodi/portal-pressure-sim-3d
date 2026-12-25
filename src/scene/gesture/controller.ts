@@ -6,31 +6,30 @@ import { ORBIT_LIMIT } from '../camera/shots.ts';
 import { CAM_MS_MAX, type View, carried, camMs, createGlideTracker, easeCamera, lerpView, springSlope } from './ease.ts';
 import { FLICK, runFlick } from './flick.ts';
 import {
-  FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout,
-} from './view.ts';
+  FIT_K, IDENTITY, K_MAX, K_MIN, type Pt, type Rect, anchorAt, clamp, hardPan, homePan, limitK, panFor, restingView, sameView, softK, softPan, unsoftPan, zoomAbout, reachPan } from './view.ts';
 import { createWheelGlide, isPadWheel } from './wheel-glide.ts';
 import { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS, claimPointer, releasePointer, capturePointer, isFinger, TURN_HOME_MS as HOME_AFTER_MS } from '../../shared/gesture.ts';
 import { clock } from '../../clock/frame.ts';
 /** The figure's name in the gesture table's claims: a finger it zooms with (the double tap's hold-and-slide, a pinch) is no other recogniser's (07 interactions I-09). */
 export const FIGURE_CLAIM = 'figure';
 
-// The figure's gestures, on every device. The 2D app's pan and zoom, ported number for number (src/ui/stage-gestures.js there): zoom about the pointer,
+// The figure's gestures, on every device. Pan and zoom: zoom about the pointer,
 // the soft limits and their spring-back, the rubber band past the figure, the flick, the wheel glide, the trackpad's pinch and two-finger scroll, a double click.
 // What the 3D figure adds is the turn: the mouse turns it (within ±25°), and a finger held still and then dragged turns it; the figure follows the hand. The turn springs home by itself
 // 2 s after the last finger lifts (owner, 20 Nov: HOME_AFTER_MS, critically damped), and at once on Fit, a second tap on the view pill or the 0 key (refit) and with a new shot (a slide,
 // a catheter step, another view), which eases it home with the move (camera/rig.ts). Help › Touch says the same (ui/shell/HelpSheets.tsx, tests/help-touch.test.ts).
 //
-//   one finger drag                pan the figure (a finger always pans); held still ~0.4 s first, it turns instead
+//   one finger drag                turn and tilt the figure
 //   mouse drag                     turn the figure (±25°, or all the way round in free exploration; with momentum); Shift, middle button: pan
 //   an Apple Pencil                is a finger everywhere (owner's ruling, I-16: ui/surface/gesture.ts isFinger)
-//   two fingers                    pinch to zoom and pan together: the point under the midpoint stays under it (and tilt, where the view allows a free turn)
+//   two fingers                    pinch to zoom and pan together: the point under the midpoint stays under it
 //   one finger after a pinch       carries on as a pan (never a tap, never thrown)
 //   trackpad two-finger scroll     pan        trackpad pinch (and Ctrl or ⌘ + wheel)   zoom about the pointer
 //   mouse wheel                    zoom about the pointer, glided      double click   zoom in ×2 (Shift: out) about the point
 //   double tap                     zoom in ×2 about the point; a finger's tap on empty space waits 0.32 s (a double tap there never highlights); on a named structure it picks at once
 //   double tap or click on a name  frames that vessel or organ as a slide would (free play: the host's `frame`); on empty space the ×2 zoom
 //   double tap, hold, slide        one-finger zoom about the point (down: in, up: out)
-//   one finger held still ~0.4 s   then drag: turns the camera (and tilts it where the view allows a free turn) instead of panning
+//   one finger held still ~0.4 s   then drag to pan
 //   tap                            pick a vessel, an organ or the belly's fluid
 // Touches that start at the screen's edge are the system's (back swipe, home bar). Cards and the wallet are page elements above the canvas, so a gesture that
 // starts on one never reaches this controller: the figure and the cards never fight over a finger.
@@ -39,7 +38,10 @@ export const FIGURE_CLAIM = 'figure';
 // tap still lands (at once, as no double tap waits), a held finger asks for the figure's menu, and nothing turns, pans or zooms it. Free play keeps every gesture.
 
 export interface GestureEnv {
+  /** Page time, for the hand's own samples (speeds, double taps, the wheel's run). */
   now(): number;
+  /** The glides' time line, the one stall rule's (clock.motionAt): `ask` callbacks get this time, so a stalled frame pauses a glide where it stood (19 Dec review A-1). Absent: `now`. */
+  motionNow?(): number;
   /** Runs `cb(now)` on the clock's next frame; returns an id for cancel. Everything that glides asks through this, never requestAnimationFrame. */
   ask(cb: (now: number) => void): number;
   cancel(id: number): void;
@@ -74,11 +76,11 @@ export interface GestureHost {
   orbit(): number;
   /** The least zoom the hand may rest at for the view now (absent: K_MIN). The sinusoid keeps its own vessel framed: never under its fit (Mohammad, 20 Nov 2026: "i shouldn't be able to zoom this much in sinusoid; spring me back"). */
   kMin?(): number;
-  /** The most zoom the hand may rest at (absent: K_MAX). In the body and the Circuit it is 6 x the whole figure's fit (2D measures its limits on the whole plate, not on the shot now up: scene/gesture/view.ts zoomLimits). */
+  /** The most zoom the hand may rest at (absent: K_MAX): in the body and Circuit it is 6 x the figure's fit (measured on the whole plate, not the shot now up: scene/gesture/view.ts zoomLimits). */
   kMax?(): number;
   /** The hand view that frames the WHOLE figure (the body, the whole Circuit map) in this room, or null when the shot already is that or the view has no whole to return to. A zoomed-out view rests there. */
   home?(): Readonly<View> | null;
-  /** Whether Fit toggles between the shot's framing and the whole figure (the Circuit: 2D stage-fit.js, Fit's second press) rather than always going to the shot's framing. */
+  /** Whether Fit toggles between the shot's framing and the whole figure (the Circuit: Fit's second press) rather than always going to the shot's framing. */
   fitToggles?(): boolean;
   /** A pan let go outside the allowed area glides back to the middle of the view (the sinusoid), not just to its edge. */
   recentre?(): boolean;
@@ -109,21 +111,19 @@ export interface GestureHost {
   unframe?(): boolean;
 }
 
-// (the tap, double tap and hold are the gesture table's, ui/surface/gesture.ts, one set for the figure and every other recogniser. HOLD_MS: a finger held this
-// long without moving turns from a pan into a turn and tilt of the camera, owner 25 Nov: "if I hold my finger without moving ... tilting rather than panning")
 export { TAP_SLOP_TOUCH, TAP_SLOP_MOUSE, DOUBLE_TAP_MS, DOUBLE_TAP_PX, HOLD_MS };
 /** One-finger zoom after a double tap (Google Maps): the zoom's log per pixel of slide; sliding down zooms in, up zooms out. */
 export const DZOOM_PER_PX = 0.007;
-/** A touch that starts this close to the screen's edge is the system's (the 2D app's systemEdge). */
+/** A touch that starts this close to the screen's edge is the system's. */
 export const isSystemEdge = (e: { pointerType: string; clientX: number; clientY: number }, vp: { w: number; h: number }): boolean =>
   e.pointerType === 'touch' && (e.clientY > vp.h - 34 || e.clientX < 12 || e.clientX > vp.w - 12);
 
 type Drag =
-  // (`held`: the finger held still first, the hold that would turn the figure: lifted without moving it asks for the menu)
+  // (`held`: the finger held still first, lifted without moving it asks for the menu)
   // (`still`: the turn is held (a talk or a held camera): the drag only tells a tap from a move, it turns nothing)
   | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean; held?: boolean; still?: boolean; pair?: PairTurn }
   | { type: 'pan'; x: number; y: number; v0: View; moved: boolean; trail: number[]; noFling: boolean; touch: boolean }
-  | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt; tilt?: { o0: number; p0: number }; mode?: 'zoom' | 'tilt' }
+  | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt }
   | { type: 'dzoom'; m: Pt; y0: number; k0: number; anchor: Pt; moved: boolean; prev: unknown; at: boolean }
   | { type: 'ignore' };
 
@@ -136,10 +136,14 @@ export interface Gestures {
   turnOff(): void;
   /** Glide the hand's view home to the shot's own framing. */
   refit(): void;
-  /** A zoom button: zoom about the middle of the room by `factor` (the 2D app's 1.4), gliding. */
+  /** A zoom button: zoom about the middle of the room by `factor` (1.4), gliding. */
   zoomStep(factor: number): boolean;
   /** Glide the hand's view to `to`. */
   animateTo(to: View, ms?: number): void;
+  /** A hand that is not on this screen (the iPhone remote), in a talk too: turns by canvas px and zooms by `k`. False where the camera is held. */
+  farHand(dx: number, dy: number, k: number): boolean;
+  /** The phone's two fingers: zoom by `k` about (x, y), then slide by (dx, dy), at any zoom but never out of reach. */
+  farPinch(x: number, y: number, dx: number, dy: number, k: number): boolean;
   dispose(): void;
 }
 
@@ -154,7 +158,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   const still = (): boolean => !!env.locked?.() || !!env.guided?.();
   const pointers = new Map<number, [number, number]>();
   let drag: Drag | null = null;
-  let fit: Rect | null = null;       // the figure's rectangle, read once per gesture and held (the 2D app's panFit)
+  let fit: Rect | null = null;       // the figure's rectangle, read once per gesture and held
   let wheelKind: 'pad' | 'wheel' | null = null, wheelAt = -1e9, wheelMute = false, settleT = 0;
   const hand = createGlideTracker();
   let handAge = 80;
@@ -177,9 +181,10 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   const hardOf = (v: View, out?: View) => hardPan(v, fitRect(), host.centre(), out, homeOf());
   const soft = (v: View, out?: View) => softPan(v, fitRect(), host.centre(), stage(), out, homeOf());
   const unsoft = (v: View, out?: View) => unsoftPan(v, fitRect(), host.centre(), stage(), out, homeOf());
+  const motionNow = () => env.motionNow?.() ?? env.now();
   const gestureOn = () => !!drag || flicking || env.now() - wheelAt < 250;
 
-  // ── the glide of the hand's view to a place (the spring-back, a double click, Fit): the 2D app's animateVT ────────────────────────
+  // ── the glide of the hand's view to a place (the spring-back, a double click, Fit): animateVT ────────────────────────
   let animGoal: View | null = null;   // where the glide now running is going (Fit judges from there, so a second press toggles as expected)
   function stopAnim() { if (animId) env.cancel(animId); animId = 0; }
   function animateTo(to: View, ms?: number, v0 = hand.take(env.now(), handAge)): void {
@@ -192,7 +197,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     // (Reduce Motion: the camera's short form, as the rig's glide has it (a11y/motion.ts motionFor('camera'), REDUCED_MOVE_MS), never a jump: one answer for one kind of move, review A8-01)
     const reduce = env.reduceMotion(), dur = reduce ? reducedMs(full, true) : full;
     const c0 = reduce ? 0 : springSlope(v0, from, to, env.viewport().w, dur);
-    const t0 = env.now(), cur: View = { k: 1, x: 0, y: 0 };
+    const t0 = motionNow(), cur: View = { k: 1, x: 0, y: 0 };
     const step = (now: number) => {
       animId = 0;
       const raw = clamp((now - t0) / dur, 0, 1);
@@ -203,11 +208,11 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     animId = env.ask(step);
   }
   const animZoomAt = (x: number, y: number, factor: number, goal: View | null = animId && animGoal ? { ...animGoal } : null) => {
-    // pressed again while a glide runs: the step stacks on where that glide is going (2D zooms from vtTarget), so two quick presses are two steps, not one restarted from where the first has got to
+    // pressed again while a glide runs: the step stacks on where that glide is going (zoom reads vtTarget), so two quick presses are two steps, not one restarted from where the first has got to
     const v = goal ?? host.hand(), c = host.centre();
     const k = limitK(v.k * factor, kMin(), kMax()), f = k / v.k;
     const to = zoomAbout(v, f, { x, y }, c);
-    // the last step out lands on the whole figure, centred (2D stage.js zoomOut: "the last step out lands on the whole figure"), never short of it or past it
+    // the last step out lands on the whole figure, centred, never short of it or past it
     animateTo(k <= FIT_K ? { k, ...homePan(k, homeOf()) } : hardOf(to), undefined, null);
   };
 
@@ -239,7 +244,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       hard: (x, y) => { const h = hardOf({ k, x, y }); return [h.x, h.y]; },
       apply: (x, y) => host.setHand({ k, x, y }),
       done: () => { flicking = false; cancelFlick = null; springBack(); },
-      ask: env.ask, cancel: env.cancel, now: env.now,
+      ask: env.ask, cancel: env.cancel, now: motionNow,
     });
   }
 
@@ -247,7 +252,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   function stopOrbitMomentum() { if (orbitId) env.cancel(orbitId); orbitId = 0; }
   function orbitMomentum(v: number) {   // v: rad per ms
     if (env.reduceMotion() || Math.abs(v) < 0.0004) return;
-    let last = env.now();
+    let last = motionNow();
     const step = (now: number) => {
       orbitId = 0;
       const dt = Math.min(clock.hitchCap(34), now - last); last = now;
@@ -270,7 +275,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     if (o0 === 0 && p0 === 0) return;
     // (Reduce Motion: the same critically damped return in the camera's short form (it settles in REDUCED_MOVE_MS, not about 1.3 s), never a jump: review A8-01)
     const pace = env.reduceMotion() ? ORBIT_HOME_SETTLE_MS / REDUCED_MOVE_MS : 1;
-    const t0 = env.now();
+    const t0 = motionNow();
     let last = o0, lastP = p0;
     const step = (now: number) => {
       homeId = 0;
@@ -332,7 +337,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       else {
         // a notch glides about 100 ms and carries the speed of the one before; the zoom it asks for stays inside the limits counting what the glide still owes
         const k = host.hand().k, owed = wheelGlide.left(), kTo = clamp(k * Math.exp(owed + step), kMin(), kMax());
-        wheelGlide.push(Math.log(kTo / k) - owed, at.x, at.y, now);
+        wheelGlide.push(Math.log(kTo / k) - owed, at.x, at.y, motionNow());
       }
       settleSoon();
       return;
@@ -375,11 +380,8 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   function startPinch(): Drag {
     const [a, b] = [...pointers.values()] as [[number, number], [number, number]];
     const m = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
-    // Two fingers tilt (where the gate allows) (their middle turns the figure), the spread still zooms
-    const tilt = host.free?.() && host.setOrbitPitch ? { o0: host.orbit(), p0: host.orbitPitch?.() ?? 0 } : undefined;
-    return { type: 'pinch', pa: a, pb: b, d0: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, m0: m, tilt };
+    return { type: 'pinch', pa: a, pb: b, d0: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, m0: m };
   }
-  /** The one place a drag turns the figure (dragToOrbit): the one finger's or mouse's, or two fingers' middle. */
   const turnBy = (o0: number, dx: number) => host.setOrbit(dragToOrbit(o0, dx));
   const stillDrag = (ev: PtrEv): Drag => ({
     type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: isFinger(ev.pointerType), still: true,
@@ -420,19 +422,17 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       drag = { type: 'dzoom', m, y0: ev.clientY, k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, prev: lastTap.sel, at: lastTap.at };
       return;
     }
-    // a mouse turns the figure; Shift or the middle button pans (a trackpad's own two fingers pan through wheel events)
-    const free = !!host.free?.();
-    // A finger always pans, in every view and whatever the setting (two fingers pinch, or tilt where allowed, see startPinch); a mouse drag turns the figure (both axes with Tilt all around)
-    if (touch && !ev.shiftKey && ev.button !== 1) {
-      // held still, a finger pans no more: it turns the camera (and tilts it where tilt is allowed), as the mouse does
+    if (ev.shiftKey || ev.button === 1) { drag = startPan(ev.clientX, ev.clientY, touch); return; }
+    drag = {
+      type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), pitch0: host.free?.() ? host.orbitPitch?.() ?? 0 : undefined,
+      moved: false, trail: trail(ev.clientX, ev.clientY), touch,
+    };
+    if (touch) {
       holdT = env.timer(() => {
         holdT = 0;
-        if (still() || pointers.size !== 1 || !drag || drag.type !== 'pan' || drag.moved) return;
-        const { x, y } = drag;
-        drag = { type: 'rotate', x, y, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(x, y), touch: true, held: true };
+        if (!still() && pointers.size === 1 && drag?.type === 'rotate' && !drag.moved) drag.held = true;
       }, HOLD_MS);
     }
-    drag = ev.shiftKey || ev.button === 1 || touch ? startPan(ev.clientX, ev.clientY, touch) : { type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), pitch0: free ? host.orbitPitch?.() ?? 0 : undefined, moved: false, trail: trail(ev.clientX, ev.clientY), touch };
   };
   const pushTrail = (tr: number[], x: number, y: number) => {
     const now = env.now();
@@ -471,11 +471,6 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
       const spread = Math.abs(d - drag.d0), slide = Math.hypot(m.x - drag.m0.x, m.y - drag.m0.y);
       if (spread > 10 || slide > 10) drag.moved = true;
-      // two fingers either pinch (they move apart or together: zoom) or slide together (tilt), decided once from the first 12 px and kept for the gesture, so a tilt never
-      // zooms on the side and a pinch never tilts (before, both ran at once: the figure zoomed in and out while it tilted)
-      if (drag.tilt && !drag.mode && (spread > 12 || slide > 12)) { drag.mode = slide > spread * 1.2 ? 'tilt' : 'zoom'; if (drag.mode === 'tilt') { drag.m0 = m; drag.tilt = { o0: host.orbit(), p0: host.orbitPitch?.() ?? 0 }; } }
-      if (drag.mode === 'tilt' && drag.tilt) { turnBy(drag.tilt.o0, m.x - drag.m0.x); host.setOrbitPitch?.(dragToPitch(drag.tilt.p0, m.y - drag.m0.y)); return; }
-      if (drag.tilt && !drag.mode) return;   // (undecided: nothing moves yet)
       const k = softK((drag.k0 * d) / drag.d0, kMin(), kMax()), p = panFor(m, drag.anchor, k, host.centre());
       host.setHand({ k, x: p.x, y: p.y }); handSample(80);
       return;
@@ -483,6 +478,11 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     const slop = drag.touch ? TAP_SLOP_TOUCH : TAP_SLOP_MOUSE;
     if (drag.type === 'rotate' && drag.still) { if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) drag.moved = true; return; }
     if (drag.type === 'rotate') {
+      // Keep a stationary hold eligible for the menu until it becomes a pan.
+      if (drag.held) {
+        if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) drag = startPan(ev.clientX, ev.clientY, true, true);
+        return;
+      }
       const dx = ev.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) + Math.abs(ev.clientY - drag.y) > slop) { drag.moved = true; drag.x = ev.clientX; drag.y = ev.clientY; }
       else if (drag.moved) { turnBy(drag.orbit0, dx); if (drag.pitch0 != null) host.setOrbitPitch?.(dragToPitch(drag.pitch0, ev.clientY - drag.y)); pushTrail(drag.trail, ev.clientX, ev.clientY); }
@@ -585,7 +585,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     handsOff,
     turnOff() { stopOrbitMomentum(); homeCancel(); },
     refit() {
-      // Fit on the Circuit toggles (2D stage-fit.js: "Fit's second press toggles the circuit between its map and its close-up"): from the shot's own framing (a slide's close-up of the map) to the whole map,
+      // Fit on the Circuit toggles (stage-fit.js: "Fit's second press toggles the circuit between its map and its close-up"): from the shot's framing (a slide's close-up of the map) to the whole map,
       // and from the whole map back. Judged from where a glide in progress is going. Everywhere else, and when the shot already is the whole map, Fit goes to the shot's framing.
       // (after a double tap framed a vessel, the host goes back to the shot it left, and the hand comes home with it: Fit is the whole figure again, I-11)
       if (host.unframe?.()) { handsOff(); fit = null; animateTo({ ...IDENTITY }, undefined, null); orbitToShot(); return; }
@@ -595,6 +595,22 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       animateTo(toWhole ? { ...whole! } : { ...IDENTITY }, undefined, null); orbitToShot();
     },
     animateTo(to, ms) { handsOff(); animateTo(to, ms, null); },
+    farHand(dx, dy, k) {
+      if (env.locked?.()) return false;
+      homeCancel(); handsOff(); host.holdHand();
+      if (k !== 1) { const c = host.centre(); zoomBy(k, c.x, c.y, false); }
+      // (no spring home after: the turn stays where it was put until the talk moves)
+      if (dx || dy) { turnBy(host.orbit(), dx); if (host.free?.()) host.setOrbitPitch?.(dragToPitch(host.orbitPitch?.() ?? 0, dy)); }
+      return true;
+    },
+    farPinch(x, y, dx, dy, k) {
+      if (env.locked?.()) return false;
+      homeCancel(); handsOff(); host.holdHand();
+      if (k !== 1) zoomBy(k, x, y, false);
+      const v = host.hand();
+      host.setHand(reachPan({ k: v.k, x: v.x + dx, y: v.y + dy }, fitRect(), host.centre()));
+      return true;
+    },
     zoomStep(factor) { if (still()) return false; const goal = animId && animGoal ? { ...animGoal } : null; handsOff(); const c = host.centre(); animZoomAt(c.x, c.y, factor, goal); return true; },
     dispose() {
       handsOff(); stopOrbitHome(); holdClear(); if (tapT) env.clearTimer(tapT); tapT = 0;

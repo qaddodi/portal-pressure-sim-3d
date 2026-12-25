@@ -1,5 +1,5 @@
 // Compare's work: pin the moment now (or one from History), end it, and carry the figure's choice of Then, Now or Change out (the pinned frame held on show, or the Change lens counting
-// from the pinned pressures). 2D: timeline.js togglePin / pinFrom, main.js (compareView 'A' shows the pinned frame; 'D' colours by change).
+// from the pinned pressures). (compareView 'A' shows the pinned frame; 'D' colours by change).
 import { latest, holdFrame, patient } from '../../engine/index.ts';
 import { onLeaveHeld } from '../../engine/store.ts';
 import { clock } from '../../clock/frame.ts';
@@ -7,7 +7,7 @@ import { sceneApi } from '../../scene/api.ts';
 import { useLens } from '../../scene/lenses/store.ts';
 import { useShell } from '../shell/store.ts';
 import { registerFeature } from '../shell/features.ts';
-import { fmtClock, captureFrame, timeline, patientLabel, type Entry } from '../timeline/index.ts';
+import { fmtClock, captureFrame, patientLabel, type Entry } from '../timeline/index.ts';
 import { useCompare, type Pin } from './store.ts';
 import { CMP, pinnedMoment } from './words.ts';
 import { activeLabels } from './labels.ts';

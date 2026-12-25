@@ -5,7 +5,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { buttonStates } from '../src/ui/deck/figures/states.ts';
 
 test('the TIPS button of the occluded patient prints "TIPS: no hepatic vein" under its figure and says TIPS on the app', async () => {
-  for (const [deck, id] of [['budd-chiari', 'shunt'], ['tips-complete', 'dips']] as const) {
+  for (const [deck, id] of [['budd-chiari', 'shunt']] as const) {
     const s = (await loadBuiltin(deck))!.slides.find((x) => x.id === id)!;
     const states = buttonStates(s)!;
     assert.deepEqual(states.map((b) => b.label), ['TIPS: no hepatic vein', 'DIPS'], `${deck}/${id}`);

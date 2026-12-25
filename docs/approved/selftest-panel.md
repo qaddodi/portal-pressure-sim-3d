@@ -20,4 +20,4 @@ Skipped, as built (Mohammad: "still animating", "things growing", "just land the
 No cover (24 Nov, "not hidden, skipped"): while a slide is on its way the clock holds back the render phase (`clock.setDrawing(false)`), so the first picture drawn is the landed slide and it stays on screen through the capture.
 
 
-**Anatomy cut-over (25 Nov 2026):** approved on the 2D figure's placement; its last default commit is f17b151a. Since the cut-over the app draws the approved placement (docs/approved/anatomy-placement.md).
+**Anatomy cut-over (25 Nov 2026):** the app draws the approved placement (docs/approved/anatomy-placement.md).

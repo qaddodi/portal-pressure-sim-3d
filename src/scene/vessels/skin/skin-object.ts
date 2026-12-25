@@ -2,11 +2,14 @@
 // texture, the two lens sets, the look's ink colours, the circuit's morph, the body's fade...), so a look change, a lens change or a new frame of the engine reaches it with no copying; only the per-arm handover (fade, highlight, lens position,
 // colour) is written here, by the SkinSet, when an arm's own numbers change. Drawn on the vessels' layer, in the vessels' pass.
 //
-// THE THREE COPIES (spec 10.4). A vessel the 2D figure draws behind the organs (the cava, the SVC's pieces) is drawn by its tube as up to three copies: its front copy (the vessels' pass, over the organs), its solid copy (with the organs: one in front of it hides it)
+// THE THREE COPIES (spec 10.4). A vessel behind the organs (the cava, SVC pieces) is drawn as up to three copies: its front copy (the vessels' pass, over the organs), its solid copy (with the organs)
 // and its veil copy (over the organs, seen through them). A skin that has such an arm is drawn the same way: ONE geometry, three meshes with a material each (`defines: { SKIN_COPY: 0 | 1 | 2 }`: one source, three programs), every copy's alpha the sum over the
 // arms of weight x that arm's share of that copy x its fade (skin/shaders.ts), the shares being the arm tube's own (VesselObject.copyShares, written through `setArmCopy`). A copy whose arms all have no share of it is not visible, so a plain junction (every
 // arm (1, 0, 0)) draws only its front copy, as before, and a skin is never visible where its arms are not: it has no visibility of its own, it inherits the arms' shares, fades, layers and grow state.
-import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, VESSEL_LAYER, sinks } from '../../compositor.ts';
+import { projectAxes } from './axis-place.ts';
+import { FINE, curveOf, fineInto } from './fine-axis.ts';
+import { CHEV_UNIFORMS } from '../../blood/chevron-uniforms.ts';
+import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, sinks } from '../../compositor.ts';
 import { WEDGE_ABSENT } from '../wedge-glsl.ts';
 import { facetSag } from './facet-sag.ts';
 import { tubeShareOf } from './exact-normal.ts';
@@ -40,12 +43,15 @@ export const SHARED_WITH_TUBES = [
 
 /** The four points of an arm's axis the fragment stage draws its ink from, with the rest radius at each: the node J (the bridge over the art's gap, spec 10.5; the next point again when the arm's end is at J), the start of the straight line
  *  through the seam, the seam, the far point. */
-export interface ArmAxis { pts: readonly [Vec3, Vec3, Vec3, Vec3]; radii: readonly [number, number, number, number]; /** the arm this one runs THROUGH the node with (through.ts): their union is a plain minimum, no blend */ mate?: number }
+export interface ArmAxis { pts: readonly [Vec3, Vec3, Vec3, Vec3]; radii: readonly [number, number, number, number];
+  /** the arm this one runs THROUGH the node with (through.ts): their union is a plain minimum, no blend */ mate?: number;
+  /** the way a run-on leaves its start: the other half's own heading at its seam (through.ts) */ tan0?: Vec3;
+  /** the start stands where the split eases in (skin-set.ts easeSplit): it is not moved to the trunk's wall */ eased?: boolean }
 
 /** An arm's own `color` uniform (rgb) and whether a lens colours it (a: its `lensUse`). */
 export interface ArmColour { r: number; g: number; b: number; a: number }
 
-/** The copies, in the order of the shader's `SKIN_COPY` and of an arm's shares (VesselObject.copyShares): front, solid, veil. */
+/** The copies, in the order of the shader's `skinCopy` and of an arm's shares (VesselObject.copyShares): front, solid, veil. */
 export const SKIN_COPIES = 3;
 /** A copy shows when the arms' shares of it add up to more than this (a share this small draws nothing: the shader discards under 0.004 of alpha anyway). */
 export const COPY_SEEN = 1e-3;
@@ -57,9 +63,9 @@ export const COPY_ORDER = SKIN_COPY_ORDER;
 /** Writes float `i` of a six-float uniform packed in two vectors (the shader's armFlowAt, armWedgeAt). */
 const packSet = (v: Vector4[], i: number, x: number): void => { const q = v[i >> 2]!, c = i & 3; if (c === 0) q.x = x; else if (c === 1) q.y = x; else if (c === 2) q.z = x; else q.w = x; };
 
-/** The program's defines for copy `c` (the page's `?joins=` diagnostics: debug paints dropped pixels, nomarks and noink leave a part out). */
-function skinDefines(c: number): Record<string, number> {
-  const d: Record<string, number> = { SKIN_COPY: c, ...vdbgDefines() }, out = skinLeaveOut();
+/** The skin program's defines (the page's `?joins=` diagnostics: debug paints dropped pixels, nomarks and noink leave a part out). */
+function skinDefines(): Record<string, number> {
+  const d: Record<string, number> = { ...vdbgDefines() }, out = skinLeaveOut();
   if (skinDebugOn()) d.SKIN_DEBUG = 1;
   if (out === 'marks') d.SKIN_NOMARKS = 1;
   if (out === 'ink') d.SKIN_NOINK = 1;
@@ -78,7 +84,7 @@ export function reapplySkinDefines(root: Object3D): number {
   root.traverse((o) => {
     const m = (o as Mesh).material as ShaderMaterial | undefined;
     if (!m || !(m instanceof ShaderMaterial) || (m.name !== 'skin' && m.name !== 'skin-glow')) return;
-    const d = m.defines ?? (m.defines = {}), want = skinDefines(Number(d.SKIN_COPY ?? 0));
+    const d = m.defines ?? (m.defines = {}), want = skinDefines();
     let changed = false;
     for (const k of SKIN_DIAGNOSTICS) {
       if (want[k] !== undefined && d[k] === undefined) { d[k] = want[k]!; changed = true; }
@@ -138,22 +144,30 @@ export class SkinObject implements SkinDraw {
     this.armColor = Array.from({ length: SKIN_ARMS }, () => new Vector4(0, 0, 0, 1));
     this.armArc = Array.from({ length: SKIN_ARMS }, () => new Vector4(0, 1, 1, 1));
     const armAxisP = Array.from({ length: SKIN_ARMS * SKIN_AXIS_PTS }, () => new Vector4());
-    axes.forEach((ax, i) => ax.pts.forEach((p, k) => armAxisP[i * SKIN_AXIS_PTS + k]!.set(p[0], p[1], p[2], ax.radii[k]!)));
+    axes.forEach((ax, i) => curveOf(ax).forEach((p, k) => armAxisP[i * SKIN_AXIS_PTS + k]!.set(p[0], p[1], p[2], ax.radii[k] ?? 0)));
+    const vecs = (n: number): Vector4[] => Array.from({ length: n }, () => new Vector4());
+    const fine = vecs(SKIN_ARMS * FINE), axPx = vecs(SKIN_ARMS * FINE / 2), axRow = new Vector4(), armToJ = Array.from({ length: SKIN_ARMS }, () => new Vector3(1, 0, 0));
+    axes.forEach((ax, i) => {
+      fineInto(ax, i, fine);
+      const [, c, s] = curveOf(ax), d = Math.hypot(c[0] - s[0], c[1] - s[1], c[2] - s[2]);
+      if (d > 1e-6) armToJ[i]!.set((c[0] - s[0]) / d, (c[1] - s[1]) / d, (c[2] - s[2]) / d);
+    });
     this.armAF = Array.from({ length: SKIN_ARMS }, () => new Vector4(0, 1, 0, 1));
     this.armFade = Array.from({ length: SKIN_ARMS }, () => new Vector4(0, 1, -1, -1));   // (z < 0: no u-fade, the seam's alpha stands)
     this.armCopy = Array.from({ length: SKIN_ARMS }, (_, i) => new Vector4(0, 0, 0, skin.junction.arms[i] ? armRuleOf(skin.junction.arms, axes, i) : undefined));   // (an arm no arm fills has no share of any copy; w is the arm it runs through the node with, -1 none, -2 none and it opens into the side of the trunk: its opacity eases to the trunk's, the fade rule, fade-rule.ts)
-    // ONE uniforms object for the three programs (as the tube's veil shares the tube's): a value written once reaches every copy
+    // the copies share every uniform's object (as the tube's veil shares the tube's): a value written once reaches every copy; only skinCopy is its own
     const uniforms: Record<string, IUniform> = {
       ...shared,
-      // the plain tone the device guard (debug/shader-guard.ts) draws this skin in if a driver refuses the program: the first arm's own colour
+      // the plain tone the device guard (scene/gl/shader-guard.ts) draws this skin in if a driver refuses the program: the first arm's own colour
       color: du.color!,
       armData: { value: this.armData }, armAF: { value: this.armAF }, armFade: { value: this.armFade }, armNarrow: { value: new Array(SKIN_ARMS).fill(0) }, armThrough: { value: this.thru }, armArc: { value: this.armArc }, armFlow: { value: [new Vector4(), new Vector4(0, 0, 0, (1 << SKIN_ARMS) - 1)] }, armWedge: { value: [new Vector4(WEDGE_ABSENT, WEDGE_ABSENT, WEDGE_ABSENT, WEDGE_ABSENT), new Vector4(WEDGE_ABSENT, WEDGE_ABSENT, WEDGE_ABSENT, WEDGE_ABSENT)] }, wedgeColS: { value: new Color(1, 0.6, 0.1) }, wedgeS: { value: new Vector4(0, 0.02, -1, 0.02) }, armColor: { value: this.armColor },
       armCopy: { value: this.armCopy },
       skinGrowMask: { value: skin.junction.arms.reduce((m, a, i) => (a.grow ? m | (1 << i) : m), 0) },
       armClotA: { value: this.armClotA }, armClotP: { value: this.armClotP }, ...CLOT_TONES,
-      armAxisP: { value: armAxisP }, skinKW: { value: this.kw.setX(skinKOf(skin.junction.arms)) },
+      armAxisP: { value: armAxisP }, axFine: { value: fine }, axPx: { value: axPx }, axRow: { value: axRow }, armToJ: { value: armToJ }, skinKW: { value: this.kw.setX(skinKOf(skin.junction.arms)) },
       
       // (the Circuit's own skins (circuit/skins.ts) are the same programs as the body's: the map's units, with the sign flipped, are skinKW.w, so a map skin compiles nothing the body's skins have not)
+      ...CHEV_UNIFORMS,
       ...vdbgUniforms('skin'),   // (the inspector's view of the skins: none without ?inspect, debug-view.ts)
       tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC,   // (the organ veil, the tube's own rule: organ-veil/)
       // (a skin with a cava arm reads the veil as the cava does, so the junction shows no patch where the trunk is veiled: the occlusion table, scene/compositor.ts)
@@ -163,9 +177,10 @@ export class SkinObject implements SkinDraw {
     this.copies = Array.from({ length: SKIN_COPIES }, (_, c) => {
       const material = markVesselStencil(markBlends(new ShaderMaterial({
         name: 'skin',
-        vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: false, depthWrite: true, defines: skinDefines(c),
-        uniforms,
+        vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: false, depthWrite: true, defines: skinDefines(),
+        uniforms: { ...uniforms, skinCopy: { value: c } },
       })));
+      material.userData.skinCopy = c;
       const mesh = new Mesh(g, material);
       // (the vertex stage moves the skin by the live widths: its rest sphere is padded by the most that can be, bounds.ts;
       // the Circuit's own skins stand on the map's own widths, which have no such bound: they are drawn whole)
@@ -176,7 +191,8 @@ export class SkinObject implements SkinDraw {
       mesh.visible = c === 0;   // (until the arms say which copies they have: a plain junction's arms are (1, 0, 0), so only the front copy ever shows)
       return mesh;
     });
-    const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: true, depthWrite: false, depthTest: false, defines: { ...skinDefines(0), GLOW: 1 }, uniforms,
+    const glowMat = new ShaderMaterial({ name: 'skin-glow', vertexShader: SKIN_VS, fragmentShader: SKIN_FS, precision: 'highp', side: SKIN_SIDE, transparent: true, depthWrite: false, depthTest: false,
+      defines: { ...skinDefines(), GLOW: 1 }, uniforms: { ...uniforms, skinCopy: { value: 0 } },
       blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor });   // (the glow's mask, painted by max with the tubes': glow-fx.ts)
     this.glow = new Mesh(g, glowMat);
     if (circuit) this.glow.frustumCulled = false; else donor.bounds.add(this.glow, reach);
@@ -189,6 +205,12 @@ export class SkinObject implements SkinDraw {
     for (const m of this.copies) group.add(m);
     group.add(this.glow);
     this.object = group;
+    // (three hands the draw its camera just before the program's uniforms are sent, so every copy and pass has its own place on the screen)
+    const place: Mesh['onBeforeRender'] = function (this: Object3D, _r, _s, camera) {
+      const res = uniforms.res!.value as Vector2, dpr = uniforms.dpr!.value as number;
+      projectAxes(fine, axes.length, this.matrixWorld, camera, res.x * dpr, res.y * dpr, axPx, axRow);
+    };
+    for (const m of [...this.copies, this.glow]) m.onBeforeRender = place;
     armObjs.forEach((o, i) => { this.setColour(i, o); this.setArmCopy(i, ...o.copyShares()); });
   }
 

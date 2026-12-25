@@ -4,10 +4,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { legendFor, rampStops } from '../src/scene/lenses/legend.ts';
+import { legendFor, rampStops, LG_MAX } from '../src/scene/lenses/legend.ts';
 import { figureHex, celTubeBase, isDarkLook } from '../src/scene/vessels/cel-ink.ts';
 import { CEL_STYLE } from '../src/scene/cel-style.ts';
-import { LENS_SHARED } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../src/scene/lenses/tokens.ts';
 import { PRESSURE_RAMP, isRawLens } from '../src/scene/lenses/pressure-ramp.ts';
 import { hexToRgb01, rgb01ToHex } from '../src/scene/lenses/oklab.ts';
 import { lensSwatch } from '../src/ui/shell/lens-art.ts';
@@ -47,7 +47,7 @@ test('the pressure bar is the pressure ramp as the vessels wear it (authored as 
     assert.equal(stops.at(-1)![0], raw.at(-1)![0]);
     assert.equal(figureHex(raw[0]![0], look, true), raw[0]![0]);
     assert.notEqual(figureHex(raw[0]![0], look), raw[0]![0], 'the transform would still bend it: the raw flag is what keeps the key honest');
-    assert.deepEqual(stops, rampStops(look, 'pressure', 30), 'the bar and the action card\'s strip are the same stops');
+    assert.deepEqual(stops, rampStops(look, 'pressure', LG_MAX), 'the bar and the action card\'s strip are the same stops');
   }
 });
 

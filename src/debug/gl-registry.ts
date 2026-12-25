@@ -4,7 +4,7 @@
 import { MICRO_FS, MICRO_INK_FS, MICRO_INK_VS, MICRO_VS } from '../scene/micro3d/cel3d.ts';
 import type { Object3D } from 'three';
 import { autoPrograms } from './gl-auto.ts';
-import { type Program, assemble, collectMaterials, lateMaterialProgram, rawProgram, templateConstants } from './gl-programs.ts';
+import { type Program, collectMaterials, lateMaterialProgram, rawProgram, templateConstants } from './gl-programs.ts';
 import { INK_FS, INK_VS, TOON_FS, TOON_VS } from '../scene/materials/shaders.ts';
 import { VESSEL_FS, VESSEL_VS } from '../scene/vessels/shaders.ts';
 import { SKIN_FS, SKIN_VS } from '../scene/vessels/skin/shaders.ts';
@@ -15,9 +15,9 @@ import { patchedShaders } from '../scene/organs/organ-art.ts';
 import { RES_FS, RES_VS } from '../scene/circuit/resistors.ts';
 import { JET_INK_FS, JET_INK_VS } from '../scene/disease/bleed.ts';
 import { CHART_FS, CHART_VS } from '../ui/charts/gl.ts';
-import { SYNTH_FS, SYNTH_VS } from '../ui/tests/copied/doppler-synth.copied.js';
+import { SYNTH_FS, SYNTH_VS } from '../ui/tests/kit/doppler-synth.js';
 import { SPECTRUM_FS, SPECTRUM_VS } from '../ui/tests/doppler/spectrum-gl.ts';
-import { ENDO_VS } from '../ui/tests/copied/endo-shader.copied.js';
+import { ENDO_VS } from '../ui/tests/kit/endo-shader.js';
 import { endoShaderSource } from '../ui/tests/endo/endo-under.ts';
 import { GASTRIC_VS, gastricShaderSource } from '../ui/tests/endo/gastric-shader.ts';
 import { LOBULE_PLATE_FS, LOBULE_PLATE_VS } from '../scene/lobule/plate.ts';
@@ -26,15 +26,13 @@ import { LOBULE_FIELD_FS, LOBULE_FIELD_VS } from '../scene/lobule/field.ts';
 import { AA_FS, AA_VS, COPY_FS, COMPOSITE_FS } from '../scene/post-aa.ts';
 import { DOF_COPY_FS, DOF_GATHER_FS, DOF_MIX_FS, DOF_VS } from '../scene/post-dof.ts';
 import { highpSamplers } from '../ui/tests/highp-samplers.js';
-import { createShared } from '../scene/materials/cel.ts';
-import { BufferGeometry } from 'three';
 
 /** Where the app's GLSL lived when this list was made (a path under src/), and how its programs reach the check. CLOSED: do not add to it, a new shader file is found by gl-auto.ts. */
 export const GL_FILES: Record<string, string> = {
   'scene/materials/shaders.ts': 'cel toon and ink (every organ, lobule and sinusoid part, the devices): found on the scene graph',
   'scene/blood/chevron-glsl.ts': 'the one chevron (the Anatomy\'s flow head), spliced into the vessel and the 3D lobule and sinusoid programs: part of those',
   'scene/cel-glsl.ts': 'the cel style\'s shared tube GLSL (two tones, the world light), spliced into the vessel, toon and lobule programs: part of those',
-  'scene/vessels/shaders.ts': 'the vessel, with its veil (VEIL define): found on the scene graph',
+  'scene/vessels/shaders.ts': 'the vessel, its veil the same program (veilCopy): found on the scene graph',
   'scene/vessels/skin/shaders.ts': 'the junction skin (one merged mesh where 3 or 4 vessels meet; behind ?joins=mesh): registered by name until the scene wears it, then also found on the scene graph',
   'scene/sinusoid/view.ts': 'where the sinusoid\'s RawShaderMaterials are made (version moved to glslVersion): found on the scene graph',
   'scene/organs/organ-shader.ts': 'the organ wash (WP1): registered by name until the scene wears it, then also found on the scene graph',
@@ -44,7 +42,7 @@ export const GL_FILES: Record<string, string> = {
   'scene/disease/bleed.ts': 'the bleed jet\'s ink (a hull whose line thins toward the tip; made when a bleed first shows): registered by name',
   'scene/shunt-guide.ts': 'the shunt\'s dashed guide (a quad on the vessels\' pass, in the body group): found on the scene graph',
   'scene/devices/device-object.ts': 'a device wears the toon shader with an alpha: found on the scene graph',
-  'scene/lobule/plate.ts': 'the lobule\'s tissue plate under the 3D cells (2D\'s painter on a canvas texture): found on the scene graph',
+  'scene/lobule/plate.ts': 'the lobule\'s tissue plate under the 3D cells (painter on a canvas texture): found on the scene graph',
   'scene/lobule/field.ts': 'the neighbouring lobules out of focus: found on the scene graph',
   'scene/lobule/one-fade.ts': 'the one-line GLSL patch that scales a stock material\'s alpha by the lobule\'s fade (the tap halo\'s MeshBasicMaterial): the halo\'s program is found on the scene graph',
   'scene/micro3d/cel3d.ts': 'the true-3D lobule and sinusoid (Settings > Figure depth): the cel toon and its ink hull, plain and instanced: found on the scene graph',
@@ -52,12 +50,12 @@ export const GL_FILES: Record<string, string> = {
   'scene/post-aa.ts': 'the anti-aliasing pass over the whole figure (the multisample copy and the FXAA fallback, on a full-screen quad, outside the scene graph): registered by name',
   'scene/post-dof.ts': 'the depth of field of the dive (desktop only: a half-size gather and a full-size blend on a full-screen quad, outside the scene graph): registered by name',
   'ui/charts/gl.ts': 'the charts\' shared drawer: registered by name',
-  'ui/tests/copied/doppler-synth.copied.js': 'the Doppler spectrum: registered by name',
-  'ui/tests/copied/endo-shader.copied.js': 'the scope\'s field (2D\'s per-pixel shader), shaded under the Endoscopy chart by endo-under.ts: registered by name',
+  'ui/tests/kit/doppler-synth.js': 'the Doppler spectrum: registered by name',
+  'ui/tests/kit/endo-shader.js': 'the scope\'s field (per-pixel shader), shaded under the Endoscopy chart by endo-under.ts: registered by name',
   'ui/tests/endo/endo-under.ts': 'the scope\'s field on the chart drawer (the shader\'s colours written in): registered by name',
-  'ui/tests/doppler/spectrum-gl.ts': 'the Doppler spectrum on the chart drawer (2D\'s line shader and display pass joined, with the grain): registered by name',
-  'ui/tests/doppler/copied/doppler-gl.copied.js': 'the Doppler trace\'s display pass (the noise floor, the wall filter), joined with the line shader by spectrum-gl.ts: registered by name',
-  'ui/tests/fibro/copied/fibro-gl.copied.js': 'the FibroScan map: its private templates are read from the file\'s text',
+  'ui/tests/doppler/spectrum-gl.ts': 'the Doppler spectrum on the chart drawer (line shader and display pass joined, with the grain): registered by name',
+  'ui/tests/doppler/kit/doppler-gl.js': 'the Doppler trace\'s display pass (the noise floor, the wall filter), joined with the line shader by spectrum-gl.ts: registered by name',
+  'ui/tests/fibro/kit/fibro-gl.js': 'the FibroScan map: its private templates are read from the file\'s text',
 };
 
 /** Source text → name, so a program found on the scene graph is called what it is. */
@@ -81,12 +79,13 @@ function organArtPrograms(): Program[] {
   return out;
 }
 
-/** Every skin program a page can reach (skin-object.ts skinDefines): the three copies (front, solid, veil) x the inspector's VDBG hooks x each build-time diagnostic alone (`?joins=`: SKIN_DIAGNOSTICS). Generated, so a diagnostic added there is checked here. */
+/** Every skin program a page can reach (the three copies are one): the inspector's VDBG hooks x each diagnostic of skin-object.ts alone (SKIN_DIAGNOSTICS), generated so a new one is checked. */
 export function skinPrograms(): Program[] {
   const out: Program[] = [];
-  for (const copy of [0, 1, 2]) for (const vdbg of [false, true]) for (const diag of [null, ...SKIN_DIAGNOSTICS]) {
-    if (copy === 0 && !vdbg && diag === null) { out.push(lateMaterialProgram('skin', SKIN_VS, SKIN_FS)); continue; }   // (the plain front copy: no define at all)
-    out.push(lateMaterialProgram(`skin (copy ${copy}${vdbg ? ', VDBG' : ''}${diag ? `, ${diag}` : ''})`, SKIN_VS, SKIN_FS, { SKIN_COPY: copy, ...(vdbg ? { VDBG: 1 } : {}), ...(diag ? { [diag]: 1 } : {}) }));
+  for (const vdbg of [false, true]) for (const diag of [null, ...SKIN_DIAGNOSTICS]) {
+    if (!vdbg && diag === null) { out.push(lateMaterialProgram('skin', SKIN_VS, SKIN_FS)); continue; }   // (the plain skin: no define at all)
+    const words = [vdbg ? 'VDBG' : '', diag ?? ''].filter(Boolean).join(', ');
+    out.push(lateMaterialProgram(`skin (${words})`, SKIN_VS, SKIN_FS, { ...(vdbg ? { VDBG: 1 } : {}), ...(diag ? { [diag]: 1 } : {}) }));
   }
   return out;
 }

@@ -2,7 +2,7 @@
 // UI tokens become CSS custom properties on :root (applyLook); the 3D scene reads the same table through lookTones().
 export type LookId = 'light' | 'soft' | 'dark' | 'navy' | 'black';
 import { pressureViolet, pressureWine } from '../scene/lenses/pressure-ramp.ts';
-import { TOKENS, layOver, tokensOfLook } from '../ui/charts/looks2d/theme-tokens.js';
+import { TOKENS, layOver, tokensOfLook } from '../ui/charts/kit/theme-tokens.js';
 export type LookChoice = LookId | 'system';
 export const LOOK_IDS: readonly LookId[] = ['light', 'soft', 'dark', 'navy', 'black'];
 export const LOOK_LABELS: Record<LookChoice, string> = { light: 'Light', soft: 'Soft', dark: 'Dark', navy: 'Navy', black: 'Black', system: 'System' };
@@ -12,7 +12,7 @@ export interface Look {
   bg: string; /** card surface */ card: string; /** glass pill/tag fill */ glass: string; text: string; text2: string; text3: string; accent: string; accentSoft: string;
   /** hairline edge of a card */ edge: string; /** shadow strength (alpha scale) */ sa: number;
   ok: string; caution: string; danger: string;
-  /** ink on an accent fill (2D --on-accent, tokens.css: tests/colour-tokens.test.ts keeps the two equal) and on a danger fill (--on-danger, 3D's own) */ onAccent: string; onDanger: string;
+  /** ink on an accent fill (--on-accent, tokens.css: tests/colour-tokens.test.ts keeps the two equal) and on a danger fill (--on-danger, 3D's own) */ onAccent: string; onDanger: string;
   /** body plate behind the organs: flat, no shading, no ink */
   plate: string;
   /** hull outline colour */
@@ -20,7 +20,7 @@ export interface Look {
   /** shadow colour as "r g b" for rgb(var(--shadow-rgb) / a) */
   shadowRgb: string;
   /** organ tones */
-  liver: string; spleen: string; gut: string; stomach: string; heart: string; /** the left kidney's own plum (2D --organ-kidney) */ kidney: string;
+  liver: string; spleen: string; gut: string; stomach: string; heart: string; /** the left kidney's own plum (--organ-kidney) */ kidney: string;
   /** vessel tones */
   portal: string; systemic: string;
   /** shadow-band multiplier on the base colour (spec section 2) */
@@ -32,7 +32,7 @@ export interface Look {
 // The far lobules are painted from their own two tones, a lighter cell over a deeper gap (--og-field-1 and -2),
 // so they stay readable under the blur and the wash. Vessel identities, the pressure and flow ramps, the status colours and the grounds are untouched.
 //
-// The 2D token table (looks2d/theme-tokens.js) is generated and never edited, so the lobule's four tissue tokens are laid over it here, once, before any reader builds a look's tokens
+// The token table (kit/theme-tokens.js) is generated and never edited, so the lobule's four tissue tokens are laid over it here, once, before any reader builds a look's tokens
 // (it is part of looks.ts, which lz-colours.ts imports for it:
 // one file fewer in the boot entry, whose file ceiling the separate file hit).
 // The page's CSS variables carry the same values (lookVars), for the readers that take them from the document (the sinusoid's palette).
@@ -63,7 +63,7 @@ const darkOrgans = { liver: '#A88C82', spleen: '#93889A', kidney: '#A07E8E', gut
 const VESSELS: Readonly<Record<'light' | 'soft', { portal: string; systemic: string }>> = { light: { portal: '#B8326F', systemic: '#3F7FCB' }, soft: { portal: '#A8306A', systemic: '#3A74B8' } };
 
 // One palette (4 Dec UI review C-01): the figure's own tones are laid over the look table here, once, so the stylesheet (scripts/gen-theme.mjs prints it), the charts
-// (charts/palette.ts) and the lobule (lz-colours.ts) read the same organ, vessel and pressure-ramp colours as the figure. Before, the table kept the 2D tones under the same names.
+// (charts/palette.ts) and the lobule (lz-colours.ts) read the same organ, vessel and pressure-ramp colours as the figure. Before, the table kept its tones under the same names.
 {
   const organTokens = (o: Readonly<Record<'liver' | 'spleen' | 'kidney' | 'gut' | 'stomach' | 'heart', string>>) => ({
     'organ-liver': o.liver, 'organ-spleen': o.spleen, 'organ-kidney': o.kidney, 'organ-gut': o.gut, 'organ-stomach': o.stomach, 'organ-heart': o.heart,
@@ -114,28 +114,37 @@ export function lookVars(id: LookId): Record<string, string> {
     '--vein-portal': l.portal, '--vein-systemic': l.systemic,
     // the lobule's tissue as Blush has it (blush.ts), for the readers that take it from the document
     ...(id === 'light' || id === 'soft' ? Object.fromEntries(Object.entries(BLUSH_TOKENS[id]).map(([k, v]) => ['--' + k, v])) : {}),
-    // the pressure ramp's 12 and 20 mmHg stops as flat colours (CSS tints of the HVPG against PPG plane): the ramp's own (scene/lenses/pressure-ramp.ts), set inline so they beat the 2D stylesheet's copy
+    // the pressure ramp's 12 and 20 mmHg stops as flat colours (CSS tints of the HVPG against PPG plane): the ramp's own (scene/lenses/pressure-ramp.ts), set inline so they beat the base sheet's copy
     '--ramp-violet': pressureViolet(id), '--ramp-wine': pressureWine(id),
   };
 }
 
-/** The tokens the 2D stylesheet (src/ui/styles/tokens.css) defines for each look, keyed on `data-theme` and `data-palette`. They are not written inline, or the inline value would beat the stylesheet and the lifted 2D chrome would keep a 3D colour. */
-const TOKENS_FROM_2D = new Set(['--bg', '--surface', '--glass', '--text', '--text-2', '--text-3', '--accent', '--accent-soft', '--ok', '--caution', '--danger']);
-/** 2D's attributes for a look (looks.js): Light, Soft and Dark are themes; Navy and Black are palettes of the dark theme. */
+/** The tokens the base stylesheet (src/ui/styles/tokens.css) defines for each look, keyed on `data-theme` and `data-palette`. Not inline: that would beat the stylesheet and keep a 3D colour. */
+const TOKENS_FROM_BASE = new Set(['--bg', '--surface', '--glass', '--text', '--text-2', '--text-3', '--accent', '--accent-soft', '--ok', '--caution', '--danger']);
+/** the attributes for a look (looks.js): Light, Soft and Dark are themes; Navy and Black are palettes of the dark theme. */
 export function themeAttrs(id: LookId): { theme: 'light' | 'soft' | 'dark'; palette: 'navy' | 'black' | null } {
   if (id === 'navy' || id === 'black') return { theme: 'dark', palette: id };
   return { theme: id, palette: null };
 }
 
 export function applyLook(id: LookId, root: HTMLElement = document.documentElement): void {
-  for (const [k, v] of Object.entries(lookVars(id))) { if (TOKENS_FROM_2D.has(k)) root.style.removeProperty(k); else root.style.setProperty(k, v); }
+  for (const [k, v] of Object.entries(lookVars(id))) { if (TOKENS_FROM_BASE.has(k)) root.style.removeProperty(k); else root.style.setProperty(k, v); }
   const a = themeAttrs(id);
   root.dataset.theme = a.theme;
   if (a.palette) root.dataset.palette = a.palette; else delete root.dataset.palette;
   root.dataset.look = id;
   root.style.colorScheme = LOOKS[id].scheme;
-  const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', LOOKS[id].bg);
+  // every tag, not the first: the page names one per colour scheme and the browser reads the one its own scheme matches (19 Dec review F-1)
+  for (const meta of document.querySelectorAll('meta[name="theme-color"]')) meta.setAttribute('content', LOOKS[id].bg);
+}
+
+/** The Home Screen launch pictures wear the chosen look; System keeps the Light and Dark pair. index.html's first script does the same at boot (tests/boot-look.test.ts).
+ *  iOS takes a picture when the icon is added, so the links must be right before then. */
+export function launchImages(choice: LookChoice, doc: Pick<Document, 'querySelectorAll'> = document): void {
+  for (const link of doc.querySelectorAll('link[rel="apple-touch-startup-image"]')) {
+    const name = choice !== 'system' ? choice : link.getAttribute('media')?.includes('prefers-color-scheme: dark') ? 'dark' : 'light';
+    link.setAttribute('href', (link.getAttribute('href') ?? '').replace(/-[a-z]+\.png$/, `-${name}.png`));
+  }
 }
 
 /** '#RRGGBB' → [r, g, b] in 0..1 (what a shader uniform takes). */

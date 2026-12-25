@@ -17,7 +17,7 @@ import { pausedForSure, stillNow, untilReal, cardsTurn, note, sleepReal, lap, de
 import { progressOf } from './deadline.ts';
 import { depFacts } from './host-deps.ts';
 import { pinModel, pinStale, savedState, modelMoves } from './host-pin.ts';
-import { keepsModel, type HeldSlide } from './held-slide.ts';
+import { keepsModel, modelWaitsStill, type HeldSlide } from './held-slide.ts';
 import { live } from '../../engine/index.ts';
 import { walkToStep, checkStepReached, runOutGraph } from './host-proc.ts';
 import { applyPos } from './static/apply.ts';
@@ -267,6 +267,8 @@ async function land(r: Req, early: Promise<string> | null = null): Promise<void>
   note('pinned and paused');
   tl = lap('model.pin', tl);
   if (!r.live()) return;
+  // (the static apply: the settle step that always follows runs this same still check, held-slide.ts `modelWaitsStill`)
+  if (!modelWaitsStill(staticApplyOn())) { note('pinned: the settle step checks the page is still'); return; }
   const why = await still(r)();
   lap('model.still', tl);
   note(why ? `not still after the cap: ${why}` : 'still');

@@ -1,11 +1,11 @@
-// The wash a talk's end puts over the figure while the patient the person came with is put back (2D: `putHealthy`'s dim). A slide change or a case card never uses it: a new patient blends in (decks/hp/link.ts morph), nothing darkens (owner, 24 Nov 2026).
+// The wash a talk's end puts over the figure while the person's own patient is put back (putHealthy). A slide or case card never uses it: a new patient blends (link.ts morph) (owner, 24 Nov 2026).
 // A wash of the page's own colour over the figure and its labels (under the cards and the chrome), eased in and out; nothing here moves per frame.
-// `.22` is the 2D figure's own level: the wash carries the rest (1 - .22).
+// `.22` is the figure's own level: the wash carries the rest (1 - .22).
 import { fadeMs } from '../a11y/motion.ts';
 import { D_SURFACE, EASE_ARRIVE } from '../motion.ts';
 
 export const DIP_LEVEL = 0.78;
-/** How the dip lifts again (2D putHealthy: the dim lifts over 260 ms). */
+/** How the dip lifts again (the dim lifts over 260 ms). */
 export const DIP_OUT_MS = 260;
 
 let node: HTMLDivElement | null = null;
@@ -54,5 +54,3 @@ export function dipOut(who: unknown = null, ms = fadeMs(DIP_OUT_MS)): Promise<vo
   return ease(0, ms);
 }
 
-/** Whether the figure is dimmed (or dimming) now. */
-export const dipped = (): boolean => level > 0;

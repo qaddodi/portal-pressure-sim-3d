@@ -1,18 +1,16 @@
 // The sinusoid's words over the canvas: the two ends' names with their pressures, the sinusoid, the Kupffer cell, the stellate cell, the fenestrae, the space of Disse, the lymph, the
 // hepatocyte (and the
-// bile canaliculus when a slide points at it), in 2D's own layout (sinusoid/names.ts: wide across the screen, tall top to bottom with every name level) and the figure's one label type. They ride the
+// bile canaliculus when a slide points at it), in its own layout (sinusoid/names.ts: wide across the screen, tall top to bottom with every name level) and the figure's one label type. They ride the
 // picture while the camera pans or zooms it, are laid out again once it is still, and each one that must move crosses over by itself (labels/ride.ts CaptionRide: the one way every view's
 // captions stand
 // and move; they used to hide the moment anything moved, which the Circuit's and the Lobule's stopped doing on 20 Nov). Only transform and opacity are written per frame. A tap on one, in a
 // talk, explains it (explain-store.ts).
-import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import '../labels/labels.css';
 import '../circuit/captions.css';
 import './names.css';
-import { clock, DOM } from '../../clock/frame.ts';
+import { clock } from '../../clock/frame.ts';
 import { readModel } from '../lobule/read-model.ts';
-import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import type { Rect } from '../../shared/layout/device.ts';
 import { useUi } from '../../ui/ui-store.ts';
@@ -23,10 +21,10 @@ import { unitSays } from '../labels/unit-rule.ts';
 import { MICRO_UNIT, microLensOf } from '../lobule/lens-reading.ts';
 import { cel } from '../api.ts';
 import { DIM_ALPHA, labelOpacity } from '../labels/alpha.ts';
-import { CaptionGhosts, CaptionRide, paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
-import { HandWatch } from '../labels/hand-watch.ts';
-import { makeMeasure } from '../labels/LabelLayer.tsx';
-import { LS, lookVars, typeVars } from '../labels/type.ts';
+import { paintCaption, hideCaption, type Spot } from '../labels/ride.ts';
+import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
+import { lookVars, roomK, typeVars } from '../labels/type.ts';
+import type { Viewport } from '../../shared/layout/device.ts';
 import { sinusoidWorld } from '../lobule/frames.ts';
 import { SINUSOID_L } from '../lobule/shots.ts';
 import { type NameKey, type NamePlacement } from './names.ts';
@@ -41,7 +39,7 @@ import { U } from './view.ts';
 import { framePoint } from './portrait.ts';
 import { MARK_PX, calloutOf } from './legend.ts';
 
-/** 2D's end arrow (sinusoid's shader, the 3D scene's arrowOutline): a short broad shaft and a wide head, pointing along +x, its size 1 (the head 0.92 tall). */
+/** the end arrow (sinusoid's shader, the 3D scene's arrowOutline): a short broad shaft and a wide head, pointing along +x, its size 1 (the head 0.92 tall). */
 export const END_ARROW_D = 'M-0.58 -0.17 L0 -0.17 L0 -0.46 L0.52 0 L0 0.46 L0 0.17 L-0.58 0.17 Z';
 import { setSinusoidPlaced, useSinusoidNames } from './explain-store.ts';
 
@@ -51,35 +49,29 @@ const REF_UM: readonly (readonly [number, number])[] = [[0, -10], [40, -10], [40
 /** A name's dot: the end of its leader on what it names, or its box's middle when it stands on it. */
 const dotOf = (p: NamePlacement): [number, number] => (p.leader ? [p.leader.x2, p.leader.y2] : [p.cx, p.cy]);
 
-export function SinusoidCaptions() {
-  const layer = useRef<HTMLDivElement>(null);
-  const lookId = useLookId();
-  const lookRef = useRef(lookId); lookRef.current = lookId;
-  const retype = useRef<() => void>(() => {});
-  useEffect(() => { retype.current(); }, [lookId]);
+const SINUSOID_SPEC = {
+  tag: 'sinusoid-captions', name: 'SinusoidCaptions',
+  vars: (vp: Viewport, look: string): Record<string, string> => {
+    const d = dotCss();
+    return { ...typeVars(vp), ...lookVars(look, vp), '--sv-dot': `${d.size}px`, '--sv-dot-w': `${d.ring}px`, '--sv-dot-halo': `${d.halo}px` };
+  },
+  setup: sinusoidAdapter,
+};
 
-  useEffect(() => {
-    const root = layer.current!;
-    const measure = makeMeasure();
+export function SinusoidCaptions() {
+  const layer = useCaptionLayer(SINUSOID_SPEC);
+  return <div ref={layer} className="lb-layer cc-layer sv-layer" aria-hidden="true" />;
+}
+
+/** The Sinusoid's part: the layout of its names, the end arrows and the sizes kept by what each caption says; the rest is the shared core (caption-layer.ts). */
+function sinusoidAdapter(core: CaptionCore) {
+    const { root, measure, gate, ghosts, hand } = core;
     const els = new Map<string, El>();
     const v3 = new Vector3(), pt = { x: 0, y: 0 }, f3: [number, number, number] = [0, 0, 0];
-    let placed: NamePlacement[] = [], alpha = 0, last = -1, hold: { release(): void } | null = null;
-    const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), hand = new HandWatch(), corners = REF_UM.map(() => ({ x: 0, y: 0 }));
-
-    // (the caption sizes kept by what each caption says, P10-10 below: declared before putVars, which clears them on its first call. Declared after it, the first call read it
-    //  before its line ran and threw, and the one crash net round the label layers took every figure name down with it, 4 Dec)
+    let placed: NamePlacement[] = [], alpha = 0;
+    const corners = REF_UM.map(() => ({ x: 0, y: 0 }));
+    // (the caption sizes kept by what each caption says, P10-10 below; the core's retype and refont clear them)
     const sizes = new Map<string, readonly [number, number]>();
-    const putVars = () => {
-      const { vp } = useUi.getState();
-      for (const [k, v] of Object.entries({ ...typeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
-      { const d = dotCss(); root.style.setProperty('--sv-dot', `${d.size}px`); root.style.setProperty('--sv-dot-w', `${d.ring}px`); root.style.setProperty('--sv-dot-halo', `${d.halo}px`); }
-      root.style.setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['text-3']!);
-      sizes.clear();   // (the type changed: every size is read again)
-      gate.invalidate();
-    };
-    putVars();
-    retype.current = putVars;
-    const offUi = useUi.subscribe((s, p) => { if (s.vp !== p.vp) putVars(); });
 
     /** a place of the plane (µm along, µm across, y down as the shader has it) on the canvas, CSS px */
     const proj = (x: number, y: number): [number, number] => {
@@ -88,7 +80,6 @@ export function SinusoidCaptions() {
       cel.rig.project(v3.set(w[0], w[1], w[2]), pt);
       return [pt.x, pt.y];
     };
-    const key = (p: NamePlacement) => p.key;
     /** the screen's visible sides, and the boxes drawn over the figure: the cards and the presenter bar (the ends' names stand between them along the vessel's band) */
     const edgeOf = (v: { w: number; safe: { left: number; right: number } }) => ({ l: v.safe.left, r: v.w - v.safe.right });
     // (and the room the app's chrome, the credit line and the slide's callouts take: chrome-claims.ts is the ONE list every writer on the figure keeps off, as the Anatomy's, the Circuit's and the
@@ -101,7 +92,7 @@ export function SinusoidCaptions() {
       const a = proj(0, 0), b = proj(1, 0), d = k === 'in' ? -1 : 1, dx = (b[0] - a[0]) * d, dy = (b[1] - a[1]) * d;
       return Math.abs(dx) >= Math.abs(dy) ? (dx > 0 ? 'r' : 'l') : (dy > 0 ? 'd' : 'u');
     };
-    /** 2D's end arrow (arrowOutline: shaft and head), pointing along `dir`, placed outside the name on that side (names.css .sv-end-arrow) */
+    /** the end arrow (arrowOutline: shaft and head), pointing along `dir`, placed outside the name on that side (names.css .sv-end-arrow) */
     const arrowEl = (dir: string): Element => {
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
       svg.setAttribute('class', `sv-end-arrow sv-end-arrow-${dir}`); svg.setAttribute('viewBox', '-0.66 -0.54 1.26 1.08'); svg.setAttribute('aria-hidden', 'true');
@@ -112,12 +103,12 @@ export function SinusoidCaptions() {
     };
     const make = (id: string): El => {
       const r = document.createElement('div');
-      r.className = regionClass(id as NameKey);   // (2D's own caption: its stylesheet sets the type, the case and the colour)
+      r.className = regionClass(id as NameKey);   // (its own caption: its stylesheet sets the type, the case and the colour)
       r.dataset.target = `sinusoid:${id}`;
       if (QUIET_KEYS.includes(id as NameKey)) r.dataset.rank = 'quiet';
       root.appendChild(r);
       const lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead);
-      // (no ring at the leader's end: 2D's paper-and-ink dot read as a white circle on the cell it names, mistaken for a nucleus, Mohammad 20 Nov 2026 "there is a white circle in it ... not
+      // (no ring at the leader's end: the paper-and-ink dot read as a white circle on the cell it names, mistaken for a nucleus, Mohammad 20 Nov 2026 "there is a white circle in it ... not
       //  sure what that circle is"; the leader simply ends on the part)
       const e: El = { root: r, lead, ring: null, ringTx: '', tx: '', words: '' };
       els.set(id, e);
@@ -132,11 +123,11 @@ export function SinusoidCaptions() {
       e.append(...n.kids.map(node));
       return e;
     };
-    /** a caption's words written as 2D's pageRun writes them (only when they changed), and its element returned */
+    /** a caption's words written as pageRun writes them (only when they changed), and its element returned */
     const fill = (e: El, name: string, value: string, key: NameKey, explain: NameKey | null): El => {
       const co = calloutOf(key);
       const tree = regionTree(name, value, explain === key ? SV_NOTE[key] ?? null : null, co ? { fill: co.mark.fill, edge: co.mark.edge, px: MARK_PX } : null);
-      // the ends' arrows are 2D's (sinusoid-view.js layoutEnds and its shader's end arrow: a short broad shaft and a wide head, 22 px, in the name's ink on its halo), part of the name and
+      // the ends' arrows are (the shader's end arrow: a short broad shaft and a wide head, 22 px, in the name's ink on its halo), part of the name and
       // moving with it, outside it toward its vessel: left of the portal venule and right of the central vein on a wide screen, above the one and below the other on a tall one
       // (Mohammad 20 Nov 2026: "the arrow should not be a 3D thing; just make it part of the label", "should still be like the 2D version")
       const arrow = key === 'in' || key === 'out' ? endArrow(key) : '';
@@ -149,16 +140,15 @@ export function SinusoidCaptions() {
       }
       return e;
     };
-    // A caption's size as the page sets it (2D: the stylesheet's type, read once when its words change). 12-prong review P10-10, 3 Dec: the size was read from the live caption right after its
-    // words were
-    // written, one caption at a time inside the tags phase, so every caption forced a layout of its own. Now each size is kept by what the caption says (its words, its arrow, one line or two)
-    // until the
-    // type changes, and the ones a solve has not seen are written into measuring copies all at once and read all at once: one layout for the lot (`solveNow`), none when every size is known.
+    // A caption's size as the page sets it, kept by what the caption says until the type changes. The sizes a solve has not seen are written into
+    // measuring copies all at once and read all at once (P10-10): one layout for the lot, none when every size is known.
+    // (`scale`: a lecture-room screen's larger words, roomK; each caption and ruler wears its own, so a name being left keeps the size it had)
+    let scale = 1, small = '';
     const wanted = new Map<string, { key: NameKey; name: string; value: string; note: string | null; inline: boolean }>();
     const sizeKey = (key: NameKey, name: string, value: string, note: string | null, inline: boolean): string => {
       const co = calloutOf(key), arrow = key === 'in' || key === 'out' ? endArrow(key) : '';
       const tree = regionTree(name, value, note ? SV_NOTE[key] ?? null : null, co ? { fill: co.mark.fill, edge: co.mark.edge, px: MARK_PX } : null);
-      return `${key}\u0001${treeKey(tree)}${arrow}\u0001${inline ? 1 : 0}`;
+      return `${scale}${key}\u0001${treeKey(tree)}${arrow}\u0001${inline ? 1 : 0}`;
     };
     /** the size of a caption, known or asked for (an unknown one is measured with the rest after the solve, and the solve runs again) */
     const size = (key: NameKey, name: string, value: string, note: string | null, inline = false): readonly [number, number] => {
@@ -182,6 +172,7 @@ export function SinusoidCaptions() {
       asks.forEach(([, a], i) => {
         const e = rulers[i]!;
         e.root.className = regionClass(a.key);
+        e.root.style.setProperty('--label-scale', String(scale));
         fill(e, a.name, a.value, a.key, a.note ? a.key : null);
         e.root.toggleAttribute('data-inline', a.inline);   // (names.css: the name and its readings on one line; measured so)
       });
@@ -189,7 +180,7 @@ export function SinusoidCaptions() {
     };
 
     const solveNow = () => {
-      const { vp } = useUi.getState();
+      const { vp, pos, deck } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const m = readModel(cel.lobule.inkContext()?.model) ?? null;
       const st = useSinusoidNames.getState();
@@ -199,10 +190,19 @@ export function SinusoidCaptions() {
         model: m ? capOf(m) : null, pUnit: pUnit(), lens: lensNow(), ref: refNow(), explain: st.explain, lit: st.lit,
       });
       // (a solve that met a size it did not know is solved again once they are all read: the layout is the one the true sizes give, as before)
-      let built = solve();
-      for (let n = 0; wanted.size && n < 4; n++) { measureWanted(); built = solve(); }
+      const solveAt = (k: number) => {
+        scale = k;
+        let got = solve();
+        for (let n = 0; wanted.size && n < 4; n++) { measureWanted(); got = solve(); }
+        return got;
+      };
+      // (the larger words, unless a name or a reading is left out for them: then the laptop's for as long as the slide stands, labels/room-size.ts)
+      const k = roomK(vp), at = `${deck?.id}/${pos.stop}|${vp.w}x${vp.h}`, says = (l: readonly NamePlacement[]) => l.reduce((n, p) => n + 1 + (p.value ? 1 : 0), 0);
+      let built = solveAt(1);
+      if (k > 1 && small !== at) { const large = solveAt(k); if (says(large) >= says(built)) built = large; else { small = at; scale = 1; } }
+      const written = String(scale);
       const next = level === 'none' ? [] : built;
-      // (2D's layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
+      // (the layout is the place; the ride carries each name by its dot, the box standing where the layout put it against that dot)
       const spots = new Map<string, Spot>();
       for (const p of next) {
         const [ax, ay] = dotOf(p), b = placeOf(p);
@@ -213,6 +213,7 @@ export function SinusoidCaptions() {
         setSinusoidPlaced(placed);
         for (const p of placed) {
           const e = els.get(p.key) ?? make(p.key);
+          e.root.style.setProperty('--label-scale', written);
           fill(e, p.name, p.value, p.key, st.explain);
           e.root.toggleAttribute('data-inline', !!p.inline);
         }
@@ -244,15 +245,13 @@ export function SinusoidCaptions() {
       const m = readModel(cel.lobule.inkContext()?.model);
       const fr = namesFree(cel.rig.targetRoom, { w: vp.w, h: vp.h }, useFootNote.getState().rect);
       return [vp.w, vp.h, wallsOf(useUi.getState().boxes).map((b) => `${b.x},${b.y},${b.w},${b.h}`).join(';'), cel.sinus.isPortrait,
-        levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), lookRef.current, st.explain, [...st.lit].join(' '),
+        levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), [fr.l, fr.t, fr.r, fr.b].join(','), core.look(), st.explain, [...st.lit].join(' '),
         Math.round(cel.sinus.porosity * 100), readingsSig(m ? capOf(m) : null, pUnit(), lensNow(), refNow(), cel.sinus.inletWords)].join('|');
     };
     const view = () => { const { vp } = useUi.getState(); return { x0: 0, y0: figureTopNow(), x1: vp.w, y1: vp.h }; };
     const walls = () => wallsOf(useUi.getState().boxes).map((r) => ({ x0: r.x, y0: r.y, x1: r.x + r.w, y1: r.y + r.h }));
 
-    const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(100), now - last);
-      last = now;
+    const tick = (now: number, dt: number): boolean => {
       const on = namesOn(cel.view, cel.sinus.group.visible, cel.diveHeld);
       // (the corners keep their last real read while the names are off: a name still fading out is never carried by a collapsed quad, the Lobule's rule)
       if (on) REF_UM.forEach(([x, y], i) => { const q = proj(x, y); corners[i]!.x = q[0]; corners[i]!.y = q[1]; });
@@ -274,33 +273,20 @@ export function SinusoidCaptions() {
       }
       for (const [id, e] of els) if (!shown.has(id)) hideCaption(e);
       ghosts.sweep(ghostOn);
-      // the end arrows follow their names (2D: a presenter slide that is not about an end dims both; outside a talk, 1)
+      // the end arrows follow their names (a presenter slide that is not about an end dims both; outside a talk, 1)
       const endA = on ? Math.max(0, Math.min(1, alpha)) : 0;
       // (the end arrows are part of the 3D: their change asks the figure for a frame, since this layer's own frames are page-only and leave the canvas as it was)
       if (cel.sinus.setEndShown(alpha > 0 || !on ? 1 : endA, alpha > 0 || !on ? 1 : endA)) clock.invalidate('sinusoid-ends');
-      const busy = g.busy;
-      if (busy && !hold) hold = clock.hold('sinusoid-captions', DOM);
-      else if (!busy && hold) { hold.release(); hold = null; }
+      return g.busy;
     };
-    const off = clock.on('tags', tick, 1, { name: 'SinusoidCaptions' });
-    // (a store change only asks for a frame: the signature holds everything the names depend on; forcing a new solve on any shell change made them jump, 20 Nov. A font forces one.)
-    const wake = () => { clock.invalidate('sinusoid-captions'); };
-    const refont = () => { sizes.clear(); gate.invalidate(); clock.invalidate('sinusoid-captions'); };
-    const offShell = useShell.subscribe(wake);
-    const offLab = useLabels.subscribe((s, p) => { if (s.presenting !== p.presenting) wake(); });
-    const offFoot = useFootNote.subscribe(wake);
-    const offChrome = chromeClaims.subscribe(wake), offCredit = creditClaim.subscribe(wake), offCallouts = calloutClaims.subscribe(wake);
-    // (the room itself is read each frame in the signature: it moves with the camera's room, which the cards and the shell set)
-    const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });
-    const offEx = useSinusoidNames.subscribe((s, p) => { if (s.explain !== p.explain || s.lit !== p.lit) wake(); });
-    void document.fonts?.ready.then(refont);
+    // (the walls, the shell, the screen and the fonts are the core's; what a tap explains is the Sinusoid's own)
+    core.own(useSinusoidNames.subscribe((s, p) => { if (s.explain !== p.explain || s.lit !== p.lit) core.wake(); }));
     void DIM_ALPHA; void SINUSOID_L;
-    return () => {
-      off(); offShell(); offLab(); offFoot(); offChrome(); offCredit(); offCallouts(); offUi(); offUi2(); offEx(); hold?.release(); ghosts.clear();
-      for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); }
+    return {
+      tick,
+      retype: () => { sizes.clear(); },   // (the type changed: every size is read again)
+      refont: () => { sizes.clear(); },
       // (the rulers go with the layer itself)
+      dispose: () => { for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } },
     };
-  }, []);
-
-  return <div ref={layer} className="lb-layer cc-layer sv-layer" aria-hidden="true" />;
 }

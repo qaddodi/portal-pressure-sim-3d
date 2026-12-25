@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { SPLIT_PAGES, SPLIT_TITLES, SHORT_PHONE_PAGES, SHORT_PHONE_TITLES, SHORT_PHONE_WORDS_FIRST, SHORT_PHONE_TOOLS, SHORT_PHONE_H, amendSplitPages, splitExtra, splitPages, partId, partBaseOf, buttonsOnEveryPart } from '../src/decks/overlay.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { expandTalksIn } from '../src/decks/talk-links.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { trialOf } from '../src/ui/charts/trial/model.ts';
@@ -13,7 +13,7 @@ import { trialOf } from '../src/ui/charts/trial/model.ts';
 const uncut = async (id: string) => expandTalksIn(await (({ ...AG_LOADERS, ...HP_LOADERS, ...RW_LOADERS } as Record<string, () => Promise<unknown>>)[id]!() as Promise<CopiedDeck>));
 const short = { ...SPLIT_PAGES, ...SHORT_PHONE_PAGES };
 
-test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra eleven, none of them cut into fewer there than on a tall screen', () => {
+test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra twelve, none of them cut into fewer there than on a tall screen', () => {
   assert.equal(SHORT_PHONE_H, 800);
   assert.deepEqual(splitPages(), SPLIT_PAGES, 'no window in node: the tall table');
   for (const [k, n] of Object.entries(SHORT_PHONE_PAGES)) assert.ok(n > (SPLIT_PAGES[k] ?? 1), `${k} is cut more on a short phone`);
@@ -25,9 +25,9 @@ test('a tall screen keeps today\'s cuts; the short phone adds exactly the extra 
   assert.equal(splitExtra('same-gradient', short) - splitExtra('same-gradient', SPLIT_PAGES), 1, 'three parts where a tall screen has two');
   assert.equal(splitExtra('varices', short) - splitExtra('varices', SPLIT_PAGES), 1, 'Varices 8: one trial a slide');
   assert.equal(splitExtra('ascites', short) - splitExtra('ascites', SPLIT_PAGES), 2, 'Ascites 11 (the protein walls): one sentence a slide, three slides');
-  assert.equal(splitExtra('gastric-varices', short) - splitExtra('gastric-varices', SPLIT_PAGES), 1, 'Gastric varices summary: the words first, then its four parts');
+  assert.equal(splitExtra('gastric-varices', short) - splitExtra('gastric-varices', SPLIT_PAGES), 3, 'Gastric varices summary: two parts on a tall screen, the words and four parts here');
   assert.equal(splitExtra('cause-treated', short) - splitExtra('cause-treated', SPLIT_PAGES), 1, 'the four patients on one chart: its two sentences over two slides');
-  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 11);
+  assert.equal(Object.keys(SHORT_PHONE_PAGES).length, 12);
 });
 
 test('a chart cut for a phone draws its own part: the walls one panel a part, the ladders three cases with the first on both (17 Dec: a chart panel never zooms its words)', async () => {
@@ -57,7 +57,9 @@ test('each extra cut shows every row once across its two slides, keeps the words
       assert.deepEqual(parts[n - 1]!.caveat, was.caveat);
     } else {
       // a words slide: every sentence once across the parts, in order; the foot (cite, ask) only on the last; the buttons on every part, each with its share of its words (17 Dec)
-      assert.equal(parts.map((p) => p.line).join(' '), was.line, `${key}: every sentence on one slide, in order`);
+      // (a chart cut by its rows with one sentence keeps it on both: the six resistance ladders)
+      const both = !!parts[0]!.window && parts.every((p) => p.line === was.line);
+      if (!both) assert.equal(parts.map((p) => p.line).join(' '), was.line, `${key}: every sentence on one slide, in order`);
       for (const p of parts) assert.ok(p.line.length > 0, `${key}: no part is left with no words`);
       if (buttonsOnEveryPart(was)) for (const p of parts) assert.deepEqual(p.compare.map((o: Record<string, unknown>) => o.label), was.compare.map((o: Record<string, unknown>) => o.label), `${key}: the buttons on every part`);
       for (const k of buttonsOnEveryPart(was) ? ['cite', 'ask'] : ['cite', 'compare', 'ask']) {
@@ -90,11 +92,11 @@ test('Varices 8 on a short phone is one trial a slide: each part names a trial t
   for (const p of parts) { assert.equal(p.tool.kind, 'trial'); assert.ok(trialOf(p.tool.id), p.tool.id); }
 });
 
-test('Gastric varices summary on a short phone: the words alone first, then the four table parts, each its table and its title; every row once; a tall screen keeps its four', async () => {
+test('Gastric varices summary on a short phone: the words alone first, then the four table parts, each its table and its title; every row once; a tall screen has two', async () => {
   const key = 'gastric-varices/summary', was = (await uncut('gastric-varices')).slides.find((s) => s.id === 'summary')! as Record<string, any>;
   const cut = amendSplitPages(await uncut('gastric-varices'), short), tall = amendSplitPages(await uncut('gastric-varices'), SPLIT_PAGES);
   assert.equal(SHORT_PHONE_PAGES[key], 5);
-  assert.equal(cut.slides.length, tall.slides.length + 1);
+  assert.equal(cut.slides.length, tall.slides.length + 3);
   const parts = Array.from({ length: 5 }, (_, i) => cut.slides.find((s) => s.id === partId('summary', i))! as Record<string, any>);
   assert.equal(parts[0]!.line, was.line, 'the words, whole, on the first');
   for (const k of ['visual', 'of', 'cols', 'window']) assert.equal(parts[0]![k], undefined, `the words slide has no ${k}`);
@@ -102,8 +104,7 @@ test('Gastric varices summary on a short phone: the words alone first, then the 
   const seen = parts.slice(1).flatMap((p) => Array.from({ length: p.window[1] - p.window[0] }, (_, k) => p.window[0] + k));
   assert.deepEqual([...new Set(seen)].sort((a, b) => a - b), Array.from({ length: rows }, (_, i) => i), 'every row on a table slide');
   for (const p of parts.slice(1)) { assert.equal(p.line, undefined, 'a table part carries its table and title only'); assert.equal(p.visual, 'table'); }
-  const tallParts = ['summary', 'summary-2', 'summary-3', 'summary-4'].map((id) => tall.slides.find((s) => s.id === id)! as Record<string, any>);
-  parts.slice(1).forEach((p, i) => { assert.deepEqual(p.window, tallParts[i]!.window, `table part ${i + 1} cuts the rows as the tall screen does`); assert.equal(p.title, tallParts[i]!.title, `table part ${i + 1} has the tall screen's title`); });
-  assert.equal(parts[0]!.title, was.title);
-  for (const p of tallParts) assert.equal(p.line, was.line, 'a tall screen keeps the words on every part');
+  assert.equal(new Set(parts.map((p) => p.title)).size, 5, 'each part has its own title');
+  const tallParts = ['summary', 'summary-2'].map((id) => tall.slides.find((s) => s.id === id)! as Record<string, any>);
+  for (const p of tallParts) { assert.equal(p.line, was.line, 'a tall screen keeps the words on every part'); assert.equal(p.visual, 'table'); }
 });

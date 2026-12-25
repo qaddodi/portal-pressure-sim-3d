@@ -1,4 +1,4 @@
-// The registry entry of the ladder chart: the six ladders (2D visual: 'ladders'), here the phone's grid of cases (each case's pressures on one line with the red blocks, the
+// The registry entry of the ladder chart: the six ladders (visual: 'ladders'), here the phone's grid of cases (each case's pressures on one line with the red blocks, the
 import { tenthGap } from '../../text/line.ts';
 // stations named once over them). The wide cell's chart is the profile chart. Specimens are made-up pressures, not patients.
 import type { ChartKind } from '../registry.ts';

@@ -15,7 +15,7 @@ class Target {
   count() { let n = 0; for (const s of this.l.values()) n += s.size; return n; }
 }
 
-function rig(over: Partial<GestureHost> = {}, locked = false) {
+function rig(over: Partial<GestureHost> = {}, locked = false, envOver: Partial<GestureEnv> = {}) {
   let t = 1000, id = 0, hand: View = { k: 1, x: 0, y: 0 }, orbit = 0, picked: string | null = null;
   const asks = new Map<number, (n: number) => void>(), timers = new Map<number, { at: number; fn: () => void }>();
   const taps: [number, number][] = [];
@@ -29,6 +29,7 @@ function rig(over: Partial<GestureHost> = {}, locked = false) {
     reduceMotion: () => false,
     viewport: () => ({ w: 800, h: 600 }),
     locked: () => locked,
+    ...envOver,
   };
   const fitRect = { x0: 100, y0: 50, x1: 700, y1: 550 };
   const host: GestureHost = {
@@ -48,9 +49,11 @@ function rig(over: Partial<GestureHost> = {}, locked = false) {
   const el = new Target(), win = new Target();
   const g = createGestures(el, host, env, win);
   const frame = (ms = 16) => { t += ms; const q = [...asks]; asks.clear(); for (const [, cb] of q) cb(t); for (const [i, x] of [...timers]) if (x.at <= t) { timers.delete(i); x.fn(); } };
+  // (a frame whose glides get motion time `m`, as Stage runs the queue on clock.motionAt)
+  const frameAt = (ms: number, m: number) => { t += ms; const q = [...asks]; asks.clear(); for (const [, cb] of q) cb(m); };
   const run = (ms: number) => { for (let e = t + ms; t < e;) frame(); };
   const ptr = (type: string, pointerId: number, x: number, y: number, extra: object = {}) => { const e = { type, pointerId, pointerType: 'mouse', isPrimary: pointerId === 1, clientX: x, clientY: y, ...extra }; win.emit(type, e); el.emit(type, e); };
-  return { g, el, win, host, env, frame, run, ptr, taps, log, get hand() { return hand; }, get orbit() { return orbit; }, get asks() { return asks.size; }, get timers() { return timers.size; }, get picked() { return picked; }, advance: (ms: number) => { t += ms; } };
+  return { g, el, win, host, env, frame, frameAt, run, ptr, taps, log, get hand() { return hand; }, get orbit() { return orbit; }, get asks() { return asks.size; }, get timers() { return timers.size; }, get picked() { return picked; }, advance: (ms: number) => { t += ms; } };
 }
 
 test('a mouse drag turns the figure with the hand (dragToOrbit), inside ±25°', () => {
@@ -187,6 +190,21 @@ test('refit glides the hand home, and a button or new shot (handsOff) stops ever
   r.run(2000);
   assert.deepEqual({ ...r.hand }, { k: 1, x: 0, y: 0 });
   assert.equal(r.g.active, false);
+});
+
+test('a glide runs on the one stall rule\'s time line (motionNow): a stalled frame pauses it where it stood, never jumps it (19 Dec review A-1)', () => {
+  // (two runs of the same refit: one with smooth frames, one where a 400 ms stall counts 50 ms of motion; at equal motion time the views are equal)
+  const go = (stall: boolean) => {
+    let m = 0;
+    const r = rig({}, false, { motionNow: () => m });
+    r.ptr('pointerdown', 1, 350, 300); r.ptr('pointerdown', 2, 450, 300); r.ptr('pointermove', 2, 600, 300);
+    r.ptr('pointerup', 2, 600, 300); r.ptr('pointerup', 1, 350, 300); r.g.handsOff();
+    r.g.refit();
+    const step = (page: number, motion: number) => { m += motion; r.frameAt(page, m); };
+    step(16, 16); step(stall ? 400 : 50, 50); step(16, 16);
+    return { ...r.hand };
+  };
+  assert.deepEqual(go(true), go(false), 'the stalled frame moved the glide only by its motion time');
 });
 
 test('touches that start at the screen edge belong to the system and are ignored', () => {
@@ -342,10 +360,10 @@ test('Anatomy never rests zoomed out past its fit: the host gives kMin 1 for the
   assert.match(src, /home: \(\) => wholeHome\(\)/);
 });
 
-// 2D measures the zoom limits on the whole plate, not on the shot now up (audit 2.5): from a close shot the hand reaches the whole figure and no further, and never zooms 6x past the close-up
+// The zoom limits are measured on the whole plate, not on the shot now up (audit 2.5): from a close shot the hand reaches the whole figure and no further, and never zooms 6x past the close-up
 const closeShot = { k: 0.4, x: 120, y: -60 } as const;   // the hand view that frames the whole figure from a close shot: 0.4 of its zoom, panned
 const lim = { kMin: () => closeShot.k, kMax: () => 6 * closeShot.k, home: () => ({ ...closeShot }) };
-test('from a close shot a zoom-out step lands on the whole figure, centred, and the next one stays there (2D zoomOut: the last step out lands on the whole figure)', () => {
+test('from a close shot a zoom-out step lands on the whole figure, centred, and the next one stays there (zoomOut: the last step out lands on the whole figure)', () => {
   const r = rig(lim);
   for (let i = 0; i < 6; i++) { r.g.zoomStep(1 / 1.4); r.run(2000); }
   assert.ok(Math.abs(r.hand.k - closeShot.k) < 1e-6, `rests at the whole figure's zoom, not past it: ${r.hand.k}`);
@@ -364,7 +382,7 @@ test('a pinch out past the whole figure springs back to it (the limit is the who
   r.run(3000);
   assert.ok(Math.abs(r.hand.k - closeShot.k) < 1e-3, `${r.hand.k}`);
 });
-test('Fit on the Circuit toggles: from the shot\'s own framing to the whole map, and back (2D stage-fit.js)', () => {
+test('Fit on the Circuit toggles: from the shot\'s own framing to the whole map, and back (stage-fit.js)', () => {
   const r = rig({ ...lim, fitToggles: () => true });
   r.g.refit(); r.run(2500);
   assert.ok(Math.abs(r.hand.k - closeShot.k) < 1e-6 && Math.abs(r.hand.x - closeShot.x) < 1e-3, `to the whole map: ${JSON.stringify(r.hand)}`);
@@ -382,12 +400,11 @@ test('without a whole to return to (the shot is the whole figure) the limits are
   assert.deepEqual({ k: r.hand.k, x: r.hand.x, y: r.hand.y }, { k: 1, x: 0, y: 0 });
 });
 
-test('one finger pans in every view, whatever the setting; it never turns the figure', () => {
+test('one finger turns the figure without panning', () => {
   const r = rig();
   const T = { pointerType: 'touch' };
   r.ptr('pointerdown', 1, 400, 300, T); r.ptr('pointermove', 1, 440, 300, T); r.advance(16); r.ptr('pointermove', 1, 520, 300, T);
-  assert.equal(r.orbit, 0, 'a finger does not turn');
-  assert.ok(r.hand.x !== 0, `it pans: ${r.hand.x}`);
+  assert.notEqual(r.orbit, 0); assert.equal(r.hand.x, 0);
 });
 
 test('a turn springs home by itself 2 s after the last finger lifts; a new touch restarts the wait', async () => {
@@ -399,13 +416,13 @@ test('a turn springs home by itself 2 s after the last finger lifts; a new touch
   assert.match(src, /const onDown = \(ev: PtrEv\) => \{\n    homeCancel\(\);/);
 });
 
-test('two fingers: sliding together tilts (no zoom), spreading zooms (no tilt); one finger pans', () => {
+test('two fingers pan together and pinch to zoom even when tilt is enabled', () => {
   let pitch = 0;
   const r = rig({ free: () => true, orbitPitch: () => pitch, setOrbitPitch: (p: number) => { const ch = p !== pitch; pitch = p; return ch; } });
   const t = { pointerType: 'touch' };
   r.ptr('pointerdown', 1, 300, 300, t); r.ptr('pointerdown', 2, 400, 300, t);
   for (let i = 1; i <= 6; i++) { r.advance(16); r.ptr('pointermove', 1, 300, 300 - i * 8, t); r.ptr('pointermove', 2, 400, 300 - i * 8, t); }
-  assert.notEqual(pitch, 0, 'the slide tilted'); assert.equal(r.hand.k, 1, 'and did not zoom');
+  assert.equal(pitch, 0); assert.equal(r.orbit, 0); assert.deepEqual(r.hand, { k: 1, x: 0, y: -48 });
   r.ptr('pointerup', 1, 300, 252, t); r.ptr('pointerup', 2, 400, 252, t);
   const p0 = pitch;
   r.ptr('pointerdown', 3, 300, 300, t); r.ptr('pointerdown', 4, 400, 300, t);
@@ -413,7 +430,7 @@ test('two fingers: sliding together tilts (no zoom), spreading zooms (no tilt); 
   assert.ok(r.hand.k > 1, 'the spread zoomed'); assert.equal(pitch, p0, 'and did not tilt');
 });
 
-test('zoom presses stack: pressed again while a glide runs, the step goes on from where that glide is going (2D zooms from vtTarget)', () => {
+test('zoom presses stack: pressed again while a glide runs, the step goes on from where that glide is going (zooms from vtTarget)', () => {
   const r = rig();
   r.g.zoomStep(1.4); r.run(100); r.g.zoomStep(1.4); r.run(3000);
   assert.ok(Math.abs(r.hand.k - 1.4 * 1.4) < 1e-6, `${r.hand.k}`);
@@ -437,21 +454,20 @@ test('double tap, keep the finger down and slide: one-finger zoom about that poi
   r.run(500); assert.equal(r.taps.length, 0, 'the first tap never picks and the zoom is not a pick');
 });
 
-test('a finger held still for ~0.4 s turns and tilts the camera when dragged; a drag without the hold still pans (owner, 25 Nov)', () => {
+test('a held drag pans and a moving finger keeps rotating past the hold time', () => {
   let pitch = 0;
   const mk = () => rig({ free: () => true, orbitPitch: () => pitch, setOrbitPitch: (p) => { pitch = p; return true; } });
   const T = { pointerType: 'touch' };
   const a = mk();
   a.ptr('pointerdown', 1, 400, 300, T); a.run(500);
   a.ptr('pointermove', 1, 440, 330, T); a.ptr('pointermove', 1, 460, 350, T);
-  assert.ok(a.orbit !== 0 && pitch !== 0, 'held then dragged: it turns and tilts');
-  assert.deepEqual({ x: a.hand.x, y: a.hand.y }, { x: 0, y: 0 }, 'and does not pan');
+  assert.equal(a.orbit, 0); assert.equal(pitch, 0); assert.ok(a.hand.x > 0 && a.hand.y > 0);
   pitch = 0;
   const b = mk();
   b.ptr('pointerdown', 1, 400, 300, T); b.run(100);
   b.ptr('pointermove', 1, 440, 330, T); b.ptr('pointermove', 1, 460, 350, T); b.run(500);
-  assert.equal(b.orbit, 0); assert.equal(pitch, 0);
-  assert.ok(b.hand.x > 0 && b.hand.y > 0, 'dragged at once: it pans as before');
+  b.ptr('pointermove', 1, 480, 380, T);
+  assert.ok(b.orbit !== 0 && pitch !== 0); assert.deepEqual(b.hand, { k: 1, x: 0, y: 0 });
 });
 
 test('the hold never fires once a second finger is down or the finger lifted, and dispose clears it', () => {
@@ -529,4 +545,22 @@ test('a double tap on a named structure frames it and keeps the card the first t
   c.r.ptr('pointerdown', 1, 300, 300, T); c.r.ptr('pointermove', 1, 300, 340, T); c.r.ptr('pointerup', 1, 300, 340, T); c.r.run(500);
   assert.equal(c.sel, 'was', 'the slide-zoom puts the first tap\'s pick back');
   assert.deepEqual(c.frames, []);
+});
+
+test('lifting after a stationary hold opens the menu, lifting after a held pan does not', () => {
+  let menus = 0;
+  const r = rig({ context: () => { menus++; } });
+  const touch = { pointerType: 'touch' };
+  for (const pan of [false, true]) {
+    r.ptr('pointerdown', 1, 400, 300, touch);
+    r.run(500);
+    if (pan) {
+      r.ptr('pointermove', 1, 440, 300, touch);
+      r.ptr('pointermove', 1, 480, 300, touch);
+    }
+    r.ptr('pointerup', 1, pan ? 480 : 400, 300, touch);
+    assert.equal(menus, 1);
+  }
+  r.run(500);
+  assert.equal(r.taps.length, 0);
 });

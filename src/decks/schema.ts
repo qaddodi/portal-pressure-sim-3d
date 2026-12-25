@@ -1,5 +1,5 @@
 // The deck shape the 3D app plays, and the check that every field is what the cards need.
-// Words and numbers come from the 2D app's deck (the retired copy script); the 3D fields (shot) are added in hvpg.ts.
+// Words and numbers come from the copied deck; the 3D fields (shot) are added in hvpg.ts.
 
 /** Named camera shots (the scene's camera/shots.ts owns what each one frames; the deck only names them). A slide's shot is its own id. */
 export const SHOTS = ['route', 'free', 'wedge', 'hvpg'] as const;
@@ -8,8 +8,8 @@ export type ShotName = (typeof SHOTS)[number];
 /** The catheter state a slide asks for (the scene's catheter.ts plays it). */
 export const CATHS = ['route', 'free', 'wedge', 'result', 'blocked'] as const;
 export type CathState = (typeof CATHS)[number];
-/** The hepatic vein-to-vein communication on a catheter slide: contrast escaping through it from the wedge ('leak'), or the balloon advanced past it and re-wedged ('beyond'). */
-export const COMMS = ['leak', 'beyond'] as const;
+/** The hepatic vein-to-vein communication on a catheter slide: there but not yet shown ('unseen'), contrast escaping through it ('leak'), or the balloon re-wedged past it ('beyond'). */
+export const COMMS = ['unseen', 'leak', 'beyond'] as const;
 export type Comm = (typeof COMMS)[number];
 
 /** The readings a line or a ladder may name. Each is one engine value (mmHg). */
@@ -19,7 +19,7 @@ export type ReadingKey = (typeof READING_KEYS)[number];
 /** One piece of an equation under a title: <mi> names a quantity, <mo> an operator. `tone` colours a quantity as the ladder does. */
 export interface EqPart { tag: 'mi' | 'mo' | 'mn' | 'mfrac'; text: string; tone?: EqTone; /** a subscript (P with portal vein below it) */ sub?: string; /** a fraction's two halves (`text` is their plain reading) */ num?: EqPart[]; den?: EqPart[] }
 
-/** What the scene is asked to show for a slide that is not one of the slice's named shots (batch B13: derived from the 2D deck's own camera, lens and labels). */
+/** What the scene is asked to show for a slide that is not one of the slice's named shots (batch B13: derived from the deck's own camera, lens and labels). */
 export interface SlideScene {
   shot: import('../scene/camera/shots.ts').Shot;
   /** the lobule or sinusoid camera name when the slide is in one of those views */
@@ -28,7 +28,7 @@ export interface SlideScene {
   lens: import('../scene/lenses/model.ts').LensId;
   /** stations labelled on the figure */
   labels: string[];
-  /** figure parts the words point at (2D term targets) */
+  /** figure parts the words point at (term targets) */
   terms: string[];
   /** the slide draws the lobule under the trichrome stain: its key is the stain's (hp/plan.ts) */
   stained?: boolean;
@@ -37,12 +37,13 @@ export interface SlideScene {
 }
 
 /** The data card of tiles: which readings, the key ones, and the state the change counts from. The numbers come from the slide's own state in the engine, never from the deck. */
-export interface SlideTiles { deck: string; slide: string; keys: string[]; key: string[]; delta: string | boolean | null; /** the readings the card prints once its chart's own are left out (2D card-tiles.js ownKeys: a flow-time chart's two lines on a laptop or tablet unless keepTiles, the number a FibroScan or monitor shows large), on a wide screen and on a phone */ own?: { wide: string[]; phone: string[] }; /** the response tile's baseline (2D `hvpgResp`): a slide id, or true for the slide before */ resp?: string | true }
+// lint-ok long-line: as it stood, one word changed
+export interface SlideTiles { deck: string; slide: string; keys: string[]; key: string[]; delta: string | boolean | null; /** the readings the card prints once its chart's own are left out (card-tiles.js ownKeys: a flow-time chart's two lines on a laptop or tablet unless keepTiles, the number a FibroScan or monitor shows large), on a wide screen and on a phone */ own?: { wide: string[]; phone: string[] }; /** the response tile's baseline (`hvpgResp`): a slide id, or true for the slide before */ resp?: string | true }
 
-/** A slide's patient: the preset to load and the parameter changes over it (the engine's own shape), as the 2D deck's `preset` and `params`. */
+/** A slide's patient: the preset to load and the parameter changes over it (the engine's own shape), as the deck's `preset` and `params`. */
 export interface SlideModel { preset: string; params?: unknown; days?: number }
 
-/** A summary table over the figure's data card (the 2D `visual: 'table'`): one row per patient (a slide's state, by id, or a patient of its own), one column per reading. */
+/** A summary table over the figure's data card (`visual: 'table'`): one row per patient (a slide's state, by id, or a patient of its own), one column per reading. */
 export interface TableRowSpec {
   /** a slide of this deck: the row is the patient the slide stands on */
   id?: string;
@@ -61,7 +62,7 @@ export interface TableRowSpec {
   wave?: string;
 }
 export interface TableSpec {
-  /** the readings, as tile keys; the 2D default is PV, WHVP, FHVP, IVC, RA, HVPG, PPG with the ascites pair */
+  /** the readings, as tile keys; the default is PV, WHVP, FHVP, IVC, RA, HVPG, PPG with the ascites pair */
   cols?: string[];
   of: (string | TableRowSpec)[];
   /** the arrows compare each row with the first ('first') */
@@ -92,23 +93,25 @@ export interface Slide {
   vignette?: string;
   /** the case's sex, on the slide that opens the case (decks/overlay/case-sex.ts); a reference that differs by sex reads it (decks/case-sex.ts sexAt) */
   sex?: 'man' | 'woman';
-  /** A question slide (2D `question`): asked on a card of its own before the slide, which is its answer. Not on a slide that has a case, a patient of its own or a procedure. */
+  /** A question slide (`question`): asked on a card of its own before the slide, which is its answer. Not on a slide that has a case, a patient of its own or a procedure. */
   question?: string;
-  /** The one short question a case may end on, on its own line under the case (2D `caseQ`). */
+  /** The one short question a case may end on, on its own line under the case (`caseQ`). */
   caseQ?: string;
-  /** A caution under the line (2D `caveat`) and the source of the claim (2D `cite`). */
+  /** A caution under the line (`caveat`) and the source of the claim (`cite`). */
   caveat?: string;
+  /** The response rule as a ruler under the line, the slide's HVPG fall marked on it: the slide the fall counts from and the rule's use (hp/deck.ts slideOf). */
+  ruler?: { from: string; rule: 'primary' | 'acute' | 'secondary'; kind: 'choice' | 'fall'; whose?: 'his' | 'her' };
   cite?: string;
-  /** The 2D `visual` of a slide that has no teaching line (table, plane, ladders, walls…): the data card carries the slide. */
+  /** The `visual` of a slide that has no teaching line (table, plane, ladders, walls…): the data card carries the slide. */
   visual?: string;
-  /** A time-lapse: its days, the words of the counter (2D `lapse.from` / `lapse.to`), and whether the days play on the live figure (else the counter reads as done). */
+  /** A time-lapse: its days, the words of the counter (`lapse.from` / `lapse.to`), and whether the days play on the live figure (else the counter reads as done). */
   lapse?: { days: number; from?: string; to?: string; plays: boolean };
-  /** The slide's instrument or chart in the data card (2D `tool`): its kind; the card reads the whole of it from the copied slide (ui/talk/ToolCard.tsx). */
+  /** The slide's instrument or chart in the data card (`tool`): its kind; the card reads the whole of it from the copied slide (ui/talk/ToolCard.tsx). */
   tool?: { kind: string };
   /** The live controls on the teaching card: compare buttons, a what-if slider, the beta-blocker response, the scale pill (decks/controls.ts). */
   controls?: SlideControls;
   terms?: Record<string, string>;
-  /** What the 2D line typesetter reads (presenter-words.js rich): the slide's `terms` as written (a list of station ids or { word: id }), its `key` tiles and `bold` words. */
+  /** What the line typesetter reads (presenter-words.js rich): the slide's `terms` as written (a list of station ids or { word: id }), its `key` tiles and `bold` words. */
   lineTerms?: Record<string, string> | string[];
   lineKey?: string[];
   lineBold?: string[];
@@ -117,9 +120,9 @@ export interface Slide {
   ladder?: { rows: ReadingKey[]; result?: 'hvpg' };
   /** The catheter state the slide asks for; a slide with no catheter (most talks' slides) leaves it out. */
   cath?: CathState;
-  /** The vein-to-vein communication the figure shows with that catheter (psvd-wedge.ts); absent: none. */
+  /** The vein-to-vein communication the figure shows with that catheter (hvpg-wedge.ts); absent: none. */
   comm?: Comm;
-  /** The patient the slide stands on (a 2D preset id with its parameter changes): the model takes it when the slide is shown. A slide without one keeps the patient it is on. */
+  /** The patient the slide stands on (a preset id with its parameter changes): the model takes it when the slide is shown. A slide without one keeps the patient it is on. */
   model?: SlideModel;
   /** A summary table in the data card's place. */
   table?: TableSpec;
@@ -131,27 +134,27 @@ export interface Slide {
   tiles?: SlideTiles;
   /** the line under the equation (what its letters stand for) */
   eqLegend?: string;
-  /** The level of portal hypertension the slide is about (2D `site`: pre, presin, sin, postsin, post, cardiac); it names and colours the card's level tab. */
+  /** The level of portal hypertension the slide is about (`site`: pre, presin, sin, postsin, post, cardiac); it names and colours the card's level tab. */
   site?: string;
-  /** A second level the slide is also about (a level id, as `site`): a second tab joins the first in the card's corner. Set in 3D only (hp/deck.ts ALSO_SITE), never from the 2D deck. */
+  /** A second level the slide is also about (a level id, as `site`): a second tab joins the first in the card's corner. Set in 3D only (hp/deck.ts ALSO_SITE), never from the deck. */
   also?: string;
   /** The split orbit (decks/split-slides.ts): the words over the left figure (the healthy liver, or the earlier slide `with` names) and over this slide's patient. A 3D addition from the overlay
-   *  (decks/overlay.ts), never from the 2D deck. */
+   *  (decks/overlay.ts), never from the deck. */
   split?: import('./split-slides.ts').SplitSlide;
   /** The liver-function card under the criteria (decks/overlay/scores.ts). */
   scores?: import('./overlay/scores.ts').SlideScores;
   /** A question the room answers before the model reveals (decks/interact.ts). */
   interact?: import('./interact.ts').Interact;
-  /** The level rail under the line (2D `rail`): every level named ('all') or the slide's own level marked (true). */
+  /** The level rail under the line (`rail`): every level named ('all') or the slide's own level marked (true). */
   rail?: 'all' | true;
-  /** Two guidelines side by side under the line (2D `sides`). `text` takes the line's own tokens. */
+  /** Two guidelines side by side under the line (`sides`). `text` takes the line's own tokens. */
   sides?: { who: string; text: string }[];
-  /** `pill: false` (2D): no value of the line is set in a pill unless the line braces it. */
+  /** `pill: false`: no value of the line is set in a pill unless the line braces it. */
   pill?: false;
-  /** The causes under the line (2D `causes`, `causesHead`). */
+  /** The causes under the line (`causes`, `causesHead`). */
   causes?: string[];
   causesHead?: string;
-  /** The views of the figure after the slide's own, one per Next (2D `beats`: the camera each beat asks for; the words and the data stay). */
+  /** The views of the figure after the slide's own, one per Next (`beats`: the camera each beat asks for; the words and the data stay). */
   beats?: SlideScene[];
 }
 
@@ -179,7 +182,7 @@ export interface Deck {
   numbers?: 'live' | 'states';
   /** The outline's own sections, [name, [the kickers or slide ids each holds]] (a deck whose kicker groups are not three to five sets them). */
   sections?: [string, string[]][];
-  /** The name in the tab at each card's top right (the 2D menu's short name); a deck without one shows its title when that is 24 characters or fewer. */
+  /** The name in the tab at each card's top right (the deck menu's short name); a deck without one shows its title when that is 24 characters or fewer. */
   head?: string;
   /** A deck built from a script, or imported, that lives on this device (the Present menu's "Your scripts"). */
   mine?: boolean;

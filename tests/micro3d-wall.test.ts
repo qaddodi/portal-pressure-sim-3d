@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import { type Mesh, type Object3D } from 'three';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { SinusoidView } from '../src/scene/sinusoid/view.ts';
-import { SEED, nucAt } from '../src/scene/sinusoid/layout.ts';
-import { Sinusoid3D, REACH, Z } from '../src/scene/micro3d/sinusoid3d.ts';
+import { SEED, nucAt, poreAt, underNucleus } from '../src/scene/sinusoid/layout.ts';
+import { Sinusoid3D, GAP_SLOTS, GAP_X0, REACH, Z } from '../src/scene/micro3d/sinusoid3d.ts';
 import { MeshBuilder, MICRO_FS } from '../src/scene/micro3d/cel3d.ts';
 import {
-  TROUGH_K, WALL, arcOf, buildBore, buildCut, buildNucleusSection, buildShell, cellShare, endoSwell, hangAt, innerPoint, nHat, newWeights, outerPoint, phiAt, wallColumns, type WallGeo,
+  TROUGH_K, WALL, arcOf, band, buildBore, buildCut, buildNucleusSection, buildShell, cellShare, clearPores, endoSwell, hangAt, innerPoint, nHat, newWeights, outerPoint, phiAt, strip, wallColumns,
+  type WallGeo,
 } from '../src/scene/micro3d/sinusoid-wall.ts';
 
 // Mohammad, 20 Nov 2026. (1) The endothelial cells "clip through their own body, which is the wall": each was a separate solid (a lens 2.9 µm across, 2.1 µm high) set into a strip 0.8 µm wide and 0.5 µm high.
@@ -71,7 +72,7 @@ test('the shell, its cut and the nucleus\'s section stay inside the wall\'s foot
   const b = new MeshBuilder(), w = newWeights(); buildShell(b, w, G, xs, -1, 'in', Z.disse); buildShell(b, w, G, xs, -1, 'out', Z.disse);
   assert.equal(w.cell.length, b.count); assert.equal(b.aux.length, b.count);
   for (let i = 0; i < b.count; i++) {
-    const yd = b.p[i * 3 + 1]!, z = b.p[i * 3 + 2]!;   // (side -1, the upper lining: scene y = the 2D's depth, up)
+    const yd = b.p[i * 3 + 1]!, z = b.p[i * 3 + 2]!;   // (side -1, the upper lining: scene y = the depth, up)
     assert.ok(yd <= 5.8 + 1e-6 && yd >= 0, 'not past the wall\'s far face, not across the axis');
     assert.ok(z <= 1e-9, 'never above the cut');
     assert.ok(Number.isFinite(b.aux[i]!) && b.aux[i]! >= 0, 'the place down the wall');
@@ -130,4 +131,43 @@ test('in the scene: the wall, its cut, the bores and the nucleus\'s section are 
   assert.match(MICRO_FS, /float holeCut\(\)/);
   const src = (await import('node:fs')).readFileSync(new URL('../src/scene/micro3d/sinusoid3d.ts', import.meta.url), 'utf8');
   assert.ok(!/mk\('endothelial-cells'/.test(src) && !/surfacePatch/.test(src), 'the cell is not a separate solid');
+});
+
+// 22 Dec 2026: a patient's change in the Sinusoid rebuilt the venule's wall, the basement membrane and the bores in one frame, 28 to 43 ms in the frame cost walk against 28.9.
+test('a patient\'s change builds no more than it must: a mirrored side is what `v` writes, a band and a strip ask for each edge once, the kept pores are the layout\'s', () => {
+  const bytes = (b: MeshBuilder) => { const g = b.build(); return ['position', 'normal', 'color'].map((k) => Buffer.from(g.getAttribute(k)!.array.buffer).toString('hex')); };
+  // (y = 0 and a flat normal among them: the mirror keeps the sign of a zero as `v` writes it)
+  const pts = Array.from({ length: 60 }, (_, i) => [i * 0.37 - 3, i % 7 ? Math.sin(i) * 2.1 : 0, Math.cos(i * 1.3), Math.sin(i * 0.7), i % 5 ? Math.cos(i) : 0, 0.4 + 0.1 * i] as const);
+  const both = new MeshBuilder().reset(), half = new MeshBuilder().reset();
+  for (const sd of [-1, 1]) for (const [x, y, z, nx, ny, nz] of pts) both.v(x, -(sd * y), z, nx, sd * ny, nz, [x / 20, 0.5, z]);
+  for (const [x, y, z, nx, ny, nz] of pts) half.v(x, -(-1 * y), z, nx, -1 * ny, nz, [x / 20, 0.5, z]);
+  half.mirrorY(0, half.count);
+  assert.equal(half.count, both.count);
+  assert.deepEqual(bytes(half), bytes(both), 'the mirrored side is byte for byte the side worked out');
+
+  const xs = [0, 1, 2, 3, 4], asks = { lo: 0, hi: 0, z: 0 }, flat = new MeshBuilder(), old = new MeshBuilder();
+  band(flat, xs, (x) => { asks.lo++; return x * 0.1; }, (x, i) => { asks.hi++; return 1 + i; }, 0.2);
+  assert.deepEqual(asks, { lo: xs.length, hi: xs.length, z: 0 }, 'a band asks for each edge once an x');
+  strip(flat, xs, (x, u) => { if (u < 0) asks.lo++; else asks.hi++; return u * (x - 2); }, (x) => { asks.z++; return x; });
+  assert.deepEqual(asks, { lo: 2 * xs.length, hi: 2 * xs.length, z: xs.length }, 'and a strip, and its height');
+  // (the same triangles as when each edge was asked again for the winding: a strip that crosses itself turns its quads where it does)
+  for (const x of xs) { old.v(x, x * 0.1, 0.2, 0, 0, 1); old.v(x, 1 + x, 0.2, 0, 0, 1); }
+  for (let i = 0; i < 4; i++) old.quad(i * 2, i * 2 + 2, i * 2 + 3, i * 2 + 1);
+  for (const x of xs) { old.v(x, -(x - 2), x, 0, 0, 1); old.v(x, x - 2, x, 0, 0, 1); }
+  for (let i = 0; i < 4; i++) { const a = 10 + i * 2; if (xs[i]! - 2 > -(xs[i]! - 2)) old.quad(a, a + 2, a + 3, a + 1); else old.quad(a, a + 1, a + 3, a + 2); }
+  assert.deepEqual([flat.p, flat.idx], [old.p, old.idx]);
+
+  for (const side of [0, 1]) {
+    const sd = side ? SEED.poreDn : SEED.poreUp, cover = side ? SEED.nucDn : SEED.nucUp, kept = clearPores(side, GAP_X0, GAP_SLOTS);
+    assert.equal(kept.length, GAP_SLOTS);
+    for (let i = 0; i < GAP_SLOTS; i++) { const p = poreAt(GAP_X0 + i, sd); assert.deepEqual(kept[i], p && !underNucleus(p.x, cover) ? p : null, `side ${side}, slot ${i}`); }
+    assert.equal(clearPores(side, GAP_X0, GAP_SLOTS), kept, 'asked once and kept');
+  }
+
+  // (a mesh longer than one copy run, 32 000 vertices, is still every number in its place)
+  const long = new MeshBuilder();
+  for (let i = 0; i < 40_000; i++) long.v(i * 0.25, -i, 1 / (i + 1), 0, 0, 1);
+  const pos = long.build().getAttribute('position')!.array;
+  assert.equal(pos.length, 120_000);
+  for (let i = 0; i < pos.length; i++) if (pos[i] !== Math.fround(long.p[i]!)) assert.fail(`position ${i} is ${pos[i]}, not ${long.p[i]}`);
 });

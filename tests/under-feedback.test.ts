@@ -8,6 +8,11 @@ import assert from 'node:assert/strict';
 import { gastricUnder } from '../src/ui/tests/endo/gastric-under.ts';
 import { endoUnder } from '../src/ui/tests/endo/endo-under.ts';
 import { drawIntoTexture } from '../src/ui/charts/gl.ts';
+import { spectrumUnder } from '../src/ui/tests/doppler/spectrum-gl.ts';
+import { elastogramUnder } from '../src/ui/tests/fibro/kit/fibro-gl.js';
+import { elastogramInputs } from '../src/ui/tests/fibro/kit/fibro-model.js';
+
+const { F: FIELDS } = elastogramInputs();
 
 /** A WebGL2 stand-in that keeps the bindings a feedback loop is made of, and records every draw. */
 function fakeGL() {
@@ -76,4 +81,25 @@ test('the esophagus\'s field draws straight into the chart\'s target', () => {
   const under = endoUnder(() => ({ st: { grow: 1, vis: 1, red: 0, cols: [], def: [0, 0, 0, 0], kn: [] } as never, size: 300 }) as never, () => undefined);
   under(f.gl, 600, 600, 1);
   assert.deepEqual(f.draws.filter((d) => d.loop || d.fb !== null), []);
+});
+
+test('a pane mounted again on the same context makes no new program, buffer or texture, and marches its own field', () => {
+  const f = fakeGL(), made: string[] = [], g = f.gl as unknown as Record<string, (...a: unknown[]) => unknown>;
+  const gl = new Proxy(g, { get: (t, k: string) => (/^create/.test(k) ? (...a: unknown[]) => { made.push(k); return t[k]!(...a); } : t[k]) }) as unknown as WebGL2RenderingContext;
+  const field = () => gastricUnder(() => ({ st, size: 300 }), () => assert.fail('the program failed'));
+  const scope = () => endoUnder(() => ({ st: { grow: 1, vis: 1, red: 0, cols: [], def: [0, 0, 0, 0], kn: [] } as never, size: 300 }) as never, () => undefined);
+  const spectrum = () => spectrumUnder(() => ({ dx: 0, dy: 0, RW: 8, RH: 8, colA: new Float32Array(32), colB: new Float32Array(32) }) as never, () => assert.fail('the program failed'), () => 0);
+  const map = () => { const u = elastogramUnder(FIELDS); u.set({ NB: 1, t0: 0, N: 140, c: 1, t: 0, rad: 0 } as never); return u; };
+  for (const make of [field, scope, spectrum, map]) make()(gl, 600, 600, 1);
+  const first = made.length;
+  assert.ok(first > 0);
+  made.length = 0;
+  const before = f.draws.length;
+  for (const make of [field, scope, spectrum, map]) make()(gl, 600, 600, 1);
+  assert.deepEqual(made, []);
+  // (the stomach's field is marched into its texture and then copied, as a new pane always did)
+  assert.ok(f.draws.slice(before).some((d) => d.fb !== null));
+  // (a context made again makes them again)
+  field()(gl, 600, 600, 2);
+  assert.ok(made.length > 0);
 });

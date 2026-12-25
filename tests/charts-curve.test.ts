@@ -10,6 +10,7 @@ import { AGAINST_TOOL, COURSE_TOOL, RELATION_TOOL, TIPS_TOOL, courseSeriesSpecim
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 import { measure } from '../src/ui/charts/measure.ts';
+import { printsOf } from '../src/ui/cards/picture-prints.ts';
 
 const P: any = P0, C: any = C0;
 type Any = any;
@@ -45,7 +46,7 @@ test('the series is in the units the tiles print, and a reading on x is sorted a
   assert.equal(rel.lx.length, 1);
 });
 
-test('the scales and cut-offs are the 2D ones: a pressure from zero up to a cut-off close above it', () => {
+test('the scales and cut-offs are as recorded: a pressure from zero up to a cut-off close above it', () => {
   assert.deepEqual(P.cutsOf('hvpg'), [{ v: 5, rate: 'mid' }, { v: 10, rate: 'hi' }]);
   // (PPG red from 10 on its own number (Mohammad, 4 Dec 2026, engine PPG_CUTS); its 12 stays the post-TIPS target only (ruling Q11 A, 3 Dec 2026); engine pressure-cuts.js)
   // (amber past 5, as the HVPG: his pick 4 Dec 2026 on Circuit 2, "Line at PPG 5"; it was 6)
@@ -96,7 +97,7 @@ test('the course: the steps, the series and a smooth line that never overshoots'
   assert.equal(C.courseOf({ reading: 'nonsense' }).reading, 'asc');
 });
 
-test('the frames: the case\'s line, the cut-offs\' names, the key and the axis words are where the 2D chart puts them', () => {
+test('the frames: the case\'s line, the cut-offs\' names, the key and the axis words are where the chart puts them', () => {
   eachLook((look) => {
     for (const [w, d] of [[300, 'phone-portrait'], [330, 'desktop'], [430, 'tablet-portrait'], [330, 'phone-landscape']] as const) {
       const c = ctxOf(look, w, d);
@@ -199,3 +200,18 @@ test('ends: each line\'s two end values stand on the chart, inside it, at every 
     for (const s of (curveFrame({ tool: t, ser, goal: null as never }, c).frame.shapes.filter((q) => q.k === 'text') as TextShape[])) assert.ok(s.anchor === 'end' ? s.x - measure(s.s, s.size, s.weight ?? 500) >= -0.5 : s.x + measure(s.s, s.size, s.weight ?? 500) <= c.w + 0.5 || s.anchor !== 'start', `${w} px: "${s.s}" inside`);
   }
 });
+
+test('a one-line curve on screen prints its case large by its point, and the header leaves those readings to it (docs/decisions.md, 22 Dec 2026)', () => {
+  const t: Any = { ...RELATION_TOOL, dots: [], walk: false };
+  const ser = P.curveSeries(t, sweepStates(t, (x) => ({ lsm: 5 + x * 50, hvpg: 2 + x * 18 })));
+  const goal = { x: 30, ys: [12.5] };
+  for (const w of [360, 396, 440]) {
+    const c = ctxOf('light' as never, w), { frame } = curveFrame({ tool: t, ser, goal: goal as never }, c);
+    const big = (frame.shapes.filter((q) => q.k === 'text') as TextShape[]).find((q) => q.s === '12.5' && q.size > 1.5 * c.type.sm)!;
+    assert.ok(big, `${w}: the reading stands large`);
+    assert.ok(big.x >= 0 && big.x + measure(big.s, big.size, big.weight ?? 500) <= w, `${w}: inside`);
+  }
+  assert.deepEqual(printsOf({ tool: t } as never), ['hvpg', 'lsm']);
+  assert.ok(!printsOf({ tool: { ...t, ring: false } } as never).includes('lsm'), 'no case on the chart, the header keeps its readings');
+});
+

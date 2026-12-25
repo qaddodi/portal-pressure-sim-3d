@@ -1,5 +1,5 @@
 // "The junction itself sucks" (Mohammad, 22 Nov, the ascending lumbar vein and the esophageal varices into the azygos). Plan 16D. ROOT CAUSE: the 3D drew two collaterals meeting the azygos's carried-on start from OPPOSITE sides at one point (a "+"), the lumbar
-// vein ending at the node 78 units from where 2D ends it, on a trunk strand 3D does not draw, so the lumbar vein and the arch were two tubes of two tiers at one spot, with a skin whose arms were both. Anatomy: the azygos BEGINS from the right ascending
+// vein ending at the node 78 units from its end, on a strand 3D does not draw: the lumbar vein and the arch were two tubes at one spot. Anatomy: the azygos BEGINS from the right ascending
 // lumbar vein, and the esophageal veins drain into its SIDE higher up. So the lumbar vein now runs ON into the arch's start (starts.ts RUNS_INTO: its last quarter is one smooth curve, tangent-continuous), the pair are mates (a run-on: no cap, one ring,
 // the live widths eased to one), the arch's start is solid as far as the lumbar vein is drawn (eased), and the varices land on the arch's wall alone (`wall:AZY_SVC:C1b1`).
 import { test } from 'node:test';
@@ -21,7 +21,7 @@ const Z = 1;
 
 setSmoothJoins(true);
 const PX = 700;   // px per scene unit, the gate's screen
-const PRESETS = ['normal', 'csph', 'cirr-comp', 'cirr-decomp', 'schisto', 'ncph', 'budd-chiari', 'ivc-web'];
+const PRESETS = ['healthy', 'csph', 'cirr-comp', 'cirr-decomp', 'schisto', 'psvd', 'budd-chiari', 'ivc-web'];
 const deg = (a: number): number => (a * 180) / Math.PI;
 
 const ends = () => {
@@ -120,7 +120,7 @@ test('the arch\'s start is solid as far as the lumbar vein is drawn, and never s
   for (const frames of [69, 30]) { const w = run(frames); assert.ok(w <= 0.1, `${frames} frames a sweep: the largest step in one frame is ${w.toFixed(3)}`); }
 });
 
-test('nothing else of the engine moves: the lumbar vein is the same collateral at the same flow (engine numbers are the 2D app\'s)', async () => {
+test('nothing else of the engine moves: the lumbar vein is the same collateral at the same flow (engine numbers are unchanged)', async () => {
   // (the change is only in the drawing: collateralOpen reads the engine frame)
   const out: { type: string }[] = [], core = createCore((m: { type: string }) => out.push(m));
   // (The IVC web: a caval block, the patient whose lumbar vein is open. Budd-Chiari's stays shut on the evidence since 5 Dec 2026, docs/pathology-spec.md decision 5.)

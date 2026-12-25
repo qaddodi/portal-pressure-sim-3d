@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout, columnOf, sideBox, PEEK, SIDE_GAP, type Need } from '../src/ui/layout/plan.ts';
-import { isSideways, sideColW } from '../src/ui/layout/rules2d.ts';
+import { isSideways, sideColW } from '../src/ui/layout/card-rules.ts';
 
 const VPS = [
   { n: 'iPhone 17 Pro Max side', w: 932, h: 430, safe: { top: 0, right: 52, bottom: 21, left: 52 } },

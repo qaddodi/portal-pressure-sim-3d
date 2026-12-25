@@ -7,8 +7,8 @@ import { BufferAttribute, BufferGeometry } from 'three';
 import manifest from '../src/scene/organs/organs-manifest.json' with { type: 'json' };
 import { LiverShape, NODULE_HEIGHT, RIM_HEIGHT, edgeFree } from '../src/scene/organs/liver-shape.ts';
 import { LiverBake, bake, noduleBumpAt, rimDomeAt, rimScale } from '../src/scene/organs/liver-texture.ts';
-import { liverField, liverSurface } from '../src/scene/disease/copied/liver-morph.js';
-import { x2d, x3, y2d, y3 } from '../src/scene/frame2d.ts';
+import { liverField, liverSurface } from '../src/scene/disease/kit/liver-morph.js';
+import { xPlane, x3, yPlane, y3 } from '../src/scene/figure-frame.ts';
 
 function liver() {
   const b = readFileSync('public/anatomy/organs.bin'), buf = b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer;
@@ -28,12 +28,12 @@ test('the liver shape from the kept rest-place numbers equals the per-vertex hei
     sh.apply(c);
     const nodS = liverSurface(c).nod, bump = nodS * NODULE_HEIGHT;
     for (let i = 0; i < rest.length; i += 3 * 211) {
-      const x0 = rest[i]!, y0 = rest[i + 1]!, f = liverField(x2d(x0), y2d(y0), c);
+      const x0 = rest[i]!, y0 = rest[i + 1]!, f = liverField(xPlane(x0), yPlane(y0), c);
       let x = x3(f[0]!), y = y3(f[1]!);
-      const h = bump * noduleBumpAt(x2d(x0), y2d(y0)), k = edgeFree(Math.abs(n[i + 2]!));
+      const h = bump * noduleBumpAt(xPlane(x0), yPlane(y0)), k = edgeFree(Math.abs(n[i + 2]!));
       x += n[i]! * h * k; y += n[i + 1]! * h * k;
       const m = Math.hypot(n[i]!, n[i + 1]!);
-      if (m > 1e-3) { const r = (1 - k) * RIM_HEIGHT * rimScale() * nodS * rimDomeAt(x2d(x0), y2d(y0)) / m; x += n[i]! * r; y += n[i + 1]! * r; }
+      if (m > 1e-3) { const r = (1 - k) * RIM_HEIGHT * rimScale() * nodS * rimDomeAt(xPlane(x0), yPlane(y0)) / m; x += n[i]! * r; y += n[i + 1]! * r; }
       assert.ok(Math.abs(arr[i]! - x) < 1e-5 && Math.abs(arr[i + 1]! - y) < 1e-5 && Math.abs(arr[i + 2]! - (rest[i + 2]! + n[i + 2]! * h)) < 1e-5, `vertex ${i / 3} at c=${c}`);
     }
   }

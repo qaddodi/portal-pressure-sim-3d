@@ -6,14 +6,14 @@
 //   rate    { perMs }       a straight line at a fixed speed in units per ms (a 0..1 fade in 180 ms is perMs = 1 / 180): never faster, never overshoots
 //   follow  { tauMs }       exponential approach with time constant tauMs (a size that follows a number that changes every model frame)
 import { clock, type Clock, type Draws, type Hold } from './frame.ts';
-import { easeInOutCubic, MOTION, type Ease as Curve } from './tween.ts';
+import { easeMove, type Ease as Curve } from './tween.ts';
 
 export type EaseSpec =
   | { ms: number; curve?: Curve; done?: () => void; /** the page time the move starts at (default: now): for an owner that is stepped by hand with its own `now` */ at?: number }
   | { perMs: number }
   | { tauMs: number; within?: number };
 
-/** A step longer than this (a tab that was hidden, a long stall) is taken as this long, so a rate or follow ease never leaps over its own motion. */
+/** A hand-driven step (no frame, so no motionDt) longer than this is taken as this long, so a rate or follow ease never leaps over its own motion. */
 const MAX_STEP_MS = 100;
 
 /** Every live Ease, for the audit's generic pop detector: a value that moved more than half its range in one frame (`popped()`). */
@@ -79,13 +79,14 @@ export class Ease implements EaseBase {
     if (!this.hold) return;
     if (!s) { this.finish(); return; }
     const raw = Math.max(0, now - this.tLast);
-    const dt = Math.min(raw, MAX_STEP_MS);
+    // (a rate or follow step counts the frame's own motionDt, the ONE stall rule; MAX_STEP_MS is only for an owner stepping by hand with no frame: 19 Dec review A-1)
+    const dt = Math.min(raw, motionDt ?? MAX_STEP_MS);
     if (motionDt !== undefined) this.lost += raw - Math.min(raw, motionDt);
     this.tLast = now;
     let v: number, landed = false;
     if ('ms' in s) {
       const k = Math.min(1, (now - this.t0 - this.lost) / s.ms);
-      v = k >= 1 ? this.goal : this.from + (this.goal - this.from) * (s.curve ?? easeInOutCubic)(k); landed = k >= 1;
+      v = k >= 1 ? this.goal : this.from + (this.goal - this.from) * (s.curve ?? easeMove)(k); landed = k >= 1;
     } else if ('perMs' in s) {
       const d = this.goal - this.value, k = dt * s.perMs;
       v = Math.abs(d) <= k ? this.goal : this.value + Math.sign(d) * k; landed = v === this.goal;
@@ -111,4 +112,3 @@ export const movingEases = (): string[] => [...live].filter((e) => e.moving).map
 
 /** The scene's usual fade: a 0..1 value that takes `ms` end to end, at a straight rate. */
 export const fadeRate = (ms: number): EaseSpec => ({ perMs: 1 / ms });
-export { MOTION };

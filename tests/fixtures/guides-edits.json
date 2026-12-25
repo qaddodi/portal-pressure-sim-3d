@@ -54,7 +54,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -138,15 +138,39 @@
               true
             ],
             [
-              " (Settings, in the bottom bar on iPhone), then ",
+              " (Settings, in the bottom bar on iPhone), ",
               false
             ],
             [
-              "Send feedback",
+              "Tools",
               true
             ],
             [
-              ". It starts an email to Mohammad with your build, device, screen, a link to the exact view you were on and a short report of what the app's own checks found. Nothing is sent until you send the email. Settings also has ",
+              ", then ",
+              false
+            ],
+            [
+              "Copy feedback report",
+              true
+            ],
+            [
+              ". It copies a report with your build, device, screen, a link to the exact view you were on and what the app's own checks found. Paste it into a message to Mohammad; the app sends nothing. ",
+              false
+            ],
+            [
+              "Look",
+              true
+            ],
+            [
+              " holds ",
+              false
+            ],
+            [
+              "Text size",
+              true
+            ],
+            [
+              " and ",
               false
             ],
             [
@@ -154,21 +178,13 @@
               true
             ],
             [
-              " (Light, Soft, Dark, Navy, Black or System) and ",
-              false
-            ],
-            [
-              "Display",
-              true
-            ],
-            [
-              ", where Figure (Basic, Balanced or Rich) sets how much detail the figure draws.",
+              " (Light, Soft, Dark, Navy, Black or System). Figure: Basic, Balanced or Rich.",
               false
             ]
           ],
           "find": "a card also asks once",
           "width": 504,
-          "find3d": "Settings also has"
+          "find3d": "It copies a report with your build"
         },
         {
           "page": 1,
@@ -240,7 +256,7 @@
           "width": 540,
           "runs": [
             [
-              "The orange PREVIEW tab, top center on Mac (left) and iPhone (right), with Settings > Diagnostics > Preview pill on.",
+              "The orange PREVIEW tab, top center on Mac (left) and iPhone (right), with Settings > Tools > Preview pill on.",
               false
             ]
           ],
@@ -266,7 +282,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -283,6 +299,20 @@
             ]
           ],
           "find3d": "so the build is clear"
+        },
+        {
+          "page": 1,
+          "size": 7.488,
+          "leading": 10.08,
+          "find": "on Mac (left) and on iPhone (right)",
+          "width": 480,
+          "find3d": "on Mac (left) and on iPhone (right)",
+          "runs": [
+            [
+              "Tap the gear, Tools, then Copy feedback report: on Mac (left) and on iPhone (right).",
+              false
+            ]
+          ]
         }
       ]
     },
@@ -371,15 +401,39 @@
               true
             ],
             [
-              " (Settings, in the bottom bar on iPhone), then ",
+              " (Settings, in the bottom bar on iPhone), ",
               false
             ],
             [
-              "Send feedback",
+              "Tools",
               true
             ],
             [
-              ". It starts an email to Mohammad with your build, device, screen, a link to the exact view and a short report of what the app's own checks found. Nothing is sent until you send the email. Settings also has ",
+              ", and then ",
+              false
+            ],
+            [
+              "Copy feedback report",
+              true
+            ],
+            [
+              ". It copies a report with your build, device, screen, a link to the view and what the app's own checks found. Paste it to Mohammad; the app sends nothing. ",
+              false
+            ],
+            [
+              "Look",
+              true
+            ],
+            [
+              " holds ",
+              false
+            ],
+            [
+              "Text size",
+              true
+            ],
+            [
+              " and ",
               false
             ],
             [
@@ -387,21 +441,13 @@
               true
             ],
             [
-              " (Light, Soft, Dark, Navy, Black or System) and ",
-              false
-            ],
-            [
-              "Display",
-              true
-            ],
-            [
-              " (Figure: Basic, Balanced or Rich).",
+              " (Light, Soft, Dark, Navy, Black or System). Figure: Basic, Balanced or Rich.",
               false
             ]
           ],
           "find": "a card",
           "width": 350,
-          "find3d": "Settings also has"
+          "find3d": "It copies a report with your build"
         },
         {
           "page": 3,
@@ -503,7 +549,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -555,7 +601,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -572,6 +618,34 @@
             ]
           ],
           "find3d": "so the build is clear"
+        },
+        {
+          "page": 5,
+          "size": 9.36,
+          "leading": 12.6,
+          "find": "iPhone: Settings, then",
+          "width": 350,
+          "find3d": "iPhone: Settings,",
+          "runs": [
+            [
+              "iPhone: Settings, Tools, then Copy feedback report.",
+              false
+            ]
+          ]
+        },
+        {
+          "page": 5,
+          "size": 9.36,
+          "leading": 12.6,
+          "find": "Mac: the gear, then",
+          "width": 350,
+          "find3d": "Mac: the gear,",
+          "runs": [
+            [
+              "Mac: the gear, Tools, then Copy feedback report.",
+              false
+            ]
+          ]
         }
       ]
     }
@@ -587,5 +661,19 @@
     "bd7d08": "phone-3-tests",
     "d3286c": "phone-4-vessel",
     "8aa7fa": "phone-5-settings"
-  }
+  },
+  "headings": [
+    {
+      "page": 1,
+      "from": "Send feedback",
+      "to": "Copy feedback report",
+      "file": "beta-start-guide"
+    },
+    {
+      "page": 5,
+      "from": "Send feedback",
+      "to": "Copy feedback report",
+      "file": "beta-start-guide-iphone"
+    }
+  ]
 }

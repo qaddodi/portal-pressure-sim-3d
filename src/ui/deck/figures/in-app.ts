@@ -80,18 +80,6 @@ function readCopy(out: HTMLCanvasElement, w: number): { data: Uint8ClampedArray;
     return { data: g.getImageData(0, 0, w, h).data, w, h };
   } catch { return null; } finally { free(c); }
 }
-/** An alpha (w x h, 0..1) as the PNG the page stretches over the picture: white, the alpha in its alpha channel. */
-function alphaPng(alpha: Float32Array, w: number, h: number): string {
-  const c = Object.assign(document.createElement('canvas'), { width: w, height: h });
-  try {
-    const g = c.getContext('2d');
-    if (!g) return '';
-    const m = g.createImageData(w, h);
-    for (let i = 0; i < w * h; i++) { m.data[i * 4] = m.data[i * 4 + 1] = m.data[i * 4 + 2] = 255; m.data[i * 4 + 3] = Math.round(alpha[i]! * 255); }
-    g.putImageData(m, 0, 0);
-    return c.toDataURL('image/png');
-  } finally { free(c); }
-}
 /** `island`: the outline the words are laid against; `soft`: the island's own shape on the coarse copy it was found on, which the picture is cut with at full size (wrap.ts bakedAlpha). */
 type Wrap = {
   id: string; mask: string; rows: number[]; left: number[]; plate?: boolean; field?: boolean; island?: Float32Array;
@@ -302,12 +290,12 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
 /** Walks `deck` in this app and hands each figure over as it is drawn; puts back what it changed when it ends (all drawn, stopped, or failed). Rejects when the talk would not open. */
 export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: WalkHooks, ratio = Math.min(typeof devicePixelRatio === 'number' ? devicePixelRatio : 1, RATIO_CAP)): Promise<void> {
   const u = useUi.getState(), was = { talk: talkId(), stop: u.pos.stop };
-  const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen, autoDetail: s.autoDetail };
+  const s = useSettings.getState(), look = { look: s.look, lookChosen: s.lookChosen };
   const b = useBlood.getState(), marks = { chevrons: b.chevrons, keyChevrons: b.keyChevrons };
   let speedBack: (() => void) | null = null;
   try {
     // the look the notes print in (Light), the flow marks off and the figure's own detail pinned: in memory only, and put back below
-    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true, autoDetail: false });
+    s.setUnsaved({ look: 'light' as LookChoice, lookChosen: true });
     notesCamera.still = true;
     notesFrame.inset = frameInset;
     notesNames.on = true;

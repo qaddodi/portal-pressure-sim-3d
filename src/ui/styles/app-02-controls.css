@@ -1,13 +1,13 @@
 @layer components {
 /* ── Buttons & basic controls ───────────────────── */
 .ib {
-  display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: var(--r-control);
-  background: transparent; color: var(--text-2); cursor: pointer; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), color var(--d-small) var(--ease);
+  display: inline-grid; place-items: center; width: var(--hit); height: var(--hit); padding: 0; border: 0; border-radius: var(--r-control);
+  background: transparent; color: var(--text-2); cursor: pointer; transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease);
 }
 @media (hover: hover) { .ib { --hv-bg: var(--surface-3); } .ib:hover::before { opacity: 1 } .ib:hover { color: var(--text); } }
 .ib:disabled { opacity: var(--dim-off); cursor: default; background: transparent; }
-.ib[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); }
-.ib :is(svg, .ic), .modes :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
+.chev, .tb-menu-ic { --ic-stroke: var(--ic-stroke-mark); }
+.ib :is(svg, .ic), .chev { width: var(--ic-m); height: var(--ic-m); stroke: currentColor; fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .link { border: 0; background: none; padding: 0; color: var(--accent); font-weight: 500; font-size: inherit; cursor: pointer; }
 @media (hover: hover) { .link:hover { text-decoration: underline; text-underline-offset: 2px; } }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -20,7 +20,7 @@
 .seg { display: inline-flex; background: var(--surface-3); border-radius: calc(var(--r-card) - 6px); padding: 2px; gap: 2px; }
 .seg button { border: 0; background: transparent; padding: 4px 12px; border-radius: calc(var(--r-card) - 8px); cursor: pointer; color: var(--text-2); font-weight: 500; font-size: var(--t-body); white-space: nowrap; transition: none; }
 @media (hover: hover) { .seg button:hover { color: var(--text); } }
-.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-1); }
+.seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--key); color: var(--text); box-shadow: var(--shadow-1); }
 .seg.full { display: flex; } .seg.full button { flex: 1; }
 /* The selection's one moving piece (seg-glide.js): the control's own ::before, put at the chosen button's box
    (--gx / --gy / --gw / --gh) and drawn as that button was (surface, --shadow-1, its radius). A change of choice glides it, its
@@ -29,7 +29,7 @@
    a still view is the same pixels. Reduce Motion: no travel, the piece fades out and in (--go). High contrast keeps Highlight. */
 .seg-glide { position: relative; isolation: isolate; }
 .seg-glide::before { content: ''; position: absolute; z-index: -1; left: var(--gx); top: var(--gy); width: var(--gw); height: var(--gh); box-sizing: border-box; opacity: var(--go, 1); pointer-events: none;
-  background: var(--surface); box-shadow: var(--shadow-1); border-radius: calc(var(--r-card) - 8px);
+  background: var(--key); box-shadow: var(--shadow-1); border-radius: calc(var(--r-card) - 8px);
   transition: translate var(--d-small) var(--ease-move), scale var(--d-small) var(--ease-move); }
 .seg-glide.glide-follow::before { transition-duration: var(--d-flip); }
 .seg-glide.glide-still::before { transition: none; }
@@ -44,7 +44,6 @@
 /* A press sinks the control a touch and lets it go on the same step (--d-flip), on a mouse and under a finger alike. The scale
    property, not transform, so it composes with any positioning transform; nothing on the figure moves. */
 .ib:not(:disabled):active { scale: var(--press); --hv-bg: var(--surface-3); color: var(--text); } .ib:not(:disabled):active::before { opacity: 1 }
-.ib[aria-pressed="true"]:not(:disabled):active { background: var(--accent-soft); color: var(--accent); }
 .seg button:not([aria-pressed="true"]):not([aria-selected="true"]):active { background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--text); }
 .menu-item:active { --hv-bg: var(--surface-3); } .menu-item:active::before { opacity: 1 }
 .nb-tab:active { scale: var(--press); }   /* (the press every other button takes, menu recs C12) */
@@ -57,10 +56,6 @@
 /* the tint under a press, for what is not already on */   /* (a pressed tint is the hover layer, faded in: nothing snaps) */
 /* tabs and the segmented options: the label goes to full ink under the press (the glide pill follows the pick) */
 .glass { background: var(--glass); box-shadow: var(--shadow-2), inset 0 0 0 1px var(--hairline); border-radius: var(--r-inner); }
-.select { height: 32px; border: 1px solid var(--border); border-radius: var(--r-control); background: var(--surface); padding: 0 28px 0 12px; font-size: var(--t-body); appearance: none; -webkit-appearance: none;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2385878F' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
-  background-repeat: no-repeat; background-position: right 8px center; background-size: 14px; max-width: 100%; cursor: pointer; }
-@media (hover: hover) { .select:hover { border-color: var(--border-strong); } }
 
 /* SVG anatomy: organs are quiet solid forms (fill, a soft shade inside the edge, a crisp
    outline); vessels are tubes (dark casing + pressure-colored lumen) drawn over them. */
@@ -70,9 +65,6 @@
 .lv-sep { fill: var(--lv-sep); fill-opacity: .25; }
 .lv-nod { fill: var(--lv-nod); fill-opacity: .216; }
 :root[data-theme="dark"] .lv-sep { fill-opacity: .21; } :root[data-theme="dark"] .lv-nod { fill-opacity: .2025; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]):not([data-theme="soft"]) .lv-sep { fill-opacity: .21; } :root:not([data-theme="light"]):not([data-theme="soft"]) .lv-nod { fill-opacity: .2025; }
-}
 .flank { fill: none; stroke: var(--organ-body-line); stroke-width: 1.4; stroke-opacity: .8; stroke-linecap: round; }
 .thrombus-edge { fill: none; stroke: var(--thrombus-edge); stroke-opacity: .5; stroke-width: .6; stroke-linecap: round; stroke-linejoin: round; }
 #organs, #ascites, #overlays, #guides, #focus { pointer-events: none; }   /* drawn on the GPU with the vessels (stage.js marksBuild) */
@@ -116,7 +108,7 @@
 .section:last-child { border-bottom: 0; }
 .section > summary { list-style: none; cursor: pointer; padding: 16px 0 12px; font-weight: 600; font-size: var(--t-body); color: var(--text); display: flex; align-items: center; gap: 8px; user-select: none; }
 .section > summary::-webkit-details-marker { display: none; }
-.section > summary .count { margin-left: auto; font-size: var(--t-cap); font-weight: 600; color: var(--accent-ink); background: var(--accent-soft); padding: 0 8px; border-radius: var(--r-pill); }
+.section > summary .count { margin-left: auto; padding: 0; font-size: var(--t-cap); font-weight: 600; color: var(--text-2); font-variant-numeric: tabular-nums; transition: color var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .section > summary .chev { width: var(--ic-s); height: var(--ic-s); color: var(--text-3); transition: transform var(--d-small) var(--ease); }
 .section > summary > .chev { margin-left: auto; }
 .section > summary .count + .chev { margin-left: 8px; }
@@ -208,11 +200,6 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .drug[aria-pressed="true"] .dot { background: var(--accent); border-color: var(--accent); }
 .drug[aria-pressed="true"] .dot :is(svg, .ic) { opacity: 1; }
 .drug:disabled { opacity: var(--dim-off); cursor: not-allowed; }
-.pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: var(--r-pill); font-size: var(--t-cap); font-weight: 600; background: var(--surface-2); color: var(--text-2); }
-.pill.rev { background: color-mix(in srgb, var(--flow-reversed) 14%, transparent); color: var(--flow-reversed-ink); }
-.pill.ok { background: color-mix(in srgb, var(--ok) 12%, transparent); color: color-mix(in srgb, var(--ok) 80%, var(--text)); }
-.pill.warn { background: color-mix(in srgb, var(--caution) 14%, transparent); color: color-mix(in srgb, var(--caution) 62%, var(--text)); }   /* (a little darker than the ink on the page: it sits on its own amber tint) */
-.pill.bad { background: color-mix(in srgb, var(--danger) 12%, transparent); color: color-mix(in srgb, var(--danger) 80%, var(--text)); }
 
 /* ── Panel cards ───────────────────────────────── */
 .progress { display: flex; gap: 4px; margin-bottom: 16px; }
@@ -244,7 +231,7 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 /* (13 Nov 2026, menu recs C11) One rule for everything that floats: it arrives in --d-small and leaves in --d-flip, as the cards, the palette and the
    dialogs already did. A menu by its button comes in with a 4 px rise from the button's side (--pop-y, util.js popover) as it fades in, so it is
    seen coming from where it was asked for; it leaves by a fade in place (.menu.leaving). Sheets keep their own slide. */
-.menu:not(.as-sheet), .why-pop:not(.as-sheet), .umenu:not(.sheet) { --edge-o: 0; --edge-x: 0px; --edge-y: var(--pop-y, -4px); }
+.menu:not(.as-sheet), .umenu:not(.sheet) { --edge-o: 0; --edge-x: 0px; --edge-y: var(--pop-y, -4px); }
 .menu:not(.as-sheet) { animation: slide-from-edge var(--d-small) var(--ease); }
 .menu-title { font-size: var(--t-cap); font-weight: 600; color: var(--text-3); padding: 8px 12px 4px; }
 .menu-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: calc(var(--r-card) - 8px); border: 0; background: transparent; cursor: pointer; font-size: var(--t-body); text-align: left; color: var(--text); transition: none; }
@@ -315,36 +302,9 @@ input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 0 transpar
 .menu-page .sheet-head { display: flex; flex: none; align-items: center; gap: 4px; min-height: 44px; margin: -6px -4px 2px; font: 600 var(--t-val)/1.2 var(--font-ui); color: var(--text); }
 .menu-page .sheet-head .sheet-t { flex: 1 1 auto; min-width: 0; text-align: center; }
 .menu-page .sheet-head :is(.ib, .sf-x) { width: 44px; height: 44px; flex: none; }
-
-.why-pop { position: fixed; left: 0; top: 0; /* (placed by translate: why.js) */ z-index: var(--z-popover); width: min(440px, calc(100vw - 24px - var(--safe-l) - var(--safe-r))); max-height: calc(100dvh - 16px); overflow: hidden auto; overscroll-behavior: contain; background: var(--surface); border-radius: var(--r-card); box-shadow: var(--shadow-3), 0 0 0 1px var(--hairline); padding: 16px 16px 16px; display: none; }
-.why-pop.show { display: block; animation: slide-from-edge var(--d-small) var(--ease); }   /* (menu recs C11: arrives in --d-small with the menus' 4 px rise) */
-.why-pop.leaving { display: block; pointer-events: none; animation: scale-settle-out var(--d-flip) var(--ease-in) forwards; }
-/* (Why? on an upright phone or iPad: a short bottom sheet like every menu there, why.js; the scrim takes the tap. A swipe away is already sliding, so it plays no exit of its own.) */
-.why-pop.as-sheet { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: calc(100dvh - var(--top-safe, 64px) - 12px); touch-action: pan-y; padding: 12px 14px calc(14px + var(--safe-b)); border-radius: var(--r-card) var(--r-card) 0 0; --edge-y: 100%; animation: none; }   /* (the sheet's entrance and exit are written in the page's frames, sheet-ride.js) */
-.why-pop.as-sheet.leaving { animation: none; }
-.why-pop.as-sheet.leaving[data-swiped] { animation: none; }
-.why-pop.as-sheet.pulling { animation: none; }
 /* (13 Nov 2026, menu recs C9) As a sheet it is one size from the moment it opens: the waiting lines and the answer that replaces them are laid in
    the same box, so its top no longer jumps up when the model answers. A long answer scrolls inside it. */
-.why-pop.as-sheet.as-sheet { height: auto; overflow: hidden auto; overscroll-behavior: contain; }   /* (the card is in the page before its scrim, so the scrim is laid just under it) */
-.why-pop header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 8px; }
-.why-pop h3 { margin: 0; font-size: var(--t-body); font-weight: 600; display: flex; align-items: center; gap: 8px; }
-.why-pop h3 :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); fill: none; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
-.why-pop .sentence { font-size: var(--t-body); line-height: 1.6; color: var(--text); }
-.why-pop .formula { margin-top: 12px; }
 .waterfall { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
-/* A name is never cut with an ellipsis (its words would live only in a tooltip a finger cannot show, and a larger text size cut the desktop's too): a long one ("Chronic splanchnic vasodilation") takes a second line. */
-/* A phone's Why? is 334 px of room inside its padding, 126 px of it for the name at the full 132 px bar: the bar and the number take less. */
-/* (The sheen is a band of its own sliding by transform, the compositor's: no background position is animated.) */
-
-.modal-back { position: fixed; inset: var(--modal-top, 0px) 0 var(--modal-kb, 0px) 0; z-index: var(--z-dialog); display: none; place-items: center; padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-r)) calc(16px + var(--safe-b)) calc(16px + var(--safe-l)); }
-.modal-back.show { display: grid; animation: crossfade var(--d-small) var(--ease); }
-/* (The on-screen keyboard covers the page's foot without shrinking it: the dialog is held to what is left above it, util.js fitModal,
-   and glides there by translate.) */
-/* Closing: the scrim fades and the dialog sinks back the way it came, then it is hidden (util.js closeModal). */
-/* (Own exit keyframes: the same name played in reverse would not restart, and would land on its last frame at once.) */
-.modal-back.leaving { display: grid; pointer-events: none; animation: crossfade-out var(--d-flip) var(--ease-in) forwards; }
-.modal-back.leaving .modal { animation: scale-settle-out var(--d-flip) var(--ease-in) forwards; }
 /* A theme chosen in the app (main.js switchTheme): the old page, held as a still, fades over the new one. */
 ::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--d-surface); animation-timing-function: var(--ease); }
 /* Where the crossfade cannot run, a new look dips the page to the ground and back (main.js dipTheme): out over a small step, in over a surface step. */

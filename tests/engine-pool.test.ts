@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { Second, SECOND_WAIT_MS, type SecondMessage } from '../src/engine/pool.ts';
+import { Second, SECOND_WAIT_MS, SECOND_IDLE_MS, type SecondMessage } from '../src/engine/pool.ts';
 import type { WorkerLike } from '../src/engine/client.ts';
 
 function fake() {
@@ -60,9 +60,36 @@ test('a stop is silent and the wait is generous', () => {
 });
 
 const files = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = join(dir, n); return statSync(p).isDirectory() ? files(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
-test('one file starts the simulation worker, and the engine has no entry in the 2D app', () => {
+test('one file starts the simulation worker, and the engine has no other entry', () => {
   const starters = files('src').filter((f) => /new Worker\([^)]*engine\/worker\.ts|new Worker\(new URL\('\.\/worker\.ts'/.test(readFileSync(f, 'utf8')));
   assert.deepEqual(starters, ['src/engine/pool.ts']);
   const pinned = JSON.parse(readFileSync('src/engine/PINNED.json', 'utf8'));
   assert.ok(!('host' in pinned));
+});
+
+test('a second engine that has answered everything lets its worker go after the idle time, silently, and the next message starts a fresh one (19 Dec review A-2)', async () => {
+  const f = fake(), s = new Second(f.start, 1000, 30), heard: SecondMessage[] = [];
+  s.subscribe((m) => heard.push(m));
+  s.post({ type: 'sequence', reqId: 1 });
+  s.idle();
+  await wait(15);
+  s.post({ type: 'sequence', reqId: 2 });   // (a new message before the time: the worker stays and the clock starts over)
+  s.idle();
+  await wait(20);
+  assert.ok(!f.made[0]!.ended, 'still within the idle time of the last answer');
+  await wait(60);
+  assert.ok(f.made[0]!.ended, 'let go once idle');
+  assert.deepEqual(heard, [], 'nobody is told: nothing waited on it');
+  s.post({ type: 'sequence', reqId: 3 });
+  assert.equal(f.made.length, 2, 'a fresh worker');
+  s.dispose();
+  assert.ok(SECOND_IDLE_MS >= 30000 && SECOND_IDLE_MS < SECOND_WAIT_MS);
+});
+
+test('a request in flight is never let go for being idle', async () => {
+  const f = fake(), s = new Second(f.start, 1000, 20);
+  s.post({ type: 'sequence', reqId: 1 });
+  await wait(80);
+  assert.ok(!f.made[0]!.ended);
+  s.dispose();
 });

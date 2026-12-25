@@ -30,21 +30,21 @@ export const STRESS_RATIO = 1;
 // Doppler strips and the long chart. `deck:number`, as the capture's `pick` has it.
 export const STRESS_SLIDES: readonly { key: string; why: string }[] = Object.freeze([
   { key: 'circulation:1', why: 'The whole-body figure with a card: the baseline for framing.' },
-  { key: 'lobule:4', why: 'The lobule view (made on demand): the figure swaps to another model.' },
+  { key: 'lobule:8', why: 'The lobule view (made on demand): the figure swaps to another model.' },
   { key: 'hvpg:3', why: 'The catheter in the hepatic vein: a live reading on the card and the figure.' },
   { key: 'circuit:4', why: 'The pressure circuit: the figure, the card and the chart agree on one set of numbers.' },
   { key: 'hyperdynamic:5', why: 'The whole circulation, labelled: the densest set of labels.' },
   { key: 'varices:1', why: 'Collaterals lit on the figure.' },
   { key: 'variceal-bleed:2', why: 'The rupture: the bleed drawn in.' },
-  { key: 'variceal-bleed:13', why: 'Figure, algorithm and pressure on one screen.' },
+  { key: 'variceal-bleed:14', why: 'Figure, algorithm and pressure on one screen.' },
   { key: 'endoscopy:7', why: 'The endoscope view: another kind of picture.' },
-  { key: 'ascites:6', why: 'SAAG with the belly filling: a live gauge on the figure.' },
-  { key: 'tips-doppler:10', why: 'The stent and a live Doppler strip.' },
-  { key: 'tips-complete:5', why: 'A procedure: the longest card.' },
-  { key: 'tips-doppler:6', why: 'The Doppler instrument at work.' },
+  { key: 'ascites:8', why: 'SAAG with the belly filling: a live gauge on the figure.' },
+  { key: 'tips-doppler:13', why: 'The stent and a live Doppler strip.' },
+  { key: 'tips-complete:6', why: 'A procedure: the longest card.' },
+  { key: 'tips-doppler:9', why: 'The Doppler instrument at work.' },
   { key: 'doppler:12', why: 'One table that must fit a card.' },
-  { key: 'carvedilol:4', why: 'A treatment choice with its buttons on the card.' },
-  { key: 'ten-years:18', why: 'The long chart: ten years on one chart.' },
+  { key: 'carvedilol:5', why: 'A treatment choice with its buttons on the card.' },
+  { key: 'ten-years:18', why: 'The long table: ten years on one slide.' },
 ]);
 
 // A transition: the talk is taken to the END of slide `from` (its last beat), then Next is pressed, and the screen is photographed inside the move.
@@ -56,11 +56,11 @@ export const STRESS_MOVES: readonly StressMove[] = Object.freeze([
   { id: 'hvpg-2-3', deck: 'hvpg', from: 2, why: 'The catheter arrives.' },
   { id: 'circuit-3-4', deck: 'circuit', from: 3, why: 'The circuit redraws with new values.' },
   { id: 'variceal-bleed-1-2', deck: 'variceal-bleed', from: 1, why: 'The bleed starts.' },
-  { id: 'ascites-5-6', deck: 'ascites', from: 5, why: 'The belly fills.' },
-  { id: 'tips-doppler-9-10', deck: 'tips-doppler', from: 9, why: 'The stent and the Doppler strip appear.' },
-  { id: 'tips-complete-4-5', deck: 'tips-complete', from: 4, why: 'The procedure card replaces the criteria card.' },
+  { id: 'ascites-2-3', deck: 'ascites', from: 2, why: 'The belly fills.' },
+  { id: 'tips-doppler-12-13', deck: 'tips-doppler', from: 12, why: 'The stent and the Doppler strip appear.' },
+  { id: 'tips-complete-5-6', deck: 'tips-complete', from: 5, why: 'The procedure card replaces the criteria card.' },
   { id: 'doppler-11-12', deck: 'doppler', from: 11, why: 'A table card lands.' },
-  { id: 'ten-years-17-18', deck: 'ten-years', from: 17, why: 'The long chart arrives.' },
+  { id: 'ten-years-17-18', deck: 'ten-years', from: 17, why: 'The long table arrives.' },
 ]);
 /** The menu opening is the eleventh transition (no talk: the menu sheet rises over the free figure). */
 export const MENU_MOVE_ID = 'menu-open';

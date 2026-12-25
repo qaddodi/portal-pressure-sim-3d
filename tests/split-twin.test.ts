@@ -5,6 +5,8 @@ import { splitRegions, confine } from '../src/scene/twin/region.ts';
 import { Twin, healthyFrame, liveTwins } from '../src/scene/twin/twin.ts';
 import { flowRate } from '../src/scene/flow-rate.ts';
 import { heldBy } from '../src/scene/parts/sweep.ts';
+import { organMapTargets } from '../src/scene/organ-veil/organ-map.ts';
+import { ORGAN_VEIL_U } from '../src/scene/organ-veil/uniforms.ts';
 
 test('the canvas is cut into two whole-pixel regions with no gap and no overlap', () => {
   for (const [w, at] of [[1000, 0.5], [1001, 0.37], [3, 0.5], [2, 0], [2, 1]] as const) {
@@ -24,6 +26,10 @@ test('a twin reads its own patient, leaves the page\'s flow rate alone, and is l
   const z = new Array(400).fill(0);
   const frame = healthyFrame({ P: z, Q: z, D: z.map(() => 1) });
   const before = liveTwins();
+  // (the page's organ map, bound as its draw binds it: the twin's materials read the same shared uniforms)
+  const page = organMapTargets(8, 8), U = ORGAN_VEIL_U, pageDepthGone = { v: false };
+  U.tOrgCol.value = page.map.texture; U.tOrgDep.value = page.map.depthTexture!; U.tSeeMask.value = page.back.texture;
+  page.map.depthTexture!.addEventListener('dispose', () => { pageDepthGone.v = true; });
   const twin = new Twin(frame, null, { look: 'light', phone: false });
   assert.equal(liveTwins(), before + 1);
   assert.notEqual(twin.scene.flowRate, flowRate);
@@ -36,6 +42,9 @@ test('a twin reads its own patient, leaves the page\'s flow rate alone, and is l
   twin.dispose();
   assert.equal(twin.disposed, true);
   assert.equal([...held].filter((x) => !gone.has(x)).length, 0, 'nothing it held is left on the GPU');
+  // (a twin's dispose reset the page's veil to the placeholders and swept the map's depth texture: the printed notes' veil on in some runs, off in others)
+  assert.deepEqual([U.tOrgCol.value, U.tOrgDep.value, U.tSeeMask.value], [page.map.texture, page.map.depthTexture, page.back.texture], 'the page\'s veil still reads the page\'s map');
+  assert.equal(pageDepthGone.v, false, 'the page\'s organ-map depth texture is its target\'s, never swept');
   assert.equal(liveTwins(), before, 'leaving the slide takes the count back');
   assert.equal(twin.step(32), false);
   twin.dispose();
@@ -61,10 +70,9 @@ test('the turn goes toward the patient\'s left, then the other way, then home', 
   assert.ok(Math.abs((b! - a!) / 2 - (49 * Math.PI) / 180) < 1e-9);
 });
 
-test('HVPG 7 and 11 stay off the split (24 Nov); the slides that show it are Meso-Rex 8, Cause treated 3 (3 Dec, then and now) and Ascites 8 (8 Dec, schistosomiasis beside cirrhosis): tests/split-then.test.ts', () => {
+test('The HVPG presinusoidal slide stays off the split (24 Nov); the slides that show it are Meso-Rex 8 and Cause treated 3 (3 Dec, then and now): tests/split-then.test.ts', () => {
   assert.equal(splitOf(HVPG_DECK.slides.find((s) => s.id === 'presin')), null);
-  assert.equal(splitOf(HVPG_DECK.slides.find((s) => s.id === 'heart')), null);
-  assert.deepEqual(Object.entries(OVERLAY).filter(([, o]) => o.split).map(([k]) => k).sort(), ['ascites/where-fig', 'cause-treated/year2', 'meso-rex/months']);
+  assert.deepEqual(Object.entries(OVERLAY).filter(([, o]) => o.split).map(([k]) => k).sort(), ['cause-treated/year2', 'meso-rex/months']);
 });
 
 test('with no twin up the page keeps its whole room and leaving is harmless', () => {

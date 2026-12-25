@@ -3,7 +3,7 @@
 import { Vector3, Raycaster, Vector2 } from 'three';
 import { MAPPED, NETWORK } from '../vessels/network.ts';
 import { FAINT_ONLY_LAYER } from '../vessels/vessel-object.ts';
-import { x2d } from '../frame2d.ts';
+import { xPlane } from '../figure-frame.ts';
 import { type FigureHit, organHit } from '../organs/pick.ts';
 import { type LobuleHit } from '../lobule/index.ts';
 import { VESSEL_LAYER } from '../compositor.ts';
@@ -11,17 +11,18 @@ import { COURSES } from '../circuit/course.ts';
 import { mapToScene, turnScenePt } from '../circuit/map.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
+import { PICK_REACH } from './pick-reach.ts';
 
 export const pickPart = scenePart<CelScene>()({
   /** The vessel under a point of the canvas (CSS px), or null: what a shunt's pointer is over. */
   vesselAtPoint(x: number, y: number): string | null {
     // (the vessel half of pickTargetAt alone: its organ, gut and fluid rays ran where no vessel is found and were thrown away; 1.70 to 0.57 ms a point, same ids)
-    return this.pickAt(x, y, this.shuntRay) ?? (this.figureView === 'body' ? this.nearVessel(x, y, 12) : null);
+    return this.pickAt(x, y, this.shuntRay) ?? (this.figureView === 'body' ? this.nearVessel(x, y, PICK_REACH.body.mouse) : null);
   },
   /** The vessel the pointer is on, in the Circuit: the nearest drawn course within a thumb's reach (screen px). */
   pickCircuit(x: number, y: number): string | null {
     if (this.circuit.t < 1) return null;
-    const rr = this.circuit.rr, reach = this.phone ? 16 : 10;
+    const rr = this.circuit.rr, reach = this.phone ? PICK_REACH.circuit.phone : PICK_REACH.circuit.mouse;
     let best: string | null = null, bestD = reach * reach;
     const v3 = new Vector3(), a = { x: 0, y: 0 };
     const along = (id: string, pts: readonly (readonly [number, number])[]): void => {
@@ -55,28 +56,29 @@ export const pickPart = scenePart<CelScene>()({
     }
     return null;
   },
-  /** What a tap on the lobule is (a part, and the zone for the hepatocytes), by 2D's own rule (lobule/pick.ts), or null; only while the lobule is the view. */
+  /** What a tap on the lobule is (a part, and the zone for the hepatocytes), by its own rule (lobule/pick.ts), or null; only while the lobule is the view. */
   pickLobule(x: number, y: number, raycaster: Raycaster): LobuleHit | null {
     if (this.figureView !== 'lobule') return null;
     raycaster.setFromCamera(new Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1), this.rig.camera);
     return this.lobule.hitRay(raycaster.ray, this.rig.camera, { w: this.width, h: this.height });
   },
-  /** What a tap at canvas point (x, y) opens, in the 2D app's order (stage.js pick): the vessel under it, else the nearest vessel within reach of the finger (12 px, 18 for a touch),
+  /** What a tap at canvas point (x, y) opens, in the order (stage.js pick): the vessel under it, else the nearest vessel within reach of the finger (12 px, 18 for a touch),
    *  else the organ under it (the liver with its lobe, the heart, the spleen), else the belly's fluid, else nothing. Only the body takes organ and fluid taps (the Circuit has no organs). */
   pickTargetAt(x: number, y: number, raycaster: Raycaster, touch = false): FigureHit | null {
-    const edge = this.pickAt(x, y, raycaster) ?? (this.figureView === 'body' ? this.nearVessel(x, y, touch ? 18 : 12) : null);
+    const reach = touch ? PICK_REACH.body.touch : PICK_REACH.body.mouse;
+    const edge = this.pickAt(x, y, raycaster) ?? (this.figureView === 'body' ? this.nearVessel(x, y, reach) : null);
     if (edge) return { type: 'edge', id: edge };
     if (this.figureView !== 'body' || this.circuit.t > 0.5 || this.bodyShown < 0.5) return null;
     const o = this.disease.organs.pick(raycaster);   // (the ray is the one pickAt set)
-    if (o) return organHit(o.id, x2d(o.x));
+    if (o) return organHit(o.id, xPlane(o.x));
     // (the gut is one surface over the belly; a tap on it, where no liver, heart or spleen lies beneath, lights the part it is on)
     const gut = this.disease.organs.pickGut(raycaster);
-    if (gut) return organHit(gut.id, x2d(gut.x));
+    if (gut) return organHit(gut.id, xPlane(gut.x));
     const wet = this.disease.ascites.pick(raycaster);   // (the drawn pool and its top, by ray: no plane of its own)
     if (wet) return organHit('abdomen', wet.x);
     return null;
   },
-  /** The drawn vessel nearest the point within `reach` CSS px of its edge (screen space, from the courses as laid; 2D nearbyEdge), or null. */
+  /** The drawn vessel nearest the point within `reach` CSS px of its edge (screen space, from the courses as laid), or null. */
   nearVessel(x: number, y: number, reach: number): string | null {
     const a = new Vector3(), b = new Vector3(), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 };
     const one = this.rig.project(b.set(1, 0, 0), pb), zero = this.rig.project(a.set(0, 0, 0), pa);

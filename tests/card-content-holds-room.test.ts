@@ -6,13 +6,20 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { tapWords, TAP_RESERVE } from '../src/ui/tests/abdomen/model.ts';
+import { measuredWhyOf, type Measured } from '../src/ui/cards/sizing.ts';
 
 const read = (f: string) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+
+/** Why a words card with this measure is not let in, as the layer asks it (sizing.ts). */
+const whyNot = (m: Partial<Measured>, settleLeft = 0): string[] => {
+  const at = { h: 120, open: 0, sig: 's', f: true, ...m };
+  return measuredWhyOf([{ slot: 'words', h: at.h, at }], { sig: 's', settleLeft, docked: false });
+};
 
 test('the paracentesis lines are in the figure before any litre goes, and hold the longest words they can take', () => {
   const pane = read('src/ui/tests/abdomen/AbdomenPane.tsx');
   assert.doesNotMatch(pane, /tapping && peak\.current > 0/, 'the lines wait for the first litre: the card grows when they come');
-  assert.match(pane, /const tap = host\.slide && tapping \? tapWords\(removed\) : null/);
+  assert.match(pane, /const t = c\.slide && c\.tapping \? tapWords\(removed\) : null/);
   assert.match(pane, /TAP_RESERVE\.map/);
   // every reading the lines can show is no longer than the reserved ones
   const widest = (k: 'removed' | 'dose') => Math.max(...TAP_RESERVE.map((r) => r[k].length));
@@ -32,7 +39,7 @@ test('the procedure row stands from the slide\'s own plan, never only from the s
 test('a card is let in only on a height measured with the fonts in, and the fonts arriving re-measure it (a fallback-font measure grew the card after it landed)', () => {
   const layer = read('src/ui/cards/CardLayer.tsx'), frame = read('src/ui/cards/CardFrame.tsx');
   assert.match(layer, /const sig = sigRef\.current, f = el \? cardFontsLoaded\(\[el\]\) : fontsLoaded\(\)/);
-  assert.match(layer, /\?\.f !== false/, 'the gate (`measured`) must require a measure taken with the fonts in');
+  assert.deepEqual(whyNot({ f: false }), ['words card measured while a font was loading'], 'the gate (`measured`) must require a measure taken with the fonts in');
   assert.match(frame, /document\.fonts\.ready\.then\(\(\) => \{ if \(alive\) report\(!now\.current\.live\)/);
 });
 
@@ -68,13 +75,13 @@ test('a card is let in only once its measured height has stood still, so a late 
   assert.match(read('src/ui/cards/arrival.ts'), /SETTLE_MS = 120/);
   assert.match(layer, /NET_MS/);
   assert.match(layer, /t: clock\.nowReal\(\) \}/, 'the time of the last change of each measure (real time: tests/card-readiness-real-time.test.ts)');
-  assert.match(layer, /&& settleLeft <= 0\)/, 'the gate (`measured`) waits for it');
+  assert.deepEqual(whyNot({}, 40), ['words card height still moving'], 'the gate (`measured`) waits for it');
   assert.match(layer, /giveUpAfter\(setLate, pagesKey, NET_MS\)/, 'the give-up leaves room for it');
 });
 
 test('the instrument panes render their final content on the first paint (audit 24 Nov: the Doppler report, the slide options, the lazy panes)', () => {
   const dop = read('src/ui/tests/doppler/DopplerPane.tsx');
-  assert.match(dop, /useState<Report \| null>\(\(\) => \{ if \(latest\.frame\) m\.ingest\(latest\.frame\); return m\.report\(\); \}\)/, 'the report is the first render\'s, not an effect\'s');
+  assert.match(dop, /if \(!repNow\.current\) \{ if \(latest\.frame\) m\.ingest\(latest\.frame\); repNow\.current = m\.report\(\); \}/, 'the report is the first render\'s, not an effect\'s');
   const body = read('src/ui/talk/ToolCardBody.tsx');
   // (since 6a0c50416 the setting runs inside claimSlideOptions, slide-claim.ts, so a leaving card never clears the arriving card's options: still a layout effect)
   assert.match(body, /useLayoutEffect\(\(\) => (?:claimSlideOptions\(\(\) => )?\{\s*\n\s*if \(plan\.doppler\)/, 'the slide\'s options are set before the first paint');
@@ -83,11 +90,8 @@ test('the instrument panes render their final content on the first paint (audit 
   for (const pane of ['DopplerPane', 'FibroPane', 'EndoPane']) assert.match(load, new RegExp(`import\\('\\.\\./tests/\\w+/${pane}\\.tsx'\\)`), `${pane} is read in with the charts`);
 });
 
-test('the Endo readings column and the beat card\'s status word stand from the first render', () => {
-  const endo = read('src/ui/tests/endo/EndoPane.tsx');
-  assert.doesNotMatch(endo, /\{r && \(\s*\n\s*<dl className="endo-read">/, 'the readings wait for the model: the card grows when they come');
-  assert.match(endo, /const rd: NonNullable<ReturnType<typeof readingsOf>> = r \?\? \{/);
-  assert.match(read('src/ui/css3d-over-2d.css'), /\[data-kind="beats"\] \.pt-sev \{ min-height: 1\.3em; \}/);
+test('the beat card stands from the first render', () => {
+  assert.match(read('src/ui/base-overrides.css'), /\[data-kind="beats"\] \.pt-sev \{ min-height: 1\.3em; \}/);
 });
 
 test('the tiles\' rows (word, delta) are computed from the slide\'s data in the first render, and their fit is judged before paint and again when the fonts arrive', () => {
@@ -109,13 +113,16 @@ test('the settle wait is declared before the gate that reads it (a use before it
 test('a control row of the action card is one column by specificity, whichever stylesheet loads last (a lone slider filled half the card)', () => {
   const css = read('src/ui/action/action.css');
   assert.match(css, /\n\.ac-card \.ac-cs \{ grid-template-columns: minmax\(0, 1fr\); \}/);
-  assert.match(read('src/ui/styles/app-03-layouts.css'), /\.ac-cs \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/, 'the lifted 2D rule that the specific one outranks');
+  assert.match(read('src/ui/styles/app-03-layouts.css'), /\.ac-cs \{ display: grid; grid-template-columns: minmax\(0, 1fr\) minmax\(0, 1fr\)/, 'the lifted rule that the specific one outranks');
 });
 
 test('the reveal is a readiness gate, not a clock: a card comes in when the fonts, the charts, the slide\'s numbers and the height are all ready, and the time only guards a failed piece', () => {
   const layer = read('src/ui/cards/CardLayer.tsx');
-  const gate = layer.slice(layer.indexOf('const measured ='), layer.indexOf('const go ='));
-  for (const ready of [/\.f !== false/, /\.open \?\? 0\) === 0/, /settleLeft <= 0/, /\.n\.h > 0|n\.h > 0/]) assert.match(gate, ready);
+  assert.deepEqual(whyNot({}), [], 'all ready');
+  assert.deepEqual(whyNot({ h: 0 }), ['words card not measured']);
+  assert.deepEqual(whyNot({ open: 1 }), ['words card has 1 chart or pane not drawn']);
+  assert.deepEqual(whyNot({ sig: 'older' }), ['words card measured at an older step']);
+  assert.match(layer, /const measured = measuredWhy\.length === 0;/);
   assert.match(layer, /const go = fonts && !growing && \(numbers \|\| gaveUp === numbersKey\) && \(measured \|\| \(late === pagesKey && !paneWaits\)\)/);
   assert.match(read('src/ui/cards/arrival.ts'), /NET_MS = 8000/);
 });

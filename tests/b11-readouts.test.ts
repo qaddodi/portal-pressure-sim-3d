@@ -4,8 +4,8 @@ import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { readFileSync } from 'node:fs';
 import type { EngineFrame } from '../src/engine/hales/host/protocol.d.ts';
 import { tileRows, vitalRows, readoutsSummary, SYSTEMIC } from '../src/ui/tests/readouts-model.ts';
-import { TILES } from '../src/ui/tests/copied/dock-tiles.copied.js';
-import { createShownState } from '../src/ui/tests/readouts/copied/display-state.copied.js';
+import { TILES } from '../src/ui/tests/kit/dock-tiles.js';
+import { createShownState } from '../src/ui/tests/readouts/kit/display-state.js';
 import { ReadoutsLive, type LiveDeps, type FeedCtx } from '../src/ui/tests/readouts/live.ts';
 import { odoPlan } from '../src/ui/tests/readouts/odo.ts';
 import { existsSync } from 'node:fs';
@@ -26,11 +26,11 @@ async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params
   return { frame: { ...(frames[frames.length - 1] as unknown as EngineFrame), params: loaded.params } };
 }
 
-test('the readout tiles are the 2D dock\'s, in its groups and order', () => {
+test('the readout tiles are the dock\'s, in its groups and order', () => {
   assert.deepEqual((TILES as Array<{ id: string }>).map((t) => t.id), ['hvpg', 'ppg', 'pv', 'rpp', 'pvflow', 'liver', 'shunt', 'varix', 'ascites', 'spleen']);
 });
 
-test('a CSPH patient reads its recorded HVPG in the red band with the 2D words; the healthy patient reads normal', async () => {
+test('a CSPH patient reads its recorded HVPG in the red band with its words; the healthy patient reads normal', async () => {
   const { frame } = await frameFor('csph');
   const rows = tileRows(frame.metrics, frame.params).flatMap((g) => g.rows);
   const hvpg = rows.find((r) => r.id === 'hvpg')!;
@@ -47,7 +47,7 @@ test('a CSPH patient reads its recorded HVPG in the red band with the 2D words; 
   assert.match(readoutsSummary(frame.metrics, frame.params), /abnormal$/);
 });
 
-test('Budd–Chiari: the HVPG tile says it cannot be measured, as in 2D', async () => {
+test('Budd–Chiari: the HVPG tile says it cannot be measured', async () => {
   const { frame } = await frameFor('budd-chiari');
   const hvpg = tileRows(frame.metrics, frame.params).flatMap((g) => g.rows).find((r) => r.id === 'hvpg')!;
   assert.equal(hvpg.word, 'Not measurable');
@@ -63,7 +63,7 @@ test('the systemic rows: five, each with a scale bar and the blood pressure writ
   for (const r of rows) { assert.ok(r.fill >= 0 && r.fill <= 1); assert.ok(r.word.length > 0); }
 });
 
-test('a pinned moment: each tile says its change from then in place of its word (2D readouts-pane.js), "same as then" inside half a digit', async () => {
+test('a pinned moment: each tile says its change from then in place of its word (readouts-pane.js), "same as then" inside half a digit', async () => {
   const csph = await frameFor('csph'), healthy = await frameFor('healthy');
   const rows = tileRows(csph.frame.metrics, csph.frame.params, null, healthy.frame.metrics).flatMap((g) => g.rows);
   const hv = rows.find((r) => r.id === 'hvpg')!;
@@ -74,7 +74,7 @@ test('a pinned moment: each tile says its change from then in place of its word 
   assert.equal(tileRows(csph.frame.metrics, csph.frame.params).flatMap((g) => g.rows).find((r) => r.id === 'hvpg')!.cmp, undefined, 'nothing pinned, no change line');
 });
 
-test('the tile is the 2D tile (tile-el.js): its unit and the unit\'s small extra apart, the blood pressure in three pieces', async () => {
+test('the tile is the tile (tile-el.js): its unit and the unit\'s small extra apart, the blood pressure in three pieces', async () => {
   const { frame } = await frameFor('csph');
   const rows = tileRows(frame.metrics, frame.params).flatMap((g) => g.rows);
   const varix = rows.find((r) => r.id === 'varix')!;
@@ -90,7 +90,7 @@ test('the pane writes ruled rows in its own classes (the one instrument layout: 
   assert.ok(readFileSync(new URL('../src/ui/tests/readouts/live.ts', import.meta.url), 'utf8').includes("'flash2'"), 'the flash that alternates its two names');
 });
 
-// ── the tiles' numbers between the model's frames (readouts/live.ts, 2D readouts-pane.js update) ──
+// ── the tiles' numbers between the model's frames (readouts/live.ts, readouts-pane.js update) ──
 /** A live set of tiles with the clock by hand: `step(ms)` advances time and runs the one callback the shown state asked the clock for. */
 function rig(reduce = false) {
   let t = 0;
@@ -104,7 +104,7 @@ function rig(reduce = false) {
 }
 const withHvpg = (m: Record<string, unknown>, v: number) => ({ ...m, hvpg: v, whvp: v + 3, fhvp: 3 });
 
-test('the live tiles take a first frame as the 2D tile prints it: number, word, band, bar, and the blood pressure in two pieces', async () => {
+test('the live tiles take a first frame as the tile prints it: number, word, band, bar, and the blood pressure in two pieces', async () => {
   const { frame } = await frameFor('csph');
   const r = rig();
   r.live.feed(frame.metrics, r.ctx({ params: frame.params }));
@@ -165,11 +165,40 @@ test('a trend arrow marks a change held over five seconds, larger than 3 % of th
   assert.match(r.live.get('hvpg').aria, /, rising$/);
 });
 
-test('a pinned moment: the tile says its change from then (live.ts takes the 2D rule)', async () => {
+test('a pinned moment: the tile says its change from then (live.ts takes the rule)', async () => {
   const csph = await frameFor('csph'), healthy = await frameFor('healthy');
   const r = rig();
   r.live.feed(csph.frame.metrics, r.ctx({ params: csph.frame.params, then: healthy.frame.metrics as never }));
   assert.match(r.live.get('hvpg').cmp!.text, /^\+\d+\.\d vs then$/);
+});
+
+test('a removed spleen is a dash that says "Removed", with no rating and no change, in the rows and on the live tile', async () => {
+  const { frame } = await frameFor('csph');
+  const m = frame.metrics as unknown as { spleen: { length: number } };
+  const gone = { ...frame.metrics, spleen: { ...m.spleen, length: 0 } } as unknown as typeof frame.metrics;
+  const spleen = (now: typeof gone, then: typeof gone | null) => tileRows(now, frame.params, null, then).flatMap((g) => g.rows).find((r) => r.id === 'spleen')!;
+  const row = spleen(gone, frame.metrics);
+  assert.deepEqual([row.value, row.word, row.band, row.fill, row.cmp], ['—', 'Removed', 'none', 0, undefined]);
+  assert.equal(spleen(frame.metrics, gone).cmp, undefined, 'no change from a spleen that was not there');
+  assert.deepEqual(spleen(frame.metrics, frame.metrics).cmp, { text: 'same as then', dir: 'same' });
+  const r = rig();
+  r.live.feed(gone, r.ctx({ params: frame.params, then: frame.metrics as never }));
+  const o = r.live.get('spleen');
+  assert.deepEqual([o.text, o.word, o.sev, o.hiddenVal, o.unmeas, o.cmp], ['—', 'Removed', 'none', true, false, null]);
+});
+
+test('no HVPG change from a pinned moment that showed none: a blocked hepatic vein, or a stent', async () => {
+  const csph = await frameFor('csph');
+  for (const preset of ['budd-chiari', 'cirr-decomp-tips']) {
+    const then = (await frameFor(preset)).frame.metrics;
+    const hv = tileRows(csph.frame.metrics, csph.frame.params, null, then).flatMap((g) => g.rows).find((r) => r.id === 'hvpg')!;
+    assert.equal(hv.value, CSPH_HVPG, preset);
+    assert.equal(hv.cmp, undefined, preset);
+    const r = rig();
+    r.live.feed(csph.frame.metrics, r.ctx({ params: csph.frame.params, then: then as never }));
+    assert.equal(r.live.get('hvpg').cmp, null, preset);
+    assert.ok(r.live.get('pv').cmp, `${preset}: the other tiles still say their change`);
+  }
 });
 
 test('the odometer plans a column for each digit that changes, climbing when the value rose, and none for a number whose shape changes', () => {

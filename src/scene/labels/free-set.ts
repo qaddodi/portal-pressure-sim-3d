@@ -1,17 +1,17 @@
-// Which stations the figure names in free play, as the 2D app decides it (stage-label-solve.js 551-585, stage-labels.js flagged): the Key level names the three key stations (CONF, SIN_R, RHV), the
+// Which stations the figure names in free play, as decided here: the Key level names the three key stations (CONF, SIN_R, RHV), the
 // stations the patient's findings flag, and the hepatic artery; every other chip station is `minor` on a wide screen (shown whole beside its vessel, with no leader, or not at all); zoomed in, or at
 // the All level, the rest of the stations (ALL_EXTRA) stand too, each only where 80 px (64 compact) around its dot is free of every other. A label level of none names nothing. A slide names exactly
 // what it asks for (the controller's `presenting` branch), never this set. Pure: node judges it (tests/labels-free-set.test.ts).
-import { LABEL_NAMES as N } from './names.copied.ts';
+import { LABEL_NAMES as N } from './names.ts';
 import { STATIONS } from './stations.ts';
 
 export const KEY_NODES: readonly string[] = ['CONF', 'SIN_R', 'RHV'];
-/** The anatomy's stations on a vein: one whose flow has reversed is named (its label carries the mark). Every station with a vessel, not 2D's eleven: the Direction lens colours every vein that
+/** The anatomy's stations on a vein: one whose flow has reversed is named (its label carries the mark). Every station with a vessel, not the first eleven: the Direction lens colours every vein that
  *  turns back, and a reversed vein with no named mark said nothing on the labels (bug hunt 4 Dec, M10). */
 export const REV_FLAG: readonly string[] = STATIONS.filter((s) => s.kind !== 'organ' && !!s.vessel).map((s) => s.id);
 export const CHIP_NODES: readonly string[] = N.CHIP_NODES;
 export const ANAT_EXTRA: readonly string[] = N.ANAT_EXTRA;
-/** Every station the figure has that the chips and the 2D extras leave out (the SVC, the azygos, the iliac and the left renal veins: 4 Dec bug hunt M1, "All" named 18 of 22), after the 2D extras
+/** Every station the figure has that the chips and extras leave out (the SVC, the azygos, the iliac and the left renal veins: 4 Dec bug hunt M1, "All" named 18 of 22), after the extras
  *  in their order, so the All level and a hand's zoom name every station the figure draws, each where its room is free (keepExtras). */
 export const ALL_EXTRA: readonly string[] = [
   ...ANAT_EXTRA,
@@ -19,11 +19,11 @@ export const ALL_EXTRA: readonly string[] = [
 ];
 /** The right atrial pressure (mmHg) above which the Findings flag it. */
 export const RA_FLAG = 10;
-/** The zoom (over the shot's own framing) past which the figure counts as zoomed in (2D: labelRestK > homeAt.k * 1.3), and where it counts as out again (a hand's pinch hovering at the line never flickers the names). */
+/** The zoom (over the shot's framing) past which the figure counts as zoomed in (labelRestK > homeAt.k * 1.3), and out again (a hand's pinch hovering at the line never flickers the names). */
 export const ZOOM_IN = 1.3, ZOOM_OUT = 1.2;
-/** The room an extra station needs round its dot, px (2D: 64 on a compact screen, else 80). */
+/** The room an extra station needs round its dot, px (64 on a compact screen, else 80). */
 export const extraRoom = (compact: boolean): number => (compact ? 64 : 80);
-/** A compact screen (2D: the stage under 700 px wide). */
+/** A compact screen (the stage under 700 px wide). */
 export const COMPACT_W = 700;
 
 export type LabelLevel = 'none' | 'key' | 'all';
@@ -49,7 +49,7 @@ export interface FreeEnv {
 }
 
 export interface FreeSet {
-  /** Every station asked for, in 2D's order. */
+  /** Every station asked for, in order. */
   show: Set<string>;
   /** The ones never left out for want of room (the flagged, and at the All level every one). */
   must: Set<string>;
@@ -60,7 +60,7 @@ export interface FreeSet {
   flagged: string[];
 }
 
-/** The stations the patient's findings flag (2D `flagged`). */
+/** The stations the patient's findings flag. */
 export function flaggedStations(env: Pick<FreeEnv, 'hasVar' | 'hasGv' | 'ra' | 'reversed' | 'stenosed'>): string[] {
   const out: string[] = [];
   if (env.hasVar) out.push('VAR');
@@ -89,7 +89,7 @@ export function freeSet(env: FreeEnv): FreeSet {
   return { show, must, minor, extra, flagged };
 }
 
-/** Which of the extra stations stand: each, in order, only where no other shown station's dot (nor an extra already kept) is within `room` px (2D: a hand's zoom makes room as it comes in). */
+/** Which of the extra stations stand: each, in order, only where no other shown station's dot (nor an extra already kept) is within `room` px. */
 export function keepExtras(extra: readonly string[], dots: ReadonlyMap<string, { x: number; y: number }>, others: readonly string[], room: number): string[] {
   const kept: string[] = [];
   const at = (id: string) => dots.get(id);

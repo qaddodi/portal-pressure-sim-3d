@@ -1,14 +1,22 @@
 // Reload onto the newest build keeping what is on the screen (the build pill's own address: the talk and slide, or the patient with settings, view and camera).
 import { reloadUrl, cachePrefix } from '../ui/shell/build-pill.ts';
+import { talkOn } from '../state/deck.ts';
 import { clock } from '../clock/frame.ts';
 
 export async function reloadKeepingState(): Promise<void> {
   let state: string | null = null;
-  try { state = (await import('../ui/shell/share-wire.ts')).shareLinkNow(); } catch { /* (the app is not up: the page's own address) */ }
+  try {
+    // (a link not yet shown keeps its own words: the screen would answer for it with the patient before it, and `?home=` or `?script=` would be lost)
+    const [{ linkWaiting }, { useShell }, { withMenu }] = await Promise.all([import('../ui/shell/deep-link.ts'), import('../ui/shell/store.ts'), import('../ui/shell/build-pill.ts')]);
+    if (!linkWaiting(location.search, location.hash, talkOn())) {
+      const { sheet, menuTab } = useShell.getState();
+      state = withMenu((await import('../ui/shell/share-wire.ts')).shareLinkNow(), sheet !== 'menu' ? null : menuTab === 'present' ? 'present' : 'patients');
+    }
+  } catch { /* (the app is not up: the page's own address) */ }
   location.replace(reloadUrl(location.href, Date.now(), state));
 }
 
-/** Drops this copy's service worker and caches (this scope's only: the 2D app and other apps on the origin keep theirs). */
+/** Drops this copy's service worker and caches (this scope's only: other apps on the origin keep theirs). */
 export async function dropThisCopy(): Promise<void> {
   const scope = new URL('./', location.href), pre = cachePrefix(location.href), jobs: Promise<unknown>[] = [];
   if (navigator.serviceWorker?.getRegistrations) jobs.push(navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.filter((r) => r.scope === scope.href).map((r) => r.unregister()))));

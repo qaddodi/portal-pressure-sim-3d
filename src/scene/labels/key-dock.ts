@@ -1,16 +1,17 @@
 // Where a slide's lens key stands: beside the slide pill, joined to it as one island, on every screen (Mohammad, 2 Dec 2026, option B of the lens key study;
 // docs/approved/lens-key.md). One rule, no ladder:
 //   - Mac, iPad on its side, iPad upright and iPhone upright: the key's right edge is the pill's left edge, its top and height the pill's; the two share one glass.
+//   - "Teaching card on top": bare on the figure, lower left (22 Dec).
 //   - iPhone on its side: on top of the pill, right-aligned with it and joined to its top edge (the room beside the pill is the card column's).
 // The key's form is the screen's, never what happens to fit (key.ts keyForm): one line on a wide screen, two short lines on a phone, an upright iPad and a
 // sideways phone. It never gives up its unit or its name, so the reading labels' unit never depends on where the key landed (unit-rule.ts).
 // Root cause this replaces (lens key study, 2 Dec): a ladder of nine outcomes (card foot, beside the pill, above the card over the figure, over the pill) that
-// measured four hidden twins of the key and let it shed its unit and name to fit, so the key moved and changed shape from slide to slide and screen to screen,
-// and the labels lost their unit when it did. Pure: node judges it on every screen.
+// measured four hidden twins of the key and let it shed its unit and name to fit, so key and labels changed. Pure: node judges it.
 import type { Viewport } from '../../shared/layout/device.ts';
-import { barOf, cardColumn, sideBox, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
-import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/rules2d.ts';
-import { LABEL_NAMES } from './names.copied.ts';
+// lint-ok scene-imports-ui: the planner's pure screen geometry, as barOf
+import { barOf, wordsOnTop, cardColumn, sideBox, CARD_GAP, credTop, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
+import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/card-rules.ts';
+import { LABEL_NAMES } from './names.ts';
 import type { Box } from './geometry.ts';
 import type { KeyModel } from './key.ts';
 import { interWidth } from './inter-width.ts';
@@ -27,8 +28,8 @@ export interface Dock {
   form: KeyForm;
   /** The shortest it stands: the pill's height where it stands beside the pill, so the two read as one island. */
   minH: number;
-  /** 'beside-pill': left of the pill, sharing its row; 'on-pill': on top of it (a phone on its side). */
-  at: 'beside-pill' | 'on-pill';
+  /** 'beside-pill': left of the pill, sharing its row; 'on-pill': on top of it (a phone on its side); 'on-figure': bare on the figure (words on top). */
+  at: 'beside-pill' | 'on-pill' | 'on-figure';
   /** The widest it stands where the pill stands in the words card (a phone, an upright iPad): from the card's inner edge to the pill; null elsewhere. */
   room: number | null;
 }
@@ -47,7 +48,7 @@ export function keyFormOf(vp: Pick<Viewport, 'w' | 'h'>): KeyForm {
   return l === 'stack' || l === 'tab' || isSideways(vp.w, vp.h) ? 'stack' : 'line';
 }
 
-/** The pill's own type (2D app-05-presenter-cards.css `.pz-bar.pzb-pill .pzb-n`: clamp(14px, 1.6 pzh, 17px), weight 600): the key in the pill speaks at the pill's size,
+/** The pill's own type (app-05-presenter-cards.css `.pz-bar.pzb-pill .pzb-n`: clamp(14px, 1.6 pzh, 17px), weight 600): the key in the pill speaks at the pill's size,
  *  so its name and the slide count share one type and one baseline (Mohammad, 2 Dec: the key "looks out of place"; it was 12 px against the count's 14.4 on a Mac). */
 export const PILL_TYPE = { min: 14, perPzh: 1.6, max: 17 } as const;
 /** The key's type size, px: the pill's on one line; the 12 px floor in the two-line form, where two lines share the pill's 44 px. The same for a scale and for swatches. */
@@ -62,6 +63,12 @@ const padOf = (vp: Pick<Viewport, 'w' | 'h'>) => KEY_PAD[keyFormOf(vp)];
 /** The key's side padding, both sides together, px. */
 export const keyPadX = (vp: Pick<Viewport, 'w' | 'h'>): number => padOf(vp).l + padOf(vp).r;
 
+/** What the first and last numbers of the one-line key's bar reach past its ends, em: each number is centred on its place (labels.css `.lb-ruled`). */
+export function ruledEnds(m: Pick<KeyWords, 'scale'>): [number, number] {
+  const n = m.scale?.nums ?? [], over = (t: string | undefined) => (t ? (keyW(t, 100) / 200) * K.RULED.num : 0);
+  return [over(n[0]?.text), over(n.at(-1)?.text)];
+}
+
 /** The custom properties the key element carries (its type, padding and scale sizes). */
 export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<string, string> {
   const p = padOf(vp), em = (n: number) => `${n}em`;
@@ -69,6 +76,7 @@ export function keyVars(vp: Viewport, gradient: boolean, more = 0): Record<strin
     '--lb-key-fs': `${Math.round(keyFontPx(vp, gradient) * 100) / 100}px`, '--lb-key-line': String(K.TYPE.line), '--lb-key-weight': String(K.TYPE.weight),
     '--lb-key-gap': em(K.TYPE.gap), '--lb-key-pad': `${em(p.t)} ${p.r}px ${em(p.b)} ${p.l}px`,
     '--lb-key-bar-w': em(gradient ? K.GRAD.barW : K.BAR.w), '--lb-key-bar-h': em(gradient ? K.GRAD.barH : K.BAR.h),
+    '--lb-key-ruled-w': em(K.RULED.w), '--lb-key-num': em(K.RULED.num),
     '--lb-key-sw-w': em(K.SWATCH.w), '--lb-key-sw-h': em(K.SWATCH.h), '--lb-key-sw-r': em(K.SWATCH.radius),
     // (the widest it stands beside a pill in the words card, from its first frame: its size never waits on its place; `more`, a recording's Stop, narrows it)
     '--lb-key-room': ((r) => (r == null ? 'none' : `${r}px`))(keyWidthLimit(vp, more)),
@@ -99,9 +107,30 @@ export function keyCorner(box: Box): { x: number; y: number } {
   return { x: box.x1, y: box.y1 };
 }
 /** The key's transform: its bottom right corner on the corner above, whatever size it is. */
-export function keyTransform(box: Box): string {
-  const c = keyCorner(box), px = (n: number) => Math.round(n * 100) / 100;
+export function keyTransform(box: Box, at?: Dock['at']): string {
+  const px = (n: number) => Math.round(n * 100) / 100;
+  // (on the figure it is held by its lower left corner and grows right)
+  if (at === 'on-figure') return `translate3d(${px(box.x0)}px,${px(box.y1)}px,0) translate(0,-100%)`;
+  const c = keyCorner(box);
   return `translate3d(${px(c.x)}px,${px(c.y)}px,0) translate(-100%,-100%)`;
+}
+/** The key's wrap, as far as placing it goes (LabelLayer's record). */
+export interface KeyWrap {
+  root: {
+    style: { transform: string; getPropertyValue(n: string): string; setProperty(n: string, v: string): void };
+    getAttribute(n: string): string | null; setAttribute(n: string, v: string): void;
+  };
+  tx: string;
+}
+/** Puts the wrap where its dock says: corner, least height (the pill's), join. A leaving key has no dock: it keeps all three and fades where it stands. */
+export function placeKey(r: KeyWrap, dock: Dock | null | undefined): void {
+  if (!dock) return;
+  const el = r.root, tx = keyTransform(dock.box, dock.at), minh = `${dock.minH}px`;
+  // (it glides with the card under it once it has stood somewhere; its first place is put, labels.css data-glide)
+  if (r.tx && dock.at === 'on-figure' && el.getAttribute('data-glide') !== '') el.setAttribute('data-glide', '');
+  if (tx !== r.tx) { el.style.transform = tx; r.tx = tx; }
+  if (el.style.getPropertyValue('--lb-key-minh') !== minh) el.style.setProperty('--lb-key-minh', minh);
+  if ((el.getAttribute('data-at') ?? '') !== dock.at) el.setAttribute('data-at', dock.at);
 }
 
 export interface DockIn {
@@ -110,6 +139,8 @@ export interface DockIn {
   size: { w: number; h: number };
   /** How much wider the pill stands to the left now (a recording's Stop), px. */
   more?: number;
+  /** Words on top: the lowest the figure's room reaches now (keyFoot), px. */
+  foot?: number;
 }
 
 /** The widest the key stands where the pill stands in the words card (a phone, an upright iPad): from the card's inner edge (its left edge and the pill's own inset) to the
@@ -117,7 +148,8 @@ export interface DockIn {
 export function keyRoom(vp: Viewport, more = 0): number | null {
   const l = layoutOf(vp.w, vp.h);
   if ((l !== 'stack' && l !== 'tab') || isSideways(vp.w, vp.h)) return null;
-  return Math.max(0, pillBox(vp, more).x0 - cardColumn(vp).left - PILL_CORNER);
+  // (words on top: the key stands on the figure, the cards' column wide at most)
+  return Math.max(0, wordsOnTop(vp) ? cardColumn(vp).w - 2 * CARD_GAP : cardColumn(vp).w - pillWidth(vp, more) - 2 * PILL_CORNER);
 }
 
 /** The widest the key stands, px: where the pill stands in the words card, the room from the card's inner edge to the pill (keyRoom); on a phone on its side, the figure's column,
@@ -128,8 +160,19 @@ export function keyWidthLimit(vp: Viewport, more = 0): number | null {
   return Math.max(0, pillBox(vp, more).x1 - sideBox(vp).figL);
 }
 
+/** Words on top: how low the key may stand, px: over the instrument card (its top, or the figure's room while it glides), and over the floating credit's row where no card is up. */
+export function keyFoot(vp: Viewport, top: number | null): number {
+  const low = credTop(vp);
+  return Math.min(top ?? low, low);
+}
+
 export function dockKey(i: DockIn): Dock {
   const { vp, size } = i, pill = pillBox(vp, i.more ?? 0), form = keyFormOf(vp), ph = pill.y1 - pill.y0;
+  if (wordsOnTop(vp)) {
+    // (its words, not its padding, stand CARD_GAP in from the cards' left edge)
+    const x0 = cardColumn(vp).left + CARD_GAP - padOf(vp).l, y1 = (i.foot ?? keyFoot(vp, null)) - CARD_GAP;
+    return { box: { x0, y0: y1 - size.h, x1: x0 + size.w, y1 }, form, minH: 0, at: 'on-figure', room: keyRoom(vp) };
+  }
   if (isSideways(vp.w, vp.h)) {
     // (on its side the room left of the pill belongs to the card column: the key stands on the pill, right-aligned, joined to its top edge)
     return { box: { x0: pill.x1 - size.w, y0: pill.y0 - size.h, x1: pill.x1, y1: pill.y0 }, form, minH: 0, at: 'on-pill', room: null };
@@ -257,7 +300,8 @@ export function scaleMinW(m: KeyWords, px: number): number {
  */
 export function keyRise(m: KeyWords, vp: Viewport, named: boolean): number {
   const room = keyRoom(vp);
-  if (room == null) return 0;
+  // (words on top: it stands on the figure, never in the card)
+  if (room == null || wordsOnTop(vp)) return 0;
   const h = keyStackH(keyLines(m, vp, named, room), vp, !!m.scale), pill = pillBox(vp);
   return Math.max(0, Math.ceil(h - (pill.y1 - pill.y0) - KEY_RISE_FREE));
 }
@@ -273,7 +317,8 @@ export function keySizeOf(m: KeyWords, vp: Viewport, named: boolean, more = 0): 
   // (a scale's row: its words and gaps, and its bar at full length, K.GRAD.barW: two halves of half that around a middle word)
   const row = m.scale ? scaleMinW(m, px) - 2 * px + em(K.GRAD.barW) : sw.reduce((a, b) => a + b, 0);
   if (keyFormOf(vp) === 'line') {
-    return { w: Math.ceil(head + (head > 0 ? em(K.TYPE.gap) : 0) + row + pad), h: Math.ceil(px * K.TYPE.line + 2) };
+    const [a, b] = ruledEnds(m), long = m.scale ? em(a + K.RULED.w + b) : row;
+    return { w: Math.ceil(head + (head > 0 ? em(K.TYPE.gap) : 0) + long + pad), h: Math.ceil(px * K.TYPE.line + 2) };
   }
   const room = keyWidthLimit(vp, more);
   const lines = room == null ? (head > 0 ? 2 : 1) : keyLines(m, vp, named, room);
@@ -325,7 +370,7 @@ export function glassCloses(vp: Pick<Viewport, 'w' | 'h'>, from: Reach, to: Reac
 }
 
 export function pillReach(vp: Viewport, box: { w: number; h: number } | null, more = 0): { l: number; t: number } {
-  if (!box) return { l: 0, t: 0 };
+  if (!box || wordsOnTop(vp)) return { l: 0, t: 0 };
   const pill = pillBox(vp, more), pw = pill.x1 - pill.x0, ph = pill.y1 - pill.y0;
   return isSideways(vp.w, vp.h) ? { l: Math.max(0, box.w - pw), t: box.h } : { l: box.w, t: Math.max(0, box.h - ph) };
 }

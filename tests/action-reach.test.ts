@@ -16,12 +16,12 @@ test('every vessel card\'s Doppler button shows the pane (the card is let go of 
   }
 });
 
-test('a tap on an organ opens the card 2D opens: every organ the live picker returns has its card (the lobule\'s parts: tests/scene-lobule-pick.test.ts)', () => {
+test('a tap on an organ opens its card: every organ the live picker returns has its card (the lobule\'s parts: tests/scene-lobule-pick.test.ts)', () => {
   assert.equal(PICK_OF['heart-ra'], 'heart');
   for (const id of new Set(Object.values(PICK_OF))) assert.ok(cardFor({ type: 'organ', id }), id);
 });
 
-test('the keyboard walk ends on the organs 2D\'s does, and the number keys are the open card\'s', () => {
+test('the keyboard walk ends on the organs it should, and the number keys are the open card\'s', () => {
   assert.deepEqual(WALK_ORGANS.map((o) => o.name), ['Right atrium', 'Liver', 'Spleen']);
   for (const o of WALK_ORGANS) assert.ok(cardFor(o.sel), o.id);
   const ctx = { target: 'page', searchOpen: false, sheetOpen: false, talk: false, keysOn: true } as const;

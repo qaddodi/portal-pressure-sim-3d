@@ -1,10 +1,10 @@
 // The organs' meshes of the approved placement (docs/approved/anatomy-placement.md): heart, atrium, kidney, liver, spleen and stomach are the organs file's own outlines refined at the
 // rim and re-inflated round where the mock put them (inflate.ts: its own code, held to art/anatomy-placement/organsA.json), each at its own depth already (so organs/z.ts moves none of them again); the oesophagus stays part of
-// the stomach's mesh. The 2D gut pillows (duodenum, bowel, colon) are not drawn: those ids are the gut tubes (gut-tubes.ts). What the shader needs on top (the rim, the normals, the depth term, the outline's steps) is made by
+// the stomach's mesh. The gut pillows (duodenum, bowel, colon) are not drawn: those ids are the gut tubes (gut-tubes.ts). What the shader needs on top (rim, normals, depth, outline steps) is made by
 // prepare.ts as for every organ; this file only adds the stomach's cut where the duodenum's funnel takes over. Pure arithmetic.
 import { BufferGeometry, Float32BufferAttribute, Uint16BufferAttribute, Uint32BufferAttribute } from 'three';
 import { PLACED_GUT } from '../anatomy/placement.generated.ts';
-import { type Height, inflateOrgan, poissonHeight, refineRimRounds } from './inflate.ts';
+import { type Height, inflateOrgan, poissonHeight, refineRimRounds, rimFacesOut } from './inflate.ts';
 import { INFLATED_IDS, PLACED_A } from './placed-map.ts';
 import { PYL_CUT, gutTubes } from './gut-tubes.ts';
 
@@ -13,7 +13,7 @@ import { PYL_CUT, gutTubes } from './gut-tubes.ts';
   *  at every zoom, where on a phone at the
   *  whole-figure fit a stomach triangle covered a tenth of a pixel (0.35 px an edge; GPUs shade in 2 x 2 quads, so a triangle under a pixel still costs four fragments, and every vertex
   *  is paid every frame, three to four times
-  *  an organ: fill, line, seat, the gut's depth pass, the veil's map). Level 1 splits an edge only past 20 degrees of turn and only when it is three times as long: the same height
+  *  an organ: fill, line, the gut's depth pass, the veil's map). Level 1 splits an edge only past 20 degrees of turn and only when it is three times as long: the same height
   *  function and the same outline, sampled where
  *  the surface bends by about a pixel instead of a third of one. The layer swaps them by the pixels a unit of the figure covers (organs/lod.ts). */
 export const LEVELS: readonly { TURN: number; MIN_EDGE: number }[] = [{ TURN: 14, MIN_EDGE: 0.0012 }, { TURN: 20, MIN_EDGE: 0.0036 }];
@@ -30,7 +30,7 @@ function turningEdges(pos: Float32Array, idx: Uint32Array, nrm: Float32Array, le
   }
   return out;
 }
-/** Above this y the oesophagus has faded to nothing (2D esoFadeG: gone 40 units above the figure's top, organ-art.ts esoAttributes): its triangles are never seen and are not kept. */
+/** Above this y the oesophagus has faded to nothing (the esoFadeG: gone 40 units above the figure's top, organ-art.ts esoAttributes): its triangles are never seen and are not kept. */
 const OESO_GONE = 2.03;
 /** The gut's ids: the tubes in placed mode (the duodenum's funnel, the small bowel, the colon). */
 export const TUBE_IDS: ReadonlySet<string> = new Set(['duodenum', 'bowel', 'colon']);
@@ -39,7 +39,7 @@ const cache = new Map<string, { pos: Float32Array; idx: Uint32Array; normals: Fl
 
 /** The placed mesh of organ `id`, made from its raw mesh in the organs file (`raw`), or null for an id the placement leaves as it is. Each call hands out a fresh geometry (the inflation itself is done once an organ). */
 export function placedMesh(id: string, raw: () => BufferGeometry, level = 0): BufferGeometry | null {
-  if (TUBE_IDS.has(id)) return gutTubes()[id as 'duodenum' | 'bowel' | 'colon'];
+  if (TUBE_IDS.has(id)) return gutTubes(level ? 1 : 0)[id as 'duodenum' | 'bowel' | 'colon'];
   if (!INFLATED_IDS.includes(id)) return null;
   const key = `${id}@${level}`;
   let c = cache.get(key);
@@ -56,6 +56,7 @@ export function placedMesh(id: string, raw: () => BufferGeometry, level = 0): Bu
       f = refineRimRounds(f.pos, f.idx, 1, (ax, ay, bx, by) => mark.has(xyKey(ax, ay, bx, by)));
       inf = inflateOrgan(f.pos, f.idx, PLACED_A[id]!, on(f.pos), f0.pos.length / 3);
     }
+    rimFacesOut(inf.pos, f.idx, inf.normals);
     c = id === 'stomach' ? withoutTip(inf.pos, f.idx, inf.normals) : { pos: inf.pos, idx: f.idx, normals: inf.normals };
     cache.set(key, c);
   }

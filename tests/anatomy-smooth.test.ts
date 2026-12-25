@@ -9,6 +9,7 @@ import { ORGAN_MESHES, setOrganData, organsReady } from '../src/scene/organs/mes
 import { prepareOrgans } from '../src/scene/organs/prepare.ts';
 import { caudateGeometry } from '../src/scene/organs/caudate.ts';
 import { PYL_CUT, RING_STEP } from '../src/scene/organs/gut-tubes.ts';
+import { INFLATED_IDS } from '../src/scene/organs/placed-map.ts';
 
 test('every vessel, join and organ is as smooth as the bar', async () => {
   const b = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
@@ -17,7 +18,8 @@ test('every vessel, join and organ is as smooth as the bar', async () => {
   // (the approved placement: every organ, the gut's tubes (the duodenum's funnel, the packed bowel with the ileum, the colon to the rectum) and the caudate lobe's egg, on the normals they are shaded with, and the
   // stomach's hand-off to the funnel at its cut, which is two surfaces: the stomach's last drawn rows against the funnel's nearest)
   const made = prepareOrgans({ ...ORGAN_MESHES, caudate: caudateGeometry });
-  const organs = made.map(([id, g]) => organSmoothness(id, g, 'shadeN'));
+  // (an inflated organ's outline vertices are the ones whose normal is flat to the screen: its round wall stands up from them)
+  const organs = made.map(([id, g]) => organSmoothness(id, g, 'shadeN', INFLATED_IDS.includes(id) ? (v) => Math.abs(g.getAttribute('normal').getZ(v)) < 1e-6 : undefined));
   {
     const by = Object.fromEntries(made), st = by.stomach!, cut = st.getAttribute('cutA'), sp = st.getAttribute('position');
     assert.deepEqual(['bowel', 'caudate', 'colon', 'duodenum'].filter((id) => !by[id]), [], 'the tubes and the lobe are measured');

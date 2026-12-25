@@ -1,5 +1,5 @@
 // What the figure says about itself, kept current: the stage's accessible name and `aria-description` (the patient in one line), the polite live region (#live),
-// and the words a listener hears when a patient loads or a slide changes. The 2D app's main.js (every 3 s, not while the figure moves) and live.js, with the
+// and the words a listener hears when a patient loads or a slide changes. The pacing follows main.js (every 3 s, not while the figure moves) and live.js, with the
 // 3D app's stores. The glue only: the words are caption.ts (pure, tested), the pacing is announce.ts.
 import { latest, patient, useEngine, onFrame } from '../../engine/index.ts';
 import { useShell } from '../shell/store.ts';
@@ -56,7 +56,7 @@ export function mountDescription(doc: Document = document): () => void {
   return () => { clock.cancel(timer); off1(); off2(); loaded.cancel(); };
 }
 
-/** "Slide 3 of 9: <title>" when the talk moves on (the 2D presenter's announce), spoken once the cards are the slide's. */
+/** "Slide 3 of 9: <title>" when the talk moves on (the presenter's announce), spoken once the cards are the slide's. */
 export function mountSlideAnnouncer(): () => void {
   return useUi.subscribe((s, p) => {
     if (s.pos === p.pos || !s.stops.length) return;

@@ -246,7 +246,7 @@ export function useScrub<T extends HTMLElement>(hands: ScrubHands, opts: ScrubOp
 }
 
 // ── what a pointer is (07-interactions I-16, owner's ruling: the Apple Pencil acts as a finger everywhere) ──
-/** A finger or an Apple Pencil: the figure pans under it, a hold is the laser in a talk, a swipe is a swipe, the dock follows it. Only a mouse (and a trackpad, which is a mouse) is not. */
+/** A finger or an Apple Pencil: a drag turns the figure, a hold is the laser in a talk, a swipe is a swipe, the dock follows it. Only a mouse (and a trackpad, which is a mouse) is not. */
 export const isFinger = (pointerType: string | undefined): boolean => pointerType === 'touch' || pointerType === 'pen';
 /** The figure's turn springs home this long after the last finger lifts (owner, 20 Nov; scene/gesture/controller.ts). Help › Touch reads it. */
 export const TURN_HOME_MS = 2000;

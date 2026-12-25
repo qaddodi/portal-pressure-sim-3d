@@ -7,7 +7,7 @@ import { Vector3 } from 'three';
 // (the aim's scratch point: read into the pose at once, never kept; no allocation per frame, 4 Dec F-16)
 const AIM = new Vector3();
 import { route3d, type Route3D } from '../procedures/route3d.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { aheadD, bridgeAt, bridgeOfRoute } from '../procedures/bridge.ts';
 
 /** The mock's five frames: the catheter's advance (the share of its way in), the distance from the aim (scene units), yaw and pitch (radians). */
@@ -64,7 +64,7 @@ export function chaseAt(r: ChaseRoute, u: number, out?: ChasePose): ChasePose {
   return o;
 }
 
-/** What the vein-to-vein bridge asks of the chase (psvd-wedge.ts): the tip's advance past it and how much of it is drawn, each 0..1. */
+/** What the vein-to-vein bridge asks of the chase (hvpg-wedge.ts): the tip's advance past it and how much of it is drawn, each 0..1. */
 export interface ChaseComm { ahead: number; bridge: number }
 /** The camera backs off a third and turns a little to show the bridge's depth, aiming between the tip and the bridge's middle, so the bridge, both veins and the tip share one frame. */
 export const COMM_DIST_K = 0.35, COMM_YAW = -0.4, COMM_PITCH = 0.1, COMM_AIM = 0.7;

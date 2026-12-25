@@ -10,7 +10,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // The graphs: each point is one degree of cirrhosis, not "the model's cirrhosis"
   ["the model's cirrhosis from", 'cirrhosis from'],
   [/ ?One model patient(?: per point)?[;:] real \w+ vary far more\./g, ''],
-  ["as a fraction of the model's tear stress", 'as a fraction of the tear stress'],
   ["The numbers are the model's for this one patient", 'The numbers are for this one patient'],
   ['; in the model it follows the pressure at once', ''],
   ["timed to the model's heart rate, not a modeled ECG", 'timed to the heart rate, not a recorded ECG'],
@@ -27,6 +26,8 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // Measuring HVPG and PPG; inside the lobule; where the resistance lies
   ['In the model the stain shows', 'The stain shows'],
   // Portal vein thrombosis
+  // (a reading he qualified as the simulation's, 20 Dec, prints as this patient's course: the qualification stays, the machine is not named)
+  ['In the untreated simulation the vein stays blocked', "Left untreated, this patient's vein stays blocked"],
   ['The model does not draw the percentage; it is read', 'The percentage is read'],
   ['What does the model show for the thrombus and the HVPG?', 'What happens to the thrombus and the HVPG?'],
   ['The model has no collaterals yet at this point, as in recent PVT', 'No collaterals have formed yet, as in recent PVT'],
@@ -53,7 +54,6 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   // The kidney
   ["The model's kidney reads the sinusoidal gradient", 'The kidney responds to the sinusoidal gradient'],
   ['In the model the kidney reads this underfilling: its renin', 'The kidney senses this underfilling: its renin'],
-  [': the model has no GFR or creatinine, and no guideline', ', and no guideline'],
   ['In the model, renin falls as', 'In this patient, renin falls as'],
   ['In patients, tense ascites also', 'Tense ascites also'],
   ['; the model has no GFR or creatinine and does not diagnose HRS-AKI', ''],
@@ -99,23 +99,16 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ],
   ['In the model, diuretics act', 'Diuretics act'],
   [
-    'The model\'s kidney has no filtration rate or creatinine, and no systolic pressure is set, so these values are set for the case, not read from the model',
-    'These values are given with the case',
-  ],
-  [
     "The timing is the model's, not a patient's; its kidney has no filtration rate or creatinine, and the graph shows the order of events and the size of each effect",
     'It shows the order of events and the size of each effect, not the exact timing in a patient',
   ],
   // Budd–Chiari
   ['; the model does not simulate the cause', ''],
-  ['In the model it lowers portal pressure', 'It lowers the portal pressure'],
-  ['; the model has no laboratory values', ''],
   // Carvedilol
   [' (model values)', ''],
   // Treating the cause
   // (H5 item 1: the case is on carvedilol, so print drops the model's note rather than state it as a clinical fact)
   [' Note: in the model the patient is off carvedilol, so the changes that follow come from treating the cause alone.', ''],
-  [' The model shows him off carvedilol throughout.', ''],
   [' In the model she is off carvedilol, so the changes that follow come from treating the cause alone.', ''],
   [', and the LSM line comes from the model', ''],
   // Choosing a treatment
@@ -143,7 +136,7 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['In the model the gastrorenal shunt stays open', 'The gastrorenal shunt stays open'],
   [', and in the model the esophageal varix runs', ', and the esophageal varix runs'],
   // Sites
-  ['The model gives sinusoidal obstruction syndrome a protein-rich ascites; in patients it varies, and most of', 'In sinusoidal obstruction syndrome the ascitic protein varies, and most of'],
+  ['The model gives sinusoidal obstruction syndrome a protein-rich ascites; in patients it varies, and of', 'In sinusoidal obstruction syndrome the ascitic protein varies, and of'],
   // Liver and spleen stiffness
   ['In the model, SSM falls within days', 'SSM falls within days'],
   // Collaterals and varices; treatment
@@ -152,11 +145,9 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
     'The model shows the HVPG response; the fall in decompensation is a trial result the model does not simulate',
     'The figure shows the HVPG response; the fall in decompensation is a trial result',
   ],
-  [/, so the model gives it a smaller fall \([^)]*\),/g, ','],
+  [/; the model holds each drug's effect and draws this as a smaller fall \([^)]*\),/g, ','],
   ['In the model propranolol lowers the HVPG', 'Here propranolol lowers the HVPG'],
   ["are the model's peak and first-minutes effects, not their", 'show their peak effect of the first minutes, not their'],
-  ["its size here is the model's fitted peak, from small studies", 'its size here is the peak from small studies'],
-  [' and the model has the dot back at the ring within a quarter of an hour', ', and the dot is back at the ring within a quarter of an hour'],
   ['Of the drugs, the model has carvedilol lowering it furthest, and trials find it', 'Of the drugs, carvedilol lowers it furthest here, and trials find it'],
   [', in patients and in the model,', ','],
   // TIPS Doppler
@@ -165,13 +156,14 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['The model draws a stenosis as', 'The figure draws a stenosis as'],
   ['In this simulated shunt, the PSG', 'As a shunt like his narrows, the PSG'],
   // Acute variceal bleed; two inflows; recompensation; ten years
+  ['The model illustrates hemodilution over', 'In this patient hemodilution develops over'],
+  ['as plasma volume recovers. In patients, the timing varies.', 'as plasma volume recovers; the timing varies between patients.'],
   ['In the model carvedilol lowers the HVPG', 'Carvedilol lowers the HVPG'],
   ['; the model washes the drug out over a month to show the off-drug reading', '; a month off the drug gives the off-drug reading'],
   ['; the curve is the model off the drug', '; the curve is off the drug'],
   ["Off the drug the model's CSPH persists", 'Off the drug his CSPH persists'],
-  ['Fibrosis advances steadily in the model;', 'Fibrosis advances steadily;'],
+  ['fibrosis advances steadily in the model.', 'fibrosis advances steadily.'],
   ['or a model such as ANTICIPATE', 'or a validated model such as ANTICIPATE'],
-  [', from the model; the bilirubin, INR and creatinine are set for this man', '; the bilirubin, INR and creatinine are given with the case'],
   // Tipping points
   ['In the model the injury is', 'Here the injury is'],
   ['The model does not tell the causes apart, and its two weeks are one course: a real flare', 'A flare'],
@@ -184,16 +176,15 @@ export const PLAIN: readonly (readonly [string | RegExp, string])[] = [
   ['; the model has no oral cavity', ''],
   ['In the model fibrosis progresses', 'Here fibrosis progresses'],
   // Two lesions; TIPS candidacy; TIPS from indication to follow-up
+  ['In this simulation the portal pressure falls', 'In this patient the portal pressure falls'],
+  ['In the model, urine sodium rises and renin falls', 'In this patient, urine sodium rises and renin falls'],
   [/; the app's rating of it \([^)]*\) is its own/g, ''],
   [' (the model draws no chest)', ''],
   // The first paracentesis; history; the first 72 hours
   ["The figure shows the model's cirrhotic sinusoid; the numbers shown are illustrative", 'The figure shows a cirrhotic sinusoid'],
   ["the model's congested sinusoid", 'a congested sinusoid'],
   ["the model's thrombosed hepatic veins", 'the thrombosed hepatic veins'],
-  ['The model has no peritoneum to seed, so its portal pressures stay normal, it makes no ascites, and this fluid', 'Her portal pressures are normal, and this fluid'],
   [", not the model's", ''],
-  [': the model has no peritoneum', ''],
-  ['The model has no white cells and no bacteria, so the figure and the map show his fluid as it was', 'The figure and the map show his fluid as sampled'],
   [
     "The three filled points are the model's patients; the two open ones are samples the model cannot make",
     "The filled points follow from the patients' pressures; the open ones are measured samples",

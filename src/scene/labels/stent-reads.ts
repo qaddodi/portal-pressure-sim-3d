@@ -1,9 +1,9 @@
-// The stents' readings for the label layer: whether a stent is drawn and settled, its geometry, and what each of its three Doppler points reads (2D velItem, stage-label-items.js 308-335).
+// The stents' readings for the label layer: whether a stent is drawn and settled, its geometry, and what each of its three Doppler points reads (velItem, stage-label-items.js 308-335).
 // One reading rule, pure but for the stores it is handed (tests/labels-stent.test.ts judges it with a frame and a few flags).
 import { EDGES, stentReadsOf } from '../../engine/hales/portal/topology.js';
 import { stentOpen } from '../../engine/hales/portal/stent-ease.js';
-import { stentFacts } from '../procedures/copied/stent-waist.js';
-import { dopplerVel, judgeFlow, velNormal, velPos } from '../lenses/vel-normal.copied.js';
+import { stentFacts } from '../procedures/kit/stent-waist.js';
+import { dopplerVel, judgeFlow, velNormal, velPos } from '../lenses/vel-normal.js';
 import { samplerFor } from '../lenses/model.ts';
 import { latest, patient, shownParams } from '../../engine/index.ts';
 import { useProbes } from '../devices/probes/state.ts';
@@ -15,9 +15,9 @@ type Edge = { id: string };
 const EI = new Map((EDGES as Edge[]).map((e, i) => [e.id, i]));
 const PI: Record<StentPoint, number> = { proximal: 0, mid: 1, distal: 2 };
 
-/** A stent's labels wait this long after it is drawn and open (2D STENT_CALM_MS): the model settles, and the numbers with it. */
+/** A stent's labels wait this long after it is drawn and open (STENT_CALM_MS): the model settles, and the numbers with it. */
 export const STENT_CALM_MS = 1200;
-/** A number that pulses with each beat, read as its mean over the last few seconds (2D beatMean): a plain average until tau has passed. */
+/** A number that pulses with each beat, read as its mean over the last few seconds (beatMean): a plain average until tau has passed. */
 export class BeatMean {
   private readonly m = new Map<string, { v: number; t: number; n: number }>();
   mean(key: string, x: number, now: number, tau = 6): number {
@@ -29,7 +29,7 @@ export class BeatMean {
   }
 }
 
-/** Where a point's velocity stands against the stent's own normal, as a colour drawn toward the text colour (2D: `color-mix(in srgb, <colour> var(--vel-ink), var(--text))`), the lens's own ramp. */
+/** Where a point's velocity stands against the stent's own normal, as a colour drawn toward the text colour (`color-mix(in srgb, <colour> var(--vel-ink), var(--text))`), the lens's own ramp. */
 export function pointTint(vel: number, normal: readonly number[] | null, look: LookId): string {
   if (!normal) return '';
   const c = samplerFor(look, 'velocity').at((velPos as (v: number, n: readonly number[]) => number)(vel, normal), [0, 0, 0]);

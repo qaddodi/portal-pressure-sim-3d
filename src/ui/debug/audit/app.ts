@@ -15,15 +15,19 @@ import { liveCatalog, openEntry, settle as pageSettle, problems } from '../page/
 import type { Entry } from '../page/catalog.ts';
 import { flagValue } from '../flags.ts';
 import { scanPage } from './scan.ts';
+import { noteTaps } from './taps.ts';
 import { srOnlyMemo } from '../sr-only.ts';
 import { startLedger } from './ledger.ts';
 import { grewFindings, clearGrew } from '../../cards/box-lock.ts';
 import { inkBox } from './ink-box.ts';
+import { readPicture, readLabels } from './figure-read.ts';
+import { readSceneClaims } from './figure-scene.ts';
+import { faultText, type Fault } from './figure-faults.ts';
 import { BARS, CARD_CREDIT } from './collide.ts';
 import { readBox } from '../../layout-snap.ts';
 import { newLife, stepLife, clearLife, lifeFindings, type CardRead } from '../../cards/card-life.ts';
 import type { Step, Reads } from './run.ts';
-import type { Box, LayoutRead } from './judge.ts';
+import type { Box, LayoutRead, AuditFinding } from './judge.ts';
 import type { ConsoleLine, Coverage, RowGpu } from './report.ts';
 import { renderStats } from '../../../clock/render-stats.ts';
 import { cel } from '../../../scene/api.ts';
@@ -34,15 +38,29 @@ import { goToView } from '../../shell/view-actions.ts';
 import { talkOn } from '../../../state/deck.ts';
 
 export const SAMPLE_MS = 33;
-export const QUIET_MS = 300;   // (the page must be still this long before a step counts as settled: the shortest the checks can use; the copied 2D default for a replay is 600)
-export const settle = () => pageSettle({ timeoutMs: 45000, quietMs: QUIET_MS, pollMs: 50 });
+export const QUIET_MS = 300;   // (the page must be still this long before a step counts as settled: the shortest the checks can use; the copied default for a replay is 600)
 const sleep = (ms: number) => new Promise<void>((ok) => clock.after(ok, ms));
-/** Waits (up to `ms`) for something an open starts asynchronously (a talk's cover, its charts, its first cards), so the walk's "is the page still?" never reads the instant before it begins. */
-const until = async (cond: () => boolean, ms: number) => { const t = clock.now(); while (!cond() && clock.now() - t < ms) await sleep(50); };
+/** Waits (up to `ms` of real time) for something that arrives late: a busy machine or a download takes as long at any page speed, and 25 s of page time at speed 20 is 1.25 s. */
+export const until = async (cond: () => boolean, ms: number) => { for (let t = 0; t < ms && !cond(); t += 50) await sleep(50 * clock.scale); };
+/** On a talk's slide, waits for its first card: a page with nothing on it yet is as still as a finished one. */
+const cardsUp = () => until(() => !(talkOn() && useUi.getState().stops.length > 0) || !!document.querySelector('.dk-card[data-phase="in"]'), 20000);
+export const settle = async () => { await cardsUp(); return pageSettle({ timeoutMs: 45000, quietMs: QUIET_MS, pollMs: 50 }); };
 const talkUp = () => talkOn() && useUi.getState().stops.length > 0 && !!document.querySelector('.dk-card[data-phase="in"]');
 
+/** `talks=a,b`: the walk is of these talks alone, without the views, sheets and patients (`rest=1` keeps them). An unknown id stops the run: a walk of nothing must never read as a pass. */
+export function talksAsked(v: string | null = flagValue('talks') ?? null, ids: readonly string[] = builtinDecks().map((d) => d.id)): string[] | null {
+  if (v === null) return null;
+  const want = v.split(',').filter(Boolean), bad = want.filter((id) => !ids.includes(id));
+  if (bad.length) throw new Error(`no talk called ${bad.join(', ')}`);
+  return want;
+}
+const restToo = () => flagValue('rest') === '1';
+const talksWalked = () => { const want = talksAsked(); return want ? builtinDecks().filter((d) => want.includes(d.id)) : builtinDecks(); };
+
 /** How many steps plan() will yield (about: a full run's beat presses are known only by pressing). */
-export const planTotal = (depth: 'quick' | 'full'): number => estimateSteps(depth, { sheets: liveCatalog().filter((e) => e.section === 'sheet').length, presets: UI.presets.length, decks: builtinDecks().map((d) => d.slides.length), sequence: sequenceOn(flagValue('sequence'), depth) });
+export const planTotal = (depth: 'quick' | 'full'): number => estimateSteps(depth, {
+  only: talksAsked() !== null && !restToo(), sheets: liveCatalog().filter((e) => e.section === 'sheet').length, presets: UI.presets.length,
+  decks: talksWalked().map((d) => d.slides.length), sequence: sequenceOn(flagValue('sequence'), depth) });
 
 // ── the steps ──
 const SHEETS_QUICK = ['sheet:settings', 'sheet:help'];
@@ -85,8 +103,16 @@ export async function* plan(depth: 'quick' | 'full', note: (s: string) => void, 
   const cat = liveCatalog();
   const entry = (id: string): Entry | undefined => cat.find((e) => e.id === id);
   const open = (id: string): Step | null => { const e = entry(id); return e ? { group: e.group, id, label: e.label, run: async () => { await openEntry(e); if (id.startsWith('slide:')) await until(talkUp, 25000); if (id.startsWith('sheet:')) { await sleep(300); const k = await clickSelectors(); if (k) return `${e.label} (${k} selectors clicked)`; } } } : null; };
-  const shell = useShell.getState();
-  const keep = { collaterals: useBlood.getState().collaterals, patient: shell.patientId };
+  const keep = { collaterals: useBlood.getState().collaterals, patient: useShell.getState().patientId };
+  if (talksAsked() === null || restToo()) yield* planRest(depth, cat, open);
+  yield* planTalks(depth, open, note, cover, seq);
+  // put the app back as it was
+  yield { group: 'Views', id: 'restore', label: 'put the app back', run: async () => { setFigureSwitch('collaterals', keep.collaterals); await loadPatient(keep.patient); } };
+}
+type Open = (id: string) => Step | null;
+
+/** Everything that is not a talk: the views, the sheets, the patients. */
+async function* planRest(depth: 'quick' | 'full', cat: Entry[], open: Open): AsyncGenerator<Step> {
   const views = ['view:anatomic', 'view:lobule', 'view:sinusoid'].map(open);
   for (const s of views) if (s) yield s;
   // the Circuit is a free-play view too (the catalog leaves it out): the body's vessels fly onto the map, then back
@@ -102,9 +128,12 @@ export async function* plan(depth: 'quick' | 'full', note: (s: string) => void, 
   yield { group: 'Patients', id: 'collaterals:on', label: 'collaterals on (grow)', run: () => { setFigureSwitch('collaterals', true); } };
   yield pt('healthy', 'Healthy again (collaterals collapse)');
   if (depth === 'full') for (const p of UI.presets) { if (p.id !== 'healthy' && p.id !== 'cirr-decomp') yield pt(p.id, p.label); }
+}
+
+async function* planTalks(depth: 'quick' | 'full', open: Open, note: (s: string) => void, cover: (c: Coverage) => void, seq: (p: SequenceProof) => void): AsyncGenerator<Step> {
   // the talks: each one is opened straight at its outline, then every stop is jumped to by number (never by pressing Next from the one before, so a stop that will not advance cannot end the walk),
   // and a stop with beats is pressed through them. A stop the jump did not land on is named in the coverage, never skipped quietly.
-  for (const d of builtinDecks()) {
+  for (const d of talksWalked()) {
     const first = open(`slide:${d.id}:0`);
     if (!first) { note(`talk ${d.id} is not in the catalog`); continue; }
     yield { ...first, label: 'outline (opening the talk)' };
@@ -130,8 +159,6 @@ export async function* plan(depth: 'quick' | 'full', note: (s: string) => void, 
     }
     yield { group: d.title, id: `${d.id}:leave`, label: 'leave the talk', run: async () => { leaveTalk(); await until(() => !talkOn(), 15000); } };
   }
-  // put the app back as it was
-  yield { group: 'Views', id: 'restore', label: 'put the app back', run: async () => { setFigureSwitch('collaterals', keep.collaterals); await loadPatient(keep.patient); } };
 }
 
 /** Where a Next press landed: "<talk>: slide 4 of 12, beat 2". */
@@ -301,15 +328,26 @@ export function startTaps(win: Window = window, speed = 1): Tap {
         systemMs: Object.entries(cel.systemMs ?? {}).map(([k, v]) => [k, r1(v - (sys0[k] ?? 0))] as [string, number]).filter(([, v]) => v > 0.5).sort((a, b) => b[1] - a[1]).slice(0, 6),
         slow: st.slow.slice(0, 3).map((f) => { const g = f.gl as { calls?: number; triangles?: number } | undefined; return { ms: r1(f.ms / speed), gap: r1(f.gap / speed), bound: f.bound, tags: f.tags, calls: g?.calls, triangles: g?.triangles }; }),
       } : null;
+      safe(() => noteTaps(win.document, win));
       return {
         stalls: stalls.slice(), gpu,
         samples: rec.samples().filter((s) => s.t >= t0).map((s) => ({ ...s, t: s.t - t0 })), gaps: gaps.slice(), work: { p95: st.p95 / speed, max: st.max / speed },
-        layout: safe(() => readLayout(win.document, win)), problems: safe(() => problems()) ?? [], console: lines.slice(markLine), hidden: hiddenSince || win.document.hidden,
-        scan: safe(() => scanPage(win.document, win)), anims: led.anims, generic: [...led.findings, ...grewFindings(), ...lifeFindings(life)],
+        slideUp: talkOn() && useUi.getState().stops.length > 0,
+        layout: safe(() => readLayout(win.document, win)), ...figureReads(win), problems: safe(() => problems()) ?? [], console: lines.slice(markLine), hidden: hiddenSince || win.document.hidden,
+        scan: safe(() => scanPage(win.document, win)), anims: led.anims,
+        generic: [...led.findings, ...grewFindings(), ...lifeFindings(life)],
       };
     },
     stop() { clock.cancel(timer); ledger.stop(); off(); cons.error = orig.error; cons.warn = orig.warn; win.removeEventListener('error', onErr); win.removeEventListener('unhandledrejection', onRej); win.document.removeEventListener('visibilitychange', onVis); void mark; },
   };
 }
 const safe = <T,>(f: () => T): T | null => { try { return f(); } catch { return null; } };
+
+/** The figure's own faults (names cut, covered or piled up, a stent the patient has not, one number said two ways) and the names it shows, so two runs can be compared for a name gone missing. */
+function figureReads(win: Window): { faults: AuditFinding[]; names: string[] } {
+  const pic = safe(() => readPicture(win.document, win, readSceneClaims));
+  const shown = safe(() => readLabels(win.document).filter((l) => l.alpha >= 0.5).map((l) => l.text)) ?? [];
+  const faults = (pic?.faults ?? []).map((f: Fault): AuditFinding => ({ kind: `figure-${f.check}`, sev: 'warn', what: faultText(f), where: 'the figure' }));
+  return { faults, names: [...new Set(shown)].sort() };
+}
 export { sleep };

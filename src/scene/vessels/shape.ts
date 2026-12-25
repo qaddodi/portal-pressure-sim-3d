@@ -1,28 +1,34 @@
-// A vessel's tubes at its present shape: its own course (coiled as it opens), the strands of a braided collateral, or a fan of tributaries. Built from the 2D
-// figure's own courses and rules (coil.ts, coil.copied.ts); the scene rewrites a vessel's positions in place when the shape moves (VesselObject.reshape).
+// A vessel's tubes at its present shape: its own course (coiled as it opens), the strands of a braided collateral, or a fan of tributaries. Built from the
+// figure's own courses and rules (coil.ts, coil-table.ts); the scene rewrites a vessel's positions in place when the shape moves (VesselObject.reshape).
 import { CatmullRomCurve3, Vector3 } from '../math/plain3.ts';
 import { FAN_TIP_FROM, fanCaps, fanLensRanges, fanTips } from './feeder-fan.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
-import { len3, x3, y3 } from '../frame2d.ts';
-import { TIER_Z } from '../frame2d.ts';
+import { len3, x3, y3 } from '../figure-frame.ts';
+import { TIER_Z } from '../figure-frame.ts';
 import { WEAVE, WRAP, coilCourses, varixDOfSize, varixSizeOfSpread, type Pin, type WallGap } from './coil.ts';
 import { widthSwell } from './live-width.ts';
-import { NETWORK, NETWORK_BY_ID, NODE_Z, SEGMENT_OF, SVC_TRIBUTARY_IDS, cutEnd, type NetVessel } from './network.ts';
-import { LIVER_BRANCH_HOSTS, SPLIT_AT, TIP } from './liver-branches.ts';
+import { NETWORK, NETWORK_BY_ID, SEGMENT_OF, cutEnd, type NetVessel } from './network.ts';
+import { TIP } from './liver-branches.ts';
 import { CAV, cavChannels, cavGrowth } from './cav.ts';
-import { BEAD_LAMBDA_FUNDAL, BEAD_MAX, BEAD_SITE, beadLambda } from './varix-bead.copied.js';
-import { STRAND_FROM_2D } from './coil.copied.ts';
+import { BEAD_LAMBDA_FUNDAL, BEAD_MAX, BEAD_SITE, beadLambda } from './varix-bead.js';
+import { STRAND_FROM_BASE } from './coil-table.ts';
 import { setSmoothJoins, smoothJoinsOn } from './join-mode.ts';
-import { ATTACH_REACH, BURY, CEIL, END_SHARE, SMOOTH, isPlain } from './smooth-joins.ts';
+import { ATTACH_REACH, CEIL, END_SHARE, SMOOTH, isPlain } from './smooth-joins.ts';
 import { PLACED_LIVER_FADE_HOST, fadeOf, hostRanges } from './fades.ts';
 import { PHASE_2_NODES } from './skin/nodes.ts';
-import { endShare, shuntEnds } from './shunt-ends.ts';
+import { ROWS, endProfileFor, endShare, type HostAxis, type ShuntEnd } from './shunt-ends.ts';
+import { isPermanent } from './skin/permanent.ts';
+import type { Vec3 as SkinVec3 } from './skin/types.ts';
 import { DIVIDED, PINCH_W, divideOf } from './divide.ts';
-import { UNITS_PER_SCENE } from '../frame2d.ts';
+import { UNITS_PER_SCENE } from '../figure-frame.ts';
 import { fanEnd, fanOrder, leaveAsBundle } from './strand-fan.ts';
 import { blendLead, fairBends, smoothRun } from './bend.ts';
 
-const len2d = (pts: readonly (readonly [number, number])[]): number => { let l = 0; for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]); return l; };
+const lenPlane = (pts: readonly (readonly [number, number])[]): number => {
+  let l = 0;
+  for (let i = 1; i < pts.length; i++) l += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]);
+  return l;
+};
 /** the vessels the bands strangle (topology code C1: the coronary vein to the varices, and the varices to the azygos) */
 const BANDED = new Set(['C1a', 'C1b']);
 /** A collateral meets other vessels at its ends: where the vessel it runs into is thinner than it is, it narrows to that vessel's calibre over its end (Mohammad, 20 Nov: "coronary vein into EV is not smoothly connected": the varices'
@@ -39,7 +45,7 @@ const narrowTo = (v: NetVessel, end: 0 | 1): number => {
   for (const o of NETWORK) if (o !== v && !o.feeder && (o.from === node || o.to === node)) r = Math.max(r, o.radius);
   return r > 0 && r < 0.9 * v.radius ? r / v.radius : 1;
 };
-/** The varices are drawn thicker than the 2D figure's strands, so they read at fit zoom on a phone (Mohammad, 20 Nov: "esophageal varices should be more prominent in anatomy view"); the banding and the beads work on top. */
+/** Varices are drawn thicker than strands so they read at fit zoom on a phone (Mohammad, 20 Nov: "esophageal varices should be more prominent in anatomy view"); banding and beads work on top. */
 export const VARIX_THICK = 1.22;
 /** How much thicker than VARIX_THICK a varix's strands grow with its size (coil.ts varixSize, 0 at 2 mm to 1 at 7 mm), on top of the shader's swell, which alone made a large varix barely 1.6 times a threshold one (Mohammad, 25 Nov: "the esophageal
  *  varices should be more sensitive to pressure and appear thicker with earlier pressure cuz even grade 3 seem not that full on anatomy view"). The growth comes early (1 - (1 - size)^2: half of it by 3.5 mm, 84% at the 5 mm cut-off): a small varix
@@ -86,7 +92,7 @@ import { type AlongTaper, type Buried, type Course, type DenseRings, MAX_TRUNK_R
 import { hostOf, piecesOf } from '../anatomy/whole-pieces.ts';
 
 export interface ShapeState { wig: number; spr: number; /** how far the varix's pressure has thickened its strands, 0 to 1 (varixPressRamp, eased) */ prs: number; /** how far the collaterals are recruited, 0 to 1 (the cavernoma's channels grow with it) */ rec: number; /** the varix's beading, 0 to 0.35 (varix-bead.js) */ bead: number; /** the bands on the esophageal varices, eased (band-ease.js) */ bands: number; /** strands drawn (a closed, dotted collateral has none) */ strandsOn: boolean; /** a feeder group's 0 to 1 live share */ live: number; /** the stretch at each end (share of the course, from its start and from its end) that stays as at rest, because a junction skin stands on it: coil.ts `pinCourse`; absent: none */ pin?: Pin }
-/** The fundal (gastric) varices' strands are drawn this much wider than the 2D figure's shares of the trunk (Mohammad, 25 Nov: the gastric varices "are small" next to the shunt, so the EUS needle and its coil missed them): the widest strand is then four fifths of the gastrorenal shunt that drains it. */
+/** Fundal varices' strands are this much wider than usual trunk shares (Mohammad, 25 Nov: "are small" next to the shunt, so the EUS needle missed): the widest is 4/5 of the gastrorenal shunt. */
 export const GV_STRAND_K = 1.6;
 export const REST: ShapeState = { wig: 0, spr: 1, prs: 0, rec: 1, bead: 0, bands: 0, strandsOn: true, live: 1 };
 /** The shape a junction skin is meshed on at a vessel's end: for a vessel whose seam is held (`pin`), the rest shape with only what still reaches the seam, and its live share (the bands are held off it too: the tube keeps its rest width inside the held stretch, `held` r0, and thins past it); coil, spread, bead, the strands being on or off and the recruitment never do (they are held off the seam, or the end is the same tube whether or not they are on). So the skin neither plans nor rebuilds for them. A vessel with no pin is meshed on its own shape. */
@@ -118,7 +124,7 @@ const to3 = (pts: readonly (readonly [number, number])[], z: number, from?: numb
   });
 };
 
-/** A course's own depths (the approved placement): `z[i]` at the share `u[i]` of its 2D rest course's length. */
+/** A course's own depths (the approved placement): `z[i]` at the share `u[i]` of its rest course's length. */
 export interface Depth { u: readonly number[]; z: readonly number[] }
 const depthCache = new WeakMap<object, Depth>();
 /** The depth profile of a placed coil plan, or undefined (today's tiers). */
@@ -162,7 +168,7 @@ function lengthSpans(pts: readonly Vec3[], t: readonly [number, number], sp: rea
 const fanTo3 = (f: { pts: readonly (readonly [number, number])[]; dz?: readonly number[]; zs?: readonly number[] }, z: number): Vec3[] =>
   f.zs ? f.pts.map(([x, y], i): Vec3 => [x3(x), y3(y), f.zs![i] ?? f.zs![f.zs!.length - 1]!]) : f.dz ? to3(f.pts, z).map((p, i): Vec3 => [p[0], p[1], p[2] + f.dz![i]!]) : to3(f.pts, z);
 
-/** The depth each end eases to: none. The pieces of a vessel are cut from one placed course, and every join already meets in 3D (the 2D figure's tiers eased each end to its node's depth). */
+/** The depth each end eases to: none. The pieces of a vessel are cut from one placed course, and every join already meets in 3D (the figure's tiers eased each end to its node's depth). */
 function depthEnds(_v: NetVessel): { zf: number | undefined; zt: number | undefined; sf: number; st: number; through: boolean } {
   return { zf: undefined, zt: undefined, sf: END_SHARE, st: END_SHARE, through: false };
 }
@@ -241,7 +247,7 @@ const minR = len3(0.35);
 const CAV_MEET = 1 / 7;
 
 const restCoils = new Map<string, ReturnType<typeof coilCourses>>();
-/** A coiling vessel's 2D courses at rest (no coil, no spread, no pin). */
+/** A coiling vessel's courses at rest (no coil, no spread, no pin). */
 function restCoil(v: NetVessel): ReturnType<typeof coilCourses> {
   let r = restCoils.get(v.id);
   if (!r) { const p = v.plan as unknown as { base: [number, number][]; coils: boolean }; r = coilCourses(v.id, p.base, p.coils, 0, 1); restCoils.set(v.id, r); }
@@ -266,7 +272,7 @@ function held(v: NetVessel, s: ShapeState, cs: Course[]): Course[] {
   return cs.map((c, i) => ({ ...c, hold: { len: lens[i] ?? lens[0]!, a, b, ...(r0 && r0[i] != null ? { r0: r0[i] } : {}) } }));
 }
 
-// THE BEND FLOOR (bend.ts): a drawn course bends no tighter than BEND_MIN_R radii of its tube. The 2D plan's hooks and the depth dives are faired here, once per course and cached (a course that clears the floor is returned as it was).
+// THE BEND FLOOR (bend.ts): a course bends no tighter than BEND_MIN_R radii of its tube. The plan's hooks and depth dives are faired here, once per course (a clear course is returned as it was).
 // A coiling vessel's course moves with the wiggle, so only its ends are faired, and by the displacement the fairing gives its course AT REST (the same at every wiggle: the held ends under a skin, and the skin's own rest course, agree).
 /** The courses faired: the surgical shunts, which the owner reported (S_PC 0.7, S_MC 0.8, S_DSR 0.9 radii by the spline). The nine other courses under the floor (hepatic veins, C5, C6, the strands) stay as they were: the junction tables read their exact places (a collateral's landing on the azygos, tests/shunt-ends.test.ts), so they need a plan of their own. */
 export const FAIRED: ReadonlySet<string> = new Set(['S_PC', 'S_MC', 'S_DSR']);
@@ -381,7 +387,7 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
     const atRest = restCoil(v);
     const depth = depthOf(plan);
     let m = to3(main, z, zf, zt, de.sf, de.st, de.through, atRest.main, depth);
-    // smooth joins: a branch's end onto its trunk, the ends' widths and caps by the pairs (smooth-joins.ts); off, the course is the 2D rule's own
+    // smooth joins: a branch's end onto its trunk, the ends' widths and caps by the pairs (smooth-joins.ts); off, the course is the plain rule's own
     const sj = smoothJoinsOn() ? SMOOTH.get(v.id) : undefined;
     let buried: readonly [Buried | null, Buried | null] | undefined;
     if (sj) { const f = fitEnds(v, m); m = f.pts; buried = f.buried; }
@@ -397,7 +403,7 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
       if (capless) { const cl: [boolean, boolean] = [capless[0], capless[1]]; cl[cut] = false; capless = cl; }
     }
     const along = liverTaperOf(v.id);
-    // (a surgical shunt sewn onto a vein narrows to the host's caliber at that end, sinks inside its wall and flares at its heel: 2D SIDE_HOSTS / SINK / FLARED)
+    // (a surgical shunt sewn onto a vein narrows to the host's caliber at that end, sinks inside its wall and flares at its heel)
     if (sj && NARROWS_INTO_NEIGHBOUR(v) && !sj.taper) { const n0 = narrowTo(v, 0), n1 = narrowTo(v, 1); if (n0 < 1 || n1 < 1) taper = [Math.min(taper?.[0] ?? 1, n0), Math.min(taper?.[1] ?? 1, n1)]; }
     const sewn = shuntEnds(v.id);
     if (sewn) taper = [Math.min(taper?.[0] ?? 1, endShare(sewn[0], rad)), Math.min(taper?.[1] ?? 1, endShare(sewn[1], rad))];
@@ -409,7 +415,12 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
       const t: [number, number] = [taper?.[0] ?? 1, taper?.[1] ?? 1]; t[e] *= v.radius / rad; taper = t; }
     // (a width change eases over a LENGTH, not a share: at least TAPER_LEN_K of the change, so a short piece or a long narrowing never steps (Mohammad, 24 Nov: "a radius that tapers over a length, never a step"))
     if (taper && cut == null) taperSpan = lengthSpans(m, taper, taperSpan);
-    const own: Course = { pts: m, radius: rad, taper, taperSpan, ...(along ? { along } : {}), flare: sj && isPlain(v) && v.flare ? ([sj.attach[0] ? null : v.flare[0], sj.attach[1] ? null : v.flare[1]] as const) : v.flare, ...(sewn ? { sewn } : {}), capless, clamp: buried, point: sj && !fadeOf(v.id, v.tone === 'artery') ? (cut != null ? ([sj.free?.[0] && cut !== 0, sj.free?.[1] && cut !== 1] as unknown as typeof sj.free) : sj.free) : undefined, bead: beads && v.id === 'C5' ? { b: s.bead, ph: 0.9, u0: 0, lambda: BEAD_LAMBDA_FUNDAL as number, len: len2d(main) } : undefined };
+    const flare = sj && isPlain(v) && v.flare ? ([sj.attach[0] ? null : v.flare[0], sj.attach[1] ? null : v.flare[1]] as const) : v.flare;
+    // lint-ok unsafe-cast: the two free ends as the course's pair, the cast this line has always made
+    const cutFree = cut != null && sj ? ([sj.free?.[0] && cut !== 0, sj.free?.[1] && cut !== 1] as unknown as typeof sj.free) : sj?.free;
+    const point = sj && !fadeOf(v.id, v.tone === 'artery') ? cutFree : undefined;
+    const bead = beads && v.id === 'C5' ? { b: s.bead, ph: 0.9, u0: 0, lambda: BEAD_LAMBDA_FUNDAL as number, len: lenPlane(main) } : undefined;
+    const own: Course = { pts: m, radius: rad, taper, taperSpan, ...(along ? { along } : {}), flare, ...(sewn ? { sewn } : {}), capless, clamp: buried, point, bead };
     // a varix is its few strands, each running whole from the vessel that feeds it to the one that drains it: the trunk's own tube, a solid fill the width of the bundle, is not drawn while
     // they are (Mohammad, 20 Nov: "what's that red mesh"); each strand widens to the trunk's width at its two ends, so it meets the vessels there without a step
     const bundle = s.strandsOn && strands.length > 0 && v.kind === 'collateral';   // (the cavernoma too: its trunk tube showed as a hard violet block where the clot does not cover the portal vein)
@@ -417,7 +428,7 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
     // (strands that wind round one axis meet on it: their union at a gathered end is one strand wide, so each is the trunk's whole width there; strands that part at once share it, coil.ts WEAVE)
     const gathered = WEAVE[v.id] ? 1 : strands.length;
     const fit = bundle && FAN_IDS.has(v.id);
-    // a strand's 2D course into the scene, on its rest course's depth (the live strands, and for the fan below the same strands at rest)
+    // a strand's course into the scene, on its rest course's depth (the live strands, and for the fan below the same strands at rest)
     const strand3 = (c: { pts: readonly (readonly [number, number])[]; dz?: readonly number[] }, i: number): Vec3[] =>
       to3(c.pts as [number, number][], z, zf, zt, de.sf, de.st, de.through, atRest.strands[i]?.pts ?? (depth ? atRest.main : undefined), depth).map((p, j): Vec3 => (c.dz ? [p[0], p[1], p[2] + len3(c.dz[j] ?? 0)] : p));
     const gvK = v.id === 'C2' ? GV_STRAND_K : 1;
@@ -436,7 +447,7 @@ function coursesOfRaw(v: NetVessel, s: ShapeState): Course[] {
         ...(bundle && v.id === 'C8' ? { taper: undefined, taperSpan: undefined, flare: undefined, capless: [false, false] as const, clamp: undefined, point: undefined } : {}),   // (placed: the channels end on the trunk's own centreline, inside it, round-capped: a point is a width that falls to nothing in a few hundredths, a step the smooth bar does not pass)
         // (the ends keep the trunk's calibre however far a strand has closed (banded, or not yet open): a cord that met its trunk at the cord's own width left a step at the station of the one segment, where the azygos' drain begins at its full width)
         ...(bundle && v.id !== 'C5' && v.id !== 'C8' ? { taper: [(own.taper?.[0] ?? 1) / (c.k * thick * gvK * Math.max(live, 0.05)) * bundleShare(own.sewn?.[0], gathered), (own.taper?.[1] ?? 1) / (c.k * thick * gvK * Math.max(live, 0.05)) * bundleShare(own.sewn?.[1], gathered)] as const, taperSpan: fit ? FAN_SPAN : own.taperSpan ?? ([0.3, 0.3] as const), flare: own.flare, capless: own.capless, clamp: own.clamp } : {}),
-        bead: beads && v.id !== 'C5' ? { b: s.bead, ph: c.ph * 1.7, u0: (STRAND_FROM_2D as Record<string, number>)[v.id] ?? 0, lambda, len: len2d(c.pts) } : undefined,
+        bead: beads && v.id !== 'C5' ? { b: s.bead, ph: c.ph * 1.7, u0: (STRAND_FROM_BASE as Record<string, number>)[v.id] ?? 0, lambda, len: lenPlane(c.pts) } : undefined,
       };
     })];
     // a strand end that lands on a host's wall and does not leave the node as one bundle (which a junction skin welds) fans out along the host (strand-fan.ts): the strands no longer pile into one point inside it
@@ -494,10 +505,9 @@ function withFanJoints(courses: Course[]): Course[] {
   });
 }
 
-/** A collateral is drawn by its STRANDS (the trunk's own tube is not drawn while they are), and on the Circuit's map every strand is carried by the ONE map course: three tubes laid over one another. Built with the few rings the body needs (a strand of C4: 77 on 1250 map units) each cut the
- *  corner of that course (a 16 unit arc) its own way, three different zig-zags over one bend with stray ink where their chords crossed (Mohammad, 22 Nov: the rectal and retroperitoneal bends). A strand is built with this many times the rings the map asks of the trunk (24 to a scene unit, circuit/geometry.ts
- *  slicesFor, 6.4 map units a ring): a ring every 3 map units or less, so a corner is 8 rings or more of arc. The trunk's own count is left as it was: the junction skins are meshed on it (the meshes depend on where its rings lie), and a skin's strand arms (braid-arm.ts) take the strands' count from here. */
-export const STRAND_RING_K = 2.2;
+/** A strand's rings for each the map asks of the trunk (circuit/course.ts slicesFor, 48 to a scene unit): a ring every 3 map units or less, 8 or more
+    to a corner's arc, or strands laid over one another cut a bend each its own way. A skin's strand arms (braid-arm.ts) take the same count. */
+export const STRAND_RING_K = 1.2;
 /** The rings a beaded strand has to each bead (its period): the knot is a sine over its period and is drawn in rings, so it needs enough of them to be round. */
 export const BEAD_RINGS = 10;
 /** The most rings a strand is built with. */
@@ -505,7 +515,7 @@ export const STRAND_RINGS_MAX = 600;
 
 /** The tube segments each course is built with, fixed at rest so a coil changes positions and never the vertex count. */
 export function tubularOf(v: NetVessel, minFirst = 0): number[] {
-  // (always counted on the 2D rule's courses, so the vertex count never depends on the smooth-joins switch: a toggle rewrites the tubes in place, VesselObject.reshape)
+  // (always counted on the plain rule's courses, so the vertex count never depends on the smooth-joins switch: a toggle rewrites the tubes in place, VesselObject.reshape)
   const was = smoothJoinsOn();
   setSmoothJoins(false);
   const rest = (() => { try { return coursesOf(v, REST); } finally { setSmoothJoins(was); } })(), plan = v.plan!;
@@ -535,9 +545,52 @@ export function bodyTubularOf(v: NetVessel, minFirst = 0): number[] {
     return ringsForBends(rest[i]!.pts, rest[i]!.radius, bd ? Math.max(n, Math.ceil((bd.len / bd.lambda) * BEAD_RINGS)) : n);
   });
 }
-/** A 2D course relaxed (Laplacian, ends held): the cavernoma's channels, wound in the trunk's frame, bend no tighter than the vessels they join. */
+/** A rest course relaxed (Laplacian, ends held): the cavernoma's channels, wound in the trunk's frame, bend no tighter than the vessels they join. */
 function relax2(p: readonly (readonly [number, number])[], iters: number): [number, number][] {
   let D = p.map((q): [number, number] => [q[0], q[1]]);
   for (let it = 0; it < iters; it++) D = D.map((q, i): [number, number] => (i === 0 || i === D.length - 1 ? q : [0.25 * D[i - 1]![0] + 0.5 * q[0] + 0.25 * D[i + 1]![0], 0.25 * D[i - 1]![1] + 0.5 * q[1] + 0.25 * D[i + 1]![1]]));
   return D;
 }
+
+/** The generated sewn ends (here, not shunt-ends.ts: made from these courses at rest, read back by them for taper and flare; one module, no cycle, docs/layers.md): every non-permanent
+ *  end on a permanent wall (`sewnEndAt`), once per join mode; a course asked for while it is built gets the table as it stands. */
+const generated = new Map<boolean, Map<string, readonly [ShuntEnd | null, ShuntEnd | null]>>();
+let building = false;
+function generatedRows(): Map<string, readonly [ShuntEnd | null, ShuntEnd | null]> {
+  const mode = smoothJoinsOn(), hit = generated.get(mode);
+  if (hit) return hit;
+  const out = new Map<string, readonly [ShuntEnd | null, ShuntEnd | null]>();
+  if (building) return out;
+  building = true;
+  try {
+    const hosts = NETWORK.filter(isPermanent).map((h): HostAxis => ({ pts: coursesOf(h, REST)[0]!.pts as readonly SkinVec3[], radius: h.radius }));
+    for (const v of NETWORK) {
+      if (isPermanent(v) || v.feeder || v.id.includes('~F') || ROWS[v.id]) continue;
+      const pts = coursesOf(v, REST)[0]?.pts as readonly SkinVec3[] | undefined;
+      const e = pts ? endProfileFor(pts, hosts) : null;
+      if (e) out.set(v.id, e);
+    }
+    generated.set(mode, out);
+  } finally { building = false; }
+  return out;
+}
+
+/** The two ends of a vessel drawn sewn onto a host (the Warren and portocaval rows, then every other end on a wall), or null for a vessel that has none. */
+export function shuntEnds(id: string): readonly [ShuntEnd | null, ShuntEnd | null] | null {
+  const row = ROWS[id], own = NETWORK_BY_ID.get(id);
+  if (!row) return own ? generatedRows().get(id) ?? null : null;
+  if (!own) return null;
+  const end = (i: 0 | 1): ShuntEnd | null => {
+    let r = 0;
+    for (const h of row.hosts[i]) r = Math.max(r, NETWORK_BY_ID.get(h)?.radius ?? 0);
+    if (!(r > 0)) return null;
+    // (only the end inside a host is narrowed further and flared: SIDE_INSIDE, or SINK's own)
+    // (a sink end's flare never takes the tube wider than the host it is sewn into: the portocaval heel stood 1.25 times the cava's width, a bulge at the join)
+    const flared = row.flare && i === 1 && (row.inside[i] || !!row.sink);
+    return { hostR: r, inside: row.inside[i], sink: !!row.sink && i === 1, flare: flared, ...(i === 1 && (row.sink || row.inside[i]) ? { capped: true as const } : {}) };
+  };
+  const a = end(0), b = end(1);
+  return a || b ? [a, b] : null;
+}
+/** One end of a vessel as it is sewn (`shuntEnds`), or null: the profile every tube and seam reads, the Circuit asks `endProfileFor` for a path of its own. */
+export const endProfile = (id: string, end: 0 | 1): ShuntEnd | null => shuntEnds(id)?.[end] ?? null;

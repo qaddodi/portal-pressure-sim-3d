@@ -1,6 +1,7 @@
 // Playing a model patient's case, step 2: the guard (docs/approved/play-the-case.md; Mohammad's pick 3, 26 Nov: a change at a stop leaves the case, keeping the way back).
 // Every course-changing step asks first while the case is at a stop or on its way, and not otherwise; Stay leaves everything as it was; Leave lets the step through with the case left
 // at that day; steps that only look never ask; the case's own calls pass. Node only: the worker is not started (a step that reaches the engine is stopped before it, or is a no-op).
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { useCase, CASE_OFF } from '../src/ui/case/store.ts';
@@ -29,7 +30,7 @@ function inCase(phase: CasePhase = 'stop'): void {
 function offCase(): void { useGuard.setState({ ask: null }); useCase.setState({ ...CASE_OFF }); }
 const asked = (): GuardKind | null => useGuard.getState().ask?.kind ?? null;
 type P = Record<string, unknown>;
-const freshPatient = () => { const p = defaultParams() as P; setParams(p); presetStarted('cirrhosis', p); return p; };
+const freshPatient = () => { const p = defaultParams() as P; setParams(p as Params); presetStarted('cirrhosis', p as Params); return p; };
 const settle = () => new Promise<void>((r) => { setImmediate(r); });
 // (the runner's own leave and end; the hold and the resume are the store's part only, so no walk is started in a test: a walk's leg is the runner's, case-stops.test.ts)
 setLeaving({ ...STORE_LEAVING, leave: () => { leaveCase(); }, end: endCase });
@@ -61,11 +62,11 @@ test('what a step is: an action by its kind, a change of the settings by what it
   const p = defaultParams() as P;
   const drugOn = structuredClone(p) as P & { drugs: Record<string, boolean> };
   drugOn.drugs = { ...drugOn.drugs, carvedilol: true };
-  assert.equal(paramsKind(p, drugOn), 'medicine');
-  assert.equal(paramsKind(drugOn, p), 'stopMedicine');
-  assert.equal(paramsKind(p, { ...p, diuretics: !p.diuretics }), p.diuretics ? 'stopMedicine' : 'medicine');
-  assert.equal(paramsKind(p, { ...p, tips: { on: true, d: 8 } }), 'procedure');
-  assert.equal(paramsKind(p, { ...p, albumin: 2.5 }), 'setting');
+  assert.equal(paramsKind(p as Params, drugOn as Params), 'medicine');
+  assert.equal(paramsKind(drugOn as Params, p as Params), 'stopMedicine');
+  assert.equal(paramsKind(p as Params, { ...p, diuretics: !p.diuretics } as Params), p.diuretics ? 'stopMedicine' : 'medicine');
+  assert.equal(paramsKind(p as Params, { ...p, tips: { on: true, d: 8 } } as Params), 'procedure');
+  assert.equal(paramsKind(p as Params, { ...p, albumin: 2.5 } as Params), 'setting');
 });
 
 test('the guard asks only while the case is at a stop or on its way; in a left case another patient or a restart ends it', () => {

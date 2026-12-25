@@ -1,4 +1,4 @@
-// The opening slide of every talk: the outline (its sections, in order) and its objectives, as the 2D app builds them (decks.js withOverview).
+// The opening slide of every talk: the outline (its sections, in order) and its objectives, (decks.js withOverview).
 // A deck never writes this slide itself: the sections are its own (`sections`), else its kicker groups when there are three to five, else the slide titles.
 // The card is the same for every talk; the name tab is the deck's short name (decks.js TOPICS, strings.generated.ts) or, for your own, its title when short.
 
@@ -21,11 +21,16 @@ export function outlineOf(d: Pick<Deck, 'slides' | 'sections'>): string[] {
   return secs ? secs.map(([n]) => n) : titles.filter((t, i) => titles.indexOf(t) === i);
 }
 
-/** The name in the tab at a card's top right: the deck's short name, else its title when that is short enough, else none. `known` is the 2D menu's name for it. */
+/** The name in the tab at a card's top right: the deck's short name, else its title when that is short enough, else none. `known` is the menu's name for it. */
 export function tabName(d: Pick<Deck, 'title' | 'head'>, known?: string | null): string {
   const name = d.head ?? known ?? (d.title.length <= TAB_MAX ? d.title : '');
   return name;
 }
+
+/** The names too long for an iPhone's line where the slide's controls stand beside them ("Teaching card on top"; tests/deck-card-dock.test.ts measures every talk's). */
+export const SHORT_TAB: Record<string, string> = {
+  'first-tap': 'Paracentesis', 'cause-treated': 'The cause', 'where-resistance': 'Resistance', 'landmark-trials': 'Trials', sites: 'Sites',
+};
 
 /** What the rules for every deck say about its opening slide (tests/deck-shape.test.ts runs this over every deck the app has): three to five outline lines
  *  (so it fits a phone's card without scrolling), two to three objectives of 100 characters or fewer. Returns what is wrong, empty when nothing is. */

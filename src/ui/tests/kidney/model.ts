@@ -1,7 +1,9 @@
 // Tests > Kidney (Mohammad's pick B, 7 Dec 2026; docs/approved/kidney-card.md): the kidney's day as the engine books it (metrics.kidney, hales kidney.js kidneyRead), in two views.
 // Sodium: urine sodium split into the kidney's own and the diuretic's, against the urine sodium that keeps balance. Fluid: the day's water in and out, and the volume above dry weight
 // split into plasma, interstitial and ascites. Pure here: the view of a frame's metrics, every word the pane prints, and the bars' shares.
+import { IAP_HIGH, iapReading } from '../kit/abdomen-slice.js';
 import { fmt } from '../../charts/fmt.ts';
+import { TILE } from '../../deck/kit/table-marks.js';
 import { DIURETICS_PANE } from '../../../decks/lvp-albumin.ts';
 import { MAP_BETA_CUT } from '../../../engine/hales/portal/kidney-cuts.js';
 
@@ -29,8 +31,6 @@ export const WORDS = {
   waiting: 'The model is not running yet.',
 } as const;
 
-/** The scale of the sodium bar, mmol/day, and of the water bars, L/day: the diet (and so the balance line) sits at the same place in every patient. */
-export const NA_SCALE = 100, L_SCALE = 0.7;
 /** Retained (or the diuretic's share) smaller than this is not named: the bars already say it (the settled treated patient is within a mmol of balance). */
 const NAME_MIN = 3;
 
@@ -48,7 +48,7 @@ export interface KidneyView {
   unaR: Reading; reninR: Reading; dryR: Reading; netR: Reading; other: number; grams: string;
   inML: string; urineML: string; otherML: string; outML: string; dryParts: { name: string; v: number; n: string }[];
   /** The Blood view's readings (kidneyRead perf, perfMap, perfVein and rbf; the IAP the Ascites card shows), null before the disease clock has run a day. */
-  blood: { art: Reading; vein: Reading; perf: Reading; iap: Reading; rbf: Reading } | null;
+  blood: { art: Reading; vein: Reading; perf: Reading; iap: Reading; iapN: number | null; rbf: Reading } | null;
   /** The Sodium bar (round 18 C2): its headline and sentence, its parts (non-urinary, kidney, diuretic, retained) as [start, width] shares of the bar, and its foot line. */
   na: NaBar;
 }
@@ -61,19 +61,21 @@ const signed = (x: number, d: number): string => { const s = fmt(Math.abs(x), d)
 /** The normals of the Blood view (Mohammad's card "Drop the perfusion cut", 7 Dec 2026; docs/approved/kidney-card.md): the MAP the kidney reads, Baveno VIII 4.6 (kidney-cuts.js MAP_BETA_CUT);
  *  the renal vein, Bradley & Bradley, J Clin Invest 1947, Table I (nine healthy men, 2.9 to 7.9 mmHg); the IAP, WSACS 2013 (intra-abdominal hypertension at 12 or more). Renal perfusion and
  *  renal blood flow carry their numbers only. */
-export const BLOOD_NORMAL = { mapMin: MAP_BETA_CUT, vein: [3, 8], iapMax: 12 } as const;
+export const BLOOD_NORMAL = { mapMin: MAP_BETA_CUT, vein: [3, 8], iapMax: IAP_HIGH } as const;
 const within = (n: number, lo: number, hi: number): Dir => (n > hi ? 1 : n < lo ? -1 : 0);
 function bloodOf(k: Record<string, number | null>, iap: number | null | undefined): KidneyView['blood'] {
   const perf = k.perf, map = k.perfMap, vein = k.perfVein;
   if (perf == null || map == null || vein == null || !Number.isFinite(perf)) return null;
-  const a = Math.round(map), v = Math.round(vein), i = Number.isFinite(iap) ? Math.round(iap as number) : null, [vlo, vhi] = BLOOD_NORMAL.vein;
+  // (perfusion is the number its tile prints and the artery is that plus the rounded vein, so the three agree on the card and with the tile; engine ee31496 moved Budd-Chiari apart)
+  const p = Number(fmt(perf, TILE.renalPerf.d)), v = Math.round(vein), a = p + v;
+  const i = iap != null && Number.isFinite(iap) ? iapReading(iap) : null, [vlo, vhi] = BLOOD_NORMAL.vein;
   return {
     art: { n: String(a), unit: WORDS.mmHg, range: `(≥${BLOOD_NORMAL.mapMin})`, dir: a < BLOOD_NORMAL.mapMin ? -1 : 0 },
     vein: { n: String(v), unit: WORDS.mmHg, range: `(${vlo}–${vhi})`, dir: within(v, vlo, vhi) },
-    // (perfusion = artery less vein exactly, from the rounded two, so the three numbers agree on the card)
-    perf: { n: String(a - v), unit: WORDS.mmHg, range: '', dir: 0 },
-    iap: { n: i == null ? '–' : String(i), unit: WORDS.mmHg, range: `(<${BLOOD_NORMAL.iapMax})`, dir: i != null && i >= BLOOD_NORMAL.iapMax ? 1 : 0 },
-    rbf: { n: k.rbf == null ? '–' : fmt(k.rbf, 2), unit: WORDS.lMin, range: '', dir: 0 },
+    perf: { n: String(p), unit: WORDS.mmHg, range: '', dir: 0 },
+    iap: { n: i?.n ?? '–', unit: WORDS.mmHg, range: `(<${BLOOD_NORMAL.iapMax})`, dir: i && i.sev !== 'ok' ? 1 : 0 },
+    iapN: i?.position ?? null,
+    rbf: { n: k.rbf == null ? '–' : fmt(k.rbf, TILE.rbf.d), unit: WORDS.lMin, range: '', dir: 0 },
   };
 }
 
@@ -124,13 +126,3 @@ export function naBar(naIn: number, other: number, own: number, diu: number, nee
   return { head: WORDS.evenHead, sub, warm: false, foot: `Ascites ${fmt(ascL, 1)} L, steady`, parts, urine };
 }
 
-/** The shares (0 to 1) of a bar `scale` long: each part's start and width, never past the bar's end. */
-export function barParts(parts: readonly number[], scale: number): { x: number; w: number }[] {
-  let at = 0;
-  return parts.map((v) => { const x = Math.min(1, at / scale), w = Math.max(0, Math.min(1 - x, Math.max(0, v) / scale)); at += Math.max(0, v); return { x, w }; });
-}
-/** The split of the volume above dry weight (0 to 1 each), or null when there is none to split. */
-export function dryParts(v: KidneyView): { x: number; w: number }[] | null {
-  const tot = v.plasma + v.interstitial + v.ascitesAbove;
-  return tot > 0.05 ? barParts([v.plasma, v.interstitial, v.ascitesAbove], tot) : null;
-}

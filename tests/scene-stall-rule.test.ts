@@ -9,9 +9,9 @@ import { MOTION_HITCH_MS } from '../src/clock/frame.ts';
 function scene() {
   const seen: number[] = [];
   const s = {
-    lastNow: -1, eases: [], ambientIds: new Set<string>(), moverIds: [] as string[], systemMs: new Map(), moving: false, ambientOnly: false,
+    lastNow: -1, eases: [], moverIds: [] as string[], systemMs: new Map(), moving: false, ambientOnly: false,
     shared: { time: { value: 0 } },
-    systems: [{ id: 'probe', step: ({ dt }: { dt: number }) => { seen.push(dt); return false; } }],
+    systems: [{ id: 'probe', step: ({ dt }: { dt: number }) => { seen.push(dt); return 'rest'; } }],
   };
   const update = (framePart as unknown as { update(this: typeof s, now: number, motionDt?: number): boolean }).update;
   return { seen, step: (now: number, motionDt?: number) => update.call(s, now, motionDt) };

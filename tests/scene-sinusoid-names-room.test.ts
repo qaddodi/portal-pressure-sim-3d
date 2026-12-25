@@ -1,6 +1,6 @@
 // The sinusoid's names in the room the camera really frames it in (Mohammad's Mac play-test: the Kupffer cell's name printed over the portal venule's reading at the left edge; Fenestrae, Bile
 // canaliculus and Hepatocyte jammed against the screen edge and clipped). Root cause: the layer read the cards' plan (`boxes.free`), which free play never publishes (an empty rect), so every
-// name was clamped into a zero-width room at the left edge. It now reads the figure's own room (cel.rig.targetRoom) through `namesFree`, 2D's freeRect margins. Pure numbers: no DOM, no GPU.
+// name was clamped into a zero-width room at the left edge. It now reads the figure's own room (cel.rig.targetRoom) through `namesFree`, freeRect margins. Pure numbers: no DOM, no GPU.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createShared } from '../src/scene/materials/cel.ts';
@@ -17,7 +17,7 @@ import { M } from '../src/ui/shell/metrics.ts';
 import type { SinusoidTargets } from '../src/scene/lobule/model.ts';
 
 const targets = (o: Partial<SinusoidTargets> = {}): SinusoidTargets => ({ por: 1, col: 0, bm: 0, mv: 1, act: 0, lum: 1, pinch: 0, v: 1, filt: 1, prot: 1, ...o });
-/** A name's size in px as the label type sets it (about 8 px a capital, 16 a line, 2D's padding). */
+/** A name's size in px as the label type sets it (about 8 px a capital, 16 a line, the padding). */
 const measure = (_k: NameKey, name: string, value: string): [number, number] => {
   const lines = [...name.split('\n'), ...(value ? value.split(' · ') : [])];
   return [Math.max(...lines.map((l) => l.replace('~', ' ').length)) * 8 + 16, lines.length * 16 + 8];
@@ -37,7 +37,7 @@ function roomFor(W: number, H: number, card: boolean): Rect {
 function lay(W: number, H: number, card: boolean, kind: 'rest' | 'tight' = 'rest') {
   const v = new SinusoidView(createShared());
   v.setVisible(true); v.snapTargets(targets()); v.update(0);
-  const room = roomFor(W, H, card), portrait = isPortrait(W, H);   // (2D: the STAGE's shape decides, not the room the cards leave)
+  const room = roomFor(W, H, card), portrait = isPortrait(W, H);   // (the STAGE's shape decides, not the room the cards leave)
   v.setPortrait(portrait);
   const free = namesFree(room, { w: W, h: H }), short = portrait ? room.w : room.h;
   // the camera's own scale is the room's short side over the µm it shows; the rest scale is that less the room's breathing space
@@ -49,7 +49,7 @@ function lay(W: number, H: number, card: boolean, kind: 'rest' | 'tight' = 'rest
 const box = (n: NamePlacement) => ({ x0: n.cx - n.w / 2, x1: n.cx + n.w / 2, y0: n.cy - n.hh / 2, y1: n.cy + n.hh / 2 });
 const hit = (a: NamePlacement, b: NamePlacement) => { const p = box(a), q = box(b); return p.x0 < q.x1 && q.x0 < p.x1 && p.y0 < q.y1 && q.y0 < p.y1; };
 
-test('namesFree: the figure\'s room kept 12 px in at the sides and 8 under the top (2D freeRect); an unset room falls back to the stage', () => {
+test('namesFree: the figure\'s room kept 12 px in at the sides and 8 under the top (freeRect); an unset room falls back to the stage', () => {
   assert.deepEqual(namesFree({ x: 0, y: 64, w: 1440, h: 706 }, { w: 1440, h: 900 }), { l: NAMES_SIDE, t: 64 + NAMES_TOP, r: 1440 - NAMES_SIDE, b: 770 });
   assert.deepEqual(namesFree(null, { w: 800, h: 600 }), { l: 12, t: 8, r: 788, b: 600 });
   assert.deepEqual(namesFree({ x: 0, y: 0, w: 0, h: 0 }, { w: 800, h: 600 }), { l: 12, t: 8, r: 788, b: 600 }, 'the empty rect the cards\' plan holds in free play is no room');
@@ -78,7 +78,7 @@ test('the Kupffer cell\'s name and the portal venule\'s reading are apart, at ev
     assert.ok(!hit(kup, inn), `${label}: Kupffer cell and Portal venule`);
   }
 });
-test('a phone upright stays top to bottom with a card at its foot (2D decides on the stage, W < H * 0.95, not on the room the cards leave)', () => {
+test('a phone upright stays top to bottom with a card at its foot (it decides on the stage, W < H * 0.95, not on the room the cards leave)', () => {
   const room = roomFor(390, 844, true);
   assert.ok(room.w >= room.h * 0.95, 'the room left is wider than tall');
   assert.equal(lay(390, 844, true).portrait, true);

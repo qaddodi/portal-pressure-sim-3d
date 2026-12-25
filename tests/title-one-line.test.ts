@@ -9,7 +9,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { ALL_TALKS } from './core-walk.ts';
 import { typeFor, titleSecondPx, titleRatioFor, type Viewport } from '../src/ui/layout/device.ts';
 import { widthOf } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
 import { oneLineSize, NEAR_ONE_LINE, MIN_SHRINK, titleEms, glueFits } from '../src/ui/cards/title-breaks.ts';
 
@@ -78,7 +78,8 @@ test('the card\'s pass: a title a little over one line takes one line and the st
   const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
   try {
   const { fitTitles } = await server.ssrLoadModule('/src/ui/cards/CardFrame.tsx') as { fitTitles: (root: unknown, ratio: number, narrow?: boolean) => void };
-  const body = {};
+  // (the pass asks whether the words are a teaching card's, for Settings › Text size: these are not)
+  const body = { closest: () => null, hasAttribute: () => false };
   g.getComputedStyle = (e) => { if (e === body) return { fontSize: '27.45px' }; const t = e as ReturnType<typeof stand>, f = Number.isFinite(t.style.fit) ? t.style.fit : FULL; return { fontSize: `${f}px`, lineHeight: `${f * 1.06}px`, paddingBottom: `${f * 0.3 + 2}px` }; };
   const run = (lines: number, narrow: boolean) => { const t = stand(lines); fitTitles({ querySelector: () => body, querySelectorAll: () => [t] }, 1.4, narrow); return t; };
   const near = run(1.2, true);

@@ -1,7 +1,7 @@
 // What the timeline chart draws, gathered from the record (feed.ts: one calmed point a day, a step where a treatment came in) and History's entries. Pure: the page's two singletons
 // are handed in by the hook (use-data.ts), so a test drives it with a made-up run.
 import { MEASURES, type Measure } from './measures.ts';
-import { marksOf, entryInOf, type EntryIn, type MarkLine, type MedBar, type Tone } from './marks.ts';
+import { marksOf, type EntryIn, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import type { Series } from './record.ts';
 import type { NowPoint } from './view.ts';
 import { stentedBy, HV_STENTED } from '../../engine/hv-flag.ts';
@@ -53,7 +53,7 @@ export const stentDayOf = (entries: readonly { day: number; at?: number; params?
 export const cutFrom = (s: Series | null, at: number | null): Series | null => {
   if (!s || at == null) return s;
   const keep = s.x.map((x, i) => (x < at ? i : -1)).filter((i) => i >= 0);
-  return keep.length ? { x: keep.map((i) => s.x[i]!), y: keep.map((i) => s.y[i]!) } : null;
+  return keep.some((i) => Number.isFinite(s.y[i]!)) ? { x: keep.map((i) => s.x[i]!), y: keep.map((i) => s.y[i]!) } : null;
 };
 /** a series from the stent on: every point at or after `at`, none before it (the other half of the hand-over: the HVPG ends where this begins) */
 export const startFrom = (s: Series | null, at: number | null): Series | null => {

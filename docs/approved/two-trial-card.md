@@ -1,4 +1,6 @@
-# Two-trial card (tool kind `trialpair`, 11 Dec 2026)
+# Two-trial card (tool kind `trialpair`, 11 Dec 2026; results first 21 Dec)
+
+**21 Dec (his pick, mock 46 / 66 of the design-kit round): the results lead.** Each trial's shares large (the treatment arm in the accent, the other arm in the second text colour) with the arm's name in lower case under it, then the result in bold plain words; below, one hairline across both columns between rows, each label (Who, Treatment, Counted) over its row, never beside it. The column head is the short name, then journal, year and how many patients (on a second line where they do not fit). Two shares stand side by side where they fit their column, else one under the other (text never shrinks). A trial with no result per arm (MACHT) puts its big words where the shares are. This replaces the Patients / Treatment / Outcome / Result rows below; the rest (height, words, nothing under 12 px, no chips or serif) stands.
 
 Built from mock 06 of the 11 Dec deck review (/mnt/project-files/deck-review-11dec/mocks/06-two-albumin-trials.png), at Mohammad's ask ("for 1, 2, 3, 6 ... build and suggest using them"). **No slide uses it yet**: he picks the slides from the list in the build report. Not yet seen by him.
 

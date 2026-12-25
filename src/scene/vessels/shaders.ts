@@ -2,7 +2,7 @@
 //   1. The colour lens: a vessel wears the colour of the lens at each end (two textures, one texel per topology edge, 2 rows: upstream, downstream),
 //      or lanes side by side for the Blood origin and First pass lenses. Two lenses are held and crossfaded by `lensMix`, so a lens switch is
 //      one uniform tween on the clock, no CPU work per frame.
-//   2. Moving blood: the 2D app's flow heads (chevron-glsl.js chevHead, blood-heads.js): a slim head with a notched back, 4 to 8 CSS px of half width,
+//   2. Moving blood: the flow heads (chevron-glsl.js chevHead, blood-heads.js): a slim head with a notched back, 4 to 8 CSS px of half width,
 //      one every 60 CSS px (40 to 80 with the lattice's levels) along the vessel (the spacing level 28 * 2^n units, coarser heads a subset of finer ones), riding the stream the CPU keeps
 //      (streams.ts: distance, display speed, eased reversed flag); near-black on a light lumen and cream on a dark one, orange where reversed with a
 //      second small head behind; stagnant blood in a big vein drifts as smoke.
@@ -17,11 +17,11 @@ import { FADE_GLSL } from '../materials/shaders.ts';
 import { VEIL_DECL } from '../organ-veil/glsl.ts';
 import { WEDGE_GLSL } from './wedge-glsl.ts';
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
-import { CHEV, CHEVRON_GLSL } from '../blood/chevron-glsl.ts';
+import { CHEVRON_GLSL } from '../blood/chevron-glsl.ts';
 import { QUIET_BACK } from '../camera/quiet.ts';
 import { CEL_STYLE } from '../cel-style.ts';
 import { CEL_LIGHT_GLSL, CEL_TUBE_GLSL, glslNum as F } from '../cel-glsl.ts';
-import { TUBE_RADIAL, TUBE_SAG } from './tubes.ts';
+import { TUBE_SAG } from './tubes.ts';
 import { SKIN_CIRC_IN, SKIN_CIRC_SPAN, SKIN_CUT_EPS } from './skin/types.ts';
 import { CHEV_OWN_PLAIN_GLSL, VANISH_BELOW, HEAD_FORE_MIN, HEAD_FORE_FROM, HEAD_FORE_TO, CAP_CARVED_GLSL, CIRC_WIDTH_OF_GLSL, FADE_ALPHA_GLSL, HIGHLIGHT_ALONG_GLSL, PROCEDURE_MARKS_GLSL, SEAM_STITCH_GLSL, STUMP_K_GLSL, LENS_OF_AT_GLSL, CHEV_ONE_GLSL, CHEV_CREAM_GLSL, FLOW_MARKS_GLSL, SWELL_OF_GLSL, inkColourGlsl, inkPxGlsl, wpcGlsl, glowWeightGlsl, glowToneGlsl } from './glsl-shared.ts';
 
@@ -36,12 +36,12 @@ export const SEAM_OVERLAP_PX = 1.0;
  *  (seamShare in the fragment stage); tests/seam-overlap.test.ts holds the twin. */
 export const SEAM_SAMPLES: ReadonlyArray<readonly [number, number]> = [[-0.125, -0.375], [0.375, -0.125], [-0.375, 0.125], [0.125, 0.375]];
 export { TUBE_SAG };
-/** How much of a tube's own round depth its pixels keep. The figure is a stack of tiers 0.01 to 0.02 apart (frame2d.ts TIER_Z) whose order is the 2D figure's over and under (the hepatic artery between the cava and the portal vein),
+/** How much of a tube's own round depth its pixels keep. The figure is a stack of tiers 0.01 to 0.02 apart (figure-frame.ts TIER_Z) in the figure's over and under (artery between cava and PV),
  *  but a round tube's front stands its RADIUS in front of its axis: the cava (z -0.02, radius 0.027) bulged 0.007, past the hepatic artery's axis (z 0.0) and its own front (0.005), and hid it (Mohammad, 20 Nov: "fix the hepatic artery
  *  to be between the IVC and PV"). The vertex shader moves each vertex's depth (along its own ray: nothing moves on screen) to the axis's depth plus this share of the bulge, so a crossing is decided by the tiers and the thick tube's bulge
  *  (at most 0.15 x 0.035 = 0.005, under the narrowest gap that has to hold, cava to artery 0.02) only sorts two tubes of one tier. */
 export const TUBE_DEPTH_SHARE = 0.15;
-import { CIRC_INK_K, CIRC_INNER, SHADOW_FEATHER, TAPER_FROM, TAPER_TO } from './cel-ink.ts';
+import { CIRC_INK_K, CIRC_INNER, SHADOW_FEATHER } from './cel-ink.ts';
 import { VDBG_GLSL } from './debug-view.ts';
 import { CLOT_CONST_GLSL, CLOT_FN_GLSL, CLOT_INK_MAX_R, CLOT_LIFT_AT, CLOT_SHADE_AT } from '../disease/clot-field.ts';
 
@@ -83,13 +83,12 @@ uniform vec2 mateCut;
 uniform vec2 mateK;   // how far each mate counts (1: always, the tube beside it is there; a mate that is drawn on and off, the ascending lumbar vein into the azygos's start, counts as far as it is drawn)
 uniform vec2 nbrHostOn;   // a sunk end's host on the MAP (circuit/map-sewn.ts), the start's then the end's: 1 where this vessel has one
 uniform vec4 nbrHostP[6];   // the vessels that meet at each sunk end's node, three an end: the node point and a second point up their own course, the map's own frame
-uniform vec3 nbrHostM[6];
+uniform vec4 nbrHostM[6];   // w: how far it is drawn (a closed collateral or shunt is 0 and holds nothing back)
 uniform vec4 hostGP[3];   // the sunk ends that land in THIS vessel on the map: node point and a second point up their course
-uniform vec3 hostGM[3];   // their own width rule (index -1: none)   // its data index, built diameter and width kind: its width is read as drawn now
+uniform vec4 hostGM[3];   // w as nbrHostM's; their own width rule (index -1: none)   // its data index, built diameter and width kind: its width is read as drawn now
 uniform float nbrMap;   // 1 on a map-only tube (circuit/tubes.ts: a liver branch): its nbr is the host it lies in on the MAP, so the union rule holds there too; 0 on every vessel of the figure (their map joins are skins)
-uniform vec4 nbrW0;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
-uniform vec4 nbrW1;
-uniform vec3 nbrMate2;   // a fork host's SECOND mate (neighbour.ts secondMateOf): its data index, built diameter and width kind (-1: none). Its nbr rides in lensR and tipK, which a host does not use
+uniform vec4 nbrW0, nbrW1;   // a map-only tube's two tubes' width rules (the circW of the lane or branch each lies in): nbr.x is its distance from the first axis, nbr.y from the second (1000: none)
+uniform vec4 nbrMate2, nbrRoute;   // a fork host's SECOND mate (its nbr rides in lensR and tipK), and the epigastric vein that lands here: data index (-1: none), diameter, width kind, share drawn
 uniform vec3 nbrMate;   // the vessel nbr is measured against (a fork's other tube, the cava): its data index, the diameter it was built at, its width kind (-1: none)
 uniform vec2 bury;   // the ink is held back ONLY inside a declared branch's trunk: how far from the branch's start and end (figure units per radius unit, 0: none: a run-on, a crossing, a free end keep their whole outline)
 uniform float hiOn;
@@ -102,16 +101,16 @@ uniform float hiFade;
 uniform float hiPx;
 uniform float inkOn;   // 0 on a dotted thread (no outline), else 1
 uniform float lensUse;   // 0 on an ARTERY (it keeps its own colour), 1 on a vein: here it also says whose wall the line is built for (cel-style ARTERY)
-uniform float liveW;   // a conditional tributary group's width share, 2D's 0.5 + 0.5 * live (feeders.ts): 1 for every other vessel
+uniform float liveW;   // a conditional tributary group's width share, 0.5 + 0.5 * live (feeders.ts): 1 for every other vessel
 uniform float dpr;   // device pixels to a CSS pixel (the renderer's pixel ratio)
-// the fade at a free end (2D's TIP_FADE, ART_FADE, FADE_DOWN_Y, FADE_IN, SIN_FADE): mode 1 runs along the vessel (uv.x), mode 2 down the figure (y), mode 3 along a line (the 2D linear mask, solid from the offset), mode 4 along a line with a dip (faintest at the offset, solid at the end); (from, to, alpha at from, alpha at to); fadeKeep 1: the Circuit does not let go of it
+// the fade at a free end (fades.ts modes 1 to 4: along, down the figure, linear mask, linear with a dip); (from, to, alpha at from, alpha at to); fadeKeep 1: the Circuit does not let go of it
 uniform float fadeMode;
 uniform vec4 fadeA;
 uniform vec2 cavaEnd;    // a hepatic vein: the share of its length at the cava end that eases to this alpha (fades.ts cavaEndSpan); 0 = none
 uniform vec4 fadeLine;   // modes 3 and 4: a line across the figure, scene (x1, y1, x2, y2); fadeA is then (offset, -, alpha at the start, alpha at the end)
 uniform float fadeKeep;
 uniform vec3 mapFade;   // the Circuit's own fade of an artery's end: (from, to) along the map course, 1 in z if on (fades.ts MAP_ART_FADE); 0: none, the map holds every fade off
-uniform vec4 stump;   // a vein divided at surgery (2D divideLen / stumpPinch): x the divided stretch's length from its cut end (figure units, 0: whole), y where the tie pinches it (units from the cut end), z the pinch's share, w the cut end (0 the start, 1 the far end)
+uniform vec4 stump;   // a vein divided at surgery: x the divided length from its cut end (figure units, 0: whole), y the tie's place (from the cut end), z its share, w the cut end (0 start, 1 far)
 varying float vFade;
 varying float vCircShare;   // this vertex's own share of the change (the flow peel on its rank): the map's cut takes the tube's end away as THIS point lands, not as the whole change ends
 varying vec3 vNbr;
@@ -140,15 +139,13 @@ float buryK(float d0, float d1) {   // d0, d1: the figure units from the start a
   float k1 = bury.y > 0.0 ? smoothstep(0.5 * bury.y * vU, bury.y * vU, d1) : 1.0;
   return k0 * k1;
 }
-uniform float circBoost;   // 2D's circBoost: the map's lines are drawn up to 1.75 times wide when it is zoomed out (stage-tubes.js)
+uniform float circBoost;   // the circBoost: the map's lines are drawn up to 1.75 times wide when it is zoomed out (stage-tubes.js)
 uniform float circPerPx;   // map units under one CSS pixel here
-uniform vec3 cmate0;   // the vessel this one's start and end carry on into on the MAP (circuit/mates.ts), as mate0 and mate1: x < 0 where nothing
-uniform vec3 cmate1;
-uniform vec2 cease;    // the half length (map units) of the taper at each of those ends
-uniform vec2 ceaseMax; // the most it may be lengthened to for a big step in width (circuit/mates.ts taperEase)
+uniform vec4 cmate0, cmate1;   // the vessel this one's start and end carry on into on the MAP (circuit/mates.ts), as mate0 and mate1: x < 0 where nothing; w: how far it is drawn
+uniform vec2 cease, ceaseMax;    // the half length (map units) of the taper at each of those ends, and the most a big step in width may lengthen it to (circuit/mates.ts taperEase)
 uniform vec4 circW;   // the vessel's width in the Circuit, map units: (fixed width or -1 for the engine's diameter, 1 if circBoost applies, the least width, the least width on the screen in CSS px)
 ${SWELL_OF_GLSL}
-// the swell the tube has at the map's end (2D stage-tubes.js widthAt, t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) map units, an artery 3, a liver bed 8, the boost on veins and beds;
+// the swell the tube has at the map's end (stage-tubes.js widthAt, t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) map units, an artery 3, a liver bed 8, the boost on veins and beds;
 // as a share of the radius the tube was built at, so the shared morph can ease the width with the line (the map's units are MAP_K scene units, the body's 1 / 300)
 // the width (map units, before the boost's floor on the screen) a vessel of this kind and diameter has on the map: a vein clamp(vesselPx(D) * 0.95, 6, 15) times the boost, an artery 3, a bed 8 times the boost (width.ts circuitWidthMap)
 ${CIRC_WIDTH_OF_GLSL}
@@ -157,6 +154,13 @@ float circMateWidth(vec3 m) {   // a run-on mate's width on the map (m: its data
   float d = m.y;
   if (useData > 0.5) { ivec2 tc = ivec2(int(mod(m.x, vdataSize.x)), int(floor(m.x / vdataSize.x))); d = texelFetch(vdata, tc, 0).b; }
   return circWidthOf(d, m.z);
+}
+float circTieR(vec4 m) { return m.w * 0.5 * max(circMateWidth(m.xyz), circMateMin(m.xyz) * circPerPx) * CIRC_MAPK; }   // (a host's or guest's radius on the map, as far as it is drawn)
+float circMeet(float wc, float wc0, vec4 m, float e, float most, float at) {   // the taper into the vessel an end carries on into
+  if (m.x < 0.0 || m.w <= 0.0 || e <= 0.0) return wc;
+  float wm = mix(wc0, max(circMateWidth(m.xyz), circMateMin(m.xyz) * circPerPx), m.w);
+  e = max(e, min(most, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
+  return wc + (wm - wc) * (1.0 - smoothstep(-e, e, at));
 }
 float nbrHostR(vec4 hw) { return 0.5 * max(max(hw.z, hw.x * mix(1.0, circBoost, hw.y)), hw.w * circPerPx) * CIRC_MAPK; }   // (a map-only tube's neighbour: its radius now, scene units)
 float circSwell() {
@@ -167,7 +171,7 @@ float circSwell() {
     if (useData > 0.5) { ivec2 tc = ivec2(int(mod(vindex, vdataSize.x)), int(floor(vindex / vdataSize.x))); d = texelFetch(vdata, tc, 0).b; }
     wc = clamp(1.3 * max(2.6, 2.0 * pow(max(d, 0.1), 0.72)) * 0.95, 6.0, 15.0) * circBoost;
   }
-  // WHERE THIS VESSEL CARRIES ON INTO ANOTHER (circuit/mates.ts: the map's own pairs) the two calibres are joined by ONE smoothstep through the node, over cease map units each way (the mean at the node): the 2D map blends a join over a fixed run, never over a share
+  // WHERE THIS VESSEL CARRIES ON INTO ANOTHER (circuit/mates.ts) the calibres are joined by ONE smoothstep at the node, over cease map units a side (the node's mean): a fixed run, never over a share
   // of each vessel's length (that made a 6 unit step on a short stretch and a 36 unit taper on a long one, each ending flat at the node: a shoulder; Mohammad, 20 Nov: "why is this not smooth tapering?"). Both widths take the least width on the screen
   // before they are joined, so the two sides of a node agree whatever the zoom.
   wc = max(wc, circW.w * circPerPx);
@@ -176,14 +180,8 @@ float circSwell() {
   // the taper is as long as the STEP needs (taperEase: 2.7 x the step, between the nominal and the cap):
   // both vessels of a pair read the same step, so both take the same length and the two halves meet
   float wc0 = wc;
-  if (cmate0.x >= 0.0 && cease.x > 0.0) {
-    float wm = max(circMateWidth(cmate0), circMateMin(cmate0) * circPerPx), e0 = max(cease.x, min(ceaseMax.x, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
-    wc += (wm - wc) * (1.0 - smoothstep(-e0, e0, circAt));
-  }
-  if (cmate1.x >= 0.0 && cease.y > 0.0) {
-    float wm = max(circMateWidth(cmate1), circMateMin(cmate1) * circPerPx), e1 = max(cease.y, min(ceaseMax.y, ${F(CIRC_EASE_PER_WIDTH)} * abs(wm - wc0)));
-    wc += (wm - wc) * (1.0 - smoothstep(-e1, e1, circTo));
-  }
+  wc = circMeet(wc, wc0, cmate0, cease.x, ceaseMax.x, circAt);
+  wc = circMeet(wc, wc0, cmate1, cease.y, ceaseMax.y, circTo);
   wc = max(wc, circW.w * circPerPx);
   return 0.5 * wc * CIRC_MAPK / max(radius, 1e-6);
 }
@@ -192,7 +190,7 @@ float circSwell() {
 ${STUMP_K_GLSL}
 void main() {
 ${CIRCUIT_VS_CALL}
-  // the width follows the engine's diameter by the 2D figure's own rule (stage-tubes.js widthAt): a vein 1.3 * max(2.6, 2 d^0.72), an artery half of that (at
+  // the width follows the engine's diameter by the figure's own rule (stage-tubes.js widthAt): a vein 1.3 * max(2.6, 2 d^0.72), an artery half of that (at
   // least 1.8), the liver's beds fixed; the ratio to the width the course was built at is the swell. The figure's own smallest radius is 0.35 units.
   float swell = 1.0;
   if (useData > 0.5 && widthKind < 1.5) {
@@ -228,7 +226,9 @@ ${FADE_ALPHA_GLSL}
   vFade = fa;
   // the other tube's radius is the one it is DRAWN at: its built radius times its own live swell (the engine's diameter). Its built radius put the cut and the union's outline inside the real wall wherever the engine widens it (Mohammad, 20 Nov: "a big gaping hole" at the hepatic veins' mouths)
   vNbr = vec3(nbr.x, nbr.y * (nbrMate.x >= 0.0 ? swellOf(nbrMate.x, nbrMate.y, nbrMate.z) : 1.0), nbr.z);   // (the swell is the mate's width; its end plane does not move with it)
-  vNbr2 = hasN2 ? vec3(lensR.x, lensR.y * swellOf(nbrMate2.x, nbrMate2.y, nbrMate2.z), tipK) : vec3(0.0);
+  if (circT > 0.9 && nbrMap < 0.5) vNbr = vec3(0.0);   // (measured on the body: on the map it cut the outline beside a branch the map does not draw)
+  else if (nbr.y > 0.5 && nbrMap < 0.5) vNbr.y *= (1.0 - 1.0 / nbr.y) * nbrRoute.w;   // (parts/shared.ts ROUTE_MARK: a mate that comes and goes counts as far as it is drawn)
+  vNbr2 = hasN2 ? vec3(lensR.x, lensR.y * nbrMate2.w * swellOf(nbrMate2.x, nbrMate2.y, nbrMate2.z), tipK) : vec3(0.0);
   // (on the map a branch lies against up to two tubes of the map alone (the tube it leaves or reaches, and the sibling that leaves or reaches the same place): nbr is its distance from each axis (1000: none), and each radius is the one it is DRAWN at now, circSwell's own rule: the width before the boost's floor on the screen, times the boost where it applies, never under the least width or the least on the screen. The vertex carries how far inside the deeper one it stands)
   if (nbrMap > 0.5) {
     float r0 = nbrHostR(nbrW0), r1 = nbrHostR(nbrW1);
@@ -237,13 +237,13 @@ ${FADE_ALPHA_GLSL}
     vNbr = ms > -0.5 ? vec3(rs - ms, rs, -1000.0) : vec3(0.0, 0.0, -1000.0);
   }
   // THE OUTLINE is part of the tube (no second mesh, no stencil, no depth tie): the tube is built INK wider than its lumen, and the fragment shader paints the outer ink band, so the line is continuous by construction.
-  // Its width is the figure's line (cel-style.ts LINE_R, LINE_MIN, LINE_MAX; 2D's tube-cel-glsl.js CEL is 0.14, 1.5, 3): a share of the tube's radius held between two widths in CSS px (never device px: a device-px clamp drew
+  // Its width is the figure's line (cel-style.ts LINE_R, LINE_MIN, LINE_MAX: 0.14, 1.5, 3): a share of the tube's radius held between two widths in CSS px (never device px: a device-px clamp drew
   // the line a third as heavy on a 3x iPhone as on a 1x screen), the same on a hairline and on the portal trunk, on a 1x Mac and a 3x iPhone; thinned with a lumen under LINE_MIN CSS px of radius (cel-ink.ts inkTaper), so the smallest branches keep their colour.
   // THE DRAWN LUMEN: the tube's half width AFTER a stenosis has pinched it (the narrow attribute, which the geometry below applies). Every width the fragment stage and the line are made from (the ink band's place, the heads' size, the dust, the
   // tones) is this one radius, so a narrowed stretch keeps its outline and its flow marks are sized to the lumen they are drawn in. They were made from the radius WITHOUT the pinch: the line was placed at the old wall, outside the pinched tube, so
   // the outline vanished through the narrowing, and the heads were built for a wide tube and spilled over a thin one (Mohammad, 20 Nov, the stenosed portal vein).
   float narrowK = 1.0 - clamp(narrow, 0.0, 0.97);
-  vR = radius * rkE * swell * narrowK * vU;   // the lumen's half width in the 2D figure's units
+  vR = radius * rkE * swell * narrowK * vU;   // the lumen's half width in the figure's units
   vR0 = radius * rkE * swell * vU;
   vec3 cenW = aPos - aNor * (radius * rkE);   // the ring's centre
   vec4 cc = projectionMatrix * (modelViewMatrix * vec4(cenW, 1.0));
@@ -274,19 +274,17 @@ ${HIGHLIGHT_ALONG_GLSL}
   // a disc of the widest vessel's radius (as drawn now) round the end's node point. Every other
   // vertex of such a vessel has none on the map, so a body nbr of its own (a fork mate in the figure) is never read against the map's hosts.
   if (nbrHostOn.x + nbrHostOn.y > 0.0 && circT > 0.9) {
-    int he = uv.x > 0.5 ? 1 : 0;
-    vec3 hn = vec3(0.0);
+    int he = uv.x > 0.5 ? 1 : 0; vec3 hn = vec3(0.0);
     if ((he == 1 ? nbrHostOn.y : nbrHostOn.x) > 0.5) {
       float hb = -1e9;
       for (int hi = 0; hi < 3; hi++) {
         int hk = he * 3 + hi;
-        if (nbrHostM[hk].x < 0.0) continue;
+        if (nbrHostM[hk].x < 0.0 || nbrHostM[hk].w <= 0.0) continue;
         vec2 h0 = circTurnPt(vec3(nbrHostP[hk].xy, 0.0)).xy, h1 = circTurnPt(vec3(nbrHostP[hk].zw, 0.0)).xy;
-        vec2 hd = normalize(h1 - h0), hq = p.xy - h0;
-        // (the host's radius and the ink's own reach, 1.5 px: a flat end cut across a bend touches the host's round cap exactly at its edge, which left a nub of the end's ink there)
-        float rh = 0.5 * max(circMateWidth(nbrHostM[hk]), circMateMin(nbrHostM[hk]) * circPerPx) * CIRC_MAPK + 1.5 * circPerPx * CIRC_MAPK;
-        float hdist = dot(hq, hd) < 0.0 ? length(hq) : abs(hq.x * hd.y - hq.y * hd.x);
-        if (rh - hdist > hb) { hb = rh - hdist; hn = vec3(hdist, rh, -1000.0); }
+        // (the ink's reach, 1.5 px, hides the nub of a flat end cut across a bend; a corner's round end, z -2000, has none past its node, or neither vessel draws its line)
+        vec2 hd = normalize(h1 - h0), hq = p.xy - h0; bool past = dot(hq, hd) < 0.0, on = nbrHostM[hk].x == (he == 1 ? cmate1.x : cmate0.x);
+        float rh = circTieR(nbrHostM[hk]) + (past && on ? 0.0 : 1.5 * circPerPx * CIRC_MAPK), hdist = past ? length(hq) : abs(hq.x * hd.y - hq.y * hd.x);
+        if (rh - hdist > hb) { hb = rh - hdist; hn = vec3(hdist, rh, on ? -2000.0 : -1000.0); }
       }
     }
     vNbr = hn;
@@ -294,10 +292,10 @@ ${HIGHLIGHT_ALONG_GLSL}
   // THE HOST'S SIDE: where a sunk end lands in this vessel, its ink is held back inside the mouth too (the guest's tube from the node outward)
   if (circT > 0.9 && vNbr.y <= 0.0) {
     for (int gi = 0; gi < 3; gi++) {
-      if (hostGM[gi].x < 0.0) continue;
+      if (hostGM[gi].x < 0.0 || hostGM[gi].w <= 0.0) continue;
       vec2 g0 = circTurnPt(vec3(hostGP[gi].xy, 0.0)).xy, g1 = circTurnPt(vec3(hostGP[gi].zw, 0.0)).xy;
       vec2 gd = normalize(g1 - g0), gq = p.xy - g0;
-      float rg = 0.5 * max(circMateWidth(hostGM[gi]), circMateMin(hostGM[gi]) * circPerPx) * CIRC_MAPK;
+      float rg = circTieR(hostGM[gi]);
       float lat = abs(gq.x * gd.y - gq.y * gd.x), al = dot(gq, gd);
       if (rg - lat > vNbr.y - abs(vNbr.x) || vNbr.y <= 0.0) vNbr = vec3(lat, rg, -al);
     }
@@ -399,6 +397,7 @@ uniform float fadeMode;   // (the tip fade's mode and its (from, to, alpha at fr
 uniform vec4 fadeA;
 uniform float solidK;    // a vessel drawn behind the organs: how much of its solid copy (drawn with the organs, hidden by one in front) shows: 1 for every other vessel (Settings > Hide vessels behind organs)
 uniform float veilK;     // and of its veil copy (drawn over the organs, shown through them)
+uniform float veilCopy;  // 1 on the veil copy's own draw: a uniform, not a define, so the copy and the tube are one program
 uniform float cavaA;     // the cava's opacity where the vein joins it: the vein's own comes to it at the wall (no step in alpha)
 uniform vec2 cavaRef;    // the cava piece's lens index and the share along it where the vein joins: the colour the vein takes on
 uniform vec2 skinCut;   // junction skins (skin/types.ts, WP4): the tube is drawn only between u = skinCut.x and u = skinCut.y; past either the skin (one welded mesh at the junction) takes over. (-1, 2): no cut, every branch it guards a no-op
@@ -418,8 +417,8 @@ uniform sampler2D chainTex;
 uniform float projY;
 uniform vec2 res;
 uniform float dpr;
-uniform float casingA;      // the look's casing alpha (2D --casing-a)
-uniform float casingCircA;  // and in the Circuit (2D .stage-wrap.cmap), by circT
+uniform float casingA;      // the look's casing alpha (--casing-a)
+uniform float casingCircA;  // and in the Circuit (.stage-wrap.cmap), by circT
 uniform vec3 inkColorCirc;
 uniform float circT;
 uniform vec2 circCap;       // the Circuit rounds this vessel's start / end (1): the ends nothing joins
@@ -554,7 +553,7 @@ float meanVelocity(float q, float dmm) {
   float r = max(dmm, 0.5) * 0.05;
   return q / (3.14159265 * r * r);
 }
-// ---- the 2D app's flow heads (chevron-glsl.js, blood-heads.js) ----
+// ---- the flow heads (chevron-glsl.js, blood-heads.js) ----
 ${CHEVRON_GLSL}
 // (chevKeep, the lattice's keep, is in the one chevron chunk above: blood/chevron-glsl.ts)
 ${CHEV_OWN_PLAIN_GLSL}
@@ -671,10 +670,10 @@ void main() {
   float wpc0 = ${wpcGlsl('vW', 'projY', 'vU')};
   float rDev = vR / max(wpc0, 1e-6) * dpr;
   // the screen's own frame at this pixel: the tube's heading on screen, the pixel's offset from its axis, and its distance from it (device px)
-  vec2 tS = vT.xy;
-  float tl = length(tS);
+  vec2 tS = vT.xy; float tl = length(tS);
   vec2 dvPx = gl_FragCoord.xy - (vCen.xy / vCen.z * 0.5 + 0.5) * res * dpr;
-  float dLat = tl > 1e-3 ? abs(dot(dvPx, vec2(-tS.y, tS.x) / tl)) : length(dvPx);
+  bool corner = circT > 0.9 && vNbr.z < -1500.0 && abs(vUv.x - 0.5) > 0.49999;   // (a corner's round end on the map: its edge is as far from the node as a wall from its axis)
+  float dLat = tl > 1e-3 ? abs(dot(dvPx, vec2(-tS.y, tS.x) / tl)) : length(dvPx); if (corner) dLat = length(dvPx);
   // the outline of the two tubes of a fork together is the outline of their UNION (neighbour.ts): where this pixel lies inside the other tube's lumen this tube draws no line, no fill past its own lumen, and no shade band (the other's
   // lumen opens there, lit). nbrK: how far inside, in device px, from 0 (on the other's wall) to 1 (half a pixel in).
   float nbrK = 0.0;
@@ -713,12 +712,10 @@ void main() {
   covC *= cavA;   // (plan 34e: a clot is never inside the cava: cut along the wall's own line with the vein, so its tone never paints over the wall's pixel of anti-aliasing)
   fadeHere = mix(fadeHere, vFade, covC);   // (plan 34b: the cava's opacity ramp is lifted in the clot's own pixels, before the dither and every fade discard: a thrombus is not the cava)
   if (cavA < 0.004) DROP(10);
-#ifdef VEIL
-  fadeHere *= veilK;
-#elif defined(SHADOW)
-  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
+#ifndef SHADOW
+  fadeHere *= veilCopy > 0.5 ? veilK : solidK;
 #else
-  fadeHere *= solidK;
+  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
 #endif
 #ifdef GLOW
   // THE GLOW'S MASK (glow.ts, glow-fx.ts): the picked vessel as it is drawn, in its colour as drawn, weighted by the pick's weight vHi (nothing at the vein's outer ends) and by its fades: premultiplied, painted into the mask texture
@@ -789,7 +786,7 @@ void main() {
     c = mix(c, mix(base, vec3(lum(base) > 0.5 ? 0.15 : 0.92), 0.5), smoothstep(0.62 - amt - nzW, 0.62 - amt + nzW, nz) * 0.3);
   }
 
-  // the flow heads, on the tube's surface as the 2D composite lays them
+  // the flow heads, on the tube's surface as the composite lays them
   float pxArc = fwPx;   // (derivatives taken at the top of main, before any discard)
   float acrossW = fwAw;
   // THE HEAD'S ARC ON THE SCREEN, not on the surface (25 Nov: heads bow when the tube tilts out of the screen). vUv.x is the arc of the AXIS point of this pixel's ring; the surface point sits a radius nearer the eye, so on a tilted tube its plane of constant arc
@@ -823,11 +820,12 @@ void main() {
   // (the same alpha as the body), is not drawn on a joined end's last stretch (a smooth join buries the cut) and is the look's casing ink taken most of the way to a deep tone of the vessel's own colour (never black, never white).
   float endK = vHi > 0.001 || nbrOn > 0.5 ? 1.0 : buryK(vUv.x * len * vU, (1.0 - vUv.x) * len * vU);
   float inkT = smoothstep(rDevAx - 0.5, rDevAx + 0.5, dLat) * endK * inkOn;
+  inkT = max(corner ? inkT * (1.0 - nbrK) : inkT, capInk(across));
 #ifdef VDBG
   if (dbgInk < 0.5) inkT = 0.0;
 #endif
   inkT *= 1.0 - nbrK;
-  if (nbrK > 0.5 && dLat > rDevAx + 0.5) DROP(12);
+  if (nbrK > 0.5 && dLat > rDevAx + 0.5) DROP(12); if (corner && dLat > rDevAx - 0.5 && dot(dvPx, tS) * (vUv.x - 0.5) < 0.0) DROP(12);
   // in the Circuit the outline also sits a little inside the vessel and fades inward, so on a dark map the edge still reads (the ink outside it is lost on the ground)
   float inDepth = clamp(${F(CIRC_INNER.R)} * rDevAx, ${F(CIRC_INNER.MIN_PX)} * dpr, ${F(CIRC_INNER.MAX_PX)} * dpr);   // (CSS px set, held in device px here: the same share of the line on every screen)
   c = mix(c, inkColorCirc, circT * ${F(CIRC_INNER.K)} * smoothstep(rDevAx - inDepth, rDevAx, dLat) * endK * inkOn * (1.0 - nbrK));   // (not inside the other tube's lumen: the union's outline has no line there)

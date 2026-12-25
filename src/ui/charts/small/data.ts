@@ -1,5 +1,5 @@
-// The all-patients chart's numbers from the engine (2D: visual-allpatients.js seriesWork). Each patient is the deck's own slides run again from a fresh model with a
-// reading on every day of every time-lapse; the 2D app asks its presenter's worker (ctx.run(steps, null)), this one asks the same worker message, 'sequence',
+// The all-patients chart's numbers from the engine (visual-allpatients.js seriesWork). Each patient is the deck's own slides run again from a fresh model with a
+// reading on every day of every time-lapse; visual-allpatients.js asked the presenter's worker (ctx.run(steps, null)), this one asks the same worker message, 'sequence',
 // through whatever `run` is given (EngineClient.sequence). Pure but for that call, so a test hands it a fake.
 import { cohortOf, cohortSteps, seriesOf, type DeckLike, type Series, type Step } from './model.ts';
 

@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { CelScene } from '../src/scene/scene.ts';
-import { steady, timeOf } from './timing.ts';
+import { steady, timeOf, stopwatch } from './timing.ts';
 
 test('a frame in Anatomy never builds the lobule vessels while the idle slices are still at it', () => {
   const scene = new CelScene();
@@ -19,7 +19,7 @@ test('a frame in Anatomy never builds the lobule vessels while the idle slices a
   // (ten frames whose worst is over the ceiling are drawn again before the test fails: tests/timing.ts)
   const worst = steady(() => Math.max(...Array.from({ length: 10 }, frame)), (w) => w < 80, (w) => w);
   assert.equal(lob.vesselsBuilt, false, 'a drawn frame did not build the lobule vessels');
-  assert.ok(worst < 80, `no frame took ${worst.toFixed(0)} ms (the build inside the frame took 218)`);
+  stopwatch(worst < 80, `no frame took ${worst.toFixed(0)} ms (the build inside the frame took 218)`);
   guard = 0; while (!scene.microPrimedNow && guard++ < 5000) scene.microStep();
   assert.equal(scene.microLive, true, 'once primed the frame steps them as before');
   scene.dispose();

@@ -107,7 +107,7 @@ test('the shortcut is Option + Shift + S by its place on the board, and nothing 
 });
 
 test('the wiring: a Settings row, the shortcut, words in one place, nothing off the app', () => {
-  assert.match(src('src/ui/settings/SettingsSheet.tsx'), /<CaptureRow \/>/);
+  assert.match(src('src/ui/settings/SettingsSheet.tsx'), /<CaptureRow paper=/);
   assert.match(src('src/ui/settings/SettingsSheet.tsx'), /captureScreen\(\{ settle: true \}\)/, 'the sheet lets go first so it is not in the picture');
   assert.match(src('src/ui/keys/useKeys.ts'), /isCaptureKey\(e\)/);
   const cap = src('src/ui/capture/capture.ts');

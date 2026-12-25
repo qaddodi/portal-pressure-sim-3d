@@ -1,5 +1,5 @@
 // The procedure layer: every device the Treat verbs and the decks put on the figure that is not a vessel (catheters, wires, balloons, the stent, the tamponade tube, bands). It owns their
-// objects, plays the 2D app's own choreography on the clock (`procFrame(kind, t)`, proc-anim.js: the same times, the same steps), and draws what that says. Nothing here is a loop of its own:
+// objects, plays the choreography on the clock (`procFrame(kind, t)`: the same times, the same steps), and draws what that says. Nothing here is a loop of its own:
 // `update(now)` is called from the scene's frame and answers whether it needs another.
 import { liveShapeVersion } from '../vessels/live-shape.ts';
 import type { CommDraw } from './bridge.ts';
@@ -7,11 +7,13 @@ import { publishProcedure } from '../../shared/procedure-state.ts';
 import { Group, type Vector3 } from 'three';
 import type { VesselObject } from '../vessels/vessel-object.ts';
 import { inVesselPass } from '../compositor.ts';
+import type { Job } from '../prepare.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import { ProcCatheter, type CatheterState, type RingName } from '../devices/catheters/proc-catheter.ts';
 import type { DeviceTone } from '../devices/device-object.ts';
-import { route3d, stopsOf } from './route3d.ts';
+import { bentAwaited, route3d, stopsOf } from './route3d.ts';
+import { routeOf } from './route.ts';
 import { StentDevice } from '../devices/stent/stent-device.ts';
 import { VeinStent, canStent } from '../devices/stent/vein-stent.ts';
 import { OSTIUM_U } from './ostium.ts';
@@ -25,21 +27,21 @@ import { dipsFrame, paracentesisAt, paracentesisFluidAt } from './instrument-fra
 import { Bands } from '../devices/bands.ts';
 import { GlueCast } from '../devices/glue-cast.ts';
 import type { ScopeDrive } from '../devices/probes/scope.ts';
-import { procFrame as procFrameJs, specOf, PROCS, MEASURES, GRAFTS, ENDO, PLUGS } from './copied/proc-anim.js';
+import { procFrame as procFrameJs, specOf, PROCS, MEASURES, GRAFTS, ENDO, PLUGS } from './kit/proc-anim.js';
 import { setDrawnDiameter } from '../../engine/tract-override.ts';
 import { TRACT_EDGE, TRACT_RELEASE_MS, TRACT_STENT_MM, tractDiameter, tractEdgeOf, tractTimes } from './tract.ts';
 import './instrument-specs.ts';   // (registers EVL, tamponade, DIPS, DSRS and paracentesis in the procedure table)
-import { CATH_END } from './copied/cath-arrival.js';
+import { CATH_END } from './kit/cath-arrival.js';
 import { type StepClock, makeStepClock, aim as aimClock, stepClock, landed } from './step-clock.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
 /** Every procedure in the table, for the catheters made ahead (prepareJobs). */
 const PREPARED_KINDS: readonly string[] = [PROCS, MEASURES, GRAFTS, ENDO, PLUGS].flatMap((t) => Object.keys(t as object));
 
 const procFrame = procFrameJs as (kind: string, t: number, stops?: Record<string, [number, number]> | null, into?: object | null, from?: number) => Rec;
-/** How a procedure's devices leave when the slide is left (2D presenter-lapse.js cathOut): the balloon and the column to nothing in 400 ms, the whole device's opacity in 650 ms, in place. */
+/** How a procedure's devices leave when the slide is left: the balloon and the column to nothing in 400 ms, the whole device's opacity in 650 ms, in place. */
 export const LEAVE_BALLOON_MS = 400, LEAVE_MS = 650;
-/** What the still column is, by procedure: the sclerosant (translucent warm white) for BRTO, BATO, CARTO and the shunt embolization; PARTO's is gelatin sponge, a pale gray, not a sclerosant. */
-const COLUMN_TONE: Record<string, DeviceTone> = { brto: 'trScler', brtoC6: 'trScler', bato: 'trScler', carto: 'trScler', parto: 'ptfe' };
+/** What the still column is, by procedure: the sclerosant (translucent warm white) for BRTO, BATO and the shunt embolization; gelatin sponge (pale gray) for PARTO and CARTO. */
+const COLUMN_TONE: Record<string, DeviceTone> = { brto: 'trScler', brtoC6: 'trScler', bato: 'trScler', carto: 'ptfe', parto: 'ptfe' };
 /** The scope's glue cast: how long it takes to fill, stands, and eases away. */
 export const EGD_FILL_MS = 1800, EGD_HOLD_MS = 2000, EGD_FADE_MS = 900;
 const smooth = (k: number): number => { const x = Math.min(1, Math.max(0, k)); return x * x * (3 - 2 * x); };
@@ -73,7 +75,7 @@ export interface DriveOptions {
 export interface PlayOptions {
   /** start and stop, ms of the procedure's own time (default: the whole of it) */
   from?: number; to?: number;
-  /** playback speed, 1 = the 2D app's pace */
+  /** playback speed, 1 = the normal pace */
   speed?: number;
   onFrame?: (r: Readonly<Rec>) => void;
   onEnd?: () => void;
@@ -83,7 +85,7 @@ export interface PlayOptions {
   keep?: boolean;
 }
 
-/** The colour of the reading ripples a `read` value names, by procedure (the 2D specs' ring1 and ring2). */
+/** The colour of the reading ripples a `read` value names, by procedure (the specs' ring1 and ring2). */
 export function ringOf(kind: string, read: number): RingName | null {
   if (!read) return null;
   if (kind === 'hvpgcath') return read === 1 ? 'free' : 'wedge';
@@ -101,13 +103,11 @@ export class ProcedureLayer {
   /** The devices easing out where they stand (stop/clear with a fade), or null. */
   private leaving: Leaving | null = null;
   private glueLast: GlueLast | null = null;
-  /** The HVPG catheter as the deck last put it (showHvpgState): while it stands in a reading's ring, the layer redraws it each frame with the clock moving on so the ring goes on pulsing (2D cathFrame ran for as long as the catheter was on). */
+  /** The HVPG catheter as the deck last put it (showHvpgState): while it stands in a reading's ring, the layer redraws it each frame so the ring goes on pulsing. */
   private held: { advance: number; balloon: number; column: number; ring: RingName | null; comm?: CommDraw } | null = null;
   private palette: Palette | null = null;
   private phone = false;
   private dirty = true;
-  /** kind → the catheter it drew last (so a stop can clear it) */
-  private lastKind: string | null = null;
   /** the shape of the last frame the layer drew, for tests and tags */
   readonly frame: Rec = { u: 0, balloon: 0, column: 0, opacity: 0, step: -1, shot: '', needle: 0, wire: 0, flash: 0, coil: 0, read: 0 };
 
@@ -139,10 +139,10 @@ export class ProcedureLayer {
    * made at the first play it held that frame 10 to 50 ms in node (its tube written along the whole route, tests/first-open-spikes.test.ts).
    * A parked catheter costs a frame nothing: it is laid again for a new width only once it is on the figure (ProcCatheter.setLive).
    */
-  prepareJobs(): [string, () => boolean | void][] {
+  prepareJobs(): [string, Job['run']][] {
     // (one catheter a route and balloon: kinds that share both share it)
     const seen = new Set<string>();
-    return PREPARED_KINDS.flatMap((k): [string, () => boolean | void][] => {
+    return PREPARED_KINDS.flatMap((k): [string, Job['run']][] => {
       const rk = this.routeKindOf(k), key = `${rk}|${(specOf(k) as { balloonSpan?: string } | null)?.balloonSpan ?? ''}`;
       if (!rk || seen.has(key)) return [];
       seen.add(key);
@@ -271,11 +271,12 @@ export class ProcedureLayer {
     const spec = specOf(kind) as { route?: string; graft?: boolean } | null;
     if (!spec || (spec.graft && !spec.route)) return null;   // (a graft has no catheter, unless its spec names a route: the DIPS's)
     const k = spec.route || kind;
-    return route3d(k) ? k : null;
+    // (the flat route says whether there is one: route3d lays its corners, 16 to 660 ms each, and asked here it laid every route under the splash)
+    return routeOf(k) ? k : null;
   }
 
   /** One catheter made ahead a step at a time (ProcCatheter assembles in steps); one a frame asked for first is the one used, and this job finds it made. */
-  private catheterSteps(kind: string): () => boolean {
+  private catheterSteps(kind: string): () => boolean | 'later' {
     let steps: { g?: Generator<void, void, void> } | null = null, c: ProcCatheter | null = null, routed = false;
     let lay: Generator<void, void, void> | null = null;
     return () => {
@@ -283,6 +284,8 @@ export class ProcedureLayer {
       if (lay) return !lay.next().done;
       if (this.gone || !rk || this.caths.has(key)) return false;
       if (!steps) {
+        // (the route worker is still laying its corners: the queue's other jobs go first, and the page does not lay them itself)
+        if (!routed && bentAwaited(rk)) return 'later';
         if (!routed) { routed = !!route3d(rk); return true; }   // (the route is one step of its own: it is cached for every catheter that rides it)
         steps = {}; c = new ProcCatheter(route3d(rk)!, this.shared, (specOf(kind) as { balloonSpan?: string } | null)?.balloonSpan ?? null, steps);
       }
@@ -320,7 +323,7 @@ export class ProcedureLayer {
     return r3 ? stopsOf(r3) : null;
   }
 
-  /** A procedure's frame at t: the 2D table's, and the DIPS's catheter written over its graft frame (instrument-frames.ts). */
+  /** A procedure's frame at t: the table's, and the DIPS's catheter written over its graft frame (instrument-frames.ts). */
   private frameOf(kind: string, t: number, into: Rec): Rec {
     const stops = this.stopsFor(kind), f = procFrame(kind, t, stops, into);
     return kind === 'dips' ? dipsFrame(f, t, stops) : f;
@@ -330,7 +333,7 @@ export class ProcedureLayer {
     const c = this.catheterFor(kind);
     if (kind === 'paracentesis') this.paracentesis.set(paracentesisAt(clock), rec.opacity, paracentesisFluidAt(clock));
     if (this.shown && this.shown !== c) this.shown.set({ ...this.shown.current, u: 0, opacity: 0 });
-    this.shown = c; this.lastKind = kind; this.held = null; this.leaving = null;
+    this.shown = c; this.held = null; this.leaving = null;
     Object.assign(this.frame, rec);
     this.driveTract(kind, clock);
     if (kind === 'eusglue') {
@@ -356,7 +359,7 @@ export class ProcedureLayer {
     const rec = { ...this.frame, u: advance, balloon, column, opacity: advance > 0.001 ? 1 : 0, step: -1, shot: '', needle: 0, wire: 0, flash: 0, coil: 0, read: 0 } as Rec;
     const c = this.catheterFor('hvpgcath');
     if (this.shown && this.shown !== c) this.shown.set({ ...this.shown.current, u: 0, opacity: 0 });
-    this.shown = c; this.lastKind = 'hvpgcath'; this.leaving = null;
+    this.shown = c; this.leaving = null;
     this.held = advance > 0.001 ? { advance, balloon, column, ring, comm } : null;
     Object.assign(this.frame, rec);
     const bridge = { ahead: comm?.ahead ?? 1, bridge: comm?.bridge ?? 0, leak: comm?.leak ?? 0 };
@@ -367,7 +370,7 @@ export class ProcedureLayer {
   /** Where a catheter step ends, the HVPG's route, free, wedge, result and blocked (cath-arrival.js CATH_END), at once; `advance` is how far in the tip is (0..1). */
   showHvpg(mode: keyof typeof CATH_END, advance = 1, clock = 0): void {
     const e = CATH_END[mode];
-    // a blocked hepatic vein: the tip only reaches the ostium (2D stage-cath.js `ostium`), however far in the caller says
+    // a blocked hepatic vein: the tip only reaches the ostium, however far in the caller says
     this.showHvpgState(mode === 'blocked' ? advance * OSTIUM_U : advance, e.balloon, e.ring as RingName | null, clock);
   }
 
@@ -401,7 +404,7 @@ export class ProcedureLayer {
     s.rewind = goal <= 0; s.arrived = landed(s.clk) && !s.rewind; this.dirty = true; this.publish();
     return true;
   }
-  /** Hold the driven procedure still until `until` (ms on the scene's clock): the camera is on its way to the step's shot, and no step starts with the camera moving (2D `still`). */
+  /** Hold the driven procedure still until `until` (ms on the scene's clock): the camera is on its way to the step's shot, and no step starts with the camera moving. */
   // (a played run is held the same way: free play's runs (the Tests' Watch row, the PPG by IR, a case's look) wait for their step's shot as a talk's driven step does, ui/deck/step-camera.ts)
   pauseUntil(until: number): void {
     if (this.step) { this.step.pauseUntil = Math.max(this.step.pauseUntil, until); this.dirty = true; }
@@ -429,7 +432,7 @@ export class ProcedureLayer {
   /** The scope's glue goes into the fundal varix: the cast fills, stands, then eases away (the ring and X the model leaves are the vessel's, not this). */
   playEgdGlue(): void { this.stop(false); this.egd = { t: 0 }; this.dirty = true; }
 
-  /** Take the devices off the figure: at once, or (`fadeMs`) easing out in place as 2D's cathOut does when a slide is left, so nothing pops (the device a leaving slide's step left standing, the glue's coil and cast). */
+  /** Take the devices off the figure: at once, or (`fadeMs`) easing out in place (cathOut) when a slide is left, so nothing pops (a leaving slide's step device, the glue's coil and cast). */
   clear(fadeMs = 0): void {
     const c0 = this.shown, g0 = this.glueLast;
     this.egd = null;
@@ -443,7 +446,6 @@ export class ProcedureLayer {
     this.glue.clear(); this.glueDrive = null; this.paracentesis.clear();
     this.shown = null; this.held = null; this.dirty = true;
   }
-
 
   /** The tip's scene position now, for tags and the camera (null with no catheter out). */
   /** The wedge's amber tint on the vessels (ProcCatheter.wedgeTint), or null. */
@@ -462,16 +464,17 @@ export class ProcedureLayer {
    *  lets it run (debug/snapshot/host-lib.ts asleep); HVPG 3 "FHVP recorded with the tip free" waited 2 x 400 ms on it, his 12 Dec 9d9eba9a run. */
   get loopOnly(): boolean { return this.ringOnly; }
   private ringOnly = false;
-  update(now: number): boolean {
-    const moving = this.advance(now);
+  /** `motionDt`: the frame's motion (the one stall rule); a timed run moves by it, so a stalled frame pauses the run where it stood. A hand-turned update without it reads page time. */
+  update(now: number, motionDt?: number): boolean {
+    const moving = this.advance(now, motionDt);
     this.publish();   // (what the frame left, for the page's cards: shared/procedure-state.ts)
     return moving;
   }
   /** Tell the page what is on the figure (it must not reach into the scene to ask). */
   private publish(): void { publishProcedure(this.playing, this.driven); }
-  private advance(now: number): boolean {
+  private advance(now: number, motionDt?: number): boolean {
     this.ringOnly = false;
-    const dt = this.lastTick < 0 ? 16 : Math.min(clock.hitchCap(100), now - this.lastTick); this.lastTick = now;
+    const dt = motionDt ?? (this.lastTick < 0 ? 16 : Math.min(clock.hitchCap(MOTION_HITCH_MS), now - this.lastTick)); this.lastTick = now;
     // (a vessel the device lies in was drawn at another shape: the device is laid again on it, so a shunt that curves as it fills carries its catheter and column with it)
     { const sv = liveShapeVersion(); if (sv !== this.shapeSeen) { this.shapeSeen = sv; if (this.shown?.refollow()) this.dirty = true; this.glue.sync(null); } }
     let stentMoving = this.releaseTract(dt);
@@ -517,7 +520,8 @@ export class ProcedureLayer {
     if (r) {
       // (the camera is landing on the step's shot: the run's time stands where it is, its clock moved on with the page's)
       if (now < r.pauseUntil) { r.t0 = now - (r.t - r.from) / r.speed; return true; }
-      const t = Math.min(r.to, r.from + (now - r.t0) * r.speed);
+      const t = Math.min(r.to, motionDt === undefined ? r.from + (now - r.t0) * r.speed : r.t + motionDt * r.speed);
+      r.t0 = now - (t - r.from) / r.speed;
       r.t = t;
       this.draw(r.kind, this.frameOf(r.kind, t, r.rec), t);
       r.onFrame?.(this.frame);

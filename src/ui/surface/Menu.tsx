@@ -5,18 +5,19 @@
 //   2. where: floating, by its opener through shell/place.ts (placePopover, or placeAt for the main menu), cut by fitRoom to the room between the top bar and the foot; a sheet rests on the dock
 //   3. head: a sheet has one grab bar, its title and one X (surface/parts.tsx); a floating menu none, unless it has a field (the main menu) or asks for one (the slide list): menu-head.ts headOf
 //   4. motion: mounted on open and kept for its leave by the one usePresence (surface/presence.ts says why), for leaveMs('menu', mode) (surface/motion.ts); the entrance and the leave are the
-//      2D stylesheet's own (`.menu` slide-from-edge and `.leaving`, a sheet's mn-sheet-in and mn-sheet-out in menu-motion.css)
+//      the stylesheet's own (`.menu` slide-from-edge and `.leaving`, a sheet's mn-sheet-in and mn-sheet-out in menu-motion.css)
 //   5. closing: a press outside it and its opener (surface/outside.ts), a press on the sheet's scrim, its X, a pull down in sheet mode (shell/sheet-swipe.ts),
 //      a choice (its rows), the opener (a toggle);
 //      Esc is the one Esc order's (keys/escape.ts for the shell's menus, the presenter's keys for the slide list)
 //   6. no room is taken from the figure: a menu stands over it
 //   7. mount: the sheets clip (shell/SheetClip.tsx), outside every bar, so no bar's transform can be its containing block (20 Nov: the speed menu landed below the page); the slide list stays
 //      in the deck layer (`inline`), where the deck's stylesheet places it and its key rules reach it
-// Each menu keeps the 2D class names its lifted stylesheet draws it by (menu-head.ts MENU_SKINS). A page pushed over a menu's rows (Settings' History, Help, Advanced and Figure pages) is
+// Each menu keeps the class names its lifted stylesheet draws it by (menu-head.ts MENU_SKINS). A page pushed over a menu's rows (Settings' History, Help, Advanced and Figure pages) is
 // surface/page-push.ts, the one pusher of the menus and of Treat's Changes page.
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode, type RefObject } from 'react';
 import { createPortal } from 'react-dom';
 import { useShell } from '../shell/store.ts';
+import { markOverScreen } from '../shell/frost-by-view.ts';
 import { readBox } from '../layout-snap.ts';
 import { useSheetSwipe } from '../shell/use-sheet-swipe.ts';
 import { placeAt, placePopover, stageTop, type PlaceOpts } from '../shell/place.ts';
@@ -30,9 +31,11 @@ import { usePresence } from './presence.ts';
 import { useOutsidePress } from './outside.ts';
 import { CloseX, GrabBar } from './parts.tsx';
 import { focusables } from './dialog-stack.ts';
+import { escapeInField } from './layers.ts';
 import { trapStep, menuFocusTarget } from './dialog-fit.ts';
 import { menuDomId } from './kinds.ts';
 import { MENU_SKINS, headOf, type MenuId, type MenuSkin, type MenuWidth } from './menu-head.ts';
+import { SrHeading, heading, LEVEL } from '../a11y/headings.tsx';
 import './menu.css';
 
 export type { MenuId, MenuSkin, MenuWidth };
@@ -88,13 +91,15 @@ export function useMenu(id: MenuId, { state, from = id, align: wanted = 'start',
       if (!a) centre(el);
       else if (at) placeAt(el, a, at);
       else placePopover(el, a, { align, place: side });
+      markOverScreen(el, false);
     };
     put();
     const vv = window.visualViewport;
     addEventListener('resize', put); vv?.addEventListener('resize', put); vv?.addEventListener('scroll', put);
     return () => { removeEventListener('resize', put); vv?.removeEventListener('resize', put); vv?.removeEventListener('scroll', put); };
   }, [shown, sheet, from, wanted, side, atKey]);
-  // a sheet follows a pull down and closes past a short one (2D util.js swipeSheet); it is in the page only while shown, and the hook wires whichever element is there
+  useLayoutEffect(() => { if (shown && sheet && ref.current) markOverScreen(ref.current, true); }, [shown, sheet]);
+  // a sheet follows a pull down and closes past a short one (util.js swipeSheet); it is in the page only while shown, and the hook wires whichever element is there
   useSheetSwipe(ref, close, () => sheet, shown);
   useMenuFocus(ref, open);
   return { id, open, mode, sheet, shown, leaving, ref, close, pressClose };
@@ -131,13 +136,13 @@ export function menuKey(e: { key: string; shiftKey: boolean; preventDefault(): v
   return true;
 }
 
-/** A page pushed inside a menu (2D util.js menuPush): History, Help, Advanced and Figure's More from Settings. It lies over the menu's rows at the menu's own height and scrolls by itself. */
+/** A page pushed inside a menu (util.js menuPush): History, Help, Advanced and Figure's More from Settings. It lies over the menu's rows at the menu's own height and scrolls by itself. */
 export interface MenuPage { back: string; title: string; body: ReactNode }
-/** A page stays mounted while its slide runs: 2D --d-small (page-push.ts) and a frame or two. */
+/** A page stays mounted while its slide runs: --d-small (page-push.ts) and a frame or two. */
 const PAGE_MS = D_SMALL + LEAVE_SLACK_MS;
-interface Geo { h: number; top: number; ch: number }
+interface Geo { h: number; top: number }
 
-/** The page over a menu's rows, on 2D's pushPage: it slides in, follows a swipe right and slides away; `pushed` going false (or a back tap) sends it back first. */
+/** The page over a menu's rows, on pushPage: it slides in, follows a swipe right and slides away; `pushed` going false (or a back tap) sends it back first. */
 function MenuPageView({ page, pushed, geo, leaving, onBack, onClose }: { page: MenuPage; pushed: boolean; geo: Geo | null; leaving: boolean; onBack(): void; onClose(): void }) {
   const el = useRef<HTMLDivElement>(null);
   const push = useRef<Push | null>(null);
@@ -153,10 +158,10 @@ function MenuPageView({ page, pushed, geo, leaving, onBack, onClose }: { page: M
   }, []);
   useEffect(() => { if (!pushed && !leaving) push.current?.pop(0); }, [pushed, leaving]);
   return (
-    <div ref={el} className="menu-page" role="group" aria-label={page.title} inert={!pushed} style={geo ? { top: geo.top, height: geo.ch } : undefined}>
+    <div ref={el} className="menu-page" role="group" aria-label={page.title} inert={!pushed} style={geo ? { top: geo.top, height: '100%' } : undefined}>
       <div className="sheet-head">
         <button type="button" className="menu-item menu-back" onClick={() => push.current?.pop(0)}><I n="chev-left" />{page.back}</button>
-        <span className="sheet-t">{page.title}</span>
+        <span className="sheet-t" {...heading(LEVEL.section)}>{page.title}</span>
         <CloseX onClose={onClose} />
       </div>
       {page.body}
@@ -166,10 +171,10 @@ function MenuPageView({ page, pushed, geo, leaving, onBack, onClose }: { page: M
 
 export interface MenuProps extends MenuPlace {
   id: MenuId; label: string; /** the head's words (a sheet's, and a floating one's that asks for a head) */ title: string;
-  skin?: MenuSkin; /** the menu's own 2D class (app-menu, fr-pop, layers-pop) */ cls?: string; width?: MenuWidth;
+  skin?: MenuSkin; /** the menu's own class (app-menu, fr-pop, layers-pop) */ cls?: string; width?: MenuWidth;
   state?: MenuState; /** the shell's hooks, when the menu called useMenu itself */ ctl?: MenuCtl; mount?: 'sheets' | 'inline';
   /** a field that stands in the title's place, in both modes (the main menu's search) */ field?: ReactNode; /** a head when it floats too */ headAlways?: boolean; closeLabel?: string;
-  /** the page pushed over the rows (and `onBack` to pop it); a menu that passes `onBack` keeps its rows in `.menu-root`, as 2D does */ page?: MenuPage | null; onBack?: () => void;
+  /** the page pushed over the rows (and `onBack` to pop it); a menu that passes `onBack` keeps its rows in `.menu-root` */ page?: MenuPage | null; onBack?: () => void;
   extraCls?: string; data?: Record<`data-${string}`, string>; onKeyDown?(e: KeyboardEvent<HTMLDivElement>): void;
   /** laid beside the menu in its clip (the main menu's preview card) */ beside?: ReactNode; children: ReactNode;
 }
@@ -196,17 +201,21 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const [geo, setGeo] = useState<Geo | null>(null);
   useLayoutEffect(() => {
     const el = ref.current;
-    if (page && open && el && !geo) setGeo({ h: el.offsetHeight, top: el.scrollTop, ch: el.clientHeight });
+    // lint-ok layout-read: read once, in the tap that pushes the page
+    if (page && open && el && !geo) setGeo({ h: el.offsetHeight, top: el.scrollTop });
     else if (!pg.shown && geo) setGeo(null);
   }, [page, open, pg.shown, geo, ref]);
   const found = useSheetRoot(), root = mount === 'sheets' ? found : null;
   if (!shown || (mount === 'sheets' && !root)) return null;
   const h = headOf(mode, { field: field != null, always: headAlways });
+  // (the menu's title is its h2: the head's own words when a head shows them, else a name only a reader meets)
+  const titled = h.head && h.title === 'title';
   const rows = (<>
+    {!titled && <SrHeading level={LEVEL.menu}>{title}</SrHeading>}
     {h.grab && <GrabBar />}
     {h.head && (
       <div className={s.head}>
-        {h.title === 'field' ? field : <span className={s.title || undefined}>{title}</span>}
+        {h.title === 'field' ? field : <span className={s.title || undefined} {...heading(LEVEL.menu)}>{title}</span>}
         <CloseX label={closeLabel} onClose={close} className={s.x || undefined} />
       </div>
     )}
@@ -215,9 +224,15 @@ function MenuFrame(p: MenuProps & { ctl: MenuCtl }) {
   const pushed = !!onBack && !!page && open;
   const style: CSSProperties = { ...(skin === 'jump' && !sheet ? FROM_CORNER : {}), ...(onBack && geo && pg.shown ? { height: geo.h } : {}) };
   const cn = [s.base, cls, sheet && s.sheet, leaving && s.leaving, pushed && 'pushed', extraCls, 'sf-menu'].filter(Boolean).join(' ');
+  const keyDown = (e: KeyboardEvent<HTMLDivElement>): void => {
+    onKeyDown?.(e);
+    // (Esc in a plain field closes the menu: the page's keys leave a field every key, 19 Dec review F-2)
+    if (open && escapeInField({ key: e.key, isComposing: e.nativeEvent.isComposing, defaultPrevented: e.defaultPrevented, target: e.target })) { e.preventDefault(); close(); return; }
+    if (!e.defaultPrevented && open && sheet) menuKey(e, e.currentTarget);
+  };
   const menu = (
     <div ref={ref} id={menuDomId(id)} className={cn} data-glass role="dialog" aria-modal={sheet || undefined} aria-label={label} data-kind={id} data-mode={mode} data-w={width} data-open={open}
-      inert={!open} tabIndex={-1} style={style} onKeyDown={(e) => { onKeyDown?.(e); if (!e.defaultPrevented && open && sheet) menuKey(e, e.currentTarget); }} {...data}>
+      inert={!open} tabIndex={-1} style={style} onKeyDown={keyDown} {...data}>
       {onBack ? <div className="menu-root" inert={pushed}>{rows}</div> : rows}
       {onBack && pg.shown && kept.current && <MenuPageView page={kept.current} pushed={pushed} geo={geo} leaving={leaving} onBack={onBack} onClose={close} />}
     </div>

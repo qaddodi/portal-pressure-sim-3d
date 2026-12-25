@@ -7,8 +7,8 @@
 import './boot/started.ts';
 import { appStylesReady } from './boot/styles.ts';
 import { plainPage } from './boot/plain-page.ts';
-import { isPreview } from './ui/debug/gate.ts';
-import { flagOn, flagValue, debugPage, auditPage } from './ui/debug/flags.ts';
+import { isPreview } from './shared/debug/gate.ts';
+import { flagOn, flagValue, debugPage, auditPage } from './shared/debug/flags.ts';
 
 /** False in the live site's build (VITE_CHANNEL=live, set by the Pages workflow for main): the bundler then drops every branch below that opens a debug tool, so the debug chunks are not built, not downloaded and not held offline.
  *  On the preview copy and in a local run it is true, and each tool still asks isPreview()/its flag's gate. tests/live-no-debug.test.ts holds this. */
@@ -29,6 +29,21 @@ async function plain(): Promise<boolean> {
     const { run } = await import('./ui/deck/presenter-window.ts');
     await styles;
     run();
+    return true;
+  }
+  // ?remote#<code>: the iPhone remote of a talk, opened from the code on the Mac's title slide (docs/approved/lecture-remote.md). A picture and words, no engine, no GL.
+  if (new URLSearchParams(location.search).has('remote')) {
+    const { run } = await import('./ui/deck/remote/remote-phone.tsx');
+    await styles;
+    run();
+    return true;
+  }
+  // ?take=<talk>: the page a phone opens from the code on a talk's last slide (docs/approved/take-home.md). The talk and its notes, no engine, no GL.
+  const takeOf = new URLSearchParams(location.search).get('take');
+  if (takeOf) {
+    const { run } = await import('./ui/deck/take/take-page.tsx');
+    await styles;
+    run(takeOf);
     return true;
   }
   // ?notes=<talk>: a talk's printed notes, which Print notes leaves the app for (same tab).

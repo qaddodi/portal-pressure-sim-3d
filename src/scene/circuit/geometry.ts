@@ -3,7 +3,7 @@
 // are read at the same arc-length share, so the tube is one mesh in both views and the morph is only a move of its vertices. Nothing is built per frame.
 import { BufferAttribute, type BufferGeometry } from 'three';
 import type { VesselGeometry } from '../anatomy/vessel-tube.ts';
-import { COURSES, type CircuitCourse } from './course.ts';
+import { type CircuitCourse } from './course.ts';
 import { encode } from './frame.ts';
 import { sceneToMap } from './map.ts';
 import { peelRank } from './peel.ts';
@@ -17,7 +17,7 @@ export const CIRCUIT_ATTRIBUTES = ['cC', 'tC', 'fr', 'pk', 'cl', 'turn'] as cons
 export const CIRCUIT_ATTRIBUTE_SIZE: Readonly<Record<(typeof CIRCUIT_ATTRIBUTES)[number], number>> = { cC: 3, tC: 3, fr: 3, pk: 2, cl: 2, turn: 1 };
 
 /** A vessel with no map course (a fan of tributaries, the liver's branching veins) gets the morph's attributes as zeros, so the shader's `cl.y <= 0` guard (circuit/shader.ts: the vertex stays where it is and
- *  fades by 2D's `1 - 2 * T0`) reads a real attribute and never relies on what a missing one defaults to. Attributes it already has are kept. */
+ *  fades by `1 - 2 * T0`) reads a real attribute and never relies on what a missing one defaults to. Attributes it already has are kept. */
 export function withCircuitAttributes(g: BufferGeometry): BufferGeometry {
   const n = g.getAttribute('position').count;
   for (const name of CIRCUIT_ATTRIBUTES) if (!g.getAttribute(name)) g.setAttribute(name, new BufferAttribute(new Float32Array(n * CIRCUIT_ATTRIBUTE_SIZE[name]), CIRCUIT_ATTRIBUTE_SIZE[name]));

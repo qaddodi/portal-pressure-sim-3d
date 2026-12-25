@@ -19,7 +19,7 @@ import { PINCH_W } from '../src/scene/vessels/glsl-shared.ts';
 import { DSRS_STUMP } from '../scripts/shunt-route/sewn-route.ts';
 import { arcOf, type RouteVessel, type V } from '../scripts/shunt-route/shunt-router.ts';
 import { routeVessels } from '../scripts/shunt-route/shunt-jobs.ts';
-import { UNITS_PER_SCENE } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE } from '../src/scene/figure-frame.ts';
 import type { VesselObject } from '../src/scene/vessels/vessel-object.ts';
 import { skinKey, membersOf, partKeyOf, partIdsOf, expectedPartKeys, PART_FOLDED } from './skin-names-lib.ts';
 
@@ -102,7 +102,7 @@ test('SVD with the shunt: the skin is {V_SPL, S_DSR} (or {V_SPL, S_DSR, C2}), th
       assert.equal(foldedTriangles(p.mesh.position, p.mesh.normal, p.mesh.index).length, 0, `${n} ${k}: no folded triangle`);
       // the shunt is half of the run it stands for, whatever the growing rule says of a branch
       // (placed anatomy: a shunt carries the run on when it leaves along the vein's line (within THROUGH_DEG of straight); the placed Warren shunt leaves the splenic vein 49 degrees off its line, toward the renal vein below, and the end-to-side
-      //  portocaval the splenic vein 39 degrees off. A straight capsule from seam to seam would cut that corner, so those parts are a BEND of the two (each its own capsule, blended): unpaired, and no fold or bulge (above). The 2D shunts ran on the line)
+      //  portocaval the splenic vein 39 degrees off. A straight capsule cuts that corner, so those are a BEND of the two (two capsules, blended): no fold or bulge on the line)
       const sh = idsOf(n, k).indexOf(n === svdKey ? 'S_DSR' : 'S_PC'), vi = idsOf(n, k).indexOf(n === svdKey ? vein : 'SV_CONF');
       const od = (a: ArmAxis): number[] => { const d = [0, 1, 2].map((i) => a.pts[3][i]! - a.pts[2][i]!), l = Math.hypot(d[0]!, d[1]!, d[2]!); return d.map((x) => x / l); };
       const straight = od(ax[sh]!).reduce((t, x, i) => t + x * od(ax[vi]!)[i]!, 0) < -Math.cos((THROUGH_DEG * Math.PI) / 180);

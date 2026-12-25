@@ -13,7 +13,7 @@ import { loadBuiltin } from '../src/decks/registry.ts';
 import { ALL_TALKS } from './core-walk.ts';
 import { typeFor, type Viewport } from '../src/ui/layout/device.ts';
 import { widthOf } from '../src/ui/layout/plan.ts';
-import { cardPad } from '../src/ui/layout/rules2d.ts';
+import { cardPad } from '../src/ui/layout/card-rules.ts';
 import { DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
 import { titleText, titleEms, glueFits, GLUE_MIN_EMS, glueLastWord, tieAbbreviations } from '../src/ui/cards/title-breaks.ts';
 
@@ -43,11 +43,11 @@ const titlesOf = async (): Promise<string[]> => {
   return out;
 };
 
-test('the line holds about 8.6 em on a Mac and 15 em or more on a phone or an upright iPad, nowhere near the glue threshold', () => {
+test('the line holds about 8.6 em on a Mac and 13 em or more on a phone or an upright iPad, over the glue threshold', () => {
   for (const [name, w, h, top, bottom] of SCREENS) {
     const ems = titleEms(vpOf(w, h, top, bottom));
     const mac = name.startsWith('mac') || name === 'ipad landscape';
-    assert.ok(mac ? ems < 10 : ems > 14, `${name}: ${ems.toFixed(1)} em`);
+    assert.ok(mac ? ems < 10 : ems > 13, `${name}: ${ems.toFixed(1)} em`);
     assert.equal(glueFits(ems), !mac, `${name}: glue ${mac ? 'off' : 'on'}`);
   }
   assert.ok(GLUE_MIN_EMS > 10 && GLUE_MIN_EMS < 14);

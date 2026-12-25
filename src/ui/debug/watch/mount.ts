@@ -1,12 +1,12 @@
 // ?watch (and ?debug): the motion recorder on the page. One system on the clock's last phase samples every frame that runs; a slow timer samples a resting page
 // twice a second so the history shows "nothing moved" too. A small dot sits at the screen's foot: grey while the last 20 seconds are clean, red with the count when a motion
-// rule fired; a tap lists the findings and Copy puts them on the clipboard in the 2D app's words. Nothing is written per frame (the dot changes once a second).
+// rule fired; a tap lists the findings and Copy puts them on the clipboard. Nothing is written per frame (the dot changes once a second).
 import { clock } from '../../../clock/frame.ts';
 import { useShell } from '../../shell/store.ts';
 import { createRecorder, type Recorder } from './recorder.ts';
 import { domSources } from './sources.ts';
 import { attach } from '../pps.ts';
-import { findingText } from '../core/rules.copied.js';
+import { findingText } from '../core/rules.js';
 
 let rec: Recorder | null = null;
 export const recorder = (): Recorder | null => rec;

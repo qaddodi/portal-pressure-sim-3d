@@ -1,10 +1,10 @@
-// Where the 2D circuit's map stands in the 3D scene. The map is a flat plate in the scene, facing the camera, written in the 2D app's own units (VB_CIRC: x runs right, y down)
-// and carried into scene units by one scale; the quarter turn that stands it upright (flow bottom to top) is applied to the course about the map's centre, as the 2D
+// Where the circuit's map stands in the 3D scene. The map is a flat plate in the scene, facing the camera, written in its own units (VB_CIRC: x runs right, y down)
+// and carried into scene units by one scale; the quarter turn that stands it upright (flow bottom to top) is applied to the course about the map's centre,
 // app lays the circuit's side out already turned (circ-turn.js), and is the same turn in the shader (shader.ts circRotate) and here.
-import { VB_CIRC } from './data.copied.ts';
+import { VB_CIRC } from './data.ts';
 
-/** Scene units per map unit. The 3D body's warp scales the 2D anatomy by 0.0054 across and 0.0075 up; the map keeps the mean, so a vessel of a given diameter is as thick
- *  against its lane as it is against the 2D map's. */
+/** Scene units per map unit. The 3D body's warp scales the anatomy by 0.0054 across and 0.0075 up; the map keeps the mean, so a vessel of a given diameter is as thick
+ *  against its lane as it is against the map's. */
 export const MAP_K = 0.0065;
 /** The map's centre in the scene, and the plane's depth (the camera looks straight at it). */
 export const MAP_CENTRE = { x: 0, y: 0.45, z: 0 } as const;
@@ -34,7 +34,7 @@ export function turnScenePt(x: number, y: number, rr: number, out: [number, numb
 }
 
 
-/** 2D's circBoost (stage-tubes.js): the map's lines are drawn up to 1.75 times wide when the map is small on screen, `sc` being the map's CSS pixels per map unit (10 / (15 * sc), between 1 and 1.75). */
+/** circBoost (stage-tubes.js): the map's lines are drawn up to 1.75 times wide when the map is small on screen, `sc` being the map's CSS pixels per map unit (10 / (15 * sc), between 1 and 1.75). */
 export const circBoostOf = (sc: number): number => (sc > 0 ? Math.min(1.75, Math.max(1, 10 / (15 * sc))) : 1.75);
 /** The map's CSS pixels per map unit for a camera: the figure's scene units under one CSS pixel are `dist * 2 / (stageH * P11)` (the vessel shader's own `wpc`), a map unit is MAP_K of them. */
 export const mapPxPerUnit = (stageH: number, p11: number, dist: number): number => (dist > 0 ? (stageH * p11 * MAP_K) / (2 * dist) : 0);

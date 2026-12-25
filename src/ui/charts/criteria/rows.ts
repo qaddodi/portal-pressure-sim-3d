@@ -1,4 +1,4 @@
-// The criteria card's rule list as data (ported from the 2D app's tool-criteria.js): a row as written is read into one shape, a live row is judged
+// The criteria card's rule list as data (ported from the tool-criteria.js): a row as written is read into one shape, a live row is judged
 // against the model's reading as its tile prints it, a cut-off and a verdict are split into the parts the card sets in different type.
 import { fmt, shown, tile, unitAfter, NOT_SHOWN, type Fingerprint } from '../fmt.ts';
 import { scaleOf } from '../../cards/ratings.ts';

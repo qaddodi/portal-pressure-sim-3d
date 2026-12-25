@@ -4,11 +4,11 @@ import { deepFreeze } from '../core/physiology.js';
 export const TRY_READINGS = {
   "normal": {"whvp":8,"fhvp":6,"ra":3,"lsm":5,"plt":250,"spleen":11,"asc":0,"varix":0},
   "compensated": {"whvp":17,"fhvp":6,"ra":4,"lsm":21,"plt":95,"spleen":15,"varix":1},
-  "decompensated": {"whvp":27,"fhvp":8,"ra":6,"lsm":50,"plt":45,"spleen":19,"asc":2,"saag":2,"varix":2},
-  "psvd": {"whvp":9,"fhvp":6,"ra":4,"lsm":5,"ssm":49,"spleen":15,"plt":90,"varix":1},
-  "pvt": {"whvp":9,"fhvp":7,"lsm":5,"spleen":16,"plt":80,"pvVel":3,"varix":1},
-  "ivcweb": {"whvp":18,"fhvp":17,"ivc":17,"ra":4,"asc":1,"lsm":24},
-  "rhf": {"whvp":19,"fhvp":18,"ra":17,"lsm":27,"asc":2,"saag":1.4,"plt":210,"spleen":12},
-  "cirrhosis-rhf": {"whvp":21,"fhvp":11,"ra":9,"lsm":31,"plt":90,"spleen":15,"asc":0},
+  "decompensated": {"whvp":28,"fhvp":8,"ra":6,"lsm":50,"plt":45,"spleen":20,"asc":2,"saag":2,"varix":2},
+  "psvd": {"whvp":9,"fhvp":7,"ra":4,"lsm":5,"ssm":50,"spleen":16,"plt":90,"varix":1},
+  "pvt": {"whvp":9,"fhvp":7,"lsm":5,"spleen":16,"plt":75,"pvVel":4,"varix":1},
+  "ivcweb": {"whvp":18,"fhvp":17,"ivc":17,"ra":4,"asc":1,"lsm":25},
+  "rhf": {"whvp":19,"fhvp":18,"ra":17,"lsm":27,"asc":2,"saag":1.4,"plt":205,"spleen":12},
+  "cirrhosis-rhf": {"whvp":21,"fhvp":11,"ra":9,"lsm":31,"plt":90,"spleen":16,"asc":0},
 };
 deepFreeze(TRY_READINGS);

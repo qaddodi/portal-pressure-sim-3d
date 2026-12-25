@@ -1,5 +1,5 @@
-// The trial card as data (ported from the 2D app's tool-trial.js): one landmark trial, laid out at a width and a base type size. Pure: the same trial,
-// width, size and fit always give the same drawing. The trial records and the fit rules are copied from the 2D app by the retired copy script.
+// The trial card as data: one landmark trial, laid out at a width and a base type size. Pure: the same trial,
+// width, size and fit always give the same drawing. The trial records and the fit rules are copied by script.
 import { TRIALS, type Trial, type TrialArm } from './trials.generated.ts';
 import { lcFirst } from './trial-fit.generated.js';
 import type { Measure } from '../flows/layout.ts';
@@ -16,10 +16,10 @@ export const ALL_LINES = Infinity;
 /** What fitTrial answers for a patient. */
 export interface Fit { verdict: 'fits' | 'no' | 'unknown'; rows?: { rule?: string; state?: string; value?: unknown }[]; met?: number; of?: number }
 
-/** look → [weight, size in em of the base size] (the 2D chart-looks/trial.js TYPE table: one table the layout measures with, so what is measured is what is drawn). */
+/** look → [weight, size in em of the base size] (the TYPE table: one table the layout measures with, so what is measured is what is drawn). */
 export const TYPE: Record<string, readonly [number, number]> = {
   'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.big': [600, 4.75], 'trial.n': [500, 1],
-  'trial.eff': [600, 1.08], 'trial.note': [500, 1], 'trial.warn': [600, 1], 'trialfit.t': [500, 1.08],
+  'trial.eff': [600, 1.08], 'pair.hero': [600, 2.5], 'pair.hero2': [600, 2.5], 'trial.note': [500, 1], 'trial.warn': [600, 1], 'trialfit.t': [500, 1.08],
   'study.top': [600, 0.85], 'study.lab': [600, 0.8], 'study.hero': [600, 3.4], 'study.hero2': [600, 3.4],
 };
 export const TONE: Record<string, string> = { treat: 's1', control: 'text-3' };

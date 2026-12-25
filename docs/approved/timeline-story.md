@@ -19,7 +19,7 @@
 - Scrolling moves only the playhead (a transform on the one clock) to the card under the chapter heading (an IntersectionObserver: no scroll handler, no layout read). The figure moves only on a card's "Show on the figure", which restores that day's end through the switch. On an upright iPad or iPhone the sheet closes so the figure shows; beside the figure it stays open.
 - The panel opens on the moment the figure is at, after the fonts are in, scrolled once with no glide. The moments ahead of it are dimmed under "Undone: Redo brings these back".
 - No round mark beside the words: the rail beside a key day takes the day's colour.
-- **A deliberate difference from the 2D app**: 2D's History lists every entry newest first in a small popover. The words (Go back here, Compare with now, the empty note) are 2D's; the order, the grouping and the strip are this design's (Mohammad, 26 Nov).
+- **The History's design**: it lists entries in a strip, grouped. The words (Go back here, Compare with now, the empty note) are kept; the order, the grouping and the strip are this design's (Mohammad, 26 Nov).
 
 ## Chapters and the side panels (step 4)
 - The 12 histories carry the approved chapter names (plan.md), in `courses.ts`, each anchored to a step id or a ramp's start; the generator bakes them as days into the menu's meta and stops on an anchor that names nothing.

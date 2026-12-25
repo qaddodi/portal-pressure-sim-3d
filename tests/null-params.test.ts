@@ -14,7 +14,7 @@ test('unknown settings are no changes, not a crash', () => {
   assert.deepEqual(activeLabels(undefined), []);
 });
 test('the Compare card names the patient\'s settings, not a frame that mostly carries none; the search offers nothing it cannot judge', () => {
-  const c = readFileSync('src/ui/compare/CompareUi.tsx', 'utf8');
+  const c = readFileSync('src/ui/compare/Differences.tsx', 'utf8');
   assert.match(c, /activeLabels\(f\?\.params \?\? patient\.params\)/);
   assert.doesNotMatch(c, /f\?\.params \?\? null/);
   assert.match(readFileSync('src/ui/treat/palette-orders.ts', 'utf8'), /return !c \|\| c\.when\(currentParams\(\)\)/);

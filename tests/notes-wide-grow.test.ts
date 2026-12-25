@@ -16,7 +16,7 @@ test('a wide algorithm is grown to fill the blank under it, never past a third l
   let seen = 0, grown = 0;
   for (const id of TALKS) {
     for (const paper of PAPERS) {
-      const laid = await layTalk(id, paper, true);
+      const laid = await layTalk(id, paper, true, { once: true });
       laid.sheets.forEach((sheet, i) => walk(sheet, (e) => {
         if (e.tagName !== 'figure' || !e.className.split(' ').includes('wide') || e.className.split(' ').includes('row')) return;
         const svg = e.children.find((k) => k.tagName === 'svg'), natural = Number(svg?.getAttribute('data-wide')), now = Number(e.vars['--wide']);
@@ -38,7 +38,7 @@ test('a plate with no words beside its figure is a centred hero; a picture alone
   const bad: string[] = [];
   let plates = 0;
   for (const id of CENTRED_TALKS) {
-    const laid = await layTalk(id, 'letter', true);
+    const laid = await layTalk(id, 'letter', true, { once: true });
     laid.sheets.forEach((sheet, i) => walk(sheet, (e) => {
       if (cls(e, 'plate') && e.tagName === 'section') {
         plates++;
@@ -90,7 +90,7 @@ test('a chart in a short column is set to a taller drawing, and no column holds 
   const bad: string[] = [];
   let taller = 0;
   for (const id of ['treatment', 'where-resistance', 'masld']) {
-    const laid = await layTalk(id, 'letter');
+    const laid = await layTalk(id, 'letter', false, { once: true });
     laid.sheets.forEach((sheet, i) => walk(sheet, (e) => {
       if (e.tagName === 'svg' && Number(/^0 0 (\d+)/.exec(e.getAttribute('viewBox') ?? '')?.[1]) < 420 && e.getAttribute('data-tall') == null && e.getAttribute('aria-label')?.includes(':')) taller++;
       if (cls(e, 'col') && e.height > e.clientHeight + 0.5 * 96 / 25.4) bad.push(`${id} p${i + 1}: a column holds more than its region`);

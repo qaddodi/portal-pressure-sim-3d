@@ -1,7 +1,7 @@
 // The vessels the Doppler probe can sample, grouped, with their full names (the Tests Doppler's vessel menu: VesselMenu.tsx), and the one label rule for its button: the full name when it has
 // room, else the vessel's standard abbreviation from the probe table (CHA, RPV, RHV…), never an ellipsis (Mohammad, 4 Dec: "When there is no space for the name of the vessel in the drop down
 // selector it should use abbreviated name"; tests/vessel-label-fits.test.ts).
-import { PROBES, EI } from './copied/doppler-tables.copied.js';
+import { PROBES, EI } from './kit/doppler-tables.js';
 import { EDGES } from '../../../engine/hales/portal/topology.js';
 import { measure } from '../../charts/measure.ts';
 

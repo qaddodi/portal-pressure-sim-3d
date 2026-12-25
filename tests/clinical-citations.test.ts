@@ -110,8 +110,8 @@ test('the words that cite what the source does not say only go down', (t) => {
 
 // The owner's rulings of 4 Dec on the UI review's cards, in the words of every slide that teaches them (the path charts too, which srcFiles leaves out).
 test('owner rulings W-16 and W-26: no stiffness rule after cure in a never-decompensated patient; the 10 Dec ruling: a preemptive TIPS asks for age <75 (Baveno VIII Fig. 3 footnote)', async () => {
-  const { CAUSE_TREATED: ct } = await import('../src/decks/ag/cause-treated.copied.ts');
-  const { TIPS_CANDIDACY: tc } = await import('../src/decks/rw/copied/tips-candidacy.ts');
+  const { CAUSE_TREATED: ct } = await import('../src/decks/ag/cause-treated.ts');
+  const { TIPS_CANDIDACY: tc } = await import('../src/decks/rw/kit/tips-candidacy.ts');
   const words = (d: { slides: unknown[]; checks?: unknown }) => JSON.stringify([d.slides, d.checks]);
   const cause = words(ct as never);
   assert.ok(!/7\.19\)?[^"]{0,40}rules? CSPH out|that rules CSPH out after cure/.test(cause), 'cause-treated: 7.19 is not applied to the cured man');
@@ -124,4 +124,107 @@ test('owner rulings W-16 and W-26: no stiffness rule after cure in a never-decom
     const src = readFileSync(new URL(f, root), 'utf8');
     assert.ok(/\b[Aa]ged? <75/.test(src) && !/no age limit|at any age/.test(src), `${f}: a TIPS asks for age <75`);
   }
+});
+
+test('covered TIPS comparisons name the indication and distinguish spontaneous overt HE from repeat paracentesis', async () => {
+  const { TIPS_COMPLETE } = await import('../src/decks/rw/kit/tips-complete.ts');
+  const { TIPS_CANDIDACY } = await import('../src/decks/rw/kit/tips-candidacy.ts');
+  const { ENCEPHALOPATHY } = await import('../src/decks/ag/encephalopathy.ts');
+  const diameter = String(TIPS_COMPLETE.slides.find((s) => s.id === 'diameter')?.notes);
+  const bleeding = String(ENCEPHALOPATHY.slides.find((s) => s.id === 'tips')?.notes);
+  const ascites = String(TIPS_CANDIDACY.slides.find((s) => s.id === 'price')?.notes);
+  for (const text of [diameter, bleeding]) {
+    const claim = text.split('.').find((sentence) => sentence.includes('variceal rebleeding') && sentence.includes('less spontaneous overt'));
+    assert.match(claim ?? '', /8 mm[^.]*10 mm[^.]*similar rebleeding/);
+    assert.match(text, /PMID 28506905/);
+  }
+  for (const text of [diameter, ascites]) {
+    assert.match(text, /refractory ascites[^.]*repeat paracentesis/);
+    assert.match(text, /PMID (20537753|28121521)/);
+  }
+  for (const deck of [TIPS_COMPLETE, TIPS_CANDIDACY, ENCEPHALOPATHY]) {
+    assert.doesNotMatch(JSON.stringify(deck), /without losing control of the ascites|smaller stent also lowers the risk/i);
+  }
+});
+
+test('the hemoglobin refill interval is only a model illustration, never a waiting period for endoscopy', async () => {
+  const { VARICEAL_BLEED } = await import('../src/decks/rw/kit/variceal-bleed.ts');
+  const { BLEED_72H } = await import('../src/decks/nw/bleed-72h.ts');
+  const time = factText('interval.range-24-to-72-hours');
+  const notes = String(VARICEAL_BLEED.slides.find((s) => s.id === 'minutes')?.notes);
+  assert.ok(notes.includes('model illustrates hemodilution over ' + time));
+  assert.ok(!JSON.stringify(BLEED_72H).includes(time));
+});
+
+test('the acute and chronic PVT cases define cavernous transformation by collateral vessels around the thrombosed vein', async () => {
+  const { DECK } = await import('../src/decks/hp/data/prehepatic.ts');
+  const acute = String(DECK.slides.find((s) => s.id === 'anticoag')?.notes);
+  const chronic = String(DECK.slides.find((s) => s.id === 'cavernoma')?.line);
+  assert.match(acute, /Cavernous transformation means [^.]*venous channels[^.]*around the thrombosed portal vein/);
+  assert.match(chronic, /cavernoma[^.]*collaterals[^.]*around the occluded vein/);
+  assert.match(acute, /untreated simulation[^.]*within 6 months/);
+});
+
+test('About explains the wall stress condition for spontaneous rupture even with a low HVPG', async () => {
+  const { ABOUT } = await import('../src/ui/shell/about.ts');
+  const page = JSON.stringify(ABOUT.body);
+  assert.match(page, /spontaneous bleeding enabled[^.]*rupture[^.]*wall stress[^.]*tear point[^.]*HVPG <12 mmHg/);
+  assert.doesNotMatch(page, /no variceal rupture at an HVPG/);
+});
+
+test('the smaller tap discussion distinguishes the high-risk groups from the trial population', async () => {
+  const { ASCITES } = await import('../src/decks/ag/ascites.ts');
+  const notes = String(ASCITES.slides.find((s) => s.id === 'lvp')?.notes);
+  const discussion = notes.split(factText('volume.lt-5-l'))[1] ?? '';
+  assert.match(discussion, /weak recommendation to consider albumin[^.]*ACLF[^.]*or a high risk of acute kidney injury after paracentesis .*?PMID 33067334/);
+  assert.match(discussion, /randomized trial in patients with ACLF[^.]*circulatory dysfunction \(PMID 31849085\)/);
+  assert.doesNotMatch(discussion, /albumin is optional/);
+});
+
+test('the TIPS ascites slide distinguishes the simulated change from clinical need for repeat taps', async () => {
+  const { TIPS_CANDIDACY } = await import('../src/decks/rw/kit/tips-candidacy.ts');
+  const notes = String(TIPS_CANDIDACY.slides.find((s) => s.id === 'price')?.notes);
+  assert.match(notes, /simulation[^.]*ascites decreases[^.]*without disappearing/);
+  assert.match(notes, /refractory ascites[^.]*still need paracentesis months later[^.]*PMID 32039356/);
+  assert.doesNotMatch(notes, /80%|4(?: to |–)6 months|fluid stops forming/);
+});
+
+test('the change-from-healthy chart teaches an approximation in its equations, labels and narration', async () => {
+  const { DECK } = await import('../src/decks/hp/data/hyperdynamic.ts');
+  const { SAY } = await import('../src/decks/say/index.ts');
+  for (const id of ['rest', 'resist']) {
+    const slide = DECK.slides.find((s) => s.id === id)!;
+    assert.match(slide.eq?.[0] ?? '', /<mo>≈<\/mo>/);
+    assert.match(slide.eq?.[1] ?? '', /approximately/);
+    assert.match(String(slide.notes), /right atrial pressure/);
+    assert.doesNotMatch(String(slide.notes), /SVR = MAP ÷ CO|≥65 mmHg/);
+  }
+  assert.match(SAY.hyperdynamic!.rest!, /pressure drop.*right atrium/);
+  assert.match(SAY.hyperdynamic!.resist!, /cannot exclude heart failure/);
+});
+
+test('the meal examples distinguish healthy portal flow from the smaller response possible in cirrhosis', async () => {
+  const { CIRCUIT } = await import('../src/decks/ag/circuit.ts');
+  const { DOPPLER } = await import('../src/decks/ag/doppler.ts');
+  const { SAY } = await import('../src/decks/say/index.ts');
+  for (const deck of [CIRCUIT, DOPPLER]) {
+    const meal = deck.slides.find((s) => s.id === 'meal')!;
+    assert.match(String(meal.notes), /cirrhosis[^.]*PMID 8939220/);
+    assert.doesNotMatch([meal.line, meal.notes, SAY[deck.id]!.meal].join(' '), /40(?:%? to |–)80%/);
+  }
+  assert.match(SAY.doppler!.meal!, /fasting.*mask slow flow/);
+});
+
+test('the MASLD case keeps the beta-blocker citation separate from HCC surveillance and avoids a universal weight-loss target', async () => {
+  const { TEN_YEARS } = await import('../src/decks/rw/kit/ten-years.ts');
+  const { OVERLAY } = await import('../src/decks/overlay.ts');
+  const first = TEN_YEARS.slides.find((s) => s.id === 'd0')!;
+  assert.doesNotMatch(String(first.notes), /weight.loss target|7 to 10%/);
+  assert.match(String(first.notes), /surveillance interval[^.]*PMID 37199193/);
+  const commit = OVERLAY['ten-years/d0']!.interact!.commit;
+  assert.ok(commit.kind === 'choose');
+  const why = commit.options.find((option) => option.right)!.why;
+  assert.match(why, /carvedilol[^.]*Baveno VIII 3\.16\)\./);
+  assert.ok(why.includes('ultrasound and AFP ' + factText('surveillance.every-6-months')));
+  assert.doesNotMatch(why, /ultrasound[^.]*Baveno/);
 });

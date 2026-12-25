@@ -1,4 +1,4 @@
-// The two tester start guides (batch B15): the 2D app's PDFs with only the 3D build's words changed (tests/fixtures/guides-edits.json says which words). Node only: the PDF text is
+// The two tester start guides (batch B15): the PDFs with only the 3D build's words changed (tests/fixtures/guides-edits.json says which words). Node only: the PDF text is
 // checked from the bytes (the script writes its streams uncompressed), so no PDF tool is needed to run this.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -41,21 +41,23 @@ test('both guides are there under the stable names the testers get as links, as 
   assert.equal(FILES.length, Object.keys(edits.files).length);
 });
 
-test('they send the tester to the 3D preview, never the 2D one, and carry no email address', () => {
+test('they send the tester to the 3D preview, never another one, and carry no email address', () => {
   for (const f of FILES) {
     const b = read(f);
     assert.ok(b.includes(edits.url.to), `${f} does not name the 3D preview`);
-    assert.ok(!b.includes(edits.url.from), `${f} still names the 2D preview`);
+    assert.ok(!b.includes(edits.url.from), `${f} still names the old preview`);
     assert.ok(!/[\w.+-]+@[\w-]+\.(com|org|net|edu)/.test(b), `${f} carries an email address`);
   }
 });
 
-test('the words that are not true of the 3D app are gone (a loading screen, a feedback card after ten minutes) and what Send feedback does now is said', () => {
+test('the words that are not true of the 3D app are gone (a loading screen, a feedback card after ten minutes) and what Copy feedback report does now is said', () => {
   for (const f of FILES) {
     const w = words(f);
     assert.ok(!/loading screen/.test(w), `${f} still mentions a loading screen`);
     assert.ok(!/asks once/.test(w), `${f} still mentions the timed feedback card`);
-    says(w, /a short report of what the app's own checks found/, `${f} does not say what Send feedback carries`);
+    says(w, /what the app's own checks found/, `${f} does not say what Copy feedback report carries`);
+    assert.ok(!/starts an email|Send feedback|draft/i.test(w), `${f} still describes a mail draft`);
+    says(w, /the app sends\s+nothing/, `${f} does not say the app sends nothing`);
     says(w, /3D build/, f);
     says(w, /Light, Soft, Dark, Navy, Black or System/, `${f}: the Settings row list changed`);
   }
@@ -69,7 +71,7 @@ test('the edits table is whole: every paragraph says where it is and what it may
   }
 });
 
-test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card rows, the Tests tabs, the Figure presets; not the 2D app\'s old labels', async () => {
+test('the words name what the 3D app shows now (R8, 25 Nov): the vessel card rows, the Tests tabs, the Figure presets; not the old labels', async () => {
   const { TABS, shortName } = await import('../src/ui/tests/panes.ts');
   for (const f of FILES) {
     const w = words(f);
@@ -100,7 +102,7 @@ test('every control a guide names in bold is a label the app shows (the bar, the
   const { SECTIONS } = await import('../src/ui/settings/rows.ts');
   const { cardFor } = await import('../src/ui/action/cards.ts');
   const { controlLabels } = await import('./helpers/control-labels.ts');   // (3 Dec 2026: the one table of labels the tutorial is checked against too)
-  const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');   // (Settings > Diagnostics > Preview pill, the switch the guides name since 4 Dec)
+  const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');   // (Settings > Tools > Preview pill, the switch the guides name since 4 Dec)
   const labels = new Set<string>([
     ...controlLabels().all,
     ...tabs, ...UI.menus.mainMenu.tabs.map((t: { label: string }) => t.label), 'Histories', ...BUILT_PANES.map((p) => shortName(p)),
@@ -131,7 +133,7 @@ test('wherever a guide names the orange build tab, it says where the switch is w
   const { DEFAULTS } = await import('../src/state/settings.ts');
   const { BUILD_PILL_ROW } = await import('../src/ui/settings/depth-rows.ts');
   if (DEFAULTS.showBuildPill) return;
-  const path = `Settings > Diagnostics > ${BUILD_PILL_ROW.label}`;
+  const path = `Settings > Tools > ${BUILD_PILL_ROW.label}`;
   for (const f of FILES) {
     const w = words(f);
     const tab = [...w.matchAll(/orange (PREVIEW )?tab/g)].length;

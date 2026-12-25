@@ -1,9 +1,8 @@
-// Who should get a TIPS stop 14 at 402 x 874: the table's legend stood 24 px and its last line 35 px past the card (layout-check 9 Dec; the whole 254-step walk found no other table past its card at
-// 402 x 874 or 440 x 956). The extra cut by screen height (his pick 9 Dec) takes a height per table: Tips candidacy is cut under 920 px, the other three under 800. Node only.
+// The extra cut by screen height (his pick 9 Dec) takes a height per slide: what stands past its card on a 402 x 874 iPhone is cut under 920 px, the rest under 800. Node only.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, shortPhonePagesAt, SPLIT_PAGES, amendSplitPages, partId } from '../src/decks/overlay.ts';
-import { TIPS_CANDIDACY } from '../src/decks/rw/copied/tips-candidacy.ts';
+import { TIPS_CANDIDACY } from '../src/decks/rw/kit/tips-candidacy.ts';
 
 test('which tables an upright phone gets cut, by its screen height', () => {
   const at = (h: number | null) => Object.keys(shortPhonePagesAt(h)).sort();
@@ -12,11 +11,21 @@ test('which tables an upright phone gets cut, by its screen height', () => {
   assert.deepEqual(at(736), all, 'the short phone (440 x 736): all three');
   assert.deepEqual(at(799), all);
   // (the protein walls, Ascites 11, are cut one panel a slide on every upright phone, 17 Dec: its two panels and their words zoomed to 0.76 at 402 x 874 and 0.89 at 440 x 956)
-  assert.deepEqual(at(844), ['ascites/walls', 'tips-candidacy/summary'], 'iPhone 390 x 844: the TIPS table and the walls');
-  assert.deepEqual(at(874), ['ascites/walls', 'tips-candidacy/summary'], 'iPhone 18 Pro, 402 x 874: the TIPS table and the walls (the other tables fitted in the walk)');
-  assert.deepEqual(at(919), ['ascites/walls', 'tips-candidacy/summary']);
-  assert.deepEqual(at(956), ['ascites/walls'], 'iPhone 18 Pro Max, 440 x 956: the walls alone');
-  for (const k of Object.keys(SHORT_PHONE_NEEDS)) assert.ok(SHORT_PHONE_NEEDS[k]! > SHORT_PHONE_H && k in SHORT_PHONE_PAGES && SPLIT_PAGES[k] === undefined, k);
+  const pro = ['ascites/walls', 'gastric-varices/summary', 'tips-candidacy/summary', 'treatment/lad'];
+  assert.deepEqual(at(844), pro, 'iPhone 390 x 844');
+  assert.deepEqual(at(874), pro, 'iPhone 18 Pro, 402 x 874: what stood past its card in the walks of 9 and 22 Dec');
+  assert.deepEqual(at(919), pro);
+  assert.deepEqual(at(956), ['ascites/walls', 'gastric-varices/summary'], 'iPhone 18 Pro Max, 440 x 956: the walls and the gastric summary, cut on every upright phone');
+  for (const k of Object.keys(SHORT_PHONE_NEEDS)) assert.ok(SHORT_PHONE_NEEDS[k]! > SHORT_PHONE_H && SHORT_PHONE_PAGES[k]! > (SPLIT_PAGES[k] ?? 1), k);
+});
+
+test('at 402 x 874 the gastric summary has its words on a slide of their own, then four table parts, and Treatment\'s ladders are three rows a slide', async () => {
+  const at874 = { ...SPLIT_PAGES, ...shortPhonePagesAt(874) };
+  assert.equal(at874['gastric-varices/summary'], 5);
+  assert.equal(at874['treatment/lad'], 2);
+  // (the six resistance ladders stand on an 18 Pro whole; in Safari's 440 x 736 they are three rows a slide, as Treatment's)
+  assert.equal(at874['where-resistance/ladders'], undefined);
+  assert.equal(shortPhonePagesAt(736)['where-resistance/ladders'], 2);
 });
 
 test('at 402 x 874 the TIPS table shows three rows a slide, its words on both, so its height is about half the rows\' share and stands inside the card with room', () => {

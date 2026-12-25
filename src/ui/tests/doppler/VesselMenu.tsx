@@ -4,13 +4,15 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { VESSEL_GROUPS, vesselLabel, vesselName } from './vessel-groups.ts';
 import { usePresence } from '../../surface/presence.ts';
+import { markOverScreen } from '../../shell/frost-by-view.ts';
 import { useOutsidePress, usePopupOf } from '../../surface/outside.ts';
 import { D_SMALL, LEAVE_SLACK_MS } from '../../motion.ts';
 import { readBox, readMetric, readStyle } from '../../layout-snap.ts';
 import { observeThenFit } from '../../layout/fit-later.ts';
 import { ICON_PATHS } from '../../shell/icon-paths.ts';
 import { CHECK } from '../../surface/Row.tsx';
-import { openLayer } from '../../surface/layers.ts';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
+import { openLayer } from '../../surface/layers.ts';
+import { Control } from '../../surface/Button.tsx';   // (the chosen vessel is told by weight and the one check, as every list: owner's pick, 2 Dec)
 
 /** `side` is the edge of the button the list lines up with: the Tests Doppler's sits at the left of its head ('start'); 'end' lines it up with a right-hand button. */
 export function VesselMenu({ value, onPick, side = 'end', className }: { value: string; onPick(id: string): void; side?: 'start' | 'end'; className?: string }): ReactNode {
@@ -19,6 +21,7 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
   const btn = useRef<HTMLButtonElement>(null), pop = useRef<HTMLDivElement>(null);
   const p = usePresence(open, D_SMALL + LEAVE_SLACK_MS);
   useOutsidePress(open, [btn, pop], () => setOpen(false));
+  useLayoutEffect(() => { if (open && pop.current) markOverScreen(pop.current, false); }, [open, p.shown]);
   // (drawn on the body, but the card's: a press on it is a press inside the surface that holds the card, surface/outside.ts)
   usePopupOf(pop, btn);
   // The button's words: the full name when the row leaves it room, else the vessel's abbreviation (CHA, RPV…), never an ellipsis (Mohammad, 4 Dec; vessel-groups.ts vesselLabel). The room is the
@@ -86,10 +89,10 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
   };
   return (
     <>
-      <button ref={btn} type="button" className={className ? `dop-vbtn ${className}` : 'dop-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel"
+      <Control ref={btn} type="button" className={className ? `dop-vbtn ${className}` : 'dop-vbtn'} data-side={side} aria-haspopup="listbox" aria-expanded={open} aria-label="Vessel"
         title={label.short ? vesselName(value) : undefined} onClick={toggle}>
         <span data-short={label.short || undefined}>{label.text}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d={ICON_PATHS['chev-down']} /></svg>
-      </button>
+      </Control>
       {p.shown ? createPortal(
         <div ref={pop} data-popup data-glass className={`dop-vmenu${p.leaving ? ' leaving' : ''}`}
           role="listbox" aria-label="Vessel" style={{ top: at.top, right: at.right, left: at.left, maxHeight: at.maxH }}>
@@ -97,8 +100,8 @@ export function VesselMenu({ value, onPick, side = 'end', className }: { value: 
             <div key={g.group} role="group" aria-label={g.group}>
               <div className="dop-vg">{g.group}</div>
               {g.vessels.map((v) => (
-                <button key={v.id} type="button" role="option" className="dop-vi" aria-selected={v.id === value} aria-current={v.id === value ? 'true' : undefined}
-                  onClick={() => { onPick(v.id); setOpen(false); }}><span>{v.name}</span>{CHECK}</button>
+                <Control key={v.id} type="button" role="option" className="dop-vi" aria-selected={v.id === value} aria-current={v.id === value ? 'true' : undefined}
+                  onClick={() => { onPick(v.id); setOpen(false); }}><span>{v.name}</span>{CHECK}</Control>
               ))}
             </div>
           ))}

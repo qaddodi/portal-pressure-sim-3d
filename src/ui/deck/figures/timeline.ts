@@ -3,7 +3,8 @@
 // timelines, which two rests are drawn (the app's own, decks/hp/lapse-view.ts: day 0 and the days done, no day is ever played) and the words under each. The drawing is in-app.ts (reachRest).
 import type { Deck, Slide } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
-import { showsFigure, type FigureAsk } from './blocks.ts';
+import type { FigureAsk } from './blocks.ts';
+import { showsFigure } from './shows-figure.ts';
 import { figKey, LABEL_MAX } from './group.ts';
 
 /** The two rests of a time-lapse the page can show without playing a day (decks/hp/lapse-view.ts LapseView). */
@@ -45,7 +46,6 @@ export function stepWords(s: Slide, timelines: readonly Slide[]): string[] {
   return [own, clause, t, k].filter((w, i, all) => !!w && w.length <= LABEL_MAX && all.indexOf(w) === i);
 }
 
-const ofBlock = (key: string): string => key.replace(/#\d+$/, '');
 /** The asks of a talk with its timelines' groups put in: the block of a slide that plays days is asked for as a group, its day 0 first (the key `<block>`) and then the days done (`<block>#2`),
  *  whether or not the plan judged its picture news (a timeline's start and end are two asks by the owner's word, never collapsed into the block before). A block whose slide also has compare
  *  buttons (states.ts) keeps its buttons' figures, each drawn at the days' end, behind the day 0 (`#2`, `#3` ...): the start is the one picture every button begins from. Every other ask stands

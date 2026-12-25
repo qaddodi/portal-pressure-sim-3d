@@ -3,7 +3,7 @@
 // sinusoid's own pressure. Tests draws the WHVP as a labelled marker at its height (its stations carry the sinusoid's own pressure); the slides' chart has no second label to add,
 // because its Intra- station IS the WHVP (layout.generated.js AT_FP: SIN_R reads `whvp`, RHV reads `fhvp`) and the HVPG bracket stands over exactly those two, so the number it
 // prints is the same one. tests/charts-profile.test.ts pins that on a presinusoidal case.
-import { tenthGap } from '../../../engine/hales/core/gap.js';
+import { tenthGap, tenth } from '../../../engine/hales/core/gap.js';
 import { fmt } from '../fmt.ts';
 
 /** What a bracket's measured top end is called on a chart. */
@@ -21,4 +21,17 @@ const one = (v: number): string => fmt(v, 1);
 export function hvpgSentence(whvp: number | null | undefined, fhvp: number | null | undefined, name = 'HVPG'): string | null {
   if (whvp == null || fhvp == null || !Number.isFinite(whvp) || !Number.isFinite(fhvp)) return null;
   return `${name} ${one(tenthGap(whvp, fhvp) ?? NaN)}: wedged hepatic venous pressure ${one(whvp)} minus free hepatic venous pressure ${one(fhvp)}, measured at the catheter, not the sinusoid's own pressure`;
+}
+
+/** The EUS-PPG's operands as its number is made of them: each vein at a tenth and their difference as printed (tenthGap); null when either is not read. */
+export function eusOperands(lpv: number | null | undefined, lhv: number | null | undefined): { lpv: number; lhv: number; gap: number } | null {
+  if (lpv == null || lhv == null || !Number.isFinite(lpv) || !Number.isFinite(lhv)) return null;
+  const gap = tenthGap(lpv, lhv);
+  return gap == null || !Number.isFinite(gap) ? null : { lpv: tenth(lpv), lhv: tenth(lhv), gap };
+}
+
+/** The EUS-PPG's sentence for a screen reader: the bracket stands between the PV and HV stations, but the number is the left portal vein less the left hepatic vein (audit M3). */
+export function eusSentence(lpv: number | null | undefined, lhv: number | null | undefined, name = 'EUS-PPG'): string | null {
+  const o = eusOperands(lpv, lhv);
+  return o ? `${name} ${one(o.gap)}: left portal vein ${one(o.lpv)} minus left hepatic vein ${one(o.lhv)}` : null;
 }

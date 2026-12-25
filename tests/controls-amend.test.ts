@@ -38,14 +38,19 @@ for (const key of Object.keys(RESPONSE)) {
     const opts = controlsOf(s)!.compare!.opts;
     assert.deepEqual(opts.map((o) => !!o.own), [false, true, false], 'the slide\'s own state is the usual responder\'s');
     assert.deepEqual(opts.map((o) => !!o.line), [true, false, true], 'None and Strong speak; Usual keeps the slide\'s line');
+    const falls: number[] = [];
     for (const [k, o] of opts.entries()) {
       const got = o.own ? { state: { fp: res[i]!.fp } } : await variantStateOf(nodeSeq, new Map(), { slideKey: key }, o, res[i], undefined);
       const f = fall(got!.state!.fp.hvpg as number);
+      falls.push(f);
       // (judged by the response cut-offs, not by exact percentages: Mohammad, 6 Dec 2026; the falls must also climb None < Usual < Strong)
       if (k === 0) assert.ok(f > 0 && f < RESPONSE_CUTS.none, `${o.label}: the HVPG falls ${f.toFixed(1)}%, not short of a response (under ${RESPONSE_CUTS.none}%)`);
       else if (k === 1) assert.ok(Math.abs(f - RESPONSE_USUAL) <= 1.5, `${o.label}: the HVPG falls ${f.toFixed(1)}%, not about ${RESPONSE_USUAL}%`);
       else assert.ok(f >= RESPONSE_CUTS.strong, `${o.label}: the HVPG falls ${f.toFixed(1)}%, under ${RESPONSE_CUTS.strong}%`);
     }
+    // (the speaker notes type what the three buttons give: the typed 5, 15 and 22 stood after the gains were re-solved to 2, 15 and 26, 22 Dec 2026)
+    const notes = String((s as { notes?: unknown }).notes ?? '');
+    if (key === 'carvedilol/start') assert.ok(notes.includes(`falls about ${Math.round(falls[0]!)}%, with a usual responder about ${Math.round(falls[1]!)}% and with a strong responder about ${Math.round(falls[2]!)}%`), `${key}: the notes say what the buttons give (${falls.map((x) => x.toFixed(1)).join(', ')})`);
   });
 }
 
@@ -62,6 +67,4 @@ test('the other amendments find what they anchor on in the copy, and land', asyn
     assert.ok((await copyOf(deckId)).slides.find((s) => s.id === slideId)?.compare, `${k}: the copy has the row`);
     assert.equal(controlsOf((await loadSource(deckId)).slides.find((s) => s.id === slideId)!)?.compare, undefined, `${k}: the row is gone`);
   }
-  const start = (await loadSource('carvedilol')).slides.find((s) => s.id === 'start')!;
-  assert.match(String(start.notes), /about 5%, with a usual responder about 15% and with a strong responder about 22%/, 'the notes say what the buttons give');
 });

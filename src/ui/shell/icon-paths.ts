@@ -1,5 +1,5 @@
 // The app's one icon family (owner's pick 3 Dec 2026, "Build all as shown"; docs/approved/icons.md): every glyph a 24 px grid of
-// stroke paths, drawn 1.8 wide with round caps and joins, inline so nothing loads and nothing flashes in. One meaning per glyph: a use
+// stroke paths, drawn 2.3 wide with round caps and joins, inline so nothing loads and nothing flashes in. One meaning per glyph: a use
 // that means something else gets its own drawing, never another glyph's. The comment over each names what it stands for.
 export const ICON_PATHS: Readonly<Record<string, string>> = {
   // Stenosis (action card)
@@ -46,8 +46,6 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   reset: 'M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4',
   // Show menu
   layers: 'M12 4l9 5-9 5-9-5zM3 14l9 5 9-5',
-  // Auto detail: a square coarse on the left, fine on the right (look-fixes pick 4A, 10 Dec; it borrowed the Show menu's layers)
-  'detail-auto': 'M4 4h16v16H4zM12 4v16M4 12h8M12 8h8M12 12h8M12 16h8M16 4v16',
   // Tests
   gauge: 'M4 16a8 8 0 1 1 16 0M12 16l4-5M6.5 9.5l1 1M12 6.5V8M17.5 9.5l-1 1',
   // Treat, diuretics (ink centred on 12, 12)
@@ -82,8 +80,6 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5.5M12 7.5v.01',
   // Privacy
   lock: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
-  // Send feedback
-  mail: 'M4 6h16v12H4zM4 7l8 6 8-6',
   // Copy link
   share: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
   // Print notes
@@ -223,5 +219,5 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
 };
 
 /** The stroke every glyph is drawn with (viewBox units of the 24 px grid). */
-export const ICON_STROKE = 1.8;
+export const ICON_STROKE = 2.3;
 export const hasIcon = (n: string): boolean => Object.prototype.hasOwnProperty.call(ICON_PATHS, n);

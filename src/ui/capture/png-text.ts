@@ -27,6 +27,36 @@ export function pngWithText(png: Uint8Array, key: string, text: string): Uint8Ar
   return out;
 }
 
+/** The PNG saying it is `dpi` dots to the inch (a pHYs chunk after the header): a journal and a word processor then place it at its printed width. */
+export function pngWithDpi(png: Uint8Array, dpi: number): Uint8Array {
+  if (png.length < 33 || SIG.some((b, i) => png[i] !== b)) return png;
+  const perMetre = Math.round(dpi / 0.0254);
+  const body = new Uint8Array([...latin1('pHYs'), ...u32(perMetre), ...u32(perMetre), 1]);
+  const chunk = new Uint8Array([...u32(body.length - 4), ...body, ...u32(crc32(body))]);
+  const ihdrEnd = 8 + 12 + (((png[8]! << 24) | (png[9]! << 16) | (png[10]! << 8) | png[11]!) >>> 0);
+  const out = new Uint8Array(png.length + chunk.length);
+  out.set(png.subarray(0, ihdrEnd), 0); out.set(chunk, ihdrEnd); out.set(png.subarray(ihdrEnd), ihdrEnd + chunk.length);
+  return out;
+}
+
+/** The PNG declaring its colours are sRGB (an sRGB chunk after the header), unless it already carries that or a profile of its own. */
+export function pngWithSrgb(png: Uint8Array): Uint8Array {
+  if (png.length < 33 || SIG.some((b, i) => png[i] !== b)) return png;
+  for (let at = 8; at + 12 <= png.length;) {
+    const len = ((png[at]! << 24) | (png[at + 1]! << 16) | (png[at + 2]! << 8) | png[at + 3]!) >>> 0, type = String.fromCharCode(...png.subarray(at + 4, at + 8));
+    if (type === 'sRGB' || type === 'iCCP') return png;
+    if (type === 'IDAT') break;
+    at += 12 + len;
+  }
+  // (rendering intent 0, perceptual)
+  const body = new Uint8Array([...latin1('sRGB'), 0]);
+  const chunk = new Uint8Array([...u32(body.length - 4), ...body, ...u32(crc32(body))]);
+  const ihdrEnd = 8 + 12 + (((png[8]! << 24) | (png[9]! << 16) | (png[10]! << 8) | png[11]!) >>> 0);
+  const out = new Uint8Array(png.length + chunk.length);
+  out.set(png.subarray(0, ihdrEnd), 0); out.set(chunk, ihdrEnd); out.set(png.subarray(ihdrEnd), ihdrEnd + chunk.length);
+  return out;
+}
+
 /** The text of the first tEXt chunk named `key`, or null (the reader of the chunk above: tests, and `npm run debug`). */
 export function readPngText(png: Uint8Array, key: string): string | null {
   let at = 8;

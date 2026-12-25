@@ -280,3 +280,12 @@ test('a rushed job never waits behind an idle call armed for a job nobody waits 
   assert.equal(urgent.ran.length, 2, 'the rushed job ran in tasks of its own');
   assert.ok(h.done);
 });
+
+test('a slice hands the job\'s own words on with its name, so a hold after it says which draw it was', () => {
+  const f = fake(), said: (string | undefined)[] = [];
+  f.env.sliced = (_tag, _t0, _t1, what) => { said.push(what); };
+  const q = createQuiet(f.env), j = job(f, 1);
+  q.whenQuiet(j.step, { tag: 'a', label: () => 'ShaderMaterial vessel toon, 4 attributes' });
+  f.run(f.t + 1000);
+  assert.deepEqual(said, ['ShaderMaterial vessel toon, 4 attributes']);
+});

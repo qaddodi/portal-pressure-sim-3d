@@ -12,7 +12,7 @@ no radius (NaN geometry: the black varix spindle). Three layers now stand betwee
 2. **`?gl` on the device.** One line per program, green or red, with this device's driver log, the device's limits (attributes, varyings, uniforms, texture units, highp in the fragment
    stage) and Copy. ShaderMaterial programs are built by three.js itself (`renderer.compileAsync` over the whole scene), the rest from their text on the same context. It makes no context
    of its own (the app makes two, ever). Open it once per build on the iPhone, the iPad and the Mac.
-3. **Fail loud.** `src/debug/shader-guard.ts` answers `renderer.debug.onShaderError`: the meshes that wore the refused program are drawn flat in their own tone colour (a veil is not drawn),
+3. **Fail loud.** `src/scene/gl/shader-guard.ts` answers `renderer.debug.onShaderError`: the meshes that wore the refused program are drawn flat in their own tone colour (a veil is not drawn),
    the `?perf` bar shows a red pill (`vessel shader failed: 1`), `?perf`'s Copy text leads with it, and the bug packet's first finding names it with the driver's log.
 
 **Pixel ratio and anti-aliasing** (`src/scene/quality.ts`, `src/scene/post-aa.ts`; GFX-02, owner's choice 2 Dec 2026): the figure draws only at a ratio the screen divides by a whole number (`ratioLadder`:

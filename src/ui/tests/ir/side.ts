@@ -1,6 +1,6 @@
-// What the HVPG pane says besides the tracing, as a pure function of the measurement's moment (2D hvpg-proc.js paintSide): the three readings with their words and bands, which of the four steps
+// What the HVPG pane says besides the tracing, as a pure function of the measurement's moment: the three readings with their words and bands, which of the four steps
 // is done or on now, and the caption. A test reads it without a browser.
-import { T } from '../copied/hvpg-clock.copied.js';
+import { T } from '../kit/hvpg-clock.js';
 import { fmt } from '../../charts/fmt.ts';
 import { STEPS, TB, ABORT_CAP, RESULT_CAP, sevOf, sevOfRead, NOT_SHOWN, NOT_MEASURABLE } from './hvpg.ts';
 import type { Readings } from './run.ts';
@@ -16,7 +16,6 @@ export interface Side {
   steps: string[]; caption: string; open: boolean; cur: number;
 }
 export const IDLE_CAPTION = 'Via the right internal jugular vein, a balloon catheter records free, then wedged, hepatic venous pressure.';
-export const NOTE = 'The same numbers as the HVPG tile.';
 
 /** The pane at the moment `i` describes. With no measurement under way (the pane idle) the three read live, as the bar reads them: the free and wedged pressures and the HVPG as their difference. */
 export function sideOf(i: SideIn): Side {

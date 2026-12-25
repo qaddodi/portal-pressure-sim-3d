@@ -1,9 +1,10 @@
-// Copied from the 2D app's src/ui/path-algos/gastric.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck
+// @ts-check
+
 // Gastric variceal bleeding (GOV2 or IGV1): Baveno VIII Fig. 3 and 5.38 to 5.41. Two phases at once: stop the bleeding, then the definitive
 // treatment, TIPS ± embolisation as soon as possible (Child–Pugh C <14, age <75, creatinine <3 mg/dL, no heart failure), else other options
 // after a team discussion. Patient { src: 'gv', cp, fit }. Lit exactly as litBleed does for src 'gv' in path-data.js.
 import { inheritTone, cpClass } from './helpers.generated.js';
+/** @import { GastricPatient, Tool } from '../types.d.ts' */
 
 const tree = inheritTone({
   id: 'root', t: 'Suspected variceal bleeding', r: 'GOV2 or IGV1', s: 'High risk. Two phases, started together or in close succession.', stmt: '5.39', tone: 'bad', kids: [
@@ -14,7 +15,7 @@ const tree = inheritTone({
 }, 'n');
 
 const DEFAULT = { src: 'gv', cp: 9, fit: true };
-const cpOf = (p) => (Number.isFinite(p?.cp) ? p.cp : DEFAULT.cp);
+const cpOf = (/** @type {Partial<GastricPatient> | null | undefined} */ p) => (Number.isFinite(p?.cp) ? /** @type {GastricPatient} */ (p).cp : DEFAULT.cp);
 
 export default {
   id: 'gastric',
@@ -24,22 +25,22 @@ export default {
   cite: 'Fig. 3',
   tree,
   mapWords: { acute: ['Stop', 'bleeding'], tipsg: ['TIPS'], mdt: ['Other', 'options'] },
-  lit(p) {
+  lit(/** @type {GastricPatient} */ p) {
     const L = new Set(['root', 'acute']);
     L.add(p.cp <= 13 && p.fit ? 'tipsg' : 'mdt');
     return L;
   },
   outcomes: ['tipsg', 'mdt'],
-  outcomeOf: (L) => (L.has('tipsg') ? 'tipsg' : L.has('mdt') ? 'mdt' : null),
-  reading(key, p) {
+  outcomeOf: (/** @type {Set<string>} */ L) => (L.has('tipsg') ? 'tipsg' : L.has('mdt') ? 'mdt' : null),
+  reading(/** @type {string} */ key, /** @type {GastricPatient} */ p) {
     const cls = cpClass(cpOf(p)) + cpOf(p);
     if (key === 'tipsg') return { head: 'Two phases, in parallel', tone: 'bad', stmt: '5.39', why: 'A GOV2 or IGV1 bleed is high risk.', next: 'Achieve hemostasis now: EUS-guided coil with cyanoacrylate, otherwise cyanoacrylate injection. Then TIPS ± embolization as soon as possible.' };
     return { head: 'Two phases, in parallel', tone: 'bad', stmt: '5.39', why: 'A GOV2 or IGV1 bleed is high risk.', next: `Achieve hemostasis now: EUS-guided coil with cyanoacrylate, otherwise cyanoacrylate injection. TIPS is not an option (${cpOf(p) > 13 ? `Child–Pugh ${cls}` : 'not a candidate'}): transvenous obliteration, endoscopic or surgical options after MDT discussion.` };
   },
-  chips(p) {
+  chips(/** @type {GastricPatient} */ p) {
     return ['GOV2 or IGV1', `Child–Pugh ${cpClass(cpOf(p))}${cpOf(p)}`, p?.fit === false && 'Not a TIPS candidate'].filter(Boolean);
   },
-  patientFor(tool) {
+  patientFor(/** @type {Tool<GastricPatient>} */ tool) {
     const base = { ...DEFAULT, ...(tool?.patient || {}), src: 'gv' };
     if (!Number.isFinite(base.cp)) base.cp = DEFAULT.cp;
     base.fit = base.fit !== false;

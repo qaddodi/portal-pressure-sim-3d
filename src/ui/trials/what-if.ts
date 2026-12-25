@@ -1,4 +1,4 @@
-// The Model line's question to the engine: this patient settled as they are and settled with a trial's treatment (the host's `whatIfOf`, 2D trials-pane.js paintModel). It runs on the second engine (the one the
+// The Model line's question to the engine: this patient settled as they are and with a trial's treatment (the host's `whatIfOf`, trials-pane.js paintModel). It runs on the second engine (the one the
 // deck's states use, one worker of its own), from the live patient's snapshot, so the live clock, the Doppler and the traces keep going while the card computes (bible ENG-7). One question per patient and treatment.
 import { engine } from '../../engine/index.ts';
 import type { ToWorker } from '../../engine/index.ts';

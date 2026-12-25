@@ -51,7 +51,7 @@ export function followScreen(w: number, h: number, prev: { w: number; h: number 
 }
 let lastVp: { w: number; h: number } | null = null;
 useUi.subscribe((s) => { const v = s.vp; if (!v || (lastVp && lastVp.w === v.w && lastVp.h === v.h)) return; followScreen(v.w, v.h, lastVp); lastVp = { w: v.w, h: v.h }; });
-/** A second tap on the active view, Fit, and the 0 key: ask the camera to fit the figure into its room again. In the sinusoid, Fit and zoom out back out to the lobule (2D). */
+/** A second tap on the active view, Fit, and the 0 key: ask the camera to fit the figure into its room again. In the sinusoid, Fit and zoom out back out to the lobule. */
 export function refitFigure(): void {
   if (useShell.getState().view === 'sinusoid') { goToView('lobule'); return; }
   useShell.getState().bumpRefit();

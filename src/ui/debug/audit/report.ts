@@ -22,6 +22,8 @@ export interface AuditRow {
   group: string; id: string; label: string;
   /** the cards standing whole when the step settled: id and height (px), so a card's size is read in the numbers, not guessed */
   cardH?: [string, number][];
+  /** the names the figure shows when the step settled (a name one run shows and another does not is a hidden label) */
+  names?: string[];
   /** ms from the step's start until the page was still (cards in, camera stopped, nothing running) */
   busyMs: number; settled: boolean;
   /** ms from the step's start until the last card stopped changing, or null when no card changed */
@@ -133,7 +135,7 @@ export function lags(b: Bundle): Lag[] {
 
 /** What no run of this can see, first, so a clean report is not read as "all good". */
 export const CANNOT_SEE = [
-  'Taste: whether anything looks ugly, un-2D or off is still your eye. Pixels are never read.',
+  'Taste: whether anything looks ugly, off-style or off is still your eye. Pixels are never read.',
   'Frame rates in a frame are THIS computer\'s GPU, not an iPhone\'s or iPad\'s. Run ?audit=here on the iPhone and the iPad for their real numbers.',
   'The sampler reads layout every 33 ms while it runs, so frame rates here run a little under the app\'s own (?perf).',
   'The tab must stay in front for the whole run: a hidden tab stops the clock and every number after it is wrong (the report says so when it happened).',

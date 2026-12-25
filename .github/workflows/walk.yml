@@ -1,0 +1,71 @@
+# The slide walk split over eight free machines (Mohammad, 22 Dec 2026: "All six" on the audit speedups card; docs/audit.md). It checks nothing on its own: someone starts it, and it gates no push.
+# Each machine walks its share of the talks at the asked screens, on the published preview, so nothing is built or baked. The findings are the machines' own logs and the run's summary.
+#   gh api -X POST repos/qaddodi/portal-pressure-sim-3d/actions/workflows/walk.yml/dispatches -f ref=claude/project-thread-ge1swr -f 'inputs[sizes]=iphone,ipad'
+name: Walk
+run-name: Walk ${{ inputs.sizes || 'iphone' }} ${{ inputs.tag }}
+
+on:
+  # (a change to this file sets the machines up and stops: GitHub lists a workflow for starting by hand only once it has run)
+  push:
+    branches: ['claude/**']
+    paths: ['.github/workflows/walk.yml']
+  workflow_dispatch:
+    inputs:
+      sizes:
+        description: 'Screens, comma separated (iphone, ipad, ipad-portrait, mac, mac-short)'
+        default: iphone
+      talks:
+        description: 'Talks, comma separated; empty for all of them'
+        default: ''
+      options:
+        description: 'More layout-check options, such as --words-top --safe 62,0,34,0'
+        default: '--query sequence=0'
+      tag:
+        description: 'A word to find this run by'
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  walk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        share: [1, 2, 3, 4, 5, 6, 7, 8]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+      # (a browser and nothing else: the walk opens the published preview, so the app's own packages are not needed)
+      - name: Restore the browser
+        id: browser
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/walk-tools
+            ~/.cache/ms-playwright
+          key: walk-browser-${{ runner.os }}-1.63.0
+      - name: Install the browser
+        if: steps.browser.outputs.cache-hit != 'true'
+        run: |
+          mkdir -p ~/walk-tools
+          npm install --prefix ~/walk-tools --no-audit --no-fund playwright@1.63.0
+          npx --prefix ~/walk-tools playwright install --only-shell chromium
+      - name: Walk this share
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SIZES: ${{ inputs.sizes || 'iphone' }}
+          TALKS: ${{ inputs.talks }}
+          OPTIONS: ${{ inputs.options }}
+          SHARE: ${{ matrix.share }}/8
+        run: |
+          export NODE_PATH=~/walk-tools/node_modules
+          read -ra more <<< "$OPTIONS"
+          node scripts/layout-check.mjs --url https://qaddodi.github.io/portal-pressure-sim-3d/preview --sizes "$SIZES" ${TALKS:+--talks "$TALKS"} --share "$SHARE" --cap 1500 "${more[@]}" | tee walk.txt
+          code=${PIPESTATUS[0]}
+          { echo "### Share $SHARE"; echo '```'; grep -vE '^\[layout-check' walk.txt | head -200; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$code"

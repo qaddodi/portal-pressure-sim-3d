@@ -4,8 +4,6 @@ import type { Texture } from 'three';
 import { fanPlate, lobClipUniforms } from './plate-gl.ts';
 import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { hexAbout, type LobuleNet } from './geometry.ts';
-import { PLATE_BOX, PLATE_PX, PLATE_S } from './plate.ts';
-import { lookColours } from './lz-colours.ts';
 import type { LookId } from '../../looks/looks.ts';
 import type { StainKind } from './trichrome.ts';
 import { CELLS_FS, CELLS_VS, ID_N, MORPH_FRAMES, PX, RPX, SD_N, SEED_ROWS, SEED_W, cellColours, cellDataSteps, clamp, type SecondLayout } from './hepatocytes.ts';
@@ -218,7 +216,6 @@ export class CellPlate {
     u.uCu!.value = congU; u.uMixL!.value = m; (u.uSwell!.value as Vector2).set(swell.whole, swell.share);
     const q = Math.min(MORPH_FRAMES - 1e-6, m * MORPH_FRAMES), fa = Math.floor(q);
     u.uFrameA!.value = fa === 0 ? 9 : fa; u.uFrameB!.value = fa + 1;
-    this.goal = m;
     // (a state between the two before the morph is built: build the rest now, once; with the worker's morph still on its way, here, and its answer let go)
     if (m > 0.0005 && m < 0.9995 && this.ready && this.morphWait) { this.morphWait = false; this.box.lazy = lazyMorph(this.box.data!); }
     // (and the worker's morph that is in but not yet laid in the map grid: the frames only lay it while the Lobule is seen)
@@ -227,7 +224,6 @@ export class CellPlate {
     this.layMorph(m);
   }
   private idGrid: Uint8Array | null = null;
-  private goal = 0;
   private framesPut = 0;
   /** One 512 px map into slot k of the grid. */
   private putMap(k: number, m: Uint8Array): void {
@@ -243,7 +239,7 @@ export class CellPlate {
     if (this.limited) return false;
     // (the worker's morph is on its way: nothing for the page to do, and `onMorphIn` asks the frame it lands in)
     if (this.morphWait) return true;
-    const lazy = this.box.lazy, d = this.box.data!;
+    const lazy = this.box.lazy;
     if (lazy) {
       if (stepsFor(lazy, budgetMs, now, this.seen)) this.box.lazy = undefined;
     }

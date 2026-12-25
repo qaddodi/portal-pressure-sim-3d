@@ -9,6 +9,7 @@
 // (deck/useDeckInput.ts: black screen, enlarged card, end) decide, as before.
 // A layer says only how it closes; the order is the order they opened in. `keeps` is for the other keys: a popup that is up keeps them all (a talk's arrows wait), a slider's − and + keep Esc only.
 import type { CancelBy } from './dialog-fit.ts';
+import { keyTarget } from './gesture.ts';
 
 export interface Layer {
   /** a name for the tests and the audit */
@@ -29,6 +30,11 @@ export function onLayersChange(f: () => void): () => void { listeners.add(f); re
 
 /** `keeps` for a layer that holds Esc and no other key (a slider's − and +, the shunt's wait, a menu's open row). */
 export const escOnly = (key: string): boolean => key === 'Escape';   // lint-ok escape-outside-layers: the stack's own
+
+/** Esc pressed in a text field that nothing took first (a field of its own that handles Esc says so with preventDefault): the menu or sheet the field stands in closes, as Esc closes it from any other
+ *  place. The page's keys leave a field every key (keys/keymap.ts), so a plain field had no Esc at all (From readings, 19 Dec review F-2). */
+export const escapeInField = (e: { key: string; isComposing?: boolean; defaultPrevented?: boolean; target: unknown }): boolean =>
+  escOnly(e.key) && !e.isComposing && !e.defaultPrevented && keyTarget(e.target as Parameters<typeof keyTarget>[0]) === 'text';
 
 /** A thing came up over the page: it is the top layer until it goes (or another opens over it). Returns its remover. */
 export function openLayer(l: Layer): () => void {
@@ -61,11 +67,13 @@ export function closeTopLayer(): boolean {
 /** Whether an open layer keeps this key: the one question the talk asks before it takes a key (deck/useDeckInput.ts). */
 export const layerKeeps = (key: string): boolean => (key === 'Escape' ? topLayer() !== null : stack.some((l) => (l.keeps ? l.keeps(key) : true)));
 
-interface Ev { key?: string; isComposing?: boolean; preventDefault(): void; stopImmediatePropagation(): void }
+interface Ev { key?: string; isComposing?: boolean; repeat?: boolean; preventDefault(): void; stopImmediatePropagation(): void }
 
 /** Esc for the layer on top; true when a layer took it (the key then goes no further). Exported for node tests. */
 export function layerEscape(e: Ev, doc: Doc | null = here()): boolean {
   if (e.key !== 'Escape' || e.isComposing) return false;
+  // A held Esc must never reach the next popup, the card under it or the talk.
+  if (e.repeat) { e.stopImmediatePropagation(); return true; }
   const top = topLayer(doc);
   if (!top) return false;
   e.preventDefault(); e.stopImmediatePropagation();

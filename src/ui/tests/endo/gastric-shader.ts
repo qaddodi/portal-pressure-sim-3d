@@ -8,8 +8,8 @@
 // The picture is drawn once into a texture and copied while nothing it depends on changes (uCopy), so a bleed's jet animating over it costs one copy a frame, not a ray march.
 // There is no hash anywhere in it: every noise is smooth plane waves, so no pixel can stand alone as a dot (tests/gastric-scene.test.ts).
 import { parseColour } from '../../charts/colour.ts';
-import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
-import { ENDO_VS } from '../copied/endo-shader.copied.js';
+import { SCOPE_TOKENS } from '../kit/scope-tokens.js';
+import { ENDO_VS } from '../kit/endo-shader.js';
 import {
   C1, C2, CAV_K, FOV, LIGHT, POOL_DEPTH, POOL_G, R1, R2, RS, VX_K, VX_LUMP, VX_WALL_K,
   W_BIG, W_CAST, W_FINE, W_FOLD, W_LUMP, W_MID, W_RIPPLE, scene,

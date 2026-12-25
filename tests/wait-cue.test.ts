@@ -4,16 +4,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { sceneSource } from './helpers/scene-source.ts';
 
-interface FakeEl { tag: string; className: string; children: FakeEl[]; text: string; attrs: Record<string, string>; removed: boolean; classList: { add(c: string): void; remove(c: string): void; has(c: string): boolean }; append(...n: FakeEl[]): void; setAttribute(k: string, v: string): void; remove(): void; textContent: string }
+interface FakeEl { tag: string; className: string; children: FakeEl[]; text: string; attrs: Record<string, string>; removed: boolean; style: { setProperty(k: string, v: string): void; removeProperty(k: string): void }; vars: Record<string, string>; classList: { add(c: string): void; remove(c: string): void; has(c: string): boolean }; append(...n: FakeEl[]): void; setAttribute(k: string, v: string): void; remove(): void; textContent: string }
 const mk = (tag: string): FakeEl => {
-  const el: FakeEl = { tag, className: '', children: [], text: '', attrs: {}, removed: false,
+  const el: FakeEl = { tag, className: '', children: [], text: '', attrs: {}, removed: false, vars: {}, style: { setProperty: (k, v) => { el.vars[k] = v; }, removeProperty: (k) => { delete el.vars[k]; } },
     classList: { add: (c) => { if (!el.className.split(' ').includes(c)) el.className += ` ${c}`; }, remove: (c) => { el.className = el.className.split(' ').filter((x) => x !== c).join(' '); }, has: (c) => el.className.split(' ').includes(c) },
     append: (...n) => { el.children.push(...n); }, setAttribute: (k, v) => { el.attrs[k] = v; }, remove: () => { el.removed = true; }, get textContent() { return el.text; }, set textContent(v: string) { el.text = v; } };
   return el;
 };
 const body = mk('body');
 (globalThis as { document?: unknown }).document = { createElement: mk, body };
-const { waitCue, cueWords, CUE_AFTER_MS } = await import('../src/ui/shell/wait-cue.ts');
+const { waitCue, cueWords, CUE_AFTER_MS, CUE_LONG_MS, CUE_LONG_WORDS } = await import('../src/ui/shell/wait-cue.ts');
+const { clock } = await import('../src/clock/frame.ts');
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 test('a wait shorter than the delay shows nothing at all', async () => {
@@ -22,17 +23,44 @@ test('a wait shorter than the delay shows nothing at all', async () => {
   assert.equal(body.children.length, 0, 'no flash for a short wait');
 });
 
-test('a wait that passes the delay shows 2D\'s spinner and words, over the figure (fixed, not a blank), eases in, and eases out when it ends', async () => {
+test('a wait that passes the delay shows the spinner and words, over the figure (fixed, not a blank), eases in, and eases out when it ends', async () => {
   const done = waitCue('the sinusoid', { after: 30 });
   await wait(120);
   const cue = body.children[0]!;
   assert.ok(cue, 'shown'); assert.equal(cue.attrs.role, 'status');
-  assert.equal(cue.children[1]!.text, cueWords('the sinusoid')); assert.match(cue.children[1]!.text, /^Preparing the sinusoid/);
+  assert.equal(cue.children[1]!.text, cueWords('the sinusoid')); assert.match(cue.children[1]!.text, /^Drawing the sinusoid/);
   assert.equal(cue.children[0]!.tag, 'i', 'the spinner');
   assert.ok(cue.classList.has('on'), 'brought up a task after it was added, so its fade is seen');
   done(); assert.ok(!cue.classList.has('on'), 'fading out');
   await wait(400); assert.equal(cue.removed, true, 'then gone');
   done();   // (twice is harmless)
+});
+
+test('in a talk the cue stands in the middle of the figure\'s free room and follows it; in free play it stays in the middle of the screen', async () => {
+  const { publishReaderVar } = await import('../src/ui/shell/foot-note.ts');
+  body.children.length = 0;
+  const done = waitCue('the lobule', { after: 5 });
+  await wait(60);
+  const cue = body.children[0]!;
+  assert.deepEqual(cue.vars, {}, 'free play');
+  publishReaderVar('--note-dx', '0px'); publishReaderVar('--note-dy', '-180px');
+  assert.deepEqual(cue.vars, { '--note-dx': '0px', '--note-dy': '-180px' });
+  done(); publishReaderVar('--note-dx', null); publishReaderVar('--note-dy', null); await wait(400); body.children.length = 0;
+});
+
+test('a figure still being drawn after a long wait says it can take a minute; another wait never does', async () => {
+  body.children.length = 0;
+  clock.setScale(100);
+  const lobule = waitCue('the lobule', { after: 30 }), part = waitCue('this part', { after: 30 });
+  await wait(20);
+  const [a, b] = body.children as [FakeEl, FakeEl];
+  assert.equal(a.children[2]!.children[0]!.text, CUE_LONG_WORDS); assert.equal(b.children.length, 2, 'no second line for other waits');
+  assert.equal(b.children[1]!.text, cueWords('this part'));
+  assert.ok(cueWords('this part').startsWith('Preparing'), 'only a figure being drawn says Drawing');
+  assert.ok(!a.children[2]!.classList.has('on'), 'not at once');
+  await wait(CUE_LONG_MS / 100 + 60);
+  assert.ok(a.children[2]!.classList.has('on'), 'the long wait says so');
+  lobule(); part(); clock.setScale(1); await wait(500); body.children.length = 0;
 });
 
 test('a cue inside a host sits in the host; the default wait is 300 ms', async () => {
@@ -86,9 +114,13 @@ test('a sheet asked for while the sheets cannot come ends in words, never in a c
   let late!: (ok: boolean) => void;
   const stop = holdSheets(deps(() => new Promise<boolean>((r) => { late = r; }), faults)); stop(); late(false); await wait(0); fire();
   assert.deepEqual(faults, []);
-  // the words: a newer build says Reload, offline says Try again, a stall with no error says the plain failure with Reload
-  assert.equal(sheetsFaultNote(new ChunkError('x', true, false), false).again, true);
-  assert.match(sheetsFaultNote(new ChunkError('x', true, false), false).text, /^The menu isn’t saved on this device yet/);
-  assert.equal(sheetsFaultNote(new ChunkError('x', false, true), true).again, false);
-  assert.match(sheetsFaultNote(null, true).text, /^The menu didn’t load/);
+  // the words: a newer build says Reload, offline says Try again, a failed read says so with Reload
+  assert.equal(sheetsFaultNote('failed', new ChunkError('x', true, false), false).again, true);
+  assert.match(sheetsFaultNote('failed', new ChunkError('x', true, false), false).text, /^The menu isn’t saved on this device yet/);
+  assert.equal(sheetsFaultNote('failed', new ChunkError('x', false, true), true).again, false);
+  assert.match(sheetsFaultNote('failed', null, true).text, /^The menu didn’t load/);
+  assert.equal(sheetsFaultNote('failed', null, true).gone, true, 'a failed read may be a file gone with the deploy');
+  // a slow read is not a missing file: it never reloads the page by itself, and it says it is still coming (review 24 Dec, a deep link reloaded and lost ?home=)
+  assert.deepEqual(sheetsFaultNote('stalled', null, true), { text: 'The menu is still loading.', again: false, gone: false });
+  assert.equal(sheetsFaultNote('stalled', null, false).gone, false);
 });

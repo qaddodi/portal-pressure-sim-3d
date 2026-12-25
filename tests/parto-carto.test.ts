@@ -1,10 +1,10 @@
-// PARTO and CARTO (2 Dec 2026, owner: "Yes should get everything"): the gastrorenal shunt closed by a vascular plug and gelatin sponge, or by coils and sclerosant, on BRTO's route, with no balloon.
-// What each does is from the papers in the gastric varices talk's notes (Cho 2025: PARTO plug plus gelatin sponge, no balloon dwell; Yamamoto 2020 and Lee 2014: CARTO coils then sclerosant). Node only.
+// PARTO and CARTO (2 Dec 2026, owner: "Yes should get everything"): the gastrorenal shunt closed by a vascular plug or by coils, then gelatin sponge, on BRTO's route, with no balloon.
+// What each does is from the papers in the gastric varices talk's notes (Cho 2025: PARTO plug plus gelatin sponge, no balloon dwell; Lee 2014: CARTO coils then gelatin sponge). Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fadeFrames } from './device-clock.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
-import { PLUGS, PROCS, procFrame, procKindOf, procBlocked, procOffered, specOf, stepAt } from '../src/scene/procedures/copied/proc-anim.js';
+import { PLUGS, PROCS, procFrame, procKindOf, procBlocked, procOffered, specOf, stepAt } from '../src/scene/procedures/kit/proc-anim.js';
 import { defaultParams, PRESETS } from '../src/engine/hales/portal/scenario.js';
 import { ProcedureLayer } from '../src/scene/procedures/layer.ts';
 import { route3d } from '../src/scene/procedures/route3d.ts';
@@ -20,7 +20,7 @@ test('PARTO and CARTO are plays of their own on BRTO\'s route: no balloon, a dev
     assert.equal(sp.route, 'brto', `${kind} runs BRTO's route`);
     assert.equal(sp.device, device);
     assert.equal(procKindOf(kind), kind);
-    assert.ok((PLUGS as Any)[kind] && !(PROCS as Any)[kind], 'they stay out of PROCS (the 2D treatment table)');
+    assert.ok((PLUGS as Any)[kind] && !(PROCS as Any)[kind], 'they stay out of PROCS (the treatment table)');
     assert.deepEqual(sp.steps.map((s: string[]) => s[0]), ['enter', device === 'plug' ? 'plug' : 'coil', 'fill', 'done']);
     const T = sp.T;
     let balloon = 0, dev = 0, devEnd = 0, col = 0;
@@ -66,9 +66,9 @@ test('BRTO\'s route carries the site of a device in the shunt, up from the tip, 
     assert.equal(visible(shown(), 'plug'), plug, `${kind}: plug`);
     assert.equal(visible(shown(), 'coil'), coil, `${kind}: coils`);
   }
-  // the fill is the sclerosant's (a warm white) for CARTO and BRTO, gelatin sponge (pale gray, not a sclerosant) for PARTO
+  // the fill is the sclerosant's (a warm white) for BRTO, gelatin sponge (pale gray, not a sclerosant) for PARTO and CARTO
   const tone = (kind: string): string => { pr.seek(kind, (specOf(kind) as Any).T.fill1 - 10); return (shown() as Any).column.deviceTone; };
-  assert.equal(tone('parto'), 'ptfe'); assert.equal(tone('carto'), 'trScler'); assert.equal(tone('brto'), 'trScler');
+  assert.equal(tone('parto'), 'ptfe'); assert.equal(tone('carto'), 'ptfe'); assert.equal(tone('brto'), 'trScler');
   pr.stop(); fadeFrames();
 });
 

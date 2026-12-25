@@ -10,12 +10,11 @@ import { camPlan } from '../../../decks/hp/cams.ts';
 import { parseLine } from '../../text/line.ts';
 import { valueText, plainText, type Fp } from '../../text/tokens.ts';
 import { tableModel, shownRows, type Cell, type ResolvedRow, type Fp as TableFp } from '../../talk/table-model.ts';
-import { tilesAt, liveResults, respFp, type TileView, type Fp as TileFp } from '../../cards/tiles-2d.ts';
+import { tilesAt, liveResults, respFp, type TileView, type Fp as TileFp } from '../../cards/tile-model.ts';
 import { variantWords, type CompareOpt } from '../../../decks/controls.ts';
 import { chainOf, stepOf, type StepResult } from '../../../decks/hp/numbers.ts';
 import { variantStateOf, replayOf, changesAction, type Seq, type Picked, type Replay } from '../../talk/variant-state.ts';
 import { bakedById, decodeResults } from '../../charts/baked/store.ts';
-import { TILE } from '../../charts/tiles.generated.ts';
 import { fmt } from '../../charts/fmt.ts';
 import { SITE_TAGS, listCase } from '../../cards/card-fields.ts';
 import { UI } from '../../strings.generated.ts';
@@ -97,7 +96,6 @@ const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n+/g, ' ');
 const quote = (s: string) => s.split('\n').map((l) => `> ${l}`).join('\n');
 const round = (n: number, d = 1) => Math.round(n * 10 ** d) / 10 ** d;
 const pct = (n: number) => `${Math.round(n * 100)}%`;
-const SHORT = 90;
 
 /** A line of words as the card prints it: bold and terms marked, each reading in its tile's own format from this slide's state (or the named slide's), a cut-off as a symbol. */
 export function cardWords(text: string, fp: Fp | null, fpAt: (slideId: string) => Fp | null): string {
@@ -145,7 +143,7 @@ const scalarsOf = (o: Record<string, unknown>): string[] => Object.entries(o).fl
   return [];
 });
 
-/** The tiles as the card prints them (tiles-2d.ts tilesAt: the slide's own tiles, the HVPG-fall tile of a response slide, the PSG beside a stent, "None" for a varix under the floor). */
+/** The tiles as the card prints them (tile-model.ts tilesAt: the slide's own tiles, the HVPG-fall tile of a response slide, the PSG beside a stent, "None" for a varix under the floor). */
 function tilesLine(t: readonly TileView[]): string {
   const unit = (x: TileView) => (x.unit ? (x.pct ? x.unit : ` ${x.unit}`) : '');
   const value = (x: TileView) => (x.none ? x.word || x.text : `${x.text}${unit(x)}${x.word ? ` (${x.word})` : ''}`);
@@ -244,7 +242,7 @@ function dataCard(s: Slide, c: CopiedSlide, fps: (Fp | null)[], i: number, deck:
     if (t.note) out.push(`  note: ${cardWords(([] as string[]).concat(t.note).join(' '), fp, slideFp)}`);
   }
   if (s.tiles || c.hvpgResp) {
-    // (the tiles as the card prints them: tiles-2d.ts, with the HVPG-fall tile a response slide adds and the PSG beside a stent)
+    // (the tiles as the card prints them: tile-model.ts, with the HVPG-fall tile a response slide adds and the PSG beside a stent)
     const tv = tilesAt(copied.slides, results, i, false);
     const arrows = s.tiles?.delta ? ` (change arrows on: ${String(s.tiles.delta)})` : '';
     if (tv?.tiles.length) out.push(`- **Tiles${arrows}:** ${tilesLine(tv.tiles)}`);
@@ -373,7 +371,7 @@ export function lectureOf(inp: LectureInput, clockMs: () => number): LectureOut 
     const wireName = `wire/${String(n).padStart(2, '0')}-${slug(s.id)}.svg`;
     if (wantWire) {
       const notDrawn = body3d ? undefined : plan.scene.view === 'circuit'
-        ? 'Circuit map view: a 2D diagram, not drawn in node'
+        ? 'Circuit map view: a flat diagram, not drawn in node'
         : `${plan.scene.view} view: a close-up of the liver's own structure, not drawn in node`;
       const placed = fr.plan.cards.map((cd) => ({ name: cd.slot === 'words' ? 'Words card' : 'Data card', note: `planned, height estimated ${Math.round(cd.rect.h)} px` }));
       wires.push({ name: wireName, svg: wireSvg(fr, { title: `${deck.title}, slide ${n}: ${s.title}`, notDrawn, labels: plan.scene.labels, cards: placed }) });

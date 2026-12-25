@@ -1,9 +1,15 @@
-// "Why?" (2D why.js): one causal sentence, a contribution waterfall and the formula, for a number the model made. The rows, as a pure function of the worker's `explain` answer.
+// "Why?" (why.js): one causal sentence, a contribution waterfall and the formula, for a number the model made. The rows, as a pure function of the worker's `explain` answer.
 import { fmt } from '../charts/fmt.ts';
+import { PSG } from '../../engine/hv-flag.ts';
 
 export interface Contribution { label: string; delta: number; other?: boolean }
 /** valid false: the engine could not take the number at all (an HVPG with every hepatic vein shut): the sentence says why, and there is no waterfall. */
 export interface Explanation { label: string; sentence: string; unit: string; digits: number; total: number; contributions: Contribution[]; formula?: string; valid?: boolean }
+/** Beside a stent the portal gradient is the PSG on every surface (hv-flag.ts): the engine's answer names it the PPG. */
+export const asPsg = (r: Explanation): Explanation => {
+  const say = (t: string) => t.replace(/\bPPG\b/g, PSG.short);
+  return { ...r, label: say(r.label), sentence: say(r.sentence), ...(r.formula ? { formula: say(r.formula).replace(/\(normal ≤[^)]*\)/, `(${PSG.tail})`) } : {}) };
+};
 export interface WfRow { key: string; short: string; full: string; left: string; width: string; kind: 'up' | 'down' | 'other'; value: string }
 
 /** A short name on the row ("Cirrhosis"), the full one with its amount in the tooltip ("Cirrhosis 85%"). */
@@ -30,9 +36,9 @@ export function waterfall(r: Explanation): WfRow[] {
   });
 }
 
-/** The words, from 2D why.js; tests/compare-words.test.ts finds each in the 2D source when PPS_2D_REPO points at a checkout. */
+/** The words, from why.js; tests/compare-words.test.ts finds each in the source when PPS_2D_REPO points at a checkout. */
 export const WHY = {
   title: 'Why?', calculating: 'Calculating the contributions…', failed: 'The model couldn’t calculate this right now.', other: 'Interaction and other',
   waterfall: (unit: string) => `Contribution of each change · ${unit}`,
-  note: 'Estimated by reverting each change on its own. Red raises the value, blue lowers it, gray is the interaction between changes and other effects.',
+  note: 'Estimated by reverting each change on its own. A bar to the right raises the value, a bar to the left lowers it. The paler bar is the interaction between changes and other effects.',
 } as const;

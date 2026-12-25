@@ -1,4 +1,4 @@
-// The page's keys, one handler: decideKey (keymap.ts, the 2D app's rules) says what a press means; this carries it out. Esc closes one thing at a time:
+// The page's keys, one handler: decideKey (keymap.ts) says what a press means; this carries it out. Esc closes one thing at a time:
 // a dialog, then the open sheet, then the talk. An open dialog's Esc never reaches here: the dialog shell takes it first (surface/dialog-stack.ts), and the dialog step below
 // goes through the same shell, so there is one way a dialog is cancelled.
 import { focusByKeyboard, wireTabNav } from './tab-nav.ts';
@@ -17,7 +17,7 @@ import { triggerCardVerb, cardIsOpen, removeFromCard } from '../action/card-keys
 import { SETTLED, lensToast, speedToast } from '../shell/words.ts';
 import { closeEscStep } from './esc-now.ts';
 import { isPanel } from '../surface/kinds.ts';
-import { dialogOpen } from '../surface/dialog-stack.ts';
+import { dialogOpen, keyIsAbove } from '../surface/dialog-stack.ts';
 import { talkOn } from '../../state/deck.ts';
 import { isCaptureKey } from '../capture/capture-model.ts';
 import { isRecordKey, recordAvailable, toggleRecording, warmRecording } from '../capture/record-model.ts';
@@ -58,7 +58,7 @@ export function carryOut(a: KeyAction): void {
       break;
     }
     case 'settle': settle(); sh.say(SETTLED); break;
-    case 'help': openGuide(talkOn() ? 'present' : null); break;   // (2D: ? in a talk opens the guide at While presenting)
+    case 'help': openGuide(talkOn() ? 'present' : null); break;   // (? in a talk opens the guide at While presenting)
     case 'tests': runFeature('tests', 'Tests'); break;
     case 'treat': runFeature('treat', 'Treat'); break;
     case 'compare': runFeature('compare', 'Compare'); break;
@@ -79,7 +79,7 @@ export function useKeys() {
       if (isRecordKey(e) && recordAvailable()) { e.preventDefault(); void toggleRecording(); return; }   // (Option Shift R: start recording the window, or stop and save; only where the browser can)
       const sh = useShell.getState();
       const a = decideKey(e, { target: targetOf(e.target), searchOpen: sh.sheet === 'search', sheetOpen: (sh.sheet !== null && !isPanel(sh.sheet)) || sh.dialog !== null || dialogOpen(),
-        talk: talkOn(), keysOn: useSettings.getState().keys, inSinusoid: sh.view === 'sinusoid', cardOpen: cardIsOpen(), tabbed: focusByKeyboard() });
+        keptByLayer: keyIsAbove(e.key), talk: talkOn(), keysOn: useSettings.getState().keys, inSinusoid: sh.view === 'sinusoid', cardOpen: cardIsOpen(), tabbed: focusByKeyboard() });
       if (!a) return;
       if (a.type === 'ignore') { if (a.prevent) e.preventDefault(); return; }
       if (a.type === 'play-pause' ? a.prevent : a.type === 'search-toggle' || a.type === 'search-open' || a.type === 'help' || a.type === 'zoom' || a.type === 'step' || (a.type === 'card-remove' && removeFromCard.available())) e.preventDefault();

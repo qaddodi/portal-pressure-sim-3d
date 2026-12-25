@@ -1,19 +1,18 @@
-// Where one vessel runs on into the next, the 2D figure redraws the last samples either side of the join as one smooth cubic through it, following each course's own direction,
-// so the tube bends through the join instead of kinking (vein-joins.js smoothRunOn). Which pairs run on is the 2D rule (fork-joins.js, copied whole by the retired copy script):
+// Where one vessel runs on into the next, the figure redraws the last samples either side of the join as one smooth cubic through it, following each course's own direction,
+// so the tube bends through the join instead of kinking (vein-joins.js smoothRunOn). Which pairs run on is the rule of fork-joins.js (copied whole by the retired copy script):
 // at each node the most nearly head-on pair, and only a nearly straight one in a fork. This is that pass on the course samples, run once on the whole network (the figure does it
 // on the vessels drawn; a collateral never takes a place in the choice at a node of main vessels, so what is drawn does not change who runs on into whom).
-import { newJoinAnswer, nodeJoinsInto } from './fork-joins.copied.js';
+import { newJoinAnswer, nodeJoinsInto } from './fork-joins.js';
 
 export type Pt2 = readonly [number, number];
 export interface JoinEdge { id: string; from: string; to: string; art: boolean; kind: string; path: readonly Pt2[] }
 export interface RunOn { a: string; ia: 0 | 1; b: string; ib: 0 | 1; fork: boolean }
 
-const CLUSTER = 20;   // 2D units: ends of one node that lie within this of the first are one join (vein-joins.js veinJoins)
-const E = 10, RUN_ON_MISS = 2;
+const CLUSTER = 20;   // figure units: ends of one node that lie within this of the first are one join (vein-joins.js veinJoins)
 
 interface End { id: string; i: 0 | 1; q: Pt2; kind: string }
 
-/** The pairs that run on into one another at a node, by the 2D rule. */
+/** The pairs that run on into one another at a node, by that rule. */
 export function findRunOns(list: readonly JoinEdge[]): RunOn[] {
   const by = new Map<string, End[]>();
   for (const e of list) {
@@ -53,16 +52,3 @@ export function findRunOns(list: readonly JoinEdge[]): RunOn[] {
   }
   return out;
 }
-
-const runOnMiss = (p0x: number, p0y: number, p1x: number, p1y: number, p2x: number, p2y: number, p3x: number, p3y: number, jx: number, jy: number): number => {
-  let m = Infinity;
-  for (let k = 0; k <= 10; k++) {
-    const t = 0.25 + 0.05 * k, u = 1 - t;
-    const x = u * u * u * p0x + 3 * u * u * t * p1x + 3 * u * t * t * p2x + t * t * t * p3x;
-    const y = u * u * u * p0y + 3 * u * u * t * p1y + 3 * u * t * t * p2y + t * t * t * p3y;
-    const d = (x - jx) * (x - jx) + (y - jy) * (y - jy);
-    if (d < m) m = d;
-  }
-  return Math.sqrt(m);
-};
-

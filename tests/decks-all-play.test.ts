@@ -1,5 +1,5 @@
-// Every built-in talk plays by its id through the one path (copied 2D deck -> hp/deck.ts toDeck): all 42 decks of the 2D menu are registered, open, validate,
-// and every slide carries its scene, its words parse, and the 2D fields the cards print (case question, caveat, source, summary table) arrive.
+// Every built-in talk plays by its id through the one path (copied deck -> hp/deck.ts toDeck): all 42 decks of the menu are registered, open, validate,
+// and every slide carries its scene, its words parse, and the fields the cards print (case question, caveat, source, summary table) arrive.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -34,7 +34,7 @@ test('every talk opens and is a valid deck whose slides all have a scene and who
   }
 });
 
-test('the 2D slide fields the cards print come over: case question, caveat, source, summary table', () => {
+test('the slide fields the cards print come over: case question, caveat, source, summary table', () => {
   const all = [...decks.values()].flatMap((d) => d.slides.map((s) => ({ d: d.id, s })));
   assert.ok(all.filter((x) => x.s.caseQ).length >= 30, 'case questions');
   assert.ok(all.filter((x) => x.s.cite).length >= 30, 'sources');
@@ -51,7 +51,7 @@ test('the quick check pages by whole questions, none dropped', () => {
   const q = ['a', 'b', 'c', 'd'];
   assert.deepEqual([0, 1].flatMap((p) => pageOf(q, 2, p)), q);
   assert.deepEqual(pageOf(q, 2, 0), ['a', 'b']);
-  assert.equal(decks.get('hvpg')!.checks.length, 4, 'the HVPG talk keeps all four of the 2D questions');
+  assert.equal(decks.get('hvpg')!.checks.length, 3, 'the HVPG talk keeps all three of its questions');
 });
 
 import { stopsOf, viewAt, goto } from '../src/ui/deck/presenter-machine.ts';
@@ -67,8 +67,14 @@ test('a question slide is asked on a card of its own first (two beats), and a sl
       const stop = stops[i + 1]!;
       if (stop.kind !== 'slide') return;
       assert.equal(stop.beats, (caseOf(s) ? 2 : 1) + (s.beats?.length ?? 0), `${id}/${s.id}`);   // (a slide's camera beats are views after its own)
-      if (s.question) { questions++; assert.ok(!s.vignette, `${id}/${s.id}: only a slide with no case and no patient of its own is asked`); assert.equal(viewAt(stops, { stop: i + 1, beat: 0 }).words, 'case'); assert.equal(viewAt(stops, { stop: i + 1, beat: 1 }).words, s.table || hasVisualChart(s) ? 'visual' : 'teach', `${id}/${s.id}: after its question the slide shows as itself (a summary table or chart is 2D's one centred panel)`); assert.deepEqual(goto(stops, i + 1), { stop: i + 1, beat: 1 }, `${id}/${s.id}: a jump lands on the slide, not on its question`); }
-      if (s.vignette || s.question) {   // (a card of a slide's own, a case or a question, is met only going forward, as 2D's `to > lastAt`: a start, a resume, a link and a jump back land on the slide itself (beat 1); a jump forward, `case: true`, meets the card (presenter-machine goto))
+      if (s.question) {
+        questions++;
+        assert.ok(!s.vignette, `${id}/${s.id}: only a slide with no case and no patient of its own is asked`);
+        assert.equal(viewAt(stops, { stop: i + 1, beat: 0 }).words, 'case');
+        assert.equal(viewAt(stops, { stop: i + 1, beat: 1 }).words, s.table || hasVisualChart(s) ? 'visual' : 'teach', `${id}/${s.id}: after its question the slide shows as itself`);
+        assert.deepEqual(goto(stops, i + 1), { stop: i + 1, beat: 1 }, `${id}/${s.id}: a jump lands on the slide, not on its question`);
+      }
+      if (s.vignette || s.question) {   // (a slide's own card is met only going forward (`to > lastAt`): a start, resume, link or jump back land on the slide; a jump forward, `case: true`, meets it)
         assert.deepEqual(goto(stops, i + 1), { stop: i + 1, beat: 1 }, `${id}/${s.id}: an outside jump lands on the slide, not on its case`);
         assert.deepEqual(goto(stops, i + 1, { case: true }), { stop: i + 1, beat: 0 }, `${id}/${s.id}: a jump forward still meets the case`);
       }

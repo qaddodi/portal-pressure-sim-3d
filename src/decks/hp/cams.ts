@@ -1,9 +1,9 @@
-// A 2D slide's camera name, as a 3D shot. The 2D app frames a REGION of its anatomy plate (decks.js REGIONS: a box in plate units), a raw box, or the
+// A slide's camera name, as a 3D shot. A shot frames a REGION of its anatomy plate (a box in plate units), a raw box, or the
 // whole plate ('fit'); the Lobule and Sinusoid views have their own names. The 3D figure is the same plate given depth in one shared frame
-// (scene/frame2d.ts; docs/b3-vessels-blood-lenses.md), so the shot is the box's middle and half extents in that frame,
+// (scene/figure-frame.ts; docs/b3-vessels-blood-lenses.md), so the shot is the box's middle and half extents in that frame,
 // seen face-on, and the scene's room solver pulls back until it fits the room the cards leave. Nothing here is a drawing.
 import { Vector3 } from 'three';
-import { UNITS_PER_SCENE, x3, y2d as yTo2d, y3 } from '../../scene/frame2d.ts';
+import { x3, yPlane as yToPlane, y3 } from '../../scene/figure-frame.ts';
 import type { Shot } from '../../scene/camera/shots.ts';
 import { STATIONS } from '../../scene/labels/stations.ts';
 import { lobuleShot, sinusoidShot, LOBULE_CAMS, type LobuleCam } from '../../scene/lobule/shots.ts';
@@ -15,42 +15,32 @@ import { SHOT_MARGIN, TORSO_CROP, torsoHalf, viewAxes, viewOffsetOf, viewReach }
 import { KEEP_DEPTH } from '../../scene/camera/room.ts';
 
 // (the framing policy's data moved to src/decks/overlay/frames.ts; these names stay readable from here for the tests and the other cameras)
-export { FRAME_FIXES, CONTEXT_FLOOR, CLOSE_UPS, WIDE_ROUTES, ROUTE_TO_STATIONS } from '../overlay/frames.ts';
+export { FRAME_FIXES, CONTEXT_FLOOR, CLOSE_UPS, WIDE_ROUTES } from '../overlay/frames.ts';
 
 export type Box = readonly [number, number, number, number];
 
-/** The whole anatomy plate: the 2D app's `fit` (x 300 to 1120, y 0 to 920, decks.js). */
+/** The whole anatomy plate: the `fit` (x 300 to 1120, y 0 to 920, decks.js). */
 export const PLATE: Box = [300, 0, 1120, 920];
-/** What a slide with no `cam` frames: the 2D presenter's default region (presenter-proc.js camBox). */
+/** What a slide with no `cam` frames: the presenter's default region (presenter-proc.js camBox). */
 export const DEFAULT_CAM = 'route';
 
-/** Plate units to the scene's X and Y (the one map: scene/frame2d.ts). */
-const SCALE = UNITS_PER_SCENE;
 export const sceneX = x3;
 export const sceneY = y3;
 
-/** Face-on, the way the rest shots look (camera/shots.ts: yaw 0, pitch 0, the atlas and what the 2D app shows); the viewer can orbit from here. The catheter shots keep their small turns. */
+/** Face-on, the way the rest shots look (camera/shots.ts: yaw 0, pitch 0, what the atlas shows); the viewer can orbit from here. The catheter shots keep their small turns. */
 export const YAW = 0, PITCH = 0;
-/** The body's middle plane in depth: the figure's own, so a shot's perspective centre sits in the middle of what it shows. */
-export const DEPTH = -0.2;
 /** The nearest a derived shot sits, scene units: a small region is shown big, never closer than this. */
 export const NEAR = 2.8;
 
 const isBox = (c: unknown): c is Box => Array.isArray(c) && c.length === 4 && c.every((n) => typeof n === 'number' && Number.isFinite(n));
 const isNames = (c: unknown): c is string[] => Array.isArray(c) && c.length > 0 && c.every((n) => typeof n === 'string');
 
-export function unionBox(boxes: readonly Box[]): Box {
-  let [x0, y0, x1, y1] = boxes[0]!;
-  for (const b of boxes) { x0 = Math.min(x0, b[0]); y0 = Math.min(y0, b[1]); x1 = Math.max(x1, b[2]); y1 = Math.max(y1, b[3]); }
-  return [x0, y0, x1, y1];
-}
-
 /** A placed box (anatomy/source.ts, the approved placement) as this deck's body shot: the body pose (YAW, PITCH) and nearest distance NEAR, the box's middle at its own depth. */
 export function box3ToShot(b: Box3): Shot {
   const c = centreOf(b);
   return { yaw: YAW, pitch: PITCH, r: NEAR, target: [c[0], c[1], c[2]], half: [(b[3] - b[0]) / 2, (b[4] - b[1]) / 2] };
 }
-/** A body plan from a placed box: the shot from the box, and the box in the 2D figure's units (what the plan carries). */
+/** A body plan from a placed box: the shot from the box, and the box in the figure's units (what the plan carries). */
 const placedBody = (name: string, b: Box3): CamPlan => ({ kind: 'body', name, box: box2Of(b), shot: box3ToShot(b) });
 
 /** What a slide's camera is: a shot on the body, a lobule or sinusoid camera, or a Circuit region (the Circuit view is batch B7's). */
@@ -61,7 +51,7 @@ export type CamPlan =
 
 export class CamError extends Error {}
 
-/** FRAMING RULE F3 (Mohammad, 25 Nov, "do it"; docs/approved/framing-rules.md): a slide's frame always takes in every station its labels name, with this much air all round (scene units; 0.13 keeps every station 40 px or more inside the room on a phone, an iPad and a Mac, measured over every talk, tests/camera-framing-rules.test.ts). Root cause of the clipped labels (RHV on Prehepatic 13, RA on Choose 15, VAR on the bleed frame ...): a camera came from the 2D deck's region
+/** FRAMING RULE F3 (Mohammad, 25 Nov, "do it"; docs/approved/framing-rules.md): every station its labels name is in the frame, with air all round. Root cause: a camera came from the deck's region
  *  box alone and never from what the slide labels, so a station could stand on or past the room's edge. A frame that already holds its stations is returned as it was. */
 export const STATION_AIR = 0.05;
 /** Where a station's dot stands at rest in the scene (x, y and its depth z), or null when it has none: the label controller's own anchor (labels/stations.ts `at` at `u0`), so the frame holds the dot
@@ -99,14 +89,14 @@ export function withStations(shot: Shot, stations: readonly string[]): Shot {
 let talkWhole: Shot | null = null;
 /** A talk's whole-figure frame (C-07, one whole-figure frame): the organs' silhouette with WHOLE_MARGIN, at the talk's whole fill, grown for the ascites' water as free play's is (camera/whole.ts
  *  fitWith).
- *  One shot, the same object, for the title stop (decks/hvpg.ts titleShot), every `fit` slide and every summary table: the title kept the 2D plate's old aim and margins (SHOTS.title, gone), so a talk
+ *  One shot, the same object, for the title stop (decks/hvpg.ts titleShot), every `fit` slide and every summary table: the title kept the plate's old aim and margins (SHOTS.title, gone), so a talk
  *  opened on one whole figure and moved to another at its first `fit` slide. */
 export function talkWholeShot(): Shot {
   if (!talkWhole) { const b = placedFitBox(); const w = wholeShot(box3ToShot(b)); talkWhole = { ...w, fitBox: b, halfNarrow: torsoHalf(w), crop: TORSO_CROP }; }
   return talkWhole;
 }
 
-/** The camera of a slide, from its `cam` (and `view`) exactly as the 2D deck writes them. Throws on a name neither app has, so none is silently dropped. */
+/** The camera of a slide, from its `cam` (and `view`) exactly as the deck writes them. Throws on a name neither app has, so none is silently dropped. */
 export function camPlan(cam: CopiedSlide['cam'], view?: string | null, stations: readonly string[] = [], floor = 0): CamPlan {
   const plan = camPlanOf(cam === ROUTE_TO_STATIONS ? routeBox(stations) : cam, view);
   if (plan.kind !== 'body') return plan;
@@ -121,8 +111,8 @@ const ROUTE_X: readonly [number, number] = [380, 900];
 function routeBox(stations: readonly string[]): CopiedSlide['cam'] {
   const ys = stations.map((n) => stationDot(n)).filter((p): p is [number, number, number] => !!p).map((p) => p[1]);
   if (!ys.length) return 'route';
-  const y2d = yTo2d;
-  return [ROUTE_X[0], Math.round(y2d(Math.max(...ys) + STATION_AIR)), ROUTE_X[1], Math.round(y2d(Math.min(...ys) - STATION_AIR))];
+  const yPlane = yToPlane;
+  return [ROUTE_X[0], Math.round(yPlane(Math.max(...ys) + STATION_AIR)), ROUTE_X[1], Math.round(yPlane(Math.min(...ys) - STATION_AIR))];
 }
 /** A body shot turned for depth (FrameTurn): the turn and tilt added to the shot's, aimed at the middle of the camera's subject (`cam`'s placed box) and framed on what that box reaches across
  *  the turned view, with SHOT_MARGIN. Kept on the face-on aim, the turned box stood lopsided round it and the camera pulled out to 0.6 of today's size (the 3 Dec mocks); centred, the shunt is

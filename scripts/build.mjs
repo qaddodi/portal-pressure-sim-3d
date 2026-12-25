@@ -4,7 +4,12 @@
 import { execFileSync, spawn, spawnSync } from 'node:child_process';
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { checkRoot } from './release-gate.mjs';
+import { checkRelease, manifestVerdict, policyOf, readManifest } from './release-gate.mjs';
+import { deployLint } from './deploy-lint.mjs';
+import { contentTree } from './gate-manifest.mjs';
+import { bundleEnv } from './dist-addresses.mjs';
+import { channelManifest } from './channel.mjs';
+import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
 
@@ -22,6 +27,8 @@ const figureTrees = FIGURE_CODE_DIRS.map((d) => sh('rev-parse', `HEAD:${d}`));
 const figureCode = figureTrees.every(Boolean) ? figureTrees.map((t) => t.slice(0, 6)).join('') : '';
 
 // The release: package.json's version, stamped into the bundle as VITE_RELEASE (About and the feedback draft show it; docs/release.md says how it is bumped).
+// The commit's own date (YYYY-MM-DD), stamped as VITE_BUILT: About's "Updated" line is read from it, never typed (audit F-10). '' when there is no git.
+const built = sh('log', '-1', '--format=%cs', 'HEAD');
 const release = JSON.parse(readFileSync(`${root}package.json`, 'utf8')).version;
 
 // The five bakes (the weld plan, the Anatomy's junction skins, the finished organs, every deck's chart data, the Lobule's collagen times) run AT ONCE, and each one skips itself when what it is made from is unchanged (Plan 50: a signature of its
@@ -31,14 +38,15 @@ const onMain = branch === 'main';
 const failed = [];
 const bakeNow = (script) => new Promise((done) => { const c = spawn(process.execPath, [fileURLToPath(new URL(`./${script}`, import.meta.url)), ...(script === 'bake-charts.mjs' ? chartArgs : script === 'bake-starts.mjs' ? startsArgs : [])], { cwd: root, stdio: 'inherit' }); c.once('error', () => done(1)); c.once('close', (code) => done(code ?? 1)); });
 // (the typecheck and the lint, about 8 s together, run beside the bakes: they read the source, the bakes write files)
-const capture = (args) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
+const lintPlan = deployLint(root);
+const capture = (args, env = process.env) => new Promise((done) => { let out = '', err = ''; const c = spawn(process.execPath, args, { cwd: root, env }); c.stdout.on('data', (d) => { out += d; }); c.stderr.on('data', (d) => { err += d; }); c.once('error', () => done({ status: 1, stdout: out, stderr: err })); c.once('close', (code) => done({ status: code ?? 1, stdout: out, stderr: err })); });
 // (a branch build bakes the charts for at most BAKE_BUDGET_S and leaves the rest to the next build: scripts/bake-budget.mjs; main bakes them all)
 // (on the integration branch's deploy the Bake workflow makes the chart numbers and the question patients, and the deploy takes them from the cache: PPS_BAKES_ELSEWHERE, scripts/bake-budget.mjs)
 const elsewhere = bakesElsewhere({ onMain, env: process.env });
 const chartArgs = chartArgsFor({ onMain, elsewhere }), startsArgs = startsArgsFor({ elsewhere });
 // (no Lobule collagen-times bake since 10 Dec: the strands replaced that atlas and nothing on the page read the file, yet a failed bake could stop a main build; audit 5.1)
 const [weldCode, skinCode, organCode, chartCode, patientsCode, startsCode, tsc, lint] = await Promise.all([...['bake-welds.mjs', 'bake-skins.mjs', 'bake-organs.mjs', 'bake-charts.mjs', 'bake-patients.mjs', 'bake-starts.mjs'].map(bakeNow),
-  capture([fileURLToPath(new URL('../node_modules/typescript/lib/tsc.js', import.meta.url)), '--noEmit']), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))])]);
+  capture([fileURLToPath(new URL('./typecheck.mjs', import.meta.url))]), capture([fileURLToPath(new URL('./lint.mjs', import.meta.url))], lintPlan.env)]);
 // (the Lobule's weld plan: a phone plans nothing, it fetches the file)
 if (weldCode !== 0) { console.warn('warning: the Lobule weld plan was not baked; the page will plan it in a worker'); failed.push('weld bake'); }
 // (the Anatomy's junction skins: planning and meshing the 14 of them is seconds of CPU, a stall before the first picture)
@@ -67,14 +75,35 @@ if (lint.status !== 0) console.warn(`warning: lint failed\n${lint.stderr ?? ''}`
 const checks = [typeErrors ? `types: ${typeErrors} error${typeErrors === 1 ? '' : 's'}` : '', lint.status !== 0 ? 'lint failed' : '', ...failed.map((f) => `${f} failed`)].filter(Boolean).join(', ');
 if (onMain && checks) { console.error(`main does not ship with a failed check: ${checks}`); process.exit(1); }
 
-// The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs).
-if (onMain) { const why = checkRoot(root); if (why) { console.error(`main does not ship: ${why}`); process.exit(1); } }
+// The release gate (19 Dec): main ships only what went through the integration branch, whose every push passes the pre-push gate (scripts/release-gate.mjs), and a manifest the commit carries must match its files (20 Dec audit M6).
+// What the build says of the tests comes from that manifest (scripts/gate-manifest.mjs), never from a bare "ok": with none, build-info.txt says "not verified".
+const chartKey = await import('../src/ui/charts/baked/key.ts').then((m) => String(m.engineKey()), () => '');
+const enginePin = (() => { try { return JSON.parse(readFileSync(`${root}src/engine/PINNED.json`, 'utf8')).engine?.commit ?? ''; } catch { return ''; } })();
+let testsVerdict = manifestVerdict(readManifest(root), { tree: contentTree(root), enginePin, chartKey }, policyOf(root));
+if (onMain) {
+  const gate = checkRelease(root, { chartKey }); testsVerdict = gate.tests;
+  if (gate.problem) { console.error(`main does not ship: ${gate.problem}`); process.exit(1); }
+  if (testsVerdict.status === 'absent') console.warn(`warning: ${testsVerdict.label}`);
+}
+// And the server gate (Gate workflow, 20 Dec audit H1): HEAD's code must carry a complete green `gate/quality` status, written by a run no push option can skip. No token or no answer is a refusal.
+if (onMain) {
+  const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 }).trim();
+  const { GITHUB_REPOSITORY: repo, GITHUB_TOKEN: token } = process.env;
+  const why = repo && token ? await recordProblem({ head: git('rev-parse', 'HEAD'), same: sameCode(root, 'refs/remotes/origin/claude/project-thread-ge1swr', git), statusOf: githubStatusOf({ repo, token }) }) : 'no GITHUB_TOKEN / GITHUB_REPOSITORY, so the server gate record cannot be read (main is built by the Pages workflow only)';
+  if (why) { console.error(`main does not ship: ${why}`); process.exit(1); }
+}
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...process.env, VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
+// (the preview installs under its own name; before the worker, which holds the manifest)
+const manifestFile = `${root}dist/manifest.webmanifest`;
+writeFileSync(manifestFile, channelManifest(readFileSync(manifestFile, 'utf8'), process.env.VITE_CHANNEL));
+// No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
+const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
+if (da.status !== 0) process.exit(da.status ?? 1);
 // The MIT notices go with the app (About › Licenses links them; audit 10 Dec: the file stayed in the repo, so the shipped app carried none)
 copyFileSync(`${root}THIRD-PARTY-NOTICES.md`, `${root}dist/third-party-notices.txt`);
-// The rules that style something this app never makes are taken out of the BUILT file (scripts/css-unused.mjs; src/ui/styles was pruned the same way when it was retired from the 2D copy, so this finds only what has gone dead since). PPS_NO_CSS_PRUNE=1 skips it.
+// Rules that style what this app never makes are cut from the BUILT file (scripts/css-unused.mjs; src/ui/styles was pruned once, so this finds what has gone dead since). PPS_NO_CSS_PRUNE=1 skips it.
 if (!process.env.PPS_NO_CSS_PRUNE) { const cp = spawnSync(process.execPath, [fileURLToPath(new URL('./css-unused.mjs', import.meta.url)), '--write'], { cwd: root, stdio: 'inherit' }); if (cp.status !== 0) { console.warn('warning: the stylesheet was not pruned; it ships whole'); failed.push('css prune'); if (onMain) { console.error('main does not ship with an unpruned stylesheet'); process.exit(1); } } }
 // The figure's data files get content-hashed names under assets/ (scripts/hash-data.mjs): a deploy that does not touch the figure downloads none of them again, and the worker needs no special case for them. A failure stops the build: the page would fetch a name that does not exist.
 const hd = spawnSync(process.execPath, [fileURLToPath(new URL('./hash-data.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
@@ -87,7 +116,9 @@ const cp2 = spawnSync(process.execPath, [fileURLToPath(new URL('./check-patients
 if (cp2.status !== 0) process.exit(cp2.status ?? 1);
 // (the decks whose chart numbers a branch build's budget left for the next build: scripts/bake-budget.mjs; preview-live.mjs starts that build)
 const leftFile = `${root}public/baked/LEFT`, chartsLeft = existsSync(leftFile) ? readFileSync(leftFile, 'utf8').split('\n').filter(Boolean).length : 0;
-writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${[checks, ...(failed.includes('css prune') ? ['css prune failed'] : [])].filter(Boolean).join(', ') || 'ok'}\ncharts_left ${chartsLeft}\n`);
+// (what was checked, by name: "checks ok" said nothing of the tests and little of the rest)
+const checksLine = [typeErrors ? `typecheck ${typeErrors} error${typeErrors === 1 ? '' : 's'}` : 'typecheck ok', lintPlan.label(lint.status), failed.length ? `${failed.join(', ')} failed` : 'bakes ok'].join(', ');
+writeFileSync(`${root}dist/build-info.txt`, `version ${release}\nbranch ${branch}\ncommit ${commit}\nbuilt ${new Date().toISOString()}\nchecks ${checksLine}\ntests ${testsVerdict.label}\ncharts_left ${chartsLeft}\n`);
 const pw = spawnSync(process.execPath, [fileURLToPath(new URL('./pwa.mjs', import.meta.url)), `${root}dist`, `${commit}`], { cwd: root, stdio: 'inherit' });
 if (pw.status !== 0) process.exit(pw.status ?? 1);
 // What a first visit downloads before the app is usable (scripts/boot-bytes.mjs, the budget in scripts/boot-budget.json): printed, written to build-info.txt, and a build over the budget fails on main and says so on a branch.
@@ -95,4 +126,7 @@ const bb = spawnSync(process.execPath, [fileURLToPath(new URL('./boot-bytes.mjs'
 process.stdout.write(bb.stdout ?? ''); process.stderr.write(bb.stderr ?? '');
 writeFileSync(`${root}dist/build-info.txt`, `${readFileSync(`${root}dist/build-info.txt`, 'utf8')}boot ${((bb.stdout ?? '').match(/before usable: \d+ files, ([\d,]+) kB/) ?? [])[1] ?? '?'} kB before usable${bb.status === 1 ? ', OVER BUDGET' : ''}\n`);
 if (onMain && bb.status === 1) { console.error('main does not ship over its boot-byte budget'); process.exit(1); }
+// Source maps never ship (audit H3, 20 Dec): they leave dist/ last, for dist-maps/ (a stack trace is read against them there), and a map or a script naming one that is still in dist/ stops the build.
+const nm = spawnSync(process.execPath, [fileURLToPath(new URL('./no-maps.mjs', import.meta.url)), `${root}dist`, '--move', `${root}dist-maps`], { cwd: root, stdio: 'inherit' });
+if (nm.status !== 0) process.exit(nm.status ?? 1);
 console.log(`built v${release} ${branch}@${commit} → dist/`);

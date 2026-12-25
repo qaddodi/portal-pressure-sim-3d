@@ -10,9 +10,9 @@ export interface MenuWork { dots: MenuDot[]; base: MenuBase | null; name: string
 /** The key a menu's work is kept under (the live session and the baked file): the slide, and the rows the tool lists. */
 export const menuKey = (id: string, rows: readonly string[] | null | undefined): string => JSON.stringify([id, rows ?? null]);
 
-/** The treatments this patient could get, each worked out on the slide's own state (one step a treatment, each from the slide's state), as dots (2D menuWork). */
+/** The treatments this patient could get, each worked out on the slide's own state (one step a treatment, each from the slide's state), as dots (menuWork). */
 export async function menuWorkOf(rows: readonly string[] | null, slide: SlideState, run: RunFn): Promise<MenuWork | null> {
-  const opts = menuOptionsOf(slide.params, rows) as unknown[];
+  const opts = menuOptionsOf(slide.params, rows);
   const outs = opts.length ? await run(menuSteps(opts)) : [];
   const dots = menuPoints(opts, outs) as MenuDot[] | null;
   return dots && { dots, base: slide.fp as MenuBase, name: baseName(slide.params) as string };

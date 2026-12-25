@@ -167,16 +167,14 @@ test('S6: a phone held sideways stands each tall pane in two columns and takes i
   }
 });
 
-test('the view switch (Circuit, Anatomy, Lobule, Sinusoid) stands left of the sideways Tests card, centred over the play bar, never over the card', () => {
+test('the view switch (Circuit, Anatomy, Lobule, Sinusoid) stands in the top bar of a sideways phone, and over the play bar, never over the card, while the Tests card is open', () => {
   const rules = stylesheets().flatMap(([f, css]) => parseCss(f, css));
   // (both rules are for a phone on its side, read off their :where(:root[data-layout]) prefix)
   const pick = (sel: string) => rules.find((r) => r.sel === sel && !!r.layouts?.includes('phone-side'))!;
-  const pair = '.app:not(.thumb):not(.presenting) .vdock:not(.mini)';
+  const bar = '.app:not(.thumb):not(.presenting):not(.dock-side) .vdock:not(.mini) > .nb-views[data-views="top"]';
   const card = '.app.dock-open.dock-side:not(.thumb):not(.presenting) .vdock:not(.mini)';
-  for (const [s, prop] of [[pair, 'left'], [card, 'left'], [`${card} > .nb-views`, 'left'], [`${pair} > .nb-views`, 'left']] as const) assert.ok(pick(s)?.decls.some((d) => d.prop === prop), s);
-  // (the card's rule outranks the centred pair's, in the same layer: the bar starts at the left edge, the pill over it)
-  assert.ok(cmpSpec(spec(card), spec(pair)) > 0 && pick(card).layer === pick(pair).layer, 'the card rule outranks the pair');
-  assert.ok(cmpSpec(spec(`${card} > .nb-views`), spec(`${pair} > .nb-views`)) > 0, 'the pill rule outranks the pair\'s');
+  assert.ok(pick(bar)?.decls.some((d) => d.prop === 'top'), 'in the bar: a top of its own (Dock.tsx writes --views-t)');
+  for (const [s, prop] of [[card, 'left'], [`${card} > .nb-views`, 'left']] as const) assert.ok(pick(s)?.decls.some((d) => d.prop === prop), s);
   const decl = (s: string, p: string) => pick(s).decls.find((d) => d.prop === p)?.value;
   assert.equal(decl(card, 'left'), 'calc(var(--safe-l) + var(--edge-phone))');
   assert.equal(decl(`${card} > .nb-views`, 'max-width'), '100%', 'the pill never runs past the bar');

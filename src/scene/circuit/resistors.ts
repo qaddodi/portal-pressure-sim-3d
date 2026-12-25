@@ -1,15 +1,13 @@
 // The circuit's resistors on the GPU: each a zigzag laid along its vessel on the map (the liver's two lobes between their stations, the collaterals' on C1b, the gut's on A_SMA),
-// drawn as the 2D app's overlay painter does (stage-resistors.js resPaint): a veil over the vessel under the liver's, a solid black outline, and the line itself, which thickens
+// drawn as the overlay painter does (stage-resistors.js resPaint): a veil over the vessel under the liver's, a solid black outline, and the line itself, which thickens
 // and warms (green, amber, red) as the resistance rises. The lines are screen-space ribbons (a width in px, a square cap), so a zigzag keeps its px sizes at every zoom; the
 // geometry is rebuilt only when the scale steps a quarter octave, the ratio changes its width or heat, or a lead moves. The reading beside each is a caption (captions.ts).
 import { ORDER } from '../compositor.ts';
 import { BufferAttribute, BufferGeometry, Group, Mesh, ShaderMaterial, Vector2, Vector3, type Color } from 'three';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
-import { COURSES } from './course.ts';
 import { CIRC_C, MAP_K } from './map.ts';
-import { NODE_CIRCUIT, RES_LIVER, RES_SIZES } from './data.copied.ts';
-import { courseOf } from './paths.ts';
+import { NODE_CIRCUIT, RES_LIVER, RES_SIZES } from './data.ts';
 import { laneCourseOf } from './segment-lane.ts';
 import { peelAt, peelRank } from './peel.ts';
 import { type ResKey, RES_OUTLINE, RES_TEETH, resAmp, resHeat, resInk, resWidthFit, zigzag } from './res-model.ts';

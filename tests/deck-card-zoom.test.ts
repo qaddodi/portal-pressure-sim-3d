@@ -2,10 +2,10 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
-import { createCardZoom, zoomPlan, zoomMargin, zoomsOn, reverseMs, ZOOM_MAX, ZOOM_MIN, ZOOM_MS, SHUT_MS } from '../src/ui/cards/card-zoom.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
+import { createCardZoom, offerZoom, type Offer, zoomPlan, zoomMargin, zoomsOn, reverseMs, ZOOM_MAX, ZOOM_MIN, ZOOM_MS, SHUT_MS } from '../src/ui/cards/card-zoom.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
 
-// Mohammad, 20 Nov: "i can't zoom into the cards when i click on them". 2D's card-zoom.js: the tapped card to the middle, at most 2.2 times, the others riding along.
+// Mohammad, 20 Nov: "i can't zoom into the cards when i click on them". card-zoom.js: the tapped card to the middle, at most 2.2 times, the others riding along.
 const area = { left: 0, top: 0, width: 1440, height: 900 };
 const el = (box: { left: number; top: number; width: number; height: number }) => {
   const v: Record<string, string> = {};
@@ -17,8 +17,8 @@ const world = () => {
   return { zoom: createCardZoom(clock), tick: (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); } };
 };
 
-test('2D\'s numbers: at most 2.2 times, none under 1.2, a margin of a tenth of the short side between 72 and 110, the card centred', () => {
-  assert.equal(ZOOM_MAX, 2.2); assert.equal(ZOOM_MIN, 1.2); assert.equal(ZOOM_MS, 520); assert.equal(SHUT_MS, 440);
+test('the numbers: at most 2.2 times, none under 1.2, a margin of a tenth of the short side between 72 and 110, the card centred', () => {
+  assert.equal(ZOOM_MAX, 2.2); assert.equal(ZOOM_MIN, 1.2); assert.equal(ZOOM_MS, 520); assert.equal(SHUT_MS, 340);   // (the card's own pair since the owner's pick on the 19 Dec motion mock)
   assert.equal(zoomMargin(area), 90);
   const p = zoomPlan({ left: 40, top: 60, width: 400, height: 300 }, area)!;
   assert.equal(p.s, 2.2);
@@ -93,7 +93,7 @@ test('the zoom is offered by device: every landscape iPad and Mac window, not a 
   assert.doesNotMatch(layer, /plan\.layout === 'wide'/);
 });
 
-test('the room on a short screen is 32 px, and a card that was too tall for 2D\'s margin now grows; a wide screen keeps 2D\'s', () => {
+test('the room on a short screen is 32 px, and a card that was too tall for its margin now grows; a wide screen keeps its own', () => {
   const r2 = (n: number) => Math.round(n * 100) / 100;
   const safari = { left: 0, top: 0, width: 1180, height: 746 };
   assert.equal(zoomMargin(safari, 'short'), 32); assert.equal(zoomMargin(area, 'wide'), 90); assert.equal(zoomMargin(area), 90);
@@ -103,5 +103,18 @@ test('the room on a short screen is 32 px, and a card that was too tall for 2D\'
   // the iPad app 1180x820 inside its safe areas (24 / 20): 776 px of height
   const app = { left: 0, top: 24, width: 1180, height: 776 };
   assert.equal(r2(zoomPlan({ left: 0, top: 0, width: 445, height: 560 }, app, 32)!.s), 1.27);
-  assert.equal(zoomPlan({ left: 0, top: 0, width: 405, height: 500 }, safari, zoomMargin(safari, 'wide')), null, '2D\'s margin (75 px) left a 500 px card under 1.2: the tap did nothing');
+  assert.equal(zoomPlan({ left: 0, top: 0, width: 405, height: 500 }, safari, zoomMargin(safari, 'wide')), null, 'the margin (75 px) left a 500 px card under 1.2: the tap did nothing');
+});
+
+test('the corner button cannot take turns with its own card height: every card height comes to rest', () => {
+  const area = { left: 0, top: 0, width: 1440, height: 900 }, button = 15;   // (px the button adds when a title wraps for it)
+  let refused = 0;
+  for (let h = 300; h < 800; h++) {
+    let o: Offer | null = null, on = false;
+    const seen: boolean[] = [];
+    for (let i = 0; i < 8; i++) { o = offerZoom(o, 'slide 22', !!zoomPlan({ left: 0, top: 0, width: 489, height: h + (on ? button : 0) }, area)); on = o.on; seen.push(on); }
+    assert.equal(new Set(seen.slice(3)).size, 1, `a ${h} px card flips: ${seen}`);
+    if (o!.spent) { refused++; assert.equal(offerZoom(o, 'slide 23', true).on, true, 'the next card is asked afresh'); }
+  }
+  assert.equal(refused, button, 'the heights that used to flip are the ones refused');
 });

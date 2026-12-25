@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { reserveOf } from '../src/ui/cards/roll-reserve.ts';
 import { parseLine } from '../src/ui/text/line.ts';
-import { DECK as OUTFLOW } from '../src/decks/hp/data/outflow.copied.ts';
+import { DECK as OUTFLOW } from '../src/decks/hp/data/outflow.ts';
 
 const roll = readFileSync('src/ui/cards/Roll.tsx', 'utf8'), line = readFileSync('src/ui/cards/Line.tsx', 'utf8'), css = readFileSync('src/ui/deck-ui.css', 'utf8');
 

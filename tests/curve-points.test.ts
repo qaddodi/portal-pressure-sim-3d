@@ -23,10 +23,10 @@ function chartOf(deck: string, slide: string): { xs: number[]; series: Map<strin
   const b = bakedById(deck);
   if (!b) return null;
   for (const [k, v] of Object.entries(b.curves)) {
-    const [id, spec] = JSON.parse(k) as [string, { lines: string[]; against?: { label: string; of?: string }[] }];
+    const [id, spec] = JSON.parse(k) as [string, { lines: string[]; against?: { label: string; of?: string } | { label: string; of?: string }[] }];
     if (id !== `${deck}/${slide}`) continue;
     const s = (v as { s: { xs: number[]; ys: number[][] } }).s;
-    const names = [...spec.lines, ...(spec.against ?? []).map((a) => a.label)];
+    const names = [...spec.lines, ...([] as { label: string }[]).concat(spec.against ?? []).map((a) => a.label)];
     return { xs: s.xs, series: new Map(s.ys.map((ys, i) => [names[i]!, ys])) };
   }
   return null;
@@ -40,6 +40,12 @@ function at(xs: number[], ys: number[], x: number): number | null {
 function cross(xs: number[], ys: number[], y: number): number | null {
   for (let i = 1; i < xs.length; i++) if ((ys[i - 1]! - y) * (ys[i]! - y) <= 0 && ys[i] !== ys[i - 1]) return xs[i - 1]! + ((xs[i]! - xs[i - 1]!) * (y - ys[i - 1]!)) / (ys[i]! - ys[i - 1]!);
   return null;
+}
+/** Where a line stops being flat: the last x of its unbroken run within 5% of where it starts, a start that is itself within 5% of `near`
+ *  (a later point that comes back into the band is not the flat part; engine ee31496 raised the Doppler talk's velocity 0.2 cm/s and a band round the typed 26 reached 13.5). */
+function flatEnd(xs: number[], ys: number[], near: number): number | null {
+  const y0 = ys[0]!, out = ys.findIndex((y) => Math.abs(y - y0) > 0.05 * y0);
+  return Math.abs(y0 - near) > 0.05 * near ? null : xs[(out < 0 ? xs.length : out) - 1]!;
 }
 /** Whether the typed number says the chart's value: rounded to the typed precision, or within 10% when the words say "about". */
 function says(typed: string, value: number, about: boolean): boolean {
@@ -63,7 +69,7 @@ export function chartValue(entry: string, spec: Spec): { value: number } | { ski
   }
   const v = spec.kind === 'end' ? ys.at(-1)! : spec.kind === 'floor' ? Math.min(...ys) : spec.kind === 'at' ? at(c.xs, ys, x as number)
     : spec.kind === 'cross' ? cross(c.xs, ys, spec.y!) : spec.kind === 'flat' ? (ys.filter((_, i) => c.xs[i]! <= spec.upto!).reduce((a, b) => a + b, 0) / ys.filter((_, i) => c.xs[i]! <= spec.upto!).length)
-      : spec.kind === 'flat-x' ? Math.max(...c.xs.filter((_, i) => Math.abs(ys[i]! - spec.near!) <= 0.05 * spec.near!)) : null;
+      : spec.kind === 'flat-x' ? flatEnd(c.xs, ys, spec.near!) : null;
   return v == null || !Number.isFinite(v) ? { error: `the chart never gives a value for ${spec.kind}` } : { value: v };
 }
 
@@ -85,5 +91,22 @@ test('every number read off a chart says how it is read, and says what the chart
 test('the reading rules work out a crossing, a point and an end', () => {
   assert.equal(cross([0, 10], [20, 10], 15), 5);
   assert.equal(at([0, 10], [0, 10], 2.5), 2.5);
+  assert.equal(flatEnd([4, 10, 11, 13.5, 15], [26.4, 26.4, 24.5, 24.7, 22], 26), 10, 'a bump back into the band is not the flat part');
   assert.ok(says('15.5', 15.52, false) && !says('15.5', 19.1, true) && says('20', 21.2, true) && !says('8.5', 9.29, false));
+});
+
+// A change the words give in percent, or a model value a note types for the patient it describes, is read from the baked chart or the baked state (22 Dec 2026: the bleed talk's
+// "14% ... 6%" read 15% and 4% off its own chart, and the lymph note's "3.6" read 3.7 on its patient).
+test('a typed percent change or note value is what the baked chart or state gives', () => {
+  const slideOf = (deck: string, id: string) => decks.find((d) => d.id === deck)!.slides.find((s) => s.id === id) as unknown as { line: string; notes: string };
+  const bleed = chartOf('variceal-bleed', 'relation')!;
+  const pct = (name: string, from: number, to: number): number => Math.round((100 * (bleed.series.get(name)![to]! - bleed.series.get(name)![from]!)) / bleed.series.get(name)![from]!);
+  // (the ring is the fourth point, the patient before the bleed; the last point is three units more)
+  assert.match(slideOf('variceal-bleed', 'relation').line, new RegExp(`raise the portal pressure ${pct('pv', 3, 6)}% but the blood pressure only ${pct('map', 3, 6)}%`), 'the bleed talk says what three units do on its own chart');
+  // (the Two inflows note: the chart's last point, with the buffer and with it switched off, and the fall from 100 each makes)
+  const clot = chartOf('two-inflows', 'relation')!, end = (n: string): number => clot.series.get(n)!.at(-1)!;
+  const note = slideOf('two-inflows', 'relation').notes, [wi, wo] = [Math.round(end('liver')), Math.round(end('No buffer'))];
+  assert.ok(note.includes(`leaves this patient ${wo}% of normal liver flow instead of ${wi}%: a fall of ${100 - wo} points instead of ${100 - wi}`), 'the Two inflows note gives the chart\'s two ends');
+  const lymph = (bakedById('ascites')!.states[decks.find((d) => d.id === 'ascites')!.slides.findIndex((s) => s.id === 'ladder')]!.fp as { hepLymph: number }).hepLymph;
+  assert.ok(slideOf('ascites', 'where-sin').notes.includes(`decompensated cirrhotic liver about ${lymph.toFixed(1)};`), `the lymph note gives the decompensated liver's ${lymph.toFixed(2)} mL/min`);
 });

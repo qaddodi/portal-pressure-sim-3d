@@ -1,4 +1,4 @@
-// Offline: registers the service worker the build writes (scripts/pwa.mjs), as the 2D app does (main.js): only in a production build, once the page has loaded and been left
+// Offline: registers the service worker the build writes (scripts/pwa.mjs): only in a production build, once the page has loaded and been left
 // alone a moment, so the first paint and the first touches never wait for it. A new version takes over this tab's files while it is open (the worker claims its pages): the page
 // keeps running the files it began with, so, once, it is offered a reload: never by itself, and not while a talk plays (it is put up again when the talk ends).
 // The first install, with no worker before it, is not an update; and a page opened after a deploy is already on the new files, so nothing is offered to it.
@@ -8,7 +8,7 @@ import { startUpdateWatch } from './update.ts';
 import { splashHeld } from '../boot/ready.ts';
 import { talkOn } from '../state/deck.ts';
 import { lowData } from '../boot/data-saver.ts';
-import { buildLabel } from '../ui/shell/build-pill.ts';
+import { buildLabel } from './build-label.ts';
 
 import { clock } from '../clock/frame.ts';
 import { STORAGE_PREFIX } from '../state/settings.ts';

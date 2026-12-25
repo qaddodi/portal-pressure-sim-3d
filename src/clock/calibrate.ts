@@ -46,21 +46,56 @@ export function trimmedMean(ms: readonly number[]): number {
   return keep.reduce((a, b) => a + b, 0) / keep.length;
 }
 let result: number | null = null;
-let started = false;
-/** Runs the calibration in the quiet background (STEPS steps of REPS runs each). Once a page. */
-export function startCalibration(now: () => number): void {
+let started = false, running = false;
+/** A run again this often, so a phone that slows as it warms shows it; the report keeps the first and the latest few. */
+export const AGAIN_MS = 60_000, KEPT = 8;
+const history: (readonly [number, number])[] = [];
+/** Runs the calibration in the quiet background (STEPS steps of REPS runs each), then again every AGAIN_MS through `every`. Started once a page. */
+export function startCalibration(now: () => number, every?: (run: () => void, ms: number) => void): void {
   if (started) return;
   started = true;
-  const times: number[] = [];
-  whenQuiet(() => {
-    times.push(timeKernel(now));
-    if (times.length < STEPS) return false;
-    result = trimmedMean(times);
-    return true;
-  }, { tag: 'calibrate', delayMs: 4000 });
+  const run = (delayMs: number): void => {
+    if (running) return;
+    running = true;
+    const times: number[] = [];
+    whenQuiet(() => {
+      times.push(timeKernel(now));
+      if (times.length < STEPS) return false;
+      running = false;
+      keep(now, trimmedMean(times));
+      return true;
+    // (a patient who never stops moving must not stop the readings: they are what tells a warm phone apart)
+    }, { tag: 'calibrate', delayMs, maxWaitMs: 10_000 });
+  };
+  run(4000);
+  every?.(() => run(0), AGAIN_MS);
+}
+function keep(now: () => number, ms: number): void {
+  result = ms;
+  history.push([Math.round(now() / 1000), ms]);
+  if (history.length > KEPT) history.splice(1, 1);
+}
+const NOW_WARM = 3, NOW_MS = 30, NOW_RUNS = 100;
+/** One reading at once (about 30 ms), for a report opened or copied: the quiet background may not have had a turn, and a slowed phone shows at that moment. */
+export function calibrateNow(now: () => number): number {
+  for (let r = 0; r < NOW_WARM; r++) sink += kernel();
+  const t0 = now();
+  let runs = 0;
+  do { sink += kernel(); runs++; } while (now() - t0 < NOW_MS && runs < NOW_RUNS);
+  const ms = (now() - t0) / runs;
+  keep(now, ms);
+  return ms;
 }
 /** The kernel's time on this device (ms a run), or null before it has run. */
 export const calibrationMs = (): number | null => result;
+/** The readings through the session, [seconds since the page began, ms a run]. */
+export const calibrationHistory = (): readonly (readonly [number, number])[] => history;
+/** One line once there are two readings: "calibration through the session (ms at seconds): 0.28 at 6, 0.39 at 186 (...)". */
+export function historyLine(h: readonly (readonly [number, number])[]): string {
+  if (h.length < 2) return '';
+  const rows = h.map(([at, ms]) => `${ms.toFixed(2)} at ${at}`).join(', ');
+  return `calibration through the session (ms at seconds): ${rows} (a rise is the phone slowing its processor: heat or Low Power Mode, not the app)`;
+}
 /** "calibration: the fixed kernel takes 2.10 ms here, 1.00 in node: this device runs node's work 2.1x slower", or a line saying it has not run yet. */
 export function calibrationLine(ms: number | null): string {
   if (ms === null) return 'calibration: the fixed kernel has not run yet (it runs in the background a few seconds after the start)';

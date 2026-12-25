@@ -65,8 +65,8 @@ test('the scene graph and the registry hold the programs the app draws with', ()
   for (const want of ['vessel', 'toon', 'ink', 'circuit plate', 'circuit dots', 'circuit resistors', 'organ wash', 'charts', 'doppler spectrum', 'fibroscan map']) {
     assert.ok(names.some((n) => n === want || n.startsWith(want + ' ')), `${want} is among the programs (${names.join(' | ')})`);
   }
-  // the vessel program comes with its veil define and two sides of a tube
-  assert.ok(names.some((n) => n.startsWith('vessel') && n.includes('VEIL')), 'the vessel veil is a program of its own (a define)');
+  // the veil is the vessel's own program; only the glow and the crossing shadow are variants
+  assert.ok(!names.some((n) => n.startsWith('vessel') && n.includes('VEIL')), 'the vessel veil is the tube\'s program (a uniform, not a define)');
 });
 
 for (const p of programs) {

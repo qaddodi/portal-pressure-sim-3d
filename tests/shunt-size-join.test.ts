@@ -1,5 +1,5 @@
 // THE PORTOCAVAL SHUNT'S SIZE AND ITS JOIN TO THE CAVA (Mohammad, 28 Nov: "Portocaval shunt is not smoothly connected to cava, seems big compared to vessel connected from").
-// ROOT CAUSE, measured on the tubes: (1) the engine gives S_PC 14 mm and the portal trunk it leaves 12 mm, and the 2D width rule drew it 0.0290 against the trunk's 0.0259 (1.12 times); (2) its cava end is a sink end (not
+// ROOT CAUSE, measured: (1) the engine gives S_PC 14 mm, the portal trunk it leaves 12 mm, and the old width rule drew it 0.0290 against 0.0259 (1.12 times); (2) its cava end is a sink end (not
 // narrowed), and the end-to-side heel flare (+24 %) was not capped at the host like every generated end's, so the heel stood 0.0336 against the cava's 0.0270 (1.25 times): a bulge wider than the vein it is sewn into.
 // FIX: a shunt is DRAWN no wider than the vein it leaves (engine/shunt-source.ts: the diameter the vessel texture and the clots read, so the tube's live swell is 0.89), and the portocaval row's cava end carries `capped` (the flare stops at the host's width).
 // (The tube is still BUILT at 14 mm's width: building it at the trunk's moved the part of the portal skin that stands for the divided vein, so its seam ring lay 0.16 R inside the splenic vein's lumen, tests/skin-no-end-in-lumen.test.ts. S_PC is only ever drawn with the engine's diameters, so the swell is always on.)
@@ -10,12 +10,11 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORK_BY_ID, SHUNT_ORIGIN } from '../src/scene/vessels/network.ts';
 import { widthSwell } from '../src/scene/vessels/live-width.ts';
-import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
+import { REST, coursesOf, shuntEnds, tubularOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes } from '../src/scene/vessels/tubes.ts';
-import { shuntEnds } from '../src/scene/vessels/shunt-ends.ts';
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { drawnShuntD, cappedShuntIds } from '../src/engine/shunt-source.ts';
-import { EDGE_COUNT, EDGE_IDS, fillVesselData, indexOf } from '../src/engine/vessel-data.ts';
+import { EDGE_COUNT, EDGE_IDS, fillVesselData, VesselFillState, indexOf } from '../src/engine/vessel-data.ts';
 
 /** The engine's rest diameters of the vein each shunt leaves and of the shunt, mm (topology.js), and the swell a shunt is drawn at (the texture's diameter against the one it was built at). */
 const dNow = (id: string): number => EDGES.find((e: { id: string }) => e.id === id)!.d as number;
@@ -63,7 +62,7 @@ test('the drawn width: a shunt reads the smaller of its own and its source vein\
   assert.equal(drawnShuntD('TIPS', 8, dOf({ PV_TRUNK_1: 3 })), 8, 'a vessel with no rule keeps its diameter');
   const f = { Pf: new Float32Array(64), Qf: new Float32Array(EDGE_COUNT), D: new Float32Array(EDGE_COUNT) };
   for (const e of EDGES as { id: string; d?: number }[]) f.D[indexOf(e.id)] = e.d ?? 0;
-  const out = fillVesselData(f as never, new Float32Array(EDGE_COUNT * 4));
+  const out = fillVesselData(f as never, new Float32Array(EDGE_COUNT * 4), new VesselFillState());
   assert.equal(out[indexOf('S_PC') * 4 + 2], 12, 'the texture draws S_PC at the trunk\'s width');
   assert.equal(out[indexOf('S_MC') * 4 + 2], 6, 'the mesocaval shunt is drawn at the mesenteric vein\'s drawn calibre (6 mm\'s)');
   assert.equal(out[indexOf('PV_TRUNK') * 4 + 2], 12, 'the source itself is untouched');

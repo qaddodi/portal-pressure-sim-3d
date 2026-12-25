@@ -6,25 +6,24 @@
 //   4. no fact's typed form appears outside the table beyond the counts in tests/clinical-typed-allow.json (it only goes down), and every other clinical quantity typed on a surface that
 //      carries clinical words (the talks, say lines, histories, About, handout: a trial result, a case value, a model output) is listed in tests/clinical-figures-inventory.json, which is pinned:
 //      adding, removing or changing one fails until the list is rewritten on purpose (scripts/clinical-guard.mjs says where each one is);
-//   5. a reviewer's sign-off (src/clinical/signoff.json) is keyed to the fact it read: it names a key that exists and the fact as it was when read, so a changed fact shows as unreviewed.
+//   5. a reviewer's sign-off (src/clinical/signoff.json) is keyed to the fact it read: it names a key that exists and the number and source as they were when read, so a changed number or source shows as unreviewed.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { build } from 'vite';
 import { FACTS, FACT_KEYS, fact, factKeyOf, factPill, factText, factValue, isFactKey } from '../src/clinical/facts.ts';
 import { expandFactText, expandFactsIn } from '../src/clinical/expand.ts';
 import { AG_LOADERS } from '../src/decks/ag/raw.ts';
 import { HP_LOADERS } from '../src/decks/hp/raw.ts';
-import { RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { NW_LOADERS } from '../src/decks/nw/raw.ts';
 import { SAY } from '../src/decks/say/index.ts';
-import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
-import { compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
-// @ts-ignore the pinned engine copy is plain JS
+import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
+import { factFields } from '../scripts/fact-fields.mjs';
+import { signoffHash, checkOf, CHECKS, STATUSES, compare, compareInventory, countTyped, inventory, pinnedInventory, srcFiles, typedAllow } from '../scripts/clinical-guard.mjs';
 import { HVPG_CUTS } from '../src/engine/hales/portal/pressure-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { LSM_CUTS } from '../src/engine/hales/portal/lsm-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { SSM_CUTS } from '../src/engine/hales/portal/ssm-cuts.js';
 
 const root = new URL('..', import.meta.url);
@@ -38,13 +37,14 @@ test('the table is well formed: every fact has a key, its text, its meaning, a s
     assert.ok(/^[A-Z].*\.$/.test(f.means), `${key}: the meaning is one plain sentence`);
     assert.ok(f.source.doc && f.source.ref, `${key}: a source document and the statement in it`);
     assert.ok(f.source.quote === null || f.source.quote.length > 8, `${key}: a quote is the source's own words or null until copied`);
-    assert.ok(['unchecked', 'matches-pre-proof', 'citation-unverified', 'conflict'].includes(f.check), `${key}: check`);
-    if (f.check === 'conflict' || f.check === 'citation-unverified') assert.ok(f.note && f.note.length > 20, `${key}: a check of "${f.check}" says why in a note`);
-    if (f.check === 'matches-pre-proof') assert.ok(f.source.quote, `${key}: "matches-pre-proof" means someone copied the wording`);
+    assert.ok(new Set(CHECKS).has(checkOf(key)), `${key}: check`);
+    if (checkOf(key) === 'conflict') assert.ok(f.note && f.note.length > 20, `${key}: a check of "conflict" says why in a note`);
     if (f.guardedBy) { assert.equal(f.guard.length, 0, `${key}: a fact held by ${f.guardedBy} has no guard of its own`); assert.ok(existsSync(new URL(f.guardedBy, root)), `${key}: ${f.guardedBy} exists`); }
     else assert.ok(f.guard.length > 0, `${key}: the typed forms the guard refuses`);
     for (const g of f.guard) assert.doesNotThrow(() => new RegExp(g, 'gu'), `${key}: guard ${g} is a regular expression`);
     const nums = typeof f.value === 'number' ? [f.value] : [...f.value];
+    // (a renamed engine export would print "≥undefined mmHg", and that text carries its value too)
+    assert.ok(nums.every(Number.isFinite) && !/undefined|NaN/.test(`${f.text} ${f.means}`), `${key}: a number that is not there: "${f.text}"`);
     for (const n of nums) assert.ok(f.text.replace(/,/g, '').includes(String(n)), `${key}: the printed text "${f.text}" carries its value ${n}`);
   }
 });
@@ -153,7 +153,6 @@ test('every clinical quantity typed on a word surface is in the pinned inventory
 test('the SSM rule-in cut is ">55 kPa" in the table, the model, the chart marks and every word surface (only a sentence naming the figure may say "≥55")', async () => {
   assert.equal(factText('ssm.rulein'), '>55 kPa');
   assert.equal(factValue('ssm.rulein'), 55);
-  // @ts-ignore the pinned engine copy is plain JS
   const { ssmZone } = (await import('../src/engine/hales/portal/ssm-cuts.js')) as { ssmZone: (v: number) => string };
   assert.equal(ssmZone(55), 'gray', 'a spleen stiffness of exactly 55 is not above the cut');
   assert.equal(ssmZone(55.1), 'in');
@@ -171,7 +170,7 @@ test('the SSM rule-in cut is ">55 kPa" in the table, the model, the chart marks 
 test('a reviewer\'s sign-off names a fact that exists and the fact as it was when read; a changed fact is listed as unreviewed', (t) => {
   type Record1 = { name: string; date: string; hash: string; status?: string; source?: string; quote?: string };
   const signoff = JSON.parse(readFileSync(new URL('src/clinical/signoff.json', root), 'utf8')) as Record<string, Record1>;
-  const hash = (key: string) => createHash('sha256').update(JSON.stringify(fact(key as never))).digest('hex').slice(0, 12);
+  const hash = (key: string) => signoffHash(fact(key as never));
   const stale: string[] = [], unknown: string[] = [];
   for (const [key, s] of Object.entries(signoff)) {
     if (!isFactKey(key)) { unknown.push(key); continue; }
@@ -183,15 +182,56 @@ test('a reviewer\'s sign-off names a fact that exists and the fact as it was whe
   // (the worklist an outside clinician is given, by key; it is printed with the run, never a failure)
   const todo = FACT_KEYS.filter((k) => !signoff[k]);
   t.diagnostic(`clinical facts: ${FACT_KEYS.length}; signed off: ${FACT_KEYS.length - todo.length}; unreviewed: ${todo.length}`);
-  // A source-check record (16 Dec 2026) carries its verdict: verified, recite (right number, wrong cite), partial, mismatch, unsourced or model (the app's own number).
-  const STATUS = ['verified', 'recite', 'partial', 'mismatch', 'unsourced', 'model'];
+  // A source-check record (16 Dec 2026) carries its verdict: llm-source-check (was 'verified'), recite (right number, wrong cite), partial, mismatch, unsourced or model (the app's own number).
+  const STATUS = STATUSES;
   const tally: Record<string, number> = {};
   for (const [key, s] of Object.entries(signoff)) {
     if (s.status === undefined) continue;
-    assert.ok(STATUS.includes(s.status), `${key}: status is one of ${STATUS.join(', ')}`);
+    assert.ok(new Set(STATUS).has(s.status), `${key}: status is one of ${STATUS.join(', ')}`);
     assert.ok(s.source && s.quote !== undefined, `${key}: a source-check record names its source and the words read`);
     tally[s.status] = (tally[s.status] ?? 0) + 1;
   }
   t.diagnostic(`source checks: ${Object.entries(tally).map(([k, n]) => `${k} ${n}`).join(', ')}`);
-  for (const k of FACT_KEYS.filter((k) => FACTS[k].check === 'conflict')) t.diagnostic(`CONFLICT for the owner: ${k}: ${FACTS[k].note}`);
+  for (const k of FACT_KEYS.filter((k) => checkOf(k) === 'conflict')) t.diagnostic(`CONFLICT for the owner: ${k}: ${FACTS[k].note}`);
+});
+
+test('a fact\'s check is derived from its sign-off record and says what the reader was: an AI source check, never a person (audit F-8)', () => {
+  const signoff = JSON.parse(readFileSync(new URL('src/clinical/signoff.json', root), 'utf8')) as Record<string, { name: string; status?: string; source?: string; quote?: string }>;
+  assert.ok(!Object.values(signoff).some((s) => s.status === 'verified'), 'the word "verified" read as a person\'s review: the record says llm-source-check');
+  for (const [key, s] of Object.entries(signoff)) {
+    assert.ok(s.status && new Set(STATUSES).has(s.status), `${key}: a status the check derivation knows (${STATUSES.join(', ')})`);
+    if (s.status === 'llm-source-check') assert.ok(/\b(?:Claude|Codex AI)\b/.test(s.name) && s.source && s.quote, `${key}: an AI source check names its reader, its source and the words it read`);
+  }
+  for (const k of FACT_KEYS) {
+    assert.ok(!('check' in FACTS[k]), `${k}: a fact holds no typed check; it is read from signoff.json`);
+    assert.equal(checkOf(k), signoff[k] ? checkOf(k) : 'unchecked', `${k}: no record, unchecked`);
+    assert.ok(new Set(CHECKS).has(checkOf(k)), k);
+  }
+  assert.equal(checkOf('csph.hvpg'), 'llm-source-check');
+  assert.ok(FACT_KEYS.some((k) => checkOf(k) === 'unchecked') || FACT_KEYS.every((k) => signoff[k]), 'a fact with no record is unchecked');
+});
+
+test('a reviewer\'s sign-off covers the number and its source, not the plain-words meaning (19 Dec 2026)', () => {
+  const f = fact('albumin.dose-1p5-gkg');
+  const h = signoffHash(f);
+  assert.equal(signoffHash({ ...f, means: 'A different plain sentence about 1.5 g/kg.', note: 'a note', check: 'conflict' }), h, 'rewording the meaning keeps the review');
+  assert.notEqual(signoffHash({ ...f, text: '1.6 g/kg' }), h, 'a changed text is unreviewed');
+  assert.notEqual(signoffHash({ ...f, value: 2 }), h, 'a changed value is unreviewed');
+  assert.notEqual(signoffHash({ ...f, source: { ...f.source, ref: 'another statement' } }), h, 'a changed source is unreviewed');
+  assert.notEqual(signoffHash({ ...f, also: [{ doc: 'x', ref: 'y', quote: null }] }), h, 'an added source is unreviewed');
+});
+
+test('the built table drops what the page never reads and keeps every fact\'s text, value and unit (scripts/fact-fields.mjs)', async () => {
+  const entry = fileURLToPath(new URL('src/clinical/facts.ts', root));
+  const out = await build({
+    configFile: false, logLevel: 'silent', plugins: [factFields()],
+    build: { write: false, minify: false, lib: { entry, formats: ['es'], fileName: 'facts' } },
+  });
+  const [{ output }] = out as { output: { code: string }[] }[];
+  const built = (await import(`data:text/javascript,${encodeURIComponent(output[0]!.code)}`)).FACTS as Record<string, Record<string, unknown>>;
+  assert.deepEqual(Object.keys(built), FACT_KEYS);
+  for (const k of FACT_KEYS) {
+    const { text, value, unit } = FACTS[k];
+    assert.deepEqual({ ...built[k] }, { text, value, unit }, k);
+  }
 });

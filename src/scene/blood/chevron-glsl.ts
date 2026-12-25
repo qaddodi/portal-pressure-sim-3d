@@ -1,4 +1,4 @@
-// THE ONE CHEVRON (Mohammad, 20 Nov: "use the same chevron shape as the anatomy; chevrons unified. also the blood chevrons black; just like anatomy"): the 2D app's flow head (chevron-glsl.js chevHead:
+// THE ONE CHEVRON (Mohammad, 20 Nov: "use the same chevron shape as the anatomy; chevrons unified. also the blood chevrons black; just like anatomy"): the flow head (chevron-glsl.js chevHead:
 // a slim head with a notched back, its point leading the way the blood goes, a hard-edged ring round it), the same in the Anatomy's vessels (vessels/shaders.ts) and in the 3D lobule and sinusoid tubes
 // (micro3d/cel3d.ts). Its tone on blood is the Anatomy's: dark ink (the look's chevron ink mixed a little with the lumen's own colour) on a light lumen, cream on a dark one, decided by the lumen's luminance with a latch
 // (hysteresis) and a short ease so a head never flips back and forth or pops (lenses/chevron-ink.ts), and always the dark ring. The GLSL is one chunk; tests/b3-chevron-unified.test.ts pins that both sites include it.
@@ -8,12 +8,12 @@
 //   chevCreamSoft(drawn)                   how cream (1) or dark (0) a head is on a lumen drawn in colour `drawn`, a short eased step on its luminance (where no vessel has a latched value)
 //   chevInk(cream, markDark, markLight)    the head's core tone: dark ink to cream by `cream` (the vessel's own latched, eased value, lenses/chevron-ink.ts; or chevCreamSoft)
 import { glslNum as F } from '../cel-glsl.ts';
-/** The Anatomy's, the Circuit's and the micro tubes' heads, ONE shape in every view (Mohammad, 20 Nov: "the chevrons should not be 100% of the width of the vessel, elegant and sharp"): a SLIM, SHARP head, centred in the lumen with clear blood on both
- *  sides, never touching the ink. Its width is SHARE (55 percent) of the lumen's, never over SHARE_MAX (60 percent), at least MIN_W_PX CSS px wide on a thin tube (4 px: on a tube under 6.7 px across the floor would pass SHARE_MAX, and then 60 percent wins);
+/** The Anatomy's, the Circuit's and the micro tubes' heads, ONE shape in every view: a SLIM, SHARP head with a notched back, centred in the lumen and never on the ink.
+ *  His 22 Dec pick (larger darts): its width is SHARE (85 percent) of the lumen's, never over SHARE_MAX (92 percent), at least MIN_W_PX (8.4) CSS px wide where the tube allows it;
  *   its length along the vessel is LEN_OF_W x its width (1.4: a narrow point of about 39 degrees, the tip sharp, never rounded); its edge is ramped EDGE_PX device px and its ring is
  *  RING_CSS CSS px wide (chevRing). Spacing: heads stand one size apart, LEAVE_FROM to LEAVE_TO of an octave
  *  of zoom apart from the finer lattice's pitch to twice it (chevKeep: 97 to 174 px, below), on every tube from MIN_R_PX of radius (under 3 px across there is none). */
-/** WHEN a head is dark ink and when it is cream (external review, 20 Nov: "chevron ink flips dark/cream at a hard luminance threshold"; Mohammad: nothing pops). The linear luminance of the lumen as DRAWN: 2D's step at AT (0.26: cream is 3:1 or more up to it, near
+/** WHEN a head is dark ink and when it is cream (review, 20 Nov: "chevron ink flips at a hard luminance threshold"; Mohammad: nothing pops). Luminance as DRAWN: step at AT (0.26: cream up to it, near
  *  black above it). A vessel's ink is LATCHED (chevron-ink.ts): cream once its mean luminance falls under AT - HYST, dark once it rises over AT + HYST, and kept as it was between the two, so a pressure that hovers at the threshold never flickers it. The
  *  change eases over EASE_MS (a head's tone glides, never snaps). Where no vessel has a latched value (the stream lenses' lanes, the plain anatomy) the tone is a short eased step of +-BAND about AT: narrow, so a head is never a grey halfway. */
 export const CHEV_INK = { AT: 0.26, HYST: 0.04, BAND: 0.02, EASE_MS: 200 } as const;
@@ -26,7 +26,7 @@ export const chevCreamSoftJs = (lum: number): number => { const t = Math.min(1, 
 /** The latch (a Schmitt trigger): was the ink cream (true) and the lumen now `lum`? Cream under AT - HYST, dark over AT + HYST, else unchanged. */
 export const chevLatchJs = (wasCream: boolean, lum: number): boolean => (lum < CHEV_INK.AT - CHEV_INK.HYST ? true : lum > CHEV_INK.AT + CHEV_INK.HYST ? false : wasCream);
 export const CHEV = {
-  PITCH_PX: 130, MIN_R_PX: 1.5, SHARE: 0.55, SHARE_MAX: 0.6, MIN_W_PX: 4, LEN_OF_W: 1.4, EDGE_PX: 0.7, RING_CSS: 0.5, RING_MIN_DEV: 1,
+  PITCH_PX: 130, MIN_R_PX: 1.5, SHARE: 0.85, SHARE_MAX: 0.92, MIN_W_PX: 8.4, LEN_OF_W: 1.4, EDGE_PX: 0.7, RING_CSS: 0.5, RING_MIN_DEV: 1,
   SIZE_MIN: 0.4, ALPHA_KEEP: 0.12, LEAVE_AT: 0.5, LEAVE_BAND: 0.16,
 } as const;
 /** The octave phase where the in-between heads leave (chevKeep): they stand whole until LEAVE_AT - LEAVE_BAND / 2 of the octave and are gone by LEAVE_AT + LEAVE_BAND / 2, so only that
@@ -72,10 +72,11 @@ export function chevPolygon(hw: number): [number, number][] {
   return [[0, 0], [tipU - backU, hw], [tipU - notchU, 0], [tipU - backU, -hw]];
 }
 export const CHEVRON_GLSL = /* glsl */ `
+uniform vec4 uChevHead;   // the head's size: CHEV_UNIFORMS
 // a head's half width: SHARE of the lumen's radius, at least MIN_W_PX wide (wpc: the units under one CSS px), never over SHARE_MAX of the radius
-float chevHw(float R, float wpc) { return min(${CHEV.SHARE_MAX} * R, max(${CHEV.SHARE} * R, ${(0.5 * CHEV.MIN_W_PX).toFixed(1)} * wpc)); }
+float chevHw(float R, float wpc) { return min(uChevHead.x * R, max(uChevHead.y * R, uChevHead.z * wpc)); }
 float chevD(float u, float ay, float hw) {
-  float L = ${(2 * CHEV.LEN_OF_W).toFixed(1)} * hw, tip = ${CHEV_SHAPE.TIP} * L, back = -${CHEV_SHAPE.BACK} * L, notch = ${CHEV_SHAPE.NOTCH} * L, k = L / hw;
+  float L = uChevHead.w * hw, tip = ${CHEV_SHAPE.TIP} * L, back = -${CHEV_SHAPE.BACK} * L, notch = ${CHEV_SHAPE.NOTCH} * L, k = L / hw;
   float side = (u - tip + ay * k) / sqrt(1.0 + k * k);
   float rear = back + notch * (1.0 - clamp(ay / hw, 0.0, 1.0)) - u;
   return max(max(side, rear), ay - hw);
@@ -88,7 +89,7 @@ vec2 chevHead(float u, float ay, float hw, float px, float ring, float rev) {
   float rw = ring;   // the head's ring: a hard-edged outline this wide (chevRing), never a halo
   float rim = 1.0 - smoothstep(rw - ${CHEV.EDGE_PX / 2} * px, rw + ${CHEV.EDGE_PX / 2} * px, d);
   if (rev > 0.0) {
-    float d2 = 0.6 * chevD((u + ${(0.68 * 2 * CHEV.LEN_OF_W).toFixed(3)} * hw) / 0.6, ay / 0.6, hw);
+    float d2 = 0.6 * chevD((u + 0.68 * uChevHead.w * hw) / 0.6, ay / 0.6, hw);
     c = max(c, rev * (1.0 - smoothstep(-${CHEV.EDGE_PX / 2} * px, ${CHEV.EDGE_PX / 2} * px, d2)));
     rim = max(rim, rev * (1.0 - smoothstep(rw - ${CHEV.EDGE_PX / 2} * px, rw + ${CHEV.EDGE_PX / 2} * px, d2)));
   }

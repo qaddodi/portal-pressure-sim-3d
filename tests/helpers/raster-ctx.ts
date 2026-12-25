@@ -1,4 +1,4 @@
-// A tiny alpha rasteriser behind the 2D canvas API (the painter's twin in node, where there is no canvas): paths, fills, strokes (round) and clips, accumulated as alpha only.
+// A tiny alpha rasteriser behind the canvas API (the painter's twin in node, where there is no canvas): paths, fills, strokes (round) and clips, accumulated as alpha only.
 // It judges COVERAGE (which pixels the painter touches, and how strongly), not colour or antialiasing: enough to compare one painting with another, as the fibrosis tests do.
 type Pt = [number, number];
 interface St { m: number[]; fa: number; sa: number; fc: number[]; sc: number[]; lw: number; ga: number; clip: Uint8Array | null }

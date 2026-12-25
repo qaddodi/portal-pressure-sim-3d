@@ -1,11 +1,11 @@
 // Capture 36b7deac: the same cause printed different numbers on different slides of Sites and causes (schistosomiasis' intra-sinusoidal point 9 on the chart and 8 on the six-case
-// table, sinusoidal obstruction's PPG 12.4 and 13). The root: three copies of the 2D profile code, each with its own rounding, and a strip that nudged a reading to close a sum.
+// table, sinusoidal obstruction's PPG 12.4 and 13). The root: three copies of the profile code, each with its own rounding, and a strip that nudged a reading to close a sum.
 // The rule pinned here, for every cause of the deck and every surface that prints it: a station is its engine reading rounded to the whole mmHg, a gradient is its engine reading to a
 // tenth, and the chart, the phone strip, the pills, the plane, the table and what a screen reader hears all print the same text for the same site.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { fingerprintsOf } from './chain-results.ts';
-import { SITES } from '../src/decks/rw/copied/sites.ts';
+import { SITES } from '../src/decks/rw/kit/sites.ts';
 import { SPANS, STATIONS, SPOKEN, spansFor, goalOf, planProfile, profileOf, profileWords, pillReadings, type Fp } from '../src/ui/charts/profile/model.ts';
 import { profileFrameAtRest } from '../src/ui/charts/profile/frame.ts';
 import { stripFrame } from '../src/ui/charts/ladder/frame.ts';

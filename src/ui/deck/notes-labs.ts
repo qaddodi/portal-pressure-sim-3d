@@ -9,8 +9,8 @@ import type { Slide } from '../../decks/schema.ts';
 import type { Fp } from '../text/tokens.ts';
 import { valueText } from '../text/tokens.ts';
 import { rateShown, scaleOf } from '../cards/ratings.ts';
-import { NO_ASC, TILE } from './from2d/table-marks.js';
-import { IAP_BANDS, iapSev } from '../tests/copied/abdomen-slice.copied.js';
+import { NO_ASC, TILE } from './kit/table-marks.js';
+import { IAP_HIGH, iapReading } from '../tests/kit/abdomen-slice.js';
 import { factValue } from '../../clinical/facts.ts';
 import type { Sex } from '../../decks/case-sex.ts';
 import { ARROW_RATIO, oneArrow } from './notes-arrows.ts';
@@ -51,7 +51,7 @@ const TESTS: Record<string, Test> = {
   renalPerf: { name: 'Renal perfusion pressure', sub: TILE.renalPerf?.s, ref: none, dir: () => '' },
   rbf: { name: 'Renal blood flow', sub: TILE.rbf?.s, ref: none, dir: () => '' },
   rpp: { name: 'Abdominal perfusion pressure', sub: TILE.rpp?.s, ref: none, dir: () => '' },
-  iap: { name: 'Intra-abdominal pressure', ref: () => [`<${IAP_BANDS[1]?.[0]}`], dir: () => '↑' },
+  iap: { name: 'Intra-abdominal pressure', ref: () => [`<${IAP_HIGH}`], dir: () => '↑' },
   // blood
   hb: { name: 'Hemoglobin', ref: (_f, sex) => hbRef(sex), dir: () => '↓' },
   hbTo: { name: 'Hemoglobin after re-equilibration', ref: (_f, sex) => hbRef(sex), dir: () => '↓' },
@@ -72,8 +72,6 @@ export const LAB_KEYS: ReadonlySet<string> = new Set(PANELS.flatMap((p) => p.key
 /** The serum albumin stands with the ascitic fluid's numbers when the slide shows any of them (the SAAG is the one less the other), and with the blood otherwise. */
 const FLUID_OWN = ['saag', 'tp', 'aalb'];
 
-/** The abdominal pressure's flag, in words (the Ascites card's: IAH at the first cut-off, compartment syndrome at the second). */
-const IAP_FLAG: Record<string, string> = { ok: 'Normal', caution: 'Intra-abdominal hypertension', danger: 'Abdominal compartment syndrome' };
 /** The tile's words, in a textbook's: the tile says "Portal HTN". */
 const TEXTBOOK_FLAG: Record<string, string> = { 'Portal HTN': 'Portal hypertension', 'Not portal': 'Not portal hypertension' };
 
@@ -83,6 +81,7 @@ interface Cell { number: string; unit: string; word: string; arrow: string; flag
 function resultOf(k: string, fp: Fp): { number: string; unit: string } | null {
   const v = fp[k];
   if (typeof v !== 'number' || !Number.isFinite(v)) return null;
+  if (k === 'iap') return { number: iapReading(v).n, unit: 'mmHg' };
   if (k === 'plt') return { number: String(Math.round(v)), unit: 'K/µL' };
   const t = valueText(k, fp, false, 'paper').replace(/ /g, ' ');
   const m = /^(\S+)(?: (.+))?$/.exec(t);
@@ -99,12 +98,12 @@ function cellOf(k: string, fp: Fp, sex: Sex | null = null): Cell | null {
   // (the index is a score of the notes' own: no rating, no flag)
   if (k === 'he') return { number: at.number, unit: at.unit, word: '', arrow: '', flagged: false, ref: test.ref(fp, sex), test };
   const [cls, said] = rateShown(k, f) as readonly [string | null, string];
-  const sev = k === 'iap' ? iapSev(f.iap ?? 0) : '';
-  const word = k === 'iap' ? IAP_FLAG[sev]! : TEXTBOOK_FLAG[said] ?? said;
+  const pressure = k === 'iap' ? iapReading(f.iap) : null;
+  const word = pressure?.word ?? TEXTBOOK_FLAG[said] ?? said;
   // (a result is flagged where the tile colours it: amber or red, or the gray High / Low of the protein and renin, the platelets' "<150")
   // (a hemoglobin under the case's own lower limit is low though the tile's bar, drawn at a woman's 12, calls it normal: a man at 12.5 g/dL is anemic)
   const lowForSex = (k === 'hb' || k === 'hbTo') && !!sex && (f[k] ?? Infinity) < HB_LOW[sex];
-  const flagged = lowForSex || (k === 'iap' ? sev !== 'ok' : cls === 'mid' || cls === 'hi' || ((k === 'tp' || k === 'renin' || k === 'plt') && cls === 'info'));
+  const flagged = lowForSex || (pressure ? pressure.sev !== 'ok' : cls === 'mid' || cls === 'hi' || ((k === 'tp' || k === 'renin' || k === 'plt') && cls === 'info'));
   const arrow = flagged ? test.dir(fp, said) : '';
   // (the FLAG column is for an abnormal result only, as a laboratory prints it: an in-range 0.00 was flagged "Low", the tile's word for a low RISK, which a lab table reads as below range:
   //  Encephalopathy 2, review F5; a result in range prints no word, bar an interpretation the test keeps)

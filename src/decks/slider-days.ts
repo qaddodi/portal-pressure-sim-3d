@@ -1,11 +1,11 @@
 // A slider whose readings build over days is read after those days (14 Dec 2026, notes critic round 5: Budd–Chiari 1 printed "Ascites 5.0 L" at every thrombus value, "None" included).
 // The state at a slider value is the slide's own state with the parameter changed and settled at the bedside, which leaves what builds over days (the ascites) where the slide's own days put it.
-// A slide in SETTLED lives that many days at each value before it is read: 30 days take the ascites from 5.0 L to none at "None" (7 days left 0.1 L; 60 days read the same as 30 to 0.2 mmHg).
-// Added to the slide's slider when the deck loads (overlay.ts AMEND), never typed into a copied 2D deck.
+// A slide in SETTLED lives that many days at each value before it is read: 60 days take the ascites from 4.6 L to none at "None" (30 leave 0.4 L since the slower take-back, engine pin fe743f54).
+// Added to the slide's slider when the deck loads (overlay.ts AMEND), never typed into a copied deck.
 import type { CopiedDeck } from './hp/types.ts';
 
 /** The days a slider's value is lived before it is read, by deck and slide id. */
-const SETTLED: Readonly<Record<string, Readonly<Record<string, number>>>> = { 'budd-chiari': { bcs: 30 } };
+const SETTLED: Readonly<Record<string, Readonly<Record<string, number>>>> = { 'budd-chiari': { bcs: 60 } };
 
 /** The deck with the days put on the sliders of SETTLED (a copy). A slide the deck does not have is an error, so a re-copy cannot leave an addition pointing at nothing. */
 export function amendSliderDays(c: CopiedDeck): CopiedDeck {

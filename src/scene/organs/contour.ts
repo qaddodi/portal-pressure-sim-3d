@@ -1,8 +1,8 @@
 // Done once to an organ mesh when it is built (layer.ts build), pure arithmetic on the geometry:
-// 1. `smoothSilhouette`: the organ files are 2D's outlines resampled every 2.5 figure units, and that sampling carries the outline's own wobble (a step of a unit or so from one sample to the next), which shows as a saw-tooth
+// 1. `smoothSilhouette`: the organ files are outlines resampled every 2.5 figure units, and that sampling carries a wobble (a step of a unit or so between samples), which shows as a saw-tooth
 //    on the rim and on the ink that follows it. The silhouette (the edges where the mesh turns from facing the eye to facing away) is a ring of vertices; each is moved toward its neighbours along the ring a few times
 //    (a low-pass, never more than MAX_MOVE), and the vertices inside follow by a falling share, so the rim is a smooth curve and no triangle is pinched.
-// (`tailFade`, the 2D duodenum's free end faded out, went with the cut-over: the placed duodenum runs on into the bowel's tube.)
+// (`tailFade`, the duodenum's free end faded out, went with the cut-over: the placed duodenum runs on into the bowel's tube.)
 import { BufferGeometry, Float32BufferAttribute, Uint32BufferAttribute } from 'three';
 
 const XY = 1e5;
@@ -171,8 +171,8 @@ export function refineRim(g: BufferGeometry): number {
   return count - pos.count;
 }
 
-/** Each vertex's number of steps in from the rim ring, 0 on the ring and `cap` (3) at that or farther: the outline hull's outer edge is the pushed ring, and its coverage ramps from it (INK_FS, vRd), so the edge is
- *  anti-aliased by arithmetic where the canvas has no multisampling (a 2x screen: quality.ts). A mesh with no ring reads `cap` everywhere (no feather). */
+/** Each vertex's number of steps in from the rim ring, 0 on the ring and `cap` (3) at that or farther (a mesh with no ring reads `cap` everywhere): disease/weep.ts walks row 0 as the liver's outline.
+ *  It is the FRONT view's ring, so nothing that must hold while the figure turns may be drawn from it. */
 export function ringDistance(g: BufferGeometry, cap = 3): Float32Array {
   const w = weld(g), ring = silhouetteRing(g, w), n = g.getAttribute('position').count, out = new Float32Array(n).fill(cap);
   if (ring.size < 8) return out;

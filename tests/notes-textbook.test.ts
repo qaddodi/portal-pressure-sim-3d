@@ -14,7 +14,7 @@ import assert from 'node:assert/strict';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { userDeck } from '../src/ui/deck/user-deck.ts';
-import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck } from '../src/decks/say/textbook.ts';
+import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck, textbookReport } from '../src/decks/say/textbook.ts';
 import { PLAIN, NOT_PLAIN, PLAIN_KEEP } from '../src/decks/say/plain.ts';
 import { PROSE, withPrintLimits, readingName } from '../src/decks/say/prose.ts';
 import { limitLine, LIMIT_PRINT } from '../src/clinical/model-limits.ts';
@@ -118,7 +118,8 @@ test('the slides keep their own words: only the notes take the textbook wording'
   assert.equal(JSON.stringify(d), before, 'the talk is not changed in place');
   const wall = d.slides.find((s) => s.id === 'wall')!;
   assert.match(wall.notes ?? '', /the card's 100 nm/, 'the Presenter view keeps the speaker\'s words');
-  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /; 100 nm is a round figure within that range/);
+  assert.match(textbook(wall.notes ?? ''), /; 100 nm is a round figure within that range/, 'the wording tables still read the talk');
+  assert.match(tb.slides.find((s) => s.id === 'wall')!.notes ?? '', /100 nm is a round figure within that range/, 'and the notes print it');
   assert.doesNotMatch(printed(handoutHTML(d)), /the card's 100 nm/);
 });
 
@@ -126,6 +127,7 @@ test('a script of your own prints as a textbook too: no "Tap X:", no dragging, n
   assert.equal(textbook('Tap Pressure drop: the sinusoids light up. The HVPG is 14 mmHg.'), 'The sinusoids light up. The HVPG is 14 mmHg.');
   assert.equal(textbook('Drag the slider to watch it. Ask the room what they expect. Varices form.'), 'Varices form.');
   assert.equal(textbook('Collaterals follow (the “Collaterals and varices” talk).'), 'Collaterals follow (“Collaterals and varices”).');
+  assert.equal(textbook('Haemophilus influenzae is one cause. Haemodynamic changes follow.'), 'Haemophilus influenzae is one cause. Hemodynamic changes follow.');
   // (a sentence with a number is never dropped whole: it is a fact, and waits for its own wording)
   assert.equal(textbook('Drag it to 12 mmHg.'), 'Drag it to 12 mmHg.');
   // (a sentence that names the Next key is the speaker's, as the notes always left it out)
@@ -151,4 +153,29 @@ test('the notes keep every "Model limit" caption whole, in its standalone print 
   assert.equal(withPrintLimits('No limit here.'), 'No limit here.');
   assert.equal(readingName('HE risk (model)'), 'HE risk index');
   assert.equal(readingName('Ascites'), 'Ascites');
+});
+
+test('a script of your own keeps its clinical sentences and loses no app word silently (review 19 Dec, J-4)', () => {
+  const same: [string, string][] = [
+    ['Next, start carvedilol 6.25 mg once a day.', 'Next, start carvedilol 6.25 mg once a day.'],
+    ['Next we look at the ascites.', 'Next we look at the ascites.'],
+    ['Tap Pressure drop: most of the drop is across the sinusoids.', 'Most of the drop is across the sinusoids.'],
+    ['Press Next to step through it: the puncture.', ''],
+    ['On this slide the HVPG is 14 mmHg.', 'here the HVPG is 14 mmHg.'],
+    ['The card shows a portal flow of 1.2 L/min.', 'the figure shows a portal flow of 1.2 L/min.'],
+    ['This slide shows the collateral route.', 'the figure shows the collateral route.'],
+    ['See the slide for the grades.', 'see the figure for the grades.'],
+    ['In this talk we use the Child–Pugh score.', 'here we use the Child–Pugh score.'],
+    ['The wedge pressure is on screen as 18 mmHg.', 'The wedge pressure is in the figure as 18 mmHg.'],
+    ['Drag it to 12 mmHg.', 'Drag it to 12 mmHg.'],
+    ['Wait for the room to answer. Varices form.', 'Varices form.'],
+  ];
+  const bad: string[] = [];
+  for (const [from, to] of same) { const got = textbook(from).replace(/^(\p{Ll})/u, (c) => c); if (got !== to) bad.push(`${JSON.stringify(from)} -> ${JSON.stringify(got)}, wanted ${JSON.stringify(to)}`); }
+  assert.deepEqual(bad, []);
+  // (what is dropped or still wearing an app word is told, never silent: a preview can show it)
+  const r = textbookReport('Tap Next to go on. Click the toggle for 3 minutes. The slider moves the pressure. Portal flow rises after a meal.');
+  assert.deepEqual(r.dropped, ['Tap Next to go on.']);
+  assert.ok(r.leftover.some((x) => /slider/.test(x)), 'a sentence that still names the app is listed');
+  assert.equal(textbookReport('Portal flow rises after a meal.').leftover.length, 0);
 });

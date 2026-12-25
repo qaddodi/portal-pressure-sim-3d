@@ -16,7 +16,7 @@ import { build, BOX_H } from '../src/ui/tests/doppler/print-build.ts';
 import { SPECTRUM_WIDTHS, PRINT_CHART_W } from '../src/ui/deck/chart-widths.ts';
 import { paperPalette } from '../src/ui/charts/paper-ink.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
-import { PAD_L, PAD_R } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
+import { PAD_L, PAD_R } from '../src/ui/tests/doppler/kit/doppler-tables.js';
 
 type Any = any;
 ensureChartsBaked();

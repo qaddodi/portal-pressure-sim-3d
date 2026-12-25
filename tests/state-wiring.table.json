@@ -9,6 +9,10 @@
    "reach": "input",
    "file": "src/state/settings.ts"
   },
+  "textSize": {
+   "reach": "subscribe",
+   "file": "src/main.tsx"
+  },
   "blur": {
    "reach": "subscribe",
    "file": "src/main.tsx"
@@ -18,10 +22,6 @@
    "file": "src/scene/Stage.tsx"
   },
   "sharpMoving": {
-   "reach": "react",
-   "file": "src/scene/Stage.tsx"
-  },
-  "autoDetail": {
    "reach": "react",
    "file": "src/scene/Stage.tsx"
   },
@@ -48,6 +48,10 @@
   "showBuildPill": {
    "reach": "react",
    "file": "src/ui/shell/BuildPill.tsx"
+  },
+  "wordsTop": {
+   "reach": "subscribe",
+   "file": "src/ui/ui-store.ts"
   },
   "organDepth": {
    "reach": "subscribe",

@@ -66,3 +66,11 @@ export async function openHistory(id: string, opt: LoadOpts = {}): Promise<boole
 
 /** Another patient is being loaded: a history that was still on its way is let go (and its days with it). */
 export function historyLetGo(): void { gen++; feed.seedDays(null); }
+
+/** The model patient put back in the worker as it was opened (the page's labels, days and settings already name it): only the model's state is sent again, nothing is announced or kept.
+ *  False when it cannot be read. */
+export async function putHistoryBack(id: string): Promise<boolean> {
+  const load = LOAD[id];
+  if (!load) return false;
+  try { engine().send({ type: 'restore', snap: (await load()).snap }); return true; } catch { return false; }
+}

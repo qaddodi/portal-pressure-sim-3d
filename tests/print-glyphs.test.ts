@@ -60,7 +60,6 @@ const NOT_PRINTED: [string, string][] = [
 const KNOWN: [string, string, string][] = [
   ['src/ui/shell/talk.ts', 'ἀ', 'a sample string that loads the fonts\' Greek files before the page is shown'],
   ['src/ui/strings.generated.ts', '⇄', 'the menu\'s Anatomy ⇄ circuit toggle, a screen control'],
-  ['src/ui/trials/trials-model.ts', '✕', 'the Tests pane\'s own mark; the notes\' trial tables are written by notes-trials.ts'],
 ];
 
 test('every character the app\'s source can print has a glyph in the PDF\'s fonts', () => {

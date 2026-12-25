@@ -34,6 +34,7 @@ import { ProcedureLayer } from './procedures/layer.ts';
 import { DiseaseLayer } from './disease/index.ts';
 import { ProbeLayer } from './devices/probes/layer.ts';
 import { OrganMap } from './organ-veil/organ-map.ts';
+import { OrganStill } from './organ-still.ts';
 import { FocusReveal } from './focus-reveal/reveal.ts';
 import { ShuntGuide } from './shunt-guide.ts';
 import { Ease } from '../clock/ease.ts';
@@ -123,7 +124,7 @@ export class CelScene {
   flow!: BloodMarks;
   /** The colour lens (src/scene/lenses/): what colour every vein wears, crossfaded on the clock. */
   readonly lens = new LensField();
-  /** The blood's streams (the chevrons' distance, speed and reversed flag, from the 2D app's own stream model). */
+  /** The blood's streams (the chevrons' distance, speed and reversed flag, from the stream model). */
   readonly blood = new BloodField();
   /** The flow's one eased rate (flow-rate.ts): every visible phase that rides the blood's distance advances by it. */
   flowRate!: FlowRate;
@@ -154,10 +155,17 @@ export class CelScene {
   /** The micro views were snapped to the model before the first plate was asked (its own step). */
   plateSnapped = false;
   onMicroBuilt: (() => void) | null = null;
+  /** Makes the job that puts a micro view's graphics on the chip before a dive shows it (Stage.tsx; none in node: nothing to put there), its jobs, and the views done. */
+  drawAhead: ((root: Object3D) => { step(): boolean; what: string }) | null = null;
+  readonly aheadJobs = new Map<'lobule' | 'sinusoid', { step(): boolean; what: string }>();
+  readonly onChip = new Set<'lobule' | 'sinusoid'>();
   /** Called once the micro views are built AND primed: the page then sends every geometry no frame has drawn yet (the two views, the Circuit's tubes, skins and map) to the GPU, one per idle slice (materials/warm.ts GeometryUploader). */
   onMicroPrimed: (() => void) | null = null;
   /** A mesh whose program the boot warm-up could not know was added to the scene (the Lobule's strand lines): the page compiles it in the background. */
   onLateProgram: ((mesh: Object3D) => void) | null = null;
+  /** False while shaders are still being built after the lift (materials/warm-split.ts): nothing is drawn ahead until they are in. */
+  programsIn = true;
+  rushPrograms: (() => void) | null = null;
   /** The sinusoid's constructor, a step of its own in the idle slices (the lobule's is the next one: L4, 21 Nov). */
   microSinus: Sinusoid3D | null = null;
   /** The weld plan is wanted: by a dive straight away, by the quiet ladder when the page is usable (boot/warm.ts). Asks the Lobule once it is built (a later build asks as it is made). */
@@ -180,7 +188,7 @@ export class CelScene {
   readonly leaving: CelObject[] = [];
   lastFade = 1;
   /**
-   * the vessels with no map course (the tributary fans, the liver's branching veins): the Circuit's shader fades them by 2D's `1 - 2 * T0` (circuit/shader.ts), the
+   * the vessels with no map course (the tributary fans, the liver's branching veins): the Circuit's shader fades them by `1 - 2 * T0` (circuit/shader.ts), the
    * model's `live` and the dive's dissolve are composed into their one `fade` (composeFade)
    */
   readonly fans = new Map<CelObject, string>();
@@ -191,6 +199,8 @@ export class CelScene {
   readonly post = new PostAA();
   /** The organ veil's map of the organs and the mask of the ones behind (organ-veil/): drawn before the figure's first pass while the veil or the show-through has any strength. */
   readonly organMap = new OrganMap();
+  /** The organ pass's picture, kept while only the flow marks move (organ-still.ts). */
+  readonly organStill = new OrganStill();
   /** The focus reveal (focus-reveal/config.ts): the liver's tip fades round the GE junction while the camera looks at it, a slide's frame or a hand's zoom alike. */
   readonly focusReveal = new FocusReveal();
   readonly veilSize = new Vector2();
@@ -212,7 +222,7 @@ export class CelScene {
   bloodOpts = { chevrons: true, keyChevrons: false };
   readonly byEdge = new Map<string, CelObject>();
   /** the vessels that fade at a free end (fades.ts), and the collaterals whose opening makes the tip solid */
-  /** The cava's pieces, and the veins that fade into it: shown whole (2D's F_WHOLE) while the cava is picked or named, eased over FLOW_FADE_MS so nothing pops. */
+  /** The cava's pieces, and the veins that fade into it: shown whole (F_WHOLE) while the cava is picked or named, eased over FLOW_FADE_MS so nothing pops. */
   readonly cava: VesselObject[] = [];
   readonly ivcJoins: VesselObject[] = [];
   /** The hepatic veins, whose last stretch eases to the faint cava's alpha (fades.ts cavaEndSpan). */
@@ -236,6 +246,8 @@ export class CelScene {
   readonly eases: readonly Ease[] = [this.shadow, this.cavaE, this.lumbarE, this.diveReady, this.passHold];
   readonly tipFades: { o: VesselObject; connect: readonly string[] }[] = [];
   look!: LookId;
+  /** The ground in place of the look's own (SceneOptions.ground); null on the page's scene. */
+  ground!: string | null;
   phone!: boolean;
   lastNow = -1;
   /** The build's phase now (?perf's startup spans: parts/build.ts finishSliced sums each phase's work under this name). */
@@ -288,6 +300,8 @@ export class CelScene {
   healthyP: Float32Array | null = null;
   /** A dive waiting for the micro views (goTo), with the room it will land in. */
   heldDive: { shot: ShotName | Shot; room: Room; ms?: number; ease?: (k: number) => number } | null = null;
+  /** How far (µm) the Sinusoid camera was last sent upstream for the portal venule's inlet on a portrait screen (parts/camera.ts sinusoidShotNow, followInlet). */
+  sinusShift = 0;
   /** The whole-figure shot the camera was last sent to (the Fit, free play's body), or null while it is on any other shot: parts/camera.ts followWhole keeps it fitted to what is drawn. */
   wholeOn: Shot | null = null;
   /** The slide's own fit shot while `wholeOn` frames it (grown to the water), null for free play's. */
@@ -308,7 +322,7 @@ export class CelScene {
   })();
   readonly livePoint = new Vector3(...LIVER_POINT);
   readonly mapPt = new Vector3(MAP_CENTRE.x, MAP_CENTRE.y, MAP_CENTRE.z);
-  /** A portrait room (narrower than tall, 2D's `W < H * 0.95`) runs the sinusoid top to bottom: the sinusoid view takes it (SinusoidView.setPortrait, the sinusoid worker's), and the shot asks for it (sinusoidShot(portrait)). */
+  /** A portrait room (narrow: `W < H * 0.95`) runs the sinusoid top to bottom: the view takes it (SinusoidView.setPortrait, the worker's), the shot asks for it (sinusoidShot(portrait)). */
   portrait = false;
   readonly sinusPt = new Vector3();
   readonly scrO = { x: 0, y: 0 };
@@ -328,14 +342,14 @@ export class CelScene {
   /** Running total of ms per update() system since the scene was made (read it for ?perf and the audit; lapTimer fills it). */
   readonly systemMs: Record<string, number> = {};
 
-  /** The frame's systems, in the order they run (R6): each is a named step that says whether it still moves. `update` runs them all (no `||` between them: every one runs), ORs the answers and times each by its id into `systemMs`. */
+  /** The frame's systems, in the order they run (R6): each is a named step that says how it still moves. `update` runs them all (no `||`
+   *  between them: every one runs), takes the strongest answer and times each by its id into `systemMs`. */
   systems: readonly FrameSystem<FrameCtx>[] | null = null;
 
   readonly moverIds: string[] = [];
   /** Frames each system (and "change") was among those still moving, and the scene updates counted, since ?perf's Reset: a figure that draws every frame is found by name. */
   readonly moverFrames: Record<string, number> = {};
   moverUpdates = 0;
-  readonly ambientIds = new Set<string>();
   /** The last update asked for frames only because the flow marks (and the cells riding them) go round: the clock draws such frames at the ambient rate. */
   ambientOnly = false;
   /** The pace the last ambient-only update asks at, frames a second (0: the clock's ambient pace). The Lobule and the Sinusoid, whose traffic is steady, ask for MICRO_AMBIENT_FPS. */

@@ -2,7 +2,7 @@ import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
-import { kernel } from '../src/clock/calibrate.ts';
+import { KERNEL_NODE_MS, kernel } from '../src/clock/calibrate.ts';
 
 /**
  * How crowded the machine was while a node walk ran. Beside other tests (a pre-push, a second thread's run) on a shared CPU the scheduler hands the walk a share of a core,
@@ -22,6 +22,8 @@ export interface WalkLoad {
 export interface LoadRecord {
   /** each sample's wall over CPU time (1 or more) */
   probe: number[];
+  /** each sample's fastest kernel run on the wall (ms): the machine's own speed then, whoever else is busy (one run fits inside a time slice) */
+  kernel?: number[];
   /**
    * How much of the cores this walk did not use the rest of the machine kept busy over the whole walk (0 to 1; null where /proc/stat cannot be read). The probe cannot see all of a
    * neighbour's cost: beside three busy cores a frame that allocates (a first open) ran 2 to 3 times as long in every walk while the probe read 1.0 (11 Dec), as the collector's
@@ -44,24 +46,26 @@ function procStat(): { busy: number; total: number } | null {
 }
 
 export function walkLoad(): WalkLoad {
-  const probe: number[] = [], stat0 = procStat(), cpu0 = process.cpuUsage();
+  const probe: number[] = [], ran: number[] = [], stat0 = procStat(), cpu0 = process.cpuUsage();
   return {
     sample() {
       const w0 = performance.now(), c0 = process.cpuUsage();
-      let used = 0;
+      let used = 0, fast = Infinity;
       while (used < PROBE_CPU_MS) {
+        const k0 = performance.now();
         kernel();
+        fast = Math.min(fast, performance.now() - k0);
         const c = process.cpuUsage(c0);
         used = (c.user + c.system) / 1000;
       }
-      probe.push(Math.max(1, (performance.now() - w0) / used));
+      probe.push(Math.max(1, (performance.now() - w0) / used)); ran.push(fast);
     },
     record() {
       const stat1 = procStat(), c = process.cpuUsage(cpu0);
-      if (!stat0 || !stat1 || stat1.total <= stat0.total) return { probe, neighbours: null };
+      if (!stat0 || !stat1 || stat1.total <= stat0.total) return { probe, kernel: ran, neighbours: null };
       // (jiffies are 10 ms; this process's own CPU time is taken out of the busy and the total both)
       const own = (c.user + c.system) / 10_000, busy = stat1.busy - stat0.busy - own, free = stat1.total - stat0.total - own;
-      return { probe, neighbours: free > 0 ? Math.min(1, Math.max(0, busy / free)) : null };
+      return { probe, kernel: ran, neighbours: free > 0 ? Math.min(1, Math.max(0, busy / free)) : null };
     },
   };
 }
@@ -80,6 +84,13 @@ export function loadFactor(r: LoadRecord): number {
   if (!r.probe.length) return 1;
   const s = [...r.probe].sort((a, b) => a - b);
   return Math.max(1, s[Math.min(s.length - 1, Math.floor(s.length * 0.9))]!);
+}
+
+/** The machine's speed a ceiling is held at (owner, 22 Dec, docs/decisions.md): the walk's median kernel run over the kernel's time where the ceilings were measured
+ *  (clock/calibrate.ts), never under 1: one container read 0.88 ms on 10 Dec, then 1.95 and 1.2 on 22 Dec with the same code. */
+export function speedFactor(r: LoadRecord): number {
+  const s = [...(r.kernel ?? [])].sort((a, b) => a - b);
+  return s.length ? Math.max(1, s[s.length >> 1]! / KERNEL_NODE_MS) : 1;
 }
 
 /**

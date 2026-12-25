@@ -1,14 +1,18 @@
 // F-17 (review of 2 Dec 2026, owner ruling): never show an HVPG beside a TIPS. Wherever a patient has a stent in, the HVPG is hidden and the portosystemic gradient across the stent (the PSG: the
 // portal vein less the IVC, the PPG's number) is shown instead, against its target, under 12 mmHg. ONE rule (engine/hv-flag.ts: stentedBy of the parameters, hvpgBesideStent of a fingerprint,
 // PSG), applied by each surface; this test holds each surface to it, and a ratchet lists the surfaces that still print an HVPG without asking (every new one fails until it asks or is named).
+import { held } from './held.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { stentedBy, hvpgBesideStent, PSG, psgAtTarget } from '../src/engine/hv-flag.ts';
 import { NOT_SHOWN } from '../src/engine/hales/portal/pressure-cuts.js';
-import { tileView } from '../src/ui/cards/tiles-2d.ts';
+import { tileView } from '../src/ui/cards/tile-model.ts';
 import { tileRows } from '../src/ui/tests/readouts-model.ts';
+import { createShownState } from '../src/ui/tests/readouts/kit/display-state.js';
+import { ReadoutsLive } from '../src/ui/tests/readouts/live.ts';
+import { asPsg } from '../src/ui/why/model.ts';
 import { stateOf } from '../src/ui/histories/state-words.ts';
 import { HISTORIES } from '../src/ui/histories/index.generated.ts';
 import { dayReadings, numbers, type StoryEntry } from '../src/ui/timeline/story.ts';
@@ -73,6 +77,24 @@ test('the Tests readouts: beside a stent the HVPG row has no number and says whe
   assert.notEqual(hvRow({ tips: { on: false } }).value, NOT_SHOWN);
 });
 
+test('the Tests readouts name and rate the gradient beside a stent as the dock does: PSG on its target, never a PPG with the word of another cut-off', () => {
+  const m = new Proxy({ hvpg: 9.2, ppg: 10.6 } as Record<string, unknown>, { get: (t, k) => (k in t ? t[k as string] : 1) }) as never;
+  const row = (params: unknown) => tileRows(m, params).flatMap((g) => g.rows).find((r) => r.id === 'ppg')!;
+  const st = row({ tips: { on: true } }), open = row({ tips: { on: false } });
+  assert.deepEqual([st.name, st.word, st.band], [PSG.short, PSG.ok, 'ok'], '10.6 is at target under a stent');
+  assert.equal(open.name, 'PPG'); assert.equal(open.band, 'danger', 'and high without one');
+  // the live rows, and back again when the stent goes
+  const live = new ReadoutsLive({ shown: createShownState({ ask: () => 0, now: () => 0 } as never) as never, reduce: () => true, later: () => 0, unlater: () => {} });
+  const feed = (on: boolean) => { live.feed(m, { running: false, hidden: null, then: null, params: { tips: { on } }, now: 0 }); return live.get('ppg'); };
+  assert.equal(feed(true).name, PSG.short); assert.match(live.get('ppg').aria, /^Portosystemic gradient: 10\.6/); assert.equal(live.get('ppg').word, PSG.ok);
+  assert.equal(feed(false).name, '', 'the tile\'s own name');
+});
+
+test('Why? names the gradient beside a stent the PSG, against its target', () => {
+  const r = asPsg({ label: 'PPG (PV − IVC)', sentence: 'PPG (PV − IVC) is 3.1 mmHg.', unit: 'mmHg', digits: 1, total: 0, contributions: [], formula: 'PPG = portal vein − IVC = 8.2 − 5.1 = 3.1 mmHg  (normal ≤5)' });
+  assert.doesNotMatch(r.label + r.sentence + r.formula, /PPG|normal/); assert.match(r.formula!, /post-TIPS target <12/);
+});
+
 test('History rows (the menu): with a TIPS in no HVPG is written, the PSG is, with its target; every baked history with a stent today obeys it', () => {
   const now = { day: 1, hvpg: 9.2, ppg: 9.7, pv: 12, ascitesL: 0, shunt: 0, stentCm: 8, clot: null, meds: [] };
   const words = (tipsMm: number | null, ppg = 9.7) => stateOf({ ...now, tipsMm, ppg }, ['tips', 'hvpg', 'ppg']).map((s) => s.text).join(' | ');
@@ -121,11 +143,10 @@ const EXEMPT: Record<string, string> = {
   'src/ui/charts/trial/TrialCard.tsx': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
   'src/ui/charts/trial/frame.ts': 'a trial\'s own entry criterion (the trial\'s words, about patients before the stent)',
   'src/ui/histories/courses.ts': 'the Look closer label of a history\'s HVPG pane (a button, not a reading)',
-  'src/ui/text/words2d.copied.ts': 'the 2D words copy (names only)',
-  'src/ui/tests/copied/dock-tiles.copied.js': 'the 2D tile table (names the tile); the rows go through readouts-model.ts and tiles-2d.ts',
-  'src/ui/tests/copied/idle-keys.copied.js': 'the 2D copy (compare line); it takes the hidden set\'s answer (CompareLine.tsx)',
-  'src/ui/tests/profile/copied/anatomy.copied.js': 'the 2D anatomy copy (names the bracket; the profile model drops it)',
-  'src/ui/tests/ir/copied/hvpg-script.copied.js': 'the 2D catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',
+  'src/ui/text/words-base.ts': 'the words copy (names only)',
+  'src/ui/tests/kit/dock-tiles.js': 'the tile table (names the tile); the rows go through readouts-model.ts and tile-model.ts',
+  'src/ui/tests/profile/kit/anatomy.js': 'the anatomy copy (names the bracket; the profile model drops it)',
+  'src/ui/tests/ir/kit/hvpg-script.js': 'the catheter script copy (the run\'s words; the IR pane shows the PSG beside a stent)',
 };
 const ASKS = /stentedBy|hvpgBesideStent|stentedMetrics|hvpgGone|readingGone|goneKeys|HV_STENTED|stentDay|PSG|hasStent/;
 const LABEL = /HVPG \$\{|'HVPG'|"HVPG"|`HVPG|name: 'HVPG'|label: 'HVPG'/;
@@ -137,7 +158,7 @@ function files(dir: string, out: string[] = []): string[] {
   return out;
 }
 test('the ratchet: every file that labels a reading "HVPG" asks the stent rule or is exempt for a stated reason; no exempt file has since started asking', () => {
-  const prints = [...files('src/ui'), ...files('src/decks')].filter((f) => !/decks\/.*\.copied\.ts$/.test(f) && LABEL.test(readFileSync(f, 'utf8')));
+  const prints = [...files('src/ui'), ...files('src/decks')].filter((f) => !(f.includes('decks/') && held(f)) && LABEL.test(readFileSync(f, 'utf8')));
   const unaware = prints.filter((f) => !ASKS.test(readFileSync(f, 'utf8')));
   assert.deepEqual(unaware.filter((f) => !(f in EXEMPT)), [], 'a file prints an HVPG without asking whether a stent is in: ask hv-flag.ts (hvpgGone, stentedBy, hvpgBesideStent …), or name it in EXEMPT with why');
   assert.deepEqual(Object.keys(EXEMPT).filter((f) => !unaware.includes(f)), [], 'a file named in EXEMPT now asks the rule (or no longer prints an HVPG): take it off the list');

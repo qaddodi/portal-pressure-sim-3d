@@ -4,8 +4,8 @@
 // readings. Every one stays optional.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, FACT_ROWS, NEEDS_TIPS, readingsOf, keyboardFor } from '../src/ui/readings/copied/from-readings.copied.js';
-import { createInverseRemote } from '../src/ui/readings/copied/inverse-remote.copied.js';
+import { STEPS, FACT_ROWS, NEEDS_TIPS, readingsOf, keyboardFor } from '../src/ui/readings/kit/from-readings.js';
+import { createInverseRemote } from '../src/ui/readings/kit/inverse-remote.js';
 import { READINGS } from '../src/engine/hales/portal/inverse.js';
 
 const step = STEPS.find((s) => s.id === 'doppler')!;
@@ -62,7 +62,7 @@ test('the stent rows are the ones a TIPS unlocks, and the diameter is one of the
 });
 
 test('the stent readings count only while a TIPS is said to be there: set back to No, what was typed in them is no reading (audit 10 Dec)', async () => {
-  const { liveRaw } = await import('../src/ui/readings/copied/from-readings.copied.js');
+  const { liveRaw } = await import('../src/ui/readings/kit/from-readings.js');
   const raw = { tips: 1, tipsMid: '150', tipsProx: '120', pv: '14' };
   assert.deepEqual(Object.keys(liveRaw(raw)).sort(), ['pv', 'tips', 'tipsMid', 'tipsProx']);
   assert.deepEqual(Object.keys(liveRaw({ ...raw, tips: 0 })).sort(), ['pv', 'tips']);

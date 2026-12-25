@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { headClass } from '../src/ui/cards/head-class.ts';
 
-const css = readFileSync(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');
+const css = readFileSync(new URL('../src/ui/base-overrides.css', import.meta.url), 'utf8');
 const tsx = readFileSync(new URL('../src/ui/cards/TilesCard.tsx', import.meta.url), 'utf8');
 
 test('only a Doppler card drops its title; the readings row stays; its title is kept for a screen reader', () => {

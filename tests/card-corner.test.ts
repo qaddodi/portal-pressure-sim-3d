@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
-import { CARD_R } from '../src/ui/layout/rules2d.ts';
+import { CARD_R } from '../src/ui/layout/card-rules.ts';
 import { M } from '../src/ui/shell/metrics.ts';
 
 const strip = (t: string) => t.replace(/\/\*[\s\S]*?\*\//g, '');

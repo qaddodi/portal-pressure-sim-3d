@@ -9,9 +9,9 @@ import { paletteFor } from '../src/scene/palette.ts';
 import { OrganLayer } from '../src/scene/organs/layer.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { bodyTargets } from '../src/scene/disease/targets.ts';
-import { liverSurface } from '../src/scene/disease/copied/liver-morph.js';
+import { liverSurface } from '../src/scene/disease/kit/liver-morph.js';
 import { presetState } from './b4-presets.ts';
-import { steadyAsync, timeOf } from './timing.ts';
+import { steadyAsync, timeOf, stopwatch } from './timing.ts';
 
 test('a scarred liver asked for before its texture is laid is laid a few ms a frame, and no scar shows before it is whole', async () => {
   // (a texture laid with a frame over its ceiling is laid again, on a fresh scene, before the test fails: tests/timing.ts)
@@ -39,7 +39,7 @@ test('a scarred liver asked for before its texture is laid is laid a few ms a fr
   const tex = liver.toon.uniforms.nodTex!.value as { image?: { width: number } };
   assert.ok((tex.image?.width ?? 0) > 1, 'the texture is laid in the end');
   assert.ok(frames > 10, `it took ${frames} frames, not one`);
-  assert.ok(Math.max(...ms) < 40, `the worst frame took ${Math.max(...ms).toFixed(0)} ms (the whole bake is ~700 ms)`);
+  stopwatch(Math.max(...ms) < 40, `the worst frame took ${Math.max(...ms).toFixed(0)} ms (the whole bake is ~700 ms)`);
   assert.equal(early, 0, 'no frame showed scars before the texture was laid');
   const want = liverSurface((o as unknown as { liverFollow: { shown: { cirrhosis: number } } }).liverFollow.shown.cirrhosis).nod;
   assert.ok(want > 0.5 && Math.abs(Math.max(...seen) - want) < 0.02, `ends at the scarred liver's own amount (${Math.max(...seen).toFixed(3)} of ${want.toFixed(3)})`);

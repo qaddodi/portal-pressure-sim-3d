@@ -2,7 +2,7 @@
 // The charts, the Doppler spectrum and the scope's field draw on ONE shared WebGL context (ui/charts/gl.ts). Their programs used to be made, linked and status-read inside the first frame the instrument drew:
 // on a driver without KHR_parallel_shader_compile that is a long stall. Here each is started in a quiet slot, the driver says when it is done (polled on the clock's timer, never a frame), and the linked program is
 // kept for the instrument's own build to take (`takeWarm`: same context, same context generation; a restored context has none). The FibroScan's map needs nothing here: its pane already starts its programs in
-// parallel and shows the map once they are done (copied/fibro-gl.copied.js), so it never stalls a frame.
+// parallel and shows the map once they are done (kit/fibro-gl.js), so it never stalls a frame.
 import { sharedContext } from '../ui/charts/gl.ts';
 import { clock } from '../clock/frame.ts';
 
@@ -16,7 +16,9 @@ export interface Prog { name: string; vs: string; fs: string; /** attribute loca
 /** The programs an instrument's chunk holds, read when the chunk is (the sources live in the lazy instrument modules: nothing here is imported until the ladder's turn). */
 export const PROGRAM_SETS: { name: string; load: () => Promise<Prog[]> }[] = [
   { name: SPECTRUM_PROGRAM, load: async () => { const m = await import('../ui/tests/doppler/spectrum-gl.ts'); return [{ name: SPECTRUM_PROGRAM, vs: m.SPECTRUM_VS, fs: m.SPECTRUM_FS, bind: [['q', 0]] }]; } },
-  { name: ENDO_PROGRAM, load: async () => { const [e, c] = await Promise.all([import('../ui/tests/endo/endo-under.ts'), import('../ui/tests/copied/endo-shader.copied.js')]); return [{ name: ENDO_PROGRAM, vs: c.ENDO_VS, fs: e.endoShaderSource(), bind: [['p', 0]] }]; } },
+  { name: ENDO_PROGRAM, load: async () => {
+    const [e, c] = await Promise.all([import('../ui/tests/endo/endo-under.ts'), import('../ui/tests/kit/endo-shader.js')]);
+    return [{ name: ENDO_PROGRAM, vs: c.ENDO_VS, fs: e.endoShaderSource(), bind: [['p', 0]] }]; } },
   // (the retroflexed stomach's field, Endoscopy's second site: endo/gastric-shader.ts)
   { name: GASTRIC_PROGRAM, load: async () => {
     const g = await import('../ui/tests/endo/gastric-shader.ts');
@@ -25,7 +27,7 @@ export const PROGRAM_SETS: { name: string; load: () => Promise<Prog[]> }[] = [
 ];
 /** Programs in ?gl's raw list that the ladder does not compile, and why (tests/warm-ladder.test.ts: anything else not on the ladder fails). */
 export const NOT_WARMED: Record<string, string> = {
-  'doppler spectrum': 'the 2D synth source alone: only ever compiled joined into the spectrum program',
+  'doppler spectrum': 'the synth source alone: only ever compiled joined into the spectrum program',
   'fibroscan map': 'the pane starts it in parallel and shows the map when it is done (never a stalled frame)',
   'fibroscan map (show)': 'as the map',
 };

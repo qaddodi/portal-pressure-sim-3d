@@ -1,8 +1,8 @@
-// The scopes read slim and real, not toy-like (owner, 20 Nov 2026: "too cartoony and too prominent"): round tubes (not 8 facets), slimmer than 2D's radius, fine depth marks, a soft black.
+// The scopes read slim and real, not toy-like (owner, 20 Nov 2026: "too cartoony and too prominent"): round tubes (not 8 facets), slimmer than the first radius, fine depth marks, a soft black.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MARK_HALF, SCOPE_RADIAL, SCOPE_SLIM, SCOPE_TUBE } from '../src/scene/devices/probes/scope.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 
 test('scope tubes are round, slim, with fine marks and a soft black', () => {
   assert.ok(SCOPE_RADIAL >= 20, 'round, not faceted');

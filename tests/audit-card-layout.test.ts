@@ -1,15 +1,20 @@
 // The audit's 21 Nov report (?audit v2), the findings that were the app's: the profile chart past its card's foot, the summary table's blood pressure cell; and the two that were the audit's own.
-import { merged2d } from './merged-2d.ts';
+import { mergedCss } from './merged-css.ts';
+import { parseCss } from './css-parse.ts';
+import { len } from './tap-size-helpers.ts';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { heldToRoom, layoutHeight } from '../src/ui/charts/profile/model.ts';
-import { roleOf } from '../src/ui/debug/screen/raw.ts';
+import { collectCues, roleOf } from '../src/ui/debug/screen/raw.ts';
 import { cardSeries, cardSizeSnap, type Sample } from '../src/ui/debug/watch/motion-rules.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 
-test('the profile chart is never taller than the room its data card leaves it (2D --pz-room, never under 11 em): the Mac case slides had it 88 to 141 px past the card', () => {
+test('the profile chart is never taller than the room its data card leaves it (--pz-room, never under 11 em): the Mac case slides had it 88 to 141 px past the card', () => {
   const f = 12, own = layoutHeight(430, f, 'wide', false, 9)!;
   assert.equal(heldToRoom(own, undefined, f), own, 'no room measured: the height as it is');
   assert.equal(heldToRoom(own, 0, f), own, 'a stacked card has no room');
@@ -26,10 +31,10 @@ test('the profile card is handed the room, and holds its height to it', () => {
   assert.match(pc, /deps=\{\[[^\]]*\broom\b/);
 });
 
-test('the summary table\'s blood pressure cell wears 2D\'s .bp (it wraps at its space), in the reference cell, the one cell that prints a number (presenter-question.js summaryTable)', () => {
+test('the summary table\'s blood pressure cell wears the .bp (it wraps at its space), in the reference cell, the one cell that prints a number (presenter-question.js summaryTable)', () => {
   const t = src('src/ui/cards/TableCard.tsx');
   assert.match(t, /c\.k === 'map' \? 'num ref bp' : 'num ref'/);
-  assert.match(merged2d('app-04-presenter.css'), /td\.num\.bp \{ white-space: normal/);
+  assert.match(mergedCss('app-04-presenter.css'), /td\.num\.bp \{ white-space: normal/);
 });
 
 // a minimal element for roleOf: its own classes and its ancestors', matched against the selector lists roleOf asks for (.class, [class*="x"], tag)
@@ -39,12 +44,18 @@ const el = (classes: string[], ancestors: { classes: string[]; tag?: string }[] 
   return { classList: { contains: (c: string) => classes.includes(c) }, closest: (sel: string) => chain.find((n) => hit(n, sel)) ?? null } as unknown as Element;
 };
 
-test('the words\' size is the paragraph\'s: a figure\'s step marker (.pz-step, 2D\'s max(12px, .68em) circle) inside the words is not "the words shrank to fit" (the two slides with {#1} in the line)', () => {
+test('the words\' size is the paragraph\'s: a figure\'s step marker (.pz-step) inside the words is not "the words shrank to fit" (the two slides with {#1} in the line)', () => {
   const line = { classes: ['pz-line'] };
   assert.equal(roleOf(el([], [line])), 'body');
   assert.equal(roleOf(el(['pz-step'], [line])), 'other');
   assert.equal(roleOf(el(['pz-pill'], [line])), 'other');
-  assert.match(merged2d('app-04-presenter.css'), /\.pz-step \{[^}]*font-size: max\(12px, \.68em\)/);
+  const sheet = 'app-04-presenter.css';
+  const size = parseCss(sheet, mergedCss(sheet)).filter((r) => r.sel === '.pz-step')
+    .flatMap((r) => r.decls).findLast((d) => d.prop === 'font-size')?.value;
+  assert.ok(size);
+  const markerPx = (body: number) => len(size.replaceAll('em', ` * ${body}px`), new Map());
+  assert.equal(markerPx(12), 12, 'at the floor the marker stays legible');
+  assert.equal(markerPx(16), 14.4, 'in larger words the marker is nine tenths of the paragraph');
 });
 
 test('a card leaving and the one coming in are two series, so the swap of one for the other is not a card that "snapped" in height', () => {
@@ -98,21 +109,47 @@ test('the curve and the course are held to the card\'s room too (the audit\'s 18
   const cf = curveFrame({ tool: TIPS_TOOL, ser: null }, c).frame.h;
   assert.equal(curveFrame({ tool: TIPS_TOOL, ser: null, room: cf - 30 }, c).frame.h, cf - 30, 'the curve stands in its room');
   const tb = src('src/ui/talk/ToolCardBody.tsx');
-  assert.match(tb, /<CurveCard [^>]*room=\{room\}/);
+  assert.match(tb, /<CurveCard [^\n]*room=\{room\}/);
   assert.match(src('src/ui/charts/curve/CurveCard.tsx'), /deps=\{\[t, ser, height, room\]\}/);
 });
 
 test('the audit reads a scrolling list\'s rows below its fold, and a sheet over the page, as what they are (the Settings rows "covered by the canvas", the Menu\'s words "over" the bar)', () => {
   const sc = src('src/ui/debug/audit/scan.ts');
-  assert.match(sc, /view: cuts \|\| scrolling \?/);
+  assert.match(sc, /const own = cuts \|\| scrolling \?/);
+  assert.match(sc, /view = own \? meet\(up\.view, own\) : up\.view/);
   assert.match(sc, /const view = vis\(el\)\.view/);
   assert.match(src('src/ui/debug/audit/scan-judge.ts'), /!!a\.modal !== !!b\.modal/);
   assert.match(src('src/ui/debug/audit/judge.ts'), /overlap\(k\.box, k\.clip\) <= 0\) continue/);
 });
 
-test('the intra-abdominal pressure dial is named with its number and its word, and a fill inside a named picture is not "colour only" (a11y-colour-cue, 23 findings in the first run, 7 in the next)', () => {
-  assert.match(src('src/ui/tests/abdomen/AbdomenPane.tsx'), /<Chart tag="ab-dial"[^>]*label=\{`\$\{WORDS\.iapKey\} \$\{v\.iapNum\}, \$\{v\.iapWord\}`\}/);
-  assert.match(src('src/ui/debug/screen/raw.ts'), /el\.closest\('\[role="img"\]\[aria-label\]'\)/);
+test('the intra-abdominal pressure dial has its number and word, and a fill inside a named picture is not "colour only"', async () => {
+  const server = await createServer({
+    configFile: false, logLevel: 'error', appType: 'custom',
+    server: { middlewareMode: true, watch: null, ws: false, hmr: false }, optimizeDeps: { noDiscovery: true, include: [] },
+  });
+  try {
+    const { PaneHost } = await server.ssrLoadModule('/src/ui/tests/Cv.tsx');
+    const { AbdomenPane } = await server.ssrLoadModule('/src/ui/tests/abdomen/AbdomenPane.tsx');
+    const { latest } = await server.ssrLoadModule('/src/engine/store.ts');
+    const cases = [
+      [5, '5', 'normal'], [11.6, '11.6', 'normal'], [11.99, 'less than 12', 'normal'], [12, '12', 'high'],
+      [19.8, '19.8', 'high'], [19.99, 'less than 20', 'high'], [20, '20', 'very high'], [24, '24', 'very high'],
+    ] as const;
+    for (const [iap, reading, word] of cases) {
+      const ascites = { volume: 3200, grade: 2, iap, ratePerDay: 240, albumin: 1.4, totalProtein: 2.8 };
+      latest.frame = { metrics: { ascites }, P: new Float32Array(64).fill(8) };
+      const html = renderToStaticMarkup(createElement(PaneHost.Provider, { value: 'dock' }, createElement(AbdomenPane)));
+      const dial = html.match(/<[^>]*role="img"[^>]*aria-label="(Intra-abdominal pressure [^"]+)"/);
+      assert.equal(dial?.[1], `Intra-abdominal pressure ${reading} mmHg, ${word}`);
+    }
+  } finally { await server.close(); }
+
+  const fill = (named: boolean) => ({
+    tagName: 'i', dataset: { sev: 'ok' }, getAttribute: () => null, hasAttribute: () => false, matches: () => false,
+    closest: (selector: string) => named && selector === '[role="img"][aria-label]' ? {} : null,
+  });
+  const doc = Object.assign(Object.create(null), { querySelectorAll: () => [fill(true), fill(false)] });
+  assert.deepEqual(collectCues(doc).map((cue) => cue.named), [true, false]);
 });
 
 test('a blood pressure reading may break after its slash, so "114/68" never runs under the next phone column (iPhone audit: kidney 12, albumin 12, tipping 10, 26 to 28% overlaps)', () => {
@@ -127,7 +164,7 @@ test('a bare number cut off or off screen names the element it is in, and the le
   assert.match(src('src/clock/render-stats.ts'), /Math\.floor\(\(have\.length - 1\) \* 0\.6\)/);
 });
 
-test('a chart\'s own height shrinks with its card\'s fit (2D `.pz-curve { height: cv-h * var(--pz-fit) }`): at a fit under 1 the stent slides\' PPG chart stood 53 px past the card on an iPhone', async () => {
+test('a chart\'s height shrinks with its card\'s fit (`.pz-curve { height: cv-h * var(--pz-fit) }`): at a fit under 1 the stent slides\' PPG chart stood 53 px past the card on a phone', async () => {
   const { ctxOf } = await import('./charts-helpers.ts');
   const { fitHeight } = await import('../src/ui/charts/scene.ts');
   const { evGraphFrame } = await import('../src/ui/charts/evgraph/frame.ts');
@@ -164,7 +201,7 @@ test('the Tests cards, the deck screen and the doppler measure after the observe
 });
 
 test('the phone dock\'s readouts are never narrower than their tiles (a reading ran 14 to 21 px off the right edge after the Ascites, TIPS Doppler and Recompensation talks)', () => {
-  const css = merged2d('app-10-thumb-dock.css');
+  const css = mergedCss('app-10-thumb-dock.css');
   assert.match(css, /\.app\.thumb \.vdock \.readouts:not\(\.all\) \{ width: auto; min-width: max-content;/);
   assert.match(css, /\.vdock:not\(\.mini\) \.readouts:not\(\.all\) \{ width: auto; min-width: max-content; \}/);
 });

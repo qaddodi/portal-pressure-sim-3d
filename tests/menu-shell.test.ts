@@ -68,7 +68,7 @@ test('a sheet always has one grab bar, its title (or the field in its place) and
   // the shell draws exactly that: the one GrabBar and the one CloseX (surface/parts.tsx) in the head row, from headOf, in every skin
   const shell = code('src/ui/surface/Menu.tsx');
   assert.match(shell, /const h = headOf\(mode, \{ field: field != null, always: headAlways \}\);/);
-  assert.match(shell, /\{h\.grab && <GrabBar \/>\}\n\s*\{h\.head && \(\n\s*<div className=\{s\.head\}>\n\s*\{h\.title === 'field' \? field : <span className=\{s\.title \|\| undefined\}>\{title\}<\/span>\}\n\s*<CloseX label=\{closeLabel\} onClose=\{close\}/);
+  assert.match(shell, /\{h\.grab && <GrabBar \/>\}\n\s*\{h\.head && \(\n\s*<div className=\{s\.head\}>\n\s*\{h\.title === 'field' \? field : <span className=\{s\.title \|\| undefined\}[^>]*>\{title\}<\/span>\}\n\s*<CloseX label=\{closeLabel\} onClose=\{close\}/);
   assert.equal((shell.match(/<GrabBar \/>/g) ?? []).length, 1);
   assert.match(shell, /import \{ CloseX, GrabBar \} from '\.\/parts\.tsx';/);
   for (const s of Object.values(MENU_SKINS)) assert.ok(s.head && s.base && s.leaving, 'every skin names its head row, its frame and its leave');
@@ -97,7 +97,8 @@ test('every menu leaves on the one leave time of surface/motion.ts, and its styl
   const css = src('src/ui/styles/app-02-controls.css') + src('src/ui/styles/app-07-floating.css'), motion = src('src/ui/shell/menu-motion.css'), own = src('src/ui/surface/menu.css');
   assert.match(css, /\.menu\.leaving \{ pointer-events: none; animation: scale-settle-out var\(--d-flip\)/);
   assert.match(css, /\.umenu\.out \{ animation: scale-settle-out var\(--d-flip\)/);
-  assert.ok(motion.includes('.sh-clip-in > .menu.as-sheet.leaving { animation: mn-sheet-out var(--d-small)') && motion.includes('.sh-clip-in > .umenu.sheet.out { animation: mn-sheet-out var(--d-small)'));
+  assert.ok(motion.includes('--sheet-out: var(--d-small);'), 'the sheet leave token is --d-small (motion mock A, 19 Dec)');
+  assert.ok(motion.includes('.sh-clip-in > .menu.as-sheet.leaving { animation: mn-sheet-out var(--sheet-out)') && motion.includes('.sh-clip-in > .umenu.sheet.out { animation: mn-sheet-out var(--sheet-out)'));
   assert.match(own, /\.pz-jump\.sf-menu\[data-mode="float"\]\.pz-leave \{ transition-duration: var\(--d-flip\); \}/);
   assert.ok(!/\d+ms|\d+(\.\d+)?s\b/.test(own.replace(/\/\*[\s\S]*?\*\//g, '')), 'the shell\'s stylesheet writes no literal time');
 });

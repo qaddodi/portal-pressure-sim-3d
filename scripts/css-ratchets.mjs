@@ -31,7 +31,7 @@ export const rawSpaceExempt = (p) => ratchetExempt(p) || p.endsWith('ui/styles/t
 export const TYPE_KINDS = ['px-size', 'fs-token', 's-token', 'weight', 'tracking'];
 const WEIGHT_OK = new Set(['400', '500', '600']);
 const TRACK_OK = /^(0|0?\.?0+(?:px|em)?|normal|inherit|initial|unset|var\(--caps-ls\)|var\(--ls-tight\)|var\(--lb-track-organ\))$/;
-/** per kind: px-size (a font-size or font shorthand stating px), fs-token (`var(--fs-*)`, the 2D ladder), s-token (`var(--s-*)`, the presenter ladder), weight (not 400/500/600) and tracking (not 0, --caps-ls, --ls-tight) */
+/** per kind: px-size (a font-size or shorthand in px), fs-token (`var(--fs-*)`), s-token (`var(--s-*)`, the presenter ladder), weight (not 400/500/600), tracking (not 0, --caps-ls, --ls-tight) */
 export function typeLadderOf(text) {
   const css = stripComments(text);
   const out = {};
@@ -94,6 +94,7 @@ export function judgeRatchet(counts, allow) {
   for (const [p, a] of Object.entries(allow)) { const c = entries(counts[p]); for (const [k, m] of Object.entries(entries(a))) if ((c[k] ?? 0) < m) under.push({ path: p, kind: k, count: c[k] ?? 0, allowed: m }); }
   return { over, under };
 }
+/** @type {('rawSpace' | 'type' | 'instrument')[]} */
 export const RATCHET_KEYS = ['rawSpace', 'type', 'instrument'];
 export const RATCHET_RULE = { rawSpace: 'raw-space', type: 'type-ladder', instrument: 'instrument-prefix' };
 export const RATCHET_HINT = {

@@ -1,5 +1,5 @@
-// Help: the menu behind Settings › Help (and the "?" of a keyboard), and the Guide: the 2D app's single scrolling page (what it is, the keys, while presenting, reading the
-// figure, thresholds and the disclaimer), from the generated 2D words, in the dialog shell like About the model (owner, 27 Nov: the Guide becomes a dialog).
+// Help: the menu behind Settings › Help (and the "?" of a keyboard), and the Guide: one scrolling page (what it is, the keys, while presenting, reading the
+// figure, thresholds and the disclaimer), from the generated words, in the dialog shell like About the model (owner, 27 Nov: the Guide becomes a dialog).
 import { UI } from '../strings.generated.ts';
 import { useShell, openGuide } from './store.ts';
 import { Dialog, DialogPage } from '../surface/Dialog.tsx';
@@ -14,13 +14,13 @@ import { AUTHOR } from './words.ts';
 import { openTutorial } from './tutorial-link.ts';
 import { TOUCH_GESTURES } from './touch-gestures.ts';
 
-const AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // 2D src/version.js
+const AUTHOR_URL = 'https://qaddodi.github.io/#tools';   // src/version.js
 const HELP_ICON: Record<string, string> = { Guide: 'book', 'Keyboard shortcuts': 'keyboard', Touch: 'touch', 'About the model': 'info', References: 'refs', Privacy: 'lock' };
 const HELP_FEATURE: Record<string, FeatureId> = { 'About the model': 'guide-about', References: 'guide-references', Privacy: 'guide-privacy' };
 
 export { openGuide };
 
-/** 2D main.js helpRows(): Guide, Keyboard shortcuts, About the model, References, Privacy, then the author's credit. The rows of the Help menu and of the Help page inside Settings. */
+/** main.js helpRows(): Guide, Keyboard shortcuts, About the model, References, Privacy, then the author's credit. The rows of the Help menu and of the Help page inside Settings. */
 export function HelpRows() {
   return (
     <>

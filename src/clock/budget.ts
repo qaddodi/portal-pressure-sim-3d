@@ -3,8 +3,6 @@
 // Safari on the iPhone draws 60 frames a second by default, so a frame has 16.7 ms. The app's own work gets 8 ms on a typical frame and never more than 12; the rest is Safari's and the chip's.
 // A row names a part of a frame by the clock's own keys (`phase: system`, and a system's parts as `phase: owner part`, frame.ts noteParts): no new names, so a ledger line reads like a slow frame's.
 
-/** One frame at 60 Hz, ms. */
-export const FRAME_MS = 16.7;
 /**
  * Node runs the same code about twice as fast as the phone (tamponade 395 ms on the phone against 256 in node, the Doppler's 42 against 20 to 30): a node ceiling is a phone budget divided
  * by this. ?perf's calibration line (clock/calibrate.ts) measures the real factor on each device.

@@ -206,7 +206,7 @@ TEST_TABS = ['Pressure', 'IR', 'Doppler', 'Endoscopy', 'Ascites', 'FibroScan', '
 
 
 def panel_ir(S, x, y, w, n):
-    yy = card_frame(S, x, y, w, 470, 'Tests', 'IR (HVPG)')
+    yy = card_frame(S, x, y, w, 470, 'Tests', 'IR')
     tabs(S, x + 18, yy - 6, w - 36, TEST_TABS, 1, 'ir-tab')
     my = yy + 48
     S.add(rect(x + 18, my, w - 36, 190, 10, '#1f2124'))
@@ -215,7 +215,7 @@ def panel_ir(S, x, y, w, n):
         S.add(f'<line x1="{x + 52}" y1="{ly:.1f}" x2="{x + w - 30}" y2="{ly:.1f}" stroke="#3a3d42"/>', text(x + 30, ly + 5, v, 12, 500, '#9aa0a6'))
     S.add(f'<path d="{trace(x + 54, my + 14, w - 90, 162, n["fhvp"], n["whvp"])}" fill="none" stroke="#e8e6e1" stroke-width="2.4"/>')
     ry = my + 226
-    for i, (k, col) in enumerate([('fhvp', INK), ('whvp', INK), ('hvpg', DANGER if n['hvpg'] >= 10 else INK)]):
+    for i, (k, col) in enumerate([('fhvp', INK), ('whvp', INK), ('hvpg', DANGER if n['hvpgSev'] == 'danger' else INK)]):
         S.add(text(x + 22 + i * 110, ry, k.upper(), 12, 600, INK3, extra='letter-spacing=".7"'), text(x + 22 + i * 110, ry + 32, f'{n[k]:.1f}', 30, 600, col))
     button(S, x + 22, ry + 60, 150, 'Measure HVPG', True, 'measure')
     button(S, x + 184, ry + 60, 110, 'PPG by IR', False, 'ppg-ir')
@@ -229,8 +229,6 @@ def tile(S, x, y, w, name, val, word, unit, frac, sev):
           f'<line x1="{x}" y1="{y + 66}" x2="{x + w}" y2="{y + 66}" stroke="{RULE}"/>')
 
 
-def sev_h(v): return 'danger' if v >= 10 else 'caution' if v > 5 else 'ok'
-def sev_p(v): return 'danger' if v >= 12 else 'caution' if v >= 6 else 'ok'
 def sev_v(v): return 'danger' if v >= 15 else 'caution' if v > 10 else 'ok'
 
 
@@ -239,8 +237,8 @@ def panel_readouts(S, x, y, w, n):
     tabs(S, x + 18, yy - 6, w - 36, TEST_TABS[4:], 2, 'readouts-tab')
     yy += 66
     S.add(text(x + 22, yy, 'PRESSURE', 12, 600, INK3, extra='letter-spacing=".7"'))
-    words = {'ok': 'Normal', 'caution': 'Mild', 'danger': 'CSPH'}
-    for i, (k, nm, sv, word, sc) in enumerate([('hvpg', 'HVPG', sev_h(n['hvpg']), words[sev_h(n['hvpg'])], 25), ('ppg', 'PPG', sev_p(n['ppg']), {'ok': 'Under 6', 'caution': '6 to 11.9', 'danger': '12 or more'}[sev_p(n['ppg'])], 25),
+    for i, (k, nm, sv, word, sc) in enumerate([('hvpg', 'HVPG', n['hvpgSev'], n['hvpgWord'], 25),
+                                                ('ppg', 'PPG', n['ppgSev'], n['ppgWord'], 25),
                                                 ('pv', 'Portal pressure', sev_v(n['pv']), {'ok': 'Normal', 'caution': 'High', 'danger': 'Severe'}[sev_v(n['pv'])], 35)]):
         ty = yy + 30 + i * 82
         tile(S, x + 22, ty, w - 44, nm, n[k], word, 'mmHg', n[k] / sc, sv)

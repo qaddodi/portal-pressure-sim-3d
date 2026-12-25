@@ -20,7 +20,7 @@ function run(o: Opts = {}) {
     return el;
   };
   const boot = mkEl('boot'), root = mkEl('root'), late = mkEl('boot-late'); root.firstChild = null;
-  if (o.realCover) boot.innerHTML = HTML.slice(HTML.indexOf('<div id="boot"'), HTML.indexOf('<noscript>')).replace(/^<div id="boot"[^>]*>/, '').replace(/<\/div>\s*$/, '');
+  if (o.realCover) boot.innerHTML = HTML.slice(HTML.indexOf('<div id="boot"'), HTML.indexOf('<!-- cover-art:begin')).replace(/^<div id="boot"[^>]*>/, '').replace(/<\/div>\s*$/, '');
   const listeners: Record<string, (() => void)[]> = {};
   const fonts = o.fonts === 'now' ? { load: () => ({ then: (ok: () => void) => { ok(); } }) } : o.fonts === 'never' ? { load: () => ({ then: () => undefined }) } : undefined;
   const meta = { getAttribute: () => String(o.total ?? 0) };
@@ -188,7 +188,7 @@ test('a start that never gets anywhere after the code ran is still told, at 15 s
   const c = run({ total: 4_000_000, entries: () => file(40), dcl: false });
   c.advance(1000); c.ctx.ppsBootStarted = true;
   c.advance(17000);
-  assert.equal(c.boot.className, 'slow'); // (told, with Reload, and never sent to the 2D simulator for being slow: owner, 25 Nov)
+  assert.equal(c.boot.className, 'slow'); // (told, with Reload, and never sent away for being slow: owner, 25 Nov)
   assert.match(c.boot.innerHTML, /^(?![\s\S]*2D simulator)[\s\S]*taking much longer than usual[\s\S]*Reload/);
   assert.match(c.boot.innerHTML, /entry running · 3906 of 3906 kB · 40 files/);
 });

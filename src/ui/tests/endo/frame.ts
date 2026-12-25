@@ -1,12 +1,12 @@
-// The scope's picture (Tests › Endoscopy): the field itself, a lumen seen down its axis with the four varix columns and the band knuckles, is shaded per pixel by the 2D app's own shader under these shapes
+// The scope's picture (Tests › Endoscopy): the field itself, a lumen seen down its axis with the four varix columns and the band knuckles, is shaded by the shader under these shapes
 // (endo-under.ts, on the shared chart drawer's context). What is drawn here goes over it, all inside the circle of the lumen: the esophageal balloon, the bleed (bleed.ts) and the bezel. Pure:
 // (state, size, palette) → Frame.
 import { withAlpha, type Rgba } from '../../charts/colour.ts';
 import type { Palette } from '../../charts/palette.ts';
 import type { Frame, Shape } from '../../charts/scene.ts';
-import { SCOPE_TOKENS } from '../copied/scope-tokens.copied.js';
+import { SCOPE_TOKENS } from '../kit/scope-tokens.js';
 import { parseColour } from '../../charts/colour.ts';
-import { scopeTear } from '../copied/endo-motion.copied.js';
+import { scopeTear } from '../kit/endo-motion.js';
 import { bleedShapes } from './bleed.ts';
 import type { FieldState } from './field.ts';
 import { scopeCircle, HAIRLINE } from './scope-geometry.ts';

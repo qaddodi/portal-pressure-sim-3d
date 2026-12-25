@@ -1,5 +1,5 @@
-// Copied from the 2D app's src/ui/path-algos/psvdscore.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck
+// @ts-check
+
 // PSVD or NCPF diagnostic score. Baveno VIII Fig. 4 and 8.44 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   clinical signs of portal hypertension: specific +3, non-specific +2, none 0. Liver histology: major lesion +5, minor +2, normal 0.
 //   Associated conditions +1 or 0. Concomitant cause of cirrhosis -1 or 0. Totals 0-2 no PSVD or NCPF, 3-4 possible (other investigations
@@ -8,15 +8,16 @@
 //   condition is in the notes).
 // The patient is the slide's own answers: { sg, hi, ac, cc }, each the index of the option chosen in its row (0 = the first listed).
 import { scoreKit } from './helpers.generated.js';
+/** @import { ScoreRow, ScoreZone } from '../types.d.ts' */
 
-const rows = [
+const rows = /** @type {ScoreRow[]} */ ([
   { k: 'sg', n: 'Clinical signs of portal hypertension', d: 'Specific: medium or large varices, gastric varices, collaterals, SSM >40 kPa without MPN. Non-specific: ascites, small varices, platelets <150, splenomegaly.', o: [['Specific', 3], ['Non-specific', 2], ['None', 0]] },
   { k: 'hi', n: 'Liver histology', d: 'Obliterative portal venopathy or other vascular lesions.', o: [['Major lesion', 5], ['Minor lesion', 2], ['Normal', 0]] },
   { k: 'ac', n: 'Associated conditions', o: [['Present', 1], ['Absent', 0]] },
   { k: 'cc', n: 'Concomitant cause of cirrhosis', o: [['Present', -1], ['Absent', 0]] },
-];
-const zones = [[0, 2, 'Not PSVD', 'n'], [3, 4, 'Possible', 'warn'], [5, 99, 'Definite', 'bad']];
-const verdict = (t) => (t >= 5
+]);
+const zones = /** @type {ScoreZone[]} */ ([[0, 2, 'Not PSVD', 'n'], [3, 4, 'Possible', 'warn'], [5, 99, 'Definite', 'bad']]);
+const verdict = (/** @type {number} */ t) => (t >= 5
   ? { head: 'Definite PSVD or NCPF', tone: 'bad', z: 2, next: '' }
   : t >= 3
     ? { head: 'Possible PSVD or NCPF', tone: 'warn', z: 1, next: 'Biopsy or elastography, referral to an expert vascular liver center, and follow-up for new signs.' }

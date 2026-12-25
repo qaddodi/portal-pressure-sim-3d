@@ -6,11 +6,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { ALBUMIN_PER_L, LVP_OVER_L, PER_L_TEXT, lvpAlbumin, lvpAlbuminText } from '../src/decks/lvp-albumin.ts';
 import { tapWords, albuminText, albuminTip, tapRemoved, tapDrainL } from '../src/ui/tests/abdomen/model.ts';
-import { ALBUMIN } from '../src/decks/ag/albumin.copied.ts';
+import { ALBUMIN } from '../src/decks/ag/albumin.ts';
 import { AMEND, LVP_ML, CASE_ALBUMIN, amendAlbumin } from '../src/decks/ag/albumin-amend.ts';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { fingerprintsOf } from './chain-results.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
@@ -58,12 +58,12 @@ test('Albumin 3\'s amendments anchor on the copied deck, and are made from the o
   }
   assert.equal(at(raw, 'tap').action.kind, 'paracentesis');
   assert.equal(at(d, 'tap').action.mL, LVP_ML);
-  assert.deepEqual(at(d, 'ind').ramp.albumin, [2.8, CASE_ALBUMIN]);
+  assert.deepEqual(at(d, 'case').ramp.albumin, [2.8, CASE_ALBUMIN]);
   assert.match(at(d, 'tap').line, /^LVP drains 6 L, leaving \{asc\}\. Above 5 L, albumin is recommended at \{6 to 8 g\} per liter removed: 36 to 48 g here\./);
   // (the note no longer retells the dose the line gives: 1 Dec, "NO repetitions", tests/notes-no-repeats.test.ts)
   assert.doesNotMatch(at(d, 'tap').notes, /\d+ to \d+ g after/, 'the grams are the line\'s alone');
   // (the case reads the ramp's end, CASE_ALBUMIN, from the model: words read the model, H1)
-  assert.match(at(d, 'ind').vignette, /serum albumin is \{salb\}\./);
+  assert.match(at(d, 'case').vignette, /serum albumin is \{salb\}\./);
   assert.equal(at(raw, 'tap').action.mL, 5100, 'the copy itself is untouched (amend works on a clone)');
 });
 

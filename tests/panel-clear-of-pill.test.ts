@@ -12,7 +12,7 @@ import {
   planLayout, barOf, centredBox, centredKind, loneCap, talkTop, phonePillW, pillExtra, PILL_W_PHONE, type CardId, type Need, type Plan,
 } from '../src/ui/layout/plan.ts';
 import { figureTop } from '../src/ui/layout/figure-top.ts';
-import { isSideways, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { isSideways, layoutOf } from '../src/ui/layout/card-rules.ts';
 import type { Rect, Viewport } from '../src/ui/layout/device.ts';
 import { labelView } from '../src/scene/labels/room.ts';
 import { chromeBoxes } from '../src/scene/labels/chrome-claims.ts';

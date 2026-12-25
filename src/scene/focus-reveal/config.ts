@@ -50,8 +50,8 @@ export const FOCI: readonly FocusRule[] = [
     occluders: occludersOf('gej'), shows: shownBy('gej'),
     // (the esophageal varices and the azygos they drain to: the slides that label them are about the lower esophagus)
     stations: ['VAR', 'AZY'],
-    // (the varices, bleed, feeder and GE junction frames hold it within 0.5 of the middle at 2 to 3 times the whole figure; the fundus frames put it at the room's edge, the whole figure at zoom 1)
-    centre: [0.5, 0.8], zoom: [1.15, 1.45],
+    // (the opening view is 1.18 to 1.24 of the whole figure: the onset stays above it; framed slides stand at 2 to 3 times)
+    centre: [0.5, 0.8], zoom: [1.3, 1.5],
   },
 ];
 
@@ -78,7 +78,7 @@ export function easeReveal(cur: number, goal: number, dt: number, tau = FOCUS_TA
   return Math.abs(goal - v) < 0.002 ? goal : v;
 }
 
-/** Distance from a point to a segment (2D, screen pixels): the JS twin of glsl.ts frvAt's. */
+/** Distance from a point to a segment (screen pixels): the JS twin of glsl.ts frvAt's. */
 export function segDist(px: number, py: number, ax: number, ay: number, bx: number, by: number): number {
   const ex = bx - ax, ey = by - ay, l2 = ex * ex + ey * ey;
   const t = l2 > 0 ? clamp01(((px - ax) * ex + (py - ay) * ey) / l2) : 0;

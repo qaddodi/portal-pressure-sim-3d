@@ -1,9 +1,7 @@
 @layer components {
-/* Copied from the 2D app at b3058ef3 (styles/app-09-tests.css, the rules that read :has(#dock.side)). Kept here since 28 Nov 2026: edit this file directly.
-   The 3D card is not inside .app, so .app wears .dock-side while the side card is up (src/ui/tests/dock/app-classes.ts) where the 2D selector asks :has(#dock.side). */
+/* The 3D card is not inside .app, so .app wears .dock-side while the side card is up (src/ui/tests/dock/app-classes.ts) where the selector asks :has(#dock.side). */
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock { right: calc(var(--safe-r) + var(--side-ws-w, 340px) + var(--rail-w, 0px) + 14px); width: auto; }
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock .readouts { display: none; }
-:where(:root[data-layout="phone-side"]) .app.dock-open:not(.instrument-focus).dock-side .action-card.docked { right: calc(var(--safe-r) + var(--instr-occ, 0px) + 6px); }
 :where(:root[data-layout="phone-side"]) .app.dock-open.dock-side .vdock { grid-template-columns: minmax(0, 1fr); grid-template-areas: "st" "tl"; }
 /* (4 Dec 2026, bug hunt: the lens switch lay over the foot of the sideways Tests card.) A phone on its side stands the view pill beside the play bar, the pair centred on the screen
    (app-11-deck-visuals.css: the bar's left at 50% - 99 px, the pill at its right). With the card up the bar's right edge stops at the card, so that left squeezed the bar to about 75 px and

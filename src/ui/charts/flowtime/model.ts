@@ -1,8 +1,8 @@
-// Two readings over time on one chart (2D: flow-time.js, the presenter's flow-time tool): the portal pressure and flow around a meal, or two of a slide's readings over the days of its
+// Two readings over time on one chart (flow-time.js, the presenter's flow-time tool): the portal pressure and flow around a meal, or two of a slide's readings over the days of its
 // time-lapse. Two y-axes (the lower line on the left, the upper on the right), each fitted tight to its own line. Pure: the series, the scales, the geometry and where the first values stand.
 import { READING_COLOUR as RC } from '../plot/reading-colours.generated.js';
 import { decOf, pairScales, yOf, niceStep, type Scale, type ScaleOpt } from '../plot/scales.ts';
-import { placeStarts, type Box } from '../plot/labels.ts';
+import { placeStarts, type Box, type PlaceArgs, type Placed } from '../plot/labels.ts';
 import { measure } from '../measure.ts';
 import { TICK_PITCH_MIN } from '../axes.ts';
 import { withUnit as joinUnit } from '../fmt.ts';
@@ -123,8 +123,8 @@ export const tickRoom = (w: number, f: number, keys: readonly string[], bandEm: 
   const legend = legendOf(keys, f), rows = legend[0]!.w + legend[1]!.w + 2 * f <= w ? 1 : 2;
   return (rows * 1.5 + 1.9 + 1.7 + 0.55) * f + bandEm * f + (ticks - 1) * TICK_PITCH_MIN;
 };
-/** The height the chart is drawn at: what it wants, held to the room its card leaves it (2D presenter-zoom.js fitFlowTime: `room >= min ? min(preferred, room) : keep it`) and, on a phone's stacked card,
- *  to 2D's one height for it (`.pz.stack.stack .pz-flowtime { --ft-h: min(43cqi, 144px) }`, never under what its words need). The card's box takes THIS height (charts.css), so the picture is never taller than the box it stands in. */
+/** The height the chart is drawn at: what it wants, held to the room its card leaves it (presenter-zoom.js fitFlowTime: `room >= min ? min(preferred, room) : keep it`) and, on a phone's stacked card,
+ *  to the one height for it (`.pz.stack.stack .pz-flowtime { --ft-h: min(43cqi, 144px) }`, never under what its words need). The card's box takes THIS height (charts.css). */
 export function flowTimeFit(w: number, f: number, keys: readonly string[] = MEAL_LINES, bandEm = 0, room = 0, cap = 0, ticks = 0): number {
   const { min, preferred } = flowTimeHeight(w, f, keys, bandEm), bands = bandEm * f;
   let h = preferred;
@@ -132,15 +132,20 @@ export function flowTimeFit(w: number, f: number, keys: readonly string[] = MEAL
   if (room >= min) h = Math.min(h, room);
   return h;
 }
-export interface Geo { w: number; h: number; f: number; half: number; meal: boolean; keysL: KeyInfo[]; oneRow: boolean; rowH: number; keyH: number; L: number; R: number; T: number; B: number; ix: number; iy: number; FB: [number, number]; PB: [number, number] }
-/** The geometry for a chart w × h px in type f px (see flow-time.js flowGeo). */
-export function flowGeo(ser: FlowSeries, clock: 'meal' | 'days', keys: readonly string[], rxN: number, w: number, h: number, f: number): Geo {
+export interface Geo {
+  w: number; h: number; f: number; half: number; meal: boolean;
+  /** the screen's look: no key and no y numbers (ends.ts) */
+  clean: boolean; keysL: KeyInfo[]; oneRow: boolean; rowH: number; keyH: number; L: number; R: number; T: number; B: number; ix: number; iy: number; FB: [number, number]; PB: [number, number];
+}
+/** The geometry for a chart w × h px in type f px (see flow-time.js flowGeo). `col`: the width of the readings' column at the right (the screen's look), none on paper. */
+export function flowGeo(ser: FlowSeries, clock: 'meal' | 'days', keys: readonly string[], rxN: number, w: number, h: number, f: number, col = 0): Geo {
   const meal = clock !== 'days', keysL = legendOf(keys, f), ax = ser.ax;
   const oneRow = keysL[0]!.w + keysL[1]!.w + 2 * f <= w, rowH = 1.5 * f, legH = (oneRow ? 1 : 2) * rowH;
   const tw = (sc: Scale) => Math.max(...sc.ticks.map((v) => cw(v.toFixed(decOf(sc)), f)));
-  const half = cw(`+${ax.end}`, f) / 2 + 6, L = Math.ceil(tw(ser.pScale) + 14 + rxGap(rxN, f)), R = Math.floor(w - Math.max(tw(ser.fScale) + 14, half + (meal ? 3 : 4) * f * 0.78 + 10));
-  const T = legH + 1.9 * f, B = h - 1.7 * f - bandRoom(rxN, f), ph = Math.max(2 * f, B - T), ix = Math.max(4, f * 0.42) + 5, iy = 0.55 * f;
-  return { w, h, f, half, meal, keysL, oneRow, rowH, keyH: legH, L, R, T, B, ix, iy, FB: [T, T + ph - iy], PB: [T, T + ph - iy] };
+  const half = cw(`+${ax.end}`, f) / 2 + 6, clean = col > 0, L = Math.ceil((clean ? 6 : tw(ser.pScale) + 14) + rxGap(rxN, f));
+  const R = Math.floor(w - Math.max(clean ? col + 8 : tw(ser.fScale) + 14, half + (meal ? 3 : 4) * f * 0.78 + 10)), keyH = clean ? 0 : legH;
+  const T = keyH + 1.9 * f, B = h - 1.7 * f - bandRoom(rxN, f), ph = Math.max(2 * f, B - T), ix = Math.max(4, f * 0.42) + 5, iy = 0.55 * f;
+  return { w, h, f, half, meal, clean, keysL, oneRow, rowH, keyH, L, R, T, B, ix, iy, FB: [T, T + ph - iy], PB: [T, T + ph - iy] };
 }
 export const xAt = (G: Geo, ax: Axis, m: number) => G.L + G.ix + ((G.R - G.L - 2 * G.ix) * (m - ax.from)) / (ax.end - ax.from);
 export const showsOf = (sc: Scale, Y: (v: number) => number, f: number) => {
@@ -183,7 +188,7 @@ const plans = new WeakMap<FlowSeries, Map<string, StartPlan>>();
 function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: number, paper: boolean): StartPlan {
   const f = G.f, ax = ser.ax, rs = Math.max(3, f * 0.3) + 2, rd = Math.max(4, f * 0.42) + 2;
   const ls = LINES.map(([k, s, key, , , unit, d]) => ({ k, key, unit, d, Y: yOf(k === 'flow' ? G.FB : G.PB, ser[s]) }));
-  const left = numberBoxes(G, ser.pScale, ls[0]!.Y, 0, rxN), right = numberBoxes(G, ser.fScale, ls[1]!.Y, 1, rxN);
+  const left = G.clean ? [] : numberBoxes(G, ser.pScale, ls[0]!.Y, 0, rxN), right = G.clean ? [] : numberBoxes(G, ser.fScale, ls[1]!.Y, 1, rxN);
   const x0 = xAt(G, ax, ax.from), x1 = xAt(G, ax, ax.end), xm = xAt(G, ax, 0), rects: Box[] = [...left, ...right], soft: Box[] = [];
   const lines = ls.map((l) => ser.min.map((m, j) => [xAt(G, ax, m), l.Y(ser[l.k][j]!)] as [number, number]));
   if (G.meal) {
@@ -195,8 +200,10 @@ function startPlanNow(G: Geo, ser: FlowSeries, LINES: readonly LineRow[], rxN: n
   const grid = paper ? ser.pScale.ticks.map((v) => ls[0]!.Y(v)) : [];
   for (const gy of grid) soft.push([x0, x1, gy - 0.5, gy + 0.5]);
   const own = ls.map((l) => [x0, l.Y(ser[l.k][0]!), rs] as [number, number, number]), circles = [...own, ...ls.map((l) => [x1, l.Y(ser[l.k].at(-1)!), rd] as [number, number, number])];
-  const txt = ls.map((l) => lineValue(l.key, ser[l.k][0]!, l.d, l.unit, paper));
-  const at = placeStarts({ f, area: [3, G.w - 3, G.keyH + 0.1 * f + 3, G.B - 1], texts: txt, own, circles, lines, rects, soft, width: (t) => cw(t, f, true) });
+  // (on screen a first value is its bare number, a fifth larger, kept inside the plot)
+  const txt = ls.map((l) => lineValue(l.key, ser[l.k][0]!, l.d, G.clean ? '' : l.unit, paper).trim()), sf = G.clean ? 1.2 * f : f;
+  const ask: PlaceArgs = { f: sf, area: [3, G.clean ? G.R : G.w - 3, G.keyH + 0.1 * f + 3, G.B - 1], texts: txt, own, circles, lines, rects, soft, width: (t) => cw(t, sf, true) };
+  const at = (G.clean ? besideStarts(ask) : null) ?? placeStarts(ask);
   return { ls, own, circles, right, left, rects, grid, starts: at.map((a, i) => ({ x: a.x, y: a.y, box: a.box, txt: txt[i]!, r: rs })) };
 }
 /** Whether a line's value goes left of its head: when drawn right of it, it would run off the chart or onto a number in the right margin. */
@@ -216,6 +223,47 @@ export function clockTicks(G: Geo, ax: Axis): number[] {
     const room = (a: number, b: number) => xAt(G, ax, b) - xAt(G, ax, a) >= (cw(`+${a}`, G.f) + cw(`+${b}`, G.f)) / 2 + 0.8 * G.f;
     if (out.length > 1 && !room(out.at(-1)!, ax.end)) out.pop();
     out.push(ax.end);
+  }
+  return out;
+}
+/** Whether a polyline (x, y pairs) passes through a box [x0, x1, y0, y1] grown by `pad`. */
+export function pathHitsBox(pts: readonly number[], q: readonly number[], pad = 0): boolean {
+  const x0 = q[0]! - pad, x1 = q[1]! + pad, y0 = q[2]! - pad, y1 = q[3]! + pad;
+  for (let i = 0; i + 3 < pts.length; i += 2) {
+    const ax = pts[i]!, ay = pts[i + 1]!, bx = pts[i + 2]!, by = pts[i + 3]!;
+    if (Math.max(ax, bx) < x0 || Math.min(ax, bx) > x1 || Math.max(ay, by) < y0 || Math.min(ay, by) > y1) continue;
+    // (Liang-Barsky: the part of the segment inside the box, if any)
+    const dx = bx - ax, dy = by - ay;
+    let t0 = 0, t1 = 1, ok = true;
+    for (const [p, r] of [[-dx, ax - x0], [dx, x1 - ax], [-dy, ay - y0], [dy, y1 - ay]] as const) {
+      if (p === 0) { if (r < 0) { ok = false; break; } continue; }
+      const t = r / p;
+      if (p < 0) { if (t > t1) { ok = false; break; } if (t > t0) t0 = t; } else { if (t < t0) { ok = false; break; } if (t < t1) t1 = t; }
+    }
+    if (ok && t0 <= t1) return true;
+  }
+  return false;
+}
+/** The screen's first values where the eye looks for them: just above each line's start, else just under it (the lower of two close starts goes under first). Null where either has no clear place:
+ *  the wider search (plot/labels.ts) then places both, and a leader says whose is whose. */
+export function besideStarts({ f, area, texts, own, lines, rects = [], width }: PlaceArgs): Placed[] | null {
+  const out: Placed[] = [], close = Math.abs(own[0]![1] - own[1]![1]) < 2.2 * f, paths = lines.map((l) => l.flat());
+  for (const [i, t] of texts.entries()) {
+    const [cx, cy, r] = own[i]!, w = width(t), lower = cy > own[1 - i]![1];
+    const above = [0, 1, 2].map((k) => cy - r - 0.1 * f - k * 0.35 * f), below = [0, 1, 2].map((k) => cy + r + 0.78 * f + k * 0.35 * f);
+    const ys = close && lower ? [...below, ...above] : [...above, ...below];
+    let spot: Placed | null = null;
+    for (const y of ys) {
+      for (const x of [Math.max(area[0], cx - 3), Math.max(area[0], cx - 0.6 * f)]) {
+        const box = [x, x + w, y - 0.78 * f, y + 0.1 * f] as const;
+        const inside = box[1] <= area[1] && box[2] >= area[2] && box[3] <= area[3];
+        const meets = (q: readonly number[]) => box[0] < q[1]! && q[0]! < box[1] && box[2] < q[3]! && q[2]! < box[3];
+        if (inside && !rects.some(meets) && !out.some((o) => meets(o.box)) && !paths.some((p) => pathHitsBox(p, box, 2))) { spot = { x, y, box }; break; }
+      }
+      if (spot) break;
+    }
+    if (!spot) return null;
+    out.push(spot);
   }
   return out;
 }

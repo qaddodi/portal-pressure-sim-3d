@@ -27,7 +27,7 @@ type Plan = { kind: 'coil'; base: readonly (readonly [number, number])[]; z?: re
 /** A smooth push of the course's middle: zero at both ends (the junction does not move), full over the middle two thirds. */
 const bump = (i: number, n: number): number => Math.min(1, 2 * Math.sin((Math.PI * i) / (n - 1)));
 
-/** Runs `fn` with the vessel's drawn course shifted, then puts it back. `dir` is in the plan's plane (2D units); `dz` in depth, both shares of the vessel's radius. */
+/** Runs `fn` with the vessel's drawn course shifted, then puts it back. `dir` is in the plan's plane (figure units); `dz` in depth, both shares of the vessel's radius. */
 function shifted<T>(id: string, dir: readonly [number, number], dz: number, fn: () => T): T {
   const v = NETWORK_BY_ID.get(id)!, plan = v.plan as unknown as Plan, was = plan.base, wasZ = plan.z, n = was.length;
   // the plan's units per scene unit: the first step of the course in both

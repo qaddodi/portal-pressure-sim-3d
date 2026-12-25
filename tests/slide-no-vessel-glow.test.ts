@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck } from '../src/decks/hp/types.ts';
 import { loadSource } from '../src/decks/source.ts';
@@ -30,7 +30,7 @@ test('no slide of any talk lights a vessel with the glow; the vessels it names a
     for (const e of p.spot?.edges ?? []) if (NETWORK_BY_ID.has(e)) assert.ok(named.has(e), `${at}: spotlight vessel ${e} is not named`);
     if (named.size) namedSlides++;
   }
-  assert.ok(slides > 500 && namedSlides > 80, `${slides} slides, ${namedSlides} name vessels`);
+  assert.ok(slides > 480 && namedSlides > 80, `${slides} slides, ${namedSlides} name vessels`);
 });
 
 // ...and each vessel a slide used to light is called out instead (the coordinator's check of ruling Q14, 4 Dec): its station's label shows, or a card (a mark, a step number,

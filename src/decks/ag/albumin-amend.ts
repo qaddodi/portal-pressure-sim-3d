@@ -1,4 +1,4 @@
-// The 3D app's amendments to the copied albumin deck (the copy stays the 2D deck character for character; these are laid on when it loads, by slide id, as ascites-amend.ts does,
+// The 3D app's amendments to the copied albumin deck (the copy stays the deck character for character; these are laid on when it loads, by slide id, as ascites-amend.ts does,
 // and tests/lvp-albumin.test.ts fails if a re-copy moves the words they anchor on).
 //
 // Albumin 3 is titled large-volume paracentesis, and the owner asked it to drain 6 L so the slide shows the dose rule at work (36 to 48 g, 26 Nov). ONE number says how much: LVP_ML.
@@ -20,9 +20,9 @@ const L = LVP_ML / 1000, dose = lvpAlbuminText(L)!;
 
 /** What each amendment says, kept apart so the test can read them. */
 export const AMEND = {
-  ramp: { slide: 'ind', key: 'albumin', to: CASE_ALBUMIN },
+  ramp: { slide: 'case', key: 'albumin', to: CASE_ALBUMIN },
   // (the case reads the model's albumin at the end of the ramp, {salb}: the same CASE_ALBUMIN, never a second typed copy of it; words read the model, H1)
-  vignette: { slide: 'ind', from: 'his serum albumin is 2.4 g/dL.', to: 'his serum albumin is {salb}.' },
+  vignette: { slide: 'case', from: 'his serum albumin is 2.4 g/dL.', to: 'his serum albumin is {salb}.' },
   tap: { slide: 'tap', mL: LVP_ML },
   /** The next-day buttons: the belly is the same in both arms (the sodium the kidney keeps sets its pace, not the albumin), so each line says it with the tile's own volume;
    *  what the arms differ in is the kidney's answer (urine sodium, renin). Albumin given with a tap prevents post-paracentesis circulatory dysfunction (Gines 1988, PMID 3360270;

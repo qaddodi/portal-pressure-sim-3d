@@ -12,8 +12,8 @@ import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 
 const ids = Object.keys(PATHS);
 
-// Numbers from the 2D app's own path-data.js run on the same patients (computed once).
-test('the algorithms are the 2D app\'s: lit set, outcome, reading and chips of known patients equal 2D', () => {
+// Numbers from the path-data.js run on the same patients (computed once).
+test('the algorithms hold: lit set, outcome, reading and chips of known patients are as expected', () => {
   const run = (of: string, t: Record<string, unknown>) => { const p = patientOf(of, t, null), L = litOf(of, p), o = outcomeOf(of, L); return { p, lit: [...L], o, r: o ? readingFor(of, o, p) : null, chips: chipsOf(of, p) }; };
   const a = run('first-visit', { lsm: 18, plt: 128, bmi: false, ant: false });
   assert.deepEqual(a.lit, ['root', 'b3', 'g2', 'a4']);
@@ -34,7 +34,7 @@ test('the algorithms are the 2D app\'s: lit set, outcome, reading and chips of k
   assert.deepEqual(b.chips, ['Esophageal or GOV1', 'Child–Pugh C11', 'HVPG 22', 'No active bleeding at the first endoscopy', 'Controlled']);
 });
 
-test('the model\'s readings replace the slide\'s own as the tiles print them (2D patientFor with the tile table)', () => {
+test('the model\'s readings replace the slide\'s own as the tiles print them', () => {
   const p = patientOf('first-visit', { bmi: true }, { lsm: 19.04, plt: 131.6, ssm: 60 }) as Record<string, unknown>;
   assert.deepEqual(p, { lsm: 19, plt: 132, bmi: true, ant: false, ssm: true });
   assert.deepEqual(pathFingerprint({ lsm: 12.5, ssm: null, spleen: { platelets: 140 }, whvp: 18, fhvp: 6 }), { lsm: 12.5, plt: 140, ssm: null, hvpg: 12 });
@@ -44,7 +44,7 @@ test('the model\'s readings replace the slide\'s own as the tiles print them (2D
 });
 
 test('Baveno VIII only: no algorithm or reading names Baveno VII, and the source is Baveno VIII (no AASLD flowchart)', () => {
-  assert.equal(ids.length, 14);   // (2D has 15: its AASLD rule-of-five chart is retired, scripts/source-edits.mjs RETIRED_PATH_ALGOS)
+  assert.equal(ids.length, 14);   // (15 were copied: the AASLD rule-of-five chart is retired, scripts/source-edits.mjs RETIRED_PATH_ALGOS)
   for (const id of ids) {
     const s = PATHS[id as keyof typeof PATHS] as { kick: string; label: string };
     assert.match(s.kick, /^Baveno VIII$/, id);
@@ -95,7 +95,7 @@ test('the whole chart where every leaf has 104 px, else the small map; the card 
   // a live patient keeps room for the tallest reading of every outcome
   const a = pathLayout('first-visit', patientOf('first-visit', { lsm: 8, plt: 200 }, null), 330, { phone: true }), b = pathLayout('first-visit', patientOf('first-visit', { lsm: 18, plt: 128 }, null), 330, { phone: true });
   assert.equal(a.H, b.H);
-  // a room smaller than the picture brings the rows closer (2D's tight layout) at the same size of words
+  // a room smaller than the picture brings the rows closer (the tight layout) at the same size of words
   const t = pathLayout('first-visit', patientOf('first-visit', null, null), 800, { room: wide.H - 1 });
   assert.equal(t.tight, true);
   assert.ok(t.H < wide.H);
@@ -112,7 +112,7 @@ test('a data card with a room shorter than the chart draws the small map, never 
       const L = pathLayout(of, p, W, { room });
       assert.ok(L.H <= full.H, `${of} ${W}`);
       if (full.H > room) assert.equal(L.tight, true, `${of} ${W}: rows closer first`);
-      // a tree or card that still does not fit with tight rows gives way to the small map (2D tool-path.js layout(1, true, tight)), where that is shorter
+      // a tree or card that still does not fit with tight rows gives way to the small map (tool-path.js layout(1, true, tight)), where that is shorter
       if (L.compact && !full.compact) assert.ok(L.H < full.H, `${of} ${W}: the small map is shorter`);
     }
     void spec;
@@ -123,7 +123,7 @@ test('a data card with a room shorter than the chart draws the small map, never 
   assert.ok(small.H < big.H, 'a room shorter than the chart makes the picture shorter');
 });
 
-test('the deck hands every data card\'s instrument its room (2D --pz-room), measured from the card: path, saag and the plane keep inside it', () => {
+test('the deck hands every data card\'s instrument its room, measured from the card: path, saag and the plane keep inside it', () => {
   const src = (f: string) => readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8');
   const body = src('ui/talk/ToolCardBody.tsx'), box = src('ui/talk/ToolCard.tsx'), layer = src('ui/cards/CardLayer.tsx'), room = src('ui/talk/tool-room.ts');
   assert.match(box, /useToolRoom\(\)/, 'the instrument box measures its room');
@@ -132,9 +132,9 @@ test('the deck hands every data card\'s instrument its room (2D --pz-room), meas
   assert.match(layer, /DataCap\.Provider value=\{fp\.cap \?\? 0\}/, 'each card is given the cap it was let in with');
   assert.match(body, /<PathCard[^\n]*room=\{room\}/, 'the path card gets the room');
   assert.match(body, /<SaagCard[^\n]*room=\{room\}/, 'the SAAG card gets the room');
-  assert.match(body, /<PlaneCard plane=\{cs\.plane as never\} points=\{points\} room=/, 'the plane in a card gets the room');
+  assert.match(body, /<PlaneCard plane=\{cs\.plane[^\n]*points=\{points\} room=/, 'the plane in a card gets the room');
   assert.match(room, /--pz-room/, 'the stylesheets that read --pz-room get it on the card');
-  assert.match(room, /toolRoomOf\(/, 'the arithmetic is 2D\'s own (tool-room.copied.js)');
+  assert.match(room, /toolRoomOf\(/, 'the arithmetic is the copied tool-room.js');
 });
 
 test('the lit path is whole and the rest quiet, in every look: the lit words are full, the others at 70%', () => {
@@ -223,6 +223,15 @@ test('a phone\'s small map draws tight rows when the card has no room for the lo
   }
 });
 
+// (his 23 Dec ruling on doubtful sentence 13: stopping is not established in a patient who never decompensated)
+test('stopping carvedilol: a cured man who never decompensated reaches "CSPH has resolved" and not "may be stopped"', () => {
+  const never = patientOf('stopcarv', { hv: 'low', never: true }, null), recomp = patientOf('stopcarv', { hv: 'low' }, null);
+  const lit = litOf('stopcarv', never);
+  assert.ok(lit.has('res') && !lit.has('stop') && !lit.has('keep'));
+  assert.match(readingFor('stopcarv', 'ctx', never)!.head, /not established/);
+  assert.ok(litOf('stopcarv', recomp).has('stop'), 'a recompensated patient still may stop');
+});
+
 // Owner's ruling L9 (27 Nov 2026, review 3531bdfa A-D16): the answers of a score card (04.10's points, the recompensation checklist) are plain words in a row, not outlined pills. Held over every score
 // algorithm, every answer of every row as the patient's, every look, width and the phone layout: no rect of the answer look is drawn, and the lit answer is told by its colour.
 test('a score card draws its answers as plain words: no box round an answer, whichever answer is lit, in every look and width', async () => {
@@ -243,4 +252,32 @@ test('a score card draws its answers as plain words: no box round an answer, whi
   });
   const gen = readFileSync('src/ui/charts/path/frame.ts', 'utf8');
   assert.match(gen, /if \(o\.look === 'path\.opt'\) continue;/, 'the painter leaves the answer box out');
+});
+
+test('with no readings yet, a path that reads the model draws the waiting box at its full height, never the built-in patient', { timeout: 120_000 }, async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+  try {
+    const { PathCard } = await server.ssrLoadModule('/src/ui/charts/path/PathCard.tsx');
+    const { ChartEnv } = await server.ssrLoadModule('/src/ui/charts/Chart.tsx');
+    const { WAIT_WORDS } = await server.ssrLoadModule('/src/ui/charts/fit.ts');
+    const draw = (of: string, patient: object | null, fp: object | null) =>
+      renderToStaticMarkup(createElement(ChartEnv.Provider, { value: { print: { w: 360 } } }, createElement(PathCard, { of, patient, fp })));
+    const words = (html: string) => [...html.matchAll(/<text[^>]*>(.*?)<\/text>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '')).join(' ');
+    const height = (html: string) => Number(/viewBox="0 0 [\d.]+ ([\d.]+)"/.exec(html)![1]);
+    const fp = { lsm: 18, plt: 128, ssm: 40, hvpg: 16, sbp: 117, dbp: 69, map: 85 };
+    for (const id of ['first-visit', 'holdcarv', 'bleed', 'stopcarv', 'psvdscope']) {
+      const none = draw(id, null, null), read = draw(id, null, fp);
+      assert.equal(words(none), WAIT_WORDS, id);
+      assert.equal(/aria-label="([^"]*)"/.exec(none)?.[1], `${WAIT_WORDS}.`, `${id}: a screen reader hears no patient either`);
+      assert.notEqual(words(read), WAIT_WORDS, id);
+      assert.ok(Math.abs(height(none) - height(read)) <= 1, `${id}: ${height(none)} then ${height(read)}`);
+    }
+    // a path whose numbers are the slide's own reads nothing from the model: it is drawn at once
+    for (const [id, patient] of [['ladder', { s: 1 }], ['holdcarv', { held: true, sbp: 84 }], ['pvtocc', { rl: 0 }]] as const) {
+      assert.ok(!words(draw(id, patient, null)).includes(WAIT_WORDS), id);
+    }
+  } finally { await server.close(); }
 });

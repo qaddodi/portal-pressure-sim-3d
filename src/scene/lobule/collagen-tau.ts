@@ -7,7 +7,7 @@
 //   septa    the hex bridges grow from both tracts and meet in the middle; the portal-central bridges creep from the tract to the vein; the spurs come last; inside a rope the middle bundles lead
 //   tracts   the bundles of the rings grow from the core outward; no pixel arrives before the old front (collagen-edge.ts: the cleared home disc under a tract, field.ts, still covers it)
 //   vein     the rings grow outward from the lumen's edge
-import { bandFibreCount, bandFibreInto, bandGeomInto, fibHash } from './from2d/lobule-paint.generated.js';
+import { bandFibreCount, bandFibreInto, bandGeomInto, fibHash } from './kit/lobule-paint.generated.js';
 import { strandSets } from './collagen-paint.ts';
 import type { CollagenShape } from './collagen-paint.ts';
 import { EDGE_PLATE_PX, TRACT_FRONT_K, TRACT_RT_PX } from './collagen-edge.ts';

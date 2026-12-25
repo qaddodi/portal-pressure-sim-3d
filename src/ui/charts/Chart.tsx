@@ -11,7 +11,7 @@ import { paletteOf, type Palette } from './palette.ts';
 import { paperCapped, paperPalette } from './paper-ink.ts';
 import { ChartPainter } from './painter.ts';
 import type { Frame } from './scene.ts';
-import { frameTable, tableKey, type DataTable } from './table.ts';
+import { frameTable, tableFollower, tableKey, type DataTable, type TableFollower } from './table.ts';
 import { frameSvg } from './svg.ts';
 import { backScale, builtCtx, builtScale } from './fit-frame.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
@@ -56,7 +56,7 @@ interface Props {
   memo?: string;
   /** the instrument's own readings (name, value) a Tests pane shows beside its picture: written after the picture's words in the same hidden table (tests/readings-rows.ts) */
   readings?: readonly (readonly [string, string])[];
-  /** a chart that follows a live source: redrawn on the clock every `every` ms with the build it was last given (no render; its hidden table follows the page's own renders). 0: off */
+  /** a chart that follows a live source: redrawn on the clock every `every` ms with the build it was last given; its hidden table is rewritten every TABLE_MS (table.ts). 0: off */
   every?: number;
   /** on paper, the case the picture is of where the card names it beside the picture, not in it (a ladder's cell): printed over the picture (svg.ts frameSvg `data-name`) */
   name?: string;
@@ -110,9 +110,9 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   const appDevice = useUi((s) => s.device);
   const look = env?.look ?? appLook, device = env?.device ?? appDevice;
   const vp = useUi((s) => s.vp);
-  const [tool, setTool] = useState(false);   // the chart stands in the Tests card (2D `.instrument-workspace`): its words are 2D's tool-card size
-  const [panel, setPanel] = useState(false);   // the chart stands in a full-screen panel (2D `.pz-panel`): its words are the panel's caption size
-  const [slide, setSlide] = useState(false);   // the chart stands on a slide card (2D `.pz`): its words are the screen's data size on a Mac or an iPad (slideType, I-15)
+  const [tool, setTool] = useState(false);   // the chart stands in the Tests card (`.instrument-workspace`): its words are the tool-card size
+  const [panel, setPanel] = useState(false);   // the chart stands in a full-screen panel (`.pz-panel`): its words are the panel's caption size
+  const [slide, setSlide] = useState(false);   // the chart stands on a slide card (`.pz`): its words are the screen's data size on a Mac or an iPad (slideType, I-15)
   const type = useMemo(() => (panel && !env?.device ? panelType(vp.w, vp.h, chartType(device)) : tool && !env?.device ? toolType(vp.w, vp.h)
     : slide && !env?.device ? slideType(vp.w, vp.h, device) : chartType(device)), [device, panel, tool, slide, vp.w, vp.h, env?.device]);
   const first = useRef(true);
@@ -129,7 +129,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     setPanel(!!el.closest('.pz-panel'));
     setTool(!!el.closest('.t-card'));
     setSlide(!!el.closest('.pz'));
-    // The box's width in its own pixels. A card's fit (2D `--pz-fit`, `.pz-panel > *` and its kin: `zoom`) lays the contents out wider and zooms them down, and a rect is in screen pixels: drawn at
+    // The box's width in its own pixels. A card's fit (`--pz-fit`, `.pz-panel > *`: `zoom`) lays the contents out wider and zooms them down, and a rect is in screen pixels: drawn at
     // the rect's width the chart came out the zoom's share of the card (left-aligned, half empty) and then was zoomed down again, its words with it. Divide the zoom out.
     // (scaleOf: a card zoom is a transform: the rect is its multiple, the box's own width is not)
     const read = () => { const z = fitOf(el), w = ownWidth(el, z); return () => { setW(w); setFit(Math.round(z * 100) / 100); }; };
@@ -149,6 +149,12 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   }, [tag]);
 
   const lastKey = useRef('');
+  // the live redraw's hold on the hidden table (a render's own frame is newer than anything it still holds)
+  const follower = useRef<TableFollower | null>(null);
+  const say = (frame: Frame) => {
+    const t = frameTable(frame.tableOf ?? frame), tk = tableKey(t);
+    setTable((o) => (o && tableKey(o) === tk && o.caption === t.caption ? o : t));
+  };
   useLayoutEffect(() => {
     const p = painter.current;
     if (!p || w <= 0) return;
@@ -160,8 +166,8 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     const key = `${w}|${look}|${device}|${type.sm}|${fit}`;
     p.show(frame, glide && !first.current && key === lastKey.current);
     if (memo && frame.shapes.length) rememberBox(memo, w, frame.h * backScale(k, bc.w, frame.w));
-    const t = frameTable(frame), tk = tableKey(t);
-    setTable((o) => (o && tableKey(o) === tk && o.caption === t.caption ? o : t));
+    follower.current?.forget();
+    say(frame);
     first.current = false;
     lastKey.current = key;
     if (host.current && !host.current.hasAttribute('data-built')) { host.current.setAttribute('data-built', ''); host.current.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true })); }   // (a card that holds this chart comes in only once it is drawn at its final box: cards/card-want.ts openCharts)
@@ -178,11 +184,17 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   buildNow.current = build;
   useEffect(() => {
     if (!every || w <= 0) return;
+    const table = tableFollower(say, () => clock.now());
+    follower.current = table;
     const id = clock.every(() => {
       const p = painter.current, bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
-      if (p) { p.setFit(builtScale(fit), bc.w); p.show(buildNow.current(bc), false); }
+      if (!p) return;
+      const frame = buildNow.current(bc);
+      p.setFit(builtScale(fit), bc.w);
+      p.show(frame, false);
+      table.drew(frame);
     }, every, `${tag}-live`);
-    return () => clock.cancel(id);
+    return () => { clock.cancel(id); table.stop(); };
   }, [every, w, fit, look, type, tag]);
 
   // The numbers beside the picture, for a screen reader (table.ts): the image role would hide them, so they are its sibling, out of the way, never in the Tab order.

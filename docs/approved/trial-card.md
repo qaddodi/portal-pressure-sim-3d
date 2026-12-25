@@ -39,3 +39,5 @@ Rejected (3 Dec 2026):
   "Cannot tell from the model" foot. Kept in git history only.
 
 Tests: tests/charts-trial.test.ts (every record has the four lines, the card fits at 300 to 445 px on every look and device, no "model", no HVPG scale).
+
+- 21 Dec 2026, his picks of mocks 45 and 65: a trial question card says the trial's approved lesson where its words were empty (every screen), and on a wide screen 820 px or taller the trial folds into that card (paper, arms with their counts, what was counted, result, patient, lesson, choice); shorter and narrower screens keep the data card. Code: `src/ui/cards/trial-merge.ts`.

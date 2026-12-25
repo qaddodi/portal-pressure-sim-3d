@@ -10,16 +10,13 @@ import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { labsHTML, labsCSS, LAB_KEYS, LAB_SHARES, splitNumber } from '../src/ui/deck/notes-labs.ts';
 import { NOT_TEXTBOOK } from '../src/decks/say/textbook.ts';
 import { NOT_PLAIN } from '../src/decks/say/plain.ts';
-import { SCALE as SCALE_ANY } from '../src/ui/deck/from2d/table-marks.js';
+import { SCALE as SCALE_ANY } from '../src/ui/deck/kit/table-marks.js';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { SAAG_PORTAL, TP_HIGH, TP_SBP } from '../src/engine/hales/portal/ascites-cuts.js';
 import { marksAsText } from '../src/ui/deck/notes-arrows.ts';
 import { fpsOf } from './notes-repeats.ts';
 import { ensureChartsBaked } from './baked-decks.ts';
 import type { Slide } from '../src/decks/schema.ts';
-
-// (the every-talk test reads each slide's readings from the baked chart data: bake what is stale first, as every test that reads it does; run bare it passed or failed on no readings at all)
-ensureChartsBaked();
 
 const SCALE = SCALE_ANY as unknown as Record<string, [number, number, number[]]>;
 const slideWith = (keys: string[]): Slide => ({ tiles: { keys } } as unknown as Slide);
@@ -56,7 +53,7 @@ test('the kidney and the blood have their own tables; a reading in no test card 
   assert.match(k, /Urine sodium\|77\| \|mmol\/day\|≥75\|/);
   assert.doesNotMatch(k, /Meets target/);
   assert.match(k, /Renin\|2\.3\| \|× normal\|0\.9–1\.1\|↑\| Raised/);
-  assert.match(k, /Intra-abdominal pressure\|13\| \|mmHg\|<12\|↑\| Intra-abdominal hypertension/);
+  assert.match(k, /Intra-abdominal pressure\|13\| \|mmHg\|<12\|↑\| High/);
   assert.doesNotMatch(k, /Portal vein/);
   // (the hemoglobin's reference is the case's: a man's 13, H5 item 18; tests/case-sex.test.ts)
   const b = text(labsHTML(slideWith(['hb', 'plt', 'salb']), { hb: 8.7, plt: 42, salb: 2.7, asc: 0 }, new Set(), '', 'man'));
@@ -75,6 +72,15 @@ test('a reading the words already print is not printed again', () => {
   assert.equal(labsHTML(s, FLUID, new Set(), 'with a SAAG of 2.2 g/dL and total protein of 1.1 g/dL'), '');
 });
 
+test('the IAP flag reports a pressure band without diagnosing a syndrome from a single reading', () => {
+  const row = (iap: number) => text(labsHTML(slideWith(['iap']), { iap }));
+  assert.match(row(11.6), /pressure\|11\.6\| \|mmHg\|<12\|$/);
+  assert.match(row(19.8), /pressure\|19\.8\| \|mmHg\|<12\|↑\| High/);
+  assert.match(row(19.99), /pressure\|<20\| \|mmHg\|<12\|↑\| High/);
+  assert.match(row(20), /pressure\|20\| \|mmHg\|<12\|↑\| Very high/);
+  assert.doesNotMatch(row(25), /syndrome|hypertension/i);
+});
+
 test('the tables are ruled, never boxed or filled', () => {
   const css = labsCSS('.x');
   assert.doesNotMatch(css, /background|border-radius|box-shadow|border:/, 'rules above and below only (border-top, border-bottom, border-collapse)');
@@ -82,6 +88,7 @@ test('the tables are ruled, never boxed or filled', () => {
 });
 
 test('every talk: lab readings print once, as a table, in textbook words', { timeout: 300_000 }, async () => {
+  ensureChartsBaked();
   const bad: string[] = [];
   let tables = 0;
   for (const id of deckOrder()) {

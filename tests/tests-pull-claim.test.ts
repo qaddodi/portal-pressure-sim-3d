@@ -1,4 +1,4 @@
-// The Tests sheet's pull on a phone (the one pull of every phone panel, surface/sheet-pull.ts, generalised from the Tests card's own), as 2D's dock-sheet.js does it: it runs on POINTER events, so a finger, a pen and what a play-test dispatches (pointerdown, pointermoves,
+// The Tests sheet's pull on a phone (surface/sheet-pull.ts), as dock-sheet.js does it: it runs on POINTER events, so a finger, a pen and what a play-test dispatches (pointerdown, pointermoves,
 // pointerup with pointerType "touch") all pull the card; and a touch's own first `touchmove` claims a pull down from the page (iOS took the touch for scrolling before 6 px, so the card never followed).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -83,7 +83,7 @@ test('a mouse with no button down does not pull', () => {
   assert.deepEqual(r.calls, []);
 });
 
-test('a phone\'s sheet always shows its 36 x 4 grab bar (2D hides it until focused)', async () => {
+test('a phone\'s sheet always shows its 36 x 4 grab bar', async () => {
   const { readFileSync } = await import('node:fs');
   const css = readFileSync(new URL('../src/ui/tests/tests.css', import.meta.url), 'utf8');
   assert.match(css, /\.t-pos\[data-kind="sheet"\] \.sheet-grab \{ opacity: 1;/);

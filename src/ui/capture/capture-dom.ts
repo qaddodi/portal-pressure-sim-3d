@@ -1,5 +1,5 @@
 // The impure half of Capture: the page read once, element by element, into a drawing list (what the person sees: boxes, borders, shadows, words, the icons' shapes, the charts' canvases),
-// and that list painted on one 2D canvas at the device's pixel ratio. The figure itself is the stage drawn once at that ratio (scene/figure-shot.ts), laid in where its canvas stands, so
+// and that list painted on one flat canvas at the device's pixel ratio. The figure itself is the stage drawn once at that ratio (scene/figure-shot.ts), laid in where its canvas stands, so
 // the cards, tags, legends, bars and sheets come out over it in the order the page paints them. Runs on a tap, never in a frame. (figure-image-dom.ts does the same for the label layers only;
 // the two share the painter for boxes, words, shapes and lines.) What a picture cannot carry: a frosted glass's blur and a CSS mask; the glass's colour and its shadow come out.
 import { clock, type TimerId } from '../../clock/frame.ts';
@@ -251,7 +251,7 @@ function pseudoFlow(c: Ctx, el: Element, which: '::before' | '::after', cs: CSSS
 }
 
 /** Children in the browser's paint order (capture-model.ts stackRank): a positioned child with a z-index is drawn by it. */
-const inOrder = (kids: HTMLCollection): Element[] => paintOrder(Array.from(kids), (k) => { const cs = readStyle(k); return stackRank(cs.position, cs.zIndex); });
+export const inOrder = (kids: HTMLCollection): Element[] => paintOrder(Array.from(kids), (k) => { const cs = readStyle(k); return stackRank(cs.position, cs.zIndex); });
 
 /** An element and its subtree; a figure label that carries what the printed notes need (scene/labels/LabelLayer.tsx notesTags: the point it names, its reading whole) passes it to every
  *  text read under it, `lab` (page CSS px), so figures/svg.ts draws each leader to that point and prints the reading once rounded. */

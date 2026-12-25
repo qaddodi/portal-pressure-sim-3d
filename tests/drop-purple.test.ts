@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { legendFor } from '../src/scene/lenses/legend.ts';
 
-// The Pressure drop lens is purple: its menu swatch was, and its figure and its legend were 2D's green (owner, 20 Nov 2026).
+// The Pressure drop lens is purple: its menu swatch was, and its figure and its legend were green (owner, 20 Nov 2026).
 const hue = (hex: string) => { const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number]; const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn; if (!d) return -1; const h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return (h * 60 + 360) % 360; };
 
-test('every look\'s drop ramp runs pale to purple (hue 250 to 290), not 2D\'s green', () => {
+test('every look\'s drop ramp runs pale to purple (hue 250 to 290), not green', () => {
   for (const [look, t] of Object.entries(LENS_TOKENS)) {
     const ramp = t.drop, first = ramp[0]![0], last = ramp[ramp.length - 1]![0];
     assert.ok(ramp.length >= 4, look);

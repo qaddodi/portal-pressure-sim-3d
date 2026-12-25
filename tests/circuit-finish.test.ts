@@ -5,12 +5,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { type Mesh, Vector3 } from 'three';
 import { COURSES } from '../src/scene/circuit/course.ts';
-import { CIRCUIT_D, CIRCUIT_LABELS, CIRCUIT_NODES, CIRCUIT_TREES, CIRCUIT_ZONES, CUSTOM_EDGES, LANE_CAPTIONS, NODE_CIRCUIT, RES_LABEL, RES_LIVER, RES_SIZES, ROUTER_STATIONS, ZONE_SHORT } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_LABELS, CIRCUIT_NODES, CIRCUIT_TREES, CIRCUIT_ZONES, CUSTOM_EDGES, LANE_CAPTIONS, NODE_CIRCUIT, RES_LABEL, RES_LIVER, RES_SIZES, ROUTER_STATIONS, ZONE_SHORT } from '../src/scene/circuit/data.ts';
 import { mapToScene } from '../src/scene/circuit/map.ts';
 import { CIRCUIT_ATTRIBUTES } from '../src/scene/circuit/geometry.ts';
 import { PEEL_SPAN, peelAt, peelRank, peelSlope } from '../src/scene/circuit/peel.ts';
 import { TURN_DIR, ZONE_ORGAN, ZONE_PX, ZONE_WEIGHT, ZONE_TRACK, LANE_SPOTS, along, buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { RES_KEYS, RES_TEETH, quantScale, resAmp, resHeat, resInk, resText, resWidth, resWidthFit, zigzag } from '../src/scene/circuit/res-model.ts';
+import { LIVER_DEAD_BAND, RES_KEYS, RES_TEETH, liverRatio, quantScale, resAmp, resHeat, resInk, resRatio, resReading, resText, resWidth, resWidthFit, zigzag } from '../src/scene/circuit/res-model.ts';
+import { MIN_SEGMENT_Q, Q_TO_LMIN, liverResistance, liverResistanceAt } from '../src/engine/liver-res.ts';
+import { EDGES, NODES } from '../src/engine/hales/portal/topology.js';
+import { fpv } from '../src/ui/deck/kit/table-marks.js';
 import { resShape } from '../src/scene/circuit/resistors.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { CircuitTubes } from '../src/scene/circuit/tubes.ts';
@@ -21,7 +24,7 @@ import { createLensShared } from '../src/scene/vessels/vessel-object.ts';
 import { createCircuitShared } from '../src/scene/circuit/uniforms.ts';
 import { ProcedureLayer } from '../src/scene/procedures/layer.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { createRouter } from '../src/scene/circuit/router.copied.js';
+import { createRouter } from '../src/scene/circuit/router.js';
 import { customShuntCourse } from '../src/scene/circuit/custom-course.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
@@ -83,7 +86,7 @@ test('the vessel vertex shader carries the lengths and the slope, and the tubes 
 });
 
 // ── the resistors' numbers ──
-test('a resistor line is 2.5 px at x1, 6.9 at x2, 11.3 at x4 and 13 from about x5.3 (the 2D app)', () => {
+test('a resistor line is 2.5 px at x1, 6.9 at x2, 11.3 at x4 and 13 from about x5.3', () => {
   assert.equal(resWidth(1), 2.5); assert.equal(resWidth(2), 6.9); assert.equal(resWidth(4), 11.3); assert.equal(resWidth(6), 13); assert.equal(resWidth(100), 13);
   assert.equal(resWidth(0.5), 2.5);
   assert.equal(resHeat(1), 0); assert.equal(resHeat(2), 0.5); assert.equal(resHeat(4), 1); assert.equal(resHeat(50), 1);
@@ -118,7 +121,7 @@ test('the liver\'s resistor is two zigzags, each led from its sinusoid station t
     assert.equal(s.polys[0]!.length, (RES_TEETH + 2) * 2);
   }
 });
-test('the resistors\' words and place are the 2D app\'s', () => {
+test('the resistors\' words and place are kept', () => {
   assert.deepEqual(RES_LABEL, { rLiver: 'Liver resistance', rColl: 'Collateral resistance', rGut: 'Splanchnic resistance' });
   assert.deepEqual([...RES_LIVER], [812, 303, 888, 303, 812, 387, 888, 387]);
 });
@@ -148,7 +151,7 @@ test('every station is named, on a phone too (the azygos, the lower IVC); the li
   assert.ok(ids(buildCaptions(fakeCtx({ compact: true, must: new Set(['COL']) }))).has('COL'));
   assert.ok(ids(zoomed).size > ids(full).size);
 });
-test('a station has three forms (name, short name, reading alone) and the 2D app\'s sides, turned with the map', () => {
+test('a station has three forms (name, short name, reading alone) and the sides, turned with the map', () => {
   const wide = buildCaptions(fakeCtx()), tall = buildCaptions(fakeCtx({ upright: true }));
   const c = wide.items.find((i) => i.id === 'CONF')!, ct = tall.items.find((i) => i.id === 'CONF')!;
   assert.deepEqual(c.dirs, CIRCUIT_LABELS.CONF!.dirs);
@@ -235,7 +238,7 @@ test('every branch of the liver\'s four trees is a tube on the map, fixed to its
   assert.ok(((first.toon.uniforms.radius!.value) as number) < pre.radius);
   t.dispose();
 });
-test('a branch starts and ends where the 2D tree does, in the map\'s place', () => {
+test('a branch starts and ends where the tree does, in the map\'s place', () => {
   const t = tubes();
   const o = t.objects[0]!, pos = o.toonMesh.geometry.getAttribute('position');
   const d = CIRCUIT_TREES.PRE_R![0]!.d, pts = courseOf(d), a = mapToScene(pts[0]![0], pts[0]![1]);
@@ -288,7 +291,7 @@ test('a custom shunt lies on the body too: drawn with the body before the map is
   t.routeOpen(open);
   for (let i = 0; i < 20; i++) t.update(50, ctx({ open }));
   const k = t.ids.findIndex((e) => e.kind === 'custom'), o = t.objects[k]!;
-  assert.equal(o.group.visible, true, 'on the body as soon as it is open (the Anatomy draws it on its own course, 2D custom-shunt-paths.js)');
+  assert.equal(o.group.visible, true, 'on the body as soon as it is open (the Anatomy draws it on its own course, custom-shunt-paths.js)');
   assert.equal(o.fade, 1);
   const len0 = (o.toon.uniforms.len as { value: number }).value;
   for (let i = 0; i < 20; i++) t.update(50, ctx({ open, ramp: 1, t: 1 }));
@@ -354,7 +357,7 @@ test('a Circuit slide frames its region of the map, draws the resistors its site
   const deck = await loadAgDeck('circuit' as never) as unknown as { slides: never[] };
   const plans = deck.slides.map((s, i) => planSlide('circuit', s, i));
   assert.ok(plans.length > 5);
-  for (const p of plans.filter((q) => q.id !== 'summary')) {   // (the summary table is the body's, as in 2D: it names no view)
+  for (const p of plans.filter((q) => q.id !== 'summary')) {   // (the summary table is the body's: it names no view)
     assert.equal(p.scene.view, 'circuit', p.id); assert.ok(p.scene.circuit, `${p.id} carries the map's region`);
   }
   const ohm = plans.find((p) => p.id === 'ohm')!;
@@ -376,13 +379,13 @@ test('a Circuit slide frames its region of the map, draws the resistors its site
   assert.ok(Math.abs(circuitShot(true).half[0] - whole.half[1]) < 1e-9);
 });
 
-test('a tier is named in 2D\'s mixed case at 10.5 px / 650 at its band, and the tiers are drawn as soft full-width washes and the dot grid eases off when zoomed in', () => {
+test('a tier is named in mixed case at 10.5 px / 650 at its band, and the tiers are drawn as soft full-width washes and the dot grid eases off when zoomed in', () => {
   const b = buildCaptions(fakeCtx({ compact: true })), zones = b.items.filter((i) => b.meta.get(i.id)?.kind === 'zone');
   assert.ok(zones.length >= 3, 'the tiers are named');
-  for (const z of zones) { const n = b.meta.get(z.id)!.forms[0]!.name; assert.notEqual(n, n.toUpperCase(), `${n}: mixed case, as 2D writes it`); }
+  for (const z of zones) { const n = b.meta.get(z.id)!.forms[0]!.name; assert.notEqual(n, n.toUpperCase(), `${n}: mixed case`); }
   assert.equal(ZONE_PX, 10.5); assert.equal(ZONE_WEIGHT, 650); assert.equal(ZONE_TRACK, 0);
   const css = readFileSync(new URL('../src/scene/circuit/captions.css', import.meta.url), 'utf8').match(/\.lb\.cc-zone \.lb-name \{[^}]*\}/)![0];
-  assert.doesNotMatch(css, /letter-spacing|opacity|uppercase/, 'no tracking, no fade, no capitals: 2D\'s .lb-zone');
+  assert.doesNotMatch(css, /letter-spacing|opacity|uppercase/, 'no tracking, no fade, no capitals: .lb-zone');
   const layer = readFileSync(new URL('../src/scene/circuit/map-layer.ts', import.meta.url), 'utf8');
   assert.match(layer, /DOT_CALM/);
   assert.doesNotMatch(layer, /TIER_LINE/, 'no line is drawn between the tiers');
@@ -511,9 +514,11 @@ test('a growing liver branch is squeezed toward its start and stretches out as i
   }
 });
 
-test('the station dots are 2D\'s metro stops: a ring in the text\'s colour (light on a dark ground) over the ground, never smaller than 4 px, drawn over the vessels, not under them', async () => {
+test('the station dots are metro stops: a ring in the text\'s colour (light on a dark ground) over the ground, never smaller than 4 px, drawn over the vessels, not under them', async () => {
   const m = await import('../src/scene/circuit/map-layer.ts');
   assert.equal(m.DOT_MIN_PX, 4);
+  const dots = (new m.MapLayer().group.children.map((c) => (c as import('three').Mesh).geometry.getAttribute('iPos')).find(Boolean))!;
+  for (let i = 0; i < dots.count; i++) assert.equal(dots.getZ(i), 0, 'level with the vessels: a dot held in front of them slid off its vessel when the map was seen at an angle');
   assert.ok(m.DOT_RING_MIN_PX >= 0.6 && m.DOT_RING_HALF === 0.8);
   const lum = (h: string) => (0.299 * parseInt(h.slice(1, 3), 16) + 0.587 * parseInt(h.slice(3, 5), 16) + 0.114 * parseInt(h.slice(5, 7), 16)) / 255;
   assert.ok(lum(m.DOT_RING_DARK) > 0.8, 'a light ring on the dark looks');
@@ -533,9 +538,9 @@ test('a station name with no abbreviation of its own is shortened before its rea
   assert.equal(b.meta.get('SIN_R')!.forms[0]!.name, 'Sinusoids');
   assert.ok(!b.meta.has('CV_L'), 'nor the left central veins'); assert.equal(b.meta.get('CV_R')!.forms[0]!.name, 'Central veins');
   const l = b.items.find((i) => i.id === 'KID_L')!, m = b.meta.get('KID_L')!;
-  assert.deepEqual(m.forms.map((f) => f.name), ['Left kidney', 'L kidney'], 'no form is a reading alone (65878f1a: 2D leaves a name with no room to its dot)');
+  assert.deepEqual(m.forms.map((f) => f.name), ['Left kidney', 'L kidney'], 'no form is a reading alone (65878f1a: a name left with no room to its dot)');
   assert.ok(l.forms[1]!.w < l.forms[0]!.w, 'each form is narrower than the last');
-  assert.deepEqual(b.meta.get('RPV')!.forms.map((f) => f.name), ['Right portal vein', 'RPV'], '2D\'s own abbreviation is kept');
+  assert.deepEqual(b.meta.get('RPV')!.forms.map((f) => f.name), ['Right portal vein', 'RPV'], 'its own abbreviation is kept');
 });
 
 test('a name never hangs from a leader drawn across the vessels when it can stand clear: the hepatic artery\'s name stood north of the sinusoids on a leader through all of them', async () => {
@@ -560,7 +565,7 @@ test('a vessel with no map course (the tributary fans, the liver\'s branching ve
   assert.ok(feeders.every((v) => !COURSES.has(v.id)), 'none has a map course, so none carries cl (its length of the map course is 0 by default)');
   assert.ok(MAPPED.every((v) => COURSES.get(v.id)!.lenC > 0), 'every mapped vessel has a map course of some length');
   const scene = sceneSource();
-  assert.match(scene, /else this\.fans\.set\(o, def\.id\)/, 'and a vessel without one is a fan: the Circuit\'s shader fades it as 2D does (1 - 2 * T0)');
+  assert.match(scene, /else this\.fans\.set\(o, def\.id\)/, 'and a vessel without one is a fan: the Circuit\'s shader fades it (1 - 2 * T0)');
 });
 
 // 4 Dec bug hunt M3: the liver's inner stations are named by the map's size on the screen, not only by a hand's zoom
@@ -575,4 +580,69 @@ test('the liver opens by the map\'s size on the screen: a Mac or an iPad beside 
   const open = buildCaptions(fakeCtx({ liverOpen: true }));
   // (the sinusoids are named once, "Sinusoids", on the right bed's station: Mohammad, 4 Dec)
   assert.ok(open.items.some((it) => it.id === 'SIN_R'), 'SIN_R'); assert.ok(!open.items.some((it) => it.id === 'SIN_L'), 'no second sinusoids name');
+});
+
+// ---- the resistors' ratios (audit M2): one selector for the table and the diagram, signed dP / Q ----
+const topo = EDGES as { id: string; from: string; to: string }[];
+const nodeAt = (id: string): number => (NODES as { id: string }[]).findIndex((n) => n.id === id);
+const LOBE_DROPS: Record<string, [number, number]> = { PRE_R: [1.0, 6], SIN_RR: [9.0, 9], POST_R_RHV: [1.2, 5.5], PRE_L: [0.9, 3.4], SIN_LL: [8.0, 6.1], POST_L_LHV: [1.1, 4.3] };
+/** A frame whose liver segments each drop `dp` mmHg at flow `q` mL/s (id -> [dp, q]); every other node and edge sits at 0. */
+function liverFrame(seg: Record<string, [number, number]> = LOBE_DROPS, sign = 1): { P: Float64Array; Q: Float64Array } {
+  const P = new Float64Array(NODES.length), Q = new Float64Array(topo.length);
+  for (const [id, [dp, q]] of Object.entries(seg)) {
+    const k = topo.findIndex((e) => e.id === id), e = topo[k]!;
+    // (each lobe is a chain: the head node is set by its first segment, the others stack down from it)
+    P[nodeAt(e.from)] = (P[nodeAt(e.to)] ?? 0) + dp; Q[k] = q;
+  }
+  for (const lobe of [['POST_R_RHV', 'SIN_RR', 'PRE_R'], ['POST_L_LHV', 'SIN_LL', 'PRE_L']]) {
+    let level = 0;
+    for (const id of lobe) { const e = topo.find((x) => x.id === id)!; P[nodeAt(e.to)] = level; level += seg[id]![0]; P[nodeAt(e.from)] = level; }
+  }
+  if (sign < 0) { P.forEach((v, i) => { P[i] = -v; }); Q.forEach((v, i) => { Q[i] = -v; }); }
+  return { P, Q };
+}
+
+test('the liver\'s resistance is dP / Q: the same when every drop and flow reverses together, and never negative for a passive path', () => {
+  const a = liverResistance(...(Object.values(liverFrame()) as [Float64Array, Float64Array]))!, f = liverFrame(LOBE_DROPS, -1);
+  assert.ok(Number.isFinite(a) && a > 0);
+  assert.equal(liverResistance(f.P, f.Q), a, 'orientation invariant');
+  assert.equal(liverResistanceAt({ P: f.P, Q: f.Q }), a);
+  // a lobe's term is added as it is: 8 mmHg at 6.1 mL/s is not 8 over a magnitude floor
+  const seriesR = (ids: string[]) => ids.reduce((s, id) => s + LOBE_DROPS[id]![0] / (LOBE_DROPS[id]![1] * Q_TO_LMIN), 0);
+  const want = 1 / (1 / seriesR(['PRE_R', 'SIN_RR', 'POST_R_RHV']) + 1 / seriesR(['PRE_L', 'SIN_LL', 'POST_L_LHV']));
+  assert.ok(Math.abs(a - want) < 1e-9, `${a} vs ${want}`);
+});
+
+test('a flow that reverses against its drop, or that is too small to divide by, is unavailable (null), never NaN and never a floored number', () => {
+  for (const id of Object.keys(LOBE_DROPS)) {
+    const [dp] = LOBE_DROPS[id]!;
+    for (const q of [3, 0.5, MIN_SEGMENT_Q * 2, MIN_SEGMENT_Q / 2, 1e-9, 0, -1e-9, -MIN_SEGMENT_Q * 2, -3]) {
+      const f = liverFrame({ ...LOBE_DROPS, [id]: [dp, q] }), r = liverResistance(f.P, f.Q);
+      assert.ok(r === null || (Number.isFinite(r) && r > 0), `${id} at Q ${q}: ${r}`);
+      assert.equal(r === null, q < MIN_SEGMENT_Q, `${id} at Q ${q}: readable only with a flow with the drop, above ${MIN_SEGMENT_Q}`);
+    }
+  }
+  const nan = liverFrame(); nan.Q[topo.findIndex((e) => e.id === 'SIN_RR')] = NaN;
+  assert.equal(liverResistance(nan.P, nan.Q), null, 'a NaN flow reads as unavailable');
+  const ratio = resRatio('liver', liverFrame({ ...LOBE_DROPS, SIN_RR: [9, 0] }), liverFrame(), {});
+  assert.equal(ratio, null, 'the circuit shows no ratio, it does not hold x1.0');
+  assert.equal(resReading(ratio), '—');
+  assert.equal(resRatio('liver', liverFrame(), liverFrame({ ...LOBE_DROPS, PRE_R: [1, 0] }), {}), null, 'nor when the healthy reference is unreadable');
+});
+
+test('the table\'s resistance and the circuit\'s liver ratio are one selector on one baseline; the healthy dead band is only how the ratio is shown', () => {
+  const healthy = liverFrame(), stiff = liverFrame({ ...LOBE_DROPS, SIN_RR: [18, 9], SIN_LL: [16, 6.1] });
+  const r0 = fpv('res', { at: healthy })!, r1 = fpv('res', { at: stiff })!;
+  assert.equal(r0, liverResistance(healthy.P, healthy.Q));
+  const shown = resRatio('liver', stiff, healthy, {})!;
+  assert.ok(Math.abs(shown * r0! - r1!) < 1e-9, 'the diagram\'s ratio times the baseline is the table\'s number');
+  assert.equal(liverRatio(stiff, healthy), shown, 'outside the band nothing is changed');
+  const near = liverFrame({ ...LOBE_DROPS, SIN_RR: [9.2, 9] });
+  assert.ok(Math.abs(liverRatio(near, healthy)! - 1) > 0.001 && Math.abs(liverRatio(near, healthy)! - 1) < LIVER_DEAD_BAND);
+  assert.equal(resRatio('liver', near, healthy, {}), 1, 'a liver within the band shows exactly x1.0');
+  assert.notEqual(fpv('res', { at: near }), r0, 'the table prints the number as it is: the band is the diagram\'s presentation');
+  const rev = liverFrame(LOBE_DROPS, -1);
+  assert.equal(fpv('res', { at: rev }), r0, 'a reversed frame reads the same in the table');
+  assert.equal(fpv('res', { at: liverFrame({ ...LOBE_DROPS, SIN_RR: [9, 0] }) }), null, 'and an unreadable one is null, not the engine\'s floored rih');
+  assert.equal(fpv('res', { at: null, rih: 21.5 }), 21.5, 'a row that kept no network keeps the engine\'s own');
 });

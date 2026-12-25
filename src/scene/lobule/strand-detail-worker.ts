@@ -1,6 +1,6 @@
 // The strand detail window's painter in a worker (strand-detail.ts): the same painter as the plate's strands (strands.ts paintStrands), drawn under a canvas scaled to the window, so every
 // septum and fibre is the same shape at the zoom's own resolution, not the plate's. Pure: it reads no page.
-import { useTokens } from './from2d/lobule-paint.generated.js';
+import { useTokens } from './kit/lobule-paint.generated.js';
 import { buildLobule } from './geometry.ts';
 import { PLATE_BOX, PLATE_PX, PLATE_S, paintPlateWorld, plateInput, plateShape, type PlateState } from './plate.ts';
 import { lookColours } from './lz-colours.ts';

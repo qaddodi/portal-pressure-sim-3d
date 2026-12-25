@@ -1,4 +1,4 @@
-// The SAAG and ascitic protein plane (2D: tool-saag.js, host 'saag'; AASLD 2021 Table 4). Cut-offs from the engine copy (ascites-cuts.js), words from the 2D file.
+// The SAAG and ascitic protein plane (host 'saag'; AASLD 2021 Table 4). Cut-offs from the engine copy (ascites-cuts.js).
 import { tickDecimals, axisNumber } from '../axes.ts';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../../engine/hales/portal/ascites-cuts.js';
 import { NO_ASC } from '../tiles.generated.ts';

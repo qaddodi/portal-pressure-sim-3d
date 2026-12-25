@@ -32,6 +32,14 @@ test('a compound, a brace token, a link label and an equation are left alone', (
   assert.equal(spell('HVPG = WHVP − FHVP'), 'HVPG = WHVP − FHVP');
 });
 
+test("a learner's paragraph mark opens a sentence, and a talk's title in quotes keeps its words", () => {
+  assert.equal(spell('It rises. ¶ CSPH is a gradient of 10.'), 'It rises. ¶ Clinically significant portal hypertension (CSPH) is a gradient of 10.');
+  assert.equal(spell('It rises. ¶ HVPG falls.'), 'It rises. ¶ The hepatic venous pressure gradient (HVPG) falls.');
+  const done = new Set<string>();
+  assert.equal(spell('“MASLD and portal hypertension” explains this in MASLD.', done),
+    '“MASLD and portal hypertension” explains this in metabolic dysfunction–associated steatotic liver disease (MASLD).');
+});
+
 test('every table entry is a long form of its own words, and no abbreviation of it is typed twice', () => {
   for (const [k, v] of Object.entries(GLOSSARY)) {
     assert.ok(/^[A-Z][A-Za-z-]+$/.test(k), k);
@@ -56,7 +64,8 @@ test('in every talk each glossary abbreviation is spelled out, or defined, where
         if (/ = /.test(plain)) continue;
         for (const m of plain.matchAll(new RegExp(`(?<![\\w‑/-])(${Object.keys(GLOSSARY).sort((a, b) => b.length - a.length).join('|')})s?(?![\\w‑/-])`, 'g'))) {
           const k = m[1]!;
-          if (seen.has(k)) continue;
+          // (a talk's title in quotes is a name: its words are defined where the prose uses them)
+          if (seen.has(k) || plain.lastIndexOf('“', m.index) > plain.lastIndexOf('”', m.index)) continue;
           seen.add(k);
           const before = plain.slice(Math.max(0, m.index! - 120), m.index!).toLowerCase(), after = plain.slice(m.index! + m[0].length, m.index! + m[0].length + 100).toLowerCase();
           const long = GLOSSARY[k]!.long.toLowerCase().replace(/–/g, '-');

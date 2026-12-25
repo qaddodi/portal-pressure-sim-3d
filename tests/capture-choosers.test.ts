@@ -10,13 +10,13 @@ import { pipeline } from './capture-source.ts';
 const DIRS = ['cards', 'talk', 'deck', 'tests', 'charts', 'treat', 'action', 'trials', 'wallet'].map((d) => join('src/ui', d));
 /** Buttons that act (close, go, open, play, step, expand a row) or are the pieces of a card that are not choices. First class name of each. */
 const ACTIONS = new Set(['(none)', 'dop-vbtn', 'pz-prail-go', 'pz-zbtn', 'sh-btn', 'ib', 'pzb-n', 'pzb-next', 'pzb-exit', 'btn', 'ab-dp-sb', 'ab-drain', 'metric', 'rp-row', 'rp-fr-btn', 'chg-go', 'chg-x', 'order-btn', 'tcp-row', 'tcp-back',
-  'ac-btn', 'ac-name', 'se-summary', 'dk-strip', 'ir-more', 'dop-tint', 'sheet-grab', 'dk-card', 'pzc-q-none', 'pz-int-go', 'pz-int-back', 'link']);
+  'ac-btn', 'ac-name', 'se-summary', 'dk-strip', 'ir-more', 'dop-tint', 'sheet-grab', 'dk-card', 'pzc-q-none', 'pz-int-go', 'pz-int-back', 'link', 'rm-scrim', 'rm-clock']);
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : p.endsWith('.tsx') ? [p] : []; });
 /** The text of each <button …> opening tag: to the first `>` outside braces and quotes. */
 function buttons(src: string): string[] {
   const out: string[] = []; let i = 0;
-  while ((i = src.indexOf('<button', i)) >= 0) {
-    let j = i + 7, depth = 0, q = '';
+  while ((i = src.indexOf('<Control', i)) >= 0) {
+    let j = i + 8, depth = 0, q = '';
     for (; j < src.length; j++) { const c = src[j]!; if (q) { if (c === q && src[j - 1] !== '\\') q = ''; continue; } if (depth === 0 && (c === '"' || c === "'")) { q = c; continue; } if (c === '`') { q = c; continue; } if (c === '{') depth++; else if (c === '}') depth--; else if (c === '>' && depth === 0) break; }
     out.push(src.slice(i, j + 1)); i = j + 1;
   }

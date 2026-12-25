@@ -1,4 +1,4 @@
-// The gliding selection's frame (seg-glide.copied.ts frameOf): where a control stands in its parent, for a glide that starts from where the piece was drawn. A control's OWN translate is where it
+// The gliding selection's frame (seg-glide.ts frameOf): where a control stands in its parent, for a glide that starts from where the piece was drawn. A control's OWN translate is where it
 // is drawn, and the piece rides with it, so it must not read as the frame having moved. The stain pill rises 8 px as it fades in; its first place was read mid-rise, and the first choice then
 // glided out of the pill and back (Mohammad, 2 Dec 2026). The rule is the shared slider's, so every control with a rise of its own is covered, not the one pill.
 import test from 'node:test';
@@ -17,7 +17,7 @@ function el(f: Fake): Element {
 }
 const made: Element[] = [];
 (globalThis as unknown as { getComputedStyle: (e: Element) => Record<string, string> }).getComputedStyle = (e) => fakes.get(e)?.cs ?? {};
-const { frameOf } = await import('../src/ui/treat/seg-glide.copied.ts') as { frameOf: (c: Element) => { x: number; y: number } | null };
+const { frameOf } = await import('../src/ui/treat/seg-glide.ts') as { frameOf: (c: Element) => { x: number; y: number } | null };
 
 function stand(rise: number, centred = false) {
   const parent: Fake = { box: { left: 100, top: 400, width: 400, height: 42 }, centred };
@@ -47,17 +47,17 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 test('the gliding selection exists once: one file builds the piece and measures the frame, and the page\'s dock pills run on it', async () => {
-  assert.equal(existsSync('src/ui/tests/copied/seg-glide.copied.js'), false, 'the old second copy is gone');
+  assert.equal(existsSync('src/ui/tests/kit/seg-glide.js'), false, 'the old second copy is gone');
   const files = walk('src');
   const definers = files.filter((f) => { const t = readFileSync(f, 'utf8'); return t.includes('export function startSegGlide') || t.includes('function frameOf(ctl)'); });
-  assert.deepEqual(definers, ['src/ui/treat/seg-glide.copied.ts'], 'only one file defines the slider');
+  assert.deepEqual(definers, ['src/ui/treat/seg-glide.ts'], 'only one file defines the slider');
   const layer = readFileSync('src/ui/tests/TestsLayer.tsx', 'utf8');
-  assert.ok(layer.includes("from '../treat/seg-glide.copied.ts'") && !layer.includes('copied/seg-glide'), 'TestsLayer starts the page\'s glide from the one file');
-  const m = await import('../src/ui/treat/seg-glide.copied.ts') as Record<string, unknown>;
+  assert.ok(layer.includes("from '../treat/seg-glide.ts'") && !layer.includes('copied/seg-glide'), 'TestsLayer starts the page\'s glide from the one file');
+  const m = await import('../src/ui/treat/seg-glide.ts') as Record<string, unknown>;
   for (const name of ['runSegGlide', 'startSegGlideOn', 'startSegGlide', 'glideNow', 'chosen', 'frameOf']) assert.equal(typeof m[name], 'function', name);
 });
 test('the page\'s glide has a handle of its own, so a card starting its glide does not stop it', () => {
-  const t = readFileSync('src/ui/treat/seg-glide.copied.ts', 'utf8');
-  assert.ok(t.includes('let page = null;\nexport function runSegGlide') && t.includes('page?.stop(); page = startSegGlide(root)'));
-  assert.ok(t.includes('export function startSegGlideOn(root) { live?.stop(); live = startSegGlide(root);'));
+  const t = readFileSync('src/ui/treat/seg-glide.ts', 'utf8');
+  assert.ok(t.includes('let page: SegGlide | null = null;\nexport function runSegGlide') && t.includes('page?.stop(); page = startSegGlide(root)'));
+  assert.ok(t.includes('export function startSegGlideOn(root: HTMLElement) { live?.stop(); live = startSegGlide(root);'));
 });

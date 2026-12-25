@@ -1,9 +1,8 @@
-// The Compare table and the two state cards, as pure functions (2D compare.js): the rows in the readouts' teaching order, the number each prints, and the change column.
+// The Compare table and the two state cards, as pure functions: the rows in the readouts' teaching order, the number each prints, and the change column.
 import { fmt, fmtG } from '../charts/fmt.ts';
 import { liveBalance } from './balance-hold.ts';
 import { CMP } from './words.ts';
 import { stentedMetrics, hvpgNotMeasurable, NOT_MEASURABLE } from '../../engine/hv-flag.ts';
-// @ts-ignore the pinned engine copy is plain JS
 import { wallShare } from '../../engine/hales/portal/wall-read.js';
 
 type M = Record<string, any>;   // the metrics object of a frame (hales-engine computeMetrics)

@@ -1,7 +1,7 @@
 // The search's View group is generated from the app's one list of views (VIEWS in src/ui/shell/views.ts), not hand-listed.
 // Owner, 26 Nov: "/ search menu doesn't have sinusoid view to quickly jump to it".
-// Root cause: the View rows came only from the 2D inventory (Anatomy, Circuit, Lobule; it stops at the lobule) and commands.ts / wired.ts each hand-listed those three titles,
-// so a view the 3D app has and 2D's palette does not (the sinusoid) was never offered. Now every view of VIEWS is a row, found by its name, wired, and goes there.
+// Root cause: the View rows came only from the palette inventory (Anatomy, Circuit, Lobule; it stops at the lobule) and commands.ts / wired.ts each hand-listed those three titles,
+// so a view the 3D app has and the inventory does not (the sinusoid) was never offered. Now every view of VIEWS is a row, found by its name, wired, and goes there.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { VIEWS, viewCommandTitle, VIEW_WORDS } from '../src/ui/shell/views.ts';
@@ -9,7 +9,7 @@ import { isWiredCommand } from '../src/ui/search/wired.ts';
 import { search } from '../src/ui/search/match.ts';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 
-test('every view of the app is a wired command, whatever the 2D inventory lists, and has words to find it', async () => {
+test('every view of the app is a wired command, whatever the inventory lists, and has words to find it', async () => {
   assert.ok(VIEWS.some((v) => v.id === 'sinusoid'));
   assert.deepEqual(Object.keys(VIEW_WORDS).sort(), VIEWS.map((v) => v.id).sort());
   const { buildCommands, work } = await import('../src/ui/search/commands.ts');

@@ -7,6 +7,7 @@
 import { engineKey } from './key.ts';
 import { decodeState, encodeState } from './store.ts';
 import { clock } from '../../../clock/frame.ts';
+import { fetchBaked } from './fetch.ts';
 
 /** A patient as it starts: the state the figure eases to, its parameters, the fingerprint its readings print, and (when asked for) its trail. */
 export interface StartState { snap: unknown; params: unknown; fp?: unknown; trail?: unknown }
@@ -39,13 +40,7 @@ const browser = typeof window !== 'undefined' && typeof fetch !== 'undefined';
 export function loadStarts(deckId: string): Promise<void> {
   let p = loading.get(deckId);
   if (!p) {
-    p = !browser ? Promise.resolve() : (async () => {
-      try {
-        const env = (import.meta as { env?: { BASE_URL?: string } }).env;
-        const r = await fetch(`${env?.BASE_URL ?? '/'}${startsFile(deckId)}`);
-        if (r.ok) held.set(deckId, (await r.json()) as BakedStarts);
-      } catch { /* no file: the start is worked out live */ }
-    })();
+    p = !browser ? Promise.resolve() : fetchBaked<BakedStarts>(startsFile(deckId), `starts-${deckId}`).then((b) => { if (b) held.set(deckId, b); });
     loading.set(deckId, p);
   }
   return p;

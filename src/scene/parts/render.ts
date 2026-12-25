@@ -2,15 +2,20 @@
 // Part of CelScene (scene.ts): these methods are mixed into the class, so `this` is the scene. Moved from scene.ts as they were.
 import { lapTimer } from '../any-moving.ts';
 import { gpuMark } from '../../clock/gpu-meter.ts';
-import { WebGLRenderer, type WebGLRenderTarget } from 'three';
+import { clock } from '../../clock/frame.ts';
+import { WebGLRenderer, type PerspectiveCamera, type WebGLRenderTarget } from 'three';
 import { MICRO_DPR } from '../micro3d/cel3d.ts';
 import { splitRegions, confine, type Region } from '../twin/region.ts';
 import { PASSES } from '../compositor.ts';
 import { ORGAN_VEIL, vesselZoomK, seeZoomK, veilShare } from '../organ-veil/config.ts';
-import { ORGAN_VEIL_U, resetOrganVeil } from '../organ-veil/uniforms.ts';
+import { ORGAN_VEIL_U } from '../organ-veil/uniforms.ts';
+import { mapSide } from '../organ-veil/organ-map.ts';
 import { FOCUS_REVEAL_U, resetFocusReveal } from '../focus-reveal/uniforms.ts';
 import { gate } from '../gate.ts';
-import { drawUnresolved, resolveNow } from '../post-aa.ts';
+import { drawUnresolved, dropSamples, resolveNow } from '../post-aa.ts';
+import { organsOverOf } from '../organ-still.ts';
+import { cullView } from '../micro3d/view-cull.ts';
+import { bandStrength } from '../post-dof.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { heldBy, sweepScene } from './sweep.ts';
@@ -30,11 +35,13 @@ export const renderPart = scenePart<CelScene>()({
     this.microDpr = dpr; this.micro?.lobule.setDpr(dpr);
     this.disease.organs.setDpr(dpr);
     MICRO_DPR.value = dpr;   // (the micro parts' lines drawn in the fill are CSS px wide on every screen)
-    // Two passes, as the 2D figure paints: the organs first, then the vessels (and what is in them) over the cleared depth, so no organ's relief ever hides a vessel and a joined
+    // Two passes, as the figure paints: the organs first, then the vessels (and what is in them) over the cleared depth, so no organ's relief ever hides a vessel and a joined
     // vessel never looks cut. (The vessels keep their own depth among themselves: their tiers.)
     const cam = this.rig.camera, mask = cam.layers.mask, ac = gl.autoClear;
     // the scene's matrices once, here: the mask passes draw from the layer lists (compositor.ts), which never update them, and the bounds below read them
     this.scene.updateMatrixWorld();
+    // (the Sinusoid draws only what is on screen: micro3d/view-cull.ts; whole while a dive moves it)
+    if (this.micro) cullView(this.micro.sinus.group, this.sinus.diveShareNow == null ? cam : null);
     this.disease.organs.setDetail(cam, this.shared.res.value.y * dpr);   // (which level of each organ that has two this frame draws: organs/lod.ts)
     // every displaced mesh's bounding sphere for this frame, and culling off where the Circuit has the vertices on the map (bounds.ts)
     this.shared.bounds.update(cam, this.shared.res.value.y, this.circuit.t);
@@ -49,7 +56,7 @@ export const renderPart = scenePart<CelScene>()({
     // the sinusoid's own focus pull has the pass when it is drawn, at the stronger of the two (parts/dive.ts focusNow)
     const fk = this.focusNow(), bandK = into ? fk.band : 0;
     this.post.dof.bandOpen = this.microReady ? this.micro!.sinus.focusOpen : 1;
-    let band = bandK > 0 && this.post.dof.bandFrame(cam, _bA, _bB, _bE0, _bE1, into!.width, into!.height, Math.max(bandK, fk.whole), _bEnds) > 0;
+    let band = bandK > 0 && this.post.dof.bandFrame(cam, _bA, _bB, _bE0, _bE1, into!.width, into!.height, bandStrength(bandK, fk.whole), _bEnds) > 0;
     if (!band && into && fk.whole > 0) band = this.post.dof.uniformFrame(into.height, fk.whole) > 0;
     if (!band) this.post.dof.bandShare = 0;
     // an organ's glow: its mask and blur are made BEFORE the figure's first pass, because its lay is a quad inside that pass (behind the vessels, at the organ's own place in the organs' order),
@@ -72,7 +79,7 @@ export const renderPart = scenePart<CelScene>()({
       this.disease.organs.writeStreamWindow(cam, tw, th, !this.split && !dof ? 1 : 0);   // (the stream inside the stomach is seen through its wall: organs/layer.ts)
       this.disease.organs.setFocusReveal(FOCUS_REVEAL_U.frvP.value.x > 0 && fr.active ? fr.active.id : null);
       if (vk > 0 || sk > 0) {
-        fr.drawingInto(Math.max(2, Math.ceil(tw / 2)), Math.max(2, Math.ceil(th / 2)));   // (the map's size: organ-map.ts ensure)
+        fr.drawingInto(mapSide(tw), mapSide(th));   // (the map's size: organ-map.ts ensure)
         this.organMap.render(gl, cam, this.scene, tw, th, { veil: vk > 0, see: sk > 0 });
         fr.drawingInto(tw, th);
         u.ovlP.value.x = vk * ORGAN_VEIL.vesselMax; u.seeP.value.x = sk;
@@ -90,8 +97,12 @@ export const renderPart = scenePart<CelScene>()({
     }
     cam.layers.set(PASSES.organs.layer);
     lap('render: setup (dof, band, blur frame)');
-    // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved)
-    drawUnresolved(into, () => gl.render(this.scene, cam));
+    // (pass 1 is never read before pass 2 draws over it: no resolve after it, post-aa.ts drawUnresolved; with only the flow marks moving it is not drawn again, organ-still.ts)
+    const plain = !sp && !dof && !band && !og && !inspectEnd;
+    if (plain && this.figureView === 'body') this.organStill.see(this.scene, cam, [this.clearColor().getHex(), this.organMap.stats.drawn], this.disease.overMeshes());
+    const rest = plain && this.organsStill();
+    const over = rest ? organsOverOf(gl, into, cam, this.scene, this.disease.overMeshes()) : null;   // (the weeping and the pool's front: drawn over the kept organs)
+    this.organStill.draw(gl, into, rest && over !== false, (out) => this.organKey(cam, out), () => gl.render(this.scene, cam), over || null);
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gpuMark('organs pass');
     gl.autoClear = false;
@@ -108,7 +119,7 @@ export const renderPart = scenePart<CelScene>()({
     //  resolve each pass made covered only its own half; the twin's two and this scene's two are now one, over both halves. The glow's lay resolves the whole target itself, when it is on.)
     const lateResolve = !!sp && !glowInto;
     if (glowInto || lateResolve) drawUnresolved(into, () => gl.render(this.scene, cam));
-    else gl.render(this.scene, cam);
+    else { gl.render(this.scene, cam); if (!(blurNext && !fold)) dropSamples(gl, into); }   // (that was the frame's last draw into the samples, unless the blur is laid into them next)
     lap('render: pass 2, vessel layer');
     gpuMark('vessels pass');
     if (sp && into) { confine(into, null); gl.setRenderTarget(into); if (lateResolve) resolveNow(gl, into, cam); }
@@ -124,6 +135,17 @@ export const renderPart = scenePart<CelScene>()({
     gl.autoClear = ac;
     cam.layers.mask = mask;
     inspectEnd?.();
+  },
+  /** Whether the kept organs stand: the body, asked by the scene's own motion alone, */
+  /** with only what is drawn over them moving, or the organ pass reading the same as a frame ago (organ-still.ts see). */
+  organsStill(): boolean {
+    return this.figureView === 'body' && !this.inDive() && clock.figureSceneOnly
+      && (this.organStill.unchanged || this.movingSystems.every((id) => (this.systems ??= this.makeSystems()).find((s) => s.id === id)?.sparesOrgans()));
+  },
+  /** What the organ pass's picture depends on beside the scene's own state, into `out` (KEY_LEN numbers): the camera, the ground, the organ map it samples. */
+  organKey(cam: PerspectiveCamera, out: Float64Array): void {
+    out.set(cam.matrixWorld.elements, 0); out.set(cam.projectionMatrix.elements, 16);
+    out[32] = this.clearColor().getHex(); out[33] = this.organMap.stats.drawn;
   },
   /** The organ veil's two strengths now, each 0..1 of its maximum: the vessels' veil and the organs' show-through (render reads them; tests/dive-nothing-switches.test.ts steps them). */
   veilNow(dof = false): [number, number] {
@@ -169,7 +191,7 @@ export const renderPart = scenePart<CelScene>()({
     this.blood.chain.texture.dispose();
     for (const o of this.objects) o.dispose();
     (this.procs as typeof this.procs | undefined)?.dispose(); (this.probes as typeof this.probes | undefined)?.dispose();
-    this.organMap.dispose(); resetOrganVeil(); resetFocusReveal();
+    this.organStill.dispose(); this.organMap.dispose(); resetFocusReveal();   // (the veil's uniforms: only the scene whose map they read resets them, organ-map.ts dispose)
     (this.tubes as typeof this.tubes | undefined)?.dispose(); (this.resistors as typeof this.resistors | undefined)?.dispose(); this.post.dispose(); this.glowFx.dispose(); this.organGlowFx.dispose();
     // (what no part's own list named: parts/sweep.ts)
     sweepScene(this, held);

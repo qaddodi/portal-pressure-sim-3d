@@ -60,7 +60,7 @@ test('phone: the vessel programs are highp, the line is held in CSS px with a fl
   for (const o of s.vessels) assert.equal((o.toonMesh.material as import('three').ShaderMaterial).precision, 'highp', `${o.edge!.id}: highp`);
   s.dispose();
   assert.match(VESSEL_FS, /float rDevAx = vR \/ max\(vCen\.z \* 2\.0 \/ \(res\.y \* projY\) \* vU, 1e-6\) \* dpr;/, 'the axis depth');
-  assert.match(VESSEL_FS, /float wpc = vCen\.z \* 2\.0 \/ \(res\.y \* projY\) \* vU;/, 'the round cap uses it too');
+  assert.match(VESSEL_FS, /wpc = vCen\.z \* 2\.0 \/ \(res\.y \* projY\) \* vU;/, 'the round cap uses it too');
   assert.match(VESSEL_FS, /vec2 dvPx = gl_FragCoord\.xy - \(vCen\.xy \/ vCen\.z \* 0\.5 \+ 0\.5\) \* res \* dpr;/, 'drawing-buffer pixels: the renderer ratio times the CSS size');
   assert.doesNotMatch(VESSEL_VS + VESSEL_FS, /mediump|lowp/);
 });

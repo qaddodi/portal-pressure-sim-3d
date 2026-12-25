@@ -7,10 +7,10 @@ export const PRESET_LINE: Record<PresetId | 'custom', string> = {
   cool: 'Softer and plainer. Runs coolest and lasts longest on a phone.',
   balanced: 'The usual picture.',
   rich: 'Sharpest, every effect on. Runs warmest.',
-  custom: 'Your own mix, set under More.',
+  custom: 'Your own mix, set under Each figure switch.',
 };
 export const FIGURE_TITLE = 'Figure';
-export const MORE_ROW = { label: 'More', hint: 'Each figure switch on its own' } as const;
-export const MORE_PAGE_TITLE = 'Figure, switch by switch';
-const NOW_CUSTOM = 'Now: Custom. Pick Basic, Balanced or Rich in Settings to set them all at once.';
+export const MORE_ROW = { label: 'Each figure switch' } as const;
+export const MORE_PAGE_TITLE = 'Each figure switch';
+const NOW_CUSTOM = 'Now: Custom. Pick Basic, Balanced or Rich on the Figure tab to set them all at once.';
 export const MORE_NOW = (id: PresetId | null): string => (id ? `Now: ${PRESET_LABEL[id]}. Changing a switch here makes it Custom.` : NOW_CUSTOM);

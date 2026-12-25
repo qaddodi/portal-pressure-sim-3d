@@ -3,16 +3,14 @@ import { type BufferGeometry, Float32BufferAttribute, Vector3 } from 'three';
 import { type NetVessel, NETWORK } from '../vessels/network.ts';
 import { originsOf } from '../vessels/starts.ts';
 import { type JoinsMode } from '../vessels/skin/joins-mode.ts';
-import { neighbourAttr, neighbourAttr2, NBR_STRIDE } from '../vessels/neighbour.ts';
+import { neighbourAttr, neighbourAttr2, routeMatesOf, NBR_STRIDE } from '../vessels/neighbour.ts';
 import { type FlowMarkMode } from '../flow.ts';
 import { type LookId } from '../palette.ts';
-import { EDGES } from '../../engine/hales/portal/topology.js';
 import { type ModelSource } from '../model-source.ts';
 import { LOBULE_SCALE, lobuleWorld, sinusoidWorld } from '../lobule/frames.ts';
 import { LOBULE_R, LOBULE_T, SINUSOID_L } from '../lobule/shots.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
-import { VB_CIRC } from '../circuit/data.copied.ts';
-
+import { VB_CIRC } from '../circuit/data.ts';
 
 /**
  * A hepatic vein that opens into the cava dissolves over the last 0.8 of a cava radius before its wall (shaders.ts cavA) and is not there inside it: its flow marks are
@@ -45,7 +43,7 @@ export const SIN_SHOW_FROM = 0.2;
 export const LOBULE_UNDER_FROM = 0.7;
 
 export const DIVE_OUT = 1.9, DIVE_IN = 40 * LOBULE_SCALE;
-/** The figure's front (scene z): every organ's front face is at or behind it (organs/meshes.ts) and every vessel lies behind it too (frame2d.ts TIER_Z, the radius included). */
+/** The figure's front (scene z): every organ's front face is at or behind it (organs/meshes.ts) and every vessel lies behind it too (figure-frame.ts TIER_Z, the radius included). */
 // (the dive's body is gone before the camera reaches this plane: nothing the camera flies through is ever drawn. Before, the body was still a third drawn when the camera went
 //  through the liver's surface and then the right sinusoids' bed, and each surface was cut by the near plane for a frame: a straight-edged dark sheet across the screen, Mohammad 26 Nov)
 export const FIGURE_FRONT_Z = 0.26;
@@ -71,6 +69,8 @@ export function sinusoidCorners(): Vec3[] {
 
 export interface SceneOptions {
   look?: LookId;
+  /** A ground of its own in place of the look's page colour (the paper figure's white, ui/paper/). */
+  ground?: string;
   phone?: boolean;
   flowMode?: FlowMarkMode;
   reduceMotion?: boolean;
@@ -85,10 +85,15 @@ export interface SceneOptions {
   vesselsPerStep?: number;
 }
 
+/** Added to `nbr.y` (a radius, always well under 0.5) where a vertex lies nearest a mate that comes and goes:
+ *  the vertex stage takes it off and scales the radius by how far that mate is drawn. */
+const ROUTE_MARK = 1;
 /** A fork's two tubes know each other (vessels/neighbour.ts): `nbr` on every vertex. */
 export function withNeighbour(id: string, g: BufferGeometry): void {
   // (every tube carries it, zeros where it has no mate: a junction is a fork only with Smooth vessel joins on, and a toggle rewrites the tubes in place, which needs the attribute to be there either way)
   const a = neighbourAttr(id, g.getAttribute('position').array) ?? new Float32Array(g.getAttribute('position').count * NBR_STRIDE);
+  const route = routeMatesOf(id), r = route.length ? neighbourAttr(id, g.getAttribute('position').array, undefined, route) : null;
+  if (r) for (let i = 1; i < a.length; i += NBR_STRIDE) if (a[i]! > 0 && a[i] === r[i] && a[i + 1] === r[i + 1]) a[i] = a[i]! + ROUTE_MARK;
   g.setAttribute('nbr', new Float32BufferAttribute(a, NBR_STRIDE));
   // (a fork host's second mate rides in lensR and tipK, which a host does not use: the vertex stage has no attribute to spare, vessels/shaders.ts hasN2)
   const b = neighbourAttr2(id, g.getAttribute('position').array);
@@ -110,9 +115,9 @@ export const NETWORK_MATE: ReadonlyMap<string, NetVessel> = new Map(NETWORK.map(
 export const ORIGIN_FED: readonly NetVessel[] = NETWORK.filter((v) => !v.feeder && originsOf(v.id).length > 0);
 
 /** The camera layer of everything drawn over the organs: the vessels, the catheter, the varices. */
-/** The organs a tap opens a card for in the body view (2D ORGAN_KEYS: the heart, the liver, the spleen; the heart is two meshes). */
+/** The organs a tap opens a card for in the body view (ORGAN_KEYS: the heart, the liver, the spleen; the heart is two meshes). */
 
-/** Where each named place is: the vessel's id and how far along its 2D course (0 to 1). */
+/** Where each named place is: the vessel's id and how far along its course (0 to 1). */
 export const ANCHORS = {
   ra: ['SVC_RA', 1], ivc: ['IVC_IS', 0.5], rhv: ['RHV_IVC', 0.5], pv: ['PV_TRUNK', 0.5], spleen: ['V_SPL', 0],
 } as const satisfies Record<string, readonly [string, number]>;

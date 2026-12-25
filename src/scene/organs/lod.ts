@@ -1,6 +1,6 @@
 // Two levels of the same organ, and which one a frame draws (review 16 Dec, MESH-01). The organs' surface is refined for the closest the camera can come (6x the whole figure), and was
 // drawn like that at every zoom: on a phone at the
-// whole-figure fit a stomach triangle covered a tenth of a pixel, and every triangle is paid for three to four times (fill, line, seat, the gut's depth pass, the veil's map). placed.ts
+// whole-figure fit a stomach triangle covered a tenth of a pixel, and every triangle is paid for three to four times (fill, line, the gut's depth pass, the veil's map). placed.ts
 // LEVELS makes a second level, the same surface split
 // where it bends by about a pixel; the bake keeps it beside the first (baked.ts LOD_SUFFIX), and this file is what lets one organ wear either: the SAME BufferGeometry object, its index
 // and attributes replaced between frames, so
@@ -41,15 +41,19 @@ export function sameKind(a: LodState, b: LodState): string | null {
 
 export class OrganLod {
   readonly geometry: BufferGeometry;
-  private readonly levels: readonly [LodState, LodState];
-  private now: 0 | 1 = 0;
-  constructor(geometry: BufferGeometry, fine: LodState, coarse: LodState) { this.geometry = geometry; this.levels = [fine, coarse]; }
+  private readonly levels: [LodState | null, LodState | null];
+  private now: 0 | 1;
+  /** `now`: the level the geometry holds. A level not yet in (null: the fine one of an organ whose first picture is its coarse one, A-5) arrives by `give`. */
+  constructor(geometry: BufferGeometry, fine: LodState | null, coarse: LodState | null, now: 0 | 1 = 0) { this.geometry = geometry; this.levels = [fine, coarse]; this.now = now; }
   get level(): 0 | 1 { return this.now; }
-  /** Puts the organ at `level`; false when it is there already. */
+  has(level: 0 | 1): boolean { return !!this.levels[level]; }
+  /** A level that came in after the organ was built; the next frame's `set` may wear it. */
+  give(level: 0 | 1, st: LodState): void { this.levels[level] = st; }
+  /** Puts the organ at `level`; false when it is there already, or that level is not in yet. */
   set(level: 0 | 1): boolean {
-    if (level === this.now) return false;
+    if (level === this.now || !this.levels[level]) return false;
     this.now = level;
-    const st = this.levels[level], g = this.geometry;
+    const st = this.levels[level]!, g = this.geometry;
     for (const [k, a] of st.attrs) if (g.getAttribute(k) !== a) g.setAttribute(k, a);
     g.setIndex(st.index);
     return true;
@@ -72,10 +76,15 @@ export function seenFrom(cam: Camera, centre: Vector3, bufferH: number): Seen {
   *  other way, so a figure sitting on the
  *  threshold does not swap every frame. */
 export const PPU_MAX = 620, TILT_MAX = (14 * Math.PI) / 180, HYST = 0.12;
-export function levelFor(s: Seen, now: 0 | 1): 0 | 1 {
+/** ?perf's Bench holds every organ at one level for a step (ui/perf/bench.ts); null is the rule. */
+export const lodHold: { level: 0 | 1 | null } = { level: null };
+/** `rule` false: an organ whose coarse level is not approved for every figure, drawn coarse only when the flag asks. */
+export function levelFor(s: Seen, now: 0 | 1, rule = true): 0 | 1 {
+  if (lodHold.level !== null) return lodHold.level;
   const forced = flagValue('lod');
   if (forced === '0') return 0;
   if (forced === '1') return 1;
+  if (!rule) return 0;
   const k = now === 1 ? 1 + HYST : 1 - HYST;
   return s.ppu <= PPU_MAX * k && s.tilt <= TILT_MAX * k ? 1 : 0;
 }

@@ -1,4 +1,4 @@
-// The search's Go to group: every entry of the 2D inventory is listed, and choosing one selects the structure as 2D's palette does.
+// The search's Go to group: every entry of the inventory is listed, and choosing one selects the structure.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { UI } from '../src/ui/strings.generated.ts';

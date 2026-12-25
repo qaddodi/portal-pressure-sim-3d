@@ -1,4 +1,4 @@
-// Junction skins drawn as three copies (docs/junction-skin-spec.md 10.4): a junction with an arm the 2D figure draws behind the organs (the cava, the SVC's pieces) is ONE geometry on three meshes, front, solid and veil, each weighted by the arms' own
+// Junction skins as 3 copies (docs/junction-skin-spec.md 10.4): a junction with an arm drawn behind the organs is ONE geometry on three meshes (front, solid, veil), each weighted by the arms' own
 // shares of those copies, so a skin is never visible where its arms are not (Mohammad saw a stray floating skin). Node only: the real scene, no browser.
 import { GLOW_LAYER, VESSEL_LAYER } from '../src/scene/compositor.ts';
 import { test } from 'node:test';
@@ -26,7 +26,7 @@ function withScene<T>(f: (s: CelScene, built: Built[]) => T): T {
   // (a node that fell back is listed with no draw: left out)
   try { return f(s, (s as unknown as Inner).skins.built.filter((b) => b.draw)); } finally { s.dispose(); setSmoothJoins(was); }
 }
-// (placed anatomy: the SVC's two junctions are two skins, SVC_E and SVC, 6.2 radii apart (the 2D figure's 0.9 merged them, cuts.ts MIN_STUB_R), and IVCS, the hepatic veins' ostia on the cava, is one five-arm skin (round 18) whose cava arms are
+// (placed: the SVC's two junctions are two skins, SVC_E and SVC, 6.2 radii apart (0.9 merged them, cuts.ts MIN_STUB_R), and IVCS, the hepatic ostia, is a five-arm skin (round 18) whose cava arms are
 //  behind the organs too. The cluster down the lower cava (IVCI, IVC_M, IVC_C, IVC_P: the junction table's rows on that vein) is one skin, keyed by the nodes it is made of. WHICH junctions have an arm behind the organs is read from the
 //  junction list and BACK_EDGES, never typed: a row the table moves reaches this test with no edit. The other skins with a back arm are pinned by the plain-junction test below)
 const BACK_NODES: string[] = findSkinJunctions().filter((j) => j.arms.some((a) => BACK_EDGES.has(a.vesselId))).map((j) => j.node);
@@ -45,7 +45,7 @@ test('the junctions with an arm behind the organs are skinned (each by a skin of
   withScene((s) => { for (const n of BACK_NODES) assert.ok(skinKey(s.skinNodes, n), `${n} is skinned (${s.skinNodes.join(', ')})`); });
 });
 
-test('a skin is ONE geometry on three meshes, one source in three programs (SKIN_COPY 0, 1, 2), on the layers and in the order of the tubes\' own copies', () => {
+test('a skin is ONE geometry on three meshes, one program (skinCopy 0, 1, 2), on the layers and in the order of the tubes\' own copies', () => {
   assert.deepEqual([...COPY_LAYER], [VESSEL_LAYER, 0, VESSEL_LAYER]); assert.deepEqual([...COPY_ORDER], [0, 0, 2]); assert.equal(SKIN_COPIES, 3);
   withScene((_s, built) => {
     for (const b of built) {
@@ -53,17 +53,18 @@ test('a skin is ONE geometry on three meshes, one source in three programs (SKIN
       assert.equal(c.length, 3, b.node);
       assert.equal(c[0]!.geometry, c[1]!.geometry); assert.equal(c[0]!.geometry, c[2]!.geometry);
       const mats = c.map((m) => m.material as ShaderMaterial);
-      assert.deepEqual(mats.map((m) => m.defines.SKIN_COPY), [0, 1, 2], b.node);
-      assert.equal(mats[0]!.uniforms, mats[1]!.uniforms, 'one uniforms object: a value written once reaches every copy'); assert.equal(mats[0]!.uniforms, mats[2]!.uniforms);
+      assert.deepEqual(mats.map((m) => m.uniforms.skinCopy!.value), [0, 1, 2], b.node);
+      for (const k of Object.keys(mats[0]!.uniforms).filter((k) => k !== 'skinCopy')) for (const m of mats) assert.equal(m.uniforms[k], mats[0]!.uniforms[k], `${k}: written once, every copy has it`);
+      // (the same source and defines are one program to three: the phone builds its pipeline once, not once a copy, iPhone ?perf at f34ae760: 394 and 373 ms)
+      assert.deepEqual(mats[1]!.defines, mats[0]!.defines); assert.deepEqual(mats[2]!.defines, mats[0]!.defines);
       assert.ok(mats.every((m) => m.fragmentShader === SKIN_FS && m.fragmentShader === mats[0]!.fragmentShader));
       c.forEach((m, k) => { assert.equal(m.layers.mask, 1 << COPY_LAYER[k]!, `${b.node} copy ${k} layer`); assert.equal(m.renderOrder, COPY_ORDER[k]!, `${b.node} copy ${k} order`); });
       assert.equal(b.draw.object.children.length, 4, 'the three copies and the selection glow\'s hull');
       assert.ok(b.draw.object.children.includes(b.draw.glow) && !b.draw.glow.visible, 'the glow is hidden until an arm is picked');
-      assert.equal(b.draw.glow.layers.mask, 1 << GLOW_LAYER, 'on the glow\'s own layer (glow.ts GLOW_LAYER), drawn only by the mask pass'); assert.equal((b.draw.glow.material as ShaderMaterial).defines.GLOW, 1); assert.equal((b.draw.glow.material as ShaderMaterial).uniforms, mats[0]!.uniforms, 'the skin\'s own uniforms');
+      assert.equal(b.draw.glow.layers.mask, 1 << GLOW_LAYER, 'on the glow\'s own layer (glow.ts GLOW_LAYER), drawn only by the mask pass'); assert.equal((b.draw.glow.material as ShaderMaterial).defines.GLOW, 1); assert.equal((b.draw.glow.material as ShaderMaterial).uniforms.armData, mats[0]!.uniforms.armData, 'the skin\'s own uniforms');
     }
   });
-  assert.match(SKIN_FS, /#ifndef SKIN_COPY[\s\S]*#define SKIN_COPY 0/, 'a skin with no define is its front copy');
-  assert.match(SKIN_FS, /armCopy\[0\]\[SKIN_COPY\]/, 'the alpha takes each arm\'s share of THIS copy');
+  assert.match(SKIN_FS, /armCopy\[0\]\[skinCopy\]/, 'the alpha takes each arm\'s share of THIS copy');
 });
 
 test('a plain junction (no arm behind the organs) draws its front copy alone, as before; a junction with one draws the copies its arms have', () => {

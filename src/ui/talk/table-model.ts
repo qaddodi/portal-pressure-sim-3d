@@ -1,14 +1,14 @@
-// The summary table's cells, as the 2D app's summaryTable works them out (presenter-question.js), kept free of the page so a test can recompute every cell: each row is a patient (a slide's state
+// The summary table's cells, as the summaryTable works them out (presenter-question.js), kept free of the page so a test can recompute every cell: each row is a patient (a slide's state
 // or one of its own), each cell an arrow against normal (or against the row it is compared with), the rating colour that goes with it, and the words a screen reader hears.
 // Only the reference row prints its reading (`printsValue`, table-words.ts); a cell's `text` is the hover and the screen reader's.
-// The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the 2D app (ui/deck/from2d/); nothing here is a second copy of them.
+// The cut-offs, the arrows and the colours are table-marks.js, copied verbatim from the (ui/deck/fromOldLink/); nothing here is a second copy of them.
 import type { TableRowSpec, TableSpec } from '../../decks/schema.ts';
 import { partRowsOf, rowRefs } from '../../decks/overlay.ts';
-import { COLS, CUT, PRESS, TILE, NO_ASC, STEP_REL, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/from2d/table-marks.js';
+import { COLS, CUT, PRESS, TILE, NO_ASC, STEP_REL, atShown, dirAbs, dirRel, rateAbs, effOf, neutralChange, fpv, pressDp, headOf, sameHead, tileOf } from '../deck/kit/table-marks.js';
 import { SAAG_PORTAL, TP_HIGH, saagPortal, tpHigh } from '../../engine/hales/portal/ascites-cuts.js';
 import { absentWord } from '../cuts.ts';
 import { NOT_MEASURABLE } from '../../engine/hales/portal/pressure-cuts.js';
-import { hvpgNotMeasurable, hvpgBesideStent, HV_READINGS } from '../../engine/hv-flag.ts';
+import { readingNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 import { lcFirst } from '../../engine/hales/portal/lc-first.js';
 import { meanOf } from '../charts/mean.ts';
 import { fmt, unitAfter } from '../charts/fmt.ts';
@@ -25,7 +25,7 @@ export type Fp = Record<string, number | null | undefined>;
 
 /**
  * The share of its baseline a reading must move before a table calls it changed: one rule for every column (design lead, 14 Dec 2026, review F1). Owner, 27 Nov, L6: 16.4 to 15.2 on 07.11 is a drift
- * the words call unchanged, so it shows the level dash. table-marks.js (the 2D app's, copied) steps each column at its own small amount (0.5 mmHg for a gradient, 2 for a blood pressure or a
+ * the words call unchanged, so it shows the level dash. table-marks.js (copied) steps each column at its own small amount (0.5 mmHg for a gradient, 2 for a blood pressure or a
  * heart rate); that is too fine for a table that names a baseline, so the table asks this first, and a mark is an arrow only where the move is 10% or more of the baseline AND past the column's own
  * step. Until 14 Dec the band covered the gradients and liver flow only (liver flow: Mohammad's pick 4 Dec, capture 94f3447, Landmark trials summary: a covered TIPS read "unchanged" in one row
  * and a green up arrow in the next for 71 to 71 and 65 to 70), while the key said "a pressure within 10%" of every table: a blood pressure 2 to 9% off, a heart rate 6% down and a PV 2 to 7% up wore
@@ -35,7 +35,7 @@ export const UNCHANGED_UNDER = 0.1;
 /** What the key says the level dash means in a table that compares rows: the same words on every table, as the rule is the same on every column. "Too small to read" is the column's own step
  *  (table-marks.js STEP_REL: 0.5 mmHg for a gradient, 2 for a heart rate, 150 mL of ascites): a gradient 2.0 to 2.3 is 15% but 0.3 mmHg, under what a catheter reads. */
 export const STEADY = ` (a change under ${Math.round(UNCHANGED_UNDER * 100)}%, or too small to read)`;
-/** The arrow of a cell against another row: the 2D app's (dirRel), and the level dash where the cell moved less than UNCHANGED_UNDER of the baseline it is read against (any column). */
+/** The arrow of a cell against another row: the (dirRel), and the level dash where the cell moved less than UNCHANGED_UNDER of the baseline it is read against (any column). */
 export function dirAgainst(k: string, f: Fp, ref: Fp): number {
   const g = printedFp(k, f), h = printedFp(k, ref), d: number = dirRel(k, g, h);
   if (d === 0) return d;
@@ -90,7 +90,8 @@ const WORD: Record<string, string> = { 2: 'well above normal', 1: 'above normal'
 const WORDREL: Record<string, string> = { 2: 'much higher', 1: 'higher', 0: 'unchanged', '-1': 'lower', '-2': 'much lower' };
 // The units stand under the column heads, one short unit a column, and leave the legend (owner, 5 Dec 2026, his pick "Both": a legend's "Units:" sentence ran four
 // summary tables past their card on a Mac). What a unit alone cannot say stays in the legend as a note (the varix's normal caliber, what the HE index is).
-export const UNIT_SHORT: Readonly<Record<string, string>> = { press: 'mmHg', varix: 'mm', gv: 'mm', asc: 'L', liver: '% of normal', shunt: '%', plt: 'K/µL', lsm: 'kPa', ssm: 'kPa', hr: '/min',
+export const UNIT_SHORT: Readonly<Record<string, string>> = { press: 'mmHg', varix: 'mm', gv: 'mm', asc: 'L', una: 'mmol/day', liver: '% of normal', shunt: '%', plt: 'K/µL', lsm: 'kPa', ssm: 'kPa',
+  hr: '/min',
   pvFlow: 'L/min', pvVel: 'cm/s', res: 'mmHg per L/min', spleen: 'cm', co: 'L/min', bv: 'L', he: 'index', saag: 'g/dL', tp: 'g/dL' };
 const UNIT_NOTES: Record<string, string> = { varix: 'Esophageal varix: about 2 mm is the normal vein\'s own caliber, not a varix', gv: 'Fundal varix: about 2 mm is the normal vein\'s own caliber',
   he: 'HE risk is the model\'s own index, 0 to 1, not a probability' };
@@ -167,14 +168,14 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     return against ? `vs ${lcFirst(against.title)}` : '';
   };
   const isRef = (r: ResolvedRow, n: number) => !!r.spec.ref || (rel && !r.spec.vs && n === 0);
-  // (a row's blank cells: the ones its words give, and the HVPG of any patient whose hepatic vein is blocked, whatever the row says: ui/cuts.ts)
-  const blank = (r: ResolvedRow) => (hvpgNotMeasurable(r.f) ? [...new Set([...(r.spec.blank ?? []), ...HV_READINGS])] : r.spec.blank ?? []);
   // (beside a stent no row shows an HVPG, the reference row included: hv-flag.ts, F-17)
   const afterTips = (r: ResolvedRow, k: string, _n: number) => k === 'hvpg' && hvpgBesideStent(r.f);
   const paperOf = (k: string, f: Fp): { pv?: number } => { const v = paperNumber(k, f); return v == null ? {} : { pv: v }; };
+  // (no number, no mark: an arrow or a colour against a missing value reads as a finding)
+  const unread = (k: string): Cell => ({ k, kind: 'blank', text: '', arrow: 0, rate: null, eff: null, miss: '', sr: NOT_MEASURABLE.toLowerCase() });
   const cell = (k: string, r: ResolvedRow, n: number): Cell => {
     const base: Cell = { k, kind: 'dir', text: '', arrow: 0, rate: null, eff: null, miss: '', sr: '' };
-    if (blank(r).includes(k)) return { ...base, kind: 'blank', sr: NOT_MEASURABLE.toLowerCase() };
+    if (r.spec.blank?.includes(k) || readingNotMeasurable(k, r.f)) return { ...base, kind: 'blank', sr: NOT_MEASURABLE.toLowerCase() };
     if (afterTips(r, k, n)) return { ...base, kind: 'blank', sr: AFTER_TIPS_SR };   // (the HVPG after a stent is the model's, not a reading: the gradient that is read is the PPG; reviewer, 24 Nov 2026)
     if (k === 'wave') {
       if (!r.f) return { ...base, kind: 'pend', sr: 'calculating' };
@@ -183,6 +184,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     }
     if (!r.f || (rel && !isRef(r, n) && !refOfRow(r))) return { ...base, kind: 'pend', sr: 'calculating' };
     if (k === 'spleen' && !(fpv(k, r.f) > 0)) return { ...base, kind: 'removed', text: 'Removed', sr: 'removed' };
+    if (!Number.isFinite(fpv(k, r.f))) return unread(k);
     const text = valueText(k, r.f);
     if (isRef(r, n)) return { ...base, kind: 'ref', text, rate: rel ? null : rateOf(rateAbs(k, dirAbs(k, printedFp(k, r.f)))), sr: text + unitOf(k), v: fpv(k, r.f) ?? undefined, ...paperOf(k, r.f) };
     const ref = refOfRow(r), d: number = rel ? (ref ? dirAgainst(k, r.f, ref) : 0) : dirAbs(k, printedFp(k, r.f)), v = text + unitOf(k);
@@ -210,6 +212,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
       { k: 'tp', kind: 'dir', text: fmt(r.f.tp, 1), arrow: hiP ? 1 : -1, rate: rateP, eff: null, miss: '', sr: `protein ${hiP ? `${TP_HIGH} or more` : `under ${TP_HIGH}`}, ${fmt(r.f.tp, 1)} g/dL` },
     ];
   };
+  const ascRead = (r: ResolvedRow, n: number): Cell[] => asc(r, n).map((c) => (c.kind === 'pend' || c.kind === 'none' || Number.isFinite(r.f?.[c.k]) ? c : unread(c.k)));
   // (a unit names the numbers a row prints: only the reference row prints them, so a table where no row does has no units to give)
   const printsNumbers = rows.some((r, n) => isRef(r, n));
   const unitFor = (k: string) => (printsNumbers ? UNIT_SHORT[PRESS.has(k) ? 'press' : k] ?? '' : '');
@@ -224,7 +227,7 @@ export function tableModel(spec: TableSpec, rows: ResolvedRow[], fpOfId: (id: st
     cont: n > 0 && sameHead(headRows[n - 1], headRows[n]),
     focus: !!spec.focusRow && (r.spec.key === spec.focusRow || r.spec.id === spec.focusRow),
     ref: isRef(r, n),
-    cells: [...cols.map((k) => cell(k, r, n)), ...(ascCols ? asc(r, n) : [])],
+    cells: [...cols.map((k) => cell(k, r, n)), ...(ascCols ? ascRead(r, n) : [])],
     notes: notes.map((_, j) => noteBesideTitle([r.spec.note].flat()[j] || '', r.title)),
   }));
   // One legend, built from the table itself: what the arrows compare with, the reference row's units, the ring.

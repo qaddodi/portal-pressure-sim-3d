@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { EDGES } from '../src/engine/hales/portal/topology.js';
+import { shuntShareOf } from '../src/engine/hales/portal/shunt-share.js';
+import { grossFlows } from '../src/ui/charts/flows/route-flows.ts';
 import { csphFingerprint } from '../scripts/gen-engine-fixture.mjs';
 import { flowParts, flowsInputOf, wholeShares, barOrder, smallMove, sameShares, portalSplit } from '../src/ui/charts/flows/parts.ts';
 import { routeLayout, inflowGeo, inflowLabels, inflowSpans, routeGeo } from '../src/ui/charts/flows/layout.ts';
@@ -35,7 +38,7 @@ test('a healthy liver takes all the portal blood; the shunt of a cirrhotic patie
   }
 });
 
-test('a TIPS patient has a TIPS part, and the stent never carries more than the trunk gives it', async () => {
+test('a TIPS patient has a TIPS part', async () => {
   const parts = flowParts(await fp('cirr-decomp-tips'))!;
   assert.ok(parts.some((p) => p.id === 'tips' && p.pct > 0), JSON.stringify(parts));
 });
@@ -163,4 +166,58 @@ test('a leader under the bar reaches the top of the name it belongs to, within 4
     }
   }
   assert.ok(seen >= 3, `${seen} leaders walked`);
+});
+
+// A flows table by edge id (mL/s); the baked tips-complete:1 reading: stent 35.462322, bypasses 40.8490503, sinusoids 5.8736277, the trunk's spare supply 24.3421079 (H2, 20 Dec audit).
+const EIDX: Record<string, number> = Object.fromEntries((EDGES as { id: string }[]).map((e, i) => [e.id, i]));
+const flowsOf = (q: Record<string, number>, customShunts: Record<string, unknown> | null = null) => {
+  const Q = new Array<number>(EDGES.length).fill(0);
+  for (const [id, v] of Object.entries(q)) Q[EIDX[id]!] = v;
+  const g = grossFlows(Q, customShunts), shunt = g.share;
+  return { Q, shunt, customShunts, g, parts: flowParts({ Q, shunt, customShunts })! };
+};
+const pctOf = (parts: { id: string; pct: number }[], id: string) => parts.find((p) => p.id === id)?.pct ?? 0;
+const TIPS_COMPLETE = { TIPS: 35.462322, C1b: 2.0867283, C5: 1, C6: 1.5, C3: 0.8, SIN_RR: 4, SIN_LL: 1.8736277, PV_TRUNK: 25.142107900000002 };
+
+test('the flows bar counts a stent in full, as the engine\'s shunt share does: tips-complete:1 reads TIPS 76%, parts total 100 (H2)', () => {
+  const { Q, g, parts } = flowsOf(TIPS_COMPLETE);
+  assert.ok(Math.abs(g.byEdge.TIPS! / g.total - 0.759) < 1e-3, 'the stent is 75.9% of the combined stream');
+  const eng = shuntShareOf(Q, EIDX, {}, {});
+  assert.ok(Math.abs(g.shunted - eng.shunted) < 1e-9 && Math.abs(g.sinusoid - eng.sinusoid) < 1e-9 && Math.abs(g.share - eng.share) < 1e-12, 'one definition with the engine');
+  assert.equal(pctOf(parts, 'tips'), 76);
+  assert.equal(pctOf(parts, 'liver'), 13);
+  assert.equal(parts.reduce((s, p) => s + p.pct, 0), 100);
+});
+
+test('a stent whose trunk has run dry or reversed still shows its flow; a reversed stent shows none and moves no share to the others (H2)', () => {
+  const dry = flowsOf({ ...TIPS_COMPLETE, PV_TRUNK: -3 }).parts;
+  assert.equal(pctOf(dry, 'tips'), 76);
+  const back = flowsOf({ ...TIPS_COMPLETE, TIPS: -4 });
+  assert.equal(pctOf(back.parts, 'tips'), 0);
+  assert.equal(back.parts.reduce((s, p) => s + p.pct, 0), 100);
+  assert.equal(back.g.byEdge.TIPS, 0);
+});
+
+test('DIPS, a stent with a collateral, both stents, a custom shunt and no flow at all each add up to 100 with every route against the one total (H2)', () => {
+  const dips = flowsOf({ DIPS: 20, C1b: 5, SIN_RR: 5 }).parts;
+  assert.equal(pctOf(dips, 'dips'), 66);
+  assert.equal(dips.reduce((s, p) => s + p.pct, 0), 100);
+  const dual = flowsOf({ TIPS: 15, DIPS: 15, SIN_RR: 4 }).parts;
+  assert.equal(pctOf(dual, 'tips'), pctOf(dual, 'dips'));
+  assert.equal(dual.reduce((s, p) => s + p.pct, 0), 100);
+  const custom = flowsOf({ X_SMV_RHV: 10, TIPS: 10, SIN_RR: 5 }, { X_SMV_RHV: true });
+  assert.equal(custom.g.custom, 10);
+  assert.equal(pctOf(custom.parts, 'other'), pctOf(custom.parts, 'tips'));
+  assert.equal(custom.parts.reduce((s, p) => s + p.pct, 0), 100);
+  const none = flowsOf({});
+  assert.equal(none.g.total, 0);
+  assert.deepEqual(none.parts.map((p) => [p.id, p.pct]), [['liver', 100]]);
+});
+
+test('a route is judged against the shared total before the small ones join Other: five routes, the smallest folds, nothing is lost (H2)', () => {
+  const { parts } = flowsOf({ C1b: 10, C5: 8, C6: 6, C3: 4, C4: 1, TIPS: 20, SIN_RR: 5 });
+  assert.equal(parts.reduce((s, p) => s + p.pct, 0), 100);
+  assert.ok(parts.filter((p) => p.id !== 'liver' && p.id !== 'other').length <= 4);
+  assert.ok(pctOf(parts, 'tips') > pctOf(parts, 'var'));
+  assert.ok(pctOf(parts, 'other') > 0);
 });

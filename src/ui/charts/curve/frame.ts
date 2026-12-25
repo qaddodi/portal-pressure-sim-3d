@@ -1,26 +1,27 @@
-// The parameter curve as a frame (2D: tool-curve.js createCurve: geo(), build() and paint(); looks: chart-looks/time.js 'cv.*', 'time.*', plot.js).
-// The 2D code builds an svg tree and places the words on every paint; here the same geometry and the same word placing (the lifted functions of
-// curve-pure.generated.js) give the shapes of one Frame. The case's ring and its value are never drawn in 2D either (his 29 Oct: "no more circles"):
+// The parameter curve as a frame (tool-curve.js createCurve: geo(), build() and paint(); looks: chart-looks/time.js 'cv.*', 'time.*', plot.js).
+// The code builds an svg tree and places the words on every paint; here the same geometry and the same word placing (the lifted functions of
+// curve-pure.generated.js) give the shapes of one Frame. The case's ring and its value are never drawn either (his 29 Oct: "no more circles"):
 // the case is the upright dashed line (or the short tick up from the x axis with a reading on x).
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
 import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
-import { withUnit } from '../fmt.ts';
+import { tightUnit, withUnit } from '../fmt.ts';
 import { keyGrid } from '../key-grid.ts';
 import { groupMarks, leadHitsBox, midline, nameLines, segsCross, segsMeet, sideLabels, type Box, type Placed } from '../dot-labels.ts';
 import { fitHeight, paperAsk, fitRoom, type Frame, type Shape, type TextShape } from '../scene.ts';
 import * as P from './curve-pure.generated.js';
-import { minusFixed } from '../looks2d/num.js';
+import { minusFixed } from '../kit/num.js';
 import { heldToRoom } from '../profile/model.ts';
 import { tableH } from '../../layout/chart-box.ts';
-import { caseCallouts } from '../../deck/from2d/card-tiles.js';
+import { caseCallouts } from '../../deck/kit/card-tiles.js';
 import { hvpgBesideStent, PSG } from '../../../engine/hv-flag.ts';
 import { varixFloorWord } from '../../../shared/cuts.ts';
+import { soloBlock } from './solo.ts';
 import { clamp } from '../../../shared/num.ts';
 
 type Any = any;
-/** The 2D tool object (a deck slide's `tool: { kind: 'curve', … }`), as the 2D app reads it. */
+/** The tool object (a deck slide's `tool: { kind: 'curve', … }`). */
 export type CurveTool = Record<string, Any>;
 /** The ring's place: the case's x and each line's value there (shown units); on: read from the curve at a what-if's setting. */
 export interface Goal { x: number | null; ys: (number | null)[]; on?: boolean }
@@ -34,7 +35,7 @@ export interface CurveSpec {
   goal?: Goal | null;
   atX?: number | null;
   height?: number;
-  /** the room the data card leaves the chart, px (2D --pz-room): the chart is never taller than it; absent or 0: none measured, or a stacked card */
+  /** the room the data card leaves the chart, px: the chart is never taller than it; absent or 0: none measured, or a stacked card */
   room?: number;
   /** the header row the chart's own callouts freed, px (TilesHead's --dh-freed): added to the height the chart wants, so the card keeps its size */
   freed?: number;
@@ -48,7 +49,7 @@ export interface CurveOut {
 }
 
 const tokOf = (v: string) => v.replace(/^--/, '');
-/** A text's width as the layout reckons it before it is drawn (2D: near enough). */
+/** A text's width as the layout reckons it before it is drawn (near enough). */
 // (a word's width as Inter draws it: measure(), never a guess from its letter count; lint rule guessed-text-width)
 const cw = (t: unknown, f: number, b?: unknown) => measure(String(t), f, b ? 700 : 500);
 /** A word's real width in Inter, for running one word on from another. */
@@ -57,18 +58,18 @@ const dec = (sc: { ticks: number[] }): number => P.tickDec(sc.ticks);
 const H = { host: 'curve' };
 const withA = (c: Rgba, a: number): Rgba => [c[0], c[1], c[2], c[3] * a];
 
-/** The height a curve wants at width w in type f (the 2D card gives the chart what is left of it; here, a plot about three fifths as high as it is wide, with room for its rows). */
+/** The height a curve wants at width w in type f (the card gives the chart what is left of it; here, a plot about three fifths as high as it is wide, with room for its rows). */
 /** A curve, course or menu's picture height: the screen's table height (layout/card-size.ts, Plan 45), never under 17 em (the least that keeps its tick and event names: at 186 px on an iPhone the course dropped "1.5 L" and
- *  "Treatment starts"); a phone on its side keeps 2D's own (0.62 of the width). */
+ *  "Treatment starts"); a phone on its side keeps the (0.62 of the width). */
 export const curveHeight = (w: number, f: number) => { const t = tableH(); return t == null ? Math.round(Math.max(0.62 * w, 17 * f)) : Math.round(Math.max(t, 17 * f)); };
 
 // A dot's place on line j (shown units), or null: with against every line is the one reading, so a dot sits once, on the first.
 function dotXY(t: CurveTool, d: Any, j: number, ls: Any[]): [number, number] | null {
-  const xk = P.xKeyOf(t), xm = P.lineMeta(xk), l = ls[j];
+  const xk = P.xKeyOf(t), xm = P.lineMeta(xk!), l = ls[j];
   if (!d.fp || (P.againstOf(t) && j) || (Array.isArray(d.on) && !d.on.includes(j))) return null;
   // (a visit with a stent in has no HVPG to put on an axis or a line: hv-flag.ts, F-17)
   if ((xk === 'hvpg' || l.k === 'hvpg') && hvpgBesideStent(d.fp)) return null;
-  const x = d.fp[xk], y = d.fp[l.k];
+  const x = d.fp[xk!], y = d.fp[l.k];
   return Number.isFinite(x) && Number.isFinite(y) ? [x * xm.x, y * l.x] : null;
 }
 const namedDots = (t: CurveTool, dots: Any[]) => { const ls = P.drawnLines(t); return dots.filter((d) => d.name && ls.some((_: unknown, j: number) => dotXY(t, d, j, ls))); };
@@ -112,20 +113,23 @@ export function curveGeo(t: CurveTool, ser: Any | null, dots: Any[], goal: Goal 
   const ticksOn = t.cuts === 'ticks' || !!t.cutTicks, sL: Any = P.leftScale(ls[0].k, vals[0], most, ticksOn ? P.yCutsOf(t, ls[0].k).map((c: Any) => c.v) : [], !!t.cutTicks),
     sR = ls[1] && !one ? P.rightScale(vals[1], sL.ticks.length) : null;
   const tickCuts = ticksOn ? P.yCutsOf(t, ls[0].k).filter((c: Any) => sL.ticks.some((v: number) => Math.abs(v - c.v) < 1e-6)) : [];
-  const keys = keyLs.map((l: Any) => ({ ...l, w: (l.bare ? 0 : 22) + cw(l.name, f, 1) + 6 + cw(l.unit, f) + kvW }));
-  const oneRow = keys.length < 2 || keys[0].w + keys[1].w + 2 * f <= w, rowH = 1.5 * f, legH = ((oneRow && !altBelow ? 1 : oneRow ? 1 + altRows.length : 2) + styRows) * rowH;
+  // (on screen a one-line chart has no key row: its reading's name stands under the case's own value, solo.ts)
+  const solo = !paper && ls.length === 1 && !ag && !sty && Number.isFinite(goal?.x) && Number.isFinite(goal?.ys[0]);
+  const keys = (solo ? [] : keyLs).map((l: Any) => ({ ...l, w: (l.bare ? 0 : 22) + cw(l.name, f, 1) + 6 + cw(l.unit, f) + kvW }));
+  const oneRow = keys.length < 2 || keys[0].w + keys[1].w + 2 * f <= w, rowH = 1.5 * f, legH = solo ? 0 : ((oneRow && !altBelow ? 1 : oneRow ? 1 + altRows.length : 2) + styRows) * rowH;
   const tw = (sc: Any) => Math.max(...sc.ticks.map((v: number) => cw(P.axisTick(v, dec(sc)), f)));
   const most0 = Math.max(2, Math.min(7, Math.floor((w - 4 * f) / (3.2 * f))));
   const L = Math.ceil(tw(sL) + 14), R = Math.floor(w - (sR ? tw(sR) + 14 : 10));
   const { xt, nameAt } = P.xAxisRow(x0, x1, L, R, w, f, ax, most0, last, paper);
   const foot = (nameAt == null ? 3.1 : 1.7) * f, T = legH + (P.xCutsOf(t).length ? 2 : 1.4) * f, B = h - foot - 0.2 * f - stepH;
-  return { w, h, f, ls, ag, alt, sty, styBelow, one, ax, x0, x1, xt, nameAt, foot, sL, sR, tickCuts, keyRead, stepKey, keys, oneRow, altBelow, altRows, rowH, altFirst, altX, keyH: legH, L, R, T, B: Math.max(T + 3 * f, B), styW };
+  return { solo, w, h, f, ls, ag, alt, sty, styBelow, one, ax, x0, x1, xt, nameAt, foot, sL, sR, tickCuts, keyRead, stepKey, keys, oneRow, altBelow, altRows, rowH,
+    altFirst, altX, keyH: legH, L, R, T, B: Math.max(T + 3 * f, B), styW };
 }
 
 type Seg = number[] & { w?: number };
 const seg = (a: number[], w?: number): Seg => Object.assign([...a], w == null ? {} : { w }) as Seg;
 
-/** The case's value on each line, as the slide's own state gives it (2D: ringAt, then aim()'s reading from the curve): see data.ts goalOf. */
+/** The case's value on each line, as the slide's own state gives it (ringAt, then aim()'s reading from the curve): see data.ts goalOf. */
 
 function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number, steps: boolean, alt: boolean, last: LastTry | null = null): CurveOut {
   const t = spec.tool, ser = spec.ser, dots = [...(spec.dots ?? []), ...(P.tagDots(t, ser) as Any[])], goal = spec.goal ?? null;
@@ -139,9 +143,12 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const YL = Yof(sL), YR = sR ? Yof(sR) : null;
   const lineX = (j: number) => ser?.lx?.[j] || ser?.xs;
   const Yj = (j: number) => (j && !G.one ? YR || YL : YL);
+  // (on screen there is no panel: halos and dot rims take the card's own ground, lines are heavier, the words that are numbers a little larger)
+  const clean = !c.paper, ground = c.pal.tok('surface'), rim = (l: Look) => (clean ? ground : l.stroke!), numSize = clean ? 1.3 * f : f;
   const say = (out: Shape[], x: number, y: number, s: string, l: Look, o: Partial<TextShape> = {}) => {
     if (!s) return;
-    out.push({ k: 'text', x, y, s, size: l.size ?? f, weight: l.weight, color: l.fill!, ...(l.halo ? { halo: l.halo } : {}), ...(l.upper ? { upper: true } : {}), ...(l.ls ? { ls: l.ls } : {}), ...o });
+    const halo = l.halo && (clean ? { ...l.halo, color: ground } : l.halo);
+    out.push({ k: 'text', x, y, s, size: l.size ?? f, weight: l.weight, color: l.fill!, ...(halo ? { halo } : {}), ...(l.upper ? { upper: true } : {}), ...(l.ls ? { ls: l.ls } : {}), ...o });
   };
   const stroke = (l: Look) => ({ color: l.stroke!, w: l.width ?? 1, ...(l.dash && l.dash.length ? { dash: l.dash } : {}), ...(l.cap ? { cap: l.cap } : {}), ...(l.join ? { join: l.join } : {}) });
 
@@ -149,13 +156,13 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   const segs: Seg[] = [];
   if (ser) ser.ys.forEach((ys: number[], j: number) => { const Y = Yj(j), xs = lineX(j); for (let i = 1; i < ys.length; i++) if (Number.isFinite(ys[i - 1]) && Number.isFinite(ys[i])) segs.push(seg([X(xs[i - 1]), Y(ys[i - 1]), X(xs[i]), Y(ys[i])])); });
 
-  // ── layers, in the 2D svg's order ──
+  // ── layers, in the svg's order ──
   const panelShapes: Shape[] = [], zoneShapes: Shape[] = [], gridShapes: Shape[] = [], cutShapes: Shape[] = [], xCutShapes: Shape[] = [], legendShapes: Shape[] = [], axisShapes: Shape[] = [];
   const leadShapes: Shape[] = [], stepShapes: Shape[] = [], atShapes: Shape[] = [], walkShapes: Shape[] = [], lineShapes: Shape[] = [], dotShapes: Shape[] = [], wordShapes: Shape[] = [];
 
   // the panel: from just under the key row to under the axis's name, the chart's full width
   const py = G.keyH + 0.2 * f, ph = B + G.foot - py, pr = Math.max(0, Math.min(10, w / 4, ph / 4));
-  panelShapes.push({ k: 'rect', x: 0, y: py, w, h: ph, r: pr, fill: lk('plot.bg').fill });
+  if (!clean) panelShapes.push({ k: 'rect', x: 0, y: py, w, h: ph, r: pr, fill: lk('plot.bg').fill });
 
   // the zone
   let zoneLab: { tw: number; text: string } | null = null, zonePts: number[][] = [];
@@ -171,10 +178,10 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   }
 
   // gridlines and numbers
-  const tickC = G.one && !G.ag ? '--text-2' : ls[0].c;
+  const tickC = G.solo ? '--text-3' : G.one && !G.ag ? '--text-2' : ls[0].c;
   sL.ticks.forEach((v: number, j: number) => {
     const tc = G.tickCuts.find((q: Any) => Math.abs(q.v - v) < 1e-6), g = lk('plot.grid.line', { cut: false });
-    gridShapes.push({ k: 'line', x1: L, x2: R, y1: YL(v), y2: YL(v), pen: { color: g.stroke!, w: g.width ?? 1 } });
+    if (!clean) gridShapes.push({ k: 'line', x1: L, x2: R, y1: YL(v), y2: YL(v), pen: { color: g.stroke!, w: g.width ?? 1 } });
     if (tc) { const s = lk('cv.stub', { tc: tc.rate }); gridShapes.push({ k: 'line', x1: L, x2: L + 0.9 * f, y1: YL(v), y2: YL(v), pen: stroke(s) }); }
     say(gridShapes, L - 6, YL(v) + 0.35 * f, P.axisTick(v, dec(sL)), tc ? lk('cv.tc', { tc: tc.rate }) : lk('time.grid.text', {}, G.ag ? '--text-2' : tickC), { anchor: 'end' });
     if (sR) say(gridShapes, R + 6, YL(v) + 0.35 * f, P.axisTick(sR.ticks[j], dec(sR)), lk('time.grid.text', {}, ls[1].c), { anchor: 'start' });
@@ -270,7 +277,9 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     if (!ys) return;
     const pts = ys.map((y: number, i: number) => (Number.isFinite(y) ? [X(xs[i]), Y(y)] : null)).filter(Boolean).flatMap((p: number[]) => p);
     if (pts.length < 4) return;
-    lineShapes.push({ k: 'path', pts, pen: stroke(lk('cv.line', { ref: !!l.ref, dash: !!l.dash }, l.c)) });
+    const pen = stroke(lk('cv.line', { ref: !!l.ref, dash: !!l.dash }, l.c));
+    // (a dashed line's gaps grow with its width, or round caps would close them)
+    lineShapes.push({ k: 'path', pts, pen: clean && !l.ref ? { ...pen, w: 5, ...(pen.dash ? { dash: pen.dash.map((d: number) => 1.6 * d) } : {}) } : pen });
   });
 
   // the other states as small filled points in their line's colour, named beside the first; a walk joins them in order
@@ -304,23 +313,33 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
   dotPts.forEach((d) => d.at.forEach((p, j) => {
     if (!p) return;
     const dl = lk('cv.dot', {}, ls[j].c);
-    dotShapes.push({ k: 'circle', cx: p[0], cy: p[1], r: dr, fill: dl.fill, pen: { color: dl.stroke!, w: dl.width ?? 1 } });
+    dotShapes.push({ k: 'circle', cx: p[0], cy: p[1], r: dr, fill: dl.fill, pen: { color: rim(dl), w: dl.width ?? 1 } });
   }));
 
-  // ── the words, placed clear of everything (2D paint) ──
+  // (a number takes the larger size where that finds as clear a place as the chart's own size would)
+  const placeNum = (cs: Any[], txt: string, obs: Any, near: Any): { pl: Any; size: number } => {
+    // (on screen a number on another word costs more than one across a line, whose halo keeps it read)
+    const ask = clean ? { ...obs, boxW: 8 } : obs, at = (size: number) => ({ pl: P.placeWord(cs, 1.1 * cw(txt, size, true), size, ask, near), size });
+    const big = at(numSize);
+    if (!big.pl.n) return big;
+    const plain = at(f);
+    return plain.pl.n < big.pl.n ? plain : big;
+  };
+
+  // ── the words, placed clear of everything ──
   const xk = P.xKeyOf(t);
   const ok = !!goal && Number.isFinite(goal.x);
   const atX = spec.atX ?? goal?.x;
   const cx = ok ? X(clamp(goal!.x as number, Math.min(G.x0, G.x1), Math.max(G.x0, G.x1))) : 0;
   const cxNow = atX != null && Number.isFinite(atX) ? X(clamp(atX, Math.min(G.x0, G.x1), Math.max(G.x0, G.x1))) : cx;
-  if (ok) atShapes.push({ k: 'line', x1: cxNow, x2: cxNow, y1: xk ? B - 0.8 * f : T - 0.4 * f, y2: B, pen: stroke(lk('cv.at', { atx: !!xk })), key: 'cv-at' });
+  if (ok && !G.solo) atShapes.push({ k: 'line', x1: cxNow, x2: cxNow, y1: xk ? B - 0.8 * f : T - 0.4 * f, y2: B, pen: stroke(lk('cv.at', { atx: !!xk })), key: 'cv-at' });
   // (on paper a name keeps off the case's own upright too: across it, the name reads struck through)
   if (c.paper && ok) segs.push(seg([cxNow, xk ? B - 0.8 * f : T, cxNow, B], 20));
   const ob: Any = { segs, boxes: [] as number[][], lines: [...cutVs.filter((q: Any) => !held(q)).map((q: Any) => ({ y: YL(q.v), x0: L, x1: R, w: 5 })), { y: B, x0: L, x1: R }],
     bounds: [L + 1, T - 1.3 * f, R - 1, B - 0.15 * f], cutBounds: [L, T - 0.1 * f, R, B - 0.1 * f], inside: [0, 0, G.w, G.h] };
   // (on paper the gridlines are lines a word keeps off too: a reading on one reads struck through, Same pressure different kidney 6)
   if (c.paper) sL.ticks.forEach((v: number) => ob.lines.push({ y: YL(v), x0: L, x1: R, w: 3 }));
-  const rr = Math.max(5, f * 0.45) + 2, ddr = dr + 2;
+  const ddr = dr + 2;
   const boxes: number[][] = [...(ok ? [xk ? [cx - 1.5, G.B - 0.8 * f, cx + 1.5, G.B] : [cx - 1.5, G.T - 0.4 * f, cx + 1.5, G.B]] : []),
     ...dotPts.flatMap((d) => d.at.filter(Boolean).map((p) => [p![0] - ddr, p![1] - ddr, p![0] + ddr, p![1] + ddr]))];
   // each line's name on the drawing beside its own line (with against): the first clear spot along it
@@ -387,20 +406,34 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     if (!idx.length) return;
     for (const [i, side] of [[idx[0], -1], [idx[idx.length - 1], 1]] as [number, number][]) {
       // (a varix under the model's floor is the word the tile prints, never a size: fact varix.none, owner H2)
-      const txt = varixFloorWord(l.k, ys[i]) ?? minusFixed(ys[i], dOf(l.unit, l.d)), tw = 1.1 * cw(txt, f, true), px = X(xs[i]), py = Y(ys[i]);
+      const txt = varixFloorWord(l.k, ys[i]) ?? minusFixed(ys[i], dOf(l.unit, l.d)), px = X(xs[i]), py = Y(ys[i]);
       const an = side < 0 ? 'start' : 'end', cs = [-0.6, 1.4, -1.7, 2.5, -2.8, 3.7].map((dy) => ({ x: px - side * 0.5 * f, y: py + dy * f, anchor: an }));
       // (on paper two lines that start on one value, one point, say it once: two "112" stacked at the left of the axis, two-inflows 14)
       if (c.paper && endsSaid.some((q) => q.txt === txt && Math.abs(q.px - px) < 1.5 * f && Math.abs(q.py - py) < 1.5 * f)) continue;
       endsSaid.push({ txt, px, py });
-      const pl = P.placeWord(cs, tw, f, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });
+      const { pl, size } = placeNum(cs, txt, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) }, undefined);
       boxes.push(pl.box);
-      say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });   // (the weight is the look's own, cv.name: 2D's 700, as the line names have)
+      say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'], size });   // (the weight is the look's own, cv.name: the 700, as the line names have)
     }
   });
   // The case's own numbers on the chart (3 Dec 2026): the varix and wall-stress chart by HVPG calls out each line's value at the case's marker,
   // in the line's colour, and the HVPG on the axis, so the card's header does not say them (card-tiles.js caseCallouts / shownBy).
   // The values are the goal's: the same state the tiles read, one source. A dot on each line anchors its number.
-  const calls = ok && ser ? (caseCallouts(t) as string[]) : [];
+  const calls = ok && ser && !G.solo ? (caseCallouts(t) as string[]) : [];
+  // the one line's reading at the case: a point on the line, a drop to the axis, the value large and what it is under it
+  if (G.solo && ok && ser) {
+    const l = ls[0], y = goal!.ys[0] as number, px = cx, py = YL(clamp(y, sL.min, sL.max)), ink = lk('cv.name', {}, l.c), r = Math.max(7, 0.55 * f);
+    const v = minusFixed(y, l.d), value = varixFloorWord(l.k, y) ?? (tightUnit(l.unit) ? withUnit(v, l.unit, true) : v);
+    const at0 = minusFixed(goal!.x as number, ax.d), where = xk === 'hvpg' ? `HVPG ${at0}` : `${at0} ${ax.unit}`;
+    const dl = lk('cv.dot', {}, l.c);
+    boxes.push([px - r - 2, py - r - 2, px + r + 2, py + r + 2], [px - 2, py, px + 2, B]);
+    const at = soloBlock(value, `${l.name} ${l.unit}`, `at ${where}`, [px, py], [L, T, R, B], f, { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) });
+    boxes.push(at.box);
+    atShapes.push({ k: 'line', x1: cxNow, x2: cxNow, y1: py, y2: B, pen: { color: dl.fill!, w: 1.5 }, key: 'cv-at' });
+    dotShapes.push({ k: 'circle', cx: px, cy: py, r, fill: dl.fill, pen: { color: ground, w: 3 } });
+    say(wordShapes, at.x, at.value, value, ink, { size: at.big });
+    at.subs.forEach((q) => say(wordShapes, at.x, q.y, q.s, ink));
+  }
   if (calls.length) {
     const obs = { ...ob, boxes, lines: ob.lines.map((q: Any) => ({ ...q, w: 3 })) };
     const want: { j: number; px: number; py: number }[] = [];
@@ -410,23 +443,26 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     });
     want.forEach(({ px, py }) => boxes.push([px - ddr, py - ddr, px + ddr, py + ddr]));
     want.forEach(({ j, px, py }) => {
-      const l = ls[j], y = goal!.ys[j] as number, txt = varixFloorWord(l.k, y) ?? withUnit(minusFixed(y, dOf(l.unit, l.d)), l.unit, true), tw = 1.1 * cw(txt, f, true);
-      // (on paper more places, the nearest that touches nothing: "57%" stood on the 2.5 cut-off's dashed line, next-bleed 13)
-      const cs = [-0.9, -1.8, 1.9, 2.8, ...(c.paper ? [0.3, -2.7, 3.7, -3.6] : [])].flatMap((dy) => [
+      const l = ls[j], y = goal!.ys[j] as number, txt = varixFloorWord(l.k, y) ?? withUnit(minusFixed(y, dOf(l.unit, l.d)), l.unit, true);
+      // (many places, the nearest that touches nothing: "57%" stood on the 2.5 cut-off's dashed line, next-bleed 13; on screen too since the larger dots and lines, "56%" fell under the axis)
+      const cs = [-0.9, -1.8, 1.9, 2.8, 0.3, -2.7, 3.7, -3.6].flatMap((dy) => [
         { x: px + 0.7 * f, y: py + dy * f, anchor: 'start' }, { x: px - 0.7 * f, y: py + dy * f, anchor: 'end' }, { x: px, y: py + dy * f, anchor: 'middle' },
-        ...(c.paper ? [{ x: px + 1.6 * f, y: py + dy * f, anchor: 'start' }, { x: px - 1.6 * f, y: py + dy * f, anchor: 'end' }] : [])]);
-      const pl = P.placeWord(cs, tw, f, obs, c.paper ? { x: px, y: py, k: 0.05, hard: true } : null);
+        { x: px + 1.6 * f, y: py + dy * f, anchor: 'start' }, { x: px - 1.6 * f, y: py + dy * f, anchor: 'end' }]);
+      // (and the plot round the dot on a finer grid, taken only where every near place touches something: "56%" on the 2.5 line again in a tall drawing, engine ee31496)
+      const far: typeof cs = [];
+      for (let dy = -4; dy <= 4; dy += 0.45) for (let dx = 0.7; dx <= 7; dx += 0.6) far.push({ x: px + dx * f, y: py + dy * f, anchor: 'start' }, { x: px - dx * f, y: py + dy * f, anchor: 'end' });
+      const { pl, size } = placeNum([...cs, ...far], txt, obs, { x: px, y: py, k: 0.05, hard: true });
       boxes.push(pl.box);
       const dl = lk('cv.dot', {}, l.c);
-      dotShapes.push({ k: 'circle', cx: px, cy: py, r: dr, fill: dl.fill, pen: { color: dl.stroke!, w: dl.width ?? 1 } });
-      say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'] });
+      dotShapes.push({ k: 'circle', cx: px, cy: py, r: dr, fill: dl.fill, pen: { color: rim(dl), w: dl.width ?? 1 } });
+      say(wordShapes, pl.x, pl.y, txt, lk('cv.name', {}, l.c), { anchor: pl.anchor as TextShape['anchor'], size });
     });
     const xtxt = `HVPG ${minusFixed(goal!.x as number, dOf(ax.unit, ax.d))}`, xw = 1.1 * cw(xtxt, f, true);
     // (on paper higher rows too: the one row above the axis stood on a cut-off's dashed line or the next reading, varices 12 "HVPG 17")
-    const xs2 = [
+    const xs2: import('./types.d.ts').Cand[] = [
       { x: cx, y: B - 1.15 * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: B - 1.15 * f, anchor: 'start' },
       { x: cx - 0.5 * f, y: B - 1.15 * f, anchor: 'end' }, { x: cx, y: B - 2.2 * f, anchor: 'middle' },
-      ...(c.paper ? [3.3, 4.4, 5.5, 7, 9].flatMap((dy) => [
+      ...(c.paper ? [3.3, 4.4, 5.5, 7, 9].flatMap((dy): import('./types.d.ts').Cand[] => [
         { x: cx, y: B - dy * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: B - dy * f, anchor: 'start' }, { x: cx - 0.5 * f, y: B - dy * f, anchor: 'end' }])
         .concat([{ x: cx, y: T - 0.45 * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: T - 0.45 * f, anchor: 'start' }, { x: cx - 0.5 * f, y: T - 0.45 * f, anchor: 'end' }]) : [])];
     const px2 = P.placeWord(xs2, xw, f, obs, c.paper ? { x: cx, y: B, k: 0.05, hard: true } : null);
@@ -474,7 +510,10 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
     const room = (q: Spot) => box0(q) >= 1 && box0(q) + ww <= G.w - 1 && q.y - 0.72 * f >= 0 && q.y + 0.2 * f <= B;
     // (a curve's line, a gridline or a cut-off's rule through the name is a hit as well as any word, ring or tick)
     const cut = (q: Spot) => P.boxScore([box0(q), q.y - 0.72 * f, box0(q) + ww, q.y + 0.2 * f], { ...nameOb, boxes: [] });
-    const hit = (q: Spot) => cut(q) + taken.filter((t) => box0(q) < t[2]! && box0(q) + ww > t[0]! && q.y - 0.72 * f < t[3]! && q.y + 0.2 * f > t[1]!).length;
+    const onWord = (q: Spot) => taken.filter((t) => box0(q) < t[2]! && box0(q) + ww > t[0]! && q.y - 0.72 * f < t[3]! && q.y + 0.2 * f > t[1]!).length;
+    // (a dot's name's leader through the name is a hit too: "This case" stood on the leader of "Cirrhosis, CSPH", ncph/relation at engine ee31496)
+    const onLead = (q: Spot) => leads.filter((l) => leadHitsBox(l, [box0(q), q.y - 0.72 * f, box0(q) + ww, q.y + 0.2 * f] as Box)).length;
+    const hit = (q: Spot) => cut(q) + onWord(q) + onLead(q);
     const rows = Math.max(1, Math.floor((B - T) / (0.8 * f))), dys = Array.from({ length: rows }, (_, i) => 0.9 + i * 0.8);
     // (beside each ring first, one gap off it; then beside the case's upright and each x cut-off's, with a leader to the nearest ring)
     const sideOf = (rx: number, ry: number, k: number): Spot[] => [
@@ -594,12 +633,12 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       return m.r + (m.pen?.w ?? 0) / 2 - Math.hypot(nx - m.cx, ny - m.cy);
     };
     const hit = marks.some((m) => m.k === 'circle' && reach(m) > 0);
-    return hit ? [{ ...q, halo: { color: lk('plot.bg').fill!, w: 3 } }] : [];
+    return hit ? [{ ...q, halo: { color: clean ? ground : lk('plot.bg').fill!, w: 3 } }] : [];
   });
   const shapes: Shape[] = [...panelShapes, ...zoneShapes, ...gridGapped, ...cutShapes, ...xCutShapes, ...legendShapes,
     ...(G.ag && !fits ? altShapes : []), ...axisShapes, ...stepShapes, ...atShapes, ...walkShapes, ...lineShapes, ...leadShapes, ...dotShapes,
     ...numbersOver, ...wordShapes];
-  // the walks sit under the lines in 2D's order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
+  // the walks sit under the lines in the order (walks, arrows, lines, leads, dots, names): walks above are pushed with arrows; keep that order
   return { frame: { w, h, shapes, label }, G, fits, crowded, names: { placed: named2.placed, groups, dr } };
 }
 
@@ -627,7 +666,7 @@ export function curveFrame(spec: CurveSpec, c: ChartCtx): CurveOut {
   return own > h + 0.5 ? { ...out, frame: { ...out.frame, want: Math.round(own) } } : out;
 }
 
-/** The same frame with the case's line at x (shown units): the line glides after its goal while the words stand where they were placed (2D moveAt: a frame of the glide moves that line and nothing else). */
+/** The same frame with the case's line at x (shown units): the line glides after its goal while the words stay put (moveAt: a frame of the glide moves that line and nothing else). */
 export function withAtX(out: CurveOut, x: number): Frame {
   const G = out.G, px = G.L + (G.R - G.L) * (clamp(x, Math.min(G.x0, G.x1), Math.max(G.x0, G.x1)) - G.x0) / ((G.x1 - G.x0) || 1);
   return { ...out.frame, shapes: out.frame.shapes.map((s) => (s.k === 'line' && s.key === 'cv-at' ? { ...s, x1: px, x2: px } : s)) };

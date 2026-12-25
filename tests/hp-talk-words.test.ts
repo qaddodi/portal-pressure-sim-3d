@@ -10,7 +10,7 @@ type Deck = { id: string; slides: Slide[]; objectives?: string[]; checks?: strin
 
 const dir = new URL('../src/decks/hp/data/', import.meta.url);
 const decks: Deck[] = [];
-for (const f of readdirSync(dir).filter((n) => n.endsWith('.copied.ts')).sort()) decks.push(((await import(new URL(f, dir).href)) as { DECK: Deck }).DECK);
+for (const f of readdirSync(dir).filter((n) => n.endsWith('.ts')).sort()) decks.push(((await import(new URL(f, dir).href)) as { DECK: Deck }).DECK);
 
 /** Every string a learner sees on screen: title, line, caveat, the question and its answer, the case, compare buttons' words, a criteria card's rows, table row titles; never the notes. */
 function screen(v: unknown, key = ''): string[] {
@@ -71,18 +71,19 @@ test('PSVD: the score slide teaches the Baveno VIII score its card draws, and th
   for (const s of n) for (const t of [...screen(s), s.notes ?? '']) assert.doesNotMatch(t, /incomplete septal cirrhosis/, `${s.id}: the lesion is incomplete septal fibrosis`);
 });
 
-test('the kidney talk stands on the blood pressure: every slide after the APP slide keys the MAP or the IAP, and its objectives name the hold lines (his Q9)', () => {
+test('the kidney talk stands on the blood pressure: a slide keys the MAP, the IAP or a kidney reading; when to hold carvedilol is Carvedilol\'s (his 21 talks, 23 Dec)', () => {
   const k = decks.find((d) => d.id === 'kidney')!;
   // (the kidney readings joined on 11 Dec: Mohammad took all seven kidney-tile slides, "Take all 7", and the talk's rebuild opens on two kidneys, so a slide may key the urine sodium or the renin)
-  for (const s of k.slides) for (const key of s.key ?? []) if (s.id !== 'pressure') assert.ok(['map', 'iap', 'asc', 'una', 'renin'].includes(key), `kidney/${s.id} keys ${key}`);
+  for (const s of k.slides) for (const key of s.key ?? []) assert.ok(['map', 'iap', 'asc', 'una', 'renin'].includes(key), `kidney/${s.id} keys ${key}`);
   const obj = k.objectives!.join(' ');
-  assert.match(obj, /systolic BP/); assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
+  assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
 });
 
-test('pregnancy: with red wale marks banding is usually preferred, and the card says she responds well to propranolol (his yes, 8 Dec, which supersedes his 4 Dec pick of the six wordings)', () => {
+// (his "give both choices then", 23 Dec, replaces the 8 Dec "banding is usually preferred")
+test('pregnancy: with red wale marks propranolol alone or banding in its place is reasonable, and the card says she responds well to propranolol', () => {
   const s = decks.find((d) => d.id === 'pregnancy')!.slides.find((x) => x.id === 'propranolol')!;
-  assert.match(s.line!, /banding is usually preferred/); assert.match(s.caveat!, /responds well to propranolol, so the pressure falls/);
-  assert.match(decks.find((d) => d.id === 'pregnancy')!.checks!.flat().join(' '), /band ligation is usually preferred in pregnancy/);
+  assert.match(s.line!, /Propranolol alone or banding in its place is reasonable/); assert.match(s.caveat!, /responds well to propranolol, so the pressure falls/);
+  assert.match(decks.find((d) => d.id === 'pregnancy')!.checks!.flat().join(' '), /either propranolol alone or band ligation in its place is reasonable in pregnancy/);
   for (const d of decks) for (const t of [...d.slides.flatMap((x) => screen(x)), ...screen(d.checks), ...sayOf(d.id)]) assert.doesNotMatch(t, /marks mark/, `${d.id}: "red wale marks mark"`);
 });
 

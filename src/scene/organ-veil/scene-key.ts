@@ -26,7 +26,7 @@ function reads(m: ShaderMaterial): Record<string, boolean> {
 }
 
 interface Renderable {
-  isMesh?: boolean; isLine?: boolean; isPoints?: boolean; isSkinnedMesh?: boolean; isInstancedMesh?: boolean; count?: number;
+  isMesh?: boolean; isLine?: boolean; isPoints?: boolean; isSkinnedMesh?: boolean; isInstancedMesh?: boolean; count?: number; instanceMatrix?: { version: number };
   geometry?: { id: number; attributes: Record<string, { version: number }>; index: { version: number } | null; drawRange: { start: number; count: number } };
   material?: Material | Material[];
 }
@@ -57,8 +57,9 @@ export class KeyHash {
   }
 }
 
-/** The key of everything drawn on `mask`'s layers by `cam`, in a target `w` x `h`. NaN when it cannot say. Call after the scene's matrices are current (`scene.updateMatrixWorld()`). */
-export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, h: number, extra: ArrayLike<number> = [], objects?: readonly Object3D[]): number {
+/** The key of everything drawn on `mask`'s layers by `cam`, in a target `w` x `h`; uniforms named in `skip` are left out. NaN when it cannot say. */
+/** Call after the scene's matrices are current (`scene.updateMatrixWorld()`). */
+export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, h: number, extra: ArrayLike<number> = [], objects?: readonly Object3D[], skip?: ReadonlySet<string>): number {
   const k = new KeyHash();
   k.num(w); k.num(h); k.nums(extra);
   k.nums(cam.matrixWorld.elements); k.nums(cam.projectionMatrix.elements);
@@ -73,14 +74,14 @@ export function sceneKey(scene: Object3D, cam: Camera, mask: number, w: number, 
     const g = r.geometry;
     k.num(g.id); k.num(g.drawRange.start); k.num(g.drawRange.count); k.num(g.index ? g.index.version : -1);
     for (const n in g.attributes) k.num(g.attributes[n]!.version);
-    if (r.isInstancedMesh) k.num(r.count ?? 0);
+    if (r.isInstancedMesh) { k.num(r.count ?? 0); k.num(r.instanceMatrix?.version ?? -1); }
     for (const m of Array.isArray(r.material) ? r.material : [r.material]) {
       k.num(m.id); k.num(m.version); k.num(+m.visible); k.num(m.opacity); k.num(+m.transparent); k.num(m.side);
       const sm = m as ShaderMaterial;
       if (sm.uniforms) {
         const used = reads(sm);
         for (const n in sm.uniforms) {
-          if (n in used && !used[n]) continue;   // (a per-frame uniform this program never reads)
+          if ((n in used && !used[n]) || skip?.has(n)) continue;   // (a per-frame uniform this program never reads, or one the asker leaves out)
           k.value(sm.uniforms[n]!.value);
         }
       } else {

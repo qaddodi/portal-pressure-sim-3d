@@ -1,4 +1,4 @@
-// Tests > Ascites (2D instruments.js createAbdomen; the one instrument layout, docs/approved/instrument-layout.md): the fluid as a belly that fills, the abdominal pressure as the dial beside it
+// Tests > Ascites (instruments.js createAbdomen; the one instrument layout, docs/approved/instrument-layout.md): the fluid as a belly that fills, the abdominal pressure as the dial beside it
 // (Mohammad, 3 Dec 2026: the gauge returns), the tap's three numbers (SAAG, fluid protein, fluid albumin) as figure rows, and what the learner changes: serum albumin, diuretics, and paracentesis
 // (litres, albumin, Drain). Pure here: the view of a frame, the belly's fill and the dial's frame.
 import type { Frame, Shape } from '../../charts/scene.ts';
@@ -8,27 +8,28 @@ import type { Rgba } from '../../charts/colour.ts';
 import { withAlpha } from '../../charts/colour.ts';
 import { fmt, fmtG } from '../../charts/fmt.ts';
 import { SAAG_PORTAL } from '../../../engine/hales/portal/ascites-cuts.js';
-import { SEV, GRADE, GRADE_TIP, IAP_MAX, iapSev, IAP_WORD, IAP_SAY, r1 } from '../copied/abdomen-slice.copied.js';
+import { SEV, IAP_MAX, IAP_HIGH, IAP_VERY_HIGH, IAP_BANDS, iapReading, r1 } from '../kit/abdomen-slice.js';
 import type { M } from '../frame.ts';
 import { ALBUMIN_PER_L, DIURETICS_PANE, LVP_OVER_L, PER_L_TEXT, litres1, lvpAlbuminText } from '../../../decks/lvp-albumin.ts';
 
-export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: 2D `a.volume > 150`)
-export { IAP_MAX, IAP_SAY, IAP_WORD, GRADE, GRADE_TIP };
+export const FLUID_MIN_ML = 150;   // (below this there is nothing to tap: `a.volume > 150`)
+export { IAP_MAX };
 
-/** The 2D labels and tips this pane writes that are not tables (instruments.js createAbdomen). tests/b11-abdomen.test.ts checks each against the 2D source when it is at hand. */
+/** The labels and tips this pane writes that are not tables (instruments.js createAbdomen). tests/b11-abdomen.test.ts checks each against the source when it is at hand. */
 export type AbTab = 'belly' | 'fluid';
 export const WORDS = {
   drain: 'Drain', noAscites: 'No ascites', albumin: 'Albumin', optional: 'Optional', advised: 'Advised',
   serumAlbumin: 'Serum albumin', diuretics: 'Diuretics', diureticsSub: DIURETICS_PANE.sub,
   diureticsTip: DIURETICS_PANE.tip,
-  iapKey: 'Intra-abdominal pressure', iap: 'IAP', iapTip: '≥12 mmHg: intra-abdominal hypertension · ≥20 mmHg: abdominal compartment syndrome',
-  dialTip: 'Intra-abdominal pressure (IAP). IAP ≥12 mmHg: intra-abdominal hypertension (IAH). IAP ≥20 mmHg: abdominal compartment syndrome.',
+  iapKey: 'Intra-abdominal pressure', iap: 'IAP',
+  dialTip: `Intra-abdominal pressure (IAP). The dial marks high pressure at ${IAP_HIGH} mmHg and very high pressure at ${IAP_VERY_HIGH} mmHg. `
+    + `Abdominal compartment syndrome requires sustained IAP >${IAP_VERY_HIGH} mmHg with new organ dysfunction.`,
   paracentesis: 'Paracentesis', volume: 'Volume to drain', volumeToDrain: 'Volume to drain, liters', decrease: 'Decrease volume to drain', increase: 'Increase volume to drain',
   // (the head's two views, Mohammad, 10 Dec 2026: "option 3" and "2" on the names: Abdomen | Fluid balance)
   views: [['belly', 'Abdomen'], ['fluid', 'Fluid balance']] as const, viewsAria: 'Ascites view',
   tiles: ['SAAG', 'Fluid protein', 'Fluid albumin'], unit: 'g/dL', none: 'No ascites to sample', little: 'Too little ascites to sample',
 } as const;
-// (the 2D card gives one dose, the rule's high end, ALBUMIN_PER_L[1]; the cut-off and the grams are the shared rule's, decks/lvp-albumin.ts)
+// (the card gives one dose, the rule's high end, ALBUMIN_PER_L[1]; the cut-off and the grams are the shared rule's, decks/lvp-albumin.ts)
 const HI = ALBUMIN_PER_L[1];
 export const albuminTip = (L: number, warn: boolean): string => (warn
   ? `For >${LVP_OVER_L} L, give albumin (${Math.round(L * HI)} g, ${HI} g per liter of ascites removed) to prevent post-paracentesis circulatory dysfunction.`
@@ -63,6 +64,8 @@ export const albuminLine = (L: number, on: boolean): string => {
   return on ? `${Math.round(L * HI)} g · ${rule}` : `${rule[0]!.toUpperCase()}${rule.slice(1)}`;
 };
 
+export const iapLabel = (number: string, word: string) => `${WORDS.iapKey} ${number.replace('<', 'less than ')}, ${word.toLowerCase()}`;
+
 export interface AbView {
   num: string; grade: string; gradeTip: string; sev: string; trend: string; rate: string; rateDir: 'up' | 'down' | 'steady';
   iap: number; iapNum: string; iapV: string; iapWord: string; iapRate: string; iapSev: string;
@@ -87,7 +90,7 @@ function tapNumbers(m: unknown, params: unknown): ReturnType<typeof tapOf> | nul
   return a ? tapOf(a.volume, a.albumin, (params as { albumin?: number } | null)?.albumin, a.totalProtein) : null;
 }
 
-/** The pane's readings from a frame's metrics and the patient's settings (2D createAbdomen update). `rate` is the held balance (balance-hold.js), or null before one.
+/** The pane's readings from a frame's metrics and the patient's settings (createAbdomen update). `rate` is the held balance (balance-hold.js), or null before one.
  *  `course`: the balance in mL a day a playing case says for its day (case/rate.ts, from the course's days); it stands in for the live rate in the line and the words under the litres, so the
  *  card reads the same on every device and at every moment of a stop. */
 export function abView(m: M, params: M, held: number | null, course: number | null = null): AbView | null {
@@ -96,16 +99,14 @@ export function abView(m: M, params: M, held: number | null, course: number | nu
   const tapped = a.volume > FLUID_MIN_ML;
   const r = course ?? a.ratePerDay, trend = Math.abs(r) < (course != null ? 50 : 20) ? 'steady' : r > 0 ? 'building up' : 'resolving';
   const rk = Number.isFinite(r) ? Math.round(r) : r;
-  const sev = iapSev(a.iap), p = params ?? {};
+  const { n, sev, word } = iapReading(a.iap), p = params ?? {};
   const saag = tapNumbers(m, params)!.saag;
   const b = course != null ? Math.round(course / 100) * 100 || 0 : held;
-  const iapN = Math.max(0, Math.round(a.iap) || 0);
   return {
     num: fmt(a.volume / 1000, 1), grade: a.grade > 0 ? 'Ascites' : ascitesTrace(a) ? 'Trace fluid' : 'No free fluid', gradeTip: '',   /* (the volume alone: a clinical grade needs an examination or an ultrasound, which a gauge has not done; reviewer, 24 Nov 2026) */ sev: (SEV as string[])[a.grade] || 'danger',
     trend: `${r > 0 ? '+' : ''}${fmt(rk, 0)} mL a day · ${trend}`,
     rate: rateText(b, a.volume / 1000), rateDir: b == null || b === 0 || !(a.volume / 1000 >= REFILL_HIDE_L) ? 'steady' : b > 0 ? 'up' : 'down',
-    iap: a.iap, iapNum: `${fmt(iapN, 0)} mmHg`, iapWord: (IAP_SAY as string[])[a.iap >= 20 ? 2 : a.iap >= 12 ? 1 : 0]!, iapSev: sev,
-    iapV: fmt(iapN, 0), iapRate: sev === 'ok' ? '' : (IAP_WORD as Record<string, string>)[sev]!,
+    iap: a.iap, iapNum: `${n} mmHg`, iapWord: word, iapSev: sev, iapV: n, iapRate: sev === 'ok' ? '' : word,
     tapped, saag: tapped ? fmt(saag, 1) : '—', protein: tapped ? fmt(a.totalProtein, 1) : '—', albumin: tapped ? fmt(a.albumin, 1) : '—',
     tipSaag: tapped ? `SAAG ${fmt(r1(p.albumin), 1)} − ${fmt(r1(a.albumin), 1)} = ${fmt(saag, 1)} g/dL. SAAG ≥${SAAG_PORTAL} g/dL indicates portal hypertension.` : null,
     why: a.volume < 1 ? WORDS.none : WORDS.little,
@@ -114,9 +115,9 @@ export function abView(m: M, params: M, held: number | null, course: number | nu
   };
 }
 
-/** The belly's fluid, as 2D writes it (instruments.js riseTxt: risen by sliding up inside the belly, whole percents; `fill` is 0 to 1). */
+/** The belly's fluid, (instruments.js riseTxt: risen by sliding up inside the belly, whole percents; `fill` is 0 to 1). */
 export const riseTxt = (fill: number): string => `0px ${100 - Math.round(fill * 100)}%`;
-/** The daily balance's arrow (2D rateLabel). */
+/** The daily balance's arrow (rateLabel). */
 export const RATE_ARROW = { up: '▲', down: '▼', steady: '' } as const;
 
 const sevTok = (s: string): string => (s === 'danger' ? 'danger' : s === 'caution' ? 'caution' : 'ok');
@@ -128,7 +129,7 @@ const ink = (pal: Palette, tok: string): Rgba => (pal.has(`${tok}-ink`) ? pal.to
 export const DIAL_NUM_Y = 63, DIAL_NUM_HALF = 0.5 * 25 * 0.85, DIAL_GAP = 3.5;
 
 /** The abdominal pressure as the left half of a dial: 0 at the bottom, 30 mmHg at the top, green below 12, amber to 20, red above; the coloured arc fills to the reading and a knob rides the ring.
- *  One drawing in a 76 × 128 box (2D iapDial), scaled to the box. `shown` is the knob's value as it glides, the reading otherwise. */
+ *  One drawing in a 76 × 128 box (iapDial), scaled to the box. `shown` is the knob's value as it glides, the reading otherwise. */
 export function dialFrame(iap: number, shown: number, w: number, h: number, pal: Palette): Frame {
   const k = w / 76, C = 64, R = 56, TX = 42, X = (x: number) => (x + 12) * k, Y = (y: number) => y * k;
   const pt = (v: number, r: number): [number, number] => { const t = Math.PI / 2 + (v / IAP_MAX) * Math.PI; return [C + r * Math.cos(t), C + r * Math.sin(t)]; };
@@ -138,16 +139,16 @@ export function dialFrame(iap: number, shown: number, w: number, h: number, pal:
     return out;
   };
   const shapes: Shape[] = [];
-  const n = Math.max(0, Math.round(iap) || 0), v = Math.min(n, IAP_MAX), sev = iapSev(v);
-  const bands: [number, number, string][] = [[0, 12, 'ok'], [12, 20, 'caution'], [20, 30, 'danger']];
-  for (const [a, b, s] of bands) {
+  const { n, sev, word } = iapReading(iap);
+  shown = Math.max(0, Math.min(IAP_MAX, shown));
+  for (const [a, b, s] of IAP_BANDS) {
     const a1 = a ? a + 0.3 : a, b1 = b < IAP_MAX ? b - 0.3 : b, col = pal.tok(sevTok(s));
     shapes.push({ k: 'path', pts: arc(a1, b1, R), pen: { color: withAlpha(col, 0.2), w: 7 * k }, key: `band-${s}` });
     const to = Math.min(b1, Math.max(a1, shown));
     if (to > a1 + 1e-6) shapes.push({ k: 'path', pts: arc(a1, to, R), pen: { color: col, w: 7 * k }, key: `live-${s}` });
   }
   const f = Math.max(12.2 * (76 / w) , 8.5) * k;   // (the small words are 12 px on the screen at least, however small the dial is drawn)
-  for (const tv of [12, 20]) {
+  for (const tv of [IAP_HIGH, IAP_VERY_HIGH]) {
     const [x0, y0] = pt(tv, R + 5), [x1, y1] = pt(tv, R + 9);
     shapes.push({ k: 'line', x1: X(x0), y1: Y(y0), x2: X(x1), y2: Y(y1), pen: { color: pal.tok('text-3'), w: 1.2 * k, cap: 'round' } });
     const rr = Math.max(R + 5 + 0.5 * (f / k), Math.min(R + 10 + 0.65 * (f / k), (C - (-12 + 2) - 0.6 * (f / k)) / Math.max(1e-6, Math.abs(Math.cos(Math.PI / 2 + (tv / IAP_MAX) * Math.PI)))));
@@ -160,15 +161,18 @@ export function dialFrame(iap: number, shown: number, w: number, h: number, pal:
   shapes.push({ k: 'circle', cx: X(kx), cy: Y(ky), r: 4.6 * k, fill: pal.tok('surface'), pen: { color: pal.tok(sevTok(sev)), w: 2.6 * k } });
   const sizeK = f / k;
   shapes.push({ k: 'text', x: X(TX), y: Y(43), s: 'IAP', size: Math.max(8.5, sizeK) * k, weight: 600, color: pal.tok('text-3'), anchor: 'middle', baseline: 'middle', ls: 0.06, key: 'key' });
-  shapes.push({ k: 'text', x: X(TX), y: Y(DIAL_NUM_Y), s: String(n), size: 25 * k, weight: 600, color: pal.tok('text'), anchor: 'middle', baseline: 'middle', ls: -0.015, key: 'n' });
+  // A tenth at a band edge needs more room on the right. Keep the same type size and use the space inside the arc.
+  const wide = n.length > 2;
+  shapes.push({ k: 'text', x: X(wide ? 38 : TX), y: Y(DIAL_NUM_Y), s: n, size: 25 * k, weight: 600, color: pal.tok('text'),
+    anchor: 'middle', baseline: 'middle', ls: wide ? -0.045 : -0.015, key: 'n' });
   const yu = DIAL_NUM_Y + DIAL_NUM_HALF + DIAL_GAP + 0.5 * Math.max(8.5, sizeK);   // (the unit stands under the number's own bottom edge, whatever size the small words are drawn at)
   shapes.push({ k: 'text', x: X(TX), y: Y(yu), s: 'mmHg', size: Math.max(8.5, sizeK) * k, weight: 500, color: pal.tok('text-3'), anchor: 'middle', baseline: 'middle', key: 'unit' });
   const yw = yu + 3.5 + 0.72 * Math.max(9, sizeK);
-  const word = (IAP_WORD as Record<string, string>)[sev]!, fw = Math.max(9, sizeK) * k;
+  const fw = Math.max(9, sizeK) * k;
   const tw = word.length * 0.58 * fw, dy = Math.max(Math.abs(yw - C), Math.abs(yw - 0.72 * Math.max(9, sizeK) - C)), half = Math.sqrt(Math.max(0, (R - 4) ** 2 - dy * dy));
   // (the word under the unit is left out when it no longer fits inside the half circle; the number's colour and the arc still say how high it is)
   if (!(tw / 2 / k > C - TX || TX - tw / 2 / k < C - half)) {
     shapes.push({ k: 'text', x: X(TX), y: Y(yw), s: word, size: fw, weight: 600, color: ink(pal, sevTok(sev)), anchor: 'middle', baseline: 'middle', key: 'word' });
   }
-  return { w, h, shapes, label: `Intra-abdominal pressure ${n} mmHg, ${word.toLowerCase()}` };
+  return { w, h, shapes, label: iapLabel(`${n} mmHg`, word) };
 }

@@ -12,6 +12,7 @@ import { CelScene } from '../src/scene/scene.ts';
 import { PostAA } from '../src/scene/post-aa.ts';
 import { PostDof } from '../src/scene/post-dof.ts';
 import { GlowFx } from '../src/scene/glow-fx.ts';
+import { OrganStill } from '../src/scene/organ-still.ts';
 import { ResistorLayer } from '../src/scene/circuit/resistors.ts';
 import { BleedLayer } from '../src/scene/disease/bleed.ts';
 import { LiverWeep } from '../src/scene/disease/weep.ts';
@@ -24,7 +25,7 @@ import { GL_FILES, allPrograms } from '../src/debug/gl-registry.ts';
 import { type Program } from '../src/debug/gl-programs.ts';
 import { glslFiles } from '../scripts/gl-scan.mjs';
 
-export const FIBRO = resolve('src', 'ui', 'tests', 'fibro', 'copied', 'fibro-gl.copied.js');
+export const FIBRO = resolve('src', 'ui', 'tests', 'fibro', 'kit', 'fibro-gl.js');
 
 export interface Loaded { programs: Program[]; scene: CelScene; auto: Record<string, Record<string, unknown>>; fibro: string; donors: ShaderMaterial[] }
 
@@ -35,7 +36,7 @@ const mats = (o: unknown, ...keys: string[]): ShaderMaterial[] => keys.flatMap((
 function lateMaterials(scene: CelScene): ShaderMaterial[] {
   const dof = new PostDof(() => false, null);
   const aa = new PostAA('msaa', dof);
-  const out: ShaderMaterial[] = [...aa.materials, ...mats(dof, 'gather', 'mix', 'copy'), ...new GlowFx().materials];
+  const out: ShaderMaterial[] = [...aa.materials, ...mats(dof, 'gather', 'mix', 'copy'), ...new GlowFx().materials, ...new OrganStill().materials];
   out.push(...mats(new AscitesLayer(), 'mats'));
   const res = new ResistorLayer();
   out.push((res as unknown as { material(): ShaderMaterial }).material());

@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import type { Vector2 } from 'three';
-import { CIRCUIT_TREES } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_TREES } from '../src/scene/circuit/data.ts';
 import { CircuitTubes, treeRunOn, treeRunOns } from '../src/scene/circuit/tubes.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { createLensShared } from '../src/scene/vessels/vessel-object.ts';

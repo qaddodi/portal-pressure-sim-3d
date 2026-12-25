@@ -5,6 +5,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { DERIVED, NOT_PIN_DERIVED, LEDGER, pinNow, stampOf, staleEntries } from '../scripts/pin-derived.mjs';
+import { patientRuns } from '../scripts/repin-patients.mjs';
+
+test('parallel generation keeps input order across batches and rejects an incomplete patient set', async () => {
+  const jobs = ['b', 'a', 'four', 'two', 'b', 'long', 'one'];
+  assert.deepEqual(await patientRuns('node:path', 'basename', jobs.map((id) => 'cases/' + id), 'test'), jobs);
+  assert.deepEqual(await patientRuns('node:path', 'basename', [], 'test'), []);
+  await assert.rejects(patientRuns('node:path', 'basename', ['ok', null], 'test'), { code: 'ERR_INVALID_ARG_TYPE' });
+});
 
 const text = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 

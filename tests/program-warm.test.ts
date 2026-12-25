@@ -145,7 +145,8 @@ const SITES: Record<string, { n: number; how: 'graph' | 'micro' | 'stand-in' | '
   'scene/materials/prototypes.ts': { n: 8, how: 'stand-in', why: 'the stand-ins themselves (8 sites: the four gut depth variants are one loop, the liver dew\'s three programs another)' },
   'scene/disease/weep.ts': { n: 2, how: 'stand-in', why: 'WEEP_FLAGS: the liver\'s dew and its runners\' trails (made when the liver is first bound, the first frame after the splash)' },
   'scene/lobule/dew.ts': { n: 3, how: 'micro', why: 'the lobule\'s dew, its big drops\' trails and its wash, made in the lobule\'s constructor with its marks' },
-  'scene/organs/layer.ts': { n: 3, how: 'graph', why: 'the organ seat, the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
+  'scene/organs/layer.ts': { n: 2, how: 'graph', why: 'the gut\'s depth pass (a mesh in each gut part\'s group, so on the boot graph with its organ), and the focus reveal\'s solid twin of an occluder\'s fill (solidTwinOf: the SAME shader source and defines as the organ\'s own fill, so the program is the one already compiled; only its uniforms and stencil state differ)' },
+  'scene/organ-still.ts': { n: 1, how: 'pass', why: 'the quad that lays the organs\' kept picture (a pass, not a scene object): compiled under the splash with passMaterials' },
   'scene/post-aa.ts': { n: 3, how: 'pass', why: 'the anti-aliasing pass\'s copy, FXAA and composite (the copy with the glow and the blur folded in, his pick 1A, 10 Dec 2026) programs: compiled under the splash with passMaterials, into the canvas\'s colour space' },
   'scene/post-dof.ts': { n: 3, how: 'pass', why: 'the depth-of-field quads (the focus band uses them on every device): compiled under the splash with passMaterials' },
   'scene/vessels/skin/skin-object.ts': { n: 2, how: 'graph', why: 'junction skins' },
@@ -188,9 +189,10 @@ test('every site that makes a shader material is accounted for: on the boot grap
 test('every pass material is on the warm-up list (nothing is a gap), named, and has its own program', async () => {
   const { PostAA } = await import('../src/scene/post-aa.ts');
   const { GlowFx } = await import('../src/scene/glow-fx.ts');
+  const { OrganStill } = await import('../src/scene/organ-still.ts');
   const { passMaterials, passWarmScene, uploaderMaterial } = await import('../src/scene/materials/warm.ts');
   const post = new PostAA('fxaa'), glow = new GlowFx();
-  const pm = passMaterials(post, glow);
+  const pm = passMaterials(post, glow, new OrganStill());
   const passSites = Object.entries(SITES).filter(([, s]) => s.how === 'pass').reduce((n, [, s]) => n + s.n, 0);
   assert.equal(pm.target.length - 2 + pm.canvas.length, passSites, 'every ShaderMaterial a pass makes is on the list (the two more in target are the uploader\'s and the organ map\'s plain materials)');
   assert.ok(pm.target.includes(uploaderMaterial));
@@ -199,17 +201,19 @@ test('every pass material is on the warm-up list (nothing is a gap), named, and 
   assert.equal(warm.children.length, pm.target.length);
   assert.equal(new Set(warm.children.map((c) => (c as Mesh).material)).size, pm.target.length);
   const keys = programsOf(warm);
-  assert.equal(keys.size, 5, 'DoF gather, mix, copy and the glow blur and lay are five different programs');
+  assert.equal(keys.size, 6, 'DoF gather, mix, copy, the glow blur and lay and the kept organs\' quad are six different programs');
 });
+
+// (one scene for the tests that only read the boot graph)
+let booted: Promise<InstanceType<typeof CelScene>> | undefined;
+const bootScene = () => (booted ??= (async () => { const sc = new CelScene(); await sc.organsBuilt; sc.constructMicro(); return sc; })());
 
 // 3 Dec (iPhone ?perf in a talk): "late programs ... body · 1 new: program · differs from its namesake by: 8388610", three's mask with hasPositionAttribute. A mesh whose geometry is still an empty
 // `new BufferGeometry()` at the boot's compile (the belly's flank line, the probes' beams, the Lobule's mark, the Circuit's resistor ribbons) compiled a program without the position bit, and the
 // program its filled geometry draws with linked at its first draw after the splash. The rule, over the whole boot graph: at the compile every drawable has a position attribute.
 test('the warm-up compiles every drawable as its filled geometry will draw: none is compiled without a position attribute', async () => {
   const { warmPrograms } = await import('../src/scene/materials/warm.ts');
-  const sc = new CelScene();
-  await sc.organsBuilt;
-  sc.constructMicro();
+  const sc = await bootScene();
   const empty: string[] = [];
   sc.scene.traverse((o) => { const g = (o as Mesh).geometry; if ((o as Mesh).material && g && !g.getAttribute('position')) empty.push(o.name || o.type); });
   assert.ok(empty.length > 0, 'the boot graph holds meshes whose geometry is filled later (the case this pins)');
@@ -221,4 +225,53 @@ test('the warm-up compiles every drawable as its filled geometry will draw: none
   // (an empty attribute draws nothing, as no attribute did)
   const flank = (sc.disease.landmarks as unknown as { flank: Mesh }).flank;
   assert.equal(flank.geometry.getAttribute('position').count, 0);
+});
+
+// 23 Dec (iPhone ?perf, 13.9 s to load): a plain start builds only what the first picture draws under the splash; the rest follows the lift.
+test('a plain start splits the warm-up: the first picture first, every other material after, the closer views last', async () => {
+  const { splitStart, splitForFirstPicture } = await import('../src/scene/materials/warm-split.ts');
+  // (25 Dec review F2: a talk or patient link built all 102 under the splash)
+  for (const q of ['', '?perf', '?perf&r=12', '?script=ascites', '?script=a&slide=3', '?script=a&at=x&r=1', '?preset=healthy', '?home=present']) assert.ok(splitStart(q), `${q} splits`);
+  for (const q of ['?utm_source=mail&utm_medium=text', '?fbclid=IwAR0x', '?gclid=1&perf', '?script=a&utm_source=mail']) assert.ok(splitStart(q), `${q}: a tag the app does not read changes nothing`);
+  for (const q of ['?capture=1', '?audit', '?script=ascites&capture']) assert.ok(!splitStart(q), `${q} builds everything under the splash`);
+  const sc = await bootScene();
+  const micro = [sc.lobule.group, sc.sinus.group];
+  const { first, rest } = splitForFirstPicture(sc.scene, micro);
+  const mats = (list: readonly Object3D[]) => new Set(list.flatMap((o) => [(o as Mesh).material].flat()).map((m) => m!.uuid));
+  const all: Object3D[] = [];
+  sc.scene.traverse((o) => { if ((o as Mesh).material) all.push(o); });
+  const covered = mats([...first, ...rest]);
+  assert.deepEqual(all.filter((o) => [(o as Mesh).material].flat().some((m) => !covered.has(m!.uuid))).map((o) => o.name || o.type), [], 'a material left out would link in a frame');
+  assert.ok(first.length > 0 && rest.length > first.length, `first ${first.length}, rest ${rest.length}`);
+  for (const o of first) for (let p: Object3D | null = o; p; p = p.parent) assert.ok(p.visible, `${o.name || o.type} is not shown at the start`);
+  const inMicro: number[] = [];
+  rest.forEach((o, i) => { for (let p: Object3D | null = o; p; p = p.parent) if (micro.includes(p as never)) { inMicro.push(i); break; } });
+  assert.ok(inMicro.length > 0 && inMicro[0]! === rest.length - inMicro.length, 'the closer views are built last');
+});
+
+test('after the lift, what has come into view since the split is asked for at once and not asked for again', async () => {
+  const { splitForFirstPicture, warmRest } = await import('../src/scene/materials/warm-split.ts');
+  const { Group, Mesh: MeshOf, MeshBasicMaterial, BufferGeometry: Geo, PerspectiveCamera } = await import('three');
+  const scene = new Group(), shown = new MeshOf(new Geo(), new MeshBasicMaterial()), later = new MeshOf(new Geo(), new MeshBasicMaterial()), never = new MeshOf(new Geo(), new MeshBasicMaterial());
+  later.visible = false; never.visible = false; scene.add(shown, later, never);
+  const split = splitForFirstPicture(scene);
+  assert.deepEqual([split.first.length, split.rest.length], [1, 2]);
+  const asked: unknown[] = [];
+  const gl = { compile: (o: unknown) => { asked.push(o); }, compileAsync: async (o: unknown) => o };
+  const job = warmRest(gl as never, split, scene, new PerspectiveCamera(), () => null, () => undefined, () => undefined);
+  job.buildShown();
+  assert.equal(asked.length, 0, 'nothing has come into view');
+  later.visible = true;
+  job.buildShown();
+  job.buildShown();
+  assert.deepEqual(asked, [later], 'the one that came into view, once');
+  job.cancel();
+});
+
+test('the warm-up waits for what the address names to open, and no longer than its cap', async () => {
+  const { linkShown, whenLinkShown } = await import('../src/boot/link-shown.ts');
+  linkShown();
+  let beats = 0;
+  await whenLinkShown(() => { beats++; });
+  assert.equal(beats, 0, 'an address already open is not waited for');
 });

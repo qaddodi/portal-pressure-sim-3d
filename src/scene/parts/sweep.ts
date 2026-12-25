@@ -2,9 +2,10 @@
 // materials and textures by hand, and every list missed some: a split orbit's twin left about 170 of them (139 geometries, the gut's depth
 // passes, the glow masks, the dew, the circuit's plate) on every slide it was left. The root cause is a hand list that has to keep up with every
 // part; so after the parts have let go, the scene's own graph is walked and whatever it holds that no other live scene holds is disposed.
-// Shared things (the page's textures, a geometry two figures draw) are kept by asking every live scene what it holds; a render target's texture is
-// never touched (its target owns it), and three uploads a disposed geometry, material or data texture again if one is ever drawn later.
+// Shared things (the page's textures, a geometry two figures draw) are kept by asking every live scene what it holds; a render target's texture, colour
+// or depth, is never touched (its target owns it), and three uploads a disposed geometry, material or data texture again if one is ever drawn later.
 import type { Object3D, Texture } from 'three';
+import { targetTexture } from '../materials/target-texture.ts';
 
 /** What a scene shows of itself to the sweep: the roots of its graph. */
 export interface Swept { readonly uploadRoots: Object3D[] }
@@ -21,7 +22,7 @@ function texturesIn(v: unknown, into: Set<Held>): void {
   if (!v || typeof v !== 'object') return;
   if (Array.isArray(v)) { for (const x of v) texturesIn(x, into); return; }
   const t = v as Partial<Texture>;
-  if (t.isTexture && !t.isRenderTargetTexture) into.add(t as Texture);
+  if (t.isTexture && !targetTexture(t)) into.add(t as Texture);
 }
 interface Drawn { geometry?: Disposable; material?: Disposable | Disposable[] }
 interface WithUniforms { uniforms?: Record<string, { value?: unknown } | undefined>; map?: unknown; alphaMap?: unknown }

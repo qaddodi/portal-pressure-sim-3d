@@ -23,7 +23,7 @@ void main() {
   c.xy += vP * 2.0 / uRes * c.w;
   gl_Position = c;
 }`;
-import { UNITS_PER_SCENE as U } from '../frame2d.ts';
+import { UNITS_PER_SCENE as U } from '../figure-frame.ts';
 import { rawColor } from '../materials/cel.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { NETWORK } from '../vessels/network.ts';
@@ -86,7 +86,7 @@ export class EmbolMarks {
   constructor() {
     for (const v of NETWORK) {
       if (v.kind !== 'collateral' || v.feeder || v.pts.length < 2) continue;
-      this.add(v.id, midOf(v.pts), v.radius * U * RING_K, 1e9);   // (2D units: the open vessel's radius times the ring's size)
+      this.add(v.id, midOf(v.pts), v.radius * U * RING_K, 1e9);   // (figure units: the open vessel's radius times the ring's size)
     }
     this.applyLook('light');
   }

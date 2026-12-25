@@ -6,7 +6,7 @@ import { fitPlace } from '../src/ui/tests/pane-need.ts';
 import { HEAD_H } from '../src/ui/tests/place.ts';
 import { AROUND } from '../src/ui/tests/pane-need.ts';
 import { tipsChartH, TIPS_ABOVE, TIPS_CHART_MIN } from '../src/ui/tests/ir/tips-figure.ts';
-import { figLayout } from '../src/ui/tests/ir/copied/figure-parts.copied.js';
+import { figLayout } from '../src/ui/tests/ir/kit/figure-parts.js';
 import { useCase, CASE_OFF } from '../src/ui/case/store.ts';
 
 const lay = (w: number) => figLayout(w - 32, { labels: true, chart: true }) as { heroH: number; chH: number };

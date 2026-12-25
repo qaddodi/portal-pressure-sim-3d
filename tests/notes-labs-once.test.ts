@@ -8,7 +8,7 @@ import { handoutHTML } from '../src/ui/deck/handout.ts';
 const tablesOf = (html: string): string[] => [...html.matchAll(/<table class="labs">[\s\S]*?<\/table>/g)].map((m) => m[0]);
 
 test('a lab table the notes printed before, the same readings, is not printed again', async () => {
-  const d = (await loadBuiltin('masld'))!;
+  const d = (await loadBuiltin('spleen'))!;
   assert.ok(d.slides.filter((s) => s.tiles?.keys?.includes('plt')).length >= 2, 'the talk shows the platelets on more than one slide');
   const html = handoutHTML(d, d.slides.map(() => ({ plt: 183, hb: 13.1 })));
   const tables = tablesOf(html);

@@ -1,4 +1,4 @@
-// The vitals monitor as a frame (2D vitals-monitor.js, vitals-gl.js): a black bedside monitor with the schematic EKG strip across the top and up to three vital signs under it as large
+// The vitals monitor as a frame (vitals-monitor.js, vitals-gl.js): a black bedside monitor with the schematic EKG strip across the top and up to three vital signs under it as large
 // numbers (hr, map, co, hb). The numbers are the model's own mean over a breath (or a slide's settled ones); a reading past its cut-off takes the monitor's alarm colour. The pressure is
 // written as at the bedside, 120/80 (93). hold: true adds a rail under the numbers with both carvedilol hold lines of Baveno VIII 4.6 (MAP 65, systolic 90); rail: 'hb' puts
 // a plot of the hemoglobin over the next 48 hours where the EKG strip was (owner, 4 Dec 2026, his pick 1a, docs/approved/vitals-hb.md): from the reading now to where it settles, on the
@@ -8,7 +8,7 @@ import { PAPER_FIGURE_MAX_PX } from '../paper-ink.ts';
 import { MAP_BETA_CUT, SBP_BETA_CUT } from '../../../engine/hales/portal/kidney-cuts.js';
 import { TRANSFUSE } from '../../../engine/hales/portal/transfusion-cuts.js';
 import { hbAfter } from '../../../engine/hales/portal/hb-refill.js';
-import { VITALS, vitalReading } from '../../tests/copied/vital-read.copied.js';
+import { VITALS, vitalReading } from '../../tests/kit/vital-read.js';
 import type { Rgba } from '../colour.ts';
 import { fmt } from '../fmt.ts';
 import { meanOf } from '../mean.ts';

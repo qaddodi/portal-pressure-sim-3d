@@ -11,7 +11,18 @@ import { ProfileMotion, follow2, restView, fadeAt } from '../src/ui/charts/profi
 import { beforeOf, fpFromFrame, profileInputs } from '../src/ui/charts/profile/data.ts';
 import { pressureRgb, pressureColour } from '../src/ui/charts/profile/pressure-colour.ts';
 import { profileEntry, profileSpecimen } from '../src/ui/charts/profile/entry.ts';
-import { ctxOf, eachLook, judge } from './charts-helpers.ts';
+import { ctxOf, eachLook, judge, eusCase } from './charts-helpers.ts';
+import { eusValid, eusValue, eusNotMeasurable, eusWhy, eusReason, readingGone, readingNotMeasurable, hvpgNotMeasurable } from '../src/engine/hv-flag.ts';
+import { eusOperands, eusSentence } from '../src/ui/charts/profile/wedge.ts';
+import { eusNote } from '../src/ui/tests/profile/eus-line.ts';
+import { refusalOf } from '../src/ui/tests/endo/eus-guard.ts';
+import { hiddenOf } from '../src/ui/tests/hidden.ts';
+import { spansNow } from '../src/ui/tests/profile/spans.ts';
+import { tableModel, type ResolvedRow } from '../src/ui/talk/table-model.ts';
+import { Engine } from '../src/engine/hales/portal/engine.js';
+import { defaultParams } from '../src/engine/hales/portal/scenario.js';
+import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
+import { tenthGap } from '../src/engine/hales/core/gap.js';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
 const memo = new Map<string, Promise<Fp>>();
@@ -19,7 +30,7 @@ const fpOf = (id: string) => { if (!memo.has(id)) memo.set(id, csphFingerprint(i
 const r1 = (v: number) => +v.toFixed(1);
 const CSPH_RECORDED = JSON.parse(readFileSync('tests/fixtures/csph-fingerprint.json', 'utf8')) as Fp;
 
-test('the stations and the profile the engine gives: the same eight pressures and gradients the 2D tool reads', async () => {
+test('the stations and the profile the engine gives: the same eight pressures and gradients the tool reads', async () => {
   assert.deepEqual(STATIONS, ['INT', 'CONF', 'RPV', 'SIN_R', 'CV_R', 'RHV', 'IVCS', 'RA']);
   const csph = profileOf(await fpOf('csph'))!;
   // The numbers are the recorded csph fingerprint's (tests/fixtures/csph-fingerprint.json, re-recorded with every pin move), never typed here:
@@ -106,9 +117,9 @@ test('the brace and the hatching: the brace\'s ends are braceD\'s, the stripes s
   for (let i = 1; i < cs.length; i++) assert.ok(Math.abs(cs[i]! - cs[i - 1]! - 8 * Math.SQRT2) < 1e-6, 'the stripes are 8 px apart');
 });
 
-test('the layout: names, zones and brackets fit as the 2D tool fits them, at phone and Mac widths', () => {
+test('the layout: names, zones and brackets fit, at phone and Mac widths', () => {
   const tw = twAt(13);
-  // the same numbers as the copied 2D code gives with this app's measure
+  // the same numbers as the copied code gives with this app's measure
   const wide = profileGeo(700, 280, 13, tw, false, SPANS);
   assert.equal(wide.fit.rows, 1);
   assert.deepEqual(wide.fit.names, ['Intestine', 'Portal vein', 'Pre-', 'Intra-', 'Post-', 'Hepatic vein', 'IVC', 'RA']);
@@ -159,9 +170,11 @@ test('the gridlines: every 5, every 10 over 40, every other where they would cro
   assert.equal(whole0(999), 300);
 });
 
-test('the colour of a pressure: the look\'s own pressure ramp (v2, src/scene/lenses/pressure-ramp.ts), in OKLab, from 0 to 35 mmHg (Dusk, option A, eb3ad35a: the ramp stops are pinned in pressure-ramp.test.ts, this holds the profile to them)', () => {
+test('the colour of a pressure: the look\'s own pressure ramp (v2, src/scene/lenses/pressure-ramp.ts), in OKLab, from 0 to the top of the ramp, 45 mmHg (Dusk, option A, eb3ad35a: the ramp stops are pinned in pressure-ramp.test.ts, this holds the profile to them)', () => {
   assert.deepEqual(pressureRgb('light', 0), [152, 185, 209]);
-  assert.deepEqual(pressureRgb('light', 35), [79, 2, 59], 'past the last stop: the last colour');
+  assert.deepEqual(pressureRgb('light', 30), [79, 2, 59], 'the 30 mmHg stop is still the approved Dusk end');
+  assert.deepEqual(pressureRgb('light', 45), [41, 0, 24], 'the ramp\'s last stop');
+  assert.deepEqual(pressureRgb('light', 99), [41, 0, 24], 'past the last stop: the last colour');
   assert.deepEqual(pressureRgb('light', -4), [152, 185, 209]);
   assert.deepEqual(pressureRgb('dark', 0), [213, 237, 254], 'the dark looks have their own ramp');
   assert.deepEqual(pressureRgb('soft', 0), [132, 162, 183]);
@@ -170,8 +183,8 @@ test('the colour of a pressure: the look\'s own pressure ramp (v2, src/scene/len
   assert.deepEqual(pressureColour('light', 0, 0.5), [152 / 255, 185 / 255, 209 / 255, 0.5]);
 });
 
-test('the glide: the shown numbers follow the goal on the 2D filter, blocks fade in, a hold takes the brackets out', async () => {
-  // follow2 is the 2D display-state filter: it settles on the target and never overshoots by much
+test('the glide: the shown numbers follow the goal on the filter, blocks fade in, a hold takes the brackets out', async () => {
+  // follow2 is the display-state filter: it settles on the target and never overshoots by much
   let v = 0, w = 0;
   for (let i = 0; i < 400; i++) { const r = follow2(v, w, 10, 1 / 60, 0.2, 0.005); v = r.v; w = r.w; assert.ok(v <= 10.2); }
   assert.equal(v, 10);
@@ -233,7 +246,7 @@ test('the frame: every piece in every look, no word under 12 px, nothing outside
       }
     });
   }
-  // the line starts and ends in the pressure ramp's colours at the first and last stations (the 2D gradient)
+  // the line starts and ends in the pressure ramp's colours at the first and last stations (the gradient)
   const c = ctxOf('light', 400), p = await of('csph'), plan = planProfile(400, 0, 13, goalOf(p, healthy, null), healthy, null, SPANS), f = profileFrameAtRest(plan, c);
   const strokes = f.shapes.filter((s) => s.k === 'path' && s.pen && s.pen.w === 3 && !s.pen.dash) as unknown as { k: 'path'; pts: number[]; pen: { color: readonly number[] } }[];
   assert.ok(strokes.length > 30);
@@ -364,7 +377,7 @@ test('a frame in the middle of a glide keeps the box; held, it has no bracket an
   assert.ok(words(f1).includes(words0(mid.shown.v[0]!)) && !words(f1).includes(words0(b.v[0]!)), 'the reading shown is the glide\'s, not the goal\'s');
   assert.ok(words(f2).includes('HVPG') && words(f2).includes('PPG'));
   const pen15 = (f: { shapes: readonly { k: string; pen?: { w: number } }[] }) => f.shapes.filter((s) => s.k === 'path' && s.pen?.w === 1.5).length;
-  assert.ok(pen15(f3) < pen15(f2), 'held: the brackets\' ticks and bars are out (the pills stay, as in 2D)');
+  assert.ok(pen15(f3) < pen15(f2), 'held: the brackets\' ticks and bars are out (the pills stay)');
   // (the readings are plain words, said once: under the plot in the bracket, and where the brackets are held back, in the plot's top right)
   assert.equal(words(f2).filter((w) => w === 'HVPG').length, 1, 'at rest: the bracket says HVPG, the top-right words have yielded');
   assert.equal(words(f3).filter((w) => w === 'HVPG').length, 1, 'held: the bracket\'s name is out, the readings stand in the top right');
@@ -373,16 +386,19 @@ test('a frame in the middle of a glide keeps the box; held, it has no bracket an
 
 
 test('Gut to Heart is spacier at the same height (23 Nov): zone names one word, "sinusoidal" in a bracket row, no unit or gridline numbers, no "Healthy" on the healthy line', async () => {
-  const { profileGeo: geo2D } = await import('../src/ui/charts/profile/layout.generated.js') as unknown as { profileGeo: typeof profileGeo };
+  const { profileGeo: geoBase } = await import('../src/ui/charts/profile/layout.generated.js') as unknown as { profileGeo: typeof profileGeo };
   const healthy = profileOf(await fpOf('healthy'))!, csph = profileOf(await fpOf('csph'))!;
   for (const [w, d] of [[300, 'phone-portrait'], [398, 'phone-portrait'], [430, 'tablet-portrait'], [720, 'desktop']] as const) {
     const c = ctxOf('dark', w, d), f = Math.max(12, c.type.sm), tw = twAt(f), h = heightFor(w, f, SPANS);
-    const old = geo2D(w, h, f, tw, false, SPANS), G = profileGeo(w, h, f, tw, false, SPANS);
-    assert.equal(G.need, old.need, `${w}: the floor of the card's height is the 2D tool's, so the card is as tall as before`);
+    const old = geoBase(w, h, f, tw, false, SPANS), G = profileGeo(w, h, f, tw, false, SPANS);
+    assert.equal(G.need, old.need, `${w}: the floor of the card's height is the tool's, so the card is as tall as before`);
     assert.ok(G.Z - G.T >= old.Z - old.T - 0.01, `${w}: the plot is never shorter than before`);
     if (old.zone.lines === 2) { assert.ok(G.T < old.T && G.zone.word, `${w}: the zone strip lost its second line`); assert.ok(G.Z - G.T > old.Z - old.T + 14, `${w}: the plot gained at least 14 px`); }
     for (let k = 0; k < SPANS.length; k++) assert.ok(G.brY(k) > G.Z && G.brY(k) < G.B, `${w}: bracket row ${k} stands in its band`);
-    for (let k = 1; k < SPANS.length; k++) { const pitch = G.brY(k) - G.brY(k - 1); assert.ok(pitch >= 1.2 * f && pitch <= old.brY(k) - old.brY(k - 1) + 0.01, `${w}: the bracket rows stand about 20 px apart (${pitch.toFixed(1)}), clear of each other and closer than the 2D tool's (24 Nov: wasted space between HVPG and PPG)`); }
+    for (let k = 1; k < SPANS.length; k++) {
+      const pitch = G.brY(k) - G.brY(k - 1);
+      assert.ok(pitch >= 1.2 * f && pitch <= old.brY(k) - old.brY(k - 1) + 0.01, `${w}: bracket rows about 20 px apart (${pitch.toFixed(1)}), closer than the old tool's (24 Nov)`);
+    }
     const plan = planProfile(w, h, f, goalOf(healthy, healthy, null), healthy, null, SPANS), fr = profileFrameAtRest(plan, c);
     const texts = fr.shapes.filter((s): s is TextShape => s.k === 'text'), words = texts.map((t) => t.s);
     assert.ok(!words.includes('Healthy') && !words.includes('HEPATIC'), `${w}: no name on the healthy line, one-word zones`);
@@ -474,4 +490,104 @@ test('a wide card sets the chart\'s words larger (24 Nov, Mohammad on the Mac: "
     const c = ctxOf('dark', w, 'desktop'), f = fitType(w, h, Math.max(12, c.type.sm)), plan = planProfile(w, h, f, goalOf(profOf([12, 8.1, 7.6, 6.9, 5.2, 4.6, 4, 3.5], 2.3, 4.1, 3), null, null), null, null, SPANS);
     assert.ok(plan.h <= h + 0.5, `${w}: the chart at ${f} px still fits its ${h} px box (${plan.h})`);
   }
+});
+
+test('the EUS-PPG has its own verdict (audit H3): left only, right only, every vein, reopened, normal and a valid zero; a null is never a 0 and no bracket is drawn without a number', async () => {
+  const live = async (w: Parameters<typeof eusCase>[0]) => { const c = await eusCase(w); return { ...c, fp: fpFromFrame({ P: c.P, metrics: c.m } as never) as Fp }; };
+  const brackets = (fp: Fp) => spansFor(['hvpg', 'eus', 'ppg'], fp).map((s) => s[0]);
+  const normal = await live('normal'), left = await live('left'), right = await live('right'), all = await live('all'), bc = await live('budd-chiari'), again = await live('reopened');
+  // normal and right only: the left vein is open, so the EUS-PPG is read, and the HVPG is read in whichever vein the catheter reaches
+  for (const c of [normal, right, again]) { assert.ok(eusValid(c.fp) && eusValid(c.m) && !eusNotMeasurable(c.fp)); assert.deepEqual(brackets(c.fp), ['hvpg', 'eus', 'ppg']); assert.equal(profileOf(c.fp)!.eus, c.fp.eus); }
+  assert.equal(right.fp.eus, 3.7, 'the right vein shut leaves the left needle its vein');
+  assert.equal(again.fp.eus, normal.fp.eus, 'a reopened vein reads again, as it did');
+  // left only: the HVPG still reads, the EUS-PPG does not, whatever raw sites say; the null is not a zero anywhere
+  assert.equal(left.m.gradients.eus, null);
+  assert.equal(left.fp.eus, null, 'the live frame carries no gap worked out from the two nodes');
+  assert.ok(!eusValid(left.fp) && eusNotMeasurable(left.fp) && !hvpgNotMeasurable(left.fp));
+  assert.ok(Number.isNaN(profileOf(left.fp)!.eus), 'the profile holds NaN for it, not 0');
+  assert.deepEqual(brackets(left.fp), ['hvpg', 'ppg']);
+  assert.ok(pillReadings(left.fp).every((p) => p.k !== 'eus'), 'no pill reads 0.0 for it');
+  assert.equal(eusReason(left.fp), 'left-hepatic-vein-shut');
+  assert.equal(eusWhy(left.fp), 'EUS-PPG not measurable: the left hepatic vein is blocked.');
+  assert.ok(readingGone('eus', left.fp) && readingNotMeasurable('eus', left.fp) && !readingNotMeasurable('hvpg', left.fp));
+  // every vein shut (and Budd-Chiari): neither gradient is read
+  for (const c of [all, bc]) { assert.ok(!eusValid(c.fp) && hvpgNotMeasurable({ ...c.fp, hvpgValid: false })); assert.deepEqual(brackets(c.fp), ['ppg']); }
+  // a fingerprint as the engine will make it (eus null where invalid, its flag and reason beside the two veins), and a stale one the engine's flag corrects
+  const fpL = { ...(left.fp as object), eus: null, lpv: 9.3, lhv: 7.4 } as Fp;
+  assert.ok(!eusValid(fpL) && !eusValid({ ...fpL, eus: 1.9, eusValid: false }) && eusValid({ eus: 1.9, eusValid: true, lpv: 9.3, lhv: 7.4 }));
+  assert.equal(eusReason({ eus: null, eusValid: false, eusReason: 'left-portal-vein-shut' }), 'left-portal-vein-shut');
+  assert.match(eusWhy({ eusValid: false, eusReason: 'left-portal-vein-shut' }), /left portal vein is blocked/);
+  // a valid zero is a reading: the bracket stays and reads 0.0
+  const zero = { eus: 0, lpv: 7.1, lhv: 7.1, hvpg: 1, ppg: 2, pv: 8, whvp: 6, fhvp: 5, at: left.fp.at } as unknown as Fp;
+  assert.ok(eusValid(zero) && eusValue(zero) === 0 && profileOf(zero)!.eus === 0);
+  assert.deepEqual(spansFor(['eus'], zero).map((s) => s[0]), ['eus']);
+  assert.ok(eusValue({ eus: null }) === null && eusValue({}) === null && eusValue({ eus: Number.NaN }) === null);
+  // the drawn chart: the bracket is there for a valid reading (zero included) and gone, with no number, where the engine says no
+  const draw = (fp: Fp) => {
+    const p = profileOf(fp)!, spans = spansFor(['hvpg', 'eus', 'ppg'], fp), plan = planProfile(420, 0, 13, goalOf(p, null, null), null, null, spans);
+    return profileFrameAtRest(plan, ctxOf('light', 420, 'desktop')).shapes.filter((x): x is TextShape => x.k === 'text').map((t) => t.s.trim());
+  };
+  assert.ok(draw(normal.fp).includes('EUS-PPG') && draw(normal.fp).includes('3.2'));
+  assert.ok(!draw(left.fp).includes('EUS-PPG') && draw(left.fp).includes('HVPG'));
+  assert.ok(draw(zero).includes('EUS-PPG') && draw(zero).includes('0.0'));
+  // the chart's sentence for a screen reader follows: operands when drawn, nothing for the EUS-PPG when not
+  assert.match(profileWords(profileInputs(normal.fp)!.goal, spansFor(['eus'], normal.fp)), /EUS-PPG 3\.2: left portal vein 8\.8 minus left hepatic vein 5\.6/);
+  assert.doesNotMatch(profileWords(profileInputs(left.fp)!.goal, spansFor(['eus'], left.fp)), /EUS-PPG/);
+});
+
+test('a failed right catheter leaves an open left EUS site readable in the procedure, pressure chart and table', () => {
+  const cells = (fp: Fp) => {
+    const row = { spec: { id: 'one', ref: true }, i: 0, f: fp, title: 'One', kicker: '' } as ResolvedRow;
+    return tableModel({ cols: ['hvpg', 'eus'], asc: false, of: ['one'] }, [row]).rows[0]!.cells.map((c) => c.kind);
+  };
+  for (const issue of ['occluded', 'communication', 'both closed']) {
+    const p = defaultParams();
+    Object.assign(p.catheter, { vein: 'R', wedged: true, communication: issue === 'communication' });
+    if (issue !== 'communication') Object.assign(p.thrombus, { RHV_IVC: 1 });
+    if (issue === 'both closed') Object.assign(p.thrombus, { LHV_IVC: 1 });
+    const e = new Engine({ params: p }), metrics = computeMetrics(e) as { gradients: { eus: number | null } };
+    const fp = fpFromFrame({ P: e.Pf || e.P, metrics } as never);
+    const live = spansNow(hiddenOf({ params: p, read: metrics })).map(([key]) => key);
+    assert.deepEqual(live, issue === 'both closed' ? ['ppg'] : ['eus', 'ppg']);
+    assert.ok(hvpgNotMeasurable(metrics) && hvpgNotMeasurable(fp), issue);
+    if (issue === 'both closed') {
+      assert.match(refusalOf(metrics), /left hepatic vein is blocked/);
+      assert.equal(eusValue(fp), null);
+      assert.deepEqual(cells(fp), ['blank', 'blank']);
+    } else {
+      assert.equal(refusalOf(metrics), '');
+      assert.ok(Number.isFinite(metrics.gradients.eus));
+      assert.equal(eusValue(fp), metrics.gradients.eus);
+      assert.deepEqual(spansFor(['hvpg', 'eus'], fp).map(([k]) => k), ['eus']);
+      assert.deepEqual(cells(fp), ['blank', 'ref']);
+    }
+  }
+  const old = { hvpgValid: false, eus: 1.9, lpv: 9.3, lhv: 7.4 };
+  assert.equal(eusValue(old), null, 'legacy fingerprints may contain an invalid raw subtraction');
+  assert.deepEqual(cells({ ...old, hvpgValid: true, wedgeValid: false }), ['blank', 'blank']);
+  assert.doesNotMatch(eusWhy(old), /left hepatic vein is blocked/);
+  assert.equal(eusValue({ hvpgValid: false, gradients: { eus: 0 } }), 0);
+  assert.equal(eusValue({ hvpgValid: false, gradients: { eus: 1, eusValid: false } }), null);
+});
+
+test('the EUS-PPG bracket stands over the PV and HV stations but its number is LPV less LHV (audit M3): both operands are written, and they reproduce the gradient to a tenth', async () => {
+  for (const w of ['normal', 'right'] as const) {
+    const c = await eusCase(w), fp = fpFromFrame({ P: c.P, metrics: c.m } as never) as Fp, o = eusOperands(fp.lpv as number, fp.lhv as number)!, gap = eusValue(fp)!;
+    assert.equal(r1(o.lpv - o.lhv), r1(gap), `${w}: ${o.lpv} less ${o.lhv} is the ${gap} the bracket prints`);
+    const note = eusNote(fp, true);
+    assert.equal(note.line, `EUS-PPG ${gap1(gap)} = LPV ${gap1(o.lpv)} \u2212 LHV ${gap1(o.lhv)}`);
+    assert.match(note.say, new RegExp(`^EUS-PPG ${gap1(gap)}: left portal vein ${gap1(o.lpv)} minus left hepatic vein ${gap1(o.lhv)}$`));
+    assert.equal(c.fp.eus, gap, 'the engine fingerprint prints the same gap');
+  }
+  // the gap is the difference of the two as printed, over a sweep (never a difference of the raw pressures)
+  let seed = 7;
+  const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  for (let i = 0; i < 400; i++) {
+    const lpv = 4 + rnd() * 30, lhv = 2 + rnd() * 25, gap = tenthGap(lpv, lhv) as number, o = eusOperands(lpv, lhv)!;
+    assert.equal(r1(o.lpv - o.lhv), r1(gap), `${lpv} ${lhv}`);
+    assert.equal(eusNote({ eus: gap, lpv, lhv }, true).line.includes(`${gap1(o.lpv)} \u2212`), true);
+  }
+  assert.equal(eusSentence(null, 5), null);
+  assert.deepEqual(eusNote({ eus: 1, lpv: 3, lhv: 2 }, false), { line: '', say: '' }, 'a hidden portal vein asks for no bracket and no line');
+  assert.equal(eusNote({ eus: null, lpv: 9.3, lhv: 7.4 }, true).line, 'EUS-PPG not measurable: the left hepatic vein is blocked.');
 });

@@ -15,15 +15,19 @@ import { controlsOf, type CompareOpt } from '../src/decks/controls.ts';
 import { variantStateOf, sliderOpt, replayOf, changesAction, type Seq, type Replay } from '../src/ui/talk/variant-state.ts';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 import { valueText, tokensOf } from '../src/ui/text/tokens.ts';
-import { tilesAt } from '../src/ui/cards/tiles-2d.ts';
+import { tilesAt } from '../src/ui/cards/tile-model.ts';
 import { LENS_IDS } from '../src/scene/lenses/model.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
+import { fnv } from '../src/ui/charts/baked/key.ts';
+import { memoAsync } from './disk-memo.ts';
 
 type Fp = Record<string, unknown> & { at?: { P?: ArrayLike<number>; Q?: ArrayLike<number> } };
 
 /** Buttons and sliders whose whole effect is drawn on the figure, not printed: `deck/slide` → the parameter path the figure draws. */
 export const FIGURE_ONLY: Readonly<Record<string, { path: string; why: string }>> = {
   'lobule/stain': { path: 'cirrhosis', why: 'the Cirrhosis button swaps the lobule for a cirrhotic one, and the trichrome stain is the whole point of the slide: the blue is the collagen the cirrhosis lays down (it prints no number; the later stain slides carry the HVPG)' },
+  'ncph/psvd-nodules': { path: 'cirrhosis', why: 'the Cirrhosis button swaps the lobule for a cirrhotic one beside the PSVD nodules, drawn on the figure (it prints no number)' },
+  'ncph/psvd-nodules-trichrome': { path: 'cirrhosis', why: 'the same Cirrhosis swap on the trichrome slide: the stain shows the collagen the cirrhosis lays down (no number printed)' },
   'tips-doppler/narrow': { path: 'stenosisSite', why: 'the narrowing moves along the stent, so the Doppler\'s jet moves with it; the gradient is the same' },
 };
 /** Controls known to show nothing yet: `deck/slide/label` → what they wait on. */
@@ -53,16 +57,30 @@ function flowsMoved(a: Fp | undefined, b: Fp | undefined): boolean {
   return false;
 }
 
+/** What decides a deck's verdict: this file's imports, stopping at the figure (src/scene) and React components; the lens list, the one value read from the scene, is in the salt. tests/bake-sig.test.ts holds the boundary. */
+export const MEMO_ENTRIES = ['tests/controls-effect-check.ts'], MEMO_SKIP = ['scene', 'components'];
 export interface Seen { where: string; what: string }
 
 /** Check every control of every slide of these decks; returns what each control was seen to do (for a report). */
 export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
   const seen: Seen[] = [], fails: string[] = [], pendingHit = new Set<string>();
   for (const id of ids) {
+    // (the engine plays each deck's presses the same every time, so the verdict is kept on disk per deck, keyed on the files this imports up to the figure and the deck's words: tests/disk-memo.ts, PPS_NO_MEMO=1 runs it live)
+    const one = await memoAsync(`controls-effect-${id}`, MEMO_ENTRIES, () => checkDeck(id), fnv(JSON.stringify([(await loadSource(id)).slides, LENS_IDS])), MEMO_SKIP);
+    seen.push(...one.seen); fails.push(...one.fails); for (const k of one.pendingHit) pendingHit.add(k);
+  }
+  for (const k of Object.keys(PENDING)) if (pendingHit.has(k)) fails.push(`${k}: now shows a change; take it off PENDING`);
+  assert.deepEqual(fails, [], fails.join('\n'));
+  return seen;
+}
+
+async function checkDeck(id: string): Promise<{ seen: Seen[]; fails: string[]; pendingHit: string[] }> {
+  const seen: Seen[] = [], fails: string[] = [], pendingHit = new Set<string>();
+  {
     const d = await loadSource(id);
     const slides = d.slides as CopiedSlide[];
     const last = slides.reduce((m, s, i) => (controlsOf(s) ? i : m), -1);
-    if (last < 0) continue;
+    if (last < 0) return { seen, fails, pendingHit: [] };
     const seq = sequencer(1), core = createCore((m: never) => seq.message(m));
     core.handle({ type: 'run', running: false });
     await core.handle({ type: 'sequence', steps: chainOf(slides.slice(0, last + 1)), reqId: 1 });
@@ -142,15 +160,13 @@ export async function checkDecks(ids: readonly string[]): Promise<Seen[]> {
       } else if (c.whatIf?.tool) seen.push({ where: `${where}/what if ${c.whatIf.label}`, what: `instrument option ${c.whatIf.tool} ${c.whatIf.min}..${c.whatIf.max}` });
     }
   }
-  for (const k of Object.keys(PENDING)) if (pendingHit.has(k)) fails.push(`${k}: now shows a change; take it off PENDING`);
-  assert.deepEqual(fails, [], fails.join('\n'));
-  return seen;
+  return { seen, fails, pendingHit: [...pendingHit] };
 }
 
 /** The decks that have live controls, in shares of about equal time (tests/controls-effect-*.test.ts). */
 export const SHARES: readonly (readonly string[])[] = [
   ['carvedilol', 'albumin', 'endoscopy', 'ncph'],
-  ['ten-years'],
+  ['ten-years', 'spleen'],
   ['tips-complete', 'lobule'],
   ['cause-treated', 'tips-candidacy', 'budd-chiari', 'varices'],
   ['stiffness', 'ascites', 'hyperdynamic', 'tipping'],

@@ -76,14 +76,13 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
+              text: "His first hemoglobin",
+              why: "The first hemoglobin can be near normal even after a large bleed. It may fall as plasma volume recovers.",
+            },
+            {
               text: "Heart rate and blood pressure",
               why: "He loses whole blood, red cells and plasma together, so the hemoglobin barely moves at first. The pulse and the pressure move now.",
               right: true,
-            },
-            {
-              text: "His first hemoglobin",
-              why: "It lags. It falls over {fact:interval.range-24-to-72-hours} as the plasma refills, so a near-normal first value does not mean a "
-                + "small bleed.",
             },
             { text: "The lactate alone", why: "A raised lactate supports shock, but the vital signs come first and change first." },
           ],
@@ -119,17 +118,17 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
-              text: "Octreotide and ceftriaxone now",
-              why: "Both start at presentation, with IV access and resuscitation (Baveno VIII 5.7, 5.10). The endoscopy comes once he is resuscitated.",
-              right: true,
-            },
-            {
               text: "Endoscopy first, drugs after",
               why: "The drugs do not wait for the endoscope. It follows resuscitation, {fact:endoscopy.within-12-hours} (5.18).",
             },
             {
               text: "Plasma to correct the INR",
               why: "Plasma does not correct the coagulopathy of cirrhosis, and its volume raises the portal pressure (5.23).",
+            },
+            {
+              text: "Octreotide and ceftriaxone now",
+              why: "Both start at presentation, with IV access and resuscitation (Baveno VIII 5.7, 5.10). The endoscopy comes once he is resuscitated.",
+              right: true,
             },
           ],
         },
@@ -145,7 +144,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "(doses).",
       ask: [
         "What does he get before the endoscope?",
-        "Octreotide and ceftriaxone at once, IV access, resuscitation, lactulose (Baveno VIII 5.7, 5.10, 5.22).",
+        "Octreotide and ceftriaxone as soon as the bleed is suspected, IV access, resuscitation, lactulose (Baveno VIII 5.7, 5.10, 5.22).",
       ],
     },
     {
@@ -243,7 +242,7 @@ const BLEED_72H_DATA: CopiedDeck = {
             },
             {
               text: "Once the hemoglobin settles",
-              why: "The hemoglobin settles over {fact:interval.range-24-to-72-hours}. The endoscopy does not wait for it (5.18).",
+              why: "Hemoglobin may fall as plasma volume recovers. Endoscopy should not wait for it to stabilize (5.18).",
             },
           ],
         },
@@ -276,16 +275,16 @@ const BLEED_72H_DATA: CopiedDeck = {
         commit: {
           kind: "choose",
           options: [
+            { text: "No, the bands stopped it", why: "The criterion is what the endoscopist saw, not whether banding worked (5.31)." },
+            {
+              text: "Only if he bleeds again",
+              why: "That was the old way. In García-Pagán's trial, 7 patients needed a TIPS after failing drugs and banding, and 4 of them died.",
+            },
             {
               text: "Yes, within {fact:tips.window.max}",
               why: "Child–Pugh B above 7 with active bleeding at endoscopy meets Baveno VIII 5.31: a covered TIPS within {fact:tips.window.max}, "
                 + "ideally {fact:tips.within-24-hours}.",
               right: true,
-            },
-            { text: "No, the bands stopped it", why: "The criterion is what the endoscopist saw, not whether banding worked (5.31)." },
-            {
-              text: "Only if he bleeds again",
-              why: "That was the old way. In García-Pagán's trial, 7 patients needed a TIPS after failing drugs and banding, and 4 of them died.",
             },
           ],
         },
@@ -327,14 +326,14 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
+              text: "No, the window has closed",
+              why: "Baveno VIII keeps a late window (5.32): {fact:tips.within-1-week} for him, {fact:tips.within-2-weeks} for Child–Pugh C.",
+            },
+            {
               text: "Yes, within a week",
               why: "Baveno VIII 5.32: {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding, "
                 + "{fact:tips.within-2-weeks} for C 10 to 13. It rests on low-grade evidence.",
               right: true,
-            },
-            {
-              text: "No, the window has closed",
-              why: "Baveno VIII keeps a late window (5.32): {fact:tips.within-1-week} for him, {fact:tips.within-2-weeks} for Child–Pugh C.",
             },
             {
               text: "Only if he is Child–Pugh C",
@@ -376,11 +375,6 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
-              text: "Treatment failure",
-              why: "Rebleeding {fact:interval.within-5-days} counts as treatment failure (Baveno VIII 5.16).",
-              right: true,
-            },
-            {
               text: "A new bleed",
               why: "A rebleed {fact:interval.within-5-days} of the first bleed counts as treatment failure, not a new episode (5.16).",
             },
@@ -388,6 +382,11 @@ const BLEED_72H_DATA: CopiedDeck = {
               text: "A banding ulcer to watch",
               why: "A banding ulcer can bleed (5.47), but {fact:interval.within-5-days} any rebleed counts as treatment failure (5.16), and "
                 + "nobody watches it.",
+            },
+            {
+              text: "Treatment failure",
+              why: "Rebleeding {fact:interval.within-5-days} counts as treatment failure (Baveno VIII 5.16).",
+              right: true,
             },
           ],
         },
@@ -423,12 +422,12 @@ const BLEED_72H_DATA: CopiedDeck = {
         commit: {
           kind: "choose",
           options: [
+            { text: "Band again, keep hour 84", why: "This is treatment failure, not a new bleed (5.16). It calls for a salvage TIPS now (5.36)." },
             {
               text: "A TIPS now",
               why: "Failure to control the bleed with drugs and endoscopy is best managed by a salvage TIPS (Baveno VIII 5.36).",
               right: true,
             },
-            { text: "Band again, keep hour 84", why: "This is treatment failure, not a new bleed (5.16). It calls for a salvage TIPS now (5.36)." },
             {
               text: "Balloon, then wait",
               why: "A covered esophageal stent, or a balloon if none, is a bridge to the TIPS, not the treatment (5.35).",
@@ -465,20 +464,19 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             { text: "Octreotide", why: "The vasoactive drug runs {fact:bleed.vasoactive.days} or until a TIPS (Baveno VIII 5.7).", right: true },
-            { text: "Ceftriaxone", why: "The antibiotic is prophylaxis for the bleed, TIPS or not: {fact:bleed.antibiotic.duration} (5.10)." },
+            { text: "Ceftriaxone", why: "The antibiotic is prophylaxis for the bleed, TIPS or not: {fact:bleed.antibiotic.duration}; Baveno VIII leaves the length to the patient (5.10)." },
             { text: "Lactulose", why: "Lactulose clears the blood from the gut and prevents encephalopathy (5.22). It stays." },
           ],
         },
       },
-      notes: "The first week, in order: the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS; the antibiotic for {fact:bleed.antibiotic.duration}, the duration AASLD 2024 gives, while "
-        + "Baveno VIII lets Child–Pugh A patients have a shorter course or none; lactulose; oral nutrition as soon as possible; contrast CT or MRI of the abdomen "
-        + "for portal vein thrombosis, hepatocellular carcinoma and the collaterals; anticoagulation held until the bleeding is controlled; and iron for blood "
-        + "loss anemia (the Baveno VIII algorithm names a hemoglobin under 10 g/dL). Six-week mortality is the outcome that counts for this bleed. Had there been "
-        + "no TIPS, carvedilol and banding would start as the octreotide stopped. Where an HVPG is "
-        + "measured on treatment after a bleed, the response is {fact:nsbb.response.after-bleed}, "
-        + "a larger fall than before a bleed. In the study of Feu and colleagues (Lancet 1995, Barcelona; 69 patients on propranolol), rebleeding at 1, 2 and 3 "
-        + "years was 4%, 9% and 9% with a fall of 20% or more, against 28%, 39% and 66%; none of the 8 who reached {fact:nsbb.response.hvpg} rebled. Sources: "
-        + "Baveno VIII 4.8, 5.7, 5.8, 5.10, 5.12, 5.15, 5.22, 5.26, 5.27, 5.30; AASLD 2024; PMID 7564785.",
+      notes: "The first week, in order: the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS; the antibiotic for {fact:bleed.antibiotic.duration}, the duration AASLD 2024 "
+        + "gives, while Baveno VIII lets Child–Pugh A patients have a shorter course or none and the ACG's 2026 guideline conditionally suggests {fact:bleed.antibiotic.short}; lactulose; oral "
+        + "nutrition as soon as possible; contrast CT or MRI of the abdomen for portal vein thrombosis, hepatocellular carcinoma and the collaterals; anticoagulation held until the bleeding is "
+        + "controlled; and iron for blood loss anemia (the Baveno VIII algorithm names a hemoglobin under 10 g/dL). Six-week mortality is the outcome that counts for this bleed. Had there been "
+        + "no TIPS, carvedilol and banding would start as the octreotide stopped. Where an HVPG is measured on treatment after a bleed, the response is "
+        + "{fact:nsbb.response.after-bleed}, a larger fall than before a bleed. In the study of Feu and colleagues (Lancet 1995, Barcelona; 69 patients on "
+        + "propranolol), rebleeding at 1, 2 and 3 years was 4%, 9% and 9% with a fall of 20% or more, against 28%, 39% and 66%; none of the 8 who reached {fact:nsbb.response.hvpg} rebled. "
+        + "Sources: Baveno VIII 4.8, 5.7, 5.8, 5.10, 5.12, 5.15, 5.22, 5.26, 5.27, 5.30; AASLD 2024; PMID 7564785.",
       ask: [
         "Which drug stopped when the TIPS went in?",
         "The vasoactive drug, which runs {fact:bleed.vasoactive.days} or until a TIPS (Baveno VIII 5.7).",
@@ -511,7 +509,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         + "Sources: Baveno VIII 5.17, 5.31, 5.32.",
       ask: [
         "Put these in order: band ligation, octreotide, a transfusion target, ceftriaxone, the TIPS decision.",
-        "Octreotide and ceftriaxone at once, transfusion as needed, band ligation {fact:endoscopy.within-12-hours}, and the TIPS "
+        "Octreotide and ceftriaxone first, transfusion as needed, band ligation {fact:endoscopy.within-12-hours}, and the TIPS "
           + "decided at the endoscopy.",
       ],
     },

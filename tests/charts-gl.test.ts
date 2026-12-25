@@ -2,7 +2,7 @@
 // chart; a browser keeps about 16 and drops the oldest silently, so the first charts of the ?charts gallery drew their words and none of their shapes (19 Nov 2026).
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { ChartGL, resetSharedGL, sharedClients, flushCharts, planAtlas, chartSurfaceStats, ATLAS_PX, SHRINK_MS, MAX_SIDE, type AtlasItem } from '../src/ui/charts/gl.ts';
+import { ChartGL, resetSharedGL, sharedClients, flushCharts, planAtlas, chartSurfaceStats, screenRoom, ATLAS_PX, SHRINK_MS, MAX_SIDE, type AtlasItem } from '../src/ui/charts/gl.ts';
 import { driveClockTime } from '../src/clock/frame.ts';
 import { tessellate } from '../src/ui/charts/geometry.ts';
 import type { Frame } from '../src/ui/charts/scene.ts';
@@ -38,7 +38,7 @@ function fakeGL(owner: object, w: World) {
 class Emitter { private fns = new Map<string, ((e: unknown) => void)[]>(); addEventListener(t: string, f: (e: unknown) => void) { this.fns.set(t, [...(this.fns.get(t) ?? []), f]); } fire(t: string) { for (const f of this.fns.get(t) ?? []) f({ preventDefault() { /* */ } }); } }
 class FakeOffscreen extends Emitter {
   private w = 1; private h = 1; ctx: object | null = null;
-  constructor() { super(); world.offscreen = this; }
+  constructor(w = 1, h = 1) { super(); this.w = w; this.h = h; world.offscreen = this; }
   // (a new size makes the surface's buffers again: counted)
   get width() { return this.w; } set width(v: number) { if (v !== this.w) world.resizes++; this.w = v; }
   get height() { return this.h; } set height(v: number) { if (v !== this.h) world.resizes++; this.h = v; }
@@ -293,4 +293,19 @@ test('the surface gives back room no frame has needed for SHRINK_MS, and keeps i
     for (let s = 0; s < 10; s++) { t += 1000; frameOf(sparks.slice(0, 1 + (s % 3) * 8)); }
     assert.equal(world.resizes, r1, 'and kept at the new size, whatever the next frames hold (it never takes each frame\'s own size)');
   } finally { driveClockTime(null); }
+});
+
+test('the surface is made at the screen\'s room and never remade for a chart that fits it: no "hand over (new size)" in a swipe, even after a pause past SHRINK_MS (his iPhone, 19 Dec: 206 and 136 ms)', () => {
+  assert.deepEqual(screenRoom(440, 894, 3), { w: 880, h: 1788 }); assert.deepEqual(screenRoom(0, 0, 2), { w: 0, h: 0 });
+  const r = screenRoom(1512, 982, 2); assert.ok(r.w * r.h <= ATLAS_PX && r.w === 3024, 'a big screen keeps its width and the cap\'s height');
+  let t = 1000;
+  driveClockTime(() => t);
+  Object.assign(globalThis, { window: { innerWidth: 440, innerHeight: 894, devicePixelRatio: 3 } });
+  try {
+    const mk = (w: number, h: number) => { const c = new FakeCanvas(), g = new ChartGL(c as unknown as HTMLCanvasElement), m = tessellate({ ...frame, w, h }); g.size(w, h, 3); return { c, g, m }; };
+    const doppler = mk(408, 300), tests = mk(412, 520), spark = mk(96, 28);
+    for (const step of [[spark], [doppler], [tests], [doppler, tests], [spark]]) { t += 12_000; for (const ch of step) ch.g.draw(ch.m); flushCharts(); }
+    assert.equal(world.resizes, 0, `made once at the screen's room, then ${world.resizes} remakes`);
+    assert.deepEqual([world.offscreen!.width, world.offscreen!.height], [880, 1788]);
+  } finally { driveClockTime(null); delete (globalThis as Record<string, unknown>).window; }
 });

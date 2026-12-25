@@ -1,5 +1,5 @@
 // Copy link gives ONE kind of address wherever it is pressed (9 Dec, Mohammad: "copy link still doesn't give me a nice clean link like the ones you give"). The app's link is the page's own
-// address and `#s=<code>`, the code being the 2D app's (v, preset, params, view): the same shape in free play, in a lobule view with a pick and a hand-turned camera, and in a talk, where the
+// address and `#s=<code>`, the code being (v, preset, params, view): the same shape in free play, in a lobule view with a pick and a hand-turned camera, and in a talk, where the
 // code also names the talk and slide. Until 9 Dec a talk's link was a second kind (`?script=&slide=&slideId=#s=`), which still opens. Every device and the clipboard fallback copy the string
 // that `shareLinkNow` builds (talk/library.ts copy), so one writer here is one link there.
 import test from 'node:test';
@@ -36,7 +36,7 @@ test('every state makes the same kind of address: the page, then #s=<code>, no q
   }
 });
 
-test('the code is the 2D app\'s (v, preset, params, view first), whole settings, and reads back whole from every state', () => {
+test('the code is (v, preset, params, view first), whole settings, and reads back whole from every state', () => {
   for (const [name, st] of states) {
     const p = sharePayload(st);
     assert.deepEqual(Object.keys(p).slice(0, 4), ['v', 'preset', 'params', 'view'], name);

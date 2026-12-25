@@ -7,6 +7,9 @@
 //   5. An initial never stands beside empty space: the lines beside it start right after the letter, and there are as many as it is deep.
 import { HOLE_MM } from '../../src/ui/deck/notes-pages.ts';
 import { parseInkAttr } from '../../src/ui/deck/figures/wrap.ts';
+import { HOLE_W_MM } from '../../src/ui/deck/notes-holes.ts';
+// (rule 2's search is the page maker's too, so it lives with the app; this is its door for the proof)
+export { holes, HOLE_W_MM } from '../../src/ui/deck/notes-holes.ts';
 
 /** A box, mm (or cells), from its left and top to its right and bottom. */
 export interface Rect { x0: number; y0: number; x1: number; y1: number }
@@ -15,8 +18,8 @@ export interface Rect { x0: number; y0: number; x1: number; y1: number }
 export const WORD_AIR_MM = 4;
 /** Rule 1: a pixel of the printed figure is ink when, laid on paper, a channel differs from paper white by more than this (of 255): a faint wash nobody sees on paper is not. */
 export const INK_SEEN = 12;
-/** Rule 2: the white rectangle that is a hole, mm: 45 mm wide and three body lines tall (the samples' check, /tmp design harness blank.py; notes-pages.ts HOLE_MM). */
-export const HOLE_W_MM = 45, HOLE_H_MM = HOLE_MM;
+/** Rule 2: the white rectangle that is a hole, mm: HOLE_W_MM (45) wide and three body lines tall (the samples' check, /tmp design harness blank.py; notes-pages.ts HOLE_MM). */
+export const HOLE_H_MM = HOLE_MM;
 /** Rule 2: a pixel of the render is paper when every channel is at least this. */
 export const PAPER_WHITE = 250;
 /** Rule 4: a name sits on a stroke when this many cells of strong ink or more lie under its letters (a cell is a 160th of the figure's width: one cell is the edge of an outline). */
@@ -96,61 +99,6 @@ export function nearestInk(mask: Uint8Array, s: Uint32Array, w: number, h: numbe
     }
   }
   return best;
-}
-
-/**
- * Rule 2: the holes in a render: every place a `win` box (cells) of paper fits inside `area` (cells), with the cells of `held` counted as not paper (what is exempt: after the talk's last
- * block). `paper` is 1 for a paper cell. Places side by side over the same rows join into one blank rectangle (all paper); rectangles that overlap are one hole, given as its largest
- * rectangle (never the box round an L of blanks, which would take in the words between), largest first.
- */
-export function holes(paper: Uint8Array, w: number, h: number, area: Rect, win: { w: number; h: number }, held: readonly Rect[] = []): Rect[] {
-  const ax0 = Math.max(0, Math.round(area.x0)), ax1 = Math.min(w, Math.round(area.x1)), ay0 = Math.max(0, Math.round(area.y0)), ay1 = Math.min(h, Math.round(area.y1));
-  const ww = Math.max(1, Math.round(win.w)), wh = Math.max(1, Math.round(win.h)), aw = ax1 - ax0;
-  if (aw < ww || ay1 - ay0 < wh) return [];
-  const isHeld = (x: number, y: number): boolean => held.some((r) => x >= r.x0 && x < r.x1 && y >= r.y0 && y < r.y1);
-  // (each row's run of paper to the right of each cell)
-  const run = new Uint16Array(aw * (ay1 - ay0));
-  for (let y = ay0; y < ay1; y++) {
-    let r = 0;
-    for (let x = ax1 - 1; x >= ax0; x--) {
-      r = paper[y * w + x] && !isHeld(x + 0.5, y + 0.5) ? r + 1 : 0;
-      run[(y - ay0) * aw + (x - ax0)] = Math.min(65535, r);
-    }
-  }
-  const found: Rect[] = [];
-  for (let x = 0; x + ww <= aw; x++) {
-    let start = -1;
-    for (let y = 0; y <= ay1 - ay0; y++) {
-      const ok = y < ay1 - ay0 && run[y * aw + x]! >= ww;
-      if (ok && start < 0) start = y;
-      if (!ok && start >= 0) {
-        if (y - start >= wh) found.push({ x0: ax0 + x, y0: ay0 + start, x1: ax0 + x + ww, y1: ay0 + y });
-        start = -1;
-      }
-    }
-  }
-  return largestOfEach(joined(found));
-}
-const area = (r: Rect): number => (r.x1 - r.x0) * (r.y1 - r.y0);
-/** Places over the same rows that touch or overlap side by side, joined: each result is all paper. */
-function joined(rs: readonly Rect[]): Rect[] {
-  const out: Rect[] = [];
-  for (const r of [...rs].sort((a, b) => a.y0 - b.y0 || a.y1 - b.y1 || a.x0 - b.x0)) {
-    const last = out[out.length - 1];
-    if (last && last.y0 === r.y0 && last.y1 === r.y1 && r.x0 <= last.x1) last.x1 = Math.max(last.x1, r.x1); else out.push({ ...r });
-  }
-  return out;
-}
-/** Rectangles that overlap (directly or through others) as one hole each: its largest rectangle, largest first. */
-function largestOfEach(rs: readonly Rect[]): Rect[] {
-  const up = rs.map((_, i) => i), root = (i: number): number => (up[i] === i ? i : (up[i] = root(up[i]!)));
-  for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) {
-    const a = rs[i]!, b = rs[j]!;
-    if (a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1) up[root(i)] = root(j);
-  }
-  const best = new Map<number, Rect>();
-  rs.forEach((r, i) => { const k = root(i), b = best.get(k); if (!b || area(r) > area(b)) best.set(k, r); });
-  return [...best.values()].sort((a, b) => area(b) - area(a));
 }
 
 /**
@@ -344,5 +292,18 @@ export function headFaults(h: HeadFact, tol = 0.15): string[] {
   const floor = HEAD_FLOOR_PT[h.kind];
   if (floor !== undefined && h.pt < floor - tol) out.push(`set at ${h.pt} pt, under the scale's ${floor} pt for a ${h.kind}`);
   if (h.lines > 1 && h.lastWords === 1 && (h.lastWord ?? '').replace(/[^\p{L}\p{N}]/gu, '').length <= HEAD_LONE_MAX) out.push(`its last line is one word (${h.lines} lines)`);
+  return out;
+}
+
+/** Rule 15 (review 19 Dec, J-6): a printed figure has no sharp-cornered box. A `<rect>` with no `rx` is only a rule line (thinner than `hair` user units); a swatch, bar, panel or border is rounded. Returns each sharp box's size. */
+export const SHARP_HAIR = 2.5;
+export function sharpRects(svg: string, hair = SHARP_HAIR): string[] {
+  const out: string[] = [];
+  for (const m of svg.matchAll(/<rect\b([^>]*?)\/?>/g)) {
+    const a = m[1]!;
+    if (/\brx="/.test(a)) continue;
+    const w = Number(/\bwidth="([\d.]+)"/.exec(a)?.[1]), h = Number(/\bheight="([\d.]+)"/.exec(a)?.[1]);
+    if (Number.isFinite(w) && Number.isFinite(h) && Math.min(w, h) > hair) out.push(`${w} x ${h}`);
+  }
   return out;
 }

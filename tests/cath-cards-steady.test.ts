@@ -1,7 +1,7 @@
 // The catheter's reading cards (FHVP, WHVP, the HVPG stack, the EUS-PPG's PV and HV) stand steady: they ease in once and stay. Mohammad, 20 Nov: "these callouts for HVPG and for EUS-PPG and stuff
 // keep flashing in and out of existence". Root cause: the controller took ANY 0.35 px move of the catheter's tip (a tilt, the camera following the tip, the scope bending) for a cut of the picture, and a cut
 // fades every card out and brings it back FADE.settleMs after; and a card placed again at a pixel's difference was a new key, so it faded out and in too. Now a small move is CARRIED (the cards ride
-// their points and glide when placed again, as 2D's stage-cath.js pins a reading to its point in the world), and only a real jump hides them.
+// their points and glide when placed again, as stage-cath.js pins a reading to its point in the world), and only a real jump hides them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

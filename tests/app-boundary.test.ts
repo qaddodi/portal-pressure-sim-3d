@@ -14,9 +14,11 @@ writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${re
 const outfile = resolve('node_modules/.cache/boundary-test.mjs');
 const res = await build({
   configFile: false, logLevel: 'silent', root: process.cwd(), plugins: [], define: { 'import.meta.env.VITE_BUILD': '"test@abc1234"' },
+  // (peerjs is CommonJS to node: left outside the bundle its named `Peer` cannot be imported, so it goes in as the app's build has it)
+  ssr: { noExternal: ['peerjs'] },
   // (one file: the test writes out one bundle and imports it, so a dynamic import anywhere under the boundaries must not split a chunk off. Since 7c73ccc4a (9 Dec) the share
   // link's code reaches a lazy part, rollup split icon-paths into its own chunk, the test wrote the entry alone and failed to load it)
-  build: { ssr: entry, write: false, minify: false, emptyOutDir: false, rollupOptions: { output: { format: 'esm', inlineDynamicImports: true } } },
+  build: { ssr: entry, write: false, minify: false, emptyOutDir: false, rollupOptions: { external: ['virtual:search-index'], output: { format: 'esm', inlineDynamicImports: true } } },
 });
 const first = (Array.isArray(res) ? res[0]! : res) as unknown as { output: { code?: string }[] };
 const out = first.output.find((o) => typeof o.code === 'string') as { code: string };
@@ -32,17 +34,17 @@ function caught(B: unknown, props: unknown, err: unknown): { state: unknown; ren
 }
 const html = (n: unknown) => renderToStaticMarkup(n as never);
 
-test('figure layer: the fallback says the figure stopped, with Reload and Copy details, and no 2D link', () => {
+test('figure layer: the fallback says the figure stopped, with Reload and Copy details, and no link to the old app', () => {
   const b = caught(m.AppBoundary, { layer: 'figure', children: 'KID' }, new Error('three exploded'));
   const h = html(b.render());
   assert.match(h, /role="alert"/); assert.match(h, /The figure stopped drawing/);
   assert.ok(!h.includes('three exploded'), 'the raw reason is never printed on the card: it goes out with Copy details (4 Dec review E-06)');
-  assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/portal-pressure-simulator|2D simulator/.test(h), 'no link to the retired 2D app (owner, 1 Dec: "Yes remove")');
+  assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/portal-pressure-simulator|2D simulator/.test(h), 'no link to the retired app (owner, 1 Dec: "Yes remove")');
   assert.ok(!/KID/.test(h), 'the failed child is gone');
 });
-test('root layer: a full card with Reload and Copy details, and no 2D link', () => {
+test('root layer: a full card with Reload and Copy details, and no other link', () => {
   const h = html(caught(m.AppBoundary, { layer: 'root', children: 'KID' }, new Error('shell threw')).render());
-  assert.match(h, /Something went wrong/); assert.match(h, /sh-crash-root/); assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/2D simulator/.test(h), 'no 2D link');
+  assert.match(h, /Something went wrong/); assert.match(h, /sh-crash-root/); assert.match(h, />Reload</); assert.match(h, />Copy details</); assert.ok(!/2D simulator/.test(h), 'no old link');
 });
 test('with no error a boundary renders its children untouched', () => {
   const b = new (m.AppBoundary as never as new (p: unknown) => { render(): unknown })({ layer: 'figure', children: 'KID' });

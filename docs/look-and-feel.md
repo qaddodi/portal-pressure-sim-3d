@@ -1,5 +1,7 @@
 # Look and feel: Portal Pressure in 3D
 
+> Version 1 (19 Nov). Where it differs from `docs/HUMANIZED-DESIGN.md`, a sheet in `docs/approved/`, `docs/decisions.md` or the code, those win.
+
 19 Nov 2026, version 1, written for the HVPG slice. The live mocks are `mocks/slice-mocks.html`
 (https://claude.ai/artifact/74tCejAXQrfgeSh63L26ZD): deck title, slide with cards, the sideways iPhone wallet and a vessel highlight, in all
 five looks. The anatomy in them is procedural placeholder art; everything else (type, colour, cards, ink, motion, layout) is what this spec
@@ -15,7 +17,7 @@ teaching text as web text over the 3D, on one shared clock.
 | Production level | No pop-in, no flash of unstyled cards, no frame where a label lags the picture, no blank canvas while loading | The done bar in `slice-plan.md`, checked on your devices |
 | Intuitive | The camera always frames what the slide talks about, in the room the cards leave free; the viewer never gets lost (shots plus a small orbit, ±25°) | A first-time viewer can say what they are looking at on each slide |
 | Elegant | Few tones, one ink, one card style, one motion curve; no effect that is not teaching something | Nothing on screen without a job |
-| Beautiful | An illustrated atlas, not a game: muted organ tones, clean ink, flat light | Side by side with the 2D app in the same look, the 3D reads as the same family |
+| Beautiful | An illustrated atlas, not a game: muted organ tones, clean ink, flat light | Across looks, the figure reads as one family |
 | Humanized | Hand-tuned bands and ink weights per look; clinical words written for physicians; numbers say what they mean ("≥10 · CSPH") | Colour is never the only signal |
 | Performant | 60 fps on your iPhone during motion; nothing drawn when nothing moves | `?perf` on the device (`slice-plan.md`) |
 
@@ -31,9 +33,9 @@ teaching text as web text over the 3D, on one shared clock.
 | Flow marks | N/A | Chevrons (option A, section 11) that point and move the way the engine's flow goes; reversed flow turns orange | N/A |
 | Light | One fixed light from upper left front; no cast shadows; no ambient occlusion | | |
 
-**Organ depth and organ fill (Settings > Figure depth, 3D only, a deliberate step beyond 2D).** *Organ depth* adds a baked tuck term (`organs/organ-depth.ts`: one byte per vertex, worked out at load from creases and from where one organ meets another) and a soft light from the screen's upper left to the organ painter, in three soft steps in the look's own `og-dark` and `og-light`; off, the painter is exactly 2D's. *Organ fill* chooses the see-through wash (default, the layer's opacity) or solid (the same colour pre-mixed against the page and laid opaque). They are independent switches; both are uniforms (`depthAmt`, `solid`) eased on the clock (`organs/organ-settings.ts`).
+**Organ depth and organ fill (Settings > Figure depth, 3D only, a deliberate step beyond the plain figure).** *Organ depth* adds a baked tuck term (`organs/organ-depth.ts`: one byte per vertex, worked out at load from creases and from where one organ meets another) and a soft light from the screen's upper left to the organ painter, in three soft steps in the look's own `og-dark` and `og-light`; off, the painter is the plain one. *Organ fill* chooses the see-through wash (default, the layer's opacity) or solid (the same colour pre-mixed against the page and laid opaque). They are independent switches; both are uniforms (`depthAmt`, `solid`) eased on the clock (`organs/organ-settings.ts`).
 
-**Living fluid (Settings > Figure depth > Living fluid, `useSettings.fluidSurface`, on by default; 20 Nov, owner picked options A + B + C).** The ascites water (`scene/disease/ascites.ts`, from 21 Nov one inflated hull: `ascites-hull.ts` lays it, `ascites-hull-glsl.ts` `HULL_VS` / `HULL_FS` draw it, shared numbers in `ascites-pool.ts`; the old extruded box, shell and top are gone) is one program (materials `pool-hull-back` / `pool-hull-front`; a refused shader hides it, `debug/shader-guard.ts`) with the depth under its own surface (`aD`) and the distance to the belly wall (`aW`) per vertex. Always on, as 2D draws it: the surface ripple (two sines, phase running with the eased flow rate, so Pause stills it; Reduce Motion holds it flat). With the switch on: the water fades out over `FEATHER_PX` screen pixels before the wall instead of ending in two ruler lines (A), the surface climbs the wall `CLIMB_PX` pixels and the ripple rests against it (A), a pale rim lies just inside the wall (C), a crisp pale line rides the surface and deep water turns a richer amber without more alpha (C), and the surface tilts a little while the level moves, a damped swing driven by its speed that always settles (B). Off is 2D's hard-edged pool. The switch glides (`LIVING_TAU`); **Sizes are CSS pixels, not 2D units** (the first pass used 2D units and was about a pixel each on an iPhone, 0.6 px per unit: the owner saw a flat muddy wash); the vertex shader finds the pixels per unit from the projection and the canvas height (`uRes`, the scene's `res`) and the ripple is enlarged on a small figure (`rippleBoost`). A glassy sheen tops the water, and deep water is saturated, not darker. Every number lives once in `ascites.ts`, `poolLift` is the vertex shader's sum in JS for `tests/ascites-living.test.ts`.
+**Living fluid (Settings > Figure depth > Living fluid, `useSettings.fluidSurface`, on by default; 20 Nov, owner picked options A + B + C).** The ascites water (`scene/disease/ascites.ts`, from 21 Nov one inflated hull: `ascites-hull.ts` lays it, `ascites-hull-glsl.ts` `HULL_VS` / `HULL_FS` draw it, shared numbers in `ascites-pool.ts`; the old extruded box, shell and top are gone) is one program (materials `pool-hull-back` / `pool-hull-front`; a refused shader hides it, `scene/gl/shader-guard.ts`) with the depth under its own surface (`aD`) and the distance to the belly wall (`aW`) per vertex. Always on: the surface ripple (two sines, phase running with the eased flow rate, so Pause stills it; Reduce Motion holds it flat). With the switch on: the water fades out over `FEATHER_PX` screen pixels before the wall instead of ending in two ruler lines (A), the surface climbs the wall `CLIMB_PX` pixels and the ripple rests against it (A), a pale rim lies just inside the wall (C), a crisp pale line rides the surface and deep water turns a richer amber without more alpha (C), and the surface tilts a little while the level moves, a damped swing driven by its speed that always settles (B). Off is the hard-edged pool. The switch glides (`LIVING_TAU`); **Sizes are CSS pixels, not figure units** (the first pass used figure units and was about a pixel each on an iPhone, 0.6 px per unit: the owner saw a flat muddy wash); the vertex shader finds the pixels per unit from the projection and the canvas height (`uRes`, the scene's `res`) and the ripple is enlarged on a small figure (`rippleBoost`). A glassy sheen tops the water, and deep water is saturated, not darker. Every number lives once in `ascites.ts`, `poolLift` is the vertex shader's sum in JS for `tests/ascites-living.test.ts`.
 
 The body plate behind the organs is a flat shape in `--organ-body`, no shading, no ink, so the figure reads as a plate in a book.
 
@@ -94,10 +96,9 @@ and no card is taller than the screen.
 ## 6. Cards
 
 - "Soft lift" (your 19 Nov pick): card surface, 1 px hairline in the text colour at about 12%, radius 16, a two-layer shadow in the look's
-  shadow colour. **Glass (owner, 19 Nov 2026: "the UI should match 2D"):** cards, the pill, the wallet strip and the settings panel are frosted like the 2D
-  app's: the figure behind blurred at 22 px with a little saturation, under the surface at 66 %. Settings > Blur effect, On by default on every device;
+  shadow colour. **Glass (owner, 19 Nov 2026: "the UI should match 2D"):** cards, the pill, the wallet strip and the settings panel are frosted: the figure behind blurred at 22 px with a little saturation, under the surface at 66 %. Settings > Blur effect, On by default on every device;
   Off (`html[data-noglass]`) keeps the same 66 % tint with no blur (1 Dec 2026; it was an opaque surface, which showed as black slabs). The browser's backdrop blur does it, on the compositor behind each card, so the glass is the card's own place every frame.
-- Padding, widths and type are the 2D app's per screen: see `docs/card-parity-2d.md` (the earlier 24 to 26 px, 430 px and 330 px are gone).
+- Padding, widths and type are set per screen: see `docs/card-parity.md` (the earlier 24 to 26 px, 430 px and 330 px are gone).
 - A card appears only when its content is laid out and its fonts are loaded; text never appears before its card.
 - Tags (labels on the figure): superseded 22 Nov. Never a pill with a dot; see `docs/HUMANIZED-DESIGN.md` sections 0 and 6.
 
@@ -112,7 +113,8 @@ with `tokens.css` and `shell/global.css` as their CSS face; the camera's times a
 |---|---|---|---|
 | Camera, a slide or a step | `slide-time.ts` guided, 800 to 1400 ms by reach | `easeCamera` (the quintic smootherstep) | A dive takes the one dive speed; a hand's move 480 to 900 ms |
 | Camera, a room change from rest | ROOM_MS = CARD_IN_MS (520 ms) | `easeCamera` | Lands with the card that opened (review A8-14) |
-| Card leaves / arrives or moves place | CARD_OUT_MS 340 / CARD_IN_MS 520 (`--d-card-in`) | EASE_RAIL | The owner's 340/520 (HUMANIZED-DESIGN §2): transform and opacity only |
+| Card, on a slide change | CARD_SLIDE_OUT_MS 220 / CARD_SLIDE_IN_MS 360, 16 px of travel | EASE_RAIL | The owner's 22 Dec pick (HUMANIZED-DESIGN §2): transform and opacity only |
+| Card opens, closes or moves place otherwise | CARD_OUT_MS 340 / CARD_IN_MS 520 (`--d-card-in`) | EASE_RAIL | The owner's 340/520 |
 | Card height glide | D_SURFACE 420 | EASE_ARRIVE | A reveal: clip on the card, the plate scaled |
 | Lens change | LENS_MS 420 | in-out cubic | One fade for every view (`scene/lenses/fade.ts`) |
 | Chart's new numbers | D_SMALL 240 | EASE_ARRIVE | `charts/painter.ts` CHART_BLEND_MS |
@@ -164,7 +166,7 @@ names the vessel, its pressure and flow, and the gradient with words ("PPG 14 ·
 
 | Option | What it looks like |
 |---|---|
-| **A (chosen)** | Chevrons in the 2D app's colours (black on light vessels, cream on dark, orange when reversed), on the vessels the slide talks about and the picked vessel; the rest still |
+| **A (chosen)** | Chevrons in the figure's colours (black on light vessels, cream on dark, orange when reversed), on the vessels the slide talks about and the picked vessel; the rest still |
 | B | The same chevrons on every vessel, fainter on the vessels the slide does not mention |
 | C | Soft light bands (as in the mocks) on every vessel, speed from flow |
 | D | Marks run only for a few seconds after a change (a new preset, a slider, a treatment), then fade, so the still figure is calm |

@@ -173,4 +173,3 @@ export function createCoordinator(host: Host, limits: Limits = DEFAULT_LIMITS) {
   const stats = (): Stats => ({ ...stat, phases: { ...stat.phases }, draws: host.draws(), ...(host.laps ? { laps: host.laps() } : {}) });
   return { prepare, again, act, verify, release, stats, facts: () => host.facts(), get busy(): boolean { return owner !== null; }, PHASES };
 }
-export type Coordinator = ReturnType<typeof createCoordinator>;

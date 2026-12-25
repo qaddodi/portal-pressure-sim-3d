@@ -1,6 +1,6 @@
 // 20 Nov, Mohammad: the organ edges are jagged and the cirrhotic liver "really looks rough"; he wants it "more cartoony and less dramatic and not flat".
 // Root causes pinned here: (A) the organ shade steps were cut by the mesh's own per-vertex normal (shadeN is the smoothed one); (C) the outline hull's outer edge had no coverage ramp where the canvas has no
-// multisampling (ringD, INK_EDGE); the baked bands were hard-quantised (stair-stepped once sampled) and the nodule dome had a vertical wall (a serrated rim): cel15, the one look kept, eases both.
+// multisampling (since replaced, 24 Dec, below); the baked bands were hard-quantised (stair-stepped once sampled) and the nodule dome had a vertical wall (a serrated rim): cel15, the one look kept, eases both.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -8,6 +8,8 @@ import { ORGAN_VS, ORGAN_INK_VS, ORGAN_FS } from '../src/scene/organs/organ-shad
 import { INK_FS } from '../src/scene/materials/shaders.ts';
 import { ORGAN_MESHES, organsReady, setOrganData } from '../src/scene/organs/meshes.ts';
 import { ringDistance, refineRim, smoothSilhouette } from '../src/scene/organs/contour.ts';
+import { prepareOrgans } from '../src/scene/organs/prepare.ts';
+import { INFLATED_IDS } from '../src/scene/organs/placed-map.ts';
 import { CEL, surfaceAt, rimDomeAt, bake, TEX_PW, TEX_PH } from '../src/scene/organs/liver-texture.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
@@ -21,13 +23,20 @@ test('A: the shade steps are cut by the smoothed normal, mixed in by shadeK (the
   assert.match(ORGAN_VS, /vN = normalize\(normalMatrix \* sn\)/);
 });
 
-test('C: the organ outline is one pixel wider and its edge ramps by distance in pixels from the rim', () => {
-  assert.match(ORGAN_INK_VS, /#ifdef INK_EDGE[\s\S]*attribute float ringD;[\s\S]*varying float vRd;/);
-  assert.match(ORGAN_INK_VS, /vRd = ringD;/);
-  assert.match(ORGAN_INK_VS, /w \+= 1\.0 \/ max\(dpr, 1\.0\);/);
-  assert.match(INK_FS, /#ifdef INK_EDGE[\s\S]*?varying float vRd;/);
-  assert.match(INK_FS, /clamp\(vRd \/ max\(length\(vec2\(dFdx\(vRd\), dFdy\(vRd\)\)\), 1e-5\) - 0\.5, 0\.0, 1\.0\)/);
-  assert.match(INK_FS, /\* cov\)/);
+// 24 Dec 2026: the ramp by rows from the FRONT silhouette broke into steps and specks once the figure turned, so the edge is the target's job (MSAA, or FXAA on an iPhone, post-aa.ts)
+test('C: no outline is faded by rows from the front view\'s rim: it must hold while the figure turns', () => {
+  assert.doesNotMatch(ORGAN_INK_VS, /ringD|vRd/);
+  assert.doesNotMatch(INK_FS, /ringD|vRd|dFdx|dFdy|INK_SEAT/);
+});
+
+test('A: an inflated organ is shaded by its own smooth normals, at both levels: averaging them over uneven triangles cut saw-tooth shade edges', async () => {
+  await organsReady;
+  const b = readFileSync(new URL('../public/anatomy/organs.bin', import.meta.url));
+  setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
+  await organsReady;
+  const made = prepareOrgans(ORGAN_MESHES).filter(([id]) => INFLATED_IDS.includes(id) && id !== 'stomach');   // (the stomach's antrum is turned round the funnel's axis on purpose)
+  assert.ok(made.length >= 4, `inflated organs checked: ${made.map(([id]) => id).join()}`);
+  for (const [id, g] of made) assert.deepEqual(Array.from(g.getAttribute('shadeN').array), Array.from(g.getAttribute('normal').array), id);
 });
 
 test('C: ringDistance is 0 on the rim, rises inward to the cap, and the liver has a rim', async () => {

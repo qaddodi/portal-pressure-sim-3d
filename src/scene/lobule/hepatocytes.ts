@@ -9,7 +9,7 @@
 //
 // REVERT: set HEPATOCYTE_LOOK to 'tiles' below. The 3D tiles (micro3d/lobule3d.ts cellSteps) are untouched and come back exactly as before this change (commit 21a6ac4d).
 import type { LobuleNet } from './geometry.ts';
-import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL, hexAbout, hexFrac } from './geometry.ts';
+import { LOB_CLIP_FS_GLSL, LOB_CLIP_VS_GLSL, LOB_WARP_GLSL } from './geometry.ts';
 import { LOBULE_R } from './sizes.ts';
 import { DISC_R, LT_R, congShare, sinRadius } from './widths.ts';
 import { DUCT_R } from './sizes.ts';
@@ -22,7 +22,7 @@ import { fromOklab, toOklab } from '../lenses/oklab.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { triPalette, TRI_NUC_MIX } from './trichrome.ts';
-import { retPalette, hnePalette, mixByStain, type StainWeights } from './trichrome.ts';
+import { retPalette, hnePalette } from './trichrome.ts';
 import type { StainKind } from './trichrome.ts';
 
 /** The one switch: 'granular-zones' is V1 (the cell plate, the tiles hidden); 'tiles' brings back the 3D tiles exactly as they were. */
@@ -839,7 +839,7 @@ export class CellClient {
 
 // ---- the dead cells (was dead-cells.ts, merged here with the hepatocytes it kills; the tiles and CELLS_FS both use it) ----
 // Zone 3's dead hepatocytes in congestion (SOS, Budd-Chiari, heart failure), as a CONTINUOUS amount, never a coin toss per cell (Mohammad, 23 Nov 2026, the SOS slide: the ghost tiles mottled zone 3).
-// Root cause: 2D's rule (lobule-paint.js) is dead = q < 0.4 && cu > 0.12 && drop < cu x (1.25 - 1.6 q), with `drop` an independent random number per cell, so at SOS (cu 0.73) 73 % of the cells
+// Root cause: the rule (lobule-paint.js) is dead = q < 0.4 && cu > 0.12 && drop < cu x (1.25 - 1.6 q), with `drop` an independent random number per cell, so at SOS (cu 0.73) 73 % of the cells
 // at q 0.1-0.2 were
 // ghosts (a different colour, 70 % of the size, no nucleus, alpha 0.6) and the rest were live, side by side: salt and pepper with a hard edge at q 0.4 (37 % of neighbouring zone-3 pairs were
 // one dead beside one live).

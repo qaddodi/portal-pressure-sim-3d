@@ -7,10 +7,12 @@
 // so what was built would be built again), and not a data card that a procedure holds back until it is done.
 import type { Deck, Slide } from '../../decks/schema.ts';
 import { apply, samePos, viewAt, lastSlideShot, type Pos, type Stop, type View } from '../deck/presenter-machine.ts';
-import { copiedSlideOf, keyCardStands, cardKeyAt } from '../../scene/labels/deck-link.ts';
+import { keyCardStands, cardKeyAt } from '../../scene/labels/deck-link.ts';
+import { copiedSlideOf } from '../../decks/hp/copied-of.ts';
 import type { DataAt } from './keep.ts';
 import { phoneView } from './phone-panel.ts';
 import { gatedSlide } from './proc-gate.ts';
+import { mergedTrialOf } from './trial-merge.ts';
 import { cardKey, wordsCardKey } from './card-key.ts';
 import type { Wanted } from './stack.ts';
 
@@ -18,6 +20,12 @@ import type { Wanted } from './stack.ts';
 export function gatedAt(deckId: string, stops: Stop[], pos: Pos, here: DataAt | null): boolean {
   const s = stops[pos.stop], at = s?.kind === 'slide' ? s.slide : null;
   return !!here && here.from === pos.stop && gatedSlide(at, at ? copiedSlideOf(deckId, at) : null);
+}
+
+/** Whether the data card at a stop is folded into its words card: the slide's own trial on a wide screen (trial-merge.ts). */
+export function foldedAt(deck: Deck, stops: Stop[], pos: Pos, here: DataAt | null, vp: { w: number; h: number } | undefined): boolean {
+  const s = stops[pos.stop], at = s?.kind === 'slide' ? s.slide : null;
+  return !!vp && !!here && here.from === pos.stop && !!mergedTrialOf(deck, at, vp);
 }
 
 /** What a position shows: the view, with the data card the slide carries on put in and (`closed`) taken out again while its procedure is not over. The card layer's `view`. */
@@ -44,6 +52,10 @@ export interface Ahead {
 export interface AheadIn {
   deck: Deck; stops: Stop[]; pos: Pos; dataAt: readonly (DataAt | null)[];
   sideways: boolean; pressed: string | null; rekeys: Readonly<Record<string, number>>;
+  /** the screen: a wide one folds a trial's data card into its words card (trial-merge.ts) */
+  vp?: { w: number; h: number };
+  /** the cards are keyed for the words-on-top places (card-key.ts) */
+  top?: boolean;
 }
 
 /** The cards Next would bring, or null when Next brings none that can be built ahead (the end of the talk, a beat of the same slide, a card kind left out above). */
@@ -54,10 +66,10 @@ export function aheadOf(a: AheadIn): Ahead | null {
   if (samePos(to, pos)) return null;
   const here = a.dataAt[to.stop] ?? null;
   const gated = gatedAt(deck.id, stops, to, here);
-  const view = viewOf(stops, to, here, a.sideways, gated);
+  const view = viewOf(stops, to, here, a.sideways, gated || foldedAt(deck, stops, to, here, a.vp));
   if (!view) return null;
-  const words = view.words === 'teach' && view.slide ? { key: keyUnder(wordsCardKey(deck.id, view.words, view.slide.id), a.rekeys), id: view.words } : null;
-  const data = view.data ? { key: keyUnder(cardKey(deck.id, here?.key ?? 'ladder'), a.rekeys), id: view.data } : null;
+  const words = view.words === 'teach' && view.slide ? { key: keyUnder(wordsCardKey(deck.id, view.words, view.slide.id, a.top), a.rekeys), id: view.words } : null;
+  const data = view.data ? { key: keyUnder(cardKey(deck.id, here?.key ?? 'ladder', a.top), a.rekeys), id: view.data } : null;
   if (!words && !data) return null;
   const carried = here && stops[here.from]?.kind === 'slide' ? (stops[here.from] as { slide: Slide }).slide : null;
   const keyHome = !gated && keyCardStands(stops, deck.id, here);

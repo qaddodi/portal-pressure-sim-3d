@@ -1,12 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { mark } from '../clock/blocks.ts';
-import './styles/index.css';   // the app's base stylesheets (src/ui/styles, begun as the 2D app's); the shell imports the same file, loaded once
+import './styles/index.css';   // the app's base stylesheets (src/ui/styles); the shell imports the same file, loaded once
 import './deck-ui.css';
 import { useEngine } from '../engine/index.ts';
 import { useUi } from './ui-store.ts';
+import type { Deck } from '../decks/schema.ts';
 import { stopsOf } from './deck/presenter-machine.ts';
 import { stopOfSlide, slideIdAt } from './deck/slide-at.ts';
-import { layoutClassOf } from './layout/rules2d.ts';
+import { layoutClassOf } from './layout/card-rules.ts';
 import { slideClasses, slideVars } from './layout/slide-scale.ts';
 import { CardLayer } from './cards/CardLayer.tsx';
 import { CardBoundary } from './cards/CardBoundary.tsx';
@@ -21,10 +22,19 @@ import { ScopeLens } from './scope/ScopeLens.tsx';
 import { linkModel } from './talk/deck-model.ts';
 import { linkStates } from '../decks/hp/link.ts';
 import { JumpList, BlackScreen } from './deck/JumpList.tsx';
+import { RemoteJoin } from './deck/remote/remote-join.tsx';
 import { noteResume } from './deck/resume.ts';
+import { noteAnswered, openingAt } from './deck/answered.ts';
 import { HV_VALID_KEY } from './cuts.ts';
 import { landOn } from './deck/deck-of.ts';
 import { observeThenFit } from './layout/fit-later.ts';
+
+/** A talk's stops, on the slide it was asked to open on. */
+function lay(deck: Deck): void {
+  const stops = stopsOf(deck), { startSlide, startAt, setStops } = useUi.getState();
+  // (a slide named by id opens where it is now, whatever its number; else the number, and a link's slide past the end opens the last one)
+  setStops(stops, stopOfSlide(stops, startSlide) ?? landOn(deck.id, startAt, stops.length), (p) => openingAt(deck.id, stops, p));
+}
 
 /** The talk's UI: cards, the wallet, the presenter bar. One overlay above the stage; it measures itself, so it needs only a positioned, full-size parent. */
 export function DeckUi() {
@@ -44,13 +54,12 @@ export function DeckUi() {
   // the talk: its stops (slide 0 is the title); `useUi` is the one place the scene and the cards read where the talk is (state/deck.ts)
   useEffect(() => {
     if (!deck) return;
-    const stops = stopsOf(deck);
-    // (a slide named by id opens where it is now, whatever its number; else the number, and a link's slide past the end opens the last one)
-    const named = stopOfSlide(stops, useUi.getState().startSlide);
-    const at = named ?? landOn(deck.id, useUi.getState().startAt, stops.length);
-    useUi.getState().setStops(stops, at);
-    const note = () => { const s = useUi.getState(); noteResume(deck.id, s.pos.stop, s.stops.length, slideIdAt(s.stops, s.pos.stop)); };
-    return useUi.subscribe((s, prev) => { if (s.pos.stop !== prev.pos.stop) note(); });
+    const ui = useUi.getState();
+    // (an aside comes with its stops in, and is no place to resume at; the way back brings the talk's own again)
+    if (ui.placed !== ui.nonce) lay(deck);
+    const note = () => { const s = useUi.getState(); if (!s.aside) noteResume(deck.id, s.pos.stop, s.stops.length, slideIdAt(s.stops, s.pos.stop)); };
+    // (an aside's stops may be another talk's, so the answer is noted under the deck that is in)
+    return useUi.subscribe((s, prev) => { if (s.pos !== prev.pos && s.deck) noteAnswered(s.deck.id, s.stops, s.pos); if (s.pos.stop !== prev.pos.stop) note(); });
   }, [deck, nonce]);
 
   // "the slide has landed" (the camera still, its cards in): what waits for the end of a slide's move asks it (landing.ts)
@@ -61,7 +70,7 @@ export function DeckUi() {
   useEffect(() => linkProcs(), []);
   // what the slide's own fields draw on the figure: names in colour, glow, outlined organs, marks, sites, steps, calipers, the since lens's reference
   useEffect(() => linkFigure(), []);
-  // the slides the 2D rule gives the scope ring on the varices (every deck): the ring and its lens are ScopeLens's
+  // the slides the rule gives the scope ring on the varices (every deck): the ring and its lens are ScopeLens's
   useEffect(() => linkScopeWant(), []);
   // the slide's patient, when it names one
   useEffect(() => linkModel(), []);
@@ -110,6 +119,7 @@ export function DeckUi() {
       {deck && hasStops && <PresenterBar />}
       {deck && hasStops && <CardBoundary resetKey={`${deck.id}:${stopKey}`}><CardLayer deck={deck} /></CardBoundary>}
       {deck && hasStops && <JumpList />}
+      {deck && hasStops && <RemoteJoin />}
       {deck && <BlackScreen />}
     </div>
   );

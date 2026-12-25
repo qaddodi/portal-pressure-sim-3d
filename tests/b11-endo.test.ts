@@ -6,17 +6,23 @@ import { tessellate } from '../src/ui/charts/geometry.ts';
 import { scopeFrame } from '../src/ui/tests/endo/frame.ts';
 import { bleedShapes } from '../src/ui/tests/endo/bleed.ts';
 import { useScope } from '../src/ui/tests/endo/scope-state.ts';
-import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
+import { ENDO_WORDS } from '../src/ui/tests/kit/endo-words.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
-import { readingsOf, scopeOptions } from '../src/ui/tests/endo/readings.ts';
-import { SCOPE_TOKENS } from '../src/ui/tests/copied/scope-tokens.copied.js';
+import { cornerWords, readingsOf, scopeOptions } from '../src/ui/tests/endo/readings.ts';
+import { SCOPE_TOKENS } from '../src/ui/tests/kit/scope-tokens.js';
 import { parseColour } from '../src/ui/charts/colour.ts';
+
+import { scopeRecord } from '../src/shared/scope-record.ts';
+import { NODES } from '../src/engine/hales/portal/topology.js';
+import { pinnedVarix, setSlideLive, setSlidePin } from '../src/ui/tests/slide/pin.ts';
+import { fieldInput, scopeExam } from '../src/ui/tests/endo/exam.ts';
+import { scopeCaption, scopeInput, scopeOverlay } from '../src/ui/tests/endo/print.ts';
 
 const base: ScopeIn = { d: 6, ratio: 0.8, bands: 0, snap: false };
 function run(m: FieldMotion, inp: ScopeIn, ms: number) { let t = 1000, busy = true; for (; t < 1000 + ms; t += 50) busy = m.step(inp, t); return busy; }
 
-test('the Endoscopy tab is built and its words are the 2D copy', () => {
+test('the Endoscopy tab is built and its words are the copied words', () => {
   assert.ok(BUILT_PANES.includes('endoscopy'));
   assert.equal(ENDO_WORDS.tiles.grade, 'Grade');
   assert.equal('views' in ENDO_WORDS || 'wall' in ENDO_WORDS, false, 'the tab is the scope\'s views only: no Wall mechanics words');
@@ -92,7 +98,7 @@ test('the scope store tells the scene devices what the tab is doing', () => {
 });
 
 // ── a slide's options for the scope ──
-test('a slide\'s air, red and readings change what the tiles print, as 2D configure does', () => {
+test('a slide\'s air, red and readings change what the tiles print', () => {
   assert.deepEqual(scopeOptions({ air: 10, red: false, readings: true }), { air: 10, red: false, readings: true });
   assert.deepEqual(scopeOptions({ air: 99 }), { air: 20, red: null, readings: false });
   assert.deepEqual(scopeOptions(null), { air: 0, red: null, readings: false });
@@ -106,7 +112,7 @@ test('a slide\'s air, red and readings change what the tiles print, as 2D config
   assert.equal(ENDO_WORDS.pressures.length, 3);
 });
 
-test('the field is the 2D shader, per pixel, under the frame: the frame carries only what goes over it (balloon, bleed, bezel), and the shader has its colours, state and origin', async () => {
+test('the field is the shader, per pixel, under the frame: the frame carries only what goes over it (balloon, bleed, bezel), and the shader has its colours, state and origin', async () => {
   const { endoShaderSource } = await import('../src/ui/tests/endo/endo-under.ts');
   const pal = paletteOf('light');
   const m = new FieldMotion();
@@ -116,7 +122,7 @@ test('the field is the 2D shader, per pixel, under the frame: the frame carries 
   const src = endoShaderSource();
   assert.ok(src.startsWith('#version 300 es') && !src.includes('${') && !src.includes('gl_FragColor'));
   for (const u of ['uSize', 'uOrigin', 'uGrow', 'uVis', 'uRed', 'uC0', 'uC1', 'uDef', 'uKn']) assert.ok(src.includes(`uniform`) && src.includes(u), u);
-  // the colours of the 2D tokens are written in (the mucosa's pale salmon)
+  // the colours of the tokens are written in (the mucosa's pale salmon)
   const mucosa = parseColour(SCOPE_TOKENS['endo-mucosa']);
   assert.ok(src.includes(`vec3(${(mucosa[0] * 255).toFixed(1)}, ${(mucosa[1] * 255).toFixed(1)}, ${(mucosa[2] * 255).toFixed(1)})`));
 });
@@ -146,4 +152,71 @@ test('the field draws under the chart: one full-field triangle in a viewport tha
   assert.equal(uni.uSize, 584);
   assert.equal(uni.uGrow, m.state.grow);
   assert.equal(calls[calls.length - 1], 'viewport 0,0,600,600', 'the drawer\'s viewport is put back');
+});
+
+const pressure = new Float32Array(NODES.length);
+pressure[NODES.findIndex((n: { id: string }) => n.id === 'VAR')] = 15.6;
+const live = {
+  morphing: true, bands: 0, bleed: { active: true, site: 'VAR', total: 450 }, params: { balloonEso: true },
+  metrics: { varix: { d: 0, grade: { label: 'None' }, present: false, redWale: false, w: 0, ptm: 0, ratio: 0 } },
+};
+const varix = () => ({ d: 6.2, ptm: 14.3, grade: { label: 'Large' }, present: true, redWale: true, w: 0.4, ratio: 0.5, ratioMean: 1.1, air: [6.2, 5, 3.2] });
+const options = scopeOptions({ air: 2, red: false, readings: true });
+
+test('a slide keeps its own grade, field, air response, intravariceal pressure, bands and overlay throughout a morph', () => {
+  const vx = varix();
+  const scope = scopeRecord({ varix: vx, vitals: { hr: 82 } }, { bands: 1.4 })!;
+  vx.air[2] = 0; vx.grade.label = 'None';
+  setSlidePin({ scope, varix: scope.varix.d, at: { P: pressure } });
+  try {
+    const pin = pinnedVarix()!;
+    const initial = readingsOf(live, undefined, pin)!;
+    assert.equal(initial.label, 'Endoscopic view: large varices, 6.2 millimeters, red wale marks, 2 bands placed');
+    assert.equal(initial.wall, '0.4 mm');
+    const rd = readingsOf(live, options, pin)!;
+    assert.deepEqual(cornerWords(rd), ['Large', 'No red wale marks']);
+    assert.equal(rd.diam, '3.2 mm');
+    assert.deepEqual(rd.pressures, ['15.6 mmHg', '2.0 mmHg', '13.6 mmHg']);
+    const drawn = fieldInput(scopeExam(live, pin)!, options, true);
+    assert.deepEqual(scopeInput(live, pin, options), drawn);
+    assert.equal(drawn.ratio, 1.1);
+    assert.equal(drawn.air?.[2], 3.2);
+    const field = new FieldMotion();
+    field.step(drawn, 0);
+    assert.equal(field.state.bands, 2);
+    assert.equal(field.state.red, 0);
+    const overlay = scopeOverlay(live, 1, pin);
+    assert.deepEqual([overlay.jet, overlay.pool, overlay.balloon, overlay.hr], [0, 0, 0, 82]);
+    assert.equal(scopeCaption(rd), 'Endoscopic view of the distal esophagus: large varices, without red wale marks; 2 bands are in place.');
+    setSlideLive('endoscopy/size');
+    assert.equal(pinnedVarix(), null);
+    assert.equal(readingsOf(live, options, pinnedVarix())!.label, 'Endoscopic view: no varices');
+    assert.equal(scopeOverlay(live, 1, pinnedVarix()).jet, 1);
+    setSlideLive(null);
+    assert.deepEqual(readingsOf(live, options, pinnedVarix()), rd);
+  } finally { setSlideLive(null); setSlidePin(null); }
+});
+
+test('the engine decides the held grade and banding, even when the diameter alone suggests otherwise', () => {
+  const v = { ...varix(), d: 3.1 };
+  const held = scopeRecord({ varix: v }, {})!;
+  assert.equal(readingsOf(null, undefined, { d: v.d, ptm: 15, scope: held })!.grade, 'Large');
+  const banded = scopeRecord({ varix: { ...v, d: 2.1, grade: { label: 'None' } } }, { bands: 0.6 })!;
+  const rd = readingsOf(live, undefined, { d: 2.1, ptm: 15, scope: banded })!;
+  assert.equal(cornerWords(rd)[0], 'Banded');
+  assert.equal(rd.label, 'Endoscopic view: banded varices, 2.1 millimeters, red wale marks, 1 band placed');
+});
+
+test('a legacy slide waits for its own frame instead of borrowing an unrelated diagnosis', () => {
+  const pin = { d: 6.2, ptm: 15.6, fp: { at: { P: pressure, Q: [1] } } };
+  const r = readingsOf(live, undefined, pin)!;
+  assert.equal(r.diam, '6.2 mm');
+  assert.equal(r.grade, '—');
+  assert.equal(r.label, ENDO_WORDS.viewAria);
+  assert.equal(scopeInput(live, pin, options), null);
+  const f = { P: pressure, Q: [1], metrics: { varix: varix() } };
+  assert.equal(readingsOf(f, options, pin)!.grade, 'Large');
+  assert.equal(readingsOf({ ...f, morphing: true }, options, pin)!.grade, '—');
+  assert.equal(readingsOf({ ...f, Q: [] }, options, pin)!.grade, '—');
+  assert.equal(readingsOf({ ...f, Q: [8] }, options, pin)!.grade, '—');
 });

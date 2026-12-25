@@ -1,4 +1,7 @@
 import { test } from 'node:test';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 import { marksOf, isMed, type EntryIn } from '../src/ui/bigtime/marks.ts';
 import { valueAt, tickStep, pointsIn, drawsLine, type Series } from '../src/ui/bigtime/record.ts';
@@ -140,17 +143,25 @@ test('a phone sets the event names at 45° (none over another); a wide card sets
   for (const a of wide) for (const b of wide) if (a !== b && Math.abs(a.y - b.y) < 1) assert.ok(a.x + a.s.length * 6 < b.x || b.x + b.s.length * 6 < a.x, `${a.s} over ${b.s}`);
 });
 
-test('no cursor: the lane titles are the names alone (a reading at the left edge would be the newest day beside a line that starts elsewhere) and there is no crosshair; nothing chosen says so', () => {
+test('no cursor: the lane titles are the names alone (a reading at the left edge would be the newest day beside a line that starts elsewhere) and there is no crosshair; nothing chosen draws no words in the plot', () => {
   const r0 = bigFrame(inp({ cursor: null }), ctxOf('light', 760)), f = r0.frame;
   // (no crosshair word: the one "Day N" under the axis is its first tick, at the axis's left)
   assert.ok(!f.shapes.some((s) => s.k === 'text' && /^Day \d/.test(s.s) && s.weight === 600), 'no crosshair word');
   const titles = f.shapes.filter((s): s is TextShape => s.k === 'text' && s.weight === 600 && s.y < 400 && /\d/.test(s.s) && s.x < 300 && !/^\d+$/.test(s.s) && !s.s.startsWith('Day'));
   assert.deepEqual(titles.filter((t) => /(mmHg| L|%)$|^\d+\.\d$/.test(t.s)).map((t) => t.s), [], 'no reading in a lane title without the crosshair');
   const none = bigFrame(inp({ on: [], hvpg: null, meds: [], lines: [] }), ctxOf('light', 760)).frame.shapes.filter((s): s is TextShape => s.k === 'text');
-  assert.ok(none.some((t) => /Nothing graphed/.test(t.s)));
+  assert.ok(!none.some((t) => /Nothing graphed/.test(t.s)), 'the card says it, in the plot\'s place');
 });
 
-test('Clear all (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): every measure off and every bar hidden, the record untouched; the same place puts the usual set back; the empty chart says so inside its plot on every width', async () => {
+test('a lane of one series says its name once: the reading beside the line is the number alone ("HVPG HVPG 2.4", review 24 Dec)', () => {
+  for (const cursor of [null, 84]) {
+    const words = bigFrame(inp({ on: ['hvpg', 'asc', 'shunt'], cursor }), ctxOf('light', 760)).frame.shapes.filter((s): s is TextShape => s.k === 'text' && s.weight !== undefined).map((s) => s.s.trim());
+    for (const name of ['Ascites', 'Shunt fraction']) assert.equal(words.filter((w) => w === name || w.startsWith(`${name} `)).length, 1, `${name} at cursor ${cursor}: ${words.join(' | ')}`);
+    assert.ok(words.some((w) => /^\d+(\.\d)?%$/.test(w)), `the shunt's reading is there: ${words.join(' | ')}`);
+  }
+});
+
+test('Clear all (owner, 2 Dec: "hide all so nothing to be graphed so I start fresh"): every measure off and every bar hidden, the record untouched; the same place puts the usual set back; the empty chart says so in the plot\'s place, with the way to What to graph', async () => {
   const { useBig, DEFAULT_ON } = await import('../src/ui/bigtime/store.ts');
   const { readFileSync } = await import('node:fs');
   useBig.getState().clearAll(['carvedilol', 'TIPS']);
@@ -162,12 +173,20 @@ test('Clear all (owner, 2 Dec: "hide all so nothing to be graphed so I start fre
   assert.equal(useBig.getState().hidden.size, 0);
   const src = readFileSync(new URL('../src/ui/bigtime/Chooser.tsx', import.meta.url), 'utf8');
   assert.ok(/className="bt-clear"/.test(src) && /clearAll\(marks\)/.test(src) && /usual\(\)/.test(src), 'one control at the top of What to graph, on a phone\'s raised sheet and beside the chart alike');
-  for (const w of [320, 390, 760, 1280]) {
-    const f = bigFrame(inp({ on: [], hvpg: null, meds: [], lines: [] }), ctxOf('dark', w)).frame;
-    const t = f.shapes.filter((s): s is TextShape => s.k === 'text' && /Nothing graphed|Choose lines/.test(s.s));
-    assert.equal(t.length, 2, `${w}: the empty chart says what to do`);
-    for (const x of t) assert.ok(measure(x.s, x.size, x.weight ?? 400) <= w - 20, `${w}: "${x.s}" fits the card`);
-  }
+  // (pick 6:1: words and one action, no axis until there is a line; the action eases out where What to graph is already beside the chart)
+  const server = await createServer({ configFile: false, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const { ChartEmpty } = await server.ssrLoadModule('/src/ui/bigtime/Empty.tsx');
+    const html = (on: boolean, action: boolean) => renderToStaticMarkup(createElement(ChartEmpty, { on, action, onGraph: () => {} }));
+    assert.match(html(true, true), /data-on.*Nothing graphed.*Pick the lines you want to follow\..*<button.*What to graph/s);
+    assert.match(html(false, true), /inert/, 'with a line graphed it takes no tap');
+  } finally { await server.close(); }
+});
+
+test('the chart names its window as the head does, so a window inside one day is never read as “day 0 to 0”', () => {
+  const label = (win: [number, number]) => bigFrame(inp({ win }), ctxOf('light', 760)).frame.label;
+  assert.match(label([0, 19 / 86_400]), /^Chart, day 0 · 19 s: /);
+  assert.match(label([58, 112]), /^Chart, days 58 to 112: /);
 });
 
 test('every measure has a unit lane and a colour the palette (or its own fallback) gives', () => {
@@ -268,12 +287,13 @@ test('the gradients: HVPG, PPG and EUS-PPG are each a series with a toggle; the 
 test('the chart is one tap from the timeline bar: a Chart button beside Compare, and on a phone held upright the word "Chart" takes the second reading\'s place (option 1, 24 Nov)', async () => {
   const { readFileSync } = await import('node:fs');
   const bar = readFileSync(new URL('../src/ui/shell/PlayBar.tsx', import.meta.url), 'utf8');
-  assert.ok(/className="tl-pin tl-chart"[^\n]*runFeature\('chart', BT\.title\)/.test(bar), 'the bar has a Chart button that toggles the chart on What to graph');
+  // (within the one opening tag, however its attributes are wrapped: the two buttons went onto two lines each with the shared Control, 19 Dec)
+  assert.ok(/className="tl-pin tl-chart"[^<]*runFeature\('chart', BT\.title\)/.test(bar), 'the bar has a Chart button that toggles the chart on What to graph');
   assert.ok(bar.indexOf('tl-pin tl-chart') < bar.indexOf('className="tl-pin" aria-pressed={comparing}'), 'it sits before Compare');
-  assert.ok(/className="rd-chart"[^\n]*runFeature\('chart', BT\.title\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
+  assert.ok(/className="rd-chart"[^<]*runFeature\('chart', BT\.title\)[^\n]*<span>Chart<\/span>/.test(bar), 'the readout row has the word Chart that toggles the chart');
   assert.ok(/upright \? <ChartWord \/> : stented \? null : <Tile id="ppg"/.test(bar), 'upright: HVPG stays, the Chart word takes PPG\'s place');
   assert.ok(!/open\('timeline'\)/.test(bar), 'the jump menu no longer carries the row the button replaced');
-  const css = readFileSync(new URL('../src/ui/css3d-over-2d.css', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/ui/base-overrides.css', import.meta.url), 'utf8');
   assert.ok(/max-width: 599px\) and \(orientation: portrait\) \{ \.vdock \.tl-pin\.tl-chart \{ display: none/.test(css), 'the bar pin is hidden only on a phone held upright');
   assert.ok(/\.readouts \.rd-chart \{ pointer-events: auto/.test(css), 'the readout tiles are inert; the button takes its own touches');
 });
@@ -333,7 +353,8 @@ test('root cause (EUS-PPG had no history line): every saved patient history carr
   for (const [id, load] of Object.entries(LOAD)) {
     const { days } = await (load as () => Promise<{ days: { v: Record<string, number> }[] }>)();
     const last = days[days.length - 1]!.v;
-    for (const k of want) assert.ok(k in last, `${id}: no "${k}" in its days: run node scripts/gen-histories.mjs`);
+    // (an EUS-PPG the engine says cannot be taken is left out, and the day says so: eusValid 0)
+    for (const k of want) assert.ok(k in last || (k === 'eus' && last.eusValid === 0), `${id}: no "${k}" in its days: run node scripts/gen-histories.mjs`);
   }
 });
 

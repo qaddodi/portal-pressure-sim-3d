@@ -1,6 +1,6 @@
-// The clicker's keys, one pure decision (the 2D presenter's onKey): a clicker sends arrows, Page Up and Down, Enter, Space, B or . and F5. A number then Enter jumps to that slide; G opens the
+// The clicker's keys, one pure decision (the presenter's onKey): a clicker sends arrows, Page Up and Down, Enter, Space, B or . and F5. A number then Enter jumps to that slide; G opens the
 // slide list; 0 (no number begun) brings a zoomed figure home to the slide's frame;
-// B, . or W blacks the screen; F is full screen; P the presenter view; L the laser; Esc puts the black screen away, then the list, then ends the talk.
+// B, . or W blacks the screen; F is full screen; P the presenter view; L the laser; R the phone remote's code; Esc puts the black screen away, then the list, then ends the talk.
 // A control the keyboard reached with Tab keeps its own Enter and Space (a clicker's Space after a mouse click is still the talk's).
 
 import { letterOf } from '../keys/keymap.ts';
@@ -13,11 +13,11 @@ export type ClickAct =
   | { type: 'go'; stop: number }
   | { type: 'move'; to: 'next' | 'back' | 'first' | 'last' }
   | { type: 'swap' }
-  | { type: 'black' } | { type: 'full' } | { type: 'jump' } | { type: 'laser' } | { type: 'presenter' }
+  | { type: 'black' } | { type: 'full' } | { type: 'jump' } | { type: 'laser' } | { type: 'presenter' } | { type: 'remote' }
   | { type: 'escape' }
   /** the 0 key with no slide number begun: the hand's look closer comes home to the slide's own frame (free play's 0, camera audit F3) */
   | { type: 'fit' }
-  /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped, as 2D drops it */
+  /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped */
   | { type: 'swallow'; clear?: true };
 
 export interface ClickCtx {
@@ -41,6 +41,12 @@ export interface ClickEv { key: string; /** the key's place on the board: on an 
 
 /** What a key does in a talk, or null when it is not the talk's. */
 export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
+  // Holding a clicker button sends one command. A field or list keeps its own repeating keys.
+  const action = clickerAction(e, c);
+  return e.repeat && action ? { type: 'swallow' } : action;
+}
+
+function clickerAction(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return null;
   const k = e.key, lk = k.length === 1 ? letterOf({ key: k, code: e.code ?? '' }) : k;
   if (c.jumpOpen) {
@@ -57,16 +63,17 @@ export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (k === 'Enter' && c.digits) { const n = Number(c.digits); return n >= 1 ? { type: 'go', stop: n - 1 } : { type: 'swallow', clear: true }; }
   // (a control that moves with the arrows, a tab strip, a list or a slider the keyboard is on, keeps Left, Right, Home, End and the Page keys: they never turn a slide under it, I-02)
   if (c.controlOwnsArrows && /^(Arrow(Left|Right)|Home|End|Page(Up|Down))$/.test(k)) return null;
-  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') return e.repeat ? { type: 'swallow' } : { type: 'move', to: 'next' };
-  if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') return e.repeat ? { type: 'swallow' } : { type: 'move', to: 'back' };
+  if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') return { type: 'move', to: 'next' };
+  if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') return { type: 'move', to: 'back' };
   if (k === 'Home') return { type: 'move', to: 'first' };
   if (k === 'End') return { type: 'move', to: 'last' };
-  if ((k === 'ArrowUp' || k === 'ArrowDown') && c.wallet && !c.controlOwnsArrows) return e.repeat ? { type: 'swallow' } : { type: 'swap' };
+  if ((k === 'ArrowUp' || k === 'ArrowDown') && c.wallet && !c.controlOwnsArrows) return { type: 'swap' };
   if (lk === 'b' || k === '.' || lk === 'w') return { type: 'black' };
   if (lk === 'f') return { type: 'full' };
   if (lk === 'g') return { type: 'jump' };
-  if (lk === 'l') return e.repeat ? { type: 'swallow' } : { type: 'laser' };
+  if (lk === 'l') return { type: 'laser' };
   if (lk === 'p') return { type: 'presenter' };
+  if (lk === 'r') return { type: 'remote' };
   if (lk === 'n' || lk === 's' || k === 'F5') return { type: 'swallow' };   // (the app's own N and S stay off while presenting; a clicker's "start show" never reloads the page)
   return null;
 }

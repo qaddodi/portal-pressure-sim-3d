@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { BAR, BAR_PLACE, barControls, barControl, type BarId } from '../src/ui/shell/features.ts';
-import { LAYOUT_CLASSES, type LayoutClass } from '../src/ui/layout/rules2d.ts';
+import { LAYOUT_CLASSES, type LayoutClass } from '../src/ui/layout/card-rules.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { SURFACES, kindOf } from '../src/ui/surface/kinds.ts';
 import { opener, OPENER_POPUP } from '../src/ui/surface/kinds.ts';
@@ -82,7 +82,7 @@ test('every opener of a surface says aria-haspopup the one way, the role the she
 
 test('the lens button is a real button, not a div with a role', () => {
   const top = code('src/ui/shell/TopBar.tsx');
-  assert.ok(/<button type="button" className="lens-btn" id="btnLayers"/.test(top));
+  assert.ok(/<Control className="lens-btn" id="btnLayers"/.test(top));
   assert.ok(!/role="button"/.test(top) && !/onKeyDown/.test(top.slice(top.indexOf('function LensButton'), top.indexOf('function ShowButton'))), 'no role, no hand-made Enter and Space');
 });
 

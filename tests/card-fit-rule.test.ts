@@ -9,9 +9,10 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
-import { cardPad, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { cardPad, layoutOf } from '../src/ui/layout/card-rules.ts';
 import { planLayout, widthOf, credRow } from '../src/ui/layout/plan.ts';
 import { floorOf, fitToRoom, wordsFitOf, FLOOR_PX } from '../src/ui/cards/card-fit.ts';
+import { judge, shownAt, UNSIZED } from '../src/ui/cards/sizing.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -126,10 +127,19 @@ test('the card code applies the rule to every kind: the panel fits to the box it
   assert.match(cs, /document\.fonts\.ready\.then\(\(\) => setFonts\(true\)\)/);
   assert.match(cs, /\[slide\.id, text, vp\.w, vp\.h, fonts\]/);
   // words: the last resort sits after the last page; paging comes first
-  assert.match(layer, /const wfitBusy = tooTall && !alone && !tightens && !!view && pages >= capOf\(view\) && wfitK === undefined;/);
-  assert.match(layer, /wordsFitOf\(wordsHit\?\.h \?\? 0, plan\.maxH\.words, px\('words', '\.pz-line, p'\), true\)/);
-  assert.ok(layer.indexOf('if (wfitBusy) {') < layer.indexOf('if (tooTall && pages < cap)'), 'the fit step is judged before a page is asked for, and only on the last page (wfitBusy needs pages >= cap)');
-  assert.match(layer, /const growing = ladBusy \|\| fitBusy \|\| wfitBusy \|\|/, 'cards wait for the fit: none lands half-negotiated');
+  const show = { cap: 2, page: 0, live: true, late: false, ladOn: false, keeps: false, alone: false } as const;
+  const asks = (pages: number, visual?: string, alone = false) => {
+    const s = { ...UNSIZED, pages }, now = shownAt(s, { ...show, alone });
+    return judge(s, now, {
+      ...show, alone, sig: 's', words: { h: 400, open: 0, sig: 's', f: true }, data: undefined,
+      wordsId: 'visual', dataId: undefined, visual, plan: { overflow: ['visual'], maxH: { words: 300, data: 0 } },
+    }).growing;
+  };
+  assert.equal(asks(1), 'pages', 'a page is asked for while one is left');
+  assert.equal(asks(2), 'words fit', 'then the fit');
+  assert.equal(asks(2, 'table'), 'rows', 'a table closes its rows before it zooms');
+  assert.equal(asks(2, undefined, true), '', 'a card that stands alone is not fitted here');
+  assert.match(layer, /const growing = growWhy !== '';/, 'cards wait for the fit: none lands half-negotiated');
   // a words card or an instrument that grew past its lock is replaced by a fresh card at its final size, never grown (a panel is not: the same words would be the same height)
   assert.match(layer, /onOutgrown=\{alone \? undefined : outgrown\}/);
   assert.match(css, /\.deck-ui \.pz-table \.pz-foot \{ position: static; \}/);

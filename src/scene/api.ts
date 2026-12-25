@@ -13,23 +13,22 @@ import type { Shot, ShotName } from './camera/shots.ts';
 import type { CatheterState } from './catheter.ts';
 import type { CommDraw } from './procedures/bridge.ts';
 import type { PlayOptions, DriveOptions } from './procedures/layer.ts';
-import type { CATH_END } from './procedures/copied/cath-arrival.js';
+import type { CATH_END } from './procedures/kit/cath-arrival.js';
 import { create } from 'zustand';
 import { engine } from '../engine/boot.ts';
 import type { LensId } from './lenses/model.ts';
 import type { FigureView } from './scene.ts';
 import { isPortrait } from './sinusoid/index.ts';
 import { arteryCourses, type ArteryCourses } from './artery-shot.ts';
-/** Whether the sinusoid runs top to bottom: 2D's rule on the STAGE (sinusoid-view.js ensureGeo(W, H): W < H * 0.95), not on the room the cards leave (a card at the foot of a phone does not turn it sideways). */
+/** Whether the sinusoid runs top to bottom: the rule on the STAGE (sinusoid-view.js ensureGeo(W, H): W < H * 0.95), not on the room the cards leave (a card at a phone's foot does not turn it). */
 const stagePortrait = (): boolean => { const s = cel.rig.stageSize; return isPortrait(s.w, s.h); };
-import { shortSide } from './sinusoid/portrait.ts';
-import { lobuleShot, sinusoidShot, type LobuleCam, type LobuleLayers } from './lobule/index.ts';
+import { lobuleShot, type LobuleCam, type LobuleLayers } from './lobule/index.ts';
 import type { UnitId } from './lobule/geometry.ts';
 import { circuitShot, circuitBoxShot } from './circuit/shots.ts';
 import type { ResKey } from './circuit/res-model.ts';
-import { TURN_MS } from './circuit/data.copied.ts';
+import { TURN_MS } from './circuit/data.ts';
 import { useCircuitTurn, entryUpright } from './circuit/pref.ts';
-import { useLens, setLensId } from './lenses/store.ts';
+import { setLensId } from './lenses/store.ts';
 import { useBlood } from './blood/options.ts';
 import type { BloodChoice } from './blood/options.ts';
 import type { Gestures } from './gesture/controller.ts';
@@ -81,7 +80,6 @@ export const frames = createFrameQueue(() => clock.invalidate('gesture'));
 /** The live gesture controller, set by Stage while mounted. */
 export const gesturesRef: { current: Gestures | null } = { current: null };
 
-
 /** How many shots have been asked for (a double tap's frame is undone by Fit only while no other shot has come since: Stage.tsx `unframe`). */
 let shotsAsked = 0;
 export const sceneApi = {
@@ -127,7 +125,7 @@ export const sceneApi = {
     cel.setView(v);
     // the body and the map change places on the camera's own length (the circuit's clock says how long is left of it), so they land together; body, lobule and sinusoid
     // are one dive through the liver (camera/rig.ts blends it geometrically) that takes the dive's time
-    const shot = v === 'body' ? 'play' : v === 'circuit' ? circuitShot(cel.circuit.upright) : v === 'sinusoid' ? sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)) : lobuleShot(cam);
+    const shot = v === 'body' ? 'play' : v === 'circuit' ? circuitShot(cel.circuit.upright) : v === 'sinusoid' ? cel.sinusoidShotNow(stagePortrait(), room) : lobuleShot(cam);
     const ms = (v === 'body' || v === 'circuit' ? cel.circuit.changeMs() : 0) || diveMs(from, v, undefined, cel.rig.diveZoomTo(shot, room));
     this.goTo(shot, room, ms);
     clock.invalidate('circuit');
@@ -140,7 +138,7 @@ export const sceneApi = {
     setLayer('talk', { resistors: o.resistors ?? [], caudate: !!o.caudate, caudateVeins: false });
     const whole = !o.box || (o.box[0] <= 30 && o.box[1] <= 30 && o.box[2] >= 1360 && o.box[3] >= 730);
     const shot = whole ? circuitShot(upright) : circuitBoxShot(o.box!, upright, o.kMax ?? null);
-    this.goTo(shot, room, cel.circuit.changeMs() || cel.rig.slideMs(shot));   // (a slide's move takes 2D's 800 to 1400 ms: rig.slideMs)
+    this.goTo(shot, room, cel.circuit.changeMs() || cel.rig.slideMs(shot));   // (a slide's move takes the 800 to 1400 ms: rig.slideMs)
     clock.invalidate('circuit');
   },
   /** Show a view and fly to a shot of the caller's own (a ported deck slide's camera), fitted into the room the cards leave free. */
@@ -150,8 +148,8 @@ export const sceneApi = {
     if (from !== v) cel.setView(v);
     if (from === 'circuit' && v !== 'circuit') setLayer('talk', { resistors: [], caudate: false, caudateVeins: false });
     // the body and the map change places on the camera's own length (the circuit's clock says how long is left of it), so they land together
-    const to = v === 'sinusoid' && typeof shot !== 'string' ? sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)) : shot;
-    // a slide's move takes 2D's 800 to 1400 ms (planSlide: rig.slideMs); a catheter step's close-up (slide false) keeps the hand's glide. A slide that changes view through the liver takes the
+    const to = v === 'sinusoid' && typeof shot !== 'string' ? cel.sinusoidShotNow(stagePortrait(), room) : shot;
+    // a slide's move takes the 800 to 1400 ms (planSlide: rig.slideMs); a catheter step's close-up (slide false) keeps the hand's glide. A slide that changes view through the liver takes the
     // dive's own time, as the view buttons do (diveMs): slideMs gave every dive 1.5 s, so a slide's Anatomy -> Sinusoid ran 14 doublings in it, faster than the button (owner, 27 Nov)
     const dive = slide && from !== v ? diveMs(from, v, undefined, cel.rig.diveZoomTo(to, room)) : undefined;
     const glide = dive ?? (slide ? cel.rig.slideMs(to) : undefined);
@@ -169,9 +167,9 @@ export const sceneApi = {
   /** The resistors a slide asks for ('rLiver', 'rColl', 'rGut'): zigzags and "R liver x2.3" readings on the Circuit's map. An empty list clears them. */
   setResistors(keys: readonly ResKey[]): void { cel.setResistors(keys); clock.invalidate('resistors'); },   // (the reconciler's call: a writer says it with setLayer)
   /** A slide is about the caudate lobe: the Circuit draws the caudate's own lane. */
-  /** (`veins`: the anatomy's lobe is drawn with its short hepatic veins, 2D's pinOrgans 'caudate' against 'caudate-lobe'; eased in and out) */
+  /** (`veins`: the anatomy's lobe is drawn with its short hepatic veins, the pinOrgans 'caudate' against 'caudate-lobe'; eased in and out) */
   setCaudatePin(on: boolean, veins = false): void { cel.setCaudatePin(on); cel.setCaudate(on, veins); clock.invalidate('caudate'); },
-  /** The lobule's Layers menu (the 2D app starts with lymph on). */
+  /** The lobule's Layers menu. */
   setLobuleLayers(l: Partial<LobuleLayers>): void { cel.setLobuleLayers(l); clock.invalidate('lobule-layers'); },
   /** The way the lobule is drawn (geometry.ts units): the outline crosses over to it and the camera, where a caller asks, centres it. */
   setLobuleUnit(u: UnitId): void { cel.setLobuleUnit(u); clock.invalidate('lobule-unit'); },
@@ -200,21 +198,25 @@ export const sceneApi = {
     // (a guided step brings the turn and the hand's zoom and pan home with its move: whatever the hand still has running stops first)
     if (homeTurn) gesturesRef.current?.handsOff();
     if (homeTurn) gesturesRef.current?.turnOff();
-    // the phone turned while the sinusoid is up: its shot is a different one on the other screen shape (top to bottom, 2D's framing), so the move is to that
-    if (cel.view === 'sinusoid' && stagePortrait() !== cel.isPortrait) { this.goTo(sinusoidShot(stagePortrait(), shortSide(stagePortrait(), room)), room, ms); return; }
+    // the phone turned while the sinusoid is up: its shot is a different one on the other screen shape (top to bottom, the framing), so the move is to that
+    if (cel.view === 'sinusoid' && stagePortrait() !== cel.isPortrait) { this.goTo(cel.sinusoidShotNow(stagePortrait(), room), room, ms); return; }
     cel.setRoom(room, clock.now(), ms, homeTurn, refit, ease ?? null);   // (the scene's one gate for the room: a dive waiting for the lobule's parts takes the room and the camera stands still)
     clock.invalidate('room');
   },
   /** Glide the hand's zoom and pan home to the shot's own framing (a second tap on the active view, a Fit button). */
   refit(): void { gesturesRef.current?.refit(); clock.invalidate('refit'); },
-  /** The zoom buttons (+ and − keys): the 2D app's 1.4 about the middle of the room. */
+  /** The zoom buttons (+ and − keys): the 1.4 about the middle of the room. */
   /** A zoom button's or key's step; false when the camera is held (a dive, a chase) and nothing moved, so the caller can say so. */
+  farHand(dx: number, dy: number, k: number): boolean { const ok = gesturesRef.current?.farHand(dx, dy, k) ?? false; clock.invalidate('zoom'); return ok; },
+  farPinch(x: number, y: number, dx: number, dy: number, k: number): boolean {
+    const ok = gesturesRef.current?.farPinch(x, y, dx, dy, k) ?? false; clock.invalidate('zoom'); return ok;
+  },
   zoomStep(factor: number): boolean { const ok = gesturesRef.current?.zoomStep(factor) ?? false; clock.invalidate('zoom'); return ok; },
   /** Catheter route advance 0..1, balloon 0..1 and the still column's fill 0..1 (default: with the balloon); the caller drives them on the clock (ui/deck/cath-clock.ts). */
   setCatheter(s: CatheterState & { column?: number; read?: boolean; comm?: CommDraw }): void { cel.setCatheter(s); clock.invalidate('catheter'); },
-  /** The procedures' devices (B5): the 2D app's own choreography (proc-anim.js `procFrame`) drawn on its routes. Every kind of `PROCS`, the measurements and the plugs. */
+  /** The procedures' devices (B5): the choreography (proc-anim.js `procFrame`) drawn on its routes. Every kind of `PROCS`, the measurements and the plugs. */
   procedure: {
-    /** Play a procedure ('tips', 'brto', 'bato', 'tipscoil', 'hvpgcath', …) from `from` to `to` ms of its own time (default the whole), at the 2D pace times `speed`. */
+    /** Play a procedure ('tips', 'brto', 'bato', 'tipscoil', 'hvpgcath', …) from `from` to `to` ms of its own time (default the whole), at the pace times `speed`. */
     play(kind: string, o?: PlayOptions): void { cel.procs.play(kind, clock.now(), o); clock.invalidate('procedure'); },
     /** Put a procedure at time t ms at once (a step's end, a jump). */
     seek(kind: string, t: number): void { cel.procs.seek(kind, t); clock.invalidate('procedure'); },
@@ -254,7 +256,7 @@ export const sceneApi = {
   /** Pick a vessel by edge ID, or clear with null: the base layer's pick (intent.ts); the reconciler lights it and updates `usePick`. */
   pick(id: string | null): void { setLayer('base', { picked: id }); },
   /** Option D: marks run for a few seconds after a change (a preset, a slider, a treatment). */
-  flowPulse(): void { /* the 2D app has no pulse option: nothing to trigger */ clock.invalidate('flow-pulse'); },
+  flowPulse(): void { /* no pulse option: nothing to trigger */ clock.invalidate('flow-pulse'); },
   /** Colour the veins by a lens (the Layers menu's ten, a slide's `system` or `since`, or 'neutral' for the plain anatomy). They crossfade in 420 ms. */
   setLens(lens: LensId, instant = false): void { setLensId(lens); cel.setLens(lens, clock.now(), instant); clock.invalidate('lens'); },
   /** Compare's Change view: Change and Congestion count from a pinned moment's pressures; null goes back to the healthy reference. */

@@ -39,7 +39,7 @@ float celTubeHw(float rDev) { return smoothstep(1.0, 2.0, rDev); }
 // the lens colour made saturated and deep (a pale end of a ramp is darkened, its hue kept): the one flat base every tone is cut from
 float celTubeLum(vec3 c) { return dot(c, vec3(0.299, 0.587, 0.114)); }
 // (tubeDark: 1 on the dark looks (Dark, Navy, Black), the brighter caps; declared once by the program that includes this: vessels/shaders.ts, materials/shaders.ts)
-// tubeRawK: how much of the colour about to be made is AUTHORED AS DRAWN (the pressure ramp, lenses/pressure-ramp.ts): 0 for every other colour (a lens's 2D ramp, an artery, the tone colours), 1 where the lens colour is the
+// tubeRawK: how much of the colour made is AUTHORED AS DRAWN (the pressure ramp, lenses/pressure-ramp.ts): 0 for any other colour (a lens ramp, an artery, the tones), 1 where the lens colour is the
 // pressure ramp. Each program sets it where it mixes the lens colour into base (vessels/shaders.ts, skin/shaders.ts, blood/cells/shader.ts: la.a x lensRawA, lb.a x lensRawB, crossfaded by lensMix, so a lens switch eases
 // from the transform to the raw colour with the colours themselves and nothing pops). celTubeBase reads it, so every consumer (tone, ink, heads, glow) agrees.
 float tubeRawK = 0.0;
@@ -187,6 +187,7 @@ uniform float fadeMode;   // (the tip fade's mode and its (from, to, alpha at fr
 uniform vec4 fadeA;
 uniform float solidK;    // a vessel drawn behind the organs: how much of its solid copy (drawn with the organs, hidden by one in front) shows: 1 for every other vessel (Settings > Hide vessels behind organs)
 uniform float veilK;     // and of its veil copy (drawn over the organs, shown through them)
+uniform float veilCopy;  // 1 on the veil copy's own draw: a uniform, not a define, so the copy and the tube are one program
 uniform float cavaA;     // the cava's opacity where the vein joins it: the vein's own comes to it at the wall (no step in alpha)
 uniform vec2 cavaRef;    // the cava piece's lens index and the share along it where the vein joins: the colour the vein takes on
 uniform vec2 skinCut;   // junction skins (skin/types.ts, WP4): the tube is drawn only between u = skinCut.x and u = skinCut.y; past either the skin (one welded mesh at the junction) takes over. (-1, 2): no cut, every branch it guards a no-op
@@ -206,8 +207,8 @@ uniform sampler2D chainTex;
 uniform float projY;
 uniform vec2 res;
 uniform float dpr;
-uniform float casingA;      // the look's casing alpha (2D --casing-a)
-uniform float casingCircA;  // and in the Circuit (2D .stage-wrap.cmap), by circT
+uniform float casingA;      // the look's casing alpha (--casing-a)
+uniform float casingCircA;  // and in the Circuit (.stage-wrap.cmap), by circT
 uniform vec3 inkColorCirc;
 uniform float circT;
 uniform vec2 circCap;       // the Circuit rounds this vessel's start / end (1): the ends nothing joins
@@ -345,12 +346,13 @@ float meanVelocity(float q, float dmm) {
   float r = max(dmm, 0.5) * 0.05;
   return q / (3.14159265 * r * r);
 }
-// ---- the 2D app's flow heads (chevron-glsl.js, blood-heads.js) ----
+// ---- the flow heads (chevron-glsl.js, blood-heads.js) ----
 
+uniform vec4 uChevHead;   // the head's size: CHEV_UNIFORMS
 // a head's half width: SHARE of the lumen's radius, at least MIN_W_PX wide (wpc: the units under one CSS px), never over SHARE_MAX of the radius
-float chevHw(float R, float wpc) { return min(0.6 * R, max(0.55 * R, 2.0 * wpc)); }
+float chevHw(float R, float wpc) { return min(uChevHead.x * R, max(uChevHead.y * R, uChevHead.z * wpc)); }
 float chevD(float u, float ay, float hw) {
-  float L = 2.8 * hw, tip = 0.55 * L, back = -0.45 * L, notch = 0.32 * L, k = L / hw;
+  float L = uChevHead.w * hw, tip = 0.55 * L, back = -0.45 * L, notch = 0.32 * L, k = L / hw;
   float side = (u - tip + ay * k) / sqrt(1.0 + k * k);
   float rear = back + notch * (1.0 - clamp(ay / hw, 0.0, 1.0)) - u;
   return max(max(side, rear), ay - hw);
@@ -363,7 +365,7 @@ vec2 chevHead(float u, float ay, float hw, float px, float ring, float rev) {
   float rw = ring;   // the head's ring: a hard-edged outline this wide (chevRing), never a halo
   float rim = 1.0 - smoothstep(rw - 0.35 * px, rw + 0.35 * px, d);
   if (rev > 0.0) {
-    float d2 = 0.6 * chevD((u + 1.904 * hw) / 0.6, ay / 0.6, hw);
+    float d2 = 0.6 * chevD((u + 0.68 * uChevHead.w * hw) / 0.6, ay / 0.6, hw);
     c = max(c, rev * (1.0 - smoothstep(-0.35 * px, 0.35 * px, d2)));
     rim = max(rim, rev * (1.0 - smoothstep(rw - 0.35 * px, rw + 0.35 * px, d2)));
   }
@@ -403,12 +405,12 @@ vec2 chevOne(float s, float Lw, float se, float Bm, float Dm, float vd, float rv
   float x = (se - (Dm + j * P)) / (abs(Bm) < 0.05 ? (Bm < 0.0 ? -0.05 : 0.05) : Bm), sc = s - x;
   chevCentreArc = sc;
   float kp = chevKeep(j, n0, lv);
-  float hw = chevHw(R, wpc) * chevSize(kp), L = 2.8 * hw;   // (a head is 6 CSS px tall from a tube 6 px across, as tall as the tube on a narrower one)
+  float hw = chevHw(R, wpc) * chevSize(kp), L = uChevHead.w * hw;   // (chevHw: the head's half width; its length is 2.8 of it)
   if (abs(x) > (0.6 + 0.4 * rv) * L + 0.15 * hw + 4.0 * px) return vec2(0.0);
   // WHO MAY DRAW THIS HEAD (chevOwn: 1 on a plain tube; a junction skin's arm gives the share of the head's centre the arm wins, 0 at a tie): a head no arm owns shrinks and goes like a head
   // leaving the lattice, never a half-strength copy
   float own = chevOwn(sc);
-  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = 2.8 * hw; }
+  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = uChevHead.w * hw; }
   float lo = 0.6 * L, ramp = max(2.0 * L, 0.12 * Pt);
   float a0 = sc < lo ? 0.0 : smoothstep(lo, lo + ramp, sc), a1 = Lw - sc < lo ? 0.0 : smoothstep(lo, lo + ramp, Lw - sc);
   float fade = min(mix(a0, 1.0, clamp(ends.x, 0.0, 1.0)), mix(a1, 1.0, clamp(ends.y, 0.0, 1.0))) * chevAlpha(kp);
@@ -572,19 +574,36 @@ vec4 lensOf(sampler2D grad, sampler2D lanes, float mode, vec3 pal[5], float acro
 
 // A free end in the Circuit is round: the pixels outside a half circle of the tube's own radius at the end are carved away (the tube is the lumen plus its line, so the ink runs round the cap).
 // Exact at any ring spacing, which a geometry dome is not (a tube has a ring every 1/24 of a scene unit, about a radius).
+float capInkW(out float wpc) {   // the line's width at a free end, as the vertex stage's is (the same clamp, at the axis's depth)
+  wpc = vCen.z * 2.0 / (res.y * projY) * vU;
+  float rCss = vR / max(wpc, 1e-6), art = 0.5 * (1.0 - lensUse) * smoothstep(0.15, 1.6, rCss);
+  float w = clamp(0.3 * rCss, 1.6, 3.0) * (1.0 + art);
+  return min(3.0, w) * mix(1.0, 1.1, circT) * wpc * inkOn;
+}
 bool capCarved(float across) {
   float k = smoothstep(0.7, 1.0, circT);
   if (k <= 0.0 || circCap.x + circCap.y < 0.5) return false;
+  if ((circCap.x > 0.5 && vUv.x < 1.0e-5) || (circCap.y > 0.5 && vUv.x > 0.99999)) return true;   // (the dome past the end is not drawn: the end is carved round on the tube itself)
   float dd = 1e9;
   if (circCap.x > 0.5) dd = vUv.x * len * vU;
   if (circCap.y > 0.5) dd = min(dd, (1.0 - vUv.x) * len * vU);
-  float wpc = vCen.z * 2.0 / (res.y * projY) * vU;   // (the axis's depth, the one the vertex stage built the line from)
-  float rCss = vR / max(wpc, 1e-6);   // CSS px, as the vertex stage's line is (the same clamp)
-  float ink = min(3.0, clamp(0.3 * rCss, 1.6, 3.0) * (1.0 + 0.5 * (1.0 - lensUse) * smoothstep(0.15, 1.6, rCss))) * mix(1.0, 1.1, circT) * wpc * inkOn;
+  float wpc, ink = capInkW(wpc);
   float R = (vR + ink) * k, a = dd + ink * k;
   if (a >= R) return false;
   float q = 1.0 - a / R;
   return across * across + q * q > 1.0;
+}
+float capInk(float across) {   // the line that runs round the carved end
+  float k = smoothstep(0.7, 1.0, circT);
+  if (k <= 0.0 || circCap.x + circCap.y < 0.5) return 0.0;
+  float dd = 1e9;
+  if (circCap.x > 0.5) dd = vUv.x * len * vU;
+  if (circCap.y > 0.5) dd = min(dd, (1.0 - vUv.x) * len * vU);
+  float wpc, ink = capInkW(wpc);
+  float R = vR + ink, a = dd + ink;
+  if (a >= R) return 0.0;
+  float q = 1.0 - a / R, d = (sqrt(across * across + q * q) * R - vR) / max(wpc, 1e-6) * dpr;
+  return smoothstep(-0.5, 0.5, d) * k;
 }
 // the running stitch at a sewn end: the thread's coverage (x) and its halo's (y) at the distance sl in from the end and the place aa across (one rule for the tube's marks and a welded end's suture)
 // the one thread profile, every stitch and every tie (figure units from the thread's axis): the pale core, and the dark edge around it
@@ -738,10 +757,10 @@ void main() {
   float wpc0 = vW * 2.0 / (res.y * projY) * vU;
   float rDev = vR / max(wpc0, 1e-6) * dpr;
   // the screen's own frame at this pixel: the tube's heading on screen, the pixel's offset from its axis, and its distance from it (device px)
-  vec2 tS = vT.xy;
-  float tl = length(tS);
+  vec2 tS = vT.xy; float tl = length(tS);
   vec2 dvPx = gl_FragCoord.xy - (vCen.xy / vCen.z * 0.5 + 0.5) * res * dpr;
-  float dLat = tl > 1e-3 ? abs(dot(dvPx, vec2(-tS.y, tS.x) / tl)) : length(dvPx);
+  bool corner = circT > 0.9 && vNbr.z < -1500.0 && abs(vUv.x - 0.5) > 0.49999;   // (a corner's round end on the map: its edge is as far from the node as a wall from its axis)
+  float dLat = tl > 1e-3 ? abs(dot(dvPx, vec2(-tS.y, tS.x) / tl)) : length(dvPx); if (corner) dLat = length(dvPx);
   // the outline of the two tubes of a fork together is the outline of their UNION (neighbour.ts): where this pixel lies inside the other tube's lumen this tube draws no line, no fill past its own lumen, and no shade band (the other's
   // lumen opens there, lit). nbrK: how far inside, in device px, from 0 (on the other's wall) to 1 (half a pixel in).
   float nbrK = 0.0;
@@ -780,12 +799,10 @@ void main() {
   covC *= cavA;   // (plan 34e: a clot is never inside the cava: cut along the wall's own line with the vein, so its tone never paints over the wall's pixel of anti-aliasing)
   fadeHere = mix(fadeHere, vFade, covC);   // (plan 34b: the cava's opacity ramp is lifted in the clot's own pixels, before the dither and every fade discard: a thrombus is not the cava)
   if (cavA < 0.004) DROP(10);
-#ifdef VEIL
-  fadeHere *= veilK;
-#elif defined(SHADOW)
-  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
+#ifndef SHADOW
+  fadeHere *= veilCopy > 0.5 ? veilK : solidK;
 #else
-  fadeHere *= solidK;
+  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
 #endif
 #ifdef GLOW
   // THE GLOW'S MASK (glow.ts, glow-fx.ts): the picked vessel as it is drawn, in its colour as drawn, weighted by the pick's weight vHi (nothing at the vein's outer ends) and by its fades: premultiplied, painted into the mask texture
@@ -856,7 +873,7 @@ void main() {
     c = mix(c, mix(base, vec3(lum(base) > 0.5 ? 0.15 : 0.92), 0.5), smoothstep(0.62 - amt - nzW, 0.62 - amt + nzW, nz) * 0.3);
   }
 
-  // the flow heads, on the tube's surface as the 2D composite lays them
+  // the flow heads, on the tube's surface as the composite lays them
   float pxArc = fwPx;   // (derivatives taken at the top of main, before any discard)
   float acrossW = fwAw;
   // THE HEAD'S ARC ON THE SCREEN, not on the surface (25 Nov: heads bow when the tube tilts out of the screen). vUv.x is the arc of the AXIS point of this pixel's ring; the surface point sits a radius nearer the eye, so on a tilted tube its plane of constant arc
@@ -890,11 +907,12 @@ void main() {
   // (the same alpha as the body), is not drawn on a joined end's last stretch (a smooth join buries the cut) and is the look's casing ink taken most of the way to a deep tone of the vessel's own colour (never black, never white).
   float endK = vHi > 0.001 || nbrOn > 0.5 ? 1.0 : buryK(vUv.x * len * vU, (1.0 - vUv.x) * len * vU);
   float inkT = smoothstep(rDevAx - 0.5, rDevAx + 0.5, dLat) * endK * inkOn;
+  inkT = max(corner ? inkT * (1.0 - nbrK) : inkT, capInk(across));
 #ifdef VDBG
   if (dbgInk < 0.5) inkT = 0.0;
 #endif
   inkT *= 1.0 - nbrK;
-  if (nbrK > 0.5 && dLat > rDevAx + 0.5) DROP(12);
+  if (nbrK > 0.5 && dLat > rDevAx + 0.5) DROP(12); if (corner && dLat > rDevAx - 0.5 && dot(dvPx, tS) * (vUv.x - 0.5) < 0.0) DROP(12);
   // in the Circuit the outline also sits a little inside the vessel and fades inward, so on a dark map the edge still reads (the ink outside it is lost on the ground)
   float inDepth = clamp(0.35 * rDevAx, 1.0 * dpr, 3.5 * dpr);   // (CSS px set, held in device px here: the same share of the line on every screen)
   c = mix(c, inkColorCirc, circT * 0.55 * smoothstep(rDevAx - inDepth, rDevAx, dLat) * endK * inkOn * (1.0 - nbrK));   // (not inside the other tube's lumen: the union's outline has no line there)
@@ -908,7 +926,7 @@ void main() {
     c = mix(c, mix(inkH, inkColorCirc, circT), inkT);   // (a selected vessel's line is its own: the glow is a separate halo, glow.ts)
   }
   const vec3 THREAD = vec3(0.953, 0.918, 0.816), THREAD_EDGE = vec3(0.145, 0.133, 0.20);   // (a pale suture and its dark edge, on every look)
-  // the stent in the Circuit (the 3D device is the body's; the map draws it on the shunt's own lane, as 2D does): the bare open cells (rings of five crowns, every other one turned half a crown), the gold band where the
+  // the stent in the Circuit (the map draws it on the shunt's lane): the bare open cells (rings of five crowns, alternate ones turned half a crown), the gold band where the
   // graft starts, the nested rings along the graft and the graft's faint sleeve, all sized by the lumen (a twelfth of its half width is the mocks' unit, stent-build.ts), eased in with the morph
   if (stentU.x > 0.001 && circT > 0.001 && vUv.x > stentU.y && vUv.x < stentU.z) {
     float kS = stentU.x * circT, Lw = vArcLen * vU, s = vUv.x * Lw, un = max(vR0, 0.3) / 12.0, s0 = stentU.y * Lw, sE = stentU.z * Lw, sB = s0 + stentU.w * vR0;
@@ -955,8 +973,8 @@ void main() {
     float braidEnd = smoothstep(braidU.y * Lw, braidU.y * Lw + rB, vUv.x * Lw) * (1.0 - smoothstep(braidU.z * Lw - rB, braidU.z * Lw, vUv.x * Lw));
     c = mix(c, mix(inkColor, inkColorCirc, circT), braidU.x * braidEnd * max(0.84 * nearW, 0.18 * farW));
   }
-  // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve, found on the 2D courses), a dark halo under a thin thread,
-  // with the 2D's thread and edge colours; a shunt in no host keeps 2D's three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
+  // the running stitch at a surgical shunt's sewn end (suture-marks.js seamDashes): dashes along the curve where the host's wall crosses the shunt (a slanted curve), a dark halo under a thin thread,
+  // with the thread and edge colours; a shunt in no host keeps the three ticks. The distance to the curve is taken square to it (its slant against the tube's half width).
   if ((seamA[0].x > 0.0 || seamA[1].x > 0.0) && circT < 0.001) {
     float Lw = len * vU, aF = vUv.x * Lw, aa = clamp(across, -1.0, 1.0), rr = max(vR, 0.3), tw = 0.0, te = 0.0;
     for (int e = 0; e < 2; e++) {

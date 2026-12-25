@@ -94,9 +94,10 @@ export const normalizeText = (s: string): string => s.replace(/\s+/g, ' ').trim(
 export interface TNode { nodeType: number; nodeName?: string; nodeValue: string | null; childNodes: ArrayLike<TNode>; classList?: { contains(c: string): boolean }; hasAttribute?(n: string): boolean }
 const isEl = (n: TNode): boolean => n.nodeType === 1;
 const readerOnly = (n: TNode): boolean => isEl(n) && !!n.classList?.contains('sr-only');
-/** A width probe (`.pz-probe`: the chart header's reading stand-in, "HVPG 00.0 mmHg", `display:none` except while TilesHead measures the row) is never read as words:
- *  the 13 Dec audit read it as an HVPG of 00.0 against the card's 12. */
-const probe = (n: TNode): boolean => isEl(n) && !!n.classList?.contains('pz-probe');
+/** Words that only hold a width (the chart header's stand-in "HVPG 00.0 mmHg", the zeros or other answers behind a rolling number) are never read as words:
+ *  the audits of 13 and 22 Dec read them as a second value for the same pressure. */
+const HOLDS_WIDTH = ['pz-probe', 'dk-roll-sizer'];
+const probe = (n: TNode): boolean => isEl(n) && HOLDS_WIDTH.some((c) => n.classList?.contains(c));
 const notSeen = (n: TNode): boolean => readerOnly(n) || probe(n) || (isEl(n) && !!n.hasAttribute?.('hidden'));
 
 /** The words of `root` as a person sees them: every text node, a space at each element's edge ("10" in one cell and "mmHg" in the next are two words), and nothing from a screen-reader-only

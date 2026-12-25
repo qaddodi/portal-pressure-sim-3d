@@ -76,7 +76,7 @@ test('a surface that draws the X says Done nowhere in it, and a card drawn once 
   assert.match(fr.slice(fr.lastIndexOf("h('button'", card), card), /ui-b-secondary/, 'Open as patient is secondary on every scenario card');
 });
 
-test('the old button, switch and 2D toast classes are gone from every sheet and every source: one Button, one Seg, one toast (.sh-toast)', () => {
+test('the old button, switch and toast classes are gone from every sheet and every source: one Button, one Seg, one toast (.sh-toast)', () => {
   const cssFiles = (dir: string, out: string[] = []): string[] => {
     for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) cssFiles(p, out); else if (n.endsWith('.css')) out.push(p); }
     return out;
@@ -87,7 +87,7 @@ test('the old button, switch and 2D toast classes are gone from every sheet and 
     postcss.parse(read(f)).walkRules((r) => { if (r.selectors.some((s) => old.test(s))) assert.fail(`${f}: ${r.selector} styles a class that no source draws`); });
   }
   // (a source that still draws one: JSX class strings, and the copied wizard's own markup)
-  for (const f of [...walk('src/ui').filter((p) => !p.includes('/debug/')), 'src/ui/readings/copied/from-readings.copied.js']) {
+  for (const f of [...walk('src/ui').filter((p) => !p.includes('/debug/')), 'src/ui/readings/kit/from-readings.js']) {
     const src = read(f);
     assert.ok(!/class(Name)?[:=]\s*\{?[`'"][^`'"]*(^|\s)(btn|ps-btn|pressure-switch)(\s|[`'"])/.test(src), `${f}: draws an old button class`);
   }

@@ -1,4 +1,4 @@
-// The 2D figure draws the vessels behind the organs (BACK_EDGES) behind them; here the cava is drawn only as its copy over the organs, the others with the organs (an organ in front hides them) and again over them.
+// The vessels behind the organs (BACK_EDGES) are drawn behind them; here the cava only as its copy over the organs, the others with the organs (an organ in front hides them) and again over.
 // Every copy is OPAQUE (Mohammad, 20 Nov: "Why is the venacava glassy"): two flat tones and the ink, no alpha at rest.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,14 +7,16 @@ import { BACK_EDGES } from '../src/scene/anatomy/source.ts';
 import { CAVA_LIKE } from '../src/scene/vessels/fades.ts';
 import { FAINT_ONLY_LAYER } from '../src/scene/vessels/vessel-object.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
+import type { Mesh, ShaderMaterial } from 'three';
+import { programKey } from '../src/scene/materials/program-key.ts';
 
 const s = new CelScene();
-const matsOf = (c: unknown): { defines?: Record<string, unknown>; transparent: boolean; depthWrite: boolean; polygonOffset: boolean; stencilWrite: boolean }[] => { const m = (c as { material?: unknown }).material; return (Array.isArray(m) ? m : m ? [m] : []) as never; };
-const veilAll = (id: string) => s.vesselObject(id)!.group.children.filter((c) => matsOf(c).some((m) => m.defines?.VEIL));
+const matsOf = (c: unknown): { userData: { veil?: boolean }; transparent: boolean; depthWrite: boolean; polygonOffset: boolean; stencilWrite: boolean }[] => { const m = (c as { material?: unknown }).material; return (Array.isArray(m) ? m : m ? [m] : []) as never; };
+const veilAll = (id: string) => s.vesselObject(id)!.group.children.filter((c) => matsOf(c).some((m) => m.userData.veil));
 /** The copy over the organs: one mesh, the body then the ink. */
 const veilMeshes = (id: string) => veilAll(id);
 
-test('every vessel the 2D figure puts behind the organs has its faint copy over them', () => {
+test('every vessel the figure puts behind the organs has its faint copy over them', () => {
   for (const id of BACK_EDGES) {
     const o = s.vesselObject(id);
     if (!o) continue;
@@ -59,4 +61,15 @@ test('the copy over the organs is the vessel\'s own one draw: an opaque (outside
     assert.equal(ms[0]!.transparent, (s.vesselObject(id)!.toon.uniforms.fadeMode!.value as number) > 0); assert.equal(ms[0]!.depthWrite, true);
     assert.equal(ms[0]!.stencilWrite, true, 'it writes the vessel bit (never tests it), for the crossing shadow only');
   }
+});
+
+// (25 Dec review F5: the veil was a second 61 KB program differing by one define)
+test('the veil is drawn by the tube\'s own program, told apart by one uniform', () => {
+  const id = [...BACK_EDGES].find((e) => s.vesselObject(e) && veilMeshes(e).length)!;
+  const o = s.vesselObject(id)!, [veil] = veilMeshes(id) as unknown as Mesh[];
+  const mat = veil!.material as ShaderMaterial, tube = o.toon;
+  assert.equal(programKey(veil!, mat), programKey(o.toonMesh, tube));
+  assert.equal(mat.uniforms.veilCopy!.value, 1);
+  assert.equal(tube.uniforms.veilCopy!.value, 0);
+  assert.equal(mat.uniforms.solidK, tube.uniforms.solidK, 'every other uniform is the tube\'s own object');
 });

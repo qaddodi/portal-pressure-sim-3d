@@ -1,10 +1,12 @@
-// The Details face of a tap-anything card (2D: the inspector's selection panel, opened by tapping the card's name): for a vessel its direction word, pressures in and out, drop, flow, velocity,
+// The Details face of a tap-anything card (the inspector's selection panel, opened by tapping the card's name): for a vessel its direction word, pressures in and out, drop, flow, velocity,
 // diameter, resistance and recruitment (or the healthy flow), Doppler here and Why; for an organ its readings and About; for a compartment its pressures and the vessels that meet there.
-// The words are lifted from the 2D app by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the 2D formulas' answers by
-// tests/action-details.test.ts (tests/fixtures/details-2d.json). Pure: nothing here draws.
+// The words are lifted by scripts/gen-details.mjs (details.generated.ts); the readings are worked out from a frame here and held to the formulas' answers by
+// tests/action-details.test.ts (tests/fixtures/details-baseline.json). Pure: nothing here draws.
+import { asName } from '../../shared/vessel-name.ts';
+import { absentWord } from '../../shared/cuts.ts';
 import { NODES, dMinOf } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
-import { dopplerVel } from '../../scene/lenses/vel-normal.copied.js';
+import { dopplerVel } from '../../scene/lenses/vel-normal.js';
 import { fmt, plateletReading } from '../charts/fmt.ts';
 import { ABOUT_EDGE, EDGE_STATS, NODE_STATS, ORGAN_ABOUT, WORDS } from './details.generated.ts';
 import { EI, NI, clamp, fmtFlow, type Edge, type Env } from './read.ts';
@@ -62,7 +64,7 @@ function edgeDetails(id: string): Details | null {
       : { k: S[6], read: ({ ref }) => { const q = ref?.Q?.[k]; return q != null ? lpm(q * 0.06) : '—'; } },
   ];
   return {
-    key: `d:e:${id}`, kicker, title: e.label, stats, probe: id, note: WORDS.change,
+    key: `d:e:${id}`, kicker, title: asName(e.label), stats, probe: id, note: WORDS.change,
     dir: ({ f, ref }) => {
       const q = qf(f)[k]!, r = ref?.Q?.[k] ?? 1;
       return Math.abs(q) < 0.05 ? ['warn', WORDS.dirWarn] : q < -Math.max(0.12, 0.02 * Math.abs(r)) ? ['rev', WORDS.dirRev] : ['ok', WORDS.dirOk];
@@ -88,13 +90,13 @@ function nodeDetails(id: string): Details | null {
   };
 }
 
-// each organ's readings, in the order (and under the names) the 2D panel lists them
+// each organ's readings, in the order (and under the names) the panel lists them
 const ORGAN_READ: Record<string, ((env: Env) => string)[]> = {
   liver: [({ f }) => mmHg(pf(f)[NI.SIN_R!]!), (e) => num(m(e).hvpg, 1, ' mmHg'), (e) => num(m(e).liverPerfPct, 0, '%'), (e) => lpm(m(e).arterialIn)],
   heart: [({ f }) => mmHg(pf(f)[NI.RA!]!), (e) => lpm(m(e).co), (e) => num(m(e).map, 0, ' mmHg'), (e) => num(m(e).hr, 0, ' /min')],
   varices: [({ f }) => mmHg(pf(f)[NI.VAR!]!), (e) => num(m(e).varix.d, 1, ' mm'), (e) => num(m(e).varix.ratioShown * 100, 0, '% of tear stress'), (e) => String(m(e).varix.grade.label)],
   gastric: [({ f }) => mmHg(pf(f)[NI.GV!]!), (e) => num(m(e).gastricVarix.d, 1, ' mm'), (e) => num(m(e).gastricVarix.ratioShown * 100, 0, '% of tear stress')],
-  spleen: [(e) => num(m(e).spleen.length, 1, ' cm'), (e) => plateletReading(m(e).spleen.platelets)],
+  spleen: [(e) => absentWord('spleen', m(e).spleen.length) ?? num(m(e).spleen.length, 1, ' cm'), (e) => plateletReading(m(e).spleen.platelets)],
   abdomen: [(e) => num(m(e).ascites.volume / 1000, 2, ' L'), (e) => num(Math.round(m(e).ascites.ratePerDay / 100) * 100 || 0, 0, ' mL/day'), (e) => num(m(e).ascites.iap, 1, ' mmHg'), (e) => num(m(e).ascites.hepLymph, 1, ' mL/min')],
 };
 function organDetails(id: string): Details | null {
@@ -103,10 +105,10 @@ function organDetails(id: string): Details | null {
   return { key: `d:o:${id}`, kicker: o.kicker, title: o.title, why: o.why, stats: o.stats.map((k, i) => ({ k, read: reads[i]! })), about: { title: WORDS.about, text: o.about } };
 }
 
-/** The Details face for a selection (a station stands for its structure, as for the card), or null where 2D has none (a lobule part: its card has no Details). */
+/** The Details face for a selection (a station stands for its structure, as for the card), or null where there is none (a lobule part: its card has no Details). */
 export function detailsFor(selIn: Sel | null): Details | null {
   if (!selIn) return null;
-  const sel = normalizeSel(selIn) ?? selIn;   // (2D: normalizeSel(sel) || sel)
+  const sel = normalizeSel(selIn) ?? selIn;
   if (sel.type === 'edge') return edgeDetails(sel.id);
   if (sel.type === 'node') return nodeDetails(sel.id);
   if (sel.type === 'organ') return organDetails(sel.id);

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
-import { COLS } from '../src/ui/deck/from2d/table-marks.js';
+import { COLS } from '../src/ui/deck/kit/table-marks.js';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const css = walk('src').filter((p) => p.endsWith('.css'));
@@ -33,7 +33,7 @@ test('.ib and the one Button and Seg ease the fill, edge and ink a press changes
   assert.doesNotMatch(s, /\.ctl\.changed \.reset-btn \{ display/);
 });
 
-test('the no-WebGL note says it in plain words: no 2D, no link to the retired app', async () => {
+test('the no-WebGL note says it in plain words: no mention of the old app, no link to the retired app', async () => {
   const { NO_WEBGL } = await import('../src/ui/shell/words.ts');
   assert.doesNotMatch(JSON.stringify(NO_WEBGL), /2D|http/);
   assert.doesNotMatch(read('src/ui/shell/NoWebGL.tsx'), /<a /);

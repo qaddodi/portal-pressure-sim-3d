@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { decide, leftCount } from '../scripts/deploy-hold.mjs';
+import { decide, leftCount, servedIsNewer } from '../scripts/deploy-hold.mjs';
 import { BAKES_ELSEWHERE, BAKE_BUDGET_S, bakesElsewhere, BAKE_WORKFLOW_BUDGET_S, LONGEST_DECK_S, chartArgsFor, startsArgsFor } from '../scripts/bake-budget.mjs';
 
 type Obj = { [k: string]: Yaml };
@@ -21,8 +21,7 @@ const lines = (y: Yaml | undefined): string[] => str(y).split('\n').filter(Boole
 const withOf = (s: Obj): Obj => obj(s.with ?? {});
 
 test('a push never cancels a running bake: its own group, nothing cancelled in progress', () => {
-  const j = obj(obj(bake.jobs).bake);
-  assert.deepEqual(j.concurrency, { group: 'bake', 'cancel-in-progress': 'false' });
+  assert.deepEqual(bake.concurrency, { group: 'bake', 'cancel-in-progress': 'false' });
   assert.deepEqual(obj(obj(bake.on).push).branches, ['claude/project-thread-ge1swr']);
   assert.ok('workflow_dispatch' in obj(bake.on), 'the deploy, the bake itself and preview-live.mjs start it by hand');
   assert.equal(obj(bake.permissions).actions, 'write', 'it starts the deploy and its next run, and prunes its caches');
@@ -46,27 +45,34 @@ test('the bake run fits its job: the budget, the longest deck started just befor
 });
 
 test('the bake saves what it made even when it fails, only when it made something, and starts the deploy and its own next run only then', () => {
-  const save = named(bake, 'bake', 'Save the chart numbers and question patients');
+  const save = named(bake, 'merge', 'Save the chart numbers and question patients');
   assert.equal(save.if, 'always() && steps.after.outputs.fp != steps.before.outputs.fp');
   assert.ok(str(save.uses).startsWith('actions/cache/save@'));
   assert.equal(withOf(save).path, 'preview/public/baked');
   assert.match(str(withOf(save).key), /^enginebakes-\$\{\{ github\.sha \}\}-\$\{\{ github\.run_id \}\}-\$\{\{ github\.run_attempt \}\}$/);
-  const restore = withOf(named(bake, 'bake', 'Restore the chart numbers and question patients'));
-  assert.deepEqual(lines(restore['restore-keys']), ['enginebakes-'], 'the newest of its own');
-  assert.ok(idx(bake, 'bake', 'Save the chart numbers and question patients') > idx(bake, 'bake', 'Bake the chart numbers'));
-  const deploy = named(bake, 'bake', 'Start a deploy of the branch tip');
-  assert.equal(deploy.if, 'always() && steps.after.outputs.fp != steps.before.outputs.fp');
+  for (const job of ['bake', 'merge']) assert.deepEqual(lines(withOf(named(bake, job, 'Restore the chart numbers and question patients'))['restore-keys']), ['enginebakes-'], 'the newest of its own');
+  assert.equal(obj(obj(bake.jobs).merge).needs, 'bake');
+  assert.equal(obj(obj(bake.jobs).merge).if, 'always()', 'what the shards that finished made is kept even when another failed');
+  const deploy = named(bake, 'merge', 'Start a deploy of the branch tip');
+  const restart = "always() && (steps.after.outputs.fp != steps.before.outputs.fp || (steps.stale.outputs.left == '0' && steps.held.outputs.held == '1'))";
+  assert.equal(deploy.if, restart, 'files added, or every deck is current and this commit\'s own deploy was held (the preview stayed a push behind, 22 Dec)');
+  assert.equal(named(bake, 'merge', 'Run the gate again for the branch tip').if, restart);
+  const held = named(bake, 'merge', "See whether this commit's own deploy was held");
+  assert.equal(held.id, 'held');
+  assert.match(str(held.run), /pages\.yml\/runs\?head_sha=\$\{\{ github\.sha \}\}&event=push[\s\S]*\.name == "deploy" and \.conclusion == "skipped"[\s\S]*held=/);
   assert.ok(str(deploy.run).includes('workflows/pages.yml/dispatches') && str(deploy.run).includes('ref=claude/project-thread-ge1swr'));
-  const next = named(bake, 'bake', 'Start the next bake for what is left');
+  assert.ok(str(deploy.run).includes('inputs[sha]=${{ github.sha }}'), 'the deploy publishes the commit this run baked, not whatever the tip is by then (20 Dec)');
+  for (const j of ['bake', 'merge']) assert.equal(withOf(steps(bake, j).find((x) => str(x.uses).startsWith('actions/checkout@'))!).ref, '${{ github.sha }}', `${j} bakes one fixed commit`);
+  const next = named(bake, 'merge', 'Start the next bake for what is left');
   assert.ok(str(next.if).includes('steps.after.outputs.fp != steps.before.outputs.fp'), 'a bake that adds nothing cannot start itself for ever');
-  assert.ok(str(next.if).includes("hashFiles('preview/public/baked/LEFT') != ''"), 'only with decks left');
+  assert.ok(str(next.if).includes("steps.stale.outputs.left == '1'"), 'only with decks left');
   assert.ok(str(next.run).includes('workflows/bake.yml/dispatches'));
   for (const s of [deploy, next]) assert.equal(s['continue-on-error'], 'true');
 });
 
 test('no artifact: the bake stores a cache only, the newest two', () => {
-  for (const s of steps(bake, 'bake')) assert.ok(!/upload-artifact|upload-pages-artifact/.test(str(s.uses)), 'no artifact is uploaded (Actions storage)');
-  const prune = named(bake, 'bake', 'Prune old caches');
+  for (const s of [...steps(bake, 'bake'), ...steps(bake, 'merge')]) assert.ok(!/upload-artifact|upload-pages-artifact/.test(str(s.uses)), 'no artifact is uploaded (Actions storage)');
+  const prune = named(bake, 'merge', 'Prune old caches');
   assert.equal(prune['continue-on-error'], 'true');
   assert.ok(str(prune.run).includes('--key enginebakes-') && str(prune.run).includes(".[2:]"), 'the newest two are kept');
   assert.ok(!/gh cache delete[^\n]*--all/.test(str(prune.run)));
@@ -108,6 +114,9 @@ test('the deploy publishes nothing while decks are unbaked and a Bake run will b
   const none = decide({ left: 3, active: 0 });
   assert.equal(none.held, false, 'no Bake run going or waiting: holding would freeze the preview for ever');
   assert.equal(none.startBake, true, 'and one is started');
+  assert.equal(decide({ left: 0, active: 0, newer: true }).held, true, 'a newer build is live (a push went out while the baked commit waited): the preview never steps back');
+  assert.equal(servedIsNewer('ahead'), true);
+  for (const s of ['identical', 'behind', 'diverged', null]) assert.equal(servedIsNewer(s), false, `${s}: publish`);
   assert.equal(leftCount('a\nb\n'), 2);
   assert.equal(leftCount(''), 0);
   assert.equal(leftCount(undefined), 0);
@@ -124,4 +133,16 @@ test('every step that publishes waits on the hold, and the hold comes before the
   assert.equal(all.find((x) => str(x.uses).startsWith('actions/upload-pages-artifact@'))!.if, gate);
   assert.equal(all.find((x) => x.id === 'deployment')!.if, gate, 'the first deploy attempt (the others follow its outcome)');
   assert.equal(named(pages, 'deploy', "Delete this run's Pages artifact").if, 'always()', 'cleaned up whether or not it published');
+});
+
+test('the decks are baked by six machines at once and merged: every shard\'s share is saved under its own key, and the merge restores all six', () => {
+  const j = obj(obj(bake.jobs).bake), m = obj(j.strategy);
+  assert.equal(m['fail-fast'], 'false', 'a failed shard does not stop the others: their share is kept');
+  const shards = (obj(m.matrix).shard as Yaml[]).map(str);
+  assert.deepEqual(shards, ['0', '1', '2', '3', '4', '5']);
+  assert.ok(str(named(bake, 'bake', 'Bake the chart numbers').run).includes(`--shard \${{ matrix.shard }}/${shards.length}`), 'each shard bakes the i-th of n shares');
+  assert.equal(withOf(named(bake, 'bake', "Save this shard's chart numbers")).key, 'enginepart-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}');
+  for (const i of shards) assert.equal(withOf(named(bake, 'merge', `Restore share ${i}`)).key, `enginepart-\${{ github.run_id }}-\${{ github.run_attempt }}-${i}`);
+  assert.ok(idx(bake, 'merge', 'Restore share 0') > idx(bake, 'merge', 'Restore the chart numbers and question patients'), 'the shares are laid over the newest whole set');
+  assert.equal(named(bake, 'bake', 'Bake the question patients').if, 'matrix.shard == 0', 'the question patients are baked once');
 });

@@ -1,12 +1,11 @@
 // Which blocks of the Lecture notes print the slide's figure, and the moment and paper box each is drawn at (owner, 13 Dec 2026: figures with the app's own labels in the notes;
 // he picked option A of /mnt/project-files/notes-figures-12dec/recs.md, drawn on the reader's device when Print notes is pressed). Pure: node judges it over every talk.
 //
-// A block prints a figure where the room sees one (the slide has a scene or a named shot, and no summary table or centred 2D panel over a faded figure), and only where the
+// A block prints a figure where the room sees one (the slide has a scene or a named shot, and no summary table or centred panel over a faded figure), and only where the
 // picture differs from the block before it: the same view, camera, lens, names, patient and catheter make the same picture, so it prints once (recs.md section 4, choice 3).
 // The moment is the slide as the room last sees it: the last card of a cut slide at its last beat (the walk in the frame steps to the slide's end, capture-jump.ts stepToEnd).
 import type { Deck, Slide, SlideScene } from '../../../decks/schema.ts';
 import { blocksOf } from '../notes-model.ts';
-import { isExaggerated } from '../../../decks/exaggerated.ts';
 import { FIG_MAX, figKey, type OtherCase } from './group.ts';
 import { copiedOf } from '../../../decks/hp/copied-of.ts';
 import { procPlanOf } from '../procs-plan.ts';
@@ -14,6 +13,8 @@ import { withStates } from './states.ts';
 import { figureStops, sliderOf } from './slider-stops.ts';
 import { withDays, type Rest } from './timeline.ts';
 import { withSteps } from './proc-steps.ts';
+import { NO_PATIENT_TOOLS, showsFigure } from './shows-figure.ts';
+export { NO_PATIENT_TOOLS, showsFigure };
 import { stationWidenFor } from '../camera-ask.ts';
 
 /** The paper box a figure is drawn in, CSS px (recs.md section 4, choice 4): neither a phone's nor a Mac's framing but the same for every reader. Both short sides are under 390 px, so the
@@ -88,16 +89,6 @@ const CAM_WORDS: Readonly<Record<string, string>> = {
 };
 const wordsOf = (sc: SlideScene | undefined | null): string | null => (sc?.lobuleCam ? CAM_WORDS[sc.lobuleCam] ?? null : null);
 
-/** The cards that speak of people the figure is not: a paper's own cohort (a 1985 series, dogs, a trial's arms) and the pooled effects of several trials (the forest plot).
- *  The room keeps the last patient on the figure behind them, so on paper it would sit beside a text that is not about that patient
- *  (14 Dec 2026, Mohammad: "a lot of those figures make no sense based on text"; HVPG "HVPG and bleeding in 93 patients" printed the catheter in the wedged vein).
- *  A trial that follows the slide's own patient (`trial`, `trialpair`) keeps its figure: the patient is in its words. */
-export const NO_PATIENT_TOOLS: readonly string[] = ['study', 'forest'];
-
-/** A slide the room sees the figure on, and whose figure is about what the block says: one with a scene or a named shot, not a summary table, a centred 2D panel over the faded figure,
- *  nor a card about other people's data (NO_PATIENT_TOOLS). */
-export const showsFigure = (s: Slide): boolean =>
-  !!(s.scene || s.shot) && !isExaggerated(s) && !s.table && !s.visual && !NO_PATIENT_TOOLS.includes(String((s.tool as { kind?: unknown } | undefined)?.kind ?? ''));
 
 /** One picture as the notes judge it: `base` is what the picture is of (the camera and lens, the patient it stands on, the catheter, the time-lapse, the procedure's state, a split orbit), and
  *  `names` the names it carries. Two pictures with the same base show the same thing; the one with more names says more (a subset's names are all on the other). */
@@ -121,7 +112,7 @@ const subset = (a: readonly string[], b: readonly string[]): boolean => a.every(
 const within = (a: Picture, b: Picture): boolean => a.base === b.base && subset(a.names, b.names);
 
 /** The state of the patient each slide stands on, as a key: two slides with the same key are on the same patient, the same numbers.
- *  The 2D deck's fields apply to the slide before's in order (decks/hp/types.ts: a preset,
+ *  The deck's fields apply to the slide before's in order (decks/hp/types.ts: a preset,
  *  its days, parameters, action, ramp), so a slide that sets none leaves the patient as it was, and `sameAs` goes back to an earlier slide's settled state. A talk with no such fields (a person's own)
  *  has each slide's `model`, kept the same way. */
 export function patientStates(d: Pick<Deck, 'slides'>, cs: { slides: readonly unknown[] } | undefined): string[] {
@@ -131,8 +122,9 @@ export function patientStates(d: Pick<Deck, 'slides'>, cs: { slides: readonly un
     const x = (cs?.slides[i] ?? {}) as Record<string, unknown>;
     const set = (v: unknown): boolean => v != null && !(Array.isArray(v) && !v.length) && v !== false;
     const back = typeof x.sameAs === 'string' ? index.get(x.sameAs) : undefined;
-    if (back != null) now = keys[back]!;
-    else if (['preset', 'presetDays', 'params', 'action', 'days', 'relax', 'ramp'].some((k) => set(x[k]))) now = `s${i}`;
+    const steps = ['preset', 'presetDays', 'params', 'action', 'days', 'relax', 'ramp'].some((k) => set(x[k]));
+    if (back != null && !steps) now = keys[back]!;
+    else if (steps) now = `s${i}`;
     else if (s.model) now = JSON.stringify(s.model);
     keys.push(now);
     index.set(s.id, i);
@@ -160,9 +152,10 @@ export function figureAsks(d: Pick<Deck, 'id' | 'slides'>): FigureAsk[] {
   for (const b of bs) {
     const last = b.parts.at(-1)!, first = b.parts[0]!;
     const i = at.get(last.id)!;
-    const proc = procPlanOf(cs?.slides[i] as { procedure?: unknown } ?? {});
+    // (a cut slide keeps its procedure on the first card only, overlay.ts FIRST: the block's end is past it on whichever card ends the block)
+    const done = b.parts.some((p) => !!procPlanOf((cs?.slides[at.get(p.id)!] ?? {}) as { procedure?: unknown }));
     const nBeats = last.beats?.length ?? 0;
-    const end = pictureOf(last, nBeats, patients[i]!, !!proc);
+    const end = pictureOf(last, nBeats, patients[i]!, done);
     if (!showsFigure(last)) continue;
     // (a slide whose slider moves the model prints its figures along the slider, both ends and evenly between, whatever figures went before it: slider-stops.ts)
     const w = sliderOf(last);

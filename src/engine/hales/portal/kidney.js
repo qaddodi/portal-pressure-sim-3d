@@ -3,6 +3,8 @@
 // oncotic partition move fluid between plasma, interstitium and ascites.
 // Kidney state and the volume and albumin ledgers live in slow.kid.
 import { albuminStart, albuminSync, albuminTap, albuminGive, albuminBleed, albuminLedger, albuminAscites } from './albumin.js';
+import { EDGES } from './topology.js';
+import { REFILL_TAU_S } from './hb-refill.js';
 
 // Provenance and calibration targets are recorded by symbol in validation/parameters.json.
 // Plasma and interstitium equilibrate over REFILL_TAU_S (10 hours).
@@ -21,8 +23,24 @@ export const eabvOf = (e) => (REF ? e.MAPf / REF.map : 1);
 // (Q/G x renalToneOf). Narrowing the renal arterioles lowers the flow and so the renal vein pressure, and read raw that made the
 // narrowing natriuretic, its own perfusion pressure rising (decompensated: renal vein 11.5 to 9.8 mmHg, ascites 2.06 to 1.73 L; the propranolol HVPG fall
 // fading at 3 months and the treated Budd-Chiari belly drying, 8 Dec 2026). At tone 1, every patient before, it is the renal veins' own mean.
-const dropOf = (e, id) => { const k = e.ei[id], g = e.G[k]; return g > 0 ? e.Q[k] / g : 0; };   // (a renal vein's own pressure drop to the cava, Q/G)
-const prvOf = (e) => { const t = renalToneOf(e), v = 0.5 * (e.P[e.ni.LRV] + e.P[e.ni.RRV]); return t === 1 ? v : v + (t - 1) * 0.5 * (dropOf(e, 'LRV_IVC') + dropOf(e, 'RRV_IVC')); };
+// C5 and custom shunts enter LRV. C6 and the distal splenorenal shunt enter
+// upstream at LRV_S. Their pressure is already in P[LRV]. Only the renal
+// share of the forward outflow through LRV_IVC passed the renal arterioles.
+const leftBypass = EDGES.flatMap((edge, i) =>
+  (edge.to === 'LRV' || edge.to === 'LRV_S') && (edge.kind === 'shunt' || edge.kind === 'collateral') ? [i] : []);
+const prvOf = (e) => {
+  const t = renalToneOf(e), v = 0.5 * (e.P[e.ni.LRV] + e.P[e.ni.RRV]);
+  if (t === 1) return v;
+  const l = e.ei.LRV_IVC, r = e.ei.RRV_IVC;
+  let bypass = 0;
+  for (const i of leftBypass) bypass += e.Q[i];
+  // Caval backflow did not cross the renal arterioles. Keep the measured
+  // pressure on both sides, including when an outlet has zero conductance.
+  const q = Math.max(0, e.Q[l]);
+  const left = e.G[l] > 0 ? (q - clamp(bypass, 0, q)) / e.G[l] : 0;
+  const right = e.G[r] > 0 ? Math.max(0, e.Q[r]) / e.G[r] : 0;
+  return v + (t - 1) * 0.5 * (left + right);
+};
 // The hepatorenal reflex (fork E, 6 Dec 2026): a raised SINUSOIDAL pressure drives renal sympathetic sodium retention on its own, which a
 // presinusoidal block does not. Dogs with biliary cirrhosis whose intrahepatic pressure was kept normal by a side-to-side portacaval shunt did not
 // retain sodium or form ascites, and did once the shunt closed (Unikowsky, Wexler & Levy, J Clin Invest 1983 72:1594, n 13: grade D, animal);
@@ -100,7 +118,11 @@ export function kidneyStart(e) {
 
 /** Starts the kidney if it has not started: an engine that never loaded a preset, a snapshot from before the kidney. */
 export function kidneyEnsure(e) {
-  if (!e.slow.kid && !building) kidneyStart(e);
+  if (building) return;
+  if (!e.slow.kid) kidneyStart(e);
+  // A saved patient brings its own fluid and protein history, but the
+  // healthy reference is local to this worker. Never restart those books.
+  else if (!REF) refs(e.constructor);
 }
 
 /** The natriuretic signal and its terms. */
@@ -181,7 +203,7 @@ export const kidneyRenin = (e) => (e.slow.kid ? boundRenin(Math.exp(-kidneyTerms
 
 /** One day step (or a fraction), after the engine's ascites update. The ascites moved since the last step (by the day's Starling balance or the
  *  live steps' trickle; a tap is booked by kidneyTap) is what the plasma and interstitium gave. */
-export function kidneyDay(e, days) {
+export function kidneyDay(e, days, partitionDays = days) {
   const k = e.slow.kid;
   if (!k || !(days > 0)) return;
   const KID = kidOf(e);
@@ -208,8 +230,9 @@ export function kidneyDay(e, days) {
   const base = KID.vpShare * clamp(e.params.albumin / 4.0, 0, 1.25);
   const tot = k.dVp + dP + k.vi, dry = clamp(-k.vi / KID.viDry, 0, 1);
   const share = tot < 0 ? base + (1 - base) * dry : base;
-  dP += (share * tot - (k.dVp + dP)) * (1 - Math.exp(-days / KID.tauEx));
-  e.addVolume(dP, 0, true);
+  const partition = (share * tot - (k.dVp + dP)) * (1 - Math.exp(-partitionDays / KID.tauEx));
+  dP += partitionDays < days ? Math.min(partition, Math.max(0, k.vi + KID.viDry)) : partition;
+  e.addVolume(dP, 0, true, 'renal');
   k.dVp += dP; k.vi += dE - dA - dP; k.ecf += dE;
   albuminSync(e, k);   // (the grams moved with the belly's fluxes in albuminStep, from ascitesProtein; here the concentrations follow the day's volumes)
 }
@@ -247,11 +270,107 @@ export function kidneyTransfer(e, mv) {
   k.vi -= mv; k.refill += mv;
 }
 
+// Acute systemic exchange after IV albumin. Different from local gut/liver
+// filtration (engine.starling) and the slow whole-body volume partition.
+// Whole-body Kf in mL/min/mmHg (PMID 36088359, dialysis model sensitivity).
+// Sigma borrows the gut estimate. Fast tissue compliance approximates the
+// 600–800 mL expansion that raises pressure from between −4 and −2 mmHg to zero.
+// This is a net flux approximation, not sustained reversed filtration.
+// Interstitial return includes lymph (PMIDs 20200043, 37156370).
+const ACUTE = Object.freeze({ Kf: 6, sigma: 0.9, compliance: 700 / 3 });
+
+// Colloid osmotic pressure, mmHg. Albumin and globulin in g/dL, the
+// corrected protein equation (PMID 7324049). Use mass before display limits.
+function cop(a, g) {
+  const c = a + g;
+  return a * (2.8 + 0.18 * c + 0.012 * c * c) + g * (0.9 + 0.12 * c + 0.004 * c * c);
+}
+
+function peripheralPressure(e, w) {
+  // A resistance-divider proxy for systemic capillary pressure. Assume
+  // nine tenths of the arteriovenous drop is upstream of the capillaries.
+  const P = e.pulsing() && e.Pf ? e.Pf : e.P;
+  const vein = w * P[e.ni.UPPV] + (1 - w) * P[e.ni.LOWV];
+  return 0.9 * vein + 0.1 * P[e.ni.AO];
+}
+
+// Start with the pressures before the first drop, even when multiple bags
+// run together. All running state belongs to the saved kidney, in plain data.
+export function startColloid(e) {
+  const k = e.slow.kid;
+  if (!k?.alb) return;
+  if (!k.colloid) {
+    const up = Math.max(0, e.Q[e.ei.A_UP]), low = Math.max(0, e.Q[e.ei.A_LOW]);
+    const w = up + low > 0 ? up / (up + low) : 0.5;
+    const vp = Math.max(1000, plasmaOf(e)), g = 3 + 0.8 * e.params.cirrhosis;
+    const a = 100 * k.alb.mp / vp, protein = a + g;
+    // Restoring pressure per mL of recruited water. The dilution term is
+    // -dCOP/dVp at fixed albumin and globulin mass; tissue pressure also
+    // falls. Their sum gives the linearized exchange time in seconds.
+    const slope = (a * (2.8 + 0.36 * protein + 0.036 * protein ** 2) +
+      g * (0.9 + 0.24 * protein + 0.012 * protein ** 2)) / vp;
+    const tau = 60 / (ACUTE.Kf * (ACUTE.sigma * slope + 1 / ACUTE.compliance));
+    k.colloid = { w, pc: peripheralPressure(e, w), pi: cop(a, g),
+      globulin: vp * g / 100, vi: k.vi, age: 0, tau,
+      priorDeficit: e.refillTarget() - e.bloodVolume() + (e.blood.salineExcess || 0) };
+  } else if (k.colloid.age > 0) {
+    // A later dose adds to the residual gradient, without restoring the
+    // full original pressure difference after most of it has dissipated.
+    const c = k.colloid, vp = Math.max(1000, plasmaOf(e));
+    const fresh = -Math.expm1(-c.age / c.tau);
+    c.pc += fresh * (peripheralPressure(e, c.w) - c.pc);
+    c.pi += fresh * (cop(100 * k.alb.mp / vp, 100 * c.globulin / vp) - c.pi);
+    c.vi += fresh * (k.vi - c.vi);
+    c.priorDeficit += fresh * (e.refillTarget() - e.bloodVolume() + (e.blood.salineExcess || 0) - c.priorDeficit);
+    c.age = 0;
+  }
+}
+
+// Share the clock with saline distribution. One second of patient time
+// cannot also count as another full second of passive distribution.
+export function colloidSeconds(c, dt, running) {
+  return running ? dt : Math.exp(-c.age / c.tau) * c.tau * -Math.expm1(-dt / c.tau);
+}
+
+// Incremental Starling forces. The pre-dose filtration and lymphatic return
+// cancel. Tissue expansion increases back-pressure. A positive flow recruits
+// water, not protein. The usual albumin exchange accounts for the latter.
+export function colloidStep(e, dt, running) {
+  const k = e.slow.kid, c = k.colloid;
+  const vp = Math.max(1000, plasmaOf(e));
+  const oncotic = ACUTE.sigma * (cop(100 * k.alb.mp / vp, 100 * c.globulin / vp) - c.pi);
+  const hydro = peripheralPressure(e, c.w) - c.pc - (k.vi - c.vi) / ACUTE.compliance;
+  // Blend back into ordinary exchange smoothly after the pump stops.
+  // Integrate the exponential exactly over this step. Five time constants
+  // leave <0.7% fast weight. Duration follows the patient's own state.
+  const active = colloidSeconds(c, dt, running);
+  // The pressure differences begin at the first drop. Retain the refill
+  // already in progress then (e.g. after bleeding) for this share of time.
+  // The ordinary refill handles the complementary share.
+  const prior = c.priorDeficit * -Math.expm1(-active / REFILL_TAU_S);
+  c.priorDeficit *= Math.exp(-dt / REFILL_TAU_S);
+  const mv = clamp(prior + ACUTE.Kf * (oncotic - hydro) * active / 60, -e.bloodRoom(), Math.max(0, k.vi + kidOf(e).viDry));
+  for (const id of ['UPPV', 'LOWV']) e.shiftVolume(id, mv / 2);
+  e.blood.refill = (e.blood.refill || 0) + mv;
+  kidneyTransfer(e, mv);
+  // An outward transfer already delivered this water to the tissues. Retire
+  // up to that much pending saline so it cannot leave a second time.
+  if (mv < 0 && e.blood.salineExcess) e.blood.salineExcess = Math.max(0, e.blood.salineExcess + mv);
+  if (!running) ageColloid(e, dt);
+  return active;
+}
+
+export function ageColloid(e, dt) {
+  const k = e.slow.kid, c = k?.colloid;
+  if (c && (c.age += dt) >= 5 * c.tau) delete k.colloid;
+}
+
 /** Blood `mL` lost to a bleed, of which `pl` mL was plasma: the plasma's share of its albumin goes with it. */
 export function kidneyBleed(e, mL, pl) {
   const k = e.slow.kid;
   if (!k || !(mL > 0)) return;
   k.bled += mL;
+  if (k.colloid) k.colloid.globulin *= 1 - Math.min(1, pl / (plasmaOf(e) + pl));
   albuminBleed(e, k, pl);
 }
 
@@ -263,6 +382,7 @@ export function kidneyInfused(e, f, v) {
   if (!k || !(v > 0)) return;
   const ecf = v * (f.ecf ?? 1);
   k.inf += ecf; k.vi += ecf - v;
+  if (k.colloid && f.kind === 'plasma') k.colloid.globulin += 0.03 * v;
   if (f.alb) albuminGive(e, k, f.alb * v);
 }
 
@@ -306,9 +426,12 @@ export function kidneyLedger(e) {
   if (!k) return null;
   const blood = e.bloodVolume() - k.bv0, dA = e.slow.ascites - k.asc0;   // (measured: the engine's blood and its belly)
   const body = blood + k.vi + dA;
-  const into = k.take + k.inf, out = k.urine + k.insens + k.bled + k.out, net = into - out;
+  // Signed volume explicitly kept or given up since the books started. Older
+  // snapshots have no such counter. Never infer it from a balance discrepancy.
+  const retained = k.retained ?? 0;
+  const into = k.take + k.inf, out = k.urine + k.insens + k.bled + k.out, net = into - out + retained;
   return {
-    water: { intake: k.take, infused: k.inf, urine: k.urine, insensible: k.insens, bled: k.bled, tapped: k.out, net,
+    water: { intake: k.take, infused: k.inf, retained, urine: k.urine, insensible: k.insens, bled: k.bled, tapped: k.out, net,
       blood, interstitium: k.vi, ascites: dA, refill: k.refill, body, ecf: k.ecf, err: body - net },
     albumin: albuminLedger(k),
   };

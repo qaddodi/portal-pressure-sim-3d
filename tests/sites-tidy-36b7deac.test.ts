@@ -11,7 +11,7 @@ import { planeLayout } from '../src/ui/charts/plane/model.ts';
 import { leadTogether, togetherPoints, TOGETHER, LEAD_PAST } from '../src/ui/charts/plane/close-leads.ts';
 import { headsStack } from '../src/ui/charts/ladder/model.ts';
 import { tableModel, type ResolvedRow } from '../src/ui/talk/table-model.ts';
-import { rateAbs } from '../src/ui/deck/from2d/table-marks.js';
+import { rateAbs } from '../src/ui/deck/kit/table-marks.js';
 import { twoLineChars, twoLineWidest, longestWord } from '../src/ui/cards/table-words.ts';
 
 const rng = (seed: number) => () => (seed = (seed * 1664525 + 1013904223) % 4294967296) / 4294967296;
@@ -23,7 +23,7 @@ test('plane: every point that has company has a leader to its name, long enough 
   const rand = rng(11);
   let together = 0, cases = 0;
   for (const W of [358, 440, 700]) for (let t = 0; t < 16; t++) {
-    // (a pair of points on one spot or a few px off it, among others: three on one spot is slow in the 2D layout itself, 12 s at 358 px, which this file does not take on)
+    // (a pair of points on one spot or a few px off it, among others: three on one spot is slow in the layout itself, 12 s at 358 px, which this file does not take on)
     const px = 5 + rand() * 20, py = 1 + rand() * 12, jitter = [0, 0.2, 0.5, 1.2][t % 4]!;
     const pts = [{ f: { pv: 5, hvpg: 2 }, name: 'Healthy' }, { f: { pv: px, hvpg: py }, name: 'Portal vein thrombosis', short: 'PVT' }, { f: { pv: px + jitter * rand(), hvpg: py + jitter * rand() }, name: 'Schistosomiasis', short: 'Schisto' },
       { f: { pv: 19, hvpg: 16 }, name: 'Cirrhosis' }, ...(t % 3 ? [{ f: { pv: 26, hvpg: 8 }, name: 'Budd–Chiari syndrome', short: 'Budd–Chiari' }] : [])];
@@ -65,7 +65,7 @@ test('plane: a point alone keeps what the layout gave it; a name already on a le
 
 test('plane: the leader is drawn by the one frame code for every plane that draws names', () => {
   const frame = readFileSync('src/ui/charts/plane/frame.ts', 'utf8'), model = readFileSync('src/ui/charts/plane/model.ts', 'utf8');
-  assert.match(frame, /if \(n\?\.lead\) seg\(\{ x1: p\.x, y1: p\.y, x2: n\.lead\[0\], y2: n\.lead\[1\] \}, lk\('plane\.lead'\)\)/);
+  assert.match(frame, /if \(n\?\.lead\) \{ const \[x2, y2\] = leadEnd\(p, n, [^;]+\); seg\(\{ x1: p\.x, y1: p\.y, x2, y2 \}, lk\('plane\.lead'\)\)/);
   assert.match(model, /leadTogether\(at, lay\.names, pr, fr,/);
 });
 
@@ -192,14 +192,14 @@ test('heads: columns group by what they are (pressures, ascites); the band shows
   assert.equal(showGroups(runs), true);
   assert.equal(showGroups(groupRuns(['', 'Pressures', '', 'Ascites'])), false, 'single columns need no band');
   assert.deepEqual(groupRuns(['Pressures', '', '', 'Pressures']), [{ label: 'Pressures', span: 1 }, { label: '', span: 2 }, { label: 'Pressures', span: 1 }], 'a run is consecutive columns only');
-  const css = readFileSync('src/ui/css3d-over-2d.css', 'utf8'), tsx = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
+  const css = readFileSync('src/ui/base-overrides.css', 'utf8'), tsx = readFileSync('src/ui/cards/TableCard.tsx', 'utf8');
   assert.doesNotMatch(css, /thead tr\.th-grp \{ display: none/, 'the band is never hidden by the way the heads stand');
   assert.doesNotMatch(css, /\.dk-st thead tr\.th-grp/, 'nor shown only for one of them');
   assert.match(css, /\.pz-table\.dk-pztable thead tr\.th-grp \{ display: grid; grid-template-columns: var\(--dk-gridx, var\(--dk-grid\)\)/);
   assert.match(css, /thead tr\.th-st th\.num:nth-child\(even\) > \.hd \{ bottom: 22px; \}/, 'every other staggered head a line higher');
   assert.match(tsx, /chooseHeads\(true, true, cells\(\)\.every\(\(t\) => t\.clientWidth >= slantPitch\(px\)\)\)/);
   assert.match(css, /th\.num:last-child > \.hd \{ left: auto; right: 2px/, 'the last staggered head keeps to the table\'s edge');
-  const gpx = Number(/thead tr\.th-grp th\.num\.g \{[^}]*font-size: (\d+)px/.exec(css)?.[1]);
+  const gpx = Number(/thead tr\.th-grp th\.num\.g \{[^}]*font-size: (?:calc\()?(\d+)px/.exec(css)?.[1]);
   assert.ok(gpx >= 14, 'the group names stand out: 14 px or more, over the 12 px floor (owner, 3 Dec)');
   assert.doesNotMatch(css, /th-grp th\.g:last-child/, 'the last group is centred over its columns like the others (it was pushed to the edge)');
   assert.match(css, /th-sl th\.num > \.hd \{[^}]*font-weight: 600/, 'a slanted head has the heaviest weight the type vocabulary allows (600, tests/type-vocabulary.test.ts; a head read slowly is not a quiet label)');

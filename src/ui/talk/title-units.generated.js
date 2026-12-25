@@ -1,7 +1,7 @@
-// Copied from the 2D app's src/ui/title-units.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck (the 2D app's own code, kept as it is)
+// @ts-check
+
 // A card's title is set in capitals by its style; a unit in it keeps its own case ("mL/day", never "ML/DAY"; Mohammad's pick, 20 Oct).
 // titleParts('Fluid balance · mL/day') -> ['Fluid balance · ', 'mL/day', '']: the odd entries are units, each for its own span.
 const UNIT = /\b(mmHg|kPa|mL(?:\/(?:day|min))?|L\/min|cm\/s|m\/s)(?![\w/])/g;
 
-export const titleParts = (text) => String(text).split(UNIT);
+export const titleParts = (/** @type {unknown} */ text) => String(text).split(UNIT);

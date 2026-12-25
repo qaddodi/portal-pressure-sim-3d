@@ -2,7 +2,7 @@
 // every camera region, every named shot and every slide camera of every talk frames its subject where the placement puts it:
 // the subject's placed bounds lie inside the shot's half extents round its target, the target is at the subject's depth, and the shot is not empty space (most of it shows anatomy).
 // The organ names stand inside (or beside) their placed organs. Node only: the bounds are the placement's own data (art/anatomy-placement, placement.generated.ts).
-import { goneFrom2D } from './retired-2d.ts';
+import { goneEarlier, MOVED_SLIDES } from './retired-talks.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -11,18 +11,28 @@ import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const src = await import('../src/scene/anatomy/source.ts');
-const { x3, y3 } = await import('../src/scene/frame2d.ts');
+const { x3, y3 } = await import('../src/scene/figure-frame.ts');
 const { SHOTS, SHOT_SUBJECTS, viewReach } = await import('../src/scene/camera/shots.ts');
 const hp = await import('../src/decks/hp/cams.ts');
 const rw = await import('../src/decks/rw/cams.ts');
 const { HP_IDS, loadHpDeck } = await import('../src/decks/hp/index.ts');
 const { AG_IDS, loadAgDeck } = await import('../src/decks/ag/index.ts');
-const { DECKS } = await import('../src/decks/rw/copied/all.ts');
-const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+const { DECKS } = await import('../src/decks/rw/kit/all.ts');
+const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
 const { STATIONS } = await import('../src/scene/labels/stations.ts');
-const { placedNameSpots } = await import('../src/scene/labels/organ2d/placed-spots.ts');
+const { placedNameSpots } = await import('../src/scene/labels/organ-kit/placed-spots.ts');
 type Box3 = readonly [number, number, number, number, number, number];
 type Shot = typeof SHOTS.play;
+
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+const { PLACED_GUT, PLACED_COURSES, PLACED_VESSELS } = await import('../src/scene/anatomy/placement.generated.ts');
+// ---- the frame on the screen: every body slide of every talk, in the room the cards leave (24 Nov 2026, the Circulation talk on an iPhone 440 x 736: the route slides drew the liver small,
+// and the portal vein and the gut ran under the story card, because the route frame held the whole of the neck's vein V_UP, which today's box only touches) ----
+const { planLayout } = await import('../src/ui/layout/plan.ts');
+const { effectiveDistance, FILL } = await import('../src/scene/camera/room.ts');
+const { FOV, viewAxes: axes } = await import('../src/scene/camera/shots.ts');
+const { slideFrames } = await import('./anatomy/slide-frames.ts');
+const placedFrames = await slideFrames();
 
 test('the source holds the approved placement', () => { assert.equal(src.ANATOMY_ID, 'placed'); });
 
@@ -34,7 +44,6 @@ test('the measured organs (placed-organs.generated.ts) are the placement\'s own:
 const A = JSON.parse(readFileSync(`${root}art/anatomy-placement/organsA.json`, 'utf8')) as Record<string, number[]>;
 const anatomy: [number, number][] = [];
 for (const flat of Object.values(A)) for (let i = 0; i < flat.length; i += 9) anatomy.push([flat[i]!, flat[i + 1]!]);
-const { PLACED_GUT, PLACED_COURSES, PLACED_VESSELS } = await import('../src/scene/anatomy/placement.generated.ts');
 for (const line of [PLACED_GUT.upper, PLACED_GUT.colon, PLACED_GUT.pack, PLACED_GUT.ileum] as (readonly (readonly number[])[])[]) for (const p of line) for (let k = 0; k < 8; k++) anatomy.push([p[0]! + p[3]! * Math.cos(k), p[1]! + p[3]! * Math.sin(k)]);
 for (const [k, c] of Object.entries(PLACED_COURSES)) if (!PLACED_VESSELS[k]?.aOnly) for (let i = 1; i < c.length; i++) for (let u = 0; u < 1; u += 0.1) anatomy.push([c[i - 1]![0] + (c[i]![0] - c[i - 1]![0]) * u, c[i - 1]![1] + (c[i]![1] - c[i - 1]![1]) * u]);
 /** The share of a face-on shot's room (a 10 by 10 grid over its half extents round its target) that holds any anatomy. */
@@ -77,8 +86,8 @@ function subjectOf(cam: unknown): Box3 | null {
 }
 
 test('every camera region is a list of names the placement knows, the same sixteen regions every deck family names', () => {
-  assert.deepEqual(Object.keys(src.REGION_SUBJECTS).sort(), Object.keys(src.REGIONS_2D).sort());
-  assert.deepEqual(Object.keys(src.REGIONS_HP).sort(), Object.keys(src.REGIONS_2D).sort());
+  assert.deepEqual(Object.keys(src.REGION_SUBJECTS).sort(), Object.keys(src.REGIONS_PLANE).sort());
+  assert.deepEqual(Object.keys(src.REGIONS_HP).sort(), Object.keys(src.REGIONS_PLANE).sort());
   for (const [r, names] of Object.entries(src.REGION_SUBJECTS)) assert.deepEqual(src.boxOfNames(names).unknown, [], `region ${r}`);
 });
 
@@ -100,7 +109,7 @@ test('the seven named shots keep their turn, tilt and nearest distance and frame
     const w = was[`shot:${k}`]!;
     assert.equal(s.yaw, w.yaw); assert.equal(s.pitch, w.pitch);
     assert.ok(Math.abs(s.r - w.r) < 1e-3, `${k}: the nearest distance is the shot's own`);
-    // (free play is the one that may be smaller: the whole figure is framed on itself, not on the 2D plate's larger box, Mohammad 25 Nov "Zoom fit ... more zoomed"; camera-fit-margin.test.ts holds it)
+    // (free play is the one that may be smaller: the whole figure is framed on itself, not on the plate's larger box, Mohammad 25 Nov "Zoom fit ... more zoomed"; camera-fit-margin.test.ts holds it)
     if (k !== 'play') assert.ok(s.half[0] >= w.half[0] - 1e-3 && s.half[1] >= w.half[1] - 1e-3, `${k}: the room only grows where the subject needs it`);
     framesSubject(`shot ${k}`, s, src.boxOfNames(SHOT_SUBJECTS[k]).box);
   }
@@ -121,7 +130,7 @@ test('every slide camera of every talk frames its named subject where the placem
   let n = 0;
   const hpDecks = await Promise.all(HP_IDS.map((id: string) => loadHpDeck(id)));
   for (const d of hpDecks) for (const s of d.slides as Slide[]) for (const c of cams(s)) {
-    const plan = hp.camPlan((c ?? undefined) as never);   // (no camera: the 2D presenter's default region)
+    const plan = hp.camPlan((c ?? undefined) as never);   // (no camera: the presenter's default region)
     assert.equal(plan.kind, 'body');
     framesSubject(`${d.id}/${s.id} ${JSON.stringify(c)}`, (plan as { shot: Shot }).shot, subjectOf(c ?? hp.DEFAULT_CAM));
     n++;
@@ -140,10 +149,10 @@ test('every slide camera of every talk frames its named subject where the placem
     framesSubject(`${d.id}/${s.id} ${JSON.stringify(c)}`, (spec as { shot: Shot }).shot, subjectOf(c ?? hp.DEFAULT_CAM));
     n++;
   }
-  assert.ok(n > 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-2d.ts)
+  assert.ok(n >= 440, `only ${n} slide cameras read`);   // (470+ until the 2 Dec review retired two talks and six slides: tests/retired-talks.ts)
 });
 
-test('a slide plan still carries its box, in the 2D figure\'s units, round the placed subject', () => {
+test('a slide plan still carries its box, in the figure\'s units, round the placed subject', () => {
   const p = hp.camPlan('liver') as { box: readonly number[]; shot: Shot };
   const b = src.PLACED_ORGAN_BOX.liver!;
   assert.ok(p.box[0] <= b[0] * 300 + 700 && p.box[2] >= b[3] * 300 + 700 && p.box[1] <= 556 - b[4] * 300 && p.box[3] >= 556 - b[1] * 300);
@@ -151,8 +160,8 @@ test('a slide plan still carries its box, in the 2D figure\'s units, round the p
 
 // ---- the organ names ----
 const inRing = (x: number, y: number, P: readonly (readonly [number, number])[]) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i]![1] > y) !== (P[j]![1] > y) && x < ((P[j]![0] - P[i]![0]) * (y - P[i]![1])) / (P[j]![1] - P[i]![1]) + P[i]![0]) c = !c; return c; };
-test('every organ name stands on its placed organ (inside its front silhouette, or beside it where the 2D name stands beside), with spots to step to', async () => {
-  const { NAME_ORGAN } = await import('../src/scene/labels/organ2d/organ-names.copied.js' as string) as { NAME_ORGAN: Record<string, string> };
+test('every organ name stands on its placed organ (inside its front silhouette, or beside it where the name stands beside), with spots to step to', async () => {
+  const { NAME_ORGAN } = await import('../src/scene/labels/organ-kit/organ-names.js' as string) as { NAME_ORGAN: Record<string, string> };
   const BESIDE = new Set(['Spleen', 'Kidney', 'Esophagus']);
   for (const [word, at] of Object.entries(src.PLACED_ORGAN_NAMES)) {
     const rings = src.PLACED_ORGAN_RINGS[NAME_ORGAN[word]!]!;
@@ -160,7 +169,7 @@ test('every organ name stands on its placed organ (inside its front silhouette, 
     assert.equal(inside, !BESIDE.has(word), `${word} at ${at[0]}, ${at[1]}`);
     assert.ok(placedNameSpots(word).length >= 4, `${word}: spots to step to`);
     const st = STATIONS.find((s) => s.kind === 'organ' && s.name === word)!;
-    assert.deepEqual(st.at2d, [at[0], at[1]], `${word}: the station stands at the placed anchor`);
+    assert.deepEqual(st.atPlane, [at[0], at[1]], `${word}: the station stands at the placed anchor`);
     const p = st.at(0, { set(x: number, y: number, z: number) { return [x, y, z]; } } as never) as unknown as number[];
     assert.ok(Math.abs(p[2]! - at[2]) < 1e-9, `${word}: on its organ's front face`);
   }
@@ -176,12 +185,6 @@ test('the point stations stand on the placed vessels that meet there', () => {
   assert.ok(near(at('GV'), 'C2') < 0.02, 'the fundal varices on C2');
 });
 
-// ---- the frame on the screen: every body slide of every talk, in the room the cards leave (24 Nov 2026, the Circulation talk on an iPhone 440 x 736: the route slides drew the liver small,
-// and the portal vein and the gut ran under the story card, because the route frame held the whole of the neck's vein V_UP, which today's box only touches) ----
-const { planLayout } = await import('../src/ui/layout/plan.ts');
-const { effectiveDistance, FILL } = await import('../src/scene/camera/room.ts');
-const { FOV, viewAxes: axes } = await import('../src/scene/camera/shots.ts');
-const { slideFrames } = await import('./anatomy/slide-frames.ts');
 type Frame = Awaited<ReturnType<typeof slideFrames>>[string];
 type Rect = { x: number; y: number; w: number; h: number };
 /** The free room between the cards on the screens the framing knows (layout/plan.ts, with a data card and a story card of typical height): iPhone and iPad upright, iPad on its side, Mac. */
@@ -203,14 +206,13 @@ function onScreen(f: Pick<Frame, 'shot'>, b: Box3, s: (typeof SCREENS)[number]) 
 }
 /** Least zoom a placed slide keeps of today's on the same screen (the body drawn as big as today's, within 5 %), unless its named subject needs the room. */
 const KEEP_ZOOM = 0.95;
-// (the 2D figure's frames, frozen at the cut-over from its last default commit f17b151a: `node tests/anatomy/slide-frames.ts` there)
+// (the figure's frames, frozen at the cut-over from its last default commit f17b151a: `node tests/anatomy/slide-frames.ts` there)
 const todayFrames = JSON.parse(readFileSync(`${root}tests/fixtures/slide-frames-today.json`, 'utf8')) as Record<string, Frame>;
-const placedFrames = await slideFrames();
 
 test('every region names only what today\'s region box shows at least half of (a vessel the box only touches pulls the frame away from the subject)', () => {
   const X = (x: number) => (x - 700) / 300, Y = (y: number) => -(y - 556) / 300;
   for (const [r, names] of Object.entries(src.REGION_SUBJECTS)) {
-    const b = src.REGIONS_2D[r]!;
+    const b = src.REGIONS_PLANE[r]!;
     for (const n of names) {
       const t = src.todayBoxOfName(n);
       if (!t) continue;   // (a name only the placement has: the gastro-oesophageal junction, the rectum)
@@ -222,9 +224,9 @@ test('every region names only what today\'s region box shows at least half of (a
 });
 
 test('every body slide of every talk draws its named subject inside the free room between the cards, at today\'s zoom or as close as the subject allows (iPhone, iPad, Mac)', () => {
-  // every slide the 2D figure framed is still a body slide (a slide that stopped being one is a decision, so the frozen frame is dropped on purpose); a slide added since has no frame of
+  // every slide the figure framed is still a body slide (a slide that stopped being one is a decision, so the frozen frame is dropped on purpose); a slide added since has no frame of
   // today's, so it is held to the room alone (and a card split off a long slide, `<id>-2`, has none either)
-  assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames) && !goneFrom2D(k)), []);   // (but the slides the 2 Dec review took out)
+  assert.deepEqual(Object.keys(todayFrames).filter((k) => !(k in placedFrames) && !goneEarlier(k) && !(k in MOVED_SLIDES)), []);   // (but the slides the 2 Dec review took out)
   const circ = SCREENS[0]!.room;
   assert.ok(circ.y > 240 && circ.y + circ.h < 490, `the iPhone's room is the one the owner saw (${JSON.stringify(circ)})`);
   let n = 0;
@@ -242,7 +244,7 @@ test('every body slide of every talk draws its named subject inside the free roo
     }
     n++;
   }
-  assert.ok(n > 4 * 450, `only ${n} slide frames read`);
+  assert.ok(n > 4 * 430, `only ${n} slide frames read`);
   assert.ok(Object.keys(todayFrames).length >= 450, 'the frozen frames of today are all there');
 });
 

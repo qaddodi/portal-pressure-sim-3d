@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { planLayout, talkTop } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways, margin, pairGap, cardWidth, WIDE_EDGE } from '../src/ui/layout/rules2d.ts';
+import { layoutOf, isSideways, margin, pairGap, cardWidth, WIDE_EDGE } from '../src/ui/layout/card-rules.ts';
 import { panelBand, PANEL_GAP } from '../src/ui/surface/panel-place.ts';
 import { footCredit } from '../src/ui/shell/credit-foot.ts';
 

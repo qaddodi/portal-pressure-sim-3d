@@ -3,7 +3,7 @@
 // deck, apart from the charts file, so a talk opens exactly as before and the notes fetch theirs only when Print notes is pressed (nothing here is in the
 // first load). Under node (a test) it is read from disk.
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
-import { waitFor } from './store.ts';
+import { fetchBaked } from './fetch.ts';
 
 /** The notes file's format (with the engine key and BAKE_VERSION it names the file; 2: ...; 4: a hepatic vein's Doppler recorded with the breath held, notes-make.ts BREATH_HELD_KINDS). */
 export const NOTES_VERSION = 4;
@@ -22,9 +22,8 @@ export interface NotesDeck {
   doppler: Record<string, DopNote>; beats: Record<string, RecPack>; ev: Record<string, EvNote>;
 }
 
-const fetched = new Map<string, NotesDeck>(), held = new Map<string, NotesDeck>(), loading = new Map<string, Promise<void>>();
+const fetched = new Map<string, NotesDeck>(), held = new Map<string, NotesDeck>();
 const browser = typeof window !== 'undefined' && typeof fetch !== 'undefined';
-const FETCH_MS = 15000;
 
 /** Lays a parsed file in when it is the one for this engine and format (it is read only after `trustNotes` has matched it with the deck). */
 export function setNotes(id: string, n: NotesDeck | null): boolean {
@@ -39,11 +38,9 @@ const fetchOnce = (id: string): Promise<void> => { let p = fetching.get(id); if 
 /** The notes file, waited for until it is in or has failed (the printed notes wait for their cards; store.ts loadBakedDeckWhole). */
 export const loadNotesDeckWhole = (id: string): Promise<void> => (browser ? fetchOnce(id) : Promise.resolve());
 async function fetchDeck(id: string): Promise<void> {
-  try {
-    const env = (import.meta as { env?: { BASE_URL?: string } }).env;
-    const r = await fetch(`${env?.BASE_URL ?? '/'}${notesFile(id)}`);
-    if (r.ok) setNotes(id, (await r.json()) as NotesDeck);
-  } catch { /* none: those cards stay off the paper */ }
+  // (no file: those cards stay off the paper, and the fault is counted)
+  const n = await fetchBaked<NotesDeck>(notesFile(id), `notes-${id}`);
+  if (n) setNotes(id, n);
 }
 
 function readDisk(id: string): void {

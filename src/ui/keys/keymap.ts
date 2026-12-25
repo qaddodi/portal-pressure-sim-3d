@@ -1,4 +1,4 @@
-// The page's keys, as one pure decision: a key event and what is open in, an action (or nothing) out. A port of the 2D app's keyboard.js rules
+// The page's keys, as one pure decision: a key event and what is open in, an action (or nothing) out. A port of the keyboard.js rules
 // (createKeyboard), so the same keys do the same things: Esc closes one thing, a talk owns its keys, a text field keeps its own, a held key is one press,
 // Ctrl or Cmd with + − 0 stays the browser's page zoom, and Settings › Keyboard shortcuts off leaves only Esc and Ctrl or Cmd with a key.
 // Nothing here touches the page: src/ui/keys/useKeys.ts reads the event and carries the action out.
@@ -13,6 +13,8 @@ export interface KeyEv {
 export type Target = 'page' | 'text' | 'range' | 'switch' | 'button' | 'figure';
 export interface KeyCtx {
   target: Target;
+  /** A popup owns this key even when it was opened by a pointer. */
+  keptByLayer?: boolean;
   /** the search is open */
   searchOpen: boolean;
   /** a sheet or menu is open (Settings, Help, the main menu): letters are not the page's then */
@@ -21,7 +23,7 @@ export interface KeyCtx {
   talk: boolean;
   /** Settings › Keyboard shortcuts */
   keysOn: boolean;
-  /** the sinusoid view is up (A, L and Zoom in do not apply there, as in the 2D app) */
+  /** the sinusoid view is up (A, L and Zoom in do not apply there) */
   inSinusoid?: boolean;
   /** a card is open (the number keys run its verbs) */
   cardOpen?: boolean;
@@ -49,9 +51,10 @@ const ARROWS_SPACE_ENTER = /^(Arrow(Left|Right|Up|Down)| |Enter)$/;
 /** What a key press does. `null` means it is not the page's (the browser or the focused control keeps it). */
 export function decideKey(e: KeyEv, c: KeyCtx): KeyAction | null {
   if (e.isComposing || e.keyCode === 229) return null;            // an input method is composing: its Enter and Esc are its own
+  if (c.keptByLayer && !c.searchOpen) return null;
   const mod = !!(e.ctrlKey || e.metaKey);
   const lower = (e.key || '').toLowerCase();
-  if (mod && lower === 'k') return { type: 'search-toggle' };
+  if (mod && lower === 'k') return e.repeat ? { type: 'ignore', prevent: true } : { type: 'search-toggle' };
   if (c.target === 'text') return null;                           // a field keeps its keys (Esc is handled by the field itself)
   // A slider or a switch left with focus keeps the keys it uses; the rest (Cmd Z, Space, the letters) are the page's.
   if (c.target === 'range' && ARROWS.test(e.key)) return null;
@@ -82,7 +85,7 @@ export function decideKey(e: KeyEv, c: KeyCtx): KeyAction | null {
   const k = letterOf(e);
   if (k === 'a' && !e.shiftKey) return { type: 'view-toggle' };
   if (k === 'l') return { type: 'lens', dir: e.shiftKey ? -1 : 1 };
-  if (e.key === 'C' && e.shiftKey) return { type: 'lens', dir: 1 };   // (2D keyboard.js: Shift C is the lens key too)
+  if (e.key === 'C' && e.shiftKey) return { type: 'lens', dir: 1 };   // (keyboard.js: Shift C is the lens key too)
   if (k === 'z') return { type: 'settle' };
   if (e.key === '?') return { type: 'help' };
   if (k === 'i') return { type: 'tests' };

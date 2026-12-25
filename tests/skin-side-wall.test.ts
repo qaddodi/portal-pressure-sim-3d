@@ -131,7 +131,7 @@ test('the set keeps a vessel\'s holes (two slots), writes them to the tube, and 
 // ---- the real network: the cava ----
 const withSmooth = <T,>(f: () => T): T => { const was = smoothJoinsOn(); setSmoothJoins(true); try { return f(); } finally { setSmoothJoins(was); } };
 
-// (placed anatomy, round 18 (Mohammad, 25 Nov: "RHV alone, MHV+LHV shared trunk"): the hepatic veins open at the cava's node itself, IVC_IS's end, not 1.7 to 7.1 cava radii down its side as the 2D art spread them. IVCS is a NODE junction of five arms
+// (placed, round 18 (Mohammad, 25 Nov: "RHV alone, MHV+LHV shared trunk"): the hepatic veins open at the cava's node itself, IVC_IS's end, not down its side. IVCS is a NODE junction of five arms
 //  (the cava below and above, the three veins), no side arm; the side-wall rule's real cases are the left portal vein's LPV (PVH_L_1 runs on past the node into the left lobe) and the hepatic vein's mid-host fork)
 test('IVCS: the hepatic veins open at the cava\'s node, so the junction is a node one of five arms: no side arm, every arm within the reach', () => {
   withSmooth(() => {

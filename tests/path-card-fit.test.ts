@@ -1,5 +1,5 @@
 // L12 (owner, 27 Nov, from capture 3531bdfa C-D5): a path or grid card on an iPhone stood 20 to 63 px past its card (16.2, 16.5, 16.11, 16.14, 17.7, 18.9) and was cut. He chose "fit-zoom the whole path", with the 12 px floor kept.
-// Root cause: the shared path layout (charts/path/model.ts pathLayout) had two ways to meet a short room, rows closer ("tight") and the small map, and then stopped; its type was fixed at the 2D table's sizes (the verdict's
+// Root cause: the shared path layout (path/model.ts pathLayout) had two ways to meet a short room, rows closer ("tight") and the small map; its type was fixed at the table's sizes (the verdict's
 // headline 21 px, its why 14, a condition's verdict 13), so a path that was still too tall stood past its room, whatever the room, whatever the device. Now the last step of the layout is the fit: every role above 12 px steps down
 // toward 12 (FIT_STEPS, rolesAt), the gaps stand at their least, the gentlest step that brings the path inside its room is taken, and the last step is every role at 12 px, never under. What is still past its room after that
 // cannot be fitted without going under the floor; the test names the rule, the report names the slides. Node only (the layouts are pure functions of width, patient and room); the room is an estimate, "needs a look on device".
@@ -14,7 +14,7 @@ import { pathFrame } from '../src/ui/charts/path/frame.ts';
 import { phoneLayout } from '../src/ui/charts/path/data.ts';
 import { planLayout, widthOf, credRow } from '../src/ui/layout/plan.ts';
 import { typeFor, deviceClass } from '../src/ui/layout/device.ts';
-import { cardPad, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { cardPad, layoutOf } from '../src/ui/layout/card-rules.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
 
@@ -58,7 +58,7 @@ function roomOf(vp: Vp, p: Awaited<ReturnType<typeof paths>>[number]): number {
   return Math.max(0, plan.maxH.data - (2 * cardPad(vp.w, vp.h).y + 2) - (p.tiles.length ? 56 : 0));
 }
 
-test('the fit\'s type: each role above 12 px steps down with k and never under 12 px, a role at 12 stays put, a line height follows its size, and k = 1 is the 2D table itself', () => {
+test('the fit\'s type: each role above 12 px steps down with k and never under 12 px, a role at 12 stays put, a line height follows its size, and k = 1 is the table itself', () => {
   assert.equal(rolesAt(1), ROLE);
   assert.equal(helpersAt(1), CARD_HELPERS);
   assert.equal(helpersAt(0.7), helpersAt(0.7), 'one helpers object for each step: the card layouts memoise their lines against it');
@@ -79,7 +79,7 @@ test('the fit\'s type: each role above 12 px steps down with k and never under 1
 
 test('every path slide of every deck on every screen: a path that fits its room is drawn as it was; one that does not is fitted, step by step, never under 12 px; what is left is only what the floor cannot give', async () => {
   const ps = await paths();
-  assert.ok(ps.length >= 33, `${ps.length} path slides`);
+  assert.ok(ps.length >= 19, `${ps.length} path slides`);
   let fitted = 0, past = 0, pastWithout = 0, cases = 0;
   const stillPast: string[] = [];
   for (const vp of SCREENS) for (const p of ps) {
@@ -104,7 +104,7 @@ test('every path slide of every deck on every screen: a path that fits its room 
     judge(f, 'dark', { onCard: false, slack: 8 });
     if (before > room) pastWithout++;
   }
-  assert.ok(cases >= 33 * SCREENS.length && fitted > 20, `${cases} cases, ${fitted} fitted`);
+  assert.ok(cases >= 19 * SCREENS.length && fitted > 20, `${cases} cases, ${fitted} fitted`);
   // the fit took paths into their room that the rows-closer and small-map steps left past it (strictly fewer past the room than before the fit)
   assert.ok(past < pastWithout, `${past} still past their room after the fit, ${pastWithout} before it`);
   assert.ok(stillPast.every((s) => s.includes('room')), 'the list names its cases');

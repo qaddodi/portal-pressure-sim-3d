@@ -1,8 +1,9 @@
-// How the profile moves between states (2D: tool-profile.js tick / aim / paintNow, display-state.js follow2): the shown numbers follow the goal on a two-stage filter
+// How the profile moves between states (tool-profile.js tick / aim / paintNow, display-state.js follow2): the shown numbers follow the goal on a two-stage filter
 // (the same curve at 60 or 120 Hz), the red blocks, the brackets (held back on a question slide), the pills and the lines' names fade or glide over FADE_MS.
 // Pure: the card gives it times (ms on the page's clock) and reads the view it should draw at that time.
 import { blocksOf, FADE_MS, NS, whole0, type Box, type Goal, type LineName, type ProfilePlan, type Prof } from './model.ts';
-import { clock } from '../../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../../clock/frame.ts';
+import { easeMove } from '../../../shared/motion.ts';
 
 /** The shown value's filter time (display-state.js SHOWN_TAU, s). */
 export const SHOWN_TAU = 0.2;
@@ -17,9 +18,9 @@ export function follow2(v: number, w: number, T: number, dt: number, tau: number
 }
 
 interface Fade { a: number; from: number; t0: number }
-/** The cosine ease of a fade begun at t0, 0 to 1 over FADE_MS. */
-const ease = (t0: number, now: number) => 0.5 - 0.5 * Math.cos(Math.PI * Math.min(1, Math.max(0, (now - t0) / FADE_MS)));
-/** A fade's opacity now (2D blkOp). */
+/** The move token's ease of a fade begun at t0, 0 to 1 over FADE_MS (was a cosine; the owner's pick on the 19 Dec motion mock). */
+const ease = (t0: number, now: number) => easeMove(Math.min(1, Math.max(0, (now - t0) / FADE_MS)));
+/** A fade's opacity now (blkOp). */
 export const fadeAt = (b: Fade, now: number) => b.from + (b.a - b.from) * ease(b.t0, now);
 interface Glide { x: number; y: number; fx: number; fy: number; t0: number }
 const glideX = (a: Glide, now: number) => a.fx + (a.x - a.fx) * ease(a.t0, now);
@@ -107,7 +108,7 @@ export class ProfileMotion {
   tick(now: number): boolean {
     const goal = this.goal, shown = this.shown;
     if (!goal || !shown) return false;
-    const dt = this.tickAt ? Math.min(clock.hitchCap(100) / 1000, Math.max(0, (now - this.tickAt) / 1000)) : 0;
+    const dt = this.tickAt ? Math.min(clock.hitchCap(MOTION_HITCH_MS) / 1000, Math.max(0, (now - this.tickAt) / 1000)) : 0;
     this.tickAt = now;
     let done = true;
     if (this.reduce) { copyGoal(shown, goal); copyGoal(this.w, goal); }
@@ -117,7 +118,11 @@ export class ProfileMotion {
         shown.v[i] = r.v; this.w.v[i] = r.w;
         if (!(Math.abs(shown.v[i]! - goal.v[i]!) < NEAR_V && Math.abs(this.w.v[i]! - goal.v[i]!) < NEAR_V)) done = false;
       }
-      for (const k of ['hvpg', 'eus', 'ppg', 'top'] as const) { const r = follow2(shown[k], this.w[k], goal[k], dt, SHOWN_TAU, EPS); shown[k] = r.v; this.w[k] = r.w; }
+      for (const k of ['hvpg', 'eus', 'ppg', 'top'] as const) {
+        // (a gradient the engine cannot take is NaN: nothing to follow to or from, it stands at once, and a reading that returns starts at its own value)
+        if (!Number.isFinite(goal[k]) || !Number.isFinite(shown[k]) || !Number.isFinite(this.w[k])) { shown[k] = this.w[k] = goal[k]; continue; }
+        const r = follow2(shown[k], this.w[k], goal[k], dt, SHOWN_TAU, EPS); shown[k] = r.v; this.w[k] = r.w;
+      }
       if (!(Math.abs(shown.top - goal.top) < NEAR_TOP && Math.abs(this.w.top - goal.top) < NEAR_TOP)) done = false;
     }
     if (done) { copyGoal(shown, goal); copyGoal(this.w, goal); this.tickAt = 0; }

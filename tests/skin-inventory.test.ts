@@ -103,13 +103,13 @@ test('J is the end point of the widest arm\'s course; with smooth joins on every
       if (!PHASE_2.includes(j.node) || nodesBeyondReach([j]).length) continue;   // (the beds' arteriole is the art's own spacing: nodesBeyondReach, listed in skin-builds.test.ts)
       const reach = armReach(j);
       assert.equal(reach[0], 0, j.node);
-      // (CV_R: the 2D art leaves its two hepatic-vein beds 1.7 radii of a thin bed from the sinusoid's end, shape.ts fitEnds does not move beds; the skin's hull spans the gap)
+      // (CV_R: the art leaves its two hepatic-vein beds 1.7 radii of a thin bed from the sinusoid's end, shape.ts fitEnds does not move beds; the skin's hull spans the gap)
       reach.forEach((r, i) => assert.ok(r <= SKIN_REACH, `${j.node}: ${j.arms[i]!.vesselId} ends ${r.toFixed(2)} radii from J`));
     }
   });
 });
 
-test('the arms of every phase node meet it at one depth on the 2D rule\'s courses (the skin\'s screen-space ink needs one tier)', () => {
+test('the arms of every phase node meet it at one depth on the rule\'s courses (the skin\'s screen-space ink needs one tier)', () => {
   on(() => { for (const j of findSkinJunctions()) if (PHASE_2.includes(j.node)) { assert.ok(armsShareTier(j), `${j.node}: spread ${tierSpread(j)}`); } });
   assert.equal(smoothJoinsOn(), false, 'tierSpread leaves the mode as it found it');
 });

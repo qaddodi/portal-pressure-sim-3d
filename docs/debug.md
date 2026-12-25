@@ -1,8 +1,8 @@
 # Finding and fixing what you see
 
-How to report something that looks wrong, what the app can tell about itself, and what an agent does with your report. Written for Mohammad first (what to press, what comes back, what the tools can and cannot see); the last section is for agents. This is the 3D app's copy of the 2D app's `docs/debug.md`: the same report formats, the same rules and numbers where the 3D app has the same cards, and the places where it does not yet are named in section 11.
+How to report something that looks wrong, what the app can tell about itself, and what an agent does with your report. Written for Mohammad first (what to press, what comes back, what the tools can and cannot see); the last section is for agents. Where a card or tool does not exist yet, section 11 names it.
 
-Everything here is on the preview copy (`/preview/`) or a local run. The live site has only Send feedback (section 12), `?perf` and `?gl`: its build (`VITE_CHANNEL=live`) does not contain the other tools at all (`tests/live-no-debug.test.ts`).
+Everything here is on the preview copy (`/preview/`) or a local run. The live site has only Copy feedback report (section 12), `?perf` and `?gl`: its build (`VITE_CHANNEL=live`) does not contain the other tools at all (`tests/live-no-debug.test.ts`).
 
 ## 1. The short version
 
@@ -141,7 +141,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `figure-engine` | the screen now | The model is running: a crashed or silent engine leaves every number on the screen stale | `src/engine/boot.ts` |
 | `pressure-colour` | the screen now | A pressure wears the colour its cut-offs give the number shown: HVPG amber over 5, red 10; PPG amber over 5, red 10 | `src/engine/hales/portal/pressure-cuts.js` |
 
-**Everyone can use it** (5)
+**Everyone can use it** (6)
 
 | Rule | Looks at | Why | Owner file |
 |---|---|---|---|
@@ -150,6 +150,7 @@ Each rule reads the screen as the app itself describes it. The tables are genera
 | `a11y-lang` | the screen now | The document declares its language (WCAG 3.1.1) | `index.html` |
 | `a11y-control-name` | the screen now | Every control has a name: an icon-only button carries an aria-label (WCAG 4.1.2) | `src/ui/shell/TopBar.tsx` |
 | `a11y-colour-cue` | the screen now | Colour is never the only cue: every value shown by colour also has a number, an arrow, a dash pattern or a word (WCAG 1.4.1; docs/accessibility.md) | `src/ui/debug/screen/raw.ts` |
+| `a11y-heading-outline` | the screen now | The page has a heading outline a screen reader can navigate: one h1, a heading for each panel, menu, dialog and slide, no level skipped (WCAG 1.3.1, 2.4.6; docs/accessibility.md) | `src/ui/a11y/headings.tsx` |
 
 **Words follow US and Baveno VIII usage** (13)
 
@@ -176,7 +177,7 @@ The numbers behind the rules are the owner's standing numbers, each with its dat
 | Standing number | Value | Since | What it holds | Exceptions |
 |---|---|---|---|---|
 | `words-floor` | 12 px | 17 Nov 2026 | Lettering on a card is never under this on the screen (data-card text, ffa2bfba). | none (the wallet replaced the Shuffle, 19 Nov 2026) |
-| `title-ratio` | 1.4 x the body | 17 Nov 2026 | A slide title is at least this many times its words (0dcbf220). | A phone's slide: 1.33 when the words need the space (19 Nov 2026). |
+| `title-ratio` | 1.458 x the body | 17 Nov 2026 | A slide title is at least this many times its words (0dcbf220). | A phone's slide: 1.36 when the words need the space (19 Nov 2026). |
 | `body-never-shrinks` | 0.3 px under the role size | 17 Nov 2026 | The teaching card's body text never shrinks to fit (2a8217e3): the figure and the top card yield instead. | none |
 | `label-dim` | 0.65 alpha | 16 Nov 2026 | Dim labels step back to one value everywhere (scene/labels/alpha.ts). | none |
 | `blank-glass` | 24 px | 18 Nov 2026 | A card stands no more empty glass than this above its first line or below its last. | none |
@@ -189,17 +190,17 @@ The numbers behind the rules are the owner's standing numbers, each with its dat
 - "The report shows" means a rule read it from the app's own records. "I saw" means a person looked. The two are different evidence; an agent should say which.
 - A finding that says **device only** is one a replay cannot see (Safari layout, a real GPU, memory, timing): the agent fixes it from the code and asks you to press Report again after the fix.
 - "**0 motion findings**" means no rule fired on what the recorder saw. The recorder has not yet been run on a real device, so it does not yet mean nothing popped.
-- Every tool ends with the same report block (`-----BEGIN REPORT JSON-----`), in the 2D app's format. An agent reads any of them the same way (`npm run debug -- report show`), and can compare two (say, your Full check and a later one) to show what a fix changed. A report from the 2D app and one from the 3D app read and compare alike.
+- Every tool ends with the same report block (`-----BEGIN REPORT JSON-----`), in one format. An agent reads any of them the same way (`npm run debug -- report show`), and can compare two (say, your Full check and a later one) to show what a fix changed.
 
 ## 7. The debug page
 
 `/preview/?debug` is the real app with a small bar on top. **Browse** lists every view, sheet, slide (by talk) and patient the app has; a tap opens the real thing the way the app opens it, and ◀ ▶ (or `[` and `]`) step through the list. **Tools** holds the look (Light, Soft, Dark, Navy, Black), Freeze (pause the model), Shoot (the bar away for a picture; Esc brings it back), Copy link (the state link of section 3), Check (the rules on the screen in front of you), the Phone and Full checks, **Sweep** and the benches.
 
-**Sweep** opens each specimen in each look you name (`?debug&sweep=slide:hvpg&look=light,dark`, or all five looks with one tap) and ends in one report that names what failed to open, what did not settle and what each rule found. The 2D app's `affected` (the specimens a change touches) is not ported: it needs the 2D app's file-to-card table, so a Sweep here is named by hand.
+**Sweep** opens each specimen in each look you name (`?debug&sweep=slide:hvpg&look=light,dark`, or all five looks with one tap) and ends in one report that names what failed to open, what did not settle and what each rule found. There is no `affected` mode (the specimens a change touches): a Sweep is named by hand.
 
 ## 8. The benches
 
-Under Tools > Benches: **Looks table** (contrast of every look's text and signal colours), **Words dump** (every line of words on the cards showing, with its size and role), **Camera moves** (view to view, each judged by the motion rules for one straight move), **Memory loop** (open a talk and leave it ten times; a leak shows as a climb), **Looks walk**, **Model table** (each preset's pressures after a second) and **Diagnostics switches** (frame rate and frame breakdown). The 2D app's Slow motion, Procedures, Glyph atlas and `?lap` benches are not in the 3D app yet.
+Under Tools > Benches: **Looks table** (contrast of every look's text and signal colours), **Words dump** (every line of words on the cards showing, with its size and role), **Camera moves** (view to view, each judged by the motion rules for one straight move), **Memory loop** (open a talk and leave it ten times; a leak shows as a climb), **Looks walk**, **Model table** (each preset's pressures after a second) and **Diagnostics switches** (frame rate and frame breakdown). The Slow motion, Procedures, Glyph atlas and `?lap` benches are not built yet.
 
 ## 9. Speed and heat
 
@@ -208,7 +209,7 @@ FPS work is parked in the 3D app (owner's call). `?perf` on any address (the liv
 ## 10. What an agent does with your report
 
 1. Reads it (`npm run debug -- packet show <file>`): did it arrive whole, what failed, in what state. `npm run debug -- packet link <address>` shows what a state link puts back.
-2. Decides from the code, in Node, what the rule says and which file owns it. The 2D app can replay a packet in a layout-only headless run; the 3D app **does not**: no headless browser here (owner's rule), so a replay of the screen is you opening the state link on your Mac. `npm run debug -- links` prints the addresses to open. What the figure was asked to do in the last 60 seconds (every layer set or cleared, with the view, sheet, slide and pick inputs) rides in the packet as `state.log`, and `npm run debug -- packet replay <file>` plays it back in node: each entry with the calls the reconciler made on the scene, and the layers still on at the end.
+2. Decides from the code, in Node, what the rule says and which file owns it. A packet is not replayed in a headless browser (owner's rule), so a replay of the screen is you opening the state link on your Mac. `npm run debug -- links` prints the addresses to open. What the figure was asked to do in the last 60 seconds (every layer set or cleared, with the view, sheet, slide and pick inputs) rides in the packet as `state.log`, and `npm run debug -- packet replay <file>` plays it back in node: each entry with the calls the reconciler made on the scene, and the layers still on at the end.
 3. If no rule named it, writes the rule first (with a test that fires and one that must not), so the next bug of its kind finds itself.
 4. Fixes the cause at its owner file and checks the whole app for the same bug.
 5. Asks you to press Report or run the same check again, and compares the two reports (`npm run debug -- report compare <before> <after>`: `FIXED`, `PARTLY`, `NOT-FIXED` or `REGRESSED`, with everything else that changed).
@@ -218,11 +219,11 @@ FPS work is parked in the 3D app (owner's call). `?perf` on any address (the liv
 
 How it looks to your eye (beauty, balance, "elegant"), colour after the glass and figure blend, Safari-only layout, real heat in your hand, real GPU speed, and the feel of a motion. These stay with you on your devices. Nothing in the 3D app has been seen on a real GPU yet: the Mac play-test comes first.
 
-Not ported from the 2D app yet, each open work and not forgotten: replay and `compare` of a packet in a browser (by design, section 10), the `affected` specimens, the Slow motion, Procedures and Glyph atlas benches, `?lap`, `?inputs`, `?budget` and the other 2D-only switches, and the self-check rules for cards the 3D app has not built (the 3D app has 32 rules so far; `npm run debug -- rules` lists them).
+Not built yet, each open work and not forgotten: replay and `compare` of a packet in a browser (by design, section 10), the `affected` specimens, the Slow motion, Procedures and Glyph atlas benches, `?lap`, `?inputs`, `?budget` and the other older switches, and the self-check rules for cards the 3D app has not built (the 3D app has 32 rules so far; `npm run debug -- rules` lists them).
 
 ## 12. For testers
 
-On the live site, Settings > **Send feedback** opens an email draft in the tester's own mail app with the build, the device, the screen size, **a link back to this exact view** (the camera and sliders too) and a few lines on what the app's own checks found on the screen (at most 1,800 characters; the whole link is capped at 6,000 characters so any mail app takes it; the details are never cut, the short report is cut first). A toast then offers **Copy full report**, which puts the whole report on the clipboard to paste under the message. Nothing is sent by the app: the person sends the email. The address comes from the build (`VITE_FEEDBACK_EMAIL`), never from the source, so the row is there only when the build has one.
+On the live site, Settings > **Copy feedback report** (and the crash note's **Copy report**) puts a report on the clipboard: the build, the device, the screen size, **a link back to this exact view** (the camera and sliders too), the errors the page kept and the whole packet of what the app's own checks found on the screen (`src/ui/shell/copy-report.ts`). A toast says it is copied; a browser that refuses the copy leaves a **Copy report** button on the toast, one more tap. Nothing is sent by the app and no address is held: the person pastes the report into a message wherever they choose (owner, 20 Dec 2026).
 
 ## 13. The switches (reference)
 
@@ -268,7 +269,7 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `?seed` | preview and local run | Pages | The audit's Capture seed (a whole number): the random choices draw the same slides again, so `?audit=here&seed=1801860419` with Random 5 is the README's random:5@1801860419. Blank: a new draw every run. |
 | `?noglass` | preview and local run | Pages | The self-test: noglass=1 turns the frosted-glass blur off for the run (html[data-noglass]), so a second run shows what the glass costs the talk-open frame rate. |
 | `?lod` | preview and local run | Measure | Organ detail: lod=0 keeps the finest organ meshes at every zoom, lod=1 the coarser ones (stomach, spleen, left kidney, right atrium) at every zoom; left off, the figure picks by how large it is drawn (src/scene/organs/lod.ts). For before and after stills. |
-| `?zoom2d` | preview and local run | Pages | Card zoom, drawn flat (zoom2d=1): while a card is zoomed its carrier holds a flat translate (no translate3d), the cards wear a solid fill with no blur behind them, and nothing is pinned to its own layer, so Safari draws the scaled card as a plain 2D layer. The glide and the layout are the ordinary zoom's. Off by default; a way to compare sharpness in Safari (css3d-over-2d.css). |
+| `?zoomflat` | preview and local run | Pages | Card zoom, drawn flat (zoomflat=1): while a card is zoomed its carrier holds a flat translate (no translate3d), the cards wear a solid fill with no blur behind them, and nothing is pinned to its own layer, so Safari draws the scaled card as a plain flat layer. The glide and the layout are the ordinary zoom's. Off by default; a way to compare sharpness in Safari (base-overrides.css). |
 | `?laidzoom` | preview and local run | Pages | Card zoom laid out at its real size (laidzoom=1): when the glide lands, the card's carrier takes CSS zoom and the card loses its scale, so Safari draws it natively and sharp (cards/card-zoom-settle.ts). A card whose words would wrap differently stays a scale (body[data-zoom-laid] says why). Off by default until the Mac measurement (scripts/zoom-measure.mjs) shows every card unmoved. |
 | `?look` | preview and local run | Pages | The Mac look board (bare ?look): walks about 40 fixed states (patient, view, look, device) in one frame, reads the figure canvas in the frame that draws it, shows it beside the saved baseline and the difference (src/debug/look-board.ts, look/README.md). |
 | `?capture` | preview and local run | Open | One look-board state (the look board's own frame opens it): ?capture&look=dark&preset=cirr-decomp&view=circuit&chevrons=0&orbit=25 applies it in memory (nothing saved) and window.__look hands out the canvas (src/debug/look-app.ts). |
@@ -276,10 +277,34 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `?only` | preview and local run | Pages | The Phone check or the Sweep: just these journeys or specimens (comma list). |
 | `?steps` | preview and local run | Pages | The Phone check: steps=0 leaves out the per-step rows. |
 | `?fresh` | preview and local run | Pages | The Phone check: fresh=1 forgets a walk the browser was part way through. |
-| `?script` | everywhere | Open | Open this deck (with ?slide=N). |
-| `?slide` | everywhere | Open | Open this slide of ?script. |
+| `?decks` | preview and local run | Pages | The capture panel starts with whole decks chosen (audit=capture&decks=1). |
+| `?mode` | preview and local run | Pages | The self-test frames: mode=test opens on the test side of the panel; otherwise capture. |
+| `?notespages` | preview and local run | Pages | The capture's printed-notes pages to take (audit=capture&notespages=...). |
+| `?pick` | preview and local run | Pages | The capture's random draw, as a line of the request (pick=...), and the panel starts on it. |
+| `?rest` | preview and local run | Pages | The self-test: rest=1 walks the views, sheets and patients as well when only some talks were asked for. |
+| `?talks` | preview and local run | Pages | The self-test: talks=a,b walks just these talks. |
+| `?view` | preview and local run | Open | With ?capture: the view of the state (view=circuit). |
+| `?orbit` | preview and local run | Open | With ?capture: the turn of the figure in degrees (orbit=25). |
+| `?chevrons` | preview and local run | Open | With ?capture: chevrons=0 takes the state without flow marks. |
+| `?paced` | preview and local run | Open | The snapshot tool: ?paced makes it wait for the page's own frames instead of drawing directly. |
+| `?script` | everywhere | Open | Open this talk (with ?at=<slide id>, or the older ?slide=N). |
+| `?slide` | everywhere | Open | Open this slide number of ?script; a slide id (?at=) wins over it. |
+| `?at` | everywhere | Open | Open this slide of ?script by its id: the form the app writes, which survives a talk being reordered. |
+| `?slideId` | everywhere | Open | The older spelling of ?at, in links made before it. |
 | `?preset` | everywhere | Open | Open this patient preset. |
 | `?home` | everywhere | Open | Open Patients or Present (?home=explore\|present). |
+| `?presenter-view` | everywhere | Open | The presenter's window: the talk's notes, clock and next slide on a second screen. |
+| `?remote` | everywhere | Open | The iPhone or iPad remote for a talk (the code is in the address). |
+| `?take` | everywhere | Open | The take-home page of one talk (take=<talk>): open the talk or its printed notes. |
+| `?notes` | everywhere | Open | Draw one talk's printed notes as a PDF (notes=<talk>). |
+| `?tab` | everywhere | Open | The printed notes opened in a tab of their own (with ?notes). |
+| `?r` | everywhere | Open | A mark the app adds when it reloads onto a newer build; it changes nothing. |
+| `?aa` | everywhere | Measure | Anti-aliasing: aa=msaa, fxaa or off (an iPhone defaults to fxaa, everything else to msaa). |
+| `?key` | everywhere | Measure | Show a lens's key before the lenses are built (key=velocity). |
+| `?capwhy` | everywhere | Measure | Log why each lobule caption was placed where it is, to the console. |
+| `?split` | everywhere | Measure | split=0 keeps the talks' slides whole, without the cuts made for smaller screens. |
+| `?trials` | everywhere | Pages | Mount the trials page over the app. |
+| `?embed` | everywhere | Pages | Run without the offline worker (a page inside another page). |
 <!-- /generated -->
 
 ## 14. For agents (appendix)
@@ -298,8 +323,8 @@ Address flags, where each works (live site, or the preview and a local run only)
 
 **Allowed run types (the owner's rules):** Node (unit tests, `npm run debug`); the owner's own devices through the preview, play-tests only on his Mac in the Claude desktop app's browser and only when asked. Never GitHub Actions runners or minutes for a check or a sweep. No headless browser, no pictures or timing from software GL.
 
-**Adding things.** A **rule**: `registerRule({ id, owner, why, family, kind, check })` in `src/ui/debug/selfcheck/`, one import line in `selfcheck/plugins.ts`, a test that fires and one that must not (`tests/debug-helpers.ts` makes a page); runners select by family and never import a judge; a new family goes into `GROUPS` in `scripts/debug-doc.mjs` (a test fails until it does). A **reader** (a part of the screen report): `registerReader` in `src/ui/debug/screen/`. A **limit**: `src/ui/debug/limits.ts`, never a literal in a judge. A **runner**: an adapter in `core/emit.copied.js` (copied from the 2D app) so its output is one report block. A **flag**: a row in `src/ui/debug/flags.ts`; nothing else reads the address. A **device size**: `src/ui/debug/devices.ts` (the 2D app's list). A **specimen** for a new card, sheet or view: `src/ui/debug/page/catalog.ts`.
+**Adding things.** A **rule**: `registerRule({ id, owner, why, family, kind, check })` in `src/ui/debug/selfcheck/`, one import line in `selfcheck/plugins.ts`, a test that fires and one that must not (`tests/debug-helpers.ts` makes a page); runners select by family and never import a judge; a new family goes into `GROUPS` in `scripts/debug-doc.mjs` (a test fails until it does). A **reader** (a part of the screen report): `registerReader` in `src/ui/debug/screen/`. A **limit**: `src/ui/debug/limits.ts`, never a literal in a judge. A **runner**: an adapter in `core/emit.js` (copied) so its output is one report block. A **flag**: a row in `src/ui/debug/flags.ts`; nothing else reads the address. A **device size**: `src/ui/debug/devices.ts`. A **specimen** for a new card, sheet or view: `src/ui/debug/page/catalog.ts`.
 
-**The 2D files that are copies.** `src/ui/debug/core/*.copied.js` are the 2D app's pure report, packet, rule-registry and screen-text files, copied by `node scripts/copy-debug-core.mjs --from <2D checkout>` (a hash manifest fails a hand edit; the 2D app is edited, then re-copied), so both apps write one report format and read each other's pastes. The 3D tools (readers, rules, recorder, page) are written here against them.
+**The files that are copies.** `src/ui/debug/core/*.copied.js` are the pure report, packet, rule-registry and screen-text files (a hash manifest fails a hand edit). The 3D tools (readers, rules, recorder, page) are written here against them.
 
-**Where the code is.** `src/ui/debug/selfcheck/` (rules), `src/ui/debug/screen/` (readers, app snapshot), `src/ui/debug/packet/` (packet, state link and its apply, sheet, trigger, the Send feedback read), `src/ui/debug/watch/` (recorder and motion rules), `src/ui/debug/frame/` (the device sizes), `src/ui/debug/page/` (the page, Check, Sweep, benches), `src/ui/a11y/` (see `docs/accessibility.md`), `scripts/debug.mjs` and `scripts/debug-doc.mjs`.
+**Where the code is.** `src/ui/debug/selfcheck/` (rules), `src/ui/debug/screen/` (readers, app snapshot), `src/ui/debug/packet/` (packet, state link and its apply, sheet, trigger, the Copy feedback report read), `src/ui/debug/watch/` (recorder and motion rules), `src/ui/debug/frame/` (the device sizes), `src/ui/debug/page/` (the page, Check, Sweep, benches), `src/ui/a11y/` (see `docs/accessibility.md`), `scripts/debug.mjs` and `scripts/debug-doc.mjs`.

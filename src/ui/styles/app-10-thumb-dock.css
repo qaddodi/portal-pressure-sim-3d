@@ -11,8 +11,6 @@
 .nb-tab > :is(svg, .ic) { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; }
 .nb-l { max-width: 100%; overflow: hidden; white-space: nowrap; line-height: 1.25; }   /* (a line as tall as the letters: line-height 1 clipped the descenders of y and g) */
 @media (hover: hover) { .nb-tab:hover { color: var(--text); } }
-.nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) { color: var(--text); background: var(--surface-2); }
-.nb-tab:is([aria-pressed="true"], [aria-expanded="true"]) > svg { stroke: var(--accent); }
 .nb-tab:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* What moved to the tab row leaves the top bar and the play bar. */
 .app.thumb :is(.top-right, #btnBlood, #btnLobuleLayers, #zoomIn, #zoomOut) { display: none !important; }
@@ -29,7 +27,8 @@
 /* The pill's face: its glass, on a box of its own behind the buttons, so it can grow and shrink about its centre as buttons come
    and go (pill-motion.js) while the buttons keep their places. (A full pill, 42 px tall; only a 1 px contact shade, so the 8 px
    gap and the bar's edge keep the canvas's colour.) */
-.nb-views > .vp-face { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; translate: -50% 0; border-radius: inherit; background: var(--glass); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), var(--shadow-pill-edge); pointer-events: none; }
+.nb-views > .vp-face { position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100%; translate: -50% 0; border-radius: inherit; background: var(--surface-2); box-shadow: 0 0 1px rgb(var(--night-rgb) / .04), var(--shadow-pill-edge); pointer-events: none; }
+.nb-views > .vp-face { --glass-tint: color-mix(in srgb, var(--surface-2) var(--pz-frost, 66%), transparent); }   /* (the track under the raised key, on glass) */
 .app:not(.presenting) .vdock:not(.mini) > .nb-views { bottom: calc(100% + 8px); }   /* (8 px above the play bar) */
 .nb-views :is(#viewSeg, #stainSeg) { position: relative; display: flex; gap: 2px; min-width: 0; height: auto; padding: 0; border-radius: 0; background: transparent; box-shadow: none; }
 /* Type-ladder exception (docs/approved/stain-pill.md: the view and stain pills' widths, 381 px on a laptop or iPad and 334 px on a phone, are their 14 px words; 12 px under 360): R5 had made them
@@ -37,10 +36,9 @@
 .nb-views :is(#viewSeg, #stainSeg) button { position: relative; flex: 0 0 auto; min-width: 0; min-height: 0; height: 30px; padding: 0 14px; border-radius: 15px; font-size: var(--fs-14); font-weight: 600; letter-spacing: 0; white-space: nowrap; }
 /* (The painted pill is 30 px; the touch reaches 7 px past it above and below, 44 px in all, unseen.) */
 .nb-views :is(#viewSeg, #stainSeg) button::after { content: ""; position: absolute; inset: -7px 0; }
-.nb-views :is(#viewSeg, #stainSeg) button[aria-pressed="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; color: var(--text); }
-/* (The gliding piece, seg-glide.js, wears this look: a 30 px pill tinted with the text colour. While the pill folds it travels on the fold's clock, below.) */
-.nb-views :is(#viewSeg, #stainSeg).seg-glide::before { background: color-mix(in srgb, var(--text) 9%, transparent); box-shadow: none; border-radius: 15px; }
-@media (forced-colors: none) { .nb-views :is(#viewSeg, #stainSeg).seg-glide button[aria-pressed="true"] { background: transparent; } }
+/* (The chosen view wears the raised key, surface/button.css; the gliding piece, seg-glide.js, draws it: a 30 px pill. While the pill folds it travels on the fold's clock, below.) */
+.nb-views :is(#viewSeg, #stainSeg).seg-glide::before { background: var(--key); box-shadow: var(--shadow-raised); border-radius: 15px; }
+@media (forced-colors: none) { .nb-views :is(#viewSeg, #stainSeg).seg-glide button[aria-pressed="true"] { background: transparent; box-shadow: none; } }
 @media (max-width: 359px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 10px; font-size: var(--t-cap); } }   /* (the full 14 px pill is 340 px wide with four buttons, so it fits from 360 up) */
 @media (max-width: 299px) { .nb-views :is(#viewSeg, #stainSeg) button { padding: 0 6px; } }   /* (Safari's page zoom lays a 390 phone out 260 wide: the pill is 245 px, not 278) */
 /* A phone: the cards (Tests, Treat, Details) and the menus sit above the dock, inset like it, round on every corner. */
@@ -58,7 +56,6 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as
    them (util.js popover `safe`), each toggle shows, and the rows scroll. The rule is tied to --thumb-top and --thumb-bot as the sheet's own cap is. */
 /* (Layers stops under half the screen on purpose: its rows change the figure, which stays in view in the strip above it as each is toggled; tests/layers-sheet*.test.js. A tester asked for it to take the room on 18 Nov 2026; the figure strip is the rule.) */
 html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .menu.as-sheet.layers-pop { max-height: min(48dvh, calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px))); }
-html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop.as-sheet { box-shadow: var(--shadow-3), inset 0 0 0 1px var(--hairline); left: calc(var(--safe-l) + var(--edge-phone)); right: calc(var(--safe-r) + var(--edge-phone)); --thumb-bot: max(var(--thumb-occ, 0px), calc(var(--safe-b) + 6px)); bottom: var(--thumb-bot); max-height: calc(100dvh - var(--thumb-bot) - max(72px, var(--thumb-top, 0px) + 8px)); padding-bottom: 14px; border-radius: var(--r-card); }
 /* Fit and the circuit's turn upright live in the Layers tab's menu (15 Oct, option 2), so nothing floats over the figure
    above the dock, the sinusoid view included, which keeps the dock (2 Nov): its view pill goes back out to the lobule. */
 .app.thumb .zoom-pill { display: none !important; }
@@ -102,7 +99,7 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
   /* A sheet moved by its content (has-plate, sheet-move.js) rises and sinks the same way, but by its content's translate alone under
      its still clip: no --sink is eased frame by frame on the main thread. The box holds (sheet-hold) so its leave still ends on it. */
   #app.thumb .treat-card.has-plate, #app.thumb .instrument-workspace.float-ui.entering.has-plate { animation: none; }
-  #app.thumb .treat-card.has-plate > :not(.tc-page), #app.thumb .instrument-workspace.float-ui.entering.has-plate > :not(.tc-page) { animation: sheet-rise var(--d-small) var(--ease) backwards; }
+  #app.thumb .treat-card.has-plate > :not(.tc-page), #app.thumb .instrument-workspace.float-ui.entering.has-plate > :not(.tc-page) { animation: sheet-rise var(--sheet-in) var(--ease) backwards; }
   /* (13 Nov 2026, menu recs C4) A switch (Treat to Tests, Layers to Settings, a vessel's card to Details) is one motion: the one coming in
      rises over the one going out while that one sinks behind the dock, each on its own 240 ms slide. Nothing crossfades, so two sheets of
      different heights never show two tops at once (the W4 crossfade did), and the spot is never empty: the new top passes the old one. */
@@ -144,21 +141,10 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    (4 Nov, Mohammad) The dock is never covered: the play bar, the timeline, the readouts and the tab row stay up and live, and every card
    and menu rests 8 px above the dock's top (--sheet-foot). Only the view pill, which floats in that slot, steps aside. It comes back
    a beat late (.3 s), so between two cards, while one has gone and the next is yet to rise, it does not blink in and out.) */
-.app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb:has(#treatCard:not([hidden])) .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
+.app.thumb:is(.dock-open, .menu-sheet-open) .vdock:not(.mini) > .nb-views, .app.thumb.treat-up .vdock:not(.mini) > .nb-views { opacity: 0; pointer-events: none; translate: 0 var(--bar-sink, 0px); transition: none; }   /* (13 Nov 2026: gone at once. The pill lies above the sheets, in the dock, so a fade let its words show over a sheet already rising past it; the sheet's top passes it in its first few frames) */
 .app.thumb .vdock:not(.mini) > .nb-views { transition: opacity var(--d-small) var(--ease) .3s, translate var(--d-small) var(--ease) .3s; }
 /* (Open, the tab row's top hairline is its edge ring on the outer edge, as on a card: its own top border goes, with 1 px more padding, so no fill shows above the line.) */
 @media (prefers-reduced-motion: no-preference) { .app.thumb .vdock:not(.mini) { --bar-sink: 6px; } }   /* (the rise; with reduced motion the bar only fades) */
-
-/* While a card covers the play bar, the bar's empty top row must not catch taps meant for the card's bottom edge (the Doppler's stent tiles sit there): only the tab row takes touches. */
-
-/* (13 Nov 2026, B) A vessel's or organ's card on a phone stands above the view switch (which stays up and live), 12 px from each side:
-   8 px over the pill, which floats 42 px over the dock's top edge. It rises 24 px from where it stands and sinks back 16 px, and a pull down
-   puts it away (card.js) behind the dock, cut at the dock's top edge as the other sheets are. It stays out of the way while Details is up. */
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked {
-  bottom: calc(var(--nb-occ, calc(var(--vdock-h) + 14px)) + 50px);
-  clip-path: polygon(-40px -40px, calc(100% + 40px) -40px, calc(100% + 40px) calc(100% + 40px), 100% calc(100% + 40px), 100% calc(100% + 0px + var(--r-card)), calc(100% - var(--r-card) * .134) calc(100% + 0px + var(--r-card) * .5), calc(100% - var(--r-card) * .5) calc(100% + 0px + var(--r-card) * .134), calc(100% - var(--r-card)) calc(100% + 0px), var(--r-card) calc(100% + 0px), calc(var(--r-card) * .5) calc(100% + 0px + var(--r-card) * .134), calc(var(--r-card) * .134) calc(100% + 0px + var(--r-card) * .5), 0 calc(100% + 0px + var(--r-card)), 0 calc(100% + 40px), -40px calc(100% + 40px));   /* (18 Nov 2026, the tester at 390 px: a card pulled down slid under the view-switch pill with its Stenosis row and slider track showing behind and beside it. The cut is the card's own foot, where its glass is cut too (main.js sheetGlass cut), not the dock's top edge 50 px lower: words, paper and glass go behind the foot together.) */
-}
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { --ac-max: calc(100% - var(--nb-occ, calc(var(--vdock-h) + 14px)) - 50px - var(--top-safe, 56px) - 56px); }   /* (the room between the case pill and the view switch) */
 
 /* (17 Oct, Mohammad) An upright iPad has the iPhone's bottom bar and cards, "scaled down proportionally, similar to how much we
    scaled down the teaching cards on ipad": the bar, the cards over it and the menu sheets take the deck cards' 70 % of the width,
@@ -166,12 +152,9 @@ html:where([data-layout="phone"], [data-layout="tablet-tall"]).thumb-ui .why-pop
    stops at 62 % of the screen (main.js sheetBehaviour: Half 45 %, an iPhone's share), the figure in view above it. */
 :where(:root[data-layout="tablet-tall"]) .app.thumb .vdock:not(.mini) { left: var(--dock-l); right: var(--dock-r); }
 :where(:root[data-layout="tablet-tall"]) .app.thumb :is(.panel, .treat-card, .instrument-workspace.float-ui:not(.side)) { left: var(--col-inset) !important; right: var(--col-inset) !important; max-height: min(62%, calc(100% - var(--top-safe) - var(--nb-occ, var(--vdock-h)) - 22px)); }
-:where(:root[data-layout="tablet-tall"]) .app.thumb:not(.dock-open) .action-card.docked { left: var(--col-inset) !important; right: var(--col-inset); }
-:where(:root[data-layout="tablet-tall"]) .app.thumb.dock-open:not(.instrument-focus) .action-card.docked { left: var(--col-inset) !important; right: var(--col-inset); }   /* (over the Tests card: the same 70 %, not the whole width) */
 html:where([data-layout="tablet-tall"]).thumb-ui .umenu.sheet { left: var(--col-inset) !important; right: var(--col-inset); height: min(62dvh, var(--menu-h, 62dvh)); }   /* (the library menu: the tablet's 70 % and its 62 % Full, as the other menus) */
 html:where([data-layout="tablet-tall"]).thumb-ui .menu.as-sheet { left: var(--col-inset) !important; right: var(--col-inset); max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (History's list scrolls under its head, as on the phone) */
 html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: var(--col-inset) !important; right: var(--col-inset); max-height: 62dvh; }   /* (a talk has no thumb dock, and Settings there is the same 70 % and 62 % as every other sheet on the iPad) */
-:where(:root[data-layout="tablet-tall"]) .why-pop.as-sheet { left: var(--col-inset); right: var(--col-inset); max-height: min(62dvh, calc(100dvh - var(--thumb-bot, var(--thumb-occ, 0px)) - max(72px, var(--thumb-top, 0px) + 8px))); }   /* (Why?: the same 70 % and 62 % as the other sheets) */
 
 /* ── History beside Treat and Tests (15 Oct) ───────────────────────
    History left the play bar: on a Mac, an iPad held sideways and a phone held sideways it is a top-bar button
@@ -195,21 +178,6 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
    while the GPU draws it ([data-gl="edge"]), so the glass and its edge are one shape that can change size in view (2 Nov 2026, the slide motion recs),
    and every glass has the same edge (13 Nov 2026, "No types"). The dialog's and the palette's veils round them stay the page's. */
 :root:root [data-gl="edge"]:not(.pal, .modal) { box-shadow: none !important; border-color: transparent !important; }
-/* The figure key: a small pill, its name with the colour scale under it (no "None" or "Large" words; a key of named swatches keeps its names). */
-.pz-fk.grad, .pz-fk.grad.col { flex-direction: column; align-items: center; gap: .2em; padding: .28em 14px .34em; font-size: max(var(--t-cap), calc(var(--s-cap) * .78)); }   /* (the 12 px floor: a key's words had read 11 px, and 10 here) */
-/* A wider screen's colour key (Mac, iPad, a phone held sideways) sits right on top of the nav pill at the lower right: right-aligned with it,
-   a small gap above it, the pill's own glass and corners (Mohammad, 15 Oct). Its own width; it moves with the pill. */
-.pz:not(.stack) .pz-fk { left: auto; top: auto; right: var(--pz-cm); bottom: calc(max(var(--pz-cm), calc(var(--safe-b) + 8px)) + 44px + 8px); translate: none; border-radius: var(--r-card); }   /* (its glass, edge and shadow: the base rule's, the nav pill's own) */
-/* A phone's colour key sits at the words' bottom-left corner, on the nav pill's row (figure-key.js fades it in once the cards have landed). */
-.pz.stack .pz-fk { left: 21px; top: auto; bottom: calc(26px + var(--pz-sb)); translate: none; z-index: 1; }
-/* On the nav pill's row the key is the pill's twin: the same 38 px height, bottom and centre line, its corners, its words centred,
-   one line or two (Mohammad, 17 Oct: a two-line key stood taller and higher than the pill). A key with more than fits that height
-   takes its own row above (presenter.js fitKey). */
-.pz.pz.stack .pz-fk { bottom: calc(21px + var(--pz-sb)); min-height: 38px; padding-block: 0; align-content: center; justify-content: center; line-height: 1.2; border-radius: var(--r-card); }
-.pz.stack.tab .pz-fk { left: calc(var(--col-inset) + 13px); }
-/* (An upright tablet's pill stands 29 px up, 13 px inside the card's foot, so its key, the pill's twin, stands level with it: at the phone's 21 px it
-   sat 8 px below the pill and 5 px from the card's edge, against it (iPad portrait, Varices 4, 1 Nov). Kept on its own row above the pill, it rises with it.) */
-.pz.pz.stack.tab .pz-fk { bottom: calc(29px + var(--pz-sb)); }
 /* Too wide for the room beside the nav pill: its own row just above the pill's row, never under it (presenter.js fitKey), one line where
    it fits, else wrapped to the card's width (never shrunk: shrunk, its words had gone under 12 px). */
 /* A phone held sideways: a key too long for the room beside the teaching card wraps there, its name over its swatches (presenter.js lowKey). */
@@ -311,7 +279,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric { width: max-content; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.k, .v) { flex: none; overflow: visible; }
   .app:not(.thumb):not(.presenting) .vdock .tl-pin span { display: inline; }
-  .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: auto; height: 34px; padding: 0 10px; gap: 6px; margin-left: 4px; border: 1px solid var(--border); color: var(--text); font-weight: 600; }
+  .app:not(.thumb):not(.presenting) .vdock .tl-pin { width: auto; height: var(--hit); padding: 0 10px; gap: 6px; margin-left: 4px; color: var(--text); font-weight: 600; }
   .app:not(.thumb):not(.presenting) .vdock .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); border-color: transparent; --hv-bg: var(--text); --hv-bd: transparent; }
   .app:not(.thumb):not(.presenting) .vdock .readouts:not(.all) .metric :is(.v, .unit) { overflow: visible; }
   .app:not(.thumb):not(.presenting) .vdock .stage-bar.bottom { height: 52px; min-height: 52px; padding-right: 12px; }   /* (Compare ends 12 px before the divider, the gap between the bar's other controls: it was 4, sweep 16 Oct) */
@@ -361,7 +329,7 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
    fill or a band that only follows a state or a value is set at once; an opacity that goes with it stays (a fade stands in for a move, motion.js).
    The zoom pill and the view bar keep their fade and lose their slide. (-moz-range-thumb is alone: one pseudo the browser does not know drops a whole list.) */
 @media (prefers-reduced-motion: reduce) {
-  .section > summary .chev, .menu-btn .chev, .workspace-divider span, .stage-clock { transition: transform 0s, translate 0s, scale 0s, rotate 0s; }
+  .section > summary .chev, .menu-btn .chev, .workspace-divider span { transition: transform 0s, translate 0s, scale 0s, rotate 0s; }
   .stage-fit, .stage-rotate { transition-property: opacity; }   /* (they fade as the float UI does, never pop: 15 Nov 2026) */
   input[type=range]::-webkit-slider-thumb { transition: transform 0s; }
   input[type=range]::-moz-range-thumb { transition: transform 0s; }

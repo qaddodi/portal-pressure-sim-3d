@@ -1,5 +1,5 @@
 // The second engine: a deck's states are computed off screen, one 'sequence' in a worker of their own, so the live figure never shows a half-made state
-// (the 2D app does the same, calc-client.js). Each slide's result is handed over as soon as it is ready, so a deck opens on its first slide without
+// (calc-client.js does the same). Each slide's result is handed over as soon as it is ready, so a deck opens on its first slide without
 // waiting for the last. One deck at a time; a second ask waits its turn.
 import { create } from 'zustand';
 import { chainOf, sequencer, type Fp, type Step, type StepResult } from './numbers.ts';
@@ -29,6 +29,16 @@ onBakedResultsLate((id) => {
   adopted.add(id);
   useStates.setState((s) => ({ results: { ...s.results, [id]: baked } }));
 });
+/** The states of a deck made for one question, worked out by whoever made it: no chain is run for them. The last such deck's are let go. */
+let made = '';
+export function putStates(deck: CopiedDeck, states: StepResult[]): void {
+  const was = made;
+  made = deck.id; started.add(deck.id); decks.set(deck.id, deck);
+  useStates.setState((s) => {
+    const { [was]: _, ...rest } = s.results;
+    return { results: { ...rest, [deck.id]: states } };
+  });
+}
 const retries = new Map<string, number>();   // (a run that failed asks again, twice at most: a card waiting for its numbers never waits on a failure nobody retried)
 let nextReq = 1;
 

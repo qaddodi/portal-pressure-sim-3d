@@ -1,4 +1,4 @@
-// What the path card reads from the 3D engine, as the 2D app's tool-path.js reads it from its store: the model's liver stiffness, platelets, spleen stiffness and HVPG as the tiles print them
+// What the path card reads from the 3D engine: the model's liver stiffness, platelets, spleen stiffness and HVPG as the tiles print them
 import { tenthGap } from '../../text/line.ts';
 // (path-data.js patientFor), over the slide's own facts. Pure; the card calls them.
 import type { DeviceClass } from '../../layout/device.ts';
@@ -17,6 +17,12 @@ export function pathFingerprint(m: { lsm?: number | null; ssm?: number | null; s
  *  reading, so on the drug the chart says "not measured" whatever the slide's own fact (Recompensation 8 lit "HVPG >=10 off carvedilol" over the on-drug 9.0, before Off was pressed). */
 export const pathPatient = (of: string, patient: Record<string, unknown> | null | undefined, fp?: Fingerprint | null, onDrug = false) =>
   patientOf(of, onDrug && of === 'stopcarv' && patient ? { ...patient, hv: 'none' } : patient, fp);
+
+// (readings no slide types: a patient that changes under them takes its numbers from the model)
+const PROBE: Fingerprint = { lsm: -1, plt: -1, ssm: -1, hvpg: -1, sbp: -1, map: -1 };
+/** Whether this slide's path reads the model: until the slide's readings are in, such a card has no patient to show (never the algorithm's built-in one). */
+export const readsModel = (of: string, patient: Record<string, unknown> | null | undefined, onDrug = false) =>
+  JSON.stringify(pathPatient(of, patient, PROBE, onDrug)) !== JSON.stringify(pathPatient(of, patient, null, onDrug));
 
 /** Whether this device draws the small map whatever the room (a phone held upright). An iPad held upright and a phone held sideways take the width rule like a Mac:
  *  the whole chart where the card is wide enough for its leaves (owner, 30 Nov 2026, V1 of the path-card variations: docs/approved/path-card.md). */

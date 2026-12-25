@@ -6,12 +6,12 @@
 //   siteOf        which of the two views the scope opens on: where the patient bleeds; else the gastric view when the only varix is the fundal one; else the esophagus.
 //   gastricReadings   the readings column for the gastric view (type, grade, diameter, wall, stigmata), and the Glue (cyanoacrylate) button's rule.
 // Where each type's varices lie on the picture is gastric-layout.ts.
-import { fmt } from '../copied/num.copied.js';
-import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
+import { fmt } from '../kit/num.js';
+import { ENDO_WORDS as W } from '../kit/endo-words.js';
 import { metricsOf } from '../frame.ts';
-import { ENDO } from '../../../scene/procedures/copied/proc-anim.js';
+import { ENDO } from '../../../scene/procedures/kit/proc-anim.js';
 import type { SarinType } from './gastric-layout.ts';
-import { varixGlued } from '../../../scene/procedures/copied/procedure-names.js';
+import { varixGlued } from '../../../scene/procedures/kit/procedure-names.js';
 
 type Any = any;
 

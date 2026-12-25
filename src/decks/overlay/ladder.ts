@@ -1,5 +1,5 @@
 // A slide that shows two or more pressures shows them on the pressure ladder, not as tiles (owner, 27 Nov, Presinusoidal portal hypertension 3, "show the ladder of pressure
-// instead of the tiles"; widened the same day: "a slide that shows two or more pressures, at any site, gets the ladder"). The copy stays the 2D deck character for character; this
+// instead of the tiles"; widened the same day: "a slide that shows two or more pressures, at any site, gets the ladder"). The copy stays the deck character for character; this
 // is laid on when a deck loads (decks/overlay.ts withOverlay), for EVERY deck, by one rule and no list of slides.
 //
 // The rule: a slide whose data card is tiles alone, and whose tiles hold two or more pressures, at any site (prehepatic to cardiac, or a slide that names none). A pressure is a

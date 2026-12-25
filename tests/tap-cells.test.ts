@@ -1,4 +1,4 @@
-// Review item P1/P2 (Mohammad, 20 Nov): every phone control has its own tap cell of at least 44 px, and no two cells overlap. The look is 2D's (the 30 px view capsule, the 32 px talk pill); only the touch moves.
+// Review item P1/P2 (Mohammad, 20 Nov): every phone control has a tap cell of at least 44 px, and no two cells overlap. The look stays (30 px view capsule, 32 px talk pill); only the touch moves.
 // Root cause: a button's tap box was made 44 px by reaching over its neighbours (a negative margin), so the boxes overlapped and the later one in the page took the shared strip; the view pill's cells left a 2 px dead gap.
 // The CSS is the truth: these tests read its numbers and lay the cells out as a phone would (no browser).
 import { test } from 'node:test';
@@ -8,20 +8,20 @@ import { readFileSync } from 'node:fs';
 
 const deck = readFileSync('src/ui/deck-ui.css', 'utf8');
 const chrome = readFileSync('src/ui/shell/tap-cells.css', 'utf8');
-const dock2d = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8');
-const pres2d = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
+const dockCss = readFileSync('src/ui/styles/app-10-thumb-dock.css', 'utf8');
+const presCss = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
 const px = (s: string) => Number(/^(-?[\d.]+)px$/.exec(s.trim())?.[1]);
 
-test('the view pill: 2D\'s segment reaches 7 px past its 30 px capsule above and below (44 px), ours also take half the 2 px gap each side, so cells meet and never overlap', () => {
-  assert.match(dock2d, /\.nb-views :is\(#viewSeg, #stainSeg\) button \{[^}]*height: 30px/);
-  assert.match(dock2d, /\.nb-views :is\(#viewSeg, #stainSeg\) \{[^}]*gap: 2px/);
-  const two = /\.nb-views :is\(#viewSeg, #stainSeg\) button::after \{ content: ""; position: absolute; inset: (-?\d+)px 0; \}/.exec(dock2d);
-  assert.ok(two, '2D\'s tap reach is there');
+test('the view pill: the segment reaches 7 px past its 30 px capsule above and below (44 px), ours also take half the 2 px gap each side, so cells meet and never overlap', () => {
+  assert.match(dockCss, /\.nb-views :is\(#viewSeg, #stainSeg\) button \{[^}]*height: 30px/);
+  assert.match(dockCss, /\.nb-views :is\(#viewSeg, #stainSeg\) \{[^}]*gap: 2px/);
+  const two = /\.nb-views :is\(#viewSeg, #stainSeg\) button::after \{ content: ""; position: absolute; inset: (-?\d+)px 0; \}/.exec(dockCss);
+  assert.ok(two, 'the tap reach is there');
   const ours = /\.nb-views :is\(#viewSeg, #stainSeg\) button::after \{ inset: (-?\d+)px (-?\d+)px; \}/.exec(chrome);
-  assert.ok(ours, 'our override is in tap-cells.css (imported by the shell after the 2D sheets)');
+  assert.ok(ours, 'our override is in tap-cells.css (imported by the shell after the lifted sheets)');
   const [v, h] = [Number(ours![1]), Number(ours![2])];
   assert.equal(30 - 2 * v, 44, 'a segment\'s cell is 44 px tall');
-  assert.equal(v, Number(two![1]), 'the reach above and below is the 2D\'s');
+  assert.equal(v, Number(two![1]), 'the reach above and below is the segment\'s');
   assert.equal(-h, 1, 'half the 2 px gap each side: the neighbour cell starts where this one ends');
   assert.equal(2 + 2 * h, 0, 'two neighbours\' cells meet exactly, they do not cross');
 });
@@ -80,10 +80,10 @@ test('the cells are real in the CSS: the button boxes take no touch, each ::afte
 test('the press tint is ::before, so the cells\' ::after is free and nothing else paints on it', () => {
   assert.match(readFileSync('src/ui/styles/app-01-chrome.css', 'utf8'), /\.ib, [^)]*button\.pzb-n\)::before/);
   for (const f of ['app-01-chrome', 'app-02-controls', 'app-05-presenter-cards', 'app-06-plate', 'app-08-cards']) {
-    for (const m of readFileSync(`src/ui/styles/${f}.css`, 'utf8').matchAll(/([^{}]*)(?:\.ib|pzb-n)([^{},]*)::after/g)) if (/pz-bar|pzb|dk-bar/.test(m[0])) assert.fail(`2D paints ${m[0].slice(0, 80)} on a tap-cell button`);
+    for (const m of readFileSync(`src/ui/styles/${f}.css`, 'utf8').matchAll(/([^{}]*)(?:\.ib|pzb-n)([^{},]*)::after/g)) if (/pz-bar|pzb|dk-bar/.test(m[0])) assert.fail(`the lifted sheet paints ${m[0].slice(0, 80)} on a tap-cell button`);   // lint-ok long-line: one test line
   }
 });
-test('the shell loads the view pill\'s cells after the 2D sheets', () => {
+test('the shell loads the view pill\'s cells after the lifted sheets', () => {
   const shell = readFileSync('src/ui/shell/Shell.tsx', 'utf8');
   assert.ok(shell.indexOf("import './chrome-3d.css'") >= 0 && shell.indexOf("import './tap-cells.css'") > shell.indexOf("import './chrome-3d.css'"));
   const main = readFileSync('src/main.tsx', 'utf8'); assert.ok(main.indexOf('./ui/styles/index.css') < main.indexOf('./App.tsx'));

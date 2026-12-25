@@ -1,10 +1,10 @@
-// A station's reading in the Circuit stands clear of every vessel's line where any clear spot exists, as 2D's does ("a reading that sits on a vessel moves to the nearest clear spot",
-// stage-label-solve.js), and the hepatic artery's caption is its name alone: 2D gives it no number ("the hepatic artery has no number to drop"). Judged on the real map's courses
+// A station's reading in the Circuit stands clear of every vessel's line where any clear spot exists, ("a reading that sits on a vessel moves to the nearest clear spot",
+// stage-label-solve.js), and the hepatic artery's caption is its name alone: it has no number ("the hepatic artery has no number to drop"). Judged on the real map's courses
 // with the real solver (no DOM, no three.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { solve } from '../src/scene/labels/solver.ts';
 import { nearestOn, segsCross } from '../src/scene/labels/geometry.ts';
@@ -31,7 +31,7 @@ const crosses = (l: readonly number[], b: { x0: number; y0: number; x1: number; 
   return false;
 };
 
-test('the hepatic artery is named, with no number (2D: no reading for it)', () => {
+test('the hepatic artery is named, with no number (no reading for it)', () => {
   const ha = buildCaptions(ctx()).meta.get('HA');
   assert.ok(ha, 'it shows');
   assert.ok(ha!.forms.length >= 1);

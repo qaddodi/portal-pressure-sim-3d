@@ -1,4 +1,4 @@
-// The pool is painted over the organ plate and the vessels in 2D (veins-gl.js fluidAt), and the AO seat fades with the organ's line.
+// The pool is painted over the organ plate and the vessels (veins-gl.js fluidAt), and the organ's line takes the organ's end fade.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AscitesLayer, POOL_ORDER, SHELL_BACK_ORDER } from '../src/scene/disease/ascites.ts';
@@ -18,7 +18,7 @@ test('the pool is drawn after every organ and its ink, ignoring depth', () => {
   assert.ok(back.material.side === 1 && front.material.side === 0, 'BackSide draws the back sheet, FrontSide the front sheet and the lid');
   assert.equal(back.geometry, front.geometry, 'one hull geometry, two materials');
 });
-test('the AO seat takes the end fade the outline takes', () => {
+test('the outline takes the organ\'s end fade', () => {
   const p = patchedShaders(ORGAN_INK_VS, INK_FS, ORGAN_INK_VS, INK_FS, { art: false, eso: null, fade: true });
   assert.match(p.inkFs, /gl_FragColor\.a \*= vEsoA/);
 });

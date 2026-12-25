@@ -14,6 +14,7 @@ import { CHARTS } from '../src/ui/charts/registry.ts';
 import { bootBytes, kindOf, readBudget, report, within } from '../scripts/boot-bytes.mjs';
 import { BOOT_PRELOAD } from '../scripts/hash-data.mjs';
 import { staticGraph } from '../scripts/boot-graph.mjs';
+import { vendorChunk } from '../vite.config.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const graph = staticGraph('src/main.tsx', root) as Map<string, string | null>;
@@ -27,16 +28,11 @@ test('the walk sees the app (it is not vacuous)', () => {
 });
 
 test('the boot entry does not statically import the debug pages, the charts gallery or the chart registry', () => {
-  // the few lines of each that decide whether to fetch the rest stay in the entry
-  const stubs = new Set(['src/ui/debug/mount.ts', 'src/ui/debug/flags.ts', 'src/ui/debug/gate.ts', 'src/ui/debug/caught.ts',
-    'src/debug/shader-guard.ts', 'src/debug/shader-fail.ts', 'src/debug/gl-ref.ts',
-    'src/ui/debug/packet/state.ts', 'src/debug/look-hook.ts']);   // (the state link's pure cleaning, which the share link uses: 139 lines, imports only a type)
-  const limit = (s: string) => (s === 'src/ui/debug/packet/state.ts' ? 13000 : 8000);   // (flags.ts is the table of every ?flag, rows of id, group, gate: what each means is prose in flag-meanings.ts, which the entry never loads, so the stub does not grow with the words)
-  const heavy = (f: string) => f.startsWith('src/parity/') || f === 'src/ui/charts/registry.ts' || f.startsWith('src/ui/charts/gallery/') || f.startsWith('src/debug/')
-    || (f.startsWith('src/ui/debug/') && !f.startsWith('src/ui/debug/core/'));   // (debug/core: the short report text Send feedback puts in its mail)
-  const found = files.filter((f) => heavy(f) && !stubs.has(f));
+  // (20 Dec 2026, docs/layers.md: no stubs left. The gate and flags are shared/debug, the shader guard scene/gl, the share link's state ui/shell, and debug/ is fetched, lint rule debug-import)
+  const heavy = (f: string) => f.startsWith('src/parity/') || f === 'src/ui/charts/registry.ts' || f.startsWith('src/ui/charts/gallery/') || f.startsWith('src/debug/') || f.startsWith('src/ui/debug/');
+  const found = files.filter(heavy);
   assert.deepEqual(found.map(chain), [], 'a debug, gallery or parity module is statically imported by the boot entry (use a dynamic import)');
-  for (const s of stubs) if (files.includes(s)) assert.ok(statSync(resolve(root, s)).size < limit(s), `${s} is a stub of a few lines`);
+  for (const s of ['src/shared/debug/flags.ts', 'src/shared/debug/gate.ts']) if (files.includes(s)) assert.ok(statSync(resolve(root, s)).size < 8000, `${s} is a stub of a few lines`);
 });
 
 test('no chart family is in the boot entry through the registry: only what a card on the first screen draws with', () => {
@@ -49,8 +45,13 @@ test('no chart family is in the boot entry through the registry: only what a car
   const heavy = (f: string) => /\.tsx$/.test(f) || /\/entry\.ts$/.test(f);   // (a chart's component or registry entry; its pure model and data files are not)
   const inFam = (d: string) => files.filter((f) => f.startsWith(`src/ui/charts/${d}/`) && heavy(f));
   const inBoot = families.filter((d) => inFam(d).length > 0);
-  assert.deepEqual(inBoot.filter((d) => !['looks2d', 'gallery'].includes(d)).map((d) => chain(inFam(d)[0]!)), [],
+  assert.deepEqual(inBoot.filter((d) => !['kit', 'gallery'].includes(d)).map((d) => chain(inFam(d)[0]!)), [],
     'a chart family is statically imported by the boot entry');
+});
+
+test('the figure\'s labels ask which earlier slide a change counts from without the data card\'s model, which brings the chart drawing with it (46 kB, 23 Dec)', () => {
+  const cards = files.filter((f) => /\/(counts-from|tile-model|card-tiles)\.(ts|js)$/.test(f));
+  assert.deepEqual(cards, ['src/ui/cards/counts-from.ts'], cards.map(chain).join('; '));
 });
 
 test('the light list of chart kinds (what the decks\' hooks read) says what the registry says', () => {
@@ -187,9 +188,17 @@ test('the budget file: the target is the review\'s 4,000 kB, the budget is at or
 test('the libraries are chunks of their own, so the boot entry is the app and their files keep their names across deploys', async () => {
   const cfg = readFileSync(resolve(root, 'vite.config.ts'), 'utf8');
   assert.match(cfg, /manualChunks: vendorChunk/);
-  const pick = new Function('id', cfg.slice(cfg.indexOf('const m = /node_modules'), cfg.indexOf('// `base:')).replace(/\}\s*$/, '')) as (id: string) => string | undefined;
-  assert.equal(pick('/x/node_modules/three/build/three.module.js'), 'three');
-  assert.equal(pick('/x/node_modules/react-dom/client.js'), 'react');
-  assert.equal(pick('/x/node_modules/@react-three/fiber/dist/index.js'), undefined);
-  assert.equal(pick('/x/src/scene/Stage.tsx'), undefined);
+  assert.equal(vendorChunk('/x/node_modules/three/build/three.module.js'), 'three');
+  assert.equal(vendorChunk('/x/node_modules/react-dom/client.js'), 'react');
+  assert.equal(vendorChunk('/x/node_modules/@react-three/fiber/dist/index.js'), undefined);
+  assert.equal(vendorChunk('/x/src/scene/Stage.tsx'), undefined);
+});
+
+test('react-dom/server stays out of the react chunk: only the printed notes use it, so it loads with them', () => {
+  for (const f of ['server.browser.js', 'server.js?commonjs-module', 'cjs/react-dom-server.browser.production.js', 'cjs/react-dom-server-legacy.browser.production.js']) {
+    assert.equal(vendorChunk(`/x/node_modules/react-dom/${f}`), undefined, f);
+    assert.equal(vendorChunk(`C:\\x\\node_modules\\react-dom\\${f.replaceAll('/', '\\')}`), undefined, f);
+  }
+  assert.equal(vendorChunk('/x/node_modules/react-dom/cjs/react-dom-client.production.js'), 'react');
+  assert.equal(vendorChunk('/x/node_modules/react-dom/cjs/react-dom.production.js'), 'react');
 });

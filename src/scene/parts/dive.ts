@@ -13,6 +13,7 @@ import { diveShare, isPortrait, restScale } from '../sinusoid/index.ts';
 import { framePoint, measureScreen } from '../sinusoid/portrait.ts';
 import { U as SIN_UNIT } from '../sinusoid/view.ts';
 import { clock } from '../../clock/frame.ts';
+import { figureMetricsOf } from '../../engine/figure-frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { SIN_SHOW_FROM, DIVE_IN, DIVE_OUT, FIGURE_FRONT_Z, FRONT_MARGIN, _bA, _bB, _bE0, _bE1, _bEnds } from './shared.ts';
@@ -30,10 +31,10 @@ export const divePart = scenePart<CelScene>()({
   inDive(): boolean { return this.figureView === 'lobule' || this.figureView === 'sinusoid' || this.hideLeftBehind; },
   /** The sinusoid's tissue is one opaque plane to every edge of the screen once the camera has landed on it (the lobule is then hidden: nothing of the lobule is ever seen through or around it). While the
    *  camera flies between the lobule and the sinusoid (the view being left stays drawn until it lands) the tissue comes in over the lobule by how far the dive has gone (the pose's own distance: the
-   *  shots' `r`, blended geometrically, whatever the room and the screen), as 2D's zoom does it. */
+   *  shots' `r`, blended geometrically, whatever the room and the screen), as the zoom does it. */
   stepSinusDive(): void {
-    // (only while the camera is really flying: a dive share kept past the landing would hold the tissue dim, its detail, names and arrows away)
-    const flying = this.hideLeftBehind && this.sinus.isVisible && this.rig.isMoving;
+    // (flying, or waiting to fly: a held dive has not landed, else the lobule stands aside for a sinusoid the camera is not at: black, 22 Dec)
+    const flying = this.hideLeftBehind && this.sinus.isVisible && (this.rig.isMoving || this.heldDive !== null);
     const share = flying ? diveShare(this.rig.pose.shot.r, 2.5 * LOBULE_SCALE, 3 * SIN_SCALE) : null;
     this.sinus.setDive(share);
     // (the same rule as the lobule in the liver: nothing of the sinusoid is drawn until the dive is close to landing. Before, its frame was up for the whole flight and a line of it
@@ -70,13 +71,13 @@ export const divePart = scenePart<CelScene>()({
     return o;
   },
   stepPortrait(): void {
-    const r = this.rig.targetRoom, st = this.rig.stageSize, p = isPortrait(st.w, st.h);   // (2D's rule on the stage: ensureGeo(W, H))
+    const r = this.rig.targetRoom, st = this.rig.stageSize, p = isPortrait(st.w, st.h);   // (the rule on the stage: ensureGeo(W, H))
     if (p !== this.portrait) {
       this.portrait = p;
       this.sinus.setPortrait(p);
       this.moving = true;
     }
-    // what the view needs of the screen to lay its end arrows and run its traffic as 2D does: px per µm along the flow (the hand's zoom included), the room's length and the canvas's along it
+    // what the view needs of the screen to lay its end arrows and run its traffic: px per µm along the flow (the hand's zoom included), the room's length and the canvas's along it
     const short = shortSide(p, r), s = this.rig.stageSize;
     // (measured on the screen, not modelled: where the sinusoid's middle and a point 10 µm down the flow land, against the free room's middle)
     if (!this.sinus.isVisible) return;   // (nothing of the view is read while it is away)
@@ -123,7 +124,7 @@ export const divePart = scenePart<CelScene>()({
     const f = this.src.frame();
     if (!f) return;
     const shown = this.src.shown();   // (the shown pressures and flows, as every reading is: not the instant's beat)
-    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: shown ?? undefined, metrics: f.metrics }, this.src.reference(), shown);
+    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: shown ?? undefined, metrics: figureMetricsOf(f) }, this.src.reference(), shown);
     const beat = this.liveBeat(f);
     this.lobule.snapModel(m, beat ?? undefined); this.sinus.snapTargets(sinusoidTargets(m), beat ? bloodSpeed(beat.flow, beat.rev, m.zone.sin) : undefined); this.feedSinusInk();
   },
@@ -138,7 +139,7 @@ export const divePart = scenePart<CelScene>()({
   feedViews(snap: boolean): void {
     const f = this.src.frame();
     if (!f) return;
-    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: this.src.shown() ?? undefined, metrics: f.metrics }, this.src.reference(), this.src.shown());
+    const m = lobuleModel({ P: f.Pf ?? f.P, Q: f.Qf ?? f.Q, params: this.src.shown() ?? undefined, metrics: figureMetricsOf(f) }, this.src.reference(), this.src.shown());
     const beat = this.liveBeat(f), live = beat ? bloodSpeed(beat.flow, beat.rev, m.zone.sin) : undefined;
     if (this.figureView === 'lobule') snap ? this.lobule.snapModel(m, beat ?? undefined) : this.lobule.setModel(m, beat ?? undefined);
     else if (this.figureView === 'sinusoid') {

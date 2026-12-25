@@ -10,7 +10,7 @@ import type { NameKey } from './names.ts';
 export const FACE_UM = 5 + 0.8 + 3.4;
 
 /**
- * The ONE source of the protein's colour. The scene's particles (palette.copied.js reads `--sv-gl-albumin` for the fill and
+ * The ONE source of the protein's colour. The scene's particles (palette.js reads `--sv-gl-albumin` for the fill and
  * `--sv-gl-albumin-edge` for the rim; view.ts resolves the first to `fill` here) and the callout's circle (SinusoidCaptions.tsx writes
  * these token names onto it) name the same two tokens, so the mark never promises a colour the particles do not wear, in any look.
  * Owner, 26 Nov: "in sinusoid view the legend that says Protein doesn't show a yellow circle resembling protein".
@@ -23,5 +23,5 @@ export interface KeyCallout { readonly key: NameKey; readonly word: string; read
 export const SINUSOID_CALLOUTS: readonly KeyCallout[] = [{ key: 'alb', word: 'Protein', mark: { shape: 'circle', ...ALBUMIN_TOKENS } }];
 /** The callout for a name key, or undefined when the name is not a key entry. */
 export const calloutOf = (key: string): KeyCallout | undefined => SINUSOID_CALLOUTS.find((c) => c.key === key);
-/** The circle's diameter (px), as the key's swatch was (2D: .sv-legend i.alb { width: 8px; height: 8px }), and the gap between it and its word (2D: .sv-legend span { gap: 5px }). */
+/** The circle's diameter (px), as the key's swatch was, and the gap between it and its word (.sv-legend span { gap: 5px }), the circle 8 px by 8 px. */
 export const MARK_PX = 8, MARK_GAP = 5;

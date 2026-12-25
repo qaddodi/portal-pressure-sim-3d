@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { TIPS_DOPPLER } from '../src/decks/rw/copied/tips-doppler.ts';
+import { TIPS_DOPPLER } from '../src/decks/rw/kit/tips-doppler.ts';
 import { tableModel, type ResolvedRow, type Fp } from '../src/ui/talk/table-model.ts';
 import { reserveOf } from '../src/ui/cards/roll-reserve.ts';
 import { parseWords } from '../src/decks/rw/numbers.ts';
@@ -109,7 +109,7 @@ test('the Doppler probe keeps off the figure\'s colour key as off a card, and a 
 
 // Mohammad, 25 Nov ("drop it"): the umbilical slide's third view, the recap of the paraumbilical and the rectal veins together (a 6.5 px vein on a phone), is dropped. A slide with beats opens on its LAST view, which is now the rectal one.
 test('the umbilical slide has one beat, the rectal view, and no recap of both routes', async () => {
-  const { VARICES: deck } = await import('../src/decks/rw/copied/varices.ts');
+  const { VARICES: deck } = await import('../src/decks/rw/kit/varices.ts');
   const s = (deck as { slides: { id: string; beats?: { cam?: unknown }[] }[] }).slides.find((x) => x.id === 'umbilical')!;
   assert.equal(s.beats!.length, 1);
   assert.equal(s.beats![0]!.cam, 'rectum');

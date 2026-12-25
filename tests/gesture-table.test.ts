@@ -70,3 +70,13 @@ test('a track answers the keys a slider has: arrows a step, Page Up and Down ten
   assert.equal(G.trackKey('a'), null); assert.equal(G.trackKey(' '), null);
   assert.equal(G.gripReach('touch') * 2, 44, 'a finger has the tap size to take a grip'); assert.equal(G.gripReach('mouse') * 2, 36, 'a mouse has its --hit too (4 Dec UI review K-17)');
 });
+
+test('Esc in a plain text field closes the menu it stands in; a field that took Esc itself, a composing key and any other key do not (19 Dec review F-2)', async () => {
+  const { escapeInField } = await import('../src/ui/surface/layers.ts');
+  const field = el(['textarea']) as unknown as Element, button = el(['button']) as unknown as Element;
+  assert.equal(escapeInField({ key: 'Escape', target: field }), true);
+  assert.equal(escapeInField({ key: 'Escape', target: field, defaultPrevented: true }), false, 'a field with an Esc of its own');
+  assert.equal(escapeInField({ key: 'Escape', target: field, isComposing: true }), false, 'an input method\'s Esc is its own');
+  assert.equal(escapeInField({ key: 'Enter', target: field }), false);
+  assert.equal(escapeInField({ key: 'Escape', target: button }), false, 'the page\'s keys close a menu from anywhere but a field');
+});

@@ -1,11 +1,13 @@
 // The junction skin mesh (spec 4.5): one closed, welded fillet that starts exactly on each arm's seam ring and fills the junction. It is the convex hull of the
 // rings (minus the rings' own caps), subdivided on a regular grid, projected onto the smooth union of the arms and relaxed. Pure: numbers in, typed arrays out; the
 // only three.js it touches is `Vector3` and `ConvexHull`. Never marching cubes: an irregular mesh makes the cel bands wobble.
+import { fineOf } from './fine-axis.ts';
+import type { ArmAxis } from './skin-object.ts';
 import { sdfSheet } from './sheet.ts';
 import { Vector3 } from '../../math/plain3.ts';
 import { ConvexHull } from '../../math/hull.ts';
 import { SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
-import { ARM_REACH, MAX_SKIN_ARMS, closestOnArm, gradient, localRadius, sdUnionGrad, skinKOf, weights, type Capsule } from './sdf.ts';
+import { ARM_REACH, MAX_SKIN_ARMS, closestOnArm, localRadius, sdUnionGrad, skinKOf, weights, type Capsule } from './sdf.ts';
 
 /** The target edge length is `EDGE_SCALE` times the circumference spacing `2 pi R / ring size` of the arm nearest the edge, so the skin's triangles are the size of the tube's own around
  *  a ring, and the thin branch's side gets finer ones than the trunk's.
@@ -142,9 +144,9 @@ export function searchBulge(m: BulgeMesh, axes: BulgeAxes, grows: readonly boole
 }
 /** The largest share of the local arm radius by which a vertex of `m` stands out of the union of the arms' capsules `axes` at rest (the test's `worstExcess` with every arm at its built width). */
 type BulgeMesh = { position: ArrayLike<number>; normal: ArrayLike<number>; weight: ArrayLike<number>; weight2: ArrayLike<number>; restR: ArrayLike<number> };
-type BulgeAxes = readonly { pts: readonly (readonly number[])[]; radii: readonly number[] }[];
+type BulgeAxes = readonly ArmAxis[];
 export function worstBulge(m: BulgeMesh, axes: BulgeAxes, sw: readonly number[] = []): number {
-  const P = m.position, N = m.normal, n = P.length / 3;
+  const P = m.position, N = m.normal, n = P.length / 3, fine = axes.map(fineOf);
   let worst = -Infinity;
   for (let v = 0; v < n; v++) {
     let s = 0;
@@ -153,9 +155,9 @@ export function worstBulge(m: BulgeMesh, axes: BulgeAxes, sw: readonly number[] 
     const o = m.restR[v]! * (s - 1), x = P[3 * v]! + N[3 * v]! * o, y = P[3 * v + 1]! + N[3 * v + 1]! * o, z = P[3 * v + 2]! + N[3 * v + 2]! * o;
     let out = Infinity, rr = 1;
     for (let a = 0; a < axes.length; a++) {
-      const ax = axes[a]!;
+      const ax = fine[a]!;
       let best = Infinity, br = 0;
-      for (let i = 0; i < 3; i++) {
+      for (let i = 0; i < ax.pts.length - 1; i++) {
         const a = ax.pts[i]!, b = ax.pts[i + 1]!, bx = b[0]! - a[0]!, by = b[1]! - a[1]!, bz = b[2]! - a[2]!, px = x - a[0]!, py = y - a[1]!, pz = z - a[2]!, bb = bx * bx + by * by + bz * bz;
         const t = Math.max(0, Math.min(1, bb > 0 ? (px * bx + py * by + pz * bz) / bb : 0)), d = Math.hypot(px - t * bx, py - t * by, pz - t * bz);
         if (d < best) { best = d; br = ax.radii[i]! + (ax.radii[i + 1]! - ax.radii[i]!) * t; }
@@ -235,7 +237,7 @@ export function buildSkin(j: SkinJunction, cuts: SkinCut[], seamRings: readonly 
   const hull = pace?.sdf ? null : ringHull(seamRings);
   if (hull && !hull.ok) throw new SkinBuildError(j.node, `the hull misses the seam rings: ${hull.why}`, { reason: 'hull-misses' });
   const caps = axes ?? seamRings.map((r) => axisFromRing(r, j.J));
-  const k = skinKOf(j.arms), h = GRADIENT_H * k, tau = (2 * Math.PI) / n;
+  const k = skinKOf(j.arms), tau = (2 * Math.PI) / n;
   const ekey = (a: number, b: number) => (a < b ? a * 1e7 + b : b * 1e7 + a);
 
   // the guess at the topology: the vertices are the rings, the triangles the hull's
@@ -587,7 +589,7 @@ export function buildSkin(j: SkinJunction, cuts: SkinCut[], seamRings: readonly 
     cen[3 * v] = cp[0]!; cen[3 * v + 1] = cp[1]!; cen[3 * v + 2] = cp[2]!;
   }
   // the SHADING normal across a ridge: where two arms meet, the SDF's gradient turns fast (a crotch's normals differ by 50 to 140 degrees between neighbouring vertices), and the cel shading's two-tone band then draws a hard dark line along the ridge,
-  // which the 2D joins hid by blending the shade toward the neighbour (nbrK). So a vertex whose normal differs from a neighbour's by more than CREASE_DEG is eased toward its neighbours' mean, a few rounds, over the free rows only: the seam rings and the
+  // which the old joins hid by blending shade toward the neighbour (nbrK). A vertex whose normal differs by over CREASE_DEG is eased toward its neighbours' mean, free rows only: seam rings and the
   // rows blended from the tube's own normal stay exact, the positions (and with them the ink outline, which the fragment stage takes from the SDF) are not touched.
   {
     const cosMax = Math.cos((CREASE_DEG * Math.PI) / 180), cur = Float32Array.from(normal), nxt = new Float32Array(normal.length);

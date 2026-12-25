@@ -1,21 +1,18 @@
 // The lobule's words over the canvas: the zone names and the stations (portal venule, sinusoids, central vein with their pressures, the arteriole, the ductule, the lymph), as DOM in the figure's one
 // label type (labels/labels.css), placed by the one label solver from the items captions.ts builds, moved by the clock (transform and opacity only). As every figure label they ride the picture while the camera pans or zooms it,
 // are placed again once it is still, and each one that must move crosses over by itself (labels/ride.ts CaptionRide: the one way every view's captions stand and move).
-import { useEffect, useRef } from 'react';
 import { Vector3 } from 'three';
 import '../labels/labels.css';
 import '../circuit/captions.css';
-import { clock, DOM } from '../../clock/frame.ts';
+import type { Viewport } from '../../shared/layout/device.ts';
 import { readModel } from './read-model.ts';
-import { useLookId } from '../../looks/use-look.ts';
 import { figureTopNow } from '../../ui/layout/figure-top.ts';
 import { useUi, talkRects } from '../../ui/ui-store.ts';
 import { levelFor } from '../labels/free-set.ts';
 import { useShell } from '../../ui/shell/store.ts';
 import { useFigure, useLabels } from '../labels/store.ts';
 import { cel } from '../api.ts';
-import { type Box, leaderGeom, rectToBox } from '../labels/geometry.ts';
-import { makeMeasure } from '../labels/LabelLayer.tsx';
+import { type Box, rectToBox } from '../labels/geometry.ts';
 import { type Placement, STAY, solveSteps } from '../labels/solver.ts';
 import { restyle, writeTone } from '../labels/roll.ts';
 import { toneCss } from '../../ui/deck/figure-plan.ts';
@@ -27,47 +24,43 @@ import { sinusoidUnsettled } from './model.ts';
 import { shutTracts } from './tract-venule.ts';
 import { type CapMeta, LOBULE_LEADERS, buildLobuleCaptions, lobuleLabelView, readingSig, readingText, zoneMarkPlan, zoneMarksShown, ZoneMarksDom } from './captions.ts';
 import { MICRO_UNIT, microLensOf } from './lens-reading.ts';
-import { useFootNote } from '../../shared/foot-note.ts';
 import { creditClaim } from '../labels/credit-claim.ts';
 import { chromeClaims } from '../labels/chrome-claims.ts';
-import { calloutClaims } from '../labels/callout-claims.ts';
+import { calloutClaims, leadKey } from '../labels/callout-claims.ts';
 import { lobuleLines } from '../labels/lobule-lines.ts';
 import { PAIR_AT, pinAbove } from '../labels/pair.ts';
-import { CaptionGhosts, CaptionRide, SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
-import { HandWatch } from '../labels/hand-watch.ts';
+import { SolveJob, captionsShareMs, paintFrame, type Placed, type Spot } from '../labels/ride.ts';
+import { useCaptionLayer, type CaptionCore } from '../labels/caption-layer.ts';
+import { boxKey, boxesKey } from '../labels/claim-store.ts';
+import { keepReadings, type PlainHold } from '../labels/room-size.ts';
+import type { Vp } from '../labels/type.ts';
 
 interface El {
   tone: string; root: HTMLElement; name: HTMLElement; val: HTMLElement | null; lead: HTMLElement | null; ring: HTMLElement | null; ringTx: string; tx: string; text: string; valText: string; size: string
 }
 const NO_WAS: ReadonlyMap<string, Placement> = new Map();
-const boxKey = (b: Box): string => `${Math.round(b.x0)},${Math.round(b.y0)},${Math.round(b.x1)},${Math.round(b.y1)}`;
+
+const LOBULE_SPEC = {
+  tag: 'lobule-captions', name: 'LobuleCaptions',
+  vars: (vp: Viewport, look: string) => ({ ...lobuleTypeVars(vp), ...lookVars(look, vp) }),
+  setup: lobuleAdapter,
+};
 
 export function LobuleCaptions() {
-  const layer = useRef<HTMLDivElement>(null);
-  const lookId = useLookId();
-  const lookRef = useRef(lookId); lookRef.current = lookId;
-  const retype = useRef<() => void>(() => {});
-  useEffect(() => { retype.current(); }, [lookId]);
+  const layer = useCaptionLayer(LOBULE_SPEC);
+  return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;
+}
 
-  useEffect(() => {
-    const root = layer.current!;
-    const measure = makeMeasure();
+/** The Lobule's part: its items, where they may stand, and the zone marks; the rest is the shared core (caption-layer.ts). */
+function lobuleAdapter(core: CaptionCore) {
+    const { root, measure, gate, ghosts, hand } = core;
     const els = new Map<string, El>();
     const v3 = new Vector3(), pt = { x: 0, y: 0 }, w3: [number, number, number] = [0, 0, 0];
     let placed = new Map<string, Placement>(), metas = new Map<string, CapMeta>();
     const zoneMarks = new ZoneMarksDom(root);
-    const gate = new CaptionRide(), ghosts = new CaptionGhosts(root), pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
-    let alpha = 0, last = -1, hold: { release(): void } | null = null;
-
-    const putVars = () => {
-      const { vp } = useUi.getState();
-      for (const [k, v] of Object.entries({ ...lobuleTypeVars(vp), ...lookVars(lookRef.current, vp) })) root.style.setProperty(k, v);
-      root.style.setProperty('--cc-ink', (LS.LOOKS as Record<string, Record<string, string>>)[lookRef.current]!['text-3']!);
-      gate.invalidate();
-    };
-    putVars();
-    retype.current = putVars;
-    const offUi = useUi.subscribe((s, p) => { if (s.vp !== p.vp) putVars(); });
+    const pa = { x: 0, y: 0 }, pb = { x: 0, y: 0 }, pc = { x: 0, y: 0 }, pd = { x: 0, y: 0 };
+    let alpha = 0;
+    const hold: PlainHold = { key: null };
 
     const proj = (x: number, y: number): [number, number] => {
       cel.lobule.anchorAt(x, y, w3);
@@ -100,7 +93,7 @@ export function LobuleCaptions() {
       val = document.createElement('span'); val.className = 'lb-val'; r.appendChild(val);   // (a zone's too: the oxygen lens prints the saturation after its name)
       if (m.kind === 'station') {
         lead = document.createElement('i'); lead.className = 'lb-lead'; root.appendChild(lead);
-        // (2D draws the dot on what each name names, leader or none; a lobule unit's vein is ringed by the unit's own ink, unit-ink.ts)
+        // (the dot sits on what each name names, leader or none; a lobule unit's vein is ringed by the unit's own ink, unit-ink.ts)
         if (m.ring !== false) { ring = document.createElement('i'); ring.className = 'lb-anchor'; root.appendChild(ring); }
       }
       root.appendChild(r);
@@ -123,7 +116,7 @@ export function LobuleCaptions() {
     const refNow = () => cel.lobule.inkContext()?.ref ?? null;
     /** The placement of the names on the picture as it stands, in steps (ride.ts SolveJob: a frame takes its share of them; the answer is the one the whole solve gives, only later). */
     const placeSteps = function* (was: ReadonlyMap<string, Placement>): Generator<void, Placed, void> {
-      const { vp } = useUi.getState();
+      const { vp: screen, pos, deck } = useUi.getState();
       const level = levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting);
       const m = readModel(cel.lobule.inkContext()?.model) ?? null;
       const L = cel.lobule.currentLayers;
@@ -131,6 +124,7 @@ export function LobuleCaptions() {
       const ROOM = 64;   // (a tract takes the names only with room round it for them: the venule at least this far inside the view)
       const inView = (x: number, y: number) => x > vw.x0 + ROOM && x < vw.x1 - ROOM && y > vw.y0 + ROOM && y < vw.y1 - ROOM && !bl.some((b) => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1);
       const capLayers = { zones: L.zones, lymph: L.lymph, stain: stainGoal(L) !== null, zonemarks: !!L.zonemarks };
+      const attempt = function* (vp: Viewport & Vp) {
       const built = buildLobuleCaptions({
         proj, projCell, vp, measure, net: cel.lobule.net, layers: capLayers, oxygen: cel.lobule.currentLens === 'oxygen', hide: !m, lymphOff: !!m && sinusoidUnsettled(m),
         shut: shutTracts(m?.psvdU ?? 0), inView,
@@ -164,15 +158,20 @@ export function LobuleCaptions() {
         console.info('[lobule-captions] why:', JSON.stringify({ vp, tri: built.tri, dropped: out.dropped, hidden: out.hidden, anchors, why: Object.fromEntries(why), walls }));
       }
       if (pinned) out.placed.push(pinned);
+      const reads = (id: string, form: number) => !!built.meta.get(id)?.forms[form]?.value;
+      const readings = out.placed.filter((p) => reads(p.id, p.form)).length, asked = items.filter((it) => reads(it.id, 0)).length;
+      return { built, out, items, readings, asked, walled: rings().length > 0 };
+      };
+      const { got: { built, out, items }, vp } = yield* keepReadings(screen as Viewport & Vp, `${deck?.id}/${pos.stop}`, hold, attempt);
       if (typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search)) console.info('[lobule-captions] solved:', JSON.stringify({ items: items.length, placed: out.placed.length, view: vw, room: cel.rig.targetRoom, fit: cel.rig.fitRoom, hand: cel.rig.handView, moving: cel.rig.isMoving, corners: [pa, pb, pc, pd], walls: bl.length }));
-      lobuleLines.set(built.lines);   // (the slide's ring callout stands its words clear of these courses: figure-cards.ts placeClear)
+      lobuleLines.set(built.lines, !!vp.plain);   // (the slide's ring callout stands its words clear of these courses: figure-cards.ts placeClear)
       const next = new Map(out.placed.map((p) => [p.id, p]));
       const spots = new Map<string, Spot>();
       for (const [id, p] of next) { const it = items.find((x) => x.id === id); if (it) spots.set(id, { p, ax: it.ax, ay: it.ay }); }
       const write = () => {
         placed = next;
+        for (const [k, v] of Object.entries(lobuleTypeVars(vp))) if (root.style.getPropertyValue(k) !== v) root.style.setProperty(k, v);
         metas = built.meta;
-        itemsNow = new Map(items.map((it) => [it.id, it]));
         for (const [id, p] of placed) {
           const mt = metas.get(id)!;
           const e = els.get(id) ?? make(id, mt);
@@ -206,7 +205,6 @@ export function LobuleCaptions() {
     let job: SolveJob<Placed> | null = null;
     const resume = (): Placed | null => { const r = job ? job.run(captionsShareMs()) : null; if (r) job = null; return r; };
     const solveNow = (was: ReadonlyMap<string, Placement> = NO_WAS): Placed | null => { job = new SolveJob(placeSteps(was)); return resume(); };
-    let itemsNow = new Map<string, import('../labels/solver.ts').Item>();
 
     /** The readings as the model has them now, written in place into the names that stand (no solve, no fade): the numbers move with the pulse and the treatments, the places do not. */
     const refreshReadings = () => {
@@ -226,14 +224,12 @@ export function LobuleCaptions() {
     const layoutSig = (): string => {
       const { vp, boxes } = useUi.getState();
       const L = cel.lobule.currentLayers, m = readModel(cel.lobule.inkContext()?.model);
-      return [vp.w, vp.h, L.zones, !!L.zonemarks, L.lymph, cel.lobule.unitDrawn?.id ?? '', levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting), boxKey(rectToBox(boxes.free)), blockers().map(boxKey).join(';'), boxKey(view()), calloutClaims.rings.map(boxKey).join(';'), calloutClaims.leads.map((l) => l.map(Math.round).join(',')).join(';'), lookRef.current,
+      return [vp.w, vp.h, L.zones, !!L.zonemarks, L.lymph, cel.lobule.unitDrawn?.id ?? '', levelFor(useShell.getState().figure.labelLevel, useLabels.getState().presenting),
+        boxKey(rectToBox(boxes.free)), boxesKey(blockers()), boxKey(view()), boxesKey(calloutClaims.rings), leadKey(calloutClaims.leads), core.look(),
         readingSig(m, lUnit(), pUnit(), lensNow(), refNow()), [...shutTracts(m?.psvdU ?? 0)].join(), lUnit(), pUnit(), figSig(),
         cel.lobule.currentLens === 'oxygen'].join('|');   // (the readings' widths, never their values: a value that moves a tenth is written in place, refreshReadings, and sends nothing through a fade)
     };
-    const hand = new HandWatch();
-    const tick = () => {
-      const now = clock.now(), dt = last < 0 ? 16 : Math.min(clock.hitchCap(100), now - last);
-      last = now;
+    const tick = (now: number, dt: number): boolean => {
       // (a dive still waiting for the lobule's parts has set the view and shown the lobule while the camera has not left the body: the plate then projects somewhere tiny and the words were placed against that, none standing,
       //  and the empty answer was kept. Names are placed only once the camera is on its way or there: `diveHeld` is the signal that the shot they belong to has not been flown to yet)
       const on = cel.view === 'lobule' && cel.lobule.group.visible && !cel.diveHeld && cel.fieldLock() < 0.5;   // (the wide field frame has no lobule in focus to name)
@@ -258,26 +254,12 @@ export function LobuleCaptions() {
       zoneMarks.paint(dt, zmPlan, zmGoal);
       // (the dot rides the picture; the words keep their place beside it until the picture is still, then the ones that must move cross over: ride.ts CaptionRide)
       paintFrame(g.draws, els, ghosts);
-      const busy = g.busy || zoneMarks.busy;
-      if (busy && !hold) hold = clock.hold('lobule-captions', DOM);
-      else if (!busy && hold) { hold.release(); hold = null; }
+      return g.busy || zoneMarks.busy;
     };
-    const off = clock.on('tags', tick, 1, { name: 'LobuleCaptions' });
-    // (a store change only asks for a frame: everything the words depend on is in the layout signature, compared at rest. They used to force a new placement on ANY change of the shell store, which
-    //  changes all the time, so the names faded out and in again and again: the flashing, 20 Nov. Only what the signature cannot see, a font or the type variables, forces one.)
-    const wake = () => { clock.invalidate('lobule-captions'); };
-    const refont = () => { gate.invalidate(); clock.invalidate('lobule-captions'); };
-    const offShell = useShell.subscribe(wake);
-    const offUi2 = useUi.subscribe((s, p) => { if (s.boxes !== p.boxes) wake(); });
-    const offFoot = useFootNote.subscribe(wake);
-    const offClaims = calloutClaims.subscribe(wake);
-    const offChrome = chromeClaims.subscribe(wake);
-    const offReads = useFigure.subscribe((s, p) => { if (s.reads !== p.reads || s.readsTone !== p.readsTone || s.lit !== p.lit) wake(); });
-    void document.fonts?.ready.then(refont);
-    return () => {
-      off(); offShell(); offUi(); offUi2(); offFoot(); offClaims(); offChrome(); offReads(); lobuleLines.set([]);
-      hold?.release(); ghosts.clear(); zoneMarks.dispose(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } };
-  }, []);
-
-  return <div ref={layer} className="lb-layer cc-layer" aria-hidden="true" />;
+    // (the walls, the shell, the screen and the fonts are the core's; the slide's readings are the Lobule's own)
+    core.own(useFigure.subscribe((s, p) => { if (s.reads !== p.reads || s.readsTone !== p.readsTone || s.lit !== p.lit) core.wake(); }));
+    return {
+      tick,
+      dispose: () => { lobuleLines.set([]); zoneMarks.dispose(); for (const e of els.values()) { e.root.remove(); e.lead?.remove(); e.ring?.remove(); } },
+    };
 }

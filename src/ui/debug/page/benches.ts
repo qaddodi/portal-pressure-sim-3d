@@ -1,4 +1,4 @@
-// The debug page's benches (the 2D gallery/benches): small measurements that answer one question each and print a table to copy. Each returns text; none runs per frame.
+// The debug page's benches: small measurements that answer one question each and print a table to copy. Each returns text; none runs per frame.
 import { contrastTable } from '../contrast.ts';
 import { collectCards } from '../screen/raw.ts';
 import { appSnapshot } from '../screen/app.ts';

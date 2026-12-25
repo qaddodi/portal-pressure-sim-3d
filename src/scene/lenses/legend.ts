@@ -1,13 +1,13 @@
-// The colour key of each lens (the 2D top bar's #legend, main.js renderLegend): a title and unit, a two-word caption for narrow screens,
+// The colour key of each lens (the top bar's #legend, main.js renderLegend): a title and unit, a two-word caption for narrow screens,
 // a bar with its numbers and ticks, or dots and short names for the stream lenses, and the sentence a screen reader gets. The words are the
-// 2D app's (tests/lens-legend.test.ts finds every one in main.js when PPS_2D_REPO is set). Pure data: LensKey.tsx draws it.
-import { LENS_SHARED, LENS_TOKENS } from './tokens.copied.ts';
-import { LENS_WORDS } from './words.copied.ts';
+// the (tests/lens-legend.test.ts finds every one in main.js when PPS_2D_REPO is set). Pure data: LensKey.tsx draws it.
+import { LENS_SHARED, LENS_TOKENS } from './tokens.ts';
+import { LENS_WORDS } from './words.ts';
 import { type LensId, HEAT_MAX, flowPos, oxygenPos, rampOf } from './model.ts';
 import { type Rgb, delta3, hexToRgb01, rgb01ToHex, sampler } from './oklab.ts';
 import { type LookId, PALETTES } from '../palette.ts';
 import { figureHex } from '../vessels/cel-ink.ts';
-import { RAW_LENSES } from './pressure-ramp.ts';
+import { RAW_LENSES, PRESSURE_TOP } from './pressure-ramp.ts';
 
 export interface LegendNum { at: number; text: string; optional?: boolean }
 export interface LegendDot { colour: string; name: string; title: string }
@@ -23,12 +23,13 @@ export interface LegendSpec {
   /** category dots with short names (Blood origin, First pass, direction, anatomy) */
   dots?: LegendDot[];
   note?: string;
-  /** words for the dots' row as a hover title, not printed (2D's First pass: `LG_FP_DOTS title`; printing it wrapped the lens bar to a second row) */
+  /** words for the dots' row as a hover title, not printed (the First pass: `LG_FP_DOTS title`; printing it wrapped the lens bar to a second row) */
   dotsTitle?: string;
   aria: string;
 }
 
-export const LG_MAX = 30;
+/** The pressure bar's right end: the ramp's own (pressure-ramp.ts), so the bar, the key, the action strip and the lobule read one scale. */
+export const LG_MAX = PRESSURE_TOP;
 const at = (p: number) => (p / LG_MAX) * 100;
 const lensTitle = (id: string) => LENS_WORDS.find((w) => w[0] === id)?.[1] ?? id;
 
@@ -42,7 +43,7 @@ export function refWords(ref: string) {
   };
 }
 
-/** Gradient stops (css colour, percent) of a ramp in a look, 11 evenly (the 2D bar), in OKLab. `max` is the ramp position at the bar's right end. Every colour is run through the vessels' own transform (figureHex,
+/** Gradient stops (css colour, percent) of a ramp in a look, 11 evenly, in OKLab. `max` is the ramp position at the bar's right end. Every colour is run through the vessels' own transform (figureHex,
  *  cel-ink.ts celTubeBase: saturated, deep, capped) AFTER the ramp is read, so a key never shows a colour the vessels do not wear (the pale end of the pressure ramp, the dark looks' brighter caps): ONE place for the bar,
  *  the lens menu's swatch and the action card's strip. */
 export function rampStops(look: LookId, name: 'pressure' | 'flow' | 'velocity' | 'heat' | 'drop' | 'oxygen', max: number, n = 11): [string, number][] {
@@ -64,8 +65,12 @@ export function legendFor(lens: LensId, look: LookId, ref = 'healthy'): LegendSp
   switch (lens) {
     case 'pressure':
       return { lens, name: lensTitle('pressure'), title: ['Mean venous pressure', 'mmHg'], caption: ['Pressure', 'mmHg'],
-        bar: { stops: rampStops(look, 'pressure', LG_MAX), nums: [0, 10, 20, 30].map((p) => ({ at: at(p), text: String(p) })), ticks: [0, 10, 20, 30].map(at) },
-        aria: 'Legend: mean venous pressure at each vessel, 0 to 30 millimeters of mercury, pale blue through violet to dark plum' };
+        bar: {
+          stops: rampStops(look, 'pressure', LG_MAX), ticks: [0, 10, 20, 30].map(at),
+          nums: [0, 10, 20, 30, LG_MAX].map((p) => ({ at: at(p), text: p === LG_MAX ? `≥${p}` : String(p) })),
+        },
+        aria: `Legend: mean venous pressure at each vessel, 0 to ${LG_MAX} or more millimeters of mercury, pale blue through violet to dark plum; `
+          + `every pressure of ${LG_MAX} or more is the darkest plum` };
     case 'drop':
       return { lens, name: lensTitle('drop'), title: ['Pressure drop', 'mmHg'], caption: ['Drop', 'mmHg'],
         bar: { stops: rampStops(look, 'drop', 1), nums: [{ at: 0, text: '0' }, { at: 100, text: '≥12' }], ticks: [] },

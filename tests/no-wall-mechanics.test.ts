@@ -1,4 +1,4 @@
-// The Endoscopy tab is the scope's views only (owner, 2 Dec 2026: "Remove wall mechanics so it's just scope views"). Wall mechanics (the varix's cross-section under Laplace's law, 2D's
+// The Endoscopy tab is the scope's views only (owner, 2 Dec 2026: "Remove wall mechanics so it's just scope views"). Wall mechanics (the varix's cross-section under Laplace's law, its
 // createVarixWall) is gone at its root: no switch choice, no view, no model or geometry, no words, no card back, no slide tool and no styles. Each rule below reads the table or tree the app
 // is built from, so a slide, a back or a switch that brings it back fails here.
 import test from 'node:test';
@@ -11,7 +11,7 @@ import { INSTRUMENT_TOOLS } from '../src/decks/charts.ts';
 import { INSTRUMENTS, planOf } from '../src/ui/talk/instruments.ts';
 import { paneOf } from '../src/ui/talk/pane-load.ts';
 import { TITLE } from '../src/ui/talk/tool-titles.generated.js';
-import { ENDO_WORDS } from '../src/ui/tests/copied/endo-words.copied.js';
+import { ENDO_WORDS } from '../src/ui/tests/kit/endo-words.js';
 
 const root = new URL('..', import.meta.url).pathname;
 function walk(dir: string, out: string[] = []): string[] {
@@ -44,7 +44,7 @@ test('no slide or title opens it: the wall is not an instrument a deck can name'
   // every deck, every slide: no tool of kind 'wall'
   const { AG_IDS, loadAgDeck } = await import('../src/decks/ag/index.ts');
   const { HP_IDS, loadHpDeck } = await import('../src/decks/hp/index.ts');
-  const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+  const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
   const { loadSource } = await import('../src/decks/source.ts');
   const kinds: [string, unknown][] = [];
   for (const id of AG_IDS) for (const s of (await loadAgDeck(id)).slides) kinds.push([`${id}/${s.id}`, (s.tool as { kind?: unknown } | undefined)?.kind]);

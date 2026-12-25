@@ -1,7 +1,7 @@
 // The lobule view (batch B8): public face. See docs/lobule-sinusoid.md.
 export { LobuleView } from './view.ts';
 export type { LobuleLayers, LobuleViewOptions } from './view.ts';
-export { buildLobule, zoneOf, hexFrac, N as COURSE_SAMPLES } from './geometry.ts';
+export { buildLobule, zoneOf, hexFrac } from './geometry.ts';
 export type { Course, LobuleNet, TubeKind } from './geometry.ts';
 export { lobuleModel, sinusoidTargets, bloodBeat, bloodSpeed, lymphRate, lymphSeal, lymphProtein, disseProfile, easeToward, LOBE } from './model.ts';
 export type { BloodBeat, HealthyRef, LobuleFrame, LobuleModel, SinusoidTargets } from './model.ts';

@@ -177,7 +177,7 @@
   },
   {
    "deck": "One patient, ten years",
-   "stop": 16,
+   "stop": 14,
    "options": [
     "consider-a-covered-tips",
     "continue-both-and-band-again"
@@ -185,7 +185,7 @@
   },
   {
    "deck": "One patient, ten years",
-   "stop": 18,
+   "stop": 16,
    "options": [
     "reduce-the-stent",
     "look-for-a-precipitant-and-start-lactulo"
@@ -193,7 +193,7 @@
   },
   {
    "deck": "One patient, ten years",
-   "stop": 21,
+   "stop": 18,
    "options": [
     "at-year-2-when-csph-was-ruled-in",
     "at-year-6-with-the-first-ascites",
@@ -212,7 +212,7 @@
   },
   {
    "deck": "Resuscitating an acute variceal bleed",
-   "stop": 7,
+   "stop": 8,
    "options": [
     "about-80",
     "about-88",
@@ -222,7 +222,7 @@
   },
   {
    "deck": "Resuscitating an acute variceal bleed",
-   "stop": 10,
+   "stop": 11,
    "options": [
     "yes-within-72-hours",
     "no-the-bleed-is-controlled-so-carvedilol",

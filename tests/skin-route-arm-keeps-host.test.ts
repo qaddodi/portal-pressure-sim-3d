@@ -36,7 +36,8 @@ function build(): { scene: CelScene; set: SkinSet; draws: Rec[]; done(): void } 
     add: (o) => parent.add(o), remove: (o) => parent.remove(o), warn: () => {},
   });
   set.build(2);
-  return { scene, set, draws, done: () => (scene as unknown as { dispose?(): void }).dispose?.() };
+  const live = new Set<unknown>(set.liveDraws());   // (a skin made and then planned again with a neighbour is thrown away: only the drawn ones are kept in step)
+  return { scene, set, draws: draws.filter((d) => live.has(d)), done: () => (scene as unknown as { dispose?(): void }).dispose?.() };
 }
 
 test('the rule: a route arm with nothing at its seam hands its weight on while another arm is there; every other arm keeps it', () => {

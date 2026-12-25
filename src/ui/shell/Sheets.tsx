@@ -46,7 +46,7 @@ export function Sheets() {
     <>
       {/* (the compare switch under the top bar stands where it did, beside the sheets: a comparison is pinned by a tap, which reads this chunk in at once, so its door is never shut) */}
       <CompareBanner />
-      {/* every panel stands inside #app, where the lifted 2D sheets reach it (InApp.tsx): the panel shell places it (surface/Panel.tsx), menus and dialogs stand over it */}
+      {/* every panel stands inside #app, where the lifted sheets reach it (InApp.tsx): the panel shell places it (surface/Panel.tsx), menus and dialogs stand over it */}
       <InApp>
         {!talk && <ActionCard />}
         {!talk && <TreatCard />}

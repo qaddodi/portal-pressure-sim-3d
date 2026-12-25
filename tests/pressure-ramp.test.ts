@@ -1,14 +1,15 @@
 // The pressure ramp v2 (S1, Mohammad 22 Nov 2026: "take the new ones"), held to numbers per look. The colours are what the vessels DRAW (authored as drawn: lenses/pressure-ramp.ts), so they are measured as they are.
-// OKLab differences are x100 (about 2 just visible, 5 clearly different); colour blindness is Machado 2009 at full strength. Limits, each on every look, at every 0.5 mmHg from 0 to 30:
+// OKLab differences are x100 (about 2 just visible, 5 clearly different); colour blindness is Machado 2009 at full strength. Limits, each on every look, at every 0.5 mmHg from 0 to 30 (the stop past it, 45, is held by its own test below):
 //   lightness strictly falls with pressure; two pressures 2.5 mmHg apart differ by 3.5 or more for normal, deutan and protan vision; 9 against 13 mmHg by 7.5 or more, 10 against 15 by 8 or more, 12 against 20 by 15 or more;
 //   no ramp colour within 10 of the artery red as drawn; the lit tone is 1.6:1 or more against the page at every pressure (the 0 mmHg end was 1.57 on Light and 1.22 on Soft before it was deepened).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PRESSURE_RAMP, pressureRampText } from '../src/scene/lenses/pressure-ramp.ts';
-import { LENS_TOKENS } from '../src/scene/lenses/tokens.copied.ts';
+import { PRESSURE_RAMP, PRESSURE_TOP, pressureRampText } from '../src/scene/lenses/pressure-ramp.ts';
+import { LENS_TOKENS } from '../src/scene/lenses/tokens.ts';
 import { type Rgb, hexToRgb01, sampler, toOklab } from '../src/scene/lenses/oklab.ts';
 import { celTubeBase, isDarkLook } from '../src/scene/vessels/cel-ink.ts';
 import { LOOKS } from '../src/looks/looks.ts';
+import { legendFor, LG_MAX } from '../src/scene/lenses/legend.ts';
 
 const LOOK_IDS = ['light', 'soft', 'dark', 'navy', 'black'] as const;
 type Vision = 'normal' | 'deutan' | 'protan';
@@ -28,17 +29,42 @@ const Y = (c: Rgb) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2
 const contrast = (a: Rgb, b: Rgb) => { const p = Y(a), q = Y(b); return (Math.max(p, q) + 0.05) / (Math.min(p, q) + 0.05); };
 const VISIONS: Vision[] = ['normal', 'deutan', 'protan'];
 
-function colours(look: (typeof LOOK_IDS)[number]): Rgb[] {
+function colours(look: (typeof LOOK_IDS)[number], top = 30): Rgb[] {
   const s = sampler(PRESSURE_RAMP[look]);
-  return Array.from({ length: 61 }, (_, i) => s.at(i * 0.5, [0, 0, 0]));
+  return Array.from({ length: top * 2 + 1 }, (_, i) => s.at(i * 0.5, [0, 0, 0]));
 }
 
-test('every look has a six-stop ramp at 0, 5, 10, 12, 20 and 30 mmHg, in valid #RRGGBB', () => {
+test('every look has a seven-stop ramp at 0, 5, 10, 12, 20, 30 and 45 mmHg (the top), in valid #RRGGBB', () => {
   for (const look of LOOK_IDS) {
     const r = PRESSURE_RAMP[look];
-    assert.deepEqual(r.map((s) => s[1]), [0, 5, 10, 12, 20, 30], look);
+    assert.deepEqual(r.map((s) => s[1]), [0, 5, 10, 12, 20, 30, PRESSURE_TOP], look);
+    assert.equal(PRESSURE_TOP, 45);
     for (const [c] of r) assert.match(c, /^#[0-9A-F]{6}$/, `${look} ${c}`);
-    assert.equal(pressureRampText(look).split(',').length, 6);
+    assert.equal(pressureRampText(look).split(',').length, 7);
+  }
+});
+
+test('severe and extreme portal hypertension do not paint alike: 30, 38 and 45 mmHg are three colours, in every look and every vision (audit F-6)', () => {
+  for (const look of LOOK_IDS) {
+    const s = sampler(PRESSURE_RAMP[look]), at = (p: number) => s.at(p, [0, 0, 0]);
+    for (const v of VISIONS) {
+      assert.ok(dE(at(30), at(38), v) >= 3, `${look} ${v}: 30 against 38 mmHg only ${dE(at(30), at(38), v).toFixed(1)}`);
+      assert.ok(dE(at(38), at(45), v) >= 3, `${look} ${v}: 38 against 45 mmHg only ${dE(at(38), at(45), v).toFixed(1)}`);
+    }
+    for (let p = 30.5; p <= PRESSURE_TOP; p += 0.5) assert.ok(toOklab(at(p))[0] < toOklab(at(p - 0.5))[0], `${look}: lightness falls to the top (${p} mmHg)`);
+    assert.deepEqual(at(PRESSURE_TOP + 20), at(PRESSURE_TOP), `${look}: past the top the last colour`);
+  }
+});
+
+test('the legend says where the ramp ends: "≥45" at the bar\'s right end and "or more" in the words a screen reader gets, never a plain 0 to 30 (audit F-6)', () => {
+  assert.equal(LG_MAX, PRESSURE_TOP);
+  for (const look of LOOK_IDS) {
+    const g = legendFor('pressure', look), nums = g.bar!.nums;
+    assert.equal(nums.at(-1)!.text, `≥${PRESSURE_TOP}`);
+    assert.equal(nums.at(-1)!.at, 100);
+    assert.deepEqual(nums.slice(0, -1).map((n) => n.text), ['0', '10', '20', '30']);
+    assert.ok(g.aria.includes(`${PRESSURE_TOP} or more`), 'the aria text names the ceiling');
+    assert.ok(!g.aria.includes('0 to 30'), 'and no longer calls 30 the end');
   }
 });
 
@@ -70,14 +96,14 @@ test('the clinical pairs stay apart in every vision: 9 against 13 (7.5), 10 agai
 test('no ramp colour is within 10 of the artery red as the figure draws it (an artery keeps the transform)', () => {
   for (const look of LOOK_IDS) {
     const artery = celTubeBase(hexToRgb01(LENS_TOKENS[look].artery), isDarkLook(look));
-    for (const [i, c] of colours(look).entries()) assert.ok(dE(c, artery, 'normal') >= 10, `${look}: ${i * 0.5} mmHg is ${dE(c, artery, 'normal').toFixed(1)} from the artery`);
+    for (const [i, c] of colours(look, PRESSURE_TOP).entries()) assert.ok(dE(c, artery, 'normal') >= 10, `${look}: ${i * 0.5} mmHg is ${dE(c, artery, 'normal').toFixed(1)} from the artery`);
   }
 });
 
 test('the lit tone is 1.6:1 or more against the page at every pressure, every look (the pale 0 mmHg end of Light and Soft was under it)', () => {
   for (const look of LOOK_IDS) {
     const page = hexToRgb01(LOOKS[look].bg);
-    for (const [i, c] of colours(look).entries()) assert.ok(contrast(c, page) >= 1.6, `${look}: ${i * 0.5} mmHg is ${contrast(c, page).toFixed(2)}:1 against the page`);
+    for (const [i, c] of colours(look, PRESSURE_TOP).entries()) assert.ok(contrast(c, page) >= 1.6, `${look}: ${i * 0.5} mmHg is ${contrast(c, page).toFixed(2)}:1 against the page`);
   }
 });
 
@@ -90,8 +116,8 @@ test('the hues are the app\'s: blue to violet at the CSPH line to magenta to win
 });
 
 test('Dusk (option A, Mohammad 23 Nov 2026): the stops are the ones he picked, and the 10 mmHg line turns the colour (9 against 11 mmHg is clearly different in every vision, every look)', () => {
-  assert.deepEqual(PRESSURE_RAMP.light.map((s) => s[0]), ['#98B9D1', '#73A0CE', '#647CEC', '#8852E3', '#920181', '#4F023B']);
-  assert.deepEqual(PRESSURE_RAMP.dark.map((s) => s[0]), ['#D5EDFE', '#B1D5F8', '#A6B7F6', '#BB94FF', '#D14B97', '#9C1472']);
+  assert.deepEqual(PRESSURE_RAMP.light.slice(0, 6).map((s) => s[0]), ['#98B9D1', '#73A0CE', '#647CEC', '#8852E3', '#920181', '#4F023B']);
+  assert.deepEqual(PRESSURE_RAMP.dark.slice(0, 6).map((s) => s[0]), ['#D5EDFE', '#B1D5F8', '#A6B7F6', '#BB94FF', '#D14B97', '#9C1472']);
   assert.equal(PRESSURE_RAMP.navy, PRESSURE_RAMP.dark);
   assert.equal(PRESSURE_RAMP.black, PRESSURE_RAMP.dark);
   for (const look of LOOK_IDS) {

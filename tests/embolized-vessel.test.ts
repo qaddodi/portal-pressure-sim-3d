@@ -7,7 +7,8 @@ import { NETWORK, presenceOf, type NetVessel } from '../src/scene/vessels/networ
 import { EDGES } from '../src/engine/hales/portal/topology.js';
 import { EmbolTracks, EMBOL_FADE, EMBOL_MS, embolFadeAt, embolizedIds, isEmbolized, setEmbolized, RING_K, RING_X } from '../src/scene/vessels/embolized.ts';
 import { embolDrawnD, hasEmbolWidth, setEmbolWidth, embolWidthIds } from '../src/engine/vessel-data.ts';
-import { fillVesselData, EDGE_COUNT, indexOf } from '../src/engine/vessel-data.ts';
+import { fillVesselData, VesselFillState, EDGE_COUNT, indexOf } from '../src/engine/vessel-data.ts';
+import { VesselData } from '../src/engine/vessel-texture.ts';
 import { widthSwell } from '../src/scene/vessels/live-width.ts';
 import { shaderText } from './shader-text.ts';
 import { EmbolMarks, EMBOL_FS, midOf } from '../src/scene/disease/embol-marks.ts';
@@ -59,25 +60,48 @@ test('the width eases from what it was to the thinnest the width rule allows, an
 });
 
 test('the vessel texture holds the open width through the frame the model closes it in, then eases (no step)', () => {
-  const out = new Float32Array(EDGE_COUNT * 4);
+  const out = new Float32Array(EDGE_COUNT * 4), st = new VesselFillState();
   for (const id of cols) {
     const k = indexOf(id), D = new Float64Array(EDGE_COUNT).fill(3); D[k] = 6;
     const base = { Pf: new Float64Array(EDGE_COUNT * 2), Qf: new Float64Array(EDGE_COUNT), D };
-    fillVesselData(base as never, out);   // open: remembered
+    fillVesselData(base as never, out, st);   // open: remembered
     assert.equal(out[k * 4 + 2], 6);
     const shut = { ...base, D: Float64Array.from(D, (x, i) => (i === k ? 0 : x)) };
-    fillVesselData(shut as never, out);   // the model closed it; the scene has not said so yet: the raw 0 shows for this one frame only if nothing holds it
+    fillVesselData(shut as never, out, st);   // the model closed it; the scene has not said so yet: the raw 0 shows for this one frame only if nothing holds it
     setEmbolWidth(id, 0, true);
-    fillVesselData(shut as never, out);
+    fillVesselData(shut as never, out, st);
     assert.equal(out[k * 4 + 2], 6, `${id}: at k 0 it is still as wide as it was`);
-    setEmbolWidth(id, 0.5, true); fillVesselData(shut as never, out);
+    setEmbolWidth(id, 0.5, true); fillVesselData(shut as never, out, st);
     assert.ok(out[k * 4 + 2]! > 0 && out[k * 4 + 2]! < 6, `${id}: half way is between`);
-    setEmbolWidth(id, 1, true); fillVesselData(shut as never, out);
+    setEmbolWidth(id, 1, true); fillVesselData(shut as never, out, st);
     assert.equal(out[k * 4 + 2], 0, `${id}: thin at the end`);
-    setEmbolWidth(id, 0, false); fillVesselData(base as never, out);
+    setEmbolWidth(id, 0, false); fillVesselData(base as never, out, st);
     assert.equal(out[k * 4 + 2], 6, `${id}: let go, the model's own width`);
   }
   assert.ok(!hasEmbolWidth() || [...embolWidthIds()].length === 0, 'nothing is left held');
+});
+
+test('a renderer that sees patients alternate draws what a fresh renderer draws for the same frame (the width history ends at the patient boundary, and is never shared)', () => {
+  const id = cols[0]!, k = indexOf(id), mk = (open: number) => { const D = new Float32Array(EDGE_COUNT).fill(3); D[k] = open; return { Pf: new Float32Array(200), Qf: new Float32Array(EDGE_COUNT), D, morphing: false, jump: true } as never; };
+  const a = mk(6), b = mk(0);
+  let ver = 1, now = 0;
+  const drawn = (v: VesselData, f: unknown): number => { v.update(f as never, ver++, now); now += 1000; v.update(f as never, ver - 1, now); now += 1000; return v.data[k * 4 + 2]!; };
+  const alternating = new VesselData();
+  // two fill states never touch each other: filling one leaves the other's history empty
+  const s1 = new VesselFillState(), s2 = new VesselFillState(), out = new Float32Array(EDGE_COUNT * 4);
+  fillVesselData(a, out, s1);
+  assert.equal(s1.lastOpenD[k], 6); assert.equal(s2.lastOpenD[k], 0);
+  s1.reset(); assert.equal(s1.lastOpenD[k], 0);
+  try {
+    for (let round = 0; round < 3; round++) {
+      setEmbolWidth(id, 0, false);
+      drawn(alternating, a);
+      setEmbolWidth(id, 0.5, true);
+      const got = drawn(alternating, b), fresh = drawn(new VesselData(), b);
+      assert.equal(got, fresh, `${id}: after a patient with it open, the next patient's closed vessel draws as on a fresh renderer`);
+      assert.equal(fresh, 0, `${id}: nothing of the other patient's open width is thinning`);
+    }
+  } finally { setEmbolWidth(id, 0, false); }
 });
 
 test('the ease: 1150 ms on the smooth curve, no frame steps more than a few percent, instant when asked, back the same way', () => {
@@ -139,5 +163,18 @@ test('mounted: an embolized vessel of the scene is faded to EMBOL_FADE by the sc
   }
   s.embol.set([], true); setEmbolized([]); s.pushFades(); s.disease.embolMarks.setReach(s.embol);
   for (const v of s.vessels) assert.equal(v.fade, was.get(v.edge!.id), 'back to whole');
+  s.dispose();
+});
+
+test('mounted: the hepatic vein communication is not drawn until asked, eases in and out through the one fade writer, and no raw visibility write is needed', async () => {
+  const { BRIDGE_VEIN_ID } = await import('../src/scene/vessels/bridge-vein.ts');
+  const s = new CelScene();
+  const g = s.vesselObject(BRIDGE_VEIN_ID)!.group;
+  assert.equal(g.visible, false, 'built absent');
+  const run = (ms: number): void => { for (let t = 0; t < ms; t += 50) s.feeders.step(50, () => s.pushFades()); };
+  s.setBridgeVein(true); run(3000);
+  assert.equal(g.visible, true, 'asked for: drawn');
+  s.setBridgeVein(false); run(3000);
+  assert.equal(g.visible, false, 'let go: gone once it has faded');
   s.dispose();
 });

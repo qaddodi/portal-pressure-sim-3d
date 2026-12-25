@@ -1,6 +1,6 @@
 import type { Vector3 } from 'three';
-// How the FibroScan probe turns to keep itself on the screen and clear of the cards: stage-scan.js scanTurn, scanBody, scanHead and scanClear, in the 2D app's own numbers, on the screen's pixels.
-// (They are closures inside 2D's stage and cannot be copied by script; every number below is read from there: the body's corners 92 px back along the axis and 13 px either side, the body proper 76 px
+// How the FibroScan probe turns to keep itself on the screen and clear of the cards: stage-scan.js scanTurn, scanBody, scanHead and scanClear, in its numbers, on the screen's pixels.
+// (They are closures in the stage, not copyable by script; every number below is read from there: the body's corners 92 px back along the axis and 13 px either side, the body proper 76 px
 // back and 13.8 either side, the screen edge 8 px, the top edge 4 px, the turn from 45 up to 80 degrees and down to 10, in steps of 5.) Pure: node judges all of it.
 import type { Box } from './screen.ts';
 
@@ -34,7 +34,7 @@ function clear(cards: readonly Box[], tx: number, y: number, d: number, spleen: 
 /**
  * The probe's tilt below the level at a tip (screen px): 45 degrees, steeper (up to 80) where the body would run off the left edge, flatter (down to 10) where it would run off the top, and, where a slide's
  * card comes within one margin of its body, the nearest angle that is clear of every card (the larger of two as far away). `spleen`: the probe stands on the organ's right (the same tilt from the other side:
- * the tests are made against the stage's right edge, by the tip's distance from it). `cards`: only when a slide is presenting (2D scanCards); `w`: the stage's width.
+ * the tests are made against the stage's right edge, by the tip's distance from it). `cards`: only when a slide is presenting (scanCards); `w`: the stage's width.
  */
 export function scanTilt(tx: number, y: number, spleen: boolean, w: number, cards: readonly Box[]): number {
   const edge = (ok: (x: number, d: number) => boolean, x: number, d: number): boolean => (spleen ? ok(w - x, d) : ok(x, d));
@@ -55,13 +55,6 @@ export function scanTilt(tx: number, y: number, spleen: boolean, w: number, card
 
 /** The probe's turn on the screen (degrees clockwise from along +x, y down): the liver's `deg`, the spleen's 180 - deg. */
 export const scanTurnOf = (deg: number, spleen: boolean): number => (spleen ? 180 - deg : deg);
-
-/** Whether a card covers the probe's body (its head and cable fade out, the waves stay: scanHead). */
-export function headCovered(tx: number, y: number, turn: number, cards: readonly Box[]): boolean {
-  const q = scanBody(tx, y, turn);
-  for (const r of cards) if (r.x0 < q.x1 && r.x1 > q.x0 && r.y0 < q.y1 && r.y1 > q.y0) return true;
-  return false;
-}
 
 /** Where an organ's silhouette is on the line through `anchor` along `aim` (the probe's inward direction), written into `out` (scene units); false when the organ has none there (the scene's: organ-edge.ts). */
 export type OrganEdge = (organ: 'liver' | 'spleen', anchor: Vector3, aim: Vector3, out: Vector3) => boolean;

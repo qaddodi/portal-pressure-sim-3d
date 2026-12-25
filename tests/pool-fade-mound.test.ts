@@ -8,7 +8,7 @@ import { FOAM_HALF, MOUND, MOUND_HALF, POOL_FADE_END, POOL_FADE_START, moundHeig
 import { ORGAN_FS } from '../src/scene/organs/organ-shader.ts';
 import { gutLook } from '../src/scene/organs/organ-art.ts';
 import { JET_RAD, JET_SEG, TUBE_RINGS, crestAt, crestY, fillJet, jetEndY, makeJetBuffers, tailK, BLOB_VERTS, N_SPRAY, N_SPLASH, TUBE_VERTS } from '../src/scene/disease/jet.ts';
-import { x3, y3 } from '../src/scene/frame2d.ts';
+import { x3, y3 } from '../src/scene/figure-frame.ts';
 import { shaderText } from './shader-text.ts';
 
 const wash = [0.9, 0.78, 0.7], light = [1, 0.95, 0.9], dark = [0.2, 0.1, 0.1], blood = [0.55, 0.06, 0.08], shade = [0.35, 0.03, 0.05], delta = [-0.35, -0.7, -0.62];

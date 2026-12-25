@@ -1,15 +1,15 @@
 // In the Circuit, an added shunt may cross another line, square, like a subway map, but never run on top of one (Mohammad, 11 Dec: "They should NOT overlap";
 // "It's ok to overlap like subway system you know cross but not be on top of each other").
-// Root cause: the map router (circuit/router.copied.js) counted a course "along" a line only within 5.4 units (its grid step), while a vein's lane is drawn up to 15 units
+// Root cause: the map router (circuit/router.js) counted a course "along" a line only within 5.4 units (its grid step), while a vein's lane is drawn up to 15 units
 // wide; and near a station it let a course turn on a lane, whose rounded corner (radius 16) then lay along it. 11 of 119 added shunts ran 10 to 21 units on top of a
 // lane (the azygos's beside the collaterals, the confluence's beside the superior mesenteric vein). Now a lane's width (SIDE) is "along", and no corner turns within 16 of
 // a line short of the station's dot. This checks every added shunt alone, and the second of every two that share a station, routed as the scene routes them.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from '../src/scene/circuit/data.ts';
 import { CIRCUIT_COURSE_D } from '../src/scene/circuit/junction-cuts.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
-import { createRouter, route as routeText } from '../src/scene/circuit/router.copied.js';
+import { createRouter, route as routeText } from '../src/scene/circuit/router.js';
 
 type P = [number, number];
 const lines: [string, P[]][] = Object.entries(CIRCUIT_COURSE_D).map(([id, d]) => [id, courseOf(d) as P[]]);

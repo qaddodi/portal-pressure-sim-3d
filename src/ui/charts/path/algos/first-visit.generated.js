@@ -1,8 +1,9 @@
-// Copied from the 2D app's src/ui/path-algos/first-visit.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck
+// @ts-check
+
 // First visit with suspected cACLD: Baveno VIII Fig. 1 and 1.3, 1.14 to 1.19 (see the notes in path-data.js). Moved out of path-data.js unchanged
 // (7 Nov 2026) so every algorithm is one module of the same shape (path-algos/README in the contract: tree, mapWords, lit, outcomes, reading, chips, patientFor, worst).
 import { act, inheritTone, NONE } from './helpers.generated.js';
+/** @import { FirstVisitPatient, Fp, Shown, Tool } from '../types.d.ts' */
 
 const tree = inheritTone({
   id: 'root', t: 'cACLD suspected', s: 'Fasting LSM by VCTE and platelet count.', tone: 'n', kids: [
@@ -25,7 +26,7 @@ export default {
     a1: ['Repeat', 'NITs'], a2: ['Repeat LSM', '12 months'], a3: ['Start', 'carvedilol'], a4: ['Repeat or', 'add SSM'], a6: ['Start', 'carvedilol'],
   },
   /** The nodes lit for a first-visit patient { lsm, plt, bmi, ant, ssm }: lsm in kPa, plt in K/µL, ant: ANTICIPATE (or -NASH) ≥75%, ssm: spleen stiffness >55 kPa, bmi: BMI ≥30. */
-  lit(p) {
+  lit(/** @type {FirstVisitPatient} */ p) {
     const L = new Set(['root']);
     // (a congested or a vascular liver: Baveno VIII's stiffness rules are for cACLD and do not apply, so no branch is lit; p.ctx comes from the one source, charts/stiff/context.ts, rec 71)
     // (a patient who has already decompensated is past this chart: it is for a first visit with cACLD, rec 72)
@@ -39,8 +40,8 @@ export default {
     return L;
   },
   outcomes: ['a1', 'a2', 'a3', 'a4', 'a6', 'ctx', 'dec'],
-  outcomeOf: (L) => ['a1', 'a2', 'a3', 'a4', 'a6', 'ctx', 'dec'].find((k) => L.has(k)) || null,
-  reading(key, p) {
+  outcomeOf: (/** @type {Set<string>} */ L) => ['a1', 'a2', 'a3', 'a4', 'a6', 'ctx', 'dec'].find((k) => L.has(k)) || null,
+  reading(/** @type {string} */ key, /** @type {FirstVisitPatient} */ p) {
     switch (key) {
       case 'dec': return { head: 'Decompensated: this path is for a first visit with cACLD', tone: 'warn', stmt: 'Fig. 1', why: 'This patient has already decompensated. Baveno VIII Fig. 1 stages compensated advanced chronic liver disease, and after a decompensating event CSPH is already present, so LSM and platelets are not used to rule it in or out.', next: 'Follow the ascites and bleeding paths, and the recompensation paths, instead.' };
       case 'ctx': return { head: p.ctxHead || 'CSPH rules do not apply', tone: 'warn', stmt: '1.3', why: p.ctx === 'vascular' ? `LSM ${p.lsm} kPa: there is no sinusoidal fibrosis here, so a normal stiffness does not exclude portal hypertension.` : `LSM ${p.lsm} kPa reflects congestion, not fibrosis.`, next: 'This chart is for cACLD: a liver stiff from scar. Judge portal hypertension by HVPG or the cause.' };
@@ -51,12 +52,14 @@ export default {
       default: return { head: 'Rules CSPH in', tone: 'bad', stmt: '1.16b', why: `LSM ${p.lsm} kPa is ≥25.`, next: 'Start an NSBB, carvedilol preferred.' };
     }
   },
-  chips: (p, tiled = NONE) => [!tiled.has('lsm') && `LSM ${p.lsm} kPa`, !tiled.has('plt') && `Platelets ${p.plt}`, p.bmi && 'BMI ≥30', p.ant && (p.bmi ? 'ANTICIPATE-NASH ≥75%' : 'ANTICIPATE ≥75%'), p.ssm && 'SSM >55 kPa'].filter(Boolean),
+  chips: (/** @type {FirstVisitPatient} */ p, tiled = NONE) =>
+    [!tiled.has('lsm') && `LSM ${p.lsm} kPa`, !tiled.has('plt') && `Platelets ${p.plt}`,
+      p.bmi && 'BMI ≥30', p.ant && (p.bmi ? 'ANTICIPATE-NASH ≥75%' : 'ANTICIPATE ≥75%'), p.ssm && 'SSM >55 kPa'].filter(Boolean),
   /** The slide's own facts (tool.patient), over which the live model's readings go where it has them (fp: lsm, plt, ssm), each as the tile prints it. */
-  patientFor(t, fp, shown = (k, v) => v) {
+  patientFor(/** @type {Tool<FirstVisitPatient>} */ t, /** @type {Fp | null | undefined} */ fp, /** @type {Shown} */ shown = (k, v) => v) {
     const base = { ...(t?.patient || {}) };
-    const live = (k, v) => (fp && Number.isFinite(fp[k]) ? shown(k, fp[k]) : v);
-    const ssm = live('ssm', null);
+    const live = (/** @type {string} */ k, /** @type {number} */ v) => (fp && Number.isFinite(fp[k]) ? shown(k, /** @type {number} */ (fp[k])) : v);
+    const ssm = live('ssm', /** @type {number} */ (/** @type {unknown} */ (null)));
     return { ...(base.decomp ? { decomp: true } : {}), lsm: live('lsm', base.lsm ?? 12), plt: live('plt', base.plt ?? 200), bmi: !!base.bmi, ant: !!base.ant, ssm: ssm != null ? ssm > 55 : !!base.ssm };
   },
   live: true,   // (its patient takes the live model's readings: the card keeps room for every outcome's reading)

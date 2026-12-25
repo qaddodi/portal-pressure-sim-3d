@@ -1,6 +1,6 @@
 // One copyright line, with the MD (owner, 26 Nov 2026): CREDIT in src/ui/shell/words.ts is its only source (scripts/credit.mjs).
 // Every place the app or its papers print a "© <year> ..." line reads it from there: the corner credit and card foot (Credit.tsx, CardFrame.tsx import CREDIT),
-// the page's <meta name="copyright"> (index.html's placeholder, filled by vite.config.ts), the About page (about.copied.ts) and the Hales flyer (render.cjs).
+// the page's <meta name="copyright"> (index.html's placeholder, filled by vite.config.ts), the About page (about.ts) and the Hales flyer (render.cjs).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -24,8 +24,8 @@ test('nothing the app ships types a copyright line of its own: every one is CRED
   const typed: string[] = [];
   for (const f of files) {
     for (const m of read(f).matchAll(LINE)) {
-      // The About page's copy of RIGHTS (about.copied.ts) and the flyer's built-from.json (render.cjs; pinned elsewhere) are the only other places a line may stand.
-      const generated = (f === 'src/ui/shell/about.copied.ts' || f === 'art/hales-flyer/built-from.json') && m[0].startsWith(RIGHTS);
+      // The About page's copy of RIGHTS (about.ts) and the flyer's built-from.json (render.cjs; pinned elsewhere) are the only other places a line may stand.
+      const generated = (f === 'src/ui/shell/about.ts' || f === 'art/hales-flyer/built-from.json') && m[0].startsWith(RIGHTS);
       if (f !== 'src/ui/shell/words.ts' && !generated) typed.push(`${f}: ${m[0].slice(0, 60)}`);
     }
   }
@@ -33,7 +33,7 @@ test('nothing the app ships types a copyright line of its own: every one is CRED
 });
 
 test('the About page prints RIGHTS, once', () => {
-  const about = read('src/ui/shell/about.copied.ts');
+  const about = read('src/ui/shell/about.ts');
   assert.equal(about.match(LINE)?.length, 1);
   assert.ok(about.includes(RIGHTS));
 });

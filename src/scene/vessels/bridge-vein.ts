@@ -1,6 +1,6 @@
-// The hepatic vein-to-vein communication (psvd-wedge.ts) as a real tributary of the middle hepatic vein, drawn by the vein system:
+// The hepatic vein-to-vein communication (hvpg-wedge.ts) as a real tributary of the middle hepatic vein, drawn by the vein system:
 // the same tube, junction, colour and outline; a drawing choice, not anatomy (the engine knows only that a communication exists).
-import { PLACED_EDGE_3D, to2D } from '../anatomy/placed-network.ts';
+import { PLACED_EDGE_3D, toPlane } from '../anatomy/placed-network.ts';
 import { firstPieceOf } from '../anatomy/whole-pieces.ts';
 import { type BranchItem, type BranchSet } from './liver-branches.ts';
 
@@ -41,9 +41,9 @@ export function bridgeCourse(): [number, number, number][] {
   });
 }
 
-/** The group: one vein on the middle hepatic vein's piece. `hostW` is that vein's width in 2D units (network.ts NETWORK_HOST_W). */
+/** The group: one vein on the middle hepatic vein's piece. `hostW` is that vein's width in figure units (network.ts NETWORK_HOST_W). */
 export function bridgeVeinSet(): BranchSet {
-  const { pts, z } = to2D(bridgeCourse());
+  const { pts, z } = toPlane(bridgeCourse());
   const it: BranchItem = {
     k: BRIDGE_K, fan: true, when: BRIDGE_WHEN, src: null, out: false, pts, dz: pts.map(() => 0), zs: z, taper: [0.7, MOUTH_TAPER], taperSpan: [1, MOUTH_SPAN], join: 1,
   };

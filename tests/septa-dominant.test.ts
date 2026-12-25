@@ -13,7 +13,7 @@ import { TRACT_AREA, VEIN_AREA, front, growGoal, growthForArea, septaStrength } 
 import { cirrhosisStages } from '../src/scene/lobule/model.ts';
 import { cvGeom } from '../src/scene/lobule/cv-band.ts';
 import { lookColours } from '../src/scene/lobule/lz-colours.ts';
-import { useTokens } from '../src/scene/lobule/from2d/lobule-paint.generated.js';
+import { useTokens } from '../src/scene/lobule/kit/lobule-paint.generated.js';
 import { DISC_R, IN_R } from '../src/scene/lobule/widths.ts';
 
 const net = buildLobule(), shape = { ...plateShape(net), cells: [] };

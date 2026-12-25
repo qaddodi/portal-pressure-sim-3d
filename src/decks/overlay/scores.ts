@@ -1,5 +1,5 @@
 // The slides that show the liver-function card under their criteria, as facts a slide carries in its `scores` field (overlay.ts merges this table onto the slides). A slide's own `tool`
-// stays what the 2D deck gave it; the card is added. The case facts are the slide's vignette's where it gives them; INR, ascites and the like that a vignette leaves out are chosen here so the total
+// stays what the deck gave it; the card is added. The case facts are the slide's vignette's where it gives them; INR, ascites and the like that a vignette leaves out are chosen here so the total
 // is the one its words name (tests/scores-card.test.ts checks every "Child–Pugh X n" and "MELD n" a slide says against the card). Albumin is the model's (fp.salb) except where a fact is given.
 import type { Focus, ScoreFacts } from '../../ui/charts/scores/model.ts';
 

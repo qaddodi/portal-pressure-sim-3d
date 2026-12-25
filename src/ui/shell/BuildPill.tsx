@@ -1,7 +1,7 @@
-// The build pill: the 2D app's orange "PREVIEW · <commit>" tab hanging from the top edge, ported 1:1 (2D: scripts/preview-badge.mjs). It says which build this page is
+// The build pill: the orange "PREVIEW · <commit>" tab hanging from the top edge (scripts/preview-badge.mjs). It says which build this page is
 // (the short commit the deploy stamped in, the same one dist/build-info.txt holds). Tapping it loads the newest build, which an installed home-screen app has no other way
-// to do: it drops this copy's service worker and caches (only this scope's; the 2D app and other apps on the origin keep theirs), then reloads with a cache-busting
-// address that keeps the page's own query (the same talk and slide, or the same patient with its settings, view and camera: the address of what is on the screen, shareLinkNow). Absolute, not fixed, as in 2D: the page never scrolls, so it stays in place.
+// to do: it drops this copy's service worker and caches (only this scope's; other apps on the origin keep theirs), then reloads with a cache-busting
+// address that keeps the page's own query (same talk and slide, or same patient with its settings, view and camera: shareLinkNow). Absolute, not fixed: the page never scrolls, so it stays in place.
 import { useState } from 'react';
 import { buildLabel, pillColor, updateText, BADGE_H } from './build-pill.ts';
 import { useUpdate } from '../../pwa/update-state.ts';

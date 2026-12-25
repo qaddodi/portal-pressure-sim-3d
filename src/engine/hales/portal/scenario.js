@@ -186,7 +186,10 @@ export const MEAL_TONE = 0.555, MEAL_BLUNT = 1.36;
 // PPG 16.7 (the model's gradients.eus, the left portal vein less the free left hepatic vein; not the portocaval ppg). No fit to Sarin's two steps (14 patients, percutaneous sites that
 // are not the model's nodes), none to spleen stiffness, none to liver stiffness: the stiffness is what the HVPG gives it (metrics.js lsmOf). u = 1 is NOT fitted to anything: it is
 // twice the cohort's resistance in the venules' and the perisinusoids' own scale, an upper end for the drawing (test/psvd-nrh.mjs prints where it lands). Schistosomiasis keeps its own fibrosis recipe.
-export const PSVD = { pre: 366, sin: 12.5, power: 2, cohort: 0.7, mild: 0.03, nrh: 0.8 };
+// (sin 12.5 until 19 Dec 2026: Mohammad's pick, "trim to 9". At 12.5 the sinusoid read 15 mmHg and the liver's lymph 4.3 mL/min, over the lymphatics' capacity (the liver wept), above the
+// decompensated patient's 3.7, with no source for either in PSVD; at 9: sinusoid 13.6, lymph 3.6, HVPG 4.4 (0.4 SD from 5.5), LSM 9.5 against Seijo 2012's 8.4, EUS-PPG unchanged. PSVD is not rare with ascites
+// (20 % at diagnosis, J Hepatol 2025, PMID 39181213) but the model's patient has none. Factor sweep: /mnt/project-files/psvd-sinusoid-19dec/findings.md.)
+export const PSVD = { pre: 366, sin: 9, power: 2, cohort: 0.7, mild: 0.03, nrh: 0.8 };
 const psvdW = (u) => Math.pow(Math.min(1, Math.max(0, u)), PSVD.power);
 /** The portal venules' resistance multiplier at PSVD setting u (1 at 0). */
 export const psvdPre = (u) => 1 + (PSVD.pre - 1) * psvdW(u);
@@ -228,11 +231,6 @@ export const PRESETS = [
   { id: 'nrh', group: 'Presinusoidal', label: 'Nodular regenerative hyperplasia, no portal hypertension', apply: P({ psvd: PSVD.mild, nrh: PSVD.nrh }), days: 365,
     summary: 'Diffuse small nodules of regenerated liver with no fibrous septa, found on biopsy or imaging. The pressures, the spleen and the platelets are normal: most NRH never causes portal hypertension.',
     note: 'Nodules with no septa and normal pressures: most nodular regenerative hyperplasia causes no portal hypertension.' },
-  // PSVD with NRH: the cohort's PSVD patient with the nodules of the same drawing (a histologic finding, Baveno VIII 8.40 major criterion). Same pressures as the psvd patient: the model has no
-  // source for NRH changing them, or the stiffness (Bihari 2025's higher stiffness in NRH, PMID 38242555, has no number in its abstract).
-  { id: 'psvd-nrh', group: 'Presinusoidal', label: 'Porto-sinusoidal vascular disorder with NRH', apply: P({ psvd: PSVD.cohort, nrh: PSVD.nrh }), days: 365,
-    summary: 'Narrowed portal venules with nodular regenerative hyperplasia and no cirrhosis: the PSVD patient, with the nodules of the biopsy. Portal hypertension, a low HVPG beside a high EUS-guided portal gradient, a big spleen.',
-    note: 'PSVD with nodular regenerative hyperplasia. The nodules are the biopsy; the pressures are the PSVD patient\'s.' },
   { id: 'cirr-comp', facts: { decompensated: false }, group: 'Sinusoidal', label: 'Compensated cirrhosis', apply: P({ cirrhosis: 0.4 }), days: 365,
     summary: 'Mild sinusoidal portal hypertension (HVPG over 5 and under 10 mmHg). No varices yet.',
     note: 'Mild sinusoidal portal hypertension. HVPG over 5 and under 10 mmHg, no varices yet.' },

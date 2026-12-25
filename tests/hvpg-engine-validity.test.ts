@@ -14,7 +14,7 @@ import { PRESETS, defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { hvpgNotMeasurable } from '../src/engine/hv-flag.ts';
-import { SNAPSHOTS } from '../src/ui/menu/snapshots.copied.js';
+import { SNAPSHOTS } from '../src/ui/menu/snapshots.js';
 
 const metricsOf = (params: unknown) => computeMetrics(new Engine({ params } as never)) as { hvpgValid?: boolean; hvpgReason?: string | null };
 async function fps(steps: object[]): Promise<Record<string, unknown>[]> {
@@ -44,8 +44,8 @@ test('every preset: the worker\'s fingerprint carries the engine\'s own verdict,
 
 test('where the old guess and the engine part, the page follows the engine', async () => {
   const [rOnly, all] = await fps([
-    { preset: 'cirrhosis', params: { thrombus: { RHV_IVC: 1 } } },
-    { preset: 'cirrhosis', params: { thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } } },
+    { preset: 'cirr-comp', params: { thrombus: { RHV_IVC: 1 } } },
+    { preset: 'cirr-comp', params: { thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } } },
   ]);
   // (the right vein alone shut: the guess said "Not measurable"; the engine reads the middle vein)
   assert.equal(rOnly!.hvpgValid, true, 'the engine reads another vein');

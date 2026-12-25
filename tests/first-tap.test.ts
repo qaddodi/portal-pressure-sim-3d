@@ -1,4 +1,4 @@
-// "The first tap" (src/decks/nw/first-tap.ts), the first talk written in the 3D app rather than copied from 2D. What it must hold:
+// "The first tap" (src/decks/nw/first-tap.ts), the first talk written in the 3D app rather than copied. What it must hold:
 //  1. it is a built-in talk like the others: the menu lists it with its slide count, it loads through the one path, every slide asks first except the summary, and every ask can be played;
 //  2. one source per number: each fluid the model makes is given to the room with the model's own serum albumin, ascitic albumin and protein (to a tenth), so the question and
 //     the card that answers it cannot disagree; the fluids the model cannot make (no peritoneum) are the same numbers on the map as in the question;
@@ -51,7 +51,8 @@ test('each fluid the model makes is given to the room as the model makes it, to 
     assert.equal(g!.salb, tenth(fp.salb), `${id} serum albumin`);
     assert.equal(g!.aalb, tenth(fp.aalb), `${id} ascitic albumin`);
     assert.equal(g!.tp, tenth(fp.tp), `${id} protein`);
-    assert.ok(Math.abs(tenth(g!.salb - g!.aalb) - tenth(fp.saag)) < 0.051, `${id}: the SAAG the room works out (${tenth(g!.salb - g!.aalb)}) is the card's (${tenth(fp.saag)})`);
+    // (the card's SAAG is the two printed albumins' difference, owner 21 Dec: the room's subtraction gives the number shown, exactly)
+    assert.equal(tenth(g!.salb - g!.aalb), fp.saag, `${id}: the SAAG the room works out is the card's`);
     for (const o of (s.interact!.commit as { options: { text: string; why: string }[] }).options) {
       for (const n of o.why.match(/\d+\.\d/g) ?? []) assert.ok([g!.salb, g!.aalb, g!.tp, tenth(g!.salb - g!.aalb)].includes(+n) || +n === 2.5 || +n === 1.1, `${id} "${o.text}": ${n} is a number the question gave`);
     }
@@ -61,11 +62,11 @@ test('each fluid the model makes is given to the room as the model makes it, to 
     assert.equal(tenth(g.salb - g.aalb), x.saag, `${id}: the map's SAAG is the question's`);
     assert.equal(g.tp, x.tp, `${id}: the map's protein is the question's`);
   }
-  // the infected fluid is the cirrhotic fluid again: the model has no white cells, and the slide says so
+  // the infected fluid is the cirrhotic fluid again: the model has no white cells, and the slide's notes say so
   const ci = d.slides.findIndex((s) => s.id === 'cirrhosis'), ii = d.slides.findIndex((s) => s.id === 'infection');
   assert.equal(tenth((fps[ci + 1] as Record<string, number>).saag), tenth((fps[ii + 1] as Record<string, number>).saag));
-  assert.match(d.slides[ii]!.line ?? '', /no white cells/);
-  for (const id of ['peritoneum', 'tb']) assert.match(d.slides.find((s) => s.id === id)!.line ?? '', /no peritoneum/);
+  assert.match(String(d.slides[ii]!.notes), /no white cells/);
+  for (const id of ['peritoneum', 'tb']) assert.match(String(d.slides.find((s) => s.id === id)!.notes), /no peritoneum/);
 });
 
 // (cards enter the stack in a layout effect, which a server render does not run: hand the wanted card over on the first render, as tests/deck-interact.test.ts does)

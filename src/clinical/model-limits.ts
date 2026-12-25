@@ -1,6 +1,6 @@
 // Where the model is known to differ from patients, said once, on the card that shows it (13 Dec 2026, outside review item 4 and top-ten #2; Mohammad: "implement").
 //
-// Four behaviours the engine shows that the literature does not back. Each has ONE line, in the teaching voice, with no number in it (a number is a clinical figure and lives in
+// Behaviours the engine shows that the literature does not back. Each has ONE line, in the teaching voice, with no number in it (a number is a clinical figure and lives in
 // facts.ts or the engine's own ledger, never in a caption). The line is laid on a slide by `decks/overlay/limits.ts`, on a model patient's history by the History card and Story,
 // and on a Treat order by the Changes list. Nothing here changes a number of the model: it only says where the model is off.
 //
@@ -18,22 +18,19 @@
 //                 settled state is the peak held for as long as it runs (3 days in the review's probe: output down by almost half in a compensated patient).
 //   tips-ascites  Quiroga J et al, Hepatology 1995;21:986 (literature/pdf/quiroga1995.txt): tense ascites in all 17 before the TIPS, mild or none in 56% at 1 month and 66% at 3 to 6 months.
 //                 The model clears all of it (engine ledger row tips.ascites.1mo.quiroga, marked "low": model 0 against 0.1 to 3 L), in 5 to 10 days in the histories.
-//   fluid-output  hales-engine validation/concessions.json "volume-co-rise" (open): a load raises the output far more than in patients (+1 L of plasma: +53% decompensated, +66% healthy;
-//                 RA +13 and +7 mmHg); the venous side is too stiff. No published size of the rise has been read yet, so the line does not give one.
-//   (the fifth behaviour in the review, albumin in grams with no immediate effect, is the engine's `giveAlbumin(g)` entry point, which nothing in the app calls: a learner gives albumin
-//   only as a 5% bag, which adds its volume as well as its grams and does move the readings, so it falls under fluid-output.)
 
-export type LimitId = 'bb-ascites' | 'terli-days' | 'tips-ascites' | 'fluid-output' | 'nrh-stiffness';
+import { ascitesGrade } from '../engine/hales/portal/grades.js';
+
+export type LimitId = 'bb-ascites' | 'terli-days' | 'tips-ascites' | 'nrh-stiffness';
 
 /** The note's own opening, two words and a colon, in the caption's own ink: no chip, no badge. */
 export const LIMIT_LEAD = 'Model limit:';
 
 /** What each limit says. One sentence or two, no number. */
 export const LIMIT_WORDS: Readonly<Record<LimitId, string>> = {
-  'bb-ascites': 'The belly drains on a beta-blocker here. In the carvedilol trial the plasma volume rose.',
+  'bb-ascites': 'Ascites falls on a beta-blocker here. In the carvedilol trial the plasma volume rose.',
   'terli-days': 'Terlipressin stays at full effect here. The data stop after hours.',
   'tips-ascites': 'TIPS clears all ascites here. Patients clear it slower, in part.',
-  'fluid-output': 'A liter of fluid lifts the output more here than in patients, by an amount not yet pinned down.',
   'nrh-stiffness': 'Nodules add no liver stiffness here. Patients can read stiffer than their scar explains.',
 };
 
@@ -44,7 +41,6 @@ export const LIMIT_PRINT: Readonly<Record<LimitId, string>> = {
   'terli-days': 'The full effect of terlipressin is extended here over several days for illustration. The hemodynamic measurements it rests on cover only the first hours after a dose.',
   'tips-ascites': 'Ascites resolves completely after the TIPS in this illustration. In practice, improvement after TIPS is often slower or incomplete.',
   'nrh-stiffness': 'Nodular regenerative hyperplasia adds no liver stiffness in this illustration. In patients the liver can be stiffer than its fibrosis explains.',
-  'fluid-output': 'This illustration may overstate the rise in cardiac output after fluid administration. The size of the discrepancy is uncertain.',
 };
 
 /** The whole caption: the lead, then the words. */
@@ -59,6 +55,16 @@ export const ORDER_LIMITS: Readonly<Record<string, LimitId>> = {
   'drug:carvedilol': 'bb-ascites',
   'drug:terlipressin': 'terli-days',
   tips: 'tips-ascites',
+};
+
+/** The limits about ascites falling: nothing to say of a patient who never had any. */
+const ABOUT_ASCITES: ReadonlySet<LimitId> = new Set(['bb-ascites', 'tips-ascites']);
+/** Whether a volume is ascites by the engine's own grade (trace fluid is not). */
+export const isAscites = (liters: number | undefined): boolean => liters != null && ascitesGrade(liters * 1000).grade > 0;
+/** The limit to say under an order, or null. `hadAscites`: the patient has ascites, or had it on this record (the order may have cleared it since). */
+export const orderLimit = (key: string, hadAscites: boolean): LimitId | null => {
+  const id = ORDER_LIMITS[key];
+  return id && (hadAscites || !ABOUT_ASCITES.has(id)) ? id : null;
 };
 
 /**

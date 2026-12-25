@@ -1,6 +1,6 @@
-// The TIPS view of Tests > IR (2D ir-tips.js, 17 Nov 2026, the approved mock tips-cards-elegant.html): its title (the stent, its state, Pressure | Velocity, and a menu for Tube vs patient and Compare), one
+// The TIPS view of Tests > IR (ir-tips.js, 17 Nov, the approved mock tips-cards-elegant.html): its title (the stent, its state, Pressure | Velocity, and a menu for Tube vs patient and Compare), one
 // line of numbers (no tiles), the stent drawn to scale with its chart under it on the same x (tips-figure.ts, a frame on the shared chart GL), and the three rows that edit it (the stent editor, whose
-// tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the 2D file's own (copied/tips-parts.copied.js).
+// tray unrolls under the tiles, under the chart). Tube vs patient is CurvesView, Compare is CompareView. The words, the numbers and the rules are the file's own (kit/tips-parts.js).
 import { Choice } from '../../surface/Choice.tsx';
 import { Seg } from '../../surface/Seg.tsx';
 import { useEffect, useLayoutEffect, useRef } from 'react';
@@ -11,7 +11,7 @@ import { Chart } from '../../charts/Chart.tsx';
 import { fmt } from '../../charts/fmt.ts';
 import { stentState } from '../../charts/stent/model.ts';
 import { Icon } from '../../shell/icons.tsx';
-import { KEYS, SUBS } from './copied/tips-parts.copied.js';
+import { KEYS, SUBS } from './kit/tips-parts.js';
 import { CompareView } from './CompareView.tsx';
 import { CurvesView } from './CurvesView.tsx';
 import { newKeep, tipsFigureFrame } from './tips-figure.ts';
@@ -23,7 +23,8 @@ import { clock } from '../../../clock/frame.ts';
 import { readPlace } from '../../layout-snap.ts';
 import { useOutsidePress } from '../../surface/outside.ts';
 import { tipsReadKey } from './tips-read.ts';
-import { escOnly, openLayer } from '../../surface/layers.ts';
+import { openLayer } from '../../surface/layers.ts';
+import { Control } from '../../surface/Button.tsx';
 
 type Any = any;
 /** What the figure is drawn from, in the words it prints: a re-draw only when a printed tenth changes. */
@@ -66,7 +67,7 @@ export function TipsView({ h, room }: { h: number; room?: number }) {
   // a press outside the menu and its button closes it, the menus' one rule (surface/outside.ts); Esc, a choice and a focus that leaves it close it too
   useOutsidePress(open, [menu, more], () => setOpen(false));
   // Esc shuts the menu and the focus goes back to its button: the menu is a layer (surface/layers.ts), so a talk's Esc never ends the talk from here
-  useEffect(() => (open ? openLayer({ id: 'tips-menu', keeps: escOnly, close: () => { setOpen(false); more.current?.focus({ preventScroll: true }); } }) : undefined), [open]);
+  useEffect(() => (open ? openLayer({ id: 'tips-menu', close: () => close(true) }) : undefined), [open]);
   useEffect(() => { if (open) (menu.current?.querySelector(`[data-sub="${sub}"]`) as HTMLElement | null)?.focus({ preventScroll: true }); }, [open, sub]);
   // the menu and the lens are shut with the view they belong to
   useEffect(() => { if (sub !== 'inside') setOpen(false); }, [sub]);
@@ -89,12 +90,14 @@ export function TipsView({ h, room }: { h: number; room?: number }) {
           ? <Choice className="ir-chips" itemClass="ir-stent" label="Stent" value={at} items={ids.map((id) => ({ id, words: id }))} onPick={(id) => pick(id)} />
           : <div className="ir-chips" data-n={ids.length}><span className="ir-one">{ids[0] ?? 'TIPS'}</span></div>}
         <span className="ir-status" data-sev={still ? 'caution' : 'none'}><span className="ir-status-t">{still ? 'No flow' : 'Patent'}</span></span>
-        <Seg className="inst-seg ir-lens" label="What the stent shows" value={lens} onChange={setLens} options={MEASURE_TABS.map(([k, name]) => ({ value: k, label: name }))} />
-        <button ref={more} type="button" className="ir-more" aria-label="More views" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon n="more" /></button>
+        <Seg className="inst-seg ir-lens" label="What the stent shows" inert={sub !== 'inside'} value={lens} onChange={setLens}
+          options={MEASURE_TABS.map(([k, name]) => ({ value: k, label: name }))} />
+        <Control ref={more} type="button" className="ir-more" aria-label="More views" aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen(!open)}><Icon n="more" /></Control>
         <div ref={menu} className="ir-menu" role="menu" aria-label="TIPS views" data-open={open ? 'true' : 'false'} inert={!open}
           onBlur={(e) => { if (!menu.current?.contains(e.relatedTarget as Node | null) && e.relatedTarget !== more.current) setOpen(false); }}>
           {(SUBS as [IrSub, string][]).map(([k, name]) => (
-            <button key={k} type="button" className="ir-mi" role="menuitemradio" data-sub={k} aria-checked={k === sub} onClick={() => { close(); setSub(k); }}><Icon n="check" className="ir-mi-ic" /><span>{name}</span></button>
+            <Control key={k} type="button" className="ir-mi" role="menuitemradio" data-sub={k} aria-checked={k === sub}
+              onClick={() => { close(); setSub(k); }}><Icon n="check" className="ir-mi-ic" /><span>{name}</span></Control>
           ))}
         </div>
       </div>

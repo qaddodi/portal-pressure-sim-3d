@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planLayout, FIG_GIVE } from '../src/ui/layout/plan.ts';
-import { figFloorOf } from '../src/ui/layout/rules2d.ts';
+import { figFloorOf } from '../src/ui/layout/card-rules.ts';
 
 const src = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const FLUID_H = 389.5;   // the card at a phone's width (the audit's content height: the chart's 345 and its padding)
@@ -52,5 +52,5 @@ test('a held card is boxed whole the same way, up to FIG_GIVE of the figure; pas
   assert.ok(tall.free.h >= (1 - FIG_GIVE) * figFloorOf(vp.h) - 1, `the figure keeps its share: ${tall.free.h} px`);
   const plain = planLayout(vp as never, [{ id: 'teach', slot: 'words', h: 245 }, { id: 'ladder', slot: 'data', h: 351 }] as never, 'words', 0, false);
   assert.ok(plain.free.h >= figFloorOf(vp.h) - 1, 'a card that can still zoom never takes the figure\'s floor');
-  assert.match(src('src/ui/cards/CardLayer.tsx'), /hold: !!holdMap\[pagesKey\] \|\| keeps, keeps \}/);
+  assert.match(src('src/ui/cards/CardLayer.tsx'), /hold: sizing\.dataHeld \|\| keeps, keeps \}/);
 });

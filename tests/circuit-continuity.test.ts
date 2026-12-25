@@ -1,4 +1,4 @@
-// The Circuit draws every permanent vessel as unbroken as the 2D map does (review 21 Nov, #13: "the Lower IVC ends below the hepatic-vein/IVC node, with visible background in between"). Node only: the map's courses are walked
+// The Circuit draws every permanent vessel unbroken (review 21 Nov, #13: "the Lower IVC ends below the hepatic-vein/IVC node, with visible background in between"). Node only: courses are walked
 // and every point must be either on a tube's visible stretch (outside its skin cuts) or inside a welded skin, projected on the map. Root cause it pins: a merged skin hides a whole vessel (IVC_IS, 85 map units between IVC_D and IVCS),
 // J is the midpoint of the two nodes, and the run-on arm's capsule stopped at J, so nothing covered the far half (circuit/skins.ts bridgeStart). The map is a rigid plate turned a quarter (turnScenePt), so the check is the same in
 // both orientations; the skin set holds the whole shape (Healthy, Budd-Chiari: the plain trunk; TIPS and DIPS opened: the full skin with its growing arms), so both are held.

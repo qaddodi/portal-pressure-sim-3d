@@ -1,9 +1,9 @@
-// The share link carries the whole scenario, as the 2D app's does (src/ui/share-flow.js): the patient, every setting, the view, the selection, and the 3D camera; a link opens
-// back to the same values; an edited link is cleaned; a load that was replaced applies nothing. And every command the search lists has work behind it (2D palette.js).
+// The share link carries the whole scenario (src/ui/share-flow.js): the patient, every setting, the view, the selection, and the 3D camera; a link opens
+// back to the same values; an edited link is cleaned; a load that was replaced applies nothing. And every command the search lists has work behind it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { FIGURE_BASE, sharePayload, shareUrl, readShare, loadShared, hasShare, SHARE_WORDS, type ShareDeps, type ShareNow, type Shared } from '../src/ui/shell/share.ts';
-import { encodeShare } from '../src/ui/deck/from2d/share-link.js';
+import { encodeShare } from '../src/ui/deck/kit/share-link.js';
 import { defaultParams } from '../src/engine/hales/portal/scenario.js';
 import { yoursId } from '../src/engine/hales/portal/yours.js';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -38,15 +38,15 @@ test('the link carries the patient, every setting, the view, the selection and t
   assert.deepEqual(s.cam, { orbit: -12.5, k: 2.25, x: -140, y: 60 });
 });
 
-test('the payload is the 2D app\'s (v, preset, params, view), so either app opens the other\'s link; the lobule and the camera ride in x', () => {
+test('the payload is (v, preset, params, view); the lobule and the camera ride in x', () => {
   const p = sharePayload(now({ view: 'lobule', sel: null, cam: null }));
   assert.deepEqual(Object.keys(p), ['v', 'preset', 'params', 'view', 'x']);
   assert.equal(p.view, 'anatomic'); assert.deepEqual(p.x, { view: 'lobule' });
   assert.equal(readShare(`#s=${encodeShare(p)}`, IDS)!.view, 'lobule');
   assert.deepEqual(Object.keys(sharePayload(now({ view: 'anatomic', sel: null, cam: null }))), ['v', 'preset', 'params', 'view']);
-  // a link the 2D app wrote: its camera is in the 2D drawing's units and is left out; the rest applies
-  const from2d = readShare(`#s=${encodeShare({ v: 1, preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic', cam: { k: 2, x: 10, y: 10 } })}`, IDS)!;
-  assert.deepEqual(from2d, { preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic' });
+  // a link whose camera is in the drawing's units: that camera is left out; the rest applies
+  const fromOldLink = readShare(`#s=${encodeShare({ v: 1, preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic', cam: { k: 2, x: 10, y: 10 } })}`, IDS)!;
+  assert.deepEqual(fromOldLink, { preset: 'healthy', params: { cirrhosis: 0.4 }, view: 'anatomic' });
 });
 
 test('in a talk the link is the one link, and its code names the talk at its slide', () => {
@@ -92,7 +92,7 @@ test('an edited link is cleaned: unknown patient named, bad values repaired and 
   assert.equal(yours.fromYours, true); assert.equal(yours.preset, 'healthy');
 });
 
-test('Go to: every structure the 2D palette lists names a vessel of the model or an organ', () => {
+test('Go to: every structure the palette lists names a vessel of the model or an organ', () => {
   const rows = UI.search.commands.filter((c) => c.group === 'Go to');
   assert.ok(rows.length >= 40);
   const ids = new Set((EDGES as { id: string }[]).map((e) => e.id));
@@ -205,4 +205,25 @@ test('a recipe the model cannot make, or no recipe, opens as before: the setting
   const { d, log, said } = fake({ adoptYours: async () => null });
   assert.equal(await loadShared(ok, d), true);
   assert.equal(log[0], 'load healthy'); assert.ok(said.some(([t]) => t === SHARE_WORDS.fromYours));
+});
+
+test('a link goes to the share sheet on an iPhone or iPad, to the clipboard on a computer, and a closed sheet is left at that', async () => {
+  const { giveLink } = await import('../src/ui/shell/give-link.ts');
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'navigator')!, sent: { url: string }[] = [], copied: string[] = [];
+  const as = (nav: object) => Object.defineProperty(globalThis, 'navigator', { configurable: true, value: nav });
+  const clipboard = { writeText: async (t: string) => { copied.push(t); } };
+  try {
+    as({ maxTouchPoints: 5, clipboard, share: async (d: { url: string }) => { sent.push(d); } });
+    giveLink('https://example.org/#s=a', 'Copied');
+    assert.deepEqual(sent, [{ url: 'https://example.org/#s=a' }], 'asked inside the tap, with the link alone');
+    as({ maxTouchPoints: 5, clipboard, share: () => Promise.reject(Object.assign(new Error('closed'), { name: 'AbortError' })) });
+    giveLink('https://example.org/#s=b', 'Copied');
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(copied, []);
+    as({ maxTouchPoints: 0, clipboard, share: async (d: { url: string }) => { sent.push(d); } });
+    giveLink('https://example.org/#s=c', 'Copied');
+    await new Promise((r) => setImmediate(r));
+    assert.deepEqual(copied, ['https://example.org/#s=c']);
+    assert.equal(sent.length, 1);
+  } finally { Object.defineProperty(globalThis, 'navigator', was); }
 });

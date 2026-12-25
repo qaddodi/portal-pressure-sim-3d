@@ -7,7 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { EndoScope, scopeEntryD, scopeWay, glueScopeWay, retroScopeWay, topFadeU } from '../src/scene/devices/probes/scope.ts';
-import { esoFadeAt, y2d } from '../src/scene/frame2d.ts';
+import { esoFadeAt, y3, yPlane } from '../src/scene/figure-frame.ts';
 
 const DT = 16, TOL = 0.06;
 type Ask = { on: boolean; mode: 'scope' | 'eus' | 'glue'; site?: 'eso' | 'gas'; place?: boolean; station?: 'pv' | 'hv' };
@@ -20,10 +20,10 @@ function alphaAt(part: any, u: number): number {
   return k * (U.fade.value as number);
 }
 
-/** The worst excess of the scope's drawn alpha over the esophagus's own at the same height, this frame, and the highest height (2D y, smaller is higher) where anything of it shows. */
+/** The worst excess of the scope's drawn alpha over the esophagus's own at the same height, this frame, and the highest height (figure y, smaller is higher) where anything of it shows. */
 function frame(sc: any): { excess: number; top: number } {
   let excess = 0, top = Infinity;
-  const look = (a: number, y: number, _what = ""): void => { const e = esoFadeAt(y2d(y)); excess = Math.max(excess, a - e); if (a > 0.01) top = Math.min(top, y2d(y)); };
+  const look = (a: number, y: number, _what = ""): void => { const e = esoFadeAt(yPlane(y)); excess = Math.max(excess, a - e); if (a > 0.01) top = Math.min(top, yPlane(y)); };
   const p = sc.parts_;
   if (!(sc.d > 0.5)) return { excess, top };
   const sh = sc.shaft, n = sh.n;
@@ -63,7 +63,7 @@ for (const [name, asks] of CASES) {
   test(`${name}: nothing of the scope shows above the esophagus's upper fade, going in or out`, () => {
     const r = walk(asks);
     assert.ok(r.excess <= TOL, `the scope is drawn ${r.excess.toFixed(3)} stronger than the esophagus at its height`);
-    assert.ok(r.top >= -40 - 1e-6, `the highest point of the scope that shows is at 2D y ${r.top.toFixed(1)}, above where the esophagus is gone (-40)`);
+    assert.ok(r.top >= -40 - 1e-6, `the highest point of the scope that shows is at the figure y ${r.top.toFixed(1)}, above where the esophagus is gone (-40)`);
   });
 }
 
@@ -86,5 +86,34 @@ test('the EUS-PPG run that drives the scope (Tests card and its slides) from the
     const f = frame(sc); excess = Math.max(excess, f.excess); top = Math.min(top, f.top);
   }
   assert.ok(excess <= TOL, `drawn ${excess.toFixed(3)} stronger than the esophagus`);
-  assert.ok(top >= -40 - 1e-6, `highest shown at 2D y ${top.toFixed(1)}`);
+  assert.ok(top >= -40 - 1e-6, `highest shown at the figure y ${top.toFixed(1)}`);
+});
+
+test('a travelling scope writes its shaft once: it lies on its way, so going in and out shows more or less of one mesh, and another way writes it once more, on that way', () => {
+  const sc: any = new EndoScope(createShared()), pos = () => sc.shaft.geometry.getAttribute('position') as { version: number };
+  let now = 0;
+  const go = (a: Ask): { writes: number; shown: number } => {
+    const v = pos().version, shown = new Set<number>(), what = `${a.mode} ${a.site ?? a.station ?? ''}`;
+    for (let i = 0; i < 500; i++) {
+      sc.update(DT, a.on, a.mode, a.station ?? 'pv', undefined, undefined, null, (now += DT), false, a.site ?? 'eso', false);
+      shown.add(sc.shaft.geometry.drawRange.count);
+    }
+    const writes = pos().version - v;
+    // (written for a way, each ring that shows is on that way; a way taken up at the hold, where the two share their path, is written at its next lay as it always was)
+    for (let i = 0; writes > 0 && i <= sc.pose.shaftRings; i++) assert.ok(Math.abs(sc.shaft.rings[i].c.y - y3(sc.way.pts[i][1])) < 1e-9, `ring ${i} is on the way for ${what}`);
+    return { writes, shown: shown.size };
+  };
+  const first = go({ on: true, mode: 'scope' });
+  assert.equal(first.writes, 1, `the shaft was written ${first.writes} times on the way in`);
+  assert.ok(first.shown > 20, `it travelled: ${first.shown} lengths of the shaft were shown`);
+  const hv = { mode: 'eus', station: 'hv' } as const;
+  for (const a of [{ on: true, mode: 'scope', site: 'gas' }, { on: true, mode: 'scope' }, { on: true, mode: 'glue' }, { on: true, ...hv }, { on: false, ...hv }] as Ask[]) {
+    const r = go(a);
+    assert.ok(r.writes <= 1, `${a.mode} ${a.site ?? a.station ?? ''}: the shaft was written ${r.writes} times, at most once for a new way`);
+  }
+  // (made ahead by the quiet background, probes/layer.ts prepareJobs, the scope's first frame writes none)
+  const ahead: any = new EndoScope(createShared()), ver = () => ahead.shaft.geometry.getAttribute('position').version as number;
+  ahead.layShaft(); const v = ver();
+  ahead.update(DT, true, 'scope', 'pv', undefined, undefined, null, DT, false, 'eso', false);
+  assert.ok(ahead.d > 0.5 && ver() === v, 'a shaft made ahead is not written again in the scope\'s first frame');
 });

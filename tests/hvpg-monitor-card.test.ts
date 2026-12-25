@@ -1,26 +1,26 @@
-// Mohammad, 20 Nov: on the HVPG slides (free, wedge, result) the top card showed the pressures alone; the HVPG monitor tracing (2D tool-hvpg.js) was missing.
-// Root cause: the slice's plates (decks/hvpg.ts) were built from the old copied slide, which has no `tool`, and only some fields of the 2D slide were carried over, so the slide never asked
-// for the monitor (`tool: { kind: 'hvpg', catheter: true }`) that the 2D deck gives it. Every slide of every deck that has a tool in the 2D deck must have it here.
+// Mohammad, 20 Nov: on the HVPG slides (free, wedge, result) the top card showed the pressures alone; the HVPG monitor tracing was missing.
+// Root cause: the slice's plates (decks/hvpg.ts) were built from the old copied slide, which has no `tool`, and only some fields of the slide were carried over, so the slide never asked
+// for the monitor (`tool: { kind: 'hvpg', catheter: true }`) that the deck gives it. Every slide of every deck that has a tool in the deck must have it here.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
-import { DECK as HVPG_2D } from '../src/decks/hp/data/hvpg.copied.ts';
+import { DECK as HVPG_BASE } from '../src/decks/hp/data/hvpg.ts';
 import { hasToolChart } from '../src/decks/charts.ts';
 
 test('the HVPG slides that have the catheter ask for the monitor', () => {
   for (const id of ['free', 'wedge', 'hvpg']) {
     const s = HVPG_DECK.slides.find((x) => x.id === id)!;
     assert.deepEqual(s.tool, { kind: 'hvpg' }, id);   // (the card reads the rest of it, `catheter: true`, from the copied slide)
-    assert.equal((HVPG_2D.slides.find((x) => x.id === id) as { tool?: { catheter?: boolean } }).tool?.catheter, true, id);
+    assert.equal((HVPG_BASE.slides.find((x) => x.id === id) as { tool?: { catheter?: boolean } }).tool?.catheter, true, id);
     assert.ok(hasToolChart(s), `${id}: the monitor is a card instrument`);
   }
   assert.equal(HVPG_DECK.slides.find((x) => x.id === 'route')!.tool, undefined, 'the route slide measures nothing yet');
 });
-test('no slide of the HVPG talk drops an instrument its 2D slide asks for', () => {
+test('no slide of the HVPG talk drops an instrument its slide asks for', () => {
   const lost: string[] = [];
   for (const s of HVPG_DECK.slides) {
-    const t = (HVPG_2D.slides.find((x) => x.id === s.id) as { tool?: { kind?: string } } | undefined)?.tool;
+    const t = (HVPG_BASE.slides.find((x) => x.id === s.id) as { tool?: { kind?: string } } | undefined)?.tool;
     if (t && (s as { tool?: { kind?: string } }).tool?.kind !== t.kind) lost.push(`${s.id} (${t.kind})`);
   }
   assert.deepEqual(lost, []);
@@ -30,7 +30,7 @@ test('the card layer draws the pressures ladder only for a slide with no instrum
   assert.match(src, /sn\.dslide\?\.ladder && !sn\.dslide\.tool \? <LadderCard/);
 });
 
-test('the free and the wedge slide are one card, so the tracing runs on across the Next that inflates the balloon (2D card-keep)', async () => {
+test('the free and the wedge slide are one card, so the tracing runs on across the Next that inflates the balloon', async () => {
   const { keepData } = await import('../src/ui/cards/keep.ts');
   const { copiedSlideOf } = await import('../src/scene/labels/deck-link.ts');
   const f = (id: string) => { const s = HVPG_DECK.slides.find((x) => x.id === id)!; return { ...s, ...(copiedSlideOf(HVPG_DECK.id, s) ?? {}) } as never; };
@@ -53,7 +53,7 @@ test('the tracing starts where the catheter is: carried on from the last slide, 
 // wedged level (the subtraction) was drawn; and the headline's words changed in one frame. Now it reads the HVPG only from T.sum, and eases in. The same script draws the talk card, the slide card and the IR pane.
 test('the HVPG headline waits for the subtraction on the trace, and eases in', async () => {
   const { hvpgFrame } = await import('../src/ui/tests/ir/hvpg.ts');
-  const { T, newWave } = await import('../src/ui/tests/copied/hvpg-clock.copied.js');
+  const { T, newWave } = await import('../src/ui/tests/kit/hvpg-clock.js');
   const { STEP_T } = await import('../src/ui/talk/hvpg-plan.ts');
   const v = { fhvp: 5.2, whvp: 16.3, hvpg: 11.1 };
   const draw = (t: number, running: boolean) => {
@@ -72,4 +72,22 @@ test('the HVPG headline waits for the subtraction on the trace, and eases in', a
   assert.equal(draw(T.sum + 225, false).some((x) => x.s === '11.1'), false, 'the headline does not say it again');
   assert.equal(draw(T.sum + 225, false).some((x) => x.s === '16.3' && x.a > 0 && x.a < 1), true, 'while the wedge reading eases out');
   assert.equal(draw(STEP_T.result, false).some((x) => x.s === 'HVPG 11.1' && x.a === 1), true, 'the finished tracing: the HVPG, whole');
+});
+
+test('with no readings yet the card is the monitor\'s empty box at its height, never a tracing of zeros', { timeout: 120_000 }, async () => {
+  const { createElement } = await import('react');
+  const { renderToStaticMarkup } = await import('react-dom/server');
+  const { createServer } = await import('vite');
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error', appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null } });
+  try {
+    const { HvpgTool } = await server.ssrLoadModule('/src/ui/talk/HvpgTool.tsx');
+    const draw = (fp: object | null) => renderToStaticMarkup(createElement(HvpgTool, { fp, cath: undefined, catheter: false, forward: true }));
+    const none = draw(null), read = draw({ fhvp: 5.2, whvp: 16.3, hvpg: 11.1 });
+    const box = (html: string) => /<div class="chart-box hvpg-box" style="[^"]*"/.exec(html)?.[0];
+    const holds = (html: string) => ({ waiting: /data-chart-waiting/.test(html), monitor: /data-chart=""/.test(html), steps: /class="mon-steps"/.test(html), zero: /0\.0/.test(html) });
+    assert.ok(box(none) && box(none) === box(read), 'the same box, the same height');
+    // (the readings' row stands while waiting too, so nothing moves when they come)
+    assert.deepEqual(holds(none), { waiting: true, monitor: false, steps: true, zero: false });
+    assert.deepEqual([holds(read).waiting, holds(read).monitor, holds(read).steps], [false, true, true]);
+  } finally { await server.close(); }
 });

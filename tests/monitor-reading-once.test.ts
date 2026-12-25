@@ -5,9 +5,9 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { monitorFrame } from '../src/ui/tests/ir/monitor.ts';
 import { hvpgFrame } from '../src/ui/tests/ir/hvpg.ts';
-import { newWave } from '../src/ui/tests/copied/hvpg-clock.copied.js';
+import { newWave } from '../src/ui/tests/kit/hvpg-clock.js';
 import { STEP_T } from '../src/ui/talk/hvpg-plan.ts';
-import { scriptById, SCRIPT_IDS } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
+import { scriptById, SCRIPT_IDS } from '../src/ui/tests/ir/kit/reading-scripts.js';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
 const words = (f: { shapes: readonly { k: string }[] }): string[] => (f.shapes as readonly TextShape[]).filter((s) => s.k === 'text').map((s) => s.s);

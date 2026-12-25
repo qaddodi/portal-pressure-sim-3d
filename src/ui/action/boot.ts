@@ -1,5 +1,6 @@
 // B9's wiring, once at start: Treat answers its button and the T key, the scene's picks select a structure, and the loaded patient's own settings are kept as the base the
 // Changes list measures against. Returns the remover (a test or hot reload undoes it all).
+import { startChangeNotes } from './change-note.ts';
 import { registerFeature } from '../shell/features.ts';
 import { useShell, SHELL_PANEL_IDS } from '../shell/store.ts';
 import { useTreat } from '../treat/store.ts';
@@ -11,7 +12,7 @@ import { bindScene, scenePicked, selectStructure, useSelection } from './selecti
 import { useLobulePick } from '../../scene/lobule/pick-store.ts';
 import { onParamsChange, presetBase, presetStarted } from './params.ts';
 import { activeInterventions } from './changes.ts';
-import { setInterventionLabels, timeline } from '../timeline/index.ts';
+import { setInterventionLabels, timeline, patientLabel } from '../timeline/index.ts';
 import { MESHES_OF } from '../../scene/organs/pick.ts';
 import { useUi } from '../ui-store.ts';
 import { startShunting } from './shunt.ts';
@@ -34,9 +35,10 @@ export function startActions(): () => void {
   off.push(registerFeature('view:lobule', () => { goToView('lobule'); }));
   off.push(registerFeature('view:sinusoid', () => { goToView('sinusoid'); }));
   off.push(registerFeature('view:circuit', () => { goToView('circuit'); }));
-  // History: a change is named as the 2D app names it (activeInterventions), and every learner change is one entry (a slider drag is one: the timeline debounces it)
+  // History: a change is named by activeInterventions, and every learner change is one entry (a slider drag is one: the timeline debounces it)
   setInterventionLabels((p) => new Map(activeInterventions(p as never).map((a) => [a.key, a.label])));
   off.push(onParamsChange(({ label, history }) => { if (history) timeline.noteChange(label); }));
+  off.push(startChangeNotes());
   // the inputs that go with what the figure was asked (src/scene/intent-log.ts: the last 60 s ride in a bug report)
   off.push(useShell.subscribe((s, p) => { if (s.view !== p.view) logInput(`view ${s.view}`); if (s.sheet !== p.sheet) logInput(`sheet ${s.sheet ?? 'closed'}`); }));
   off.push(useShell.subscribe((s, p) => { if (s.panels !== p.panels) logInput(`panels ${SHELL_PANEL_IDS.filter((k) => s.panels[k]).join(' ') || 'closed'}`); }));
@@ -54,7 +56,7 @@ export function startActions(): () => void {
   off.push(useSelection.subscribe((s, prev) => { if (s.sel !== prev.sel) mark(); }));
   // (two sinusoids are one card, so a tap from one to the other changes the mark but not the selection)
   const markTap = useLobulePick.subscribe(() => mark());
-  // a tap on the lobule: its part's card (2D hitInto), and a second tap on the same part puts it away; a tap on nothing clears a lobule card
+  // a tap on the lobule: its part's card, and a second tap on the same part puts it away; a tap on nothing clears a lobule card
   off.push(useLobulePick.subscribe((s) => {
     const cur = useSelection.getState().sel, p = s.picked;
     if (!p) { if (cur?.type === 'lobule') selectStructure(null); return; }
@@ -67,8 +69,13 @@ export function startActions(): () => void {
   // focus give way to each other
   off.push(useTests.subscribe((s, prev) => { if (s.open && s.state === 'focus' && prev.state !== 'focus' && useTreat.getState().open) useTreat.getState().setOpen(false); }));
   off.push(useTreat.subscribe((s, prev) => { if (s.open && !prev.open && useTests.getState().open && useTests.getState().state === 'focus') useTests.getState().setState('open'); }));
-  // the loaded patient's own settings: what it came with is a fact about it, not a change
-  const keepBase = () => { const s = useEngine.getState(); if (s.status === 'ready' && s.presetId && patient.params && !presetBase()) presetStarted(s.presetId, patient.params); };
+  // the loaded patient's own settings: what it came with is a fact about it, not a change. History starts from it too, so the first change of a visit can be undone.
+  const keepBase = () => {
+    const s = useEngine.getState();
+    if (s.status !== 'ready' || !s.presetId || !patient.params || presetBase()) return;
+    presetStarted(s.presetId, patient.params);
+    if (timeline.count() === 0) timeline.reset(patientLabel(s.presetId));
+  };
   keepBase();
   off.push(useEngine.subscribe(keepBase));
   return () => { for (const f of off) f(); };

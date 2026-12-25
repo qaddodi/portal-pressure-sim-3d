@@ -25,7 +25,8 @@ Settings › Help › **Tutorial** (under Guide) opens the iPhone one on a phone
 1. Change the words in `tutorial/content.json`.
    - `**Word**` marks a word the app shows (a button, a tab, a patient). The test checks that it is still in `src/`.
    - `{patient.key}` prints a number from the model, such as `{csph.hvpg}`. The patient is a menu preset id or one of the content's own `scenarios` (a preset with drugs or a clot). Keys: pv, whvp, fhvp, hvpg, ppg, ra, ivc, map, lsm, pvVel. Never type a number the model gives.
-   - A table cell that starts with `!` prints red. Use it only where the number crosses a Baveno VIII line.
+   - Gradient cells use the app’s colors. When the HVPG is unavailable, its cell names the problem. With a stent its cell shows a dash and the PPG cell shows the PSG.
+   - Use `{limits.patients}` for the patient count. The PPG color bands and PSG target also come from `limits` in the generated data.
 2. Run `npm run tutorial` (about 30 s). It needs python3 with `pip install weasyprint fonttools brotli`.
 3. Run `node --test tests/tutorial.test.ts` and commit the content, `data.json`, `build.json` and both PDFs together.
 

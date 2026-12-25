@@ -1,4 +1,4 @@
-// Where each presentation was left, so the Present menu can offer "Resume 7 / 12" (2D resume.js). One small record per deck on this device: { at, n, s } (the stop, outline included, the deck's
+// Where each presentation was left, so the Present menu can offer "Resume 7 / 12" (resume.js). One small record per deck on this device: { at, n, s } (the stop, outline included, the deck's
 // stop count then, and the id of the slide standing there). The slide id is what a resume opens (review 16 Dec TALK-01): slides are split per screen (decks/overlay.ts), so the same talk has
 // another count on an iPhone than on a Mac, and a talk left on one opens on the same slide on the other (a part that screen does not cut opens its slide, deck/slide-at.ts stopOfSlide).
 // A record with no slide id (made before 16 Dec) keeps the old rule: a count that has changed starts from the beginning. The first stop or the last (the talk is over) forgets it.

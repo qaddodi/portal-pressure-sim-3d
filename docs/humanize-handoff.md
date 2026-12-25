@@ -1,5 +1,7 @@
 # Humanizing the learner-facing wording: handoff (15 Dec 2026)
 
+> **History, not a to-do list.** A 15 Dec handover between two threads. The wording rules that stand are in `docs/HUMANIZED-DESIGN.md`.
+
 The owner, 15 Dec: *"...the decompensation it makes possible includes variceal bleeding and encephalopathy as well as ascites." This kind of
 language is stupid and AI. Please humanize the language in ALL THE CONTENT. This is learner facing.* A Fable thread did the first two batches and
 hands the rest to an Opus thread at his request. This note is what that thread needs. Everything described as done is on the integration branch.
@@ -42,12 +44,12 @@ He asked that the writer use its own judgment, with his `HUMANIZER.md` (in `qadd
 - **US spelling, fixed in the talk itself**, never by a print-only replacement.
 
 The cases still most worth a reader's eye: the newer 3D-authored text (the amend files, Same gradient, Two lesions, Ten years) is more figurative
-than the copied 2D talks, and the say lines are deliberately spoken, so judge them as speech.
+than the copied talks, and the say lines are deliberately spoken, so judge them as speech.
 
 ## 3. The guardrails (the coordinator's brief, still in force)
 
 - Never change clinical meaning, a number, a unit, a citation, a `{fact:key}` or `{talk:id}` token, a `{reading}` brace or a `[label](term)` link.
-  Where a rewrite could shift meaning, keep the original and add it to `held.md` for the owner.
+  Where a rewrite could shift meaning, keep the current wording and add it to `held.md` for the owner.
 - Do not touch the page layout code (the page builder, notes-feather, notes-bleed, the journal layout, `handout.ts` layout): another thread owns it.
 - Baveno VIII is the only guideline named on screen. No em dashes.
 

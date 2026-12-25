@@ -3,7 +3,11 @@
 // the patient list, the talks, the keyboard table and the abbreviations. Pure node; no browser. tests/tutorial.test.ts runs the same `facts()` and fails when
 // the committed data.json no longer matches, so a model change is a rebuild (npm run tutorial), never a stale PDF.
 import { readFileSync, writeFileSync } from 'node:fs';
+import { patientRuns } from '../repin-patients.mjs';
 import { createCore } from '../../src/engine/hales/host/worker-core.js';
+import { HV_READINGS, hvpgNotMeasurable, NOT_MEASURABLE, PSG, psgSev, psgWord, stentedBy } from '../../src/engine/hv-flag.ts';
+import { HVPG_CUTS, PPG_CUTS, hvpgSev, hvpgWord, ppgSev, ppgWord } from '../../src/engine/hales/portal/pressure-cuts.js';
+import { tenth } from '../../src/engine/hales/core/gap.js';
 import { UI } from '../../src/ui/strings.generated.ts';
 import { ABBREVIATIONS } from '../../src/decks/names.ts';
 import { AUTHOR, CREDIT } from '../../src/ui/shell/words.ts';
@@ -16,15 +20,33 @@ export const KEYS = ['pv', 'whvp', 'fhvp', 'hvpg', 'ppg', 'ra', 'ivc', 'map', 'l
 
 export const content = () => JSON.parse(readFileSync(new URL('tutorial/content.json', ROOT), 'utf8'));
 
+/** Keep unavailable readings out of every table and illustration. A patent vein beside a stent still calls for the PSG. */
+export function tutorialReadings(m, params) {
+  const stented = stentedBy(params);
+  const hidden = hvpgNotMeasurable(m) || stented;
+  const values = KEYS.filter((k) => Number.isFinite(m[k]) && !(hidden && HV_READINGS.includes(k)));
+  const numbers = Object.fromEntries(values.map((k) => [k, tenth(m[k])]));
+  return {
+    ...numbers,
+    hvpgWord: hidden ? (stented ? PSG.instead : NOT_MEASURABLE) : hvpgWord(numbers.hvpg),
+    hvpgSev: hidden ? null : hvpgSev(numbers.hvpg),
+    stented,
+    ppgWord: stented ? psgWord(numbers.ppg) : ppgWord(numbers.ppg),
+    ppgSev: stented ? psgSev(numbers.ppg) : ppgSev(numbers.ppg),
+  };
+}
+
+/** @typedef {{ params: Record<'drugs' | 'thrombus' | 'stenosis', Record<string, unknown>> }} Eng */
+
 /** One patient at equilibrium: the preset, then any drugs or vessel changes, settled. */
-async function run(sc) {
+export async function run(sc) {
   const out = [];
   const core = createCore((m) => out.push(m));
   await core.handle({ type: 'init' });
   await core.handle({ type: 'run', running: false });
   await core.handle({ type: 'preset', id: sc.preset, reqId: 1 });
   if (sc.drugs || sc.thrombus || sc.stenosis) {
-    const eng = core.engine();
+    const eng = /** @type {Eng} */ (core.engine());
     const p = structuredClone(eng.params);
     for (const d of sc.drugs ?? []) p.drugs[d] = true;
     for (const [e, v] of Object.entries(sc.thrombus ?? {})) p.thrombus[e] = v;
@@ -33,9 +55,10 @@ async function run(sc) {
     await core.handle({ type: 'settle' });
   }
   await core.handle({ type: 'metrics', reqId: 2 });
-  core.dispose();
   const m = out.filter((x) => x.type === 'metrics').pop().result;
-  return Object.fromEntries(KEYS.filter((k) => Number.isFinite(+m[k])).map((k) => [k, Math.round(+m[k] * 10) / 10]));
+  const readings = tutorialReadings(m, /** @type {Eng} */ (core.engine()).params);
+  core.dispose();
+  return readings;
 }
 
 /** Every scenario the content needs: all menu patients (the Patients chapter prints them all) and the content's own extras. */
@@ -51,15 +74,18 @@ export function bars() {
 }
 
 export async function facts(c = content()) {
-  const numbers = {};
-  for (const [id, sc] of Object.entries(scenarios(c))) numbers[id] = await run(sc);
-  const pin = JSON.parse(readFileSync(new URL('src/engine/PINNED.json', ROOT), 'utf8')).engine.commit;
+  const pinNow = () => JSON.parse(readFileSync(new URL('src/engine/PINNED.json', ROOT), 'utf8')).engine.commit;
+  const pin = pinNow(), entries = Object.entries(scenarios(c));
+  const readings = await patientRuns(import.meta.url, 'run', entries.map(([, sc]) => sc), 'Tutorial patient');
+  if (pinNow() !== pin) throw new Error('Engine changed while preparing the tutorial');
+  const numbers = Object.fromEntries(entries.map(([id], i) => [id, readings[i]]));
   return {
     note: 'Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.',
     engine: pin,
     author: AUTHOR,
     credit: CREDIT,
     numbers,
+    limits: { hvpgRed: HVPG_CUTS.red, ppgAmber: PPG_CUTS.amber, ppgRed: PPG_CUTS.red, psgTarget: PSG.target, patients: UI.presets.length },
     presets: UI.presets.map((p) => ({ id: p.id, group: p.group, label: p.label })),
     decks: { count: UI.decks.length, core: UI.decks.filter((d) => d.level === 'core').length },
     talks: UI.topics.map((t) => ({ label: t.label, talks: t.decks.map((d) => d.short) })),

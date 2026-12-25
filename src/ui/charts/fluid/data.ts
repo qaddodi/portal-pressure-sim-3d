@@ -1,4 +1,4 @@
-// What the fluid balance card reads from the 3D engine (2D: tool-fluid.js pin(fp) / update(fr) / paintForces). Pure: the card hands in the slide's fingerprint, the live frame and the patient's params.
+// What the fluid balance card reads from the 3D engine (tool-fluid.js pin(fp) / update(fr) / paintForces). Pure: the card hands in the slide's fingerprint, the live frame and the patient's params.
 import { fluidDay, fluidOf, pinnedForces, sinusoidForces, type Fluid, type Forces } from './model.ts';
 import { clock } from '../../../clock/frame.ts';
 import { paramsUnsettled } from '../../../scene/lobule/model.ts';

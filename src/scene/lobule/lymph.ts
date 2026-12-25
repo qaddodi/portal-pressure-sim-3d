@@ -29,7 +29,6 @@ export interface LymphRun { pts: P2[]; sib: number; side: 1 | -1; lvl: number; f
 
 const hyp = Math.hypot;
 
-interface Axis { c: Course; seg: [number, number, number, number][]; }
 
 /** Where two lines cross, looking at the last stretch of each (the crotch is at their ends): the first crossing along `a`, as the index of the segment's start on each line and the point. */
 function firstCrossing(a: readonly P2[], b: readonly P2[]): { ia: number; ib: number; p: P2 } | null {
@@ -68,7 +67,7 @@ export function lymphRuns(inp: LymphInput): LymphRun[] {
     }
   }
   for (const c of carry) {
-    // a first-generation tube's two sides begin on the terminal lymphatic they drain into (2D: the channel starts on it)
+    // a first-generation tube's two sides begin on the terminal lymphatic they drain into (the channel starts on it)
     if (c.kind === 's0') for (const side of [1, -1] as const) {
       const run = out.get(`${c.id}:${side}`);
       if (!run) continue;

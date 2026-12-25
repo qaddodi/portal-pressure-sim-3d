@@ -44,7 +44,7 @@ test('a sweep test deep in the graph takes the deep budget before a nearer test 
   assert.deepEqual([...first], ['a.test.ts']);
   assert.deepEqual(slow, ['slow.test.ts']);
   assert.ok(!depths.has('slow.test.ts'), 'a slow sweep is named, not budgeted');
-  const plan = withinBudget(depths, timings, 1, 5, first);
+  const plan = withinBudget(depths, timings, 1, 8, first);
   assert.deepEqual(plan.run, ['a.test.ts'], 'the sweep takes the room first');
   assert.deepEqual(plan.left, ['far.test.ts'], 'and what is left over is still named');
 });
@@ -69,7 +69,7 @@ test('the shared groups split the sweeps by seconds, the longest first into the 
   const t = { 'a.test.ts': 20, 'b.test.ts': 10, 'c.test.ts': 9, 'd.test.ts': 2 };
   assert.deepEqual(shareGroups(['d.test.ts', 'c.test.ts', 'b.test.ts', 'a.test.ts'], t, 2), [['a.test.ts'], ['b.test.ts', 'c.test.ts', 'd.test.ts']]);
   assert.deepEqual(shareGroups(['x.test.ts'], {}, 4), [['x.test.ts']], 'no empty groups');
-  assert.equal(SECONDS_UNKNOWN, 5);
+  assert.equal(SECONDS_UNKNOWN, 8);
 });
 
 // The real repo: the config names files that exist, and the rule reaches the tests that broke on 5 Dec.
@@ -89,7 +89,7 @@ test('tests/area-sweeps.json: every anchor is a file, every area a directory, an
 
 test('on the real repo, a change in each area runs the walks and sweeps that broke unseen on 5 Dec', () => {
   const want: Record<string, string[]> = {
-    'src/decks/ag/choose-treatment.copied.ts': ['title-two-lines.test.ts', 'notes-live-numbers.test.ts', 'labels-everywhere.test.ts'],
+    'src/decks/ag/choose-treatment.ts': ['title-two-lines.test.ts', 'notes-live-numbers.test.ts', 'labels-everywhere.test.ts'],
     'src/clinical/facts.ts': ['title-two-lines.test.ts', 'notes-live-numbers.test.ts', 'sheet-content-fits.test.ts', 'sheet-detents.test.ts'],
     'src/scene/camera/shots.ts': ['labels-everywhere.test.ts', 'figure-leads-sweep.test.ts', 'heart-name-beside.test.ts', 'labels-asked-drawn.test.ts', 'sheet-detents.test.ts', 'sheet-content-fits.test.ts'],
     'src/scene/labels/geometry.ts': ['labels-everywhere.test.ts', 'figure-leads-sweep.test.ts'],

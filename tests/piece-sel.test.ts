@@ -1,5 +1,6 @@
 // A tap on a PIECE of a split vein selects the vein (plan 17, Mohammad 22 Nov: "the mural cast disappears inside the blood vessel"). The engine reads thrombus, stenosis and stent under the
 // vein's own key (`partOf`), so a card that wrote the piece's key did nothing to the patient and drew the clot on that piece alone.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JUNCTION_PIECES, partOf } from '../src/engine/hales/portal/topology.js';
@@ -40,21 +41,22 @@ test('every piece of every split vein selects the vein, and its sliders and sten
   assert.ok(walked >= 18, `walked ${walked}`);
 });
 
-test('"Stent open" on a piece deletes the vein\'s key', () => {
-  const sel = normalizeSel({ type: 'edge', id: 'PV_TRUNK_1' })!;
-  const card = cardFor(sel) as J;
-  const stent = (card.verbs as J[]).find((v) => v.id === 'stent');
-  if (!stent) return;   // (shown only where the card has one)
-  let out: J = null;
-  stent.run({ update: (fn: J) => { out = fn({ thrombus: { PV_TRUNK: 0.66 }, stenosis: { PV_TRUNK: 0.4 } }); } });
-  assert.deepEqual(out, { thrombus: {}, stenosis: {} });
+test('"Stent open" (the hepatic artery and its branches: no vein carries the verb now) deletes that vessel\'s narrowing and clot, and no other', () => {
+  for (const id of ['A_HEP', 'A_HR', 'A_HL']) {
+    const card = cardFor(normalizeSel({ type: 'edge', id })!) as J;
+    const stent = (card.verbs as J[]).find((v) => v.id === 'stent');
+    assert.ok(stent, `${id}: the card offers it`);
+    let out: J = null;
+    stent!.run({ update: (fn: J) => { out = fn({ thrombus: { [id]: 0.66, PV_TRUNK: 0.5 }, stenosis: { [id]: 0.4 } }); } });
+    assert.deepEqual(out, { thrombus: { PV_TRUNK: 0.5 }, stenosis: {} }, id);
+  }
 });
 
 test('migration: params saved with a piece key load under the vein (the larger value when both are there)', () => {
-  assert.deepEqual(migratePieceKeys({ thrombus: { PV_TRUNK_1: 0.66 } }), { thrombus: { PV_TRUNK: 0.66 } });
-  assert.deepEqual(migratePieceKeys({ stenosis: { PV_TRUNK_1: 0.3, PV_TRUNK: 0.5, A_HEP: 0.2 } }).stenosis, { PV_TRUNK: 0.5, A_HEP: 0.2 });
+  assert.deepEqual(migratePieceKeys({ thrombus: { PV_TRUNK_1: 0.66 } } as object as Params), { thrombus: { PV_TRUNK: 0.66 } });
+  assert.deepEqual(migratePieceKeys({ stenosis: { PV_TRUNK_1: 0.3, PV_TRUNK: 0.5, A_HEP: 0.2 } } as object as Params).stenosis, { PV_TRUNK: 0.5, A_HEP: 0.2 });
   const same = { thrombus: { PV_TRUNK: 0.66 }, stenosis: {} };
-  assert.equal(migratePieceKeys(same), same);
+  assert.equal(migratePieceKeys(same as object as Params), same);
 });
 
 test('a 0.66 thrombus from a tap on the lower portal vein narrows both pieces by its share (the drawn width times sqrt(1 - 0.9 x 0.66), give or take the tube\'s distension), and its clot runs the whole vein across both pieces with no step', async () => {
@@ -88,7 +90,7 @@ test('a 0.66 thrombus from a tap on the lower portal vein narrows both pieces by
   assert.ok(D('PV_TRUNK_1') >= D('PV_TRUNK') - 0.05, `PV_TRUNK_1 ${D('PV_TRUNK_1')} distends at least as the trunk's ${D('PV_TRUNK')}`);
   const h = drawnHost('PV_TRUNK')!, sw = swellsOf(h, frame.D), us = clotUniforms(h, 0.66, sw.cava ?? 1, 'PV_TRUNK');
   assert.equal(us.length, h.pieces.length, 'every piece of the vein carries the clot');
-  // the clot's span across all the pieces is 2D's clotSpan(0.66) of the whole vein: share f runs 0 at 0.2548 and 1 at 0.7452 of the vein (plan 26)
+  // the clot's span across all the pieces is clotSpan(0.66) of the whole vein: share f runs 0 at 0.2548 and 1 at 0.7452 of the vein (plan 26)
   const rs = pieceRanges(h);
   assert.ok(Math.abs(us[0]!.f0 * ((0.7452 - 0.2548) * h.length) + 0.2548 * h.length - rs[0]![0]) < 1e-6);
   for (let k = 1; k < us.length; k++) assert.ok(Math.abs((us[k - 1]!.f0 + us[k - 1]!.df) - us[k]!.f0) < 1e-9, `no gap or step at the joint of pieces ${k - 1} and ${k}`);

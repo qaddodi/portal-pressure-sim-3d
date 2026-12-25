@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { tokensOf } from '../src/ui/text/tokens.ts';
-import { tileKeys, shownBy } from '../src/ui/deck/from2d/card-tiles.js';
+import { tileKeys, shownBy } from '../src/ui/deck/kit/card-tiles.js';
 import { copiedDecks } from './helpers-deck-chain.ts';
 import { AT_FP } from '../src/ui/charts/profile/layout.generated.js';
 import { toolPlane, readKeys } from '../src/ui/charts/plane/model.ts';
@@ -23,9 +23,14 @@ const printedByTool = (tool: { kind?: string; of?: string; plane?: unknown } | u
   if (tool?.kind === 'path') return tool.of === 'first-visit' ? ['lsm', 'plt'] : tool.of === 'stopcarv' ? ['lsm', 'ssm'] : [];
   return [];
 };
+/** A catheter tracing whose wedge leaks prints the leaking wedge's own WHVP, and the HVPG taken from it while the result stands (hvpg-script.js LOW_SCRIPT, LEAK_SCRIPT). */
+const leakPrinted = (s: Record<string, unknown>): string[] => {
+  const c = (s.params as { catheter?: { communication?: boolean; beyond?: boolean } } | undefined)?.catheter;
+  return (s.tool as { kind?: string } | undefined)?.kind !== 'hvpg' || !c?.communication || c.beyond ? [] : s.cath === 'result' ? ['whvpLeak', 'hvpgLeak'] : ['whvpLeak'];
+};
 const shownOf = (s: Record<string, unknown>): Set<string> => new Set([
   ...(tileKeys(s, false) as string[]), ...(tileKeys(s, true) as string[]), ...((s.key as string[] | undefined) ?? []), ...(shownBy(s) as string[]),
-  ...PRINTS[(s.tool as { kind?: string } | undefined)?.kind ?? ''] ?? [], ...printedByTool(s.tool as never),
+  ...PRINTS[(s.tool as { kind?: string } | undefined)?.kind ?? ''] ?? [], ...printedByTool(s.tool as never), ...leakPrinted(s),
   // (a trial card with `pressure` draws the HVPG scale and prints the slide's HVPG and the one before it: charts/trial pressureLayout, 29 Nov)
   ...((s.tool as { kind?: string; pressure?: boolean } | undefined)?.kind === 'trial' && (s.tool as { pressure?: boolean }).pressure ? ['hvpg'] : []),
 ]);

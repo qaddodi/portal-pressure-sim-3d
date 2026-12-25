@@ -8,7 +8,7 @@ import { createQuiet, RUSH_BUDGET_MS, type QuietEnv } from '../src/clock/idle.ts
 import { sceneSource } from './helpers/scene-source.ts';
 
 type Priv = {
-  figureView: string; hideLeftBehind: boolean; fadeNow: number; microReady: boolean; microPrimedNow: boolean; lobuleReadyNow: boolean; diveHeld: boolean;
+  figureView: string; hideLeftBehind: boolean; fadeNow: number; microReady: boolean; microPrimedNow: boolean; lobuleReadyNow: boolean; diveHeld: boolean; drawAhead: unknown;
   dive: { visible: boolean }; livePoint: unknown; rig: { camera: { position: { copy(v: unknown): void } }; goTo: (...a: unknown[]) => void };
   diveReady: { step(now: number): void; value: number }; fadeBody(): void; buildMicro(): void; microStep(): boolean; buildMicroIdle(u?: boolean): void;
   goTo(shot: unknown, room: unknown, now: number, ms?: number): void; holdRoom(r: unknown): void;
@@ -37,6 +37,59 @@ test('a dive into the lobule waits for its 3D parts: the camera does not move un
   assert.equal(sc.diveHeld, false);
   sc.goTo('lobule:triad', room, 0);
   assert.equal(moves.length, 2, 'once ready, moves go straight through');
+});
+
+test('and the dive waits until the view is on the chip too, drawn off screen while the body is still up (Mohammad, 22 Dec: "the screen goes black until it loads")', async () => {
+  const { CelScene } = await import('../src/scene/scene.ts');
+  const sc = new CelScene() as unknown as Priv & { drawAhead: unknown; onChip: Set<string> };
+  const moves: unknown[][] = [];
+  sc.rig.goTo = (...a: unknown[]) => { moves.push(a); };
+  sc.buildMicroIdle = () => {};
+  const left: number[] = [];
+  sc.drawAhead = () => { let n = 3; const i = left.push(n) - 1; return { what: '', step: () => { left[i] = --n; return n > 0; } }; };
+  sc.figureView = 'lobule'; sc.goTo('lobule', room, 0, 1200);
+  while (!sc.onChip.has('lobule')) { assert.equal(moves.length, 0, 'not before the lobule is on the chip'); sc.microStep(); }
+  assert.equal(moves.length, 1, 'then the held move starts');
+  assert.equal(sc.microPrimedNow, false, 'the sinusoid is not waited for');
+  while (!sc.microStep()) { /* the sinusoid's, at the slot's own pace */ }
+  assert.deepEqual(left, [0, 0], 'both views drawn, each once');
+  assert.equal(sc.microPrimedNow, true);
+});
+
+test('a Sinusoid dive held on the Lobule leaves the Lobule drawn (Mohammad, 22 Dec: "still black screen when I hit sinusoid from lobule")', async () => {
+  const { CelScene } = await import('../src/scene/scene.ts');
+  const { lobuleShot } = await import('../src/scene/lobule/shots.ts');
+  const { clock } = await import('../src/clock/frame.ts');
+  type Held = Priv & {
+    lobule: { group: { visible: boolean } }; micro: { lobule: { group: { visible: boolean } }; sinus: { prepareShapeStep(): boolean } }; sinFrame: { visible: boolean };
+    sinus: { diveShareNow: number | null }; setView(v: string, now: number): void; update(now: number): boolean; resize(w: number, h: number): void; sinusStep(): boolean;
+  };
+  const sc = new CelScene({ joins: 'old' }) as unknown as Held;
+  sc.buildMicroIdle = () => {};
+  sc.resize(402, 874);
+  const phone = { x: 0, y: 0, w: 402, h: 874 };
+  let now = clock.now();
+  sc.setView('lobule', now); sc.goTo(lobuleShot('lobule'), phone, now, 0);
+  while (!sc.lobuleReadyNow) sc.microStep();
+  const frames = () => { for (let i = 0; i < 20; i++) sc.update(now += 100); };
+  const drawn = (when: string) => {
+    assert.equal(sc.sinFrame.visible, false, `${when}: nothing of the sinusoid is drawn at the lobule`);
+    assert.equal(sc.dive.visible, true, `${when}: the lobule's frame stays`);
+    assert.equal(sc.lobule.group.visible, true, `${when}: the flat lobule stays`);
+    assert.equal(sc.micro.lobule.group.visible, true, `${when}: and the 3D lobule`);
+  };
+  frames();
+  sc.setView('sinusoid', now); sc.goTo('play', phone, now, 1200);
+  assert.equal(sc.diveHeld, true);
+  frames();
+  assert.equal(sc.microReady, false);
+  drawn('the sinusoid not built');
+  while (sc.sinusStep()) { /* its shapes and pieces, not yet on the chip */ }
+  sc.drawAhead = () => ({ what: '', step: () => true });
+  frames();
+  assert.equal(sc.diveHeld, true);
+  assert.equal(sc.sinus.diveShareNow, 0, 'the wait is the flight\'s first frame');
+  drawn('built, not yet on the chip');
 });
 
 test('a held dive is dropped when the view changes back before the parts are ready', async () => {

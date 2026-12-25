@@ -1,12 +1,12 @@
-// The sinusoid's cells, pores, nuclei and canaliculi stand where the 2D app puts them: the values below were read from the 2D file (sinusoid-gl.js) at b3058ef3.
+// The sinusoid's cells, pores, nuclei and canaliculi stand where the shader puts them: the values below were read from sinusoid-gl.js at b3058ef3.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { SEED, UM, canaliculusAt, cellEdge, cellOf, edgeAt, h1, nucAt, poreAt, poreOpenness } from '../src/scene/sinusoid/layout.ts';
-import { createGeom } from '../src/scene/sinusoid/traffic.copied.js';
+import { createGeom } from '../src/scene/sinusoid/traffic.js';
 
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} vs ${b}`);
 
-test('the shared hash and the placements equal the 2D app\'s', () => {
+test('the shared hash and the placements equal the recorded values', () => {
   close(h1(0, 29), 0.6422045826911926); close(h1(5, 71), 0.5854834318161011); close(h1(17, 3), 0.9185378551483154);
   [0.9954320788383484, 27.02842628955841, 46.37658083438873, 70.41881895065308, 97.42042011022568].forEach((v, j) => close(cellEdge(j, SEED.plateUp), v));
   [-2.6489572933523506, 23.930288848978954, 46.568528994707705].forEach((v, j) => close(canaliculusAt(j, SEED.plateDn), v));

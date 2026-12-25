@@ -10,20 +10,28 @@ const mem = new Map<string, string>();
 
 const { bootEngine } = await import('../src/engine/boot.ts');
 const { useEngine } = await import('../src/engine/store.ts');
-const { createCore } = await import('../src/engine/hales/host/worker-core.js');
+const { createAppCore } = await import('./helpers/app-worker.ts');
 const { loadPatient } = await import('../src/ui/patients/index.ts');
 const { useShell } = await import('../src/ui/shell/store.ts');
 const { openSharedFromAddress } = await import('../src/ui/shell/share-wire.ts');
-const { encodeShare } = await import('../src/ui/deck/from2d/share-link.js');
-const { saveYours, readYours } = await import('../src/ui/readings/copied/yours-store.copied.js');
+const { encodeShare } = await import('../src/ui/deck/kit/share-link.js');
+const { saveYours, readYours } = await import('../src/ui/readings/kit/yours-store.js');
 const { yoursRecord, YOURS_MAX } = await import('../src/engine/hales/portal/yours.js');
-const { SHARE_WORDS } = await import('../src/ui/shell/share.ts');
+const { SHARE_WORDS, shareUrl, readShare } = await import('../src/ui/shell/share.ts');
+const { shareNow } = await import('../src/ui/shell/share-wire.ts');
+const { openHistory } = await import('../src/ui/histories/open.ts');
+const { timeline } = await import('../src/ui/timeline/index.ts');
+const { updateParams } = await import('../src/ui/action/params.ts');
+const { replayAction } = await import('../src/ui/action/send.ts');
+const { engine: engineNow, latest } = await import('../src/engine/index.ts');
 import type { WorkerLike } from '../src/engine/client.ts';
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const booted: WorkerLike[] = [];
 function engine(): WorkerLike {
   const w: WorkerLike = { onmessage: null, onerror: null, postMessage(msg) { setTimeout(() => { void core.handle(msg as never); }, 0); }, terminate() { core.dispose(); } };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  booted.push(w);
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   return w;
 }
 const RECIPE = { f: 'sinus', p: { sinus: 0.97 } };
@@ -56,4 +64,37 @@ test('H1 end to end: a full list is left as it was by a link for a patient this 
   assert.ok(readYours().some((r: { id: string }) => r.id === oldest.id));
   assert.equal(useEngine.getState().presetId, 'healthy', 'nothing opened');
   assert.equal(useShell.getState().toast?.text, SHARE_WORDS.listFull);
+});
+
+test('a model patient\'s link reopens the patient on their day, with the history and what was done to them', async () => {
+  mem.clear();
+  for (const w of booted) w.terminate?.();   // (the engines of the tests above would go on posting their own patient's frames)
+  await bootEngine(engine(), 'healthy');
+  const read = async () => ((await engineNow().request({ type: 'snapshot' })) as unknown as { snap: { day: number; params: { drugs: Record<string, unknown> } } }).snap;
+  const hvpg = async () => (await wait(200), latest.frame!.metrics.hvpg as number);
+  const doneTo = () => timeline.entries().filter((e) => e.kind === 'change').map((e) => `${e.day} ${e.action ? 'action' : 'change'}`);
+  // the learner: the ascites course as it stands today, then carvedilol, a month, a tap, another month
+  assert.equal(await openHistory('hist-ascites', { as: 'quiet' }), true);
+  const today = (await read()).day;
+  updateParams((p) => { p.drugs.carvedilol = true; }, { label: 'Carvedilol' }); timeline.noteChange('Carvedilol'); timeline.flush();
+  timeline.jump(30, '1 month', true);
+  await read();
+  replayAction({ kind: 'paracentesis', mL: 3000, albumin: true });
+  timeline.jump(30, '1 month', true);
+  const sent = await read();
+  assert.equal(sent.day, today + 60);
+  const before = { hvpg: await hvpg(), done: doneTo() };
+  const link = new URL(shareUrl(shareNow(), 'https://example.org/preview/')).hash;
+
+  assert.equal(await loadPatient('healthy', { as: 'quiet' }), true);
+  assert.equal(await openSharedFromAddress(link), true);
+  const got = await read();
+  assert.equal(useEngine.getState().presetId, 'hist-ascites', 'the model patient, not the preset they began from');
+  assert.equal(got.day, sent.day);
+  assert.equal(got.params.drugs.carvedilol, true);
+  assert.deepEqual(doneTo(), before.done, 'History reads the same');
+  const after = await hvpg();
+  assert.ok(Math.abs(after - before.hvpg) < 0.5, `HVPG ${after} against ${before.hvpg}`);
+  // and the link made from the reopened patient says the same course
+  assert.deepEqual(readShare(new URL(shareUrl(shareNow(), 'https://e.org/')).hash, ['healthy'])?.course, readShare(link, ['healthy'])?.course);
 });

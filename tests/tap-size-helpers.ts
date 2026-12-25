@@ -2,7 +2,7 @@
 // an iPad and a mouse screen, and whether it clears the rule in docs/HUMANIZED-DESIGN.md section 3a (44 px on touch, 36 on a mouse; an invisible ring does not count).
 // A reader of rules, not a layout engine: a height that no rule states is estimated from font size, line height, padding and border and marked as estimated.
 import { readFileSync, readdirSync } from 'node:fs';
-import { layoutClassOf } from '../src/ui/layout/rules2d.ts';
+import { layoutClassOf } from '../src/ui/layout/card-rules.ts';
 import { parseCss, stylesheets, splitSel, spec, cmpSpec, layerRank, type Rule } from './css-parse.ts';
 
 export const TOUCH_MIN = 44, MOUSE_MIN = 36;

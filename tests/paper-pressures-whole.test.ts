@@ -5,6 +5,7 @@
 // (his pick, 14 Dec, "Keep typed numbers as published"), so a decimal beside mmHg is allowed only where the talk's own text types that very number.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { learnerSlide } from '../src/decks/say/learner.ts';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { summaryTableHTML } from '../src/ui/deck/notes-table.ts';
@@ -30,7 +31,7 @@ test('no talk\'s printed notes print a pressure or a gradient with a decimal: wo
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
     const fps = d.slides.map(() => fp);
-    const text = words(handoutHTML(d, fps)), typed = JSON.stringify(d);
+    const text = words(handoutHTML(d, fps)), typed = JSON.stringify([d, d.slides.map((x) => learnerSlide(id, x))]);
     // (the wedged and the sinusoidal pressure a slide's line sets side by side keep a tenth each, 18 Dec: tokens.ts TENTHS_PAIR)
     const pair = d.slides.some((x) => hasTenthsPair(x.line ?? ''));
     const at = (i: number, n: number): string => text.slice(Math.max(0, i - 50), i + n).replace(/\s+/g, ' ');

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { readFileSync } from 'node:fs';
-import { createLookGlide, type GlideEnv } from '../src/looks/glide.ts';
+import { createLookGlide, viewTransition, type GlideEnv } from '../src/looks/glide.ts';
 import type { LookId } from '../src/looks/looks.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
@@ -22,6 +22,17 @@ test('the first look is applied at once, a change goes through the transition wi
   g.change('navy' as LookId);
   await Promise.resolve();
   assert.deepEqual(log, ['transition', 'page:navy', 'figure:navy', 'drawn']);
+});
+
+test('a fade the browser aborts (a turned screen, a newer change) is no unhandled rejection, and the look is still applied', async () => {
+  const loose: unknown[] = [], hear = (e: unknown) => { loose.push(e); };
+  process.on('unhandledRejection', hear);
+  let applied = 0;
+  viewTransition({ startViewTransition: (cb) => { void cb(); return { ready: Promise.reject(new Error('Transition was aborted because of invalid state. Viewport size changed')) }; } }, async () => { applied++; });
+  await new Promise((r) => setImmediate(r));
+  process.off('unhandledRejection', hear);
+  assert.deepEqual(loose, []);
+  assert.equal(applied, 1);
 });
 
 test('the same look again does nothing; Reduce Motion and a hidden page apply at once', () => {

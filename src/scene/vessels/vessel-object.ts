@@ -10,8 +10,9 @@ import { PALETTES, type Palette } from '../palette.ts';
 import { VESSEL_FS, VESSEL_VS } from './shaders.ts';
 import type { BloodShared } from '../blood/field.ts';
 import { CLOT_TONES } from '../disease/clot-uniforms.ts';
+import { CHEV_UNIFORMS } from '../blood/chevron-uniforms.ts';
 import type { MapGuest } from '../circuit/map-sewn.ts';
-import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.copied.ts';
+import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.ts';
 import type { LookId } from '../palette.ts';
 import { CIRCUIT_ATTRIBUTES, withCircuitAttributes } from '../circuit/geometry.ts';
 import { CASING, RIM_A, RIM_INK, SHADOW, SHADOW_DEPTH, SHADOW_DEPTH_MAP, SHADOW_PX } from './cel-ink.ts';
@@ -51,7 +52,7 @@ export interface VesselOptions extends Omit<CelOptions, 'tone'> {
   lensIndex: number;
   /** how the width follows the engine's diameter (network.ts widthKind) */
   widthKind: 0 | 1 | 2;
-  /** arteries keep their own colour under every lens (the 2D figure's rule) */
+  /** arteries keep their own colour under every lens (the figure's rule) */
   artery?: boolean;
   /** the width in the Circuit (see circuitWidth): map units, or -1 for the engine's diameter; 1 when circBoost applies; the least width. Default by `widthKind`. */
   circW?: readonly [number, number, number, number];
@@ -61,7 +62,7 @@ export interface VesselOptions extends Omit<CelOptions, 'tone'> {
   shadow?: boolean;
 }
 
-/** 2D stage-tubes.js widthAt at the Circuit (t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) and the boost, an artery 3 (finer shunts less), a liver bed 8 and the boost. */
+/** widthAt at the Circuit (t = 1): a vein clamp(vesselPx(D) * 0.95, 6, 15) and the boost, an artery 3 (finer shunts less), a liver bed 8 and the boost. */
 export const circuitWidth = (widthKind: 0 | 1 | 2, fine = 1): readonly [number, number, number, number] => (widthKind === 1 ? [CIRC_ARTERY * fine, 0, 0, MIN_PX.artery] : widthKind === 2 ? [CIRC_BED, 1, 0, MIN_PX.bed] : [-1, 1, 0, MIN_PX.vein]);
 
 /** Every per-vertex attribute a built tube carries for the vessel shader. `lensR` (a fan's stretch of the host's colour ramp) and `tipK` (a fan's fading tip) were left off this list, so `withRk` dropped them and every course of a fan wore the whole ramp
@@ -125,6 +126,9 @@ const lookOf = (p: Palette): LookId => ((Object.keys(PALETTES) as LookId[]).find
 /** The uniforms a tube's reach reads live (bounds.ts). */
 const tu0 = (m: ShaderMaterial): { inflate: { value: unknown }; hiPx: { value: unknown } } => ({ inflate: m.uniforms.inflate!, hiPx: m.uniforms.hiPx! });
 
+/** A vessel another one meets: its data texel, the diameter its tube was built at, its width rule. */
+export interface VesselTie { id: string; index: number; baseD: number; widthKind: number }
+
 export class VesselObject extends CelObject {
   readonly artery: boolean;
 
@@ -144,13 +148,29 @@ export class VesselObject extends CelObject {
         inkColor: { value: new Color() }, shadeK: { value: 0.62 }, dotted: { value: 0 }, inkOn: { value: 1 },
         mapDepth: { value: 0 }, mouthDepth: { value: new Vector2(-1, -1) }, frontDepth: { value: 0 }, shadowPx: { value: SHADOW_PX }, shadowDepth: { value: SHADOW_DEPTH }, shadowDepthC: { value: SHADOW_DEPTH_MAP }, shadowA: { value: SHADOW.light.a }, shadowCol: { value: new Color() }, shadowEnd: { value: new Vector2(0, 0) },
         clotA: { value: new Vector4() }, clotP: { value: new Vector4() }, ...CLOT_TONES,
-        liveW: { value: 1 }, skinWeld: { value: new Vector3(1, 1, 1) }, skinWeldC: { value: new Vector2(1, 1) }, lensSmooth: { value: 0 }, lensSpan: { value: new Vector2(0, 1) }, mateK: { value: new Vector2(1, 1) }, mateCut: { value: new Vector2(0, 1) }, mate0: { value: new Vector3(-1, 1, 0) }, mate1: { value: new Vector3(-1, 1, 0) }, cmate0: { value: new Vector3(-1, 1, 0) }, cmate1: { value: new Vector3(-1, 1, 0) }, nbrHostOn: { value: new Vector2(0, 0) }, nbrHostP: { value: Array.from({ length: 6 }, () => new Vector4()) }, nbrHostM: { value: Array.from({ length: 6 }, () => new Vector3(-1, 1, 0)) }, hostGP: { value: [new Vector4(), new Vector4(), new Vector4()] }, hostGM: { value: [new Vector3(-1, 1, 0), new Vector3(-1, 1, 0), new Vector3(-1, 1, 0)] }, nbrGuestOn: { value: 0 }, cease: { value: new Vector2(0, 0) }, ceaseMax: { value: new Vector2(0, 0) }, bury: { value: new Vector2(0, 0) }, skinCut: { value: new Vector2(SKIN_CUT_NONE[0], SKIN_CUT_NONE[1]) }, skinCutC: { value: new Vector2(SKIN_CUT_C_NONE[0], SKIN_CUT_C_NONE[1]) }, skinHole: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, skinHole2: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, nbrOn: { value: 0 }, nbrMap: { value: 0 }, nbrW0: { value: new Vector4() }, nbrW1: { value: new Vector4() }, nbrMate: { value: new Vector3(-1, 1, 0) }, stump: { value: new Vector4(0, 0, 0, 0) }, stentU: { value: new Vector4(0, 0, 1, 0) }, braidU: { value: new Vector4(0, 0, 1, 7) }, stentRev: { value: 1 }, stentT0: { value: 0 }, stentWire: { value: new Vector4(0.9, 0.8, 0.5, 0) }, stentGoldC: { value: new Vector4(0.7, 0.5, 0.1, 0) }, seamA: { value: [new Vector4(), new Vector4()] }, seamB: { value: [new Vector4(), new Vector4()] }, px: { value: opts.px }, res: shared.res, hiColor: { value: new Color() }, hiOn: { value: 0 }, hiDir: { value: 0 }, hiOffset: { value: 0 }, hiAhead: { value: 1 }, hiBehind: { value: 1 }, hiEnds: { value: new Vector2(HI_NONE, HI_NONE) }, hiFade: { value: 1 }, hiPx: { value: 1.6 },
+        liveW: { value: 1 }, skinWeld: { value: new Vector3(1, 1, 1) }, skinWeldC: { value: new Vector2(1, 1) }, lensSmooth: { value: 0 }, lensSpan: { value: new Vector2(0, 1) },
+        mateK: { value: new Vector2(1, 1) }, mateCut: { value: new Vector2(0, 1) }, mate0: { value: new Vector3(-1, 1, 0) }, mate1: { value: new Vector3(-1, 1, 0) },
+        cmate0: { value: new Vector4(-1, 1, 0, 1) }, cmate1: { value: new Vector4(-1, 1, 0, 1) }, nbrHostOn: { value: new Vector2(0, 0) },
+        nbrHostP: { value: Array.from({ length: 6 }, () => new Vector4()) }, nbrHostM: { value: Array.from({ length: 6 }, () => new Vector4(-1, 1, 0, 1)) },
+        hostGP: { value: [new Vector4(), new Vector4(), new Vector4()] }, hostGM: { value: Array.from({ length: 3 }, () => new Vector4(-1, 1, 0, 1)) }, nbrGuestOn: { value: 0 },
+        cease: { value: new Vector2(0, 0) }, ceaseMax: { value: new Vector2(0, 0) }, bury: { value: new Vector2(0, 0) },
+        skinCut: { value: new Vector2(SKIN_CUT_NONE[0], SKIN_CUT_NONE[1]) }, skinCutC: { value: new Vector2(SKIN_CUT_C_NONE[0], SKIN_CUT_C_NONE[1]) },
+        skinHole: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, skinHole2: { value: new Vector2(SKIN_HOLE_NONE[0], SKIN_HOLE_NONE[1]) }, nbrOn: { value: 0 },
+        nbrMap: { value: 0 }, nbrW0: { value: new Vector4() }, nbrW1: { value: new Vector4() }, nbrMate: { value: new Vector3(-1, 1, 0) },
+        stump: { value: new Vector4(0, 0, 0, 0) }, stentU: { value: new Vector4(0, 0, 1, 0) }, braidU: { value: new Vector4(0, 0, 1, 7) }, stentRev: { value: 1 },
+        stentT0: { value: 0 }, stentWire: { value: new Vector4(0.9, 0.8, 0.5, 0) }, stentGoldC: { value: new Vector4(0.7, 0.5, 0.1, 0) },
+        seamA: { value: [new Vector4(), new Vector4()] }, seamB: { value: [new Vector4(), new Vector4()] }, px: { value: opts.px }, res: shared.res,
+        hiColor: { value: new Color() }, hiOn: { value: 0 }, hiDir: { value: 0 }, hiOffset: { value: 0 }, hiAhead: { value: 1 }, hiBehind: { value: 1 },
+        hiEnds: { value: new Vector2(HI_NONE, HI_NONE) }, hiFade: { value: 1 }, hiPx: { value: 1.6 },
         markDark: { value: rawColor(LENS_SHARED.chevron) }, markLight: { value: rawColor(LENS_SHARED.chevronLight) }, markRev: { value: rawColor(LENS_TOKENS.light.flowReversed) },
         circT: circuit.circT, circRot: circuit.circRot, circM: circuit.circM, circTrack: circuit.circTrack, circTrackSize: circuit.circTrackSize, circRow: { value: -1 }, circFlat: { value: 0 }, circAnchA: { value: new Vector3() }, circAnchC: { value: new Vector3() }, circBoost: circuit.circBoost, circPerPx: circuit.circPerPx, circW: { value: new Vector4(...(opts.circW ?? circuitWidth(opts.widthKind))) }, circCap: { value: new Vector2(opts.circCap?.[0] ?? 0, opts.circCap?.[1] ?? 0) },
-        glowK: { value: 1 }, fadeMode: { value: 0 }, fadeA: { value: new Vector4(0, 1, 1, 1) }, fadeLine: { value: new Vector4(0, 0, 0, 1) }, fadeKeep: { value: 0 }, mapFade: { value: new Vector3(0, 1, 0) }, cavaEnd: { value: new Vector2(0, 1) }, cavaCut: { value: 0 }, cavaA: { value: 1 }, solidK: { value: 1 }, veilK: { value: 1 }, cavaRef: { value: new Vector2(0, 1) },
+        glowK: { value: 1 }, fadeMode: { value: 0 }, fadeA: { value: new Vector4(0, 1, 1, 1) }, fadeLine: { value: new Vector4(0, 0, 0, 1) }, fadeKeep: { value: 0 },
+        mapFade: { value: new Vector3(0, 1, 0) }, cavaEnd: { value: new Vector2(0, 1) }, cavaCut: { value: 0 }, cavaA: { value: 1 },
+        solidK: { value: 1 }, veilK: { value: 1 }, veilCopy: { value: 0 }, cavaRef: { value: new Vector2(0, 1) },
         lensUse: { value: this.artery ? 0 : 1 }, streamTex: blood.streamTex, chainTex: blood.chainTex, projY: blood.projY, dpr: blood.dpr, casingA: { value: 0.64 }, quietK: { value: 0 }, wedge: { value: new Vector4(0, 0.02, 0.6, 0) }, wedgeD: { value: new Vector4(0, 0, -1, 0.02) }, wedgeCol: { value: new Color() }, pageCol: { value: new Color() }, casingCircA: { value: 0.64 }, inkColorCirc: { value: new Color() }, rimInk: { value: new Vector4(0, 0, 0, 0) }, widthKind: { value: opts.widthKind }, lensIndex: { value: opts.lensIndex }, smokeOn: { value: 0 },
         lensGradA: lens.lensGradA, lensLaneA: lens.lensLaneA, lensModeA: lens.lensModeA, lensRawA: lens.lensRawA, lensGradB: lens.lensGradB, lensLaneB: lens.lensLaneB, lensModeB: lens.lensModeB, lensRawB: lens.lensRawB,
         laneColA: lens.laneColA, laneColB: lens.laneColB, lensMix: lens.lensMix,
+        ...CHEV_UNIFORMS,
         ...vdbgUniforms('tube'),   // (the inspector's view of the tubes: none without ?inspect, debug-view.ts)
         // (the organ veil: organ-veil/, one set shared by every vessel; ovlSink is the vessel's own, the occlusion table's)
         tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC, ovlSink: { value: 0 },
@@ -168,7 +188,8 @@ export class VesselObject extends CelObject {
     (this as unknown as { toon: ShaderMaterial }).toon = toon;
     // the ink is part of this draw now: its mesh goes, and `ink.uniforms` becomes the handle on the merged material's own uniforms
     this.group.remove(this.group.children[0]!);
-    toon.uniforms.nbrMate2 = { value: new Vector3(-1, 1, 0) };   // (a fork host's second mate: none until neighbour.ts secondMateOf names one)
+    toon.uniforms.nbrRoute = { value: new Vector4(-1, 1, 0, 1) };
+    this.toon.uniforms.nbrMate2 = { value: new Vector4(-1, 1, 0, 1) };   // (a fork host's second mate: none until neighbour.ts secondMateOf names one)
     const iu = this.ink.uniforms, tu = toon.uniforms;
     iu.color = tu.inkColor!; iu.hiColor = tu.hiColor!; iu.inflate = tu.inflate!; iu.px = tu.px!; iu.res = tu.res!; iu.len = tu.len!; iu.reveal = tu.reveal!;
     for (const k of ['hiOn', 'hiDir', 'hiOffset', 'hiAhead', 'hiBehind', 'hiEnds', 'hiFade', 'hiPx']) iu[k] = tu[k]!;
@@ -210,6 +231,21 @@ export class VesselObject extends CelObject {
     if (!this.shadowMesh) return;
     if (this.revealed && !this.skinHidden && !this.isDotted) this.shadowMesh.layers.set(VESSEL_LAYER); else this.shadowMesh.layers.disableAll();
   }
+  /** The index's two sets of triangles: every ring, then the body's own share (body-rings.ts); [0, 0] when they are the same. */
+  private ringSets: readonly [number, number] = [0, 0];
+  setBodyRings(thin: readonly number[] | null): void {
+    const g = this.toonMesh.geometry, all = g.index!;
+    if (!thin) return;
+    const both = new (all.array.constructor as Uint32ArrayConstructor)(all.count + thin.length);
+    both.set(all.array); both.set(thin, all.count);
+    g.setIndex(new BufferAttribute(both, 1));
+    this.ringSets = [all.count, thin.length]; this.drawRings(true);
+  }
+  /** Draws the body's rings, or every ring (the Circuit, and the change to it). */
+  drawRings(body: boolean): void {
+    const [all, thin] = this.ringSets;
+    if (thin) this.toonMesh.geometry.setDrawRange(body ? all : 0, body ? thin : all);
+  }
   private isDotted = false;
   override setReveal(r: number): void { super.setReveal(r); this.revealed = r > 0; this.syncShadow(); }
   /** The fade of the shadow's band over each end that joins another vessel, in this vessel's radii (0: a free end): vessels/shadow.ts. */
@@ -231,7 +267,7 @@ export class VesselObject extends CelObject {
     { const [r, g, b] = CASING[look].rgb; (u.inkColor!.value as Color).setRGB(r / 255, g / 255, b / 255, LinearSRGBColorSpace); }   // (the look's casing ink, tokens.css --casing-rgb)
     u.shadeK!.value = p.shade;
     rawColor(p.body, u.pageCol!.value as Color);   // (the plate: where the back tier eases to on a turn)
-    // the 2D look's line: its casing ink (set above, p.ink) at its casing alpha, and a dark lumen's light rim on the dark looks
+    // the look's line: its casing ink (set above, p.ink) at its casing alpha, and a dark lumen's light rim on the dark looks
     u.casingA!.value = CASING[look].a; u.casingCircA!.value = CASING[look].circ.a;
     { const [r, g, b] = CASING[look].circ.rgb; (u.inkColorCirc!.value as Color).setRGB(r / 255, g / 255, b / 255, LinearSRGBColorSpace); }
     const rim = rawColor(RIM_INK);
@@ -415,7 +451,9 @@ export class VesselObject extends CelObject {
   /** The tube `nbr` is measured against, by its data index, built diameter and width kind: its radius is taken at the width it is drawn at now (shaders.ts vNbr). */
   setNbrMate(index: number, baseD: number, widthKind: number): void { (this.toon.uniforms.nbrMate!.value as Vector3).set(index, baseD, widthKind); }
   /** The second mate of a fork host (neighbour.ts secondMateOf): its `nbr` is in lensR and tipK. */
-  setNbrMate2(index: number, baseD: number, widthKind: number): void { (this.toon.uniforms.nbrMate2!.value as Vector3).set(index, baseD, widthKind); }
+  setNbrMate2(m: VesselTie): void { this.tieTo(11, this.toon.uniforms.nbrMate2!.value as Vector4, m); }
+  /** The epigastric vein that lands on this vessel (parts/shared.ts ROUTE_MARK). */
+  setNbrRoute(m: VesselTie | null): void { this.tieTo(12, this.toon.uniforms.nbrRoute!.value as Vector4, m); }
   /** Junction skins (skin/skin-set.ts): the tube is drawn only from u0 to u1 along its course; the skin, one welded mesh, draws the junction beyond. SKIN_CUT_NONE (the default) is the whole tube. Returns whether it changed. */
   setSkinCut(u0: number, u1: number): boolean {
     const v = this.toon.uniforms.skinCut!.value as Vector2;
@@ -458,33 +496,45 @@ export class VesselObject extends CelObject {
   skinCutC(): readonly [number, number] { const v = this.toon.uniforms.skinCutC!.value as Vector2; return [v.x, v.y]; }
   skinCut(): readonly [number, number] { const v = this.toon.uniforms.skinCut!.value as Vector2; return [v.x, v.y]; }
   setBury(start: number, end: number): void { (this.toon.uniforms.bury!.value as Vector2).set(start, end); }
+  /** The vessels this one's outline and width answer to (its mates, hosts and guests), and the uniform that holds each. */
+  private readonly ties: ({ id: string; at: Vector4 } | undefined)[] = [];
+  private tieTo(slot: number, at: Vector4, m: VesselTie | null): void {
+    at.set(m ? m.index : -1, m ? m.baseD : 1, m ? m.widthKind : 0, at.w);   // (w, how far it is drawn, is setTiesDrawn's)
+    this.ties[slot] = m ? { id: m.id, at } : undefined;
+  }
+  /** How far each of those vessels is drawn (0 to 1): a closed collateral or shunt holds back no outline and narrows no width. Returns whether any changed. */
+  setTiesDrawn(drawn: (id: string) => number): boolean {
+    let changed = false;
+    for (const t of this.ties) if (t) { const k = drawn(t.id); if (t.at.w !== k) { t.at.w = k; changed = true; } }
+    return changed;
+  }
   /** What each end carries on into on the Circuit's MAP (circuit/mates.ts), and the half length of their taper there (map units): set once, whatever the joins switch or a skin says. */
-  setCircuitMates(start: { index: number; baseD: number; widthKind: number } | null, end: { index: number; baseD: number; widthKind: number } | null,
+  setCircuitMates(start: VesselTie | null, end: VesselTie | null,
     ease: readonly [number, number], cap: readonly [number, number] = ease): void {
     const u = this.toon.uniforms;
-    (u.cmate0!.value as Vector3).set(start ? start.index : -1, start ? start.baseD : 1, start ? start.widthKind : 0);
-    (u.cmate1!.value as Vector3).set(end ? end.index : -1, end ? end.baseD : 1, end ? end.widthKind : 0);
+    this.tieTo(0, u.cmate0!.value as Vector4, start);
+    this.tieTo(1, u.cmate1!.value as Vector4, end);
     (u.cease!.value as Vector2).set(start ? ease[0] : 0, end ? ease[1] : 0);
     (u.ceaseMax!.value as Vector2).set(start ? Math.max(cap[0], ease[0]) : 0, end ? Math.max(cap[1], ease[1]) : 0);
   }
   /** The vessels each SUNK end lies in on the map (circuit/map-sewn.ts): the union's outline there, the end's ink held back inside the host's lumen (shaders.ts nbrHost). null: that end has none. */
   setMapHosts(start: readonly MapGuest[], end: readonly MapGuest[]): void {
-    const u = this.toon.uniforms, P = u.nbrHostP!.value as Vector4[], M = u.nbrHostM!.value as Vector3[];
+    const u = this.toon.uniforms, P = u.nbrHostP!.value as Vector4[], M = u.nbrHostM!.value as Vector4[];
     [start, end].forEach((l, e) => {
       for (let i = 0; i < 3; i++) {
         const g = l[i], k = e * 3 + i;
-        P[k]!.set(g?.x ?? 0, g?.y ?? 0, g?.x2 ?? 0, g?.y2 ?? 0); M[k]!.set(g ? g.mate.index : -1, g ? g.mate.baseD : 1, g ? g.mate.widthKind : 0);
+        P[k]!.set(g?.x ?? 0, g?.y ?? 0, g?.x2 ?? 0, g?.y2 ?? 0); this.tieTo(2 + k, M[k]!, g?.mate ?? null);
       }
     });
     (u.nbrHostOn!.value as Vector2).set(Math.min(1, start.length), Math.min(1, end.length));
   }
   /** The sunk ends that land in THIS vessel on the map: its ink is held back inside each one's mouth (shaders.ts). */
   setMapGuests(guests: readonly MapGuest[]): void {
-    const u = this.toon.uniforms, P = u.hostGP!.value as Vector4[], M = u.hostGM!.value as Vector3[];
+    const u = this.toon.uniforms, P = u.hostGP!.value as Vector4[], M = u.hostGM!.value as Vector4[];
     for (let i = 0; i < P.length; i++) {
       const g = guests[i];
       P[i]!.set(g?.x ?? 0, g?.y ?? 0, g?.x2 ?? 0, g?.y2 ?? 0);
-      M[i]!.set(g ? g.mate.index : -1, g ? g.mate.baseD : 1, g ? g.mate.widthKind : 0);
+      this.tieTo(8 + i, M[i]!, g?.mate ?? null);
     }
     u.nbrGuestOn!.value = Math.min(1, guests.length);
   }
@@ -554,14 +604,15 @@ export class VesselObject extends CelObject {
   }
 
   private veil: { mesh: Mesh; mat: ShaderMaterial; overLayer: number; faint: boolean; whole: boolean } | null = null;
-  /** A vessel the 2D figure draws behind the organs (BACK_EDGES; the cava above all): it is drawn with the organs, so one in front hides it, and again over them (the cava is whole, opaque, two tones: the copy over the
+  /** A vessel drawn behind the organs (BACK_EDGES; the cava above all): drawn with the organs, so one in front hides it, and again over them (the cava: whole, opaque, two tones: the copy over the
    *  organs is the same one-draw tube as any vessel's). `faint`: the cava (F_VEIL), drawn only as that copy. `overLayer` is the camera layer of what is drawn over the organs. */
   setBehindOrgans(overLayer: number, faint: boolean): void {
     if (this.veil) return;
     // (the occlusion table's cava rule: where an organ covers it on screen the veil reads it as deep behind the organ, whatever the depth says; scene/compositor.ts OCCLUSION)
     this.toon.uniforms.ovlSink!.value = sinks(this.edge?.id ?? '') ? 1 : 0;
     const mat = markVesselStencil(markBlends(new ShaderMaterial({ name: 'vessel veil', vertexShader: this.toon.vertexShader, fragmentShader: this.toon.fragmentShader,
-        uniforms: this.toon.uniforms, precision: 'highp', side: VESSEL_SIDE, transparent: false, depthWrite: true, defines: { VEIL: 1, ...vdbgDefines() } })));
+        uniforms: { ...this.toon.uniforms, veilCopy: { value: 1 } }, precision: 'highp', side: VESSEL_SIDE, transparent: false, depthWrite: true, defines: vdbgDefines() })));
+    mat.userData.veil = true;
     if (this.tip) setBlendState(mat, true);   // (a fade zone blends; nothing else does)
     const mesh = new Mesh(this.toonMesh.geometry, mat);
     mesh.matrixAutoUpdate = true; mesh.renderOrder = VEIL_ORDER; this.bounds.add(mesh, this.reach);
@@ -571,12 +622,11 @@ export class VesselObject extends CelObject {
     // drawn with the organs (layer 0), or, the cava, not drawn solid at all (its mesh stays for picking, on a layer no pass draws)
     this.applyBehind();
   }
-  /** The cava shown whole (2D's F_WHOLE, selected or named): the organs do not fade it. It eases over from the veil's 0.4 to 1, and once whole it is drawn solid over the organs, in its tier
+  /** The cava shown whole (F_WHOLE, selected or named): the organs do not fade it. It eases over from the veil's 0.4 to 1, and once whole it is drawn solid over the organs, in its tier
    *  behind every vessel of the network; back, it is the veil again. */
   setWholeShare(k: number): void {
     const v = this.veil;
     if (!v) return;
-    this.whole = k;
     if (this.tip) { const a = this.toon.uniforms.fadeA!.value as Vector4, w0 = cavaWholeAlpha(this.tip.a0), w1 = cavaWholeAlpha(this.tip.a1); a.z = this.tip.a0 + (w0 - this.tip.a0) * k; a.w = this.tip.a1 + (w1 - this.tip.a1) * k; }   // (the faint cava rises to whole: body, outline and chevrons; its fade at a free end stays a fade: cavaWholeAlpha)
     const whole = k >= 1;
     if (whole !== v.whole) { v.whole = whole; this.applyBehind(); }
@@ -613,8 +663,8 @@ export class VesselObject extends CelObject {
     v.mesh.visible = !v.whole && k < 0.999;
     this.toonMesh.layers.set(v.whole ? v.overLayer : v.faint && k <= 0.001 ? FAINT_ONLY_LAYER : 0);
   }
-  private whole = 0; private lift = 0;
-  /** Opaque (cel shaded) organs hide what the 2D wash let through, so a veiled vessel's veil takes `lift` of it back (OrganLayer.veilLift); 0 is the 2D veil exactly. */
+  private lift = 0;
+  /** Opaque (cel shaded) organs hide what the wash let through, so a veiled vessel's veil takes `lift` of it back (OrganLayer.veilLift); 0 is the veil unchanged. */
   setVeilLift(lift: number): void {
     const v = this.veil;
     if (!v || lift === this.lift) return;
@@ -625,7 +675,7 @@ export class VesselObject extends CelObject {
   /** A closed potential collateral: a dotted thread with no ink. */
   setDotted(on: boolean): void { this.toon.uniforms.dotted!.value = on ? 1 : 0; this.toon.uniforms.inkOn!.value = on ? 0 : 1; this.isDotted = on; this.syncShadow(); }
   /** Stagnant-blood smoke on or off: OFF by default (no blobs inside a tube); a slide that asks for stasis turns it on. */
-  /** A conditional tributary group's width share (2D: `0.5 + 0.5 * live`; 1 for every other vessel). */
+  /** A conditional tributary group's width share (`0.5 + 0.5 * live`; 1 for every other vessel). */
   /** The vein's clot in this piece (disease/clot-field.ts), or none: written by the clot layer, read by the shader and by the junction skins that carry this piece as an arm. */
   setClot(c: import('../disease/clot-field.ts').ClotUniform | null): void {
     const a = this.toon.uniforms.clotA!.value as Vector4, p = this.toon.uniforms.clotP!.value as Vector4;

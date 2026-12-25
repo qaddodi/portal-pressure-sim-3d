@@ -1,7 +1,10 @@
 // The printed notes' page checks (scripts/notes-proof/checks.ts), each rule over small synthetic pages: the proof (scripts/notes-proof.mjs) runs them on every sheet of every talk.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EDGE_MIN_CELLS, EDGE_SAFE_MM, HOLE_H_MM, edgeInk, HOLE_W_MM, MARGIN_TOL_MM, WORD_AIR_MM, afterLast, marginFaults, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
+import { sharpRects, EDGE_MIN_CELLS, EDGE_SAFE_MM, HOLE_H_MM, edgeInk, HOLE_W_MM, MARGIN_TOL_MM, WORD_AIR_MM, afterLast, marginFaults, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
+import { NOT_TEXTBOOK } from '../src/decks/say/textbook.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
 import { inkAttr } from '../src/ui/deck/figures/wrap.ts';
 
@@ -177,4 +180,19 @@ test('rule 14: no drawing or label prints in the outer 5 mm of the paper (a home
   assert.ok(edgeInk(mask, w, h, { x0: 215.9 - 6, y0: 0, x1: 215.9 + 34, y1: 10 }, 2, 215.9));
   const one = new Uint8Array(w * h); one[0] = 1;
   assert.equal(edgeInk(one, w, h, { x0: 0, y0: 0, x1: 40, y1: 10 }, 2, 215.9), null);
+});
+
+test('rule 15 and the figures\' own words: no captured figure holds a sharp box or an app word (review 19 Dec, J-5, J-6)', () => {
+  assert.deepEqual(sharpRects('<rect x="0" y="0" width="40" height="12" fill="red"/><rect width="40" height="1" fill="red"/><rect width="40" height="12" rx="3"/>'), ['40 x 12']);
+  const dir = new URL('./fixtures/notes-captures/', import.meta.url);
+  const figs = JSON.parse(gunzipSync(readFileSync(new URL('talks-15dec.json.gz', dir))).toString('utf8')) as Record<string, string>;
+  for (const f of readdirSync(dir)) if (f.endsWith('.svg')) figs[f] = readFileSync(new URL(f, dir), 'utf8');
+  const sharp: string[] = [], words: string[] = [];
+  for (const [id, svg] of Object.entries(figs)) {
+    for (const b of sharpRects(svg)) sharp.push(`${id}: ${b}`);
+    for (const m of svg.matchAll(/<text\b[^>]*>([^<]*)/g)) { const hit = NOT_TEXTBOOK.map((re) => re.exec(m[1]!)?.[0]).find(Boolean); if (hit) words.push(`${id}: "${hit}" in ${m[1]!.slice(0, 60)}`); }
+  }
+  assert.ok(Object.keys(figs).length > 600, 'the captures are read');
+  assert.deepEqual(sharp, [], 'a printed figure rounds every box: a rect with no rx is a rule line (under 2.5 units thick)');
+  assert.deepEqual(words, [], 'a printed figure names no app thing: give the layer its textbook name');
 });

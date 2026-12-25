@@ -1,5 +1,5 @@
 // "How we learned portal hypertension": eleven papers, 1981 to 2010, each asked as a choice before it is shown (11 Dec 2026, deck review talk A, approved by Mohammad).
-// A talk written for the 3D app (no 2D copy). Every number on a paper's card was read from its PubMed abstract on 11 Dec 2026 (the record's `pmid`);
+// A talk written for the 3D app (written for it alone). Every number on a paper's card was read from its PubMed abstract on 11 Dec 2026 (the record's `pmid`);
 // the list, and the papers left out for want of an abstract, are in the project's history-talk-11dec/papers.md. The figure's numbers are the engine's.
 import type { CopiedDeck } from '../hp/types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
@@ -27,7 +27,7 @@ const HISTORY_DATA: CopiedDeck = {
   ],
   summary: 'Eleven papers from 1981 to 2010 that set the pressure numbers, the stent shunt and albumin as we use them: who was studied, what was counted, what was found and its limit.',
   checks: [
-    ['In 1985, below what HVPG had none of the 49 patients who had bled from varices?', '12 mmHg (Garcia-Tsao, Hepatology 1985).'],
+    ['In 1985, no patient who had bled from varices had an HVPG below which value?', '12 mmHg (Garcia-Tsao, Hepatology 1985).'],
     [
       'After a variceal bleed, what HVPG response on propranolol predicted a low risk of rebleeding?',
       'A fall of 20% or more at 3 months: 2 of 25 rebled, against 23 of 44 with smaller falls. None of the 8 who reached 12 mmHg or less rebled (Feu, Lancet 1995).',
@@ -66,10 +66,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'About one in four', why: 'More than that.' },
-            { text: 'About half', why: 'That was the placebo arm.' },
-            { text: 'About three in four', why: 'More than that.' },
-            { text: 'Nearly all', right: true, why: 'And the dose was set by the heart rate, a 25% fall, not by the pressure.' },
+            { text: 'About one in four', why: 'Even with no drug, half stayed free of rebleeding, so a quarter would mean propranolol did harm.' },
+            { text: 'About half', why: 'Half is the placebo arm: that is how many stayed free of rebleeding with no drug.' },
+            { text: 'About three in four', why: 'A fair guess for a single drug. The trial found more, though it was small and set the dose by the heart rate.' },
+            { text: 'Nearly all', right: true, why: 'The dose was set by the heart rate, a 25% fall, not by the pressure.' },
           ],
         },
       },
@@ -103,11 +103,11 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'Not given in the PubMed record.',
       },
       interact: {
-        prompt: 'Below what HVPG had none of the 49 bled?',
+        prompt: 'No patient who had bled had an HVPG below which value?',
         commit: {
           kind: 'choose',
           options: [
-            { text: '8 mmHg', why: 'Higher than that.' },
+            { text: '8 mmHg', why: 'The line is higher: none of the 49 who had bled had an HVPG of less than 12 mmHg.' },
             { text: '12 mmHg', right: true, why: 'Mean HVPG was 20.4 mmHg in those who had bled and 16.0 in those who had not.' },
             { text: '16 mmHg', why: 'Lower than that: 16.0 mmHg was the mean in those who had not bled.' },
             { text: '20 mmHg', why: 'Lower than that: 20.4 mmHg was the mean in those who had bled.' },
@@ -133,10 +133,10 @@ const HISTORY_DATA: CopiedDeck = {
         kind: 'study', authors: 'Groszmann', year: 1990, journal: 'Gastroenterology', pmid: '2210246',
         who: '102 patients with varices that had not bled: propranolol (51) or placebo (51).',
         counted: 'HVPG at the start, 3, 12 and 24 months, and the first variceal bleed.',
-        found: 'In 21 whose HVPG fell to 12 or less, none bled. All 13 who bled stayed over 12.',
+        found: 'In 21 whose HVPG fell to 12 or less, none bled. All 13 who bled had an HVPG over 12.',
         result: {
           what: 'Variceal bleeding by HVPG on follow-up',
-          numbers: [{ value: '0 of 21', label: 'who reached 12 mmHg or less bled' }, { value: '13 of 13', label: 'who bled stayed over 12 mmHg' }],
+          numbers: [{ value: '0 of 21', label: 'who reached 12 mmHg or less bled' }, { value: '13 of 13', label: 'who bled had an HVPG over {fact:hvpg.above-12-mmhg}' }],
         },
         limit: 'Only 13 bleeds in all, and 7 of the 21 who reached 12 or less were on placebo.',
         where: 'West Haven VA Medical Center, Connecticut (first author).',
@@ -147,9 +147,9 @@ const HISTORY_DATA: CopiedDeck = {
           kind: 'choose',
           options: [
             { text: 'None', right: true, why: 'Of the 21, 14 were on propranolol and 7 on placebo.' },
-            { text: 'One', why: 'Fewer than that.' },
-            { text: 'Two or three', why: 'Fewer than that.' },
-            { text: 'About half', why: 'Far fewer than that.' },
+            { text: 'One', why: 'A threshold can sound too good to be absolute, but none of the 21 bled. All 13 who did bleed had an HVPG over 12 mmHg.' },
+            { text: 'Two or three', why: 'Every one of the 13 patients who bled in the trial had an HVPG over 12 mmHg, so none of these 21 was among them.' },
+            { text: 'About half', why: 'That would make the threshold useless. None of the 21 bled, on propranolol or on placebo.' },
           ],
         },
       },
@@ -186,14 +186,14 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'Hospital Clínic, Barcelona, Spain.',
       },
       interact: {
-        prompt: 'What fall in HVPG at 3 months separated those who rebled from those who did not?',
+        prompt: 'Of the 25 whose HVPG fell 20% or more on propranolol, what share rebled?',
         commit: {
           kind: 'choose',
           options: [
-            { text: 'A 10% fall', why: 'That is the bar before a first bleed. After one, it was higher.' },
-            { text: 'A 20% fall', right: true, why: 'Rebleeding at 3 years was 9% with a fall that size or more and 66% with less.' },
-            { text: 'A 30% fall', why: 'Smaller than that.' },
-            { text: 'A 40% fall', why: 'Smaller than that.' },
+            { text: 'About 1 in 12', right: true, why: 'Rebleeding at 3 years was 9% with a fall of 20% or more and 66% with less.' },
+            { text: 'About 1 in 4', why: 'Fewer than that: 2 of the 25 rebled.' },
+            { text: 'About half', why: 'That is nearer the 44 whose HVPG fell less: 23 of them rebled.' },
+            { text: 'Most of them', why: 'Far fewer: 2 of the 25 rebled, against 23 of the 44 with smaller falls.' },
           ],
         },
       },
@@ -224,21 +224,21 @@ const HISTORY_DATA: CopiedDeck = {
         counted: 'Whether a shunt from the jugular vein, held open by balloon-expandable stents, could be made and what followed.',
         found: 'Two of the three benefited. One, in hepatorenal failure before the shunt, died on day 11 of pulmonary complications.',
         result: {
-          what: 'The first three shunts',
+          what: 'Three stent shunts',
           numbers: [{ value: '2 of 3', label: 'benefited' }, { value: '1 of 3', label: 'died on day 11' }],
         },
         limit: 'Three patients and no comparison: it showed the procedure could be done, nothing more.',
-        where: 'Heidelberg, Germany (first author).',
+        where: 'Freiburg, Germany, most likely (first author).',
       },
       interact: {
-        prompt: 'Of the first three patients, how many benefited?',
+        prompt: 'Of the three patients, how many benefited?',
         commit: {
           kind: 'choose',
           options: [
-            { text: 'None', why: 'More than that.' },
-            { text: 'One', why: 'More than that.' },
+            { text: 'None', why: 'A fair guess for a first attempt in patients this sick, but two of the three benefited.' },
+            { text: 'One', why: 'Only one of the three died: a patient in severe hepatorenal failure before the shunt, on day 11.' },
             { text: 'Two', right: true, why: 'Balloon-expandable stents held the tract open.' },
-            { text: 'All three', why: 'Fewer than that.' },
+            { text: 'All three', why: 'One patient, already in severe hepatorenal failure, died on day 11 of pulmonary complications.' },
           ],
         },
       },
@@ -278,10 +278,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'By a tenth', why: 'It fell further than that.' },
-            { text: 'By a quarter', why: 'It fell further than that.' },
+            { text: 'By a tenth', why: 'A shunt does far more than a small adjustment: the gradient fell by 57%.' },
+            { text: 'By a quarter', why: 'The fall was more than twice that: the shunt lowered the gradient by 57%.' },
             { text: 'By more than half', right: true, why: 'The shunt was placed in 93%, and 30-day mortality was 3%.' },
-            { text: 'Nearly all of it', why: 'It fell less than that.' },
+            { text: 'Nearly all of it', why: 'A gradient remains across the shunt: the fall was 57%.' },
           ],
         },
       },
@@ -289,7 +289,7 @@ const HISTORY_DATA: CopiedDeck = {
       notes: 'The stents were Palmaz stents of metallic mesh, expanded to 8 to 12 mm. The weak point was '
         + 'the stent itself: 21 stenoses and 10 occlusions, and 10 of those 31 patients rebled; all were reopened by dilation, thrombolysis or another stent. '
         + 'With hepatologists, skip the question. Source: Rössle, N Engl J Med 1994 (abstract read).',
-      ask: ['What was the main problem with the first stent shunts?', 'They narrowed or closed: 31 of 100 within about a year.'],
+      ask: ['What was the main problem with the first stent shunts?', 'They narrowed or closed: 31 of 93 within about a year.'],
     },
     {
       id: 'bureau',
@@ -320,10 +320,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Almost none', why: 'More than that.' },
+            { text: 'Almost none', why: 'A covered stent can still narrow: 5 of 39, or 13%, had dysfunction.' },
             { text: 'About one in eight', right: true, why: 'The covered stent kept its lumen open far more often than the bare one.' },
-            { text: 'About two in five', why: 'That was the bare stent.' },
-            { text: 'About two in three', why: 'Fewer than that.' },
+            { text: 'About two in five', why: 'That is the figure for the bare stent, 44%. The covering brought it down to 13%.' },
+            { text: 'About two in three', why: 'That is worse than even the bare stent, at 44%. With the covered stent it was 13%.' },
           ],
         },
       },
@@ -337,7 +337,7 @@ const HISTORY_DATA: CopiedDeck = {
     {
       id: 'early-tips',
       kicker: 'The stent',
-      title: 'A TIPS in the first 72 hours',
+      title: 'An early TIPS',
       lens: 'flow',
       preset: 'cirr-decomp',
       params: { tips: { on: true, d: 8 } },
@@ -360,13 +360,13 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'A cooperative study group; first author in Barcelona, Spain.',
       },
       interact: {
-        prompt: 'With drugs and banding, 61% were alive at a year. With a TIPS in the first 72 hours?',
+        prompt: 'With drugs and banding, 61% were alive at one year. What share were alive with an early TIPS?',
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Fewer', why: 'More were alive with the early TIPS, not fewer.' },
-            { text: 'No more', why: 'More were alive with the early TIPS.' },
-            { text: 'About 70%', why: 'More than that.' },
+            { text: 'About 50%', why: 'A fair fear with an urgent shunt, but survival was higher with it: 86% were alive at one year.' },
+            { text: 'About 60%', why: 'That was drugs and banding. More were alive with the early TIPS.' },
+            { text: 'About 70%', why: 'A smaller gain is a fair guess. There were 4 deaths among 32 patients with an early TIPS, against 12 among 31.' },
             { text: 'Over 80%', right: true, why: 'Bleeding failed to stop or came back in 1 patient with the early TIPS and in 14 without.' },
           ],
         },
@@ -407,10 +407,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Paracentesis', why: 'It was the other way round.' },
             { text: 'Diuretics', right: true, why: 'Ascites also cleared more often with paracentesis: 96.5% against 72.8% on diuretics.' },
-            { text: 'No difference', why: 'One arm had far more.' },
-            { text: 'Too few to tell', why: 'The gap was large enough to count.' },
+            { text: 'Paracentesis', why: 'A fair worry, with liters coming off at once. But encephalopathy, renal impairment and electrolyte disturbances came with the diuretics.' },
+            { text: 'No difference', why: 'Survival and readmission did not differ, which is easy to remember. Complications in the first stay did.' },
+            { text: 'Too few to tell', why: 'A fair doubt with 117 patients, but the gap in complications was far too wide to be chance.' },
           ],
         },
       },
@@ -445,13 +445,13 @@ const HISTORY_DATA: CopiedDeck = {
         where: 'Hospital Clínic, Barcelona, Spain.',
       },
       interact: {
-        prompt: 'Without albumin, what happened?',
+        prompt: 'What happened to the patients given no albumin?',
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Nothing different', why: 'The kidneys and the sodium differed.' },
+            { text: 'Nothing different', why: 'Without albumin, urea nitrogen, renin and aldosterone rose and serum sodium fell.' },
+            { text: 'Fewer complications', why: 'Leaving albumin out brought more of them: 11 of 53 developed renal impairment or severe hyponatremia, against 1 of 52.' },
             { text: 'More renal impairment or low sodium', right: true, why: 'Survival was similar in the two groups.' },
-            { text: 'Fewer complications', why: 'It was the other way round.' },
             { text: 'More deaths', why: 'Survival was similar. The kidneys and the sodium differed.' },
           ],
         },
@@ -491,10 +491,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Almost none', why: 'More than that.' },
-            { text: 'One in ten', why: 'That was with albumin added.' },
+            { text: 'Almost none', why: 'SBP often injures the kidney even when the antibiotic works: 33% developed renal impairment on cefotaxime alone.' },
+            { text: 'One in ten', why: 'That is the albumin arm, 10%. On cefotaxime alone it was 33%.' },
             { text: 'One in three', right: true, why: 'The infection resolved in nearly all of both arms, so the antibiotic was not the difference.' },
-            { text: 'Two in three', why: 'Fewer than that.' },
+            { text: 'Two in three', why: 'Renal impairment developed in 21 of 63, or 33%.' },
           ],
         },
       },
@@ -517,7 +517,7 @@ const HISTORY_DATA: CopiedDeck = {
         { id: 'garcia-tsao', kicker: 'Garcia-Tsao 1985', title: 'Above the line', ref: true, note: 'None of the 49 who had bled was under 12' },
         { id: 'groszmann', kicker: 'Groszmann 1990', title: 'On propranolol', vs: 'garcia-tsao', note: 'No bleeds in the 21 who reached 12 or less' },
         { id: 'feu', kicker: 'Feu 1995', title: 'After a bleed, on propranolol', note: 'Rebled: 2 of 25 with a 20% fall, 23 of 44 without' },
-        { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare 8 mm stent', ref: true, note: 'Gradient down 57%; 31 of 100 narrowed or closed' },
+        { id: 'rossle', kicker: 'Rössle 1994', title: 'Bare stent', ref: true, note: 'Gradient down 57%; 31 of 93 narrowed or closed' },
         { id: 'bureau', kicker: 'Bureau 2004', title: 'Bare stent, narrowed', vs: 'rossle', note: 'Dysfunction: 44% bare, 13% covered' },
         { id: 'gines-1987', kicker: 'Ginès 1987', title: 'Tense ascites', ref: true, note: 'Complications: 10 of 58 with paracentesis, 36 of 59 on diuretics' },
         { id: 'gines-1988', kicker: 'Ginès 1988', title: 'After paracentesis', vs: 'gines-1987', note: 'Kidney or sodium trouble: 1 with albumin, 11 without' },
@@ -525,7 +525,7 @@ const HISTORY_DATA: CopiedDeck = {
       line: 'The model shows the pressures each paper turned on. The papers counted the bleeds, the narrowed stents, the kidneys and the deaths.',
       notes: 'Each row is one of the papers above. Read in order, they follow one clinical question as it changed. The 1985 study asked whether portal '
         + 'pressure could identify patients at risk of bleeding: none of the 49 who had bled had an HVPG below the threshold it found. The propranolol '
-        + 'trials that followed asked whether lowering the HVPG with propranolol prevented a further bleed, and in them no patient who reached that '
+        + 'studies that followed asked whether lowering the HVPG with propranolol prevented a bleed, first or further, and in them no patient who reached that '
         + 'threshold had a bleed. The stent studies added a longer-term question: would the lower gradient persist if the shunt narrowed? With the bare '
         + 'stent it often did not, and the covered stent was tested against that problem. The albumin papers moved the kidney and the sodium, which '
         + 'this table does not show. Close by asking which of these numbers the room uses every week.',

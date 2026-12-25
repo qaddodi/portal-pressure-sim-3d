@@ -1,13 +1,13 @@
 // The pool of blood in the stomach, as the organ shader draws it per pixel (organ-shader.ts poolA / poolLand / poolDelta). The level used to be painted per vertex
 // (VertexPaint.fillStomach): on a mesh a vertex every few units the waterline was jagged and smeared, and the pool had no surface. Now the CPU only works out where the level is
 // (the jet's own landing level: lumenSurface of POOL_FULL of the eased poolFill) in the stomach's box, and the pixels do the rest. Pure arithmetic: tests read it.
-import { SITES } from '../disease/copied/anatomy-b4.ts';
-import { bleedShapesInto, makeBleedRows } from '../disease/copied/bleed-shapes.js';
-import { lumenSurface } from '../disease/copied/stomach-lumen.js';
+import { SITES } from '../disease/kit/anatomy-b4.ts';
+import { bleedShapesInto, makeBleedRows } from '../disease/kit/bleed-shapes.js';
+import { lumenSurface } from '../disease/kit/stomach-lumen.js';
 import { PUDDLE_FILL } from '../disease/targets.ts';
 import { fitStream } from '../disease/stream-fit.ts';
 import { TUBE_RINGS } from '../disease/jet.ts';
-import { UNITS_PER_SCENE, x3, y3 } from '../frame2d.ts';
+import { UNITS_PER_SCENE, x3, y3 } from '../figure-frame.ts';
 
 /** An organ's box as the shader has it: (min x, max y, width, height) in scene units (`box`). */
 export type PoolBox = readonly [number, number, number, number];
@@ -26,7 +26,7 @@ export interface PoolUniforms {
 /** The most of the lumen's area the 3D pool fills, for every bleed: half (Mohammad, 28 Nov; it stood at the brim).
  *  The eased poolFill still runs 0..1, so the level rises smoothly to this ceiling. */
 export const POOL_FULL = 0.5;
-/** The surface of the pool (2D y, down the page) for how full it stands (0..1): the ONE level the pool's shader and the jet's landing both stand on. */
+/** The surface of the pool (plane y, down the page) for how full it stands (0..1): the ONE level the pool's shader and the jet's landing both stand on. */
 /** The share of the lumen's area under the pool for `fill`: the puddle as it was (a fill of PUDDLE_FILL is that share of the lumen), then a straight, smooth rise to POOL_FULL at a full fill. */
 export const poolShare = (fill: number): number => fill <= PUDDLE_FILL ? fill : PUDDLE_FILL + (fill - PUDDLE_FILL) * (POOL_FULL - PUDDLE_FILL) / (1 - PUDDLE_FILL);
 export const poolSurfaceY = (fill: number): number => lumenSurface(poolShare(Math.min(1, fill)));

@@ -6,16 +6,16 @@ import {
 import { dropFrame, traceFrame, unitSize } from '../src/ui/charts/stent/frame.ts';
 import { tipsFigureFrame } from '../src/ui/tests/ir/tips-figure.ts';
 import { stentEntry } from '../src/ui/charts/stent/entry.ts';
-import { stentWaist, lossShares, stenosisText, waistText } from '../src/scene/procedures/copied/stent-waist.js';
+import { stentWaist, lossShares, stenosisText, waistText } from '../src/scene/procedures/kit/stent-waist.js';
 import { ctxOf, eachLook, judge } from './charts-helpers.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
 
-// The numbers below were computed once by running the 2D app's own functions (stent-drop-pic.js, stent-trace-pic.js, tool-stent.js, stent-waist.js, lifted out with the DOM stubbed) at the same inputs.
+// The numbers below were computed once by running the functions (stent-drop-pic.js, stent-trace-pic.js, tool-stent.js, stent-waist.js, lifted out with the DOM stubbed) at the same inputs.
 const near = (a: number, b: number, m = '', e = 1e-9) => assert.ok(Math.abs(a - b) < e, `${m}: ${a} vs ${b}`);
 const GEO = { len: 8, waist: 3, trans: 1, red: 0.2 };
 const FP = { ppg: 11.8, ivc: 4.5, tipsFlow: 1.5, tipsDp: 5.6, tipsG0: 126, tipsG1: 188, tipsG2: 301, tipsTract: 1.1, tipsWall: 0.9, tipsEnds: 1, tipsJet: 2.6, tipsLumen: 5, tipsVel: 301, tipsD: 10, tipsLen: 8, tipsWaistLen: 3, tipsTrans: 1, tipsRed: 0.2, tipsStn: 0.5, tipsStnSite: 'distal' };
 
-test('the rows of the pictures follow the words\' size as the 2D layouts do', () => {
+test('the rows of the pictures follow the words\' size', () => {
   const S = sideLayout(12);
   assert.deepEqual({ ...S }, { pxCm: 26, pxMm: 3.1, x0: 44, span: 232, stubH: 31, labY: 8.2, dimY: 18.4, siteY: 30.4, cy: 54.4, nameY: 79.5, numY: 86, gateTop: 77.8, capY: 101, keyY: 116, bandY: 66.4, bandH: S.bandH, h: 127.4 });
   near(S.bandH, 26.8, 'bandH', 1e-9);
@@ -31,7 +31,7 @@ test('the rows of the pictures follow the words\' size as the 2D layouts do', ()
   near(T.X0, 6 + 12 * 0.6 * 3 + 2, 'X0'); near(T.base, T.top + 92, 'base');
 });
 
-test('the printed parts add up to the stent\'s own drop, the lumen outline is the 2D one', () => {
+test('the printed parts add up to the stent\'s own drop, the lumen outline is the copied one', () => {
   const t: number[] = [];
   assert.equal(printedParts([1.1, 1, 0.9, 2.6], t), 56); assert.deepEqual(t, [11, 10, 9, 26]);
   const o: number[] = [];
@@ -42,7 +42,7 @@ test('the printed parts add up to the stent\'s own drop, the lumen outline is th
   near(e[2 * 97 + 1]!, 95.5, 'the bottom edge starts at the hepatic end'); near(e[2 * 144 + 1]!, 92.4, 'bottom, mid stent');
 });
 
-test('the trace along the stent is the engine\'s, written where the 2D picture puts it', () => {
+test('the trace along the stent is the engine\'s, written where the picture puts it', () => {
   const st = stentState(FP, 'TIPS', null);
   assert.equal(st.have, true);
   near(st.dp, 5.6, 'dp'); near(st.ppg, 11.8, 'ppg'); near(st.out, 6.2, 'out'); assert.deepEqual(st.g, [126, 188, 301]);
@@ -84,7 +84,7 @@ test('what the card reads: a slide\'s fingerprint, a live frame, and no stent', 
   assert.equal(ten(3.04), '3.0'); assert.equal(ten(-1), '0.0');
 });
 
-test('the waist and the loss shares are the 2D app\'s (copied file)', () => {
+test('the waist and the loss shares are the copied file\'s', () => {
   const fn = stentWaist('TIPS', GEO, 0.5, 5 / 6, 40, 300);
   const want = [1, 1, 0.822073479674796, 0.7999999999999999, 0.822073479674796, 0.5891034220768305, 1, 1];
   [0, 0.1, 0.3, 0.5, 0.7, 0.8333, 0.95, 1].forEach((u, i) => near(fn(u), want[i]!, `waist at ${u}`, 1e-6));
@@ -105,11 +105,13 @@ test('every look and width: the side view, the traces and the staircase are soun
       }
     });
   }
-  // the words are the 2D words
+  // the words are the words
   const c = ctxOf('light', 330);
   const say = (f: { shapes: readonly { k: string }[] }) => (f.shapes as TextShape[]).filter((s) => s.k === 'text').map((s) => s.s);
   const side = say(tipsFigureFrame(open, c, { lens: 'velocity', labels: true, card: true }));
-  for (const s of ['RPV', 'RHV', '126', '188', '301']) assert.ok(side.includes(s), `the stent figure says "${s}": ${side.join(' | ')}`);
+  for (const s of ['RPV', 'RHV', '126', '188 cm/s', '301']) assert.ok(side.includes(s), `the stent figure says "${s}": ${side.join(' | ')}`);
+  const mm = say(tipsFigureFrame(open, c, { lens: 'pressure', labels: true, card: true }));
+  assert.ok(mm.some((w) => / mmHg$/.test(w)), `a bare stent figure names the unit of its pressures: ${mm.join(' | ')}`);
   assert.ok(side.some((w) => w.includes('5.0 mm')), 'the figure names the narrowed lumen');
   const drop = say(dropFrame(open, c, { to: 'ppg' }));
   for (const s of ['PPG 11.8', 'Portal vein', 'Stent', 'IVC', 'Outside', 'Tract', 'In and out', 'Friction', 'Jet', '6.2', '2.6', 'Across the stent 5.6 mmHg']) assert.ok(drop.includes(s), `the staircase says "${s}": ${drop.join(' | ')}`);

@@ -3,9 +3,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { Vector2, type Material } from 'three';
+import { Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, ShaderMaterial, Vector2, WebGLRenderTarget, type Camera, type Material } from 'three';
 import { PostAA, aaMode, canvasBuffers, AA_FS, COPY_FS, MSAA_SAMPLES, type AaRenderer } from '../src/scene/post-aa.ts';
-import { installShaderGuard } from '../src/debug/shader-guard.ts';
+import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
 const gl = (w: number, h: number, maxSamples?: number): AaRenderer => ({ getDrawingBufferSize: (v: Vector2) => v.set(w, h), ...(maxSamples === undefined ? {} : { capabilities: { maxSamples } }) });
@@ -21,13 +21,17 @@ function refuse(p: PostAA, m: Material): void {
   try { fn(glx, program, {}, {}); } finally { console.error = origError; }
 }
 
-test('the address picks the mode: MSAA by default, ?aa=fxaa the older filter, ?aa=off nothing', () => {
+test('the address picks the mode: MSAA by default, FXAA on an iPhone, ?aa= whichever is named', () => {
   assert.equal(aaMode(''), 'msaa');
   assert.equal(aaMode('?x=1'), 'msaa');
   assert.equal(aaMode('?aa=msaa'), 'msaa');
   assert.equal(aaMode('?aa=fxaa'), 'fxaa');
   assert.equal(aaMode('?aa=off'), 'off');
   assert.equal(aaMode('?aa=bogus'), 'msaa');
+  const phone = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15';
+  assert.equal(aaMode('', phone), 'fxaa', 'his iPhone ran far faster without the 4x samples (24 Dec)');
+  assert.equal(aaMode('?aa=msaa', phone), 'msaa', 'the way back to 4x, to compare');
+  assert.equal(aaMode('', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)'), 'msaa', 'a Mac and an iPad keep 4x');
 });
 
 test('the default target is 4x multisampled with a depth buffer and a stencil, the size of the drawing buffer, made again only when that changes', () => {
@@ -57,6 +61,22 @@ test('a device that offers fewer samples gets what it offers; one that offers fe
   assert.deepEqual(p.describe(), { aa: 'FXAA', samples: 0, width: 10, height: 10 });
   assert.ok(none.depthBuffer && none.stencilBuffer, 'the fallback target keeps depth and stencil too');
   p.dispose();
+});
+
+test("?perf's Bench takes only the 4x samples away: the same pass, depth and stencil, resolved by the plain copy and not FXAA", () => {
+  const p = new PostAA('msaa');
+  p.unsampled = true;
+  const rt = p.target(gl(786, 1704))!;
+  assert.equal(rt.samples, 0); assert.ok(rt.depthBuffer && rt.stencilBuffer, 'the vessels still overlap as they do');
+  assert.deepEqual(p.describe(), { aa: 'none', samples: 0, width: 786, height: 1704 });
+  p.unsampled = false;
+  assert.equal(p.target(gl(786, 1704))!.samples, 4);
+  p.dispose();
+  const f = new PostAA('fxaa');
+  f.unsampled = true;
+  f.target(gl(10, 10));
+  assert.equal(f.describe().aa, 'none', 'on an iPhone the step takes the filter away');
+  f.dispose();
 });
 
 test('?aa=fxaa is the filter on a target with no samples, with the texel size the taps need', () => {
@@ -110,10 +130,9 @@ test('the scene draws both passes into the texture, then the canvas takes the re
   assert.ok(stage.indexOf('warmPrograms(gl') < stage.indexOf('figureDrawn();'), 'before the first frame, under the splash (L3)');
 });
 
-test('the fallback pass is classic FXAA: four corner taps and the middle, a direction from their luma, two or four taps along it, no more than four texels; the copy is one tap', () => {
-  assert.match(AA_FS, /FXAA_SPAN_MAX 4\.0/);
-  assert.equal((AA_FS.match(/texture2D\(/g) ?? []).length, 9);
-  assert.match(AA_FS, /lumaB < lumaMin \|\| lumaB > lumaMax/, 'a result outside the neighbours\' luma range falls back to the shorter blend');
+test('the filter leaves a flat pixel after five reads and walks an edge to its ends (the short form beaded thin outlines); the copy is one tap', () => {
+  assert.match(AA_FS, /if \(range < max\(EDGE_MIN, lMax \* EDGE_REL\)\)/);
+  assert.match(AA_FS, /for \(int i = 0; i < 8; i\+\+\)/);
   assert.equal((COPY_FS.match(/texture2D\(/g) ?? []).length, 1);
 });
 
@@ -161,4 +180,143 @@ test('resolveNow makes the one resolve of a target with samples (an empty scene,
   assert.deepEqual(seen, [{ objects: 0, samples: 4 }], 'one render of nothing, with the samples on, so three blits at its end');
   resolveNow(fake, new WebGLRenderTarget(4, 4, { samples: 0 }), cam); resolveNow(fake, null, cam);
   assert.equal(seen.length, 1, 'no samples, no target: no draw');
+});
+
+test('while only the flow marks move the organs are kept and laid back, not drawn; any other frame draws them and drops the picture (his iPhone ran hot, 22 Dec)', async () => {
+  const { OrganStill, KEEP_AFTER } = await import('../src/scene/organ-still.ts');
+  const log: string[] = [];
+  let target: unknown = null;
+  const into = new WebGLRenderTarget(8, 8, { samples: 4 });
+  const name = () => (target === into ? 'figure' : 'kept');
+  const gl = {
+    setRenderTarget: (t: unknown) => { target = t; },
+    render: (s: unknown) => { log.push(`${(s as { children: unknown[] }).children.length === 1 ? 'quad' : '?'} into ${name()}${into.samples ? ', resolved' : ''}`); },
+  };
+  const still = new OrganStill();
+  target = into;
+  let key = 1;
+  const frame = (quiet: boolean): string[] => {
+    log.length = 0;
+    still.draw(gl, into, quiet, (out) => { out[0] = key; }, () => log.push(`organs${into.samples ? ', resolved' : ''}`));
+    assert.equal(into.samples, 4, 'the samples are put back'); assert.equal(target, into, 'and the target');
+    return [...log];
+  };
+  assert.equal(KEEP_AFTER, 2);
+  assert.deepEqual(frame(false), ['organs'], 'an ordinary frame: drawn as ever, no resolve');
+  assert.deepEqual(frame(true), ['organs'], 'the first still frame: not yet worth keeping');
+  assert.deepEqual(frame(true), ['organs, resolved', 'quad into kept, resolved', 'quad into figure'], 'kept, and laid as every later frame lays it');
+  assert.deepEqual(frame(true), ['quad into figure'], 'laid: no organ pass');
+  key = 2;
+  assert.deepEqual(frame(true), ['organs, resolved', 'quad into kept, resolved', 'quad into figure'], 'the camera or the ground changed: kept again');
+  assert.deepEqual(frame(false), ['organs']);
+  assert.deepEqual(frame(true), ['organs'], 'and the old picture is not used after an ordinary frame');
+  assert.deepEqual(still.stats, { drawn: 6, laid: 1 });
+  still.dispose();
+});
+
+test('what moves over the organs is left out of the kept picture and drawn on it in every such frame, unless something else is drawn after it', async () => {
+  const { OrganStill, organsOverOf } = await import('../src/scene/organ-still.ts');
+  const scene = new Scene(), cam = new PerspectiveCamera(), into = new WebGLRenderTarget(8, 8, { samples: 4 });
+  const mesh = (name: string, order: number) => { const m = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ transparent: true })); m.name = name; m.renderOrder = order; scene.add(m); return m; };
+  mesh('liver', 4); const drops = mesh('drops', 15.85), pool = mesh('pool', 19);
+  const log: string[] = [];
+  const gl = {
+    autoClear: true,
+    setRenderTarget: () => {},
+    render(s: Scene, c: Camera) {
+      if (s !== scene) { log.push('quad'); return; }
+      const seen = s.children.filter((o) => o.visible && o.layers.test(c.layers)).map((o) => o.name);
+      log.push(`${seen.join('+')}${this.autoClear ? '' : ' over'}`);
+    },
+  };
+  const still = new OrganStill();
+  const frame = (quiet: boolean): string[] => {
+    log.length = 0;
+    const over = quiet ? organsOverOf(gl, into, cam, scene, [drops, pool]) : null;
+    still.draw(gl, into, quiet && over !== false, () => {}, () => gl.render(scene, cam), over || null);
+    assert.equal(gl.autoClear, true); assert.equal(cam.layers.mask, 1, 'the camera is put back');
+    for (const o of [drops, pool]) assert.equal(o.layers.mask, 1, 'and so are the meshes');
+    return [...log];
+  };
+  assert.deepEqual(frame(false), ['liver+drops+pool']);
+  assert.deepEqual(frame(true), ['liver+drops+pool']);
+  assert.deepEqual(frame(true), ['liver', 'quad', 'quad', 'drops+pool over'], 'kept without them, then they are drawn on it');
+  assert.deepEqual(frame(true), ['quad', 'drops+pool over'], 'no organ drawn');
+  pool.visible = false;
+  assert.deepEqual(frame(true), ['quad', 'drops over'], 'a pool that is not shown is not drawn');
+  const mark = mesh('mark', 20);
+  assert.equal(organsOverOf(gl, into, cam, scene, [drops, pool]), false);
+  assert.deepEqual(frame(true), ['liver+drops+mark'], 'something lies over them: the pass is drawn whole');
+  mark.visible = false; drops.visible = false;
+  assert.equal(organsOverOf(gl, into, cam, scene, [drops, pool]), null, 'nothing to draw over');
+  still.dispose();
+});
+
+test('the organ pass reads the same as a frame ago while only the flow marks step or what is drawn over it moves; anything else of it does not', async () => {
+  const { OrganStill } = await import('../src/scene/organ-still.ts');
+  const scene = new Scene(), cam = new PerspectiveCamera();
+  const material = new ShaderMaterial({ uniforms: { time: { value: 0 }, tint: { value: 0 } }, vertexShader: 'uniform float time; uniform float tint;', fragmentShader: '' });
+  const liver = new Mesh(new PlaneGeometry(1, 1), material), drops = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial()), vessel = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial());
+  vessel.layers.set(1);
+  scene.add(liver, drops, vessel);
+  const still = new OrganStill();
+  const same = (): boolean => { scene.updateMatrixWorld(); still.see(scene, cam, [0], [drops]); return still.unchanged; };
+  assert.equal(same(), false, 'nothing seen before');
+  assert.equal(same(), true);
+  material.uniforms.time!.value = 3; drops.position.x = 2; vessel.position.x = 2;
+  assert.equal(same(), true, 'the marks, the drops and a vessel over the organs are not the organs');
+  material.uniforms.tint!.value = 0.01;
+  assert.equal(same(), false, 'an organ changed');
+  liver.geometry.attributes.position!.needsUpdate = true;
+  assert.equal(same(), false, 'an organ reshaped');
+  assert.equal(same(), true);
+});
+
+test('the organs are still only on the body at rest, asked by the scene\'s own motion alone, with only the flow marks moving', async () => {
+  const { CelScene } = await import('../src/scene/scene.ts');
+  const { clock } = await import('../src/clock/frame.ts');
+  const sc = new CelScene() as unknown as { figureView: string; organsStill(): boolean; moverIds: string[] };
+  const ambient = Object.getOwnPropertyDescriptor(clock, 'figureSceneOnly');
+  let quiet = true;
+  Object.defineProperty(clock, 'figureSceneOnly', { configurable: true, get: () => quiet });
+  try {
+    sc.moverIds.length = 0; sc.moverIds.push('flow');
+    assert.equal(sc.organsStill(), true);
+    sc.moverIds.length = 1; sc.moverIds.push('probes'); Object.defineProperty(sc, 'probes', { value: { loopOnly: true }, writable: true, configurable: true });
+    assert.equal(sc.organsStill(), true, 'the FibroScan waves are drawn over the organs');
+    (sc as unknown as { probes: { loopOnly: boolean } }).probes = { loopOnly: false };
+    assert.equal(sc.organsStill(), false, 'a probe coming or going is a change');
+    sc.moverIds.length = 1; sc.moverIds.push('disease'); assert.equal(sc.organsStill(), false, 'anything else moving may be in the organ pass');
+    Object.defineProperty(sc, 'disease', { value: { overOnly: true }, writable: true, configurable: true });
+    assert.equal(sc.organsStill(), true, 'the weeping and the pool are drawn over the kept organs: a cirrhotic liver drew every organ in every frame (his iPhone, 23 Dec)');
+    sc.moverIds.length = 1; sc.figureView = 'lobule'; assert.equal(sc.organsStill(), false);
+    sc.figureView = 'body'; quiet = false; assert.equal(sc.organsStill(), false, 'an ordinary ask may have changed anything');
+  } finally { Object.defineProperty(clock, 'figureSceneOnly', ambient!); }
+});
+
+test('a frame is the scene\'s own only while nothing but its motion asks: its self ask keeps it, any other ordinary ask or a figure hold does not', async () => {
+  const { createClock } = await import('../src/clock/frame.ts');
+  let t = 1000;
+  const q: ((t: number) => void)[] = [];
+  const c = createClock({ raf: (cb) => { q.push(cb); return q.length; }, cancel: () => {}, now: () => t });
+  const seen: boolean[] = [];
+  c.on('camera', () => { c.invalidate('scene', { self: true }); }, 0);
+  c.on('render', () => { seen.push(c.figureSceneOnly); });
+  const tick = () => { t += 1000 / 60; q.splice(0).forEach((cb) => cb(t)); };
+  c.invalidate('start'); tick(); tick();
+  c.invalidate('lens'); tick(); tick();
+  const h = c.hold('glide'); tick(); h.release(); tick(); tick();
+  assert.deepEqual(seen, [false, true, false, true, false, true, true]);
+});
+
+test('after the last resolve the samples and their depth are given up, on a multisampled target only', async () => {
+  const { dropSamples } = await import('../src/scene/post-aa.ts');
+  const { WebGLRenderTarget } = await import('three');
+  const said: unknown[][] = [];
+  const c = { DRAW_FRAMEBUFFER: 1, COLOR_ATTACHMENT0: 2, DEPTH_STENCIL_ATTACHMENT: 3, invalidateFramebuffer: (t: number, a: number[]) => { said.push([t, a]); } };
+  const gl = { getContext: () => c as unknown as WebGL2RenderingContext };
+  dropSamples(gl, null); dropSamples(gl, new WebGLRenderTarget(4, 4));
+  assert.deepEqual(said, []);
+  dropSamples(gl, new WebGLRenderTarget(4, 4, { samples: 4 }));
+  assert.deepEqual(said, [[1, [2, 3]]]);
 });

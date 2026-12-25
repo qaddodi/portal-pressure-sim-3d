@@ -18,10 +18,6 @@
   "near": 26,
   "about": true
  },
- "doppler/relation | 15 cm/s": {
-  "kind": "mark",
-  "why": "the graph's cut-off mark ({fact:velocity.lt-15-cms}), not a point of the line"
- },
  "ncph/relation | 5 mmHg": {
   "kind": "at",
   "series": "ppg",
@@ -46,7 +42,7 @@
   "kind": "mark",
   "why": "the slider's far end on carvedilol, not a chart"
  },
- "gastric-varices/relation | 9.2 mm": {
+ "gastric-varices/relation | 9.1 mm": {
   "kind": "end",
   "series": "Esophageal"
  }

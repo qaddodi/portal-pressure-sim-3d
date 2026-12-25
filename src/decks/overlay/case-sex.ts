@@ -8,9 +8,14 @@ import type { Sex } from '../case-sex.ts';
 export const CASE_SEX: Readonly<Record<string, Sex>> = {
   // (a talk whose case opens with no vignette: its first slide carries the case's sex, from its title, "A 57-year-old man vomiting blood")
   'bleed-72h/door': 'man',
+  'spleen/flow': 'woman',
+  'spleen/stiffness': 'woman',
+  'spleen/procedure': 'woman',
+  'spleen/pse': 'woman',
+  'spleen/artery': 'woman',
   'hvpg/route': 'man',
+  'hvpg/wedge-low': 'man',
   'hvpg/presin': 'woman',
-  'hvpg/ppg': 'man',
   'lobule/schisto': 'man',
   'lobule/cirr': 'woman',
   'lobule/sos': 'woman',
@@ -28,7 +33,6 @@ export const CASE_SEX: Readonly<Record<string, Sex>> = {
   'hyperdynamic/full': 'woman',
   'meso-rex/child': 'man',
   'masld/under': 'woman',
-  'masld/start': 'man',
   'masld/alcohol': 'man',
   'kidney/two': 'man',
   'kidney/arteries': 'man',
@@ -36,7 +40,7 @@ export const CASE_SEX: Readonly<Record<string, Sex>> = {
   'landmark-trials/groszmann': 'woman',
   'landmark-trials/bleed': 'man',
   'landmark-trials/covered': 'woman',
-  'albumin/ind': 'man',
+  'albumin/case': 'man',
   'ascites/start': 'woman',
   'ascites/hf': 'man',
   'ascites/bc': 'woman',
@@ -118,7 +122,6 @@ export const CASE_SEX: Readonly<Record<string, Sex>> = {
   'tips-candidacy/age': 'man',
   'tips-complete/path': 'man',
   'tips-complete/he': 'man',
-  'tips-complete/dips': 'woman',
 };
 
 /** The deck with each recorded case's sex on the slide that opens it. An entry for a slide the deck does not have is an error, as every overlay entry is. Laying it on twice changes nothing. */

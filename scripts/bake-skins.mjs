@@ -3,13 +3,14 @@
 // it fetches this one file (gzip) next to the fonts and the engine, and the scene lays the skins in. The build runs it before the bundler (scripts/build.mjs); a failure only warns, and the page then builds them live as before.
 // `--check` builds nothing and says whether the file on disk is the one for the current figure (its digest).
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
-import { gzipSync, gunzipSync } from 'node:zlib';
+import { gunzipSync } from 'node:zlib';
+import { gzipBest } from './gz-best.mjs';
 import { fileURLToPath } from 'node:url';
 
 import { SKINS_EXTRAS, SKINS_SKIP, bakeSig, isCurrent, writeSig } from './bake-sig.mjs';
 
 process.env.PPS_NO_BAKED = '1';   // (the bake builds live: it must never lay in the file it is about to replace)
-// (the approved placement is the one anatomy since the cut-over: its digests name it (skin/baked.ts), so a file the 2D figure's anatomy baked under these names never passes for it)
+// (the approved placement is the one anatomy since the cut-over: its digests name it (skin/baked.ts), so a file the figure's anatomy baked under these names never passes for it)
 const out = fileURLToPath(new URL('../public/anatomy/skins.bin', import.meta.url));
 const outCircuit = fileURLToPath(new URL('../public/anatomy/circuit-skins.bin', import.meta.url));
 // Plan 50: a bake whose inputs are unchanged does nothing (the signature is in <out>.sig). The skins are the figure's vessels and their joins: what the lobule, the sinusoid, the decks and the UI do
@@ -36,7 +37,7 @@ const set = new SkinSet({
   add: (o) => body.add(o), remove: (o) => body.remove(o), warn: () => {},
 });
 const t = Date.now();
-set.build(joinsPhase('mesh2'));
+set.build(/** @type {1 | 2} */ (joinsPhase('mesh2')));
 const baked = set.bake();
 // the Circuit's skins (src/scene/circuit/skins.ts): the same script, the map's frame
 const circuit = new CircuitSkinSet({
@@ -53,9 +54,9 @@ if (process.argv.includes('--check')) {
   process.exit(ok ? 0 : 1);
 }
 mkdirSync(fileURLToPath(new URL('../public/anatomy/', import.meta.url)), { recursive: true });
-const gz = gzipSync(encodeSkins(baked), { level: 9 });
+const gz = await gzipBest(encodeSkins(baked));
 writeFileSync(out, gz);
-const gzC = gzipSync(encodeSkins(bakedCircuit), { level: 9 });
+const gzC = await gzipBest(encodeSkins(bakedCircuit));
 writeFileSync(outCircuit, gzC);
 writeSig([out, outCircuit], sig);
 console.log(`baked circuit skins: ${bakedCircuit.skins.length} skins, ${bakedCircuit.lost.length} left as lines, ${(gzC.length / 1048576).toFixed(2)} MB gzip`);

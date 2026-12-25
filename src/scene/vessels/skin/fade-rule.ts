@@ -1,7 +1,7 @@
 // THE JUNCTION FADE RULE's keys (Mohammad, 20 Nov: "a vessel merging into a faded vessel fades gradually on approach, so both share the same fade at the junction"). The skin's fragment stage (shaders.ts, the alpha) eases an arm's opacity to its trunk's as the
 // pixel nears the trunk's wall when the arm is marked `armCopy.w = -2`; an arm in a through run has its mate's index there, any other arm -1. Which arms are marked is decided here, once, from the junction's structure, never from a vessel's name:
 //   - a hepatic vein that ends on the cava (fades.ts opensIntoCava) and the caudate lobe's veins: the rule as it was written;
-//   - a GROWING arm (a collateral, or a surgical shunt: the sewn ones, seams.ts; the stents' ends stand as strong as their middle, 2D's JOIN_F_NOFADE) that opens into the side of a RECEDED trunk: the junction has a through run whose arms are drawn faded (the cava at CAVA_RECEDE, the renal veins at RECEDE). Before, only the hepatic veins carried the rule, so a shunt
+//   - a GROWING arm (a collateral or sewn shunt, seams.ts; stents' ends stay strong) into the side of a RECEDED trunk: the through run has faded arms. Only the hepatic veins had this, so a shunt
 //     (alpha 1) met the receded cava (0.45) or the renal vein (0.55) across the weights' contour: a solid slug with a flat end in the renal vein (the Warren shunt), a cap floating in the cava (the portocaval and mesocaval shunts), 23 Nov.
 // A side arm into a trunk of its own opacity (the shunts at the confluence, the splenic vein, the superior mesenteric vein) is not marked: the ramp would be a no-op there.
 import { CAVA_LIKE, RECEDE, opensIntoCava } from '../fades.ts';

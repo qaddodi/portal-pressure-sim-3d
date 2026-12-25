@@ -1,13 +1,13 @@
 // The variceal bleed's jet, as a shape (pure: numbers in, numbers out; bleed.ts puts them on the GPU).
 //
-// 2D (blood.js bleedShapesInto, veins-gl.js): a thread leaves the tear, throws out toward where it lands (x = land - (land - x0) * e^(-y / 26)), thins as it falls, pinches
+// (blood.js bleedShapesInto, veins-gl.js): a thread leaves the tear, throws out toward where it lands (x = land - (land - x0) * e^(-y / 26)), thins as it falls, pinches
 // into beads that slide down it (the lower it is, the more of it is beads), and lands in the pool. It is steady, it never beats (Mohammad, 6 Nov 2026). This keeps all of that
 // and gives it a body: a narrow orifice that widens, a true arc under gravity (a parabola through the tear and the landing, thrown a little up first), a stream that necks
 // into beads and sheds spray, a splash where it lands, and a lens of blood on the surface. The strength follows the model's bleeding rate: `spurt` (0 an ooze, 1 a fast bleed),
-// the 2D's own smooth(25, 70, rate), and the thread's width from the same k as the 2D.
+// smooth(25, 70, rate), and the thread's width from the same k.
 //
-// Units are the 2D figure's (x right, y DOWN, 1400 x 1000): the layer turns them to the scene with x3 / y3. Nothing here allocates once the buffers are made.
-import { x3, y3 } from '../frame2d.ts';
+// Units are the figure's (x right, y DOWN, 1400 x 1000): the layer turns them to the scene with x3 / y3. Nothing here allocates once the buffers are made.
+import { x3, y3 } from '../figure-frame.ts';
 import { clamp } from '../../shared/num.ts';
 export { clamp };
 
@@ -27,18 +27,18 @@ export const TUBE_TRIS = JET_SEG * JET_RAD * 2 + 2 * JET_RAD;
 export const BLOB_TRIS = BLOB_LON * 2 * BLOB_RINGS;
 export const TRIS = TUBE_TRIS + N_BLOB * BLOB_TRIS;
 
-/** How much thicker the 3D stream is than the 2D thread (the 2D's is a pixel-fine line; this has a body and an outline to carry). */
+/** How much thicker the 3D stream is than a pixel-fine thread (this has a body and an outline to carry). */
 export const THICKEN = 1.7;
 export const LANDING_LIFE = 0.42;                // seconds a splash drop is in the air
 
 export interface JetParams {
-  /** the tear and where the stream lands (2D units) */
+  /** the tear and where the stream lands (figure units) */
   x0: number; y0: number; xl: number; yl: number;
-  /** the thread's radius at the tear (2D units, blood.js row 1), and how much of it is beads (0.5 fast, 1 an ooze) */
+  /** the thread's radius at the tear (figure units, blood.js row 1), and how much of it is beads (0.5 fast, 1 an ooze) */
   r0: number; brk: number;
   /** 0 an ooze, 1 a fast bleed (smooth(25, 70, rate)) */
   spurt: number;
-  /** how far it is thrown up before it falls (2D units); absent, jetLift's own (the fit, stream-fit.ts, sets a shallow one) */
+  /** how far it is thrown up before it falls (figure units); absent, jetLift's own (the fit, stream-fit.ts, sets a shallow one) */
   lift?: number;
   /** how high the pool's surface stands up where the stream lands (figure units, pool-level.ts moundHeight; absent 0): the stream ends in the crest, not the flat level */
   mound?: number;
@@ -58,7 +58,7 @@ const frac = (x: number): number => x - Math.floor(x);
 /** A fixed pseudo-random 0..1 for an integer (a drop's own size, side and phase never change). */
 export const hash = (i: number): number => frac(Math.sin(i * 12.9898 + 4.1) * 43758.5453);
 
-/** The 2D's bleed rate to strength: 0 an ooze, 1 a fast bleed. */
+/** The bleed rate to strength: 0 an ooze, 1 a fast bleed. */
 export const spurtOf = (rate: number | undefined): number => smooth(25, 70, rate || 50);
 
 /** How much of the stream is there: the part of its path from `lo` to `hi` (0..1 of the way from the tear to the landing), and how thick it is (0..1). */
@@ -72,7 +72,7 @@ export function reachOf(e: JetEase): Reach {
   return REACH;
 }
 
-/** The stream's path: a parabola through the tear and the landing (thrown a little up first, so it arcs), s from 0 at the tear to 1 at the landing. Writes the 2D point and unit tangent. */
+/** The stream's path: a parabola through the tear and the landing (thrown a little up first, so it arcs), s from 0 at the tear to 1 at the landing. Writes the plane point and unit tangent. */
 export interface PathPoint { x: number; y: number; tx: number; ty: number }
 export function jetLift(p: JetParams): number { return p.lift ?? Math.min(16, 0.2 * Math.abs(p.xl - p.x0) + 3) * (0.35 + 0.65 * p.spurt); }
 /** The surface the stream meets (figure y): the pool's level less the mound where it lands. */
@@ -99,7 +99,7 @@ export function crestAt(p: JetParams): number {
 }
 /** How much of the stream's body is left at s: whole down to the crest, then it thins to nothing over its sink (a taper, never a cut). */
 export const tailK = (s: number, at: number): number => at >= 1 ? 1 : 1 - smooth(at, 1, s);
-/** A rough length of the whole path (2D units): the beads are spaced along it. */
+/** A rough length of the whole path (figure units): the beads are spaced along it. */
 export function pathLength(p: JetParams): number {
   const a = { x: 0, y: 0, tx: 0, ty: 0 }, b = { x: 0, y: 0, tx: 0, ty: 0 };
   let L = 0; pathAt(p, 0, a);
@@ -107,7 +107,7 @@ export function pathLength(p: JetParams): number {
   return L;
 }
 
-/** The stream's radius at s (2D units, before the ease): a narrow orifice that widens, the thinning of the fall, the beads, and a slow ripple running down it (a flow, not a beat). */
+/** The stream's radius at s (figure units, before the ease): a narrow orifice that widens, the thinning of the fall, the beads, and a slow ripple running down it (a flow, not a beat). */
 export function radiusAt(p: JetParams, s: number, len: number, time: number): number {
   const R = p.r0 * THICKEN;
   const core = 0.7 + 0.52 * smooth(0, 0.42, s);
@@ -141,9 +141,9 @@ function put(b: JetBuffers, x: number, y: number, z: number, nx: number, ny: num
 /** The ink's strength along the stream: full at the tear, thinning to a quarter toward the tip (the outline fades with the stream). */
 export const inkAlong = (s: number): number => 1 - 0.72 * smooth(0.3, 1, s);
 
-/** One drop: an ellipsoid at (cx, cy) (2D units) whose long axis (ra) lies along (ax, ay) (a unit vector, 2D), the other two radii rb (in the plane) and rc (toward the viewer). */
+/** One drop: an ellipsoid at (cx, cy) (figure units) whose long axis (ra) lies along (ax, ay) (a unit vector), the other two radii rb (in the plane) and rc (toward the viewer). */
 function blob(b: JetBuffers, z: number, cx: number, cy: number, ax: number, ay: number, ra: number, rb: number, rc: number, ik: number): void {
-  // the scene's axes: x right, y UP, so the 2D direction is flipped in y; the plane's other axis is its perpendicular
+  // the scene's axes: x right, y UP, so the plane direction is flipped in y; the plane's other axis is its perpendicular
   const tx = ax, ty = -ay, px = -ty, py = tx;
   const X = x3(cx), Y = y3(cy), k = 1 / 300;
   const A = Math.max(ra * k, 1e-6), B = Math.max(rb * k, 1e-6), C = Math.max(rc * k, 1e-6);
@@ -208,7 +208,7 @@ export function sprayDrop(p: JetParams, j: number, time: number, hi: number, thi
   DROP.stretch = 1.25 + 0.9 * ph;
   return DROP;
 }
-/** Splash drop j at `time`: thrown up and out from the landing, falls back (a small ballistic arc, 2D units). Offsets from the landing point. */
+/** Splash drop j at `time`: thrown up and out from the landing, falls back (a small ballistic arc, figure units). Offsets from the landing point. */
 export interface Splash { dx: number; dy: number; r: number; vx: number; vy: number }
 const SPL: Splash = { dx: 0, dy: 0, r: 0, vx: 0, vy: 0 };
 const SPLASH_G = 260;
@@ -263,7 +263,7 @@ export function fillJet(b: JetBuffers, p: JetParams, e: JetEase, time: number, z
   for (let j = 0; j < N_SPRAY; j++) {
     const d = sprayDrop(p, j, time, hi, thick), kk = tailK(clamp(d.s, 0, 1), at);
     pathAt(p, clamp(d.s, 0, 1), P);
-    const nx = -P.ty, ny = P.tx;   // (2D normal)
+    const nx = -P.ty, ny = P.tx;   // (plane normal)
     blob(b, zOf(P.x, P.y) + d.offZ / 300, P.x + nx * d.off, P.y + ny * d.off, P.tx, P.ty, d.r * d.stretch * kk, d.r * kk, d.r * kk, 0.85);
   }
   // ── the splash: where the stream meets the surface, drops thrown up and falling back ──

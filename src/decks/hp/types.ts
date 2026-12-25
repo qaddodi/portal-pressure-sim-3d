@@ -1,4 +1,4 @@
-// The shapes the copied 2D decks have (src/decks/hp/data/*.copied.ts). A slide's fields are the 2D deck's own, documented at the top of the 2D app's
+// The shapes the copied decks have (src/decks/hp/data/*.copied.ts). A slide's fields are the deck's own, documented at the top of
 // src/ui/decks.js; they are kept as written, so the type only names the ones the 3D layer reads and leaves the rest open.
 
 export type Json = string | number | boolean | null | Json[] | { [k: string]: Json };
@@ -33,7 +33,7 @@ export interface CopiedSlide {
   action?: Table | Table[] | null;
   days?: number | null;
   relax?: number | null;
-  /** the id of an earlier slide whose settled state this slide shows (the engine's restoreStep) */
+  /** the id of an earlier slide whose settled state this slide starts from (the engine's restoreStep), in place of the slide before's: its own steps, if any, act on it */
   sameAs?: string | null;
   ramp?: Table | null;
   lapse?: Table | null;
@@ -58,11 +58,13 @@ export interface CopiedSlide {
   /** which use of the drug the HVPG response tile judges: primary prophylaxis, the acute IV propranolol test (both a fall of ≥10%)
    *  or secondary prophylaxis after a bleed (≥20%); decks/overlay/controls.ts RESPONSE_RULE */
   hvpgRule?: 'primary' | 'acute' | 'secondary' | null;
-  tool?: Table | null;
+  /** the response rule drawn as a ruler under the words, this slide's fall marked (ui/cards/ResponderRuler.tsx; set by overlay/controls.ts RESPONSE_RULER; needs `hvpgResp`) */
+  ruler?: { kind: 'choice' | 'fall'; whose?: 'his' | 'her' } | null;
+  tool?: import('./tool-spec.ts').ToolSpec | null;
   visual?: string | null;
   compare?: Table[] | null;
   whatIf?: Table | null;
-  // what the 3D app adds to a slide (src/decks/overlay.ts merges these on at load; a copied 2D deck never has them, so a re-copy cannot touch them)
+  // what the 3D app adds to a slide (src/decks/overlay.ts merges these on at load; a copied deck never has them, so a re-copy cannot touch them)
   /** a second level tab beside `site` */
   also?: string | null;
   /** the 3D camera policy: the camera it replaces, the one it frames instead, and the context floor (overlay/frames.ts) */

@@ -202,8 +202,8 @@ test('the notes page: with nothing kept, the Mac-size frame under the sheet draw
   const d = (await loadBuiltin('ncph'))!, asks = figureAsks(d);
   const p = framePage();
   runNotesPage('ncph', { doc: p.doc, win: p.win as unknown as Window });
-  for (let i = 0; i < 50 && !p.body.querySelector('iframe'); i++) await tick();
-  const frame = p.body.querySelector('iframe') as unknown as { name: string; src: string; className: string } | null;
+  for (let i = 0; i < 50 && !p.body.querySelector('.nf-frame'); i++) await tick();
+  const frame = p.body.querySelector('.nf-frame') as unknown as { name: string; src: string; className: string } | null;
   assert.ok(frame, 'the frame is made as soon as the talk is read and no kept figures were found (keep.ts: none in node)');
   assert.equal(frame.name, NOTES_FRAME, 'named, so the app in it knows what it is');
   assert.equal(frame.src, 'https://x.test/app/', 'the app itself, not another notes page');
@@ -222,12 +222,36 @@ test('the notes page: with nothing kept, the Mac-size frame under the sheet draw
   }
   p.say({ nf: 'done' });
   await tick();
-  assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.laying, 'the notes are laid out with no tap');
-  assert.equal(p.body.querySelector('iframe'), null, 'the frame\'s app is let go before the notes\' numbers are worked out');
+  assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.laying, 'the notes are laid out with no tap');
+  assert.equal(p.body.querySelector('.nf-frame'), null, 'the frame\'s app is let go before the notes\' numbers are worked out');
   assert.equal(p.listeners.length, 0, 'nothing more is listened for');
 });
 
-test('the notes page: Notes without figures stops the frame and lays the notes out at once', async () => {
+// (20 Dec: the wide views' figures were a second walk, which opened the talk in the frame again, 7 to 11 s; now one walk, the frame made wide inside it)
+test('the notes page asks the frame once for every figure, the wide views\' too: the frame is made wide when it asks and the Mac\'s size again', async () => {
+  const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
+  const { figureAsks, WIDE_FRAME } = await import('../src/ui/deck/figures/blocks.ts');
+  const { isFigureMsg } = await import('../src/ui/deck/figures/protocol.ts');
+  assert.ok(isFigureMsg({ nf: 'size', wide: true }) && isFigureMsg({ nf: 'sized' }) && !isFigureMsg({ nf: 'size', wide: 'yes' }));
+  const d = (await loadBuiltin('ascites'))!, asks = figureAsks(d), wide = asks.findIndex((a) => a.wide);
+  assert.ok(wide >= 0 && asks.some((a) => !a.wide), 'a talk with figures of both shapes');
+  const p = framePage();
+  runNotesPage('ascites', { doc: p.doc, win: p.win as unknown as Window });
+  for (let i = 0; i < 50 && !p.listeners.length; i++) await tick();
+  p.say({ nf: 'hello' });
+  assert.equal(p.sent.filter((m) => m.nf === 'start').length, 1, 'one walk');
+  assert.equal(p.sent.at(-1)!.only, undefined, 'every figure in it');
+  const frame = p.body.querySelector('.nf-frame') as unknown as { style: Record<string, string> };
+  p.say({ nf: 'size', wide: true });
+  assert.equal(frame.style.width, `${WIDE_FRAME.w}px`, 'made wide when the frame asks');
+  assert.deepEqual(p.sent.at(-1), { nf: 'sized' }, 'and told so');
+  p.say({ nf: 'size', wide: false });
+  assert.equal(frame.style.width, '1280px', 'and the Mac\'s size again');
+  p.say({ nf: 'done' });
+  await tick();
+});
+
+test('the notes page: Skip the figures stops the frame and lays the notes out at once', async () => {
   const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
   const { FIG_WORDS } = await import('../src/ui/deck/figures/run.ts');
   const p = framePage();
@@ -238,7 +262,7 @@ test('the notes page: Notes without figures stops the frame and lays the notes o
   button(sheet, FIG_WORDS.skip).click();
   await new Promise((r) => setTimeout(r, 450));
   assert.deepEqual(p.sent.at(-1), { nf: 'stop' }, 'the frame is told to draw no more');
-  assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.laying);
+  assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.laying);
   assert.equal(p.listeners.length, 0);
 });
 
@@ -274,9 +298,9 @@ test('the notes page: figures kept on this device, each under its key, are laid 
     const p = framePage();
     runNotesPage('ncph', { doc: p.doc, win: p.win as unknown as Window });
     const sheet = p.body.querySelector('.nf-sheet')!;
-    for (let i = 0; i < 100 && sheet.querySelector('.nf-title')!.text !== FIG_WORDS.laying; i++) await tick();
-    assert.equal(sheet.querySelector('.nf-title')!.text, FIG_WORDS.laying, 'the notes are laid out at once');
-    assert.equal(p.body.querySelector('iframe'), null, 'no frame, no app: nothing to draw');
+    for (let i = 0; i < 100 && sheet.querySelector('.nf-say')!.text !== FIG_WORDS.laying; i++) await tick();
+    assert.equal(sheet.querySelector('.nf-say')!.text, FIG_WORDS.laying, 'the notes are laid out at once');
+    assert.equal(p.body.querySelector('.nf-frame'), null, 'no frame, no app: nothing to draw');
     assert.equal(p.listeners.length, 0);
   } finally { g.indexedDB = had; setKeepBuild(null); }
 });

@@ -8,6 +8,7 @@
 import { planWelds, type WeldCourse, type WeldPlan } from './welds.ts';
 import { decodePlan, weldDigest } from './weld-codec.ts';
 import { fetchBin } from '../../boot/fetch-bin.ts';
+import { forBuild } from '../../pwa/for-build.ts';
 
 export interface WeldRequest { courses: WeldCourse[]; avoid: { x: number; y: number; r: number }[] }
 
@@ -16,32 +17,37 @@ export const BAKED_WELDS = 'lobule/welds.bin';
 
 /**
  * The baked file's bytes, read and unzipped: fetched once however often it is asked (the quiet ladder asks ahead on a fast link, boot/warm.ts; the first dive asks when it is not in yet),
- * progress reported to whoever asks (0 to 1 of the file's size on the wire). Null when there is no file, no way to unzip it, or the read failed (a failed read is tried again by the next ask).
+ * progress reported to whoever asks (0 to 1). Null when there is no file, no unzip or the read failed (tried again by the next ask), and once a plan is made of the file, which is then let go.
  */
 let bytes: Promise<ArrayBuffer | null> | null = null;
 let seen = 0;
 const watchers = new Set<(k: number) => void>();
 const tell = (): void => { for (const w of watchers) w(seen); };
-export function weldBytes(): Promise<ArrayBuffer | null> {
+export const weldBytes = (): Promise<ArrayBuffer | null> => (used ? Promise.resolve(null) : read());
+// (the Lobule asks for its plan once; a later ask reads the file again, from the browser's cache)
+let used = false;
+function read(): Promise<ArrayBuffer | null> {
   if (bytes) return bytes;
   // (a gzip file; no DecompressionStream, no baked plan: the worker plans it)
   if (typeof window === 'undefined' || typeof fetch === 'undefined' || typeof DecompressionStream === 'undefined') return (bytes = Promise.resolve(null));
   seen = 0;
   const env = (import.meta as { env?: { BASE_URL?: string } }).env;
   // (by progress, and asked for once more: boot/fetch-bin.ts; the share of the file that has come is what the cue says)
-  const read = fetchBin(`${env?.BASE_URL ?? '/'}${BAKED_WELDS}`, { gunzip: true, label: 'welds', onProgress: (k) => { seen = k; tell(); } }).catch(() => null);
-  bytes = read.then((b) => { if (!b) bytes = null; return b; });
+  const come = fetchBin(forBuild(`${env?.BASE_URL ?? '/'}${BAKED_WELDS}`), { gunzip: true, label: 'welds', onProgress: (k) => { seen = k; tell(); } }).catch(() => null);
+  bytes = come.then((b) => { if (!b) bytes = null; return b; });
   return bytes;
 }
 /** Lets go of what was read (a test's next page). */
-export function forgetWeldBytes(): void { bytes = null; seen = 0; }
+export function forgetWeldBytes(): void { bytes = null; seen = 0; used = false; }
 /** Says how far the file has come (0 to 1) each time more of it arrives; returns the way to stop listening. */
 export function watchWelds(fn: (k: number) => void): () => void { watchers.add(fn); return () => { watchers.delete(fn); }; }
 
 async function baked(req: WeldRequest): Promise<WeldPlan | null> {
   try {
-    const b = await weldBytes();
-    return b ? decodePlan(b, weldDigest(req)) : null;
+    const b = await read();
+    const plan = b ? decodePlan(b, weldDigest(req)) : null;
+    if (plan) { bytes = null; used = true; }
+    return plan;
   } catch { return null; }
 }
 

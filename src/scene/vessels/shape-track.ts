@@ -1,26 +1,28 @@
-// Keeps each vessel's shape where the 2D figure has it: a collateral coils as it opens and its strands fan out as far as their varix is big (stage-tubes.js), a
+// Keeps each vessel's shape where the figure has it: a collateral coils as it opens and its strands fan out as far as their varix is big (stage-tubes.js), a
 // fan of tributaries thins and thickens as its rule comes on. The positions are rewritten in place (VesselObject.reshape), and only while a shape moves.
 import { reportShape } from './live-shape.ts';
 import { type NetVessel, type PresenceFrame, collateralOpen, feederLive, recruitFrac } from './network.ts';
 import { isEmbolized } from './embolized.ts';
 import { CoilState, LOOK_SITE, type Pin, varixGrowth, varixSize, varixSpreadK } from './coil.ts';
-/** The least beading of the esophageal varices (share of a strand's radius), at their full size; the 2D figure's own (varix-bead.js BEAD_MAX 0.35) takes over once it is larger. */
+/** The least beading of the esophageal varices (share of a strand's radius), at their full size; the figure's own (varix-bead.js BEAD_MAX 0.35) takes over once it is larger. */
 export const VARIX_BEAD_FLOOR = 0.16;
 import { REST, type ShapeState, coursesOf, seamState, bodyTubularOf, varixPressRamp } from './shape.ts';
 import { type BuiltTubes, buildTubesSteps } from './tubes-gl.ts';
-import { BEAD_SITE, varixBead } from './varix-bead.copied.js';
-import { bandsStep } from './band-ease.copied.js';
+import { BEAD_SITE, varixBead } from './varix-bead.js';
+import { bandsStep } from './band-ease.js';
 import { slicesFor } from '../circuit/geometry.ts';
 import { sewOnMap } from '../circuit/map-sewn.ts';
 import { type LerpPlan, RESHAPE_ATTRIBUTES, type ReshapeFrame, type VesselObject } from './vessel-object.ts';
 
 import { clock } from '../../clock/frame.ts';
+import { figureMetricsOf } from '../../engine/figure-frame.ts';
 const VARIX_CHANNELS: Record<string, 'VAR' | 'GV'> = { C1a: 'VAR', C1b: 'VAR', C2: 'GV' };
 const VARIX_MEAN_MS = 2000, VARIX_JUMP_MM = 1.5, VARIX_JUMP_MMHG = 4;
 /** The pressure ramp is kept to steps of 1 / PRESS_STEPS of the thickening (a step is under a pixel of a strand's width; each one is a build of the shape, as the bead's steps are). */
 const PRESS_STEPS = 40;
 
-export interface ShapeFrame extends PresenceFrame { metrics?: { varix?: { d?: number; ptm?: number; present?: boolean }; gastricVarix?: { d?: number; present?: boolean } }; bands?: number }
+interface ShapeMetrics { varix?: { d?: number; ptm?: number; present?: boolean }; gastricVarix?: { d?: number; present?: boolean } }
+export interface ShapeFrame extends PresenceFrame { metrics?: ShapeMetrics; figureMetrics?: ShapeMetrics; bands?: number }
 
 /** The two key frames of one coil bracket: `lo` and `hi` rung (the coil strength is rung * COIL_STEP), built for the shape's other parts `base`; a frame is built when it is first needed. */
 interface KeyFrames { base: string; lo: number; a: ReshapeFrame | null; b: ReshapeFrame | null; /** the key frame being built a strand at a time: `rung` is which (0 the lower, 1 the upper) */ job: Job<ReshapeFrame> | null; rung: 0 | 1; /** the pair's blend plan, being worked out (vessel-object.ts lerpPlanSteps) */ plan: Job<LerpPlan> | null }
@@ -81,8 +83,9 @@ export class ShapeTracks {
 
   /** A new frame of the model: where each shape is heading. `now` in ms; `instant` settles at once (a new patient, the first frame). */
   onFrame(f: ShapeFrame, now: number, healthyQ: ArrayLike<number> | undefined, instant: boolean, rebuildNow = true): void {
-    const d: Record<'VAR' | 'GV', number | undefined> = { VAR: f.metrics?.varix?.d, GV: f.metrics?.gastricVarix?.d };
-    const pres: Record<'VAR' | 'GV', boolean> = { VAR: !!f.metrics?.varix?.present, GV: !!f.metrics?.gastricVarix?.present };
+    const fm = figureMetricsOf(f);
+    const d: Record<'VAR' | 'GV', number | undefined> = { VAR: fm?.varix?.d, GV: fm?.gastricVarix?.d };
+    const pres: Record<'VAR' | 'GV', boolean> = { VAR: !!fm?.varix?.present, GV: !!fm?.gastricVarix?.present };
     for (const site of ['VAR', 'GV'] as const) {
       const h = this.mean[site], x = d[site];
       if (x == null || !Number.isFinite(x)) continue;
@@ -90,7 +93,7 @@ export class ShapeTracks {
       h.m = instant || h.m == null || dt > 3000 || dt < 0 || Math.abs(x - h.m) > VARIX_JUMP_MM ? x : h.m + (x - h.m) * (1 - Math.exp(-dt / VARIX_MEAN_MS));
       h.at = now;
     }
-    const px = f.metrics?.varix?.ptm;
+    const px = fm?.varix?.ptm;
     if (px != null && Number.isFinite(px)) {
       const h = this.pmean, dt = now - h.at;
       h.m = instant || h.m == null || dt > 3000 || dt < 0 || Math.abs(px - h.m) > VARIX_JUMP_MMHG ? px : h.m + (px - h.m) * (1 - Math.exp(-dt / VARIX_MEAN_MS));
@@ -102,7 +105,7 @@ export class ShapeTracks {
       const id = it.v.id, p = it.v.plan!;
       const bs = (BEAD_SITE as Record<string, string>)[id];
       it.bead = bs ? Math.round((varixBead(this.mean[bs === 'varix' ? 'VAR' : 'GV'].m ?? undefined) as number) * 100) / 100 : 0;
-      // the esophageal varices are always a little beaded, more so the bigger they are (Mohammad, 20 Nov: "make them beaded a little bit"): a floor under the 2D figure's beading, which stays smooth below 6 mm
+      // the esophageal varices are always a little beaded, more so the bigger they are (Mohammad, 20 Nov: "make them beaded a little bit"): a floor under the beading, which stays smooth below 6 mm
       if (bs === 'varix') it.bead = Math.max(it.bead, Math.round(VARIX_BEAD_FLOOR * varixSize('VAR', this.mean.VAR.m ?? undefined) * 100) / 100);
       if (p.kind === 'feeder') { it.live = feederLive(it.v.feeder!, f, healthyQ); continue; }
       const site = VARIX_CHANNELS[id], rf = recruitFrac(id, f);

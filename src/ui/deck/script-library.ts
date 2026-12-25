@@ -1,4 +1,4 @@
-// The presenter's saved scripts (this device's localStorage) and their share-link encoding: the 2D app's script-library.js. A script is `{ id, title, summary, steps }`
+// The presenter's saved scripts (this device's localStorage) and their share-link encoding. A script is `{ id, title, summary, steps }`
 // (a patient and its settings per step, built from the live model) or `{ id, title, summary, deck }` (an imported deck). Nothing here touches the page but storage.
 import { STORAGE_PREFIX } from '../../state/settings.ts';
 import { fileSlug } from '../text/slug.ts';

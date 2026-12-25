@@ -1,6 +1,6 @@
 // A data card's head with readings is set at the left, so its words start at the chart's own left edge: the expand button's room is kept on the button's side only
 // (it was padded 28 px on both sides to keep a centred title clear of the button, and the left padding stayed when the head turned left; treatment card capture, 2 Dec).
-// (The app's card sets its head in .dk-in, src/ui/deck-ui.css; styles/ keeps 2D's own rules.) The check resolves the head's left padding from the stylesheets' rules in cascade order (later and more specific wins), for a centred head and for one with readings.
+// (The card sets its head in .dk-in, src/ui/deck-ui.css; styles/ keeps the lifted rules.) The check resolves the head's left padding from the rules in cascade order, centred or with readings.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

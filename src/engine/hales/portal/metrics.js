@@ -51,6 +51,7 @@ const part = (r, k) => r[k] || (r[k] = {});   // alloc-rare: a record inside the
 export const SHOWN_OVER_SETTLED = 0.9884;   // (0.9916 before the IVC-to-atrium gap, 0.9896 with it in the resistance, 0.9914 with it on the mean flow, engine.js GAP_TAU;
 // 0.9884 once the beat starts the same at every moment of the beat and the breath, 10 Dec 2026: lvEject, test/beat-start.mjs)
 export function computeMetrics(eng, out = null, opts = null) {
+  eng.assertSound?.('readings');   // (a step that threw left the state half advanced: Engine.step)
   const P = eng.Pf || eng.P, ni = eng.ni, ei = eng.ei, p = eng.params;
   if (!eng.baseHepFlow) eng.baseHepFlow = eng.refQ ? (eng.refQ[ei.SIN_RR] + eng.refQ[ei.SIN_LL]) * SHOWN_OVER_SETTLED : 25;
 
@@ -100,14 +101,16 @@ export function computeMetrics(eng, out = null, opts = null) {
     measured = spareOf(r).meas;
     measured.vein = cath.vein; measured.fhvp = hold(eng, 'mfhvp', P[ni[HV_NODE[cath.vein]]]); measured.wedged = cath.wedged; measured.whvp = cath.wedged ? hold(eng, 'mwhvp', P[ni[WEDGE_NODE[cath.vein]]]) : null;
     // The catheter study's own state (18 Dec 2026, PSVD): a hepatic vein-to-vein communication (params.catheter.communication) lets the wedged segment drain through a
-    // neighbouring vein, so the balloon does not isolate it: the venogram shows the contrast escaping, the tracing is unstable and no HVPG is reported, until the balloon is re-wedged
-    // past the branch (params.catheter.beyond). It is a finding of the STUDY, not of the liver: it adds no edge and no pressure penalty (no source read gives the size of the error),
-    // nothing here reaches hvpgTrue, lsm or any pressure, and the pressures the physiology reads stay the same. Seijo 2012 (PMID 22721839): communications in 49 % of 39, no reading in 12.
+    // neighbouring vein, so the balloon does not isolate it: the venogram shows the contrast escaping and no HVPG is reported, until the balloon is re-wedged past the branch
+    // (params.catheter.beyond). It is a finding of the STUDY, not of the liver: nothing here reaches hvpgTrue, lsm or any pressure the physiology reads. What the operator sees
+    // meanwhile, falsely low, is whvpLeak and hvpgLeak (engine wedgeLeak; null when nothing leaks). Seijo 2012 (PMID 22721839): communications in 49 % of 39, no reading in 12.
     const leaks = !!(cath.communication && !cath.beyond && cath.wedged);
     measured.valid = !leaks; measured.reason = leaks ? 'vein-to-vein-communication' : null;
     measured.venogram = cath.wedged ? (leaks ? 'escapes' : 'contained') : null;
     if (leaks) measured.whvp = null;
     measured.hvpg = measured.whvp != null ? measured.whvp - measured.fhvp : null;
+    const low = leaks ? hold(eng, 'mleak', eng.wedgeLeak(cath.vein, P).whvp) : null;
+    measured.whvpLeak = low; measured.hvpgLeak = low != null ? tenthGap(low, measured.fhvp, low - measured.fhvp) : null;
   }
   // (the red wale is the event's own state (the two-breath mean, with the event's hold and its lower clear), so the scope, the cards and the event say one thing: wall-read.js redWaleFlag)
   const ratioMean = eng.vitM?.[4] ?? varE.ratio;
@@ -188,6 +191,11 @@ export function computeMetrics(eng, out = null, opts = null) {
   gr.portocaval = r.ppg; gr.portoatrial = tenthGap(pv, r.ra, pv - r.ra);
   const eI = eng.hepaticVein ? eng.hepaticVein(EUS_SITES.vein, P) : null, lpv = P[ni[EUS_SITES.portal]];
   gr.eus = eI && eI.accessible ? tenthGap(lpv, eI.fhvp, lpv - eI.fhvp) : null;
+  // The EUS-PPG's site, validity and reason travel with it (audit H3, 20 Dec 2026): a page never decides from the parameters, or from the HVPG's flag (the right vein is the HVPG's, the left the
+  // EUS needle's), whether the needle's reference vein can be reached. eusSite: the two nodes and the vein it reads (EUS_SITES); eusValid: false when the left hepatic vein is shut at its ostium,
+  // when gr.eus is null and a page prints no bracket or number; eusReason: 'left-hepatic-vein-shut' then, else null; A valid zero stays a zero.
+  gr.eusSite = EUS_SITES;
+  gr.eusValid = !!(eI && eI.accessible); gr.eusReason = gr.eusValid ? null : 'left-hepatic-vein-shut';
   gr.ivcSolved = P[ni.IVCS]; gr.ivcOffset = ivc - P[ni.IVCS];
   for (const k in gsh) gsh[k] = null;
   for (const k in gdev) gdev[k] = null;

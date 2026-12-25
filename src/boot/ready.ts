@@ -1,8 +1,8 @@
-// The splash (index.html #boot) stays up until the app is actually ready, then eases away over the finished app: no part of it pops in behind a lifting cover (owner, 20 Nov:
+// The splash (index.html #boot) stays up until the app is actually ready, then hands over to the finished app: no part of it pops in behind a lifting cover (owner, 20 Nov:
 // "do not show the view until we know things are loaded then fade in; keep the splash screen until then").
 // Ready is: fonts and the first patient loaded (main.tsx awaits both before React mounts the app), the scene built and its FIRST FRAME drawn (Stage.tsx), and the labels placed AND faded fully in
-// (LabelLayer.tsx calls `labelsShown()`; owner, 20 Nov: "labels should already be loaded, so we just fade into the figure with labels"). The cover then eases away (360 ms, even) while the figure's camera glides in from a
-// little closer than rest, starting 120 ms later (the rig's own glide: Stage's reveal hooks, scene.playReveal). Only the main app's path holds the cover (`data-boot="wait"` on <html>); every other page
+// (LabelLayer.tsx calls `labelsShown()`; owner, 20 Nov: "labels should already be loaded, so we just fade into the figure with labels"). The cover's picture then glides
+// onto the figure (index.html `lift`; 22 Dec, his pick 2c). Only the main app's path holds the cover (`data-boot="wait"` on <html>); every other page
 // (the crash and no-WebGL notes, the parity and debug pages) lifts it as soon as React has put something in #root, as before. A start that never gets there lifts it anyway.
 import { clock, type TimerId } from '../clock/frame.ts';
 import { stamp, stamps } from './timeline.ts';
@@ -16,17 +16,15 @@ export const BOOT_STALL_MS = 5000;
 const STALL_POLL_MS = 500;
 /** A view with no labels to show (or labels that never settle) does not hold the cover for ever: this long after the first frame, or after the last time the labels came further in, it lifts. */
 export const LABELS_GRACE_MS = 2500;
-/** The reveal (splash plan A2/A6): the camera starts REVEAL_ZOOM times closer than rest, behind the cover, and glides home over REVEAL_MS, starting REVEAL_DELAY_MS after the cover begins to fade (so the eye follows the figure settling,
- *  not the cover clearing). It is the rig's own glide (scene.playReveal), drawn crisp at full resolution each frame, with the labels following by projection; there is no CSS scale of the canvas. */
-export const REVEAL_ZOOM = 1.04, REVEAL_MS = 900, REVEAL_DELAY_MS = 120;
-export interface RevealHooks { prime(zoom: number): void; play(ms: number): void }
+/** Where the figure stands on screen, for the cover's picture to glide onto: the picture's top-left corner and width in viewport px. */
+export interface CoverPlace { x: number; y: number; w: number }
+export interface RevealHooks { place(): CoverPlace | null }
 let reveal: RevealHooks | null = null;
-/** Stage gives the boot its two calls (put the closer view in under the cover; glide it home). */
 export const setRevealHooks = (h: RevealHooks | null): void => { reveal = h; };
 const FRAMES_AFTER_FIRST = 1;
 
-type Lift = () => void;
-let lift: Lift = () => { (window as unknown as { ppsBootLift?: Lift }).ppsBootLift?.(); };
+type Lift = (at: CoverPlace | null) => void;
+let lift: Lift = (at) => { (window as Window & { ppsBootLift?: Lift }).ppsBootLift?.(at); };
 let labelsAt = 0, labelSum = 0, labels = false, firstAt = 0, waiting = false, frames = -1, off: (() => void) | null = null, timer: TimerId | undefined, done = false, compiled = false, stallOff: (() => void) | null = null;
 
 /** The start is getting somewhere without finishing a stage: the compile warm-up says so between its slices (materials/warm.ts). The cover's wait (index.html `ppsBootBeat`)
@@ -82,7 +80,6 @@ export const setCoveredLook = (on: boolean): void => { coveredByCapture = on; };
  *  splash is the one place allowed to be slow, and a program that compiles after the lift is a stall in front of the viewer (L3, 21 Nov). */
 export function compileDone(): void {
   compiled = true;
-  reveal?.prime(REVEAL_ZOOM);   // (the closer view is in BEFORE the first frame is drawn, so the labels are placed at the view they will be lifted over, and nothing about the camera changes between the first frame and the lift)
 }
 /** Whether the programs are compiled (tests, and Stage's first frame). */
 export const programsCompiled = (): boolean => compiled;
@@ -97,7 +94,7 @@ export function figureDrawn(): void {
   }
 }
 
-/** The renderer cannot produce the figure (its context was lost before the first picture): a terminal state, not a slow one. The splash says so with Reload and the 2D link (index.html `ppsBootRendererFail`); a start already released is left alone. */
+/** The renderer cannot produce the figure (context lost before the first picture): terminal. The splash says so with Reload (index.html `ppsBootRendererFail`); a released start stays. */
 export function rendererFailed(reason: string): void {
   if (done || !waiting) return;
   done = true; waiting = false;
@@ -121,7 +118,5 @@ export function release(): void {
   clock.cancel(timer); stallOff?.(); off?.(); off = null;
   delete document.documentElement.dataset.boot;
   stamp('lift'); armLateWatch(); startLongTasks();   // (from here a program built, or a main-thread task over 50 ms, is counted and named: boot/late-programs.ts, boot/longtasks.ts)
-  lift();
-  const r = reveal;   // (the hooks this start had, not whatever is set when the timer fires)
-  clock.after(() => r?.play(REVEAL_MS), REVEAL_DELAY_MS, 'boot-reveal');
+  lift(reveal?.place() ?? null);
 }

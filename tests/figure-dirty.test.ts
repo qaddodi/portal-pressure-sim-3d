@@ -58,6 +58,31 @@ test('an ask for the figure made during the frame, before its render phase (the 
   h.release();
 });
 
+test('an earlier DOM request never postpones a camera change to the next frame', () => {
+  const { f, c, draws } = rig();
+  c.on('tween', () => c.invalidate('chart', DOM));
+  c.on('camera', () => c.invalidate('scene'));
+  c.invalidate('menu', DOM);
+  f.tick();
+  assert.equal(draws(), 1);
+});
+
+test('a figure request after rendering counts only on the next frame', () => {
+  for (const ask of ['invalidate', 'hold']) {
+    const { f, c, draws } = rig();
+    const off = c.on('tags', () => {
+      if (ask === 'hold') c.hold('scene');
+      else c.invalidate('scene');
+    });
+    c.invalidate('menu', DOM);
+    f.tick(); off();
+    assert.equal(c.stats().figureDraws, 0, ask);
+    f.tick();
+    assert.equal(c.stats().figureDraws, draws());
+    assert.equal(draws(), 1, ask);
+  }
+});
+
 test('a DOM ask made inside a frame does not make that frame a figure frame', () => {
   const { f, c, draws } = rig();
   c.on('tween', () => { c.invalidate('menu', DOM); }, 0);
@@ -113,12 +138,12 @@ test('the R3F bridge draws only on a figure frame; the rail, dock and card zoom 
 
 // The rule that keeps "dom" honest: a file that asks for page-only frames must not touch the scene. If it moved the figure, its frames would not be drawn and the picture would go stale.
 /** Modules under src/scene that move nothing: a table of names with no imports (the procedures' button labels). */
-const PURE_SCENE = ['scene/procedures/copied/procedure-names.js'];
+const PURE_SCENE = ['scene/procedures/kit/procedure-names.js'];
 /**
  * The four word layers over the figure (10 Dec audit 2.2.1): they READ the scene every frame (project a point, ask whether the camera moves) and write only page elements, so their
  * frames are page-only. Their one write into the 3D (the sinusoid's end arrows) asks the figure for its own frame, pinned below. A new file joins only with the same proof.
  */
-const SCENE_READERS = ['/scene/labels/LabelLayer.tsx', '/scene/circuit/CircuitCaptions.tsx', '/scene/lobule/LobuleCaptions.tsx', '/scene/sinusoid/SinusoidCaptions.tsx'];
+const SCENE_READERS = ['/scene/labels/LabelLayer.tsx', '/scene/labels/caption-layer.ts', '/scene/circuit/CircuitCaptions.tsx', '/scene/lobule/LobuleCaptions.tsx', '/scene/sinusoid/SinusoidCaptions.tsx'];
 const walk = (dir: string): string[] => readdirSync(dir).flatMap((n) => { const p = `${dir}/${n}`; return statSync(p).isDirectory() ? walk(p) : /\.(ts|tsx)$/.test(n) ? [p] : []; });
 test('no file that asks for page-only frames (DOM, draws: \'dom\') reaches the scene', () => {
   const root = new URL('../src/', import.meta.url).pathname.replace(/\/$/, '');
@@ -147,7 +172,7 @@ test('a running instrument (a steady page-only hold at the display\'s rate) does
   h.release();
 });
 
-test('the frame says whether the one before drew the figure, so the detail governor judges only what the figure cost', () => {
+test('the frame says whether the one before drew the figure, so a judge of frame cost reads only what the figure cost', () => {
   const f = fake(), c = createClock(f.env); const seen: boolean[] = [];
   c.on('tags', (fi) => { seen.push(fi.prevFig); });
   const card = c.hold('card-rail', DOM);
@@ -155,8 +180,6 @@ test('the frame says whether the one before drew the figure, so the detail gover
   card.release();
   const cam = c.hold('camera'); f.tick(); f.tick(); cam.release();
   assert.deepEqual(seen, [false, false, false, true]);
-  const stage = readFileSync(new URL('../src/scene/Stage.tsx', import.meta.url), 'utf8');
-  assert.match(stage, /!f\.prevFig\) return;/);
 });
 
 test('a sheet over the figure (the Chart on a phone, 2 Dec: "gets hot"): the 3D is drawn at most once per its cadence while the engine and the page keep the display\'s rate; a last ask is never lost; release gives the rate back', () => {
@@ -213,6 +236,25 @@ test('under a sheet, an ask for the figure made inside a frame (the scene\'s own
   }
 });
 
+test('a sheet paces new figure requests on DOM frames, including the first promoted draw', () => {
+  for (const ask of ['hold', 'invalidate']) {
+    const { f, c, draws } = rig();
+    c.setFigureBehind('chart', 200);
+    const chart = c.hold('chart', DOM);
+    const off = c.on('camera', () => {
+      if (ask === 'hold') c.hold('scene').release();
+      else c.invalidate('scene');
+    });
+    f.tick();
+    assert.equal(draws(), 1, ask);
+    f.tick(); off(); chart.release();
+    assert.equal(draws(), 1, ask);
+    f.tick(184);
+    assert.equal(draws(), 2, ask);
+    assert.equal(c.awake, false);
+  }
+});
+
 test('a gap the clock chose itself (24 ambient frames a second) is not counted as a wait on the GPU or compositor; a longer one still is', () => {
   const { f, c } = rig();
   let on = true;
@@ -256,7 +298,8 @@ test('the four word layers hold the clock for page-only frames: a caption easing
   for (const p of SCENE_READERS) {
     const s = readFileSync(new URL(`../src${p}`, import.meta.url), 'utf8');
     const holds = [...s.matchAll(/clock\.hold\(([^)]*)\)/g)].map((m) => m[1]!);
-    assert.ok(holds.length >= 1, `${p} holds the clock`);
+    // (a caption layer holds through the shared core, caption-layer.ts)
+    assert.ok(holds.length >= 1 || /useCaptionLayer\(/.test(s), `${p} holds the clock`);
     for (const h of holds) assert.ok(/,\s*DOM$/.test(h), `${p}: hold(${h}) is page-only`);
     // what such a layer may change in the 3D: only the sinusoid's end arrows, and that change asks the figure for its frame
     const writes = [...s.matchAll(/\bcel\.[\w.]+\.set[A-Z]\w*\(/g)].map((m) => m[0]);

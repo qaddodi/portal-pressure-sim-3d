@@ -3,7 +3,7 @@
 import { BRIDGE_VEIN_ID } from '../vessels/bridge-vein.ts';
 import { edgeOnLine, maskOf, maskSteps } from '../devices/probes/organ-edge.ts';
 import { stamp } from '../../boot/timeline.ts';
-import { Box3, Vector3 } from 'three';
+import { Box3 } from 'three';
 import { NETWORK, NETWORK_BY_ID } from '../vessels/network.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { FeederLives } from '../vessels/feeder-live.ts';
@@ -100,6 +100,7 @@ export const buildPart = scenePart<CelScene>()({
     this.twin = !!opts.source;
     this.flowRate = this.twin ? new FlowRate() : flowRate;
     this.look = opts.look ?? 'light';
+    this.ground = opts.ground ?? null;
     this.joins = opts.joins ?? joinsMode();
     this.phone = !!opts.phone;
     this.rig = new CameraRig('play', undefined, opts.reduceMotion);
@@ -167,7 +168,8 @@ export const buildPart = scenePart<CelScene>()({
     this.objects.push(...this.catheter.objects); this.leaving.push(...this.catheter.objects); for (const o of this.catheter.objects) this.leavingSet.add(o);
     yield;
     this.buildWhat = 'circuit';
-    this.tubes = new CircuitTubes(this.shared, this.lens.shared, this.blood.shared, this.circuit.shared);
+    this.tubes = new CircuitTubes(this.shared, this.lens.shared, this.blood.shared, this.circuit.shared, false);
+    yield* this.tubes.buildSteps();
     this.body.add(this.tubes.group);
     this.resistors = new ResistorLayer(this.shared.res);
     this.mapLayer.group.add(this.resistors.group);
@@ -186,6 +188,7 @@ export const buildPart = scenePart<CelScene>()({
         return edgeOnLine(maskOf(o.toonMesh.geometry), o.group.matrixWorld, anchor, aim, out);
       },
       organMask: (organ) => { const o = this.disease.organs.byId.get(organ); return o ? maskSteps(o.toonMesh.geometry) : null; },
+      // lint-ok scene-reads-held-metrics: the probe's own readout prints this kPa, a number a person reads
       kpa: (organ) => { const m = this.src.frame()?.metrics as Record<string, number | null | undefined> | undefined; return m?.[organ === 'spleen' ? 'ssm' : 'lsm'] ?? null; },
       eus: () => { const pl = this.procs.playing; return pl && pl.kind === 'eus' ? this.procs.frame as unknown as EusDrive : null; },
       catheter: () => this.procs.coverRuns(),
@@ -219,8 +222,8 @@ export const buildPart = scenePart<CelScene>()({
     // the tributary groups are graded by the model's `live` (feeder-live.ts), not drawn on along their flow: their presence keeps only its state
     this.feeders = new FeederLives([...this.fans].map(([obj, id]) => ({ obj: obj as VesselObject, id, conditional: !!NETWORK_BY_ID.get(id)?.feeder?.when })));
     this.presence.own(this.feeders.ids());
-    // (the hepatic vein communication is not there until a slide asks: no draw call, no triangles; parts/procedures.ts syncWedge shows it)
-    { const o = this.vesselObject(BRIDGE_VEIN_ID); if (o) o.group.visible = false; this.feeders.set(BRIDGE_VEIN_ID, 0, true); }
+    // (the hepatic vein communication is not there until a slide asks: at live 0 pushFades, the one writer of a fan's visibility, draws nothing)
+    this.feeders.set(BRIDGE_VEIN_ID, 0, true); this.pushFades();
     for (const id of SEWN_IDS) seamsFor(id, false);   // (the sewn ends' seam curves are a pure function of the art, memoised on first use: 32 ms in the first frame's update. Made here, in the boot, no frame pays for it)
     for (const id of this.grownIds) { const g = COURSES.get(id); if (g) this.vesselObject(id)?.setStretchAnchors(g.curveA.getPointAt(0), g.curveC.getPointAt(0)); }
     this.shapes = new ShapeTracks(NETWORK, this.byEdge as unknown as Map<string, VesselObject>);

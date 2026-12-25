@@ -1,13 +1,13 @@
-// What a station's label says besides its name: the unit, the change badge, the lens's own reading and its alerts. A copy of the 2D app's pressureRuns and layerRuns (stage-label-items.js 91-162),
+// What a station's label says besides its name: the unit, the change badge, the lens's own reading and its alerts. A copy of the pressureRuns and layerRuns (stage-label-items.js 91-162),
 // the one rule in one place, pure: node judges it with a frame and a few flags (tests/labels-readings.test.ts), the label layer feeds it the engine's newest frame.
 //   pressure lens (and every lens that reads pressure): the number, then the unit ("mmHg") only on a slide or on the selected station, then the change badge "+7.9" where it is asked for;
 //   flow lens: blood entering the station, L/min, and its change as a share ("+31%");
 //   velocity lens: the fastest Doppler velocity in a vessel at the station, cm/s, with "no flow" or "stasis" after it, or "microcirculation" / "collaterals closed" where there is no single velocity;
 //   oxygen lens: the saturation the lens colours by, % O2;
 //   pressure drop lens: the pressure lost along the station's vessel, mmHg; congestion lens: the pressure above healthy, mmHg (Mohammad, 4 Dec: "The drop the key names").
-import { EDGES, NODES, dopplerK, tiedOff } from '../../engine/hales/portal/topology.js';
+import { EDGES, NODES, tiedOff } from '../../engine/hales/portal/topology.js';
 import { FIGURE_EDGES } from '../../engine/vessel-data.ts';
-import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.copied.js';
+import { STATION_VESSEL, judgeFlow, dopplerVel } from '../lenses/vel-normal.js';
 import { oxygenSat, type OxygenResult } from '../lenses/blood-model.ts';
 import { labelUnit, LENS_UNIT, changeUnit } from './unit-rule.ts';
 
@@ -21,7 +21,7 @@ const EI = new Map(edges.map((e, i) => [e.id, i]));
 /** The stations that are heart chambers (topology kind 'heart'). */
 export const CHAMBERS: ReadonlySet<string> = new Set((NODES as { id: string; kind: string }[]).filter((n) => n.kind === 'heart').map((n) => n.id));
 
-/** The change badge appears at `on` and goes only below `off` (2D change-badge.js): a value hovering at the threshold would otherwise add and drop it every beat. Next to the healthy reference it is 5 mmHg (off at 4);
+/** The change badge appears at `on` and goes only below `off` (change-badge.js): a value at the threshold would add and drop it every beat. Next to the healthy reference it is 5 mmHg (off at 4);
  *  while comparing with a pinned moment every change from it (1, off at 0.7). */
 export const DELTA_MIN = 5;
 export const badgeOn = (cmp: boolean): number => (cmp ? 1 : DELTA_MIN);
@@ -86,7 +86,7 @@ export interface ReadEnv {
   f: FrameIn;
   /** The healthy patient (its flows give the flow lens's change). */
   healthy: { Q: ArrayLike<number> } | null;
-  /** The node pressures a change counts from (2D REF(): a pinned moment's, a slide's, else the healthy patient's). */
+  /** The node pressures a change counts from (REF(): a pinned moment's, a slide's, else the healthy patient's). */
   refP: ArrayLike<number> | null;
   /** Where `refP` is the healthy patient's: the healthy reading of what a station prints (its bar's), so a change is counted from the same quantity. Absent: the node's pressure. */
   refStation?: ((id: string) => number | null) | null;
@@ -94,17 +94,17 @@ export interface ReadEnv {
   lens: string;
   /** The lens whose colour key the slide shows on the figure (names the unit its labels then leave bare, unit-rule.ts); absent: none. */
   key?: string | null;
-  /** Comparing with a pinned moment (2D compareSnap). */
+  /** Comparing with a pinned moment (compareSnap). */
   cmp: boolean;
   /** The change counts from an earlier state of this patient (a slide's Since reference), not the healthy one: its words say "vs before". */
   before?: boolean;
-  /** A talk is on (2D presenting). */
+  /** A talk is on. */
   presenting: boolean;
   /** This station is the selected one. */
   selected: boolean;
-  /** The slide's words light this station (2D termTone). */
+  /** The slide's words light this station (termTone). */
   lit: boolean;
-  /** Whether a vessel (a topology edge id) is drawn and is a vein, not an artery or a hidden piece (2D `x.vis && !x.isArt && !x.ghost`). */
+  /** Whether a vessel (a topology edge id) is drawn and is a vein, not an artery or a hidden piece (`x.vis && !x.isArt && !x.ghost`). */
   veinShown(edge: string): boolean;
   /** The patient's params (the Warren shunt's tied-off coronary vein reads a dash). */
   params?: unknown;
@@ -127,6 +127,8 @@ export interface Extras {
   raw?: number;
   /** The change badge's value before it was formatted, where it is in mmHg (a pressure above or below its reference): the printed notes round it once from here. */
   deltaRaw?: number;
+  /** What the station read at the slide this one compares with (earlier.ts), as the label prints it: it stands before the number, "25.5 to", and no change badge beside it. */
+  was?: string;
   /** A stent point's number colour and whether the Doppler samples it (stent-labels.ts). */
   tint?: string; gate?: boolean;
 }
@@ -137,10 +139,10 @@ const versus = (env: { cmp: boolean; before?: boolean; lens?: string }): string 
 /** Whether a change counts from an earlier state of this patient, not from the healthy one: Compare's pinned moment, or the state the slide's Since lens holds
  *  (a Since figure printed "+2.9 mmHg vs healthy" over a change from one unit of blood to three; reviewer, 14 Dec 2026). */
 export const comparesWithBefore = (env: { cmp: boolean; before?: boolean; lens?: string }): boolean => env.cmp || !!env.before || env.lens === 'since';
-/** A signed change as the 2D labels write it: a true plus or minus. */
+/** A signed change as the labels write it: a true plus or minus. */
 export const signed = (d: number, txt: string): string => `${d > 0 ? '+' : '−'}${txt}`;
 const fmt1 = (v: number): string => (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
-/** 2D fmtFlow: a flow under 0.05 L/min but above nothing reads "< 0.1". */
+/** fmtFlow: a flow under 0.05 L/min but above nothing reads "< 0.1". */
 export function fmtFlow(v: number): string {
   if (!Number.isFinite(v)) return '—';
   const a = Math.abs(v);
@@ -148,7 +150,7 @@ export function fmtFlow(v: number): string {
   return (v < 0 && Number(a.toFixed(1)) !== 0 ? '−' : '') + a.toFixed(1);
 }
 
-/** Blood entering a node per minute (L/min), from every model vessel (2D throughput). The portal vein's station reads the portal vein's own flow, as the tile does. */
+/** Blood entering a node per minute (L/min), from every model vessel. The portal vein's station reads the portal vein's own flow, as the tile does. */
 export function throughput(Q: ArrayLike<number>, id: string): number {
   if (id === 'CONF') return (Q[EI.get('PV_TRUNK')!] ?? 0) * 0.06;
   let sum = 0;
@@ -172,7 +174,7 @@ export class StationExtras {
     this.badges.set(key, shown);
     return shown;
   }
-  /** 2D deltaHere: on a slide only the stations its words point at; else the selected station, the Change lens, and while comparing. */
+  /** deltaHere: on a slide only the stations its words point at; else the selected station, the Change lens, and while comparing. */
   static deltaHere(env: Pick<ReadEnv, 'presenting' | 'lit' | 'selected' | 'lens' | 'cmp'>): boolean {
     return env.presenting ? env.lit : env.selected || env.lens === 'delta' || env.cmp;
   }
@@ -248,7 +250,7 @@ export class StationExtras {
   }
 }
 
-/** The widest a number of this lens ever sets (the box is laid out at it: 2D `pad: 3` on a velocity or saturation, so "9" and "112" keep one box). */
+/** The widest a number of this lens ever sets (the box is laid out at it: `pad: 3` on a velocity or saturation, so "9" and "112" keep one box). */
 export const WIDEST: Record<ReadingLens, string> = { pressure: '00.0', drop: '00.0', heat: '00.0', delta: '+00.0', flow: '0.0', velocity: '000', oxygen: '000' };
 /** The number as the layout reserves it: the lens's widest, or the number itself where it prints wider (a flow under 0.05 L/min writes "< 0.1", a reversed one "−< 0.1", past the '0.0' the
  *  flow lens reserves: the text ran out of its box; UI review 4 Dec, B-09). Character for character, as the box is laid out in the same digits. */

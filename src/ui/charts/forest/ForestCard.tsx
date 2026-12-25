@@ -3,6 +3,7 @@ import { Chart } from '../Chart.tsx';
 import { forestFrame } from './frame.ts';
 import { forestWords, trialOf, type FHit, type ForestOpts } from './model.ts';
 import type { Trial } from '../trial/model.ts';
+import { Control } from '../../surface/Button.tsx';
 import '../charts.css';
 
 /** The trials' effect sizes on one scale. A row is a button over its band (a keyboard and a screen reader reach it); onSelect tells which one was tapped. */
@@ -19,7 +20,8 @@ export function ForestCard({ ids, highlight = null, selected = null, notes = nul
           setHits((old) => (JSON.stringify(old) === JSON.stringify(out.hits) ? old : out.hits));
           return out.frame;
         }} />
-      {onSelect && hits.map((q) => <button key={q.id} type="button" className="tf-hit" aria-pressed={q.id === selected} aria-label={trials.find((t) => t.id === q.id)?.short ?? q.id} onClick={() => onSelect(q.id)} style={{ position: 'absolute', left: 0, right: 0, top: q.y, height: q.h, background: 'transparent', border: 0, padding: 0 }} />)}
+      {onSelect && hits.map((q) => <Control key={q.id} className="tf-hit" aria-pressed={q.id === selected} aria-label={trials.find((t) => t.id === q.id)?.short ?? q.id} onClick={() => onSelect(q.id)}
+        style={{ position: 'absolute', left: 0, right: 0, top: q.y, height: q.h, background: 'transparent', border: 0, padding: 0 }} />)}
     </div>
   );
 }

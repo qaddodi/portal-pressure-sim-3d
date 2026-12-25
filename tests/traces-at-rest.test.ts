@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createCore } from '../src/engine/hales/host/worker-core.js';
+import { createAppCore } from './helpers/app-worker.ts';
 import { bootEngine, engine, holdTraces, tracesHolders } from '../src/engine/boot.ts';
 import { useEngine } from '../src/engine/store.ts';
 import { SampleFeed } from '../src/ui/tests/feed.ts';
@@ -20,7 +20,7 @@ function inThread(sent: unknown[]): WorkerLike {
     postMessage(msg) { sent.push(msg); setTimeout(() => { void core.handle(msg as never); }, 0); },
     terminate() { core.dispose(); },
   };
-  const core = createCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
+  const core = createAppCore((m: unknown) => { setTimeout(() => w.onmessage?.({ data: m as never }), 0); });
   return w;
 }
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));

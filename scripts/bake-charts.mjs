@@ -3,7 +3,7 @@
 // the ladders and the summary tables' own rows, worked out in node with the engine core and the page's own data functions (src/ui/charts/baked/make.ts). A chart then draws its first frame from the file
 // (a talk fetches its one file when it opens), never from an empty frame waiting on a sweep in the worker. The key is the pinned engine; the deck's signature is its words: a file for other numbers is never read.
 // Decks are worked out on several threads; a deck whose file is current (same key and signature) is left alone. A failure only warns: the page then works the charts out live as before.
-// `--check` builds nothing and says whether every deck's file is current. `--only a,b` bakes just those decks.
+// `--check` builds nothing and says whether every deck's file is current. `--only a,b` bakes just those decks; `--shard i/n` bakes the i-th of n balanced shares of the stale ones.
 // `--none` bakes nothing: it clears the files of other engines, names what is missing in LEFT_FILE and ends in a moment. The Pages deploy builds with it (PPS_BAKES_ELSEWHERE, scripts/build.mjs): the
 // bake is the Bake workflow's (.github/workflows/bake.yml), which a newer push cannot cancel, and the deploy takes its files from the cache (13 Dec: five deploys in a row were cancelled by the pushes
 // behind them, each one before its first deck was whole, so the preview stood on 05980cbe with 40 of 49 decks' charts worked out live).
@@ -37,15 +37,16 @@ if (!isMainThread) {
   const byId = new Map((await allDecks()).map((d) => [keyOf(d), d]));
   const eng = nodeEngine(), hist = historyEngine();
   const healthy = (await eng.sequence([{ preset: 'healthy' }]))[0]?.fp ?? null;
-  parentPort.on('message', async (id) => {
+  const port = /** @type {import('node:worker_threads').MessagePort} */ (parentPort);
+  port.on('message', async (id) => {
     if (id === null) { eng.dispose(); hist.dispose(); process.exit(0); }
-    const t = Date.now(), d = byId.get(id);
+    const t = Date.now(), d = /** @type {NonNullable<ReturnType<typeof byId.get>>} */ (byId.get(id));
     const b = await bakeDeck(d, eng, healthy, { hist, on: (n) => writeFileSync(nfile(d.id), JSON.stringify(n)) });
     const text = encodeDeck(b);
     writeFileSync(file(keyOf(d)), text);
-    parentPort.postMessage({ id, ms: Date.now() - t, bytes: text.length, gz: gzipSync(text, { level: 9 }).length });
+    port.postMessage({ id, ms: Date.now() - t, bytes: text.length, gz: gzipSync(text, { level: 9 }).length });
   });
-  parentPort.postMessage(null);   // (ready)
+  port.postMessage(null);   // (ready)
 }
 
 if (isMainThread) {
@@ -63,12 +64,19 @@ if (isMainThread) {
   const n = Math.max(1, Math.min(todo.length, cpus().length, 4));
   // (one queue, the longest first: a thread takes the next deck when it is free, so the threads end together; a deck's time follows its slide count)
   const weight = new Map(decks.map((d) => [keyOf(d), d.slides.length]));
-  const queue = todo.sort((a, b) => weight.get(b) - weight.get(a));
+  const queue = todo.sort((a, b) => /** @type {number} */ (weight.get(b)) - /** @type {number} */ (weight.get(a)));
+  // `--shard i/n`: this machine's share of the stale decks (the Bake workflow runs n of them at once); every shard sees the same list, so the shares are the same on all of them
+  const shard = process.argv.includes('--shard') ? process.argv[process.argv.indexOf('--shard') + 1].split('/').map(Number) : null;
+  if (shard) {
+    const load = Array(shard[1]).fill(0), mine = [];
+    for (const id of [...queue]) { const k = load.indexOf(Math.min(...load)); load[k] += weight.get(id); if (k === shard[0]) mine.push(id); }
+    queue.splice(0, queue.length, ...mine);
+  }
   const budgetAt = process.argv.includes('--budget') ? Number(process.argv[process.argv.indexOf('--budget') + 1]) : NaN;
   const deadline = Number.isFinite(budgetAt) && budgetAt > 0 ? t0 + budgetAt * 1000 : Infinity;
   const all = {};
   // (`--none`: no thread starts, so nothing is baked and the whole queue is what is left)
-  await Promise.all(Array.from({ length: none ? 0 : Math.min(n, queue.length) }, () => new Promise((ok, no) => {
+  await Promise.all(Array.from({ length: none ? 0 : Math.min(n, queue.length) }, () => /** @type {Promise<void>} */ (new Promise((ok, no) => {
     const w = new Worker(fileURLToPath(import.meta.url), { execArgv: process.execArgv, env: process.env });
     // (every thread bakes at least its first deck, whatever the clock says, so every build makes progress)
     let first = true;
@@ -76,7 +84,7 @@ if (isMainThread) {
     w.on('message', (m) => { if (m) all[m.id] = m; next(); });
     w.once('error', no);
     w.once('exit', (c) => (c ? no(new Error(`bake thread exited ${c}`)) : ok()));
-  })));
+  }))));
   const ids = Object.keys(all);
   const sum = (k) => ids.reduce((s, id) => s + all[id][k], 0);
   // (the slowest decks by name, so a bake that grows says where: the deploy's whole build has 10 minutes, pages.yml)

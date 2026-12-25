@@ -55,13 +55,23 @@ export const microPart = scenePart<CelScene>()({
   /** The Lobule's own parts are primed (its tiles, colours, first frame and first plate): a dive into the Lobule needs these and nothing of the sinusoid's.
    *  Root cause of the long wait on Anatomy to Lobule (9 Dec): the Lobule's dive waited for the sinusoid's 907 shape steps too,
    *  47% of the priming's steps in node (1,508 of 3,190 ms), which it never draws. */
-  get lobuleReadyNow(): boolean { return this.micro !== null && this.microPrimed && this.lobuleInked && this.lobuleFramed && this.micro.lobule.plateIn; },
+  get lobuleReadyNow(): boolean { return this.micro !== null && this.microPrimed && this.lobuleInked && this.lobuleFramed && this.micro.lobule.plateIn && this.chipHas('lobule'); },
+  chipHas(view: 'lobule' | 'sinusoid'): boolean { return this.drawAhead === null || this.onChip.has(view); },
+  /** One of `view`'s meshes drawn off screen (materials/warm.ts DrawAhead); false once the view is all on the chip. */
+  drawStep(view: 'lobule' | 'sinusoid'): boolean {
+    if (this.chipHas(view)) return false;
+    let job = this.aheadJobs.get(view);
+    if (!job) this.aheadJobs.set(view, job = this.drawAhead!(view === 'lobule' ? this.lobule.group : this.sinus.group));
+    if (!job.step()) { this.onChip.add(view); this.aheadJobs.delete(view); }
+    this.microWhat = `${view} on the chip, ${job.what}`;
+    return true;
+  },
   /** The parts a dive into `view` needs are primed: the Lobule's alone for the Lobule, all of them for the sinusoid. */
   primedFor(view: string): boolean { return view === 'lobule' ? this.lobuleReadyNow || this.microPrimedNow : this.microPrimedNow; },
-  /** The dive frame may be shown: the sinusoid's shapes are built, or the view is the Lobule (or the body, coming back from it) and its own parts are primed. */
-  get diveParts(): boolean { return this.microReady || (this.figureView !== 'sinusoid' && this.lobuleReadyNow); },
+  /** The dive frame may be shown: the sinusoid's shapes are built, or the Lobule's own parts are primed and the camera is still its (the view, or a held dive on from it). */
+  get diveParts(): boolean { return this.microReady || (this.lobuleReadyNow && (this.figureView !== 'sinusoid' || this.heldDive !== null)); },
   /** Ready and primed: the first shown frame builds nothing. */
-  get microPrimedNow(): boolean { return this.microReady && this.microPrimed && this.microPrimed2 && this.micro!.lobule.plateIn; },
+  get microPrimedNow(): boolean { return this.microReady && this.microPrimed && this.microPrimed2 && this.micro!.lobule.plateIn && this.chipHas('lobule') && this.chipHas('sinusoid'); },
   /** Builds the two 3D parts and prepares the sinusoid's shapes in slices of their own, each a task of its own in an idle slot (a timer where the browser has no idle callback: Safari), so no slice lands inside a
    *  drawn frame: the construction of the lobule, then each pass of the shapes. The view change asks for it too (a dive straight after the load) and never builds anything itself: the dive frame stays off until
    *  `microReady`. Once. */
@@ -70,6 +80,7 @@ export const microPart = scenePart<CelScene>()({
     // (a dive into the Lobule whose own parts are primed waits for nothing: what is left, the sinusoid's shapes, is made at the idle slices' pace)
     if (urgent && this.figureView === 'lobule' && this.lobuleReadyNow) urgent = false;
     if (urgent) this.wantWelds();   // (a person is about to look: the weld plan is wanted now, whatever the quiet ladder was going to do)
+    if (urgent && !this.programsIn) this.rushPrograms?.();
     // (a job that ended without priming (a step threw: the slot marks it done) is made again, so one bad slice can never leave every later dive waiting on a job that will not run)
     if (this.microJob?.done) this.microJob = null;
     // (many small steps per slice up to SLICE_MS, one slot with the rest of the page's background work: clock/idle.ts)
@@ -152,7 +163,12 @@ export const microPart = scenePart<CelScene>()({
         //  in the 13 Dec headless run, with the page idle for the 5.2 s of the plate. The job stands down only when there is nothing else to make)
         if (!this.micro.lobule.plateIn && !this.sinusStep()) { this.microJob = null; return true; }
       }
+      else if (!this.programsIn) {   // (a draw now would wait for its shader's link in the frame: the CPU work goes on, the drawing waits)
+        this.microWhat = 'shaders'; if (!this.sinusStep()) { this.microJob = null; return true; }
+      }
+      else if (this.drawStep('lobule')) { /* (the Lobule's graphics to the chip, a mesh a step, while the picture before is still up) */ }
       else if (this.sinusStep()) { /* (the sinusoid's shapes and pieces, a step each) */ }
+      else if (this.drawStep('sinusoid')) { /* (and the sinusoid's) */ }
       // (the Lobule is whole: a dive waiting for it goes now, and what is left, the sinusoid's shapes, is made at the idle slices' own pace, never rushed through the flight)
       if (this.lobuleReadyNow && !this.microPrimedNow && this.heldDive && this.figureView === 'lobule') { this.releaseDive(); return !this.microJob; }
       if (this.microPrimedNow) { this.microJob = null; this.moving = true; this.releaseDive(); this.onMicroPrimed?.(); return true; }

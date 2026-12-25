@@ -9,7 +9,7 @@ import { checkAny, SAFE_ID } from '../src/debug/snapshot/targets.ts';
 import { nextMove, reached, settled, type ProcView } from '../src/debug/snapshot/proc-walk.ts';
 import { builtinDecks, lazyDecks, loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf } from '../src/ui/deck/presenter-machine.ts';
-import { procOfStop } from '../src/ui/debug/audit/capture-proc.ts';
+import { procOfStop } from '../src/ui/deck/proc-of-stop.ts';
 import { copiedOf } from '../src/decks/hp/copied-of.ts';
 import { procPlanOf, stepsOfPlan } from '../src/ui/deck/procs-plan.ts';
 
@@ -21,6 +21,10 @@ const stops = [
   { kind: 'check' as const, title: 'check', beats: 1 },
 ];
 const deck: StaticDeck = { id: 'tipsd', title: 'TIPS', stops };
+
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+// every slide of every talk: the plan reads the procedure the link plays, and takes its steps on a beat where the link is up
+await Promise.all(lazyDecks().map((l) => loadBuiltin(l.id)));
 
 test('a slide without a procedure has one picture a beat; with one, the step pictures follow the beat it plays on', () => {
   assert.deepEqual(picturesOf(2, null, false), [{ beat: 0, step: null }, { beat: 1, step: null }]);
@@ -106,8 +110,6 @@ test('a procedure that cannot play on this patient, a step past the card, and a 
   assert.equal((nextMove(v({ steps: 0 }), 0) as { code: string }).code, 'no-procedure');
 });
 
-// every slide of every talk: the plan reads the procedure the link plays, and takes its steps on a beat where the link is up
-await Promise.all(lazyDecks().map((l) => loadBuiltin(l.id)));
 test('every procedure slide of every talk is planned with the steps its card lists, on a beat that shows the slide\'s own words', () => {
   let slides = 0, steps = 0;
   for (const d of builtinDecks()) {

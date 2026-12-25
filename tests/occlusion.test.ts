@@ -6,16 +6,16 @@ import assert from 'node:assert/strict';
 import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { PRESETS, defaultParams, deepMerge } from '../src/engine/hales/portal/scenario.js';
-import { ENDO, PLUGS, PROCS } from '../src/scene/procedures/copied/proc-anim.js';
-import { PROCEDURES } from '../src/scene/procedures/copied/procedure-names.js';
-import { OCCLUSIONS, isOcclusionProcedureKey, occlusionOf, treatedVarix, varixGlued } from '../src/scene/procedures/copied/procedure-names.js';
+import { ENDO, PLUGS, PROCS } from '../src/scene/procedures/kit/proc-anim.js';
+import { PROCEDURES } from '../src/scene/procedures/kit/procedure-names.js';
+import { OCCLUSIONS, isOcclusionProcedureKey, occlusionOf, treatedVarix, varixGlued } from '../src/scene/procedures/kit/procedure-names.js';
 import { activeInterventions } from '../src/ui/action/changes.ts';
 import { cardFor } from '../src/ui/action/cards.ts';
 import { gastricReadings, GASTRIC_WORDS } from '../src/ui/tests/endo/gastric.ts';
 import { GastricMotion, type GastricIn } from '../src/ui/tests/endo/gastric-motion.ts';
 import { coilLine, coilVessel } from '../src/scene/devices/glue-cast.ts';
 import { geo3 } from '../src/scene/procedures/route-placed.ts';
-import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
 import { NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 
 type Any = any;
@@ -106,9 +106,9 @@ test('the TIPS\'s coil and the EUS coil are one wire: layCoil on the vein\'s dra
 });
 
 test('the glue is gray in every look and on every surface (the EUS cast, the scope glue, the scope\'s own view); the sclerosant stays a warm white, so the two never read alike', async () => {
-  const { DEVICE_TOKENS } = await import('../src/scene/procedures/copied/device-tokens.copied.ts');
+  const { DEVICE_TOKENS } = await import('../src/scene/procedures/kit/device-tokens.ts');
   const { SCLEROSANT } = await import('../src/scene/devices/device-object.ts');
-  const { SCOPE_TOKENS } = await import('../src/ui/tests/copied/scope-tokens.copied.js') as { SCOPE_TOKENS?: Record<string, string> };
+  const { SCOPE_TOKENS } = await import('../src/ui/tests/kit/scope-tokens.js') as { SCOPE_TOKENS?: Record<string, string> };
   const rgb = (h: string): number[] => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const spread = (c: number[]): number => Math.max(...c) - Math.min(...c);
   for (const look of ['light', 'soft', 'dark', 'navy', 'black'] as const) {
@@ -138,7 +138,7 @@ test('the gastrorenal shunt is closed three ways (BRTO, PARTO, CARTO): one vesse
   assert.deepEqual(C5.map((r) => r.how), ['brto', 'parto', 'carto']);
   assert.equal(occlusionOf('C5')?.how, 'brto', 'a patient who loads closed with no record reads as BRTO');
   assert.equal(occlusionOf('C5', 'parto')?.material, 'plug and gelatin sponge', 'PARTO: plug and gelatin sponge, no sclerosant (Cho 2025)');
-  assert.equal(occlusionOf('C5', 'carto')?.material, 'coil and sclerosant');
+  assert.equal(occlusionOf('C5', 'carto')?.material, 'coil and gelatin sponge');
   assert.equal(occlusionOf('C5', 'nonsense')?.how, 'brto');
   for (const how of ['parto', 'carto']) assert.equal(treatedVarix({ occluded: { C5: true }, occludedBy: { C5: how } }, 'GV')?.vessel, 'C5', `${how} treats the fundal varix as BRTO does`);
   assert.equal(PROCEDURES.parto.label, 'PARTO'); assert.equal(PROCEDURES.carto.label, 'CARTO');

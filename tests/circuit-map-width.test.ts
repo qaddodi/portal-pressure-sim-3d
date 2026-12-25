@@ -1,4 +1,4 @@
-// The Circuit draws a vessel one width along its length (2D stage-tubes.js widthAt at t = 1). The body's tubes taper, flare, bead and funnel for the 3D figure (rk); the map's width must not inherit them (root cause of the
+// The Circuit draws a vessel one width along its length (stage-tubes.js widthAt at t = 1). The body's tubes taper, flare, bead and funnel (rk); the map's width must not inherit (root cause of the
 // hepatic veins and the upper portal branch pinching to a wedge at their nodes in the Circuit, 20 Nov: a branching vein's through branch tapers to half its width over its WHOLE length, and the map squeezes that length onto a 20 unit stub).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -44,7 +44,7 @@ test('the shader draws the map with rkc, and joins a run-on\'s map width to its 
   assert.match(VESSEL_VS, /vR = radius \* rkE \* swell \* narrowK \* vU;/);
   assert.match(VESSEL_VS, /vec3 cenW = aPos - aNor \* \(radius \* rkE\);/);
   // (the half length is the nominal, or 2.7 x the step in width up to the cap: circuit/mates.ts taperEase; one smoothstep through the node all the same)
-  assert.match(VESSEL_VS, /wc \+= \(wm - wc\) \* \(1\.0 - smoothstep\(-e0, e0, circAt\)\);/);
-  assert.match(VESSEL_VS, /wc \+= \(wm - wc\) \* \(1\.0 - smoothstep\(-e1, e1, circTo\)\);/);
-  assert.match(VESSEL_VS, /e0 = max\(cease\.x, min\(ceaseMax\.x, [0-9.]+ \* abs\(wm - wc0\)\)\)/);
+  assert.match(VESSEL_VS, /return wc \+ \(wm - wc\) \* \(1\.0 - smoothstep\(-e, e, at\)\);[\s\S]*circMeet\(wc, wc0, cmate0, cease\.x, ceaseMax\.x, circAt\)/);
+  assert.match(VESSEL_VS, /circMeet\(wc, wc0, cmate1, cease\.y, ceaseMax\.y, circTo\)/);
+  assert.match(VESSEL_VS, /e = max\(e, min\(most, [0-9.]+ \* abs\(wm - wc0\)\)\)/);
 });

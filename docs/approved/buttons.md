@@ -36,6 +36,8 @@ One `Button` with a **kind**; the kind decides the look, the device decides the 
   compare chips of a slide stay chips and are never an action.
 - **The close is the X** (`CloseX`, `surface/parts.tsx`); no surface says "Done" beside it.
 
+- **No box in a bar** (his pick A, 22 Dec 2026, `icons.md`): a bar's button is its icon and word on the bar, with the soft fill on hover and no outline; Play keeps its ink and a pressed Chart or Compare its own fill.
+
 ## Where buttons go (placement rules)
 
 - **Panel or sheet:** the X at the head's right; the surface's own tools in the head left of the X (icons where words do not fit); the action row at the foot,
@@ -79,12 +81,25 @@ anywhere else.
   is secondary; the owner note's Back to ... is a text button; the From readings wizard's own buttons (its copied markup) carry the Button's classes.
 - **One Seg for every two-to-four part switch of an instrument:** Esophagus | Stomach, Measure | TIPS, the stent's lens, the sweep, Liver | Spleen, List | Forest (`.inst-seg` only keeps the Seg at its
   words' width at the head of the pane). The old `.pressure-switch` / `.ps-btn` and their glide are gone. Measure | TIPS dims its TIPS part while no stent stands (a tap says why), as it did.
-- **Gone from the sheets:** `.btn` (and `.primary`, `.ghost`, `.danger`, `.danger-fill`, `.sm`, `.block`), `.pressure-switch`, `.ps-btn`, and the 2D toast (`.toast`, `.toast-wrap`, `.toast.note`): the one toast is `.sh-toast`
+- **Gone from the sheets:** `.btn` (and `.primary`, `.ghost`, `.danger`, `.danger-fill`, `.sm`, `.block`), `.pressure-switch`, `.ps-btn`, and the old toast (`.toast`, `.toast-wrap`, `.toast.note`): the one toast is `.sh-toast`
   (`shell/Toast.tsx`). The lint rule **old-button-class** fails a `className` holding `btn`, `ps-btn` or `pressure-switch`; the raw-button allowance fell from 145 to 127.
 - **Sizes:** each button now takes `--hit` (a mouse's 36 px is 4 px over the old 32 and 8 over the old 28; touch is the 44 it already was). The Seg is `--hit` + 6 (the old switch was 26 + 4, 44 + 4 on touch).
   The pane-need rows are the calibrated figures and are unchanged.
 
-## Still to move onto it
+## Every button is written in the shared layer (19 Dec 2026, review R3)
 
-The remaining hand-drawn buttons the lint rule raw-button counts (its allowance
-falls with each surface), and the other copies of the two-part control (`.seg`, `.ac-seg`, `.sr-seg`, `.cmp-seg`, `.dop-seg`).
+The element `<button>` is written only in `src/ui/surface/` (Button, Seg, CloseX, SheetGrab and `Control`). `Control` (Button.tsx) is a pressable that draws nothing itself: a bar's key, a menu row,
+a tab, a pick of a choice or a stepper wears the class a sheet gives it, and it renders as it did. The lint rule raw-button is strict (no allowance, no touched-lines grace); it also catches
+`createElement('button')` in a .ts/.tsx file. Moving a `Control` onto a Button kind or the Seg is a look change and goes through his mocks first (icon heights, the one chosen state, the focus ring's offset).
+Still on the old looks: the `.seg`, `.ac-seg`, `.sr-seg`, `.dop-seg` copies (Compare's switch is the Seg since 19 Dec) of the two-part control, and the buttons the `.js` copies build with `h()` (from-readings).
+
+### His 19 Dec 2026 picks, built (mocks `/mnt/project-files/codebase-review-19dec/r3r4-mocks/`, "Yes, all recommended")
+- **Chosen:** an icon toggle that is on (`.ib`, `.tb-act`, `.ui-b-icon`) is the Seg's raised part (`--surface-2`, `--shadow-raised`, `--text`), written once in `surface/button.css`; no accent box.
+
+### His 25 Dec 2026 pick, built (card "Raised key, Chart stays black"; sheet `/mnt/project-files/mocks-taps-25dec/2-one-chosen-look.png`)
+- **The raised key** (`--key` face, `--shadow-raised`) is what is chosen or open: the view and stain pills, the phone's tab row, a slide's choices (soft chips, the chosen one raised) and the Appearance tiles. No accent outline, ring or grey tint.
+- **An open Chart or Compare stays solid black** (his 22 Dec pick).
+- In Dark, Navy and Black `--key` is lit with ink (`tokens.css`), because their surface is darker than the track: our choice, shown to him after the build.
+- **One height:** a bar button is `--hit` (36 mouse, 44 touch). The top bar's own are `--bar-h` = `--hit` up to what its pill lets in (40 on a laptop or iPad, 36 under a phone's 42 px pill); a taller phone pill moves the figure's room (`shell/room.ts`), so it waits for his ruling.
+- **Focus ring:** 2 px outside (`-2px` inside a Seg part, row or tab); `tests/one-close-tap.test.ts` pins the offsets.
+- **Disabled text button** dims like every button; **Count** (`.tcp-n`) is accent words, no badge; **Compare** is the shared Seg.

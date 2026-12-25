@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.copied.ts';
+import { CAUSE_TREATED } from '../src/decks/ag/cause-treated.ts';
 import { hvpgRate } from '../src/engine/hales/portal/pressure-cuts.js';
 import { STATIONS, profileOf, blocksOf, blockSpan, nameFit, zoneSpans, pillReadings, stripLayout, namesLayout, braceD, braceLine, rowsOf, extraStep, causeFit, whole, BLOCK_FALL, type Fp } from '../src/ui/charts/ladder/model.ts';
 import { stripFrame, namesFrame, ladderColumnFrame } from '../src/ui/charts/ladder/frame.ts';
@@ -70,7 +70,7 @@ test('the strip: a reading on every station, a line between them that stops shor
   assert.ok(N.h > 0 && N.brace && N.brace.xa < N.brace.xb);
 });
 
-test('the brace is the 2D path, flattened', () => {
+test('the brace is the path, flattened', () => {
   const d = braceD(10, 110, 0, 8);
   assert.match(d, /^M10\.0 0\.0Q10\.0 4\.0 /);
   const pts = braceLine(d, 20);
@@ -79,7 +79,7 @@ test('the brace is the 2D path, flattened', () => {
   assert.ok(pts.length > 20);
 });
 
-test('a cause steps down beside its site and goes under it only when 12 px does not fit (the 2D cause-fit)', () => {
+test('a cause steps down beside its site and goes under it only when 12 px does not fit (cause-fit)', () => {
   assert.deepEqual(causeFit(14, 100, 120, 12), { size: 14, under: false });
   assert.deepEqual(causeFit(14, 100, 90, 12), { size: 12.6, under: false });
   assert.equal(causeFit(14, 100, 60, 12).under, true);

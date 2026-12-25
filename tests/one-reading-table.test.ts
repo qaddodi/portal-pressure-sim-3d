@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import * as one from '../src/ui/deck/from2d/table-marks.js';
+import * as one from '../src/ui/deck/kit/table-marks.js';
 import { TILE } from '../src/ui/charts/tiles.generated.ts';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
@@ -16,7 +16,7 @@ test('the charts read the slides\' table, not a copy of it', () => {
 
 test('no second file defines a reading table', () => {
   const homes = walk(join(ROOT, 'src')).filter((f) => /\.(js|ts)$/.test(f) && /export const (RATE|SCALE)\b/.test(readFileSync(f, 'utf8')));
-  assert.deepEqual(homes.map((f) => f.slice(ROOT.length)), ['src/ui/deck/from2d/table-marks.js']);
+  assert.deepEqual(homes.map((f) => f.slice(ROOT.length)), ['src/ui/deck/kit/table-marks.js']);
 });
 
 test('a falling blood pressure rates the same on every surface: Falling under 80 when it fell 5 or more, Low under the kidney cut, Normal otherwise', () => {

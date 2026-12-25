@@ -41,7 +41,7 @@ test('the card writes the grid from its printed cells, and the CSS lets the name
 
 // The same capture: Circuit 11's card stood 9 px under the pill and ~100 px taller than its table.
 import { centredBox, barOf } from '../src/ui/layout/plan.ts';
-import { layoutOf } from '../src/ui/layout/rules2d.ts';
+import { layoutOf } from '../src/ui/layout/card-rules.ts';
 const phone = (w: number, h: number, bottom: number) => ({ w, h, safe: { top: bottom ? 47 : 0, bottom, left: 0, right: 0 } }) as Parameters<typeof centredBox>[0];
 
 test('a phone\'s panel never stands under the pill, with or without a home-bar inset (the 72 px foot left a no-inset screen\'s card 9 px under it)', () => {

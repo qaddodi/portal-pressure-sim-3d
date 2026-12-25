@@ -1,5 +1,5 @@
-// Tube vs patient (2D ir-curves.js): the stent's flow against one setting of the stent, twice. The solid line is the stent IN THE PATIENT, each point the live patient with only that setting changed and
-// settled on the engine's worker; the dashed line is the same stent as a TUBE ON A BENCH. The chart is the deck's own (charts/curve CurveCard) on the tool the 2D file builds (curveToolOf).
+// Tube vs patient (ir-curves.js): the stent's flow against one setting of the stent, twice. The solid line is the stent IN THE PATIENT, each point the live patient with only that setting changed and
+// settled on the engine's worker; the dashed line is the same stent as a TUBE ON A BENCH. The chart is the deck's own (charts/curve CurveCard) on the tool the file builds (curveToolOf).
 // The sweep is one piece of work with a life: WAITING (the change has to stop for SETTLE_MS), LOADING (the live snapshot and fingerprint are asked for), then the card works out its points; a finished sweep
 // is kept by the card, and only a changed patient, setting, stent or day makes another. After a TIPS nothing here says HVPG.
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -11,7 +11,7 @@ import { updateParams, useParamsTick } from '../../action/params.ts';
 import { whatIf } from '../../trials/what-if.ts';
 import type { WhatIf } from '../../trials/trials-model.ts';
 import { previewKey, previewName, previewPatch } from './preview-model.ts';
-import { SWEEPS, LABEL, NO_WAIST, WORKING, SETTLE_MS, curveToolOf, sweepMatters } from './copied/curves-parts.copied.js';
+import { SWEEPS, LABEL, NO_WAIST, WORKING, SETTLE_MS, curveToolOf, sweepMatters } from './kit/curves-parts.js';
 import { liveParams, paramsId, ringFp, sweepKey } from './curves-model.ts';
 import type { StentId } from './store.ts';
 import { useCv } from '../Cv.tsx';
@@ -25,7 +25,7 @@ type Any = any;
 const NOTE = `Solid: the stent in this patient, each point settled. Dashed: the same shunt on a bench (the stent with its tract into the veins), with a fixed ${BENCH_DP} mmHg from its portal end to its hepatic end and no circulation to answer. The lines are worked out for the patient as they stand when this view opens, and again when the patient, the stent or the day changes; the dashed line stands at the stent as it is now, and moves as you edit it.`;
 
 export function CurvesView({ which, h: h0, out }: { which: StentId; h: number; out?: boolean }) {
-  // the chart takes the height the 2D stylesheet leaves it (.ir-chart: what is left of the card, 150 px at least), read by an observer
+  // the chart takes the height the base stylesheet leaves it (.ir-chart: what is left of the card, 150 px at least), read by an observer
   const box = useCv(h0), h = box.h;
   // (the setting swept is held while the tab is away, views.ts)
   const [sweep, setSweep] = useView<string>('ir-curves', 'diameter', SWEEPS as string[]);

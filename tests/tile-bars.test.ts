@@ -1,16 +1,16 @@
 // Every tile bar draws the normal range, and its bands wear the colours the rest of the app uses for the same reading (owner, 27 Nov 2026: "tiles should always have the normal values in the
 // bars, or what is the point of the bars; and the colour coding, amber, orange, etc."). The WHVP, portal vein and sinusoidal tiles had a bare grey track because ruling C1 took their ratings off
-// without keeping their bands: the bar's bands and the tile's rating are one table (src/ui/cards/ratings.ts over the 2D table's SCALE), so a bar can no longer be bare where a normal exists.
+// without keeping their bands: the bar's bands and the tile's rating are one table (src/ui/cards/ratings.ts over the table's SCALE), so a bar can no longer be bare where a normal exists.
 // Node only.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE, dirAbs, rateAbs, atShown, RAW } from '../src/ui/deck/from2d/table-marks.js';
+import { TILE, dirAbs, rateAbs, atShown, RAW } from '../src/ui/deck/kit/table-marks.js';
 import { rateOf, scaleOf, NO_NORMAL, MODEL_BANDED, OVER_RAW, FLOW_NORMAL } from '../src/ui/cards/ratings.ts';
-import { cardOf, tileView } from '../src/ui/cards/tiles-2d.ts';
+import { cardOf, tileView } from '../src/ui/cards/tile-model.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_IDS } from '../src/decks/ag/index.ts';
 import { HP_IDS } from '../src/decks/hp/index.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 
 const KEYS = Object.keys(TILE).filter((k) => scaleOf(k));
 

@@ -2,6 +2,7 @@
 // a rebuild over 8 ms is done every other frame while the arms keep changing and once more after they stop; and nothing here draws or pops. Run on the real network with a recorder in place of the GL objects.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { exactSkins } from './skins-exact.ts';
 import type { Object3D } from 'three';
 import { CelScene } from '../src/scene/scene.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts';
@@ -31,6 +32,7 @@ function rig(): Rig {
     endsChanged: () => { ends.n++; },
     now: () => (clockMs.t += cost.ms),   // (every reading moves the clock by the cost one rebuild is given, so a rebuild reads t0 and t1 apart by that much)
     warn: () => {},
+    baked: exactSkins,   // (the first build is the live one, made once for the file; every rebuild is made here)
   });
   return { set, scene, clockMs, cost, draws, inScene, log, ends, done: () => { set.dispose(); scene.dispose(); setSmoothJoins(was); } };
 }
@@ -146,7 +148,7 @@ test('a node that cannot be rebuilt goes back to today\'s joins (cut off, the sc
       make: () => { if (broken) throw new Error('the builder refused'); const d = new Rec(); r.draws.push(d); return d; },
       add: () => {}, remove: () => {},
       endsChanged: () => { r.ends.n++; },
-      warn: () => {},
+      warn: () => {}, baked: exactSkins,
     });
     broken = false; set2.build(2);
     const n0 = set2.count, e0 = r.ends.n;

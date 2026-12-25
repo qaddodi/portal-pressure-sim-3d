@@ -5,14 +5,14 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ICON_PATHS, ICON_STROKE } from '../src/ui/shell/icon-paths.ts';
-import { DEPTH_ROWS, AUTO_DETAIL_ROW } from '../src/ui/settings/depth-rows.ts';
+import { DEPTH_ROWS } from '../src/ui/settings/depth-rows.ts';
 
 const walk = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const SRC = walk('src').filter((p) => /\.(tsx?|js|css)$/.test(p));
 const read = (p: string) => readFileSync(p, 'utf8');
 
-test('the family is stroke paths on the 24 px grid, 1.8 wide', () => {
-  assert.equal(ICON_STROKE, 1.8);
+test('the family is stroke paths on the 24 px grid, 2.3 wide', () => {
+  assert.equal(ICON_STROKE, 2.3);
   for (const [n, d] of Object.entries(ICON_PATHS)) {
     assert.match(d, /^M[\d\s.,MmLlHhVvCcSsQqTtAaZz-]+$/, `${n} is a plain path`);
     const nums = (d.match(/-?\d*\.?\d+/g) ?? []).map(Number);
@@ -47,10 +47,9 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   const rows = DEPTH_ROWS.map((r) => r.icon);
   assert.equal(new Set(rows).size, rows.length, 'each Figure depth row has its own glyph');
   assert.ok(!rows.includes('layers') && !rows.includes('liver'), 'layers is the Show menu, liver the organ');
-  assert.equal(AUTO_DETAIL_ROW.icon, 'detail-auto', 'Auto detail has its own glyph, not the Show menu\'s layers (pick 4A, 10 Dec)');
   const gauges = SRC.filter((p) => /\.(tsx?|js)$/.test(p) && !p.includes('icon-paths')).filter((p) => /['"]gauge['"]/.test(read(p)));
   assert.deepEqual(gauges, ['src/ui/shell/features.ts'], 'the gauge is Tests and nothing else');
-  const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/copied/dock-words.copied.js');
+  const settings = read('src/ui/settings/SettingsSheet.tsx'), help = read('src/ui/shell/HelpSheets.tsx'), dock = read('src/ui/tests/kit/dock-words.js');
   assert.match(settings, /'Keyboard shortcuts': 'keyboard'/); assert.match(help, /'Keyboard shortcuts': 'keyboard', Touch: 'touch'/);
   // (the row that draws Touch reads the map's glyph, not Info: the map said touch and the row drew info, 3 Dec review 06 I-02)
   const touchRow = /<MenuItem key="Touch" icon=(?:"([^"]+)"|\{HELP_ICON\.Touch\})/.exec(help);
@@ -61,9 +60,12 @@ test('one meaning per glyph: the uses that borrowed another glyph have their own
   assert.match(read('src/ui/action/cards.ts'), /short: 'FibroScan', icon: 'fibroscan'/);
 });
 
-test('one line weight: no bar, menu or card overrides the icon stroke; every icon rule reads --ic-stroke, which is the family\'s 1.8', () => {
+test('one line weight: no bar, menu or card overrides the icon stroke; every icon rule reads --ic-stroke, which is the family\'s 2.3', () => {
   const tokens = read('src/ui/styles/tokens.css');
   assert.match(tokens, new RegExp(`--ic-stroke: ${ICON_STROKE};`), '--ic-stroke is the family stroke');
+  const ctl = read('src/ui/styles/app-02-controls.css');
+  assert.ok(ctl.includes('.chev, .tb-menu-ic { --ic-stroke: var(--ic-stroke-mark); }'), 'a disclosure chevron and the menu lines stay light, and nothing else sets its own');
+  assert.equal(SRC.filter((p) => p.endsWith('.css')).map(read).join('\n').split(/--ic-stroke:\s/).length - 1, 2, 'the token and the marks rule only');
   assert.ok(!/--ic-w-[ms]\b/.test(SRC.filter((p) => p.endsWith('.css')).map(read).join('\n')), 'the old per-bar weights are gone');
   const icon = /\.ic\b|\.sh-ic\b|\.chev\b|-ic\b|\.um-(?:hi|check)\b|\.dop-vbtn svg|\.dk-settings svg|:is\(svg, \.ic\)/;
   const off: string[] = [];
@@ -80,7 +82,7 @@ test('one line weight: no bar, menu or card overrides the icon stroke; every ico
 });
 
 // Icon fixes sheet (owner's pick 3 Dec 2026, "Build all as shown"; docs/approved/icons.md "Icon fixes").
-test('icon sizes stand on the ladder: 16, 20 or 24 px (12 for ticks in dots), so the 1.8 grid stroke draws 1.2, 1.5 or 1.8 px', () => {
+test('icon sizes stand on the ladder: 16, 20 or 24 px (12 for ticks in dots), so the 2.3 grid stroke draws 1.5, 1.9 or 2.3 px', () => {
   const icon = /\.ic\b|\.sh-ic\b|-ic\b|\.sr-g\b|\.fr-chev\b|\.rec-mark\b|\.um-(?:hi|check|play)\b|svg\b/;
   const off: string[] = [];
   for (const p of SRC.filter((x) => x.endsWith('.css'))) {
@@ -224,4 +226,12 @@ test('every glyph\'s ink box is centred on the 24 grid, not 11 of them (outliers
     if (Math.abs(cx - 12) > 1.25 || Math.abs(cy - 12) > 1.25) far.push(`${n} (${cx.toFixed(2)}, ${cy.toFixed(2)})`);
   }
   assert.deepEqual(far, []);
+});
+
+// H-6 (review 19 Dec 2026): a status tick or cross is the family's check and close, drawn, never a font glyph (its weight and centre change by device). The criteria row's data string and the
+// capture tool's symbol table name the glyph as data and are the two readers that stay.
+test('no ✓ or ✕ is drawn as text in the app: a tick is Icon check, a cross is Icon close', () => {
+  const DATA = new Set(['src/ui/charts/criteria/rows.ts', 'src/ui/charts/criteria/CriteriaCard.tsx', 'src/ui/capture/capture-model.ts']);
+  const bad = SRC.filter((p) => p.startsWith('src/ui/') && !p.includes('/debug/') && !p.includes('.generated.') && !DATA.has(p)).filter((p) => /[✓✕]/.test(read(p).replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`])\/\/.*$/gm, '$1')));
+  assert.deepEqual(bad, []);
 });

@@ -1,4 +1,4 @@
-// Depth of field for the dive into the lobule and the sinusoid (depth upgrade 4; owner, 19 Nov 2026: a deliberate step beyond 2D, desktop only, behind Settings > Figure depth).
+// Depth of field for the dive into the lobule and the sinusoid (depth upgrade 4; owner, 19 Nov 2026: a deliberate step beyond the base figure, desktop only, behind Settings > Figure depth).
 // Inside the liver the camera is a few lobule radii from a thin slab, and a lens would keep that slab sharp and let what stands off it (the field's far side when the
 // camera is tilted, a vessel standing up from the plate) fall out of focus. Cheap and bounded, and zero when it is not wanted:
 //   - ONLY on a laptop or desktop (dofAllowed: a fine pointer, hover, a window 900 CSS px wide or more, not an iPad in Mac clothes), never with reduced motion, never with the
@@ -94,6 +94,8 @@ export function diveBlur(d: number, rest: number, gone: number, whole: number, h
   // (the peak is the landing dive's, and the pass-through's as the hold takes over: the one blend, so a hold easing in or out is never a step)
   return (DOF_DIVE_PEAK + h * (DOF_PASS_PEAK - DOF_DIVE_PEAK)) * up * (down + h * (1 - down));
 }
+/** The strength the sinusoid's focus band draws at: its own pull `band`, or the dive's whole-screen blur `whole` when that is stronger (0 where no band is drawn). */
+export const bandStrength = (band: number, whole: number): number => (band > 0 ? Math.max(band, whole) : 0);
 /** The taps of the gather: each reads a pre-filtered mip level (no noise), so a dozen make a smooth disc. */
 export const DOF_TAPS = 12;
 
@@ -236,7 +238,6 @@ export class PostDof {
   private failed = false;
   private env: DofEnv | null;
   private readonly enabled: () => boolean;
-  private readonly size = new Vector2();
   private off: (() => void) | null = null;
   /** The strength the last `frame` worked out (0: the pass is not drawn). */
   share = 0;
@@ -251,7 +252,7 @@ export class PostDof {
     };
     this.gather = new ShaderMaterial({ name: 'post dof', vertexShader: DOF_VS, fragmentShader: DOF_GATHER_FS, depthTest: false, depthWrite: false, blending: NoBlending, uniforms });
     this.mix = new ShaderMaterial({ name: 'post dof mix', vertexShader: DOF_VS, fragmentShader: DOF_MIX_FS, depthTest: false, depthWrite: false, transparent: true, uniforms: { tBlur: { value: null } } });
-    // a failure the driver reports on either program is told here by the shader guard (debug/shader-guard.ts `extras`)
+    // a failure the driver reports on either program is told here by the shader guard (scene/gl/shader-guard.ts `extras`)
     this.copy = new ShaderMaterial({ name: 'post dof copy', vertexShader: DOF_VS, fragmentShader: DOF_COPY_FS, depthTest: false, depthWrite: false, blending: NoBlending, uniforms: { tFrom: { value: null } } });
     for (const m of [this.gather, this.mix, this.copy]) m.userData.onFail = () => { this.failed = true; };
     const quad = (m: ShaderMaterial, s: Scene) => { const mesh = new Mesh(new PlaneGeometry(2, 2), m); mesh.frustumCulled = false; s.add(mesh); };

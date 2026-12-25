@@ -28,9 +28,7 @@ test('item 4: a time-lapse chart that names the slide before starts from its rea
   assert.equal(lead.pv[0], 23.8);
   assert.equal(lead.flow.at(-1), 6.6, 'the end is the slide\'s own');
   assert.ok(lead.flow[0]! > lead.flow.at(-1)!);
-  const src = readFileSync('src/ui/talk/ToolCardBody.tsx', 'utf8');
-  // (the start is the slide before's state for days of the same patient, the delta's otherwise: ui/talk/flow-start.ts, tests/one-number.test.ts)
-  assert.match(src, /before=\{\(tool\.delta \?\? \(cs as Rec\)\.delta\) != null \? flowStartOf\(tool\.clock === 'days' && !cs\.preset, /);
+  // (which state the chart is given is checked on every deck: tests/one-number.test.ts 3 and 3b)
 });
 
 test('item 5: the cards of a slide count the build-time states as in, so a slide opened first by a link does not wait for the live chain', () => {

@@ -1,11 +1,11 @@
-// What the EUS-PPG does while the needle plays (2D eus-ppg.js play / paint, monitor-takeover.js): the figure's own procedure (sceneApi.procedure, the 2D choreography), the readings taken as the
+// What the EUS-PPG does while the needle plays (eus-ppg.js play / paint, monitor-takeover.js): the figure's own procedure (sceneApi.procedure), the readings taken as the
 // needle reaches each vein, the monitor's clock, and the takeover (idle > run > hold > idle: the monitor takes the scope's place for the run and the result's few seconds, a tap on the held result
 // takes it away sooner). The phase lives in `useScope` (the scene's devices read it); a word that changes bumps `useEus`, so nothing re-renders per frame.
 import { create } from 'zustand';
 import { clock } from '../../../clock/frame.ts';
-import { latest } from '../../../engine/index.ts';
+import { latest, useEngine } from '../../../engine/index.ts';
 import { sceneApi } from '../../../scene/api.ts';
-import { READS, markAt, specOf } from '../../../scene/procedures/copied/proc-anim.js';
+import { READS, markAt, specOf } from '../../../scene/procedures/kit/proc-anim.js';
 import { runCards, type CardRun } from '../../../scene/labels/proc-cards.ts';
 import { Vector3 } from 'three';
 import { useShell } from '../../shell/store.ts';
@@ -15,19 +15,22 @@ import { freeRoom } from '../../shell/room.ts';
 import { cutRoom } from '../room.ts';
 import { tipShot, eusPan } from '../../deck/procs-plan.ts';
 import { releaseCamera } from '../cam-release.ts';
-import { createTakeover } from '../copied/monitor-takeover.copied.js';
+import { createTakeover } from '../kit/monitor-takeover.js';
 import { EUS, type Reads } from './eus-words.ts';
-import { ENDO_WORDS as W } from '../copied/endo-words.copied.js';
+import { ENDO_WORDS as W } from '../kit/endo-words.js';
 import { useScope } from './scope-state.ts';
 import { claim } from '../owner.ts';
 import { readFrame } from '../slide/reads.ts';
 import { M, eusAt, pinLive, resetMonitor } from './eus-source.ts';
+import { runKeyOf, runStop, refusalOf, STOP_WORDS, type RunKey } from './eus-guard.ts';
 
 const readsRef = READS as unknown as { eus: Reads };
 /** The three readings as the needle has taken them (NaN until each is). */
 export const reads = (): Reads => ({ ...readsRef.eus });
+/** No reading stands: the run's three numbers back to NaN (a new run, a refused one, a reset). */
+const clearReads = (): void => { const r = readsRef.eus; r.pv = r.hv = r.ppg = NaN; };
 
-/** The kept record of a run (2D eus-ppg.js: run, step, done, playT). */
+/** The kept record of a run (the eus-ppg.js: run, step, done, playT). */
 export const E = { run: false, step: -1, done: false, got: -1, playT: 0, stop: null as (() => void) | null };
 /** Bumps when a word on the card changes: a reading taken, a step, a phase. */
 export const useEus = create<{ n: number }>(() => ({ n: 0 }));
@@ -38,11 +41,11 @@ export const tk = createTakeover({ onChange: (p: string) => { const ph = p as 'i
   phase(): 'idle' | 'run' | 'hold'; shown(): boolean; start(): void; finish(done: boolean): void; close(): void; reset(): void; dispose(): void;
 };
 
-let cards: CardRun | null = null;   // (the readings' cards on the figure, and the names standing aside: 2D quiet)
+let cards: CardRun | null = null;   // (the readings' cards on the figure, and the names standing aside: the quiet)
 let hold: { release(): void } | null = null;
 const V = new Vector3();
 const room = () => { const { vp, device } = useUi.getState(); return cutRoom(freeRoom(vp, device)); };
-/** The camera follows the scope as 2D's playProcedure does: the way in as one glide behind the tip, then a close shot where it works, home when it is out. */
+/** The camera follows the scope as the playProcedure does: the way in as one glide behind the tip, then a close shot where it works, home when it is out. */
 let camAt = '';
 function camera(shot: string): void {
   if (!shot) return;
@@ -60,15 +63,22 @@ function camera(shot: string): void {
 }
 const camHome = () => { camAt = ''; releaseCamera(); };
 const wake = () => { hold ||= clock.hold('eus-ppg'); };
+/** The patient and the engine's verdict on the needle's two veins, as the readings are taken now. */
+const keyNow = (): RunKey => runKeyOf(useEngine.getState().presetId, readFrame(latest.frame)?.metrics as object | undefined);
+let began: RunKey | null = null, stopping = false;
 const sleep = () => { hold?.release(); hold = null; };
 
-/** Measure › EUS-PPG (2D eus-ppg.js play): the needle on the anatomy, the monitor taking the scope's place. */
+/** Measure › EUS-PPG: the needle on the anatomy, the monitor taking the scope's place. */
 export function playEus(): void {
   if (clock.now() - E.playT < 600 || E.run) return;
   E.playT = clock.now();
   if (sceneApi.procedure.playing || sceneApi.procedure.tip(V)) { useShell.getState().say(W.eusBusy); return; }
-  for (const k of Object.keys(readsRef.eus)) (readsRef.eus as unknown as Record<string, number>)[k] = NaN;
-  if (useShell.getState().view !== 'anatomic') goToView('anatomic');   // (2D leaveFor: the needle is drawn on the body, so the Circuit, the lobule and the sinusoid close first)
+  // (the engine says the needle cannot read both veins: no run, no old reading left standing, and the reason in plain words)
+  const no = refusalOf(readFrame(latest.frame)?.metrics as object | undefined);
+  clearReads();
+  if (no) { useShell.getState().say(no); bump(); return; }
+  began = keyNow(); stopping = false;
+  if (useShell.getState().view !== 'anatomic') goToView('anatomic');   // (the leaveFor: the needle is drawn on the body, so the Circuit, the lobule and the sinusoid close first)
   camAt = '';
   E.run = true; E.step = 0; E.done = false; E.got = -1; M.run = true;
   tk.start();
@@ -78,6 +88,10 @@ export function playEus(): void {
   cards?.end(); cards = runCards('eus', { quiet: true });
   sceneApi.procedure.play('eus', {
     onFrame: (r) => {
+      // (the patient or the engine's verdict on the two veins moved since the run began: it ends here, nothing taken is kept, and the card says so)
+      const why = began && !stopping ? runStop(began, keyNow()) : null;
+      if (why) { stopping = true; useShell.getState().say(STOP_WORDS[why]); clock.after(() => { resetEus(); }, 0, 'eus-stop'); }
+      if (stopping) return;
       const t = sceneApi.procedure.playing?.t ?? 0;
       eusAt(t);
       cards?.frame(t, latest.frame);
@@ -88,17 +102,23 @@ export function playEus(): void {
       for (let i = E.got + 1; i <= mk; i++) { spec.capture(i, readsRef.eus, readFrame(latest.frame)); E.got = i; bump(); }
       if (t >= EUS.T.end - 1) E.done = true;
     },
-    onEnd: () => { camHome(); cards?.end(); cards = null; E.run = false; M.run = false; E.step = -1; tk.finish(E.done); pinLive(); sleep(); bump(); },
+    // (a run whose patient or veins changed in its last frames is not a result either)
+    onEnd: () => {
+      const ok = E.done && !stopping && !(began && runStop(began, keyNow()));
+      camHome(); cards?.end(); cards = null; E.run = false; M.run = false; E.step = -1; E.done = ok;
+      tk.finish(ok); pinLive(); sleep(); bump();
+    },
     // stopped before its end (the Tests card closed, a new patient, another control stopped the layer): give back the camera, the readings and the owner, whatever phase it was in
     onStop: () => { camHome(); resetEus(); },
   });
 }
 
-/** The card going away, or a new patient: stop what plays and give the scope back (2D dispose / tk.reset). */
+/** The card going away, or a new patient: stop what plays and give the scope back. */
 export function resetEus(): void {
   if (sceneApi.procedure.playing?.kind === 'eus') sceneApi.procedure.stop();   // (its onStop gives the camera back)
   if (camAt) camHome();   // (a claim the layer no longer shows, e.g. the run ended in the same frame)
   cards?.end(); cards = null;
-  E.run = false; M.run = false; E.step = -1; E.done = false;
+  E.run = false; M.run = false; E.step = -1; E.done = false; began = null; stopping = false;
+  clearReads();
   tk.reset(); sleep(); bump();
 }

@@ -3,7 +3,8 @@
 // Your own talks (a script built in the library, an imported deck) are not here: they are kept on the device (ui/deck/script-library.ts) and found by `deckOf`.
 
 import type { Deck } from './schema.ts';
-import { HVPG_DECK } from './hvpg.ts';
+import { HVPG_DECK, buildHvpg } from './hvpg.ts';
+import { onWordsSize } from '../shared/words-size.ts';
 import { prepareHvpg } from './hvpg-baked.ts';
 import { registerHpDecks } from './hp/register.ts';
 import { registerAllDecks } from './all.ts';
@@ -52,9 +53,18 @@ export async function loadBuiltin(id: string): Promise<Deck | null> {
 
 registerDeck(HVPG_DECK, prepareHvpg);
 registerHpDecks(registerLazyDeck);
-registerAllDecks(registerLazyDeck);   // (A to G and R to W: every talk of the 2D menu opens by its id)
+registerAllDecks(registerLazyDeck);   // (A to G and R to W: every built-in talk opens by its id)
 
-/** A built-in talk by id (an old id the 2D app renamed opens its successor: `DECK_ALIAS` in ui/menu/library.ts). */
+// The words' size changed (Settings › Text size): every talk read so far is cut again for it, the one built at import too.
+onWordsSize(() => {
+  for (const id of [...decks.keys()]) if (lazy.has(id)) decks.delete(id);
+  prepared.delete('hvpg'); preparedDone.delete('hvpg');
+  registerDeck(buildHvpg(), prepareHvpg);
+});
+/** A lazy talk's slide count for this screen and words' size. */
+export const lazySlides = (id: string): number | undefined => lazy.get(id)?.slides;
+
+/** A built-in talk by id (a renamed id opens its successor: `DECK_ALIAS` in ui/menu/library.ts). */
 export const builtinDeck = (id: string): Deck | null => decks.get(id) ?? null;
 /** The loaded talks, in the registered order (`deckOrder`), never the order they finished loading in. */
 export const builtinDecks = (): Deck[] => order.flatMap((id) => { const d = decks.get(id); return d ? [d] : []; });

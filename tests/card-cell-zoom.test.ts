@@ -4,8 +4,8 @@ import { readFileSync } from 'node:fs';
 import { createClock } from '../src/clock/frame.ts';
 import { createCardZoom, zoomPlan, zoomMargin, zoomsOn } from '../src/ui/cards/card-zoom.ts';
 import { centredBox, pzhOf } from '../src/ui/layout/plan.ts';
-import { layoutOf, isSideways } from '../src/ui/layout/rules2d.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { layoutOf, isSideways } from '../src/ui/layout/card-rules.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import type { CopiedDeck } from '../src/decks/rw/types.ts';
 import { loadSource } from '../src/decks/source.ts';
 
@@ -22,6 +22,10 @@ const world = () => {
   const clock = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => { cb = null; }, now: () => t });
   return { zoom: createCardZoom(clock), tick: (ms: number) => { t += ms; const f = cb; cb = null; f?.(t); } };
 };
+
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+const decks: CopiedDeck[] = [];
+for (const id of RW_IDS) decks.push((await loadSource(id)) as unknown as CopiedDeck);
 
 test('a panel opened writes data-zoomed on itself and data-cell-zoom on its card, moves nothing else, and end() takes both off', async () => {
   const { zoom, tick } = world();
@@ -81,8 +85,6 @@ const SCREENS = [
   { n: 'iPad Safari', w: 1180, h: 746, safe: { top: 0, bottom: 0, left: 0, right: 0 } },
   { n: 'iPad mini', w: 1133, h: 744, safe: { top: 0, bottom: 0, left: 0, right: 0 } },
 ];
-const decks: CopiedDeck[] = [];
-for (const id of RW_IDS) decks.push((await loadSource(id)) as unknown as CopiedDeck);
 test('every ladders slide: the tap is offered where zoomsOn says, and the panel grows at least 1.2 on every iPad and Mac size', () => {
   let ladders = 0;
   for (const d of decks) for (const sl of d.slides) {
@@ -92,7 +94,7 @@ test('every ladders slide: the tap is offered where zoomsOn says, and the panel 
       const layout = layoutOf(vp.w, vp.h), on = zoomsOn(layout, isSideways(vp.w, vp.h));
       assert.equal(on, !/iPhone|iPad up/.test(vp.n), `${vp.n}: zoomsOn`);
       if (!on) continue;
-      // the panel's width and height, at most what the grid's 3-column, 2-row rule leaves a cell (the panel's padding and gaps, 2D's own formulas)
+      // the panel's width and height, at most what the grid's 3-column, 2-row rule leaves a cell (the panel's padding and gaps, its own formulas)
       const b = centredBox(vp, 'panel', 'ladders'), pzh = pzhOf(vp);
       const padX = Math.min(52, Math.max(20, 0.03 * vp.w)), padY = Math.min(44, Math.max(18, 3.4 * pzh)), gap = Math.min(26, Math.max(10, 2 * pzh));
       const cw = (b.w - 2 * padX - 2 * gap) / 3, ch = (b.maxH - 2 * padY - gap) / 2;

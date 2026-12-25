@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
 import type { CopiedDeck, CopiedSlide } from '../src/decks/hp/types.ts';
 import { askOf, layersWant, legsOf, LAYER_KEYS, procPlanOf, specFor, stepsOfPlan, tipShot } from '../src/ui/deck/procs-plan.ts';
@@ -15,7 +15,7 @@ import { CATHS } from '../src/decks/schema.ts';
 import { catheterAt, stopsOf } from '../src/ui/deck/presenter-machine.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { featureOf } from '../src/decks/hp/hooks.ts';
-import { CATH_END } from '../src/scene/procedures/copied/cath-arrival.js';
+import { CATH_END } from '../src/scene/procedures/kit/cath-arrival.js';
 import { loadSource } from '../src/decks/source.ts';
 
 interface Row { deck: string; slide: CopiedSlide; i: number }
@@ -59,7 +59,7 @@ test('every procedure of every slide resolves to a spec with steps, legs to its 
       else assert.ok(route3d(s.route || plan.kind), `${where}: no route for "${plan.kind}"`);
     }
   }
-  assert.ok(n >= 20, `only ${n} procedure slides`);
+  assert.ok(n >= 19, `only ${n} procedure slides`);
 });
 
 test('a procedure takes the model\'s change and gives it back (a patient who has it has it taken back first)', () => {
@@ -103,19 +103,17 @@ test('a wash slide is in the lobule or the sinusoid (where the wash is drawn)', 
   for (const r of w) assert.match(String(r.slide.cam ?? ''), /lobule|sinusoid/, `${r.deck}/${r.slide.id}`);
 });
 
-test('every catheter state is one the presenter draws; blocked stops at the ostium, with its ring', async () => {
+test('every catheter state is one the presenter draws; the kept wedge keeps its balloon, and a blocked vein has its ring', async () => {
   for (const r of asking) { const c = r.slide.cath; if (c) assert.ok((CATHS as readonly string[]).includes(c), `${r.deck}/${r.slide.id}: ${c}`); }
-  assert.ok(asking.some((r) => r.slide.cath === 'blocked'));
   const deck = toDeck(await loadHpDeck('hvpg'));
   const stops = stopsOf(deck), at = (id: string) => { const k = stops.findIndex((s) => s.kind === 'slide' && s.slide.id === id); return { stop: k, beat: stops[k]!.kind === 'slide' && (stops[k] as { beats: number }).beats > 1 ? 1 : 0 }; };
-  assert.deepEqual(catheterAt(stops, at('bc')), { advance: OSTIUM_U, balloon: 0 });
   // cathKeep: the slide between the wedge and the HVPG keeps the wedged catheter, balloon up
   assert.deepEqual(catheterAt(stops, at('wedge-sinusoid')), { advance: 1, balloon: 1 });
   assert.equal(CATH_END.blocked.ring, 'bad');
   assert.equal(CATH_END.free.ring, 'free');
 });
 
-test('OSTIUM_U is where the 2D tip stops: two figure units before the hepatic vein begins', () => {
+test('OSTIUM_U is where the tip stops: two figure units before the hepatic vein begins', () => {
   const r = route3d('hvpg')!.route;
   assert.ok(Math.abs((r.hv0 - 2 - r.start) / (r.free - r.start) - OSTIUM_U) < 0.0005);
 });

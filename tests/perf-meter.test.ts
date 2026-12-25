@@ -10,9 +10,10 @@ import { createClock, type Env } from '../src/clock/frame.ts';
 import { createLedger } from '../src/clock/ledger.ts';
 import { OWN_WORK, rowOf, STEP_CAP_MS } from '../src/clock/budget.ts';
 import { createQuiet, type QuietEnv } from '../src/clock/idle.ts';
-import { createGpuMeter, NEVER_MS } from '../src/clock/gpu-meter.ts';
+import { createdWords, createGpuMeter, NEVER_MS } from '../src/clock/gpu-meter.ts';
 import { frameBegin, frameEnd, setFrameHook, slowFrameStats, type InfoLike } from '../src/clock/render-stats.ts';
-import { calibrationLine, kernel } from '../src/clock/calibrate.ts';
+import { splitFrames } from '../src/clock/frame-split.ts';
+import { calibrationLine, historyLine, kernel } from '../src/clock/calibrate.ts';
 import { chipLines, ledgerLines, perfReport, stepLines } from '../src/ui/perf/report.ts';
 
 /** A clock on a hand-turned timeline, with a camera-phase system that notes the figure's parts (as Stage does) and costs what `cost` says this frame. */
@@ -123,7 +124,8 @@ test('the chip meter: a fence after each drawn frame, read without waiting; a sl
     const fb = gl.createFramebuffer(), prog = {};
     gl.renderbufferStorageMultisample(0, 4, 0, 1320, 2682);
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.useProgram(prog); gl.drawElements(); gl.drawElements();
-    frameEnd(info());
+    frameEnd({ ...info(), programs: [{ program: prog, name: 'micro toon' }] });
+    assert.deepEqual(slowFrameStats()!.created?.names, ['micro toon'], 'a first draw is named from three\'s own program list');
     const f1 = lastFence!;
     // the chip takes 9 ms: the polls before then see it unsignalled, the one after sees it signalled
     now += 4; timers.shift()?.();
@@ -152,6 +154,7 @@ test('the chip meter: a fence after each drawn frame, read without waiting; a sl
       slow: [{ frame: 3, at: now, ms: 2, gap: 120, phases: { engine: 0, tween: 0, camera: 0, render: 2, tags: 0 }, tags: ['orbit'], bound: 'gpu/compositor', gl: r3 }] },
     { ua: 'x', dpr: 3, size: '440×956', look: 'black', hash: 'h', chip: m.stats() });
     assert.match(txt, /#3 .*the frame before was still on the chip 120\.0 ms after it was sent/);
+    assert.match(createdWords(r2.createdBefore), /1 first draw \(micro toon\)/, 'and a slow frame\'s line says which');
     assert.match(txt, /the chip, timed by a fence after each drawn frame \(read every 2 ms\): 1 frames, median 10\.0 ms/);
     assert.match(txt, /made on the chip inside drawn frames since the lift or Reset: 1 framebuffer, room 1320 x 2682 \(4 samples\), 1 first draw/);
     // a fence that never signals is dropped after NEVER_MS and counted
@@ -172,6 +175,15 @@ test('the calibration kernel is fixed work and its line names the device\'s fact
   assert.equal(kernel(), kernel(), 'the same answer every run');
   assert.match(calibrationLine(null), /has not run yet/);
   assert.match(calibrationLine(1.76), /takes 1\.76 ms here, 0\.88 in node: node's ms times 2\.0 is this device's/);
+});
+
+test('a report opened or copied reads the processor at that moment, whether or not the quiet background had a turn', async () => {
+  const { calibrateNow, calibrationHistory, calibrationMs } = await import('../src/clock/calibrate.ts');
+  let t = 0;
+  const before = calibrationHistory().length;
+  assert.equal(calibrateNow(() => (t += 4)), calibrationMs());
+  assert.equal(calibrationHistory().length, before + 1);
+  assert.ok(calibrationMs()! > 0 && calibrationMs()! <= 8, `time over runs: ${calibrationMs()}`);
 });
 
 test('the chip meter splits a frame by pass: the wait before its first command, each pass, and the end; plain frames carry two fences and give the whole', () => {
@@ -229,4 +241,155 @@ test('a browser that signals a frame\'s fences together is told in the readout: 
   assert.match(chipLines(s).join('\n'), /marked frames whose fences all read signalled in one poll: \d+ of \d+ \(this browser signals a frame's fences together/);
   m.reset();
   assert.deepEqual(m.stats().together, { n: 0, of: 0 });
+});
+
+// The median that mixed two kinds of frame (19 Dec review B-7): a phone's ambient frames (paced by the clock at 15 a second) and its slow motion frames shared one figure.
+function mixedRun() {
+  let t = 0, cb: ((n: number) => void) | null = null, cost = 4;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t });
+  c.setAmbientFps(15);
+  c.on('render', () => { t += cost; c.invalidate('flow', { ambient: true }); }, 0, { name: 'fake' });
+  const display = (seconds: number) => { for (const end = t + seconds * 1000; t < end;) { t += 1000 / 60; cb?.(t); } };
+  const h0 = c.hold('start'); display(0.2); h0.release();
+  display(8); cost = 30;                       // eight seconds of flow marks, then a camera move of slow frames
+  const h = c.hold('camera'); display(2); h.release();
+  return c.stats();
+}
+test('?perf splits the frames the clock paces itself from the ones at the display\'s rate, so neither median hides the other', () => {
+  const s = mixedRun(), sp = s.split;
+  assert.ok(sp.idle.n > 100 && sp.moving.n > 20, `both kinds seen: ${sp.idle.n} idle, ${sp.moving.n} moving`);
+  assert.ok(sp.idle.fps! > 13 && sp.idle.fps! < 17, `idle frames run at the ambient 15 a second: ${sp.idle.fps}`);
+  assert.ok(sp.moving.fps! < 25 && sp.moving.fps! > 15, `moving frames at their own, slower rate: ${sp.moving.fps}`);
+  assert.ok(sp.moving.p50 >= 30 && sp.idle.p50 <= 4.5, `work medians apart: moving ${sp.moving.p50}, idle ${sp.idle.p50}`);
+  assert.ok(s.p50 < sp.moving.p50, 'the one old median sat between the two and described neither');
+  const txt = perfReport(s, { ua: 'x', dpr: 3, size: '440×956', look: 'light', hash: 'h' });
+  assert.match(txt, /moving frames \(.*\): \d+ frames, work median 30\.0 ms, .*fps \(frame to frame median/);
+  assert.match(txt, /idle frames \(only flow marks.*\): \d+ frames, work median 4\.0 ms, .* 1[45]\.\d fps .*set to 15 a second/);
+});
+test('the split counts no gap the clock did not choose: not across a switch of kind, not the first frame after waking', () => {
+  const rows = (kinds: number[]) => ({ w: Float32Array.from(kinds.map(() => 1)), g: Float32Array.from(kinds.map(() => 50)), k: Uint8Array.from(kinds) });
+  const { w, g, k } = rows([1, 1, 1, 0, 0, 1, 1, 1, 1, 1]);
+  g[0] = 0;
+  const sp = splitFrames(w, g, k, 0, 10);
+  assert.equal(sp.idle.n, 8); assert.equal(sp.moving.n, 2);
+  assert.equal(sp.idle.gaps, 6, 'idle gaps: frames 1 and 2, and 6 to 9 (frame 0 woke, frame 5 follows a moving frame)');
+  assert.equal(sp.moving.gaps, 1); assert.equal(sp.moving.fps, null, 'under 4 gaps gives no rate');
+  assert.equal(splitFrames(w, g, k, 0, 0).idle.n, 0);
+  const by = rows([0, 4, 0, 4, 0, 0]); by.g.set([0, 17, 50, 17, 50, 17]);
+  assert.deepEqual(splitFrames(by.w, by.g, by.k, 0, 6).moving.after, { figure: { n: 3, p50: 17 }, cards: { n: 2, p50: 50 } }, 'each gap is the frame before it\'s');
+});
+
+test('a pause the clock chose is not a slow frame: full asks 20 times a second between flow marks do not read as a 20 fps phone (his report at 450fdad6)', () => {
+  let t = 0, cb: ((n: number) => void) | null = null, ask = false;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t }), paces: number[] = [];
+  c.setAmbientFps(15);
+  c.on('render', (f) => { paces.push(f.pace); t += 6; c.invalidate('flow', { ambient: true }); }, 0, { name: 'fake' });
+  const tick = () => { t += 1000 / 60 - (t % (1000 / 60)); if (ask) { c.invalidate('reading'); ask = false; } cb?.(t); };
+  const h0 = c.hold('start'); for (let i = 0; i < 12; i++) tick(); h0.release();
+  c.resetStats(); paces.length = 0;
+  for (let i = 1; i <= 240; i++) { ask = i % 3 === 0; tick(); }
+  const waited = c.stats().split.moving;
+  assert.ok(waited.n > 60, `the asked frames are moving ones: ${waited.n}`);
+  assert.equal(waited.gaps, 0, 'every one came after ticks the clock let go');
+  assert.equal(waited.paused, waited.n);
+  assert.match(perfReport(c.stats(), { ua: 'x', dpr: 3, size: '440×956', look: 'light', hash: 'h' }), /moving frames .*; \d+ more came after a pause the clock chose/);
+  assert.ok(paces.every((p) => p > 0), 'and the upload pacing is told the wait was chosen');
+  const h = c.hold('camera'); for (let i = 0; i < 60; i++) tick(); h.release();
+  const held = c.stats().split.moving;
+  assert.ok(held.gaps > 50 && held.fps! > 55, `a held move still reads its true rate: ${held.fps}`);
+});
+
+test('?perf says when in a session the figure slowed: its frames\' waits by ten seconds, pauses the clock chose left out', () => {
+  let t = 0, cb: ((n: number) => void) | null = null, cost = 4;
+  const c = createClock({ raf: (f) => { cb = f; return 1; }, cancel: () => undefined, now: () => t });
+  c.on('render', () => { t += cost; }, 0, { name: 'fake' });
+  const h = c.hold('orbit'), step = (ms: number, until: number) => { while (t < until) { t += ms - cost; cb?.(t); } };
+  step(1000 / 60, 20_000); step(70, 40_000); h.release();
+  const rows = c.stats().drift!;
+  assert.deepEqual(rows.map((r) => r.fromS), [0, 10, 20, 30, 40].slice(0, rows.length));
+  assert.ok(Math.abs(rows[1]!.ms - 1000 / 60) < 1 && Math.abs(rows[3]!.ms - 70) < 1, `fast, then slow: ${rows.map((r) => r.ms.toFixed(0))}`);
+  assert.match(perfReport(c.stats(), { ua: 'x', dpr: 3, size: '440×956', look: 'black', hash: 'h' }), /figure frames through the session .*10 s 16\.7 \(\d+\)/);
+  c.resetStats();
+  assert.equal(c.stats().drift!.length, 0);
+});
+
+test('the Bench turns the figure past the coarse organs\' tilt, and times each step over a whole cycle of the chip meter', async () => {
+  const { swayAt, MEASURE_MS, STEPS } = await import('../src/ui/perf/bench.ts');
+  const { TILT_MAX, HYST } = await import('../src/scene/organs/lod.ts');
+  const { CYCLE_MS } = await import('../src/clock/gpu-meter.ts');
+  for (let i = 0; i <= 100; i++) assert.ok(swayAt(i / 10) > TILT_MAX * (1 + HYST) && swayAt(i / 10) < 25 * Math.PI / 180, `${i / 10} s`);
+  assert.ok(Math.abs(swayAt(0) - swayAt(0.5)) > 0.01, 'it moves');
+  assert.ok(MEASURE_MS >= CYCLE_MS);
+  // (a warm-up first, then each thing taken off between two runs as set; smoothing twice, and once only a new surface)
+  assert.deepEqual(STEPS.map((x) => (x.settle ? 'w' : x.patch || x.unsampled || x.lod || x.fresh ? 'x' : 'a')).join(''), 'waxaxaxaxaxa');
+});
+
+test('the Bench reads each step\'s average rate with the chip and triangles, and judges a step against the runs as set on both sides', async () => {
+  const { readStep, verdicts } = await import('../src/ui/perf/bench.ts');
+  const t = 'renderer, last frame: 158 draw calls · 1212640 triangles · 0 lines\n'
+    + 'the chip, timed by a fence after each drawn frame (read every 2 ms): 74 frames, median 35.0 ms, p95 57.0, worst 85.0; 0 never signalled';
+  assert.equal(readStep(t, 22.24), '22.2 fps on average, chip 35.0 ms, 1212640 triangles');
+  assert.equal(readStep(t, 22.24, '880x1788 4 samples'), '22.2 fps on average, chip 35.0 ms, 1212640 triangles, 880x1788 4 samples');
+  assert.equal(readStep('', 0), '0.0 fps on average, chip not read');
+  // (a phone slowing all the way through: 30 with no smoothing against 22 and 18 as set)
+  const v = verdicts([40, 22, 30, 18, 60, 58, 58, 57]);
+  assert.match(v[0]!, /edge smoothing[^:]*: \+50% frames a second$/);
+  assert.match(v[1]!, /new drawing surface[^:]*: \+58% or more frames a second \(its speed moved a lot/);
+  assert.match(v[2]!, /full speed around it/);
+  assert.deepEqual(verdicts([40, 22]), [], 'nothing judged until the run after it is in');
+});
+
+test('the Bench says which step it is on and how long is left, so a copy is not taken part way', async () => {
+  const { stepLine, benchStatus, benchRunning, BENCH_MS, WARM_MS, SETTLE_MS, MEASURE_MS, STEPS } = await import('../src/ui/perf/bench.ts');
+  assert.equal(BENCH_MS, WARM_MS + MEASURE_MS + (STEPS.length - 1) * (SETTLE_MS + MEASURE_MS));
+  assert.equal(stepLine(0, BENCH_MS), 'step 1 of 12, warming up, 2:42 left');
+  assert.equal(stepLine(2, 69_100), 'step 3 of 12, no edge smoothing, 1:10 left');
+  assert.equal(stepLine(11, -500), 'step 12 of 12, as set, 0:01 left');
+  assert.equal(benchRunning(), false);
+  assert.equal(benchStatus(), '', 'nothing before the first run');
+});
+
+test('a warm phone and a heavy view read apart: chip time by view, first minute against latest, the load, and the calibration again through the session (his reports, 22 Dec)', () => {
+  const { gl, signals } = fakeGl();
+  let now = 0, view = 'body';
+  const timers: (() => void)[] = [], made: object[] = [];
+  const fenceSync = gl.fenceSync;
+  gl.fenceSync = () => { const s = fenceSync(); made.push(s); return s; };
+  const m = createGpuMeter(gl, { now: () => now, timer: (fn) => timers.push(fn), pageNow: () => now, from: () => 0, view: () => view });
+  const frame = (at: number, chipMs: number): void => {
+    now = at; m.begin(); m.end();
+    now = at + chipMs; for (const f of made) signals.add(f);
+    while (timers.length) timers.shift()!();
+  };
+  for (let i = 0; i < 10; i++) frame(i * 100, 10);
+  view = 'lobule'; for (let i = 0; i < 10; i++) frame(2000 + i * 100, 30);
+  view = 'body'; for (let i = 0; i < 10; i++) frame(200_000 + i * 100, 60);
+  const s = m.stats();
+  assert.deepEqual(s.views, [{ view: 'body', frames: 20, first: 10, latest: 60 }, { view: 'lobule', frames: 10, first: 30, latest: 30 }]);
+  assert.ok(Math.abs(s.load!.busy - 0.01) < 0.002, `600 ms of chip in the last 60 s (${s.load!.busy})`);
+  const txt = chipLines(s).join('\n');
+  assert.match(txt, /chip time by view[^\n]*body 10\.0 → 60\.0 \(20 frames\) · lobule 30\.0 → 30\.0 \(10 frames\)/);
+  assert.match(txt, /over the last minute: [\d.]+ frames a second drawn, the chip busy with them 1% of the time/);
+  m.reset();
+  assert.deepEqual(m.stats().views, []);
+  assert.equal(historyLine([[6, 0.28]]), '', 'one reading says nothing about warming');
+  assert.match(historyLine([[6, 0.28], [186, 0.39]]), /calibration through the session \(ms at seconds\): 0\.28 at 6, 0\.39 at 186 /);
+});
+
+test('the meter rests without a fence and sets the two side by side, with what its own calls took (looking may slow the page it measures, 22 Dec)', () => {
+  const { gl } = fakeGl();
+  let now = 0, fences = 0, paced = false;
+  gl.fenceSync = () => { fences++; now += 3; return {}; };   // (a round trip: 3 ms)
+  const m = createGpuMeter(gl, { now: () => now, timer: () => undefined, pageNow: () => now, from: () => 0, paced: () => paced });
+  const frame = (looks: boolean, gap: number) => { now += gap; m.begin(looks); m.end(); };
+  for (let i = 0; i < 6; i++) frame(true, 60);
+  const made = fences;
+  for (let i = 0; i < 6; i++) frame(false, 17);
+  assert.equal(fences, made, 'resting: no fence');
+  paced = true; frame(false, 66); frame(false, 66); paced = false;
+  const s = m.stats().self!;
+  assert.deepEqual(s.off, { n: 5, median: 17 }, 'a paced gap is the clock\'s own, not the meter\'s');
+  assert.equal(s.on.n, 5);
+  assert.ok(s.on.median > 60 && s.calls >= 6, `${s.on.median} ${s.calls}`);
+  assert.match(chipLines(m.stats()).join('\n'), /does the meter slow the page\?.*while it rests 17/);
 });

@@ -1,5 +1,5 @@
-// Copied from the 2D app's src/ui/path-data.js at b3058ef392. Kept here since 28 Nov 2026: edit this file directly.
-// @ts-nocheck
+// @ts-check
+
 // The guideline path card's algorithms (the first two; since 7 Nov 2026 every one is a module in path-algos/, this file is their registry) and the patient's place on them (7 Nov 2026, Mohammad's pick: the whole chart on a Mac or
 // an iPad held sideways, the map and a reading on a phone; mocks at artifact QxXCFjXnD8dSki5UWgYWxG and G8n2ujW8wXL8sVxXpmygqx).
 // Plain data and plain functions, no page: tool-path.js draws them, tests/path-card.test.js holds them.
@@ -37,36 +37,45 @@ import pvtgrid from './algos/pvtgrid.generated.js';
 import ladder from './algos/ladder.generated.js';
 import { leavesOf, cpClass } from './algos/helpers.generated.js';
 
+/** @import { Algo, Patient, Tiled, Tool, Fp, Shown } from './types.d.ts' */
+
 /** Every algorithm by the name a slide gives (tool { kind: 'path', of }): its module (path-algos/<id>.js, the contract in each file's shape). */
-export const ALGOS = Object.fromEntries([first, bleed, gastric, ascites, stopcarv, holdcarv, secprop, psvdscope, pvtocc, pvtdur, psvdscore, recomp, pvtgrid, ladder].map((a) => [a.id, a]));
+const MODULES = [first, bleed, gastric, ascites, stopcarv, holdcarv, secprop, psvdscope, pvtocc, pvtdur, psvdscore, recomp, pvtgrid, ladder];
+export const ALGOS = /** @type {Record<string, Algo>} */ (Object.fromEntries(MODULES.map((a) => [a.id, a])));
 export const DEFAULT_OF = 'first-visit';
 /** The algorithm a tool names (an unknown name is the first-visit chart). */
-export const algoOf = (of) => ALGOS[of] || ALGOS[DEFAULT_OF];
-export const knownOf = (of) => (ALGOS[of] ? of : DEFAULT_OF);
+export const algoOf = (/** @type {string | undefined} */ of) => ALGOS[/** @type {string} */ (of)] || ALGOS[DEFAULT_OF];
+export const knownOf = (/** @type {string | undefined} */ of) => (ALGOS[/** @type {string} */ (of)] ? /** @type {string} */ (of) : DEFAULT_OF);
 
 export const BLEED = bleed.tree;
 export { leavesOf, cpClass };
 /** The short name in a slide's tab. */
-const SHORT = { 'first-visit': 'First-visit path', bleed: 'Bleed path', gastric: 'Gastric bleed path', ascites: 'Ascites path', stopcarv: 'Stop carvedilol?', holdcarv: 'Hold carvedilol?', secprop: 'Rebleeding path', psvdscope: 'PSVD endoscopy?', pvtocc: 'PVT occlusion', pvtdur: 'PVT duration', psvdscore: 'PSVD score', recomp: 'Recompensated?', pvtgrid: 'PVT anticoagulation', ladder: 'Cirrhosis stages' };
+const SHORT = /** @type {Record<string, string>} */ ({
+  'first-visit': 'First-visit path', bleed: 'Bleed path', gastric: 'Gastric bleed path', ascites: 'Ascites path',
+  stopcarv: 'Stop carvedilol?', holdcarv: 'Hold carvedilol?', secprop: 'Rebleeding path',
+  psvdscope: 'PSVD endoscopy?', pvtocc: 'PVT occlusion', pvtdur: 'PVT duration', psvdscore: 'PSVD score', recomp: 'Recompensated?', pvtgrid: 'PVT anticoagulation', ladder: 'Cirrhosis stages' });
 /** What the card needs of an algorithm by name: its tree, the pill's words, the foot, the screen-reader name. A kind that is not a tree ('score' | 'grid' | 'ladder')
  *  has no tree: the card draws its own rows, zones, cells or steps (algo, path-cards.js). */
 export const PATHS = Object.fromEntries(Object.values(ALGOS).map((a) => [a.id, { tree: a.tree, algo: a, kick: a.source, foot: a.cite, label: a.label, short: SHORT[a.id] || a.label, kind: a.kind }]));
 /** Whether an algorithm is a chart of nodes (kind 'tree'); the other kinds are drawn by path-cards.js. */
 /** Whether the patient moves with the live model (a slider, a button) while the card is up: the card then keeps room for every outcome; else it is sized for the slide's own. */
-export const isLive = (of, patient) => algoOf(of).live === true || patient?.live === true;   // (a patient that reads the model, the gallery's ascites and clot paths, is live: its card keeps room for every outcome)
+export const isLive = (/** @type {string | undefined} */ of, /** @type {{ live?: unknown } | null | undefined} */ patient) =>
+  algoOf(of).live === true || patient?.live === true;   // (a patient that reads the model, the gallery's ascites and clot paths, is live: its card keeps room for every outcome)
 /** The words under each node of the phone's map (one or two short lines). */
-export const mapWordsOf = (of, id) => algoOf(of).mapWords?.[id] || null;
+export const mapWordsOf = (/** @type {string} */ of, /** @type {string} */ id) => algoOf(of).mapWords?.[id] || null;
 
-export const litOf = (of, p) => algoOf(of).lit?.(p) ?? new Set(['root']);
+export const litOf = (/** @type {string} */ of, /** @type {Patient} */ p) => algoOf(of).lit?.(p) ?? new Set(['root']);
 export const litBleed = bleed.lit;
 /** The outcome a lit set ends in: the leaf the phone's reading is written for. */
-export const outcomeOf = (of, L) => algoOf(of).outcomeOf?.(L) ?? null;
+export const outcomeOf = (/** @type {string} */ of, /** @type {Set<string>} */ L) => algoOf(of).outcomeOf?.(L) ?? null;
 export const OUTCOMES = Object.fromEntries(Object.values(ALGOS).map((a) => [a.id, a.outcomes || []]));
 /** The phone's reading for one outcome: { head, tone, stmt, why, next }, in words, from the patient's own numbers. */
-export const readingFor = (of, key, p) => algoOf(of).reading?.(key, p) ?? null;
+export const readingFor = (/** @type {string} */ of, /** @type {string} */ key, /** @type {Patient} */ p) => algoOf(of).reading?.(key, p) ?? null;
 /** The patient's numbers as a short list of words ('LSM 31 kPa', 'Child–Pugh C11'), for the card's header (tiled: the tile keys the card's header row already shows, whose readings the list leaves out). */
+/** @type {(of: string, p: Patient, tiled?: Tiled) => string[]} */
 export const chipsOf = (of, p, tiled) => algoOf(of).chips?.(p, tiled) || [];
 /** The patient a slide's tool names: the slide's own facts (tool.patient), over which the live model's readings go where it has them. */
-export const patientFor = (t, fp, shown = (k, v) => v) => algoOf(t?.of).patientFor(t, fp, shown);
+export const patientFor = (/** @type {{ of?: string, patient?: unknown } | null | undefined} */ t, /** @type {Fp | null | undefined} */ fp,
+  /** @type {Shown} */ shown = (k, v) => v) => algoOf(t?.of).patientFor(/** @type {Tool<Patient>} */ (t), fp, shown);
 /** The longest patient each algorithm can print (every chip, the widest numbers), so a card reserves room for any patient: it never changes size. */
 export const WORST = Object.fromEntries(Object.values(ALGOS).map((a) => [a.id, a.worst]));

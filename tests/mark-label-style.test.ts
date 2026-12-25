@@ -10,7 +10,7 @@ const mark = (anchor: FigCard['anchor']): FigCard => ({ id: 'm', kind: 'mark', t
 const measure = (text: string, px: number) => text.length * px * 0.55;
 
 test('a mark on a vessel, an organ, a node is a label; the lobule pointer and the other cards are not', () => {
-  for (const a of [{ edge: 'PV_TRUNK' }, { edges: ['C1a', 'C1b'] }, { at2d: [10, 20] as const }, { node: 'CONF' }, { station: 'RA' }] as FigCard['anchor'][]) assert.ok(isLabelMark(mark(a)));
+  for (const a of [{ edge: 'PV_TRUNK' }, { edges: ['C1a', 'C1b'] }, { atPlane: [10, 20] as const }, { node: 'CONF' }, { station: 'RA' }] as FigCard['anchor'][]) assert.ok(isLabelMark(mark(a)));
   assert.ok(!isLabelMark(mark({ lobule: 'tract' })));
   assert.ok(!isLabelMark({ ...mark({ edge: 'PV_TRUNK' }), kind: 'step' }));
 });

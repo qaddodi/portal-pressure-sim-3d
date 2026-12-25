@@ -41,7 +41,7 @@ test('the trailer is read from a log: one path per line, and the reason after it
 });
 
 test('the frozen files are the grep allowance, the pop allowance and the two lists the pre-push and the full run by hand lean on, and every one exists and is valid JSON', () => {
-  assert.deepEqual([...FROZEN].sort(), ['scripts/boot-budget.json', 'tests/budgets.json', 'tests/card-words-ceiling.json', 'tests/contrast-baseline.json', 'tests/contrast-quarantine.json', 'tests/global-slow.json', 'tests/may-skip.json', 'tests/page-blank-ceiling.json', 'tests/pop-allow.json', 'tests/snap-allow.json', 'tests/tap-size-baseline.json', 'tests/unreachable-allow.json', 'tests/walk-count-baseline.json']);
+  assert.deepEqual([...FROZEN].sort(), ['scripts/boot-budget.json', 'tests/budgets.json', 'tests/card-words-ceiling.json', 'tests/contrast-baseline.json', 'tests/contrast-quarantine.json', 'tests/global-slow.json', 'tests/held-files.json', 'tests/may-skip.json', 'tests/notes-hole-ceiling.json', 'tests/pop-allow.json', 'tests/snap-allow.json', 'tests/tap-measured.json', 'tests/tap-size-baseline.json', 'tests/unreachable-allow.json', 'tests/walk-count-baseline.json']);
   for (const f of FROZEN) assert.doesNotThrow(() => JSON.parse(readFileSync(f, 'utf8')), f);
 });
 

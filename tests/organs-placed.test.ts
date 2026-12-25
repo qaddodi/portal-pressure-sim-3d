@@ -1,5 +1,5 @@
 // The approved placement's organs and gut in the app (docs/approved/anatomy-placement.md, frozen round 16; the build-in behind ?anatomy=new). These pin, with the switch on (this file turns it on for its own process): the organs
-// are the mock's own re-inflated surfaces (held to the frozen vertices, art/anatomy-placement/organsA.json), at their own depth (nothing moves them again), the 2D art and fields laid through each organ's move; the gut is the mock's
+// are the mock's own re-inflated surfaces (held to the frozen vertices in organsA.json), at their own depth, the art and fields laid through each move; the gut is the mock's
 // tubes (the duodenum's funnel from the stomach's cut with no seam, the packed loops, the colon whose rectum end alone fades); the gut draws as one surface (a depth pass, one fill a pixel, the outlines last); the caudate lobe is
 // the mock's egg, hidden until a slide or a case calls for it; and the baked file carries all of it.
 import type { Object3D } from 'three';
@@ -81,7 +81,7 @@ test('each re-inflated organ is the mock\'s surface: its vertices are the frozen
   }
 });
 
-test('an organ\'s move in the front view is one map of the plane, so the 2D art and fields laid through it land where they did', () => {
+test('an organ\'s move in the front view is one map of the plane, so the art and fields laid through it land where they did', () => {
   const man = JSON.parse(readFileSync(R('src/scene/organs/organs-manifest.json'), 'utf8')) as { q: number; organs: Record<string, [number, number, number, number]> };
   for (const id of INFLATED_IDS) {
     const [pb, nv] = man.organs[id]!, q = new Int16Array(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength), pb, nv * 3), m = planeMap(id), a = FROZEN[id]!;

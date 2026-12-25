@@ -5,6 +5,7 @@ import { BufferGeometry } from 'three';
 import { buildCvScar } from '../src/scene/micro3d/lobule3d.ts';
 import { CV_MESH_IN, CV_WALL, cvScarGrowth } from '../src/scene/lobule/cv-intima.ts';
 import { LOBULE_PLATE_FS, LOBULE_SCAR_VS } from '../src/scene/lobule/plate.ts';
+import { parseRaw } from './glsl-parse.ts';
 
 test('the scar mesh is a plain annulus from CV_MESH_IN of the wall to just short of it (the round lumen is the shader\'s, no lobes in the mesh)', () => {
   const rw = 0.21, g = new BufferGeometry(); buildCvScar(g, rw, 0.03);
@@ -31,10 +32,6 @@ test('the scar material has no flat tint and samples the plate\'s textures, shar
 });
 
 test('GLSL: the plate shader and the scar vertex shader parse', async () => {
-  let parse: ((s: string) => unknown) | null = null;
-  const name = '@shaderfrog/glsl-parser';
-  try { const m = await import(name); parse = (s) => m.parser.parse(s, { quiet: true }); } catch { /* not installed */ }
-  if (!parse) return;
-  parse(LOBULE_SCAR_VS.replace(/^\n/, ''));
-  parse(LOBULE_PLATE_FS.replace(/^\n/, '').replace(/^#include.*$/gm, ''));
+  parseRaw(LOBULE_SCAR_VS.replace(/^\n/, ''));
+  parseRaw(LOBULE_PLATE_FS.replace(/^\n/, '').replace(/^#include.*$/gm, ''));
 });

@@ -1,4 +1,4 @@
-// The registry entry of the small chart: all four patients on one chart (2D visual: 'allpatients'), the HVPG over two years with the CSPH line and a key of the HVPG,
+// The registry entry of the small chart: all four patients on one chart (visual: 'allpatients'), the HVPG over two years with the CSPH line and a key of the HVPG,
 // the stiffness and the platelets before treatment, at 1 year and at 2 years. Specimens are made-up numbers, not patients.
 import type { ChartKind } from '../registry.ts';
 import { allPatientsFrame } from './frame.ts';

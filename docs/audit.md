@@ -41,12 +41,28 @@ A **finding id** (`F-xxxxxx`) is the first six hex digits of FNV-1a over rule, t
 | runner | what | how |
 |---|---|---|
 | **node** | no browser, no GPU, no approval; the typecheck, lint and scene audit take about 15 s, the tests of a feature take as long as they take (`feature:ascites` 25 s in all, `feature:junctions` about 9 minutes on 4 cores in the cloud: the skin tests are slow) | `npm run audit -- "<request>"` (`scripts/audit.mjs`): the repo's node tests for the request's features (`scripts/audit/tests.mjs`, node's own test runner), the node scene audit (`scene-audit.mjs --json`: pops, stuck eases, slowest frame, rebuilds), the typecheck and the lint. Writes the zip to `/mnt/project-files/audits/` when that folder exists, else `./audits/` (ignored by git); `--out <dir>`, `--dir`, `--print`, `--json`, `--jobs <n>`. |
-| **layout** | today's `npm run layout-check` | one approved headless run each time. Not yet taught the request. |
+| **layout** | every slide's cards on the real page, no figure drawn | `npm run layout-check`, below. Not yet taught the request. |
 | **gpu** | today's `?audit` and `?stress` on the person's own device | pictures and motion. `?stress` and the capture read the request from the address (below). |
 
 Which test files a request runs (`plan.ts`): a feature runs its own; a check no named feature serves runs its base feature only when the request names that check or is `app`, except `numbers` for a request of talks and slides, because the numbers replay is the one node check that reads slides (with `DECKS_HP_FULL` or `RW_FULL` for the families of the named talks). Never the whole suite. A test file is never narrowed by slide, so a finding names a test, not a slide.
 
 What the node runner cannot judge is written into every README-FIRST: pictures, the real page's card sizes (it runs the node layout tests, not the page), lenses and looks, cases, and whether a moved number crosses a clinical cut-off.
+
+## The slide walk (layout)
+
+`npm run layout-check -- --sizes iphone --depth full --query sequence=0` opens every talk, slide by slide, and reads the cards for clipping, overlap and size.
+
+Every walk also measures the hit box of every control it sees (`src/ui/debug/audit/taps.ts`) and reports `tap-size` for one under 44 px (touch) or 36 px (mouse) that `tests/tap-measured.json` does not list for that kind of screen (`phone`, `phone-side`, `tablet`, `tablet-tall`, `mouse`), or that is shorter than listed. `--tap-update` lowers the list; `--tap-write` writes the walked screens' list anew (a frozen file: it may not rise).
+
+- **It never passes a slide it did not see.** Each slide is waited for until a card is up; one read with none is the finding `slide-unseen`, and a talk whose slides were not all reached fails the run. Until 22 Dec four walks on one machine read 21 of 71 slides with no card up and said nothing.
+- **Only what changed:** `--changed` builds each deck on both sides at every screen's cut and walks the talks that differ (`scripts/changed-talks.mjs`). A change to cards, styles, fonts or the engine reaches every talk, so all are walked. `--talks a,b` names them.
+- **Eight machines:** the Walk workflow gives each machine about the same number of slides (`--share 3/8`) on the published preview (`--url`), so nothing is built or baked:
+  `gh api -X POST repos/qaddodi/portal-pressure-sim-3d/actions/workflows/walk.yml/dispatches -f ref=claude/project-thread-ge1swr -f 'inputs[sizes]=iphone,ipad'`. Each share's findings are in the run's summary.
+- One walk per machine. A second beside it hardly helps, because a walk already uses more than one core.
+
+`npm run tap-hunt -- --talks ascites --taps 60 --seed 7` plays random taps, swipes, keys, turns, Next and Back in each talk and stops at the first error, dead page or crash. The taps are written down: `--replay tap-hunt.json` plays the same ones again.
+
+The engine's own checks run on eight machines too (the Engine workflow), started by `npm run merge-proof:server` in the engine repository.
 
 ## The request in an address (step b)
 

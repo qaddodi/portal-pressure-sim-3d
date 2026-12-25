@@ -38,13 +38,13 @@ test('every card key of every talk, slide and beat belongs to one talk; the slid
   const shared = [...bare].filter(([, t]) => t.size > 1);
   assert.ok(cards > 500, `cards walked: ${cards}`);
   // the cause, in numbers: before, this many card keys stood in more than one talk (the outline, the quick check and the kept instrument in every talk, and the slides that share an id)
-  assert.ok(shared.length > 30 && shared.some(([k]) => k === 'teach:eus-ladder'), `${shared.length} card keys were shared by several talks`);
+  assert.ok(shared.length > 30 && shared.some(([k]) => k === 'teach:forward'), `${shared.length} card keys were shared by several talks`);
 });
 
 test('the layer builds every key under its talk, and the frame\'s lock is the card\'s key, its width and its step', () => {
   const layer = src('src/ui/cards/CardLayer.tsx'), frame = src('src/ui/cards/CardFrame.tsx');
-  assert.match(layer, /const keyOfWords = \(v: NonNullable<typeof view>\) => wordsCardKey\(deck\.id, v\.words, v\.slide\?\.id\)/);
-  assert.match(layer, /const baseKey = cardKey\(deck\.id, here\?\.key \?\? 'ladder'\)/);
+  assert.match(layer, /const keyOfWords = \(v: NonNullable<typeof view>\) => wordsCardKey\(deck\.id, v\.words, v\.slide\?\.id, top\)/);
+  assert.match(layer, /const baseKey = cardKey\(deck\.id, here\?\.key \?\? 'ladder', top\)/);
   assert.doesNotMatch(layer, /\? `\$\{view\.words\}:\$\{view\.slide\.id\}`/, 'no key made of the slide id alone');
   assert.match(frame, /const lockKey = `\$\{entry\.key\}\|\$\{Math\.round\(rect\.w\)\}\|\$\{stepKey\}`/);
   // the lock of one card is never the lock of the same slide id in another talk, nor of the same slide at another width or step

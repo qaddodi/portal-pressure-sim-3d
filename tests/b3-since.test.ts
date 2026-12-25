@@ -33,7 +33,7 @@ test('a slide\'s baseline replaces the arrival state, and null takes the arrival
   f.dispose();
 });
 
-test('Compare\'s pinned moment outranks the Since baseline, as in 2D REF()', () => {
+test('Compare\'s pinned moment outranks the Since baseline', () => {
   const f = new LensField();
   f.setContext(ctx as never); f.onFrame(c.frame as never); f.setLens('since', 0, true);
   f.setRef(Float32Array.from(h.healthy.P)); f.step(500);

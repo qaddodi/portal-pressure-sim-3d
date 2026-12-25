@@ -1,10 +1,10 @@
-// Every engine action lands in History under the 2D app's own label (main.js doAction), and the Treat wiring names changes with activeInterventions.
+// Every engine action lands in History under its label, and the Treat wiring names changes with activeInterventions.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { actionLabel } from '../src/ui/action/send.ts';
 
-test('an action has the 2D History label', () => {
+test('an action has its History label', () => {
   assert.equal(actionLabel({ kind: 'infuse', fluid: 'crystalloid' }), '1 L crystalloid');
   assert.equal(actionLabel({ kind: 'infuse', fluid: 'prbc' }), '1 unit PRBC');
   assert.equal(actionLabel({ kind: 'infuse', fluid: 'albumin' }), 'Albumin infusion');

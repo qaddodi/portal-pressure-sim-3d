@@ -1,11 +1,12 @@
-// The Readouts pane's rows, worked out from the model's metrics exactly as 2D's readouts-pane.js and dock.js do: each tile's value, its decimals and unit, the status word and
+// The Readouts pane's rows, worked out from the model's metrics exactly as the readouts-pane.js and dock.js do: each tile's value, its decimals and unit, the status word and
 // colour band (the tile's own `s` and `st`), and where it sits on its scale bar. Pure: the same metrics give the same rows. The tile table is dock.js's, copied.
-import { TILES, GROUPS } from './copied/dock-tiles.copied.js';
-import { VITALS, vitalReading, bpText } from './copied/vital-read.copied.js';
-import { SCALE, RATE } from '../deck/from2d/table-marks.js';
-import { fmt, clamp } from './copied/num.copied.js';
+import { TILES, GROUPS } from './kit/dock-tiles.js';
+import { VITALS, vitalReading, bpText } from './kit/vital-read.js';
+import { SCALE, RATE } from '../deck/kit/table-marks.js';
+import { fmt, clamp } from './kit/num.js';
 import { SEV_OF_RATE, NOT_MEASURABLE, NOT_SHOWN } from '../../engine/hales/portal/pressure-cuts.js';
-import { hvpgNotMeasurable, stentedBy, PSG } from '../../engine/hv-flag.ts';
+import { hvpgNotMeasurable, stentedBy, stentedMetrics, PSG, psgSev, psgWord } from '../../engine/hv-flag.ts';
+import { absentWord } from '../cuts.ts';
 import type { M } from './frame.ts';
 
 export type Band = 'ok' | 'caution' | 'danger' | 'critical' | 'none';
@@ -19,7 +20,7 @@ export interface Row {
   /** a blood pressure is written 120/80 (93): the part before the mean */
   pre?: string;
   word: string; band: Band;
-  /** the unit and its small extra ("%" and " of tear stress"), as the 2D tile writes them in two pieces (tile-el.js) */
+  /** the unit and its small extra ("%" and " of tear stress"), as the tile writes them in two pieces (tile-el.js) */
   u?: string; ux?: string;
   /** the blood pressure's three pieces: "120/80", then the mean ("93") in brackets (readouts-pane.js .v-bp, .v-map) */
   bp?: { pre: string; mean: string };
@@ -49,7 +50,7 @@ export interface Static {
   vital: boolean; bp: boolean;
 }
 const posOf = (S: readonly [number, number, ...unknown[]]) => (v: number) => pos(S[0], S[1], v);
-/** The tiles of each group, in the 2D dock's order (dock.js TILES, GROUPS). */
+/** The tiles of each group, in the dock's order (dock.js TILES, GROUPS). */
 export function tileStatics(): { group: string; label: string; tiles: Static[] }[] {
   return GROUP_LIST.map(([g, label]) => ({
     group: g, label,
@@ -67,18 +68,31 @@ export function vitalStatics(): Static[] {
   });
 }
 
+/** The tile as this patient reads it: beside a stent the portal gradient is the PSG, named and rated against its own target (the dock's rule, hv-flag.ts); every other tile is itself. */
+export function tileFor<T extends { id: string }>(t: T, params: unknown): T {
+  if (t.id !== 'ppg' || !stentedBy(params)) return t;
+  let psg = PSG_TILE.get(t);
+  if (!psg) PSG_TILE.set(t, psg = { ...t, k: PSG.short, title: PSG.name, st: psgSev, s: psgWord, ticks: [PSG.target] });
+  return psg as T;
+}
+const PSG_TILE = new WeakMap<object, object>();   // (made once a tile: it is asked for on every display frame)
+/** The word of a tile whose reading does not exist in this patient ("Removed", a spleen taken out: shared/cuts.ts), else null. */
+export const goneWord = (id: string, m: M): string | null => (id === 'spleen' ? absentWord(id, m.spleen?.length) : null);
 /** A tile's number for a frame: null when the HVPG cannot be measured (the engine's metrics hvpgValid: Budd–Chiari takes no catheter) or the tile hides its reading and none was measured. */
 export function readoutValue(t: { id: string; v(m: M): number; hideKey?: string; measured?: () => { hvpg: number } | null }, m: M, params: unknown, hidden: ReadonlySet<string> | null = null): number | null {
   // (a stent is in: no HVPG beside it, F-17)
   if (t.id === 'hvpg' && (hvpgNotMeasurable(m) || stentedBy(params))) return null;
+  if (goneWord(t.id, m)) return null;
   if (!hidden?.has(t.hideKey ?? '')) return t.v(m);
   const meas = t.id === 'hvpg' ? t.measured?.() : null;
   return meas ? meas.hvpg : null;
 }
 
-/** A tile's change from the pinned moment (2D readouts-pane.js: the difference of the tile's own number, to its last printed digit). */
-export function changeFrom(t: { v(m: M): number; d: number }, now: number, then: M | null): Row['cmp'] {
+/** A tile's change from the pinned moment (readouts-pane.js: the difference of the tile's own number, to its last printed digit). */
+export function changeFrom(t: { id: string; v(m: M): number; d: number }, now: number, then: M | null): Row['cmp'] {
   if (!then) return undefined;
+  // (no change is counted from a reading the pinned moment did not show: a blocked vein, a stent, a spleen taken out; as compare/model.ts)
+  if (goneWord(t.id, then) || (t.id === 'hvpg' && (hvpgNotMeasurable(then) || stentedMetrics(then)))) return undefined;
   const d = now - t.v(then);
   const same = Math.abs(d) < Math.pow(10, -t.d) * 0.5;
   return { text: same ? 'same as then' : `${d > 0 ? '+' : '−'}${fmt(Math.abs(d), t.d)} vs then`, dir: same ? 'same' : d > 0 ? 'up' : 'down' };
@@ -87,7 +101,8 @@ export function changeFrom(t: { v(m: M): number; d: number }, now: number, then:
 export function tileRows(m: M, params: unknown, hidden: ReadonlySet<string> | null = null, then: M | null = null): { group: string; rows: Row[] }[] {
   return GROUP_LIST.map(([g]) => ({
     group: g,
-    rows: TILES.filter((t: { group: string }) => t.group === g).map((t: Record<string, any>) => {
+    rows: TILES.filter((t: { group: string }) => t.group === g).map((own: Record<string, any>) => {
+      const t = tileFor(own as Record<string, any> & { id: string }, params);
       const v = readoutValue(t as never, m, params, hidden);
       const lo = t.scale[0] as number, hi = t.scale[1] as number;
       const measured = v != null && !!hidden?.has(t.hideKey ?? '');
@@ -95,8 +110,9 @@ export function tileRows(m: M, params: unknown, hidden: ReadonlySet<string> | nu
       if (v == null) {
         const nm = t.id === 'hvpg' && hvpgNotMeasurable(m);
         const st = t.id === 'hvpg' && stentedBy(params);
-        const word = nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured';
-        return { ...base, value: nm || st ? NOT_SHOWN : '?', word, band: 'none' as Band, fill: 0, aria: `${t.title ?? t.k}: ${word.toLowerCase()}` };
+        const gone = goneWord(t.id, m);
+        const word = gone ?? (nm ? NOT_MEASURABLE : st ? PSG.instead : 'Not measured');
+        return { ...base, value: gone || nm || st ? NOT_SHOWN : '?', word, band: 'none' as Band, fill: 0, aria: `${t.title ?? t.k}: ${word.toLowerCase()}` };
       }
       const vs = shown(v, t.d as number);
       const word = measured ? 'Measured' : (t.s(vs, m) as string), band = t.st(vs, m) as Band;
@@ -133,7 +149,7 @@ export function vitalRows(m: M, running: boolean, now: number, state: Record<str
   });
 }
 
-/** The tab's own reading: how many readouts are past a cut-off right now. (The 2D count also took the abdominal perfusion pressure, which has no cut-off, so a healthy patient read "1 abnormal": it is left out here.) */
+/** The tab's reading: readouts past a cut-off now. (The abdominal perfusion pressure has no cut-off, so it is not counted: counting it made a healthy patient read "1 abnormal".) */
 export function readoutsSummary(m: M, params: unknown): string {
   let n = 0;
   // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment; lint-ok unsafe-cast: as it stood; the line only lost its dead eslint-disable comment

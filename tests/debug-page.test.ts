@@ -1,4 +1,4 @@
-// The debug page's pure halves: the catalog from the app's own tables, the Sweep and the Full check driven by a fake app. Each ends in ONE Run report the 2D tools can read.
+// The debug page's pure halves: the catalog from the app's own tables, the Sweep and the Full check driven by a fake app. Each ends in ONE Run report the tools can read.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildCatalog, resolveSpec, defaultSweep, type CatalogSource } from '../src/ui/debug/page/catalog.ts';

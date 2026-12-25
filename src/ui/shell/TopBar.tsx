@@ -1,5 +1,5 @@
-// The top bar, on the 2D app's own markup and class names (index.html #topbar): the patient pill (.tb-id), the figure's pill (.stage-bar.top > .sb-right: Layers, Blood and the colour key) and the actions pill
-// (.top-right: Treat, Tests, History, Settings, Search). Its stylesheet is the 2D app's (src/ui/styles); nothing here styles it.
+// The top bar, on its own markup and class names (index.html #topbar): the patient pill (.tb-id), the figure's pill (.stage-bar.top > .sb-right: Layers, Blood and the colour key) and the actions pill
+// (.top-right: Treat, Tests, History, Settings, Search). Its stylesheet is in src/ui/styles; nothing here styles it.
 import { UI } from '../strings.generated.ts';
 import { Fragment, useEffect, useLayoutEffect, useRef, type MouseEvent } from 'react';
 import { useShell, LENS_IDS } from './store.ts';
@@ -9,13 +9,12 @@ import { Menu } from '../surface/Menu.tsx';
 import { opener, OPENER_POPUP } from '../surface/kinds.ts';
 import { useTests, askTestsFocus } from '../tests/store.ts';
 import { useTreat } from '../treat/store.ts';
-import { I, Icon } from './icons.tsx';
+import { I } from './icons.tsx';
 import { useUpdate } from '../../pwa/update-state.ts';
 import { VIEWS, pillViews, tapView, type ViewId } from './views.ts';
 import { playFold, snapOf, stopFold, type Snap } from './pill-fold.ts';
-import { runFeature, barControls, barControl, type BarControl } from './features.ts';
+import { runFeature, barControls, type BarControl } from './features.ts';
 import { useLayout } from '../layout/layout-class.ts';
-import { notYet } from './words.ts';
 import { goToView, refitFigure } from './view-actions.ts';
 import { LensMenu } from './LensMenu.tsx';
 import { keyLabel } from './platform.ts';
@@ -28,6 +27,7 @@ import { historyName } from '../histories/meta.ts';
 import { startTopbarMotion } from './topbar-motion.ts';
 import { useTalkOn } from '../../state/deck.ts';
 import { fadeAttrs } from '../fade.tsx';
+import { useMark } from './marks.ts';
 import { useUi } from '../ui-store.ts';
 import { STAIN_ID, setStainPick, stainOfFigure, DROPS, DROP_PATH, DROP_GLOSS, type StainPick } from './figure-switch.ts';
 import { stainPillOn } from './room.ts';
@@ -36,12 +36,12 @@ import { isCustomCase } from '../action/case-name.ts';
 import { currentParams, useParamsTick } from '../action/params.ts';
 import { RecordStop } from '../capture/RecordIndicator.tsx';
 import { reduced } from '../a11y/motion.ts';
+import { Control } from '../surface/Button.tsx';
 
 interface Tb { id: string; label: string | null; title: string | null; text: string | null }
 export const tb = (id: string): Tb => UI.topbar.find((t) => t.id === id) as unknown as Tb;
-const labelOf = (id: string) => tb(id).label ?? tb(id).text ?? id;
 
-/** The view switch (Circuit, Anatomy, Lobule, Sinusoid): 2D's #viewSeg. A second tap on the active view refits it. It always shows every view (views.ts: pillViews), and the buttons ease in and out as the view changes (pill-fold.ts). */
+/** The view switch (Circuit, Anatomy, Lobule, Sinusoid), #viewSeg. A second tap refits it. It shows every view (views.ts: pillViews), its buttons ease in and out with the view (pill-fold.ts). */
 export function ViewPills() {
   const view = useShell((s) => s.view);
   const ready = useShell((s) => s.ready);
@@ -62,12 +62,15 @@ export function ViewPills() {
     window.addEventListener('resize', keep);
     return () => { window.removeEventListener('resize', keep); stopFold(el); };
   }, []);
+  // (app-08-cards.css: the bar steps its legend aside for the Sinusoid's tab; a mark on the bar, never :has() on it)
+  useMark(seg, '.topbar', 'sin-pill', pillViews().includes('sinusoid'));
   return (
     <div className="seg" id="viewSeg" role="group" aria-label="View" data-view-pills ref={seg}>
       {VIEWS.map((v) => {
         const hidden = !pillViews().includes(v.id);
         return (
-          <button key={v.id} type="button" data-view={v.id} aria-pressed={view === v.id} {...fadeAttrs(!hidden)} data-pending={!ready[v.id] || undefined} title={UI.views.find((x) => x.id === v.id)?.label} onClick={() => tapPill(v.id, view)}>{v.label}</button>
+          <Control key={v.id} type="button" data-view={v.id} aria-pressed={view === v.id} {...fadeAttrs(!hidden)}
+            data-pending={!ready[v.id] || undefined} title={UI.views.find((x) => x.id === v.id)?.label} onClick={() => tapPill(v.id, view)}>{v.label}</Control>
         );
       })}
     </div>
@@ -78,7 +81,7 @@ function tapPill(id: ViewId, cur: ViewId) {
   if (t.type === 'refit') refitFigure(); else goToView(t.view);
 }
 
-/** The lens button: the colour key and a chevron (2D's #btnLayers). The lens menu (the one menu shell) opens from it; the button stays in the bar, where the 2D stylesheet addresses it.
+/** The lens button: the colour key and a chevron. The lens menu (the one menu shell) opens from it; the button stays in the bar, where the stylesheet addresses it.
  *  A real button (UI production audit W7, 2 Dec): it was a div that wore `role="button"` and answered Enter and Space by hand. */
 function LensButton({ c }: { c: BarControl }) {
   const view = useShell((s) => s.view);
@@ -91,11 +94,11 @@ function LensButton({ c }: { c: BarControl }) {
   if (!pickable) return <div className="lens-btn" id="btnLayers" data-plain=""><span className="lens-name" id="colorModeLabel">{name}</span><LensKey /></div>;
   return (
     <>
-      <button type="button" className="lens-btn" id="btnLayers" {...opener('lens', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('lens')}>
+      <Control className="lens-btn" id="btnLayers" {...opener('lens', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('lens')}>
         <span className="lens-name" id="colorModeLabel">{name}</span>
         <LensKey />
         <I n={c.icon!} className="chev" />
-      </button>
+      </Control>
       <Menu id="lens" label={c.word} title={c.word} cls="layers-pop" width="m" align="end">
         <LensMenu />
       </Menu>
@@ -107,9 +110,9 @@ function LensButton({ c }: { c: BarControl }) {
 function ShowButton({ c }: { c: BarControl }) {
   const open = useShell((s) => s.sheet === 'show');
   return (
-    <button type="button" className="chip-btn" id="btnBlood" {...opener('show', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('show')}>
+    <Control className="chip-btn" id="btnBlood" {...opener('show', open)} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('show')}>
       <I n={c.icon!} /><span>{c.word}</span><I n="chev-down" className="chev" />
-    </button>
+    </Control>
   );
 }
 
@@ -120,16 +123,16 @@ function Act({ c, id, className = '' }: { c: BarControl; id: string; className?:
   const treatOpen = useTreat((s) => s.open), isTreat = c.id === 'treat';
   const press = (e: MouseEvent<HTMLButtonElement>) => { if (isTests && !testsOpen && e.detail === 0) askTestsFocus(); runFeature(c.feature!, c.word); };
   return (
-    <button
+    <Control
       type="button" className={`${className} tb-act`.trim()} id={id} aria-label={c.word} title={c.tip ?? undefined}
       {...(isTests ? opener('tests', testsOpen) : isTreat ? opener('treat', treatOpen) : { 'aria-haspopup': OPENER_POPUP })} onClick={press}
     >
       <I n={c.icon!} /><span>{c.word}</span>
-    </button>
+    </Control>
   );
 }
 
-/** The stylesheets' hooks (the 2D markup's ids) and each bar control's own work. The word, the icon and where it stands are the table's (features.ts), never typed here. */
+/** The stylesheets' hooks (the markup's ids) and each bar control's own work. The word, the icon and where it stands are the table's (features.ts), never typed here. */
 function TopControl({ c }: { c: BarControl }) {
   const sheet = useShell((s) => s.sheet);
   const settingsNewer = useUpdate((u) => u.commit) !== null;   // (a newer build is out: the gear turns accent, nothing added)
@@ -140,19 +143,20 @@ function TopControl({ c }: { c: BarControl }) {
     case 'tests': return <Act c={c} id="tabInstruments" className="measure-launch" />;
     case 'settings':
       return (
-        <button type="button" className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" {...opener('settings', sheet === 'settings')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n={c.icon!} /></button>
+        <Control className={settingsNewer ? 'ib upd-ready' : 'ib'} id="btnSettings" {...opener('settings', sheet === 'settings')}
+          aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('settings')}><I n={c.icon!} /></Control>
       );
     case 'search':
       return (
-        <button type="button" className="pal-btn" id="btnPalette" {...opener('search', sheet === 'search')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('search')}>
+        <Control className="pal-btn" id="btnPalette" {...opener('search', sheet === 'search')} aria-label={c.word} title={c.tip ?? undefined} onClick={() => useShell.getState().toggle('search')}>
           <I n={c.icon!} /><span className="pal-l">{c.word}</span><kbd>{keyLabel('Ctrl/⌘ K')}</kbd>
-        </button>
+        </Control>
       );
     default: return null;
   }
 }
 
-/** The top bar as index.html has it. A phone or an upright iPad (the 2D "thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
+/** The top bar as index.html has it. A phone or an upright iPad ("thumb" layout) keeps the patient and the colour key here, the rest in the dock's tab row. */
 export function TopBar() {
   const mode = useTalkOn() ? 'deck' : 'free';
   const sheet = useShell((s) => s.sheet);
@@ -163,7 +167,7 @@ export function TopBar() {
   const patient = isCustomCase(patientId, currentParams()) ? 'Custom' : (UI.presets.find((p) => p.id === patientId)?.label ?? yoursName(patientId)) || historyName(patientId);
   const menu = tb('btnMenu');
   const barRef = useBarFit([patient, patientId, view, mode]);
-  // a button that comes or goes, a longer name, a new fit step: the bar glides to it (2D topbar-motion.js)
+  // a button that comes or goes, a longer name, a new fit step: the bar glides to it
   useEffect(() => startTopbarMotion(), []);
   const short = pillShort(patient, patientId);
   // (what stands in the top bar on this screen, and in which of its two pills: the table's, features.ts barControls)
@@ -172,7 +176,7 @@ export function TopBar() {
     <header ref={barRef} className="topbar float-ui stage-blocker" id="topbar" data-hidden={mode === 'deck' || undefined} aria-label="Top bar">
       <div className="float-pill tb-id">
         <span className="tb-face" data-glass aria-hidden="true" />
-        <button type="button" className="menu-btn" id="btnMenu" {...opener('menu', sheet === 'menu')} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
+        <Control className="menu-btn" id="btnMenu" {...opener('menu', sheet === 'menu')} title={menu.title ?? undefined} onClick={() => useShell.getState().toggle('menu')}>
           <I n="menu" className="tb-menu-ic" />
           <i className="brand-mark" aria-hidden="true" />
           <span className="scenario-v" id="scenarioName"><span className="sn-l">{patient}</span><span className="sn-s">{short}</span><span className="sn-c">{COMPACT[short] ?? short}</span></span>
@@ -180,7 +184,7 @@ export function TopBar() {
               them finds it; the name follows the form shown, the other two are display: none) */}
           {menu.label && <span className="sr-only">, {menu.label}</span>}
           <I n="chev-down" className="chev" />
-        </button>
+        </Control>
       </div>
       <div className="stage-bar top" id="stageTop">
         <div className="sb-left" />
@@ -201,11 +205,10 @@ export function TopBar() {
     </header>
   );
 }
-export { notYet };
 
 // ---- The stain pill (owner, 2 Dec 2026: "a stain switcher above the pill for anatomy, lobule, sinusoid ... looks like a pill and has the 4 choices"; he picked mock A, a tissue tile and the
 // word, docs/approved/stain-pill.md). It IS a second view pill: a `.nb-views` with its own face (.vp-face) and a `.seg` (#stainSeg), so it wears the view pill's rules and nothing of its own:
-// the shared glass blur (glass.css lists .nb-views > .vp-face), the gliding selection (seg-glide.copied.ts finds every .seg), the dock's look (app-10-thumb-dock.css, which names both ids), and
+// the shared glass blur (glass.css lists .nb-views > .vp-face), the gliding selection (seg-glide.ts finds every .seg), the dock's look (app-10-thumb-dock.css, which names both ids), and
 // stepping aside for a sheet, a case bar or a talk. It stands 8 px above the view pill. It appears once the camera has ARRIVED at the lobule (store `landed`, view-actions.ts watchLanding),
 // not during the flight, not on the Sinusoid, and eases in (fade.tsx on its face and its choices, shell.css);
 // never on a screen under 500 px high (room.ts STAIN_PILL_MIN_H; there the pick stays in Show > Stain).
@@ -245,16 +248,16 @@ export function StainPill() {
   // (the face and the choices fade, not the box: a faded whole loses its glass's blur for the fade; as the view pill's parts do, chrome-3d.css)
   const fade = fadeAttrs(stainPillOn(landed, h));
   return (
-    <div className="nb-views nb-stain" id="nbStain">
+    <div className="nb-views nb-stain" id="nbStain" data-off={fade['data-fade'] === 'off' || undefined}>
       <span className="vp-face" data-glass aria-hidden="true" {...fade} />
       <div className="seg" id="stainSeg" role="group" aria-label={UI.menus.stain[0]!.section} data-stain-pills {...fade}>
         {UI.menus.stain.map((r) => {
           const id = STAIN_ID[r.label]!;
           const wait = at === id && waiting === id;
           return (
-            <button key={id} type="button" data-stain={id} aria-pressed={at === id} aria-busy={wait || undefined} data-wait={wait ? '' : undefined} title={r.hint} onClick={() => setStainPick(id)}>
+            <Control key={id} type="button" data-stain={id} aria-pressed={at === id} aria-busy={wait || undefined} data-wait={wait ? '' : undefined} title={r.hint} onClick={() => setStainPick(id)}>
               <StainTile kind={id} wait />{r.label}
-            </button>
+            </Control>
           );
         })}
       </div>

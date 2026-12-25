@@ -1,7 +1,7 @@
 import type { View } from './ease.ts';
 
 // The hand's view of the figure: a zoom k about the middle of the free room and a pan (x, y) in canvas pixels, on top of the shot. Pure maths, ported from the
-// 2D app's stage gestures (src/ui/stage-gestures.js there): the zoom limits and their stretch, the rubber band past the figure, the nearest resting place.
+// the stage gestures (src/ui/stage-gestures.js): the zoom limits and their stretch, the rubber band past the figure, the nearest resting place.
 //
 // Screen position of a figure point whose place in the shot's own framing is p0:   p = c + pan + k (p0 - c),   c = the middle of the free room.
 // (The camera does exactly this: `camera.zoom = k` scales about the projection centre, and the pan moves the projection centre.)
@@ -9,11 +9,11 @@ import type { View } from './ease.ts';
 export interface Pt { x: number; y: number }
 export interface Rect { x0: number; y0: number; x1: number; y1: number }
 
-/** Zoom limits (the 2D app's K_MIN and K_MAX). */
+/** Zoom limits (K_MIN and K_MAX). */
 export const K_MIN = 0.6, K_MAX = 6;
 /** At or below this zoom the view is "at the fit": its resting place is the shot's own framing. */
 export const FIT_K = 1.001;
-/** The rubber band eases toward this share of the stage (2D: 40 %). */
+/** The rubber band eases toward this share of the stage (40 %). */
 export const BAND = 0.4;
 
 export const clamp = (v: number, a: number, b: number): number => (v < a ? a : v > b ? b : v);
@@ -24,7 +24,7 @@ export const softK = (k: number, kMin = K_MIN, kMax = K_MAX): number => (k > kMa
 /** The zoom inside the limits, where the spring-back puts it. */
 export const limitK = (k: number, kMin = K_MIN, kMax = K_MAX): number => clamp(k, kMin, kMax);
 
-/** The zoom limits of a view whose shot may be closer than the whole figure (a pick, a Tests shot, a Circuit slide's box). 2D measures K_MIN and K_MAX against the whole plate
+/** The zoom limits of a view whose shot may be closer than the whole figure (a pick, a Tests shot, a Circuit slide's box). it measures K_MIN and K_MAX against the whole plate
  *  (stage-camera.js K_MIN / stage-gestures.js), not against the shot now on screen, so a close shot can always zoom back out to the whole figure and never 6x past its own close-up.
  *  `whole`: the hand view that frames the whole figure in this room (rig.wholeView), or null when the shot already is the whole figure. The least rests at the whole fit (never below it: the
  *  owner's 20 Nov rule, spring back to fit), the most is 6 x the whole fit. A shot wider than the whole figure keeps its own framing as the least. */
@@ -77,6 +77,11 @@ const bandOff = (o: number, L: number, inv: boolean): number => (inv ? Math.atan
 /** The nearest resting place of a view: at the fit zoom the shot's own framing, otherwise the figure may be panned until the middle of the room meets its edge, no further. */
 export function hardPan(v: View, r0: Rect, c: Pt, out: View = { k: 1, x: 0, y: 0 }, home: Readonly<View> | null = null): View {
   if (v.k <= FIT_K) { const p = homePan(v.k, home); out.k = v.k; out.x = p.x; out.y = p.y; return out; }
+  return reachPan(v, r0, c, out);
+}
+
+/** A pan held so the middle of the room stays on the figure, at any zoom (the phone's two fingers slide it at the fit too). */
+export function reachPan(v: View, r0: Rect, c: Pt, out: View = { k: 1, x: 0, y: 0 }): View {
   const r = rectUnder(r0, v, c);
   out.k = v.k;
   out.x = v.x + (c.x < r.x0 ? c.x - r.x0 : c.x > r.x1 ? c.x - r.x1 : 0);
@@ -101,7 +106,7 @@ export const sameView = (a: View, b: View): boolean => Math.abs(a.k - b.k) < 1e-
 export function restingView(v: View, r0: Rect, c: Pt, kMin = K_MIN, recentre = false, kMax = K_MAX, home: Readonly<View> | null = null): View {
   const k = limitK(v.k, kMin, kMax);
   if (k <= FIT_K) { const p = homePan(k, home); return { k, x: p.x, y: p.y }; }
-  // zooming back inside the limits keeps the figure under the middle of the room, as the 2D spring-back does
+  // zooming back inside the limits keeps the figure under the middle of the room
   const kept = k === v.k ? v : zoomAbout(v, k / v.k, c, c);
   const held = hardPan(kept, r0, c, undefined, home);
   // `recentre` (the sinusoid): a pan let go outside the allowed area goes all the way back to the middle of the view, not just to its edge (owner, 20 Nov)

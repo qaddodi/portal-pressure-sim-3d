@@ -8,14 +8,14 @@ import { talkInHash } from './deep-link.ts';
 
 const KEY = 'ppsTalk';
 
-/** The address of a talk that has ended carries no talk (2D stop: a reload, or a tab the phone discarded and brings back, must not start it again from the link that opened it). */
+/** The address of a talk that has ended carries no talk (a stop: a reload, or a tab the phone discarded and brings back, must not start it again from the link that opened it). */
 export function cleanAddress(): void {
   try {
     const u = new URL(location.href);
     // (the talk is named by the address's query, or, in the one link a talk makes, inside its #s= code)
     const inCode = !!talkInHash(u.hash);
     if (!u.searchParams.has('script') && !inCode) return;
-    u.searchParams.delete('script'); u.searchParams.delete('slide'); u.searchParams.delete('slideId');
+    u.searchParams.delete('script'); u.searchParams.delete('slide'); u.searchParams.delete('slideId'); u.searchParams.delete('at');
     if (/^#s=/.test(u.hash)) u.hash = '';   // (the settings a talk's link carried go with it: a reload must not open them as free play)
     history.replaceState(null, '', u.pathname + u.search + u.hash);
   } catch { /* no history here */ }

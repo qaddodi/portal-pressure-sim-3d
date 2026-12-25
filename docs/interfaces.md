@@ -23,10 +23,12 @@ Phases run in that fixed order each frame: engine (adopt the newest engine frame
 Nothing runs when nobody asked: **0 frames drawn when nothing moves**. Never call `requestAnimationFrame` (a test fails it).
 
 ```ts
-import { Tweened, easeArrive, easeInOutCubic, MOTION } from '../clock/tween.ts';
-const x = new Tweened(0, 'card-x');  x.to(120, { ms: MOTION.cardInMs, ease: easeArrive, done });  x.value   // read in a clock system
+import { Ease } from '../clock/ease.ts';
+import { easeArrive, easeInOutCubic, MOTION } from '../clock/tween.ts';
+const x = new Ease(0, 'card-x');  x.to(120, { ms: MOTION.cardInMs, curve: easeArrive, done });  x.value   // holds the clock itself while it moves
 ```
-`MOTION` is the motion table of look-and-feel section 7 (shot 950 ms, card 280 ms, wallet 280 ms, tags back 180 ms, roll 400 ms).
+`Ease` (`src/clock/ease.ts`) is the one eased value: `{ ms, curve }`, `{ perMs }` or `{ tauMs }`; only `snap()` jumps it.
+`MOTION` (`src/clock/tween.ts`) is `cardInMs`, `tagBackMs` and `rollMs`; the other durations are in `src/shared/motion.ts` and `src/ui/surface/motion.ts`.
 
 R3F: `<Canvas frameloop="never">` with `<ClockBridge/>` (`src/clock/r3f.tsx`) inside. Draws happen in the clock's render phase.
 
@@ -36,7 +38,7 @@ R3F: `<Canvas frameloop="never">` with `<ClockBridge/>` (`src/clock/r3f.tsx`) in
 - `useEngine(selector)`: `{ status: 'booting'|'ready'|'crashed', presetId, hvpg, whvp, fhvp, pv, ivc, ra, crash }` (mmHg or null; `useEngine.subscribe` it to mirror readings into your own store, so the engine never imports a UI store); re-renders only when a headline number moves.
 - `latest.frame` / `latest.version`: the newest `EngineFrame` outside React (read in clock systems). Arrays: `P`, `Pf` per node; `Q`, `Qf`, `D` per edge (topology order).
 - `engine().send({type, …})` / `engine().request({type, …})` (promise): the worker's messages, typed by the engine itself in `hales/host/protocol.d.ts` (`preset`, `setParams`, `action`, `morph`, `sequence`, `explain`, `metrics`…; the engine's own protocol test fails when they move).
-  Deck numbers (`{hvpg}`) come from `request({type:'metrics'})` / frames, as in the 2D app.
+  Deck numbers (`{hvpg}`) come from `request({type:'metrics'})` / frames.
 - `VesselData` (`vessel-data.ts`): one float texture, one texel per vessel in topology edge order. Texel r = upstream pressure (mmHg), g = flow (mL/s, negative = reversed),
   b = diameter (mm), a = downstream pressure. `indexOf('PV_TRUNK')` is the texel; **a 3D vessel's name is its topology edge id**. `Stage.tsx` fills it in the clock's engine phase.
 - `src/engine/hales/` is a copy of hales-engine, host included (`npm run sync:engine`); never edit it.
@@ -57,8 +59,8 @@ Every menu, sheet, card pane and dialog is a **surface** of one of three kinds, 
   Shell `<Menu>` (`surface/Menu.tsx`, or `useMenu` and `<Menu ctl>`): placed by its opener (`shell/place.ts`), a sheet on the dock where surfaces are sheets, mounted while shown
   (`surface/presence.ts`). Closes on a press outside (`surface/outside.ts`), Esc, a choice, its opener, its X or a pull.
 - **Panel** (work beside the figure): Tests, Treat, History, Compare, Why, the action card, the case's stop card, and the timeline chart (the one full-width panel: its own centred card box, no room taken). Tests keeps its own place
-  rule (`tests/place.ts`, the right column's wide tier) with the shell's head, column step, room channel and pull; the stop card is the case's own, with the shared stops.
-  Shell `<Panel>` / `<ShellPanel>` (`surface/Panel.tsx`), or `usePanelShell` (`surface/wire.ts`) on a panel's own 2D markup (Treat, the action card). It places the panel in its column
+  rule (`src/ui/tests/place.ts`, the right column's wide tier) with the shell's head, column step, room channel and pull; the stop card is the case's own, with the shared stops.
+  Shell `<Panel>` / `<ShellPanel>` (`surface/Panel.tsx`), or `usePanelShell` (`surface/wire.ts`) on a panel's own flat markup (Treat, the action card). It places the panel in its column
   (`surface/panel-place.ts`: right column 420 px, Tests its own 500 to 600 px; left column 340 px), publishes its box to the one room channel (`surface/room.ts`: the figure pans to what
   is left), writes its role, and on a phone gives it Peek, Half and Full (`surface/use-sheet.ts`, `sheet-stops.ts`, `sheet-pull.ts`). Head: `<PanelHead>` and `<Tabs>`, the one X
   (`surface/parts.tsx` `CloseX`), the one grab bar (`GrabBar`, `SheetGrab`). A panel **never** closes on a press outside.

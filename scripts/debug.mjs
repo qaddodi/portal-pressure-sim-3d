@@ -1,4 +1,4 @@
-// One command for every debug tool: `npm run debug -- <verb> ...` (the 2D app's scripts/debug.mjs, with the verbs the 3D app has). Node only: nothing here opens a browser
+// One command for every debug tool: `npm run debug -- <verb> ...` (scripts/debug.mjs, with the verbs the 3D app has). Node only: nothing here opens a browser
 // (owner's rule: no headless runs; the play-tests and the sweeps run on his Mac in the Claude desktop browser, and `links` prints exactly what to open there).
 //
 //   npm run debug                                         this list
@@ -15,7 +15,7 @@
 //   npm run debug -- doc [--check]                        regenerate (or check) the tables of docs/debug.md from the rules, limits and flags
 //
 // `--print` after a verb that runs another script shows the command and runs nothing. Never run a sweep on GitHub Actions or in the cloud: a Sweep, Phone check or Full check is a link
-// on the owner's Mac. (A 2D-only verb, `sweep decks|specimens|turns`, drives a headless browser there and has no 3D counterpart on purpose: `links` replaces it.)
+// on the owner's Mac. (The verb `sweep decks|specimens|turns` drives a headless browser there and has no 3D counterpart on purpose: `links` replaces it.)
 import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -66,7 +66,7 @@ const readInput = (f) => (f && f !== '-' ? readFileSync(f, 'utf8') : readFileSyn
 
 async function showRules() {
   await import('../src/ui/debug/selfcheck/plugins.ts');
-  const { ruleList } = await import('../src/ui/debug/core/rules.copied.js');
+  const { ruleList } = await import('../src/ui/debug/core/rules.js');
   const fam = flagArg('--family') ?? '';
   const list = ruleList().filter((r) => !fam || r.family === fam);
   if (has('--json')) { console.log(JSON.stringify(list, null, 1)); return 0; }
@@ -99,8 +99,8 @@ async function report() {
   }
   if (sub === 'compare' && a && b) {
     const x = api.parseReport(readInput(a)), y = api.parseReport(readInput(b));
-    for (const [n, r] of [[a, x], [b, y]]) if (!r.ok) { console.error(`report: ${n}: ${r.why}`); return 1; }
-    console.log(api.compareRuns(x.run, y.run).lines.join('\n'));
+    for (const [n, r] of /** @type {const} */ ([[a, x], [b, y]])) if (!r.ok) { console.error(`report: ${n}: ${r.why}`); return 1; }
+    console.log(/** @type {string[]} */ (api.compareRuns(x.run, y.run).lines).join('\n'));
     return 0;
   }
   console.error('usage: debug -- report show <file | -> | report compare <before> <after>');
@@ -109,19 +109,19 @@ async function report() {
 async function packet() {
   const [sub, a] = args;
   if (sub === 'show' && a) {
-    const { parsePacket, packetText } = await import('../src/ui/debug/core/packet.copied.js');
+    const { parsePacket, packetText } = await import('../src/ui/debug/core/packet.js');
     const r = parsePacket(readInput(a));
     if (!r.ok) { console.error(`packet: ${r.why}`); return 1; }
     console.log(packetText(r.packet));
     return 0;
   }
   if (sub === 'link' && a) {
-    const { readStateLink } = await import('../src/ui/debug/packet/state.ts');
+    const { readStateLink } = await import('../src/ui/shell/share-state.ts');
     console.log(JSON.stringify(readStateLink(a), null, 2));
     return 0;
   }
   if (sub === 'replay' && a) {
-    const { parsePacket } = await import('../src/ui/debug/core/packet.copied.js');
+    const { parsePacket } = await import('../src/ui/debug/core/packet.js');
     const { cleanLog, replayIntents, replayText } = await import('../src/scene/intent-replay.ts');
     const r = parsePacket(readInput(a));
     if (!r.ok) { console.error(`packet: ${r.why}`); return 1; }
@@ -159,7 +159,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!steps) { console.error(`debug: no verb "${verb}".\n`); help(); code = 2; }
     else {
       code = 0;
-      for (const s of steps) {
+      for (const s of /** @type {{ node?: string[], file: string, args: string[] }[]} */ (steps)) {
         const cmd = s.node ? [...s.node] : [resolve(ROOT, 'scripts', s.file), ...s.args];
         if (print) { console.log(`node ${s.node ? s.node.join(' ') : `scripts/${s.file}${s.args.length ? ` ${s.args.join(' ')}` : ''}`}`); continue; }
         const r = spawnSync(process.execPath, cmd, { stdio: 'inherit', cwd: ROOT });

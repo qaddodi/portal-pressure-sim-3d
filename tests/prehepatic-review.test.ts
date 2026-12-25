@@ -3,13 +3,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { DECK } from '../src/decks/hp/data/prehepatic.copied.ts';
+import { DECK } from '../src/decks/hp/data/prehepatic.ts';
 import { waveWords } from '../src/ui/talk/table-wave.ts';
 
 const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
 const slide = (id: string) => (DECK.slides as readonly Record<string, any>[]).find((s) => s.id === id)!;
 
-test('the table\'s one-line grid is not behind a media query (a laptop took 2D\'s old wide table with group headings)', () => {
+test('the table\'s one-line grid is not behind a media query (a laptop took the old wide table with group headings)', () => {
   const at = css.indexOf('.pz-table.dk-pztable tr { display: grid');
   assert.ok(at > 0, 'the grid rule is there');
   let depth = 0;

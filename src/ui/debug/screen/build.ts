@@ -1,15 +1,15 @@
 // buildScreen(env): the screen report, a pure function of what it is handed (the app's stores, app.ts, and the page's layout, raw.ts). It runs the registered readers
-// in order, each into its own part, then the rules over the result. Synchronous, no pixels, no GL read-back, no timers (the 2D app's screen/build.js).
+// in order, each into its own part, then the rules over the result. Synchronous, no pixels, no GL read-back, no timers (screen/build.js).
 //
 //   buildScreen({ app, dom, detail, only, rules, history, ...more })  ->  { v: 1, detail, <part id>: part, ..., errors?, findings? }
 //   A reader that throws is counted (caught) and named in report.errors; the other parts still come. A part is left out when its reader returns null.
 // stableReport(report) drops the volatile parts (times, memory, frame counts) and the findings' times: two runs of one state then compare equal.
 import './readers.ts';
 import '../selfcheck/plugins.ts';
-import { readerList } from '../core/registry.copied.js';
-import { runRules } from '../core/rules.copied.js';
-import { screenText } from '../core/text.copied.js';
-import { caught } from '../caught.ts';
+import { readerList } from '../core/registry.js';
+import { runRules } from '../core/rules.js';
+import { screenText } from '../core/text.js';
+import { caught } from '../../../shared/caught.ts';
 import type { AppSnapshot } from './app.ts';
 import type { RawDom } from './raw.ts';
 

@@ -18,11 +18,11 @@ test('the ladder is the ratios the screen divides by a whole number, 1x up to 2x
   assert.deepEqual(ratioLadder(0.75), [1], 'a zoomed-out page never draws under 1x');
 });
 
-test('every ratio the figure ever draws at stretches onto the screen by a whole number, whatever the step, gesture, governor notch, lite mode or window (1x is the floor where the screen divides by none)', () => {
+test('every ratio the figure ever draws at stretches onto the screen by a whole number, whatever the step, gesture, lite mode or window (1x is the floor where the screen divides by none)', () => {
   const windows = [0, 390 * 844, 1440 * 900, 1920 * 1080, 3440 * 1440, 3840 * 2160, 7680 * 4320];
-  for (const device of [1, 1.25, 1.5, 2, 2.5, 3, 4]) for (const detail of [-3, ...STEPS, 9]) for (const sharp of [true, false]) for (const moving of [true, false]) for (const lite of [false, true]) for (const px of windows) for (const drop of [0, 1, 2, 5]) {
-    const d = figureDpr(detail, sharp, moving, device, lite, px, drop);
-    const what = `device ${device}x, step ${detail}, sharp ${sharp}, moving ${moving}, lite ${lite}, window ${px}, drop ${drop} -> ${d}`;
+  for (const device of [1, 1.25, 1.5, 2, 2.5, 3, 4]) for (const detail of [-3, ...STEPS, 9]) for (const sharp of [true, false]) for (const moving of [true, false]) for (const lite of [false, true]) for (const px of windows) {
+    const d = figureDpr(detail, sharp, moving, device, lite, px);
+    const what = `device ${device}x, step ${detail}, sharp ${sharp}, moving ${moving}, lite ${lite}, window ${px} -> ${d}`;
     assert.ok(d >= 1 && d <= MAX_FIGURE_DPR + 1e-9, `in range: ${what}`);
     assert.ok(d === 1 || whole(stretch(device, d)), `a whole-number stretch: ${what}`);
     if (px > 0) assert.ok(d === 1 || px * d * d <= MAX_BUFFER_PIXELS * (1 + 1e-9), `inside the pixel budget: ${what}`);
@@ -55,15 +55,6 @@ test('a bad detail index falls back into range', () => {
   assert.equal(figureDpr(9, true, false, 3), 1.5);
 });
 
-test('a governor notch is one rung down this screen\'s ladder and always changes the picture, never below 1x', () => {
-  const at = (device: number, detail: number, drop: number) => figureDpr(detail, true, false, device, false, 0, drop);
-  assert.deepEqual([0, 1, 2].map((n) => at(2, 2, n)), [2, 1, 1], '2x Mac on Sharp: 2x, then 1x (a notch never lands on the rung it left)');
-  assert.deepEqual([0, 1, 2].map((n) => at(2, 1, n)), [2, 1, 1]);
-  assert.deepEqual([0, 1, 2].map((n) => at(3, 2, n)), [1.5, 1, 1], 'a 3x iPhone');
-  assert.deepEqual([0, 1, 2].map((n) => at(4, 2, n)), [2, 4 / 3, 1]);
-  assert.equal(at(2, 0, 2), 1);
-});
-
 test('the lite figure draws at 1x', () => {
   for (const device of [1, 2, 3]) assert.equal(figureDpr(2, true, false, device, true), 1);
 });
@@ -79,6 +70,9 @@ test('the live ratio is one place the Canvas follows: set once per change, told 
   assert.equal(told, 2, 'a stopped listener hears nothing');
   assert.equal(figureDpr(1, true, false, 2, false, 1280 * 720), 2);
   assert.equal(figureDpr(1, true, false, 2, false, 2560 * 1440), 1, 'the 2560 x 1440 window of his ?perf paste: 14.7 MP at 2x is over the budget');
+  const at = (detail: number, w: number, h: number, dpr: number) => figureDpr(detail, true, false, dpr, false, w * h);
+  assert.equal(at(2, 1920, 1080, 2), 2, 'full HD at 2x passes whole'); assert.equal(at(2, 390, 844, 3), 1.5);
+  assert.equal(at(1, 3440, 1440, 2), 1, '3440 x 1440 on a 2x screen takes the rung under what fits'); assert.equal(at(2, 7680, 4320, 2), 1, 'never under 1');
 });
 
 test('R3F sets the Canvas dpr prop again on every size change, so a prop read at mount undoes the ratio the effect set (why Stage hands the Canvas the live ratio)', async () => {

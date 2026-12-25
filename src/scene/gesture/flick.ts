@@ -1,4 +1,4 @@
-// The one flick (the 2D app's flick.js, same numbers): a pan let go at speed glides on and slows; carried past the figure's edge it is braked hard, the
+// The one flick (the flick.js, same numbers): a pan let go at speed glides on and slows; carried past the figure's edge it is braked hard, the
 // overshoot shows only as a short tanh stretch, and it returns to the edge within a few frames. Positions are canvas pixels, velocities pixels per ms.
 export const FLICK = { decay: 0.9955, brake: 0.5, overshoot: 0.78, band: 36, minSpeed: 0.25, stop: 0.03 };
 

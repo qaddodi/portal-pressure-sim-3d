@@ -9,7 +9,7 @@ import { WALK_ORGANS } from '../src/ui/action/walk-organs.ts';
 const src = (f: string) => readFileSync(f, 'utf8');
 const items = [...WALK.map((w) => w.id), ...WALK_ORGANS.map((o) => o.id)];
 
-test('the stations are the 2D walk: SMV, splenic, portal, sinusoids, hepatic veins, IVC, right atrium, from the drawn stops', () => {
+test('the stations are the walk: SMV, splenic, portal, sinusoids, hepatic veins, IVC, right atrium, from the drawn stops', () => {
   const names = stationsOf(items).map((s) => s.name);
   assert.deepEqual(names, ['Superior mesenteric vein', 'Splenic vein', 'Portal vein', 'Sinusoids', 'Hepatic veins', 'Inferior vena cava', 'Right atrium']);
   assert.equal(stationsOf(items).find((s) => s.name === 'Right atrium')!.item, 'organ:heart');
@@ -35,7 +35,7 @@ test('the walk: Left and Right are the stations (announced), Shift keeps the old
   assert.match(walk, /announce\(`Station \$\{st\.n\} of \$\{st\.of\}, \$\{st\.name\}\.`\)/);
 });
 
-test('Search > Guide and shortcuts opens the Guide (2D ctx.help), not the Help menu', () => {
+test('Search > Guide and shortcuts opens the Guide (ctx.help), not the Help menu', () => {
   assert.match(src('src/ui/search/commands.ts'), /title === 'Guide and shortcuts'\) return \(\) => openGuide\(null\)/);
 });
 

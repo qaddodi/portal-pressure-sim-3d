@@ -35,10 +35,10 @@ test('each varix strand starts exactly as wide as the coronary vein it comes fro
   }
 });
 
-test('the varices are drawn thicker than 2D\'s strands, and always a little beaded, more so the bigger they are', () => {
+test('the varices are drawn thicker than plain strands, and always a little beaded, more so the bigger they are', () => {
   assert.ok(VARIX_THICK > 1.1 && VARIX_THICK < 1.5);
   const v = NETWORK_BY_ID.get('C1a')!;
-  assert.ok(strands()[0]!.radius > v.radius * 0.5 * 0.9, 'a column is wider than 2D\'s');
+  assert.ok(strands()[0]!.radius > v.radius * 0.5 * 0.9, 'a column is wider than a plain strand');
   assert.ok(VARIX_BEAD_FLOOR >= 0.1 && VARIX_BEAD_FLOOR <= 0.25, 'a soft bead, not a knot');
 });
 

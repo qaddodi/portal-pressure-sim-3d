@@ -1,8 +1,8 @@
 import type { Shot } from '../camera/shots.ts';
 import { MAP_CENTRE, MAP_K, mapToScene, turnScenePt } from './map.ts';
-import { VB_CIRC } from './data.copied.ts';
+import { VB_CIRC } from './data.ts';
 
-/** The map's drawn box in map units (2D stage-fit.js ART_CIRC): the figure the camera frames. The view box is 8% taller than it, and framing that left the map small, high under the top bar and short of the view pill. */
+/** The map's box in map units (stage-fit.js ART_CIRC): the figure the camera frames. The view box is 8% taller, and framing it left the map small, high under the top bar, short of the view pill. */
 export const ART_CIRC: readonly [number, number, number, number] = [70, 30, 1330, 730];
 
 /** The Circuit: straight on to the map's drawn box, the whole of it in the room (the room solver pulls the camera back as far as the room needs). Upright, the map is tall. */
@@ -16,8 +16,8 @@ export function circuitBounds(upright: boolean): { x0: number; x1: number; y0: n
   return { x0: MAP_CENTRE.x - hx, x1: MAP_CENTRE.x + hx, y0: MAP_CENTRE.y - hy, y1: MAP_CENTRE.y + hy, z: MAP_CENTRE.z };
 }
 
-/** A part of the map in the room (a Circuit slide's `cam` or `zone`: a box in map units, x y x2 y2 as 2D's CIRC_REGIONS). Standing upright, the box is turned with the map about its centre.
- *  `kMax` is the slide's closest zoom as a multiple of the whole map's fit (2D's `kMax`): the shot never frames less than the whole map's half over it. */
+/** A part of the map in the room (a Circuit slide's `cam` or `zone`: a box in map units, x y x2 y2). Standing upright, the box is turned with the map about its centre.
+ *  `kMax` is the slide's closest zoom as a multiple of the whole map's fit: the shot never frames less than the whole map's half over it. */
 export function circuitBoxShot(box: readonly [number, number, number, number], upright: boolean, kMax: number | null = null): Shot {
   const [x0, y0, x1, y1] = box;
   const c = mapToScene((x0 + x1) / 2, (y0 + y1) / 2), t = turnScenePt(c[0], c[1], upright ? 1 : 0);

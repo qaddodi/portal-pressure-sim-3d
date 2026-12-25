@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 
 const deck = readFileSync('src/ui/deck-ui.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const glass = readFileSync('src/ui/glass.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
-const pres2d = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
+const presCss = readFileSync('src/ui/styles/app-05-presenter-cards.css', 'utf8');
 const talk = readFileSync('src/ui/shell/talk.ts', 'utf8');
 const UP = 'body\\[data-card-zoom\\]:not\\(\\[data-card-zoom="back"\\]\\)';
 const rule = (src: string, sel: RegExp) => { const m = sel.exec(src); assert.ok(m, String(sel)); return m![1]!; };
@@ -51,11 +51,11 @@ test('the whole bar fades only where it holds no glass: blur off, or a browser w
   assert.doesNotMatch(deck, /backdrop-filter/, 'blur is named in glass.css only');
 });
 
-test('the pill\'s own border and shadow ride on its face, the same numbers as 2D\'s (app-05-presenter-cards.css), so it can fade without leaving an empty outline', () => {
-  const twoD = rule(pres2d, /^\.pz-bar \{([^\n]*)\}/m);
+test('the pill\'s own border and shadow ride on its face, the same numbers as app-05-presenter-cards.css), so it can fade without leaving an empty outline', () => {
+  const twoD = rule(presCss, /^\.pz-bar \{([^\n]*)\}/m);
   const tenPct = rule(twoD, /border: 1px solid (color-mix\(in srgb, var\(--text\) 10%, transparent\))/);
   const shadow = rule(twoD, /box-shadow: ([^;]*);/);
-  const hi = rule(pres2d, /^\.app\.pz-hi \.pz-bar \{[^}]*border-color: (color-mix\([^;]*\));/m);
+  const hi = rule(presCss, /^\.app\.pz-hi \.pz-bar \{[^}]*border-color: (color-mix\([^;]*\));/m);
   // (the face is the pill's one surface with Blur effect off too, since 2 Dec: it grows to take the lens key in, deck-ui.css --dk-face)
   const bar = rule(glass, /html \.dk-bar \{([^}]*)\}/);
   assert.match(bar, /border-color: transparent/); assert.match(bar, /box-shadow: none/); assert.ok(!bar.includes('!important'), 'the glass sheet is in the humanized layer: it needs no !important');
@@ -65,8 +65,8 @@ test('the pill\'s own border and shadow ride on its face, the same numbers as 2D
   assert.ok(before.includes(`border: 1px solid ${tenPct}`)); assert.ok(before.includes(`box-shadow: ${shadow}`));
   assert.ok(glass.includes(`html .app.pz-hi .dk-bar::before { border-color: ${hi}; }`));
   // the pill has a 1 px border in both layouts, so inset -1px is its border box: the face's outer edge and radius are the pill's own
-  assert.match(pres2d, /\.pz\.stack \.pz-bar \{[^}]*border: 1px solid color-mix\(in srgb, var\(--text\) 10%, transparent\)/);
-  assert.match(pres2d, /\.pz-bar\.pzb-pill \{[^}]*overflow: visible/); assert.match(pres2d, /\.pz\.stack \.pz-bar \{[^}]*overflow: visible/);
+  assert.match(presCss, /\.pz\.stack \.pz-bar \{[^}]*border: 1px solid color-mix\(in srgb, var\(--text\) 10%, transparent\)/);
+  assert.match(presCss, /\.pz-bar\.pzb-pill \{[^}]*overflow: visible/); assert.match(presCss, /\.pz\.stack \.pz-bar \{[^}]*overflow: visible/);
 });
 
 test('leaving a talk fades the pill\'s face and parts by an attribute, not the whole bar with an animation', () => {

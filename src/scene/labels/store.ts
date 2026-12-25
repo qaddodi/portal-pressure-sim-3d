@@ -7,14 +7,14 @@ import type { FigCard, FigCaliper, FigSpan } from './figure-cards.ts';
 import type { CathText, CalloutKind } from './cath-show.ts';
 import type { Tone } from './cath.ts';
 
-/** A procedure's own reading cards on the figure (2D proc-anim.js `labels`: the EUS-PPG's PV at the portal target, HV at the hepatic one, then the summary): the layer places them as the catheter's. `text` is written in place as a reading settles. */
+/** A procedure's reading cards on the figure (proc-anim.js `labels`: the EUS-PPG's PV and HV, then the summary), placed as the catheter's. `text` is set in place. */
 export interface ProcCards {
   kinds: readonly CalloutKind[];
   /** changes when the cards' kinds, names or tones do: the layer solves their places again then */
   sig: string;
   kickers: { f: string; w: string; h: string };
   tones: { f: Tone; w: Tone };
-  /** the result stack stands midway between the points (2D `mid`, the EUS-PPG's) */
+  /** the result stack stands midway between the points (the EUS-PPG's) */
   mid?: boolean;
   text: CathText;
   /** the two points the cards point to, in the figure's own space: `tip` the one 'f' stands at, `ahead` the one 'w' does; false while the scene has none */
@@ -26,7 +26,9 @@ export interface LabelsState {
   named: ReadonlySet<string>;
   /** Stations the slide asks to have shown (its `labels`), whether or not its words light them: they join the figure's own names and dim nothing. */
   shown: ReadonlySet<string>;
-  /** The colour token (2D: 'pv', '--tour-sys', 'accent') each lit station's words take. */
+  /** Stations a slide that compares with an earlier one names only while their reading differs from it (ui/deck/compared.ts). */
+  compared: ReadonlySet<string>;
+  /** The colour token ('pv', '--tour-sys', 'accent') each lit station's words take. */
   tones: Readonly<Record<string, string>>;
   cath: CathState | null;
   /** The lens whose key the slide shows (null: none). */
@@ -37,12 +39,12 @@ export interface LabelsState {
   pressed: string | null;
   /** The names the slide's own buttons carry (lower case): a key whose lens one of them names leaves its own name out, so the screen says it once (key.ts keyNameShown). */
   controls: readonly string[];
-  /** A procedure that wants the figure's names out of its way while it works (2D proc-anim.js `quiet`: the EUS-PPG's and the IR pressures' needles). */
+  /** A procedure that wants the figure's names out of its way while it works (proc-anim.js `quiet`: the EUS-PPG's and the IR pressures' needles). */
   quiet: boolean;
   /** A centred panel (the outline, a table, a chart, the quick check) stands over the figure: its names stand aside, as they do for the catheter (they ease out, and back). */
   panel: boolean;
   proc: ProcCards | null;
-  /** A talk is on: the figure names exactly what the slide names (2D `presenting` + `presentLabels`), never its free-play set. */
+  /** A talk is on: the figure names exactly what the slide names, never its free-play set. */
   presenting: boolean;
   /** Blood menu option: organ names on the figure (off until the Blood menu lands in batch B1/B3). */
   organNames: boolean;
@@ -52,7 +54,7 @@ export interface LabelsState {
 }
 
 export const useLabels = create<LabelsState>((set) => ({
-  named: new Set(), shown: new Set(), tones: {}, cath: null, key: null, keyBox: null, pressed: null, controls: [], organNames: false, organOnly: null,
+  named: new Set(), shown: new Set(), compared: new Set(), tones: {}, cath: null, key: null, keyBox: null, pressed: null, controls: [], organNames: false, organOnly: null,
   quiet: false, panel: false, proc: null, presenting: false,
   set: (p) => set(p),
 }));

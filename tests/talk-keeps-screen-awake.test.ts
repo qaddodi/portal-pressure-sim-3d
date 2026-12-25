@@ -27,7 +27,7 @@ const tick = () => new Promise((r) => setTimeout(r, 5));
 
 const { useUi } = await import('../src/ui/ui-store.ts');
 const { holdAwakeWhileTalk } = await import('../src/ui/shell/talk-awake.ts');
-const { awakeState } = await import('../src/ui/deck/from2d/wake-lock.js');
+const { awakeState } = await import('../src/ui/deck/kit/wake-lock.js');
 const deck = { id: 't', title: 'T', slides: [] } as any;
 
 test('a talk on asks for the lock, a talk ended lets it go', async () => {
@@ -70,14 +70,14 @@ test('a page hidden and shown asks again', async () => {
   stop();
 });
 
-test('the talk page follows the talk by the one store, and the lock has one owner asked from two pages', () => {
+test('the talk page follows the talk by the one store, and the lock has one owner asked from three pages', () => {
   assert.match(readFileSync('src/ui/shell/talk.ts', 'utf8'), /holdAwakeWhileTalk\(\);/, 'talk.ts installs it');
   const users: string[] = [];
   const walk = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk(p); else if (/\.(ts|tsx|js)$/.test(f) && /wake-lock\.js'/.test(readFileSync(p, 'utf8'))) users.push(p); } };
   walk('src');
-  assert.deepEqual(users.sort(), ['src/ui/deck/presenter-window.ts', 'src/ui/shell/talk-awake.ts'], 'only the talk page and the presenter window hold the lock; no one calls navigator.wakeLock directly');
+  assert.deepEqual(users.sort(), ['src/ui/deck/presenter-window.ts', 'src/ui/deck/remote/remote-phone.tsx', 'src/ui/shell/talk-awake.ts'], 'only the talk page, the presenter window and the iPhone remote hold the lock; no one calls navigator.wakeLock directly');
   const direct = [] as string[];
   const walk2 = (d: string) => { for (const f of readdirSync(d)) { const p = join(d, f); if (statSync(p).isDirectory()) walk2(p); else if (/\.(ts|tsx|js)$/.test(f) && /wakeLock\.request/.test(readFileSync(p, 'utf8'))) direct.push(p); } };
   walk2('src');
-  assert.deepEqual(direct, ['src/ui/deck/from2d/wake-lock.js']);
+  assert.deepEqual(direct, ['src/ui/deck/kit/wake-lock.js']);
 });

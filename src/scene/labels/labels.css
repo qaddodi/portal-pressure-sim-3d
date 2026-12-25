@@ -15,12 +15,12 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb-key-wrap { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform; }   /* (it holds the key's glass: no opacity promotion, see above) */
 .lb[data-on], .lb-key-wrap[data-on], .lb-lead[data-on], .lb-anchor[data-on], .cm[data-on], .wb[data-on] { visibility: visible; }
 
-/* ── a station's label, as the 2D app draws it: no backing, a small name in the quiet ink, the reading large and bold, a halo round every
+/* ── a station's label, no backing, a small name in the quiet ink, the reading large and bold, a halo round every
    letter, a thin leader to a small ring on the vessel. Sizes, weights, gaps, the halo and the look's ink are custom properties the layer
-   writes from the copied 2D values (type.ts); this file holds no figure of its own. ── */
+   writes from the copied values (type.ts); this file holds no figure of its own. ── */
 .lb { display: flex; align-items: baseline; box-sizing: border-box; padding: 0 var(--lb-pad-x); white-space: nowrap;
   font-family: var(--font-ui, Inter, "Inter Fallback", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif); font-variant-numeric: tabular-nums; }
-/* (a strut stands the baseline where the 2D app writes it: --b from the top of the box, written with the size) */
+/* (a strut stands the baseline where the type module writes it: --b from the top of the box, written with the size) */
 .lb::before { content: ""; align-self: baseline; display: block; width: 0; height: var(--b, 0px); }
 .lb > span, .lb-word { line-height: 1; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .lb .lb-name:empty, .cl .cl-n:empty, .cl .cl-u:empty, .lb.cc .cc-key:empty { display: none; }   /* (an empty part takes no room: written as text, never as style.display) */
@@ -30,15 +30,16 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 /* (.lb-word: words that stand on the figure outside the label layer and are set exactly as a figure name, the scope lens's caption (ScopeLens.tsx): the same rule, so they never
    drift apart; the element carries typeVars and lookVars as the layer does. Mohammad, 4 Dec: the lens's labels "more look like the labels we use") */
 .lb .lb-name, .lb-word { min-width: 0; flex: none; font-size: var(--lb-f-name); font-weight: var(--lb-w-name); color: var(--lb-name); }
-/* (a two-line name: the first line stands over the last, which is the name beside the reading; one line of the name's size at the 2D line height, 1.24, up) */
-.lb .lb-name[data-above] { position: relative; }
-.lb .lb-name[data-above]::before { content: attr(data-above); position: absolute; left: 0; bottom: calc(100% + 0.24em); white-space: nowrap; line-height: 1; }
+/* (a two-line name: the first line stands over the last, which is the name beside the reading; 1.42 of the name's size up, type.ts NAME_OVER) */
+/* (the last line is an earlier reading, "25.5 to": one weight lighter than the name over it) */
+.lb .lb-name[data-above] { position: relative; font-weight: var(--lb-w-was); }
+.lb .lb-name[data-above]::before { content: attr(data-above); position: absolute; left: 0; bottom: calc(100% + 0.42em); white-space: nowrap; line-height: 1; font-weight: var(--lb-w-name); }
 .lb .lb-val { margin-left: var(--lb-g-val); position: relative; display: inline-block; font-size: var(--lb-f-val); font-weight: var(--lb-w-val); color: var(--lb-val); }
 .lb[data-form="2"] .lb-val { margin-left: 0; }
 .lb.cc-zone .lb-val:empty { display: none; }   /* (a zone's reading is the oxygen lens's alone: with no reading it takes no room) */
 .lb .lb-rev { display: none; margin-left: var(--lb-g-rev); font-size: var(--lb-f-rev); font-weight: var(--lb-w-rev); color: var(--lb-rev); }
 .lb[data-rev] .lb-rev { display: inline-block; }
-/* what follows the number (2D lb-unit, lb-delta, lb-alert): the unit in the quiet ink, a change in the reading's own ink (neutral: red is kept for crossed thresholds), an alert in the danger ink */
+/* what follows the number (lb-unit, lb-delta, lb-alert): the unit in the quiet ink, a change in the reading's own ink (neutral: red is kept for crossed thresholds), an alert in the danger ink */
 .lb .lb-unit, .lb .lb-delta, .lb .lb-alert { display: none; }
 .lb .lb-unit:not(:empty) { display: inline-block; margin-left: var(--lb-g-unit); font-size: var(--lb-f-unit); font-weight: var(--lb-w-unit); color: var(--lb-name); }
 .lb .lb-delta:not(:empty) { display: inline-block; margin-left: var(--lb-g-delta); font-size: var(--lb-f-delta); font-weight: var(--lb-w-delta); color: var(--lb-val); }
@@ -51,7 +52,7 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb[data-region] .lb-name { font-size: var(--lb-f-organ); font-weight: var(--lb-w-organ); letter-spacing: var(--lb-track-organ); color: var(--lb-organ); }
 .lb[data-region] .lb-val, .lb[data-region] .lb-rev, .lb[data-region] .lb-unit, .lb[data-region] .lb-delta, .lb[data-region] .lb-alert { display: none; }
 
-/* a stent's own label (stent-labels.ts): lines of runs, each at the 2D size of this screen, written when its words change; its point's number in the velocity colour, the sampled point in bold */
+/* a stent's own label (stent-labels.ts): lines of runs, each at the size of this screen, written when its words change; its point's number in the velocity colour, the sampled point in bold */
 .lb[data-geo] { flex-direction: column; align-items: flex-start; }
 .lb[data-geo]::before { display: none; }
 .lb[data-geo] > span { display: none; }
@@ -82,7 +83,7 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .cm svg { position: absolute; overflow: visible; display: block; }
 .cm path { fill: var(--lb-val); stroke: var(--lb-halo); stroke-width: var(--lb-halo-w); paint-order: stroke fill; stroke-linejoin: round; }
 
-/* a station the slide's words light takes the term's colour (2D .lb.term: the station colour, a step toward the text so it reads on every look) */
+/* a station the slide's words light takes the term's colour (.lb.term: the station colour, a step toward the text so it reads on every look) */
 .lb[data-tone] .lb-name, .lb[data-tone] .lb-val, .lb[data-tone] .lb-unit, .lb[data-tone] .lb-delta { color: color-mix(in srgb, var(--lb-tone) 80%, var(--lb-val)); }
 .lb-anchor[data-tone] { border-color: var(--lb-tone); }
 .lb-lead[data-tone] { background: var(--lb-tone); }
@@ -150,9 +151,16 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb-key[data-st="on"] { opacity: 1; }
 /* (a key that goes fades slowly at first, on the move curve and the glass's own time, so the glass draws back round it and never the other way) */
 .lb-key[data-st="out"] { transition-duration: var(--d-small); transition-timing-function: var(--ease-move); }
-.lb-key-out { position: absolute; right: 0; bottom: 0; pointer-events: none; }
+/* (max-content: once no key stands in the flow the wrap is 0 wide, and a leaving key would wrap its words into that) */
+.lb-key-out { position: absolute; right: 0; bottom: 0; width: max-content; pointer-events: none; }
 /* the hairline between the key and the buttons (option B): 1 px, 14 px of key padding on its left and the cell's own air on its right; it fades and clips with its key */
 .lb-key-wrap:not([data-at="on-pill"]) .lb-key::after { content: ""; position: absolute; right: 0; top: 10px; bottom: 10px; width: 1px; background: color-mix(in srgb, var(--text) 24%, transparent); }
+/* "Teaching card on top": the key stands bare on the figure, under the cards as the labels are, haloed as they are; it glides with the card under it (key-dock.ts placeKey) */
+.lb-key-layer[data-figure] { z-index: var(--z-tags, 5); }
+.lb-key-wrap[data-glide][data-at="on-figure"] { transition: transform var(--d-card-in) var(--ease-arrive); }
+.lb-key-wrap[data-at="on-figure"] .lb-key { clip-path: none; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
+.lb-key-wrap[data-at="on-figure"] .lb-key::after { content: none; }
+.lb-key-wrap[data-at="on-figure"] .lb-key-out { right: auto; left: 0; }
 .lb-key[data-form="line"] { flex-direction: row; justify-content: flex-start; }
 .lb-key[data-form="stack"] { flex-direction: column; align-items: flex-start; gap: .2em; max-width: var(--lb-key-room, none); }
 /* where a phone's row is narrower than a row of the key, the row wraps (the unit under the name, the swatches in two rows, the bar shorter) and the key grows taller: it never
@@ -173,8 +181,14 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb-key b { font-weight: 600; color: var(--text); margin-right: .1em; }
 .lb-key b .lb-unit { font-weight: 400; color: var(--text-2); margin-left: .12em; white-space: nowrap; }   /* (a space, then .12 em: the .4 em between name and unit, and nothing at a wrapped line's start) */
 .lb-key b .lb-unit[data-alone] { margin-left: 0; }   /* (the unit the lens counts in, said once here: the figure's reading labels stand bare, unit-rule.ts) */
-.lb-key .lb-bar { width: var(--lb-key-bar-w, 4.4em); height: var(--lb-key-bar-h, .55em); border-radius: 999px; flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent); }
+.lb-key :is(.lb-bar, .lb-ruled-bar, .lb-sw) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent); }
+.lb-key .lb-bar { width: var(--lb-key-bar-w, 4.4em); height: var(--lb-key-bar-h, .55em); border-radius: 999px; flex: none; }
 .lb-key .lb-bar.lb-half { width: calc(var(--lb-key-bar-w, 4.4em) / 2); }   /* (a scale whose legend names its middle: Velocity's Normal, Change's 0) */
+/* the one-line key's scale (Mohammad, 23 Dec 2026): a long bar, each of the legend's numbers under its place with a tick up to it, so a colour is read as a number from the back row */
+.lb-key .lb-ruled { position: relative; display: block; flex: none; width: var(--lb-key-ruled-w, 12em); height: 1.75em; font-variant-numeric: tabular-nums; }
+.lb-key .lb-ruled-bar { position: absolute; inset: 0 0 auto; height: var(--lb-key-bar-h, .5em); }
+.lb-key .lb-ruled-n { position: absolute; bottom: 0; transform: translateX(-50%); font-size: var(--lb-key-num, .9em); line-height: 1; color: var(--text); white-space: nowrap; }
+.lb-key .lb-ruled-n::before { content: ""; position: absolute; left: 50%; bottom: 1em; width: 1px; height: .3em; background: var(--text-2); }
 .lb-key .lb-ends { display: inline-flex; align-items: center; gap: .4em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .lb-key .lb-items { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: .55em; min-width: 0; }
 .lb-key .lb-k { display: inline-flex; align-items: center; gap: .35em; white-space: nowrap; }
@@ -192,7 +206,7 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .lb-key[data-form="stack"] .lb-ends[data-under] .lb-mid { grid-column: 1 / -1; justify-self: center; }
 /* (a row too narrow even for the ends and the middle: the middle word takes a line of its own) */
 .lb-key[data-form="stack"] .lb-ends[data-under="3"] .lb-mid { grid-row: 3; }
-.lb-key .lb-sw { width: var(--lb-key-sw-w, 1.1em); height: var(--lb-key-sw-h, .4em); border-radius: var(--lb-key-sw-r, .2em); flex: none; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 16%, transparent); }
+.lb-key .lb-sw { width: var(--lb-key-sw-w, 1.1em); height: var(--lb-key-sw-h, .4em); border-radius: var(--lb-key-sw-r, .2em); flex: none; }
 
 /* ── the keyboard walk: real buttons, out of sight, one per vessel; the figure shows the focus as the vessel's highlight ── */
 .lb-walk { position: fixed; left: 0; top: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -201,10 +215,10 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 
 
 /* ── what a slide stands on the figure besides the names (figure-cards.ts): a mark's words, a site's reading, a numbered step, a caliper. The card is the catheter's
-   (.cl); a step is its round form; the portal blood's split is the 2D app's own markup, styled by its lifted rules (.cath-label.site.split). ── */
+   (.cl); a step is its round form; the portal blood's split is plain markup, styled by its lifted rules (.cath-label.site.split). ── */
 .cl[data-fig="mark"] .cl-k { letter-spacing: 0; }
 .cl[data-fig="step"] { justify-content: center; align-items: center; padding: 0; }   /* (centred both ways: the base rule's baseline alignment left a lone number at the top of its box; Inter's digits are centred on the line box at line-height 1) */
-/* the portal blood's split stands at the corner the placer gave it (figure-cards.ts paintSplit writes translate3d(x0, y0)): the 2D label rule `.cath-label` also shifts it by translate: -50% calc(-100% - 18px), which put it half its width
+/* the portal blood's split stands at the placer's corner (paintSplit writes translate3d(x0, y0)): the `.cath-label` rule shifts it by translate: -50% calc(-100% - 18px), which put it half its width
    left of its box (its words cut by the screen's edge, "PORTAL BLOOD" and the percent unreadable) and a card's height above it (over the LIVER name and the stent's tag; Encephalopathy capture 572259fd, slides 2, 3.2, 10.2) */
 /* a step's number is words (Mohammad, 23 Nov, option 4 of the step-disc mocks): a bold numeral in the text colour with the names' halo, no face, no glass. 1.75 x the names' size (21 px at 12), centred
    in the box the old round face had, so it stands where it stood; the leader and its dot are unchanged. docs/approved/step-markers.md */
@@ -212,14 +226,14 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .cl-cal { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 .cl-cal[data-on] { visibility: visible; }
 .cl-cal-line { position: absolute; left: 0; top: 0; width: 1px; height: 2px; margin-top: -1px; transform-origin: 0 50%; background: var(--text); will-change: transform; }
-/* the Circuit's bracket under a span of stations (2D .fx-span-line: the quiet ink, 1.6 px, round ends): its line and a tick at each end, each a thin bar moved by transform */
+/* the Circuit's bracket under a span of stations (.fx-span-line: the quiet ink, 1.6 px, round ends): its line and a tick at each end, each a thin bar moved by transform */
 .cl-span { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
 .cl-span[data-on] { visibility: visible; }
 .cl-span-seg { position: absolute; left: 0; top: 0; width: 1px; height: 1.6px; margin-top: -0.8px; transform-origin: 0 50%; background: var(--text-2); will-change: transform; }
 .cl-cal-tick { position: absolute; left: 0; top: 0; width: 2px; height: 12px; margin: -6px 0 0 -1px; background: var(--text); will-change: transform; }
 
 /* ── the Tests devices' readings (probe-labels.ts decides, probe-labels-dom.ts writes transform and opacity only) ──
-   The FibroScan probe's screen: the stiffness and "kPa" on its display, turned with its body (2D .scan-probe .sp-read, .sp-unit: 12 px, the number at 700, the unit at 600, the orange of the
+   The FibroScan probe's screen: the stiffness and "kPa" on its display, turned with its body (.scan-probe .sp-read, .sp-unit: 12 px, the number at 700, the unit at 600, the orange of the
    waves darkened). The Doppler gate's callout: the vessel's name, its velocity and the unit, set as a station's label is (the same halo, ink and type), fading with the probe. */
 .pl { position: absolute; left: 0; top: 0; opacity: 0; visibility: hidden; will-change: transform, opacity; white-space: nowrap; transform-origin: 0 0; line-height: 1; }
 .pl[data-on] { visibility: visible; }
@@ -245,8 +259,8 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 .wb-halo { stroke: color-mix(in srgb, var(--lb-halo) 50%, transparent); stroke-width: calc(var(--wb-w) + 3px); }
 .wb-path { stroke: var(--lb-val); stroke-width: var(--wb-w); }
 
-/* ── a slide's callout, as the 2D app draws it (every callout of a slide: a thick ring on the place, a leader of the same stroke, the words in the same colour, no card; lobule-zoom.js callEl,
-   callLine, callRing; `small.call`: stroke 4, danger / accent / quiet ink). The marks on a vessel or an organ (block, treat) are 2D's solid pill in the same colour. ── */
+/* ── a slide's callout, (every callout of a slide: a thick ring on the place, a leader of the same stroke, the words in the same colour, no card; lobule-zoom.js callEl,
+   callLine, callRing; `small.call`: stroke 4, danger / accent / quiet ink). The marks on a vessel or an organ (block, treat) are a solid pill in the same colour. ── */
 .lz-co { position: absolute; left: 0; top: 0; pointer-events: none; --co: var(--cl-danger, var(--danger)); --co-ink: var(--cl-danger-ink, var(--danger)); }
 .lz-co[data-tone="accent"] { --co: var(--accent); --co-ink: var(--accent); }
 .lz-co[data-tone="wedge"] { --co: var(--tr-wedge); --co-ink: var(--tr-wedge-ink); }

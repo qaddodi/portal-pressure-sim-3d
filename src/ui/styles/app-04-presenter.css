@@ -2,7 +2,7 @@
 /* Presenter (presenter.js): projector-first slides on the live model. Sizes follow the screen's height,
    so a 720-line and a 1080-line projector show the same slide. The words sit at the left, the data at the
    right; the figure frames itself in the space between (data-safe, --pz-l/--pz-r for the lobule). */
-.app.presenting .stage-bar, .app.presenting #zoomPill, .app.presenting .action-card, .app.presenting .stage-clock, .app.presenting .cmp-badge { display: none; }
+.app.presenting .stage-bar, .app.presenting #zoomPill, .app.presenting .cmp-badge { display: none; }
 .app.presenting #stageView { z-index: 0; transition: opacity var(--d-surface) var(--ease); }   /* its own layer, so the slide's shade can lie over it and under the credit */
 /* The figure's dip as a case card comes up (presenter.js pz-out): every layer of the stage view but the canvas, whose share dips as an alpha in its
    present (stage-dive.js dipSync, the same .22, D_SURFACE and curve), so the glass drawn in the canvas keeps its strength. (The view's own opacity
@@ -60,7 +60,6 @@
 .pz-data .pz-tile { background: color-mix(in srgb, var(--white) 78%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 8%, transparent); }
 :root[data-theme="soft"] .pz-data .pz-tile { background: var(--tile-bg); box-shadow: inset 0 0 0 1px var(--tile-edge); }
 :root[data-theme="dark"] .pz-data .pz-tile { background: color-mix(in srgb, var(--black) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 7%, transparent); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) .pz-data .pz-tile { background: color-mix(in srgb, var(--black) 30%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--white) 7%, transparent); } }
 /* (No soft cloud behind the teaching words: the 10 px page-colour halo is gone, owner ruling Q13, 3 Dec, docs/approved/unasked-glows.md. The card's glass keeps them legible.) */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-data.pz-data { background: var(--glass-tint); } }
 @media (prefers-reduced-transparency: reduce) { .pz-data.pz-data { background: color-mix(in srgb, var(--surface) 96%, transparent); } .pz-data.pz-data { background: var(--surface-2); } .pz-data .pz-tile { background: var(--surface); } }
@@ -72,8 +71,6 @@
 .pz-panel.pz-leave { opacity: 0; transform: translateY(-6px); }
 /* The teaching card leaves and arrives like the data card: a fade with a short slide toward its own edge, same timing. */
 .pz-text.pz-leave { opacity: 0; transform: translateX(-18px); }
-/* New cards built and fitted unseen; their entrance plays once they are at their final size. */
-.pz.pz-prep .pz-text > * { animation-play-state: paused !important; }
 /* The teaching card comes in as one piece, like the data card: same pace, same start, no line-by-line stagger. */
 /* The data card comes in with the words (same pace, same start), never ahead of them. */
 .pz-data:not(.pz-hide) { transition-duration: var(--d-surface); transition-delay: .12s; }
@@ -89,8 +86,10 @@
   --s-cap: max(12px, calc(clamp(12px, calc(1.733 * var(--pzh)), 21px) * var(--ts, 1) * var(--pk, 1) * var(--pz-bk, 1)));
   --s-body: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1) * var(--pk, 1) * var(--pz-bk, 1)); --s-lab: calc(clamp(14px, calc(2.022 * var(--pzh)), 24.5px) * var(--ts, 1) * var(--pk, 1) * var(--pz-bk, 1));
   --s-val: calc(clamp(20px, calc(3.178 * var(--pzh)), 38.5px) * var(--ts, 1) * var(--pk, 1) * var(--pz-bk, 1)); }
+.pz.pz-card:not(.stack):not(.low) :is(.pz-text, .pz-panel) { --slide-words: max(17px, calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1) * var(--pk, 1) * var(--pz-bk, 1) * .96)); }
 .pz.stack, .pz.stack .pz-text, .pz.stack .pz-panel { --s-cap: calc(var(--t-cap) * var(--ts, 1) * var(--pk, 1)); --s-lab: calc(var(--t-lab) * var(--ts, 1) * var(--pk, 1)); --s-body: calc(var(--t-body) * var(--ts, 1) * var(--pk, 1));
-  --s-val: calc(var(--t-val) * var(--ts, 1) * var(--pk, 1)); --s-big: calc(var(--t-big) * var(--ts, 1) * var(--pk, 1)); --s-title: calc(var(--t-title) * var(--ts, 1) * var(--pk, 1)); }
+  --s-val: calc(var(--t-val) * var(--ts, 1) * var(--pk, 1)); --s-big: calc(var(--t-big) * var(--ts, 1) * var(--pk, 1)); --s-title: calc(var(--t-title) * var(--ts, 1) * var(--pk, 1));
+  --slide-head: calc(var(--t-val) * var(--ts, 1) * var(--pk, 1) * 1.11); --slide-words: calc(var(--t-lab) * var(--ts, 1) * var(--pk, 1) * .973); }   /* (the slide's title and line: device.ts SLIDE_TYPE; app-05 reads them) */
 /* A phone: the slide's words (its bottom panel, and the title panel) 1.45 times the roles' size upright: a 17.4 px body and a
    23.2 px title on a 390 px phone (Mohammad, 17 Oct: "17 px body"; 1.7 before, a 20.4 px body that took most of the screen); the
    data card keeps the roles' size. An upright iPad its own 1.39, a 19 px body as on an iPad held sideways (it took the phone's
@@ -104,7 +103,7 @@
 .pz.low .pz-text { --pk: 1.4; --s-cap: calc(var(--t-cap) * var(--ts, 1) * var(--pk)); --s-lab: calc(var(--t-lab) * var(--ts, 1) * var(--pk)); --s-body: calc(var(--t-body) * var(--ts, 1) * var(--pk));
   --s-val: calc(var(--t-val) * var(--ts, 1) * var(--pk)); --s-big: calc(var(--t-big) * var(--ts, 1) * var(--pk)); --s-title: calc(var(--t-title) * var(--ts, 1) * var(--pk)); }
 .pz.low .pz-text .pz-h { font-size: var(--s-val); }
-.pz.low .pz-text :is(.pz-line, .pz-kick, .pz-check) { font-size: var(--s-lab); }
+.pz.low .pz-text :is(.pz-line, .pz-kick, .pz-check) { font-size: calc(var(--s-lab) * var(--words-k, 1)); }
 .pz.low .pz-text .pz-check { --pzc-fs: var(--s-lab); }
 .pz.low .pz-text .pz-eq math { font-size: calc(var(--s-lab) * 1.1 * var(--eq-k, 1)); }
 /* A phone held sideways, fitted to its 390 px of height (Mohammad, 3 Nov 2026, "size the cards so they fit iPhone landscape"): the Mac and iPad
@@ -121,7 +120,7 @@
   --s-body: calc(clamp(17px, calc(2.311 * var(--pzh)), 28px) * var(--ts, 1)); --s-val: calc(clamp(20px, calc(3.178 * var(--pzh)), 38.5px) * var(--ts, 1)); }
 .pz-kick { display: flex; align-items: center; gap: .55em; font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--site-ink, var(--text-3)); }
 /* The site tag above a slide's title: which level the block sits at, a quiet pill in the level's colour, smaller than any text on the card. */
-.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em .6em; border-radius: var(--r-pill); font: 600 max(var(--t-cap), calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--site) 80%, var(--text)); background: color-mix(in srgb, var(--site) 13%, transparent); }
+.pz-site { align-self: flex-start; display: inline-flex; align-items: center; gap: .45em; margin-bottom: -.15em; padding: .2em 0; font: 600 max(var(--t-cap), calc(var(--s-cap) * .75))/1.1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: color-mix(in srgb, var(--site) 80%, var(--text)); }
 .pz:not(.stack) .pz-site { font-size: var(--s-cap); }   /* (a wide screen: the caption's size, the smallest on the card, never under 12 px) */
 /* The deck's short name (presenter.js deckTab): a tab in the top right corner of the teaching card's glass and of a visual
    slide's card, a darker patch of the card itself, flush with its top and right edges (the card's corner rounds its top right),
@@ -130,13 +129,12 @@
    A laptop's or tablet's: about three quarters of the card's padding tall (--pz-cp), its words about half of that. A phone
    on its side: its full-height panel's top right, above the words' top gap. */
 .pz-shade, .pz-panel { --pz-tabf: calc(12px * var(--ts, 1)); --pz-tabh: calc(var(--pz-tabf) * 1.85); --pz-tab-bg: color-mix(in srgb, var(--text) 8%, transparent); }
-:is(.pz-shade.pz-card:not(.stack):not(.low), .pz:not(.stack):not(.low) .pz-panel) { --pz-tabh: calc(var(--pz-cp) * .72); --pz-tabf: max(12px, calc(var(--pz-tabh) * .56)); }
+:is(.pz-shade.pz-card:not(.stack):not(.low), .pz:not(.stack):not(.low) .pz-panel) { --pz-tabh: calc(var(--pz-cp) * .72); --pz-tabf: max(12px, calc(var(--pz-tabh) * .56 + var(--room) * .02)); }
 /* (A phone's deck tab is never wider than its card: 24 capitals at most (presenter.js deckTab) with the tab's padding are 18.5 times its size upright and 18.2 on its side.
    At a large text size it grows as far as that and stops, never under 12 px; at the standard size it is 12 px on every phone, as it was.) */
 .pz-shade.stack, .pz.stack .pz-panel { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((100vw - 32px) / 18.5))); }
 .pz-shade.low { --pz-tabf: min(calc(12px * var(--ts, 1)), max(12px, calc((var(--pz-cw) - 16px) / 18.2))); }
 :root[data-theme="dark"] :is(.pz-shade, .pz-panel) { --pz-tab-bg: rgb(var(--black-rgb) / .26); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]):not([data-theme="soft"]) :is(.pz-shade, .pz-panel) { --pz-tab-bg: rgb(var(--black-rgb) / .26); } }
 /* (A laptop or tablet card with a tab: half a tab's height of air between the tab strip and the title, presenter.js layout toggles pz-tabgap.) */
 /* (The tab gap is part of the card's cap, not overflow: the cap grows by the gap so the words keep their room and never shrink for it.) */
 .pz-tabname { position: absolute; top: 0; right: 0; z-index: 1; height: var(--pz-tabh); display: flex; align-items: center; padding: 0 calc(var(--pz-tabh) * .55 - .05em) 0 calc(var(--pz-tabh) * .55); border-radius: 0 var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5); background: var(--pz-tab-bg); font: var(--caps-w) var(--pz-tabf)/1 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; white-space: nowrap; color: var(--text-2); pointer-events: none; user-select: none; }
@@ -166,35 +164,21 @@
 /* No rule under the title (17 Oct): its old room stays as space before the body. */
 .pz-text .pz-h, .pz-ph .pz-h { padding-bottom: calc(.3em + 2px); }
 .pz.stack .pz-h { padding-bottom: calc(.22em + 2px); }
-.pz-line { margin: 0; font: 400 var(--s-body)/1.4 var(--font-ui); color: var(--text-2); text-wrap: pretty; }
+/* (Settings › Text size Large: a teaching card's words only; the number is shared/words-size.ts WORDS_LARGE) */
+:root[data-words="large"] .pz-text { --words-k: 1.2; }
+.pz-text .pz-line[data-plain] { --words-k: 1; }
+.pz-line { margin: 0; font: 400 calc(var(--slide-words, var(--s-body)) * var(--words-k, 1))/1.4 var(--font-ui); color: var(--text-2); text-wrap: pretty; }
 /* A revealing slide's line (reveal.js): every clause is laid out from the start, so the card never refits; those not shown yet are transparent and fade in one by one. */
 /* Body emphasis: key terms in the heading colour, values in a quiet pill with even figures. */
 .pz-line b { font-weight: 600; color: var(--text); }
-/* A slide's colour key (presenter.js keyNodes), a small frosted pill on the figure, not in the teaching card: the lens named, then its
-   ends, as the Explore legend shows them. src/ui/figure-key.js puts it on bare background, never over a vessel or a card; it
-   sits on one line, or stacked in a short column where the line will not fit. It fades in and out, and never takes a tap.
-   Its shell is the nav pill's, in every theme and on every screen: the same glass, outline, edge highlight, shadow, 16 px corners
-   and 14 px sides (Mohammad, 17 Oct: "Unify the style of those pills"). */
-.pz-fk { position: absolute; left: 0; top: 0; translate: var(--fx, 0px) var(--fy, 0px); display: flex; flex-wrap: nowrap; align-items: center; gap: .55em; box-sizing: border-box; padding: .22em 14px .26em; border-radius: var(--r-card); white-space: nowrap; font: 400 max(var(--t-cap), calc(var(--s-cap) * .9))/1.25 var(--font-ui); color: var(--text-2); --gl-tint: var(--glass-tint); background: var(--gl-tint); border: 1px solid color-mix(in srgb, var(--text) 10%, transparent); box-shadow: inset 0 0 0 1px var(--glass-edge), var(--glass-shadow); pointer-events: none; opacity: 0; transition: opacity var(--d-small) var(--ease); }
-.pz-fk.on { opacity: 1; transition: opacity var(--d-surface) var(--ease) .12s; }   /* (in with the teaching card: its pace and start, presenter.js cardsIn; out at the card's own .32 s) */
-.pz-fk[hidden] { display: none; }
-.pz-fk b { font-weight: 600; color: var(--text); margin-right: .1em; }
-.pz-fk.col { flex-direction: column; align-items: flex-start; gap: .12em; padding: .35em 14px .4em; }   /* (a key's named swatches, kept together: presenter.js keyNodes) */
 /* A key that wraps beside a phone's nav pill: its name on one line, its swatches together on the next (wrapped, evenly, only when
    even a line of their own is too narrow: presenter.js balanceKey). */   /* ("Low ▬▬ High": the pressure-drop key's ends, at the key's own size, 12 px or more) */   /* (a swatch's short name, shown only where a phone's key needs it beside the pill: presenter.js fitKey) */   /* (name and swatches flow over the two lines together) */
-@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .pz-fk { background: var(--glass-tint); } }
-@media (prefers-reduced-transparency: reduce) { .pz-fk { background: color-mix(in srgb, var(--surface) 96%, transparent); } }
-.app.pz-hi .pz-fk { background: color-mix(in srgb, var(--surface) 92%, transparent); border-color: color-mix(in srgb, var(--text) 32%, transparent); }
 /* (A slide with a colour key keeps its words' card to half the screen on a phone: the key is about the figure, so the figure must stay in view; the words fit a little smaller.) */
 /* (the card's caption words: a caveat, and a time-lapse's "Model, accelerated" line, which takes the caption's type and ink, 4 Dec) */
 .pz-caveat, .pz-lapse .pzl-model { margin: .5em 0 0; font: 400 var(--s-cap)/1.4 var(--font-ui); color: var(--text-3); text-wrap: pretty; }
-.pz-val { display: inline-block; padding: .02em .42em .06em; border-radius: var(--r-pill); background: color-mix(in srgb, var(--text) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent); font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; }
-/* Every pill (value or view name) is one box: the same size, line height and padding, so they match in height; slim enough to sit
-   inside the line's own 1.4 spacing, so a line holding one is spaced like any other and pills on adjacent lines never touch (M3).
-   Room after it, none before (the space before it is its gap, and a pill that starts a line sits on the text's edge), and only a
-   hair before a stop after it ("11.6 mmHg." not "11.6 mmHg ."). */
-.pz-val, .pz-term { display: inline-block; box-sizing: border-box; padding: .04em .45em; margin-inline: 0 .14em; font-size: 1em; line-height: 1.15; vertical-align: baseline; }
-.pz-stop > :is(.pz-val, .pz-term) { margin-inline-end: .08em; }
+.pz-val { display: inline-block; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--text); white-space: nowrap; -webkit-text-stroke: 0 currentColor; transition: color var(--d-small) var(--ease), -webkit-text-stroke-width var(--d-small) var(--ease); }
+/* A value or a term in a line is one box of the same line height with no side room (they are words, not pills), so a line holding one is spaced like any other. */
+.pz-val, .pz-term { display: inline-block; box-sizing: border-box; padding-block: .04em; padding-inline: 0; margin-inline: 0; font-size: 1em; line-height: 1.15; vertical-align: baseline; }
 .pz-eq { margin: 0; color: var(--text); text-align: center; }   /* (the equation sits centred in the card, on every device, look and talk; its legend line and the words stay left, 3 Dec) */
 .pz-eq math { font-family: "STIX Two Math", "Cambria Math", "Latin Modern Math", math; font-size: calc(var(--s-val) * var(--eq-k, 1)); math-style: normal; }
 .pz:not(.stack) .pz-eq math { font-size: calc(var(--s-body) * 1.15 * var(--eq-k, 1)); }   /* (a wide screen: a little above the line's size, as on a phone; STIX runs small) */
@@ -206,29 +190,27 @@
    never under 12 px. Its baseline is its numeral's (the grid's first item), so the numeral stands on the words' baseline and the circle
    centres on their x-height; the negative block margin keeps the circle inside the line's own 1.4 spacing, so a line holding one is
    spaced like any other. No gap before it (the space ahead of it is its gap). */
-.pz-step { display: inline-grid; place-items: center; box-sizing: border-box; min-width: 1.5em; height: 1.5em; padding: 0 .3em; margin-block: -.3em; border-radius: var(--r-pill); background: var(--text); color: var(--stage-bg); font-family: var(--font-ui); font-size: max(12px, .68em); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.pz-stop > .pz-step { margin-inline-end: .1em; }
-.app.pz-hi .pz-val { background: color-mix(in srgb, var(--text) 12%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 55%, transparent); }
+.pz-step { display: inline; box-sizing: border-box; min-width: 0; padding: 0 .08em; color: var(--text); font-family: var(--font-ui); font-size: max(12px, .9em); font-weight: 700; line-height: 1; font-variant-numeric: proportional-nums lining-nums; white-space: nowrap; }
+.pz-stop .pz-step { padding-inline-end: 0; }
+.app.pz-hi .pz-val { -webkit-text-stroke-width: .035em; }
 /* A pill in a station's colour (--tone): a live value ({pv}) or a term that points at the figure ([portal vein](pv)). */
-.pz-val.tone, .pz-term { background: color-mix(in srgb, var(--tone) 15%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 50%, transparent); color: color-mix(in srgb, var(--tone) 72%, var(--text)); }
-.pz-val.tone { transition: none; }
+.pz-val.tone, .pz-term { color: color-mix(in srgb, var(--tone) 72%, var(--text)); }
 /* A filled pill rated as its tile is (data-rate: ok, mid, hi) is tinted in its tile bar's colour, the number a little deeper so it
    reads on both themes. */
 .pz-val.tone[data-rate] { color: color-mix(in srgb, var(--tone) 82%, var(--text)); }
 .pz-val.tone[data-rate="ok"] { color: var(--text); } .pz-val.tone[data-rate="mid"] { color: var(--text); } .pz-val.tone[data-rate="hi"] { color: var(--danger-ink); }   /* (a rated pill's number is its status ink, the one red, amber and green every tile, label and chart takes) */
-.pz-term { border-radius: var(--r-pill); font-weight: 600; white-space: nowrap; }
+.pz-term { display: inline; padding: 0; margin: 0; font-weight: 600; white-space: nowrap; }
 /* A word that points at the figure ([portal vein](pv)) is not a pill: coloured text in its station's colour, no underline
    (Mohammad, 17 Oct: "Underline terms", then "Remove the underlining please"). Pills stay for numbers and view names; disease
    names keep their violet. */
-.pz-term:not(.pz-lens-t) { display: inline; padding: 0; margin: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 600; color: color-mix(in srgb, var(--tone) 80%, var(--text)); }
-.app.pz-hi .pz-term:not(.pz-lens-t) { box-shadow: none; color: color-mix(in srgb, var(--tone) 65%, var(--text)); }
+.pz-term:not(.pz-lens-t) { color: color-mix(in srgb, var(--tone) 80%, var(--text)); }
+.app.pz-hi .pz-term:not(.pz-lens-t) { color: color-mix(in srgb, var(--tone) 65%, var(--text)); }
 /* A disease name: a soft tinted pill, inline and with no vertical padding that counts, so a line never grows or shifts. */
-.pz-dz { padding: 0 .3em; margin-inline: -.04em; border-radius: .5em; font-weight: 600; color: color-mix(in srgb, var(--disease) 62%, var(--text)); background: color-mix(in srgb, var(--disease) 14%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--disease) 36%, transparent); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.pz-dz { font-weight: 600; color: color-mix(in srgb, var(--disease) 62%, var(--text)); }
 /* In a title the name is only tinted: a box round big, tightly leaded letters would be clipped at the card's top. */
-.pz-h .pz-dz { padding: 0; margin: 0; background: none; box-shadow: none; border-radius: 0; font-weight: inherit; color: inherit; }   /* (titles stay one colour; disease names keep their violet in the body) */
+.pz-h .pz-dz { font-weight: inherit; color: inherit; }   /* (titles stay one colour; disease names keep their violet in the body) */
 /* A cut-off ({>=10 mmHg}): an outline, no fill. Filled is this patient, outlined is the rule. */
-.pz-val.cut { background: transparent; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--text) 45%, transparent); color: var(--text-2); }
-.app.pz-hi .pz-val.tone, .app.pz-hi .pz-term { box-shadow: inset 0 0 0 1.5px var(--tone); }
+.pz-val.cut { color: var(--text-2); font-weight: 500; }
 .pz-sub { display: block; margin-bottom: .55em; font: var(--caps-w) var(--s-cap)/1.2 var(--font-ui); letter-spacing: var(--caps-ls); text-transform: uppercase; color: var(--text-3); }
 /* A slide's causes: one plain line in the small size, its heading inline (no pills: four pills took four rows). */
 .pz-causes { margin: 0; font: 400 var(--s-cap)/1.4 var(--font-ui); color: var(--text-2); text-wrap: pretty; }
@@ -347,11 +329,10 @@
 .pz-ab { display: flex; flex-wrap: wrap; gap: 6px; padding: 5px; width: fit-content; max-width: 100%; background: color-mix(in srgb, var(--surface) 92%, transparent); border: 1px solid var(--border); border-radius: 22px; box-shadow: var(--shadow-2); pointer-events: auto; }
 /* (In the teaching card the switch sits centred, with no shadow: the card's own layer clipped a shadow to a hard-edged box.) */
 .pz-text .pz-ab { margin-inline: auto; align-self: center; box-shadow: none; background: none; border-color: transparent; }   /* (in the card: no track round the choices, the card is their ground; DG4 17 Oct) */   /* (what the choices change, above them: variant-toggle.js) */
-.pz-abb { appearance: none; border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); border-radius: var(--r-control); padding: .5em 1.05em; min-height: max(40px, var(--hit)); font: 600 var(--s-lab)/1.1 var(--font-ui); color: var(--text-2); background: color-mix(in srgb, var(--surface) 55%, transparent); cursor: pointer; transition: scale var(--d-flip) var(--ease); }
+.pz-abb { appearance: none; border: 1px solid transparent; border-radius: var(--r-control); padding: .5em 1.05em; min-height: max(40px, var(--hit)); font: 600 var(--s-lab)/1.1 var(--font-ui); color: var(--text-2); background: color-mix(in srgb, var(--text) 8%, transparent); cursor: pointer;
+  transition: scale var(--d-flip) var(--ease), background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
 @media (hover: hover) { .pz-abb { --hv-bg: var(--hairline); } .pz-abb:hover::before { opacity: 1 } .pz-abb:hover { color: var(--text); } }
-/* Each option is its own outlined button, so it reads as something to tap; the chosen one is in full ink with an accent edge, the others grey.
-   No shared track and no filled pill, an iOS switch's look (DG4, 17 Oct). */
-.pz-abb[aria-pressed="true"] { color: var(--text); border-color: var(--accent); box-shadow: inset 0 0 0 .5px var(--accent); }
+/* Each option is its own soft chip, so it reads as something to tap, with no shared track (DG4, 17 Oct); the chosen one wears the raised key (surface/button.css). */
 .pz-strain-b { touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; min-width: 11em; }   /* (hold-to-strain: a long press on a phone must not select, scroll or open a menu) */
 /* A procedure's steps (presenter.js procEl): a line of words, each after the slides' own step circle, progress only (Next plays
    them). The step on show takes the text colour and an accent circle, the rest stay quiet; only colours change, so the line never
@@ -475,7 +456,6 @@ html.thumb-ui .pz-int-go { align-self: stretch; }
 /* Counter, progress, controls, notes, black screen. */
 .pz-table td.note { font-size: .8em; color: var(--text-2); }
 .pz-table td.blank { color: var(--text-3); }
-.pz-nm { display: inline-block; width: .6em; height: .6em; border: 1.6px solid currentColor; border-radius: 50%; vertical-align: -.02em; box-sizing: border-box; }
 .pz-table .vs { display: block; margin-top: .1em; font: 500 max(var(--t-cap), .7em)/1.2 var(--font-ui); color: var(--text-3); }   /* (never under 12 px: it was 11 on a 1440 Mac, sweep 16 Oct) */
 .pz-table td.none { color: var(--text-3); font-size: .85em; }
 .pz-table thead abbr { text-decoration: none; cursor: help; }
@@ -519,7 +499,7 @@ html.thumb-ui .pz-int-go { align-self: stretch; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table table { font-size: var(--s-body); }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tr { display: grid; grid-template-columns: minmax(7.5rem, 1.8fr) repeat(var(--nc, 7), minmax(0, 1fr)) var(--asc-w, 0px); align-items: center; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table td[colspan="2"] { grid-column: span 2; }
-:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th.num { padding-inline: 2px; font-size: var(--t-cap); letter-spacing: var(--ls-tight); }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, css3d-over-2d.css) */
+:where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead th.num { padding-inline: 2px; font-size: var(--t-cap); letter-spacing: var(--ls-tight); }   /* (12 px: where a column is too narrow for the word the heads wrap, slant or stagger, base-overrides.css) */
 
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table tbody th[scope="row"] { padding-right: 8px !important; }
 :where(:root[data-layout="phone"], :root[data-layout="tablet-tall"]) .pz-table thead { position: sticky; top: -16px; z-index: 2; }   /* (the card's padding: the heads stick to its top edge) */

@@ -9,7 +9,7 @@ import { chainOf, sequencer, type StepResult } from '../src/decks/hp/numbers.ts'
 import { loadSource } from '../src/decks/source.ts';
 import { afterProcedureFp } from '../src/ui/deck/proc-after.ts';
 import { eventGraphOf, evSample } from '../src/ui/charts/evgraph/model.ts';
-import { specOf, procKindOf } from '../src/scene/procedures/copied/proc-anim.js';
+import { specOf, procKindOf } from '../src/scene/procedures/kit/proc-anim.js';
 import type { Seq } from '../src/ui/talk/variant-state.ts';
 import type { CopiedSlide } from '../src/decks/hp/types.ts';
 

@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { PerspectiveCamera, Plane, Raycaster, Vector2, Vector3, Vector4, WebGLRenderTarget, type Material } from 'three';
 import { DOF_BAND_RUN_MIN, DOF_COPY_FS, DOF_GATHER_FS, DOF_MAX_FRAC, DOF_MIN_WIDTH, DOF_MIX_FROM, DOF_MIX_FS, DOF_MIX_TO, DOF_SPAN, DOF_TAPS, PostDof, bandEase, bandRunPx, cocPx, dofAllowed, dofShare, mixWeight, planeUniform, type DofEnv } from '../src/scene/post-dof.ts';
 import { PostAA } from '../src/scene/post-aa.ts';
-import { installShaderGuard } from '../src/debug/shader-guard.ts';
+import { installShaderGuard } from '../src/scene/gl/shader-guard.ts';
 import { GL_FILES, namedSources, rawPrograms } from '../src/debug/gl-registry.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 import { shaderText } from './shader-text.ts';

@@ -124,7 +124,7 @@ export const COURSES: readonly Course[] = [
     preset: 'pvt-acute', days: 105,
     quiet: ['thr:'],
     steps: [
-      { day: 1, id: 'anticoag', set: { anticoag: true }, detail: 'Started at once, while the clot is fresh, and kept up.' },
+      { day: 1, id: 'anticoag', set: { anticoag: true }, detail: 'Started early, while the clot is fresh, and continued.' },
       { day: 4, id: 'egd', scope: true, note: { title: 'Endoscopy for varices', detail: 'Looking for varices with the portal pressure up: small varices, with red wale marks.', sev: 'danger' } },
     ],
     story: 'A fresh clot in the main portal vein. Anticoagulation from Day {anticoag}; the fresh clot partly clears and the pressure comes down.',
@@ -149,7 +149,7 @@ export const COURSES: readonly Course[] = [
     quiet: ['thr:', 'albumin'],
     settle: 14,
     steps: [
-      { day: 2, id: 'anticoag', set: { anticoag: true }, detail: 'Started at once.' },
+      { day: 2, id: 'anticoag', set: { anticoag: true }, detail: 'Started at diagnosis.' },
       // (Day 30, not 60, since hales-engine cc0898f put the preset on diuretics (EASL 2016, Baveno VIII 8.31 to 8.35: medical therapy first): the engine's anticoagulation lyses
       // the clot a little each day, and on diuretics the belly follows it, so by Day 60 the fluid had fallen from 7.7 to 3.1 L before any angioplasty, and anticoagulation alone
       // cleared it by Day 150. After four weeks the fluid has not given way to medical therapy (7.6 L): the angioplasty, not the lysis, is what clears it)
@@ -408,7 +408,6 @@ export const COURSES: readonly Course[] = [
   },
 ];
 
-export const courseOf = (id: string): Course | undefined => COURSES.find((c) => c.id === id);
 /** The day of each named step. */
 export const dayOfStep = (c: Course, id: string): number => c.steps.find((s) => s.id === id)?.day ?? NaN;
 /** The story with each {id} put to its step's day. */

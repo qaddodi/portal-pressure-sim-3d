@@ -37,9 +37,9 @@ test('the toon program draws no flow marks: a vessel\'s own program draws them (
   assert.ok(!/flowAmount|flowBands|markSpeed|markColor/.test(TOON_FS));
 });
 
-// (19 Nov, owner: "flow marks suck, I want chevrons like the 2D app". The 2D app has one style of flow head and the Blood menu's two choices; the four
+// (19 Nov, owner: "flow marks suck, I want chevrons like the 2D app". There is one style of flow head and the Blood menu's two choices; the four
 // options A to D of the first slice are gone from the vessels. flow.ts stays for the views that still take a mode.)
-test('every drawn vessel carries the 2D app\'s flow heads, faded in; Key chevrons only keeps the portal story', () => {
+test('every drawn vessel carries the flow heads, faded in; Key chevrons only keeps the portal story', () => {
   const s = new CelScene();
   const amt = (id: string) => s.vessels.find((o) => o.edge!.id === id)!.toon.uniforms.flowAmount.value as number;
   run(s, 0, 400);

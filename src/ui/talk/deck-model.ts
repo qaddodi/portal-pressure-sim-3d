@@ -1,12 +1,14 @@
-// The talk's patient: a slide that names one (`model`: a preset and its parameter changes, the 2D deck's `preset` and `params`) has it loaded when the slide comes up;
-// a slide that names none keeps the patient it is on. A start remembers the patient the person was on and leaving puts that patient back (the 2D app's `saved`).
+// The talk's patient: a slide that names one (`model`: a preset and its parameter changes, the deck's `preset` and `params`) has it loaded when the slide comes up;
+// a slide that names none keeps the patient it is on. A start remembers the patient the person was on and leaving puts that patient back.
 import { engine, useEngine } from '../../engine/index.ts';
 import { useUi } from '../ui-store.ts';
 import { useShell } from '../shell/store.ts';
 import { loadPatient } from '../patients/index.ts';
+import { beginNavigation } from '../patients/switching.ts';
 import { patient, setParams, setPresetId } from '../../engine/store.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { snapsOf } from '../../decks/hp/calc.ts';
+import { copiedOf } from '../../decks/hp/copied-of.ts';
 import { MORPH_ONE_MS } from '../../decks/hp/slide-motion.ts';
 import { sendParams } from '../../engine/params-send.ts';
 import { deepMerge } from '../../engine/hales/portal/scenario.js';
@@ -17,7 +19,6 @@ import type { ToWorker } from '../../engine/hales/host/protocol.d.ts';
 import type { SlideModel } from '../../decks/schema.ts';
 import type { Stop, Pos } from '../deck/presenter-machine.ts';
 
-import { clock } from '../../clock/frame.ts';
 export const modelAt = (stops: Stop[], pos: Pos): SlideModel | null => { const s = stops[pos.stop]; return s?.kind === 'slide' ? s.slide.model ?? null : null; };
 
 /** The first slide's patient (the title and the outline stand on it). */
@@ -116,7 +117,7 @@ export function linkModel(): () => void {
     const { stops, pos } = useUi.getState();
     if (!stops.length) return;
     prefetchModel(stops, pos);
-    // (the outline stands on the first slide's patient, as 2D's does: it is in under the start's cover, never dipped in)
+    // (the outline stands on the first slide's patient, it is in under the start's cover, never dipped in)
     const m = modelFor(stops, pos, seen);
     if (m && m !== seen) {
       const blend = seen !== null;   // (the first slide's patient is in before the talk is seen)
@@ -124,16 +125,28 @@ export function linkModel(): () => void {
     }
   };
   sync();
-  return useUi.subscribe((s, p) => { if (s.pos !== p.pos || s.stops !== p.stops) sync(); });
+  // (a talk with no states of its own, one of his, has its patient kept over an aside; the others are put back by their slide's state, decks/hp/link.ts)
+  let kept: Saved | null = null;
+  return useUi.subscribe((s, p) => {
+    if (s.aside && !p.aside) kept = p.deck && !copiedOf(p.deck.id) ? captureSaved() : null;
+    if (p.aside && !s.aside && s.deck && kept) {
+      const was = kept, back = s.pos;
+      kept = null; seen = null; token++;
+      void restoreSaved(was, () => useUi.getState().pos === back).then(sync);
+      return;
+    }
+    if (s.pos !== p.pos || s.stops !== p.stops) sync();
+  });
 }
 
 export interface Saved { preset: string | null; params: unknown }
 /** The patient on the figure now, kept when a talk starts. */
 export const captureSaved = (): Saved => ({ preset: useEngine.getState().presetId, params: patient.params ? structuredClone(patient.params) : null });
-/** Puts the patient back (the preset and its parameters). */
-export async function restoreSaved(s: Saved): Promise<void> {
+/** Puts the patient back (the preset and its parameters), unless `still` says something newer has the figure (a talk, or a patient chosen meanwhile). */
+export async function restoreSaved(s: Saved, still: () => boolean = () => true): Promise<void> {
   if (!s.preset) return;
-  if (!(await loadPatient(s.preset, { as: 'quiet' }))) return;
+  const newest = beginNavigation(), isCurrent = () => still() && newest();
+  if (!(await loadPatient(s.preset, { as: 'quiet', isCurrent })) || !isCurrent()) return;
   if (s.params) sendParams(s.params, { settle: true, replace: true });   // (the base stays the loaded preset's own settings: what he had changed before the talk is still his, listed in Treat)
   useShell.getState().setPatientId(s.preset);
 }

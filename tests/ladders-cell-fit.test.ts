@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { chartScale } from '../src/ui/charts/profile/model.ts';
 
 // Mohammad, 20 Nov (The biggest pressure drop shows where the resistance is, 11/14): each of the six mini-charts overflowed its cell into the next (axes, labels and the HVPG / PPG pills over the neighbours, the right column cut at
-// the card's edge) with a big blank under each. Root cause: 2D draws each cell's chart once at the instrument's own width (--lad-w, one card width) and scales it down as one piece to the cell (presenter-question.js fitChart:
+// the card's edge) with a blank under each. Root cause: each cell's chart is drawn once at the instrument's width (--lad-w) and scales it down to the cell (presenter-question.js fitChart:
 // --lad-k, --lad-s on .pz-cc); the port had the stylesheet and chartScale but never the step that sets them, so k stayed 1.
 test('a chart scaled to its cell is never wider than the cell, and its words never come under 12 px on the screen', () => {
   for (let W = 120; W <= 800; W += 7) for (const w0 of [380, 520, 584, 640]) for (const f0 of [12, 13.5, 15]) {
@@ -34,7 +34,7 @@ test('every cell sets --lad-k and --lad-s on its holder from its own measure, an
 });
 
 // Mohammad, 21 Nov (iPhone, 11/14): the HVPG / PPG pills ran out of the card on the rows with a long site and cause. Root cause: the fit pass strips the cause's size and the 'under' class, then set them back through React state;
-// when a second pass (the observer fires after the first one's own layout change) came out the same, the state did not change, React did not render, and the stripped size and class stayed stripped. 2D (presenter-question.js fitRow) writes both to the DOM at the end of every pass.
+// when a second pass came out the same, the state did not change and the stripped size and class stayed. fitRow writes both every pass.
 test('the first row\'s fit writes the size and the under class to the DOM on every pass, never through state', () => {
   const card = readFileSync('src/ui/charts/ladder/LaddersCard.tsx', 'utf8');
   const head = card.slice(card.indexOf('function CellHead'), card.indexOf('A wide screen'));

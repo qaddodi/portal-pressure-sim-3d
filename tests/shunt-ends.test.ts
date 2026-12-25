@@ -1,10 +1,11 @@
-// A vessel sewn onto a vein (2D SIDE_HOSTS / SINK / FLARED): narrowed to the host's caliber at that end, sunk inside the wall, flared at its heel. The Warren and portocaval shunts have their own rows; every other collateral, shunt and stent end that lands on a wall (within 1.5 radii of a host's axis) gets one generated.
+// A vessel sewn onto a vein (SIDE_HOSTS / SINK / FLARED): narrowed to the host's caliber, sunk, flared at its heel. Warren and portocaval have own rows; every other end within 1.5 radii gets one.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf, tubularOf } from '../src/scene/vessels/shape.ts';
 import { buildTubes } from '../src/scene/vessels/tubes.ts';
-import { endProfile, endProfileFor, endShare, shuntEnds, SHUNT_END_MIN } from '../src/scene/vessels/shunt-ends.ts';
+import { endProfileFor, endShare, SHUNT_END_MIN } from '../src/scene/vessels/shunt-ends.ts';
+import { endProfile, shuntEnds } from '../src/scene/vessels/shape.ts';
 
 const byId = new Map(MAPPED.map((v) => [v.id, v]));
 
@@ -12,7 +13,7 @@ test('the Warren and the portocaval shunt keep their own rows; a permanent vesse
   assert.equal(shuntEnds('IVC_IS'), null, 'a vein is no sewn vessel');
   for (const id of ['S_MC', 'REX', 'TIPS', 'DIPS', 'C3', 'C9']) assert.ok(shuntEnds(id), `${id} lands on a wall and is sewn there`);
   // (C9 lands on the cava; its upper end, placed, runs on into the azygos's arch as one curve (anatomy/placed-network.ts WHOLE_PIECES azygos: C9 is the azygos's lower course), so it is a run-on there and is not
-  //  sewn (tests/run-on-ends.test.ts). On the 2D figure it landed on the azygos's side wall.)
+  //  sewn (tests/run-on-ends.test.ts). On the figure it landed on the azygos's side wall.)
   assert.ok(endProfile('C9', 0), 'C9 lands on the cava');
   assert.equal(endProfile('C9', 1), null, 'C9 runs on into the azygos arch');
   assert.ok(endProfile('C3', 1), 'C3\'s far end lands on the epigastric vein\'s wall (tests/skin-grow.test.ts moves it onto the trunks\' common joint, 1.7 radii it stood off before), so it is sewn there');

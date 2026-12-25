@@ -1,24 +1,25 @@
-// The Trials pane's decisions (the 2D app's trials-pane.js, its pure part): each landmark trial against the patient on screen (trial-fit, copied by B10), sorted into the list's sections, with the chips of
-// the rules that keep trials out, a row's two lines, and the pips. The 2D words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
+// The Trials pane's decisions (trials-pane.js, its pure part): each landmark trial against the patient on screen (trial-fit, copied by B10), sorted into the list's sections, with the chips of
+// the rules that keep trials out, a row's two lines, and the pips. The words are kept as they are; nothing here touches the page. A trial's numbers are its own, never the model's.
 import { TRIALS, BAVENO_VIII, type Trial } from '../charts/trial/trials.generated.ts';
-import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_HEAD, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
+import { fitTrial, failedRows, openDefining, groupOf, countWords, whyNot, lcFirst, stillNeeded, FITS_WORDS, NOT_IN_MODEL } from '../charts/trial/trial-fit.generated.js';
 import { hvpgSev, ppgSev, psgSev, hvpgWord, ppgWord } from '../../engine/hales/portal/pressure-cuts.js';
 import { ptipsByHvpg } from '../../clinical/source.ts';
 import { hvpgNotMeasurable, stentedBy, HV_STENTED, PSG, psgWord } from '../../engine/hv-flag.ts';
 import { fmt } from '../charts/fmt.ts';
 export { lcFirst };
 
-export interface FitRow { rule: string; state: 'yes' | 'no' | 'na'; value: string; defining: boolean; context?: boolean; need?: string; test?: string }
+export interface FitRow { rule: string; state: 'yes' | 'no' | 'na'; value: string; defining: boolean; context?: boolean; need?: string; test?: string | null }
 export interface TrialFit { verdict: 'fits' | 'no' | 'unknown'; rows: FitRow[]; met: number; of: number }
 export interface Placed { t: Trial; fit: TrialFit }
 export interface Groups { fits: Placed[]; possible: Placed[]; no: Placed[]; unknown: Placed[] }
 export interface Sections { closest: Placed[]; also: Placed[]; no: Placed[]; unknown: Placed[] }
 
 export const TRIAL_IDS: readonly string[] = Object.keys(TRIALS);
-export const GROUPS = Object.freeze([['fits', FITS_HEAD], ['possible', 'Possibly fits'], ['no', 'Not this patient'], ['unknown', 'Cannot tell from the model']] as const);
 /** The list's sections, in order: [key, heading]. */
 export const SECTIONS = Object.freeze([['closest', 'Closest to this patient'], ['also', 'Also possible'], ['no', 'Not this patient'], ['unknown', 'Needs history the model lacks']] as const);
-export const MARK: Record<string, string> = { yes: '✓', no: '✕', na: '?' };
+export const MARK: Record<string, string> = { na: '?' };
+/** the family's check and close, drawn (review H-6): a font glyph's weight and centre change by device */
+export const MARK_ICON: Record<string, string> = { yes: 'check', no: 'close' };
 export const MARK_WORD: Record<string, string> = { yes: 'Met', no: 'Not met', na: 'Not known' };
 export const CLOSEST_MAX = 2;
 export { FITS_WORDS, NOT_IN_MODEL };
@@ -80,7 +81,7 @@ const CHIP: Record<string, string> = {
   gastric_varices: 'Fundal varices', diuretics: 'On diuretics', tips: 'TIPS in place', no_tips: 'No TIPS',
 };
 /** A failing rule as a chip's words: what the trial needs that this patient lacks ("Bleeding now", "HVPG ≥10", "Albumin <3.0"). */
-export function chipOf(row: (FitRow & { test?: string }) | undefined): string | null {
+export function chipOf(row: FitRow | undefined): string | null {
   if (!row) return null;
   if (row.need) return `${({ hvpg_ge: 'HVPG', albumin_lt: 'Albumin', platelets_ge: 'Platelets', ascitic_protein_lt: 'Ascitic protein' } as Record<string, string>)[row.test ?? ''] || row.rule} ${row.need}`;
   return CHIP[row.test ?? ''] || row.rule;
@@ -135,7 +136,7 @@ export function historyOf(presetFacts: { decompensated?: boolean } | null | unde
   return presetFacts && typeof presetFacts.decompensated === 'boolean' ? { decompensated: presetFacts.decompensated } : null;
 }
 
-// ── The open trial's Model line and Baveno VIII lines (2D trials-pane.js: modelRx, paintModel, today531) ──
+// ── The open trial's Model line and Baveno VIII lines (trials-pane.js: modelRx, paintModel, today531) ──
 
 /** What the model can do of a trial's treatment, from its treated arm: a change to the params, and its name in the Model line; or, for a treatment the model holds but does not run as the trial did
  *  (albumin), { name, kind } with no patch; or null. */
@@ -167,7 +168,7 @@ export function today531(hvpg: number | null | undefined, bleeding: boolean): st
   if (!bleeding) return `The HVPG rule applies at a bleed. This patient: ${v}.`;
   return ptipsByHvpg(hvpg as number) ? `This patient is bleeding with ${v}: meets the HVPG rule.` : `This patient is bleeding with ${v}: under the HVPG rule.`;
 }
-/** "5.31. Preemptive covered TIPS …" as 2D prints it after the bold "Baveno VIII 5.31." (the number once). */
+/** "5.31. Preemptive covered TIPS …" as it is printed after the bold "Baveno VIII 5.31." (the number once). */
 export const bavenoText = (k: string): string => BAVENO_VIII[k] ?? '';
 /** The Baveno VIII lines of an open trial: its number, the words, and (5.31) the line that checks this patient against it. */
 export function bavenoLines(t: Trial, facts: { hvpg: number | null }, bleeding: boolean): { k: string; text: string; today: string | null }[] {

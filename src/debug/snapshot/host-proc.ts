@@ -93,7 +93,7 @@ export function checkStepReached(want: number): void {
 
 /** The model's speed while a procedure graph's run is let run out, model seconds per real second (the engine's own `run` speed: its steps are the same, only more of them a second). */
 const RUN_OUT_SPEED = 40;
-/** The longest the graph's run is let run out, ms of real time (its 20 model seconds take half a second at that speed). */
+/** The longest the graph's run is let run out, ms of real time (its 20 model seconds take about a second: a worker steps 4 ms at every speed and runs short of 40x). */
 const RUN_OUT_MS = 20000;
 /** The longest the state the procedure leaves the patient in is waited for before the graph's run is let run out, ms of real time. */
 const AFTER_WAIT_MS = 20000;

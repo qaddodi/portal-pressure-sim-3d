@@ -8,7 +8,7 @@ import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { CHEV_ONE_GLSL } from '../src/scene/vessels/glsl-shared.ts';
 import { shaderText } from './shader-text.ts';
 import { MICRO_FS, microMaterials } from '../src/scene/micro3d/cel3d.ts';
-import { LENS_SHARED } from '../src/scene/lenses/tokens.copied.ts';
+import { LENS_SHARED } from '../src/scene/lenses/tokens.ts';
 import { Vector2 } from 'three';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -39,10 +39,10 @@ test('the blood chevron is black like the Anatomy\'s: the look\'s chevron ink on
   assert.ok(Math.max(...hex(LENS_SHARED.chevron)) < 0.12, 'near black');
 });
 
-test('chevrons stay in the lumen: the head is confined to the middle 0.55 of the face (its half width is the lattice\'s hw at |across| 0.55)', () => {
-  // (the Anatomy's heads: the place across is the face's across times the lumen's radius R, the half width 55 percent of R at most 60: chevHw)
+test('chevrons stay in the lumen: the head is confined inside the face (its half width is the lattice\'s hw, at |across| 0.92 at most)', () => {
+  // (the Anatomy's heads: the place across is the face's across times the lumen's radius R, the half width 85 percent of R at most 92: chevHw)
   assert.match(shaderText(CHEV_ONE_GLSL), /return chevHead\(dir \* x, abs\(across\) \* R, hw, px, chevRing\(wpc, px\), rv\) \* fade;/);
-  assert.match(shaderText(CHEVRON_GLSL), /float chevHw\(float R, float wpc\) \{ return min\(0\.6 \* R, max\(0\.55 \* R, 2\.0 \* wpc\)\); \}/);
-  // (the lobule's tubes: the Anatomy's own rule, CHEV: chevHw, 55 percent of the lumen, 60 at most)
+  assert.match(shaderText(CHEVRON_GLSL), /float chevHw\(float R, float wpc\) \{ return min\(uChevHead\.x \* R, max\(uChevHead\.y \* R, uChevHead\.z \* wpc\)\); \}/);
+  // (the lobule's tubes: the Anatomy's own rule, CHEV: chevHw, 85 percent of the lumen, 92 at most)
   assert.match(MICRO_FS, /float hw = chevHw\(R, wpc\) \* chevSize\(kp\);/);
 });

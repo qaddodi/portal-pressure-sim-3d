@@ -1,4 +1,4 @@
-// The Circuit's line widths are 2D's own (stage-tubes.js widthAt at t = 1, circBoost): the map's lines were drawn with the body's radius, which on the map's scale (1 scene unit to
+// The Circuit's line widths are stage-tubes.js's own ( widthAt at t = 1, circBoost): the map's lines were drawn with the body's radius, which on the map's scale (1 scene unit to
 // 1 / MAP_K figure units, not 1 to 300) is about half as wide against the lanes, so the Circuit on an iPhone drew hairlines (20 Nov 2026).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,15 +9,15 @@ import { circuitWidthMap, circuitBranchWidth, CIRC_ARTERY, CIRC_BED, MIN_PX } fr
 import { circBoostOf, mapPxPerUnit, MAP_K } from '../src/scene/circuit/map.ts';
 import { circuitWidth } from '../src/scene/vessels/vessel-object.ts';
 import { treeCircW } from '../src/scene/circuit/tubes.ts';
-import { halfWidthPx } from '../src/scene/circuit/cap-width.ts';
+import { halfWidthPx, bundleReach } from '../src/scene/circuit/cap-width.ts';
 import { vesselPx, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
 import { ART_CIRC, circuitShot } from '../src/scene/circuit/shots.ts';
 import { buildCaptions, type CapCtx } from '../src/scene/circuit/captions.ts';
-import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_D, CIRCUIT_NODES, LANE_CAPTIONS } from '../src/scene/circuit/data.ts';
 import { courseOf } from '../src/scene/circuit/paths.ts';
 import { sceneSource } from './helpers/scene-source.ts';
 
-test('2D\'s widths on the map: a vein clamp(vesselPx * 0.95, 6, 15) and the boost, an artery 3, a bed 8 and the boost, a branch at least 1.2', () => {
+test('the widths on the map: a vein clamp(vesselPx * 0.95, 6, 15) and the boost, an artery 3, a bed 8 and the boost, a branch at least 1.2', () => {
   assert.equal(circuitWidthMap(0, 12, 1), Math.min(15, vesselPx(12) * 0.95));
   assert.equal(circuitWidthMap(0, 0.5, 1), 6, 'a thin vein is held at 6');
   assert.equal(circuitWidthMap(0, 40, 1), 15, 'a wide one at 15');
@@ -29,14 +29,14 @@ test('2D\'s widths on the map: a vein clamp(vesselPx * 0.95, 6, 15) and the boos
   assert.equal(circuitBranchWidth(0, 12, 1, 1, 0.5), Math.min(15, vesselPx(12) * 0.95) * 0.5);
 });
 
-test('the boost is 2D\'s: 10 / (15 sc) between 1 and 1.75', () => {
+test('the boost: 10 / (15 sc) between 1 and 1.75', () => {
   assert.equal(circBoostOf(1), 1);
   assert.ok(Math.abs(circBoostOf(0.4) - 10 / 6) < 1e-12);
   assert.equal(circBoostOf(0.1), 1.75);
   assert.equal(circBoostOf(0), 1.75);
 });
 
-test('a phone: the upright map\'s trunk is about ten CSS px wide, as 2D draws it, not a hairline', () => {
+test('a phone: the upright map\'s trunk is about ten CSS px wide, not a hairline', () => {
   // the art box turned upright is 700 x 1260 map units; a 390 x 520 room keeps it whole at the smaller of the two scales
   const sc = Math.min(390 / 700, 520 / 1260), boost = circBoostOf(sc);
   const trunk = circuitWidthMap(0, 12, boost) * sc, bed = circuitWidthMap(2, 1, boost) * sc, artery = circuitWidthMap(1, 5, boost) * sc;
@@ -75,7 +75,7 @@ test('a liver branch follows its host: the uniform is the host\'s width times it
   assert.deepEqual([...treeCircW(1, 3, 0.6, 0.5)], [CIRC_ARTERY * 0.6 * 0.5, 0, 1.2, MIN_PX.branch]);
 });
 
-test('the figure frames the map\'s drawn box, not the 8% taller view box (2D uprightFitOf)', () => {
+test('the figure frames the map\'s drawn box, not the 8% taller view box (uprightFitOf)', () => {
   const wide = circuitShot(false), up = circuitShot(true);
   assert.ok(Math.abs(wide.half[0] - ((ART_CIRC[2] - ART_CIRC[0]) * MAP_K) / 2) < 1e-9);
   assert.ok(Math.abs(wide.half[1] - ((ART_CIRC[3] - ART_CIRC[1]) * MAP_K) / 2) < 1e-9);
@@ -118,4 +118,11 @@ test('the Circuit holds nothing faint: the tip fades let go, the bands run full 
   assert.match(sc, /setCircCap\(free\(v\.from, v\.id\) \? 1 : 0, free\(v\.to, v\.id\) \? 1 : 0\)/);
   const cap = readFileSync(new URL('../src/scene/circuit/CircuitCaptions.tsx', import.meta.url), 'utf8');
   assert.match(cap, /CIRCUIT_TREES/, 'a caption keeps off the sinusoid bundle');
+});
+
+test('a name beside a bundle of branches keeps off the whole bundle: the sinusoids reach 30 map units each side of their lane ("Sinusoids 8.8" struck through, review 24 Dec)', () => {
+  assert.equal(bundleReach('SIN_R'), 30);
+  assert.equal(bundleReach('SIN_L'), 30);
+  assert.equal(bundleReach('PV_TRUNK'), 0, 'a single tube is its own width');
+  assert.ok(halfWidthPx('SIN_R', 0.9) > 30 * 0.9);
 });

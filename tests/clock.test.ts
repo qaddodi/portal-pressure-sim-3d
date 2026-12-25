@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createClock, PHASES, scaledDelay, type Env } from '../src/clock/frame.ts';
+import { createClock, MOTION_HITCH_MS, PHASES, scaledDelay, SKIP_MAX_STEPS, type Env } from '../src/clock/frame.ts';
 import { cubicBezier, easeArrive, easeInOutCubic } from '../src/clock/tween.ts';
 import { Ease } from '../src/clock/ease.ts';
 
@@ -164,6 +164,80 @@ function fakeTime() {
   return { env, advance, waiting: () => waits.size };
 }
 
+test('a chart or catheter started during a stalled frame cannot begin with negative elapsed motion', () => {
+  const f = fakeTime(), c = createClock(f.env);
+  const h = c.hold('chart', { draws: 'dom' });
+  f.advance(0);
+  assert.equal(c.motionAt(9400) - c.motionAt(9000), 400, 'a hand-driven scene keeps its own dates');
+  const start = c.motionAt();
+  let stamp = 0;
+  c.after(() => { stamp = c.motionAt(); }, 500);
+  const chart: number[] = [], catheter: number[] = [];
+  c.on('tween', () => catheter.push(c.motionAt() - stamp));
+  c.on('render', (frame) => chart.push(c.motionAt(frame.time) - stamp));
+  f.advance(516); f.advance(16); f.advance(16);
+  assert.deepEqual(chart, [0, 16, 32]);
+  assert.deepEqual(catheter, chart);
+  assert.equal(stamp - start, MOTION_HITCH_MS);
+  h.release();
+});
+
+test('a slow tween and the lens it starts share the frame timestamp', () => {
+  const f = fake(), c = createClock(f.env);
+  const seen: number[] = [];
+  c.on('tween', () => {
+    f.env.now = () => f.at() + 300;
+    seen.push(c.motionAt(c.now()), c.motionAt());
+  });
+  c.on('camera', (frame) => seen.push(c.motionAt(frame.time)));
+  c.invalidate('lens'); f.tick();
+  assert.deepEqual(seen, [f.at(), f.at(), f.at()]);
+});
+
+test('motion time stays continuous through a speed change, freeze, idle and restart', () => {
+  const f = fakeTime(), c = createClock(f.env);
+  const h = c.hold('scene');
+  c.setScale(4); f.advance(0);
+  const start = c.motionAt();
+  const seen: number[] = [];
+  c.afterReal(() => {
+    seen.push(c.motionAt());
+    c.setScale(1); seen.push(c.motionAt());
+    c.freeze(true); seen.push(c.motionAt());
+  }, 100);
+  f.advance(120); f.advance(100);
+  seen.push(c.motionAt()); c.freeze(false); seen.push(c.motionAt());
+  assert.deepEqual(seen, Array(5).fill(start + 4 * MOTION_HITCH_MS));
+  h.release(); f.advance(16); assert.equal(c.awake, false);
+  const idle = c.motionAt();
+  f.advance(800);
+  assert.equal(c.motionAt(), idle + 800);
+  c.invalidate('camera'); f.advance(16);
+  assert.equal(c.motionAt(), idle + 816);
+});
+
+test('skip mode advances the motion clock by each substep, including when the step count is capped', () => {
+  const f = fakeTime(), c = createClock(f.env);
+  c.setSkip(true);
+  const h = c.hold('snapshot');
+  f.advance(16);
+  const first = c.motionAt();
+  const seen: number[] = [], expected: number[] = [];
+  let elapsed = 0;
+  c.afterReal(() => seen.push(c.motionAt()), 500);
+  expected.push(first);
+  c.on('tween', (frame) => {
+    elapsed += frame.motionDt;
+    seen.push(c.motionAt(frame.time), c.motionAt());
+    expected.push(first + elapsed, first + elapsed);
+  });
+  f.advance(SKIP_MAX_STEPS * MOTION_HITCH_MS * 2);
+  assert.equal(elapsed, SKIP_MAX_STEPS * MOTION_HITCH_MS);
+  assert.deepEqual(seen, expected);
+  assert.equal(c.motionAt(), first + elapsed);
+  h.release();
+});
+
 test('clock.now is the env time; setScale makes it run n times faster without a jump, and back', () => {
   const f = fakeTime(), c = createClock(f.env);
   assert.equal(c.now(), 5000); assert.equal(c.scale, 1);
@@ -291,4 +365,32 @@ test('freeze stops page time at one moment: now() and every frame read it, dt an
   assert.ok(c.now() > at && c.now() - at < 100);
   assert.ok(seen.at(-1)!.motionDt > 0);
   h.release();
+});
+
+test('a motion hold that is never released is taken as leaked after its limit: the ambient pace, not the display\'s, and nothing waits on it', () => {
+  const f = fake(), c = createClock(f.env);
+  let drawn = 0, calm = 0; c.on('render', () => { if (c.figureFrame) drawn++; }); c.onCalm(() => calm++);
+  const warn = console.warn; const said: string[] = []; console.warn = (m: string) => { said.push(m); };
+  try {
+    const leak = c.hold('lost', { maxMs: 160 }), running = c.hold('doppler', { steady: true, draws: 'dom' });
+    f.tick(16); assert.equal(c.moving, 1);
+    for (let i = 0; i < 12; i++) f.tick(16);
+    assert.equal(c.moving, 0, 'nothing is moving for the background to wait on'); assert.equal(calm, 1);
+    assert.deepEqual(c.stats().stale, ['lost']); assert.equal(said.length, 1); assert.match(said[0]!, /'lost'/);
+    running.release(); f.tick(16); drawn = 0;
+    for (let i = 0; i < 60; i++) f.tick(1000 / 60);
+    assert.ok(drawn >= 28 && drawn <= 32, `a leaked figure hold draws at ${drawn} a second, not 60`);
+    leak.release(); assert.equal(calm, 1, 'calm was already told'); assert.deepEqual(c.stats().stale, []);
+    for (let i = 0; i < 3; i++) f.tick(16);
+    assert.equal(f.pending(), 0, 'and the clock sleeps');
+  } finally { console.warn = warn; }
+});
+
+test('a steady hold and a hold with no limit are never taken as leaked, and a stalled frame ages a hold by one hitch at most', () => {
+  const f = fake(), c = createClock(f.env);
+  const a = c.hold('runs', { steady: true }), b = c.hold('jet', { maxMs: Infinity }), d = c.hold('glide', { maxMs: 400 });
+  f.tick(16); f.tick(60_000);
+  for (let i = 0; i < 3; i++) f.tick(16);
+  assert.deepEqual(c.stats().stale, []);
+  a.release(); b.release(); d.release();
 });

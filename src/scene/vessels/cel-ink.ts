@@ -1,5 +1,5 @@
-// The 2D figure's vessel line and shading, in one place (tube-cel-glsl.js CEL and styles/tokens.css --casing-rgb / --casing-a), with the JS twin of the arithmetic the vertex and fragment
-// shaders run (shaders.ts), so a test can hold the shader's numbers to the 2D app's: the outline is `LINE_R` of the radius held between LINE_MIN and LINE_MAX CSS px (converted with the screen's pixel ratio in the shaders), in the look's casing
+// The figure's vessel line and shading, in one place (tube-cel-glsl.js CEL and styles/tokens.css --casing-rgb / --casing-a), with the JS twin of the arithmetic the vertex and fragment
+// shaders run (shaders.ts), so a test can hold the shader's numbers: the outline is `LINE_R` of the radius held between LINE_MIN and LINE_MAX CSS px (scaled by the pixel ratio), in the look's casing
 // colour at the look's casing alpha; the fill is exactly two tones (shade, base) lit by the one WORLD light (CEL_STYLE.LIGHT, n.L), so two pieces of one vein shade the
 // same at a join and a camera that orbits changes no shade; there is no highlight and no rim.
 import { STENCIL } from '../compositor.ts';
@@ -13,16 +13,16 @@ export const CEL = { DIR: CEL_STYLE.DIR, SHADE_AT: CEL_STYLE.SHADE_AT, LIT_AT: C
 
 /** The look's casing (tokens.css --casing-rgb / --casing-a) in the Anatomy, and `circ` its casing in the Circuit (`.stage-wrap.cmap`, which is the Circuit view and not a colour lens: stage-frame.js 250): only the
  *  dark look changes there (ink 0 0 0, alpha .38); Navy and Black keep theirs, Light and Soft are unchanged. The shader mixes the two by the Circuit's share (`circT`). */
-export const CASING_2D: Readonly<Record<LookId, { rgb: readonly [number, number, number]; a: number; circ: { rgb: readonly [number, number, number]; a: number } }>> = {
+export const CASING_BASE: Readonly<Record<LookId, { rgb: readonly [number, number, number]; a: number; circ: { rgb: readonly [number, number, number]; a: number } }>> = {
   light: { rgb: [59, 44, 34], a: 0.64, circ: { rgb: [59, 44, 34], a: 0.64 } },
   soft: { rgb: [51, 37, 26], a: 0.66, circ: { rgb: [51, 37, 26], a: 0.66 } },
   dark: { rgb: [14, 11, 9], a: 0.3, circ: { rgb: [0, 0, 0], a: 0.38 } },
   navy: { rgb: [6, 10, 20], a: 0.34, circ: { rgb: [6, 10, 20], a: 0.34 } },
   black: { rgb: [0, 0, 0], a: 0.38, circ: { rgb: [0, 0, 0], a: 0.38 } },
 };
-/** The casing the shaders wear: 2D's, with the alpha held at the figure's least (cel-style INK_ALPHA_MIN), so the line reads as ink on every look. */
+/** The casing the shaders wear: the table's, with the alpha held at the figure's least (cel-style INK_ALPHA_MIN), so the line reads as ink on every look. */
 const floorA = (a: number) => Math.max(a, CEL_STYLE.INK_ALPHA_MIN);
-/** The outline of a vessel on the Circuit's dark looks: a soft near-black grey (2D's pure black on a near-black map is lost; a pale rim was too thick and disruptive: Mohammad, 20 Nov), made to read by the inner fade the shader lays just inside the vessel's edge. */
+/** The outline of a vessel on the Circuit's dark looks: a soft near-black grey (pure black is lost on a near-black map; a pale rim was too thick: Mohammad, 20 Nov), read by an inner fade. */
 export const CIRC_RIM_DARK: readonly [number, number, number] = [40, 42, 48];
 /** The Circuit's outline is this many times the figure's line. */
 export const CIRC_INK_K = 1.1;
@@ -31,10 +31,14 @@ export const CIRC_INNER = { K: 0.55, MIN_PX: 1.0, MAX_PX: 3.5, R: 0.35 } as cons
 const DARK_LOOKS: ReadonlySet<string> = new Set(['dark', 'navy', 'black']);
 /** The dark looks (Dark, Navy, Black): the vessels' brighter caps (CEL_STYLE.TUBE LCAP_DARK / VCAP_DARK) apply there. */
 export const isDarkLook = (look: string): boolean => DARK_LOOKS.has(look);
-export const CASING: typeof CASING_2D = Object.fromEntries(Object.entries(CASING_2D).map(([k, v]) => [k, { rgb: v.rgb, a: floorA(v.a), circ: { rgb: DARK_LOOKS.has(k) ? CIRC_RIM_DARK : v.circ.rgb, a: floorA(v.circ.a) } }])) as unknown as typeof CASING_2D;
+const casingOf = ([k, v]: [string, (typeof CASING_BASE)[keyof typeof CASING_BASE]]) => [
+  k, { rgb: v.rgb, a: floorA(v.a), circ: { rgb: DARK_LOOKS.has(k) ? CIRC_RIM_DARK : v.circ.rgb, a: floorA(v.circ.a) } },
+];
+// lint-ok unsafe-cast: the table rebuilt key for key, the cast this line has always made
+export const CASING: typeof CASING_BASE = Object.fromEntries(Object.entries(CASING_BASE).map(casingOf)) as unknown as typeof CASING_BASE;
 /** A dark lumen's light rim on the dark looks (tokens.css --vessel-rim-a: .3 there, 0 on the light looks): its alpha. */
 export const RIM_A: Readonly<Record<LookId, number>> = { light: 0, soft: 0, dark: 0.3, navy: 0.3, black: 0.3 };
-/** The rim's colour: 2D's --light-ink, white (stage-vessels.js: `rim: toRGB('var(--light-ink)')`), on every look. It was the look's text colour, a warm grey-cream, which lay a dirty halo inside the ink. */
+/** The rim's colour: --light-ink, white (stage-vessels.js: `rim: toRGB('var(--light-ink)')`), on every look. It was the look's text colour, a warm grey-cream: a dirty halo inside the ink. */
 export const RIM_INK = '#FFFFFF';
 
 const smoothstep = (a: number, b: number, x: number): number => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -115,7 +119,8 @@ export const SHADOW_FEATHER = 0.55;
 /** The stencil bit only an opaque vessel surface writes in the vessels' pass (tubes, the cava veil, junction skins): the crossing shadow is drawn only where it is set, so it falls on a vessel and never on the liver or the page.
  *  Every stencil bit has one owner, declared in scene/compositor.ts STENCIL (the vessel bit was 4, the caudate's: GFX-11). */
 export const VESSEL_STENCIL = STENCIL.VESSEL;
-/** How far behind its own tube the hull lies, scene units (the tiers are 0.01 apart at the least, frame2d.ts TIER_Z; a tube's own bulge is at most 0.15 x its radius, shaders.ts TUBE_DEPTH_SHARE; at 0.007 a thin vessel of the same tier as a fat trunk is still nearer than the trunk's hull, tests/crossing-shadow.test.ts). */
+/** How far behind its own tube the hull lies, scene units (tiers 0.01 apart at least, figure-frame.ts TIER_Z; a tube bulges at most 0.15 x its radius, shaders.ts TUBE_DEPTH_SHARE;
+ *  at 0.007 a thin vessel of a fat trunk's tier is still nearer than the trunk's hull, tests/crossing-shadow.test.ts). */
 export const SHADOW_DEPTH = 0.007;
 /** The Circuit's: its lines are one plate, ordered by MAP_DEPTH_STEP apart (circuit/map-depth.ts), so the hull lies half a step behind. */
 export const MAP_DEPTH_STEP = 0.0002;

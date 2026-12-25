@@ -28,7 +28,7 @@ test('no rings, no claim; a short scope still claims its stretch', () => {
 // shaft is claimed at the phone and tablet and desktop sizes, whatever the scale, with room to spare under the cap.
 test('the whole visible shaft is claimed on the real way at 402, 440, iPad and Mac', async () => {
   const { scopeWay, workD } = await import('../src/scene/devices/probes/scope.ts');
-  const { esoFadeAt } = await import('../src/scene/frame2d.ts');
+  const { esoFadeAt } = await import('../src/scene/figure-frame.ts');
   const { TUBE_CLAIM_CAP } = await import('../src/scene/labels/probe-claims.ts');
   const way = scopeWay();
   for (const [name, h] of [['402', 700], ['440', 760], ['iPad', 980], ['Mac', 1100]] as const) {
@@ -40,7 +40,7 @@ test('the whole visible shaft is claimed on the real way at 402, 440, iPad and M
     assert.ok(out.length >= 4 && out.length <= TUBE_CLAIM_CAP, `${name}: ${out.length} boxes`);
     for (let i = first; i <= last; i++) {
       const { x, y } = rings[i]!.c;
-      assert.ok(out.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1), `${name}: ring ${i} (y2d ${way.pts[i]![1].toFixed(0)}) is claimed`);
+      assert.ok(out.some((b) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1), `${name}: ring ${i} (yPlane ${way.pts[i]![1].toFixed(0)}) is claimed`);
     }
     assert.ok(Math.min(...out.map((b) => b.y0)) > way.pts[0]![1] * k, `${name}: nothing claimed in the faded top`);
   }

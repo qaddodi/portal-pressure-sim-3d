@@ -1,5 +1,9 @@
 # Printed notes page builder: where it stands (15 Dec 2026, 3:58 AM ET)
 
+> **History, not a to-do list.** A 15 Dec handover, with a 19 Dec status line. Today's printed-notes checks are in `tests/` and `docs/handouts.md`.
+
+Status 19 Dec 2026: the paper is US Letter only (docs/decisions.md, 16 Dec); the gate's blank limit is 12% by the node model (`tests/budgets.json`), the 0 to 5% below is the owner's goal on real pages; the model reads about 10% where real pages read 26 to 33%. `fill.mjs` lives in the project folder only, not in the repo.
+
 Handed from thread "Finish the printed notes to production quality" to the new blank-space thread. Goal (Mohammad): 0 to 5% blank on every printed page.
 
 ## Measure (the only number that counts)
@@ -29,3 +33,24 @@ About 3 to 6% outside every box, 7 to 10% white inside figures (a rectangle crop
 3. headWords: the room check under a heading must look past its waiting figure to the words.
 4. Figures grow to absorb a short page's remainder; full-page and full-bleed plates (subject and names inside 6 mm of the trim).
 5. Step monitors drawn at their real panel width at pagination time (stepChartW).
+
+## Golden plans and the real-page gate (19 Dec 2026, review items J-3 and J-1)
+- **Golden layout plan per talk** (`tests/fixtures/notes-golden/<talk>.txt`, Letter only, from the node model, no browser): every sheet, region, column and box with its place, height and first words. The journal suite
+  (`tests/notes-journal-suite.ts`) fails with the first changed line when a talk no longer lays out as recorded. After a deliberate change: `node scripts/notes-golden.mjs <talk>` (or no argument for all) and read the diff; that diff is the review.
+- **The hard blank gate reads real pages** (`tests/notes-real-blank.test.ts`, ceilings `tests/notes-hole-ceiling.json`, frozen, only down). The old gate judged the model, which read about 10% where printed pages read 26 to 33%.
+  The record `tests/fixtures/notes-real-blank.json` holds, per talk, the holes (a rectangle of paper 45 x 13.2 mm or more with figures painted solid, `scripts/notes-proof/checks.ts` rule 2) on every real Letter page.
+  Measure: `node scripts/notes-proof.mjs <talk> --devices letter --out <dir>/` (headless, about 3 minutes a talk, `--figure-s 240` on a slow machine), then `node scripts/notes-real-blank.mjs <dir>/report.json`.
+  A record is stamped with its golden plan's fingerprint: when a talk's plan moves, the test says to measure it again.
+
+## Recorded layouts (22 Dec 2026)
+- A full search of a talk's layout takes minutes, far past the app's 15 s for tries after the first (`LAY_SPARE_MS`). So it runs ahead of time: `node scripts/notes-recipes.mjs <talk>` (headless, 5 to 40 minutes) writes the versions each sheet took into `src/ui/deck/notes-recipes.json`, and the app lays that record in one pass (`notes-recipe.ts`).
+- A record is found by where each sheet starts. After a deck's words change, some sheets miss and the talk is laid the normal way, so run the recorder again for that talk, then measure it (`notes-proof`, `notes-real-blank.mjs`).
+- The search starts beside the app's own layout, judges by the blank rectangles (`notes-holes.ts`, the same search the proof uses) and sets no figure under three quarters of the width the app's own layout gives it (the ncph, prehepatic and tips-candidacy records are older than that floor).
+- **Every talk has a record since 22 Dec** (his pick, "speed + screen B; don't change the pages"). `node scripts/notes-recipes.mjs <ids|all> --own [--figures <dir>/]` keeps a record that still fits (seconds), or lays the talk as the app does with time for 8 layings and records that (1 to 7 minutes).
+  It also writes `src/ui/deck/first-pages/<talk>.json`: the page count and the page 1 figures' outlines the waiting sheet shows (`figures/first-page.ts`). After a deck's words change run it for that talk; until then the talk is laid the slow way and the sheet shows no page count.
+- A sheet's place in the record leaves out letters drawn inside pictures, so a figure's name coming or going no longer loses the record (Varices missed every sheet that way).
+- Safari measures text a little differently from the headless browser the records and limits are made in, so an iPhone may miss some sheets; a pass with missed sheets stands when no more of its pages are over the blank aim than in the record (`over`).
+  Tried only by nudging letter spacing in Chromium: Safari itself has not been run.
+- Searches run at most four at a time on a 16 GB machine.
+- Some records (ascites, tips-complete, albumin) were finished by changing one sheet's version and keeping the whole plan; a fresh search may not come out as tight. A record that splices sheets must name every sheet, or the layout after it moves.
+

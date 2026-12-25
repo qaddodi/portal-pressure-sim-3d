@@ -8,7 +8,6 @@ import type { LensId } from '../../scene/lenses/model.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 import { UNIT_IDS, type UnitId } from '../../scene/lobule/geometry.ts';
-import { loadSheets, sheetsPending } from './sheets-load.ts';
 import { SURFACES, kindOf, type SurfaceId } from '../surface/kinds.ts';
 /** What stands in the menus' one slot: a menu (or the timeline chart, until it is a panel). Opening one closes the one before it. */
 export type Sheet = 'menu' | 'settings' | 'search' | 'help' | 'guide' | 'show' | 'lens' | 'speed' | 'jump' | 'readings' | 'timeline' | null;
@@ -20,7 +19,7 @@ export const isShellPanel = (p: string | null | undefined): p is ShellPanelId =>
 /** What can be opened by name: a sheet of the menus' slot or a panel of the shell. */
 export type Place = Exclude<Sheet, null> | ShellPanelId;
 export type MenuTab = 'present' | 'patients' | 'histories';
-/** The ten lenses of the 2D menu, in its order (the scene's own list also holds the two a slide uses). */
+/** The ten lenses of the menu, in its order (the scene's own list also holds the two a slide uses). */
 export const LENS_IDS: readonly LensId[] = UI.lenses.map((l) => l.id as LensId);
 export type LabelLevel = 'key' | 'all' | 'none';
 
@@ -77,7 +76,7 @@ interface ShellState {
   /** Close from a press that may be on the sheet's own opener (a scrim or backdrop press): the opener's click that follows does not reopen it. */
   closeByPress(): void;
   toggle(sheet: Place): void;
-  /** One line at the foot; with an `action` it stays ACTION_MS and carries a button (Send feedback's "Copy full report"). */
+  /** One line at the foot; with an `action` it stays ACTION_MS and carries a button (Copy feedback report's "Copy report" after a refused copy). */
   say(text: string, tone?: 'info' | 'bad', action?: ToastAction, sticky?: boolean): void;
   /** A finger or the pointer is on the note (true) or has left it (false): it stays while held, then fades TOAST_LINGER_MS after. A sticky note is never timed. */
   holdToast(on: boolean): void;
@@ -119,7 +118,7 @@ export function loadFigure(): Figure {
 const saveFigure = (f: Figure) => { try { localStorage.setItem(KEY, JSON.stringify({ ...f, triDefaultOff: true })); } catch { /* kept for this visit */ } };
 
 let toastId = 0, toastTimer: TimerId | undefined, toastSticky = false, toastHeld = false, toastDue = 0, toastTotal = 1, toastLeft = 0, runSeq = 0;
-/** The least a note stays (also 2D's own 3.2 s). */
+/** The least a note stays (also 3.2 s). */
 export const TOAST_MS = 3200;
 /** A note stays about a word's reading time per word (250 ms), never under TOAST_MS or over TOAST_MAX_MS, so a long one is not gone mid-sentence. */
 export const TOAST_WORD_MS = 250, TOAST_MAX_MS = 10000;
@@ -139,6 +138,11 @@ const reopenedByTail = (sheet: Place): boolean => {
   const p = pressClosed; pressClosed = null;
   return !!p && p.sheet === sheet && clock.now() - p.at < PRESS_CLOSE_MS;
 };
+
+/** Asks the sheets' chunk again while it is not in, and says whether it did. sheets-load.ts gives it as it is read in: the store imports no loader,
+ *  or it would import the sheets that import it. */
+let askSheetsAgain: (() => boolean) | undefined;
+export const setAskSheets = (f: () => boolean): void => { askSheetsAgain = f; };
 
 const NO_PANELS: Record<ShellPanelId, boolean> = { compare: false, why: false };
 type Up = Pick<ShellState, 'sheet' | 'panels' | 'openedFrom'>;
@@ -174,12 +178,12 @@ export const useShell = create<ShellState>((set, get) => ({
     const s = get();
     if (!isUp(s, sheet) && reopenedByTail(sheet)) return;
     // (asked and nothing shown yet because the sheets are still being read in: a second tap is the same ask, never a close; it asks the chunk again)
-    if (isUp(s, sheet) && sheetsPending()) { void loadSheets(); return; }
+    if (isUp(s, sheet) && askSheetsAgain?.()) return;
     set(isUp(s, sheet) ? hiding(s, sheet) : showing(s, sheet));
   },
   say: (text, tone = 'info', action, sticky = false) => {
     clock.cancel(toastTimer);
-    // (a sticky note stays until its owner closes it, as 2D's toast with `sticky`)
+    // (a sticky note stays until its owner closes it, as the toast with `sticky`)
     toastSticky = sticky; toastHeld = false;   // (a new note is timed on its own, even when the pointer still rests where the last one was)
     const ms = action ? ACTION_MS : toastMs(text);
     toastTotal = ms; toastDue = clock.now() + ms;

@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import type { EngineFrame } from '../src/engine/hales/host/protocol.d.ts';
 import { rateText, abView, dialFrame, riseTxt, RATE_ARROW, albuminText, albuminTip, albuminLine } from '../src/ui/tests/abdomen/model.ts';
+import { measure } from '../src/ui/charts/measure.ts';
+import { iapReading } from '../src/ui/tests/kit/abdomen-slice.js';
 import { paletteOf } from '../src/ui/charts/palette.ts';
 
 async function frameFor(preset: string): Promise<{ frame: EngineFrame & { params: unknown } }> {
@@ -43,10 +45,10 @@ test('a healthy patient has no fluid: dashes in the tiles, the empty belly, the 
   assert.equal(abView(null, null, null), null);
 });
 
-test('the belly is 2D\'s own element, its fluid written as 2D writes it; the pressure is one figure row with its rating word only when it is high', async () => {
+test('the belly is its own element, its fluid written whole; the pressure is one figure row with its rating word only when it is high', async () => {
   const { frame } = await frameFor('cirr-decomp');
   const v = abView(frame.metrics, frame.params, 300)!;
-  // 2D instruments.js riseTxt: the fluid risen by whole percents
+  // instruments.js riseTxt: the fluid risen by whole percents
   assert.equal(riseTxt(0), '0px 100%'); assert.equal(riseTxt(0.85), '0px 15%'); assert.equal(riseTxt(v.fill), `0px ${100 - Math.round(v.fill * 100)}%`);
   assert.deepEqual(RATE_ARROW, { up: '▲', down: '▼', steady: '' });
   assert.equal(v.iapNum, `${v.iapV} mmHg`);
@@ -75,7 +77,7 @@ test('the dial is a frame (the knob and arcs, in every look): back beside the be
   for (const look of ['light', 'soft', 'dark', 'navy', 'black'] as const) {
     const pal = paletteOf(look);
     const d = dialFrame(v.iap, v.iap, 95, 160, pal);
-    assert.ok(words(d).includes(String(Math.round(v.iap))) && words(d).includes('IAP') && words(d).includes('mmHg'));
+    assert.ok(words(d).includes(v.iapV) && words(d).includes('IAP') && words(d).includes('mmHg'));
     assert.ok(d.shapes.some((s) => (s as { key?: string }).key === 'band-ok'));
   }
   const high = dialFrame(24, 24, 60, 128, paletteOf('light'));
@@ -83,10 +85,38 @@ test('the dial is a frame (the knob and arcs, in every look): back beside the be
   assert.ok(!dialFrame(5, 5, 60, 128, paletteOf('light')).shapes.some((s) => (s as { key?: string }).key === 'live-caution'));
 });
 
+test('pressure bands follow raw IAP across both cutoffs, with matching dial ink, words and accessible name', () => {
+  const pal = paletteOf('light');
+  for (let i = 0; i <= 3500; i++) {
+    const iap = i / 100, { n, position } = iapReading(iap);
+    const expected = iap < 12 ? 'Normal' : iap < 20 ? 'High' : 'Very high';
+    const sev = iap < 12 ? 'ok' : iap < 20 ? 'caution' : 'danger';
+    const v = abView({ ascites: { volume: 2000, iap, grade: 1, albumin: 1, totalProtein: 2, ratePerDay: 0 } }, { albumin: 3 }, null)!;
+    const frame = dialFrame(iap, position, 110, 185, pal);
+    assert.deepEqual([v.iapSev, v.iapWord, v.iapV], [sev, expected, n]);
+    if (n.startsWith('<')) {
+      assert.ok(iap < +n.slice(1) && +n.slice(1) - iap <= 0.051);
+    } else {
+      assert.ok(Math.abs(+n - iap) <= 0.5);
+      assert.equal(+n < 12, iap < 12);
+      assert.equal(+n < 20, iap < 20);
+    }
+    for (const mark of frame.shapes) {
+      if (mark.k === 'circle') assert.deepEqual(mark.pen?.color, pal.tok(sev));
+      if (mark.k === 'text' && mark.key === 'word') assert.equal(mark.s, expected);
+      if (mark.k !== 'text' || mark.key !== 'n') continue;
+      assert.equal(mark.s, n);
+      const width = measure(n, mark.size, mark.weight) + (mark.ls ?? 0) * mark.size * n.length;
+      assert.ok(mark.x + width / 2 <= frame.w, `${n} fits inside the dial`);
+    }
+    assert.equal(frame.label, `Intra-abdominal pressure ${n.replace('<', 'less than ')} mmHg, ${expected.toLowerCase()}`);
+  }
+});
+
 // The dial's readout never overlaps itself (iPhone, 21 Nov: "19 mmHg is overlapping"): the unit stood at a fixed place while its size grows when the dial is drawn small, so it rode up into the digits.
 test('the dial\'s number, unit, word, key and the 12 and 20 marks keep clear of each other at every size and reading', () => {
   type T = { k: string; s: string; x: number; y: number; size: number; key?: string };
-  for (const w of [50, 56, 60, 66, 70, 76, 90, 110]) for (const iap of [3, 12, 19, 20, 24, 30]) {
+  for (const w of [50, 56, 60, 66, 70, 76, 90, 110]) for (const iap of [3, 11.6, 11.99, 12, 19, 19.8, 19.99, 20, 24, 30]) {
     const f = dialFrame(iap, iap, w, Math.round((w * 128) / 76), paletteOf('light'));
     const ts = f.shapes.filter((s) => s.k === 'text') as unknown as T[];
     const box = (t: T) => { const hw = 0.5 * t.s.length * 0.58 * t.size, hh = 0.36 * t.size; return { l: t.x - hw, r: t.x + hw, t: t.y - hh, b: t.y + hh, n: t.key! }; };

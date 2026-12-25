@@ -1,5 +1,5 @@
 // The depth of an organ's front face, read from the organ as the approved placement draws it (anatomy/placed-organs.generated.ts PLACED_ORGAN_BOX: the box's front z). Pure arithmetic.
-// Root cause of an organ's mark and its name's silhouette standing beside the organ (27 Nov, the same one as the spleen caliper): they laid the 2D figure's point on ONE plane for every
+// Root cause of an organ's mark and its name's silhouette standing beside the organ (27 Nov, the same one as the spleen caliper): they laid the figure's point on ONE plane for every
 // organ (z 0.26, "every organ's front"), from before the placement gave each organ its own depth. The spleen's front is -0.12 and the kidney's -0.17, so the point stood 0.38 and 0.43 in
 // front of them, and the camera's turn turned that gap into a slide on the canvas. Anything that stands on an organ asks here for the depth it stands at.
 import { PLACED_ORGAN_BOX } from '../anatomy/placed-organs.generated.ts';

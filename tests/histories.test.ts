@@ -5,7 +5,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { COURSES, storyOf } from '../src/ui/histories/courses.ts';
-import { memo } from './disk-memo.ts';
+import { memoAsync } from './disk-memo.ts';
+import { patientRuns } from '../scripts/repin-patients.mjs';
 import { playCourse, metaOf } from '../src/ui/histories/play.ts';
 import { render } from '../src/ui/histories/render.ts';
 import { CLOT_LYSIS } from '../src/engine/hales/portal/engine.js';
@@ -13,7 +14,9 @@ import { stateOf, stateLine, lengthWords } from '../src/ui/histories/state-words
 import type { Baked, EntryOut } from '../src/ui/histories/types.ts';
 
 // (the courses are played on the engine once for every run of the same engine and code: tests/disk-memo.ts keys it on every file play.ts imports; the test below that plays one again live proves the two agree)
-const baked = memo('histories-played', ['src/ui/histories/play.ts'], () => COURSES.map((c) => playCourse(c)));
+// (cold, the twelve courses are 4 minutes on one core, so they are played at once on up to four, as scripts/gen-histories.mjs plays them)
+const GEN = new URL('../scripts/gen-histories.mjs', import.meta.url).href;
+const baked = await memoAsync<Baked[]>('histories-played', ['src/ui/histories/play.ts'], () => patientRuns(GEN, 'playHistory', COURSES.map((_, i) => i), 'History'));
 const played = COURSES.map((c, i) => ({ c, b: baked[i]!, meta: metaOf(c, baked[i]!) }));
 const by = (id: string) => played.find((p) => p.c.id === id)!.b;
 const find = (b: Baked, f: (e: EntryOut) => boolean) => b.entries.find(f);
@@ -25,8 +28,9 @@ test('the files that ship are what the courses play on the engine pinned here', 
 });
 
 test('a course is played the same each time (the model, the events and the days are deterministic)', () => {
-  const again = playCourse(COURSES[1]!);
-  assert.deepEqual(again, by('hist-ascites'));
+  // (the first bleed: 7 s a play where the refractory ascites course is 50)
+  const again = playCourse(COURSES.find((c) => c.id === 'hist-bleed')!);
+  assert.deepEqual(again, by('hist-bleed'));
 });
 
 test('every history is a record the chart and History can use: ordered, with the start first and the settings on every change', () => {

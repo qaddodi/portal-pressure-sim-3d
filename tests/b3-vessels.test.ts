@@ -7,11 +7,11 @@ import assert from 'node:assert/strict';
 import { EDGES, NODES } from '../src/engine/hales/portal/topology.js';
 import { EDGE_IDS, hasVessel, indexOf } from '../src/engine/vessel-data.ts';
 import { DRAWN_EDGE_IDS, NETWORK, NETWORK_BY_ID, RUN_ONS, NEEDS_C3_IDS, collateralOpen, presenceOf, recruitFrac, SURGICAL_SHUNT_IDS, radiusOf, vesselPx, widthPx } from '../src/scene/vessels/network.ts';
-import { NODE_POS_2D } from '../src/scene/vessels/paths.copied.ts';
-import { TIER_Z, UNITS_PER_SCENE, x2d, x3, y2d, y3 } from '../src/scene/frame2d.ts';
+import { NODE_POS_PLANE } from '../src/scene/vessels/paths.ts';
+import { TIER_Z, UNITS_PER_SCENE, xPlane, x3, yPlane, y3 } from '../src/scene/figure-frame.ts';
 import { PresenceTracks, presenceMs } from '../src/scene/vessels/presence-track.ts';
 import { frameFor } from './b3-frames.ts';
-import { HIDDEN_EDGES } from '../src/scene/vessels/paths.copied.ts';
+import { HIDDEN_EDGES } from '../src/scene/vessels/paths.ts';
 import { ORGAN_MESHES, setOrganData } from '../src/scene/organs/meshes.ts';
 import { PLACED_EDGE_3D, PLACED_NODE_3D } from '../src/scene/anatomy/placed-network.ts';
 
@@ -19,7 +19,7 @@ const nodeIds = new Set((NODES as { id: string }[]).map((n) => n.id));
 const edge = new Map((EDGES as { id: string; kind: string; from: string; to: string }[]).map((e) => [e.id, e]));
 
 
-test('every vessel the 2D figure draws is a vessel here, named by its engine edge id', () => {
+test('every vessel the figure draws is a vessel here, named by its engine edge id', () => {
   const have = new Set(NETWORK.map((v) => v.id));
   for (const id of DRAWN_EDGE_IDS) assert.ok(have.has(id), `${id} is missing from the network`);
   assert.equal(have.size, NETWORK.length, 'ids are unique');
@@ -111,11 +111,8 @@ test('the vessel geometry is the tube once (the outline is part of it, not a sec
   assert.deepEqual([...m.getAttribute('rk').array], [1, 1, 1]);
 });
 
-const parserName = '@shaderfrog/glsl-parser';
-let parse: ((s: string) => unknown) | null = null;
-try { const mod = await import(parserName); parse = (s) => mod.parser.parse(s.replace(/^#include.*$/gm, ''), { quiet: true }); } catch { /* not installed */ }
-test('the vessel vertex shader parses; there is no hull attribute and the outline is painted in the fragment stage', { skip: !parse }, () => {
-  parse!(VESSEL_VS.replace(/^\n/, ''));
+test('the vessel vertex shader parses; there is no hull attribute and the outline is painted in the fragment stage', () => {
+  parseGlsl(VESSEL_VS.replace(/^\n/, ''));
   assert.doesNotMatch(VESSEL_VS, /attribute float hull/);
   assert.doesNotMatch(shaderText(VESSEL_FS), /hullOn|vHull/);
   assert.match(shaderText(VESSEL_FS), /if \(!gl_FrontFacing\) discard/);   // (the assembled text: the inspector's branch off, DROP(n) as the discard it is)
@@ -152,26 +149,26 @@ test('the vessels lie in one plane through the organs, not in front of them: eve
   
 });
 
-test('the map is the artist\'s: confluence at the origin, 300 2D units to a scene unit, y up', () => {
+test('the map is the artist\'s: confluence at the origin, 300 figure units to a scene unit, y up', () => {
   assert.equal(UNITS_PER_SCENE, 300);
   assert.equal(x3(700) + 0, 0); assert.equal(y3(556) + 0, 0);
   assert.equal(x3(1000), 1); assert.equal(y3(256), 1);
-  const conf = NODE_POS_2D.CONF;
+  const conf = NODE_POS_PLANE.CONF;
   if (conf) assert.deepEqual([x3(conf[0]) + 0, y3(conf[1]) + 0], [0, 0]);
 });
 
-test('a vessel starts and ends where the 2D figure puts its end nodes (a course that runs from node to node)', () => {
+test('a vessel starts and ends where the figure puts its end nodes (a course that runs from node to node)', () => {
   // (placed: the nodes are the placed network's 3D attach points; a collateral or a shunt that lands on its host where the placement drew it, away from the node's cut, is the rest)
   let on = 0; const mapped = NETWORK.filter((v) => !v.feeder); for (const v of mapped) for (const [n, p] of [[v.from, v.pts[0]!], [v.to, v.pts[v.pts.length - 1]!]] as const) { const q = PLACED_NODE_3D[n]; if (q && Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) < 0.002) on++; } assert.ok(on > mapped.length, `${on} ends sit on their nodes`);
 });
 
-test('over and under follow the 2D tiers: the portal tree over the network, the network over the collaterals, arteries beside, the cava behind', () => {
+test('over and under follow the tiers: the portal tree over the network, the network over the collaterals, arteries beside, the cava behind', () => {
   const z = (id: string) => NETWORK_BY_ID.get(id)!.pts[0]![2];
   // (placed: tiers are draw-order hints only, each course has the placement's depth: the portal trunk is still in front of the hepatic vein and the cava, the rest is the placement's, pinned point for point above)
   assert.ok(z('PV_TRUNK') > z('RHV_IVC') && z('PV_TRUNK') > z('IVCS_RA'), 'portal trunk over the hepatic vein and the cava');
 });
 
-test('widths are the 2D figure\'s: the portal trunk, an artery at half, the liver\'s beds fixed', () => {
+test('widths: the portal trunk, an artery at half, the liver\'s beds fixed', () => {
   const pv = NETWORK_BY_ID.get('PV_TRUNK')!, ha = NETWORK_BY_ID.get('A_HEP')!, sin = NETWORK_BY_ID.get('SIN_RR')!;
   const d = (id: string) => (EDGES as { id: string; d?: number; dMax?: number }[]).find((e) => e.id === id)!;
   assert.equal(pv.radius, radiusOf(vesselPx(d('PV_TRUNK').d ?? 12)));
@@ -182,6 +179,7 @@ test('widths are the 2D figure\'s: the portal trunk, an artery at half, the live
 });
 
 import { NETWORK as NET_Z, NODE_Z as NZ } from '../src/scene/vessels/network.ts';
+import { parseGlsl } from './glsl-parse.ts';
 test('at a fork the widest vessels keep their tier (the cava does not bulge toward the camera at each hepatic or renal vein: the zigzag IVC)', () => {
   // (placed: a node's depth is its placed attach point's, no tier; the cava's rise, below, still holds)
   

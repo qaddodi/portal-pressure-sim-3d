@@ -10,14 +10,13 @@ import { indexOf, hasVessel } from '../../engine/vessel-data.ts';
 import { buildTube } from '../anatomy/vessel-tube.ts';
 import type { BloodShared } from '../blood/field.ts';
 import { markSpeed } from '../flow.ts';
-import { len3 } from '../frame2d.ts';
+import { len3 } from '../figure-frame.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
-import { NETWORK_BY_ID, radiusOf, vesselPx, widthPx } from '../vessels/network.ts';
-import { CIRC_ARTERY, CIRC_BED, CIRC_BRANCH_MIN, CIRC_VEIN_MAX, CIRC_VEIN_MIN, MIN_PX } from './width.ts';
+import { NETWORK_BY_ID, radiusOf, widthPx } from '../vessels/network.ts';
 import { VesselObject, type LensShared } from '../vessels/vessel-object.ts';
 import { attachCircuit } from './geometry.ts';
-import { CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from './data.copied.ts';
+import { CIRCUIT_TREES, CUSTOM_EDGES, NODE_CIRCUIT, ROUTER_STATIONS, VB_CIRC } from './data.ts';
 import { customShuntCourse, landingAlpha, loadShuntCourses, resample3, shuntCoursesReady } from './custom-course.ts';
 import type { Vec3 } from '../anatomy/vessels.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
@@ -30,12 +29,13 @@ import { BURY } from '../vessels/smooth-joins.ts';
 import { flatOf, growOf } from './grow.ts';
 import { courseOf, cumulative, resample } from './paths.ts';
 import type { CircuitShared } from './uniforms.ts';
-import { createRouter, route as routeText } from './router.copied.js';
+import { createRouter, route as routeText } from './router.js';
 import { applyEnds, runOnEnd, sunkEnd } from './map-ends.ts';
 import { mapRadius, treeCircW, treeEndHost, treeHost, treeNbr, treeNbrWidths, treeOwn, treeRunOn, treeRunOns } from './tree-hosts.ts';
 import { mapDepthOfTube } from './map-depth.ts';
 import type { ShuntEnd } from '../vessels/shunt-ends.ts';
 import { GLOW_LAYER } from '../glow.ts';
+import { smoothstep } from '../../shared/motion.ts';
 
 // (the branches' hosts and widths live in tree-hosts.ts, pure; the tests and the Circuit's depth order read them from there too)
 export { treeCircW, treeHost, treeEndHost, treeRunOn, treeRunOns };
@@ -75,7 +75,7 @@ export function customEnds(id: string, dmm: number): MapEnds | null {
   return { ends: [hostAt(c[1], own), hostAt(c[2], own)], own };
 }
 
-/** The least a branch is drawn: 1.2 figure units wide (the 2D app's `Math.max(1.2, w * k)`). */
+/** The least a branch is drawn: 1.2 figure units wide (`Math.max(1.2, w * k)`). */
 const MIN_BRANCH_W = 1.2;
 /** The caudate lane's own colour is its vein's; this is how long it takes to come in or go (ms), as a vessel that comes and goes does. */
 const EASE_MS = 320;
@@ -87,7 +87,7 @@ function scenePoints(dense: readonly (readonly [number, number])[]): Vector3[] {
   return resample(dense, n).map(([x, y]) => { const p = mapToScene(x, y); return new Vector3(p[0], p[1], p[2]); });
 }
 
-/** The body course of a custom shunt as scene points: laid on the 3D veins the figure draws (custom-course.ts; it was the retired 2D plate's path at one flat depth, which
+/** The body course of a custom shunt as scene points: laid on the 3D veins the figure draws (custom-course.ts; it was the retired plate's path at one flat depth, which
  *  missed the veins it names by up to 13 of their radii since the new anatomy). */
 function bodyPoints(course: readonly Vec3[], n: number): Vector3[] {
   return resample3(course, n).map(([x, y, z]) => new Vector3(x, y, z));
@@ -125,16 +125,28 @@ export class CircuitTubes {
   private useData = false;
   private readonly deps: { shared: CelShared; lens: LensShared; blood: BloodShared; circuit: CircuitShared };
 
-  constructor(shared: CelShared, lens: LensShared, blood: BloodShared, circuit: CircuitShared) {
+  /** `whole` false: the caller lays the tubes itself, a few a step (`buildSteps`): all at once they were the longest step of the split view's second figure. */
+  constructor(shared: CelShared, lens: LensShared, blood: BloodShared, circuit: CircuitShared, whole = true) {
     this.deps = { shared, lens, blood, circuit };
     this.group.name = 'circuit-only';
     // (the added shunts' laid courses: read in now, behind the first picture, so one is in long before a learner adds a shunt)
     void loadShuntCourses();
+    if (whole) for (const _ of this.buildSteps()) { /* every step */ }
+  }
+
+  /** The map's own tubes, three a step. */
+  *buildSteps(): Generator<void, void, unknown> {
+    let n = 0;
     // the liver's branches: each a tube from its parent's lane to where it ends, a share of the parent's caliber
     for (const [id, list] of Object.entries(CIRCUIT_TREES)) {
       const parent = NETWORK_BY_ID.get(id);
       if (!parent) continue;
-      list.forEach((b, i) => this.add(`${id}#${i}`, 'tree', id, courseOf(b.d), Math.max(len3(MIN_BRANCH_W / 2), parent.radius * b.k), parent.tone === 'artery' ? 'portal' : parent.tone, parent.baseD, 2, undefined, treeCircW(parent.widthKind, parent.baseD, parent.circFine ?? 1, b.k), [0, 1], undefined, undefined, treeEnds(id, i) ?? undefined, [id, i]));
+      for (const [i, b] of list.entries()) {
+        const r = Math.max(len3(MIN_BRANCH_W / 2), parent.radius * b.k), tone = parent.tone === 'artery' ? 'portal' : parent.tone;
+        const w = treeCircW(parent.widthKind, parent.baseD, parent.circFine ?? 1, b.k);
+        this.add(`${id}#${i}`, 'tree', id, courseOf(b.d), r, tone, parent.baseD, 2, undefined, w, [0, 1], undefined, undefined, treeEnds(id, i) ?? undefined, [id, i]);
+        if (++n % 3 === 0) yield;
+      }
     }
     // the caudate's own vein, drawn only while a slide is about the caudate lobe
     const caud = edgeById.get('CAUD');
@@ -148,14 +160,14 @@ export class CircuitTubes {
     let built, courseLens: readonly [number, number] | undefined, bodyPts: Vector3[] | undefined;
     if (body) {
       const curveC = mapCurve(dense), lenC = curveC.getLength();
-      // as many slices as the map course's rounded corners need (geometry.ts slicesFor: 24 to a scene unit of the longer course)
-      const apts = (bodyPts = bodyPoints(body, Math.max(12, Math.min(600, Math.ceil(lenC * 24)))));
-      built = buildTube(apts, radius, true, Math.min(360, Math.max(16, Math.ceil(lenC * 24))));
+      // as many slices as the map course's rounded corners need (geometry.ts slicesFor: 48 to a scene unit of the longer course)
+      const apts = (bodyPts = bodyPoints(body, Math.max(12, Math.min(600, Math.ceil(lenC * 48)))));
+      built = buildTube(apts, radius, true, Math.min(360, Math.max(16, Math.ceil(lenC * 48))));
       if (mapEnds) applyEnds(built.geometry, built.curve, built.tubular, built.radial, mapEnds.ends, mapEnds.own, lenC);
       attachCircuit(built, { curveA: built.curve, curveC, lenA: built.length, lenC } as never, radius);
       courseLens = [built.length, lenC];
     } else {
-      built = buildTube(mapPts, radius, true, 0);
+      built = buildTube(mapPts, radius, true, 72);
       // the body course IS the map course: the morph only turns it (the tube is the body's own where the map is not showing, and hidden then)
       if (mapEnds) applyEnds(built.geometry, built.curve, built.tubular, built.radial, mapEnds.ends, mapEnds.own, built.length);
       attachCircuit(built, { curveA: built.curve, curveC: built.curve, lenA: built.length, lenC: built.length } as never, radius);
@@ -214,7 +226,7 @@ export class CircuitTubes {
   /** The routed course (map units) of a custom shunt, or null when none could be made. Kept: a shunt keeps its course while it is open, and nothing else on the map moves when another opens. */
   routeOf(id: string): readonly [number, number][] | null { return this.routed.get(id) ?? null; }
 
-  /** Routes the custom shunts that are open and have no course yet, each round everything drawn before it (2D routeCustomShunts). Returns the ones routed now. */
+  /** Routes the custom shunts that are open and have no course yet, each round everything drawn before it (routeCustomShunts). Returns the ones routed now. */
   routeOpen(open: Readonly<Record<string, number>>): string[] {
     const want = Object.keys(open).filter((id) => open[id]! > 0 && CUSTOM_EDGES.some((c) => c[0] === id)).sort();
     for (const id of this.routed.keys()) if (!want.includes(id)) this.routed.delete(id);
@@ -270,7 +282,8 @@ export class CircuitTubes {
       e.goal = want && (e.lens || c.t > 0) ? 1 : 0;
       if (e.amount !== e.goal) { e.amount = Math.abs(e.goal - e.amount) <= k ? e.goal : e.amount + Math.sign(e.goal - e.amount) * k; moving = true; }
       // a liver branch grows along its flow on the change's own clock (circuit/grow.ts) instead of fading in: the portal venules, then the sinusoids, never a pop
-      const f = grown != null ? e.amount * c.body : (e.lens ? 1 : c.ramp * peelAt(c.t, e.rank)) * e.amount * c.body;
+      // (the amount's straight line is eased where it is drawn: smoothstep, the owner's pick on the 19 Dec motion mock, C-3)
+      const shown = smoothstep(e.amount), f = grown != null ? shown * c.body : (e.lens ? 1 : c.ramp * peelAt(c.t, e.rank)) * shown * c.body;
       if (grown != null) { e.obj.setReveal(grown); e.obj.setFlat(flatOf(grown)); }
       // the flow marks keep their pitch in scene units: the vessel's length is its body course's, then the map course's (circuit/view.ts)
       if (e.lens) (e.obj.toon.uniforms.len as { value: number }).value = e.lens[0] + (e.lens[1] - e.lens[0]) * c.t;

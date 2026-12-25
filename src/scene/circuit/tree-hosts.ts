@@ -3,7 +3,7 @@
 //   - treeHost: the tube a branch's START lies in (its host); treeEndHost: the tube its END lies in (a sinusoid branch rejoining the one it forked from, or the lane), or null for a free tip / a tip that runs on.
 //   - treeNbr: for every vertex of a branch, where it stands against that host, in the body's own encoding (vessels/neighbour.ts): the outline of the two tubes together is the outline of their UNION.
 import { courseOf, type Pt } from './paths.ts';
-import { CIRCUIT_TREES } from './data.copied.ts';
+import { CIRCUIT_TREES } from './data.ts';
 import { CIRCUIT_COURSE_D } from './junction-cuts.ts';
 import { MAP_K, mapToScene } from './map.ts';
 import { NETWORK_BY_ID, vesselPx } from '../vessels/network.ts';
@@ -88,7 +88,7 @@ export function treeRunOns(): ReadonlyMap<string, readonly [boolean, boolean]> {
   return out;
 }
 
-/** The shader's uniform for a liver branch (2D `cb.w = max(1.2, w * k)`, w the host's own Circuit width): [map units before the boost, 1 if the boost applies, the least width]; the host's diameter is the one its tube was built at. */
+/** The shader's uniform for a liver branch (`cb.w = max(1.2, w * k)`, w the host's Circuit width): [map units before the boost, 1 if it applies, least width]; the host's diameter is its tube's. */
 export function treeCircW(hostKind: 0 | 1 | 2, hostBaseD: number, fine: number, k: number): readonly [number, number, number, number] {
   const host = hostKind === 1 ? CIRC_ARTERY * fine : hostKind === 2 ? CIRC_BED : Math.min(CIRC_VEIN_MAX, Math.max(CIRC_VEIN_MIN, vesselPx(hostBaseD) * 0.95));
   return [host * k, hostKind === 1 ? 0 : 1, CIRC_BRANCH_MIN, MIN_PX.branch];

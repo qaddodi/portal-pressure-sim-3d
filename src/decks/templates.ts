@@ -41,7 +41,7 @@ const tilesOf = (s: Obj, bad: string[]): Obj => {
 };
 const without = (s: Obj, names: readonly string[]): Obj => Object.fromEntries(Object.entries(s).filter(([k]) => k !== 'template' && !names.includes(k)));
 
-/** Buttons that switch the live model between states (2D `compare`): each option has a label, its state, and at most one is the slide's own. */
+/** Buttons that switch the live model between states (`compare`): each option has a label, its state, and at most one is the slide's own. */
 const compareOf = (options: unknown, bad: string[]): Obj[] => {
   const list = Array.isArray(options) ? options.filter(isObj) : [];
   if (list.length < 2) { bad.push('“options” needs at least two buttons: [{ label, params }, { label, params }]'); return []; }

@@ -1,10 +1,11 @@
-// The ascites deck agrees with itself (3D amendments to the copied 2D deck, src/decks/ag/ascites-amend.ts): a colour means what it says, a card and its chart measure the same thing, and the
+// The ascites deck agrees with itself (the amendments, src/decks/ag/ascites-amend.ts): a colour means what it says, a card and its chart measure the same thing, and the
 // words say what the model's numbers say. The numbers are the engine's own (a slide's state, run in node: no browser, no picture).
-import { merged2d } from './merged-2d.ts';
+import { AG_IDS } from '../src/decks/ag/raw.ts';
+import { mergedCss } from './merged-css.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { ASCITES } from '../src/decks/ag/ascites.copied.ts';
+import { ASCITES } from '../src/decks/ag/ascites.ts';
 import { AMEND, amendAscites } from '../src/decks/ag/ascites-amend.ts';
 import { chainOf } from '../src/decks/hp/numbers.ts';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
@@ -67,14 +68,14 @@ test('a slide whose words give a pressure plots that pressure: the TIPS slide sa
   assert.match(t.line, /\{ppg\}/);
   // the same rule over every ascites-family slide with a flow-time chart: a pressure its line names is a line of its chart
   const dir = new URL('../src/decks/ag/', import.meta.url);
-  for (const f of readdirSync(dir).filter((x) => x.endsWith('.copied.ts'))) {
+  for (const f of AG_IDS.map((id) => `${id}.ts`)) {
     // (the deck as its module exports it, not its source text parsed as JSON: a deck may split a long string with + to keep under the 200-character line rule, 4 Dec)
     const mod = await import(new URL(f, dir).href) as Record<string, unknown>;
     const body = Object.values(mod).find((v): v is { id: string; slides: S[] } => !!v && typeof v === 'object' && Array.isArray((v as { slides?: unknown }).slides))!;
     for (const sl of body.slides) {
-      const tool = f === 'ascites.copied.ts' ? slide(deck, sl.id).tool : sl.tool;
+      const tool = f === 'ascites.ts' ? slide(deck, sl.id).tool : sl.tool;
       if (tool?.kind !== 'flowtime') continue;
-      const line = f === 'ascites.copied.ts' ? slide(deck, sl.id).line : sl.line;
+      const line = f === 'ascites.ts' ? slide(deck, sl.id).line : sl.line;
       for (const k of ['pv', 'ppg', 'hvpg', 'sin']) if (new RegExp(`\\{${k}[}:@ ]`).test(line)) assert.ok(modelLines(tool.lines).includes(k) && LINE[k], `${body.id}/${sl.id}: the line says {${k}} but the chart plots ${tool.lines}`);
     }
   }
@@ -89,9 +90,9 @@ test('words that say "stabilizes" or "stable" agree with the day card: no slide 
   });
 });
 
-test('ROOT CAUSE of the missing dot: the SAAG plane takes its patients from the slide\'s own `of` list (beside its tool), not only from tool.of, which the 2D deck never sets', () => {
+test('ROOT CAUSE of the missing dot: the SAAG plane takes its patients from the slide\'s own `of` list (beside its tool), not only from tool.of, which the deck never sets', () => {
   const body = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
-  assert.match(body, /case 'saag': return <SaagCard rows=\{\(\(\(tool\.of \?\? cs\.of\)/);
+  assert.match(body, /const \{ of = cs\.of as/);
   for (const id of ['hf', 'map']) { const sl = slide(deck, id); assert.equal(sl.tool.kind, 'saag'); assert.equal(sl.tool.of, undefined); assert.ok(sl.of.length >= 3, id); }
 });
 
@@ -113,10 +114,9 @@ test('the heart-failure slide draws its own dot, a high SAAG with a high protein
   }
 });
 
-test('a pill that is followed by a stop (2.2 g/dL.) keeps only the hair of room: the rule reaches a pill inside its no-break span, as Line sets it', () => {
-  const css = merged2d('app-04-presenter.css');
-  assert.match(css, /\.pz-stop :is\(\.pz-val, \.pz-term\) \{ margin-inline-end: \.08em; \}/);
-  // (2D's own rule is the child combinator, which a pill inside its no-break span escapes; the descendant rule above is in css3d-over-2d.css and out-ranks it by order)
+test('a value followed by a stop sits flush (the banned pill paint is gone, so no hair of room is left): as Line sets it, inside its no-break span', () => {
+  const css = readFileSync(new URL('../src/ui/deck-ui.css', import.meta.url), 'utf8');
+  assert.match(css, /\.pz-stop > :is\(\.pz-val, \.pz-term\) \{ padding-inline-end: 0; margin-inline-end: 0; \}/);
   const line = readFileSync(new URL('../src/ui/cards/Line.tsx', import.meta.url), 'utf8');
-  assert.match(line, /<span className="pz-nw"><span className=\{`pz-val/, 'the value pill sits inside .pz-nw, so it is never a direct child of .pz-stop');
+  assert.match(line, /<span className="pz-nw"><span className=\{`pz-val/, 'the value sits inside .pz-nw, so it is never a direct child of .pz-stop');
 });

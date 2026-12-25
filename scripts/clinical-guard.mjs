@@ -15,14 +15,29 @@
 import { readdirSync, readFileSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
+
+// What a reviewer's sign-off covers (his ruling, 19 Dec 2026: "narrow sign-off to numbers"): the number and its source. Rewording `means`, `note`, `check` or the guard keeps the review;
+// a changed text, value, unit, source or extra source makes it unreviewed again.
+export const signoffHash = (f) => createHash('sha256').update(JSON.stringify({ text: f.text, value: f.value, unit: f.unit, source: f.source, also: f.also ?? null })).digest('hex').slice(0, 12);
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..');
+
+// How far each fact's source has been read, DERIVED from the sign-off record (src/clinical/signoff.json) and nothing else (audit F-8, 20 Dec 2026): no second typed state to drift from it.
+// No person has reviewed a fact in this app; the highest state is an AI model's source check. `recite` (right number, wrong cite) is a partial read; `mismatch` is a conflict.
+export const CHECKS = ['unchecked', 'llm-source-check', 'partial', 'unsourced', 'model', 'conflict'];
+const OF_STATUS = { 'llm-source-check': 'llm-source-check', partial: 'partial', recite: 'partial', unsourced: 'unsourced', model: 'model', mismatch: 'conflict' };
+export const STATUSES = Object.keys(OF_STATUS);
+const SIGNOFF = join(ROOT, 'src', 'clinical', 'signoff.json');
+/** A fact's check from its record: 'unchecked' when it has none, or its record names no status. */
+let signoffRecords;
+export const checkOf = (key) => OF_STATUS[(signoffRecords ??= JSON.parse(readFileSync(SIGNOFF, 'utf8')))[key]?.status] ?? 'unchecked';
 export const TYPED_ALLOW = join(ROOT, 'tests', 'clinical-typed-allow.json');
 export const INVENTORY = join(ROOT, 'tests', 'clinical-figures-inventory.json');
 
 /** Where the app's clinical words live: the number ratchet counts these files only. */
 const isWordSurface = (r) => WORD_SURFACES.some((s) => r === s || (s.endsWith('/') && r.startsWith(s)));
-export const WORD_SURFACES = ['src/decks/', 'src/ui/histories/courses.ts', 'src/ui/shell/about.copied.ts', 'src/ui/deck/handout.ts'];
+export const WORD_SURFACES = ['src/decks/', 'src/ui/histories/courses.ts', 'src/ui/shell/about.ts', 'src/ui/deck/handout.ts'];
 /** Files that are not words or not ours to edit: the engine's pinned copy, generated and baked files, the table itself. */
 const SKIP = (rel) => rel.startsWith('src/engine/hales/') || rel.startsWith('src/clinical/') || /\.(generated|baked)\.|\/baked\//.test(rel) || /\.(png|jpg|svg|woff2?|bin|glb|json)$/.test(rel);
 
@@ -100,6 +115,7 @@ export const pinnedInventory = () => readJson(INVENTORY).files ?? {};
 /** What is over (a failure) and under (to lower) its allowance. Each row is a string naming the key, the file and the two counts. */
 export function compare(counts, allow, label) {
   const over = [], under = [];
+  /** @type {(o: object) => [string, number][]} */
   const flat = (o) => Object.entries(o).flatMap(([k, v]) => (typeof v === 'number' ? [[k, v]] : Object.entries(v).map(([f, n]) => [`${k} | ${f}`, n])));
   const have = new Map(flat(counts)), had = new Map(flat(allow));
   for (const [k, n] of have) if (n > (had.get(k) ?? 0)) over.push(`${label} ${k}: ${n}, allowed ${had.get(k) ?? 0}`);

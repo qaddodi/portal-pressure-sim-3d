@@ -46,7 +46,7 @@ if (!resolved.ok) { log(`audit: ${resolved.error}`); process.exit(2); }
 const scope = resolved.scope;
 
 const { HP_IDS } = await import('../src/decks/hp/index.ts');
-const { RW_IDS } = await import('../src/decks/rw/copied/index.ts');
+const { RW_IDS } = await import('../src/decks/rw/kit/index.ts');
 const plan = nodeTestPlan(scope, allTestFiles(), { hp: HP_IDS, rw: RW_IDS });
 const wantTests = plan.files.length > 0;
 
@@ -62,7 +62,7 @@ if (flag('--print')) {
 
 const t0 = Date.now(), startedAt = new Date().toISOString();
 const build = readBuild();
-const inputs = [], checkRuns = [], items = [], validity = [], notJudged = [];
+const inputs = [], checkRuns = /** @type {import('../src/ui/debug/request/bundle.ts').CheckRun[]} */ ([]), items = [], validity = [], notJudged = [];
 const has = (c) => scope.checks.includes(c);
 const addItem = (section, id, label, checks, findings = []) => items.push({ section, id, label, checks, findings });
 // (a finding is added with its section and owner; ids are made at the end, from rule, target and state)
@@ -91,7 +91,7 @@ if (has('lint')) {
 }
 
 // 2. the scene audit (motion: pops and stuck eases; perf: the slowest frame and the rebuild count)
-const sceneChecks = ['motion', 'perf'].filter(has);
+const sceneChecks = /** @type {const} */ (['motion', 'perf']).filter(has);
 if (sceneChecks.length) {
   log('scene audit ...');
   const r = sceneAudit();

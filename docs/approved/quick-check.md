@@ -19,3 +19,6 @@ The hidden copy that sizes the card sat in column 1 of the list's grid, so the r
 
 ## Spare room (29 Nov 2026, Mohammad picked "Spread the room between the rows")
 The room kept for the longest answer is shared evenly by the four rows when nothing is open; it is no longer one empty band under question 4. Card size is unchanged, closed and open.
+
+## Bigger, with a code (22 Dec 2026, his words: "make it default zoomed in")
+On a computer or an iPad on its side the card stands enlarged and carries the take-home code at its right (`docs/approved/take-home.md`). Phones keep the look above.

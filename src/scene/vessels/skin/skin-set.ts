@@ -16,8 +16,9 @@
 // the old skin stays drawn meanwhile. A rebuild in the step cost 30 ms to 6.5 s of one frame in node. Without a worker (node tests) every rebuild is still made in the step.
 import type { Color, Object3D } from 'three';
 import type { ReadGeometry } from '../../math/mesh-data.ts';
+import { capsuleOf } from './fine-axis.ts';
 import { NETWORK, NETWORK_BY_ID } from '../network.ts';
-import { REST, seamState, type ShapeState } from '../shape.ts';
+import { seamState, type ShapeState } from '../shape.ts';
 import { PIN_MARGIN, type Pin } from '../coil.ts';
 import { TUBE_RADIAL, buildTubes } from '../tubes.ts';
 import { attachNear, nearLandings, wallJunctions, wallLandings } from './wall.ts';
@@ -25,8 +26,8 @@ import { MIN_ARMS, declaredRuns, dropFarGrowers, growerEndsByNode, isLiverBranch
 import { armWalk, isThroughPair, neverTogether, planSkins, type ArmTube, type HullOk } from './cuts.ts';
 import { BULGE_AIM, BULGE_MAX, PACES, buildSkinSteady, creased, hullCovers, onWall, searchBulge } from './mesh.ts';
 import { skinsDigest, type BakedSkin, type BakedSkins, type PlainBake } from './baked.ts';
-import { sdArm, skinKOf, type Capsule } from './sdf.ts';
-import { SKIN_FIGURE_UNITS, SKIN_HOLD_TO_K } from './types.ts';
+import { sdArm, skinKOf } from './sdf.ts';
+import { SKIN_FIGURE_UNITS } from './types.ts';
 import { SKIN_CUT_NONE, armR, SKIN_GROWERS, SKIN_HIDDEN, SKIN_HOLE_NONE, SkinBuildError, type SkinCut, type SkinJunction, type SkinMesh, type Vec3 } from './types.ts';
 import { partKey, partOf, partSpecs, plainOf, weldOf, type PlainPlan } from './plain.ts';
 import { certainlyDivided } from '../divide.ts';
@@ -37,7 +38,7 @@ import type { VesselObject } from '../vessel-object.ts';
 import type { ArmAxis, ArmColour } from './skin-object.ts';
 import { weldThrough } from './through.ts';
 import { armTube, strandCutU } from './braid-arm.ts';
-
+import { tubeCut } from './seam-behind.ts';
 import { clock } from '../../../clock/frame.ts';
 import { smoothJoinsOn } from '../join-mode.ts';
 import { samePrint } from '../../fingerprint.ts';
@@ -307,7 +308,7 @@ export function armArcOf(end: 0 | 1, u: number, len: number, radius: number): { 
  * and a growing arm is widened at J by `whole` (axisOf). The cut planner's clearance (SkinSet.clearOfAxes) reads these too.
  */
 export function drawnAxes(j: SkinJunction, tubes: ReadonlyMap<string, ArmTube>, cuts: readonly SkinCut[], whole = 0): ArmAxis[] {
-  const sided = j.arms.some((a) => !!a.side);
+  const sided = j.arms.some((a) => !!a.side);   // (a side-wall arm: headings are the seam rings' own plane normals; other skins keep the neighbouring-ring heading)
   const axes = j.arms.map((a, i) => {
     const tb = tubes.get(a.vesselId)!, from = a.side ? armWalk(a, tb.tubular).from : undefined;
     return axisOf(tb, a.restR, cuts[i]!, a.at ?? j.J, from, sided, isLiverBranchId(a.vesselId) ? BACK_SIDE_R : undefined, a.grow ? whole : 0, a.grow ? GROW_BACK_R : undefined);
@@ -334,13 +335,11 @@ function easeSplit(j: SkinJunction, axes: ArmAxis[]): ArmAxis[] {
   const sgn = t[0] * h[0] + t[1] * h[1] + t[2] * h[2] < 0 ? 1 : -1, e = SPLIT_EASE_R * j.arms[br]!.restR;
   t = [(sgn * t[0]) / tl, (sgn * t[1]) / tl, (sgn * t[2]) / tl];
   const out = axes.slice();
-  out[br] = { ...b, pts: [[j.J[0] + t[0] * e, j.J[1] + t[1] * e, j.J[2] + t[2] * e], b.pts[1], b.pts[2], b.pts[3]] };
+  out[br] = { ...b, eased: true, pts: [[j.J[0] + t[0] * e, j.J[1] + t[1] * e, j.J[2] + t[2] * e], b.pts[1], b.pts[2], b.pts[3]] };
   return out;
 }
 
-/** An axis as the mesh builder's capsule (sdf.ts): the same three points and radii. */
-export const capsuleOf = (a: ArmAxis): Capsule => ({ n: a.pts.length, pts: Float64Array.from(a.pts.flat()), r: Float64Array.from(a.radii), mate: a.mate });
-
+export { capsuleOf };
 /** The holes a skin's cuts leave (spec 10.1): a vessel with a side-wall arm on each side of the junction is not drawn between their seams; with an arm on one side only its cut is an ordinary one (the rest of the tube is inside the skin's reach). */
 export function holesOf(cuts: readonly SkinCut[]): { id: string; lo: number; hi: number }[] {
   const out: { id: string; lo: number; hi: number }[] = [];
@@ -629,7 +628,7 @@ export class SkinSet {
     const { pos, nor, rest } = tubes ? this.ringsFor(tubes, plan.cuts) : { pos: seamPos!, nor: [] as Float32Array[], rest: [] as Float32Array[] };
     // the arms' axes: the tubes' own ring centres and radii, the SAME three-point polylines the skin's fragment stage draws its ink from, so the mesh's fillet and its outline are one shape
     // (a baked skin brings its axes and its mesh: the page plans nothing and remeshes nothing)
-    const sided = j.arms.some((a) => !!a.side);   // (a skin with a side-wall arm: its arms' headings are the seam rings' own plane normals; every other skin keeps the neighbouring-ring heading it always had)
+
     // A growing arm is drawn full-size in the skin (the weld), but the tube is tapered into its host, so its END ring is far narrower than the arm (C9 0.0099 against 0.0227, C6 0.0084 against 0.0239): the capsule then necks down at J inside a fillet sized
     // from the whole arm, and a vertex of the fillet stands out of the union (wall:IVC_IS_1:S_PC1,C90 0.51, SVD 0.45+ radii; BULGE_MAX). How far to widen the neck is not one number for every skin (the fillets are chaotic in it: 0.7 and the wall skin
     // fails to build, 0.55 makes IMV bulge): each skin with growing arms is built at the least widening in NECK_FRACTIONS whose mesh builds and stays inside BULGE_MAX; one that none satisfies keeps the least bulging that built. A skin that is within the limit
@@ -775,7 +774,7 @@ export class SkinSet {
     for (const id of touched) {
       const c = this.cuts.get(id), e = this.ends.get(id);
       if (c && e && !e[0] && !e[1]) { this.cuts.delete(id); this.ends.delete(id); }
-      this.deps.vessel(id)?.setSkinCut(...(this.cuts.get(id) ?? SKIN_CUT_NONE) as [number, number]);
+      this.deps.vessel(id)?.setSkinCut(...tubeCut(this.built, this.cuts, id));
       this.putHoles(id);
     }
   }
@@ -855,7 +854,7 @@ export class SkinSet {
       // the tubes: cut at their seams, both ends of a vessel that two skins share in ONE cut (the second never overwrites the first); a vessel a merged skin replaces whole is hidden (2, -1)
       for (const id of this.takeCuts(b)) touched.add(id);
     }
-    for (const id of touched) { const c = this.cuts.get(id) ?? SKIN_CUT_NONE; this.deps.vessel(id)?.setSkinCut(c[0], c[1]); this.putHoles(id); }
+    for (const id of touched) { this.deps.vessel(id)?.setSkinCut(...tubeCut(this.built, this.cuts, id)); this.putHoles(id); }
     for (const t of tubes.values()) t.geometry.dispose();
     yield;
     this.sync();   // (the skins start from what their arms have NOW, from the first frame: a hidden or still drawing arm gives its skin nothing, never a stray one)
@@ -1019,7 +1018,7 @@ export class SkinSet {
       this.place(nb);
       this.built[i] = nb;
       for (const id of this.takeCuts(nb, states)) gone.add(id);
-      for (const id of gone) { const c = this.cuts.get(id) ?? SKIN_CUT_NONE; this.deps.vessel(id)?.setSkinCut(c[0], c[1]); this.putHoles(id); }
+      for (const id of gone) { this.deps.vessel(id)?.setSkinCut(...tubeCut(this.built, this.cuts, id)); this.putHoles(id); }
       if (old) { this.release(b, true); }
       const fi = this.fellBack.indexOf(b.node); if (fi >= 0) this.fellBack.splice(fi, 1);
       if (!was) this.deps.endsChanged?.();

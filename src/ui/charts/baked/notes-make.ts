@@ -11,7 +11,7 @@ import type { StepResult } from '../../../decks/hp/numbers.ts';
 import { planOf } from '../../talk/instruments.ts';
 import { eventGraphOf, EVENT_S } from '../evgraph/model.ts';
 import { evSample } from '../evgraph/model.ts';
-import { liveFp, type Fp } from '../evgraph/data.ts';
+import { liveFp } from '../evgraph/data.ts';
 import { procPlanOf, specFor } from '../../deck/procs-plan.ts';
 import { afterProcedureFp } from '../../deck/proc-after.ts';
 import { kindOf } from '../../tests/doppler/print-axis.ts';
@@ -80,7 +80,7 @@ async function evRunOf(slide: Any, own: Any, seqOf: (steps: unknown[], base?: un
     const core = createCore((m: Any) => { if (m.type === 'frame') frames.push(m); });
     try {
       await core.handle({ type: 'run', running: false });
-      // (2D `pre`: a slide that plays its procedure lands on the state before it, which the deck's chain keeps: hp/link.ts)
+      // (`pre`: a slide that plays its procedure lands on the state before it, which the deck's chain keeps: hp/link.ts)
       const pre = own.before?.snap;
       await core.handle({ type: 'restore', snap: pre ?? own.snap });
       // (a slide that already has the result lands on the state before it: the procedure's own undo, settled)

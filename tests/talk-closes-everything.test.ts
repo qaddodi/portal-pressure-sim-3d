@@ -71,6 +71,19 @@ test('everything open at once (Tests in focus on Scope, Treat, Compare, Why, the
   assert.equal(useTests.getState().state, 'open', 'a focused instrument goes back with the card');
 });
 
+test('a pinned moment is let go when a talk starts, with its panel shut or open, so it does not hold the figure behind the talk (19 Dec review E-13)', async () => {
+  const { useCompare } = await import('../src/ui/compare/store.ts');
+  for (const panel of [false, true]) {
+    reset();
+    useCompare.setState({ snap: { label: 'x', when: 'Day 1', changes: [] } as never, view: 'A' });
+    if (panel) OPEN.compare();
+    assert.ok(openForTalk().includes('compare'), 'a pin reads as open');
+    assert.equal(startTalk(CORE_TALKS[0], 0), true);
+    assert.equal(useCompare.getState().snap, null, `no pin survives (panel ${panel ? 'open' : 'shut'})`);
+    assert.equal(useCompare.getState().view, 'B');
+  }
+});
+
 test('a talk that is not there closes nothing (the menu opens at Present to say so)', () => {
   reset();
   OPEN.tests();

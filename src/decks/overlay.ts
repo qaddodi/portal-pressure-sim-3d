@@ -1,5 +1,5 @@
 // What the 3D app adds to a slide, in ONE place. The 3D files (src/decks/*/…copied.ts) hold a talk's own words and are edited directly
-// (since 28 Nov 2026 the 2D app is no longer their master copy). What the 3D app adds to a slide sits here, keyed by "deck/slide", and is merged
+// (since 28 Nov 2026 no copy elsewhere is their master). What the 3D app adds to a slide sits here, keyed by "deck/slide", and is merged
 // onto the slide's own fields when the deck loads (`withOverlay`, called by source.ts for every deck, whoever wrote it).
 // A slide then carries its 3D additions as ordinary fields (`frame`, `also`, `scores`, `split`, `interact`), and nothing downstream looks a deck
 // or a slide up by name: a deck you author yourself writes the same fields and gets the same behaviour.
@@ -8,19 +8,21 @@
 // Rules held by tests/deck-overlay.test.ts: every key names a slide that exists; every field is one of OVERLAY_FIELDS; applying the overlay twice changes nothing; a deck that is loaded
 // any other way has no overlay fields at all unless its author wrote them.
 import type { CopiedDeck, CopiedSlide } from './hp/types.ts';
-import { FRAME_FIXES, HOLD, resolvedCam, type FrameFix } from './overlay/frames.ts';
+import { FRAME_FIXES, HOLD, resolvedCam, sameCam, type FrameFix } from './overlay/frames.ts';
+import { amendComparisons } from './overlay/comparisons.ts';
 import { SCORES, type SlideScores } from './overlay/scores.ts';
 import type { SplitSlide } from './split-slides.ts';
 import type { Interact } from './interact.ts';
+import { INTERACT_DATA } from './overlay/questions.ts';
 import { expandFactsIn } from '../clinical/expand.ts';
 import { amendAscites } from './ag/ascites-amend.ts';
 import { amendAlbumin } from './ag/albumin-amend.ts';
 import { amendStain } from './lobule-stain.ts';
 import { amendSliderDays } from './slider-days.ts';
 import { amendNoteLabels } from './note-labels.ts';
-import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, uprightPhoneHeight, isShortPhone } from './short-phone.ts';
+import { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, uprightPhoneHeight } from './short-phone.ts';
 import { SHORT_PHONE_PANELS, SHORT_PHONE_WINDOWS } from './short-phone.ts';
-export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt, isShortPhone };
+export { SHORT_PHONE_PAGES, SHORT_PHONE_NEEDS, SHORT_PHONE_H, SHORT_PHONE_WORDS_FIRST, shortPhonePagesAt };
 import { amendControls } from './overlay/controls.ts';
 import { amendLadder } from './overlay/ladder.ts';
 import { amendInstruments, amendStentCurves } from './overlay/instruments.ts';
@@ -30,8 +32,9 @@ import { amendSex } from './overlay/case-sex.ts';
 import { expandTalksIn } from './talk-links.ts';
 import { setBakedCut } from './hp/copied-of.ts';
 import { screenClass, screenCutsAt, eachPagesAt, eachTool, toolPartsAt, isBare, type ToolPart } from './screen-cuts.ts';
+import { pairOf, pairLine } from './overlay/pair-words.ts';
 
-/** The 3D fields a slide may carry beyond the 2D deck's own. */
+/** The 3D fields a slide may carry beyond the deck's own. */
 export interface SlideOverlay {
   /** a second level tab beside the slide's `site` (a level id) */
   also?: string;
@@ -46,7 +49,7 @@ export interface SlideOverlay {
 }
 export const OVERLAY_FIELDS = ['also', 'frame', 'scores', 'split', 'interact'] as const satisfies readonly (keyof SlideOverlay)[];
 
-/** Slides about two levels at once: the second level's tab beside the first (the 2D deck names one level per slide). Prehepatic 13: carvedilol is the cirrhosis beta-blocker (Baveno VIII), so the
+/** Slides about two levels at once: the second level's tab beside the first (the deck names one level per slide). Prehepatic 13: carvedilol is the cirrhosis beta-blocker (Baveno VIII), so the
  *  sinusoidal pressure problem carries a prehepatic clot (owner, 25 Nov). */
 const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 
@@ -56,334 +59,8 @@ const ALSO: Readonly<Record<string, string>> = { 'prehepatic/carv': 'pre' };
 const SPLIT: Readonly<Record<string, SplitSlide>> = {
   'meso-rex/months': { against: 'Chronic PVT', againstNote: 'Before the bypass', label: 'Months later', labelNote: 'After the Rex bypass', with: 'child' },
   'cause-treated/year2': { against: 'Start carvedilol', againstNote: 'Before the virus is cured', label: 'Two years after cure', labelNote: 'After the cause was cured', with: 'before' },
-  // (owner, 8 Dec, "do it" on the ascites recs: a high portal pressure on both sides, ascites on one; the left figure is the lobule slide's schistosomiasis patient)
-  'ascites/where-fig': { against: 'Schistosomiasis', againstNote: 'Block before the sinusoids', label: 'Develops ascites', labelNote: 'Cirrhosis, a sinusoidal block', with: 'where' },
 };
 
-/** Questions inside the talk, by slide (decks/interact.ts). His 11 Dec 2026 picks (ask first, a decision a year in Ten years); the words come from the slides' own notes and statements. */
-const INTERACT_DATA: Readonly<Record<string, Interact>> = {
-  'variceal-bleed/path': {
-    prompt: 'Band ligation controlled the bleed. He is 54, Child–Pugh C 10, and otherwise fit for a TIPS. Does he qualify for a preemptive TIPS?',
-    commit: { kind: 'choose', options: [
-      { text: 'Yes, within {fact:tips.window.max}', right: true, why: 'Child–Pugh C 10 to 13 meets a preemptive TIPS criterion, ideally {fact:tips.within-24-hours} (Baveno VIII 5.31).' },
-      { text: 'No: the bleed is controlled, so carvedilol and banding', why: 'Control of the bleed does not decide it. If he meets the criteria, a preemptive TIPS is indicated (5.31).' },
-      { text: 'Only if his HVPG is {fact:tips.preemptive.hvpg}', why: 'The HVPG is one of three routes in. Child–Pugh C 10 to 13 alone qualifies (5.31).' },
-    ] },
-    back: 'band',
-  },
-  'ten-years/d0': {
-    prompt: 'His HVPG excludes CSPH. Does he need carvedilol?',
-    commit: { kind: 'choose', options: [
-      { text: 'Start carvedilol now', why: 'Baveno VIII 3.16 advises against a beta-blocker to prevent decompensation when CSPH is absent.' },
-      { text: 'No beta-blocker yet; treat the cause and screen for HCC', right: true,
-        why: 'There is no CSPH to treat. He starts weight loss, glycemic control and ultrasound {fact:surveillance.every-6-months} (Baveno VIII 3.16).' },
-    ] },
-  },
-  // the two albumin papers' questions (11 Dec 2026, moved here from the copied deck: a copy carries no 3D field)
-  'albumin/gines': {
-    prompt: "Without albumin after each paracentesis, what happened?",
-    commit: {
-      kind: "choose",
-      options: [
-        {
-          text: "Nothing different",
-          why: "11 of 53 without albumin developed renal impairment or severe hyponatremia, against 1 of 52 with it."
-        },
-        {
-          text: "More renal impairment or low sodium",
-          right: true,
-          why: "11 of 53 without albumin, against 1 of 52 with it."
-        },
-        {
-          text: "More deaths",
-          why: "Survival was the same in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
-        },
-        {
-          text: "A longer hospital stay",
-          why: "The stay was about 11 days in both groups. Renal impairment or severe hyponatremia: 11 of 53 without albumin, 1 of 52 with it."
-        }
-      ]
-    }
-  },
-  'albumin/sort': {
-    prompt: "How many of the 63 patients on the antibiotic alone died in hospital?",
-    commit: {
-      kind: "choose",
-      options: [
-        {
-          text: "About 1 in 10",
-          why: "That was the albumin arm: 6 of 63 (10%). On the antibiotic alone it was 18 of 63 (29%)."
-        },
-        {
-          text: "About 3 in 10",
-          right: true,
-          why: "18 of 63 (29%) on the antibiotic alone, against 6 of 63 (10%) with albumin."
-        },
-        {
-          text: "About half",
-          why: "18 of 63 (29%) died in hospital on the antibiotic alone; at 3 months it was 41%."
-        },
-        {
-          text: "Almost none",
-          why: "18 of 63 (29%) died in hospital on the antibiotic alone."
-        }
-      ]
-    }
-  },
-  // the two papers Mohammad picked for the study card (11 Dec 2026): the room guesses the paper's share, then the card says what the paper found
-  'next-bleed/nsbb-paper': {
-    prompt: 'In 69 patients on propranolol after a bleed, the HVPG had fallen 20% or more at 3 months in 25. What share of those 25 rebled over the next two years?',
-    commit: { kind: 'choose', options: [
-      { text: 'Almost none: about 1 in 12', right: true, why: '2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
-      { text: 'About 1 in 4', why: 'Fewer than that: 2 of the 25 rebled, against 23 of the 44 whose HVPG fell less (Feu 1995).' },
-      { text: 'About 1 in 2', why: 'That is closer to the patients whose HVPG fell less: 23 of 44 rebled (Feu 1995).' },
-      { text: 'Most of them', why: 'The reverse: 2 of the 25 rebled, and 23 of the 44 whose HVPG fell less (Feu 1995).' },
-    ] },
-  },
-  'variceal-bleed/blood-paper': {
-    prompt: 'In 921 patients with severe upper gastrointestinal bleeding, transfusing below {fact:hemoglobin.below-7-gdl} was compared with below {fact:hemoglobin.below-9-gdl}. What share of the restrictive group was alive at 6 weeks?',
-    commit: { kind: 'choose', options: [
-      { text: 'About 80%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
-      { text: 'About 88%', why: 'Higher: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
-      { text: 'About 95%', right: true, why: '95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
-      { text: 'About 99%', why: 'Lower: 95% of the restrictive group were alive at 6 weeks, against 91% of the liberal group (Villanueva 2013).' },
-    ] },
-  },
-  'ten-years/y2-lsm': {
-    prompt: 'Year 2. His LSM is now past the rule-in line for non-obese MASLD. Measure the HVPG first, or start carvedilol?',
-    commit: { kind: 'choose', options: [
-      { text: 'Measure the HVPG first', why: 'An LSM of {fact:lsm.rulein} rules CSPH in non-obese MASLD without an HVPG (Baveno VIII 1.16).' },
-      { text: 'Start carvedilol', right: true, why: 'An LSM of {fact:lsm.rulein} rules CSPH in non-obese MASLD without an HVPG (1.16), and Baveno VIII recommends carvedilol at CSPH (3.15).' },
-    ] },
-    back: 'path-ladder',
-  },
-  'ten-years/diuretics': {
-    prompt: 'Year 6. His first ascites, on carvedilol, and the transplant referral is made. What else today?',
-    commit: { kind: 'choose', options: [
-      { text: 'Stop carvedilol and add diuretics',
-        why: 'Carvedilol stays unless the systolic pressure stays {fact:carvedilol.hold.sbp}, the MAP {fact:carvedilol.hold.map}, or HRS-AKI develops (Baveno VIII 4.4, 4.6).' },
-      { text: 'Diuretics and less sodium; continue carvedilol', right: true, why: 'Ascites with varices is a reason to keep carvedilol, not to stop it (Baveno VIII 4.4).' },
-      { text: 'Place a TIPS', why: 'He has not bled, and a TIPS is considered when bleeding continues despite secondary prophylaxis (4.13).' },
-    ] },
-    back: 'ascites',
-  },
-  'ten-years/bands': {
-    prompt: 'Year 8. He has bled on carvedilol, and the bleed is controlled. What prevents the next one?',
-    commit: { kind: 'choose', options: [
-      { text: 'Carvedilol and banding', right: true, why: 'Baveno VIII 4.8 combines them as first-line, whether or not he took carvedilol before the bleed.' },
-      { text: 'Banding alone: carvedilol has failed', why: 'A bleed on carvedilol is not, on that fact alone, a failure of it. Baveno VIII 4.8 keeps carvedilol with the banding.' },
-      { text: 'A preemptive TIPS now',
-        why: 'He does not meet the criteria: Child–Pugh B 8, no active bleeding at endoscopy, and an HVPG that does not reach {fact:tips.preemptive.hvpg} (Baveno VIII 5.31).' },
-    ] },
-    back: 'bleed',
-  },
-  'ten-years/tips': {
-    prompt: 'Year 9. He rebleeds on carvedilol and repeat banding. What next?',
-    commit: { kind: 'choose', options: [
-      { text: 'Consider a covered TIPS', right: true, why: 'Baveno VIII 4.13 says to consider a TIPS when bleeding continues despite secondary prophylaxis.' },
-      { text: 'Continue both and band again', why: 'Carvedilol and banding have been given and have failed, so continuing them alone is unlikely to help.' },
-    ] },
-    back: 'rebleed',
-  },
-  'ten-years/he-answer': {
-    prompt: 'Two months after the TIPS he has grade 2 overt encephalopathy. What do you do first?',
-    commit: { kind: 'choose', options: [
-      { text: 'Reduce the stent', why: 'Reduction comes last: a narrower stent raises the portal pressure again and brings back the risk of bleeding.' },
-      { text: 'Look for a precipitant and start lactulose', right: true,
-        why: 'Infection, GI bleeding, constipation, sedatives, hyponatremia and hypokalemia are treated while lactulose is given (Baveno VIII 6.17).' },
-    ] },
-    back: 'he',
-  },
-  'ten-years/list': {
-    prompt: 'Year 10. When should he have been referred for transplant evaluation?',
-    commit: { kind: 'choose', options: [
-      { text: 'At year 2, when CSPH was ruled in', why: 'He was still compensated. Baveno VIII 4.3 asks for the referral to be considered with decompensated cirrhosis.' },
-      { text: 'At year 6, with the first ascites', right: true, why: 'The first decompensation (Baveno VIII 4.3). Further decompensation makes the evaluation a strong recommendation (6.1).' },
-      { text: 'At year 9, after the encephalopathy', why: 'By then he had had four decompensating events.' },
-    ] },
-    back: 'ascites',
-  },
-  // (Mohammad picked the paper card for this slide, 11 Dec: the room guesses the lowest HVPG among the 49 who had bled, Garcia-Tsao, Hepatology 1985, PMID 3873388)
-  'hvpg/hvpg-paper': {
-    prompt: 'Which HVPG did the paper report that none of the 49 who bled fell below?',
-    commit: {
-      kind: 'choose',
-      options: [
-        { text: '8 mmHg', why: 'In this cohort, none of the 49 who bled had an HVPG less than 12 mmHg, so 8 is not the threshold the paper reports.' },
-        { text: '10 mmHg', why: 'In this cohort, none of the 49 who bled had an HVPG less than 12 mmHg. Ten is the CSPH threshold, not the one this paper reports.' },
-        { text: '12 mmHg', right: true, why: 'In this cohort, none of the 49 who bled had an HVPG less than 12 mmHg. The abstract gives that threshold, not the lowest value.' },
-        { text: '16 mmHg', why: 'Sixteen is the mean of the 44 who had not bled. None of those who bled was under 12.' },
-      ],
-    },
-  },
-  // (owner, 11 Dec, deck review: the room commits before the criteria card shows its answer)
-  'budd-chiari/shunt': {
-    prompt: 'Anticoagulation did not clear his ascites, and none of the three hepatic veins can be opened. What decompresses the liver?',
-    commit: {
-      kind: 'choose',
-      options: [
-        {
-          text: 'A TIPS from a hepatic vein',
-          why: 'A TIPS starts in a hepatic vein, and none can be used. Press TIPS to see the portal pressure stay high.',
-        },
-        {
-          text: 'A shunt from the IVC through the caudate lobe (DIPS)',
-          right: true,
-          why: 'Baveno VIII names a TIPS as the third step (8.34); with no usable hepatic vein the stent runs from the IVC, and the portal pressure falls.',
-        },
-        {
-          text: 'A stent in a hepatic vein',
-          why: 'That is the second step, for a short stenosis. All three veins are occluded, so there is nothing to open.',
-        },
-      ],
-    },
-  },
-  'prehepatic/anticoag': {
-    prompt: 'She starts therapeutic anticoagulation at once and takes it for {fact:interval.ge-6-months}. What does the model show for the thrombus and the HVPG?',
-    commit: {
-      kind: 'choose',
-      options: [
-        {
-          text: 'The thrombus persists; only extension is prevented',
-          why: 'Early anticoagulation is what recanalizes the vein (Baveno VIII 9.6). Press No anticoagulation to see the clot that does persist.',
-        },
-        {
-          text: 'The vein reopens and the PPG falls; the HVPG was normal and stays so',
-          right: true,
-          why: 'In the model it shows the favorable case: real veins reopen less often. The HVPG never moved, because the clot sits upstream of the sinusoids.',
-        },
-        {
-          text: 'The vein reopens, but the HVPG rises as the portal flow returns',
-          why: 'The HVPG does not follow the thrombus. The sinusoids are downstream of it, so the wedge pressure was the same before and after.',
-        },
-      ],
-    },
-  },
-  'recompensation/recomp': {
-    prompt: 'He is abstinent. His ascites cleared and he has now been off diuretics for 60 days, with no ascites on imaging. Has he recompensated?',
-    commit: {
-      kind: 'choose',
-      options: [
-        {
-          text: 'Yes, he is abstinent and off diuretics',
-          why: 'Every criterion holds but the time: the events must stay absent for {fact:interval.gt-6-months} in a row, and he is at 60 days (Baveno VIII 7.4).',
-        },
-        {
-          text: 'Not yet',
-          right: true,
-          why: 'Only the time is open: {fact:interval.gt-6-months} with no ascites off diuretics, no HE and no bleeding, and then Child–Pugh A5 or A6.',
-        },
-        {
-          text: 'No, ascites that clears on diuretics does not count',
-          why: 'That rule is real (7.6), but he is already off diuretics. It also covers HE on lactulose or rifaximin (7.7) and bleeding prevented by a TIPS alone (7.8). He fails only on time.',
-        },
-      ],
-    },
-  },
-  'tipping/injury': {
-    prompt: 'A flare of his hepatitis B injures the liver again. Over two weeks on carvedilol, what happens to his HVPG and his ascites?',
-    commit: {
-      kind: 'choose',
-      options: [
-        {
-          text: 'The HVPG stays down and no ascites forms',
-          why: 'The HVPG still rises. Carvedilol lowers the pressure, but it does not undo the injury.',
-        },
-        {
-          text: 'The HVPG rises, but little ascites forms',
-          right: true,
-          why: 'In the model the drug lowers the pressure the injury raises, so far less fluid leaves the sinusoids. Press No carvedilol for the same two weeks without it.',
-        },
-        {
-          text: 'The same ascites forms as without the drug',
-          why: 'With carvedilol the pressure is lower at every step, so the same injury makes less ascites.',
-        },
-      ],
-    },
-  },
-  'tipping/infection': {
-    prompt: 'A bacterial infection dilates his arteries. On carvedilol, what does his heart rate do, compared with the same man off the drug?',
-    commit: {
-      kind: 'choose',
-      options: [
-        {
-          text: 'It rises just as far',
-          why: 'It does not. Carvedilol blocks the beta-receptors that speed the heart, so the rise is smaller.',
-        },
-        {
-          text: 'It rises less, so the blood pressure falls further',
-          right: true,
-          why: 'A faster heart is how he would keep his pressure up, and carvedilol limits it. A real infection can take the pressure lower still, which the model does not show.',
-        },
-        {
-          text: 'It falls',
-          why: 'Vasodilation lowers the pressure, and the heart rate rises in response. Carvedilol blunts that response; it does not reverse it.',
-        },
-      ],
-    },
-  },
-  'tipping/antibiotic': {
-    prompt: 'After his first ascites, should he start a long-term antibiotic to prevent the next decompensation?',
-    commit: {
-      kind: 'choose',
-      options: [
-        {
-          text: 'Yes, a daily antibiotic',
-          why: 'Baveno VIII 4.12 advises against a long-term antibiotic to prevent further decompensation.',
-        },
-        {
-          text: 'No',
-          right: true,
-          why: 'Baveno VIII 4.12 advises against it. A low ascitic protein is a separate question, primary SBP prophylaxis in selected patients, and the next card answers it.',
-        },
-        {
-          text: 'Yes, if his ascitic protein is low',
-          why: 'That is the other question, a first SBP, not decompensation. It does not make a long-term antibiotic right for this purpose (4.12).',
-        },
-      ],
-    },
-  },
-  // (Kidney rebuild, deck review approved 11 Dec: Unikowsky 1983, J Clin Invest, PMID 6630520, numbers from the abstract)
-  'kidney/dogs': {
-    prompt: 'Dogs were given biliary cirrhosis and, at the same operation, a side-to-side portacaval shunt that let the liver drain. ' +
-      'How many retained sodium and formed ascites while the shunt stayed open?',
-    commit: {
-      kind: 'choose',
-      options: [
-        { text: 'None of them', right: true, why: 'None did: all 11 with an open shunt kept their balance. The 2 whose shunt closed formed ascites.' },
-        { text: 'About a quarter', why: 'Fewer than that: no dog with an open shunt retained sodium.' },
-        { text: 'About half', why: 'Far fewer: retention came only in the dogs whose shunt closed.' },
-        { text: 'Nearly all', why: 'The cirrhosis was there in every dog, but with the liver drained none retained sodium.' },
-      ],
-    },
-  },
-  // (Kidney rebuild, deck review approved 11 Dec: Jalan 1997, Gut, PMID 9203948, numbers from the abstract)
-  'kidney/jalan': {
-    prompt: 'In patients with a TIPS, the shunt was occluded at a routine portogram while the blood flow to one kidney was measured. What happened to it?',
-    commit: {
-      kind: 'choose',
-      options: [
-        { text: 'It did not change', why: 'It changed a great deal, although the blood pressure did not.' },
-        { text: 'It rose a little', why: 'It went the other way: it fell as the portal pressure rose.' },
-        { text: 'It fell by a tenth', why: 'That is nearer the fall in cardiac output. Renal blood flow fell much further.' },
-        { text: 'It fell by almost half', right: true, why: 'Renal blood flow fell by 43.5%, in step with the rise in the portal-atrial gradient.' },
-      ],
-    },
-  },
-  // (the paper card's multiple choice on Bureau 2004, Gastroenterology, PMID 14762784: Mohammad, 11 Dec, "agree with all six", then "Make it multiple Choice not slider")
-  'tips-complete/covered': {
-    prompt: 'Eighty patients were given a TIPS with a covered or a bare stent and followed for a median of 300 days. What share of the bare stents failed?',
-    commit: {
-      kind: 'choose',
-      options: [
-        { text: 'About one in ten', why: 'That is nearer the covered stents, at 13%. The bare stents did far worse.' },
-        { text: 'About one in four', why: 'Fewer than happened: the bare stents failed more often than that.' },
-        { text: 'Nearly half', right: true, why: '44% of the bare stents became dysfunctional, against 13% of the covered ones.' },
-        { text: 'Nearly all', why: 'Too many: most bare stents still worked over the follow-up, but nearly half did not.' },
-      ],
-    },
-  },
-};
 /** The words, with the clinical facts filled in. */
 const INTERACT: Readonly<Record<string, Interact>> = expandFactsIn(INTERACT_DATA);
 
@@ -399,7 +76,7 @@ export const OVERLAY: Readonly<Record<string, SlideOverlay>> = (() => {
 
 /** Word amendments by deck: these make a slide agree with itself, anchored on its words (a test fails when an edit to the words moves an anchor). */
 const AMEND: Readonly<Record<string, (c: CopiedDeck) => CopiedDeck>> = {
-  ascites: amendAscites, albumin: amendAlbumin, stiffness: amendStain, masld: amendStain, sites: amendStain,
+  ascites: amendAscites, albumin: amendAlbumin, stiffness: amendStain, sites: amendStain,
   'budd-chiari': (c) => amendNoteLabels(amendSliderDays(c)), 'tips-complete': amendNoteLabels,
 };
 
@@ -411,9 +88,8 @@ export function withOverlay(cIn: CopiedDeck, cut = true): CopiedDeck {
   const c1 = AMEND[c0.id] ? AMEND[c0.id]!(c0) : c0;
   // (the controls' changes, for every deck: decks/overlay/controls.ts)
   // (and the pressure ladder in place of side-by-side station tiles: decks/overlay/ladder.ts; then a tiles-only card's instrument, by slide: decks/overlay/instruments.ts;
-  // then the lobule strip on the slides that cross the lobule: decks/overlay/lobule.ts)
-  // (and each case's sex on the slide that opens it: decks/overlay/case-sex.ts)
-  const c = amendSex(amendLimits(amendLobule(amendStentCurves(amendInstruments(amendLadder(amendControls(c1)))))));
+  // then the lobule strip on the slides that cross the lobule: lobule.ts; each case's sex on the slide that opens it: case-sex.ts; a comparison's colors and stations: comparisons.ts)
+  const c = amendComparisons(amendSex(amendLimits(amendLobule(amendStentCurves(amendInstruments(amendLadder(amendControls(c1))))))));
   const mine = Object.entries(OVERLAY).filter(([k]) => k.startsWith(`${c.id}/`));
   if (!mine.length) return cut ? cutFor(c) : c;
   const ids = new Set(c.slides.map((s) => s.id));
@@ -440,7 +116,7 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
   const out: CopiedSlide[] = [];
   for (const s of slides) {
     const f = s.frame;
-    if (f?.cam === HOLD && s.cam === f.was) {
+    if (f?.cam === HOLD && sameCam(s.cam, f.was)) {
       const p = out[out.length - 1];
       if (!p) throw new Error(`the 3D overlay holds "${deck}/${s.id}" on the slide before it, and it is the first slide`);
       const r = resolvedCam(p);
@@ -452,7 +128,7 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
 
 // ---- a slide cut into several (was overlay.ts; kept in this file so the boot entry gains no file, tests/boot-entry.test.ts) -----------------------------------------
 // A slide whose words do not fit its card is cut into more slides, never into pages (Mohammad, 28 Nov: no "1 of 2", no card that changes size on a turn; "make it a whole new slide with a new
-// card"). The copied 2D deck stays as it is; this is laid on when the deck loads (decks/overlay.ts withOverlay, last), by "deck/slide": the slide becomes `n` slides in a row, the first keeping
+// card"). The copied deck stays as it is; this is laid on when the deck loads (decks/overlay.ts withOverlay, last), by "deck/slide": the slide becomes `n` slides in a row, the first keeping
 // its id and the others `<id>-2`, `<id>-3`. They stand on the same figure and keep the same instrument card (the card layer keeps a data card whose instrument is the same, ui/cards/keep.ts).
 //
 // The words are shared out by whole sentences, evenly, earlier slides taking the extra one: exactly what the page turn showed (ui/cards/pages.ts), so no word is added, dropped or reworded.
@@ -466,13 +142,11 @@ function holdFrames(deck: string, slides: CopiedSlide[]): CopiedSlide[] {
 /** How many slides a slide becomes, by "deck/slide" (the number of pages it paged into on the screens the walk measured, 28 Nov: iPhone 390x844, iPad 1180x820, Mac 1440x900).
  *  tips-candidacy/heart (3 Dec): its case and words filled an iPhone's card and left the route's veins 7.2 px (framing rule S6, tests/camera-framing-rules.test.ts), as treatment/prop did. */
 export const SPLIT_PAGES: Readonly<Record<string, number>> = {
-  'albumin/path': 2, 'ascites/path-asc': 2, 'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 4,
-  'kidney/pressure': 2, 'kidney/carv': 2, 'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2, 'landmark-trials/summary': 2,
-  'masld/bmi': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'ten-years/he-answer': 2, 'tips-candidacy/heart': 2,
-  'ten-years/path-ladder-end': 2, 'tips-complete/waist': 2, 'treatment/prop': 2, 'treatment/carv': 2, 'treatment/terli': 2,
-  'two-inflows/path-pvtgrid': 2, 'variceal-bleed/path': 2, 'variceal-bleed/path2': 2,
-  // (summary tables still past their card at Mac size after the units moved under the heads, the no-GPU walk of 5 Dec; Gastric varices went from three slides to four
-  // when every part came to show the rows its arrows read against, so no part shows more rows than the three it was measured at: tests/table-parts.test.ts)
+  'carvedilol/ascites': 2, 'day/breath': 2, 'gastric-varices/brto': 2, 'gastric-varices/summary': 2,
+  'landmark-trials/predesci-arms': 2, 'landmark-trials/transfusion-arms': 2, 'landmark-trials/summary': 2,
+  'masld/bmi': 2, 'prehepatic/carv': 2, 'stiffness/ssm': 2, 'tips-candidacy/heart': 2, 'tips-doppler/waist': 2, 'treatment/prop': 2, 'treatment/terli': 2,
+  // (summary tables still past their card at Mac size after the units moved under the heads, the no-GPU walk of 5 Dec; Gastric varices is cut in two,
+  // cirrhosis and splenic vein thrombosis: tests/table-parts.test.ts)
   'prehepatic/summary': 2, 'carvedilol/summary': 2, 'cause-treated/summary': 2, 'variceal-bleed/summary': 2, 'same-gradient/summary': 2,
 };
 
@@ -483,6 +157,7 @@ const TABLE_KEYS = ['visual', 'cols', 'asc', 'rowHead', 'of', 'vs', 'window'] as
 export const SHORT_PHONE_TITLES: Readonly<Record<string, string>> = {
   'albumin/summary-2': 'What albumin changes: terlipressin and three infusions',
   'treatment/summary-2': 'Effect of each treatment on the gradient: octreotide, terlipressin and TIPS',
+  'where-resistance/ladders-2': 'Six levels of resistance: the other three cases',
   'tips-candidacy/summary-2': 'The indication, liver, heart and brain decide: ascites and the heart',
   'same-gradient/summary-2': 'One HVPG: high inflow',
   'same-gradient/summary-3': 'One HVPG: a splenorenal shunt',
@@ -512,7 +187,7 @@ export const splitPages = (): Readonly<Record<string, number>> => {
   const extra = shortPhonePagesAt(uprightPhoneHeight()), model = screenCutsAt(screenClass());
   if (!Object.keys(extra).length && !Object.keys(model).length) return SPLIT_PAGES;
   const out: Record<string, number> = { ...SPLIT_PAGES, ...extra };
-  for (const [k, c] of Object.entries(model)) out[k] = Math.max(out[k] ?? 1, c.n);
+  for (const [k, c] of Object.entries(model)) if (c.n > 1) out[k] = Math.max(out[k] ?? 1, c.n);
   return out;
 };
 /** The slides whose compare buttons stand on the last of their slides only on this screen (every part's buttons would leave it too tall beside its card: screen-cuts.ts `buttonsLast`). */
@@ -535,21 +210,14 @@ export const eachPages = (table: Readonly<Record<string, number>> = splitPages()
 
 /** The title of a part where it differs from the slide it was cut from, by "deck/part id" (owner, 3 Dec 2026, C6: a part that says something else says it under its own title).
  *  Every later part has one (tests/split-titles.test.ts): a part's words are the next sentences of the slide, so the slide's title fits at most one of them. A first part has one where the slide's
- *  title names what only the later part says (albumin: the TIPS comes first, the albumin without a TIPS second).
+ *  title names what only the later part says.
  *  Kidney's terlipressin slide is not split any more: its second sentence is the first slide's caveat. */
 export const SPLIT_TITLES: Readonly<Record<string, string>> = {
-  'albumin/path': 'For refractory ascites, the algorithm recommends a TIPS',
-  'albumin/path-2': 'When a TIPS is not possible',
-  'ascites/path-asc-2': 'What if a TIPS is not possible?',
   'carvedilol/ascites-2': 'When to reduce or stop carvedilol',
   'day/breath-2': 'Breathing moves the portal pressure, not the HVPG',
   'gastric-varices/brto-2': 'What do we watch for after BRTO?',
-  'gastric-varices/summary': 'Gastric varices: before treatment, and a TIPS',
-  'gastric-varices/summary-2': 'Gastric varices: when a TIPS is not an option',
-  'gastric-varices/summary-3': 'Splenic vein thrombosis: coils with cyanoacrylate',
-  'gastric-varices/summary-4': 'Splenic vein thrombosis: treating the cause',
-  'kidney/pressure-2': 'His IAP lowers his APP below his MAP',
-  'kidney/carv-2': 'When to reduce or stop carvedilol',
+  'gastric-varices/summary': 'Gastric varices in cirrhosis: glue, a TIPS or BRTO',
+  'gastric-varices/summary-2': 'Splenic vein thrombosis: coils with glue, then splenectomy',
   'landmark-trials/predesci-arms': 'What does propranolol do to his HVPG?',
   'landmark-trials/transfusion-arms': 'What do two more units do to his portal pressure?',
   'landmark-trials/summary': 'What propranolol and transfusion moved, and what trials counted',
@@ -566,32 +234,20 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'same-gradient/summary': 'One HVPG: sinusoidal and MASLD cirrhosis',
   'same-gradient/summary-2': 'One HVPG: high inflow and a splenorenal shunt',
   'stiffness/ssm-2': 'Spleen stiffness can rule CSPH in or spare an endoscopy',
-  'ten-years/he-answer': 'Year 9: what comes first for the encephalopathy?',
-  'ten-years/he-answer-2': 'When is the stent reduced?',
-  'ten-years/path-ladder-end': 'Where did he begin?',
   'tips-candidacy/heart-2': 'Congestion, not only the sinusoids, drives his ascites',
-  'tips-complete/waist-2': 'A short waist restricts flow at one point',
+  'tips-doppler/waist-2': 'A short waist restricts flow at one point',
   'treatment/prop-2': 'How a response is judged',
-  'treatment/carv-2': 'How carvedilol is judged',
   'treatment/terli': 'Terlipressin in HRS-AKI',
   'treatment/terli-2': 'Terlipressin in a variceal bleed',
-  'two-inflows/path-pvtgrid': 'Does the arterial buffer treat the clot?',
-  'two-inflows/path-pvtgrid-2': 'His permanent risk factor calls for long-term anticoagulation',
-  'variceal-bleed/path-2': 'Child–Pugh C 10 and the preemptive TIPS criteria',
-  'variceal-bleed/path2-2': 'Where next when banding does not control the bleeding?',
 };
 
 /** What a later part shows on the figure that the part before it does not, by "deck/part id"
- *  (capture 94f3447 S18, his pick "show the stent": Variceal bleed's two algorithm parts stood on
- *  one figure and read as a repeat; the second says "a covered esophageal stent as a bridge", so
- *  the figure marks the varices it would cover, as the bridge slide marks the tamponade tube).
+ *  (capture 94f3447 S18; no slide needs one since Variceal bleed's second algorithm part came out, 23 Dec).
  *  Only fields the figure reads (FIELD_HOME 'figure'); a part's figure differs from the one
  *  before it wherever this table says so (tests/split-figures.test.ts). */
-export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {
-  'variceal-bleed/path2-2': { mark: { edges: ['C1a', 'C1b'], label: 'Covered esophageal stent (preferred bridge)', kind: 'treat' } },
-};
+export const SPLIT_OWN: Readonly<Record<string, Readonly<Record<string, unknown>>>> = {};
 
-/** How many slides a talk has more than the 2D deck: every slide that became several adds the rest (the menu's count). */
+/** How many slides a talk has more than the deck: every slide that became several adds the rest (the menu's count). */
 export const splitExtra = (deckId: string, table: Readonly<Record<string, number>> = splitPages()): number =>
   Object.entries(table).reduce((a, [k, n]) => a + (k.startsWith(`${deckId}/`) ? n - 1 : 0), 0);
 
@@ -610,7 +266,7 @@ export const FIRST = [
 ] as const;
 // (the question for the room is asked once, on the last part, after all the slide's words: a part never asks what its own words have not reached; 3 Dec review X1, D16.7)
 // (the compare buttons stand on every part, each part with its share of each button's words: his pick of 17 Dec, "Cut each button's words too"; partWords)
-const LAST = ['caveat', 'cite', 'controls', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask'] as const;
+const LAST = ['caveat', 'cite', 'controls', 'whatIf', 'sides', 'rail', 'causes', 'causesHead', 'ask', 'ruler'] as const;
 
 type Loose = Record<string, any>;
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
@@ -683,6 +339,7 @@ export function amendSplitPages(
       // (a card that stands whole on a part of its own: the caveat and the source stay under the words, the card's part has its title and buttons, the words of each button on the parts before it)
       const apart = parts?.length === n && cardLast.has(`${c.id}/${s.id}`) && isBare(parts[n - 1]!);
       const sayAt = parts ? Math.max(0, parts.findLastIndex((x) => !isBare(x))) : n - 1;
+      const pair = pairOf(`${c.id}/${s.id}`, parts, n);
       const everyPart = !buttonsLast.has(`${c.id}/${s.id}`) && buttonsOnEveryPart(s as Loose, apart);
       for (const k of FIRST) if (i > 0) delete p[k];
       // (the words first, the data card with the last of them: an earlier part shows no data card, and holds none over from the slide before it, ui/cards/keep.ts; it keeps the card's
@@ -692,7 +349,7 @@ export function amendSplitPages(
       if (i > 0 && cardFirst.has(`${c.id}/${s.id}`)) p.cardLater = true;
       // (the procedure's graph is drawn from the procedure it follows: a later part names it in `follows`, where it is read to draw, and not in `procedure`, where it would play again)
       if (i > 0 && typeof (s as Loose).procedure === 'string') p.follows = (s as Loose).procedure;
-      for (const k of LAST) if (i !== (apart && (k === 'caveat' || k === 'cite') ? sayAt : n - 1) && (i < n - 1 || apart)) delete p[k];
+      for (const k of LAST) if (i !== ((apart || pair) && (k === 'caveat' || k === 'cite') ? sayAt : n - 1) && (i < n - 1 || apart || (pair && sayAt < n - 1))) delete p[k];
       if (i < n - 1 && !everyPart) { delete p.compare; delete p.compareNoun; }
       if (rows) {
         // (a summary table: the words stand on every slide, the rows are shared out, each part with the rows its own read against: partRowsOf)
@@ -704,7 +361,9 @@ export function amendSplitPages(
       } else {
         // (a part that only carries the rest of its card, cut at a row, has no sentence of its own: the words are shared over the parts before it)
         const lead = parts?.length === n ? [...Array(n).keys()].filter((j) => !isBare(parts[j]!)) : null;
-        if (typeof s.line === 'string') p.line = lead ? (lead.includes(i) ? share(s.line, lead.length, lead.indexOf(i)) : '') : share(s.line, n, i);
+        const whole = !!win && typeof s.line === 'string' && sentences(s.line).length < n;   // (a chart cut by rows with too few sentences keeps its words on every part)
+        if (typeof s.line === 'string') p.line = whole ? s.line : pair ? pairLine(pair, parts!, i, sentences(s.line)) : share(s.line, lead?.length ?? n, lead?.indexOf(i) ?? i);
+        if (typeof s.line === 'string' && lead && !pair && !lead.includes(i)) p.line = '';
         // (the words ahead of a procedure's result stand on the slide that plays it, shared out the same way: ui/deck/step-words.ts)
         if (typeof s.lineAhead === 'string' && i === 0) p.lineAhead = share(s.lineAhead, n, 0);
         // (every part's buttons say that part's share of their words, over the parts that have words, none on a part that carries the card alone)

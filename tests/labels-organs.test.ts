@@ -1,4 +1,4 @@
-// Where an organ's name stands: the 2D app's organ-names.js (copied), on the screen. A name keeps to its organ (or beside it, as the 2D app's NEAR says),
+// Where an organ's name stands: the organ-names.js (copied), on the screen. A name keeps to its organ (or beside it, per NEAR),
 // steps to the next spot where a vessel runs under it, and keeps off the other organs where it can.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -6,27 +6,24 @@ import { readFileSync } from 'node:fs';
 import { silhouettes, onOtherOrgan, spotOffsets, organOfName, organPaperAt, onOrgan } from '../src/scene/labels/organ-screen.ts';
 import { organMidZ } from '../src/scene/organs/organ-front.ts';
 import { solve, type Item } from '../src/scene/labels/solver.ts';
-// @ts-ignore copied plain JS
-import { nameSpots, NAME_ORGAN, NEAR } from '../src/scene/labels/organ2d/organ-names.copied.js';
-// @ts-ignore copied plain JS
-import { ORGAN_LABELS } from '../src/scene/labels/organ2d/outlines.copied.js';
-import { LABEL_NAMES } from '../src/scene/labels/names.copied.ts';
+import { nameSpots, NAME_ORGAN, NEAR } from '../src/scene/labels/organ-kit/organ-names.js';
+import { ORGAN_LABELS } from '../src/scene/labels/organ-kit/outlines.js';
+import { LABEL_NAMES } from '../src/scene/labels/names.ts';
 import { STATIONS } from '../src/scene/labels/stations.ts';
-import { placedAnchor } from '../src/scene/labels/organ2d/placed-spots.ts';
+import { placedAnchor } from '../src/scene/labels/organ-kit/placed-spots.ts';
 
-// the 2D plate itself as the screen: one canvas px a 2D unit, shifted
+// the plate itself as the screen: one canvas px a plate unit, shifted
 const to = (x: number, y: number): [number, number] => [x + 40, y + 60];
 
-test('every organ the 2D plate names has a station, at the 2D place, and the outlines and spots files are kept here, edited directly (the 2D app is no longer their master, 28 Nov 2026)', () => {
+test('every organ the plate names has a station, at its place, and the outlines and spots files are kept here, edited directly (owner, 28 Nov 2026)', () => {
   assert.deepEqual(ORGAN_LABELS, Object.entries(LABEL_NAMES.ORGAN_AT).map(([k, v]) => [k, ...v]), 'ORGAN_LABELS = the names file\'s ORGAN_AT');
-  for (const [word] of ORGAN_LABELS) assert.ok(STATIONS.some((s) => s.kind === 'organ' && s.name === word && s.at2d), `${word} has its station`);
-  for (const f of ['organ-names.copied.js', 'outlines.copied.js']) assert.match(readFileSync(`src/scene/labels/organ2d/${f}`, 'utf8'), /^\/\/ Copied from .* Kept here since 28 Nov 2026: edit this file directly\./);
+  for (const [word] of ORGAN_LABELS) assert.ok(STATIONS.some((s) => s.kind === 'organ' && s.name === word && s.atPlane), `${word} has its station`);
   assert.equal(NEAR, 28);
   assert.ok(nameSpots('Spleen').length > 5 && nameSpots('Liver').length > 5);
 });
 
 test('a name\'s other spots are offsets from its anchor on the screen, nearest first', () => {
-  // (the spots are the placed organ's, round its placed name anchor, which is what a station hands in: stations.ts organStation `at2d`; the 2D plate's anchor, (1066, 250), is the old anatomy's)
+  // (the spots are the placed organ's, round its placed name anchor, which is what a station hands in: stations.ts organStation `atPlane`; the plate's anchor, (1066, 250), is the old anatomy's)
   const o = spotOffsets('Spleen', placedAnchor('Spleen')!, to);
   assert.ok(o.length > 5);
   const d = o.map(([x, y]) => Math.hypot(x, y));

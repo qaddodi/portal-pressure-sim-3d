@@ -1,5 +1,5 @@
-// The interface words, first taken from the 2D app's inventory (2D app b3058ef3). Kept here since 28 Nov 2026: edit this file directly.
-// The 2D app's interface words. Every control, row and hint in the shell renders from here, so the 3D app says what the 2D app says.
+// The interface words. Edit this file directly.
+// The interface words. Every control, row and hint in the shell renders from here, so the 3D app says one thing.
 
 export const UI = {
  "topbar": [
@@ -177,7 +177,7 @@ export const UI = {
   ],
   "presentIntro": "A presentation clicker sends the same keys. On a touch screen, swipe sideways on the slide to go on or back.",
   "reading": [
-   "Veins are colored by mean pressure on one steady scale (0–30 mmHg), and the legend names the unit once. A label gives a station’s value. Select the station, color by Change or compare with an earlier moment to see ▲ / ▼, the change from healthy, shown from 5 mmHg. Arteries are thinner, in a fixed red.",
+   "Veins are colored by mean pressure on one steady scale (0–45 mmHg; the darkest shade means 45 or more), and the legend names the unit once. A label gives a station’s value. Select the station, color by Change or compare with an earlier moment to see ▲ / ▼, the change from healthy, shown from 5 mmHg. Arteries are thinner, in a fixed red.",
    "Flow arrows (Settings) point the way blood moves in each vessel, orange where the flow is reversed. Coloring the vessels by blood origin shows where blood comes from. Dotted vessel outlines are closed potential collaterals.",
    "Line width follows vessel diameter (compressed, so the venae cavae do not dwarf the portal tree). Watch collaterals and varices swell.",
    "The circuit view is a transit map: pressure falls from left to right; collaterals and shunts run in their own lanes as bypasses."
@@ -188,7 +188,7 @@ export const UI = {
  "settings": [
   {
    "section": null,
-   "label": "Send feedback",
+   "label": "Copy feedback report",
    "kind": "item"
   },
   {
@@ -439,6 +439,11 @@ export const UI = {
    "group": "While presenting",
    "keys": "P",
    "what": "Presenter view: the line to say, the next slide and the talk clock in a second window"
+  },
+  {
+   "group": "While presenting",
+   "keys": "R",
+   "what": "The code that lets an iPhone or iPad run the talk"
   },
   {
    "group": "While presenting",
@@ -1617,12 +1622,6 @@ export const UI = {
    "days": 365
   },
   {
-   "id": "psvd-nrh",
-   "group": "Presinusoidal",
-   "label": "Porto-sinusoidal vascular disorder with NRH",
-   "days": 365
-  },
-  {
    "id": "cirr-comp",
    "group": "Sinusoidal",
    "label": "Compensated cirrhosis",
@@ -1926,6 +1925,11 @@ export const UI = {
      "head": "Gastric varices"
     },
     {
+     "id": "spleen",
+     "short": "The spleen in portal hypertension",
+     "head": "The spleen"
+    },
+    {
      "id": "recompensation",
      "short": "Decompensation and recovery",
      "head": "Recompensation"
@@ -2076,7 +2080,7 @@ export const UI = {
    "id": "albumin",
    "title": "Albumin: when to give it",
    "short": "Albumin: when to give it",
-   "summary": "The four indications for short-term albumin, large-volume paracentesis, long-term albumin when a TIPS is not possible, and terlipressin with albumin in HRS-AKI, with what the volume does to the pressures.",
+   "summary": "Albumin with large-volume paracentesis, in SBP and with terlipressin in HRS-AKI, the four indications side by side, and long-term albumin when a TIPS is not possible.",
    "topic": "more",
    "level": "advanced",
    "minutes": 9
@@ -2094,7 +2098,7 @@ export const UI = {
    "id": "bleed-72h",
    "title": "The first 72 hours",
    "short": "The first 72 hours of a variceal bleed",
-   "summary": "One variceal bleed hour by hour, from the door to the first week: what starts before the endoscope, how much blood, who needs a TIPS and by when, and what to do when it bleeds again.",
+   "summary": "One variceal bleed hour by hour, from the door to the first week.",
    "topic": "complications",
    "level": "advanced",
    "minutes": 12
@@ -2103,10 +2107,19 @@ export const UI = {
    "id": "first-tap",
    "title": "The first paracentesis",
    "short": "The first paracentesis",
-   "summary": "Six ascitic fluids, one at a time: work out the SAAG, place the fluid on the SAAG and protein map, then meet the patient behind it and the test that settled it.",
+   "summary": "Six ascitic fluids, one at a time: work out the SAAG, place the fluid on the SAAG and protein map, then meet the patient behind it and the result that narrowed the diagnosis.",
    "topic": "complications",
    "level": "advanced",
    "minutes": 12
+  },
+  {
+   "id": "spleen",
+   "title": "The spleen: stiffness, embolization and splenectomy",
+   "short": "The spleen in portal hypertension",
+   "summary": "How portal hypertension enlarges and stiffens the spleen, what spleen stiffness shows, and what embolization and splenectomy do to pressure, platelets, thrombosis and infection.",
+   "topic": "more",
+   "level": "advanced",
+   "minutes": 18
   },
   {
    "id": "budd-chiari",
@@ -2121,7 +2134,7 @@ export const UI = {
    "id": "carvedilol",
    "title": "Carvedilol, from the first visit to stopping",
    "short": "Carvedilol, start to stopping",
-   "summary": "Carvedilol through every stage of cirrhosis: when to start it, when to reduce or hold it, and when the HVPG lets it stop.",
+   "summary": "Carvedilol through every stage of cirrhosis: how it lowers portal pressure, when to start it, when to reduce or hold it, and when the HVPG lets it stop.",
    "topic": "more",
    "level": "core",
    "minutes": 12
@@ -2130,7 +2143,7 @@ export const UI = {
    "id": "cause-treated",
    "title": "Treating the cause",
    "short": "Treating the cause",
-   "summary": "Four patients whose cause is treated: hepatitis C cured early, hepatitis C cured with CSPH that persists, MASH cirrhosis with weight loss, and alcohol-associated cirrhosis after abstinence. LSM shows whether CSPH has resolved.",
+   "summary": "Four patients whose cause is treated: hepatitis C cured early, hepatitis C cured with CSPH that persists, MASH cirrhosis with weight loss, and alcohol-associated cirrhosis after abstinence. After a cure, the HVPG off carvedilol shows whether CSPH has resolved.",
    "topic": "more",
    "level": "advanced",
    "minutes": 10
@@ -2139,7 +2152,7 @@ export const UI = {
    "id": "choose-treatment",
    "title": "Choose the treatment",
    "short": "Choose the treatment",
-   "summary": "Five cases, one slide each: a variceal bleed, refractory ascites, PVT in cirrhosis, recent PVT without cirrhosis and Budd–Chiari syndrome, each with the choice the guidelines make and why.",
+   "summary": "Five cases, one section each: a variceal bleed, refractory ascites, PVT in cirrhosis, recent PVT without cirrhosis and Budd–Chiari syndrome, each with the choice the guidelines make and why.",
    "topic": "more",
    "level": "advanced",
    "minutes": 12
@@ -2157,7 +2170,7 @@ export const UI = {
    "id": "circulation",
    "title": "The portal circulation",
    "short": "The portal circulation",
-   "summary": "The normal portal circulation, from the splanchnic bed to the right atrium. Ends with the definition of portal hypertension.",
+   "summary": "The normal portal circulation from the splanchnic bed to the right atrium, ending with the definition of portal hypertension.",
    "topic": "foundations",
    "level": "core",
    "minutes": 8
@@ -2194,7 +2207,7 @@ export const UI = {
    "title": "What the scope sees",
    "short": "What the scope sees",
    "summary": "What the endoscopist sees and decides: varix size and red wale marks, the Sarin classes of gastric varices, gastropathy against GAVE, the banding " +
-    "ulcer, ectopic varices, and why a varix that looks flatter under air is no better.",
+    "ulcer, ectopic varices, and why a varix flattened by insufflation is no better.",
    "topic": "more",
    "level": "advanced",
    "minutes": 9
@@ -2206,7 +2219,7 @@ export const UI = {
    "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate, TIPS and balloon-occluded retrograde transvenous obliteration (BRTO) after one, and the varix that follows splenic vein thrombosis.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 9
+   "minutes": 14
   },
   {
    "id": "hvpg",
@@ -2230,7 +2243,7 @@ export const UI = {
    "id": "kidney",
    "title": "Same pressure, different kidney",
    "short": "Same pressure, different kidney",
-   "summary": "Why sinusoidal, not presinusoidal, portal hypertension makes the kidney retain sodium, what months off diuretics do, when carvedilol is held, HRS-AKI, and the steps before a TIPS.",
+   "summary": "Why the kidney holds sodium behind the sinusoids and not the portal vein, what months off diuretics do, HRS-AKI, and the steps before a TIPS.",
    "topic": "more",
    "level": "advanced",
    "minutes": 13
@@ -2248,7 +2261,7 @@ export const UI = {
    "id": "history",
    "title": "How we learned portal hypertension",
    "short": "How we learned PH",
-   "summary": "Eleven papers from 1981 to 2010 behind the pressure numbers, the stent shunt and albumin: guess each finding, then see the paper and the patient set to it.",
+   "summary": "Eleven papers from 1981 to 2010 that set the pressure numbers, the stent shunt and albumin as we use them: who was studied, what was counted, what was found and its limit.",
    "topic": "more",
    "level": "advanced",
    "minutes": 14
@@ -2257,10 +2270,10 @@ export const UI = {
    "id": "lobule",
    "title": "Inside the lobule: the site of each disease",
    "short": "Inside the lobule",
-   "summary": "The lobule from portal tract to central vein, and the point in it where each disease adds resistance. Ends with what the wedged pressure reflects at each site.",
+   "summary": "The lobule from portal tract to central vein, the point in it where each disease adds resistance, and what the wedged pressure reflects at each site.",
    "topic": "more",
    "level": "foundation",
-   "minutes": 7
+   "minutes": 16
   },
   {
    "id": "masld",
@@ -2287,7 +2300,7 @@ export const UI = {
    "summary": "Schistosomiasis and porto-sinusoidal vascular disorder (PSVD): varices and splenomegaly with normal liver stiffness and a normal HVPG, because the resistance is in the portal tracts.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 8
+   "minutes": 16
   },
   {
    "id": "next-bleed",
@@ -2302,7 +2315,8 @@ export const UI = {
    "id": "outflow",
    "title": "Congestion: SOS, the heart and the IVC",
    "short": "Postsinusoidal and posthepatic",
-   "summary": "Sinusoidal obstruction syndrome, heart failure, constrictive pericarditis and an IVC web: hepatic venous outflow obstruction, and what hepatic venous catheterization and Doppler show in each.",
+   "summary": "Heart failure, constrictive pericarditis, an IVC web and sinusoidal obstruction syndrome: hepatic venous outflow obstruction, and what hepatic " +
+     "venous catheterization and Doppler show in each.",
    "topic": "more",
    "level": "advanced",
    "minutes": 14
@@ -2311,7 +2325,7 @@ export const UI = {
    "id": "pregnancy",
    "title": "Cirrhosis in pregnancy",
    "short": "Cirrhosis in pregnancy",
-   "summary": "One woman with compensated cirrhosis through pregnancy: increased blood volume and portal inflow, enlarging varices, second-trimester EGD, propranolol, and delivery.",
+   "summary": "One woman with compensated cirrhosis through pregnancy: increased blood volume and portal inflow, enlarging varices, second-trimester upper endoscopy (EGD), propranolol, and delivery.",
    "topic": "more",
    "level": "advanced",
    "minutes": 10
@@ -2323,7 +2337,7 @@ export const UI = {
    "summary": "Prehepatic resistance from PVT: acute thrombosis on Doppler, a normal HVPG and high PPG, cavernous transformation, then PVT in cirrhosis: bland or tumor, and six months of anticoagulation.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 10
+   "minutes": 18
   },
   {
    "id": "recompensation",
@@ -2347,7 +2361,7 @@ export const UI = {
    "id": "sites",
    "title": "Sites and causes of portal hypertension",
    "short": "Sites and causes",
-   "summary": "Six levels of resistance, each with its pressure profile from the splanchnic veins to the right atrium and its HVPG. Ends with a comparison table.",
+   "summary": "Six levels of resistance, each with its pressure profile from the splanchnic veins to the right atrium and its HVPG, ending with a comparison table.",
    "topic": "causes",
    "level": "core",
    "minutes": 15
@@ -2383,7 +2397,7 @@ export const UI = {
    "id": "tips-candidacy",
    "title": "Who should get a TIPS",
    "short": "Who should get a TIPS",
-   "summary": "Nine patients, one decision each, ending on a table of what the stent did and what was decided.",
+   "summary": "Nine patients, one decision each, ending on a comparison of what the stent did in each and what was decided.",
    "topic": "more",
    "level": "advanced",
    "minutes": 15
@@ -2404,7 +2418,7 @@ export const UI = {
    "summary": "TIPS Doppler: the pre-TIPS baseline, a patent stent, aliasing, and a stenosed stent with its velocity jet, with the vessels colored by velocity and direction.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 8
+   "minutes": 14
   },
   {
    "id": "treatment",
@@ -2419,7 +2433,8 @@ export const UI = {
    "id": "two-inflows",
    "title": "Dual blood supply of the liver",
    "short": "Dual hepatic blood supply",
-   "summary": "The portal vein and the hepatic artery share hepatic blood flow. The artery buffers every fall in portal flow, after portal vein thrombosis, after TIPS or in cirrhosis; nothing buffers a fall in arterial flow.",
+   "summary": "The portal vein and the hepatic artery share hepatic blood flow. The artery buffers a fall in portal flow after portal vein thrombosis or a TIPS, and "
+     + "less so in cirrhosis; nothing buffers a fall in arterial flow.",
    "topic": "more",
    "level": "foundation",
    "minutes": 8
@@ -2428,7 +2443,7 @@ export const UI = {
    "id": "two-lesions",
    "title": "When the HVPG misleads",
    "short": "When the HVPG misleads",
-   "summary": "One man with cirrhosis and CSPH gets a portal vein clot, then right heart failure with tricuspid regurgitation, then loses each in turn. Read the HVPG and the PPG at every step.",
+   "summary": "One man with cirrhosis and CSPH develops a portal vein clot, then right heart failure with tricuspid regurgitation; each is then treated. Read the HVPG and the PPG at every step.",
    "topic": "more",
    "level": "advanced",
    "minutes": 10
@@ -2446,8 +2461,8 @@ export const UI = {
    "id": "varices",
    "title": "Collaterals and varices",
    "short": "Collaterals and varices",
-   "summary": "Six months of progression, then the esophageal varices, what makes one bleed, the prophylaxis in outline, carvedilol at CSPH, and the other collateral " +
-    "routes. Ends with why heart failure rarely causes varices.",
+   "summary": "Six months of progression, then the esophageal varices and the other collateral routes, why heart failure rarely causes varices, what makes a " +
+     "varix bleed, carvedilol at CSPH, and how a first and a second bleed are prevented.",
    "topic": "complications",
    "level": "core",
    "minutes": 13
@@ -2456,7 +2471,7 @@ export const UI = {
    "id": "where-resistance",
    "title": "Where is the resistance?",
    "short": "Where is the resistance?",
-   "summary": "Six unnamed patients. Read each case and its pressure ladder and locate the resistance; one tap then shows where the pressure is lost.",
+   "summary": "Six unnamed patients. For each, use the history and the pressure profile from the gut to the right atrium to locate the resistance, then see where along the way the pressure is lost.",
    "topic": "more",
    "level": "advanced",
    "minutes": 12

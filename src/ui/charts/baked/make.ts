@@ -1,6 +1,7 @@
 // Works out every deck's chart data in node, with the code the page runs (the engine core on this thread: what the worker runs; the same data functions with a node `run`), so a baked number is the live number.
 // Used by scripts/bake-charts.mjs at build time and by the tests. Pure of the page: no store, no worker, no timing.
 import { createCore } from '../../../engine/hales/host/worker-core.js';
+import { slideReadings } from '../../../engine/slide-readings.ts';
 import { chainOf, sequencer, type StepResult } from '../../../decks/hp/numbers.ts';
 import { SOURCE_IDS, loadSource } from '../../../decks/source.ts';
 import type { CopiedDeck, CopiedSlide } from '../../../decks/hp/types.ts';
@@ -23,7 +24,8 @@ type Any = any;
 /** The engine's 'sequence' on this thread (the client's, in node): each step's seqStep, from `base` when one is given. One core, kept for the whole bake. */
 export function nodeEngine() {
   let id = 1;
-  const core = createCore((m: Any) => { const w = waiting.get(m.reqId); if (w && m.type === 'seqStep') w[m.i] = m; });
+  const complete = slideReadings();
+  const core = createCore((m: Any) => { complete(m); const w = waiting.get(m.reqId); if (w && m.type === 'seqStep') w[m.i] = m; });
   const waiting = new Map<number, Any[]>();
   core.handle({ type: 'run', running: false });
   return {
@@ -57,7 +59,8 @@ export async function bakeDeck(deck: CopiedDeck, eng: ReturnType<typeof nodeEngi
   const seq = sequencer(reqId), steps = chainOf(deck.slides);
   const out: (StepResult | undefined)[] = [];
   if (!sharedSeqCore) {
-    sharedSeqCore = createCore((m: Any) => { seqSink?.(m); });
+    const complete = slideReadings();
+    sharedSeqCore = createCore((m: Any) => { complete(m); seqSink?.(m); });
     sharedSeqCore.handle({ type: 'run', running: false });
   }
   seqSink = (m: Any) => { seq.message(m); if (m.type === 'seqStep' && m.i >= 1) out[m.i - 1] = seq.results[m.i]; };

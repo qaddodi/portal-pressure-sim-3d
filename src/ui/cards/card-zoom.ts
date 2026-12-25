@@ -1,16 +1,17 @@
-// A card zoomed to the middle of the screen: 2D's card-zoom.js, ported (Mac and iPad on its side; Mohammad, 28 Oct: "the camera should like zoom on the
+// A card zoomed to the middle of the screen: the card-zoom.js, ported (Mac and iPad on its side; Mohammad, 28 Oct: "the camera should like zoom on the
 // card to display it centered large in middle of the screen", the text "shouldn't like make the text smaller"). The tapped card and the cards beside it
 // glide and grow as one piece by a transform about the tapped card's middle, so its words and pictures only get larger; a veil dims the rest of the page and
-// takes the tap back; the figure behind stays where it is. Nothing pauses. Same numbers as 2D: at most 2.2 times, at least 1.2 (under that the card is large
+// takes the tap back; the figure behind stays where it is. Nothing pauses. At most 2.2 times, at least 1.2 (under that the card is large
 // enough already), the room round it a tenth of the shorter side between 72 and 110 px, 520 ms in on the arrive curve and 440 ms back, a zoom shut part of the
 // way in goes back in the part of the time it got. Written on the one clock (tween phase) as inline `translate` and `scale` (they compose with the rail's
 // transform and the height glide, which stay untouched). The tap, Esc, a slide change and a resize put it back.
 
 import { useSyncExternalStore } from 'react';
-import { clock as theClock, type Clock, type FrameInfo, type Hold, clock, DOM } from '../../clock/frame.ts';
+import { clock as theClock, type Clock, type FrameInfo, type Hold, DOM } from '../../clock/frame.ts';
 import { easeArrive } from '../../clock/tween.ts';
 import { fadeMs } from '../a11y/motion.ts';
-import type { Layout } from '../layout/rules2d.ts';
+import { CARD_IN_MS, CARD_OUT_MS } from '../../shared/motion.ts';
+import type { Layout } from '../layout/card-rules.ts';
 import { zoomKHold, zoomKRelease, type ZoomHolder } from './zoom-k.ts';
 import { CONTROLS, clickAfterTrackDrag } from '../surface/gesture.ts';
 import { settleByZoom, settleWhy, unsettle, layoutSig, type Settled, type Sig } from './card-zoom-settle.ts';
@@ -19,14 +20,15 @@ export { zoomKOf, onZoomK } from './zoom-k.ts';
 /** Whether a landed zoom swaps its scale for a real-size layout (card-zoom-settle.ts).
  *  OFF (3 Dec 2026, Mohammad: "once the zoom is done it glitches out it moves out of view"): the card stays the scale the glide ended on until the swap is proven seamless. */
 export const LAID_ZOOM = false;
-export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = 520, SHUT_MS = 440;
-export { easeArrive };   // (2D's --ease-arrive: the one curve, clock/tween.ts)
+// (the card's own two times, the owner's pick on the 19 Dec motion mock: in 520, out 340)
+export const ZOOM_MAX = 2.2, ZOOM_MIN = 1.2, ZOOM_MS = CARD_IN_MS, SHUT_MS = CARD_OUT_MS;
+export { easeArrive };   // (the --ease-arrive: the one curve, clock/tween.ts)
 
 export interface Box { left: number; top: number; width: number; height: number }
 export interface Cur { dx: number; dy: number; s: number }
 
 export const reverseMs = (full: number, curS: number, planS: number): number => Math.round(full * Math.max(0.35, Math.min(1, (curS - 1) / ((planS - 1) || 1))));
-/** The room round a zoomed card: 2D's tenth of the shorter side between 72 and 110 px on a 'wide' screen; 32 px on a 'short' one (an iPad 746-834 px tall or a Mac window under 860: 2D's margin left a card over 500 px tall no room to grow, Plan 43). */
+/** The room round a zoomed card: a tenth of the shorter side, 72 to 110 px if 'wide', 32 px if 'short' (iPad 746-834 px tall, Mac window under 860: the old margin left no room to grow, Plan 43). */
 export const zoomMargin = (area: Box, layout?: Layout): number => (layout === 'short' ? 32 : Math.min(110, Math.max(72, 0.1 * Math.min(area.width, area.height))));
 /** Where a card zoom is offered: a floating layout (wide or short) on a screen that is not a phone held sideways (its wallet card is already 340 px of 393). Plan 43: the gate was `layout === 'wide'`, which every iPad under 860 px tall missed. */
 export const zoomsOn = (layout: Layout, sideways: boolean): boolean => (layout === 'wide' || layout === 'short') && !sideways;
@@ -40,7 +42,15 @@ export function zoomPlan(card: Box, area: Box, margin = zoomMargin(area)): Cur |
   return { s, dx: area.left + area.width / 2 - (card.left + card.width / 2), dy: area.top + area.height / 2 - (card.top + card.height / 2) };
 }
 
-/** `?zoom2d=1`: a carrier's `translate3d(x, y, 0)` as the flat `translate(x, y)` (null for any other spelling), so no ancestor of the zoomed card holds a 3D transform. The same place. */
+/** Whether the corner button is offered on the card `key`. It takes room in the header, so it can make its own card too tall to grow: taken back once, it stays off for that card,
+ *  or the two sizes take turns and the slide never shows (Ten years, Mac, 22 Dec). */
+export interface Offer { key: string; on: boolean; spent: boolean }
+export function offerZoom(was: Offer | null, key: string, grows: boolean): Offer {
+  const o = was?.key === key ? was : { key, on: false, spent: false }, spent = o.spent || (o.on && !grows);
+  return { key, on: grows && !spent, spent };
+}
+
+/** `?zoomflat=1`: a carrier's `translate3d(x, y, 0)` as the flat `translate(x, y)` (null for any other spelling), so no ancestor of the zoomed card holds a 3D transform. The same place. */
 export function flatCarrier(transform: string): string | null {
   const m = /^translate3d\(\s*([^,()]+),\s*([^,()]+),\s*0(?:px)?\s*\)$/.exec(transform.trim());
   return m ? `translate(${m[1]!.trim()}, ${m[2]!.trim()})` : null;
@@ -80,7 +90,7 @@ interface Styled {
 /** An element that takes an attribute (a ladder's panel and its card, while the panel is zoomed). */
 interface Attr { setAttribute(n: string, v: string): void; removeAttribute(n: string): void }
 interface Rider { els: Styled[]; rest: Box; focus: boolean; unit: number; sig: Sig | null }
-/** A carrier written flat while the zoom is up (?zoom2d=1): what it held, and what the zoom wrote. */
+/** A carrier written flat while the zoom is up (?zoomflat=1): what it held, and what the zoom wrote. */
 interface Flat { el: Styled; was: string; now: string }
 /** `fade`: Reduce Motion's form (4 Dec M-04): the cards fade out where they are and fade in where they go, never a leap of up to ZOOM_MAX in one frame. */
 interface Run { from: Cur; to: Cur; elapsed: number; ms: number; done: () => void; into: boolean; fade: boolean }
@@ -113,7 +123,7 @@ export function createCardZoom(clock: Clock = theClock) {
   }
   const wake = () => { if (!off) off = clock.on('tween', step, 30, { name: 'card-zoom' }); if (!hold) hold = clock.hold('card-zoom', DOM); };
   const sleep = () => { hold?.release(); hold = null; off?.(); off = null; };
-  /** The glide in has landed: body[data-card-zoom] is "up" (it is "" while the zoom glides in, "back" while it glides home, absent at rest: the Doppler's own layer goes only while it stands still, css3d-over-2d.css). */
+  /** The glide in has landed: body[data-card-zoom] is "up" ("" gliding in, "back" gliding home, absent at rest: the Doppler's own layer goes only while it stands still, base-overrides.css). */
   const landed = () => {
     if (st?.mark && !st.closing) st.mark.dataset.cardZoom = 'up';
     if ((LAID_ZOOM || st?.laidAsked) && st && !st.closing) layOut(st);
@@ -153,7 +163,7 @@ export function createCardZoom(clock: Clock = theClock) {
     s.veil?.classList.remove('on');
     // (a carrier the zoom wrote flat goes back to the spelling it had, unless the layout has written it again since)
     for (const f of s.flat) if (f.el.style.getPropertyValue?.('transform') === f.now) f.el.style.setProperty('transform', f.was);
-    if (s.mark) { delete s.mark.dataset.cardZoom; delete s.mark.dataset.zoom2d; delete s.mark.dataset.zoomLaid; }
+    if (s.mark) { delete s.mark.dataset.cardZoom; delete s.mark.dataset.zoomflat; delete s.mark.dataset.zoomLaid; }
     if (s.cell) { s.cell.cell.removeAttribute('data-zoomed'); s.cell.card?.removeAttribute('data-cell-zoom'); }
     zoomKRelease(s.held);   // (last: the charts draw sharp at the zoomed size until the cards are home)
   }
@@ -179,9 +189,9 @@ export function createCardZoom(clock: Clock = theClock) {
       st = { riders, plan, cur: { dx: 0, dy: 0, s: 1 }, cx, cy, run: null, closing: null, veil: o.veil ?? null, mark: o.mark ?? null, cell: o.cell ?? null, held, flat: [], laid: null, laidAsked: !!o.laid };
       for (const r of riders) for (const el of r.els) el.style.setProperty('transform-origin', `${((cx - r.rest.left) / r.unit).toFixed(2)}px ${((cy - r.rest.top) / r.unit).toFixed(2)}px`);
       if (st.mark) st.mark.dataset.cardZoom = '';
-      // (?zoom2d=1: the carriers hold a flat translate while the zoom is up, and body[data-zoom2d] lets the cards wear a solid fill with no blur behind: css3d-over-2d.css)
+      // (?zoomflat=1: the carriers hold a flat translate while the zoom is up, and body[data-zoomflat] lets the cards wear a solid fill with no blur behind: base-overrides.css)
       if (o.flat && st.mark) {
-        st.mark.dataset.zoom2d = '';
+        st.mark.dataset.zoomflat = '';
         for (const el of o.flat) {
           const was = el.style.getPropertyValue?.('transform') ?? '', to = flatCarrier(was);
           if (!to) continue;
@@ -228,3 +238,11 @@ export function useCardZoomOn(): boolean {
 
 /** The talk's one card zoom. */
 export const cardZoom = createCardZoom();
+
+/** The card layer's tap at a place on the window, for a finger that is not on this screen (the iPhone remote). */
+let farTap: ((x: number, y: number) => void) | null = null;
+export function keepCardTap(tap: (x: number, y: number) => void): () => void {
+  farTap = tap;
+  return () => { if (farTap === tap) farTap = null; };
+}
+export const tapCardAt = (x: number, y: number): void => farTap?.(x, y);

@@ -1,15 +1,15 @@
 // The credit keeps off the Sinusoid's vessel (phone play-test, 20 Nov 2026: on a 390 x 844 phone the vessel runs top to bottom through the middle and the credit printed over it).
-// The rule is 2D's own freeSpots with its `avoid` hook; the art is the vessel's strip (credit-avoid.ts). With no bare spot the credit is hidden by a fade (the class `covered`), never popped.
+// The rule is freeSpots with its `avoid` hook; the art is the vessel's strip (credit-avoid.ts). With no bare spot the credit is hidden by a fade (the class `covered`), never popped.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { CORNERS, freeSpots as free2D } from '../src/ui/shell/credit-spots.copied.js';
+import { CORNERS, freeSpots as freeBase } from '../src/ui/shell/credit-spots.js';
 import { VESSEL_PAD, avoidVessel, vesselRect, widestWall, type Rect } from '../src/ui/shell/credit-avoid.ts';
 import { UM } from '../src/scene/sinusoid/layout.ts';
 import { isPortrait, restScale, shortSide } from '../src/scene/sinusoid/portrait.ts';
 
 type Spot = { x: number; y: number } | null;
-const freeSpots = free2D as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, Spot>;
+const freeSpots = freeBase as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, Spot>;
 const W = 190, H = 17;   // (the credit's line at 12 px: about 190 px wide)
 const WALL = UM.lum * 1.3 + UM.endo;   // (a congested lumen, widest)
 

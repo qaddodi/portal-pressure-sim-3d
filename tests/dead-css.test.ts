@@ -1,4 +1,4 @@
-// The 2D app's stylesheets came over whole; the classes nothing sets any more (the plate's SVG overlay, the old shell and popover) were pruned (scripts/prune-dead-css.mjs).
+// The stylesheets came over whole; the classes nothing sets any more (the plate's SVG overlay, the old shell and popover) were pruned (scripts/prune-dead-css.mjs).
 // What is left is only named inside a one-member `:not(...)` or `:is(...)`, or where dropping it from a list would change the list's weight (3 Dec, card 17: list members were pruned, scripts/prune-dead-css.mjs pruneLists). A new dead class fails here: delete its rules, or write the name where the code uses it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

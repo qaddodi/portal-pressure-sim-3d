@@ -1,6 +1,6 @@
-// The corner credit of the 2D page: `.stage-credit`, placed by 2D's credit.js at the figure's bottom-left corner, 12 px in; where a bar covers that corner (the thumb dock spans the width) it rides above the view pill.
+// The corner credit (`.stage-credit`, credit.js) at the figure's bottom-left corner, 12 px in; where a bar covers it (the thumb dock spans the width) it rides above the view pill.
 // It is put once per layout change, never per frame.
-// 2D's credit.js rule, copied (credit-spots.copied.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
+// the credit.js rule, copied (credit-spots.js): the credit is never on or touching a bar, a card or a menu; a bottom corner rises above whatever covers it, then the
 // other corners are tried, and with none free it is hidden (`covered`). The translucent bottom bar used to show the line through itself.
 import { useLayoutEffect, useRef } from 'react';
 import { useUi } from '../ui-store.ts';
@@ -8,9 +8,10 @@ import { useSettings } from '../../state/settings.ts';
 import { CREDIT } from './words.ts';
 import { M } from './metrics.ts';
 import { useThumb } from './thumb.ts';
-import { CORNERS, freeSpots } from './credit-spots.copied.js';
-import { layoutOf, margin, isSideways, wideEdge } from '../layout/rules2d.ts';
-import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome, drawnWidth } from './credit-foot.ts';
+import { CORNERS, freeSpots } from './credit-spots.js';
+import { layoutOf, margin, isSideways, wideEdge } from '../layout/card-rules.ts';
+import { credRow } from '../layout/plan.ts';
+import { footCredit, footClear, clipTo, underDock, takesFootBand, topHome, drawnWidth, talkLine } from './credit-foot.ts';
 import { useShell } from './store.ts';
 import { useCase } from '../case/store.ts';
 import { avoidVessel, vesselRect, widestWall } from './credit-avoid.ts';
@@ -26,7 +27,7 @@ import { creditClaim } from '../../scene/labels/credit-claim.ts';
 const v3 = new Vector3(), pt = { x: 0, y: 0 }, f3: [number, number, number] = [0, 0, 0];
 function sinusoidVessel() {
   const s = cel.sinus;
-  if (!s.isVisible || cel.rig.isMoving) return null;
+  if (!s.isVisible || cel.rig.isMoving || cel.diveHeld) return null;
   const g = s.nameGeom;
   return vesselRect((x, y) => {
     framePoint(x, y, U, 0, f3);   // (the plane keeps its own frame; the camera's roll turns it on screen)
@@ -139,12 +140,14 @@ export function Credit() {
         el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear; if (clear) creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
         return;
       }
-      // An iPhone held upright: a words card carries the credit in its own foot row (CardFrame .pz-cred; the floating line is hidden while one is up, chrome-3d.css). A slide with no words card (its one card is a table) has no row,
-      // so the line stands in the screen's foot band, the one place, never a hunt: the hunt found bare glass in the middle of the table card (HVPG 14, headless 440x736, 25 Nov). Where a card, the pill or a drawer is on that band it stays hidden.
-      if (talk && (lay === 'stack' || lay === 'tab') && !document.querySelector('.dk-card .pz-cred')) {
+      // A phone or an upright iPad: a card carries the credit in its own foot row (CardFrame .pz-cred), and this line is hidden while one is up (chrome-3d.css) and takes no room on the
+      // figure: a hidden line's claim hid the names it met. With none, it stands in the screen's foot band, never a hunt; a card, the pill or a drawer there hides it.
+      const line = talkLine({ talk, lay, inCard: !!document.querySelector('.dk-card .pz-cred'), row: credRow(vp) });
+      if (line) {
         const at = foot, clear = footShown(at, w, h, vw, vh, '.dk-strip, .dk-card, .dk-bar');
         clock.cancel(hop); el.style.setProperty('--cx', `${at.x}px`); el.style.setProperty('--cy', `${at.y}px`);
-        el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear; if (clear) creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
+        el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear;
+        if (clear && line === 'floats') creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
         return;
       }
       // Free play on a phone held upright: the line stands in the empty band under the bottom bar, above the home indicator
@@ -172,7 +175,7 @@ export function Credit() {
       // the figure is the screen inside the safe areas; the frame-rate counter stands at the bottom corner too, so the credit's bottom corner rides above it
       const rise = fps ? M.fpsInset + M.fpsFont * M.fpsLine + 4 : 0;
       const fig = { l: vp.safe.left, t: vp.safe.top, r: vw - vp.safe.right, b: vh - vp.safe.bottom - rise };
-      // the Sinusoid's vessel runs across the whole screen: the credit keeps off it (2D's `avoid` hook), and with no bare spot left it is hidden. While the camera is still flying to the view the vessel is not where it will land: look again once it has.
+      // the Sinusoid's vessel crosses the whole screen: the credit keeps off it (`avoid`), and with no bare spot left it hides. Mid-flight the vessel is not where it lands: look again once it has.
       const sinus = view === 'sinusoid';
       const ves = sinus ? sinusoidVessel() : null;
       if (sinus && !ves) { el.classList.add('moving'); again(); return; }   // (fades out, comes back once the view has landed)

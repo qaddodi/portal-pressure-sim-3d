@@ -11,6 +11,9 @@ import { clock } from '../../clock/frame.ts';
 import type { CelScene } from '../scene.ts';
 import { scenePart } from './define.ts';
 import { ANCHORS } from './shared.ts';
+import { sinusoidShot } from '../lobule/shots.ts';
+import { PORTRAIT_UPSTREAM_UM } from '../sinusoid/inlet.ts';
+import { isPortrait, shortSide } from '../sinusoid/portrait.ts';
 
 export const cameraPart = scenePart<CelScene>()({
   // ---- slide state ---------------------------------------------------------------------------
@@ -29,6 +32,21 @@ export const cameraPart = scenePart<CelScene>()({
     this.hold(null);
     this.rig.goTo(shot, room, now, ms, keepHand, ease ?? null); this.moving = true;
   },
+  /** The Sinusoid's shot for a room: on a portrait screen with the PSVD inlet drawn its middle sits upstream,
+   *  so the narrowed venule shows between the cards. */
+  sinusoidShotNow(portrait: boolean, room: Room): Shot {
+    this.sinusShift = portrait && this.sinus.inletWanted ? PORTRAIT_UPSTREAM_UM : 0;
+    return sinusoidShot(portrait, shortSide(portrait, room), this.sinusShift);
+  },
+  /** The patient's inlet came or went while the Sinusoid is up on a portrait screen (the model lands after the slide's move):
+   *  the camera glides to the other frame, from rest, the hand's zoom and pan kept. */
+  followInlet(now: number): void {
+    if (this.figureView !== 'sinusoid' || this.heldDive || this.rig.isMoving) return;
+    const st = this.rig.stageSize, portrait = isPortrait(st.w, st.h);
+    if ((portrait && this.sinus.inletWanted ? PORTRAIT_UPSTREAM_UM : 0) === this.sinusShift) return;
+    const room = this.rig.targetRoom, shot = this.sinusoidShotNow(portrait, room);
+    this.goTo(shot, room, now, this.rig.reachMs(shot), undefined, true);
+  },
   /** The figure grew or shrank under a whole-figure frame (the ascites came, went or changed): the camera glides to the new fit from where it is,
    *  the viewer's zoom, pan and turn kept. Never a snap.
    *  Only from rest: a move in flight is the transition's ONE move, and the fit follows once it has landed. A case card's patient loads as the camera goes (Mohammad, 27 Nov, Sites, the lobule
@@ -41,9 +59,6 @@ export const cameraPart = scenePart<CelScene>()({
     if (want === was) return;
     this.goTo(base ?? 'play', this.rig.targetRoom, now, this.rig.reachMs(want), undefined, true);
   },
-  /** The boot reveal (boot/ready.ts, splash plan A2): the camera a little closer than rest while the splash is up, and the glide home as it lifts. Only the body view settles; any other start just fades. */
-  primeReveal(k: number): void { if (this.figureView === 'body' && this.rig.primeSettle(k)) this.moving = true; },
-  playReveal(now: number, ms: number, ease: (k: number) => number): void { if (this.figureView === 'body' && this.rig.settle(now, ms, ease)) this.moving = true; },
   get diveHeld(): boolean { return this.heldDive !== null; },
   hold(h: { shot: ShotName | Shot; room: Room; ms?: number; ease?: (k: number) => number } | null): void {
     this.heldDive = h;
@@ -76,7 +91,7 @@ export const cameraPart = scenePart<CelScene>()({
   },
   /** The hand's zoom over the shot's own framing (1 = as framed). */
   get handZoom(): number { return this.rig.handZoom; },
-  /** Scene point of a named place, for tags and pins: a point on the 2D figure's own vessel, carried by the one map (frame2d.ts), so a tag sits on the vein. */
+  /** Scene point of a named place, for tags and pins: a point on the figure's own vessel, carried by the one map (figure-frame.ts), so a tag sits on the vein. */
   anchor(name: 'tip' | 'ra' | 'ivc' | 'rhv' | 'pv' | 'spleen', out = new Vector3()): Vector3 {
     if (name === 'tip') return this.catheter.curve.getPointAt(1, out);
     const [id, at] = ANCHORS[name];

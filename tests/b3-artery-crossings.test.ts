@@ -2,15 +2,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { NETWORK, NETWORK_BY_ID } from '../src/scene/vessels/network.ts';
-import { x2d, y2d } from '../src/scene/frame2d.ts';
-import { PLACED_BRANCHES, PLACED_PATH_2D } from '../src/scene/anatomy/placed-network.ts';
+import { xPlane, yPlane } from '../src/scene/figure-frame.ts';
+import { PLACED_BRANCHES, PLACED_PATH_PLANE } from '../src/scene/anatomy/placed-network.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
 import { WHOLE_PIECES, lastPieceOf } from '../src/scene/anatomy/whole-pieces.ts';
 
 // (the left portal vein's last piece: the engine's junction table cuts it at each row, so no piece id is written here)
 const LPV_END = lastPieceOf('PVH_L');
 
-const P = (id: string): [number, number][] => NETWORK_BY_ID.get(id)!.pts.map((p) => [x2d(p[0]), y2d(p[1])]);
+const P = (id: string): [number, number][] => NETWORK_BY_ID.get(id)!.pts.map((p) => [xPlane(p[0]), yPlane(p[1])]);
 const HEPATIC = new Set(['A_HEP', 'A_HR', 'A_HL']);
 const cross = (a: number[], b: number[], c: number[], d: number[]) => {
   const o = (p: number[], q: number[], r: number[]) => (q[0]! - p[0]!) * (r[1]! - p[1]!) - (q[1]! - p[1]!) * (r[0]! - p[0]!);
@@ -91,7 +91,7 @@ test('the sinusoid beds are not drawn: the portal branches fade out into the liv
 
 test('each portal branch and the right hepatic vein branches once more into the liver, one branch forward in depth, leaving the vein\'s own course', async () => {
   const { LIVER_BRANCHES } = await import('../src/scene/vessels/liver-branches.ts');
-  const { EDGE_PATH_2D: PATHS } = await import('../src/scene/vessels/paths.copied.ts');
+  const { EDGE_PATH_PLANE: PATHS } = await import('../src/scene/vessels/paths.ts');
   // (restated for the placed anatomy, the only one now: the placement branches the right portal vein and the right hepatic vein (placed-network.ts PLACED_BRANCHES); the left portal vein runs on unbranched
   //  into the left lobe and fades there (fades.ts PLACED_LIVER_FADE); the children leave the host's placed course)
   assert.deepEqual(LIVER_BRANCHES.map((b) => b.host).sort(), Object.keys(PLACED_BRANCHES).sort());   // (the left hepatic vein has only its through branch, bent down into the left lobe; every other vein one tube and one side branch: one construction)
@@ -99,7 +99,7 @@ test('each portal branch and the right hepatic vein branches once more into the 
     // (a branching vein runs on as one tube and has one side branch; the left hepatic vein has none)
     assert.equal(b.list.length, 1, `${b.host}: branches`);
     const [a] = b.list as readonly { pts: readonly (readonly [number, number])[]; dz: readonly number[] }[];
-    const host = PLACED_PATH_2D[b.host]!, onHost = (p: readonly [number, number]) => Math.min(...host.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])));
+    const host = PLACED_PATH_PLANE[b.host]!, onHost = (p: readonly [number, number]) => Math.min(...host.map((q) => Math.hypot(p[0] - q[0], p[1] - q[1])));
     const near = [a!.pts[0]!, a!.pts[a!.pts.length - 1]!].map(onHost);
     assert.ok(Math.min(...near) < 2, `${b.host}: the children are the host's own course where they leave it`);
     assert.ok(NETWORK_BY_ID.has(`${b.host}~F:b`) && NETWORK_BY_ID.get(`${b.host}~F:b`)!.feeder, `${b.host}: drawn as a tributary group`);
@@ -138,8 +138,8 @@ test('the azygos arch fades out on its left, behind the collaterals\' landing (t
   const { fadeOf } = await import('../src/scene/vessels/fades.ts');
   const f = fadeOf('AZY_SVC', false)!;
   assert.ok(f && f.mode === 1 && f.a0 === 0 && f.a1 === 1, 'it fades in from its free end: a flat faded end read as open only with the ink running on, and body and ink now share one alpha');
-  // (placed anatomy: the fade runs from the free end to where the esophageal collateral lands on the placed arch, so it joins where the arch is whole (fades.ts placedLandingShare; tests/lead-in-and-thin-arm.test.ts pins the landing). The 2D share
-  //  (startInOrganShare, the 30 units carried on behind the 2D landing: 0.37) measured the 2D course and faded the placed arch over half the run before its landing)
+  // (the fade runs from the end to where the esophageal collateral lands on the arch, joining where the arch is whole (fades.ts placedLandingShare; tests/lead-in-and-thin-arm.test.ts). That share
+  //  (startInOrganShare, the 30 units carried on behind the landing: 0.37) measured the course and faded the placed arch over half the run before its landing)
   const { PLACED_EDGE_3D } = await import('../src/scene/anatomy/placed-network.ts');
   const c = PLACED_EDGE_3D.AZY_SVC!, q = PLACED_EDGE_3D.C1b![PLACED_EDGE_3D.C1b!.length - 1]!, cum = [0];
   for (let i = 1; i < c.length; i++) cum.push(cum[i - 1]! + Math.hypot(c[i]![0] - c[i - 1]![0], c[i]![1] - c[i - 1]![1], c[i]![2] - c[i - 1]![2]));

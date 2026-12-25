@@ -52,12 +52,16 @@ export function growthForArea(T: readonly number[], a: number): number {
 export const SEPTA_AREA_EXP = 1.5 / 0.7;
 export const septaGrowth = (septU: number): number => growthForArea(SEPTA_AREA, clamp(septU, 0, 1) ** SEPTA_AREA_EXP);
 
+/** The portal-tract stage a full PSVD (`params.psvd` 1) draws: at the preset's 0.7 that is 0.56 against schisto's 0.62. */
+export const PSVD_TRACT = 0.8;
 /** The three channels' growth goals, from the lobule's fibrosis values: the septa by cirrhosis (area linear in c ^ 1.5), the portal tracts by the stage whose area is
- *  linear in the slider, and the vein by 2D's scarGrowth (with the painter's own onsets, 0.03 and 0.05). */
-export function growGoal(s: { septU: number; fibPre: number; fibPost: number }): [number, number, number] {
+ *  linear in the slider, and the vein by scarGrowth (with the painter's own onsets, 0.03 and 0.05). */
+export function growGoal(s: { septU: number; fibPre: number; fibPost: number; psvdU?: number }): [number, number, number] {
   const g = (x: number) => clamp(x, 0, 1) ** 1.1;
+  // (PSVD carries periportal scar on top of its narrowed venules, lighter than schisto's: his 20 Dec ruling, docs/pathology-spec.md decision 6)
+  const pre = Math.max(s.fibPre, PSVD_TRACT * (s.psvdU ?? 0));
   const pS = septaGrowth(s.septU);   // (the yield rides the same eased growth: with septU 0, schistosomiasis, NCPH, SOS and Budd-Chiari, nothing changes)
-  return [pS, s.fibPre > 0.03 ? growthForArea(TRACT_AREA, clamp(s.fibPre, 0, 1)) * (1 - TRACT_YIELD * pS) : 0, s.fibPost > 0.05 ? growthForArea(VEIN_AREA, g(s.fibPost)) * (1 - CV_YIELD * pS) : 0];
+  return [pS, pre > 0.03 ? growthForArea(TRACT_AREA, clamp(pre, 0, 1)) * (1 - TRACT_YIELD * pS) : 0, s.fibPost > 0.05 ? growthForArea(VEIN_AREA, g(s.fibPost)) * (1 - CV_YIELD * pS) : 0];
 }
 
 /** One step of a channel's growth towards its goal, dt seconds: it closes on the goal with time constant GROW_TAU, at most GROW_RATE a second (so a drag is followed live and a jump is an ease, not a pop). */

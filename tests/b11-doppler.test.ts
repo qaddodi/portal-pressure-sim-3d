@@ -1,13 +1,14 @@
-// B11, the Doppler pane: the reading and its words are the 2D app's (copied: createReading, interpret), the record is read from the page's kept samples, the spectrum is a chart frame,
+// B11, the Doppler pane: the reading and its words are copied (createReading, interpret), the record is read from the page's kept samples, the spectrum is a chart frame,
 // and the probe's state is readable outside the pane (for the figure's ultrasound probe). Node only.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { SampleFeed } from '../src/ui/tests/feed.ts';
 import { DopplerModel } from '../src/ui/tests/doppler/model.ts';
-import { PROBES, SEGS, SETTINGS, probeName } from '../src/ui/tests/doppler/copied/doppler-tables.copied.js';
-import { DOPPLER_MODES, THETA } from '../src/ui/tests/doppler/copied/doppler-colours.copied.js';
+import { PROBES, SEGS, SETTINGS, probeName } from '../src/ui/tests/doppler/kit/doppler-tables.js';
+import { DOPPLER_MODES, THETA } from '../src/ui/tests/doppler/kit/doppler-colours.js';
 import { useDopplerProbe, dopplerProbeId, dopplerOpen } from '../src/ui/tests/doppler/probe-state.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { BUILT_PANES } from '../src/ui/tests/panes.ts';
@@ -25,7 +26,7 @@ function record(rec: SampleFeed, probe: string, t0: number, secs: number, mean: 
 }
 const frame = () => ({ clock: 'hemo', running: true, speed: 1, settling: false, D: new Float32Array(EN).fill(12), Q: new Float32Array(EN), metrics: {} });
 
-test('the Doppler tab is built and the tables are the 2D probes, named as 2D names them', () => {
+test('the Doppler tab is built and the tables are the probes, named as they are', () => {
   assert.ok(BUILT_PANES.includes('doppler'));
   const ids = (PROBES as { id: string }[]).map((p) => p.id);
   assert.deepEqual(ids.slice(0, 3), ['PV_TRUNK', 'PVH_R', 'PVH_L']);
@@ -38,7 +39,7 @@ test('the Doppler tab is built and the tables are the 2D probes, named as 2D nam
   assert.equal((SETTINGS as string[][][][])[0]![4]![0]![3], 'PW  ·  θ 50°  ·  SV 4 mm  ·  6 s', 'the strip names the mode, the angle, the sample volume and the sweep');
 });
 
-test('the reading of a healthy portal vein: hepatopetal, in its usual range, the 2D tiles; the spectrum is a frame of the 2D words', () => {
+test('the reading of a healthy portal vein: hepatopetal, in its usual range, its tiles; the spectrum is a frame of its words', () => {
   const rec = new SampleFeed();
   useDopplerProbe.setState({ probe: 'PV_TRUNK', gate: null });
   record(rec, 'PV_TRUNK', 0, 8, 18, 3);
@@ -58,7 +59,7 @@ test('the reading of a healthy portal vein: hepatopetal, in its usual range, the
   const words = f.shapes.filter((s) => s.k === 'text').map((s) => (s as { s: string }).s);
   assert.ok(words.includes('cm/s') && words.includes('0'), 'the unit and the baseline');
   assert.ok(words.includes('MPV'), 'the vessel is named at the top');
-  assert.ok(/PW/.test(words.join(' ')), 'the settings are the 2D strip: PW · θ 50° · SV mm · sweep');
+  assert.ok(/PW/.test(words.join(' ')), 'the settings strip: PW · θ 50° · SV mm · sweep');
 });
 
 test('a hepatic vein is judged as one (forward flow is away from the probe: the trace is below the baseline), and a new vessel starts the record over', () => {
@@ -101,7 +102,7 @@ test('the pane keeps to the shared chart drawer: no canvas or context of its own
 test('a TIPS is sampled at its gates: three segment tiles in place of Trough and Pulsatility, the gate chosen by the learner, and the words judge the stent', () => {
   const p = defaultParams() as { tips: { on: boolean; d: number } };
   p.tips = { ...p.tips, on: true, d: 8 };
-  setParams(p);
+  setParams(p as object as Params);
   const rec = new SampleFeed();
   useDopplerProbe.setState({ probe: 'TIPS', gate: null });
   record(rec, 'TIPS', 0, 8, 90, 10);
@@ -122,9 +123,25 @@ test('a TIPS is sampled at its gates: three segment tiles in place of Trough and
   useDopplerProbe.setState({ gate: null });
 });
 
-// ── the grain: 2D's line shader and display pass, joined, drawn under the chart's shapes ──
-test('the spectrum shader is 2D\'s own: the line shader\'s speckle and the display pass\'s noise floor and wall filter in one program, with no ring', () => {
-  assert.ok(SPECTRUM_JOINED, 'both of 2D\'s shaders were found and joined');
+test('a vessel with no flow has no pulsatility: a dash, never 0.00', () => {
+  const rec = new SampleFeed();
+  useDopplerProbe.setState({ probe: 'PV_TRUNK', gate: null });
+  record(rec, 'PV_TRUNK', 0, 8, 0, 0);
+  const m = new DopplerModel();
+  m.ingest(frame(), rec);
+  const r = m.report();
+  assert.equal(r.dir, 'No flow');
+  assert.equal(r.tiles.find((t) => t.k === 'Pulsatility')!.v, '—');
+  const on = new SampleFeed();
+  record(on, 'PV_TRUNK', 0, 8, 18, 3);
+  const flowing = new DopplerModel();
+  flowing.ingest(frame(), on);
+  assert.ok(Number(flowing.report().tiles.find((t) => t.k === 'Pulsatility')!.v) > 0, 'a flowing vein keeps its index');
+});
+
+// ── the grain: the line shader and display pass, joined, drawn under the chart's shapes ──
+test('the spectrum shader: the line shader\'s speckle and the display pass\'s noise floor and wall filter in one program, with no ring', () => {
+  assert.ok(SPECTRUM_JOINED, 'both of the shaders were found and joined');
   assert.match(SPECTRUM_FS, /float speckle\(uint c, uint bin\)/, 'the exponential grain of the line shader');
   assert.match(SPECTRUM_FS, /vec3 floorAt\(ivec2 t\)/, 'the noise floor of the display pass');
   assert.match(SPECTRUM_FS, /synthMain\(lx, ly\)/, 'a pixel asks the line shader for its own line');
@@ -143,8 +160,8 @@ test('with the GPU\'s picture the model gives each device pixel its own line, th
   const f = m.frameFor(400, 190, 1000, 'x');
   assert.ok(m.spec, 'the frame has its trace');
   const W = 400 - 12 - 46, sp = m.spec!;
-  assert.equal(sp.RW, W * 2, 'a line is one device pixel wide (2D: one line to a pixel of the ring)');
-  assert.equal(sp.spkMix, 0.5, 'the grain\'s width for a 2x screen, as 2D sets it');
+  assert.equal(sp.RW, W * 2, 'a line is one device pixel wide (one line to a pixel of the ring)');
+  assert.equal(sp.spkMix, 0.5, 'the grain\'s width for a 2x screen');
   assert.ok(sp.spkPx >= 2 && sp.nBin >= 3 && sp.nRun === 2 && sp.noiseA === 1 && sp.mode === 0);
   assert.equal(f.shapes.filter((s) => s.k === 'rect').length, 0, 'no plate and no band of rects: the picture under the shapes is the trace');
   const lit = (a: Float32Array, b: Float32Array) => { let n = 0; for (let j = 0; j < sp.RW; j++) if (b[j * 4 + 2]! % 2 === 1 && a[j * 4]! > 0) n++; return n; };
@@ -165,7 +182,7 @@ test('with the GPU\'s picture the model gives each device pixel its own line, th
   assert.ok(m2.frameFor(400, 190, 1000, 'x').shapes.filter((s) => s.k === 'rect').length > 100);
 });
 
-test('the picture under the shapes draws with 2D\'s uniforms on the drawer\'s context, and a program that will not build is reported once, the shapes taking over', () => {
+test('the picture under the shapes draws with the uniforms on the drawer\'s context, and a program that will not build is reported once, the shapes taking over', () => {
   const rec = new SampleFeed();
   useDopplerProbe.setState({ probe: 'PV_TRUNK', gate: null });
   record(rec, 'PV_TRUNK', 0, 8, 18, 3);
@@ -229,12 +246,12 @@ test('the Speed tile is there only for a vessel with a usual range (a collateral
   assert.equal(r.gauge, null);
 });
 
-test('the Doppler\'s CSS is its one sheet, which names no host (review R4), and the markup keeps 2D\'s parts (the usual-range gauge in its caps, the clock)', () => {
+test('the Doppler\'s CSS is its one sheet, which names no host (review R4), and the markup keeps the parts (the usual-range gauge in its caps, the clock)', () => {
   const css = readFileSync(new URL('../src/ui/tests/doppler/doppler-card.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   assert.match(css, /\.dop-stats > div:not\(\[hidden\]\) \{[^}]*border-top: 1px solid var\(--hairline\)/, 'the figures are ruled rows (mock Q)');
   assert.ok(!/instrument-workspace|\.t-card|\.side\b|#app|\.pz\b|\.deck-ui/.test(css), 'nothing of a host\'s own layout: a host sets the box, the face is the root\'s own class');
   const pane = readFileSync(new URL('../src/ui/tests/doppler/DopplerPane.tsx', import.meta.url), 'utf8');
-  for (const w of ['dop-band dop-band-caps', 'dop-bm', 'dop-bc', 'dop-g-zero', 'dop-g-lo', 'dop-g-hi', 'chart-box dark dop-box', 'dop-lbl', 'I n="timer"']) assert.ok(pane.includes(w), `the pane has 2D's ${w}`);
+  for (const w of ['dop-band dop-band-caps', 'dop-bm', 'dop-bc', 'dop-g-zero', 'dop-g-lo', 'dop-g-hi', 'chart-box dark dop-box', 'dop-lbl', 'I n="timer"']) assert.ok(pane.includes(w), `pane: ${w}`);
   assert.match(pane, /<Seg className="dop-modes"/, 'the display is the one raised control (surface/Seg.tsx, review R6)');
 });
 

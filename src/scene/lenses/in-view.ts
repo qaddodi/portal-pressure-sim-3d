@@ -15,7 +15,7 @@
 //                                         instead wears its source's colour, in the shares the model gives halfway along the sinusoid (First pass: halfway through being cleared).
 //                                         The lumen goes grey under them, as the Lobule's does.
 //   System (a slide's)                    no meaning: the sinusoid is where the portal and the caval systems meet, it belongs to neither. Falls back to Pressure.
-//   Anatomy (no colour)                   the 2D sinusoid's own pressure colour (it has no uncoloured lumen). Falls back to Pressure.
+//   Anatomy (no colour)                   the sinusoid's own pressure colour (it has no uncoloured lumen). Falls back to Pressure.
 import type { LensId } from './model.ts';
 
 /** The figure's views (the shell's ViewId: ui/shell/views.ts). */

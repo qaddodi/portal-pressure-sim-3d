@@ -1,13 +1,13 @@
-// Every end of the map's own tubes (the liver's 24 branches, the caudate lane, the custom shunts) is sunk and flared as 2D draws it (circuit/map-ends.ts: sideEndScale / flareScale, the host's caliber), not butted
+// Every end of the map's own tubes (the liver's 24 branches, the caudate lane, the custom shunts) is sunk and flared (circuit/map-ends.ts: sideEndScale / flareScale, the host's caliber), not butted
 // against the vessel it leaves or reaches. A radius profile on the tube's own rings, so the rings keep their order and nothing can fold. Node only. Run: node --test tests/circuit-ends.test.ts
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Vector3, type BufferGeometry } from 'three';
-import { CIRCUIT_TREES, CUSTOM_EDGES, CIRCUIT_D } from '../src/scene/circuit/data.copied.ts';
+import { CIRCUIT_TREES, CUSTOM_EDGES, CIRCUIT_D } from '../src/scene/circuit/data.ts';
 import { CircuitTubes, caudEnds, customEnds, treeEnds, treeEndHost, treeHost } from '../src/scene/circuit/tubes.ts';
 import { END_SPAN, endShareAt, ringShare } from '../src/scene/circuit/map-ends.ts';
 import { SHUNT_END_MIN } from '../src/scene/vessels/shunt-ends.ts';
-import { FLARE_K } from '../src/scene/vessels/fork-joins.copied.js';
+import { FLARE_K } from '../src/scene/vessels/fork-joins.js';
 import { MAP_K } from '../src/scene/circuit/map.ts';
 import { createShared } from '../src/scene/materials/cel.ts';
 import { createLensShared } from '../src/scene/vessels/vessel-object.ts';
@@ -38,6 +38,10 @@ function rings(g: BufferGeometry): { c: Vector3; r: number; rk: number }[] {
 const sewn = (e: { hostR: number; inside: boolean; sink: boolean; flare: boolean; capped?: true } | null): boolean => !!e && e.hostR > 0 && e.inside && !e.sink && e.flare && e.capped === true;
 
 const trees = Object.entries(CIRCUIT_TREES).flatMap(([lane, list]) => list.map((_, i) => ({ lane, i, id: `${lane}#${i}` })));
+
+// (every top-level await stands over the first test: the run ends with --test-force-exit, which drops a test declared after an await that outlasts the ones before it)
+// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
+await loadShuntCourses();
 
 test('every liver branch start, both caudate ends and both ends of every custom shunt have a sunk end (a host to sink in), a branch tip is free unless it ends inside a tube (a sinusoid branch that rejoins its sibling or the lane)', () => {
   assert.equal(trees.length, 24);
@@ -136,9 +140,6 @@ import { MAP_DROPPED, sewnEnds, weldedEnds } from '../src/scene/circuit/map-sewn
 import { CIRCUIT_MATES } from '../src/scene/circuit/mates.ts';
 import { findCircuitJunctions } from '../src/scene/circuit/skins.ts';
 import { loadShuntCourses } from '../src/scene/circuit/custom-course.ts';
-
-// (the added shunts' laid courses are a chunk of their own, read in behind the first picture: in before any shunt is laid here)
-await loadShuntCourses();
 
 test('every collateral, shunt and stent end on the map is sunk and flared, a growing arm\'s whether or not a skin welds it (the tube is what grows, the skin comes in over it at growth 0.9 to 1); only a permanent arm\'s end is taken whole by a skin', () => {
   const w = weldedEnds();

@@ -171,7 +171,7 @@ def main():
     src, out = sys.argv[1], sys.argv[2]; rdir = sys.argv[3] if len(sys.argv) > 3 else None
     bpy.ops.wm.read_factory_settings(use_empty=True)
     data = json.load(open(src)); stats = {}
-    loops = json.load(open(src.replace('outlines-2d.json', 'loops-2d.json')))
+    loops = json.load(open(src.replace('outlines.json', 'loops.json')))
     for name, (H, z0, col) in ORG.items():
         ob, zmax = inflate(name.replace('-', '_'), data[name], H, z0, loop_relief(loops['rims']) if name == 'bowel' else None)
         assert zmax <= 0.26 + 1e-6, (name, zmax)

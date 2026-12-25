@@ -9,7 +9,7 @@ import { CatmullRomCurve3, Vector3, type BufferAttribute } from 'three';
 import { WAIST_MAX_SIG, WAIST_REACH, isClampable, markShown, waistNarrow, waistSigma } from '../src/scene/disease/clamps.ts';
 import { MAPPED } from '../src/scene/vessels/network.ts';
 import { REST, coursesOf } from '../src/scene/vessels/shape.ts';
-import { UNITS_PER_SCENE as U } from '../src/scene/frame2d.ts';
+import { UNITS_PER_SCENE as U } from '../src/scene/figure-frame.ts';
 import { VESSEL_VS, VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { CelScene } from '../src/scene/scene.ts';
 import { MARK, MARK_PATH, markScale, placeMarks } from '../src/scene/labels/clamp-marks.ts';
@@ -47,7 +47,7 @@ test('the bell ends with no slope at its reach (no kink where the pinch stops)',
   assert.equal(waistNarrow(0.9, edge, sig), 0);
   assert.ok(waistNarrow(0.9, edge + h, sig) < 1e-6, 'a hair inside the reach it is still nothing');
   assert.ok(waistNarrow(0.9, edge - h, sig) === 0, 'and outside it is nothing');
-  // 2D's own length where it fits: about 2.5 diameters, the Gaussian's centre untouched
+  // the length where it fits: about 2.5 diameters, the Gaussian's centre untouched
   assert.ok(Math.abs(waistNarrow(0.6, 0.5 + 0.1, 0.1) - 0.6 * Math.exp(-1)) < 1e-9);
 });
 
@@ -190,7 +190,7 @@ import { setSmoothJoins, smoothJoinsOn } from '../src/scene/vessels/join-mode.ts
 import { radiusAtU } from '../src/scene/vessels/tubes.ts';
 import { bundleShare } from '../src/scene/vessels/shape.ts';
 import { WEAVE } from '../src/scene/vessels/coil.ts';
-test('every vessel that carries on into another (the 2D run-on rule), collateral or not, is mated to it, has no cap at the join, and meets it at one radius', () => {
+test('every vessel that carries on into another, collateral or not, is mated to it, has no cap at the join, and meets it at one radius', () => {
   const was = smoothJoinsOn(); setSmoothJoins(true);
   try {
     const endR = (id: string, end: 0 | 1): number => {

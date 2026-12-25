@@ -2,8 +2,10 @@
 // slide its talk has, lays on (the page throws on a key with no slide), and a cut "words first" shows no data card on its earlier parts and the slide's card with its last words.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { screenClassAt, screenCutsAt, isBare, type ScreenClass, type ToolPart } from '../src/decks/screen-cuts.ts';
-import { CUTS } from '../src/decks/screen-cuts.generated.ts';
+import { screenClassAt, screenCutsAt, plainWords, isBare, type ScreenClass, type ToolPart } from '../src/decks/screen-cuts.ts';
+import { PAIR_WORDS, alignedParts } from '../src/decks/overlay/pair-words.ts';
+import { CUTS, LARGE_CUTS } from '../src/decks/screen-cuts.generated.ts';
+import { setWordsLarge, wordsLarge } from '../src/shared/words-size.ts';
 import { amendSplitPages, SPLIT_PAGES, partId, sentences } from '../src/decks/overlay.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
@@ -11,6 +13,9 @@ import { copiedOf, setCopied } from '../src/decks/hp/copied-of.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { dataKeys } from '../src/ui/cards/keep.ts';
+import { caseOf } from '../src/decks/schema.ts';
+import { UI } from '../src/ui/strings.generated.ts';
+import inputs from './fixtures/screen-cut-inputs.json' with { type: 'json' };
 
 test('each screen has the class it is decided at', () => {
   assert.equal(screenClassAt(402, 736), 'phone-short');
@@ -24,9 +29,24 @@ test('each screen has the class it is decided at', () => {
   assert.deepEqual(screenCutsAt(null), {}, 'node reads the cuts every screen shares');
 });
 
+test('Large text reads its own cuts and keeps the Normal size where no cut fits', () => {
+  const phone = screenCutsAt('phone');
+  setWordsLarge(true);
+  try {
+    const large = screenCutsAt('phone');
+    assert.ok(Object.keys(large).length > Object.keys(phone).length, 'larger words cut more slides');
+    const plain = Object.keys(large).find((k) => large[k]!.plain)!;
+    const [deck, id] = plain.split('/') as [string, string];
+    assert.equal(plainWords(deck, id, 'phone'), true);
+    assert.equal(large[plain]!.n, phone[plain]?.n ?? 1, 'a slide left at Normal size is cut as Normal cuts it');
+  } finally { setWordsLarge(false); }
+  assert.equal(wordsLarge(), false);
+});
+
 test('every cut of every class names a slide, lays on, and a words-first cut moves the card to the last part', async () => {
   let judged = 0, wordsFirst = 0;
-  for (const [cls, cuts] of Object.entries(CUTS) as [ScreenClass, Record<string, { n: number; cardLast?: true }>][]) {
+  const tables = [...Object.entries(CUTS), ...Object.entries(LARGE_CUTS)] as [ScreenClass, Record<string, { n: number; cardLast?: true }>][];
+  for (const [cls, cuts] of tables) {
     const decks = new Set(Object.keys(cuts).map((k) => k.split('/')[0]!));
     for (const id of decks) {
       await loadBuiltin(id);
@@ -150,6 +170,25 @@ test('a card that stands whole on its own part: the words, the caveat and the so
   for (const k of ['pregnancy/scope', 'tips-complete/reduce', key]) assert.ok(CUTS.phone?.[k]?.tools?.some((t) => t.kind === 'card' && t.bare), `${k}: cut so on the phone`);
 });
 
+// (22 Dec, his pick: on a short Mac window the first-visit algorithm and its case's words stood on each other; the chart takes a slide of its own)
+test('a case whose algorithm chart cannot stand beside its words on a short window says them first and shows the chart on the next slide', async () => {
+  const cls = screenClassAt(1440, 780)!;
+  for (const [id, slide] of [['stiffness', 'path'], ['carvedilol', 'first']] as const) {
+    await loadBuiltin(id);
+    const key = `${id}/${slide}`, c = CUTS[cls]![key]!;
+    assert.ok(c?.cardLast && c.tools, `${cls}: ${key} is cut`);
+    const src = await loadSource(id, false);
+    const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: c.n }, new Set([key]), new Set(), new Map([[key, c.tools!]]));
+    const parts = Array.from({ length: c.n }, (_, i) => cut.slides.find((s) => s.id === partId(slide, i)) as Record<string, any>);
+    const whole = src.slides.find((s) => s.id === slide) as Record<string, any>, last = parts[parts.length - 1]!;
+    assert.equal(parts.slice(0, -1).map((p) => p.line).join(' '), sentences(whole.line).join(' '), `${key}: every sentence is said before the chart`);
+    assert.ok(parts.slice(0, -1).every((p) => p.cardLater), `${key}: no chart beside the words`);
+    assert.equal(last.line, '');
+    assert.deepEqual(last.tool, whole.tool, `${key}: the chart is the slide's own, whole`);
+    assert.ok(!last.cardLater);
+  }
+});
+
 // (17 Dec, the short phone: a stent card cut into its side view and its loss chart, a forest card's trials shared out, a trial card's lines and result each on a part of their own after the words)
 test('a stent card, a forest card or a trial card cut apart draws all of it between its parts, and lays on', async () => {
   const seen = { stent: 0, forest: 0, apart: 0 };
@@ -200,4 +239,41 @@ test('a cut whose buttons stand on the last part only leaves the earlier parts w
   const [a, b] = [0, 1].map((i) => cut.slides.find((s) => s.id === partId('lvp', i)) as Record<string, any>);
   assert.ok(!a.compare && Array.isArray(b.compare), 'the buttons on the last part only');
   assert.ok(Object.values(CUTS).some((c) => c?.[key]?.buttonsLast), 'the table cuts it so on a screen');
+});
+
+test('every slide that opens on a card has its own words and card walked on every class (the walk stopped on the card, 21 Dec)', async () => {
+  const missing: string[] = [];
+  for (const d of UI.decks) {
+    // (a centred panel, a table or chart, has no words card beside a data card: the table never cut it)
+    for (const s of (await loadSource(d.id, false)).slides.filter((x) => caseOf(x as Parameters<typeof caseOf>[0]) && !(x as { visual?: string }).visual)) {
+      for (const [cls, walked] of Object.entries(inputs as Record<string, Record<string, unknown>>)) {
+        if (!Object.keys(walked).some((k) => k === `${d.id}/${s.id}` || k.startsWith(`${d.id}/${s.id}-`))) missing.push(`${cls} ${d.id}/${s.id}`);
+      }
+    }
+  }
+  assert.deepEqual(missing, [], 'a case slide the walk never measured past its case card is never cut: node scripts/card-drift-probe.mjs <size> --cases, then gen-screen-cuts --walks <dir> --merge');
+});
+
+test('a trial pair cut one trial a part puts each sentence beside its own trial (PAIR_WORDS), and the source with the last words', async () => {
+  const pairs: string[] = [];
+  for (const d of UI.decks) {
+    for (const s of (await loadSource(d.id, false)).slides) {
+      const tool = (s as { tool?: { kind?: string; ids?: string[] } }).tool;
+      if (tool?.kind !== 'trialpair') continue;
+      const key = `${d.id}/${s.id}`, own = PAIR_WORDS[key], said = sentences(String(s.line));
+      pairs.push(key);
+      assert.ok(own, `${key} is a pair of trials: say which sentences stand beside which (PAIR_WORDS)`);
+      assert.deepEqual(Object.keys(own).sort(), [...(tool.ids ?? [])].sort(), `${key}: every trial of the pair has an entry`);
+      assert.deepEqual(Object.values(own).flat().sort(), said.map((_, i) => i), `${key}: every sentence stands beside exactly one trial`);
+    }
+  }
+  assert.ok(pairs.length >= 7);
+  const src = await loadSource('landmark-trials', false), key = 'landmark-trials/groszmann';
+  const parts = alignedParts(key, [{ kind: 'trial', id: 'groszmann' }, { kind: 'trial', id: 'predesci' }]);
+  const cut = amendSplitPages(src, { ...SPLIT_PAGES, [key]: 2 }, new Set(), new Set(), new Map([[key, parts]]));
+  const [a, b] = [cut.slides.find((x) => x.id === 'groszmann')!, cut.slides.find((x) => x.id === 'groszmann-2')!];
+  assert.equal(a.line, src.slides.find((x) => x.id === 'groszmann')!.line, 'the timolol trial has both sentences, they are about it');
+  assert.equal(b.line, '', 'PREDESCI stands with its card alone');
+  assert.equal((a as { cite?: string }).cite, 'Baveno VIII 3.16', 'the source stays with the words it backs');
+  assert.equal((b as { cite?: string }).cite, undefined);
 });

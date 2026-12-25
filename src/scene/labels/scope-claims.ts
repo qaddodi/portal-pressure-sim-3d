@@ -2,18 +2,19 @@
 // anatomy's station names and the callouts' pills read the same list as a blocker), and a slide's caliper across the varices stands clear of the ring while the slide wants one (`wantsRing`: it is the slide's
 // choice, so the caliper never moves when a patient loads or the varices come and go). Written by the lens (ui/scope/ScopeLens.tsx) in the clock's tags phase; read when a solve runs, at rest.
 import type { Box } from './geometry.ts';
+import { boxStore } from './claim-store.ts';
 
-let boxes: readonly Box[] = [];
+const store = boxStore();
 let wants = false;
-const key = (b: readonly Box[]) => b.map((x) => `${Math.round(x.x0)},${Math.round(x.y0)},${Math.round(x.x1)},${Math.round(x.y1)}`).join(';');
 
 export const scopeClaims = {
   /** The boxes the ring and the open lens stand in now. */
-  get boxes(): readonly Box[] { return boxes; },
+  get boxes(): readonly Box[] { return store.now; },
   /** The slide has the ring (it stands, or will, on the varices): a caliper across the varices keeps clear of it. */
   get wantsRing(): boolean { return wants; },
-  /** Written each frame by the lens; a place that has not moved a pixel changes nothing. */
-  set(next: readonly Box[]): void { if (key(next) !== key(boxes)) boxes = next.slice(); },
+  /** Written each frame by the lens; a place that has not moved a pixel changes nothing, a move tells the listeners (a layer at rest places again). */
+  set(next: readonly Box[]): void { store.put(next.slice()); },
+  subscribe: store.subscribe,
   setWants(on: boolean): void { wants = on; },
 };
 

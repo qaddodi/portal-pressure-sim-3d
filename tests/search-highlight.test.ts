@@ -1,5 +1,5 @@
 // The Search palette highlights the active row (owner, 20 Nov: "this menu doesn't highlight my choice").
-// Root cause: 2D draws the active row (`.pal-item.on`) as a transparent row and gives its tint to ONE piece under the rows (`.pal-glide`, in a `.pal-list.glides`) that glides to it
+// Root cause: the sheet draws the active row (`.pal-item.on`) as a transparent row and gives its tint to ONE piece under the rows (`.pal-glide`, in a `.pal-list.glides`) that glides to it
 // (palette.js place). The port copied those CSS rules but built a plain `.pal-list` with no `.pal-glide` inside, so `.on` was transparent and nothing drew the fill. This holds the markup to the rules.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
@@ -12,7 +12,7 @@ test('the list is a `glides` list and holds the one `.pal-glide` piece before it
   assert.match(src, /className="pal-list glides"/);
   assert.match(src, /<div ref=\{hl\} className="pal-glide" aria-hidden="true" \/>[\s\S]{0,80}hits\.length === 0/);
 });
-test('the rows are the 2D rows: `.on` and aria-selected follow the active one, and each is measured for the highlight', () => {
+test('the rows are the sheet\'s rows: `.on` and aria-selected follow the active one, and each is measured for the highlight', () => {
   assert.match(src, /className=\{`pal-item\$\{i === at \? ' on' : ''\}`\} aria-selected=\{i === at\}/);
   assert.match(src, /ref=\{\(b\) => \{ rowEls\.current\[i\] = b; \}\}/);
 });
@@ -27,7 +27,7 @@ test('the highlight eases: moved by translate and scale on --d-flip, never by to
   assert.doesNotMatch(onKey, /offset|getBoundingClientRect|readMetric/);
   assert.match(src, /useEffect\(\(\) => \{ if \(live\.current\) place\(true\);/);
 });
-test('the same cause anywhere: every list the 2D sheet styles as `.<name>.glides` carries `glides` in its markup', () => {
+test('the same cause anywhere: every list the sheet styles as `.<name>.glides` carries `glides` in its markup', () => {
   const lists = new Set<string>();
   for (const f of readdirSync('src/ui/styles')) if (f.endsWith('.css')) for (const m of readFileSync(`src/ui/styles/${f}`, 'utf8').matchAll(/\.([a-z][\w-]*)\.glides\b/g)) lists.add(m[1]!);
   assert.deepEqual([...lists], ['pal-list']);

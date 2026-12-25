@@ -1,4 +1,5 @@
 import { snapPx } from '../snap-px.ts';
+import { wordsK } from '../../shared/words-size.ts';
 import { readRect, readStyle, readMetric } from '../layout-snap.ts';
 import { oneLineSize, glueFits, titleEms } from './title-breaks.ts';
 import { titleSecondPx, titleRatioFor } from '../layout/device.ts';
@@ -9,10 +10,11 @@ import { reduced, motionFor } from '../a11y/motion.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
 import { rail, GLIDE_MS, STAGGER, PARALLAX, RAIL_MS, IN_MS, OUT_DONE, RAIL_CSS, type Dir } from './rail.ts';
 import { useUi } from '../ui-store.ts';
-import { closedPx } from './dock.ts';
+import { closedPx, downPx } from './dock.ts';
 import { CREDIT } from '../shell/words.ts';
-import { layoutOf, CARD_R, isSideways } from '../layout/rules2d.ts';
-import { centredKind, centredBox, panelVisual, footRadius, credRow, CRED_ROW } from '../layout/plan.ts';
+import { useMark } from '../shell/marks.ts';
+import { layoutOf, CARD_R, isSideways } from '../layout/card-rules.ts';
+import { centredKind, centredBox, panelVisual, footRadius, footReserve, credRow, CRED_ROW } from '../layout/plan.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { carrierZoomOf, scaleOf } from '../charts/fit.ts';
 import { heldBy, openCharts } from './card-want.ts';
@@ -41,24 +43,26 @@ interface Props {
   label?: string;
   pointer?: { onPointerDown: PointerEventHandler; onPointerUp: PointerEventHandler; onPointerCancel: PointerEventHandler };
   overflow?: boolean;
-  /** the 2D data card's own state classes (tiles-only, col, has-tool, tool-only: presenter.js dataIn), written on the data card only */
+  /** the data card's own state classes (tiles-only, col, has-tool, tool-only: presenter.js dataIn), written on the data card only */
   extra?: string;
-  /** a tap on the card (2D: a case card is lifted by a tap, as by Next) */
+  /** a tap on the card (a case card is lifted by a tap, as by Next) */
   onTap?(e: MouseEvent<HTMLDivElement>): void;
-  /** a visual panel's 2D visual (table, plane, walls…) */
+  /** a visual panel's visual (table, plane, walls…) */
   visual?: string;
   /** the whole group of cards on this slide is measured and its fonts are in: a card comes in only then, so the cards arrive together and at their final size */
   go?: boolean;
-  /** the card is the data card (it comes in 40 ms behind the words and travels a little less far: 2D's stagger, plus a slight parallax) */
+  /** the card is the data card (it comes in 40 ms behind the words and travels a little less far: the stagger, plus a slight parallax) */
   data?: boolean;
   /** the first cards of a talk fade in where they stand; every later one slides in */
   fresh?: boolean;
-  /** a tap on the card's empty part zooms it to the middle (a wide screen; 2D card-zoom.js) */
+  /** a tap on the card's empty part zooms it to the middle (a wide screen; card-zoom.js) */
   zoomable?: boolean;
   /** the words are changing while this card stays (the data card kept across a slide): it moves to its new place with the new cards, on their curve, never before and never out and back in */
   swap?: boolean;
-  /** the data card is docked (2D's dock): it stays up, slid away to its handle, its words faded; a tap on its edge brings it back */
+  /** the data card is docked (the dock): it stays up, slid away to its handle, its words faded; a tap on its edge brings it back */
   tuck?: boolean;
+  /** words on top (plan.ts wordsOnTop): the data card stands at the foot, with the pill and the credit, and tucks downward. A card keeps the one it was made with. */
+  top?: boolean;
   /** a phone on its side: the card column is scrolled, so this card rests slid up by this many px (the same for both cards: the instrument in the middle, the words bleeding off the top) */
   lift?: number;
   /** custom properties written on the card's box (the pair's steps: --pz-tk on the words, --pz-dk on the data card) */
@@ -71,7 +75,7 @@ interface Props {
   canPage?: boolean;
 }
 
-/** 2D's markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
+/** markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
  *  Judged at the full size each time (the class is taken off, measured, put back), so a resize or a new title is judged afresh. A phone's stacked card has its own small title. */
 /** The longest a leaving card waits for the cards replacing it before it goes anyway. */
 export const HOLD_OUT_MS = 700;
@@ -89,7 +93,7 @@ export function markLong(root: HTMLElement | null, on: boolean): void {
 
 /** A title sets in at most two lines (owner, 3 Dec 2026), at one of two sizes (owner, 3 Dec 2026, card "One second size, reword the rest"): the size its card gives
  *  it, or, when that sets in more than two lines, ONE second size, his floor for the screen (titleSecondPx: the card's body text x FLOORS.titleRatio). Never a step in between and never
- *  smaller (the 3 % steps to 1.25 x the body are gone). A title 2D's markLong took to `.long` takes the second size too, so a card shows a title at one of two sizes only. Decided here, in the
+ *  smaller (the 3 % steps to 1.25 x the body are gone). A title markLong took to `.long` takes the second size too, so a card shows a title at one of two sizes only. Decided here, in the
  *  card's full pass, before it lands, so a title never changes size on screen. A title that still runs over at the second size is worded shorter (tests/title-two-lines.test.ts). */
 export function unfitTitles(root: HTMLElement | null): void {
   root?.querySelectorAll<HTMLElement>('.pz-h').forEach((t) => { t.style.removeProperty('--pz-tfit'); delete t.dataset.fit; });
@@ -118,7 +122,8 @@ function nearOneLine(ttl: HTMLElement, second: number, lines: () => number): boo
 export function fitTitles(root: HTMLElement | null, ratio: number, narrow = false): void {
   if (!root) return;
   const body = root.querySelector<HTMLElement>('.pz-line');
-  const bodyPx = body ? parseFloat(readStyle(body).fontSize) : 0;
+  // (Large text sizes the words only: the second title size is set from their Normal size)
+  const bodyPx = body ? parseFloat(readStyle(body).fontSize) / (body.closest('.pz-text') && !body.hasAttribute('data-plain') ? wordsK() : 1) : 0;
   if (!bodyPx) return;
   const second = titleSecondPx(bodyPx, ratio);
   // (reads first, then writes: each title's line count read after the last title's write laid the card out again, one layout a title, and the fit of a card with several titles (a compare
@@ -130,7 +135,7 @@ export function fitTitles(root: HTMLElement | null, ratio: number, narrow = fals
     if (narrow && !long && lines(ttl) === 2 && nearOneLine(ttl, second, () => lines(ttl))) return false;
     return long || lines(ttl) > 2;
   });
-  // (its full size, before 2D's long step: the second size is never larger than the size the card gave it. Taken off every long one, read once, put back)
+  // (its full size, before the long step: the second size is never larger than the size the card gave it. Taken off every long one, read once, put back)
   const longOnes = needs.filter((ttl) => ttl.classList.contains('long'));
   longOnes.forEach((ttl) => ttl.classList.remove('long'));
   const fulls = needs.map((ttl) => parseFloat(readStyle(ttl).fontSize));
@@ -153,11 +158,13 @@ const PRE_CARD = (surface: string) => ({ className: `dk-pre-card ${surface}`, 'd
 
 /** One card: placed by transform, sized exactly to its content with a glide, invisible until its words are laid out, then it rises in. */
 // lint-ok long-line: the props of one signature, one more (canPage)
-export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false }: Props) {
+export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false, top = false }: Props) {
   const vp = useUi((s) => s.vp);
   const r = CARD_R;
-  // the words card on an iPhone with rounded corners takes the screen's own corner (less its inset) at its bottom two corners
-  const bottomR = !data && layoutOf(vp.w, vp.h) === 'stack' && !centredKind(entry.id) ? footRadius(vp) : null;
+  const [atTop] = useState(top);   // (a new setting brings fresh cards, card-key.ts: a leaving card stays as it stood)
+  const foot = atTop ? data : !data;   // (the card that stands at a stacked screen's foot)
+  // the foot card on an iPhone with rounded corners takes the screen's own corner (less its inset) at its bottom two corners
+  const bottomR = foot && layoutOf(vp.w, vp.h) === 'stack' && !centredKind(entry.id) ? footRadius(vp) : null;
   const round = (n: number, b: number | null = bottomR) => `${n}px ${n}px ${b ?? n}px ${b ?? n}px`;
   const cardRef = useRef<HTMLDivElement>(null);
   const innerRef = useRef<HTMLDivElement>(null);
@@ -183,7 +190,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // rises and one that shrinks sinks, by its own height, in the same frame, with no plan to wait for. Before, the card kept its top and grew down past the foot at its old place, and the plan's
   // new place came a React round trip later: the answer stood outside the card, then the card jumped up by the growth (eyes on c70021f, 20 Nov: "overshoots and jumps 65 px").
   const lay0 = layoutOf(vp.w, vp.h);
-  const anchor: Anchor = centredKind(entry.id) ? 'mid' : !data && (lay0 === 'stack' || lay0 === 'tab') ? 'foot' : 'top';
+  const anchor: Anchor = centredKind(entry.id) ? 'mid' : foot && (lay0 === 'stack' || lay0 === 'tab') ? 'foot' : 'top';
   now.current = { landed: live, live, out, overflow: !!overflow, r, rr: round(r), anchor };
 
   // A card whose own words grow (an answer opens under its question) is that tall at once and revealed down to it by the same glide the rows under the question ease down by,
@@ -252,7 +259,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   useLayoutEffect(() => {
     const el = innerRef.current;
     if (!el) return;
-    // a centred card (2D's panel and case) keeps its padding on the card itself, so its height is its words' and that padding
+    // a centred card (the panel and case) keeps its padding on the card itself, so its height is its words' and that padding
     // `full`: the fit is made from scratch (the card's first measure, a new width, a new step). A pass the observer starts after the card is let in (`live`) only measures: it never changes a class, --pz-fit
     // or a chart's box in place unless the card is really past its room (Plan 43: nothing re-spaces while a card shows or moves). A card on its way out never measures: it keeps the layout it left with.
     let sameStepPass = false;   // (set around the one measure a kept data card makes when only its slide changed)
@@ -268,14 +275,16 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       }
       const card = cardRef.current, cs = card && centredKind(entry.id) ? getComputedStyle(card) : null;
       const pad = cs ? (parseFloat(cs.paddingTop) || 0) + (parseFloat(cs.paddingBottom) || 0) : 0;
-      // 2D's fit (presenter-zoom.js): a panel taller than its room zooms its contents down (--pz-fit, `.pz-panel > *`) until they fit, the words never under 12 px; only past that does the card split.
+      // the fit (presenter-zoom.js): a panel taller than its room zooms its contents down (--pz-fit, `.pz-panel > *`) until they fit, the words never under 12 px; only past that does the card split.
       // A pass the observer makes after the card landed fits to the box the card LANDED with when that is the smaller room (the box never grows, so what came after the lock, a late row, a title re-broken, a table's heads
       // set again, zooms down into it instead of standing clipped: A-D1, A-D2, C-D1 of capture 3531bdfa).
       if (card && cs && centredKind(entry.id) === 'panel') {
         const screenRoom = centredBox(vp, 'panel', panelVisual({ id: entry.id, visual })).maxH, size = () => el.getBoundingClientRect().height / (scaleOf(el) * carrierZoomOf(el)) + pad + 2 + heldBy(el);   // (+ what a picture held to its room still wants: the content zooms down until the picture has its height, never drawn past the panel, Plan 43)
         const landed = !full && gate.current && box.current.key === lockKey && box.current.h > 0 ? box.current.h : Infinity;
         const room = Math.min(screenRoom, landed);
-        const cur = parseFloat(card.style.getPropertyValue('--pz-fit')) || 1;
+        // (the closing check starts enlarged, --pz-big, and the fit brings it down from there)
+        const big = parseFloat(cs.getPropertyValue('--pz-big')) || 1;
+        const cur = parseFloat(card.style.getPropertyValue('--pz-fit')) || big;
         if (full) card.style.removeProperty('--pz-fit');
         // (every panel's floor is its own smallest lettering, never a teaching line's: a table's 12 px heads, a chart's ticks or an outline's kicker would otherwise be zoomed under 12 px,
         //  review 3 Dec P-11; a table that pages never zooms, text-floor.ts)
@@ -291,14 +300,14 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         } else {
           const smallest = smallestPx(card);
           const floor = (visual === 'table' && paged) || canPage ? 1 : floorOf(Number.isFinite(smallest) ? smallest : 0);
-          let k = full ? 1 : cur, hgt = size();
+          let k = full ? big : cur, hgt = size();
           for (let n = 0; n < 8 && hgt > room && k > floor; n++) { k = Math.max(floor, k * Math.min(0.97, (room / hgt) ** 0.9)); card.style.setProperty('--pz-fit', k.toFixed(3)); hgt = size(); }
         }
       }
       const h = Math.ceil(el.getBoundingClientRect().height / (scaleOf(el) * carrierZoomOf(el)) + pad) + 2;   // (a card zoom is a transform: its rect is that many times the card's own height)
       // The box is decided once (box-lock.ts, Plan 45): once the card is let in, a measure the observer makes (a reading changed its width, a chart drew, a font swapped) never shrinks it or moves it;
       // a taller one still grows it by the glide (words are never clipped) and is logged for the audit. A new key, width, step or viewport (this effect's own first pass) takes the lock again.
-      if (waitsForCharts(fresh, gate.current, openCharts(el))) { waitsCharts.current = true; return; }
+      if (waitsForCharts(fresh, gate.current, openCharts(el), waitsCharts.current)) { waitsCharts.current = true; return; }
       const out = boxOf(box.current, { t: 'measure', key: lockKey, h, fresh, shown: gate.current });
       // (a kept card at the same step whose new slide needs more room than it landed with: no growth, a fresh card at its final size takes its place; the lock keeps what it landed with while this one leaves)
       // (and for a card whose content came after it was let in: a give-up let it in short, an instrument drew late. It grew past the box it locked and the box stands,
@@ -404,7 +413,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   }, [out, go]);
   const leave = out && (go !== false || late);
 
-  // The rail (rail.ts, 2D's card throw): in from the side the talk comes from, out the way it goes, on the one clock; no CSS animation
+  // The rail (rail.ts, the card throw): in from the side the talk comes from, out the way it goes, on the one clock; no CSS animation
   const dir: Dir = useUi((s) => s.dir);
   const par = data ? PARALLAX.data : PARALLAX.words;
     useLayoutEffect(() => {
@@ -421,13 +430,24 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     const t = clock.after(() => onGone(entry.key), RAIL_MS + 500);
     return () => clock.cancel(t);
   }, [leave, entry.key, onGone]);
-  // the 2D app's own classes (src/ui/styles): the words' card is its glass `pz-shade` with `pz-text` inside; the data card is `pz-data`
+  // its own classes (src/ui/styles): the words' card is its glass `pz-shade` with `pz-text` inside; the data card is `pz-data`
   const lay = layoutOf(vp.w, vp.h), stackCls = lay === 'stack' ? ' stack' : lay === 'tab' ? ' stack tab' : '';
-  // the outline, the quick check and a case stand alone in the middle on 2D's own surfaces (`.pz-panel`, `.pz-case.on`); every other card is glass
+  // the outline, the quick check and a case stand alone in the middle on its own surfaces (`.pz-panel`, `.pz-case.on`); every other card is glass
   const alone = centredKind(entry.id);
   const surface = alone === 'panel' ? `pz-panel${extra ? ` ${extra}` : ''}` : alone === 'case' ? 'pz-case on' : entry.id === 'ladder' ? `pz-data${extra ? ` ${extra}` : ''}` : `pz-shade pz-card${stackCls}`;
+  const onShade = surface.startsWith('pz-shade'), onPanel = surface.startsWith('pz-panel');
+  const stackCred = foot && (onShade || (atTop && data)) && credRow(vp) > 0;
+  const cred = lay === 'stack' || lay === 'tab' ? stackCred : !data && isSideways(vp.w, vp.h) && (onShade || onPanel);
+  useMark(cardRef, '.deck-ui', 'cred', cred);   // (chrome-3d.css fades the floating credit while a card carries its own; a mark on the layer, never :has() on it)
+  // (where the card's fixed edge stands, and how far a tuck or a scrolled column slides it)
+  const standY = anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y;
+  const tuckY = atTop ? -downPx(rect.h, footReserve(vp)) : -closedPx(rect.h);
+  const shift = tuck ? { translate: `0 ${snapPx(tuckY)}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null;
+  const swapGlide = swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null;
   return (
-    <div className="dk-pos" {...(pre ? PRE_POS : null)} data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined} data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(anchor === 'foot' ? rect.y + rect.h : anchor === 'mid' ? rect.y + rect.h / 2 : rect.y)}px, 0)`, ...(tuck ? { translate: `0 ${snapPx(-closedPx(rect.h))}px` } : lift ? { translate: `0 ${snapPx(-lift)}px` } : null), ...(swap && !reduced() ? { transition: `transform ${IN_MS}ms ${RAIL_CSS} ${OUT_DONE}ms` } : null) }}>
+    <div className="dk-pos" {...(pre ? PRE_POS : null)} data-anchor={anchor !== 'top' ? anchor : undefined} data-live={live && !out} data-centred={alone || undefined}
+      data-slot={data ? 'data' : 'words'} data-rect-h={Math.round(rect.h)} data-tucked={tuck || undefined} data-order={atTop ? (data ? 'foot' : 'head') : undefined}
+      style={{ ...vars, width: rect.w, transform: `translate3d(${snapPx(rect.x)}px, ${snapPx(standY)}px, 0)`, ...shift, ...swapGlide }}>
       <div ref={plateRef} className="dk-plate" data-phase={phase} {...(pre ? PRE_PLATE : null)}
         style={{ height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} aria-hidden="true" />
       {/* the glide's windows (card-window.ts): plain boxes at rest (no clip, no transform), so the card inside lays out and paints as it did without them */}
@@ -436,10 +456,10 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
         role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}
         {...(pre ? PRE_CARD(surface) : null)}>
         <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
-        {/* 2D's handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
-        {/* An iPhone's credit: one line in the foot of the words card, in the same place on every slide, never over its words (2D `.pz-cred`; the foot's padding and the pill's place leave its row, plan.ts CRED_ROW) */}
+        {/* the handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
+        {/* An iPhone's credit: one line in the card foot, in the same place on every slide, never over the words (`.pz-cred`; the foot's padding and the pill leave its row, plan.ts CRED_ROW) */}
         {/* (drawn only where its row is kept: plan.ts credRow on a phone and an upright iPad, every card with words on a sideways phone) */}
-        {!data && (lay === 'stack' || lay === 'tab' ? surface.startsWith('pz-shade') && credRow(vp) > 0 : isSideways(vp.w, vp.h) && (surface.startsWith('pz-shade') || surface.startsWith('pz-panel'))) && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
+        {cred && <span className="pz-cred" aria-hidden="true">{CREDIT}</span>}
         {(entry.id === 'ladder' || entry.id === 'table') && lay !== 'wide' && lay !== 'short' && <span className="pz-grip" aria-hidden="true" />}
       </div>
       </div></div></div>

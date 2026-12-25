@@ -2,8 +2,8 @@
  "csph.hvpg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "dd2fc0738ec2",
-  "status": "verified",
+  "hash": "c40b864d9ebf",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.5, 7.16",
   "quote": "HVPG ≥10 mmHg \"remains associated with a significantly increased risk of decompensation\" (2.5); \"CSPH resolution … can be confirmed by an HVPG <10 mmHg when measured off carvedilol/cNSBB\" (7.16)",
   "evidence": "2.5 LoE 3, 98%; 7.16 LoE 2, 93%",
@@ -15,8 +15,8 @@
  "lsm.rulein": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "5bee60881d38",
-  "status": "verified",
+  "hash": "d3c906e70c3c",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16b",
   "quote": "In virus- and/or alcohol-related cACLD and non-obese (BMI <30 kg/m²) MASLD-related cACLD, LSM ≥25 kPa [establishes CSPH]",
   "evidence": "LoE 1; SoR strong; agreement 91%",
@@ -27,8 +27,8 @@
  "lsm.rulein.bmi": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "8b0fdd4888f2",
-  "status": "verified",
+  "hash": "068e1fa24365",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16b, 1.14",
   "quote": "non-obese (BMI <30 kg/m²) MASLD-related cACLD, LSM ≥25 kPa (1.16b); ANTICIPATE-NASH for people with MASLD and obesity ≥30 kg/m² (1.14)",
   "evidence": "1.16b LoE 1, 91%; 1.14 LoE 1, 97%",
@@ -39,8 +39,8 @@
  "ssm.rulein": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "225234773eec",
-  "status": "verified",
+  "hash": "30bf19819bdb",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16c",
   "quote": "SSM (100 Hz) >55 kPa",
   "evidence": "LoE 2; SoR strong; agreement 88%",
@@ -51,8 +51,8 @@
  "ssm.spare": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1a2687581f3c",
-  "status": "verified",
+  "hash": "82b6a07a3832",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.19",
   "quote": "EGD to screen for varices unless LSM is <20 kPa and PLT ≥150K (the source writes 150 G/L), or SSM <40 kPa",
   "evidence": "LoE 1; SoR strong; agreement 100%",
@@ -63,8 +63,8 @@
  "lsm.rule-of-5": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b7cadd23c578",
-  "status": "verified",
+  "hash": "6582cba9dcf8",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.8",
   "quote": "A rule of 5 for LSM (10-15-20-25 kPa) denotes progressively higher relative risks of decompensation and liver-related death, independently of the aetiology",
   "evidence": "LoE 2; agreement 100%",
@@ -75,8 +75,8 @@
  "lsm.ruleout": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "be32c8417973",
-  "status": "verified",
+  "hash": "37737273a7ff",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.15",
   "quote": "LSM ≤15 kPa and PLT ≥150K (the source writes 150 G/L) rule out CSPH (negative predictive value >90%)",
   "evidence": "LoE 1; SoR strong; agreement 100%",
@@ -87,8 +87,8 @@
  "lsm.ruleout.platelets": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a255b4fbb4d5",
-  "status": "verified",
+  "hash": "fb51ed0925ad",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.15",
   "quote": "LSM ≤15 kPa and PLT ≥150K (the source writes 150 G/L) rule out CSPH",
   "evidence": "LoE 1; SoR strong; agreement 100%",
@@ -99,8 +99,8 @@
  "lsm.spare": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "8133e1c2b80e",
-  "status": "verified",
+  "hash": "d76daa53c3a8",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.19",
   "quote": "unless LSM is <20 kPa and PLT ≥150K (the source writes 150 G/L), or SSM <40 kPa",
   "evidence": "LoE 1; SoR strong; agreement 100%",
@@ -111,8 +111,8 @@
  "anticipate.rulein": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "066c6abd443d",
-  "status": "verified",
+  "hash": "aea754980bba",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16a",
   "quote": "Estimated probability of CSPH ≥75% by ANTICIPATE/ANTICIPATE-NASH or NICER",
   "evidence": "LoE 1 (ANTICIPATE), LoE 2 (NICER); SoR strong; agreement 93%",
@@ -123,8 +123,8 @@
  "carvedilol.hold.sbp": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "14893ad8dc3b",
-  "status": "verified",
+  "hash": "f509066730e2",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6",
   "quote": "Carvedilol/cNSBB should be dose-reduced or discontinued in case of persistently low blood pressure (systolic arterial pressure <90 mmHg or mean arterial pressure <65 mmHg) and/or HRS-AKI",
   "evidence": "LoE 2; agreement 95%",
@@ -135,8 +135,8 @@
  "carvedilol.hold.map": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "01202cfff1ad",
-  "status": "verified",
+  "hash": "df38fcf94c44",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6",
   "quote": "… (systolic arterial pressure <90 mmHg or mean arterial pressure <65 mmHg) and/or HRS-AKI",
   "evidence": "LoE 2; agreement 95%",
@@ -147,8 +147,8 @@
  "nsbb.response": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "073efa8f66f6",
-  "status": "verified",
+  "hash": "faedb08d73df",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) summary box of earlier statements (Baveno V, VI)",
   "quote": "a decrease in HVPG of at least 10% from baseline or to ≤12 mmHg after chronic treatment with NSBB is clinically relevant in the setting of primary prophylaxis",
   "evidence": "kept statement; no LoE printed",
@@ -159,8 +159,8 @@
  "nsbb.response.after-bleed": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c474c00932e8",
-  "status": "verified",
+  "hash": "048520c8c849",
+  "status": "llm-source-check",
   "source": "Feu, Lancet 1995 (PMID 7564785)",
   "quote": "HVPG had fallen by 20% or more in 25 patients; rebled 2 of 25 vs 23 of 44; of the 8 patients in whom the HVPG fell to 12 mm Hg or less, none rebled",
   "evidence": "prospective cohort, 69 patients"
@@ -168,8 +168,8 @@
  "nsbb.response.primary": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "004f992e8700",
-  "status": "verified",
+  "hash": "74d65bc11eb9",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) summary box of earlier statements (Baveno V, VI)",
   "quote": "decrease in HVPG of at least 10% from baseline …; acute HVPG response to IV propranolol: a decrease in HVPG of 10% or to ≤12 mmHg",
   "evidence": "kept statement; no LoE printed",
@@ -180,8 +180,8 @@
  "nsbb.response.secondary": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e05a51412e37",
-  "status": "verified",
+  "hash": "b3a5368f8df4",
+  "status": "llm-source-check",
   "source": "Feu, Lancet 1995 (PMID 7564785)",
   "quote": "HVPG fell by 20% or more at 3 months in 25 of 69; decrease ≥20% was the only independent predictor of rebleeding (RR 0.09)",
   "evidence": "prospective cohort, 69 patients"
@@ -189,8 +189,8 @@
  "nsbb.response.hvpg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6d2cc5918f77",
-  "status": "verified",
+  "hash": "9d1233cb4ae3",
+  "status": "llm-source-check",
   "source": "Baveno V/VI (in Baveno VIII summary box); Feu 1995",
   "quote": "… or to ≤12 mmHg (primary prophylaxis); of 8 patients with HVPG ≤12 none rebled (Feu)",
   "evidence": "kept statement; cohort",
@@ -201,8 +201,8 @@
  "tips.window.max": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "79290bf91244",
-  "status": "verified",
+  "hash": "23ea0aedeceb",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.31",
   "quote": "Pre-emptive TIPS … within 72 h (ideally <24 h)",
   "evidence": "LoE 1; SoR strong; agreement 93%",
@@ -213,8 +213,8 @@
  "tips.late.cps-c": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ced133e8d1c1",
-  "status": "verified",
+  "hash": "0f5e32dc6ddb",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.32",
   "quote": "TIPS placement within 2 weeks in patients with Child-Pugh class C 10-13 … may still provide benefit",
   "evidence": "LoE 4; SoR weak; agreement 88.2%",
@@ -225,8 +225,8 @@
  "tips.late.cps-b": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3f53945873fd",
-  "status": "verified",
+  "hash": "e5f755f94d99",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.32",
   "quote": "… or within 1 week in patients with Child-Pugh class B >7 with active bleeding may still provide benefit",
   "evidence": "LoE 4; SoR weak; agreement 88.2%",
@@ -237,8 +237,8 @@
  "trial.early-tips.window": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "fe2c0bd272ad",
-  "status": "verified",
+  "hash": "b17163c677c1",
+  "status": "llm-source-check",
   "source": "García-Pagán, N Engl J Med 2010 (PMID 20573925)",
   "quote": "63 patients … treated with a polytetrafluoroethylene-covered stent within 72 hours after randomization (randomised within 24 hours of admission)",
   "evidence": "RCT, 63 patients",
@@ -249,8 +249,8 @@
  "hb.transfuse.target": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a0a59ad14778",
-  "status": "verified",
+  "hash": "494e9f24ab70",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.4",
   "quote": "Restrictive transfusion … with a target haemoglobin level between 7-8 g/dL",
   "evidence": "LoE 5; SoR strong",
@@ -261,8 +261,8 @@
  "erythromycin.before-endoscopy": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d624328b6c80",
-  "status": "verified",
+  "hash": "e4c7499ea924",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.20",
   "quote": "a single intravenous dose of erythromycin (250 mg, 30–90 minutes before endoscopy) may improve gastric clearance",
   "evidence": "LoE 2; SoR weak; agreement 94%",
@@ -273,8 +273,8 @@
  "tips.preemptive.trial-age": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1217148c6ae1",
-  "status": "verified",
+  "hash": "09f244bf851a",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) Fig. 3 footnote; RA5.10",
   "quote": "*pTIPS criteria: age <75 yr · creatinine <3 mg/dL · no heart failure; research agenda: \"role of pre-emptive TIPS in patients with AVB aged >75 years\"",
   "evidence": "algorithm footnote (no LoE printed)",
@@ -285,8 +285,8 @@
  "tips.elective.meld": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "68f6446e5711",
-  "status": "verified",
+  "hash": "5bedf826dca3",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (TIPS in refractory ascites)",
   "quote": "\"patients with high MELD scores of >=18 are in general poor candidates for TIPS\"",
   "evidence": "practice guidance text (AASLD 2021)",
@@ -298,8 +298,8 @@
  "tips.preemptive.hvpg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c2b411101532",
-  "status": "verified",
+  "hash": "f65e7cb1bb79",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.31",
   "quote": "Child-Pugh class C 10-13 points or Child-Pugh class B >7 with active bleeding at initial endoscopy or HVPG ≥20 mmHg at the time of AVB",
   "evidence": "LoE 1; SoR strong; agreement 93%",
@@ -310,8 +310,8 @@
  "bleed.vasoactive.days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "13160df37b6d",
-  "status": "verified",
+  "hash": "37c2e64f932b",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.7",
   "quote": "vasoactive drugs (terlipressin, somatostatin, octreotide) should be started as soon as possible and continued for 2-5 days or until a TIPS (if indicated) is placed",
   "evidence": "LoE 1; SoR strong; agreement 82%",
@@ -322,8 +322,8 @@
  "bleed.antibiotic.duration": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "843430b200f2",
-  "status": "verified",
+  "hash": "c28accd71f26",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (antibiotic prophylaxis in variceal bleeding)",
   "quote": "\"The most commonly used agent is ceftriaxone 1 g/24 hours up to 5 days\"; \"Intravenous antimicrobials are recommended until stability for discharge or 5 days, whichever is shorter\"",
   "evidence": "practice guidance text (AASLD 2024)",
@@ -335,8 +335,8 @@
  "bleed.evl.interval": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3d2f6d77da68",
-  "status": "verified",
+  "hash": "ff78f6405afd",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) Fig. 3",
   "quote": "Repeat EBL q2–4 wks until eradication",
   "evidence": "algorithm figure (no LoE printed)",
@@ -347,8 +347,8 @@
  "varix.small": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c2ce8dbcbffa",
-  "status": "verified",
+  "hash": "6ecd365a5a11",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 7.5 (not Baveno VIII)",
   "quote": "small varices [<5 mm], no red signs, not Child-Pugh C",
   "evidence": "Baveno VII 7.5: B.2",
@@ -361,8 +361,8 @@
  "varix.large": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "82f2f33a5646",
-  "status": "verified",
+  "hash": "3583a8fc4d14",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 7.6 (not Baveno VIII)",
   "quote": "high-risk varices (large varices [≥5 mm]), or red spot signs, or Child-Pugh C",
   "evidence": "Baveno VII 7.6: B.1",
@@ -375,7 +375,7 @@
  "varix.none": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2fadfe11d653",
+  "hash": "70f89ce21110",
   "status": "model",
   "source": "House: the engine's VARIX_NONE_MM (a vein under 2.5 mm prints \"None\")",
   "quote": "—",
@@ -385,8 +385,8 @@
  "hb.normal.man": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f8546bfdad7a",
-  "status": "verified",
+  "hash": "87ed9cb33583",
+  "status": "llm-source-check",
   "source": "WHO guideline on haemoglobin cutoffs to define anaemia (2024), adults 15–65",
   "quote": "Adults, 15–65 years, men: anaemia <130 g/L",
   "evidence": "WHO GDG normative statement",
@@ -397,8 +397,8 @@
  "hb.normal.woman": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "48594cb77bad",
-  "status": "verified",
+  "hash": "8acaff4e3ab4",
+  "status": "llm-source-check",
   "source": "WHO guideline on haemoglobin cutoffs to define anaemia (2024), adults 15–65",
   "quote": "Adults, 15–65 years, nonpregnant women: anaemia <120 g/L",
   "evidence": "WHO GDG normative statement",
@@ -409,7 +409,7 @@
  "tips.stent.default": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3687fa63e9e3",
+  "hash": "94b713641550",
   "status": "model",
   "source": "House: the engine's default TIPS diameter (8 mm)",
   "quote": "Baveno VIII 6.5: the stent may be re-dilated to the smallest diameter that achieves an adequate response",
@@ -419,8 +419,8 @@
  "albumin.lvp.dose": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "0227330db62f",
-  "status": "verified",
+  "hash": "2db5165c577a",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (LVP albumin)",
   "quote": "During LVP, intravenous albumin infusion at a dose of 6–8 g per liter of ascitic fluid removed is recommended.",
   "evidence": "A1 (KASL)",
@@ -431,9 +431,9 @@
  },
  "diuretics.rung-1": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "b33312f447dc",
-  "status": "verified",
+  "date": "2026-12-25",
+  "hash": "d3067ba63a05",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (diuretic regimen)",
   "quote": "Combination therapy typically involves initiating both agents simultaneously … commonly 100 mg of spironolactone with 40 mg of furosemide",
   "evidence": "guideline narrative",
@@ -443,8 +443,8 @@
  },
  "diuretics.rung-2": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "589ec5fb32c3",
+  "date": "2026-12-25",
+  "hash": "fce5695badd2",
   "status": "partial",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (diuretic titration)",
   "quote": "\"stepwise fashion, with an interval of at least 72 hours\"; furosemide \"from 40 mg/day ... toward 160 mg/day\"; spironolactone 100 to 400 mg/day",
@@ -456,21 +456,21 @@
  },
  "diuretics.rung-3": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "fd334855bf2d",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "maximal tolerated doses of diuretics (spironolactone up to 400 mg/day and furosemide up to 160 mg/day)",
-  "evidence": "guideline definition",
+  "date": "2026-12-25",
+  "hash": "268481abf1f2",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (refractory ascites criteria)",
+  "quote": "\"Fails maximum doses of diuretics: Spironolactone 400 mg/day or amiloride 30 mg/day, Furosemide 160 mg/day, both for at least 1 week\"",
+  "evidence": "practice guidance table (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "diuretics.refractory.weeks": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "37635c53778d",
-  "status": "verified",
+  "date": "2026-12-25",
+  "hash": "4d62a7ccb9bc",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (refractory ascites criteria)",
   "quote": "\"Fails maximum doses of diuretics: spironolactone 400 mg/day ... furosemide 160 mg/day, both for at least 1 week\"; early recurrence \"within 4 weeks of initial mobilization\"",
   "evidence": "practice guidance table (AASLD 2021)",
@@ -482,8 +482,8 @@
  "psg.target": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c7e9480dfec1",
-  "status": "verified",
+  "hash": "e629fe97f454",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 1.23",
   "quote": "In patients with variceal bleeding undergoing TIPS, reduction of absolute PPG to <12 mmHg … is the preferred target for haemodynamic success",
   "evidence": "A.1",
@@ -493,23 +493,20 @@
   "note": "Statement is for variceal bleeding; the app also reads it for the stent gradient in general."
  },
  "tips.stent.range": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "78234c2ff217",
-  "status": "partial",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 6.5 (principle only)",
-  "quote": "the stent may be re-dilated to the smallest diameter that achieves an adequate response",
-  "evidence": "6.5 LoE 3; SoR weak; 97%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "The principle is supported. The \"8 to 10 mm\" figure itself I could not tie to a trial abstract (the table already marks it citation-unverified)."
+  "name": "Source check (Codex AI, PubMed abstracts)",
+  "date": "2026-12-25",
+  "hash": "d52844efe7b6",
+  "status": "llm-source-check",
+  "source": "Wang 2017 (PMID 28506905), Riggio 2010 (PMID 20537753), Miraglia 2017 (PMID 28121521)",
+  "quote": "Cirrhotic patients were randomly assigned to receive TIPS with an 8mm or 10mm covered stent to prevent variceal rebleeding.",
+  "evidence": "Two randomized trials and a retrospective cohort",
+  "note": "Wang reported less spontaneous overt HE with 8 mm and similar rebleeding rates. For refractory ascites, Riggio and Miraglia found greater paracentesis needs with 8 mm. The prior Baveno VIII 6.5 check supported the principle of the smallest effective diameter only."
  },
  "pv.normal": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "90b599c93a69",
-  "status": "verified",
+  "hash": "3c9121bc304a",
+  "status": "llm-source-check",
   "source": "MSD Manual Professional, Portal hypertension",
   "quote": "Normal portal pressure is 5 to 10 mm Hg (7 to 14 cm H2O), which exceeds inferior vena caval pressure by 4 to 5 mm Hg",
   "evidence": "reference text (no evidence level)",
@@ -518,8 +515,8 @@
  "ra.normal": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3dc9923e9d3b",
-  "status": "verified",
+  "hash": "3a70cc40e8f5",
+  "status": "llm-source-check",
   "source": "Merck Manual Professional, Normal pressures in the heart and great vessels (adapted from Fowler 1980)",
   "quote": "Right atrium: average 3, range 0–8 mm Hg",
   "evidence": "reference table (no evidence level)",
@@ -528,8 +525,8 @@
  "afp.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "12b686e5bb15",
-  "status": "verified",
+  "hash": "c6c945559626",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.28, 8.29 (Budd-Chiari)",
   "quote": "A 6-month interval can be proposed for periodic imaging and AFP monitoring, similar to HCC surveillance in cirrhosis. An AFP level of >15 ng/mL should raise suspicion",
   "evidence": "8.29 LoE 3; SoR strong; agreement 97%",
@@ -541,8 +538,8 @@
  "albumin.dose-1-gkg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6e486b031e5b",
-  "status": "verified",
+  "hash": "d790b8376efa",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (SBP)",
   "quote": "\"Patients with SBP should be treated with IV albumin in addition to antibiotics (1.5 g/kg at day 1 and 1 g/kg at day 3). Patients with AKI and/or jaundice at time of diagnosis of SBP are more likely to benefit from albumin.\"",
   "evidence": "practice guidance statement (AASLD 2021)",
@@ -554,8 +551,8 @@
  "albumin.dose-1p5-gkg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "12df679777a2",
-  "status": "verified",
+  "hash": "0327274f8f74",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (SBP)",
   "quote": "\"Patients with SBP should be treated with IV albumin in addition to antibiotics (1.5 g/kg at day 1 and 1 g/kg at day 3). Patients with AKI and/or jaundice at time of diagnosis of SBP are more likely to benefit from albumin.\"",
   "evidence": "practice guidance statement (AASLD 2021)",
@@ -566,22 +563,21 @@
  },
  "albumin.dose-36-to-48-g": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "3b5128bbaa50",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (6–8 g per liter) applied to the case volume",
-  "quote": "6–8 g albumin per liter removed; 36–48 g = 6 L removed",
-  "evidence": "derived",
+  "date": "2026-12-25",
+  "hash": "d3b52b29530c",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): albumin dose per liter removed",
+  "quote": "6-8 g of albumin per liter of ascites removed",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "Arithmetic from the verified 6–8 g/L rule for the slide's 6 L."
+   "biggins2021"
+  ]
  },
  "albumin.dose-40-g": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ae6be00c7369",
-  "status": "verified",
+  "hash": "e6274a020d96",
+  "status": "llm-source-check",
   "source": "ANSWER trial (Caraceni, Lancet 2018; PMID 29861076)",
   "quote": "HA 40 g twice weekly for 2 weeks, and then 40 g weekly for up to 18 months; 440 patients randomised",
   "evidence": "RCT, open-label"
@@ -589,8 +585,8 @@
  "albumin.gt-5-l": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "696a25ad14a5",
-  "status": "verified",
+  "hash": "4652ee42675f",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (large-volume paracentesis)",
   "quote": "\"Albumin infusion at the time of LVP of >5 L is recommended ... 6-8 g for every liter of ascites removed\"",
   "evidence": "practice guidance statement (AASLD 2021)",
@@ -599,23 +595,11 @@
   ],
   "note": "Citation corrected 16 Dec 2026: the table cited Baveno VIII 6.18 (HRS-AKI), which has no albumin dose."
  },
- "anticipate.ge-75-pct": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "9516df7b5118",
-  "status": "verified",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16a",
-  "quote": "Estimated probability of CSPH ≥75% by ANTICIPATE/ANTICIPATE-NASH or NICER",
-  "evidence": "LoE 1; SoR strong; agreement 93%",
-  "files": [
-   "baveno8"
-  ]
- },
  "anticipate.lt-75-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c155fd0a0b63",
-  "status": "verified",
+  "hash": "0e34c2edb89d",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16a (not 1.16c)",
   "quote": "Estimated probability of CSPH ≥75% by ANTICIPATE/ANTICIPATE-NASH",
   "evidence": "1.16a LoE 1; agreement 93%",
@@ -627,8 +611,8 @@
  "anticipate.ormore-75-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a432e7ec3d2b",
-  "status": "verified",
+  "hash": "b9d559af61d2",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16a (not 2.13)",
   "quote": "Estimated probability of CSPH ≥75% by ANTICIPATE/ANTICIPATE-NASH or NICER",
   "evidence": "1.16a LoE 1; agreement 93%",
@@ -640,8 +624,8 @@
  "anticoagulation.atleast-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "98aa300a1ad1",
-  "status": "verified",
+  "hash": "71d82f2a24b1",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.7, 9.20 (cited 9.6, 9.8, 9.10)",
   "quote": "9.20: \"in all other patients, it should be maintained for at least 6 months and considered for long-term use, regardless of recanalisation\"; 9.7: \"In patients with recent PVT, at least 6 months of anticoagulation is …\"",
   "evidence": "9.20 LoE 3; SoR strong; agreement 97%",
@@ -653,8 +637,8 @@
  "anticoagulation.every-3-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ccf9fb34485f",
-  "status": "verified",
+  "hash": "d93bce5969c3",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.21",
   "quote": "If anticoagulation is discontinued, close follow-up with imaging at 1 month, and then at 3 months intervals thereafter",
   "evidence": "LoE 5; SoR strong; agreement 97%",
@@ -665,8 +649,8 @@
  "anticoagulation.within-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "5a97e4c6210c",
-  "status": "verified",
+  "hash": "760c9c1e1c23",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.9 (cited 9.18, 9.21)",
   "quote": "patients … who fail to achieve recanalisation after 6 months, full dose anticoagulation therapy may be continued for an additional 6 months, as delayed recanalisation can still occur",
   "evidence": "9.9 LoE 4; SoR weak; agreement 93%",
@@ -678,7 +662,7 @@
  "banding.every-50-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3ffebdb71376",
+  "hash": "e042df4077d2",
   "status": "model",
   "source": "Model parameter (talk labels it \"a simplification of how varices return\")",
   "quote": "Baveno VIII 5.48 (cited) is about PPIs after band ligation and has no interval",
@@ -688,8 +672,8 @@
  "bilirubin.ge-3-mgdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6f9b61f4640d",
-  "status": "verified",
+  "hash": "0cda1723f16a",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SBP primary prophylaxis)",
   "quote": "ascitic protein ≤1.5 g/dL with Child–Pugh score ≥9 and serum bilirubin ≥3 mg/dL, or serum creatinine ≥1.2 mg/dL or BUN ≥25 mg/dL, or serum sodium <130 mmol/L → prophylactic norfloxacin",
   "evidence": "guideline narrative",
@@ -701,8 +685,8 @@
  "bilirubin.lt-1-mgdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4060c61ec7e9",
-  "status": "verified",
+  "hash": "be55f5ca51d8",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.47",
   "quote": "endoscopy can be safely avoided if spleen stiffness measurement is <40 kPa and serum bilirubin is <1 mg/dL (<17 µmol/L)",
   "evidence": "LoE 3; SoR strong; agreement 91%",
@@ -714,8 +698,8 @@
  "bleed.range-2-to-4-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "7cdb71c38eb6",
-  "status": "verified",
+  "hash": "9b03cb05c764",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) Fig. 3",
   "quote": "Repeat EBL q2–4 wks until eradication",
   "evidence": "algorithm figure",
@@ -726,8 +710,8 @@
  "carvedilol.dose-12p5-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "91337a5532d0",
-  "status": "verified",
+  "hash": "f89620144fd4",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text)",
   "quote": "\"NSBBs (preferably carvedilol 12.5 mg/day) should be considered for patients with cACLD with CSPH\"; maintenance 6.25-12.5 mg/day",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -739,8 +723,8 @@
  "carvedilol.dose-12p5-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2299134d880d",
-  "status": "verified",
+  "hash": "306fbe49a1c9",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -752,8 +736,8 @@
  "carvedilol.dose-6p25-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "da5067ee2610",
-  "status": "verified",
+  "hash": "d0835049801f",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -765,8 +749,8 @@
  "carvedilol.dose-6p25-to-12p5-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2b7a412b2bea",
-  "status": "verified",
+  "hash": "6e0aba18473f",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -778,8 +762,8 @@
  "ceftriaxone.dose-1-gday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a837c11afac2",
-  "status": "verified",
+  "hash": "4d067dc317b1",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (antibiotic prophylaxis in variceal bleeding)",
   "quote": "\"The most commonly used agent is ceftriaxone 1 g/24 hours up to 5 days\"; \"Intravenous antimicrobials are recommended until stability for discharge or 5 days, whichever is shorter\"",
   "evidence": "practice guidance text (AASLD 2024)",
@@ -791,8 +775,8 @@
  "ceftriaxone.upto-5-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6ed6ddc9e7bd",
-  "status": "verified",
+  "hash": "1571d37ed861",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (antibiotic prophylaxis in variceal bleeding)",
   "quote": "\"The most commonly used agent is ceftriaxone 1 g/24 hours up to 5 days\"; \"Intravenous antimicrobials are recommended until stability for discharge or 5 days, whichever is shorter\"",
   "evidence": "practice guidance text (AASLD 2024)",
@@ -804,8 +788,8 @@
  "creatinine.ge-1p2-mgdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d65deda0f215",
-  "status": "verified",
+  "hash": "5716e091a4ed",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SBP primary prophylaxis)",
   "quote": "serum creatinine ≥1.2 mg/dL or blood urea nitrogen ≥25 mg/dL",
   "evidence": "guideline narrative",
@@ -816,8 +800,8 @@
  "creatinine.lt-3-mgdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ac231deb5fc2",
-  "status": "verified",
+  "hash": "94a7cc759e32",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) Fig. 3 footnote",
   "quote": "*pTIPS criteria: age <75 yr · creatinine <3 mg/dL · no heart failure",
   "evidence": "algorithm footnote",
@@ -828,8 +812,8 @@
  "creatinine.under-3-mgdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "009a8b11daa5",
-  "status": "verified",
+  "hash": "96339e137a52",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) Fig. 3 footnote",
   "quote": "*pTIPS criteria: age <75 yr · creatinine <3 mg/dL · no heart failure",
   "evidence": "algorithm footnote",
@@ -840,8 +824,8 @@
  "csphmissed.lt-10-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "33da81234a3a",
-  "status": "verified",
+  "hash": "b9fc786e598d",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.15",
   "quote": "LSM ≤15 kPa and PLT ≥150K (the source writes 150 G/L) rule out CSPH (negative predictive value >90%)",
   "evidence": "LoE 1; SoR strong; 100%",
@@ -852,8 +836,8 @@
  "diuretics.upto-18-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "786eb0242ff5",
-  "status": "verified",
+  "hash": "ef3c3636ac1a",
+  "status": "llm-source-check",
   "source": "ANSWER trial (Caraceni, Lancet 2018; PMID 29861076)",
   "quote": "SMT plus HA … for up to 18 months",
   "evidence": "RCT, open-label"
@@ -861,8 +845,8 @@
  "doppler.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "519fe77c4450",
-  "status": "verified",
+  "hash": "783fe80483c4",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.50",
   "quote": "Doppler ultrasound every 6 months is suggested for PVT screening in patients with PSVD or NCPF and signs of portal hypertension",
   "evidence": "LoE 3; SoR strong; agreement 95%",
@@ -873,8 +857,8 @@
  "drug.dose-1-gkg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "40f337e99872",
-  "status": "verified",
+  "hash": "7ccdf115a471",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (SBP)",
   "quote": "\"Patients with SBP should be treated with IV albumin in addition to antibiotics (1.5 g/kg at day 1 and 1 g/kg at day 3). Patients with AKI and/or jaundice at time of diagnosis of SBP are more likely to benefit from albumin.\"",
   "evidence": "practice guidance statement (AASLD 2021)",
@@ -886,8 +870,8 @@
  "drug.dose-1-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "0404658c0cec",
-  "status": "verified",
+  "hash": "b200812212f7",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Terlipressin: \"Initial 24-48 hours: 2 mg i.v. every 4-6 hours and then 1 mg i.v. every 4-6 hours\", 2-5 d",
   "evidence": "practice guidance table (AASLD 2024)",
@@ -899,8 +883,8 @@
  "drug.dose-12p5-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d8eb18ac9e51",
-  "status": "verified",
+  "hash": "bef0a523a26c",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -911,21 +895,21 @@
  },
  "drug.dose-160-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "f4a95b4e60a4",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "date": "2026-12-25",
+  "hash": "03a33c57b5dd",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): furosemide titration",
+  "quote": "toward 160 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "drug.dose-1p5-gkg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4c0b3f0fdd85",
-  "status": "verified",
+  "hash": "4d70d380e8b8",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (SBP)",
   "quote": "\"Patients with SBP should be treated with IV albumin in addition to antibiotics (1.5 g/kg at day 1 and 1 g/kg at day 3). Patients with AKI and/or jaundice at time of diagnosis of SBP are more likely to benefit from albumin.\"",
   "evidence": "practice guidance statement (AASLD 2021)",
@@ -937,8 +921,8 @@
  "drug.dose-200-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "596f21fd9b98",
-  "status": "verified",
+  "hash": "c9df68ae9798",
+  "status": "llm-source-check",
   "source": "ANSWER trial (Caraceni, Lancet 2018; PMID 29861076)",
   "quote": "patients with cirrhosis and uncomplicated ascites who were treated with anti-aldosteronic drugs (≥200 mg/day) and furosemide (≥25 mg/day)",
   "evidence": "RCT, open-label, 440 randomised",
@@ -946,22 +930,21 @@
  },
  "drug.dose-400-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "11732d2a3666",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "maximal tolerated doses of diuretics (spironolactone up to 400 mg/day and furosemide up to 160 mg/day)",
-  "evidence": "guideline definition",
+  "date": "2026-12-25",
+  "hash": "416c506d637c",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): spironolactone titration",
+  "quote": "increased up to 400 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "Not in Baveno VIII or VII; the app does not cite them for it. AASLD 2021 / EASL 2018 (the app's citations) could not be read."
+   "biggins2021"
+  ]
  },
  "drug.dose-6p25-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b5094408c2dc",
-  "status": "verified",
+  "hash": "9e486226c9a8",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (carvedilol dosing)",
   "quote": "\"started at a dose of 6.25 mg per day and, if tolerated, increased to 12.5 mg per day after 2-3 days\"; \"The recommended maintenance dosage of carvedilol is 6.25-12.5 mg/day\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -973,8 +956,8 @@
  "egd.every-2-years": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "0fec2ec5151c",
-  "status": "verified",
+  "hash": "02d26ac004d5",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.46",
   "quote": "The recommended frequency of endoscopic surveillance for varices is 2 years in case of no varices, and 1 year in case of small varices",
   "evidence": "LoE 3; SoR strong; agreement 95%",
@@ -986,8 +969,8 @@
  "endoscopy.in-12-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "08734afa4a6b",
-  "status": "verified",
+  "hash": "e7b26bcc5226",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.9, 1.17",
   "quote": "NITs for CSPH should be repeated every 12 months",
   "evidence": "1.9 LoE 3; SoR strong; 97%",
@@ -998,8 +981,8 @@
  "endoscopy.within-12-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "349623e36942",
-  "status": "verified",
+  "hash": "54dd848223ce",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.18",
   "quote": "patients with suspected AVB should undergo upper endoscopy within 12 h of presentation",
   "evidence": "LoE 2 (5.18 text) / LoE 5 (unstable); SoR strong; agreement 93%",
@@ -1010,8 +993,8 @@
  "eradication.every-6-to-12-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f79fc2f5d442",
-  "status": "verified",
+  "hash": "78388048dc9a",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (after eradication)",
   "quote": "\"After eradication, periodic endoscopy should be repeated every 6-12 months\"",
   "evidence": "practice guidance text (AASLD 2024)",
@@ -1024,8 +1007,8 @@
  "erythromycin.dose-250-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "84bcaf926860",
-  "status": "verified",
+  "hash": "e2c43e433af3",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.20",
   "quote": "erythromycin (250 mg, 30–90 minutes before endoscopy)",
   "evidence": "LoE 2; SoR weak; agreement 94%",
@@ -1037,8 +1020,8 @@
  "evl.every-2-dash-4-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d2dfd2b68765",
-  "status": "verified",
+  "hash": "d66c3a0101f8",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) Fig. 3",
   "quote": "Repeat EBL q2–4 wks until eradication",
   "evidence": "algorithm figure",
@@ -1049,7 +1032,7 @@
  "fhvp.above-6-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f1d9eddbe2fa",
+  "hash": "056e7e0f9891",
   "status": "model",
   "source": "The model's own LSM–FHVP slope (the talk says \"that slope is the model's own\")",
   "quote": "—",
@@ -1059,8 +1042,8 @@
  "fhvp.morethan-2-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "9b39c5b76471",
-  "status": "verified",
+  "hash": "79dbf93dd5f3",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (society-hosted copy)",
   "quote": "\"FHVP and IVC pressure should be almost identical; if the FHVP exceeds > 2 mm Hg the IVC, obtain a venography to rule out any obstruction\"",
   "evidence": "practice guidance (AASLD 2024, HVPG technique box)",
@@ -1071,8 +1054,8 @@
  "figure.within-1-year": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c2a64d01e3af",
-  "status": "verified",
+  "hash": "302c1a21a525",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.1",
   "quote": "If ascites, by the need for ≥3 LVP within 1 year, the occurrence of SBP, HRS-AKI, or a second decompensating event",
   "evidence": "LoE 2; agreement 86%",
@@ -1080,24 +1063,11 @@
    "baveno8"
   ]
  },
- "flow.ge-15-cms": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "370d6a9e9f25",
-  "status": "partial",
-  "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940)",
-  "quote": "normal main portal vein velocity \"16-40 cm/sec\"; Iranpour: peak systolic \"between 20 cm/sec and 40 cm/sec\"",
-  "evidence": "narrative reviews",
-  "files": [
-   "mcnaughton2011"
-  ],
-  "note": "The published lower limit is 16, not 15, and both papers give the peak velocity; the app prints a mean."
- },
  "flow.lt-15-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f53d9b489093",
-  "status": "verified",
+  "hash": "09d4e913d021",
+  "status": "llm-source-check",
   "source": "Stine, Liver Int 2018 (PMID 28632958)",
   "quote": "PV velocity <15 cm/s: HR 6.00, 95% CI 2.20-16.40 for future PVT; 30 PVT patients vs 5 controls had velocity <15 cm/s",
   "evidence": "case-control, 50 matched pairs"
@@ -1105,8 +1075,8 @@
  "flow.range-20-to-40-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "0c8d5d9a5bab",
-  "status": "verified",
+  "hash": "7743d41aec4c",
+  "status": "llm-source-check",
   "source": "Iranpour et al., Ultrasonography 2016;35:3 (open access)",
   "quote": "\"Normal main portal vein (MPV) peak systolic velocities range between 20 cm/sec and 40 cm/sec\"",
   "evidence": "narrative review",
@@ -1115,21 +1085,11 @@
   ],
   "note": "McNaughton gives 16-40. Both quote the peak velocity."
  },
- "flow.range-40-to-80-pct": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "50ac3b0beda4",
-  "status": "partial",
-  "source": "Fisher et al., Radiology 1998;207:711 (PMID 9609894)",
-  "quote": "portal venous flow rose from 144.2 to 201.7 mL/min and from 209.2 to 331.9 mL/min 30 minutes after a liquid meal (+40% and +59%) in 14 healthy volunteers",
-  "evidence": "prospective, 14 healthy volunteers",
-  "note": "The lower end and the middle of the range are in the abstract. The upper end (about +79% at 30 minutes) I saw only in a search summary of another healthy-volunteer study. In cirrhosis the rise is blunted (Radiology 1996, PMID 8939220), which the slides do not say."
- },
  "followup.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4a8c54767971",
-  "status": "verified",
+  "hash": "b4ee3fc418d7",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.13, 7.14",
   "quote": "Patients with recompensated cirrhosis … should remain under follow up by a hepatologist at 6-monthly intervals (7.13); … continue to undergo regular HCC surveillance (7.14)",
   "evidence": "7.13 LoE 3; SoR strong; 86%. 7.14 LoE 2; SoR strong; 99%",
@@ -1137,24 +1097,24 @@
    "baveno8"
   ]
  },
- "furosemide.dose-2-g": {
+ "sodium.restriction-2-g": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "9acafffd2767",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (sodium restriction)",
-  "quote": "less than 5 g of salt (2,000 mg of sodium, or 88 mmol per day)",
-  "evidence": "guideline recommendation",
+  "date": "2026-12-25",
+  "hash": "d0893e812dc3",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): sodium restriction",
+  "quote": "Moderate sodium restriction (2 g or 90 mmol/day)",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ],
-  "note": "Key name is misleading: the value is 2 g of sodium, not a furosemide dose."
+  "note": "AASLD 2021 states 2 g of sodium (90 mmol) a day; the \"about 5 g of salt\" equivalence is the KASL 2026 wording."
  },
  "furosemide.dose-25-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ac2535c5da98",
-  "status": "verified",
+  "hash": "def916a1cecf",
+  "status": "llm-source-check",
   "source": "ANSWER trial (Caraceni, Lancet 2018; PMID 29861076)",
   "quote": "anti-aldosteronic drugs (≥200 mg/day) and furosemide (≥25 mg/day)",
   "evidence": "RCT, open-label, 440 randomised"
@@ -1162,8 +1122,8 @@
  "furosemide.dose-40-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "7efca563bb12",
-  "status": "verified",
+  "hash": "9fd97036dee5",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (diuretic regimen)",
   "quote": "commonly 100 mg of spironolactone with 40 mg of furosemide",
   "evidence": "guideline narrative",
@@ -1173,21 +1133,21 @@
  },
  "spironolactone.max-400-mg": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "0bcc7e03a071",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "spironolactone up to 400 mg/day and furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "date": "2026-12-25",
+  "hash": "4d804963248d",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): spironolactone titration",
+  "quote": "increased up to 400 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "gradient.ge-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "cdf952875417",
-  "status": "verified",
+  "hash": "6f2bd13fd836",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.5",
   "quote": "HVPG ≥10 mmHg remains associated with a significantly increased risk of decompensation",
   "evidence": "LoE 3; agreement 98%",
@@ -1198,8 +1158,8 @@
  "gradient.gt-5-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "43d4ffeadab4",
-  "status": "verified",
+  "hash": "96eaa4c66c61",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 1.9",
   "quote": "HVPG values >5 mmHg indicate sinusoidal portal hypertension",
   "evidence": "A.1",
@@ -1210,8 +1170,8 @@
  "gradient.lt-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "8e8ed1e7f365",
-  "status": "verified",
+  "hash": "f436557bc2a0",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.5",
   "quote": "HVPG may underestimate the true portal pressure gradient [in MASLD]. However, an HVPG ≥10 mmHg remains associated with a significantly increased risk of decompensation compared with … HVPG <10 mmHg",
   "evidence": "LoE 3; agreement 98%",
@@ -1222,8 +1182,8 @@
  "gradient.under-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3ba262a0fad2",
-  "status": "verified",
+  "hash": "4b67531cc4c0",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (gastric varices)",
   "quote": "\"NSBB are not required after TIPS placement if portosystemic gradient is reduced to under 12 mm Hg\"",
   "evidence": "practice guidance text (AASLD 2024)",
@@ -1235,8 +1195,8 @@
  "hemoglobin.below-7-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ed2d91b51490",
-  "status": "verified",
+  "hash": "293d0fcf9a9e",
+  "status": "llm-source-check",
   "source": "Villanueva, N Engl J Med 2013 (PMID 23281973)",
   "quote": "restrictive strategy (transfusion when the hemoglobin level fell below 7 g per deciliter) vs liberal (below 9); 921 patients",
   "evidence": "RCT, 921 patients",
@@ -1247,8 +1207,8 @@
  "hemoglobin.below-9-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a67b9b1b6b8f",
-  "status": "verified",
+  "hash": "f13147132b2d",
+  "status": "llm-source-check",
   "source": "Villanueva, N Engl J Med 2013 (PMID 23281973)",
   "quote": "liberal strategy (transfusion when the hemoglobin fell below 9 g per deciliter)",
   "evidence": "RCT",
@@ -1259,7 +1219,7 @@
  "hemoglobin.lt-7-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "fe69edf42961",
+  "hash": "f5177f11d5e4",
   "status": "partial",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.4; Villanueva 2013",
   "quote": "5.4: restrictive transfusion with a target haemoglobin 7–8 g/dL; the <7 trigger is the trial's",
@@ -1273,8 +1233,8 @@
  "hemoglobin.lt-9-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "aecc4df31aa8",
-  "status": "verified",
+  "hash": "9d5e746d8eef",
+  "status": "llm-source-check",
   "source": "Villanueva, N Engl J Med 2013 (PMID 23281973)",
   "quote": "liberal strategy (below 9 g/dL)",
   "evidence": "RCT",
@@ -1285,8 +1245,8 @@
  "hemoglobin.thresholdof-7-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "feabe7cfe0ae",
-  "status": "verified",
+  "hash": "28c7d0c6ea2a",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.4 (cited 5.21, 5.7)",
   "quote": "target haemoglobin level between 7-8 g/dL",
   "evidence": "5.4 LoE 5; SoR strong",
@@ -1298,7 +1258,7 @@
  "hvpg.above-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "38b9963818a1",
+  "hash": "4f20e10e18dd",
   "status": "model",
   "source": "Model output in a case (\"over two years the model's HVPG has risen above 12 mmHg\")",
   "quote": "Cited 1.16a is the ANTICIPATE rule-in line; no 12 mmHg in it",
@@ -1308,8 +1268,8 @@
  "hvpg.above-5-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e5bd54af1e73",
-  "status": "verified",
+  "hash": "0ad61015d860",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 1.9",
   "quote": "HVPG values >5 mmHg indicate sinusoidal portal hypertension",
   "evidence": "A.1",
@@ -1320,8 +1280,8 @@
  "hvpg.below-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "523b6fa3737e",
-  "status": "verified",
+  "hash": "1eb896a67971",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.16",
   "quote": "HVPG <10 mmHg … CSPH resolution",
   "evidence": "LoE 2; agreement 93%",
@@ -1332,8 +1292,8 @@
  "hvpg.ge-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2abc309dc8b5",
-  "status": "verified",
+  "hash": "1d89b9576f23",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.5, 7.16",
   "quote": "HVPG ≥10 mmHg remains associated with a significantly increased risk of decompensation (2.5)",
   "evidence": "2.5 LoE 3; 98%",
@@ -1345,8 +1305,8 @@
  "hvpg.ge-16-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "dea33a656005",
-  "status": "verified",
+  "hash": "c020af0e9fb2",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 1.19",
   "quote": "In candidates for non-hepatic abdominal surgery, a HVPG ≥16 mmHg is associated with an increased risk of short-term mortality after surgery",
   "evidence": "C.1",
@@ -1357,8 +1317,8 @@
  "hvpg.ge-6-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "dfce898b83a0",
-  "status": "verified",
+  "hash": "184a223f46af",
+  "status": "llm-source-check",
   "source": "Groszmann, N Engl J Med 2005 (PMID 16306522)",
   "quote": "213 patients with cirrhosis and portal hypertension (minimal HVPG of 6 mm Hg) to timolol or placebo",
   "evidence": "RCT, 213 patients",
@@ -1369,8 +1329,8 @@
  "hvpg.above-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b5f06605a4d0",
-  "status": "verified",
+  "hash": "56fec1886422",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (society-hosted copy)",
   "quote": "\"When HVPG values exceed 10 mm Hg, spleen stiffness measurements (SSM) by TE show a stronger correlation with HVPG than LSM\"",
   "evidence": "practice guidance text",
@@ -1382,8 +1342,8 @@
  "hvpg.lt-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "8fc81bf970d8",
-  "status": "verified",
+  "hash": "018ea5a4d93e",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.16",
   "quote": "CSPH resolution in recompensated patients can be confirmed by an HVPG <10 mmHg when measured off carvedilol/cNSBB",
   "evidence": "LoE 2; agreement 93%",
@@ -1394,7 +1354,7 @@
  "hvpg.lt-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f07f496c6a13",
+  "hash": "8e8813afb068",
   "status": "partial",
   "source": "Feu, Lancet 1995 (PMID 7564785); MSD Manual",
   "quote": "Of the 8 patients in whom the HVPG fell to 12 mm Hg or less, none rebled (Feu); MSD: bleeding uncommon below a gradient of 12 mm Hg",
@@ -1404,7 +1364,7 @@
  "hvpg.lt-2-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "73b47781eaf2",
+  "hash": "41da81377681",
   "status": "model",
   "source": "Slide describes congestion physiology (\"holds the HVPG <2 mmHg\")",
   "quote": "—",
@@ -1414,8 +1374,8 @@
  "hvpg.ormore-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6340a12d5d58",
-  "status": "verified",
+  "hash": "a022f8400e9c",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.5",
   "quote": "an HVPG ≥10 mmHg remains associated with a significantly increased risk of decompensation",
   "evidence": "LoE 3; agreement 98%",
@@ -1426,8 +1386,8 @@
  "hvpg.ormore-20-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "71dd99b94a58",
-  "status": "verified",
+  "hash": "636638ded21c",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.31",
   "quote": "HVPG ≥20 mmHg at the time of AVB",
   "evidence": "LoE 1; SoR strong; agreement 93%",
@@ -1438,8 +1398,8 @@
  "hvpg.range-1-dash-5-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d0913a08331a",
-  "status": "verified",
+  "hash": "d33a4dc57759",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 1.9",
   "quote": "HVPG values >5 mmHg indicate sinusoidal portal hypertension (so ≤5 is the normal range)",
   "evidence": "A.1",
@@ -1451,8 +1411,8 @@
  "hvpg.range-1-to-5-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "86f25df4e208",
-  "status": "verified",
+  "hash": "46d41d7635bb",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 1.9",
   "quote": "HVPG values >5 mmHg indicate sinusoidal portal hypertension",
   "evidence": "A.1",
@@ -1464,8 +1424,8 @@
  "imaging.every-3-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d1cbb6bc3c29",
-  "status": "verified",
+  "hash": "63d819998362",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.22 (untreated PVT), 9.21 (after stopping)",
   "quote": "close follow up with imaging at 3 months intervals is recommended",
   "evidence": "9.22 LoE 5; SoR weak; 94%. 9.21 LoE 5; SoR strong; 97%",
@@ -1476,8 +1436,8 @@
  "imaging.within-6-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3cef4f4728f1",
-  "status": "verified",
+  "hash": "26d5c613d7f7",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.22",
   "quote": "repeated imaging is recommended within 6 weeks of diagnosis to assess for progression of PVT",
   "evidence": "LoE 5; SoR weak; agreement 94%",
@@ -1488,8 +1448,8 @@
  "interval.atleast-6-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f4f2a5580c43",
-  "status": "verified",
+  "hash": "daea29cbcf8e",
+  "status": "llm-source-check",
   "source": "2020 ACR Guideline for the Management of Reproductive Health in Rheumatic and Musculoskeletal Diseases, appendix 12 (GS120); AST pregnancy chapter 14 (2025)",
   "quote": "\"We strongly recommend discontinuing mycophenolate mofetil/mycophenolic acid at least six weeks prior to attempting conception (GS120)\"; the REMS programme \"recommends discontinuation of mycophenolate medications at least 6 weeks prior to conception\"",
   "evidence": "good practice statement (ACR 2020); transplant registry data (AST chapter)",
@@ -1502,8 +1462,8 @@
  "interval.every-15-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ac9a5f4d9b82",
-  "status": "verified",
+  "hash": "12cfc0d09f9d",
+  "status": "llm-source-check",
   "source": "MACHT trial (Solà, J Hepatol 2018; PMID 30138685)",
   "quote": "midodrine (15-30 mg/day) and albumin (40 g/15 days) or matching placebos for one year; 196 patients",
   "evidence": "RCT, double-blind"
@@ -1511,8 +1471,8 @@
  "interval.every-2-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b08f578a4bcf",
-  "status": "verified",
+  "hash": "3fad62225171",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.35",
   "quote": "Improvement in BCS should be assessed as a combination of … outcomes, evaluated periodically (e.g., at 2-weekly intervals)",
   "evidence": "LoE 4; SoR strong; agreement 95%",
@@ -1523,8 +1483,8 @@
  "interval.every-3-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a773188c48f1",
-  "status": "verified",
+  "hash": "932b544bb14f",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.22, 9.21",
   "quote": "close follow up with imaging at 3 months intervals",
   "evidence": "9.22 LoE 5; SoR weak; 94%",
@@ -1535,8 +1495,8 @@
  "interval.every-4-to-6-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "cb5c18b9b30a",
-  "status": "verified",
+  "hash": "7e213bab4af9",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Terlipressin: \"Initial 24-48 hours: 2 mg i.v. every 4-6 hours and then 1 mg i.v. every 4-6 hours\", 2-5 d",
   "evidence": "practice guidance table (AASLD 2024)",
@@ -1548,8 +1508,8 @@
  "interval.ge-3-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e2128d59d86c",
-  "status": "verified",
+  "hash": "ba241914fc3d",
+  "status": "llm-source-check",
   "source": "Bureau, Gastroenterology 2017 (PMID 27663604)",
   "quote": "62 patients with cirrhosis and at least 2 large-volume paracenteses within a period of at least 3 weeks, covered TIPS vs LVP+albumin",
   "evidence": "RCT, 62 patients"
@@ -1557,8 +1517,8 @@
  "interval.ge-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d9ad71a20d0f",
-  "status": "verified",
+  "hash": "865d1d6bf26e",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.20",
   "quote": "in all other patients, it should be maintained for at least 6 months and considered for long-term use, regardless of recanalisation",
   "evidence": "LoE 3; SoR strong; agreement 97%",
@@ -1569,8 +1529,8 @@
  "interval.gt-10-years": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "56359dddd6da",
-  "status": "verified",
+  "hash": "5e9916bff758",
+  "status": "llm-source-check",
   "source": "EASL CPG decompensated cirrhosis, J Hepatol 2018;69:406 (EASL-hosted PDF)",
   "quote": "\"median survival drops from more than 12 years for compensated cirrhosis to about two years for decompensated cirrhosis\"",
   "evidence": "practice guidance text (EASL 2018)",
@@ -1582,8 +1542,8 @@
  "interval.gt-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "67c8b42e074f",
-  "status": "verified",
+  "hash": "1804115885f0",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.4",
   "quote": "The definition of recompensation requires fulfilling ALL of the following criteria … [sustained for >6 months]",
   "evidence": "LoE 2; agreement 97% (7.4 a–d)",
@@ -1595,8 +1555,8 @@
  "interval.in-12-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "759f392e9d3b",
-  "status": "verified",
+  "hash": "33038bb9403b",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.9, 1.17",
   "quote": "NITs for CSPH should be repeated every 12 months (1.9); re-evaluation at 12 months may be the preferred strategy for the indeterminate range (1.17)",
   "evidence": "1.9 LoE 3; SoR strong; 97%. 1.17 LoE 4; SoR weak; 88%",
@@ -1607,8 +1567,8 @@
  "interval.atleast-3-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e29907e45dc0",
-  "status": "verified",
+  "hash": "a46841258288",
+  "status": "llm-source-check",
   "source": "EASL CPG on non-invasive tests, 2021 update (J Hepatol 2021;75:659, full text sent by him 16 Dec 2026)",
   "quote": "\"return to normal values required at least 3 hours. Therefore, a minimum of 3 hours fasting is required for a correct measurement and interpretation\"",
   "evidence": "guideline text citing 3 studies",
@@ -1620,8 +1580,8 @@
  "interval.range-24-to-48-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "5f1babba103a",
-  "status": "verified",
+  "hash": "d5415af1104e",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.14",
   "quote": "if bowel ischemia persists or worsens after 24–48 hours of anticoagulation … endovascular treatment should be considered in experienced centers",
   "evidence": "LoE 4; SoR strong; agreement 93%",
@@ -1630,29 +1590,19 @@
   ]
  },
  "interval.range-24-to-72-hours": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "cea7eca24071",
-  "status": "unsourced",
-  "source": "No primary study found",
-  "quote": "—",
-  "evidence": "—",
-  "note": "No primary study found. Two educational pages give 24 to 72 hours; a Medscape workup page says redistribution begins after 8 to 12 hours, and a historical review gives a human plasma refill of 20 to 40 hours. Not contradicted, but it is a physiology teaching range."
- },
- "interval.range-4-to-6-months": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "da66cd7cd7ce",
-  "status": "partial",
-  "source": "Asia-Pacific guideline on ascites (Hepatol Int 2023, doi 10.1007/s12072-023-10536-7), seen as a search summary; Gines 2002 (PMID 12454841)",
-  "quote": "\"ascites will resolve slowly over 4-6 months in approximately 80% of patients\" (APASL; a general ascites statement, not TIPS-specific)",
-  "evidence": "guideline text, not read in full",
-  "note": "The slide attaches it to TIPS. The Gines RCT abstract gives no time to resolution. Not contradicted; the TIPS-specific figure is unsourced."
+  "name": "Source check (Codex AI, pinned engine)",
+  "date": "2026-12-20",
+  "hash": "a2f596e309af",
+  "status": "model",
+  "source": "Pinned engine, portal/engine.js and portal/hb-refill.js",
+  "quote": "the hemoglobin falls over the next 24 to 72 hours",
+  "evidence": "Model illustration",
+  "note": "The refill time constant is 10 hours. No primary source establishing a fixed clinical 24 to 72 hour interval was identified."
  },
  "interval.range-6-to-12-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "81aeea814b40",
+  "hash": "d5271d659434",
   "status": "model",
   "source": "Model vs patient timing (the talk itself says no Baveno VIII statement gives the figure)",
   "quote": "8.20: NSBBs, heparin and warfarin are safe during breastfeeding (no 6–12 week figure)",
@@ -1665,8 +1615,8 @@
  "interval.upto-14-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "82cd948c6db6",
-  "status": "verified",
+  "hash": "4769b29afdc4",
+  "status": "llm-source-check",
   "source": "CONFIRM trial (Wong, N Engl J Med 2021; PMID 33657294)",
   "quote": "randomly assigned in a 2:1 ratio to receive terlipressin or placebo for up to 14 days",
   "evidence": "RCT, 300 randomised"
@@ -1674,8 +1624,8 @@
  "interval.within-12-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "09c17f693a8f",
-  "status": "verified",
+  "hash": "dd8607ca5430",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.1",
   "quote": "the need for ≥3 LVP within 1 year",
   "evidence": "LoE 2; agreement 86%",
@@ -1686,8 +1636,8 @@
  "interval.within-24-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b71a4a0a807f",
-  "status": "verified",
+  "hash": "689034d23f9c",
+  "status": "llm-source-check",
   "source": "García-Pagán, N Engl J Med 2010 (PMID 20573925); Monescillo, Hepatology 2004 (PMID 15382120)",
   "quote": "63 patients … randomized within 24 hours after admission … covered stent within 72 hours after randomization (García-Pagán); HVPG ≥20 mmHg, TIPS within 24 hours of admission (Monescillo)",
   "evidence": "2 RCTs",
@@ -1699,7 +1649,7 @@
  "interval.within-3-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f726f30fe96d",
+  "hash": "0d7700ae4ba1",
   "status": "partial",
   "source": "EASL CPG vascular diseases of the liver, J Hepatol 2016;64:179 (EASL-hosted PDF) (SOS)",
   "quote": "\"In the context of HSCT, clinical onset usually occurs in the first 20 days in SOS due to cyclophosphamide, and later with other regimens\"",
@@ -1712,8 +1662,8 @@
  "interval.within-5-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "66e6667ae6e0",
-  "status": "verified",
+  "hash": "da9e664a66f7",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.16",
   "quote": "Treatment failure is defined either by uncontrolled bleeding or by rebleeding within 5 days",
   "evidence": "LoE 5; SoR strong; agreement 94%",
@@ -1724,7 +1674,7 @@
  "interval.within-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "af04ed9f5145",
+  "hash": "ce080b29bc21",
   "status": "partial",
   "source": "De Gaetano et al., AJR 1995;165:1151 (PMID 7572494); Turnes 2008 (PMID 19081529)",
   "quote": "De Gaetano: cavernous transformation \"developed within 6-20 days\" of the acute thrombosis (as summarised in a search result); Turnes: varices \"appeared as early as 1 month after APVT\", mostly during the first year",
@@ -1734,8 +1684,8 @@
  "interval.within-6-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "cf7390d35dbb",
-  "status": "verified",
+  "hash": "8f8a3fc8d0a8",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.17",
   "quote": "Child-Pugh class C, MELD … and failure to control bleeding represent key risk factors for 6-week mortality",
   "evidence": "LoE 1; agreement 87%",
@@ -1746,8 +1696,8 @@
  "interval.within-7-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "958a35e3f501",
-  "status": "verified",
+  "hash": "720acc9a4c7d",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (secondary prophylaxis)",
   "quote": "\"Secondary prophylaxis ... should be instituted immediately after control of the index bleed, within 7 days from admission\"",
   "evidence": "practice guidance text (AASLD 2024)",
@@ -1758,8 +1708,8 @@
  "iqr.lt-30-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "88f51041aa6c",
-  "status": "verified",
+  "hash": "bfbb8f7583cf",
+  "status": "llm-source-check",
   "source": "EASL CPG on non-invasive tests, 2021 update (recommendations carried over, A1; the supplement)",
   "quote": "\"Correct interpretation of TE results in clinical practice must consider ... IQR/median value (<30%)\"",
   "evidence": "guideline recommendation, grade A1",
@@ -1770,8 +1720,8 @@
  "lsm.below-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a8027afb1be9",
-  "status": "verified",
+  "hash": "c0297781a15c",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16b",
   "quote": "LSM ≥25 kPa rule-in (non-obese)",
   "evidence": "LoE 1; SoR strong; 91%",
@@ -1782,8 +1732,8 @@
  "lsm.crosses-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c83d8880ab51",
-  "status": "verified",
+  "hash": "77f95614677a",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.9",
   "quote": "a confirmed ≥30% relative change in LSM is associated with a clinically meaningful change in the risk of liver-related events, particularly when it results in crossing the 15 kPa risk threshold",
   "evidence": "LoE 2; agreement 96%",
@@ -1794,8 +1744,8 @@
  "lsm.ge-10-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4bd769c85dda",
-  "status": "verified",
+  "hash": "d67d386b4069",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.4, 1.3",
   "quote": "In patients with an index LSM ≥10 kPa, LSM should either be repeated or complemented by another validated NIT (1.4); values between 10 and 15 kPa are suggestive of cACLD (1.3)",
   "evidence": "1.4 LoE 2; SoR strong; 97%. 1.3 LoE 3; SoR strong; 100%",
@@ -1806,8 +1756,8 @@
  "lsm.ge-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "51911bbf4e04",
-  "status": "verified",
+  "hash": "77bde89e0172",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.3",
   "quote": "values between 10 and 15 kPa are suggestive of cACLD; values >15 kPa are highly suggestive of cACLD",
   "evidence": "LoE 3; SoR strong; agreement 100%",
@@ -1818,8 +1768,8 @@
  "lsm.ge-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "0ad8fe42ecb9",
-  "status": "verified",
+  "hash": "4aeed24f36b5",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16b",
   "quote": "LSM ≥25 kPa [non-obese MASLD, viral or alcohol cACLD]",
   "evidence": "LoE 1; SoR strong; agreement 91%",
@@ -1830,8 +1780,8 @@
  "lsm.gt-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "54036fa7c1eb",
-  "status": "verified",
+  "hash": "454670a93b83",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.3",
   "quote": "values >15 kPa are highly suggestive of cACLD",
   "evidence": "LoE 3; SoR strong; 100%",
@@ -1842,7 +1792,7 @@
  "lsm.gt-20-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d4c81ddb11b9",
+  "hash": "ed748bfc4867",
   "status": "partial",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.15, 1.16, 1.17, 1.19",
   "quote": "The talk: \"in the indeterminate zone, an LSM >20 kPa with thrombocytopenia gives ANTICIPATE a high probability\". 1.15/1.16 give ≤15 and ≥25; 1.19 uses <20 kPa for sparing endoscopy",
@@ -1855,8 +1805,8 @@
  "lsm.gt-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "bd9f0e5e0d66",
-  "status": "verified",
+  "hash": "0f4b1799233b",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.19",
   "quote": "LSM >25 kPa may rule-in CSPH [in recompensated patients]",
   "evidence": "LoE 4; SoR weak; agreement 94%",
@@ -1867,8 +1817,8 @@
  "lsm.le-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4a8435631022",
-  "status": "verified",
+  "hash": "2907f73c7385",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.15",
   "quote": "LSM ≤15 kPa and PLT ≥150K (the source writes 150 G/L) rule out CSPH",
   "evidence": "LoE 1; SoR strong; agreement 100%",
@@ -1879,8 +1829,8 @@
  "lsm.lt-10-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a9369fd20f9e",
-  "status": "verified",
+  "hash": "2a201679d625",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.19a, 1.3",
   "quote": "LSM <10 kPa may rule-out CSPH (7.19a); LSM <10 kPa … rule out cACLD (1.3)",
   "evidence": "7.19a LoE 2; SoR weak; 90%. 1.3 LoE 3; SoR strong; 100%",
@@ -1891,8 +1841,8 @@
  "lsm.lt-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "939775883e62",
-  "status": "verified",
+  "hash": "a3cd6bc2006d",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.19b",
   "quote": "LSM <15 kPa plus SSM <25 kPa may rule-out CSPH",
   "evidence": "LoE 4; SoR weak; agreement 92%",
@@ -1903,8 +1853,8 @@
  "lsm.lt-20-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "19708e9d4430",
-  "status": "verified",
+  "hash": "6c3981df4aa8",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.19",
   "quote": "unless LSM is <20 kPa and PLT ≥150K (the source writes 150 G/L), or SSM <40 kPa",
   "evidence": "LoE 1; SoR strong; agreement 100%",
@@ -1915,8 +1865,8 @@
  "lsm.range-7-to-8-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e9cdc2bbb8e5",
-  "status": "verified",
+  "hash": "bcf0687e0898",
+  "status": "llm-source-check",
   "source": "EASL CPG on non-invasive tests, 2021 update (J Hepatol 2021;75:659, full text sent by him 16 Dec 2026)",
   "quote": "\"a cut-off of <8 kPa (for NAFLD and ALD) or <7 kPa (for viral hepatitis) has >90% sensitivity for ruling out cACLD\"",
   "evidence": "guideline text citing a validation study of over 5,500 patients",
@@ -1928,8 +1878,8 @@
  "lsm.range-10-to-15-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "20db2b7cdd18",
-  "status": "verified",
+  "hash": "e9ed4673c037",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.3",
   "quote": "values between 10 and 15 kPa are suggestive of cACLD",
   "evidence": "LoE 3; SoR strong; 100%",
@@ -1940,8 +1890,8 @@
  "lsm.range-15-to-19p9-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "62fb90194481",
-  "status": "verified",
+  "hash": "862cbda05afe",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (statement 7)",
   "quote": "\"CSPH is diagnosed at LSM >=25 kPa irrespective of platelet count, LSM 20-24.9 kPa with platelet count <150K/mm3, or LSM 15-19.9 kPa with platelet count <110K/mm3\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -1953,8 +1903,8 @@
  "lsm.range-15-to-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1fce9cea8cc7",
-  "status": "verified",
+  "hash": "067cfb9299ae",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.15, 1.16b, 1.17",
   "quote": "≤15 kPa (with PLT ≥150) rules out; ≥25 kPa rules in; in between is the indeterminate range",
   "evidence": "1.17 LoE 4; SoR weak; 88%",
@@ -1966,8 +1916,8 @@
  "lsm.range-20-to-24p9-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d098d07aa135",
-  "status": "verified",
+  "hash": "737fed509c9a",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (statement 7)",
   "quote": "\"CSPH is diagnosed at LSM >=25 kPa irrespective of platelet count, LSM 20-24.9 kPa with platelet count <150K/mm3, or LSM 15-19.9 kPa with platelet count <110K/mm3\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -1979,8 +1929,8 @@
  "lsmfall.ge-30-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "61e74a328326",
-  "status": "verified",
+  "hash": "ef9799f077d1",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.9, 2.13",
   "quote": "≥10% weight reduction is associated with a ≥30% relative reduction in LSM (2.13); confirmed ≥30% relative change in LSM … meaningful change in risk (2.9)",
   "evidence": "2.13 LoE 3; 83%. 2.9 LoE 2; 96%",
@@ -1988,23 +1938,10 @@
    "baveno8"
   ]
  },
- "map.ge-65-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "d357d0489789",
-  "status": "partial",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6",
-  "quote": "mean arterial pressure <65 mmHg is the \"persistently low\" line",
-  "evidence": "4.6 LoE 2; 95%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "65 as the lower end of normal MAP is general physiology."
- },
  "map.gt-65-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b39b88546226",
+  "hash": "d9f344df7153",
   "status": "partial",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6",
   "quote": "mean arterial pressure <65 mmHg is the \"persistently low\" line",
@@ -2017,29 +1954,17 @@
  "midodrine.dose-15-to-30-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4e3df798e843",
-  "status": "verified",
+  "hash": "f61107cd35bd",
+  "status": "llm-source-check",
   "source": "MACHT trial (Solà, J Hepatol 2018; PMID 30138685)",
   "quote": "midodrine (15-30 mg/day) and albumin (40 g/15 days)",
   "evidence": "RCT, double-blind"
  },
- "nicer.ge-75-pct": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "f4a652f7bfd3",
-  "status": "verified",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16a",
-  "quote": "ANTICIPATE/ANTICIPATE-NASH or NICER ≥75%",
-  "evidence": "LoE 1/2; SoR strong; 93%",
-  "files": [
-   "baveno8"
-  ]
- },
  "octreotide.dose-50-ug": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c5736e1a5c0e",
-  "status": "verified",
+  "hash": "d6f292d53d4b",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Octreotide: \"Initial i.v. bolus of 50 mcg and continue infusion at a rate of 25-50 mcg/hour\", 2-5 d",
   "evidence": "practice guidance table (AASLD 2024)",
@@ -2049,33 +1974,33 @@
  },
  "paracentesis.above-8-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "cd1063b17eb0",
-  "status": "partial",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (PICD)",
-  "quote": "limiting the volume to less than 8 L and administering a mean of 9 g (minimum 6 g) of albumin per liter … did not increase the long-term risk of renal dysfunction",
-  "evidence": "observational study cited in guideline",
+  "date": "2026-12-25",
+  "hash": "772b576790df",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): post-paracentesis circulatory dysfunction",
+  "quote": "the risk of PPCD increases with >8 L of fluid evacuated in one single session",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ],
-  "note": "KASL says <8 L was safe in one study and no strict upper limit is established. The slide says PICD \"may rise above 8 L\", which is a softer reading of the same. No Baveno/AASLD cite."
+  "note": "AASLD 2021 states the risk plainly; KASL 2026 adds that no strict upper limit is established."
  },
  "paracentesis.morethan-5-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "876bd2bf54f3",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (LVP definition)",
-  "quote": "LVP is defined as the removal of more than 5 L of ascitic fluid in a single procedure",
-  "evidence": "guideline text",
+  "date": "2026-12-25",
+  "hash": "7c44a534f011",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): large-volume paracentesis definition",
+  "quote": "LVP, arbitrarily defined as a paracentesis of >5 L",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "ppg.le-5-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "8a670cd76a4c",
+  "hash": "7f0a8173b82b",
   "status": "partial",
   "source": "Baveno VII (J Hepatol 2022) 1.9",
   "quote": "HVPG >5 mmHg indicates sinusoidal portal hypertension",
@@ -2088,8 +2013,8 @@
  "ppg.under-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4a9fc1faa7c5",
-  "status": "verified",
+  "hash": "cb15dcac2d4e",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) 1.23",
   "quote": "reduction of absolute PPG to <12 mmHg … preferred target",
   "evidence": "A.1",
@@ -2100,44 +2025,18 @@
  "pressure.above-8-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "19b041afcfcf",
+  "hash": "c292fcfd11c3",
   "status": "model",
   "source": "The app's own rating of right atrial pressure (the talk says \"the app's own\")",
   "quote": "—",
   "evidence": "—",
   "note": "Tile rating, not a published cut-off."
  },
- "pressure.below-65-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "f8fde635ccb7",
-  "status": "verified",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6 (cited 4.7)",
-  "quote": "systolic arterial pressure <90 mmHg or mean arterial pressure <65 mmHg",
-  "evidence": "4.6 LoE 2; agreement 95%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "Citation corrected 16 Dec 2026 (was cited as 4.7). The numbers are in 4.6; 4.7 only says re-initiate once pressure recovers. Fix: cite 4.6."
- },
- "pressure.below-90-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "0dde2298fcd9",
-  "status": "verified",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6 (cited 4.7)",
-  "quote": "systolic arterial pressure <90 mmHg or mean arterial pressure <65 mmHg",
-  "evidence": "4.6 LoE 2; agreement 95%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "Citation corrected 16 Dec 2026 (was cited as 4.7). As pressure.below-65-mmhg."
- },
  "pressure.gt-12-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "94e3bc3933cd",
-  "status": "verified",
+  "hash": "281cc9cc0ee6",
+  "status": "llm-source-check",
   "source": "Baveno VIII, summary box of earlier statements (Baveno V, VI)",
   "quote": "a decrease in HVPG of at least 10% from baseline or to ≤12 mmHg after chronic treatment with NSBB is clinically relevant in the setting of primary prophylaxis",
   "evidence": "kept statement; no LoE printed",
@@ -2146,21 +2045,11 @@
   ],
   "note": "Used for \"fall of 6% and still >12: not a response\"."
  },
- "pressure.gt-20-mmhg": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "7ca6325951f9",
-  "status": "model",
-  "source": "Case description in the Outflow talk",
-  "quote": "—",
-  "evidence": "—",
-  "note": "Describes the simulated patient."
- },
  "pressure.gt-90-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "5352c12463f1",
-  "status": "verified",
+  "hash": "798431bb642e",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.6",
   "quote": "systolic arterial pressure <90 mmHg … dose-reduce or discontinue carvedilol",
   "evidence": "LoE 2; agreement 95%",
@@ -2172,7 +2061,7 @@
  "pressure.le-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "85df9dbb69c1",
+  "hash": "b0c0ece68cce",
   "status": "model",
   "source": "About-page tile band (the app's rating)",
   "quote": "—",
@@ -2182,8 +2071,8 @@
  "pressure.lt-10-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2f9ee0c7bdb0",
-  "status": "verified",
+  "hash": "a01c03f947ec",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.16",
   "quote": "HVPG <10 mmHg off carvedilol",
   "evidence": "LoE 2; 93%",
@@ -2194,7 +2083,7 @@
  "pressure.lt-6-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1a833202ecc9",
+  "hash": "ccf6eeb11b21",
   "status": "model",
   "source": "About-page tile band (the app's rating)",
   "quote": "—",
@@ -2204,7 +2093,7 @@
  "pressure.range-0-to-20-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a21e7a6ceef3",
+  "hash": "abe7575bf3fe",
   "status": "model",
   "source": "Slider range (the talk says \"a teaching range\")",
   "quote": "—",
@@ -2214,7 +2103,7 @@
  "pressure.under-1-mmhg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1d8ce6a340b2",
+  "hash": "e94a46424dc6",
   "status": "model",
   "source": "Model output (HVPG–PPG difference \"from under 1 mmHg … to about 2 mmHg\")",
   "quote": "—",
@@ -2224,8 +2113,8 @@
  "propranolol.dose-20-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4b8979162f6f",
-  "status": "verified",
+  "hash": "25fce7d067f8",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (NSBB table)",
   "quote": "Propranolol \"20-40 mg twice daily\"; \"HR of 55-60 bpm if tolerated\"; maximal 160 mg/day without ascites, 80 mg/day with ascites",
   "evidence": "practice guidance table (AASLD 2024)",
@@ -2237,8 +2126,8 @@
  "pmn.ge-250-mm3": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e719262f8f6e",
-  "status": "verified",
+  "hash": "62e9c298d678",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SBP diagnosis)",
   "quote": "SBP is diagnosed when the ascitic PMN count is ≥250/mm³",
   "evidence": "recommendation 1, grade A1",
@@ -2249,8 +2138,8 @@
  "ada.ge-39-iul": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d1d3db92ec1b",
-  "status": "verified",
+  "hash": "6036f09f3db7",
+  "status": "llm-source-check",
   "source": "Riquelme, J Clin Gastroenterol 2006 (PMID 16940883)",
   "quote": "ADA 100% sensitivity and 97% specificity at 36 to 40 IU/L; optimal cut-off 39 IU/L, LR 26.8 above / 0.038 below; 4 prospective studies, 264 patients",
   "evidence": "meta-analysis",
@@ -2259,8 +2148,8 @@
  "protein.ge-2p5-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a7f6235f1676",
-  "status": "verified",
+  "hash": "340297f8a35a",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SAAG ≥1.1 with protein)",
   "quote": "a protein level ≥2.5 g/dL suggests cardiac disease or early Budd–Chiari syndrome, whereas <2.5 g/dL is more consistent with cirrhosis",
   "evidence": "guideline text",
@@ -2270,22 +2159,21 @@
  },
  "protein.gt-2p5-gdl": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "88aa297504ea",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SAAG ≥1.1 with protein)",
-  "quote": "protein level ≥2.5 g/dL suggests cardiac disease or early Budd–Chiari syndrome",
-  "evidence": "guideline text",
+  "date": "2026-12-25",
+  "hash": "78fd6bc380cc",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): ascitic protein in high-SAAG ascites",
+  "quote": "a high ascitic fluid protein (>2.5 g/dL) supports a cardiac source for ascites",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "KASL says ≥2.5; the slide says >2.5 (AASLD 2021 wording not read)."
+   "biggins2021"
+  ]
  },
  "protein.lt-1p5-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "9aad42614d7e",
-  "status": "verified",
+  "hash": "cc9d45cba0dc",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) and EASL CPG decompensated cirrhosis, J Hepatol 2018;69:406 (EASL-hosted PDF)",
   "quote": "\"low (<1.5 g/dL)\" ascitic protein; EASL: \"<1.5 g/dl is generally considered a risk factor for SBP\"",
   "evidence": "practice guidance text (AASLD 2021, EASL 2018)",
@@ -2298,8 +2186,8 @@
  "protein.lt-2p5-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2d9a8a576a60",
-  "status": "verified",
+  "hash": "a739d4a9e5aa",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SAAG ≥1.1 with protein)",
   "quote": "<2.5 g/dL is more consistent with cirrhosis",
   "evidence": "guideline text",
@@ -2310,8 +2198,8 @@
  "hemoglobin.range-7-to-9-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a36e9c54f8bd",
-  "status": "verified",
+  "hash": "a0cb31b9a84a",
+  "status": "llm-source-check",
   "source": "Villanueva, N Engl J Med 2013 (PMID 23281973)",
   "quote": "restrictive below 7 vs liberal below 9 g/dL",
   "evidence": "RCT",
@@ -2322,8 +2210,8 @@
  "rebleeding.within-1-year": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c077b8d41cc4",
-  "status": "verified",
+  "hash": "284f7ad49239",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 4.1",
   "quote": "If variceal bleeding, by the development of CSPH-related re-bleeding or a second decompensating event",
   "evidence": "LoE 2; agreement 86%",
@@ -2334,8 +2222,8 @@
  "rebleeding.within-5-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b38855b2ba86",
-  "status": "verified",
+  "hash": "f7e4f00ce64b",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.16",
   "quote": "Treatment failure is defined either by uncontrolled bleeding or by rebleeding within 5 days",
   "evidence": "LoE 5; SoR strong; agreement 94%",
@@ -2346,8 +2234,8 @@
  "recurs.within-4-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a50601eacbfb",
-  "status": "verified",
+  "hash": "ee9115eac0cb",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text) (refractory ascites criteria)",
   "quote": "\"Reappearance of grade 2 or grade 3 ascites within 4 weeks of initial mobilization\"",
   "evidence": "practice guidance table (AASLD 2021)",
@@ -2358,8 +2246,8 @@
  "rifaximin.dose-550-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1a67d49d394e",
-  "status": "verified",
+  "hash": "08627ac69f38",
+  "status": "llm-source-check",
   "source": "Bass, N Engl J Med 2010 (PMID 20335583)",
   "quote": "rifaximin, at a dose of 550 mg twice daily … 299 patients in remission from recurrent hepatic encephalopathy",
   "evidence": "RCT, double-blind",
@@ -2368,31 +2256,29 @@
  "rifaximin.dose-600-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e52c86edfb13",
-  "status": "verified",
+  "hash": "f7e3b1d50494",
+  "status": "llm-source-check",
   "source": "Bureau, Ann Intern Med 2021 (PMID 33524293)",
   "quote": "rifaximin (600 mg twice daily), beginning 14 days before TIPS and continuing for 168 days after",
   "evidence": "RCT, double-blind, 197 patients"
  },
  "saag.ge-1p1-gdl": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "6835474186c2",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SAAG); Baveno VII 5.4",
-  "quote": "A SAAG ≥1.1 g/dL is suggestive of portal hypertension (pooled sensitivity 91.7%, specificity 80.5%)",
-  "evidence": "guideline + meta-analysis",
+  "date": "2026-12-25",
+  "hash": "da084dc080f2",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): the serum-ascites albumin gradient",
+  "quote": "\"the serum albumin ascites gradient is calculated by subtracting the ascitic fluid albumin from the serum albumin\"; \"A serum albumin ascites gradient ≥1.1 g/dL\"",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "baveno7",
-   "kasl2026"
-  ],
-  "note": "The slides also say SAAG classifies \"with about 97% accuracy\" (a 1992 figure); KASL's 2026 meta-analysis gives sensitivity 91.7% and specificity 80.5%. Flag that 97% sentence."
+   "biggins2021"
+  ]
  },
  "saag.lt-1p1-gdl": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "4abf378c2902",
-  "status": "verified",
+  "hash": "d4e411968121",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (SAAG)",
   "quote": "a SAAG <1.1 g/dL suggests conditions such as tuberculous peritonitis or peritoneal carcinomatosis",
   "evidence": "guideline text",
@@ -2404,8 +2290,8 @@
  "share.ge-10-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1a0aa2217b9a",
-  "status": "verified",
+  "hash": "6730aac8ed46",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) summary box of earlier statements (Baveno V, VI)",
   "quote": "a decrease in HVPG of at least 10% from baseline or to ≤12 mmHg after chronic treatment with NSBB is clinically relevant in the setting of primary prophylaxis",
   "evidence": "kept statement; no LoE printed",
@@ -2416,8 +2302,8 @@
  "share.ge-30-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "db3768153234",
-  "status": "verified",
+  "hash": "74ac3fc5d16b",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.9, 2.13",
   "quote": "≥10% weight reduction is associated with a ≥30% relative reduction in LSM (2.13); a confirmed ≥30% relative change in LSM … meaningful change in risk (2.9)",
   "evidence": "2.13 LoE 3; 83%. 2.9 LoE 2; 96%",
@@ -2428,8 +2314,8 @@
  "share.ge-50-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "e4cd302386b1",
-  "status": "verified",
+  "hash": "ae28e7619274",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.3",
   "quote": "minimal if RL ≥50%",
   "evidence": "LoE 2; SoR strong",
@@ -2440,30 +2326,17 @@
  "share.ge-60-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a9a014034e82",
+  "hash": "e17f4dc0eaf3",
   "status": "model",
   "source": "About-page table class band (model output)",
   "quote": "—",
   "evidence": "—",
   "note": "A grading band in the app, not a clinical claim."
  },
- "share.ge-7-to-10-pct": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "0069e4014b0d",
-  "status": "partial",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.13; AASLD MASLD guidance (unread)",
-  "quote": "≥10% weight reduction is associated with a ≥30% relative reduction in LSM",
-  "evidence": "2.13 LoE 3; 83%",
-  "files": [
-   "baveno8"
-  ],
-  "note": "The \"7 to 10%\" target is AASLD wording; Baveno says ≥10%."
- },
  "share.ge-90-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "ee32f7f3a559",
+  "hash": "5d9bb6124e6a",
   "status": "model",
   "source": "About-page table class band (model output)",
   "quote": "—",
@@ -2473,8 +2346,8 @@
  "share.gt-50-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d994db294f23",
-  "status": "verified",
+  "hash": "4e9c0e3b667f",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.19 (partial <50% remnant lumen)",
   "quote": "Anticoagulation should be considered in patients with recent partial (<50% remnant lumen) or complete thrombosis of the main portal vein",
   "evidence": "LoE 3; SoR strong; agreement 90%",
@@ -2486,7 +2359,7 @@
  "share.gt-75-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "361244cf0a44",
+  "hash": "680fd8fd34e7",
   "status": "model",
   "source": "About-page table class band (\"of normal\")",
   "quote": "—",
@@ -2496,8 +2369,8 @@
  "share.gt-90-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "65b8fdd980be",
-  "status": "verified",
+  "hash": "5c20c6b29b54",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.31",
   "quote": "To ensure a >90% success rate, established criteria should be met, which include … patency of the intrahepatic portal venous system",
   "evidence": "LoE 3; SoR strong; agreement 100%",
@@ -2508,7 +2381,7 @@
  "share.le-55-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "89a0eba6ed55",
+  "hash": "28df030f3273",
   "status": "model",
   "source": "About-page table class band",
   "quote": "—",
@@ -2518,7 +2391,7 @@
  "share.lt-40-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6d7213947005",
+  "hash": "a0dfaacb2684",
   "status": "model",
   "source": "About-page table class band (\"of tear stress\")",
   "quote": "—",
@@ -2528,8 +2401,8 @@
  "share.lt-50-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "9d1e2818a413",
-  "status": "verified",
+  "hash": "f36ca85c21a0",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.3, 9.19 (cited 9.18, 9.21)",
   "quote": "minimal if RL ≥50%; partial if RL <50%; complete if RL = 0%",
   "evidence": "9.3 LoE 2; SoR strong",
@@ -2541,8 +2414,8 @@
  "share.ormore-50-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "3f1d02b3659c",
-  "status": "verified",
+  "hash": "ff542902909d",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.43 (PSVD/NCPF histology)",
   "quote": "portal venule stenosis involving 50% or more of portal tracts (major criterion); 25–49% (minor)",
   "evidence": "LoE not captured from the pre-proof text",
@@ -2553,8 +2426,8 @@
  "share.range-10-to-15-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b0ee5662debc",
-  "status": "verified",
+  "hash": "da88be4049a8",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text)",
   "quote": "\"6-week mortality still ranges from 10% to 15%\"",
   "evidence": "practice guidance text (AASLD 2024)",
@@ -2565,7 +2438,7 @@
  "share.range-10-to-29-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "586ed7c488df",
+  "hash": "6b443c29a454",
   "status": "model",
   "source": "About-page table class band",
   "quote": "—",
@@ -2575,7 +2448,7 @@
  "share.range-30-to-59-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "352815c0c2cf",
+  "hash": "f8cca003f9d8",
   "status": "model",
   "source": "About-page table class band",
   "quote": "—",
@@ -2585,7 +2458,7 @@
  "share.range-40-to-69-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a322df42e7f0",
+  "hash": "3af42c4bf5a3",
   "status": "model",
   "source": "About-page table class band (\"or diameter ≥5 mm\")",
   "quote": "—",
@@ -2595,7 +2468,7 @@
  "share.range-56-to-75-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d0374d98df67",
+  "hash": "8658d0467bad",
   "status": "model",
   "source": "About-page table class band",
   "quote": "—",
@@ -2605,7 +2478,7 @@
  "share.range-70-to-89-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "86c5673ad7b6",
+  "hash": "face7c7b9991",
   "status": "model",
   "source": "About-page table class band",
   "quote": "—",
@@ -2615,8 +2488,8 @@
  "share.under-20-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "441afbb73bbf",
-  "status": "verified",
+  "hash": "06974c0a51da",
+  "status": "llm-source-check",
   "source": "EASL CPG on vascular diseases of the liver, J Hepatol 2025 (full text sent by him 16 Dec 2026), recent PVT section",
   "quote": "\"In a retrospective study, recanalisation was observed in 62% of patients initiating anticoagulation within 1 week of symptoms, but in less than 20% of those initiating anticoagulation after 1 week.\"",
   "evidence": "guideline text citing a retrospective study (superscript 110 in the text)",
@@ -2628,8 +2501,8 @@
  "share.under-50-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6fb77aa2ad49",
-  "status": "verified",
+  "hash": "81b25e54e333",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.3",
   "quote": "minimal if RL ≥50%; partial if RL <50%; complete if RL = 0%",
   "evidence": "LoE 2; SoR strong",
@@ -2639,21 +2512,22 @@
  },
  "sodium.dose-2-gday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "9806cab9f9f7",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (sodium restriction)",
-  "quote": "less than 5 g of salt (2,000 mg of sodium, or 88 mmol per day)",
-  "evidence": "guideline recommendation",
+  "date": "2026-12-25",
+  "hash": "189bec7d4772",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): sodium restriction",
+  "quote": "Moderate sodium restriction (2 g or 90 mmol/day)",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ]
+   "biggins2021"
+  ],
+  "note": "AASLD 2021 states 2 g of sodium (90 mmol) a day; the \"about 5 g of salt\" equivalence is the KASL 2026 wording."
  },
  "sodium.dose-5-g": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "02d9e2bbe2b8",
-  "status": "verified",
+  "hash": "554ffa7ee132",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (sodium restriction)",
   "quote": "The recommended daily sodium intake is less than 5 g of salt (2,000 mg of sodium, or 88 mmol per day)",
   "evidence": "guideline recommendation",
@@ -2665,8 +2539,8 @@
  "spironolactone.dose-100-mgday": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "527f3d906892",
-  "status": "verified",
+  "hash": "1edee53f3e45",
+  "status": "llm-source-check",
   "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (diuretic regimen)",
   "quote": "100 mg of spironolactone with 40 mg of furosemide",
   "evidence": "guideline narrative",
@@ -2674,48 +2548,47 @@
    "kasl2026"
   ]
  },
- "spironolactone.dose-160-mg": {
+ "furosemide.dose-160-mg": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "c2582522b021",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "date": "2026-12-25",
+  "hash": "06b30d463b72",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): furosemide titration",
+  "quote": "toward 160 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
-  ],
-  "note": "Key name is misleading: 160 mg is the furosemide maximum, not spironolactone."
+   "biggins2021"
+  ]
  },
  "furosemide.max-160-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "1d31233e5cac",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "spironolactone up to 400 mg/day and furosemide up to 160 mg/day",
-  "evidence": "guideline definition",
+  "date": "2026-12-25",
+  "hash": "109b1e1cea1a",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): refractory ascites criteria: maximum diuretic doses",
+  "quote": "Furosemide 160 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "spironolactone.dose-400-mgday": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "18341f7a0013",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (refractory ascites definition)",
-  "quote": "spironolactone up to 400 mg/day",
-  "evidence": "guideline definition",
+  "date": "2026-12-25",
+  "hash": "f7a9f460c268",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): refractory ascites criteria: maximum diuretic doses",
+  "quote": "Spironolactone 400 mg/day or amiloride 30 mg/day",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "ssm.above-40-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "114bb750720f",
-  "status": "verified",
+  "hash": "4438079b74ac",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.44",
   "quote": "SSM >40 kPa in the absence of myeloproliferative neoplasm",
   "evidence": "LoE 3; SoR strong; 92%",
@@ -2726,8 +2599,8 @@
  "ssm.ge-55-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c502d38bfb36",
-  "status": "verified",
+  "hash": "d34b038ee7bc",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) Fig. 1",
   "quote": "SSM ≥55 kPa (Fig. 1 algorithm) vs \"SSM (100 Hz) >55 kPa\" (1.16c)",
   "evidence": "figure vs statement",
@@ -2739,8 +2612,8 @@
  "ssm.gt-40-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1435b206d9b8",
-  "status": "verified",
+  "hash": "87c466d05a98",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.44",
   "quote": "Specific signs of portal hypertension include … SSM >40 kPa in the absence of myeloproliferative neoplasm",
   "evidence": "LoE 3; SoR strong; agreement 92%",
@@ -2751,8 +2624,8 @@
  "ssm.lt-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "9cdb5e8547e7",
-  "status": "verified",
+  "hash": "e09db6d5e7c9",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.19b",
   "quote": "LSM <15 kPa plus SSM <25 kPa may rule-out CSPH",
   "evidence": "LoE 4; SoR weak; agreement 92%",
@@ -2763,8 +2636,8 @@
  "ssm.under-40-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "21e08f03f263",
-  "status": "verified",
+  "hash": "49e7c5fa95d2",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.19",
   "quote": "SSM <40 kPa [spares screening EGD in patients ineligible for NSBB]",
   "evidence": "LoE 1; SoR strong; agreement 100%",
@@ -2775,8 +2648,8 @@
  "stent.lt-90-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "67f8687c926d",
-  "status": "verified",
+  "hash": "e8e525a045db",
+  "status": "llm-source-check",
   "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940) (Table 11); used as the criteria in PMC4977976",
   "quote": "\"an abnormally high (>190 cm/sec) or abnormally low (<90 cm/sec) velocity within the shunt\"; Table 11: \"Shunt velocity <90 cm/sec or >=190 cm/sec\"",
   "evidence": "narrative review of published criteria",
@@ -2788,8 +2661,8 @@
  "stent.range-140-to-170-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "b7bd526f33ea",
-  "status": "verified",
+  "hash": "afbcde35367f",
+  "status": "llm-source-check",
   "source": "Mitchell, Abdom Radiol 2025 (PMID 39551838)",
   "quote": "portal-end 140.7 (8 mm) / 146.8 (10 mm); hepatic-venous end 172.4 / 141.3 cm/s",
   "evidence": "retrospective cohort, 69 entries"
@@ -2797,8 +2670,8 @@
  "stiffness.cutoff-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "0d28cdd25937",
-  "status": "verified",
+  "hash": "404cad7f34f2",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16b",
   "quote": "non-obese (BMI <30 kg/m²) MASLD-related cACLD, LSM ≥25 kPa",
   "evidence": "LoE 1; SoR strong; agreement 91%",
@@ -2809,8 +2682,8 @@
  "stiffness.ge-10-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "bb002aa2d7c8",
-  "status": "verified",
+  "hash": "e8a1f903ce4d",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.4",
   "quote": "In patients with an index LSM ≥10 kPa, LSM should either be repeated or complemented",
   "evidence": "LoE 2; SoR strong; 97%",
@@ -2818,23 +2691,11 @@
    "baveno8"
   ]
  },
- "stiffness.ge-25-kpa": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "50673d9763e9",
-  "status": "verified",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.16b",
-  "quote": "LSM ≥25 kPa",
-  "evidence": "LoE 1; SoR strong; 91%",
-  "files": [
-   "baveno8"
-  ]
- },
  "stiffness.ge-40-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f6a26873d07f",
-  "status": "verified",
+  "hash": "1be1407f7ea6",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 9.11",
   "quote": "In patients with SSM <40 kPa, endoscopy can be spared because the risk of high-risk varices is low [PVT]",
   "evidence": "LoE 3; SoR strong",
@@ -2845,8 +2706,8 @@
  "stiffness.gt-50-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "6ac8171612d7",
-  "status": "verified",
+  "hash": "2c8f407c7092",
+  "status": "llm-source-check",
   "source": "Baveno VII (J Hepatol 2022) (SSM <21 and >50 kPa, viral hepatitis, 50 Hz probe)",
   "quote": "SSM by TE can be used in cACLD due to viral hepatitis … to rule out and rule in CSPH (SSM <21 kPa and SSM >50 kPa, respectively). Validation … using a 100 Hz specific TE-probe …",
   "evidence": "Baveno VII statement (older, 50 Hz)",
@@ -2855,23 +2716,11 @@
   ],
   "note": "Baveno VIII replaces it with >55 kPa at 100 Hz (1.16c)."
  },
- "stiffness.range-10-to-15-kpa": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "bca098e07867",
-  "status": "verified",
-  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 1.3",
-  "quote": "values between 10 and 15 kPa are suggestive of cACLD; values >15 kPa are highly suggestive of cACLD",
-  "evidence": "LoE 3; SoR strong; agreement 100%",
-  "files": [
-   "baveno8"
-  ]
- },
  "stiffness.range-15-to-20-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "dfb99d7b0a80",
-  "status": "verified",
+  "hash": "d56546c913ad",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (statement 7)",
   "quote": "\"CSPH is diagnosed at LSM >=25 kPa irrespective of platelet count, LSM 20-24.9 kPa with platelet count <150K/mm3, or LSM 15-19.9 kPa with platelet count <110K/mm3\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -2883,8 +2732,8 @@
  "stiffness.range-20-to-25-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "970032a6fd3c",
-  "status": "verified",
+  "hash": "b14068966db0",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (statement 7)",
   "quote": "\"CSPH is diagnosed at LSM >=25 kPa irrespective of platelet count, LSM 20-24.9 kPa with platelet count <150K/mm3, or LSM 15-19.9 kPa with platelet count <110K/mm3\"",
   "evidence": "practice guidance statement (AASLD 2024)",
@@ -2896,7 +2745,7 @@
  "stiffness.range-4-to-6-kpa": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f0122a1b751a",
+  "hash": "46d42c677560",
   "status": "partial",
   "source": "Healthy-donor reference studies (Roulot, Hepatology 2008; Kim, Liver Int 2010), seen as search summaries only",
   "quote": "means of 5.6 and 5.05 kPa (men, women) in blood donors; a 5th to 95th percentile range of 3.9 to 5.3 kPa in Korean donors",
@@ -2906,7 +2755,7 @@
  "surveillance.every-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "c3a441422c06",
+  "hash": "ec3ea3cbcfa9",
   "status": "partial",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.29 (BCS), 7.13/7.14",
   "quote": "A 6-month interval for imaging and AFP in Budd-Chiari (8.29); 6-monthly hepatologist follow-up after recompensation (7.13)",
@@ -2919,7 +2768,7 @@
  "surveillance.intervalis-6-months": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "d1bb5fe7d322",
+  "hash": "3c676cbfbe31",
   "status": "partial",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 7.13",
   "quote": "Patients with recompensated cirrhosis … should remain under follow up by a hepatologist at 6-monthly intervals",
@@ -2932,8 +2781,8 @@
  "terlipressin.dose-2-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "7a707b629ecd",
-  "status": "verified",
+  "hash": "9ece8125ca90",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Terlipressin: \"Initial 24-48 hours: 2 mg i.v. every 4-6 hours and then 1 mg i.v. every 4-6 hours\", 2-5 d",
   "evidence": "practice guidance table (AASLD 2024)",
@@ -2945,8 +2794,8 @@
  "terlipressin.dose-2-to-3-mg": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "944379446bf2",
-  "status": "verified",
+  "hash": "86607f94565d",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 6.19",
   "quote": "Terlipressin infusion (starting dose 2-3mg/24hours) to reduce the incidence of adverse events",
   "evidence": "LoE 2; SoR strong; agreement 93%",
@@ -2958,8 +2807,8 @@
  "terlipressin.every-4-to-6-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "5558e25a50d4",
-  "status": "verified",
+  "hash": "a35a1398bbdc",
+  "status": "llm-source-check",
   "source": "AASLD Practice Guidance, Hepatology 2024;79:1180 (read in a society-hosted copy of the published text) (vasoactive agents table)",
   "quote": "Terlipressin: \"Initial 24-48 hours: 2 mg i.v. every 4-6 hours and then 1 mg i.v. every 4-6 hours\", 2-5 d",
   "evidence": "practice guidance table (AASLD 2024)",
@@ -2971,8 +2820,8 @@
  "tips.within-1-week": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "8ea5325354f5",
-  "status": "verified",
+  "hash": "d621ebe078fc",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.32",
   "quote": "within 1 week in patients with Child-Pugh class B >7 with active bleeding may still provide benefit",
   "evidence": "LoE 4; SoR weak; agreement 88.2%",
@@ -2983,8 +2832,8 @@
  "tips.within-168-days": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "383238637608",
-  "status": "verified",
+  "hash": "6d6e6b0daa2f",
+  "status": "llm-source-check",
   "source": "Bureau, Ann Intern Med 2021 (PMID 33524293); Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 6.16",
   "quote": "overt HE within 168 days after TIPS: 34% rifaximin vs 53% placebo (OR 0.48); rifaximin 600 mg twice daily from 14 days before TIPS",
   "evidence": "RCT, double-blind, 197 patients; 6.16 LoE 2; SoR strong; 85%",
@@ -2995,8 +2844,8 @@
  "tips.within-2-weeks": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "2ea54b8508e8",
-  "status": "verified",
+  "hash": "f990d0a7dc83",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 5.32",
   "quote": "TIPS placement within 2 weeks in patients with Child-Pugh class C 10-13 … may still provide benefit",
   "evidence": "LoE 4; SoR weak; agreement 88.2%",
@@ -3007,8 +2856,8 @@
  "tips.within-24-hours": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "552df8b65fe9",
-  "status": "verified",
+  "hash": "df946441ff54",
+  "status": "llm-source-check",
   "source": "Monescillo, Hepatology 2004 (PMID 15382120)",
   "quote": "HVPG ≥20 mmHg, 52 high-risk patients; HR-TIPS group n = 26, TIPS within the first 24 hours; treatment failures 50% vs 12%",
   "evidence": "RCT of high-risk subgroup"
@@ -3016,7 +2865,7 @@
  "velocity.below-30-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "86a14ca4cc3d",
+  "hash": "a5de68f27fc5",
   "status": "model",
   "source": "Model output (\"portal velocity drops below 30 cm/s at about 60% stenosis\")",
   "quote": "—",
@@ -3026,8 +2875,8 @@
  "velocity.exceed-190-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "67f1eadbfb6e",
-  "status": "verified",
+  "hash": "0f7efb06e613",
+  "status": "llm-source-check",
   "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940) (Table 11); used as the criteria in PMC4977976",
   "quote": "\"an abnormally high (>190 cm/sec) or abnormally low (<90 cm/sec) velocity within the shunt\"; Table 11: \"Shunt velocity <90 cm/sec or >=190 cm/sec\"",
   "evidence": "narrative review of published criteria",
@@ -3036,24 +2885,11 @@
   ],
   "note": "These are the conventional criteria. They were set on bare stents; in a covered-stent cohort the Doppler had 50% specificity against venography (PMC4977976), and Mitchell 2025 found patent 8 mm stents average 185 cm/s mid-stent. The TIPS Doppler notes now say so (16 Dec 2026)."
  },
- "velocity.ge-15-cms": {
-  "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "6ddc7242690f",
-  "status": "partial",
-  "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940)",
-  "quote": "normal main portal vein velocity \"16-40 cm/sec\"; Iranpour: peak systolic \"between 20 cm/sec and 40 cm/sec\"",
-  "evidence": "narrative reviews",
-  "files": [
-   "mcnaughton2011"
-  ],
-  "note": "The published lower limit is 16, not 15, and both papers give the peak velocity; the app prints a mean."
- },
  "velocity.gt-190-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "5f967ca16896",
-  "status": "verified",
+  "hash": "10c39ca08e80",
+  "status": "llm-source-check",
   "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940) (Table 11); used as the criteria in PMC4977976",
   "quote": "\"an abnormally high (>190 cm/sec) or abnormally low (<90 cm/sec) velocity within the shunt\"; Table 11: \"Shunt velocity <90 cm/sec or >=190 cm/sec\"",
   "evidence": "narrative review of published criteria",
@@ -3065,8 +2901,8 @@
  "velocity.gt-30-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "1e9f24a9b4f1",
-  "status": "verified",
+  "hash": "d95bf7e4a812",
+  "status": "llm-source-check",
   "source": "Duplex sonography after TIPS, AJR 1995 Jul (PMID 7785564)",
   "quote": "\"Main portal vein velocities increased from 21.8 cm/sec before TIPS placement to 41.5 cm/sec after TIPS placement (p < .001)\"",
   "evidence": "prospective study, 40 patients",
@@ -3074,17 +2910,18 @@
  },
  "velocity.gt-50-cms": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "49d02f0388dd",
-  "status": "verified",
-  "source": "Foshager et al., AJR 1995;164:1119 (PMID 7717217)",
+  "date": "2026-12-25",
+  "hash": "b7fbcf0020e9",
+  "status": "llm-source-check",
+  "source": "Dodd et al., AJR 1995;164:1119 (PMID 7717217)",
   "quote": "\"a change (increase or decrease) in peak stent velocity greater than 50 cm/sec from the post-TIPS baseline sonogram ... 93% sensitivity and 77% specificity\"",
-  "evidence": "prospective study, 29 patients with follow-up"
+  "evidence": "prospective study, 29 patients with follow-up",
+  "note": "Recorded as Foshager until 25 Dec 2026; the PMID and the quoted words are Dodd's."
  },
  "velocity.lt-15-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "726c8807c4e3",
+  "hash": "76da2d0ed8f2",
   "status": "partial",
   "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940); Iranpour et al., Ultrasonography 2016;35:3 (open access); Stine, Liver Int 2018 (PMID 28632958)",
   "quote": "Low portal venous velocity is \"diagnostic for portal hypertension\" at <16 cm/sec (McNaughton Table 9); Stine: \"PV velocity <15 cm/s had a highly significant association with future PVT (HR 6.00)\"",
@@ -3098,8 +2935,8 @@
  "velocity.lt-16-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "bdd19a3c7f94",
-  "status": "verified",
+  "hash": "2ddf2d9704bd",
+  "status": "llm-source-check",
   "source": "Iranpour et al., Ultrasonography 2016;35:3 (open access); McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940)",
   "quote": "\"A low flow velocity of <16 cm/sec in addition to a caliber increase in the MPV are diagnostic features of portal hypertension\"; McNaughton Table 9: \"Low portal venous velocity (<16 cm/sec)\"",
   "evidence": "narrative reviews (Iranpour 2016, McNaughton 2011)",
@@ -3112,8 +2949,8 @@
  "velocity.lt-30-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "a77f99ed074d",
-  "status": "verified",
+  "hash": "1584d5f42e49",
+  "status": "llm-source-check",
   "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940) (Table 11)",
   "quote": "\"Low velocity (<30 cm/sec) in the main portal vein ... also suggest failure\"; Table 11, indirect evidence: \"Main portal venous velocity <30 cm/sec\"",
   "evidence": "narrative review",
@@ -3124,7 +2961,7 @@
  "velocity.lt-5-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "f0a17fa37951",
+  "hash": "7b15a4e1cf34",
   "status": "model",
   "source": "The engine's FLOW_CUTS.stasis, Mohammad's ruling of 4 Dec 2026",
   "quote": "—",
@@ -3134,8 +2971,8 @@
  "velocity.range-150-to-185-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "01aec784c0c6",
-  "status": "verified",
+  "hash": "de28c327fa23",
+  "status": "llm-source-check",
   "source": "Mitchell, Abdom Radiol 2025 (PMID 39551838)",
   "quote": "mid-stent 148.9 cm/s (10 mm) to 184.7 cm/s (8 mm)",
   "evidence": "retrospective cohort"
@@ -3143,8 +2980,8 @@
  "velocity.range-90-to-190-cms": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "45bf1f6df2c9",
-  "status": "verified",
+  "hash": "39018431abe2",
+  "status": "llm-source-check",
   "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940) (Table 11); used as the criteria in PMC4977976",
   "quote": "\"an abnormally high (>190 cm/sec) or abnormally low (<90 cm/sec) velocity within the shunt\"; Table 11: \"Shunt velocity <90 cm/sec or >=190 cm/sec\"",
   "evidence": "narrative review of published criteria",
@@ -3155,39 +2992,372 @@
  },
  "volume.gt-5-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "2960f34c4dca",
-  "status": "verified",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (LVP)",
-  "quote": "LVP is defined as the removal of more than 5 L … albumin recommended",
-  "evidence": "guideline text",
+  "date": "2026-12-25",
+  "hash": "292f92b9f0e6",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): large-volume paracentesis and albumin",
+  "quote": "Albumin infusion is particularly important if more than 5 L of ascites are removed to prevent the development of PPCD",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ]
  },
  "volume.lt-5-l": {
   "name": "Source check (Claude, against the readable source text)",
-  "date": "2026-12-16",
-  "hash": "7d971b0b7b26",
-  "status": "partial",
-  "source": "KASL ascites guideline 2026 (Clin Mol Hepatol) (LVP)",
-  "quote": "albumin 6–8 g/L is recommended when more than 5 L is removed",
-  "evidence": "guideline text",
+  "date": "2026-12-25",
+  "hash": "a3dc1312400b",
+  "status": "llm-source-check",
+  "source": "AASLD Practice Guidance, Hepatology 2021;74:1014 (read in a society-hosted copy of the published text): paracentesis under 5 L",
+  "quote": "Paracenteses of a smaller volume are not associated with significant hemodynamic changes, and albumin infusion may not be required",
+  "evidence": "practice guidance text (AASLD 2021)",
   "files": [
-   "kasl2026"
+   "biggins2021"
   ],
-  "note": "\"Albumin optional below 5 L\" is implied, not stated."
+  "note": "AASLD 2021 also advises strongly considering albumin under 5 L with acute-on-chronic liver failure or AKI, which the app does not say."
  },
  "weightloss.ge-10-pct": {
   "name": "Source check (Claude, against the readable source text)",
   "date": "2026-12-16",
-  "hash": "7ca99650ad7f",
-  "status": "verified",
+  "hash": "98289a71a6f0",
+  "status": "llm-source-check",
   "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 2.13",
   "quote": "≥10% weight reduction is associated with a ≥30% relative reduction in LSM",
   "evidence": "LoE 3; agreement 83%",
   "files": [
    "baveno8"
   ]
+ },
+ "velocity.ge-16-cms": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-16",
+  "hash": "845e3a5a26c2",
+  "status": "partial",
+  "source": "McNaughton and Abu-Yousef, RadioGraphics 2011;31:161 (PMID 21257940)",
+  "quote": "normal main portal vein velocity \"16-40 cm/sec\"; Iranpour: peak systolic \"between 20 cm/sec and 40 cm/sec\"",
+  "evidence": "narrative reviews",
+  "files": [
+   "mcnaughton2011"
+  ],
+  "note": "Resolved 19 Dec 2026 by his 16 Dec pick: normal is 16 cm/s or more, abnormal is under 16 (one pair). Both papers give the peak velocity; the app prints a mean."
+ },
+ "nrh.ph-autopsy": {
+  "name": "Source check (Codex AI, PubMed abstracts)",
+  "date": "2026-12-20",
+  "hash": "27afc8456b37",
+  "status": "llm-source-check",
+  "source": "Wanless, Hepatology 1990 (PMID 2189821)",
+  "quote": "only 4.7% of these had evidence of portal hypertension",
+  "evidence": "Autopsy series of 2,500 consecutive cases including 64 with nodular regenerative hyperplasia",
+  "note": "The percentage refers to the subgroup with nodular regenerative hyperplasia."
+ },
+ "terlipressin.label.dose": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "bc90f4adc615",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the starting dose",
+  "quote": "\"The recommended starting dosage is TERLIVAZ 0.85 mg every 6 hours by slow intravenous bolus injection (over 2 minutes) on Days 1 through 3.\"",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.every": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "f708589ed72c",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the interval",
+  "quote": "\"TERLIVAZ 0.85 mg every 6 hours by slow intravenous bolus injection\"",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.raise": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "064aa671a511",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the day 4 dosing chart",
+  "quote": "\"TERLIVAZ 1.7 mg (2 vials) intravenously every\" 6 hours (highlights, day 4)",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.continue": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "e90590300e21",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: the day 4 creatinine rule",
+  "quote": "Highlights, day 4: if SCr has decreased by at least 30% from baseline, continue 0.85 mg every 6 hours",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.max": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "33cd0a743f79",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: recommended dosage: when to stop",
+  "quote": "\"or a maximum of 14 days\"",
+  "evidence": "FDA-approved label"
+ },
+ "terlipressin.label.spo2": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "33b98be8b7cc",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Terlivaz (terlipressin), revised 2026: boxed warning: hypoxia, before and during treatment",
+  "quote": "\"Do not initiate TERLIVAZ in patients experiencing hypoxia (e.g., SpO2 <90%) until oxygenation levels improve\" / \"discontinue TERLIVAZ if SpO2 decreases below 90%\"",
+  "evidence": "FDA-approved label"
+ },
+ "bleed.antibiotic.short": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "087ea3ee6ff3",
+  "status": "llm-source-check",
+  "source": "ACG preventive care guideline 2026 (Tapper, PMID 42831646): antibiotic prophylaxis in upper GI bleeding: conditional, low certainty",
+  "quote": "\"we suggest a short course (i.e., 2–3 days) of prophylactic antibiotics compared with a longer course or no antibiotics (Certainty of evidence: low; strength of recommendation: conditional)\"",
+  "evidence": "society guideline"
+ },
+ "albumin.hrs.daily": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "aa241565e0a1",
+  "status": "llm-source-check",
+  "source": "ADQI and International Club of Ascites consensus 2024 (PMC11193657): albumin during vasoconstrictor treatment",
+  "quote": "\"Daily 20–25% albumin (20–40 g/day) is recommended, however, amount and dose should be adjusted daily based on patients’ volume status.\"",
+  "evidence": "expert consensus"
+ },
+ "aki.albumin.reassess": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-23",
+  "hash": "4bdba51643be",
+  "status": "llm-source-check",
+  "source": "ADQI and International Club of Ascites consensus 2024 (PMC11193657): diagnostic criteria for HRS-AKI, and albumin before the diagnosis",
+  "quote": "\"We recommend against systematic administration of albumin for 48 h as a requisite for the diagnosis of HRS-AKI\"; \"absence of improvement in SCr and/or UO within 24 h following adequate volume resuscitation\"",
+  "evidence": "expert consensus"
+ },
+ "avatrombopag.dose-60-mg": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "4bf2548664ec",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage for a platelet count below 40K",
+  "quote": "For platelet count less than 40×109/L, the dose is 60 mg (3 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "avatrombopag.dose-40-mg": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "92c8f82a8754",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage for a platelet count of 40K to below 50K",
+  "quote": "for platelet count 40 to less than 50×109/L the dose is 40 mg (2 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "avatrombopag.for-5-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "32ba0d7bf332",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: the duration",
+  "quote": "DOPTELET tablets should be taken orally once daily for 5 consecutive days with food",
+  "evidence": "US label"
+ },
+ "avatrombopag.window-10-to-13-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "f24e0600a859",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: when to begin; pharmacodynamics: the peak effect",
+  "quote": "Begin DOPTELET tablets dosing 10 days to 13 days prior to the scheduled procedure",
+  "evidence": "US label"
+ },
+ "avatrombopag.onset-3-to-5-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "720552931567",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): pharmacodynamics: the onset of the platelet response",
+  "quote": "The onset of the platelet count increase was observed within 3 to 5 days of the start of treatment, with peak effect after 10 to 13 days",
+  "evidence": "US label"
+ },
+ "platelets.lt-40k": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "554647aa5c90",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: the lower platelet band",
+  "quote": "For platelet count less than 40×109/L, the dose is 60 mg (3 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "platelets.lt-50k": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "477fc6489ce5",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Doptelet (avatrombopag), revised 7/2025 (DailyMed, published 15 Aug 2025): dosage: the upper platelet band",
+  "quote": "for platelet count 40 to less than 50×109/L the dose is 40 mg (2 tablets) orally once daily",
+  "evidence": "US label"
+ },
+ "lusutrombopag.dose-3-mg": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "47b527df1f1f",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Mulpleta (lusutrombopag), DailyMed, published 10 Dec 2025: recommended dosage",
+  "quote": "The recommended dosage of MULPLETA is 3 mg taken orally once daily with or without food for 7 days",
+  "evidence": "US label"
+ },
+ "lusutrombopag.for-7-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "de4739d51b4c",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Mulpleta (lusutrombopag), DailyMed, published 10 Dec 2025: recommended dosage: the duration",
+  "quote": "The recommended dosage of MULPLETA is 3 mg taken orally once daily with or without food for 7 days",
+  "evidence": "US label"
+ },
+ "lusutrombopag.procedure-2-to-8-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "a3f5c84be981",
+  "status": "llm-source-check",
+  "source": "US prescribing information for Mulpleta (lusutrombopag), DailyMed, published 10 Dec 2025: recommended dosage: the timing of the procedure",
+  "quote": "Patients should undergo their procedure 2-8 days after the last dose",
+  "evidence": "US label"
+ },
+ "hib.before-14-days": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "35d6083b0979",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): Haemophilus influenzae type b vaccination: elective splenectomy",
+  "quote": "Elective splenectomy: 1 dose preferably at least 14 days before splenectomy.",
+  "evidence": "CDC schedule"
+ },
+ "menacwy.apart-8-weeks": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "6ded6ae02127",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal vaccination: anatomical or functional asplenia",
+  "quote": "2-dose primary series Menveo or MenQuadfi at least 8 weeks apart; 1 booster dose 5 years after primary series and every 5 years if risk remains",
+  "evidence": "CDC schedule"
+ },
+ "menacwy.every-5-years": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "598b3d17a075",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal vaccination: anatomical or functional asplenia",
+  "quote": "2-dose primary series Menveo or MenQuadfi at least 8 weeks apart; 1 booster dose 5 years after primary series and every 5 years if risk remains",
+  "evidence": "CDC schedule"
+ },
+ "menb.at-0-1to2-6-months": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "4c8a1db10dc0",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal B vaccination: anatomical or functional asplenia",
+  "quote": "3-dose primary series at 0, 1–2, 6 months",
+  "evidence": "CDC schedule"
+ },
+ "menb.every-2-to-3-years": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "862d11a36d3d",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): meningococcal B vaccination: boosters",
+  "quote": "1 booster dose one year after primary series and every 2–3 years if risk remains",
+  "evidence": "CDC schedule"
+ },
+ "ppsv23.after-8-weeks": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "19e123cfdb9b",
+  "status": "llm-source-check",
+  "source": "CDC recommended adult immunization schedule notes, United States, 2025 (cdc.gov, read 25 Dec 2026): pneumococcal vaccination: immunocompromising conditions",
+  "quote": "\"If PCV15 is used, administer 1 dose PPSV23 at least 1 year after the PCV15 dose\"; \"may use minimum interval of 8 weeks for adults with an immunocompromising condition\"",
+  "evidence": "CDC schedule"
+ },
+ "pse.target-50-to-70": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "c26f669ee30f",
+  "status": "llm-source-check",
+  "source": "Zhu 2009, Dig Liver Dis 2009;41:411-6, PMID 19070555 (PubMed abstract)",
+  "quote": "the splenic infarction rate should be limited to 50%-70% in order to ensure the long-term efficacy in alleviating hypersplenism and reduce complications",
+  "evidence": "single-centre series of 62 patients, 5 years (abstract only)",
+  "note": "Read as the PubMed abstract; the full paper was not read."
+ },
+ "graft.small-lt-0p8-percent": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "0277c7afeb50",
+  "status": "llm-source-check",
+  "source": "Yoshizumi 2020, Surg Today 2020;50:21-29, PMID 31555908 (full text, PMC6949207)",
+  "quote": "a donor liver is considered a SFSG when the graft-to-recipient weight ratio (GRWR) is less than 0.8%",
+  "evidence": "review"
+ },
+ "share.range-25-to-49-pct": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "936b3d21ab5e",
+  "status": "llm-source-check",
+  "source": "Baveno VIII (J Hepatol 2026, accepted pre-proof 31 Jul 2026) 8.43",
+  "quote": "Minor histological criteria include: abnormal distribution of vascular structures, or portal venule stenosis involving 25–49% of portal tracts",
+  "evidence": "consensus statement",
+  "files": [
+   "baveno8"
+  ]
+ },
+ "aneurysm.gt-2-to-2p5-cm": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "7e2a0c379224",
+  "status": "llm-source-check",
+  "source": "EASL Clinical Practice Guidelines on vascular diseases of the liver, J Hepatol 2025 (aneurysms of splanchnic arteries)",
+  "quote": "In patients with symptomatic or large (above 2–2.5 cm in the largest axis) or fast-growing true splanchnic artery aneurysms, and in all patients with splanchnic pseudoaneurysms (high risk of rupture), interventional treatment is recommended",
+  "evidence": "LoE 4",
+  "files": [
+   "easl2025vascular"
+  ]
+ },
+ "aneurysm.gt-2-to-3-cm": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "ce019dd48ac1",
+  "status": "partial",
+  "source": "EASL CPG vascular diseases of the liver 2025; Society for Vascular Surgery 2020 (secondary)",
+  "quote": "In patients with symptomatic or large (above 2–2.5 cm in the largest axis) or fast-growing true splanchnic artery aneurysms, and in all patients with splanchnic pseudoaneurysms (high risk of rupture), interventional treatment is recommended",
+  "evidence": "LoE 4 (EASL)",
+  "files": [
+   "easl2025vascular"
+  ],
+  "note": "The range joins two guidelines: EASL read in full text (2 to 2.5 cm), SVS only through secondary sources (3 cm). The guideline itself was not readable (publisher refused). Its \">3 cm\" sentence was seen in a search excerpt of recommendation 2.4; a 2025 study that tabulates the guideline (PMC12170097) prints the splenic threshold as 3 cm or more."
+ },
+ "aneurysm.gt-3-cm": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "d7ea644e4dd2",
+  "status": "partial",
+  "source": "Society for Vascular Surgery 2020, J Vasc Surg 2020;72(1S):3S-39S (secondary sources only)",
+  "quote": "\"The size thresholds for treatment intervention were set at 3 cm for renal artery aneurysms (RAAs) and SAAs\" (PMC12170097, on the 2020 SVS guidelines)",
+  "evidence": "secondary source",
+  "note": "The guideline itself was not readable (publisher refused). Its \">3 cm\" sentence was seen in a search excerpt of recommendation 2.4; a 2025 study that tabulates the guideline (PMC12170097) prints the splenic threshold as 3 cm or more."
+ },
+ "band.hvpg-return": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "18f031620e72",
+  "status": "llm-source-check",
+  "source": "Avgerinos, Hepatology 2004: PMID 15185303: HVPG after band ligation",
+  "quote": "\"HVPG in the EBL group returned to baseline values within 48 hours after treatment\"",
+  "evidence": "PubMed abstract"
+ },
+ "hrs-aki.definition": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-25",
+  "hash": "496cc740b5b8",
+  "status": "llm-source-check",
+  "source": "AASLD 2021: diagnosis of acute kidney injury and of HRS-AKI",
+  "quote": "\"AKI is diagnosed by an increase in serum creatinine ≥0.3 mg/dL within 48 hours or ≥50% increase in serum creatinine that is known or presumed to have occurred within the preceding 7 days\"; \"Cirrhosis with ascites\"; \"No response after 2 consecutive days of diuretic withdrawal and plasma volume expansion with albumin infusion\"; \"Absence of shock\"; \"No current or recent use of nephrotoxic drugs\"; \"No signs of structural kidney injury\"",
+  "evidence": "AASLD 2021 guidance text",
+  "note": "The sentence in src/decks/hrs-aki.ts ends with the exclusions. AASLD 2021 asks for two days of albumin; the sentence says volume is given without a duration, since the 2024 ADQI and Ascites Club consensus advises against the two-day rule."
  }
 }

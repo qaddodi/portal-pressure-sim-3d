@@ -1,38 +1,37 @@
-// Advanced physiology, on the 2D panel's own markup (chart.js advanced() and section(), inspector.js slider() and toggle()): `.p-body.chart-body.adv-body` holding four
+// Advanced physiology, on the panel's own markup (chart.js advanced() and section(), inspector.js slider() and toggle()): `.p-body.chart-body.adv-body` holding four
 // `details.section.chart-sec`, each control a `.ctl` (label, ⓘ, reset, value, the `.range-wrap` track with its green normal band; or a `.toggle-row` with a `.switch`). Its stylesheet
-// is the 2D app's (src/ui/styles). The three actions (Valsalva, Rupture a varix, − 500 mL) are rows, each ending in a Start text button (docs/approved/buttons.md: Settings is rows, no
+// is in src/ui/styles. The three actions (Valsalva, Rupture a varix, − 500 mL) are rows, each ending in a Start text button (docs/approved/buttons.md: Settings is rows, no
 // tiles; advanced.css). The rows, words, ranges, steps and defaults are advanced.generated.ts.
-// A change edits the patient's settings (action/params.ts updateParams: one History entry per gesture, as in 2D) and the engine answers; no number is worked out here.
-// It is a page of the Settings menu (2D opened it in the side panel, which the 3D app does not have).
-import { useState, type CSSProperties } from 'react';
+// A change edits the patient's settings (action/params.ts updateParams: one History entry per gesture) and the engine answers; no number is worked out here.
+// It is a page of the Settings menu (the 3D app has no side panel).
+import { useState } from 'react';
 import { I } from '../shell/icons.tsx';
 import { currentParams, updateParams, useParamsTick } from '../action/params.ts';
 import { sendAction } from '../action/send.ts';
-import { prefs } from '../readings/dom2d.ts';
+import { prefs } from '../readings/readings-dom.ts';
 import { ADV_ACTS, ADV_CONTROLS, ADV_SECTIONS, advChanged, advGet, advLabel, advSet, type AdvControl, type AdvSlider } from './advanced.ts';
 import { SliderRow } from '../controls/SliderRow.tsx';
-import { Button } from '../surface/Button.tsx';
+import { Button, Control } from '../surface/Button.tsx';
 import './advanced.css';
 import { Switch } from '../surface/Row.tsx';
 import { Fade } from '../fade.tsx';
 import { latest, useShownKey } from '../../engine/index.ts';
 import { bloodRowKey, bloodRowLine, hemorrhageAsk } from './blood-row.ts';
 
-
 /** the word of an action row's button */
 const ADV_START = 'Start';
 
-// 2D chart.js: the Advanced sections start open; the saved set holds the ones closed.
+// The Advanced sections start open; the saved set holds the ones closed.
 const OPEN_KEY = 'pps.chartOpen3';
 const shutNow = (): Set<string> => { try { const v = JSON.parse(prefs.getItem(OPEN_KEY) || '[]'); return new Set(Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []); } catch { return new Set(); } };
 const remember = (id: string, open: boolean) => { const s = shutNow(); if (open) s.delete(id); else s.add(id); try { prefs.setItem(OPEN_KEY, JSON.stringify([...s])); } catch { /* storage unavailable */ } };
 
-/** 2D util.js infoButton: the text on hover; every press (a finger, a click, Enter or Space) opens it under its row and a second shuts it
+/** The info button: the text on hover; every press (a finger, a click, Enter or Space) opens it under its row and a second shuts it
  *  (3 Dec review 06 B-22: a Mac's click and keys did nothing). */
 function Info({ text, open, onToggle }: { text: string; open: boolean; onToggle: () => void }) {
   return (
-    <button type="button" className="info-i" aria-label={text} title={text} aria-expanded={open}
-      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}><I n="info" /></button>
+    <Control className="info-i" aria-label={text} title={text} aria-expanded={open}
+      onClick={(e) => { e.preventDefault(); e.stopPropagation(); onToggle(); }}><I n="info" /></Control>
   );
 }
 // (it opens and shuts as the one fade that gives its room back, fade.tsx; never mounted in one frame, 4 Dec M-06)
@@ -49,7 +48,9 @@ function Slider({ c }: { c: AdvSlider }) {
         onValue={(x, first) => updateParams((q) => { advSet(c, q, x); return q; }, { label: advLabel(c, x), history: first })}
         after={<div className="ctl-top">
           <span className="ctl-label">{c.info ? <Info text={c.info} open={info} onToggle={() => setInfo(!info)} /> : null}
-            <button type="button" className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`} onClick={() => { if (c.def == null) return; updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}><I n="reset" /></button>
+            <Control className="reset-btn" title="Reset" aria-label={`Reset ${c.label}`}
+              onClick={() => { if (c.def == null) return; updateParams((q) => { advSet(c, q, c.def!); return q; }, { label: advLabel(c, c.def, true) }); }}>
+              <I n="reset" /></Control>
           </span>
         </div>} />
       {c.sub ? <div className="ctl-sub">{c.sub}</div> : null}

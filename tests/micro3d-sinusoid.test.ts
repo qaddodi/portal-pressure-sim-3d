@@ -42,7 +42,7 @@ test('off (tests only): the 3D scene is hidden', () => {
   assert.equal(s3.group.visible, false);
 });
 
-test('a hepatocyte keeps to 2D\'s plate: between the Disse face and 20 µm in, with its cleft taken off', () => {
+test('a hepatocyte keeps to its plate: between the Disse face and 20 µm in, with its cleft taken off', () => {
   const face = () => 9.2;
   const pts = cellOutline(0, 29, 1, face);
   const ys = pts.map((p) => -p[1]);
@@ -95,7 +95,7 @@ test('every triangle of every part faces the way its normals do (one wound again
   }
 });
 
-test('the next sinusoids are hazed (from past this one\'s plates outward) and the traffic runs a little faster while on, 2D\'s pace again off', () => {
+test('the next sinusoids are hazed (from past this one\'s plates outward) and the traffic runs a little faster while on, the usual pace again off', () => {
   const { flat, s3 } = scene();
   s3.update(true);
   const m = meshes(s3.group).find((x) => x.name === 'sinusoid3d/lumen-beyond')!;
@@ -115,12 +115,6 @@ test('paused, the blood stands still: the traffic stops, and the view asks for n
   const x0 = F.traffic.flowX;
   flat.update(2000); flat.update(2100);
   assert.equal(F.traffic.flowX, x0);
-});
-
-test('the sinusoid has streaks only, never chevrons (Mohammad 20 Nov: "sinusoids view ONLY STREAKS")', () => {
-  const { s3 } = scene();
-  s3.update(true);
-  for (const m of meshes(s3.group)) { const u = (m.material as { uniforms?: Record<string, { value: unknown }> }).uniforms; if (u?.uProfile) assert.ok((u.uProfile.value as number) >= 0, `${m.name}: no chevrons`); }
 });
 
 test('the neighbours carry the disease more lightly: collagen in their Disse and a stellate cell each', () => {
@@ -168,7 +162,7 @@ test('the ends\' arrows are never 3D objects in the scene: they are part of the 
   assert.equal(shown, false);
   const src = (await import('node:fs')).readFileSync('src/scene/sinusoid/SinusoidCaptions.tsx', 'utf8');
   assert.match(src, /endArrow\(key\)/);
-  // 2D's own arrow (a shaft and a head, never a text glyph), outside the name: left of the portal venule and right of the central vein on a wide screen, above and below on a tall one
+  // the arrow (a shaft and a head, never a text glyph), outside the name: left of the portal venule and right of the central vein on a wide screen, above and below on a tall one
   assert.doesNotMatch(src, /\\u2190|\\u2192/);
   const css = (await import('node:fs')).readFileSync('src/scene/sinusoid/names.css', 'utf8');
   for (const d of ['l', 'r', 'u', 'd']) assert.match(css, new RegExp(`\\.sv-end-arrow-${d} \\{`));

@@ -35,14 +35,16 @@ test('no component reads the look from the settings store: they all use looks/us
 });
 
 test('the labels, captions, key, legend, charts and cards draw in the glided look', () => {
-  for (const f of ['src/scene/labels/LabelLayer.tsx', 'src/scene/sinusoid/SinusoidCaptions.tsx', 'src/scene/circuit/CircuitCaptions.tsx', 'src/scene/lobule/LobuleCaptions.tsx', 'src/ui/shell/LensKey.tsx', 'src/ui/action/ActionCard.tsx'])
+  for (const f of ['src/scene/labels/LabelLayer.tsx', 'src/scene/labels/caption-layer.ts', 'src/ui/shell/LensKey.tsx', 'src/ui/action/ActionCard.tsx'])
     assert.match(readFileSync(f, 'utf8'), /useLookId\(\)/, f);
+  // (the three caption layers take the look through the shared core)
+  for (const f of ['src/scene/sinusoid/SinusoidCaptions.tsx', 'src/scene/circuit/CircuitCaptions.tsx', 'src/scene/lobule/LobuleCaptions.tsx']) assert.match(readFileSync(f, 'utf8'), /useCaptionLayer\(/, f);
   assert.match(readFileSync('src/ui/charts/Chart.tsx', 'utf8'), /use-look\.ts/);
   assert.match(readFileSync('src/scene/lenses/Legend.tsx', 'utf8'), /use-look\.ts/);
   assert.match(readFileSync('src/looks/use-look.ts', 'utf8'), /lookGlide\.watch/);
 });
 
-test('the fade has one duration: the group and both pictures use --d-look, with a selector that outranks the copied 2D rule', () => {
+test('the fade has one duration: the group and both pictures use --d-look, with a selector that outranks the copied rule', () => {
   const css = readFileSync('src/ui/shell/global.css', 'utf8');
   const rules = css.match(/[^\n{}]*::view-transition-(?:group|old|new)\([^{]*\{[^}]*\}/g) ?? [];
   assert.equal(rules.length, 2, 'the group rule and the old/new rule');

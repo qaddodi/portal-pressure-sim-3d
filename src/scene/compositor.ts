@@ -1,6 +1,6 @@
 // THE COMPOSITOR: the one place that says how the figure is put together on screen (GFX-01 and GFX-11 of the 2 Dec graphics review).
 //
-// The figure is a 2D layer stack drawn on a depth renderer. Two passes over a cleared depth (scene/parts/render.ts): the organs (camera layer 0), then the vessels over them (VESSEL_LAYER),
+// The figure is a flat layer stack drawn on a depth renderer. Two passes over a cleared depth (scene/parts/render.ts): the organs (camera layer 0), then the vessels over them (VESSEL_LAYER),
 // so no organ's relief can ever hide a vessel. Everything that decides who is over whom inside a pass was, until now, a number written where it was used: 51 `renderOrder` assignments and five
 // stencil bits chosen by comment (bit 4 had two owners). This file owns all three tables, and tests/compositor.test.ts pins them:
 //   1. PASSES: the passes, in the order they are drawn, with the camera layer each draws and what is cleared before it.
@@ -118,6 +118,8 @@ export const PASSES = {
   vessels: { layer: VESSEL_LAYER, clear: 'depth and stencil', unlessDof: true },
 } as const;
 export type PassName = keyof typeof PASSES;
+/** Holds, for one draw, what of the organs' pass is drawn again over its kept picture (organ-still.ts). */
+export const ORGANS_OVER_LAYER = 31;
 
 /** The stencil bits (the buffer has 8). Each is written by exactly one owner; `passes` are the passes it is written and read in. */
 export const STENCIL = {
@@ -145,7 +147,7 @@ export const STENCIL_USERS: ReadonlyArray<{ owner: StencilOwner; passes: readonl
 
 /** The draw order (three.js `renderOrder`, ascending) of everything the figure draws, by band.
  *  Inside the organs' pass: the lobule's own space (before every organ: it is the organ's inside while diving), the flank and the ascites' back shell,
- *  the organs two slots each (fill, then its line), the gut's slots (a depth pass, the fills, the seat, the lines), the ascites pool over every organ,
+ *  the organs two slots each (fill, then its line), the gut's slots (a depth pass, the fills, the lines), the ascites pool over every organ,
  *  then the glows and marks. Inside the vessels' pass: the tubes (0), their veil copy (2), the crossing shadow (3), the thread (4), the glow (30),
  *  the devices (1000 and on). */
 export const ORDER = {
@@ -165,6 +167,8 @@ export const ORDER = {
   liverWeepTrail: 15.8, liverWeep: 15.85,
   /** The sinusoid's Kupffer cell and its nucleus (blended, writing depth), and its basement membrane / marks. */
   kupffer: 10, kupfferNucleus: 11, sinusoidFocus: 20, lobuleMark: 1,
+  /** The sinusoid's back layers, drawn after what hides them so each pixel is painted once: the lumen, the ones beyond, the ground. */
+  sinusoidBack: 0.01,
   // the vessels' pass (vessels/vessel-object.ts, skin-object.ts, suture.ts)
   vesselTube: 0, vesselVeil: 2, crossingShadow: 3, thread: 4,
   /** A pinned or picked thing's highlight and the map's dots. */
@@ -187,13 +191,13 @@ export const ORDER = {
 export const ORGAN_ORDER = ['heart', 'heart-ra', 'kidney-l', 'spleen', 'caudate', 'liver', 'stomach', 'duodenum', 'bowel', 'colon'];
 
 /** The organ layer's slot for an organ of rank `rank` in the drawing order (back to front): its fill is `organOrder(rank)`, its line `organOrder(rank) +
- *  1`, its seat or shadow half a slot after the fill. */
+ *  1`, its shadow half a slot after the fill. */
 export const organOrder = (rank: number): number => ORDER.organStep * rank;
 
 /** The gut's slots (organs/layer.ts GUT_RENDER): a depth pass of every part first (`pre`, each pixel keeps only the nearest wall), then the fills (the
- *  tubes first), the stomach's seat, then every line. */
-export const GUT_RENDER: Readonly<Record<string, { fill: number; ink: number; pre?: number; seat?: number }>> =
-  { duodenum: { pre: 14, fill: 14.4, ink: 15.4 }, bowel: { pre: 14.05, fill: 14.5, ink: 15.5 }, colon: { pre: 14.1, fill: 14.6, ink: 15.6 }, stomach: { pre: 14.15, fill: 14.7, seat: 15, ink: 15.7 } };
+ *  tubes first), then every line. */
+export const GUT_RENDER: Readonly<Record<string, { fill: number; ink: number; pre?: number }>> =
+  { duodenum: { pre: 14, fill: 14.4, ink: 15.4 }, bowel: { pre: 14.05, fill: 14.5, ink: 15.5 }, colon: { pre: 14.1, fill: 14.6, ink: 15.6 }, stomach: { pre: 14.15, fill: 14.7, ink: 15.7 } };
 
 /** The skin copies of a junction (vessels/skin/skin-object.ts): the front copy, the one under the organs, and the veil copy; and their camera layers. */
 export const SKIN_COPY_ORDER = [ORDER.vesselTube, ORDER.vesselTube, ORDER.vesselVeil] as const;
@@ -202,7 +206,7 @@ export const SKIN_COPY_LAYER = [VESSEL_LAYER, 0, VESSEL_LAYER] as const;
 // ---- the occlusion table (was scene/occlusion.ts) -------------------------------------------------------------------------------------------------------------------------
 // THE OCCLUSION TABLE (GFX-01, 2 Dec graphics review): which thing the figure draws BEHIND which organ, as data, in one place.
 //
-// The figure keeps the 2D picture's rule that vessels are drawn over the organs (two passes over a cleared depth, scene/compositor.ts). Where the 2D picture drew a thing BEHIND an organ, 3D
+// The figure keeps the rule that vessels are drawn over the organs (two passes over a cleared depth, scene/compositor.ts). Where the picture drew a thing BEHIND an organ, 3D
 // restores it by authored special cases: the vessels' veil copy (vessels/vessel-object.ts setBehindOrgans), the organ veil (organ-veil/: an organ in front pales what lies behind it, and lets
 // the organs behind show through) and the focus reveal (focus-reveal/: the liver's tip fades where the GE junction lies behind it). Each of those used
 // to hold its own list. They all read this table:
@@ -241,7 +245,7 @@ export interface OcclusionRow {
   why: string;
 }
 
-/** Every organ the Anatomy figure draws: the 2D picture's "behind the organs" meant all of them. */
+/** Every organ the Anatomy figure draws: the picture's "behind the organs" meant all of them. */
 export const EVERY_ORGAN: readonly string[] = ORGAN_ORDER;
 
 /** The organs the others let show through (the organ veil's first pass; Mohammad 25 Nov: kidney, spleen and caudate first) lie behind these. */
@@ -249,11 +253,11 @@ const IN_FRONT = ['liver', 'stomach', 'duodenum', 'bowel', 'colon'];
 
 export const OCCLUSION: readonly OcclusionRow[] = [
   { id: 'cava', kind: 'vessel', ids: ['IVC_IS', 'ILI_IVC', 'IVCS_RA'], behind: EVERY_ORGAN, views: ['body'], sink: true,
-    why: 'the inferior vena cava lies behind the liver, the duodenum, the bowel and the colon: in the 2D figure it is drawn behind the organs' },
+    why: 'the inferior vena cava lies behind the liver, the duodenum, the bowel and the colon: in the figure it is drawn behind the organs' },
   { id: 'upper-veins', kind: 'vessel', ids: ['SVC_RA', 'V_UP'], behind: EVERY_ORGAN, views: ['body'],
-    why: 'the superior vena cava and the upper veins are drawn behind the organs, as the 2D figure draws them' },
+    why: 'the superior vena cava and the upper veins are drawn behind the organs, as the figure draws them' },
   { id: 'collaterals', kind: 'vessel', ids: ['C7', 'C9'], behind: EVERY_ORGAN, views: ['body'],
-    why: 'the ascending lumbar and the paravertebral collaterals run behind the organs, as the 2D figure draws them' },
+    why: 'the ascending lumbar and the paravertebral collaterals run behind the organs, as the figure draws them' },
   { id: 'organs-behind', kind: 'organ', ids: ['kidney-l', 'spleen', 'caudate'], behind: IN_FRONT, views: ['body'],
     why: 'the organs in front let these show through them, elegantly, as the zoom nears (organ veil)' },
   { id: 'gej-behind-liver', kind: 'organ', ids: ['stomach'], behind: ['liver'], views: ['body'], focus: 'gej',

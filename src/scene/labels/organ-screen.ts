@@ -1,21 +1,20 @@
-// Where an organ's name may stand, on the 3D figure's screen: the 2D app's own rules (organ-names.js, copied: organ2d/), carried onto the canvas.
+// Where an organ's name may stand, on the 3D figure's screen: its own rules (organ-names.js, copied: organ2d/), carried onto the canvas.
 //
-// The names with no room at their anchor take the nearest other spot of their own organ (nameSpots, 2D world units, nearest the anchor first) that no vessel
+// The names with no room at their anchor take the nearest other spot of their own organ (nameSpots, world units, nearest the anchor first) that no vessel
 // touches; a name that stands beside its organ (the spleen's above it, the kidney's below it, the atrium's and the esophagus's at their side) needs the
 // organ's silhouette to know how near is near enough, and every name keeps off the other organs where it can ("RIGHT ATRIUM on the esophagus", 11 Nov). The
 // silhouettes are the approved placement's front silhouettes (anatomy/placed-organs.generated.ts), projected by the camera each time labels are solved, and the names stand at the
-// placed anchors (organ2d/placed-spots.ts), by the same rules.
-// @ts-ignore copied plain JS
-import { NAME_ORGAN, OFF_NEAR } from './organ2d/organ-names.copied.js';
+// placed anchors (organ-kit/placed-spots.ts), by the same rules.
+import { NAME_ORGAN } from './organ-kit/organ-names.js';
 import type { Box } from './geometry.ts';
 import { PLACED_ORGAN_RINGS } from '../anatomy/source.ts';
-import { placedNameSpots, placedNameSpotsSteps } from './organ2d/placed-spots.ts';
+import { placedNameSpots, placedNameSpotsSteps } from './organ-kit/placed-spots.ts';
 import { hasOrganFront, organMidZ } from '../organs/organ-front.ts';
 import { PLACED_ORGAN_NAMES } from '../anatomy/source.ts';
 
 type Ring = [number, number][];
 const flat = new Map<string, Ring[]>();
-/** The organ's front silhouette as rings of 2D world points (the approved placement's, measured once: anatomy/placed-organs.generated.ts; kept). */
+/** The organ's front silhouette as rings of the world points (the approved placement's, measured once: anatomy/placed-organs.generated.ts; kept). */
 function ringsOf(id: string): Ring[] {
   let r = flat.get(id);
   if (!r) flat.set(id, r = (PLACED_ORGAN_RINGS[id] ?? []).map((q) => q.map(([x, y]) => [x, y] as [number, number])).filter((q) => q.length > 2));
@@ -27,9 +26,9 @@ const famOf = (id: string) => id.split('-')[0];
 /** The organ each name belongs to (organ-names.js NAME_ORGAN), by the caption's word ('Right atrium'). */
 export const organOfName = (name: string): string => (NAME_ORGAN as Record<string, string>)[name] ?? '';
 
-/** A point of the 2D figure's world units, at the depth `z` (scene units), on the canvas. The depth is part of the question: the camera's turn moves a point sideways by its
+/** A point of the figure's world units, at the depth `z` (scene units), on the canvas. The depth is part of the question: the camera's turn moves a point sideways by its
  *  distance in depth from what it is judged against. */
-export type To2Screen = (x2d: number, y2d: number, z: number) => [number, number];
+export type To2Screen = (xPlane: number, yPlane: number, z: number) => [number, number];
 
 /** The organs' silhouettes on the canvas now: rings of screen points, by organ id. */
 export interface Silhouettes { rings: Map<string, Ring[]>; /** each ring's box and its edges filed by horizontal band (`bands`), so a caption's box is tested only against the rings it can touch and a point only against the edges that cross its line */ bounds: Map<string, Box[]>; edges: Map<string, Edges[]> }
@@ -120,18 +119,17 @@ export function shareOnOther(name: string, sil: Silhouettes, b: Box): number {
 }
 
 /** The other places a name may stand (centres of its box, canvas px offsets from its anchor's screen point), nearest the anchor first. */
-export function spotOffsets(name: string, anchor2d: readonly [number, number], to: To2Screen): [number, number][] {
-  const job = spotOffsetsSteps(name, anchor2d, to);
+export function spotOffsets(name: string, anchorPlane: readonly [number, number], to: To2Screen): [number, number][] {
+  const job = spotOffsetsSteps(name, anchorPlane, to);
   for (;;) { const r = job.next(); if (r.done) return r.value; }
 }
 /** `spotOffsets` in steps (the name's spots on its organ are worked out once, a row of the search a step: placed-spots.ts placedNameSpotsSteps). The same answer. */
-export function* spotOffsetsSteps(name: string, anchor2d: readonly [number, number], to: To2Screen): Generator<void, [number, number][], void> {
+export function* spotOffsetsSteps(name: string, anchorPlane: readonly [number, number], to: To2Screen): Generator<void, [number, number][], void> {
   yield* placedNameSpotsSteps(name);
   // (the name stands on its organ's front face at the depth the placement measured: stations.ts organStation)
-  const z = PLACED_ORGAN_NAMES[name]?.[2] ?? (hasOrganFront(organOfName(name)) ? organMidZ(organOfName(name)) : 0), a = to(anchor2d[0], anchor2d[1], z);
+  const z = PLACED_ORGAN_NAMES[name]?.[2] ?? (hasOrganFront(organOfName(name)) ? organMidZ(organOfName(name)) : 0), a = to(anchorPlane[0], anchorPlane[1], z);
   return (placedNameSpots(name) as [number, number][]).map(([x, y]) => { const p = to(x, y, z); return [p[0] - a[0], p[1] - a[1]] as [number, number]; });
 }
-export { OFF_NEAR };
 
 /** An organ's box on the canvas now (its silhouette's rings together), for its name to step beside it when every spot on it touches a vessel; null for an organ with no silhouette or none on screen.
  *  Every organ (Mohammad's pick 4 Dec, "Step beside the heart", made the rule for every organ by the root-cause audit of 5 Dec 2026: the heart's name stepped beside, every other organ's hid). */

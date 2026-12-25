@@ -3,7 +3,7 @@
 // the bleed. `feed` takes the newest model state (cheap, call it whenever a frame arrives); `update(now)` eases and returns true while something moves.
 //   const d = new DiseaseLayer(shared, vesselObjects); scene.add(d.group); d.applyLook(look, palette);
 //   d.feed(frame, params, healthyP, { instant, presence, recruit });  …  in the clock's render phase: if (d.update(now)) clock.invalidate('disease');
-import { Group, Matrix4 } from 'three';
+import { Group, Matrix4, type Object3D } from 'three';
 import type { CelObject, CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
 import type { LookId } from '../../looks/looks.ts';
@@ -16,10 +16,10 @@ import { ClampLayer } from './clamps.ts';
 import { Landmarks } from './landmarks.ts';
 import { ScopeRing } from './scope-ring.ts';
 import { EmbolMarks } from './embol-marks.ts';
-import { varixWale } from '../vessels/varix-bead.copied.js';
+import { varixWale } from '../vessels/varix-bead.js';
 import { ClotLayer, clotPrepareJobs } from './clots.ts';
 import { liverCut, meshEdgeSteps } from './liver-edge.ts';
-import { poolFade } from './copied/fluid-step.js';
+import { poolFade } from './kit/fluid-step.js';
 import { stepsOf } from '../prepare.ts';
 import { bloodColour } from './paint.ts';
 import { Eased, FluidFollow } from './follow.ts';
@@ -27,10 +27,11 @@ import { StrandLayer } from './strands.ts';
 import { LiverWeep } from './weep.ts';
 import { liverOverflow, weepAmount } from './dew.ts';
 import { type BodyTargets, type DiseaseFrame, type DiseaseParams, bodyTargets } from './targets.ts';
-import { clock } from '../../clock/frame.ts';
+import { clock, MOTION_HITCH_MS } from '../../clock/frame.ts';
+import { figureMetricsOf } from '../../engine/figure-frame.ts';
 import { lapTimer } from '../any-moving.ts';
 
-export type { BodyTargets, DiseaseFrame, DiseaseParams };
+export type { BodyTargets, DiseaseParams };
 export { bodyTargets } from './targets.ts';
 
 /** How long a frame spends making the first pool (ms of real time; the step that crosses it still runs). */
@@ -126,12 +127,13 @@ export class DiseaseLayer {
   update(now: number, flowRate = 1, motionDt?: number): boolean {
     // (`motionDt`: the frame's motion in ms, the clock's ONE stall rule, which scales with the page's speed; its own 0.1 s cap held every ease to 0.1 s of page time a frame,
     //  so at the snapshot's 100x the disease moved for 290 ms of real frames after the slide stood still, 12 Dec. A hand-turned call without it keeps the cap.)
-    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastNow < 0 ? 0.016 : Math.min(clock.hitchCap(100) / 1000, (now - this.lastNow) / 1000);
+    const dt = motionDt !== undefined ? Math.max(0, motionDt) / 1000 : this.lastNow < 0 ? 0.016 : Math.min(clock.hitchCap(MOTION_HITCH_MS) / 1000, (now - this.lastNow) / 1000);
     this.lastNow = now;
     const t = this.targets, f = this.frame, ctx = this.ctx;
     let moving = this.moving;
     this.moving = false;
     this.ambientOnly = false;
+    this.overOnly = false;
     moving = this.scopeRing.step(dt) || moving;
     if (!t || !f || !ctx) return this.organs.update(now, motionDt) || moving;
     // (the static capture draws a state once: every ease lands in that frame, as the organs' do: organs/layer.ts)
@@ -152,7 +154,7 @@ export class DiseaseLayer {
     const ls = this.organs.liverShown;
     // (the first pool is made a step a frame and held back until then: made in one frame it was 29 ms in node; a capture's still frame makes it whole)
     const made = !(poolFade(Math.max(t.ascites, this.fluid.shown)) > 0 || liverCut(ls.congestion) > 0) || this.warmPool(t.ascites, captureStillOn());
-    if (made) this.ascites.setLiver(ls.cirrhosis, ls.congestion);   // (2D's liver cut: the straw stays off a congested liver)
+    if (made) this.ascites.setLiver(ls.cirrhosis, ls.congestion);   // (the liver cut: the straw stays off a congested liver)
     moving = this.fluid.follow(t.ascites, dt, inst) || moving || !made;
     this.ascites.set(made ? this.fluid.shown : 0);
     lap('disease: fluid');
@@ -165,7 +167,7 @@ export class DiseaseLayer {
     lap('disease: clots');
     moving = this.clamps.set(this.stenosis, ctx.presence, dt, inst) || moving;
     moving = this.bandsShown.to(t.bands, dt, inst) || moving;
-    const m = f.metrics ?? {};
+    const m = figureMetricsOf(f) ?? {};
     lap('disease: clamps');
     const weeping = this.stepWeep(now, dt, inst, m, flowRate);
     lap('disease: weep');
@@ -177,7 +179,9 @@ export class DiseaseLayer {
       wale: this.lensGrey ? 0 : varixWale(!!(m.varix as { redWale?: boolean } | undefined)?.redWale, ((m.varix as { ratioMean?: number; ratio?: number } | undefined)?.ratioMean ?? (m.varix as { ratio?: number } | undefined)?.ratio) as number, t.varix.VAR),
     }, dt * 1000, inst) || moving;
     lap('disease: strands');
-    moving = this.bleed.set(t.bleed, dt, inst, this.organs.poolShown, this.organs.rippleShown) || moving;
+    // (the running jet is a loop, as the pool's ripple is: asked as a change, a bleeding slide drew the whole figure at the display's rate for as long as it was up)
+    moving = (this.bleed.set(t.bleed, dt, inst, this.organs.poolShown, this.organs.rippleShown) && !this.bleed.loopOnly) || moving;
+    const jet = this.bleed.loopOnly;
     lap('disease: bleed');
     this.organs.setStreamRun(this.bleed.run, this.bleed.openness);
     // the scope ring stands on the tear while a varix bleeds, so the ring and the words that name it are one place
@@ -186,10 +190,11 @@ export class DiseaseLayer {
     // (what kept it moving when no lap saw an ease: the ascites surface's slosh or a paused ripple, the dew's cycle, the pool's ripple.
     //  The snapshot log said "unnamed", 12 Dec)
     const still = poolRipple ? 'disease: pool ripple' : '';
-    const quiet = weeping.cycling ? 'disease: weep' : still;
+    const quiet = weeping.cycling ? 'disease: weep' : jet ? 'disease: bleed' : still;
     if (!this.firstMover) this.firstMover = rippling ? `disease: ascites ${this.ascites.rippleOnly ? 'ripple' : 'slosh'}` : quiet;
-    this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple) && (!rippling || this.ascites.rippleOnly);
-    return moving || rippling || weeping.cycling || poolRipple;
+    this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple || jet) && (!rippling || this.ascites.rippleOnly);
+    this.overOnly = this.ambientOnly && !poolRipple && !jet && (!rippling || this.ascites.backFaint);
+    return moving || rippling || weeping.cycling || poolRipple || jet;
   }
   private poolWarm: Generator<void, void, void> | null = null;
   private poolMade = false;
@@ -220,6 +225,10 @@ export class DiseaseLayer {
   }
   /** The last `update` moved only because the ascites surface's ripple goes round (nothing eased): ambient. */
   ambientOnly = false;
+  /** The last `update` moved only what `overMeshes` draws, so the organs' picture stands (organ-still.ts). */
+  overOnly = false;
+  /** What is drawn over every organ and can move on its own: the weeping's trails and drops, the pool's front. */
+  overMeshes(): Object3D[] { return [...this.weep.group.children, this.ascites.fill]; }
   /** The first part of the last frame that reported motion (diagnosis only). */
   firstMover = '';
 

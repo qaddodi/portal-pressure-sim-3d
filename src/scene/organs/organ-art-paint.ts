@@ -1,6 +1,6 @@
-// Paints the 2D figure's gut art and organ surface lines (data: public/anatomy/organ-art.json, copied by the retired copy script) into a 2D canvas context, in 2D's own
+// Paints the figure's gut art and organ surface lines (data: public/anatomy/organ-art.json, copied by the retired copy script) into a canvas context, in its own
 // classes and order, in a look's tones. The result is a texture laid on the organ's pillow (organ-art.ts). No DOM here: the context is passed in, so a test can hand it a recorder.
-// Every class below is a rule of the 2D stylesheet (styles/app-06-plate.css: .oc-*, .ob-*, .org-detail .od-*); the copy script fails when one of them changes there.
+// Every class below is a rule of the stylesheet (styles/app-06-plate.css: .oc-*, .ob-*, .org-detail .od-*); the copy script fails when one of them changes there.
 
 export type Rgb = readonly [number, number, number];
 export interface ArtLeaf { c: string; s: number[][]; z?: number[]; w?: number; t?: [number, number] }
@@ -9,13 +9,13 @@ export type ArtNode = ArtLeaf | ArtGroup;
 export interface Art { tone: string; box: [number, number, number, number]; clips: Record<string, number[]>; kids: ArtNode[] }
 export interface ArtTokens { hi: Rgb; hiK: number; rimK: number; ao: readonly [number, number, number, number] }
 
-/** What the painter needs of a canvas 2D context (and of the one it makes for a group's opacity). */
-export interface Ctx2D {
+/** What the painter needs of a canvas context (and of the one it makes for a group's opacity). */
+export interface CanvasCtx {
   save(): void; restore(): void; setTransform(a: number, b: number, c: number, d: number, e: number, f: number): void; translate(x: number, y: number): void;
   clip(path: Path2D): void; fill(path: Path2D): void; stroke(path: Path2D): void; drawImage(img: never, x: number, y: number): void;
   fillStyle: string; strokeStyle: string; lineWidth: number; lineCap: string; lineJoin: string; globalAlpha: number;
 }
-export interface Surface { ctx: Ctx2D; canvas: unknown }
+export interface Surface { ctx: CanvasCtx; canvas: unknown }
 export interface Env { path(): Path2D; surface(): Surface | null }
 
 interface Colour { rgb: Rgb; a: number }
@@ -26,7 +26,7 @@ export interface Tones { o1: Rgb; o2: Rgb; o3: Rgb; light: readonly [number, num
 const mixc = (a: Rgb, b: Rgb, k: number): Rgb => [a[0] * k + b[0] * (1 - k), a[1] * k + b[1] * (1 - k), a[2] * k + b[2] * (1 - k)];
 const solid = (rgb: Rgb, a = 1): Colour => ({ rgb, a });
 
-/** A class as the 2D stylesheet draws it. `o1` for the small bowel's classes in Soft leans toward the middle tone (app-06-plate.css, "Soft only"). */
+/** A class as the stylesheet draws it. `o1` for the small bowel's classes in Soft leans toward the middle tone (app-06-plate.css, "Soft only"). */
 export function styleOf(cls: string, t: Tones, w?: number): Style {
   const ao: Colour = { rgb: [t.tok.ao[0], t.tok.ao[1], t.tok.ao[2]], a: t.tok.ao[3] };
   const light = (k: number): Colour => ({ rgb: [t.light[0], t.light[1], t.light[2]], a: t.light[3] * k });
@@ -79,11 +79,11 @@ function pathOf(env: Env, s: number[][], z?: number[]): Path2D {
   return p;
 }
 
-/** Paints `art` into `ctx` (whose transform already maps 2D units to pixels, `setBase` restores it), the way the 2D stage's markup is painted: in order, clipped and faded as its groups say. */
-export function paintArt(env: Env, ctx: Ctx2D, art: Art, t: Tones, setBase: (c: Ctx2D) => void): void {
+/** Paints `art` into `ctx` (whose transform already maps figure units to pixels, `setBase` restores it), the way the stage's markup is painted: in order, clipped and faded as its groups say. */
+export function paintArt(env: Env, ctx: CanvasCtx, art: Art, t: Tones, setBase: (c: CanvasCtx) => void): void {
   const clipPaths = new Map<string, Path2D>();
   const clipOf = (id: string): Path2D => { let p = clipPaths.get(id); if (!p) { p = pathOf(env, [art.clips[id]!], [1]); clipPaths.set(id, p); } return p; };
-  const leaf = (c: Ctx2D, l: ArtLeaf): void => {
+  const leaf = (c: CanvasCtx, l: ArtLeaf): void => {
     const st = styleOf(l.c, t, l.w), p = pathOf(env, l.s, l.z);
     c.save();
     if (l.t) c.translate(l.t[0], l.t[1]);
@@ -93,7 +93,7 @@ export function paintArt(env: Env, ctx: Ctx2D, art: Art, t: Tones, setBase: (c: 
     }
     c.restore();
   };
-  const kids = (c: Ctx2D, list: ArtNode[]): void => {
+  const kids = (c: CanvasCtx, list: ArtNode[]): void => {
     for (const k of list) {
       if (!('kids' in k)) { leaf(c, k); continue; }
       c.save();

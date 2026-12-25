@@ -26,6 +26,7 @@
 // Every frame is timed; the slowest ones (with the tags that were asking for frames, and the phase that cost most) feed ?perf.
 
 import { boundBy, type Bound } from './render-stats.ts';
+import { createDrift, splitFrames } from './frame-split.ts';
 import type { Ledger } from './ledger.ts';
 
 export const PHASES = ['engine', 'tween', 'camera', 'render', 'tags'] as const;
@@ -62,6 +63,9 @@ export type Draws = 'figure' | 'dom';
  * stall pauses a glide and the glide goes on from where it was.
  */
 export const MOTION_HITCH_MS = 50;
+// A motion hold that has run this many ms of motion is taken as leaked (a hidden tab or a frozen page does not age it). It keeps
+// its frames, so what it moves still arrives, but at the ambient pace. Nothing here runs a fifth as long; steady holds have no limit.
+const HOLD_MAX_MS = 120_000;
 /**
  * The order of the draws in the render phase. The charts draw BEFORE the 3D figure: a chart is drawn on the shared chart context and handed to its canvas as a bitmap
  * (ui/charts/gl.ts), and the hand-over waits until the GPU has done everything queued before it. Drawn after the figure, every chart waited for the figure's whole frame on the GPU
@@ -182,6 +186,9 @@ export function createClock(env: Env) {
   const holds = new Map<symbol, string>();
   const domHolds = new Set<symbol>();     // holds that move only the page around the figure (draws: 'dom'): they ask for frames, not for a redraw of the 3D
   const steady = new Set<symbol>();       // holds that last as long as something RUNS (a live Doppler, a running trace), not a motion the eye follows: they ask for frames, but `moving` does not count them
+  const due = new Map<symbol, number>();   // (the motion time, `ran`, at which each motion hold is over its limit)
+  const stale = new Set<symbol>();         // holds past their limit: asked for as ambient motion, and not `moving` any more
+  let ran = 0, staleFig = 0;               // (ms of motion the frames have counted; the stale holds that are for the figure)
   const asked = new Set<string>();       // one-frame invalidations made since the last frame started
   const askCounts = new Map<string, number>();   // (frames each asker was one of the askers of, since Reset: ?perf names who keeps the figure drawing)
   let nextAsked = new Set<string>();     // invalidations made while a frame runs: they ask for the following frame
@@ -193,21 +200,26 @@ export function createClock(env: Env) {
   let askedFigFull = false, nextFigFull = false, askedFigAmb = false, nextFigAmb = false;
   let figDue = 0;   // (the page time the next ambient-only figure frame is due)
   let frameFig = false, inFrame = false, figureDraws = 0, domFrames = 0;   // (this frame draws the 3D; a frame is running; counts for ?perf)
+  // (the 3D was asked for by a hold or an ordinary ask that is not the scene carrying its own motion on, invalidate's `self`)
+  let frameOther = false, askedOther = false, nextOther = false;
   // (the page time the next ambient frame is due: it moves by whole intervals, so 24 a second on a 60 Hz display is 2 and 3 ticks in turn, not 20)
   let ambientDue = 0;
   // (the shortest wait an ambient ask has named for itself (invalidate's `fps`), in the asks waiting and in the asks made while a frame ran; Infinity when none did)
   let askedMs = Infinity, nextMs = Infinity;
+  const drift = createDrift();   // (figure frames' waits through the session, for ?perf)
   let deferred = 0;                          // (animation callbacks that waited for the ambient interval and drew nothing, for ?perf)
+  let letGo = false;                         // (one did since the last frame: that gap was the clock's choice, whatever woke the next frame)
   let rafId = 0, running = false, last = 0, frame = 0, lastStart = 0;
   let floorMs = 0, floorAt = 0;   // (the frame floor: the lite figure's pacing, setFrameFloor)
   const behind = new Map<string, number>();   // (sheets that cover the figure, by tag: the slowest figure cadence each allows, ms)
   let behindMs = 0, behindAt = 0;
-  // (this frame's figure was held back by a sheet's cadence: an ask for the figure made while it runs (the scene's own "I moved") is carried to the next frame, never drawn in this one)
-  let behindNow = false;
+  let beforeRender = false;
   const ring = new Float32Array(RING);   // frame work times (ms)
   const gaps = new Float32Array(RING);
+  const idleKind = new Uint8Array(RING);   // (?perf's split, FrameSplit's bits: 1 ambient only, 2 asked after a let-go tick, 4 cards only, no figure)
   const realAt = new Float64Array(RING), realMs = new Float32Array(RING), worstPh = new Uint8Array(RING);   // (when each recent frame really ran, for naming what a long task was: frameAround)
   let ringAt = 0, drawn = 0, wokeAt = 0;
+  let framePaced = false;   // (the figure's frame being drawn waited for the clock's own pace: asked by ambient motion alone)
   let lastMs = 0, lastAmbient = false, lastFig = false;   // (the previous frame's work time, and whether it was an ambient-only frame: the next gap is then the clock's own choice)
   const slow: SlowFrame[] = [];
   let probe: (() => unknown) | null = null;   // (?perf and ?audit hand in a reader of the renderer's numbers: read only for a slow frame)
@@ -222,11 +234,43 @@ export function createClock(env: Env) {
   // (a stalled-frame cap in page ms: `realMs` at 1x times the speed, so the audit's 20x does not make every glide take twenty times the frames)
   const hitchCap = (realMs: number) => realMs * Math.max(1, scale);
   let lost = 0;   // (page ms that stalled frames did not count as motion: motionAt)
+  let motionMark: number | null = null;
+  // A start recorded between frames must already exclude the stall the next frame will discard.
+  const pendingLoss = (t: number) => motionMark === null ? 0 : Math.max(0, t - motionMark - hitchCap(MOTION_HITCH_MS));
+  function markMotion(t: number) {
+    lost += pendingLoss(t);
+    motionMark = t;
+  }
+  function motionAt(t?: number) {
+    if (inFrame && motionMark !== null) return Math.min(t ?? motionMark, motionMark) - lost;
+    const at = t ?? now();
+    // Hand-driven scene updates can supply dates beyond this clock's current frame.
+    if (!running || motionMark === null || (env === browserEnv && handTime) || (t !== undefined && t > now())) return at - lost;
+    // Skip mode replays the gap in substeps. A stamp between frames cannot get ahead of the first one.
+    if (skipOn) return Math.min(at, motionMark) - lost;
+    return at - lost - pendingLoss(at);
+  }
+  function changePace(at: number) {
+    if (!running || inFrame || motionMark === null) return;
+    markMotion(at);
+    last = at;
+  }
   const wanted = () => holds.size > 0 || asked.size > 0 || nextAsked.size > 0;
+
+  // (a hold past its limit stops counting as motion, and what waits on calm is told: clock/idle.ts)
+  function expire(): void {
+    for (const [key, at] of due) {
+      if (ran < at) continue;
+      due.delete(key); stale.add(key);
+      if (!domHolds.has(key)) staleFig++;
+      console.warn(`[clock] hold '${holds.get(key)}' is past its limit: taken as leaked, drawn at the ambient pace`);
+      if (holds.size - steady.size - stale.size === 0) for (const l of [...calmListeners]) l();
+    }
+  }
 
   function schedule() {
     if (rafId || !wanted()) return;
-    if (!running) { running = true; last = 0; wokeAt = now(); for (const l of listeners) l(true); }
+    if (!running) { running = true; last = 0; motionMark = null; wokeAt = now(); for (const l of listeners) l(true); }
     rafId = env.raf(run);
   }
 
@@ -238,43 +282,38 @@ export function createClock(env: Env) {
     // An ambient-only frame (asked, and only by ambient invalidations) waits for its interval: nothing is consumed or drawn, the next display tick asks again.
     // A hold, an ordinary invalidation or skip mode keep the display's rate.
     // (a frozen page keeps the display's rate too: its time never reaches the interval)
-    const ambientOnly = holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0);
-    if (last && !skipOn && frozenAt === null && ambientOnly && start < ambientDue - 1) { deferred++; rafId = env.raf(run); return; }
+    const lively = holds.size - stale.size;   // (the holds that keep the display's rate)
+    const ambientOnly = lively === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0 || stale.size > 0);
+    if (last && !skipOn && frozenAt === null && ambientOnly && start < ambientDue - 1) { deferred++; letGo = true; rafId = env.raf(run); return; }
     askedMs = Infinity; nextMs = Infinity;   // (answered by this frame)
     // The frame floor (lite figure): a vsync that falls inside the floor is let go by, the frame asked for waits for the next one. Real time, so the audit's
     // speed mode does not change it; half a vsync of slack, so 50 ms is every third frame at 60 Hz.
     if (floorMs > 0 && floorAt > 0) { const t = env.now(); if (t - floorAt < floorMs - FLOOR_SLACK_MS) { rafId = env.raf(run); return; } }
     if (floorMs > 0) floorAt = env.now();
-    const hold0 = holds.size > 0 || askedFull || nextFull || !(asked.size > 0 || nextAsked.size > 0);   // (not an ambient-only frame)
+    const hold0 = lively > 0 || askedFull || nextFull || !(asked.size > 0 || nextAsked.size > 0 || stale.size > 0);   // (not an ambient-only frame)
     const tags = [...holds.values(), ...asked, ...nextAsked];
     for (const t of new Set(tags)) askCounts.set(t, (askCounts.get(t) ?? 0) + 1);
     // (asked and nextAsked are both answered by this frame; an invalidate made while it runs asks for the next)
     nextAsked = new Set();
     askedFull = false; nextFull = false;   // (this frame answers everything asked so far, of either kind)
     // (a figure frame: a live hold or an ask for the figure; an ask for the figure made while this frame runs adds to it, invalidate / hold below)
-    const figFull = holds.size > domHolds.size || askedFigFull || nextFigFull, figAmb = askedFigAmb || nextFigAmb;
+    const figFull = holds.size - domHolds.size > staleFig || askedFigFull || nextFigFull, figAmb = askedFigAmb || nextFigAmb || staleFig > 0;
+    framePaced = !figFull;
     askedFigFull = false; nextFigFull = false; askedFigAmb = false; nextFigAmb = false; inFrame = true;
     // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
     // does not redraw the figure at the display's rate; skip mode draws every ask)
     frameFig = figFull || (figAmb && (skipOn || frozenAt !== null || start >= figDue - 1));
-    // (a sheet that covers the figure (setFigureBehind): the 3D is drawn at most once a `behindMs`, the ask carried to the next frame so the last picture is never stale; the page around it
-    // keeps the display's rate. Root cause of a hot iPhone with the Chart open, 2 Dec: the figure under the sheet drew 60 times a second, and the sheet's blur re-blurred it every time.)
-    behindNow = false;
-    if (frameFig && behindMs > 0 && !skipOn && behindAt > 0 && start - behindAt < behindMs - 1) {
-      frameFig = false; nextFigFull = true; nextAsked.add('figure-behind'); behindNow = true;
-    }
-    if (frameFig) behindAt = start;
-    if (frameFig) figDue = figFull || !figDue ? start + paceMs : Math.max(figDue + paceMs, start + paceMs * 0.5);
+    frameOther = holds.size > domHolds.size || askedOther || nextOther;
+    askedOther = false; nextOther = false;
+    beforeRender = true;
     const dtRaw = last ? start - last : 0;
     const info: FrameInfo = {
       time: start, dt: dtRaw, frame: frame++, prevMs: last ? lastMs : 0, prevFig: last ? lastFig : false,
       motionDt: frozenAt !== null ? 0 : dtRaw > 0 ? Math.min(dtRaw, hitchCap(MOTION_HITCH_MS)) : 16,
-      // (the gap before this frame was waited for on purpose when this frame or the one before it was ambient-only, and by the floor in the lite figure)
-      pace: Math.max(floorMs, hold0 && !lastAmbient ? 0 : paceMs),
+      // (the gap before this frame was waited for on purpose after an ambient-only frame or a let-go tick, for an ambient-only one, and by the lite floor)
+      pace: Math.max(floorMs, hold0 && !lastAmbient && !letGo ? 0 : paceMs),
     };
     last = start;
-    // (the one stall rule as a time line: what each stalled frame did not count as motion, summed, so motionAt() is page time with the stalls cut out)
-    if (!(skipOn && info.dt > SKIP_CHUNK * 1.5)) lost += Math.max(0, dtRaw - info.motionDt);
     // (a frame run for a hold or an ordinary ask restarts the count; an ambient one keeps to whole intervals, and never bursts after a stall)
     ambientDue = hold0 ? start + paceMs : Math.max(ambientDue + paceMs, start + paceMs * 0.5);
     asked.clear();
@@ -284,14 +323,26 @@ export function createClock(env: Env) {
       const n = Math.min(SKIP_MAX_STEPS, Math.ceil(info.dt / SKIP_CHUNK)), step = info.dt / n, t0 = info.time - info.dt;
       for (let i = 1; i < n; i++) {
         const sub: FrameInfo = { time: t0 + i * step, dt: step, motionDt: Math.min(step, hitchCap(MOTION_HITCH_MS)), frame: info.frame, prevMs: 0, prevFig: false, pace: 0 };
+        markMotion(sub.time);
         for (const p of SKIP_PHASES) for (const s of listOf(p)) { try { s.fn(sub); } catch (err) { console.error(`[clock] ${p} system threw`, err); } }
       }
-      lost += n * Math.max(0, step - Math.min(step, hitchCap(MOTION_HITCH_MS)));
       info.dt = step; info.motionDt = Math.min(step, hitchCap(MOTION_HITCH_MS));
     }
+    markMotion(start);
+    ran += info.motionDt;
     const phases = { engine: 0, tween: 0, camera: 0, render: 0, tags: 0 } as Record<Phase, number>;
     cost.clear();
     for (const p of PHASES) {
+      // Apply the sheet's cadence after the camera can request a draw, even on a frame that began for the page alone.
+      if (p === 'render') {
+        beforeRender = false;
+        if (frameFig && behindMs > 0 && !skipOn && behindAt > 0 && start - behindAt < behindMs - 1) {
+          frameFig = false; nextFigFull = true; nextOther ||= frameOther; nextAsked.add('figure-behind');
+        } else if (frameFig) {
+          behindAt = start;
+          figDue = figFull || !figAmb || !figDue ? start + paceMs : Math.max(figDue + paceMs, start + paceMs * 0.5);
+        }
+      }
       const t0 = now();
       let at = t0;
       for (const s of listOf(p)) {
@@ -311,8 +362,9 @@ export function createClock(env: Env) {
     lastMs = ms; lastAmbient = !hold0; lastFig = frameFig;
     const gap = lastStart ? start - lastStart : 0;
     lastStart = start;
+    if (gap > 0 && info.pace === 0 && info.prevFig) drift.add(start, gap);   // (no pause chosen: the frame before drew the figure)
     realAt[ringAt] = env.now() - ms / scale; realMs[ringAt] = ms / scale; worstPh[ringAt] = worstPhase(phases);
-    ring[ringAt] = ms; gaps[ringAt] = gap; ringAt = (ringAt + 1) % RING; drawn++;
+    ring[ringAt] = ms; gaps[ringAt] = gap; idleKind[ringAt] = (hold0 ? (letGo ? 2 : 0) : 1) | (frameFig ? 0 : 4); letGo = false; ringAt = (ringAt + 1) % RING; drawn++;
     // (the part of the gap the clock chose itself, the ambient cadence or the lite floor (info.pace), is no wait on anything: 24 ambient frames a second have 42 ms gaps, which were each
     // counted as "waited on the GPU or compositor" in ?perf, 3 Dec)
     // (and so is the frame before's own work: what is left of the gap is the wait that no frame's work filled, 6 Dec)
@@ -329,8 +381,9 @@ export function createClock(env: Env) {
         const kept = slow.filter((f) => keep.has(f)); slow.length = 0; slow.push(...kept);
       }
     }
+    if (due.size) expire();
     if (wanted()) schedule();
-    else { running = false; lastStart = 0; lastMs = 0; lastAmbient = false; lastFig = false; for (const l of listeners) l(false); }
+    else { running = false; letGo = false; lastStart = 0; lastMs = 0; lastAmbient = false; lastFig = false; for (const l of listeners) l(false); }
   }
 
   return {
@@ -348,15 +401,22 @@ export function createClock(env: Env) {
       if (!inFrame) return;
       for (const [k, v] of parts) if (v > 0) { const key = `${phase}: ${owner} ${k}`; cost.set(key, (cost.get(key) ?? 0) + v); }
     },
-    /** Ask for frames for as long as the hold lives. `tag` names the asker in ?perf. */
-    hold(tag: string, o: { steady?: boolean; draws?: Draws } = {}): Hold {
+    /** Ask for frames for as long as the hold lives. `tag` names the asker in ?perf; `maxMs`, the motion it may run before it is taken as leaked. */
+    hold(tag: string, o: { steady?: boolean; draws?: Draws; maxMs?: number } = {}): Hold {
       const key = Symbol(tag);
       holds.set(key, tag);
-      if (o.steady) steady.add(key);
-      // (a hold for the figure taken inside a frame draws that frame too, unless a sheet's cadence held it back: the hold itself asks again next frame)
-      if (o.draws === 'dom') domHolds.add(key); else if (inFrame && !behindNow) frameFig = true;
+      if (o.steady) steady.add(key); else due.set(key, ran + (o.maxMs ?? HOLD_MAX_MS));
+      if (o.draws === 'dom') domHolds.add(key); else if (beforeRender) frameFig = frameOther = true;
       schedule();
-      return { release: () => { domHolds.delete(key); const was = steady.delete(key); if (holds.delete(key) && !was && holds.size - steady.size === 0) for (const l of [...calmListeners]) l(); } };
+      const release = (): void => {
+        due.delete(key);
+        const wasStale = stale.delete(key);
+        if (wasStale && !domHolds.has(key)) staleFig--;
+        domHolds.delete(key);
+        const was = steady.delete(key);
+        if (holds.delete(key) && !was && !wasStale && holds.size - steady.size - stale.size === 0) for (const l of [...calmListeners]) l();
+      };
+      return { release };
     },
     /** Ask for frames for `ms` milliseconds (a motion whose length is known). */
     frameFor(tag: string, ms: number, o: { draws?: Draws } = {}) {
@@ -374,9 +434,9 @@ export function createClock(env: Env) {
     /** Motion time at page time `t` (default now): page time with every stall cut to the one stall rule's MOTION_HITCH_MS, so a timed move that reads its progress as
      *  `motionAt(now) - motionAt(start)` pauses where it stood across a stall, as `f.motionDt` does, instead of jumping (review A8-02). Off the clock's frames (a node test
      *  turning time by hand) it is page time itself. */
-    motionAt: (t: number = now()) => t - lost,
+    motionAt,
     /** Skip mode: one drawn frame runs the motion systems in steps of SKIP_CHUNK ms, so every glide lands in a frame (the audit's Animations: Skipped, with a big scale). */
-    setSkip(on: boolean) { skipOn = on; },
+    setSkip(on: boolean) { if (on !== skipOn) changePace(now()); skipOn = on; },
     get skipping() { return skipOn; },
     /**
      * Freeze (the snapshot tool, docs/snapshot.md): page time stands still at the moment of the call. `now()` and every frame's `time` read that moment,
@@ -386,8 +446,9 @@ export function createClock(env: Env) {
      */
     freeze(on: boolean) {
       if (on === (frozenAt !== null)) return;
-      if (on) frozenAt = now();
-      else { const at = frozenAt!; frozenAt = null; page0 = at; real0 = env.now(); last = 0; }
+      if (on) { frozenAt = now(); changePace(frozenAt); }
+      else { const at = frozenAt!; frozenAt = null; page0 = at; real0 = env.now(); }
+      last = 0;
       this.invalidate('freeze');
     },
     get frozen() { return frozenAt !== null; },
@@ -395,7 +456,9 @@ export function createClock(env: Env) {
     setDrawing(on: boolean) { drawing = on; if (on) this.invalidate('drawing'); },
     setScale(n: number) {
       const k = Number.isFinite(n) && n > 0 ? n : 1;
-      page0 = now(); real0 = env.now(); scale = k;
+      page0 = now(); real0 = env.now();
+      if (k !== scale) changePace(page0);
+      scale = k;
     },
     /** Run `fn` after `ms` of PAGE time (1/scale of the wall time, never under 16 ms for a short wait). Holds no frames. Returns an id for cancel(). `tag` names it in ?perf. */
     after(fn: (...a: never[]) => void, ms: number, tag = 'after'): TimerId {
@@ -429,20 +492,19 @@ export function createClock(env: Env) {
       if (t) { timers.delete(id.key); t.cancel(); }
     },
     /** Ask for exactly one more frame. */
-    invalidate(tag: string, o: { ambient?: boolean; draws?: Draws; fps?: number } = {}) {
-      const full = !o.ambient, fig = o.draws !== 'dom';
+    invalidate(tag: string, o: { ambient?: boolean; draws?: Draws; fps?: number; self?: boolean } = {}) {
+      const full = !o.ambient, fig = o.draws !== 'dom', other = full && fig && !o.self;
       // (an ambient ask may name the pace it needs, `fps`: the frame waits the shortest interval any of its asks named, never longer than the clock's ambient one)
       const ms = !full && o.fps !== undefined && Number.isFinite(o.fps) && o.fps > 0 ? 1000 / o.fps : Infinity;
-      if (running && rafId === 0) {
+      if (inFrame) {
         nextMs = Math.min(nextMs, ms);
+        if (other) { nextOther = true; if (beforeRender) frameOther = true; }
         nextAsked.add(tag);
         if (full) nextFull = true;
-        // (an ordinary ask for the figure made in a frame, before its render phase, makes this frame a figure frame too; an ambient one waits for its interval.
-        // Not a frame a sheet's cadence held back (setFigureBehind): the ask waits for the frame whose turn it is. Root cause, 3 Dec: the scene's own "I moved", asked in the
-        // camera phase, drew every frame under the Chart on a phone while the model played: 2422 of 2422 frames drew the figure, and the sheet's blur re-blurred each one.)
-        if (fig) { if (full) { nextFigFull = true; if (!behindNow) frameFig = true; } else nextFigAmb = true; }
+        if (fig) { if (full) { nextFigFull = true; if (beforeRender) frameFig = true; } else nextFigAmb = true; }
       } else {
         askedMs = Math.min(askedMs, ms);
+        askedOther ||= other;
         asked.add(tag);
         if (full) askedFull = true;
         if (fig) { if (full) askedFigFull = true; else askedFigAmb = true; }
@@ -459,13 +521,16 @@ export function createClock(env: Env) {
      * False for a frame asked only by the page around it (`draws: 'dom'`).
      */
     get figureFrame() { return frameFig; },
+    /** The 3D is drawn this frame for the scene's own motion alone (ambient, or its `self` ask): no hold and no other asker changed it (scene/organ-still.ts). */
+    get figureSceneOnly() { return frameFig && !frameOther; },
+    get pacedFrame() { return framePaced; },
     /** How many holds are live: a tween, a camera move, a gesture, a deck entry or an instrument asking for frames as long as it moves (not the one-frame invalidations of the ambient flow). 0 is "nothing is moving". */
     get held() { return holds.size; },
-    /** How many MOTION holds are live (a tween, a camera move, a gesture, a card glide): `held` less the steady ones (`hold(tag, { steady: true })`: an instrument that runs). 0 is "nothing the eye follows is moving";
-     *  the background slot (clock/idle.ts) waits on this, so a live Doppler or a running trace never parks the page's background work. */
-    get moving() { return holds.size - steady.size; },
+    /** How many MOTION holds are live (a tween, a camera move, a gesture, a card glide): `held` less the steady and the stale ones. 0 is "nothing
+     *  the eye follows is moving"; the background slot (clock/idle.ts) waits on this, so a live Doppler or trace never parks the background work. */
+    get moving() { return holds.size - steady.size - stale.size; },
     /** The tags of the motion holds live now (what parks the background slot, for ?perf). */
-    movingTags(): string[] { const out: string[] = []; for (const [k, t] of holds) if (!steady.has(k)) out.push(t); return out; },
+    movingTags(): string[] { const out: string[] = []; for (const [k, t] of holds) if (!steady.has(k) && !stale.has(k)) out.push(t); return out; },
     /** Called each time the last live MOTION hold lets go (steady holds do not count). Returns its remover. */
     onCalm(fn: () => void) { calmListeners.add(fn); return () => { calmListeners.delete(fn); }; },
     /** Whether the loop is awake (frames being drawn). */
@@ -476,14 +541,16 @@ export function createClock(env: Env) {
       const q = (p: number) => (n ? times[Math.min(n - 1, Math.floor(p * n))]! : 0);
       return {
         timers: [...timers.values()].map((t) => t.tag), framesDrawn: drawn, windowFrames: n, p50: q(0.5), p95: q(0.95), max: n ? times[n - 1]! : 0,
-        figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], asked: [...asked, ...nextAsked], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
+        split: splitFrames(ring, gaps, idleKind, ringAt, drawn), drift: drift.read(),
+        figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], stale: [...stale].map((k) => holds.get(k)!), asked: [...asked, ...nextAsked],
+        ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
         typical: typicalNow(typical, drawn),
         askedBy: [...askCounts].sort((a, b) => b[1] - a[1]).slice(0, 14),
       };
     },
     resetStats() {
-      ledger?.reset(); typical.clear(); askCounts.clear(); figureDraws = 0; domFrames = 0; deferred = 0;
-      ring.fill(0); gaps.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0;
+      ledger?.reset(); typical.clear(); askCounts.clear(); drift.clear(); figureDraws = 0; domFrames = 0; deferred = 0;
+      ring.fill(0); gaps.fill(0); idleKind.fill(0); ringAt = 0; drawn = 0; slow.length = 0; boundCpu = 0; boundGpu = 0;
     },
     /**
      * One drawn frame in this many ms of real time at the most (0: every frame the display gives, the default). The lite figure sets it (state/lite.ts

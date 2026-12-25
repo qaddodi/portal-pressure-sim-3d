@@ -2,7 +2,7 @@
 // another slide's case as if it were hers (notes review 17 Dec 2026, Stiffness Fig. 9). A slide that has a case keeps its dot.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STIFFNESS } from '../src/decks/rw/copied/stiffness.ts';
+import { STIFFNESS } from '../src/decks/rw/kit/stiffness.ts';
 import { printsOf } from '../src/ui/cards/picture-prints.ts';
 import { ZONES, zonesFrame } from '../src/ui/charts/criteria/zones.ts';
 import { ctxOf } from './charts-helpers.ts';

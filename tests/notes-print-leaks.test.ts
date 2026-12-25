@@ -7,8 +7,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { monitorFrame } from '../src/ui/tests/ir/monitor.ts';
-import { newWave } from '../src/ui/tests/copied/hvpg-clock.copied.js';
-import { scriptById, SCRIPT_IDS } from '../src/ui/tests/ir/copied/reading-scripts.copied.js';
+import { newWave } from '../src/ui/tests/kit/hvpg-clock.js';
+import { scriptById, SCRIPT_IDS } from '../src/ui/tests/ir/kit/reading-scripts.js';
 import { flowsSummary, FLOWS_TITLE } from '../src/ui/charts/flows/parts.ts';
 import { createServer } from 'vite';
 import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';

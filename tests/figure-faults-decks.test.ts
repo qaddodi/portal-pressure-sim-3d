@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { loadSource } from '../src/decks/source.ts';
 import { AG_IDS } from '../src/decks/ag/raw.ts';
-import { RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { NW_IDS } from '../src/decks/nw/raw.ts';
 import { judgeNumbers, mentionsOf } from '../src/ui/debug/audit/figure-faults.ts';
 

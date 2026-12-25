@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { AG_IDS, loadAgDeck } from '../src/decks/ag/index.ts';
 import { HP_IDS, loadHpDeck } from '../src/decks/hp/index.ts';
-import { RW_IDS, RW_LOADERS } from '../src/decks/rw/copied/index.ts';
+import { RW_IDS, RW_LOADERS } from '../src/decks/rw/kit/index.ts';
 import { loadSource } from '../src/decks/source.ts';
 import { PTIPS } from '../src/clinical/source.ts';
 
@@ -38,11 +38,12 @@ test('no talk names a guideline other than Baveno VIII on screen (speaker notes 
   assert.deepEqual(bad, []);
 });
 
-test('the sources moved to the notes: the speaker notes still name AASLD, EASL and WSACS where the slides lean on them', () => {
+test('the sources moved to the notes: the speaker notes still name AASLD and EASL where the slides lean on them', () => {
   const notes: { at: string; text: string }[] = [];
   for (const { id, deck } of DECKS) walk(deck, id, [], notes);
   const all = notes.map((n) => n.text).join('\n');
-  for (const name of ['AASLD 2024', 'AASLD 2021', 'EASL 2025', 'WSACS']) assert.ok(all.includes(name), `${name} is named in a note`);
+  // (WSACS left with Kidney's pressure slide, 23 Dec)
+  for (const name of ['AASLD 2024', 'AASLD 2021', 'EASL 2025']) assert.ok(all.includes(name), `${name} is named in a note`);
   const of = (deck: string, slide: string) => notes.find((n) => n.at.startsWith(`${deck}.slides[`) && n.at.endsWith('.notes') && DECKS.find((d) => d.id === deck) && (DECKS.find((d) => d.id === deck)!.deck as { slides: { id: string; notes: string }[] }).slides.find((s) => s.id === slide)?.notes === n.text)?.text ?? '';
   assert.match(of('stiffness', 'path'), /rule of five/);
   assert.match(of('prehepatic', 'anticoag'), /EASL 2025/);
@@ -73,11 +74,10 @@ test('preemptive TIPS HVPG threshold is written ≥20 mmHg in the teaching decks
 
 // The same rule for the app's own words: About, the menu's thresholds line, the tile help, the chart gallery and the flowcharts. About's reference list keeps its
 // citations (a journal citation is not guidance), so a string there may name another society only when it is written as a citation.
-import { ABOUT, PRIVACY } from '../src/ui/shell/about.copied.ts';
+import { ABOUT, PRIVACY } from '../src/ui/shell/about.ts';
 import { UI } from '../src/ui/strings.generated.ts';
-import { CATALOG } from '../src/ui/charts/gallery/catalog.generated.ts';
 import { ALGOS } from '../src/ui/charts/path/path-data.generated.js';
-import { TILE } from '../src/ui/deck/from2d/table-marks.js';
+import { TILE } from '../src/ui/deck/kit/table-marks.js';
 import { LESION } from '../src/engine/hales/portal/inverse-families.js';
 
 const CITATION = /\b(Hepatology|J Hepatol)\b[^.]*\b20\d\d\s*[;,]/;
@@ -91,8 +91,7 @@ test('About, the menu strings, the tile help and the engine words name no guidel
   assert.deepEqual(bad, []);
 });
 
-test('the chart gallery and the flowcharts carry no AASLD chart: Baveno VIII is the only guideline drawn', () => {
-  assert.deepEqual(CATALOG.filter((e) => /aasld/i.test(JSON.stringify(e))).map((e) => e.id), []);
+test('the flowcharts carry no AASLD chart: Baveno VIII is the only guideline drawn', () => {
   assert.ok(!('aasld' in (ALGOS as Record<string, unknown>)), 'no aasld flowchart');
 });
 

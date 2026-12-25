@@ -1,4 +1,5 @@
 import { raisesOnly, printedEnds, seenAcross, readingsApart, readingsEase } from './roll-reserve.ts';
+import { plainWords } from '../../decks/screen-cuts.ts';
 import { Fragment, useMemo, useRef, type CSSProperties } from 'react';
 import type { EqPart, Slide } from '../../decks/schema.ts';
 import { eqClassOf } from '../../decks/eq-tone.ts';
@@ -6,9 +7,10 @@ import { Line } from './Line.tsx';
 import { sentences } from './pages.ts';
 import { titleText, titleEms } from './title-breaks.ts';
 import { useUi } from '../ui-store.ts';
-import { NameTab, nameTabOf } from './NameTab.tsx';
+import { NameTab, useShortTab } from './NameTab.tsx';
 import { SlideControls, LapseRow } from './SlideControls.tsx';
 import { ProcRow } from './ProcRow.tsx';
+import { ResponderRuler } from './ResponderRuler.tsx';
 import { useProc } from '../deck/procs-state.ts';
 import { wordsAhead } from '../deck/step-words.ts';
 import type { Deck } from '../../decks/schema.ts';
@@ -16,12 +18,16 @@ import { useVariant } from '../talk/variant-words.ts';
 import { useWarm, movesModel } from '../talk/controls-run.ts';
 import { movesReadings } from '../../decks/controls.ts';
 import { variantsOf, idOf } from './variants.ts';
+import { lessonOf } from './trial-lesson.ts';
+import { mergedTrialOf, fitOf } from './trial-merge.ts';
+import { trialOf } from '../charts/trial/model.ts';
+import { TrialTop, TrialFit } from './TrialMerged.tsx';
 import { cardFields, railName } from './card-fields.ts';
 import { richOf } from '../text/rich.ts';
 import { useStates } from '../../decks/hp/calc.ts';
-import { copiedOf } from '../../decks/hp/copied-of.ts';
-import { deltaFpAt } from './tiles-2d.ts';
-import { tileShown } from '../deck/from2d/table-marks.js';
+import { copiedOf, copiedSlideOf } from '../../decks/hp/copied-of.ts';
+import { deltaFpAt } from './counts-from.ts';
+import { tileShown } from '../deck/kit/table-marks.js';
 import type { CopiedSlide } from '../../decks/hp/types.ts';
 import { mergeStates } from '../charts/baked/view.ts';
 import { modelLines } from '../charts/flowtime/model.ts';
@@ -31,7 +37,7 @@ import { valueText, VALUE_PENDING } from '../text/tokens.ts';
 /** The room each side of a sign in an equation. */
 const SIGN_GAP = '0.25em';
 const eqClass = (p: EqPart) => eqClassOf(p.tone);
-/** A slide's equation parts as MathML (2D `.pz-eq > math`): names, numbers, signs, subscripts and fractions, in 2D's own tags. */
+/** A slide's equation parts as MathML: names, numbers, signs, subscripts and fractions, in its own tags. */
 function EqParts({ parts }: { parts: readonly EqPart[] }) {
   // (a sign's room is two explicit spaces of one width round an operator with none of its own: the browsers' operator dictionaries and `lspace`/`rspace` differ (on iOS "WHVP − FHVP" printed tight on the left of the minus and wide on the right), a space element does not)
   return <>{parts.map((p, i) => p.tag === 'mo' ? <Fragment key={i}><mspace width={SIGN_GAP} /><mo form="infix" lspace="0" rspace="0">{p.text}</mo><mspace width={SIGN_GAP} /></Fragment>
@@ -41,8 +47,9 @@ function EqParts({ parts }: { parts: readonly EqPart[] }) {
     : <mi key={i} className={eqClass(p)}>{p.text}</mi>)}</>;
 }
 
-export function TeachingCard({ slide, deck, read, fp, trim = false, panel = false }: { slide: Slide; deck?: Deck; read: (k: string, at?: string) => number | null | undefined; /** the slide's readings (the colour of a value's pill) */ fp?: Readonly<Record<string, number | null | undefined>>; trim?: boolean; /** 2D's visual panel: the head only (title, equation, line, caveat, cite) in `.pz-ph`; the table or chart follows it */ panel?: boolean }) {
-  // a compare button that switches the patient brings its own words (2D variantWords); a new slide shows its own
+// lint-ok long-line: as it stood, one word changed
+export function TeachingCard({ slide, deck, read, fp, trim = false, panel = false }: { slide: Slide; deck?: Deck; read: (k: string, at?: string) => number | null | undefined; /** the slide's readings (the colour of a value's pill) */ fp?: Readonly<Record<string, number | null | undefined>>; trim?: boolean; /** the visual panel: the head only (title, equation, line, caveat, cite) in `.pz-ph`; the table or chart follows it */ panel?: boolean }) {
+  // a compare button that switches the patient brings its own words; a new slide shows its own
   const variant = useVariant((v) => (deck && v.key === `${deck.id}/${slide.id}` ? v.words : null));
   // (a slide that plays a procedure says what it will do until the figure shows the result: step-words.ts)
   // (a card that is leaving keeps the step it was on, so its words do not change as it fades out)
@@ -53,7 +60,9 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   const ahead = !variant && wordsAhead(slide, step);
   const own = ahead ? { ...slide, line: slide.lineAhead! } : slide;
   const shown = variant ? { ...slide, title: variant.title, line: variant.line, kicker: variant.kicker, ...(variant.site ? { site: variant.site } : {}) } : own;
-  const text = sentences(shown.line).join(' ');
+  // (a question card whose own words are all said on the part before it says the trial's lesson instead of an empty middle: trial-lesson.ts)
+  const lesson = lessonOf(deck, slide);
+  const text = sentences(shown.line).join(' ') || lesson;
   const f = cardFields(deck, slide, shown), tab = f.tab;
   // every set of words the compare buttons can show stands in one grid cell (the title, the line), the shown one at full opacity: the card's height is the tallest's, taken once before it shows, and a press cross-fades
   const all = variantsOf(slide, deck), here = idOf(shown);
@@ -74,6 +83,14 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   // (roll-reserve.ts: only a slider or a strain can take a reading far from where it stands, so only they hold a minus slot; a time-lapse's readings hold the width of the widest they take on its days, not a padded one)
   const live = slides || !!ctl?.strain, raises = raisesOnly(ctl);
   const liveStates = useStates((st) => (deck ? st.results[deck.id] : undefined));
+  // (a wide screen's question card says its trial itself, the data card folded in: trial-merge.ts)
+  const mergedId = useUi((x) => (panel ? null : mergedTrialOf(deck, slide, x.vp)?.id ?? null));
+  const merged = trialOf(mergedId);
+  const trialFit = useMemo(() => {
+    const cs = merged && deck ? copiedSlideOf(deck.id, slide) : null, tool = cs?.tool as Record<string, unknown> | undefined;
+    const states = deck ? mergeStates(deck.id, liveStates) as readonly ({ fp?: Record<string, unknown>; params?: unknown } | undefined)[] | undefined : undefined;
+    return merged && tool && deck ? fitOf(merged, tool, (fp ?? null) as Record<string, unknown> | null, states, copiedOf(deck.id)?.slides ?? []) : null;
+  }, [merged, deck, slide, fp, liveStates]);
   const seen = useMemo(() => {
     const idx = deck ? deck.slides.findIndex((x) => x.id === slide.id) : -1;
     const states = deck ? mergeStates(deck.id, liveStates) as readonly ({ fp?: Record<string, number | null | undefined>; start?: { fp?: Record<string, number | null | undefined> }; trail?: unknown } | undefined)[] | undefined : undefined;
@@ -109,22 +126,34 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
   }, [deck, slide.id, fp, liveStates]);
   // (a title's short last word is glued to the one before it only where the card's line is long enough for that to cost little: title-breaks.ts GLUE_MIN_EMS)
   const ems = useUi((s) => titleEms(s.vp));
-  const titles = (Tag: 'h1' | 'h2', style?: CSSProperties) => many
+  const oneTab = useShortTab(), also = oneTab ? null : tab?.also ?? null;
+  const titles = (Tag: 'h2', style?: CSSProperties) => many
     ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here; return <Tag key={idOf(w)} className="pz-h" style={style} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>{titleText(w.title, ems)}</Tag>; })}</div>
     : <Tag className="pz-h" style={style}>{titleText(shown.title, ems)}</Tag>;
+  // (a slide whose larger words no cut fits keeps them at the Normal size: screen-cuts.ts plainWords)
+  const plain = deck && plainWords(deck.id, slide.id) ? { 'data-plain': '' } : null;
+  const lineOf = (w: (typeof list)[number]) => {
+    const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w });
+    if (!t) return null;
+    return (
+      <p key={idOf(w)} className="pz-line" {...plain} data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}>
+        <Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still || apart} seen={apart ? undefined : seen} minus={live} raises={raises} eases={eases} />
+      </p>
+    );
+  };
   const lines = () => many
-    ? <div className="pz-vars">{list.map((w) => { const on = idOf(w) === here, t = on ? text : sentences(w.line).join(' '), g = on ? f : cardFields(deck, slide, { ...slide, ...w }); return t ? <p key={idOf(w)} className="pz-line" data-var={on ? 'on' : 'off'} {...(on ? null : { 'aria-hidden': true, inert: true })}><Line text={t} read={read} slide={rich} fp={rated} pill={g.pill} still={still || apart} seen={apart ? undefined : seen} minus={live} raises={raises} eases={eases} /></p> : null; })}</div>
-    : text ? <p className="pz-line"><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
+    ? <div className="pz-vars">{list.map(lineOf)}</div>
+    : text ? <p className="pz-line" {...plain}><Line text={text} read={read} slide={rich} fp={rated} pill={f.pill} still={still} seen={seen} minus={live} raises={raises} /></p> : null;
   const eq = slide.eq;
   const rich = richOf(slide);
-  // the title's one step down when a sideways phone has no wider column left: 2D's own knob for it (--pz-tk), set from the trimmed size
+  // the title's one step down when a sideways phone has no wider column left: its own knob for it (--pz-tk), set from the trimmed size
   const kick: CSSProperties | undefined = trim ? { ['--pz-tk' as string]: 'var(--pz-tk-trim)' } : undefined;
   if (panel) {
     return (
       <>
         {deck && <NameTab deck={deck} air={false} />}
         <div className="pz-ph">
-          {titles('h1')}
+          {titles('h2')}
           {eq && slide.eq && (
             <div className="pz-eq" role="math" aria-label={slide.eq.map((p) => (p.sub ? `${p.text} ${p.sub}` : p.text)).join(' ')}>
               <math><mrow><EqParts parts={slide.eq} /></mrow></math>
@@ -141,12 +170,12 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
     <>
       {deck && <NameTab deck={deck} />}
       {tab ? (
-        <span className="pz-sitetab" data-site={tab.site} data-rail={tab.rail ? '' : undefined} data-also={tab.also ? '' : undefined} aria-hidden="true">
+        <span className="pz-sitetab" data-site={tab.site} data-rail={tab.rail ? '' : undefined} data-also={also ? '' : undefined} aria-hidden="true">
           {tab.name}
-          {tab.also ? <span className="pz-tabalso" data-site={tab.also.site}>{tab.also.name}</span> : null}
+          {also ? <span className="pz-tabalso" data-site={also.site}>{also.name}</span> : null}
         </span>
       ) : null}
-      {/* 2D's words card has no kicker row: the slide's name is its title (presenter-question.js). A card never pages (owner, 28 Nov): words that do not fit are cut into more slides, decks/overlay.ts (amendSplitPages). */}
+      {/* the words card has no kicker row: the slide's name is its title (presenter-question.js). A card never pages (owner, 28 Nov): extra words become more slides (amendSplitPages). */}
       {titles('h2', kick)}
       {eq && slide.eq && (
         <div className="pz-eq" role="math" aria-label={slide.eq.map((p) => (p.sub ? `${p.text} ${p.sub}` : p.text)).join(' ')}>
@@ -154,6 +183,8 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
         </div>
       )}
       {eq && slide.eqLegend && <p className="dp-eqnote">{slide.eqLegend}</p>}
+      {merged ? <TrialTop t={merged} /> : null}
+      {merged ? <TrialFit fit={trialFit} /> : null}
       {lines()}
       {f.sides.length ? (
         <div className="pz-sides" role="group" aria-label="What each guideline says">
@@ -164,6 +195,7 @@ export function TeachingCard({ slide, deck, read, fp, trim = false, panel = fals
       {f.cite ? <p className="pz-cite">{f.cite}</p> : null}
       {deck && slide.lapse ? <LapseRow slide={slide} deck={deck} /> : null}
       {deck ? <ProcRow slide={slide} deck={deck} /> : null}
+      {slide.ruler ? <ResponderRuler slide={slide} read={read} /> : null}
       {deck && slide.controls ? <SlideControls slide={slide} deck={deck} /> : null}
       {f.rail ? (
         <div className={f.rail.cls} role="img" aria-label={f.rail.label}>

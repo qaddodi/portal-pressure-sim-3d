@@ -1,9 +1,13 @@
 // Review 3 Dec, items 5 and 8: a worker that never answers rejects its waiting requests (the page says the engine stalled and never hangs); a frame built for the patient being left never puts that
 // patient's parameters over the new one's; the page tells the engine when it is hidden and when it has painted.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { EngineClient, linkPage, type WorkerLike } from '../src/engine/client.ts';
-import { adoptFrame, patient, setParams, resetParamsRev } from '../src/engine/store.ts';
+import { adoptFrame, patient, setParams, resetParamsRev, useEngine, latest } from '../src/engine/store.ts';
+import { bootEngine, engine } from '../src/engine/boot.ts';
+import { createAppCore } from './helpers/app-worker.ts';
+import { loadPatient } from '../src/ui/patients/index.ts';
 
 function fakeWorker() {
   const sent: Array<{ type: string; reqId?: number; [k: string]: unknown }> = [];
@@ -76,9 +80,72 @@ test('switching A then B fast: a frame in flight for A never lands A\'s paramete
   w.say({ type: 'presetLoaded', id: 'B', params: { who: 'B' }, reqId: w.sent[1]!.reqId } as never);
   await Promise.all([a, b]);
   assert.equal(c.switching, false);
-  setParams({ who: 'B' });               // (loadPatient lands the answer's own parameters)
+  setParams({ who: 'B' } as object as Params);               // (loadPatient lands the answer's own parameters)
   w.say(frame('B'));
   assert.deepEqual(pageParams, { who: 'B' }, 'frames after both answers carry on as before');
+});
+
+// M3 (20 Dec audit): a stall rejected the switch for the page while the worker went on to load patient B; its late frames were adopted under patient A's labels.
+function lateSwitch(opts: { put?: () => Promise<boolean> } = {}) {
+  const w = fakeWorker(), t = fakeTimers(), seen: Array<{ who: string; foreign: boolean }> = [], crashed: string[] = [];
+  let puts = 0;
+  const c = new EngineClient(w, {
+    onFrame(f, foreign) { seen.push({ who: (f as unknown as { who: string }).who, foreign: !!foreign }); }, onCrash: (m) => crashed.push(m), after: t.after, stallMs: 1000,
+    onForeignPatient: opts.put ? () => { puts++; return opts.put!(); } : undefined,
+  });
+  const frame = (who: string) => ({ type: 'frame', who, metrics: {} }) as never;
+  return { w, t, c, seen, crashed, frame, puts: () => puts };
+}
+
+test('a switch the stall gave up on is still the worker\'s work: switching stays on, and when B arrives late the page puts A back and no B frame is taken in', async () => {
+  let release!: (ok: boolean) => void;
+  const x = lateSwitch({ put: () => new Promise<boolean>((r) => { release = r; }) });
+  const p = x.c.request({ type: 'preset', id: 'B' } as never).then(() => 'loaded', (e: Error) => e.message);
+  x.w.say(x.frame('A'));
+  x.t.tick(1001);
+  assert.match(await p, /did not answer/, 'the page\'s wait is over');
+  assert.equal(x.c.switching, true, 'the worker is still loading B: frames still do not land parameters');
+  x.w.say(x.frame('A'));
+  assert.deepEqual(x.seen.map((s) => s.foreign), [false, false], 'frames before the answer are A\'s: taken in as ever');
+  x.w.say({ type: 'presetLoaded', id: 'B', params: { who: 'B' }, reqId: x.w.sent[0]!.reqId } as never);
+  assert.equal(x.puts(), 1, 'the worker now holds B, which the labels never named: the page is asked to put A back');
+  assert.equal(x.c.switching, false, 'the late answer settled the switch');
+  x.w.say(x.frame('B')); x.w.say(x.frame('B'));
+  assert.deepEqual(x.seen.slice(2), [{ who: 'B', foreign: true }, { who: 'B', foreign: true }], 'B\'s frames are marked: the page takes in nothing of them');
+  release(true); await new Promise((r) => setImmediate(r));
+  x.w.say(x.frame('A'));
+  assert.deepEqual(x.seen.at(-1), { who: 'A', foreign: false }, 'once A is back frames carry on as before');
+  assert.deepEqual(x.crashed, []);
+});
+
+test('a late answer for a switch with no page hook, or with a hook that cannot put the patient back, never leaves the wrong patient on show: the client crashes', async () => {
+  for (const put of [undefined, () => Promise.resolve(false), () => Promise.reject(new Error('stalled again'))]) {
+    const x = lateSwitch(put ? { put } : {});
+    const p = x.c.request({ type: 'preset', id: 'B' } as never).catch(() => 'rejected');
+    x.t.tick(1001); await p;
+    x.w.say({ type: 'presetLoaded', id: 'B', params: {}, reqId: x.w.sent[0]!.reqId } as never);
+    await new Promise((r) => setImmediate(r));
+    assert.equal(x.crashed.length, 1, 'the page says so and offers Reload');
+    assert.match(x.crashed[0]!, /different patient/);
+  }
+});
+
+test('a late switch answer while another switch waits puts nothing back (the newer one decides the patient); a late refusal puts nothing back (the worker never left A)', async () => {
+  const x = lateSwitch({ put: () => Promise.resolve(true) });
+  const b = x.c.request({ type: 'preset', id: 'B' } as never).catch(() => 0);
+  x.t.tick(1001); await b;
+  const c2 = x.c.request({ type: 'preset', id: 'C' } as never);   // (the learner chose C meanwhile)
+  x.w.say({ type: 'presetLoaded', id: 'B', params: {}, reqId: x.w.sent[0]!.reqId } as never);
+  assert.equal(x.puts(), 0, 'C is still asked');
+  assert.equal(x.c.switching, true);
+  x.w.say({ type: 'presetLoaded', id: 'C', params: {}, reqId: x.w.sent[1]!.reqId } as never);
+  await c2;
+  assert.equal(x.c.switching, false); assert.equal(x.puts(), 0, 'C landed, the labels follow it');
+  const y = lateSwitch({ put: () => Promise.resolve(true) });
+  const p = y.c.request({ type: 'preset', id: 'B' } as never).catch(() => 0);
+  y.t.tick(1001); await p;
+  y.w.say({ type: 'error', message: 'no such patient', reqId: y.w.sent[0]!.reqId } as never);
+  assert.equal(y.puts(), 0); assert.equal(y.c.switching, false);
 });
 
 test('a refused switch is no longer pending', async () => {
@@ -145,4 +212,34 @@ test('the real host stops ticking and posting when it is told the page is hidden
   await core.handle({ type: 'visibility', visible: true });
   assert.equal((await stats(4)).ticking, true, 'shown again, it ticks');
   core.dispose();
+});
+
+test('end to end: a switch to B that the stall gave up on loads late, and the figure, the numbers and the labels stay on A', async () => {
+  // The real host behind a worker whose answer to the switch is held back past the stall time, as a phone that takes 16 s over a heavy patient would.
+  let hold = true; const held: unknown[] = [];
+  const w: WorkerLike = {
+    onmessage: null, onerror: null,
+    postMessage(msg) { const m = msg as { type: string; id?: string }; if (hold && m.type === 'preset' && m.id === 'cirr-decomp') held.push(msg); else setTimeout(() => { void core.handle(msg as never); }, 0); },
+    terminate() { core.dispose(); },
+  };
+  // (An answer reaches the page in the turn the core makes it. The core runs on this thread, so a load that outlasts the 150 ms stall would otherwise let the page's silence timer fire first.)
+  const core = createAppCore((m: unknown) => { w.onmessage?.({ data: m as never }); });
+  const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+  try {
+    await bootEngine(w, 'healthy', 30000, 150);
+    await wait(300);
+    const healthy = latest.frame!.metrics.hvpg;
+    assert.ok(healthy < 6, 'healthy reads a normal gradient');
+    assert.equal(await loadPatient('cirr-decomp', { as: 'quiet' }), false, 'the switch is given up on at the stall');
+    assert.equal(useEngine.getState().presetId, 'healthy', 'the labels still name the patient before');
+    hold = false; for (const m of held.splice(0)) setTimeout(() => { void core.handle(m as never); }, 0);   // (the worker gets to B after all)
+    // (B's load, then A's put back, run on this thread: seconds; every frame the page holds is looked at until the worker has nothing more to say)
+    let worst = 0;
+    for (let i = 0; i < 800 && (i < 20 || engine().switching); i++) { await wait(25); worst = Math.max(worst, latest.frame?.metrics.hvpg ?? 0); }
+    await wait(300); worst = Math.max(worst, latest.frame?.metrics.hvpg ?? 0);
+    assert.ok(worst < 6, `a frame of patient B (HVPG ${worst}) was shown under patient A's name`);
+    assert.equal(useEngine.getState().presetId, 'healthy');
+    assert.equal(engine().switching, false, 'the labelled patient is back in the worker and nothing waits');
+    assert.equal(useEngine.getState().status, 'ready', 'no crash: the page could put A back');
+  } finally { engine().dispose(); }
 });

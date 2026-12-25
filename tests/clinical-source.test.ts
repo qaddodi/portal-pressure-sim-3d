@@ -93,7 +93,7 @@ test('F-15: every history that has a bleed gives octreotide (the engine\'s id), 
   // (and no course turns terlipressin on, at a step of any kind)
   for (const c of COURSES) for (const s of c.steps) assert.ok(!(s.set as { drugs?: Record<string, boolean> } | undefined)?.drugs?.terlipressin, `${c.id} ${s.id}`);
   // (the talks lead with the same drug: the bleed talk's own dose is the source's)
-  const talk = readWords('src/decks/rw/copied/variceal-bleed.ts');
+  const talk = readWords('src/decks/rw/kit/variceal-bleed.ts');
   assert.ok(talk.includes('a 50 µg IV bolus, then 25 to 50 µg/h'));
 });
 
@@ -120,7 +120,7 @@ test('F-16: the diuretic ladder is the talk\'s (100:40 mg, doubled to 400 and 16
   assert.equal(DIURETICS.refractoryWeeks, 4);
   assert.match(diureticRung(2), /spironolactone 400 mg \+ furosemide 160 mg/);
   assert.match(DIURETICS_PANE.sub, /100–400 mg.*40–160 mg/);
-  const talk = readWords('src/decks/ag/ascites.copied.ts');
+  const talk = readWords('src/decks/ag/ascites.ts');
   assert.ok(talk.includes('both are increased in a 100:40 ratio to 400 and 160 mg/day'), 'the ascites talk says the same ladder');
   assert.ok(talk.includes('recurs within 4 weeks of LVP despite maximum diuretic doses'), 'and the same definition of refractory');
   const pane = readWords('src/ui/tests/abdomen/model.ts');

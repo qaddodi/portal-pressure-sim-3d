@@ -31,6 +31,7 @@ import { closeContextMenu, useContextMenu } from './store.ts';
 import { CM_WORDS, BACK_ROW, SUBMENUS, flatRows, groupsFor, menuLabel, placeFloat, showAct, submenuKey, submenuPose, type CmKind, type CmRowId, type CmShowState } from './model.ts';
 import { useBlood } from '../../../scene/blood/options.ts';
 import { setFigureSwitch, setStainPick, setUnitPick, stainOfFigure } from '../figure-switch.ts';
+import { Control } from '../../surface/Button.tsx';
 import './context-menu.css';
 
 /** How long the menu takes to leave (a state change: --d-flip), and the entrance is --d-small. */
@@ -216,13 +217,13 @@ export function ContextMenu() {
         {g.rows.map((r) => {
           const i = ++at;
           return (
-            <button key={r.id} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} className="fcm-row" data-hot={(active && hot === i) || undefined}
+            <Control key={r.id} type="button" role={r.on === undefined ? 'menuitem' : 'menuitemcheckbox'} aria-checked={r.on} className="fcm-row" data-hot={(active && hot === i) || undefined}
               onPointerEnter={(e) => { if (active && e.pointerType === 'mouse') setHot(i); }} onClick={() => run(r.id)}>
               <span>{r.back && <span className="fcm-chev" aria-hidden="true">‹ </span>}{r.label}</span>
               {r.hint && <small>{r.hint}</small>}
               {r.on !== undefined && <Switch on={r.on} />}
               {r.chev && <span className="fcm-chev" aria-hidden="true">›</span>}
-            </button>
+            </Control>
           );
         })}
       </div>

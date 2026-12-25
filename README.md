@@ -3,15 +3,17 @@
 3D cel-shaded rebuild of the portal pressure simulator, consuming [hales-engine](https://github.com/qaddodi/hales-engine).
 
 ```
-npm install
+npm ci
 npm run dev          # local dev server
-npm run check        # typecheck (10 s) + lint (3 s) + the whole suite (about 33 min on 4 cores, about 6,800 tests; never in the cloud)
-npm run pre-push     # the quick one: typecheck, lint and only the tests that import what changed (under 2 min)
+npm run check        # typecheck (10 s) + lint (3 s) + the whole suite (about 98 min on 4 cores, about 10,800 tests per tests-status.json; by hand on a Mac, never in the cloud)
+npm run pre-push     # before a push: typecheck, lint, your changed tests, the quickest that name a changed file, a trial build (the server gate runs the rest)
 npm run build        # production build to dist/
-npm run sync:engine  # re-copy hales-engine and the simulation host at their pinned commits
+npm run repin -- --engine-ref <commit>   # move the engine pin and remake everything it feeds
 ```
 
-Stack: Vite, React, React Three Fiber, three, zustand. Docs: `docs/look-and-feel.md`, `docs/slice-plan.md`, `docs/interfaces.md`.
+New here: read `docs/architecture.md` (how it is put together), then `HANDOFF.md` (rules, state, open problems) and `AGENTS.md`.
+
+Stack: Vite, React, React Three Fiber, three, zustand. Docs: `docs/look-and-feel.md`, `docs/interfaces.md`.
 
 ## Licence
 

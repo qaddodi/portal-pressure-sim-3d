@@ -4,7 +4,7 @@
 // (owner, 27 Nov, section 6 question 2: the pull down is an extra, never the only way to close).
 // The tabs sit in the head row when they fit and drop to a row of their own under it when they don't, by the one measured rule (tab-fit.ts tabRow). The head measures
 // its own width, the X's and the title's when they change size (an observer, never in a frame) and asks the rule; the strip is told the step its names take.
-// The markup keeps the class names the lifted 2D stylesheets draw (src/ui/styles: .card-head, .card-title, .card-meta, .card-close, and .tabbed while the tabs sit
+// The markup keeps the class names the lifted base stylesheets draw (src/ui/styles: .card-head, .card-title, .card-meta, .card-close, and .tabbed while the tabs sit
 // in the row), so their rules keep reaching every panel's head; panel-head.css holds what is the shell's own.
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { CloseX } from './parts.tsx';
@@ -28,7 +28,7 @@ export interface PanelHeadProps {
   /** what the X closes, as a screen reader hears it ("Close Treat") */
   closeLabel: string;
   onClose(): void;
-  /** the head's own class names the 2D stylesheets know it by (tc-head, dock-head) */
+  /** the head's own class names the base stylesheets know it by (tc-head, dock-head) */
   className?: string;
   titleClass?: string;
   closeClass?: string;

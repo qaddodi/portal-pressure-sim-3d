@@ -10,7 +10,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { budgets } from './budgets.ts';
-import { steadyAsync } from './timing.ts';
+import { steadyAsync, stopwatch } from './timing.ts';
 import type { Walk } from './first-open-walk.ts';
 
 const { FIRST_OPEN_FRAME_MAX_MS, IDLE_STEP_MAX_MS } = budgets(import.meta.url);
@@ -27,7 +27,7 @@ test('every first open of a device, a procedure and a view stays inside a frame 
   assert.equal(w.pending, 0, 'the background queue ran out');
   assert.ok(w.made >= 8, `the background made ${w.made} catheters ahead`);
   assert.equal(w.after, w.made, 'a procedure made its catheter in a frame: it is not among the ones made ahead (ProcedureLayer.prepareJobs)');
-  assert.deepEqual(w.slowSteps, [], `a step of the quiet background over ${IDLE_STEP_MAX_MS} ms holds the page between two frames: make it in steps (prepare.ts stepsOf)`);
-  assert.deepEqual(w.modelOver, [], `a new frame of the engine's numbers over ${FIRST_OPEN_FRAME_MAX_MS} ms with everything made ahead (Stage.tsx 'vessel data': cel.dataChanged): a device made ahead and parked must not work on each frame`);
-  assert.deepEqual(w.over, [], `a first open over ${FIRST_OPEN_FRAME_MAX_MS} ms of the figure's own work in node (about twice that on an iPhone): make what it makes ahead (scene/prepare.ts)`);
+  stopwatch(w.slowSteps.length === 0, `a step of the quiet background over ${IDLE_STEP_MAX_MS} ms holds the page between two frames: make it in steps (prepare.ts stepsOf)` + `: ${w.slowSteps.join('; ')}`);
+  stopwatch(w.modelOver.length === 0, `a new frame of the engine's numbers over ${FIRST_OPEN_FRAME_MAX_MS} ms with everything made ahead (Stage.tsx 'vessel data': cel.dataChanged): a device made ahead and parked must not work on each frame` + `: ${w.modelOver.join('; ')}`);
+  stopwatch(w.over.length === 0, `a first open over ${FIRST_OPEN_FRAME_MAX_MS} ms of the figure's own work in node (about twice that on an iPhone): make what it makes ahead (scene/prepare.ts)` + `: ${w.over.join('; ')}`);
 });

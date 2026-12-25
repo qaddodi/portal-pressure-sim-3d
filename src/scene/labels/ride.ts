@@ -211,7 +211,7 @@ function mul3(p: number[], q: number[]): number[] {
   return o;
 }
 
-/** A label's room (2D roomFade): 1 while its box stands clear of every card and inside the view, 0 once it touches one; eased over FADE.roomMs, with the air a label needs to come back (FADE.roomAir).
+/** A label's room (roomFade): 1 while its box stands clear of every card and inside the view, 0 once it touches one; eased over FADE.roomMs, with the air a label needs to come back (FADE.roomAir).
  *  The one rule for every label that rides the picture (the Anatomy's, the Circuit's, the Lobule's): a caption carried under a card or past the edge fades out whole, and is never seen cut. */
 export class RoomFade {
   private readonly m = new Map<string, number>();
@@ -457,7 +457,10 @@ export class CaptionGhosts {
       this.host.appendChild(c);
       return c;
     };
-    this.m.set(id, { root: copy(e.root)!, lead: copy(e.lead), ring: copy(e.ring), tx: '', ringTx: '' });
+    const root = copy(e.root)!, at = this.host.style;
+    // (it keeps the size it was written at: the layer's may change with the placement that sends it off, room-size.ts)
+    for (const k of at) if (k.startsWith('--lb-')) root.style.setProperty(k, at.getPropertyValue(k));
+    this.m.set(id, { root, lead: copy(e.lead), ring: copy(e.ring), tx: '', ringTx: '' });
   }
   get(id: string): CaptionParts | undefined { return this.m.get(id); }
   /** Remove the copies not drawn this frame (their crossing is over). */

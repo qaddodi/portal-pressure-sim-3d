@@ -1,3 +1,4 @@
+import { fineOf } from '../src/scene/vessels/skin/fine-axis.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Group, type Object3D } from 'three';
@@ -22,7 +23,7 @@ test('a join lands in the same cel band as its tubes: the skin normal and the tu
     vessel: (id) => scene.vesselObject(id), stateOf: () => undefined,
     make: (mesh, axes, arms) => {
       const k = skinKOf(mesh.junction.arms), kS = k*SKIN_SHADE_K;
-      const tw = axes.map((a): TwinArm => ({ pts: a.pts.flat(), r: a.radii, mate: a.mate, sw: 1, off: false }));
+      const tw = axes.map((a): TwinArm => ({ pts: fineOf(a).pts.flat(), r: fineOf(a).radii, mate: a.mate, sw: 1, off: false }));
       let n=0,a1=0,a2=0,a3=0;
       const ring = new Set(mesh.seamVerts.flatMap((a) => [...a]));
       for (let vi=0; vi<mesh.position.length/3; vi++) {

@@ -34,9 +34,17 @@ test('the Tests pane\'s parts stand in the sheet\'s order: head, screen (grade a
   for (const f of ['EndoPane.tsx', 'GastricView.tsx']) {
     const src = readFileSync('src/ui/tests/endo/' + f, 'utf8');
     const body = src.slice(src.indexOf('className={\'endo-body\''));
-    const parts = ['className="endo-screen"', 'className="endo-top"', 'className="endo-grade"', 'className="endo-red"', 'className="endo-disc"', 'className="endo-pos"',
+    const gr = f === 'EndoPane.tsx' ? ["grade('endo-grade'", "red('endo-red'"] : ['className="endo-grade"', 'className="endo-red"'];
+    const parts = ['className="endo-screen"', 'className="endo-top"', ...gr, 'className="endo-disc"', 'className="endo-pos"',
       '<Figures', 'W.tiles.diameter', 'W.tiles.wall', '<ActionRow className="endo-act">', '<EusButton />', '<Button kind="primary"'];
     assert.ok(inOrder(at(body, parts)), f);
   }
   assert.ok(inOrder(at(pane.slice(pane.indexOf('<Figures')), ['W.tiles.bands', 'W.figs.cherry'])), 'Bands placed above Cherry spots');
+});
+
+test('a slide card\'s scope stands on the Tests card\'s dark screen (his pick C, 22 Dec)', () => {
+  const rules = parseCss(OWN, readFileSync('src/' + OWN, 'utf8'));
+  const ground = (sel: string) => rules.filter((r) => !r.ctx && splitSel(r.sel).includes(sel)).flatMap((r) => r.decls).find((d) => d.prop === 'background')?.value;
+  assert.equal(ground('.endo[data-fill]'), ground('.endo-screen'));
+  assert.equal(ground('.endo-screen'), 'var(--scope-bg)');
 });

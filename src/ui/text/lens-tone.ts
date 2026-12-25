@@ -1,4 +1,4 @@
-// The colour a lens's name wears in a slide's words ("colored by origin"): the figure key's own colour for that lens, from legend.ts, in the look on screen. It once came from the 2D table
+// The colour a lens's name wears in a slide's words ("colored by origin"): the figure key's own colour for that lens, from legend.ts, in the look on screen. It once came from a separate table
 // (words2d LENS_TONE_2D) and disagreed with the key: "pressure drop" green while the drop lens and its key are purple (review 4 Dec C-14). One source: the key.
 import { legendFor } from '../../scene/lenses/legend.ts';
 import type { LensId } from '../../scene/lenses/model.ts';

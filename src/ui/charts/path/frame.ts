@@ -1,5 +1,5 @@
 // The guideline path card as a frame (tool-path.js modelOf; looks: chart-looks/path.js, host 'path'). The whole chart where the card is wide enough for its leaves, else the small
-// map with one reading under it; a score card, a grid and a ladder for the kinds that are not trees (the 2D path-cards.js ops, copied). Each piece asks the 2D look table for
+// map with one reading under it; a score card, a grid and a ladder for the kinds that are not trees (copied ops). Each piece asks the look table for
 // its stroke, colour, weight and opacity: a piece on the patient's path is `lit` (the branch's own colour, the line thicker, the words whole), the rest is quiet (70%).
 import type { ChartCtx } from '../Chart.tsx';
 import type { Rgba } from '../colour.ts';
@@ -8,7 +8,7 @@ import type { Frame, Shape } from '../scene.ts';
 import { FIT_BELOW } from '../fit-frame.ts';
 import {
   helpersAt, isCardKind, PATHS, PILL_H, PILL_PAD, ROLE, TOKEN, chipsOf, drawCard, edgesOf, flat, flow, paperWidthOf, litOf, outcomeOf, pathLayout, pathWords, readParas, headOnlyOn, readingFor,
-  type PathLayout, type PathOpts,
+  type PathOpts,
 } from './model.ts';
 
 const mul = (c: Rgba | undefined, a: number | undefined): Rgba | undefined => (c && a !== undefined && a < 1 ? [c[0], c[1], c[2], c[3] * a] : c);
@@ -72,7 +72,7 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
       if (o.k === 't') word(o.face, o.x, o.y + oy, o.text, o.on, tone);
       else if (o.k === 'r') {
         // (an answer to choose from is plain words in a row, no box round it: the owner's ruling L9, 27 Nov, review 3531bdfa A-D16.
-        // The 2D card boxed each answer in a rounded outline; the chosen one's colour, full weight and the points beside it say which is lit.
+        // An answer is not boxed in a rounded outline: the chosen one's colour, full weight and the points beside it say which is lit.
         // The box's room stays in the layout, so the words do not move.)
         if (o.look === 'path.opt') continue;
         const k = lk(o.look, o.on, tone);
@@ -124,4 +124,3 @@ export function pathFrame(spec: PathSpec, c: ChartCtx): Frame {
 
 /** The root of a tree whose children are all leaves and odd in number: its dot would stand straight over the middle leaf. */
 export const overLeaf = (tree: { id: string; kids?: { id?: string; kids?: unknown[] }[] }, n: { id: string }): boolean => n.id === tree.id && !!tree.kids && tree.kids.length % 2 === 1 && tree.kids.every((k) => !k.kids);
-export type { PathLayout };

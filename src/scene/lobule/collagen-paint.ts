@@ -1,7 +1,7 @@
-// The lobule's collagen at full strength, on a layer of its own (Plan 25b): the tail of 2D's paintLobule (lobule-paint.generated.js, which is never edited) with the septa, the portal tracts and the vein's wall at their fullest, and Plan 24's
+// The lobule's collagen at full strength, on its own layer (Plan 25b): the tail of paintLobule (lobule-paint.generated.js), with septa, portal tracts and vein wall at their fullest, and Plan 24's
 // intimal ring, drawn with the generated file's own primitives in the painter's own order, so the layer over the tissue (painted with none of it) is the one-pass painting at the full state (source-over is associative).
 // What grows and recedes is shown by the shader from the layer's arrival times (collagen-tau.ts); the bands' shapes are listed once here (`septaBands`) for the painter and for the times.
-import { bandGeomInto, fibHash, fibrousBand } from './from2d/lobule-paint.generated.js';
+import { bandGeomInto, fibHash, fibrousBand } from './kit/lobule-paint.generated.js';
 import { lookColours } from './lz-colours.ts';
 import { CV_COLLAR0, CV_COLLAR_K, CV_FILL } from './cv-band.ts';
 import { PLATE_S } from './plate.ts';

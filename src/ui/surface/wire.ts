@@ -13,13 +13,12 @@ import { useUi } from '../ui-store.ts';
 import { surfaceModeNow, useSurfaceMode } from './mode.ts';
 import { putsAway, SLOT_PANELS, type ColumnFits, type SlotPanel } from './slots.ts';
 import { PANEL_STATE } from './panel-state.ts';
-export { PANEL_STATE } from './panel-state.ts';
 import { create } from 'zustand';
 import { columnSteps, columnWidth, fitsTogether, panelBand, panelPlace, placedBox, PANEL_IN } from './panel-place.ts';
 import { testsPlace } from '../tests/place.ts';
 import { PANEL_ROLE, SURFACES, takesRoom, type PanelId } from './kinds.ts';
 import { useEffect, useLayoutEffect, useState, type RefObject } from 'react';
-import { publishPanel, usePanelRoom } from './room.ts';
+import { publishPanel } from './room.ts';
 import { leaveCss } from './motion.ts';
 import './panel.css';
 
@@ -68,7 +67,8 @@ function step(): void {
     const away = putsAway(p, order, surfaceModeNow(), fitsNow(order.includes('action')));
     order = [...order.filter((q) => !away.includes(q)), p];
     // (each close comes back here as a store change; it is run after this pass, `again`)
-    for (const q of away) PANEL_STATE[q].close();
+    // (one put away leaves `open` too: met later in this pass it read as newly opened and put away the panel that had just replaced it)
+    for (const q of away) { open.delete(q); PANEL_STATE[q].close(); }
   }
   if (order.length !== was.length || order.some((p, i) => p !== was[i])) usePanelOrder.setState({ order });
 }
@@ -78,7 +78,6 @@ export function syncPanels(): void {
   busy = true;
   try { do { again = false; step(); } while (again); } finally { busy = false; }
 }
-
 
 /** Wires the table to the stores; returns the remover. */
 export function startSlots(): () => void {
@@ -109,11 +108,11 @@ export function useColumnStep(id: PanelId): number {
 }
 
 // The panel shell's hook (surface/Panel.tsx has the header): what every panel shares on a wide screen, on any element. Panel.tsx is this hook on a plain section; Treat and the
-// action card call it on their own 2D markup. It lives with the column order it reads, so the action card in the boot entry brings no file of its own for it.
+// action card call it on their own markup. It lives with the column order it reads, so the action card in the boot entry brings no file of its own for it.
 /** What the shell puts on a panel's element: its marks (panel.css reads them) and, in float mode, the custom properties that place it. */
 export interface PanelShell { float: boolean; attrs: Record<string, string | boolean | undefined>; vars: Record<string, string> | null }
 
-/** The panel shell for an element the caller draws (Treat and the action card keep their 2D markup and their own sheet mode): the place, the height it publishes to the
+/** The panel shell for an element the caller draws (Treat and the action card keep their own markup and their own sheet mode): the place, the height it publishes to the
  *  one room channel, the stacking and the motion, in float mode. `Panel` is this hook on a plain section. */
 export function usePanelShell(id: PanelId, open: boolean, own: RefObject<HTMLElement | null>, plate?: boolean): PanelShell {
   const float = useSurfaceMode() === 'float';

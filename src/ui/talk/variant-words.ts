@@ -1,4 +1,4 @@
-// The words a compare button has put on the teaching card (2D variantWords): a button that switches the patient brings its own title and line, so the card never describes the other
+// The words a compare button has put on the teaching card: a button that switches the patient brings its own title and line, so the card never describes the other
 // patient. Held for one slide; a new slide, or the slide's own button, puts the slide's words back. The card reads it (ui/cards/TeachingCard.tsx).
 import { create } from 'zustand';
 import type { VariantWords } from '../../decks/controls.ts';

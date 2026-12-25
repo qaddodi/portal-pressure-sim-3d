@@ -1,9 +1,9 @@
-// Tests > Readouts (2D readouts-pane.js): every readout the old bottom bar carried, live, in the one instrument layout (docs/approved/instrument-layout.md, Readouts): no head, no screen; each
+// Tests > Readouts (readouts-pane.js): every readout the old bottom bar carried, live, in the one instrument layout (docs/approved/instrument-layout.md, Readouts): no head, no screen; each
 // group's caption, then its readings as one column of ruled figures (name left; number, unit and the rating word in its colour right), and "Work backward from readings" (secondary) at the foot,
 // which opens the From readings flow (readings/FromReadings.tsx). A list that scrolls in the card (pane-need.ts NEEDS). A row says what drives it when tapped (Why?); an HVPG not yet measured opens
 // the procedure that measures it; Ascites opens its own pane. While a moment is pinned each row says its change from then in place of its word. Its look is readouts/readouts.css alone.
 //
-// What a row shows between the model's frames is readouts/live.ts (2D's update(): the 1.2 s running mean, the shown state's glide, the roll of a number that is not carried by the glide, the
+// What a row shows between the model's frames is readouts/live.ts (the update(): the 1.2 s running mean, the shown state's glide, the roll of a number that is not carried by the glide, the
 // band that changes once its number has landed, the flash on a worse band). Here each row only draws its `Out`: the number's text (or the roll of its changed digits, a transform the compositor
 // eases), the word and band under a fade. Nothing is written in a frame by React.
 import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type RefObject } from 'react';
@@ -13,11 +13,11 @@ import { openWhy } from '../why/store.ts';
 import { bindReadouts, liveReadouts } from './readouts/runtime.ts';
 import { openFromReadings, warmFromReadings } from '../readings/FromReadings.tsx';
 import type { Out } from './readouts/live.ts';
-import { D_SMALL, EASE_ARRIVE } from './copied/motion.copied.js';
+import { D_SMALL, EASE_ARRIVE } from './kit/motion.js';
 import { useSwapped, swapKey, swapParts } from '../surface/use-swapped.ts';
 
 import { clock } from '../../clock/frame.ts';
-import { Button, ActionRow } from '../surface/Button.tsx';
+import { Button, ActionRow, Control } from '../surface/Button.tsx';
 import './readouts/readouts.css';
 const STATICS = tileStatics(), VITALS = vitalStatics();
 
@@ -63,10 +63,10 @@ function Reading({ s }: { s: Static }) {
     if (s.id === 'hvpg' && out.hiddenVal) { show('hvpg'); return; }   // (an HVPG not yet measured opens the procedure that measures it)
     if (s.why) void openWhy(s.why);
   };
-  const title = `${s.title}${s.pane ? '\nClick to open the Ascites view.' : s.why ? '\nClick for what is driving it.' : ''}`;
+  const title = `${out.title || s.title}${s.pane ? '\nClick to open the Ascites view.' : s.why ? '\nClick for what is driving it.' : ''}`;
   const body = (
     <>
-      <span className="rp-k">{s.name}</span>
+      <span className="rp-k">{out.name || s.name}</span>
       <span className="rp-v" data-tnum="">
         {s.bp ? <><span className="rp-n">{out.pre}</span><span className="rp-map"><span className="rp-n">{out.pre ? ' (' : ''}</span><Num out={out} nref={valRef} /><span className="rp-n">{out.pre ? ')' : ''}</span></span></>
           : <Num out={out} nref={valRef} />}
@@ -77,7 +77,7 @@ function Reading({ s }: { s: Static }) {
   );
   const attrs = { 'data-id': s.id, 'data-sev': sev, 'data-flash': out.flash || undefined, 'data-hidden': out.hiddenVal ? '' : undefined, title };
   return interactive
-    ? <button type="button" className="rp-row" {...attrs} aria-label={out.aria || undefined} onClick={go}>{body}</button>
+    ? <Control className="rp-row" {...attrs} aria-label={out.aria || undefined} onClick={go}>{body}</Control>
     : <div className="rp-row" {...attrs} aria-label={out.aria || undefined}>{body}</div>;
 }
 

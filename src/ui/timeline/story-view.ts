@@ -1,7 +1,6 @@
 // What the timeline panel shows, gathered from the page's two records (History's entries and the day record) in one place: the story, the series its cards and its strip read (the days kept as
 // the future included, so a moment ahead of the figure reads its own numbers), the key moments and medicines the strip marks, and where the figure is. Pure: a test drives it with a baked history.
-import { calmedDays } from '../../engine/hales/portal/trail-calm.js';
-import type { Series } from '../bigtime/record.ts';
+import { calmedReadings, type Series } from '../bigtime/record.ts';
 import { drawable, stentDayOf, cutFrom } from '../bigtime/data.ts';
 import { MEASURE_OF } from '../bigtime/measures.ts';
 import { marksOf, entryInOf, type EntryIn, type MedBar } from '../bigtime/marks.ts';
@@ -70,7 +69,7 @@ export function viewOf(i: ViewIn): View {
   const cutHv = (id: string, s: Series): Series | null => (MEASURE_OF[id]?.hide === 'trueHVPG' ? cutFrom(s, stentDay) : s);
   for (const m of STRIP_METRICS) {
     if (!shown.has(m.id)) continue;
-    const c = !own ? calmedDays(all as DayIn[], m.id) : i.calm!(m.id);
+    const c = !own ? calmedReadings(all, m.id) : i.calm!(m.id);
     const s = c && c.x.length ? cutHv(m.id, { x: c.x, y: c.mid }) : null;
     if (s) { series[m.id] = s; metrics.push(m.id); }
   }
@@ -78,7 +77,7 @@ export function viewOf(i: ViewIn): View {
   for (const id of CARD_READINGS) {
     const m = MEASURE_OF[id];
     if (series[id] || !m || !shown.has(id)) continue;
-    const c = !own ? calmedDays(all as DayIn[], m.key) : i.calm!(m.key);
+    const c = !own ? calmedReadings(all, m.key) : i.calm!(m.key);
     const s = c && c.x.length ? cutHv(id, { x: c.x, y: c.mid }) : null;
     if (s) series[id] = s;
   }

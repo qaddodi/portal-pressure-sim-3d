@@ -4,7 +4,7 @@ import { HVPG_DECK } from '../src/decks/hvpg.ts';
 import { parseLine, plainLine } from '../src/ui/text/line.ts';
 import { typeFor } from '../src/ui/layout/device.ts';
 import { planLayout, widthOf, stepsFor, credRow, type CardId } from '../src/ui/layout/plan.ts';
-import { cardPad, isSideways, layoutOf } from '../src/ui/layout/rules2d.ts';
+import { cardPad, isSideways, layoutOf } from '../src/ui/layout/card-rules.ts';
 import { sentences, pageOf } from '../src/ui/cards/pages.ts';
 
 // No browser: a conservative estimate of each card's height from character counts (Inter ~0.54 em a character, the display face, Fraunces, ~0.55 em (about 9% wider than the Source Serif 4 it replaced: measured 2 Dec 2026 on the real titles), plus 8% for
@@ -82,7 +82,7 @@ for (const [name, sc] of Object.entries(SCREENS)) {
     };
     fits('title', 0, false); fits('check', 0, false);
     HVPG_DECK.slides.forEach((s, i) => { if (s.vignette) fits('case', i, false); fits('teach', i, !!s.ladder); });
-    // KNOWN GAP (19 Nov, B12 hand-off): the 2D HVPG deck's fourth question with its answer open is estimated at 424 px against 373 px on a phone on its side, even one question to a page.
+    // KNOWN GAP (19 Nov, B12 hand-off): the HVPG deck's fourth question with its answer open is estimated at 424 px against 373 px on a phone on its side, even one question to a page.
     // The estimate is conservative (it needs a device check on the Mac); it is the one named allowance, and any other card still fails.
     const known = (o: string) => name === 'iphone-landscape' && o.startsWith('check ');
     assert.deepEqual(over.filter((o) => !known(o)), [], `would need a smaller type or a page break the layer cannot make on ${name}`);

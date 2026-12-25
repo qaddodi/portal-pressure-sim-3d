@@ -1,4 +1,4 @@
-// Tests > IR (2D hvpg-proc.js, ir-ppg.js, ir-tips.js): the interventional-radiology instrument, in the six parts of the one instrument layout (docs/approved/instrument-layout.md): the head
+// Tests > IR: the interventional-radiology instrument, in the six parts of the one instrument layout (docs/approved/instrument-layout.md): the head
 // (Measure | TIPS), and on Measure the screen (the one pressure monitor, whose place the PPG by IR's monitor takes while it plays and for six seconds after), the figures (FHVP, WHVP | HVPG,
 // Usual HVPG; measure-view.ts), the settings row (Watch on the figure: the treatments played on the anatomy and the PPG by IR, as text buttons), the line (the step as one quiet sentence) and the
 // action (Measure HVPG, Measure again: the ink primary). TIPS: the stent's own test ("Test TIPS in IR" on a stent card opens it): TipsView.tsx. The measurements run on `run.ts`; the moment's
@@ -19,7 +19,7 @@ import { R, useRun, phase, values, busy, startHvpg, playProc, startPpg, closePpg
 import { sideOf } from './side.ts';
 import { measureLabel, hvBlocked } from './hvpg.ts';
 import { useIr, stentsNow } from './store.ts';
-import { NO_STENT_WHY } from './copied/tips-parts.copied.js';
+import { NO_STENT_WHY } from './kit/tips-parts.js';
 import { TipsView } from './TipsView.tsx';
 import { withStopReads } from '../../case/stop-read.ts';
 import { usePaneHost } from '../Cv.tsx';

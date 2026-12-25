@@ -8,8 +8,8 @@ import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
 import { stopsOf, viewAt } from '../src/ui/deck/presenter-machine.ts';
 import { planLayout, type Need } from '../src/ui/layout/plan.ts';
-import { figFloorOf } from '../src/ui/layout/rules2d.ts';
-import { isSideways } from '../src/ui/layout/rules2d.ts';
+import { figFloorOf } from '../src/ui/layout/card-rules.ts';
+import { isSideways } from '../src/ui/layout/card-rules.ts';
 
 const SCREENS = [
   { n: 'iPhone', w: 393, h: 852, safe: { top: 59, bottom: 34, left: 0, right: 0 } },
@@ -34,9 +34,9 @@ test('the tours carry a pair at hundreds of stops (what the sweep stands for)', 
     const stops = stopsOf(deck!);
     stops.forEach((_, i) => { const v = viewAt(stops, { stop: i, beat: 0 }); if (v.data && v.words !== 'case') pairs++; });
   }
-  assert.equal(decks, 43);   // (43 since the history, first paracentesis and first 72 hours talks, 11 Dec)
-  // (284 since the ask-first slides open on their question, 11 Dec)
-  assert.ok(pairs >= 280, `${pairs} pair stops`);
+  assert.equal(decks, 44);   // (43 since the history, first paracentesis and first 72 hours talks, 11 Dec; the spleen talk, 23 Dec)
+  // (268 since 21 talks were reshaped, 23 Dec)
+  assert.ok(pairs >= 260, `${pairs} pair stops`);
 });
 
 for (const vp of SCREENS) {

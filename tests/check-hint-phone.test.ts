@@ -1,4 +1,4 @@
-// A phone's quick check keeps its tap hint (capture 36b7deac, slide 14: the answer rows had no hint at all and read as plain text). Root cause: the 2D rule `.pz.stack .pzc-hint { display: none }`
+// A phone's quick check keeps its tap hint (capture 36b7deac, slide 14: the answer rows had no hint at all and read as plain text). Root cause: the rule `.pz.stack .pzc-hint { display: none }`
 // took the hint away on every stacked layout. It is the app's one chevron now (4 Dec: the family's `chev-down` icon, the same 1.8 stroke and round caps as every other chevron, not a CSS
 // border corner): the hint's own box is sized from the caption size, the question row keeps a column for it, and the revealed answer starts where the question's words do.
 import assert from 'node:assert/strict';

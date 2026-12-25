@@ -1,18 +1,18 @@
-// The plexuses (collateral channels that leave a vessel and rejoin it): the cavernoma around a clotted portal trunk (C8, drawn in the trunk's frame as the 2D figure does,
+// The plexuses (collateral channels that leave a vessel and rejoin it): the cavernoma around a clotted portal trunk (C8, drawn in the trunk's frame as the figure does,
 // cavernoma-strand.js), the periesophageal channels of the esophageal varices (C1a), the leash of the fundal varices (C2), the gastroesophageal route (C4) and the
-// retroperitoneal veins (C7). Each strand is a tube that leaves its vessel and rejoins it, bowed by `off` over the stretch the 2D figure gives it (anatomy.js STRANDS, stage-paths.js braid).
+// retroperitoneal veins (C7). Each strand is a tube that leaves its vessel and rejoins it, bowed by `off` over the stretch the figure gives it (anatomy.js STRANDS, stage-paths.js braid).
 //   - a cavernoma channel grows in whole, joined at both ends, from the recruitment it begins at (CAV_CHANNELS r0, over CAV_GROW of the recruitment), never a free end
 //   - the esophageal strands go as bands close them (the count drawn follows the model's whole count in a moment: band-ease.js)
 //   - the varices bead with their size (varix-bead.js beadRadius); the fundal ones on a longer period
 //   - a plexus draws on and retracts with its vessel (the presence the vessels use), so nothing pops
 import { BufferAttribute, type BufferGeometry, Float32BufferAttribute, Group, Vector3 } from 'three';
-import { CAV_CHANNELS, SIN_EDGES, STRANDS, STRAND_FROM, STRAND_SOFT } from './copied/anatomy-b4.ts';
-import { cavGrow, cavStrand, trunkFrame } from './copied/cavernoma-strand.js';
-import { BEAD_SITE, beadLambda, beadRadius, varixBead } from '../vessels/varix-bead.copied.js';
-import { SIN_PERFUSION, sinStrandRadius } from './copied/sin-perfusion.js';
+import { CAV_CHANNELS, SIN_EDGES, STRANDS, STRAND_FROM, STRAND_SOFT } from './kit/anatomy-b4.ts';
+import { cavGrow, cavStrand, trunkFrame } from './kit/cavernoma-strand.js';
+import { BEAD_SITE, beadLambda, beadRadius, varixBead } from '../vessels/varix-bead.js';
+import { sinStrandRadius } from './kit/sin-perfusion.js';
 import { CelObject, type CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
-import { x2d, x3, y2d, y3 } from '../frame2d.ts';
+import { xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
 import type { LookId } from '../../looks/looks.ts';
 import { CASING, CEL } from '../vessels/cel-ink.ts';
 import { hostCourse } from './course.ts';
@@ -49,7 +49,7 @@ export interface StrandInputs {
 
 interface Strand { host: string; i: number; obj: CelObject | null; key: string; pts: Vector3[]; chan: (typeof CAV_CHANNELS.C8)[number] | null; k: number; ph: number; off: number; ua: number | null; ub: number | null; on: boolean }
 
-/** One strand's samples in the figure's plane (2D units), from its host course (stage-paths.js braid: a span's one chord normal, otherwise the local normal). */
+/** One strand's samples in the figure's plane (figure units), from its host course (stage-paths.js braid: a span's one chord normal, otherwise the local normal). */
 export function strandPoints(host: Vector3[], off: number, u0: number, span: [number, number] | null, ph: number, soft: boolean): Vector3[] {
   const pts = sampleAlong(host, Array.from({ length: N }, (_, i) => i / (N - 1)));
   const A = pts[0]!, B = pts[N - 1]!, cl = Math.hypot(B.x - A.x, B.y - A.y) || 1, cx = -(B.y - A.y) / cl, cy = (B.x - A.x) / cl;
@@ -95,7 +95,7 @@ export class StrandLayer {
     const t = hostCourse('PV_TRUNK');
     if (t) {
       this.trunkZ = t.pts[0]!.z;
-      this.trunk = trunkFrame(t.ids.map((id) => hostCourse(id)!.pts.map((p) => [x2d(p.x), y2d(p.y)] as [number, number])));
+      this.trunk = trunkFrame(t.ids.map((id) => hostCourse(id)!.pts.map((p) => [xPlane(p.x), yPlane(p.y)] as [number, number])));
     }
   }
 
@@ -108,10 +108,10 @@ export class StrandLayer {
     this.fade = f;
     for (const s of this.strands) if (s.obj) { s.obj.setFade(f); s.obj.group.visible = s.on && f > 0.001; }
   }
-  /** A strand wears the 2D figure's line (WP2/WP9): the look's casing ink at its casing alpha (a bed's faint strands half of it), LINE_MIN CSS px on a tube this fine, blended after the bodies, and no specular glint: never the black spindle of a solid ink. */
+  /** A strand wears the figure's line (WP2/9): the look's casing ink at its casing alpha (a bed's strands half), LINE_MIN CSS px on a fine tube, blended after the bodies, no glint. */
   private line(s: Strand): void {
     if (!s.obj) return;
-    const c = CASING[this.look], sin = SIN_EDGES.has(s.host);
+    const c = CASING[this.look];
     s.obj.setSoftInk(c.rgb, c.a, CEL.LINE_MIN);   // (solid ink, the figure's line, on a bed's hairline strands too: a half line on a sub-pixel tube read as dashes)
   }
   setPhone(phone: boolean): void { for (const s of this.strands) s.obj?.setPhone(phone); }
@@ -154,11 +154,11 @@ export class StrandLayer {
       pts = q.map(([x, y]) => new Vector3(x3(x), y3(y), this.trunkZ));
     } else pts = strandPoints(base.pts, s.off, STRAND_FROM[s.host] ?? 0, s.ua != null && s.ub != null ? [s.ua, s.ub] : null, s.ph, STRAND_SOFT.has(s.host));
     let len = 0; for (let i = 1; i < pts.length; i++) len += pts[i]!.distanceTo(pts[i - 1]!);
-    const len2d = len * 300, lambda = beadLambda(s.host);
-    const sin = SIN_EDGES.has(s.host), width2d = 2 * base.radius * 300;
+    const lenPlane = len * 300, lambda = beadLambda(s.host);
+    const sin = SIN_EDGES.has(s.host), widthPlane = 2 * base.radius * 300;
     const radii = pts.map((_, i) => Math.max(1e-4, sin
-      ? sinStrandRadius(base.radius * s.k * 300, width2d, i / (pts.length - 1), s.ua != null && s.ub != null ? [s.ua, s.ub] : null) / 300 * Math.max(0.25, amount)
-      : beadRadius(r, bead, i / (pts.length - 1), len2d, s.ph, STRAND_FROM[s.host] ?? 0, lambda)));
+      ? sinStrandRadius(base.radius * s.k * 300, widthPlane, i / (pts.length - 1), s.ua != null && s.ub != null ? [s.ua, s.ub] : null) / 300 * Math.max(0.25, amount)
+      : beadRadius(r, bead, i / (pts.length - 1), lenPlane, s.ph, STRAND_FROM[s.host] ?? 0, lambda)));
     const g = ringTube(pts, radii, 9, true);
     if (s.host === 'C1a') this.paintWale(g, wale);
     if (!s.obj) {

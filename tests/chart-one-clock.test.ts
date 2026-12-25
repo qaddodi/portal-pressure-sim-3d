@@ -6,7 +6,7 @@ import { measure } from '../src/ui/charts/measure.ts';
 import assert from 'node:assert/strict';
 import { visitWindow } from '../src/ui/bigtime/presets.ts';
 import { bigFrame, leadOf, stripFrame, STRIP_MIN_PX, GRIP_W, GRIP_H, type BigIn } from '../src/ui/bigtime/frame.ts';
-import { beadRoom, BEAD_HIT_PX, bedsideWord, dayWord, liveReading, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
+import { beadRoom, BEAD_HIT_PX, bedsideWord, cursorWord, dayWord, liveReading, viewVisit, viewWord } from '../src/ui/bigtime/view.ts';
 import type { Series } from '../src/ui/bigtime/record.ts';
 import type { Band, RecordSource, TraceKey, Visit } from '../src/ui/bigtime/reader-types.ts';
 import type { TextShape } from '../src/ui/charts/scene.ts';
@@ -40,6 +40,7 @@ test('the view rule: a window inside a visit is that visit (a hair past its edge
   assert.equal(viewWord([0, 6], [V0]), 'Days 0 to 5');
   assert.equal(dayWord(3.5, 1), 'Day 3 · 12:00');
   assert.equal(dayWord(3.5, 10), 'Day 4');
+  assert.equal(dayWord(1 - 1e-8, 1), 'Day 1 · 0:00');
   const [a, b] = beadRoom(100, 100.3);
   assert.ok(b - a >= BEAD_HIT_PX - 1e-9 && a < 100 && b > 100.3);
 });
@@ -49,7 +50,7 @@ test('inside a visit the axis is that visit\'s own minutes from its start, one s
     const f = bigFrame(inp({ win: [0, V0.b] }), ctxOf('dark', w));
     const ax = axisWords(f);
     assert.ok(ax.length >= 2, `${w}: ticks`);
-    for (const s of ax) assert.match(s, /^\d+:\d\d$/, `${w}: "${s}" is minutes of the visit`);
+    for (const s of ax) assert.match(s, /^(0:00|\d+ min|\d+:[0-5]\d)$/, `${w}: "${s}" is minutes of the visit`);
     assert.ok(!words(f).some((t) => /scale$|at the bedside/.test(t.s)), `${w}: no scale words, the visit is not said along the axis`);
     const step = f.geo.X(60 * S) - f.geo.X(0);
     assert.ok(Math.abs(f.geo.X(V0.b) - f.geo.X(V0.b - 60 * S) - step) < 1e-6, 'one scale');
@@ -78,7 +79,7 @@ test('one record per line: just after the visit the reading is the visit\'s last
 test('with no crosshair the title row reads the window\'s right edge, beside it, inside the card, and agrees with the line\'s end (owner, 3 Dec, S3: the plot runs to the edge, no column of end readings)', () => {
   for (const w of [320, 390, 760, 1340]) {
     const f = bigFrame(inp({ win: [0, V0.b] }), ctxOf('dark', w)), lane = f.geo.lanes[0]!;
-    const end = words(f).find((t) => /^PV \d/.test(t.s) && t.y > lane.t && t.y < lane.t + 20);
+    const end = words(f).find((t) => /^(PV )?\d+\.\d$/.test(t.s) && t.y > lane.t && t.y < lane.t + 20);
     assert.ok(end, `${w}: the edge's reading in the title row`);
     assert.match(end!.s, /29\.9$/, `${w}: it reads the line's own end (${end!.s})`);
     assert.ok(end!.x + measure(end!.s, end!.size, 600) <= f.geo.w - 3, `${w}: inside the card`);
@@ -89,7 +90,7 @@ test('with no crosshair the title row reads the window\'s right edge, beside it,
 test('What to graph reads now (owner, 2 Dec: "the numbers on the right should be live"): the end of the line\'s own record, the number the line\'s end says, wherever the crosshair is', () => {
   // a run that ends inside the first visit: the title row at the window's edge and What to graph say the same; with the crosshair at 0:00 What to graph still reads now
   for (const w of [320, 1340]) {
-    const lane0 = (f: ReturnType<typeof bigFrame>) => words(f).find((t) => /^PV \d/.test(t.s) && t.y > f.geo.lanes[0]!.t && t.y < f.geo.lanes[0]!.t + 20)!;
+    const lane0 = (f: ReturnType<typeof bigFrame>) => words(f).find((t) => /^(PV )?\d+\.\d$/.test(t.s) && t.y > f.geo.lanes[0]!.t && t.y < f.geo.lanes[0]!.t + 20)!;
     const edge = lane0(bigFrame(inp({ win: [0, V0.b], full: [0, V0.b] }), ctxOf('dark', w)));
     const live = liveReading(rec, [V0, V4], 'pv', days, V0.b)!;
     assert.equal(live.toFixed(1), edge.s.replace(/^PV /, ''), `${w}: What to graph says what the title row says at the edge`);
@@ -112,7 +113,7 @@ test('a day\'s visits are one clock (owner, 2 Dec: "why is there a blue backgrou
     const old = bigFrame(two({ win: [0, 0.01], full: [0, 6] }), c).frame.shapes.filter((s) => s.k === 'rect' && Array.isArray(s.fill) && [0, 1, 2].every((i) => Math.abs((s.fill as readonly number[])[i]! - acc[i]!) < 1e-6) && s.h > 40);
     assert.equal(old.length, 1, `${w}: on a days window the day's two visits are one tinted stretch`);
     const ax = axisWords(f);
-    for (const s of ax) assert.match(s, /^\d+:\d\d$/, `${w}: "${s}" is the day's minutes`);
+    for (const s of ax) assert.match(s, /^(0:00|\d+ min|\d+:[0-5]\d)$/, `${w}: "${s}" is the day's minutes`);
     assert.equal(new Set(ax).size, ax.length, `${w}: no word twice (${ax.join(' ')})`);
   }
   // a days window shorter than a minute (between visits) says its seconds: never the same word twice
@@ -140,4 +141,11 @@ test('a visit opened by a tap on its bead reads in its own minutes: its window\'
   for (const v of [V0, V4, { a: 7, b: 7 + 20 * MIN, day: 7 }, { a: 9, b: 9 + 5 * S, day: 9 }]) {
     assert.ok(viewVisit(visitWindow(v), [v]), `${v.day}: a ${Math.round((v.b - v.a) / S)} s visit opens in minutes`);
   }
+});
+
+test('the crosshair inside one day says the ticks\' clock and never the day, which the header says (pick 4:2)', () => {
+  assert.equal(cursorWord(150 * S, [0, V0.b], [V0], V0.b), '2:30');
+  assert.equal(cursorWord(14.5 * S, [10 * S, 20 * S], [V0], 10 * S), '0:14.50', 'ten seconds still read their parts');
+  assert.equal(cursorWord(150 * S, [0, 6], [V0, V4], 6), 'Day 0 · 2:30', 'across days the day is needed');
+  assert.equal(cursorWord(0.5, [0.2, 0.9], [V0], 0.7), '12:00', 'hours of one day');
 });

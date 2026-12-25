@@ -1,7 +1,7 @@
 // The ascites talk's "Where the pressure is" slides (owner, 8 Dec 2026: "do it", "update the talk", on the recommendations in
 // /mnt/project-files/ascites-talk-recs-8dec/RECS.md, and his card "Less often, not from sinusoids"). Four patients with a similar portal
-// vein pressure, read at the lobule, the sinusoid and the whole figure, then side by side in a table: ascites follows the sinusoidal pressure.
-// Laid into the copied deck after its fluid-balance slide (ascites.copied.ts).
+// vein pressure, read at the lobule and the sinusoid, then side by side in a table: ascites follows the sinusoidal pressure.
+// Laid into the copied deck after its fluid-balance slide (ascites.ts).
 import type { CopiedDeck } from './types.ts';
 
 type Slide = CopiedDeck['slides'][number];
@@ -73,8 +73,8 @@ export const WHERE_SLIDES: Slide[] = [
       " are under pressure, because the liver's lymph is made at the sinusoidal wall. Prehepatic and presinusoidal portal " +
       "hypertension cause ascites less often, and when ascites does occur in them the near-normal sinusoidal pressure" +
       " does not explain it, so another cause should be sought. About a quarter of patients with portal vein thrombosis without cirrhosis have ascites at diagnosis (29 " +
-      "of 103; Spaander, Aliment Pharmacol Ther 2010), and about a fifth of patients with porto-sinusoidal vascular " +
-      "disorder (117 of 587; Magaz, J Hepatol 2025). Porto-sinusoidal vascular disorder behaves like schistosomiasis " +
+      "of 103; Spaander, Aliment Pharmacol Ther 2010), and about a fifth of patients with porto-sinusoidal vascular disorder " +
+      "and signs of portal hypertension (117 of 587; Magaz, J Hepatol 2025). Porto-sinusoidal vascular disorder behaves like schistosomiasis " +
       "in the model.",
     ask: [
       "Schistosomiasis and cirrhosis can give the same portal vein pressure. Why is ascites far more common in cirrhosis?",
@@ -122,7 +122,7 @@ export const WHERE_SLIDES: Slide[] = [
     notes:
       "The card's lymph gauge sets the lymph the liver and the gut make against what the lymphatics can carry. In the" +
       " model a healthy liver makes about 0.5 mL/min of lymph, the liver in schistosomiasis about 2 and the " +
-      "decompensated cirrhotic liver about 3.6; only in cirrhosis do the liver and the gut together pass the " +
+      "decompensated cirrhotic liver about 3.8; only in cirrhosis do the liver and the gut together pass the " +
       "lymphatics' capacity. The gut's capillaries are exposed to the portal pressure in both patients, but their continuous " +
       "wall holds protein back (the next section).",
     ask: [
@@ -131,35 +131,8 @@ export const WHERE_SLIDES: Slide[] = [
     ],
   },
   {
-    id: "where-fig",
-    preset: "cirr-decomp",
-    cam: "fit",
-    glow: ["liver"],
-    mark: {
-      organ: "ascites",
-      label: "Ascites {asc}",
-    },
-    data: "tiles",
-    tiles: ["pv", "sin", "asc"],
-    key: ["asc"],
-    kicker: "Where the pressure is",
-    site: "sin",
-    title: "Which of the two patients develops ascites?",
-    line:
-      "Both patients have a high portal vein pressure. Only the cirrhotic liver, its sinusoids at {sin}, makes more " +
-      "lymph than the lymphatics carry, and the ascites is {asc}.",
-    notes:
-      "Left, the schistosomiasis patient of the lobule slide; right, decompensated cirrhosis on diuretics. No " +
-      "ascites despite varices and a large spleen points to resistance before the sinusoids: a portal vein clot, schistosomiasis or " +
-      "porto-sinusoidal vascular disorder. Those patients can still develop ascites, less often, and when they do the search " +
-      "should include another cause as well.",
-    ask: [
-      "Varices, a 17 cm spleen, normal liver tests and no ascites. Where is the resistance likely to be?",
-      "Before the sinusoids: a portal vein clot, schistosomiasis or porto-sinusoidal vascular disorder. Doppler ultrasound or CT first.",
-    ],
-  },
-  {
     id: "ladder",
+    preset: "cirr-decomp",
     visual: "table",
     cols: ["pv", "sin", "asc"],
     asc: false,
@@ -186,7 +159,7 @@ export const WHERE_SLIDES: Slide[] = [
         note: "Portal venules; sinusoids near normal",
       },
       {
-        id: "where-fig",
+        preset: "cirr-decomp",
         kicker: "Sinusoidal",
         title: "Decompensated cirrhosis",
         note: "In the sinusoids; they carry the portal pressure",

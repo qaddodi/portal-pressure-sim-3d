@@ -25,8 +25,8 @@ export const FEATURES: readonly Feature[] = Object.freeze([
     slides: [
       // (2 Dec: the TIPS and shunts talk's three, and the TIPS talk's stenosis pair, retired; the same joins on these)
       // (11 Dec: TIPS complete lost its 7 candidacy slides and TIPS candidacy gained one at 3, so the same slides renumbered)
-      'encephalopathy:5', 'tips-complete:6', 'tips-candidacy:10', 'tips-complete:10', 'tips-complete:13',
-      'tips-doppler:2', 'tips-doppler:3', 'tips-doppler:4', 'tips-doppler:5', 'tips-doppler:6', 'tips-doppler:11',
+      'encephalopathy:5', 'tips-complete:6', 'tips-candidacy:10', 'tips-complete:10', 'tips-doppler:6',
+      'tips-doppler:2', 'tips-doppler:3', 'tips-doppler:4', 'tips-doppler:5', 'tips-doppler:9', 'tips-doppler:14',
       'same-gradient:4', 'same-gradient:7', 'variceal-bleed:4', 'circuit:4',
     ],
     lenses: ['pressure', 'flow'],
@@ -39,21 +39,21 @@ export const FEATURES: readonly Feature[] = Object.freeze([
   },
   {
     id: 'tips', checks: ['numbers', 'junctions'], words: 'TIPS and the shunts: the stent, its numbers, its drawing, the procedure cards',
-    slides: ['tips-complete:5', 'tips-complete:10', 'tips-doppler:6', 'tips-doppler:10', 'tips-candidacy:4'],
+    slides: ['tips-complete:6', 'tips-doppler:6', 'tips-doppler:9', 'tips-doppler:13', 'tips-candidacy:4'],
     lenses: ['pressure', 'flow', 'direction'],
     sources: ['src/scene/devices', 'src/engine/hales/portal/stent-geom.js'],
     tests: ['tests/b5-stent.test.ts', 'tests/b9-stent.test.ts', 'tests/stent-*.test.ts', 'tests/tips-*.test.ts', 'tests/shunt-*.test.ts', 'tests/doppler-*.test.ts'],
   },
   {
     id: 'bleed', checks: ['motion', 'junctions'], words: 'The variceal bleed: the rupture drawn on the vessel, the jet, the stop',
-    slides: ['variceal-bleed:2', 'variceal-bleed:13', 'varices:1', 'endoscopy:7'],
+    slides: ['variceal-bleed:2', 'variceal-bleed:12', 'varices:1', 'endoscopy:7'],
     lenses: ['pressure'],
     sources: ['src/scene/disease', 'src/scene/blood'],
     tests: ['tests/bleed-*.test.ts', 'tests/b3-varices.test.ts', 'tests/tamponade-*.test.ts', 'tests/balloon-*.test.ts'],
   },
   {
     id: 'ascites', checks: ['numbers', 'motion'], words: 'The belly filling and clearing: the hull, the gauge, the numbers behind them',
-    slides: ['ascites:5', 'ascites:6', 'ascites:7'],
+    slides: ['ascites:3', 'ascites:13', 'ascites:14'],
     lenses: [],
     sources: ['src/scene/disease'],
     tests: ['tests/ascites-*.test.ts', 'tests/abdomen-*.test.ts', 'tests/paracentesis-*.test.ts'],
@@ -85,7 +85,7 @@ export const FEATURES: readonly Feature[] = Object.freeze([
   },
   {
     id: 'lobule', checks: ['layout', 'motion'], words: 'The lobule and sinusoid close-ups',
-    slides: ['lobule:3', 'lobule:4', 'lobule:5'],
+    slides: ['lobule:5', 'lobule:6', 'lobule:7'],
     lenses: [],
     sources: ['src/scene/lobule', 'src/scene/micro3d'],
     tests: ['tests/lobule-*.test.ts', 'tests/micro*.test.ts', 'tests/sinusoid-*.test.ts', 'tests/scene-lobule-*.test.ts', 'tests/scene-sinusoid-*.test.ts'],
@@ -109,7 +109,7 @@ export const FEATURES: readonly Feature[] = Object.freeze([
     slides: [],
     lenses: [],
     sources: ['src/engine', 'tests/fixtures'],
-    tests: ['tests/engine-*.test.ts', 'tests/decks-*numbers.test.ts', 'tests/decks-ag.test.ts', 'tests/advanced.test.ts', 'tests/tiles-2d.test.ts', 'tests/numbers-shown.test.ts'],
+    tests: ['tests/engine-*.test.ts', 'tests/decks-*numbers.test.ts', 'tests/decks-ag.test.ts', 'tests/advanced.test.ts', 'tests/tiles.test.ts', 'tests/numbers-shown.test.ts'],
   },
 ]);
 

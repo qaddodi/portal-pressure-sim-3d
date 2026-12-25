@@ -8,12 +8,12 @@ import { figureCalls } from '../src/ui/deck/figure-calls.ts';
 import { anchorPoint, placeStep, stepLeader, leaderToEdge, leadHasDot, LEAD_AIR, stepMidOf, STEP_DIRS, STEP_LEAD_GAP, placeCards, type CardIn } from '../src/scene/labels/figure-cards.ts';
 import { loadAgDeck } from '../src/decks/ag/index.ts';
 
-// Circulation 3 (Mohammad, 20 Nov): "1" sat on the superior mesenteric vein and "2" floated in the liver away from the sinusoids it numbers. 2D stands a number beside its point (NE first,
+// Circulation 3 (Mohammad, 20 Nov): "1" sat on the superior mesenteric vein and "2" floated in the liver away from the sinusoids it numbers. A number stands beside its point (NE first,
 // then NW, SE, SW, N, S, E, W) a gap off the vessel, on a leader to a dot on it, and a group's number between its vessels with a leader to each (stage-label-solve.js, `fans`).
 const VIEW = { x0: 0, y0: 0, x1: 1000, y1: 800 };
 const it = (over: Partial<CardIn> = {}): CardIn => ({ id: 'step:1', x: 500, y: 400, w: 24, h: 24, near: 10, ...over });
 
-test('a step\'s number stands off its point by its gap, up and to the right first (2D\'s order), never on the vessel', () => {
+test('a step\'s number stands off its point by its gap, up and to the right first, never on the vessel', () => {
   const o = placeStep(it(), VIEW, [], []);
   const cx = (o.box.x0 + o.box.x1) / 2, cy = (o.box.y0 + o.box.y1) / 2, dist = Math.hypot(cx - 500, cy - 400);
   assert.ok(o.ok);
@@ -45,7 +45,7 @@ test('a leader runs from the circle\'s edge to the point; none where the point i
   assert.ok(STEP_LEAD_GAP >= 10);
 });
 
-test('a vein that fades in from its start is numbered at the middle of its solid stretch, not at its faint middle (2D arcMid)', () => {
+test('a vein that fades in from its start is numbered at the middle of its solid stretch, not at its faint middle', () => {
   assert.ok(stepMidOf('V_SPL') > 0.8 && stepMidOf('V_SPL') < 0.85);
   assert.ok(stepMidOf('V_INT') > 0.8);
   assert.equal(stepMidOf('LGV_CONF'), 0.5);
@@ -89,7 +89,7 @@ test('step badges and their leaders share the same absolute origin', () => {
 test('a leader to a single vessel has no dot and ends on the near edge (half width + 1 px), never on the axis', () => {
   assert.equal(leadHasDot({ edge: 'IVCS' }), false);
   assert.equal(leadHasDot({ edges: ['SIN_L', 'SIN_R'] }), false, 'plan 21b: a group of vessels has no dots either; each line ends at its vessel\'s edge');
-  assert.equal(leadHasDot({ at2d: [10, 10], z: 0 }), true, 'an organ keeps its dot');
+  assert.equal(leadHasDot({ atPlane: [10, 10], z: 0 }), true, 'an organ keeps its dot');
   assert.equal(leadHasDot({ station: 'RA' }), true);
   // a line meeting a vertical vessel (half width 4 px) square on, from the left
   const seg = leaderToEdge([0, 100, 50, 100], 4, { x: 0, y: 1 })!;

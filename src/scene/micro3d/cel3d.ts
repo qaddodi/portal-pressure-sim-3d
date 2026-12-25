@@ -15,7 +15,8 @@ import {
 } from 'three';
 import { CEL_STYLE } from '../cel-style.ts';
 import { CHEV, CHEVRON_GLSL, CHEV_LEVEL_MIN } from '../blood/chevron-glsl.ts';
-import { LENS_SHARED } from '../lenses/tokens.copied.ts';
+import { CHEV_UNIFORMS } from '../blood/chevron-uniforms.ts';
+import { LENS_SHARED } from '../lenses/tokens.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
 import { CEL_LIGHT_UNIT } from '../cel-glsl.ts';
@@ -303,11 +304,11 @@ uniform float uRetW;
 ${RET_BEHIND_GLSL}
 varying vec3 vVD;
 varying vec3 vP;
-// the wedged column's wash (2D sinusoid-gl.js wedgeA): an amber column in the stream from the central vein's end (uWash.z) toward the portal venule's (uWash.y), as far as uWash.w of the way, soft at
+// the wedged column's wash (sinusoid-gl.js wedgeA): an amber column in the stream from the central vein's end (uWash.z) toward the portal venule's (uWash.y), as far as uWash.w of the way, soft at
 // its front; uWash.x its strength (0: none, as on every slide but one). The blood in it is still: its marks die away.
 uniform vec4 uWash;
 uniform vec3 uWashCol;
-// (uWashR > 0: the lobule's wash, a front of radius uWash.w lobule radii from the central vein out, uWashR local units to a lobule radius: 2D lobule-wash.js)
+// (uWashR > 0: the lobule's wash, a front of radius uWash.w lobule radii from the central vein out, uWashR local units to a lobule radius)
 uniform float uWashR;
 float washA() {
   if (uWash.x <= 0.0) return 0.0;
@@ -340,12 +341,12 @@ uniform float uDpr;        // device px per CSS px (the heads' sizes are the Ana
 varying float vArc;
 varying float vAcross;
 float fh(float x) { return fract(sin(x * 91.7 + 13.3) * 43758.5453); }
-// the heads: THE flow head of every view (blood/chevron-glsl.ts, the Anatomy's own shape), one every uFlowPitch along the tube, as wide as 0.55 of its radius (uFlowR); the blood's are
+// the heads: THE flow head of every view (blood/chevron-glsl.ts, the Anatomy's own shape), one every uFlowPitch along the tube, sized by chevHw from its radius (uFlowR); the blood's are
 // near black with their dark ring (uFlowDark 1, uFlowInk), as the Anatomy's are; the lymph's and the bile's in their own lighter tone. Returns (coverage, ring).
 vec2 flowHeads() {
   if (vAcross > 2.0) return vec2(0.0);
   // the Anatomy's rules, in its CSS px (blood/chevron-glsl.ts CHEV, the one table: vessels/shaders.ts chevOne): one head every PITCH_PX CSS px along the tube on the SCREEN, on a lattice that halves and doubles with the zoom (nothing jumps),
-  // a head 55 percent of the lumen wide (at least 4 px, never over 60 percent), 1.4 x its width long, sharp: blood/chevron-glsl.ts CHEV, chevHw; and none on a tube under MIN_R_PX of radius
+  // a head's width by the CHEV table (chevHw), 1.4 x its width long, sharp: blood/chevron-glsl.ts; and none on a tube under MIN_R_PX of radius
   float R = max(uFlowR, 1e-5);
   float pxA = gArcW, wpc = pxA * uDpr;
   float lv = max(${F(CHEV_LEVEL_MIN)}, log2(${F(CHEV.PITCH_PX)} * wpc / max(uFlowPitch, 1e-5)));
@@ -759,7 +760,7 @@ export function microMaterials(res: { value: Vector2 }, fade: { value: number },
       uHole: { value: 0 }, uGran: { value: new Vector2(0, 0.39) }, uRim: { value: o.rim ?? 0 }, uRimUp: { value: o.rimUp ? 1 : 0 }, uRimK: o.rimK ?? { value: 1 }, uMicroDpr: MICRO_DPR, uRimCol: { value: rawRGB(new Color(), o.ink ?? [0.1, 0.08, 0.1]) }, uWash: { value: new Vector4(0, 0, 0, 0) }, uWashCol: { value: new Color(1, 0.7, 0.2) }, uWashR: { value: 0 },
       uHaze: haze.uHaze, uHazeCol: haze.uHazeCol,
       ...(o.warp ? { uWarp: o.warp, ...(o.clip ?? lobClipUniforms()) } : {}),
-      uFlowT: { value: 0 }, uFlowPitch: { value: 0.12 }, uFlowK: { value: 0 }, uFlowHead: { value: 0 }, uFlowCol: { value: new Color(1, 1, 1) },
+      ...CHEV_UNIFORMS, uFlowT: { value: 0 }, uFlowPitch: { value: 0.12 }, uFlowK: { value: 0 }, uFlowHead: { value: 0 }, uFlowCol: { value: new Color(1, 1, 1) },
       uFlowR: { value: 0.02 }, uDpr: { value: 2 }, uFlowDark: { value: 0 }, uFlowDir: { value: 1 }, uFlowInk: { value: rawRGB(new Color(), hexRGB(LENS_SHARED.chevron)) },
       // (every toon carries the gaps' uniforms too, a blank texture and no slots where it has none, so a program read without GAPS still finds each one)
       uGaps: { value: o.gaps?.tex ?? NO_GAPS }, uGapX: { value: o.gaps?.x ?? new Vector4(0, 0, 0, 0) }, uHoleP: { value: new Vector2(o.holes?.s ?? 0, o.holes?.dx ?? 0) },
@@ -910,14 +911,11 @@ export class Pacer {
 /** A growing indexed mesh: positions, normals, optional colours. */
 export class MeshBuilder {
   p: number[] = []; n: number[] = []; c: number[] = []; idx: number[] = [];
-  /** One number per vertex for a shader's own use (`aux`): push it right after each v(), for every vertex or none. */
-  aux: number[] = [];
-  /** A second number per vertex (`aux2`), the same rule. */
-  aux2: number[] = [];
+  /** One number per vertex for a shader's own use (`aux`), and a second (`aux2`): push it right after each v(), for every vertex or none. */
+  aux: number[] = []; aux2: number[] = [];
   get count(): number { return this.reusing ? this.rp / 3 : this.p.length / 3; }
-  // A builder made again every frame (the Kupffer cell's swaying arms) writes over what it held: the arrays keep their room and `reset` only moves the write places back.
-  // Before, a frame allocated about 750 KB of arrays in the Sinusoid view (iPhone ?perf 058a1e1d: pauses of 61 to 96 ms in the camera phase).
-  // `settle` cuts the arrays to what was written, before they are read.
+  // A builder made again every frame (the Kupffer cell's swaying arms) writes over what it held: `reset` only moves the write places back, `settle` cuts the arrays to what was written
+  // (a frame allocated about 750 KB of arrays in the Sinusoid view before: pauses of 61 to 96 ms in the camera phase, iPhone ?perf 058a1e1d).
   private reusing = false; private rp = 0; private rc = 0; private ri = 0;
   /** Empties the builder to be filled again, over the same arrays (`aux` and `aux2` are pushed to by their callers, so they start again empty). */
   reset(): this { this.reusing = true; this.rp = 0; this.rc = 0; this.ri = 0; this.aux.length = 0; this.aux2.length = 0; return this; }
@@ -959,11 +957,14 @@ export class MeshBuilder {
     const m = closed ? len : len - 1;
     for (let i = 0; i < m; i++) { const i1 = (i + 1) % len; this.quad(a0 + i, a0 + i1, b0 + i1, b0 + i); }
   }
-  build(into?: BufferGeometry): BufferGeometry {
-    const g = into ?? new BufferGeometry();
-    for (const _ of this.buildSteps(g));
-    return g;
+  /** Vertices `from` to `to` once more, mirrored in y (place and normal, the same colour): a shape's far side, byte for byte what `v` would write. A reusing builder's, all coloured or none. */
+  mirrorY(from: number, to: number): void {
+    const p = this.p, n = this.n, c = this.c, k = (to - from) * 3, kc = this.rc > 0 ? k : 0;
+    for (let s = from * 3, i = this.rp, e = s + k; s < e; s += 3, i += 3) { p[i] = p[s]!; p[i + 1] = -p[s + 1]!; p[i + 2] = p[s + 2]!; n[i] = n[s]!; n[i + 1] = -n[s + 1]!; n[i + 2] = n[s + 2]!; }
+    for (let s = from * 3, j = this.rc, e = s + kc; s < e; s++, j++) c[j] = c[s]!;
+    this.rp += k; this.rc += kc; meshWork.n += COPY_W * (to - from);
   }
+  build(into: BufferGeometry = new BufferGeometry()): BufferGeometry { for (const _ of this.buildSteps(into)); return into; }
   /** `build` in sections (each `yield` is a place a slice may end): the triangles are turned in chunks, then each attribute and the index are copied, one section each. Same result as `build`, byte for byte. */
   *buildSteps(into?: BufferGeometry, pace: Pacer = new Pacer()): Generator<void, BufferGeometry> {
     this.settle();
@@ -974,7 +975,7 @@ export class MeshBuilder {
       const run = Math.max(k, Math.floor(STEP_WORK * k / COPY_W / 2));
       for (let i = 0; i < from.length; i += run) {
         const e = Math.min(from.length, i + run);
-        for (let j = i; j < e; j++) to[j] = from[j]!;
+        to.set(i === 0 && e === from.length ? from : from.slice(i, e), i);   // (the engine's own copy: element by element here was most of a build's time on a patient's change)
         meshWork.n += COPY_W * (e - i) / k;
         if (pace.due()) yield;
       }
@@ -1022,7 +1023,7 @@ export type P2 = [number, number];
 export function outlineNormals(pts: readonly P2[]): P2[] {
   const n = pts.length, out: P2[] = [];
   for (let i = 0; i < n; i++) {
-    const a = pts[(i - 1 + n) % n]!, b = pts[i]!, c = pts[(i + 1) % n]!;
+    const a = pts[(i - 1 + n) % n]!, c = pts[(i + 1) % n]!;
     let ex = c[0] - a[0], ey = c[1] - a[1];
     const l = Math.hypot(ex, ey) || 1; ex /= l; ey /= l;
     out.push([ey, -ex]);   // (counter-clockwise: the outside is to the right of the way round)
@@ -1196,7 +1197,6 @@ export function unitRbc(seg = 24, rings = 16): BufferGeometry {
   }
   return b.build();
 }
-
 /** A matrix for an instance: at (x, y, z), turned by `a` about z, scaled (sx, sy, sz). */
 export function placeAt(m: Matrix4, x: number, y: number, z: number, sx: number, sy: number, sz: number, a = 0, tiltX = 0): Matrix4 {
   const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tiltX), st = Math.sin(tiltX);

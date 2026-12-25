@@ -1,6 +1,6 @@
-// The plane chart as a frame (2D: visual-plane.js planePlot().draw, planeKey, planeCardKey, planeReading; looks: chart-looks/plane.js, hosts 'plane' and 'planecard', and crit.js for the
+// The plane chart as a frame (visual-plane.js planePlot().draw, planeKey, planeCardKey, planeReading; looks: chart-looks/plane.js, hosts 'plane' and 'planecard', and crit.js for the
 // guideline card's own look). A summary (visual: 'plane') draws a point with its name for each patient; the data card (tool: { kind: 'plane' }) draws the slide's case as a dot,
-// the trail of the slides before it, and each zone's words clear of both. Where a word, a line or a name stands is plane/model.ts (the 2D layout, copied); this file draws it.
+// the trail of the slides before it, and each zone's words clear of both. Where a word, a line or a name stands is plane/model.ts (the copied layout); this file draws it.
 import type { ChartCtx } from '../Chart.tsx';
 import { mix, withAlpha, type Rgba } from '../colour.ts';
 import { hatchSlivers } from '../criteria/zones.ts';
@@ -8,7 +8,11 @@ import { look, type Look } from '../looks.ts';
 import { measure } from '../measure.ts';
 import type { Frame, Shape } from '../scene.ts';
 import { wrapWords } from '../trial/model.ts';
-import { keyEntries, planeLayout, planeReading, planeWords, plotHeightOf, shownReading, stepWalk, valOf, type WalkState, type Fp, type PlaneDef, type PlanePoint, type PlaneLayout, type Stop } from './model.ts';
+import { clearLeads, leadEnd, wordOf } from './lead-end.ts';
+import {
+  keyEntries, planeLayout, planeReading, planeWords, plotHeightOf, shownReading, stepWalk, valOf,
+  type Box, type WalkState, type Fp, type PlaneDef, type PlanePoint, type PlaneLayout, type Stop,
+} from './model.ts';
 
 /** What the plane is told. */
 export interface PlaneIn {
@@ -27,9 +31,9 @@ export interface PlaneIn {
   walk?: WalkState;
   /** where Baveno VIII's rules do not apply to the case ('congested' or 'vascular': charts/stiff/context.ts): the dot stays, dimmed, and the reading says so instead of naming a zone */
   ctx?: string | null;
-  /** the room the card leaves the chart, px (2D --pz-room): the guideline card's graph is never taller than it less the key and the reading */
+  /** the room the card leaves the chart, px (--pz-room): the guideline card's graph is never taller than it less the key and the reading */
   room?: number;
-  /** the plot's height, px; the default is the 2D one at this width */
+  /** the plot's height, px; the default is the one for this width */
   height?: number;
 }
 export interface PlaneOut { frame: Frame; layout: PlaneLayout; /** the plot's own height (the key and the reading come under it) */ plotH: number }
@@ -40,7 +44,7 @@ const fade = (c: Rgba | undefined, k: number | undefined): Rgba | undefined => (
 const plotR = (w: number, h: number) => Math.max(0, Math.min(10, w / 4, h / 4));
 
 /** The plane as a frame. A summary (not the data card) given the room its panel leaves it is never taller than it (Plan 43: never, whatever the room): the plot gives up the height the key, the sources and the
- *  reading under it need (2D sizes the plot by the window and lets the panel's fit zoom the rest; the zoom stops at 12 px words, past which the panel's foot cut the chart off: audit 95bbb8ec, 163 to 285 px on the
+ *  reading under it need (it once sized the plot by the window and let the panel's fit zoom the rest; past 12 px words the foot cut the chart off: audit 95bbb8ec, 163 to 285 px on the
  *  summary planes). The plot keeps 150 px where the room allows it; where it does not, the plot gives up more (never under PLOT_LEAST) and the frame reports the height it WANTS (Frame.want), so the panel
  *  zooms its contents down until the plane has its own plot (CardFrame's fit), instead of drawing the plane past its panel and cutting its axis, its lower zone and its last point off. */
 export const PLOT_LEAST = 96;
@@ -100,8 +104,12 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     say(n.x, n.y, n.text, l, { anchor: n.anchor });
   }
   // The patients: a point each, its name beside it.
+  const said = [...(L.iso?.lines.map((l) => l.label) ?? []), ...(L.diag?.label ? [L.diag.label] : [])].map((l) => wordOf({ ...l, lines: [l.text] }, fs, 600));
+  const taken = c.paper && !card ? [...said, ...[...L.words, ...L.lines, ...L.nums].flatMap((q) => ('box' in q ? [q.box] : []))] : [];
+  const walls = c.paper && !card && !axed && !L.guide ? L.cuts.map((q): Box => [Math.min(q.x1, q.x2) - 1, Math.min(q.y1, q.y2) - 1, Math.max(q.x1, q.x2) + 1, Math.max(q.y1, q.y2) + 1]) : [];
+  const names = c.paper && !card ? clearLeads(L.at, L.names, L.pr, L.fr, fs, taken, walls, lk('plane.pt.name').weight) : L.names;
   L.at.forEach((p, i) => {
-    const n = L.names[i], site = p.site || 'none';
+    const n = names[i], site = p.site || 'none';
     if (p.faint) {
       // a comparison (Treatment 16: propranolol beside carvedilol): a quiet dot and its name, no ring, no way, no lead; the slide's own point is the one in full ink
       const d = lk('plane.pt.dot', { site }), nm = lk('plane.pt.name');
@@ -114,7 +122,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
       const w = lk('plane.was', { site });
       shapes.push({ k: 'circle', cx: p.was.x, cy: p.was.y, r: 6, fill: w.fill, pen: { color: w.stroke!, w: w.width! } });
     }
-    if (n?.lead) seg({ x1: p.x, y1: p.y, x2: n.lead[0], y2: n.lead[1] }, lk('plane.lead'));
+    if (n?.lead) { const [x2, y2] = leadEnd(p, n, n.fs ?? fs, lk('plane.pt.name').weight); seg({ x1: p.x, y1: p.y, x2, y2 }, lk('plane.lead')); }
     const d = lk('plane.pt.dot', { site });
     shapes.push({ k: 'circle', cx: p.x, cy: p.y, r: L.pr, fill: d.fill, pen: { color: d.stroke!, w: d.width! } });
     if (n) lines(n.x, n.y, n.lines, lk('plane.pt.name'), n.fs ?? fs, n.anchor);
@@ -141,7 +149,7 @@ function planeFrameAt(spec: PlaneIn, c: ChartCtx): PlaneOut {
     }
   }
 
-  // Under the plot: the key and, in the card, the case's reading (the 2D page's .pze-key, .pze-ckey, .pze-read, .pzc-key).
+  // Under the plot: the key and, in the card, the case's reading (.pze-key, .pze-ckey, .pze-read, .pzc-key).
   const pal = c.pal, cardL = (key: string, state: Record<string, unknown> = {}) => look(c, { host: 'planecard', px: fs }, key, state);
   const text2 = pal.tok('text-2'), text = pal.tok('text'), text3 = pal.tok('text-3');
   const swatch = (x: number, y: number, size: number, e: { tone?: string; box?: boolean }) => {

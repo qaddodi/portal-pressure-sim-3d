@@ -3,17 +3,17 @@
 import { Group, Vector3 } from 'three';
 import type { CelShared } from '../materials/cel.ts';
 import type { Palette } from '../palette.ts';
-import { TIER_Z, x3, y3, UNITS_PER_SCENE } from '../frame2d.ts';
+import { TIER_Z, x3, y3, UNITS_PER_SCENE } from '../figure-frame.ts';
 import { DeviceObject } from './device-object.ts';
 import { DEVICE_SIDES, WIRE_SIDES, allocTube, makeRings, writeRings } from './tube-rings.ts';
 import { bulgeStep, polyOf } from '../disease/ascites-pool.ts';
 
 const U = UNITS_PER_SCENE;
 const SHAFT_N = 8, HUB_N = 5, LINE_N = 14, STREAM_N = 16, RIPPLE_N = 33;
-/** 2D units: the needle's radius, the hub's, the drain line's; the length of the shaft and of the hub; how far outside the wall the tip waits and how far inside the ascites it ends; the line's reach. */
+/** Figure units: the needle's radius, the hub's, the drain line's; the length of the shaft and of the hub; how far outside the wall the tip waits and how far inside it ends; the line's reach. */
 export const NEEDLE = { r: 1.1, hubR: 3.4, lineR: 1.5, shaft: 120, hub: 20, outside: 50, inside: 80, line: 90 } as const;
 /** The fluid that drains (approved 24 Nov 2026, Ascites 13, mock B "thin tapered stream with a soft ripple": docs/approved/ascites-stream.md): an amber core inside the drain line, a thin stream falling from its tip that thins as it falls,
- *  and a flat ripple where it lands. 2D units: the core's radius; the stream's radius at the tip and at its foot, and its length; the ripple's half width and half height, and its line's radius. */
+ *  and a flat ripple where it lands. Figure units: the core's radius; the stream's radius at the tip and at its foot, and its length; the ripple's half width and height, and its line's radius. */
 export const FLUID = { coreR: 0.85, streamTop: 2.4, streamFoot: 1.1, length: 100, ripple: [15, 2.7] as const, rippleR: 0.5 } as const;
 /** Down the lower belly on the figure's right flank (where the wall is crossed), pointing in and a little up. */
 const ENTRY_Y = 0.5, DIR: [number, number] = (() => { const l = Math.hypot(-1, -0.28); return [-1 / l, -0.28 / l]; })();
@@ -43,8 +43,7 @@ export class ParacentesisNeedle {
   depth = 0;
   private ml = 0;
   /** the fluid's level (0 none, 1 flowing: it comes and goes by fading) and how far down the stream has reached (0 at the tip, 1 at the ripple) */
-  private flow = 0; private reach = 0;
-  private readonly coreRings = makeRings(LINE_N); private readonly streamRings = makeRings(STREAM_N); private readonly rippleRings = makeRings(RIPPLE_N);
+  private flow = 0;   private readonly coreRings = makeRings(LINE_N); private readonly streamRings = makeRings(STREAM_N); private readonly rippleRings = makeRings(RIPPLE_N);
   private readonly shaftRings = makeRings(SHAFT_N); private readonly hubRings = makeRings(HUB_N); private readonly lineRings = makeRings(LINE_N);
   private dirty = true;
   private readonly v = new Vector3();
@@ -68,7 +67,7 @@ export class ParacentesisNeedle {
   /** Put the needle at a depth (0..1) and a level of opacity (the procedure's fade). True while it needs a frame. */
   set(depth: number, opacity: number, fluid: { on: number; reach: number } = { on: 0, reach: 0 }): void {
     const on = depth > 0.001;
-    this.flow = fluid.on; this.reach = fluid.reach;
+    this.flow = fluid.on;
     if (on) { this.draw(depth); for (const o of [this.shaft, this.hub, this.line]) o.setAlpha(opacity); }
     for (const o of [this.shaft, this.hub, this.line]) o.show(on);
     const wet = on && fluid.on > 0.001;

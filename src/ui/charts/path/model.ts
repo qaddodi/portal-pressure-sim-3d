@@ -1,7 +1,7 @@
 // The guideline path card as data: where every node, connector, word and rule of a flowchart (or of its small map, a score card, a grid, a ladder) stands in a box of a
-// given width. Lifted from the 2D app's tool-path.js (its pure half: slots, treeBoxes, treePlace, mapPlace, flow, nodeParas, treeLeadExtra, mapBodyOf and layout, line for line)
+// given width. Lifted from tool-path.js (its pure half: slots, treeBoxes, treePlace, mapPlace, flow, nodeParas, treeLeadExtra, mapBodyOf and layout, line for line)
 // and text-gl.js layoutParagraph (the line breaking), with the page, the SVG model and the scaling-to-fit taken out. The algorithms themselves (path-data.generated.js,
-// algos/*.generated.js) and the score card, grid and ladder layouts (path-cards.generated.js) are copied from 2D by the retired copy script.
+// algos/*.generated.js) and the score card, grid and ladder layouts (path-cards.generated.js) are copied files.
 // Pure functions of (width, phone, patient): a unit test lays any of them out without a page.
 import { measure } from '../measure.ts';
 import { PATHS, mapWordsOf, knownOf, OUTCOMES, WORST, isLive, litOf, outcomeOf, readingFor, chipsOf, patientFor } from './path-data.generated.js';
@@ -23,7 +23,7 @@ export type Role = { weight: number; size: number; lh: number };
 export const COL_MIN = 104, NODE_MAX = 140, NODE_MAX_E3 = 176, E3_LEAVES = 3, ROOT_MAX = 330, GAP_Y = 20, MAP_UNIT = 66, GAP = 10;
 export const PILL_H = 22, PILL_PAD = 10;
 export const TOKEN: Record<string, string> = { n: 'text', ok: 'ok', warn: 'caution', bad: 'danger', acc: 'accent' };
-/** The type of each kind of words: weight, size and line height in px (the look that draws it is path.<role>). The 2D table, except that the phone grid's answers (ctc, csc) are 12 px here, not 11: data words are never under 12 px in this app. */
+/** Each kind of words: weight, size and line height in px (drawn by path.<role>). As copied, but the phone grid's answers (ctc, csc) are 12 px here, not 11: data words are never under 12 px. */
 export const ROLE: Record<string, Role> = {
   kick: { weight: 600, size: 12, lh: 16 }, chips: { weight: 500, size: 13, lh: 18 }, foot: { weight: 400, size: 12, lh: 16 },
   t: { weight: 400, size: 12, lh: 15 }, r: { weight: 600, size: 13, lh: 16 }, s: { weight: 400, size: 12, lh: 15 }, st: { weight: 500, size: 12, lh: 15 },
@@ -87,7 +87,7 @@ export function layoutParagraph(runs: Run[], width: number): { lines: Line[] } {
   }) };
 }
 
-/** A word's width in the role's type (what 2D's textWidth gives from the outlines; here Inter's advances, measure.ts). */
+/** A word's width in the role's type (what textWidth gives from the outlines; here Inter's advances, measure.ts). */
 export const textWidth = (text: string, o: { weight?: number; size?: number } = {}) => measure(text, o.size ?? 12, o.weight ?? 400);
 
 // ── the tree (tool-path.js) ──
@@ -104,7 +104,7 @@ export function slots(tree: Node) {
 }
 export interface Edge { from: string; to: string; tone: string }
 export const edgesOf = (tree: Node) => { const out: Edge[] = []; (function w(n: Node) { (n.kids || []).forEach((k) => { out.push({ from: n.id, to: k.id, tone: k.tone }); w(k); }); })(tree); return out; };
-/** A connector (2D: an SVG path): down from the parent, along, down into the child, the corners rounded (each Q cut into CORNER segments). Points [x0, y0, x1, y1, …]. */
+/** A connector (an SVG path): down from the parent, along, down into the child, the corners rounded (each Q cut into CORNER segments). Points [x0, y0, x1, y1, …]. */
 const CORNER = 6;
 export function ortho(x1: number, y1: number, x2: number, y2: number): number[] {
   const ym = y1 + (y2 - y1) / 2;
@@ -120,9 +120,6 @@ export function ortho(x1: number, y1: number, x2: number, y2: number): number[] 
 }
 export const wideFor = (tree: Node, W: number) => W >= slots(tree).n * COL_MIN;
 export const mapFor = (tree: Node, W: number, phone: boolean) => !!phone || !wideFor(tree, W);
-/** The width a path is laid out at on paper, px: its whole chart, with a tree's columns at PAPER_COL (narrower than the screen's 104 px, so a wide tree is not shrunk past
- *  the type of a score card on paper, about 7.5 pt) and never under the print width. */
-export const PAPER_COL = 84;
 /** A tree's column on paper once its boxes may be as wide as they get (NODE_MAX, NODE_MAX_E3 for three leaves or fewer, and the gap treeBoxes keeps): its leaves read in lines of five or six words,
  *  not two (critic round 8, 14 Dec: leaf boxes so narrow the text ran two words to a line). Such a tree is set across both columns at its natural size (frame.ts, notes-pages.ts wideStep). */
 export const paperColOf = (n: number): number => (n <= E3_LEAVES ? NODE_MAX_E3 : NODE_MAX) + 10;
@@ -290,7 +287,7 @@ export const FLOOR_PX = 12;
 /** The factors the fit tries, the gentlest first; the last takes every role to 12 px (the headline, at 21 px, is the largest, 12 / 21). */
 export const FIT_STEPS = [0.85, 0.7, 0.57] as const;
 const rolesMemo = new Map<number, Record<string, Role>>();
-/** The type of every role at a fit of `k` (1: the 2D table as it is): a size above the floor is scaled by k and never goes under it,
+/** The type of every role at a fit of `k` (1: the table as it is): a size above the floor is scaled by k and never goes under it,
  *  a line height follows its size and stays two px over it at the least. */
 export function rolesAt(k: number): Record<string, Role> {
   if (k >= 1) return ROLE;
@@ -320,7 +317,7 @@ export function helpersAt(k: number): typeof CARD_HELPERS {
 export function mapBodyOf(of: string, spec: Spec, patient: any, Wv: number, W = Wv, oy = 0, tight = false, headOnly = false, roles: Record<string, Role> = ROLE) {
   const k = mapType(W) / 12, worst = (WORST as any)[of], map = mapPlaceWords(spec.tree, Wv, k, oy, tight) ?? mapPlace(spec.tree, Wv, k, oy, (id) => mapWordsOf(of, id), tight);
   const own = isLive(of, patient) ? null : outcomeOf(of, litOf(of, patient));
-  const rd = (key: string, p: any) => flow(readParas(readingFor(of, key, p), headOnly), Wv, { gap: 4, roles }).h;
+  const rd = (key: string, p: any) => flow(readParas(readingFor(of, key, p)!, headOnly), Wv, { gap: 4, roles }).h;
   const readH = own ? rd(own, patient) : Math.max(...(OUTCOMES as any)[of].flatMap((key: string) => [patient, worst].map((p) => rd(key, p))));
   return { k, map, readH, H: map.H + GAP + 12 + readH };
 }
@@ -337,7 +334,7 @@ export interface PathOpts {
   whole?: boolean;
   /** the readings the card's header row already shows as tiles (tile keys: 'lsm', 'plt', …), left out of the patient's numbers */
   tiled?: ReadonlySet<string>;
-  /** the room the card has for its picture, px: when the picture is taller, its rows stand closer first (2D's tight layout, 6 px rows) */
+  /** the room the card has for its picture, px: when the picture is taller, its rows stand closer first (the tight layout, 6 px rows) */
   room?: number;
   /** the room the card LANDED with: it picks the form (the whole chart or the small map) once;
    *  a later, smaller room only tightens the picture in that form, so a kept card never flips between the two */
@@ -408,12 +405,12 @@ export function pathLayout(ofIn: string, patientIn: any, W: number, o: PathOpts 
   L.footH = Math.max(L.foot.h, fit < 1 ? ROLE.kick!.lh : PILL_H);
   y += L.footH;
   L.H = Math.ceil(y);
-  // (the data card's real room asks for it, as 2D's tool-path.js layout does: the rows stand closer first, at full size; a card that has a real room never draws its words under 12 px,
+  // (the data card's real room asks for it, as tool-path.js layout does: the rows stand closer first, at full size; a card that has a real room never draws its words under 12 px,
   // so what still stands past it gives way to the small map, whose own rows are tight too. A phone's small map is the last form but it draws tight rows too when the card has no room for the loose ones:
   // it kept them before and stood 367 px against a room of about 250 (Treating the cause 7, capture 6ec6d323: the instrument stood over half the screen and left the figure a sliver).)
   if (o.room && o.room > 0 && L.H > o.room && fit >= 1) {
     if (!tight) return pathLayout(ofIn, patientIn, W, o, true, small);
-    // (2D takes the small map whatever its height; here it is taken only where it is shorter, so the room never makes the picture stand further past it than the chart did)
+    // (tool-path.js takes the small map whatever its height; here it is taken only where it is shorter, so the room never makes the picture stand further past it than the chart did)
     let best = L;
     // (made with no room of its own: the fit below is this function's last step, taken once, never inside the small map's)
     // (a card that landed as the whole chart keeps it: the room only tightens it, and the small map is the last resort once the chart at its least still stands past the room)

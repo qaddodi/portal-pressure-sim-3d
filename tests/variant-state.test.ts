@@ -12,7 +12,7 @@ import { Engine } from '../src/engine/hales/portal/engine.js';
 import { computeMetrics } from '../src/engine/hales/portal/metrics.js';
 import { fingerprintOf } from '../src/engine/hales/portal/fingerprint.js';
 import { deepMerge, sanitizeParams } from '../src/engine/hales/portal/scenario.js';
-import { RW_LOADERS, RW_IDS } from '../src/decks/rw/copied/index.ts';
+import { RW_LOADERS, RW_IDS } from '../src/decks/rw/kit/index.ts';
 import { HP_IDS, isHpDeck, loadHpDeck } from '../src/decks/hp/index.ts';
 import { AG_IDS, loadAgDeck, type AgId } from '../src/decks/ag/index.ts';
 import { chainResults } from './chain-results.ts';

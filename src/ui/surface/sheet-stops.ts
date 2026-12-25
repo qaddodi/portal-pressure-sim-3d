@@ -1,32 +1,30 @@
 // The heights a panel's phone sheet stops at (menu unification, stage 3: reports/menu-unification.md 3.2 "Sheet mode", approved decision 4: Peek, Half and Full for every
 // phone panel). ONE pure function for every panel sheet (Tests, Treat, History, Compare, Why, the action card, the case's stop card): before it, Tests had its own stops
-// (tests/place.ts sheetStops) and Treat a copy of 2D's sheetHeight (deleted 4 Dec), both from 2D dock-sheet.js, and History stood at a fixed 78 %.
+// (tests/place.ts sheetStops) and Treat a copy of the sheetHeight (deleted 4 Dec), both from dock-sheet.js, and History stood at a fixed 78 %.
 //   Peek  the head row, the tabs and the grab bar only: the figure is seen over the sheet, which is brought back with a pull up or the grab bar.
 //   Half  "as tall as the words, capped": a sheet of words is as tall as its words while they fit WANT_CLEAR under Full, else it stops WANT_CLEAR under Full; a sheet whose
-//         pane flexes to it (Tests) stands at a share of the screen (2D's 520 px at most, held under HALF_SHARE of it) grown to hold its tallest pane (tests/pane-need.ts
+//         pane flexes to it (Tests) stands at a share of the screen (520 px at most, held under HALF_SHARE of it) grown to hold its tallest pane (tests/pane-need.ts
 //         sheetHalf), WANT_CLEAR under Full, a pane's least alone reaching FULL_CLEAR under it (nothing scrolls, his pick 4 Dec 2026); a list that scrolls by its nature stands at that share.
 //   Full  the room: from under the top bar to the sheet's foot (an upright tablet: 62 % of the screen at most); a sheet of words is never taller than its words.
 // Pure (no DOM): node tests load it (tests/sheet-detents.test.ts holds every panel's three stops and Tests' to the pixel of the stops it had).
 import type { DeviceClass, Viewport } from '../layout/device.ts';
 import { topBarH, sheetFoot } from '../shell/room.ts';
-// @ts-ignore plain JS copied from the 2D app
-import { testsHalfPx, MIN_HALF } from '../tests/copied/stack-plan.copied.js';
-// @ts-ignore plain JS copied from the 2D app
-import { isFlick, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/copied/ease.copied.js';
+import { testsHalfPx, MIN_HALF } from '../tests/kit/stack-plan.js';
+import { isFlick, SHEET_FLICK_MIN, SHEET_FLICK_FAR, SHEET_CLOSE_PX, SHEET_CLOSE_SHARE } from '../tests/kit/ease.js';
 
 export type Detent = 'peek' | 'half' | 'full';
 
 /** Peek: the head row, the tabs and the grab bar (owner, 20 Nov: swipe the panel down out of the way to see more of the figure, and bring it back). */
 export const PEEK_H = 72;
-/** A phone's Half at most (2D dock-sheet.js testsHalfPx: about 90 % of the room, 520 px at most). */
+/** A phone's Half at most (about 90 % of the room, 520 px at most). */
 export const HALF_PX = 520;
 /** A phone's Half is never more than this share of the screen: tall enough for a pane's own content, low enough that it does not open high up (owner, 20 Nov). */
 export const HALF_SHARE = 0.52;
 /** Half stays at least this far under Full, so the two are still two stops. */
 export const FULL_CLEAR = 24;
-/** An upright tablet's Half and Full, as shares of the screen (2D dock-sheet.js TABLET). */
+/** An upright tablet's Half and Full, as shares of the screen. */
 export const TABLET_HALF = 0.45, TABLET_FULL = 0.62;
-/** What a sheet keeps clear under the top bar (2D: the room ends 22 px under it). */
+/** What a sheet keeps clear under the top bar (the room ends 22 px under it). */
 export const ROOM_CLEAR = 22;
 
 /** What a sheet holds, which says how tall its Half and Full are. */
@@ -51,7 +49,7 @@ export interface StopsIn {
 }
 export interface Stops { peek: number; half: number; full: number }
 
-/** The share Half stands at before anything is fitted in it (2D's, as Tests had it). */
+/** The share Half stands at before anything is fitted in it (as Tests had it). */
 export function baseHalf(tablet: boolean, H: number, R: number, vesselCard = false): number {
   if (tablet) return Math.round(Math.min(1, testsHalfPx(R, TABLET_HALF * H, vesselCard) / R) * R);
   return Math.min(Math.round(Math.min(0.9, testsHalfPx(R, HALF_PX, vesselCard) / R) * R), Math.max(MIN_HALF, Math.round(HALF_SHARE * H)), Math.round(R));
@@ -86,6 +84,9 @@ export function sheetStops({ H, R, tablet, fit, vesselCard = false }: StopsIn): 
   return { peek: Math.min(PEEK_H, half - 1), half, full };
 }
 
+/** Words shorter than Half's cap: the sheet has one stop, `shown` tall (docs/approved/sheet-stops.md), so Full would not move it. `shown` 0: not measured. */
+export const wordsFit = (s: Pick<Stops, 'half'>, shown: number): boolean => shown > 0 && shown < s.half - 1;
+
 /** The case's stop card's three stops from its two measures (StopCard.tsx): `whole` its whole card's words, `main` the words above Look closer. Half is the words above Look closer, or the whole
  *  card where Look closer is shorter than WANT_CLEAR, so Half and Full are one stop or at least WANT_CLEAR apart (4 Dec 2026 bug hunt S1); Peek its head (`headH`, 0 until measured). */
 export function stopCardStops(whole: Stops, main: Stops, headH: number): Stops {
@@ -117,7 +118,7 @@ export const stopsFor = (vp: Viewport, device: DeviceClass, fit: SheetFit, vesse
 export const stopVars = (s: Stops): Record<'--sf-peek' | '--sf-half' | '--sf-full', string> => ({ '--sf-peek': `${s.peek}px`, '--sf-half': `${s.half}px`, '--sf-full': `${s.full}px` });
 
 // ── Where a panel sheet settles when the finger lets go (the one detent model).
-// The pull (sheet-pull.ts) asks releaseTo on every release. The rules are every sheet's over the thumb dock (2D dock-sheet.js and
+// The pull (sheet-pull.ts) asks releaseTo on every release. The rules are every sheet's over the thumb dock (dock-sheet.js and
 // util.js swipeSheet, ease.js SHEET_*), with Peek between Half and closed (approved decision 4):
 //   from Full  a pull down past STAY_FULL settles at Half (a second pull goes on from there); a pull up is the content's or eases back
 //   from Half  a pull up past FAR_UP or a flick up goes to Full; a pull down past the close distance rests at Peek, and a pull past Peek (the sheet's top below where

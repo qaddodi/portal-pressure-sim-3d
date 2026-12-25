@@ -69,6 +69,13 @@ export interface TextShape {
 
 export type Shape = RectShape | LineShape | PathShape | BandShape | CircleShape | RadialShape | GridShape | ClipShape | UnclipShape | TextShape;
 
+/** A line chart's values at one place across it (frame px): where the hairline stands, what the place is called and each line's point and words. */
+export interface ReadAt { x: number; top: number; bottom: number; head: string; dots: readonly { y: number; s: string; color: Rgba }[] }
+/** A module's own reading function and the frame's numbers for it: two builds of one frame stay equal as data (a closure would not). */
+export interface Read { of: (data: never, x: number) => ReadAt; data: unknown }
+export const readable = <D>(of: (data: D, x: number) => ReadAt, data: D): Read => ({ of: of as Read['of'], data });
+export const readAt = (r: Read, x: number): ReadAt => (r.of as (data: unknown, x: number) => ReadAt)(r.data, x);
+
 export interface Frame {
   /** the box, px */
   w: number;
@@ -76,6 +83,8 @@ export interface Frame {
   /** the height the chart WANTS, px, when it was held to a room shorter than that (Plan 43): the card judges its pair by it, never by the height the chart was squeezed to */
   want?: number;
   shapes: readonly Shape[];
+  /** the values under the iPhone remote's finger (ui/deck/remote/remote-read.ts); in the frame's own px as built, never scaled */
+  read?: Read;
   /** the chart in a sentence, for a screen reader (the picture is aria-hidden) */
   label: string;
   /** on paper, a chart too wide for a column to print its words at a readable size (an algorithm of five slots or more): laid out at this width, px, and printed at its natural size across both
@@ -88,6 +97,8 @@ export interface Frame {
   /** a chart laid out on time (a trace, the EKG paper): it moves by itself from one frame to the next, so it is never blended with the frame before it (painter.ts `glides`):
    *  blend() pairs the shapes by their place in the list, and when a line of the paper leaves the left edge every line is paired with its neighbour and glides the wrong way */
   scrolls?: true;
+  /** a live chart that eases its numbers: the frame at rest on its goal, which the hidden table is read from (the drawn frame is mid-glide, its words are not the numbers the chart is aimed at) */
+  tableOf?: Frame;
   /** the chart's numbers are still being worked out: the frame is the box it will fill with one quiet line saying so (fit.ts waitingFrame); Chart.tsx marks its host `data-chart-waiting` */
   pending?: true;
   /**
@@ -99,7 +110,7 @@ export interface Frame {
   picture?: { href: string; x: number; y: number; w: number; h: number; r?: number };
 }
 
-/** A length of the chart's box under its card's fit (2D `.pz-curve { height: cv-h * var(--pz-fit) }`): a height by the chart's own aspect, or one the card gives it.
+/** A length of the chart's box under its card's fit (`.pz-curve { height: cv-h * var(--pz-fit) }`): a height by the chart's own aspect, or one the card gives it.
  *  A chart under a fit is built at the screen's width and scaled back (fit-frame.ts buildFitted), so its words keep their size; a length in the box's own pixels is then times the fit, in the
  *  built frame's pixels, so the picture keeps the room the card's fit gave it (iPhone: 53 px cut on the stent slides, a height read off the unzoomed width). */
 export const fitHeight = (h: number, c: { fit?: number }): number => (c.fit && c.fit > 0 && c.fit < 1 ? h * c.fit : h);
@@ -112,7 +123,7 @@ export const fitRoom = (r: number | undefined, c: { fit?: number }): number | un
 export const pen = (color: Rgba, w = 1, extra: Partial<Pen> = {}): Pen => ({ color, w, ...extra });
 
 /** A frame drawn k times as large, every length of it (coordinates, sizes, pens, dashes, halos). A chart laid out at the screen's own pixels and scaled by 1/fit comes out, under its card's
- *  zoom, at the size it was laid out in: the words of a chart that must never be under 12 px on the screen (the 2D app's rule) stay 12 px, whatever the card's fit. */
+ *  zoom, at the size it was laid out in: the words of a chart that must never be under 12 px on the screen stay 12 px, whatever the card's fit. */
 export function scaleFrame(f: Frame, k: number): Frame {
   if (k === 1) return f;
   const pen = (p: Pen | undefined): Pen | undefined => (p ? { ...p, w: p.w * k, ...(p.dash ? { dash: p.dash.map((d) => d * k) } : {}) } : p);

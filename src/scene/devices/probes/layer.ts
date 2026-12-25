@@ -61,7 +61,7 @@ export class ProbeLayer {
     const f = this.fibro.update(dt, now, on(s.fibro.on) && !wait, s.fibro.organ, this.env.organBox, this.env.kpa(s.fibro.organ), this.env.screen ?? null, this.env.organEdge ?? null) || wait;
     let e: boolean;
     if (drive) {
-      // the glue slide's procedure plays the scope (the procedure layer's frame: the 2D record, not the Tests card's store); the figure leaving the body takes it too
+      // the glue slide's procedure plays the scope (the procedure layer's frame, not the Tests card's store); the figure leaving the body takes it too
       this.gluing = true;
       e = this.scope.update(dt, !away, 'glue', 'pv', drive.u, drive.needle, drive, now);
     } else if (this.gluing) {
@@ -69,14 +69,14 @@ export class ProbeLayer {
       e = this.scope.leave(dt);
       if (!e) this.gluing = false;
     } else if (s.endoscope.place && !on(s.endoscope.on)) {
-      // a scope a slide's procedure stood at its station fades out where it stands (2D parkMs), never walking back up the esophagus
+      // a scope a slide's procedure stood at its station fades out where it stands (parkMs), never walking back up the esophagus
       e = this.scope.leave(dt);
     } else {
       const sc = s.endoscope, still = this.env.screen?.reduceMotion?.() ?? false;
       e = this.scope.update(dt, on(sc.on), sc.mode, sc.station, sc.u, sc.needle, this.env.eus?.() ?? null, now, !!sc.place, sc.site, still);
     }
     if (this.env.screen) this.writeLabels(s.doppler.edge, s.doppler.seg);
-    this.loop = f && !a && !e && this.fibro.loopOnly;
+    this.loop = (f || e) && !a && (!f || this.fibro.loopOnly) && (!e || this.scope.loopOnly);
     return a || f || e;
   }
   private loop = false;
@@ -92,13 +92,13 @@ export class ProbeLayer {
     this.maskJobs.set(organ, job);
     return false;
   }
-  /** The last update moved only the FibroScan probe's tap and waves: a loop that never rests, no change a still picture waits for. */
+  /** The last update moved only the FibroScan's tap and waves or a reading's ripples: loops, no change a still picture waits for. */
   get loopOnly(): boolean { return this.loop; }
 
   /** What the label layer draws of the devices: the FibroScan probe's screen number (labels/probe-labels.ts). */
   private writeLabels(edge: string, seg: string | null): void {
     const sc = probeLabel.scan, fp = this.fibro, at = fp.screenAt;
-    sc.on = at.placed; sc.alpha = fp.shown * at.headOp; sc.x = at.x + at.dx; sc.y = at.y + at.dy; sc.turn = at.turn; sc.k = fp.reading; sc.tx = at.x; sc.ty = at.y; sc.shown = fp.shown;
+    sc.on = at.placed; sc.alpha = fp.shown; sc.x = at.x + at.dx; sc.y = at.y + at.dy; sc.turn = at.turn; sc.k = fp.reading; sc.tx = at.x; sc.ty = at.y; sc.shown = fp.shown;
     const dp = probeLabel.dop, dd = this.doppler;
     // (the labels are over every device, always (owner, 2 Dec 2026): nothing cuts the label layer;
     //  the labels and callouts keep CLEAR of the settled scope below)
@@ -115,6 +115,8 @@ export class ProbeLayer {
     return [
       ...(['liver', 'spleen'] as const).map((organ): [string, () => boolean | void] => [`organ edge ${organ}`, stepsOf(() => this.env.organMask?.(organ) ?? nothing())]),
       ['oesophagus middle', prepareEso],
+      // (the scope's shaft on its way, written once it has the oesophagus's middle: in the scope's first frame it was 2 of that frame's 4 to 7 ms)
+      ['scope shaft', () => this.scope.layShaft()],
       ...(this.env.screen ? [['doppler place search', stepsOf(() => this.doppler.prepare(this.env.screen!))] as [string, () => boolean | void]] : []),
     ];
   }
@@ -123,7 +125,7 @@ export class ProbeLayer {
   get objects() { return [...this.doppler.parts, ...this.fibro.parts, ...this.scope.parts]; }
   applyPalette(p: Palette): void { this.doppler.applyPalette(p); this.fibro.applyPalette(p); this.scope.applyPalette(p); }
   setPhone(phone: boolean): void { this.doppler.setPhone(phone); this.fibro.setPhone(phone); this.scope.setPhone(phone); }
-  /** What the camera frames while the glue slide plays: the scope's end on the way in, then the middle of the scope and the varix it works on (2D glueFocus); null otherwise. */
+  /** What the camera frames while the glue slide plays: the scope's end on the way in, then the middle of the scope and the varix it works on (glueFocus); null otherwise. */
   glueFocus(out: Vector3): Vector3 | null {
     if (!this.gluing || this.scope.d < 0.5) return null;
     const tip = this.scope.pose.tip;
@@ -140,7 +142,7 @@ export class ProbeLayer {
   /** The foci the devices on the figure open now (compositor.ts OCCLUSION device rows): the GE junction while the scope is asked to the Stomach site,
    *  so the liver's tip fades round where its shaft passes. */
   get opens(): readonly string[] { return stomachAsked() ? OPENS_BY_SCOPE : NONE; }
-  /** The scope's tip while an EUS run drives it (the camera follows it, 2D playProcedure's follow); null otherwise. */
+  /** The scope's tip while an EUS run drives it (the camera follows it, playProcedure's follow); null otherwise. */
   eusFocus(out: Vector3): Vector3 | null { return this.scope.driven && this.scope.d > 0.5 ? out.copy(this.scope.pose.tip) : null; }
   /** True when a device is on the figure or asked for (the clock keeps drawing while the FibroScan's waves run). */
   get active(): boolean { const s = useProbes.getState(); return s.doppler.on || s.fibro.on || s.endoscope.on || this.doppler.active || this.fibro.shown > 0 || this.scope.d > 0.5 || this.gluing; }

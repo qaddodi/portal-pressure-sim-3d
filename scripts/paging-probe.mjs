@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Which slides page or scroll (owner 28 Nov: no card pages, no scrolling instrument card). Opens every talk in the no-GPU layout page at one screen size, goes to each stop, waits for the cards to land and
 // settle, and prints the stops whose words card has pages (`pageCount` > 1) or whose card holds something that scrolls.
-//   node scripts/paging-probe.mjs <iphone|ipad|mac|...> [deck,deck] [--out file.json] [--safe top,bottom]
+//   node scripts/paging-probe.mjs <iphone|ipad|mac|...> [deck,deck] [--out file.json] [--safe top,bottom] [--large]   (--large: Settings › Text size Large)
 // A slide's words never page now (decks/overlay.ts cuts them into slides), so what it lists is a card that does not fit its box: content taller than the card (clipped), or a box that scrolls.
 import { createRequire } from 'node:module';
 import { writeFileSync } from 'node:fs';
@@ -28,17 +28,21 @@ const found = [];
 for (const id of ids) {
   const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: 1, hasTouch: d.touch, isMobile: false });
   const p = await ctx.newPage();
-  await p.addInitScript(() => { import('/src/ui/ui-store.ts').then((m) => { window.__ui = m.useUi.getState(); setInterval(() => { window.__ui = m.useUi.getState(); }, 100); }); });
+  await p.addInitScript(() => { /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts'))).then((m) => { window.__ui = m.useUi.getState();
+    setInterval(() => { window.__ui = m.useUi.getState(); }, 100); }); });
+  if (args.includes('--large')) await p.addInitScript(() => { localStorage.setItem('pps3d.settings.v1', JSON.stringify({ textSize: 'large' })); });
   p.on('pageerror', (e) => console.error(id, 'page error', String(e.message).slice(0, 160)));
   try {
     await p.goto(`${base}/?layout&script=${id}&slide=1`, { waitUntil: 'commit', timeout: 60000 });
     await p.waitForFunction(() => window.__ui && window.__ui.stops.length > 0 && document.querySelectorAll('.dk-card[data-phase="in"]').length > 0, null, { timeout: 120000, polling: 300 });
-    if (safe) await p.evaluate(async (sf) => { const m = await import('/src/ui/ui-store.ts'), s = m.useUi.getState(); s.setViewport({ ...s.vp, safe: { top: sf[0], bottom: sf[1], left: 0, right: 0 } }); }, safe);
-    const n = await p.evaluate(async () => (await import('/src/ui/ui-store.ts')).useUi.getState().stops.length);
+    if (safe) await p.evaluate(async (sf) => { const m = await /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts'))),
+      s = m.useUi.getState(); s.setViewport({ ...s.vp, safe: { top: sf[0], bottom: sf[1], left: 0, right: 0 } }); }, safe);
+    const n = await p.evaluate(async () => (await /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts')))).useUi.getState(
+      ).stops.length);
     let rows = 0;
     for (let k = 0; k < n; k++) {
       const r = await p.evaluate(async (k) => {
-        const m = await import('/src/ui/ui-store.ts'), s = m.useUi.getState();
+        const m = await /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts'))), s = m.useUi.getState();
         s.go(k);
         const sleep = (ms) => new Promise((f) => setTimeout(f, ms));
         let last = '', still = 0;
@@ -66,7 +70,7 @@ for (const id of ids) {
       if (r.pages > 1 || r.scrolls.length || r.clipped.length || !r.landed) { found.push({ size, deck: id, ...r }); console.log(JSON.stringify({ size, deck: id, ...r })); }
     }
     console.error(`${size} ${id}: ${n} stops`);
-  } catch (e) { console.error(`${size} ${id}: failed ${String(e.message).slice(0, 200)}`); found.push({ size, deck: id, failed: true }); }
+  } catch (/** @type {any} */ e) { console.error(`${size} ${id}: failed ${String(e.message).slice(0, 200)}`); found.push({ size, deck: id, failed: true }); }
   await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 5000))]);
 }
 await browser.close(); await server.close();

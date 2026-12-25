@@ -1,7 +1,7 @@
 // The state link restores the camera and the sliders (batch B14): captured from the app's snapshot, written into an address, read back, and cleaned of anything hostile.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { captureState, stateLink, readStateLink, cleanExtras, cleanParams, diffParams, changedFrom, baseOf } from '../src/ui/debug/packet/state.ts';
+import { captureState, stateLink, readStateLink, cleanExtras, cleanParams, diffParams, changedFrom, baseOf } from '../src/ui/shell/share-state.ts';
 import { app } from './debug-helpers.ts';
 
 const BASE = 'https://qaddodi.github.io/portal-pressure-sim-3d/preview/';
@@ -60,4 +60,11 @@ test('a link without the new parts still reads (older links keep opening)', () =
   const back = readStateLink(`${BASE}?preset=csph#x=${Buffer.from(JSON.stringify({ look: 'dark' })).toString('base64url')}`);
   assert.deepEqual(back.x, { look: 'dark' });
   assert.equal(baseOf({ origin: 'https://a.b', pathname: '/p/' }), 'https://a.b/p/');
+});
+
+test('a link from a talk names the slide by its id (?script=&at=), and by number only where the screen has no id', () => {
+  const named = stateLink(captureState(app({ deck: { ...app().deck!, slideId: 'wedge' } }) as never), BASE);
+  assert.equal(new URL(named).search, '?script=hvpg&at=wedge');
+  assert.equal(readStateLink(named).at, 'wedge');
+  assert.equal(new URL(stateLink(captureState(app() as never), BASE)).search, '?script=hvpg&slide=3');
 });

@@ -15,12 +15,12 @@ import { mergeStates } from '../../ui/charts/baked/view.ts';
 import { copiedOf } from './copied-of.ts';
 import { sceneApi } from '../../scene/api.ts';
 import { viewAt } from '../../ui/deck/presenter-machine.ts';
-import { lapseStart, playLapse, playsLapse, readyLapse, showLapseEnd, startFpOf, stopLapse } from './lapse.ts';
+import { lapseStart, offerReplay, playLapse, playsLapse, readyLapse, showLapseEnd, startFpOf, stopLapse } from './lapse.ts';
 import { lapseViewNow, registerLapseShow, type LapseShown, type LapseView } from './lapse-view.ts';
 import { slideLanded, onLanded } from '../../ui/deck/landing.ts';
 import { pushFor, showPushEnd } from './lapse-push.ts';
 import { pushShotOf } from './lapse-cam.ts';
-import { specOf, procKindOf } from '../../scene/procedures/copied/proc-anim.js';
+import { specOf, procKindOf } from '../../scene/procedures/kit/proc-anim.js';
 import '../../scene/procedures/instrument-specs.ts';   // (registers EVL and paracentesis, the procedures that are engine actions)
 import { landsDone, morphMsFor, opensBefore } from './slide-motion.ts';
 import { useVariant } from '../../ui/talk/variant-words.ts';
@@ -30,12 +30,11 @@ import { buttonStartsOf, holdOf, patientStart, prefetchStart, startNeeded } from
 import { loadStarts } from '../../ui/charts/baked/starts.ts';
 import { nextLobuleHint } from './next-lobule.ts';
 import { setNextPlate } from '../../scene/lobule/next-plate.ts';
-import { setShownFp } from '../../scene/labels/settled.ts';
-import { HV_VALID_KEY, HV_READINGS, hvpgNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
+import { setShownFp, setMorphToShown } from '../../scene/labels/settled.ts';
+import { HV_VALID_KEY, EUS_VALID_KEY, HV_READINGS, hvpgNotMeasurable, eusNotMeasurable, hvpgBesideStent } from '../../engine/hv-flag.ts';
 
-import { clock } from '../../clock/frame.ts';
 import { reduced } from '../../ui/a11y/motion.ts';
-/** How long the figure takes to ease to the next slide's state when the patient stays (ms; slide-motion.ts: 2D's MORPH_ONE_MS). */
+/** How long the figure takes to ease to the next slide's state when the patient stays (ms; slide-motion.ts: the MORPH_ONE_MS). */
 export const MORPH_MS = 1200;
 
 /** Every text of a deck that can print a reading taken at another slide ({ppg@narrow}): the slides' lines, their cases and case questions, the checks, and the words each compare button brings. */
@@ -48,6 +47,8 @@ export const at = (deck: Deck): { key: string; at: string }[] => {
   const texts = textsOf(deck);
   const seen = new Map<string, { key: string; at: string }>();
   for (const t of texts) for (const { token } of tokensOf(t)) if (token.kind === 'value' && token.at) seen.set(`${token.key}@${token.at}`, { key: token.key, at: token.at });
+  // (a ruler counts its fall from another slide's HVPG: that reading is read though no line prints it)
+  for (const s of deck.slides) if (s.ruler) seen.set(`hvpg@${s.ruler.from}`, { key: 'hvpg', at: s.ruler.from });
   return [...seen.values()];
 };
 
@@ -64,11 +65,11 @@ export function linkStates(deck: Deck): () => void {
   // (the patients this talk's questions open on and its compare buttons make from nothing come in the talk's own baked file: fetched with the talk, so the first visit makes no patient, starts.ts)
   if (deck.slides.some((s, i) => startNeeded(s, copied.slides[i], i) || buttonStartsOf(copied.slides[i] ?? {}).length)) void loadStarts(deck.id);
   let morphed: unknown = null;
-  // where the talk came from (2D lastAt): a slide reached by Back or a jump back does not play its days (2D `back`), it shows where they ended
+  // where the talk came from: a slide reached by Back or a jump back does not play its days, it shows where they ended
   let lastStop = -1, from = -1;
   // the stop whose time-lapse moved the camera (its push, or its end framing): the camera is brought to the next slide's own framing as it is left, whatever that slide asks of the scene
   let pushedAt = -1;
-  // a time-lapse waits for its slide to land (2D playLapse runs after the move: the camera still, the cards in, a case card lifted) and plays only if that slide is still the one on show
+  // a time-lapse waits for its slide to land (it runs after the move: the camera still, the cards in, a case card lifted) and plays only if that slide is still the one on show
   let waiting: { stop: number; run: () => void } | null = null;
   // (the capture's rest of a time-lapse slide, lapse-view.ts: which of the two the page shows now)
   let lapseShown: LapseShown = 'none';
@@ -84,7 +85,7 @@ export function linkStates(deck: Deck): () => void {
     const { stops, pos } = useUi.getState();
     const stop = stops[pos.stop];
     if (!stop) return;
-    if (pos.stop !== lastStop) { from = lastStop; lastStop = pos.stop; waiting = null; lapseShown = 'none'; }
+    if (pos.stop !== lastStop) { from = useUi.getState().returned === pos ? pos.stop + 1 : lastStop; lastStop = pos.stop; waiting = null; lapseShown = 'none'; offerReplay(null); }
     if (pushedAt >= 0 && pos.stop !== pushedAt) { pushedAt = -1; reframe(); }
     const res = useStates.getState().results[deck.id];
     const i = stateIndex(stop.kind, pos.stop, ids.length);
@@ -96,8 +97,12 @@ export function linkStates(deck: Deck): () => void {
     // (a press belongs to the slide it was made on; the words and the figure's callouts print the state the slide stands at now: its own, or the one a pressed control made, shown-state.ts)
     releaseVariantOff(stop.kind === 'slide' ? `${deck.id}/${ids[i]}` : null);
     const shown = withVariant(deck.id, mergeStates(deck.id, res));
+    // (a question's beat keeps the answer back: the figure stands where the answer starts from, and eases to the slide's own state when the answer is shown, answer-hold.ts)
+    const cs0 = stop.kind === 'slide' ? copied.slides[i] : undefined;
+    const hold = stop.kind === 'slide' ? holdOf(deck.slides[i]!, cs0, viewAt(stops, pos).words, i) : null;
     // (the slide on show, for the one rule that has its cards follow the live model while a control plays it away from the slide's state: ui/talk/slide-live.ts)
-    setLiveSlide(stop.kind === 'slide' ? `${deck.id}/${ids[i]}` : null);
+    // (never while the figure is held: a case card took the held patient's platelets, spleen and HVPG, and the next card showed the slide's own, spleen talk 25 Dec)
+    setLiveSlide(stop.kind === 'slide' && !hold ? `${deck.id}/${ids[i]}` : null);
     // (the figure's station labels print this state's pressures and flows while the model rests on it, or a control of the slide is pressed: scene/labels/settled.ts)
     // (a time-lapse shown at its day 0, the capture's rest: the model stands on the days' start, so the labels print that state's numbers,
     //  never the slide's own end: Two lesions "Clot", day 0 read 25.7 for 33.0)
@@ -107,11 +112,14 @@ export function linkStates(deck: Deck): () => void {
     const r: Readings = readingsOf(shown?.[i]?.fp, live);
     for (const n of named) {
       const fp = shown?.[ids.indexOf(n.at)]?.fp;
-      if (typeof fp?.[n.key] === 'number') r[`${n.key}@${n.at}`] = fp[n.key] as number;
+      const v = fp?.[n.key]; if (typeof v === 'number') r[`${n.key}@${n.at}`] = v;
       // (a reading at another slide whose HVPG the engine says cannot be measured says so beside its number, ui/cuts.ts: the words print "Not measurable")
       if (HV_READINGS.includes(n.key) && hvpgNotMeasurable(fp)) r[`${HV_VALID_KEY}@${n.at}`] = 0;
+      if (n.key === 'eus' && fp) r[`${EUS_VALID_KEY}@${n.at}`] = eusNotMeasurable(fp) ? 0 : 1;
       // (and one at a slide with a stent in carries the stent's flows, so its words print "Use the PSG", never an HVPG: hv-flag.ts, F-17)
-      if (HV_READINGS.includes(n.key) && hvpgBesideStent(fp)) for (const k of ['tipsFlow', 'dipsFlow']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
+      if (HV_READINGS.includes(n.key) && hvpgBesideStent(fp)) {
+        for (const k of ['stentFlow', 'tipsFlow', 'dipsFlow']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
+      }
       if (n.key === 'map') for (const k of ['sbp', 'dbp']) if (typeof fp?.[k] === 'number') r[`${k}@${n.at}`] = fp[k] as number;
     }
     useUi.getState().setReadings(r);
@@ -123,13 +131,11 @@ export function linkStates(deck: Deck): () => void {
     if (stop.kind === 'slide') { void warmControls(deck, i); if (i + 1 < ids.length) void warmControls(deck, i + 1); }
     // (the next slide's Lobule plate is painted ahead while this slide rests, when it has a patient of its own: scene/lobule/next-plate.ts)
     setNextPlate(stop.kind === 'slide' ? nextLobuleHint(stops, pos.stop, deck.slides, copied.slides, (j) => res?.[j], patient.reference) : null);
-    const own = res?.[i]?.snap, cs0 = stop.kind === 'slide' ? copied.slides[i] : undefined;
-    // (2D `pre`: a slide that plays its procedure, going forward, lands on the state BEFORE it; its own state, with the result, comes only from the run, or Back from the slide after)
+    const own = res?.[i]?.snap;
+    // (a slide that plays its procedure, going forward, lands on the state BEFORE it; its own state, with the result, comes only from the run, or Back from the slide after)
     // (a procedure that is an engine action, a band or a tap, has no params to undo: the state before it is the slide before's, as procs-link.ts snapsOfSlide runs it)
     const morph = !!(cs0?.procedure && (specOf(procKindOf(cs0.procedure) ?? '') as { morph?: boolean } | null)?.morph);
     const before = (res?.[i]?.before as { snap?: unknown } | null | undefined)?.snap ?? (morph && i > 0 ? res?.[i - 1]?.snap : undefined);
-    // (a question's beat keeps the answer back: the figure stands where the answer starts from, and eases to the slide's own state when the answer is shown, answer-hold.ts)
-    const hold = stop.kind === 'slide' ? holdOf(deck.slides[i]!, cs0, viewAt(stops, pos).words, i) : null;
     const held = hold === 'before' ? (i > 0 ? res?.[i - 1]?.snap : undefined) : hold === 'patient' && cs0 ? patientStart(cs0.preset as string, cs0.presetDays, sync) : null;
     // (not in yet: the figure stays as it is until it is, then this runs again)
     if (held === undefined && hold) return;
@@ -142,6 +148,13 @@ export function linkStates(deck: Deck): () => void {
       // (asked for the days' start, with that state not in yet: not shown; nothing is sent, and it is asked again when the states arrive)
       const asked = cs && playsLapse(cs, i) ? lapseViewNow() : null;
       if (asked === 'start' && !lapseFrom) { morphed = null; return; }
+      if (cs && lapseFrom && stop.kind === 'slide') {
+        offerReplay(() => {
+          reframe();
+          if (cam) pushedAt = pos.stop;
+          playLapse(key, cs, lapseFrom, snap, () => {}, reduced(), cam ? pushFor(cam) : null);
+        });
+      }
       if (cs && lapseFrom && (asked === 'start' || (asked === null && !(from > pos.stop)))) {
         // a time-lapse: the days play on the live figure from the slide before's state (the camera pushing slowly to where they end), then it eases to this slide's computed end;
         // Next runs what is left of the days out (ui/deck/lapse-next.ts)
@@ -161,8 +174,10 @@ export function linkStates(deck: Deck): () => void {
         if (asked === 'end') lapseShown = 'end';
         if (cam) { pushedAt = pos.stop; queueMicrotask(() => showPushEnd(cam)); }   // (after the scene's own move to the slide's framing, so the figure goes once, to where the days end)
         // A new patient blends in: the engine eases every colour and value from the old patient's to the new one's over the slide's own time (morphMsFor), nothing darkens
-        // and nothing cuts (owner, 24 Nov 2026: no dim on a slide change, case card or not; the 2D app's dip under a wash is gone).
+        // and nothing cuts (owner, 24 Nov 2026: no dim on a slide change, case card or not; the dip under a wash is gone).
         sendEngine({ type: 'morph', snap, ms: morphMsFor(cs) });   // (held until the engine is up when the talk opened first: engine/boot.ts)
+        // (the figure is going to the slide's own state: its labels print that state's numbers all through the morph, scene/labels/settled.ts)
+        setMorphToShown(snap === own && morphMsFor(cs) > 0);
       }
     }
   };
@@ -200,6 +215,6 @@ export function linkStates(deck: Deck): () => void {
   });
   return () => {
     setNextPlate(null); offShow(); setFigurePending(false); setShownFp(null); setLiveSlide(null);
-    offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; stopLapse();
+    offUi(); offStates(); offVariant(); offLanded(); offLive(); waiting = null; offerReplay(null); stopLapse();
   };
 }

@@ -5,7 +5,7 @@
 // either side reaches both. tests/program-warm.test.ts holds the rest: every program the scene can reach once fully built is either on the boot graph, a stand-in, or named there as not compiled here.
 //
 // The micro views are not stand-ins: the scene constructs them under the splash with no geometry (scene.ts constructMicro), which makes every one of their materials the real ones.
-import { BufferGeometry, Float32BufferAttribute, Group, Mesh, Points, ShaderMaterial, Vector3 } from 'three';
+import { BufferGeometry, Float32BufferAttribute, Group, Mesh, Points, ShaderMaterial } from 'three';
 import type { Material } from 'three';
 import type { CelObject, CelShared } from './cel.ts';
 import { RES_FS, RES_VS, RESISTOR_FLAGS } from '../circuit/resistors.ts';
@@ -73,7 +73,7 @@ export function programPrototypes(shared: CelShared): Group {
 export function addOrganHalos(root: Group, organs: readonly CelObject[]): void {
   const seen = new Set(root.children.filter((c) => c.name.startsWith('prototype/organ halo')).map((c) => c.userData.key as string));
   for (const o of organs) {
-    // (the highlight's spleen ring takes the ink's shaders and its defines (INK_EDGE), scene/highlight.ts: the stand-in compiles the same program)
+    // (the highlight's spleen ring takes the ink's shaders and its defines, scene/highlight.ts: the stand-in compiles the same program)
     const key = o.ink.vertexShader + '\u0000' + o.ink.fragmentShader + '\u0000' + JSON.stringify(o.ink.defines ?? {});
     if (seen.has(key)) continue;
     seen.add(key);

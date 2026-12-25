@@ -1,4 +1,5 @@
 import { UI } from '../strings.generated.ts';
+import { openSettingsAt } from '../settings/open-tab.ts';
 import { ZOOM_SINUSOID } from './words.ts';
 import { useShell } from './store.ts';
 import { useBlood } from '../../scene/blood/options.ts';
@@ -13,6 +14,7 @@ import { useUi } from '../ui-store.ts';
 import { setFigureSwitch, setStainPick, stainOfFigure, STAIN_ID, setUnitPick } from './figure-switch.ts';
 import { showRows, ROW_LABEL, UNIT_ID, type ShowRowId } from './show-rows.ts';
 import type { ViewId } from './views.ts';
+import { Control } from '../surface/Button.tsx';
 
 // One Show menu in every view (owner, 1 Dec 2026, "1B 2a 3a 4a 5a"; docs/approved/show-menu.md). What it holds in a view is show-rows.ts's one table: the collateral routes in Anatomy and Circuit,
 // the lobule's overlays in the Lobule, nothing in the Sinusoid. The flow arrows and the labels are set once in Settings (settings/LabelsGroup.tsx), and a row at the foot says so (owner, 2 Dec 2026).
@@ -28,7 +30,7 @@ function StainRow() {
     <>
       <div className="sh-title">{STAIN_TITLE}</div>
       <div className="seg full menu-seg fig-stain" role="group" aria-label={STAIN_TITLE}>
-        {rows.map((r) => <button key={r.label} type="button" aria-pressed={at === STAIN_ID[r.label]} onClick={() => setStainPick(STAIN_ID[r.label]!)}>{r.label}</button>)}
+        {rows.map((r) => <Control key={r.label} type="button" aria-pressed={at === STAIN_ID[r.label]} onClick={() => setStainPick(STAIN_ID[r.label]!)}>{r.label}</Control>)}
       </div>
       {hint ? <small className="fs-hint">{hint}</small> : null}
     </>
@@ -69,7 +71,7 @@ function SettingsPointer() {
   return (
     <>
       <div className="sh-sep" />
-      <Row lead="gear" name={row.label} line={row.hint} end={{ kind: 'chevron' }} onClick={() => useShell.getState().open('settings')} />
+      <Row lead="gear" name={row.label} line={row.hint} end={{ kind: 'chevron' }} onClick={() => openSettingsAt('figure')} />
     </>
   );
 }

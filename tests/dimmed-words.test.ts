@@ -1,5 +1,5 @@
 // Words that wait or came earlier are dimmed by colour, not by opacity (22 Nov, the Mac audit: the HVPG reading steps at 55% opacity read 3.24:1). The text tokens must read on their surfaces in every look,
-// and no stylesheet of ours dims a run of words with opacity again (the 2D copies keep their own rules; deck-ui.css overrides the two the audit named).
+// and no stylesheet of ours dims a run of words with opacity again (the copied files keep their own rules; deck-ui.css overrides the two the audit named).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

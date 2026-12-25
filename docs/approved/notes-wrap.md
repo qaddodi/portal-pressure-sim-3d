@@ -35,7 +35,7 @@ plate: geometry, markup, the fill beside the figure), `notes-pages.ts` (regions 
   the card's own shape at a column's width (`tests/notes-charts.test.ts` fails any other chart that carries a strip).
 - **Type, as a journal sets it.** Kicker in small spaced capitals, the plate's title 17 pt drawn in the display face, the key line 10.4 pt, the words beside the figure in the reading face (below); hyphenated; a paragraph told by its indent, not a gap.
 - **A block with no figure is unchanged**: the two columns, the key line under the title, the chart in its column.
-- It holds on **Letter, A4 and the iPhone print dialog's sheet** (186 x 212 mm), from the sheet's own size (`roomOf`).
+- It holds on **Letter**, the only paper since 16 Dec 2026 (A4 and the iPhone dialog's 186 x 212 mm sheet are history), from the sheet's own size (`roomOf`).
 
 ## The magazine page (13 Dec, 11:05 AM ET: "Make notes better magazine like")
 - **The opening** is a feature opener (critique rec 10): a 2.2 pt rule, then one line with "Lecture notes" in spaced capitals at the left and what the talk is ("Core talk · 9 slides · about 8 min") at the right;

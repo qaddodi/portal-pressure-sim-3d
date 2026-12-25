@@ -26,3 +26,8 @@ Rejected: B full bleed (needs the shader drawn square), C disc with a ruled line
 
 ## Words that say what is absent (1 Dec 2026, external card review #9)
 - Mohammad asked for the external reviewer's report to be fully fixed. The reviewer: "Two visible None labels lack immediate referents." The two words now name what they are about: the grade reads "No varices" (none at all) or "Banded" (varices banded flat under the cut-off, the bands still on the wall), and the red signs read "No red signs". Colours and places unchanged ("No red signs" stays quiet). Code: `cornerWords` (src/ui/tests/endo/readings.ts). Replaces the bare "None" of the 28 Nov sheet.
+
+## A dark screen (22 Dec 2026)
+- Mohammad, on the screen mocks (`/mnt/project-files/instrument-screen-mocks-22dec/endoscopy.png`): "C for endoscopy". Today's round view on a dark screen, as the Tests card's: the slide card's picture, words and pressures stand on `--scope-bg`, the words in the screen's light inks.
+- The picture reaches 8 px into the empty corners of the word rows above and below (not beside, on a wide card), so the card's height is what it was. The lens on the figure and the Tests card are unchanged.
+- Rejected: A, a side column beside a cut-corner picture; B, a large cut-corner picture. The Doppler screen stays as it was ("don't change doppler").

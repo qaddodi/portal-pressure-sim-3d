@@ -2,7 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { stentGoldEdge, stentGraftEdge, stentWireEdge, STENT_GLASS } from '../src/scene/devices/stent/stent-look.ts';
 import { resolveEdge } from '../src/scene/devices/edges.ts';
-import { DEVICE_TOKENS } from '../src/scene/procedures/copied/device-tokens.copied.ts';
+import { DEVICE_TOKENS } from '../src/scene/procedures/kit/device-tokens.ts';
 
 const lum = (h: string): number => { const n = parseInt(h.slice(1), 16); return 0.3 * (n >> 16) + 0.59 * ((n >> 8) & 255) + 0.11 * (n & 255); };
 describe('stent look', () => {

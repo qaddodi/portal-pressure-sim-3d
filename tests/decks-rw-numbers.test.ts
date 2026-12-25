@@ -1,4 +1,4 @@
-// B13c: a slide's numbers come from the engine. The fixture (tests/fixtures/rw-numbers.json, scripts/gen-rw-numbers.mjs) holds what the 2D app's own model reads on every slide;
+// B13c: a slide's numbers come from the engine. The fixture (tests/fixtures/rw-numbers.json, scripts/gen-rw-numbers.mjs) holds what the model reads on every slide;
 // these tests hold the 3D engine copy to it (the smallest deck live every run, all sixteen with RW_FULL=1: about two minutes, for the Mac) and read every {token} of every line from it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,11 +9,11 @@ import { RW_IDS, DECKS } from './decks-rw-helpers.ts';
 import { withDepartures } from './engine-departures.ts';
 
 type Rows = { decks: Record<string, Record<string, number>[]> };
-// the 2D app's numbers, except for the rows where this app's engine has moved on (rw-numbers-3d.json, scripts/gen-rw-numbers-3d.mjs, npm run gen:departures; tests/engine-departures.ts)
+// the recorded numbers, except for the rows where this app's engine has moved on (rw-numbers-3d.json, scripts/gen-rw-numbers-3d.mjs, npm run gen:departures; tests/engine-departures.ts)
 const fixture: Rows = { decks: withDepartures<Record<string, number>[]>('rw-numbers.json', 'rw-numbers-3d.json') };
 const r4 = (v: number) => Math.round(v * 1e4) / 1e4;
 
-test('the chain is the 2D presenter\'s: the outline takes the first slide\'s model fields, which the first slide then keeps (unless it is a time-lapse or opens with a case)', () => {
+test('the chain is the presenter\'s: the outline takes the first slide\'s model fields, which the first slide then keeps (unless it is a time-lapse or opens with a case)', () => {
   const d = DECKS['two-lesions']!;
   const shown = shownSlides(d);
   assert.equal(shown.length, d.slides.length + 1);
@@ -41,7 +41,7 @@ for (const id of RW_IDS) {
         assert.ok(TILE[p.key], `${where}: ${p.key} is no tile`);
         const at = p.at ? ids.indexOf(p.at) + 1 : i;
         assert.ok(p.at ? at > 0 : true, `${where}: @${p.at} is no slide`);
-        // the dock tile of a reading the patient does not have prints a dash in 2D too; a line must never be built on one
+        // the dock tile of a reading the patient does not have prints a dash ; a line must never be built on one
         assert.ok(Number.isFinite(fp[at]![p.key]), `${where}: {${p.key}${p.at ? '@' + p.at : ''}} has no number on that slide`);
         assert.notEqual(valueText(p.key, fp[at]!), '…');
       }
@@ -53,7 +53,7 @@ for (const id of RW_IDS) {
 
 const live = process.env.RW_FULL ? RW_IDS : ['two-lesions'];
 for (const id of live) {
-  test(`${id}: the 3D engine copy reads the 2D app's numbers on every slide (live run)`, { timeout: 120000 }, async () => {
+  test(`${id}: the 3D engine copy reads the recorded numbers on every slide (live run)`, { timeout: 120000 }, async () => {
     const fps = await deckFingerprints(DECKS[id]!, runStepsNode);
     const want = fixture.decks[id]!;
     assert.equal(fps.length, want.length);
