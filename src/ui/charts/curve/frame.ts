@@ -465,7 +465,14 @@ function drawOnce(spec: CurveSpec, c: ChartCtx, w: number, h: number, f: number,
       ...(c.paper ? [3.3, 4.4, 5.5, 7, 9].flatMap((dy): import('./types.d.ts').Cand[] => [
         { x: cx, y: B - dy * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: B - dy * f, anchor: 'start' }, { x: cx - 0.5 * f, y: B - dy * f, anchor: 'end' }])
         .concat([{ x: cx, y: T - 0.45 * f, anchor: 'middle' }, { x: cx + 0.5 * f, y: T - 0.45 * f, anchor: 'start' }, { x: cx - 0.5 * f, y: T - 0.45 * f, anchor: 'end' }]) : [])];
-    const px2 = P.placeWord(xs2, xw, f, obs, c.paper ? { x: cx, y: B, k: 0.05, hard: true } : null);
+    let px2 = P.placeWord(xs2, xw, f, obs, c.paper ? { x: cx, y: B, k: 0.05, hard: true } : null);
+    // (on paper, where every such place touches something, the rows between and beside them: "HVPG 13" stood on the case's own "4.4 mm", next-bleed 13 in a tall drawing, engine 2b7dda2)
+    if (c.paper && px2.n) {
+      const far: typeof xs2 = [];
+      for (let dy = 1.15; B - dy * f > T; dy += 0.45) for (let dx = 0.5; dx <= 7; dx += 0.6) far.push({ x: cx + dx * f, y: B - dy * f, anchor: 'start' }, { x: cx - dx * f, y: B - dy * f, anchor: 'end' });
+      const r2 = P.placeWord([...xs2, ...far], xw, f, obs, { x: cx, y: B, k: 0.05, hard: true });
+      if (r2.n < px2.n) px2 = r2;
+    }
     boxes.push(px2.box);
     say(wordShapes, px2.x, px2.y, xtxt, lk('cv.name', {}, '--text-2'), { anchor: px2.anchor as TextShape['anchor'] });
   }
