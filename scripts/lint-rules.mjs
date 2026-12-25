@@ -1048,6 +1048,14 @@ export function storeTableProblems(made, doc) {
   return problems;
 }
 
+/** `@ts-ignore` and `@ts-nocheck` hide every error of a line or a file, a renamed engine export among them. Returns the lines holding one as a directive.
+ *  `@ts-expect-error` is the way: it fails as soon as there is nothing left to hide. */
+export function typeSilencers(text) {
+  const out = [];
+  text.split('\n').forEach((l, i) => { if (/(?<![`'"])(?:\/\/|\/\*+)\s*@ts-(?:ignore|nocheck)\b/.test(l)) out.push(i + 1); });
+  return out;
+}
+
 /** A directive for a linter this project does not run (16 Dec review PROC-08): there is no ESLint (no dependency, no config), so `eslint-disable` comments guard nothing and make a check look done that never ran.
  *  Returns the lines holding one as a directive (a `//` or `/*` comment that begins with it, or trails code). A rule is a real lint rule here (scripts/lint-rules.mjs), silenced with `lint-ok <rule>: <why>`. */
 export function deadLintDirectives(text) {

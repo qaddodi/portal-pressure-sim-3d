@@ -15,7 +15,7 @@ import { checkDup } from './dup-blocks.mjs';
 import { reachability, judge as judgeReach, readAllowed } from './reachability.mjs';
 import { countGreps, countReads, judgeGreps, grepExempt } from './source-grep-ratchet.mjs';
 import { ratchetCounts, judgeRatchet, RATCHET_KEYS, RATCHET_RULE, RATCHET_HINT } from './css-ratchets.mjs';
-import { held, saysWhy, legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems, importCycles } from './lint-rules.mjs';
+import { held, saysWhy, legacyFile, legacyCounts, judgeLegacy, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, typeSilencers, cssProblems, longLines, LONG_LINE, cssShape, judgeCssShape, wideHasHits, reducedMotionCounts, judgeReducedMotion, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, naSpellingHits, storesMade, storeTableProblems, importCycles } from './lint-rules.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const problems = [];
@@ -42,6 +42,7 @@ try {
 for (const f of tracked) { const at = conflictMarkers(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: unresolved merge conflict markers at line ${at.slice(0, 5).join(', ')}`); }
 // (no ESLint here: a comment that silences it silences nothing. Copied code and the rule's own text are not ours to edit.)
 for (const f of tracked) { if (!/\.(m?[jt]sx?)$/.test(f) || held(f) || f === 'scripts/lint-rules.mjs' || f === 'tests/lint-rules.test.ts') continue; const at = deadLintDirectives(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: an eslint-disable comment at line ${at.slice(0, 5).join(', ')}: there is no ESLint here, so it guards nothing; delete it (a real rule is silenced with \`lint-ok <rule>: <why>\`)`); }
+for (const f of tracked) { if (!/\.(m?[jt]sx?)$/.test(f) || held(f) || f === 'scripts/lint-rules.mjs' || f === 'tests/lint-rules.test.ts') continue; const at = typeSilencers(readFileSync(join(root, f), 'utf8')); if (at.length) problems.push(`${f}: @ts-ignore or @ts-nocheck at line ${at.slice(0, 5).join(', ')}: it hides every error there. Delete it, or use @ts-expect-error with the reason`); }
 
 // A big file that is not an asset (a Python wheel rode in with a commit, 55 MB, 2 Dec): nothing outside public/ and art/ may be tracked above MAX_PLAIN_BYTES. No allowance; put real assets in public/ or art/.
 const MAX_PLAIN_BYTES = 2 * 1024 * 1024;

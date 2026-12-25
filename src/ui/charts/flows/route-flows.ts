@@ -1,5 +1,4 @@
 // Forward flow by route, the sinusoid flow and the one total they share, a stent counted in full as the engine's shunt-share.js does (H2, 20 Dec audit).
-// @ts-ignore the pinned engine copy is plain JS
 import { EDGES, PORTOSYSTEMIC_EDGES } from '../../../engine/hales/portal/topology.js';
 
 type Edge = { id: string; shunt?: string; portal?: boolean };

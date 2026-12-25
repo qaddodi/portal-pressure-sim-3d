@@ -7,7 +7,6 @@
 // clock, curve and time as the card's edge. FLIP. Pure maths here; the card and its boxes are read once per change, at rest,
 // never in a frame. A figure that does not change size or place is left alone; Reduce Motion lands at once (menu/motion.ts glide).
 import { flushSync } from 'react-dom';
-// @ts-ignore plain JS copied
 import { cssCurve, D_SMALL, EASE_ARRIVE } from '../kit/ease.js';
 import { glide, type Glide } from '../../menu/motion.ts';
 import { readBox } from '../../layout-snap.ts';
