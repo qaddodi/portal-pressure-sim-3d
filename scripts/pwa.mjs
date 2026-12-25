@@ -17,15 +17,16 @@ import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join, relative, posix } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
+import { createHash } from 'node:crypto';
 import { PDF_DIR, PDF_CACHE_PREFIX } from '../src/ui/deck/pdf-keep.ts';
 
 /** Every file under `dir` as a path relative to it, '/'-separated, without the worker itself, the build note, the hidden source maps (`*.map`: a tester's trace is read against them, no page fetches them), guides/ (the two tester guides, about 1 MB each, and the two tutorial PDFs, about 0.35 MB each,
- *  opened from a link; offline, Help › Tutorial says so instead of opening a page that cannot load: shell/tutorial-link.ts) and the About flyers (about/, 2 MB and 0.6 MB PDFs opened from a link). */
+ *  opened from a link; offline, Help › Tutorial says so instead of opening a page that cannot load: shell/tutorial-link.ts) and the About flyers (about/, 2 MB and 0.6 MB PDFs opened from a link), nor 404.html (the host's own page for an address that is not there). */
 export function listFiles(dir) {
   const out = [];
   const walk = (d) => { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else out.push(relative(dir, p).split('\\').join('/')); } };
   walk(dir);
-  return out.filter((f) => f !== 'sw.js' && f !== 'build-info.txt' && !f.startsWith('guides/') && !f.startsWith('about/') && f !== 'brand/og.png' && !f.endsWith('.map')).sort();
+  return out.filter((f) => f !== 'sw.js' && f !== 'build-info.txt' && f !== '404.html' && !f.startsWith('guides/') && !f.startsWith('about/') && f !== 'brand/og.png' && !f.endsWith('.map')).sort();
 }
 
 /** The figure's data files, which the build names by content under assets/ (scripts/hash-data.mjs): a script that names one needs it, as it needed the fixed name before. */
@@ -85,13 +86,19 @@ export function orderFiles(files, read, page = 'index.html') {
   return { boot, later: files.filter((f) => !seen.has(f) && !isFallback(f)) };
 }
 
+/** A file's content mark in the worker: the first 8 bytes of its SHA-256, as hex. */
+export const fileSum = (bytes) => createHash('sha256').update(bytes).digest('hex').slice(0, 16);
+
 /** The worker's text. `boot` and `later` are orderFiles' two lists (left out: every file is a boot file).
- *  @param {{ build: string, files: string[], boot?: string[], later?: string[] }} o */
-export function buildSw({ build, files, boot = files, later = [] }) {
+ *  @param {{ build: string, files: string[], boot?: string[], later?: string[], sums?: Record<string, string> }} o */
+export function buildSw({ build, files, boot = files, later = [], sums = {} }) {
   return `// Portal Pressure 3D service worker, build ${build}. Written by scripts/pwa.mjs; do not edit.
 const BUILD = ${JSON.stringify(build)};
 const BOOT = ${JSON.stringify(boot)};
 const LATER = ${JSON.stringify(later)};
+// each file's content mark, in the order of BOOT then LATER
+const MARKS = ${JSON.stringify(boot.concat(later).map((f) => sums[f] ?? ''))};
+const SUMS = new Map(BOOT.concat(LATER).map((f, i) => [f, MARKS[i]]));
 const SCOPE = new URL('./', self.registration.scope);
 const PREFIX = 'pps3d@' + SCOPE.pathname + '@';
 const NAME = PREFIX + BUILD;
@@ -111,11 +118,32 @@ const lowData = () => { const c = self.navigator && self.navigator.connection; r
 // (A file whose name carries no hash (the page, the manifest, the data) is asked past the HTTP cache: the host lets a browser keep it ten minutes, and the page held at install was an old one.)
 const hashed = (url) => url.includes("/assets/");
 const pull = async (url) => { let res; for (let i = 0; i < 4; i++) { try { res = await fetch(url, i ? { cache: 'reload' } : hashed(url) ? undefined : { cache: 'no-cache' }); if (res.status < 400) return res; } catch (err) { if (i === 3) throw err; } await new Promise((r) => setTimeout(r, 400 * 2 ** i)); } return res; };
+const sumOf = async (res) => {
+  try { const d = await crypto.subtle.digest('SHA-256', await res.clone().arrayBuffer()); return Array.from(new Uint8Array(d, 0, 8), (b) => b.toString(16).padStart(2, '0')).join(''); }
+  catch { return ''; }
+};
+// A deploy downloads only what it changed: a file an older copy holds byte for byte (SUMS) is taken from that cache.
+const carried = async (url, f) => {
+  const want = SUMS.get(f);
+  if (!want) return undefined;
+  for (const k of (await caches.keys()).filter((k) => k.startsWith(PREFIX) && k !== NAME).reverse()) {
+    const old = await (await caches.open(k)).match(url);
+    if (old && (await sumOf(old)) === want) return old;
+  }
+  return undefined;
+};
+// An assets/ name is not always its content (hash-data and css-unused rewrite after naming): old bytes are asked past.
+const fresh = async (url, f) => {
+  const res = await pull(url), want = SUMS.get(f);
+  if (!want || res.status !== 200 || !hashed(url)) return res;
+  const got = await sumOf(res);
+  return got && got !== want ? fetch(url, { cache: 'reload' }) : res;
+};
 // Put one file in this build's cache unless it is there. \`must\`: a failure stops the install; otherwise it is left for the next fill. True when the file is held now.
 const hold = async (c, f, must) => {
   const url = href(f);
   if (await c.match(url)) return true;
-  try { const res = await pull(url); if (res.status !== 200) throw new Error('sw: ' + f + ' ' + res.status); await c.put(url, res); return true; }
+  try { const res = (await carried(url, f)) ?? (await fresh(url, f)); if (res.status !== 200) throw new Error('sw: ' + f + ' ' + res.status); await c.put(url, res); return true; }
   catch (err) { if (must) throw err; return false; }
 };
 // In list order, a few at a time: what the app needs first is held first. Answers how many files could not be held (a file that fails does not stop the ones after it).
@@ -242,7 +270,8 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const { boot, later } = orderFiles(files, (f) => readFileSync(join(dist, f), 'utf8'));
   // the page's wait bar knows what the first picture costs: the install list's bytes on the wire, written into the page before the worker lists it
   writeFileSync(join(dist, 'index.html'), stampBootBytes(readFileSync(join(dist, 'index.html'), 'utf8'), wireBytes(boot, (f) => readFileSync(join(dist, f)))));
-  writeFileSync(join(dist, 'sw.js'), buildSw({ build, files, boot, later }));
+  const sums = Object.fromEntries(files.map((f) => [f, fileSum(readFileSync(join(dist, f)))]));
+  writeFileSync(join(dist, 'sw.js'), buildSw({ build, files, boot, later, sums }));
   const kb = (list) => Math.round(list.reduce((a, f) => a + statSync(join(dist, f)).size, 0) / 1024);
   // what a first visit downloads: text is sent gzipped by the host (Pages); the .bin data is already compressed or int16, sent as it is
   const wire = (list) => Math.round(wireBytes(list, (f) => readFileSync(join(dist, f))) / 1024);
