@@ -10,7 +10,7 @@ import assert from 'node:assert/strict';
 import React, { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { createServer } from 'vite';
-import { prepare, reconcile, drop, type Entry } from '../src/ui/cards/stack.ts';
+import { prepare, reconcile, drop, framePhase, type Entry } from '../src/ui/cards/stack.ts';
 import { perfReport } from '../src/ui/perf/report.ts';
 import { beginArrival, markMounted, markReady, arrivalLines, resetArrivalTiming } from '../src/ui/cards/arrival-timing.ts';
 
@@ -29,6 +29,13 @@ test('stack: a hidden card is added once, replaced when the next slide changes, 
   const leaving = reconcile(cur, { key: 'k2', id: 'teach' });
   assert.equal(key(prepare(leaving, { key: 'k1', id: 'teach' })), 'k1:out k2:in', 'nor one that is leaving');
   assert.equal(key(prepare(cur, { key: 'k2', id: 'teach' })), 'k1:in k2:pre', 'it stands beside the card on screen');
+});
+
+test('a card whose slide goes before it was let in leaves unseen; one on screen leaves by its own fade, whatever room the plan gives it by then (25 Dec)', () => {
+  assert.equal(framePhase(false, false, false), 'wait'); assert.equal(framePhase(false, true, false), 'wait', 'measured, waiting for its chart');
+  assert.equal(framePhase(true, true, false), 'wait', 'pressed away while it waited: it stays hidden');
+  assert.equal(framePhase(false, true, true), 'in');
+  assert.equal(framePhase(true, true, true), 'out'); assert.equal(framePhase(true, false, true), 'out', 'never cut because its room is gone');
 });
 
 test('stack: Next takes the hidden card in as the same entry; a jump elsewhere leaves it hidden until it is dropped', () => {

@@ -9,6 +9,11 @@ export interface Wanted { key: string; id: CardId }
 
 export const EXIT_MS = 220;
 
+/** What a card's frame shows: hidden (`wait`) until it is measured and let in (`shown`). One whose slide goes before that was never seen: it stays hidden and is taken out,
+ *  where it used to lose its hidden style, stand up whole and then fade (25 Dec: Gastric varices 10 to 11, pressed while its chart was still being drawn). */
+export const framePhase = (out: boolean, measured: boolean, shown: boolean): 'wait' | 'in' | 'out' =>
+  (out && shown ? 'out' : !out && measured && shown ? 'in' : 'wait');
+
 export function reconcile(entries: Entry[], wanted: Wanted | null): Entry[] {
   const cur = entries.find((e) => e.phase === 'in') ?? null;
   if (cur && wanted && cur.key === wanted.key) return entries;
