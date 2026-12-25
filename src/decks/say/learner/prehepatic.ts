@@ -165,7 +165,6 @@ export const PREHEPATIC: Readonly<Record<string, LearnerFields>> = {
       + 'documented progression or transplant candidacy. Source: Baveno VIII 5.45, 9.22, 9.23, 9.25, 9.26, 9.27, 9.28; Sancio 2025.',
   },
   'pvt-anticoag': {
-    title: 'Six months of anticoagulation in cirrhosis',
     line: 'Anticoagulation can recanalize the portal vein {fact:anticoagulation.within-6-months}. In this patient the portal pressure falls to {pv}. The blood in the '
       + 'vein flows more slowly, at {pvVel}, because the cirrhotic liver resists inflow.',
     notes: 'Baveno VIII advises anticoagulation for transplant candidates with any PVT. It considers anticoagulation for recent partial ({fact:share.lt-50-pct} remnant '

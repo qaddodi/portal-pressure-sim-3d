@@ -34,7 +34,6 @@ export const OUTFLOW: Readonly<Record<string, LearnerFields>> = {
   },
   constrict: {
     title: 'Constrictive pericarditis',
-    line: 'Diastolic filling is restricted, and the [right atrial pressure](ra) rises to {ra}. Ascites often precedes peripheral edema.',
     notes: 'Constrictive pericarditis is a rare cause of hepatic congestion with a normal-sized heart. It follows tuberculosis, cardiac surgery, radiation therapy or '
       + 'viral pericarditis. The stiff pericardium prevents the right ventricle from expanding in diastole. The pressure in the ventricle therefore rises rapidly as '
       + 'it fills, and the pressure in the right atrium and the hepatic veins rises with it. '
@@ -87,8 +86,6 @@ export const OUTFLOW: Readonly<Record<string, LearnerFields>> = {
   },
   soswedge: {
     title: 'Measurement of the HVPG in SOS',
-    line: 'The hepatic veins are patent, so the catheter wedges and the HVPG is {hvpg}, above the {10 mmHg} cut-off. An elevated HVPG supports SOS but does not prove '
-      + 'it alone.',
     notes: 'The HVPG is the wedged hepatic venous pressure (WHVP) minus the free hepatic venous pressure (FHVP). The WHVP reflects the pressure in the sinusoids, and '
       + 'the FHVP is measured in the open hepatic vein. In SOS the resistance lies between the two, so the WHVP rises, the FHVP does not, and the HVPG increases. '
       + '¶ The line in the figure is the CSPH cut-off, and neither Baveno VIII nor AASLD 2024 gives a separate cut-off for SOS. A transjugular liver biopsy can be '
@@ -106,7 +103,6 @@ export const OUTFLOW: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of posthepatic causes',
-    line: 'SOS raises the HVPG. Heart failure and, rarely, constrictive pericarditis raise the WHVP and FHVP together, so the HVPG stays normal.',
     notes: 'The effect on the HVPG depends on the position of the resistance. In SOS the hepatic veins are patent and the resistance, at the central veins, lies '
       + 'between the WHVP and the FHVP. With thrombosed hepatic veins (Budd–Chiari syndrome) both pressures are measured upstream of the same resistance, so the '
       + 'HVPG is not valid, and the PPG and imaging make the diagnosis. Recanalizing one hepatic vein, or a shunt to the IVC, decompresses the liver. '

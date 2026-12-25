@@ -35,7 +35,6 @@ export const STIFFNESS: Readonly<Record<string, LearnerFields>> = {
   },
   spleen: {
     title: 'Spleen size and platelet count in portal hypertension',
-    line: 'The thin outline is a normal spleen. Her spleen measures {spleen} and sequesters platelets, which have fallen to {plt}.',
     notes: 'The splenic vein drains into the portal vein. When the portal pressure rises, the spleen becomes congested, its tissue proliferates and it enlarges. A '
       + 'normal spleen sequesters about a third of the circulating platelets, and an enlarged one up to about 90%. The liver also produces less thrombopoietin, the '
       + 'hormone that stimulates platelet production, and this adds to the thrombocytopenia. '
@@ -61,8 +60,6 @@ export const STIFFNESS: Readonly<Record<string, LearnerFields>> = {
   },
   rules: {
     title: 'Assessment at the first visit',
-    line: 'Baveno VIII uses LSM and platelets to place a patient in one of three zones, CSPH ruled out, ruled in or indeterminate, and is moving toward predicting '
-      + 'decompensation itself.',
     notes: 'The first visit needs a fasting VCTE and a CBC, and the rules apply to cACLD. After a meal the portal blood flow increases and the liver becomes stiffer, '
       + 'and the LSM takes {fact:interval.atleast-3-hours} to settle. A hepatitis flare raises it too, so the LSM is repeated once the ALT improves. '
       + '¶ The {fact:stiffness.cutoff-25-kpa} rule-in holds for viral and alcohol-associated disease and for MASLD with {fact:lsm.rulein.bmi}. The indeterminate '
