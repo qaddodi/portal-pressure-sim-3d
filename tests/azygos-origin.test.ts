@@ -21,7 +21,7 @@ const Z = 1;
 
 setSmoothJoins(true);
 const PX = 700;   // px per scene unit, the gate's screen
-const PRESETS = ['normal', 'csph', 'cirr-comp', 'cirr-decomp', 'schisto', 'ncph', 'budd-chiari', 'ivc-web'];
+const PRESETS = ['healthy', 'csph', 'cirr-comp', 'cirr-decomp', 'schisto', 'psvd', 'budd-chiari', 'ivc-web'];
 const deg = (a: number): number => (a * 180) / Math.PI;
 
 const ends = () => {
