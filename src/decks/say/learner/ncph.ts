@@ -108,7 +108,6 @@ export const NCPH: Readonly<Record<string, LearnerFields>> = {
   },
   'nrh-no-ph': {
     title: 'Nodular regenerative hyperplasia without portal hypertension',
-    line: 'A patient with nodular regenerative hyperplasia on the biopsy has an HVPG of {hvpg}, a portal vein pressure of {pv} and platelets of {plt}.',
     notes: 'In 2,500 consecutive autopsies, Wanless found nodular regenerative hyperplasia in 2.6% of livers. Small portal veins were obliterated in every one of these '
       + 'livers, but only {fact:nrh.ph-autopsy} had portal hypertension. Series of patients referred because of varices or ascites show the other end of the range, '
       + 'because the patients were selected for portal hypertension. '
@@ -176,7 +175,6 @@ export const NCPH: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary: presinusoidal resistance and cirrhosis',
-    line: 'Both have a high PPG and splenomegaly. Only cirrhosis raises the HVPG and liver stiffness.',
     notes: 'A noncirrhotic cause is suspected when signs of portal hypertension come with normal liver tests. The portal venous system is imaged, a travel and '
       + 'medication history is taken, and a liver biopsy is obtained. Variceal bleeding is managed as in cirrhosis, and TIPS should be considered for recurrent or '
       + 'refractory bleeding. Source: Baveno VIII 8.12, 8.13.',

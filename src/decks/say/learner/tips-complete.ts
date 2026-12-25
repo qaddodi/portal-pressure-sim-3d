@@ -26,7 +26,6 @@ export const TIPS_COMPLETE: Readonly<Record<string, LearnerFields>> = {
       + '2024 statements 35, 39.',
   },
   covered: {
-    title: 'Covered and bare stents',
     line: 'In the randomized trial by Bureau and colleagues, a covered stent narrowed far less often than a bare stent. Fewer patients rebled or reaccumulated '
       + 'ascites, and encephalopathy was no more frequent.',
     notes: 'A bare stent is an open metal mesh. Bile from the tract through the liver can leak into its lumen and cause early thrombosis, and new tissue can grow over '
@@ -70,8 +69,6 @@ export const TIPS_COMPLETE: Readonly<Record<string, LearnerFields>> = {
   },
   play: {
     title: 'Placement of a TIPS',
-    line: 'Through right internal jugular access, the catheter reaches the right hepatic vein. A needle traverses the parenchyma to the right portal vein, and a '
-      + 'covered stent lines the tract.',
     notes: 'The access is transjugular, so there is no abdominal incision. The covered stent keeps the tract through the parenchyma patent. AASLD 2024 also recommends '
       + 'a PTFE-covered stent for the emergent TIPS. Once the stent is deployed, portal blood flows through it to the hepatic vein, and the portal pressure falls '
       + 'immediately. Source: Baveno VIII 5.31; AASLD 2024.',

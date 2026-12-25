@@ -114,7 +114,6 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   },
   rebleed: {
     title: 'Year 9: rebleeding on carvedilol and banding',
-    line: 'Nine months later he rebleeds on carvedilol, from varices that have recurred to {varix} since banding eradicated them.',
     notes: 'The portal pressure remained high after the varices were obliterated, and blood under this pressure dilated the veins again. Rebleeding makes this further '
       + 'decompensation. '
       + '¶ Carvedilol and banding have been given appropriately and have failed, so continuing them alone is unlikely to help. A treatment that lowers the portal '
@@ -123,8 +122,6 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   },
   tips: {
     title: 'Year 9: TIPS after failure of secondary prophylaxis',
-    line: 'A covered TIPS lowers the gradient, now the portosystemic gradient (PSG), to {ppg}. Most portal blood now bypasses the liver, and liver blood flow, '
-      + '{liver}, is mostly arterial.',
     notes: 'The stent creates a channel of low resistance from the portal vein to a hepatic vein. Portal blood flows through it to the systemic veins, and the PSG '
       + 'falls below the threshold at which varices are expected to bleed. '
       + '¶ Less portal blood reaches the sinusoids. Adenosine then accumulates around the hepatic arterioles and dilates them, and the arterial flow increases. This '
@@ -174,7 +171,6 @@ export const TEN_YEARS: Readonly<Record<string, LearnerFields>> = {
   },
   summary: {
     title: 'Summary of the ten years',
-    line: 'Carvedilol and the TIPS lowered portal pressure. Each decision followed a guideline, and the last is the transplant evaluation.',
     notes: 'In the table, each row is one of his visits. The HVPG, varices and ascites columns show the effect of each treatment, and the shunt column shows the '
       + 'shunt fraction that the TIPS created. Removing the cause would have been the best treatment, and in this patient it was not achieved.',
     caveat: 'In this patient the TIPS clears all of the ascites. Other patients clear it more slowly and only in part.',

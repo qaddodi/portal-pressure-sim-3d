@@ -1,7 +1,7 @@
 // The scope's picture, shaded per pixel by its own shader (kit/endo-shader.js) on the shared chart drawer's context, under the chart's shapes (the drawer's `under` hook, as the
 // FibroScan's map and the Doppler's spectrum do: no second WebGL context). The field is a square inside the chart's buffer: the lumen's circle (R = half the box less 4 px for the bezel's outer edge); the
 // balloon, the bleed and the bezel are shapes over it (frame.ts). Everything the shader needs is the field state (grow, vis, red, def[4], kn[16]) and the columns' constants (endo-columns.js).
-import type { Under } from '../../charts/gl.ts';
+import { onContext, type Under } from '../../charts/gl.ts';
 import { parseColour } from '../../charts/colour.ts';
 import { columnConsts } from '../kit/endo-columns.js';
 import { ENDO_VS, endoFS } from '../kit/endo-shader.js';
@@ -52,19 +52,21 @@ function build(gl: WebGL2RenderingContext, gen: number): Built {
   return { gl, gen, prog, U, vao, buf };
 }
 
+const builtOn = onContext(build);
+
 /** What the picture is drawn from: the field's state and the chart's box in CSS px (the lumen is the circle inside it, 4 px in from its edge). */
 export interface EndoDraw { st: FieldState; size: number }
 
 /** The field as the picture under the chart's shapes; `read` gives the state of this draw (null draws nothing), `onFail` is called once if the program cannot be made. */
 export function endoUnder(read: () => EndoDraw | null, onFail: () => void = () => undefined): Under {
-  let b: Built | null = null, failed = false;
+  let failed = false;
   const def = new Float32Array(4), kn = new Float32Array(16);
   return (gl, pw, ph, gen) => {
     const d = read();
     if (!d || failed) return;
     try {
       const g = gl as WebGL2RenderingContext;
-      if (!b || b.gl !== g || b.gen !== gen) b = build(g, gen);
+      const b = builtOn(g, gen);
       // (an EVEN side: with an odd one a row of pixels sits exactly on the field's centre line, y = 0,
       // where the shader's atan/sign axis is, and that row drew a hairline across the lumen; scope-geometry.ts)
       const { side, o } = fieldBox(pw, d.size);

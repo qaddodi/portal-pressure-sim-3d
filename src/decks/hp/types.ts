@@ -60,7 +60,7 @@ export interface CopiedSlide {
   hvpgRule?: 'primary' | 'acute' | 'secondary' | null;
   /** the response rule drawn as a ruler under the words, this slide's fall marked (ui/cards/ResponderRuler.tsx; set by overlay/controls.ts RESPONSE_RULER; needs `hvpgResp`) */
   ruler?: { kind: 'choice' | 'fall'; whose?: 'his' | 'her' } | null;
-  tool?: Table | null;
+  tool?: import('./tool-spec.ts').ToolSpec | null;
   visual?: string | null;
   compare?: Table[] | null;
   whatIf?: Table | null;
