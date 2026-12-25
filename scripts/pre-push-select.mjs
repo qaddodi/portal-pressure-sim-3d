@@ -35,9 +35,9 @@ export const SHORT_DIRECT_SECONDS = 90;
 export const SHORT_DIRECT_FILE_SECONDS = 45;
 
 /** The short check's tests: every changed test file, then those that name a changed file, quickest first, inside the budget; `left` names the rest.
- *  @returns {{ run: Map<string, number>, left: string[] }} */
+ *  @param {Map<string, number>} depths @param {Record<string, number>} timings @param {number} lanes @returns {{ run: Map<string, number>, left: string[] }} */
 export function shortRun(depths, timings, lanes, budget = SHORT_DIRECT_SECONDS) {
-  const sec = (f) => timings[f] ?? SECONDS_UNKNOWN;
+  const sec = (/** @type {string} */ f) => timings[f] ?? SECONDS_UNKNOWN;
   const run = new Map([...depths].filter(([, d]) => d === 0)), left = [];
   let used = 0;
   for (const [f] of [...depths].filter(([, d]) => d === ALWAYS_DEPTH).sort((a, b) => sec(a[0]) - sec(b[0]) || (a[0] < b[0] ? -1 : 1))) {
