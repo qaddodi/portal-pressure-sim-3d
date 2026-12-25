@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { readFileSync } from 'node:fs';
-import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes, fileSum } from '../scripts/pwa.mjs';
+import { readFileSync, existsSync } from 'node:fs';
+import { buildSw, listFiles, orderFiles, isLate, isFallback, stampBootBytes, wireBytes, fileSum, EARLY, earlyChunks } from '../scripts/pwa.mjs';
 import { STORAGE_PREFIX } from '../src/state/settings.ts';
 import { isUpdate, mayRegister, persistOnce, PERSIST_KEY, PERSIST_KEY_OLD, CHECK_MS, CHECK_GAP_MS, mayCheck, makeAsk, answerBuild, listenForBuildAsk, BUILD_ASK } from '../src/pwa/register.ts';
 import { lowData } from '../src/boot/data-saver.ts';
@@ -283,16 +283,18 @@ test('the organs\' second level (0.5 MB) is filled when quiet, never held at ins
   assert.ok(!isFallback('assets/organs-lod-Ab12Cd34.bin'));
 });
 
-test('STIX Two Math (403 kB) is filled when quiet, never held at install; the face a first screen draws with stays in it (16 Dec review PERF-04: the boot was 5,449 kB against 5,300 kB with it)', () => {
-  assert.ok(isLate('fonts/stix-two-math.woff2'));
+test('STIX Two Math: the part an equation is set with is filled when quiet and the whole 394 kB face is never fetched ahead, neither held at install; the face a first screen draws with stays in it (16 Dec review PERF-04: the boot was 5,449 kB against 5,300 kB with it)', () => {
+  assert.ok(isLate('fonts/stix-two-math.woff2') && isLate('fonts/stix-two-math-eq.woff2'));
+  assert.ok(isFallback('fonts/stix-two-math.woff2') && !isFallback('fonts/stix-two-math-eq.woff2'));
   for (const f of ['fonts/inter-latin.woff2', 'fonts/fraunces-latin.woff2', 'fonts/inter-symbols.woff2', 'fonts/jetbrains-mono-latin.woff2']) assert.ok(!isLate(f), `${f} is a boot face`);
   const built: Record<string, string> = {
     'index.html': '<link rel="stylesheet" href="./fonts/fonts.css">',
-    'fonts/fonts.css': '@font-face{src:url(inter-latin.woff2)} @font-face{src:url(stix-two-math.woff2)}',
-    'fonts/inter-latin.woff2': '', 'fonts/stix-two-math.woff2': '',
+    'fonts/fonts.css': '@font-face{src:url(inter-latin.woff2)} @font-face{src:url(stix-two-math-eq.woff2)} @font-face{src:url(stix-two-math.woff2)}',
+    'fonts/inter-latin.woff2': '', 'fonts/stix-two-math-eq.woff2': '', 'fonts/stix-two-math.woff2': '',
   };
   const { boot, later } = orderFiles(Object.keys(built).sort(), (f: string) => built[f] ?? '');
-  assert.ok(!boot.includes('fonts/stix-two-math.woff2') && later.includes('fonts/stix-two-math.woff2'), 'a style sheet that names it does not put it in the install list');
+  // (a style sheet that names them puts neither in the install list, and the whole face in neither list)
+  assert.deepEqual([boot, later].map((l: string[]) => l.filter((f) => /stix/.test(f))), [[], ['fonts/stix-two-math-eq.woff2']]);
   assert.ok(boot.includes('fonts/inter-latin.woff2'));
 });
 
@@ -537,4 +539,40 @@ test('the worker a build writes takes every unchanged file from the copy before,
   assert.deepEqual(w.fetched, [], 'nothing changed, nothing downloaded');
   // (the host's missing-page file is not part of the app)
   assert.deepEqual([...w.store.get('pps3d@/app/@abc')!.keys()].sort(), ['https://x.test/app/assets/a-1.js', 'https://x.test/app/index.html']);
+});
+
+test('what a start fetches through a dynamic import before the cover lifts is held at install, with what it imports', () => {
+  for (const m of EARLY) assert.ok(existsSync(new URL(`../${m}`, import.meta.url)), `${m} is a source module`);
+  const built: Record<string, string> = {
+    'index.html': '<script type="module" src="./assets/main-Ab12Cd34.js"></script>',
+    'assets/main-Ab12Cd34.js': 'import("./open-link-Ef56Gh78.js")', 'assets/open-link-Ef56Gh78.js': 'import"./share-wire-Ij90Kl12.js"', 'assets/share-wire-Ij90Kl12.js': '',
+    'assets/shunt-courses.generated-Mn34Op56.js': '', 'assets/open-link-extra-Qr78St90.js': '',
+  };
+  const { boot, later } = orderFiles(Object.keys(built).sort(), (f: string) => built[f]!);
+  assert.deepEqual(boot.slice(2).sort(), ['assets/open-link-Ef56Gh78.js', 'assets/share-wire-Ij90Kl12.js', 'assets/shunt-courses.generated-Mn34Op56.js']);
+  assert.deepEqual(later, ['assets/open-link-extra-Qr78St90.js']);
+  assert.deepEqual(earlyChunks('src/ui/shell/open-link.ts', ['assets/open-linker-Ef56Gh78.js']), [], 'only that module\'s own chunk');
+});
+
+test('a phone fills the print fonts only once it has printed; a Mac or an iPad fills them as before', async () => {
+  const sw = buildSw({ build: 'p1', files: [], boot: ['index.html'], later: ['assets/late.js', 'fonts/pdf/inter-400-14.ttf', 'fonts/pdf/mono-500.ttf'] });
+  const iphone = { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) Mobile/15E148' }, mac = { userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' };
+  const names = (w: ReturnType<typeof runSw>) => [...w.store.get('pps3d@/app/@p1')!.keys()].map((u) => u.slice('https://x.test/app/'.length)).sort();
+  const desk = runSw(sw, [], { navigator: mac });
+  await desk.fire('install');
+  assert.deepEqual(names(desk), ['assets/late.js', 'fonts/pdf/inter-400-14.ttf', 'fonts/pdf/mono-500.ttf', 'index.html']);
+  const phone = runSw(sw, [], { navigator: iphone });
+  await phone.fire('install');
+  assert.deepEqual(names(phone), ['assets/late.js', 'index.html']);
+  // its first print asks for one of them: that one is kept as served and the rest with it
+  const waits: Promise<unknown>[] = [];
+  let answer: Promise<unknown> | undefined;
+  phone.on.fetch!({ request: { method: 'GET', url: 'https://x.test/app/fonts/pdf/inter-400-14.ttf', mode: 'cors' }, respondWith: (p: Promise<unknown>) => { answer = p; }, waitUntil: (p: Promise<unknown>) => { waits.push(p); } } as never);
+  await answer; await Promise.all(waits);
+  assert.deepEqual(names(phone), ['assets/late.js', 'fonts/pdf/inter-400-14.ttf', 'fonts/pdf/mono-500.ttf', 'index.html']);
+  // the next build on that phone fills them too: the one before holds them
+  const next = runSw(buildSw({ build: 'p2', files: [], boot: ['index.html'], later: ['fonts/pdf/mono-500.ttf'] }), ['pps3d@/app/@p1'], { navigator: iphone });
+  next.store.get('pps3d@/app/@p1')!.set('https://x.test/app/fonts/pdf/mono-500.ttf', {});
+  await next.fire('install');
+  assert.ok(next.store.get('pps3d@/app/@p2')!.has('https://x.test/app/fonts/pdf/mono-500.ttf'));
 });

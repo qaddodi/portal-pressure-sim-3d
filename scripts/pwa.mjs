@@ -53,13 +53,19 @@ export const ON_DEVICE = [/^brand\/launch\//];
 
 /** Files the first picture does not need, kept out of the install list whatever names them (a boot script's string or `new URL` names them, but the page asks for them only later, or never on most devices):
  *  the Lobule's baked weld plan and the worker that plans it when there is none (read in by the quiet ladder once the cover is up, boot/warm.ts rung `welds`, or by the first dive into the Lobule), and the fonts' other alphabets
- *  (the browser fetches one only when a character in its range is drawn) the iPhone remote's parts (a talk on a Mac asks for them, or the phone that scanned its code) and STIX Two Math (403 kB, the face of an equation's letters: asked by a talk with an equation under its start cover, talk.ts fontsIn, and read in behind the first picture with every other face, boot/fonts-ahead.ts; 16 Dec review PERF-04). They are filled when the page is quiet, and a page that asks first is served from the network and keeps the copy. */
-export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-lod-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell|ink)-worker-[^/]*\.js$/, /^assets\/skin-aside-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/, /^fonts\/stix-two-math\.woff2$/, /^assets\/(?:remote-[\w-]+|qrcode)-[\w-]{8}\.(?:js|css)$/];
+ *  (the browser fetches one only when a character in its range is drawn) the iPhone remote's parts (a talk on a Mac asks for them, or the phone that scanned its code) and STIX Two Math, the face of an equation's letters (the part it is set with, 47 kB: asked by a talk with an equation under its start cover, talk.ts fontsIn, and read in behind the first picture with every other face, boot/fonts-ahead.ts; 16 Dec review PERF-04). They are filled when the page is quiet, and a page that asks first is served from the network and keeps the copy. */
+export const LATE = [...ON_DEVICE, /^lobule\//, /^patients\//, /^assets\/circuit-skins-[\w-]{8}\.bin$/, /^assets\/organs-lod-[\w-]{8}\.bin$/, /^assets\/organs-[\w-]{8}\.bin$/, /^assets\/(?:weld|field|cell|ink)-worker-[^/]*\.js$/, /^assets\/skin-aside-worker-[^/]*\.js$/, /^fonts\/.*-(?:latin-ext|greek|greek-ext|cyrillic|cyrillic-ext|vietnamese)\.woff2$/, /^fonts\/stix-two-math(?:-eq)?\.woff2$/, /^assets\/(?:remote-[\w-]+|qrcode)-[\w-]{8}\.(?:js|css)$/];
 export const isLate = (f) => LATE.some((re) => re.test(f));
 
-/** Files the build ships but the worker never fetches ahead: the organs file (1.4 MB), read only when the baked organs cannot be used (a browser that cannot unzip, a failed bake): every
- *  finished organ and the raw stomach are in organs-baked.bin, so on a page that works it is a second copy of what the install already holds. A page that does ask for it is served from the network and the worker keeps its copy. */
-export const FALLBACK = [...ON_DEVICE, /^assets\/organs-[\w-]{8}\.bin$/];
+/** Parts every start fetches through a dynamic import before the cover lifts, by their source module: held at install and counted by boot-bytes like the rest.
+ *  The link and session reader (Shell.tsx) and the shunt courses the figure reads as it is built (circuit/custom-course.ts). */
+export const EARLY = ['src/ui/shell/open-link.ts', 'src/scene/circuit/shunt-courses.generated.ts'];
+/** The built chunk of one EARLY module, which the bundler names after its file. */
+export const earlyChunks = (module, files) => { const name = posix.basename(module, '.ts').replaceAll('.', '\\.'); return files.filter((f) => new RegExp(`^assets/${name}-[\\w-]{8}\\.js$`).test(f)); };
+
+/** Files the build ships but the worker never fetches ahead: the organs file (1.4 MB, read only when the baked organs cannot be used; a second copy of organs-baked.bin) and the whole maths face
+ *  (394 kB; the app's equations are set from its 47 kB part, fonts.css). A page that does ask for one is served from the network and the worker keeps its copy. */
+export const FALLBACK = [...ON_DEVICE, /^assets\/organs-[\w-]{8}\.bin$/, /^fonts\/stix-two-math\.woff2$/];
 export const isFallback = (f) => FALLBACK.some((re) => re.test(f));
 
 /** What `list` costs on the wire, in bytes: text is sent gzipped by the host (Pages), the .bin data is already compressed or int16 and goes as it is. `read(file)` gives a file's bytes. */
@@ -83,6 +89,7 @@ export function orderFiles(files, read, page = 'index.html') {
     if (isText(f)) for (const n of needsOf(f, read(f), all)) visit(n);
   };
   if (all.has(page)) visit(page);
+  for (const m of EARLY) earlyChunks(m, files).forEach(visit);
   return { boot, later: files.filter((f) => !seen.has(f) && !isFallback(f)) };
 }
 
@@ -107,6 +114,9 @@ const URLS = new Set(BOOT.concat(LATER).map(href));
 const HOME = href('index.html');
 const PDF_PATH = SCOPE.pathname + ${JSON.stringify(PDF_DIR)};
 const PDF_CACHE = ${JSON.stringify(PDF_CACHE_PREFIX)} + SCOPE.pathname;
+// The fonts only Print notes reads (about 1 MB). A phone fills them once it has printed, not before (25 Dec: he lectures from a phone and prints from a Mac).
+const PRINT = LATER.filter((f) => f.startsWith('fonts/pdf/'));
+const isPhone = () => /iPhone|iPod|Android.+Mobile/.test((self.navigator && self.navigator.userAgent) || '');
 const PDF_GONE = '<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Lecture notes</title>'
   + '<p style="font: 17px/1.5 system-ui, sans-serif; margin: 3em auto; max-width: 30em; padding: 0 1em">These lecture notes are no longer kept on this device. Open the talk and press Print notes again.</p>';
 // How long a page waits for the network before the held copy is shown, when one is held (the install holds one, so only a first visit waits for the network alone).
@@ -149,8 +159,14 @@ const hold = async (c, f, must) => {
 // In list order, a few at a time: what the app needs first is held first. Answers how many files could not be held (a file that fails does not stop the ones after it).
 const holdAll = async (list, must) => { const c = await caches.open(NAME); let i = 0, failed = 0; const lane = async () => { while (i < list.length) { if (!(await hold(c, list[i++], must))) failed++; } }; await Promise.all([lane(), lane(), lane(), lane()]); return failed; };
 // One fill of the parts opened later at a time, whoever asks (two tabs asking together used to fetch every missing file twice). It answers 'filled' only when every file is held, else 'partial'.
-let filling;
-const fillOnce = () => (filling ??= holdAll(LATER, false).then((n) => (n === 0 ? 'filled' : 'partial'), () => 'partial').finally(() => { filling = undefined; }));
+// (a phone that has printed, on this build or the one before, fills the print fonts with the rest, so printing again offline still works after an update)
+const toFill = async () => {
+  if (!isPhone()) return LATER;
+  for (const f of PRINT) if (await held(href(f))) return LATER;
+  return LATER.filter((f) => !PRINT.includes(f));
+};
+let filling, printing;
+const fillOnce = () => (filling ??= toFill().then((list) => holdAll(list, false)).then((n) => (n === 0 ? 'filled' : 'partial'), () => 'partial').finally(() => { filling = undefined; }));
 
 // The install holds the boot list (a failure there fails it), then the parts opened later too, for at most INSTALL_FILL_MS (a link too slow for it goes on as before: the page asks for the rest when it is quiet).
 // A tab keeps running the build it loaded: when a deploy removes that build's files from the host, every file the worker holds is one that tab can still open (17 Dec: the menu's file was gone, the menu never opened).
@@ -256,7 +272,12 @@ self.addEventListener('fetch', (e) => {
     try { res = await fetch(hashedAsset ? req : req.url, hashedAsset ? undefined : { cache: 'no-cache', credentials: 'same-origin' }); }
     catch (err) { const old = hashedAsset ? undefined : await held(bare); if (old) return old; throw err; }
     // a file of this build asked for before the fill reached it is kept as it is served
-    if (mine && res.status === 200 && res.type === 'basic') { const copy = res.clone(); e.waitUntil(caches.open(NAME).then((c) => c.put(bare, copy)).catch(() => {})); }
+    if (mine && res.status === 200 && res.type === 'basic') {
+      const copy = res.clone(), kept = caches.open(NAME).then((c) => c.put(bare, copy)).catch(() => {});
+      // (a phone's first print: the other print fonts are held with the one asked for, so any talk prints offline from then on)
+      const first = isPhone() && !lowData() && PRINT.some((f) => href(f) === bare);
+      e.waitUntil(first ? kept.then(() => (printing ??= holdAll(PRINT, false).finally(() => { printing = undefined; }))) : kept);
+    }
     return res;
   })());
 });

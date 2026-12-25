@@ -8,7 +8,7 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { listFiles, orderFiles, wireBytes } from './pwa.mjs';
+import { listFiles, orderFiles, wireBytes, EARLY, earlyChunks } from './pwa.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 export const BUDGET_FILE = join(root, 'scripts', 'boot-budget.json');
@@ -65,5 +65,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   if (!existsSync(join(dist, 'index.html'))) { console.error(`boot-bytes: no built site at ${dist} (npm run build makes it; the deploy does)`); process.exit(2); }
   const r = bootBytes(listFiles(dist), (f) => readFileSync(join(dist, f)));
   console.log(report(r));
+  // (a module renamed or folded into another chunk would drop out of the count and the offline copy without a word)
+  const gone = EARLY.filter((m) => earlyChunks(m, listFiles(dist)).length === 0);
+  if (gone.length) { console.error(`boot-bytes: no built chunk for ${gone.join(', ')} (scripts/pwa.mjs EARLY)`); process.exit(1); }
   if (process.argv.includes('--check') && !within(r)) { console.error(`boot-bytes: over the budget (${readBudget().budgetKb} kB): something new is downloaded before the app is usable`); process.exit(1); }
 }
