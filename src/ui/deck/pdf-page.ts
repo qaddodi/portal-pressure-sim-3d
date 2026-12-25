@@ -3,6 +3,7 @@
 import { deflate, n3, pdfText, type PdfFile } from './pdf-file.ts';
 import type { Jpeg, PdfDraw, Pixels } from './pdf-draw.ts';
 import { inTurns, turns, type Turn } from '../../clock/slice.ts';
+import { AUTHOR } from '../shell/words.ts';
 
 /** Pixels split in one step of `splitSteps`: about a millisecond of work on a phone, so a 6 MP figure is many short steps, never one long task (clock/slice.ts). */
 export const SPLIT_STEP = 1 << 17;
@@ -91,6 +92,6 @@ export function closePdf(pdf: PdfFile, pagesId: number, pages: readonly number[]
   if (!pages.length) throw new Error('a PDF needs a page');
   pdf.write(pagesId, `<< /Type /Pages /Count ${pages.length} /Kids [${pages.map((p) => `${p} 0 R`).join(' ')}] >>`);
   const root = pdf.add(`<< /Type /Catalog /Pages ${pagesId} 0 R /PageLayout /OneColumn /Lang (en-US) /ViewerPreferences << /DisplayDocTitle true >> >>`);
-  const info = pdf.add(`<< /Title ${pdfText(title)} /Producer ${pdfText('Portal Pressure Simulator 3D')} /CreationDate (${pdfDate(made)}) >>`);
+  const info = pdf.add(`<< /Title ${pdfText(title)} /Author ${pdfText(AUTHOR)} /Producer ${pdfText('Portal Pressure Simulator 3D')} /CreationDate (${pdfDate(made)}) >>`);
   return pdf.finish(root, info);
 }

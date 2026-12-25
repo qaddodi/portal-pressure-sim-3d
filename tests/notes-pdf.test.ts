@@ -65,6 +65,7 @@ test('the file is a PDF a reader can walk: every object where the table says, ev
   assert.match(r.t, /\/Title <FEFF/);
   assert.match(r.t, /\/Catalog[^\n]*\/Lang \(en-US\)/, 'a screen reader is told the language');
   assert.match(r.t, /\/CreationDate \(D:\d{14}[+-]\d\d'\d\d'\)/, 'the file says when it was made');
+  assert.match(r.t, /\/Author /, 'and who wrote it');
 });
 
 test('the words of a page are text: each word drawn reads back through the fonts, in order, with a space between words (selecting, searching and copying work)', async () => {
