@@ -53,6 +53,17 @@ type Surface = HTMLCanvasElement | OffscreenCanvas;
  *  when the context is made again (its programs and textures must be made again then). It may change any GL state; the drawer sets back what the shapes need after it. */
 export type Under = (gl: WebGL2RenderingContext, w: number, h: number, gen: number) => void;
 
+/** What a picture under the shapes makes on a context (program, buffers, textures): made once a context and shared by every pane that draws it, made again with the context (`gen`).
+ *  A pane that made its own and freed none left a program and textures on the shared context at every mount (25 Dec review, render F6). */
+export function onContext<T>(make: (gl: WebGL2RenderingContext, gen: number) => T): (gl: WebGL2RenderingContext, gen: number) => T {
+  const kept = new WeakMap<WebGL2RenderingContext, { gen: number; v: T }>();
+  return (gl, gen) => {
+    let h = kept.get(gl);
+    if (!h || h.gen !== gen) kept.set(gl, h = { gen, v: make(gl, gen) });
+    return h.v;
+  };
+}
+
 /** How many texture units a picture under the shapes may bind (the floor every phone meets is 16; the pictures use two). */
 export const UNDER_UNITS = 8;
 /**
