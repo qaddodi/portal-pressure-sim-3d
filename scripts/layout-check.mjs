@@ -22,7 +22,7 @@ export const NOT_LAYOUT = new Set([...FRAME_LIMITED_KINDS, 'a11y-figure-named', 
 export const DEFAULT_SIZES = ['iphone', 'ipad', 'mac'];
 
 /** @typedef {Record<'sizes', string[]> & Record<'depth' | 'query', string> & Record<'speed' | 'capMs', number> & Record<'json' | 'print' | 'wordsTop', boolean>} Basic */
-/** @typedef {{ cards?: string, out?: string, rest?: boolean, talks: string[] | null, changed: string | null, url: string | null }} Named */
+/** @typedef {{ cards?: string, out?: string, rest?: boolean, tapUpdate?: boolean, tapWrite?: boolean, talks: string[] | null, changed: string | null, url: string | null }} Named */
 
 /** @typedef {Basic & Named & { safe: Record<'top' | 'right' | 'bottom' | 'left', number> | null, screen: { w: number, h: number } | null, share: { i: number, n: number } | null }} Args */
 
@@ -96,7 +96,7 @@ export function judgeTapSides(sides, floor, list = {}) {
     else if (s > 0.5 && s > was + 0.5) found.push({ key, side, was });
     if (was !== undefined) { if (s <= 0.5) delete lowered[key]; else lowered[key] = Math.min(was, s); }
   }
-  const measured = Object.fromEntries(Object.entries(sides).map(([k, v]) => [k, short(v)]).filter(([, s]) => s > 0.5));
+  const measured = Object.fromEntries(Object.entries(sides).map(([k, v]) => /** @type {[string, number]} */ ([k, short(v)])).filter(([, s]) => s > 0.5));
   return { found, lowered, measured };
 }
 
