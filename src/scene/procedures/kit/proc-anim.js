@@ -1,3 +1,4 @@
+// @ts-check
 // Treatment procedures played on the anatomy: TIPS, BRTO and BATO, each a catheter on its real route (stage.js
 // PROC_ROUTES draws it on the vessels, as the HVPG catheter). It travels in, does its work (a needle and a balloon for a
 // TIPS, a balloon and sclerosant for BRTO and BATO), and comes back out. When it ends, the model holds what the procedure
@@ -18,7 +19,9 @@ import { hvpgNotMeasurable, hvpgReason, HVPG_REASON_WORDS, eusNotMeasurable, eus
 // (whether a TIPS has a route: a different question, the right hepatic vein's own patency, which the TIPS is made from; the engine's rule, pressure-cuts.js hvMeasure)
 import { hvMeasure } from '../../../engine/hales/portal/pressure-cuts.js';
 /** @import { ProcFrame, ProcStops } from './proc-anim-types.js' */
-const rhvShut = (p) => !hvMeasure(p, 'R').passes;
+/** @import { ProcSpec, GraftSpec, PlugSpec, ProcParams, ProcMetrics, ProcStep, DrawnStep, EventTimes, ProcReads } from './proc-spec.js' */
+/** @import { StepMark, ProcCan, ProcPatch, ProcHad, FrameFill, GradFill, ReachFill } from './proc-spec.js' */
+const rhvShut = (/** @type {ProcParams} */ p) => !hvMeasure(p, 'R').passes;
 import { tenthGap } from '../../../engine/hales/core/gap.js';
 const NODE_I = Object.fromEntries(NODES.map((n, i) => [n.id, i]));
 
@@ -42,26 +45,26 @@ const LEG = { tips: legMs(ROUTE_LEN.tips), tipsOver: legMs(ROUTE_LEN.tipsOver), 
 /** A table of event times (ms) with the events at or after each `at` moved by `d`, for each [at, d] of moves, in the table as first written. */
 /** @template {number[] | Record<string, number>} X @param {X} T @param {number[][]} moves @returns {X} */
 const retime = (T, moves) => {
-  const at = (x) => { let d = 0; for (let i = 0; i < moves.length; i++) if (x >= moves[i][0]) d += moves[i][1]; return x + d; };
+  const at = (/** @type {number} */ x) => { let d = 0; for (let i = 0; i < moves.length; i++) if (x >= moves[i][0]) d += moves[i][1]; return x + d; };
   return /** @type {X} */ (Array.isArray(T) ? T.map(at) : Object.fromEntries(Object.entries(T).map(([k, x]) => [k, at(x)])));
 };
 // BRTO and BATO (one table of gaps, a leg of its own length each).
-const oblitT = (leg) => {
+const oblitT = (/** @type {number} */ leg) => {
   const travel1 = 300 + leg, inflate0 = travel1 + 900, inflate1 = inflate0 + BALLOON_IN_MS, fill0 = inflate1 + 1200, fill1 = fill0 + 5000, apply = fill1 + 1300;
   const deflate = apply + 1200, back = deflate + BALLOON_OUT_MS;
   return { travel0: 300, travel1, inflate0, inflate1, fill0, fill1, apply, fillOut: apply, deflate, back, end: back + 3100 };
 };
-const oblitStops = (T) => [T.travel1 + 600, T.inflate1 + 900, T.apply - 200, T.end];
+const oblitStops = (/** @type {EventTimes} */ T) => [T.travel1 + 600, T.inflate1 + 900, T.apply - 200, T.end];
 const OBLIT_TS = { brto: oblitT(LEG.brto), brtoC6: oblitT(LEG.brtoC6), bato: oblitT(LEG.bato) };
 const OBLIT_STOPS = { brto: oblitStops(OBLIT_TS.brto), brtoC6: oblitStops(OBLIT_TS.brtoC6), bato: oblitStops(OBLIT_TS.bato) };
 // PARTO and CARTO (owner, 2 Dec 2026): the same way in as BRTO (the gastrorenal shunt, the same route), but no balloon. A device closes the shunt near the renal vein (dev0..dev1: the plug
 // opening, the coils pushed out), then the varix is filled behind it (fill0..fill1) and the catheter comes out; the plug or the coils stay. One table of gaps, the BRTO leg.
-const deviceT = (leg, devMs) => {
+const deviceT = (/** @type {number} */ leg, /** @type {number} */ devMs) => {
   const travel1 = 300 + leg, dev0 = travel1 + 900, dev1 = dev0 + devMs, fill0 = dev1 + 1200, fill1 = fill0 + 5000, apply = fill1 + 1300;
   const fillEnd = apply + 1200, back = fillEnd;
   return { travel0: 300, travel1, dev0, dev1, fill0, fill1, apply, fillOut: apply, fillEnd, back, end: back + 3100 };
 };
-const deviceStops = (T) => [T.travel1 + 600, T.dev1 + 900, T.apply - 200, T.end];
+const deviceStops = (/** @type {EventTimes} */ T) => [T.travel1 + 600, T.dev1 + 900, T.apply - 200, T.end];
 const PARTO_T = deviceT(LEG.brto, 2600), CARTO_T = deviceT(LEG.brto, 3600);
 // TIPS: the catheter in to where the tract leaves the hepatic vein, the needle across, the wire on, the catheter over them, the balloon.
 const tipsT = () => {
@@ -97,6 +100,7 @@ const TIPS_COIL_STOPS = [TIPS_T.travel1 + 600, TIPS_T.over1 + 300, TIPS_T.inflat
 // same framing: no move), the pull back to the result. Played step by step, their result stays framed when they end, until the slide
 // moves on (holdEnd: the old camera glided home while the catheter was still backing out). Mock B, his pick, 7 Nov 2026.
 const OBLIT_SHOT_MS = { way: 1200, tip: 800, fill: 300, work: 1200 };   // motion-scale: own pace (decided: BRTO and BATO shots)
+/** @type {Record<string, ProcSpec>} */
 export const PROCS = {
   tips: {
     name: 'TIPS', label: 'TIPS', balloonSpan: 'tract',
@@ -156,7 +160,7 @@ const EUS_T = retime({ travel0: 300, travel1: 5200, aim0: 5000, aim1: 6300, fan0
   move0: 12800, move1: 14400, hv0: 14800, hv1: 16600, hvFlash0: 16500, hvFlash1: 17300, hvRead0: 17200, hvRead1: 19100,
   hvOut0: 19500, hvOut1: 20400, apply: 20500, fanOut0: 20400, fanOut1: 21200, back: 21300, end: 25600,
   varix0: 300, varix1: 1500, varixOut0: 20400, varixOut1: 21700 }, EUS_MOVE);   // (the esophageal varices fade away as the scope goes in and come back as it leaves, eusFrame)
-const r1 = (v) => Math.round(v * 10) / 10;
+const r1 = (/** @type {number} */ v) => Math.round(v * 10) / 10;
 const EUS_MARK_T = [...retime([6800, 11400, 19200], EUS_MOVE), EUS_T.apply], EUS_SUM_OFF = 400;
 // (The readings the scope's labels show, kept and written in place: the portal vein's at the PV target (at 'ahead'), the hepatic vein's at
 // the HV target (at 'tip'), and the summary that takes them both in.)
@@ -166,9 +170,9 @@ const EUS_ROW_PV = { at: 'ahead', kicker: 'PV', text: '', unit: 'mmHg', cls: 'pv
 const EUS_CALC = { kicker: 'EUS-PPG', text: '', unit: 'mmHg', cls: '' };
 const EUS_SUM = { key: 's', at: 'sum', mid: true, rows: [EUS_ROW_HV, EUS_ROW_PV], calc: EUS_CALC };   // (mid: placed midway between its two points; HV above PV, as their veins lie, so the leaders never cross: his ask, 6 Nov 2026)
 const EUS_RESULT_CLS = { danger: 'result danger', caution: 'result caution', ok: 'result ok' };
-/** @type {readonly object[]} */
-const NO_MARKS = Object.freeze([]);
-const mmHg = (v) => (Number.isFinite(v) ? v.toFixed(1) : '\u2014');
+/** @type {StepMark[]} */
+const NO_MARKS = /** @type {StepMark[]} */ (Object.freeze(/** @type {StepMark[]} */ ([])));   // (frozen: read, never written)
+const mmHg = (/** @type {number} */ v) => (Number.isFinite(v) ? v.toFixed(1) : '\u2014');
 // TIPS gradient (below): the catheter all the way in through the stent into the portal trunk (the TIPS leg and the leg over the wire, one
 // speed), the portal pressure read as it settles, the catheter drawn back to the IVC at the hepatic veins, that read, the gradient standing
 // while it waits, then out. The reading's wait is the EUS's (the mean of three).
@@ -213,6 +217,7 @@ const IR_PV = { key: 'w', at: 'tip', kicker: 'PORTAL VEIN', text: '', unit: 'mmH
 const IR_IV = { key: 'f', at: 'tip', kicker: 'IVC', text: '', unit: 'mmHg', cls: 'ivc' };
 const IR_RES = { key: 'g', at: 'tip', kicker: 'PPG', text: '', unit: 'mmHg', cls: 'result ok' };
 const IR_RESULT_CLS = { danger: 'result danger', caution: 'result caution', ok: 'result ok' };
+/** @type {Record<string, ProcSpec>} */
 export const MEASURES = {
   eus: {
     name: 'EUS-PPG', label: 'EUS-PPG', measure: true, T: EUS_T,
@@ -240,7 +245,7 @@ export const MEASURES = {
     marks: () => NO_MARKS,
     labels(t, rd, f, out) {
       out.length = 0;
-      const T = EUS_T, P = f?.P, live = (i) => (P ? r1(P[i]) : NaN), shut = eusNotMeasurable(f?.metrics);
+      const T = EUS_T, P = f?.P, live = (/** @type {number} */ i) => (P ? r1(P[i]) : NaN), shut = eusNotMeasurable(f?.metrics);
       // (The result stands while the scope comes out, and goes as the scope does: at the end, before the view goes home.)
       if (t >= T.end - EUS_SUM_OFF || t < T.pvRead0) return out;
       if (t >= EUS_MARK_T[3] && Number.isFinite(rd.ppg)) {
@@ -390,9 +395,10 @@ export const MEASURES = {
 // Meso-Rex bypass: a vein graft (the internal jugular vein, or the patient's saphenous vein) from the superior mesenteric vein below a
 // clotted portal trunk to the left portal vein in the Rex recess, the umbilical portion running up into the liver's fissure
 // (Baveno VIII 9.31: it needs an open intrahepatic portal system; the Rex shunt restores physiological flow into the liver).
-const occludedAt = (p, id) => 1 - (1 - (p.stenosis?.[id] || 0)) * (1 - (p.thrombus?.[id] || 0));
+const occludedAt = (/** @type {ProcParams} */ p, /** @type {string} */ id) => 1 - (1 - (p.stenosis?.[id] || 0)) * (1 - (p.thrombus?.[id] || 0));
 /** Whether the portal trunk is clotted (the case for a Meso-Rex bypass) and the left portal vein is open (the Rex recess it joins). */
-export const rexSuitable = (p) => occludedAt(p || NO_PARAMS, 'PV_TRUNK') >= 0.8 && occludedAt(p || NO_PARAMS, 'PVH_L') < 0.8;
+export const rexSuitable = (/** @type {ProcParams | null | undefined} */ p) => occludedAt(p || NO_PARAMS, 'PV_TRUNK') >= 0.8 && occludedAt(p || NO_PARAMS, 'PVH_L') < 0.8;
+/** @type {Record<string, GraftSpec>} */
 export const GRAFTS = {
   rex: {
     name: 'Meso-Rex bypass', label: 'Meso-Rex bypass', graft: true,
@@ -416,14 +422,14 @@ export const GRAFTS = {
 const GLUE_WAY_MS = 3500, GLUE_ESO_SPEED = 2.5, GLUE_EASE_FROM = 0.34, GLUE_EASE_TO = 0.46;   // motion-scale: own pace (the glue scope's way in, his ask, 10 Nov 2026)
 const GLUE_MOVE = [[6000, GLUE_WAY_MS - 5700]];
 const GLUE_RUN = (() => {
-  const N = 128, cum = new Float64Array(N + 1), sm = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
-  const v = (p) => (1 + (GLUE_ESO_SPEED - 1) * (1 - sm((p - GLUE_EASE_FROM) / (GLUE_EASE_TO - GLUE_EASE_FROM)))) * sm(p / 0.12) * sm((1 - p) / 0.2);
+  const N = 128, cum = new Float64Array(N + 1), sm = (/** @type {number} */ x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
+  const v = (/** @type {number} */ p) => (1 + (GLUE_ESO_SPEED - 1) * (1 - sm((p - GLUE_EASE_FROM) / (GLUE_EASE_TO - GLUE_EASE_FROM)))) * sm(p / 0.12) * sm((1 - p) / 0.2);
   for (let i = 1; i <= N; i++) cum[i] = cum[i - 1] + (v((i - 1) / N) + v(i / N)) / 2;
   for (let i = 0; i <= N; i++) cum[i] /= cum[N];
   return cum;
 })();
 /** How far in the scope is (u) at p, 0..1 of the way in's time: the profile above (pure, no allocation). */
-const glueWay = (p) => { const x = p * (GLUE_RUN.length - 1), i = Math.min(GLUE_RUN.length - 2, Math.floor(x)); return GLUE_RUN[i] + (GLUE_RUN[i + 1] - GLUE_RUN[i]) * (x - i); };
+const glueWay = (/** @type {number} */ p) => { const x = p * (GLUE_RUN.length - 1), i = Math.min(GLUE_RUN.length - 2, Math.floor(x)); return GLUE_RUN[i] + (GLUE_RUN[i + 1] - GLUE_RUN[i]) * (x - i); };
 // (Step 5 is the Doppler check, his ask, 10 Nov 2026: apply (the model closes the varix and its X lands), the needle comes out, the fan stays on while
 // the flow in the varix slows and stops, then the fan and the elevator go; the scope stays parked over the varix, back = where it stops, and fades
 // in place over end - back (800 ms, 600 of it by playProcedure's stop) when the slide moves on. No travel back up the esophagus.)
@@ -441,6 +447,7 @@ const GLUE_SHOT_MS = { way: 1200, tip: 800, work: 1200 };   // motion-scale: own
 const GLUE_F = 0.8, GLUE_F_AHEAD = 0.7, GLUE_F_COIL_END = GLUE_F + 9 / 246.6;
 // The step's word (the callout and the list), its caption (the title and the notes), the callout's short word, its shot, its vessel, its
 // stations, its point along the vessel, and one short line for the teaching card's list (about 8 words; his ask, 10 Nov 2026, items 1 and 2).
+/** @type {ProcStep[]} */
 const GLUE_STEPS = [
   ['enter', 'Varix found', 'A linear echoendoscope is advanced through the esophagus and the cardia and positioned below the fundus. It images the fundal varix transgastrically, and color Doppler shows flow within it.', 'Scope', 'way', 'C2', [], GLUE_F_AHEAD, 'color Doppler shows flow in the varix'],
   ['needle', 'Needle in', 'With the transducer facing the varix, a 19-gauge needle is passed perpendicular to the echoendoscope through the gastric wall into the varix.', 'Needle', 'tip', 'C2', ['GV'], GLUE_F, 'a 19-gauge needle enters the varix'],
@@ -451,13 +458,14 @@ const GLUE_STEPS = [
 // (Every step has its callout, the first too: "1 Varix found" shows once the scope is in place; his report, 8 Nov 2026: step 1's number never showed.
 // The last comes with the X, as the model closes the varix (markT), not as the scope leaves.)
 const GLUE_MARKS = GLUE_STEPS.map((s, i) => Object.freeze([{ edges: [s[5]], label: `${i + 1} ${s[1]}`, num: String(i + 1), word: s[1], kind: 'treat', f: s[7], pin: true, ghost: true }]));
-const glueHad = (p) => !!p.occluded?.C2;
+const glueHad = (/** @type {ProcParams} */ p) => !!p.occluded?.C2;
+/** @type {Record<string, ProcSpec>} */
 export const ENDO = {
   eusglue: {
     name: PROCEDURES.eusglue.label, label: PROCEDURES.eusglue.label, T: GLUE_T, stops: GLUE_STOPS, shotMs: GLUE_SHOT_MS, holdEnd: true,
     markT: [...GLUE_STOPS.slice(0, -1), GLUE_T.apply], parkMs: 600,   // (the last callout at apply, with the X; parkMs: the parked scope's fade when the slide moves on)
     steps: GLUE_STEPS,
-    marks: (i) => GLUE_MARKS[i] || GLUE_MARKS[0],
+    marks: (i) => /** @type {StepMark[]} */ (GLUE_MARKS[i] || GLUE_MARKS[0]),
     can: (p, m) => (p.spontaneous?.C5 === false ? 'There are no fundal varices.' : p.occluded?.C2 || p.occluded?.C5 ? 'The fundal varices are already closed.'
       : !hasGastricVarices(m) ? 'There are no gastric varices to treat.' : ''),
     apply: (p) => { p.occluded = { ...p.occluded, C2: true }; return p; },   // alloc-rare: once, as the sequence passes T.apply
@@ -470,7 +478,8 @@ export const ENDO = {
 // the same route, up from the femoral vein and the left renal vein, but into the spontaneous splenorenal shunt, C6, in place of the
 // gastrorenal one, C5. A slide asks for it with procedure: { kind: 'brto', target: 'C6' } (procKindOf). It stays out of PROCS (the HVPG
 // card's treatment buttons), and the default BRTO is unchanged.
-const plugCan = (p) => (!p.spontaneous?.C6 ? 'There is no splenorenal shunt.' : p.occluded?.C6 ? 'The splenorenal shunt is already closed.' : '');
+const plugCan = (/** @type {ProcParams} */ p) => (!p.spontaneous?.C6 ? 'There is no splenorenal shunt.' : p.occluded?.C6 ? 'The splenorenal shunt is already closed.' : '');
+/** @type {Record<string, PlugSpec>} */
 export const PLUGS = {
   brtoC6: {
     name: PROCEDURES.shuntEmbolization.label, label: PROCEDURES.shuntEmbolization.label, T: OBLIT_TS.brtoC6, stops: OBLIT_STOPS.brtoC6, shotMs: OBLIT_SHOT_MS, holdEnd: true,
@@ -557,26 +566,28 @@ export const PLUGS = {
   },
 };
 // The targets of a play: the spec each one plays (BRTO's default, C5, is BRTO itself; a TIPS that coils the coronary vein, C1a, is its own).
+/** @type {Record<string, Record<string, string>>} */
 const PLUG_TARGETS = { brto: { C5: 'brto', C6: 'brtoC6' }, tips: { C1a: 'tipscoil' } };
 // (stented: true on the slide's procedure: the stent is in already, so only the coils are played, through it.)
+/** @type {Record<string, string>} */
 const PLUG_STENTED = { tipscoil: 'tipscoilin' };
 /** The spec a slide's `procedure` plays: 'brto', or { kind: 'brto', target: 'C6' } → 'brtoC6'. A target the kind does not take gives a name no spec has
  *  (so a deck test names it); null when the slide plays none. */
-export function procKindOf(proc) {
+export function procKindOf(/** @type {string | { kind?: string, target?: string, stented?: boolean } | null | undefined} */ proc) {
   const kind = typeof proc === 'string' ? proc : proc?.kind;
   if (!kind) return null;
-  const t = typeof proc === 'object' ? proc.target : null;
+  const t = typeof proc === 'object' ? /** @type {{ target?: string }} */ (proc).target : null;
   const k = t == null ? kind : PLUG_TARGETS[kind]?.[t] || `${kind}:${t}`;
-  return typeof proc === 'object' && proc.stented && PLUG_STENTED[k] ? PLUG_STENTED[k] : k;
+  return typeof proc === 'object' && /** @type {{ stented?: boolean }} */ (proc).stented && PLUG_STENTED[k] ? PLUG_STENTED[k] : k;
 }
 /** A procedure's, a measurement's, a graft's or an endoscopic treatment's definition. */
-export const specOf = (kind) => PROCS[kind] || MEASURES[kind] || GRAFTS[kind] || ENDO[kind] || PLUGS[kind] || null;
+export const specOf = (/** @type {string} */ kind) => PROCS[kind] || MEASURES[kind] || GRAFTS[kind] || ENDO[kind] || PLUGS[kind] || null;
 // The readings each kind's last run took (its callouts and its card read them): { pv, hv, ppg } for EUS-PPG.
 export const READS = { eus: { pv: NaN, hv: NaN, ppg: NaN }, tipsgrad: { pv: NaN, iv: NaN, ppg: NaN }, hvpgcath: { fh: NaN, wh: NaN, hv: NaN }, irivc: { iv: NaN }, irpv: { pv: NaN, iv: NaN, ppg: NaN } };
 // (No params at all: the checks below only read, so one empty record stands in, not a new one each call.)
 const NO_PARAMS = Object.freeze({});
 // (A callout names no stations: one empty list, never written to.)
-/** @type {string[]} */
+/** @type {never[]} */
 const NO_NAMES = [];
 const TRACT = [0.62, 0.86], RPV = [0.86, 0.93];
 // (How far into the right portal vein the TIPS catheter slides over the wire: the wire alone goes on into the trunk.)
@@ -584,44 +595,47 @@ const CATH_RPV = 0.28;
 // Fundal varices large enough to grade (the Fundal varices card's own "none" below 2.4 mm): BRTO and BATO treat them, so
 // without them neither is offered. m: the live frame's metrics (no frame yet: the params alone decide).
 export const GV_MIN_MM = 2.4;
-export const hasGastricVarices = (m) => !m?.gastricVarix || (m.gastricVarix.d || 0) >= GV_MIN_MM;
-function oblitCan(p, m) {
+export const hasGastricVarices = (/** @type {ProcMetrics | null | undefined} */ m) => !m?.gastricVarix || (m.gastricVarix.d || 0) >= GV_MIN_MM;
+/** @type {ProcCan} */ function oblitCan(p, m) {
   return p.spontaneous?.C5 === false ? 'There is no gastrorenal shunt.' : p.occluded?.C5 ? 'The gastrorenal shunt is already closed.'
     : !hasGastricVarices(m) ? 'There are no gastric varices to treat.' : '';
 }
 // (The model's occlusion of the gastrorenal shunt closes its short gastric feeder too: topology.js isOccluded.)
-function oblitApply(p) { p.occluded = { ...p.occluded, C5: true }; return p; }
-function oblitHad(p) { return !!p.occluded?.C5; }
-function oblitUndo(p) { p.occluded = { ...p.occluded, C5: false }; return p; }
+/** @type {ProcPatch} */ function oblitApply(p) { p.occluded = { ...p.occluded, C5: true }; return p; }
+/** @type {ProcHad} */ function oblitHad(p) { return !!p.occluded?.C5; }
+/** @type {ProcPatch} */ function oblitUndo(p) { p.occluded = { ...p.occluded, C5: false }; return p; }
 
 /** Why a procedure cannot run on these params ('' when it can). m: the live frame's metrics (BRTO and BATO need fundal varices). */
-export const procBlocked = (kind, p, m = null) => (specOf(kind) ? specOf(kind).can(p || NO_PARAMS, m) : 'Unknown procedure.');
+export const procBlocked = (/** @type {string} */ kind, /** @type {ProcParams | null | undefined} */ p, /** @type {ProcMetrics | null} */ m = null) =>
+  (specOf(kind) ? specOf(kind).can(p || NO_PARAMS, m) : 'Unknown procedure.');
 /** Whether a procedure is offered at all for this patient: BRTO and BATO only while there are gastric varices (or the
  *  procedure has already closed them, so it can be watched again). TIPS always is (dimmed when it cannot run). */
-export const procOffered = (kind, p, m = null) => !!specOf(kind) && (GRAFTS[kind] ? GRAFTS[kind].had(p || NO_PARAMS) || GRAFTS[kind].offered(p) : kind === 'tips' || !!MEASURES[kind] || specOf(kind).had(p || NO_PARAMS) || (PLUGS[kind] ? PLUGS[kind].offered(p || NO_PARAMS) : p?.spontaneous?.C5 !== false && hasGastricVarices(m)));
+export const procOffered = (/** @type {string} */ kind, /** @type {ProcParams | null | undefined} */ p, /** @type {ProcMetrics | null} */ m = null) =>
+  !!specOf(kind) && (GRAFTS[kind] ? GRAFTS[kind].had(p || NO_PARAMS) || GRAFTS[kind].offered(p) : kind === 'tips' || !!MEASURES[kind]
+    || specOf(kind).had(p || NO_PARAMS) || (PLUGS[kind] ? PLUGS[kind].offered(p || NO_PARAMS) : p?.spontaneous?.C5 !== false && hasGastricVarices(m)));
 
 /** The step a time falls in (pure): each runs up to and including its stop, so a procedure held at a stop still shows that step. */
-export const stepAt = (kind, t) => { const S = specOf(kind).stops; for (let i = 0; i < S.length; i++) if (t <= S[i]) return i; return S.length - 1; };
+export const stepAt = (/** @type {string} */ kind, /** @type {number} */ t) => { const S = specOf(kind).stops; for (let i = 0; i < S.length; i++) if (t <= S[i]) return i; return S.length - 1; };
 // (The step's number on its callout: the same number as its step in the teaching card, a plain bold digit. Not a circled numeral (➊):
 // Inter's cut the GPU draws the labels with has none, so the callout went to the SVG, which never follows the camera, and swapped
 // between the two every frame (Mohammad, 6 Nov 2026, iPhone: the TIPS and BRTO callouts "don't stick to where they should and flicker").)
 export const STEP_NUM = ['1', '2', '3', '4', '5', '6'];
 /** When a step's callout comes (pure, ms): once the step has played, at its stop; the last step's once the stent is in or the
  *  balloon is down, as the catheter starts out (a measurement's: its markT, as each reading is taken). */
-export const markAt = (kind, i) => { const P = specOf(kind); return P.markT ? P.markT[i] : i >= P.stops.length - 1 ? P.T.back : P.stops[i]; };
+export const markAt = (/** @type {string} */ kind, /** @type {number} */ i) => { const P = specOf(kind); return P.markT ? P.markT[i] : i >= P.stops.length - 1 ? P.T.back : P.stops[i]; };
 /** The callout a step puts on the figure: a slide's own mark (a treatment's), numbered (num, drawn bold before its word), at its point on the part it works on, kept
  *  on its side and clear of every vessel (pin); ghost: it may name a vessel not drawn yet (the tract, before the stent is in). */
-export const stepMark = (kind, i) => {
-  const P = specOf(kind), s = P?.steps[i];
+export const stepMark = (/** @type {string} */ kind, /** @type {number} */ i) => {
+  const P = specOf(kind), s = /** @type {DrawnStep | undefined} */ (P?.steps[i]);
   if (P?.marks) return stepMarks(kind, i)[0] || null;
   return s ? { edges: [s[5]], label: `${STEP_NUM[i]} ${s[1]}`, num: STEP_NUM[i], word: s[1], kind: 'treat', f: s[7] ?? 0.5, pin: true, ghost: true } : null;   // alloc-rare: only when the step on show changes (four times in a procedure); the mark is a new record the store keeps
 };
 
 /** Every callout a step puts on the figure (a measurement's carry their readings, READS, and keep the earlier ones beside them). */
-export const stepMarks = (kind, i) => {
+export const stepMarks = (/** @type {string} */ kind, /** @type {number} */ i) => {
   const P = specOf(kind);
-  if (P?.marks) return P.marks(i, READS[kind]);   // alloc-rare: only when the step on show changes (four times in a run)
-  const m = stepMark(kind, i);
+  if (P?.marks) return P.marks(i, READS[/** @type {keyof typeof READS} */ (kind)]);   // alloc-rare: only when the step on show changes (four times in a run)
+  const m = /** @type {StepMark | null} */ (stepMark(kind, i));
   return m ? [m] : NO_NAMES;
 };
 
@@ -635,7 +649,7 @@ export const stepMarks = (kind, i) => {
  */
 export function procFrame(kind, t, stops = null, into = null, from = 0) {
   const rec = into || /** @type {ProcFrame} */ ({});
-  const P = specOf(kind), T = P.T, back = cruise(k01(t, T.back, T.end - 400));   // (going out is a travel leg too)
+  const P = /** @type {ProcSpec} */ (specOf(kind)), T = P.T, back = cruise(k01(t, T.back, T.end - 400));   // (going out is a travel leg too)
   const opacity = 1 - k01(t, T.end - 800, T.end);
   const step = t >= T.end ? -1 : stepAt(kind, t), shot = step >= 0 ? P.steps[step][4] : '';
   if (kind === 'eus') return eusFrame(T, t, back, opacity, step, shot, rec);
@@ -700,7 +714,7 @@ export function procFrame(kind, t, stops = null, into = null, from = 0) {
  * portal trunk, then drawn back to the IVC at the hepatic veins (the end of the route's IVC stretch, a little short of it), then out; read,
  * 1 or 2 while the manometer reads the portal vein or the IVC (the tip's ripples). Nothing else is out: no needle, no wire, no balloon.
  */
-function gradFrame(T, t, back, opacity, step, shot, stops, f, from) {
+/** @type {GradFill} */ function gradFrame(T, t, back, opacity, step, shot, stops, f, from) {
   const iv = stops?.IVC_IS, uIV = iv ? iv[0] + (iv[1] - iv[0]) * 0.8 : GRAD_U_IVC;
   // (from: the place the catheter is already at, u, when the TIPS held it in: it goes on from there to the trunk over the wire that is still out, and a Back
   // before that draws it back to the neck the way it came.)
@@ -716,7 +730,7 @@ function gradFrame(T, t, back, opacity, step, shot, stops, f, from) {
  * The HVPG at t ms (pure): u, how far in the catheter is (0..1 of the HVPG route to the right hepatic vein); balloon, 0 down … 1 up just behind the tip; column, the still blood
  * ahead of it filling to the wedged pressure (0..1); read, 1 while the free pressure is read and 2 while the wedged one is. Nothing else is out.
  */
-function hvFrame(T, t, back, opacity, step, shot, f) {
+/** @type {FrameFill} */ function hvFrame(T, t, back, opacity, step, shot, f) {
   f.u = cruise(k01(t, T.travel0, T.travel1)) * (1 - back); f.opacity = opacity; f.step = step; f.shot = t >= T.back ? '' : shot;
   f.balloon = easeMove(k01(t, T.inflate0, T.inflate1)) * (1 - easeMove(k01(t, T.deflate0, T.deflate1)));
   f.column = ease(k01(t, T.col0, T.col1)) * (1 - ease(k01(t, T.deflate0, T.deflate0 + 500)));
@@ -729,10 +743,10 @@ function hvFrame(T, t, back, opacity, step, shot, f) {
  * The PPG by IR's two catheters at t ms (pure): u, how far in the catheter is (0..1 of its route: the neck to the IVC, or the skin through the liver to the portal trunk); read,
  * the P.readAs ring (1 portal vein, 2 IVC) while the manometer reads. Nothing else is out: no needle, wire, balloon or scope.
  */
-function reachFrame(P, T, t, back, opacity, step, shot, f) {
+/** @type {ReachFill} */ function reachFrame(P, T, t, back, opacity, step, shot, f) {
   f.u = cruise(k01(t, T.travel0, T.travel1)) * (1 - back); f.balloon = 0; f.column = 0; f.opacity = opacity; f.step = step; f.shot = t >= T.back ? '' : shot;
   f.needle = 0; f.wire = 0; f.flash = 0; f.aim = 0; f.tgt = 0; f.fan = 0; f.coil = 0;
-  f.read = t >= T.read0 && t < T.read1 ? P.readAs : 0;
+  f.read = t >= T.read0 && t < T.read1 ? /** @type {number} */ (P.readAs) : 0;
   return f;
 }
 
@@ -742,7 +756,7 @@ function reachFrame(P, T, t, back, opacity, step, shot, f) {
  * needle, how far out the needle is (0..1 of the way from the scope to the target); flash, the hit's rings; read, 1 or 2 while the
  * manometer reads the portal or the hepatic vein; fan, the ultrasound sector's strength. The scope turns only with the needle in.
  */
-function eusFrame(T, t, back, opacity, step, shot, f) {
+/** @type {FrameFill} */ function eusFrame(T, t, back, opacity, step, shot, f) {
   const hv = t >= T.move0, tgt = ease(k01(t, T.move0, T.move1));
   const needle = hv ? ease(k01(t, T.hv0, T.hv1)) * (1 - ease(k01(t, T.hvOut0, T.hvOut1))) : ease(k01(t, T.pv0, T.pv1)) * (1 - ease(k01(t, T.pvOut0, T.pvOut1)));
   const fl0 = hv ? T.hvFlash0 : T.pvFlash0, fl1 = hv ? T.hvFlash1 : T.pvFlash1;
@@ -764,7 +778,7 @@ function eusFrame(T, t, back, opacity, step, shot, f) {
  * varix); flash, the hit's rings; coil, how much of the coil is out in the varix (it stays there); column, the glue filling the varix along
  * its course (stage-cath.js tints it; it stays). tgt 0: one station, one target. The scope parks over the varix at the end (no way out).
  */
-function glueFrame(T, t, back, opacity, step, shot, f) {
+/** @type {FrameFill} */ function glueFrame(T, t, back, opacity, step, shot, f) {
   f.u = glueWay(k01(t, T.travel0, T.travel1)); f.balloon = 0; f.opacity = opacity; f.step = step; f.shot = shot; f.tgt = 0; f.wire = 0; f.read = 0;   // (parked at the end: no way out, back is unused)
   f.aim = ease(k01(t, T.aim0, T.aim1)) * (1 - ease(k01(t, T.aimOut0, T.aimOut1)));
   f.fan = ease(k01(t, T.fan0, T.fan1)) * (1 - ease(k01(t, T.fanOut0, T.fanOut1)));

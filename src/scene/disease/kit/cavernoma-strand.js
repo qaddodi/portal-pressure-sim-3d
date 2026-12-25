@@ -1,3 +1,4 @@
+// @ts-check
 // The cavernoma's channels (periportal collaterals, edge C8), drawn in the frame of the clotted portal trunk: `u` runs along the trunk's own drawn course from the confluence
 // to the hilum (units), `v` is the offset from its centreline, positive to the patient's right (the side away from the hepatic artery). Each channel leaves the trunk's centreline at
 // its own place `a` below the clot and rejoins it at its own place `z` above it (so the joins are spread along both stumps, not all at one node), rises to its offset over 17
@@ -9,6 +10,10 @@ import { CAV_GROW } from './anatomy-b4.ts';
 export const CAV_RAMP = 17;       // (units over which a channel rises to its offset and falls back to the trunk)
 export const CAV_MAIN_FROM = 22;  // (where the main channel, the C8 course, leaves the trunk: units from either end; the folded channels follow it)
 
+/** @typedef {readonly number[]} Point */
+/** @typedef {ReturnType<typeof trunkFrame>} TrunkFrame */
+/** @typedef {(typeof import('./anatomy-b4.ts').CAV_CHANNELS)[string][number]} Channel */
+
 export const CAV_SMOOTH = 16;   // (the normal is the trunk's direction averaged over this many units either side, so an offset of 30 never folds on the trunk's own meander)
 
 /**
@@ -16,8 +21,8 @@ export const CAV_SMOOTH = 16;   // (the normal is the trunk's direction averaged
  * the unit normal toward the patient's right (n = (ty, -tx), the trunk running confluence → hilum) of the trunk's direction averaged over CAV_SMOOTH either side: the channels
  * stand off the trunk's own point along it, so they follow its small meander at the stumps and never fold where it bends (a channel 30 off a bend of radius 30 would).
  */
-export function trunkFrame(pieces) {
-  const P = [], U = [];   // alloc-rare: the frame's lists, made when the change between the views moves (stage-frame.js cavFrame)
+export function trunkFrame(/** @type {readonly (readonly Point[])[]} */ pieces) {
+  const P = /** @type {Point[]} */ ([]), U = /** @type {number[]} */ ([]);   // alloc-rare: the frame's lists, made when the change between the views moves (stage-frame.js cavFrame)
   let acc = 0;
   for (const piece of pieces) for (const p of piece) {
     const q = P[P.length - 1];
@@ -40,7 +45,7 @@ export function trunkFrame(pieces) {
 }
 
 /** The trunk's point at arc length u, with the smoothed normal toward the patient's right, into `o` = [x, y, nx, ny]. */
-export function frameAt(F, u, o) {
+export function frameAt(/** @type {TrunkFrame} */ F, /** @type {number} */ u, /** @type {number[]} */ o) {
   const { P, U } = F, n = P.length;
   const uu = Math.min(F.L, Math.max(0, u));
   let lo = 0, hi = n - 1;
@@ -53,7 +58,7 @@ export function frameAt(F, u, o) {
 }
 
 /** A channel's offset from the trunk's centreline at arc length u (zero outside its stretch): v · plateau + a wave that grows in over the first and last quarter. */
-export function cavOffset(c, u, L) {
+export function cavOffset(/** @type {Channel} */ c, /** @type {number} */ u, /** @type {number} */ L) {
   const a = c.a, b = L - c.z;
   if (u <= a || u >= b) return 0;
   const rp = c.ramp ?? CAV_RAMP, pl = smooth01((u - a) / rp) * smooth01((b - u) / rp), tau = (u - a) / (b - a), amp = c.amp * smooth01(tau / 0.25) * smooth01((1 - tau) / 0.25);
@@ -65,8 +70,8 @@ const TMP = [0, 0, 0, 0];
  * The channel's n samples, equally spaced in u from where it leaves the trunk to where it rejoins it. `fold` (0 anatomy, 1 circuit) takes it onto the main channel's lane
  * (`main`: that channel's n samples as drawn), each sample on the share of the lane it lies at along the trunk. Allocates n pairs: made when the course changes.
  */
-export function cavStrand(F, c, n, fold, main) {
-  const out = [], a = c.a, b = F.L - c.z, L = F.L, m1 = main ? main.length - 1 : 0, span = Math.max(1, L - 2 * CAV_MAIN_FROM);   // alloc-rare: a channel's samples, made when the course changes (as braid's own list was)
+export function cavStrand(/** @type {TrunkFrame} */ F, /** @type {Channel} */ c, /** @type {number} */ n, /** @type {number} */ fold, /** @type {readonly Point[] | null | undefined} */ main) {
+  const out = /** @type {number[][]} */ ([]), a = c.a, b = F.L - c.z, L = F.L, m1 = main ? main.length - 1 : 0, span = Math.max(1, L - 2 * CAV_MAIN_FROM);   // alloc-rare: a channel's samples, made when the course changes (as braid's own list was)
   for (let j = 0; j < n; j++) {
     const u = a + ((b - a) * j) / (n - 1);
     let x = 0, y = 0;
@@ -81,4 +86,4 @@ export function cavStrand(F, c, n, fold, main) {
 }
 
 /** How far a channel is grown at recruitment r (0–1): 0 before it begins at r0, 1 once CAV_GROW of the recruitment has passed, eased between. It scales the channel's caliber, whole and joined at both ends. */
-export const cavGrow = (r, r0) => smooth01((r - r0) / CAV_GROW);
+export const cavGrow = (/** @type {number} */ r, /** @type {number} */ r0) => smooth01((r - r0) / CAV_GROW);

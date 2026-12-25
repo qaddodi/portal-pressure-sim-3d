@@ -1,3 +1,4 @@
+// @ts-check
 // Moving blood: what the GPU draws in each lumen, computed from the model's flows.
 // The picture keeps four things true and exaggerates only two scales:
 //   direction   parcels move the way the model's flow goes, and reverse with it;
@@ -8,19 +9,18 @@
 //               as in Poiseuille flow (venous Reynolds numbers are in the hundreds).
 // Time is slowed and speed compressed so motion can be followed; ranking is never changed.
 // Also computed here: stagnant blood (slow flow in a large vein, shown as drifting "smoke", the spontaneous echo contrast seen on ultrasound), where each vessel's blood comes from (mixing at
-// every junction weighted by flow), the breathing and heartbeat in the flow (optional, amplified),
-// and a dye bolus that travels the network, conserved along each vessel and mixed (flow-weighted)
-// only at junctions.
+// every junction weighted by flow), the breathing and heartbeat in the flow (optional, amplified), and a dye bolus that travels the network,
+// conserved along each vessel and mixed (flow-weighted) only at junctions.
 
-/** @import { StreamChain, StreamItem } from './stream-types.js' */
+/** @import { AdvanceOpts, BloodStream, ChainItem, FlowEdge, FlowNode, LinkChain, Nums, OriginEnds, OxyFrame, OxyMemo, OxyResult } from './blood-types.js' */
 import { FLOW_CUTS } from '../../engine/hales/portal/flow-cuts.js';
 const D_SURFACE = 420;   // (ease.js)
-const smooth01 = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));   // (num.js)
+const smooth01 = (/** @type {number} */ t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));   // (num.js)
 
 // Display speed, world units per second, for a mean velocity in cm/s.
 export const SPEED_K = 9.5;
 // (Below 0.25 cm/s it stands; up to 0.6 it rises from 0, so the blood and the chevrons' fade start from rest, never in a jump.)
-export const displaySpeed = (v) => { const a = Math.abs(v); return a < 0.25 ? 0 : Math.sign(v) * SPEED_K * Math.sqrt(a) * smoothstep(0.25, 0.6, a); };
+export const displaySpeed = (/** @type {number} */ v) => { const a = Math.abs(v); return a < 0.25 ? 0 : Math.sign(v) * SPEED_K * Math.sqrt(a) * smoothstep(0.25, 0.6, a); };
 // The time-averaged mean velocity the blood and the chevrons follow (TAMV): the engine's 1.5 s flow filter, then this one, so the
 // beat is gone and the breath's swing is down to a twelfth; a reversed vessel's sign is the mean's (a hepatofugal one runs backwards).
 export const MEAN_TAU = 3;
@@ -34,12 +34,12 @@ export const MEAN_TAU = 3;
  * or leapt more than a second starts the average afresh from q. Kept in place: nothing allocated after it is made.
  */
 export const BREATH_S = 4;
-export function createBreathMean(n, span = BREATH_S, slots = 256) {
+export function createBreathMean(/** @type {number} */ n, span = BREATH_S, slots = 256) {
   const T = new Float64Array(slots), C = new Float64Array(slots * n), Q = new Float64Array(n), mean = new Float64Array(n);   // alloc-rare: once per stage
   let head = -1, count = 0;
   return {   // alloc-rare: once per stage
     mean,
-    step(q, t) {
+    step(/** @type {ArrayLike<number>} */ q, /** @type {number} */ t) {
       const tl = count ? T[head] : NaN;
       if (!(t > tl) || t - tl > 1) {
         head = 0; count = 1; T[0] = t;
@@ -65,24 +65,22 @@ export function createBreathMean(n, span = BREATH_S, slots = 256) {
 }
 // Parcels per display second per mL/s of flow.
 export const KAPPA = 0.4;
-// Slot spacing along a lane (world units); the shader doubles it (×2, ×4) when zoomed out so
-// parcels stay apart on screen. The distance a vessel's stream has moved is kept modulo PERIOD:
-// a multiple of 8 (lane speeds are in eighths of the mean) × 256 (slots per hash cycle) × the
-// widest spacing, so wrapping never moves a parcel.
+// Slot spacing along a lane (world units); the shader doubles it (×2, ×4) when zoomed out so parcels stay apart on screen. The distance a vessel's stream has moved is kept modulo PERIOD: a
+// multiple of 8 (lane speeds are in eighths of the mean) × 256 (slots per hash cycle) × the widest spacing, so wrapping never moves a parcel.
 export const SLOT = 7;
 export const PERIOD = 8 * 256 * SLOT * 4;
 // A vein this wide (mm) or wider is "large": slow flow there is abnormal and shown as smoke.
 export const STASIS_MIN_D = 5;
 
-const NO_OPTS = {};   // (advanceStream's options when none are given: read, never written)
-const smoothstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const NO_OPTS = /** @type {Readonly<AdvanceOpts>} */ ({});   // (advanceStream's options when none are given: read, never written)
+const smoothstep = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /**
  * Laminar lanes across a lumen: normalized positions (−1 … 1, kept off the wall) and speed
  * factors in eighths of the mean (2 at the axis, the Poiseuille centreline; at least 2/8 so the
  * outer lanes still creep). One lane runs at the mean.
  */
-export function lanes(n) {
+export function lanes(/** @type {number} */ n) {
   if (n <= 1) return [{ y: 0, k: 8 }];
   return Array.from({ length: n }, (_, i) => {
     const y = ((i + 0.5) / n * 2 - 1) * 0.8;
@@ -94,37 +92,34 @@ export function lanes(n) {
  * Fraction of slots that hold a parcel so that parcels cross a section at KAPPA × |flow| per
  * second: flux = p × Σ(lane speed) / spacing. Capped at 1 (a packed lane).
  */
-export function occupancy(qMlS, vDisp, n, spacing = SLOT) {
+export function occupancy(/** @type {number} */ qMlS, /** @type {number} */ vDisp, /** @type {number} */ n, spacing = SLOT) {
   const sum = lanes(n).reduce((a, l) => a + l.k / 8, 0);
   const v = Math.max(Math.abs(vDisp), 2);
   return Math.min(1, (KAPPA * Math.abs(qMlS) * spacing) / (v * sum));
 }
 
 /**
- * One vessel's stream, advanced by `dt` seconds. `vMean` is the beat-filtered mean velocity
- * (cm/s), `vNow` the instantaneous one; with `phasic` the display follows breathing and the
- * heartbeat (amplified ×2 around the mean) instead of a smooth mean. `speed` scales motion;
- * `still` (reduced motion) keeps it in place, following the flow's direction at once.
- * `rev` (optional): whether the vessel counts as reversed, the same signal that turns its colour (stage.js
- * isReversed). Given, it alone sets which way the blood and its chevrons run, so both turn at the moment the
- * colour does: the blood slows to a stop over REVERSE_SETTLE, stands still, then eases off the other way.
- * Without it the stream turns when its eased mean crosses zero, which for a small reversed flow can be many
- * seconds after the colour.
+ * One vessel's stream, advanced by `dt` seconds. `vMean` is the beat-filtered mean velocity (cm/s), `vNow` the instantaneous one; with `phasic` the display follows breathing and the heartbeat
+ * (amplified ×2 around the mean) instead of a smooth mean. `speed` scales motion; `still` (reduced motion) keeps it in place, following the flow's direction at once. `rev` (optional): whether
+ * the vessel counts as reversed, the same signal that turns its colour (stage.js isReversed). Given, it alone sets which way the blood and its chevrons run, so both turn at the moment the colour
+ * does: the blood slows to a stop over REVERSE_SETTLE, stands still, then eases off the other way. Without it the stream turns when its eased mean crosses zero, which for a small reversed flow
+ * can be many seconds after the colour.
  */
-export function advanceStream(st, vMean, vNow, dt, opts = NO_OPTS) {
+export function advanceStream(/** @type {Partial<BloodStream>} */ st, /** @type {number} */ vMean, /** @type {number} */ vNow, /** @type {number} */ dt, opts = NO_OPTS) {
   ADV_IN[0] = vMean; ADV_IN[1] = vNow; ADV_IN[2] = dt;
-  return advanceKept(st, opts);
+  return advanceKept(/** @type {BloodStream} */ (st), opts);
 }
 /**
  * The same for the vessel k of two velocity tables, the time step in `opts.dt`: a frame advances every vessel's stream, and a number handed to a
  * call that is not inlined (this body is too large to be) is boxed in a new heap number, three for each of them. They go through ADV_IN instead.
  */
-export function advanceStreamAt(st, means, nows, k, opts) {
+export function advanceStreamAt(/** @type {Partial<BloodStream>} */ st, /** @type {ArrayLike<number>} */ means, /** @type {ArrayLike<number>} */ nows,
+  /** @type {number} */ k, /** @type {AdvanceOpts & { dt: number }} */ opts) {
   ADV_IN[0] = means[k]; ADV_IN[1] = nows[k]; ADV_IN[2] = opts.dt;
-  return advanceKept(st, opts);
+  return advanceKept(/** @type {BloodStream} */ (st), opts);
 }
 const ADV_IN = new Float64Array(3);   // [the mean velocity, the instantaneous one, the time step] of the stream being advanced
-function advanceKept(st, opts) {
+function advanceKept(/** @type {BloodStream} */ st, /** @type {Readonly<AdvanceOpts>} */ opts) {
   const vMean = ADV_IN[0], vNow = ADV_IN[1];
   let dt = ADV_IN[2];
   const { phasic = false, speed = 1, large = true, still = false, rev } = opts;
@@ -133,7 +128,8 @@ function advanceKept(st, opts) {
   const ruled = rev != null, sgR = rev ? -1 : 1;
   // Reduced motion (still): nothing moves or eases; the stream stands where it is and points the way the flow goes now.
   if (still) { st.vSlow = vMean; st.vFast = vNow; st.hold = 0; st.settle = 0; st.sgn = ruled ? sgR : Math.sign(vMean) || st.sgn; dt = 0; }
-  st.vSlow += (vMean - st.vSlow) * -Math.expm1(-dt / (opts.tau > 0 ? opts.tau : MEAN_TAU));   // (opts.tau: a slide's change of patient quickens it, streams.ts)
+  // (opts.tau: a slide's change of patient quickens it, streams.ts)
+  st.vSlow += (vMean - st.vSlow) * -Math.expm1(-dt / (/** @type {number} */ (opts.tau) > 0 ? /** @type {number} */ (opts.tau) : MEAN_TAU));
   st.vFast += (vNow - st.vFast) * -Math.expm1(-dt / 0.12);
   // When the mean flow turns round, the blood settles, stands still for REVERSE_HOLD seconds and then eases off the
   // other way (over REVERSE_RAMP), so the stop is seen (blueprint §6.2). The display alone holds: the model and its
@@ -185,7 +181,7 @@ export const DRIFT_PERIOD = 50;
 // (Cells a second at full stasis: 0.06 until 8 Nov 2026, slowed to 0.04 when the smoke was given a swirl and a little more body, visual-style B6.
 // The GPU's flowDrift, the stage's anchors and the lobule's smoke all take it from here.)
 export const DRIFT_RATE = 0.04;
-export const drift = (st, dt) => ((st.drift || 0) + st.stasis * dt * DRIFT_RATE) % DRIFT_PERIOD;
+export const drift = (/** @type {{ drift?: number; stasis: number }} */ st, /** @type {number} */ dt) => ((st.drift || 0) + st.stasis * dt * DRIFT_RATE) % DRIFT_PERIOD;
 /**
  * Reduced motion: still chevrons spaced by flow. The spacing level (0–3, continuous) for a flow q (mL/s, either way): 0, the
  * finest spacing, from 0.8 L/min; each halving of the flow doubles the spacing, up to 3 (eight times as far apart).
@@ -201,11 +197,11 @@ export const REVERSE_SETTLE = 0.6;
  * held for `breath` seconds of model time, or at once on a jump. step(raw, t, jump): raw(k) is the model's flag (0 or 1) now,
  * t the model time; returns whether any shown flag turned. (Round 2 review, B3.)
  */
-export function createReversalHold(n, breath = 4) {
+export function createReversalHold(/** @type {number} */ n, breath = 4) {
   const hold = new Uint8Array(n), pend = new Float64Array(n).fill(NaN);
   return {
     hold,
-    step(raw, t, jump) {
+    step(/** @type {(k: number) => number} */ raw, /** @type {number} */ t, /** @type {boolean} */ jump) {
       let flip = false;
       for (let k = 0; k < n; k++) {
         const r = raw(k);
@@ -226,11 +222,11 @@ export function createReversalHold(n, breath = 4) {
 const KEY_CHEV_IDS = new Set(['V_INT', 'V_COL', 'V_IMV', 'V_SPL', 'SV_MID', 'V_STO', 'SMV_CONF', 'SV_CONF', 'LGV_CONF', 'PV_TRUNK_1', 'PV_TRUNK', 'PVH_R', 'PVH_R_1', 'PVH_R_2', 'PVH_L', 'PVH_L_1', 'V_INT_1', 'RHV_IVC', 'RHV_IVC_1', 'MHV_IVC', 'LHV_IVC']);
 // A vein that carries an open collateral's blood on: the ascending lumbar collateral (C9) empties into the azygos
 // arch, so the azygos (AZY_SVC) beside it keeps its chevrons while the collateral is open.
-export const KEY_CHEV_LANES = { AZY_SVC: ['C9'] };
+export const KEY_CHEV_LANES = /** @type {Readonly<Record<string, string[]>>} */ ({ AZY_SVC: ['C9'] });
 /** @type {(id: string, i?: number, list?: string[]) => boolean} */
 const NEVER = () => false;
 /** Whether vessel `e` keeps its chevrons under Key chevrons only; `open(id)`: whether collateral `id` is drawn open. */
-export function keyChevron(e, open = NEVER) {
+export function keyChevron(/** @type {{ id: string; kind: string }} */ e, open = NEVER) {
   if (KEY_CHEV_IDS.has(e.id) || e.kind === 'liver' || e.kind === 'collateral' || e.kind === 'shunt') return true;
   const laneIds = KEY_CHEV_LANES[e.id];   // (some(open): open(id, index, list), as the array method calls it)
   if (laneIds) for (let i = 0; i < laneIds.length; i++) if (open(laneIds[i], i, laneIds)) return true;
@@ -238,10 +234,8 @@ export function keyChevron(e, open = NEVER) {
 }
 
 // ── Where the blood comes from ─────────────────────
-// The veins that drain each bed name its blood: the superior mesenteric vein (small bowel; the
-// coronary, left gastric, vein shares its color), the inferior mesenteric vein, the splenic vein;
-// everything else (the hepatic artery's blood included) is systemic. Composition mixes at each
-// node, weighted by inflow.
+// The veins that drain each bed name its blood: the superior mesenteric vein (small bowel; the coronary, left gastric, vein shares its color), the inferior mesenteric vein, the splenic vein;
+// everything else (the hepatic artery's blood included) is systemic. Composition mixes at each node, weighted by inflow.
 export const ORIGINS = [
   ['smv', 'SMV', 'SMV', 'Superior mesenteric vein (and the coronary vein)'],
   ['imv', 'IMV', 'IMV', 'Inferior mesenteric vein'],
@@ -249,15 +243,14 @@ export const ORIGINS = [
   ['artery', 'Hepatic artery', 'HA', 'Hepatic arterial blood'],
   ['systemic', 'Systemic', 'Sys', 'Systemic venous blood'],
 ];
-const SOURCE = { A_SMA: 0, A_LGA: 0, A_IMA: 1, A_SPL: 2, A_HEP: 3 };
+const SOURCE = /** @type {Readonly<Record<string, number>>} */ ({ A_SMA: 0, A_LGA: 0, A_IMA: 1, A_SPL: 2, A_HEP: 3 });
 /** Named sources (the rest is systemic): the channels of originFractions. */
 export const ORIGIN_N = 4;
 
 // ── First pass ─────────────────────────────────────
-// The first-pass lens (colorMode 'firstpass') runs the same network pass with other channels: 0 gut blood that has not been through the
-// liver, 1 gut blood the sinusoids have cleaned, 2 unused, 3 the hepatic artery's, the rest systemic. Every gut artery names channel 0;
-// the blood leaving a sinusoid (liver edge, zone 'sin') moves from 0 to 1, so blood that reaches the cava by a collateral, a shunt or a
-// stent keeps channel 0. It is the path the blood took, not a clearance: no ammonia, no extraction fraction (the key says so).
+// The first-pass lens (colorMode 'firstpass') runs the same network pass with other channels: 0 gut blood that has not been through the liver, 1 gut blood the sinusoids have
+// cleaned, 2 unused, 3 the hepatic artery's, the rest systemic. Every gut artery names channel 0; the blood leaving a sinusoid (liver edge, zone 'sin') moves from 0 to 1, so blood
+// that reaches the cava by a collateral, a shunt or a stent keeps channel 0. It is the path the blood took, not a clearance: no ammonia, no extraction fraction (the key says so).
 // Colours follow the shader's originCol slots: 0 raw, 1 cleared, 2 (unused), 3 artery, 4 systemic.
 export const FIRSTPASS = [
   ['raw', 'Splanchnic blood, not yet through the liver', 'Raw', 'Splanchnic blood that has not passed the sinusoids: it keeps this color in a collateral, a shunt or a stent'],
@@ -265,17 +258,16 @@ export const FIRSTPASS = [
   ['artery', 'Hepatic artery', 'HA', 'Hepatic arterial blood'],
   ['systemic', 'Systemic', 'Sys', 'Systemic venous blood'],
 ];
-const SOURCE_PASS = { A_SMA: 0, A_LGA: 0, A_IMA: 0, A_SPL: 0, A_HEP: 3 };
+const SOURCE_PASS = /** @type {Readonly<Record<string, number>>} */ ({ A_SMA: 0, A_LGA: 0, A_IMA: 0, A_SPL: 0, A_HEP: 3 });
 let SRC = SOURCE, PASS = false;   // (the table and the lens of the call being worked: set at the top of originFractionsInto)
 /** Whether the blood leaving edge `e` has been through the sinusoids (the first-pass lens). */
-const cleans = (e) => e.kind === 'liver' && e.zone === 'sin';
+const cleans = (/** @type {FlowEdge} */ e) => e.kind === 'liver' && e.zone === 'sin';
 
-// Scratch the network passes below write over, kept from call to call (2 Nov 2026, scripts/off-gpu-scan.mjs alloc: a Map, arrays and
-// typed arrays made for every model frame). Plain arrays grow by being written past their end, so none is ever sized or remade; a number
-// held as a Float32Array's is rounded with Math.fround where it is stored, the same value the typed array gave.
-const NODE_IX = new Map(), NODE_IDS = [];
+// Scratch the network passes below write over, kept from call to call (2 Nov 2026, scripts/off-gpu-scan.mjs alloc: a Map, arrays and typed arrays made for every model frame). Plain arrays grow
+// by being written past their end, so none is ever sized or remade; a number held as a Float32Array's is rounded with Math.fround where it is stored, the same value the typed array gave.
+const NODE_IX = /** @type {Map<string, number>} */ (new Map()), NODE_IDS = /** @type {string[]} */ ([]);
 /** The index of each node by its id, kept while the node list is the same ids in the same order. */
-function nodeIndex(nodes) {
+function nodeIndex(/** @type {readonly FlowNode[]} */ nodes) {
   let same = NODE_IDS.length === nodes.length;
   for (let i = 0; same && i < nodes.length; i++) if (NODE_IDS[i] !== nodes[i].id) same = false;
   if (!same) {
@@ -290,8 +282,10 @@ function nodeIndex(nodes) {
 // next: the origin, first-pass and oxygen colours flickered (15 Nov 2026). It takes its upstream end's blend, always the same end.
 export const FLOW_FLOOR = FLOW_CUTS.stillQ;
 /** Whether a flow runs from a vessel's `from` end to its `to` end for the passes (a flow too small to have a direction does). */
-const isFwd = (q) => q > -FLOW_FLOOR;
-const EF = [], ET = [], FLOW_TO = [], IN_AT = [], IN_LIST = [], ORDER = [];   // (edge ends, the node each flow enters, the inflow lists: start, edges; the nodes by pressure)
+const isFwd = (/** @type {number} */ q) => q > -FLOW_FLOOR;
+// (edge ends, the node each flow enters, the inflow lists: start, edges; the nodes by pressure)
+const EF = /** @type {number[]} */ ([]), ET = /** @type {number[]} */ ([]), FLOW_TO = /** @type {number[]} */ ([]), IN_AT = /** @type {number[]} */ ([]),
+  IN_LIST = /** @type {number[]} */ ([]), ORDER = /** @type {number[]} */ ([]);
 /**
  * The nodes' indexes in the order blood reaches them (ORDER), worked from the flows: a node comes after every node a flow into it leaves, and among the nodes that
  * are ready the lowest index first. Ordering by pressure alone was the flicker of 15 Nov 2026 (Mohammad's recording, the whole portal trunk and the SMV
@@ -299,9 +293,10 @@ const EF = [], ET = [], FLOW_TO = [], IN_AT = [], IN_LIST = [], ORDER = [];   //
  * order (1e-6) is under the last bit, so two pieces tied or swapped by a bit from one frame to the next, and a node was visited before the node that feeds it. A
  * ring of flows (only ones under the floor, taken forward) has no first node: a fixed choice, see below. Needs inflowLists (FLOW_TO) and the edge ends.
  */
-const F_IN = [], F_SOFT = [], F_OUT_AT = [], F_OUT = [], F_OUT_SOFT = [], F_DONE = [];
-let Q_NOW = null;   // (the flows inflowLists last read)
-function byFlow(nn, ne, P) {
+const F_IN = /** @type {number[]} */ ([]), F_SOFT = /** @type {number[]} */ ([]), F_OUT_AT = /** @type {number[]} */ ([]), F_OUT = /** @type {number[]} */ ([]),
+  F_OUT_SOFT = /** @type {number[]} */ ([]), F_DONE = /** @type {number[]} */ ([]);
+let Q_NOW = /** @type {ArrayLike<number> | null} */ (null);   // (the flows inflowLists last read)
+function byFlow(/** @type {number} */ nn, /** @type {number} */ ne, /** @type {ArrayLike<number>} */ P) {
   for (let n = 0; n <= nn; n++) { F_IN[n] = 0; F_SOFT[n] = 0; F_OUT_AT[n] = 0; }
   // (A flow under the floor is a soft dependency: it orders the nodes when it can, a stagnant stretch carrying its blood on, but it never decides a ring.)
   for (let k = 0; k < ne; k++) {
@@ -309,7 +304,7 @@ function byFlow(nn, ne, P) {
     if (t < 0) continue;
     const src = t === ET[k] ? EF[k] : ET[k];
     if (src < 0 || src === t) continue;
-    if (Math.abs(Q_NOW[k]) >= FLOW_FLOOR) F_IN[t]++; else F_SOFT[t]++;
+    if (Math.abs(/** @type {ArrayLike<number>} */ (Q_NOW)[k]) >= FLOW_FLOOR) F_IN[t]++; else F_SOFT[t]++;
     F_OUT_AT[src + 1]++;
   }
   for (let n = 0; n < nn; n++) F_OUT_AT[n + 1] += F_OUT_AT[n];
@@ -319,7 +314,7 @@ function byFlow(nn, ne, P) {
     if (t < 0) continue;
     const src = t === ET[k] ? EF[k] : ET[k];
     if (src < 0 || src === t) continue;
-    F_OUT_SOFT[F_OUT_AT[src]] = Math.abs(Q_NOW[k]) >= FLOW_FLOOR ? 0 : 1;
+    F_OUT_SOFT[F_OUT_AT[src]] = Math.abs(/** @type {ArrayLike<number>} */ (Q_NOW)[k]) >= FLOW_FLOOR ? 0 : 1;
     F_OUT[F_OUT_AT[src]++] = t;
   }
   for (let n = nn; n > 0; n--) F_OUT_AT[n] = F_OUT_AT[n - 1];
@@ -340,7 +335,7 @@ function byFlow(nn, ne, P) {
   }
 }
 /** Each non-wedge edge with flow, listed under the node its flow enters (IN_AT[n] .. IN_AT[n + 1] in IN_LIST, edges in order). */
-function inflowLists(edges, nn, Q) {
+function inflowLists(/** @type {readonly FlowEdge[]} */ edges, /** @type {number} */ nn, /** @type {ArrayLike<number>} */ Q) {
   const ne = edges.length;
   Q_NOW = Q;
   for (let n = 0; n <= nn + 1; n++) IN_AT[n] = 0;
@@ -360,10 +355,10 @@ function inflowLists(edges, nn, Q) {
   for (let n = nn; n > 0; n--) IN_AT[n] = IN_AT[n - 1];   // (the fill moved each start to its end: back one)
   IN_AT[0] = 0;
 }
-const O_NODE = [], O_W = [], O_C = [], O_SUM = [];
+const O_NODE = /** @type {number[]} */ ([]), O_W = /** @type {number[]} */ ([]), O_C = /** @type {number[]} */ ([]), O_SUM = /** @type {number[]} */ ([]);
 for (let i = 0; i < ORIGIN_N; i++) { O_C.push(0); O_SUM.push(0); }
 /** O_C: the blend of edge k's blood: the named source of a source artery, else its upstream node's. */
-function blendOf(edges, Q, k) {
+function blendOf(/** @type {readonly FlowEdge[]} */ edges, /** @type {ArrayLike<number>} */ Q, /** @type {number} */ k) {
   const N = ORIGIN_N, s = SRC[edges[k].id];
   if (s != null) { for (let i = 0; i < N; i++) O_C[i] = i === s ? 1 : 0; return; }
   const n = isFwd(Q[k]) ? EF[k] : ET[k];
@@ -377,10 +372,14 @@ function blendOf(edges, Q, k) {
  * inflows. Allocates nothing: a caller that reads it every frame keeps its own `out`.
  * `pass`: the first-pass lens's channels instead (FIRSTPASS above).
  */
-export function originFractionsInto(edges, nodes, Q, P, out, ends, pass = false) {
+export function originFractionsInto(
+  /** @type {readonly FlowEdge[]} */ edges, /** @type {readonly FlowNode[]} */ nodes,
+  /** @type {ArrayLike<number>} */ Q, /** @type {ArrayLike<number>} */ P, /** @type {Nums} */ out,
+  /** @type {OriginEnds | undefined} */ ends, pass = false,
+) {
   SRC = pass ? SOURCE_PASS : SOURCE; PASS = !!pass;
   const N = ORIGIN_N, NI = nodeIndex(nodes), nn = nodes.length, ne = edges.length;
-  for (let k = 0; k < ne; k++) { EF[k] = NI.get(edges[k].from); ET[k] = NI.get(edges[k].to); }
+  for (let k = 0; k < ne; k++) { EF[k] = /** @type {number} */ (NI.get(edges[k].from)); ET[k] = /** @type {number} */ (NI.get(edges[k].to)); }
   inflowLists(edges, nn, Q);
   for (let i = 0; i < nn * N; i++) O_NODE[i] = 0;
   const node = O_NODE, c = O_C, sum = O_SUM;
@@ -420,7 +419,7 @@ export const ORIGIN_PE_FADE = [2, 6];
 /** A one-way vessel eases into its junction's blend only when the two differ by more than this (a share of the blood: under it the step is not to be seen). */
 export const ORIGIN_STEP_MIN = 0.01;
 export const ORIGIN_RAMP = [3, 9.9], ORIGIN_RAMP_E = 12, ORIGIN_LEN = 120;
-function originEnds(edges, Q, ends, out) {
+function originEnds(/** @type {readonly FlowEdge[]} */ edges, /** @type {ArrayLike<number>} */ Q, /** @type {OriginEnds} */ ends, /** @type {Nums} */ out) {
   const N = ORIGIN_N, ne = edges.length, { slosh, down, pe, len } = ends, [p0, p1] = ORIGIN_PE_FADE;
   for (let k = 0; k < ne; k++) {
     pe[k] = 0;
@@ -458,38 +457,40 @@ function originEnds(edges, Q, ends, out) {
   }
 }
 /** originFractionsInto into a new Float32Array. */
-export function originFractions(edges, nodes, Q, P, pass = false) {
+export function originFractions(
+  /** @type {readonly FlowEdge[]} */ edges, /** @type {readonly FlowNode[]} */ nodes,
+  /** @type {ArrayLike<number>} */ Q, /** @type {ArrayLike<number>} */ P, pass = false,
+) {
   return originFractionsInto(edges, nodes, Q, P, new Float32Array(edges.length * ORIGIN_N), undefined, pass);
 }
 
 // ── Oxygen ─────────────────────────────────────────
-// Oxygen saturation of each vessel's blood, for the "colored by oxygen" view: the hepatic artery's blood is fully
-// arterial, each capillary bed returns venous blood (the gut's veins less desaturated than the rest of the body's),
-// and the liver's sinusoids use oxygen along their length, so blood darkens from the portal tract to the central
-// vein. Saturation mixes flow-weighted at every junction (one haemoglobin throughout, so content mixes as
-// saturation does). Round, textbook values: arterial 98 %, portal (gut venous) about 85 %, mixed systemic venous
-// about 75 %, and the liver extracting about a quarter of what reaches its sinusoids, so hepatic venous blood is
-// about 65 %. When portal inflow falls and the hepatic artery takes over (the buffer response), the sinusoids
-// fill with brighter arterial blood.
+// Oxygen saturation of each vessel's blood, for the "colored by oxygen" view: the hepatic artery's blood is fully arterial, each capillary bed returns venous blood (the gut's veins less
+// desaturated than the rest of the body's), and the liver's sinusoids use oxygen along their length, so blood darkens from the portal tract to the central vein. Saturation mixes flow-weighted at
+// every junction (one haemoglobin throughout, so content mixes as saturation does). Round, textbook values: arterial 98 %, portal (gut venous) about 85 %, mixed systemic venous about 75 %, and
+// the liver extracting about a quarter of what reaches its sinusoids, so hepatic venous blood is about 65 %. When portal inflow falls and the hepatic artery takes over (the buffer response), the
+// sinusoids fill with brighter arterial blood.
 export const SAT = { artery: 0.98, gut: 0.85, systemic: 0.75 };
 export const LIVER_EXTRACTION = 0.25;
 /** A vein's end is drawn as a ramp into its junction's blend when that differs from the vein's own by more than this (a saturation, 0–1: under it the two are one colour). */
 export const OXY_RAMP_MIN = 0.002;
-const consumes = (e) => e.kind === 'liver' && e.zone === 'sin';
-const isArterial = (e) => e.kind === 'artery' || e.kind === 'arteriole';
+const consumes = (/** @type {FlowEdge} */ e) => e.kind === 'liver' && e.zone === 'sin';
+const isArterial = (/** @type {FlowEdge} */ e) => e.kind === 'artery' || e.kind === 'arteriole';
 
-const BED_HAS = [], BED_SAT = [];
+const BED_HAS = /** @type {number[]} */ ([]), BED_SAT = /** @type {number[]} */ ([]);
 /** Saturation leaving edge k at its downstream end. */
-const oxOut = (node, edges, k, upNode) => node[upNode] * (consumes(edges[k]) ? 1 - LIVER_EXTRACTION : 1);
+const oxOut = (/** @type {Nums} */ node, /** @type {readonly FlowEdge[]} */ edges, /** @type {number} */ k, /** @type {number} */ upNode) =>
+  node[upNode] * (consumes(edges[k]) ? 1 - LIVER_EXTRACTION : 1);
 /**
  * Oxygen saturation (0–1) per node, and per edge at its `from` and `to` ends (2 × edges: from, to), written into
  * res = { node, edge, far, ramp } (arrays, or Float32Arrays; `far` is `edge` with a vein's downstream end set to the junction's blend, for the drawing; the numbers stored are the Float32 ones either way). Beds fed straight from the aorta
  * return their own venous saturation; the hepatic artery's node mixes as any other. Nodes are visited from high pressure to
  * low, as in originFractions. Allocates nothing.
  */
-function oxygenInto(res, edges, nodes, Q, P) {
+function oxygenInto(/** @type {OxyResult} */ res, /** @type {readonly FlowEdge[]} */ edges,
+  /** @type {readonly FlowNode[]} */ nodes, /** @type {ArrayLike<number>} */ Q, /** @type {ArrayLike<number>} */ P) {
   const NI = nodeIndex(nodes), nn = nodes.length, ne = edges.length, node = res.node, edge = res.edge;
-  for (let k = 0; k < ne; k++) { EF[k] = NI.get(edges[k].from); ET[k] = NI.get(edges[k].to); }
+  for (let k = 0; k < ne; k++) { EF[k] = /** @type {number} */ (NI.get(edges[k].from)); ET[k] = /** @type {number} */ (NI.get(edges[k].to)); }
   for (let n = 0; n < nn; n++) BED_HAS[n] = 0;
   for (let k = 0; k < ne; k++) {
     const e = edges[k];
@@ -528,21 +529,20 @@ function oxygenInto(res, edges, nodes, Q, P) {
   }
 }
 /** { node, edge } as Float32Arrays, new each call (for a caller that keeps it; the figure reads oxygenFor's). */
-export function oxygenSat(edges, nodes, Q, P) {
+export function oxygenSat(/** @type {readonly FlowEdge[]} */ edges, /** @type {readonly FlowNode[]} */ nodes, /** @type {ArrayLike<number>} */ Q, /** @type {ArrayLike<number>} */ P) {
   const res = { node: new Float32Array(nodes.length), edge: new Float32Array(edges.length * 2), far: new Float32Array(edges.length * 2), ramp: new Int8Array(edges.length) };
   oxygenInto(res, edges, nodes, Q, P);
   return res;
 }
 
-// oxygenFor's answers: a few slots written over in turn (a flow array stays in its slot while it is among the last OXY_SLOTS read), so a
-// model frame is worked out once, however many read it, and none is made. Read it where it is asked for; a held answer is written over
-// after OXY_SLOTS other flow arrays. The arrays are plain ones (numbers as Float32 holds them), read by index.
-const OXY_SLOTS = 8, OXY_MEMO = [];
+// oxygenFor's answers: a few slots written over in turn (a flow array stays in its slot while it is among the last OXY_SLOTS read), so a model frame is worked out once, however many read it, and
+// none is made. Read it where it is asked for; a held answer is written over after OXY_SLOTS other flow arrays. The arrays are plain ones (numbers as Float32 holds them), read by index.
+const OXY_SLOTS = 8, OXY_MEMO = /** @type {OxyMemo[]} */ ([]);
 for (let i = 0; i < OXY_SLOTS; i++) OXY_MEMO.push({ Q: null, node: [], edge: [], far: [], ramp: [] });
 let oxyAt = 0;
 /** oxygenSat for model frame `f` (its beat-filtered flows), computed once per flow array: the figure, the lobule
  *  and the vessel card all read the same frame. */
-export function oxygenFor(edges, nodes, f) {
+export function oxygenFor(/** @type {readonly FlowEdge[]} */ edges, /** @type {readonly FlowNode[]} */ nodes, /** @type {OxyFrame} */ f) {
   const Q = f.Qf || f.Q;
   for (let i = 0; i < OXY_SLOTS; i++) if (OXY_MEMO[i].Q === Q) return OXY_MEMO[i];
   const o = OXY_MEMO[oxyAt];
@@ -554,12 +554,9 @@ export function oxygenFor(edges, nodes, f) {
 }
 
 // ── Dye bolus ──────────────────────────────────────────
-// An injection (DYE_SECONDS, or for as long as it is held, up to DYE_MAX_HOLD) travelling the
-// network as dye in the blood. Each vessel holds slugs of blood with a concentration (0–1) that
-// move at the vessel's display speed, so concentration is carried unchanged along a vessel (a
-// slug moves exactly, with no smearing). It changes only at junctions: where vessels merge the
-// outflow is the flow-weighted mean of the inflows (undyed inflow counts as zero), and each
-// branch of a split gets the same concentration. The only other loss is a gentle washout.
+// An injection (DYE_SECONDS, or for as long as it is held, up to DYE_MAX_HOLD) travelling the network as dye in the blood. Each vessel holds slugs of blood with a concentration (0–1) that
+// move at the vessel's display speed, so concentration is carried unchanged along a vessel (a slug moves exactly, with no smearing). It changes only at junctions: where vessels merge the
+// outflow is the flow-weighted mean of the inflows (undyed inflow counts as zero), and each branch of a split gets the same concentration. The only other loss is a gentle washout.
 export const DYE_BINS = 48;
 export const DYE_SECONDS = 6, DYE_MAX_HOLD = 30;
 const MIN_C = 0.02, HIDDEN_S = 1, WASHOUT_S = 30, MAX_STEP = 0.1;
@@ -567,30 +564,27 @@ const MIN_C = 0.02, HIDDEN_S = 1, WASHOUT_S = 30, MAX_STEP = 0.1;
 const NO_INJECT = {};   // (inject's options when none are given: never written)
 
 // ── An active variceal bleed on the figure (veins-gl.js draws it) ──
-// A steady stream: a thread of blood leaves the tear, curves out and drops straight down through the stomach to the pool,
-// thinning as it goes (a slow bleed breaks into drops lower down). It flows (the shader slides it down on the blood's clock)
-// but never pulses: no beat-timed jets, welling or thrown drops at the tear (owner, 6 Nov 2026: "the stream of blood but no
-// pulse; get rid of the pulsating red circle and splatters"). The pool is the stomach's own lumen filled from the bottom, a
-// flat surface at the level that share of its area makes (stomach-lumen.js), rippling where the thread lands. The figure is
-// the upright plate (ascites pools at the pelvis the same way), so blood settles in the lowest part of the stomach.
-// Each shape: [x0, y0, x1, y1, r0, r1, alpha, kind]: the pool (kind 0): x0 its surface's height, y0 its ripple, x1 where
-// the thread lands, y1 the thread's strength (0..1), r0 its inset from the wall; the thread (kind 2): from (x0, y0) to
-// (x1, y1) the pool's surface, r0 its radius, r1 how far it breaks into drops (0..1).
-// A bleed's pool and stream come and go over BLEED_FADE seconds (never in one frame): the share shown steps toward 1 while
-// the bleed runs and toward 0 once it stops (Reduce Motion: at once), and every shape's alpha is scaled by its eased value.
+// A steady stream: a thread of blood leaves the tear, curves out and drops straight down through the stomach to the pool, thinning as it goes (a slow bleed breaks into drops lower down). It
+// flows (the shader slides it down on the blood's clock) but never pulses: no beat-timed jets, welling or thrown drops at the tear (owner, 6 Nov 2026: "the stream of blood but no pulse; get rid
+// of the pulsating red circle and splatters"). The pool is the stomach's own lumen filled from the bottom, a flat surface at the level that share of its area makes (stomach-lumen.js), rippling
+// where the thread lands. The figure is the upright plate (ascites pools at the pelvis the same way), so blood settles in the lowest part of the stomach. Each shape: [x0, y0, x1, y1, r0, r1,
+// alpha, kind]: the pool (kind 0): x0 its surface's height, y0 its ripple, x1 where the thread lands, y1 the thread's strength (0..1), r0 its inset from the wall; the thread (kind 2): from (x0,
+// y0) to (x1, y1) the pool's surface, r0 its radius, r1 how far it breaks into drops (0..1). A bleed's pool and stream come and go over BLEED_FADE seconds (never in one frame): the share shown
+// steps toward 1 while the bleed runs and toward 0 once it stops (Reduce Motion: at once), and every shape's alpha is scaled by its eased value.
 export const BLEED_FADE = D_SURFACE / 1000;
-export const stepBleedFade = (a, on, dt, instant = false) => (instant ? (on ? 1 : 0) : on ? Math.min(1, a + dt / BLEED_FADE) : Math.max(0, a - dt / BLEED_FADE));
-export const fadeBleedShapes = (shapes, a) => {
+export const stepBleedFade = (/** @type {number} */ a, /** @type {boolean} */ on, /** @type {number} */ dt, instant = false) =>
+  (instant ? (on ? 1 : 0) : on ? Math.min(1, a + dt / BLEED_FADE) : Math.max(0, a - dt / BLEED_FADE));
+export const fadeBleedShapes = (/** @type {number[][]} */ shapes, /** @type {number} */ a) => {
   if (a >= 1) return shapes;
   const k = smooth01(a);
   return k ? shapes.map((sh) => { const o = sh.slice(); o[6] *= k; return o; }) : [];
 };
-const NO_SHAPES = [];   // (fadeBleedShapesInto's answer for a bleed faded out: empty, never written)
+const NO_SHAPES = /** @type {number[][]} */ ([]);   // (fadeBleedShapesInto's answer for a bleed faded out: empty, never written)
 /**
  * fadeBleedShapes with nothing made: the faded shapes are written into `out` (rows as bleedShapes makes them, at least as many as
  * `shapes`; makeBleedRows), which it returns; a full share returns `shapes` itself, and none returns an empty list.
  */
-export const fadeBleedShapesInto = (out, shapes, a) => {
+export const fadeBleedShapesInto = (/** @type {number[][]} */ out, /** @type {number[][]} */ shapes, /** @type {number} */ a) => {
   if (a >= 1) return shapes;
   const k = smooth01(a);
   if (!k) return NO_SHAPES;
@@ -605,16 +599,12 @@ export const fadeBleedShapesInto = (out, shapes, a) => {
 // (the bleed's pool and thread, once copied here unread, live in one place: scene/disease/kit/bleed-shapes.js; review 3 Dec, CH-10)
 
 // ── Parcels carried through junctions (combined plan, B1 and C1) ──
-// Each stream's distance D is its own, so on its own each vessel's streaks are a pattern unrelated to the next vessel's, and
-// at every junction the two would ghost over each other. Instead a vessel whose blood comes on from another one (its parent:
-// the largest inflow at the node where the vessel's blood enters it) draws its parent's pattern, carried on at its own speed:
-// the shader reads, for a pixel at arc s, the pattern of the root stream at s_e = A + B s. B is the root's display speed over
-// the vessel's own (signed), so a parcel crosses into the vessel and runs on at the vessel's speed; A anchors the junction, so
-// the vessel's junction end shows exactly what the parent shows at its own junction end, whatever B is. A chain of such
-// vessels composes (A and B are taken through the parent's own), down to a root that draws its own D.
-// Volume is unchanged (the occupancy each vessel draws is its own flux); only the pattern is shared.
-// A link forms, ends, or moves to another parent by easing its weight w: down to zero, then switched, then up again; so a
-// pattern never jumps. While a link is changing, the shader draws both patterns, mixed by w.
+// Each stream's distance D is its own, so on its own each vessel's streaks are a pattern unrelated to the next vessel's, and at every junction the two would ghost over each other. Instead a
+// vessel whose blood comes on from another one (its parent: the largest inflow at the node where the vessel's blood enters it) draws its parent's pattern, carried on at its own speed: the shader
+// reads, for a pixel at arc s, the pattern of the root stream at s_e = A + B s. B is the root's display speed over the vessel's own (signed), so a parcel crosses into the vessel and runs on at
+// the vessel's speed; A anchors the junction, so the vessel's junction end shows exactly what the parent shows at its own junction end, whatever B is. A chain of such vessels composes (A and B
+// are taken through the parent's own), down to a root that draws its own D. Volume is unchanged (the occupancy each vessel draws is its own flux); only the pattern is shared. A link forms, ends,
+// or moves to another parent by easing its weight w: down to zero, then switched, then up again; so a pattern never jumps. While a link is changing, the shader draws both patterns, mixed by w.
 
 /** Ends this close (world units) count as one junction; speed ratios beyond these do not chain. */
 export const CHAIN_NEAR = 20, CHAIN_RATIO = 4, CHAIN_B_MAX = 12;
@@ -629,15 +619,16 @@ export const CHAIN_HOLD = 1.5, CHAIN_SWAP = 1.25;
 // Items grouped by node, kept from call to call (2 Nov 2026, scripts/frame-alloc.mjs: a Map and an array for each node, made every frame;
 // then an object and an array for each node, kept; now a linked list through the items, nothing made). A group is built under a stamp: a
 // node's head and tail are only read if it carries the stamp of the group being read, so an older group reads as empty.
-const GROUP_AT = new Map(), G_HEAD = [], G_TAIL = [], G_STAMP = [], G_NEXT = [];
+const GROUP_AT = /** @type {Map<string, number>} */ (new Map()), G_HEAD = /** @type {number[]} */ ([]), G_TAIL = /** @type {number[]} */ ([]),
+  G_STAMP = /** @type {number[]} */ ([]), G_NEXT = /** @type {number[]} */ ([]);
 let groupN = 0, groupStamp = 0;
-function groupStart(items) {
+function groupStart(/** @type {number} */ items) {
   groupStamp++;
   if (GROUP_AT.size > 4096) { GROUP_AT.clear(); groupN = 0; }
   for (let i = G_NEXT.length; i < items; i++) G_NEXT[i] = -1;   // (no holes: items join in an order of their own)
 }
 /** Item i joins the list of `node`, after the items already there (so lists run in item order). */
-function groupAdd(node, i) {
+function groupAdd(/** @type {string} */ node, /** @type {number} */ i) {
   let g = GROUP_AT.get(node);
   if (g === undefined) { g = groupN++; GROUP_AT.set(node, g); G_STAMP[g] = 0; }
   G_NEXT[i] = -1;
@@ -645,7 +636,7 @@ function groupAdd(node, i) {
   G_TAIL[g] = i;
 }
 /** The first item of `node`'s list in the group being read (follow it with G_NEXT[i]; -1: the end), -1 when it has none. */
-function groupHead(node) {
+function groupHead(/** @type {string} */ node) {
   const g = GROUP_AT.get(node);
   return g !== undefined && G_STAMP[g] === groupStamp ? G_HEAD[g] : -1;
 }
@@ -655,8 +646,8 @@ function groupHead(node) {
  * with their drawn ends within CHAIN_NEAR. items[i]: { up, down (node ids, by the shown flow), upPt, downPt ([x, y]), q (|flow|),
  * m (the model's mean display speed along the vessel's arc, signed; 0: it cannot chain) }. Written into `out` (an Int32Array or
  * array of at least items.length; −1: none), which it returns. Allocates nothing.
- */
-export function chainParentsInto(items, out, keep) {
+ * @param {readonly number[]} [keep] */
+export function chainParentsInto(/** @type {ChainItem[]} */ items, /** @type {number[] | Int32Array} */ out, keep) {
   groupStart(items.length);
   for (let i = 0; i < items.length; i++) if (items[i].m) groupAdd(items[i].down, i);
   for (let i = 0; i < items.length; i++) {
@@ -679,7 +670,7 @@ export function chainParentsInto(items, out, keep) {
   return out;
 }
 /** chainParentsInto, into `out` or a new Int32Array. */
-export function chainParents(items, out = new Int32Array(items.length)) {
+export function chainParents(/** @type {ChainItem[]} */ items, out = new Int32Array(items.length)) {
   return chainParentsInto(items, out);
 }
 
@@ -694,34 +685,40 @@ export function chainParents(items, out = new Int32Array(items.length)) {
 export function createStreamChain() {
   // Each key's state lives in slot `SK.get(key)` of these lists (one list a field), written in place; a slot freed when its key goes is
   // used again by the next key. (Fields: p parent key, r root key, w weight, B, A, sj, s0, pA, pB, fresh, stable.)
-  const SK = new Map(), sKey = [], sLive = [], sP = [], sR = [], sW = [], sB = [], sBt = [], sA = [], sSj = [], sS0 = [], sPA = [], sPB = [], sFresh = [], sStable = [], free = [];
+  const SK = /** @type {Map<number, number>} */ (new Map()), sKey = /** @type {number[]} */ ([]), sLive = /** @type {number[]} */ ([]),
+    sP = /** @type {number[]} */ ([]), sR = /** @type {number[]} */ ([]),
+    sW = /** @type {number[]} */ ([]), sB = /** @type {number[]} */ ([]), sBt = /** @type {number[]} */ ([]), sA = /** @type {number[]} */ ([]),
+    sSj = /** @type {number[]} */ ([]), sS0 = /** @type {number[]} */ ([]), sPA = /** @type {number[]} */ ([]),
+    sPB = /** @type {number[]} */ ([]), sFresh = /** @type {boolean[]} */ ([]), sStable = /** @type {boolean[]} */ ([]), free = /** @type {number[]} */ ([]);
   let slots = 0;
-  const close = (v, to, k, tol) => (Math.abs(to - v) <= tol ? to : v + (to - v) * k);
-  /** @type {StreamChain} */
+  const close = (/** @type {number} */ v, /** @type {number} */ to, /** @type {number} */ k, /** @type {number} */ tol) => (Math.abs(to - v) <= tol ? to : v + (to - v) * k);
+  /** @type {LinkChain} */
   const api = { par: [], root: [], A: [], B: [], w: [], ef: [], et: [], easing: false, step: () => api };   // (step is set below)
   // (Kept from call to call so a step makes no Map, Set, array or closure: the parent of each item and whether it is done (2: being
   // visited), the index of each key, the stamp that marks a key for this call, and the call's items and easing shares.)
-  const parIx = [], done = [], keepK = [];   // (keepK: the parent each item is drawn through now, chainParentsInto's keep)
-  const atM = new Map(), mark = new Map();
-  let stamp = 0, cur = null, kW = 1, kB = 1;
-  const atGet = (key) => { const i = atM.get(key); return i != null && i < cur.length && cur[i].key === key ? i : null; };
-  const slotOf = (key) => {
+  // (keepK: the parent each item is drawn through now, chainParentsInto's keep)
+  const parIx = /** @type {number[]} */ ([]), done = /** @type {number[]} */ ([]), keepK = /** @type {number[]} */ ([]);
+  const atM = /** @type {Map<number, number>} */ (new Map()), mark = /** @type {Map<number, number>} */ (new Map());
+  let stamp = 0, cur = /** @type {ChainItem[] | null} */ (null), kW = 1, kB = 1;
+  const atGet = (/** @type {number} */ key) => { const i = atM.get(key); return i != null && i < /** @type {ChainItem[]} */ (cur).length &&
+    /** @type {ChainItem[]} */ (cur)[i].key === key ? i : null; };
+  const slotOf = (/** @type {number} */ key) => {
     let s = SK.get(key);
     if (s === undefined) {
-      s = free.length ? free.pop() : slots++;
+      s = free.length ? /** @type {number} */ (free.pop()) : slots++;
       SK.set(key, s);
       sKey[s] = key; sLive[s] = 1; sP[s] = -1; sR[s] = -1; sW[s] = 0; sB[s] = 1; sBt[s] = 1; sA[s] = 0; sSj[s] = 0; sS0[s] = 0; sPA[s] = 0; sPB[s] = 1; sFresh[s] = true; sStable[s] = false;
     }
     return s;
   };
-  const put = (i, arc, v) => {
+  const put = (/** @type {number} */ i, /** @type {number} */ arc, /** @type {number} */ v) => {
     const k = arc === 0 ? 'ef' : 'et', o = api[k][i];
     if (v > 0) api[k][i] = Math.max(o > 0 ? o : 0, v); else if (!(o > 0)) api[k][i] = Math.min(o, v);
   };
-  const go = (i) => {
+  const go = (/** @type {number} */ i) => {
     if (done[i]) return;
     done[i] = 2;   // (visiting: a parent met again on the way is a loop, and counts as none)
-    const items = cur, it = items[i], s = slotOf(it.key);
+    const items = /** @type {ChainItem[]} */ (cur), it = items[i], s = slotOf(it.key);
     let p = parIx[i];
     if (p >= 0 && done[p] === 2) p = -1;
     if (p >= 0) go(p);

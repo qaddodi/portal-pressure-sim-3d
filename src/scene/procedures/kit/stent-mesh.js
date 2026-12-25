@@ -1,9 +1,10 @@
+// @ts-check
 // The stent as path data (pure: no DOM, no styles). stage-transitions.js meshPaths hands it the vessel's frame and wraps the strings in
 // SVG paths; the overlays' GPU painter draws them like every other mark. Anchored at a = 0 (the end the stent is unrolled from, the portal
 // end of a shunt), running A along the vessel, drawn k of the way (0 to 1).
 /** The bare stretch of the TIPS stent, in drawn length: BARE_CM of the shunt's lenCm, at most `max` of it. */
 export const BARE_CM = 2;
-export const bareOf = (drawn, lenCm, max = 0.4) => drawn * Math.min(max, BARE_CM / (lenCm > 0 ? lenCm : 8));
+export const bareOf = (/** @type {number} */ drawn, /** @type {number} */ lenCm, max = 0.4) => drawn * Math.min(max, BARE_CM / (lenCm > 0 ? lenCm : 8));
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // The stent as a device (look T2, Mohammad 13 Nov 2026, from the Viatorr photos; mocks /mnt/project-files/tips-stent-mocks/clear/): a
@@ -29,20 +30,20 @@ export const bareOf = (drawn, lenCm, max = 0.4) => drawn * Math.min(max, BARE_CM
  * rest are strokes.
  * @param {{ t?: number, step?: number, ampB?: number, ampC?: number }} [opts]
  */
-export function stentCutD(f, A, bare = A, opts = {}) {
+export function stentCutD(/** @type {(a: number, v: number) => number[]} */ f, /** @type {number} */ A, bare = A, opts = {}) {
   /** @type {{ wall: string, backBare: string, backCov: string, frontBare: string, frontCov: string, glint: string, band: string, tab: string, graft: [string, number][] }} */
   const out = { wall: '', backBare: '', backCov: '', frontBare: '', frontCov: '', glint: '', band: '', tab: '', graft: [] };
   if (!(A > 0.5)) return out;
   const ot = opts.t ?? 0, os = opts.step ?? 0, t = ot > 0 ? ot : 1.6, step = Math.max(2, os > 0 ? os : 6), ampB = opts.ampB ?? 3, ampC = opts.ampC ?? 2;
   const covered = bare > 0.5 && bare < A - 2 * step, SB = covered ? bare : A;
-  const P = (q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
+  const P = (/** @type {number[]} */ q) => `${q[0].toFixed(1)} ${q[1].toFixed(1)}`;
   // a point `off` outside the lumen's edge on wall v (outside: away from the other wall)
-  const at = (a, v, off) => {
+  const at = (/** @type {number} */ a, /** @type {number} */ v, /** @type {number} */ off) => {
     const p = f(a, v), q = f(a, -v), dx = p[0] - q[0], dy = p[1] - q[1], l = Math.hypot(dx, dy) || 1;
     return [p[0] + (dx / l) * off, p[1] + (dy / l) * off];
   };
   // the open cells of the bare stretch: two zig-zags a half period apart along each wall, so the crowns touch and close the cells
-  const zig = (a0, a1, v, off, amp, phase) => {
+  const zig = (/** @type {number} */ a0, /** @type {number} */ a1, /** @type {number} */ v, /** @type {number} */ off, /** @type {number} */ amp, /** @type {number} */ phase) => {
     let d = '', i = phase;
     for (let a = a0; a <= a1 + 1e-6; a += step / 2) d += (d ? ' L' : 'M') + P(at(Math.min(a, A), v, off - ((i++ & 1) ? amp : 0)));
     return d + ' ';

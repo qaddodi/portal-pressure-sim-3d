@@ -1,3 +1,4 @@
+// @ts-check
 import { EDGES, dopplerK, stentGate } from '../../../../engine/hales/portal/topology.js';
 import { reductionJet, kindOf } from '../../../../engine/hales/portal/stent-geom.js';
 import { gateKindsFromParams, stentReadsOf } from '../../../../engine/stent-typed.js';
@@ -9,9 +10,19 @@ import { clamp } from '../../kit/num.js';
 import { PORTAL_PHASIC_PI } from '../phasic-cut.js';
 import { EI, STENT_OUT, PROBES, RI_TEXT, arteryRI, GATE_KINDS, NOTE_BACK, NOTE_SLOW, NOTE_NOT_EXPECTED, REDUCTION_NOTE, rangeNoteOf, SEGS } from './doppler-tables.js';
 
+/** @typedef {import('./doppler-tables.js').Probe} Probe */
+/** @typedef {import('../../../../scene/lenses/vel-normal.js').VelFrame} VelFrame */
+
+/** @typedef {{ tips?: { still?: boolean } | null, dips?: { still?: boolean } | null }} StentStates */
+/** @typedef {{ Q?: ArrayLike<number>, D?: ArrayLike<number>, Qf?: ArrayLike<number> | null, metrics?: StentStates }} ReadFrame */
+
+/** @typedef {{ params(): object, dopGate(): string | null }} ReadEnv */
+/** @typedef {{ buf: number[][], beatN: number, probe: string | null, frame: ReadFrame | null, gi: number, heldTo: number | null, invert?: boolean }} ReadState */
+
 /** The Doppler's reading of the record it is handed. env: { params(): the patient's parameters, dopGate(): 'proximal' | 'mid' | 'distal' | 'site' | null }. The closure state doppler.js keeps (the record, the beat times, the frame, the probe...) is set by sync(). */
-export function createReading(env) {
-  let buf = [], beatN = 0, probe = null, frame = null, gi = -1, effOk = false, heldTo = null, invert = false;
+export function createReading(/** @type {ReadEnv} */ env) {
+  let buf = /** @type {number[][]} */ ([]), beatN = 0, probe = /** @type {string | null} */ (null), frame = /** @type {ReadFrame | null} */ (null), gi = -1, effOk = false,
+    heldTo = /** @type {number | null} */ (null), invert = false;
   const BEAT_MAX = 16, beatT = new Float64Array(BEAT_MAX);
   const facs = gateFactors(), EFF = [1, 1, 1];   // alloc-rare: made once
   // (HOLD_AFTER is below the reading, once SETTLE is known)
@@ -34,7 +45,7 @@ export function createReading(env) {
       if (v > vmax) vmax = v; if (v < vmin) vmin = v;
     }
     // The record is the mean across the lumen; the scanner reads the peak of the spectrum (dopplerK)
-    const k = dopplerK(EDGES[EI[probe]]);
+    const k = dopplerK(EDGES[EI[/** @type {string} */ (probe)]]);
     const r = READ;
     // (On a stent, the extremes are the gated samples' own, each under its own narrowing, given back as the open stent's that times the window's
     // factor makes them: a fast sample from before a narrowing times the new jet's factor is a peak the stent never had.)
@@ -61,7 +72,7 @@ export function createReading(env) {
   // tiles' Max and Trough stand on, nor of the two or three a 3 s window holds: a vein near the cut read Phasic on one screen and Monophasic on another, B13. The calipers still stand
   // on a real beat, BEAT_PICK.b0 and b1.)
   const CLASS_SPAN = 6.5, BEAT_SORT = new Float64Array(BEAT_MAX);
-  const windowPi = (to, nb0, pis) => {
+  const windowPi = (/** @type {number} */ to, /** @type {number} */ nb0, /** @type {Float64Array} */ pis) => {
     const n = Math.min(beatN, BEAT_MAX), lo0 = Math.max(to - CLASS_SPAN, heldTo ?? -Infinity) + 0.05, hi1 = to - 0.05;
     let m = 0;
     for (let j = 1; j < n; j++) {
@@ -76,7 +87,7 @@ export function createReading(env) {
     }
     return m ? (m & 1 ? BEAT_SORT[m >> 1] : (BEAT_SORT[(m >> 1) - 1] + BEAT_SORT[m >> 1]) / 2) : pis[nb0];
   };
-  function medianBeat(from, to, level) {
+  function medianBeat(/** @type {number} */ from, /** @type {number} */ to, /** @type {number} */ level) {
     BEAT_PICK.pi = -1;
     const n = Math.min(beatN, BEAT_MAX), lo0 = from + 0.05, hi1 = to - 0.05;
     let nb = 0;
@@ -100,7 +111,7 @@ export function createReading(env) {
     return BEAT_PICK;
   }
   // (The probe's row, found again only when the probe changes.)
-  let metaFor = null, metaRow = PROBES[0];
+  let metaFor = /** @type {string | null} */ (null), metaRow = PROBES[0];
   const meta = () => {
     if (metaFor !== probe) { metaFor = probe; metaRow = PROBES[0]; for (let i = 0; i < PROBES.length; i++) if (PROBES[i].id === probe) { metaRow = PROBES[i]; break; } }
     return metaRow;
@@ -110,7 +121,7 @@ export function createReading(env) {
   // 2021, p. 22). From the vessel's usual width (the trunk the probe sees for a lumped bundle), so it holds still while the vessel
   // swells and shrinks with the beat; a stent or collateral, which has none, reads its own.
   const svMm = () => {
-    const e = EDGES[EI[probe]], d = e?.vd || e?.d || frame?.D?.[EI[probe]] || 0;
+    const e = EDGES[EI[/** @type {string} */ (probe)]], d = e?.vd || e?.d || frame?.D?.[EI[/** @type {string} */ (probe)]] || 0;
     return clamp(Math.round(d / 2), 2, 15);
   };
   // A stent's proximal, mid and distal velocities from the open stent's velocity v: the narrowed segment runs faster.
@@ -120,10 +131,10 @@ export function createReading(env) {
   const stentStopped = () => {
     const m = probe === 'TIPS' ? frame?.metrics?.tips : probe === 'DIPS' ? frame?.metrics?.dips : undefined;
     if (m !== undefined) return !!m?.still;
-    return !!frame?.D && stentStill(frame.Qf ? frame.Qf[EI[probe]] : frame.Q?.[EI[probe]]);
+    return !!frame?.D && stentStill(frame.Qf ? frame.Qf[EI[/** @type {string} */ (probe)]] : frame.Q?.[EI[/** @type {string} */ (probe)]]);
   };
-  const stentReads = (v, unit = false) => {
-    const r = stentReadsOf(env.params(), probe, v, STENT_OUT);   // (its narrowing, site and geometry: a long waist jets at every gate inside it)
+  const stentReads = (/** @type {number} */ v, unit = false) => {
+    const r = stentReadsOf(env.params(), /** @type {string} */ (probe), v, STENT_OUT);   // (its narrowing, site and geometry: a long waist jets at every gate inside it)
     if (!unit && stentStopped()) { r[0] = 0; r[1] = 0; r[2] = 0; }
     return r;
   };
@@ -131,26 +142,26 @@ export function createReading(env) {
   const isStentProbe = () => meta().kind === 'tips';
   const gateOf = () => stentGate(env.dopGate(), env.params(), probe);
   // Whose jet a gate reads: the stent's deliberate reduction (always mid stent) or its end stenosis (stent-geom.js gateKindsFromParams). Gates over the range that sit only on the reduction read as intended.
-  const gateKinds = () => gateKindsFromParams(env.params(), probe, kindOf(EDGES[EI[probe]]), GATE_KINDS);
-  const reductionOnly = (peaks, hi) => reductionJet(peaks, gateKinds(), hi);
+  const gateKinds = () => gateKindsFromParams(env.params(), /** @type {string} */ (probe), kindOf(EDGES[EI[/** @type {string} */ (probe)]]), GATE_KINDS);
+  const reductionOnly = (/** @type {number[]} */ peaks, /** @type {number} */ hi) => reductionJet(peaks, gateKinds(), hi);
   const gateIndex = () => { const g = gateOf(); for (let i = 0; i < SEGS.length; i++) if (SEGS[i][0] === g) return i; return -1; };
   // (the window's own factor once there is a reading, gate-factors.js: the samples behind the open stent's mean were each read under their own narrowing)
   const gateFactor = () => (isStentProbe() ? (effOk && gi >= 0 ? EFF[gi] : stentReads(1, true)[gateIndex()]) || 1 : 1);
   // The three thirds as the tiles show them: the open stent's shown velocity times the window's factors (0 at every gate in a stent that has stopped).
-  const shownReads = (v) => { const r = stentReads(v); if (effOk && (r[0] || r[1] || r[2])) { r[0] = v * EFF[0]; r[1] = v * EFF[1]; r[2] = v * EFF[2]; } return r; };
+  const shownReads = (/** @type {number} */ v) => { const r = stentReads(v); if (effOk && (r[0] || r[1] || r[2])) { r[0] = v * EFF[0]; r[1] = v * EFF[1]; r[2] = v * EFF[2]; } return r; };
   // +1 when the vessel's forward flow is drawn above the baseline, −1 when below
   const effInvert = () => invert;
   const pol = () => (!meta().away !== !effInvert() ? -1 : 1);
 
   // A vessel's usual range: with a TIPS or DIPS in, the main portal vein's is 30 cm/s and up (velNormal.js), so fast flow is not flagged; a stent's follows its
   // own open diameter (an 8 to 10 mm stent keeps 90 to 190 cm/s, velNormal.js stentNormal).
-  const normalOf = (p) => ((p.id === 'PV_TRUNK' || p.kind === 'tips') && frame?.D ? velNormal(EI[p.id], frame) : null) || p.normal;
+  const normalOf = (/** @type {Probe} */ p) => ((p.id === 'PV_TRUNK' || p.kind === 'tips') && frame?.D ? velNormal(EI[p.id], /** @type {VelFrame} */ (frame)) : null) || p.normal;
   // A stent is judged at its gate, as its reading, trace and tiles show it: a 90% narrowing's jet is flow, not an occlusion,
   // although the open stent around it barely moves (g, the gate's factor; open, the open stent's mean for its segment tiles).
   // (seen: the reading the strip shows, signed and at the stent's gate, and the open stent's velocity its segment tiles read from: a stent's
   // words are judged on the numbers beside them, so "Patent" never sits beside a 191, nor "High velocity" beside a 189.)
   const SEEN = { gated: NaN, open: NaN };
-  /** @param {{ gated: number, open: number } | null} [seen] */
+  /** @param {typeof READ} r0 @param {number} [g] @param {{ gated: number, open: number } | null} [seen] */
   function interpret(r0, g = 1, seen = null) {
     const p = meta(), normal = normalOf(p), open = Math.abs(r0.mean);
     let r = r0;
@@ -229,7 +240,7 @@ export function createReading(env) {
       dir = none ? 'No flow' : m < 0 ? 'Reversed' : p.id === 'DIPS' ? 'Portal → IVC' : 'Portal → hepatic vein'; sev = none || m < 0 ? 'critical' : jsS.slow || jsS.fast ? 'caution' : 'ok';
       const sr = shownReads(shown ? seen.open : open);
       const jet = shown ? Math.max(Math.round(Math.abs(m)), Math.round(sr[0]), Math.round(sr[1]), Math.round(sr[2])) : Math.max(a, sr[0], sr[1], sr[2]);   // the fastest segment: a narrowing's jet
-      const hiV = normal[1];   // (the stent's ceiling: its probe's normal, from the one table of them, velNormal.js PROBE_NORMAL)
+      const hiV = /** @type {number[]} */ (normal)[1];   // (the stent's ceiling: its probe's normal, from the one table of them, velNormal.js PROBE_NORMAL)
       // (A stent of 8 to 10 mm is read against the reported range. Another diameter has a band the app scaled, which no study validates: its words say where the reading sits
       // against that model band, and its tone stays neutral, never "Patent" or "High velocity", never amber.)
       const model = normal !== p.normal, redJet = !none && !jsS.slow && jet > hiV && reductionOnly(sr, hiV);
@@ -238,7 +249,8 @@ export function createReading(env) {
       if ((model || redJet) && sev === 'caution') sev = 'ok';
       else if (sev === 'ok' && jet > hiV) sev = 'caution';
       jetOk = redJet;
-      note = none ? 'No flow in the stent: occluded.' : redJet ? REDUCTION_NOTE : rangeNoteOf(p, normal, frame?.D?.[EI[p.id]]);
+      note = none ? 'No flow in the stent: occluded.' : redJet ? REDUCTION_NOTE
+        : rangeNoteOf(p, /** @type {number[]} */ (normal), /** @type {number} */ (frame?.D?.[EI[p.id]]));
     } else if (p.kind === 'ivc') {
       dir = r.mean < 0 ? 'Reversed' : 'Toward the heart'; sev = r.mean < 0 ? 'danger' : 'ok';
       pattern = r.revMean < -1 ? 'Phasic, with reversal' : pi > 0.3 ? 'Phasic' : 'Continuous';
@@ -251,10 +263,11 @@ export function createReading(env) {
     }
     return judged(say(dir, sev, pattern, note, pi, jetOk), mj, normal, p);
   }
-  const say = (dir, sev, pattern, note, pi, expected) => { const o = IT; o.dir = dir; o.sev = sev; o.pattern = pattern; o.note = note; o.pi = pi; o.expected = expected; o.out = false; return o; };
+  const say = (/** @type {string} */ dir, /** @type {string} */ sev, /** @type {string} */ pattern, /** @type {string} */ note, /** @type {number} */ pi, /** @type {boolean} */ expected) =>
+    { const o = IT; o.dir = dir; o.sev = sev; o.pattern = pattern; o.note = note; o.pi = pi; o.expected = expected; o.out = false; return o; };
   // (One judgment of the speed against the usual range, run on every verdict: the verdict's tone and words and the gauge's amber flag (`out`) all read it, so a speed flagged outside its
   // usual range is never called normal. A stent's deliberate reduction jet is expected and a stent of another diameter has a model band, neither is flagged, B13.)
-  const judged = (o, m, normal, p) => {
+  const judged = (/** @type {typeof IT} */ o, /** @type {number} */ m, /** @type {number[] | null} */ normal, /** @type {Probe} */ p) => {
     const low = !!normal && m < normal[0], high = !!normal && m > normal[1];
     o.out = !!normal && !o.expected && !(p.kind === 'tips' && normal !== p.normal) && (low || high);
     if (o.out) {
@@ -268,7 +281,7 @@ export function createReading(env) {
   return {
     reading, interpret, meta, normalOf, svMm, stentReads, shownReads, stentStopped, gateOf, gateIndex, gateKinds, gateFactor, isStentProbe, pol, medianBeat, facs, EFF, SEEN, HOLD_AFTER, SETTLE,
     /** the record and state a reading reads (the record's array is kept by the caller and may grow between calls) */
-    sync(s) { buf = s.buf; beatN = s.beatN; probe = s.probe; frame = s.frame; gi = s.gi; heldTo = s.heldTo; invert = !!s.invert; },
+    sync(/** @type {ReadState} */ s) { buf = s.buf; beatN = s.beatN; probe = s.probe; frame = s.frame; gi = s.gi; heldTo = s.heldTo; invert = !!s.invert; },
     get effOk() { return effOk; },
     beatT,
   };

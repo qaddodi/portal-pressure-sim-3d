@@ -1,3 +1,4 @@
+// @ts-check
 // A stent's drawn waist and the pressure colour's steps along it (17 Nov 2026, the TIPS geometry on the figure; plan
 // /mnt/project-files/tips-geometry/tips-geometry-plan.md, Phase 3). The stent is always drawn at its anatomical length: a longer waist
 // lengthens the narrowed stretch inside it (waist/len of the drawn path, its ends tapering over trans/len) and never stretches the stent.
@@ -11,13 +12,18 @@ import * as SG from '../../../engine/hales/portal/stent-geom.js';
 /** @typedef {{ d: number, waist: number | null, wLen: number, sten: number | null, end: string }} StentFacts */
 /**
  * The engine's functions that write into a record the caller brings: its `out = null` default types the record as null only and what it returns as `{}`.
- * @typedef {{ geomOf(p: object, id: string, kind: string, out?: Geom | null): object, waistSpan(g: Geom, out?: Span | null): object,
+ * @typedef {{ geomOf(p: object | null | undefined, id: string, kind: string, out?: Geom | null): object, waistSpan(g: Geom, out?: Span | null): object,
  *   endSpan(g: Geom, site: number, out?: Span | null): object }} StentGeomApi
  */
+/** @typedef {{ total: number, jet: number, inlet: number, entry: number, jetEnd?: number, jetWaist?: number }} Parts */
+/** @typedef {{ span?: Span, span2?: Span, jet?: number, at?: number, jet2?: number, at2?: number, ends?: number, dir?: number }} Shares */
+/** @typedef {Partial<Record<'tips' | 'dips', { d?: number }>> & { customShunts?: Record<string, number>, stenosis?: Record<string, number>, thrombus?: Record<string, number> }} Diameters */
+/** @typedef {(Diameters & { stenosisSite?: Record<string, string>, stentGeom?: Record<string, Partial<Geom>> }) | null | undefined} Patient */
+/** @typedef {{ id: string, shunt?: string }} StentEdge */
 /** @type {StentGeomApi} */
 const stentGeomApi = SG;
 const { endOf, endSiteOf, kindOf, profileAt, waistShown, lumenShown } = SG;
-/** @type {(p: object, id: string, kind: string, out?: Geom) => Geom} */
+/** @type {(p: object | null | undefined, id: string, kind: string, out?: Geom) => Geom} */
 const geomOf = (p, id, kind, out) => /** @type {Geom} */ (stentGeomApi.geomOf(p, id, kind, out));
 /** @type {(g: Geom, out?: Span) => Span} */
 const waistSpan = (g, out) => /** @type {Span} */ (stentGeomApi.waistSpan(g, out));
@@ -30,6 +36,8 @@ export const WAIST_SMOOTH = 0.1;
 const FLAT_MIN = 4;
 const M = 128;   // the table's cells
 
+/** @typedef {{ s: number, site: number, w: number, L: number, len: number, waist: number, trans: number, red: number, fn: (u: number) => number }} Kept */
+/** @type {Map<string, Kept>} */
 const memo = new Map();   // stent id → { key numbers, fn }: the same function while the numbers hold (alloc-rare: one record per stent, ever)
 /** @type {Geom} */
 const REC = { len: 0, waist: 0, trans: 0, red: 0 };
@@ -39,7 +47,7 @@ const REC = { len: 0, waist: 0, trans: 0, red: 0 };
  * 1 − g.red in the waist mid stent, the transitions between, smoothed. `g` is the stent's geometry (len, waist, trans in cm, red), `s` its end
  * stenosis, `site` that stenosis's fraction of the path (siteU), `wPx` its drawn width and `lenPx` its drawn length (world units).
  */
-export function stentWaist(id, g, s, site, wPx, lenPx) {
+export function stentWaist(/** @type {string} */ id, /** @type {Geom} */ g, /** @type {number} */ s, /** @type {number} */ site, /** @type {number} */ wPx, /** @type {number} */ lenPx) {
   let m = memo.get(id);
   if (m && m.s === s && m.site === site && m.w === wPx && m.L === lenPx && m.len === g.len && m.waist === g.waist && m.trans === g.trans && m.red === (g.red || 0)) return m.fn;
   const sig = clamp((WAIST_SMOOTH * wPx) / Math.max(1, lenPx), 1 / M, 0.2);   // (in fractions of the stent)
@@ -52,8 +60,8 @@ export function stentWaist(id, g, s, site, wPx, lenPx) {
     for (let k = -K; k <= K; k++) { const u = (j + k) / M; a += wt[k + K] * (u < 0 || u > 1 ? 1 : profileAt(REC, s, site, u)); }
     t[j] = a / ws;
   }
-  const fn = (u) => { const x = clamp(u, 0, 1) * M, i = Math.min(M - 1, Math.floor(x)); return t[i] + (t[i + 1] - t[i]) * (x - i); };
-  if (!m) { m = {}; memo.set(id, m); }   // alloc-rare: the stent's first draw
+  const fn = (/** @type {number} */ u) => { const x = clamp(u, 0, 1) * M, i = Math.min(M - 1, Math.floor(x)); return t[i] + (t[i + 1] - t[i]) * (x - i); };
+  if (!m) { m = /** @type {Kept} */ ({}); memo.set(id, m); }   // alloc-rare: the stent's first draw
   m.s = s; m.site = site; m.w = wPx; m.L = lenPx; m.len = g.len; m.waist = g.waist; m.trans = g.trans; m.red = g.red || 0; m.fn = fn;
   return fn;
 }
@@ -65,7 +73,7 @@ export function stentWaist(id, g, s, site, wPx, lenPx) {
  * end. `parts` is stentParts' record, in any one unit (a pressure each, or a resistance each). `site` is the end stenosis's fraction of the path
  * (siteU). `dir` is the flow's sign along the drawn path (+1: from the portal end).
  */
-export function lossShares(parts, g, site, dir, out) {
+export function lossShares(/** @type {Parts} */ parts, /** @type {Geom} */ g, /** @type {number} */ site, /** @type {number} */ dir, /** @type {Shares} */ out) {
   const tot = parts.total > 0 ? parts.total : 1;
   const e = endSpan(g, site, out.span || (out.span = { c: 0, a0: 0, a1: 0, b1: 0, b0: 0 }));   // alloc-rare: the record's first use
   const down = dir >= 0;
@@ -78,10 +86,11 @@ export function lossShares(parts, g, site, dir, out) {
   out.at2 = down ? w.b0 : w.a0;
   out.ends = clamp(parts.entry / tot, 0, 1);
   out.dir = down ? 1 : -1;
-  return out;
+  return /** @type {Shares & { jet: number, at: number, jet2: number, at2: number, ends: number, dir: number }} */ (out);
 }
 
 /** The stent's open diameter (mm) in params: the TIPS's and the DIPS's own, a drawn stent's from the stent tool; 0 when there is none. */
+/** @param {Patient} p @param {string} id @param {string | null} kind */
 export const stentDiameter = (p, id, kind) => (kind === 'tips' ? p?.tips?.d : kind === 'dips' ? p?.dips?.d : p?.customShunts?.[id]) || 0;
 
 /** @type {Geom} */
@@ -89,13 +98,13 @@ const GS = { len: 0, waist: 0, trans: 0, red: 0 };   // (read at once by waistTe
 /** A stent's figure callouts, as its card names its two narrowings, each the open stent's diameter and the lumen left (Mohammad, 17 Nov: "Narrowed 8.0 to
  *  6.0 mm × 1.5 cm"): the end stenosis "Distal stenosis 10.0 to 5.0 mm" (its end) and the waist "Waist 10.0 to 6.0 mm × 4.0 cm" (with its length, mid
  *  stent). Null for a vessel that is not a stent, or with no such narrowing. */
-export function stenosisText(e, p) {
+export function stenosisText(/** @type {StentEdge} */ e, /** @type {Patient} */ p) {
   const kind = kindOf(e);
   if (!kind) return null;
   const s = endOf(p, e.id), d = stentDiameter(p, e.id, kind);
   return s > 0.004 ? `${endSiteOf(p, e.id) === 'proximal' ? 'Proximal' : 'Distal'} stenosis ${d.toFixed(1)} to ${lumenShown(d * (1 - s)).toFixed(1)} mm` : null;
 }
-export function waistText(e, p) {
+export function waistText(/** @type {StentEdge} */ e, /** @type {Patient} */ p) {
   const kind = kindOf(e);
   if (!kind) return null;
   const g = geomOf(p, e.id, kind, GS), d = stentDiameter(p, e.id, kind);
@@ -107,7 +116,7 @@ export function waistText(e, p) {
  *  rewritten (read at once by velItem). Null for a vessel that is not a stent. */
 /** @type {StentFacts} */
 const FACTS = { d: 0, waist: null, wLen: 0, sten: null, end: 'distal' };
-export function stentFacts(e, p) {
+export function stentFacts(/** @type {StentEdge} */ e, /** @type {Patient} */ p) {
   const kind = kindOf(e);
   if (!kind) return null;
   const g = geomOf(p, e.id, kind, GS), d = stentDiameter(p, e.id, kind), s = endOf(p, e.id);

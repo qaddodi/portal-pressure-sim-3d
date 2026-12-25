@@ -1,13 +1,17 @@
+// @ts-check
+
 // Corners in order of preference. A bottom corner rises above whatever covers it (up to the middle of the figure);
 // a top corner drops below whatever covers it.
 export const CORNERS = ['bl', 'br', 'tl', 'tr'];
+/** @typedef {{ l: number, t: number, r: number, b: number }} Rect */
+/** @typedef {{ x: number, y: number }} Spot */
 
-export const hit = (a, o) => a.l < o.r && a.r > o.l && a.t < o.b && a.b > o.t;
+export const hit = (/** @type {Rect} */ a, /** @type {Rect} */ o) => a.l < o.r && a.r > o.l && a.t < o.b && a.b > o.t;
 
 // Every free box over the whole figure on a coarse grid (clear of the cards by `gap`, and of the art by `avoid`).
-/** @param {(box: { l: number, t: number, r: number, b: number }) => boolean} avoid */
-function wideSpots(fig, obs, w, h, gap, inset, avoid) {
-  const big = fig.r - fig.l >= 768, sx = big ? 24 : 12, sy = big ? 16 : 8, out = [];
+function wideSpots(/** @type {Rect} */ fig, /** @type {Rect[]} */ obs, /** @type {number} */ w, /** @type {number} */ h, /** @type {number} */ gap, /** @type {number} */ inset,
+  /** @type {(box: Rect) => boolean} */ avoid) {
+  const big = fig.r - fig.l >= 768, sx = big ? 24 : 12, sy = big ? 16 : 8, out = /** @type {Spot[]} */ ([]);
   for (let y = fig.t + inset; y + h <= fig.b - inset; y += sy) {   // (an inset from the top and bottom edges too: the credit had touched the screen's top, y = 2)
     for (let x = fig.l + inset; x + w <= fig.r - inset + 0.5; x += sx) {
       const box = { l: x - gap, t: y - gap, r: x + w + gap, b: y + h + gap };
@@ -22,15 +26,12 @@ function wideSpots(fig, obs, w, h, gap, inset, avoid) {
 // each card, further along the same edge (a phone held sideways: the strip of figure between the words' pane and the data card).
 // avoid(box): true for a spot the credit should not take though no card covers it (over an organ's art); such a spot is passed
 // over like a covered one.
-/**
- * @param {{ l: number, t: number, r: number, b: number }} fig @param {{ l: number, t: number, r: number, b: number }[]} obs @param {number} w @param {number} h
- * @param {{ gap?: number, inset?: number, avoid?: ((box: { l: number, t: number, r: number, b: number }) => boolean) | null }} [opts]
- */
+/** @param {Rect} fig @param {Rect[]} obs @param {number} w @param {number} h @param {{ gap?: number, inset?: number, avoid?: ((box: Rect) => boolean) | null }} [opts] */
 export function freeSpots(fig, obs, w, h, { gap = 10, inset = 12, avoid = null } = {}) {
-  const out = {}, H = fig.b - fig.t;
-  let wide = null;
+  const out = /** @type {Record<string, Spot | null>} */ ({}), H = fig.b - fig.t;
+  let wide = /** @type {Spot[] | null} */ (null);
   // A free spot at x: from y0 toward the middle, past the cards (and the art to avoid) it meets.
-  const walk = (x, y0, up = y0 > fig.t + H / 2) => {
+  const walk = (/** @type {number} */ x, /** @type {number} */ y0, up = y0 > fig.t + H / 2) => {
     if (x < fig.l || x + w > fig.r) return null;
     let y = y0;
     for (let i = 0; i < 40; i++) {
@@ -50,7 +51,7 @@ export function freeSpots(fig, obs, w, h, { gap = 10, inset = 12, avoid = null }
     // one nearest its corner, a step in counting half a step down.)
     if (avoid) {
       for (let k = 1; k * 40 < (fig.r - fig.l) * 0.5 - w; k++) xs.push(left ? x0 + k * 40 : x0 - k * 40);
-      let best = null, bc = Infinity;
+      let best = /** @type {Spot | null} */ (null), bc = Infinity;
       for (const x of xs) {
         const y0 = up ? fig.b - inset - h : fig.t + inset, p = walk(x, y0);
         if (!p) continue;
@@ -72,7 +73,7 @@ export function freeSpots(fig, obs, w, h, { gap = 10, inset = 12, avoid = null }
     }
     for (const x of xs) {
       if (x < fig.l || x + w > fig.r) continue;
-      let y = up ? fig.b - inset - h : fig.t + inset, spot = null;
+      let y = up ? fig.b - inset - h : fig.t + inset, spot = /** @type {Spot | null} */ (null);
       for (let i = 0; i < 40; i++) {
         if (up ? y < fig.t + H * 0.45 - h : y + h > fig.t + H * 0.55 + h) break;
         const box = { l: x - gap, t: y - gap, r: x + w + gap, b: y + h + gap };

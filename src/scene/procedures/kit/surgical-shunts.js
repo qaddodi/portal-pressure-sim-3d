@@ -1,3 +1,4 @@
+// @ts-check
 // The surgical shunts as orders of the free sim: the Warren shunt (with its coronary tie), the two portocaval shunts, the mesocaval
 // shunt and the Meso-Rex bypass. Each is the same parameter the talks' slides set (shunts.js, rex.js: { dsrs: true }, { rex: true }…),
 // so the free sim and the slides run one model. The Treat card's Procedures tab and the command palette both place and take them
@@ -12,8 +13,11 @@
 
 import { GRAFTS } from './proc-anim.js';
 import { procLabel } from './procedure-names.js';
+/** @import { SurgicalShunt } from './kit-types.js' */
+/** @import { ProcParams } from './proc-spec.js' */
 
 /** One record per order: the params key, the vessel it selects, its names, and pure checks and patches on a params record. */
+/** @type {SurgicalShunt[]} */
 export const SURGICAL = [
   { id: 'warren', key: 'dsrs', edge: 'S_DSR', proc: 'dsrs', label: procLabel('dsrs'), the: 'distal splenorenal shunt (DSRS)', sub: 'splenic → left renal vein, coronary vein ligated',
     kw: 'distal splenorenal dsrs warren selective surgical shunt coronary left gastric tie ligate varices',   // (the eponym is a search word only: the learner reads DSRS, and a search for "warren" still finds it)
@@ -35,7 +39,8 @@ export const SURGICAL = [
     done: 'Mesocaval shunt created: superior mesenteric vein → IVC.' },
   { id: 'rex', key: 'rex', edge: 'REX', label: 'Meso-Rex bypass', the: 'Meso-Rex bypass', sub: 'SMV → left portal vein, bypassing the thrombosed trunk',
     kw: 'meso rex mesorex bypass graft shunt surgical left portal vein clot thrombosis pvt',
-    on: (p) => GRAFTS.rex.had(p), apply: (p) => GRAFTS.rex.apply(p), remove: (p) => GRAFTS.rex.undo(p), blocked: (p) => GRAFTS.rex.can(p),
+    on: (p) => GRAFTS.rex.had(/** @type {ProcParams} */ (p)), apply: (p) => GRAFTS.rex.apply(/** @type {ProcParams} */ (p)),
+    remove: (p) => GRAFTS.rex.undo(/** @type {ProcParams} */ (p)), blocked: (p) => GRAFTS.rex.can(/** @type {ProcParams} */ (p)),
     done: 'Meso-Rex bypass placed: superior mesenteric vein → left portal vein.' },
 ];
 export const SURGICAL_BY_ID = Object.fromEntries(SURGICAL.map((s) => [s.id, s]));

@@ -1,3 +1,4 @@
+// @ts-check
 // Circuit view: routes a learner-made (custom) shunt as a transit-map line. The course runs only
 // horizontally, vertically or at 45°, never along another line (a parallel course keeps a lane's
 // width clear), crosses other lines square or at 45° (each crossing costs, so it takes as few as it
@@ -12,10 +13,10 @@ const SIDE = 14;
 // The eight headings as steps in x and in y, in order round the compass (the turns below are steps in this order).
 const DIR_X = [1, 1, 0, -1, -1, -1, 0, 1], DIR_Y = [0, 1, 1, 1, 0, -1, -1, -1];
 // Heading class: 0 horizontal, 1 diagonal ↘, 2 vertical, 3 diagonal ↗ (a direction and its reverse share one).
-const CLASS = (dx, dy) => (dy === 0 ? 0 : dx === 0 ? 2 : dx === dy ? 1 : 3);
+const CLASS = (/** @type {number} */ dx, /** @type {number} */ dy) => (dy === 0 ? 0 : dx === 0 ? 2 : dx === dy ? 1 : 3);
 // The heading classes a short piece of course belongs to (both neighbours when it is in between,
 // as on a rounded corner).
-const classBits = (dx, dy) => {
+const classBits = (/** @type {number} */ dx, /** @type {number} */ dy) => {
   let a = Math.atan2(dy, dx) * 180 / Math.PI;
   a = ((a % 180) + 180) % 180;               // 0…180, a line and its reverse alike
   let bits = 0;
@@ -27,10 +28,11 @@ const classBits = (dx, dy) => {
 // shared by every router, since a search starts by clearing what it reads: the cost to reach each (cell, heading, bends) state and the
 // state it came from, the open list as a binary heap of (f, state) in two lists, and the route's cells and corners. They grow only when
 // a bigger grid (or open list) asks for it.
+/** @type {number[][]} */
 const NONE = [];
 let gC = new Float32Array(0), from = new Int32Array(0), HF = new Float32Array(1 << 16), HS = new Int32Array(1 << 16), HN = 0, POP_F = 0;
-const CELLS = [], CORN = [], ROUTE = [];
-function growStates(NS) {
+const CELLS = /** @type {number[]} */ ([]), CORN = /** @type {number[]} */ ([]), ROUTE = /** @type {number[]} */ ([]);
+function growStates(/** @type {number} */ NS) {
   if (gC.length >= NS) return;
   gC = new Float32Array(NS); from = new Int32Array(NS);   // alloc-rare: pool growth, only when a bigger grid than any before asks for more states
 }
@@ -39,7 +41,7 @@ function growHeap() {
   a.set(HF); b.set(HS);
   HF = a; HS = b;
 }
-function heapPush(f, st) {
+function heapPush(/** @type {number} */ f, /** @type {number} */ st) {
   if (HN === HF.length) growHeap();
   let i = HN++;
   while (i > 0) { const pa = (i - 1) >> 1; if (HF[pa] <= f) break; HF[i] = HF[pa]; HS[i] = HS[pa]; i = pa; }
@@ -100,18 +102,18 @@ export class CircuitRouter {
     }
     return this;
   }
-  growGrids(NC) {
+  growGrids(/** @type {number} */ NC) {
     this.side = new Uint8Array(NC);   // alloc-rare: pool growth, as below
     this.near = new Uint8Array(NC); this.on = new Uint8Array(NC); this.wide = new Uint8Array(NC); this.mine = new Uint8Array(NC);   // alloc-rare: pool growth, only when the area is bigger than any before (reset)
     this.blocked = new Uint8Array(NC); this.zone = new Uint8Array(NC);   // alloc-rare: pool growth, only when the area is bigger than any before (reset)
   }
-  cx(i) { return this.X0 + (i % this.nx) * this.step; }
-  cy(i) { return this.Y0 + Math.floor(i / this.nx) * this.step; }
-  cell(x, y) {
+  cx(/** @type {number} */ i) { return this.X0 + (i % this.nx) * this.step; }
+  cy(/** @type {number} */ i) { return this.Y0 + Math.floor(i / this.nx) * this.step; }
+  cell(/** @type {number} */ x, /** @type {number} */ y) {
     const i = Math.round((x - this.X0) / this.step), j = Math.round((y - this.Y0) / this.step);
     return i < 0 || j < 0 || i >= this.nx || j >= this.ny ? -1 : j * this.nx + i;
   }
-  stamp(arr, x, y, r, bits) {
+  stamp(/** @type {Uint8Array} */ arr, /** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ r, /** @type {number} */ bits) {
     const { X0, Y0, step, nx, ny } = this;
     const i0 = Math.max(0, Math.ceil((x - r - X0) / step)), i1 = Math.min(nx - 1, Math.floor((x + r - X0) / step));
     const j0 = Math.max(0, Math.ceil((y - r - Y0) / step)), j1 = Math.min(ny - 1, Math.floor((y + r - Y0) / step));
@@ -120,7 +122,7 @@ export class CircuitRouter {
       if (dx * dx + dy * dy < r * r) arr[j * nx + i] |= bits;
     }
   }
-  addLine(pts, custom = false) {
+  addLine(/** @type {number[][]} */ pts, custom = false) {
     const { near, on, side, wide, mine, lane, step } = this;
     for (let m = 1; m < pts.length; m++) {
       const [ax, ay] = pts[m - 1], [bx, by] = pts[m], L = Math.hypot(bx - ax, by - ay);
@@ -138,6 +140,7 @@ export class CircuitRouter {
     }
   }
   // The distance still to go from cell i to the goal at (gx, gy): the heuristic.
+  /** @param {number} i @param {number} gx @param {number} gy */
   h(i, gx, gy) { const dx = Math.abs(this.cx(i) - gx), dy = Math.abs(this.cy(i) - gy); return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy); }
 
   /**
@@ -145,7 +148,7 @@ export class CircuitRouter {
    * if none is found. A station whose sides are all taken is reached by a course that may run close beside other lines
    * near it (a wider end zone), and failing that anywhere, at a price for every step alongside one.
    */
-  routeInto(p, q, out) {
+  routeInto(/** @type {readonly number[]} */ p, /** @type {readonly number[]} */ q, /** @type {number[]} */ out) {
     const n = this.search(p, q, false, 42, out);
     if (n >= 0) return n;
     const n2 = this.search(p, q, false, 90, out);
@@ -155,14 +158,14 @@ export class CircuitRouter {
     return n3 >= 0 ? n3 : this.search(p, q, true, 42, out, true);
   }
   /** The course from p to q as corner points (orthogonal / 45° runs), or null if none is found (routeInto's, as a fresh list of points). */
-  route(p, q) {
+  route(/** @type {readonly number[]} */ p, /** @type {readonly number[]} */ q) {
     const n = this.routeInto(p, q, ROUTE);
     if (n < 0) return null;
     const pts = [];   // alloc-rare: a fresh list the caller keeps, once for each custom shunt routed (stage.js routeCustomShunts routes only the shunts with no route yet)
     for (let i = 0; i < n; i++) pts.push([ROUTE[2 * i], ROUTE[2 * i + 1]]);   // alloc-rare: as above, once for each custom shunt routed
     return pts;
   }
-  search(p, q, relaxed, endR, out, loose = false) {
+  search(/** @type {readonly number[]} */ p, /** @type {readonly number[]} */ q, /** @type {boolean} */ relaxed, /** @type {number} */ endR, /** @type {number[]} */ out, loose = false) {
     const { nx, ny, NC, step, turn45, turn90, cross, maxBends, near, on, wide, mine, blocked, zone } = this, side = loose ? on : this.side;
     const s0 = this.cell(p[0], p[1]), g0 = this.cell(q[0], q[1]);
     if (s0 < 0 || g0 < 0) return -1;
@@ -239,9 +242,9 @@ export class CircuitRouter {
 }
 
 /** A router for the given grid (see CircuitRouter.reset): { route, addLine }. A caller that routes more than once keeps one CircuitRouter and resets it. */
-export function createRouter(o) { return new CircuitRouter().reset(o); }
+export function createRouter(/** @type {Parameters<CircuitRouter['reset']>[0]} */ o) { return new CircuitRouter().reset(o); }
 
-export function route(pts, r = 16) {
+export function route(/** @type {number[][]} */ pts, r = 16) {
   let d = `M${pts[0][0]} ${pts[0][1]}`;   // alloc-rare: a path's text is made once for a route: the fixed lanes at load, and a custom shunt's when it is first opened (stage.js routeCustomShunts routes only the ids with none yet)
   for (let i = 1; i < pts.length - 1; i++) {
     const [px, py] = pts[i - 1], [x, y] = pts[i], [nx, ny] = pts[i + 1];

@@ -1,3 +1,4 @@
+// @ts-check
 // How a catheter slide (slide field `cath`) is arrived at. Going forward with Next the catheter travels in along the route, the camera following it
 // and then closing on the tip (the slide's own animation). Arrived at any other way (Back, a jump, a link) it stands where Next would leave it, and the
 // camera makes ONE glide to the tip: it used to play the whole route again, out to the route's framing and back in to the tip, two legs (Mohammad, 16 Nov

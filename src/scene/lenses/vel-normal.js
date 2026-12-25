@@ -1,3 +1,4 @@
+// @ts-check
 // Each vessel's usual velocity, for the figure colored by velocity (colormap.js velocityColor), in cm/s as the Doppler
 // reads it (topology.js dopplerK). No DOM here, so the unit tests load it. The vessels the Doppler samples keep its ranges (PROBE_NORMAL, below, which doppler.js PROBES reads); with a TIPS or
 // DIPS in, the main portal vein's floor is 30 cm/s, the follow-up scan's cut-off, and it has no ceiling: fast flow is what a working stent does. Every other vein is compared with its
@@ -9,6 +10,9 @@ import { stentBand } from '../../engine/hales/portal/stent-geom.js';
 import { factValue } from '../../clinical/facts.ts';
 
 export { FLOW_CUTS };
+
+/** @typedef {{ Q: ArrayLike<number>; D: ArrayLike<number>; Qf?: ArrayLike<number> | null }} VelFrame */
+/** @typedef {{ Q?: ArrayLike<number>; D?: ArrayLike<number> }} HealthyFlows */
 
 const EI = Object.fromEntries(EDGES.map((e, i) => [e.id, i]));
 // The one table of usual velocities (cm/s, [lo, hi]) of the vessels the Doppler samples: its PROBES read their `normal` from here (doppler.js),
@@ -25,7 +29,9 @@ export const PROBE_NORMAL = Object.freeze({
 // hepatic arteries (the figure's velocity colours are for the veins and stents; an artery stays neutral there).
 const FIGURE_FIXED = ['PV_TRUNK', 'PVH_R', 'PVH_L', 'SMV_CONF', 'SV_CONF', 'V_SPL', 'RHV_IVC', 'MHV_IVC', 'LHV_IVC', 'IVCS_RA', 'TIPS', 'DIPS'];
 // (A vein a shunt joins part-way is cut in pieces for the drawing, topology.js JUNCTIONS: each piece is read against the vein's own range.)
-export const DOPPLER_NORMAL = Object.freeze(Object.fromEntries(FIGURE_FIXED.flatMap((id) => (JUNCTION_PIECES[id] || [id]).map((p) => [p, PROBE_NORMAL[id]]))));
+export const DOPPLER_NORMAL = Object.freeze(Object.fromEntries(
+  FIGURE_FIXED.flatMap((id) => (JUNCTION_PIECES[id] || [id]).map((p) => [p, /** @type {Readonly<Record<string, number[]>>} */ (PROBE_NORMAL)[id]])),
+));
 // The vessel a station's name means: the velocity layer's callout at that station reads it (stage.js layerRuns), so
 // "Portal v." is the portal vein the Doppler samples, not a faster collateral or tributary joining it there.
 export const STATION_VESSEL = { CONF: 'PV_TRUNK', SMV: 'SMV_CONF', SV: 'SV_CONF', LPV: 'PVH_L', RPV: 'PVH_R', RHV: 'RHV_IVC', MHV: 'MHV_IVC', LHV: 'LHV_IVC', IVCS: 'IVCS_RA' };
@@ -34,26 +40,32 @@ export const STENT_PV_NORMAL = [30, Infinity];
 // stentBand: provisional, no guideline gives one). One kept list for each of the two stents, written in place: valid until the next ask for that stent, which is when its
 // caller asks again; with no diameter (no stent in, or a frame without one) it is the 8 to 10 mm range.
 const STENT_BANDS = { TIPS: [0, 0], DIPS: [0, 0] };
-export const stentNormal = (id, d) => stentBand(d, PROBE_NORMAL[id], STENT_BANDS[id]);
+export const stentNormal = (/** @type {'TIPS' | 'DIPS'} */ id, /** @type {number} */ d) =>
+  /** @type {(d: number, ref: number[], out?: number[] | null) => number[]} */ (stentBand)(d, PROBE_NORMAL[id], STENT_BANDS[id]);
 // The lumen the probe sees (cm²): a lumped bundle (the jejunal and ileal veins) is drawn at one vein's width d but its
 // flow reaches the probe through a wider trunk vd, as the engine's own velocity reads it (engine.js velocity).
-const area = (k, d) => { const e = EDGES[k], D = Math.max(0.5, d * (e?.vd ? e.vd / /** @type {number} */ (e.d) : 1)) / 10; return (Math.PI * D * D) / 4; };
+const area = (/** @type {number} */ k, /** @type {number} */ d) => { const e = EDGES[k], D = Math.max(0.5, d * (e?.vd ? e.vd / /** @type {number} */ (e.d) : 1)) / 10; return (Math.PI * D * D) / 4; };
 // The mean velocity across the lumen (cm/s, signed) of vessel k in frame f (Q and D per edge; the smoothed Qf when
 // the frame has it). Every velocity on screen (Details, the hover tip, the figure's labels and colours, the Doppler)
 // comes from here, so one vessel reads one number everywhere.
-export const meanVel = (f, k) => (f.Qf ? f.Qf[k] : f.Q[k]) / area(k, f.D[k]);
+export const meanVel = (/** @type {VelFrame} */ f, /** @type {number} */ k) => (f.Qf ? f.Qf[k] : f.Q[k]) / area(k, f.D[k]);
 // The Doppler's reading (peak, see dopplerK).
-export const dopplerVel = (f, k) => meanVel(f, k) * dopplerK(EDGES[k]);
+export const dopplerVel = (/** @type {VelFrame} */ f, /** @type {number} */ k) => meanVel(f, k) * dopplerK(EDGES[k]);
 
 // (The healthy velocities and each vessel's usual range, kept and written in place when the healthy frame changes: a colour per vessel per
 // frame allocates nothing. A range returned by velNormal is valid until the healthy frame changes, which is when its caller asks again.)
-let refOf = null;
+let refOf = /** @type {HealthyFlows | null} */ (null);
 const HEALTHY = new Float64Array(EDGES.length), NORM = Array.from(EDGES, () => [0, 0]);
-function healthyVel(healthy, k) {
+function healthyVel(/** @type {HealthyFlows | null | undefined} */ healthy, /** @type {number} */ k) {
   if (!healthy?.Q || !healthy?.D) return 0;
-  if (refOf !== healthy) { refOf = healthy; for (let i = 0; i < HEALTHY.length; i++) HEALTHY[i] = Math.abs(dopplerVel(healthy, i)); }
+  if (refOf !== healthy) { refOf = healthy; for (let i = 0; i < HEALTHY.length; i++) HEALTHY[i] = Math.abs(dopplerVel(/** @type {VelFrame} */ (healthy), i)); }
   return HEALTHY[k];
 }
+/**
+ * @param {number} k
+ * @param {VelFrame} [f]
+ * @param {HealthyFlows | null} [healthy]
+ */
 export function velNormal(k, f, healthy) {
   const e = EDGES[k];
   if (!e) return null;
@@ -69,7 +81,7 @@ export function velNormal(k, f, healthy) {
 // Where a velocity sits on the colour scale, 0 to 1: the lower third below normal (paler the slower), the middle third
 // within it, the top third above it (deepest at twice the top of the range). A range with no ceiling spans the middle
 // third from its floor to twice it, and never reaches the top third.
-export const velPos = (v, [lo, hi]) => {
+export const velPos = (/** @type {number} */ v, /** @type {readonly number[]} */ [lo, hi]) => {
   const a = Math.abs(v), span = Number.isFinite(hi) ? hi - lo : lo;
   return a < lo ? 0.32 * (a / lo) : a <= hi ? 0.34 + 0.32 * Math.min(1, (a - lo) / span) : 0.68 + 0.32 * Math.min(1, (a - hi) / hi);
 };
@@ -77,7 +89,7 @@ export const velPos = (v, [lo, hi]) => {
 // Whether a flow (mL/s, signed) runs backward, past a small dead band: a flow hovering at zero is not "reversed". `ref` is the vessel's healthy flow.
 // `through` is, for a stretch of a vein cut where a shunt joins it, the flow through the vein (throughFlow, part-names.js): a stretch beside a TIPS that is
 // all but still (the peripheral hepatic vein, a quarter of a mL/s against the stent's 25) is stagnant, not reversed (Mohammad, 15 Nov 2026).
-export const flowReversed = (q, ref = 0, through = 0) => q < -Math.max(FLOW_CUTS.reversedQ, FLOW_CUTS.reversedRel * Math.abs(ref), FLOW_CUTS.reversedThrough * through);
+export const flowReversed = (/** @type {number} */ q, ref = 0, through = 0) => q < -Math.max(FLOW_CUTS.reversedQ, FLOW_CUTS.reversedRel * Math.abs(ref), FLOW_CUTS.reversedThrough * through);
 
 // One reading of a vein's flow, for every place that puts it in words (flow-cuts.js lists them). `v` is the signed velocity (cm/s, as the Doppler
 // reads it; null when the caller has only a flow); `q` the signed flow (mL/s; null when only the velocity's sign is known, as for a Doppler
@@ -91,12 +103,12 @@ export const flowReversed = (q, ref = 0, through = 0) => q < -Math.max(FLOW_CUTS
 const NO_OPTS = Object.freeze({});
 const JUDGED = Array.from({ length: 8 }, () => ({ word: '', none: false, stasis: false, reversed: false, still: false, slow: false, fast: false }));
 let judgedAt = 0;
-export function judgeFlow(v, q, normal, opts = NO_OPTS) {
+export function judgeFlow(/** @type {number | null | undefined} */ v, /** @type {number | null | undefined} */ q, /** @type {readonly number[] | null | undefined} */ normal, opts = NO_OPTS) {
   const ref = opts.ref ?? 0, stent = opts.stent ?? false, swings = opts.swings ?? false;
-  const has = Number.isFinite(v), a = has ? Math.abs(v) : 0;
+  const has = Number.isFinite(v), a = has ? Math.abs(/** @type {number} */ (v)) : 0;
   const none = has && a < (stent ? FLOW_CUTS.stentNone : FLOW_CUTS.none);
   const stasis = has && !stent && !none && !swings && a < FLOW_CUTS.stasis;
-  const reversed = q != null ? flowReversed(q, ref) : has && v < 0;
+  const reversed = q != null ? flowReversed(q, ref) : has && /** @type {number} */ (v) < 0;
   const still = q != null && Math.abs(q) < FLOW_CUTS.stillQ && Math.abs(ref) > FLOW_CUTS.stillRef;
   const slow = has && !!normal && a < normal[0];
   const fast = has && !!normal && a > normal[1];

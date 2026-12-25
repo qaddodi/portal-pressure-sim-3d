@@ -40,7 +40,7 @@ export interface ReadingFp {
   fhvp?: number; whvp?: number; hvpg?: number; ivc?: number; pv?: number; lpv?: number; lhv?: number; eus?: number; at?: { P?: ArrayLike<number> };
   [k: string]: unknown;
 }
-/** The 2D context the monitor draws on; at runtime ir/ctx-frame.ts FrameCtx, which has the part of it the monitor calls. */
+/** The canvas context the monitor draws on; at runtime ir/ctx-frame.ts FrameCtx, which has the part of it the monitor calls. */
 export type MonCtx = CanvasRenderingContext2D & { onGPU?: boolean; end?: () => void };
 export interface MonPen { ctx: MonCtx; w: number; h: number }
 /** A slide card's script (reading-scripts.js): it also has its own clock, its marks and the values it reads. */

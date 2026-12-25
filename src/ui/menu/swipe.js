@@ -1,3 +1,5 @@
+// @ts-check
+
 // The tab pager's pure helpers, unit-tested without a browser. (The presenter swipe, card swipe and case fling the file also held were never called here and went
 // on 2 Dec with the gesture table, surface/gesture.ts, which also says what a touch must leave alone: `own`, passed in by the caller.)
 
@@ -28,7 +30,7 @@ export const PAGE_BACK = 0.6;     // px/ms back the way it came, as the finger l
 /** True when a sideways page drag of `dx` px over `ms` ms across a box `w` px wide goes on to the next tab; false springs back.
  *  v: the finger's speed as it lifted, px per ms, positive to the right (0 if not given): a quick flick at the end of a slow drag goes on
  *  (the whole drag's average had let it fall short), and one flung back the way it came springs back, however far it was pulled. */
-export function pageGo(dx, ms, w, v = 0) {
+export function pageGo(/** @type {number} */ dx, /** @type {number} */ ms, /** @type {number} */ w, v = 0) {
   const a = Math.abs(dx);
   if (!Number.isFinite(a) || !(w > 0)) return false;
   const along = Number.isFinite(v) ? v * Math.sign(dx) : 0;

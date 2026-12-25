@@ -1,3 +1,4 @@
+// @ts-check
 // The varices as drawn. Their channels (the esophageal varices' coronary vein C1a and its drain C1b; the fundal varices' short
 // gastric feeder C2 and the gastrorenal shunt C5 that drains them) are sized by weeks of remodeling, but the varix itself follows
 // the pressure now (the model's varix.d and gastricVarix.d, 2 mm at rest up to 8.5 mm in the gastric presets, 10.8 in Budd-Chiari),
@@ -9,15 +10,17 @@
 export const VARIX_REST_MM = 2;                // a resting vein: the model's floor (radius 1 mm)
 export const VARIX_FULL_MM = { VAR: 7, GV: 8 };   // drawn as the channels are sized, from here up
 
-const clamp01 = (v) => Math.min(1, Math.max(0, v));
+const clamp01 = (/** @type {number} */ v) => Math.min(1, Math.max(0, v));
 
 /** How big the varix of a site is, 0 (a resting vein) … 1 (its full size and up). No reading (no frame yet): 1, drawn as before. */
-export const varixSize = (site, d) => (Number.isFinite(d) ? clamp01((d - VARIX_REST_MM) / (VARIX_FULL_MM[site] - VARIX_REST_MM)) : 1);
+export const varixSize = (/** @type {keyof typeof VARIX_FULL_MM} */ site, /** @type {number} */ d) => (Number.isFinite(d) ? clamp01((d - VARIX_REST_MM) / (VARIX_FULL_MM[site] - VARIX_REST_MM)) : 1);
 
 /** The time the varix's drawn size takes to follow its diameter (ms): a beat or a breath moves the diameter by up to 0.8 mm, more than a step. */
 export const VARIX_MEAN_MS = 2000;
 /** A diameter this far (mm) from the mean is a real change (a new patient, a TIPS, a time jump), not a pulse: the mean jumps to it. */
 export const VARIX_JUMP_MM = 1.5;
+
+/** @typedef {{ at?: number; k?: number; snap?: boolean; m?: number | null }} VarixHeld */
 
 /**
  * The diameter's running mean at time `now` (ms) in `held.m`: a pulse of the beat or the breath (the engine's varix.d swings 0.8 mm
@@ -26,13 +29,13 @@ export const VARIX_JUMP_MM = 1.5;
  * paused, which sends one frame per change and none after, and for a frame the model jumped in) takes the diameter at once too: no
  * later frame would finish the move, and a stopped model has no pulse to average.
  */
-export function varixMean(held, d, now) {
+export function varixMean(/** @type {VarixHeld} */ held, /** @type {number} */ d, /** @type {number} */ now) {
   const dt = now - (held.at ?? now);
   held.at = now;
   // (`held.k` keeps the share of the way to d this call took, 1 for a jump: the scope's field (instruments.js) follows its other
   // readings, the wall's ratio and the air's table, the same share, so everything it draws moves with the figure's varices.)
   held.k = held.snap || held.m == null || dt > 3000 || dt < 0 || Math.abs(d - held.m) > VARIX_JUMP_MM ? 1 : dt > 0 ? 1 - Math.exp(-dt / VARIX_MEAN_MS) : 0;
-  held.m = held.k >= 1 ? d : held.m + (d - held.m) * held.k;
+  held.m = held.k >= 1 ? d : /** @type {number} */ (held.m) + (d - /** @type {number} */ (held.m)) * held.k;
   return held.m;
 }
 

@@ -1,10 +1,12 @@
+// @ts-check
+
 // The beat-by-beat card on a slide (Mohammad's pick d1b, 29 Oct; mocks in review/pressure-beat-card-ideas): a black EKG strip and the wedged
 // and free hepatic pressures on one sheet of paper, the HVPG the shaded gap between them, the portal pressure over the wedged in its own colour, the
 // readings in a column beside, and where the patient stood before the slide's event as two dotted lines with the old gap faint grey behind.
 // These are the layout's numbers, in CSS pixels; pressure-time.js draws it.
 
 /** The pressure scale's top: a multiple of 5, 20 or more, over every value shown (now and before) with 2 mmHg to spare. */
-export function beatTop(values) {
+export function beatTop(/** @type {ArrayLike<number>} */ values) {
   let mx = 0;
   for (let i = 0; i < values.length; i++) { const v = values[i]; if (Number.isFinite(v) && v > mx) mx = v; }
   return Math.max(20, Math.ceil((mx + 2) / 5) * 5);
@@ -16,7 +18,7 @@ export function beatTop(values) {
 export const COL_NEED = { full: 287, plain: 249, bare: 127 };
 // (The plan is one kept object, rewritten by each call: the caller reads it at once, as the card draws.)
 const PLAN = { k: 1, deltas: true, rows: true };
-export function colPlan(h, deltas) {
+export function colPlan(/** @type {number} */ h, /** @type {boolean} */ deltas) {
   const room = h - 30;
   for (let i = deltas ? 0 : 1; i < 3; i++) {
     const need = i === 0 ? COL_NEED.full : i === 1 ? COL_NEED.plain : COL_NEED.bare;
@@ -36,7 +38,7 @@ export function colPlan(h, deltas) {
 const LAYOUT = { wide: false, colX: null, L: 0, R: 0, head: 0, ekg: null, top: 0, bot: 0 };
 /** @type {Strip} */
 const STRIP = { top: 0, bot: 0 };
-export function beatLayout(w, h, withEkg = true) {
+export function beatLayout(/** @type {number} */ w, /** @type {number} */ h, withEkg = true) {
   const wide = w >= 440 && h >= 170;
   const colW = wide ? Math.round(Math.min(176, Math.max(140, w * 0.3))) : 0;
   const L = 36, R = wide ? w - colW - 30 : w - 116;   // (wide: the caliper's room between the plot and the column; narrow: the end values, "17.1 WHVP" 8 px in from the edge (it was cut at the edge on a phone, 31 Oct))
@@ -54,18 +56,18 @@ export function beatLayout(w, h, withEkg = true) {
 }
 
 /** The paper's square: one mmHg high. Its fine lines are drawn only where a square is 4.5 px or more; the heavy ones (every 5) always. */
-export const paperFine = (sq) => sq >= 4.5;
+export const paperFine = (/** @type {number} */ sq) => sq >= 4.5;
 
 /**
  * Where "before the bleed" goes: above the old gap's upper dotted line, else under its lower one, wherever the label's box keeps clear of
  * every line drawn under it (spans: [yMin, yMax] in px, each line's extent over the label's width) and stays in the plot. null: nowhere.
  */
-const labelClear = (y0, spans, top, bot, hgt) => {
+const labelClear = (/** @type {number} */ y0, /** @type {number[][]} */ spans, /** @type {number} */ top, /** @type {number} */ bot, /** @type {number} */ hgt) => {
   if (!(y0 >= top && y0 + hgt <= bot)) return false;
   for (let i = 0; i < spans.length; i++) { const sp = spans[i]; if (!(sp[1] < y0 - 2 || sp[0] > y0 + hgt + 2)) return false; }
   return true;
 };
-export function beforeLabelY(yUpper, yLower, spans, top, bot, hgt = 18) {
+export function beforeLabelY(/** @type {number} */ yUpper, /** @type {number} */ yLower, /** @type {number[][]} */ spans, /** @type {number} */ top, /** @type {number} */ bot, hgt = 18) {
   const above = yUpper - 4 - hgt, below = yLower + 4;
   return labelClear(above, spans, top, bot, hgt) ? above : labelClear(below, spans, top, bot, hgt) ? below : null;
 }
@@ -73,9 +75,9 @@ export function beforeLabelY(yUpper, yLower, spans, top, bot, hgt = 18) {
 /** The change since before, as the column writes it: "▲ 39 since before", or '' when it has not moved (under half a unit at its decimals). */
 // (The card asks for each of its two texts several times a frame with the same numbers: the last text per decimals is kept, and made
 // again only when a number changed.)
-const lastNow = [], lastWas = [], lastText = [];
-const roundTo = (v, dec) => Math.round(v * 10 ** dec) / 10 ** dec;
-export function sinceText(now, was, dec) {
+const lastNow = /** @type {number[]} */ ([]), lastWas = /** @type {number[]} */ ([]), lastText = /** @type {string[]} */ ([]);
+const roundTo = (/** @type {number} */ v, /** @type {number} */ dec) => Math.round(v * 10 ** dec) / 10 ** dec;
+export function sinceText(/** @type {number} */ now, /** @type {number} */ was, /** @type {number} */ dec) {
   if (!Number.isFinite(now) || !Number.isFinite(was)) return '';
   if (lastNow[dec] === now && lastWas[dec] === was && lastText[dec] !== undefined) return lastText[dec];
   const d = roundTo(roundTo(now, dec) - roundTo(was, dec), dec);

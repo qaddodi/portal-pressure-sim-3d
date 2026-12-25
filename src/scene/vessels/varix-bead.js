@@ -1,3 +1,4 @@
+// @ts-check
 // Esophageal varices beaded by their size, as the endoscopy draws them (endo-render.js: beaded once grow, (d − 2) / 10,
 // passes 0.5). Each varix strand's radius swells and narrows along its course, r · (1 + b · sin(2π s / λ + φ)), with no
 // beading where the strands leave and rejoin the trunk. The amount b rises smoothly about that same size (d 6 to 8 mm),
@@ -8,17 +9,17 @@ export const BEAD_MAX = 0.35, BEAD_LAMBDA = 22;
 // read as a knot, not a string of the esophageal varices' beads (visual-style V3); each follows its own varix's size (metrics key).
 export const BEAD_LAMBDA_FUNDAL = 30;
 export const BEAD_SITE = { C1a: 'varix', C2: 'gastricVarix', C5: 'gastricVarix' };
-export const beadLambda = (id) => (id === 'C2' || id === 'C5' ? BEAD_LAMBDA_FUNDAL : BEAD_LAMBDA);
-const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const beadLambda = (/** @type {string} */ id) => (id === 'C2' || id === 'C5' ? BEAD_LAMBDA_FUNDAL : BEAD_LAMBDA);
+const smooth = (/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 /** The beading amount (0 … BEAD_MAX) for a varix of diameter d (mm). */
-export const varixBead = (d) => BEAD_MAX * smooth(0.4, 0.6, ((Number.isFinite(d) ? d : 0) - 2) / 10);
+export const varixBead = (/** @type {number | undefined} */ d) => BEAD_MAX * smooth(0.4, 0.6, ((Number.isFinite(d) ? /** @type {number} */ (d) : 0) - 2) / 10);
 
 /**
  * The radius at sample u (0–1 along the strand) of a strand of radius r and length len (world units), beaded by b,
  * phase ph; the strand leaves its trunk at u0 and rejoins it at its end, where it stays smooth.
  */
-export function beadRadius(r, b, u, len, ph, u0 = 0, lambda = BEAD_LAMBDA) {
+export function beadRadius(/** @type {number} */ r, /** @type {number} */ b, /** @type {number} */ u, /** @type {number} */ len, /** @type {number} */ ph, u0 = 0, lambda = BEAD_LAMBDA) {
   if (b <= 0) return r;
   const v = Math.min(1, Math.max(0, (u - u0) / (1 - u0)));
   return r * (1 + b * Math.sin(Math.PI * v) * Math.sin((2 * Math.PI * u * len) / lambda + ph));
@@ -29,7 +30,7 @@ export function beadRadius(r, b, u, len, ph, u0 = 0, lambda = BEAD_LAMBDA) {
 // ratio crosses it) and follows the varix's size (varix-look.js varixSize, 0 … 1), so a smaller varix wears less of it.
 export const WALE_MAX = 0.5, WALE_CUT = 0.7;
 /** The share (0 … WALE_MAX) of the red-wale colour in a strand: on = the reading is on, ratio = the wall-stress ratio, size = the varix's size. */
-export function varixWale(on, ratio, size) {
+export function varixWale(/** @type {boolean} */ on, /** @type {number} */ ratio, /** @type {number} */ size) {
   if (!on || !Number.isFinite(ratio)) return 0;
   const k = smooth(WALE_CUT, WALE_CUT + 0.1, ratio), sz = Number.isFinite(size) ? Math.min(1, Math.max(0, size)) : 1;
   return WALE_MAX * k * (0.4 + 0.6 * sz);

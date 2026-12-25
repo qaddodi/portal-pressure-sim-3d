@@ -1,3 +1,4 @@
+// @ts-check
 // EUS-PPG on the anatomy (proc-anim.js MEASURES.eus plays it; stage-cath.js draws it): the linear echoendoscope's route down the
 // esophagus into the stomach, its two stations in the proximal stomach, the two targets in the left lobe of the liver, and the scope,
 // its ultrasound sector and the 25-gauge needle as the figure's GPU catheter draws them (veins-gl.js setCath: tubes, discs, a fan).
@@ -15,10 +16,20 @@
 // (Mohammad, 6 Nov 2026: it "bends in super sharp angles" and popped "OUTSIDE the stomach"). Each needle's way runs through the
 // stomach wall and the liver only, clear of the portal trunk, the hepatic artery and the IVC (tests/eus-ppg.test.js holds all of it).
 
+/** @typedef {readonly (readonly number[])[]} Line */
+/** @typedef {{ pts: (list: Line, radius: string, f: number, name?: string) => void }} RouteBuilder */
+/** @typedef {{ x: Float64Array; y: Float64Array; tx: Float64Array; ty: Float64Array; n: number; at: number; step: number; len: number }} LumenPath */
+/** @typedef {{ path?: LumenPath | null; rad: number; dir?: number }} CoilIn */
+/** @typedef {{ id: string; f: number; rad: number; path: LumenPath; castLo: number; castHi: number; castOn: number; flowFn: (() => number) | null }} GlueSpot */
+/** @typedef {{ pts: number[][]; cum: number[]; scope?: boolean; hvD?: number; tg?: Record<'pv' | 'hv', number[]>; box?: number[] }} ScopeRoute */
+/** @typedef {ScopeRoute & { work?: Record<string, number[]>; stations?: Record<string, object>; glue?: GlueSpot; result?: number[] }} WorkRoute */
+/** @typedef {Record<string, { cur: number[][] }>} Courses */
+/** @typedef {{ mode: number; tri?: boolean; first: number; count: number; col: number[] | null; alpha: number; fade: number[]; len: number }} Draw */
+
 /** The scope's radius in the figure (world units). */
 export const EUS_SCOPE_R = 6;
 /** The targets: a vessel and how far along its drawn course (0..1 by length). */
-export const EUS_TARGETS = { pv: ['PVH_L', 0.9], hv: ['LHV_IVC', 0.6] };
+export const EUS_TARGETS = /** @type {{ pv: [string, number]; hv: [string, number] }} */ ({ pv: ['PVH_L', 0.9], hv: ['LHV_IVC', 0.6] });
 const DEG = Math.PI / 180;
 /** Each station: where the scope stops (a point on its route), the needle's angle forward of the scope's axis as the elevator sets it,
  *  and the side of the scope the transducer faces (+1: the needle turned clockwise from the axis on the figure, y down). */
@@ -33,10 +44,10 @@ const PROXIMAL = [[818.1, 288.4], [823.4, 295.6], [826.0, 299.3]];
 // narrowing to nothing at the ends, so the way still ends on the portal vein's station), so it has no corners of its own for the scope
 // to kink at. Each part keeps the points that came from it.)
 const WAY_SIGMA = 9;
-export function smoothWay(parts) {
-  const C = [], of = [];
+export function smoothWay(/** @type {readonly Line[]} */ parts) {
+  const C = /** @type {(readonly number[])[]} */ ([]), of = /** @type {number[]} */ ([]);
   parts.forEach((part, k) => { for (const q of part) { C.push(q); of.push(k); } });
-  const P = [], K = [];
+  const P = /** @type {(readonly number[])[]} */ ([]), K = /** @type {number[]} */ ([]);
   P.push(C[0]); K.push(0);
   for (let i = 1; i < C.length; i++) {
     const a = C[i - 1], b = C[i], m = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1])));
@@ -49,7 +60,7 @@ export function smoothWay(parts) {
     for (let k = -w; k <= w; k++) { const g = Math.exp(-(k * k) / (2 * WAY_SIGMA * WAY_SIGMA)); sx += P[i + k][0] * g; sy += P[i + k][1] * g; sw += g; }
     Q[i] = [sx / sw, sy / sw];
   }
-  const out = parts.map(() => []);
+  const out = parts.map(() => /** @type {number[][]} */ ([]));
   for (let i = 0; i < n; i++) out[K[i]].push(Q[i]);
   return out;
 }
@@ -68,7 +79,7 @@ const EXIT_BACK = EUS_EXIT_BACK, EXIT_SIDE = EUS_EXIT_SIDE;
 // there (no turn of its bending section), its transducer faces down onto the varix and the elevator raises the needle square to the scope,
 // so the needle runs straight down into the varix, clear of the shunt (C5) and of the arch where the two meet.
 /** Where on the figure the varix is punctured: a vessel and how far along its drawn course; the glue's X sits there too (stage-clamps). */
-export const EUS_GLUE_TARGET = ['C2', 0.8];
+export const EUS_GLUE_TARGET = /** @type {[string, number]} */ (['C2', 0.8]);
 /** The glue's station: the scope's end, the needle's angle forward of the axis (square to it) and the transducer's side (+1: below). */
 export const EUS_GLUE_STATION = { at: [927.6, 280.9], exit: 90 * DEG, hand: 1 };
 const GLUE_TURN = Array.from({ length: 9 }, (_, i) => { const a = ((5 + i * 10.6) * Math.PI) / 180; return [842 - 40 * Math.cos(a), 244 + 40 * Math.sin(a)]; });
@@ -83,10 +94,13 @@ const GLUE_WAY = smoothWay([ESO, GLUE_TURN, FUNDUS]);
 export const RETRO_STRAIGHT = 74;
 /** The descent: its heading (degrees below the page's right, y down), its straight length, and the one gentle arc after it (radius, signed degrees: negative turns toward the figure's right and up). */
 export const RETRO = { head: 56, descent: 60, arcR: 55, arcDeg: -20 };
-export function retroTail(from, h0Deg, o = RETRO, step = 2) {
-  const P = [];
+export function retroTail(/** @type {readonly number[]} */ from, /** @type {number} */ h0Deg, o = RETRO, step = 2) {
+  const P = /** @type {number[][]} */ ([]);
   let [x, y] = from, h = (h0Deg * Math.PI) / 180;
-  const go = (len, dh) => { const n = Math.max(1, Math.round(len / step)); for (let i = 0; i < n; i++) { h += dh / n; x += Math.cos(h) * (len / n); y += Math.sin(h) * (len / n); P.push([x, y]); } };
+  const go = (/** @type {number} */ len, /** @type {number} */ dh) => {
+    const n = Math.max(1, Math.round(len / step));
+    for (let i = 0; i < n; i++) { h += dh / n; x += Math.cos(h) * (len / n); y += Math.sin(h) * (len / n); P.push([x, y]); }
+  };
   go(o.descent, 0);
   if (o.arcDeg) go(Math.abs(o.arcDeg) * Math.PI / 180 * o.arcR, (o.arcDeg * Math.PI) / 180);
   go(RETRO_STRAIGHT, 0);
@@ -96,24 +110,25 @@ const RETRO_WAY = smoothWay([ESO, CARDIA, retroTail(CARDIA[CARDIA.length - 1], R
 /** The route of the retroflexed scope: the esophagus and the cardia as the echoendoscope's, then the descent and the straight tip. */
 export const EUS_RETRO_ROUTE = {
   ids: [], start: 0.5, tip: ['sto', 1], focus: ['eso', 'sto'],
-  build(B) {
+  build(/** @type {RouteBuilder} */ B) {
     const R = '=' + EUS_SCOPE_R.toFixed(3), [eso, cardia, tail] = RETRO_WAY;
     B.pts(LEAD, R, 0); B.pts(eso, R, 0, 'eso'); B.pts(cardia, R, 0, 'cardia'); B.pts(tail, R, 0, 'tail');
   },
-  after(r) { r.scope = true; },
+  after(/** @type {ScopeRoute} */ r) { r.scope = true; },
 };
 // (The box a station's work fills on screen: the scope's end and its target, with room round them.)
-const workBox = (q, t, m) => [Math.min(q[0], t[0]) - m, Math.min(q[1], t[1]) - m, Math.max(q[0], t[0]) + m, Math.max(q[1], t[1]) + m];
+const workBox = (/** @type {readonly number[]} */ q, /** @type {readonly number[]} */ t, /** @type {number} */ m) =>
+  [Math.min(q[0], t[0]) - m, Math.min(q[1], t[1]) - m, Math.max(q[0], t[0]) + m, Math.max(q[1], t[1]) + m];
 
 /** The route for stage-cath.js PROC_ROUTES (its builder lays loose points at the scope's own radius). */
 export const EUS_ROUTE = {
   ids: ['PVH_L', 'LHV_IVC'], start: 0.5, tip: ['sto', 1], focus: ['eso', 'sto'],
-  build(B) {
+  build(/** @type {RouteBuilder} */ B) {
     const R = '=' + EUS_SCOPE_R.toFixed(3), [eso, cardia, sto] = WAY;
     B.pts(LEAD, R, 0); B.pts(eso, R, 0, 'eso'); B.pts(cardia, R, 0, 'cardia'); B.pts(sto, R, 0, 'sto');
   },
   // (After the route is laid: the hepatic vein's station (the route's point nearest it), the targets, and the box the work's close-up frames.)
-  after(r, geo) {
+  after(/** @type {WorkRoute} */ r, /** @type {Courses} */ geo) {
     r.scope = true;
     const h = EUS_STATIONS.hv.at;
     let best = Infinity;
@@ -122,7 +137,8 @@ export const EUS_ROUTE = {
     const end = EUS_STATIONS.pv.at, xs = [r.tg.pv[0], r.tg.hv[0], end[0] + RIGID * 2], ys = [r.tg.pv[1], r.tg.hv[1], h[1] - RIGID, end[1] + RIGID * 2];
     r.box = [Math.min(...xs) - 16, Math.min(...ys) - 16, Math.max(...xs) + 16, Math.max(...ys) + 16];
     // (Each station's work, which its shot frames and the view follows: the scope's end there and its target, with room round them.)
-    const work = (q, t) => [Math.min(q[0], t[0]) - RIGID * 2, Math.min(q[1], t[1]) - RIGID * 2, Math.max(q[0], t[0]) + RIGID * 2, Math.max(q[1], t[1]) + RIGID * 2];
+    const work = (/** @type {readonly number[]} */ q, /** @type {readonly number[]} */ t) =>
+      [Math.min(q[0], t[0]) - RIGID * 2, Math.min(q[1], t[1]) - RIGID * 2, Math.max(q[0], t[0]) + RIGID * 2, Math.max(q[1], t[1]) + RIGID * 2];
     // (At the hepatic vein's, the portal vein's reading still shows: its target is framed too, so both readings stay in the free figure.)
     const hw = work(h, r.tg.hv), pw = work(r.tg.pv, r.tg.pv);
     r.work = { pv: work(end, r.tg.pv), hv: [Math.min(hw[0], pw[0]), Math.min(hw[1], pw[1]), Math.max(hw[2], pw[2]), Math.max(hw[3], pw[3])] };
@@ -132,13 +148,13 @@ export const EUS_ROUTE = {
 /** The coils-and-glue route (stage-cath.js PROC_ROUTES.eusglue): one station, one target, the varix. */
 export const EUS_GLUE_ROUTE = {
   ids: [EUS_GLUE_TARGET[0]], start: 0.5, tip: ['fundus', 1], focus: ['eso', 'fundus'],
-  build(B) {
+  build(/** @type {RouteBuilder} */ B) {
     const R = '=' + EUS_SCOPE_R.toFixed(3), [eso, turn, fundus] = GLUE_WAY;
     B.pts(LEAD, R, 0); B.pts(eso, R, 0, 'eso'); B.pts(turn, R, 0, 'cardia'); B.pts(fundus, R, 0, 'fundus');
   },
   // (The one station, at the route's end, for both of the scope's targets; the varix's point; the glue's vessel and where on it (the
   // tint it fills, stage-cath cathPaint); the box the needle's close-up frames, and the result's: the whole varix and the scope over it.)
-  after(r, geo) {
+  after(/** @type {WorkRoute} */ r, /** @type {Courses} */ geo) {
     const [id, f] = EUS_GLUE_TARGET, T = pointOn(geo[id].cur, f), end = EUS_GLUE_STATION.at;
     r.scope = true; r.stations = { pv: EUS_GLUE_STATION, hv: EUS_GLUE_STATION };
     r.tg = { pv: T, hv: T }; r.glue = { id, f, rad: 0, path: lumenPath(geo[id].cur, f, GLUE_PATH_HALF), castLo: 0, castHi: 0, castOn: 0, flowFn: null };   // (castLo/castHi/castOn: the cast along the varix now, world units from the needle's point, and flowFn: the varix's display speed now, both written by stage-cath.js for the fan's color Doppler)
@@ -153,7 +169,7 @@ export const EUS_GLUE_ROUTE = {
 export const GLUE_PATH_HALF = 16, GLUE_PATH_STEP = 0.5;
 /** The stretch of polyline P from a length GLUE_PATH_HALF before the point at f to as far after it: { x, y, tx, ty, n, at } (at: the
  *  index of the point at f). Made once, as the route is laid. */
-export function lumenPath(P, f, half) {
+export function lumenPath(/** @type {Line} */ P, /** @type {number} */ f, /** @type {number} */ half) {
   const cum = [0];
   for (let i = 1; i < P.length; i++) cum.push(cum[i - 1] + Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]));
   const L = cum[cum.length - 1], d0 = Math.max(0, f * L - half), d1 = Math.min(L, f * L + half), n = Math.max(2, Math.round((d1 - d0) / GLUE_PATH_STEP) + 1);
@@ -170,7 +186,7 @@ export function lumenPath(P, f, half) {
 }
 
 /** The point at f (0..1 by length) along a polyline. */
-export function pointOn(P, f) {
+export function pointOn(/** @type {Line} */ P, /** @type {number} */ f) {
   let L = 0;
   for (let i = 1; i < P.length; i++) L += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
   let want = Math.min(1, Math.max(0, f)) * L;
@@ -182,19 +198,26 @@ export function pointOn(P, f) {
   return P[0].slice();
 }
 
-const rot = (x, y, a, out) => { const c = Math.cos(a), s = Math.sin(a); out[0] = x * c - y * s; out[1] = x * s + y * c; return out; };
-const unit = (v) => { const l = Math.hypot(v[0], v[1]) || 1; v[0] /= l; v[1] /= l; return v; };
+const rot = (/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ a, /** @type {number[]} */ out) => {
+  const c = Math.cos(a), s = Math.sin(a); out[0] = x * c - y * s; out[1] = x * s + y * c; return out;
+};
+const unit = (/** @type {number[]} */ v) => { const l = Math.hypot(v[0], v[1]) || 1; v[0] /= l; v[1] /= l; return v; };
 
 // The bending section: as an echoendoscope's deflection is (its link joints share the bend evenly), it turns by one curvature on top of
 // the route's own, from a bend's length before the rigid tip to the rigid tip, which goes straight on. Straight (no turn), the whole scope
 // lies along its route, its rigid tip ending at the station. (Mohammad, 6 Nov 2026: "the echoendoscope is bending in super sharp angles":
 // it was a quadratic knee over 26 units, its inside radius under the scope's own, and its straight tip cut across the cardia's curve.)
-const head = (q) => Math.atan2(q.t[1], q.t[0]);
+const head = (/** @type {{ t: readonly number[] }} */ q) => Math.atan2(q.t[1], q.t[0]);
 const BEND_N = 16;
+
+/** @template R
+ *  @typedef {(r: R, d: number) => { p: readonly number[]; t: readonly number[] }} At */
+
 /** The bending section from d0 to dA along the route, turning by phi on top of the route's own heading; each of its BEND_N + 1 points
  *  (the first is the route's own at d0) handed to put(x, y). Returns the last point in out. */
-/** @param {((x: number, y: number) => void) | null} [put] */
-function bendWalk(r, at, d0, dA, phi, out, put = null) {
+/** @template R
+ *  @param {((x: number, y: number) => void) | null} [put] */
+function bendWalk(/** @type {R} */ r, /** @type {At<R>} */ at, /** @type {number} */ d0, /** @type {number} */ dA, /** @type {number} */ phi, /** @type {number[]} */ out, put = null) {
   const q0 = at(r, d0), L = dA - d0, ds = L / BEND_N;
   let x = q0.p[0], y = q0.p[1];
   if (put) put(x, y);
@@ -214,8 +237,12 @@ function bendWalk(r, at, d0, dA, phi, out, put = null) {
  * section is as long as its turn needs at the tightest curvature EUS_RHO, never shorter than EUS_BEND_MIN. Written into g: the bending
  * section's start (d0, p0) and length (bend), its turn (phi), its end (p2), the tip's axis (a1), the scope's end (end), the side the
  * transducer faces (side), where the needle leaves (exit), its direction (nd) and its length to the target (len).
+ * @template R
  */
-export function eusPose(r, D, at, T, aim, exitA, hand, g) {
+export function eusPose(
+  /** @type {R} */ r, /** @type {number} */ D, /** @type {At<R>} */ at, /** @type {readonly number[]} */ T,
+  /** @type {number} */ aim, /** @type {number} */ exitA, /** @type {number} */ hand, /** @type {ReturnType<typeof newTip>} */ g,
+) {
   const c1 = g.c1, c2 = g.c2, a1 = g.a1, sd = g.side, ex = g.exit, nd = g.nd, p2 = g.p2, end = g.end;
   const dA = Math.max(0, D - RIGID), thA = head(at(r, dA));
   let phi = 0, bend = EUS_BEND_MIN, one = hand > 0;
@@ -267,7 +294,7 @@ function materials(rgb) {
 }
 const EDGE_MIX = 0.55;   // (the scope's hairline: its strength, and how far its colour moves to the body's)
 
-const V = [], draws = [];
+const V = /** @type {number[]} */ ([]), draws = /** @type {Draw[]} */ ([]);
 
 /**
  * The coil, laid into V and draws (the caller's own: the scope's in eusDraw, the TIPS catheter's in stage-cath.js; base: how many vertices the caller's
@@ -275,14 +302,17 @@ const V = [], draws = [];
  * the path's point and curls on along the vessel inside its walls. Returns the index of its first vertex, or -1 when none is drawn (not out yet, or the
  * lumen too narrow for the wire).
  */
-export function layCoil(st, gl, rgb, px, op, V, draws, base = 0) {
+export function layCoil(
+  /** @type {{ coil?: number }} */ st, /** @type {CoilIn | null | undefined} */ gl, /** @type {(css: string) => number[]} */ rgb,
+  /** @type {number} */ px, /** @type {number} */ op, /** @type {number[]} */ V, /** @type {Draw[]} */ draws, base = 0,
+) {
   if (!((st.coil || 0) > 0.01 && gl?.path && gl.rad > COIL_EDGE + COIL_GAP)) return -1;
   const M = materials(rgb);
-  const k = Math.min(1, st.coil), m = Math.max(3, Math.ceil(COIL_N * k)), pa = gl.path;
+  const k = Math.min(1, /** @type {number} */ (st.coil)), m = Math.max(3, Math.ceil(COIL_N * k)), pa = gl.path;
   // (It runs on toward the side of the needle's point with more of the varix laid; the loops' radius across the vessel is the lumen less
   // the wire's dark edge and a hair, so the wire's outer edge stays inside, and they open out over the first few samples from the point;
   // their length along it, a few lumen widths, inside the stretch laid: coilReach.)
-  const { dir, rho, span } = coilReach(gl, COIL_OUT);
+  const { dir, rho, span } = coilReach(/** @type {CoilIn & { path: LumenPath }} */ (gl), COIL_OUT);
   for (let i = 0; i <= m; i++) {
     const u = (k * i) / m, th = COIL_TURNS * 2 * Math.PI * u, rr = rho * (1 - 0.25 * u) * Math.min(1, u / COIL_OPEN);
     const along = dir * (u * span + rr * COIL_SWAY * (1 - Math.cos(th)));
@@ -297,7 +327,7 @@ export function layCoil(st, gl, rgb, px, op, V, draws, base = 0) {
   const first0 = base + V.length / 6;
   // (Its platinum wire never under 1.5 px wide, its dark edge a little more than that: visual-style D3.)
   const wirePt = Math.max(COIL_WIRE, px * COIL_PX / 2);
-  const wire = (w, mode, col, alpha) => {
+  const wire = (/** @type {number} */ w, /** @type {number} */ mode, /** @type {number[] | null} */ col, /** @type {number} */ alpha) => {
     const first = base + V.length / 6;
     let run = 0;
     for (let i = 0; i <= m; i++) {
@@ -347,7 +377,7 @@ const COIL_OUT = { dir: 1, rho: 0, span: 0 };
  * varix laid), rho (its loops' largest radius across the vessel, the lumen less the wire's edge and a gap) and span (its length along the
  * vessel from the point, world units). Written into out (kept) and returned; eusDraw lays the coil by it, and the stage fills the glue as far (stage-cath.js).
  */
-export function coilReach(glue, out = /** @type {{ dir: number, rho: number, span: number }} */ ({})) {
+export function coilReach(/** @type {CoilIn & { path: LumenPath }} */ glue, out = /** @type {{ dir: number, rho: number, span: number }} */ ({})) {
   const pa = glue.path, rad = glue.rad;
   out.dir = glue.dir || (pa.n - 1 - pa.at >= pa.at ? 1 : -1);   // (dir: the TIPS catheter's coil runs on up the vein, the way it came)
   const room = (out.dir > 0 ? pa.n - 1 - pa.at : pa.at) * pa.step;
@@ -358,5 +388,5 @@ export function coilReach(glue, out = /** @type {{ dir: number, rho: number, spa
 // (The scope's centreline as drawn, for the tests: its samples' count and coordinates, kept.)
 /** @type {{ n: number, x: Float64Array | null, y: Float64Array | null }} */
 const LINE = { n: 0, x: null, y: null };
-/** @type {{ V: number[], draws: object[], tip: number[] | null, needle: number[] | null, line: typeof LINE | null, coil: number, coilTip: number, coilTipY: number }} */
+/** @type {{ V: number[], draws: Draw[], tip: number[] | null, needle: number[] | null, line: typeof LINE | null, coil: number, coilTip: number, coilTipY: number }} */
 const OUT = { V, draws, tip: null, needle: null, line: null, coil: -1, coilTip: 0, coilTipY: 0 };

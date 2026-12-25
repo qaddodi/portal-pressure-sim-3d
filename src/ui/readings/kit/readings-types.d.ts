@@ -39,4 +39,4 @@ export interface Slot { w: Runner; job: Job | null }
 export interface Wait { keys: Set<string>; artery: boolean; onRow: (() => void) | null; resolve: (ok: boolean) => void }
 /** A runner's answer to a run message. */
 export interface Reply { t: 'row' | 'error'; seq: number; key: string; artery: boolean; row?: unknown[]; message?: string }
-export type Timer = ReturnType<typeof setTimeout> | number;
+export type Timer = number | NodeJS.Timeout;

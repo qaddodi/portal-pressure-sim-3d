@@ -1,14 +1,19 @@
+// @ts-check
 import { fibrousBand, fibrousCuff, fibrousTract, scarGrowth } from './lobule-paint.generated.js';
 import { lerp } from '../../../ui/charts/kit/num.js';
+
+/** @import { TokenReader, Rgb, PaintCtx, Tile, TileLook } from './kit-types.js' */
 
 const TAU = Math.PI * 2;
 /** drawTile as the field has it, made with what its closure read: tk(name, alpha?) a colour token's text, cssRGB01(name) its [r, g, b] (0 … 1),
  *  recordPaint(w, h, paint) a surface w × h painted by paint(context), which drawTile keeps as the tile's cv. */
+/** @param {{ tk: TokenReader, cssRGB01: (name: string) => Rgb, recordPaint: (w: number, h: number, paint: (c: PaintCtx) => void) => unknown }} opts */
 export function makeDrawTile({ tk, cssRGB01, recordPaint }) {
   const live = { texVer: 0 };
-  const gpuPicture = (rec, _ver = 0) => rec;
-  function drawTile(t, { cell, gap, cvc, pvc, art, duct, dark, fs }) {
+  const gpuPicture = (/** @type {unknown} */ rec, _ver = 0) => rec;
+  function drawTile(/** @type {Tile} */ t, /** @type {TileLook} */ { cell, gap, cvc, pvc, art, duct, dark, fs }) {
     const S3 = Math.sqrt(3), R = t.R;
+    /** @type {(i: number, j: number) => number} */
     const hash = (i, j) => { let q = (i * 374761393 + j * 668265263) >>> 0; q = ((q ^ (q >>> 13)) * 1274126177) >>> 0; return (q >>> 8) / 16777216; };   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
     const COLa = cssRGB01('--lz-septum'), edges = new Set();   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
     const TW = 6 * R, TH = 2 * S3 * R, tw = Math.round(TW), th = Math.round(TH);
@@ -19,8 +24,10 @@ export function makeDrawTile({ tk, cssRGB01, recordPaint }) {
     // The corners of the lobule at the pattern's origin (where the lobule view draws its own lobule) stay
     // on the regular lattice, and their triads are the view's own, so none is drawn twice.
     const HOME = new Set(['2,0', '1,1', '11,1', '10,0', '11,3', '1,3']);   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
+    /** @type {(ix: number, iy: number) => boolean} */
     const home = (ix, iy) => HOME.has(`${((ix % 12) + 12) % 12},${((iy % 4) + 4) % 4}`);   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
     // A lattice point, nudged (ix, iy in half-R and half-height steps, wrapped to the repeat).
+    /** @type {(x: number, y: number) => number[]} */
     const corner = (x, y) => {   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
       const ix = Math.round(x / (R / 2)), iy = Math.round(y / (S3 * R / 2));
       if (home(ix, iy)) return [x, y];
@@ -28,6 +35,7 @@ export function makeDrawTile({ tk, cssRGB01, recordPaint }) {
       const a = u * TAU, m = 0.11 * R * (0.4 + 0.6 * w);
       return [x + Math.cos(a) * m, y + Math.sin(a) * m];
     };
+    /** @type {(q: number[]) => number} */
     const lat = (q) => (((Math.round(q[0] / (R / 2)) % 12) + 12) % 12) * 4 + (((Math.round(q[1] / (S3 * R / 2)) % 4) + 4) % 4);   // wrapped lattice index   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
     const centres = [];   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
     for (let i = -1; i <= 4; i++) for (let j = -1; j <= 2; j++) centres.push([1.5 * R * i, S3 * R * (j + (i & 1 ? 0.5 : 0))]);
@@ -87,7 +95,12 @@ export function makeDrawTile({ tk, cssRGB01, recordPaint }) {
           if (ka > kb) { [A, B] = [B, A]; [ka, kb] = [kb, ka]; }
           const sd = ka * 48 + kb, o = { w: bw, rgb: COLa, a: 0.5 + 0.4 * fs.su, amp: R * 0.025, seed: sd, detail: det };
           if (reach >= 1) fibrousBand(c, A, B, o);
-          else { const M = (t, U, Q) => [lerp(U[0], Q[0], t), lerp(U[1], Q[1], t)]; fibrousBand(c, A, M(reach / 2, A, B), { ...o, e1: 0.2 }); fibrousBand(c, B, M(reach / 2, B, A), { ...o, e1: 0.2, seed: sd + 1 }); }   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
+          else {
+            /** @type {(t: number, U: number[], Q: number[]) => number[]} */
+            const M = (t, U, Q) => [lerp(U[0], Q[0], t), lerp(U[1], Q[1], t)];   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
+            fibrousBand(c, A, M(reach / 2, A, B), { ...o, e1: 0.2 });   // alloc-rare: only when a tile is drawn (a new look or size), never a frame that already has its tile
+            fibrousBand(c, B, M(reach / 2, B, A), { ...o, e1: 0.2, seed: sd + 1 });   // alloc-rare: only when a tile is drawn (a new look or size)
+          }
         }
         // Portal-central bridges, late in cirrhosis.
         if (fs.su > 0.18) { const g = Math.min(1, (fs.su - 0.18) / 0.4);

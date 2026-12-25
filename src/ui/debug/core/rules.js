@@ -1,3 +1,5 @@
+// @ts-check
+
 // The self-check rules registry (plan screen-report-recs section 2): named rules, each a pure judge over ONE screen report (kind 'state') or over the
 // recorder's last few seconds of frames (kind 'series'). A rule names what is wrong, where, why it matters and which file owns it, so an agent starts
 // from "rule X failed at Y, owned by file Z" and not from a guess. No DOM and no import of the page here: a unit test loads this in node.
@@ -23,12 +25,14 @@
 // Every rule ships with a unit test with a case that must not fire (tests/selfcheck-helpers.js: fires(), quiet()). A rule that fires wrongly wastes as much agent
 // time as no rule. Modules register themselves when imported; selfcheck/plugins.js lists them (one import line each).
 
-const rules = new Map(), clash = [];
+/** @typedef {import('./types').Rule} Rule */
+/** @typedef {import('./types').RuleInfo} RuleInfo */
+const rules = /** @type {Map<string, Rule>} */ (new Map()), clash = /** @type {string[]} */ ([]);
 /** { id, owner, why, kind, family } of every rule, in the order registered. Live. */
-export const RULES = [];
+export const RULES = /** @type {RuleInfo[]} */ ([]);
 
 /** Adds a rule. Returns true when added, false when the id was already taken. */
-export function registerRule(o) {
+export function registerRule(/** @type {import('./types').RuleParts} */ o) {
   if (!o || typeof o !== 'object') throw new TypeError('rule: an object is needed');
   if (typeof o.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(o.id)) throw new TypeError(`rule: id must be lower-case words joined by dashes (${String(o.id)})`);
   const check = o.check || o.judge;
@@ -48,16 +52,17 @@ export const ruleList = () => RULES.slice();
 export const ruleFamilies = () => [...new Set(RULES.map((r) => r.family))];
 export const clashes = () => clash.slice();
 
-const asSet = (v) => (v == null ? null : new Set(Array.isArray(v) ? v : [v]));
+const asSet = (/** @type {string | string[] | null | undefined} */ v) => (v == null ? null : new Set(Array.isArray(v) ? v : [v]));
 
 /**
  * Runs the rules over a report and/or a history of frames; see the header. Returns a plain array of findings.
- * @param {*} input
- * @param {{ history?: *, only?: *, skip?: *, kinds?: *, families?: *, env?: * }} [opts]
  */
+
+/** @param {unknown} input @param {{ history?: unknown[] | null, only?: string | string[], skip?: string | string[], kinds?: string | string[], families?: string | string[], env?: object }} [opts]
+ * @returns {import('./types').RuleFinding[]} */
 export function runRules(input, { history, only, skip, kinds, families, env } = {}) {
   const want = asSet(only), drop = asSet(skip), ks = asSet(kinds), fams = asSet(families);
-  const out = [];
+  const out = /** @type {import('./types').RuleFinding[]} */ ([]);
   for (const r of rules.values()) {
     if (want && !want.has(r.id)) continue;
     if (drop && drop.has(r.id)) continue;
@@ -76,6 +81,6 @@ export function runRules(input, { history, only, skip, kinds, families, env } = 
 }
 
 /** One line per finding, for the text form: "[rule] what: where (at) - owner". */
-export function findingText(f) {
+export function findingText(/** @type {{ rule: string, what?: string, where?: string, at?: string, owner?: string }} */ f) {
   return `[${f.rule}] ${f.what}${f.where ? `: ${f.where}` : ''}${f.at ? ` (${f.at})` : ''} - ${f.owner}`;
 }

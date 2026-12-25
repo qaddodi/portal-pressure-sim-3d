@@ -1,3 +1,5 @@
+// @ts-check
+
 // What the figure shows between the model's frames (combined plan M1): one filter for everything the model sets and the figure
 // draws as a size or a colour, so nothing steps when the model does. A critically damped follow: two first-order stages of time
 // constant tau in cascade, stepped exactly for any dt, so the shown value and its speed change continuously and trace the same
@@ -9,7 +11,7 @@
 
 /** One step: v the shown value, w the first stage, T the target. Returns { v, w } (one object, reused). */
 const OUT = { v: 0, w: 0 };
-export function follow2(v, w, T, dt, tau, eps) {
+export function follow2(/** @type {number} */ v, /** @type {number} */ w, /** @type {number} */ T, /** @type {number} */ dt, /** @type {number} */ tau, /** @type {number} */ eps) {
   const u = Math.max(0, dt) / tau, a = Math.exp(-u), e1 = w - T, e2 = v - T;
   w = T + e1 * a; v = T + (e2 + e1 * u) * a;
   if (Math.abs(T - w) < eps && Math.abs(w - v) < eps) w = v = T;
@@ -36,7 +38,7 @@ export const SHOWN_TAU = 0.2;
 export const FILL_SMALL = 0.005;
 /** A bar's start and length as written to the page: in steps of 1/2048 of its track (a twentieth to a tenth of a device pixel on a tile's bar),
  *  so a drift the screen cannot show writes nothing, and no style or paint is asked for it. */
-export const fillQ = (n) => Math.round(n * 2048) / 2048;
+export const fillQ = (/** @type {number} */ n) => Math.round(n * 2048) / 2048;
 let jumps = 0;
 /** The model just jumped (main.js, from the frame's jump flag or a clock change): every follower takes its next target at once. */
 export function noteJump() { jumps++; }
@@ -51,7 +53,7 @@ export function createFollow({ tau = SHOWN_TAU, eps = 0.005, small = 0 } = {}) {
   return {
     get moving() { return s.moving; },
     get value() { return s.v; },
-    step(T, dt, snap = false) {
+    step(/** @type {number} */ T, /** @type {number} */ dt, snap = false) {
       if (!Number.isFinite(T)) { s.v = s.w = s.T = T; s.moving = false; return T; }
       // (Both stages within `small` of the target, at rest or on the way: it is shown as it is, see the shown state's rules above.)
       if (snap || !Number.isFinite(s.v) || !Number.isFinite(s.w) || s.epoch !== jumps || (Math.abs(T - s.v) <= small && Math.abs(T - s.w) <= small)) {
@@ -63,7 +65,7 @@ export function createFollow({ tau = SHOWN_TAU, eps = 0.005, small = 0 } = {}) {
       s.moving = s.v !== T || s.w !== T;
       return s.v;
     },
-    snap(T) { s.v = s.w = s.T = T; s.epoch = jumps; s.moving = false; },
+    snap(/** @type {number} */ T) { s.v = s.w = s.T = T; s.epoch = jumps; s.moving = false; },
   };
 }
 
@@ -74,11 +76,15 @@ export function createFollow({ tau = SHOWN_TAU, eps = 0.005, small = 0 } = {}) {
  * length); get(key) the value shown (undefined: none). on(cb): cb() after each frame's step, while
  * anything moves (a surface repaints from the shown values then). ask/cancel: the scheduler (frame.js frame, cancelFrame).
  */
-/** @param {{ tau?: number, ask?: (cb: () => void) => number, cancel?: (id: number) => void, now?: () => number }} [opts] */
+
+/** @typedef {{ v: number, w: number, T: number, eps: number, small: number, epoch: number, moving: boolean, across: boolean }} Shown */
+/** @typedef {{ snap?: boolean, small?: number, eps?: number, across?: boolean }} SetOpts */
+
+/** @param {{ tau?: number, ask?: (cb: (t: number) => void) => number, cancel?: (id: number) => void, now?: () => number }} [opts] */
 export function createShownState({ tau = SHOWN_TAU, ask, cancel = () => {}, now = () => performance.now() } = {}) {
-  const S = new Map(), subs = new Set();
+  const S = /** @type {Map<string, Shown>} */ (new Map()), subs = /** @type {Set<() => void>} */ (new Set());
   let raf = 0, last = 0;
-  function tick(t) {
+  function tick(/** @type {number} */ t) {
     raf = 0;
     const dt = Math.min(0.1, Math.max(0, (t - last) / 1000));
     last = t;
@@ -98,7 +104,7 @@ export function createShownState({ tau = SHOWN_TAU, ask, cancel = () => {}, now 
   }
   const api = {
     moving: false,
-    set(key, T, { snap = false, small = 0, eps = 0.005, across = false } = {}) {
+    set(/** @type {string} */ key, /** @type {number} */ T, /** @type {SetOpts} */ { snap = false, small = 0, eps = 0.005, across = false } = {}) {
       if (!Number.isFinite(T)) { S.delete(key); return T; }
       let s = S.get(key);
       if (!s) { s = { v: T, w: T, T, eps, small, epoch: jumps, moving: false, across }; S.set(key, s); return T; }
@@ -112,13 +118,13 @@ export function createShownState({ tau = SHOWN_TAU, ask, cancel = () => {}, now 
       }
       return s.v;
     },
-    get(key) { return S.get(key)?.v; },
+    get(/** @type {string} */ key) { return S.get(key)?.v; },
     /** Whether the value shown for key is still on its way to its target (band-settle.js waits for it). */
-    isMoving(key) { return !!S.get(key)?.moving; },
+    isMoving(/** @type {string} */ key) { return !!S.get(key)?.moving; },
     /** The value shown for key, or fallback where there is none. */
-    or(key, fallback) { const v = S.get(key)?.v; return Number.isFinite(v) ? v : fallback; },
-    delete(key) { S.delete(key); },
-    on(cb) { subs.add(cb); return () => subs.delete(cb); },
+    or(/** @type {string} */ key, /** @type {number} */ fallback) { const v = S.get(key)?.v; return Number.isFinite(v) ? /** @type {number} */ (v) : fallback; },
+    delete(/** @type {string} */ key) { S.delete(key); },
+    on(/** @type {() => void} */ cb) { subs.add(cb); return () => subs.delete(cb); },
     /** (Tests: step one frame at time t.) */
     tick,
     stop() { if (raf) cancel(raf); raf = 0; },

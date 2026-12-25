@@ -1,3 +1,4 @@
+// @ts-check
 // Where the Fenestrae callout and the Space of Disse's name sit on a wide sinusoid view (µm along the vessel, upper plate).
 // Three names share that side: the stellate cell's, beside its cell (fixed); the Fenestrae pill, with a thin leader down to an
 // open pore of the lining straight under it; and the Space of Disse's, on its band under them. None may touch another name, nor the leader (which
@@ -18,14 +19,17 @@ const JOINT = { ok: false, t: 0, xp: 0, xc: 0, xq: 0 }, ALONE = { ok: false, t: 
 const OUT = { xp: 0, xc: 0, xq: null };
 const SLIDES = [0, -0.5, 0.5, -1, 1];
 
+/** @typedef {import('./layout.ts').Pore} Pore */
+/** @typedef {{ pores: readonly Pore[]; nsd: number; lo: number; hi: number; hs: readonly number[]; fh: number; dh: number; fp: number; xs: number; far?: number }} FenInput */
+
 // The Disse name's centre in the stretch [a, b] on one side of the stellate cell (right: on its right), when it beats the best so far.
-function offer(a, b, dh, xs, right) {
+function offer(/** @type {number} */ a, /** @type {number} */ b, /** @type {number} */ dh, /** @type {number} */ xs, /** @type {boolean} */ right) {
   const want = xs + (right ? 40 : -40), c = Math.min(b - dh, Math.max(a + dh, want)), s = Math.abs(c - want) + (right ? 0 : 6);
   if (!spotHas || s < SPOT.s) { spotHas = true; SPOT.s = s; SPOT.c = c; SPOT.right = c >= xs; }
 }
 // The Space of Disse's spot among the n intervals of AV (start, end pairs): the stretches of [lo, hi] they leave, each at least 2 dh wide,
 // taken in order from the left. Sorts AV by start (stable) first.
-function spotAmong(lo, hi, n, dh, xs) {
+function spotAmong(/** @type {number} */ lo, /** @type {number} */ hi, /** @type {number} */ n, /** @type {number} */ dh, /** @type {number} */ xs) {
   for (let i = 1; i < n; i++) {
     const a = AV[2 * i], b = AV[2 * i + 1];
     let j = i - 1;
@@ -46,7 +50,10 @@ function spotAmong(lo, hi, n, dh, xs) {
 
 
 // One try at a gap: the best placement with the Disse name beside it (JOINT) and the best without (ALONE); the better of the two that exists.
-function tryGap(gap, strict, pores, nsd, lo, hi, hs, fh, dh, fp, xs) {
+function tryGap(
+  /** @type {number} */ gap, /** @type {boolean} */ strict, /** @type {readonly Pore[]} */ pores, /** @type {number} */ nsd, /** @type {number} */ lo, /** @type {number} */ hi,
+  /** @type {readonly number[]} */ hs, /** @type {number} */ fh, /** @type {number} */ dh, /** @type {number} */ fp, /** @type {number} */ xs,
+) {
   const hl = hs[0] - gap, hr = hs[1] + gap, mid = (hs[0] + hs[1]) / 2;
   JOINT.ok = false; ALONE.ok = false;
   for (let i = 0; i < pores.length; i++) {
@@ -77,7 +84,7 @@ function tryGap(gap, strict, pores, nsd, lo, hi, hs, fh, dh, fp, xs) {
  *  the two read one at a time, never as a crowd; Mohammad, 2 Nov 2026, label mocks). Where no pore leaves that much room, 2 fp is kept.
  *  Returns { xp, xc, xq }: the pore, the pill's centre and the Disse name's (null when the three do not fit side by side, the pill
  *  alone being placed), or null when not even the pill fits. The record is kept and written again by the next call. */
-export function placeFenDisse({ pores, nsd, lo, hi, hs, fh, dh, fp, xs, far = 2 * fp }) {
+export function placeFenDisse(/** @type {FenInput} */ { pores, nsd, lo, hi, hs, fh, dh, fp, xs, far = 2 * fp }) {
   // (A plate's middle pore, which stays partly open even in a cirrhotic wall (15 % open), first; the full gap first.)
   const r = tryGap(Math.max(far, 2 * fp), true, pores, nsd, lo, hi, hs, fh, dh, fp, xs) || tryGap(2 * fp, true, pores, nsd, lo, hi, hs, fh, dh, fp, xs)
     || tryGap(Math.max(far, 2 * fp), false, pores, nsd, lo, hi, hs, fh, dh, fp, xs) || tryGap(2 * fp, false, pores, nsd, lo, hi, hs, fh, dh, fp, xs);

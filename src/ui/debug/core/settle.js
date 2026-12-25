@@ -1,3 +1,5 @@
+// @ts-check
+
 // "Is the page still busy?", once (19 Nov 2026, DBG-2 of the bible review). Two probes used to answer it and disagreed: the gallery's `probeBusy` (presenter, view change, glide, prep
 // classes, fonts, animations; no lobule) and the camera bench's `isBusy` (glide, lobule, presenter; no prep, fonts or animations), so a lobule specimen, a lobule packet replay or the
 // Sweep could be read while the lobule camera still glided. Every waiter now asks this module: the gallery API, the packet, the Phone check, the camera bench and the harnesses.
@@ -13,10 +15,10 @@ export const QUIET_LONG_MS = 600;   // motion-scale: not a move (a wait's timing
 export const POLL_MS = 100;         // motion-scale: not a move (a wait's timing). how often a wait asks
 
 const nowMs = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
-const sleepFor = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const sleepFor = (/** @type {number} */ ms) => new Promise((ok) => setTimeout(ok, ms));
 
 /** Resolves { settled, ms } once busy() has been false for quietMs, or { settled: false, ms } after timeoutMs. now and sleep are for tests. */
-export async function waitQuiet(busy, { timeoutMs = 30000, quietMs = QUIET_MS, pollMs = POLL_MS, now = nowMs, sleep = sleepFor } = {}) {
+export async function waitQuiet(/** @type {() => unknown} */ busy, { timeoutMs = 30000, quietMs = QUIET_MS, pollMs = POLL_MS, now = nowMs, sleep = sleepFor } = {}) {
   const t0 = now();
   let quiet = -1;
   for (;;) {

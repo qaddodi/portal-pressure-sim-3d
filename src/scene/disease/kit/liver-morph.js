@@ -1,8 +1,11 @@
+// @ts-check
 // The liver's outline as cirrhosis and congestion reshape it (pure: no DOM, so the tests can check the vessels stay inside it).
 import { clamp } from './num.js';
 import { seeded } from './liver-geo.js';
 import { smooth01 } from './num.js';
 import { EDGE_PATH, LIVER_EDGES, HIDDEN_EDGES, ANAT_HIDDEN, STRANDS } from './anatomy-b4.ts';
+
+/** @typedef {readonly number[]} Point */
 
 export { smooth01 };   // (the one smoothstep, motion.js)
 
@@ -16,20 +19,20 @@ export const CIRR = { field: 0.5, scale: 0.8, nod: 5.5, lam: 1.4, sep: 1.6 };
  * its nodules and septa (0 … 1), both following c one way only, so more scarring never brings the gloss back or fades the nodules. Written
  * into one kept record: read both at once. */
 const SURFACE = { gloss: 1, nod: 0 };
-export function liverSurface(c) {
+export function liverSurface(/** @type {number} */ c) {
   SURFACE.gloss = 1 - 0.75 * smooth01(c / 0.6);
   SURFACE.nod = smooth01(c / 0.5) * (0.55 + 0.45 * clamp(c, 0, 1));
   return SURFACE;
 }
 
 /** The liver's scale about (560, 350): a cirrhotic liver shrinks a little; a congested one swells. */
-export const liverShrink = (c, g) => 1 - 0.035 * c * CIRR.scale + 0.035 * g;
+export const liverShrink = (/** @type {number} */ c, /** @type {number} */ g) => 1 - 0.035 * c * CIRR.scale + 0.035 * g;
 
 // The displacement of the whole organ (interior and outline): the right lobe atrophies toward
 // the hilum and the lateral left lobe hypertrophies with cirrhosis.
 // (The point returned is one kept pair, written anew by each call: every caller takes x and y at once. Copy it to keep it.)
 const FIELD = [0, 0];
-export function liverField(x, y, c) {
+export function liverField(/** @type {number} */ x, /** @type {number} */ y, /** @type {number} */ c) {
   c *= CIRR.field;
   const wr = smooth01((610 - x) / 260), wl = smooth01((x - 700) / 140);
   FIELD[0] = x + (600 - x) * 0.15 * c * wr + (x - 720) * 0.12 * c * wl; FIELD[1] = y + (360 - y) * 0.11 * c * wr + (y - 280) * 0.14 * c * wl;
@@ -37,7 +40,7 @@ export function liverField(x, y, c) {
 }
 
 /** The outward normal at each of the outline's points, for either winding. */
-export function outlineNormals(pts) {
+export function outlineNormals(/** @type {readonly Point[]} */ pts) {
   const n = pts.length;
   let area = 0;
   for (let i = 0; i < n; i++) { const [ax, ay] = pts[i], [bx, by] = pts[(i + 1) % n]; area += ax * by - bx * ay; }
@@ -50,7 +53,7 @@ export function outlineNormals(pts) {
 }
 
 /** Contour nodules: irregular lengths along the edge (L long, n points), fixed per point: [where in its nodule, depth]. */
-export function contourNodules(L, n) {
+export function contourNodules(/** @type {number} */ L, /** @type {number} */ n) {
   const rnd = seeded(7);
   let start = 0, lam = (18 + 10 * rnd()) * CIRR.lam;
   const step = L / n, nod = [];   // alloc-rare: called once, by the stage's sampleLiver, which runs only while the liver's base is not yet built (morphLiver: if (!baseLiver)); its result is kept
@@ -70,25 +73,29 @@ export const KEEP = { vessel: 13, strand: 8 };
 // the vessels again wherever cirrhosis or congestion would bring it within KEEP of one.
 // Where a vessel reaches the edge by design (the hepatic veins leave the top for the cava; the caudate's veins the cava's wall),
 // its last stretch is not held in.
-const AT_EDGE = { POST_R_RHV: 0.6, POST_R_MHV: 0.6, POST_L_LHV: 0.6, CAUD: 0.6 };
+const AT_EDGE = /** @type {Readonly<Record<string, number>>} */ ({ POST_R_RHV: 0.6, POST_R_MHV: 0.6, POST_L_LHV: 0.6, CAUD: 0.6 });
 // The hepatic artery comes in from outside the liver, beside the portal trunk, and enters only at the hilum: only the share of it
 // past ENTERS lies in the liver. Holding the edge off its outside run drew a tail of liver down along it toward the duodenum.
-const ENTERS = { A_HEP: 0.85 };
-const sampleCurve = (d, per = 24) => {
-  const t = d.match(/[MC]|-?\d+(\.\d+)?/g), P = [];   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
-  let cur = null, cmd;
+const ENTERS = /** @type {Readonly<Record<string, number>>} */ ({ A_HEP: 0.85 });
+const sampleCurve = (/** @type {string} */ d, per = 24) => {
+  const t = /** @type {RegExpMatchArray} */ (d.match(/[MC]|-?\d+(\.\d+)?/g)), P = /** @type {number[][]} */ ([]);   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
+  let cur = /** @type {number[] | null} */ (null), cmd;
   for (let i = 0; i < t.length;) {
     if (/[MC]/.test(t[i])) cmd = t[i++];
     if (cmd === 'M') { cur = [+t[i], +t[i + 1]]; i += 2; P.push(cur); continue; }   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
     const a = [+t[i], +t[i + 1]], b = [+t[i + 2], +t[i + 3]], e = [+t[i + 4], +t[i + 5]];   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
     i += 6;
-    for (let k = 1; k <= per; k++) { const u = k / per, v = 1 - u; P.push([0, 1].map((j) => v * v * v * cur[j] + 3 * v * v * u * a[j] + 3 * v * u * u * b[j] + u * u * u * e[j])); }   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
+    // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
+    for (let k = 1; k <= per; k++) {
+      const u = k / per, v = 1 - u;
+      P.push([0, 1].map((j) => v * v * v * /** @type {number[]} */ (cur)[j] + 3 * v * v * u * a[j] + 3 * v * u * u * b[j] + u * u * u * e[j]));
+    }
     cur = e;
   }
   return P;
 };
 // The sinusoids' strands as the stage braids them (stage.js braid, with a span): one normal across the vessel's chord.
-const strandPts = (id, pts) => {
+const strandPts = (/** @type {string} */ id, /** @type {number[][]} */ pts) => {
   const n0 = pts.length - 1, A = pts[0], B = pts[n0], cl = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
   const nx = -(B[1] - A[1]) / cl, ny = (B[0] - A[0]) / cl;
   return (STRANDS[id] || []).flatMap(([off, ph, , ua, ub]) => ua == null ? [] : pts.map((p, i) => {   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
@@ -98,7 +105,7 @@ const strandPts = (id, pts) => {
     return [p[0] + nx * o, p[1] + ny * o];   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
   }));
 };
-let keepOut = null;
+let keepOut = /** @type {number[][] | null} */ (null);
 /** The points the liver's edge keeps clear of: [x, y, clearance], every drawn vessel in the liver and the sinusoids' strands. */
 export function liverKeepOut() {
   if (keepOut) return keepOut;
@@ -115,13 +122,14 @@ export function liverKeepOut() {
 }
 // The keep-out points binned in KEEP_CELL squares (keyed x * 4096 + y), built once.
 const KEEP_CELL = 60;
-let keepCells = null;
+let keepCells = /** @type {Map<number, number[][]> | null} */ (null);
 function keepGrid() {
   if (keepCells) return keepCells;
   keepCells = new Map();   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
   for (const p of liverKeepOut()) {
     const key = Math.floor(p[0] / KEEP_CELL) * 4096 + Math.floor(p[1] / KEEP_CELL);
-    if (keepCells.has(key)) keepCells.get(key).push(p); else keepCells.set(key, [p]);   // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
+    // alloc-rare: built once and kept (the keepOut / keepCells guard at the top of the function), at the first outline that holds the edge off the vessels
+    if (keepCells.has(key)) /** @type {number[][]} */ (keepCells.get(key)).push(p); else keepCells.set(key, [p]);
   }
   return keepCells;
 }
@@ -130,12 +138,12 @@ function keepGrid() {
 // the lobe. The sampled edge runs about 2.3 apart, so 1.5 covers the stretch between two points.
 // (The three working rows are kept, one set sized to the outline: holdBack writes them anew on each call and returns `soft`, which its
 // caller reads at once. They are made again only when the outline's point count changes, which it never does between frames.)
-let holdN = -1, holdRow = null, wideRow = null, softRow = null;
-const NO_POINTS = [];
-function holdBack(out, nm, k) {
+let holdN = -1, holdRow = /** @type {Float64Array | null} */ (null), wideRow = /** @type {Float64Array | null} */ (null), softRow = /** @type {Float64Array | null} */ (null);
+const NO_POINTS = /** @type {number[][]} */ ([]);
+function holdBack(/** @type {number[][]} */ out, /** @type {readonly Point[]} */ nm, /** @type {number} */ k) {
   const n = out.length;
   if (n !== holdN) { holdN = n; holdRow = new Float64Array(n); wideRow = new Float64Array(n); softRow = new Float64Array(n); }   // alloc-rare: only when the outline's point count changes (it is 360 points, fixed)
-  const hold = holdRow;
+  const hold = /** @type {Float64Array} */ (holdRow);
   for (let i = 0; i < n; i++) {
     const x = 560 + (out[i][0] - 560) * k, y = 350 + (out[i][1] - 350) * k, [nx, ny] = nm[i];
     let h = 0;
@@ -154,9 +162,9 @@ function holdBack(out, nm, k) {
     }
     hold[i] = h;
   }
-  const W = 5, wide = wideRow;
+  const W = 5, wide = /** @type {Float64Array} */ (wideRow);
   for (let i = 0; i < n; i++) { let m = 0; for (let j = -W; j <= W; j++) m = Math.max(m, hold[(i + j + n) % n]); wide[i] = m; }
-  const soft = softRow;
+  const soft = /** @type {Float64Array} */ (softRow);
   for (let i = 0; i < n; i++) { let a = 0, w = 0; for (let j = -W; j <= W; j++) { const t = W + 1 - Math.abs(j); a += wide[(i + j + n) % n] * t; w += t; } soft[i] = a / w; }
   return soft;
 }
@@ -164,15 +172,15 @@ function holdBack(out, nm, k) {
 // The reshaped outline's two point lists and the pair they come back in are kept, one set sized to the outline, and written in place on each
 // call (this runs on every frame of a cirrhosis or congestion ease): the caller reads `out` at once, and the stage keeps `dome` as the
 // diaphragm's liver for as long as the state stands, which is the contents it still has.
-const MORPH = { out: [], dome: [] };
-function pointsOf(list, n) {
+const MORPH = { out: /** @type {number[][]} */ ([]), dome: /** @type {number[][]} */ ([]) };
+function pointsOf(/** @type {number[][]} */ list, /** @type {number} */ n) {
   while (list.length > n) list.pop();
   while (list.length < n) list.push([0, 0]);   // alloc-rare: only when the outline's point count changes (360, fixed), the first call or a different outline
   return list;
 }
 /** The reshaped outline (in the liver's own frame, before liverShrink) and the same without its nodular bumps (`dome`). The result, its two
  *  lists and their points are kept objects, written anew by each call: read them before the next call, copy to keep. */
-export function morphOutline({ pts, nm, nod }, c, g) {
+export function morphOutline(/** @type {{ pts: readonly Point[]; nm: readonly Point[]; nod: readonly Point[] }} */ { pts, nm, nod }, /** @type {number} */ c, /** @type {number} */ g) {
   const n = pts.length, out = pointsOf(MORPH.out, n), dome = pointsOf(MORPH.dome, n);
   for (let i = 0; i < n; i++) {
     const p0 = pts[i], f = liverField(p0[0], p0[1], c), x = f[0], y = f[1];

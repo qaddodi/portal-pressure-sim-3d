@@ -1,3 +1,5 @@
+// @ts-check
+
 // The screen report's readers (plan screen-report-recs section 1): each part of pps.screen() is one reader that describes one part of what is on the
 // screen as plain JSON. No DOM and no page import here: a unit test loads this in node.
 //
@@ -22,9 +24,10 @@
 // was handed). It never works anything out a second way: a report that computes a label's place again, slightly differently, would describe a screen nobody
 // sees. Each reader's unit test checks that it imports its painter's function and does not copy it.
 
-const readers = new Map(), clash = [];
+/** @typedef {import('./types').Reader} Reader */
+const readers = /** @type {Map<string, Reader>} */ (new Map()), clash = /** @type {string[]} */ ([]);
 
-export function registerReader(o) {
+export function registerReader(/** @type {import('./types').ReaderParts} */ o) {
   if (!o || typeof o !== 'object') throw new TypeError('reader: an object is needed');
   if (typeof o.id !== 'string' || !/^[a-z0-9][a-z0-9-]*$/.test(o.id) || ['v', 'detail', 'findings', 'errors'].includes(o.id)) throw new TypeError(`reader: id must be lower-case words joined by dashes and not v, detail, findings or errors (${String(o.id)})`);
   if (typeof o.read !== 'function') throw new TypeError(`reader ${o.id}: read(ctx) is needed`);
@@ -34,5 +37,5 @@ export function registerReader(o) {
   return true;
 }
 
-const byOrder = (a, b) => a.order - b.order || a.id.localeCompare(b.id);
+const byOrder = (/** @type {Reader} */ a, /** @type {Reader} */ b) => a.order - b.order || a.id.localeCompare(b.id);
 export const readerList = () => [...readers.values()].sort(byOrder);
