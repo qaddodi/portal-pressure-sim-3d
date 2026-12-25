@@ -12,7 +12,7 @@ import type { SlotStat } from '../../clock/idle.ts';
 
 export interface PerfStats {
   framesDrawn: number; windowFrames: number; p50: number; p95: number; max: number;
-  slow: SlowFrame[]; awake: boolean; holds: string[];
+  slow: SlowFrame[]; awake: boolean; holds: string[]; stale?: string[];
   boundCpu?: number; boundGpu?: number;
   typical?: [string, number][]; askedBy?: [string, number][];
   ambientFps?: number; figureDraws?: number; domFrames?: number; deferred?: number;
@@ -124,6 +124,7 @@ export function perfReport(s: PerfStats, ctx: { ua: string; dpr: number; size: s
     ...(s.split ? splitLines(s.split, s.ambientFps) : []),
     ...driftLine(s.drift),
     s.holds.length ? `asking for frames: ${s.holds.join(', ')}` : 'asking for frames: nobody',
+    ...(s.stale?.length ? [`held past the limit, so drawn at the ambient pace (a bug, say which): ${s.stale.join(', ')}`] : []),
     ...askersLine(s.askedBy),
     ...(ctx.scene ? [sceneLine(ctx.scene, s.awake)] : []),
     ...moversLine(ctx.scene?.frames, ctx.scene?.updates),

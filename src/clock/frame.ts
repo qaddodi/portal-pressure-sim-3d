@@ -63,6 +63,9 @@ export type Draws = 'figure' | 'dom';
  * stall pauses a glide and the glide goes on from where it was.
  */
 export const MOTION_HITCH_MS = 50;
+// A motion hold that has run this many ms of motion is taken as leaked (a hidden tab or a frozen page does not age it). It keeps
+// its frames, so what it moves still arrives, but at the ambient pace. Nothing here runs a fifth as long; steady holds have no limit.
+export const HOLD_MAX_MS = 120_000;
 /**
  * The order of the draws in the render phase. The charts draw BEFORE the 3D figure: a chart is drawn on the shared chart context and handed to its canvas as a bitmap
  * (ui/charts/gl.ts), and the hand-over waits until the GPU has done everything queued before it. Drawn after the figure, every chart waited for the figure's whole frame on the GPU
@@ -183,6 +186,9 @@ export function createClock(env: Env) {
   const holds = new Map<symbol, string>();
   const domHolds = new Set<symbol>();     // holds that move only the page around the figure (draws: 'dom'): they ask for frames, not for a redraw of the 3D
   const steady = new Set<symbol>();       // holds that last as long as something RUNS (a live Doppler, a running trace), not a motion the eye follows: they ask for frames, but `moving` does not count them
+  const due = new Map<symbol, number>();   // (the motion time, `ran`, at which each motion hold is over its limit)
+  const stale = new Set<symbol>();         // holds past their limit: asked for as ambient motion, and not `moving` any more
+  let ran = 0, staleFig = 0;               // (ms of motion the frames have counted; the stale holds that are for the figure)
   const asked = new Set<string>();       // one-frame invalidations made since the last frame started
   const askCounts = new Map<string, number>();   // (frames each asker was one of the askers of, since Reset: ?perf names who keeps the figure drawing)
   let nextAsked = new Set<string>();     // invalidations made while a frame runs: they ask for the following frame
@@ -251,6 +257,17 @@ export function createClock(env: Env) {
   }
   const wanted = () => holds.size > 0 || asked.size > 0 || nextAsked.size > 0;
 
+  // (a hold past its limit stops counting as motion, and what waits on calm is told: clock/idle.ts)
+  function expire(): void {
+    for (const [key, at] of due) {
+      if (ran < at) continue;
+      due.delete(key); stale.add(key);
+      if (!domHolds.has(key)) staleFig++;
+      console.warn(`[clock] hold '${holds.get(key)}' is past its limit: taken as leaked, drawn at the ambient pace`);
+      if (holds.size - steady.size - stale.size === 0) for (const l of [...calmListeners]) l();
+    }
+  }
+
   function schedule() {
     if (rafId || !wanted()) return;
     if (!running) { running = true; last = 0; motionMark = null; wokeAt = now(); for (const l of listeners) l(true); }
@@ -265,21 +282,22 @@ export function createClock(env: Env) {
     // An ambient-only frame (asked, and only by ambient invalidations) waits for its interval: nothing is consumed or drawn, the next display tick asks again.
     // A hold, an ordinary invalidation or skip mode keep the display's rate.
     // (a frozen page keeps the display's rate too: its time never reaches the interval)
-    const ambientOnly = holds.size === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0);
+    const lively = holds.size - stale.size;   // (the holds that keep the display's rate)
+    const ambientOnly = lively === 0 && !askedFull && !nextFull && (asked.size > 0 || nextAsked.size > 0 || stale.size > 0);
     if (last && !skipOn && frozenAt === null && ambientOnly && start < ambientDue - 1) { deferred++; letGo = true; rafId = env.raf(run); return; }
     askedMs = Infinity; nextMs = Infinity;   // (answered by this frame)
     // The frame floor (lite figure): a vsync that falls inside the floor is let go by, the frame asked for waits for the next one. Real time, so the audit's
     // speed mode does not change it; half a vsync of slack, so 50 ms is every third frame at 60 Hz.
     if (floorMs > 0 && floorAt > 0) { const t = env.now(); if (t - floorAt < floorMs - FLOOR_SLACK_MS) { rafId = env.raf(run); return; } }
     if (floorMs > 0) floorAt = env.now();
-    const hold0 = holds.size > 0 || askedFull || nextFull || !(asked.size > 0 || nextAsked.size > 0);   // (not an ambient-only frame)
+    const hold0 = lively > 0 || askedFull || nextFull || !(asked.size > 0 || nextAsked.size > 0 || stale.size > 0);   // (not an ambient-only frame)
     const tags = [...holds.values(), ...asked, ...nextAsked];
     for (const t of new Set(tags)) askCounts.set(t, (askCounts.get(t) ?? 0) + 1);
     // (asked and nextAsked are both answered by this frame; an invalidate made while it runs asks for the next)
     nextAsked = new Set();
     askedFull = false; nextFull = false;   // (this frame answers everything asked so far, of either kind)
     // (a figure frame: a live hold or an ask for the figure; an ask for the figure made while this frame runs adds to it, invalidate / hold below)
-    const figFull = holds.size > domHolds.size || askedFigFull || nextFigFull, figAmb = askedFigAmb || nextFigAmb;
+    const figFull = holds.size - domHolds.size > staleFig || askedFigFull || nextFigFull, figAmb = askedFigAmb || nextFigAmb || staleFig > 0;
     framePaced = !figFull;
     askedFigFull = false; nextFigFull = false; askedFigAmb = false; nextFigAmb = false; inFrame = true;
     // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
@@ -311,6 +329,7 @@ export function createClock(env: Env) {
       info.dt = step; info.motionDt = Math.min(step, hitchCap(MOTION_HITCH_MS));
     }
     markMotion(start);
+    ran += info.motionDt;
     const phases = { engine: 0, tween: 0, camera: 0, render: 0, tags: 0 } as Record<Phase, number>;
     cost.clear();
     for (const p of PHASES) {
@@ -362,6 +381,7 @@ export function createClock(env: Env) {
         const kept = slow.filter((f) => keep.has(f)); slow.length = 0; slow.push(...kept);
       }
     }
+    if (due.size) expire();
     if (wanted()) schedule();
     else { running = false; letGo = false; lastStart = 0; lastMs = 0; lastAmbient = false; lastFig = false; for (const l of listeners) l(false); }
   }
@@ -381,14 +401,22 @@ export function createClock(env: Env) {
       if (!inFrame) return;
       for (const [k, v] of parts) if (v > 0) { const key = `${phase}: ${owner} ${k}`; cost.set(key, (cost.get(key) ?? 0) + v); }
     },
-    /** Ask for frames for as long as the hold lives. `tag` names the asker in ?perf. */
-    hold(tag: string, o: { steady?: boolean; draws?: Draws } = {}): Hold {
+    /** Ask for frames for as long as the hold lives. `tag` names the asker in ?perf; `maxMs`, the motion it may run before it is taken as leaked. */
+    hold(tag: string, o: { steady?: boolean; draws?: Draws; maxMs?: number } = {}): Hold {
       const key = Symbol(tag);
       holds.set(key, tag);
-      if (o.steady) steady.add(key);
+      if (o.steady) steady.add(key); else due.set(key, ran + (o.maxMs ?? HOLD_MAX_MS));
       if (o.draws === 'dom') domHolds.add(key); else if (beforeRender) frameFig = frameOther = true;
       schedule();
-      return { release: () => { domHolds.delete(key); const was = steady.delete(key); if (holds.delete(key) && !was && holds.size - steady.size === 0) for (const l of [...calmListeners]) l(); } };
+      const release = (): void => {
+        due.delete(key);
+        const wasStale = stale.delete(key);
+        if (wasStale && !domHolds.has(key)) staleFig--;
+        domHolds.delete(key);
+        const was = steady.delete(key);
+        if (holds.delete(key) && !was && !wasStale && holds.size - steady.size - stale.size === 0) for (const l of [...calmListeners]) l();
+      };
+      return { release };
     },
     /** Ask for frames for `ms` milliseconds (a motion whose length is known). */
     frameFor(tag: string, ms: number, o: { draws?: Draws } = {}) {
@@ -498,11 +526,11 @@ export function createClock(env: Env) {
     get pacedFrame() { return framePaced; },
     /** How many holds are live: a tween, a camera move, a gesture, a deck entry or an instrument asking for frames as long as it moves (not the one-frame invalidations of the ambient flow). 0 is "nothing is moving". */
     get held() { return holds.size; },
-    /** How many MOTION holds are live (a tween, a camera move, a gesture, a card glide): `held` less the steady ones (`hold(tag, { steady: true })`: an instrument that runs). 0 is "nothing the eye follows is moving";
-     *  the background slot (clock/idle.ts) waits on this, so a live Doppler or a running trace never parks the page's background work. */
-    get moving() { return holds.size - steady.size; },
+    /** How many MOTION holds are live (a tween, a camera move, a gesture, a card glide): `held` less the steady and the stale ones. 0 is "nothing
+     *  the eye follows is moving"; the background slot (clock/idle.ts) waits on this, so a live Doppler or trace never parks the background work. */
+    get moving() { return holds.size - steady.size - stale.size; },
     /** The tags of the motion holds live now (what parks the background slot, for ?perf). */
-    movingTags(): string[] { const out: string[] = []; for (const [k, t] of holds) if (!steady.has(k)) out.push(t); return out; },
+    movingTags(): string[] { const out: string[] = []; for (const [k, t] of holds) if (!steady.has(k) && !stale.has(k)) out.push(t); return out; },
     /** Called each time the last live MOTION hold lets go (steady holds do not count). Returns its remover. */
     onCalm(fn: () => void) { calmListeners.add(fn); return () => { calmListeners.delete(fn); }; },
     /** Whether the loop is awake (frames being drawn). */
@@ -514,7 +542,8 @@ export function createClock(env: Env) {
       return {
         timers: [...timers.values()].map((t) => t.tag), framesDrawn: drawn, windowFrames: n, p50: q(0.5), p95: q(0.95), max: n ? times[n - 1]! : 0,
         split: splitFrames(ring, gaps, idleKind, ringAt, drawn), drift: drift.read(),
-        figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], asked: [...asked, ...nextAsked], ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
+        figureDraws, domFrames, slow: slow.slice(), awake: running, holds: [...holds.values()], stale: [...stale].map((k) => holds.get(k)!), asked: [...asked, ...nextAsked],
+        ambientFps: 1000 / ambientMs, deferred, wokeAt, boundCpu, boundGpu,
         typical: typicalNow(typical, drawn),
         askedBy: [...askCounts].sort((a, b) => b[1] - a[1]).slice(0, 14),
       };

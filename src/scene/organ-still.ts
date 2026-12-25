@@ -54,10 +54,18 @@ NONE.needsUpdate = true;
 const FLOW_UNIFORMS: ReadonlySet<string> = new Set(['time', 'streamTex', 'chainTex']);
 /** Still frames in a row before the picture is kept: keeping it costs a copy, wasted where ordinary frames come between the ambient ones. */
 export const KEEP_AFTER = 2;
+/** The numbers a key holds (parts/render.ts organKey): compared in place, so a resting frame makes no string. */
+export const KEY_LEN = 34;
+const sameKey = (a: Float64Array, b: Float64Array): boolean => {
+  for (let i = 0; i < KEY_LEN; i++) if (a[i] !== b[i]) return false;
+  return true;
+};
 
 export class OrganStill {
   private kept: WebGLRenderTarget | null = null;
-  private key = '';
+  private key = new Float64Array(KEY_LEN);
+  private next = new Float64Array(KEY_LEN);
+  private keyed = false;
   private run = 0;
   private quad: Scene | null = null;
   // (made at once so the warm-up compiles it under the splash with the other pass quads, materials/warm.ts passMaterials)
@@ -93,18 +101,23 @@ export class OrganStill {
 
   /** The organ pass into `into` (set as the target by the caller, auto clear on): `still` says nothing of the organs moved since the last frame, */
   /** `key` what else the picture depends on (size, camera, ground), `organs` draws the pass, `over` what of it may have moved. */
-  draw(gl: Pick<WebGLRenderer, 'render' | 'setRenderTarget'>, into: WebGLRenderTarget | null, still: boolean, key: () => string, organs: () => void, over: Over | null = null): void {
+  draw(
+    gl: Pick<WebGLRenderer, 'render' | 'setRenderTarget'>, into: WebGLRenderTarget | null, still: boolean,
+    key: (out: Float64Array) => void, organs: () => void, over: Over | null = null,
+  ): void {
     this.run = still && into ? this.run + 1 : 0;
-    const k = this.run >= KEEP_AFTER ? key() : '';
-    if (k && k === this.key && this.kept) {
+    const keep = this.run >= KEEP_AFTER;
+    if (keep) key(this.next);
+    if (keep && this.keyed && sameKey(this.next, this.key) && this.kept) {
       this.stats.laid++;
       drawUnresolved(into, () => this.lay(gl, this.kept!.texture));
       over?.top();
       return;
     }
-    this.key = k;
+    this.keyed = keep;
+    if (keep) [this.key, this.next] = [this.next, this.key];
     this.stats.drawn++;
-    if (!k || !into) { drawUnresolved(into, organs); return; }
+    if (!keep || !into) { drawUnresolved(into, organs); return; }
     // (drawn with its resolve this once, copied, and laid back as every later frame will lay it)
     if (over) over.under(organs); else organs();
     if (!this.kept || this.kept.width !== into.width || this.kept.height !== into.height) {
@@ -118,5 +131,5 @@ export class OrganStill {
     over?.top();
   }
 
-  dispose(): void { this.kept?.dispose(); this.kept = null; this.material.dispose(); (this.quad?.children[0] as Mesh | undefined)?.geometry.dispose(); this.quad = null; this.key = ''; }
+  dispose(): void { this.kept?.dispose(); this.kept = null; this.material.dispose(); (this.quad?.children[0] as Mesh | undefined)?.geometry.dispose(); this.quad = null; this.keyed = false; }
 }
