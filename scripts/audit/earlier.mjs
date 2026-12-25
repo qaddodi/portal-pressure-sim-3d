@@ -16,5 +16,5 @@ export function readEarlier(path) {
 export function earlierRuns(dir) {
   let names = [];
   try { names = readdirSync(dir).filter((n) => /^audit-.*\.zip$/.test(n)); } catch { return []; }
-  return names.map((n) => readEarlier(join(dir, n))).filter(Boolean);
+  return /** @type {import('../../src/ui/debug/request/compare.ts').EarlierRun[]} */ (names.map((n) => readEarlier(join(dir, n))).filter(Boolean));
 }

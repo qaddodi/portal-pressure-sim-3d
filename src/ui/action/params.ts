@@ -6,9 +6,9 @@ import { migratePieceKeys } from './piece-keys.ts';
 import { sendParams } from '../../engine/params-send.ts';
 import { patient, useParamsTick, bumpParamsTick, patientStarted } from '../../engine/store.ts';
 import { caseAsk, paramsKind } from '../case/guard.ts';
+import type { Params } from '../../shared/params-type.ts';
 
-/** The model's parameter record (engine/hales/portal/scenario.js defaultParams), as a loose tree: the engine is JavaScript. */
-export type Params = any;
+export type { Params };
 export interface Entry { params: Params; label: string }
 export interface UpdateOpts { label?: string; history?: boolean; settle?: boolean;
   /** the change is the new base (a slide's patient, a link, a restored patient): what the learner changes is counted from it, and the Undo history before it is gone (audit W9) */

@@ -24,7 +24,7 @@
 // Exchange and catabolism are stepped implicitly (stable at a day's step, exact at the steady state), synthesis at its lagged rate; the peritoneum exactly.
 // The constants are frozen; an engine's own (new Engine({ constants: { ALB } })) are read through e.K.ALB.
 export const ALB = Object.freeze({ kE: 1.2, ipShare: 0.4, kC: 2.5 / 27, min: 1.0, max: 5.0, gS: 2, synMin: 0.25, synMax: 2.5, tauSyn: 5 });
-const VMAX = 18000;   // (mL: the most the belly holds, engine.js slowStep's clamp)
+export const VMAX = 18000;   // (mL: the most the belly holds, engine.js slowStep's clamp)
 const albOf = (e) => (e.K && e.K.ALB) || ALB;
 const kLOf = (C) => C.kE * C.ipShare / (1 - C.ipShare);
 

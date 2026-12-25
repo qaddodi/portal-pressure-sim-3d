@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits, importCycles } from '../scripts/lint-rules.mjs';
+import { storesMade, storeTableProblems, legacyFile, reducedMotionJumps, reducedMotionCounts, judgeReducedMotion, lintFiles, judge, RULES, TOUCHED_RULES, touchedHits, longLinesTouched, conflictMarkers, deadLintDirectives, typeSilencers, cssProblems, longLines, LONG_LINE, cssShape, cssShapeOf, judgeCssShape, focusRingHits, borderChevronHits, ratingWordRateHits, ratingInkHits, textCloud, rootHasHits, wideHasHits, naSpellingHits, importCycles } from '../scripts/lint-rules.mjs';
 import { commentRuns, commentExcess, commentJudged } from '../scripts/comment-lines.mjs';
 import { newTestFileProblems } from '../scripts/test-growth.mjs';
 import { TEXT_RATCHETS, countText } from '../scripts/text-ratchets.mjs';
@@ -13,6 +13,7 @@ type Hit = { rule: string; path: string; line: number; text: string };
 const lint = (path: string, text: string): string[] => (lintFiles([{ path, text }]) as Hit[]).map((h) => h.rule);
 
 const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
+  ['unknown-flag', 'src/ui/x.ts', "const a = flagValue('nosuch'); const b = new URLSearchParams(location.search).has('mystery');", "const a = flagValue('perf'); const b = new URLSearchParams(location.search).has('take'); const m = map.get('mystery');"],
   ['unnamed-system', 'src/ui/x.ts', "clock.on('tween', step, 5);", "clock.on('tween', step, 5, { name: 'x' });"],
   ['page-ask-without-dom', 'src/ui/x/Pane.tsx', "clock.hold('scope'); clock.invalidate('scope', { steady: true }); const v = new Ease(0, 'head');",
     "clock.hold('scope', DOM); clock.invalidate('scope', { ...DOM, steady: true }); clock.frameFor('t', 90, DOM); const v = new Ease(0, 'head', undefined, clock, DOM);\n"
@@ -152,6 +153,11 @@ for (const [rule, path, bad, good] of CASES) {
     assert.ok(!lint(path, good).includes(rule), `${rule} should not fire on: ${good}`);
   });
 }
+
+test('@ts-ignore and @ts-nocheck are refused as directives; @ts-expect-error and a mention in a string are not', () => {
+  assert.deepEqual(typeSilencers('// @ts-ignore why\nimport x from "y";\n  /* @ts-nocheck */\nfoo(); // @ts-ignore'), [1, 3, 4]);
+  assert.deepEqual(typeSilencers('// @ts-expect-error why\nconst s = "// @ts-ignore";'), []);
+});
 
 test('every rule has a case here, and the exempt places stay exempt', () => {
   assert.deepEqual([...new Set(CASES.map((c) => c[0]))].sort(), Object.keys(RULES).sort());

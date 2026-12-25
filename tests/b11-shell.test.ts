@@ -15,11 +15,8 @@ import type { PaneId } from '../src/ui/tests/panes.ts';
 import { attachDivider, sheetHeightOf } from '../src/ui/tests/dock/resize.ts';
 import { need } from '../src/ui/tests/dock/lazy.ts';
 import { TABS } from '../src/ui/tests/panes.ts';
-// @ts-ignore plain JS, copied
 import { chosen, type ButtonLike } from '../src/ui/treat/seg-glide.ts';
-// @ts-ignore plain JS, copied
 import { handOver } from '../src/ui/tests/kit/hand-over.js';
-// @ts-ignore plain JS, copied
 import { testsHalfPx } from '../src/ui/tests/kit/stack-plan.js';
 
 const read = (p: string) => readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');

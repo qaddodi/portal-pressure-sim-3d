@@ -6,14 +6,15 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readQuarantine } from './gate-lib.mjs';
-import { BAKE_WAIT_SECONDS, CAP_SECONDS, CONTEXT, ancestorsOf, bakeState, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown } from './gate-result.mjs';
+import { BAKE_WAIT_SECONDS, CAP_SECONDS, CONTEXT, ancestorsOf, bakeState, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown, withRecord } from './gate-result.mjs';
 import { codeTree } from './gate-record.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 1 << 28 }).trim();
 const env = process.env;
 const repo = env.GITHUB_REPOSITORY ?? '', token = env.GITHUB_TOKEN ?? '', head = git('rev-parse', 'HEAD');
-const send = async (path, init = {}) => fetch(`https://api.github.com/repos/${repo}/${path}`, { ...init, headers: { authorization: `Bearer ${token}`, accept: 'application/vnd.github+json', 'user-agent': 'ci-gate', ...init.headers } });
+const send = async (path, init = /** @type {RequestInit} */ ({})) => fetch(`https://api.github.com/repos/${repo}/${path}`, { ...init, headers: { authorization: `Bearer ${token}`,
+  accept: 'application/vnd.github+json', 'user-agent': 'ci-gate', ...init.headers } });
 // (a socket kept idle through a long run is dead by the time it is used again: EPIPE on 20 Dec, so a failed request is made again on a fresh one)
 const api = async (path, init = {}) => { for (let i = 1; ; i++) { try { return await send(path, init); } catch (e) { if (i >= 4) throw e; await new Promise((r) => setTimeout(r, 2000 * i)); } } };
 const statusOf = async (sha) => { const r = await api(`commits/${sha}/statuses?per_page=100`); return r.ok ? ((await r.json()).find((s) => s.context === CONTEXT) ?? null) : null; };
@@ -65,7 +66,7 @@ function shard(share) {
 async function verdict(count) {
   const unpack = (text) => { try { return JSON.parse(gunzipSync(Buffer.from(text, 'base64')).toString()); } catch { return null; } };
   const shares = Array.from({ length: count }, (_, i) => unpack(env[`GATE_R${i + 1}`] ?? ''));
-  const result = count ? mergeShards(shares, count) : gateResult({ ok: false, failed: ['the gate did not run'] });
+  const merged = count ? mergeShards(shares, count) : gateResult({ ok: false, failed: ['the gate did not run'] });
 
   // the record of the last full run, reconciled with the one list of known red
   const today = new Date().toISOString().slice(0, 10);
@@ -73,6 +74,7 @@ async function verdict(count) {
   let rec = null;
   try { rec = reconcileRecord(JSON.parse(readFileSync(`${root}tests-status.json`, 'utf8')), new Set(q.active.keys())); } catch { /* no record: nothing to reconcile */ }
 
+  const result = withRecord(merged, rec);
   const st = statusFor(result);
   const lines = shares.map((s, i) => (s ? `Runner ${i + 1}: ${s.ran} test file(s) in ${s.seconds} s${s.failed.length ? `, failed: ${s.failed.join(', ')}` : ''}` : `Runner ${i + 1}: did not finish`));
   out(summaryMarkdown(result, rec, { lines: [lines.join('  \n')] }));

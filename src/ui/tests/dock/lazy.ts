@@ -3,7 +3,6 @@
 // the pane it leaves stays up and no pane ever shows empty (copied holdUntilLoaded). Asked for as a finger or the pointer reaches a tab, when the card opens, and when the app is idle.
 import type { PaneId } from '../panes.ts';
 import { retryImport } from '../../../boot/lazy-retry.ts';
-// @ts-ignore plain JS copy
 import { holdUntilLoaded as holdUntilLoadedJs } from '../kit/hold-until-loaded.js';
 
 export const LOADERS = {

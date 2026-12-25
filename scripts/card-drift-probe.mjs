@@ -69,10 +69,12 @@ const READ = () => {
       const t = n.parentElement;
       if (!t || !n.textContent) continue;
       // (a reading's roll stacks its layers in one cell: the sizer (its widest text, or each text it can show), the value going out and the value coming in; the box is the widest)
-      const roll = t.closest('.dk-roll'), layer = !roll ? null : t.closest('.dk-roll-sizer') ? (t.closest('.dk-roll-alts') ? `alt${[...t.closest('.dk-roll-alts').children].indexOf(t.closest('.dk-roll-alts > span'))}` : 'sizer') : t.closest('.dk-roll-out') ? 'out' : 'cur';
+      const altAt = () => [...(/** @type {Element} */ (t.closest('.dk-roll-alts'))).children].indexOf(/** @type {Element} */ (t.closest('.dk-roll-alts > span')));
+      const roll = t.closest('.dk-roll'), layer = !roll ? null : t.closest('.dk-roll-sizer')
+        ? (t.closest('.dk-roll-alts') ? `alt${altAt()}` : 'sizer') : t.closest('.dk-roll-out') ? 'out' : 'cur';
       const cs = getComputedStyle(t);
       let nw = null, box = null;
-      for (let e = t; e && e !== el; e = e.parentElement) {
+      for (let e = /** @type {HTMLElement | null} */ (t); e && e !== el; e = e.parentElement) {
         const s = getComputedStyle(e);
         // (the outermost inline box: a reading's pill, whose padding is the room round the roll inside it)
         if (/inline-(block|grid|flex)/.test(s.display)) box = e;
@@ -130,21 +132,23 @@ const worker = async () => {
   for (let id; (id = queue.shift());) {
     const ctx = await browser.newContext({ viewport: { width: d.w, height: d.h }, deviceScaleFactor: 1, hasTouch: !!d.touch, isMobile: false });
     const p = await ctx.newPage();
-    await p.addInitScript(() => { import('/src/ui/ui-store.ts').then((m) => { window.__ui = m.useUi; }); });
+    await p.addInitScript(() => { /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts'))).then((m) => { window.__ui = m.useUi; }); });
     p.on('pageerror', (e) => console.error(id, 'page error', String(e.message).slice(0, 160)));
     try {
       await p.goto(`${base}/?layout&script=${id}&slide=1`, { waitUntil: 'commit', timeout: 90000 });
       await p.waitForFunction(() => window.__ui && window.__ui.getState().stops.length > 0 && document.querySelectorAll('.dk-card[data-phase="in"]').length > 0, null, { timeout: 180000, polling: 500 });
       await p.evaluate(() => document.fonts.ready);
-      const n = await p.evaluate(async () => (await import('/src/ui/ui-store.ts')).useUi.getState().stops.length);
+      const n = await p.evaluate(async () => (await /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts')))).useUi.getState(
+        ).stops.length);
       // (a slide that opens on a card of its own has two first views: the card (beat 0) and the slide's words and data (beat 1); each is a stop's record, `beat` says which)
       const caseAt = await p.evaluate(async () => {
-        const { caseOf } = await import('/src/decks/schema.ts'), st = (await import('/src/ui/ui-store.ts')).useUi.getState().stops;
+        const { caseOf } = await /** @type {Promise<typeof import('../src/decks/schema.ts')>} */ (import(/** @type {string} */ ('/src/decks/schema.ts'))),
+          st = (await /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts')))).useUi.getState().stops;
         return st.map((x) => x.kind === 'slide' && x.beats > 1 && !!caseOf(x.slide));
       });
       const record = async (k, again) => {
         const r = await p.evaluate(async ([k, again, READS]) => {
-          const m = await import('/src/ui/ui-store.ts'), s = m.useUi.getState();
+          const m = await /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts'))), s = m.useUi.getState();
           // (a second go to the stop already shown is a jump that is not forward: it lands on the slide itself, past its case card)
           s.go(k);
           if (again) m.useUi.getState().go(k);
@@ -169,7 +173,8 @@ const worker = async () => {
         if (caseAt[k]) await record(k, true);
       }
       console.error(`${size} ${id}: ${n} stops`);
-    } catch (e) { console.error(`${size} ${id}: failed ${String(e.message).slice(0, 200)}`); appendFileSync(out, JSON.stringify({ size, deck: id, failed: String(e.message).slice(0, 200) }) + '\n'); }
+    } catch (/** @type {any} */ e) { console.error(`${size} ${id}: failed ${String(e.message).slice(0, 200)}`); appendFileSync(out, JSON.stringify({ size, deck: id, failed: String(e.message).slice(0,
+      200) }) + '\n'); }
     await Promise.race([ctx.close(), new Promise((r) => setTimeout(r, 5000))]);
   }
 };

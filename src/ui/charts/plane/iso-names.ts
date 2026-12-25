@@ -3,13 +3,14 @@
 // beside a lone "8" (masld 9 on an iPhone, review bbe955e5 item 10). This looks for the full name further in, along the ray on either side, clear of everything the layout kept clear of
 // (the points, their names, the zones' words, the lines' names, the numbers), of the other names and of the other rays; where there is no such place the number alone stays.
 import { est, isoRays } from './layout.generated.js';
-import type { Box } from './model.ts';
+import type { Box, PlaneDef } from './model.ts';
 
 type Label = { text: string; x: number; y: number; anchor: 'start' | 'middle' | 'end'; box?: Box };
 interface IsoLine { r: number; seg: { x1: number; y1: number; x2: number; y2: number }; label: Label }
 const hit = (b: readonly number[], o: readonly number[]) => b[0]! < o[2]! && b[2]! > o[0]! && b[1]! < o[3]! && b[3]! > o[1]!;
 
-export function fullIsoNames(lines: readonly IsoLine[] | null | undefined, pl: unknown, X: (v: number) => number, Y: (v: number) => number, fr: { L: number; R: number; T: number; B: number }, fs: number, avoid: readonly Box[]): IsoLine[] | null {
+export function fullIsoNames(lines: readonly IsoLine[] | null | undefined, pl: PlaneDef, X: (v: number) => number, Y: (v: number) => number,
+  fr: { L: number; R: number; T: number; B: number }, fs: number, avoid: readonly Box[]): IsoLine[] | null {
   if (!lines) return null;
   const rs = isoRays(pl, X, Y) as { lines: { r: number; atTop: boolean; seg: IsoLine['seg'] }[]; own: Box[][] } | null;
   const out: IsoLine[] = lines.map((l) => ({ ...l, label: { ...l.label } }));

@@ -1,10 +1,11 @@
 // Deep links on load, (openDeepLink): ?script=<id>&slide=<n> opens that talk at that slide, ?preset=<id> that patient in free play,
 // ?home=explore|present the menu at Patients or Present. A mistyped patient never opens another: it says so and opens Patients with the link's first word in the search.
 import { useShell } from './store.ts';
-import { parseDeepLink, queryFromId, talkInHash } from './deep-link.ts';
+import { parseDeepLink, queryFromId, talkInHash, linkLanded } from './deep-link.ts';
 import { readScriptLink } from '../talk/library.ts';
 import { loadPatient } from '../patients/index.ts';
 import { startTalk } from './talk.ts';
+import { movedLink } from '../deck/moved-slides.ts';
 import { noPatientCalled } from './words.ts';
 import { UI } from '../strings.generated.ts';
 import { openSharedFromAddress, watchSharedAddress, applyTalkEdits } from './share-wire.ts';
@@ -12,7 +13,7 @@ import { savedForThisLoad, restoreFree, startSessionKeep } from '../patients/ses
 
 export async function applyDeepLink(search: string): Promise<void> {
   // (the session is kept from here on, not before: what a reload brings back is read first, so a write of the fresh page never replaces it)
-  try { await openFromAddress(search); } finally { startSessionKeep(); }
+  try { await openFromAddress(search); } finally { linkLanded(); startSessionKeep(); }
 }
 
 async function openFromAddress(search: string): Promise<void> {
@@ -22,8 +23,10 @@ async function openFromAddress(search: string): Promise<void> {
   const l = parseDeepLink(search), sh = useShell.getState();
   // (the one link a talk makes names its talk and slide inside the #s= code, shell/share.ts; it opens as the older `?script=&slide=` form does, which a link made before 9 Dec still is)
   if (!l.script) { const t = talkInHash(location.hash); if (t) l.script = t; }
+  // (a slide the talks have since moved or cut is followed to where it is taught now)
+  if (l.script) l.script = movedLink(l.script);
   // A shared scenario (#s=…, shell/share.ts): the patient with its settings, view, selection and camera. A talk's link wins, as it names where to be.
-  if (!l.script && await openSharedFromAddress()) return;
+  if (!l.script && await openSharedFromAddress()) { if (l.home) useShell.getState().setMenu({ sheet: 'menu', menuTab: l.home }); return; }
   // A reload, or a tab the browser discarded and reopened, brings the tab's last session back (patients/session-store.ts):
   // the patient as it was, with its History, and the talk at the slide it was left on.
   // An address that names a patient or a talk wins, except where it names the very one the session was in:

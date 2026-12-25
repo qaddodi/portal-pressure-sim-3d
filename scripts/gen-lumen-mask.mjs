@@ -2,11 +2,17 @@
 // Writes src/scene/disease/lumen-mask.generated.ts: where the stomach and esophagus mesh covers the screen (src/scene/disease/lumen-raster.ts), for the bleeding stream to stay inside.
 // Run after the organs are re-placed (npm run bake first if the mesh changed): node scripts/gen-lumen-mask.mjs. tests/bleed-in-lumen.test.ts fails when the file and the mesh disagree.
 import { readFileSync, writeFileSync } from 'node:fs';
-globalThis.location = { search: '', pathname: '/', hostname: 'localhost' };
+globalThis.location = /** @type {Location} */ (/** @type {unknown} */ ({ search: '', pathname: '/', hostname: 'localhost' }));
+/** @typedef {typeof import('../src/scene/organs/meshes.ts')} Meshes */
+/** @typedef {typeof import('../src/scene/figure-frame.ts')} Frame */
+
+/** @typedef {typeof import('../src/scene/disease/lumen-raster.ts')} Raster */
+
 const root = new URL('../', import.meta.url);
-const { organsReady, setOrganData, ORGAN_MESHES } = await import(new URL('src/scene/organs/meshes.ts', root));
-const { xPlane, yPlane } = await import(new URL('src/scene/figure-frame.ts', root));
-const { rasterMask, rasterFront, rasterBack, FRONT_CELL, MASK_CELL, MASK_X0, MASK_Y0, MASK_W, MASK_H } = await import(new URL('src/scene/disease/lumen-raster.ts', root));
+const spec = (/** @type {string} */ p) => /** @type {string} */ (/** @type {unknown} */ (new URL(p, root)));
+const { organsReady, setOrganData, ORGAN_MESHES } = await /** @type {Promise<Meshes>} */ (import(spec('src/scene/organs/meshes.ts')));
+const { xPlane, yPlane } = await /** @type {Promise<Frame>} */ (import(spec('src/scene/figure-frame.ts')));
+const { rasterMask, rasterFront, rasterBack, FRONT_CELL, MASK_CELL, MASK_X0, MASK_Y0, MASK_W, MASK_H } = await /** @type {Promise<Raster>} */ (import(spec('src/scene/disease/lumen-raster.ts')));
 const b = readFileSync(new URL('public/anatomy/organs.bin', root));
 setOrganData(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 await organsReady;

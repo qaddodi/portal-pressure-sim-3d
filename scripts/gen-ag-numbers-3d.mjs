@@ -14,7 +14,7 @@ const out = { note: 'Recorded from this app\'s engine where its first model step
 for (const id of AG_FIRST_STEP_DECKS) {
   const d = await loadAgDeck(id);
   const fps = [];
-  const core = createCore((m) => { if (m.type === 'seqStep') fps[m.i] = m.fp; });
+  const core = createCore((/** @type {{ type: string, i: number, fp: unknown }} */ m) => { if (m.type === 'seqStep') fps[m.i] = m.fp; });
   core.handle({ type: 'run', running: false });
   await core.handle({ type: 'sequence', steps: chainOf(d.slides).slice(0, 1), reqId: 1 });
   core.dispose();

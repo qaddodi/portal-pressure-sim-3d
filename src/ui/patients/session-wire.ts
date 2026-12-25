@@ -59,6 +59,9 @@ function touch(): void {
   timer = clock.after(() => { void writeSession(); }, WRITE_AFTER_MS, 'session-write');
 }
 
+/** Writes nothing more on this page (Privacy's Clear my data, just before it leaves). */
+export const dropSessionKeep = (): void => { started = false; clock.cancel(timer); };
+
 /** Start keeping the session. Returns the remover. */
 export function startSessionKeep(): () => void {
   if (started) return () => undefined;

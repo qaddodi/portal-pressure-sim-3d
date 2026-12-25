@@ -5,12 +5,15 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import {
-  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL, QUERY, createSeat, type Knob,
+  newCode, remoteUrl, codeOf, seal, unseal, helloFrom, fingerprintOf, phoneMsg, macMsg, pieces, joiner, picturePoint, containBox, noticeOf, PIECE, PROTOCOL, QUERY, createSeat, createDoor, WAITING_MAX, type Knob,
 } from '../src/ui/deck/remote/remote-wire.ts';
 import { clickerKey } from '../src/ui/deck/clicker.ts';
 import { codePath } from '../src/ui/deck/remote/remote-code.ts';
 import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/gesture/controller.ts';
 import { keepPlace } from '../src/ui/deck/remote/remote-place.ts';
+import { phoneLink, type LinkState } from '../src/ui/deck/remote/remote-phone-link.ts';
+import type { Heard, Line } from '../src/ui/deck/remote/remote-peer.ts';
+import { remoteAsk, remoteNeeded } from '../src/ui/deck/remote/remote-store.ts';
 import { shapeOf } from '../src/ui/deck/remote/remote-knobs.ts';
 import { createPace, LIVE_MS, UNSEEN_MS } from '../src/ui/deck/remote/remote-live.ts';
 import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
@@ -297,17 +300,37 @@ test('a service that drops leaves the line to the phone up: the same place goes 
   t.mock.timers.tick(3000);
   const b = made[1]!;
   b.say('open');
+  // (let in: the waits start again from 3 s)
   for (let i = 1; i <= 2; i++) {
     b.say('error', i > 1 ? 'socket-closed' : 'network'); b.say('disconnected');
     assert.equal(ups.at(-1), false);
     t.mock.timers.tick(3000);
     assert.equal(b.destroyed, false, 'a destroy closes the direct line too');
     assert.equal(b.back, i);
+    b.say('open');
   }
   b.say('open');
   assert.equal(ups.at(-1), true);
   assert.equal(made.length, 2);
+  // (away for good: each try that fails waits longer, up to 15 s)
+  b.say('disconnected');
+  for (const [i, ms] of [3000, 6000, 12000, 15000, 15000].entries()) {
+    t.mock.timers.tick(ms - 1);
+    assert.equal(b.back, 2 + i, `not before ${ms} ms`);
+    t.mock.timers.tick(1);
+    assert.equal(b.back, 3 + i);
+    b.say('disconnected');
+  }
   place.close();
+});
+
+test('the computer goes to the meeting service only once the code has been asked for, or while a phone is connected', () => {
+  assert.equal(remoteNeeded(true, false), false, 'a talk that nobody asked to run from a phone contacts no other site');
+  remoteAsk(true);
+  remoteAsk(false);
+  assert.equal(remoteNeeded(true, false), true, 'asked once: a code scanned and then hidden still pairs');
+  assert.equal(remoteNeeded(false, false), false, 'no talk');
+  assert.equal(remoteNeeded(false, true), true, 'a phone still on the line');
 });
 
 test('what the phone asks for in words, picks, presses and drags reaches the computer whole; anything misshapen does not', () => {
@@ -373,4 +396,55 @@ test('Find on the phone: a treatment, a patient and slides by their numbers, nev
   for (const q of ['settings', 'dark', 'share', 'restart', 'undo', 'doppler']) assert.ok(finds(q).rows.every((r) => ['Try it on this patient', 'Patients', 'In this talk', 'Other talks'].includes(r.head)), q);
   assert.match(SAME, /nothing/);
   useUi.getState().openDeck(null);
+});
+
+test('a line that never proves it holds the code is closed, and only a few are waited on at once', () => {
+  const runs: (() => void)[] = [], shut: string[] = [];
+  const door = createDoor<{ close(): void }>((run) => { runs.push(run); return () => { runs.splice(runs.indexOf(run), 1); }; });
+  const line = (name: string) => ({ close: () => { shut.push(name); } });
+  const lines = Array.from({ length: WAITING_MAX }, (_, i) => line(`l${i}`));
+  for (const l of lines) assert.ok(door.knock(l));
+  assert.equal(door.knock(line('extra')), false);
+  assert.deepEqual(shut, ['extra']);
+  door.done(lines[0]!);
+  assert.equal(runs.length, WAITING_MAX - 1, 'the one that proved itself is not closed later');
+  for (const run of [...runs]) run();
+  assert.deepEqual(shut, ['extra', 'l1', 'l2', 'l3']);
+  assert.ok(door.knock(line('later')), 'the room is free again');
+});
+
+test('after a reload the same phone comes back, and another takes its place only while the code is showing', () => {
+  const seat = createSeat('mine');
+  assert.equal(seat('mine'), true);
+  assert.equal(seat.returned(), true);
+  assert.equal(seat('other'), false, 'a photograph of the code takes nothing unasked');
+  assert.equal(seat('other', true), true, 'he reloaded and showed the code: the new phone');
+  assert.equal(seat.returned(), false);
+  assert.equal(seat('mine', true), false, 'and it is locked again');
+  const first = createSeat();
+  assert.equal(first('mine'), true);
+  assert.equal(first('other', true), false, 'no reload, no change of phone');
+  const late = createSeat('mine');
+  assert.equal(late('other'), true, 'the old phone asleep: whoever comes first, as before');
+  assert.equal(late('mine', true), false);
+});
+
+test('a phone that had the talk and is told another has it says so, and stops calling', async (t) => {
+  const had = globalThis.document;
+  globalThis.document = { addEventListener: () => {}, hidden: false } as unknown as Document;   // lint-ok as-never: a page stand-in
+  t.after(() => { globalThis.document = had; });
+  const code = newCode(), said: LinkState[] = [];
+  let heard!: Heard, ready!: (up: boolean) => void, calls = 0;
+  const line: Line = { send: () => {}, fast: () => {}, close: () => {}, local: () => 'phone-fp', remote: () => 'mac-fp' };
+  // (as the library does: hanging up a call says its line is gone)
+  phoneLink(code, (s) => said.push(s), () => {}, (_id, up) => { ready = up; return { dial: (_to, hear) => { calls++; heard = hear(line); return () => heard.gone(); }, close: () => {} }; });
+  ready(true);
+  heard.got({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who: 'me', fp: 'mac-fp' }) });
+  for (let i = 0; i < 100 && said.at(-1) !== 'on'; i++) await new Promise((r) => setImmediate(r));
+  assert.equal(said.at(-1), 'on');
+  heard.got({ t: 'busy' });
+  await new Promise((r) => setImmediate(r));
+  assert.deepEqual(said, ['on', 'busy']);
+  ready(true);
+  assert.equal(calls, 1);
 });

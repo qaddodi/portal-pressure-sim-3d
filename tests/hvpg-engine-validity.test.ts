@@ -44,8 +44,8 @@ test('every preset: the worker\'s fingerprint carries the engine\'s own verdict,
 
 test('where the old guess and the engine part, the page follows the engine', async () => {
   const [rOnly, all] = await fps([
-    { preset: 'cirrhosis', params: { thrombus: { RHV_IVC: 1 } } },
-    { preset: 'cirrhosis', params: { thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } } },
+    { preset: 'cirr-comp', params: { thrombus: { RHV_IVC: 1 } } },
+    { preset: 'cirr-comp', params: { thrombus: { RHV_IVC: 1, MHV_IVC: 1, LHV_IVC: 1 } } },
   ]);
   // (the right vein alone shut: the guess said "Not measurable"; the engine reads the middle vein)
   assert.equal(rOnly!.hvpgValid, true, 'the engine reads another vein');

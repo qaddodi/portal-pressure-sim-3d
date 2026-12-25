@@ -1,5 +1,6 @@
 // The timeline's rules, as createTimeline has them (src/ui/timeline.js): a change is debounced into one entry, an action or a jump is its own, an event is an
 // entry, going back keeps later entries ahead until something new happens, Undo and Redo walk the restorable ones, a reset drops every timer of the history before it.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Timeline, DEBOUNCE_MS, fmtClock, captureFrame, type Snap, type TimelineHost } from '../src/ui/timeline/model.ts';
@@ -16,7 +17,7 @@ function rig() {
   let snapFails = false;
   const host: TimelineHost = {
     snapshot: async () => (snapFails ? null : { t: frame.t, day: frame.day, params: structuredClone(params) }),
-    restore: (s) => { restored.push(s); params = structuredClone(s.params as Record<string, number>); },
+    restore: (s) => { restored.push(s); params = structuredClone(s.params as object as Record<string, number>); },
     frame: () => frame, params: () => params,
     advance: (d) => { advanced.push(d); },
     scenarioLabel: () => 'Healthy',
@@ -68,7 +69,7 @@ test('Undo flushes a change being typed in, goes back one entry; Redo goes forwa
   r.set({ a: 2 }, { t: 7 }); r.tl.recordAction('1 L crystalloid'); await r.tick(100);
   assert.equal(r.tl.count(), 2); assert.equal(r.tl.canUndo(), true); assert.equal(r.tl.canRedo(), false);
   assert.equal(r.tl.undo(), 'Band (EVL) placed: 1 of 4.');
-  assert.deepEqual((r.restored.at(-1)!.params as { a: number }).a, 1);
+  assert.deepEqual((r.restored.at(-1)!.params as object as { a: number }).a, 1);
   assert.equal(r.tl.canRedo(), true);
   assert.equal(r.tl.isFuture(2), true);
   assert.equal(r.tl.redo(), '1 L crystalloid');
@@ -143,7 +144,7 @@ test('fmtClock: minutes and seconds on the first day, the day count after', () =
 
 test('captureFrame copies the arrays: the pinned moment stays what it was', () => {
   const f = { P: new Float32Array([1, 2]), Pf: new Float32Array([1, 2]), Q: new Float32Array([3]), Qf: new Float32Array([3]), D: new Float32Array([4]), ext: new Float32Array([0]), metrics: { hvpg: 10 }, events: [{}], params: { x: 1 } } as unknown as EngineFrame;
-  const c = captureFrame(f, { x: 1 });
+  const c = captureFrame(f, { x: 1 } as object as Params);
   f.P[0] = 99; f.metrics.hvpg = 1;
   assert.equal(c.P[0], 1); assert.equal(c.frame.P[0], 1); assert.equal(c.metrics.hvpg, 10); assert.deepEqual(c.frame.events, []);
 });

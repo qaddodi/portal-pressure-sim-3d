@@ -38,7 +38,7 @@ test('hashData moves a chunk\'s map with its text: a place after the renamed dat
   const dist = mkdtempSync(join(tmpdir(), 'dist-'));
   mkdirSync(join(dist, 'assets')); mkdirSync(join(dist, 'anatomy'));
   const text = 'f("anatomy/skins.bin");g()';
-  writeFileSync(join(dist, 'assets/main-abc.js'), text); writeFileSync(join(dist, 'index.html'), '<html><head></head></html>');
+  writeFileSync(join(dist, 'assets/main-abc.js'), text); writeFileSync(join(dist, 'index.html'), '<html><head><template id="pps-figure-data"></template></head></html>');
   writeFileSync(join(dist, 'anatomy/skins.bin'), 'S');
   const g = text.indexOf('g()');
   const mappings = [[0, 0, 0, 0], [g, 0, 0, 30]].map(encodeSegment).join(',');

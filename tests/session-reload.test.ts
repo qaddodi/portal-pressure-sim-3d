@@ -1,9 +1,11 @@
 // The session survives a reload (review F-25, REL-11): what is written, how it is read back, what a reload does with it, and the place in a talk. The record's rules are Node-only
 // (patients/session-store.ts); the round trip runs the engine's own core on this thread, as tests/switch-undo-e2e.test.ts does.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { Engine } from '../src/engine/hales/portal/engine.js';
+import { SESSION_NAMES } from '../src/ui/shell/clear-data.ts';
 import { Timeline, type Entry, type Snap, type TimelineHost } from '../src/ui/timeline/model.ts';
 import {
   SESSION_KEY, BUDGET, slimTimeline, encodeSession, decodeSession, restoreWanted, worthRestoring, type SavedFree, type SavedSession,
@@ -14,12 +16,11 @@ const entry = (id: number, extra: Partial<Entry> = {}): Entry => ({ id, kind: 'c
 const free = (over: Partial<SavedFree> = {}): SavedFree => {
   const snap = snapOf('cirr-decomp-tips');
   return { presetId: 'cirr-decomp-tips', patientId: 'cirr-decomp-tips', label: 'Decompensated cirrhosis with a TIPS', snap, view: 'anatomic',
-    timeline: { entries: [entry(1, { kind: 'start', snap }), entry(2, { snap })], cursor: -1, baseline: snap.params, trimmed: false }, base: { id: 'cirr-decomp-tips', params: snap.params }, days: [{ day: 0, v: { x: 1 } }], ...over };
+    timeline: { entries: [entry(1, { kind: 'start', snap }), entry(2, { snap })], cursor: -1, baseline: snap.params, trimmed: false }, base: { id: 'cirr-decomp-tips', params: snap.params as Params }, days: [{ day: 0, v: { x: 1 } }], ...over };
 };
 
 test('the record is this tab\'s own and has one name', () => {
   assert.equal(SESSION_KEY, 'pps3d.session');
-  assert.ok(SESSION_KEY.startsWith('pps3d.'), 'Clear my data on this device removes every key with the app\'s prefix, session storage included');
 });
 
 test('a moment the model saved goes through the record and the model takes it back as it was', () => {
@@ -114,7 +115,7 @@ test('the session is written after anything changes, every few seconds while the
   for (const re of [/timeline\.onChange\(touch\)/, /onParamsChange\(touch\)/, /s\.view !== p\.view \|\| s\.patientId !== p\.patientId/, /s\.pos\.stop !== p\.pos\.stop \|\| s\.deck !== p\.deck/, /visibilitychange/, /pagehide/, /clock\.every\(/]) assert.match(w, re);
   assert.doesNotMatch(w, /setTimeout|setInterval|performance\.now|requestAnimationFrame/, 'one clock, one source of time');
   const o = src('ui/shell/open-link.ts');
-  assert.match(o, /try \{ await openFromAddress\(search\); \} finally \{ startSessionKeep\(\); \}/, 'the keeper starts after the restore decision, so a write of the fresh page never replaces the record');
+  assert.match(o, /try \{ await openFromAddress\(search\); \} finally \{ linkLanded\(\); startSessionKeep\(\); \}/, 'the keeper starts after the restore decision, so a write of the fresh page never replaces the record');
 });
 
 test('an address that names a patient or a talk wins, except where it names the very one the session was in; a talk\'s own slide beats the one in its link', () => {
@@ -128,5 +129,5 @@ test('an address that names a patient or a talk wins, except where it names the 
 
 test('Reset everything and Clear my data on this device forget the kept session', () => {
   assert.match(src('ui/shell/reset.ts'), /sessionStorage\.removeItem\(SESSION_KEY\)/);
-  assert.match(src('ui/shell/Pages.tsx'), /Object\.keys\(sessionStorage\)\) if \(k\.startsWith\(STORAGE_PREFIX\)\) sessionStorage\.removeItem\(k\)/);
+  assert.ok((SESSION_NAMES as readonly string[]).includes(SESSION_KEY), 'by name: the site\'s own prefix does not match it (tests/pages.test.ts runs the clear)');
 });

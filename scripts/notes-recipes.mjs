@@ -17,11 +17,13 @@ const lays = Number(opt('lays', 90)), weight = Number(opt('weight', 1)), margin 
 const file = `${REPO}/src/ui/deck/notes-recipes.json`;
 const limits = JSON.parse(readFileSync(`${REPO}/tests/notes-hole-ceiling.json`, 'utf8')).talks;
 
+/** @typedef {{ of: Required<import('../src/ui/deck/notes-lay-base.ts').SheetsOf>, flat: boolean }} Chosen */
+
 /** In the page: writes the notes of `id` and searches their layout against `limit`; returns the recipe and what its pages hold. */
 async function search([id, figs, limit, lays, weight, margin, alts]) {
-  await import('/src/boot/started.ts');
-  const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
-  const h = await import('/src/ui/deck/handout.ts');
+  await import(/** @type {string} */ ('/src/boot/started.ts'));
+  const { loadDeck } = await /** @type {Promise<typeof import('../src/ui/deck/deck-of.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/deck-of.ts')));
+  const h = await /** @type {Promise<typeof import('../src/ui/deck/handout.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/handout.ts')));
   const html = await h.handoutPage(loadDeck(id), new Map(Object.entries(figs)));
   document.open(); document.write(html); document.close();
   const area = (r) => (r.x1 - r.x0) * (r.y1 - r.y0), largest = (hs) => Math.max(0, ...hs.map(area));
@@ -36,9 +38,11 @@ async function search([id, figs, limit, lays, weight, margin, alts]) {
   };
   // (the sheets with the largest holes are taken apart first)
   const spots = (o) => o.holes.map((hs, i) => i).filter((i) => o.holes[i].length)
-    .sort((a, b) => (largest(o.holes[b]) > room.mm2) - (largest(o.holes[a]) > room.mm2) || o.holes[b].length * 1500 + largest(o.holes[b]) - o.holes[a].length * 1500 - largest(o.holes[a]));
+    .sort((a, b) => /** @type {number} */ (/** @type {unknown} */ (largest(o.holes[b]) > room.mm2)) - /** @type {number} */ (/** @type {unknown} */ (largest(o.holes[a]) > room.mm2)) ||
+      o.holes[b].length * 1500 + largest(o.holes[b]) - o.holes[a].length * 1500 - largest(o.holes[a]));
   // (the app's first laying, which the search starts beside: its figure sizes are the ones every version is held to)
   const own = { spare: () => false };
+  /** @type {import('../src/ui/deck/notes-recipe.ts').Search} */
   const s = { lays, weight, alts, back: 5, cost, spots, own };
   // (laid in turns, so the tab can throw away the layings it is done with: in one go a long search runs out of memory)
   let turn = performance.now();
@@ -51,17 +55,22 @@ async function search([id, figs, limit, lays, weight, margin, alts]) {
  *  the same pages, every column with the same words (`exact`: to the last measure; a figure tried at another size beside it can leave a column a millimetre or so apart). `kept`: the record the talk has (it stands, if the talk is still laid by it). */
 const OWN_LAYS = [1, 2, 4, 8];
 async function ownLayout([id, figs, kept, OWN_LAYS, limit, anew]) {
-  await import('/src/boot/started.ts');
-  const { loadDeck } = await import('/src/ui/deck/deck-of.ts'), h = await import('/src/ui/deck/handout.ts'), { recipeFrom } = await import('/src/ui/deck/notes-recipe.ts');
-  const { blocksOf } = await import('/src/ui/deck/notes-model.ts'), { BLANK_AIM } = await import('/src/ui/deck/notes-pages.ts'), { bare, talkSig } = await import('/src/ui/deck/figures/first-page.ts');
-  const d = await loadDeck(id), html = await h.handoutPage(d, new Map(Object.entries(figs)));
-  const { sheetHoles } = await import('/src/ui/deck/notes-holes.ts'), { HOLE_MM } = await import('/src/ui/deck/notes-lay-base.ts');
+  await import(/** @type {string} */ ('/src/boot/started.ts'));
+  const { loadDeck } = await /** @type {Promise<typeof import('../src/ui/deck/deck-of.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/deck-of.ts'))),
+    h = await /** @type {Promise<typeof import('../src/ui/deck/handout.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/handout.ts'))), {
+    recipeFrom } = await /** @type {Promise<typeof import('../src/ui/deck/notes-recipe.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-recipe.ts')));
+  const { blocksOf } = await /** @type {Promise<typeof import('../src/ui/deck/notes-model.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-model.ts'))), {
+    BLANK_AIM } = await /** @type {Promise<typeof import('../src/ui/deck/notes-pages.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-pages.ts'))), {
+    bare, talkSig } = await /** @type {Promise<typeof import('../src/ui/deck/figures/first-page.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/figures/first-page.ts')));
+  const d = /** @type {import('../src/decks/schema.ts').Deck} */ (await loadDeck(id)), html = await h.handoutPage(d, new Map(Object.entries(figs)));
+  const { sheetHoles } = await /** @type {Promise<typeof import('../src/ui/deck/notes-holes.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-holes.ts'))), {
+    HOLE_MM } = await /** @type {Promise<typeof import('../src/ui/deck/notes-lay-base.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-lay-base.ts')));
   const lay = async (as, most = 1) => {
     const f = document.body.appendChild(document.createElement('iframe')); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:2000px;height:1400px;border:0;visibility:hidden';
-    const w = f.contentWindow; w.document.open(); w.document.write(html); w.document.close(); await w.document.fonts.ready;
+    const w = /** @type {Window} */ (f.contentWindow); w.document.open(); w.document.write(html); w.document.close(); await w.document.fonts.ready;
     let k = 0; const t = performance.now();
     await h.layOutSheets(w, { watch: { laying: () => { k++; }, spare: () => k < most }, ...as });
-    const sheets = [...w.document.querySelectorAll('.sheet')], text = sheets.map((x) => x.outerHTML.replace(/data:image[^"]+/g, '')
+    const sheets = /** @type {HTMLElement[]} */ ([...w.document.querySelectorAll('.sheet')]), text = sheets.map((x) => x.outerHTML.replace(/data:image[^"]+/g, '')
       // (one style may be written two ways: "--wide: 558;" and "--wide:558")
       .replace(/style="([^"]*)"/g, (_, c) => `style="${c.replace(/\s*([:;])\s*/g, '$1').replace(/;$/, '')}"`)).join('\n');
     const out = { ms: Math.round(performance.now() - t), lays: k, pages: sheets.length, text, cols: sheets.map((x) => [...x.querySelectorAll('.col, .plate-band')].map((c) => c.textContent).join('|')).join('\n'), holes: sheets.flatMap((x, i) => sheetHoles(x, HOLE_MM, i === sheets.length - 1) ?? []),
@@ -77,23 +86,24 @@ async function ownLayout([id, figs, kept, OWN_LAYS, limit, anew]) {
     let least = stands ? costOf(again1) : Infinity;
     // (a slow device stops after a laying or two, a quick one after eight: each is a layout the app prints today, and the one with the least blank paper is kept)
     for (const most of stands ? OWN_LAYS.slice(0, -1) : OWN_LAYS) {
-      const found = {}, x = await lay({ recipe: null, chosen: found }, most), c = costOf(x);
+      const found = /** @type {Chosen} */ ({}), x = await lay({ recipe: null, chosen: found }, most), c = costOf(x);
       console.log(`[recipe] ${id}, ${x.lays} layings: ${x.pages} pages, ${x.holes.length} holes, cost ${c.toFixed(1)}`);
       if (c < least - 1e-9) { least = c; first = x; recipe = recipeFrom(found.of.rule, found.flat, found.of.plan); blanks = found.of.blanks; }
       if (x.lays < most) break;
     }
   }
   // (searched beside others, a version can break a line apart from the same one laid alone: the next sheet is recorded where the pass starts it. `over`: how many pages may pass the blank aim)
+  /** @type {Chosen | undefined} */
   let chosen;
   for (let i = 0; i < 4; i++) {
-    chosen = {}; await lay({ recipe: { ...recipe, over: undefined }, chosen, watch: { spare: () => false } });
+    chosen = /** @type {Chosen} */ ({}); await lay({ recipe: { ...recipe, over: undefined }, chosen, watch: { spare: () => false } });
     if (!chosen.of.missed) break;
     recipe = recipeFrom(chosen.of.rule, chosen.flat, chosen.of.plan);
   }
-  recipe = { ...recipe, over: chosen.of.blanks.slice(0, -1).filter((b) => b > BLANK_AIM).length };
+  recipe = { ...recipe, over: /** @type {Chosen} */ (chosen).of.blanks.slice(0, -1).filter((b) => b > BLANK_AIM).length };
   const again = await lay({ recipe }), one = again.cols === first.cols && again.pages === first.pages,
     // (or a column of a sheet breaks elsewhere, and no sheet is emptier)
-    same = one || (again.pages === first.pages && !!blanks && chosen.of.blanks.every((b, i) => b <= blanks[i] + 0.001)), exact = again.text === first.text;
+    same = one || (again.pages === first.pages && !!blanks && /** @type {Chosen} */ (chosen).of.blanks.every((b, i) => b <= blanks[i] + 0.001)), exact = again.text === first.text;
   // (a block is numbered by its first slide: "4–5" is block 4)
   const open = new Set(blocksOf(d).filter((b) => again.heads.includes(b.at + 1)).map((b) => b.parts[0].id));
   const page = { words: talkSig(d), pages: again.pages, figs: Object.fromEntries(Object.entries(figs).filter(([k]) => open.has(k.split('#')[0])).map(([k, v]) => [k, bare(v)])) };
@@ -138,7 +148,7 @@ try {
       if (!out) all.talks[id] = res.recipe;
       writeFileSync(to, `${JSON.stringify(all)}\n`);
       say(`recorded; ${JSON.stringify(res.found)} against ${JSON.stringify(limits[id])}`);
-    } catch (e) { failed = true; say(`FAILED ${String(e?.message ?? e).slice(0, 300)}`); } finally { await ctx.close(); }
+    } catch (e) { failed = true; say(`FAILED ${String(/** @type {Error} */ (e)?.message ?? e).slice(0, 300)}`); } finally { await ctx.close(); }
   }
 } finally { await browser.close(); await srv.close(); }
 process.exit(failed ? 1 : 0);

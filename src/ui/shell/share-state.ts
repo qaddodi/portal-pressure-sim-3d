@@ -32,7 +32,13 @@ export interface Extras {
   /** what was changed from the patient's own settings: the sliders (the share link's `params`, a nested difference, not the whole tree) */
   params?: Record<string, unknown>;
 }
-export interface PacketState { v: number; preset: string | null; script?: string; slide?: number; x: Extras; /** the last 60 s of what asked the figure to change (src/scene/intent-log.ts); in the packet, never in the link */ log?: unknown[] }
+export interface PacketState {
+  v: number; preset: string | null; script?: string; slide?: number; x: Extras;
+  /** the slide's id, which the link names when the screen has one */
+  at?: string;
+  /** the last 60 s of what asked the figure to change (src/scene/intent-log.ts); in the packet, never in the link */
+  log?: unknown[];
+}
 
 const UNSAFE = new Set(['__proto__', 'constructor', 'prototype']);
 const KEY = /^[\w .:-]{1,48}$/;
@@ -118,7 +124,7 @@ export function captureState(app: AppSnapshot, extra: { figure?: Record<string, 
   // (in a talk the slide sets the patient's settings itself, so the sliders are not part of the link)
   if (extra.params && app.mode !== 'deck') x.params = extra.params;
   const state: PacketState = { v: STATE_V, preset: app.patient, x: cleanExtras(x) };
-  if (app.mode === 'deck' && app.deck?.id) { state.script = app.deck.id; state.slide = app.deck.number; }
+  if (app.mode === 'deck' && app.deck?.id) { state.script = app.deck.id; state.slide = app.deck.number; if (app.deck.slideId) state.at = app.deck.slideId; }
   return state;
 }
 
@@ -128,8 +134,11 @@ const unb64 = (s: string) => decodeURIComponent(escape(atob(s.replace(/-/g, '+')
 /** The address for a state: the page's own path, the deep link, and `#x=` for the rest. */
 export function stateLink(state: PacketState, base: string): string {
   const u = new URL(base);
-  for (const k of ['script', 'slide', 'preset', 'home', 'back']) u.searchParams.delete(k);
-  if (state.script) { u.searchParams.set('script', state.script); u.searchParams.set('slide', String(state.slide || 1)); } else if (state.preset) u.searchParams.set('preset', state.preset);
+  for (const k of ['script', 'slide', 'slideId', 'at', 'preset', 'home', 'back']) u.searchParams.delete(k);
+  if (state.script) {
+    u.searchParams.set('script', state.script);
+    if (state.at) u.searchParams.set('at', state.at); else u.searchParams.set('slide', String(state.slide || 1));
+  } else if (state.preset) u.searchParams.set('preset', state.preset);
   const x = cleanExtras(state.x);
   u.hash = Object.keys(x).length ? `#x=${b64(JSON.stringify(x))}` : '';
   return u.href;
@@ -143,7 +152,10 @@ export function readStateLink(href: string): PacketState {
   try { x = m ? cleanExtras(JSON.parse(unb64(m[1]!))) : {}; } catch { x = {}; }
   const out: PacketState = { v: STATE_V, preset: u.searchParams.get('preset') && ID.test(u.searchParams.get('preset')!) ? u.searchParams.get('preset') : null, x };
   const script = u.searchParams.get('script');
-  if (script && /^[\w-]{1,60}$/.test(script)) { out.script = script; out.slide = Math.max(1, parseInt(u.searchParams.get('slide') ?? '', 10) || 1); }
+  if (script && /^[\w-]{1,60}$/.test(script)) {
+    out.script = script; out.slide = Math.max(1, parseInt(u.searchParams.get('slide') ?? '', 10) || 1);
+    const at = u.searchParams.get('at'); if (at && /^[\w-]{1,120}$/.test(at)) out.at = at;
+  }
   return out;
 }
 

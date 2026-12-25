@@ -1,3 +1,5 @@
+// @ts-check
+
 // Accordions that open and shut by transform: a drawer, never a height eased.
 //
 // An answer under its question (a slide's checklist), a tapped ⓘ's text under its slider, a menu row's preview under the row: each
@@ -17,17 +19,18 @@
 import { EASE_ARRIVE } from '../readings-dom.ts';
 import { reduceMotionMQ } from '../readings-dom.ts';
 
-const runs = new WeakMap();
+const runs = /** @type {WeakMap<Element, { anims: Animation[], closing: boolean }>} */ (new WeakMap());
 const reduced = () => typeof matchMedia === 'function' && reduceMotionMQ.matches;
 
 /** The elements after `item` that its height pushes: its later siblings and its ancestors' later siblings, up to `root`. */
-export function followers(item, root) {
+export function followers(/** @type {Element} */ item, /** @type {Element | null} */ root) {
   const out = [];
-  for (let n = item; n && n !== root; n = n.parentElement) for (let s = n.nextElementSibling; s; s = s.nextElementSibling) out.push(s);
+  for (let n = /** @type {Element | null} */ (item); n && n !== root; n = n.parentElement) for (let s = n.nextElementSibling; s; s = s.nextElementSibling) out.push(s);
   return out;
 }
 
-export function slideFold({ item, inner, root, open, set, ms }) {
+export function slideFold(/** @type {{ item: Element, inner: HTMLElement | null, root: Element | null, open: boolean, set: (on: boolean) => void, ms: number }} */
+  { item, inner, root, open, set, ms }) {
   const was = runs.get(item);
   if (was) { runs.delete(item); for (const a of was.anims) a.cancel(); if (was.closing) set(false); }
   if (reduced() || !inner?.animate) { set(open); return; }
@@ -35,7 +38,7 @@ export function slideFold({ item, inner, root, open, set, ms }) {
   const H = inner.offsetHeight;   // (once, at the tap)
   if (!H) { if (!open) set(false); return; }
   const up = { transform: `translateY(${-H}px)`, opacity: 0 }, rest = { transform: 'none', opacity: 1 };
-  const o = { duration: ms, easing: EASE_ARRIVE, fill: open ? 'none' : 'forwards' };
+  const o = { duration: ms, easing: EASE_ARRIVE, fill: /** @type {FillMode} */ (open ? 'none' : 'forwards') };
   const anims = [inner.animate(open ? [up, rest] : [rest, up], o)];
   for (const f of followers(item, root)) anims.push(f.animate(open ? [{ transform: `translateY(${-H}px)` }, { transform: 'none' }] : [{ transform: 'none' }, { transform: `translateY(${-H}px)` }], { ...o, composite: 'add' }));
   const run = { anims, closing: !open };

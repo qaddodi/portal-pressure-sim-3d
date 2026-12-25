@@ -18,7 +18,7 @@ export function stentControls(id: string): StentCtl[] {
   if (c) return c;
   const e = edgeById(id), kind = kindOf(e);
   if (!e || !kind) return [];   // alloc-rare: not a stent
-  const k = id === 'TIPS' || id === 'DIPS' ? id.toLowerCase() : null;
+  const k: 'tips' | 'dips' | null = id === 'TIPS' ? 'tips' : id === 'DIPS' ? 'dips' : null;
   const geo = (p: Params) => geomOf(p, id, kind) as StentGeom;   // alloc-rare: read on a control's own event or a params change, never in a frame
   const dOf = (p: Params): number => (kind === 'tips' ? p.tips.d : kind === 'dips' ? p.dips.d : p.customShunts?.[id] || 10);
   const mm = (v: number) => lumenShown(dOf(currentParams()) * (1 - v)).toFixed(1);   // (the lumen left on its 0.5 mm step)

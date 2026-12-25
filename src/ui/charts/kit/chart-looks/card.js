@@ -1,14 +1,18 @@
+// @ts-check
+
 // The deck's own diagrams (docs/chart-looks-in-code-plan.md WP11a): presenter.js's still column (hosts 'col'), the SAAG map ('quad') and the
 // two walls ('walls'). Written by hand from app.css's .pz-col .c-*, .pzq-* and .pzw-* model rules in cascade order (the old line numbers
 // beside each entry), those rules deleted in the same change. The cards' page elements (.pzt-*, .pz-quads li, .pzw-t/-s/-c/-c2, the panels)
 // are HTML and keep their rules. A word's size is its font-size attribute (presenter's fsOf), so no entry sets one. Pieces with no look of
 // their own (the root, groups, clip paths) are named here too, empty, so the picture asks the page nothing about them.
 import { tok, mix, ease } from './dsl.js';
+/** @import { Props } from './types.d.ts' */
 
 const NONE = { base: {} };
 const REDUCE = [{ motion: 'reduce' }, { ease: { opacity: null, transform: null } }];   // 2159 .pz-col * { transition: none !important }
 // A part of the column that comes in once the card is in (the class `in` on the model's root): a strength 0 until then, after its delay.
-const COMES = (base, delay) => ({ state: { on: 'class:in' }, base: { ...base, opacity: 0, ease: { opacity: ease('surface', undefined, delay) } }, when: [[{ on: true }, { opacity: 1 }], REDUCE] });
+const COMES = (/** @type {Props} */ base, /** @type {number} */ delay) => ({
+  state: { on: 'class:in' }, base: { ...base, opacity: 0, ease: { opacity: ease('surface', undefined, delay) } }, when: [[{ on: true }, { opacity: 1 }], REDUCE] });
 const WEDGE76 = mix('srgb', tok('tr-wedge'), 76, tok('surface'));
 const HV46 = mix('srgb', tok('tr-hv'), 46, tok('surface'));
 // 2392 --pzq-1..4 (the tints of the SAAG map's quadrants; the page keeps the same four for the numbered rows beside it)

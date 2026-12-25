@@ -22,16 +22,19 @@ concurrency:
   group: gate-${{ github.ref_name }}
   cancel-in-progress: false
 
+# (each job asks for what it uses: the runners that execute the tests can write nothing)
 permissions:
   contents: read
-  # statuses: the result on the commit; actions: starts main's deploy once the gate has passed its code
-  statuses: write
-  actions: write
 
 jobs:
   # one commit and one base for every runner, taken once: the branch may move while they start
   plan:
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # the green commit to judge against, and whether this commit's chart bake is done
+      statuses: read
+      actions: read
     # (it waits for this commit's chart bake, up to BAKE_WAIT_SECONDS in scripts/gate-result.mjs, so the gate judges once)
     timeout-minutes: 35
     outputs:
@@ -44,7 +47,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
       - id: plan
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -54,6 +57,8 @@ jobs:
   gate:
     needs: plan
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
     # (ten minutes over the gate's own cap, scripts/gate-result.mjs CAP_SECONDS: the gate ends itself and says what was running; this only stops a hung runner)
     timeout-minutes: 105
     strategy:
@@ -77,9 +82,10 @@ jobs:
           path: preview
           # (the whole history: the gate judges the push against the base the plan picked, and the lint against the fork point)
           fetch-depth: 0
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
       - name: Restore node_modules
         id: modules
         uses: actions/cache/restore@v4
@@ -132,6 +138,11 @@ jobs:
     needs: [plan, gate]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      # the result on the commit, and the start of main's deploy once the gate has passed its code
+      statuses: write
+      actions: write
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
@@ -139,7 +150,7 @@ jobs:
           ref: ${{ needs.plan.outputs.head }}
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.23.5
       - name: Write the verdict
         env:
           GITHUB_TOKEN: ${{ github.token }}

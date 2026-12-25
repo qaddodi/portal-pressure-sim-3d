@@ -25,6 +25,14 @@ export const settingsBuildRow = (label: string, newer: string | null, busy: bool
 
 /** This copy's service worker scope and cache-name prefix (`pps3d@`). */
 export const cachePrefix = (href: string) => `pps3d@${new URL('./', href).pathname}@`;
+/** The link to what is on the screen, saying too that the menu is open (at Present or Patients), so a reload comes back to it. */
+export function withMenu(state: string, tab: 'present' | 'patients' | null): string {
+  if (!tab) return state;
+  const u = new URL(state);
+  u.searchParams.set('home', tab);
+  return u.href;
+}
+
 /** The address to reload to: this page's own, with `r` set to now, and (when `state` is given: the link to what is on the screen, share-wire.ts shareLinkNow) the talk and slide, or the
  *  patient with its settings, view, selection and camera, in place of whatever the address said when the page was opened (the page's address does not follow the screen, so reloading it
  *  alone went back to where the page had started: Mohammad, 20 Nov, "when I hit the preview pill to refresh we should be in the same slide again"). The page's other query words stay. */
@@ -32,8 +40,8 @@ export function reloadUrl(href: string, now: number, state?: string | null): str
   const u = new URL(href);
   if (state) {
     const s = new URL(state, href);
-    for (const k of ['script', 'slide', 'preset', 'home']) u.searchParams.delete(k);
-    for (const k of ['script', 'slide']) { const v = s.searchParams.get(k); if (v != null) u.searchParams.set(k, v); }
+    for (const k of ['script', 'slide', 'slideId', 'at', 'preset', 'home']) u.searchParams.delete(k);
+    for (const k of ['script', 'slide', 'at', 'home']) { const v = s.searchParams.get(k); if (v != null) u.searchParams.set(k, v); }
     u.hash = s.hash;
   }
   u.searchParams.set('r', String(now));

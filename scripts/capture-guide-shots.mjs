@@ -40,7 +40,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     document.getElementById('guide-hl')?.remove();
     if (!s) return;
     const el = document.querySelector(s); if (!el) return;
-    const r = el.getBoundingClientRect(), col = getComputedStyle(document.getElementById('preview-badge')).backgroundColor;
+    const r = el.getBoundingClientRect(), col = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById('preview-badge'))).backgroundColor;
     const d = document.createElement('div'); d.id = 'guide-hl';
     d.style.cssText = `position:fixed;z-index:99999;pointer-events:none;border:2.5px solid ${col};border-radius:10px;left:${r.x - pad}px;top:${r.y - pad}px;width:${r.width + 2 * pad}px;height:${r.height + 2 * pad}px;`;
     document.body.appendChild(d);
@@ -75,7 +75,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const shot = (await p.screenshot()).toString('base64');
   const cands = await p.evaluate(async ([b64, tx, ty, dsf, H, W]) => {
     const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
-    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const g = /** @type {CanvasRenderingContext2D} */ (c.getContext('2d')); g.drawImage(img, 0, 0);
     const d = g.getImageData(0, 0, c.width, c.height).data, out = [];
     for (let y = 100 * dsf; y < (H - 220) * dsf; y += 3) for (let x = 0; x < W * dsf; x += 3) {
       const i = (y * c.width + x) * 4, r = d[i], gg = d[i + 1], bb = d[i + 2];
@@ -85,7 +85,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   }, [shot, target[0], target[1], opts.deviceScaleFactor, H, W]);
   console.log('blue candidates', cands.length, JSON.stringify(cands.slice(0, 3)));
   let hit = false;
-  const which = () => p.evaluate(() => { const e = [...document.querySelectorAll('body *')].find((x) => x.children.length === 0 && (x.textContent || '').trim() === 'Stenosis' && x.getBoundingClientRect().width > 0); if (!e) return ''; const c = e.closest('.card,[class*=vcard],[role=dialog],section,aside') || e.parentElement.parentElement; return (c.innerText || '').trim().slice(0, 40).replace(/\n/g, ' | '); });
+  const which = () => p.evaluate(() => { const e = [...document.querySelectorAll('body *')].find((x) => x.children.length === 0 && (x.textContent || '').trim() === 'Stenosis' &&
+    x.getBoundingClientRect().width > 0); if (!e) return '';
+    const c = /** @type {HTMLElement} */ (e.closest('.card,[class*=vcard],[role=dialog],section,aside') || /** @type {HTMLElement} */ (e.parentElement).parentElement);
+    return (c.innerText || '').trim().slice(0, 40).replace(/\n/g, ' | '); });
   for (let k = 0; k < Math.min(cands.length, 90) && !hit; k += 3) {
     await p.mouse.click(cands[k][0], cands[k][1]); await sleep(2500);
     const w = await which(); if (w) console.log('card', JSON.stringify(w), 'at', cands[k]);
@@ -103,8 +106,17 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const fb = p.getByText('Copy feedback report').first();
   console.log('feedback row', await fb.isVisible().catch(() => false));
   const fr = await fb.evaluate((e) => { const r = (e.closest('button,[role=menuitem],li,a') || e).getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
-  await p.evaluate(([x, y, w, h]) => { const col = getComputedStyle(document.getElementById('preview-badge')).backgroundColor, d = document.createElement('div'); d.id = 'guide-hl'; d.style.cssText = `position:fixed;z-index:99999;pointer-events:none;border:2.5px solid ${col};border-radius:8px;left:${x - 3}px;top:${y - 3}px;width:${w + 6}px;height:${h + 6}px;`; document.body.appendChild(d); }, [fr.x, fr.y, fr.w, fr.h]);
-  if (mac) await p.evaluate(() => { const r = document.getElementById('btnSettings').getBoundingClientRect(), col = getComputedStyle(document.getElementById('preview-badge')).backgroundColor, d = document.createElement('div'); d.style.cssText = `position:fixed;z-index:99999;pointer-events:none;border:2.5px solid ${col};border-radius:10px;left:${r.x - 4}px;top:${r.y - 4}px;width:${r.width + 8}px;height:${r.height + 8}px;`; document.body.appendChild(d); });
+  await p.evaluate(([x, y, w, h]) => {
+    const col = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById('preview-badge'))).backgroundColor, d = document.createElement('div');
+    d.id = 'guide-hl';
+    d.style.cssText = `position:fixed;z-index:99999;pointer-events:none;border:2.5px solid ${col};border-radius:8px;left:${x - 3}px;top:${y - 3}px;width:${w + 6}px;height:${h + 6}px;`;
+    document.body.appendChild(d); }, [fr.x, fr.y, fr.w, fr.h]);
+  if (mac) await p.evaluate(() => {
+    const r = /** @type {HTMLElement} */ (document.getElementById('btnSettings')).getBoundingClientRect(), d = document.createElement('div');
+    const col = getComputedStyle(/** @type {HTMLElement} */ (document.getElementById('preview-badge'))).backgroundColor;
+    d.style.cssText = `position:fixed;z-index:99999;pointer-events:none;border:2.5px solid ${col};border-radius:10px;left:${r.x - 4}px;top:${r.y - 4}px;width:${r.width + 8}px;height:${
+      r.height + 8}px;`;
+    document.body.appendChild(d); });
   await full('5');
   if (mac) await clip('5-settings', W - 480, 0, 480, 270); else await clip('5-settings', 0, Math.max(0, fr.y - 60), 390, 160);
   await b.close();

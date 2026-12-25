@@ -1,7 +1,10 @@
+// @ts-check
+
 // Recurrent or refractory ascites: Baveno VIII 6.3 to 6.11 (hydrothorax 6.7, age ≥70 years 6.8). TIPS first; if it is not possible or not
 // enough, long-term albumin, a transplant discussion, and a home drainage device for a patient who is no transplant candidate.
 // Patient { tips, lt }. The figure-less algorithm: the foot says nothing.
 import { inheritTone } from './helpers.generated.js';
+/** @import { AscitesPatient, Fp, Tool } from '../types.d.ts' */
 
 const tree = inheritTone({
   id: 'root', t: 'Recurrent or refractory ascites', r: 'Consider TIPS', s: 'Discuss TIPS and transplant together. Check renal function first (eGFR, CKD stage).', stmt: '6.3, 6.4, 6.9', tone: 'n', kids: [
@@ -23,24 +26,24 @@ export default {
   cite: '',
   tree,
   mapWords: { tips: ['TIPS'], nt: ['No TIPS'], lt: ['Transplant'], drain: ['Home', 'drain'] },
-  lit(p) {
+  lit(/** @type {AscitesPatient} */ p) {
     const L = new Set(['root']);
     if (p?.tips !== false) L.add('tips');
     else { L.add('nt'); L.add(p?.lt === false ? 'drain' : 'lt'); }
     return L;
   },
   outcomes: ['tips', 'lt', 'drain'],
-  outcomeOf: (L) => ['tips', 'lt', 'drain'].find((k) => L.has(k)) || null,
-  reading(key, p) {
+  outcomeOf: (/** @type {Set<string>} */ L) => ['tips', 'lt', 'drain'].find((k) => L.has(k)) || null,
+  reading(/** @type {string} */ key, /** @type {AscitesPatient} */ p) {
     if (key === 'tips') return { head: 'TIPS', tone: 'ok', stmt: '6.3, 6.5', why: 'Recurrent or refractory ascites, and TIPS is possible.', next: 'Dilate the stent only as far as gives an adequate response, stepwise if ascites does not improve. Discuss transplant at the same time.' };
     if (key === 'lt') return { head: 'Transplant discussion', tone: 'ok', stmt: '6.4, 6.10', why: 'TIPS is not possible or did not help, and the patient is a transplant candidate.', next: 'Meanwhile, long-term albumin may improve ascites control and reduce ascites-related complications.' };
     return { head: 'Home drainage device', tone: 'bad', stmt: '6.11, 6.10', why: 'TIPS is contraindicated or did not work, and the patient is not a transplant candidate.', next: 'A tunneled peritoneal catheter or a low-flow pump, instead of repeated large-volume paracentesis. Long-term albumin may be considered.' };
   },
-  chips(p) {
+  chips(/** @type {AscitesPatient} */ p) {
     const noTips = p?.tips === false;
     return ['Refractory ascites', noTips ? 'No TIPS' : 'TIPS possible', noTips && (p?.lt === false ? 'Not a transplant candidate' : 'Transplant candidate')].filter(Boolean);
   },
-  patientFor(tool, fp) {
+  patientFor(/** @type {Tool<AscitesPatient>} */ tool, /** @type {Fp | null | undefined} */ fp) {
     const b = { ...DEFAULT, ...(tool?.patient || {}) };
     return { tips: b.tips !== false, lt: b.lt !== false };
   },

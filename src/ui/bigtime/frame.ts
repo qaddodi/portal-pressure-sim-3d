@@ -19,7 +19,7 @@ import { MEASURE_OF, HVPG, HE_CUTS, laneOf, nameAt, type LaneId, type Measure } 
 import { causesOf, ON_LINE, type MarkLine, type MedBar, type Tone } from './marks.ts';
 import { maxOf, pointsIn, tickStep, valueAt, type Series } from './record.ts';
 import { linearOf, type Pace } from './pace.ts';
-import { beadRoom, bedsideDays, cursorWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
+import { beadRoom, bedsideDays, chartName, cursorWord, joinedSeries, newestOf, viewVisit, type NowPoint } from './view.ts';
 import { TRACE_KEY_OF } from './measures.ts';
 import { startFrom } from './data.ts';
 import type { Band, RecordSource, Visit } from './reader-types.ts';
@@ -270,7 +270,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
   // (a reading is always said with its name: a bare "12.8" beside four lines read as nobody's, 2 Dec; the room right of the plot widens to the widest, up to its cap below)
   // (the portal gradient is the PSG from the stent's moment on, wherever its name is said: the lane title, its line end, What to graph; 3 Dec audit #20)
   const stent0 = inp.stentAt ?? inp.stentDay;
-  const endWord = (m: Measure, v: number, day = inp.win[1]): string => `${nameAt(m, day, stent0)} ${(m.row ?? m.words)(v)}`;
+  const endWord = (m: Measure, v: number, day = inp.win[1], said?: string): string => { const n = nameAt(m, day, stent0); return `${n === said ? '' : `${n} `}${(m.row ?? m.words)(v)}`; };
   const endMs = MEASURES_ON(inp);
   const L = lead.L, R = lead.R, plotW = W - L - R;
   const [x0, x1] = inp.win, span = Math.max(1e-6, x1 - x0);
@@ -600,10 +600,10 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     rowSpans.set(g, spans);
     // the moment's readings in the title row beside its line, where no line runs: right of it, or left of it near the card's edge; what does not fit is "+N" (owner, 3 Dec, S3)
     if (!titleVal && at >= x0 && at <= x1) {
-      // (the HVPG only under a crosshair: at the header's moment the hero says it, W6 above)
+      // (the HVPG only under a crosshair, the header's hero says it, W6 above; a lane of one series names it at its left already, so its reading is the number alone)
       const ms: Measure[] = [...(g.s.zone && !stentAt(at) && cursor != null && MEASURE_OF.hvpg ? [MEASURE_OF.hvpg] : []), ...g.s.ms.filter((m) => cursor != null || m.id !== 'hvpg')];
-      const ws: { s: string; ink: Rgba }[] = [];
-      for (const m of ms) { const v = readOf(m.id, m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], at); if (v != null) ws.push({ s: endWord(m, v, at), ink: inkOf(pal, m.tok) }); }
+      const ws: { s: string; ink: Rgba }[] = [], solo = parts[1] ? undefined : parts[0]?.name;
+      for (const m of ms) { const v = readOf(m.id, m.id === 'hvpg' ? inp.hvpg : inp.series[m.id], at); if (v != null) ws.push({ s: endWord(m, v, at, solo), ink: inkOf(pal, m.tok) }); }
       const tw = (q: { s: string }) => measure(q.s, fs, 600), GAP = 14, tE = x - 18 + 12;
       const width = (n: number) => ws.slice(0, n).reduce((a, q) => a + tw(q), 0) + GAP * Math.max(0, n - 1);
       const plus = (n: number) => (n < ws.length ? GAP + measure(more(ws.length - n), fs, 600) : 0), xr = Math.max(ax + 10, tE);
@@ -759,7 +759,7 @@ export function bigFrame(inp: BigIn, c: ChartCtx): { frame: Frame; geo: Geo } {
     }
   }
   const f = frame();
-  return { frame: { ...f, label: `Chart, day ${Math.round(x0)} to ${Math.round(x1)}: ${specs.map((s) => [...(s.zone ? ['HVPG'] : []), ...s.ms.map((m) => (m.id === 'ppg' && inp.stentDay != null ? `${PSG.name} (${m.name})` : m.name))].join(', ')).join('; ')}.` }, geo };
+  return { frame: { ...f, label: chartName(x0, x1, specs, inp.stentDay != null ? PSG.name : null) }, geo };
 }
 
 /** The strip under the chart: the whole run as one thin line, the events as ticks, the window between its two grips. */

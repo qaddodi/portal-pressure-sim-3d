@@ -225,8 +225,34 @@ export function containBox(frame: { left: number; top: number; width: number; he
   return { left: frame.left + (frame.width - width) / 2, top: frame.top + (frame.height - height) / 2, width, height };
 }
 
-/** The first phone in keeps the talk until the computer's page is reloaded (his card, 22 Dec): whether `who` may have it, taking it if nobody has. */
-export function createSeat(): (who: string) => boolean {
-  let owner = '';
-  return (who) => (owner ||= who) === who;
+/** How long a line that has called has to prove it holds the code, and how many may be waiting to at once: the rest are closed. */
+export const HELLO_MS = 10000, WAITING_MAX = 4;
+export function createDoor<L extends { close(): void }>(after: (run: () => void) => () => void) {
+  const waiting = new Map<L, () => void>();
+  return {
+    /** False when too many are already waiting: this one is closed at once. */
+    knock(l: L): boolean {
+      if (waiting.size >= WAITING_MAX) { l.close(); return false; }
+      waiting.set(l, after(() => { waiting.delete(l); l.close(); }));
+      return true;
+    },
+    /** It proved itself, or left: no longer waited on. */
+    done(l: L): void { waiting.get(l)?.(); waiting.delete(l); },
+  };
+}
+
+/** The computer's name at the meeting service. */
+export const hostId = (room: string): string => `pps-${room}`;
+
+/** The first phone in keeps the talk (his card, 22 Dec). `before` had it until a reload: it comes back by itself, and another takes its place while the code shows. */
+export function createSeat(before: string | null = null) {
+  let holder: string | null = null;
+  const seat = (who: string, showing = false): boolean => {
+    if (holder !== null && holder !== who && !(showing && holder === before)) return false;
+    holder = who;
+    return true;
+  };
+  /** The phone that has the talk is the one from before the reload. */
+  seat.returned = (): boolean => holder !== null && holder === before;
+  return seat;
 }
