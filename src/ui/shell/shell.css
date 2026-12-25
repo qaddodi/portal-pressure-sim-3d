@@ -151,7 +151,7 @@ html.thumb-ui .app .stage-credit[data-note] { opacity: 0; pointer-events: none; 
 .sh-waitcue.on { opacity: 1; }
 /* the second line of a long wait eases open under the first, so the pill never jumps in size */
 .sh-waitmore { grid-column: 2; display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows var(--d-small) var(--ease-arrive), opacity var(--d-small) var(--ease-arrive); }
-.sh-waitmore > span { min-height: 0; overflow: hidden; font: 500 var(--t-cap) / 1.5 var(--ui); }
+.sh-waitmore > span { min-height: 0; overflow: hidden; color: var(--text-3); font: 500 var(--t-cap) / 1.5 var(--ui); }
 .sh-waitmore.on { grid-template-rows: 1fr; opacity: 1; }
 /* (own pace: the spinner's turn, the 1.1 s) */
 .sh-waitcue i { grid-row: 1 / span 2; flex: none; width: 18px; height: 18px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--text) 12%, transparent); border-top-color: color-mix(in srgb, var(--text) 52%, transparent); animation: pz-spin 1.1s linear infinite; }
