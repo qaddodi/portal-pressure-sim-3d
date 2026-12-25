@@ -234,11 +234,6 @@
   "ipad": 22.5,
   "mouse": 14.5
  },
- ".modes button": {
-  "phone": 26.5,
-  "ipad": 26.5,
-  "mouse": 18.5
- },
  ".nb-views #viewSeg button": {
   "phone": 26.5,
   "ipad": 26.5,

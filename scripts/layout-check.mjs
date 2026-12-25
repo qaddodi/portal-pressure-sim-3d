@@ -4,7 +4,7 @@
 // self-test at speed 20 and prints only the layout findings. Timing findings (frame rates, stalls, fades) are not valid without a GPU and are left out, and said so.
 // Full GPU runs stay for how the figure looks (colour, shape, shaders). The owner's rule 20 still applies: a headless run needs his OK, each time, unless he has said otherwise.
 //
-//   npm run layout-check [-- --sizes iphone,ipad,mac] [--depth quick|full] [--speed 20] [--json] [--print] [--words-top] [--safe 62,0,34,0] [--screen 440x736] [--query k=v] [--out f.json] [--talks a,b] [--changed [ref]] [--share 3/8] [--url <published copy>] (docs/audit.md)
+//   npm run layout-check [-- --sizes iphone,ipad,mac] [--depth quick|full] [--speed 20] [--json] [--print] [--words-top] [--safe 62,0,34,0] [--screen 440x736] [--query k=v] [--out f.json] [--talks a,b] [--changed [ref]] [--share 3/8] [--url <published copy>] [--tap-update] [--tap-write] (docs/audit.md)
 //
 // Exit 0: no layout finding. Exit 1: findings (listed). Exit 2: the run itself failed (no browser, page error).
 import { spawnSync } from 'node:child_process';
@@ -34,6 +34,8 @@ export function parseArgs(argv) {
     else if (a === '--print') o.print = true;
     else if (a === '--cards') o.cards = argv[++i];
     else if (a === '--out') o.out = argv[++i];
+    else if (a === '--tap-update') o.tapUpdate = true;
+    else if (a === '--tap-write') o.tapWrite = true;
     else if (a === '--words-top') o.wordsTop = true;
     else if (a === '--query') o.query = String(argv[++i] ?? '');
     else if (a === '--talks') { o.talks = String(argv[++i] ?? '').split(',').filter(Boolean); if (!o.talks.length) throw new Error('--talks takes talk ids: a,b'); }
@@ -74,6 +76,24 @@ export function layoutFindings(data) {
   return out;
 }
 
+/** Which list of small controls one screen is held to: by what presses it and how much room it has. Pure. */
+export const tapClass = (d) => (!d.touch ? 'mouse' : Math.min(d.w, d.h) < 600 ? (d.w > d.h ? 'phone-side' : 'phone') : d.w > d.h ? 'tablet' : 'tablet-tall');
+
+/** One walk against the list: small controls not listed or shorter than listed, and the list lowered; one the walk did not reach stays. Pure.
+ *  @param {Record<string, number>} sides smallest seen per control @param {number} floor @param {Record<string, number>} [list] */
+export function judgeTapSides(sides, floor, list = {}) {
+  const short = (v) => Math.round(Math.max(0, floor - v) * 10) / 10;
+  const found = [], lowered = { ...list };
+  for (const [key, side] of Object.entries(sides)) {
+    const s = short(side), was = list[key];
+    if (s > 0.5 && was === undefined) found.push({ key, side, was: null });
+    else if (s > 0.5 && s > was + 0.5) found.push({ key, side, was });
+    if (was !== undefined) { if (s <= 0.5) delete lowered[key]; else lowered[key] = Math.min(was, s); }
+  }
+  const measured = Object.fromEntries(Object.entries(sides).map(([k, v]) => [k, short(v)]).filter(([, s]) => s > 0.5));
+  return { found, lowered, measured };
+}
+
 /** The address one size opens. Pure. */
 export const addressOf = (base, o) => `${base}/?layout&audit=here&speed=${o.speed}&depth=${o.depth}${o.talks ? `&talks=${o.talks.join(',')}${o.rest ? '&rest=1' : ''}` : ''}${o.query ? `&${o.query}` : ''}`;
 
@@ -109,6 +129,8 @@ async function main() {
   if (!o.url) spawnSync(process.execPath, [resolve(ROOT, 'scripts/ensure-baked.mjs')], { stdio: 'inherit' });
   const chromium = browserModule('layout-check');
   if (!chromium) return 2;
+  const fs = await import('node:fs'), TAPS = resolve(ROOT, 'tests/tap-measured.json');
+  const lists = fs.existsSync(TAPS) ? JSON.parse(fs.readFileSync(TAPS, 'utf8')) : {};
   const t0 = Date.now();
   const server = await servePage(o.url), base = server.base;
   say(o.url ? `walking ${base}` : 'dev server up');
@@ -157,8 +179,19 @@ async function main() {
       // (--cards <file>: every step's standing cards and their heights, to read card sizes in numbers)
       if (o.cards) (await import('node:fs')).writeFileSync(o.cards, JSON.stringify((part?.rows ?? []).map((r) => ({ group: r.group, label: r.label, cards: r.cardH ?? [] }))));
       const found = layoutFindings(part).map((f) => ({ size: id, ...f }));
+      // the hit boxes the walk saw (src/ui/debug/audit/taps.ts), against the list for this kind of screen
+      const taps = await page.evaluate(() => window.pps.audit.taps()), cls = tapClass(d);
+      const tap = judgeTapSides(taps.sides, taps.floor, lists[cls]);
+      if (o.tapWrite) lists[cls] = tap.measured; else if (o.tapUpdate && lists[cls]) lists[cls] = tap.lowered;
+      if (o.tapWrite || o.tapUpdate) fs.writeFileSync(TAPS, `${JSON.stringify(lists, null, 1)}\n`);
+      if (!Object.keys(taps.sides).length) { failed = true; console.error(`${id}: no control was measured`); }
+      console.log(`${id}: ${Object.keys(taps.sides).length} controls measured, ${Object.keys(tap.measured).length} under ${taps.floor} px`);
+      if (!o.tapWrite) for (const t of tap.found) {
+        const what = `${t.key} is ${t.side} px on its short side, under ${taps.floor}${t.was === null ? ' and not listed' : ` and shorter than listed (${taps.floor - t.was})`}`;
+        found.push({ size: id, step: 'every step', kind: 'tap-size', sev: 'fail', what, where: 'tests/tap-measured.json' });
+      }
       all = all.concat(found);
-      if (o.out) (await import('node:fs')).writeFileSync(o.out, JSON.stringify({ size: id, screen: d, wordsTop: o.wordsTop, safe: o.safe, findings: found,
+      if (o.out) fs.writeFileSync(o.out, JSON.stringify({ size: id, screen: d, wordsTop: o.wordsTop, safe: o.safe, findings: found, taps,
         rows: (part?.rows ?? []).map((r) => ({ group: r.group, id: r.id, label: r.label, names: r.names ?? [], cards: r.cardH ?? [] })) }));
       // (a walk that read nothing is a failed walk, whatever it found)
       if (!part?.rows?.length || (part.coverage ?? []).some((c) => c.reached < c.total)) { failed = true; console.error(`${id}: not every slide was reached: ${(part?.coverage ?? []).filter((c) => c.reached < c.total).map((c) => `${c.deck} ${c.reached} of ${c.total}`).join(', ') || 'no steps'}`); }
