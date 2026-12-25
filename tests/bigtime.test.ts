@@ -460,7 +460,7 @@ test('the day record reads the rest of what the model computes: spleen, platelet
   assert.equal(e.map, m.map); assert.equal(e.app, m.rpp); assert.equal(e.hr, m.hr); assert.equal(e.vx, m.varix.d); assert.equal(e.he, m.heRisk.index); assert.equal(e.habr, m.habr);
   assert.ok(e.spl! > 14 && e.plt! < 150 && e.perf! < 100 && e.map! > 50 && e.hr! > 40 && e.vx! > 2, `a decompensated cirrhosis: big spleen ${e.spl}, low platelets ${e.plt}, low liver flow ${e.perf}%`);
   assert.equal(heWord(e.he!), m.heRisk.label, 'the words of the risk index are the engine\'s own');
-  for (const v of [0.05, 0.19, 0.2, 0.44, 0.45, 0.9]) assert.equal(heWord(v), v < 0.2 ? 'Low' : v < 0.45 ? 'Moderate' : 'High');
+  for (const v of [0.05, 0.19, 0.34, 0.35, 0.44, 0.45, 0.9]) assert.equal(heWord(v), v < 0.35 ? 'Low' : v < 0.45 ? 'Moderate' : 'High');
   core.dispose();
   assert.deepEqual(dayExtras({ metrics: { spleen: { length: 0, platelets: 380 } } }), { plt: 380 }, 'no spleen: no size');
 });
@@ -475,7 +475,7 @@ test('every measure draws in every look and width on its own lane, with its own 
       assert.equal(geo.lanes.map((l) => l.id).join(), 'p,spl,plt,asc,shunt,co,bp,hr,vx,he,habr', `${look} ${w}`);
       // (every cut-off says its word where there is room; on a phone's width a word that would stand over its lane's title row (its name, the moment's reading), or over the cut-off
       // word under it, would be its dashed line alone: 3 Dec audit #11, "High 0.45" was printed across "HE risk (model) 0.31" and "Large varix 5 mm" across "Varix seen 2.5 mm")
-      const cutWords = ['Platelets 150', 'Low liver flow 75%', 'Large shunt 30%', 'MAP 65', 'Large varix 5 mm', 'Varix seen 2.5 mm', 'High 0.45', 'Moderate 0.2'];
+      const cutWords = ['Platelets 150', 'Low liver flow 75%', 'Large shunt 30%', 'MAP 65', 'Large varix 5 mm', 'Varix seen 2.5 mm', 'High 0.45', 'Moderate 0.35'];
       // (owner, 3 Dec, "Taller lane for its words": a lane with cut-offs is tall enough for every one of its words, on every width)
       for (const t of cutWords) assert.ok(words.some((x) => x.s === t), `${look} ${w}: ${t}`);
       const box = (x: (typeof words)[number]) => { const wd = measure(x.s, x.size, x.weight ?? 400), x0 = x.anchor === 'end' ? x.x - wd : x.anchor === 'middle' ? x.x - wd / 2 : x.x; const y0 = x.baseline === 'middle' ? x.y - x.size * 0.5 : x.baseline === 'top' ? x.y : x.y - x.size * 0.8; return { x0, x1: x0 + wd, y0, y1: y0 + x.size }; };

@@ -10,8 +10,8 @@ import { READING_COLOUR } from '../charts/plot/reading-colours.generated.js';
  *  in the words, on the tiles and on every other chart (I-05, C-03 4 Dec). */
 const rc = (k: string): { tok: string; reading: string } => ({ tok: (READING_COLOUR as Record<string, string>)[k]!.replace(/^--/, ''), reading: k });
 
-/** the encephalopathy risk index's words (metrics.js heRisk: Low under 0.2, Moderate under 0.45, else High; the engine keeps the cuts inline, tests/bigtime.test.ts pins these to its label) */
-export const HE_CUTS = Object.freeze({ moderate: 0.2, high: 0.45 });
+/** the encephalopathy risk index's words (metrics.js heRisk: Low under 0.35, Moderate under 0.45, else High (Low was under 0.2 until 25 Dec, his ruling); the engine keeps the cuts inline, tests/bigtime.test.ts pins these to its label) */
+export const HE_CUTS = Object.freeze({ moderate: 0.35, high: 0.45 });
 export const heWord = (v: number): string => (v < HE_CUTS.moderate ? 'Low' : v < HE_CUTS.high ? 'Moderate' : 'High');
 
 export type LaneId = 'p' | 'hvpg' | 'stiff' | 'spl' | 'plt' | 'asc' | 'shunt' | 'co' | 'bp' | 'hr' | 'vx' | 'he' | 'habr';

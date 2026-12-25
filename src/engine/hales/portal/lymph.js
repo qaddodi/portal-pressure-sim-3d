@@ -62,10 +62,10 @@ export const sinusoidPull = (alb, sigH) => { const pic = 25 * (alb / 4); return 
 // `shut` (0 to 1, engine.js starling: the cirrhosis less any pores opened again) is how capillarized the sinusoid wall is. A capillarized wall
 // (basement membrane, lost fenestrae) conducts less water per mmHg (kfCap: the share of kfHep lost at full capillarization), as it holds back
 // more protein (sigH); an open, congested sinusoid (heart, Budd-Chiari, SOS) keeps the healthy liver's conductance.
-export const kfHepOf = (shut = 0) => LYMPH.kfHep * (1 - LYMPH.kfCap * Math.min(1, Math.max(0, shut)));
-export const hepLymphOf = (out, pull, shut = 0) => LYMPH.hepBase + kfHepOf(shut) * Math.max(0, out - pull - LYMPH.hepOffset);
+export const kfHepOf = (shut = 0, L = LYMPH) => L.kfHep * (1 - L.kfCap * Math.min(1, Math.max(0, shut)));
+export const hepLymphOf = (out, pull, shut = 0, L = LYMPH) => L.hepBase + kfHepOf(shut, L) * Math.max(0, out - pull - L.hepOffset);
 /** The push back out of a liver lymph rate: the inverse of hepLymphOf (null at its floor, where the lymph does not tell the push). */
-export const pushOfHepLymph = (hep, pull, shut = 0) => (hep > LYMPH.hepBase + 1e-9 ? (hep - LYMPH.hepBase) / kfHepOf(shut) + pull + LYMPH.hepOffset : null);
+export const pushOfHepLymph = (hep, pull, shut = 0, L = LYMPH) => (hep > L.hepBase + 1e-9 ? (hep - L.hepBase) / kfHepOf(shut, L) + pull + L.hepOffset : null);
 
 // Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
 for (const t of [LYMPH]) deepFreeze(t);

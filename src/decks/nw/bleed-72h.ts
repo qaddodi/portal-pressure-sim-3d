@@ -89,7 +89,7 @@ const BLEED_72H_DATA: CopiedDeck = {
         },
       },
       notes: "The initial hemoglobin may underestimate the acute blood loss, because plasma and red cells are lost together, so it reads near his usual value until "
-        + "the plasma refills over the next day or two. His tachycardia and the history of hematemesis matter more than the first hemoglobin. He is no longer "
+        + "the plasma refills over the next day or two. His pulse and the history of hematemesis matter more than the first hemoglobin. He is no longer "
         + "taking carvedilol, which would have blunted the heart-rate response; on a beta-blocker, a normal heart rate would not reassure. The model shows the "
         + "hemoglobin it will settle to beside the one the lab would report now. Intubation before the endoscopy is for altered consciousness or active "
         + "hematemesis. He goes to an ICU or intermediate care unit. Sources: Baveno VIII 5.5, 5.21.",

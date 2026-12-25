@@ -407,8 +407,9 @@ const PERICARDIAL_FILL = 0.6;   // constriction limits diastolic filling: the he
 //   k: share of the deficit refilled, max: reservoir limit (mL), tau: seconds; cirrhotic vasoplegia (vascular
 //   hyporeactivity to vasoconstrictors) blunts it by up to `cirr`;
 // - the volume afferent (cardiopulmonary receptors and the narrowing pulse pressure): drives the sympathetic tone
-//   per fraction of the patient's own volume lost, before the mean pressure falls.
-export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 1.5, chrono: 0.4 };
+//   per fraction of the patient's own volume lost, before the mean pressure falls. Halved from 1.5 on 25 Dec (his ruling): the
+//   volunteer studies (Johnson 2014, Tomo 2021) rise less than the ATLS classes the first value was fitted to.
+export const RESERVOIR = { k: 0.72, max: 1700, tau: 20, cirr: 0.5, afferent: 0.5, chrono: 0.4 };
 // Extra venous capacitance of cirrhosis, mL per mmHg of rising filling pressure at full splanchnic vasodilation; it grows with the square of the vasodilation.
 // Fitted jointly, 21 Dec 2026, to Umgelter 2008, Hadengue 1992 and Andreu 2002 at an assumed 70 kg (validation/EVIDENCE.md, "Venous capacitance in cirrhosis").
 const VENOUS_RESERVE_C = 90;
@@ -536,14 +537,14 @@ const MAP_SET = 93, MAP_DROP = 14;
 //   circulation back out, so a unit raises the hemoglobin by about 1 g/dL once it has settled, not the 0.4 it adds at once.
 //   `refillTau`: seconds, one time constant (about 90 % back by a day; hb-refill.js REFILL_TAU_S, which the app's Hb plot reads too);
 // - the anemia of chronic liver disease (marrow suppression, chronic loss, shortened red cell life, hypersplenism): the
-//   red cell mass the marrow keeps is a share of the healthy one, lower with the cirrhosis and the spleen's size; most
-//   decompensated patients sit near 10 to 11 g/dL, compensated near 13. `marrowDays`: the anemia's own time constant;
+//   red cell mass the marrow keeps is a share of the healthy one, lower with the cirrhosis and the spleen's size; small, because the
+//   plasma expansion already dilutes (26 Dec, his ruling; Simbrunner 2020: 12.0 at HVPG 18.8, Villanueva 2016: 13.7 to 14.7). `marrowDays`: the anemia's own time constant;
 // - after a bleed or a transfusion the red cell mass returns to the patient's own: the marrow makes up a loss over weeks
 //   (`upDays`, slower the sicker the liver), and transfused cells above it are cleared as they age (`downDays`).
 // blood.rbc keeps the red cell mass as a healthy marrow would hold it (mL; the true mass is marrow × rbc, slow.marrow), and blood.own
 // is the mass the marrow restores it to. The chronic anemia is the calibration's own (every preset was tuned at its hematocrit), so
 // the blood's viscosity reads rbc (hctEq): only a change from the patient's own (a bleed refilled, a transfusion) thins or thickens it.
-export const RED = { refillTau: REFILL_TAU_S, cirr: 0.25, spleen: 0.01, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
+export const RED = { refillTau: REFILL_TAU_S, cirr: 0.05, spleen: 0.002, spleenFrom: 12, min: 0.6, marrowDays: 60, upDays: 30, downDays: 60 };
 // `contr` is derived from `sys` so the two cannot part: the heart carries the extra output at the filling pressure it had, which is what was
 // measured (Clark et al., Am J Obstet Gynecol 1989 [PMID 2603895], ten women at 36 to 38 weeks against 11 to 13 weeks postpartum: systemic resistance
 // down, output and pulse up, and no significant change in central venous pressure, wedge pressure, mean pressure or stroke work; Clapp and Capeless,
@@ -562,7 +563,7 @@ const uterusLevel = (weeks) => Math.pow(clamp(((weeks || 0) - 20) / 20, 0, 1), 1
 // never as the module's table, so the override reaches every read. To make another table tunable, add it here and route its reads the same
 // way. (Code review item 4, 6 Dec 2026: tests had varied REFLEX, CAUDATE and DRUGS by overwriting the shared tables, which every engine in
 // the process then read; the tables are frozen now, core/physiology.js deepFreeze.)
-export const TUNABLE = Object.freeze({ REFLEX, CAUDATE, DRUGS, KID, ALB, PERIT });
+export const TUNABLE = Object.freeze({ REFLEX, CAUDATE, DRUGS, KID, ALB, PERIT, FRAME, DIA, THORAX, LYMPH, HA_TONE, BELLY_LIFT });
 const MODULE_K = Object.freeze({ ...TUNABLE });
 function constantsOf(patch) {
   if (patch == null) return MODULE_K;
@@ -684,7 +685,7 @@ export class Engine {
         // the chest's (diaExt), as Luca 1994 measured the free hepatic pressure following about three quarters of the belly's fall with a tap.)
         this.edgeExt[k] = 'hiatus';
         if (EDGES[k].kind !== 'collateral') {
-          this.liftE[k] = FRAME.REST.abd + FRAME.pcrit;
+          this.liftE[k] = this.K.FRAME.REST.abd + this.K.FRAME.pcrit;
           // (Calibration by construction with the law the solve uses: a held-open crossing whose chest end rests below the hiatus's pressure drains
           // to that pressure (computeG), so its resting resistance is the drop from its belly end to the hiatus at the resting flow, not to its chest end.)
           const e = EDGES[k], Pf = NODES[this.edgeF[k]].P, Pt = NODES[this.edgeT[k]].P, xa = this.liftE[k];
@@ -818,7 +819,7 @@ export class Engine {
       spleen: 11,
       splTone: 1,
       marrow: 1,   // (the share of the healthy red cell mass the marrow keeps, see RED)
-      lymphCap: LYMPH.base,
+      lymphCap: this.K.LYMPH.base,
       ascites: 0,
       ascAlb: null, ascGlob: null,   // ascitic albumin and globulin, g/dL (null: no fluid yet)
       caudate: 1,   // (the caudate lobe's volume, times its own: CAUDATE)
@@ -1212,7 +1213,7 @@ export class Engine {
     // The chest takes THORAX.share of the belly's standing pressure above rest through the diaphragm (no breath's or strain's share: those reach the
     // chest on their own, ppl and vals), so the calm pleural pressure, the atrium's outside pressure and the chest veins' rise as the belly fills.
     const standing = iapFromAscites(this.slow.ascites) + PREGNANCY.iap * uterusLevel(p.gestation) - 5;
-    const chest = this._chestCalm = standing > 0 ? THORAX.share * standing : 0;
+    const chest = this._chestCalm = standing > 0 ? this.K.THORAX.share * standing : 0;
     const pplDev = ppl + vals + chest;
     // (The belly's standing pressure above rest, without the breath's share and a strain's: the liver's tissue ('liv') takes it whole and the hepatic
     // veins ('dia') DIA.share of it. A breath and a strain move them as they moved before the belly's pressure reached them: the hepatic veins with the
@@ -1250,14 +1251,14 @@ export class Engine {
       : kind === 'gas' ? ext[this.ni.GV] : 0;
   }
   /** A node's outside pressure, mmHg absolute (topology.js FRAME step 1): the deviation the tube laws read (ext) plus its compartment's resting pressure. */
-  outsideAbs(i, ext = this.ext) { return ext[i] + (FRAME.REST[NODES[i].ext] ?? 0); }
+  outsideAbs(i, ext = this.ext) { return ext[i] + (this.K.FRAME.REST[NODES[i].ext] ?? 0); }
   /** The share of the atrial wave the liver's own vessels take (BEAT_LIVER): its share, less BEAT_LIVER.fibrosis of it at full cirrhosis (a fibrotic liver takes up the beat: without it the
    *  portal vein's beat pulsatility rose again from cirrhosis 0.85 to 0.98, only because its mean velocity falls, test/portal-beat-cirrhosis.mjs asks it never to grow as the liver stiffens). */
   beatLiver() { return BEAT_LIVER.share * Math.max(0, 1 - BEAT_LIVER.fibrosis * this.params.cirrhosis); }
   /** The outside pressure of the vessels at the diaphragm ('dia': the hepatic veins' outlets, the caudate veins), mmHg above rest: DIA.share of the
    *  belly's standing pressure and the rest of the calm chest's (THORAX), with the belly's breath and strain (iapDev − still). The one formula for it:
    *  ivcAtHepaticVeins reads the same blend, so the PPG's and HVPG's reference and the veins' own outside pressure cannot part as the chest rises. */
-  diaExt(iapDev, still) { return iapDev - (1 - DIA.share) * (still - (this._chestCalm || 0)); }
+  diaExt(iapDev, still) { return iapDev - (1 - this.K.DIA.share) * (still - (this._chestCalm || 0)); }
   /** The outside pressures without this moment's breath and beat (computeExt's swing taken off): where the shown readings start. */
   calmExt(out) {
     const w = this._swing || { ppl: 0, iap: 0, ra: 0 };
@@ -1356,7 +1357,7 @@ export class Engine {
   arterioleR(e, f, t, R, P) {
     const p = this.params, c = this._edge;
     if (e.id === 'A_SPL') R *= (SPLENIC_RX_R[p.splenicRx | 0] ?? 1) / c.bed; else if (e.tone === 'splanchnic') R *= c.gut;
-    R *= e.tone === 'splanchnic' ? c.spl : e.tone === 'systemic' ? c.sys : Math.pow(this._drug.spl, HA_TONE.share) / this.habr;
+    R *= e.tone === 'splanchnic' ? c.spl : e.tone === 'systemic' ? c.sys : Math.pow(this._drug.spl, this.K.HA_TONE.share) / this.habr;
     // The gut's and the liver's arterioles keep their flow when tense ascites lifts the pressure they drain into (BELLY_LIFT): their resistance falls
     // by the share of their driving pressure the belly has taken, so the inflow holds as the belly fills.
     // (Not the arterial plexus's outflow (topology plexus): its two ends are both in the liver, and the belly lifts them together.)
@@ -1476,7 +1477,7 @@ export class Engine {
     R /= this.patency(e);
     // (topology.js FRAME step 3: a collateral that leaves the belly for the chest cannot drain below the belly's absolute pressure at the diaphragm.)
     if (this.crossE[k]) {
-      const xa = this._edge.ext[this.outE[k]] + FRAME.REST.abd + FRAME.pcrit;
+      const xa = this._edge.ext[this.outE[k]] + this.K.FRAME.REST.abd + this.K.FRAME.pcrit;
       if (P[f] > xa && P[t] < xa) { this.wf[k] = 1; this.wfx[k] = xa; this.wfw[k] = 1; this.wfo[k] = 0; }
     }
     return R;
@@ -2262,7 +2263,7 @@ export class Engine {
    *  resting cava (the higher of the cava now and blood.ivcRef), mmHg. */
   bellyLift(P = this.P) {
     const thor = this.ext[this.ni.SVC] - (this._swing?.ppl || 0), ivcRest = Math.max(P[this.ni.IVCS], thor + (this.blood.ivcRef ?? -Infinity));
-    return BELLY_LIFT.wedge * Math.max(0, this.ivcAtHepaticVeins(P, (this._iapStillDev ?? 0) + 5) - ivcRest);
+    return this.K.BELLY_LIFT.wedge * Math.max(0, this.ivcAtHepaticVeins(P, (this._iapStillDev ?? 0) + 5) - ivcRest);
   }
   /** The cava's resting pressure across the chest's (BELLY_LIFT): follows the cava over BELLY_LIFT.tau while the patient is at rest, and holds
    *  while a bleed runs, while the volume it took is not yet back (more than 1 % of the patient's own), and through a strain. */
@@ -2271,7 +2272,7 @@ export class Engine {
     if (!Number.isFinite(tm)) return;
     const b = this.blood, rest = !this.bleed?.active && !(this.valsalva.until > 0 && this.t <= this.valsalva.until) && this.volumeDeficit() <= 0.01 * (b.ref || BLOOD_BASE);
     if (!Number.isFinite(b.ivcRef)) b.ivcRef = tm;
-    else if (rest) b.ivcRef += (tm - b.ivcRef) * Math.min(1, dt / BELLY_LIFT.tau);
+    else if (rest) b.ivcRef += (tm - b.ivcRef) * Math.min(1, dt / this.K.BELLY_LIFT.tau);
   }
 
   trackPulsatility() {
@@ -2735,7 +2736,7 @@ export class Engine {
    *  is an inadequate reference, the agreement poorest with a raised abdominal pressure (Mohammad, 5 Dec 2026: "so it reflects real life"). At rest and in
    *  moderate ascites nothing changes. `iap` is the breath's mean, as P is. */
   ivcAtHepaticVeins(P = this.Pf || this.P, iap = this.iapf ?? this.iap ?? 5) {
-    return Math.max(P[this.ni.IVCS], FRAME.REST.abd + FRAME.pcrit + this.diaExt(iap - 5, iap === (this.iapf ?? this.iap) ? (this._iapStillDev ?? iap - 5) : iap - 5));   // (topology.js FRAME step 3: the cava at the ostia is held at the hiatus's absolute pressure)
+    return Math.max(P[this.ni.IVCS], this.K.FRAME.REST.abd + this.K.FRAME.pcrit + this.diaExt(iap - 5, iap === (this.iapf ?? this.iap) ? (this._iapStillDev ?? iap - 5) : iap - 5));   // (topology.js FRAME step 3: the cava at the ostia is held at the hiatus's absolute pressure)
   }
 
   rollRupture(days, out) {
@@ -2840,8 +2841,8 @@ export class Engine {
     this.plasmaRefill(days * 86400 - acuteS, acuteS > 0);
     // The lymphatics remodel toward (but never fully match) the chronic demand, and level off at their most (LYMPH).
     const st = this.starling();
-    const capT = Math.min(LYMPH.max, LYMPH.base + LYMPH.adaptFrac * Math.max(0, st.made - LYMPH.base));
-    s.lymphCap += (capT - s.lymphCap) * lag(days, 1 / LYMPH.adapt);
+    const capT = Math.min(this.K.LYMPH.max, this.K.LYMPH.base + this.K.LYMPH.adaptFrac * Math.max(0, st.made - this.K.LYMPH.base));
+    s.lymphCap += (capT - s.lymphCap) * lag(days, 1 / this.K.LYMPH.adapt);
     // A day's step can carry the fluid past the volume where it balances (the net turns with the volume and the belly's
     // pressure: drained by diuretics, refilled when nearly empty), and the next step back past it, so the volume would
     // swing every day. A step that crosses the balance is taken implicitly instead (the volume whose own net, over the
@@ -2962,8 +2963,8 @@ export class Engine {
   /** routeExcess for a route that crosses the diaphragm (topology.js FRAME step 3): its chest end drains no lower than the belly's absolute pressure, now and in
    *  the healthy reference (5 mmHg), so a cava the belly squeezes does not read as a blocked one (concession bcs-c9-belly). */
   routeExcessCrossing([a, b], P = this.P) {
-    const i = this.ni[a], j = this.ni[b], st = this._iapStillDev ?? 0, pab = this.diaExt(st, st) + FRAME.REST.abd + FRAME.pcrit;
-    return (P[i] - Math.max(P[j], pab)) - (this.refP[i] - Math.max(this.refP[j], FRAME.REST.abd + FRAME.pcrit));
+    const i = this.ni[a], j = this.ni[b], st = this._iapStillDev ?? 0, pab = this.diaExt(st, st) + this.K.FRAME.REST.abd + this.K.FRAME.pcrit;
+    return (P[i] - Math.max(P[j], pab)) - (this.refP[i] - Math.max(this.refP[j], this.K.FRAME.REST.abd + this.K.FRAME.pcrit));
   }
   /** Gradient between two nodes in excess of the healthy gradient (mmHg). */
   routeExcess([a, b], P = this.P) {
@@ -2990,8 +2991,8 @@ export class Engine {
     const pMid = 0.6 * (0.7 * P[this.ni.SIN_R] + 0.3 * P[this.ni.CV_R]) + 0.4 * (0.7 * P[this.ni.SIN_L] + 0.3 * P[this.ni.CV_L]);
     const pT = tissueP(iap);
     // Formation (LYMPH): the liver's from the sinusoids' net filtration pressure, never below its healthy rate; the gut's beyond its basal lymph.
-    const pull = sinusoidPull(p.albumin, sigH), splOf = (t) => LYMPH.kfSpl * Math.max(0, (P[this.ni.INT] - t - LYMPH.splOffset) - 0.9 * (pic - 10));
-    const hep = hepLymphOf(pMid - pT, pull, shut), spl = splOf(gutTissueP(iap));
+    const pull = sinusoidPull(p.albumin, sigH), splOf = (t) => this.K.LYMPH.kfSpl * Math.max(0, (P[this.ni.INT] - t - this.K.LYMPH.splOffset) - 0.9 * (pic - 10));
+    const hep = hepLymphOf(pMid - pT, pull, shut, this.K.LYMPH), spl = splOf(gutTissueP(iap));
     const cap = this.slow.lymphCap, made = hep + spl, carried = Math.min(made, cap);
     const excess = made - carried;
     const V = this.slow.ascites;
