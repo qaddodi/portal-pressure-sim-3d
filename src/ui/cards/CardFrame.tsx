@@ -307,7 +307,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       const h = Math.ceil(el.getBoundingClientRect().height / (scaleOf(el) * carrierZoomOf(el)) + pad) + 2;   // (a card zoom is a transform: its rect is that many times the card's own height)
       // The box is decided once (box-lock.ts, Plan 45): once the card is let in, a measure the observer makes (a reading changed its width, a chart drew, a font swapped) never shrinks it or moves it;
       // a taller one still grows it by the glide (words are never clipped) and is logged for the audit. A new key, width, step or viewport (this effect's own first pass) takes the lock again.
-      if (waitsForCharts(fresh, gate.current, openCharts(el))) { waitsCharts.current = true; return; }
+      if (waitsForCharts(fresh, gate.current, openCharts(el), waitsCharts.current)) { waitsCharts.current = true; return; }
       const out = boxOf(box.current, { t: 'measure', key: lockKey, h, fresh, shown: gate.current });
       // (a kept card at the same step whose new slide needs more room than it landed with: no growth, a fresh card at its final size takes its place; the lock keeps what it landed with while this one leaves)
       // (and for a card whose content came after it was let in: a give-up let it in short, an instrument drew late. It grew past the box it locked and the box stands,

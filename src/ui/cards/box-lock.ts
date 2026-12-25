@@ -32,9 +32,9 @@ export const tellsLayer = (fresh: boolean, sameStepPass: boolean, lockedH: numbe
 // while one of its pictures has not drawn (a chart mounted afresh stands at 0 px until its first frame). That measure is the
 // card with its picture missing. Taking the lock from it left the card at its header, 52 px, with a 273 px chart clipped inside
 // for good (BRTO 7, procedure to 4/4, 1 Dec): the drawn chart then "grew" the card past the lock, and a card replaced for it
-// twice a slide stands. The measure now waits for the picture; its `pz-chart-built` asks again, as a fresh pass.
+// twice a slide stands. The measure now waits for the picture, and so does every later one until its `pz-chart-built` asks again (`waiting`, 25 Dec).
 // Pure; tests/card-lock-waits-for-charts.test.ts.
-export const waitsForCharts = (fresh: boolean, shown: boolean, open: number): boolean => fresh && shown && open > 0;
+export const waitsForCharts = (fresh: boolean, shown: boolean, open: number, waiting = false): boolean => (fresh || waiting) && shown && open > 0;
 
 /** What the audit reads: every card that grew by itself after it was let in since the last mark. */
 export interface Grew { card: string; slide: string; px: number }

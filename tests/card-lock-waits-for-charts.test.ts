@@ -28,6 +28,14 @@ test('a whole slide: landed at 222, the step re-measures with the chart missing 
   assert.equal(out.report, true);
 });
 
+test('while that pass is waiting, a later measure waits too: the header alone is never taken as the card, nor as growth', () => {
+  // Back a slide in Ten years (25 Dec): the card was let in before its chart drew, so it had no box yet; the next observer measure (the header, 44 px) then counted as growth
+  const s = boxOf(BOX_START, { t: 'show', key: 'k|1' }).state;
+  assert.equal(boxOf(s, { t: 'measure', key: 'k|1', h: 44, fresh: false, shown: true }).grew, 44, 'what the reducer would make of it');
+  assert.equal(waitsForCharts(false, true, 1, true), true, 'so it never reaches the reducer');
+  assert.equal(waitsForCharts(false, true, 0, true), false, 'the chart drawn: the card is measured');
+});
+
 import { outgrownOf, rekeyed } from '../src/ui/cards/box-lock.ts';
 import { UI } from '../src/ui/strings.generated.ts';
 import { loadBuiltin } from '../src/decks/registry.ts';
