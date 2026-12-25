@@ -59,7 +59,11 @@ test('the credit is a wall: its box (padded) is claimed while it shows, and clea
 
 test('the credit writes its claim and every caption layer reads it as a blocker', () => {
   const credit = src('src/ui/shell/Credit.tsx');
-  assert.equal((credit.match(/creditClaim\.set\(\{/g) ?? []).length, 5, 'the foot spot, the foot band of an upright phone slide with no words card (2a54261a), the band under an upright phone\'s bottom bar, the hunted spot, and the spot it is moving to (B-17: claimed from the moment it is chosen) each claim their box');
+  // (one way to stand, 25 Dec: it claims the spot at once, before the fade that takes the line there (B-17), and the foot spot, the foot band of an upright phone slide with no words card
+  //  (2a54261a), the band under an upright phone's bottom bar and the hunted spot all go through it)
+  assert.match(credit, /const stand = [\s\S]*?creditClaim\.set\(clear \? claim : null\)[\s\S]*?hop = clock\.after\(put/, 'the box is claimed from the moment it is chosen');
+  assert.equal((credit.match(/^ +stand\(/gm) ?? []).length, 4, 'every spot stands by it');
+  assert.equal((credit.match(/setProperty\('--cx'/g) ?? []).length, 1, 'and nothing else moves the line');
   assert.match(credit, /creditClaim\.set\(null\)/, 'a hidden credit claims nothing');
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /calloutClaims\.boxes, \.\.\.creditClaim\.boxes/, 'the Circuit');
   assert.match(src('src/scene/circuit/CircuitCaptions.tsx'), /useCaptionLayer\(/, 'and places again when the credit moves (the core hears every wall: figure-walls.ts)');

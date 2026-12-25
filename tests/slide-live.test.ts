@@ -15,6 +15,7 @@ import { copiedDecks } from './helpers-deck-chain.ts';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
 import { chainOf, sequencer } from '../src/decks/hp/numbers.ts';
 import { patchOf } from '../src/decks/controls.ts';
+import { strainHold } from '../src/ui/talk/controls-run.ts';
 import { stationP } from '../src/ui/action/read.ts';
 import { fmtPressure } from '../src/ui/text/line.ts';
 import { valueText } from '../src/ui/text/tokens.ts';
@@ -64,6 +65,26 @@ test('S-1: a state the slide shows instead (a pressed compare button or rested s
   useProc.setState(NO_PROC);
   judgeLive(AWAY); assert.equal(slideLive(), true, 'nothing of its own: live');
   setLiveSlide(null); setShownFp(null); setSlidePin(null);
+});
+
+test('choice A (25 Dec): a slide whose own bleed runs on holds its numbers, in the words and on the figure; a strain on it still goes live', () => {
+  const hold = (on: boolean) => { try { strainHold(on); } catch { /* no engine in node: the button's own state is what is asked of it here */ } };
+  const key = 'deck/bleed', bleeding = { ...AWAY, metrics: { pv: 24.4, bleeding: { rate: 50 } } };
+  setShownFp(FP); setLiveSlide(key); judgeLive(HOME);
+  judgeLive(bleeding);
+  assert.equal(slideLive(), false, 'the words and the header keep the slide\'s numbers');
+  const v = settledFrame(bleeding as never, FP as never) as unknown as { Pf: number[]; metrics: { pv: number } };
+  assert.deepEqual([v.Pf, v.metrics.pv], [FP.at.P, 17.7], 'and so do the figure\'s labels');
+  hold(true); judgeLive(bleeding);
+  assert.equal(slideLive(key), true, 'strained: live');
+  assert.equal(settledFrame(bleeding as never, FP as never), bleeding, 'on the figure too');
+  hold(false); judgeLive(bleeding);
+  assert.equal(slideLive(key), true, 'and until it has recovered');
+  judgeLive(HOME); judgeLive(bleeding);
+  assert.equal(slideLive(), false, 'recovered: held again');
+  setLiveSlide('deck/next');
+  assert.equal(settledFrame(bleeding as never, FP as never), bleeding, 'the next slide starts with nothing held');
+  setLiveSlide(null); setShownFp(null);
 });
 
 // Every what-if slider of every talk, mid-drag (the slider half way, the live model resting there with the slider not yet rested): the rule makes the slide live, and the tile, the words

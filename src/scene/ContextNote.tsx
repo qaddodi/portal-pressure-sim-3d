@@ -15,11 +15,11 @@ import '../ui/shell/shell.css';
  */
 export function ContextNote() {
   const box = useRef<HTMLDivElement>(null);
-  useReaderVars(box, NOTE_VARS);   // (a talk's note room is written on the note, never on <html>: ui/shell/foot-note.ts)
   const state = useGlLoss((s) => s.state);
   const lost = useFileLoss((s) => s.lost);
   const filesOn = state === 'ok' && lost.length > 0;
   const on = state !== 'ok' || filesOn;
+  useReaderVars(box, NOTE_VARS, on);   // (a talk's note room is written on the note, never on <html>: ui/shell/foot-note.ts)
   const reload = state === 'stuck' || filesOn;
   const words = state === 'stuck' ? GL_LOSS.stuck : state === 'lost' ? GL_LOSS.redrawing : lost.includes('organs') || !lost.length ? FILE_LOSS.organs : FILE_LOSS.art;
   return (

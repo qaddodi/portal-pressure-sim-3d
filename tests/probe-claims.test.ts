@@ -9,6 +9,9 @@ import { DopplerProbe } from '../src/scene/devices/probes/doppler-probe.ts';
 import { probeClaims } from '../src/scene/labels/probe-claims.ts';
 import { circleBox } from '../src/scene/labels/scope-claims.ts';
 import { solve } from '../src/scene/labels/solver.ts';
+import { dueRooms, DUE_MAX_MS } from '../src/scene/labels/due-rooms.ts';
+import { cardsFigure, DEVICES } from './helpers-figure-cards.ts';
+import { loadDecks } from './helpers-slide-labels.ts';
 import type { Box, ScreenEnv } from '../src/scene/devices/probes/screen.ts';
 
 const st = { s: 560, cx: 380, cy: 760, dx: 0, dy: 0 };
@@ -114,4 +117,43 @@ test('the varices under the scope ring keep their name: outside the ring and the
     const box: Box = { x0: it.ax + p!.dx, y0: it.ay + p!.dy, x1: it.ax + p!.dx + p!.w, y1: it.ay + p!.dy + p!.h };
     assert.ok(!room.some((c) => hit(box, c)), 'its words stand clear of the ring and the lens');
   }
+});
+
+// Motion review fault 7 (owner, 25 Dec): the names were placed while the probe was still choosing its place, then again round it, so 39 of 502 changed sides a moment after they landed.
+test('the probe says it is due until its place is chosen, and from that frame claims the room it will stand in, not the one it swings through', () => {
+  const d = new DopplerProbe(createShared());
+  assert.equal(d.due, false, 'not asked for');
+  let now = 0, first: Box[] | null = null, waited = 0;
+  for (let t = 0; t < 2500; t += 16) {
+    now += 16; d.update(16, true, 'PV_TRUNK', null, env, now);
+    const f = foot(d);
+    assert.equal(d.due, f.length === 0, 'due exactly while it claims nothing');
+    if (!f.length) { waited++; continue; }
+    first ??= f;
+    assert.deepEqual(f, first, 'the claim is the same from the first frame of its swing to its rest');
+  }
+  assert.ok(waited > 3 && first, 'it waited for the view to stand, then chose');
+  stand(d, false, 2500, now);
+  assert.equal(d.due, false);
+  d.dispose();
+});
+
+test('no name and no callout lands while a device is due; they land once it has its place, and a device that never finds one keeps them waiting only so long', async () => {
+  dueRooms.set('scope', true, 1000);
+  dueRooms.set('scope', true, 1900);
+  assert.equal(dueRooms.waits(1000 + DUE_MAX_MS - 1), true); assert.equal(dueRooms.waits(1000 + DUE_MAX_MS), false, 'counted from when it was first due');
+  dueRooms.set('scope', false, 2000);
+  assert.equal(dueRooms.waits(2000), false);
+  let due = true, seen = 0;
+  for (const [deck, stops] of await loadDecks()) for (let i = 0; i < stops.length && seen < 4; i++) {
+    due = true;
+    const f = cardsFigure(deck, stops, i, DEVICES[0]!, undefined, { roomsDue: () => due });
+    if (!f?.ids.length) continue;
+    assert.equal(f.ctl.out.length, 0, `${deck} ${i}: no name yet`);
+    assert.ok(f.ids.every((id) => !f.fc.shownOf(id)?.a), 'and no callout');
+    due = false; f.frames(60);
+    assert.ok(f.ctl.out.length > 0, `${deck} ${i}: the names are in`);
+    seen++;
+  }
+  assert.equal(seen, 4);
 });

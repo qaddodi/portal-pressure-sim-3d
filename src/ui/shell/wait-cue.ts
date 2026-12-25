@@ -21,7 +21,7 @@ export interface Cue { (): void; /** how far what is read in has come (0 to 1), 
 /** A wait has begun: returns `done`, to call when it ends. A wait shorter than `after` shows nothing at all. */
 export function waitCue(what: string, o: CueOptions = {}): Cue {
   if (typeof document === 'undefined') return () => undefined;
-  let el: HTMLDivElement | null = null, words: HTMLSpanElement | null = null, ended = false, share: number | undefined, unbind = () => {};
+  let el: HTMLDivElement | null = null, words: HTMLSpanElement | null = null, ended = false, share: number | undefined, unbind: (keep?: boolean) => void = () => {};
   let longer: ReturnType<typeof clock.after> | undefined;
   const timer = clock.after(() => {
     if (ended) return;
@@ -46,8 +46,8 @@ export function waitCue(what: string, o: CueOptions = {}): Cue {
     if (longer !== undefined) clock.cancel(longer);
     const c = el;
     if (!c) return;
-    c.classList.remove('on');
-    clock.after(() => { unbind(); c.remove(); }, fadeMs(D_SMALL) + 40, 'wait-cue-off');
+    c.classList.remove('on'); unbind(true);   // (it fades where it stood: the next slide's cards move the room under it)
+    clock.after(() => { c.remove(); }, fadeMs(D_SMALL) + 40, 'wait-cue-off');
   };
   // (the share is kept for a cue that has not shown yet: a short wait shows nothing at all, a longer one shows how far it has come)
   done.progress = (k) => {

@@ -26,7 +26,9 @@ interface Arr { readonly length: number; readonly [i: number]: number }
 export type ShownFp = (Readonly<Record<string, unknown>> & { at?: { P?: Arr; Q?: Arr } }) | null | undefined;
 interface FrameLike { P: Arr; Pf?: Arr; Q: Arr; Qf?: Arr; metrics?: object; morphing?: boolean }
 
-let shown: ShownFp = null, held = false;
+let shown: ShownFp = null, held = false, bleedsOn = false;
+/** The slide's own bleed is running and nothing else moved the model: the labels keep the slide's numbers, as its words and header do (ui/talk/slide-live.ts, choice A, 25 Dec). */
+export function setBleedsOn(on: boolean): void { bleedsOn = on; }
 /** The fingerprint of the slide on show (the pressed control's, while one is pressed), or null off a slide (decks/hp/link.ts).
  *  `hold`: a control of the slide is pressed (a what-if slider, a compare button), so the words print the pressed state's numbers and the labels must too, whether or not the live model has
  *  finished easing to it. A slider's change is eased in WITHOUT settling (controls-run.ts dragWhatIf): the live model is a tenth or more off the settled state for seconds, and the label
@@ -74,7 +76,7 @@ let kept: { f: FrameLike; fp: ShownFp; view: FrameLike; held: boolean } | null =
 export function settledFrame<F extends FrameLike>(f: F | null | undefined, fp: ShownFp = shown): F | null {
   if (!f) return null;
   if (!fp?.at?.P) return f;
-  const pinned = !!pinnedProbe?.(), stands = held || pinned || (toShown && !!f.morphing);
+  const pinned = !!pinnedProbe?.(), stands = held || bleedsOn || pinned || (toShown && !!f.morphing);
   if (kept && kept.f === f && kept.fp === fp && kept.held === stands) return kept.view as F;
   let view: FrameLike = f;
   if (stands || atRest(f, fp)) {

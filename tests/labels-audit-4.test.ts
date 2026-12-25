@@ -231,7 +231,7 @@ test('a label that is no longer asked for fades out over D_SMALL (never in one f
   assert.ok(w.names().includes('SV'));
 });
 
-test('a label that comes to stand under a card or past the edge fades out whole in 160 ms (never cut), and comes back once it stands clear', () => {
+test('a label that comes to stand under a card or past the edge fades out whole in 160 ms (never cut), and comes back once it stands clear at rest', () => {
   const w = world(mac, {}, shown);
   w.step();
   const d = w.byId('RHV')!;
@@ -244,8 +244,10 @@ test('a label that comes to stand under a card or past the edge fades out whole 
   assert.equal(w.byId('RHV'), undefined, 'out whole');
   w.set({ blockers: [] });
   w.step(FADE.roomMs + 64);
-  assert.ok(w.byId('RHV')!.alpha > 0.99, 'back once clear');
+  assert.equal(w.byId('RHV'), undefined, 'clear again in mid-flight: it stays out, so it lands once (25 Dec, motion review fault 7)');
   w.set({ moving: false });
+  w.step(1200);
+  assert.ok(w.byId('RHV')!.alpha > 0.99, 'back once it is clear and the flight has landed');
   // past the edge
   const e = world({ ...mac, w: 700 }, { view: () => ({ x0: 0, y0: 56, x1: 700, y1: 900 }) } as Partial<LabelDeps>, shown);
   e.step();

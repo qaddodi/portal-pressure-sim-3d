@@ -45,12 +45,14 @@ export function nameFit(contentW: number, roomW: number): number {
 }
 
 /** Fit the rail's words to their room: measure them unscaled on one line, scale them to fit, and let them wrap only where the CSS floor stops the scale short.
- *  Reads layout (scroll and client widths). */
+ *  Reads layout (scroll and client widths). The scale is the words' own, so the name they replace keeps its size while it fades out (ProcRow useSaid). */
 export function fitRailName(room: HTMLElement): void {
   const words = room.firstElementChild as HTMLElement | null;
   if (!words) return;
-  room.removeAttribute('data-wrap'); room.style.removeProperty('--pr-z');
+  words.removeAttribute('data-wrap'); words.style.removeProperty('--pr-z');
+  // lint-ok layout-read: once per new name, before it is painted (ProcRow's layout effect)
   const z = nameFit(words.scrollWidth, room.clientWidth);
-  if (z < 1) room.style.setProperty('--pr-z', String(z));
-  if (words.scrollWidth > room.clientWidth + 1) room.setAttribute('data-wrap', '');
+  if (z < 1) words.style.setProperty('--pr-z', String(z));
+  // lint-ok layout-read: the same one read, after the scale
+  if (words.scrollWidth > room.clientWidth + 1) words.setAttribute('data-wrap', '');
 }

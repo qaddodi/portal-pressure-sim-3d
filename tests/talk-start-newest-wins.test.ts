@@ -12,6 +12,7 @@ const { loadDeckUi, resetDeckUi } = await import('../src/ui/shell/deck-ui-load.t
 const { loadDeck } = await import('../src/ui/deck/deck-of.ts');
 const { startTalk, leaveTalk, stopTalk } = await import('../src/ui/shell/talk.ts');
 const { useUi } = await import('../src/ui/ui-store.ts');
+const { useShell } = await import('../src/ui/shell/store.ts');
 const { CORE_TALKS } = await import('../src/ui/menu/library.ts');
 
 // (node has no page: a stand-in with only what the start's cover, focus and wake lock touch, taken away again at the end of each test)
@@ -97,8 +98,12 @@ test('a talk reopened while the person\'s patient is being put back keeps its ow
     while (useUi.getState().deck) await new Promise((r) => setTimeout(r, 5));
     assert.ok(startTalk(a, 0)); await settle();
     assert.equal(preset(), 'healthy', 'the closed talk\'s restore does not land on the reopened one');
-    stopTalk(); await settle(); await settle();
+    // (choice C, 25 Dec: the bars wait while `comingHome`, from before the talk closes until the person's patient stands under them, so they come in once and never print the talk's)
+    const seen: string[] = [];
+    const off = useShell.subscribe((now, was) => { if (now.comingHome !== was.comingHome) seen.push(`${now.comingHome ? 'wait' : 'bars'} ${useUi.getState().deck ? 'in talk' : preset()}`); });
+    stopTalk(); await settle(); await settle(); off();
     assert.equal(preset(), 'cirr-decomp', 'leaving gives the person their own patient back');
+    assert.deepEqual(seen, ['wait in talk', 'bars cirr-decomp']);
   } finally { leaveTalk(); core.dispose(); useUi.setState({ deck: null }); resetDeckUi(); }
 }));
 

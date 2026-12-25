@@ -2,17 +2,25 @@
 // asks React for a new layout only through `useLiveSel`, which re-renders when the selection it returns changes and for no other frame.
 import { createContext, createElement, useContext, useEffect, useReducer, useRef, useState, type ElementType, type ReactNode } from 'react';
 import { clock } from '../../clock/frame.ts';
+import { useStanding } from './standing.ts';
 import { createLive, watchSel, writeSlot, type Attrs, type Feed, type Live as Store, type SlotEl, type SlotMemo, type SlotSpec, type Styles } from './live.ts';
 
 // lint-ok any: one context for every pane's view type; each pane types its own slots by `V`
 type AnyStore = Store<any>;
 const Ctx = createContext<AnyStore | null>(null);
 
-/** The pane's store, made once. `read` is the pane's view (it may close over the pane's props: it is called through a ref, never stale). */
+/** The pane's store, made once. `read` is the pane's view (it may close over the pane's props: it is called through a ref, never stale).
+ *  A pane in a card that is leaving keeps the view it had (standing.ts), and reads afresh if the card comes back. */
 export function useLiveStore<V>(read: () => V | null, feeds?: Feed[]): Store<V> {
   const readRef = useRef(read);
   readRef.current = read;
-  const [store] = useState(() => createLive<V>(() => readRef.current(), feeds));
+  const on = useStanding(), up = useRef(on), kept = useRef<{ v: V | null } | null>(null), was = useRef(on);
+  up.current = on;
+  const [store] = useState(() => createLive<V>(() => {
+    if (up.current || !kept.current) kept.current = { v: readRef.current() };
+    return kept.current.v;
+  }, feeds));
+  useEffect(() => { if (on && !was.current) store.refresh(); was.current = on; }, [on, store]);
   return store;
 }
 

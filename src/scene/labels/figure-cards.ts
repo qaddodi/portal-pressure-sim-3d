@@ -29,6 +29,9 @@ import { scopeClaims, clearParam } from './scope-claims.ts';
 import { RING, BADGE_R } from '../disease/kit/scope-lens-rule.js';
 import { RING_REST } from '../disease/scope-ring.ts';
 import { spanOf, spanStrokes } from './span-math.ts';
+import { caliperSpot, spanSpot, CAL_GAP, CALLOUT_GAP } from './span-spots.ts';
+export * from './span-spots.ts';
+import { fadeRing, takeOut, type CalRec, type Lead, type Rec, type Ring, type Riding, type SpanRec } from './card-recs.ts';
 import { TIP_FADE_BASE } from '../vessels/fade-table.ts';
 import { clock } from '../../clock/frame.ts';
 
@@ -85,8 +88,6 @@ export const RING_AIR = RING_STROKE / 2 + RING_LEAD_MIN + RING_LABEL_GAP;
  *  on a thin leader to its wall, like every other figure callout. Only a line across a varix vessel; the spleen and the stents keep their rulers. */
 export const isVarixCallout = (c: { id: string; line: FigCaliper['line'] }): boolean => 'across' in c.line && VARIX_CALIPERS.has(c.id);
 
-/** A caliper's or span's three nodes, taken out together (only once it is at opacity 0, or the layer is going): the one place they leave. */
-function takeOut(r: { root: Element; card: Tag; lead: TagLead }): void { for (const n of [r.root, r.card.root, r.lead.root]) n.remove(); }
 
 /** A leader from a ring's edge to its label: it starts on the ring (at its radius, on the line to the label's centre) and stops RING_LABEL_GAP short of the label's box, where that line enters it.
  *  null when the label stands too close for a line to show. */
@@ -379,34 +380,6 @@ export function placeClear(it: CardIn, view: Box, blockers: readonly Box[], plac
 /** A reading that is still unknown ("…", VALUE_PENDING) stands nowhere: its tag stays hidden until the number is in (it used to show "…" and then change). */
 export const isPending = (text: string | undefined): boolean => text === '…';
 
-/** How far past a caliper's tick its reading's words start, px; and how far under a bracket's line its reading stands. */
-export const CAL_GAP = 6;
-/** A varix callout's words stand this far (px) past the vessel's wall, so the leader between them has length. */
-export const CALLOUT_GAP = 16;
-export const SPAN_GAP = 4;
-const clearOf = (box: Box, view: Box, hold: readonly Box[], placed: readonly Box[]): boolean => within(box, view) && !hold.some((b) => hits(grow(box, 1), b)) && !placed.some((b) => hits(grow(box, 1), b));
-
-/** The place of a caliper's reading, in line with the caliper: 6 px past its far tick, on the end with room (the one that reads away to the right first). The words are a tag with no leader: the
- *  caliper is the mark. null when neither end has a clear place (then `placeCards` stands the words elsewhere and a leader runs to the nearer tick). */
-export function caliperSpot(id: string, e: readonly [number, number, number, number], w: number, h: number, view: Box, hold: readonly Box[], placed: readonly Box[], gap = CAL_GAP): CardOut | null {
-  const len = Math.hypot(e[2] - e[0], e[3] - e[1]) || 1, ux = (e[2] - e[0]) / len, uy = (e[3] - e[1]) / len;
-  const ends = [{ x: e[2], y: e[3], dx: ux, dy: uy }, { x: e[0], y: e[1], dx: -ux, dy: -uy }].sort((a, b) => b.x - a.x);
-  for (const p of ends) {
-    // the words' box touches the point CAL_GAP past the tick along the caliper: its centre is that far plus the box's own reach along the same line
-    const reach = Math.abs(p.dx) * w / 2 + Math.abs(p.dy) * h / 2, cx = p.x + p.dx * (gap + reach), cy = p.y + p.dy * (gap + reach);
-    const box: Box = { x0: cx - w / 2, y0: cy - h / 2, x1: cx + w / 2, y1: cy + h / 2 };
-    if (clearOf(box, view, hold, placed)) return { id, x0: box.x0, y0: box.y0, box, ok: true, direct: gap === CAL_GAP };
-  }
-  return null;
-}
-
-/** The place of a bracket's reading: centred 4 px under the middle of its line, no leader (the bracket is the mark). null when that place is taken. */
-export function spanSpot(id: string, line: readonly [number, number, number, number], w: number, h: number, view: Box, hold: readonly Box[], placed: readonly Box[]): CardOut | null {
-  const cx = (line[0] + line[2]) / 2, cy = Math.max(line[1], line[3]) + SPAN_GAP;
-  const box: Box = { x0: cx - w / 2, y0: cy, x1: cx + w / 2, y1: cy + h };
-  return clearOf(box, view, hold, placed) ? { id, x0: box.x0, y0: box.y0, box, ok: true, direct: true } : null;
-}
-
 /** The farthest a callout's words stand from their point on the free search (px, centre to point) while a nearer clear place exists: past it the leader is a long diagonal across the figure
  *  (review 3 Dec P-07: the search had no reach). Only when the reach holds no clear place does the search take the rest of the view. */
 export const FREE_REACH = 240;
@@ -447,6 +420,8 @@ export interface CardDeps {
   vp(): Vp & { w: number; h: number };
   measure: Measure;
   now(): number;
+  /** A device about to stand on the figure has yet to choose its place: the callouts wait for it (due-rooms.ts). */
+  roomsDue?(): boolean;
   /** The two poles of an organ's long axis where the organ is drawn now, scene units, into `a` and `b` (the spleen's already grown with its size); false when the organ is not in the figure. */
   organEnds(id: string, a: Vector3, b: Vector3): boolean;
   /** A place of the lobule view (view.ts `calloutSpot`: 'tract', 'sinusoid:mid', 'sinusoid:zone3', 'central'), scene point; null when that view is not the figure now. */
@@ -495,26 +470,6 @@ export function anchorPoint(a: Anchor, out: Vector3, lobule?: CardDeps['lobule']
   try { const p = nodeAt(a.node); return out.set(p[0], p[1], p[2]); } catch { return null; }
 }
 
-interface Lead { root: HTMLElement; lines: HTMLElement[]; dots: HTMLElement[]; tx: string[]; /** each leader's presence 0..1, eased: a leader that goes shrinks to nothing, it is never switched off */ k: number[]; kd: number[]; /** the translate and turn, and the length, each line last stood at (it shrinks in place) */ at: string[]; len: number[] }
-interface Ring { root: HTMLElement; ring: HTMLElement; line: HTMLElement; tx: string; key: string; ltx: string; /** the leader's presence 0..1, eased */ k: number; /** where the leader last stood (translate and turn), so it shrinks in place */ at: string; len: number }
-/** What every tag keeps for its ride: where its point stood when it was solved (`from`), the place it is drawn at this frame (`draw`: the solved place carried by the point's drift),
- *  and the place it must move to once it has faded out (`next`: a placement at rest that could not keep its carried place). */
-interface Riding {
-  from?: { x: number; y: number } | null; draw?: CardOut | null; next?: CardOut | null; nextFrom?: { x: number; y: number } | null; nextWh?: string | undefined;
-  /** its words' size when solved */
-  wh?: string | undefined;
-}
-interface Rec extends Riding {
-  card: Tag; spec: FigCard; a: number; box: CardOut | null; sig: string;
-  /** the colour the card was last written in */
-  look?: string;
-  root: HTMLElement; lead?: Lead; co?: Ring; plain?: boolean;
-}
-interface SpanRec extends Riding { root: HTMLElement; segs: HTMLElement[]; tx: string[]; card: Tag; lead: TagLead; spec: FigSpan; a: number; box: CardOut | null }
-interface CalRec extends Riding {
-  root: HTMLElement; line: HTMLElement; ticks: [HTMLElement, HTMLElement]; tickTx: string; card: Tag; lead: TagLead; spec: FigCaliper; a: number; tx: string; box: CardOut | null;
-}
-
 export class FigureCards {
   private cards: FigCard[] = [];
   private calipers: FigCaliper[] = [];
@@ -542,6 +497,8 @@ export class FigureCards {
   private anchors = new Map<string, { x: number; y: number }>();
   /** A single vessel's screen half width and direction at the point its card names (leaders to a vessel end on its edge). */
   private reach = new Map<string, { half: number; tx: number; ty: number }>();
+  /** The anchors kept for tags on their way out (`carryLeaving`): not seen this frame, so a point that comes back is a new one. */
+  private readonly carried = new Set<string>();
   /** Where along its vessel each card's point stands this frame (0..1), once slid into view (seenU). */
   private readonly uAt = new Map<string, number>();
   private readonly sv = new Vector3();
@@ -569,11 +526,11 @@ export class FigureCards {
   }
 
   /** How far in a tag is now, 0..1, and the box its words are drawn at this frame (cards by id, a caliper's reading as 'cal:<id>'): for the node sweeps (tests/figure-tags-ride.test.ts). */
-  shownOf(id: string): { a: number; at: Box | null; p: { x: number; y: number } | null } | null {
+  shownOf(id: string): { a: number; at: Box | null; p: { x: number; y: number } | null; painted: number } | null {
     const r = id.startsWith('cal:') ? this.cals.get(id.slice(4)) : this.recs.get(id);
     if (!r) return null;
     const o = r.draw ?? r.box, z = 'spec' in r && 'kind' in r.spec ? cardSize(r.spec, tagType(this.vp()), this.deps.measure) : this.textSize((r.spec as FigCaliper).text, tagType(this.vp()));
-    return { a: r.a, at: o ? { x0: o.x0, y0: o.y0, x1: o.x0 + z.w, y1: o.y0 + z.h } : null, p: this.anchors.get(id) ?? null };
+    return { a: r.a, at: o ? { x0: o.x0, y0: o.y0, x1: o.x0 + z.w, y1: o.y0 + z.h } : null, p: this.anchors.get(id) ?? null, painted: painted(r.card) };
   }
 
   private make(spec: FigCard): Rec {
@@ -593,7 +550,7 @@ export class FigureCards {
     if (spec.kind === 'step' || isLabelMark(spec)) {
       // the leader to the vessel the number names (a dot on the vessel and a thin line to the chip; a group's number a line to each of its vessels)
       const root = document.createElement('div'); root.className = 'cl-lead'; this.parent.appendChild(root);
-      rec.lead = { root, lines: [], dots: [], tx: [], k: [], kd: [], at: [], len: [] };
+      rec.lead = { root, lines: [], dots: [], tx: [], k: [], kd: [], at: [], len: [], dotAt: [] };
     }
     return rec;
   }
@@ -647,9 +604,12 @@ export class FigureCards {
     const camMoving = d.cameraMoving(), byHand = this.hand.step(d.hand?.(), camMoving);
     let moved = false, following = camMoving, known = 0;
     const anchors = new Map<string, { x: number; y: number }>(), jumps: string[] = [];
+    let going = false;
     const put = (key: string, a: { x: number; y: number }) => {
+      const was = this.carried.has(key) && !going ? undefined : this.anchors.get(key);
+      // (a tag on its way out rides the picture to the end of its fade; a cut leaves it where it stood, and its move is nobody else's)
+      if (going) { anchors.set(key, was && isCut(Math.hypot(was.x - a.x, was.y - a.y), FOLLOW_JUMP, byHand) ? was : a); return; }
       anchors.set(key, a);
-      const was = this.anchors.get(key);
       if (!was) { this.dirty = true; return; }
       known++;
       if (isCut(Math.hypot(was.x - a.x, was.y - a.y), FOLLOW_JUMP, byHand)) jumps.push(key);
@@ -657,10 +617,12 @@ export class FigureCards {
     };
     // (what a card points at must be seen: a point under a card or past the view's edge slides along its vessel to the nearest place in view, as a station's dot does, solver rule 6)
     const seenView = d.view(), seenKeep = d.blockers();
-    for (const c of this.cards) {
+    const leaving = [...this.recs].filter(([id, x]) => !want.has(id) && x.a > 0).map(([, x]) => x.spec);
+    for (const c of [...this.cards, ...leaving]) {
+      going = !want.has(c.id);
       // a step's number points at the middle of its vessel's solid stretch (stepMidOf); a group's at the middle of its vessels, with a leader to each (the fans)
       const along = 'edge' in c.anchor && (c.kind === 'step' || isLabelMark(c));
-      const u = along ? this.seenU((c.anchor as { edge: string }).edge, this.atOf(c), seenView, seenKeep) : this.atOf(c);
+      const u = going ? this.uAt.get(c.id) ?? this.atOf(c) : along ? this.seenU((c.anchor as { edge: string }).edge, this.atOf(c), seenView, seenKeep) : this.atOf(c);
       if (u == null) continue;
       this.uAt.set(c.id, u);
       let at: { x: number; y: number };
@@ -668,7 +630,8 @@ export class FigureCards {
         // a group's number: the middle of the members seen (one wholly under a card or out of view has no leader, and does not pull the number under the card)
         let n = 0, sx = 0, sy = 0;
         c.anchor.edges.forEach((e, i) => {
-          const key = `${c.id}#${i}`, ue = this.seenU(e, stepMidOf(e), seenView, seenKeep);
+          const key = `${c.id}#${i}`, ue = going ? this.uAt.get(key) ?? null : this.seenU(e, stepMidOf(e), seenView, seenKeep);
+          if (ue != null) this.uAt.set(key, ue); else this.uAt.delete(key);
           const q = ue == null ? null : anchorPoint({ edge: e }, this.q, d.lobule, ue);
           if (!q) { this.reach.delete(key); return; }
           const m = d.project(q, { x: 0, y: 0 });
@@ -707,16 +670,19 @@ export class FigureCards {
     }
     // each caliper's two ends on the canvas
     const ends = new Map<string, [number, number, number, number]>();
-    for (const c of this.calipers) {
-      const e = this.caliperEnds(c);
-      if (!e) continue;
+    for (const c of [...this.calipers, ...[...this.cals].filter(([id, x]) => !wantCal.has(id) && x.a > 0).map(([, x]) => x.spec)]) {
+      going = !wantCal.has(c.id);
+      const e = this.caliperEnds(c), was = going ? this.cals.get(c.id)?.ends : null;
+      if (!e || (was && isCut(Math.hypot(was[0] - e[0], was[1] - e[1]), FOLLOW_JUMP, byHand))) continue;
       ends.set(c.id, e);
       put('cal:' + c.id, { x: (e[0] + e[2]) / 2, y: (e[1] + e[3]) / 2 });
     }
     // each bracket's three strokes on the canvas (the map's own points, so the turn and the camera carry it), and the middle of its line
-    const circ = this.spans.length ? d.circuit() : null;
+    const spansNow = [...this.spans, ...[...this.spanRecs].filter(([id, x]) => !wantSpan.has(id) && x.a > 0).map(([, x]) => x.spec)];
+    const circ = spansNow.length ? d.circuit() : null;
     const strokes = new Map<string, [number, number, number, number][]>();
-    for (const c of this.spans) {
+    for (const c of spansNow) {
+      going = !wantSpan.has(c.id);
       const at = circ && spanOf(c.from, c.to, circ.k);
       if (!circ || !at) continue;
       const out = spanStrokes(at).map(([p, q]) => { const a = circ.project(p[0], p[1], { x: 0, y: 0 }), b = circ.project(q[0], q[1], { x: 0, y: 0 }); return [a.x, a.y, b.x, b.y] as [number, number, number, number]; });
@@ -724,6 +690,7 @@ export class FigureCards {
       const l = out[0]!, mid = { x: (l[0] + l[2]) / 2, y: (l[1] + l[3]) / 2 };
       for (const [k, p] of [['m', mid], ['a', { x: l[0], y: l[1] }], ['b', { x: l[2], y: l[3] }]] as const) put(`span:${c.id}:${k}`, p);
     }
+    const was0 = this.anchors;
     this.anchors = anchors;
     // (a place that jumped is placed again once the picture is still; one that drifted is carried, and placed again once it has been still for FOLLOW_MS: the boxes were solved for where it stood)
     // A cut is the picture jumping: most of the named places jump at once. One place that jumps alone (a step's point re-seated along its vessel as it reaches the view's edge, a follow
@@ -735,7 +702,7 @@ export class FigureCards {
     if (moved) { this.lastMove = now; this.dirty = true; }
     if (following) { this.lastFollow = now; this.dirty = true; }
     const lone = (key: string) => now - (this.jumpAt.get(key) ?? -1e9) < FADE.settleMs;
-    const hold = now - this.lastMove < FADE.settleMs, resting = now - this.lastFollow >= FADE.followMs && ![...this.jumpAt.keys()].some(lone);
+    const hold = now - this.lastMove < FADE.settleMs, resting = now - this.lastFollow >= FADE.followMs && !d.roomsDue?.() && ![...this.jumpAt.keys()].some(lone);
 
     // solve once the picture is still and something changed
     const blockers = cardKeepOut(d.blockers());
@@ -817,14 +784,16 @@ export class FigureCards {
     let busy = false;
     const age = now - this.t0;
     // (each tag is drawn at its solved place carried by its point's drift; one carried under a card or out of the view fades out whole and comes back placed again: never seen cut)
-    const roomView = view, roomBlk = blockers;
+    const roomView = view, roomBlk = blockers, seen = new Set(anchors.keys());
+    this.carryLeaving(anchors, was0);
     for (const [id, r] of this.recs) {
       this.sizeRing(r, vp);
       const clear = this.ride(r, anchors.get(id), roomView, roomBlk, cardSize(r.spec, t, d.measure));
-      const live = want.has(id) && !!r.box?.ok && !r.next && clear && !hold && !lone(id) && anchors.has(id) && age >= (r.spec.at ?? 0) && !isPending(r.spec.value);
+      const live = want.has(id) && !!r.box?.ok && !r.next && clear && !hold && !lone(id) && seen.has(id) && age >= (r.spec.at ?? 0) && !isPending(r.spec.value);
       const next = Math.min(1, Math.max(0, r.a + (live ? inn : -out)));
       if (next !== r.a) busy = true;
       r.a = next;
+      if (r.a <= 0 && !seen.has(id)) r.box = r.draw = r.next = null;   // (gone: it is placed afresh when it comes back)
       if (r.a <= 0 && this.swap(r, anchors.get(id))) busy = true;
       this.paintCard(r, t, anchors.get(id));
     }
@@ -834,8 +803,9 @@ export class FigureCards {
       const next = Math.min(1, Math.max(0, r.a + (live ? inn : -out)));
       if (next !== r.a) busy = true;
       r.a = next;
+      if (r.a <= 0 && !seen.has('cal:' + id)) r.box = r.draw = r.next = null;   // (gone: it is placed afresh when it comes back)
       if (r.a <= 0 && this.swap(r, anchors.get('cal:' + id))) busy = true;
-      this.paintCaliper(r, t, ends.get(id));
+      this.paintCaliper(r, t, (r.ends = ends.get(id) ?? r.ends));
     }
     for (const [id, r] of this.spanRecs) {
       const clear = this.ride(r, anchors.get(`span:${id}:m`), roomView, roomBlk, this.textSize(r.spec.text, t));
@@ -843,12 +813,26 @@ export class FigureCards {
       const next = Math.min(1, Math.max(0, r.a + (live ? inn : -out)));
       if (next !== r.a) busy = true;
       r.a = next;
+      if (r.a <= 0 && !seen.has(`span:${id}:m`)) r.box = r.draw = r.next = null;   // (gone: it is placed afresh when it comes back)
       if (r.a <= 0 && this.swap(r, anchors.get(`span:${id}:m`))) busy = true;
-      this.paintSpan(r, t, strokes.get(id));
+      this.paintSpan(r, t, (r.strokes = strokes.get(id) ?? r.strokes));
     }
     // a step that has not come yet keeps frames coming until it does
     for (const c of this.cards) if ((c.at ?? 0) > age) busy = true;
     return busy || hold || this.dirty || this.easing || !resting;
+  }
+
+  /** A tag that shows and whose place is gone this frame (its slide went, its organ is out of the picture) fades out where its place last stood, leader and ring with it: a card, caliper or
+   *  bracket with no anchor used to be taken away at full strength, 92 times across the talks (owner, 25 Dec, motion review fault 3). */
+  private carryLeaving(anchors: Map<string, { x: number; y: number }>, was: ReadonlyMap<string, { x: number; y: number }>): void {
+    this.carried.clear();
+    const keep = (id: string): void => {
+      if (anchors.has(id)) return;
+      for (const [k, p] of was) if (!anchors.has(k) && (k === id || k.startsWith(id + '#') || k.startsWith(id + ':'))) { anchors.set(k, p); this.carried.add(k); }
+    };
+    for (const [id, r] of this.recs) if (r.a > 0) keep(id);
+    for (const [id, r] of this.cals) if (r.a > 0) keep('cal:' + id);
+    for (const [id, r] of this.spanRecs) if (r.a > 0) keep('span:' + id);
   }
 
   /** The place a tag is drawn at this frame: its solved place carried by its point's drift since the solve. Returns whether that place still stands in the view and off every card
@@ -882,7 +866,9 @@ export class FigureCards {
   private settle(r: Riding & { box: CardOut | null; a: number }, o: CardOut | null, at: { x: number; y: number } | undefined, wh: string | undefined): void {
     const draw = r.draw ?? r.box;
     const same = !!o && !!draw && Math.abs(o.x0 - draw.x0) <= FADE.movePx && Math.abs(o.y0 - draw.y0) <= FADE.movePx;
-    if (r.a > 0 && draw?.ok && o?.ok && !same) { r.next = o; r.nextFrom = at ? { x: at.x, y: at.y } : null; r.nextWh = wh; return; }
+    // (one that shows and has no place now keeps the one it has until it has faded out)
+    if (r.a > 0 && draw?.ok && !o) return;
+    if (r.a > 0 && draw?.ok && o && !(o.ok && same)) { r.next = o; r.nextFrom = at ? { x: at.x, y: at.y } : null; r.nextWh = wh; return; }
     r.box = o; r.next = null; r.from = at ? { x: at.x, y: at.y } : null; r.wh = wh;
     r.draw = o;
   }
@@ -960,7 +946,7 @@ export class FigureCards {
       const on = !!p && r.box?.ok !== false, round = (n: number) => Math.round(n * 100) / 100;
       // (a leader or its dot that is not wanted shrinks to nothing by its scale and is never switched off: it eases out as it came in)
       const kd = (lead.kd[i] = this.ease(lead.kd[i]!, on && dotted)), kl = (lead.k[i] = this.ease(lead.k[i]!, on && !!seg));
-      lead.dots[i]!.style.transform = `${p ? `translate3d(${round(p.x)}px,${round(p.y)}px,0)` : 'translate3d(0,0,0)'} scale(${round(kd)})`;
+      lead.dots[i]!.style.transform = `${(lead.dotAt[i] = p ? `translate3d(${round(p.x)}px,${round(p.y)}px,0)` : lead.dotAt[i] ?? 'translate3d(0,0,0)')} scale(${round(kd)})`;
       if (seg) {
         lead.len[i] = Math.hypot(seg[2] - seg[0], seg[3] - seg[1]);
         lead.at[i] = `translate3d(${round(seg[0])}px,${round(seg[1])}px,0) rotate(${Math.atan2(seg[3] - seg[1], seg[2] - seg[0]).toFixed(4)}rad)`;
@@ -1171,8 +1157,3 @@ export class FigureCards {
 }
 
 const fadeKids = (c: Tag, a: number) => fade(c, a);
-/** A ring's opacity, written on its own pieces (the ring and its leader). */
-function fadeRing(co: Ring, a: number): void {
-  const o = String(Math.round(a * 1000) / 1000);
-  if (co.ring.style.opacity !== o) { co.ring.style.opacity = o; co.line.style.opacity = o; }
-}
