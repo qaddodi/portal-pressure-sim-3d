@@ -62,7 +62,9 @@ export const microPart = scenePart<CelScene>()({
     if (this.chipHas(view)) return false;
     let job = this.aheadJobs.get(view);
     if (!job) this.aheadJobs.set(view, job = this.drawAhead!(view === 'lobule' ? this.lobule.group : this.sinus.group));
-    if (!job.step()) { this.onChip.add(view); this.aheadJobs.delete(view); }
+    const more = job.step();
+    this.microWaits = job.waiting;
+    if (!more) { this.onChip.add(view); this.aheadJobs.delete(view); }
     this.microWhat = `${view} on the chip, ${job.what}`;
     return true;
   },
@@ -84,7 +86,7 @@ export const microPart = scenePart<CelScene>()({
     // (a job that ended without priming (a step threw: the slot marks it done) is made again, so one bad slice can never leave every later dive waiting on a job that will not run)
     if (this.microJob?.done) this.microJob = null;
     // (many small steps per slice up to SLICE_MS, one slot with the rest of the page's background work: clock/idle.ts)
-    this.microJob ??= whenQuiet(() => this.microStep(), { tag: 'micro', budgetMs: SLICE_MS, label: () => this.microWhat });
+    this.microJob ??= whenQuiet(() => this.microStep(), { tag: 'micro', budgetMs: SLICE_MS, label: () => this.microWhat, waiting: () => this.microWaits });
     // (a view change: the user is waiting for it. The slot never runs an unrushed job under a live clock hold, so the job must be rushed whether the dive made it or Stage's boot call did.
     //  Before, only a job that already existed was rushed: a dive that was the first caller made an unrushed one, which waited behind the screen's own holds: the black first dive, 22 Nov)
     if (urgent) this.microJob.rush();
@@ -115,6 +117,7 @@ export const microPart = scenePart<CelScene>()({
   },
   /** One small step of the micro views' preparation; true when everything is built and primed. */
   microStep(): boolean {
+    this.microWaits = false;
     {
       if (this.disposed) return true;
       if (!this.micro) { this.microWhat = this.microSinus ? 'lobule constructor' : 'sinusoid constructor'; if (!this.microSinus) this.makeSinus(); else this.buildMicro(); }   // (one constructor a step)

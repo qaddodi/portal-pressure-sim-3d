@@ -165,7 +165,8 @@ test('drawing ahead waits for the chip between draws, so builds never queue up b
   const chip = { fenceSync: () => ({}) as WebGLSync, getSyncParameter: () => (signaled ? 1 : 0), deleteSync: () => { deleted++; }, flush: () => {},
     SYNC_GPU_COMMANDS_COMPLETE: 0x9117 as const, SYNC_STATUS: 0x9114 as const, SIGNALED: 1 as unknown as 0x9119 };
   const job = new DrawAhead(gl, new PerspectiveCamera(), null, root, chip);
-  assert.equal(job.step(), true); assert.equal(job.step(), true); assert.equal(drawn, 1, 'held while the first is still on the chip');
+  assert.equal(job.step(), true); assert.equal(job.waiting, false);
+  assert.equal(job.step(), true); assert.equal(drawn, 1, 'held while the first is still on the chip'); assert.equal(job.waiting, true, 'and says so, so the slice ends');
   signaled = true;
-  assert.equal(job.step(), false); assert.equal(drawn, 2); assert.equal(deleted, 1);
+  assert.equal(job.step(), false); assert.equal(job.waiting, false); assert.equal(drawn, 2); assert.equal(deleted, 1);
 });
