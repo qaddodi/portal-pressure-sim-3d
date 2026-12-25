@@ -70,7 +70,8 @@ const SRC = walk('src').filter((f) => !/\.generated\.ts$/.test(f) && !held(f));
 
 test('no table in the app is keyed by "deck/slide" except the overlay (a slide\'s 3D data goes on the slide, not in a lookup)', () => {
   const key = new RegExp(`^\\s*['"](${ids.join('|')})/[a-z0-9-]+['"]\\s*:`, 'm');
-  const bad = SRC.filter((f) => !f.includes(join('src', 'decks', 'overlay')) && key.test(readFileSync(f, 'utf8'))).map((f) => relative('.', f));
+  // (moved-slides.ts sends an old link's slide to the slide that teaches it now: an address table, not a slide's data)
+  const bad = SRC.filter((f) => !f.includes(join('src', 'decks', 'overlay')) && !f.endsWith(join('ui', 'deck', 'moved-slides.ts')) && key.test(readFileSync(f, 'utf8'))).map((f) => relative('.', f));
   assert.deepEqual(bad, [], 'move these entries into src/decks/overlay.ts (or src/decks/overlay/) as slide fields');
 });
 
