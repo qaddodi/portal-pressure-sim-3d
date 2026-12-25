@@ -40,6 +40,8 @@ export interface TextShape {
   size: number;
   weight?: number;
   color: Rgba;
+  /** a measured value set under its column (a flowsheet's cell), never a number of a scale: a row of them is no axis */
+  reading?: boolean;
   anchor?: 'start' | 'middle' | 'end';
   baseline?: 'alphabetic' | 'middle' | 'top';
   /** the family: the app's two, or 'math' (STIX Two Math, the one maths exception: an equation's letters, docs/approved/type.md) */

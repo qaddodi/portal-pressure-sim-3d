@@ -40,7 +40,7 @@ function textOf(s: TextShape): string {
   const base = ` x="${n(s.x)}" y="${n(s.y)}" xml:space="preserve" style="white-space:pre" font-family="${FACE[s.font ?? 'ui']}" font-size="${n(s.size)}" font-weight="${s.weight ?? 500}"`
     + ` text-anchor="${s.anchor ?? 'start'}" dominant-baseline="${s.baseline === 'middle' ? 'central' : s.baseline === 'top' ? 'hanging' : 'alphabetic'}"`
     + `${s.italic ? ' font-style="italic"' : ''}${s.ls ? ` letter-spacing="${n(s.ls * s.size)}"` : ''}${s.tab ? ' font-variant-numeric="tabular-nums"' : ''}`
-    + `${s.alpha != null && s.alpha < 1 ? ` opacity="${n(Math.max(0, s.alpha))}"` : ''}${s.rot ? ` transform="rotate(${n(s.rot)} ${n(s.x)} ${n(s.y)})"` : ''}`;
+    + `${s.alpha != null && s.alpha < 1 ? ` opacity="${n(Math.max(0, s.alpha))}"` : ''}${s.rot ? ` transform="rotate(${n(s.rot)} ${n(s.x)} ${n(s.y)})"` : ''}${s.reading ? ' data-reading="1"' : ''}`;
   const said = paperWords(s.s), words = esc(s.upper ? said.toUpperCase() : said);
   // (the halo is a stroke laid under the letters: drawn as its own copy first, as paint-order is not read everywhere a PDF is made)
   const halo = s.halo && s.halo.w > 0

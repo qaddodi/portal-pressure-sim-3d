@@ -83,10 +83,10 @@ export function sheetHoles(sheet: HTMLElement, hole: number, last: boolean): Rec
   const walk = (e: HTMLElement): void => {
     // (the opening band's blanks are its own design: it counts as printed)
     if (SOLID.has(e.tagName.toLowerCase()) || (classes(e).includes('band') && !classes(e).includes('plate-band'))) { const r = readBox(e); mark(r.left, r.top, r.right, r.bottom); return; }
-    // (a rule above or below a block is ink too)
+    // (a rule above or below a block is ink too: a whole cell, as a pixel's worth rounds away to nothing)
     const c = readStyle(e), b = readBox(e);
-    if (parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none') mark(b.left, b.top, b.right, b.top + 1);
-    if (parseFloat(c.borderBottomWidth) > 0 && c.borderBottomStyle !== 'none') mark(b.left, b.bottom - 1, b.right, b.bottom);
+    if (parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none') mark(b.left, b.top, b.right, b.top + 1 / k);
+    if (parseFloat(c.borderBottomWidth) > 0 && c.borderBottomStyle !== 'none') mark(b.left, b.bottom - 1 / k, b.right, b.bottom);
     for (const n of Array.from(e.childNodes)) {
       if (n.nodeType === 1) walk(n as HTMLElement);
       else if (n.nodeType === 3 && (n as Text).data.trim()) words(n as Text);

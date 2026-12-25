@@ -114,9 +114,9 @@ function composer(doc: Document, host: HTMLElement, band: HTMLElement | null, n:
           if (r > 0) q = [q[r]!, ...q.slice(0, r), ...q.slice(r + 1)];
         }
       };
-      yield* pass(q0, TRIES, [...(o.replay ?? [])]);
+      yield* pass(q0, TRIES, o.walk ? yield* o.walk({ ctx, asItCame, leftOf }, q0) : [...(o.replay ?? [])]);
       // (a recorded laying holds its tail as laid: nothing is tried over where every sheet was known)
-      if (!o.first && (o.search || !o.memo || log.some((x) => !x.known))) yield* tailPlates();
+      if (!o.first && !o.walk && (o.search || !o.memo || log.some((x) => !x.known))) yield* tailPlates();
       o.missed = log.filter((x) => !x.known).length;
       o.plan = log.map((x) => ({ t: x.t, at: x.at, left: x.left, score: x.score, alts: x.alts }));
       /** A last sheet that would hold a few lines: the sheets from one of the last with a plate laid again tighter (below). */
@@ -506,7 +506,7 @@ export function bledCut(el: Element | null | undefined): Cut {
 }
 /** Every figure's names grown toward a print size now that its printed width is known (grow.ts; the outside reviews, 13 Dec: names printed at 2.5 to 3.9 pt). Beside a plate's words a name
  *  never reaches past where the words start: the figure's right on a plate at the left, its left on one at the right. */
-function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
+export function growAll(root: HTMLElement, seen = new Map<Element, string>()): void {
   for (const k of elKids(root)) {
     if (!hasCls(k, 'fig-pic')) { growAll(k, seen); continue; }
     const svg = elKids(k)[0], figMm = pxMm(readMetric(k, 'clientWidth'));

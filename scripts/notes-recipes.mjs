@@ -9,11 +9,13 @@ const require = createRequire(import.meta.url);
 const { chromium } = require('playwright');
 
 const argv = process.argv.slice(2), opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 ? argv[i + 1] : d; };
-const VALUED = new Set(['--lays', '--weight', '--margin', '--alts', '--figures', '--port', '--out']);
+const VALUED = new Set(['--lays', '--weight', '--margin', '--alts', '--figures', '--port', '--out', '--walk', '--top', '--rule', '--finish']);
 const asked = argv.filter((a, i) => !a.startsWith('--') && !VALUED.has(argv[i - 1])), own = argv.includes('--own');
 const ids = own && asked[0] === 'all' ? (await import('../src/decks/registry.ts')).deckOrder() : asked;
 if (!ids.length) { console.error('usage: node scripts/notes-recipes.mjs <talk ids...> [--lays 90] [--weight 1] [--margin 1] [--alts 12] [--figures <dir>/] [--port 5231] [--out <dir>/]'); process.exit(2); }
 const lays = Number(opt('lays', 90)), weight = Number(opt('weight', 1)), margin = Number(opt('margin', 1)), alts = Number(opt('alts', 12)), port = Number(opt('port', 5231)), reuse = opt('figures', ''), out = opt('out', '');
+// (--walk N: the whole-talk search of notes-proof/walk.ts, N ways kept at each sheet; --wide every version, --combos each two knobs together too; --rule a JSON of the rule's knobs and `flat` to search under)
+const beam = Number(opt('walk', 0)), top = Number(opt('top', 10)), wide = argv.includes('--wide'), ruleAs = JSON.parse(opt('rule', '{}'));
 const file = `${REPO}/src/ui/deck/notes-recipes.json`;
 const limits = JSON.parse(readFileSync(`${REPO}/tests/notes-hole-ceiling.json`, 'utf8')).talks;
 
@@ -110,6 +112,56 @@ async function ownLayout([id, figs, kept, OWN_LAYS, limit, anew]) {
   return { recipe, page, same, one, exact, searched: blanks === null, ms: [first.ms, again.ms], lays: first.lays, pages: again.pages };
 }
 
+/** In the page: searches `id` over the whole talk (notes-proof/walk.ts); returns the best laying's recipe and what the finished pages hold, beside the record the talk has. */
+async function walkLayout([id, figs, kept, limit, beam, top, wide, ruleAs, combos, finish]) {
+  await import(/** @type {string} */ ('/src/boot/started.ts'));
+  const { loadDeck } = await /** @type {Promise<typeof import('../src/ui/deck/deck-of.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/deck-of.ts'))),
+    h = await /** @type {Promise<typeof import('../src/ui/deck/handout.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/handout.ts'))), {
+    recipeFrom } = await /** @type {Promise<typeof import('../src/ui/deck/notes-recipe.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-recipe.ts'))), {
+    walk } = await /** @type {Promise<typeof import('./notes-proof/walk.ts')>} */ (import(/** @type {string} */ ('/scripts/notes-proof/walk.ts'))), {
+    sheetHoles } = await /** @type {Promise<typeof import('../src/ui/deck/notes-holes.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-holes.ts'))), {
+    HOLE_MM } = await /** @type {Promise<typeof import('../src/ui/deck/notes-lay-base.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-lay-base.ts'))), {
+    figWidths } = await /** @type {Promise<typeof import('../src/ui/deck/notes-recipe.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-recipe.ts')));
+  const d = /** @type {import('../src/decks/schema.ts').Deck} */ (await loadDeck(id)), html = await h.handoutPage(d, new Map(Object.entries(figs)));
+  const lay = async (as) => {
+    const f = document.body.appendChild(document.createElement('iframe')); f.style.cssText = 'position:fixed;left:-10000px;top:0;width:2000px;height:1400px;border:0;visibility:hidden';
+    const w = /** @type {Window} */ (f.contentWindow); w.document.open(); w.document.write(html); w.document.close(); await w.document.fonts.ready;
+    const chosen = /** @type {Chosen} */ ({});
+    // (laid in turns, so the tab can throw away what it is done with: in one go a long search runs out of memory)
+    let turn = performance.now();
+    const rest = () => (performance.now() - turn < 500 ? undefined : new Promise((r) => setTimeout(r)).then(() => { turn = performance.now(); }));
+    await h.layOutSheets(w, { chosen, rest, watch: { spare: () => false }, ...as });
+    const sheets = /** @type {HTMLElement[]} */ ([...w.document.querySelectorAll('.sheet')]);
+    const holes = sheets.flatMap((x, i) => sheetHoles(x, HOLE_MM, i === sheets.length - 1) ?? []).map((r) => (r.x1 - r.x0) * (r.y1 - r.y0));
+    const by = sheets.map((x, i) => sheetHoles(x, HOLE_MM, i === sheets.length - 1)?.length ?? 0).join(' ');
+    const out = { by, pages: sheets.length, holes: holes.length, large: Math.round(Math.max(0, ...holes)), widths: figWidths(w.document.documentElement), of: chosen.of };
+    f.remove();
+    return out;
+  };
+  // (what the blank gate counts first: over either limit, then by how much)
+  const costOf = (x) => 1000 * (Number(x.holes > limit.holes) + Number(x.large > limit.largestMm2)) + 10 * Math.max(0, x.holes - limit.holes) + Math.max(0, x.large - limit.largestMm2) / 100 + x.holes / 10 + x.pages;
+  const now = await lay({ recipe: kept }), say = (x) => `${x.pages} pages, ${x.holes} holes (${x.by}), largest ${x.large}`;
+  console.log(`[recipe] the record now: ${say(now)} (limit ${limit.holes}, ${limit.largestMm2})`);
+  const rule = { twoLine: true, ...kept?.rule, ...ruleAs }, flat = ruleAs.flat ?? kept?.flat ?? false, paths = [];
+  delete rule.flat;
+  const blank = { rule, flat, sheets: [], over: 999 };
+  await lay({ recipe: blank, walk: walk({ beam, wide, combos, finish, limit, base: now.widths, pages: now.pages, top, say: (m) => console.log(`[recipe] ${m}`) }, paths) });
+  let best = { x: now, recipe: kept };
+  for (const [n, path] of paths.entries()) {
+    const first = await lay({ recipe: blank, walk: function* () { return path; } });
+    let recipe = recipeFrom(first.of.rule, flat, first.of.plan), x = await lay({ recipe });
+    for (let i = 0; i < 3 && x.of?.missed; i++) { recipe = recipeFrom(x.of.rule, flat, x.of.plan); x = await lay({ recipe }); }
+    if (x.of?.missed) { console.log(`[recipe] laying ${n + 1} does not replay`); continue; }
+    recipe = { ...recipe, over: x.of.blanks.slice(0, -1).filter((b) => b > 0.12).length };
+    console.log(`[recipe] laying ${n + 1}: ${say(x)}`);
+    // (no figure under three quarters of the width it prints at today)
+    const small = [...x.widths].filter(([k, v]) => v < 0.75 * (now.widths.get(k) ?? 0)).length;
+    // (and never a page more: a blank moved onto new paper is no gain)
+    if (!small && x.pages <= now.pages && costOf(x) < costOf(best.x) - 1e-9) best = { x, recipe };
+  }
+  return { recipe: best.recipe, was: say(now), is: say(best.x), better: best.x !== now };
+}
+
 const srv = await startServer({ port, figureMs: 240000 });
 const browser = await chromium.launch({ args: ['--no-sandbox'] });
 let failed = false;
@@ -137,6 +189,17 @@ try {
         mkdirSync(`${REPO}/src/ui/deck/first-pages`, { recursive: true });
         writeFileSync(`${REPO}/src/ui/deck/first-pages/${id}.json`, `${JSON.stringify(r.page)}\n`);
         say(`${r.searched ? 'kept its record' : 'recorded'}, ${r.exact ? 'the same pages' : r.one ? 'the same words in every column, a spacing apart' : 'as many pages, each as full, a column breaking elsewhere'}: ${say2}`);
+        continue;
+      }
+      if (beam) {
+        const all = JSON.parse(readFileSync(file, 'utf8')), r = await page.evaluate(walkLayout, [id, figs, all.talks[id] ?? null, limits[id] ?? { holes: 1, largestMm2: 2500 }, beam, top, wide, ruleAs, argv.includes('--combos'), Number(opt('finish', 2))]);
+        if (broken) throw new Error(`the page reported: ${broken.slice(0, 200)}`);
+        if (r.better) {
+          const now = JSON.parse(readFileSync(file, 'utf8'));
+          now.talks[id] = r.recipe;
+          writeFileSync(file, `${JSON.stringify(now)}\n`);
+        }
+        say(`${r.better ? 'recorded' : 'kept its record'}: was ${r.was}; is ${r.is}`);
         continue;
       }
       const res = await page.evaluate(search, [id, figs, limits[id] ?? { holes: 1, largestMm2: 2500 }, lays, weight, margin, alts]);
