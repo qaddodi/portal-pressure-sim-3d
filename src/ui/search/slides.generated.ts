@@ -448,7 +448,7 @@ export const SLIDES: readonly (readonly [string, string, string, string])[] = [
   ["two-lesions","varices","Add a clot","After the clot: the varices and the platelets"],
   ["two-lesions","both","Add congestion","Add right heart failure with tricuspid regurgitation"],
   ["two-lesions","unclot","Take them out","Open the vein and leave the heart as it is"],
-  ["two-lesions","unsqueeze","Take them out","Is the cirrhosis worse?"],
+  ["two-lesions","unsqueeze","Take them out","Is the cirrhosis worse than it looked?"],
   ["two-lesions","together","Together","Both lesions together: does either gradient show it?"],
   ["two-lesions","measure","Together","When the gradients do not fit his picture"],
   ["two-lesions","summary","Summary","Two lesions move the gradients apart and hide cirrhosis"],
