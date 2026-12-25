@@ -115,7 +115,7 @@ test('the session is written after anything changes, every few seconds while the
   for (const re of [/timeline\.onChange\(touch\)/, /onParamsChange\(touch\)/, /s\.view !== p\.view \|\| s\.patientId !== p\.patientId/, /s\.pos\.stop !== p\.pos\.stop \|\| s\.deck !== p\.deck/, /visibilitychange/, /pagehide/, /clock\.every\(/]) assert.match(w, re);
   assert.doesNotMatch(w, /setTimeout|setInterval|performance\.now|requestAnimationFrame/, 'one clock, one source of time');
   const o = src('ui/shell/open-link.ts');
-  assert.match(o, /try \{ await openFromAddress\(search\); \} finally \{ startSessionKeep\(\); \}/, 'the keeper starts after the restore decision, so a write of the fresh page never replaces the record');
+  assert.match(o, /try \{ await openFromAddress\(search\); \} finally \{ linkLanded\(\); startSessionKeep\(\); \}/, 'the keeper starts after the restore decision, so a write of the fresh page never replaces the record');
 });
 
 test('an address that names a patient or a talk wins, except where it names the very one the session was in; a talk\'s own slide beats the one in its link', () => {

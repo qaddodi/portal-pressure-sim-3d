@@ -6,6 +6,6 @@ const file = new URL('../tests/fixtures/slide-ids.json', import.meta.url);
 const fx = JSON.parse(readFileSync(file, 'utf8'));
 const all = new Set(fx.slides);
 const before = all.size;
-for (const id of deckOrder()) for (const s of (await loadBuiltin(id)).slides) all.add(`${id}/${s.id}`);
+for (const id of deckOrder()) for (const s of /** @type {NonNullable<Awaited<ReturnType<typeof loadBuiltin>>>} */ (await loadBuiltin(id)).slides) all.add(`${id}/${s.id}`);
 writeFileSync(file, `${JSON.stringify({ ...fx, slides: [...all].sort() }, null, 1)}\n`);
 console.log(`${all.size - before} slide ids added`);
