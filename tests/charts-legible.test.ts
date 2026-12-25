@@ -1,7 +1,6 @@
 // Chart lettering reads at 4.5:1 on what it stands on, in every look (audit v2 B8: "PPG" and "HVPG" at 4.33:1, "WHVP" at 3.29:1). One rule, legible.ts, applied where every frame is shown (painter.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { CHARTS } from '../src/ui/charts/registry.ts';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { paletteOf } from '../src/ui/charts/palette.ts';
@@ -9,6 +8,7 @@ import { contrast, parseColour, type Rgba } from '../src/ui/charts/colour.ts';
 import { legible, inkFor, backdropOf, MIN_INK } from '../src/ui/charts/legible.ts';
 import type { Frame, TextShape } from '../src/ui/charts/scene.ts';
 import { ctxOf } from './charts-helpers.ts';
+import { ChartPainter } from '../src/ui/charts/painter.ts';
 
 const word = (color: Rgba, o: Partial<TextShape> = {}): TextShape => ({ k: 'text', x: 20, y: 20, s: 'HVPG', size: 12, color, ...o });
 const frame = (shapes: Frame['shapes']): Frame => ({ w: 100, h: 60, shapes, label: '' } as unknown as Frame);
@@ -61,8 +61,14 @@ test('every chart specimen, every look, at a phone and a Mac width: each word wi
 });
 
 test('every chart is shown through the rule: the painter inks each frame before it draws it', () => {
-  const src = readFileSync('src/ui/charts/painter.ts', 'utf8');
-  assert.match(src, /show\(next: Frame, glide = true\) \{\s*next = this\.legible\(next\);/);
+  // (the painter with its ink rule standing in: it is asked for the frame given, before anything else is touched)
+  const asked: unknown[] = [], given = frame([]);
+  const painter = (own: object) => Object.assign(Object.create(ChartPainter.prototype), { legible(f: unknown) { asked.push(f); throw new Error('inked first'); } }, own) as ChartPainter;
+  assert.throws(() => painter({ still: false, shown: given }).show(given), /inked first/);
+  assert.throws(() => painter({ still: true, shown: null }).show(given), /inked first/, 'the first picture of a leaving card too');
+  assert.deepEqual(asked, [given, given]);
+  painter({ still: true, shown: given }).show(given);
+  assert.equal(asked.length, 2, 'a card on its way out keeps the picture it has: nothing new is drawn');
 });
 
 // Shunts 2 (23 Nov multi-size review): a word on a bright bar was inked black for contrast, but its halo stayed the dark one laid for the light ink: dark letters in a dark halo, one black blob.

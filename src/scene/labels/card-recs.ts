@@ -48,5 +48,3 @@ export function fadeRing(co: Ring, a: number): void {
   const o = String(Math.round(a * 1000) / 1000);
   if (co.ring.style.opacity !== o) { co.ring.style.opacity = o; co.line.style.opacity = o; }
 }
-/** A caliper's or span's three nodes, taken out together (only once it is at opacity 0, or the layer is going): the one place they leave. */
-export function takeOut(r: { root: Element; card: Tag; lead: TagLead }): void { for (const n of [r.root, r.card.root, r.lead.root]) n.remove(); }

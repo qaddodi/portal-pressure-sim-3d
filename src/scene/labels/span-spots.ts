@@ -34,3 +34,6 @@ export function spanSpot(
   const box: Box = { x0: cx - w / 2, y0: cy, x1: cx + w / 2, y1: cy + h };
   return clearOf(box, view, hold, placed) ? { id, x0: box.x0, y0: box.y0, box, ok: true, direct: true } : null;
 }
+
+/** A reading that is still unknown ("…", VALUE_PENDING) stands nowhere: its tag stays hidden until the number is in (it used to show "…" and then change). */
+export const isPending = (text: string | undefined): boolean => text === '…';

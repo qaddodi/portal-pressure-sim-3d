@@ -29,9 +29,9 @@ import { scopeClaims, clearParam } from './scope-claims.ts';
 import { RING, BADGE_R } from '../disease/kit/scope-lens-rule.js';
 import { RING_REST } from '../disease/scope-ring.ts';
 import { spanOf, spanStrokes } from './span-math.ts';
-import { caliperSpot, spanSpot, CAL_GAP, CALLOUT_GAP } from './span-spots.ts';
+import { caliperSpot, isPending, spanSpot, CAL_GAP, CALLOUT_GAP } from './span-spots.ts';
 export * from './span-spots.ts';
-import { fadeRing, takeOut, type CalRec, type Lead, type Rec, type Ring, type Riding, type SpanRec } from './card-recs.ts';
+import { fadeRing, type CalRec, type Lead, type Rec, type Ring, type Riding, type SpanRec } from './card-recs.ts';
 import { TIP_FADE_BASE } from '../vessels/fade-table.ts';
 import { clock } from '../../clock/frame.ts';
 
@@ -377,9 +377,6 @@ export function placeClear(it: CardIn, view: Box, blockers: readonly Box[], plac
   return null;
 }
 
-/** A reading that is still unknown ("…", VALUE_PENDING) stands nowhere: its tag stays hidden until the number is in (it used to show "…" and then change). */
-export const isPending = (text: string | undefined): boolean => text === '…';
-
 /** The farthest a callout's words stand from their point on the free search (px, centre to point) while a nearer clear place exists: past it the leader is a long diagonal across the figure
  *  (review 3 Dec P-07: the search had no reach). Only when the reach holds no clear place does the search take the rest of the view. */
 export const FREE_REACH = 240;
@@ -469,6 +466,9 @@ export function anchorPoint(a: Anchor, out: Vector3, lobule?: CardDeps['lobule']
   //  off the drawn placed anatomy: Circulation deck, 24 Nov)
   try { const p = nodeAt(a.node); return out.set(p[0], p[1], p[2]); } catch { return null; }
 }
+
+/** A caliper's or span's three nodes, taken out together (only once it is at opacity 0, or the layer is going): the one place they leave. */
+function takeOut(r: { root: Element; card: Tag; lead: TagLead }): void { for (const n of [r.root, r.card.root, r.lead.root]) n.remove(); }
 
 export class FigureCards {
   private cards: FigCard[] = [];
