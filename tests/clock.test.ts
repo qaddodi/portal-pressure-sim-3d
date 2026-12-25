@@ -366,3 +366,31 @@ test('freeze stops page time at one moment: now() and every frame read it, dt an
   assert.ok(seen.at(-1)!.motionDt > 0);
   h.release();
 });
+
+test('a motion hold that is never released is taken as leaked after its limit: the ambient pace, not the display\'s, and nothing waits on it', () => {
+  const f = fake(), c = createClock(f.env);
+  let drawn = 0, calm = 0; c.on('render', () => { if (c.figureFrame) drawn++; }); c.onCalm(() => calm++);
+  const warn = console.warn; const said: string[] = []; console.warn = (m: string) => { said.push(m); };
+  try {
+    const leak = c.hold('lost', { maxMs: 160 }), running = c.hold('doppler', { steady: true, draws: 'dom' });
+    f.tick(16); assert.equal(c.moving, 1);
+    for (let i = 0; i < 12; i++) f.tick(16);
+    assert.equal(c.moving, 0, 'nothing is moving for the background to wait on'); assert.equal(calm, 1);
+    assert.deepEqual(c.stats().stale, ['lost']); assert.equal(said.length, 1); assert.match(said[0]!, /'lost'/);
+    running.release(); f.tick(16); drawn = 0;
+    for (let i = 0; i < 60; i++) f.tick(1000 / 60);
+    assert.ok(drawn >= 28 && drawn <= 32, `a leaked figure hold draws at ${drawn} a second, not 60`);
+    leak.release(); assert.equal(calm, 1, 'calm was already told'); assert.deepEqual(c.stats().stale, []);
+    for (let i = 0; i < 3; i++) f.tick(16);
+    assert.equal(f.pending(), 0, 'and the clock sleeps');
+  } finally { console.warn = warn; }
+});
+
+test('a steady hold and a hold with no limit are never taken as leaked, and a stalled frame ages a hold by one hitch at most', () => {
+  const f = fake(), c = createClock(f.env);
+  const a = c.hold('runs', { steady: true }), b = c.hold('jet', { maxMs: Infinity }), d = c.hold('glide', { maxMs: 400 });
+  f.tick(16); f.tick(60_000);
+  for (let i = 0; i < 3; i++) f.tick(16);
+  assert.deepEqual(c.stats().stale, []);
+  a.release(); b.release(); d.release();
+});

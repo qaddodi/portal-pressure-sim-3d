@@ -16,7 +16,6 @@ pregnancy, prehepatic. (Split by id with B13a A to G and B13c R to W; the id is 
 | Needs | `src/decks/hp/hooks.ts` | Each slide's needs (a tool, a visual, a procedure, a lens, callouts, compare, a slider, a time-lapse…) as features with ONE owner batch and a `landed` flag. Slide is present when words, numbers and shot are here, wired when all its needs have landed. `tests/decks-hp-data.test.ts` fails a need nobody owns and a landing whose file is missing. |
 | Plan | `src/decks/hp/plan.ts` | Per slide: shot, view, lens, stations, model step, needs. All derived from the copied fields. |
 | Numbers | `src/decks/hp/numbers.ts`, `calc.ts` | The presenter's step chain (outline first, then every slide), run in a second engine worker; a slide's `{tokens}` print as recorded. Tiles card: `src/ui/cards/TilesCard.tsx` on the tile markup, its numbers and ratings `src/ui/cards/tile-model.ts`. |
-| Claims | `src/parity/b13b.ts` | `deck:` and `slide:` rows, wired from `readiness`. Camera rows are B13c's. |
 
 Tests: `node --test tests/decks-hp-data.test.ts tests/decks-hp-numbers.test.ts` (seconds). `DECKS_HP_FULL=1` replays all 138 slides through the pinned engine (about a minute; for the Mac).
 To change a talk, edit its file, then run the tests.

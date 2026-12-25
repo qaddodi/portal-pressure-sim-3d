@@ -14,12 +14,12 @@ export const BAKE_WAIT_SECONDS = 1500;
 /** The Bake runs of one commit: 'none' (not started, or a push the bake ignores), 'busy', or 'done' (finished, whatever it made). */
 export const bakeState = (runs) => (!runs?.length ? 'none' : runs.some((r) => r.status !== 'completed') ? 'busy' : 'done');
 
-/** Chart-data tests that were not run are the one NOT RUN that makes a run PARTIAL (a stale bake: other threads' wording, or a re-pin); the other lists are by design and are only named. */
+/** NOT RUN lists that make a run PARTIAL: stale chart data, and files a late run never started (25 Dec: those read green before). The other lists are by design and are only named. */
 export function gateResult(o) {
-  const notRun = { charts: [], deep: [], slow: [], budget: [], sweeps: [], treeWide: [], ...o.notRun };
+  const notRun = { charts: [], late: [], deep: [], slow: [], budget: [], sweeps: [], treeWide: [], ...o.notRun };
   const names = (l) => l.map((x) => (typeof x === 'string' ? x : x.file ?? String(x)));
   const flat = Object.fromEntries(Object.entries(notRun).map(([k, v]) => [k, names(v)]));
-  const partial = flat.charts.length > 0;
+  const partial = flat.charts.length > 0 || flat.late.length > 0;
   return {
     version: 1, ok: !!o.ok, partial, base: o.base ?? '', fork: o.fork ?? '', changed: o.changed ?? 0, ran: o.ran ?? 0, seconds: Math.round(o.seconds ?? 0),
     checks: o.checks ?? {}, failed: o.failed ?? [], failedQuarantined: o.failedQuarantined ?? [], passedQuarantined: o.passedQuarantined ?? [],
@@ -53,7 +53,7 @@ export function mergeShards(results, count) {
 
 /** One line per list that was left out, so a run that left things out says what and how many. */
 export function notRunLines(r) {
-  const why = { charts: 'read the baked chart data, which is stale', deep: 'reach the change deeper than the depth budget', slow: 'too long to run on a push', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
+  const why = { charts: 'read the baked chart data, which is stale', late: 'not started before the run ran out of time', deep: 'reach the change deeper than the depth budget', slow: 'too long to run on a push', budget: 'past the time budget', sweeps: 'sweeps over their time limit', treeWide: 'slow tree-wide tests (tests/global-slow.json)' };
   return Object.entries(why).filter(([k]) => r.notRun[k]?.length).map(([k, w]) => `${r.notRun[k].length} test file(s) ${w}: ${r.notRun[k].slice(0, 6).join(', ')}${r.notRun[k].length > 6 ? ', ...' : ''}`);
 }
 
@@ -62,8 +62,21 @@ export function statusFor(r) {
   const cut = (s) => (s.length > 140 ? `${s.slice(0, 137)}...` : s);
   const badChecks = Object.keys(r.checks).filter((k) => r.checks[k] === false);
   if (!r.ok) return { state: 'failure', description: cut(`FAILED: ${[...badChecks, ...r.failed].join(', ') || 'see the run'}`) };
-  if (r.partial) return { state: 'pending', description: cut(`PARTIAL: ${r.notRun.charts.length} chart-data test file(s) not run, ${r.staleDecks} deck(s) of baked numbers stale; re-run when the bake lands`) };
+  if (r.partial) return { state: 'pending', description: cut(`PARTIAL: ${partialReasons(r).join('; ')}; ${r.notRun.charts.length ? 're-run when the bake lands' : 'push again or re-run the gate'}`) };
   return { state: 'success', description: cut(`complete: ${r.ran} test file(s), typecheck and lint ok${r.failedQuarantined.length ? `, ${r.failedQuarantined.length} known red (quarantined)` : ''}`) };
+}
+
+/** Why a run is PARTIAL, as words: stale chart data, and files the time ran out on. */
+export function partialReasons(r) {
+  const charts = r.notRun.charts.length, late = r.notRun.late?.length ?? 0;
+  return [charts ? `${charts} chart-data test file(s) not run, ${r.staleDecks} deck(s) of baked numbers stale` : '', late ? `${late} test file(s) not started in time` : ''].filter(Boolean);
+}
+
+/** Red in the last full run that no quarantine entry owns fails the run: a known-red list that cannot block is not a list (25 Dec). */
+export function withRecord(result, rec) {
+  if (!rec?.unaccounted.length) return result;
+  const why = rec.unaccounted.map((f) => `${f} (red in tests-status.json, nobody owns it: fix and record it as rechecked, or quarantine it)`);
+  return { ...result, ok: false, failed: [...result.failed, ...why] };
 }
 
 /** Whether a recorded status is a complete green run (the only thing main accepts). */
@@ -118,8 +131,8 @@ export function gateBase({ shas, isGreen, before = '', has = /** @type {(sha: st
 export function partialBanner(r) {
   if (!r.partial) return '';
   const bar = '='.repeat(100);
-  return [bar, `PARTIAL, NOT FULLY CHECKED: ${r.notRun.charts.length} test file(s) that read the baked chart data did NOT RUN (${r.staleDecks} deck(s) of baked numbers are stale).`,
-    'Run `node scripts/bake-cache.mjs refresh` or `npm run pre-push -- --bake`, then the gate again, before you call this push checked. `--strict` makes this a failure.', bar].join('\n');
+  const fix = r.notRun.charts.length ? 'Run `node scripts/bake-cache.mjs refresh` or `npm run pre-push -- --bake`, then the gate again,' : 'Run the gate again (`--deep` runs the rest locally)';
+  return [bar, `PARTIAL, NOT FULLY CHECKED: ${partialReasons(r).join('; ')}.`, `${fix} before you call this push checked. \`--strict\` makes this a failure.`, bar].join('\n');
 }
 
 /** The line that says where the last full run's red stands against the one list of known red (empty when the record is absent or all of it is accounted for). */

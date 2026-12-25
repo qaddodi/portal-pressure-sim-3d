@@ -11,7 +11,7 @@ import { patientNow, PSG, stentedBy } from '../../decks/hp/figure-engine.ts';
 import { useUi, type AskedRow, type Place } from '../ui-store.ts';
 import { currentParams, dryRun, type Params } from '../action/params.ts';
 import { commandWork } from '../treat/palette-orders.ts';
-import { deckNeedsMaths, loadMaths } from '../type-faces.ts';
+import { deckNeedsMaths, loadMaths, mathsText } from '../type-faces.ts';
 import { loadDeck } from './deck-of.ts';
 import { tabName } from '../../decks/outline.ts';
 import { UI } from '../strings.generated.ts';
@@ -120,7 +120,7 @@ export const askSlide = (deckId: string, slideId: string): Promise<Answer> => op
   const own = [home, ui].find((p) => p?.deck?.id === deckId) as Place | undefined;
   const deck = own?.deck ?? await loadDeck(deckId);
   if (!deck) return null;
-  if (!own && deckNeedsMaths(deck)) await loadMaths().catch(() => undefined);
+  if (!own && deckNeedsMaths(deck)) await loadMaths(mathsText(deck)).catch(() => undefined);
   const stops = own?.stops ?? stopsOf(deck), stop = stopOfSlide(stops, slideId);
   return stop == null ? null : { to: { deck, stops, pos: goto(stops, stop) }, made: null };
 });

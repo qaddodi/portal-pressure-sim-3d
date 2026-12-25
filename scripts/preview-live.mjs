@@ -9,6 +9,7 @@
 // PREVIEW_INFO_URL overrides the address; PREVIEW_WAIT_S and PREVIEW_EVERY_S shorten the wait. The fetch is curl, so the cloud's proxy settings apply as they do for every other tool.
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { CONTEXT } from './gate-result.mjs';
 
 export const INFO_URL = 'https://qaddodi.github.io/portal-pressure-sim-3d/preview/build-info.txt';
 
@@ -62,6 +63,18 @@ function bakeRest(info) {
   return ok ? `the build left ${n} talk(s)' chart numbers to bake: asked the Bake workflow for them (it starts a deploy when it has added files; until then they are worked out live)` : `the build left ${n} talk(s)' chart numbers to bake, and asking the Bake workflow failed`;
 }
 
+/** The server gate's word on a commit, from its statuses (newest first): green, amber, red, or not judged. "Live" alone said nothing about checked. */
+export function gateNote(statuses) {
+  const s = statuses?.find((x) => x.context === CONTEXT);
+  if (!s) return 'gate: no verdict on this build yet (it runs after the deploy; a notes-only push gets none)';
+  const word = s.state === 'success' && /^complete\b/.test(s.description ?? '') ? 'green' : s.state === 'failure' || s.state === 'error' ? 'RED' : s.description?.startsWith('PARTIAL') ? 'amber' : s.state === 'pending' ? 'running' : s.state;
+  return `gate: ${word}${s.description ? ` (${s.description})` : ''}`;
+}
+function gateOf(sha) {
+  const out = gh('api', `repos/${REPO}/commits/${sha}/statuses?per_page=100`);
+  try { return out == null ? 'gate: its status could not be read' : gateNote(JSON.parse(out)); } catch { return 'gate: its status could not be read'; }
+}
+
 const fetchInfo = (url) => {
   try { return execFileSync('curl', ['-fsS', '--max-time', '15', '-H', 'Cache-Control: no-cache', `${url}${url.includes('?') ? '&' : '?'}t=${process.hrtime.bigint()}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return ''; }
 };
@@ -89,6 +102,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   }
   const v = verdict(info, want, Math.round(elapsedS() / 60), !namesCommit(info.commit, want) && containedIn(want, info.commit, info.branch));
   console.log(v.line);
-  if (v.live && !process.env.PREVIEW_INFO_URL) { const said = bakeRest(info); if (said) console.log(said); }
+  if (v.live && !process.env.PREVIEW_INFO_URL) { console.log(gateOf(info.commit)); const said = bakeRest(info); if (said) console.log(said); }
   process.exit(v.live ? 0 : 1);
 }

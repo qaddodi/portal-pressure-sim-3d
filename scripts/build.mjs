@@ -8,6 +8,7 @@ import { checkRelease, manifestVerdict, policyOf, readManifest } from './release
 import { deployLint } from './deploy-lint.mjs';
 import { contentTree } from './gate-manifest.mjs';
 import { bundleEnv } from './dist-addresses.mjs';
+import { channelManifest } from './channel.mjs';
 import { githubStatusOf, recordProblem, sameCode } from './gate-record.mjs';
 import { bakedOrgansCurrent, organsDigest } from './organs-digest.mjs';
 import { bakesElsewhere, chartArgsFor, startsArgsFor } from './bake-budget.mjs';
@@ -94,6 +95,9 @@ if (onMain) {
 
 const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
 if (r.status !== 0) process.exit(r.status ?? 1);
+// (the preview installs under its own name; before the worker, which holds the manifest)
+const manifestFile = `${root}dist/manifest.webmanifest`;
+writeFileSync(manifestFile, channelManifest(readFileSync(manifestFile, 'utf8'), process.env.VITE_CHANNEL));
 // No email address may be in the shipped files (scripts/dist-addresses.mjs); it stops the build on a branch as well as on main, because a published address cannot be taken back.
 const da = spawnSync(process.execPath, [fileURLToPath(new URL('./dist-addresses.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
 if (da.status !== 0) process.exit(da.status ?? 1);

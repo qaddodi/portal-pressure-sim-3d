@@ -30,7 +30,6 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
   },
   sort: {
     title: 'Trial of albumin with cefotaxime in SBP',
-    line: 'Sort and colleagues randomized patients with spontaneous bacterial peritonitis to cefotaxime with or without albumin.',
     notes: 'In SBP the systemic inflammation dilates the arteries, the effective arterial blood volume decreases, and the kidneys can fail even when the infection is '
       + 'treated. In this trial cefotaxime was dosed by the serum creatinine, and renal impairment was defined as a deterioration that did not reverse during the '
       + 'stay. '
@@ -61,7 +60,6 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
   },
   confirm: {
     title: 'CONFIRM trial of terlipressin in HRS-AKI',
-    line: 'CONFIRM counted verified reversal of type 1 HRS (now HRS-AKI) in adults given terlipressin or placebo.',
     notes: 'CONFIRM (Wong, N Engl J Med 2021) randomized 300 patients in a 2 to 1 ratio for {fact:interval.upto-14-days}. The syndrome reversed in 32% (63 of 199) with '
       + 'terlipressin and in 17% (17 of 101) with placebo (P = 0.006). The higher rate of reversal did not establish a survival benefit. '
       + '¶ Deaths from respiratory disorders by day 90 were 11% (22 of 199) with terlipressin and 2% (2 of 101) with placebo. The constriction of the splanchnic '

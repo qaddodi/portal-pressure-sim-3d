@@ -34,5 +34,5 @@ test('no file under src/ switches the checker off, and the .js files not yet typ
 });
 
 test('the files that decide what an imported or shared deck may carry are checked strict', () => {
-  for (const f of ['src/ui/deck/kit/import-safety.js', 'src/ui/deck/kit/share-link.js']) assert.equal(optedIn(readFileSync(f, 'utf8')), true, `${f} opts in to the strict check`);
+  for (const f of ['src/ui/deck/kit/import-safety.js', 'src/ui/deck/kit/share-link.js', 'src/ui/deck/kit/deck-source.js']) assert.equal(optedIn(readFileSync(f, 'utf8')), true, `${f} opts in to the strict check`);
 });

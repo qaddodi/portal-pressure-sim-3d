@@ -14,7 +14,7 @@ import { affectedBy } from './import-graph.mjs';
 
 /** Files whose change runs every test that mentions them at all, however it is written. */
 export const WIDE = [/(^|\/)cel-glsl\.ts$/, /(^|\/)materials\/shaders\.ts$/, /(^|\/)vessels\/shaders\.ts$/];
-export const SECONDS_UNKNOWN = 5;   // (a test file with no entry in tests/timings.json)
+export const SECONDS_UNKNOWN = 8;   // (no entry in tests/timings.json: the mean of 1,649 files the gate had timed, 25 Dec)
 export const SLOW_WARN_SECONDS = 30;
 
 const stem = (/** @type {string} */ f) => f.replace(/\.(tsx?|mjs|js)$/, '');
@@ -29,6 +29,23 @@ export function importPattern(/** @type {string} */ changedFile) {
 export const ALWAYS_DEPTH = 1;
 /** The estimated seconds of wall time the deeper tests may add before the rest are left to the daily run (`--deep` lifts it). */
 export const DEEP_BUDGET_SECONDS = 150;
+
+/** Wall seconds the short check spends on the tests that name a changed file, and the longest one it takes. */
+export const SHORT_DIRECT_SECONDS = 90;
+export const SHORT_DIRECT_FILE_SECONDS = 45;
+
+/** The short check's tests: every changed test file, then those that name a changed file, quickest first, inside the budget; `left` names the rest.
+ *  @returns {{ run: Map<string, number>, left: string[] }} */
+export function shortRun(depths, timings, lanes, budget = SHORT_DIRECT_SECONDS) {
+  const sec = (f) => timings[f] ?? SECONDS_UNKNOWN;
+  const run = new Map([...depths].filter(([, d]) => d === 0)), left = [];
+  let used = 0;
+  for (const [f] of [...depths].filter(([, d]) => d === ALWAYS_DEPTH).sort((a, b) => sec(a[0]) - sec(b[0]) || (a[0] < b[0] ? -1 : 1))) {
+    if (sec(f) > SHORT_DIRECT_FILE_SECONDS || (used + sec(f)) / Math.max(1, lanes) > budget) left.push(f);
+    else { run.set(f, ALWAYS_DEPTH); used += sec(f); }
+  }
+  return { run, left };
+}
 
 /** Tests that load the whole app shell in node: a file any distance down can stop it loading, so they run whenever the change reaches them at all. */
 export const ANY_DEPTH = ['app-boundary.test.ts'];

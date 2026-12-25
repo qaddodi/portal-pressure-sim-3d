@@ -5,6 +5,8 @@ import { createElement } from 'react';
 import { ABOUT, PRIVACY, type Node } from '../src/ui/shell/about.ts';
 import { draw } from '../src/ui/shell/draw.ts';
 import { resetUrl } from '../src/ui/shell/reset.ts';
+import { clearData, DATABASES, type ClearEnv } from '../src/ui/shell/clear-data.ts';
+import { policy } from '../scripts/csp.mjs';
 
 const texts = (n: Node | string): string[] => (typeof n === 'string' ? [n] : (n.k ?? []).flatMap(texts));
 const all = (p: { body: Node }) => texts(p.body).join('\n');
@@ -51,4 +53,28 @@ test('Privacy says whether anything is stored, from the storage itself (audit 10
   assert.ok(links.length >= 5);
   for (const a of links) assert.ok(a.p?.target === '_blank' && /noopener/.test(String(a.p?.rel)), String(a.p?.href));
   assert.ok(/MIT License/.test(all(ABOUT)) && /three\.js/.test(all(ABOUT)) && /Zustand/.test(all(ABOUT)), 'the MIT libraries are named');
+});
+
+test('Privacy names every other site the page is allowed to reach, and the remote\'s second one', () => {
+  const others = [...policy([]).matchAll(/(?:https|wss):\/\/([^\s;]+)/g)].map((m) => m[1]!);
+  assert.ok(others.length >= 1);
+  for (const host of [...others, 'stun.l.google.com']) assert.ok(all(PRIVACY).includes(host), host);
+  assert.doesNotMatch(all(PRIVACY), /no requests to any other site/);
+});
+
+test('Clear my data takes every name the app saves under, also outside its prefix, and nothing of another site on the origin', async () => {
+  const bag = (keys: string[]) => {
+    const m = new Set(keys);
+    return { m, get length() { return m.size; }, key: (i: number) => [...m][i] ?? null, removeItem: (k: string) => { m.delete(k); } };
+  };
+  const local = bag(['pps3d@app.settings.v1', 'pps3d@app.scripts', 'pps-remote-phone', 'pps-remote-timer', 'pps3d@app-preview.resume', 'other.site']);
+  const session = bag(['pps3d.session', 'pps3d.errors', 'pps:chunk-gone-from', 'pps-remote', 'pps-remote-wanted', 'theirs']);
+  const dbs: string[] = [], caches: string[] = [];
+  const databases = { deleteDatabase: (n: string) => { dbs.push(n); const r = {} as IDBOpenDBRequest; queueMicrotask(() => r.onsuccess!.call(r, {} as Event)); return r; } };
+  const env: ClearEnv = { prefix: 'pps3d@app.', scope: 'https://x.test/app/', local, session, databases, caches: { delete: async (n) => (caches.push(n), true) } };
+  await clearData(env);
+  assert.deepEqual([...local.m], ['pps3d@app-preview.resume', 'other.site']);
+  assert.deepEqual([...session.m], ['theirs']);
+  assert.deepEqual(dbs, [...DATABASES]);
+  assert.deepEqual(caches, ['pps3d-notes@/app/']);
 });

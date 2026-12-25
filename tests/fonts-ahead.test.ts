@@ -16,6 +16,11 @@ test('the maths face is asked for first, then the rest in the sheet\'s order; a 
   assert.deepEqual(log, ['"STIX Two Math"', 'Inter', 'Fraunces'], 'each is loaded once, one after the other');
 });
 
+test('the maths face\'s whole file is never read ahead: only a character outside its 47 kB part asks for it', () => {
+  const part: FaceLike = { ...face('"STIX Two Math"'), unicodeRange: 'U+20-7E, U+A0-FF' }, whole: FaceLike = { ...face('STIX Two Math'), unicodeRange: 'U+0-1F, U+7F-9F' };
+  assert.deepEqual(pendingFaces(setOf([whole, part])), [part]);
+});
+
 test('Save-Data stops it between faces, and a face that fails does not stop the next', async () => {
   const log: string[] = []; let saving = false;
   const a = face('A', 'unloaded', log), b: FaceLike = { family: 'B', status: 'unloaded', load: async () => { throw new Error('offline'); } }, c = face('C', 'unloaded', log);

@@ -35,7 +35,6 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
       + '2024.',
   },
   'carv-sin': {
-    title: 'Carvedilol and propranolol in the sinusoid',
     line: 'Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls further than with propranolol.',
     notes: 'In cirrhosis the activated hepatic stellate cells around the sinusoids are contractile, and when they relax, the intrahepatic resistance decreases. '
       + 'Because both the inflow and the resistance fall, carvedilol lowers the HVPG more than propranolol does. In trials the difference is about 2 mmHg. It is '
