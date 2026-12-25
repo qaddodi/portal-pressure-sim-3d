@@ -200,8 +200,6 @@ export function createClock(env: Env) {
   let askedFigFull = false, nextFigFull = false, askedFigAmb = false, nextFigAmb = false;
   let figDue = 0;   // (the page time the next ambient-only figure frame is due)
   let frameFig = false, inFrame = false, figureDraws = 0, domFrames = 0;   // (this frame draws the 3D; a frame is running; counts for ?perf)
-  // (the 3D was asked for by a hold or an ordinary ask that is not the scene carrying its own motion on, invalidate's `self`)
-  let frameOther = false, askedOther = false, nextOther = false;
   // (the page time the next ambient frame is due: it moves by whole intervals, so 24 a second on a 60 Hz display is 2 and 3 ticks in turn, not 20)
   let ambientDue = 0;
   // (the shortest wait an ambient ask has named for itself (invalidate's `fps`), in the asks waiting and in the asks made while a frame ran; Infinity when none did)
@@ -303,8 +301,6 @@ export function createClock(env: Env) {
     // (an ambient-only figure ask is answered when its interval is due, so a card glide or a running instrument at the display's rate
     // does not redraw the figure at the display's rate; skip mode draws every ask)
     frameFig = figFull || (figAmb && (skipOn || frozenAt !== null || start >= figDue - 1));
-    frameOther = holds.size > domHolds.size || askedOther || nextOther;
-    askedOther = false; nextOther = false;
     beforeRender = true;
     const dtRaw = last ? start - last : 0;
     const info: FrameInfo = {
@@ -337,7 +333,7 @@ export function createClock(env: Env) {
       if (p === 'render') {
         beforeRender = false;
         if (frameFig && behindMs > 0 && !skipOn && behindAt > 0 && start - behindAt < behindMs - 1) {
-          frameFig = false; nextFigFull = true; nextOther ||= frameOther; nextAsked.add('figure-behind');
+          frameFig = false; nextFigFull = true; nextAsked.add('figure-behind');
         } else if (frameFig) {
           behindAt = start;
           figDue = figFull || !figAmb || !figDue ? start + paceMs : Math.max(figDue + paceMs, start + paceMs * 0.5);
@@ -406,7 +402,7 @@ export function createClock(env: Env) {
       const key = Symbol(tag);
       holds.set(key, tag);
       if (o.steady) steady.add(key); else due.set(key, ran + (o.maxMs ?? HOLD_MAX_MS));
-      if (o.draws === 'dom') domHolds.add(key); else if (beforeRender) frameFig = frameOther = true;
+      if (o.draws === 'dom') domHolds.add(key); else if (beforeRender) frameFig = true;
       schedule();
       const release = (): void => {
         due.delete(key);
@@ -492,19 +488,17 @@ export function createClock(env: Env) {
       if (t) { timers.delete(id.key); t.cancel(); }
     },
     /** Ask for exactly one more frame. */
-    invalidate(tag: string, o: { ambient?: boolean; draws?: Draws; fps?: number; self?: boolean } = {}) {
-      const full = !o.ambient, fig = o.draws !== 'dom', other = full && fig && !o.self;
+    invalidate(tag: string, o: { ambient?: boolean; draws?: Draws; fps?: number } = {}) {
+      const full = !o.ambient, fig = o.draws !== 'dom';
       // (an ambient ask may name the pace it needs, `fps`: the frame waits the shortest interval any of its asks named, never longer than the clock's ambient one)
       const ms = !full && o.fps !== undefined && Number.isFinite(o.fps) && o.fps > 0 ? 1000 / o.fps : Infinity;
       if (inFrame) {
         nextMs = Math.min(nextMs, ms);
-        if (other) { nextOther = true; if (beforeRender) frameOther = true; }
         nextAsked.add(tag);
         if (full) nextFull = true;
         if (fig) { if (full) { nextFigFull = true; if (beforeRender) frameFig = true; } else nextFigAmb = true; }
       } else {
         askedMs = Math.min(askedMs, ms);
-        askedOther ||= other;
         asked.add(tag);
         if (full) askedFull = true;
         if (fig) { if (full) askedFigFull = true; else askedFigAmb = true; }
@@ -521,8 +515,6 @@ export function createClock(env: Env) {
      * False for a frame asked only by the page around it (`draws: 'dom'`).
      */
     get figureFrame() { return frameFig; },
-    /** The 3D is drawn this frame for the scene's own motion alone (ambient, or its `self` ask): no hold and no other asker changed it (scene/organ-still.ts). */
-    get figureSceneOnly() { return frameFig && !frameOther; },
     get pacedFrame() { return framePaced; },
     /** How many holds are live: a tween, a camera move, a gesture, a deck entry or an instrument asking for frames as long as it moves (not the one-frame invalidations of the ambient flow). 0 is "nothing is moving". */
     get held() { return holds.size; },
