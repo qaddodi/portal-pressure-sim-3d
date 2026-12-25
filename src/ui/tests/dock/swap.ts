@@ -7,7 +7,6 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { clock, DOM, type TimerId } from '../../../clock/frame.ts';
 import type { PaneId } from '../panes.ts';
 import { afterLoad } from './lazy.ts';
-// @ts-ignore plain JS copied in
 import { afterMs } from '../kit/motion.js';
 
 export const STAGE_MAX = 320;

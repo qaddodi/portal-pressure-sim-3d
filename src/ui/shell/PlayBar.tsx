@@ -17,7 +17,6 @@ import { CMP } from '../compare/words.ts';
 import { Roll } from '../cards/Roll.tsx';
 import { useSwitching } from '../patients/switching.ts';
 import { roomFor, type Scale } from './lobule-strip.ts';
-// @ts-ignore the pinned engine copy is plain JS
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { NOT_MEASURABLE, PSG, psgSev, psgWord } from '../../engine/hv-flag.ts';
 

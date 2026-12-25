@@ -1,9 +1,12 @@
+// @ts-check
+
 // Hold or restart carvedilol in decompensation: Baveno VIII 4.6 and 4.7. Reduce the dose or stop it for persistently low pressure
 // (systolic <90 or mean <65 mmHg) and/or HRS-AKI; restart and re-titrate once the HRS-AKI has resolved and/or the pressure has recovered.
 // Patient { held, sbp, hrs, map? }: a slide that types sbp or map is judged on what it types (a story the model's patient does not show); one that
 // types neither reads the model's own blood pressure (engine.js bpNow), so a bleed or a drug moves the path.
 import { MAP_BETA_CUT, SBP_BETA_CUT } from '../../../../engine/hales/portal/kidney-cuts.js';
 import { inheritTone, NONE } from './helpers.generated.js';
+/** @import { HoldCarvPatient, Fp, Shown, Tool } from '../types.d.ts' */
 
 const tree = inheritTone({
   id: 'root', t: 'Decompensated cirrhosis, carvedilol', r: 'Monitor BP and renal function', stmt: '4.6, 4.7', tone: 'n', kids: [
@@ -14,9 +17,9 @@ const tree = inheritTone({
 }, 'n');
 
 const DEFAULT = { held: false, sbp: 84, hrs: true };
-const lowSbp = (p) => p.sbp < SBP_BETA_CUT;
-const lowMap = (p) => Number.isFinite(p.map) && p.map < MAP_BETA_CUT;
-const bad = (p) => lowSbp(p) || lowMap(p) || !!p.hrs;
+const lowSbp = (/** @type {HoldCarvPatient} */ p) => p.sbp < SBP_BETA_CUT;
+const lowMap = (/** @type {HoldCarvPatient} */ p) => Number.isFinite(p.map) && /** @type {number} */ (p.map) < MAP_BETA_CUT;
+const bad = (/** @type {HoldCarvPatient} */ p) => lowSbp(p) || lowMap(p) || !!p.hrs;
 
 export default {
   id: 'holdcarv',
@@ -26,15 +29,15 @@ export default {
   cite: '',
   tree,
   mapWords: { low: ['Reduce', 'or stop'], okk: ['Continue'], back: ['Restart'] },
-  lit(p) {
+  lit(/** @type {HoldCarvPatient} */ p) {
     const q = p || {};
     const L = new Set(['root']);
     if (bad(q)) L.add('low'); else L.add(q.held ? 'back' : 'okk');
     return L;
   },
   outcomes: ['low', 'okk', 'back'],
-  outcomeOf: (L) => ['low', 'okk', 'back'].find((k) => L.has(k)) || null,
-  reading(key, p) {
+  outcomeOf: (/** @type {Set<string>} */ L) => ['low', 'okk', 'back'].find((k) => L.has(k)) || null,
+  reading(/** @type {string} */ key, /** @type {HoldCarvPatient} */ p) {
     if (key === 'low') {
       const why = [lowSbp(p) && `SBP ${p.sbp} mmHg is <90`, lowMap(p) && `MAP ${p.map} mmHg is <65`, p.hrs && 'there is HRS-AKI'].filter(Boolean).join(' and ');
       return { head: p.held ? 'Stay off carvedilol' : 'Reduce or stop carvedilol', tone: 'bad', stmt: '4.6', why: `${why.charAt(0).toUpperCase()}${why.slice(1)}.`, next: 'Restart when the HRS-AKI has resolved and the BP has recovered.' };
@@ -43,13 +46,15 @@ export default {
     if (key === 'back') return { head: 'Restart and re-titrate', tone: 'ok', stmt: '4.7', why: `The BP has recovered (SBP ${p.sbp} mmHg${Number.isFinite(p.map) ? `, MAP ${p.map} mmHg` : ''}) and there is no HRS-AKI.`, next: 'Re-titrate to the dose the patient tolerates.' };
     return { head: 'Continue carvedilol', tone: 'ok', stmt: '4.6', why: `SBP ${p.sbp} mmHg is ≥90${Number.isFinite(p.map) ? `, MAP ${p.map} mmHg is ≥65` : ''} and there is no HRS-AKI.`, next: 'Monitor BP and renal function at every visit.' };
   },
-  chips: (p, tiled = NONE) => [p.held ? 'Carvedilol held' : 'On carvedilol', !tiled.has('sbp') && `SBP ${p.sbp}`, Number.isFinite(p.map) && !tiled.has('map') && `MAP ${p.map}`, p.hrs ? 'HRS-AKI' : 'No HRS-AKI'].filter(Boolean),
-  patientFor(tool, fp, shown = (k, v) => v) {
+  chips: (/** @type {HoldCarvPatient} */ p, tiled = NONE) =>
+    [p.held ? 'Carvedilol held' : 'On carvedilol', !tiled.has('sbp') && `SBP ${p.sbp}`,
+      Number.isFinite(p.map) && !tiled.has('map') && `MAP ${p.map}`, p.hrs ? 'HRS-AKI' : 'No HRS-AKI'].filter(Boolean),
+  patientFor(/** @type {Tool<HoldCarvPatient>} */ tool, /** @type {Fp | null | undefined} */ fp, /** @type {Shown} */ shown = (k, v) => v) {
     const t = tool?.patient || {}, b = { ...DEFAULT, ...t };
     const typed = Number.isFinite(t.sbp) || Number.isFinite(t.map), live = !typed && fp && Number.isFinite(fp.sbp) && Number.isFinite(fp.map);
     /** @type {{ held: boolean, sbp: number, hrs: boolean, map?: number }} */
-    const p = { held: !!b.held, sbp: live ? Math.round(shown('sbp', fp.sbp)) : Number.isFinite(b.sbp) ? b.sbp : DEFAULT.sbp, hrs: !!b.hrs };
-    if (live) p.map = Math.round(shown('map', fp.map));
+    const p = { held: !!b.held, sbp: live ? Math.round(shown('sbp', /** @type {number} */ (fp.sbp))) : Number.isFinite(b.sbp) ? b.sbp : DEFAULT.sbp, hrs: !!b.hrs };
+    if (live) p.map = Math.round(shown('map', /** @type {number} */ (fp.map)));
     else if (Number.isFinite(b.map)) p.map = b.map;
     return p;
   },

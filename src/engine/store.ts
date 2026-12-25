@@ -3,6 +3,7 @@
 //  - `latest`: the newest engine frame, held outside React (the clock's engine phase reads it every frame; nothing re-renders for it).
 import { create } from 'zustand';
 import type { EngineFrame, Metrics } from './hales/host/protocol.d.ts';
+import type { Params } from '../shared/params-type.ts';
 import { hvpgNotMeasurable, stentedBy } from './hv-flag.ts';
 import { holdMorph, type ShownFrame } from './figure-frame.ts';
 
@@ -42,7 +43,7 @@ export interface HealthyRef { P: Float64Array | number[]; Q: Float64Array | numb
  *  - `params`: the patient's parameters, kept from presetLoaded and from every frame that carries them (frames carry them only on a change);
  *    `paramsVersion` counts changes.
  */
-export const patient: { reference: HealthyRef | null; params: unknown; paramsVersion: number } = { reference: null, params: null, paramsVersion: 0 };
+export const patient: { reference: HealthyRef | null; params: Params | null; paramsVersion: number } = { reference: null, params: null, paramsVersion: 0 };
 /** A new patient was started (a patient switch, a history, a talk's patient, a switch undone): what a reading kept about the one before must not carry over (a smoothed rate, a held number).
  *  `presetStarted` and `putChanges` (ui/action/params.ts) are the only places that say so. */
 const patientStartHooks = new Set<() => void>();
@@ -53,7 +54,7 @@ export const patientStarted = (): void => { for (const fn of patientStartHooks) 
 export const useParamsTick = create<{ tick: number }>(() => ({ tick: 0 }));
 /** One more change to the parameter copy (or to the history list): the cards that list the parameters read again. */
 export const bumpParamsTick = (): void => useParamsTick.setState((s) => ({ tick: s.tick + 1 }));
-export function setParams(params: unknown) { if (params == null) return; patient.params = params; patient.paramsVersion++; bumpParamsTick(); }
+export function setParams(params: Params | null | undefined) { if (params == null) return; patient.params = params; patient.paramsVersion++; bumpParamsTick(); }
 
 /** How many `setParams` messages the page has sent to this host. The host counts the ones it has taken and stamps every frame with it (`paramsRev`): a frame stamped with fewer was built
  *  before the host saw the page's latest change, so its `params` are older than the page's copy and are dropped (audit W5: a slider value must never be put back by a frame in flight). */
@@ -83,11 +84,11 @@ export const live: { frame: ShownFrame | null } = { frame: null };
 let calm: Metrics | null = null;
 let held: EngineFrame | null = null;
 /** The parameters of the held frame (Compare's Then: the moment's own stent, clot, cirrhosis and spleen), or null while the live moment is shown (or a frame forged from the live model is). */
-let heldParams: unknown = null;
+let heldParams: Params | null = null;
 /** Show a pinned frame in place of the live one (Compare > Then), or null to go back to the live model. The headline numbers and the timeline stay live.
  *  `params` are the parameters that frame was made with: the figure, the labels and the Tests panes read them through `shownParams`, so a held frame and its anatomy never disagree
  *  (audit W1). Omit them for a frame forged from the live model (Force-all): it is drawn with the live parameters. */
-export function holdFrame(f: EngineFrame | null, params?: unknown) {
+export function holdFrame(f: EngineFrame | null, params?: Params | null) {
   const was = heldParams;
   held = f;
   heldParams = f && params !== undefined && params !== null ? params : null;
@@ -96,7 +97,7 @@ export function holdFrame(f: EngineFrame | null, params?: unknown) {
 }
 /** The parameters of the moment that is SHOWN: the held frame's own, else the patient's. Everything that draws or words the figure reads these. The edit paths (`currentParams`, `sendParams`,
  *  `updateParams`) keep reading `patient.params`: an edit is always to the live patient. */
-export const shownParams = (): unknown => heldParams ?? patient.params;
+export const shownParams = (): Params | null => heldParams ?? patient.params;
 /** Whether a moment other than the live one is on show with its own parameters (Compare's Then). It is for viewing only. */
 export const viewingHeld = (): boolean => heldParams !== null;
 let leaveHeld: (() => void) | null = null;
@@ -116,7 +117,7 @@ export function adoptFrame(raw: EngineFrame, old = false) {
   live.frame = f;
   if (!held) { latest.frame = f; latest.version++; }
   for (const fn of taps) fn(f);
-  if (f.params !== undefined && !old && !staleParams(f)) setParams(f.params);
+  if (f.params !== undefined && !old && !staleParams(f)) setParams(f.params as Params);
   const m: Metrics = f.metrics;
   const s = useEngine.getState();
   const r = m as { pv?: number; ivc?: number; ra?: number } & typeof m;

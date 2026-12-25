@@ -1,3 +1,5 @@
+// @ts-check
+
 // A reading's band (its colour and its word) changes once its number has landed (full app review A1 and PT-6, 15 Nov 2026; mock "Band-crossing
 // settle"). A reading that crosses a cut-off rolls, or glides, in its old colour; the colour and the word change when the number stops, the
 // word by its cross-fade (util.js swapText), so the number and its band never disagree mid-roll. With Reduce Motion the number lands at once
@@ -35,7 +37,8 @@ export const BAND_LONG_MS = 800;
  * @param {number} waitedMs   how long the band has waited (0 when it has not)
  * @param {string} shownBand  the band the number on show reads now
  */
-export function bandStepFor(was, next, moving, reduce, waitedMs, shownBand) {
+export function bandStepFor(/** @type {string | undefined} */ was, /** @type {string} */ next, /** @type {boolean} */ moving, /** @type {boolean} */ reduce,
+  /** @type {number} */ waitedMs, /** @type {string} */ shownBand) {
   const step = bandStep(was, next, moving, reduce);
   return step === 'wait' && waitedMs >= BAND_LONG_MS && shownBand === next ? 'fade' : step;
 }

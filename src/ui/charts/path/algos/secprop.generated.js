@@ -1,6 +1,9 @@
+// @ts-check
+
 // Preventing the next oesophageal bleed: Baveno VIII 4.8 to 4.10, for a patient not eligible for rescue or preemptive TIPS.
 // Patient { more, can: 'both' | 'evl' | 'nsbb' }: a non-bleeding decompensation as well; what can be given (carvedilol and banding, banding only, carvedilol only).
 import { inheritTone } from './helpers.generated.js';
+/** @import { SecPropPatient, Tool } from '../types.d.ts' */
 
 const tree = inheritTone({
   id: 'root', t: 'After esophageal variceal bleeding', r: 'Prevent rebleeding', s: 'Not a candidate for rescue or preemptive TIPS.', stmt: '4.8–4.10', tone: 'n', kids: [
@@ -23,21 +26,22 @@ export default {
   cite: '',
   tree,
   mapWords: { only: ['Bleed', 'only'], more: ['Other', 'events'], both: ['Both'], mono: ['One'] },
-  lit(p) {
+  lit(/** @type {SecPropPatient} */ p) {
     const q = p || {};
     const L = new Set(['root']);
     if (q.more) L.add('more'); else { L.add('only'); L.add(q.can === 'evl' || q.can === 'nsbb' ? 'mono' : 'both'); }
     return L;
   },
   outcomes: ['both', 'mono', 'more'],
-  outcomeOf: (L) => ['both', 'mono', 'more'].find((k) => L.has(k)) || null,
-  reading(key, p) {
+  outcomeOf: (/** @type {Set<string>} */ L) => ['both', 'mono', 'more'].find((k) => L.has(k)) || null,
+  reading(/** @type {string} */ key, /** @type {SecPropPatient} */ p) {
     if (key === 'more') return { head: 'TIPS and transplant may be considered', tone: 'bad', stmt: '4.10', why: 'The patient also had a non-bleeding decompensating event.', next: 'Weak recommendation: discuss both.' };
     if (key === 'both') return { head: 'Carvedilol and banding', tone: 'ok', stmt: '4.8', why: 'The bleed is the only decompensating event and the patient tolerates both.', next: 'Carvedilol is preferred to the other NSBBs, whether or not the patient was on one before.' };
     return { head: p.can === 'evl' ? 'Banding alone' : 'Carvedilol alone', tone: 'warn', stmt: '4.9', why: 'Only one of the two can be given.', next: 'Start or continue the tolerated one as monotherapy.' };
   },
-  chips: (p) => ['Esophageal bleed', p.more ? 'Ascites or HE too' : 'Bleed only', p.can === 'evl' ? 'Banding only' : p.can === 'nsbb' ? 'Carvedilol only' : 'Both possible'],
-  patientFor(tool) {
+  chips: (/** @type {SecPropPatient} */ p) =>
+    ['Esophageal bleed', p.more ? 'Ascites or HE too' : 'Bleed only', p.can === 'evl' ? 'Banding only' : p.can === 'nsbb' ? 'Carvedilol only' : 'Both possible'],
+  patientFor(/** @type {Tool<SecPropPatient>} */ tool) {
     const b = { ...DEFAULT, ...(tool?.patient || {}) };
     return { more: !!b.more, can: CAN.includes(b.can) ? b.can : 'both' };
   },

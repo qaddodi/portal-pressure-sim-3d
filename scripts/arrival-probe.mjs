@@ -39,10 +39,11 @@ try {
   p.on('pageerror', (e) => console.error('page error', String(e.message).slice(0, 160)));
   await p.goto(`${base}/?layout&script=${talk}&slide=1`, { waitUntil: 'commit', timeout: 90000 });
   await p.waitForFunction(() => document.querySelectorAll('.dk-card[data-phase="in"]').length > 0, null, { timeout: 180000, polling: 200 });
-  if (args.includes('--ahead')) await p.evaluate(() => import('/src/boot/fonts-ahead.ts').then((m) => { m.fontsAhead(); }));
+  if (args.includes('--ahead')) await p.evaluate(() => /** @type {Promise<typeof import('../src/boot/fonts-ahead.ts')>} */ (import(/** @type {string} */ ('/src/boot/fonts-ahead.ts'))).then((m) => {
+    m.fontsAhead(); }));
   await p.waitForTimeout(readMs);
   result = await p.evaluate(async (slideId) => {
-    const { useUi } = await import('/src/ui/ui-store.ts'), s = useUi.getState();
+    const { useUi } = await /** @type {Promise<typeof import('../src/ui/ui-store.ts')>} */ (import(/** @type {string} */ ('/src/ui/ui-store.ts'))), s = useUi.getState();
     const k = s.stops.findIndex((x) => x.kind === 'slide' && x.slide.id === slideId);
     if (k < 0) return { error: `no slide ${slideId} in the talk` };
     const t0 = performance.now();
@@ -53,7 +54,7 @@ try {
       const cards = [...document.querySelectorAll('.dk-card[data-card]')];
       if (cards.length && cards.every((c) => c.getAttribute('data-phase') === 'in')) landed = Math.round(performance.now() - t0);
     }
-    const { arrivalLines } = await import('/src/ui/cards/arrival-timing.ts');
+    const { arrivalLines } = await /** @type {Promise<typeof import('../src/ui/cards/arrival-timing.ts')>} */ (import(/** @type {string} */ ('/src/ui/cards/arrival-timing.ts')));
     return { landed, lines: arrivalLines().filter((l) => l.includes(slideId)), fonts: document.fonts.status };
   }, slide);
   console.log(`${talk}/${slide} ${w}x${h}, ${font} held ${delay} ms, slide 1 read ${readMs} ms${args.includes('--ahead') ? ', faces read ahead' : ''}`);

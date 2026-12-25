@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { keep, optedIn } from '../scripts/typecheck.mjs';
+import { keep, optedIn, unjudged } from '../scripts/typecheck.mjs';
 import { budgets } from './budgets.ts';
 
 const { NOCHECK_MAX, JS_NOT_STRICT_MAX } = budgets(import.meta.url);
@@ -13,13 +13,16 @@ const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }
 });
 const code = walk('src').filter((f) => /\.(ts|tsx|js|mjs)$/.test(f));
 
-test('the checker keeps real errors and drops only the engine copy, scripts and the untyped-parameter family of a file that has not opted in', () => {
+test('the checker keeps real errors, of src/ and of scripts/, and drops only the engine copy and the untyped-parameter family of a file that has not opted in', () => {
   const err = (f: string, c: number) => `${f}(1,1): error TS${c}: x`;
-  const text: Record<string, string> = { 'src/a.js': 'const a = 1;', 'src/b.js': '// @ts-check\nconst b = 1;' };
+  const text: Record<string, string> = { 'src/a.js': 'const a = 1;', 'src/b.js': '// @ts-check\nconst b = 1;', 'scripts/z.mjs': '#!/usr/bin/env node\n// @ts-check\n' };
   const read = (f: string) => text[f] ?? '';
-  const lines = [err('src/a.js', 7006), err('src/a.js', 2339), err('src/b.js', 7006), err('src/engine/hales/x.js', 2339), err('scripts/y.mjs', 2339), err('src/c.ts', 7006)];
+  const lines = [err('src/a.js', 7006), err('src/a.js', 2339), err('src/b.js', 7006), err('src/engine/hales/x.js', 2339), err('src/c.ts', 7006)];
   assert.deepEqual(keep(lines, read), [err('src/a.js', 2339), err('src/b.js', 7006), err('src/c.ts', 7006)]);
+  const scripts = [err('scripts/y.mjs', 2339), err('scripts/y.mjs', 7006), err('scripts/z.mjs', 7006), err('scripts/sub/w.mjs', 18047), err('scripts/gen-shunt-courses.mjs', 18047)];
+  assert.deepEqual(keep(scripts, read), [scripts[0], scripts[2], scripts[3]], 'a script is judged like a .js file under src/');
   assert.deepEqual(keep([err('src/a.js', 2339), '  Type x is not assignable', err('src/a.js', 7006), '  more'], read), [err('src/a.js', 2339), '  Type x is not assignable'], 'an error\'s own continuation lines go with it');
+  assert.deepEqual(unjudged(lines, read), { errors: 1, files: 1 }, 'a clean run says what it left out');
   assert.equal(optedIn('\n// @ts-check\n'), true); assert.equal(optedIn('const x = 1; // @ts-check'), false);
 });
 

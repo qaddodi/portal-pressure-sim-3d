@@ -36,6 +36,8 @@ export function tutorialReadings(m, params) {
   };
 }
 
+/** @typedef {{ params: Record<'drugs' | 'thrombus' | 'stenosis', Record<string, unknown>> }} Eng */
+
 /** One patient at equilibrium: the preset, then any drugs or vessel changes, settled. */
 export async function run(sc) {
   const out = [];
@@ -44,7 +46,7 @@ export async function run(sc) {
   await core.handle({ type: 'run', running: false });
   await core.handle({ type: 'preset', id: sc.preset, reqId: 1 });
   if (sc.drugs || sc.thrombus || sc.stenosis) {
-    const eng = core.engine();
+    const eng = /** @type {Eng} */ (core.engine());
     const p = structuredClone(eng.params);
     for (const d of sc.drugs ?? []) p.drugs[d] = true;
     for (const [e, v] of Object.entries(sc.thrombus ?? {})) p.thrombus[e] = v;
@@ -54,7 +56,7 @@ export async function run(sc) {
   }
   await core.handle({ type: 'metrics', reqId: 2 });
   const m = out.filter((x) => x.type === 'metrics').pop().result;
-  const readings = tutorialReadings(m, core.engine().params);
+  const readings = tutorialReadings(m, /** @type {Eng} */ (core.engine()).params);
   core.dispose();
   return readings;
 }

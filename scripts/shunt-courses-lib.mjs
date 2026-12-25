@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 const root = new URL('../', import.meta.url);
-globalThis.location ??= { search: '', pathname: '/', hostname: 'localhost' };
+globalThis.location ??= /** @type {Location} */ (/** @type {unknown} */ ({ search: '', pathname: '/', hostname: 'localhost' }));
 
 /** The organ meshes the figure draws, as plain arrays. */
 export async function organMeshes() {

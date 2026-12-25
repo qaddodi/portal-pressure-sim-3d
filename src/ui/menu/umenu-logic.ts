@@ -1,5 +1,4 @@
 // The main menu's search and its words (menu.js:fold, matches, filter, GROUP_WHERE). Plain functions, so a node test reaches them.
-// @ts-ignore the pinned engine copy is plain JS
 import { NOT_MEASURABLE, PSG, hvpgBesideStent, psgRate } from '../../engine/hv-flag.ts';
 import * as cuts from '../../engine/hales/portal/pressure-cuts.js';
 import { spanRate } from '../charts/profile/layout.generated.js';

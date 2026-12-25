@@ -8,9 +8,10 @@
 import { spawn } from 'node:child_process';
 import { writeFileSync, appendFileSync } from 'node:fs';
 
-const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, all) => (x.startsWith('--') ? [...a, [x.slice(2), all[i + 1]]] : a), []));
+const args = Object.fromEntries(process.argv.slice(2).reduce((a, x, i, all) => (x.startsWith('--') ? [...a, [x.slice(2), all[i + 1]]] : a), /** @type {string[][]} */ ([])));
 const SIZES = { mac: [1440, 900], 'mac-short': [1440, 780], 'mac-air': [1470, 860], ipad: [1180, 820] };
 // (every talk and its stop count, 4 Dec 2026: tests/core-walk.ts ALL_TALKS)
+/** @type {[string, number][]} */
 const DECKS = [['circulation', 11], ['hvpg', 17], ['stiffness', 19], ['varices', 15], ['carvedilol', 17], ['variceal-bleed', 21], ['next-bleed', 12], ['tips-candidacy', 15],
   ['tips-complete', 25], ['ascites', 25], ['encephalopathy', 15], ['recompensation', 15], ['albumin', 15], ['budd-chiari', 14], ['cause-treated', 16], ['choose-treatment', 14],
   ['circuit', 12], ['day', 9], ['doppler', 14], ['endoscopy', 9], ['gastric-varices', 19], ['hyperdynamic', 12], ['kidney', 12], ['landmark-trials', 19],
@@ -36,7 +37,11 @@ const until = async (src, ms) => { const t = Date.now() + ms; while (Date.now() 
 const SEL = ".dk-card[data-card]:not([data-phase='out'])";
 const RECT = `const c=[...document.querySelectorAll(arguments[0])][arguments[1]]; if(!c) return null; const b=c.getBoundingClientRect(); return [b.left,b.top,b.width,b.height].map(x=>Math.round(x*10)/10)`;
 const CLICK = `const c=[...document.querySelectorAll(arguments[0])][arguments[1]]; if(!c) return false; c.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})); return true`;
-const rows = [];
+/** @typedef {number[] | null} Box */
+/** @typedef {{ size: string, deck: string, stop?: number, card?: string, result?: string, error?: string, offset: number, homeOffset: number }} Measured */
+
+/** @typedef {Measured & { rest?: Box, scale?: number[], laid?: number[], laid2?: number[], home?: number[] }} Row */
+const rows = /** @type {Row[]} */ ([]);
 try {
   for (const size of sizes) {
     const [w, h] = SIZES[size];
@@ -53,7 +58,7 @@ try {
           await until("return ![...document.querySelectorAll('.dk-card[data-card]')].some(c => c.getAttribute('data-phase'))", 8000); await sleep(350);
           const cards = await js('return [...document.querySelectorAll(arguments[0])].map((c,i)=>[i,c.getAttribute("data-card")])', SEL);
           for (const [i, kind] of cards) {
-            const r = { size, deck, stop: ctr?.[0] ?? k + 1, card: kind };
+            const r = /** @type {Row} */ ({ size, deck, stop: ctr?.[0] ?? k + 1, card: kind });
             r.rest = await js(RECT, SEL, i);
             for (const laid of [false, true]) {
               await js('window.__laidZoom = arguments[0]', laid);
@@ -65,14 +70,15 @@ try {
               await js(CLICK, SEL, i); await until('return document.body.dataset.cardZoom === undefined', 4000); await sleep(150);
             }
             r.home = await js(RECT, SEL, i);
-            if (r.laid && r.scale) r.offset = Math.max(...[r.laid, r.laid2].flatMap((b) => b.map((v, j) => Math.abs(v - r.scale[j]))));
-            if (r.rest && r.home) r.homeOffset = Math.max(...r.home.map((v, j) => Math.abs(v - r.rest[j])));
+            if (r.laid && r.scale) r.offset = Math.max(...[r.laid, r.laid2].flatMap((b) => /** @type {number[]} */ (b).map((v, j) => Math.abs(v - /** @type {number[]} */ (r.scale)[j]))));
+            if (r.rest && r.home) r.homeOffset = Math.max(...r.home.map((v, j) => Math.abs(v - /** @type {number[]} */ (r.rest)[j])));
             rows.push(r); appendFileSync(`${out}-${size}.jsonl`, JSON.stringify(r) + '\n');
           }
           if (ctr && ctr[0] >= ctr[1]) break;
           await js("window.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',code:'ArrowRight',bubbles:true,cancelable:true}))"); await sleep(400);
         }
-      } catch (e) { const r = { size, deck, error: String(e.message ?? e).slice(0, 200) }; rows.push(r); appendFileSync(`${out}-${size}.jsonl`, JSON.stringify(r) + '\n'); }
+      } catch (e) { const r = /** @type {Row} */ ({ size, deck, error: String(/** @type {Error} */ (e).message ?? e).slice(0, 200) }); rows.push(r);
+        appendFileSync(`${out}-${size}.jsonl`, JSON.stringify(r) + '\n'); }
     }
   }
 } finally {

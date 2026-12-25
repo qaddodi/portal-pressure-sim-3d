@@ -10,17 +10,11 @@
 // How far a fact's source has been read is NOT typed here: it is derived from the sign-off record (src/clinical/signoff.json) by `checkOf` (scripts/clinical-guard.mjs), so the two cannot disagree
 //   (audit F-8, 20 Dec 2026). A fact with no record is 'unchecked'; a record made by a source-reading pass is 'llm-source-check' (an AI model read the statement, no person has reviewed it).
 // A `quote` is the source's own wording and is only ever filled in by someone who has read it: null means "not yet copied from the source", never "there is none".
-// @ts-ignore the pinned engine copy is plain JS
 import { HVPG_CUTS } from '../engine/hales/portal/pressure-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { SSM_CUTS } from '../engine/hales/portal/ssm-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { LSM_CUTS } from '../engine/hales/portal/lsm-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { KIDNEY_CUTS } from '../engine/hales/portal/kidney-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { VARIX_NONE_MM, VARIX_LARGE_MM } from '../engine/hales/portal/grades.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { defaultParams } from '../engine/hales/portal/scenario.js';
 // (the pre-emptive TIPS criterion and the bleed's regimen are said by src/clinical/source.ts, which the histories read;
 // the table registers them by import so they have a key, a source and a reviewer too)

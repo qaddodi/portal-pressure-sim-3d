@@ -1,3 +1,5 @@
+// @ts-check
+
 // Keeps the screen awake while a talk (or projector mode) is up (A24, 13 Nov 2026). A presenter who stops on one slide for a long question
 // should not find the laptop or iPad dimmed and locked. Uses the Screen Wake Lock API where the browser has it (Safari 16.4+, Chrome, Edge,
 // Firefox 126+); elsewhere it does nothing and the screen behaves as before.
@@ -7,7 +9,7 @@
 
 import { caught } from './caught.js';
 
-let want = false, sentinel = null, asking = false, listening = false, refused = '';
+let want = false, sentinel = /** @type {WakeLockSentinel | null} */ (null), asking = false, listening = false, refused = '';
 
 const api = () => (typeof navigator !== 'undefined' && navigator.wakeLock && typeof navigator.wakeLock.request === 'function' ? navigator.wakeLock : null);
 
@@ -30,7 +32,7 @@ async function grab() {
 function onVisible() { if (!document.hidden) grab(); }
 
 /** Holds (on = true) or lets go of (false) the screen lock. Safe to call again with the same value. */
-export function keepAwake(on) {
+export function keepAwake(/** @type {boolean} */ on) {
   want = !!on;
   if (want) {
     if (!listening) { listening = true; document.addEventListener('visibilitychange', onVisible); }

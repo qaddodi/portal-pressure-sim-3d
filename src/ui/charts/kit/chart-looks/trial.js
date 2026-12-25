@@ -1,17 +1,20 @@
+// @ts-check
+
 // The trial card's looks (tool-trial.js, host 'trial'; design A, "the two numbers", Mohammad 14 Nov 2026): the card's base type size is the
 // host's (em(1)), its title and its arms' numbers a few steps larger; the words differ by weight and colour, so the card has one label style.
 // An arm's bar and its key take the token their piece names (data-p-tone). TYPE holds each word's weight and size in em, the one table the
 // layout measures with (tool-trial.js), so what is measured is what is drawn.
 import { tok, mix, param, em, own } from './dsl.js';
+/** @import { Val } from './types.d.ts' */
 
 /** look → [weight, size in em of the host's size]: the trial card's words. */
-export const TYPE = {
+export const TYPE = /** @satisfies {Record<string, [number, number]>} */ ({
   'trial.name': [600, 1.25], 'trial.src': [500, 1], 'trial.v': [500, 1], 'trial.lab': [500, 1], 'trial.pct': [600, 2.5], 'trial.big': [600, 4.75], 'trial.n': [500, 1],
   'trial.eff': [600, 1.08], 'pair.hero': [600, 2.5], 'pair.hero2': [600, 2.5], 'trial.note': [500, 1], 'trial.warn': [600, 1], 'trialfit.t': [500, 1.08],
   // the paper card (study): its top line and row labels in small capitals, and the finding's numbers, the first one leading
   'study.top': [600, 0.85], 'study.lab': [600, 0.8], 'study.hero': [600, 3.4], 'study.hero2': [600, 3.4],
-};
-const word = (look, fill) => ({ base: { weight: TYPE[look][0], size: em(TYPE[look][1]), fill } });
+});
+const word = (/** @type {keyof typeof TYPE} */ look, /** @type {Val} */ fill) => ({ base: { weight: TYPE[look][0], size: em(TYPE[look][1]), fill } });
 
 export const TRIAL = {
   // The trial's name, and its source line under it (journal, year, first author, people randomized; a Kaplan–Meier note)

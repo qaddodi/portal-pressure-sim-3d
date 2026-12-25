@@ -6,12 +6,10 @@
 // "Not measurable" instead. Until 6 Dec 2026 this file guessed it from the patient's parameters (the right vein's clot over 0.8, pressure-cuts.js hvBlocked) and stamped `hvBlocked: 1`
 // on each state; a vein the engine reads past (it moves to the middle vein when only the right one is shut) still read "Not measurable", and a reading the engine refuses did not.
 // tests/hvpg-engine-validity.test.ts holds the app to it: no file outside the pinned engine decides validity from the parameters.
-// @ts-ignore the pinned engine copy is plain JS
 import * as cuts from './hales/portal/pressure-cuts.js';
-// @ts-ignore the pinned engine copy is plain JS
 import { hvpgBesideShunt } from './hales/portal/topology.js';
 
-export const NOT_MEASURABLE = cuts.NOT_MEASURABLE as string;
+export const NOT_MEASURABLE: string = cuts.NOT_MEASURABLE;
 /** The engine's reason (r.measured.reason) for a wedge that is not isolated: a vein-to-vein communication drains the wedged segment. The pressure is not read; nothing the physiology reads changes. */
 export const WEDGE_REASON = 'vein-to-vein-communication';
 /** The engine's field, on metrics and fingerprints (a boolean), and in a slide's readings (numbers only: 0 when the HVPG cannot be measured, see `validityReading`). */
@@ -145,7 +143,7 @@ export const PSG = Object.freeze({
   name: 'Portosystemic gradient',
   short: 'PSG',
   /** mmHg: the target after a TIPS is a gradient under this. */
-  target: cuts.PSG_TARGET as number,
+  target: cuts.PSG_TARGET,
   ok: 'At target',
   over: 'Above target',
   /** What the HVPG's place says in a tile or a row of a patient with a stent: where to look instead. */

@@ -1,9 +1,12 @@
+// @ts-check
+
 // Degree of portal vein occlusion by the VALDIG PVT criteria, Baveno VIII 9.3 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 // the remnant lumen (RL) as a percentage of the vein's largest diameter, on CT or MRI in the portal venous phase, in a plane strictly
 // perpendicular to the main portal vein. Minimal if RL ≥50% (the PDF prints "> −50%", a lost "≥"), partial if RL <50%, complete if RL = 0%.
 import { inheritTone } from './helpers.generated.js';
+/** @import { PvtOccPatient, Fp, Tool } from '../types.d.ts' */
 
-const num = (v, d) => (v != null && Number.isFinite(+v) ? +v : d);
+const num = (/** @type {unknown} */ v, /** @type {number} */ d) => (v != null && Number.isFinite(+v) ? +v : d);
 const tree = inheritTone({
   id: 'root', t: 'Portal vein thrombosis on CT or MRI', r: 'Remnant lumen (RL)', s: 'Against the widest diameter, in a plane perpendicular to the main portal vein.', stmt: '9.3', tone: 'n', kids: [
     { id: 'min', t: 'RL ≥50%', r: 'Minimal occlusion', tone: 'ok', sh: 'Minimal', stmt: '9.3' },
@@ -11,18 +14,18 @@ const tree = inheritTone({
     { id: 'com', t: 'RL = 0%', r: 'Complete occlusion', tone: 'bad', sh: 'Complete', stmt: '9.3' }] }, 'n');
 
 const mapWords = { min: ['Minimal'], par: ['Partial'], com: ['Complete'] };
-const lit = (p) => new Set(['root', p.rl >= 50 ? 'min' : p.rl > 0 ? 'par' : 'com']);
-const outcomeOf = (L) => ['min', 'par', 'com'].find((k) => L.has(k)) || null;
+const lit = (/** @type {PvtOccPatient} */ p) => new Set(['root', p.rl >= 50 ? 'min' : p.rl > 0 ? 'par' : 'com']);
+const outcomeOf = (/** @type {Set<string>} */ L) => ['min', 'par', 'com'].find((k) => L.has(k)) || null;
 const how = 'Measured against the widest diameter of the vein, in a plane perpendicular to it.';
 
-function reading(key, p) {
+function reading(/** @type {string} */ key, /** @type {PvtOccPatient} */ p) {
   if (key === 'min') return { head: 'Minimal occlusion', tone: 'ok', stmt: '9.3', why: `Remnant lumen ${p.rl}% is ≥50%.`, next: how };
   if (key === 'par') return { head: 'Partial occlusion', tone: 'warn', stmt: '9.3', why: `Remnant lumen ${p.rl}% is <50% but not 0%.`, next: how };
   return { head: 'Complete occlusion', tone: 'bad', stmt: '9.3', why: 'No remnant lumen: RL is 0%.', next: how };
 }
 
-const chips = (p) => [`Remnant lumen ${p.rl}%`];
-const patientFor = (tool, fp) => {
+const chips = (/** @type {PvtOccPatient} */ p) => [`Remnant lumen ${p.rl}%`];
+const patientFor = (/** @type {Tool<PvtOccPatient>} */ tool, /** @type {Fp | null | undefined} */ fp) => {
   return { rl: Math.min(100, Math.max(0, num(tool?.patient?.rl, 30))) };
 };
 

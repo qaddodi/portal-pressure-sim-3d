@@ -1,3 +1,5 @@
+// @ts-check
+
 // The over-time charts' own looks (docs/chart-looks-in-code-plan.md WP5): the flow-time chart (flow-time.js, host 'flowtime'), the parameter curve
 // and the course (tool-curve.js and tool-course.js, host 'curve': the course is the curve's card). Written by hand from app.css's .pft-*, .pcv-* and
 // .pco-* rules in cascade order (the old line numbers beside each entry), those rules deleted in the same change. The grid, axis, unit and series
@@ -8,9 +10,9 @@
 // (Inside both hosts app.css 7606 sets --surface to the panel's own tone, --surface-2, so every halo and ring fill reads surface-2 here.)
 import { tok, param, mix, em, ease } from './dsl.js';
 
-const halo = (w) => ({ stroke: tok('surface-2'), width: w, join: 'round' });
-const warn = (pct) => mix('oklab', tok('caution'), pct, tok('text'));
-const bad = (pct) => mix('oklab', tok('danger'), pct, tok('text'));
+const halo = (/** @type {number} */ w) => ({ stroke: tok('surface-2'), width: w, join: 'round' });
+const warn = (/** @type {number} */ pct) => mix('oklab', tok('caution'), pct, tok('text'));
+const bad = (/** @type {number} */ pct) => mix('oklab', tok('danger'), pct, tok('text'));
 
 export const TIME = {
   // ── Shared by flow-time and curve ──

@@ -1,3 +1,5 @@
+// @ts-check
+
 // PSVD or NCPF: is a scope needed? Baveno VIII 8.46 to 8.48 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026):
 //   8.46 screening for gastroesophageal varices at diagnosis (strong); repeat every 2 years with no varices, every 1 year with small varices.
 //   8.47 at diagnosis and in follow-up, no endoscopy if SSM is <40 kPa and bilirubin <1 mg/dL (<17 µmol/L). A patient at exactly SSM 40,
@@ -6,13 +8,14 @@
 // The model gives the spleen stiffness (fp.ssm, as the tile prints it). Bilirubin and what the scope found are the slide's own facts.
 import { inheritTone, NONE } from './helpers.generated.js';
 import { SSM_CUTS } from '../../../../engine/hales/portal/ssm-cuts.js';
+/** @import { PsvdScopePatient, Fp, Shown, Tool } from '../types.d.ts' */
 
 const SSM_SPARE = SSM_CUTS.spareScope;   // 40 kPa
 const BILI_SPARE = 1;                    // mg/dL
-const num = (v, d) => (v != null && Number.isFinite(+v) ? +v : d);
+const num = (/** @type {unknown} */ v, /** @type {number} */ d) => (v != null && Number.isFinite(+v) ? +v : d);
 
 /** Is a scope needed at diagnosis? */
-const scoped = (p) => !(p.ssm < SSM_SPARE && p.bili < BILI_SPARE);
+const scoped = (/** @type {PsvdScopePatient} */ p) => !(p.ssm < SSM_SPARE && p.bili < BILI_SPARE);
 
 const tree = inheritTone({
   id: 'root', t: 'PSVD or NCPF diagnosed', r: 'Is endoscopy needed?', s: 'The cirrhosis stiffness rules do not apply.', stmt: '8.46–8.48', tone: 'n', kids: [
@@ -23,14 +26,14 @@ const tree = inheritTone({
 
 const mapWords = { skip: ['No', 'EGD'], scope: ['EGD'], none: ['Repeat', '2 y'], small: ['Repeat', '1 y'] };
 
-function lit(p) {
+function lit(/** @type {PsvdScopePatient} */ p) {
   const L = new Set(['root']);
   if (!scoped(p)) L.add('skip'); else { L.add('scope'); L.add(p.v === 'small' ? 'small' : 'none'); }
   return L;
 }
-const outcomeOf = (L) => ['skip', 'none', 'small'].find((k) => L.has(k)) || null;
+const outcomeOf = (/** @type {Set<string>} */ L) => ['skip', 'none', 'small'].find((k) => L.has(k)) || null;
 
-function reading(key, p) {
+function reading(/** @type {string} */ key, /** @type {PsvdScopePatient} */ p) {
   const ssm = `SSM ${p.ssm} kPa`, bili = `bilirubin ${num(p.bili, 0).toFixed(1)} mg/dL`;
   if (key === 'skip') return { head: 'No endoscopy', tone: 'ok', stmt: '8.47', why: `${ssm} is <40 and ${bili} is <1.`, next: 'Varices are unlikely. Endoscopy is not needed at follow-up either.' };
   if (key === 'small') return { head: 'Repeat EGD in 1 year', tone: 'warn', stmt: '8.46', why: 'Screening endoscopy at diagnosis showed small varices.', next: 'Repeat endoscopy every year while the varices remain small.' };
@@ -38,12 +41,13 @@ function reading(key, p) {
   return { head: 'Repeat EGD in 2 years', tone: 'ok', stmt: '8.46', why: `${why}, so endoscopy was indicated at diagnosis. It showed no varices.`, next: 'Repeat every 2 years.' };
 }
 
-const chips = (p, tiled = NONE) => [!tiled.has('ssm') && `SSM ${p.ssm} kPa`, `Bilirubin ${p.bili.toFixed(1)} mg/dL`, scoped(p) && (p.v === 'small' ? 'Small varices' : 'No varices')].filter(Boolean);
+const chips = (/** @type {PsvdScopePatient} */ p, tiled = NONE) =>
+  [!tiled.has('ssm') && `SSM ${p.ssm} kPa`, `Bilirubin ${p.bili.toFixed(1)} mg/dL`, scoped(p) && (p.v === 'small' ? 'Small varices' : 'No varices')].filter(Boolean);
 
-function patientFor(tool, fp, shown = (k, v) => v) {
+function patientFor(/** @type {Tool<PsvdScopePatient>} */ tool, /** @type {Fp | null | undefined} */ fp, /** @type {Shown} */ shown = (k, v) => v) {
   const base = tool?.patient || {};
   return {
-    ssm: fp && Number.isFinite(fp.ssm) ? shown('ssm', fp.ssm) : num(base.ssm, 46),
+    ssm: fp && Number.isFinite(fp.ssm) ? shown('ssm', /** @type {number} */ (fp.ssm)) : num(base.ssm, 46),
     bili: num(base.bili, 0.8),
     v: base.v === 'small' ? 'small' : 'none',
   };

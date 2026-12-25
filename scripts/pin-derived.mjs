@@ -1,3 +1,5 @@
+// @ts-check
+
 // The one list of everything the engine pin feeds (13 Dec 2026, recs.md section 1 cause A: "derived files have no single owner and no regeneration step").
 //
 // Moving the pin (`npm run repin`) changes the numbers the engine gives, and some committed files hold those numbers: the departure records, the csph fingerprint,
@@ -11,7 +13,7 @@
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const here = (f) => fileURLToPath(new URL(f, import.meta.url));
+const here = (/** @type {string} */ f) => fileURLToPath(new URL(f, import.meta.url));
 export const ROOT = here('../');
 export const LEDGER = 'tests/fixtures/pin-stamps.json';
 const LEDGER_NOTE = 'Written by the generators in scripts/pin-derived.mjs (npm run repin): the engine commit each derived file was made from. Do not edit.';
@@ -61,7 +63,7 @@ export const pinNow = () => JSON.parse(readFileSync(here('../src/engine/PINNED.j
 const readLedger = () => (existsSync(here(`../${LEDGER}`)) ? JSON.parse(readFileSync(here(`../${LEDGER}`), 'utf8')) : {});
 
 /** Called by a generator when it has made its files at the pinned engine. */
-export function stampDerived(id) {
+export function stampDerived(/** @type {string} */ id) {
   if (!DERIVED.some((d) => d.id === id)) throw new Error(`stampDerived: ${id} is not in scripts/pin-derived.mjs`);
   const { note, ...stamps } = readLedger();
   stamps[id] = pinNow();
@@ -70,7 +72,7 @@ export function stampDerived(id) {
 }
 
 /** The engine commit an entry's files say they were made from, or null when nothing says. */
-export function stampOf(d) {
+export function stampOf(/** @type {(typeof DERIVED)[number]} */ d) {
   if (d.stamp) {
     const f = here(`../${d.stamp.file}`);
     return existsSync(f) ? JSON.parse(readFileSync(f, 'utf8'))[d.stamp.key] ?? null : null;

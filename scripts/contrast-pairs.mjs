@@ -72,7 +72,7 @@ export function resolve(value, vars, depth = 0) {
 }
 
 const lum = ([r, g, b]) => { const f = (x) => { const s = x / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
-const flat = (top, under) => [0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3]));
+const flat = (top, under) => /** @type {[number, number, number]} */ ([0, 1, 2].map((i) => top[i] * top[3] + under[i] * (1 - top[3])));
 /** WCAG ratio of `fg` laid over the opaque `bg`, to 2 places. */
 export function ratio(fg, bg) { const B = flat(bg, [0, 0, 0, 1]), a = lum(flat(fg, B)), b = lum(B); const [hi, lo] = a > b ? [a, b] : [b, a]; return Math.round(((hi + 0.05) / (lo + 0.05)) * 100) / 100; }
 
@@ -142,7 +142,8 @@ export async function contrastPairs(root = '.') {
   for (const look of LOOK_IDS) {
     const tokens = Object.fromEntries(Object.entries(tokensOfLook(look)).filter(([, v]) => v != null));
     // (the inks the code writes from a look get the setters' own values, so a component rule that reads one, `--c-ink: var(--cl-hv-ink)`, resolves)
-    const vars = { ...base, ...tokens, ...Object.fromEntries(Object.entries({ ...lookVars(look, {}), ...cathLook(look) }).map(([k, v]) => [k.slice(2), v])), 'cc-ink': tokens[CAPTION_INK] };
+    const vars = { ...base, ...tokens, ...Object.fromEntries(Object.entries({ 
+      ...lookVars(look, /** @type {Parameters<typeof lookVars>[1]} */ ({})), ...cathLook(look) }).map(([k, v]) => [k.slice(2), v])), 'cc-ink': tokens[CAPTION_INK] };
     const runtime = await runtimeInks(look, vars);
     for (const ink of inks.filter((k) => !(k in ON_A_FILL) && !aliasOfFill(k, scoped))) {
       let { found, lost } = colours(ink, vars, scoped);

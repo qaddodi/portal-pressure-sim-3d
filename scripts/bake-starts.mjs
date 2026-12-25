@@ -17,7 +17,7 @@ const { encodeStarts, startKey, startStep, startsFile } = await import('../src/u
 const t0 = Date.now();
 const wanted = [];
 for (const d of await allCopiedDecks()) {
-  const need = patientsOfDeck(d.slides);
+  const need = patientsOfDeck(/** @type {Parameters<typeof patientsOfDeck>[0]} */ (d.slides));
   if (need.length) wanted.push({ id: d.id, need, keys: need.map((n) => startKey(n.preset, n.days)) });
 }
 const path = (id) => `${dir}${startsFile(id).slice('baked/'.length)}`;
@@ -35,7 +35,7 @@ if (!todo.length) { console.log(`baked starts: current (${wanted.length} talks),
 const eng = nodeEngine(), made = new Map();
 let bytes = 0;
 for (const w of todo) {
-  const entries = [];
+  const entries = /** @type {Parameters<typeof encodeStarts>[0][number][]} */ ([]);
   for (let i = 0; i < w.need.length; i++) {
     const key = w.keys[i];
     if (!made.has(key)) {

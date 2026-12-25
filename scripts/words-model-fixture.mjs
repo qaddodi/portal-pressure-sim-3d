@@ -34,7 +34,7 @@ for (const f of files) for (const line of readFileSync(f, 'utf8').split('\n')) {
     }
     if (c.slot !== 'words' || c.id !== 'teach' || zoomed || (c.vars?.['--pz-tk'] && Number(c.vars['--pz-tk']) < 0.999)) continue;
     // (a slide this screen cuts again shows other words than the deck's slide, which is what the test builds from)
-    const cut = screenCutsAt(screenClassAt(...VP[r.size]));
+    const cut = screenCutsAt(screenClassAt(.../** @type {[number, number]} */ (VP[r.size])));
     if (cut[`${r.deck}/${r.slide}`] || cut[`${r.deck}/${r.slide.replace(/-\d+$/, '')}`]) continue;
     cards.push({ r, c });
   }

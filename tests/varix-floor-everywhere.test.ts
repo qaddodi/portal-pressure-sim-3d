@@ -4,7 +4,6 @@
 // The rule is one function (shared/cuts.ts varixFloorWord), decided by the engine's own grade on the printed number; this file holds each surface to it.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-// @ts-ignore the pinned engine copy is plain JS
 import { VARIX_NONE_MM, VARIX_LARGE_MM, varixGrade } from '../src/engine/hales/portal/grades.js';
 import { varixFloorWord, absentWord, VARIX_KEYS } from '../src/shared/cuts.ts';
 import { FACTS } from '../src/clinical/facts.ts';
