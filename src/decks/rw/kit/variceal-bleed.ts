@@ -375,7 +375,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "cam": "bleed",
    "tool": {
     "kind": "vitals",
-    "course": FIRST_BLEED,
+    "course": FIRST_BLEED, "show": ["hr", "map", "hb"],
     "later": true,
     "target": true
    },

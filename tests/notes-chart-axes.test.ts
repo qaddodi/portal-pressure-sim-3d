@@ -18,7 +18,7 @@ function ticksOf(svg: string): { axis: string; ticks: Tick[] }[] {
   const words: Tick[] = [];
   for (const m of svg.matchAll(/<text ([^>]*)>([^<]*)<\/text>/g)) {
     const a = m[1]!, t = unesc(m[2]!).replace(/−/g, '-').trim();
-    if (/ transform="/.test(a) || / stroke="/.test(a) || !/^-?\d+(\.\d+)?$/.test(t)) continue;
+    if (/ transform="/.test(a) || / stroke="/.test(a) || / data-reading="/.test(a) || !/^-?\d+(\.\d+)?$/.test(t)) continue;
     const x = num(a, 'x'), y = num(a, 'y'), size = num(a, 'font-size'), an = str(a, 'text-anchor') ?? 'start';
     if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
     // (the column's key is the edge the numbers align on: right for a left axis, left for a right axis, centre for a row)
@@ -86,6 +86,8 @@ test('the checker finds mixed decimals and a rounded tick, and leaves a clean ax
   assert.equal(axisFaults(svg('11.5', '11', '10.5')).length, 1, 'mixed decimals');
   assert.equal(axisFaults(svg('4.8', '4.3', '4', '3.8')).length, 1, 'rounded ticks');
   assert.deepEqual(axisFaults(svg('100', '75', '50', '25')), []);
+  const cells = svg('90', '88', '83'), marked = cells.replace(/<text /g, '<text x-none="" data-reading="1" ');
+  assert.deepEqual([axisFaults(cells).length, axisFaults(marked).length], [1, 0], 'readings set in a line are no axis, and unmarked ones are still judged');
 });
 test('words are inked to 4.5 to 1 on paper, hue kept, and a word on a dark ground is left alone', () => {
   const t = (fill: string, extra = '') => `<text x="5" y="20" font-size="12" ${extra} fill="${fill}">Ascites</text>`;
