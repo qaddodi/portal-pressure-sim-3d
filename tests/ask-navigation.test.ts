@@ -6,6 +6,7 @@ import { stopsOf, next, back, goto, viewAt } from '../src/ui/deck/presenter-mach
 import { caseOf, type Deck } from '../src/decks/schema.ts';
 import { toDeck } from '../src/decks/hp/deck.ts';
 import { authorDeck } from '../src/decks/author.ts';
+import { noteAnswered, openingAt, forgetAnswered } from '../src/ui/deck/answered.ts';
 import { loadSource, SOURCE_IDS } from '../src/decks/source.ts';
 
 const slides = [
@@ -40,4 +41,18 @@ test('and so is a question slide and a case question, in every talk', async () =
   let n = 0;
   for (const id of SOURCE_IDS) n += rule(toDeck(await loadSource(id)), id);
   assert.ok(n > 100, `${n} slides open on a card`);
+});
+
+test('a talk opened at a question asks it again until this tab has answered it (his card, 25 Dec 2026)', () => {
+  const stops = stopsOf(toDeck(authorDeck('again', 'Again', { slides }).deck));
+  forgetAnswered();
+  const open = (i: number) => openingAt('again', stops, goto(stops, i));
+  assert.deepEqual(open(3), { stop: 3, beat: 0 }, 'a reload or a link meets the question');
+  assert.deepEqual(open(2), { stop: 2, beat: 1 }, 'a case with no question still opens on the slide');
+  assert.deepEqual(open(4), goto(stops, 4), 'a slide with no card is left alone');
+  noteAnswered('again', stops, { stop: 3, beat: 0 });
+  assert.deepEqual(open(3), { stop: 3, beat: 0 }, 'standing on the question is not answering it');
+  noteAnswered('again', stops, { stop: 3, beat: 1 });
+  assert.deepEqual(open(3), { stop: 3, beat: 1 }, 'once the answer has been shown it opens on the answer');
+  assert.deepEqual(openingAt('other', stops, goto(stops, 3)), { stop: 3, beat: 0 }, 'each talk keeps its own');
 });

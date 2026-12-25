@@ -64,7 +64,7 @@ export function back(stops: Stop[], p: Pos): Pos {
 
 /** Jump to the start of a stop (the progress dots). */
 /** Lands on a stop from outside the walk (the outline, a link, opening the deck at a slide). A slide that opens on a card (a case, a question, an `interact`) is met at the card only by a jump
- *  forward (`o.case`); a start, a resume, a link and a jump back land on the slide itself, as the start (`noCase`) and `to > lastAt` do. */
+ *  forward (`o.case`); a start, a resume, a link and a jump back land on the slide itself, as the start (`noCase`) and `to > lastAt` do; answered.ts turns an unanswered question back to its card. */
 export const goto = (stops: Stop[], stop: number, o: { case?: boolean } = {}): Pos => {
   const at = Math.max(0, Math.min(stops.length - 1, stop | 0)), s = stops[at];
   if (s?.kind === 'slide' && hasCase(s) && s.beats > 1) return { stop: at, beat: o.case ? 0 : 1 };
