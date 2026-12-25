@@ -32,7 +32,7 @@ sheet 3 blank 12.0% fill 1.00
       section.slide.open y30.3 h173.4 w90.0 "PrehepaticPortal vein thro"
     div.col y203.7 h203.4 w90.0 "PSG12mmHg Fig. 6 Profile i"
       section.slide.cont y0.0 h203.4 w90.0 "PSG12mmHg Fig. 6 Profile i"
-sheet 4 blank 3.9% fill 1.00
+sheet 4 blank 3.2% fill 1.00
   div.band.plate-band y0.0 h151.8 w185.9 "Intrahepatic · presinusoid"
     section.slide.plate.open y0.0 h151.8 w185.9 "Intrahepatic · presinusoid"
       div.plate-head y4.7 h26.6 w185.9 "Intrahepatic · presinusoid"
@@ -41,7 +41,7 @@ sheet 4 blank 3.9% fill 1.00
         div.line-say y15.7 h10.9 w185.9 "Schistosome eggs lodge in "
       div.plate-body y34.4 h114.3 w185.9 fig 116.6x114.3 "PV 20PV 21PV 22Fig. 7 Seen"
         figure.fig y0.0 h114.3 w116.6 "PV 20PV 21PV 22Fig. 7 Seen"
-        div.plate-text y114.3 h106.0 w65.9 "A 26-year-old man who grew"
+        div.plate-text y114.3 h110.5 w65.9 "A 26-year-old man who grew"
   div.cols y151.8 h76.0 w185.9 "The portal vein is patent "
     div.col y0.0 h75.7 w90.0 "The portal vein is patent "
       section.slide.cont.open y0.0 h75.7 w90.0 "The portal vein is patent "

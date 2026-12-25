@@ -31,17 +31,17 @@ const SLIDES: CopiedSlide[] = [
         kind: 'choose',
         options: [
           {
-            text: 'Cell count, albumin, protein, culture', right: true,
-            why: 'The neutrophil count and the culture look for infection, the albumin (with a serum albumin drawn the same day) tests for portal '
-              + 'hypertension, and the protein reflects the sinusoids.',
-          },
-          {
             text: 'Protein, LDH and glucose: exudate or not',
             why: 'Calling the fluid an exudate or a transudate by its protein sorted 55.6% of 901 paired samples correctly. The albumin gradient sorted 96.7%.',
           },
           {
             text: 'Everything, cytology included',
             why: 'Cytology, adenosine deaminase and amylase answer questions the first results raise. Sent with every first sample, they mostly add cost and delay.',
+          },
+          {
+            text: 'Cell count, albumin, protein, culture', right: true,
+            why: 'The neutrophil count and the culture look for infection, the albumin (with a serum albumin drawn the same day) tests for portal '
+              + 'hypertension, and the protein reflects the sinusoids.',
           },
         ],
       },
@@ -157,8 +157,8 @@ const SLIDES: CopiedSlide[] = [
       commit: {
         kind: 'choose',
         options: [
-          { text: 'The hepatic veins, by Doppler', right: true, why: 'With a normal heart, the other block that keeps the sinusoids open and congested sits in the hepatic veins or the IVC.' },
           { text: 'The peritoneum, by biopsy', why: 'A high SAAG supports portal hypertension; peritoneal disease gives a low SAAG.' },
+          { text: 'The hepatic veins, by Doppler', right: true, why: 'With a normal heart, the other block that keeps the sinusoids open and congested sits in the hepatic veins or the IVC.' },
           { text: 'The liver, by biopsy', why: 'Image the outflow first. A Doppler ultrasound answers this without a needle.' },
         ],
       },
@@ -228,13 +228,13 @@ const SLIDES: CopiedSlide[] = [
       commit: {
         kind: 'choose',
         options: [
+          { text: 'Acid-fast smear', why: 'In one series the ascitic acid-fast stain was negative in every patient with tuberculous peritonitis.' },
+          { text: 'Triglycerides', why: 'Triglycerides are for a milky, chylous fluid. This one is not described as milky, and it is full of lymphocytes.' },
           {
             text: 'Adenosine deaminase', right: true,
             why: 'A low SAAG, a high protein and lymphocytes with a negative cytology point to tuberculous peritonitis, and a high ascitic adenosine '
               + 'deaminase raises the suspicion quickly. A peritoneal biopsy and culture confirm it.',
           },
-          { text: 'Acid-fast smear', why: 'In one series the ascitic acid-fast stain was negative in every patient with tuberculous peritonitis.' },
-          { text: 'Triglycerides', why: 'Triglycerides are for a milky, chylous fluid. This one is not described as milky, and it is full of lymphocytes.' },
         ],
       },
     },
@@ -271,8 +271,8 @@ const SLIDES: CopiedSlide[] = [
       commit: {
         kind: 'choose',
         options: [
-          { text: 'Nothing new: the neutrophils do', right: true, why: 'Infection barely moves the SAAG or the protein. The neutrophil count makes the diagnosis.' },
           { text: 'A protein of 1.0 excludes infection', why: 'A low-protein fluid is the most prone to infection, not protected from it.' },
+          { text: 'Nothing new: the neutrophils do', right: true, why: 'Infection barely moves the SAAG or the protein. The neutrophil count makes the diagnosis.' },
           { text: 'Infection would have lowered the SAAG', why: 'The SAAG stays a marker of portal hypertension in infected fluid; that is why the exudate idea failed.' },
         ],
       },
