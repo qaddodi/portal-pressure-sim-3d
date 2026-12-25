@@ -108,10 +108,11 @@ function Picture({ link, black, moved, pen, draw, slide, act }: {
   );
 }
 
-const NOTICE: Record<'connecting' | 'failed' | 'busy' | 'old' | 'code' | 'ended', [string, string]> = {
+const NOTICE: Record<'connecting' | 'failed' | 'busy' | 'old' | 'removed' | 'code' | 'ended', [string, string]> = {
   connecting: ['Connecting to your computer…', 'Keep the talk open on the computer.'],
   failed: ['Couldn\u2019t reach your computer', 'This Wi-Fi may be keeping the two apart. Turn on Personal Hotspot on your iPhone, join it from the computer, then try again.'],
-  busy: ['Another phone is running this talk', 'To use this one instead, reload the page on the computer, show its code and point the camera at it.'],
+  busy: ['Another phone is running this talk', 'On the computer, press R and choose Remove phone, then point the camera at the new code.'],
+  removed: ['This phone was removed', 'To join again, point the camera at the new code on the computer.'],
   old: ['The two pages are different versions', 'Reload the page on the computer, then point the camera at its code again.'],
   code: ['This link has no code', 'On the computer\u2019s title slide, choose Run from iPhone or iPad, then point the camera at the code.'],
   ended: ['The talk has ended', 'Start a talk on the computer and it shows here.'],

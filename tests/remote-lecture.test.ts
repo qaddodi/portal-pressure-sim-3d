@@ -13,7 +13,7 @@ import { createGestures, type GestureEnv, type GestureHost } from '../src/scene/
 import { keepPlace } from '../src/ui/deck/remote/remote-place.ts';
 import { phoneLink, type LinkState } from '../src/ui/deck/remote/remote-phone-link.ts';
 import type { Heard, Line } from '../src/ui/deck/remote/remote-peer.ts';
-import { remoteAsk, remoteNeeded } from '../src/ui/deck/remote/remote-store.ts';
+import { useRemote, remoteAsk, remoteNeeded, remoteRemove } from '../src/ui/deck/remote/remote-store.ts';
 import { shapeOf } from '../src/ui/deck/remote/remote-knobs.ts';
 import { createPace, LIVE_MS, UNSEEN_MS } from '../src/ui/deck/remote/remote-live.ts';
 import { createPress, type Timers } from '../src/ui/deck/remote/remote-press.ts';
@@ -415,23 +415,29 @@ test('a line that never proves it holds the code is closed, and only a few are w
   assert.ok(door.knock(line('later')), 'the room is free again');
 });
 
-test('after a reload the same phone comes back, and another takes its place only while the code is showing', () => {
+test('a phone keeps the talk over a reload of the computer\'s page; only Remove phone, which starts a new seat, lets another in', () => {
   const seat = createSeat('mine');
+  assert.equal(seat('other'), false, 'after a reload, nobody else, whether or not the code shows');
   assert.equal(seat('mine'), true);
-  assert.equal(seat.returned(), true);
-  assert.equal(seat('other'), false, 'a photograph of the code takes nothing unasked');
-  assert.equal(seat('other', true), true, 'he reloaded and showed the code: the new phone');
-  assert.equal(seat.returned(), false);
-  assert.equal(seat('mine', true), false, 'and it is locked again');
-  const first = createSeat();
-  assert.equal(first('mine'), true);
-  assert.equal(first('other', true), false, 'no reload, no change of phone');
-  const late = createSeat('mine');
-  assert.equal(late('other'), true, 'the old phone asleep: whoever comes first, as before');
-  assert.equal(late('mine', true), false);
+  const after = createSeat();   // (Remove phone)
+  assert.equal(after('other'), true);
+  assert.equal(after('mine'), false);
+  assert.deepEqual(phoneMsg({ t: 'hello', proof: 'p', pad: true }), { t: 'hello', proof: 'p', pad: true });
+  assert.deepEqual(phoneMsg({ t: 'hello', proof: 'p', pad: 'yes' }), { t: 'hello', proof: 'p' });
 });
 
-test('a phone that had the talk and is told another has it says so, and stops calling', async (t) => {
+test('Remove phone is asked of the computer\'s side, and the next code card says the phone was removed until it is closed', () => {
+  const n = useRemote.getState().removals;
+  remoteAsk(true);
+  remoteRemove();
+  assert.deepEqual([useRemote.getState().removals, useRemote.getState().removed], [n + 1, true]);
+  remoteAsk(false);
+  remoteAsk(true);
+  assert.equal(useRemote.getState().removed, false);
+  remoteAsk(false);
+});
+
+for (const answer of ['busy', 'removed'] as const) test(`a phone that had the talk and is answered '${answer}' says so, and stops calling`, async (t) => {
   const had = globalThis.document;
   globalThis.document = { addEventListener: () => {}, hidden: false } as unknown as Document;   // lint-ok as-never: a page stand-in
   t.after(() => { globalThis.document = had; });
@@ -446,9 +452,10 @@ test('a phone that had the talk and is told another has it says so, and stops ca
   const until = async (state: LinkState) => { for (let i = 0; i < 400 && said.at(-1) !== state; i++) await new Promise((r) => setTimeout(r, 5)); };
   await until('on');
   assert.equal(said.at(-1), 'on');
-  heard.got({ t: 'busy' });
-  await until('busy');
-  assert.deepEqual(said, ['on', 'busy']);
+  heard.got({ t: answer });
+  await until(answer);
+  assert.deepEqual(said, ['on', answer]);
+  assert.equal(noticeOf(true, answer, true, false), answer, 'said over the talk it was showing');
   ready(true);
   assert.equal(calls, 1);
 });

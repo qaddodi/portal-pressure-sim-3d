@@ -6,6 +6,10 @@
 .remote-join-code { width: 112px; height: 112px; flex: none; border-radius: var(--r-inner); background: var(--white); fill: var(--black); }
 .remote-join p { display: flex; flex-direction: column; gap: 4px; margin: 0; font-size: var(--t-lab); line-height: 1.35; color: var(--text); text-wrap: balance; }
 .remote-join span { color: var(--text-2); }
+.remote-join .remote-held[data-fade="off"] { margin-top: -12px; }
+.remote-held { align-self: stretch; }
+.remote-join .remote-remove { align-self: stretch; padding-inline: 0; }
+.remote-held > .fade-in { display: flex; flex-direction: column; align-items: center; gap: 12px; }
 /* The phone's pen: over the talk as the laser is, gone with a fade. */
 .remote-ink { position: fixed; inset: 0; z-index: 7; width: 100%; height: 100%; pointer-events: none; transition: opacity var(--d-small) var(--ease); }
 /* The values under the phone's finger on an enlarged line chart (remote-read.ts): placed by transforms alone, the words large for the room. */
