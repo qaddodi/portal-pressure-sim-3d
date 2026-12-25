@@ -3,7 +3,6 @@ import type { LearnerFields } from '../learner.ts';
 
 export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
   target: {
-    title: 'A patient with decompensated cirrhosis',
     line: 'In this patient the HVPG is {hvpg}, with large varices and ascites. Treatment lowers the portal inflow or the intrahepatic resistance, or it carries portal '
       + 'blood around the liver.',
     notes: 'The portal pressure depends on two quantities, the flow of blood into the portal vein and the resistance to that flow (portal pressure = flow × '
@@ -20,7 +19,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'Gunarathne 2020.',
   },
   prop: {
-    title: 'Propranolol at a starting dose',
     line: 'At a starting dose, β1 blockade lowers the cardiac output, and β2 blockade leaves splanchnic α-adrenergic vasoconstriction unopposed. The portal inflow '
       + 'falls to {pvFlow}, and the HVPG falls from {hvpg@target} to {hvpg}.',
     notes: 'The β1 receptors of the heart increase the heart rate and the cardiac output when they are stimulated. When propranolol blocks them, the cardiac output '
@@ -35,7 +33,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
   },
   'prop-2': {
     title: 'Definition of a response',
-    line: 'For this patient a response is a fall of 10% or more or an HVPG of 12 mmHg or less.',
   },
   carv: {
     title: 'Carvedilol in the same patient',
@@ -54,7 +51,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'placebo (hazard ratio 0.51), mostly because fewer patients developed ascites. Source: Baveno VIII 3.15; Villanueva, Lancet 2019; Yoon 2021.',
   },
   'carv-sin': {
-    title: 'Carvedilol and propranolol in the sinusoid',
     line: 'Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls further than with propranolol.',
     notes: 'In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In this patient the difference between the two drugs widens as the sinusoidal '
       + 'resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. '
@@ -72,7 +68,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'variceal bleed” talk explains the full sequence of management. Source: Escorsell 2001; Baik 2005; Wesley 2025.',
   },
   terli: {
-    title: 'Terlipressin in HRS-AKI',
     line: 'Terlipressin, a vasopressin analog, constricts the splanchnic arterioles, and the portal inflow falls to {pvFlow}. In HRS-AKI it is given with albumin, and '
       + 'the abdominal perfusion pressure (APP) rises to {rpp}.',
     notes: 'Terlipressin acts mainly on the V1a receptors of vascular smooth muscle in the splanchnic arterioles. When these arterioles constrict, less blood flows '
@@ -93,8 +88,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + '2024; Liu 2025.',
   },
   'terli-2': {
-    title: 'Terlipressin in a variceal bleed',
-    line: 'In an acute variceal bleed, terlipressin is given for the bleed itself, and albumin is not part of that regimen.',
     caveat: 'The figure holds terlipressin at its full effect. The hemodynamic measurements on which this effect is based cover only the first hours after a dose.',
   },
   vs: {
@@ -150,7 +143,6 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
       + 'more than this single patient suggests. Source: Baveno VIII; Feu, Lancet 1995, PMID 7564785.',
   },
   summary: {
-    title: 'Effect of each treatment on the gradient',
     line: 'Each treatment was given alone to the same patient. Drugs lower the gradient modestly, and a TIPS bypasses the resistance. Where the resistance is '
       + 'presinusoidal, carvedilol adds little.',
     notes: 'Propranolol, octreotide and terlipressin reduce the portal inflow, and carvedilol reduces the intrahepatic resistance too. EVL eradicates the '

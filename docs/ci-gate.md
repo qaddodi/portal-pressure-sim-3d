@@ -4,14 +4,14 @@ Owner's audit, finding H1 (20 Dec 2026): the only gate was the local pre-push ho
 
 ## Check once (owner, 22 Dec, card "All four")
 
-A push runs the short check (`npm run pre-push`: typecheck, lint, the test files it changed, a trial build). Everything else runs here, once, after the push. So a fault can sit on the preview until the gate reports it: whoever pushed there reads `gate/quality` and fixes or reverts a red. `npm run pre-push -- --full` runs a local push the way a runner does.
+A push runs the short check (`npm run pre-push`: typecheck, lint, the content check, the test files it changed, the quickest tests that name a changed file within 90 s, a trial build). Everything else runs here, once, after the push. So a fault can sit on the preview until the gate reports it: whoever pushed there reads `gate/quality` and fixes or reverts a red. `npm run pre-push -- --full` runs a local push the way a runner does.
 
 ## What runs
 
 `.github/workflows/gate.yml` runs on every non-notes push to `claude/project-thread-ge1swr` (and by hand: Actions > Gate > Run workflow), as `scripts/ci-gate.mjs` in three steps:
 
 1. `plan` first waits for the commit's own chart bake (at most `BAKE_WAIT_SECONDS`, `scripts/gate-result.mjs`; a push the bake ignores is not waited for), then picks the commit and the base once: the newest earlier commit with a complete green `gate/quality` status (looked for through every parent, so a merge does not hide it), else the commit the push replaced, else the parent;
-2. eight runners each run `node scripts/pre-push.mjs --shard i/8 --base <it> --core --json <file>`: the typecheck and the lint (runner 1), and a share of the tests that import what changed, the area sweeps, every fast tree-wide test and the four core walks always;
+2. eight runners each run `node scripts/pre-push.mjs --shard i/8 --base <it> --core --json <file>`: the typecheck, the lint and the content check (runner 1), and a share of the tests that import what changed, the area sweeps, every fast tree-wide test and the four core walks always;
 3. `verdict` joins the eight results and writes the one status `gate/quality` and the run's summary page.
 
 Every runner works out the same list from the same commit and takes its own share (`scripts/gate-shard.mjs`, balanced by `tests/shard-seconds.json`, which never chooses what runs). The verdict is red if a runner did not report, planned a different list, or the shares do not add up to the list. A file in `tests/serial-lane.json` still runs alone, after the other files on its runner. Standard runners are free and unlimited on a public repository.
@@ -23,7 +23,7 @@ The chart numbers and baked files are restored from the Actions caches (the Bake
 | Status | Meaning | Main may ship it |
 |---|---|---|
 | green `complete: N test file(s)…` | everything the gate selects ran and passed | yes |
-| amber (pending) `PARTIAL: N chart-data test file(s) not run…` | the baked numbers were stale (a re-pin, other threads' wording), so the tests that read them did not run | no |
+| amber (pending) `PARTIAL: …` | the baked numbers were stale (a re-pin, other threads' wording) so the tests that read them did not run, or a late run never started some files | no |
 | red `FAILED: …` | typecheck, lint or a test failed (a quarantined test does not fail it) | no |
 
 The gate waits for the bake, so this is rare; the Bake workflow starts it again only for a commit left amber (or one no gate run is judging), and that commit turns green (or red) by itself. The run's summary and an `::warning::` annotation say PARTIAL in words.
@@ -40,7 +40,7 @@ The preview is not held back by the gate (fast previews, owner 23 Nov); its comm
 
 ## One list of known red
 
-`tests/quarantine.json` (owner, reason, expiry within 14 days) is the one list of known-red tests. `tests-status.json` is the last by-hand full run: each failing file in it is either quarantined, re-run green since (`rechecked.results` in the record), or unaccounted, and every gate summary says which. The full suite still runs only by hand (`scripts/tests-daily.mjs`).
+`tests/quarantine.json` (owner, reason, expiry within 14 days) is the one list of known-red tests. `tests-status.json` is the last by-hand full run: each failing file in it is either quarantined, re-run green since (`rechecked.results` in the record), or unaccounted, and an unaccounted file fails the gate (25 Dec). The full suite still runs only by hand (`scripts/tests-daily.mjs`).
 
 ## What this does not do
 

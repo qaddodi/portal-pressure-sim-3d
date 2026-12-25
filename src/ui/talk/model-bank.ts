@@ -50,7 +50,7 @@ export function idbBankStore<E = BankEntry>(name = 'pps-patient-bank'): BankStor
   const open = (): Promise<IDBDatabase> => new Promise((ok, no) => {
     const r = indexedDB.open(name, 1);
     r.onupgradeneeded = () => { r.result.createObjectStore('s'); };
-    r.onsuccess = () => { ok(r.result); };
+    r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); ok(db); };   // (Clear my data may delete it)
     r.onerror = () => { no(r.error ?? new Error('storage')); };
   });
   const run = async <T>(mode: IDBTransactionMode, f: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> => {

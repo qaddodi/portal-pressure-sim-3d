@@ -92,7 +92,7 @@ test('words that say "stabilizes" or "stable" agree with the day card: no slide 
 
 test('ROOT CAUSE of the missing dot: the SAAG plane takes its patients from the slide\'s own `of` list (beside its tool), not only from tool.of, which the deck never sets', () => {
   const body = readFileSync(new URL('../src/ui/talk/ToolCardBody.tsx', import.meta.url), 'utf8');
-  assert.match(body, /case 'saag': return <SaagCard rows=\{\(\(\(tool\.of \?\? cs\.of\)/);
+  assert.match(body, /const \{ of = cs\.of as/);
   for (const id of ['hf', 'map']) { const sl = slide(deck, id); assert.equal(sl.tool.kind, 'saag'); assert.equal(sl.tool.of, undefined); assert.ok(sl.of.length >= 3, id); }
 });
 

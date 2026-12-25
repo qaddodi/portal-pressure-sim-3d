@@ -13,6 +13,9 @@ import { glue } from '../src/ui/deck/notes-type.ts';
 import { DISPLAY_FAMILY, DISPLAY_GREEK_ADJUST, DISPLAY_SIZE_ADJUST } from '../src/ui/type-faces.ts';
 import { chainOf, greekAdjust, typeOf } from '../src/ui/deck/pdf-fonts.ts';
 import { facesOf, faceFor, woff2Chars } from './woff2-cmap.ts';
+import { MATH_EQ_FILE, MATH_EQ_RANGE, MATH_REST_RANGE } from '../src/ui/deck/math-ranges.ts';
+import { MI } from '../src/ui/charts/math-metrics.ts';
+import type { EqPart } from '../src/decks/schema.ts';
 
 const DIR = 'public/fonts/';
 const css = readFileSync(`${DIR}fonts.css`, 'utf8');
@@ -35,8 +38,8 @@ test('both hyphens a run of capitals is held with (U+2010, U+2011) are the famil
 
 test('the notes page writes the app\'s faces as fonts.css declares them: the same files, ranges and size-adjusts, for Inter and for the display face (its Greek included)', async () => {
   const html = handoutHTML((await loadBuiltin('varices'))!, [], BASE);
-  const notes = facesOf(html).filter((f) => f.family === 'Inter' || f.family === DISPLAY_FAMILY).map((f) => f.text).sort();
-  const app = appFaces.filter((f) => f.family === 'Inter' || f.family === DISPLAY_FAMILY).map((f) => f.text).sort();
+  const carried = (f: { family: string }): boolean => f.family === 'Inter' || f.family === DISPLAY_FAMILY || f.family === 'STIX Two Math';
+  const notes = facesOf(html).filter(carried).map((f) => f.text).sort(), app = appFaces.filter(carried).map((f) => f.text).sort();
   assert.deepEqual(notes, app, 'a face fonts.css gives a family that the notes leave out is drawn from a system face on paper');
 });
 
@@ -89,4 +92,21 @@ test('the display face\'s Greek is Inter\'s, drawn so it sits on the serif: lowe
   assert.equal(greekAdjust(chain, inter, 0x41), inter.adj, 'a Latin letter keeps the link\'s');
   const labelChain = chainOf(typeOf('400 10px Inter')!);
   assert.equal(greekAdjust(labelChain, labelChain[0]!, 0x3b1), 1, 'Inter\'s own Greek in an Inter label is drawn at full size');
+});
+
+test('the maths face is two files: the part every talk\'s equations are set with (47 kB of 394), and the whole face for any other character, each declared with what it holds', async () => {
+  const part = woff2Chars(`${DIR}${MATH_EQ_FILE}`), cps = (range: string): [number, number][] => range.split(', ').map((r) => { const [a, b] = r.slice(2).split('-'); return [parseInt(a!, 16), parseInt(b ?? a!, 16)]; });
+  const covers = (range: string, cp: number): boolean => cps(range).some(([a, b]) => cp >= a && cp <= b);
+  assert.deepEqual([...part].filter((cp) => !covers(MATH_EQ_RANGE, cp)), [], 'a character the part holds is named by its range');
+  assert.equal(cps(MATH_EQ_RANGE).reduce((n, [a, b]) => n + b - a + 1, 0), part.size, 'the range names nothing the part lacks');
+  const all = [...cps(MATH_EQ_RANGE), ...cps(MATH_REST_RANGE)].sort((a, b) => a[0] - b[0]);
+  assert.ok(all[0]![0] === 0 && all.at(-1)![1] === 0x10ffff && all.every((r, i) => i === 0 || r[0] === all[i - 1]![1] + 1), 'the two ranges are each other\'s complement');
+  assert.deepEqual(appFaces.filter((f) => f.family === 'STIX Two Math').map((f) => f.text.split('|')[2]!.trim()).sort(), [MATH_EQ_RANGE, MATH_REST_RANGE].sort(), 'fonts.css says the same');
+  // every character of every talk's equations, a single letter also as the italic MathML draws it, and the fluid chart's own letters
+  const italic = (ch: string): string => { const c = ch.codePointAt(0)!; return c >= 65 && c <= 90 ? String.fromCodePoint(0x1d434 + c - 65) : ch === 'h' ? '\u210e' : c >= 97 && c <= 122 ? String.fromCodePoint(0x1d44e + c - 97) : c >= 0x3b1 && c <= 0x3c9 ? String.fromCodePoint(0x1d6fc + c - 0x3b1) : ch; };
+  const words = (parts: readonly EqPart[]): string[] => parts.flatMap((p) => [p.text ?? '', p.sub ?? '', ...words(p.num ?? []), ...words(p.den ?? []), ...(p.tag === 'mi' && [...(p.text ?? '')].length === 1 ? [italic(p.text)] : [])]);
+  const used = new Set<string>(Object.values(MI).join(''));
+  for (const d of [...builtinDecks(), ...lazyDecks()]) for (const s of (await loadBuiltin(d.id))!.slides) for (const t of words(s.eq ?? [])) for (const ch of t) used.add(ch);
+  assert.ok(used.size > 20, 'the equations were read');
+  assert.deepEqual([...used].filter((ch) => !part.has(ch.codePointAt(0)!) && !IGNORABLE.test(ch)).map((ch) => `${ch} U+${ch.codePointAt(0)!.toString(16)}`), [], 'add it to KEEP in scripts/gen-math-font.py, run it, and paste the ranges it prints');
 });

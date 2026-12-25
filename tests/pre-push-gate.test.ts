@@ -11,7 +11,7 @@ import { stopwatch } from './timing.ts';
 import { cacheDir, wanted } from '../scripts/bake-cache.mjs';
 import { checkRelease, checkRoot, manifestVerdict } from '../scripts/release-gate.mjs';
 import { MANIFEST_FILE, buildManifest, contentTree, dirtyFiles, judgeManifest } from '../scripts/gate-manifest.mjs';
-import { checksNote } from '../scripts/preview-live.mjs';
+import { checksNote, gateNote } from '../scripts/preview-live.mjs';
 import { affectedBy, buildGraph } from '../scripts/import-graph.mjs';
 
 const entry = (over: Record<string, unknown> = {}) => ({ owner: 'Fix red app tests', why: 'the wording edits of 12 Dec trip the repeats check', since: '2026-12-13', expires: '2026-12-20', tests: [{ name: 'repeats check' }], ...over });
@@ -242,4 +242,12 @@ test('a stopwatch miss fails a run by hand and only warns in a gate, where the g
   stopwatch(true, 'never said'); stopwatch(false, '21 ms of 15\nat frame 3');
   console.log = log;
   assert.deepEqual(stopwatchLines(`ok 1 - a\n# ${said[0]}\n${said[0]}\n`), ['21 ms of 15 at frame 3']);
+});
+
+test('the live line says what the server gate made of the served commit, so live is never read as checked', () => {
+  const at = (state: string, description: string) => gateNote([{ context: 'other', state: 'success' }, { context: 'gate/quality', state, description }]);
+  assert.match(at('success', 'complete: 9 test file(s)'), /^gate: green/);
+  assert.match(at('failure', 'FAILED: x'), /^gate: RED \(FAILED: x\)/);
+  assert.match(at('pending', 'PARTIAL: 2 chart-data'), /^gate: amber/);
+  assert.match(gateNote([]), /^gate: no verdict/);
 });

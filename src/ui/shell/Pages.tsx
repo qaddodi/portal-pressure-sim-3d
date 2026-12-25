@@ -9,6 +9,8 @@ import { registerFeature } from './features.ts';
 import { STORAGE_PREFIX } from '../../state/settings.ts';
 import { storedAnything } from './stored.ts';
 import { resetUrl } from './reset.ts';
+import { clearData, pageClearEnv, LOCAL_NAMES, SESSION_NAMES } from './clear-data.ts';
+import { dropSessionKeep } from '../patients/session-wire.ts';
 import { thisAboutLine } from '../../boot/release.ts';
 import { Dialog, DialogPage, useDialogPresence } from '../surface/Dialog.tsx';
 import { Button } from '../surface/Button.tsx';
@@ -20,15 +22,16 @@ const WIDE = { width: 'min(960px, 100%)' } as const;
 function ClearRow() {
   const [asking, setAsking] = useState(false);
   const wipe = () => {
-    try { for (const k of Object.keys(localStorage)) if (k.startsWith(STORAGE_PREFIX)) localStorage.removeItem(k); } catch { /* storage unavailable: nothing was stored */ }
-    // (this tab's kept session too: patients/session-store.ts)
-    try { for (const k of Object.keys(sessionStorage)) if (k.startsWith(STORAGE_PREFIX)) sessionStorage.removeItem(k); } catch { /* storage unavailable: nothing was stored */ }
-    useShell.getState().closeDialog(); useShell.getState().say('Done. Everything saved on this device is cleared.');
-    location.replace(resetUrl(location.href));
+    // (first, so leaving the page does not write the session back)
+    dropSessionKeep();
+    void clearData(pageClearEnv(STORAGE_PREFIX)).then(() => {
+      useShell.getState().closeDialog(); useShell.getState().say('Done. Your data on this device is cleared.');
+      location.replace(resetUrl(location.href));
+    });
   };
   return asking ? (
     <div className="btn-row">
-      <p className="clear-q" role="alert">Delete everything this simulator has stored on this device?</p>
+      <p className="clear-q" role="alert">Delete your data from this device? The app itself stays, for use offline.</p>
       <div className="btn-row"><Button kind="secondary" autoFocus onClick={() => setAsking(false)}>Keep it</Button><Button kind="danger" onClick={wipe}>Delete it</Button></div>
     </div>
   ) : <div className="btn-row"><Button kind="secondary" onClick={() => setAsking(true)}>Clear my data on this device</Button></div>;
@@ -36,7 +39,7 @@ function ClearRow() {
 
 const storageOf = (k: 'localStorage' | 'sessionStorage'): Storage | null => { try { return globalThis[k] ?? null; } catch { return null; } };
 function StoredLine() {
-  const [some] = useState(() => storedAnything([storageOf('localStorage'), storageOf('sessionStorage')]));
+  const [some] = useState(() => storedAnything([storageOf('localStorage'), storageOf('sessionStorage')], [...LOCAL_NAMES, ...SESSION_NAMES]));
   return <p className="sub">{some ? 'Your settings and choices are stored on this device. Clear them here:' : 'Nothing is stored on this device yet.'}</p>;
 }
 

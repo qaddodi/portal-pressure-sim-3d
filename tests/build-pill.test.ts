@@ -16,6 +16,14 @@ test('a reload keeps the page\'s own query (talk, slide, patient) and busts the 
   assert.equal(u.searchParams.get('slide'), '3');
   assert.equal(u.searchParams.get('r'), '1700000000000');
 });
+test('the mark a reload leaves is dropped on arrival, and every other word of the address stays as typed', async () => {
+  const { withoutReloadMark } = await import('../src/boot/started.ts');
+  assert.equal(withoutReloadMark('?r=1700000000000'), '');
+  assert.equal(withoutReloadMark('?script=hvpg&slide=3&r=17'), '?script=hvpg&slide=3');
+  assert.equal(withoutReloadMark('?perf&r=17'), '?perf');
+  assert.equal(withoutReloadMark('?remote&rr=1&r=x'), '?remote&rr=1&r=x');
+  assert.equal(withoutReloadMark(''), '');
+});
 test('only this copy\'s caches are dropped', () => {
   assert.equal(cachePrefix('https://x.github.io/portal-pressure-sim-3d/?a=1'), 'pps3d@/portal-pressure-sim-3d/@');
   assert.equal(BADGE_H, 16);

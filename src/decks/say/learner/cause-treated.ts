@@ -54,7 +54,6 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
   },
   high: {
     title: 'A higher HVPG before cure',
-    line: 'With an HVPG of {hvpg}, large varices and a trace of ascites on ultrasound, she starts carvedilol with the antivirals, for her CSPH and her large varices.',
     notes: 'Ascites seen only on ultrasound does not count as decompensation, so she is still compensated, with CSPH and high-risk varices. Carvedilol decreases the '
       + 'portal inflow and the intrahepatic resistance. The portal pressure falls, and the risk of a first variceal bleed and of decompensation falls with it. The '
       + 'higher the HVPG before cure, the more likely CSPH is to persist after it. '
@@ -82,7 +81,6 @@ export const CAUSE_TREATED: Readonly<Record<string, LearnerFields>> = {
   },
   alcohol: {
     title: 'Abstinence in alcohol-associated cirrhosis',
-    line: 'After a year of abstinence, his HVPG has fallen to {hvpg} and his LSM to {lsm}. A relapse to drinking would raise the HVPG again.',
     notes: 'Abstinence is the etiologic treatment in alcohol-associated cirrhosis. The HVPG falls within months of the last drink. The alcohol-related '
       + 'inflammation resolves early, and much of the early fall in LSM reflects this, so the LSM is best interpreted after some months of abstinence. ¶ Support '
       + 'to maintain abstinence is part of the treatment. The choice of counseling and pharmacotherapy rests with an addiction specialist, because neither '
