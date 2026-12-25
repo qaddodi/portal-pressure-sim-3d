@@ -29,6 +29,7 @@ import { scopeClaims } from './scope-claims.ts';
 import { vesselLines } from './vessel-lines.ts';
 import { chromeClaims } from './chrome-claims.ts';
 import { probeClaims } from './probe-claims.ts';
+import { dueRooms } from './due-rooms.ts';
 import { creditClaim } from './credit-claim.ts';
 import { rectToBox, type Box } from './geometry.ts';
 import { labelsProgress, labelsShown } from '../../boot/ready.ts';
@@ -179,6 +180,7 @@ export function LabelLayer() {
       // (the probe's gate and the scope's ring stand ON the vessel they read: a room its name stands outside of, with its leader reaching in to its dot, never a wall round the dot that
       // drops the name; Variceal bleed 15 and 16, the varices under the ring had no name on the Mac, capture 94f3447 item 11)
       claims: () => [...probeClaims.boxes, ...scopeClaims.boxes],
+      roomsDue: () => dueRooms.waits(clock.now()),
       leads: () => figCards.leads,
       measure,
       drawn: (v) => { const f = latest.frame; return f ? presenceOf(v as never, f as unknown as PresenceFrame, { collaterals: false }) === 'shown' : v.kind !== 'collateral' && v.kind !== 'shunt'; },
@@ -238,7 +240,7 @@ export function LabelLayer() {
     };
     // what the slide stands on the figure besides the names (marks, sites, steps, calipers); the station names keep clear of its cards
     const figCards: FigureCards = new FigureCards(root, {
-      project: deps.project, cameraMoving: deps.cameraMoving, hand: () => cel.rig.handView,
+      project: deps.project, cameraMoving: deps.cameraMoving, hand: () => cel.rig.handView, roomsDue: () => dueRooms.waits(clock.now()),
       view: () => deps.view(),
       // (the © is a keep-out for the slide's callouts too, HUMANIZED-DESIGN section 6; review 3 Dec P-06: only the station names kept off it)
       blockers: () => talkRects(ui.getState().boxes).map(rectToBox).concat(placeBlockers(useTestsRoom.getState().place), scopeClaims.boxes, probeClaims.boxes, chromeClaims.boxes, creditClaim.boxes),

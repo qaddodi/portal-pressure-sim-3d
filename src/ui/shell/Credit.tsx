@@ -104,6 +104,8 @@ const FADE_MS = 240;
 
 export function Credit() {
   const ref = useRef<HTMLDivElement>(null);
+  // (where the line stands and whether it shows, kept across a talk's start and end: forgotten there, it was put straight at its new place while it showed)
+  const stood = useRef<{ at: { x: number; y: number } | null; shown: boolean }>({ at: null, shown: false });
   const vp = useUi((s) => s.vp);
   const fps = useSettings((s) => s.showFps);
   const thumb = useThumb();
@@ -117,15 +119,22 @@ export function Credit() {
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    let timer: TimerId | null = null, shown = false, at0: { x: number; y: number } | null = null, hop: TimerId | null = null;
+    let timer: TimerId | null = null, hop: TimerId | null = null;
     // the bars settle after the layout change (the dock's height, a card's transition): look again once they have, and again when one resizes
     function again() { clock.cancel(timer); timer = clock.after(place, 260); }
+    /** The one way the line takes a place: put at once while it does not show; one that shows fades out, moves while it is clear and fades back. `claim`: the room it takes on the figure, from now. */
+    const stand = (at: { x: number; y: number }, clear: boolean, claim: { x: number; y: number; w: number; h: number } | null) => {
+      const was = stood.current;
+      el.classList.toggle('covered', !clear); el.classList.add('placed'); creditClaim.set(clear ? claim : null); clock.cancel(hop);
+      const put = () => { el.style.setProperty('--cx', `${at.x}px`); el.style.setProperty('--cy', `${at.y}px`); stood.current = { at, shown: clear }; el.classList.remove('moving'); };
+      if (was.shown && was.at && (Math.abs(was.at.x - at.x) > 4 || Math.abs(was.at.y - at.y) > 4)) { el.classList.add('moving'); hop = clock.after(put, FADE_MS); } else put();
+    };
     const place = () => {
       if (cel.rig.isMoving) { el.classList.add('moving'); again(); return; }   // (the camera is flying: the figure's labels are not where they will stand; look again once it has landed)
       // lint-ok layout-read: the credit's own width, read once per layout change as it always was (the read moved here from the line below)
       const drawn = drawnWidth(el.offsetWidth);
       // (a credit that is not drawn claims no room on the figure: credit-foot.ts drawnWidth)
-      if (drawn == null) { clock.cancel(hop); shown = false; at0 = null; creditClaim.set(null); return; }
+      if (drawn == null) { clock.cancel(hop); stood.current = { at: null, shown: false }; creditClaim.set(null); return; }
       const vw = innerWidth, vh = innerHeight, h = M.creditFont * M.creditLine, w = drawn;
       // A talk on a laptop, desktop or a landscape tablet: the credit has the one place, in the screen's foot band under the cards' left edge, the same on every slide, never a hunt for bare figure among labels and table
       // rows that are still moving (Mac, 21 Nov: it sat on figure labels and table rows; the iPhone has its row in the words card's foot for the same reason)
@@ -134,10 +143,9 @@ export function Credit() {
       const foot = footCredit({ vw, vh, safe: vp.safe, h, margin: isSideways(vw, vh) ? margin(vw, vh, lay) : wideEdge(vp.safe.left) });
       if (talk && (lay === 'wide' || lay === 'short')) {
         const at = foot;
-        clock.cancel(hop); el.style.setProperty('--cx', `${at.x}px`); el.style.setProperty('--cy', `${at.y}px`);
         // a phone on its side: a words card carries the credit in its own foot (CardFrame .pz-cred), so the floating line fades while one is up, and while any card stands on its row
         const clear = isSideways(vw, vh) ? !document.querySelector('.dk-card .pz-cred') && footShown(at, w, h, vw, vh, '.dk-strip, .dk-card') : footShown(at, w, h, vw, vh, null);
-        el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear; if (clear) creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
+        stand(at, clear, { x: at.x, y: at.y, w, h });
         return;
       }
       // A phone or an upright iPad: a card carries the credit in its own foot row (CardFrame .pz-cred), and this line is hidden while one is up (chrome-3d.css) and takes no room on the
@@ -145,9 +153,7 @@ export function Credit() {
       const line = talkLine({ talk, lay, inCard: !!document.querySelector('.dk-card .pz-cred'), row: credRow(vp) });
       if (line) {
         const at = foot, clear = footShown(at, w, h, vw, vh, '.dk-strip, .dk-card, .dk-bar');
-        clock.cancel(hop); el.style.setProperty('--cx', `${at.x}px`); el.style.setProperty('--cy', `${at.y}px`);
-        el.classList.toggle('covered', !clear); el.classList.remove('moving'); el.classList.add('placed'); at0 = at; shown = clear;
-        if (clear && line === 'floats') creditClaim.set({ x: at.x, y: at.y, w, h }); else creditClaim.set(null);
+        stand(at, clear, line === 'floats' ? { x: at.x, y: at.y, w, h } : null);
         return;
       }
       // Free play on a phone held upright: the line stands in the empty band under the bottom bar, above the home indicator
@@ -167,8 +173,7 @@ export function Credit() {
           if (!covered && footShown(home, w, h, vw, vh, OBSTACLES)) at = home;
         }
         if (at) {
-          clock.cancel(hop); el.style.setProperty('--cx', `${at.x}px`); el.style.setProperty('--cy', `${at.y}px`);
-          el.classList.remove('covered', 'moving'); el.classList.add('placed'); at0 = at; shown = true; creditClaim.set({ x: at.x, y: at.y, w, h });
+          stand(at, true, { x: at.x, y: at.y, w, h });
           return;
         }
       }
@@ -181,15 +186,10 @@ export function Credit() {
       if (sinus && !ves) { el.classList.add('moving'); again(); return; }   // (fades out, comes back once the view has landed)
       const spots = (freeSpots as (fig: unknown, obs: unknown[], w: number, h: number, o: unknown) => Record<string, { x: number; y: number } | null>)(fig, obstacles(vw, vh), w, h, { gap: 10, inset: M.creditInset, avoid: ves ? avoidVessel(ves) : null });
       const at = CORNERS.map((c) => spots[c]).find((s) => s) ?? null;
-      el.classList.toggle('covered', !at);   // (no free place: hidden by a fade, never a pop)
-      el.classList.add('placed');
-      if (!at) { shown = false; creditClaim.set(null); return; }
-      const put = () => { el.style.setProperty('--cx', `${Math.round(at.x)}px`); el.style.setProperty('--cy', `${Math.round(at.y)}px`); at0 = at; shown = true; el.classList.remove('moving'); creditClaim.set({ x: Math.round(at.x), y: Math.round(at.y), w, h }); };
-      // a spot that moves while the credit shows fades out, moves while it is clear and fades back (never a jump across the figure)
-      if (shown && at0 && (Math.abs(at0.x - at.x) > 4 || Math.abs(at0.y - at.y) > 4)) {
-        // (the corner it goes to is claimed at once, so the names keep off it from the moment it is chosen, never only after it has landed)
-        el.classList.add('moving'); creditClaim.set({ x: Math.round(at.x), y: Math.round(at.y), w, h }); clock.cancel(hop); hop = clock.after(put, FADE_MS);
-      } else { clock.cancel(hop); put(); }
+      // (no free place: hidden by a fade, never a pop)
+      if (!at) { el.classList.add('covered', 'placed'); stood.current.shown = false; creditClaim.set(null); return; }
+      const spot = { x: Math.round(at.x), y: Math.round(at.y) };
+      stand(spot, true, { ...spot, w, h });
     };
     place();
     again();

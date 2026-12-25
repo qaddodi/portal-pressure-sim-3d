@@ -33,7 +33,7 @@ const KEY_STILL: Record<string, number[]> = {
   // (7 Dec, engine PR 61, the RA ramp: the decompensated dots moved again; ten-years names its dots at 790 and is off it there, and next-bleed's crowd at 790 in the
   //  light look, so it carries numbers and a key there (Mohammad's 4 Dec pick); cause-treated names its dots at 300 again and is off it. Thirteen widths.)
   // (8 Dec, engine edd57d9, carvedilol and the renal arteries: next-bleed names its dots at 790 again and is off the list there, and outflow names its own at 300 and is off it altogether.)
-  'next-bleed/relation': [300, 350, 370, 532, 790],   // (24 Dec, engine ee31496, the spleen's bed: its crowd at 790 in the light look again, his 4 Dec pick)
+  'next-bleed/relation': [300, 350, 370, 532],   // (25 Dec, engine bd7067fe: names its dots at 790 again and is off the list there)
   // (11 Dec, the engine moves of 237965f and 8a06daa, the renal tone and the kidney readings: outflow's dots crowd at 300, 350 and 370 in the light look and next-bleed's at 790 again, so they carry numbers and a key there (Mohammad's 4 Dec pick).)
 };
 const segDist = (g: readonly number[], x: number, y: number) => {

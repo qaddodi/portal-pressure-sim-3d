@@ -80,9 +80,13 @@ export class ChartPainter {
   /** `k` the zoom, `bw` the width the chart was built at (the box's, in the screen's pixels): a frame wider than that (a family's least width) is scaled to the box instead. */
   setFit(k: number, bw = 0) { if (k > 0) { this.k = k; this.bw = bw; } }
 
+  /** The card this chart stands in is leaving (live/standing.ts): it keeps the picture it has, whatever it is given. */
+  still = false;
+
   private reader: { read: Read; w: number } | null = null;
   /** Show a frame. glide: blend from the one now shown (when there is one). */
   show(next: Frame, glide = true) {
+    if (this.still && this.shown) return;
     next = this.legible(next);
     this.reader = next.read ? { read: next.read, w: next.w } : null;
     if (this.k !== 1) next = scaleFrame(next, backScale(this.k, this.bw, next.w));

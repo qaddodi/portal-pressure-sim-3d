@@ -13,7 +13,7 @@ import { said } from './say.ts';
 import { buildCommands } from './commands.ts';
 import { readMetric } from '../tests/dock/layout-snap.ts';
 import { restPass, cancelRest } from '../tests/dock/rest-pass.ts';
-import { Dialog } from '../surface/Dialog.tsx';
+import { Dialog, useDialogPresence } from '../surface/Dialog.tsx';
 import { CloseX, Field } from '../surface/parts.tsx';
 import { useSurfaceMode } from '../surface/mode.ts';
 import { useLayout } from '../layout/layout-class.ts';
@@ -41,6 +41,8 @@ type Line = (Row | { kind: 'try'; q: string; say: string; head: string | null } 
 
 export function SearchSheet() {
   const open = useShell((s) => s.sheet === 'search');
+  // (what it lists stays until the dialog has faded, as the talk it was asked in and the case it read: a row that ran changes both under the closing list)
+  const up = useDialogPresence(open), asked = useRef<{ talk: boolean; P: ReturnType<typeof currentParams> | null }>({ talk: false, P: null });
   const phone = useSurfaceMode() === 'sheet';
   const wide = useLayout() === 'wide' && !phone;
   const [q, setQ] = useState('');
@@ -52,16 +54,17 @@ export function SearchSheet() {
     pt = useRef<[number, number]>([-1, -1]);   // (pt: a list scrolling under a still pointer sends a move at the same spot: the keyboard keeps the highlight)
   useEffect(() => { if (open && !slidesNow()) void loadSlides().then(setSlides, () => undefined); }, [open]);
   useEffect(() => { if (open && !indexNow()) void loadIndex().then(setIndex, () => undefined); }, [open]);
-  const cmds = useMemo(() => (open ? buildCommands(startTalk, slides) : []), [open, slides]);
+  const cmds = useMemo(() => (up ? buildCommands(startTalk, slides) : []), [up, slides]);
   const found = useMemo(() => find(cmds, q, index), [cmds, q, index]);
-  const P = open ? (talkOn() ? askedParams() : currentParams()) : null;
+  if (open) { const talk = talkOn(); asked.current = { talk, P: talk ? askedParams() : currentParams() }; }
+  const { talk, P } = asked.current;
   // The rows: an empty field offers what you ran last and what to try; a query, its best answer and the rest by kind; nothing found, what to try.
   const hits: Line[] = useMemo(() => {
-    if (!open) return [];
+    if (!up) return [];
     if (q.trim() && found.hits.length) return rowsOf(found.hits, 3, more);
     const back = q.trim() ? [] : recents(cmds).map((h, i) => ({ kind: 'recent' as const, h, head: i === 0 ? 'Recent' : null }));
     return [...back, ...TRY.map(([tq, say], i) => ({ kind: 'try' as const, q: tq, say, head: i === 0 ? 'Try typing' : null }))];
-  }, [open, q, found, more, cmds]);
+  }, [up, q, found, more, cmds]);
   // The field takes focus in the very commit that shows the palette (owner, 20 Nov): it is the dialog's `initialFocus`,
   // focused by the shell inside the gesture (which lets a phone raise its keyboard).
   useLayoutEffect(() => { if (open) { setQ(''); setAt(0); setMore(new Set()); } }, [open]);
@@ -131,9 +134,8 @@ export function SearchSheet() {
       if (c && !c.time && !c.slide) { e.preventDefault(); setQ(`${c.title}${r && r.kind === 'hit' && r.h.num != null ? ` ${r.h.num}` : ''} `); }
     }
   };
-  const sayOf = (h: Hit) => said(h.c, h.num, P, talkOf(h.c), talkOn());
+  const sayOf = (h: Hit) => said(h.c, h.num, P, talkOf(h.c), talk);
   const chosen = hits[at];
-  // closing: the shell fades it (leaveMs('dialog')); the list stays as it was until it has gone
   // The palette.js markup: .pal (.pal-top: icon, field, close; .pal-list of .pal-item; .pal-side on a wide screen; .pal-foot), on the stylesheet; the shell's layer is its backdrop
   return (
     <Dialog id="search" size="l" open={open} label="Search" onCancel={cancel} initialFocus={input} className="pal">

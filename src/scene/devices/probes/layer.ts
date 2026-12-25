@@ -15,6 +15,7 @@ import { probeLabel } from '../../labels/probe-labels.ts';
 import { ringsClaims, type RingRun } from './cover.ts';
 import { basisAt, newBasis, type Box } from './screen.ts';
 import { probeClaims } from '../../labels/probe-claims.ts';
+import { dueRooms } from '../../labels/due-rooms.ts';
 import { opensOf } from '../../compositor.ts';
 import { clock } from '../../../clock/frame.ts';
 import { captureStillOn } from '../../../shared/a11y/motion.ts';
@@ -30,6 +31,12 @@ const OPENS_BY_SCOPE: readonly string[] = opensOf('endoscope');
 /** True while the Tests card asks the scope to the Stomach site (its own, not a slide's placed scope): the figure frames the J and the junction behind the liver opens. */
 function stomachAsked(): boolean { const e = useProbes.getState().endoscope; return e.on && e.site === 'gas' && e.mode === 'scope' && !e.place; }
 
+/** Whether a device stands or is on its way in, from its opacity each frame: up is in, down is out, and it stays as it was while the number holds. */
+function comesIn(): (alpha: number) => boolean {
+  let last = 0, inn = false;
+  return (a) => { if (a !== last) inn = a > last || a >= 0.95; last = a; return inn && a > 0; };
+}
+
 export class ProbeLayer {
   readonly group = new Group();
   readonly doppler: DopplerProbe;
@@ -40,6 +47,7 @@ export class ProbeLayer {
   private gluing = false;
   private readonly cb = newBasis();
   private readonly claim: Box[] = [];
+  private readonly comes = { scope: comesIn(), cath: comesIn() };
   private readonly env: ProbeEnv;
 
   constructor(shared: CelShared, env: ProbeEnv) {
@@ -103,7 +111,13 @@ export class ProbeLayer {
     // (the labels are over every device, always (owner, 2 Dec 2026): nothing cuts the label layer;
     //  the labels and callouts keep CLEAR of the settled scope below)
     const env = this.env.screen!, sp = this.scope.coverRuns();
-    this.claim.length = 0; dd.footprint(this.claim); if (sp && sp.alpha >= 0.95) ringsClaims(env, sp.runs, basisAt(env, sp.at, this.cb).sc, this.claim); const cc = this.env.catheter?.(); if (cc && cc.alpha >= 0.95) ringsClaims(env, cc.runs, basisAt(env, cc.at, this.cb).sc, this.claim); probeClaims.set(this.claim);   // (the labels and callouts keep clear of the settled probe)
+    // (one that is fading in has its room from its first frame, so no name lands under it and then moves; one that is leaving gives it back at once)
+    const cc = this.env.catheter?.() ?? null, scopeIn = this.comes.scope(sp?.alpha ?? 0), cathIn = this.comes.cath(cc?.alpha ?? 0);
+    this.claim.length = 0; dd.footprint(this.claim);
+    if (sp && scopeIn) ringsClaims(env, sp.runs, basisAt(env, sp.at, this.cb).sc, this.claim);
+    if (cc && cathIn) ringsClaims(env, cc.runs, basisAt(env, cc.at, this.cb).sc, this.claim);
+    probeClaims.set(this.claim);
+    dueRooms.set('doppler', dd.due, clock.now());
     dp.on = dd.overlay && dd.shown > 0; dp.alpha = dd.shown; dp.shut = dd.sampleShut; dp.lines.set(dd.lines);
   }
 

@@ -10,6 +10,7 @@ Traits now:
 - A drag, a pinch or a turn of the figure does not shut it (a press that moves more than 8 px, or any press while a second finger is down).
 - A tap on the lens itself and on its ring keep their own buttons (the lens shuts, the ring opens or shuts it).
 - A card zoom parks it (4 Dec, 10:19 AM ET: "when i zoom a card in the scope view little out pop goes away which is good, but when i zoom back out the scope view should come back"): while a card is zoomed the lens and its cone ease out (like the figure's names) and the lens stays open; when the zoom ends they ease back in. The tap that zooms a card, or puts the zoom back, never shuts it; any other tap outside still does, and a lens shut that way stays shut.
+- A slide change shuts it the same way (25 Dec, his "Fix the ten and do A, B and C"): it glides into its ring in D_SMALL with the picture and caption it had, never cut. On a slide that opens it by itself it comes in with the names, about 1.1 s after the press (it was 1.6 s).
 - Escape shuts it on a Mac in a talk, after the black screen and an enlarged card and before the talk ends.
 
 RULED 4 Dec 2026, 12:30 PM ET: "the labels on the small scope should look better somehow; fix and more look like the labels we use you know style wise".

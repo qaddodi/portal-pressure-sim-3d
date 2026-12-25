@@ -47,6 +47,17 @@ export function ladKOf(el: Element | null | undefined): number {
 }
 const ATTRS = { antialias: true, alpha: true, premultipliedAlpha: true, stencil: true, depth: false, preserveDrawingBuffer: false, powerPreference: 'low-power' } as const;
 
+// No samples of its own (they are resolved whole at every hand-over): the charts are drawn in Drawer.target, and only the rows they used resolved.
+// Preserved, because WebKit hands over the picture BEFORE from a surface with neither: a chart would show another's.
+const SHARED_ATTRS = { ...ATTRS, antialias: false, stencil: false, preserveDrawingBuffer: true } as const;
+/** The samples a sampled canvas has in Safari and Chrome, and the least a WebGL2 device must offer. */
+const SAMPLES = 4;
+/** The sampled targets' heights as shares of the surface's: a frame takes the shortest that holds its charts. */
+const TARGET_SHARES = [1 / 3, 2 / 3, 1] as const;
+/** The framebuffer a context's charts are being drawn into (null: the canvas's own): what a picture that binds one of its own puts back. */
+const targets = new WeakMap<WebGL2RenderingContext, WebGLFramebuffer>();
+export const chartTarget = (gl: WebGL2RenderingContext): WebGLFramebuffer | null => targets.get(gl) ?? null;
+
 type Surface = HTMLCanvasElement | OffscreenCanvas;
 
 /** A picture drawn into the chart's buffer before its shapes (the FibroScan's shear-wave map): called with the context, the buffer's size in device px and a generation number that changes
@@ -68,8 +79,8 @@ export function onContext<T>(make: (gl: WebGL2RenderingContext, gen: number) => 
 export const UNDER_UNITS = 8;
 /**
  * A picture that draws into a texture of its own first (the stomach's field, drawn once and copied): `draw` runs with that texture's framebuffer bound, sized to it, and with the texture taken off
- * every unit, so it can never be read while it is written (a feedback loop: WebGL refuses the draw and the picture is black, 2 Dec). Afterwards the chart's own target is bound again: the drawer
- * draws an under into the default framebuffer, always, so it is set back by name, never by reading what was bound (that read is wrong once anything in between has bound something else).
+ * every unit, so it can never be read while it is written (a feedback loop: WebGL refuses the draw and the picture is black, 2 Dec). Afterwards the chart's own target is bound again, by name
+ * (`chartTarget`), never by reading what was bound (that read is wrong once anything in between has bound something else).
  */
 export function drawIntoTexture(gl: WebGL2RenderingContext, fbo: WebGLFramebuffer, tex: WebGLTexture, side: number, draw: () => void): void {
   const unit = gl.getParameter(gl.ACTIVE_TEXTURE) as number;
@@ -83,7 +94,7 @@ export function drawIntoTexture(gl: WebGL2RenderingContext, fbo: WebGLFramebuffe
   gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
   gl.viewport(0, 0, side, side);
   try { draw(); } finally {
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, chartTarget(gl));
     if (scissor) gl.enable(gl.SCISSOR_TEST);
     if (stencil) gl.enable(gl.STENCIL_TEST);
   }
@@ -98,6 +109,10 @@ class Drawer {
   private bufBytes = 0;
   private vao: WebGLVertexArrayObject | null = null;
   private uSize: WebGLUniformLocation | null = null;
+  /** the sampled targets made so far, by share (TARGET_SHARES), each with its size */
+  private made: ({ fbo: WebGLFramebuffer; bufs: WebGLRenderbuffer[]; w: number; h: number } | undefined)[] = [];
+  private used = 0;
+  private readonly attrs: WebGLContextAttributes;
   lost = false;
   /** counts the times the context was made (a restored context has none of an `Under`'s programs) */
   gen = 0;
@@ -105,13 +120,13 @@ class Drawer {
   readonly surface: Surface;
   private onLost: () => void;
   private onBack: () => void;
-  constructor(surface: Surface, onLost: () => void, onBack: () => void) {
-    this.surface = surface; this.onLost = onLost; this.onBack = onBack;
+  constructor(surface: Surface, onLost: () => void, onBack: () => void, attrs: WebGLContextAttributes = ATTRS) {
+    this.surface = surface; this.attrs = attrs; this.onLost = onLost; this.onBack = onBack;
     surface.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.lost = true; this.onLost(); });
     // (restored: the old program, array and buffer belong to the lost context, so they are dropped before the new ones are made; a compile that fails now leaves the drawer not ok
     // (the charts fall back as on a browser with no WebGL2) instead of throwing out of the event with the dead handles still in place; audit 10 Dec, 7.1)
     surface.addEventListener('webglcontextrestored', () => {
-      this.prog = null; this.vao = null; this.buf = null; this.bufBytes = 0; this.uSize = null;
+      this.prog = null; this.vao = null; this.buf = null; this.bufBytes = 0; this.uSize = null; this.made = [];
       try { this.init(); } catch (e) { this.prog = null; console.warn('[charts] the chart context came back but its program would not build', e); return; }
       this.lost = false; this.onBack();
     });
@@ -121,10 +136,11 @@ class Drawer {
   get context() { return this.gl; }
 
   private init() {
-    const gl = this.surface.getContext('webgl2', ATTRS) as WebGL2RenderingContext | null;
+    const gl = this.surface.getContext('webgl2', this.attrs) as WebGL2RenderingContext | null;
     this.gl = gl;
     if (!gl) return;
     this.gen++;
+    targets.delete(gl);
     const sh = (type: number, src: string) => { const s = gl.createShader(type)!; gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(`chart shader: ${gl.getShaderInfoLog(s)}`); return s; };
     const p = gl.createProgram()!;
     gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
@@ -142,17 +158,56 @@ class Drawer {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   }
 
-  /** Make the surface w × h device pixels (when it is not) and clear all of it: the start of one hand-over's worth of charts. True when its size changed (its buffers made again). */
-  begin(w: number, h: number): boolean {
+  /** The sampled target that holds the surface's lowest `rows` rows, made when first needed; null where the surface has samples of its own. */
+  private target(w: number, h: number, rows: number): WebGLFramebuffer | null {
+    const gl = this.gl!;
+    if (this.attrs.antialias !== false) return null;
+    const k = TARGET_SHARES.findIndex((s) => Math.ceil(h * s) >= rows), th = Math.ceil(h * TARGET_SHARES[k]!), was = this.made[k];
+    if (was && was.w === w && was.h === th) return was.fbo;
+    if (was) { gl.deleteFramebuffer(was.fbo); for (const b of was.bufs) gl.deleteRenderbuffer(b); }
+    const fbo = gl.createFramebuffer()!;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
+    const bufs = ([[gl.COLOR_ATTACHMENT0, gl.RGBA8], [gl.STENCIL_ATTACHMENT, gl.STENCIL_INDEX8]] as const).map(([at, kind]) => {
+      const b = gl.createRenderbuffer()!;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, b);
+      gl.renderbufferStorageMultisample(gl.RENDERBUFFER, SAMPLES, kind, w, th);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, at, gl.RENDERBUFFER, b);
+      return b;
+    });
+    gl.bindRenderbuffer(gl.RENDERBUFFER, null);
+    this.made[k] = { fbo, bufs, w, h: th };
+    return fbo;
+  }
+
+  /** Start one hand-over's worth of charts (`end` finishes it): the surface w × h device pixels, and its lowest `rows` rows clear to draw in.
+   *  True when its size changed (its buffers made again). */
+  begin(w: number, h: number, rows = h): boolean {
     const gl = this.gl;
     if (!gl || !this.ok) return false;
     const s = this.surface, resized = s.width !== w || s.height !== h;
     if (resized) { s.width = w; s.height = h; }
+    const fbo = this.target(w, h, Math.min(h, rows));
+    if (fbo) targets.set(gl, fbo); else targets.delete(gl);
+    this.used = Math.min(h, rows);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo);
     gl.disable(gl.SCISSOR_TEST); gl.disable(gl.STENCIL_TEST);
     gl.viewport(0, 0, w, h);
     gl.clearColor(0, 0, 0, 0); gl.clearStencil(0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
     return resized;
+  }
+
+  /** The charts drawn since `begin` stand in the surface: the rows they used are resolved into it, and the samples let go. */
+  end() {
+    const gl = this.gl, fbo = gl && this.ok ? chartTarget(gl) : null;
+    if (!gl || !fbo) return;
+    const w = this.surface.width, h = this.used;
+    gl.disable(gl.SCISSOR_TEST);
+    gl.bindFramebuffer(gl.READ_FRAMEBUFFER, fbo); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, null);
+    gl.blitFramebuffer(0, 0, w, h, 0, 0, w, h, gl.COLOR_BUFFER_BIT, gl.NEAREST);
+    gl.invalidateFramebuffer(gl.READ_FRAMEBUFFER, [gl.COLOR_ATTACHMENT0, gl.STENCIL_ATTACHMENT]);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    targets.delete(gl);
   }
 
   /** Draw `mesh` (CSS px, a box w × h) into the piece of the surface at (x, y) (GL pixels: y from the bottom), pw × ph pixels. Nothing outside the piece is touched (the scissor: a clip's
@@ -167,7 +222,7 @@ class Drawer {
     if (under) {
       under(gl, pw, ph, this.gen);
       // (what the picture may have changed, put back for the shapes)
-      gl.bindFramebuffer(gl.FRAMEBUFFER, null); piece();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, chartTarget(gl)); piece();
       gl.activeTexture(gl.TEXTURE0); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     }
     gl.useProgram(this.prog);
@@ -287,8 +342,9 @@ export function flushCharts(): void {
   let drawMs = 0, handMs = 0, copyMs = 0, resized = false;
   for (const pass of plan.passes) {
     const t0 = clock.now();
-    if (d.begin(plan.w, plan.h)) { resized = true; stats.resizes++; }
+    if (d.begin(plan.w, plan.h, Math.max(...pass.map((sl) => sl.y + jobs[sl.i]!.ph)))) { resized = true; stats.resizes++; }
     for (const sl of pass) { const j = jobs[sl.i]!; d.paintAt(j.mesh, j.w, j.h, sl.x, sl.y, j.pw, j.ph, j.under); }
+    d.end();
     const t1 = clock.now();
     const bmp = s.transferToImageBitmap();
     const t2 = clock.now();
@@ -316,7 +372,7 @@ function sharedDrawer(): Drawer | null {
   try {
     // (made at the screen's room, in the warm ladder that makes it first: no chart frame remakes its buffers on this screen)
     const room = roomNow(), surface = new OffscreenCanvas(Math.max(1, room.w), Math.max(1, room.h));
-    const d = new Drawer(surface, () => undefined, () => { for (const c of clients) { c.redraw(); c.onRestored?.(); } });   // (as a chart with its own context does)
+    const d = new Drawer(surface, () => undefined, () => { for (const c of clients) { c.redraw(); c.onRestored?.(); } }, SHARED_ATTRS);   // (as a chart with its own context does)
     if (!d.ok) { sharedFailed = true; return null; }
     shared = d;
     return d;
@@ -337,6 +393,7 @@ export async function pictureOf(under: Under, pw: number, ph: number, quality = 
   if (!d || !d.ok || !d.context || !(d.surface instanceof OffscreenCanvas)) return null;
   d.begin(pw, ph);
   under(d.context, pw, ph, d.gen);
+  d.end();
   try {
     const blob = await d.surface.convertToBlob({ type: 'image/jpeg', quality });
     const bytes = new Uint8Array(await blob.arrayBuffer());

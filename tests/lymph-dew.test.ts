@@ -644,7 +644,8 @@ test('the lobule\'s drops are never under 2 pt on screen, laid on softly: close 
   }
   // The three kidney slides share the same treated patient. Blood and tissue exchange now leave its lymph below capacity.
   assert.equal(kidney.size, 0, 'the treated patient must be checked on all three slides');
-  assert.equal(over, 28, 'review every change in which patients show overflow');
+  // (25 Dec 2026, the kidney threshold: the four Hyperdynamic slides on a belly of 0.16 L now hold none, so 24 and not 28)
+  assert.equal(over, 24, 'review every change in which patients show overflow');
 });
 
 test('the draw orders: the lobule\'s wash over the cells and under the marks, its dew over the unit\'s outline; the liver\'s dew after the gut and before the pool', () => {

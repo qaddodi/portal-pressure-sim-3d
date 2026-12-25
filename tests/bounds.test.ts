@@ -134,6 +134,7 @@ const OFF: Record<string, { n: number; why: string }> = {
   'micro3d/cel3d.ts': { n: 2, why: 'instanced micro parts placed by their vertex stage' },
   'micro3d/lobule3d.ts': { n: 1, why: 'the marks plate' },
   'organs/glow-mask.ts': { n: 1, why: 'the mask reads the organ\'s own window; same geometry, its sphere is the organ\'s' },
+  'organ-still.ts': { n: 1, why: 'a full-screen quad' },
   'post-aa.ts': { n: 1, why: 'a full-screen quad' },
   'post-dof.ts': { n: 1, why: 'full-screen quads' },
   'shunt-guide.ts': { n: 1, why: 'a quad scaled to the pointer every frame' },

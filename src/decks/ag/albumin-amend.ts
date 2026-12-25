@@ -5,8 +5,8 @@
 // The model's tap, the litres in the line and the grams in the line are all made from it and from the shared dose rule (decks/lvp-albumin.ts); the Tests card's
 // "L removed" count reads the model's own two states (ui/tests/abdomen/model.ts tapDrainL), so it says the same.
 //
-// In the model tense ascites settles at about 5.9 L at a serum albumin of 2.4 g/dL, too little to take 6 L from. The case's albumin falls to 2.2 g/dL instead (owner's choice, 26 Nov):
-// the belly then holds about 6.6 L and the pressures barely move (HVPG 15.3, was 15.8). The vignette says the same number as the ramp.
+// The belly must hold more than the 6 L tap (owner's choice, 26 Nov: the case's albumin falls below the first ramp's 2.4 g/dL). Since the 25 Dec kidney threshold the model's belly
+// holds 6.0 L at 2.2 g/dL, too little to take 6 L from, so the case ends at 2.0 g/dL (belly 6.2 L, 0.2 L left). The vignette says the same number as the ramp.
 import { PER_L_TEXT, lvpAlbuminText } from '../lvp-albumin.ts';
 
 type Loose = Record<string, any>;
@@ -14,7 +14,7 @@ type Loose = Record<string, any>;
 /** The volume Albumin 3's paracentesis drains, in mL: the one source of the slide's litres and grams. */
 export const LVP_ML = 6000;
 /** The case's serum albumin after its four months off diuretics (g/dL): where the first slide's ramp ends and what its vignette says. */
-export const CASE_ALBUMIN = 2.2;
+export const CASE_ALBUMIN = 2.0;
 
 const L = LVP_ML / 1000, dose = lvpAlbuminText(L)!;
 

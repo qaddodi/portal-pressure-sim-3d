@@ -396,6 +396,8 @@ export class DrawAhead {
   private readonly chip: FenceGl | undefined;
   private fence: WebGLSync | null = null;
   private since = 0;
+  /** The last step only found the chip still busy with the draw before. */
+  waiting = false;
   constructor(gl: UploadRenderer, camera: Camera, target: { dispose?: () => void } | null, root: Object3D, chip?: FenceGl) {
     this.gl = gl; this.camera = camera; this.target = target; this.chip = chip;
     root.traverse((o) => {
@@ -406,8 +408,9 @@ export class DrawAhead {
   /** Draws one; false when all are drawn. */
   step(): boolean {
     if (this.fence) {
-      // (one unfinished draw at a time, as oneOnTheChip; by the clock, not by asks, since a slice asks in a tight loop; a lost context is let go)
-      if (this.chip!.getSyncParameter(this.fence, this.chip!.SYNC_STATUS) !== this.chip!.SIGNALED && clock.now() - this.since < 1000) return true;
+      // (one unfinished draw at a time, as oneOnTheChip; a lost context is let go by the clock)
+      this.waiting = this.chip!.getSyncParameter(this.fence, this.chip!.SYNC_STATUS) !== this.chip!.SIGNALED && clock.now() - this.since < 1000;
+      if (this.waiting) return true;
       this.chip!.deleteSync(this.fence); this.fence = null;
     }
     const m = this.queue.shift() as (Mesh & { isInstancedMesh?: boolean; count?: number }) | undefined;

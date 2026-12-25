@@ -133,7 +133,6 @@ export class DiseaseLayer {
     let moving = this.moving;
     this.moving = false;
     this.ambientOnly = false;
-    this.overOnly = false;
     moving = this.scopeRing.step(dt) || moving;
     if (!t || !f || !ctx) return this.organs.update(now, motionDt) || moving;
     // (the static capture draws a state once: every ease lands in that frame, as the organs' do: organs/layer.ts)
@@ -193,7 +192,6 @@ export class DiseaseLayer {
     const quiet = weeping.cycling ? 'disease: weep' : jet ? 'disease: bleed' : still;
     if (!this.firstMover) this.firstMover = rippling ? `disease: ascites ${this.ascites.rippleOnly ? 'ripple' : 'slosh'}` : quiet;
     this.ambientOnly = !moving && (rippling || weeping.cycling || poolRipple || jet) && (!rippling || this.ascites.rippleOnly);
-    this.overOnly = this.ambientOnly && !poolRipple && !jet && (!rippling || this.ascites.backFaint);
     return moving || rippling || weeping.cycling || poolRipple || jet;
   }
   private poolWarm: Generator<void, void, void> | null = null;
@@ -225,8 +223,6 @@ export class DiseaseLayer {
   }
   /** The last `update` moved only because the ascites surface's ripple goes round (nothing eased): ambient. */
   ambientOnly = false;
-  /** The last `update` moved only what `overMeshes` draws, so the organs' picture stands (organ-still.ts). */
-  overOnly = false;
   /** What is drawn over every organ and can move on its own: the weeping's trails and drops, the pool's front. */
   overMeshes(): Object3D[] { return [...this.weep.group.children, this.ascites.fill]; }
   /** The first part of the last frame that reported motion (diagnosis only). */

@@ -9,12 +9,14 @@
 // ONE BELLY: the hull's middle plane is the gut's (HULL.MID), also the flank line's (landmarks.ts) and the tap's. Everything is a number the clock eases: nothing pops, and nothing is re-meshed per frame (a relayout only when the level moved 0.25 units).
 import { ORDER } from '../compositor.ts';
 import { D_SMALL } from '../../shared/motion.ts';
-import { BufferGeometry, DataTexture, FloatType, FrontSide, BackSide, Group, Matrix4, Mesh, NearestFilter, RedFormat, ShaderMaterial, Vector2, Vector3, type Raycaster } from 'three';
+import { BufferGeometry, DataTexture, FloatType, FrontSide, BackSide, Group, Matrix4, Mesh, NearestFilter, RedFormat, ShaderMaterial, Vector2, Vector3, type Camera, type Raycaster } from 'three';
 import { fluidBase, fluidLevel, poolFade } from './kit/fluid-step.js';
 import { HULL, HullLayout, hullHit, hullThickness } from './ascites-hull.ts';
 import { HULL_FS, HULL_VS } from './ascites-hull-glsl.ts';
 import { EDGE_STEPS, FLUID_COLS, NO_LIVER, liverCut, liverEdgeTable, liverScaleOf, meshEdgeSteps } from './liver-edge.ts';
 import { ASCITES_INK, FLUID_RGBA, LIVING_TAU, POOL_ORDER, RIPPLE_PERIOD, RIPPLE_WRAP, bulgeStep, crossings, gutEdgesStepwise, hexTo01, polyOf, sloshStep, type Slosh } from './ascites-pool.ts';
+import { sheetRegion } from './ascites-region.ts';
+import type { MovingSheet } from '../organ-parts.ts';
 import type { CelShared } from '../materials/cel.ts';
 import type { LookId } from '../../looks/looks.ts';
 
@@ -86,6 +88,11 @@ export class AscitesLayer {
   bindShared(shared: CelShared): void { this.uniforms.uRes = shared.res; this.uniforms.uLight = shared.light; this.shared = shared; }
   /** The back sheet, under the organs, is all but unseen near the rest view: its alpha is its share of the turn (ascites-hull-glsl.ts HULL_BACK; the resting tilt is 0.12). */
   get backFaint(): boolean { return this.uniforms.uOff.value < 0.2; }
+  /** The back sheet as the organ pass's kept picture needs it (organ-parts.ts): where it can put a pixel of a `w` x `h` target; null when it is not drawn. */
+  sheet(cam: Camera, w: number, h: number): MovingSheet | null {
+    if (!this.back.visible) return null;
+    return { o: this.back, region: sheetRegion({ box: this.hull.box, ...this.uniforms }, this.back.matrixWorld, cam, w, h), faint: this.backFaint };
+  }
   /** The canvas size in CSS px (the scene's shared `res`). */
   bindRes(res: { value: Vector2 }): void { this.uniforms.uRes = res; }
   /** The look's straw (tokens.css --ascites, --ascites-a): two uniforms, nothing is laid again. */

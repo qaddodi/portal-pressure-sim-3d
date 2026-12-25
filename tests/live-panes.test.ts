@@ -9,7 +9,7 @@ import { createServer, type ViteDevServer } from 'vite';
 type Any = Record<string, any>;
 const P = new Float32Array(64).fill(8);
 const asc = (v: number, iap: number, rate: number) => ({ volume: v, grade: v > 4000 ? 3 : 2, iap, ratePerDay: rate, albumin: 1.4, totalProtein: 2.8, hepLymph: 3.2, splLymph: 1.6, lymphCap: 4, ascitesLoss: 0 });
-const kid = (k: number) => ({ una: 78 - k, own: 11, d: 67, diu: 67, naIn: 88, need: 78, renin: 7.7 + k / 10, inL: 88 / 140, urineL: (78 - k) / 140, otherL: 10 / 140, netL: k / 140, plasma: 0.7, interstitial: 4.0, ascites: 2.7, perf: 72.4 - k, perfMap: 84.2 - k, perfVein: 11.8 + k / 5, rbf: 0.77 });
+const kid = (k: number) => ({ una: 78 - k, own: 11 - k, d: 67, diu: 67, naIn: 88, need: 78 - k, renin: 7.7 + k / 10, inL: 88 / 140, urineL: (78 - k) / 140, otherL: 10 / 140, netL: k / 140, plasma: 0.7, interstitial: 4.0, ascites: 2.7, perf: 72.4 - k, perfMap: 84.2 - k, perfVein: 11.8 + k / 5, rbf: 0.77 });
 const varix = (d: number, ptm: number) => ({ present: true, grade: { label: d > 3 ? 'Large' : 'Small' }, d, w: 0.4, ptm, air: 0, redWale: d > 3 });
 const metrics = (n: number) => ({ ascites: asc(3200 + n * 300, 14 + n, 240 - n * 20), kidney: kid(n * 4), lsm: 14.2 + n, ssm: 28.4 + n, spleen: { platelets: 90 + n * 7 }, varix: varix(4.1 + n * 0.2, 14 + n) });
 const frame = (n: number) => ({ metrics: metrics(n), P, bands: 1, running: true });

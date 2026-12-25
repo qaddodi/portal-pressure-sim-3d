@@ -121,6 +121,8 @@ export class HullLayout {
   half = 0;
   /** The cavity's slices (left, right crossing) every SLICE_DY from slY0, slRows of them (figure units). */
   private sl = new Float64Array(0); private slY0 = 0; private slRows = 0;
+  /** The water as laid: its left, bottom, right and top (scene units). */
+  readonly box = new Float64Array(4);
   readonly index: Uint32Array;
   /** The deepest distance from the wall (figure units), `uR`; 0 while there is no water. */
   radius = 0;
@@ -204,8 +206,13 @@ export class HullLayout {
       this.layColumn(i, n, surfaceY, rd, nd);
       if (i % 4 === 3) yield;
     }
-    const R = this.layR;
+    const R = this.layR, b = this.box;
     this.radius = R;
+    b[0] = b[1] = Infinity; b[2] = b[3] = -Infinity;
+    for (let v = 0; v < SHEET * 3; v += 3) {
+      const x = this.pos[v]!, y = this.pos[v + 1]!;
+      b[0] = Math.min(b[0]!, x); b[1] = Math.min(b[1]!, y); b[2] = Math.max(b[2]!, x); b[3] = Math.max(b[3]!, y);
+    }
     yield;
     // the round glass: each vertex's share of the reach and its slope (scene units: per scene unit across x and up y), capped as the old profile's was (8 / R)
     const cap = (8 * UNITS_PER_SCENE) / Math.max(R, 1e-3), at = (x: number, y: number): number => this.profAt(x, y);

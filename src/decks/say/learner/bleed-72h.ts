@@ -9,7 +9,7 @@ export const BLEED_72H: Readonly<Record<string, LearnerFields>> = {
     notes: 'When blood is lost, the venous return and the stroke volume decrease, and the sympathetic nervous system raises the heart rate and constricts the '
       + 'arterioles. These changes begin as the blood is lost, and the hemoglobin changes later. Plasma and red cells are lost together, so the proportion of red '
       + 'cells in the remaining blood is unchanged, and the first value may underestimate the acute blood loss. Over the next day or two interstitial fluid moves '
-      + 'into the capillaries and dilutes the remaining red cells. ¶ For this reason his tachycardia and the history of hematemesis matter more than the first '
+      + 'into the capillaries and dilutes the remaining red cells. ¶ For this reason his pulse and the history of hematemesis matter more than the first '
       + 'hemoglobin. He is no longer taking carvedilol, which would have blunted the heart-rate response. In a patient on a beta-blocker, a normal heart rate is '
       + 'not reassuring. ¶ Intubation before the endoscopy is for altered consciousness or active hematemesis. He goes to an ICU or intermediate care unit. '
       + 'Source: Baveno VIII 5.5, 5.21; Carter 2015; Iijima 2013.',

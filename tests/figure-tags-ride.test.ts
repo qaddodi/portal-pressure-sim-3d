@@ -68,3 +68,31 @@ test('the figure\'s tags ride a glide, a tilt and a follow: none fades while it 
   assert.ok(slides > 20, `walked ${slides} slides with tags`);
   assert.deepEqual(bad.slice(0, 40), [], `${bad.length} of ${tags} tags: ${bad.length}`);
 });
+
+test('a tag whose slide has gone fades out where it stood: it is painted at every step of its fade, riding the picture, never switched off', () => {
+  const bad: string[] = [];
+  let tags = 0;
+  for (const [deck, stops] of decks) for (let i = 0; i < stops.length; i++) {
+    const s = stops[i]!;
+    if (s.kind !== 'slide') continue;
+    const drift: Drift = { dx: 0, dy: 0, moving: false }, f = cardsFigure(deck, stops, i, DEVICES[0]!, drift, { calipers: true });
+    if (!f) continue;
+    const ids = [...f.ids, ...['varix', 'C1a', 'C1b'].map((c) => 'cal:' + c)].filter((id) => f.fc.shownOf(id)?.a === 1);
+    if (!ids.length) continue;
+    tags += ids.length;
+    const last = new Map(ids.map((id) => [id, f.fc.shownOf(id)!]));
+    f.fc.set([], []);
+    // (the next slide's camera glides off under it)
+    for (let k = 0; k < 30; k++) f.frames(1, () => { drift.moving = true; drift.dx += 2; }), ids.forEach((id) => {
+      const o = f.fc.shownOf(id), w = last.get(id)!;
+      if (w.a <= 0) return;
+      const a = o?.a ?? 0, seen = o?.painted ?? 0, what = `${deck} ${i} ${id} frame ${k}`;
+      if (Math.abs(a - seen) > 0.01) bad.push(`${what}: painted at ${seen.toFixed(2)} where it stands at ${a.toFixed(2)}`);
+      if (w.painted - seen > 0.2) bad.push(`${what}: dropped from ${w.painted.toFixed(2)} to ${seen.toFixed(2)} in one frame`);
+      if (o?.at && w.at && a > 0 && Math.hypot(o.at.x0 - w.at.x0, o.at.y0 - w.at.y0) > 4) bad.push(`${what}: jumped as it faded`);
+      last.set(id, o ?? { ...w, a: 0 });
+    });
+  }
+  assert.ok(tags > 40, `walked ${tags} tags`);
+  assert.deepEqual(bad.slice(0, 20), [], `${bad.length} faults`);
+});

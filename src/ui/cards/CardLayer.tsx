@@ -586,7 +586,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
         canPage={slot === 'words' && !!view && pages < capOf(view)}
         pointer={swipe} go={go} data={slot === 'data'} top={top} vars={fp.vars} remeasure={fp.sig} paged={pages > 1} fresh={fresh} swap={slot === 'data' && swapping}
         tuck={slot === 'data' && plan.docked} lift={plan.scrolled ? plan.scrollDy : undefined} zoomable={zoomsHere && e.phase === 'in'} onTap={tapOf(e, slot)}
-        visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'}
+        visual={fp.visual} overflow={plan.overflow.includes(e.id) && e.phase === 'in'} stands={e.phase === 'pre' || isCurrent}
         extra={slot === 'data' ? [dataClass(e), zoomableData && e.phase === 'in' ? 'pz-zoomable' : ''].filter(Boolean).join(' ') || undefined : wordsClasses(e.id, fp, !!nameTabOf(deck))}>
         {slot === 'data' ? <DataCap.Provider value={fp.cap ?? 0}>{content(e)}</DataCap.Provider>
           // (a chart in a centred panel keeps inside what the panel leaves it, as one in a data card does: only past its floor does the panel's fit zoom take over)

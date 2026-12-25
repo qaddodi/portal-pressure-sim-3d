@@ -88,6 +88,18 @@ test('a slice stops at its budget and the next one waits for the rest', () => {
   assert.ok(st.slices >= 4 && st.steps === 20 && st.worstStepMs === 1);
 });
 
+test('a job that can only wait for the chip ends its slice at the first ask, rushed or not: a fence never signals inside a task (25 Dec, 36 asks a ms through a dive)', () => {
+  for (const rush of [false, true]) {
+    const f = fake(), q = createQuiet(f.env), ready = f.t + 100;
+    let asks = 0, waiting = false;
+    const j = q.whenQuiet(() => { f.advance(0.03); asks++; waiting = f.t < ready; return !waiting; }, { tag: 'a', budgetMs: 8, waiting: () => waiting });
+    if (rush) j.rush();
+    f.run(f.t + 1000);
+    assert.equal(j.done, true);
+    assert.ok(asks > 5 && asks < 25, `${asks} asks in 100 ms, one a slice`);
+  }
+});
+
 test('input arriving mid-slice defers the next step; the slice always takes at least one step', () => {
   const f = fake(), q = createQuiet(f.env);
   let n = 0;

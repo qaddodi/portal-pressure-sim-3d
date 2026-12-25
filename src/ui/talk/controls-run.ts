@@ -224,6 +224,8 @@ export function pickScale(deck: Deck, i: number, scale: Scale, land?: string): v
 
 // ── the hold-to-strain button (presenter-lapse.js strainHold): the engine's Valsalva, on only while it is held ──
 let strainHeld = false;
+/** The strain is held now (slide-live.ts). */
+export const strainOn = (): boolean => strainHeld;
 /** Press (true) or let go (false). A treatment button's rule: two clocks must not drive the model, so a time-lapse or a procedure in play ends first. The engine lets go by itself after 30 s.
  *  While the model is away from the slide's state, the slide's data cards follow it (slide-live.ts, judged from the frame: no flag of the button's own). */
 export function strainHold(on: boolean): void {

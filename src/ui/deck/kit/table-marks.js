@@ -158,9 +158,9 @@ export const RATE = /** @type {Rates} */ ({
   // with the tile's reading itself, so it never reads as a fault.
   co: (v) => (v < 4 ? T_hi_Low : v > 8 ? T_info_High : T_ok_Normal),
   bv: (v) => (v < 4500 ? T_hi_Low : v > 5500 ? T_info_High : T_ok_Normal),
-  // The model's encephalopathy risk index (metrics.heRisk: the shunted share of the blood and the liver's lost perfusion, weighted by cirrhosis, 0 to 1): Low under 0.2,
+  // The model's encephalopathy risk index (metrics.heRisk: the shunted share of the blood and the liver's lost perfusion, weighted by cirrhosis, 0 to 1): Low under 0.35,
   // Moderate under 0.45, High from there. It is the model's own index, not a clinical score, and its tile says so.
-  he: (v) => (v < 0.2 ? T_ok_Low : v < 0.45 ? T_mid_Moderate : T_hi_High),
+  he: (v) => (v < 0.35 ? T_ok_Low : v < 0.45 ? T_mid_Moderate : T_hi_High),
   // The HVPG response (slide field hvpgResp): the fall from a named slide's HVPG, in percent. Before any bleed a fall of 10% or more, or to 12 mmHg or less, marks a response
   // (fact nsbb.response); after a bleed it is 20% or more, or to 12 mmHg or less (fact nsbb.response.after-bleed; owner, 11 Dec 2026, two rules). This table rates by the 10% rule only:
   // the app asks src/ui/cards/ratings.ts, which reads the slide's own cut.
@@ -310,7 +310,7 @@ export const SCALE = /** @type {Record<string, Scale>} */ ({
   // over a third of the bar between them, and the first well clear of the bar's start, or the two numbers would crowd each other out (the bars
   // drop them within 8 px). A pregnancy's 7.1 L rests against the end, as a platelet count of 380 does.)
   bv: [4.1, 7, [4.5, 5.5]], co: [2, 11, [4, 8]],
-  he: [0, 1, [0.2, 0.45]],
+  he: [0, 1, [0.35, 0.45]],
   // The kidney's day. Urine sodium: the balance line less the Kidney card's 3 mmol, so the bar's one tick is where the word turns. Renin: the healthy reading's tenth
   // either side; the model's untreated tense ascites reads about 6 and a Budd–Chiari liver 23, past the bar's end. The perfusion pressure and blood flow are plain tracks (no cut-off).
   una: [0, 120, [UNA_TARGET - UNA_TOL]], renin: [0, 12, [RENIN_LO, RENIN_HI]], renalPerf: [30, 110, []], rbf: [0, 2, []],

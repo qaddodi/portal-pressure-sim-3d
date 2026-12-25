@@ -36,7 +36,7 @@ export function Toast() {
   }, [t?.id]);
   const label = view.label;
   const el = useRef<HTMLDivElement>(null);
-  useReaderVars(el, TOAST_VARS);   // (the card's height, the stain pill's slot and the talk's note room are written here, on the note, never on <html>: foot-note.ts)
+  useReaderVars(el, TOAST_VARS, !!t);   // (the card's height, the stain pill's slot and the talk's note room are written here, on the note, never on <html>: foot-note.ts)
   // the width easing: the box's last width, and whether a swap of words has just been committed; when the new words make the box another width it scales from the old width to 1 over D_SMALL
   // (scaleX on the box, the inverse on its words, button and dot so they are never stretched), instead of snapping.
   const swapped = useRef(false);

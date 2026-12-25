@@ -15,6 +15,7 @@ import { useProc } from '../deck/procs-state.ts';
 import { wordsAhead } from '../deck/step-words.ts';
 import type { Deck } from '../../decks/schema.ts';
 import { useVariant } from '../talk/variant-words.ts';
+import { useStood } from '../live/standing.ts';
 import { useWarm, movesModel } from '../talk/controls-run.ts';
 import { movesReadings } from '../../decks/controls.ts';
 import { variantsOf, idOf } from './variants.ts';
@@ -50,7 +51,7 @@ function EqParts({ parts }: { parts: readonly EqPart[] }) {
 // lint-ok long-line: as it stood, one word changed
 export function TeachingCard({ slide, deck, read, fp, trim = false, panel = false }: { slide: Slide; deck?: Deck; read: (k: string, at?: string) => number | null | undefined; /** the slide's readings (the colour of a value's pill) */ fp?: Readonly<Record<string, number | null | undefined>>; trim?: boolean; /** the visual panel: the head only (title, equation, line, caveat, cite) in `.pz-ph`; the table or chart follows it */ panel?: boolean }) {
   // a compare button that switches the patient brings its own words; a new slide shows its own
-  const variant = useVariant((v) => (deck && v.key === `${deck.id}/${slide.id}` ? v.words : null));
+  const variant = useStood(useVariant((v) => (deck && v.key === `${deck.id}/${slide.id}` ? v.words : null)));
   // (a slide that plays a procedure says what it will do until the figure shows the result: step-words.ts)
   // (a card that is leaving keeps the step it was on, so its words do not change as it fades out)
   const onStep = useProc((p) => (deck && p.key === `${deck.id}/${slide.id}` ? p.at : null));

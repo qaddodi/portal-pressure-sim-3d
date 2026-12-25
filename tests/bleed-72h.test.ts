@@ -39,7 +39,8 @@ test('the model tells the story the words tell, slide by slide', { timeout: 300_
   const at = (id: string) => fps[d.slides.findIndex((s) => s.id === id) + 1] as Record<string, number>;
   const door = at('door'), first = at('first-hour'), volume = at('volume'), scope = at('scope'), slot = at('slot');
   const rebleed = at('rebleed'), salvage = at('salvage'), week = at('week');
-  assert.ok(door.hr > 100 && door.map < 70, `shocked at the door (HR ${door.hr}, MAP ${door.map})`);
+  // (shock index, heart rate over systolic pressure, 0.9 or more: the volume afferent was halved on 25 Dec, his ruling, so a bleeding cirrhotic man at 94 beats is shocked by pressure, not by a rate over 100)
+  assert.ok(door.hr / door.sbp >= 0.9 && door.map < 70, `shocked at the door (HR ${door.hr}, SBP ${door.sbp}, MAP ${door.map})`);
   assert.ok(door.hb - door.hbTo > 1.5, `the first hemoglobin lags the loss (${door.hb} now, ${door.hbTo} settled)`);
   assert.ok(volume.map > first.map && volume.pv > first.pv, `the second unit lifts the blood pressure and the portal pressure (MAP ${first.map} to ${volume.map}, PV ${first.pv} to ${volume.pv})`);
   assert.ok(scope.pv >= volume.pv - 0.5, `the bands do not lower the portal pressure (${volume.pv} to ${scope.pv})`);
