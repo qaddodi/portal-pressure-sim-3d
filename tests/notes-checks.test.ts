@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { sharpRects, EDGE_MIN_CELLS, EDGE_SAFE_MM, HOLE_H_MM, edgeInk, HOLE_W_MM, MARGIN_TOL_MM, WORD_AIR_MM, afterLast, marginFaults, countIn, figureFaults, holes, initialFaults, inkMask, linesOf, nameInk, nearestInk, rectGap, sums } from '../scripts/notes-proof/checks.ts';
 import { readFileSync, readdirSync } from 'node:fs';
+import { sheetHoles } from '../src/ui/deck/notes-holes.ts';
 import { gunzipSync } from 'node:zlib';
 import { NOT_TEXTBOOK } from '../src/decks/say/textbook.ts';
 import { figureSvg } from '../src/ui/deck/figures/svg.ts';
@@ -195,4 +196,19 @@ test('rule 15 and the figures\' own words: no captured figure holds a sharp box 
   assert.ok(Object.keys(figs).length > 600, 'the captures are read');
   assert.deepEqual(sharp, [], 'a printed figure rounds every box: a rect with no rx is a rule line (under 2.5 units thick)');
   assert.deepEqual(words, [], 'a printed figure names no app thing: give the layer its textbook name');
+});
+
+test('rule 2: the page maker reads a one-pixel ruled line as ink, wherever on the page it falls, as the proof does', () => {
+  const box = (top: number, height: number): object => ({ left: 0, top, right: 816, bottom: top + height, width: 816, height });
+  const style = { borderTopWidth: '1px', borderTopStyle: 'solid', borderBottomWidth: '0px', borderBottomStyle: 'none', paddingLeft: '0', paddingTop: '0', paddingRight: '0', paddingBottom: '0' };
+  const was = globalThis.getComputedStyle;
+  globalThis.getComputedStyle = () => Object.assign(Object.create(null), style);
+  try {
+    for (const y of [500, 500.3, 501, 501.7, 502.4]) {
+      const rule = { tagName: 'DIV', getAttribute: () => '', childNodes: [], getBoundingClientRect: () => box(y, 40) };
+      const sheet: HTMLElement = Object.assign(Object.create(null), { children: [rule], getBoundingClientRect: () => box(0, 1054) });
+      const found = sheetHoles(sheet, 13.2, false) ?? [], at = (y * 25.4) / 96;
+      assert.ok(found.length === 2 && found.every((r) => r.y1 <= at + 0.5 || r.y0 >= at - 0.5), `the rule at ${y} px parts the blank: ${JSON.stringify(found)}`);
+    }
+  } finally { globalThis.getComputedStyle = was; }
 });

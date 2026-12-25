@@ -51,7 +51,9 @@ export interface SheetsOf { box: Box; head?: string; label?: string; foot?: stri
   /** the recorder's own: a record to lay by in place of the talk's (null: none) */
   recipe?: Recipe | null;
   /** page 1 alone (the loading sheet's page, figures/first-page.ts), in its recorded version where `recipe` allows */
-  first?: boolean }
+  first?: boolean
+  /** the recorder's own: picks every sheet's version before the laying (scripts/notes-proof/walk.ts) */
+  walk?: (h: { ctx: import('./notes-lay-ctx.ts').LayCtx; asItCame: (q: readonly Unit[]) => () => void; leftOf: (q: readonly Unit[]) => string }, q: Unit[]) => Generator<void, Try[]> }
 /** Who hears the laying (the notes' loading sheet, notes-pdf.ts): each sheet kept and each whole laying begun; `spare` false stops the optional layings that only make the pages fuller,
  *  so a talk is laid once at least and never for minutes (20 Dec, ascites stuck at 94%: up to 25 layings of about 35 s each). */
 export interface LayWatch { sheet?(n: number): void; laying?(k: number, why: 'first' | 'better'): void; spare?(): boolean }
