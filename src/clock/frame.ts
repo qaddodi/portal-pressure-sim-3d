@@ -65,7 +65,7 @@ export type Draws = 'figure' | 'dom';
 export const MOTION_HITCH_MS = 50;
 // A motion hold that has run this many ms of motion is taken as leaked (a hidden tab or a frozen page does not age it). It keeps
 // its frames, so what it moves still arrives, but at the ambient pace. Nothing here runs a fifth as long; steady holds have no limit.
-export const HOLD_MAX_MS = 120_000;
+const HOLD_MAX_MS = 120_000;
 /**
  * The order of the draws in the render phase. The charts draw BEFORE the 3D figure: a chart is drawn on the shared chart context and handed to its canvas as a bitmap
  * (ui/charts/gl.ts), and the hand-over waits until the GPU has done everything queued before it. Drawn after the figure, every chart waited for the figure's whole frame on the GPU

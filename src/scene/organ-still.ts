@@ -55,7 +55,7 @@ const FLOW_UNIFORMS: ReadonlySet<string> = new Set(['time', 'streamTex', 'chainT
 /** Still frames in a row before the picture is kept: keeping it costs a copy, wasted where ordinary frames come between the ambient ones. */
 export const KEEP_AFTER = 2;
 /** The numbers a key holds (parts/render.ts organKey): compared in place, so a resting frame makes no string. */
-export const KEY_LEN = 34;
+const KEY_LEN = 34;
 const sameKey = (a: Float64Array, b: Float64Array): boolean => {
   for (let i = 0; i < KEY_LEN; i++) if (a[i] !== b[i]) return false;
   return true;
