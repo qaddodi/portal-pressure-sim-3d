@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
 
 // The workflow is READ (tests/workflow-yaml.ts), not grepped: each test asks which jobs, steps, conditions and keys it has.
@@ -175,4 +175,13 @@ test('a refused or failed main build never stops the preview: the build is tried
 test('no workflow names a nightly or a test record: main\'s gate is the pre-push gate every integration push passed (19 Dec, owner: "Forget about nightly runs")', () => {
   for (const f of ['pages.yml', 'bake.yml']) assert.doesNotMatch(readFileSync(`.github/workflows/${f}`, 'utf8'), /nightly|tests-record|release:check/i, f);
   assert.match(readFileSync('.github/workflows/pages.yml', 'utf8'), /fetch-depth: 0/, 'main\'s checkout has the history the gate compares with the integration branch');
+});
+
+test('every workflow runs the exact node in .nvmrc: a floating 22 let a runner update move numbers on whoever pushed next', () => {
+  const want = readFileSync('.nvmrc', 'utf8').trim();
+  const [major, minor, patch] = want.split('.').map(Number);
+  assert.ok(major === 22 && Number.isInteger(minor) && Number.isInteger(patch), `an exact release, not a floating major: ${want}`);
+  const seen = readdirSync('.github/workflows').flatMap((f) => [...readFileSync(`.github/workflows/${f}`, 'utf8').matchAll(/node-version: *(\S+)/g)].map((m) => `${f} ${m[1]}`));
+  assert.ok(seen.length >= 5, 'the workflows set a node version');
+  assert.deepEqual(seen.filter((v) => !v.endsWith(` ${want}`)), []);
 });

@@ -10,8 +10,11 @@
 // `selectTests` (pre-push-select.mjs) walks the edges backwards from what changed.
 
 export const CODE = /\.(tsx?|mjs|cjs|js)$/;
+/** Binary and asset kinds a text may name (25 Dec: left off, a mesh, font or guide PDF change selected no test). */
+export const ASSET = 'bin|sig|pdf|woff2?|ttf|otf|glb|png|jpe?g|webp|gif|svg|ico|wasm|webmanifest|ya?ml|zip|gz|mp4';
 /** The kinds of file a text may name (the ones that are not code are leaves: they have no edges of their own). */
-const NAMED = '(?:tsx?|mjs|cjs|js|json|md|css|html|glsl|txt)';
+const NAMED = `(?:tsx?|mjs|cjs|js|json|md|css|html|glsl|txt|${ASSET})`;
+const IS_ASSET = new RegExp(`\\.(?:${ASSET})$`);
 const PATH_TOKEN = new RegExp(`[A-Za-z0-9_@.\\-/]+\\.${NAMED}(?![A-Za-z0-9_])`, 'g');
 const DIR_TOKEN = /['"`]((?:\.{1,2}\/)?[A-Za-z0-9_@.\-]+(?:\/[A-Za-z0-9_@.\-]+)*)\/?(?:\$\{|['"`])/g;
 /** A directory with more files than this, read as a list, is a tree walk and makes no edges (see the header). */
@@ -37,6 +40,8 @@ const join = (dir, rel) => normalize(dir ? `${dir}/${rel}` : rel);
 function resolveToken(token, from, known) {
   const bare = token.replace(/^\/+/, '');
   const tries = [join(dirOf(from), token.startsWith('/') ? bare : token), normalize(bare)];
+  // (the page asks for a file of public/ by its served address: 'anatomy/organs.bin' is public/anatomy/organs.bin)
+  if (IS_ASSET.test(bare)) tries.push(normalize(`public/${bare}`));
   for (const t of tries) {
     if (!t) continue;
     if (known.has(t)) return t;
@@ -58,7 +63,9 @@ export function buildGraph(files, read) {
   for (const f of files) {
     if (!CODE.test(f)) continue;
     const text = withoutComments(read(f)), deps = new Set();
-    for (const token of text.match(PATH_TOKEN) ?? []) { const r = resolveToken(token, f, known); if (r && r !== f && !/\.test\.ts$/.test(r)) deps.add(r); }
+    // (an asset's address in app code is a link, not a read: only tests and scripts depend on its bytes, or a mesh would select 1,166 files)
+    const linksOnly = f.startsWith('src/');
+    for (const token of text.match(PATH_TOKEN) ?? []) { const r = resolveToken(token, f, known); if (r && r !== f && !/\.test\.ts$/.test(r) && !(linksOnly && IS_ASSET.test(r))) deps.add(r); }
     if (LISTS_A_DIRECTORY.test(text)) {
       for (const m of text.matchAll(DIR_TOKEN)) {
         for (const base of [join(dirOf(f), m[1]), normalize(m[1])]) {
