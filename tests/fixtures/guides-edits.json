@@ -54,7 +54,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -138,7 +138,15 @@
               true
             ],
             [
-              " (Settings, in the bottom bar on iPhone), then ",
+              " (Settings, in the bottom bar on iPhone), ",
+              false
+            ],
+            [
+              "Tools",
+              true
+            ],
+            [
+              ", then ",
               false
             ],
             [
@@ -146,7 +154,23 @@
               true
             ],
             [
-              ". It copies a report with your build, device, screen, a link to the exact view you were on and what the app's own checks found. Paste it into a message to Mohammad; the app sends nothing. Settings also has ",
+              ". It copies a report with your build, device, screen, a link to the exact view you were on and what the app's own checks found. Paste it into a message to Mohammad; the app sends nothing. ",
+              false
+            ],
+            [
+              "Look",
+              true
+            ],
+            [
+              " holds ",
+              false
+            ],
+            [
+              "Text size",
+              true
+            ],
+            [
+              " and ",
               false
             ],
             [
@@ -154,21 +178,13 @@
               true
             ],
             [
-              " (Light, Soft, Dark, Navy, Black or System) and ",
-              false
-            ],
-            [
-              "Display",
-              true
-            ],
-            [
-              ", where Figure (Basic, Balanced or Rich) sets how much detail the figure draws.",
+              " (Light, Soft, Dark, Navy, Black or System). Figure: Basic, Balanced or Rich.",
               false
             ]
           ],
           "find": "a card also asks once",
           "width": 504,
-          "find3d": "Settings also has"
+          "find3d": "It copies a report with your build"
         },
         {
           "page": 1,
@@ -240,7 +256,7 @@
           "width": 540,
           "runs": [
             [
-              "The orange PREVIEW tab, top center on Mac (left) and iPhone (right), with Settings > Diagnostics > Preview pill on.",
+              "The orange PREVIEW tab, top center on Mac (left) and iPhone (right), with Settings > Tools > Preview pill on.",
               false
             ]
           ],
@@ -266,7 +282,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -293,7 +309,7 @@
           "find3d": "on Mac (left) and on iPhone (right)",
           "runs": [
             [
-              "Tap the gear, then Copy feedback report: on Mac (left) and on iPhone (right).",
+              "Tap the gear, Tools, then Copy feedback report: on Mac (left) and on iPhone (right).",
               false
             ]
           ]
@@ -385,7 +401,15 @@
               true
             ],
             [
-              " (Settings, in the bottom bar on iPhone), and then ",
+              " (Settings, in the bottom bar on iPhone), ",
+              false
+            ],
+            [
+              "Tools",
+              true
+            ],
+            [
+              ", and then ",
               false
             ],
             [
@@ -393,7 +417,23 @@
               true
             ],
             [
-              ". It copies a report with your build, device, screen, a link to the exact view and what the app's own checks found. Paste it into a message to Mohammad; the app sends nothing. Settings also has ",
+              ". It copies a report with your build, device, screen, a link to the view and what the app's own checks found. Paste it to Mohammad; the app sends nothing. ",
+              false
+            ],
+            [
+              "Look",
+              true
+            ],
+            [
+              " holds ",
+              false
+            ],
+            [
+              "Text size",
+              true
+            ],
+            [
+              " and ",
               false
             ],
             [
@@ -401,21 +441,13 @@
               true
             ],
             [
-              " (Light, Soft, Dark, Navy, Black or System) and ",
-              false
-            ],
-            [
-              "Display",
-              true
-            ],
-            [
-              " (Figure: Basic, Balanced or Rich).",
+              " (Light, Soft, Dark, Navy, Black or System). Figure: Basic, Balanced or Rich.",
               false
             ]
           ],
           "find": "a card",
           "width": 350,
-          "find3d": "Settings also has"
+          "find3d": "It copies a report with your build"
         },
         {
           "page": 3,
@@ -517,7 +549,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -569,7 +601,7 @@
               false
             ],
             [
-              "Diagnostics",
+              "Tools",
               true
             ],
             [
@@ -593,10 +625,10 @@
           "leading": 12.6,
           "find": "iPhone: Settings, then",
           "width": 350,
-          "find3d": "iPhone: Settings, then",
+          "find3d": "iPhone: Settings,",
           "runs": [
             [
-              "iPhone: Settings, then Copy feedback report.",
+              "iPhone: Settings, Tools, then Copy feedback report.",
               false
             ]
           ]
@@ -607,10 +639,10 @@
           "leading": 12.6,
           "find": "Mac: the gear, then",
           "width": 350,
-          "find3d": "Mac: the gear, then",
+          "find3d": "Mac: the gear,",
           "runs": [
             [
-              "Mac: the gear, then Copy feedback report.",
+              "Mac: the gear, Tools, then Copy feedback report.",
               false
             ]
           ]
