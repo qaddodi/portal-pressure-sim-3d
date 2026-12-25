@@ -32,7 +32,7 @@ test('every reader of the count says the same number (the readout, the caption, 
 test('a band placed always adds exactly one to what is shown, however long since the last (up to the cap of four)', () => {
   for (const gap of [0, 1, 7, 14, 28, 40, 49]) {
     const e = new Engine() as any;
-    e.loadPreset('cirrhosis');
+    e.loadPreset('cirr-decomp');
     for (let session = 0; session < 3; session++) {
       const before = bandsPlaced(e.bands);
       e.band();

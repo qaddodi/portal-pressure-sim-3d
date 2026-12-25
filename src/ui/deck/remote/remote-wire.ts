@@ -241,8 +241,18 @@ export function createDoor<L extends { close(): void }>(after: (run: () => void)
   };
 }
 
-/** The first phone in keeps the talk until the computer's page is reloaded (his card, 22 Dec): whether `who` may have it, taking it if nobody has. */
-export function createSeat(): (who: string) => boolean {
-  let owner = '';
-  return (who) => (owner ||= who) === who;
+/** The computer's name at the meeting service. */
+export const hostId = (room: string): string => `pps-${room}`;
+
+/** The first phone in keeps the talk (his card, 22 Dec). `before` had it until a reload: it comes back by itself, and another takes its place while the code shows. */
+export function createSeat(before: string | null = null) {
+  let holder: string | null = null;
+  const seat = (who: string, showing = false): boolean => {
+    if (holder !== null && holder !== who && !(showing && holder === before)) return false;
+    holder = who;
+    return true;
+  };
+  /** The phone that has the talk is the one from before the reload. */
+  seat.returned = (): boolean => holder !== null && holder === before;
+  return seat;
 }

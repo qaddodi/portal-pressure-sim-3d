@@ -55,7 +55,7 @@ test('G1: the mesh drawn at a patient is the union of the arms that are there: e
     assert.equal(g.partsOf(AZY).length, 0, `${AZY}: one grower, no parts`);
     for (const s of g.skins) if (s.mesh.junction.arms.filter((a) => a.grow).length === 1 && !s.mesh.junction.arms.some((a) => a.leaves)) assert.equal(g.partsOf(s.node).length, 0, `${s.node}: one grower, no parts`);
     let parts = 0; const seen: string[] = []; let bite = 0;
-    for (const preset of ['schisto', 'csph', 'budd-chiari', 'cirr-decomp', 'cirr-comp', 'ncph', 'ivc-web']) {
+    for (const preset of ['schisto', 'csph', 'budd-chiari', 'cirr-decomp', 'cirr-comp', 'psvd', 'ivc-web']) {
       const fr = await frameOf(preset);
       for (const d of drawnSkins(g, fr)) {
         if (d.kind !== 'part') continue;

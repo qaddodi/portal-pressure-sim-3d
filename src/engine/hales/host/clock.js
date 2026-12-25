@@ -6,6 +6,9 @@ import { sample, frame, keepStill, movedSincePost } from './frames.js';
 // The bedside clock's step (seconds): 4 ms with the pulse on, 20 ms without, at every play speed. A faster speed takes more steps a tick, never
 // longer ones, so a reading at 4x or 8x is the 1x reading (engine review M-3, 19 Dec 2026: the 8 ms steps it took from 4x moved the systolic by up to 0.5 mmHg and the HVPG and PPG by a printed tenth).
 export const hemoStep = (/** @type {boolean} */ pulse) => (pulse ? 0.004 : 0.02);
+// The running disease clock's step (days): an hour below a day a second, a day from there, whatever a tick brought (engine review F1, 25 Dec 2026:
+// a sub-day step was all a tick had accumulated, 1 to 2.2 h by the speed and the timer's lateness, so two runs of one patient ended apart).
+export const diseaseStep = (/** @type {number} */ speed) => (speed < 1 ? 1 / 24 : 1);
 
 /** How often a morph's ticks post its params. */
 const MORPH_PARAMS_MS = 250;
@@ -90,30 +93,27 @@ function bedsideTick(host, now, realDt) {
   host.wstat.steps += i;
 }
 
-/** A tick of the disease clock: the whole days that have come due, or a part of one below a day a second. */
+/** A tick of the disease clock: the whole steps that have come due (diseaseStep), the rest kept for the next tick as the bedside clock keeps its own. */
 function diseaseTick(host, realDt) {
   const eng = host.eng;
   host.diseaseAcc += realDt * host.speed; // speed = sim days per real second
-  // A presenter lapse owns its endpoint even below one day per second.
-  // The last fraction need not wait for a full day of accumulated time.
-  const days = host.lapse && host.diseaseAcc >= host.lapse.left ? host.lapse.left : Math.floor(host.diseaseAcc);
-  if (!host.lapse && host.speed < 1) {
-    // Sub-day rates: advance in fractions of a day (about 12 per sim-day at most) so 1 h/s still moves smoothly.
-    if (host.diseaseAcc >= 1 / 24 - 1e-9) {
-      const f = host.diseaseAcc; host.diseaseAcc = 0;
-      const r = eng.advanceFraction(f, { mealHolds: false });   // (free play's own clock: a meal does not stop it, engine.js slowStep)
-      if (r.ruptured) { host.clock = 'hemo'; host.speed = 1; }
-      sample(host);
-    }
-  } else if (days > 0) {
-    host.diseaseAcc -= days; host.wstat.days += days;
-    if (host.lapse) lapseDays(host, days);
-    else {
-      const r = eng.advanceDays(days, { mealHolds: false });
-      if (r.ruptured) { host.clock = 'hemo'; host.speed = 1; }
-    }
-    sample(host);
+  if (host.lapse) {
+    // A presenter lapse owns its endpoint even below one day per second.
+    // The last fraction need not wait for a full day of accumulated time.
+    const days = host.diseaseAcc >= host.lapse.left ? host.lapse.left : Math.floor(host.diseaseAcc);
+    if (days > 0) { host.diseaseAcc -= days; host.wstat.days += days; lapseDays(host, days); sample(host); }
+    return;
   }
+  const h = diseaseStep(host.speed), n = Math.floor(host.diseaseAcc / h + 1e-9);
+  if (n < 1) return;
+  host.diseaseAcc = Math.max(0, host.diseaseAcc - n * h);
+  for (let i = 0; i < n; i++) {
+    // (free play's own clock: a meal does not stop it, engine.js slowStep)
+    const r = h < 1 ? eng.advanceFraction(h, { mealHolds: false }) : eng.advanceDays(h, { mealHolds: false });
+    if (h >= 1) host.wstat.days += h;
+    if (r.ruptured) { host.clock = 'hemo'; host.speed = 1; break; }
+  }
+  sample(host);
 }
 
 /** Posts a frame when something changed it, or when one is due and what it shows has moved. */
