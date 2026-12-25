@@ -29,13 +29,15 @@ export const MOVED_SLIDE_LINKS: Readonly<Record<string, string>> = {
   'masld/start': 'cause-treated/masld', 'masld/regress': 'cause-treated/masld', 'masld/regress-lobule': 'cause-treated/masld',
   'ncph/eus': 'hvpg/eus', 'ncph/eus-ladder': 'hvpg/eus-ladder', 'ncph/wedge-direct': 'hvpg/eus', 'ncph/wedge-valid': 'hvpg/wedge-low',
   'ncph/wedge-leak': 'hvpg/wedge-leak', 'ncph/wedge-rewedge': 'hvpg/wedge-rewedge', 'ncph/wedge-revalid': 'hvpg/wedge-rewedge',
-  'ten-years/bands-liver': 'ten-years/diuretics-liver', 'ten-years/path-ladder-end': 'ten-years/course',
+  'ten-years/bands-liver': 'ten-years/diuretics-liver', 'ten-years/path-ladder-end': 'ten-years/summary',
   'ten-years/path-secprop': 'next-bleed/secprop', 'ten-years/relation': 'varices/relation',
   'tips-complete/tube': 'tips-doppler/tube', 'tips-complete/waist': 'tips-doppler/waist', 'tips-complete/waist-2': 'tips-doppler/waist-2',
   'tips-complete/dips': 'budd-chiari/shunt', 'tips-complete/gastric': 'gastric-varices/gastric',
   'treatment/flowres': 'circuit/flowres',
   'two-inflows/path-pvtgrid': 'two-inflows/clot',
   'variceal-bleed/late': 'tips-candidacy/late', 'variceal-bleed/path2': 'variceal-bleed/rebleed',
+  // 25 Dec 2026, "Merge into one"
+  'ten-years/course': 'ten-years/summary',
 };
 
 /** A link's talk and slide as they are now: a slide that moved goes to where it is taught, and everything else is left as it was. */

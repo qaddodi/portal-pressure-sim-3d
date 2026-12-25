@@ -35,7 +35,7 @@ export const SLIDE_COUNTS: Readonly<Record<string, number>> = {
   "two-inflows": 9,
   "recompensation": 11,
   "where-resistance": 11,
-  "ten-years": 19,
+  "ten-years": 18,
   "tipping": 7,
   "same-gradient": 7,
   "two-lesions": 9,

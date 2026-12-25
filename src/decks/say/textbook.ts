@@ -116,7 +116,6 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['they are set for this man so the score follows his story, and the card names them.', 'they are set for this man so the score follows his story.'],
   ['What is the first decompensation in this case?', 'What is the first decompensation in this patient?'],
   ['The MELD on the card has changed too.', 'The MELD has changed too.'],
-  ['Ten years on one chart', 'Ten years on one graph'],
   ['Which treatment lowered the portal pressure the most in this case?', 'Which treatment lowered the portal pressure the most in this patient?'],
   // Tipping into decompensation
   [

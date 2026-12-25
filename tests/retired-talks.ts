@@ -4,6 +4,7 @@ import { RETIRED_TALKS } from '../src/ui/deck/deck-of.ts';
 export { RETIRED_TALKS };
 /** Slides taken out of a talk that stays ("deck/slide"): each is taught in the talk named. */
 export const REMOVED_SLIDES: Readonly<Record<string, string>> = {
+  'ten-years/course': '25 Dec, "Merge into one": the talk ends on one summary',
   'kidney/path-carv': 'carvedilol', 'kidney/hold': 'carvedilol', 'kidney/confirm': 'albumin',
   // (11 Dec 2026 deck review: ANSWER, ATTIRE and MACHT are the one trials slide; BATO is folded into the variants slide)
   'albumin/answer': 'albumin', 'albumin/attire': 'albumin', 'albumin/macht': 'albumin', 'gastric-varices/bato': 'gastric-varices', 'encephalopathy/embolize-flows': 'encephalopathy',

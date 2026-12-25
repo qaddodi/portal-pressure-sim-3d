@@ -349,9 +349,8 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     he: 'Two months after the TIPS: disoriented to time, sleep-wake inversion. Grade 2 overt HE.',
     'he-answer': 'Treat the precipitant and give lactulose; add rifaximin after a recurrence. Narrow the stent only if HE recurs or persists.',
     'tips-recomp': 'A TIPS that ends the bleeding is not recompensation. That needs the cause removed and no ascites, HE or bleeding off treatment for {fact:interval.gt-6-months}.',
-    course: 'Ten years on one chart. Carvedilol and the TIPS lowered the pressure; the liver disease kept progressing.',
-    summary: 'Every decision followed the guideline, and each helped for a time. None removed the cause, and that would have been the best treatment.',
     list: 'Year 10: ascites, two bleeds and HE. Further decompensation, and now the listing decision; the TIPS treated the pressure, not the cirrhosis.',
+    summary: 'Every decision followed the guideline, and each helped for a time. None removed the cause, and that would have been the best treatment.',
   },
   tipping: {
     stable: 'Compensated cirrhosis with CSPH, on carvedilol and stable for now. A second hit can still bring on ascites, bleeding or overt HE.',
