@@ -1,5 +1,6 @@
 // The engine's own actions (a fluid, a band, a paracentesis…), sent as doAction does (main.js): the action goes to the worker and lands in History under
 // its own name. Treat's Env and the cards' Act both use this one, so an action is recorded wherever it is pressed.
+import { undoOffer } from './change-note.ts';
 import { engine } from '../../engine/boot.ts';
 import { live } from '../../engine/store.ts';
 import { timeline } from '../timeline/index.ts';
@@ -43,7 +44,8 @@ export function sendAction(a: Action): void {
   if (q) { void q.then((go) => { if (go) sendAction(a); }); return; }
   const sh = useShell.getState();
   const ans = actionAnswer(a, live.frame as Seen, talkOn());
-  if (ans.say) sh.say(ans.say);
+  // (a change that was made offers Undo; a Valsalva is over in ten seconds, and a talk keeps its own course)
+  if (ans.say) sh.say(ans.say, 'info', ans.send && a.kind !== 'valsalva' && !talkOn() ? undoOffer() : undefined);
   if (!ans.send) return;
   engine().send({ type: 'action', action: a });
   if (STEPS(a)) record.markStep();
