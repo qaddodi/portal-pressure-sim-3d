@@ -5,6 +5,7 @@ import { parseDeepLink, queryFromId, talkInHash } from './deep-link.ts';
 import { readScriptLink } from '../talk/library.ts';
 import { loadPatient } from '../patients/index.ts';
 import { startTalk } from './talk.ts';
+import { movedLink } from '../deck/moved-slides.ts';
 import { noPatientCalled } from './words.ts';
 import { UI } from '../strings.generated.ts';
 import { openSharedFromAddress, watchSharedAddress, applyTalkEdits } from './share-wire.ts';
@@ -22,6 +23,8 @@ async function openFromAddress(search: string): Promise<void> {
   const l = parseDeepLink(search), sh = useShell.getState();
   // (the one link a talk makes names its talk and slide inside the #s= code, shell/share.ts; it opens as the older `?script=&slide=` form does, which a link made before 9 Dec still is)
   if (!l.script) { const t = talkInHash(location.hash); if (t) l.script = t; }
+  // (a slide the talks have since moved or cut is followed to where it is taught now)
+  if (l.script) l.script = movedLink(l.script);
   // A shared scenario (#s=…, shell/share.ts): the patient with its settings, view, selection and camera. A talk's link wins, as it names where to be.
   if (!l.script && await openSharedFromAddress()) return;
   // A reload, or a tab the browser discarded and reopened, brings the tab's last session back (patients/session-store.ts):

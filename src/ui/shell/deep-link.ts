@@ -1,6 +1,6 @@
 // Deep links, for a syllabus or a class page, (main.js openDeepLink):
-//   ?script=<id> (&slide=<n>) (&slideId=<slide id>)   opens that talk at that slide (the first when absent); a slide id wins where the talk still has it, so a link made
-//                               before the talk was edited opens the slide it named (4 Dec review E-13); the number is the fallback
+//   ?script=<id>&at=<slide id>  opens that talk at that slide (the form the app writes); a slide that moved is followed (ui/deck/moved-slides.ts)
+//   ?script=<id> (&slide=<n>) (&slideId=<slide id>)   the older forms: a slide id wins over the number, which is all a hand-typed link has
 //   ?preset=<id>                opens that patient in free play
 //   ?home=explore|present       opens the menu, at Patients or at Present
 //   #s=<code>                   the share link (shell/share.ts); from a talk its code also names the talk and slide (`talk`), read by `talkInHash`
@@ -13,7 +13,7 @@ export function parseDeepLink(search: string): DeepLink {
   const get = (k: string) => q.get(k) || null;
   const script = get('script');
   if (script) {
-    const slide = Math.max(0, (parseInt(get('slide') ?? '', 10) || 1) - 1), slideId = get('slideId')?.slice(0, 120);
+    const slide = Math.max(0, (parseInt(get('slide') ?? '', 10) || 1) - 1), slideId = (get('at') ?? get('slideId'))?.slice(0, 120);
     return { script: slideId ? { id: script, slide, slideId } : { id: script, slide } };
   }
   const preset = get('preset');
