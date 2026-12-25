@@ -2,7 +2,7 @@
 
 /** A colour, r g b in 0 to 1. */
 export type Rgb = ArrayLike<number>;
-/** What the painters draw on: a 2D context, or the recorder that stands in for one and takes colours as numbers. */
+/** What the painters draw on: a canvas context, or the recorder that stands in for one and takes colours as numbers. */
 export type PaintCtx = (CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D) & {
   setFillRGBA?(r: number, g: number, b: number, a: number): void;
   setStrokeRGBA?(r: number, g: number, b: number, a: number): void;
