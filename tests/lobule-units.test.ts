@@ -138,7 +138,7 @@ test('Inside the lobule, the optional Voronoi slide: Textbook and Voronoi button
   assert.ok(c.opts[1]!.own);
   assert.equal(unitOf(s), 'voronoi');
   assert.equal(s.cam, 'lobule:unit-voronoi');
-  const rows = ((s.tool as { rows: { text: string }[] }).rows).map((r) => r.text);
+  const rows = ((s.tool as { kind: 'criteria'; rows: { text: string }[] }).rows).map((r) => r.text);
   assert.deepEqual(rows, ['Heptagons', 'Hexagons', 'Mean lobule area', 'Landmarks in the right zone']);
 });
 

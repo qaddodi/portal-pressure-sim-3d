@@ -109,7 +109,7 @@ test('the curve and the course are held to the card\'s room too (the audit\'s 18
   const cf = curveFrame({ tool: TIPS_TOOL, ser: null }, c).frame.h;
   assert.equal(curveFrame({ tool: TIPS_TOOL, ser: null, room: cf - 30 }, c).frame.h, cf - 30, 'the curve stands in its room');
   const tb = src('src/ui/talk/ToolCardBody.tsx');
-  assert.match(tb, /<CurveCard [^>]*room=\{room\}/);
+  assert.match(tb, /<CurveCard [^\n]*room=\{room\}/);
   assert.match(src('src/ui/charts/curve/CurveCard.tsx'), /deps=\{\[t, ser, height, room\]\}/);
 });
 
