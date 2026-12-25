@@ -211,6 +211,11 @@ test('while only the flow marks move the organs are kept and laid back, not draw
   assert.deepEqual(frame(false), ['organs']);
   assert.deepEqual(frame(true), ['organs'], 'and the old picture is not used after an ordinary frame');
   assert.deepEqual(still.stats, { drawn: 6, laid: 1 });
+  // (a picture that stood for three frames paid for its copy: at rest a reading ends one every second, and it is kept again at once)
+  for (let i = 0; i < 4; i++) frame(true);
+  assert.deepEqual(frame(false), ['organs']);
+  assert.deepEqual(frame(true), ['organs, resolved', 'quad into kept, resolved', 'quad into figure'], 'kept on the first still frame');
+  assert.deepEqual([frame(false), frame(true)], [['organs'], ['organs']], 'one that never stood did not pay: two still frames again');
   still.dispose();
 });
 
@@ -255,7 +260,8 @@ test('what moves over the organs is left out of the kept picture and drawn on it
 test('the organ pass reads the same as a frame ago while only the flow marks step or what is drawn over it moves; anything else of it does not', async () => {
   const { OrganStill } = await import('../src/scene/organ-still.ts');
   const scene = new Scene(), cam = new PerspectiveCamera();
-  const material = new ShaderMaterial({ uniforms: { time: { value: 0 }, tint: { value: 0 } }, vertexShader: 'uniform float time; uniform float tint;', fragmentShader: '' });
+  const material = new ShaderMaterial({ uniforms: { time: { value: 0 }, uPhase: { value: 0 }, tint: { value: 0 } },
+    vertexShader: 'uniform float time; uniform float uPhase; uniform float tint;', fragmentShader: '' });
   const liver = new Mesh(new PlaneGeometry(1, 1), material), drops = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial()), vessel = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial());
   vessel.layers.set(1);
   scene.add(liver, drops, vessel);
@@ -263,8 +269,8 @@ test('the organ pass reads the same as a frame ago while only the flow marks ste
   const same = (): boolean => { scene.updateMatrixWorld(); still.see(scene, cam, [0], [drops]); return still.unchanged; };
   assert.equal(same(), false, 'nothing seen before');
   assert.equal(same(), true);
-  material.uniforms.time!.value = 3; drops.position.x = 2; vessel.position.x = 2;
-  assert.equal(same(), true, 'the marks, the drops and a vessel over the organs are not the organs');
+  material.uniforms.time!.value = 3; material.uniforms.uPhase!.value = 2; drops.position.x = 2; vessel.position.x = 2;
+  assert.equal(same(), true, 'the marks, the pool\'s wave, the drops and a vessel over the organs are not the organs');
   material.uniforms.tint!.value = 0.01;
   assert.equal(same(), false, 'an organ changed');
   liver.geometry.attributes.position!.needsUpdate = true;
@@ -272,7 +278,7 @@ test('the organ pass reads the same as a frame ago while only the flow marks ste
   assert.equal(same(), true);
 });
 
-test('the organs are still only on the body at rest, asked by the scene\'s own motion alone, with only the flow marks moving', async () => {
+test('the organs are still only on the body: with the organ pass unchanged, or asked by the scene\'s own motion alone with only the flow marks moving', async () => {
   const { CelScene } = await import('../src/scene/scene.ts');
   const { clock } = await import('../src/clock/frame.ts');
   const sc = new CelScene() as unknown as { figureView: string; organsStill(): boolean; moverIds: string[] };
@@ -291,6 +297,9 @@ test('the organs are still only on the body at rest, asked by the scene\'s own m
     assert.equal(sc.organsStill(), true, 'the weeping and the pool are drawn over the kept organs: a cirrhotic liver drew every organ in every frame (his iPhone, 23 Dec)');
     sc.moverIds.length = 1; sc.figureView = 'lobule'; assert.equal(sc.organsStill(), false);
     sc.figureView = 'body'; quiet = false; assert.equal(sc.organsStill(), false, 'an ordinary ask may have changed anything');
+    (sc as unknown as { organStill: { unchanged: boolean } }).organStill.unchanged = true;
+    assert.equal(sc.organsStill(), true, 'but not when the organ pass reads the same: a bleed\'s jet or a chart\'s ask drew every organ again (25 Dec)');
+    sc.figureView = 'lobule'; assert.equal(sc.organsStill(), false, 'on the body only');
   } finally { Object.defineProperty(clock, 'figureSceneOnly', ambient!); }
 });
 

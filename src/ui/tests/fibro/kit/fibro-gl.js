@@ -10,7 +10,7 @@
 // map, elastogramPixels, only as the checks' reference); the last completed picture stays until the retry draws it again.
 
 import { startProgram, checkProgram, exerciseDraw, publishWhenDone } from '../gl-compile.shim.js';
-import { onContext } from '../../../charts/gl.ts';
+import { chartTarget, onContext } from '../../../charts/gl.ts';
 
 const VS = `#version 300 es
 in vec2 p;
@@ -196,7 +196,7 @@ export function elastogramUnder(/** @type {Fields} */ F) {
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     for (let i = 0; i < G.tex.length; i++) { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, null); }
     // Pass 2: stretched over the chart, its corners cut.
-    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, chartTarget(gl));
     gl.viewport(0, 0, W, H);
     gl.useProgram(G.show);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, G.mapT); gl.uniform1i(G.S.uMap, 0);
