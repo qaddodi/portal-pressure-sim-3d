@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseArgs, layoutFindings, addressOf, screenOf, shareTalks, NOT_LAYOUT } from '../scripts/layout-check.mjs';
+import { parseArgs, layoutFindings, addressOf, screenOf, shareTalks, NOT_LAYOUT, judgeTapSides, tapClass } from '../scripts/layout-check.mjs';
 import { reachOf } from '../scripts/changed-talks.mjs';
 import { nextMove, parseArgs as huntArgs, seeded } from '../scripts/tap-hunt.mjs';
 import { judgeStep, SLIDE_UNSEEN } from '../src/ui/debug/audit/run.ts';
@@ -117,4 +117,15 @@ test('the walk waits real time for a talk that arrives late, whatever the page s
     await until(() => false, 200);
     assert.ok(Date.now() - t1 < 2000, 'and it does give up');
   } finally { clock.setScale(was); }
+});
+
+test('tap sizes as rendered: a control under the floor fails unless listed, a shorter one fails, and the list only comes down', () => {
+  const list = { 'a': 14, 'b': 8, 'unreached': 10 };
+  const j = judgeTapSides({ a: 30, b: 44, c: 32, d: 43.8, e: 44 }, 44, list);
+  assert.deepEqual(j.found, [{ key: 'c', side: 32, was: null }]);
+  assert.deepEqual(j.lowered, { a: 14, unreached: 10 }, 'b cleared the floor and leaves; a control the walk did not reach stays');
+  assert.deepEqual(j.measured, { a: 14, c: 12 });
+  assert.deepEqual(judgeTapSides({ a: 28 }, 44, list).found, [{ key: 'a', side: 28, was: 14 }]);
+  assert.deepEqual(judgeTapSides({ a: 34 }, 44, list).lowered.a, 10);
+  assert.deepEqual(['mac', 'iphone', 'iphone-landscape', 'ipad', 'ipad-portrait'].map((id) => tapClass(screenOf(id, {}))), ['mouse', 'phone', 'phone-side', 'tablet', 'tablet-tall']);
 });

@@ -138,7 +138,7 @@ test('the step thresholds are kept (fitTabs moved to surface/, unchanged)', () =
 test('Treat and Tests wear one tab look on every screen (text or icon is the only difference)', () => {
   const cards = read('src/ui/styles/app-08-cards.css');
   assert.match(cards, /:is\(\.treat-tabs, \.ws-tabs\) \{ margin: 2px 12px 10px; gap: 2px; padding: 3px; border-radius: 10px; background: var\(--surface-2\); \}/, 'the Mac row too: one raised two-part look');
-  assert.match(cards, /:is\(\.treat-tabs, \.ws-tabs\) \.instr-tab\[aria-selected="true"\] \{ background: var\(--surface\)/);
+  assert.match(cards, /:is\(\.treat-tabs, \.ws-tabs\) \.instr-tab\[aria-selected="true"\] \{ background: var\(--key\)/);   // (the raised key: --surface in light, lit in dark)
   assert.match(cards, /\.instr-tabs:is\(\.treat-tabs, \.ws-tabs\)\.seg-glide::before \{ display: block; \}/, 'the one gliding chosen piece is drawn on both');
 });
 

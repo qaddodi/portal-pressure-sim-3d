@@ -17,6 +17,7 @@ export const FROZEN = [
   'tests/global-slow.json',         // tree-wide test files the pre-push leaves to the full run by hand because they are slow (scripts/global-checks.mjs)
   'tests/may-skip.json',            // test files that may skip, with the reason (scripts/tests-status.mjs, unexpectedSkips)
   'tests/tap-size-baseline.json',   // controls under 44 touch / 36 mouse, and by how much (tests/tap-size.test.ts)
+  'tests/tap-measured.json',        // the same, as rendered hit boxes, per kind of screen (scripts/layout-check.mjs)
   'tests/unreachable-allow.json',   // files under src/ that src/entry.ts cannot reach and that stay on purpose (scripts/reachability.mjs, the lint's reachability rule; dead-code audit 3 Dec)
   'tests/contrast-baseline.json',   // text colours under 4.5:1 on a ground, per look (scripts/contrast-pairs.mjs; review 4 Dec, C-17)
   'tests/contrast-quarantine.json', // text colours the contrast walk read for the first time on 16 Dec and the inks it cannot judge, with an owner (scripts/contrast-pairs.mjs judgeContrast; review COL-03)
