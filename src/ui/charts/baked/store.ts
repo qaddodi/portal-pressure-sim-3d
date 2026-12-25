@@ -3,7 +3,7 @@
 // A deck's file is fetched when its talk opens (`loadBakedDeck`, bounded: a missing or late file only means the live path); under node (a test) it is read from disk.
 import { bakedCutOf } from '../../../decks/hp/copied-of.ts';
 import { clock } from '../../../clock/frame.ts';
-import { forBuild } from '../../../pwa/for-build.ts';
+import { fetchBaked } from './fetch.ts';
 import { BAKE_VERSION, engineKey, deckSig, fnv } from './key.ts';
 import type { Trace } from '../../talk/table-wave.ts';
 import type { StepResult } from '../../../decks/hp/numbers.ts';
@@ -73,11 +73,8 @@ export function waitFor(p: Promise<void>, ms: number): Promise<void> {
   return new Promise<void>((done) => { const t = clock.afterReal(() => done(), ms); void p.finally(() => { clock.cancel(t); done(); }); });
 }
 async function fetchDeck(id: string): Promise<void> {
-  try {
-    const env = (import.meta as { env?: { BASE_URL?: string } }).env;
-    const r = await fetch(forBuild(`${env?.BASE_URL ?? '/'}${chartsFile(id)}`));
-    if (r.ok) layIn(id, (await r.json()) as BakedDeck);
-  } catch (e) { console.warn(`[talk] baked chart data for ${id} unavailable, working it out live:`, e instanceof Error ? e.message : e); }
+  const b = await fetchBaked<BakedDeck>(chartsFile(id), `charts-${id}`);
+  if (b) layIn(id, b);
 }
 // (the decks whose words were matched while their file was still on its way: matched again when it comes)
 const waiting = new Map<string, { id: string; slides: readonly unknown[] }>();

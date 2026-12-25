@@ -98,3 +98,23 @@ test('a file that is not there (a 4xx) is asked for exactly once and leaves no t
   assert.equal(retryTimers(), 0, 'and it is gone once the second try has failed');
   globalThis.fetch = real;
 });
+
+test('a baked file that is not there, or cannot be read, is counted as a fault, the JSON ones and the binary ones (25 Dec review F7)', async (t) => {
+  const { fetchBaked } = await import('../src/ui/charts/baked/fetch.ts');
+  const { caughtList, resetCaught } = await import('../src/shared/caught.ts');
+  t.after(() => { globalThis.fetch = real; resetCaught(); });
+  quiet();
+  resetCaught();
+  globalThis.fetch = (async () => new Response('', { status: 404 })) as typeof fetch;
+  assert.equal(await fetchBaked('baked/none.json', 'charts-x'), null);
+  assert.equal(await fetchBin('/gone.bin', { label: 'welds' }), null);
+  globalThis.fetch = (async () => new Response('<!doctype html>')) as typeof fetch;
+  assert.equal(await fetchBaked('baked/page.json', 'notes-x'), null);
+  globalThis.fetch = (async () => { throw new TypeError('offline'); }) as typeof fetch;
+  assert.equal(await fetchBaked('baked/off.json', 'starts-x'), null);
+  await assert.rejects(fetchBin('/off.bin', { label: 'organs', retries: 0 }), /offline/);
+  assert.deepEqual(caughtList().map((c) => c.site), ['baked:charts-x', 'baked:welds', 'baked:notes-x', 'baked:starts-x', 'baked:organs']);
+  globalThis.fetch = (async () => new Response('{"a":1}')) as typeof fetch;
+  assert.deepEqual(await fetchBaked('baked/ok.json', 'charts-y'), { a: 1 });
+  assert.equal(caughtList().length, 5);
+});
