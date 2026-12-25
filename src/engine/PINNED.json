@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "a62560586ba481be892b847665c0968ad71206ba"
+    "commit": "313b0cbbae009a41b11844b4d5f22ac7ed6861ca"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -44,7 +44,7 @@
     "hales/portal/junctions.d.ts": "fe0440ad544cc76769dcdf222593c48a02276814cab67be00ddc735bb2f4d3a6",
     "hales/portal/junctions.js": "3a35a3239c3eb17db35304a5ac6be19bbcb909844cb06c67f468ca72c6b77bb6",
     "hales/portal/kidney-cuts.js": "ce44e49bae9679b2bcc1f76d731ae4168f5537cc80d3e6e509776ff2fae240d6",
-    "hales/portal/kidney.js": "47aa33b58dae496ef77aec1b60c56fb5ad2615546de522bac3d4aba9884ae61e",
+    "hales/portal/kidney.js": "51f8fc8bd039cf3b50c86799b6a22cef05ffecaf4bbd737cfcdf0ed79293f7a6",
     "hales/portal/lc-first.js": "9afb5c1db2a77b6747ec7e4ffb9612d40814222e8ad008a8c76f620a839a5e71",
     "hales/portal/lsm-cuts.js": "0cbde04a8bc0d421a8ec01499dba9d83d98e61720ae9edffcb7088d566cc2819",
     "hales/portal/lymph.js": "7472fd584cc3982e30c6972dac5ac7bd5d13175989100c713fc19fbf343e3fb2",
