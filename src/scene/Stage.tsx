@@ -23,7 +23,8 @@ import { coverPlace } from './camera/cover-place.ts';
 import { watchContext } from './context-loss.ts';
 import { setGlLoss } from '../clock/gl-loss.ts';
 import { firstDraw, spanAsync } from '../boot/spans.ts';
-import { plainStart, splitForFirstPicture, warmRest, warmShown, type Split } from './materials/warm-split.ts';
+import { splitStart, splitForFirstPicture, warmRest, warmShown, type RestJob, type Split } from './materials/warm-split.ts';
+import { whenLinkShown } from '../boot/link-shown.ts';
 import { stamp } from '../boot/timeline.ts';
 import { lateProgramCheck, rebaseLateWatch } from '../boot/late-programs.ts';
 import { talkOn } from '../state/deck.ts';
@@ -135,6 +136,8 @@ function SceneBridge() {
   // and so does the cover's lift (boot/ready.ts compileDone), so nothing compiles in front of the viewer.
   const compiled = useRef(false);
   const split = useRef<Split | null>(null);
+  const restJob = useRef<RestJob | null>(null);
+  const rushedForTalk = useRef(false);
   useEffect(() => {
     let alive = true;
     cel.drawAhead = drawAheadFor(gl as unknown as UploadRenderer, cel.rig.camera, cel.post.target(gl),   // lint-ok unsafe-cast: as the uploader below takes it
@@ -145,10 +148,12 @@ function SceneBridge() {
     const pm = passMaterials(cel.post, cel.glowFx, cel.organStill), warmPass = passWarmScene(pm.target), warmAa = passWarmScene(pm.canvas);
     const wgl = gl as unknown as WarmRenderer;
     const whole = (): Promise<unknown> => warmPrograms(wgl, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat);
-    // (a plain start: only what the first picture draws is waited for, the rest follows the lift: materials/warm-split.ts)
-    const shownOnly = (): Promise<unknown> => {
-      // (the organs came after the stall guard let the first frame go: nothing would start the rest, so all is built here)
-      if (compiled.current || !plainStart(location.search) || cel.figureView !== 'body') return whole();
+    // (only what the first picture draws is waited for, the rest follows the lift: materials/warm-split.ts)
+    const shownOnly = async (): Promise<unknown> => {
+      if (!splitStart(location.search)) return whole();
+      await spanAsync('link:shown', () => whenLinkShown(bootBeat));
+      // (the organs came after the stall guard let the first frame go: nothing would start the rest, so all is built here; a link into the Lobule or Sinusoid builds all, as their priming needs)
+      if (compiled.current || (cel.figureView !== 'body' && cel.figureView !== 'circuit')) return whole();
       split.current = splitForFirstPicture(cel.scene, [cel.lobule.group, cel.sinus.group]);
       cel.programsIn = false;
       return warmShown(wgl, split.current, cel.scene, cel.rig.camera, cel.post.target(gl), bootBeat);
@@ -221,6 +226,9 @@ function SceneBridge() {
   // the one draw of the frame: the cel scene on the R3F renderer (a positive priority stops R3F drawing its own)
   useFrame(() => {
     if (!compiled.current) return;   // (the first frame waits for the compile above)
+    // (a slide that moved on before the rest was built: its shaders are asked for together; a talk takes the rest without waiting for quiet where the driver links beside the page)
+    restJob.current?.buildShown();
+    if (restJob.current && !rushedForTalk.current && talkOn() && gl.extensions.has('KHR_parallel_shader_compile')) { rushedForTalk.current = true; restJob.current.rush(); }
     frameBegin(gl.info);
     const drawAt = clock.now();
     firstDraw(cel.view, () => cel.render(gl));   // (the first drawn frame of each view is timed: boot/spans.ts, ?perf)
@@ -273,7 +281,8 @@ function SceneBridge() {
         void spanAsync('compile:rest', () => new Promise<void>((over) => {   // (named in ?perf's startup spans)
           const wgl = gl as unknown as WarmRenderer;   // lint-ok unsafe-cast: as the warm-up above takes it
           const job = warmRest(wgl, rest, cel.scene, cel.rig.camera, () => cel.post.target(gl), rebaseLateWatch,
-            () => { rebaseLateWatch(); cel.programsIn = true; cel.rushPrograms = null; prime(); warmMap(); cel.resumeMicro(); over(); });
+            () => { rebaseLateWatch(); cel.programsIn = true; cel.rushPrograms = null; restJob.current = null; prime(); warmMap(); cel.resumeMicro(); over(); });
+          restJob.current = job;
           cel.rushPrograms = () => job.rush();
         }));
       }

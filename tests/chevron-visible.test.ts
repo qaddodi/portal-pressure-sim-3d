@@ -35,9 +35,9 @@ test('the heads follow the CHEV table: 85 percent of the lumen wide (8.4 px at l
   assert.ok(CHEV.SHARE === 0.85 && CHEV.SHARE_MAX === 0.92 && CHEV.MIN_W_PX === 8.4 && CHEV.LEN_OF_W >= 1.3 && CHEV.LEN_OF_W <= 1.5 && CHEV.EDGE_PX <= 0.7 && CHEV.RING_CSS <= 0.5 && CHEV.RING_MIN_DEV >= 1);
   assert.match(VESSEL_FS, new RegExp(`float Pt = ${CHEV.PITCH_PX}\\.0 \\* wpc;`));
   assert.match(VESSEL_FS, /smoothstep\(1\.5 \* wpc, 2\.1 \* wpc, R\)/);
-  assert.match(VESSEL_FS, /float hw = chevHw\(R, wpc\) \* chevSize\(kp\), L = 2\.8 \* hw;/);
-  assert.match(CHEVRON_GLSL, /float chevHw\(float R, float wpc\) \{ return min\(0\.92 \* R, max\(0\.85 \* R, 4\.2 \* wpc\)\); \}/);
-  assert.match(CHEVRON_GLSL, /float L = 2\.8 \* hw, tip = 0\.55 \* L/);
+  assert.match(VESSEL_FS, /float hw = chevHw\(R, wpc\) \* chevSize\(kp\), L = uChevHead\.w \* hw;/);
+  assert.match(CHEVRON_GLSL, /float chevHw\(float R, float wpc\) \{ return min\(uChevHead\.x \* R, max\(uChevHead\.y \* R, uChevHead\.z \* wpc\)\); \}/);
+  assert.match(CHEVRON_GLSL, /float L = uChevHead\.w \* hw, tip = 0\.55 \* L/);
   assert.match(CHEVRON_GLSL, /float c = 1\.0 - smoothstep\(-0\.35 \* px, 0\.35 \* px, d\);/, 'an edge ramp of 0.7 px');
   assert.match(CHEVRON_GLSL, /float rw = ring;/, 'a ring of the width chevRing gives, no halo');
   assert.match(VESSEL_FS, /chevInk\(cream, markDark, markLight\)/, 'the tone is the vessel\'s own latched ink');

@@ -187,6 +187,7 @@ uniform float fadeMode;   // (the tip fade's mode and its (from, to, alpha at fr
 uniform vec4 fadeA;
 uniform float solidK;    // a vessel drawn behind the organs: how much of its solid copy (drawn with the organs, hidden by one in front) shows: 1 for every other vessel (Settings > Hide vessels behind organs)
 uniform float veilK;     // and of its veil copy (drawn over the organs, shown through them)
+uniform float veilCopy;  // 1 on the veil copy's own draw: a uniform, not a define, so the copy and the tube are one program
 uniform float cavaA;     // the cava's opacity where the vein joins it: the vein's own comes to it at the wall (no step in alpha)
 uniform vec2 cavaRef;    // the cava piece's lens index and the share along it where the vein joins: the colour the vein takes on
 uniform vec2 skinCut;   // junction skins (skin/types.ts, WP4): the tube is drawn only between u = skinCut.x and u = skinCut.y; past either the skin (one welded mesh at the junction) takes over. (-1, 2): no cut, every branch it guards a no-op
@@ -347,10 +348,11 @@ float meanVelocity(float q, float dmm) {
 }
 // ---- the flow heads (chevron-glsl.js, blood-heads.js) ----
 
+uniform vec4 uChevHead;   // the head's size: CHEV_UNIFORMS
 // a head's half width: SHARE of the lumen's radius, at least MIN_W_PX wide (wpc: the units under one CSS px), never over SHARE_MAX of the radius
-float chevHw(float R, float wpc) { return min(0.92 * R, max(0.85 * R, 4.2 * wpc)); }
+float chevHw(float R, float wpc) { return min(uChevHead.x * R, max(uChevHead.y * R, uChevHead.z * wpc)); }
 float chevD(float u, float ay, float hw) {
-  float L = 2.8 * hw, tip = 0.55 * L, back = -0.45 * L, notch = 0.32 * L, k = L / hw;
+  float L = uChevHead.w * hw, tip = 0.55 * L, back = -0.45 * L, notch = 0.32 * L, k = L / hw;
   float side = (u - tip + ay * k) / sqrt(1.0 + k * k);
   float rear = back + notch * (1.0 - clamp(ay / hw, 0.0, 1.0)) - u;
   return max(max(side, rear), ay - hw);
@@ -363,7 +365,7 @@ vec2 chevHead(float u, float ay, float hw, float px, float ring, float rev) {
   float rw = ring;   // the head's ring: a hard-edged outline this wide (chevRing), never a halo
   float rim = 1.0 - smoothstep(rw - 0.35 * px, rw + 0.35 * px, d);
   if (rev > 0.0) {
-    float d2 = 0.6 * chevD((u + 1.904 * hw) / 0.6, ay / 0.6, hw);
+    float d2 = 0.6 * chevD((u + 0.68 * uChevHead.w * hw) / 0.6, ay / 0.6, hw);
     c = max(c, rev * (1.0 - smoothstep(-0.35 * px, 0.35 * px, d2)));
     rim = max(rim, rev * (1.0 - smoothstep(rw - 0.35 * px, rw + 0.35 * px, d2)));
   }
@@ -403,12 +405,12 @@ vec2 chevOne(float s, float Lw, float se, float Bm, float Dm, float vd, float rv
   float x = (se - (Dm + j * P)) / (abs(Bm) < 0.05 ? (Bm < 0.0 ? -0.05 : 0.05) : Bm), sc = s - x;
   chevCentreArc = sc;
   float kp = chevKeep(j, n0, lv);
-  float hw = chevHw(R, wpc) * chevSize(kp), L = 2.8 * hw;   // (chevHw: the head's half width; its length is 2.8 of it)
+  float hw = chevHw(R, wpc) * chevSize(kp), L = uChevHead.w * hw;   // (chevHw: the head's half width; its length is 2.8 of it)
   if (abs(x) > (0.6 + 0.4 * rv) * L + 0.15 * hw + 4.0 * px) return vec2(0.0);
   // WHO MAY DRAW THIS HEAD (chevOwn: 1 on a plain tube; a junction skin's arm gives the share of the head's centre the arm wins, 0 at a tie): a head no arm owns shrinks and goes like a head
   // leaving the lattice, never a half-strength copy
   float own = chevOwn(sc);
-  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = 2.8 * hw; }
+  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = uChevHead.w * hw; }
   float lo = 0.6 * L, ramp = max(2.0 * L, 0.12 * Pt);
   float a0 = sc < lo ? 0.0 : smoothstep(lo, lo + ramp, sc), a1 = Lw - sc < lo ? 0.0 : smoothstep(lo, lo + ramp, Lw - sc);
   float fade = min(mix(a0, 1.0, clamp(ends.x, 0.0, 1.0)), mix(a1, 1.0, clamp(ends.y, 0.0, 1.0))) * chevAlpha(kp);
@@ -797,12 +799,10 @@ void main() {
   covC *= cavA;   // (plan 34e: a clot is never inside the cava: cut along the wall's own line with the vein, so its tone never paints over the wall's pixel of anti-aliasing)
   fadeHere = mix(fadeHere, vFade, covC);   // (plan 34b: the cava's opacity ramp is lifted in the clot's own pixels, before the dither and every fade discard: a thrombus is not the cava)
   if (cavA < 0.004) DROP(10);
-#ifdef VEIL
-  fadeHere *= veilK;
-#elif defined(SHADOW)
-  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
+#ifndef SHADOW
+  fadeHere *= veilCopy > 0.5 ? veilK : solidK;
 #else
-  fadeHere *= solidK;
+  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
 #endif
 #ifdef GLOW
   // THE GLOW'S MASK (glow.ts, glow-fx.ts): the picked vessel as it is drawn, in its colour as drawn, weighted by the pick's weight vHi (nothing at the vein's outer ends) and by its fades: premultiplied, painted into the mask texture

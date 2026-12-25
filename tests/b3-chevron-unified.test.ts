@@ -42,7 +42,7 @@ test('the blood chevron is black like the Anatomy\'s: the look\'s chevron ink on
 test('chevrons stay in the lumen: the head is confined inside the face (its half width is the lattice\'s hw, at |across| 0.92 at most)', () => {
   // (the Anatomy's heads: the place across is the face's across times the lumen's radius R, the half width 85 percent of R at most 92: chevHw)
   assert.match(shaderText(CHEV_ONE_GLSL), /return chevHead\(dir \* x, abs\(across\) \* R, hw, px, chevRing\(wpc, px\), rv\) \* fade;/);
-  assert.match(shaderText(CHEVRON_GLSL), /float chevHw\(float R, float wpc\) \{ return min\(0\.92 \* R, max\(0\.85 \* R, 4\.2 \* wpc\)\); \}/);
+  assert.match(shaderText(CHEVRON_GLSL), /float chevHw\(float R, float wpc\) \{ return min\(uChevHead\.x \* R, max\(uChevHead\.y \* R, uChevHead\.z \* wpc\)\); \}/);
   // (the lobule's tubes: the Anatomy's own rule, CHEV: chevHw, 85 percent of the lumen, 92 at most)
   assert.match(MICRO_FS, /float hw = chevHw\(R, wpc\) \* chevSize\(kp\);/);
 });

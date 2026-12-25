@@ -2,7 +2,8 @@
 // pitch in screen px (CHEV.PITCH_PX), a coarser octave's heads are every other head of the finer one (a head never moves when the octave changes), and the in-between heads leave across a narrow band of the octave (chevKeep).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { CHEV, CHEVRON_GLSL, CHEV_LEAVE_FROM, CHEV_LEAVE_TO, CHEV_LEVEL_MIN, chevAlphaJs, chevKeepJs, chevLevel, chevSizeJs } from '../src/scene/blood/chevron-glsl.ts';
+import { shaderText } from './shader-text.ts';
+import { CHEV, CHEV_UNIFORMS, CHEVRON_GLSL, CHEV_LEAVE_FROM, CHEV_LEAVE_TO, CHEV_LEVEL_MIN, chevAlphaJs, chevKeepJs, chevLevel, chevSizeJs } from '../src/scene/blood/chevron-glsl.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
 import { MICRO_FS } from '../src/scene/micro3d/cel3d.ts';
 
@@ -98,4 +99,14 @@ test('the spacing is 130 CSS px at every device pixel ratio and zoom: the shader
   const pitchLine = VESSEL_FS.split('\n').find((l) => l.includes('float Pt ='))!;
   assert.doesNotMatch(pitchLine, /dpr/); assert.match(pitchLine, /\* wpc;/);
   assert.ok(VESSEL_FS.includes('vW * 2.0 / (res.y * projY) * vU'), 'wpc: scene units under one CSS px (res is the canvas in CSS px), handed to flowHeads');
+});
+
+// (25 Dec review F1: a shader's program is its source text, so a number written into it throws away the phone's compiled programs when it is retuned)
+test('retuning the head\'s size changes no shader text: it reaches every program as one uniform', () => {
+  assert.match(shaderText(CHEVRON_GLSL), /min\(uChevHead\.x \* R, max\(uChevHead\.y \* R, uChevHead\.z \* wpc\)\)/);
+  assert.match(shaderText(CHEVRON_GLSL), /float L = uChevHead\.w \* hw/);
+  assert.doesNotMatch(shaderText(VESSEL_FS), /0\.85 \* R|0\.92 \* R|4\.2 \* wpc|2\.8 \* hw/);
+  assert.doesNotMatch(shaderText(MICRO_FS), /0\.85 \* R|0\.92 \* R|4\.2 \* wpc|2\.8 \* hw/);
+  const u = CHEV_UNIFORMS.uChevHead.value;
+  assert.deepEqual([u.x, u.y, u.z, u.w], [CHEV.SHARE_MAX, CHEV.SHARE, 0.5 * CHEV.MIN_W_PX, 2 * CHEV.LEN_OF_W]);
 });

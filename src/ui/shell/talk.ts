@@ -19,6 +19,7 @@ import { chunkProblem, ChunkError } from '../../boot/lazy-retry.ts';
 import { coverUp, coverDown } from './curtain.ts';
 import { dipIn, dipOut } from './figure-dip.ts';
 import { onLanded } from '../deck/landing.ts';
+import { linkShown } from '../../boot/link-shown.ts';
 import { rail, OUT_DONE } from '../cards/rail.ts';
 import { reduced } from '../a11y/motion.ts';
 import { D_SMALL, EASE_IN } from '../motion.ts';
@@ -54,6 +55,7 @@ const fontsIn = (deck: Deck): Promise<unknown> => {
 /** A talk that is not there (a mistyped link, a session whose talk was deleted): the menu opens at Present, where the talks are, and says so,
  *  as a missing patient opens Patients (4 Dec review E-12). */
 export function talkMissing(): void {
+  linkShown();
   useShell.getState().setMenu({ sheet: 'menu', menuTab: 'present' });
   useShell.getState().say(W.notFound);
 }
@@ -98,7 +100,7 @@ async function begin(deck: Deck, at: number, slideId: string | null, mine: numbe
   if (!talkOn()) { saved = owed ?? captureSaved(); owed = null; }   // (starting another talk while one runs keeps the patient from before the first)
   cel.setView('body');
   // (the cover lifts at the first landing the new talk makes; landing.ts begins it once the talk's stops are in)
-  const off = onLanded(() => { off(); if (mine === startGen) void coverDown(); });
+  const off = onLanded(() => { off(); if (mine === startGen) void coverDown(); linkShown(); });
   mark('talk:open-deck');
   useUi.getState().openDeck(deck, at, slideId);
   useShell.getState().setView('anatomic', true);
