@@ -564,7 +564,7 @@ const TIPS_DOPPLER_DATA: CopiedDeck = {
    "kicker": "Summary",
    "title": "TIPS stenosis raises the PSG and slows portal flow",
    "line": "In this simulated shunt, the PSG exceeds {fact:ppg.under-12-mmhg} at about 50% stenosis, and main portal vein velocity drops " +
-     "{fact:velocity.lt-30-cms|pill} at about 60%. At 65% stenosis the PSG is {ppg}.",
+     "{fact:velocity.lt-30-cms|pill} at about 55%. At 65% stenosis the PSG is {ppg}.",
    "notes": "Each point is the same illustrative patient at a slightly greater degree of stenosis; the graph plots the PSG and the mean main portal vein velocity " +
     "against that degree. The PSG line is the post-TIPS target, and the portal vein velocity cut-off is one of the Doppler signs of stenosis. The ring " +
     "marks the 65% stenosis shown earlier. The velocities are mean velocities. Sources: AASLD 2024; McNaughton and Abu-Yousef 2011.",

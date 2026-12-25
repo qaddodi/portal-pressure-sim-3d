@@ -1298,7 +1298,7 @@ export const FIGURES = {
   },
   "velocity.below-30-cms": {
     text: "30 cm/s", value: 30, unit: "cm/s",
-    means: "In the model, portal velocity drops below 30 cm/s at about 60% stenosis.",
+    means: "In the model, portal velocity drops below 30 cm/s at about 55% stenosis.",
     source: { doc: "the model", ref: "simulated portal velocity against stenosis", quote: null },
     scope: 'words',
     guard: ["\\bbelow\\s+(?:about\\s+)?30 cm/s(?![\\w/])"],

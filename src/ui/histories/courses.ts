@@ -182,8 +182,8 @@ export const COURSES: readonly Course[] = [
     // (a good TIPS candidate: the fluid is controlled with effort and the liver is the best of the four: severity 80%, albumin 2.1, so the fluid can come back
     // as the stent narrows. 2.1, not 3.0, since hales-engine 8608956 took the beat's leak away, which had refilled it; Mohammad, 26 Nov 2026)
     // (0.86, not 0.8, since the RA ramp (engine PR 61, 7 Dec 2026): the drive past its threshold is gentler and at 0.8 the narrowed stent brought back 1.2 L; at 0.86, 1.8 L,
-    // as Mohammad OK'd (about 1.7 L, 26 Nov))
-    start: { patch: { cirrhosis: 0.86, albumin: 2.1 } },
+    // as Mohammad OK'd (about 1.7 L, 26 Nov); 0.93 since the kidney threshold moved, engine PR 145, 25 Dec)
+    start: { patch: { cirrhosis: 0.93, albumin: 2.1 } },
     // (0.65, not 0.5, since hales-engine b95ecb5: the shunts of advanced cirrhosis stay open months after a TIPS, so a stent narrowed by half left the
     // gradient at 11.3; narrowed by about two thirds it is back over 12 at the end, as the course says.)
     // (0.7, not 0.65, since the stenosis became a taper (hales-engine, TIPS jet retune, 28 Nov): at 0.65 the fluid came back only to 1.2 L, so the stent narrows to 0.7 and it is back at about 1.8 L.)
@@ -210,7 +210,8 @@ export const COURSES: readonly Course[] = [
     chapters: [{ label: 'Before the bleed' }, { at: 'bleed', label: 'The bleed' }, { at: 'tips', label: 'After the TIPS' }, { at: 'confusion', label: 'Confusion, treated' }],
     preset: 'cirr-decomp', days: 150,
     // (the first decompensation is the bleed: Child–Pugh B, a year of disease, little fluid under diuretics: severity 75%, albumin 3.1)
-    start: { patch: { cirrhosis: 0.75, albumin: 3.1 }, days: 365 },
+    // (0.8, not 0.75, since the kidney's retention threshold moved (hales-engine PR 145, 25 Dec 2026): at 0.75 there was no fluid for the TIPS to take away)
+    start: { patch: { cirrhosis: 0.8, albumin: 3.1 }, days: 365 },
     quiet: ['albumin'], settle: 8,
     steps: [
       { day: 10, id: 'bleed', act: 'bleed' },
