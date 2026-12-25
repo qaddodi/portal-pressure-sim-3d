@@ -2,6 +2,7 @@
 import type { CopiedDeck } from './types.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
 import { WHERE_SLIDES } from './ascites-where.ts';
+import { HRS_AKI } from '../hrs-aki.ts';
 
 const ASCITES_DATA: CopiedDeck = {
  "id": "ascites",
@@ -221,8 +222,7 @@ const ASCITES_DATA: CopiedDeck = {
      + "diuretics. Sinusoidal pressure rises from {sin@start} to {sin}. The lymphatics dilate and carry more, yet the ascites reaches several liters. The "
      + "chart in the card follows sinusoidal pressure and ascites volume day by day; the next slide shows the fluid balance. In patients, splanchnic "
      + "vasodilation lowers the effective arterial blood volume, and the kidneys retain sodium and water through the renin–angiotensin–aldosterone system, the "
-     + "sympathetic nervous system and vasopressin. Treatment: dietary sodium restriction, spironolactone with furosemide, large-volume paracentesis with "
-     + "albumin, TIPS.",
+     + "sympathetic nervous system and vasopressin. Treatment: dietary sodium restriction, spironolactone with furosemide, large-volume paracentesis with albumin, TIPS.",
    "ask": [
     "Which hormone system drives sodium retention in cirrhotic ascites, and which drug blocks it?",
     "Renin–angiotensin–aldosterone; spironolactone."
@@ -318,8 +318,7 @@ const ASCITES_DATA: CopiedDeck = {
    "line": "On one diagnostic paracentesis the serum albumin is {salb} and the ascitic albumin {aalb}, so the serum–ascites albumin gradient (SAAG) is {saag}. "
     + "A SAAG {fact:saag.ge-1p1-gdl} supports portal hypertension as the cause, and the ascitic total protein ({tp}) helps tell cirrhotic from cardiac ascites.",
    "notes": "Diagnostic paracentesis is done for new-onset ascites and for every patient with ascites admitted to the hospital (30 to 60 mL from the left lower "
-     + "quadrant; routine correction of the INR or platelet count is not needed). "
-    + "The fluid answers two separate questions. "
+     + "quadrant; routine correction of the INR or platelet count is not needed). The fluid answers two separate questions. "
     + "The cell count with differential addresses infection: an ascitic PMN count {fact:pmn.ge-250-mm3} meets the definition of spontaneous bacterial peritonitis. "
     + "Send the total protein and cultures inoculated into blood culture bottles at the bedside as well. "
     + "The SAAG, calculated from serum and ascitic fluid albumin measured on the same day, addresses the mechanism: a SAAG {fact:saag.ge-1p1-gdl} supports a "
@@ -332,8 +331,7 @@ const ASCITES_DATA: CopiedDeck = {
     + "An ascitic total protein {fact:protein.lt-1p5-gdl} reflects low opsonic activity and a higher risk of spontaneous bacterial peritonitis (SBP). "
     + "Baveno VIII does not recommend long-term primary antibiotic prophylaxis to prevent further decompensation after the first decompensating event. "
     + "Whether a low-protein ascites puts a patient at high risk of a first SBP is a different question: AASLD 2021 says prophylaxis may be considered in "
-    + "selected patients with low-protein ascites and advanced liver failure or impaired renal function. "
-    + "Sources: AASLD 2021; Baveno VIII 4.12.",
+    + "selected patients with low-protein ascites and advanced liver failure or impaired renal function. Sources: AASLD 2021; Baveno VIII 4.12.",
    "ask": [
     "The SAAG is 0.8 g/dL. Does portal hypertension explain this fluid?",
     "Unlikely: a SAAG {fact:saag.lt-1p1-gdl} argues against a portal hypertensive mechanism. Look for peritoneal disease or a very low serum albumin."
@@ -658,7 +656,9 @@ const ASCITES_DATA: CopiedDeck = {
      + "The plasma volume expands, yet the arteries stay underfilled, because the extra volume sits in the dilated splanchnic circulation and leaks into the "
      + "peritoneal cavity. At the end stage, renal vasoconstriction contributes to hepatorenal syndrome-acute kidney injury (HRS-AKI). In the model the kidney "
      + "does retain sodium: its urine sodium and renin follow the arterial pressure and, in cirrhosis, the sinusoidal pressure gradient. Diuretics act on this "
-     + "retention. Sources: AASLD 2024, Figure 2.",
+     + "retention. "
+     + HRS_AKI + " "
+     + "Sources: AASLD 2024, Figure 2.",
    "ask": [
     "Why does the blood volume rise in cirrhosis although the arteries seem underfilled?",
     "The kidneys retain sodium and water in response to the low effective arterial blood volume, but the extra fluid sits in the dilated splanchnic circulation and the peritoneal cavity."
@@ -937,20 +937,20 @@ const ASCITES_DATA: CopiedDeck = {
     "lead": "Each has its own first step.",
     "rows": [
      "**SBP**: paracentesis on admission; antibiotics, albumin, then **prophylaxis**",
-     "**HRS-AKI**: **terlipressin** infusion with albumin (6.18, 6.19)",
+     "**HRS-AKI**: **terlipressin** with albumin (6.18, 6.19)",
      "**Hyponatremia**: monitor serum sodium, especially on terlipressin (5.9)",
      "**Hepatic hydrothorax**: treat as ascites; a TIPS if refractory"
     ]
    },
    "kicker": "Complications",
    "title": "What do we watch for in every patient with ascites?",
-   "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. The model's kidney has no filtration "
-     + "rate or creatinine, and it has no infection or serum sodium, so this card lists them.",
+   "line": "Perform a diagnostic paracentesis on every admission to exclude SBP. HRS-AKI calls for terlipressin with albumin. Watch the creatinine and serum sodium.",
    "notes": "Spontaneous bacterial peritonitis: the admission paracentesis applies to every patient admitted with decompensation; antibiotics are started promptly and short-term albumin is given "
      + "in SBP, in AKI above stage 1A and after large-volume paracentesis. The ascitic PMN cut-off and the albumin dose for LVP are on the earlier slides. Hepatorenal syndrome with acute kidney "
-     + "injury (HRS-AKI): terlipressin is preferably given as a continuous infusion starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses, "
-     + "and norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated; transplant evaluation follows. The US label instead gives "
-     + "{fact:terlipressin.label.dose} by slow IV bolus {fact:terlipressin.label.every}, and not while the oxygen saturation is {fact:terlipressin.label.spo2}. Serum sodium is monitored on "
+     + "injury (HRS-AKI): the US label gives terlipressin {fact:terlipressin.label.dose} by slow IV bolus {fact:terlipressin.label.every}, with a boxed warning for respiratory failure; "
+     + "check the oxygen saturation first and do not start it while it is {fact:terlipressin.label.spo2}. Baveno VIII prefers a continuous infusion starting at "
+     + "{fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses, and norepinephrine is the alternative when terlipressin is unavailable, "
+     + "contraindicated or not tolerated; transplant evaluation follows. Serum sodium is monitored on "
      + "terlipressin because of the risk of hyponatremia. After an episode of SBP, antibiotic prophylaxis should be considered to prevent a recurrence, and it is stopped if the patient "
      + "recompensates. In further decompensation a PPI is withdrawn unless there is a clear indication. Hepatic hydrothorax, usually right-sided, is treated as ascites, with a TIPS when it is "
      + "refractory; a chest tube is avoided. Nonselective beta-blockers are dose-reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or the mean arterial pressure "

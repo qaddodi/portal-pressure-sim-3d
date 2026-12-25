@@ -231,6 +231,7 @@ const SITES_DATA: CopiedDeck = {
    "site": "presin",
    "title": "Schistosomiasis",
    "vignette": "A 26-year-old man who grew up in the Nile Delta presents with hematemesis. EGD shows large esophageal varices. His spleen is enlarged, his liver tests are normal, and there is no ascites.",
+   "caseQ": "What will his HVPG show?",
    "line": "Schistosome eggs lodge in the portal venules and cause fibrosis upstream of the sinusoids, so the HVPG stays near normal.",
    "notes": "Schistosoma mansoni and japonicum eggs reach the presinusoidal portal venules, where granulomas form and periportal (Symmers) fibrosis follows. The sinusoids and hepatocytes are spared: liver function is preserved, ascites is less common and liver stiffness is near normal. The portal vein is patent on imaging, which distinguishes it from portal vein thrombosis. The HVPG can be mildly elevated and underestimates the portal pressure. The pressure drop is between the portal venules and the sinusoids, still upstream of the sinusoids that the WHVP reflects. The same pattern occurs in porto-sinusoidal vascular disorder, early primary biliary cholangitis, sarcoidosis and congenital hepatic fibrosis.",
    "ask": [
@@ -340,6 +341,7 @@ const SITES_DATA: CopiedDeck = {
    "site": "postsin",
    "title": "Sinusoidal obstruction syndrome (SOS)",
    "vignette": "A 45-year-old woman, 21 days after myeloablative conditioning for allogeneic HSCT, has tender hepatomegaly, a 4% weight gain and new ascites. Her bilirubin is 2.1 mg/dL.",
+   "caseQ": "What will her HVPG show?",
    "line": "Injured endothelium occludes the sinusoids and the central veins, which blocks the liver's outflow. The block lies between the wedged and free positions, so the HVPG rises.",
    "notes": "This is sinusoidal obstruction syndrome, formerly called veno-occlusive disease. The injury is toxic, and the sinusoidal endothelial cells slough. The usual presentation, within weeks of conditioning, adds jaundice to these findings. An HVPG {fact:csph.hvpg}, measured at transjugular biopsy, strongly supports the diagnosis. In this early stage the HVPG is about {hvpg}, just above that threshold. Causes: HSCT conditioning, oxaliplatin and pyrrolizidine alkaloids (bush teas).",
    "ask": [
@@ -446,6 +448,7 @@ const SITES_DATA: CopiedDeck = {
    "site": "cardiac",
    "title": "Right heart failure",
    "vignette": "A 67-year-old man with severe TR from pulmonary hypertension has an elevated JVP, leg edema and ascites. Paracentesis shows a SAAG of {saag} and a total protein of {tp}, and EGD shows no varices.",
+   "caseQ": "What will his HVPG show?",
    "line": "In right heart failure (Rt HF), [right atrial pressure](ra) is transmitted back through the hepatic veins to the sinusoids, so every pressure rises together, but neither gradient does.",
    "notes": "This is congestive hepatopathy. Hepatojugular reflux is positive and Doppler shows pulsatile portal venous flow. The ascites is protein-rich, with a SAAG {fact:saag.ge-1p1-gdl}. Varices are rare because they require a portal pressure gradient. Constrictive pericarditis gives the same pattern with a normal-sized heart. No vessel stands out on the figure because the resistance is cardiac. Causes: tricuspid regurgitation, pulmonary hypertension, left heart failure and constrictive pericarditis. Tap Normal heart and the whole profile returns to the dashed healthy line.",
    "ask": [

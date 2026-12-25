@@ -168,12 +168,12 @@ vec2 chevOne(float s, float Lw, float se, float Bm, float Dm, float vd, float rv
   float x = (se - (Dm + j * P)) / (abs(Bm) < 0.05 ? (Bm < 0.0 ? -0.05 : 0.05) : Bm), sc = s - x;
   chevCentreArc = sc;
   float kp = chevKeep(j, n0, lv);
-  float hw = chevHw(R, wpc) * chevSize(kp), L = ${(2 * CHEV.LEN_OF_W).toFixed(1)} * hw;   // (chevHw: the head's half width; its length is 2.8 of it)
+  float hw = chevHw(R, wpc) * chevSize(kp), L = uChevHead.w * hw;   // (chevHw: the head's half width; its length is 2.8 of it)
   if (abs(x) > (0.6 + 0.4 * rv) * L + 0.15 * hw + 4.0 * px) return vec2(0.0);
   // WHO MAY DRAW THIS HEAD (chevOwn: 1 on a plain tube; a junction skin's arm gives the share of the head's centre the arm wins, 0 at a tie): a head no arm owns shrinks and goes like a head
   // leaving the lattice, never a half-strength copy
   float own = chevOwn(sc);
-  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = ${(2 * CHEV.LEN_OF_W).toFixed(1)} * hw; }
+  if (own < 1.0) { kp = min(kp, own); hw = chevHw(R, wpc) * chevSize(kp); L = uChevHead.w * hw; }
   float lo = 0.6 * L, ramp = max(2.0 * L, 0.12 * Pt);
   float a0 = sc < lo ? 0.0 : smoothstep(lo, lo + ramp, sc), a1 = Lw - sc < lo ? 0.0 : smoothstep(lo, lo + ramp, Lw - sc);
   float fade = min(mix(a0, 1.0, clamp(ends.x, 0.0, 1.0)), mix(a1, 1.0, clamp(ends.y, 0.0, 1.0))) * chevAlpha(kp);

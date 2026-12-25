@@ -66,9 +66,9 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'About one in four', why: 'More than that.' },
-            { text: 'About half', why: 'That was the placebo arm.' },
-            { text: 'About three in four', why: 'More than that.' },
+            { text: 'About one in four', why: 'Even with no drug, half stayed free of rebleeding, so a quarter would mean propranolol did harm.' },
+            { text: 'About half', why: 'Half is the placebo arm: that is how many stayed free of rebleeding with no drug.' },
+            { text: 'About three in four', why: 'A fair guess for a single drug. The trial found more, though it was small and set the dose by the heart rate.' },
             { text: 'Nearly all', right: true, why: 'The dose was set by the heart rate, a 25% fall, not by the pressure.' },
           ],
         },
@@ -147,9 +147,9 @@ const HISTORY_DATA: CopiedDeck = {
           kind: 'choose',
           options: [
             { text: 'None', right: true, why: 'Of the 21, 14 were on propranolol and 7 on placebo.' },
-            { text: 'One', why: 'Fewer than that.' },
-            { text: 'Two or three', why: 'Fewer than that.' },
-            { text: 'About half', why: 'Far fewer than that.' },
+            { text: 'One', why: 'A threshold can sound too good to be absolute, but none of the 21 bled. All 13 who did bleed had an HVPG over 12 mmHg.' },
+            { text: 'Two or three', why: 'Every one of the 13 patients who bled in the trial had an HVPG over 12 mmHg, so none of these 21 was among them.' },
+            { text: 'About half', why: 'That would make the threshold useless. None of the 21 bled, on propranolol or on placebo.' },
           ],
         },
       },
@@ -235,10 +235,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'None', why: 'More than that.' },
-            { text: 'One', why: 'More than that.' },
+            { text: 'None', why: 'A fair guess for a first attempt in patients this sick, but two of the three benefited.' },
+            { text: 'One', why: 'Only one of the three died: a patient in severe hepatorenal failure before the shunt, on day 11.' },
             { text: 'Two', right: true, why: 'Balloon-expandable stents held the tract open.' },
-            { text: 'All three', why: 'Fewer than that.' },
+            { text: 'All three', why: 'One patient, already in severe hepatorenal failure, died on day 11 of pulmonary complications.' },
           ],
         },
       },
@@ -278,10 +278,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'By a tenth', why: 'It fell further than that.' },
-            { text: 'By a quarter', why: 'It fell further than that.' },
+            { text: 'By a tenth', why: 'A shunt does far more than a small adjustment: the gradient fell by 57%.' },
+            { text: 'By a quarter', why: 'The fall was more than twice that: the shunt lowered the gradient by 57%.' },
             { text: 'By more than half', right: true, why: 'The shunt was placed in 93%, and 30-day mortality was 3%.' },
-            { text: 'Nearly all of it', why: 'It fell less than that.' },
+            { text: 'Nearly all of it', why: 'A gradient remains across the shunt: the fall was 57%.' },
           ],
         },
       },
@@ -320,10 +320,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Almost none', why: 'More than that.' },
+            { text: 'Almost none', why: 'A covered stent can still narrow: 5 of 39, or 13%, had dysfunction.' },
             { text: 'About one in eight', right: true, why: 'The covered stent kept its lumen open far more often than the bare one.' },
-            { text: 'About two in five', why: 'That was the bare stent.' },
-            { text: 'About two in three', why: 'Fewer than that.' },
+            { text: 'About two in five', why: 'That is the figure for the bare stent, 44%. The covering brought it down to 13%.' },
+            { text: 'About two in three', why: 'That is worse than even the bare stent, at 44%. With the covered stent it was 13%.' },
           ],
         },
       },
@@ -364,9 +364,9 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'About 50%', why: 'More were alive with the early TIPS, not fewer.' },
+            { text: 'About 50%', why: 'A fair fear with an urgent shunt, but survival was higher with it: 86% were alive at one year.' },
             { text: 'About 60%', why: 'That was drugs and banding. More were alive with the early TIPS.' },
-            { text: 'About 70%', why: 'More than that.' },
+            { text: 'About 70%', why: 'A smaller gain is a fair guess. There were 4 deaths among 32 patients with an early TIPS, against 12 among 31.' },
             { text: 'Over 80%', right: true, why: 'Bleeding failed to stop or came back in 1 patient with the early TIPS and in 14 without.' },
           ],
         },
@@ -407,10 +407,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Paracentesis', why: 'It was the other way round.' },
             { text: 'Diuretics', right: true, why: 'Ascites also cleared more often with paracentesis: 96.5% against 72.8% on diuretics.' },
-            { text: 'No difference', why: 'One arm had far more.' },
-            { text: 'Too few to tell', why: 'The gap was large enough to count.' },
+            { text: 'Paracentesis', why: 'A fair worry, with liters coming off at once. But encephalopathy, renal impairment and electrolyte disturbances came with the diuretics.' },
+            { text: 'No difference', why: 'Survival and readmission did not differ, which is easy to remember. Complications in the first stay did.' },
+            { text: 'Too few to tell', why: 'A fair doubt with 117 patients, but the gap in complications was far too wide to be chance.' },
           ],
         },
       },
@@ -449,9 +449,9 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Nothing different', why: 'The kidneys and the sodium differed.' },
+            { text: 'Nothing different', why: 'Without albumin, urea nitrogen, renin and aldosterone rose and serum sodium fell.' },
+            { text: 'Fewer complications', why: 'Leaving albumin out brought more of them: 11 of 53 developed renal impairment or severe hyponatremia, against 1 of 52.' },
             { text: 'More renal impairment or low sodium', right: true, why: 'Survival was similar in the two groups.' },
-            { text: 'Fewer complications', why: 'It was the other way round.' },
             { text: 'More deaths', why: 'Survival was similar. The kidneys and the sodium differed.' },
           ],
         },
@@ -491,10 +491,10 @@ const HISTORY_DATA: CopiedDeck = {
         commit: {
           kind: 'choose',
           options: [
-            { text: 'Almost none', why: 'More than that.' },
-            { text: 'One in ten', why: 'That was with albumin added.' },
+            { text: 'Almost none', why: 'SBP often injures the kidney even when the antibiotic works: 33% developed renal impairment on cefotaxime alone.' },
+            { text: 'One in ten', why: 'That is the albumin arm, 10%. On cefotaxime alone it was 33%.' },
             { text: 'One in three', right: true, why: 'The infection resolved in nearly all of both arms, so the antibiotic was not the difference.' },
-            { text: 'Two in three', why: 'Fewer than that.' },
+            { text: 'Two in three', why: 'Renal impairment developed in 21 of 63, or 33%.' },
           ],
         },
       },

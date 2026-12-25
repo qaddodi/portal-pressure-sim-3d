@@ -76,13 +76,13 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
+              text: "His first hemoglobin",
+              why: "The first hemoglobin can be near normal even after a large bleed. It may fall as plasma volume recovers.",
+            },
+            {
               text: "Heart rate and blood pressure",
               why: "He loses whole blood, red cells and plasma together, so the hemoglobin barely moves at first. The pulse and the pressure move now.",
               right: true,
-            },
-            {
-              text: "His first hemoglobin",
-              why: "The first hemoglobin can be near normal even after a large bleed. It may fall as plasma volume recovers.",
             },
             { text: "The lactate alone", why: "A raised lactate supports shock, but the vital signs come first and change first." },
           ],
@@ -118,17 +118,17 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
-              text: "Octreotide and ceftriaxone now",
-              why: "Both start at presentation, with IV access and resuscitation (Baveno VIII 5.7, 5.10). The endoscopy comes once he is resuscitated.",
-              right: true,
-            },
-            {
               text: "Endoscopy first, drugs after",
               why: "The drugs do not wait for the endoscope. It follows resuscitation, {fact:endoscopy.within-12-hours} (5.18).",
             },
             {
               text: "Plasma to correct the INR",
               why: "Plasma does not correct the coagulopathy of cirrhosis, and its volume raises the portal pressure (5.23).",
+            },
+            {
+              text: "Octreotide and ceftriaxone now",
+              why: "Both start at presentation, with IV access and resuscitation (Baveno VIII 5.7, 5.10). The endoscopy comes once he is resuscitated.",
+              right: true,
             },
           ],
         },
@@ -275,16 +275,16 @@ const BLEED_72H_DATA: CopiedDeck = {
         commit: {
           kind: "choose",
           options: [
+            { text: "No, the bands stopped it", why: "The criterion is what the endoscopist saw, not whether banding worked (5.31)." },
+            {
+              text: "Only if he bleeds again",
+              why: "That was the old way. In García-Pagán's trial, 7 patients needed a TIPS after failing drugs and banding, and 4 of them died.",
+            },
             {
               text: "Yes, within {fact:tips.window.max}",
               why: "Child–Pugh B above 7 with active bleeding at endoscopy meets Baveno VIII 5.31: a covered TIPS within {fact:tips.window.max}, "
                 + "ideally {fact:tips.within-24-hours}.",
               right: true,
-            },
-            { text: "No, the bands stopped it", why: "The criterion is what the endoscopist saw, not whether banding worked (5.31)." },
-            {
-              text: "Only if he bleeds again",
-              why: "That was the old way. In García-Pagán's trial, 7 patients needed a TIPS after failing drugs and banding, and 4 of them died.",
             },
           ],
         },
@@ -326,14 +326,14 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
+              text: "No, the window has closed",
+              why: "Baveno VIII keeps a late window (5.32): {fact:tips.within-1-week} for him, {fact:tips.within-2-weeks} for Child–Pugh C.",
+            },
+            {
               text: "Yes, within a week",
               why: "Baveno VIII 5.32: {fact:tips.within-1-week} for Child–Pugh B above 7 with active bleeding, "
                 + "{fact:tips.within-2-weeks} for C 10 to 13. It rests on low-grade evidence.",
               right: true,
-            },
-            {
-              text: "No, the window has closed",
-              why: "Baveno VIII keeps a late window (5.32): {fact:tips.within-1-week} for him, {fact:tips.within-2-weeks} for Child–Pugh C.",
             },
             {
               text: "Only if he is Child–Pugh C",
@@ -375,11 +375,6 @@ const BLEED_72H_DATA: CopiedDeck = {
           kind: "choose",
           options: [
             {
-              text: "Treatment failure",
-              why: "Rebleeding {fact:interval.within-5-days} counts as treatment failure (Baveno VIII 5.16).",
-              right: true,
-            },
-            {
               text: "A new bleed",
               why: "A rebleed {fact:interval.within-5-days} of the first bleed counts as treatment failure, not a new episode (5.16).",
             },
@@ -387,6 +382,11 @@ const BLEED_72H_DATA: CopiedDeck = {
               text: "A banding ulcer to watch",
               why: "A banding ulcer can bleed (5.47), but {fact:interval.within-5-days} any rebleed counts as treatment failure (5.16), and "
                 + "nobody watches it.",
+            },
+            {
+              text: "Treatment failure",
+              why: "Rebleeding {fact:interval.within-5-days} counts as treatment failure (Baveno VIII 5.16).",
+              right: true,
             },
           ],
         },
@@ -422,12 +422,12 @@ const BLEED_72H_DATA: CopiedDeck = {
         commit: {
           kind: "choose",
           options: [
+            { text: "Band again, keep hour 84", why: "This is treatment failure, not a new bleed (5.16). It calls for a salvage TIPS now (5.36)." },
             {
               text: "A TIPS now",
               why: "Failure to control the bleed with drugs and endoscopy is best managed by a salvage TIPS (Baveno VIII 5.36).",
               right: true,
             },
-            { text: "Band again, keep hour 84", why: "This is treatment failure, not a new bleed (5.16). It calls for a salvage TIPS now (5.36)." },
             {
               text: "Balloon, then wait",
               why: "A covered esophageal stent, or a balloon if none, is a bridge to the TIPS, not the treatment (5.35).",

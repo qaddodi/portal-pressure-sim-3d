@@ -20,5 +20,6 @@ export function skinsCurrent(): boolean {
 export function ensureSkinsBaked(): void {
   if (skinsCurrent()) return;
   const r = spawnSync(process.execPath, [here('../scripts/bake-skins.mjs')], { stdio: 'inherit' });
-  if (r.status !== 0 || !skinsCurrent()) throw new Error('the baked skins could not be made (node scripts/bake-skins.mjs), so the scene would remesh every vessel live');
+  // (the bake skips by its signature and leaves the file times alone, so on a fresh checkout current files can look older than their code)
+  if (r.status !== 0 || !['skins.bin', 'circuit-skins.bin'].every((n) => existsSync(here(`../public/anatomy/${n}`)))) throw new Error('the baked skins could not be made (node scripts/bake-skins.mjs), so the scene would remesh every vessel live');
 }

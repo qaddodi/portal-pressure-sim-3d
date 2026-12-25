@@ -37,6 +37,13 @@ test('the Gate workflow runs on integration pushes, writes a status, and runs th
   for (const s of steps.map(obj)) assert.ok(!/--no-verify|continue-on-error: true.*gate/.test(String(s.run ?? '')), 'nothing skips the gate');
   // (the gate ends itself inside its cap and names what was running; the runner's own limit only stops a hung one, so it stands at least ten minutes over the cap)
   assert.ok(Number(obj(obj(g.jobs).gate)['timeout-minutes']) * 60 >= CAP_SECONDS + 600, 'the workflow outlasts the gate\'s cap');
+  // (the browser job runs both engines on the planned commit, and the verdict reads its result: a job that could fail unseen is no check)
+  const browser = obj(obj(g.jobs).browser), walk = (browser.steps as Yaml[]).map(obj);
+  assert.deepEqual(obj(obj(browser.strategy).matrix).browser, ['chromium', 'webkit']);
+  assert.ok(walk.some((s) => String(s.run ?? '').includes('browser-check.mjs --browser ${{ matrix.browser }}')));
+  assert.equal(obj(walk.find((s) => String(s.uses).startsWith('actions/checkout@'))!.with).ref, '${{ needs.plan.outputs.head }}');
+  assert.ok((obj(obj(g.jobs).verdict).needs as Yaml[]).includes('browser'));
+  assert.equal(obj(read.env).GATE_BROWSER, '${{ needs.browser.result }}');
 });
 
 test('main\'s build can read the gate status, and a finished bake runs the gate again so PARTIAL does not stay amber', () => {

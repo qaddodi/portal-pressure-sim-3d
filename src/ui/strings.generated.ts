@@ -2219,7 +2219,7 @@ export const UI = {
    "summary": "The Sarin classes, carvedilol before a first bleed, cyanoacrylate, TIPS and balloon-occluded retrograde transvenous obliteration (BRTO) after one, and the varix that follows splenic vein thrombosis.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 9
+   "minutes": 14
   },
   {
    "id": "hvpg",
@@ -2273,7 +2273,7 @@ export const UI = {
    "summary": "The lobule from portal tract to central vein, the point in it where each disease adds resistance, and what the wedged pressure reflects at each site.",
    "topic": "more",
    "level": "foundation",
-   "minutes": 9
+   "minutes": 16
   },
   {
    "id": "masld",
@@ -2300,7 +2300,7 @@ export const UI = {
    "summary": "Schistosomiasis and porto-sinusoidal vascular disorder (PSVD): varices and splenomegaly with normal liver stiffness and a normal HVPG, because the resistance is in the portal tracts.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 8
+   "minutes": 16
   },
   {
    "id": "next-bleed",
@@ -2337,7 +2337,7 @@ export const UI = {
    "summary": "Prehepatic resistance from PVT: acute thrombosis on Doppler, a normal HVPG and high PPG, cavernous transformation, then PVT in cirrhosis: bland or tumor, and six months of anticoagulation.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 10
+   "minutes": 18
   },
   {
    "id": "recompensation",
@@ -2418,7 +2418,7 @@ export const UI = {
    "summary": "TIPS Doppler: the pre-TIPS baseline, a patent stent, aliasing, and a stenosed stent with its velocity jet, with the vessels colored by velocity and direction.",
    "topic": "more",
    "level": "advanced",
-   "minutes": 8
+   "minutes": 14
   },
   {
    "id": "treatment",

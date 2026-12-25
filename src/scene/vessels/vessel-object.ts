@@ -10,6 +10,7 @@ import { PALETTES, type Palette } from '../palette.ts';
 import { VESSEL_FS, VESSEL_VS } from './shaders.ts';
 import type { BloodShared } from '../blood/field.ts';
 import { CLOT_TONES } from '../disease/clot-uniforms.ts';
+import { CHEV_UNIFORMS } from '../blood/chevron-glsl.ts';
 import type { MapGuest } from '../circuit/map-sewn.ts';
 import { LENS_SHARED, LENS_TOKENS } from '../lenses/tokens.ts';
 import type { LookId } from '../palette.ts';
@@ -163,10 +164,13 @@ export class VesselObject extends CelObject {
         hiEnds: { value: new Vector2(HI_NONE, HI_NONE) }, hiFade: { value: 1 }, hiPx: { value: 1.6 },
         markDark: { value: rawColor(LENS_SHARED.chevron) }, markLight: { value: rawColor(LENS_SHARED.chevronLight) }, markRev: { value: rawColor(LENS_TOKENS.light.flowReversed) },
         circT: circuit.circT, circRot: circuit.circRot, circM: circuit.circM, circTrack: circuit.circTrack, circTrackSize: circuit.circTrackSize, circRow: { value: -1 }, circFlat: { value: 0 }, circAnchA: { value: new Vector3() }, circAnchC: { value: new Vector3() }, circBoost: circuit.circBoost, circPerPx: circuit.circPerPx, circW: { value: new Vector4(...(opts.circW ?? circuitWidth(opts.widthKind))) }, circCap: { value: new Vector2(opts.circCap?.[0] ?? 0, opts.circCap?.[1] ?? 0) },
-        glowK: { value: 1 }, fadeMode: { value: 0 }, fadeA: { value: new Vector4(0, 1, 1, 1) }, fadeLine: { value: new Vector4(0, 0, 0, 1) }, fadeKeep: { value: 0 }, mapFade: { value: new Vector3(0, 1, 0) }, cavaEnd: { value: new Vector2(0, 1) }, cavaCut: { value: 0 }, cavaA: { value: 1 }, solidK: { value: 1 }, veilK: { value: 1 }, cavaRef: { value: new Vector2(0, 1) },
+        glowK: { value: 1 }, fadeMode: { value: 0 }, fadeA: { value: new Vector4(0, 1, 1, 1) }, fadeLine: { value: new Vector4(0, 0, 0, 1) }, fadeKeep: { value: 0 },
+        mapFade: { value: new Vector3(0, 1, 0) }, cavaEnd: { value: new Vector2(0, 1) }, cavaCut: { value: 0 }, cavaA: { value: 1 },
+        solidK: { value: 1 }, veilK: { value: 1 }, veilCopy: { value: 0 }, cavaRef: { value: new Vector2(0, 1) },
         lensUse: { value: this.artery ? 0 : 1 }, streamTex: blood.streamTex, chainTex: blood.chainTex, projY: blood.projY, dpr: blood.dpr, casingA: { value: 0.64 }, quietK: { value: 0 }, wedge: { value: new Vector4(0, 0.02, 0.6, 0) }, wedgeD: { value: new Vector4(0, 0, -1, 0.02) }, wedgeCol: { value: new Color() }, pageCol: { value: new Color() }, casingCircA: { value: 0.64 }, inkColorCirc: { value: new Color() }, rimInk: { value: new Vector4(0, 0, 0, 0) }, widthKind: { value: opts.widthKind }, lensIndex: { value: opts.lensIndex }, smokeOn: { value: 0 },
         lensGradA: lens.lensGradA, lensLaneA: lens.lensLaneA, lensModeA: lens.lensModeA, lensRawA: lens.lensRawA, lensGradB: lens.lensGradB, lensLaneB: lens.lensLaneB, lensModeB: lens.lensModeB, lensRawB: lens.lensRawB,
         laneColA: lens.laneColA, laneColB: lens.laneColB, lensMix: lens.lensMix,
+        ...CHEV_UNIFORMS,
         ...vdbgUniforms('tube'),   // (the inspector's view of the tubes: none without ?inspect, debug-view.ts)
         // (the organ veil: organ-veil/, one set shared by every vessel; ovlSink is the vessel's own, the occlusion table's)
         tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC, ovlSink: { value: 0 },
@@ -607,7 +611,8 @@ export class VesselObject extends CelObject {
     // (the occlusion table's cava rule: where an organ covers it on screen the veil reads it as deep behind the organ, whatever the depth says; scene/compositor.ts OCCLUSION)
     this.toon.uniforms.ovlSink!.value = sinks(this.edge?.id ?? '') ? 1 : 0;
     const mat = markVesselStencil(markBlends(new ShaderMaterial({ name: 'vessel veil', vertexShader: this.toon.vertexShader, fragmentShader: this.toon.fragmentShader,
-        uniforms: this.toon.uniforms, precision: 'highp', side: VESSEL_SIDE, transparent: false, depthWrite: true, defines: { VEIL: 1, ...vdbgDefines() } })));
+        uniforms: { ...this.toon.uniforms, veilCopy: { value: 1 } }, precision: 'highp', side: VESSEL_SIDE, transparent: false, depthWrite: true, defines: vdbgDefines() })));
+    mat.userData.veil = true;
     if (this.tip) setBlendState(mat, true);   // (a fade zone blends; nothing else does)
     const mesh = new Mesh(this.toonMesh.geometry, mat);
     mesh.matrixAutoUpdate = true; mesh.renderOrder = VEIL_ORDER; this.bounds.add(mesh, this.reach);

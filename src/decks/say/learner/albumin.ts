@@ -1,5 +1,6 @@
 // Albumin: when to give it: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
   case: {
@@ -49,7 +50,9 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
       + 'continued for the duration of therapy. '
       + '¶ In the US the infusion is off label. The labeled dose is {fact:terlipressin.label.dose} as a slow IV bolus {fact:terlipressin.label.every}, reviewed on '
       + 'day 4 against the creatinine, for no more than 14 days. It is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing '
-      + 'ischemia. Source: Baveno VIII 6.18 to 6.20; Liu 2025.',
+      + 'ischemia. '
+      + HRS_AKI + ' '
+      + 'Source: Baveno VIII 6.18 to 6.20; Liu 2025.',
   },
   'terli-alb': {
     title: 'Albumin with terlipressin',

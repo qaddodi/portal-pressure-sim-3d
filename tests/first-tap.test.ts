@@ -62,11 +62,11 @@ test('each fluid the model makes is given to the room as the model makes it, to 
     assert.equal(tenth(g.salb - g.aalb), x.saag, `${id}: the map's SAAG is the question's`);
     assert.equal(g.tp, x.tp, `${id}: the map's protein is the question's`);
   }
-  // the infected fluid is the cirrhotic fluid again: the model has no white cells, and the slide says so
+  // the infected fluid is the cirrhotic fluid again: the model has no white cells, and the slide's notes say so
   const ci = d.slides.findIndex((s) => s.id === 'cirrhosis'), ii = d.slides.findIndex((s) => s.id === 'infection');
   assert.equal(tenth((fps[ci + 1] as Record<string, number>).saag), tenth((fps[ii + 1] as Record<string, number>).saag));
-  assert.match(d.slides[ii]!.line ?? '', /no white cells/);
-  for (const id of ['peritoneum', 'tb']) assert.match(d.slides.find((s) => s.id === id)!.line ?? '', /no peritoneum/);
+  assert.match(String(d.slides[ii]!.notes), /no white cells/);
+  for (const id of ['peritoneum', 'tb']) assert.match(String(d.slides.find((s) => s.id === id)!.notes), /no peritoneum/);
 });
 
 // (cards enter the stack in a layout effect, which a server render does not run: hand the wanted card over on the first render, as tests/deck-interact.test.ts does)

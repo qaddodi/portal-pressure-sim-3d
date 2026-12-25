@@ -397,6 +397,7 @@ uniform float fadeMode;   // (the tip fade's mode and its (from, to, alpha at fr
 uniform vec4 fadeA;
 uniform float solidK;    // a vessel drawn behind the organs: how much of its solid copy (drawn with the organs, hidden by one in front) shows: 1 for every other vessel (Settings > Hide vessels behind organs)
 uniform float veilK;     // and of its veil copy (drawn over the organs, shown through them)
+uniform float veilCopy;  // 1 on the veil copy's own draw: a uniform, not a define, so the copy and the tube are one program
 uniform float cavaA;     // the cava's opacity where the vein joins it: the vein's own comes to it at the wall (no step in alpha)
 uniform vec2 cavaRef;    // the cava piece's lens index and the share along it where the vein joins: the colour the vein takes on
 uniform vec2 skinCut;   // junction skins (skin/types.ts, WP4): the tube is drawn only between u = skinCut.x and u = skinCut.y; past either the skin (one welded mesh at the junction) takes over. (-1, 2): no cut, every branch it guards a no-op
@@ -711,12 +712,10 @@ void main() {
   covC *= cavA;   // (plan 34e: a clot is never inside the cava: cut along the wall's own line with the vein, so its tone never paints over the wall's pixel of anti-aliasing)
   fadeHere = mix(fadeHere, vFade, covC);   // (plan 34b: the cava's opacity ramp is lifted in the clot's own pixels, before the dither and every fade discard: a thrombus is not the cava)
   if (cavA < 0.004) DROP(10);
-#ifdef VEIL
-  fadeHere *= veilK;
-#elif defined(SHADOW)
-  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
+#ifndef SHADOW
+  fadeHere *= veilCopy > 0.5 ? veilK : solidK;
 #else
-  fadeHere *= solidK;
+  fadeHere *= max(solidK, veilK);   // (the band follows whichever copy of the vessel is showing)
 #endif
 #ifdef GLOW
   // THE GLOW'S MASK (glow.ts, glow-fx.ts): the picked vessel as it is drawn, in its colour as drawn, weighted by the pick's weight vHi (nothing at the vein's outer ends) and by its fades: premultiplied, painted into the mask texture

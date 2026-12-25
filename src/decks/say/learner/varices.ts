@@ -1,5 +1,6 @@
 // Collaterals and varices: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const VARICES: Readonly<Record<string, LearnerFields>> = {
   collat: {
@@ -126,7 +127,9 @@ export const VARICES: Readonly<Record<string, LearnerFields>> = {
       + 'carvedilol. The second found no difference, but it was too small to exclude one. Neither found that banding was better. '
       + '¶ A patient who already has ascites benefits as well. Carvedilol is reduced or stopped when the systolic pressure stays {fact:carvedilol.hold.sbp} or the '
       + 'mean arterial pressure is {fact:carvedilol.hold.map}, or with HRS-AKI. The “Carvedilol, from the first visit to stopping” talk follows one patient through '
-      + 'this treatment. Source: Baveno VIII 3.15, 3.18, 3.19, 4.4, 4.6; AASLD 2024; Brujats and Villanueva 2024.',
+      + 'this treatment. '
+      + HRS_AKI + ' '
+      + 'Source: Baveno VIII 3.15, 3.18, 3.19, 4.4, 4.6; AASLD 2024; Brujats and Villanueva 2024.',
   },
   secondary: {
     title: 'Prevention of rebleeding',

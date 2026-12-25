@@ -2,6 +2,7 @@
 import type { CopiedDeck } from './types.ts';
 import { CARV_SIN, FORWARD } from '../shared-slides.ts';
 import { expandFactsIn } from '../../clinical/expand.ts';
+import { HRS_AKI } from '../hrs-aki.ts';
 
 const CARVEDILOL_DATA: CopiedDeck = {
  "id": "carvedilol",
@@ -163,7 +164,9 @@ const CARVEDILOL_DATA: CopiedDeck = {
      "along the line. That arterial inflow is not portal vein flow; in advanced cirrhosis much of it bypasses the liver through collaterals, so the " +
      "portal vein can carry less while the inflow rises. Beta-blockers act on a circulation that is already vasodilated: Baveno VIII advises reducing or " +
      "stopping carvedilol and the other NSBBs when the systolic pressure stays {fact:carvedilol.hold.sbp} or the MAP {fact:carvedilol.hold.map}, or in " +
-     "HRS-AKI, and restarting them once HRS-AKI has resolved or the pressure has recovered. Sources: AASLD 2024, Figure 2; Baveno VIII 4.6, 4.7.",
+     "HRS-AKI, and restarting them once HRS-AKI has resolved or the pressure has recovered. "
+       + HRS_AKI + " "
+       + "Sources: AASLD 2024, Figure 2; Baveno VIII 4.6, 4.7.",
   },
   {
    ...CARV_SIN,
@@ -449,7 +452,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
      + "cannot receive one of the two continues the other. Sources: Baveno VIII 4.8, 4.9, 4.10; AASLD 2024.",
    "ask": [
     "A woman on carvedilol bleeds from esophageal varices. Do you stop the carvedilol?",
-    "No. Carvedilol with EVL is first-line after a bleed, whether or not she took carvedilol before (Baveno VIII 4.8)."
+    "It is held while she is actively bleeding, then restarted. Carvedilol with EVL stays first-line after a bleed (Baveno VIII 4.8)."
    ]
   },
   {

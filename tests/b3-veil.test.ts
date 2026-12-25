@@ -7,10 +7,12 @@ import { BACK_EDGES } from '../src/scene/anatomy/source.ts';
 import { CAVA_LIKE } from '../src/scene/vessels/fades.ts';
 import { FAINT_ONLY_LAYER } from '../src/scene/vessels/vessel-object.ts';
 import { VESSEL_FS } from '../src/scene/vessels/shaders.ts';
+import type { Mesh, ShaderMaterial } from 'three';
+import { programKey } from '../src/scene/materials/program-key.ts';
 
 const s = new CelScene();
-const matsOf = (c: unknown): { defines?: Record<string, unknown>; transparent: boolean; depthWrite: boolean; polygonOffset: boolean; stencilWrite: boolean }[] => { const m = (c as { material?: unknown }).material; return (Array.isArray(m) ? m : m ? [m] : []) as never; };
-const veilAll = (id: string) => s.vesselObject(id)!.group.children.filter((c) => matsOf(c).some((m) => m.defines?.VEIL));
+const matsOf = (c: unknown): { userData: { veil?: boolean }; transparent: boolean; depthWrite: boolean; polygonOffset: boolean; stencilWrite: boolean }[] => { const m = (c as { material?: unknown }).material; return (Array.isArray(m) ? m : m ? [m] : []) as never; };
+const veilAll = (id: string) => s.vesselObject(id)!.group.children.filter((c) => matsOf(c).some((m) => m.userData.veil));
 /** The copy over the organs: one mesh, the body then the ink. */
 const veilMeshes = (id: string) => veilAll(id);
 
@@ -59,4 +61,15 @@ test('the copy over the organs is the vessel\'s own one draw: an opaque (outside
     assert.equal(ms[0]!.transparent, (s.vesselObject(id)!.toon.uniforms.fadeMode!.value as number) > 0); assert.equal(ms[0]!.depthWrite, true);
     assert.equal(ms[0]!.stencilWrite, true, 'it writes the vessel bit (never tests it), for the crossing shadow only');
   }
+});
+
+// (25 Dec review F5: the veil was a second 61 KB program differing by one define)
+test('the veil is drawn by the tube\'s own program, told apart by one uniform', () => {
+  const id = [...BACK_EDGES].find((e) => s.vesselObject(e) && veilMeshes(e).length)!;
+  const o = s.vesselObject(id)!, [veil] = veilMeshes(id) as unknown as Mesh[];
+  const mat = veil!.material as ShaderMaterial, tube = o.toon;
+  assert.equal(programKey(veil!, mat), programKey(o.toonMesh, tube));
+  assert.equal(mat.uniforms.veilCopy!.value, 1);
+  assert.equal(tube.uniforms.veilCopy!.value, 0);
+  assert.equal(mat.uniforms.solidK, tube.uniforms.solidK, 'every other uniform is the tube\'s own object');
 });

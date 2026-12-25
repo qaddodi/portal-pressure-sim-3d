@@ -8,6 +8,7 @@
 // arm (1, 0, 0)) draws only its front copy, as before, and a skin is never visible where its arms are not: it has no visibility of its own, it inherits the arms' shares, fades, layers and grow state.
 import { projectAxes } from './axis-place.ts';
 import { FINE, curveOf, fineInto } from './fine-axis.ts';
+import { CHEV_UNIFORMS } from '../../blood/chevron-glsl.ts';
 import { ORDER, SKIN_COPY_LAYER, SKIN_COPY_ORDER, sinks } from '../../compositor.ts';
 import { WEDGE_ABSENT } from '../wedge-glsl.ts';
 import { facetSag } from './facet-sag.ts';
@@ -166,6 +167,7 @@ export class SkinObject implements SkinDraw {
       armAxisP: { value: armAxisP }, axFine: { value: fine }, axPx: { value: axPx }, axRow: { value: axRow }, armToJ: { value: armToJ }, skinKW: { value: this.kw.setX(skinKOf(skin.junction.arms)) },
       
       // (the Circuit's own skins (circuit/skins.ts) are the same programs as the body's: the map's units, with the sign flipped, are skinKW.w, so a map skin compiles nothing the body's skins have not)
+      ...CHEV_UNIFORMS,
       ...vdbgUniforms('skin'),   // (the inspector's view of the skins: none without ?inspect, debug-view.ts)
       tOrgCol: ORGAN_VEIL_U.tOrgCol, tOrgDep: ORGAN_VEIL_U.tOrgDep, ovlP: ORGAN_VEIL_U.ovlP, ovlC: ORGAN_VEIL_U.ovlC,   // (the organ veil, the tube's own rule: organ-veil/)
       // (a skin with a cava arm reads the veil as the cava does, so the junction shows no patch where the trunk is veiled: the occlusion table, scene/compositor.ts)

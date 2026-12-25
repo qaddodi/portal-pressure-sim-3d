@@ -1,5 +1,6 @@
 // Ascites: why it forms and how it is treated: the printed Lecture notes in the manner of a physiology textbook (Mohammad, 23 Dec 2026; docs/decisions.md). The slides keep the talk's own words.
 import type { LearnerFields } from '../learner.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 export const ASCITES: Readonly<Record<string, LearnerFields>> = {
   start: {
@@ -181,7 +182,9 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'because blood collects in the splanchnic circulation. The fall activates the renin–angiotensin–aldosterone system, the sympathetic nervous system and '
       + 'vasopressin, and the plasma volume expands. The arteries remain underfilled even so, because the added volume stays in the dilated splanchnic vessels and '
       + 'leaks into the peritoneal cavity. The stimulus to retain sodium therefore continues. ¶ In this patient the renal retention of sodium depends on the '
-      + 'arterial pressure and on the sinusoidal pressure gradient. The urine sodium and the renin follow both. Source: AASLD 2024, Figure 2; Badura 2023; '
+      + 'arterial pressure and on the sinusoidal pressure gradient. The urine sodium and the renin follow both. '
+      + HRS_AKI + ' '
+      + 'Source: AASLD 2024, Figure 2; Badura 2023; '
       + 'Trebicka and Garcia-Tsao 2025.',
   },
   diuretics: {
@@ -250,10 +253,10 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'antibiotics are started promptly. Short-term albumin is given in SBP, in AKI above stage 1A and after large-volume paracentesis. After an episode of SBP, '
       + 'antibiotic prophylaxis should be considered to prevent a recurrence, and it is stopped if the patient recompensates. '
       + '¶ Hepatorenal syndrome with acute kidney injury (HRS-AKI) develops when the arterial vasodilation is severe and the kidneys are intensely vasoconstricted. '
-      + 'Terlipressin constricts the splanchnic arterioles and raises the arterial pressure. It is preferably given as a continuous infusion starting at '
-      + '{fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses. The US label instead gives {fact:terlipressin.label.dose} '
-      + 'by slow IV bolus {fact:terlipressin.label.every}, and not while the oxygen saturation is {fact:terlipressin.label.spo2}. Serum sodium is monitored because '
-      + 'of the risk of hyponatremia. Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated. Transplant evaluation '
+      + 'Terlipressin constricts the splanchnic arterioles and raises the arterial pressure. The US label gives {fact:terlipressin.label.dose} by slow IV bolus '
+      + '{fact:terlipressin.label.every}, with a boxed warning for respiratory failure, and not while the oxygen saturation is {fact:terlipressin.label.spo2}. Baveno '
+      + 'VIII prefers a continuous infusion starting at {fact:terlipressin.dose-2-to-3-mg} in 24 hours, which causes fewer adverse events than boluses. Serum sodium '
+      + 'is monitored because of the risk of hyponatremia. Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated. Transplant evaluation '
       + 'follows. '
       + '¶ Hepatic hydrothorax is usually right-sided and is treated as ascites, with a TIPS when it is refractory. A chest tube is avoided. '
       + '¶ In further decompensation a PPI is withdrawn unless there is a clear indication. Nonselective beta-blockers are dose-reduced or stopped when the systolic '

@@ -1,6 +1,7 @@
 // The deck "recompensation" as it is, field for field. The 3D fields are derived from it in ../plan.ts.
 import type { CopiedDeck } from '../types.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 const RECOMPENSATION_DATA: CopiedDeck = {
  "id": "recompensation",
@@ -94,7 +95,8 @@ const RECOMPENSATION_DATA: CopiedDeck = {
     + "{fact:figure.within-1-year}, SBP or HRS-AKI; after a variceal bleed, rebleeding; after OHE, recurrent OHE. "
     + "Recompensation runs back from the decompensated stages: the cause removed, controlled or suppressed, no ascites off diuretics, no HE off treatment and "
     + "no rebleeding if bleeding was a decompensating event, all for {fact:interval.gt-6-months} in a row, and Child–Pugh A5 or A6. "
-    + "The next slides take him down to the third and back.",
+    + "The next slides take him down to the third and back. "
+    + " " + HRS_AKI,
    "ask": [
     "What separates the two stages of compensated cirrhosis?",
     "Whether clinically significant portal hypertension (CSPH) is present: an HVPG {fact:csph.hvpg}, or an LSM {fact:lsm.rulein} (viral or alcohol-related "

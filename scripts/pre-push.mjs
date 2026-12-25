@@ -55,6 +55,8 @@ const json = (/** @type {string} */ f, /** @type {any} */ d) => { try { return J
 // (a server share is never short: it is where everything the short check leaves out runs)
 const short = !shard && !['--full', '--deep', '--all', '--bake'].some(flag);
 const SHORT_FILE_SECONDS = 120;
+/** A changed file that can change what a browser shows. */
+const ON_SCREEN = /^(src\/|public\/|index\.html|vite\.config|package-lock\.json|scripts\/browser-)/;
 
 // the hard cap: nothing waits forever (children are killed with it)
 const running = new Set();
@@ -288,6 +290,13 @@ const [typecheckOk, lintOk] = checkResults;   // (undefined on a shard that runs
 const total_s = secs();
 // The trial build (short only): what the deploy would fail on, a push learns here.
 if (short) { checkNames.push('build'); checkResults.push(await step('trial build', ['scripts/build.mjs'], { env: { PPS_BAKES_ELSEWHERE: '1', VITE_CHANNEL: 'preview', VITE_BUILD: 'local@check' } })); }
+// The app that build made, opened in a real browser with the figure drawn (scripts/browser-check.mjs): only a change that can reach the screen, under its own limit.
+if (short && checkResults.at(-1) && changed.some((f) => ON_SCREEN.test(f))) {
+  clearTimeout(cap);
+  const r = await node('browser check', ['scripts/browser-check.mjs', '--quick', '--cap', '360'], { inherit: true, limit: 420 });
+  if (r.code === 2) say('pre-push: NOT RUN, the browser check could not start here (above). The server gate runs it after the push: read gate/quality.');
+  else { say(`${r.code === 0 ? 'ok  ' : 'FAIL'} browser check (${r.seconds.toFixed(1)} s)`); checkNames.push('browser'); checkResults.push(r.code === 0); }
+}
 // The speed guard (docs/speed-guard.md) runs last, so nothing else is timing beside it, under its own limit and not the tests' cap; on the server it is shard 1's.
 if (!short && (!shard || shard.index === 1)) { clearTimeout(cap); checkNames.push('speed'); checkResults.push(await step('speed guard', ['scripts/speed-guard.mjs', '--base', fork], { limit: 900 })); }
 const checksOk = checkResults.every(Boolean);

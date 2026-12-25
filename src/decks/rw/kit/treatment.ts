@@ -3,6 +3,7 @@ import type { CopiedDeck } from '../types.ts';
 import { CARV_SIN } from '../../shared-slides.ts';
 import { expandFactsIn } from '../../../clinical/expand.ts';
 import { limitLine } from '../../../clinical/model-limits.ts';
+import { HRS_AKI } from '../../hrs-aki.ts';
 
 // The treatments as the "Compared" slides name them: the slide each one's state comes from, its name and its short name on the plane.
 const TREATMENTS = [['prop', 'Propranolol', 'Prop.'], ['carv', 'Carvedilol', 'Carv.'], ['terli', 'Terlipressin', 'Terli.'], ['oct', 'Octreotide', 'Oct.'], ['vs', 'TIPS', '']] as const;
@@ -192,7 +193,8 @@ const TREATMENT_DATA: CopiedDeck = {
      + "bleed from large varices and, with EVL, rebleeding. About a third to a half of patients achieve a protective HVPG fall. In refractory ascites with "
      + "hypotension or hepatorenal syndrome with acute kidney injury (HRS-AKI), the dose is reduced or stopped. This is a starting dose: the heart rate falls "
      + "to about 73 bpm, and the lower portal flow narrows the mesenteric and portal veins. The percent fall is measured from the untreated patient; because "
-     + "she has never bled, the response rule is the one that applies before a bleed.",
+     + "she has never bled, the response rule is the one that applies before a bleed. "
+     + " " + HRS_AKI,
    "ask": [
     "How is propranolol titrated?",
     "To a resting heart rate of 55 to 60 bpm, keeping systolic blood pressure {fact:pressure.gt-90-mmhg}."
