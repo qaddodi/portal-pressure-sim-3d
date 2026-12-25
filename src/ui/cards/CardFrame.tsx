@@ -5,7 +5,7 @@ import { oneLineSize, glueFits, titleEms } from './title-breaks.ts';
 import { titleSecondPx, titleRatioFor } from '../layout/device.ts';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type PointerEventHandler, type MouseEvent } from 'react';
 import type { Rect } from '../layout/device.ts';
-import type { Entry } from './stack.ts';
+import { framePhase, type Entry } from './stack.ts';
 import { reduced, motionFor } from '../a11y/motion.ts';
 import { ARRIVE_CSS } from '../../clock/tween.ts';
 import { rail, GLIDE_MS, STAGGER, PARALLAX, RAIL_MS, IN_MS, OUT_DONE, RAIL_CSS, type Dir } from './rail.ts';
@@ -30,6 +30,7 @@ import { smallestPx } from './text-floor.ts';
 
 import { clock } from '../../clock/frame.ts';
 import { emptyOnly } from './card-zoom.ts';
+import { Standing } from '../live/standing.ts';
 interface Props {
   entry: Entry;
   /** Where the card goes (its height is the one measured; 0 until measured). */
@@ -73,6 +74,8 @@ interface Props {
   paged?: boolean;
   /** the card can still take another page (the opening card's outline, the quick check's questions): its fit does not zoom it, it is measured whole and the layer cuts it into one more page first */
   canPage?: boolean;
+  /** false from the render its slide goes in, before the card is marked leaving: what is in it keeps its last picture and words (live/standing.ts) */
+  stands?: boolean;
 }
 
 /** markLong (presenter.js): a title that sets in more than 2.4 lines is a long one and takes the smaller step (`.pz-h.long`, --s-big), so a long title never fills the card.
@@ -158,7 +161,7 @@ const PRE_CARD = (surface: string) => ({ className: `dk-pre-card ${surface}`, 'd
 
 /** One card: placed by transform, sized exactly to its content with a glide, invisible until its words are laid out, then it rises in. */
 // lint-ok long-line: the props of one signature, one more (canPage)
-export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false, top = false }: Props) {
+export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children, label, pointer, overflow, extra, onTap, visual, go = true, data = false, fresh = false, zoomable = false, swap = false, tuck = false, lift, vars, remeasure, paged = false, canPage = false, top = false, stands = true }: Props) {
   const vp = useUi((s) => s.vp);
   const r = CARD_R;
   const [atTop] = useState(top);   // (a new setting brings fresh cards, card-key.ts: a leaving card stays as it stood)
@@ -364,7 +367,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // as a slide lands). Before, the slide change re-measured it afresh, its room (a chart held to what the new words leave) changed its height, and the card glided to the new one.
   const stepKey = data ? dataStepOf(remeasure) : remeasure ?? '';
   const lockKey = `${entry.key}|${Math.round(rect.w)}|${stepKey}`;
-  if (go && ready && !gate.current) { gate.current = true; box.current = boxOf(box.current, { t: 'show', key: lockKey }).state; }
+  if (go && ready && !out && !gate.current) { gate.current = true; box.current = boxOf(box.current, { t: 'show', key: lockKey }).state; }
   now.current.live = live || gate.current;   // (a card sliding in is on screen: a change of its height glides, it never snaps)
   // THE HEIGHT IS LOCKED FROM THE FIRST FRAME THE CARD SHOWS (Mohammad, 25 Nov, third report: "teaching/instrument cards arrive in their final height, they do NOT grow ever"):
   // `hOn` is the height the card is drawn at. Once the card is let in it is the height it landed with for as long as its own step (lockKey) and the viewport stand: a plan that gives it more room later
@@ -401,7 +404,7 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   // the new height is in place: let go of the glide (cancelled here, after the commit, so no frame shows the full old card)
   useLayoutEffect(() => { committed(host, animH); }, [animH]);
 
-  const phase = out ? 'out' : ready && gate.current ? 'in' : 'wait';
+  const phase = framePhase(out, ready, gate.current);
   // A card that is going stays up, whole and readable, until the cards that replace it can come in (`go`: measured, fonts in), so no slide change shows an interval with nothing readable
   // (the old title gone, the case not yet there: review #14). Never for long: past HOLD_OUT_MS it goes anyway, and a card with nothing coming (the talk closing) is not held (go is not false).
   const [late, setLate] = useState(false);
@@ -422,7 +425,8 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
     const els = [card, plate], reduce = reduced();
     if (phase === 'in') rail.enter(els, { dir, delay: data ? STAGGER : 0, par, reduce, fresh, done: () => setLive(true) });
     else if (phase === 'out' && leave) rail.leave(els, { dir, par, reduce, done: () => onGone(entry.key) });
-  }, [phase, leave]);
+    else if (phase === 'wait' && out) onGone(entry.key);
+  }, [phase, leave, out]);
   useLayoutEffect(() => () => { const card = cardRef.current, plate = plateRef.current; if (card && plate) rail.forget([card, plate]); }, []);
   // (the net, if the clock never reports a landing)
   useEffect(() => {
@@ -455,7 +459,9 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
       <div ref={cardRef} data-glass className={`dk-card ${surface}`} data-card={entry.id} data-phase={phase} data-overflow={overflow || undefined}
         role="group" aria-label={label} onClick={onTap && emptyOnly(onTap)} data-zoomable={zoomable || undefined} data-visual={entry.id === 'title' ? 'outline' : entry.id === 'check' ? 'check' : entry.id === 'visual' ? visual || 'table' : undefined} style={{ ...({ '--cred-row': `${CRED_ROW}px` } as CSSProperties), height: ready ? (animH ?? hOn) : undefined, ...(bottomR != null ? { borderRadius: round(r) } : null) }} {...pointer}
         {...(pre ? PRE_CARD(surface) : null)}>
-        <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>{children}</div>
+        <div ref={innerRef} className={entry.id === 'ladder' || alone ? 'dk-in' : 'dk-in pz-text'} style={tuck ? { opacity: 0 } : undefined}>
+          <Standing.Provider value={!out && stands}>{children}</Standing.Provider>
+        </div>
         {/* the handle in the data card's foot (a touch screen, both cards up): a push up on the card puts it away. Every data card has it (the summary table's too: it docks the same way) */}
         {/* An iPhone's credit: one line in the card foot, in the same place on every slide, never over the words (`.pz-cred`; the foot's padding and the pill leave its row, plan.ts CRED_ROW) */}
         {/* (drawn only where its row is kept: plan.ts credRow on a phone and an upright iPad, every card with words on a sideways phone) */}

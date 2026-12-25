@@ -211,16 +211,31 @@ function mul3(p: number[], q: number[]): number[] {
   return o;
 }
 
+/** A name out of its room waits this long at most, after a flight, for the names to be placed (a tilt or a follow that never rests), ms. */
+const FLIGHT_WAIT_MS = 1600;
+
 /** A label's room (roomFade): 1 while its box stands clear of every card and inside the view, 0 once it touches one; eased over FADE.roomMs, with the air a label needs to come back (FADE.roomAir).
  *  The one rule for every label that rides the picture (the Anatomy's, the Circuit's, the Lobule's): a caption carried under a card or past the edge fades out whole, and is never seen cut. */
 export class RoomFade {
   private readonly m = new Map<string, number>();
+  private flewAt = -Infinity;
+  private back = true;
+  private readonly risen = new Set<string>();
+  /** The camera is flying by itself: a name carried out of its room stays out until the names are placed where it lands (`placed`), so it lands once.
+   *  It used to come back wherever the flight crossed a clear patch, and go again (25 Dec, motion review fault 7). A hand's own pan brings it back at once, as before. */
+  flight(now: number, flying: boolean, placed: boolean): void {
+    if (flying) this.flewAt = now; else if (placed) this.flewAt = -Infinity;
+    this.back = now - this.flewAt >= FLIGHT_WAIT_MS;
+  }
+  /** Whether the picture a crossing name leaves is drawn: not for a name that comes back from out of its room, which left nothing there. */
+  ghosts(id: string, crossing: boolean): boolean { if (!crossing) this.risen.delete(id); return crossing && !this.risen.has(id); }
   of(id: string, box: Box, view: Box, blockers: readonly Box[], dt: number): number {
     const was = this.m.get(id);
     const air = (was ?? 1) >= 0.5 ? 0 : FADE.roomAir;
     let ok = box.x0 >= view.x0 + air && box.y0 >= view.y0 + air && box.x1 <= view.x1 - air && box.y1 <= view.y1 - air;
     if (ok) for (const b of blockers) if (box.x0 < b.x1 + air && box.x1 > b.x0 - air && box.y0 < b.y1 + air && box.y1 > b.y0 - air) { ok = false; break; }
-    const t = ok ? 1 : 0;
+    const t = ok && (this.back || (was ?? 1) >= 1) ? 1 : 0;
+    if (was === 0 && t === 1) this.risen.add(id);
     if (was === undefined) { this.m.set(id, t); return t; }   // (first drawn: as it stands; its own fade in does the rest)
     const a = t > was ? Math.min(1, was + dt / FADE.roomMs) : t < was ? Math.max(0, was - dt / FADE.roomMs) : was;
     this.m.set(id, a);
@@ -230,7 +245,7 @@ export class RoomFade {
   copy(from: string, to: string): void { const v = this.m.get(from); if (v === undefined) this.m.delete(to); else this.m.set(to, v); }
   /** Forget the labels not in `keep` (they start again as they stand when they come back). */
   prune(keep: { has(id: string): boolean }): void { for (const id of this.m.keys()) if (!keep.has(id)) this.m.delete(id); }
-  clear(): void { this.m.clear(); }
+  clear(): void { this.m.clear(); this.risen.clear(); }
 }
 
 // ── CaptionRide ──
@@ -357,6 +372,7 @@ export class CaptionRide {
     for (const id of anchors.keys()) if (!this.wants.has(id) && !this.fader.frame.has(id)) { anchors.delete(id); this.epoch.delete(id); }
     for (const id of this.ghostAt.keys()) if (!this.fader.frame.get(id)?.from) this.ghostAt.delete(id);
 
+    this.room.flight(i.now, i.moving && !i.byHand, !!placed);
     this.draws.length = 0;
     this.out.alpha = g.alpha;
     if (g.alpha > 0) {

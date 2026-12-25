@@ -3,7 +3,7 @@
 import { onWordsSize } from '../../shared/words-size.ts';
 import { plateOf } from '../cards/card-window.ts';
 import { talkOn } from '../../state/deck.ts';
-import { useShell } from './store.ts';
+import { setComingHome, useShell } from './store.ts';
 import { useUi } from '../ui-store.ts';
 import { displayLoad, loadMaths, mathsText, deckNeedsMaths } from '../type-faces.ts';
 import { cel } from '../../scene/api.ts';
@@ -161,7 +161,9 @@ export function stopTalk(): void {
         return;
       }
       const who = {}, s = saved;
-      const dim = s ? dipIn(who) : null;   // (the dim begins with the talk's end, under the chrome coming back)
+      const dim = s ? dipIn(who) : null;   // (the dim begins with the talk's end)
+      // (the bars wait for the patient and come in once, as the dim lifts: they used to come in under it with the talk's patient, then change; owner, 25 Dec, choice C)
+      if (s) setComingHome(true);
       cancelOpen();
       closeTalk();
       cleanAddress();
@@ -172,9 +174,10 @@ export function stopTalk(): void {
         await dim;
         if (current()) await restoreSaved(s, current);   // (under the dim: the patient and clock the person came with; the view's own fit follows the figure's return to free play)
         if (current()) { owed = null; await wait(260); }
+        setComingHome(false);
         await dipOut(who);
       }
-    } finally { stopping = false; }
+    } finally { stopping = false; setComingHome(false); }
   })();
 }
 

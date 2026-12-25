@@ -16,6 +16,7 @@ import { frameSvg } from './svg.ts';
 import { backScale, builtCtx, builtScale } from './fit-frame.ts';
 import { observeThenFit } from '../layout/fit-later.ts';
 import { onResync } from '../layout/resync.ts';
+import { useStanding } from '../live/standing.ts';
 
 import { clock, type TimerId } from '../../clock/frame.ts';
 /** What a chart's model gets: the box's width, the colours of the look, the type of the device. */
@@ -148,6 +149,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     return () => { mo?.disconnect(); clock.cancel(again); off(); offSync(); asked.delete(el); alive = false; p.dispose(); painter.current = null; if (painterOut) painterOut.current = null; first.current = true; };
   }, [tag]);
 
+  const standing = useStanding();   // (false while the card leaves: the picture and its hidden table stay as they are)
   const lastKey = useRef('');
   // the live redraw's hold on the hidden table (a render's own frame is newer than anything it still holds)
   const follower = useRef<TableFollower | null>(null);
@@ -158,6 +160,8 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
   useLayoutEffect(() => {
     const p = painter.current;
     if (!p || w <= 0) return;
+    p.still = !standing;
+    if (!standing && !first.current) return;
     // (under a card fit the chart is built at the screen's width and shown scaled back by 1 / fit: fit-frame.ts; the painter scales every frame a card draws)
     const k = builtScale(fit), bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
     const frame = build(bc);
@@ -177,7 +181,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
       hostEl.toggleAttribute(WAITING_ATTR, !!frame.pending);
       if (!frame.pending) hostEl.dispatchEvent(new CustomEvent('pz-chart-built', { bubbles: true }));
     }
-  }, [w, fit, look, type, device, ...deps]);
+  }, [w, fit, look, type, device, standing, ...deps]);
 
   // a live chart between renders: the newest build, at the newest numbers, on the clock (the same box, look and type; a new one of those re-runs the effect above first)
   const buildNow = useRef(build);
@@ -188,7 +192,7 @@ export function Chart({ build, deps, label, tag = 'chart', className, painter: p
     follower.current = table;
     const id = clock.every(() => {
       const p = painter.current, bc = builtCtx({ w, pal: paletteOf(look), type, look, fit });
-      if (!p) return;
+      if (!p || p.still) return;
       const frame = buildNow.current(bc);
       p.setFit(builtScale(fit), bc.w);
       p.show(frame, false);

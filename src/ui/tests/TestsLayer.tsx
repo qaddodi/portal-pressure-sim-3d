@@ -26,6 +26,9 @@ import { startFeed } from './feed.ts';
 import { notYet } from '../shell/words.ts';
 import { useScrollEdges } from '../surface/scroll-edges.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
+import { leaveMs } from '../surface/motion.ts';
+import { usePresence } from '../surface/presence.ts';
+import { Standing } from '../live/standing.ts';
 import { need, needAll, LOADERS } from './dock/lazy.ts';
 import { usePaneSwap } from './dock/swap.ts';
 import { attachTabSwipe, type TabSwipeApi } from '../surface/tab-swipe.ts';
@@ -115,6 +118,8 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   // (a sheet exactly when every surface is one: surface/mode.ts)
   const thumb = useSurfaceMode() === 'sheet';
   const focus = tstate === 'focus';
+  // (what is in the card stays until the card has gone, as in Settings and Treat: it was taken out at the press, and an empty card faded; owner, 25 Dec, motion review fault 2)
+  const here = usePresence(open, leaveMs('panel', useSurfaceMode())).shown;
   // (a playing case's bar raises the foot a sheet rests on: case/room.ts)
   const caseUp = useCaseBarUp();
   // (the open pane's least content: Half grows to hold it, and the pane's optional note steps aside
@@ -282,7 +287,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const slots: { id: PaneId; cls: string; leaver?: number }[] = [];
   const add = (id: PaneId, cls: string, leaver?: number) => { if (!slots.some((s) => s.id === id)) slots.push({ id, cls, leaver }); };
   add(swap.shown, `active${swap.landed === swap.shown ? ' landed' : ''}`);
-  if (open) {
+  if (here) {
     if (split && second) add(second, 'active');
     if (swap.staged) add(swap.staged, 'active staging');
     if (peer) add(peer, 'swipe-peer');
@@ -331,7 +336,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
         <Fade as="div" axis="y" className="instr-hint" on={picking}>Pick a second instrument to show beside <b>{PANES[pane].name}</b>.</Fade>
         <CompareLine active={open} />
         <div ref={bodyRef} className={`dock-body${split ? ' split stack' : ''}`}>
-          {slots.map((s) => <Pane key={s.id} id={s.id} cls={s.cls} leaver={s.leaver} done={swap.left}>{open ? render(s.id) : null}</Pane>)}
+          <Standing.Provider value={open}>{slots.map((s) => <Pane key={s.id} id={s.id} cls={s.cls} leaver={s.leaver} done={swap.left}>{here ? render(s.id) : null}</Pane>)}</Standing.Provider>
         </div>
       </section>
     </div></SheetClip>

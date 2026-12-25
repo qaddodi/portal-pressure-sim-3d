@@ -61,3 +61,15 @@ test('the shell and the card layer hand the values to the readers: no file write
   for (const [f, names] of [['ui/shell/Shell.tsx', ['--card-occ', '--stain-lift', '--case-lift']], ['ui/cards/CardLayer.tsx', ['--note-dx', '--note-lift', '--note-w']]] as const)
     for (const n of names) { assert.ok(src(f).includes(`publishReaderVar('${n}'`), `${f} publishes ${n}`); assert.ok(!src(f).includes(`setProperty('${n}'`), `${f} does not set ${n} itself`); }
 });
+
+test('a note on its way out keeps the place it had: the next slide moves the room, the note fades where it stood (motion review fault 10, 25 Dec)', () => {
+  const cue = box();
+  publishReaderVar('--note-dx', '12px'); publishReaderVar('--note-w', '300px');
+  const stop = bindReaderVars(cue.el, NOTE_VARS);
+  stop(true);
+  publishReaderVar('--note-dx', '-90px'); publishReaderVar('--note-w', null);
+  assert.deepEqual([cue.m.get('--note-dx'), cue.m.get('--note-w')], ['12px', '300px']);
+  const back = bindReaderVars(cue.el, NOTE_VARS);
+  assert.deepEqual([cue.m.get('--note-dx'), cue.m.has('--note-w')], ['-90px', false], 'shown again: it stands in the room now');
+  back(); publishReaderVar('--note-dx', null);
+});

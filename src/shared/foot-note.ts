@@ -41,8 +41,9 @@ export function publishReaderVar(name: ReaderVar, value: string | null): void {
 /** What is published now (a test reads it; a reader takes it on mount). */
 export const readerVar = (name: ReaderVar): string | null => held.get(name) ?? null;
 
-/** Write `names` on `el` now and again on every change; returns the stop, which takes them off again. (The hook below is this in an effect; a test drives it with a plain element.) */
-export function bindReaderVars(el: Pick<HTMLElement, 'style'>, names: readonly ReaderVar[]): () => void {
+/** Write `names` on `el` now and again on every change; returns the stop, which takes them off again. (The hook below is this in an effect; a test drives it with a plain element.)
+ *  `keep` leaves them as they are for a note on its way out: it fades where it stood (25 Dec, motion review fault 10, docs/decisions.md). */
+export function bindReaderVars(el: Pick<HTMLElement, 'style'>, names: readonly ReaderVar[]): (keep?: boolean) => void {
   const put = (k: ReaderVar): void => {
     if (!names.includes(k)) return;
     const v = held.get(k);
@@ -50,12 +51,16 @@ export function bindReaderVars(el: Pick<HTMLElement, 'style'>, names: readonly R
   };
   for (const k of names) put(k);
   readers.add(put);
-  return () => { readers.delete(put); for (const k of names) el.style.removeProperty(k); };
+  return (keep = false) => { readers.delete(put); if (!keep) for (const k of names) el.style.removeProperty(k); };
 }
 
-/** Keep `names` written on the element in `ref`. `names` is a module constant (the same array every render). */
-export function useReaderVars(ref: RefObject<HTMLElement | null>, names: readonly ReaderVar[]): void {
-  useLayoutEffect(() => (ref.current ? bindReaderVars(ref.current, names) : undefined), [ref, names]);
+/** Keep `names` written on the element in `ref` while it is `up`; one that is leaving keeps the values it had. `names` is a module constant (the same array every render). */
+export function useReaderVars(ref: RefObject<HTMLElement | null>, names: readonly ReaderVar[], up = true): void {
+  useLayoutEffect(() => {
+    if (!up || !ref.current) return;
+    const stop = bindReaderVars(ref.current, names);
+    return () => stop(true);
+  }, [ref, names, up]);
 }
 
 /** Who reads what (the stylesheets that do: shell.css .sh-toast, base-overrides.css and case/guard.css .zoom-pill, case/case.css .nb-views, case/guard.css .cs-own). */

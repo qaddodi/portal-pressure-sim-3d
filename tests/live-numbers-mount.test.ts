@@ -68,3 +68,41 @@ test('the endoscopy pane reserves all four measurement rows on first render, bef
     assert.match(draw({ metrics: { varix }, bands: 1 }), /7\.5/);
   } finally { await server.close(); }
 });
+
+// Motion review faults 1, 4, 5 and 6 (owner, 25 Dec): a card's slide goes, the model and the stores are already the next slide's, and the leaving card printed them. Rendered for real with R3F's
+// reconciler (the one React root node has here); the hooks are the app's.
+test('what a leaving card holds stays as it was: its hook values, its live store and its picture; it reads again if the card comes back', { timeout: 120_000 }, async (t) => {
+  const { createRoot } = await import('@react-three/fiber');
+  const server = await createServer({ configFile: false, root: new URL('..', import.meta.url).pathname, logLevel: 'error',
+    appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true, include: [] } });
+  t.after(() => server.close());
+  const { Standing, useStood } = await server.ssrLoadModule('/src/ui/live/standing.ts');
+  const { useLiveStore } = await server.ssrLoadModule('/src/ui/live/live.tsx');
+  const { say } = await server.ssrLoadModule('/src/ui/cards/use-said.ts');
+  const { ChartPainter } = await server.ssrLoadModule('/src/ui/charts/painter.ts');
+  const noop = () => undefined;
+  const gl = { domElement: { style: {} }, setPixelRatio: noop, setSize: noop, setClearColor: noop, outputColorSpace: '', toneMapping: 0, shadowMap: {}, render: noop,
+    xr: { addEventListener: noop, removeEventListener: noop } };
+  const root = createRoot({ style: {}, addEventListener: noop, removeEventListener: noop, getContext: () => ({}) } as never as HTMLCanvasElement);
+  await root.configure({ gl: gl as never, frameloop: 'never', size: { width: 10, height: 10, top: 0, left: 0 } });
+  let patient = 'first', stood = '', store: { get(): string | null; refresh(): void } | null = null;
+  const Card = ({ name }: { name: string }) => { stood = useStood(name); store = useLiveStore(() => patient, []); return null; };
+  const show = async (name: string, on: boolean) => {
+    root.render(createElement(Standing.Provider, { value: on }, createElement(Card, { name })) as never);
+    await new Promise((r) => setTimeout(r, 40));
+    store!.refresh();
+    return [stood, store!.get()];
+  };
+  assert.deepEqual(await show('Portal vein', true), ['Portal vein', 'first']);
+  patient = 'next';
+  assert.deepEqual(await show('Splenic vein', false), ['Portal vein', 'first'], 'leaving: the last vessel and the last trace');
+  assert.deepEqual(await show('Splenic vein', true), ['Splenic vein', 'next'], 'back up: what is true now');
+  // the picture: a still painter keeps the frame it has, whatever it is given
+  const p = Object.assign(Object.create(ChartPainter.prototype), { still: true, shown: { w: 1 } });
+  assert.doesNotThrow(() => p.show(null), 'nothing of the new frame is touched');
+  // the step's name: the old words stay behind the new ones until their fade is over
+  const a = say([], 'k1', 'Needle in'), b = say(a, 'k2', 'Wire through');
+  assert.deepEqual(b.map((x: { v: string }) => x.v), ['Wire through', 'Needle in']);
+  assert.equal(b[1], a[0], 'the leaving name is the same one, its element kept');
+  assert.equal(say(b, 'k2', 'Wire through'), b, 'the same words again change nothing');
+});

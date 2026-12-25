@@ -46,7 +46,7 @@ export interface CardsFigure { fc: FigureCards; ctl: LabelController; view: Box;
 export interface Drift { dx: number; dy: number; moving: boolean }
 
 /** The slide at `stop` with its figure cards placed and its names placed round them (null: no body figure, a panel, or nothing on the figure). */
-export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, stop: number, vp: Screen, drift?: Drift, opts: { calipers?: boolean; organEnds?: CardDeps['organEnds'] } = {}): CardsFigure | null {
+export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, stop: number, vp: Screen, drift?: Drift, opts: { calipers?: boolean; roomsDue?: () => boolean; organEnds?: CardDeps['organEnds'] } = {}): CardsFigure | null {
   const s = stops[stop]!;
   if (s.kind !== 'slide' || (s.slide.scene && s.slide.scene.view !== 'body')) return null;
   const copied = copiedSlideOf(deckId, s.slide);
@@ -65,13 +65,13 @@ export function cardsFigure(deckId: string, stops: ReturnType<typeof stopsOf>, s
   const lines = vesselLines(project, (x) => drawnEdge((x as { id: string }).id));
   const deps: CardDeps = {
     project, cameraMoving: () => drift?.moving ?? false, view: () => view, blockers: () => blockers, vp: () => vp as never, measure: measure as never, now: () => t,
-    organEnds: opts.organEnds ?? (() => false), lobule: () => null, lobuleRing: () => null, circuit: () => null, vessels: () => lines, drawn: drawnEdge,
+    roomsDue: opts.roomsDue ?? (() => false), organEnds: opts.organEnds ?? (() => false), lobule: () => null, lobuleRing: () => null, circuit: () => null, vessels: () => lines, drawn: drawnEdge,
   };
   const fc = new FigureCards(new El() as unknown as HTMLElement, deps);
   fc.set(calls.cards, opts.calipers ? calls.calipers : [], 0, []);
   const lab = labelsAt(stops, pos, deckId);
   const ldeps = {
-    now: () => t, project, cameraMoving: () => false, free: () => rectToBox(plan.free), view: () => view, vp: () => vp, reversed: () => false,
+    now: () => t, roomsDue: opts.roomsDue ?? (() => false), project, cameraMoving: () => false, free: () => rectToBox(plan.free), view: () => view, vp: () => vp, reversed: () => false,
     words: () => plan.cards.find((c) => c.slot === 'words')?.rect ?? null, blockers: () => [...blockers, ...fc.boxes], leads: () => fc.leads, measure,
     pressure: (n: string) => 4 + ((n.length * 1.7) % 18), reading: () => null, cathere: () => 0, drawn: (x: { id: string }) => drawnEdge(x.id),
     extras: (_n: string, P: number | null) => ({ ...NO_EXTRAS, number: P == null ? null : P.toFixed(1), unit: labelUnit({ selected: false, presenting: true, key: lab.key, unit: 'mmHg' }) }),

@@ -12,6 +12,8 @@ import { procPlanOf, specFor, stepsOfPlan } from '../deck/procs-plan.ts';
 import { useProc, NO_PROC } from '../deck/procs-state.ts';
 import { playProcedure } from '../deck/procs-link.ts';
 import { fitRailName, railOf } from './proc-rail.ts';
+import { useSaid } from './use-said.ts';
+import { useStood } from '../live/standing.ts';
 import { Control } from '../surface/Button.tsx';
 
 // The button draws the family's own stroke glyphs (icon fixes sheet, 3 Dec 2026, card 1): Play's outline, and Restart for Replay as the play bar does.
@@ -23,9 +25,10 @@ export function ProcRow({ slide, deck }: { slide: Slide; deck: Deck }) {
   // The row stands from the slide's own plan, not from the store: procs-link writes the store as the position reaches the slide, which can be after the card was measured and let in, and a row that
   // appeared then grew the card on screen (Mohammad, 24 Nov: cards never change size after landing). Before the store is the slide's, the row is the one it will be at the start: its steps, "N steps", not played.
   const plan = cs ? procPlanOf(cs) : null;
-  const st = mine || !plan ? live : { ...NO_PROC, steps: stepsOfPlan(plan), phase: 'wait' as const, name: specFor(plan.kind)?.name ?? plan.kind };
+  const st = useStood(mine || !plan ? live : { ...NO_PROC, steps: stepsOfPlan(plan), phase: 'wait' as const, name: specFor(plan.kind)?.name ?? plan.kind });
   const room = useRef<HTMLSpanElement>(null);
   const r0 = railOf(st), words = `${r0.count}|${r0.name}|${r0.sub}`;
+  const said = useSaid(`${r0.count}|${r0.name}`, r0);
   // the words measured, not guessed: again when they change, when the row's width changes and when the fonts arrive (as the choice rows, ab-short.ts)
   useLayoutEffect(() => {
     const el = room.current;
@@ -57,11 +60,13 @@ export function ProcRow({ slide, deck }: { slide: Slide; deck: Deck }) {
         <span className={`pz-prail-at${r.ringOn ? ' on' : ''}`} style={{ transform: `translateX(${(r.ring * 100).toFixed(3)}%)` }} aria-hidden="true"><i /></span>
       </span>
       <span ref={room} className="pz-prail-t" aria-live="polite">
-        <span key={`${r.count}|${r.name}`} className="pz-prail-tx">
-          {r.count ? <span className="pz-prail-n">{r.count}</span> : null}
-          <b>{r.name}</b>
-          {r.sub ? <span className="pz-prail-sub"> · {r.sub}</span> : null}
-        </span>
+        {said.map(({ id, v }, k) => (
+          <span key={id} className="pz-prail-tx" {...(k ? { 'data-out': '', 'aria-hidden': true } : null)}>
+            {v.count ? <span className="pz-prail-n">{v.count}</span> : null}
+            <b>{v.name}</b>
+            {v.sub ? <span className="pz-prail-sub"> · {v.sub}</span> : null}
+          </span>
+        ))}
       </span>
     </div>
     {r.lines ? (

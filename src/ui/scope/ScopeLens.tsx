@@ -6,6 +6,8 @@
 // A tap or click anywhere outside it shuts it, and so does Escape (scope-tap.ts); it has no close button (Mohammad, 4 Dec).
 import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { clock, type TimerId } from '../../clock/frame.ts';
+import { Standing } from '../live/standing.ts';
+import { dueRooms } from '../../scene/labels/due-rooms.ts';
 import { latest, onFrame } from '../../engine/index.ts';
 import { gastricUp } from '../../engine/hales/portal/scenario.js';
 import { sceneApi } from '../../scene/api.ts';
@@ -31,8 +33,10 @@ const ScopeView = lazyRetry(() => import('../tests/endo/EndoPane.tsx').then((m) 
 const STILL_MS = 160;
 /** The ring's tap: at least 44 px across (ringHit's reach: the ring's radius and 8 px, never under 22). */
 const HIT = 44;
-/** How many times the lens that opens by itself looks for the ring before it gives up (the ring eases in: a slow device brings it later), about 200 ms apart. */
-const AUTO_TRIES = 24;
+/** How many times the lens that opens by itself looks for the ring before it gives up (the ring eases in: a slow device brings it later), and how far apart, ms. */
+const AUTO_TRIES = 96, AUTO_AGAIN_MS = 48;
+/** How far the ring drifts in a frame and still counts as standing, px: the names' own rule (labels/controller.ts), so the lens opens as the names land and not after the last of the camera's ease. */
+const RING_STILL_PX = 0.35;
 const OPT = scopeOptions({});
 type Any = any;
 
@@ -48,11 +52,16 @@ export function ScopeLens() {
   // (the caption is set as a figure name: the label layer's own sizes, weights, halo and the look's ink, read from the one source, type.ts)
   const vp = useUi((s) => s.vp), lookId = useLookId();
   const capType = { ...typeVars(vp), ...lookVars(lookId, vp) };
+  // (the lens on its way out, or its slide gone: it keeps the picture it had, live/standing.ts)
+  const [leaving, setLeaving] = useState(false), openKey = useRef(key);
   const [nth, setNth] = useState(0);   // (a scope of its own for each opening: it is drawn first from the frame now, never from one kept from an earlier opening)
   const hit = useRef<HTMLButtonElement>(null), layer = useRef<HTMLDivElement>(null), cone = useRef<SVGSVGElement>(null);
-  const live = useRef({ want, grows, auto, autoDone: false, autoTries: 0, autoT: null as TimerId | null, ringMoved: 0, open: false, gate: newGate() as Gate, ring: newRing(), A: null as Anchor | null, lastMove: 0, wake: null as TimerId | null, still: null as TimerId | null, shut: null as TimerId | null, pushed: '', claimDirty: true, dx: NaN, dy: NaN, rx: NaN, ry: NaN, rr: NaN });
+  const live = useRef({
+    want, grows, auto, key, autoDone: false, autoTries: 0, autoT: null as TimerId | null, ringMoved: 0, open: false, gate: newGate() as Gate, ring: newRing(), A: null as Anchor | null,
+    lastMove: 0, wake: null as TimerId | null, still: null as TimerId | null, shut: null as TimerId | null, pushed: '', claimDirty: true, dx: NaN, dy: NaN, rx: NaN, ry: NaN, rr: NaN,
+  });
   const L = live.current;
-  L.want = want; L.grows = grows; L.auto = auto;
+  L.want = want; L.grows = grows; L.auto = auto; L.key = key;
   scopeClaims.setWants(want);   // (a caliper across the varices keeps clear of the ring for the whole slide, whether or not the ring stands yet)
 
   // ── the ring: stands while the slide wants it and the patient has varices (scope-gate.ts), eased by the scene ──
@@ -61,39 +70,42 @@ export function ScopeLens() {
     const f = latest.frame as Any, r = stepGate(L.gate, { want: L.want, grows: L.grows, present: !!f?.metrics?.varix?.present, gastric: gastricUp(f?.params ?? {}), open: L.open }, clock.now());
     L.gate = r.gate;
     if (r.close) closeRef.current();
+    dueRooms.set('scope', autoDue(), clock.now());
     const ringOn = L.want && L.gate.has, k = `${ringOn ? 1 : 0}${L.open ? 1 : 0}`;
     if (k !== L.pushed) { L.pushed = k; sceneApi.setScopeRing(ringOn, L.open && ringOn); if (ringOn) armAuto.current(); }
     clock.cancel(L.wake); L.wake = null;
     if (r.wake != null) L.wake = clock.after(() => { L.wake = null; look.current(); }, r.wake + 8, 'scope-gate');
   };
-  const closeRef = useRef<(now?: boolean) => void>(() => undefined);
+  const closeRef = useRef<() => void>(() => undefined);
 
   // ── the lens that opens by itself (the EVL slides): once the ring stands and the camera has held still, once for each visit to the slide; a lens the viewer shuts stays shut ──
-  const armAuto = useRef<() => void>(() => undefined);
-  armAuto.current = () => {
+  // (while it is still to come the names wait for it: they land once, round it)
+  const autoDue = () => L.want && L.auto && L.gate.has && !L.open && !L.autoDone && L.autoTries < AUTO_TRIES;
+  const armAuto = useRef<(ms?: number) => void>(() => undefined);
+  armAuto.current = (ms = STILL_MS + 40) => {
     if (!L.auto || L.autoDone || L.open) return;
     clock.cancel(L.autoT);
     L.autoT = clock.after(() => {
       L.autoT = null;
       if (!L.auto || L.autoDone || L.open || !L.want || !L.gate.has) return;
-      if (clock.now() - L.ringMoved < STILL_MS) { armAuto.current(); return; }   // (the camera is still on its way)
-      if (!sceneApi.scopeRingScreen(L.ring)) { if (++L.autoTries < AUTO_TRIES) armAuto.current(); return; }   // (the ring has not come up yet)
+      if (sceneApi.cameraMoving || clock.now() - L.ringMoved < STILL_MS) { armAuto.current(AUTO_AGAIN_MS); return; }   // (the camera is still on its way)
+      if (!sceneApi.scopeRingScreen(L.ring)) { if (++L.autoTries < AUTO_TRIES) armAuto.current(AUTO_AGAIN_MS); return; }   // (the ring has not come up yet)
       L.autoDone = true;
       openRef.current();   // (placeLens keeps it off the cards; where nothing fits it stays shut and the ring stays tappable)
-    }, STILL_MS + 40, 'scope-lens');
+    }, ms, 'scope-lens');
   };
   const openRef = useRef<() => void>(() => undefined);
 
-  // a new slide: a lens left open shuts, the gate starts again for it
+  // a new slide: a lens left open shuts as a tap shuts it, the gate starts again for it
   useEffect(() => {
-    closeRef.current(true);
+    closeRef.current();
     clock.cancel(L.autoT); L.autoT = null; L.autoDone = false; L.autoTries = 0; L.ringMoved = clock.now();
     L.gate = newGate(); L.pushed = '';
     look.current();
   }, [key, want, grows, auto]);
   useEffect(() => onFrame(() => look.current()), []);
   // lint-ok long-line: as it stood; the line only lost its dead eslint-disable comment
-  useEffect(() => () => { clock.cancel(L.wake); clock.cancel(L.still); clock.cancel(L.shut); clock.cancel(L.autoT); sceneApi.setScopeRing(false, false); scopeClaims.setWants(false); scopeClaims.set([]); }, []);
+  useEffect(() => () => { clock.cancel(L.wake); clock.cancel(L.still); clock.cancel(L.shut); clock.cancel(L.autoT); dueRooms.set('scope', false, 0); sceneApi.setScopeRing(false, false); scopeClaims.setWants(false); scopeClaims.set([]); }, []);
 
   // ── open and shut ──
   const place = () => {
@@ -113,20 +125,20 @@ export function ScopeLens() {
     const P = place();
     if (!P) return;
     clock.cancel(L.shut); L.shut = null;
-    L.claimDirty = true; L.open = true; setNth((n) => n + 1); setPlaced(P); setOn(false); setCap(captionOf(latest.frame));
+    L.claimDirty = true; L.open = true; openKey.current = L.key; setLeaving(false); setNth((n) => n + 1); setPlaced(P); setOn(false); setCap(captionOf(latest.frame));
     clock.after(() => { if (L.open) setOn(true); }, 30, 'scope-lens');
     layCone(true);
     look.current();
   };
   openRef.current = open;
-  const close = (now = false) => {
+  const close = () => {
     if (!L.open) return;
     L.claimDirty = true; L.open = false; L.A = null;
     clock.cancel(L.still); L.still = null;
-    setOn(false); layCone(false);
+    setOn(false); setLeaving(true); layCone(false);
     clock.cancel(L.shut);
     // (it glides shut as it opened, back into the ring, by its own opacity and transform; taken down once that is over)
-    if (now) setPlaced(null); else L.shut = clock.after(() => { L.shut = null; if (!L.open) setPlaced(null); }, D_SMALL + 20, 'scope-lens');
+    L.shut = clock.after(() => { L.shut = null; if (!L.open) setPlaced(null); }, D_SMALL + 20, 'scope-lens');
     look.current();
   };
   closeRef.current = close;
@@ -182,6 +194,7 @@ export function ScopeLens() {
   };
   useEffect(() => clock.on('tags', () => {
     const ring = L.ring, b = hit.current;
+    dueRooms.set('scope', autoDue(), clock.now());
     const shown = (L.want && L.gate.has) || L.open;
     if (!shown || !sceneApi.scopeRingScreen(ring)) { scopeClaims.set([]); L.claimDirty = true; if (b && !b.hidden) b.hidden = true; if (L.open) close(); return; }
     if (b) {
@@ -192,7 +205,7 @@ export function ScopeLens() {
       }
     }
     const moved = ring.x !== L.rx || ring.y !== L.ry || ring.r !== L.rr;
-    if (moved) { L.ringMoved = clock.now(); if (!L.open) armAuto.current(); }
+    if (Math.abs(ring.x - L.rx) > RING_STILL_PX || Math.abs(ring.y - L.ry) > RING_STILL_PX) { L.ringMoved = clock.now(); if (!L.open) armAuto.current(); }
     L.rx = ring.x; L.ry = ring.y; L.rr = ring.r;
     // (the room the ring, its badge and an open lens take: the names and the callouts keep off it; written when something moved, never built per frame at rest)
     if (moved || L.claimDirty) {
@@ -213,7 +226,7 @@ export function ScopeLens() {
   }, 5, { name: 'ScopeLens' }), []);
 
   // ── the caption follows the model while the lens is up ──
-  useEffect(() => (placed ? onFrame((f) => setCap((o) => { const c = captionOf(f); return c === o ? o : c; })) : undefined), [placed]);
+  useEffect(() => (placed ? onFrame((f) => L.open && setCap((o) => { const c = captionOf(f); return c === o ? o : c; })) : undefined), [placed]);
 
   // ── a tap or click anywhere outside it shuts it (a drag, pinch or turn of the figure does not): pointer events, as the figure's canvas sends no click on touch (scope-tap.ts) ──
   useEffect(() => {
@@ -254,7 +267,7 @@ export function ScopeLens() {
             style={{ left: placed.x - placed.r, top: placed.y - placed.r, width: placed.r * 2, height: placed.r * 2, ['--lens-ox' as string]: `${placed.ox}px`, ['--lens-oy' as string]: `${placed.oy}px` }}
             onClick={() => close()}>
             <div className="pz-lens-inst" key={nth}>
-              <Suspense fallback={null}><ScopeView square={placed.r * 2} opt={OPT} slide /></Suspense>
+              <Standing.Provider value={!leaving && openKey.current === key}><Suspense fallback={null}><ScopeView square={placed.r * 2} opt={OPT} slide /></Suspense></Standing.Provider>
             </div>
           </div>
           {(() => { const cp = placeCaption(cap, placed.r, fontPx(LS.NAME.size, vp), haloPx(vp)); return (

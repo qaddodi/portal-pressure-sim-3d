@@ -102,5 +102,5 @@ test('every card that has a name tab renders it (and the site tab) as a direct c
     assert.ok(n >= 1, `${f}: the tabs were found (${n})`);
   }
   const frame = rd('src/ui/cards/CardFrame.tsx');
-  assert.match(frame, /<div ref=\{innerRef\} className=\{[^}]*\}[^>]*>\{children\}<\/div>/, 'the card\'s children are the inner\'s direct children, with no wrapper that could take a transform');
+  assert.match(frame, /<div ref=\{innerRef\} className=\{[^}]*\}[^>]*>\s*<Standing\.Provider value=\{[^}]*\}>\{children\}<\/Standing\.Provider>\s*<\/div>/, 'the card\'s children are the inner\'s direct children, with no wrapper that could take a transform');
 });

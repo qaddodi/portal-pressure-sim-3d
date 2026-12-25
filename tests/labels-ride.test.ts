@@ -149,6 +149,28 @@ test('a caption carried under a card or past the edge fades out whole over FADE.
   assert.equal(f.of('a', clear, view, [card], 16), 1);
 });
 
+test('a name the camera\'s own flight carries out of its room stays out until the names are placed where it lands, then comes in there with no picture left behind (motion review fault 7, 25 Dec)', () => {
+  const f = new RoomFade(), view = { x0: 0, y0: 0, x1: 500, y1: 500 }, card = { x0: 100, y0: 100, x1: 200, y1: 200 };
+  const under = { x0: 150, y0: 150, x1: 190, y1: 164 }, clear = { x0: 300, y0: 300, x1: 340, y1: 314 };
+  let now = 0;
+  const run = (box: typeof under, ms: number, flying: boolean, placed: boolean): number => {
+    let a = 0;
+    for (let t = 0; t < ms; t += 16) { now += 16; f.flight(now, flying, placed); a = f.of('a', box, view, [card], 16); }
+    return a;
+  };
+  assert.equal(run(clear, 100, true, false), 1, 'one that stays clear is up for the whole flight');
+  assert.equal(run(under, 300, true, false), 0);
+  assert.equal(run(clear, 300, true, false), 0, 'a clear patch on the way does not bring it back');
+  assert.equal(run(clear, 200, false, false), 0, 'landed, the names not placed yet');
+  assert.equal(run(clear, 300, false, true), 1, 'placed: it comes in');
+  assert.equal(f.ghosts('a', true), false, 'crossing from where nothing showed: no picture left there');
+  assert.equal(f.ghosts('a', false), false); assert.equal(f.ghosts('a', true), true, 'its next crossing is an ordinary one');
+  run(under, 300, true, false);
+  assert.equal(run(clear, 2000, false, false), 1, 'a picture that never rests does not keep it out for good');
+  run(under, 300, false, true);
+  assert.equal(run(clear, 300, false, false), 1, 'a hand brings it back at once');
+});
+
 test('every view\'s captions (the Circuit\'s, the Lobule\'s, the Sinusoid\'s) use the one rule, and keep no hide-while-moving or fits-check of their own', () => {
   for (const f of ['src/scene/circuit/CircuitCaptions.tsx', 'src/scene/lobule/LobuleCaptions.tsx', 'src/scene/sinusoid/SinusoidCaptions.tsx']) {
     const src = readFileSync(f, 'utf8');

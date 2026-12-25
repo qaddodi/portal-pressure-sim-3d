@@ -191,6 +191,8 @@ export class DopplerProbe {
   private readonly w0 = new Vector3(); private readonly w1 = new Vector3(); private readonly w2 = new Vector3(); private readonly axisT = new Vector3();
   private readonly fr: Frame = { gate: new Vector3(), ex: new Vector3(), ey: new Vector3(), n: new Vector3(0, 0, 1), U: len3(1) };
   private readonly geom = makeProbeGeom();
+  /** the marks as they lie once it has swung in (footprint) */
+  private readonly restGeom = makeProbeGeom();
   private shut = false;
   /** the gate's place and the plate's map as last seen, and when they last changed (the view is moving under the hand until VIEW_SETTLE_MS after) */
   private readonly viewKey = [0, 0, 1, 0, 0, 1]; private viewAt = -1e9;
@@ -519,6 +521,7 @@ export class DopplerProbe {
     const g = want ? gateOf(edge, gateFraction(edge, seg), { p: this.gate3, t: this.tan3, r: 0 }) : null;
     const key = `${edge}|${seg ?? ''}`;
     let moving = false;
+    this.due = !!g && !this.on;
     if (env.moving?.() ?? false) this.movedAt = now;
     if (!g) this.leave();
     else if ((env.moving?.() ?? false) && !this.on) { this.mind.hide(); moving = true; }   // a camera glide hides it until it lands; shown, it stays and rides the vessel
@@ -533,6 +536,7 @@ export class DopplerProbe {
       if (Math.abs(B.ox - V[0]!) > 0.4 || Math.abs(B.oy - V[1]!) > 0.4 || Math.abs(B.a - V[2]!) > 0.2 || Math.abs(B.b - V[3]!) > 0.2 || Math.abs(B.c - V[4]!) > 0.2 || Math.abs(B.d - V[5]!) > 0.2) { V[0] = B.ox; V[1] = B.oy; V[2] = B.a; V[3] = B.b; V[4] = B.c; V[5] = B.d; this.viewAt = now; }
       const act = this.place(now, edge, seg, env, B, reduce, ((env.moving?.() ?? false) || now - this.viewAt < VIEW_SETTLE_MS) && this.on);
       if (act === 'hide') this.leave(); else if (act !== 'go') moving = true;
+      this.due = !this.on && act !== 'hide';
     }
     // the easing: place, size and distance in about 0.3 s, the head on its own clock, the swing out and in on PROBE.OUT_MS
     const f = 1 - Math.exp(-dt / 0.1), c = this.cur, t = this.tgt;
@@ -580,16 +584,22 @@ export class DopplerProbe {
     col.needsUpdate = true;
   }
   setPhone(phone: boolean): void { for (const o of this.parts) o.setPhone(phone); }
+  /** It is wanted and its place is still to be chosen: the names wait for it (labels/due-rooms.ts). */
+  due = false;
   /** The pose the probe is laid at now (for tests and tags). */
   get placed(): DopplerPose | null { return this.shown > 0 ? this.pose : null; }
-  /** What the probe takes of the figure once it stands (stage px, appended to `out`): the body, the line of sight from its face to the gate and the gate with the flow axis. Nothing while it is not placed or is leaving, so
-   *  the labels have it as an obstacle from the moment it is chosen and give the room back as it goes. */
+  /** What the probe takes of the figure (stage px, appended to `out`): the body, the line of sight from its face to the gate and the gate with the flow axis, where it will stand once it has
+   *  swung in, from the moment its place is chosen. Nothing while it is not placed or is leaving. */
   footprint(out: Box[]): void {
-    if (!this.on || this.shown <= 0 || !this.overlay) return;
-    const b = this.bodyBox, L = this.lines;
-    addClaim(out, b.x0, b.y0, b.x1, b.y1, BODY_CLAIM_PAD);
-    addStroke(out, L[LINE_SIGHT * 4]!, L[LINE_SIGHT * 4 + 1]!, L[LINE_SIGHT * 4 + 2]!, L[LINE_SIGHT * 4 + 3]!, 6);
-    addClaim(out, L[LINE_AXIS * 4]!, L[LINE_AXIS * 4 + 1]!, L[LINE_AXIS * 4 + 2]!, L[LINE_AXIS * 4 + 3]!, 6);
+    if (!this.on || !this.overlay) return;
+    const t = this.tgt, D = Math.max(0, t.r) + t.d, o = this.gateAtScreen, c = Math.cos(t.ang * RAD), s = Math.sin(t.ang * RAD);
+    const g = probeGeomInto(this.restGeom, D, t.r, angTo(t.ang, t.ax), t.k, 0) as ReturnType<typeof makeProbeGeom>;
+    const X = (x: number, y: number): number => o.x + x * c - y * s, Y = (x: number, y: number): number => o.y + x * s + y * c;
+    const L = D + PROBE.LEN * t.k, H = PROBE.HALF * t.k, xs = [X(D - 3, H), X(D - 3, -H), X(L, H), X(L, -H)], ys = [Y(D - 3, H), Y(D - 3, -H), Y(L, H), Y(L, -H)];
+    addClaim(out, Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys), BODY_CLAIM_PAD);
+    const x0 = g.dh - PROBE.EDGE;
+    addStroke(out, X(x0, 0), Y(x0, 0), X(g.bx1, 0), Y(g.bx1, 0), 6);
+    addClaim(out, X(-g.axx, -g.axy), Y(-g.axx, -g.axy), X(g.axx, g.axy), Y(g.axx, g.axy), 6);
   }
   /** The place it stands at (side of the vessel, reach, end, size: the search's names), for tests; null while it is not placed. */
   get standsAt(): { side: number; reach: number; rev: boolean; k: number } | null { return this.on ? { side: this.side, reach: this.reach, rev: this.rev, k: this.k } : null; }

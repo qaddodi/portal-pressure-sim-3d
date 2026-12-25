@@ -11,8 +11,8 @@ import './shell.css';
  *  Always mounted, so it fades in and out on opacity, never pops (the same pill as the lost-context note). */
 export function ErrorNote() {
   const box = useRef<HTMLDivElement>(null);
-  useReaderVars(box, NOTE_VARS);   // (a talk's note room is written on the note, never on <html>: foot-note.ts)
   const broken = useCrashNet((s) => s.broken);
+  useReaderVars(box, NOTE_VARS, broken);   // (a talk's note room is written on the note, never on <html>: foot-note.ts)
   const [copied, setCopied] = useState<'details' | 'report' | null>(null);
   const copyDetails = () => { void copyText(detailsNow(ERROR_NOTE.text)).then((ok) => setCopied(ok ? 'details' : null)); };
   const copyWholeReport = () => {

@@ -59,6 +59,8 @@ interface ShellState {
   menuQuery: string;
   helpSection: 'keys' | 'touch' | 'present' | null;
   toast: Toast | null;
+  /** A talk has closed and the person's own patient is not back yet: the bars wait, so they come in once, with him (talk.ts stopTalk). */
+  comingHome: boolean;
   /** The note's clock, drawn as the rule under it (Toast.tsx): it shortens from `from` (share of the note's time left) to nothing over `ms`; paused while held; null for a sticky note. */
   toastRun: ToastRun | null;
   figure: Figure;
@@ -164,7 +166,7 @@ export const useShell = create<ShellState>((set, get) => ({
   view: 'anatomic',
   landed: 'anatomic',
   ready: { circuit: true, anatomic: true, lobule: true, sinusoid: true },
-  sheet: null, openedFrom: null, panels: NO_PANELS, dialog: null, aboutSection: null, menuTab: 'present', menuQuery: '', helpSection: null, toast: null, toastRun: null,
+  sheet: null, openedFrom: null, panels: NO_PANELS, dialog: null, aboutSection: null, menuTab: 'present', menuQuery: '', helpSection: null, comingHome: false, toast: null, toastRun: null,
   figure: loadFigure(),
   transport: { running: false, speed: 1, lapse: 0, time: '0:00', day: 0 },
   patientId: 'healthy',
@@ -224,4 +226,5 @@ export const useShell = create<ShellState>((set, get) => ({
 }));
 
 /** Open the Guide dialog (at a section). Here, not with the dialog's own code (HelpSheets.tsx): the keys and the Help rows ask for it at boot, the dialog is read in behind the first picture. */
+export const setComingHome = (on: boolean) => useShell.setState({ comingHome: on });
 export const openGuide = (section: 'keys' | 'touch' | 'present' | null = null) => useShell.setState({ sheet: 'guide', helpSection: section });
