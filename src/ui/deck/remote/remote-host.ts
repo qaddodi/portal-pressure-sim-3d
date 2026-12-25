@@ -1,4 +1,4 @@
-// The Mac's side of the iPhone remote (docs/approved/lecture-remote.md). Made once, at the first talk on a Mac. It waits under the code in the join card, takes one phone that
+// The Mac's side of the iPhone remote (docs/approved/lecture-remote.md). Made once, at the first talk on a Mac. Once the code is asked for it waits under it, takes one phone that
 // holds the code, tells it where the talk stands, sends it a picture of the screen when the screen changes, and does what the phone asks by the talk's own paths.
 import { clock } from '../../../clock/frame.ts';
 import { atEnd, useUi } from '../../ui-store.ts';
@@ -18,13 +18,14 @@ import { stopTalk } from '../../shell/talk.ts';
 import { talkLaser } from '../laser.ts';
 import { NOTE_WORDS } from '../notes-model.ts';
 import { listTitles } from '../presenter-views.ts';
-import { newCode, codeOf, remoteUrl, seal, helloFrom, createSeat, phoneMsg, pieces, PROTOCOL, type Code, type Act, type Knob, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
+import { newCode, codeOf, remoteUrl, seal, helloFrom,
+  createSeat, createDoor, HELLO_MS, phoneMsg, pieces, PROTOCOL, type Code, type Act, type Knob, type MacMsg, type PhoneMsg, type TalkState } from './remote-wire.ts';
 import { createInk } from './remote-ink.ts';
 import { readKnobs, shapeOf, type Read } from './remote-knobs.ts';
 import { createReadout } from './remote-read.ts';
 import { createLivePicture, createPace, type LivePicture } from './remote-live.ts';
 import { station, hostId, type Station, type Line, type Heard } from './remote-peer.ts';
-import { remoteAddress, remoteHeard, remoteLinked } from './remote-store.ts';
+import { useRemote, remoteNeeded, remoteAddress, remoteHeard, remoteLinked } from './remote-store.ts';
 
 const PICTURE_W = 1200, QUALITY = 0.78;
 /** A phone unheard this long gets the bar back on the Mac; a held point unheard this long is let go. */
@@ -50,6 +51,7 @@ export function hostRemote(): void {
   let place: Station | null = null, line: Line | null = null, who = '', open = false, heard = 0, pointed = 0, lifted = -1, talk: Talk | null = null, talk0 = 0, deckId = '';
   let turned = false, at = '', acted: Act | '' = '';
   const seat = createSeat();
+  const door = createDoor<Line>((run) => { const id = clock.afterReal(run, HELLO_MS, 'remote-hello'); return () => clock.cancel(id); });
   const sheet = document.createElement('canvas');
   sheet.className = 'remote-ink';
   sheet.setAttribute('aria-hidden', 'true');
@@ -251,11 +253,13 @@ export function hostRemote(): void {
 
   /** A call: nothing is done for it until its hello proves it holds the code. */
   function arrives(l: Line): Heard {
+    if (!door.knock(l)) return { got: () => {}, gone: () => {} };
     const greet = async (proof: string): Promise<void> => {
       const h = await helloFrom(code, 'phone', proof, l.remote());
       if (!h) { l.close(); return; }
       if (h.v !== PROTOCOL) { l.send({ t: 'old' }); return; }
       if (!seat(h.who)) { l.send({ t: 'busy' }); return; }
+      door.done(l);
       remoteLinked();
       if (line !== l) line?.close();
       line = l; who = h.who; open = true; listed = ''; lifted = -1; heard = clock.now();
@@ -275,13 +279,13 @@ export function hostRemote(): void {
         if (p.t === 'hello') void greet(p.proof);
         else if (line === l) { heard = clock.now(); shown(); carry(p); }
       },
-      gone: () => { if (line === l) gone(); },
+      gone: () => { door.done(l); if (line === l) gone(); },
     };
   }
 
-  /** At the service while a talk is up or a phone is connected; away otherwise. */
+  /** At the service while a phone is connected, or a talk is up and the code has been asked for; away otherwise. */
   function want(): void {
-    const need = !!useUi.getState().deck || open;
+    const need = remoteNeeded(!!useUi.getState().deck, open);
     if (need && !place) place = station(hostId(code.room), (up) => remoteAddress(up ? remoteUrl(location.href, code) : null), arrives);
     else if (!need && place) { place.close(); place = null; remoteAddress(null); }
   }
@@ -299,5 +303,6 @@ export function hostRemote(): void {
     talk = t; want(); tell();
   });
   useUi.subscribe((s, p) => { if (s.black !== p.black) { if (s.black) lift(); tell(); } if (s.deck !== p.deck) want(); });   // (lives for the page)
+  useRemote.subscribe((s, p) => { if (s.wanted !== p.wanted) want(); });   // (lives for the page)
   clock.every(look, LOOK_MS, 'remote-look');
 }

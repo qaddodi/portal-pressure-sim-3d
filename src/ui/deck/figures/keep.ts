@@ -35,7 +35,7 @@ function open(): Promise<IDBDatabase | null> {
     try {
       const r = indexedDB.open(DB, 1);
       r.onupgradeneeded = () => { r.result.createObjectStore(STORE); };
-      r.onsuccess = () => { ok(r.result); };
+      r.onsuccess = () => { const db = r.result; db.onversionchange = () => db.close(); ok(db); };   // (Clear my data may delete it)
       r.onerror = () => { ok(null); };
     } catch { ok(null); }
   });
