@@ -13,3 +13,5 @@ He answered "Fix the small ones" (25 Dec).
   Not changed: a phone held sideways, and a screen about 700 px tall or less with the longest words, can still scroll.
 
 **To test:** `node --test tests/ask-navigation.test.ts`; open `?script=hvpg&slide=7` (the question), press Next, reload (the answer stays).
+
+Also in this push, tests only: `ui-wallet-presenter` still listed the HVPG talk as it was before 23 and 24 Dec (red on the preview), and two cases in `remote-lecture` failed now and then (too short a wait; a "changed message" that sometimes was not changed).
