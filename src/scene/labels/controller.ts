@@ -542,7 +542,7 @@ export class LabelController {
     const pace = this.pace(now, mo);
     const { view, cathNow, procNow } = this.solveAtRest(now, metas, next, pace);
     const busy = this.stepFades(dt, next, pace, !!(cathNow || procNow));
-    const roomBusy = this.drawOut(next, view, pace.hold, dt);
+    this.room.flight(now, this.deps.cameraMoving() && !mo.byHand, !this.dirty && !this.solveJob); const roomBusy = this.drawOut(next, view, pace.hold, dt);
     return busy || pace.hold || this.dirty || this.solveJob !== null || roomBusy || (this.blockedAt >= 0 && now - this.blockedAt < BLOCKED_SAYS.afterMs + 50);
   }
 
@@ -772,7 +772,7 @@ export class LabelController {
         vw: organ ? 0 : this.halfWidths.get(id) ?? 0, rev: snap ? snap.rev : !!m.rev, pad, ...say, bare: m.station.kind === 'organ' || !this.hasNumber(m.station),
         leader,
       });
-      if (s.from) {
+      if (this.room.ghosts(id, !!s.from) && s.from) {
         // the picture the label is leaving: its own box about its own dot, fading out as the new one fades in
         const f = s.from, fs = f.snap as Snap | undefined;
         const fp = this.anchorOf(m, f.p.au, this.tmp);
