@@ -137,7 +137,9 @@ export const LAST_FILL = 0.5;
  *  a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
   'budd-chiari': 16, 'varices': 14, 'two-lesions': 12, 'tips-complete': 27, 'circulation': 48, 'hyperdynamic': 47, 'doppler': 44,
-  'where-resistance': 16, 'spleen': 44, 'outflow': 33, 'kidney': 12, 'ascites': 14,
+  'where-resistance': 16, 'spleen': 44, 'outflow': 33, 'ascites': 14,
+  // 25 Dec, the longer question cards: the node model spills the review onto a 15th sheet; Chromium lays these notes in 14 pages
+  'variceal-bleed': 14,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];

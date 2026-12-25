@@ -14,7 +14,8 @@ import {
   InstancedBufferAttribute, InstancedMesh, LinearSRGBColorSpace, Matrix4, Mesh, ShaderMaterial, type Texture, Vector2, Vector4,
 } from 'three';
 import { CEL_STYLE } from '../cel-style.ts';
-import { CHEV, CHEVRON_GLSL, CHEV_LEVEL_MIN, CHEV_UNIFORMS } from '../blood/chevron-glsl.ts';
+import { CHEV, CHEVRON_GLSL, CHEV_LEVEL_MIN } from '../blood/chevron-glsl.ts';
+import { CHEV_UNIFORMS } from '../blood/chevron-uniforms.ts';
 import { LENS_SHARED } from '../lenses/tokens.ts';
 import { FADE_GLSL } from '../materials/shaders.ts';
 import { PREMULT_OVER } from '../materials/premult.ts';
@@ -1196,7 +1197,6 @@ export function unitRbc(seg = 24, rings = 16): BufferGeometry {
   }
   return b.build();
 }
-
 /** A matrix for an instance: at (x, y, z), turned by `a` about z, scaled (sx, sy, sz). */
 export function placeAt(m: Matrix4, x: number, y: number, z: number, sx: number, sy: number, sz: number, a = 0, tiltX = 0): Matrix4 {
   const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(tiltX), st = Math.sin(tiltX);

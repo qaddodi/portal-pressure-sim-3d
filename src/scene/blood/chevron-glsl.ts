@@ -7,7 +7,6 @@
 //   chevRing(wpc, px)                      the outline's width: RING_CSS CSS px (wpc the units under one), never under RING_MIN_DEV device px (px), so it is the same weight on every screen
 //   chevCreamSoft(drawn)                   how cream (1) or dark (0) a head is on a lumen drawn in colour `drawn`, a short eased step on its luminance (where no vessel has a latched value)
 //   chevInk(cream, markDark, markLight)    the head's core tone: dark ink to cream by `cream` (the vessel's own latched, eased value, lenses/chevron-ink.ts; or chevCreamSoft)
-import { Vector4 } from 'three';
 import { glslNum as F } from '../cel-glsl.ts';
 /** The Anatomy's, the Circuit's and the micro tubes' heads, ONE shape in every view: a SLIM, SHARP head with a notched back, centred in the lumen and never on the ink.
  *  His 22 Dec pick (larger darts): its width is SHARE (85 percent) of the lumen's, never over SHARE_MAX (92 percent), at least MIN_W_PX (8.4) CSS px wide where the tube allows it;
@@ -72,9 +71,6 @@ export function chevPolygon(hw: number): [number, number][] {
   const L = 2 * CHEV.LEN_OF_W * hw, tipU = CHEV_SHAPE.TIP * L, backU = -CHEV_SHAPE.BACK * L, notchU = backU + CHEV_SHAPE.NOTCH * L;
   return [[0, 0], [tipU - backU, hw], [tipU - notchU, 0], [tipU - backU, -hw]];
 }
-/** The head's size as one uniform shared by every program that draws heads: retuning it changes a value and no shader text, so the driver keeps its compiled programs (25 Dec review F1).
- *  x SHARE_MAX, y SHARE, z half MIN_W_PX, w twice LEN_OF_W; one vector is all the junction skin's uniform budget has to spare (tests/skin-shaders.test.ts). */
-export const CHEV_UNIFORMS = { uChevHead: { value: new Vector4(CHEV.SHARE_MAX, CHEV.SHARE, 0.5 * CHEV.MIN_W_PX, 2 * CHEV.LEN_OF_W) } };
 export const CHEVRON_GLSL = /* glsl */ `
 uniform vec4 uChevHead;   // the head's size: CHEV_UNIFORMS
 // a head's half width: SHARE of the lumen's radius, at least MIN_W_PX wide (wpc: the units under one CSS px), never over SHARE_MAX of the radius
