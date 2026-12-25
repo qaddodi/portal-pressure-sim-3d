@@ -4,6 +4,7 @@
 // figLayout, xOf, vTop, pTop, the words); the pieces are drawn on the shared chart GL as a frame, in the same order and with the same looks (chart-looks/stent.js tf.*), each piece carrying
 // the strength the piece held (the lens crossfades by strength, so the frame keeps the same pieces and a Chart glides between two of them).
 import { PSG } from '../../../engine/hv-flag.ts';
+import { paperOnce } from '../../text/tokens.ts';
 import type { ChartCtx } from '../../charts/Chart.tsx';
 import { look, type Look } from '../../charts/looks.ts';
 import type { Rgba } from '../../charts/colour.ts';
@@ -107,12 +108,14 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
   }
   if (o.card && labels && !chart) { const half = L.hvH! / 2; L.labY = CARD_ROWS.labY; L.brY = CARD_ROWS.brY; L.cy = CARD_ROWS.top + half; L.gateY = L.cy + half + CARD_ROWS.gate; L.heroH = L.gateY + CARD_ROWS.foot; L.h = L.heroH; }
   const p = new Pic(c), id = st.id, ex = st.have ? 1 : 0, cm = o.lens === 'pressure' ? 1 : 0;
+  // (on paper every pressure prints whole, rounded once from the model's number: his ruling, 14 Dec)
+  const mmHg = (v: number): string => paperOnce(v, !!c.paper, ten(v));
   const sh = st.sh, len = sh.len, s = st.s, site = st.site, d = st.d, k = L.k!, cy = L.cy!, x0 = L.x0!, x1 = L.x1!, span = x1 - x0, dPx = d * k, ivc = st.ivc;
   const rec = makeTrace(), tin = traceIn(st), t = traceFor(tin, rec);
   const lk = c.look as never, pres = samplerFor(lk, 'pressure');
   const presAt = (mm: number): Rgba => { const q = pres.at(clamp(mm, 0, 35)); return [q[0], q[1], q[2], 1]; };
   const label = st.have
-    ? `${id}, drawn to scale: ${ten(d)} mm, ${ten(len)} cm. ${PSG.short} ${ten(st.ppg)} mmHg, ${ten(st.dp)} mmHg across the stent`
+    ? `${id}, drawn to scale: ${ten(d)} mm, ${ten(len)} cm. ${PSG.short} ${mmHg(st.ppg)} mmHg, ${mmHg(st.dp)} mmHg across the stent`
       + `, flow ${ten(st.flow)} L/min.`
       + `${chart ? ` The chart under it shows ${o.lens === 'pressure' ? 'the pressure' : 'the peak velocity'} along it.` : ''}`
     : `${id}: no stent`;
@@ -240,7 +243,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
     // (with no chart under it, whose axis names the unit, the middle number carries it for the row)
     const unit = (q: number, u: string) => (q === 1 && !chart ? ` ${u}` : '');
     for (let q = 0; q < 3; q++) p.text(ticks[q]![0]!, L.gateY!, int(st.g[q]!) + unit(q, 'cm/s'), 'tf.num', W12, 'middle', ex * (1 - cm));
-    for (let q = 0; q < 3; q++) p.text(ticks[q]![0]!, L.gateY!, ten(ivc + t.P[gateIndex(GATES[q] as number, len)]!) + unit(q, 'mmHg'), 'tf.num', W12, 'middle', ex * cm);
+    for (let q = 0; q < 3; q++) p.text(ticks[q]![0]!, L.gateY!, mmHg(ivc + t.P[gateIndex(GATES[q] as number, len)]!) + unit(q, 'mmHg'), 'tf.num', W12, 'middle', ex * cm);
     // the stent's two ends: the trace's own numbers where blood enters and leaves it
     const kd = scanK(id), ends: number[][] = [];
     for (let q = 0; q < 2; q++) {
@@ -249,7 +252,7 @@ export function tipsFigureFrame(st: StentState, c: ChartCtx, o: FigOpts): Frame 
     }
     for (let q = 0; q < 2; q++) p.line(ends[q]!, 'stent.gate.tick', ex);
     for (let q = 0; q < 2; q++) p.text(ends[q]![0]!, L.gateY!, int(t.v[gateIndex(q, len)]! * kd), 'tf.num', W12, 'middle', ex * (1 - cm));
-    for (let q = 0; q < 2; q++) p.text(ends[q]![0]!, L.gateY!, ten(ivc + t.P[gateIndex(q, len)]!), 'tf.num', W12, 'middle', ex * cm);
+    for (let q = 0; q < 2; q++) p.text(ends[q]![0]!, L.gateY!, mmHg(ivc + t.P[gateIndex(q, len)]!), 'tf.num', W12, 'middle', ex * cm);
   }
   if (chart) paintChart(p, st, t, L, { lens: o.lens, ex, cm, ivc, len, sh, keep });
   return { w: W, h: Math.ceil(L.h!), shapes: p.shapes, label };
@@ -348,9 +351,9 @@ function paintLadder(p: Pic, st: StentState, o: ReturnType<typeof traceFor>, L: 
     bracket('Usual', `${Math.round(lo)} to ${Math.round(hi)}`, L.x0!, L.x1!, Z + 20, 'none', c.pal.tok('ok'));
     bracket('Peak', `${Math.round(mx)} cm/s`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, 'none');
   } else {
-    bracket('Across stent', ten(st.dp), L.x0!, L.x1!, Z + 20, 'none');
+    bracket('Across stent', paperOnce(st.dp, !!p.c.paper, ten(st.dp)), L.x0!, L.x1!, Z + 20, 'none');
     // (the stent is in: the gradient is the PSG, named and rated as the pressure chart's PSG bracket is, green under 12 and red from 12,
     // the gradient only with no target after it: ruling Q11; his 4 Dec 10:14 AM)
-    bracket(PSG.short, `${ten(st.ppg)}${spanTail(PSG.short)}`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, spanRate('ppg', PSG.short, st.ppg));
+    bracket(PSG.short, `${paperOnce(st.ppg, !!p.c.paper, ten(st.ppg))}${spanTail(PSG.short)}`, L.x0! / 2, L.x1! + (W - L.x1!) / 2, Z + 42, spanRate('ppg', PSG.short, st.ppg));
   }
 }
