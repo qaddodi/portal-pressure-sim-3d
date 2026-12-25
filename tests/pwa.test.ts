@@ -294,7 +294,7 @@ test('STIX Two Math: the part an equation is set with is filled when quiet and t
   };
   const { boot, later } = orderFiles(Object.keys(built).sort(), (f: string) => built[f] ?? '');
   // (a style sheet that names them puts neither in the install list, and the whole face in neither list)
-  assert.deepEqual([boot, later].map((l) => l.filter((f) => /stix/.test(f))), [[], ['fonts/stix-two-math-eq.woff2']]);
+  assert.deepEqual([boot, later].map((l: string[]) => l.filter((f) => /stix/.test(f))), [[], ['fonts/stix-two-math-eq.woff2']]);
   assert.ok(boot.includes('fonts/inter-latin.woff2'));
 });
 
