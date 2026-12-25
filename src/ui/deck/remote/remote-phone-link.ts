@@ -1,7 +1,7 @@
 // The iPhone's side of the line to the computer (docs/approved/lecture-remote.md): it calls until the computer answers with the code's proof, and again when the line goes quiet.
 import { clock } from '../../../clock/frame.ts';
-import { seal, helloFrom, macMsg, randomId, PROTOCOL, type Code, type MacMsg, type PhoneMsg } from './remote-wire.ts';
-import { station, hostId, type Line } from './remote-peer.ts';
+import { seal, helloFrom, macMsg, randomId, hostId, PROTOCOL, type Code, type MacMsg, type PhoneMsg } from './remote-wire.ts';
+import type { station, Line } from './remote-peer.ts';
 
 export type LinkState = 'connecting' | 'failed' | 'busy' | 'old' | 'on' | 'lost';
 const PING_MS = 2000, QUIET_MS = 6000;
@@ -22,12 +22,13 @@ function phoneId(): string {
 }
 
 export interface PhoneLink { send(m: PhoneMsg): void; fast(m: PhoneMsg): void; retry(): void }
-export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: MacMsg) => void): PhoneLink {
+export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: MacMsg) => void, reach: typeof station): PhoneLink {
   const who = phoneId();
   let line: Line | null = null, giveUp = (): void => {}, open = false, up = false, was = false, heard = 0, tried = 0, ringing = 0, pinged = 0, attempt = 0;
   let since = clock.now(), last: LinkState = 'connecting';
   const say = (s: LinkState): void => { if (s !== last) { last = s; tell(s); } };
-  const drop = (): void => { attempt++; giveUp(); line?.close(); line = null; open = false; ringing = 0; };
+  // (the line is let go of first: hanging up says "gone", which would otherwise put "lost" over the computer's refusal)
+  const drop = (): void => { attempt++; const had = line; line = null; open = false; ringing = 0; giveUp(); had?.close(); };
 
   /** The line that was up is gone: the wait to say so starts now. */
   const lose = (): void => { since = clock.now(); say('lost'); };
@@ -60,7 +61,7 @@ export function phoneLink(code: Code, tell: (s: LinkState) => void, got: (m: Mac
   }
 
   // (a refusal is final: a phone left waiting would take the talk the moment the computer's page was reloaded)
-  const seat = () => station(`pps-p-${code.room}-${randomId(8)}`, (ready) => { up = ready; if (ready && !line && last !== 'busy') call(); });
+  const seat = () => reach(`pps-p-${code.room}-${randomId(8)}`, (ready) => { up = ready; if (ready && !line && last !== 'busy') call(); });
   let place = seat();
 
   function tick(): void {
