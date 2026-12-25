@@ -83,7 +83,6 @@ export function cardFaults(cards, view) {
 export const NOT_THE_APP = [
   /GL Driver Message|GPU stall due to ReadPixels/,          // the software GL driver's own performance notes
   /KHR_parallel_shader_compile extension not supported/,    // software GL has no parallel compile
-  /Service Worker registration blocked by Playwright/,      // the check blocks it on purpose, to read the build's own files
   /GroupMarkerNotSet|Automatic fallback to software WebGL/, // the browser saying it has no GPU
 ];
 export const isNoise = (/** @type {string} */ line) => NOT_THE_APP.some((r) => r.test(line));

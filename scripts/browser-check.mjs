@@ -13,7 +13,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SIZES = { iphone: { w: 440, h: 956, touch: true, device: 'iPhone 15 Pro Max' }, mac: { w: 1440, h: 900, touch: false, device: 'Desktop Safari' } };
 /** Talks that between them dive to the sinusoid, draw tracings and endoscopy, and place a shunt. The iPhone walks all three; the Mac the first. */
 export const TALKS = ['hvpg', 'variceal-bleed', 'tips-complete'];
-const BOOT_MS = 120000, STEP_MS = 60000;
+// (generous: a hosted runner draws in software several times slower than a laptop; the cap still ends a real hang)
+const BOOT_MS = 240000, STEP_MS = 120000;
 /** What a person would see when something broke (shell/AppBoundary, BootCrash, NoWebGL, ErrorNote, LazyBoundary, index.html's cover). */
 const BROKEN = ['.sh-nogl', '.sh-errnote', '.sh-lazyfail', '#boot.failed'];
 
@@ -89,14 +90,14 @@ async function figureOnly(page) {
   const style = await page.addStyleTag({ content: 'body * { visibility: hidden !important; transition: none !important; } body canvas[data-check-figure] { visibility: visible !important; }' }).catch(() => null);
   if (!style) return null;
   await page.evaluate(() => { const c = [...document.querySelectorAll('canvas')].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight)[0]; c?.setAttribute('data-check-figure', ''); });
-  try { return await page.screenshot({ scale: 'css' }); } finally { await style.evaluate((e) => e.remove()); }
+  try { return await page.screenshot({ scale: 'css', timeout: STEP_MS }); } finally { await style.evaluate((e) => e.remove()); }
 }
 
 /** One journey: a page, the steps it takes, and everything that went wrong on the way. */
 async function journey(browser, browserName, pw, base, job, o, result) {
   const size = SIZES[job.size], tag = `${job.size} ${job.name}`;
   const ua = browserName === 'webkit' || job.size === 'iphone' ? pw.devices[size.device].userAgent : undefined;
-  const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1, hasTouch: size.touch, serviceWorkers: 'block', ...(ua ? { userAgent: ua } : {}) });
+  const ctx = await browser.newContext({ viewport: { width: size.w, height: size.h }, deviceScaleFactor: 1, hasTouch: size.touch, ...(ua ? { userAgent: ua } : {}) });
   const page = await ctx.newPage();
   page.setDefaultTimeout(STEP_MS);
   let step = 'opening', loads = 0, pictures = 0;
@@ -119,6 +120,8 @@ async function journey(browser, browserName, pw, base, job, o, result) {
   page.on('request', (r) => { if (r.isNavigationRequest() && r.frame() === page.mainFrame()) loads++; });
   await page.addInitScript(() => {
     window.print = () => {}; window.open = () => null;
+    // (as a browser with no offline worker: the walk reads the build's own files. Playwright's own block hands the app a registration of nothing)
+    delete Object.getPrototypeOf(navigator).serviceWorker;
     addEventListener('webglcontextlost', () => { if (document.querySelector('canvas')) console.error('the figure lost its graphics context'); }, true);
   });
 

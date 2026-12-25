@@ -7,7 +7,8 @@
 | Where | What it walks | Browser | Time |
 |---|---|---|---|
 | `npm run pre-push` (short check), after the trial build, when the change touches `src/`, `public/`, `index.html`, the Vite config, the lockfile or the check itself | iPhone size: free play (four views, four sheets) and the HVPG talk's first 4 screens | Chromium | about 2 min on 4 cores |
-| Server gate, job `browser` (one per browser), on every gate run | iPhone size: free play and 3 talks (HVPG, variceal bleed, TIPS), 5 screens each. Mac size: free play (first screen and sheets) and HVPG | Chromium and WebKit (Safari's engine) | about 4 min of walking a browser, beside the test runners |
+| Server gate, job `browser (webkit)`, on every gate run | iPhone size: free play and 3 talks (HVPG, variceal bleed, TIPS), 5 screens each. Mac size: free play (first screen and sheets) and HVPG | WebKit (Safari's engine) | about 6 min with the build, beside the test runners |
+| Server gate, job `browser (chromium)` | the push check's share again, for a push made without it | Chromium | the slower of the two: the hosted runners draw its figure several times slower than a laptop |
 
 A failed browser job turns `gate/quality` red; so does one that never reports. Its pictures of the faults are kept for one day as a run artifact.
 

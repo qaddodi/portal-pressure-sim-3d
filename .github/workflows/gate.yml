@@ -198,9 +198,10 @@ jobs:
       - name: Install the browser
         working-directory: preview
         run: npm i --no-save --no-audit --no-fund playwright@1.63.0 && npx playwright install --with-deps ${{ matrix.browser }}
+      # Chromium draws in software several times slower than WebKit here, and the push check has already walked it: its share is the short one
       - name: Walk the app
         working-directory: preview
-        run: node scripts/browser-check.mjs --browser ${{ matrix.browser }} --cap 900 --shots "$RUNNER_TEMP/browser-check"
+        run: node scripts/browser-check.mjs --browser ${{ matrix.browser }} ${{ matrix.browser == 'chromium' && '--quick' || '' }} --cap 900 --shots "$RUNNER_TEMP/browser-check"
       - name: Keep the pictures of what failed, for a day
         if: failure()
         uses: actions/upload-artifact@v4
