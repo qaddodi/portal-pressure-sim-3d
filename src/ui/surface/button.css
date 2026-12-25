@@ -35,6 +35,11 @@
 .ui-b-icon { width: var(--hit); padding: 0; color: var(--text-2); }
 /* chosen: one raised look for every icon toggle (19 Dec 2026, his pick: the Seg's raised part, not an accent box) */
 .ib[aria-pressed="true"], .tb-act[aria-pressed="true"], .tb-act[aria-expanded="true"], .ui-b.ui-b-icon[aria-pressed="true"] { background: var(--surface-2); color: var(--text); box-shadow: var(--shadow-raised); }
+/* The raised key (25 Dec 2026, his card "Raised key, Chart stays black"): the chosen view, stain, tab, slide chip and Appearance tile. An open Chart or Compare stays black (app-03, app-01). */
+.nb-views :is(#viewSeg, #stainSeg) button[aria-pressed="true"], .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]),
+.pz-ab:not(.pz-int-opts) > .pz-abb[aria-pressed="true"], .look-tile[aria-pressed="true"] { background: var(--key); color: var(--text); box-shadow: var(--shadow-raised); }
+/* (high contrast draws no shadow: the key is outlined) */
+@media (forced-colors: active) { .nb-tab:is([aria-pressed="true"], [aria-expanded="true"]), .pz-ab:not(.pz-int-opts) > .pz-abb[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 .ui-b-icon .ui-b-ic { width: var(--ic-m); height: var(--ic-m); }   /* (20 px on the icon ladder 16/20/24: icon fixes sheet, 3 Dec 2026) */
 /* the one close (surface/parts.tsx CloseX) keeps the 20 px glyph every X had on its .ib; only its box grew to --hit (3 Dec review 06 F1) */
 .sf-x .ui-b-ic { width: var(--ic-m); height: var(--ic-m); }
@@ -56,7 +61,7 @@
 .ui-seg > button { flex: 1 1 0; min-width: max-content; height: var(--hit); padding: 0 12px; margin: 0; border: 0; border-radius: calc(var(--r-inner) - 3px); background: transparent;
   color: var(--text-2); font: 600 var(--t-body) / 1 var(--ui); white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
   transition: background-color var(--d-small) var(--ease), color var(--d-small) var(--ease), box-shadow var(--d-small) var(--ease); }
-.ui-seg > button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-raised); }
+.ui-seg > button[aria-pressed="true"] { background: var(--key); color: var(--text); box-shadow: var(--shadow-raised); }
 @media (hover: hover) { .ui-seg > button:not([aria-pressed="true"]):hover { color: var(--text); } }
 .ui-seg > button:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
 /* The one text field (surface/Field.tsx). Type 16 px everywhere: a phone zooms the page to any smaller field. */
