@@ -342,14 +342,14 @@ export class CelScene {
   /** Running total of ms per update() system since the scene was made (read it for ?perf and the audit; lapTimer fills it). */
   readonly systemMs: Record<string, number> = {};
 
-  /** The frame's systems, in the order they run (R6): each is a named step that says whether it still moves. `update` runs them all (no `||` between them: every one runs), ORs the answers and times each by its id into `systemMs`. */
+  /** The frame's systems, in the order they run (R6): each is a named step that says how it still moves. `update` runs them all (no `||`
+   *  between them: every one runs), takes the strongest answer and times each by its id into `systemMs`. */
   systems: readonly FrameSystem<FrameCtx>[] | null = null;
 
   readonly moverIds: string[] = [];
   /** Frames each system (and "change") was among those still moving, and the scene updates counted, since ?perf's Reset: a figure that draws every frame is found by name. */
   readonly moverFrames: Record<string, number> = {};
   moverUpdates = 0;
-  readonly ambientIds = new Set<string>();
   /** The last update asked for frames only because the flow marks (and the cells riding them) go round: the clock draws such frames at the ambient rate. */
   ambientOnly = false;
   /** The pace the last ambient-only update asks at, frames a second (0: the clock's ambient pace). The Lobule and the Sinusoid, whose traffic is steady, ask for MICRO_AMBIENT_FPS. */

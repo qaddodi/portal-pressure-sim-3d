@@ -5,7 +5,7 @@
 // The march is drawn into a texture once and copied while its inputs hold (the same program with uCopy): a bleed's jet animating over the field, a sheet gliding, costs one copy a frame.
 // The texture is written only through drawIntoTexture (charts/gl.ts), which takes it off every unit and puts the chart's own target back by name (2 Dec: reading the bound framebuffer AFTER
 // binding the new one to attach it sent the copy back into the texture it read, a feedback loop, and the field stayed black).
-import { drawIntoTexture, type Under } from '../../charts/gl.ts';
+import { drawIntoTexture, onContext, type Under } from '../../charts/gl.ts';
 import { GASTRIC_PROGRAM, takeWarm } from '../../../boot/warm-programs.ts';
 import { fieldBox } from './scope-geometry.ts';
 import { CASTS, GASTRIC_VS, MAX_PIECES, SPOTS, gastricShaderSource } from './gastric-shader.ts';
@@ -17,6 +17,8 @@ const UNIS = ['uSize', 'uOrigin', 'uRed', 'uGlue', 'uBleed', 'uCopy', 'uVx', 'uP
 interface Built {
   gl: WebGL2RenderingContext; gen: number; prog: WebGLProgram; U: Record<string, WebGLUniformLocation | null>; vao: WebGLVertexArrayObject; buf: WebGLBuffer;
   vx: WebGLTexture; fbo: WebGLFramebuffer | null; prev: WebGLTexture | null; side: number; key: string;
+  /** the picture whose state `key` is of */
+  of: object | null;
 }
 
 function build(gl: WebGL2RenderingContext, gen: number): Built {
@@ -51,7 +53,7 @@ function build(gl: WebGL2RenderingContext, gen: number): Built {
     gl.texParameteri(gl.TEXTURE_2D, k, v);
   }
   gl.bindTexture(gl.TEXTURE_2D, null);
-  return { gl, gen, prog, U, vao, buf, vx, fbo: null, prev: null, side: 0, key: '' };
+  return { gl, gen, prog, U, vao, buf, vx, fbo: null, prev: null, side: 0, key: '', of: null };
 }
 
 /** One draw's inputs, from the gastric state (pure: the test reads it). */
@@ -116,18 +118,23 @@ export function gastricInputs(st: GastricState, out?: GastricInputs): GastricInp
   return o;
 }
 
+const builtOn = onContext(build);
+
 /** What the picture is drawn from: the gastric state and the chart's box in CSS px. */
 export interface GastricDraw { st: GastricState; size: number }
 
 /** The stomach as the picture under the chart's shapes; `read` gives the state of this draw (null draws nothing), `onFail` is called once if the program cannot be made. */
 export function gastricUnder(read: () => GastricDraw | null, onFail: () => void = () => undefined): Under {
-  let b: Built | null = null, failed = false, inp: GastricInputs | undefined;
+  let failed = false, inp: GastricInputs | undefined;
+  const me = {};
   return (gl, pw, ph, gen) => {
     const d = read();
     if (!d || failed) return;
     try {
       const g = gl as WebGL2RenderingContext;
-      if (!b || b.gl !== g || b.gen !== gen) b = build(g, gen);
+      const b = builtOn(g, gen);
+      // (another pane's field is in the texture: this one marches its own, as a new pane always has)
+      if (b.of !== me) { b.of = me; b.key = ''; }
       const { side, o } = fieldBox(pw, d.size), s = d.st;
       const q = (x: number) => Math.round(x * 512);
       const key = [side, q(s.grow), q(s.lay.GOV2), q(s.lay.IGV1), q(s.red), q(s.glue), q(s.blood)].join('|');
@@ -135,7 +142,7 @@ export function gastricUnder(read: () => GastricDraw | null, onFail: () => void 
       g.disable(g.BLEND);
       g.bindVertexArray(b.vao);
       const draw = (copy: boolean, ox: number, oy: number) => {
-        g.uniform1f(b!.U.uSize!, side); g.uniform2f(b!.U.uOrigin!, ox, oy); g.uniform1f(b!.U.uCopy!, copy ? 1 : 0);
+        g.uniform1f(b.U.uSize!, side); g.uniform2f(b.U.uOrigin!, ox, oy); g.uniform1f(b.U.uCopy!, copy ? 1 : 0);
         g.drawArrays(g.TRIANGLES, 0, 3);
       };
       if (key !== b.key || !b.prev) {

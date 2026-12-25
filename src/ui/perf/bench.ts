@@ -67,7 +67,7 @@ export function verdicts(fps: readonly number[]): string[] {
 export function runBench(read: () => string, reset: () => void, done: () => void): void {
   if (running) return;
   running = true; lines.length = 0; rates.length = 0; at = 0; began = clock.now();
-  const own = useSettings.getState(), keep = { blur: own.blur, figureDetail: own.figureDetail }, hold = clock.hold('bench');
+  const own = useSettings.getState(), keep = { blur: own.blur, figureDetail: own.figureDetail }, hold = clock.hold('bench', { maxMs: Infinity });
   const was = cel.rig.orbitAngle, turn = clock.on('camera', (f) => { cel.rig.setOrbit(swayAt(f.time / 1000)); }, -1, { name: 'bench turn' });
   // (two minutes with no touch: the screen is asked to stay on, or the phone locks part way)
   const awake = navigator.wakeLock?.request('screen').catch(() => null);

@@ -121,7 +121,7 @@ function ScopeBody({ square, opt, slide, fill = false, ghost = false, bare = sli
     const k = [Math.round(c.w), c.look, s.bands, Math.round(s.grow * 64), Math.round(s.vis * 64), Math.round(s.red * 64), ...s.def.map((x) => Math.round(x * 64)), ...s.kn.map((x) => Math.round(x * 64)), Math.round(o.bal * 64), Math.round(o.jet * 64), Math.round(o.pool * 64), bleedStep(bleeding, now, still())].join('|');
     if (k !== key.current || dirty.current) { key.current = k; dirty.current = false; p.show(build(c), false); }
     const want = scopeWantsFrames(busy, moving, bleeding, still());
-    if (want && !hold.current) hold.current = clock.hold('endo-scope', DOM); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
+    if (want && !hold.current) hold.current = clock.hold('endo-scope', { ...DOM, maxMs: Infinity }); else if (!want && hold.current) { hold.current.release(); hold.current = null; }
   };
   useEffect(() => {
     const off = onFrame(() => clock.invalidate('endo-scope', DOM));

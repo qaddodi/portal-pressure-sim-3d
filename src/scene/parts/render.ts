@@ -102,7 +102,7 @@ export const renderPart = scenePart<CelScene>()({
     if (plain && this.figureView === 'body') this.organStill.see(this.scene, cam, [this.clearColor().getHex(), this.organMap.stats.drawn], this.disease.overMeshes());
     const rest = plain && this.organsStill();
     const over = rest ? organsOverOf(gl, into, cam, this.scene, this.disease.overMeshes()) : null;   // (the weeping and the pool's front: drawn over the kept organs)
-    this.organStill.draw(gl, into, rest && over !== false, () => this.organKey(cam), () => gl.render(this.scene, cam), over || null);
+    this.organStill.draw(gl, into, rest && over !== false, (out) => this.organKey(cam, out), () => gl.render(this.scene, cam), over || null);
     lap('render: pass 1, layer 0 (organs; the lobule and the sinusoid are drawn here too)');
     gpuMark('organs pass');
     gl.autoClear = false;
@@ -140,11 +140,12 @@ export const renderPart = scenePart<CelScene>()({
   /** with only what is drawn over them moving, or the organ pass reading the same as a frame ago (organ-still.ts see). */
   organsStill(): boolean {
     return this.figureView === 'body' && !this.inDive() && clock.figureSceneOnly
-      && (this.organStill.unchanged || this.movingSystems.every((id) => id === 'flow' || (id === 'probes' && this.probes.loopOnly) || (id === 'disease' && this.disease.overOnly)));
+      && (this.organStill.unchanged || this.movingSystems.every((id) => (this.systems ??= this.makeSystems()).find((s) => s.id === id)?.sparesOrgans()));
   },
-  /** What the organ pass's picture depends on beside the scene's own state: the camera, the ground it is cleared to, and the organ map it samples. */
-  organKey(cam: PerspectiveCamera): string {
-    return `${cam.matrixWorld.elements.join()} ${cam.projectionMatrix.elements.join()} ${this.clearColor().getHex()} ${this.organMap.stats.drawn}`;
+  /** What the organ pass's picture depends on beside the scene's own state, into `out` (KEY_LEN numbers): the camera, the ground, the organ map it samples. */
+  organKey(cam: PerspectiveCamera, out: Float64Array): void {
+    out.set(cam.matrixWorld.elements, 0); out.set(cam.projectionMatrix.elements, 16);
+    out[32] = this.clearColor().getHex(); out[33] = this.organMap.stats.drawn;
   },
   /** The organ veil's two strengths now, each 0..1 of its maximum: the vessels' veil and the organs' show-through (render reads them; tests/dive-nothing-switches.test.ts steps them). */
   veilNow(dof = false): [number, number] {

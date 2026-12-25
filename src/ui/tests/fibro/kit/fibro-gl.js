@@ -8,6 +8,7 @@
 // map, elastogramPixels, only as the checks' reference); the last completed picture stays until the retry draws it again.
 
 import { startProgram, checkProgram, exerciseDraw, publishWhenDone } from '../gl-compile.shim.js';
+import { onContext } from '../../../charts/gl.ts';
 
 const VS = `#version 300 es
 in vec2 p;
@@ -95,62 +96,75 @@ function setMap(gl, U, F, NB, t0, N, c, t) {
   gl.uniform3f(U.uSin, Math.sin(th1), Math.sin(th2), Math.sin(th3));
 }
 
+// The map's two programs, grids and small target: made once a context and shared by every FibroScan panel on it (charts/gl.ts onContext).
+function build(gl, F, latest) {
+  const started = startProgram(gl, VS, FS, [['p', 0]]);
+  const started2 = startProgram(gl, VS, SHOW_FS, [['p', 0]]);
+  const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+  const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+  gl.bindVertexArray(null);
+  const tex = ['a1', 'a2', 'b1', 'b2', 'p1', 'p2'].map((k) => {
+    const f = F[k], t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, f.gw, f.gh, 0, gl.RED, gl.FLOAT, Float32Array.from(f.grid));
+    return t;
+  });
+  // (The map's own small target: it is smooth, so it is worked out at about a quarter of the chart's device pixels (never more than
+  // MAP_PX of them) and stretched to the chart linearly in a second, cheap pass. The 24 field reads and the trig run on a fraction of
+  // the pixels: on a phone's 3× screen the full-size map was most of the frame's GPU time.)
+  const mapT = gl.createTexture(), fbo = gl.createFramebuffer();
+  gl.bindTexture(gl.TEXTURE_2D, mapT);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.bindTexture(gl.TEXTURE_2D, null);
+  /** @typedef {Record<string, WebGLUniformLocation | null>} Locs */
+  const g = { vao, tex, mapT, fbo, mw: 0, mh: 0, prog: null, show: null, waiting: new Set(), U: /** @type {Locs} */ ({}), S: /** @type {Locs} */ ({}), failed: false };
+  // (Published once the driver says it is compiled: never a wait in a frame.)
+  publishWhenDone(gl, [started, started2], () => {
+    if (latest.get(gl) !== g || gl.isContextLost()) return;
+    try {
+      g.prog = checkProgram(gl, started); for (const n of UNIS) g.U[n] = gl.getUniformLocation(g.prog, n);
+      g.show = checkProgram(gl, started2); for (const n of ['uMap', 'uRes', 'uRad']) g.S[n] = gl.getUniformLocation(g.show, n);
+      // (One 1 × 1 draw of each, so the browser builds their GPU pipelines now, beside the page, not in the panel's first frame: Safari's was 37 ms.)
+      exerciseDraw(gl, () => {
+        gl.bindVertexArray(vao);
+        gl.useProgram(g.prog); gl.uniform1f(g.U.uN, 1); gl.uniform1f(g.U.uNB, 1); gl.uniform1f(g.U.uC, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.useProgram(g.show); gl.uniform2f(g.S.uRes, 1, 1); gl.uniform1f(g.S.uRad, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.bindVertexArray(null);
+      });
+    } catch (e) { g.failed = true; g.prog = g.show = null; console.warn('FibroScan map: shader failed.', e); }
+    for (const u of g.waiting) u.onReady?.();   // (the first map can be drawn now: each panel waiting draws again, also while paused)
+    g.waiting.clear();
+  });
+  latest.set(gl, g);
+  return g;
+}
+
+const kept = new WeakMap();
+function onContextFor(F) {
+  let k = kept.get(F);
+  if (!k) { const latest = new WeakMap(); kept.set(F, k = onContext((gl) => build(gl, F, latest))); }
+  return k;
+}
+
 /**
  * The map drawn inside another context: a chart drawer's own (trace-gl.js createTraceGL's `under`), so a FibroScan panel needs no
  * WebGL context of its own (a page holds only so many; past that the browser drops the oldest, the figure's). Returns
  * under(gl, W, H, gen): draws the map set by .set({ NB, t0, N, c, t, rad, lo?, hi? }) over the whole W × H target, its corners cut at rad device
- * px; its program and grids made in that context, again whenever gen changes (the context made again), compiled beside the page
+ * px; its program and grids made once in that context (again whenever gen changes: the context made again), compiled beside the page
  * (nothing drawn until then: .ready()).
  */
 export function elastogramUnder(F) {
-  let gen = -1, G = null, args = null, drew = false;
-  function build(gl) {
-    const started = startProgram(gl, VS, FS, [['p', 0]]);
-    const started2 = startProgram(gl, VS, SHOW_FS, [['p', 0]]);
-    const vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-    gl.bindVertexArray(null);
-    const tex = ['a1', 'a2', 'b1', 'b2', 'p1', 'p2'].map((k) => {
-      const f = F[k], t = gl.createTexture();
-      gl.bindTexture(gl.TEXTURE_2D, t);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.R32F, f.gw, f.gh, 0, gl.RED, gl.FLOAT, Float32Array.from(f.grid));
-      return t;
-    });
-    // (The map's own small target: it is smooth, so it is worked out at about a quarter of the chart's device pixels (never more than
-    // MAP_PX of them) and stretched to the chart linearly in a second, cheap pass. The 24 field reads and the trig run on a fraction of
-    // the pixels: on a phone's 3× screen the full-size map was most of the frame's GPU time.)
-    const mapT = gl.createTexture(), fbo = gl.createFramebuffer();
-    gl.bindTexture(gl.TEXTURE_2D, mapT);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.bindTexture(gl.TEXTURE_2D, null);
-    /** @typedef {Record<string, WebGLUniformLocation | null>} Locs */
-    const g = { vao, tex, mapT, fbo, mw: 0, mh: 0, prog: null, show: null, U: /** @type {Locs} */ ({}), S: /** @type {Locs} */ ({}), failed: false };
-    // (Published once the driver says it is compiled: never a wait in a frame.)
-    publishWhenDone(gl, [started, started2], () => {
-      if (G !== g || gl.isContextLost()) return;
-      try {
-        g.prog = checkProgram(gl, started); for (const n of UNIS) g.U[n] = gl.getUniformLocation(g.prog, n);
-        g.show = checkProgram(gl, started2); for (const n of ['uMap', 'uRes', 'uRad']) g.S[n] = gl.getUniformLocation(g.show, n);
-        // (One 1 × 1 draw of each, so the browser builds their GPU pipelines now, beside the page, not in the panel's first frame: Safari's was 37 ms.)
-        exerciseDraw(gl, () => {
-          gl.bindVertexArray(vao);
-          gl.useProgram(g.prog); gl.uniform1f(g.U.uN, 1); gl.uniform1f(g.U.uNB, 1); gl.uniform1f(g.U.uC, 1); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          gl.useProgram(g.show); gl.uniform2f(g.S.uRes, 1, 1); gl.uniform1f(g.S.uRad, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-          gl.bindVertexArray(null);
-        });
-      } catch (e) { g.failed = true; g.prog = g.show = null; console.warn('FibroScan map: shader failed.', e); }
-      under.onReady?.();   // (the first map can be drawn now: the panel draws again, also while paused)
-    });
-    return g;
-  }
-  const under = (gl, W, H, g) => {
+  let args = null, drew = false;
+  const builtOn = onContextFor(F);
+  const under = (gl, W, H, gen) => {
     drew = false;
-    if (g !== gen || !G) { gen = g; G = build(gl); }
+    const G = builtOn(gl, gen);
+    if (!G.prog && !G.failed) G.waiting.add(under);
     if (!G.prog || !G.show || !args) return;
     // The small target's size: half the chart's device pixels a side, held to MAP_PX pixels in all.
     const k = Math.min(0.5, Math.sqrt(MAP_PX / Math.max(1, W * H)));
