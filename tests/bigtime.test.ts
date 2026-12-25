@@ -494,7 +494,7 @@ test('every measure draws in every look and width on its own lane, with its own 
   assert.ok(short.geo.lanes.length < 11 && short.geo.h <= 520.5, `${short.geo.lanes.length} lanes, ${short.geo.h} px`);
   assert.ok((short.frame.shapes as TextShape[]).some((x) => x.k === 'text' && /^\d+ more chosen: no room/.test(x.s)));
   // the rows' words
-  assert.equal(MEASURE_OF.he!.words(0.31), '0.31 Moderate'); assert.equal(MEASURE_OF.habr!.words(1.294), '1.29×'); assert.equal(MEASURE_OF.perf!.row!(63.4), '63%');
+  assert.equal(MEASURE_OF.he!.words(0.31), '0.31 Low'); assert.equal(MEASURE_OF.habr!.words(1.294), '1.29×'); assert.equal(MEASURE_OF.perf!.row!(63.4), '63%');
   assert.ok(ALL_NEW.every((k) => !MEASURE_OF[k]!.on), 'all off until chosen');
 });
 
