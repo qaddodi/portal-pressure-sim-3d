@@ -55,7 +55,7 @@ const BLEED_72H_DATA: CopiedDeck = {
     {
       id: "door",
       preset: "cirr-decomp",
-      params: { respiration: false },
+      params: { respiration: false, anemia: 0.18 },
       action: [{ kind: "hemorrhage", mL: 1000 }, { kind: "rupture", tear: 0.35 }],
       cam: "bleed",
       labels: ["VAR"],

@@ -81,6 +81,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    ],
    "preset": "cirr-decomp",
    "params": {
+    "anemia": 0.18,
     "respiration": false
    },
    "cam": "varices",
@@ -277,6 +278,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
   {
    "id": "relation",
    "preset": "cirr-decomp",
+   "params": { "anemia": 0.18 },
    "cam": "portal",
    "labels": [
     "SMV",
@@ -641,6 +643,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "id": "controlled",
    "preset": "cirr-decomp",
    "params": {
+    "anemia": 0.18,
     "drugs": {
      "octreotide": true
     },

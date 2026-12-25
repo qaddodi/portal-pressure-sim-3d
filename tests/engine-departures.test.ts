@@ -76,10 +76,12 @@ test('the Advanced physiology table: a recorded row is a row of the recorded tab
   const ALLOWED_SHIFT: Readonly<Record<string, number>> = {
     'splanchnicTone=0.4 fhvp': 0.15, 'splanchnicTone=0.4 ivc': 0.15, 'splanchnicTone=0.4 hr': 0.15,
     'systemicTone=0.4 ra': 0.2, 'systemicTone=2.5 co': 0.15,
-    'srShunt=true pvFlow': 0.3, 'srShunt=true pvVel': 0.3,
+    'srShunt=true pvFlow': 0.3,
     'systemicTone=0.4 fhvp': 0.16, 'systemicTone=0.4 ivc': 0.2, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
     // engine ee31496 (the spleen's bed, his card 23 Dec 2026): the IVC moves 0.005 mmHg and the portal velocity follows the flow pinned below (+0.2 cm/s).
     'systemicTone=2.5 ivc': 0.11, 'systemicTone=2.5 pvVel': 0.11,
+    // engine 1e078e3 (gut and spleen share the inflow 1 to 1, 25 Dec 2026): the reversed-flow patient's portal velocity 5.5 to 3.9 cm/s.
+    'srShunt=true pvVel': 0.32,
   };
   // The engine's named level shift (hales-engine 6abeae3, "Fix resting liver pressures", 6 Dec 2026): every node that drains through the IVC rests CAVAL_GAP mmHg higher
   // than recorded, so FHVP − RA reads 2.6 as the cohorts do. A pressure read below the cava's way to the atrium (WHVP, FHVP, portal vein, IVC) is judged after
@@ -88,7 +90,7 @@ test('the Advanced physiology table: a recorded row is a row of the recorded tab
   // At the highest systemic tone, restoring only the prior heartState in 0677f14 reproduced the old app (61.575 bpm, 4.244 mmHg, 1.697 L/min). Check the three
   // readings exactly at the fixture precision; b1ae6dea (the healthy stretch law) moved the rate 0.04 bpm, ee31496 (the spleen's bed, his card 23 Dec 2026) 0.05 bpm and the flow 0.012.
   const highTone = 'systemicTone=2.5';
-  const reflexReadings: Readonly<Record<string, number>> = { hr: 68.23, ra: 4.061, pvFlow: 1.74 };
+  const reflexReadings: Readonly<Record<string, number>> = { hr: 68.222, ra: 4.063, pvFlow: 1.736 };
   assert.ok(rec.cases[highTone], 'the high resistance response must be recorded');
   const small = (a: Record<string, number>, b: Record<string, number>, where: string) => {
     assert.ok(keys.some((k) => a[k] !== b[k]), `${where}: recorded but no reading moved: delete it, the recorded numbers are the truth`);
