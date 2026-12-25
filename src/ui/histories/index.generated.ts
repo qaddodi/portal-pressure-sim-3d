@@ -22,7 +22,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "path": "Carvedilol, a bleed, banding, TIPS",
   "pv": [
    15.7, 16.1, 16.5, 16.9, 17.2, 17.6, 18, 17.1, 17.2, 17.4, 17.8, 18.1, 18.4, 18.8, 19.1, 19.4,
-   19.8, 20.1, 20.4, 20.7, 20.6, 20.6, 20.5, 20.5, 19.1, 20.5, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3,
+   19.8, 20.1, 20.4, 20.7, 20.6, 20.6, 20.5, 20.5, 19, 20.5, 13.4, 13.3, 13.3, 13.3, 13.3, 13.3,
    13.4, 13.4, 13.5, 13.5, 13.6, 13.6, 13.6, 13.7, 13.7, 13.7, 13.7
   ],
   "days": 120,
@@ -502,19 +502,19 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 15.7 · high",
+    "text": "PSG 17.1 · high",
     "tone": "danger"
    },
    {
-    "text": "ascites 0.7 L"
+    "text": "ascites 1.6 L"
    }
   ],
   "story": "A TIPS on Day 10 for fluid that diuretics did not control. Months later the stent narrows and the pressure and the fluid climb back; Doppler shows it on Day 140.",
   "path": "TIPS, then the stent narrows",
   "pv": [
-   24.8, 24.8, 24.8, 15.4, 14.8, 14.5, 14.4, 14.4, 14.4, 14.5, 14.6, 14.6, 14.7, 14.7, 14.8, 14.8,
-   14.8, 14.9, 15, 15.1, 15.2, 15.4, 15.6, 15.9, 16.3, 16.8, 17.3, 17.9, 18.5, 19.2, 19.8, 20.3,
-   20.7, 21, 21.2, 21.4, 21.6, 21.8, 21.9, 21.9
+   26.4, 26.4, 26.4, 17.4, 15.8, 15.3, 15, 14.9, 14.9, 15, 15, 15.1, 15.2, 15.2, 15.2, 15.3,
+   15.3, 15.4, 15.4, 15.5, 15.7, 15.8, 16.1, 16.4, 16.8, 17.3, 17.8, 18.4, 19.1, 19.7, 20.4, 20.9,
+   21.4, 21.8, 22.1, 22.4, 22.9, 23.5, 23.8, 23.9
   ],
   "days": 190,
   "max": 28,
@@ -633,7 +633,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
     "text": "TIPS 8 mm"
    },
    {
-    "text": "PSG 6.8"
+    "text": "PSG 6.9"
    },
    {
     "text": "no ascites"
@@ -642,12 +642,12 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "story": "A first variceal bleed, Child–Pugh B, still bleeding at endoscopy. A vasoactive drug and a band on Day 10, a covered TIPS on Day 11. Confusion on Day 45 cleared with lactulose.",
   "path": "Bleed, band, TIPS the next day",
   "pv": [
-   22.4, 22.4, 22.4, 20.8, 14.5, 14.3, 14.1, 14.1, 14, 14, 14, 14, 14.1, 14.1, 14.1, 14.1,
-   14.1, 14.1, 14.1, 14.1, 14.1, 14.1, 14.1, 14.1, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2,
-   14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2, 14.2
+   24.9, 24.9, 24.9, 23, 16.6, 15.3, 14.8, 14.5, 14.4, 14.3, 14.3, 14.3, 14.4, 14.4, 14.4, 14.4,
+   14.4, 14.4, 14.4, 14.4, 14.4, 14.4, 14.4, 14.4, 14.4, 14.4, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5,
+   14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5, 14.5
   ],
   "days": 150,
-  "max": 24,
+  "max": 28,
   "marks": [
    {
     "day": 10,
@@ -716,7 +716,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
    ]
   },
   "counts": {
-   "events": 4,
+   "events": 5,
    "medicines": 2
   }
  },
@@ -1030,7 +1030,7 @@ export const HISTORIES: readonly HistoryMeta[] = [
   "pv": [
    24.9, 24.9, 24.9, 25.2, 23.3, 23.6, 23.8, 24.2, 24.4, 24.5, 24.7, 25.1, 25.1, 25.2, 25.3, 25.3,
    25.2, 25, 24.9, 24.7, 24.5, 24.4, 24.3, 24.2, 24.3, 24.3, 24.3, 24.3, 24.3, 24.3, 24.4, 24.4,
-   24.4, 24.4, 24.4, 24.4, 24.4, 24.4, 24.5, 24.5
+   24.4, 24.4, 24.4, 24.4, 24.4, 24.4, 24.4, 24.5
   ],
   "days": 300,
   "max": 28,

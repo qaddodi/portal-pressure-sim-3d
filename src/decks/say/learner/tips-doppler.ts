@@ -122,7 +122,7 @@ export const TIPS_DOPPLER: Readonly<Record<string, LearnerFields>> = {
   relation: {
     title: 'Degree of stenosis, PSG and portal vein velocity',
     line: 'In this patient, the PSG exceeds {fact:ppg.under-12-mmhg} at about 50% stenosis, and main portal vein velocity drops {fact:velocity.lt-30-cms|pill} at '
-      + 'about 60%. At 65% stenosis the PSG is {ppg}.',
+      + 'about 55%. At 65% stenosis the PSG is {ppg}.',
     notes: 'The resistance of the stent increases as its lumen narrows. A higher portal pressure is then needed to drive blood through it, and less portal blood flows. '
       + '¶ The figure follows one illustrative patient, and from each point to the next the stent is slightly narrower. The PSG line is the post-TIPS target, and '
       + 'the velocity cut-off is one of the Doppler signs of stenosis. The ring marks the 65% stenosis shown earlier. The velocities are mean velocities. Source: '

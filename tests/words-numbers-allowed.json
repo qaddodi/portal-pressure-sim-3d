@@ -13,6 +13,7 @@
  "masld/bmi-2 | ask[0] | 27 kPa": "other",
  "masld/surgery | ask[0] | 12 mmHg": "other",
  "albumin/trials | line | 3.0 g/dL": "trial",
+ "albumin/talk | checks[0][0] | 2.4 g/dL": "other",
  "ascites/saag | ask[0] | 0.8 g/dL": "other",
  "ascites/hf | ask[0] | 1.5 g/dL": "other",
  "ascites/hf | ask[0] | 3.8 g/dL": "other",
