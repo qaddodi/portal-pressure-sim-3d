@@ -134,8 +134,84 @@ jobs:
         working-directory: preview
         run: node scripts/ci-gate.mjs shard ${{ matrix.shard }}/8 --base ${{ needs.plan.outputs.base }}
 
+  # the built app in a real browser with the figure drawn, Chromium and Safari's engine (scripts/browser-check.mjs, docs/browser-check.md)
+  browser:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.head }}
+          path: preview
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
+      - name: Restore the chart numbers and question patients
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/public/baked
+          key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            enginebakes-
+      - name: Restore the baked files
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            preview/public/patients
+            preview/public/lobule
+            preview/public/anatomy/skins.bin
+            preview/public/anatomy/skins.bin.sig
+            preview/public/anatomy/circuit-skins.bin
+            preview/public/anatomy/circuit-skins.bin.sig
+            preview/public/anatomy/organs-baked.bin
+            preview/public/anatomy/organs-baked.bin.sig
+            preview/public/anatomy/organs-lod.bin
+            preview/public/anatomy/organs-lod.bin.sig
+          key: bakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            bakes-${{ github.sha }}-
+            bakes-
+      - name: Install packages (only without a cached node_modules)
+        if: steps.modules.outputs.cache-hit != 'true'
+        working-directory: preview
+        run: npm ci
+      - name: Build the preview
+        working-directory: preview
+        env:
+          PPS_BAKES_ELSEWHERE: '1'
+          VITE_CHANNEL: preview
+          VITE_BUILD: gate@check
+        run: npm run build
+      - name: Install the browser
+        working-directory: preview
+        run: npm i --no-save --no-audit --no-fund playwright@1.63.0 && npx playwright install --with-deps ${{ matrix.browser }}
+      - name: Walk the app
+        working-directory: preview
+        run: node scripts/browser-check.mjs --browser ${{ matrix.browser }} --cap 900 --shots "$RUNNER_TEMP/browser-check"
+      - name: Keep the pictures of what failed, for a day
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-check-${{ matrix.browser }}
+          path: ${{ runner.temp }}/browser-check
+          retention-days: 1
+          if-no-files-found: ignore
+
   verdict:
-    needs: [plan, gate]
+    needs: [plan, gate, browser]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04
     permissions:
@@ -162,4 +238,5 @@ jobs:
           GATE_R6: ${{ needs.gate.outputs.r6 }}
           GATE_R7: ${{ needs.gate.outputs.r7 }}
           GATE_R8: ${{ needs.gate.outputs.r8 }}
+          GATE_BROWSER: ${{ needs.browser.result }}
         run: node scripts/ci-gate.mjs verdict 8

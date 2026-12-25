@@ -6,7 +6,7 @@ import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { readQuarantine } from './gate-lib.mjs';
-import { BAKE_WAIT_SECONDS, CAP_SECONDS, CONTEXT, ancestorsOf, bakeState, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown, withRecord } from './gate-result.mjs';
+import { BAKE_WAIT_SECONDS, CAP_SECONDS, CONTEXT, ancestorsOf, bakeState, gateBase, gateResult, isComplete, mergeShards, reconcileRecord, statusFor, summaryMarkdown, withBrowser, withRecord } from './gate-result.mjs';
 import { codeTree } from './gate-record.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
@@ -73,7 +73,7 @@ async function verdict(count) {
   let rec = null;
   try { rec = reconcileRecord(JSON.parse(readFileSync(`${root}tests-status.json`, 'utf8')), new Set(q.active.keys())); } catch { /* no record: nothing to reconcile */ }
 
-  const result = withRecord(merged, rec);
+  const result = withBrowser(withRecord(merged, rec), env.GATE_BROWSER ?? '');
   const st = statusFor(result);
   const lines = shares.map((s, i) => (s ? `Runner ${i + 1}: ${s.ran} test file(s) in ${s.seconds} s${s.failed.length ? `, failed: ${s.failed.join(', ')}` : ''}` : `Runner ${i + 1}: did not finish`));
   out(summaryMarkdown(result, rec, { lines: [lines.join('  \n')] }));

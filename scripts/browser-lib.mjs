@@ -36,10 +36,8 @@ export function decodePng(png) {
 /** A pixel this far from the page's commonest colour (summed over red, green and blue) is part of the figure. */
 export const INK = 18;
 
-/**
- * How much of a figure-only picture is drawn: the share of the screen that is not the commonest colour, and the share of that which no card stands over.
- * A canvas that drew nothing, or one flat colour, reads 0. Every second pixel each way is enough. @param {ReturnType<typeof decodePng>} img @param {Box[]} cards
- */
+/** The share of the screen the figure-only picture draws (not the commonest colour: flat or nothing reads 0), and the share no card stands over.
+ *  @param {ReturnType<typeof decodePng>} img @param {Box[]} cards */
 export function figureShares(img, cards) {
   const { width, height, channels, pixels } = img, count = new Map();
   let n = 0;

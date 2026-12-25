@@ -1,9 +1,7 @@
 #!/usr/bin/env node
 // @ts-check
-// `npm run browser-check`: opens the built app in a real browser with the 3D figure drawn (in software) and walks it (docs/browser-check.md).
-//   node scripts/browser-check.mjs [--browser chromium|webkit] [--dist dist | --url <copy>] [--sizes iphone,mac] [--talks a,b] [--slides 5] [--cap 480] [--lanes 3] [--shots <dir>] [--json <file>]
-// Exit 0: nothing found. 1: a fault (listed, with a picture). 2: the check itself could not run.
-import { createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
+// `npm run browser-check`: the built app in a real browser with the figure drawn (options and exit codes: docs/browser-check.md).
+import { appendFileSync, createReadStream, existsSync, mkdirSync, statSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { availableParallelism, tmpdir } from 'node:os';
@@ -22,6 +20,8 @@ const BROKEN = ['.sh-nogl', '.sh-errnote', '.sh-lazyfail', '#boot.failed'];
 export function parseArgs(argv) {
   const o = { browser: 'chromium', dist: 'dist', url: null, sizes: ['iphone', 'mac'], talks: TALKS, slides: 5, cap: 480, lanes: 0, shots: join(tmpdir(), 'browser-check'), json: null };
   for (let i = 0; i < argv.length; i += 2) {
+    // (the push check's share: the iPhone, free play and the first talk)
+    if (argv[i] === '--quick') { Object.assign(o, { sizes: ['iphone'], talks: o.talks.slice(0, 1), slides: 4 }); i--; continue; }
     const k = argv[i], v = argv[i + 1];
     if (v === undefined) throw new Error(`${k} needs a value`);
     if (k === '--browser') { if (!['chromium', 'webkit'].includes(v)) throw new Error('--browser is chromium or webkit'); o.browser = v; } else if (k === '--dist') o.dist = v;
@@ -102,9 +102,11 @@ async function journey(browser, browserName, pw, base, job, o, result) {
   let step = 'opening', loads = 0, pictures = 0;
   const taking = [];
   const found = (kind, text) => {
-    const line = `${kind}: ${String(text).replace(/\s+/g, ' ').slice(0, 400)}`;
-    if (result.faults.some((f) => f.tag === tag && f.line === line)) return;
-    const f = { tag, step, line, shot: '' };
+    const line = `${kind}: ${String(text).replace(/\s+/g, ' ').slice(0, 300)}`;
+    // (one broken shader or one missing file says itself many times: the first, with a count)
+    const same = result.faults.find((f) => f.tag === tag && f.line.slice(0, 60) === line.slice(0, 60));
+    if (same) { same.times++; return; }
+    const f = { tag, step, line, shot: '', times: 1 };
     result.faults.push(f);
     if (pictures++ < 4) { f.shot = join(o.shots, `${browserName}-${result.faults.length}.png`); taking.push(page.screenshot({ path: f.shot }).catch(() => { f.shot = ''; })); }
   };
@@ -143,8 +145,8 @@ async function journey(browser, browserName, pw, base, job, o, result) {
     for (const c of cardFaults(s.cards, size)) found('cards', c);
     if (!figure || s.bad.length) return s;
     let why = await figureFault(label, s);
-    // (a dive or a view still being made reads blank for a moment: only what stays is a fault)
-    for (let again = 0; why && again < 6; again++) {
+    // (a dive or a view still being made reads blank for a moment: only what stays is a fault; once it has, the walk no longer waits on it)
+    for (let again = 0; why && again < 6 && !result.faults.some((f) => f.tag === tag && f.line.startsWith(why[0])); again++) {
       await page.waitForTimeout(3000);
       s = await settled(page, talk, ms);
       why = await figureFault(label, s);
@@ -160,7 +162,7 @@ async function journey(browser, browserName, pw, base, job, o, result) {
   }
 }
 
-/** The walks. `capture=1` draws the full figure a graphics chip would (main.tsx bootLite), not the lighter one software gets. */
+/** `capture=1` draws the full figure a graphics chip would (main.tsx bootLite). @returns {{ size: string, name: string, run: (at: any) => Promise<void> }[]} */
 export function jobs(o) {
   const free = (size) => async ({ page, check, go }) => {
     await go('?capture=1');
@@ -221,8 +223,11 @@ async function main() {
     await server.close();
     if (o.json) writeFileSync(o.json, `${JSON.stringify(result, null, 1)}\n`);
   }
-  for (const f of result.faults) console.log(`FAULT ${f.tag} [${f.step}] ${f.line}${f.shot ? `\n      picture: ${f.shot}` : ''}`);
-  console.log(`browser-check (${o.browser}): ${total} walks, ${result.steps.length} screens judged, ${result.faults.length} fault(s), ${((Date.now() - t0) / 1000).toFixed(0)} s`);
+  const lines = result.faults.map((f) => `FAULT ${f.tag} [${f.step}] ${f.line}${f.times > 1 ? ` (x${f.times})` : ''}`);
+  for (const [i, line] of lines.entries()) console.log(`${line}${result.faults[i].shot ? `\n      picture: ${result.faults[i].shot}` : ''}`);
+  const tally = `browser-check (${o.browser}): ${total} walks, ${result.steps.length} screens judged, ${result.faults.length} fault(s), ${((Date.now() - t0) / 1000).toFixed(0)} s`;
+  console.log(tally);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `### ${tally}\n\n${lines.map((l) => `- ${l}`).join('\n')}\n`);
   return result.faults.length ? 1 : 0;
 }
 
