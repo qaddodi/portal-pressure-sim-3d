@@ -3,13 +3,15 @@
 import type { Camera, Material, Mesh, Object3D } from 'three';
 import { clock } from '../../clock/frame.ts';
 import { whenQuiet, type QuietJob } from '../../clock/idle.ts';
+import { knownName } from '../../shared/debug/flags.ts';
 import { drawnPrograms, linking, primeFirstUse, primeForCompile, warmPrograms, WARM_SLICE_MS, type WarmRenderer } from './warm.ts';
 
 export interface Split { first: Object3D[]; rest: Object3D[] }
 
-/** A start on the plain address (with ?perf or a reload's mark) opens on the resting body; a link to a slide or a tool builds everything first. */
+/** A plain start (?perf, a reload's mark, or words the app does not read, such as a messaging app's tracking tag) opens on the resting body;
+ *  a link to a slide or a tool builds everything first. */
 export function plainStart(search: string): boolean {
-  return [...new URLSearchParams(search).keys()].every((k) => k === 'perf' || k === 'r');
+  return [...new URLSearchParams(search).keys()].every((k) => k === 'perf' || k === 'r' || !knownName(k));
 }
 
 /** One object for each material, shown ones first (every parent visible); of the rest, those under `last` (the closer views) come last. */

@@ -317,7 +317,7 @@ export function helpersAt(k: number): typeof CARD_HELPERS {
 export function mapBodyOf(of: string, spec: Spec, patient: any, Wv: number, W = Wv, oy = 0, tight = false, headOnly = false, roles: Record<string, Role> = ROLE) {
   const k = mapType(W) / 12, worst = (WORST as any)[of], map = mapPlaceWords(spec.tree, Wv, k, oy, tight) ?? mapPlace(spec.tree, Wv, k, oy, (id) => mapWordsOf(of, id), tight);
   const own = isLive(of, patient) ? null : outcomeOf(of, litOf(of, patient));
-  const rd = (key: string, p: any) => flow(readParas(readingFor(of, key, p), headOnly), Wv, { gap: 4, roles }).h;
+  const rd = (key: string, p: any) => flow(readParas(readingFor(of, key, p)!, headOnly), Wv, { gap: 4, roles }).h;
   const readH = own ? rd(own, patient) : Math.max(...(OUTCOMES as any)[of].flatMap((key: string) => [patient, worst].map((p) => rd(key, p))));
   return { k, map, readH, H: map.H + GAP + 12 + readH };
 }

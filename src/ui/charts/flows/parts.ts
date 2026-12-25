@@ -1,5 +1,4 @@
 // Where the portal blood goes, as numbers (ported from the tool-flows.js): the shares of the one bar, from the model's flows.
-// @ts-ignore the pinned engine copy is plain JS
 import { EDGES } from '../../../engine/hales/portal/topology.js';
 import { grossFlows } from './route-flows.ts';
 

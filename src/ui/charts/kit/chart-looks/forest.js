@@ -1,9 +1,12 @@
+// @ts-check
+
 // The forest plot's looks (trial-forest.js, host 'forest'): one type size (the host's, em(1)) and a step under it for the quieter words, told
 // apart by weight and colour. A trial that fits the patient is in full ink, the others in the muted tone (the .dim keys). No glow, no box round
 // a reading: the row picked has a faint wash behind it, as a picked tab has.
 import { tok, mix, param, em } from './dsl.js';
+/** @import { Val } from './types.d.ts' */
 
-const word = (weight, fill, size = 1) => ({ base: { weight, size: em(size), fill } });
+const word = (/** @type {number} */ weight, /** @type {Val} */ fill, size = 1) => ({ base: { weight, size: em(size), fill } });
 const ink = tok('text'), quiet = tok('text-3');
 const halo = { stroke: tok('surface'), width: 3, join: 'round' };
 const muted = mix('srgb', tok('text'), 42, 'transparent');

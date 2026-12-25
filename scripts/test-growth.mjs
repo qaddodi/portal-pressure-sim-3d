@@ -4,7 +4,7 @@ export const NEW_FEATURE = /^\s*\/\/\s*new-feature:\s*(\S+)/m;
 const HEAD_LINES = 12;
 
 // The test files among `added` (paths new on this branch) that do not name the feature they belong to. Pure: `read(path)` and `exists(path)` are passed in.
-export function newTestFileProblems(added, read, exists) {
+export function newTestFileProblems(/** @type {string[]} */ added, /** @type {(p: string) => string} */ read, /** @type {(p: string) => boolean} */ exists) {
   const out = [];
   for (const p of added) {
     if (!/^tests\/.*\.test\.ts$/.test(p)) continue;

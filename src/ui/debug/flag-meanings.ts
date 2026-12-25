@@ -1,6 +1,6 @@
 // What every ?flag does, in words (the flags section of docs/debug.md, `npm run debug -- flags`). Split from flags.ts so the prose, which grows a row per flag, is never in the boot entry:
 // flags.ts holds the table the page reads at boot (id, group, gate, old spelling); this file is read by the doc generator, the CLI and tests only (tests/boot-entry.test.ts keeps it out of the entry).
-// tests/debug-flags.test.ts holds the two to one set of ids.
+// tests/flag-meanings.test.ts holds the two to one set of ids.
 import { FLAGS } from './flags.ts';
 
 export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
@@ -110,8 +110,32 @@ export const FLAG_MEANINGS: Readonly<Record<string, string>> = Object.freeze({
   only: "The Phone check or the Sweep: just these journeys or specimens (comma list).",
   steps: "The Phone check: steps=0 leaves out the per-step rows.",
   fresh: "The Phone check: fresh=1 forgets a walk the browser was part way through.",
-  script: "Open this deck (with ?slide=N).",
-  slide: "Open this slide of ?script.",
+  decks: "The capture panel starts with whole decks chosen (audit=capture&decks=1).",
+  mode: "The self-test frames: mode=test opens on the test side of the panel; otherwise capture.",
+  notespages: "The capture's printed-notes pages to take (audit=capture&notespages=...).",
+  pick: "The capture's random draw, as a line of the request (pick=...), and the panel starts on it.",
+  rest: "The self-test: rest=1 walks the views, sheets and patients as well when only some talks were asked for.",
+  talks: "The self-test: talks=a,b walks just these talks.",
+  view: "With ?capture: the view of the state (view=circuit).",
+  orbit: "With ?capture: the turn of the figure in degrees (orbit=25).",
+  chevrons: "With ?capture: chevrons=0 takes the state without flow marks.",
+  paced: "The snapshot tool: ?paced makes it wait for the page's own frames instead of drawing directly.",
+  script: "Open this talk (with ?at=<slide id>, or the older ?slide=N).",
+  slide: "Open this slide number of ?script; a slide id (?at=) wins over it.",
+  at: "Open this slide of ?script by its id: the form the app writes, which survives a talk being reordered.",
+  slideId: "The older spelling of ?at, in links made before it.",
+  "presenter-view": "The presenter's window: the talk's notes, clock and next slide on a second screen.",
+  remote: "The iPhone or iPad remote for a talk (the code is in the address).",
+  take: "The take-home page of one talk (take=<talk>): open the talk or its printed notes.",
+  notes: "Draw one talk's printed notes as a PDF (notes=<talk>).",
+  tab: "The printed notes opened in a tab of their own (with ?notes).",
+  r: "A mark the app adds when it reloads onto a newer build; it changes nothing.",
+  aa: "Anti-aliasing: aa=msaa, fxaa or off (an iPhone defaults to fxaa, everything else to msaa).",
+  key: "Show a lens's key before the lenses are built (key=velocity).",
+  capwhy: "Log why each lobule caption was placed where it is, to the console.",
+  split: "split=0 keeps the talks' slides whole, without the cuts made for smaller screens.",
+  trials: "Mount the trials page over the app.",
+  embed: "Run without the offline worker (a page inside another page).",
   preset: "Open this patient preset.",
   home: "Open Patients or Present (?home=explore|present).",
 });

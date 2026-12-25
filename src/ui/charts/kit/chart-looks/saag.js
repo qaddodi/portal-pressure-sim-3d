@@ -1,13 +1,16 @@
+// @ts-check
+
 // The SAAG plane's looks (tool-saag.js, host 'saag'; review F7, 15 Nov 2026): the ascitic fluid's SAAG against its protein, the two cut-off lines and the
 // patients as points. One type size (the host's, em(1)), a step under it for the axes and the quieter words, told apart by weight and colour. The
 // patient the slide is about is filled in full ink, the others in the third ink (colour roles, 3 Dec); a cause the model does not simulate is an open ring. No glow, no box round a name.
 import { tok, mix, em } from './dsl.js';
+/** @import { Val, Props } from './types.d.ts' */
 
 /** look → [weight, size in em of the host's size]: the plane's words, the one table the layout measures with (tool-saag.js). */
-export const TYPE = {
+export const TYPE = /** @satisfies {Record<string, [number, number]>} */ ({
   'saag.ql': [600, 0.85], 'saag.ax': [500, 0.92], 'saag.axl': [600, 0.92], 'saag.pl': [600, 1], 'saag.pls': [500, 0.85], 'saag.read': [500, 1], 'saag.src': [500, 0.85],
-};
-const word = (look, fill, extra = {}) => ({ base: { weight: TYPE[look][0], size: em(TYPE[look][1]), fill, ...extra } });
+});
+const word = (/** @type {keyof typeof TYPE} */ look, /** @type {Val} */ fill, /** @type {Props} */ extra = {}) => ({ base: { weight: TYPE[look][0], size: em(TYPE[look][1]), fill, ...extra } });
 const halo = { stroke: tok('surface'), width: 3, join: 'round' };
 
 export const SAAG = {

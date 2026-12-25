@@ -1,5 +1,6 @@
 // A tap on a PIECE of a split vein selects the vein (plan 17, Mohammad 22 Nov: "the mural cast disappears inside the blood vessel"). The engine reads thrombus, stenosis and stent under the
 // vein's own key (`partOf`), so a card that wrote the piece's key did nothing to the patient and drew the clot on that piece alone.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JUNCTION_PIECES, partOf } from '../src/engine/hales/portal/topology.js';
@@ -52,10 +53,10 @@ test('"Stent open" (the hepatic artery and its branches: no vein carries the ver
 });
 
 test('migration: params saved with a piece key load under the vein (the larger value when both are there)', () => {
-  assert.deepEqual(migratePieceKeys({ thrombus: { PV_TRUNK_1: 0.66 } }), { thrombus: { PV_TRUNK: 0.66 } });
-  assert.deepEqual(migratePieceKeys({ stenosis: { PV_TRUNK_1: 0.3, PV_TRUNK: 0.5, A_HEP: 0.2 } }).stenosis, { PV_TRUNK: 0.5, A_HEP: 0.2 });
+  assert.deepEqual(migratePieceKeys({ thrombus: { PV_TRUNK_1: 0.66 } } as object as Params), { thrombus: { PV_TRUNK: 0.66 } });
+  assert.deepEqual(migratePieceKeys({ stenosis: { PV_TRUNK_1: 0.3, PV_TRUNK: 0.5, A_HEP: 0.2 } } as object as Params).stenosis, { PV_TRUNK: 0.5, A_HEP: 0.2 });
   const same = { thrombus: { PV_TRUNK: 0.66 }, stenosis: {} };
-  assert.equal(migratePieceKeys(same), same);
+  assert.equal(migratePieceKeys(same as object as Params), same);
 });
 
 test('a 0.66 thrombus from a tap on the lower portal vein narrows both pieces by its share (the drawn width times sqrt(1 - 0.9 x 0.66), give or take the tube\'s distension), and its clot runs the whole vein across both pieces with no step', async () => {

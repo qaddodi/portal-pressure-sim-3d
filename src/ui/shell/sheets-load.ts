@@ -4,7 +4,7 @@
 // Kept apart from Sheets.tsx so the shell asks for the chunk without importing the component.
 import type { ComponentType } from 'react';
 import { lazyPart } from '../../boot/lazy-part.ts';
-import { ChunkError, chunkProblem } from '../../boot/lazy-retry.ts';
+import { ChunkError, chunkProblem, LAZY_WORDS } from '../../boot/lazy-retry.ts';
 import { setAskSheets } from './store.ts';
 
 export const sheetsPart = lazyPart<ComponentType>(() => import('./Sheets.tsx').then((m) => m.Sheets));
@@ -42,8 +42,9 @@ export function holdSheets(d: SheetsHoldDeps): () => void {
   void d.load().then((ok) => { if (over) return; over = true; d.cancel(stall); if (!ok) d.onFault('failed'); });
   return () => { if (!over) { over = true; d.cancel(stall); } };
 }
-/** The note for a fault: the words of the shared chunk problem, and the one button (Reload when a newer build may be out, else Try again). */
-export function sheetsFaultNote(err: unknown, online: boolean): { text: string; again: boolean } {
+/** The note for a fault: the words and the one button. `gone`: a file is missing with the deploy, so the page may go to the newest build by itself; a slow read never does (review 24 Dec). */
+export function sheetsFaultNote(why: SheetsFault, err: unknown, online: boolean): { text: string; again: boolean; gone: boolean } {
+  if (why === 'stalled' && online) return { text: LAZY_WORDS.slow('The menu'), again: false, gone: false };
   const p = chunkProblem(err ?? new ChunkError('The sheets were not in after the wait', !online, false), { online }, 'The menu');
-  return { text: p.text, again: !p.reload };
+  return { text: p.text, again: !p.reload, gone: p.reload };
 }

@@ -1,3 +1,4 @@
+// @ts-check
 export const ARTERIAL = new Set(['AO', 'HA']);
 export const DASH_HEALTHY = [4, 5], DASH_SNAP = [1.5, 4], DASH_LEAD = [2, 3];
 export const CAND_KX = [0, 1, -1, 0, 1, -1, 1, -1, 0, 1, -1, 0, 1, -1];
@@ -11,5 +12,5 @@ export const AT_SHOWN = { CONF: 'pv', IVCS: 'ivc', RHV: 'fhvp' };
 export const NOTE = 'Pressure from gut to heart. The steepest drop marks the site of highest resistance. The spans along the bottom show the HVPG (WHVP − FHVP) and the PPG (portal vein − IVC pressure).';
 export const LEGEND = ["Now","Healthy","Snapshot A","Your prediction"];   // now, healthy, snapshot A, your prediction (the last two show with a compared moment and a prediction)
 export const PLOT_R = 10;
-export const plotR = (w, h) => Math.max(0, Math.min(PLOT_R, w / 4, h / 4));
-export const axisTop = (max, min = 10) => Math.max(min, Math.ceil((max + 2) / 5) * 5);
+export const plotR = (/** @type {number} */ w, /** @type {number} */ h) => Math.max(0, Math.min(PLOT_R, w / 4, h / 4));
+export const axisTop = (/** @type {number} */ max, min = 10) => Math.max(min, Math.ceil((max + 2) / 5) * 5);

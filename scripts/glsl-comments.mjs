@@ -36,7 +36,7 @@ function templates(node, out = []) {
 }
 
 /** The module's code with the comments out of every GLSL-looking template literal. `lang`: 'ts', 'tsx' or 'js'. A module that does not parse comes back as it was. */
-export function stripGlslComments(code, lang = 'ts') {
+export function stripGlslComments(code, lang = /** @type {'ts' | 'tsx' | 'js'} */ ('ts')) {
   if (!GLSL.test(code) || !/\/[/*]/.test(code)) return code;
   let ast;
   try { ast = parseAst(code, { lang }); } catch { return code; }

@@ -43,7 +43,7 @@ const args = process.argv.slice(2), cmd = args[0] ?? 'run';
 const opt = (k, d) => { const i = args.indexOf(`--${k}`); return i >= 0 ? args[i + 1] : d; };
 const ROOT = opt('root', existsSync('/mnt/project-files/captures') ? '/mnt/project-files/captures/daily' : `${here}look/daily`);
 const APPROVED = `${ROOT}/approved`;
-const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[/** @type {'&' | '<' | '>' | '"'} */ (c)]);
 
 /** A time in Eastern, as the owner reads it: "Sat 5 Dec 2026, 6:04 AM ET". */
 export const eastern = (d) => `${d.toLocaleString('en-US', { timeZone: 'America/New_York', weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })} ET`;
@@ -53,7 +53,7 @@ export const easternDate = (d) => d.toLocaleDateString('en-CA', { timeZone: 'Ame
 function buildInfo(url) {
   try {
     const t = execFileSync('curl', ['-sfL', '--max-time', '20', new URL('build-info.txt', url).href], { encoding: 'utf8' });
-    return Object.fromEntries(t.split('\n').map((l) => /^(\w+) (.*)$/.exec(l.trim())).filter(Boolean).map((m) => [m[1], m[2]]));
+    return Object.fromEntries(t.split('\n').map((l) => /^(\w+) (.*)$/.exec(l.trim())).filter(Boolean).map((m) => [/** @type {RegExpExecArray} */ (m)[1], /** @type {RegExpExecArray} */ (m)[2]]));
   } catch { return {}; }
 }
 
@@ -115,7 +115,8 @@ function compare(date) {
   const changed = rows.filter((r) => moved(r.diff)).map((r) => r.file.replace(/\.png$/, ''));
   const fresh = rows.filter((r) => !r.diff).map((r) => r.file.replace(/\.png$/, ''));
   run.comparison = { against: approved, changed, new: fresh, same: rows.length - changed.length - fresh.length, of: rows.length,
-    percent: Object.fromEntries(rows.filter((r) => r.diff).map((r) => [r.file.replace(/\.png$/, ''), r.diff.size ? Math.round(r.diff.percent * 100) / 100 : 'size'])) };
+    percent: Object.fromEntries(rows.filter((r) => r.diff).map((r) => [r.file.replace(/\.png$/, ''), 
+      /** @type {NonNullable<typeof r.diff>} */ (r.diff).size ? Math.round(/** @type {NonNullable<typeof r.diff>} */ (r.diff).percent * 100) / 100 : 'size'])) };
   writeFileSync(`${dir}/run.json`, JSON.stringify(run, null, 1));
   writeFileSync(`${dir}/index.html`, sheet(run, rows));
   writeFileSync(`${dir}/SUMMARY.md`, summary(run, dir));
@@ -196,7 +197,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const done = new Date(), after = buildInfo(url);
     // (a deploy that lands during the run swaps the page's files: the pictures after it may be of the new build, or of a page whose parts failed to load)
     if (after.commit && build.commit && after.commit !== build.commit) build.changedTo = after.commit;
-    const fresh = { date, url, build, startedAt: now.toISOString(), endedAt: done.toISOString(), eastern: eastern(now), minutes: Math.round((done - now) / 6000) / 10, notes };
+    const fresh = { date, url, build, startedAt: now.toISOString(), endedAt: done.toISOString(), eastern: eastern(now), minutes: Math.round((/** @type {number} */ (/** @type {unknown} */ (
+      done)) - /** @type {number} */ (/** @type {unknown} */ (now))) / 6000) / 10, notes };
     // (a retake of some states (--only) into a day's folder keeps the rest of that day's run, and says what was taken again, on which build)
     const was = only && existsSync(`${dir}/run.json`) ? JSON.parse(readFileSync(`${dir}/run.json`, 'utf8')) : null;
     const record = was ? { ...was, notes: { ...was.notes, ...notes }, retakes: [...(was.retakes ?? []), { at: eastern(now), build: build.commit, states: Object.keys(notes) }] } : fresh;

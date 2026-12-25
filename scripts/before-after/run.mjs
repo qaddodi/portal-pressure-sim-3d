@@ -12,11 +12,11 @@ const SITE = 'https://qaddodi.github.io/portal-pressure-sim-3d';
 const say = (m) => console.log(`[before-after ${new Date().toISOString().slice(11, 19)}] ${m}`);
 const git = (...a) => execFileSync('git', a, { cwd: ROOT, encoding: 'utf8' }).trim();
 
-const run = (cmd, args, cwd = ROOT, env = {}) => new Promise((ok, no) => {
+const run = (cmd, args, cwd = ROOT, env = {}) => /** @type {Promise<void>} */ (new Promise((ok, no) => {
   const p = spawn(cmd, args, { cwd, stdio: 'inherit', env: { ...process.env, ...env } });
   p.on('error', no);
   p.on('exit', (c) => (c === 0 ? ok() : no(new Error(`${cmd} ${args.slice(0, 3).join(' ')} ended with ${c}`))));
-});
+}));
 
 /** A deployed site's own word for what it is: its commit and how many chart files are still to come. */
 export function readBuildInfo(text) {

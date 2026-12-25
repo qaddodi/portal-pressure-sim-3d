@@ -1,5 +1,6 @@
 // A link's course done again on the patient just loaded (share.ts Course): their past day, the days, each change and action, in History as the sender's were.
 // `replayCourse` is pure (tests/share-roundtrip.test.ts walks it); `replayLink` is the page's own hands.
+import type { Params } from '../../shared/params-type.ts';
 import { applyDiff, type Course } from './share.ts';
 import type { Action } from '../action/action-label.ts';
 
@@ -8,10 +9,10 @@ export interface ReplayIo {
   day(): Promise<number>;
   /** Go back to a line of the patient's past: the nth of that day's. */
   backTo(day: number, n: number): void;
-  params(): unknown;
+  params(): Params;
   /** The settings the steps start from. */
-  start(params: unknown): void;
-  change(params: unknown): void;
+  start(params: Params): void;
+  change(params: Params): void;
   advance(days: number): void;
   act(a: Action): void;
 }

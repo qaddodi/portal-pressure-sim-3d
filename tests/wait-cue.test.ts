@@ -98,9 +98,13 @@ test('a sheet asked for while the sheets cannot come ends in words, never in a c
   let late!: (ok: boolean) => void;
   const stop = holdSheets(deps(() => new Promise<boolean>((r) => { late = r; }), faults)); stop(); late(false); await wait(0); fire();
   assert.deepEqual(faults, []);
-  // the words: a newer build says Reload, offline says Try again, a stall with no error says the plain failure with Reload
-  assert.equal(sheetsFaultNote(new ChunkError('x', true, false), false).again, true);
-  assert.match(sheetsFaultNote(new ChunkError('x', true, false), false).text, /^The menu isn’t saved on this device yet/);
-  assert.equal(sheetsFaultNote(new ChunkError('x', false, true), true).again, false);
-  assert.match(sheetsFaultNote(null, true).text, /^The menu didn’t load/);
+  // the words: a newer build says Reload, offline says Try again, a failed read says so with Reload
+  assert.equal(sheetsFaultNote('failed', new ChunkError('x', true, false), false).again, true);
+  assert.match(sheetsFaultNote('failed', new ChunkError('x', true, false), false).text, /^The menu isn’t saved on this device yet/);
+  assert.equal(sheetsFaultNote('failed', new ChunkError('x', false, true), true).again, false);
+  assert.match(sheetsFaultNote('failed', null, true).text, /^The menu didn’t load/);
+  assert.equal(sheetsFaultNote('failed', null, true).gone, true, 'a failed read may be a file gone with the deploy');
+  // a slow read is not a missing file: it never reloads the page by itself, and it says it is still coming (review 24 Dec, a deep link reloaded and lost ?home=)
+  assert.deepEqual(sheetsFaultNote('stalled', null, true), { text: 'The menu is still loading.', again: false, gone: false });
+  assert.equal(sheetsFaultNote('stalled', null, false).gone, false);
 });

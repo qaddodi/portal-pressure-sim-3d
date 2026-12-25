@@ -21,7 +21,7 @@ mkdirSync(out, { recursive: true });
 
 const srv = await startServer({ port: Number(opt('port', 5215)) });
 const browser = await chromium.launch();
-const pdfs = {};
+const pdfs = /** @type {Record<string, string>} */ ({});
 try {
   const figs = Object.fromEntries(ids.map((id) => [id, JSON.parse(readFileSync(`${slash(figDir)}${id}.json`, 'utf8'))]));
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 1000 }, deviceScaleFactor: 1, locale: 'en-US', serviceWorkers: 'block' });
@@ -29,9 +29,9 @@ try {
   page.on('console', (m) => { if (/\[notes\] PDF|no PDF made/.test(m.text())) console.log(m.text().slice(0, 300)); });
   await page.goto(`${srv.base}__proof/blank.html`);
   const got = await page.evaluate(async ([talks, shots]) => {
-    await import('/src/boot/started.ts');
-    const { loadDeck } = await import('/src/ui/deck/deck-of.ts');
-    const { makeNotesPdf, makePartsPdf } = await import('/src/ui/deck/notes-pdf.ts');
+    await import(/** @type {string} */ ('/src/boot/started.ts'));
+    const { loadDeck } = await /** @type {Promise<typeof import('../src/ui/deck/deck-of.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/deck-of.ts')));
+    const { makeNotesPdf, makePartsPdf } = await /** @type {Promise<typeof import('../src/ui/deck/notes-pdf.ts')>} */ (import(/** @type {string} */ ('/src/ui/deck/notes-pdf.ts')));
     const b64 = (u) => { let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
     const res = {};
     for (const t of talks) { const m = await makeNotesPdf(loadDeck(t), window, new Map(Object.entries(shots[t])), { progress() {} }); res[t] = m && b64(m.bytes); }

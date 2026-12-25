@@ -178,7 +178,8 @@ export function checkDecks(decks) {
       const claim = isClaim(f.title);
       if (!hit && !claim) return;
       const row = { deck: d.id, deckTitle: d.title, n: i + 1, id: s.id, tier, kind: hit ? 'overlap' : 'claim', title: plain(f.title), question: f.caseQ || f.room, answer: f.answer || f.line, matched: hit?.label ?? null, shared: hit?.shared ?? [], phrase: hit?.phrase.join(' ') ?? '', weight: hit?.weight ?? 0, score: hit?.score ?? 0, hit: !!hit, claim, draft: draftTitle(f) };
-      row.strength = strengthOf(row); row.band = bandOf(row.strength);
+      const scored = /** @type {typeof row & { strength: number, band: string }} */ (row);
+      scored.strength = strengthOf(row); scored.band = bandOf(scored.strength);
       counted[row.kind]++;
       rows.push(row);
     });

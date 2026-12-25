@@ -115,6 +115,7 @@ export const pinnedInventory = () => readJson(INVENTORY).files ?? {};
 /** What is over (a failure) and under (to lower) its allowance. Each row is a string naming the key, the file and the two counts. */
 export function compare(counts, allow, label) {
   const over = [], under = [];
+  /** @type {(o: object) => [string, number][]} */
   const flat = (o) => Object.entries(o).flatMap(([k, v]) => (typeof v === 'number' ? [[k, v]] : Object.entries(v).map(([f, n]) => [`${k} | ${f}`, n])));
   const have = new Map(flat(counts)), had = new Map(flat(allow));
   for (const [k, n] of have) if (n > (had.get(k) ?? 0)) over.push(`${label} ${k}: ${n}, allowed ${had.get(k) ?? 0}`);

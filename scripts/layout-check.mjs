@@ -21,8 +21,14 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const NOT_LAYOUT = new Set([...FRAME_LIMITED_KINDS, 'a11y-figure-named', 'stall', 'low-fps', 'gpu-bound', 'gpu-memory-climb', 'slow-load', 'anim-too-fast', 'fade-slow', 'fade-instant', 'fade-under-stall', 'tab-hidden']);
 export const DEFAULT_SIZES = ['iphone', 'ipad', 'mac'];
 
+/** @typedef {Record<'sizes', string[]> & Record<'depth' | 'query', string> & Record<'speed' | 'capMs', number> & Record<'json' | 'print' | 'wordsTop', boolean>} Basic */
+/** @typedef {{ cards?: string, out?: string, rest?: boolean, talks: string[] | null, changed: string | null, url: string | null }} Named */
+
+/** @typedef {Basic & Named & { safe: Record<'top' | 'right' | 'bottom' | 'left', number> | null, screen: { w: number, h: number } | null, share: { i: number, n: number } | null }} Args */
+
 /** The command line as plain choices. Pure (tests/layout-check.test.ts). */
 export function parseArgs(argv) {
+  /** @type {Args} */
   const o = { sizes: DEFAULT_SIZES, depth: 'quick', speed: 20, json: false, print: false, capMs: 600000, wordsTop: false, safe: null, screen: null, query: '', talks: null, changed: null, share: null, url: null };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -143,7 +149,8 @@ async function main() {
       // (progress: the panel's own status line every 10 s while the walk runs, so a slow or stuck step is named in the output)
       let lastStatus = '';
       const ticker = setInterval(() => {
-        Promise.race([page.evaluate(() => `${document.querySelector('#au-root [role=status]')?.textContent ?? ''} | ${document.querySelector('#au-root progress')?.value ?? ''}%`), new Promise((r) => setTimeout(() => r('(page busy)'), 4000))])
+        Promise.race([page.evaluate(() => `${document.querySelector('#au-root [role=status]')?.textContent ?? ''} | ${/** @type {HTMLProgressElement | null} */ (document.querySelector(
+          '#au-root progress'))?.value ?? ''}%`), new Promise((r) => setTimeout(() => r('(page busy)'), 4000))])
           .then((t) => { if (t !== lastStatus) { lastStatus = t; say(`${id}: ${String(t).slice(0, 160)}`); } }).catch(() => undefined);
       }, 10000);
       const json = await Promise.race([

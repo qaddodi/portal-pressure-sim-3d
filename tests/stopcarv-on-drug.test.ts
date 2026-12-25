@@ -38,7 +38,7 @@ test('Recompensation 8: on carvedilol the chart has no HVPG measured off it; off
   const read = (s: Shown) => {
     const p = pathPatient('stopcarv', tool.patient!, s.fp, s.params.drugs?.carvedilol === true);
     const L = litOf('stopcarv', p), out = outcomeOf('stopcarv', L);
-    return { chips: chipsOf('stopcarv', p), why: out ? readingFor('stopcarv', out, p).why : '' };
+    return { chips: chipsOf('stopcarv', p), why: out ? readingFor('stopcarv', out, p)!.why : '' };
   };
   const a = read(on), b = read(away);
   assert.ok(a.chips.includes('HVPG not measured'), `on the drug: ${a.chips.join(' | ')}`);

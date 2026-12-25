@@ -231,7 +231,8 @@ test('the warm-up compiles every drawable as its filled geometry will draw: none
 test('a plain start splits the warm-up: the first picture first, every other material after, the closer views last', async () => {
   const { plainStart, splitForFirstPicture } = await import('../src/scene/materials/warm-split.ts');
   assert.ok(plainStart('') && plainStart('?perf') && plainStart('?perf&r=12'));
-  for (const q of ['?script=ascites', '?script=a&slide=3', '?capture=1', '?preset=healthy', '?audit']) assert.ok(!plainStart(q), `${q} builds everything under the splash`);
+  for (const q of ['?script=ascites', '?script=a&slide=3', '?capture=1', '?preset=healthy', '?audit', '?script=a&utm_source=mail']) assert.ok(!plainStart(q), `${q} builds everything under the splash`);
+  for (const q of ['?utm_source=mail&utm_medium=text', '?fbclid=IwAR0x', '?gclid=1&perf']) assert.ok(plainStart(q), `${q} is a plain start: a tag the app does not read changes nothing`);
   const sc = await bootScene();
   const micro = [sc.lobule.group, sc.sinus.group];
   const { first, rest } = splitForFirstPicture(sc.scene, micro);

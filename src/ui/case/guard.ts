@@ -4,6 +4,7 @@
 // Restart. While the case is at a stop or on its way, the step asks first; Leave lets it through with the case left (or ended, for another patient), Stay drops it.
 // Steps that only look (a view, a lens, the labels, zoom, a Tests card's reading, History, Compare) never come here. The case's own calls pass with `asCase`.
 // Plain logic on the case store: the dialog (CaseGuard.tsx) reads `useGuard`, the runner (run.ts) hands over how the case is left.
+import type { Params } from '../../shared/params-type.ts';
 import { create } from 'zustand';
 import { caseMoves, useCase } from './store.ts';
 import type { CasePhase } from './types.ts';
@@ -150,7 +151,7 @@ const MEDICINES = new Set(['drugs', 'anticoag', 'diuretics', 'nsbbGain']);
 const PROCEDURES = new Set([
   'tips', 'dips', 'occluded', 'portocaval', 'portocavalSide', 'customShunts', 'dsrs', 'mesocaval', 'rex', 'balloonEso', 'balloonGas', 'splenicRx', 'stentGeom', 'stenosisSite',
 ]);
-type Tree = Record<string, unknown> | null | undefined;
+type Tree = Params | null | undefined;
 const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);
 /** how many switches of a medicine are on (a drug, anticoagulation, diuretics) */
 const onCount = (p: Tree): number => {
@@ -161,7 +162,7 @@ const onCount = (p: Tree): number => {
 /** The kind of a change of the settings: a medicine started or stopped, a procedure, or any other setting. */
 export function paramsKind(prev: Tree, next: Tree): GuardKind {
   const keys = new Set([...Object.keys(prev ?? {}), ...Object.keys(next ?? {})]);
-  const changed = [...keys].filter((k) => !same(prev?.[k], next?.[k]));
+  const changed = [...keys].filter((k) => !same((prev as Record<string, unknown> | null | undefined)?.[k], (next as Record<string, unknown> | null | undefined)?.[k]));
   if (changed.some((k) => PROCEDURES.has(k))) return 'procedure';
   if (changed.some((k) => MEDICINES.has(k))) return onCount(next) >= onCount(prev) ? 'medicine' : 'stopMedicine';
   return 'setting';

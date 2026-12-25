@@ -18,6 +18,7 @@ const A = JSON.parse(readFileSync(`${root}art/anatomy-placement/organsA.json`, '
 const CARDIA_Y = 1.05;
 /** The plate's top (the figure's y 0): an organ part's box stops there, as the organ boxes do (the oesophagus runs on into the neck above it). */
 const PLATE_TOP = 556 / 300;
+/** @type {(flat: number[], keep?: (p: number[]) => boolean) => number[][]} */
 const ptsOf = (flat, keep = () => true) => { const out = []; for (let i = 0; i < flat.length; i += 3) { const p = [flat[i], flat[i + 1], flat[i + 2]]; if (keep(p)) out.push(p); } return out; };
 /** A tube as points on its surface: every centreline step's ring (x, y, z, r), every ~0.01. */
 function tubePts(line, grow = 1) {
@@ -32,7 +33,9 @@ function tubePts(line, grow = 1) {
   return out;
 }
 const pack = [];   // (the packed small bowel: loop centrelines, one list; a jump between two loops is not a tube)
-{ let cur = []; for (const p of PLACED_GUT.pack) { const q = cur[cur.length - 1]; if (q && Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.08) { pack.push(cur); cur = []; } cur.push(p); } if (cur.length) pack.push(cur); }
+{ let cur = /** @type {(readonly number[])[]} */ ([]);
+  for (const p of PLACED_GUT.pack) { const q = cur[cur.length - 1]; if (q && Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 0.08) { pack.push(cur); cur = []; } cur.push(p);
+    } if (cur.length) pack.push(cur); }
 const colon = PLACED_GUT.colon, HAUSTRA = 1 + PLACED_GUT.haustra;
 /** The rectum: the colon's last stretch, below the sigmoid's turn (y under -1.2). */
 const RECTUM_FROM = colon.findIndex((p, i) => i > colon.length / 2 && p[1] < -1.2) - 1;
@@ -64,7 +67,8 @@ function silhouette(pts) {
   // fill holes: what the outside cannot reach is inside
   const outside = new Uint8Array(W * Hh), st = [0];
   outside[0] = 1;
-  while (st.length) { const i = st.pop(), x = i % W, y = (i - x) / W; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue; const j = yy * W + xx; if (!outside[j] && !g[j]) { outside[j] = 1; st.push(j); } } }
+  while (st.length) { const i = /** @type {number} */ (st.pop()), x = i % W, y = (i - x) / W; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const xx = x + dx, yy = y + dy;
+    if (xx < 0 || yy < 0 || xx >= W || yy >= Hh) continue; const j = yy * W + xx; if (!outside[j] && !g[j]) { outside[j] = 1; st.push(j); } } }
   for (let i = 0; i < g.length; i++) g[i] = outside[i] ? 0 : 1;
   g = morph(g, false, 2);
   // trace each blob's outer boundary (Moore neighbour tracing on the filled cells), keep the rings worth a name
@@ -75,7 +79,8 @@ function silhouette(pts) {
   for (let y = 0; y < Hh; y++) for (let x = 0; x < W; x++) {
     if (!at(x, y) || label[y * W + x]) continue;
     const id = ++blobs, st = [y * W + x]; label[y * W + x] = id;   // (label the blob, so it is traced once)
-    while (st.length) { const i = st.pop(), cx = i % W, cy = (i - cx) / W; for (const [dx, dy] of N8) { const xx = cx + dx, yy = cy + dy; if (at(xx, yy) && !label[yy * W + xx]) { label[yy * W + xx] = id; st.push(yy * W + xx); } } }
+    while (st.length) { const i = /** @type {number} */ (st.pop()), cx = i % W, cy = (i - cx) / W; for (const [dx, dy] of N8) { const xx = cx + dx, yy = cy + dy;
+      if (at(xx, yy) && !label[yy * W + xx]) { label[yy * W + xx] = id; st.push(yy * W + xx); } } }
     // (x, y) is the blob's first cell in scan order, so (x - 1, y) is outside: walk clockwise from there
     const ring = [[x, y]]; let cx = x, cy = y, back = 4, guard = 0;
     for (;;) {
@@ -93,7 +98,7 @@ function simplify(pts, tol) {
   const keep = new Uint8Array(pts.length); keep[0] = keep[pts.length - 1] = 1;
   const st = [[0, pts.length - 1]];
   while (st.length) {
-    const [a, b] = st.pop(); let best = -1, bd = tol;
+    const [a, b] = /** @type {number[]} */ (st.pop()); let best = -1, bd = tol;
     for (let i = a + 1; i < b; i++) { const [px, py] = pts[i], [ax, ay] = pts[a], [bx, by] = pts[b], ex = bx - ax, ey = by - ay, L = Math.hypot(ex, ey) || 1, d = Math.abs((px - ax) * ey - (py - ay) * ex) / L; if (d > bd) { bd = d; best = i; } }
     if (best > 0) { keep[best] = 1; st.push([a, best], [best, b]); }
   }
@@ -113,7 +118,7 @@ const ringBox = (rings) => { const b = [Infinity, Infinity, -Infinity, -Infinity
 /** How deep inside its organ a name's anchor stands at least (figure units), where the organ is thick enough: a name on the rim reads as the next organ's. */
 const INSET = 24;
 const NAMES = {};
-for (const [word, ax, ay] of ORGAN_LABELS) {
+for (const [word, ax, ay] of /** @type {[string, number, number][]} */ (ORGAN_LABELS)) {
   const id = NAME_ORGAN[word], was = oldRings(id), now = RINGS[id];
   if (!now?.length) throw new Error(`no placed silhouette for ${word}`);
   const bw = ringBox(was), bn = ringBox(now);
@@ -127,10 +132,10 @@ for (const [word, ax, ay] of ORGAN_LABELS) {
     for (let x = bn[0]; x <= bn[2]; x += 2) for (let y = bn[1]; y <= bn[3]; y += 2) { if (!inside(now, x, y) || away(now, x, y) < want) continue; const d = Math.hypot(x - mx, y - my); if (d < bd) { bd = d; best = [x, y]; } }
   } else {
     // beside its organ: the old anchor's offset from the nearest point of the old outline, carried to the placed outline's point that lands where that one does (box to box)
-    let q = null, qd = Infinity;
+    let q = /** @type {number[]} */ (/** @type {unknown} */ (null)), qd = Infinity;
     for (const r of was) for (const p of r) { const d = Math.hypot(p[0] - ax, p[1] - ay); if (d < qd) { qd = d; q = p; } }
     const lx = bn[0] + ((q[0] - bw[0]) / (bw[2] - bw[0])) * (bn[2] - bn[0]), ly = bn[1] + ((q[1] - bw[1]) / (bw[3] - bw[1])) * (bn[3] - bn[1]);
-    let qn = null; qd = Infinity;
+    let qn = /** @type {number[]} */ (/** @type {unknown} */ (null)); qd = Infinity;
     for (const r of now) for (const p of r) { const d = Math.hypot(p[0] - lx, p[1] - ly); if (d < qd) { qd = d; qn = p; } }
     const tx = qn[0] + ax - q[0], ty = qn[1] + ay - q[1], gap = away(was, ax, ay);
     best = [tx, ty];

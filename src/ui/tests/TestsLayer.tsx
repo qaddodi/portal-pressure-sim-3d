@@ -39,7 +39,6 @@ import { glideFigures } from './dock/figure-glide.ts';
 import { publishSideWidth } from './dock/app-classes.ts';
 import { useTestsStatus } from './dock/status.ts';
 import { runSegGlide } from '../treat/seg-glide.ts';
-// @ts-ignore plain JS copied
 import { handOver } from './kit/hand-over.js';
 import { D_FLIP, EASE_IN } from '../motion.ts';
 import { topBarH } from '../shell/room.ts';

@@ -149,7 +149,7 @@ export function fitBudget(priority, seconds, { cores, budget, deep = false }) {
   // (0.8: the seconds on record are alone or lightly loaded, and a run of 327 files took 301 s against an estimate of 239)
   const capacity = Math.max(30, budget - FIXED_SECONDS) * Math.max(1, cores - 1) * 0.8;
   const order = [...priority].sort((a, b) => a[1] - b[1] || seconds(a[0]) - seconds(b[0]) || (a[0] < b[0] ? -1 : 1));
-  const run = [], left = [];
+  const run = [], left = /** @type {{ file: string, why: 'slow' | 'budget', seconds: number }[]} */ ([]);
   let used = 0;
   for (const [file, p] of order) {
     const s = seconds(file);

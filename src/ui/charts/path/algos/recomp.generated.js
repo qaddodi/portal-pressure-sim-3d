@@ -1,3 +1,5 @@
+// @ts-check
+
 // Has the patient recompensated? Baveno VIII Fig. 2 and 7.4 (checked on guidelines/baveno-viii-2026.pdf, 7 Nov 2026): recompensation needs
 // all three of (1) cure, control or suppression of the cause, (2) no ascites off diuretics, no overt HE off prophylaxis and no variceal
 // rebleeding (carvedilol or an NSBB allowed) for >6 consecutive months, and (3) improved liver function, Child-Pugh A5 or A6. CSPH may also resolve (HVPG <10 off
@@ -5,14 +7,16 @@
 // A checklist: kind 'score' with allOf. The patient is the slide's own answers { ca, ev, lf }, each the index of the option (0 = 'Met').
 import { lcFirst } from '../../../../engine/hales/portal/lc-first.js';
 import { scoreKit } from './helpers.generated.js';
+/** @import { ScoreRow, ScoreZone, ScoreVerdict } from '../types.d.ts' */
 
-const rows = [
+const rows = /** @type {ScoreRow[]} */ ([
   { k: 'ca', n: 'The etiology is removed, controlled or suppressed', o: [['Met', 1], ['Not met', 0]] },
   { k: 'ev', n: 'No events for >6 consecutive months', d: 'No ascites off diuretics, no overt HE off prophylaxis, no variceal rebleeding (carvedilol allowed).', o: [['Met', 1], ['Not met', 0]] },
   { k: 'lf', n: 'Liver function has improved', d: 'Child–Pugh A5 or A6.', o: [['Met', 1], ['Not met', 0]] },
-];
-const zones = [[0, 2, 'Not yet', 'warn'], [3, 3, 'Recompensated', 'ok']];
+]);
+const zones = /** @type {ScoreZone[]} */ ([[0, 2, 'Not yet', 'warn'], [3, 3, 'Recompensated', 'ok']]);
 const lower = lcFirst;
+/** @type {ScoreVerdict} */
 const verdict = (t, p, rs) => (t === rs.length
   ? { head: 'Recompensated', tone: 'ok', z: 1, next: 'CSPH may also resolve with time: confirm with HVPG off carvedilol, or with LSM and SSM.' }
   : { head: 'Not recompensated yet', tone: 'warn', z: 0, next: `All three are needed. Missing: ${rs.filter((r) => p[r.k] !== 0).map((r) => lower(r.n)).join('; ')}.` });

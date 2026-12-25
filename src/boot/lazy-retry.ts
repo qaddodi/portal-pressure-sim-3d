@@ -52,6 +52,7 @@ export const LAZY_WORDS = {
   offline: (what: string) => `${what} isn’t saved on this device yet. Connect to the internet, then try again.`,
   newer: 'A newer version is out. Reload to get it.',
   failed: (what: string) => `${what} didn’t load. Try again, or reload.`,
+  slow: (what: string) => `${what} is still loading.`,
   again: 'Try again',
 } as const;
 /** What to tell the person when a part failed: `err` is what the boundary caught; `what` names the part ("This pane", "The chart", "This talk"). */

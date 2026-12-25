@@ -38,11 +38,13 @@ else {
     const one = new Map(prepareLevelOne(new Map(made), LOD_MESHES)), first = (id) => LOD_BY_SIZE.includes(id) && one.has(id);
     // (two files, review 19 Dec A-5: the boot's holds each organ at the level every fit draws it (the coarse one of LOD_BY_SIZE, in the organs' order); the late one, read once
     // the page is up, holds their fine level, the coarse level of the rest and the raw stomach the scope fits to)
-    const boot = made.map(([id, g]) => (first(id) ? [id + LOD_SUFFIX, one.get(id)] : [id, g]));
-    const late = [...made.filter(([id]) => first(id)).map(([id, g]) => [id + FINE_SUFFIX, g]), ...[...one].filter(([id]) => !first(id)).map(([id, g]) => [id + LOD_SUFFIX, g])];
+    const boot = /** @type {Parameters<typeof encodeOrgans>[0]} */ (made.map(([id, g]) => (first(id) ? [id + LOD_SUFFIX, one.get(id)] : [id, g])));
+    const late = /** @type {Parameters<typeof encodeOrgans>[0]} */ (/** @type {unknown} */ ([...made.filter(([id]) => first(id)).map(([id, g]) => [id + FINE_SUFFIX, g]),
+      ...[...one].filter(([id]) => !first(id)).map(([id, g]) => [id + LOD_SUFFIX, g])]));
     const level1 = [...one];
     const raw = encodeOrgans(boot, digest), gz = await gzipBest(raw);
-    const rawLod = encodeOrgans(late, digest, RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()])), gzLod = await gzipBest(rawLod);
+    const rawLod = encodeOrgans(late, digest, 
+      /** @type {Parameters<typeof encodeOrgans>[2]} */ (RAW_IDS.map((id) => [id, ORGAN_MESHES[id]()]))), gzLod = await gzipBest(rawLod);
     console.log(`organs: level 1 of ${level1.length} organs prepared in ${Date.now() - t1} ms`);
     writeFileSync(out, gz);
     writeFileSync(BAKED_ORGANS_LOD_FILE, gzLod);

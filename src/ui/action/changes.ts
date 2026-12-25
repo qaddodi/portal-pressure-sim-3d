@@ -38,7 +38,7 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
   }
   for (const id in p.stenosis) put(numbered(`sten:${id}`, `${edgeName(id)} narrowed `, '%', p.stenosis[id], 100, -1, (q) => { delete q.stenosis[id]; }));
   for (const id in p.thrombus) put(numbered(`thr:${id}`, `${edgeName(id)} thrombus `, '%', p.thrombus[id], 100, -1, (q) => { delete q.thrombus[id]; }));
-  for (const k in p.drugs) if (p.drugs[k]) put(worded(`drug:${k}`, (DRUGS as Record<string, { label: string }>)[k].label, (q) => { q.drugs[k] = false; }));
+  for (const k of Object.keys(p.drugs) as (keyof Params['drugs'])[]) if (p.drugs[k]) put(worded(`drug:${k}`, (DRUGS as Record<string, { label: string }>)[k].label, (q) => { q.drugs[k] = false; }));
   if (p.splenicRx) put(worded('splenicRx', p.splenicRx === 2 ? 'Splenectomy' : 'Partial splenic embolization', (q) => { q.splenicRx = 0; }));
   if (p.tips.on) put(numbered('tips', 'TIPS ', ' mm', p.tips.d, 1, -2, (q) => { q.tips.on = false; }));
   if (p.dips.on) put(numbered('dips', 'DIPS ', ' mm', p.dips.d, 1, -2, (q) => { q.dips.on = false; }));

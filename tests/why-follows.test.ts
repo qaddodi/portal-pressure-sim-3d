@@ -1,5 +1,6 @@
 // Bug hunt 4 Dec, S-3: Why? asked the worker once, when opened, and kept that answer under a live readout after a drug, a slider or another patient. While open it now follows the patient:
 // a change fades the answer and asks again once the patient has held still.
+import type { Params } from '../src/shared/params-type.ts';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bootEngine } from '../src/engine/boot.ts';
@@ -31,7 +32,7 @@ test('S-3: an open Why? follows the patient: a change fades the answer, and the 
   assert.equal(asks, 1);
   // a drug: the settings change and the number moves
   hvpg = 14.2;
-  setParams({ carvedilol: 1 });
+  setParams({ carvedilol: 1 } as object as Params);
   adoptFrame(frame(14.2));
   assert.equal(useWhy.getState().stale, true, 'the old answer is faded at once');
   assert.equal(useWhy.getState().result?.total, 10, 'and stays until the new one lands');
@@ -47,7 +48,7 @@ test('S-3: an open Why? follows the patient: a change fades the answer, and the 
   // closed: nothing more is asked
   useShell.getState().closePanel('why');
   const n = asks;
-  setParams({ carvedilol: 0 }); adoptFrame(frame(7));
+  setParams({ carvedilol: 0 } as object as Params); adoptFrame(frame(7));
   await wait(WHY_REASK_MS + 80);
   assert.equal(asks, n);
 });
@@ -58,7 +59,7 @@ test('E-6: switching the metric while a re-ask is pending drops that re-ask, so 
   await openWhy('hvpg');
   await wait();
   // the patient moves: a re-ask of 'hvpg' is now waiting out WHY_REASK_MS
-  setParams({ carvedilol: 1 });
+  setParams({ carvedilol: 1 } as object as Params);
   adoptFrame(frame(11));
   // the person asks about another number before it fires, and the worker is slower than the wait
   lag = WHY_REASK_MS + 60;

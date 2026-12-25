@@ -28,9 +28,10 @@ export const RAISE = /^Speed-Raise:\s*(\S.*)$/m;
 
 /** @typedef {{ bootKb: number, totalKb: number }} Sized */
 
-const over = (was, is, { share, floor }) => is - was > floor && is > was * (1 + share);
-const fig = (x, unit) => `${x >= 100 ? Math.round(x).toLocaleString('en-US') : Math.round(x * 100) / 100}${unit}`;
-const line = (what, was, is, unit) => `${what}: ${fig(was, unit)} before, ${fig(is, unit)} now (${is > was ? '+' : ''}${was ? Math.round((100 * (is - was)) / was) : 100}%)`;
+const over = (/** @type {number} */ was, /** @type {number} */ is, /** @type {{ share: number, floor: number }} */ { share, floor }) => is - was > floor && is > was * (1 + share);
+const fig = (/** @type {number} */ x, /** @type {string} */ unit) => `${x >= 100 ? Math.round(x).toLocaleString('en-US') : Math.round(x * 100) / 100}${unit}`;
+const line = (/** @type {string} */ what, /** @type {number} */ was, /** @type {number} */ is, /** @type {string} */ unit) => `${what}: ${fig(was, unit)} before, ${fig(is,
+  unit)} now (${is > was ? '+' : ''}${was ? Math.round((100 * (is - was)) / was) : 100}%)`;
 
 /** What downloads more.  @param {Sized} was  @param {Sized} is  @param {number} budgetKb  @returns {string[]} */
 export function judgeSize(was, is, budgetKb) {
@@ -87,10 +88,11 @@ export function wanted(changed, reaches) {
 
 // ---- the two trees
 const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !/^GIT_(DIR|WORK_TREE|INDEX_FILE|PREFIX)$/.test(k)));
-const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', env }).trim();
+const git = (/** @type {string[]} */ ...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8', env }).trim();
 
 /** Runs node in `cwd`; rejects with the output's tail when it fails or outlives `limit` seconds. */
-function node(cwd, args, { limit = 300, extra = {} } = {}) {
+/** @returns {Promise<string>} */
+function node(/** @type {string} */ cwd, /** @type {string[]} */ args, { limit = 300, extra = {} } = {}) {
   return new Promise((done, fail) => {
     let out = '';
     const c = spawn(process.execPath, args, { cwd, env: { ...env, ...extra } });
@@ -101,10 +103,10 @@ function node(cwd, args, { limit = 300, extra = {} } = {}) {
 }
 
 /** The figure's baked files: each bake is a no-op when what it is made from is unchanged. */
-async function bake(tree) { for (const b of ['bake-skins', 'bake-welds', 'bake-organs', 'bake-patients']) await node(tree, [`scripts/${b}.mjs`], { limit: 600 }); }
+async function bake(/** @type {string} */ tree) { for (const b of ['bake-skins', 'bake-welds', 'bake-organs', 'bake-patients']) await node(tree, [`scripts/${b}.mjs`], { limit: 600 }); }
 
 /** The base commit as a tree of its own, starting from this tree's baked files. */
-function checkOut(ref, dir) {
+function checkOut(/** @type {string} */ ref, /** @type {string} */ dir) {
   git('worktree', 'add', '--detach', '--force', dir, ref);
   symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'));
   // (force: false keeps the base's own committed files; only what is baked, and so missing, is copied)
@@ -118,10 +120,10 @@ const used = namer(corpus());
 for (const f of builtStylesheets(process.argv[1])) writeFileSync(f, prune(readFileSync(f, 'utf8'), used).css);`;
 
 /** The whole app: what the worker holds. It never fetches the launch pictures ahead (one a device). */
-export const heldKb = (files, read) => Math.round(wireBytes(files.filter((f) => !isFallback(f)), read) / 1024);
+export const heldKb = (/** @type {string[]} */ files, /** @type {(f: string) => unknown} */ read) => Math.round(wireBytes(files.filter((f) => !isFallback(f)), read) / 1024);
 
 /** The site as the deploy makes it (without the chart numbers), measured on the wire.  @returns {Promise<Sized>} */
-async function size(tree, out) {
+async function size(/** @type {string} */ tree, /** @type {string} */ out) {
   const digest = (await node(tree, ['--input-type=module', '-e', "console.log((await import('./scripts/organs-digest.mjs')).organsDigest())"])).trim().split('\n').pop() ?? '';
   const sig = join(tree, 'public/patients/baked.json.sig');
   const extra = { VITE_BUILD: 'speed@guard', VITE_ORGANS_DIGEST: digest, VITE_PATIENTS: existsSync(sig) ? readFileSync(sig, 'utf8').trim() : '' };
@@ -131,24 +133,24 @@ async function size(tree, out) {
   await node(tree, ['--input-type=module', '-e', PRUNE, join(out, 'assets')]);
   await node(tree, ['scripts/hash-data.mjs', out]);
   await node(tree, ['scripts/pwa.mjs', out, 'speed']);
-  const read = (f) => readFileSync(join(out, f)), files = listFiles(out);
+  const read = (/** @type {string} */ f) => readFileSync(join(out, f)), files = listFiles(out);
   return { bootKb: Math.round(bootBytes(files, read).total / 1024), totalKb: heldKb(files, read) };
 }
 
 /** Both trees walked in one process, turn about (scripts/speed-walk.ts is this tree's, so both are asked the same).  @returns {Promise<Walked[]>} the two, in the order given */
-async function walk(a, b, model) {
+async function walk(/** @type {string} */ a, /** @type {string} */ b, /** @type {string} */ model) {
   const out = await node(root, [join(root, 'scripts/speed-walk.ts'), a, b, model], { limit: 240 });
   return JSON.parse(out.split('\n').find((l) => l.startsWith('SPEED '))?.slice(6) ?? 'null');
 }
 
 async function main() {
   const t0 = Date.now();
-  const say = (m) => console.log(`speed guard [${Math.round((Date.now() - t0) / 1000)} s]: ${m}`);
+  const say = (/** @type {string} */ m) => console.log(`speed guard [${Math.round((Date.now() - t0) / 1000)} s]: ${m}`);
   const at = process.argv.indexOf('--base');
   const base = git('merge-base', at > 0 ? process.argv[at + 1] : 'origin/claude/project-thread-ge1swr', 'HEAD');
   const changed = [...new Set([...git('diff', '--name-only', base).split('\n'), ...git('ls-files', '-o', '--exclude-standard').split('\n')])].filter(Boolean);
   const files = git('ls-files', '-co', '--exclude-standard').split('\n').filter(Boolean);
-  const graph = buildGraph(files, (f) => { try { return readFileSync(join(root, f), 'utf8'); } catch { return ''; } });
+  const graph = buildGraph(files, (/** @type {string} */ f) => { try { return readFileSync(join(root, f), 'utf8'); } catch { return ''; } });
   const need = wanted(changed, (c) => affectedBy(graph, c).keys());
   if (!need.size) return say('nothing shipped changed: nothing to measure');
 

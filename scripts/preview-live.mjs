@@ -15,7 +15,7 @@ export const INFO_URL = 'https://qaddodi.github.io/portal-pressure-sim-3d/previe
 
 /** build-info.txt's lines ("commit 1a2b3c4d") as an object; {} for anything unreadable. */
 export function parseBuildInfo(text) {
-  const out = {};
+  const out = /** @type {Record<string, string>} */ ({});
   for (const line of String(text ?? '').split('\n')) { const m = /^(\w+) (.*)$/.exec(line.trim()); if (m) out[m[1]] = m[2]; }
   return out;
 }
@@ -93,7 +93,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const waitS = Number(process.env.PREVIEW_WAIT_S) || 300, everyS = Number(process.env.PREVIEW_EVERY_S) || 10;
   const t0 = process.hrtime.bigint();
   const elapsedS = () => Number((process.hrtime.bigint() - t0) / 1_000_000_000n);
-  let info = {}, kicked = false;
+  let info = /** @type {Record<string, string>} */ ({}), kicked = false;
   for (;;) {
     info = parseBuildInfo(fetchInfo(url));
     if (namesCommit(info.commit, want) || elapsedS() >= waitS || containedIn(want, info.commit, info.branch)) break;

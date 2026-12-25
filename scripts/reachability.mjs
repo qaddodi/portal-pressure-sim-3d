@@ -33,15 +33,15 @@ export function resolveSpec(spec, from, known) {
   return tries.find((t) => known.has(t)) ?? null;
 }
 
-/** @param files tracked repo paths; @param read (path) => text. @returns { reached:Set, dead:string[] sorted, importers: Map<dead file, string[]> } */
-export function reachability(files, read, roots = ROOTS) {
+/** @param files tracked repo paths; @param read (path) => text. @returns reached (a Set), dead (string[], sorted), importers (Map<dead file, string[]>) */
+export function reachability(/** @type {string[]} */ files, /** @type {(f: string) => string} */ read, roots = ROOTS) {
   const known = new Set(files), code = files.filter((f) => CODE.test(f));
-  const edges = new Map(code.map((f) => [f, [...specifiersOf(read(f))].map((s) => resolveSpec(s, f, known)).filter(Boolean)]));
+  const edges = /** @type {Map<string, string[]>} */ (new Map(code.map((f) => [f, [...specifiersOf(read(f))].map((s) => resolveSpec(s, f, known)).filter(Boolean)])));
   const reached = new Set(roots.filter((r) => known.has(r))), stack = [...reached];
-  while (stack.length) for (const n of edges.get(stack.pop()) ?? []) if (!reached.has(n)) { reached.add(n); stack.push(n); }
+  while (stack.length) for (const n of edges.get(/** @type {string} */ (stack.pop())) ?? []) if (!reached.has(n)) { reached.add(n); stack.push(n); }
   const dead = code.filter((f) => f.startsWith('src/') && !EXEMPT(f) && !reached.has(f)).sort();
-  const importers = new Map(dead.map((d) => [d, []]));
-  for (const [f, tos] of edges) for (const t of tos) if (importers.has(t) && f !== t) importers.get(t).push(f);
+  const importers = new Map(dead.map((d) => [d, /** @type {string[]} */ ([])]));
+  for (const [f, tos] of edges) for (const t of tos) if (importers.has(t) && f !== t) /** @type {string[]} */ (importers.get(t)).push(f);
   return { reached, dead, importers };
 }
 
@@ -69,6 +69,6 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     console.log(`wrote ${r.dead.length} files to ${ALLOW_PATH}`);
   } else {
     console.log(`${r.dead.length} of ${files.filter((f) => CODE.test(f) && f.startsWith('src/')).length} src code files are not reachable from ${ROOTS.join(', ')}`);
-    for (const d of r.dead) console.log(d, '<-', r.importers.get(d).slice(0, 3).join(', ') || '(nothing)');
+    for (const d of r.dead) console.log(d, '<-', /** @type {string[]} */ (r.importers.get(d)).slice(0, 3).join(', ') || '(nothing)');
   }
 }

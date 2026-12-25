@@ -1,3 +1,5 @@
+// @ts-check
+
 // The one pressure monitor (Mohammad, 13 Nov 2026: "why do we have multiple monitors with multiple ways to measure. standardize"; "this specifically",
 // the HVPG catheter tracing). Every measurement in the app draws on this monitor, the same way: the HVPG procedure pane (Measure › HVPG), the HVPG
 // talk's catheter tracing card and the measurement card of a procedure slide (the HVPG, the EUS-PPG, the PPG by IR and the PPG through a TIPS). A
@@ -12,6 +14,7 @@
 // traceWave, the pulse softened by damp), and every frame draws the samples as they were written. The HVPG catheter's script is hvpg-proc.js's; the procedure scripts are tool-reading.js's.
 // Drawn by the GPU through trace-gl.js's flat context (fitPen), every word, line and fill; with no GPU, on the canvas as before.
 
+/** @import { IrScript, IrValues, MonState, MonStatus, MonCtx, MonPen, IrResult } from '../ir-types.d.ts' */
 import { fmt, clamp, cssVar, onPaperNow } from '../ir-shims.js';
 import { FONT } from '../ir-shims.js';
 import { ease, k01 } from '../../kit/hvpg-clock.js';
@@ -19,6 +22,7 @@ import { fitPen } from '../ir-shims.js';
 import { traceRoom, TRACE_MIN } from '../../kit/trace-room.js';
 import { dropK, inkSeg } from './trace-callouts.js';
 import { createTape, tapeAdvance, tapeClear, tapeAt, tapeIndex, tapeT } from '../../kit/trace-tape.js';
+/** @import { Tape } from '../../kit/trace-types.d.ts' */
 
 // The monitor's colours, dark in both themes (theme-tokens.js --mon-*; a reading's are the dark looks' trace colours, theme-tokens.js DARK_TRACE).
 export const MON_TOKENS = { bg: '--mon-bg', grid: '--mon-grid', line: '--mon-line', text: '--mon-text', bright: '--mon-bright',
@@ -37,25 +41,26 @@ export const HVPG_TEXT = {
 };
 /** A gradient card's title, one rule for every card this monitor draws (unification audit, finding 1): the HVPG's reads "HVPG, catheter tracing", every other
  *  measurement "Pressure tracing". id: the script's id (tool-reading.js SCRIPT_IDS: 'hvpg', 'eus', 'ppg', 'tips'); the HVPG catheter's card (tool-hvpg.js) is 'hvpg'. */
-export const monitorTitle = (id) => (id === 'hvpg' ? 'HVPG, catheter tracing' : 'Pressure tracing');
+export const monitorTitle = (/** @type {string | undefined} */ id) => (id === 'hvpg' ? 'HVPG, catheter tracing' : 'Pressure tracing');
 /** A rating's colour key (pressure-cuts.js hvpgSev / ppgSev: ok, caution, danger). */
-export const SEV_C = { ok: 'ok', caution: 'caution', danger: 'danger' };
+export const SEV_C = /** @type {const} */ ({ ok: 'ok', caution: 'caution', danger: 'danger' });
 
 // A number's text, rebuilt only when the number is not the one it was built from (a cell is { v, s }).
-export const cell = () => ({ v: undefined, s: '' });
-export function fm1(c, v) {
+export const cell = () => ({ v: /** @type {number | undefined} */ (undefined), s: '' });
+export function fm1(/** @type {{ v: number | undefined, s: string }} */ c, /** @type {number} */ v) {
   if (!Object.is(c.v, v)) { c.v = v; c.s = fmt(v, 1); }   // alloc-rare: only when the number differs from the one its text was built from
   return c.s;
 }
 /** The first of the lines whose width fits, else the last (the shortest form). */
-export function fitLine(ctx, list, room) {
+export function fitLine(/** @type {MonCtx} */ ctx, /** @type {string[]} */ list, /** @type {number} */ room) {
   let q = list[0];
   for (let i = 0; i < list.length; i++) { q = list[i]; if (i === list.length - 1 || ctx.measureText(q).width <= room) break; }
   return q;
 }
-const tickText = [];   // (an axis number's text, by the number: made the first time it is drawn)
-const tick = (p) => tickText[p] ?? (tickText[p] = String(p));   // alloc-rare: only the first time that number is drawn
-export function rrect(ctx, x, y, w, h2, r) {
+const tickText = /** @type {string[]} */ ([]);   // (an axis number's text, by the number: made the first time it is drawn)
+const tick = (/** @type {number} */ p) => tickText[p] ?? (tickText[p] = String(p));   // alloc-rare: only the first time that number is drawn
+export function rrect(/** @type {MonCtx} */ ctx, /** @type {number} */ x, /** @type {number} */ y,
+  /** @type {number} */ w, /** @type {number} */ h2, /** @type {number} */ r) {
   // (The same rounded outline as the arcs below, as one rounded box: the GPU draws it with a smooth edge.)
   if (ctx.onGPU === true && ctx.roundRect) { ctx.beginPath(); ctx.roundRect(x, y, w, h2, r); return; }
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h2, r); ctx.arcTo(x + w, y + h2, x, y + h2, r);
@@ -63,21 +68,21 @@ export function rrect(ctx, x, y, w, h2, r) {
 }
 
 // What monitorNote keeps for each note it has drawn: its words wrapped for one width and font, so a frame measures once and wraps never.
-const noteWrap = new Map();   // text → { maxW, probe, tw, lines }
-const NOTE_BOX = { x: 0, y: 0, w: 0, h: 0, lines: null };
+const noteWrap = /** @type {Map<string, { maxW: number, probe: number, tw: number, lines: string[] }>} */ (new Map());   // text → { maxW, probe, tw, lines }
+const NOTE_BOX = { x: 0, y: 0, w: 0, h: 0, lines: /** @type {string[] | null} */ (null) };
 let FS = 13;   // the monitor's word size this frame (traceRoom's fs: 13 on a small monitor, up to 17 on a wide one)
 let PW = 0, PX = 9;   // the width of the widest reading tag at the right axis this frame, and its side padding (monOn sets them)
 /** A note on the monitor, centred between x0 and x1 about cy, wrapped at word breaks to that width (the current font, 16 px
  *  lines), on a patch of the monitor's own background 8 px wider and 4 px taller than the words each side. Returns its box (a kept
  *  object, valid until the next note). The wrap is redone only when the width, or the width the font gives the whole text, changes. */
-export function monitorNote(ctx, text, x0, x1, cy) {
+export function monitorNote(/** @type {MonCtx} */ ctx, /** @type {string} */ text, /** @type {number} */ x0, /** @type {number} */ x1, /** @type {number} */ cy) {
   const pad = 8, padY = 4, lh = FS + 4, maxW = Math.max(40, x1 - x0 - 2 * pad);
   let e = noteWrap.get(text);
   if (!e) noteWrap.set(text, e = { maxW: -1, probe: -1, tw: 0, lines: [] });   // alloc-rare: only the first time this note's words are drawn
   const probe = ctx.measureText(text).width;
   if (e.maxW !== maxW || e.probe !== probe) {
     e.maxW = maxW; e.probe = probe;
-    const measure = (q) => ctx.measureText(q).width;   // alloc-rare: only when the note's width or font changed (the wrap is kept in e)
+    const measure = (/** @type {string} */ q) => ctx.measureText(q).width;   // alloc-rare: only when the note's width or font changed (the wrap is kept in e)
     const lines = wrapWords(text, maxW, measure, e.lines);
     let widest = -Infinity;
     for (let i = 0; i < lines.length; i++) widest = Math.max(widest, measure(lines[i]));
@@ -95,7 +100,8 @@ export function monitorNote(ctx, text, x0, x1, cy) {
 }
 /** Words into lines no wider than maxW (measure: a line's width); a single word longer than that keeps a line to itself.
  *  out: the list to fill (emptied first) and return; without one, a new list. */
-export function wrapWords(text, maxW, measure, out = []) {   // alloc-rare: the default list only for a caller with none; monitorNote hands its own
+export function wrapWords(/** @type {string} */ text, /** @type {number} */ maxW, /** @type {(line: string) => number} */ measure,
+  out = /** @type {string[]} */ ([])) {   // alloc-rare: the default list only for a caller with none; monitorNote hands its own
   out.length = 0;
   let cur = '';
   // alloc-rare: wrapping runs only when monitorNote sees a new text, width or font (its wrap is kept)
@@ -108,29 +114,29 @@ export function wrapWords(text, maxW, measure, out = []) {   // alloc-rare: the 
 }
 
 const TAPES = new WeakMap();   // (each monitor canvas's recorded trace: trace-tape.js)
-let TP = null;   // (the tape of the monitor being drawn)
+let TP = /** @type {Tape} */ (/** @type {unknown} */ (null));   // (the tape of the monitor being drawn)
 // The axes of the frame being drawn (set by monOn; the draw is synchronous and does not call itself).
 let axTop = 0, axBot = 0, axMax = 15, axL = 0, axR = 0, axT0 = 0, axT1 = 1;
-const Y = (p) => axBot - (clamp(p, 0, axMax) / axMax) * (axBot - axTop);
-const X = (tt) => axL + k01(tt, axT0, axT1) * (axR - axL);
-const ST = { label: '', num: '', col: 'text' };   // (what a script's status writes: kept, written in place)
-const PREV = { label: '', num: '', col: 'text' };   // (what the status read just before the result arrived, while that fades out)
+const Y = (/** @type {number} */ p) => axBot - (clamp(p, 0, axMax) / axMax) * (axBot - axTop);
+const X = (/** @type {number} */ tt) => axL + k01(tt, axT0, axT1) * (axR - axL);
+const ST = /** @type {MonStatus} */ ({ label: '', num: '', col: 'text' });   // (what a script's status writes: kept, written in place)
+const PREV = /** @type {MonStatus} */ ({ label: '', num: '', col: 'text' });   // (what the status read just before the result arrived, while that fades out)
 const RESULT_FADE_MS = 450;   // (the result tag's own fade: the headline eases into the result over the same time)
 
 /** Draw script S's monitor on canvas cv (g: the GPU drawer, trace-gl.js, or null). st: { ph: 'idle' (no tip yet: its note), 'enter' (on its way:
  *  its note), 'abort' (the vein will not take it), 'run' (the trace); t: ms on the script's clock; v: the readings the script reads; running: the
  *  procedure still sweeping; wave: the model's beat and breath the recorded trace follows (hvpg-clock.js syncWave), null: the script's own clock's; blocked, probing }. */
-export function drawMonitor(cv, g, S, st) {
+export function drawMonitor(/** @type {object} */ cv, /** @type {MonPen | null} */ g, /** @type {IrScript} */ S, /** @type {MonState} */ st) {
   // (The tape is written whether or not the monitor has room to draw it: a trace recorded while its card was too small is there when it grows.)
   let tp = TAPES.get(cv);
   if (!tp) TAPES.set(cv, tp = createTape());   // alloc-rare: once per monitor canvas
-  if (st.ph === 'run' && !st.v?.unavailable) tapeAdvance(tp, S, Math.min(st.t, S.win[1]), st.v, st.wave); else tapeClear(tp);
+  if (st.ph === 'run' && !st.v?.unavailable) tapeAdvance(tp, S, Math.min(st.t, S.win[1]), /** @type {IrValues} */ (st.v), st.wave); else tapeClear(tp);
   TP = tp;
-  const p = fitPen(cv, g);
-  try { monOn(p, S, st); } finally { p.ctx.end?.(); }
+  const p = /** @type {MonPen} */ (fitPen(cv, g));
+  try { monOn(p, S, /** @type {MonState & { v: IrValues }} */ (st)); } finally { p.ctx.end?.(); }
 }
 
-function monOn({ ctx, w, h: hh }, S, st) {
+function monOn(/** @type {MonPen} */ { ctx, w, h: hh }, /** @type {IrScript} */ S, /** @type {MonState & { v: IrValues }} */ st) {
   if (w < 80 || hh < 60) return;
   const { ph, t, v } = st;
   ctx.clearRect(0, 0, w, hh);
@@ -151,7 +157,7 @@ function monOn({ ctx, w, h: hh }, S, st) {
   if (ph === 'abort') {
     ctx.fillStyle = C.text; ctx.font = FONT(600, FS);
     ctx.fillText(fitLine(ctx, S.heads, room), AX, y + 15 * HK);
-    const [title, line, sub] = S.abort;
+    const [title, line, sub] = /** @type {string[]} */ (S.abort);
     ctx.font = FONT(600, FS); ctx.fillStyle = C.danger; ctx.fillText('Aborted', AX, y + 34 * HK);
     ctx.textAlign = 'center'; ctx.font = FONT(600, FS); ctx.fillText(narrow ? title : line, w / 2, hh / 2 + 8);
     ctx.fillStyle = C.text; ctx.font = FONT(500, FS); ctx.fillText(sub, w / 2, hh / 2 + 28);
@@ -164,12 +170,13 @@ function monOn({ ctx, w, h: hh }, S, st) {
   // (The result never snaps in: for RESULT_FADE_MS after the script's result time the reading that stood before it fades out as the result fades in, the header words gliding with it.)
   const rs = S.result, fadeK = ph === 'run' && rs && t >= rs.at && t < rs.at + RESULT_FADE_MS ? ease(k01(t, rs.at, rs.at + RESULT_FADE_MS)) : 1;
   PREV.label = ''; PREV.num = ''; PREV.col = 'text';
-  if (fadeK < 1) S.status(rs.at - 1, v, st, PREV);
+  if (fadeK < 1) S.status(/** @type {IrResult} */ (rs).at - 1, v, st, PREV);
   const fading = fadeK < 1 && (PREV.label !== ST.label || PREV.num !== ST.num);
   // (The two words never stand on each other, nor on the axis words beside them (Mohammad, 4 Dec 2026, the EUS-PPG slide: "EUS-PPG" over "NEEDLE PRESSURE"): the word that was
   // fades out over the first half, the word that is fades in over the second, and the axis words glide while the wider of the two is out of their way, in the first half when the
   // new word is wider, in the second when it is narrower. The number keeps its crossfade over the whole time.)
-  const raw = fading ? k01(t, rs.at, rs.at + RESULT_FADE_MS) : 1, kOut = ease(k01(raw, 0, 0.5)), kIn = ease(k01(raw, 0.5, 1));
+  const raw = fading ? k01(t, /** @type {IrResult} */ (rs).at,
+    /** @type {IrResult} */ (rs).at + RESULT_FADE_MS) : 1, kOut = ease(k01(raw, 0, 0.5)), kIn = ease(k01(raw, 0.5, 1));
   const col = C[ST.col] || C.text;
   // (The words for the axis on the same row as what the tip reads when they fit, else under it; drawn in the order the card has always had: axis words, what the tip reads, the number.)
   ctx.font = FONT(700, FS + 2);
@@ -246,12 +253,14 @@ function monOn({ ctx, w, h: hh }, S, st) {
     ctx.fillStyle = C.caution; ctx.globalAlpha = 0.7;
     for (let xx = AX; xx < R; xx += dash + gap) ctx.fillRect(xx, ty, Math.min(dash, R - xx), 1);
     ctx.globalAlpha = 1;
-    if (!narrow) { ctx.font = FONT(600, FS); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic'; ctx.fillStyle = C.caution; ctx.fillText(S.targetWord, L + Math.round(FS * 2.6), ty - 4); }   // (at the left, past the axis numbers: the right end is the readings' tags)
+    if (!narrow) { ctx.font = FONT(600, FS); ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = C.caution; ctx.fillText(/** @type {string} */ (S.targetWord), L + Math.round(FS * 2.6), ty - 4); }   // (at the left, past the axis numbers: the right end is the readings' tags)
   }
   // The trace, swept up to now, each stretch in the colour of what the tip reads there.
   const tNow = Math.min(t, tEnd);
   for (let i = 0; i < S.segs.length; i++) { const sg = S.segs[i]; seg(ctx, sg[0], sg[1], C[sg[2]], tNow); }
-  if (t < tEnd && t > axT0 && TP.n > 0) { const p = TP.p[TP.n - 1]; if (Number.isFinite(p)) { ctx.fillStyle = C.bright; ctx.beginPath(); ctx.arc(X(tapeT(TP, TP.n - 1)), Y(p), 2.6, 0, Math.PI * 2); ctx.fill(); } }
+  if (t < tEnd && t > axT0 && TP.n > 0) { const p = /** @type {Float32Array} */ (TP.p)[TP.n - 1]; if (Number.isFinite(p)) {
+    ctx.fillStyle = C.bright; ctx.beginPath(); ctx.arc(X(tapeT(TP, TP.n - 1)), Y(p), 2.6, 0, Math.PI * 2); ctx.fill(); } }
   // (Each level's name and number in a tag at the right end of its line; two tags kept apart so they never touch.)
   const on0 = !!L0 && t >= L0[0], on1 = !!L1 && t >= L1[0];
   if (on0 || on1) {
@@ -338,7 +347,7 @@ function monOn({ ctx, w, h: hh }, S, st) {
 /** The monitor's y axis for a monitor w px wide: x of the edge every gridline begins at and the header's words start at, 4 px past the widest two-figure axis number's ink at the
  *  monitor's word size (the numbers stand at 15 px). Not the numbers of this frame's scale: the edge stays put as the scale changes, and the card's own header (Monitor.tsx) stands on it.
  *  ctx: any context that measures (it leaves the font set to the axis numbers'). */
-export function monitorAxisX(ctx, w) {
+export function monitorAxisX(/** @type {MonCtx} */ ctx, /** @type {number} */ w) {
   const fs = traceRoom(w - 24, 100, 10).fs;
   ctx.font = FONT(500, fs);
   let wide = 0;
@@ -350,14 +359,14 @@ const SWEEP_AIR = 3;
 /** The words the time axis carries to say its run is not at real speed, longest first (the HVPG tracing: hvpg-script.js, secs). */
 export const SHORT_AXIS = ['time shortened', 'shortened'];
 const TAKEN = new Float64Array(16);   // (the x-extents of the step words drawn on the time axis this frame: [from, to] pairs)
-const cLv0 = cell(), cLv1 = cell(), cRes = { v: undefined, w: '', s: '' };
+const cLv0 = cell(), cLv1 = cell(), cRes = { v: /** @type {number | undefined} */ (undefined), w: '', s: '' };
 
 // The trace from a to b (ms on the script's clock), as recorded (the tape: trace-tape.js), as far as tNow; a stretch where the script reads nothing
 // (NaN: the needle out, another way in) is left blank. (Drawn with the axes monOn set: Y, X.) Where the samples are closer than half a pixel they are
 // taken in fixed runs counted from the tape's start, each drawn as its lowest and highest point in the order they came, so no beat's peak is lost
 // and the same samples always make the same line.
 const TRACE_W = 1.6;
-function seg(ctx, a, b, colr, tNow) {
+function seg(/** @type {MonCtx} */ ctx, /** @type {number} */ a, /** @type {number} */ b, /** @type {string} */ colr, /** @type {number} */ tNow) {
   if (tNow <= a || TP.n === 0) return;
   const tp = TP, k0 = Math.max(0, Math.floor((a - tp.t0) / tp.dt + 1e-9)), kEnd = Math.min(tp.n - 1, Math.floor((Math.min(b, tNow) - tp.t0) / tp.dt + 1e-9));
   if (kEnd < k0) return;
@@ -372,10 +381,10 @@ function seg(ctx, a, b, colr, tNow) {
       const a0 = Math.max(k0, r0), a1 = Math.min(kEnd, r0 + run - 1);
       let lo = -1, hi = -1, gap = false;
       for (let k = a0; k <= a1; k++) {
-        const p = tp.p[k];
+        const p = /** @type {Float32Array} */ (tp.p)[k];
         if (!Number.isFinite(p)) { gap = true; continue; }
-        if (lo < 0 || p < tp.p[lo]) lo = k;
-        if (hi < 0 || p > tp.p[hi]) hi = k;
+        if (lo < 0 || p < /** @type {Float32Array} */ (tp.p)[lo]) lo = k;
+        if (hi < 0 || p > /** @type {Float32Array} */ (tp.p)[hi]) hi = k;
       }
       if (gap) PEN.have = false;
       if (lo < 0) continue;
@@ -386,18 +395,20 @@ function seg(ctx, a, b, colr, tNow) {
   ctx.fill();
   PEN.ctx = null;
 }
-const PEN = { ctx: null, x: 0, y: 0, have: false };   // (where seg's line has got to: kept, written in place)
+const PEN = { ctx: /** @type {MonCtx | null} */ (null), x: 0, y: 0, have: false };   // (where seg's line has got to: kept, written in place)
 /** One recorded sample k onto seg's line (a blank one breaks it). */
-function put(k) {
-  const p = TP.p[k];
+function put(/** @type {number} */ k) {
+  const p = /** @type {Float32Array} */ (TP.p)[k];
   if (!Number.isFinite(p)) { PEN.have = false; return; }
   const X1 = X(tapeT(TP, k)), Y1 = Y(p);
-  if (PEN.have) inkSeg(PEN.ctx, PEN.x, PEN.y, X1, Y1, TRACE_W); else inkSeg(PEN.ctx, X1, Y1, X1, Y1, TRACE_W);
+  if (PEN.have) inkSeg(/** @type {MonCtx} */ (PEN.ctx), PEN.x, PEN.y, X1, Y1, TRACE_W);
+  else inkSeg(/** @type {MonCtx} */ (PEN.ctx), X1, Y1, X1, Y1, TRACE_W);
   PEN.x = X1; PEN.y = Y1; PEN.have = true;
 }
 // A level: its dashed, faded line from the end of its trace to the right axis and, when there is room, its name and number at the right (c: the number's text cell; x0: where the dashes start).
 const STUB_PX = 40, DASH = 5, DASH_GAP = 4;   // (STUB_PX: the room kept after a trace's end and the first level's share of the gap; the dashes)
-function level(ctx, p, colr, txt, ly, narrow, R, c, x0) {
+function level(/** @type {MonCtx} */ ctx, /** @type {number} */ p, /** @type {string} */ colr, /** @type {string} */ txt, /** @type {number} */ ly,
+  /** @type {boolean} */ narrow, /** @type {number} */ R, /** @type {{ v: number | undefined, s: string }} */ c, /** @type {number} */ x0) {
   const x1 = R, dy = Math.round(Y(p));   // (to the right axis, where its name stands: Mohammad, 13 Nov 2026)
   if (x1 - x0 > 3) {
     ctx.save(); ctx.fillStyle = colr; ctx.globalAlpha = 0.5;
@@ -419,19 +430,20 @@ function level(ctx, p, colr, txt, ly, narrow, R, c, x0) {
   }
 }
 /** The segment (index in S.segs) drawn in a level's colour: the trace that reading was taken on; -1 if none. */
-function segOfLevel(S, lv) {
+function segOfLevel(/** @type {IrScript} */ S, /** @type {IrScript['levels'][number]} */ lv) {
   for (let i = 0; i < S.segs.length; i++) if (S.segs[i][2] === lv[2]) return i;
   return -1;
 }
 /** Where a level's dashes start: just past the end of the trace it was read on (the sweep's head while that trace still runs). */
-function stubAt(S, lv, tNow) {
+function stubAt(/** @type {IrScript} */ S, /** @type {IrScript['levels'][number]} */ lv, /** @type {number} */ tNow) {
   const i = segOfLevel(S, lv);
   return Math.max(axL, X(Math.min(i < 0 ? lv[0] : S.segs[i][1], tNow))) + 3;
 }
 /** Two readings taken apart in time (the needle out between them: a gap between their traces): one faint, solid, smooth curve from the last point of the first trace to the
  *  first point of the second, laid down as the sweep crosses the gap. Smoothstep, so it leaves and arrives level, with no corner, and it starts and ends exactly on the
  *  traces' own ends so nothing is left between them (Mohammad, 13 Nov 2026: "the line that bridges the gap is glitched"). A visual aid only. */
-function joinLevels(ctx, S, L0, L1, tNow) {
+function joinLevels(/** @type {MonCtx} */ ctx, /** @type {IrScript} */ S, /** @type {IrScript['levels'][number]} */ L0,
+  /** @type {IrScript['levels'][number]} */ L1, /** @type {number} */ tNow) {
   const i = segOfLevel(S, L0), j = segOfLevel(S, L1);
   if (i < 0 || j < 0 || i === j) return;
   const e1 = S.segs[i][1], s2 = S.segs[j][0];
@@ -439,7 +451,7 @@ function joinLevels(ctx, S, L0, L1, tNow) {
   // (from the first trace's last recorded sample to the second's first: exactly the traces' own ends)
   const k1 = tapeIndex(TP, e1 - 0.001), k2 = tapeIndex(TP, s2, true);
   if (k1 < 0 || k2 < 0) return;
-  const p1 = TP.p[k1], p2 = TP.p[k2];
+  const p1 = /** @type {Float32Array} */ (TP.p)[k1], p2 = /** @type {Float32Array} */ (TP.p)[k2];
   if (!Number.isFinite(p1) || !Number.isFinite(p2)) return;
   const xa = X(tapeT(TP, k1)), xb = X(tapeT(TP, k2)), ya = Y(p1), yb = Y(p2), xe = Math.min(X(tNow), xb);
   if (xb - xa < 4 || xe <= xa) return;
@@ -454,6 +466,6 @@ function joinLevels(ctx, S, L0, L1, tNow) {
   ctx.fill(); ctx.restore();
 }
 // One end of the difference's bracket: a small arrowhead at yy, pointing d (1 down the page's way, -1 the other).
-function arrowHead(ctx, xa, yy, d) {
+function arrowHead(/** @type {MonCtx} */ ctx, /** @type {number} */ xa, /** @type {number} */ yy, /** @type {number} */ d) {
   ctx.beginPath(); ctx.moveTo(xa, yy); ctx.lineTo(xa - 4, yy - 6 * d); ctx.lineTo(xa + 4, yy - 6 * d); ctx.closePath(); ctx.fill();
 }

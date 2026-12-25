@@ -97,8 +97,12 @@ export function linkStates(deck: Deck): () => void {
     // (a press belongs to the slide it was made on; the words and the figure's callouts print the state the slide stands at now: its own, or the one a pressed control made, shown-state.ts)
     releaseVariantOff(stop.kind === 'slide' ? `${deck.id}/${ids[i]}` : null);
     const shown = withVariant(deck.id, mergeStates(deck.id, res));
+    // (a question's beat keeps the answer back: the figure stands where the answer starts from, and eases to the slide's own state when the answer is shown, answer-hold.ts)
+    const cs0 = stop.kind === 'slide' ? copied.slides[i] : undefined;
+    const hold = stop.kind === 'slide' ? holdOf(deck.slides[i]!, cs0, viewAt(stops, pos).words, i) : null;
     // (the slide on show, for the one rule that has its cards follow the live model while a control plays it away from the slide's state: ui/talk/slide-live.ts)
-    setLiveSlide(stop.kind === 'slide' ? `${deck.id}/${ids[i]}` : null);
+    // (never while the figure is held: a case card took the held patient's platelets, spleen and HVPG, and the next card showed the slide's own, spleen talk 25 Dec)
+    setLiveSlide(stop.kind === 'slide' && !hold ? `${deck.id}/${ids[i]}` : null);
     // (the figure's station labels print this state's pressures and flows while the model rests on it, or a control of the slide is pressed: scene/labels/settled.ts)
     // (a time-lapse shown at its day 0, the capture's rest: the model stands on the days' start, so the labels print that state's numbers,
     //  never the slide's own end: Two lesions "Clot", day 0 read 25.7 for 33.0)
@@ -127,13 +131,11 @@ export function linkStates(deck: Deck): () => void {
     if (stop.kind === 'slide') { void warmControls(deck, i); if (i + 1 < ids.length) void warmControls(deck, i + 1); }
     // (the next slide's Lobule plate is painted ahead while this slide rests, when it has a patient of its own: scene/lobule/next-plate.ts)
     setNextPlate(stop.kind === 'slide' ? nextLobuleHint(stops, pos.stop, deck.slides, copied.slides, (j) => res?.[j], patient.reference) : null);
-    const own = res?.[i]?.snap, cs0 = stop.kind === 'slide' ? copied.slides[i] : undefined;
+    const own = res?.[i]?.snap;
     // (a slide that plays its procedure, going forward, lands on the state BEFORE it; its own state, with the result, comes only from the run, or Back from the slide after)
     // (a procedure that is an engine action, a band or a tap, has no params to undo: the state before it is the slide before's, as procs-link.ts snapsOfSlide runs it)
     const morph = !!(cs0?.procedure && (specOf(procKindOf(cs0.procedure) ?? '') as { morph?: boolean } | null)?.morph);
     const before = (res?.[i]?.before as { snap?: unknown } | null | undefined)?.snap ?? (morph && i > 0 ? res?.[i - 1]?.snap : undefined);
-    // (a question's beat keeps the answer back: the figure stands where the answer starts from, and eases to the slide's own state when the answer is shown, answer-hold.ts)
-    const hold = stop.kind === 'slide' ? holdOf(deck.slides[i]!, cs0, viewAt(stops, pos).words, i) : null;
     const held = hold === 'before' ? (i > 0 ? res?.[i - 1]?.snap : undefined) : hold === 'patient' && cs0 ? patientStart(cs0.preset as string, cs0.presetDays, sync) : null;
     // (not in yet: the figure stays as it is until it is, then this runs again)
     if (held === undefined && hold) return;

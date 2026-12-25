@@ -1,3 +1,5 @@
+// @ts-check
+
 // It is the app's ONE palette source (4 Dec UI review
 // C-01): the stylesheet's block is printed from it (scripts/gen-theme.mjs), the charts, the lens ramps, the device materials and looks.ts's UI colours read it, and
 // tests/palette-one-source.test.ts fails on any second copy.
@@ -524,11 +526,11 @@ export const CIRCUIT = {
 };
 
 // How a look is found from the page's state (the attributes looks.js writes, the system dark switch) and how the values stack.
-const PARENT = { soft: 'light', dark: 'light', navy: 'dark', black: 'dark' };
+const PARENT = /** @type {Record<string, string | undefined>} */ ({ soft: 'light', dark: 'light', navy: 'dark', black: 'dark' });
 export const LOOK_IDS = ['light', 'soft', 'dark', 'navy', 'black'];
 
 /** The look id for a context: { theme, dark, palette } as src/ui/looks.js and the page's attributes give them. */
-export function lookIdOf(ctx) {
+export function lookIdOf(/** @type {{ theme?: string | null, dark?: boolean, palette?: string | null, view?: string } | null | undefined} */ ctx) {
   const p = ctx && ctx.palette, t = ctx && ctx.theme;
   if (p && PARENT[p] === 'dark' && t === 'dark') return p;
   if (t === 'soft') return 'soft';
@@ -538,14 +540,16 @@ export function lookIdOf(ctx) {
 }
 
 /** Lays values over one look's row (looks.ts: the figure's own tones) and forgets every stacked look, so no reader keeps a table made before the overlay. */
-export function layOver(id, values) { Object.assign(TOKENS[id], values); memo.clear(); }
+export function layOver(/** @type {keyof typeof TOKENS} */ id, /** @type {Record<string, string>} */ values) { Object.assign(TOKENS[id], values); memo.clear(); }
 
-const chain = (id) => { const c = []; for (let k = id; k; k = PARENT[k]) c.unshift(k); return c; };
+const chain = (/** @type {string} */ id) => { /** @type {string[]} */ const c = []; for (let k = /** @type {string | undefined} */ (id); k; k = PARENT[k]) c.unshift(k); return c; };
+/** @type {Map<string, Record<string, string>>} */
 const memo = new Map();
-const stack = (table, id) => { const o = {}; for (const k of chain(id)) if (table[k]) for (const n in table[k]) if (n !== 'from') o[n] = table[k][n]; return o; };
+const stack = (/** @type {Record<string, Record<string, string> | undefined>} */ table, /** @type {string} */ id) => {
+  const o = /** @type {Record<string, string>} */ ({}); for (const k of chain(id)) if (table[k]) for (const n in table[k]) if (n !== 'from') o[n] = /** @type {string} */ (table[k][n]); return o; };
 
 /** Every token of a look as one flat object ({ name: css text }), the Circuit view's map on top when circuit is true. Memoised by look and view. */
-export function tokensOfLook(id, circuit = false) {
+export function tokensOfLook(/** @type {string} */ id, circuit = false) {
   const k = circuit ? `${id}|circuit` : id;
   let t = memo.get(k);
   if (!t) {
@@ -554,7 +558,7 @@ export function tokensOfLook(id, circuit = false) {
       // (the map's own blocks: Light's applies everywhere, then Dark's, then the palette's, as tokens.css has always layered them)
       const dark = id === 'dark' || id === 'navy' || id === 'black';
       const layers = ['light', ...(dark ? ['dark'] : []), ...(id === 'navy' || id === 'black' ? [id] : [])];
-      for (const l of layers) Object.assign(t, CIRCUIT[l]);
+      for (const l of layers) Object.assign(t, CIRCUIT[/** @type {keyof typeof CIRCUIT} */ (l)]);
     }
     memo.set(k, t);
   }
@@ -562,4 +566,4 @@ export function tokensOfLook(id, circuit = false) {
 }
 
 /** tokensOfLook for a context { theme, dark, palette, view } (src/ui/looks.js's attributes, the system dark switch, the store's view). */
-export const tokensFor = (ctx) => tokensOfLook(lookIdOf(ctx), !!ctx && ctx.view === 'circuit');
+export const tokensFor = (/** @type {Parameters<typeof lookIdOf>[0]} */ ctx) => tokensOfLook(lookIdOf(ctx), !!ctx && ctx.view === 'circuit');
