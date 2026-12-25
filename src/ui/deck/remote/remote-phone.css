@@ -11,8 +11,9 @@
 @keyframes rm-flash { from { opacity: 0; } to { opacity: .3; } }
 .rm-late { color: var(--caution-ink); }
 .rm-lost { color: var(--caution-ink); font-size: var(--t-name); }
-.rm-picture { display: flex; flex-direction: column; gap: 4px; }
-.rm-frame { position: relative; width: 100%; min-height: var(--hit); aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-inner); background: var(--surface); box-shadow: var(--shadow-1); touch-action: none; }
+/* The picture gives way before a word is cut off (his card, 25 Dec 2026): it shrinks a hundred times as readily as the words, down to two taps' height. */
+.rm-picture { display: flex; flex-direction: column; gap: 4px; flex: 0 100 auto; min-height: calc(var(--hit) * 3 + var(--sp-2)); }
+.rm-frame { position: relative; flex: 0 1 auto; width: 100%; min-height: calc(var(--hit) * 2); aspect-ratio: 16 / 10; overflow: hidden; border-radius: var(--r-inner); background: var(--surface); box-shadow: var(--shadow-1); touch-action: none; }
 .rm-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; animation: rm-in var(--d-small) var(--ease-arrive) both; }
 .rm-frame img[data-under] { animation: none; }
 /* The small moving picture: over the sharp one while the big screen moves, faded off it once the next sharp one is in. */
@@ -37,7 +38,7 @@
 .rm-readings dt { color: var(--text-2); }
 .rm-readings dd { margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
 .rm-was { font-weight: 400; color: var(--text-3); }
-.rm-words { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; animation: rm-in var(--d-small) var(--ease-arrive) both; }
+.rm-words { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; animation: rm-in var(--d-small) var(--ease-arrive) both; }
 .rm-say { font-size: var(--t-big); line-height: 1.4; }
 .rm-ask { font-size: var(--t-val); line-height: 1.4; color: var(--text-2); }
 .rm-ask b { color: var(--accent); margin-right: 4px; }

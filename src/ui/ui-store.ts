@@ -88,7 +88,8 @@ export interface UiState {
   /** How many pages the words card on show has (1 = whole). Set by the card layer once the card is measured. */
   pageCount: number;
   setPageCount(n: number): void;
-  setStops(stops: Stop[], at?: number): void;
+  /** `open` has the last word on where a talk opened at `at` stands (deck/answered.ts: a question not yet answered opens on its card) */
+  setStops(stops: Stop[], at?: number, open?: (p: Pos) => Pos): void;
   /** Next or Back, as the keys and the buttons press them. True when the press did something (turned a page, stepped a procedure or a reading, moved to another beat or stop); false at the end of the talk. */
   move(m: Move): boolean;
   go(stop: number): void;
@@ -164,7 +165,7 @@ export const useUi = create<UiState>((set, get) => ({
   pageCount: 1,
   setPageCount: (n) => { if (get().pageCount !== n) set({ pageCount: n }); },
 
-  setStops: (stops, at = 0) => set({ stops, pos: at > 0 ? goto(stops, at) : first(), wallet: walletStart(), page: 0, pageCount: 1 }),
+  setStops: (stops, at = 0, open = (p) => p) => set({ stops, pos: at > 0 ? open(goto(stops, at)) : first(), wallet: walletStart(), page: 0, pageCount: 1 }),
 
   move: (m) => {
     const { stops, pos, wallet, page, pageCount, aside } = get();

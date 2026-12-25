@@ -44,7 +44,9 @@ test('a hello is believed only when sealed with the code, from the named side, a
   assert.equal(await helloFrom(newCode(), 'phone', proof, fp), null, 'another code');
   assert.equal(await helloFrom(c, 'phone', 'junk', fp), null);
   assert.equal(await helloFrom(c, 'phone', proof, ''), null);
-  assert.equal(await unseal(c, `${proof.slice(0, -2)}xx`), null, 'a changed message');
+  // changed in the middle: the last characters of base64 can change without changing a byte
+  const at = proof.length >> 1;
+  assert.equal(await unseal(c, `${proof.slice(0, at)}${proof[at] === 'x' ? 'y' : 'x'}${proof.slice(at + 1)}`), null, 'a changed message');
 });
 
 test('the Mac takes only the phone\'s known messages, with places inside the window', () => {
@@ -440,10 +442,12 @@ test('a phone that had the talk and is told another has it says so, and stops ca
   phoneLink(code, (s) => said.push(s), () => {}, (_id, up) => { ready = up; return { dial: (_to, hear) => { calls++; heard = hear(line); return () => heard.gone(); }, close: () => {} }; });
   ready(true);
   heard.got({ t: 'hello', proof: await seal(code, { side: 'mac', v: PROTOCOL, who: 'me', fp: 'mac-fp' }) });
-  for (let i = 0; i < 100 && said.at(-1) !== 'on'; i++) await new Promise((r) => setImmediate(r));
+  // the hello is opened off the main thread: wait for it in time, not in turns
+  const until = async (state: LinkState) => { for (let i = 0; i < 400 && said.at(-1) !== state; i++) await new Promise((r) => setTimeout(r, 5)); };
+  await until('on');
   assert.equal(said.at(-1), 'on');
   heard.got({ t: 'busy' });
-  await new Promise((r) => setImmediate(r));
+  await until('busy');
   assert.deepEqual(said, ['on', 'busy']);
   ready(true);
   assert.equal(calls, 1);

@@ -24,6 +24,7 @@ import { linkStates } from '../decks/hp/link.ts';
 import { JumpList, BlackScreen } from './deck/JumpList.tsx';
 import { RemoteJoin } from './deck/remote/remote-join.tsx';
 import { noteResume } from './deck/resume.ts';
+import { noteAnswered, openingAt } from './deck/answered.ts';
 import { HV_VALID_KEY } from './cuts.ts';
 import { landOn } from './deck/deck-of.ts';
 import { observeThenFit } from './layout/fit-later.ts';
@@ -32,7 +33,7 @@ import { observeThenFit } from './layout/fit-later.ts';
 function lay(deck: Deck): void {
   const stops = stopsOf(deck), { startSlide, startAt, setStops } = useUi.getState();
   // (a slide named by id opens where it is now, whatever its number; else the number, and a link's slide past the end opens the last one)
-  setStops(stops, stopOfSlide(stops, startSlide) ?? landOn(deck.id, startAt, stops.length));
+  setStops(stops, stopOfSlide(stops, startSlide) ?? landOn(deck.id, startAt, stops.length), (p) => openingAt(deck.id, stops, p));
 }
 
 /** The talk's UI: cards, the wallet, the presenter bar. One overlay above the stage; it measures itself, so it needs only a positioned, full-size parent. */
@@ -57,7 +58,8 @@ export function DeckUi() {
     // (an aside comes with its stops in, and is no place to resume at; the way back brings the talk's own again)
     if (ui.placed !== ui.nonce) lay(deck);
     const note = () => { const s = useUi.getState(); if (!s.aside) noteResume(deck.id, s.pos.stop, s.stops.length, slideIdAt(s.stops, s.pos.stop)); };
-    return useUi.subscribe((s, prev) => { if (s.pos.stop !== prev.pos.stop) note(); });
+    // (an aside's stops may be another talk's, so the answer is noted under the deck that is in)
+    return useUi.subscribe((s, prev) => { if (s.pos !== prev.pos && s.deck) noteAnswered(s.deck.id, s.stops, s.pos); if (s.pos.stop !== prev.pos.stop) note(); });
   }, [deck, nonce]);
 
   // "the slide has landed" (the camera still, its cards in): what waits for the end of a slide's move asks it (landing.ts)

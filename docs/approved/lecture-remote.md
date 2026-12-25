@@ -35,6 +35,7 @@ test `tests/remote-lecture.test.ts`.
 - **Jump to a slide:** Find lists every slide with the last picture the big screen showed of it, for questions at the end. A slide not yet on screen has only its
   number and title (nothing is drawn ahead or downloaded for it).
 - **Talk timer:** the clock at the top takes a time (5 to 60 min); the page flashes when it comes. An iPhone web page cannot vibrate.
+- **The words come first** (25 Dec, from his "Fix the small ones"): where the line, the question and the slide's controls do not fit, the picture shrinks, down to two taps' height.
 - **The picture** (23 Dec: "maybe less quality, to make it faster"; he does not read the figure on the phone). The phone draws no figure. While the big screen moves it gets a small
   picture (480 px wide, quality 0.5, at most ten a second, the figure's own labels left out): a copy of the frame the computer has just drawn, so nothing is drawn twice
   (`remote-live.ts`). The next one waits until the phone has shown the last. The sharp picture (1200 px) follows once the screen rests. Neither is sent while a finger points.
