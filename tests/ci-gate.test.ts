@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { ancestorsOf, bakeState, gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown, withRecord } from '../scripts/gate-result.mjs';
+import { ancestorsOf, bakeState, gateBase, gateResult, isComplete, knownRedLine, mergeShards, notRunLines, partialBanner, quarantineFiles, reconcileRecord, statusFor, summaryMarkdown, withBrowser, withRecord } from '../scripts/gate-result.mjs';
 import { alwaysOnServer, chartRoots, parseShard, planId, serverFor, shardFiles } from '../scripts/gate-shard.mjs';
 
 const ok = (o: object = {}) => gateResult({ ok: true, ran: 120, seconds: 200, checks: { typecheck: true, lint: true }, ...o });
@@ -168,4 +168,9 @@ test('red in the last full run that nobody owns fails the gate; quarantined or r
   assert.equal(statusFor(withRecord(ok(), reconcileRecord(record, new Set()))).state, 'failure');
   assert.equal(statusFor(withRecord(ok(), reconcileRecord(record, new Set(['tests/a.test.ts'])))).state, 'success');
   assert.equal(statusFor(withRecord(ok(), null)).state, 'success');
+});
+
+test('the browser jobs must have succeeded: a failure, a cancel or no report at all is red', () => {
+  assert.equal(statusFor(withBrowser(ok(), 'success')).state, 'success');
+  for (const state of ['failure', 'cancelled', 'skipped', '']) assert.equal(statusFor(withBrowser(ok(), state)).state, 'failure', state || 'no report');
 });

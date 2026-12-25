@@ -79,6 +79,12 @@ export function withRecord(result, rec) {
   return { ...result, ok: false, failed: [...result.failed, ...why] };
 }
 
+/** The browser job's own result (gate.yml): anything but success fails the run, a job that never reported included. */
+export function withBrowser(result, state) {
+  if (state === 'success') return result;
+  return { ...result, ok: false, failed: [...result.failed, `browser check (${state || 'did not report'}: the browser jobs' logs name the faults)`] };
+}
+
 /** Whether a recorded status is a complete green run (the only thing main accepts). */
 export const isComplete = (s) => !!s && s.state === 'success' && /^complete\b/.test(s.description ?? '');
 

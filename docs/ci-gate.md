@@ -12,7 +12,8 @@ A push runs the short check (`npm run pre-push`: typecheck, lint, the content ch
 
 1. `plan` first waits for the commit's own chart bake (at most `BAKE_WAIT_SECONDS`, `scripts/gate-result.mjs`; a push the bake ignores is not waited for), then picks the commit and the base once: the newest earlier commit with a complete green `gate/quality` status (looked for through every parent, so a merge does not hide it), else the commit the push replaced, else the parent;
 2. eight runners each run `node scripts/pre-push.mjs --shard i/8 --base <it> --core --json <file>`: the typecheck, the lint and the content check (runner 1), and a share of the tests that import what changed, the area sweeps, every fast tree-wide test and the four core walks always;
-3. `verdict` joins the eight results and writes the one status `gate/quality` and the run's summary page.
+3. beside them, `browser` builds the app and walks it in Chromium and in WebKit with the figure drawn (`docs/browser-check.md`); anything but success from it turns the status red;
+4. `verdict` joins the eight results and writes the one status `gate/quality` and the run's summary page.
 
 Every runner works out the same list from the same commit and takes its own share (`scripts/gate-shard.mjs`, balanced by `tests/shard-seconds.json`, which never chooses what runs). The verdict is red if a runner did not report, planned a different list, or the shares do not add up to the list. A file in `tests/serial-lane.json` still runs alone, after the other files on its runner. Standard runners are free and unlimited on a public repository.
 
