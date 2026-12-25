@@ -6,7 +6,7 @@ import { pdfCacheName } from '../deck/pdf-keep.ts';
 
 /** The names outside STORAGE_PREFIX (a new store under such a name goes here too). */
 export const LOCAL_NAMES = ['pps-remote-phone', 'pps-remote-timer'] as const;
-export const SESSION_NAMES = [SESSION_KEY, FAULT_KEY, GONE_KEY, 'pps-remote', 'pps-remote-wanted', 'pps.walk', 'pps-run-report', 'pps-replay', 'pps-bug-packet'] as const;
+export const SESSION_NAMES = [SESSION_KEY, FAULT_KEY, GONE_KEY, 'pps-remote', 'pps-remote-wanted', 'pps-remote-seat', 'pps.walk', 'pps-run-report', 'pps-replay', 'pps-bug-packet'] as const;
 export const DATABASES = ['pps-notes-figures', 'pps-patient-fresh', 'pps-patient-bank', 'pps-capture', 'pps-ai-baseline'] as const;
 
 type Store = Pick<Storage, 'length' | 'key' | 'removeItem'>;

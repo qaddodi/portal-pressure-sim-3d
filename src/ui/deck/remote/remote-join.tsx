@@ -9,7 +9,9 @@ import { codePath } from './remote-code.ts';
 import './remote-join.css';
 
 export function RemoteJoin() {
-  const url = useRemote((s) => s.url), on = useRemote((s) => s.on), asked = useRemote((s) => s.asked), linked = useRemote((s) => s.linked);
+  const url = useRemote((s) => s.url), back = useRemote((s) => s.back), asked = useRemote((s) => s.asked), linked = useRemote((s) => s.linked);
+  // (a phone that only came back after a reload does not hide the code or its button: another can take its place)
+  const on = useRemote((s) => s.on && !s.back);
   const stop = useUi((s) => s.pos.stop), beat = useUi((s) => s.pos.beat), away = useUi((s) => s.black || s.jump);
   const [code, setCode] = useState<{ d: string; n: number; url: string } | null>(null);
   // (the audit's and the capture's own runs open no line and show no code)
@@ -41,7 +43,7 @@ export function RemoteJoin() {
       )}
       <p>
         <b>Run this talk from your iPhone or iPad</b><span>{ready ? 'Point the camera here.' : 'Getting the code…'}</span>
-        {linked ? <span>To use a different one, reload this page.</span> : null}
+        {linked && !back ? <span>To use a different one, reload this page.</span> : null}
       </p>
       <Button kind="text" onClick={() => remoteAsk(false)}>Hide code</Button>
     </Fade>

@@ -45,6 +45,8 @@ test `tests/remote-lecture.test.ts`.
   From then on it stays there while a talk or a phone is up, also after a reload, so a phone that dropped comes back as before. A try that fails is made again after 3 s,
   then 6, 12 and 15 s.
 - A connection that has not proved it holds the code within 10 s is closed, and at most four are waited on at once (25 Dec).
+- **Changing phones** (25 Dec, so that "reload this page" is true): after a reload the same phone comes back by itself, but the code (button or R) can be shown over it, and a different
+  phone that joins while it is showing takes over. The old one is told another phone is running the talk.
 - WebRTC, straight between the two. The PeerJS project's free service introduces them (the one off-origin address in the page's policy, `scripts/csp.mjs`); the two are
   encrypted end to end. There is no relay (the PeerJS project's relay hosts no longer exist, checked 22 Dec), so on Wi-Fi that keeps devices apart the computer joins the
   iPhone's hotspot. Unreached after 10 s, the phone says so and how. No relay: his pick, 22 Dec (card, "Hotspot only").

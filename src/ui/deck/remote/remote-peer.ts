@@ -6,7 +6,6 @@ import { keepPlace } from './remote-place.ts';
 
 /** Set here, not left to the library: the relay hosts its own list names no longer exist (checked 22 Dec), and a dead one only slows the call. */
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }], sdpSemantics: 'unified-plan' };
-export const hostId = (room: string): string => `pps-${room}`;
 
 /** An open line between the two. `send` arrives whole and in order (presses, words, pictures); `fast` carries the finger, where only the newest place matters. */
 export interface Line {
