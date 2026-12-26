@@ -678,8 +678,8 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
     const host3 = yield* lay(doc, flat, again.band, again.units, 2, o3, again.colophon);
     if (beats(costOf(o3), costOf(won), plainRule.score, used.score)) { host = host3; used = plainRule; won = o3; plain = true; }
   }
-  // (a page still over the blank limit: the talk is laid again with a key line two lines under its heading at a column's foot instead of three, and with the sheet judge taking a version that scores
-  // a little worse where that leaves a page fuller (its noise); the better laying stands, if it has fewer pages over the limit. Words that did not wait can end the talk on a stub: waiting stands there if it ends none)
+  // (a page still over the blank limit: laid again with a key line two lines under its heading at a column's foot, and with the sheet judge taking a version that scores a little worse (its noise);
+  // the better laying stands. Words that did not wait can end the talk on a stub: waiting stands there if it ends none)
   for (const v of LAY_VARIANTS) {
     if (!(v.wait ? (won.fill ?? 1) < STUB_AIM : spotsIn(won).length) || !more()) continue;
     const src = master.cloneNode(true) as HTMLElement;

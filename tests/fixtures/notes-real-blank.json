@@ -596,9 +596,9 @@
    ]
   },
   "bleed-72h": {
-   "plan": "fb25e37e9e6e",
+   "plan": "76b86522a23f",
    "pages": 10,
-   "commit": "53980df1",
+   "commit": "6c95baae",
    "holes": 15,
    "largestMm2": 2509,
    "list": [
@@ -5937,9 +5937,9 @@
    ]
   },
   "spleen": {
-   "plan": "b836d0606123",
+   "plan": "54e3874d20ce",
    "pages": 16,
-   "commit": "692e9a88",
+   "commit": "6c95baae",
    "holes": 23,
    "largestMm2": 3306,
    "list": [
@@ -6146,9 +6146,9 @@
    ]
   },
   "stiffness": {
-   "plan": "19407859f77a",
+   "plan": "8fed2940377d",
    "pages": 14,
-   "commit": "692e9a88",
+   "commit": "6c95baae",
    "holes": 21,
    "largestMm2": 4209,
    "list": [
