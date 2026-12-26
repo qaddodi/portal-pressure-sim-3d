@@ -76,7 +76,8 @@ test('the Advanced physiology table: a recorded row is a row of the recorded tab
   const ALLOWED_SHIFT: Readonly<Record<string, number>> = {
     'splanchnicTone=0.4 fhvp': 0.15, 'splanchnicTone=0.4 ivc': 0.15, 'splanchnicTone=0.4 hr': 0.15,
     'systemicTone=0.4 ra': 0.2, 'systemicTone=2.5 co': 0.15,
-    'srShunt=true pvFlow': 0.3,
+    // engine 2b7dda2 (the gut and spleen inflow split, his card 25 Dec 2026): the spleen carries more of the inflow, so an open splenorenal shunt takes more of it.
+    'srShunt=true pvFlow': 0.35, 'srShunt=true pvVel': 0.35,
     'systemicTone=0.4 fhvp': 0.16, 'systemicTone=0.4 ivc': 0.2, 'systemicTone=0.4 hr': 0.2, 'systemicTone=2.5 hr': 0.15, 'systemicTone=2.5 varix': 0.2,
     // engine ee31496 (the spleen's bed, his card 23 Dec 2026): the IVC moves 0.005 mmHg and the portal velocity follows the flow pinned below (+0.2 cm/s).
     'systemicTone=2.5 ivc': 0.11, 'systemicTone=2.5 pvVel': 0.11,

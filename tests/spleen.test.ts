@@ -58,10 +58,10 @@ test('the model tells the story the words tell, slide by slide', { timeout: 300_
   // the notes' patient: MASH cirrhosis on carvedilol, Child–Pugh A without ascites, spleen 17 cm, platelets 42K, HVPG 14 mmHg
   assert.ok(Math.abs(now.spleen - 17) < 0.6 && Math.abs(now.plt - 42) < 2 && Math.abs(now.hvpg - 14) < 0.5, `her spleen, platelets and HVPG (${now.spleen}, ${now.plt}, ${now.hvpg})`);
   assert.ok(now.asc < 50, `no ascites (${now.asc} mL)`);
-  // the balloon: portal flow falls, portal pressure falls by less than a tenth
+  // the balloon: portal flow falls, portal pressure by less than the sixth Nishida 1987 measured (17.4 to 14.4 mmHg); under a tenth until the 25 Dec inflow split
   const balloon = await pressed('inflow', 1);
   assert.ok(balloon.pvFlow < now.pvFlow - 0.1, `the balloon lowers portal flow (${now.pvFlow} to ${balloon.pvFlow})`);
-  assert.ok(balloon.pv < now.pv && balloon.pv > now.pv * 0.9, `and portal pressure by little (${now.pv} to ${balloon.pv})`);
+  assert.ok(balloon.pv < now.pv && balloon.pv > now.pv * 0.83, `and portal pressure by little (${now.pv} to ${balloon.pv})`);
   // a year after a TIPS the count is higher and still below normal
   const tips = await pressed('platelets', 1);
   assert.ok(tips.plt > now.plt + 15 && tips.plt < 150, `platelets rise after a TIPS and stay under 150K (${now.plt} to ${tips.plt})`);
