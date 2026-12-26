@@ -36,6 +36,10 @@ function lay(deck: Deck): void {
   setStops(stops, stopOfSlide(stops, startSlide) ?? landOn(deck.id, startAt, stops.length), (p) => openingAt(deck.id, stops, p));
 }
 
+// (a list or a black screen that failed to draw must not stay open in the store: the arrow keys are the list's while it is)
+const shutSlideList = (): void => useUi.getState().setJump(false);
+const shutBlackScreen = (): void => useUi.getState().setBlack(false);
+
 /** The talk's UI: cards, the wallet, the presenter bar. One overlay above the stage; it measures itself, so it needs only a positioned, full-size parent. */
 export function DeckUi() {
   useState(() => { mark('deck-ui:render'); return 0; });   // (the first render of the talk's UI, so a main-thread block at a talk's opening says where it ended: clock/blocks.ts)
@@ -115,12 +119,13 @@ export function DeckUi() {
   return (
     <div ref={root} className={cls} tabIndex={-1} data-device={device} data-layout={layout} style={{ position: 'fixed', zIndex: 'var(--z-cards)' as unknown as number, ...vars }}>
       <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
-      {deck && hasStops && <ScopeLens />}   {/* (under the cards: the lens never covers one) */}
-      {deck && hasStops && <PresenterBar />}
+      {/* (each part has a net of its own, tried again on the next slide: one that throws is dropped alone and the talk goes on; the arrow keys and swipes stay) */}
+      {deck && hasStops && <CardBoundary name="scope-lens" resetKey={`${deck.id}:${stopKey}`}><ScopeLens /></CardBoundary>}   {/* (under the cards: the lens never covers one) */}
+      {deck && hasStops && <CardBoundary name="slide-bar" resetKey={`${deck.id}:${stopKey}`}><PresenterBar /></CardBoundary>}
       {deck && hasStops && <CardBoundary resetKey={`${deck.id}:${stopKey}`}><CardLayer deck={deck} /></CardBoundary>}
-      {deck && hasStops && <JumpList />}
-      {deck && hasStops && <RemoteJoin />}
-      {deck && <BlackScreen />}
+      {deck && hasStops && <CardBoundary name="slide-list" resetKey={`${deck.id}:${stopKey}`} onFail={shutSlideList}><JumpList /></CardBoundary>}
+      {deck && hasStops && <CardBoundary name="remote" resetKey={`${deck.id}:${stopKey}`}><RemoteJoin /></CardBoundary>}
+      {deck && <CardBoundary name="black-screen" resetKey={`${deck.id}:${stopKey}`} onFail={shutBlackScreen}><BlackScreen /></CardBoundary>}
     </div>
   );
 }

@@ -147,6 +147,8 @@ body[data-jump] .lb-key-layer { --kg-w: 0px; --kg-h: 0px; }
 body[data-card-zoom] { --lb-fade: var(--d-zoom-in); }
 /* (the jump list hides the key: the glass draws back with it) */
 body[data-jump] .deck-ui .dk-bar { --dk-face: -1px; }
+/* (a sideways phone's pill stands where the planner puts its left edge, centred in the figure's column; the lifted -50% drew it half its width left of the lens key, audit 25 Dec) */
+.deck-ui .dk-bar.pz-bar.phone { translate: none; }
 /* An iPhone runs the talk (deck/remote): the buttons leave the big screen and the glass draws back to the colour key, or away where no key is up. */
 .deck-ui .dk-bar[data-remote] { pointer-events: none; }
 .deck-ui .dk-bar[data-remote] > :not(.dk-settings), .deck-ui .dk-bar[data-remote] .dk-settings > .ib { opacity: 0; pointer-events: none; }

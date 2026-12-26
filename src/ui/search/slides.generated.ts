@@ -245,7 +245,7 @@ export const SLIDES: readonly (readonly [string, string, string, string])[] = [
   ["ncph","tract","Schistosomiasis","Why does her liver function stay normal?"],
   ["ncph","wedge","Schistosomiasis","Why does the wedge pressure read normal?"],
   ["ncph","stiff","Schistosomiasis","Why does liver stiffness stay low?"],
-  ["ncph","psvd-nodules","PSVD","Are those nodules separated by scar?"],
+  ["ncph","psvd-nodules","PSVD","Do fibrous septa separate those nodules?"],
   ["ncph","psvd-nodules-trichrome","PSVD","Where does the collagen lie on trichrome?"],
   ["ncph","nrh-no-ph","PSVD","Do nodules on the biopsy mean portal hypertension?"],
   ["ncph","path-psvdscore","PSVD","How is PSVD scored from the signs and the biopsy?"],

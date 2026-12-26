@@ -68,8 +68,8 @@ const HISTORY_DATA: CopiedDeck = {
           options: [
             { text: 'About one in four', why: 'Even with no drug, half stayed free of rebleeding, so a quarter would mean propranolol did harm.' },
             { text: 'About half', why: 'Half is the placebo arm: that is how many stayed free of rebleeding with no drug.' },
-            { text: 'About three in four', why: 'A fair guess for a single drug. The trial found more, though it was small and set the dose by the heart rate.' },
-            { text: 'Nearly all', right: true, why: 'The dose was set by the heart rate, a 25% fall, not by the pressure.' },
+            { text: 'About three in four', why: 'A fair guess for a single drug. The trial found 96%, though it was small and set the dose by the heart rate.' },
+            { text: 'Nearly all', right: true, why: 'It was 96%. The dose was set by the heart rate, a 25% fall, not by the pressure.' },
           ],
         },
       },

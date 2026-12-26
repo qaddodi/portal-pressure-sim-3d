@@ -122,10 +122,10 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "EVL alone",
    "site": "sin",
    "title": "What does banding do to the portal pressure?",
-   "line": "EVL {fact:bleed.evl.interval} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall: the HVPG is {hvpg}, up from {hvpg@after}.",
+   "line": "EVL {fact:bleed.evl.interval} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall: in this model the HVPG is {hvpg}, up from {hvpg@after}.",
    "notes": "Each band ligates a variceal column, which necroses and sloughs over the next days. AASLD favors the 4-week interval, to let post-banding ulcers heal. "
-     + "Obliterating the collateral removes a decompressing route for portal flow, so in this example the portal pressure rises slightly, though the evidence "
-     + "for such a rise in patients is weak. Sources: AASLD 2024 statement 20.",
+     + "Obliterating the collateral removes a decompressing route for portal flow, so in this model the portal pressure rises slightly. In patients the HVPG rises "
+     + "right after banding and is back to its earlier level {fact:band.hvpg-return} (Avgerinos 2004). Sources: AASLD 2024 statement 20.",
    "ask": [
     "How often is EVL repeated after a variceal bleed, and until when?",
     "Every {fact:bleed.range-2-to-4-weeks} until the varices are eradicated."
@@ -371,7 +371,8 @@ const DECK_DATA: CopiedDeck = {
    "kicker": "Both together",
    "site": "sin",
    "title": "Carvedilol and banding together",
-   "line": "EVL shrinks the varices to {varix}. On both, the HVPG is {hvpg}: a little above {hvpg@nsbb} on carvedilol alone, as banding closes a collateral, and below {hvpg@bands} on EVL alone.",
+   "line": "EVL shrinks the varices to {varix}. In this model the HVPG on both is {hvpg}: a little above {hvpg@nsbb} on carvedilol alone, as banding closes a collateral, "
+     + "and below {hvpg@bands} on EVL alone.",
    "notes": "Compared with EVL alone, adding an NSBB lowered rebleeding in every subgroup and improved survival in Child–Pugh B and C. The two act on different "
      + "targets: EVL obliterates the varix, and carvedilol lowers the portal pressure that refills it. A patient who cannot receive one of the two continues "
      + "the other. Sources: Baveno VIII 4.8; AASLD 2024 statement 38.",
@@ -525,7 +526,7 @@ const DECK_DATA: CopiedDeck = {
      + "lowers the HVPG to {hvpg@nsbb}.",
    "notes": "The line runs through cirrhosis from mild to severe, each point being the same patient, settled for a year, at a different severity, with the varix "
      + "(left) and its wall stress as a fraction of the rupture stress (right) plotted against the HVPG, as in the {talk:varices} talk. The dots are this "
-     + "patient's visits, along two paths. On the EVL path, three sessions put the varix below the line, while the HVPG rises to {hvpg@bands}, because "
+     + "patient's visits, along two paths. On the EVL path, three sessions put the varix below the line, while the model's HVPG rises to {hvpg@bands}, because "
      + "obliterating the collateral removes a decompressing route for portal flow. Ten months later the bands have sloughed and the varix is back on the line. "
      + "On the carvedilol path, with EVL added, his HVPG is {hvpg@both} and the varix {varix@both}; ten months later (the ring) the varix has regrown only to {varix@held}, "
      + "because the portal pressure is lower. EVL treats the varix and carvedilol treats the portal pressure. Real patients vary far more than this one "

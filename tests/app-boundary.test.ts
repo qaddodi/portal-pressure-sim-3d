@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 mkdirSync('node_modules/.cache', { recursive: true });
 const entry = resolve('node_modules/.cache/boundary-entry.ts');
-writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${resolve('src/ui/shell/AppBoundary.tsx')}'; export { LazyBoundary } from '${resolve('src/ui/shell/LazyBoundary.tsx')}'; export { ChunkError } from '${resolve('src/boot/lazy-retry.ts')}'; export { BootCrash } from '${resolve('src/ui/shell/BootCrash.tsx')}'; export { NoWebGL } from '${resolve('src/ui/shell/NoWebGL.tsx')}';`);
+writeFileSync(entry, `export { AppBoundary, CrashCard, crashDetails } from '${resolve('src/ui/shell/AppBoundary.tsx')}'; export { LazyBoundary } from '${resolve('src/ui/shell/LazyBoundary.tsx')}'; export { CardBoundary } from '${resolve('src/ui/cards/CardBoundary.tsx')}'; export { ChunkError } from '${resolve('src/boot/lazy-retry.ts')}'; export { BootCrash } from '${resolve('src/ui/shell/BootCrash.tsx')}'; export { NoWebGL } from '${resolve('src/ui/shell/NoWebGL.tsx')}';`);
 const outfile = resolve('node_modules/.cache/boundary-test.mjs');
 const res = await build({
   configFile: false, logLevel: 'silent', root: process.cwd(), plugins: [], define: { 'import.meta.env.VITE_BUILD': '"test@abc1234"' },
@@ -23,7 +23,7 @@ const res = await build({
 const first = (Array.isArray(res) ? res[0]! : res) as unknown as { output: { code?: string }[] };
 const out = first.output.find((o) => typeof o.code === 'string') as { code: string };
 writeFileSync(outfile, out.code);
-const m = await import(pathToFileURL(outfile).href) as typeof import('../src/ui/shell/AppBoundary.tsx') & typeof import('../src/ui/shell/LazyBoundary.tsx') & typeof import('../src/ui/shell/BootCrash.tsx') & typeof import('../src/ui/shell/NoWebGL.tsx') & { ChunkError: typeof import('../src/boot/lazy-retry.ts').ChunkError };   // (the bundle's own ChunkError: instanceof needs the same class)
+const m = await import(pathToFileURL(outfile).href) as typeof import('../src/ui/shell/AppBoundary.tsx') & typeof import('../src/ui/shell/LazyBoundary.tsx') & typeof import('../src/ui/shell/BootCrash.tsx') & typeof import('../src/ui/shell/NoWebGL.tsx') & typeof import('../src/ui/cards/CardBoundary.tsx') & { ChunkError: typeof import('../src/boot/lazy-retry.ts').ChunkError };   // (the bundle's own ChunkError: instanceof needs the same class)
 
 /** A boundary in the state React leaves it in after a child threw `err`. */
 function caught(B: unknown, props: unknown, err: unknown): { state: unknown; render(): unknown } {
@@ -102,4 +102,16 @@ test('one crash surface: the boot crash, like the app card, keeps the reason off
 test('the no-WebGL page says what to do and offers Reload (4 Dec review E-05)', () => {
   const h = html(m.NoWebGL());
   assert.ok(h.includes('Quit and reopen the browser') && h.includes('>Reload<') && h.includes('role="alert"'), h);
+});
+test('a control\u2019s own net drops the part alone, shuts what it left open, and tries again on a new key', () => {
+  const shut: unknown[] = [], boom = new Error('slide list threw');
+  const b = caught(m.CardBoundary, { name: 'slide-list', resetKey: 'a', onFail: (e: unknown) => shut.push(e), children: 'KID' }, boom) as unknown as {
+    state: { failed: string | null }; props: { resetKey: string }; render(): unknown; componentDidCatch(e: unknown): void; componentDidUpdate(p: { resetKey: string }): void; setState(s: { failed: null }): void };
+  assert.equal(b.render(), null);
+  const error = console.error; console.error = () => {};
+  try { b.componentDidCatch(boom); } finally { console.error = error; }
+  assert.deepEqual(shut, [boom]);
+  b.setState = (next) => { b.state = next; };
+  b.componentDidUpdate({ resetKey: 'a' }); assert.equal(b.render(), null, 'same slide: stays dropped');
+  b.componentDidUpdate({ resetKey: 'other' }); assert.equal(b.render(), 'KID', 'another slide: tried again');
 });

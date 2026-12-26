@@ -11,7 +11,7 @@ export const CLASSES = {
   section: 'A printed section name that is no slide\'s label, or a slide in no section',
   repeat: 'A closing question the room already answered in the same talk',
   patient: 'Two talks share a patient (age, sex and cause)',
-  drops: 'The printed block no longer names something the slide\'s card names',
+  drops: 'The printed block no longer names something the slide\'s card names, or a percentage it states',
   minutes: 'Fewer seconds a slide than the talk\'s minutes can carry',
   vitals: 'Words that call the patient tachycardic, hypotensive or in shock where the slide\'s readings do not',
 };
@@ -72,6 +72,8 @@ export function judge(decks, h) {
       if (s.visual || !h.hasPrint(d.id, s.id)) return;
       const p = printed.slides[i], block = [p.title, p.line, p.notes, p.vignette, p.caveat, p.question, p.caseQ].map(words).join(' ');
       for (const [noun, re] of Object.entries(NOUNS)) if (re.test(words(s.line)) && !re.test(block)) add('drops', d.id, `${baseId(s.id)} ${noun}`, `slide ${baseId(s.id)}: the card names ${noun}, the printed block does not`);
+      // (a typed percentage: the card said 15% and the print 16%, audit 25 Dec)
+      for (const pct of words(s.line).match(/\b\d+(\.\d+)?%/g) ?? []) if (!block.includes(pct)) add('drops', d.id, `${baseId(s.id)} ${pct}`, `slide ${baseId(s.id)}: the card says ${pct}, the printed block does not`);
     });
     d.slides.forEach((s, i) => {
       const said = words([s.vignette, s.question, s.caseQ, s.line].join(' ')), r = h.readings(d.id, i, s.id);

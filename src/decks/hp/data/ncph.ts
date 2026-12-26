@@ -313,7 +313,7 @@ const DECK_DATA: CopiedDeck = {
    ],
    "kicker": "PSVD",
    "site": "presin",
-   "title": "Are those nodules separated by scar?",
+   "title": "Do fibrous septa separate those nodules?",
    "line": "Under reticulin both livers look nodular. The stain outlines the cell plates: it does not say whether collagen walls the nodules in.",
    "notes": "Nodular regenerative hyperplasia is defined by hepatocellular nodules throughout the liver with no fibrous septa between them (Wanless " +
      "1990). The nodules are small, with broad plates of hypertrophic hepatocytes inside them and compressed, atrophic plates between them. " +

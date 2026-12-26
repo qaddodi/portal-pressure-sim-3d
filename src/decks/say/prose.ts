@@ -42,7 +42,6 @@ export const PROSE: readonly (readonly [string | RegExp, string])[] = [
   // Albumin
   ['Sort randomized patients with spontaneous bacterial peritonitis', 'Sort and colleagues randomized patients with spontaneous bacterial peritonitis'],
   [', and by less than the figure shows.', '.'],
-  [' The arrows in each row compare it with the row named after “vs” under its title.', ''],
   // The first 72 hours: the speaker's cues
   ['The hemoglobin it will settle to is shown beside the one the lab would report now. ', ''],
   ['Ask what goes in before the endoscope. The usual answer is the endoscope itself. ', ''],

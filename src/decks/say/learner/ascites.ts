@@ -28,7 +28,8 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
     title: 'Accumulation of ascites and sodium retention',
     line: 'As fibrosis advances, the sinusoidal pressure rises and lymph production exceeds the lymphatic capacity. Ascites accumulates in the peritoneal cavity, and '
       + 'the sodium and water retained by the kidneys replace the fluid lost from the plasma.',
-    notes: 'Over these two months the cirrhosis advances without diuretics. The sinusoidal pressure rises from {sin@start} to {sin}, and the serum albumin falls from '
+    notes: 'The two months compress a course that usually takes much longer. '
+      + 'Over them the cirrhosis advances without diuretics. The sinusoidal pressure rises from {sin@start} to {sin}, and the serum albumin falls from '
       + '4.0 to 2.8 g/dL. The higher sinusoidal pressure increases filtration, and the lower albumin decreases the oncotic pressure that holds fluid in the blood. '
       + 'The lymphatics dilate and carry more, but filtration exceeds their capacity, and the ascites reaches several liters. '
       + '¶ This fluid comes from the plasma, and ascites could not continue to grow if the plasma were not replaced. In cirrhosis the splanchnic arterioles are '

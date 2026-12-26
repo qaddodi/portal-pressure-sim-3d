@@ -30,6 +30,7 @@ test('a printed block that drops what the card names, and more slides than the m
   const s = slide('s1', { line: 'Give albumin.' });
   const printed = { ...helpers, hasPrint: () => true, textbookDeck: (d: { slides: object[] }) => ({ ...d, slides: d.slides.map((x) => ({ ...x, line: 'Give it.' })) }) };
   assert.deepEqual(found([deck('a', [s])], printed), ['drops|a|s1 albumin']);
+  assert.deepEqual(found([deck('a', [slide('s1', { line: 'Up 15% on {pv} and 4%.' })])], printed), ['drops|a|s1 15%', 'drops|a|s1 4%']);
   assert.deepEqual(found([deck('a', Array.from({ length: 16 }, (_, i) => slide(`s${i}`)))]), ['minutes|a|minutes']);
 });
 

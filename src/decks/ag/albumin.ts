@@ -641,7 +641,7 @@ const ALBUMIN_DATA: CopiedDeck = {
    ],
    "kicker": "Summary",
    "title": "What albumin changes",
-   "line": "Albumin protects the circulation after LVP, may improve ascites control in selected patients who cannot have a TIPS, and goes with terlipressin in HRS-AKI. More volume raises the portal pressure. The arrows in each row compare it with the row named after “vs” under its title.",
+   "line": "Albumin protects the circulation after LVP, may improve ascites control in selected patients who cannot have a TIPS, and goes with terlipressin in HRS-AKI. More volume raises the portal pressure.",
    "notes": "The four short-term indications also include SBP and AKI beyond stage 1A. The long-term use is for recurrent or refractory ascites, and it is a weak recommendation. "
     + "The doses for the short-term indications are from AASLD 2021: {fact:albumin.lvp.dose} per liter removed at LVP, {fact:drug.dose-1p5-gkg} then {fact:drug.dose-1-gkg} for SBP, and {fact:drug.dose-1-gkg} then a daily dose with terlipressin in HRS-AKI. "
     + "Sources: AASLD 2021; EASL 2018; Baveno VIII 6.10, 6.18.",
