@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { HVPG_DECK } from '../src/decks/hvpg.ts';
 import { DECK as HVPG_BASE } from '../src/decks/hp/data/hvpg.ts';
+import { SLIDE_LIMITS, withLimits } from '../src/decks/overlay/limits.ts';
 
 const WORDS = ['kicker', 'title', 'line', 'notes', 'caveat', 'cite', 'vignette'] as const;
 
@@ -11,7 +12,10 @@ test('every slide of the HVPG deck says what the one copy says, the slice\'s fou
   assert.equal(HVPG_DECK.slides.length, HVPG_BASE.slides.length);
   for (const s of HVPG_DECK.slides) {
     const c = HVPG_BASE.slides.find((x) => x.id === s.id)!;
-    for (const k of WORDS) assert.equal((s as unknown as Record<string, unknown>)[k] ?? null, (c as Record<string, unknown>)[k] ?? null, `${s.id}.${k}`);
+    // (a model limit is one more sentence laid on the copy's caveat when the deck loads: overlay/limits.ts)
+    const lim = SLIDE_LIMITS[`hvpg/${s.id}`], base = c as Record<string, unknown>;
+    const copy = (k: string) => (k === 'caveat' && lim ? withLimits(c.caveat, lim) : base[k] ?? null);
+    for (const k of WORDS) assert.equal((s as unknown as Record<string, unknown>)[k] ?? null, copy(k), `${s.id}.${k}`);
   }
   const wedge = HVPG_DECK.slides.find((s) => s.id === 'wedge')!;
   assert.match(wedge.line ?? '', /in triplicate/);
