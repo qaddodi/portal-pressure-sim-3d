@@ -30,6 +30,25 @@ export function dataPlan(s: F | null): string | null {
 /** The patient changes with this slide (it names a preset or its own parameters): the `swap`. */
 const swaps = (s: F) => !!(s.preset || s.params);
 
+// Fields whose slide draws the screen itself: nothing is kept through them.
+const LIVE = ['visual', 'lapse', 'cath', 'monitor', 'hold'];
+const same = (a: unknown, b: unknown) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
+const adds = (a: readonly unknown[], b: readonly unknown[]) => { const has = new Set(b.map((x) => JSON.stringify(x))); return a.every((x) => has.has(JSON.stringify(x))); };
+
+/** Whether the next slide's card is this one with more in it, so it stays where it is and fills (his "if it just needs to add data to itself", 26 Dec), a question or case slide included. */
+export function fills(prev: F, next: F): boolean {
+  const a = prev.tool as Record<string, unknown> | null | undefined, b = next.tool as Record<string, unknown> | null | undefined;
+  if (!a || !b || a.kind !== b.kind || prev.visual || next.visual || LIVE.some((k) => prev[k] || next[k])) return false;
+  // the flowsheet adds a column a step of one course; the SAAG plane adds a point a diagnosis
+  if (a.course || b.course) return same(a.course, b.course) && !a.pressures === !b.pressures && same(a.title, b.title);
+  if (a.kind === 'saag') return adds([...list(a.of), ...list(a.extra)], [...list(b.of), ...list(b.extra)]);
+  // the very same card of the same patient, with no reading taken away (a procedure still owns the screen)
+  if (prev.procedure || next.procedure) return false;
+  const rest = (s: F) => [s.tool, s.data, s.table, s.ladder, s.clock, s.dataTitle ?? '', !!s.hvpgResp];
+  return !swaps(next) && same(rest(prev), rest(next)) && adds(list(prev.tiles), list(next.tiles));
+}
+
 // `next` is the next part of the slide that `prev` is a part of (a slide cut into several, decks/overlay.ts: `brto`, `brto-2`).
 // A slide's later parts stand on the same figure and keep the same instrument card; what the first part owns (a procedure
 // and its words) has played, and the later part continues it. Pure.
@@ -44,6 +63,7 @@ export const isNextPart = (deckId: string, prevId: string, nextId: string): bool
 export function keepData(prev: F, next: F, part = false): boolean {
   const from = dataPlan(prev), to = dataPlan(next);
   const rest = part ? (Object.fromEntries(Object.entries(prev).filter(([k]) => !(FIRST as readonly string[]).includes(k))) as F) : prev;
+  if (from && to && fills(rest, next)) return true;
   if (!from || !to || from !== to || ownData(rest) || ownData(next)) return false;
   const swap = swaps(next);
   // (a time-lapse slide whose instrument rides a change of patient keeps the card too: the chart draws the days into it; Mohammad 28 Nov, Hyperdynamic 2 to 3)

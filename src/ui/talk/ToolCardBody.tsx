@@ -259,7 +259,10 @@ function Mounted({ deck, slide, i }: { deck: Deck; slide: Slide; i: number }): R
       const at = course.map(([id]) => copied.slides.findIndex((x) => x.id === id));
       const reached = at.reduce((best, j, n) => (j >= 0 && j <= i ? n : best), 0);
       const moments = course.map(([id, name], n) => ({ name, fp: n === reached && fp ? fp : fpOf(id) }));
-      return <FlowsheetCard moments={moments} now={reached} target={!!spec<'vitals'>().target} later={!!spec<'vitals'>().later} room={room} slide={slide} stepKey={`${deck.id}/${slide.id}`} />;
+      const { pressures, target, later } = spec<'vitals'>(), stepKey = `${deck.id}/${slide.id}`;
+      // (the procedure is on the slide's copy, not on the deck's own)
+      const said = { lineAhead: slide.lineAhead, aheadUntil: slide.aheadUntil, procedure: (cs as { procedure?: unknown }).procedure };
+      return <FlowsheetCard moments={moments} now={reached} pressures={!!pressures} target={!!target} later={!!later} room={room} slide={said} stepKey={stepKey} />;
     }
     // (across the lobule: the shown state's portal vein, mid-sinusoid and central vein, the stations the 3D lobule reads)
     case 'lobule': return <LobuleCard p={{ pv: num(fp?.pv), sin: num(fp?.sin), cv: num(fp?.cv) }} rest={spec<'lobule'>().view} />;

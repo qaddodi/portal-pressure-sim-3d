@@ -438,7 +438,8 @@ export function CardFrame({ entry, rect, onHeight, onGone, onOutgrown, children,
   const lay = layoutOf(vp.w, vp.h), stackCls = lay === 'stack' ? ' stack' : lay === 'tab' ? ' stack tab' : '';
   // the outline, the quick check and a case stand alone in the middle on its own surfaces (`.pz-panel`, `.pz-case.on`); every other card is glass
   const alone = centredKind(entry.id);
-  const surface = alone === 'panel' ? `pz-panel${extra ? ` ${extra}` : ''}` : alone === 'case' ? 'pz-case on' : entry.id === 'ladder' ? `pz-data${extra ? ` ${extra}` : ''}` : `pz-shade pz-card${stackCls}`;
+  const more = extra ? ` ${extra}` : '';
+  const surface = alone === 'panel' ? `pz-panel${more}` : alone === 'case' ? `pz-case on${more}` : entry.id === 'ladder' ? `pz-data${more}` : `pz-shade pz-card${stackCls}`;
   const onShade = surface.startsWith('pz-shade'), onPanel = surface.startsWith('pz-panel');
   const stackCred = foot && (onShade || (atTop && data)) && credRow(vp) > 0;
   const cred = lay === 'stack' || lay === 'tab' ? stackCred : !data && isSideways(vp.w, vp.h) && (onShade || onPanel);
