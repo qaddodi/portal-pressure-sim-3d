@@ -92,7 +92,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "vignette": "A 54-year-old woman with MASH cirrhosis, a BMI of 27 and type 2 diabetes. She feels well. Her platelets are {plt}.",
    "kicker": "First visit",
    "site": "sin",
-   "title": "LSM 12.4 kPa, platelets 153K: does she need carvedilol?",
+   "title": "LSM 12.4 kPa, platelets 156K: does she need carvedilol?",
    "line": "Her liver stiffness (LSM) is {lsm} and her platelet count {plt}, ruling out CSPH. Carvedilol does not prevent decompensation without CSPH, so LSM is repeated in a year.",
    "notes": "The rule-out thresholds are an LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets}. Clinically significant portal hypertension (CSPH) is a hepatic venous pressure "
      + "gradient (HVPG), the wedged minus the free hepatic venous pressure, of {fact:csph.hvpg}. She has cirrhosis, so the cause is treated: weight loss, glycemic "

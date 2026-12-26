@@ -12,7 +12,7 @@ export type Params = {
   /** by vessel id, 0 to 1 */
   stenosis: Record<string, number>; thrombus: Record<string, number>;
   stentGeom: Record<string, StentGeom>; stenosisSite: Record<string, string>;
-  splenicRx: number; splanchnicTone: number; meal: number; pvWidth: number; plateletOutput: number; systemicTone: number; contractility: number; tr: number; pericardial: number;
+  splenicRx: number; splanchnicTone: number; meal: number; pvWidth: number; plateletOutput: number; anemia: number; systemicTone: number; contractility: number; tr: number; pericardial: number;
   albumin: number; albuminSet: boolean; gestation: number; habrStrength: number; apShunt: number;
   respiration: boolean; respDepth: number; pulsatile: boolean;
   spontaneous: { C5: boolean; C6: boolean; [id: string]: boolean };
