@@ -109,3 +109,4 @@ One line each, with the date, so the code can keep a one-clause "why" and point 
 - 25 Dec 2026, 9:50 AM ET (his words: "Merge to main"): that release only (fdd41c86); every later merge to `main` needs his word again.
 - 26 Dec 2026 (his card: "Halve it"): a phone takes the Lobule strand texture at half size (about 33 MB of graphics memory); iPads and Macs keep it whole.
 - 26 Dec 2026 (his words: "Keep the data card without sliding it out of the way if it just needs to add data to itself"): a card that only adds to itself stays in place and fills; only a different card slides in.
+- 25 Dec 2026, 11:08 PM ET (his words: "I always have to swipe twice"): one swipe on a talk's last stop ends the talk; this replaces the bump-then-finish of 19 Dec.
