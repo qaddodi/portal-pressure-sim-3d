@@ -420,10 +420,11 @@ export const RULES = {
       // (and the ternary form, review 4 Dec M-02: `reduce ? 1e6 : dt`, `reduced() ? 1 : k`, `this.reduceMotion ? 0 : ms` land a change in one frame)
       || n.type === 'ConditionalExpression' && has(n.test, readsReduce) && landsAtOnce(n.consequent, n.alternate),
   },
-  /** No new `as never` / `as unknown as`: a cast that hides a type error hides the next one too. */
+  /** No new `as never` / `as unknown as` / `as any` / `type X = any`: a cast that hides a type error hides the next one too. */
   'unsafe-cast': {
     applies: (p) => !vendored(p),
-    visit: (n) => n.type === 'TSAsExpression' && (n.typeAnnotation.type === 'TSNeverKeyword' || unwrap(n.expression).type === 'TSAsExpression' && unwrap(n.expression).typeAnnotation.type === 'TSUnknownKeyword'),
+    visit: (n) => n.type === 'TSTypeAliasDeclaration' && n.typeAnnotation.type === 'TSAnyKeyword'
+      || n.type === 'TSAsExpression' && (['TSNeverKeyword', 'TSAnyKeyword'].includes(n.typeAnnotation.type) || unwrap(n.expression).type === 'TSAsExpression' && unwrap(n.expression).typeAnnotation.type === 'TSUnknownKeyword'),
   },
   /** The figure's draw order and stencil bits are declared once, in src/scene/compositor.ts (GFX-01, GFX-11): no bare number assigned to a `renderOrder`, and none to a stencil ref or mask
    *  (a stencil bit with two owners leaks from one pass into the next; a render order written where it is used is the 51 numbers that nobody owned). Use ORDER / organOrder / STENCIL. */

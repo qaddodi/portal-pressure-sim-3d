@@ -38,6 +38,8 @@ const CASES: Array<[rule: string, path: string, bad: string, good: string]> = [
   ['paper-round-twice', 'src/ui/charts/x/frame.ts', 'const t = paperWhole(f1(v));', 'const t = paperOnce(v, c.paper, f1(v));'],
   ['camera-time-copy', 'src/ui/deck/x.ts', 'const DIVE_MS = 1250; sceneApi.goTo(sh, room(), 1100);', 'sceneApi.procedure.pause(sceneApi.goToSlide(sh, room()) + LAND_MS); sceneApi.goTo(sh, r, ms); const LAND_MS = 160;'],
   ['unsafe-cast', 'src/scene/x.ts', 'const a = b as unknown as Rec; const c = d as never;', 'const a = b as Rec; const c = d as unknown;'],
+  ['unsafe-cast', 'src/scene/x.ts', 'const e = f as any;', 'const e = f as string;'],
+  ['unsafe-cast', 'src/scene/x.ts', 'type Any = any;', 'type Rec = Record<string, unknown>;'],
   ['raw-idle', 'src/scene/x.ts', 'const ric = globalThis.requestIdleCallback; requestIdleCallback(f);', '// requestIdleCallback is the slot\'s\nwhenQuiet(step, { tag: "x" });'],
   ['card-wait-page-time', 'src/ui/cards/CardLayer.tsx', 'const t = clock.after(() => setLate(k), 8000); const n = clock.now();', 'const t = clock.afterReal(() => setLate(k), 8000); const n = clock.nowReal();'],
   ['race-page-time', 'src/ui/x.ts', 'await Promise.race([loaded, new Promise<void>((ok) => clock.after(ok, 4000))]);', 'await Promise.race([loaded, new Promise<void>((ok) => clock.afterReal(ok, 4000))]);\n// (page time: both legs are the page\'s own tweens)\nawait Promise.race([glide, new Promise<void>((ok) => clock.after(ok, 600))]);'],
