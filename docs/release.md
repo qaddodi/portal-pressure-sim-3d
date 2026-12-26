@@ -47,7 +47,7 @@ Safari 16.4, Chrome and Edge 110, Firefox 115, or newer. `index.html` (`floorOk(
 1. The review's P0 items (error boundaries, lazy-load retry, context loss) pushed and seen by Mohammad.
 2. Stall work (`rebuild-3d/code-review-21nov.md` items 1 to 5) closed, or listed as known.
 3. Version bumped; no email address in the build (`scripts/dist-addresses.mjs`); tester guides updated to the live address (they still say `/preview/` and the PREVIEW tab).
-4. Device pass on the exact commit: `docs/device-checklist.md`.
+4. Phone pass on the exact commit: the simulated walk (`npm run layout-check`, `npm run browser-check`). He is not the tester: `docs/device-checklist.md` only if he offers.
 4b. The integration branch's last push has the server gate's complete green (`gate/quality`).
 5. Mohammad says merge: merge the integration branch into `main`; `/` changes when that build has the server gate's green.
 6. Tag `v<version>`; the previous tag's commit is the rollback (revert the merge on `main`).
