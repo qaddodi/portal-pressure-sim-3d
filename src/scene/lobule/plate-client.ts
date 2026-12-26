@@ -6,6 +6,7 @@ import type { PicturePixels } from './mip-chain.ts';
 import type { PlateReply } from './plate-runner.ts';
 import { unpackPicture } from './pack-pixels.ts';
 import type { UnpackReply } from './unpack-worker.ts';
+import { deviceClass, isPhone } from '../../shared/layout/device.ts';
 
 export type PlateAskIn = Omit<PlateAsk, 'id'>;
 /** A finished picture on the page: its bytes and levels as the worker made them (mip-chain.ts PicturePixels), and `close`, which lets them go (whoever holds it closes it, as a bitmap was). */
@@ -20,6 +21,8 @@ export function platePic(p: PicturePixels): PlatePic {
 /** What a painting brings besides the tissue picture: the strands (when asked for) and their arrival times (when asked for). */
 export interface PlateExtra { strands?: PlatePic; strandTimes?: PlatePic; lines?: LineBuffers }
 type Done = (b: PlatePic | null, extra?: PlateExtra) => void;
+/** A phone takes the strands at half the size: at its width the top level adds nothing that shows (his card, 26 Dec 2026). */
+const forScreen = (a: PlateAskIn): PlateAskIn => (typeof innerWidth === 'number' && isPhone(deviceClass(innerWidth, innerHeight)) ? { ...a, halfStrands: true } : a);
 type Reply = PlateReply;
 /** The worker as the client uses it (a test hands in a stand-in). */
 export interface PlateWorkerLike { onmessage: ((e: MessageEvent<Reply>) => void) | null; onerror: ((e: ErrorEvent) => void) | null; postMessage(m: unknown): void; terminate(): void }
@@ -106,8 +109,9 @@ export class PlateClient {
     }
     return this.w;
   }
-  ask(a: PlateAskIn, done: Done): void {
+  ask(ask: PlateAskIn, done: Done): void {
     if (this.dead) { done(null); return; }
+    const a = forScreen(ask);
     try {
       const w = this.worker();
       this.pending = { id: ++this.id, done, ask: a, retried: false };
@@ -120,8 +124,9 @@ export class PlateClient {
     try {
       // (the worker is made by the first ask: nothing is painted ahead before the first plate)
       if (!this.w) return false;
-      this.ahead = { id: ++this.id, done, ask: { ...a, pack: true }, retried: false };
-      this.w.postMessage({ ...a, pack: true, id: this.id });
+      const kept = { ...forScreen(a), pack: true };
+      this.ahead = { id: ++this.id, done, ask: kept, retried: false };
+      this.w.postMessage({ ...kept, id: this.id });
       return true;
     } catch { this.ahead = null; return false; }
   }

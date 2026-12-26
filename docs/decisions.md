@@ -106,3 +106,4 @@ One line each, with the date, so the code can keep a one-clause "why" and point 
 - 24 Dec 2026, 11:56 PM ET (his card: "Yes for protection"): `main` is built only when it moves, and the release is copied back when a `main` build is refused.
 - 25 Dec 2026 (his picks: "Date in the page foot", "Leave links as they are"): the printed notes carry the build date in the page foot; no note is shown on links older than a model change.
 - 25 Dec 2026, 9:50 AM ET (his words: "Merge to main"): that release only (fdd41c86); every later merge to `main` needs his word again.
+- 26 Dec 2026 (his card: "Halve it"): a phone takes the Lobule strand texture at half size (about 33 MB of graphics memory); iPads and Macs keep it whole.

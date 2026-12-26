@@ -64,3 +64,9 @@ export function pictureOfCanvas(straight: Uint8ClampedArray | Uint8Array, w: num
   const data = flipRows(straight, w, h);
   return { width: w, height: h, data, levels: levels ? mipChain(data, w, h) : null };
 }
+
+/** The same picture at half the size: its first lower level becomes the picture. One made without levels stands as it is. */
+export function dropTop(p: PicturePixels): PicturePixels {
+  const [top, ...rest] = p.levels ?? [];
+  return top ? { width: top.w, height: top.h, data: top.data, levels: rest } : p;
+}
