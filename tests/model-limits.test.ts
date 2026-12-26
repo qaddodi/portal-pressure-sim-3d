@@ -44,6 +44,7 @@ test('every slide named by the table carries its line, on the last part of a cut
     }
     seen.set(deckId, new Set([...(seen.get(deckId) ?? []), slideId]));
   }
+  assert.ok(Object.keys(SLIDE_LIMITS).length > 9, `${Object.keys(SLIDE_LIMITS).length} slides named by the table`);
   for (const [deckId, named] of seen) {
     const deck = (await loadBuiltin(deckId))!;
     for (const s of deck.slides) {

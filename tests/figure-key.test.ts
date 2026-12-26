@@ -38,4 +38,5 @@ test('every figure of every talk has its own key', async () => {
       seen.set(k, `${id} ${a.block}`);
     }
   }
+  assert.ok(seen.size > 600, `${seen.size} figures keyed`);
 });

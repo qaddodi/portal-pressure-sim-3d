@@ -51,6 +51,7 @@ test('every table entry is a long form of its own words, and no abbreviation of 
 test('in every talk each glossary abbreviation is spelled out, or defined, where the cover and the chapter first use it', async () => {
   const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
   const bad: string[] = [];
+  let judged = 0;
   for (const id of ids) {
     const d = textbookDeck((await loadBuiltin(id))!);
     const scopes: [string, string[]][] = [
@@ -67,6 +68,7 @@ test('in every talk each glossary abbreviation is spelled out, or defined, where
           // (a talk's title in quotes is a name: its words are defined where the prose uses them)
           if (seen.has(k) || plain.lastIndexOf('“', m.index) > plain.lastIndexOf('”', m.index)) continue;
           seen.add(k);
+          judged++;
           const before = plain.slice(Math.max(0, m.index! - 120), m.index!).toLowerCase(), after = plain.slice(m.index! + m[0].length, m.index! + m[0].length + 100).toLowerCase();
           const long = GLOSSARY[k]!.long.toLowerCase().replace(/–/g, '-');
           const ok = /\($/.test(before) || before.replace(/–/g, '-').includes(long)
@@ -76,5 +78,6 @@ test('in every talk each glossary abbreviation is spelled out, or defined, where
       }
     }
   }
+  assert.ok(judged > 420, `${judged} first uses judged`);
   assert.deepEqual(bad.slice(0, 20), [], `${bad.length} first uses undefined`);
 });

@@ -17,10 +17,13 @@ test('no talk\'s notes print a straight quote or apostrophe (a prime after a dig
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
   const fp: StateFp = { pv: 20, whvp: 18, fhvp: 6, ivc: 4, ra: 3, hvpg: 12, ppg: 16, asc: 2000, saag: 1.5, tp: 1.2 };
   const bad: string[] = [];
+  let curly = 0;
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
     const words = printedWords(handoutHTML(d, d.slides.map(() => fp)));
+    curly += (words.match(/[‘’“”]/g) ?? []).length;
     for (const m of words.matchAll(/(.{0,24})(?<!\d)['"](.{0,24})/gs)) bad.push(`${id}: ${m[0].replace(/\s+/g, ' ')}`);
   }
+  assert.ok(curly > 130, `${curly} curly marks printed`);
   assert.deepEqual(bad.slice(0, 12), [], `${bad.length} straight marks`);
 });

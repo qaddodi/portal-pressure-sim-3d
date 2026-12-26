@@ -68,6 +68,23 @@ if (existsSync(join(out, 'hales'))) renameSync(join(out, 'hales'), prev);
 try { renameSync(next, join(out, 'hales')); } catch (e) { if (existsSync(prev)) renameSync(prev, join(out, 'hales')); throw e; }
 renameSync(join(out, 'hales', '.PINNED.json'), join(out, 'PINNED.json'));
 rmSync(prev, { recursive: true, force: true });
+
+// The engine's verdicts against the published studies, at the same commit, so the app's gate reads them too (tests/engine-pinned.test.ts).
+const read = (/** @type {string} */ f) => { try { return JSON.parse(git(engineDir, 'show', `${engineRef}:validation/${f}`)); } catch { return null; } };
+const status = read('status.json'), observations = read('observations.json'), bound = read('bound.json'), concessions = read('concessions.json'), directions = read('directions.json');
+const ledgerFile = join(out, 'LEDGER.json');
+if (status && observations && bound && concessions && directions) {
+  const open = concessions.concessions.filter((/** @type {any} */ c) => c.status === 'open');
+  const rowsOf = (/** @type {any[]} */ list) => [...new Set(list.flatMap((c) => c.where?.rows ?? []))].sort();
+  writeFileSync(ledgerFile, `${JSON.stringify({ note: 'Written by scripts/sync-engine.mjs: the pinned engine against the published studies. Do not edit.', engine: engineRef,
+    binding: observations.rows.filter((/** @type {any} */ r) => r.binding).map((/** @type {any} */ r) => r.id).sort(), everBound: [...bound.rows].sort(),
+    nearAccepted: rowsOf(open.filter((/** @type {any} */ c) => c.kind === 'near-accepted')), named: rowsOf(concessions.concessions),
+    rows: Object.fromEntries(status.observations.map((/** @type {any} */ o) => [o.id, o.status])),
+    directions: Object.fromEntries(directions.cells.filter((/** @type {any} */ c) => c.binding).map((/** @type {any} */ c) => [c.id, status.directions.find((/** @type {any} */ o) => o.id === c.id)?.status ?? 'missing'])) }, null, 1)}\n`);
+} else {
+  rmSync(ledgerFile, { force: true });
+  console.error(`engine ${engineRef.slice(0, 8)} has no validation ledger to read: no ${ledgerFile} was written`);
+}
 console.log(`engine ${pinned.engine.repo}@${engineRef.slice(0, 8)}: ${Object.keys(files).length} files`);
 // (every file the pin feeds is listed in scripts/pin-derived.mjs and made again by one command; tests/pin-stamps.test.ts fails while any stamp is not this pin)
 console.log('next: npm run repin (makes again every record the new pin changes: departures, case numbers, histories, fingerprint, tutorial; `npm run repin -- --check` lists them)');

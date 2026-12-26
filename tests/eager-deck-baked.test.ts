@@ -14,6 +14,7 @@ const hasFile = (id: string) => existsSync(new URL(`../public/${chartsFile(id)}`
 
 test('every talk in memory from the start has a step that lays its baked data in, and it is not ready until that step has run', async (t) => {
   assert.ok(eager.includes('hvpg'), 'the HVPG talk is one of them');
+  let checked = 0;
   for (const id of eager) {
     if (!hasFile(id)) { t.diagnostic(`${id}: no baked file here, skipped`); continue; }
     forgetBaked();
@@ -21,7 +22,9 @@ test('every talk in memory from the start has a step that lays its baked data in
     await deckReady(id);
     assert.equal(deckIsReady(id), true, `${id} is ready once it is`);
     assert.ok(bakedById(id), `${id}'s baked chart data is trusted after it is made ready (else its tables and charts are worked out live and its cards grow)`);
+    checked++;
   }
+  assert.ok(checked > 0, `${checked} talks checked with a baked file`);
 });
 
 test('a lazy talk is ready on loading and has its data too (the rule is the same for both ways in)', async () => {

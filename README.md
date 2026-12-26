@@ -5,7 +5,7 @@
 ```
 npm ci
 npm run dev          # local dev server
-npm run check        # typecheck (10 s) + lint (3 s) + the whole suite (about 98 min on 4 cores, about 10,800 tests per tests-status.json; by hand on a Mac, never in the cloud)
+npm run check        # typecheck (10 s) + lint (3 s) + the whole suite (about 98 min on 4 cores; by hand on a Mac, never in the cloud)
 npm run pre-push     # before a push: typecheck, lint, your changed tests, the quickest that name a changed file, a trial build (the server gate runs the rest)
 npm run build        # production build to dist/
 npm run repin -- --engine-ref <commit>   # move the engine pin and remake everything it feeds

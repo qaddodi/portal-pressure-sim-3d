@@ -59,10 +59,13 @@ test('every approved objective takes at most two lines on every screen at the 12
 
 test('across every deck: no objective is over two lines on any screen at the 12 px floor, but the decks not yet shortened (the list only goes down)', async () => {
   const over: string[] = [];
+  let judged = 0;
   for (const { id } of UI.decks) {
     const objs = await objectivesOf(id as string);
+    judged += objs.length;
     objs.forEach((o, i) => { if (Object.values(SCREENS).some((sc) => linesAt(o, sc) > 2)) over.push(`${id}.${i + 1}`); });
   }
+  assert.ok(judged > 120, `${judged} objectives measured`);
   const approved = new Set(Object.keys(APPROVED));
   const stillLong = over.filter((x) => !approved.has(x.replace(/\.\d+$/, '')));
   // the objectives of the decks the owner has not yet asked to shorten (L3 drafted eight); shortening one removes it from this list, and the list never gains
