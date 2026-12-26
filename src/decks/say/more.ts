@@ -124,7 +124,7 @@ const SAY_MORE_DATA: Record<string, Record<string, string>> = {
     arteries: 'Back on his diuretics: dilated, underfilled arteries, a fast heart, and a high output that holds the blood pressure. The kidneys retain sodium to fill them.',
     tense: 'Off diuretics four months, tense ascites. The urine sodium is back to what he eats, because the sodium he kept is in his ascites.',
     tap: 'Large-volume paracentesis brings the IAP back down. Albumin goes with it, and the blood pressure holds.',
-    terli: 'For HRS-AKI, consider terlipressin with albumin, preferably as a continuous infusion from 2 to 3 mg/24 h. Watch the MAP rise.',
+    terli: 'For HRS-AKI the US label gives terlipressin {fact:terlipressin.label.dose} {fact:terlipressin.label.every}; check the oxygen saturation first. Baveno VIII prefers an infusion. Watch the MAP rise.',
     staging: 'Before a TIPS for ascites, assess renal function and stage CKD by eGFR in every patient. No pressure on the card can tell you that.',
     summary: 'The two men again. The portal vein pressure is high in both; the kidney retains sodium only where the pressure in the sinusoids is high.',
   },

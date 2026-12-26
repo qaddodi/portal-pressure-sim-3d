@@ -42,13 +42,13 @@ sheet 4 blank 5.0% fill 1.00
     div.col y227.8 h210.6 w90.0 "Baveno VIII names two vali"
       section.slide.cont y0.0 h103.4 w90.0 "Baveno VIII names two vali"
       section.slide.open y103.4 h107.1 w90.0 "Portal hypertension and th"
-sheet 5 blank 7.5% fill 1.00
+sheet 5 blank 3.5% fill 1.00
   div.cols y0.0 h227.8 w185.9 "The patients are named for"
     div.col y0.0 h221.0 w90.0 "The patients are named for"
       section.slide.cont y0.0 h22.2 w90.0 "The patients are named for"
       section.slide y22.2 h198.8 w90.0 "Drugs and alcoholSGLT2 inh"
-    div.col y221.0 h199.4 w90.0 "Alcohol use in MASLD with "
-      section.slide y0.0 h199.4 w90.0 "Alcohol use in MASLD with "
+    div.col y221.0 h218.3 w90.0 "Alcohol use in MASLD with "
+      section.slide y0.0 h218.3 w90.0 "Alcohol use in MASLD with "
 sheet 6 blank 1.5% fill 0.95
   div.cols y0.0 h222.2 w185.9 "SummarySummary of portal h"
     div.col y0.0 h209.1 w90.0 "SummarySummary of portal h"

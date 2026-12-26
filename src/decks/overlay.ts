@@ -229,7 +229,7 @@ export const SPLIT_TITLES: Readonly<Record<string, string>> = {
   'carvedilol/summary': 'One drug, from CSPH to a bleed',
   'carvedilol/summary-2': 'One drug, from the bleed to recompensation',
   'cause-treated/summary-2': 'Treating the cause: weight loss and abstinence',
-  'variceal-bleed/summary': 'Vital signs and portal pressure: rupture to the second unit',
+  'variceal-bleed/summary': 'Vital signs and portal pressure: rupture to the transfusion',
   'variceal-bleed/summary-2': 'Vital signs and portal pressure: banding, TIPS and the rebleed',
   'same-gradient/summary': 'One HVPG: sinusoidal and MASLD cirrhosis',
   'same-gradient/summary-2': 'One HVPG: high inflow and a splenorenal shunt',

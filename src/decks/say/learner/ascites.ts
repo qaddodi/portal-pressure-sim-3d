@@ -46,7 +46,7 @@ export const ASCITES: Readonly<Record<string, LearnerFields>> = {
       + 'peritoneal cavity.',
     notes: 'The volume of ascites depends on the balance between the fluid that enters the peritoneal cavity and the fluid that leaves it. The liver now makes about '
       + 'eight times the lymph of a healthy liver, more than in the earlier section on lymph flow. The lymphatics carry about ten times the healthy flow, which is '
-      + 'their full capacity. In cirrhosis the thoracic duct can carry 8 to 20 L/day, compared with about 1 L/day normally. The lymph that they cannot carry leaks '
+      + 'their full capacity. In cirrhosis the thoracic duct carries many times its normal flow. The lymph that they cannot carry leaks '
       + 'from the liver surface. '
       + '¶ The peritoneum reabsorbs part of the leaked fluid. The part that it does not reabsorb is the daily accumulation of ascites. In the lymph gauge the leak '
       + 'is the amber part, and the daily accumulation is the value under the gauge. '

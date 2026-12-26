@@ -3359,5 +3359,23 @@
   "quote": "\"AKI is diagnosed by an increase in serum creatinine ≥0.3 mg/dL within 48 hours or ≥50% increase in serum creatinine that is known or presumed to have occurred within the preceding 7 days\"; \"Cirrhosis with ascites\"; \"No response after 2 consecutive days of diuretic withdrawal and plasma volume expansion with albumin infusion\"; \"Absence of shock\"; \"No current or recent use of nephrotoxic drugs\"; \"No signs of structural kidney injury\"",
   "evidence": "AASLD 2021 guidance text",
   "note": "The sentence in src/decks/hrs-aki.ts ends with the exclusions. AASLD 2021 asks for two days of albumin; the sentence says volume is given without a duration, since the 2024 ADQI and Ascites Club consensus advises against the two-day rule."
+ },
+ "csph.trials.hvpg": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-26",
+  "hash": "c51de33287d4",
+  "status": "llm-source-check",
+  "source": "Villanueva, Hepatology 2016: PMID 26422126: baseline hemodynamics of the patients with CSPH",
+  "quote": "\"HVPG (mm Hg) 14.7 ± 4.0\" (the column of the 194 patients with CSPH, baseline hemodynamics)",
+  "evidence": "full text of the paper"
+ },
+ "csph.trials.hvpg-placebo": {
+  "name": "Source check (Claude, against the readable source text)",
+  "date": "2026-12-26",
+  "hash": "72609b4065c6",
+  "status": "llm-source-check",
+  "source": "PREDESCI (Villanueva, Lancet 2019): PMID 30910320: baseline HVPG of the placebo arm",
+  "quote": "\"Placebo 14·8 (14 to 16)\" (HVPG at baseline, mean with 95% CI, placebo arm)",
+  "evidence": "full text of the paper"
  }
 }

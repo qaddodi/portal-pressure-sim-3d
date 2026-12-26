@@ -25,7 +25,8 @@ const DECK_DATA: CopiedDeck = {
   ],
   [
    "Which drug treats HRS-AKI, how is it given, and what is the alternative?",
-   "Terlipressin with albumin, preferably as a continuous IV infusion starting at 2 to 3 mg/24 h. Norepinephrine if terlipressin is unavailable, " +
+   "Terlipressin with albumin. The US label gives {fact:terlipressin.label.dose} IV {fact:terlipressin.label.every}, not while the oxygen saturation is " +
+    "{fact:terlipressin.label.spo2}; Baveno VIII prefers a continuous infusion starting at 2 to 3 mg/24 h. Norepinephrine if terlipressin is unavailable, " +
     "contraindicated or not tolerated (Baveno VIII 6.18 to 6.20)."
   ],
   [
@@ -346,20 +347,22 @@ const DECK_DATA: CopiedDeck = {
    "site": "sin",
    "title": "Terlipressin with albumin raises the MAP in HRS-AKI",
    "cite": "Baveno VIII 6.18, 6.19, 6.20",
-   "line": "Terlipressin with albumin is considered for HRS-AKI, preferably as a continuous infusion from {2 to 3 mg/24 h}; his blood pressure rises to " +
+   "line": "For HRS-AKI the US label gives terlipressin {fact:terlipressin.label.dose|pill} IV {fact:terlipressin.label.every}, with a boxed warning for respiratory failure: " +
+    "not while the oxygen saturation is {fact:terlipressin.label.spo2}. Baveno VIII prefers an infusion from {2 to 3 mg/24 h}. With albumin, his blood pressure rises to " +
     "{map}. Norepinephrine is the alternative.",
-   "notes": "Baveno VIII recommends terlipressin with albumin for HRS-AKI (LoE 1, strong) and prefers the infusion to reduce adverse events. "
+   "notes": "The US label gives terlipressin by slow IV bolus: {fact:terlipressin.label.dose} {fact:terlipressin.label.every} on days 1 to 3. "
+    + "On day 4, continue if the creatinine has fallen by {fact:terlipressin.label.continue}, consider {fact:terlipressin.label.raise} if it has fallen by less, "
+    + "and stop if it is at or above baseline; the limit is {fact:terlipressin.label.max}. Its boxed warning is serious or fatal respiratory failure: check the oxygen "
+    + "saturation first, do not start it while the oxygen saturation is {fact:terlipressin.label.spo2}, monitor it by continuous pulse oximetry, and stop the drug if it falls "
+    + "that low. It is contraindicated with ongoing coronary, peripheral or mesenteric ischemia. "
+    + "Baveno VIII recommends terlipressin with albumin for HRS-AKI (LoE 1, strong) and prefers the infusion to reduce adverse events. The infusion is off label in the US. "
     + "Terlipressin constricts the splanchnic and systemic arteries, so the MAP rises; the albumin expands the circulating volume. "
     + "Norepinephrine is for when terlipressin is unavailable, contraindicated or not tolerated (LoE 1, strong). The other button shows the same infusion without terlipressin. "
     + "AASLD 2021 gives norepinephrine as a continuous infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. "
-    + "The US label gives terlipressin by bolus, not infusion: {fact:terlipressin.label.dose} by slow IV injection {fact:terlipressin.label.every} on days 1 to 3. "
-    + "On day 4, continue if the creatinine has fallen by {fact:terlipressin.label.continue}, consider {fact:terlipressin.label.raise} if it has fallen by less, "
-    + "and stop if it is at or above baseline; the limit is {fact:terlipressin.label.max}. Do not start it while the oxygen saturation is {fact:terlipressin.label.spo2}, "
-    + "or with ongoing coronary, peripheral or mesenteric ischemia. The infusion is off label in the US. "
     + "Norepinephrine is not modeled. The model has no creatinine, so it cannot show renal recovery.",
    "ask": [
-    "How is terlipressin given in HRS-AKI, and what is given with it?",
-    "Preferably as a continuous IV infusion, starting at 2 to 3 mg/24 h, with albumin."
+    "What is checked before the first dose of terlipressin, and why?",
+    "The oxygen saturation. The US label carries a boxed warning for respiratory failure, and the drug is not started while the oxygen saturation is {fact:terlipressin.label.spo2}."
    ]
   },
   {

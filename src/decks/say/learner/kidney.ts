@@ -73,19 +73,22 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
   },
   terli: {
     title: 'Terlipressin with albumin in HRS-AKI',
-    line: 'Terlipressin with albumin is considered for HRS-AKI, preferably as a continuous infusion from {2 to 3 mg/24 h}. His blood pressure rises to {map}.',
+    line: 'For HRS-AKI the US label gives terlipressin {fact:terlipressin.label.dose|pill} IV {fact:terlipressin.label.every}, with a boxed warning for respiratory '
+      + 'failure. It is not started while the oxygen saturation is {fact:terlipressin.label.spo2}. Baveno VIII prefers a continuous infusion from '
+      + '{2 to 3 mg/24 h}. With albumin, his blood pressure rises to {map}.',
     notes: 'Terlipressin is a vasopressin analog that constricts the splanchnic and systemic arteries. Blood moves from the splanchnic circulation back into the '
       + 'systemic circulation, and the MAP rises. The albumin expands the circulating volume. As the arteries are filled again, the activity of the '
       + 'renin–angiotensin–aldosterone and sympathetic nervous systems, which constrict the renal vessels, decreases. The '
       + 'blood pressure alone does not show whether the renal function recovers. '
-      + '¶ The Baveno VIII recommendation for terlipressin with albumin is LoE 1, strong, and the infusion is preferred to reduce adverse events. Norepinephrine is '
-      + 'the alternative when terlipressin is unavailable, contraindicated or not tolerated (LoE 1, strong). AASLD 2021 gives norepinephrine as a continuous '
-      + 'infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. '
-      + '¶ The US label gives terlipressin by bolus and not by infusion. The dose is {fact:terlipressin.label.dose} by slow IV injection '
-      + '{fact:terlipressin.label.every} on days 1 to 3. On day 4 the same dose is continued if the creatinine has fallen by {fact:terlipressin.label.continue}, and '
-      + '{fact:terlipressin.label.raise} is considered if it has fallen by less. The drug is stopped if the creatinine is at or above baseline, and the limit is 14 '
-      + 'days. It is not started while the oxygen saturation is {fact:terlipressin.label.spo2}, or with ongoing coronary, peripheral or mesenteric ischemia. The '
-      + 'infusion is off label in the US. Source: Baveno VIII 6.18 to 6.20; AASLD 2021; Liu 2025.',
+      + '¶ The bolus is given slowly, at that dose on days 1 to 3. On day 4 the same dose is continued if the creatinine has fallen by '
+      + '{fact:terlipressin.label.continue}, and {fact:terlipressin.label.raise} is considered if it has fallen by less. The drug is stopped if the creatinine is '
+      + 'at or above baseline, and the limit is {fact:terlipressin.label.max}. Respiratory failure under treatment can be serious or fatal, so oxygenation is '
+      + 'monitored by continuous pulse oximetry and the drug is stopped if the saturation falls to that level. Terlipressin is contraindicated with ongoing '
+      + 'coronary, peripheral or mesenteric ischemia. '
+      + '¶ The Baveno VIII recommendation for terlipressin with albumin is LoE 1, strong, and the infusion is preferred to reduce adverse events. The infusion is '
+      + 'off label in the US. Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated (LoE 1, strong). AASLD 2021 '
+      + 'gives norepinephrine as a continuous infusion starting at 0.5 mg/h, up to 3 mg/h, usually in an intensive care unit. Source: US prescribing information '
+      + 'for terlipressin, 2026; Baveno VIII 6.18 to 6.20; AASLD 2021; Liu 2025.',
   },
   staging: {
     title: 'Renal assessment before a TIPS',

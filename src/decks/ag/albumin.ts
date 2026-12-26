@@ -279,9 +279,9 @@ const ALBUMIN_DATA: CopiedDeck = {
    "title": "A man with HRS-AKI on terlipressin",
    "line": "Suppose he now has HRS-AKI. Terlipressin constricts the splanchnic arteries: his blood pressure rises to {map} and the portal pressure falls to {pv}. Baveno VIII pairs it with albumin.",
    "notes": "Source: Baveno VIII 6.18 to 6.20. Pairing terlipressin with albumin is LoE 1, strong. "
-    + "Terlipressin is preferably given as a continuous intravenous infusion starting at 2 to 3 mg/24 h, which causes fewer adverse events than boluses. "
-    + "In the US the infusion is off label: the labeled dose is {fact:terlipressin.label.dose} as a slow IV bolus {fact:terlipressin.label.every}, reviewed on day 4 against the "
-    + "creatinine, for no more than {fact:terlipressin.label.max}, and it is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing ischemia. "
+    + "The US label gives terlipressin {fact:terlipressin.label.dose} as a slow IV bolus {fact:terlipressin.label.every}, reviewed on day 4 against the creatinine, for no more "
+    + "than {fact:terlipressin.label.max}, with a boxed warning for respiratory failure: it is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing ischemia. "
+    + "Baveno VIII prefers a continuous intravenous infusion starting at 2 to 3 mg/24 h, which causes fewer adverse events than boluses and is off label in the US. "
     + "Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated. "
     + "Terlipressin also constricts the systemic arteries, and the portal inflow falls with the pressure. The model cannot show renal recovery. "
     + "Baveno VIII gives no albumin dose for this indication; the dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose for the duration of therapy is AASLD 2021. "

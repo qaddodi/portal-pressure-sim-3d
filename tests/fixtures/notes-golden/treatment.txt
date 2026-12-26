@@ -81,7 +81,7 @@ sheet 6 blank 3.1% fill 1.00
       section.slide.cont.open y0.0 h18.0 w90.0 "The figure holds terlipres"
     div.col y18.0 h19.6 w90.0 "Blood pressure12/12mmHgmea"
       section.slide.cont.open y0.0 h19.6 w90.0 "Blood pressure12/12mmHgmea"
-sheet 7 blank 0.3% fill 1.00
+sheet 7 blank 0.5% fill 1.00
   div.cols y0.0 h227.8 w185.9 "octreotide. Blood is redis"
     div.col y0.0 h227.3 w90.0 "octreotide. Blood is redis"
       section.slide.cont y0.0 h227.3 w90.0 "octreotide. Blood is redis"

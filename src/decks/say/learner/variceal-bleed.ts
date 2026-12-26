@@ -40,9 +40,9 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   oct: {
     title: 'Treatment before endoscopy',
-    line: 'Octreotide, ceftriaxone and the first unit of red cells are given before endoscopy. He is transfused while still bleeding, and his hemoglobin ({hb}) has not yet '
+    line: 'Octreotide, ceftriaxone and one unit of red cells are given before endoscopy. He is transfused while still bleeding, and his hemoglobin ({hb}) has not yet '
       + 'fallen. The blood pressure is {map}.',
-    notes: 'Vasoactive therapy, an antibiotic and the first unit of red cells are started together as soon as variceal bleeding is suspected, in an ICU or step-down '
+    notes: 'Vasoactive therapy, an antibiotic and one unit of red cells are started together as soon as variceal bleeding is suspected, in an ICU or step-down '
       + 'unit. The initial hemoglobin has not equilibrated, so this unit is given because he is still bleeding. The restrictive threshold of '
       + '{fact:hemoglobin.thresholdof-7-gdl} applies once he is stable. With the unit, 1 L of crystalloid is infused. '
       + '¶ Octreotide is an analog of somatostatin, which inhibits vasodilator peptides such as glucagon. The splanchnic arterioles constrict, less blood flows into '
@@ -82,8 +82,8 @@ export const VARICEAL_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   blood: {
     title: 'Transfusion volume and hemoglobin target',
-    line: 'A second unit raises the blood pressure to {map}. The hemoglobin lags, at {hb} now and near {hbTo} after hemodilution. Once the patient is stable, red '
-      + 'cells are transfused at {fact:hemoglobin.lt-7-gdl} (Villanueva), aiming for 7 to 8 (Baveno VIII).',
+    line: 'He is not given a second unit. The hemoglobin lags, at {hb} now and near {hbTo} after hemodilution, which is inside the target. Once the patient is '
+      + 'stable, red cells are transfused at {fact:hemoglobin.lt-7-gdl} (Villanueva), aiming for 7 to 8 (Baveno VIII).',
     notes: 'The loss of blood lowers the portal pressure, and the replacement of the lost volume raises it again. Overtransfusion returns the portal pressure toward '
       + 'its level before the bleed, and this makes early rebleeding more likely. It also worsens ascites and can cause pulmonary edema. '
       + '¶ The trial by Villanueva (NEJM 2013) compared two strategies in 921 patients with upper gastrointestinal bleeding. The restrictive strategy had a target '

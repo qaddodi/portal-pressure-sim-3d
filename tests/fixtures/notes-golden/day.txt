@@ -33,12 +33,12 @@ sheet 2 blank 4.3% fill 1.00
       div.plate-body y39.8 h70.8 w185.9 fig 133.9x70.8 "PV 20PV 21PV 22aPV 20PV 21"
         figure.fig.group y0.0 h67.2 w133.9 "PV 20PV 21PV 22aPV 20PV 21"
         div.plate-text y67.2 h69.8 w46.2 "After a meal the splanchni"
-sheet 3 blank 3.1% fill 1.00
+sheet 3 blank 1.8% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Liver stiffness is measure"
-    div.col y0.0 h220.3 w90.0 "Liver stiffness is measure"
-      section.slide.cont y0.0 h114.1 w90.0 "Liver stiffness is measure"
-      section.slide.open y114.1 h106.2 w90.0 "After a liter of salinePor"
-    div.col y220.3 h227.0 w90.0 "PV 20PV 21PV 22Fig. 5 Show"
+    div.col y0.0 h226.7 w90.0 "Liver stiffness is measure"
+      section.slide.cont y0.0 h98.1 w90.0 "Liver stiffness is measure"
+      section.slide.open y98.1 h128.6 w90.0 "After a liter of salinePor"
+    div.col y226.7 h227.0 w90.0 "PV 20PV 21PV 22Fig. 5 Show"
       section.slide.cont y0.0 h227.0 w90.0 "PV 20PV 21PV 22Fig. 5 Show"
 sheet 4 blank 6.4% fill 1.00
   div.band.plate-band y0.0 h98.1 w185.9 "PV 20PV 21PV 22aPV 20PV 21"

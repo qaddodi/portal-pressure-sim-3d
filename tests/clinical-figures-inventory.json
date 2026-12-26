@@ -960,7 +960,6 @@
   ],
   "src/decks/rw/kit/variceal-bleed.ts": [
    "teaching | 'oct' ' | 1 unit",
-   "teaching | 'blood' ' | 2 units",
    "teaching | by about | 1.5 mmHg",
    "teaching | carvedilol. Bilirubin | 3.2 mg/dL",
    "teaching | 1.9 albumin | 2.8 g/dL",
@@ -1525,8 +1524,8 @@
    "case | by about | 2 mmHg",
    "teaching | to about | 2 mmHg",
    "teaching | continued for | 2 to 5 days",
-   "teaching | '… in | 24 hours",
-   "teaching | at most | 14 days"
+   "teaching | at most | 14 days",
+   "teaching | … in | 24 hours"
   ],
   "src/decks/say/learner/two-inflows.ts": [
    "case | from about | 88%",

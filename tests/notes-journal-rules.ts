@@ -136,10 +136,12 @@ export const LAST_FILL = 0.5;
 /** Talks under LAST_FILL, each held to its share today (re-recorded 24 Dec at the reshaped talks' wording, as on 19 and 22 Dec; the page maker does not yet even out a short last page);
  *  a talk that reaches LAST_FILL comes off. */
 export const LAST_FILL_NOW: Readonly<Record<string, number>> = {
-  'budd-chiari': 16, 'varices': 14, 'two-lesions': 12, 'tips-complete': 27, 'circulation': 48, 'hyperdynamic': 47, 'doppler': 44,
+  'budd-chiari': 16, 'tips-complete': 27, 'circulation': 48, 'hyperdynamic': 47, 'doppler': 44,
   'where-resistance': 16, 'spleen': 44, 'outflow': 33, 'ascites': 14,
   // 25 Dec, Albumin's new closing questions spill the review onto one more sheet in the node model; Chromium lays it in 10 pages
   'albumin': 18,
+  // 26 Dec, Kidney's US label paragraph (his card of 25 Dec) spills onto a ninth sheet in the node model; Chromium lays it in 7 pages
+  'kidney': 20,
 };
 export function noStub(t: Laid): string[] {
   if (t.sheets.length <= 1) return [];

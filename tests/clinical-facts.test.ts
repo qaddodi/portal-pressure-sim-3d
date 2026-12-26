@@ -127,7 +127,7 @@ test('no token reaches a reader: every talk module, every say line and both Abou
 
 test('every {fact:key} in the source names a key, and every key is read somewhere', () => {
   const used = new Set<string>(), bad: string[] = [];
-  for (const f of srcFiles()) {
+  for (const f of [...srcFiles(), 'src/clinical/model-limits.ts']) {   // (the limit lines are words a reader sees)
     const text = readFileSync(new URL(f, root), 'utf8');
     for (const m of text.matchAll(/\{fact:([\w.-]+)(?:\|pill)?\}/g)) { used.add(factKeyOf(m[1]!)); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }
     for (const m of text.matchAll(/\bfact(?:Text|Value|Pill)?\(\s*'([\w.-]+)'/g)) { used.add(factKeyOf(m[1]!)); if (!isFactKey(m[1]!)) bad.push(`${f}: ${m[1]}`); }

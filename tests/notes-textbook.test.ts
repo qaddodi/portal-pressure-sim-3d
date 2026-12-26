@@ -18,6 +18,9 @@ import { TEXTBOOK, NOT_TEXTBOOK, textbook, textbookDeck, textbookReport } from '
 import { PLAIN, NOT_PLAIN, PLAIN_KEEP } from '../src/decks/say/plain.ts';
 import { PROSE, withPrintLimits, readingName } from '../src/decks/say/prose.ts';
 import { limitLine, LIMIT_PRINT } from '../src/clinical/model-limits.ts';
+import { factText } from '../src/clinical/facts.ts';
+
+const FACT_FIGURES = ['csph.trials.hvpg', 'csph.trials.hvpg-placebo'] as const;
 import type { Deck } from '../src/decks/schema.ts';
 
 const IDS = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
@@ -148,7 +151,9 @@ test('the notes keep every "Model limit" caption whole, in its standalone print 
   assert.equal(textbook(`The TIPS opens the shunt. ${limitLine('tips-ascites')}`), `The TIPS opens the shunt. ${LIMIT_PRINT['tips-ascites']}`);
   for (const id of Object.keys(LIMIT_PRINT) as (keyof typeof LIMIT_PRINT)[]) {
     assert.equal(textbook(limitLine(id)), LIMIT_PRINT[id], id);
-    assert.doesNotMatch(LIMIT_PRINT[id], /\d|\bmodel|simulat/i, `${id}: no number, and no word of the machine`);
+    // (the two trials' mean HVPG are facts read from the table, and a trial is named with its year: his card of 25 Dec 2026)
+    const typed = FACT_FIGURES.reduce((t, k) => t.split(factText(k)).join(''), LIMIT_PRINT[id]).replace(/\b[A-Z][a-z]+ (?:19|20)\d\d\b/g, '');
+    assert.doesNotMatch(typed, /\d|\bmodel|simulat/i, `${id}: no number, and no word of the machine`);
   }
   assert.equal(withPrintLimits('No limit here.'), 'No limit here.');
   assert.equal(readingName('HE risk (model)'), 'HE risk index');

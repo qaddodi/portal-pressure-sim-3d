@@ -271,7 +271,7 @@ const ASCITES_DATA: CopiedDeck = {
      + "their usual flow and still fall behind, so the leak weeps from the liver surface into the peritoneum. Peritoneal reabsorption returns part of it, so "
      + "the ascites grows more slowly than the leak does.",
    "notes": "In the model the liver makes about eight times the lymph of a healthy liver, more than on the first lymph slide, and the lymphatics carry about ten "
-     + "times the healthy flow at their full capacity; the thoracic duct in cirrhosis can carry 8 to 20 L/day, against about 1 L/day normally. Compare the "
+     + "times the healthy flow at their full capacity; the thoracic duct in cirrhosis carries many times its normal flow. Compare the "
      + "first lymph slide, where the same lymphatics drained almost all the filtrate. The ascites has raised the intra-abdominal pressure, which opposes "
      + "filtration only slightly. In the card's lymph gauge the leak is the amber part. What reabsorption does not return is the daily accumulation of "
      + "ascites, the value under the gauge. The forces strip below it shows the net filtration pressure across the sinusoidal wall: the hydrostatic pressure "
