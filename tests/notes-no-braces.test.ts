@@ -12,13 +12,16 @@ ensureChartsBaked();
 test('no talk prints a reading as braces once its numbers are in', async () => {
   const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
   const bad: string[] = [];
+  let printed = 0;
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
     const baked = bakedById(id);
     if (!baked) continue;
+    printed++;
     const text = handoutHTML(d, baked.states.map((x) => (x?.fp ?? null) as never)).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<script[\s\S]*?<\/script>/g, '');
     for (const m of text.matchAll(/\{[^}<]{1,40}\}/g)) bad.push(`${id}: ${m[0]}`);
   }
+  assert.ok(printed > 40, `${printed} talks printed with their numbers`);
   assert.deepEqual(bad, [], 'a reading is printed as braces: resolve it with plainText at its slide (handout.ts)');
 });
 
@@ -43,5 +46,6 @@ test('no talk tells the reader how to read the picture', async () => {
       if (m) bad.push(`${id}: ${text.slice(Math.max(0, m.index - 40), m.index + 60).replace(/\s+/g, ' ')}`);
     }
   }
+  assert.ok(ids.length > 40, `${ids.length} talks read`);
   assert.deepEqual(bad, [], 'a sentence points at the picture: say the medicine in src/decks/say/prose.ts');
 });

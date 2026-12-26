@@ -27,18 +27,21 @@ const fpOf = (deckId: string, i: number): Fp | null => (bakedById(deckId)?.state
 
 test('every brace of a note is a reading or a typed number and prints a value at its slide', () => {
   const bad: string[] = [];
+  let braced = 0;
   for (const d of decks) {
     const byId = new Map((d.slides as { id: string }[]).map((s, i) => [s.id, i]));
     const fpAt = (id: string): Fp | null => { const j = byId.get(id); return j == null ? null : fpOf(d.id, j); };
     (d.slides as { id: string; notes?: string }[]).forEach((s, i) => {
       const notes = s.notes ?? '';
       if (!tokensOf(notes).length) return;
+      braced++;
       if (!fpOf(d.id, i)) { bad.push(`${d.id}/${s.id}: no baked numbers to read the notes against`); return; }
       const out = plainText(notes, fpOf(d.id, i), fpAt);
       if (out.includes(VALUE_PENDING)) bad.push(`${d.id}/${s.id}: a reading in the notes is not known at this slide: ${tokensOf(notes).map((t) => t.raw).join(' ')}`);
       if (/[{}]/.test(out)) bad.push(`${d.id}/${s.id}: a brace is left in the notes`);
     });
   }
+  assert.ok(braced > 15, `${braced} notes with a brace read`);
   assert.deepEqual(bad, []);
 });
 

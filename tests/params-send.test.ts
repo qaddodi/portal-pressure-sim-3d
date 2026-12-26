@@ -50,6 +50,7 @@ test('a nested patch merges (tips.d), `replace` puts a whole set in place', () =
 
 test('every slide with a what-if slider: its min and max change the page copy; every figure reader (body targets, stents, narrowings) is compared, and the frame-only paths are pinned', () => {
   const quiet: string[] = [];
+  let sliders = 0;
   return (async () => {
     for (const d of UI.decks) {
       const deck = await loadBuiltin(d.id), c = copiedOf(d.id);
@@ -58,12 +59,14 @@ test('every slide with a what-if slider: its min and max change the page copy; e
         const w = (s as { whatIf?: { param?: unknown; min?: number; max?: number } }).whatIf;
         if (!w || w.param == null) return;
         const paths = ([] as unknown[]).concat(w.param).map(String);
+        sliders++;
         const at = (x: number) => { setParams(defaultParams()); const patch: P = {}; for (const p of paths) { const k = p.split('.'); let o = patch; k.forEach((q, j) => { if (j === k.length - 1) o[q] = x; else o = (o[q] = (o[q] as P) ?? {}) as P; }); } sendParams(patch); return JSON.stringify(patient.params); };
         assert.notEqual(at(Number(w.min)), at(Number(w.max)), `${d.id} slide ${i + 1}: the slider's ends leave the page copy the same`);
         const t = (x: number) => { at(x); return figureRead(); };
         if (t(Number(w.min)) === t(Number(w.max))) quiet.push(`${d.id}/${deck.slides[i]?.id}: ${paths.join(',')}`);
       });
     }
+    assert.ok(sliders > 17, `${sliders} what-if sliders moved`);
     console.log(`what-if paths that move numbers only (none of the figure's three readers reads them; the engine's frame still reshapes spleen, ascites, varices and the vessels' widths): ${quiet.join('; ') || 'none'}`);
     const paths = [...new Set(quiet.flatMap((q) => q.split(': ')[1]!.split(',')))].sort();
     assert.deepEqual(paths, [...FRAME_ONLY].sort(), 'a slider that changes nothing on screen must be named in FRAME_ONLY (and one that now draws something taken out)');

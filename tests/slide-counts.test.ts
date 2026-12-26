@@ -19,6 +19,7 @@ test('the slide counts are the decks\' own: the generated file is what the gener
 });
 
 test('every talk the menu lists counts the slides it plays: its own and the parts it is cut into', async () => {
+  assert.ok(lazyDecks().length > 40, `${lazyDecks().length} talks in the menu`);
   for (const l of lazyDecks()) {
     const d = await loadSource(l.id);
     assert.equal(l.slides, d.slides.length, `${l.id}: the menu says ${l.slides}, the talk plays ${d.slides.length}`);
@@ -32,6 +33,7 @@ test('no slide count is typed by hand where a talk is described (the menu words,
 });
 
 test('a menu row says what its talk says: title, summary, minutes and level are the deck\'s own (review 19 Dec, K-8)', async () => {
+  assert.ok(SOURCE_IDS.length > 40, `${SOURCE_IDS.length} talks compared`);
   const drift: string[] = [];
   for (const id of SOURCE_IDS) {
     const d = await loadSource(id) as unknown as Record<string, unknown>;
