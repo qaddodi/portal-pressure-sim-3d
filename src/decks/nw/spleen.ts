@@ -71,9 +71,12 @@ const SPLEEN_DATA: CopiedDeck = {
       caseQ: "Why can the pressure in her spleen not be lower than her portal pressure?",
       notes: "Start with the anatomy. In 22 healthy people total splenic blood flow was about 170 mL/min, and portal vein flow in 45 healthy people averaged "
         + "864 mL/min, so the normal spleen supplies about one fifth of portal flow; the two flows were measured in different people by different methods. "
+        + "That is the flow through the spleen's own tissue. The splenic artery also supplies part of the pancreas and the stomach, and 4D flow MRI in 21 "
+        + "healthy adults measured about 440 mL/min in that artery, which is the flow the figure shows in the vessel. "
         + "Splenic venous blood enters the portal vein directly, so splenic pressure rises with portal pressure whether the obstruction lies in the portal "
         + "vein, the liver or the hepatic veins. Obstruction of the splenic vein alone raises the pressure in the spleen and leaves portal pressure normal. "
-        + "Sources: Huchzermeyer 1977, PMID 411664; Brown 1989, PMID 2653973; Levesque 1980, PMID 7419954; Wadenvik 1987, PMID 3676107.",
+        + "Sources: Huchzermeyer 1977, PMID 411664; Brown 1989, PMID 2653973; Levesque 1980, PMID 7419954; Wadenvik 1987, PMID 3676107; "
+        + "Brunsing 2021, PMID 33594733.",
       ask: [
         "What share of portal flow does a normal spleen supply?",
         "About one fifth: about 170 mL/min of a portal flow near 864 mL/min, measured in different people by different methods.",
