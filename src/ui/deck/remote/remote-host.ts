@@ -261,7 +261,7 @@ export function hostRemote(): void {
     else if (m.t === 'hold') { unstrain(); if (m.on) work(m.c, m.g, (r) => { straining = r; r.hold(true); }); }
     else if (m.t === 'finish') { lift(); stopTalk(); }
     // (a press sent before the phone knew it was on the last slide never ends the talk: End talk does)
-    else if (m.t === 'next') { lift(); if (ui.aside || !atEnd(ui)) advance('press'); }
+    else if (m.t === 'next') { lift(); if (ui.aside || !atEnd(ui)) advance(); }
     else if (m.t === 'prev') { lift(); ui.move('back'); }
     else if (m.t === 'go') { lift(); ui.go(Math.min(m.i, ui.stops.length - 1)); }
     else if (m.t === 'black') { lift(); ui.setBlack(); }

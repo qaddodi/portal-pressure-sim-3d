@@ -38,7 +38,7 @@ function ensure(): Link {
 export function runCmd(c: Cmd, win: Pick<Window, 'dispatchEvent'> | null = typeof window === 'undefined' ? null : window): void {
   const ui = useUi.getState();
   // (advance.ts comes when it is first needed: the boot entry holds its file count, tests/boot-entry.test.ts)
-  if (c.c === 'next') { if (stepNext(ui) === 'end') void import('../cards/advance.ts').then((m) => m.endTalk('press')); }
+  if (c.c === 'next') { if (stepNext(ui) === 'end') void import('../cards/advance.ts').then((m) => m.endTalk()); }
   else if (c.c === 'prev') ui.move('back');
   else if (c.c === 'go') { if (c.i != null) ui.go(c.i); }
   else if (c.c === 'key' && win && typeof KeyboardEvent === 'function') win.dispatchEvent(new KeyboardEvent('keydown', { key: c.k, code: c.code, shiftKey: c.shift, bubbles: true, cancelable: true }));

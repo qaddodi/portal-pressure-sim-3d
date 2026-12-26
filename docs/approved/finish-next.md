@@ -2,5 +2,5 @@
 
 On a talk's last stop the Next control becomes Finish in place: a check mark, with the word "Finish" under it on a wide screen (a phone or an upright iPad shows the check alone).
 The two faces cross-fade inside the one 44 px cell, so the pill never changes width (nothing pops, nothing moves).
-A press or the right arrow finishes at once. A swipe at the end first eases the cards back (a soft bump), a second swipe within 4 s finishes (`src/ui/cards/advance.ts`).
+A press, the right arrow or one swipe finishes at once (`src/ui/cards/advance.ts`). 25 Dec, he reported the old bump-then-finish as a glitch: "I always have to swipe twice", so no swipe springs back at the end.
 No toast or hint text: the humanized rules ban hint popups.

@@ -81,7 +81,7 @@ function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: Return
   switch (a.type) {
     case 'digit': { const v = addDigit(d.digits(), a.digit); d.set(v); sh.say(W.slideNumber(v)); break; }
     case 'go': d.clear(); ui.go(Math.min(a.stop, ui.stops.length - 1)); break;
-    case 'move': if (a.to === 'next') advance('press'); else ui.move(a.to); break;
+    case 'move': if (a.to === 'next') advance(); else ui.move(a.to); break;
     case 'swap': ui.swapWallet(); break;
     case 'black': ui.setBlack(); break;
     case 'fit': sceneApi.refit(); break;
