@@ -84,6 +84,16 @@ const departed = (id: string, sid: string): Record<string, number> | null => {  
   return rec && two && Object.entries(two).some(([k, v]) => Math.abs((rec[k] ?? NaN) - (v as number)) > 1e-9 + 2e-5 * Math.abs(v as number)) ? rec : null;
 };
 
+// (owner, 25 Dec 2026, docs/decisions.md: the encephalopathy index reads Low under 0.35, so the recorded bar's 0.2 edge is 0.35)
+function lowUnder35<T extends object>(t: T): T {
+  const tile = t as { k?: unknown; bar?: unknown };
+  if (tile.k !== 'he' || !tile.bar) return t;
+  const bar = tile.bar as { zones: Record<string, unknown>[]; labels: Record<string, unknown>[] };
+  const [low, mid, high] = bar.zones, [, top] = bar.labels;
+  const zones = [{ ...low, width: 35 }, { ...mid, left: 35, width: 10 }, high];
+  return { ...t, bar: { ...bar, zones, ticks: [35, 45], labels: [{ left: 35, text: '0.35' }, top] } };
+}
+
 /** A recorded slide this talk no longer has: taken out, or moved to another talk (tests/retired-talks.ts). */
 const gone = (deck: string, id: string): boolean => [id, id.replace(/-\d+$/, '')].some((x) => goneEarlier(`${deck}/${x}`) || `${deck}/${x}` in MOVED_SLIDES);
 
@@ -118,7 +128,7 @@ async function check(d: CopiedDeck, results: { fp: Fp }[], where: string, live =
     got.tiles.forEach((t, n) => {
       // (F-17: beside a stent no HVPG is shown; tests/hvpg-beside-tips.test.ts pins what the tile says instead)
       if (t.k === 'hvpg' && t.word === PSG.instead) return;
-      const ref = want ? want.tiles[n]! : exp.tiles[n]!;
+      const ref = lowUnder35(want ? want.tiles[n]! : exp.tiles[n]!);
       const label = want ? `${at}: tile ${t.k} (engine departure)` : `${at}: tile ${t.k}`;
       // (the ratings the owner took off or changed, 27 Nov 2026 rulings C1 and C2, are not the recorded table's: tests/tile-ratings.test.ts pins those tiles; every other field is the recorded tile's)
       if (!OWN_RATING.has(t.k)) return same(t, ref, label);

@@ -5,7 +5,7 @@
 // the first zoom out). So (1) a message is only taken up when the one before it has answered (a queue, as the engine host's drain does), and (2) a painting's pixels are read the moment it is
 // painted, before any wait, so even a painter that shares its canvas could not be read late. Pure: it knows no canvas, only a painter's steps, so a test drives it with a stand-in.
 // (5 Dec, iPhone ?perf at 00e43f8b: a painting is handed over as bytes, no bitmap: mip-chain.ts PicturePixels says why. Nothing in a painting waits now.)
-import { pictureOfCanvas, type PicturePixels } from './mip-chain.ts';
+import { dropTop, pictureOfCanvas, type PicturePixels } from './mip-chain.ts';
 import { packPicture } from './pack-pixels.ts';
 import type { LineBuffers } from './strand-lines.ts';
 import type { LookId } from '../../looks/looks.ts';
@@ -19,6 +19,7 @@ export interface PlateAsk { id: number; look: LookId; s: PlateState; zones: bool
   /** also give the strands' arrival times (the first painting, or after the lobule's rasters were let go) */ times?: boolean;
   /** also give the thin lines' centre lines (strand-lines.ts), once */ lines?: boolean;
   /** also give the tissue's and the strands' lower levels (mip-chain.ts), so the page never makes them */ levels?: boolean;
+  /** a phone takes the strands from their first lower level, half the size (his card, 26 Dec 2026) */ halfStrands?: boolean;
   /** the pictures come back packed: a picture painted ahead waits, maybe never taken (stain-ahead.ts) */ pack?: boolean }
 
 /** What the worker posts back for one ask: the pictures it was asked for, in bytes (mip-chain.ts PicturePixels: the GPU's row order, premultiplied but the times,
@@ -52,7 +53,10 @@ export function createPlateRunner<C>(p: PlatePainter<C>, post: (m: PlateReply, t
     out.pic = hand(pictureOfCanvas(p.pixels(c, px, px), px, px, true, !!a.levels));
     if (a.strands) {
       const sc = p.strands(a);
-      try { out.spic = hand(pictureOfCanvas(p.pixels(sc, px * 2, px), px * 2, px, true, !!a.levels)); } finally { p.release(sc); }
+      try {
+        const sp = pictureOfCanvas(p.pixels(sc, px * 2, px), px * 2, px, true, !!a.levels);
+        out.spic = hand(a.halfStrands ? dropTop(sp) : sp);
+      } finally { p.release(sc); }
     }
     if (a.times) {
       // (opaque, read with a linear filter and no levels: nothing premultiplies them)

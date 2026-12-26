@@ -107,7 +107,7 @@ export function PresenterBar() {
             case 'next':
               return (
                 <Control key={c.id} type="button" className="ib pzb-next" data-done={end ? 'true' : undefined} aria-label={aside?.made ? back : end ? W.finishTalk : c.word}
-                  title={aside?.made ? back : end ? 'Finish (→)' : c.tip!} onClick={() => advance('press')}>
+                  title={aside?.made ? back : end ? 'Finish (→)' : c.tip!} onClick={() => advance()}>
                   <span className="pzb-ic pzb-ic-next"><Chevron icon={c.icon!} /></span>
                   <span className="pzb-ic pzb-ic-done" aria-hidden="true"><Chevron icon="check" />{stacked || sideways ? null : <span className="pzb-fin">Finish</span>}</span>
                 </Control>

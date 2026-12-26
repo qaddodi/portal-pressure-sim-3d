@@ -143,3 +143,30 @@ test('a picture painted ahead comes back packed, and is the same pixels once tak
   reply(sent[2]!.id);
   assert.equal(got[1]!.packed, false); assert.deepEqual([...got[1]!.data], [...plain.pic!.data], 'adopted: answered in pixels');
 });
+
+// (his card, 26 Dec 2026: at a phone's width the strands' top level adds nothing that shows, and it was 33 MB of the chip's memory)
+test('a phone asks for the strands from their first lower level: half the size, the tissue untouched; a wider screen gets them whole', async () => {
+  const posted: PlateReply[] = [];
+  const run = createPlateRunner(standIn([]), (m) => posted.push(m), PX);
+  run(ask(5, { strands: true })); run(ask(5, { strands: true, halfStrands: true }));
+  while (posted.length < 2) await tick();
+  const [whole, half] = posted as [PlateReply, PlateReply];
+  assert.deepEqual([half.spic!.width, half.spic!.height], [PX, PX / 2]);
+  assert.deepEqual([...half.spic!.data], [...whole.spic!.levels![0]!.data], 'the first lower level becomes the picture');
+  assert.equal(half.spic!.levels!.length, whole.spic!.levels!.length - 1, 'the levels below it as they were');
+  assert.deepEqual([...half.pic!.data], [...whole.pic!.data], 'the tissue is whole');
+
+  const screen = globalThis as { innerWidth?: number; innerHeight?: number };
+  const asked = (w: number, h: number): boolean | undefined => {
+    screen.innerWidth = w; screen.innerHeight = h;
+    let sent: { halfStrands?: boolean } = {};
+    new PlateClient(() => ({ onmessage: null, onerror: null, postMessage: (m) => { sent = m as typeof sent; }, terminate() {} })).ask(ask(1), () => {});
+    return sent.halfStrands;
+  };
+  try {
+    assert.equal(asked(402, 874), true, 'iPhone 18 Pro');
+    assert.equal(asked(956, 440), true, 'Pro Max held sideways');
+    assert.equal(asked(1024, 1366), undefined, 'an iPad');
+    assert.equal(asked(1440, 900), undefined, 'a Mac');
+  } finally { delete screen.innerWidth; delete screen.innerHeight; }
+});
