@@ -23,11 +23,19 @@ test('the slide list groups the stops under their kicker, a new group wherever t
 
 test('a slide cut into several for a screen never stands in the list as two rows with one name, on any talk and any screen', async () => {
   assert.deepEqual(listTitles([{ title: 'A' }, { title: 'B' }, { title: 'B' }, { title: 'B' }, { title: 'C' }]), ['A', 'B', 'B (continued)', 'B (continued)', 'C']);
-  for (const [cls, table] of Object.entries(CUTS)) for (const key of Object.keys(table).filter((k) => k.startsWith('circulation/'))) {
-    const cut = amendSplitPages(await loadSource('circulation', false), { ...SPLIT_PAGES, [key]: table[key]!.n });
-    const names = listTitles(cut.slides.map((s) => ({ title: String(s.title) })));
-    assert.equal(new Set(names).size, names.length, `${cls}: ${key}`);
+  assert.deepEqual(listTitles([{ id: 'x', title: 'B' }, { id: 'x-2', title: 'C' }, { id: 'x-3', title: 'B' }, { id: 'y', title: 'C' }]), ['B', 'C', 'B (continued)', 'C']);
+  let judged = 0;
+  const talks = new Map<string, Awaited<ReturnType<typeof loadSource>>>();
+  for (const [cls, table] of Object.entries(CUTS)) for (const key of Object.keys(table)) {
+    const id = key.slice(0, key.indexOf('/'));
+    const talk = talks.get(id) ?? await loadSource(id, false);
+    talks.set(id, talk);
+    const cut = amendSplitPages(talk, { ...SPLIT_PAGES, [key]: table[key]!.n });
+    const names = listTitles(cut.slides.map((s) => ({ id: s.id, title: String(s.title) }))), plain = names.filter((n) => !n.endsWith(' (continued)'));
+    assert.deepEqual(plain.filter((n, i) => plain.indexOf(n) !== i), [], `${cls}: ${key}`);
+    judged++;
   }
+  assert.ok(judged > 250, `${judged} cuts listed`);
 });
 
 test('with the list open only G, Esc, Up and Down are the list\'s: Esc and G shut it, everything else is left to the focused title', () => {

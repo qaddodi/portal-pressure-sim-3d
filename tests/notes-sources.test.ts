@@ -17,6 +17,7 @@ test('the same document\'s statement numbers merge, in order, once, a number a r
 test('no printed source line repeats a statement number of one document', async () => {
   const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
   const bad: string[] = [];
+  let judged = 0;
   for (const id of ids) {
     const d = textbookDeck((await loadBuiltin(id))!);
     for (const b of notesOf(d)) {
@@ -24,9 +25,11 @@ test('no printed source line repeats a statement number of one document', async 
       for (const s of b.sources) {
         const m = /^(Baveno VIII|AASLD \d{4} statements?|PMIDs?) (.+)$/.exec(s);
         if (!m) continue;
+        judged++;
         for (const l of m[2]!.split(/,\s*/)) { const k = `${m[1]} ${l}`; if (seen.has(k)) bad.push(`${id} #${b.n}: ${k}`); seen.add(k); }
       }
     }
   }
+  assert.ok(judged > 230, `${judged} numbered source lines judged`);
   assert.deepEqual(bad, []);
 });

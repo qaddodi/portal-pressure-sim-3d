@@ -21,6 +21,18 @@ test('every vendored file matches its recorded hash', () => {
   assert.deepEqual(changed, [], 'edit hales-engine and run npm run sync:engine, not the copy');
 });
 
+interface Ledger { engine: string; binding: string[]; everBound: string[]; nearAccepted: string[]; named: string[]; rows: Record<string, string>; directions: Record<string, string> }
+
+test('at the pinned engine every binding study row is met, and none was unbound without a concession naming it', () => {
+  const l = JSON.parse(readFileSync('src/engine/LEDGER.json', 'utf8')) as Ledger;
+  assert.equal(l.engine, pinned.engine.commit, 'the ledger was read at another commit: run npm run repin');
+  assert.ok(l.binding.length > 0, 'an empty ledger checks nothing');
+  const met = (id: string) => l.rows[id] === 'ok' || (l.rows[id] === 'near' && l.nearAccepted.includes(id));
+  assert.deepEqual(l.binding.filter((id) => !met(id)).map((id) => `${id}: ${l.rows[id]}`), [], 'fix the engine; never add a concession here');
+  assert.deepEqual(l.everBound.filter((id) => !l.binding.includes(id) && !l.named.includes(id)), []);
+  assert.deepEqual(Object.entries(l.directions).filter(([, v]) => v !== 'ok').map(([id, v]) => `${id}: ${v}`), []);
+});
+
 test('the sync fetches the engine first, refuses a file it cannot copy, and swaps the copy in whole (review M-13)', async () => {
   const { execFileSync } = await import('node:child_process');
   const { mkdtempSync, writeFileSync, mkdirSync, readdirSync, rmSync } = await import('node:fs');
@@ -45,5 +57,12 @@ test('the sync fetches the engine first, refuses a file it cannot copy, and swap
     assert.equal(sync(), 1, 'a file the sync does not copy (src/core/table.json) stops it');
     assert.equal(pin(), second, 'and the copy is left as it was');
     assert.deepEqual(readdirSync(join(at, 'out')).sort(), ['PINNED.json', 'hales'], 'no half-written folder is left beside it');
+    git(join(at, 'other'), 'rm', '-q', 'src/core/table.json');
+    const files = { directions: { cells: [{ id: 'd', binding: true }] }, observations: { rows: [{ id: 'a', binding: true }, { id: 'b' }] }, bound: { rows: ['a'] }, concessions: { concessions: [{ status: 'open', kind: 'near-accepted', where: { rows: ['a'] } }] },
+      status: { observations: [{ id: 'a', status: 'near' }, { id: 'b', status: 'low' }], directions: [{ id: 'd', status: 'ok' }] } };
+    for (const [name, body] of Object.entries(files)) commit(join(at, 'other'), `validation/${name}.json`, JSON.stringify(body));
+    assert.equal(sync(), 0);
+    const ledger = JSON.parse(readFileSync(join(at, 'out', 'LEDGER.json'), 'utf8')) as Ledger;
+    assert.deepEqual([ledger.engine, ledger.binding, ledger.nearAccepted, ledger.rows], [pin(), ['a'], ['a'], { a: 'near', b: 'low' }]);
   } finally { rmSync(at, { recursive: true, force: true }); }
 });

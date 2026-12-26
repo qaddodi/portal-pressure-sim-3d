@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // "Is my push live?" (F5/D5 of the 25 Nov review: a thread reported a fix live while /preview/ still served a build two commits old, after two deploys failed with a GitHub-side 500).
 //
-//   node scripts/preview-live.mjs [commit]      default: HEAD. Polls /preview/build-info.txt every 10 s until it names the commit; gives up after 5 minutes.
+//   node scripts/preview-live.mjs [commit]      default: HEAD. Polls /preview/build-info.txt every 10 s until it names the commit; gives up after 11 minutes.
 //
 // Exit 0 and "live: <commit>" only when the deployed file names the commit (or names a later commit that contains it); exit 1 and "NOT LIVE" (with what is served instead) otherwise. No thread says "live" without this printing it.
 // A deploy GitHub never started is started here (2 Dec: GitHub took 16 minutes to start a run for a push, and one push had none after 8): when no Pages run names the commit KICK_AFTER_S
@@ -90,7 +90,7 @@ const sleep = (ms) => new Promise((r) => { setTimeout(r, ms); });
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const want = process.argv[2] || execFileSync('git', ['rev-parse', '--short=8', 'HEAD'], { encoding: 'utf8' }).trim();
   const url = process.env.PREVIEW_INFO_URL || INFO_URL;
-  const waitS = Number(process.env.PREVIEW_WAIT_S) || 300, everyS = Number(process.env.PREVIEW_EVERY_S) || 10;
+  const waitS = Number(process.env.PREVIEW_WAIT_S) || 660, everyS = Number(process.env.PREVIEW_EVERY_S) || 10;
   const t0 = process.hrtime.bigint();
   const elapsedS = () => Number((process.hrtime.bigint() - t0) / 1_000_000_000n);
   let info = /** @type {Record<string, string>} */ ({}), kicked = false;

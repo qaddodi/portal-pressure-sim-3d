@@ -1,4 +1,4 @@
-# Device checklist (Mohammad runs it; one pinned build, one device at a time)
+# Device checklist (optional, only if Mohammad offers: he is not the tester; one pinned build, one device at a time)
 
 Open `/preview/build-info.txt` first and note the commit; use that build for every step. Paste results into the thread: `Device, iOS/macOS version, commit, step, what you saw`.
 

@@ -22,6 +22,9 @@ export function decide({ left, active, newer = false }) {
   return { held: false, startBake: true, why: `${left} deck(s) not baked and no Bake run going or waiting: the deploy publishes as it is (those decks work out live) and starts a Bake run` };
 }
 
+/** A push to main: its run cannot read the preview's chart caches, so a run on the preview branch publishes the release (25 Dec: the merge published nothing). */
+export const handsOver = (ref) => ref === 'refs/heads/main';
+
 /** Whether the served build is newer than this commit: GitHub's compare of this commit with the served one says `ahead`. Anything else (same, behind, diverged, unknown) publishes. */
 export const servedIsNewer = (compareStatus) => compareStatus === 'ahead';
 
@@ -42,6 +45,12 @@ function activeBakes(repo) {
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const root = fileURLToPath(new URL('..', import.meta.url)), repo = process.env.GITHUB_REPOSITORY ?? '';
+  // (a dispatch that fails falls through, so the run still decides for itself)
+  if (repo && handsOver(process.env.GITHUB_REF) && gh('api', '-X', 'POST', `repos/${repo}/actions/workflows/pages.yml/dispatches`, '-f', 'ref=claude/project-thread-ge1swr') != null) {
+    console.log('deploy hold: main moved; started a deploy on the preview branch, which holds the chart caches, to publish it');
+    if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'held=true\n');
+    process.exit(0);
+  }
   // (the same clean-up and count the build makes: files of another engine out, what is missing named in LEFT)
   const r = spawnSync(process.execPath, [fileURLToPath(new URL('./bake-charts.mjs', import.meta.url)), '--none'], { cwd: root, stdio: 'inherit' });
   const leftFile = `${root}public/baked/LEFT`;

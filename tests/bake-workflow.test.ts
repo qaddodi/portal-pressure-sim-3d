@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseWorkflow, type Yaml } from './workflow-yaml.ts';
-import { decide, leftCount, servedIsNewer } from '../scripts/deploy-hold.mjs';
+import { decide, handsOver, leftCount, servedIsNewer } from '../scripts/deploy-hold.mjs';
 import { BAKES_ELSEWHERE, BAKE_BUDGET_S, bakesElsewhere, BAKE_WORKFLOW_BUDGET_S, LONGEST_DECK_S, chartArgsFor, startsArgsFor } from '../scripts/bake-budget.mjs';
 
 type Obj = { [k: string]: Yaml };
@@ -120,6 +120,15 @@ test('the deploy publishes nothing while decks are unbaked and a Bake run will b
   assert.equal(leftCount('a\nb\n'), 2);
   assert.equal(leftCount(''), 0);
   assert.equal(leftCount(undefined), 0);
+});
+
+test('a push to main hands over to a run on the preview branch, which can read the chart caches; the preview\'s own runs decide for themselves', () => {
+  assert.equal(handsOver('refs/heads/main'), true);
+  assert.equal(handsOver('refs/heads/claude/project-thread-ge1swr'), false);
+  assert.equal(handsOver(undefined), false);
+  const hold = obj(obj(pages.jobs).hold);
+  assert.ok((hold.steps as Obj[]).some((s) => str(s.run).includes('scripts/deploy-hold.mjs')), 'the hold job runs it');
+  assert.equal(obj(pages.permissions).actions, 'write', 'it may start that run');
 });
 
 test('every step that publishes waits on the hold, and the hold comes before the build', () => {

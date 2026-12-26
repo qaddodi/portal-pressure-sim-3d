@@ -35,6 +35,7 @@ test('every slide with a response tile is ruled, and its rule is the one in RESP
       assert.equal(s.hvpgRule, RESPONSE_RULE[key], `${id}/${s.id}`);
     }
   }
+  assert.ok(seen.length > 7, `${seen.length} response tiles ruled`);
   assert.deepEqual(seen.sort(), Object.keys(RESPONSE_RULE).sort());
 });
 
@@ -52,12 +53,16 @@ test('a slide names the cut its tile applies: the rule before a bleed, the rule 
 
 test('two rules (11 Dec): no talk says the response after a bleed is the same as before one, and the 20% rule is said only of a bleed', async () => {
   const bad: string[] = [];
+  let twenty = 0;
   for (const id of [...AG_IDS, ...HP_IDS, ...RW_IDS]) {
     const text = JSON.stringify(await loadSource(id));
     const same = /[^."]{0,120}(?:before or after a bleed|after a bleed as before|same rule as in primary|before and after a bleed alike)[^."]{0,80}/gi;
     for (const m of text.matchAll(same)) bad.push(`${id}: ${m[0].trim()}`);
-    for (const m of text.matchAll(/[^."]{0,120}(?:≥|>=)20%[^."]{0,120}/g)) if (/respon/i.test(m[0]) && !/bleed|secondary/i.test(m[0])) bad.push(`${id}: ${m[0].trim()}`);
+    const cuts = [...text.matchAll(/[^."]{0,120}(?:≥|>=)20%[^."]{0,120}/g)];
+    twenty += cuts.length;
+    for (const m of cuts) if (/respon/i.test(m[0]) && !/bleed|secondary/i.test(m[0])) bad.push(`${id}: ${m[0].trim()}`);
   }
+  assert.ok(twenty > 3, `${twenty} mentions of the 20% cut read`);
   assert.deepEqual(bad, []);
 });
 

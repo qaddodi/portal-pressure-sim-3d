@@ -34,6 +34,7 @@ const PARTS = DECKS.flatMap((d) => d.slides.flatMap((s, i) => {
 const ANAPHOR = /^(then|finding them|the other|this|these|that|those|it|its|they|them|there|such|so)\b/i;
 
 test('the walk sees every cut slide', () => {
+  assert.ok(PARTS.length > 30, `${PARTS.length} parts of cut slides`);
   assert.equal(PARTS.length, Object.values(SPLIT_PAGES).reduce((a, n) => a + n, 0));
 });
 

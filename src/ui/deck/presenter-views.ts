@@ -7,7 +7,7 @@ import { notesOf, NOTE_WORDS } from './notes-model.ts';
 import { ASKED } from '../../decks/say/asked.ts';
 
 export type View = {
-  kicker: string; title: string; line: string; say?: string; notes: string; ask?: [string, string] | undefined;
+  id?: string; kicker: string; title: string; line: string; say?: string; notes: string; ask?: [string, string] | undefined;
   /** what to press beyond one Next, the sources, and the question's label: "Ask the room" when it is asked aloud, "Questions you may get" when it waits for after the talk */
   do?: string; sources?: string; askLabel?: string;
 };
@@ -21,7 +21,7 @@ export function viewsOf(d: Deck, sayOf: (deck: string, slide: string) => string 
     ...d.slides.map((s, i) => {
       const b = blockAt[i]!;
       return {
-        kicker: s.kicker, title: s.title, line: s.line, say: b.say, notes: b.background.join('\n\n'), ask: b.asks[0],
+        id: s.id, kicker: s.kicker, title: s.title, line: s.line, say: b.say, notes: b.background.join('\n\n'), ask: b.asks[0],
         do: b.do.join(' · '), sources: b.sources.join('; '), askLabel: b.asked || !picked ? NOTE_WORDS.ask : NOTE_WORDS.later,
       };
     }),
@@ -29,8 +29,15 @@ export function viewsOf(d: Deck, sayOf: (deck: string, slide: string) => string 
   ];
 }
 
-/** The slide list's names: a slide cut into several for this screen has one title on every part (decks/screen-cuts.ts), so the parts after the first say they go on from it. */
-export const listTitles = (views: readonly { title: string }[]): string[] => views.map((v, i) => (i > 0 && views[i - 1]!.title === v.title ? `${v.title} (continued)` : v.title));
+/** The slide list's names: a part of a cut slide (decks/screen-cuts.ts) under a title the list already has says it goes on from it, the part before it or not. */
+export const listTitles = (views: readonly { id?: string; title: string }[]): string[] => {
+  const named = new Set<string>();
+  return views.map((v, i) => {
+    const key = `${v.id?.replace(/-\d+$/, '') ?? i}\n${v.title}`, again = named.has(key) || (i > 0 && views[i - 1]!.title === v.title);
+    named.add(key);
+    return again ? `${v.title} (continued)` : v.title;
+  });
+};
 
 /** The slide list's groups (toggleJump): the stops in order, a new group wherever the kicker changes, each item the stop's index. */
 export function jumpGroups(views: readonly { kicker: string }[]): { k: string; items: number[] }[] {
