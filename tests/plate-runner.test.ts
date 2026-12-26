@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createPlateRunner, type PlateAsk, type PlatePainter, type PlateReply } from '../src/scene/lobule/plate-runner.ts';
 import { PlateClient, type PlateWorkerLike } from '../src/scene/lobule/plate-client.ts';
+import { packPicture, packPixels, unpackPicture, unpackPixels } from '../src/scene/lobule/pack-pixels.ts';
 import { levelsOfCanvas, flipRows, premultiplyInPlace } from '../src/scene/lobule/mip-chain.ts';
 
 const PX = 8;
@@ -100,4 +101,45 @@ test('a painting that fails twice ends the worker\'s use, and the page paints fo
   const { client, sent } = clientWith(['error', 'error']);
   const got = await new Promise<unknown>((r) => client.ask({ look: 'light', s: {} as PlateAsk['s'], zones: false, skip: 0, cvR: 1 }, (b) => r(b)));
   assert.equal(got, null); assert.equal(client.available, false); assert.equal(sent.length, 2, 'one retry, not more');
+});
+
+// (iPhone memory, 26 Dec 2026: each stain painted ahead waited as 67 MB of pixels, three at once)
+test('a picture painted ahead comes back packed, and is the same pixels once taken (or once asked for while still painting)', async () => {
+  const posted: PlateReply[] = [];
+  const run = createPlateRunner(standIn([]), (m) => posted.push(m), PX);
+  run(ask(3, { strands: true, pack: true })); run(ask(3, { strands: true }));
+  while (posted.length < 2) await tick();
+  const [packed, plain] = posted as [PlateReply, PlateReply];
+  assert.equal(packed.pic!.packed, true); assert.equal(plain.pic!.packed, undefined);
+  for (const k of ['pic', 'spic'] as const) {
+    const back = unpackPicture(packed[k]!);
+    assert.deepEqual([...back.data], [...plain[k]!.data], `${k}: level 0`);
+    assert.deepEqual(back.levels!.map((l) => [...l.data]), plain[k]!.levels!.map((l) => [...l.data]), `${k}: every level`);
+  }
+  // (runs and lone pixels, a run at either end: the two kinds of word)
+  for (const px of [[], [1], [1, 1], [1, 1, 1], [9, 9, 9, 2, 3, 3, 4, 4, 4, 4], [1, 2, 3, 4, 5, 5, 5]]) {
+    const data = new Uint8Array(new Uint32Array(px).buffer);
+    assert.deepEqual([...unpackPixels(packPixels(data))], [...data], `pixels ${px.join(',')}`);
+  }
+  assert.ok(packPixels(new Uint8Array(4 * 4096)).byteLength <= 16, 'a flat picture packs to a few words');
+
+  // the client: the painting ahead is kept as it came, one adopted by a click is unpacked before it is answered
+  const sent: { id: number; pack?: boolean }[] = [];
+  const w: PlateWorkerLike = { onmessage: null, onerror: null, postMessage: (m) => { sent.push(m as { id: number; pack?: boolean }); }, terminate() {} };
+  const client = new PlateClient(() => w);
+  const reply = (id: number): void => w.onmessage!({ data: { id, pic: packPicture(plain.pic!) } } as unknown as MessageEvent<PlateReply>);
+  client.ask(ask(1), () => {}); reply(sent[0]!.id);
+  const got: { packed?: boolean; data: Uint8Array }[] = [];
+  const state = ask(0, { strands: true });
+  assert.ok(client.prefetch(state, (p) => got.push(p!)));
+  assert.equal(sent[1]!.pack, true, 'painted ahead, asked packed');
+  reply(sent[1]!.id);
+  assert.equal(got[0]!.packed, true, 'and kept packed');
+  let ok = false;
+  client.unpack([got[0] as never], (x) => { ok = x; });
+  assert.ok(ok); assert.deepEqual([...got[0]!.data], [...plain.pic!.data], 'taken: the pixels again');
+  assert.ok(client.prefetch(state, () => assert.fail('adopted: not answered as painted ahead')));
+  assert.ok(client.adopt(state, (p) => got.push(p!)));
+  reply(sent[2]!.id);
+  assert.equal(got[1]!.packed, false); assert.deepEqual([...got[1]!.data], [...plain.pic!.data], 'adopted: answered in pixels');
 });

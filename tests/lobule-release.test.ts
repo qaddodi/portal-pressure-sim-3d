@@ -2,12 +2,14 @@
 // Node only: a fake worker client and fake bitmaps that count their closing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import type { Pic } from '../src/scene/materials/warm.ts';
 
 const { CelScene } = await import('../src/scene/scene.ts');
 const { PLATE_PX } = await import('../src/scene/lobule/plate.ts');
 const { Lobule3D, LOBULE_RELEASE_MS } = await import('../src/scene/micro3d/lobule3d.ts');
 const { clock } = await import('../src/clock/frame.ts');
 const { ORDER } = await import('../src/scene/compositor.ts');
+const { PlateTextures } = await import('../src/scene/lobule/plate-textures.ts');
 const later = (): Promise<void> => new Promise((r) => setTimeout(r, 30));
 const scene = new CelScene();
 
@@ -113,4 +115,32 @@ test('the release waits real time: a sped clock (the snapshot\'s 100x, the audit
     assert.equal(lob.releases, 0, 'still held: the release is the wall clock\'s');
   } finally { clock.setScale(scale); lob.update(true, 0, 0, 1, true); }
   assert.equal(lob.awayTimer, null, 'seen again: the timer is cancelled');
+});
+
+// (iPhone memory, 26 Dec 2026: the page kept a second copy, 84 MB, of every picture the chip already had)
+test('a picture held as bytes lets them go once sent; a restored context paints the plate again, its bytes being gone', () => {
+  const textures = new PlateTextures(() => null);
+  const pic = () => {
+    const level = { w: 2, h: 2, data: new Uint8Array(16) };
+    const p: Pic = { width: 4, height: 4, data: new Uint8Array(64), levels: [level], close: () => { p.data = new Uint8Array(0); p.levels = null; } };
+    return p;
+  };
+  const first = pic(), t = textures.plate('lobule strands', first);
+  assert.equal(t.mipmaps.length, 2);
+  t.onUpdate!(t);
+  assert.equal(first.data!.length, 0, 'the bytes are gone'); assert.equal(t.mipmaps.length, 0);
+  // (its GPU room is still known, so the next picture of the size is sent into it)
+  textures.retire(t);
+  assert.equal(textures.plate('lobule strands', pic()), t, 'the same texture, its room kept');
+
+  const lob = new Lobule3D(scene.lobule, scene.shared, true) as unknown as Lob & { contextRestored(): void };
+  const asks: { a: Ask; done: Done }[] = [];
+  lob.plates = { available: true, ask: (a: Ask, done: Done) => { asks.push({ a, done }); }, dispose() {} };
+  lob.update(true, 0, 0, 1, true);
+  asks[0]!.done(bitmap(), { strands: bitmap(), strandTimes: bitmap() });
+  for (let i = 0; i < 60 && !(lob.strNow && lob.strTimes && lob.marksKey); i++) lob.update(true, 0, 0, 1, true);
+  lob.contextRestored();
+  assert.equal(lob.strNow, null); assert.equal(lob.marksKey, ''); assert.equal(lob.releases, 0);
+  lob.update(true, 0, 0, 1, true);
+  assert.equal(asks.length, 2, 'the worker paints it again'); assert.equal(asks[1]!.a.times, true); assert.equal(asks[1]!.a.strands, true);
 });

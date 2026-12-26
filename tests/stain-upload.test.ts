@@ -146,6 +146,7 @@ test('a stain kept without strands (painted while the strands wore its stain) is
     available: true, aheadBusy: false,
     ask: (a: { stain: string | null; strands?: boolean; times?: boolean }, done: (b: unknown, x?: unknown) => void) => { log.push(`ASK ${a.stain}`); setTimeout(() => done(bmp(), answer(a)), 3); },
     prefetch: (a: { stain: string; strands?: boolean; times?: boolean }, done: (b: unknown, x?: unknown) => void) => { log.push(`pre ${a.stain} ${a.strands ? 'strands' : 'tissue'}`); setTimeout(() => done(bmp(), answer(a)), 3); return true; },
+    unpack(_: unknown, done: (ok: boolean) => void) { done(true); },
     dispose() { /* */ },
   };
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));

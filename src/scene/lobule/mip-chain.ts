@@ -52,7 +52,8 @@ export function levelsOfCanvas(straight: Uint8ClampedArray | Uint8Array, w: numb
  * in bands by cutting each band out of it on the page (createImageBitmap with a crop), and WebKit makes each cut a copy of the picture on the page's own thread: 16 cuts of the
  * 4096 x 2048 strands at the start of every upload. Bytes go in bands as they are (a row range of one array, materials/warm.ts), with nothing cut and nothing made on the page.
  */
-export interface PicturePixels { width: number; height: number; data: Uint8Array; levels: MipLevel[] | null }
+export interface PicturePixels { width: number; height: number; data: Uint8Array; levels: MipLevel[] | null;
+  /** `data` and each level's are packPixels streams, not pixels: unpacked before the picture is laid (pack-pixels.ts) */ packed?: boolean }
 
 /**
  * What the worker makes of a painted canvas's pixels (`straight`, as getImageData gives them, changed in place): the picture's bytes in the GPU's row order,

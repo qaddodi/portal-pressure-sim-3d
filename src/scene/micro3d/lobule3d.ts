@@ -41,6 +41,7 @@ import { LOBULE_PALETTES } from '../lobule/tones.ts';
 import { cordToneInto } from '../lobule/kit/lobule-look.generated.js';
 import { useTokens } from '../lobule/kit/lobule-paint.generated.js';
 import { PlateClient, type PlateExtra, type PlatePic } from '../lobule/plate-client.ts';
+import { PlateTextures } from '../lobule/plate-textures.ts';
 import { StainAhead, type AheadEntry, aheadBase, aheadCap, aheadKey, stainsAhead } from '../lobule/stain-ahead.ts';
 import { nextPlate, onNextPlate, type NextPlate } from '../lobule/next-plate.ts';
 import { beginSwitch, markSwitch, noteAhead, noteDropped, whySwitch } from '../lobule/stain-timing.ts';
@@ -69,7 +70,7 @@ import { buildBile } from '../lobule/bile.ts';
 import { endTaper, lymphCover, type Cover } from '../lobule/lymph.ts';
 import { COPY_W, MICRO_DPR, MeshBuilder, MicroPart, Pacer, meshWork, type P2, type RGB, type RetUniforms, ellipsoid, microMaterials, pillow, retUniforms, tube } from './cel3d.ts';
 import { joinsMode } from '../vessels/skin/joins-mode.ts';
-import { RUSH_FRAME_MS, bytesTexture, hasBytes, layIn, roomOf, rushPace, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
+import { RUSH_FRAME_MS, rushPace, sendAhead, stepUpload, type Pic, type TextureUploader } from '../materials/warm.ts';
 import { bileWeldCourses, bloodWeldCourses } from '../lobule/weld-courses.ts';
 import { planWeldsInWorker, requestBakedWelds, watchWelds, type WeldRequest } from '../lobule/weld-client.ts';
 import { HA_K, BD_K } from '../lobule/weld-bend.ts';
@@ -301,6 +302,7 @@ export class Lobule3D {
   private detailLoading = false;
   /** A plate is mixing in (the one shader samples both, plate.ts mixB). */
   private crossing = false;
+  private readonly textures = new PlateTextures(() => this.tex);
   private texFront: Texture | null = null;
   private texSpare: Texture | null = null;
   private askedKey = '';
@@ -1266,9 +1268,18 @@ export class Lobule3D {
     const kept = !times && !lines ? this.ahead.take(akey) : null;
     if (kept && !(strands && !kept.strands)) {
       if (!strands) kept.strands?.close();
-      this.plateReady = { key, bmp: kept.bmp, look, strands: strands ? kept.strands : null, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: null };
-      this.crossT = 0;
-      markSwitch('painted', true);
+      const bmp = kept.bmp, str = strands ? kept.strands : null;
+      // (kept packed: laid once unpacked, a few hundredths of a second; a goal that moved on or rasters let go meanwhile close it, as a late painting is)
+      this.plates.unpack([bmp, str], (ok) => {
+        if (this.disposed || this.askedKey !== key || !ok) {
+          bmp.close(); str?.close();
+          if (this.askedKey === key) this.askedKey = '';
+          return;
+        }
+        this.plateReady = { key, bmp, look, strands: str, strandStain: strandWant, tissue: { s: quant(s), zones, stain }, times: null };
+        this.crossT = 0;
+        markSwitch('painted', true);
+      });
       return;
     }
     if (kept) { kept.bmp.close(); kept.strands?.close(); }
@@ -1397,13 +1408,13 @@ export class Lobule3D {
     if (rd) {
       if (this.crossT === 0 && !this.crossing) {
         if (!rd.tex) {
-          const plate = this.newPlateTexture('lobule plate', rd.bmp);
-          const strands = rd.strands ? this.newPlateTexture('lobule strands', rd.strands) : null;
+          const plate = this.textures.plate('lobule plate', rd.bmp);
+          const strands = rd.strands ? this.textures.plate('lobule strands', rd.strands) : null;
           // (on screen, the new pictures go to the GPU a band a frame before the plate crosses over: sent whole by the first frame that drew them, a 2048 px plate and 4096 x 2048
           //  strands held that frame for 80 ms and more on a phone. Unseen (the priming), the idle slot's uploader sends them, and the plate is laid at once as before)
           // (the strands' arrival times too: a 2048 px picture laid straight into the shader was sent whole by the next frame that drew the Lobule, iPhone ?perf at c54bbe78, a 186 ms
           //  frame with 7 new textures, on coming back to the Lobule after its rasters were let go)
-          const times = rd.times && !this.strTimes ? this.strandTimesTexture(rd.times) : null;
+          const times = rd.times && !this.strTimes ? this.textures.times(rd.times) : null;
           if (rd.times && !times) rd.times.close();
           rd.times = null;
           const ahead = [plate, ...(strands ? [strands] : []), ...(times ? [times] : [])];
@@ -1424,8 +1435,9 @@ export class Lobule3D {
         if (rd.tex.strands) {
           const st = rd.tex.strands;
           // (only the stain's half changed, the look the same, and no stain on screen: laid at once, nothing on screen moves; with a stain on screen they cross with the plate, stepStain)
-          if (this.strNow && rd.look === this.strLook && rd.strandStain !== this.strandStain && this.triK === 0) { this.retire(this.strNow); this.strNow = st; this.strandStain = rd.strandStain; }
-          else { this.retire(this.strNext); this.strNext = st; }
+          const atOnceHalf = this.strNow && rd.look === this.strLook && rd.strandStain !== this.strandStain && this.triK === 0;
+          if (atOnceHalf) { this.textures.retire(this.strNow); this.strNow = st; this.strandStain = rd.strandStain; }
+          else { this.textures.retire(this.strNext); this.strNext = st; }
         }
         this.syncColl();
       }
@@ -1442,9 +1454,9 @@ export class Lobule3D {
         const t = this.marksMat.uniforms.mapB!.value as Texture, was = this.texFront;
         this.marksMat.uniforms.map!.value = t; this.texFront = t; this.texSpare = null;
         this.marksMat.uniforms.mapB!.value = this.blankColl; this.marksMat.uniforms.mixB!.value = 0; this.crossing = false;
-        this.retire(was);
-        // (the old look's strands are retired here: kept for the next picture, `retire`)
-        if (this.strNext) { this.retire(this.strNow); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }
+        this.textures.retire(was);
+        // (the old look's strands are retired here: kept for the next picture, `PlateTextures.retire`)
+        if (this.strNext) { this.textures.retire(this.strNow); this.strNow = this.strNext; this.strNext = null; this.strandStain = rd.strandStain; }
         this.strLook = rd.look;
         this.syncColl();
         this.marksKey = rd.key; this.plateWas = true; this.plateParams = rd.tissue; this.plateReady = null; this.crossT = 0;
@@ -1497,78 +1509,36 @@ export class Lobule3D {
    *  Shown again, the worker paints them as for the first plate (a plate still on its way is dropped when it lands). */
   releaseRasters(): void {
     if (!this.plates.available || this.group.visible) return;
-    const u = this.marksMat.uniforms;
-    this.askedKey = '';
-    // (the stains painted ahead go with the rest: about 50 MB each held)
+    // (the stains painted ahead go with the rest)
     this.ahead.clear(); if (this.aheadTimer !== null) { clock.cancel(this.aheadTimer); this.aheadTimer = null; }
-    this.awayUp?.dispose(); this.awayUp = null;
-    const rd = this.plateReady;
-    // (a plate still being sent ahead: its textures, never shown, go with it)
-    if (rd) { if (rd.tex && !this.crossing) { rd.tex.up?.dispose(); rd.tex.plate.dispose(); rd.tex.strands?.dispose(); } rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
-    if (rd) { this.letGo(rd.tex?.times ?? null); rd.times?.close(); }
-    this.letGo(this.texFront); this.letGo(this.texSpare); this.texFront = this.tex; this.texSpare = null;
-    this.letGo(this.strNow); this.letGo(this.strNext); this.letGo(this.strTimes); this.emptyPool();
-    this.strNow = this.strNext = this.strTimes = null; this.strLook = ''; this.strandStain = 'trichrome';
-    u.map!.value = this.blankColl; u.mapB!.value = this.blankColl; u.mixB!.value = 0;
-    this.crossing = false; this.crossT = 0; this.marksKey = ''; this.plateParams = null;
-    this.detail?.reset();
+    this.dropPlates();
     // (the cells' textures too, kept on the CPU and sent again when the cells are next drawn)
     this.hep?.releaseGpu();
     this.syncColl();
     this.releases++;
   }
+  /** The plate, the strands, their times and the zoom window let go: the next step asks the worker for them again. */
+  private dropPlates(): void {
+    const u = this.marksMat.uniforms;
+    this.askedKey = '';
+    this.awayUp?.dispose(); this.awayUp = null;
+    const rd = this.plateReady;
+    // (a plate still being sent ahead: its textures, never shown, go with it)
+    if (rd) { if (rd.tex && !this.crossing) { rd.tex.up?.dispose(); rd.tex.plate.dispose(); rd.tex.strands?.dispose(); } rd.bmp.close(); rd.strands?.close(); this.plateReady = null; }
+    if (rd) { this.textures.letGo(rd.tex?.times ?? null); rd.times?.close(); }
+    this.textures.letGo(this.texFront); this.textures.letGo(this.texSpare); this.texFront = this.tex; this.texSpare = null;
+    this.textures.letGo(this.strNow); this.textures.letGo(this.strNext); this.textures.letGo(this.strTimes); this.textures.empty();
+    this.strNow = this.strNext = this.strTimes = null; this.strLook = ''; this.strandStain = 'trichrome';
+    u.map!.value = this.blankColl; u.mapB!.value = this.blankColl; u.mixB!.value = 0;
+    this.crossing = false; this.crossT = 0; this.marksKey = ''; this.plateParams = null;
+    this.detail?.reset();
+  }
   /** How many times the rasters were let go (the tests read it). */
   releases = 0;
-  /** A plate texture no longer shown: its GPU memory goes, and the bitmap it was made from is closed (the page's own canvas texture is only unloaded: the canvas stays for a page with no worker). */
-  private letGo(t: Texture | null): void {
-    if (!t) return;
-    t.dispose();
-    const img = t.image as { close?: () => void } | null;
-    if (t !== this.tex && img && typeof img.close === 'function') { img.close(); t.image = null; t.mipmaps = []; }
-  }
   /** The strands' arrival times (strands.ts), once: no mips, a linear filter (as the collagen's own times). */
   private installStrandTimes(img: Pic | HTMLCanvasElement): void {
     if (this.strTimes) { if ('close' in img) img.close(); return; }
-    this.strTimes = this.strandTimesTexture(img); this.syncColl();
-  }
-  private strandTimesTexture(img: Pic | HTMLCanvasElement): Texture {
-    const isCanvas = typeof HTMLCanvasElement !== 'undefined' && img instanceof HTMLCanvasElement;
-    // (the worker's times are bytes, already in the GPU's row order: a DataTexture, sent in bands like the plate, materials/warm.ts)
-    const bytes = !isCanvas && hasBytes(img as Pic), t = isCanvas ? new CanvasTexture(img) : bytes ? bytesTexture(img as Pic) : new Texture(img);
-    if (bytes) layIn(t, img as Pic);
-    t.name = 'lobule strand times'; t.flipY = isCanvas; t.generateMipmaps = false; t.minFilter = LinearFilter; t.magFilter = LinearFilter; t.needsUpdate = true;
-    return t;
-  }
-  /**
-   * Retired plate and strand textures, one each, their GPU storage kept (GFX-04 let them go: the next plate's room, texStorage2D 4096 x 2048 with its levels, made again each time).
-   */
-  private readonly pool = new Map<string, Texture>();
-  /**
-   * A plate or strands texture no longer shown: its picture is closed but its GPU storage stays, for the next picture of the same size and kind. Three allocates only for a source it has not
-   * sent before (WebGLTextures allocateMemory), so a new picture laid in the same texture is sent by bands into the room that is there and the room costs nothing. About 65 MB held
-   * while the Lobule is up (his 4 Dec "do all 3", overriding the 3 Dec room decision); `releaseRasters` lets them go with the rest. A texture whose picture is not one to close goes as before.
-   */
-  private retire(t: Texture | null): void {
-    if (!t) return;
-    const img = t.image as Pic | null;
-    if (t === this.tex || !img || typeof img.close !== 'function' || (t.name !== 'lobule plate' && t.name !== 'lobule strands')) { this.letGo(t); return; }
-    const was = this.pool.get(t.name);
-    if (was && was !== t) this.letGo(was);
-    t.userData.room = roomOf(img);
-    img.close(); t.image = null; t.mipmaps = [];
-    this.pool.set(t.name, t);
-  }
-  private emptyPool(): void { for (const t of this.pool.values()) t.dispose(); this.pool.clear(); }
-  /** The texture a plate or strands picture is laid in, and the picture laid in it: a kept one of the same size and kind when there is one (its GPU room is there), else a new one. */
-  private newPlateTexture(name: string, pic?: Pic): Texture {
-    const kept = this.pool.get(name);
-    let t: Texture;
-    if (kept && pic && kept.userData.room === roomOf(pic)) { this.pool.delete(name); t = kept; }
-    else if (pic && hasBytes(pic)) t = bytesTexture(pic);
-    else { t = new Texture(); t.generateMipmaps = true; t.minFilter = LinearMipmapLinearFilter; }
-    t.name = name; t.flipY = false; t.premultiplyAlpha = false; t.magFilter = LinearFilter; t.anisotropy = 4;
-    if (pic) layIn(t, pic);
-    return t;
+    this.strTimes = this.textures.times(img); this.syncColl();
   }
   private paintMarks(key: string, s: PlateState): void {
     const f = this.flat, zones = f.layers.zones, stain = this.stainShown;
@@ -1600,7 +1570,7 @@ export class Lobule3D {
     paintStrands(sctx, PLATE_PX, sc, B, this.shape, DISC_R.cv * PLATE_S, L.dark, kind);
     const st = new CanvasTexture(sv); st.name = 'lobule strands';
     st.flipY = true; st.premultiplyAlpha = true; st.generateMipmaps = true; st.minFilter = LinearMipmapLinearFilter; st.magFilter = LinearFilter;
-    this.letGo(this.strNow); this.strNow = st; this.letGo(this.strNext); this.strNext = null; this.strandStain = kind; this.strLook = this.flat.look; this.syncColl();
+    this.textures.letGo(this.strNow); this.strNow = st; this.textures.letGo(this.strNext); this.strNext = null; this.strandStain = kind; this.strLook = this.flat.look; this.syncColl();
   }
   /** The plate shader's strand samplers: the look on screen, the one crossfading in (the same when none is), and the arrival times. */
   private syncColl(): void {
@@ -1684,10 +1654,12 @@ export class Lobule3D {
       look: f.look, half, stain, plateKey: this.marksKey, tissue: this.plateParams, ahead, atOnce,
     });
   }
-  /** The graphics context came back (Stage.tsx rebuild): the textures went with it; the pictures they were made from are kept, so they are sent again. */
+  /** The graphics context came back (Stage.tsx rebuild): the textures went with it, and their pictures were let go once sent (freeOnceSent), so they are painted again.
+   *  A page with no worker keeps its canvases, and three sends them again. */
   contextRestored(): void {
+    if (this.plates.available) { this.dropPlates(); this.syncColl(); return; }
     this.detail?.reset();
-    for (const t of [this.strNow, this.strNext, this.strTimes]) if (t) t.needsUpdate = true;   // (the strands keep their pictures: sent again)
+    for (const t of [this.strNow, this.strNext, this.strTimes]) if (t) t.needsUpdate = true;
     this.askedKey = '';
   }
 
@@ -2019,7 +1991,7 @@ export class Lobule3D {
     for (const p of this.partsForTest) p.dispose();
     this.hep?.dispose(); this.inkClient.dispose();
     this.awayUp?.dispose(); this.awayUp = null;
-    this.marks.geometry.dispose(); this.marksMat.dispose(); this.unitInk.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.emptyPool(); this.plates.dispose(); this.detail?.dispose();
+    this.marks.geometry.dispose(); this.marksMat.dispose(); this.unitInk.dispose(); this.tex?.dispose(); this.texSpare?.dispose(); this.textures.empty(); this.plates.dispose(); this.detail?.dispose();
     if (this.awayTimer) clock.cancel(this.awayTimer);
     this.ahead.clear(); if (this.aheadTimer !== null) clock.cancel(this.aheadTimer);
     this.plateReady?.bmp.close(); this.plateReady?.strands?.close(); this.strNow?.dispose(); this.strNext?.dispose(); this.strTimes?.dispose();
