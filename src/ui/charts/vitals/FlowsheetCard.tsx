@@ -4,7 +4,7 @@ import { useProc } from '../../deck/procs-state.ts';
 import { wordsAhead } from '../../deck/step-words.ts';
 import { procOver } from '../../cards/proc-gate.ts';
 import { pendingFrame } from '../fit.ts';
-import { flowLabel, flowsheetFrame, type FlowSpec } from './flowsheet.ts';
+import { flowLabel, flowsheetFrame, readingOf, type FlowSpec } from './flowsheet.ts';
 import '../charts.css';
 
 type Props = FlowSpec & { slide: { lineAhead?: string; aheadUntil?: number; procedure?: unknown }; stepKey: string };
@@ -17,7 +17,7 @@ export function FlowsheetCard({ moments, now: reached, pressures, target, later,
   const over = useProc((p) => !slide.procedure || !!slide.lineAhead || procOver(p, stepKey)), shown = useRef('');
   if (over) shown.current = stepKey;
   const held = !onPaper && (wordsAhead(slide, step) || shown.current !== stepKey), now = held ? Math.max(0, reached - 1) : reached;
-  const key = moments.map((m) => (m.fp ? `${m.fp.hr}/${m.fp.sbp}/${m.fp.dbp}/${m.fp.hb}/${m.fp.hbTo}/${m.fp.pv}/${m.fp.whvp}/${m.fp.fhvp}` : '-')).join('|');
+  const key = moments.map((m) => (m.fp ? JSON.stringify(readingOf(m.fp)) : '-')).join('|');
   const spec: FlowSpec = { moments, now, pressures, target, later, room };
   const label = flowLabel(spec);
   return (

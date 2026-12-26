@@ -16,6 +16,7 @@ Traits:
 The readings are our pick (`pressures: true`, on "Large varices" and banding), one column a step through Banded:
 8. HVPG, then a bar from the free pressure (FHVP) up to the wedged (WHVP) so its length is the HVPG, then portal vein pressure, then heart rate. No blood pressure or hemoglobin there.
 9. The Banded column waits until the bands are on in the figure.
+   A column with a stent in shows the PSG alone (no HVPG beside a TIPS, `engine/hv-flag.ts`); a shut hepatic vein shows no number. No course has either today.
 
 His second words the same night: "Keep the data card without sliding it out of the way if it just needs to add data to itself and not change to a different data card like the BP Hgb one you made".
 10. A card that only adds to itself keeps its place and fills: the flowsheet, the SAAG map, and a card that is the same on both slides. A different card still slides in.

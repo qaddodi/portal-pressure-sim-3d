@@ -1,5 +1,6 @@
 // The flowsheet (tool { kind: 'vitals', course }): heart rate, blood pressure and hemoglobin, or with `pressures` the portal pressures, one column a step, filling in as the talk goes
 // (owner, 25 Dec 2026, of the old card: "the data card with vitals suck"; docs/approved/vitals-flowsheet.md). Every mark carries its number, so there is no axis. A pure frame.
+import { hvpgBesideStent, hvpgNotMeasurable, psgSev, PSG } from '../../../engine/hv-flag.ts';
 import { MAP_BETA_CUT, SBP_BETA_CUT } from '../../../engine/model/kidney-cuts.ts';
 import { TRANSFUSE } from '../../../engine/model/transfusion-cuts.ts';
 import { tenthGap } from '../../text/line.ts';
@@ -34,12 +35,19 @@ export const HB_LATER_H = 48, HB_LAG = 0.3;
 
 const HR_CUT = VITALS.find((v: { id: string }) => v.id === 'hr')!.cut;
 const num = (v: unknown): number => (typeof v === 'number' && Number.isFinite(v) ? v : NaN);
-export interface Reading { hr: number; sbp: number; dbp: number; map: number; hb: number; hbTo: number; pv: number; whvp: number; fhvp: number; hvpg: number }
+export interface Reading { hr: number; sbp: number; dbp: number; map: number; hb: number; hbTo: number;
+  pv: number; whvp: number; fhvp: number; hvpg: number; psg: number; gone: 'stent' | 'blocked' | null }
 export const readingOf = (fp: Fp | null): Reading => {
-  const whvp = num(fp?.whvp), fhvp = num(fp?.fhvp);
+  // (no HVPG, wedged or free where a catheter does not read it: beside a stent the PSG stands there, hv-flag.ts)
+  const gone = hvpgNotMeasurable(fp) ? 'blocked' : hvpgBesideStent(fp) ? 'stent' : null;
+  const whvp = gone ? NaN : num(fp?.whvp), fhvp = gone ? NaN : num(fp?.fhvp);
   // (the gradient of the two printed tenths, as every HVPG on a card: the engine's own when a side is missing)
   return { hr: num(fp?.hr), sbp: num(fp?.sbp), dbp: num(fp?.dbp), map: num(fp?.map), hb: num(fp?.hb), hbTo: num(fp?.hbTo), pv: num(fp?.pv), whvp, fhvp,
-    hvpg: num(tenthGap(whvp, fhvp, num(fp?.hvpg))) };
+    hvpg: gone ? NaN : num(tenthGap(whvp, fhvp, num(fp?.hvpg))), psg: gone === 'stent' ? num(fp?.ppg) : NaN, gone };
+};
+const gradientWords = (r: Reading): string => {
+  if (r.gone === 'stent') return `${PSG.name.toLowerCase()} ${fmt(r.psg, 1)}`;
+  return r.gone ? 'HVPG not measurable' : `HVPG ${fmt(r.hvpg, 1)}, wedged ${fmt(r.whvp, 1)}, free ${fmt(r.fhvp, 1)}`;
 };
 const lagOf = (r: Reading): boolean => Math.abs(r.hbTo - r.hb) >= HB_LAG;
 const bp = (r: Reading): string => (Number.isFinite(r.sbp) && Number.isFinite(r.dbp) ? `${fmt(r.sbp, 0)}/${fmt(r.dbp, 0)}` : '—');
@@ -50,7 +58,7 @@ export const alarms = (r: Reading) => ({ hr: r.hr > HR_CUT, bp: r.sbp < SBP_BETA
 export function flowLabel(spec: FlowSpec): string {
   const said = spec.moments.slice(0, spec.now + 1).map((m) => {
     const r = readingOf(m.fp);
-    if (spec.pressures) return `${m.name}, HVPG ${fmt(r.hvpg, 1)}, wedged ${fmt(r.whvp, 1)}, free ${fmt(r.fhvp, 1)}, portal vein ${fmt(r.pv, 1)}, heart rate ${fmt(r.hr, 0)}`;
+    if (spec.pressures) return `${m.name}, ${gradientWords(r)}, portal vein ${fmt(r.pv, 1)}, heart rate ${fmt(r.hr, 0)}`;
     return `${m.name}, heart rate ${fmt(r.hr, 0)}, blood pressure ${bp(r)}, hemoglobin ${fmt(r.hb, 1)}`;
   });
   const last = readingOf(spec.moments[spec.now]?.fp ?? null);
@@ -76,7 +84,8 @@ export function flowsheetFrame(spec: FlowSpec, c: ChartCtx): Frame {
   const all = spec.moments.map((m) => readingOf(m.fp)), shown = all.slice(0, spec.now + 1), now = spec.now;
   const press = !!spec.pressures, lag = !press && all.some(lagOf), cols = spec.moments.length + (lag ? 1 : 0), later = lag && !!spec.later && lagOf(shown[now]!);
   // (the units are set at the smallest size a chart word takes, so the columns get the width)
-  const unit = 12, names = press ? [measure('HVPG', fs, 600), measure('WHVP', unit, 600)] : [measure('g/dL', unit, 500)];
+  const unit = 12, wedged = all.some((r) => !r.gone), gap = all.every((r) => r.gone === 'stent') ? PSG.short : 'HVPG';
+  const names = press ? [measure(gap, fs, 600), measure('WHVP', unit, 600)] : [measure('g/dL', unit, 500)];
   const gutter = Math.ceil(Math.max(measure('mmHg', unit, 500), measure('/min', unit, 500), ...names)) + 6;
   const cw = (W - gutter) / cols, cx = (i: number) => gutter + cw * (i + 0.5);
   // the numbers grow with the column, never past it: the step now is read from the back of the room
@@ -145,11 +154,19 @@ export function flowsheetFrame(spec: FlowSpec, c: ChartCtx): Frame {
   // the gradient as a bar from the free pressure to the wedged, its length the HVPG, then the portal vein's own pressure
   const gradient = () => {
     const wedge = pal.tok('tr-wedge'), free = pal.tok('tr-hv'), wedgeInk = pal.tok('tr-wedge-ink'), freeInk = pal.tok('tr-hv-ink');
-    const at = strip('HVPG', '', h.bp + 2 * line), top = at.top + line, ys = scaleOf(all.flatMap((r) => [r.whvp, r.fhvp]), 24);
+    const at = strip(gap, '', h.bp + 2 * line), top = at.top + line, ys = scaleOf(all.flatMap((r) => [r.whvp, r.fhvp]), 24);
     const y = (v: number) => top + 3 + (1 - (v - ys.lo) / (ys.hi - ys.lo)) * (h.bp - 6);
-    say(0, at.top + line - 5, 'WHVP', wedgeInk, { anchor: 'start', size: unit, weight: 600, key: 'name-WHVP' });
-    say(0, at.bottom - 4, 'FHVP', freeInk, { anchor: 'start', size: unit, weight: 600, key: 'name-FHVP' });
+    if (wedged) {
+      say(0, at.top + line - 5, 'WHVP', wedgeInk, { anchor: 'start', size: unit, weight: 600, key: 'name-WHVP' });
+      say(0, at.bottom - 4, 'FHVP', freeInk, { anchor: 'start', size: unit, weight: 600, key: 'name-FHVP' });
+    }
     shown.forEach((r, i) => {
+      if (r.gone) {
+        // (the column says which gradient it is where the wedged pressure would stand)
+        value(i, at.num, fmt(r.gone === 'stent' ? r.psg : NaN, 1), text, psgSev(r.psg) === 'danger' && r.gone === 'stent', 'hvpg');
+        if (r.gone === 'stent' && gap !== PSG.short) say(cx(i), at.top + line - 5, PSG.short, i === now ? text2 : text3, { key: `psg-${i}` });
+        return;
+      }
       value(i, at.num, fmt(r.hvpg, 1), text, false, 'hvpg');
       say(cx(i), at.top + line - 5, fmt(r.whvp, 1), i === now ? wedgeInk : text3, { reading: true, key: `whvp-${i}` });
       say(cx(i), at.bottom - 4, fmt(r.fhvp, 1), i === now ? freeInk : text3, { reading: true, key: `fhvp-${i}` });

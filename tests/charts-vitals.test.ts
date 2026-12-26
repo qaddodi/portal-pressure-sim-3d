@@ -314,3 +314,17 @@ test('on paper the flowsheet fills the height it is asked for, and each patient 
   const charts = [svg(0), svg(1), svg(2)];
   assert.deepEqual([...supersededCharts(charts)], charts.slice(0, 2), 'a projection that differs from step to step does not keep an earlier chart');
 });
+
+test('pressure columns: beside a stent the PSG stands alone, a shut hepatic vein gives no number, and no HVPG is said for either', async () => {
+  const { flowsheetFrame, flowLabel } = await import('../src/ui/charts/vitals/flowsheet.ts');
+  const open = { hr: 82, pv: 25, whvp: 24.4, fhvp: 6.7, hvpg: 17.7, ppg: 19 };
+  const moments = [{ name: 'Before', fp: open }, { name: 'TIPS', fp: { ...open, pv: 15, ppg: 9.3, stentFlow: 1.1 } }, { name: 'Shut', fp: { ...open, hvpgValid: 0 } }];
+  const spec = { moments, now: 2, pressures: true };
+  const by = new Map(flowsheetFrame(spec, ctxOf('light', 340)).shapes.map((s) => [(s as { key?: string }).key, (s as TextShape).s]));
+  assert.deepEqual([by.get('hvpg-0'), by.get('whvp-0'), by.get('hvpg-1'), by.get('psg-1'), by.get('hvpg-2')], ['17.7', '24.4', '9.3', 'PSG', '—']);
+  for (const k of ['whvp-1', 'fhvp-1', 'whvp-2', 'fhvp-2']) assert.ok(!by.has(k), k);
+  assert.match(flowLabel(spec), /TIPS, portosystemic gradient 9\.3,.*Shut, HVPG not measurable,/);
+  const stented = flowsheetFrame({ moments: [moments[1]!], now: 0, pressures: true }, ctxOf('light', 340));
+  const words = stented.shapes.flatMap((s) => (s.k === 'text' ? [s.s] : []));
+  assert.ok(words.includes('PSG') && !words.some((w) => /HVPG|WHVP|FHVP/.test(w)), words.join(' '));
+});
