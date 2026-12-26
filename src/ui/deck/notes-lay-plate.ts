@@ -44,7 +44,7 @@ export function installPlate(ctx: LayCtx): void {
       ctx.newRegion();
     }
     // (words do not wait to start level with the picture: where the column they stand in ends short over the plate, they follow it up, and only pictures stand beside them (owner, 25 Dec))
-    const short = !atFoot && !wasEmpty && !s.lead && !s.head.length && !s.line && !s.eqs && !(s.hero || s.group) ? ctx.colsIn(above) : [];
+    const short = !o.rule?.wait && !atFoot && !wasEmpty && !s.lead && !s.head.length && !s.line && !s.eqs && !(s.hero || s.group) ? ctx.colsIn(above) : [];
     let held: HTMLElement | null = null;
     const unlift = (): void => { if (held) ctx.drop(held); held = null; };
     const lift = (e: { plate: HTMLElement; text: HTMLElement }, side: 'l' | 'r', wide: number): void => {

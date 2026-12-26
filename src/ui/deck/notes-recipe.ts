@@ -6,7 +6,7 @@ import recipes from './notes-recipes.json' with { type: 'json' };
 
 /** A talk's recipe: the way it is laid again (the rule's knobs, the monitors at their size) and, for each sheet, where it starts and the version it is laid in.
  *  `over`: how many of its pages are over BLANK_AIM, which a laying with a sheet the record does not know may not pass. */
-export interface Recipe { rule: Pick<LayRule, 'twoLine' | 'noise' | 'leadHere' | 'wide'>; flat: boolean; sheets: [string, Try][]; over?: number }
+export interface Recipe { rule: Pick<LayRule, 'twoLine' | 'noise' | 'leadHere' | 'wide' | 'wait'>; flat: boolean; sheets: [string, Try][]; over?: number }
 // lint-ok unsafe-cast: the file is the recorder's own
 const TALKS = (recipes as unknown as { talks: Record<string, Recipe> }).talks;
 export const recipeOf = (talk: string | null | undefined): Recipe | undefined => (talk ? TALKS[talk] : undefined);
@@ -15,7 +15,7 @@ export type Memo = Map<string, { t: Try; tried: SheetPlan['alts'] }>;
 export const memoOf = (r: Recipe): Memo => new Map(r.sheets.map(([k, t]) => [k, { t, tried: [] }]));
 /** The recipe of a finished laying. */
 export const recipeFrom = (rule: LayRule, flat: boolean, plan: readonly SheetPlan[]): Recipe => ({
-  rule: { twoLine: rule.twoLine, noise: rule.noise, leadHere: rule.leadHere, wide: rule.wide }, flat, sheets: plan.map((x) => [x.at, x.t]),
+  rule: { twoLine: rule.twoLine, noise: rule.noise, leadHere: rule.leadHere, wide: rule.wide, wait: rule.wait }, flat, sheets: plan.map((x) => [x.at, x.t]),
 });
 
 /** The versions only the recorder's search tries: figure sizes between those of TRIES. */

@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FIG_MAX, LABEL_MAX, colsOf, figKey, gridOf, legendOf, lensesOf, panelLetter, panelsOf, readPanel, svgAspect, tagPanel } from '../src/ui/deck/figures/group.ts';
 import { sideFives } from '../src/ui/deck/notes-side.ts';
+import { sheetBox } from '../src/ui/deck/notes-pages.ts';
 import { Doc, type El } from './notes-wrap-dom.ts';
 
 const svg = (w = 340, h = 280): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="x"><image href="data:,"/></svg>`;
@@ -135,15 +136,17 @@ test('five panels go two to a row where the sheet holds them larger, and stay th
     const tall = (): number => (grid.getAttribute('data-cols') === '2' ? px(Number.parseFloat(body.style.getPropertyValue('--fw'))) * 1.3 : 400);
     size(body, 'clientWidth', () => widthPx); size(fig, 'offsetWidth', () => widthPx); size(fig, 'offsetHeight', tall);
     size(sheet, 'scrollHeight', () => tall() + 100); size(sheet, 'clientHeight', () => room);
-    sideFives(box('full', sheet, box('sheet')) as unknown as HTMLElement);
-    return { grid, fig, cap, body };
+    const widened = sideFives(box('full', sheet, box('sheet')) as unknown as HTMLElement, sheetBox());
+    return { grid, fig, cap, body, widened };
   };
   const roomy = lay(2000);
   assert.equal(roomy.grid.getAttribute('data-cols'), '2');
   assert.equal(roomy.cap.parentElement?.className, 'gp-side', 'the caption stands in the sixth place');
   assert.equal(roomy.cap.parentElement?.parentElement, roomy.grid);
+  assert.equal(roomy.widened.size, 1, 'its sheet is judged by the blank it had before');
   const full = lay(600);
   assert.equal(full.grid.getAttribute('data-cols'), '3');
   assert.equal(full.cap.parentElement, full.fig, 'the caption is back under the panels');
   assert.equal(full.body.getAttribute('style'), null, 'and the plate as it was laid');
+  assert.equal(full.widened.size, 0);
 });

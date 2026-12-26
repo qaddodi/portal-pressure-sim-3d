@@ -59,3 +59,4 @@ About 3 to 6% outside every box, 7 to 10% white inside figures (a rectangle crop
 - Five-panel groups: `notes-side.ts` runs after the sheets are laid and only takes blank, so no record moves. Groups with monitors, bleeds or words beside them keep three to a row.
 - Words over a lone picture: `wordsUp` (`notes-lay-sheet.ts`), continuations and their Sources line only, never a new heading; the region is marked `raised`.
 - Words beside a lower picture: the lift in `tryPlate` (`notes-lay-plate.ts`), only where nothing but figures stands in the other column; the short column keeps the room (`lift-room`).
+- Which laying stands: a widened group counts with the blank it had before; a talk whose last page is under half is also laid with `rule.wait` (no words move), which stands if it ends on half or more.

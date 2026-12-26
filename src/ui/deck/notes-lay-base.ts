@@ -41,7 +41,7 @@ export function boxVars(el: HTMLElement, b: Box): void {
 
 /** How the sheets of one layout are made: their box, the running head from page 2 (the talk's title, then the layout's name), and the line at every foot. */
 /** How a talk is laid: with the two-line rule under a heading (`twoLine`, owner 17 Dec) or the old three; `fired` counts the breaks that rule decided, `score` adds up the kept sheets' scores. */
-export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number; leadHere?: number; wide?: boolean }
+export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number; leadHere?: number; wide?: boolean; wait?: boolean }
 /** What a laid sheet was kept in, and the versions that came near it: the plan a repair lays the talk again from (`repair`). */
 export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try; score: number; left: string }[]; at: string }
 /** `replay`: the versions the first sheets are laid in (the rest are searched); `plan` and `blanks` come back: each kept sheet's plan and its blank share once the talk is finished. */

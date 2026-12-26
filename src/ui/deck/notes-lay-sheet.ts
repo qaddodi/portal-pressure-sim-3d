@@ -367,7 +367,7 @@ export function installSheet(ctx: LayCtx): void {
     }
     const nx = ctx.held[0] ?? (ctx.held.length ? undefined : queue[0]);
     if (nx && !nx.story && !floated.length && ctx.footFig(nx)) { if (ctx.held[0] === nx) ctx.held.shift(); else queue.shift(); }
-    ctx.wordsUp(queue);
+    if (!ctx.o.rule?.wait) ctx.wordsUp(queue);
     const rest = [...floated, ...ctx.held, ...queue];
     ctx.held = [];
     // (the notes' last sheet ends as a journal page ends: its last columns balanced, level)
