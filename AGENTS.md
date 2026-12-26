@@ -58,7 +58,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
 ## How to work (the owner's standing rules)
 - **Branches.** Work on your own branch `claude/<name>` and merge into the integration branch `claude/project-thread-ge1swr` (it publishes the site).
   Claude project threads since 22 Dec push only their own branch; one merge thread puts it on the integration branch (HANDOFF.md section 1).
-  Never push `main` directly; merge to `main` only when the owner says so. `main` holds the app and ships the live site (its 19 Dec merge, e216ef40, was intended: owner, 20 Dec).
+  Never push `main` directly; merge to `main` only when the owner says so. `main` holds the app and ships the live site; the live site's `/build-info.txt` names the release (25 Dec: fdd41c86, on his "Merge to main").
 - **One server gate; two more checks run on Actions only when someone starts them.** The workflows are `pages.yml` (build and publish), `bake.yml` (bakes the chart numbers, see Preview) and `gate.yml` (the server-side quality gate, `docs/ci-gate.md`: `npm run pre-push` plus the four core walks on runners, the result written on the commit as the gate/quality status; owner's audit H1, 20 Dec).
   By hand (his "All six", 22 Dec; docs/audit.md): `walk.yml` walks every slide of the preview on eight machines, and `engine.yml` runs the engine repository's checks for its merge proof. Neither gates a push. Nothing else runs tests there. Batch pushes: each deploy costs storage.
 - **Tests are fast and targeted.** While iterating run the one test file you change (`node --test tests/talk-state.test.ts`, seconds). Never the whole suite in the cloud.
