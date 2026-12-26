@@ -36,7 +36,9 @@ export function examReadings(exam: ReturnType<typeof scopeExam>, opt: EndoOpt, p
   const nb = bandsPlaced(exam?.bands), present = !!vx?.present;
   const grade = vx?.grade.label ?? '—';
   const rest = pin?.d ?? vx?.d;
-  const diam = rest == null ? '—' : `${fmt(rest * (airRatio(vx?.air, opt.air) as number), 1)} mm`;
+  // (no varix, no size: the card never says "No varices" over a diameter, audit 25 Dec)
+  const absent = !!vx && !present && !pin;
+  const diam = rest == null || absent ? '—' : `${fmt(rest * (airRatio(vx?.air, opt.air) as number), 1)} mm`;
   const red = !vx ? '—' : !present ? W.red.none : (opt.red ?? vx.redWale) ? `${W.red.word}${W.red.more}` : W.red.none;
   const redOn = !!vx && red !== W.red.none;
   const inV = pin && Number.isFinite(pin.ptm) ? pin.ptm : vx?.ptm;
@@ -44,7 +46,7 @@ export function examReadings(exam: ReturnType<typeof scopeExam>, opt: EndoOpt, p
   const label = vx ? endoscopyLabel({ present, grade: grade === 'None' && present ? 'banded' : grade, diam, red: redOn, bands: nb }) : W.viewAria;
   return {
     present, grade, sev: grade === 'Small' ? 'caution' : grade === 'None' || !vx ? 'ok' : 'danger', diam,
-    wall: vx ? `${fmt(vx.w, 1)} mm` : '—', red, redOn, bands: nb, label,
+    wall: vx && !absent ? `${fmt(vx.w, 1)} mm` : '—', red, redOn, bands: nb, label,
     pressures: [pressure(inV), pressure(opt.air), pressure(inV == null ? undefined : inV - opt.air)],
   };
 }

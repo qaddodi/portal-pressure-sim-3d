@@ -13,7 +13,7 @@ export const KIDNEY: Readonly<Record<string, LearnerFields>> = {
       + 'in this patient from the day his diuretics stop. '
       + '¶ In these two men the renal sodium excretion depends on the sinusoidal gradient, which is the pressure that an HVPG measures, and on the filling of the '
       + 'arteries. The next two sections describe the studies that separated the two pressures. The “Inside the lobule: the site of each disease” talk shows where '
-      + 'each lesion lies.',
+      + 'each lesion lies. The urine sodium and renin readings are the model’s and are illustrative.',
   },
   dogs: {
     title: 'Intrahepatic pressure and sodium retention in dogs with cirrhosis',

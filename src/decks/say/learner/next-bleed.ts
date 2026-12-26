@@ -16,12 +16,13 @@ export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   bands: {
     title: 'Band ligation and the portal pressure',
-    line: 'EVL every {fact:bleed.range-2-to-4-weeks} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall, and the HVPG is '
-      + '{hvpg}, up from {hvpg@after}.',
+    line: 'EVL every {fact:bleed.range-2-to-4-weeks} until eradication shrinks the varices to {varix}. The portal pressure behind them does not fall, and in this model '
+      + 'the HVPG is {hvpg}, up from {hvpg@after}.',
     notes: 'Each band ligates a variceal column. The band strangulates the vein, and the banded tissue becomes necrotic and sloughs over the next days. An ulcer '
       + 'remains at the site. AASLD favors the 4-week interval, to let these ulcers heal. '
       + '¶ The varices are collaterals, and they carry portal blood to the systemic veins. When they are obliterated, this route for decompression is lost, and the '
-      + 'portal pressure in this patient rises slightly. The evidence for such a rise in patients is weak. Source: AASLD 2024 statement 20; Qiao 2015.',
+      + 'portal pressure in this model rises slightly. In patients the HVPG rises right after banding and is back to its earlier level {fact:band.hvpg-return} '
+      + '(Avgerinos 2004). Source: AASLD 2024 statement 20; Qiao 2015.',
   },
   slough: {
     title: 'Recurrence of varices after band ligation',
@@ -71,7 +72,7 @@ export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
   },
   both: {
     title: 'Carvedilol with band ligation',
-    line: 'EVL shrinks the varices to {varix}. On both treatments the HVPG is {hvpg}. This is a little above {hvpg@nsbb} on carvedilol alone, as banding closes a '
+    line: 'EVL shrinks the varices to {varix}. On both treatments the HVPG in this model is {hvpg}. This is a little above {hvpg@nsbb} on carvedilol alone, as banding closes a '
       + 'collateral, and below {hvpg@bands} on EVL alone.',
     notes: 'Compared with EVL alone, adding an NSBB lowered rebleeding in every subgroup and improved survival in Child–Pugh B and C. Source: Baveno VIII 4.8; AASLD '
       + '2024 statement 38.',
@@ -87,7 +88,7 @@ export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
     notes: 'The line in the figure runs through cirrhosis from mild to severe. Each point on it is the same patient at a different severity, after a year at steady '
       + 'state. The varix (left) and its wall stress as a fraction of the rupture stress (right) are plotted against the HVPG, as in the “Collaterals and varices” '
       + 'talk. The dots are the visits of this patient, along two paths. '
-      + '¶ On the EVL path, three sessions put the varix below the line, while the HVPG rises to {hvpg@bands}. Ten months later the bands have sloughed and the '
+      + '¶ On the EVL path, three sessions put the varix below the line, while the HVPG in this model rises to {hvpg@bands}. Ten months later the bands have sloughed and the '
       + 'varix is back on the line. On the carvedilol path, with EVL added, his HVPG is {hvpg@both} and the varix {varix@both}. Ten months later (the ring) the '
       + 'varix has regrown only to {varix@held}, because the portal pressure is lower. Real patients vary far more than this one patient. Source: Baveno VIII 4.8; '
       + 'AASLD 2024 p. 1193.',

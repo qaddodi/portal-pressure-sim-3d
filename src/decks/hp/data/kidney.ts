@@ -81,7 +81,8 @@ const DECK_DATA: CopiedDeck = {
     "liver stays near normal. His kidney excretes the sodium he eats, less what leaves by other routes, and he forms no ascites. The man with cirrhosis has " +
     "a similar portal pressure behind a sinusoidal block, and his kidney retains sodium the day his diuretics stop. The next two slides are the " +
     "studies that separated the two pressures. The model's kidney reads the sinusoidal gradient, the pressure an HVPG measures, together with the filling " +
-    "of the arteries; the {talk:lobule} talk shows where each lesion lies.",
+    "of the arteries; the {talk:lobule} talk shows where each lesion lies. The urine "
+     + "sodium and renin readings are the model's and are illustrative.",
    "ask": [
     "Why does the man with schistosomiasis not retain sodium, although his portal pressure is high?",
     "His block is presinusoidal, so the pressure inside the liver, which the investigators propose signals the kidney to retain sodium, stays near normal."

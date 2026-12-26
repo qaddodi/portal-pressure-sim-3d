@@ -48,7 +48,9 @@ import { useCase } from '../case/store.ts';
 import { useTreat } from '../treat/store.ts';
 import { caseBarUp, caseLift, useCaseRoom } from '../case/room.ts';
 import { boxesOf, figureRoom, panelReach, usePanelRoom } from '../surface/room.ts';
-import { lazyRetry } from '../../boot/lazy-retry.ts';
+import { lazyRetry, chunkProblem } from '../../boot/lazy-retry.ts';
+import { reloadKeepingState } from '../../boot/reload.ts';
+import { CardBoundary } from '../cards/CardBoundary.tsx';
 
 import { clock } from '../../clock/frame.ts';
 import { APP_TITLE, figureHeading } from '../a11y/page-headings.ts';
@@ -179,6 +181,17 @@ const KeptToast = memo(Toast);
 const KeptDiagnostics = memo(Diagnostics);
 const KeptDeckUiSlot = memo(DeckUiSlot);
 
+// (each control below has a net of its own, so one that throws never brings up the crash page mid-lecture; a menu or case also says so, with Reload)
+const sayStopped = (e: unknown, what: string): void => useShell.getState().say(chunkProblem(e, {}, what).text, 'bad', { label: 'Reload', run: () => { void reloadKeepingState(); } }, true);
+const sheetsFailed = (e: unknown): void => { const s = useShell.getState(); s.closeAll(); s.closeDialog(); sayStopped(e, 'This menu'); };
+const caseFailed = (e: unknown): void => sayStopped(e, 'The case');
+
+// (tried again when another sheet or dialog is asked for; a leaf, so the Shell is not drawn again for it)
+function SheetsNet() {
+  const asked = useShell((s) => `${s.sheet}:${s.dialog}:${Object.values(s.panels).join()}`);
+  return <CardBoundary name="sheets" resetKey={asked} onFail={sheetsFailed}><KeptSheetsSlot /></CardBoundary>;
+}
+
 export function Shell() {
   const probe = useRef<HTMLDivElement>(null);
   // (the bars are a talk's until the person's own patient is back under them: store.ts comingHome)
@@ -228,20 +241,22 @@ export function Shell() {
         <div ref={probe} aria-hidden="true" style={{ position: 'absolute', visibility: 'hidden', pointerEvents: 'none', paddingTop: 'var(--safe-t)', paddingRight: 'var(--safe-r)', paddingBottom: 'var(--safe-b)', paddingLeft: 'var(--safe-l)' }} />
         <div className={`app${thumb ? ' thumb' : ''}${view === 'sinusoid' ? ' sin-focus' : ''}${lensFixed}${sheetUp ? ' menu-sheet-open' : ''}${cardOver ? ' ac-over-pill' : ''}`
           + `${chartUp ? ' bt-up' : ''}${treatUp ? ' treat-up' : ''}${caseOn ? ' case-on' : ''}${testsCls}`} id="app" ref={appRef} inert={mode === 'deck'}>
-          <KeptTopBar />
+          <CardBoundary name="top-bar" resetKey={`${mode}:${view}`}><KeptTopBar /></CardBoundary>
           <main className={`stage-wrap${view === 'circuit' ? ' cmap' : ''}`} id="stageWrap" aria-label="Figure">
             <h2 className="sr-only">{figureHeading(view)}</h2>
-            <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView"><KeptZoomGroup /></div>
+            <div className={`stage-view${view === 'lobule' || view === 'sinusoid' ? ' in-lobule' : ''}`} id="stageView">
+              <CardBoundary name="zoom" resetKey={`${mode}:${view}`}><KeptZoomGroup /></CardBoundary>
+            </div>
             <KeptCredit />
-            <KeptDock thumb={thumb} caseOn={caseOn} />
-            {caseSeen && <Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense>}
+            <CardBoundary name="play-bar" resetKey={`${mode}:${view}`}><KeptDock thumb={thumb} caseOn={caseOn} /></CardBoundary>
+            {caseSeen && <CardBoundary name="case" resetKey={String(caseOn)} onFail={caseFailed}><Suspense fallback={null}><CaseUi thumb={thumb} /></Suspense></CardBoundary>}
           </main>
           {/* the Tests dock is a child of .app: the lifted stylesheets reach it through `.app.dock-open` (shell/InApp.tsx) */}
-          <KeptTestsSlot away={mode === 'deck'} />
+          <CardBoundary name="tests" resetKey={`${mode}:${testsCls}`}><KeptTestsSlot away={mode === 'deck'} /></CardBoundary>
         </div>
-        <KeptSheetsSlot />
-        <KeptToast />
-        <KeptDiagnostics />
+        <SheetsNet />
+        <CardBoundary name="note" resetKey={`${mode}:${view}`}><KeptToast /></CardBoundary>
+        <CardBoundary name="diagnostics" resetKey={mode}><KeptDiagnostics /></CardBoundary>
       </div>
       {/* (last, so their effects run after the app's own, as when they were the Shell's hooks) */}
       <FreeCamera />

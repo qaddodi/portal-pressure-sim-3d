@@ -175,7 +175,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "delta": "rise",
    "hvpgResp": "rise",
    "kicker": "How it works",
-   "notes": "In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In this patient the difference between the two widens as the sinusoidal "
+   "notes": "In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol (Aguilar-Olivos 2014). In this patient the difference between the two widens as the sinusoidal "
      + "resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. Baveno VIII prefers carvedilol in compensated cirrhosis "
      + "with clinically significant portal hypertension, to prevent decompensation, and it remains a choice with ascites and varices. Whenever systolic BP stays " +
      "{fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, "
@@ -348,7 +348,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "notes": "The hypotension must be persistent, and any one of the three findings is enough to hold carvedilol. Hemorrhage narrows the pulse pressure as stroke " +
      "volume falls, so arterial pressure falls and the "
      + "kidney's perfusion pressure and blood flow fall with it, which is why a large bleed puts the kidney at risk. If acute kidney injury develops, assess "
-     + "the blood loss and reassess after resuscitation before attributing the injury to HRS-AKI. She is still taking carvedilol here. Infection and "
+     + "the blood loss and reassess after resuscitation before attributing the injury to HRS-AKI. She was taking carvedilol when she bled; it is held while the bleeding is active. Infection and "
      + "overdiuresis can cause the same hypotension. Sources: Baveno VIII 4.6.",
    "ask": [
     "At what blood pressure is carvedilol held?",
@@ -446,7 +446,7 @@ const CARVEDILOL_DATA: CopiedDeck = {
    "site": "sin",
    "title": "She bleeds on carvedilol: is it stopped?",
    "line": "The bleeding source was esophageal varices. Baveno VIII makes carvedilol with endoscopic variceal ligation (EVL) first-line, even if she took carvedilol before. Three sessions shrink the varices to {varix}.",
-   "caveat": "Her systolic pressure is borderline. Only a persistent systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}, or HRS-AKI, holds carvedilol, so she stays on a low dose.",
+   "caveat": "Her systolic pressure is borderline. With the bleeding over, only a persistent systolic {fact:carvedilol.hold.sbp} or MAP {fact:carvedilol.hold.map}, or HRS-AKI, holds carvedilol, so she takes a low dose.",
    "notes": "Baveno VIII makes this rebleeding prevention a strong recommendation. The variceal bleed is her second decompensating event, so TIPS and liver transplantation "
      + "may also be considered, a weak recommendation. EVL obliterates the varix and carvedilol lowers the portal pressure that refills it. A patient who "
      + "cannot receive one of the two continues the other. Sources: Baveno VIII 4.8, 4.9, 4.10; AASLD 2024.",
