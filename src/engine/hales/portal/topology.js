@@ -150,9 +150,9 @@ const LIFTED_NODES = BASE_NODES.map((n) => ({ ...n, P: n.P + (CAVAL_ABOVE.has(n.
 /** @type {NetEdge[]} */
 const BASE_EDGES = [
   // Arterial supply
-  { id: 'A_SMA', from: 'AO', to: 'INT', Q: 10.0, kind: 'arteriole', tone: 'splanchnic', d: 7, label: 'Superior mesenteric artery' },
+  { id: 'A_SMA', from: 'AO', to: 'INT', Q: 8.0, kind: 'arteriole', tone: 'splanchnic', d: 7, label: 'Superior mesenteric artery' },
   { id: 'A_IMA', from: 'AO', to: 'COL', Q: 1.7, kind: 'arteriole', tone: 'splanchnic', d: 3.5, label: 'Inferior mesenteric artery' },
-  { id: 'A_SPL', from: 'AO', to: 'SPL', Q: 5.0, kind: 'arteriole', tone: 'splanchnic', d: 5, label: 'Splenic artery' },
+  { id: 'A_SPL', from: 'AO', to: 'SPL', Q: 7.0, kind: 'arteriole', tone: 'splanchnic', d: 5, label: 'Splenic artery' },
   { id: 'A_LGA', from: 'AO', to: 'STO', Q: 1.6, kind: 'arteriole', tone: 'splanchnic', d: 3, label: 'Left gastric artery' },
   { id: 'A_HEP', from: 'AO', to: 'HA', Q: 6.7, kind: 'artery', d: 5, label: 'Common hepatic artery' },
   // (A_HR and A_HL are the lobes' arterioles up to the arterial plexus, where most of the arterial resistance and the buffer response's tone sit, and also the lobar arteries
@@ -175,17 +175,17 @@ const BASE_EDGES = [
   { id: 'A_EPI', from: 'AO', to: 'EPI', Q: 0.8, kind: 'arteriole', tone: 'systemic', d: 2, label: 'Abdominal-wall arteries' },
 
   // Splanchnic venous drainage
-  { id: 'V_INT', from: 'INT', to: 'SMV', Q: 10.0, kind: 'vein', d: 6, vd: 9.5, bedP: 9.3, label: 'Jejunal & ileal veins' },
+  { id: 'V_INT', from: 'INT', to: 'SMV', Q: 8.0, kind: 'vein', d: 6, vd: 9.5, bedP: 9.3, label: 'Jejunal & ileal veins' },
   { id: 'V_COL', from: 'COL', to: 'IMV', Q: 1.7, kind: 'vein', d: 4, label: 'Colic veins' },
   { id: 'V_IMV', from: 'IMV', to: 'SV', Q: 1.7, kind: 'vein', d: 5, label: 'Inferior mesenteric vein' },
-  { id: 'V_SPL', from: 'SPL', to: 'SVD', Q: 5.0, kind: 'vein', d: 8, bedP: 9.1, label: 'Splenic vein (distal)' },
-  { id: 'SV_MID', from: 'SVD', to: 'SV', Q: 5.0, kind: 'vein', d: 8, label: 'Splenic vein (mid)' },
+  { id: 'V_SPL', from: 'SPL', to: 'SVD', Q: 7.0, kind: 'vein', d: 8, bedP: 9.1, label: 'Splenic vein (distal)' },
+  { id: 'SV_MID', from: 'SVD', to: 'SV', Q: 7.0, kind: 'vein', d: 8, label: 'Splenic vein (mid)' },
   { id: 'V_STO', from: 'STO', to: 'LGV', Q: 1.6, kind: 'vein', d: 3, label: 'Gastric veins' },
   // The stomach's other drainage, the short gastric veins into the splenic vein: shut (engine.js) until a Warren shunt ties off the coronary vein and
   // the stomach drains through the spleen to the renal vein instead. Modeled, not drawn (anatomy.js HIDDEN_EDGES).
   { id: 'V_STO_SG', from: 'STO', to: 'SVD', R: 2, kind: 'vein', d: 3, label: 'Short gastric veins' },
-  { id: 'SMV_CONF', from: 'SMV', to: 'CONF', Q: 10.0, kind: 'vein', d: 10, label: 'Superior mesenteric vein' },
-  { id: 'SV_CONF', from: 'SV', to: 'CONF', Q: 6.7, kind: 'vein', d: 8, label: 'Splenic vein (proximal)' },
+  { id: 'SMV_CONF', from: 'SMV', to: 'CONF', Q: 8.0, kind: 'vein', d: 10, label: 'Superior mesenteric vein' },
+  { id: 'SV_CONF', from: 'SV', to: 'CONF', Q: 8.7, kind: 'vein', d: 8, label: 'Splenic vein (proximal)' },
   { id: 'LGV_CONF', from: 'LGV', to: 'CONF', Q: 1.6, kind: 'vein', d: 4, label: 'Left gastric (coronary) vein' },
   { id: 'PV_TRUNK', from: 'CONF', to: 'PVH', Q: 18.3, kind: 'vein', d: 12, label: 'Portal vein' },
   { id: 'PVH_R', from: 'PVH', to: 'RPV', Q: 11.0, kind: 'vein', d: 9, label: 'Right portal vein' },
