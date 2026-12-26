@@ -4,6 +4,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
 import { SAY } from '../src/decks/say/index.ts';
+import { LEARNER } from '../src/decks/say/learner.ts';
+import { factText } from '../src/clinical/facts.ts';
 
 type Slide = Record<string, unknown> & { id: string; tiles?: string[]; key?: string[]; notes?: string; line?: string; title?: string; caveat?: string; ask?: string[]; caseQ?: string; tool?: { kind?: string } };
 type Deck = { id: string; slides: Slide[]; objectives?: string[]; checks?: string[][]; summary?: string };
@@ -77,6 +79,19 @@ test('the kidney talk stands on the blood pressure: a slide keys the MAP, the IA
   for (const s of k.slides) for (const key of s.key ?? []) assert.ok(['map', 'iap', 'asc', 'una', 'renin'].includes(key), `kidney/${s.id} keys ${key}`);
   const obj = k.objectives!.join(' ');
   assert.match(obj, /HRS-AKI/); assert.doesNotMatch(obj, /\bSBP\b/);
+});
+
+test('terlipressin for HRS-AKI: the US label\'s dose and its oxygen saturation warning come before Baveno VIII\'s infusion (his card of 25 Dec, "US label first")', () => {
+  const kidney = decks.find((d) => d.id === 'kidney')!, terli = kidney.slides.find((s) => s.id === 'terli')!;
+  const dose = factText('terlipressin.label.dose'), spo2 = factText('terlipressin.label.spo2');
+  const texts: [string, string][] = [['card', terli.line!], ['notes', terli.notes!], ['closing answer', kidney.checks!.find(([q]) => /HRS-AKI/.test(q!))![1]!],
+    ['printed line', LEARNER['kidney/terli']!.line!], ['say line', SAY.kidney!.terli!]];
+  for (const [name, t] of texts) {
+    const label = t.indexOf(dose), infusion = t.search(/infusion/);
+    assert.ok(label >= 0 && (infusion < 0 || label < infusion), `${name}: the label dose (${dose}) leads`);
+    if (name !== 'say line') assert.ok(t.includes(spo2), `${name}: not while the oxygen saturation is ${spo2}`);
+  }
+  for (const t of [terli.line!, terli.ask![1]!]) assert.ok(/boxed warning/.test(t) && t.includes(spo2), 'the card and its question name the boxed warning');
 });
 
 // (his "give both choices then", 23 Dec, replaces the 8 Dec "banding is usually preferred")

@@ -26,6 +26,19 @@ export const SLIDE_LIMITS: Readonly<Record<string, readonly LimitId[]>> = {
   'ncph/psvd-nodules': ['nrh-stiffness'],
   'ncph/psvd-nodules-trichrome': ['nrh-stiffness'],
   'ncph/nrh-no-ph': ['nrh-stiffness'],
+  // (csph-milder: once a talk, on the first slide that reads out the HVPG of the patient with CSPH; docs/decisions.md, 25 Dec 2026)
+  'carvedilol/start': ['csph-milder'],
+  'cause-treated/before': ['csph-milder'],
+  'circulation/define': ['csph-milder'],
+  'day/fluid': ['csph-milder'],
+  'doppler/relation': ['csph-milder'],
+  'hvpg/hvpg': ['csph-milder'],
+  'landmark-trials/predesci': ['csph-milder'],
+  'masld/alcohol': ['csph-milder'],
+  'recompensation/csph': ['csph-milder'],
+  'two-lesions/base': ['csph-milder'],
+  'varices/collat': ['csph-milder'],
+  'where-resistance/a1': ['csph-milder'],
 };
 
 

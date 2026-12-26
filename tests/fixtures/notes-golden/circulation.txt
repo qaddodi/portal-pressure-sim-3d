@@ -46,18 +46,18 @@ sheet 4 blank 3.3% fill 1.00
     div.col y225.5 h221.0 w90.0 "bile ductule, with lymphat"
       section.slide.cont y0.0 h138.6 w90.0 "bile ductule, with lymphat"
       section.slide.open y138.6 h82.3 w90.0 "Permeability of the sinuso"
-sheet 5 blank 5.7% fill 1.00
+sheet 5 blank 4.0% fill 1.00
   div.cols y0.0 h227.8 w185.9 "PV 20PV 21PV 22Fig. 9 Seen"
     div.col y0.0 h223.1 w90.0 "PV 20PV 21PV 22Fig. 9 Seen"
       section.slide.cont.open y0.0 h223.1 w90.0 "PV 20PV 21PV 22Fig. 9 Seen"
-    div.col y223.1 h212.0 w90.0 "The fluid leaves the liver"
+    div.col y223.1 h220.3 w90.0 "The fluid leaves the liver"
       section.slide.cont y0.0 h102.4 w90.0 "The fluid leaves the liver"
-      section.slide.open y102.4 h109.6 w90.0 "DefinitionDefinition of po"
-sheet 6 blank 3.9% fill 1.00
-  div.cols y0.0 h227.8 w185.9 "PV 20PV 21PV 22Fig. 11 Sho"
-    div.col y0.0 h224.2 w90.0 "PV 20PV 21PV 22Fig. 11 Sho"
-      section.slide.cont y0.0 h224.2 w90.0 "PV 20PV 21PV 22Fig. 11 Sho"
-    div.col y224.2 h219.4 w90.0 "Stages of compensated cirr"
+      section.slide.open y102.4 h117.9 w90.0 "DefinitionDefinition of po"
+sheet 6 blank 4.2% fill 1.00
+  div.cols y0.0 h227.9 w185.9 "PV 20PV 21PV 22Fig. 11 Sho"
+    div.col y0.0 h227.9 w90.0 "PV 20PV 21PV 22Fig. 11 Sho"
+      section.slide.cont y0.0 h227.9 w90.0 "PV 20PV 21PV 22Fig. 11 Sho"
+    div.col y227.9 h219.4 w90.0 "Stages of compensated cirr"
       section.slide y0.0 h219.4 w90.0 "Stages of compensated cirr"
 sheet 7 blank 6.9% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Flow, resistance and porta"

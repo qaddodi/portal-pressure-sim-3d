@@ -108,13 +108,13 @@ sheet 8 blank 5.3% fill 1.00
       section.slide.cont y0.0 h227.0 w90.0 "PV 20PV 21PV 22Fig. 16 Sho"
     div.col y227.0 h220.6 w90.0 "After TIPSHepatopetal left"
       section.slide.open y0.0 h220.6 w90.0 "After TIPSHepatopetal left"
-sheet 9 blank 3.5% fill 1.00
+sheet 9 blank 3.2% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 19 Doppler. Hepatopet"
-    div.col y0.0 h220.2 w90.0 "Fig. 19 Doppler. Hepatopet"
+    div.col y0.0 h224.0 w90.0 "Fig. 19 Doppler. Hepatopet"
       section.slide.cont y0.0 h123.2 w90.0 "Fig. 19 Doppler. Hepatopet"
-      section.slide.open y123.2 h97.1 w90.0 "SummaryPortal vein velocit"
-    div.col y220.2 h225.2 w90.0 "PV 20PV 21PV 22Fig. 20 Sho"
-      section.slide.cont.open y0.0 h225.2 w90.0 "PV 20PV 21PV 22Fig. 20 Sho"
+      section.slide.open y123.2 h100.9 w90.0 "SummaryPortal vein velocit"
+    div.col y224.0 h223.1 w90.0 "PV 20PV 21PV 22Fig. 20 Sho"
+      section.slide.cont.open y0.0 h223.1 w90.0 "PV 20PV 21PV 22Fig. 20 Sho"
 sheet 10 blank 3.7% fill 1.00
   div.cols y0.0 h227.8 w185.9 "QuestionA patient has an H"
     div.col y0.0 h217.8 w90.0 "QuestionA patient has an H"

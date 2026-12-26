@@ -20,8 +20,9 @@
 //                 The model clears all of it (engine ledger row tips.ascites.1mo.quiroga, marked "low": model 0 against 0.1 to 3 L), in 5 to 10 days in the histories.
 
 import { ascitesGrade } from '../engine/hales/portal/grades.js';
+import { factText } from './facts.ts';
 
-export type LimitId = 'bb-ascites' | 'terli-days' | 'tips-ascites' | 'nrh-stiffness';
+export type LimitId = 'bb-ascites' | 'terli-days' | 'tips-ascites' | 'nrh-stiffness' | 'csph-milder';
 
 /** The note's own opening, two words and a colon, in the caption's own ink: no chip, no badge. */
 export const LIMIT_LEAD = 'Model limit:';
@@ -32,6 +33,8 @@ export const LIMIT_WORDS: Readonly<Record<LimitId, string>> = {
   'terli-days': 'Terlipressin stays at full effect here. The data stop after hours.',
   'tips-ascites': 'TIPS clears all ascites here. Patients clear it slower, in part.',
   'nrh-stiffness': 'Nodules add no liver stiffness here. Patients can read stiffer than their scar explains.',
+  // (his card of 25 Dec 2026, docs/decisions.md: the one line with a figure, read from the facts table)
+  'csph-milder': `This HVPG is below the trial patients' mean of ${factText('csph.trials.hvpg')}.`,
 };
 
 /** The same four limits as the printed notes say them (owner, 15 Dec 2026, on the editorial review: "Print-only wording"; the slides keep LIMIT_WORDS). Each stands alone, beside the
@@ -41,6 +44,8 @@ export const LIMIT_PRINT: Readonly<Record<LimitId, string>> = {
   'terli-days': 'The full effect of terlipressin is extended here over several days for illustration. The hemodynamic measurements it rests on cover only the first hours after a dose.',
   'tips-ascites': 'Ascites resolves completely after the TIPS in this illustration. In practice, improvement after TIPS is often slower or incomplete.',
   'nrh-stiffness': 'Nodular regenerative hyperplasia adds no liver stiffness in this illustration. In patients the liver can be stiffer than its fibrosis explains.',
+  'csph-milder': `This illustrative patient has CSPH, but the HVPG is below the mean in the trials of compensated cirrhosis with CSPH: ${factText('csph.trials.hvpg')} `
+    + `in Villanueva 2016 and ${factText('csph.trials.hvpg-placebo')} in the placebo arm of PREDESCI.`,
 };
 
 /** The whole caption: the lead, then the words. */

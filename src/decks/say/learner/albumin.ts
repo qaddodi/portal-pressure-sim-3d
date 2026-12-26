@@ -44,13 +44,12 @@ export const ALBUMIN: Readonly<Record<string, LearnerFields>> = {
       + 'falls to {pv}. Baveno VIII pairs it with albumin.',
     notes: 'Constriction of the splanchnic arteries reduces the portal inflow. Terlipressin also constricts the systemic arteries, so the arterial pressure rises. The '
       + 'blood pressure alone does not show whether the renal function recovers. '
-      + '¶ The recommendation to pair terlipressin with albumin is LoE 1, strong. Terlipressin is preferably given as a continuous intravenous infusion starting at '
-      + '2 to 3 mg/24 h, which causes fewer adverse events than boluses. Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not '
-      + 'tolerated. Baveno VIII gives no albumin dose for this indication, and the AASLD 2021 dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose is '
-      + 'continued for the duration of therapy. '
-      + '¶ In the US the infusion is off label. The labeled dose is {fact:terlipressin.label.dose} as a slow IV bolus {fact:terlipressin.label.every}, reviewed on '
-      + 'day 4 against the creatinine, for no more than 14 days. It is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing '
-      + 'ischemia. '
+      + '¶ The recommendation to pair terlipressin with albumin is LoE 1, strong. The US label gives terlipressin {fact:terlipressin.label.dose} as a slow IV bolus '
+      + '{fact:terlipressin.label.every}, reviewed on day 4 against the creatinine, for no more than 14 days. It carries a boxed warning for respiratory failure, '
+      + 'and it is not started with an oxygen saturation {fact:terlipressin.label.spo2} or with ongoing ischemia. '
+      + '¶ Baveno VIII prefers a continuous intravenous infusion starting at 2 to 3 mg/24 h, which causes fewer adverse events than boluses and is off label in '
+      + 'the US. Norepinephrine is the alternative when terlipressin is unavailable, contraindicated or not tolerated. Baveno VIII gives no albumin dose for this '
+      + 'indication, and the AASLD 2021 dose of {fact:albumin.dose-1-gkg} on day 1 and then a daily dose is continued for the duration of therapy. '
       + HRS_AKI + ' '
       + 'Source: Baveno VIII 6.18 to 6.20; Liu 2025.',
   },

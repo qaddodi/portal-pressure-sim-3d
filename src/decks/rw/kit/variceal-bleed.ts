@@ -5,7 +5,7 @@ import { DRAWS } from '../../study-draws.ts';
 import { HRS_AKI } from '../../hrs-aki.ts';
 
 // The two patients' steps as the vital-sign flowsheet columns them: [the slide whose state it is, the column's name].
-const FIRST_BLEED: [string, string][] = [['before', 'Before'], ['tear', 'Rupture'], ['minutes', 'Later'], ['oct', '1 unit'], ['blood', '2 units']];
+const FIRST_BLEED: [string, string][] = [['before', 'Before'], ['tear', 'Rupture'], ['minutes', 'Later'], ['oct', '1 unit']];
 const SECOND_BLEED: [string, string][] = [['controlled', 'Day 2'], ['rebleed', 'Rebleed'], ['failure', 'Blood'], ['bridge', 'Balloon']];
 
 const VARICEAL_BLEED_DATA: CopiedDeck = {
@@ -253,9 +253,9 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Before endoscopy",
    "site": "sin",
    "title": "What goes in before the endoscopy?",
-   "line": "Octreotide, ceftriaxone and the first unit of red cells go in before endoscopy. He is transfused while still bleeding; his hemoglobin ({hb}) has not yet fallen. "
+   "line": "Octreotide, ceftriaxone and one unit of red cells go in before endoscopy. He is transfused while still bleeding; his hemoglobin ({hb}) has not yet fallen. "
      + "The blood pressure is {map}.",
-   "notes": "Start vasoactive therapy, antibiotics and the first unit of red cells together as soon as variceal bleeding is suspected, in an ICU or step-down unit. Intubate before endoscopy if "
+   "notes": "Start vasoactive therapy, antibiotics and one unit of red cells together as soon as variceal bleeding is suspected, in an ICU or step-down unit. Intubate before endoscopy if "
      + "consciousness is altered or hematemesis is active. Because the initial hemoglobin has not equilibrated, transfuse now, while he is still bleeding, and apply the restrictive threshold of "
      + "{fact:hemoglobin.thresholdof-7-gdl} once he is stable. With the unit, 1 L of crystalloid is infused.\n\nOctreotide (a somatostatin analogue), terlipressin and somatostatin all lower "
      + "portal pressure by cutting splanchnic inflow. Baveno VIII advises continuing the vasoactive drug for {fact:bleed.vasoactive.days} or until a TIPS, and allows stopping it as early as "
@@ -359,19 +359,13 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      + "tests adds volume of its own and can raise the portal pressure. The hemoglobin is not on the axis because it lags: it falls only with hemodilution, "
      + "hours after the blood is lost. Sources: Baveno VIII 5.4, 5.23; AASLD 2024 statement 28.",
    "ask": [
-    "His blood pressure is back to normal after two units, and his hemoglobin is 7.5 g/dL. Do you give a third unit?",
+    "His blood pressure is back to normal after one unit, and his hemoglobin is 7.5 g/dL. Do you give a second unit?",
     "No. He is at target; more volume raises the portal pressure and the risk of rebleeding for a smaller gain in blood pressure."
    ]
   },
   {
    "id": "blood",
    "sameAs": "oct",
-   "action": [
-    {
-     "kind": "infuse",
-     "fluid": "prbc"
-    }
-   ],
    "cam": "bleed",
    "tool": {
     "kind": "vitals",
@@ -392,8 +386,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
    "kicker": "Volume",
    "site": "sin",
    "title": "How much blood, and to what hemoglobin?",
-   "line": "A second unit raises the blood pressure to {map}. The hemoglobin lags: {hb} now, near {hbTo} after hemodilution. Once stable, transfuse at {fact:hemoglobin.lt-7-gdl} "
-     + "(Villanueva), aiming for 7 to 8 (Baveno VIII).",
+   "line": "He gets no second unit. The hemoglobin lags: {hb} now, near {hbTo} after hemodilution, inside the target. "
+     + "Once stable, transfuse at {fact:hemoglobin.lt-7-gdl} (Villanueva), aiming for 7 to 8 (Baveno VIII).",
    "notes": "The restrictive strategy (a target of {fact:hemoglobin.range-7-to-9-gdl} in the trial, about 7 in AASLD guidance) lowered rebleeding and death compared with a liberal one "
      + "(transfusing below {fact:hemoglobin.below-9-gdl}, to a target of 9 to 11). That was Villanueva's trial (NEJM 2013, 921 patients with upper gastrointestinal bleeding): "
      + "survival at 6 weeks was 95% with the restrictive strategy and 91% with the liberal one. The trial excluded massive bleeding. Overtransfusion returns "
@@ -907,12 +901,7 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     {
      "id": "oct",
      "kicker": "Drug and volume",
-     "title": "Octreotide, first unit"
-    },
-    {
-     "id": "blood",
-     "kicker": "Volume",
-     "title": "Second unit"
+     "title": "Octreotide, one unit"
     },
     {
      "id": "band",

@@ -236,7 +236,7 @@ test('the alarm arrow follows each vital\'s own definition: ▼ where a low valu
 test('the bleed talk\'s flowsheet: a column a step of each patient, every number printed once and never over another, nothing moving as it fills', async () => {
   const { loadSource } = await import('../src/decks/source.ts');
   const { flowsheetFrame } = await import('../src/ui/charts/vitals/flowsheet.ts');
-  type Sl = { id: string; tool?: { kind?: string; course?: [string, string][]; later?: boolean; target?: boolean } };
+  type Sl = { id: string; sameAs?: string; tool?: { kind?: string; course?: [string, string][]; later?: boolean; target?: boolean } };
   const slides = (await loadSource('variceal-bleed')).slides as Sl[];
   const cards = slides.filter((x) => x.tool?.course);
   assert.deepEqual(cards.map((x) => x.id), ['tear', 'minutes', 'blood', 'controlled', 'rebleed', 'failure', 'bridge']);
@@ -246,7 +246,8 @@ test('the bleed talk\'s flowsheet: a column a step of each patient, every number
     const course = sl.tool!.course!, ids = slides.map((x) => x.id);
     assert.ok(course.every(([id]) => ids.includes(id)), `${sl.id}: every column is a slide of the talk`);
     const now = course.reduce((best, [id], n) => (ids.indexOf(id) <= ids.indexOf(sl.id) ? n : best), 0);
-    assert.equal(course[now]![0], sl.id, `${sl.id}: the newest column is its own`);
+    // (a slide that shows another's state keeps that slide's column: "How much blood" stands on the one unit, his card of 25 Dec)
+    assert.equal(course[now]![0], sl.sameAs ?? sl.id, `${sl.id}: the newest column is its own`);
     const moments = course.map(([, name], n) => ({ name, fp: fpAt(n) }));
     eachLook((look) => {
       for (const w of [340, 378, 418, 484, 640]) {
@@ -271,6 +272,25 @@ test('the bleed talk\'s flowsheet: a column a step of each patient, every number
       }
     });
   }
+});
+
+test('the first patient gets one unit of red cells, and it leaves his hemoglobin inside the target the same slide teaches', async () => {
+  // (his card of 25 Dec 2026, "One unit only": two units ended above the 7 to 8 g/dL that "How much blood" teaches)
+  const { loadSource } = await import('../src/decks/source.ts');
+  const { chainResults } = await import('./chain-results.ts');
+  const { fact } = await import('../src/clinical/facts.ts');
+  const deck = await loadSource('variceal-bleed');
+  const slides = deck.slides as never as { id: string; action?: unknown; tool?: { course?: [string, string][] } }[];
+  const at = (id: string) => slides.findIndex((x) => x.id === id);
+  const units = (a: unknown) => [a].flat().filter((x) => (x as { fluid?: string } | undefined)?.fluid === 'prbc').length;
+  const first = slides.slice(0, at('controlled'));
+  assert.equal(first.reduce((n, x) => n + units(x.action), 0), 1, 'one unit in the first patient\'s course');
+  assert.deepEqual(slides[at('blood')]!.tool!.course!.map(([, name]) => name).filter((n) => /unit/.test(n)), ['1 unit']);
+  const res = await chainResults(slides as never, at('blood'));
+  const [lo, hi] = fact('hb.transfuse.target').value as readonly [number, number];
+  const after = Number(res[at('blood')]?.fp?.hbTo);
+  assert.ok(after >= lo && after < hi + 0.05, `his hemoglobin settles at ${after.toFixed(2)} g/dL, inside ${lo} to ${hi}`);
+  assert.equal(after, Number(res[at('oct')]?.fp?.hbTo), '"How much blood" shows the state after the one unit');
 });
 
 test('on paper the flowsheet fills the height it is asked for, and each patient prints the fullest chart once', async () => {

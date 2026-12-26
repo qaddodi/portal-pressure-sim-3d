@@ -10,6 +10,10 @@ import { SLIDE_LIMITS } from '../src/decks/overlay/limits.ts';
 import { COURSES } from '../src/ui/histories/courses.ts';
 import { HISTORIES } from '../src/ui/histories/index.generated.ts';
 import { LIMIT_WORDS, HISTORY_LIMITS, ORDER_LIMITS, limitLine, historyLimits, chapterLimits, isAscites, type LimitId } from '../src/clinical/model-limits.ts';
+import { factText } from '../src/clinical/facts.ts';
+import { loadSource } from '../src/decks/source.ts';
+import type { CopiedSlide } from '../src/decks/hp/types.ts';
+import { chainResults } from './chain-results.ts';
 
 const IDS = Object.keys(LIMIT_WORDS) as LimitId[];
 
@@ -23,7 +27,8 @@ test('a limit is one plain line: no number (a figure is typed once, in facts.ts)
   for (const id of IDS) {
     const line = limitLine(id);
     assert.match(line, /^Model limit: /, id);
-    assert.doesNotMatch(line, /\d/, `${id}: a number in a caption is a clinical figure`);
+    // (a figure read from the facts table is not typed here: the trials' mean HVPG, his card of 25 Dec 2026)
+    assert.doesNotMatch(line.split(factText('csph.trials.hvpg')).join(''), /\d/, `${id}: a number in a caption is a clinical figure`);
     assert.doesNotMatch(line, /AASLD|EASL|Baveno/, id);
     assert.ok(line.length <= 110, `${id}: ${line.length} characters`);
   }
@@ -56,6 +61,24 @@ test('every slide named by the table carries its line, on the last part of a cut
   // the terlipressin slide of the treatment talk carries it in its own copied words, and it is cut: the line stands on the part that holds the caveat
   const t = (await loadBuiltin('treatment'))!.slides.filter((s) => /^terli(-\d+)?$/.test(s.id));
   assert.ok(t.some((s) => String(s.caveat ?? '').includes(limitLine('terli-days'))), 'treatment/terli carries the terlipressin line');
+});
+
+test('the patient with CSPH: each talk that names the line says it once, on a slide whose patient reads the HVPG the line is about', async () => {
+  const line = limitLine('csph-milder');
+  assert.ok(line.includes(factText('csph.trials.hvpg')), 'the trials\' mean is the fact, not a typed number');
+  const keys = Object.entries(SLIDE_LIMITS).filter(([, ids]) => ids.includes('csph-milder')).map(([k]) => k);
+  assert.ok(keys.length >= 12, `${keys.length} talks carry it`);
+  assert.equal(new Set(keys.map((k) => k.split('/')[0])).size, keys.length, 'once a talk');
+  const mean = Number.parseFloat(factText('csph.trials.hvpg'));
+  for (const key of keys) {
+    const [deckId, slideId] = key.split('/') as [string, string];
+    const deck = (await loadBuiltin(deckId))!;
+    assert.equal(deck.slides.filter((s) => String(s.caveat ?? '').includes(line)).length, 1, `${key}: the line stands on one slide of the talk`);
+    const slides = (await loadSource(deckId)).slides as CopiedSlide[], at = slides.findIndex((s) => s.id === slideId);
+    const res = await chainResults(slides, at);
+    const here = res.slice(0, at + 1).map((r) => Number(r?.fp?.hvpg)).filter((h) => h >= 10 && h < mean);
+    assert.ok(here.length > 0, `${key}: by this slide the talk has shown a patient with CSPH whose HVPG is below ${mean}`);
+  }
 });
 
 test('every history chapter the table names is a chapter of that history, and every order key is one a change can have', () => {

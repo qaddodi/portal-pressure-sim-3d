@@ -65,7 +65,7 @@ sheet 4 blank 5.6% fill 1.00
     div.col y0.0 h18.6 w90.0 "In cirrhosis the activated"
       section.slide.cont.open y0.0 h18.6 w90.0 "In cirrhosis the activated"
     div.col y18.6 h0.0 w90.0 ""
-sheet 5 blank 7.5% fill 1.00
+sheet 5 blank 4.5% fill 1.00
   div.cols y0.0 h90.4 w185.9 "Because both the inflow an"
     div.col y0.0 h89.3 w90.0 "Because both the inflow an"
       section.slide.cont.open y0.0 h53.3 w90.0 "Because both the inflow an"
@@ -78,12 +78,12 @@ sheet 5 blank 7.5% fill 1.00
       div.plate-head y4.7 h0.0 w185.9 ""
       div.plate-body y7.8 h61.8 w185.9 fig 185.9x61.8 "PV 20PV 21PV 22aPV 20PV 21"
         figure.fig.group y0.0 h61.8 w185.9 "PV 20PV 21PV 22aPV 20PV 21"
-        div.plate-text y61.8 h35.6 w0.0 "Blood pressure—mmHg · HVPG"
-  div.cols y163.1 h64.7 w185.9 "Carvedilol is the preferre"
-    div.col y0.0 h60.5 w90.0 "Carvedilol is the preferre"
-      section.slide.cont.open y0.0 h60.5 w90.0 "Carvedilol is the preferre"
-    div.col y60.5 h37.3 w90.0 "The HVPG is measured here "
-      section.slide.cont.open y0.0 h37.3 w90.0 "The HVPG is measured here "
+        div.plate-text y61.8 h27.9 w0.0 "Carvedilol is the preferre"
+  div.cols y163.1 h64.7 w185.9 "This illustrative patient "
+    div.col y0.0 h56.0 w90.0 "This illustrative patient "
+      section.slide.cont.open y0.0 h56.0 w90.0 "This illustrative patient "
+    div.col y56.0 h55.9 w90.0 "AASLD 2024 gives a dose of"
+      section.slide.cont.open y0.0 h55.9 w90.0 "AASLD 2024 gives a dose of"
 sheet 6 blank 6.1% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 10 HVPG.Sources: Bave"
     div.col y0.0 h213.4 w90.0 "Fig. 10 HVPG.Sources: Bave"

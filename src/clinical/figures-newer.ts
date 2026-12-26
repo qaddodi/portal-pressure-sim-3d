@@ -324,4 +324,18 @@ export const NEWER = {
     scope: 'words',
     guard: ["less than 0\\.8% of"],
   },
+  "csph.trials.hvpg": {
+    text: "14.7 mmHg", value: 14.7, unit: "mmHg",
+    means: "In the 194 patients with compensated cirrhosis and clinically significant portal hypertension of Villanueva 2016, the mean HVPG was 14.7 mmHg.",
+    source: { doc: "Villanueva, Hepatology 2016", ref: "PMID 26422126: baseline hemodynamics of the patients with CSPH", quote: "HVPG (mm Hg) 14.7 ± 4.0" },
+    scope: 'words',
+    guard: ["14\\.7 mmHg"],
+  },
+  "csph.trials.hvpg-placebo": {
+    text: "14.8 mmHg", value: 14.8, unit: "mmHg",
+    means: "In the placebo arm of PREDESCI (101 patients with compensated cirrhosis and clinically significant portal hypertension), the mean HVPG at baseline was 14.8 mmHg.",
+    source: { doc: "PREDESCI (Villanueva, Lancet 2019)", ref: "PMID 30910320: baseline HVPG of the placebo arm", quote: "Placebo 14·8 (14 to 16)" },
+    scope: 'words',
+    guard: ["14\\.8 mmHg"],
+  },
 } as const satisfies Record<string, Fact>;

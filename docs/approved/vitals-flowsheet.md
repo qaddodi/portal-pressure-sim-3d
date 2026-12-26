@@ -4,7 +4,7 @@ His words: "For the acute variceal bleed talk I think the data card with vitals 
 Built on his delegation, not yet seen by him. `src/ui/charts/vitals/flowsheet.ts`; a slide asks with `tool: { kind: 'vitals', course, later?, target? }`.
 
 Traits:
-1. A bedside flowsheet: one column a step of the bleed (Before, Rupture, Later, 1 unit, 2 units; then Day 2, Rebleed, Blood, Balloon), filling in as the talk goes.
+1. A bedside flowsheet: one column a step of the bleed (Before, Rupture, Later, 1 unit; then Day 2, Rebleed, Blood, Balloon; his card of 25 Dec, "One unit only", took the "2 units" column out), filling in as the talk goes.
 2. Three strips: heart rate (dots and line), blood pressure (a bar from diastolic to systolic, the mean across it), hemoglobin. Every mark carries its number; no axis.
 3. Columns and scales are sized for the whole course, so nothing moves as it fills. The step now stands on a soft ground with larger numbers.
 4. Hemoglobin by 48 h is a dashed fall to its own column, only once the talk has asked about it (`later`). The 7 to 8 target is shaded on the transfusion slide (`target`).
