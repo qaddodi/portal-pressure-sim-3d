@@ -13,6 +13,7 @@ test('with no baked numbers no printed picture carries the "working this out" wo
     const { WAIT_WORDS } = await server.ssrLoadModule('/src/ui/charts/fit.ts');
     const d = await reg.loadBuiltin('ascites');
     const charts: Map<string, string[]> = await nc.deckCharts(d);
+    assert.ok([...charts.values()].flat().length > 4, `${[...charts.values()].flat().length} printed pictures read`);
     const bad = [...charts].flatMap(([id, a]) => a.filter((s) => s.includes(WAIT_WORDS)).map(() => id));
     assert.deepEqual(bad, [], `slides that print the waiting words: ${bad.join(', ')}`);
   } finally { delete process.env.PPS_NO_BAKED; await server.close(); }

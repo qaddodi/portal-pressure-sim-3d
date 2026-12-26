@@ -16,5 +16,6 @@ test('every deck with a live control is in one share', async () => {
     const d = await loadSource(id);
     if (d.slides.some((s) => { const c = controlsOf(s); return !!(c?.compare || c?.whatIf); })) have.push(id);
   }
+  assert.ok(have.length > 30, `${have.length} decks with a live control`);
   assert.deepEqual([...SHARES.flat()].sort(), have.sort());
 });

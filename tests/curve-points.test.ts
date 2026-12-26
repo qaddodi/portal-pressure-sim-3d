@@ -75,15 +75,18 @@ export function chartValue(entry: string, spec: Spec): { value: number } | { ski
 
 test('every number read off a chart says how it is read, and says what the chart draws', () => {
   const bad: string[] = [];
+  let judged = 0;
   for (const e of curveEntries) {
     const spec = points[e];
     if (!spec || typeof spec === 'string') { bad.push(`${e}: not in tests/curve-points.json (say how it is read off the chart)`); continue; }
     const r = chartValue(e, spec);
     if ('error' in r) { bad.push(`${e}: ${r.error}`); continue; }
     if ('skip' in r) continue;
+    judged++;
     const typed = e.split(' | ').at(-1)!.split(' ')[0]!.replace(/^[^\d−-]+/, '');
     if (!says(typed, r.value, !!spec.about)) bad.push(`${e}: the chart gives ${r.value.toFixed(2)} (${spec.kind}${spec.about ? ', about' : ''})`);
   }
+  assert.ok(judged > 4, `${judged} numbers held to their chart`);
   assert.deepEqual(bad, [], 'a number the words read off the chart is not the chart\'s: write the chart\'s number (or move the entry off "curve" with its reason)');
   assert.deepEqual(Object.keys(points).filter((k) => !k.startsWith('_') && !curveEntries.includes(k)), [], 'these entries are no longer a curve number: take them off tests/curve-points.json');
 });

@@ -43,6 +43,7 @@ test('Landmark trials 3: the beta-blocker response moves the words, the callouts
   const ownText = valueText('hvpg', results[i]!.fp);
   useVariant.getState().set(key, null, null);
   assert.equal(withVariant(deck.id, results), results, 'nothing pressed: the same results back');
+  assert.ok(ctl.opts.filter((x) => !x.own).length > 1, `${ctl.opts.filter((x) => !x.own).length} buttons to press`);
   for (const o of ctl.opts.filter((x) => !x.own)) {
     const got = await variantStateOf(nodeSeq, new Map(), { slideKey: key }, o, results[i], undefined);
     assert.ok(got?.state, `${o.label}: a state`);

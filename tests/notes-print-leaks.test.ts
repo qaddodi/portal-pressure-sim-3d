@@ -18,6 +18,7 @@ import type { TextShape } from '../src/ui/charts/scene.ts';
 const words = (f: { shapes: readonly { k: string }[] }): string => (f.shapes as readonly TextShape[]).filter((s) => s.k === 'text').map((s) => s.s).join(' | ');
 
 test('a monitor on paper, before the tip is in, never says it is waiting', () => {
+  assert.ok((SCRIPT_IDS as string[]).length > 2, `${(SCRIPT_IDS as string[]).length} monitor scripts`);
   for (const id of SCRIPT_IDS as string[]) {
     const S = scriptById(id) as { win: number[] } | null;
     assert.ok(S, id);
@@ -62,6 +63,7 @@ function fibro(whoseMap: (s: { title: string }, zone: string) => { named: string
 test('no talk says the ascitic protein is high in sinusoidal obstruction syndrome, or tells it from cirrhosis by the protein', async () => {
   const ids = [...new Set([...builtinDecks().map((d) => d.id), ...lazyDecks().map((d) => d.id)])];
   const bad: string[] = [];
+  let read = 0;
   for (const id of ids) {
     const d = textbookDeck((await loadBuiltin(id))!);
     // (a slide's line and notes are read by sentence, a sentence with the ones either side of it; a question with its answer is one unit: they stand apart on the page)
@@ -69,11 +71,13 @@ test('no talk says the ascitic protein is high in sinusoidal obstruction syndrom
     const units = [...flows.map((t) => t.split(/(?<=[.?!])\s+/)), ...d.checks, ...d.slides.map((s) => s.ask ?? [])].map((u) => u.filter(Boolean));
     for (const sens of units) {
       for (const [i, sen] of sens.entries()) {
+        read++;
         const near = [sens[i - 1], sen, sens[i + 1]].filter(Boolean).join(' ');
         const claim = /protein-rich|high (?:total )?protein|sinusoids still leak/i.exec(sen)?.[0];
         if (claim && /sinusoidal obstruction|\bSOS\b/i.test(near) && !/\bvar(?:y|ies)\b|low one|low protein/i.test(near)) bad.push(`${id}: "${claim}" in ${near.slice(0, 160)}`);
       }
     }
   }
+  assert.ok(read > 6500, `${read} sentences read`);
   assert.deepEqual(bad, [], 'SOS ascitic protein varies (Liu, BMC Gastroenterol 2020, PMID 32019495): say so, or leave the protein out');
 });

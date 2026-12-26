@@ -28,12 +28,14 @@ test('every reading in mmHg is whole on paper, a gradient as a station; the app 
 test('no talk\'s printed notes print a pressure or a gradient with a decimal: words, keys, readouts, labs and tables', async () => {
   const ids = [...new Set([...builtinDecks().map((x) => x.id), ...lazyDecks().map((x) => x.id)])];
   const bad: string[] = [];
+  let readings = 0, cells = 0;
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
     const fps = d.slides.map(() => fp);
     const text = words(handoutHTML(d, fps)), typed = JSON.stringify([d, d.slides.map((x) => learnerSlide(id, x))]);
     // (the wedged and the sinusoidal pressure a slide's line sets side by side keep a tenth each, 18 Dec: tokens.ts TENTHS_PAIR)
     const pair = d.slides.some((x) => hasTenthsPair(x.line ?? ''));
+    readings += [...text.matchAll(/\d\s*mmHg/g)].length;
     const at = (i: number, n: number): string => text.slice(Math.max(0, i - 50), i + n).replace(/\s+/g, ' ');
     // (a decimal beside mmHg, never a resistance's "mmHg per L/min"), unless the talk types that number itself
     const ownNumber = (n: string): boolean => new RegExp(`(?<![\\d.])${n.replace('.', '\\.')}(?![\\d])`).test(typed);
@@ -50,9 +52,12 @@ test('no talk\'s printed notes print a pressure or a gradient with a decimal: wo
     const units = [...(/<tr class="tu">[\s\S]*?<\/tr>/.exec(table)?.[0] ?? '').matchAll(/<th[^>]*>([^<]*)<\/th>/g)].map((m) => m[1]!).slice(1);
     const ref = /<tr class="ref">([\s\S]*?)<\/tr>/.exec(table)?.[1] ?? '';
     for (const [i, c] of [...ref.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)].map((m) => m[1]!.replace(/<[^>]+>/g, '')).entries()) {
+      if (units[i] === 'mmHg') cells++;
       if (units[i] === 'mmHg' && /\d\.\d/.test(c)) bad.push(`${id}: table ${heads[i]} ${c}`);
     }
   }
+  assert.ok(readings > 600, `${readings} readings in mmHg read`);
+  assert.ok(cells > 75, `${cells} reference cells in mmHg read`);
   assert.deepEqual(bad, []);
 });
 
