@@ -5,7 +5,7 @@ name: Walk
 run-name: Walk ${{ inputs.sizes || 'iphone' }} ${{ inputs.tag }}
 
 on:
-  # (a change to this file sets the machines up and stops: GitHub lists a workflow for starting by hand only once it has run)
+  # (a change to this file makes a run with every job skipped: GitHub lists a workflow for starting by hand only once it has run)
   push:
     branches: ['claude/**']
     paths: ['.github/workflows/walk.yml']
@@ -29,6 +29,8 @@ permissions:
 
 jobs:
   walk:
+    # (a push that edits this file starts no machine)
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -56,7 +58,6 @@ jobs:
           npm install --prefix ~/walk-tools --no-audit --no-fund playwright@1.63.0
           npx --prefix ~/walk-tools playwright install --only-shell chromium
       - name: Walk this share
-        if: github.event_name == 'workflow_dispatch'
         env:
           SIZES: ${{ inputs.sizes || 'iphone' }}
           TALKS: ${{ inputs.talks }}

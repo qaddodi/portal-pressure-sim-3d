@@ -39,7 +39,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   each generator writes the engine commit it was made at (`tests/fixtures/pin-stamps.json`, or its own stamp), `npm run repin -- --check` lists the stale ones, and `tests/pin-stamps.test.ts` fails while one is stale.
   A new `scripts/gen-*.mjs` must go in `DERIVED` (and stamp itself) or in `NOT_PIN_DERIVED` with the reason. Never edit a stamp.
 - **Numbers have not moved since the last reviewed diff.** The recorded numbers (`tests/fixtures/*-numbers*.json`, `tests/engine-numbers.test.ts`) are this app's own baseline: they catch a change, not a wrong value.
-  Whether the model agrees with published studies is judged by the validation ledger in the engine repository `hales-engine`, which this app's gate does not read.
+  Whether the model agrees with published studies is judged by the validation ledger in the engine repository `hales-engine`; the pin move records its verdicts in `src/engine/LEDGER.json` and `tests/engine-pinned.test.ts` holds the binding rows.
   When the engine deliberately moves on they are recorded from the engine by `repin` (every deck, every slide; `tests/engine-departures.ts`), never by hand; `tests/engine-departures.test.ts` fails until they are.
 - **A clinical number is typed once (`docs/clinical-facts.md`).** Every dose, duration, threshold and definition lives in `src/clinical/facts.ts` with its source statement
   and is read with `{fact:key}` in a deck's words, say lines and About, or `factText('key')` in code. `tests/clinical-facts.test.ts` fails when a fact's typed form appears outside the table,
@@ -77,7 +77,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   A test over 30 s is named: fix that test (build once, share the scene, lay in the baked plan). `npm run test:time tests/x.test.ts` records a file's seconds in `tests/timings.json`.
   `npm run new-failures` (`scripts/new-failures.mjs`) lists only the failures that are new since the last full run by hand (`scripts/tests-daily.mjs`).
 - **From code to his phone is fast** (owner, 23 Nov). Push as soon as the gate is green, then run `node scripts/preview-live.mjs`: it polls `/preview/build-info.txt` until it names your commit
-  (or a later one that contains it), up to 5 minutes. Say "live" only when it prints `live: <commit>`; on `NOT LIVE` report that and what the preview serves.
+  (or a later one that contains it), up to 11 minutes. Say "live" only when it prints `live: <commit>`; on `NOT LIVE` report that and what the preview serves.
   A host that cannot reach `qaddodi.github.io` cannot say "live": say "pushed, not yet seen". Never run `npm run build` in a thread for the bakes: they are the deploy's job (the one build check is in HANDOFF.md section 2).
 - **Every push is reported** to the owner: the hash, what was wrong, how it was fixed, how to test it, what could still be wrong.
 - **Layout checks.** For card sizes, placement, clipping, overlap, covered text, labels and menus, node layout tests (`planLayout`, `tests/audit-card-layout.test.ts`, about 1 s) come first.

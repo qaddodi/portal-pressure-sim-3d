@@ -22,16 +22,19 @@ const TEACHES: Record<string, Record<string, string>> = {
 };
 
 test('in Meso-Rex and Ascites the level tab stands on the slides that teach a level and on no other', () => {
+  let looked = 0;
   for (const [id, lessons] of Object.entries(TEACHES)) {
     const deck = byId(id);
     for (const s of deck.slides) {
       const tab = tabOf(deck, s);
+      looked++;
       if (s.id in lessons) {
         assert.ok(tab, `${id}/${s.id} teaches the ${lessons[s.id]} level and shows its tab`);
         assert.equal(tab!.site, lessons[s.id], `${id}/${s.id}`);
       } else assert.equal(tab, null, `${id}/${s.id} does not teach a level, so it shows the deck's tab (it showed ${tab?.name})`);
     }
   }
+  assert.ok(looked > 30, `${looked} slides looked at`);
 });
 
 test('a slide with no level tab shows the deck\'s name tab (these decks have one)', () => {

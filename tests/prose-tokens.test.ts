@@ -123,6 +123,7 @@ test('a reading in prose never prints a tile\'s word; a tile still does', () => 
 
 test('every slide\'s words, notes and question, and every compare button\'s words, read as sentences in every state they are shown in', async () => {
   const eng = nodeEngine(), bad: string[] = [];
+  let texts = 0;
   try {
     for (const id of SOURCE_IDS) {
       const copied = await loadSource(id), deck = toDeck(copied as never);
@@ -131,6 +132,7 @@ test('every slide\'s words, notes and question, and every compare button\'s word
       const byId = new Map(deck.slides.map((s, i) => [s.id, i]));
       const fpAt = (sid: string): Fp | null => fps[byId.get(sid) ?? -1] ?? null;
       const check = (where: string, text: string | undefined, fp: Fp | null, before: Fp | null = null) => {
+        if (text) texts++;
         if (text) for (const b of [...proseFaults(text, fp, fpAt), ...signFaults(text, fp, fpAt, before)]) bad.push(`${id}/${where}: ${b}`);
       };
       const buttons = await pressedStates(deck, copied, results, eng.sequence, asks);
@@ -148,5 +150,6 @@ test('every slide\'s words, notes and question, and every compare button\'s word
       deck.checks.forEach(([q, a], n) => { check(`check ${n + 1}`, q, last); check(`check ${n + 1} answer`, a, last); });
     }
   } finally { eng.dispose(); }
+  assert.ok(texts > 2300, `${texts} texts read`);
   assert.deepEqual(bad, [], 'write the reading the sentence means (the PSG after a stent: {ppg}), or words that read with the state');
 });

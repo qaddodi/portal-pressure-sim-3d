@@ -15,6 +15,7 @@
 // After a sync it also prints what the engine moved between the old pin and the new one: the commits, and the readings that changed in the engine's golden table
 // (hales-engine test/golden-numbers.json), so the move is read, not just recorded.
 import { execFileSync, spawnSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { DERIVED, ROOT, pinNow, stampOf } from './pin-derived.mjs';
 
@@ -48,6 +49,8 @@ if (has('--check')) {
 // 1. the sync (only when a ref is named: a bare `repin` works on the pin as it stands)
 const ref = arg('--engine-ref');
 const oldPin = pinNow();
+const ledger = () => { try { return JSON.parse(readFileSync(resolve(root, 'src/engine/LEDGER.json'), 'utf8')); } catch { return null; } };
+const oldLedger = ledger();
 if (ref && !has('--plan')) {
   const pass = ['--engine-ref', ref, ...(arg('--engine') ? ['--engine', /** @type {string} */ (arg('--engine'))] : []), ...(has('--allow-unmerged') ? ['--allow-unmerged'] : []),
     ...(has('--no-fetch') ? ['--no-fetch'] : [])];
@@ -55,6 +58,15 @@ if (ref && !has('--plan')) {
   const r = spawnSync(process.execPath, [resolve(root, 'scripts/sync-engine.mjs'), ...pass], { cwd: root, stdio: 'inherit' });
   if (r.status !== 0) { console.error('repin: the sync failed; nothing was made again'); process.exit(r.status || 1); }
   report(oldPin, pinNow());
+  ledgerMoves(oldLedger, ledger());
+}
+
+/** The rows whose verdict against their study the move changed. */
+function ledgerMoves(/** @type {any} */ was, /** @type {any} */ now) {
+  if (!was || !now) { console.log('(no ledger on one side of the move: nothing to compare)'); return; }
+  const moved = Object.keys({ ...was.rows, ...now.rows }).filter((id) => was.rows[id] !== now.rows[id]);
+  console.log(`\n== against the studies: ${moved.length} row(s) changed verdict`);
+  for (const id of moved) console.log(`  ${id}: ${was.rows[id] ?? 'new'} -> ${now.rows[id] ?? 'gone'}${now.binding.includes(id) ? ' (binding)' : ''}`);
 }
 
 /** What the engine moved between two pins: its commits and the golden readings that changed (from the engine checkout the sync read). */

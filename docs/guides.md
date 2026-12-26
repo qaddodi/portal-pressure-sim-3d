@@ -3,10 +3,10 @@
 Two PDFs for the beta testers of the 3D app, served under stable names that testers get as links:
 
 - `/guides/beta-start-guide.pdf` (Letter, 2 pages) and `/guides/beta-start-guide-iphone.pdf` (iPhone, 6 pages), and the same under `/preview/guides/`.
-- Their source is `public/guides/` (Vite copies `public/` into the build). The offline worker does not hold them (`scripts/pwa.mjs`: two 2.6 MB files testers open from a link).
+- Their source is `public/guides/` (Vite copies `public/` into the build). The offline worker does not hold them (`scripts/pwa.mjs`: two files of about 1 MB testers open from a link).
 
 > **Since 28 Nov 2026 `scripts/copy-guides.py` is retired** (`docs/retired-copy-scripts.md`). The two PDFs in `public/guides/` are this repo's own
-> and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. Since 1 Dec both guides name the Tests tabs alike, with the app's own labels (`src/ui/tests/panes.ts` SHORT: Pressure, IR, Doppler, Endoscopy, Ascites,
+> and are changed directly; the words they must carry are in `tests/fixtures/guides-edits.json` (moved from `scripts/`), which `tests/guides.test.ts` reads. Since 1 Dec both guides name the Tests tabs alike, with the app's own labels (`src/ui/tests/panes.ts` SHORT: Pressure, IR, Doppler, Endoscopy, Ascites, Kidney,
 > FibroScan, Readouts and Trials); the iPhone guide said Scope and Fibro before. `scripts/capture-guide-shots.mjs` still takes the pictures (a headless run: ask the owner first).
 
 ## The words (4 Dec 2026)

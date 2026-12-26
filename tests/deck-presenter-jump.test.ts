@@ -23,11 +23,14 @@ test('the slide list groups the stops under their kicker, a new group wherever t
 
 test('a slide cut into several for a screen never stands in the list as two rows with one name, on any talk and any screen', async () => {
   assert.deepEqual(listTitles([{ title: 'A' }, { title: 'B' }, { title: 'B' }, { title: 'B' }, { title: 'C' }]), ['A', 'B', 'B (continued)', 'B (continued)', 'C']);
+  let judged = 0;
   for (const [cls, table] of Object.entries(CUTS)) for (const key of Object.keys(table).filter((k) => k.startsWith('circulation/'))) {
     const cut = amendSplitPages(await loadSource('circulation', false), { ...SPLIT_PAGES, [key]: table[key]!.n });
     const names = listTitles(cut.slides.map((s) => ({ title: String(s.title) })));
     assert.equal(new Set(names).size, names.length, `${cls}: ${key}`);
+    judged++;
   }
+  assert.ok(judged > 1, `${judged} cuts listed`);
 });
 
 test('with the list open only G, Esc, Up and Down are the list\'s: Esc and G shut it, everything else is left to the focused title', () => {

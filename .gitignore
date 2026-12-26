@@ -28,3 +28,10 @@ src/engine/.hales-prev-*
 
 # (npm run tap-hunt writes its result here by default)
 /tap-hunt.json
+
+# (local secrets and scratch work never go to this public repository)
+.env
+.env.*
+*.local
+.scratch/
+coverage/

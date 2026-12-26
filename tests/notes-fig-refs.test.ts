@@ -7,6 +7,7 @@ import { handoutHTML } from '../src/ui/deck/handout.ts';
 
 test('every talk: a printed "Fig. N" in the words names the guideline it belongs to', async () => {
   const bad: string[] = [];
+  let cited = 0;
   for (const id of deckOrder()) {
     const d = (await loadBuiltin(id))!;
     const text = handoutHTML(d, []).replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
@@ -14,9 +15,11 @@ test('every talk: a printed "Fig. N" in the words names the guideline it belongs
       if (/^\W*Sources?:/.test(sentence)) continue;
       for (const m of sentence.matchAll(/\bFigs?\. \d/g)) {
         const before = sentence.slice(0, m.index);
+        cited++;
         if (!/(?:Baveno VIII|AASLD 2024|its|supplement) ?$/.test(before)) bad.push(`${id}: ${sentence.slice(Math.max(0, m.index! - 50), m.index! + 20)}`);
       }
     }
   }
+  assert.ok(cited > 5, `${cited} figure citations judged`);
   assert.deepEqual(bad, [], 'a figure cited without its source reads as the notes\' own');
 });
