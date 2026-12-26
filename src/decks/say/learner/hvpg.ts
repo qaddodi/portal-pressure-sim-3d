@@ -56,7 +56,7 @@ export const HVPG: Readonly<Record<string, LearnerFields>> = {
       + '¶ When the HVPG has not been measured, vibration-controlled transient elastography (VCTE) can be used. An LSM {fact:lsm.rulein} rules in CSPH only in viral '
       + 'or alcohol-related cACLD and in MASLD-related cACLD with {fact:lsm.rulein.bmi}. For other etiologies, or when the BMI is 30 or higher, the stiffness '
       + 'pathway is followed. An LSM {fact:lsm.ruleout} with platelets {fact:lsm.ruleout.platelets} rules out CSPH. Source: AASLD 2024 3 and 4; Baveno VIII 1.14 to '
-      + '1.16, 2.5, 3.13, 5.31; Feu 1995.',
+      + '1.16, 2.5, 3.13, 5.31; Feu 1995; Reverter 2019.',
   },
   'hvpg-paper': {
     title: 'HVPG and variceal bleeding in 93 patients',

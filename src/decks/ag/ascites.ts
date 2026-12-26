@@ -216,7 +216,7 @@ const ASCITES_DATA: CopiedDeck = {
    "site": "sin",
    "title": "How fast does the ascites build?",
    "line": "As fibrosis advances, sinusoidal pressure rises and lymph production exceeds lymphatic capacity. "
-    + "Ascites accumulates in the peritoneal cavity, and renal sodium and water retention keeps supplying the fluid.",
+    + "Ascites accumulates in the peritoneal cavity, and renal sodium and water retention keeps supplying the fluid. The model speeds up this course.",
    "notes": "The model generates ascites from sinusoidal pressure and serum albumin; its kidney balances sodium and has no filtration rate or creatinine. The "
      + "time-lapse runs the model's disease clock over two months: cirrhosis advances and serum albumin falls from 4.0 to 2.8 g/dL over 60 days, without "
      + "diuretics. Sinusoidal pressure rises from {sin@start} to {sin}. The lymphatics dilate and carry more, yet the ascites reaches several liters. The "
@@ -493,7 +493,7 @@ const ASCITES_DATA: CopiedDeck = {
     + "A low SAAG with a high protein points to peritoneal disease: peritoneal carcinomatosis, tuberculous peritonitis, pancreatic ascites. "
     + "A low SAAG with a low protein is rare: nephrotic syndrome. Portal vein thrombosis and presinusoidal disease have no point here. "
     + "They cause ascites less often, and the sinusoids, downstream of the resistance at near-normal pressure, do not explain it when they do (see Portal vein clots and Presinusoidal PH). "
-    + "In one series of portal vein thrombosis without cirrhosis, the SAAG was high in every tapped patient (14 of 14; Spaander 2010). The points are the model's patients.",
+    + "In one series of portal vein thrombosis without cirrhosis, the SAAG was high in every patient sampled (14 of 14; Spaander 2010). The points are the model's patients.",
    "ask": [
     "SAAG 0.6 g/dL, total protein 4.2 g/dL and weight loss. What is likely, and what next?",
     "Peritoneal carcinomatosis or tuberculous peritonitis: cytology, adenosine deaminase, peritoneal biopsy."

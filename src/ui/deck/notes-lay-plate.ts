@@ -4,7 +4,7 @@ import {
   roomOf, sentencesOf,
 } from './notes-wrap.ts';
 import {
-  BESIDE_SKIP, CROWD_PAIRS, FREE_SHARE, GROUP_TALL_SHARE, GROW_MM, LEAD_LINES, MAX_FIG_SHARE, PANEL_MIN_SHARE, SHRINK_KEEP, SIDE_FIG_SHARE,
+  BESIDE_SKIP, CROWD_PAIRS, FREE_SHARE, GROUP_TALL_SHARE, GROW_MM, LEAD_LINES, LIFT_MIN_MM, MAX_FIG_SHARE, PANEL_MIN_SHARE, SHRINK_KEEP, SIDE_FIG_SHARE,
   SIDE_W_SHARE, SNUG_MM, SNUG_TRIES, type Took, type Try, type Unit, WORDS_MM, gridShift, joined, panelShare, plateShare, restUnits, wideOf,
   wordBits,
 } from './notes-lay-base.ts';
@@ -43,7 +43,32 @@ export function installPlate(ctx: LayCtx): void {
       ctx.sheet.insertBefore(b, ctx.tail());
       ctx.newRegion();
     }
+    // (words do not wait to start level with the picture: where the column they stand in ends short over the plate, they follow it up, and only pictures stand beside them (owner, 25 Dec))
+    const short = !o.rule?.wait && !atFoot && !wasEmpty && !s.lead && !s.head.length && !s.line && !s.eqs && !(s.hero || s.group) ? ctx.colsIn(above) : [];
+    let held: HTMLElement | null = null;
+    const unlift = (): void => { if (held) ctx.drop(held); held = null; };
+    const lift = (e: { plate: HTMLElement; text: HTMLElement }, side: 'l' | 'r', wide: number): void => {
+      const mine = short[side === 'r' ? 0 : 1], other = short[side === 'r' ? 1 : 0], last = mine ? ctx.kidsOf(mine).at(-1) : undefined;
+      if (!mine || !other || !last) return;
+      const foot = (k: HTMLElement): number => ctx.pageTop(k) + readMetric(k, 'offsetHeight'), end = foot(last);
+      const up = ctx.mm(ctx.pageTop(e.text) - end) - BAND_MM / 2;
+      if (!(up >= LIFT_MIN_MM) || ctx.kidsOf(other).some((k) => foot(k) > end + 1 && !pictures(k))) return;
+      const sp = doc.createElement('div'), room = ctx.mm(readMetric(mine, 'clientHeight') - (end - ctx.pageTop(mine)));
+      sp.className = side === 'r' ? 'plate-sp r' : 'plate-sp';
+      sp.style.setProperty('width', `${wide.toFixed(2)}mm`); sp.style.setProperty('height', `${up.toFixed(2)}mm`);
+      e.text.insertBefore(sp, e.text.firstElementChild);
+      e.text.style.setProperty('margin-top', `${(-up).toFixed(2)}mm`);
+      e.plate.setAttribute('data-lift', up.toFixed(2));
+      // (the column keeps the room the words took, so nothing is set there again and no measure reads it as blank)
+      held = doc.createElement('div');
+      held.className = 'lift-room';
+      held.style.setProperty('height', `${Math.max(0, room - 0.5).toFixed(2)}mm`);
+      mine.append(held);
+    };
+    /** Nothing but figures and their captions: no line of running words to read out of order. */
+    const pictures = (e: HTMLElement): boolean => e.matches('figure') || (!ctx.wordsOnly(e) && ctx.kidsOf(e).every(pictures));
     const fail = (): null => {
+      unlift();
       ctx.drop(b);
       if (atFoot) { ctx.asWas(aboveUnits, back); return null; }
       // (laid again as they were, the columns go on from where they had reached: a block set in them next follows in its order)
@@ -102,8 +127,10 @@ export function installPlate(ctx: LayCtx): void {
         const e = plateEls(s, g, side, bleed, headBeside, capAt);
         // (a chart beside the figure keeps a column's width)
         e.text.style.setProperty('--col', `${colOf(page.w).toFixed(2)}mm`);
+        unlift();
         for (const k of ctx.kidsOf(b)) ctx.drop(k);
         b.append(e.plate);
+        lift(e, side, page.w - colOf(page.w));
         return e;
       };
       let els = build();
@@ -231,7 +258,7 @@ export function installPlate(ctx: LayCtx): void {
     }
     // (words that end well above the figure's foot: the figure is set to the words' depth, so no blank stands beside it (magazine review 13 Dec, fault 2);
     // a figure that shrinks gives the words more measure, so it is measured again, at most SNUG_TRIES times, never under the last of FIG_STEPS of its size; the opening figure too, 14 Dec)
-    for (let k = 0; k < SNUG_TRIES && !s.hero && !opening && t.snug !== false; k++) {
+    for (let k = 0; k < SNUG_TRIES && !s.hero && !opening && t.snug !== false && !laid.plate.getAttribute('data-lift'); k++) {
       const deep = ctx.wordsDeep(laid.plate), h = Math.max(deep + SNUG_MM, FIG_STEPS.at(-1)! * want, least * want);
       if (!(deep > 0) || laid.g.figH - h < SNUG_MM || !wide(h)) break;
       const was = laid.g.figH, n0 = laid.rest.length, kept0 = keeps(laid.rest);
@@ -282,7 +309,8 @@ export function installPlate(ctx: LayCtx): void {
   ctx.wordsDeep = (plate: HTMLElement): number => {
     const text = plate.querySelector?.('.plate-text') as HTMLElement | null | undefined;
     const ks = text ? ctx.kidsOf(text).filter((k) => !ctx.classed(k, 'plate-sp')) : [];
-    const deep = Math.max(0, ...ks.map((k) => readMetric(k, 'offsetTop') + readMetric(k, 'offsetHeight')));
+    // (lifted words can end above the figure's top and are words beside it all the same)
+    const deep = Math.max(ks.length && plate.getAttribute('data-lift') ? 1 : 0, ...ks.map((k) => readMetric(k, 'offsetTop') + readMetric(k, 'offsetHeight')));
     return Number.isFinite(deep) ? ctx.mm(deep) : 0;
   };
   /** A wide algorithm on this sheet: the columns above it balanced (they end level, as above a plate), the chart in a band across both at its natural size, a new region under it for what follows.
@@ -378,7 +406,14 @@ export function installPlate(ctx: LayCtx): void {
       // (a paragraph breaks between its sentences: the longest head that fits stays, two sentences or one long one, and the rest goes on; under its heading too. Or between its words, as a journal
       // breaks a paragraph at a figure's foot, where that keeps LINES_CHARS more of it beside the figure and leaves WIDOW_CHARS or ... (full text: docs/notes-lay-comments.md)
       const last = pair.at(-1)!, p0 = last.breaks ? last.el.firstElementChild as HTMLElement | null : null, text0 = p0?.textContent ?? '';
-      if (!p0) break;
+      // (in the room lifted words leave, the next heading and its key line may stand alone: the key line is its three lines of own words (owner, 25 Dec))
+      const alone = (): void => {
+        if (!text.parentElement?.parentElement?.getAttribute('data-lift') || !ctx.headOnly(u) || !u.el.querySelector('.line-say')) return;
+        const hs = els(u);
+        text.append(...hs);
+        if (over()) for (const q of hs) ctx.drop(q); else used = i + 1;
+      };
+      if (!p0) { alone(); break; }
       const shell = (words: string, cont: boolean): HTMLElement => {
         const e = last.el.cloneNode(false) as HTMLElement, q = p0.cloneNode(false) as HTMLElement;
         q.textContent = words;
@@ -405,7 +440,7 @@ export function installPlate(ctx: LayCtx): void {
       const bySaid = s1 >= 1 && !(s1 < 2 && said[0]!.length < minHead) && !(said.length - s1 < 2 && said.at(-1)!.length < WIDOW_CHARS);
       const w1 = most(words), wHead = words.slice(0, w1).join(' '), wTail = words.slice(w1).join(' ');
       const byWords = wHead.length > minHead && wTail.length >= WIDOW_CHARS && wHead.length >= (bySaid ? said.slice(0, s1).join(' ').length : 0) + LINES_CHARS;
-      if (!bySaid && !byWords) { for (const q of before) ctx.drop(q); break; }
+      if (!bySaid && !byWords) { for (const q of before) ctx.drop(q); alone(); break; }
       if (o.rule && minHead < WIDOW_CHARS && (byWords ? wHead.length : said.slice(0, s1).join(' ').length) <= WIDOW_CHARS) o.rule.fired++;
       const [head, tail] = byWords ? [wHead, wTail] : [said.slice(0, s1).join(' '), said.slice(s1).join(' ')];
       text.append(shell(head, ctx.classed(last.el, 'cont')));

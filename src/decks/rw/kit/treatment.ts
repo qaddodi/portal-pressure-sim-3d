@@ -263,7 +263,7 @@ const TREATMENT_DATA: CopiedDeck = {
    "delta": "target",
    "hvpgResp": "target",
    "kicker": "Nonselective beta-blocker",
-   "notes": "In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In this patient the difference between the two widens as the sinusoidal "
+   "notes": "In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol (Aguilar-Olivos 2014). In this patient the difference between the two widens as the sinusoidal "
      + "resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. Baveno VIII prefers carvedilol in compensated cirrhosis "
      + "with clinically significant portal hypertension, to prevent decompensation, and it remains a choice with ascites and varices. Whenever systolic BP stays {fact:carvedilol.hold.sbp}, MAP {fact:carvedilol.hold.map}, "
      + "or HRS-AKI develops, reduce the dose or stop the drug, and restart it once these resolve. Sources: Baveno VIII 3.15, 4.6.",

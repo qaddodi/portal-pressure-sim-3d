@@ -112,6 +112,11 @@ test('a slide\'s air, red and readings change what the tiles print', () => {
   assert.equal(ENDO_WORDS.pressures.length, 3);
 });
 
+test('with no varix the card prints no diameter or wall thickness beside "No varices"', () => {
+  const rd = readingsOf({ bands: 0, metrics: { varix: { present: false, grade: { label: 'None' }, d: 2, w: 1, ptm: 1, air: undefined, redWale: false } } })!;
+  assert.deepEqual([rd.diam, rd.wall], ['—', '—']);
+});
+
 test('the field is the shader, per pixel, under the frame: the frame carries only what goes over it (balloon, bleed, bezel), and the shader has its colours, state and origin', async () => {
   const { endoShaderSource } = await import('../src/ui/tests/endo/endo-under.ts');
   const pal = paletteOf('light');

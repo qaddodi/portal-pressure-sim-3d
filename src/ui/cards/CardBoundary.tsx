@@ -1,13 +1,18 @@
 import { Component, type ReactNode } from 'react';
 import { noteFault } from '../../boot/crash-net.ts';
+import { retryFailedChunks } from '../../boot/lazy-retry.ts';
 
-/** A card that fails to render must never blank the app (the Back crash, 20 Nov: one card threw and React emptied the whole root).
- *  The cards go; the figure, the controls and the talk stay, and the next slide's cards try again (`resetKey`). */
-export class CardBoundary extends Component<{ children: ReactNode; resetKey?: string }, { failed: string | null }> {
+/** A card, a lecture control or a sheet that fails to render goes alone and tries again on `resetKey` (the Back crash, 20 Nov); the figure and talk stay.
+ *  `name` says which part it was; `onFail` shuts what it left open. */
+export class CardBoundary extends Component<{ children: ReactNode; resetKey?: string; name?: string; onFail?: (e: unknown) => void }, { failed: string | null }> {
   state = { failed: null as string | null };
   static getDerivedStateFromError(e: unknown) { return { failed: e instanceof Error ? e.message : String(e) }; }
-  componentDidCatch(e: unknown) { noteFault('react:card', e); console.error('[cards] a card failed to render; the deck goes on without it', e); }
-  componentDidUpdate(prev: { resetKey?: string }) { if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: null }); }
+  componentDidCatch(e: unknown) {
+    const { name = 'card', onFail } = this.props;
+    noteFault(`react:${name}`, e); console.error(`[parts] ${name} failed to render; the rest of the app goes on without it`, e);
+    onFail?.(e);
+  }
+  componentDidUpdate(prev: { resetKey?: string }) { if (this.state.failed && prev.resetKey !== this.props.resetKey) { retryFailedChunks(); this.setState({ failed: null }); } }
   render() { return this.state.failed ? null : this.props.children; }
 }
 

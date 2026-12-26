@@ -18,6 +18,7 @@ import { dockLensesAt, keyRiseAt, controlNamesOf, copiedSlideOf, keyCardStands }
 import { dataKeys } from '../src/ui/cards/keep.ts';
 import { gatedSlide } from '../src/ui/cards/proc-gate.ts';
 import { ALL_TALKS } from './core-walk.ts';
+import { parseCss, stylesheets } from './css-parse.ts';
 
 const NAMES = Object.keys(ALL_SCREENS) as AnyScreenName[];
 const PHONE_NAMES = Object.keys(PHONES) as (keyof typeof PHONES)[];
@@ -172,4 +173,9 @@ test('every screen where the key has a room, every lens, named and not: the key 
   }
   // (an upright iPad keeps the name over one row of swatches: two short lines, the form of the screen)
   for (const n of ['ipad-portrait', 'ipad-mini'] as const) assert.equal(swatchGrid(keyModel('system', 'dark')!, ALL_SCREENS[n], true, keyRoom(ALL_SCREENS[n]))?.at, 'top', n);
+});
+
+test('a sideways phone draws the pill where the planner and the key count it: nothing shifts it half its width (audit 25 Dec, key 101 px off)', () => {
+  const rules = stylesheets().flatMap(([f, css]) => parseCss(f, css)).filter((r) => r.sel === '.deck-ui .dk-bar.pz-bar.phone');
+  assert.equal(rules.flatMap((r) => r.decls).find((d) => d.prop === 'translate')?.value, 'none');
 });

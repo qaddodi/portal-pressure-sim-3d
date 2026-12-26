@@ -55,7 +55,7 @@ export const TREATMENT: Readonly<Record<string, LearnerFields>> = {
   },
   'carv-sin': {
     line: 'Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls further than with propranolol.',
-    notes: 'In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol. In this patient the difference between the two drugs widens as the sinusoidal '
+    notes: 'In trials carvedilol lowers the HVPG by about 2 mmHg more than propranolol (Aguilar-Olivos 2014). In this patient the difference between the two drugs widens as the sinusoidal '
       + 'resistance grows, from under {fact:pressure.under-1-mmhg} in mild cirrhosis to about 2 mmHg in advanced disease. '
       + '¶ Baveno VIII also keeps carvedilol as a choice when ascites and varices are present. If it was held for a low blood pressure or for HRS-AKI, it is '
       + 'restarted once these resolve. Source: Baveno VIII 3.15, 4.6.',

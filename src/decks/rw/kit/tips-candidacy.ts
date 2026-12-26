@@ -416,7 +416,7 @@ const TIPS_CANDIDACY_DATA: CopiedDeck = {
    ],
    "delta": "ascites",
    "notes": "The stent gives portal blood a low-resistance path to the right heart. In this simulation the portal pressure falls and the ascites decreases " +
-    "over several weeks without disappearing. After TIPS for refractory ascites, many patients need fewer taps, but some still need paracentesis " +
+    "over several weeks without disappearing. After TIPS for refractory ascites, many patients need fewer paracenteses, but some still need paracentesis " +
     "months later (Quiroga, PMID 7705810, and Piecha, PMID 32039356). In refractory ascites, patients with 8 mm covered stents needed repeat paracentesis more often " +
     "than those with 10 mm stents. Encephalopathy rates were similar (Miraglia, PMID 28121521). The shunt fraction counts both the portal and arterial " +
     "blood that leaves through the stent. In the model, urine sodium rises and renin falls over the weeks after stent placement. " +

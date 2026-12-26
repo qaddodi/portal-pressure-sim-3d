@@ -221,7 +221,7 @@ export const INTERACT_DATA: Readonly<Record<string, Interact>> = {
     },
   },
   'tipping/injury': {
-    prompt: 'A flare of his hepatitis B injures the liver again. Over two weeks on carvedilol, what happens to his HVPG and his ascites?',
+    prompt: 'A flare of his hepatitis B injures the liver again. Over two weeks on carvedilol, what does the model show for his HVPG and his ascites?',
     commit: {
       kind: 'choose',
       options: [

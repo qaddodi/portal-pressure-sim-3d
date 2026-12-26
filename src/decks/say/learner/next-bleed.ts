@@ -21,7 +21,8 @@ export const NEXT_BLEED: Readonly<Record<string, LearnerFields>> = {
     notes: 'Each band ligates a variceal column. The band strangulates the vein, and the banded tissue becomes necrotic and sloughs over the next days. An ulcer '
       + 'remains at the site. AASLD favors the 4-week interval, to let these ulcers heal. '
       + '¶ The varices are collaterals, and they carry portal blood to the systemic veins. When they are obliterated, this route for decompression is lost, and the '
-      + 'portal pressure in this patient rises slightly. The evidence for such a rise in patients is weak. Source: AASLD 2024 statement 20; Qiao 2015.',
+      + 'portal pressure in this patient rises slightly. The evidence for such a rise in patients is weak: the HVPG rises right after banding and is back to its '
+      + 'earlier level {fact:band.hvpg-return} (Avgerinos 2004). Source: AASLD 2024 statement 20; Qiao 2015.',
   },
   slough: {
     title: 'Recurrence of varices after band ligation',

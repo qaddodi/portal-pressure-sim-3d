@@ -8,8 +8,8 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../src/ui/shell/Shell.tsx', import.meta.url), 'utf8');
 const body = src.slice(src.indexOf('export function Shell()'));
 const shell = body.slice(0, body.indexOf('\n}\n'));
-/** What the Shell may draw unkept: the leaves that draw nothing, and the case's lazy part behind its Suspense (mounted once a case starts, its own state after). */
-const UNKEPT_OK = new Set(['FreeCamera', 'PublishedLayout', 'Suspense', 'CaseUi']);
+/** What the Shell may draw unkept: the leaves that draw nothing, the case's lazy part behind its Suspense, and an error net (it only passes its child through, and the child is judged here). */
+const UNKEPT_OK = new Set(['FreeCamera', 'PublishedLayout', 'Suspense', 'CaseUi', 'CardBoundary', 'SheetsNet']);
 
 test('every component the Shell draws is kept or a leaf of its own', () => {
   const tags = [...shell.matchAll(/(?<![\w.])<([A-Z]\w*)/g)].map((m) => m[1]!);

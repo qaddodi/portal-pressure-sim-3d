@@ -1,5 +1,5 @@
 // The app shell. Layers, bottom to top: the stage (3D, one canvas), tags, cards, chrome. Each layer is owned by its own folder:
-//   scene/Stage.tsx (scene thread) · ui/tags (deck thread) · ui/cards + wallet (cards thread) · ui/shell + settings (cards thread)
+//   scene/Stage.tsx (scene thread) · scene/labels (deck thread) · ui/cards + wallet (cards thread) · ui/shell + settings (cards thread)
 // The shell mounts the pieces in this order and adds nothing of its own, so each thread edits only its folder.
 import { Stage } from './scene/Stage.tsx';
 import { LabelLayer } from './scene/labels/LabelLayer.tsx';

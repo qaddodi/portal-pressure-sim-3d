@@ -40,7 +40,7 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
   'carv-sin': {
     line: 'Carvedilol’s α1 blockade may also relax sinusoidal stellate cells, so the HVPG falls further than with propranolol.',
     notes: 'In cirrhosis the activated hepatic stellate cells around the sinusoids are contractile, and when they relax, the intrahepatic resistance decreases. '
-      + 'Because both the inflow and the resistance fall, carvedilol lowers the HVPG more than propranolol does. In trials the difference is about 2 mmHg. It is '
+      + 'Because both the inflow and the resistance fall, carvedilol lowers the HVPG more than propranolol does. In trials the difference is about 2 mmHg (Aguilar-Olivos 2014). It is '
       + 'smaller in mild cirrhosis and widens as the sinusoidal resistance grows. Source: Baveno VIII 3.15.',
   },
   start: {
@@ -88,7 +88,8 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
       + '{fact:carvedilol.hold.sbp|pill} and a MAP {fact:carvedilol.hold.map|pill}.',
     notes: 'When blood is lost, the stroke volume falls. The pulse pressure therefore narrows, and the arterial pressure falls. The perfusion pressure of the kidneys '
       + 'and their blood flow fall with it, and for this reason a large bleed puts the kidneys at risk. Infection and overdiuresis can cause the same hypotension. '
-      + '¶ Either threshold is enough to hold carvedilol, which she is still taking here. If acute kidney injury develops, the blood loss is assessed, and the '
+      + '¶ Either threshold is enough to hold carvedilol. She was taking it when she bled, and it is held while the bleeding is active. '
+      + 'If acute kidney injury develops, the blood loss is assessed, and the '
       + 'patient is reassessed after resuscitation before the injury is attributed to HRS-AKI. Source: Baveno VIII 4.6.',
   },
   restart: {
@@ -111,8 +112,8 @@ export const CARVEDILOL: Readonly<Record<string, LearnerFields>> = {
       + 'refills the varix. Baveno VIII makes this combination a strong recommendation for the prevention of rebleeding, and a patient who cannot receive one of '
       + 'the two continues the other. ¶ The variceal bleed is her second decompensating event, so TIPS and liver transplantation may also be considered, a weak '
       + 'recommendation. Source: Baveno VIII 4.8, 4.9, 4.10; AASLD 2024.',
-    caveat: 'Her systolic pressure is borderline. It is not persistently below the limit at which carvedilol is held, and she has no HRS-AKI, so she stays on a low '
-      + 'dose.',
+    caveat: 'Her systolic pressure is borderline. With the bleeding over, it is not persistently below the limit at which carvedilol is held, and she has no '
+      + 'HRS-AKI, so she takes a low dose.',
   },
   tips: {
     title: 'Beta-blockers after a TIPS',

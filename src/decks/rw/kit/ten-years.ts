@@ -20,7 +20,7 @@ const TEN_YEARS_DATA: CopiedDeck = {
   ],
   [
    "He had a variceal bleed while taking carvedilol. Is carvedilol stopped?",
-   "No. Baveno VIII 4.8 combines carvedilol with banding after a first bleed, whether or not he was taking carvedilol before."
+   "It is held while he is actively bleeding, then restarted. Baveno VIII 4.8 combines it with banding after a first bleed, whether or not he took it before."
   ],
   [
    "He rebleeds on carvedilol and repeat banding. What next?",
