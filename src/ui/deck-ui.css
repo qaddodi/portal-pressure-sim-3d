@@ -30,6 +30,8 @@
 /* (the controls stand bare in the teaching card's top line, his pick of 22 Dec: no glass of their own, the talk's tab at the left, the title under them) */
 .deck-ui .dk-bar[data-edge="head"]::before { opacity: 0; }
 .deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .dk-in { padding-top: var(--sp-4); }
+/* (the question card over a kept data card holds the controls too: its words start under them) */
+.deck-ui.deck-ui .dk-pos[data-order="head"] .dk-card.pz-case.pz-over > .dk-in { padding-top: var(--sp-12); }
 .deck-ui .dk-pos[data-order="head"] .dk-card[data-card="teach"] .pz-tabname { right: auto; left: 0; border-radius: var(--pz-tab-ro, 0px) 0 calc(var(--pz-tabh) * .5) 0; padding-inline: var(--pad-x) var(--sp-3); }
 /* (The tab's letters start on the words' own margin, whichever side it stands; pick B's one edge.) */
 .deck-ui .dk-card[data-card="teach"] .pz-sitetab { padding-left: var(--pad-x); }

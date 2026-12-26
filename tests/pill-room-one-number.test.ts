@@ -67,3 +67,13 @@ test('in a talk a note stands on the foot of the figure\'s free room, centred on
     assert.ok(box.y >= 0 && w > 120, `${name}: the note has its room`);
   }
 });
+
+test('words on top: a question card holding the controls (over a kept data card) starts its words under them', async () => {
+  const { BAR_H, HEAD_OVER } = await import('../src/ui/layout/plan.ts');
+  const rules = parseCss('src/ui/deck-ui.css', readFileSync('src/ui/deck-ui.css', 'utf8'));
+  const head = rules.filter((r) => r.sel.includes('data-order="head"') && r.sel.includes('pz-over'));
+  assert.equal(head.length, 1);
+  const top = head[0]!.decls.find((d) => d.prop === 'padding-top')!.value;
+  const step = readFileSync('src/ui/styles/tokens.css', 'utf8').match(new RegExp(`${top.slice(4, -1)}: (\\d+)px`))!;
+  assert.ok(Number(step[1]) >= BAR_H - HEAD_OVER, `${top} is under the controls' ${BAR_H - HEAD_OVER} px`);
+});
