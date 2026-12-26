@@ -577,8 +577,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // Each card is drawn from what it was let in with (frame-props.ts): a card on its way out keeps its own step, visual and signature, never the new slide's, so it is not re-spaced or measured while it goes
     const isCurrent = e.phase === 'in' && e.key === wantedKey;
     const cap = slot === 'data' ? (alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data) : alone === 'panel' && e.id === 'visual' ? plan.maxH.words : 0;
-    const vars = (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, over = slot === 'words' && pair;
-    const live: FrameLive = { vars, visual: slot === 'words' ? wordsVisual : view.slide?.visual, sig, tight, cap, over };
+    const over = slot === 'words' && pair, visual = slot === 'words' ? wordsVisual : view.slide?.visual;
+    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual, sig, tight, cap, over };
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)
