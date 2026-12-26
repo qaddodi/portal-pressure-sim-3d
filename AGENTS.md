@@ -77,7 +77,7 @@ Read `docs/HUMANIZED-DESIGN.md` (his design rules: no pill with a dot, everythin
   A test over 30 s is named: fix that test (build once, share the scene, lay in the baked plan). `npm run test:time tests/x.test.ts` records a file's seconds in `tests/timings.json`.
   `npm run new-failures` (`scripts/new-failures.mjs`) lists only the failures that are new since the last full run by hand (`scripts/tests-daily.mjs`).
 - **From code to his phone is fast** (owner, 23 Nov). Push as soon as the gate is green, then run `node scripts/preview-live.mjs`: it polls `/preview/build-info.txt` until it names your commit
-  (or a later one that contains it), up to 5 minutes. Say "live" only when it prints `live: <commit>`; on `NOT LIVE` report that and what the preview serves.
+  (or a later one that contains it), up to 11 minutes. Say "live" only when it prints `live: <commit>`; on `NOT LIVE` report that and what the preview serves.
   A host that cannot reach `qaddodi.github.io` cannot say "live": say "pushed, not yet seen". Never run `npm run build` in a thread for the bakes: they are the deploy's job (the one build check is in HANDOFF.md section 2).
 - **Every push is reported** to the owner: the hash, what was wrong, how it was fixed, how to test it, what could still be wrong.
 - **Layout checks.** For card sizes, placement, clipping, overlap, covered text, labels and menus, node layout tests (`planLayout`, `tests/audit-card-layout.test.ts`, about 1 s) come first.
