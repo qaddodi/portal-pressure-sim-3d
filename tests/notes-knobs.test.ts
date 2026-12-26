@@ -1,6 +1,7 @@
 // The sheet builder lays a version of a sheet only when it can differ from one already laid (notes-knobs.ts): the rule, and that it sees every knob a version has.
 import test from 'node:test';
 import { readFileSync, readdirSync } from 'node:fs';
+import { recipeFrom } from '../src/ui/deck/notes-recipe.ts';
 import assert from 'node:assert/strict';
 import { KNOB_NAMES, sameOn, watched } from '../src/ui/deck/notes-knobs.ts';
 import { TRIES, TAIL_TRIES } from '../src/ui/deck/notes-pages.ts';
@@ -69,4 +70,8 @@ test('the loading sheet\'s page 1: a talk that has one has its layout recorded, 
   const real = '<svg viewBox="0 0 8 9" data-wrap="1,2"><image href="data:image/jpeg;base64,AAAA"/><text>PV 12</text></svg>', rec = bare('<svg viewBox="0 0 8 8" data-wrap="1,1"><image href="data:image/jpeg;base64,BB"/><text>PV</text></svg>');
   assert.match(rec, /^<svg data-bare="" viewBox="0 0 8 8" data-wrap="1,1"><image href="data:image\/gif/);
   assert.equal(placed(rec, real), '<svg viewBox="0 0 8 8" data-wrap="1,1"><image href="data:image/jpeg;base64,AAAA"/><text>PV 12</text></svg>');
+});
+
+test('a laying with its words waiting is recorded so, and replays the same', () => {
+  assert.equal(recipeFrom({ twoLine: true, fired: 0, score: 0, wait: true }, false, []).rule.wait, true);
 });

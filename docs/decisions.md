@@ -92,6 +92,7 @@ One line each, with the date, so the code can keep a one-clause "why" and point 
   A: a slide whose bleed runs on holds the numbers it opened on, only the tracing moves. B: the key and the endoscope view come in with the names, at 1.1 s. C: after a talk the bars come in once, with the person's own patient; the dimming stays.
 - 25 Dec 2026, owner: encephalopathy index Low under 0.35 (was 0.2): schistosomiasis, PSVD and Budd-Chiari read Low; High from 0.45 unchanged.
 - 25 Dec 2026 (his "Fix it use your judgement"): in the variceal bleed talk the vitals are a flowsheet that fills a column a step, not a pressure trace or the dark monitor (`docs/approved/vitals-flowsheet.md`).
+- 25 Dec 2026, owner (card "All three", printed notes): five panels stand two to a row where the sheet's blank holds them larger, the caption in the sixth place (`notes-side.ts`); the words that end a section come up over a picture alone on its sheet (`wordsUp`); words beside a lower picture start in the short column over it, only pictures beside them (`tryPlate` lift).
 - 21 Dec 2026 (his card): the vessel colors and the veil stay as they are; the review's vessel colour, organ palette and edge picks are dropped, not to be raised again.
 - 22 Dec 2026 (his card: "Keep today's look"): the figure's light and shadow stay as they are; don't propose new ones.
 - 22 Dec 2026 (his words: "none i hate all"): no home screen or talk covers; Home and the talks menu stay as they are.

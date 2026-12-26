@@ -41,7 +41,7 @@ export function boxVars(el: HTMLElement, b: Box): void {
 
 /** How the sheets of one layout are made: their box, the running head from page 2 (the talk's title, then the layout's name), and the line at every foot. */
 /** How a talk is laid: with the two-line rule under a heading (`twoLine`, owner 17 Dec) or the old three; `fired` counts the breaks that rule decided, `score` adds up the kept sheets' scores. */
-export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number; leadHere?: number; wide?: boolean }
+export interface LayRule { twoLine: boolean; fired: number; score: number; noise?: number; leadHere?: number; wide?: boolean; wait?: boolean }
 /** What a laid sheet was kept in, and the versions that came near it: the plan a repair lays the talk again from (`repair`). */
 export interface SheetPlan { t: Try; left: string; score: number; alts: { t: Try; score: number; left: string }[]; at: string }
 /** `replay`: the versions the first sheets are laid in (the rest are searched); `plan` and `blanks` come back: each kept sheet's plan and its blank share once the talk is finished. */
@@ -524,6 +524,8 @@ export const CAP_CROWDED = 0.05;
 export const PANEL_MIN_SHARE = 0.3;
 /** The tallest a group of panels may stand, as a share of the page's height, to span the measure when its panels are tall. */
 export const GROUP_TALL_SHARE = 0.84;
+/** Blank of at least this height takes words from below it, mm: about three lines (owner, 25 Dec: words do not wait for a picture). */
+export const LIFT_MIN_MM = 14;
 /** The widths, as shares of a column, a picture alone in its region is grown to, the largest first (centreLone). */
 export const LONE_GROW: readonly number[] = [1.3, 1.2, 1.1];
 /** A panel's width as a share of the measure, for a group of the width `figW` mm. */

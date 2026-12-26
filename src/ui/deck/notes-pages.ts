@@ -6,6 +6,7 @@ import { featherSheets } from './notes-feather.ts';
 import { holdPictures } from './notes-hold.ts';
 import { sameOn, watched } from './notes-knobs.ts';
 import { sheetBlank } from './notes-blank.ts';
+import { sideFives } from './notes-side.ts';
 import { sheetHoles } from './notes-holes.ts';
 import { type Memo, type Recipe, type Search, SEARCH_TRIES, sheetCost, memoOf, recipeFrom, recipeOf, figWidths, shrunk } from './notes-recipe.ts';
 import { titleStep } from './notes-title.ts';
@@ -182,8 +183,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   // (both leave the opening in the hidden copy the sheets are laid in, before any sheet is shown, as the plan that held them did)
   for (const k of [aims, toc]) k?.remove();
   yield* composer(doc, host, band, n, o, aims, colophon, toc).run(units);
-  // (page 1 alone: an empty sheet stands for the rest, so it is finished as a page that is not the last)
-  const rest = o.first ? host.appendChild(Object.assign(doc.createElement('section'), { className: 'sheet' })) : null;
+  const rest = o.first ? host.appendChild(Object.assign(doc.createElement('section'), { className: 'sheet' })) : null; // (page 1 alone: the rest's stand-in)
   const sheets = elKids(host);
   // (the folio: the page's number, then the talk's title, as a magazine's)
   sheets.forEach((sh, i) => {
@@ -198,6 +198,7 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   finishSheets(host);
   yield;
   // (final fill pass on every sheet but the last: grow plates, column bleeds and narrow figures into remaining empty space without changing pagination)
+  const sided = sideFives(host, o.box); // (a widened group is judged as laid: the pictures never pick the laying)
   fillSheets(host, o.box);
   yield;
   growAll(host);
@@ -206,10 +207,9 @@ function* lay(doc: Document, scope: HTMLElement, band: HTMLElement | null, units
   featherSheets(host);
   const sheets2 = elKids(host);
   const measured = sheets2.map((sh, i) => sheetBlank(sh, o.box, i === sheets2.length - 1, readMetric));
-  o.blanks = measured.map((m) => m.blank);
+  o.blanks = measured.map((m, i) => sided.get(sheets2[i]!) ?? m.blank);
   o.fill = measured.at(-1)?.fill ?? 1;
-  // (only the recorder judges a laying by its blank rectangles)
-  if (o.search) {
+  if (o.search) { // (only the recorder judges a laying by its blank rectangles)
     o.holes = sheets2.map((sh, i) => sheetHoles(sh, HOLE_MM, i === sheets2.length - 1) ?? []);
     o.small = shrunk(figWidths(host), o.search.base);
   }
@@ -604,7 +604,7 @@ const WHOLE = new WeakMap<Unit, number>();
 /** The letters inside an element's pictures. They are left out of the key: a device that names one structure more or fewer on a figure still has the talk its record was made of. */
 const drawnText = (e: HTMLElement): number => (e.tagName.toLowerCase() === 'svg' ? e.textContent?.length ?? 0 : elKids(e).reduce((a, k) => a + drawnText(k), 0));
 /** The ways a talk still over the limit is laid again, in turn: a key line may stand two lines under its heading, and the sheet judge's noise (a version scoring that much worse may stand). */
-const LAY_VARIANTS: readonly { leadHere?: number; wide?: boolean }[] = [{ leadHere: LEAD_HERE_MIN }, { wide: true }, { wide: true, leadHere: LEAD_HERE_MIN }];
+const LAY_VARIANTS: readonly Pick<LayRule, 'leadHere' | 'wide' | 'wait'>[] = [{ leadHere: LEAD_HERE_MIN }, { wide: true }, { wide: true, leadHere: LEAD_HERE_MIN }, { wait: true }];
 /** The pages but the last that are over BLANK_AIM, by index. */
 const overOf = (blanks: readonly number[]): number[] => blanks.slice(0, -1).flatMap((b, i) => (b > BLANK_AIM ? [i] : []));
 /** Whether one laying stands in place of another: it costs less (fewer pages over the limit, sheets and excess), or as much with a lower sheet score. */
@@ -678,16 +678,16 @@ function* paginateHeld(doc: Document, full: HTMLElement, o: SheetsOf): Generator
     const host3 = yield* lay(doc, flat, again.band, again.units, 2, o3, again.colophon);
     if (beats(costOf(o3), costOf(won), plainRule.score, used.score)) { host = host3; used = plainRule; won = o3; plain = true; }
   }
-  // (a page still over the blank limit: the talk is laid again with a key line two lines under its heading at a column's foot instead of three, and with the sheet judge taking a version that scores
-  // a little worse where that leaves a page fuller (its noise); the better laying stands, if it has fewer pages over the limit)
+  // (a page still over the blank limit: laid again with a key line two lines under its heading at a column's foot, and with the sheet judge taking a version that scores a little worse (its noise);
+  // the better laying stands. Words that did not wait can end the talk on a stub: waiting stands there if it ends none)
   for (const v of LAY_VARIANTS) {
-    if (!spotsIn(won).length || !more()) break;
+    if (!(v.wait ? (won.fill ?? 1) < STUB_AIM : spotsIn(won).length) || !more()) continue;
     const src = master.cloneNode(true) as HTMLElement;
     if (plain) for (const m of tallMonitors(src)) m.removeAttribute('data-tall');
     const again = unitsOf(src), o5: SheetsOf = { ...o, rule: { ...used, fired: 0, score: 0, ...v }, memo: own() }, r = o5.rule!;
     setTitleStep(src, o.box);
     const h5 = yield* lay(doc, src, again.band, again.units, 2, o5, again.colophon);
-    if (costOf(o5) < costOf(won) - 1e-9) { host = h5; used = r; won = o5; }
+    if (costOf(o5) < costOf(won) - 1e-9 || (v.wait && (o5.fill ?? 1) >= STUB_AIM)) { host = h5; used = r; won = o5; }
   }
   // (and then the talk is laid again with another version of a sheet at or just before it, the pages after it searched anew, and a whole laying that leaves fewer
   // pages over stands. The sheet judge is greedy, a version that fills its own sheet can leave the next one a hole it cannot fill: only the whole talk can say)
