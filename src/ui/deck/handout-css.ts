@@ -151,7 +151,8 @@ const paper = (S: string): string => `
   ${S} .fig.group .gp.gp-m { display: grid; grid-template-columns: var(--lw) minmax(0, 1fr); align-items: start; }
   ${S} .fig.group .gp.gp-m svg { height: auto; display: block; }
   ${S} .fig.group .gp.gp-m .gp-no { position: static; padding-top: .8mm; }
-  /* (five panels two to a row: the caption and keys stand in the sixth place, notes-side.ts) */
+  /* (five panels two to a row: the caption and keys stand in the sixth place, notes-side.ts; the place stays empty, and takes no room, at three to a row) */
+  ${S} .fig.group .gp-side:empty { display: none; }
   ${S} .fig.group .gp-side { flex: none; width: var(--pw); margin: 0 calc(var(--gap) / 2) var(--gap); align-self: flex-end; box-sizing: border-box; }
   /* (set in a column, a group is two panels a row: a third of a column is too small for a name) */
   ${S} .col .fig.group .gp { width: var(--pwc); }

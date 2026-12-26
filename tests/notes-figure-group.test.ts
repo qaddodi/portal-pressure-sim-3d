@@ -131,13 +131,13 @@ test('five panels go two to a row where the sheet holds them larger, and stay th
   const lay = (room: number) => {
     const doc = new Doc(), box = (cls: string, ...kids: El[]): El => { const e = doc.createElement('div'); e.className = cls; e.append(...kids); return e; };
     const size = (e: El, k: string, v: () => number): void => { Object.defineProperty(e, k, { get: v }); };
-    const cap = box('fig-key gp-cap'), grid = box('gp-grid'), fig = box('fig group', grid, cap), body = box('plate-body', fig), sheet = box('sheet', box('band plate-band', box('plate at-c', body)));
-    fig.setAttribute('data-side', '1'); fig.setAttribute('data-pw', '0.3033'); grid.setAttribute('data-cols', '3');
+    const cap = box('fig-key gp-cap'), slot = box('gp-side'), grid = box('gp-grid', slot), fig = box('fig group', grid, cap), body = box('plate-body', fig), sheet = box('sheet', box('band plate-band', box('plate at-c', body)));
+    fig.setAttribute('data-pw', '0.3033'); grid.setAttribute('data-cols', '3');
     const tall = (): number => (grid.getAttribute('data-cols') === '2' ? px(Number.parseFloat(body.style.getPropertyValue('--fw'))) * 1.3 : 400);
     size(body, 'clientWidth', () => widthPx); size(fig, 'offsetWidth', () => widthPx); size(fig, 'offsetHeight', tall);
     size(sheet, 'scrollHeight', () => tall() + 100); size(sheet, 'clientHeight', () => room);
     const widened = sideFives(box('full', sheet, box('sheet')) as unknown as HTMLElement, sheetBox());
-    return { grid, fig, cap, body, widened };
+    return { grid, fig, cap, body, slot, widened };
   };
   const roomy = lay(2000);
   assert.equal(roomy.grid.getAttribute('data-cols'), '2');
@@ -147,6 +147,7 @@ test('five panels go two to a row where the sheet holds them larger, and stay th
   const full = lay(600);
   assert.equal(full.grid.getAttribute('data-cols'), '3');
   assert.equal(full.cap.parentElement, full.fig, 'the caption is back under the panels');
+  assert.deepEqual([full.slot.parentElement === full.grid, full.slot.children.length], [true, 0], 'the sixth place stays, empty');
   assert.equal(full.body.getAttribute('style'), null, 'and the plate as it was laid');
   assert.equal(full.widened.size, 0);
 });

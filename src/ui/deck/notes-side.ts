@@ -11,21 +11,22 @@ const STEP = 0.96;
 
 const named = (e: HTMLElement, c: string): HTMLElement | undefined => elKids(e).find((k) => hasCls(k, c));
 const over = (e: HTMLElement): boolean => readMetric(e, 'scrollHeight') > readMetric(e, 'clientHeight') + 0.5;
+/** A five-panel group with no monitors: its grid holds the empty sixth place (handout.ts). */
+const hasPlace = (e: HTMLElement): boolean => elKids(e).some((g) => hasCls(g, 'gp-grid') && !!named(g, 'gp-side'));
 
 function setSide(sheet: HTMLElement, plate: HTMLElement): boolean {
-  const body = named(plate, 'plate-body'), fig = body && elKids(body).find((k) => k.getAttribute('data-side') != null);
+  const body = named(plate, 'plate-body'), fig = body && elKids(body).find(hasPlace);
   if (!body || !fig || !hasCls(plate, 'at-c') || body.getAttribute('data-bleed') != null || body.getAttribute('data-bleed-both') != null) return false;
-  const grid = named(fig, 'gp-grid'), text = named(body, 'plate-text'), foot = named(sheet, 'sheet-foot');
+  const grid = named(fig, 'gp-grid')!, side = named(grid, 'gp-side')!, text = named(body, 'plate-text'), foot = named(sheet, 'sheet-foot');
   const room = pxMm(readMetric(body, 'clientWidth')), was = pxMm(readMetric(fig, 'offsetWidth')), pw0 = Number(fig.getAttribute('data-pw')), pw = 0.5 - GAP_SHARE;
-  if (!grid || !(room > 0 && was > 0 && pw0 > 0)) return false;
+  if (!(room > 0 && was > 0 && pw0 > 0)) return false;
   const foot0 = foot ? readMetric(foot, 'offsetTop') : 0;
   const fits = (): boolean => !over(sheet) && !elKids(sheet).filter((k) => hasCls(k, 'cols')).some((r) => elKids(r).some(over))
     && (!foot || readMetric(foot, 'offsetTop') <= foot0 + 0.5);
   const marked = [plate, body, fig, ...(text ? [text] : [])].map((e) => [e, e.getAttribute('style')] as const), capW = body.getAttribute('data-cw');
-  const under = elKids(fig).filter((k) => k !== grid), side = fig.ownerDocument.createElement('div');
-  side.className = 'gp-side';
+  // (the sixth place is in the markup and only takes the caption and keys on, so a trial that is turned down hands them back and nothing is made or taken away)
+  const under = elKids(fig).filter((k) => k !== grid);
   side.append(...under);
-  grid.append(side);
   grid.setAttribute('data-cols', '2');
   fig.style.setProperty('--pw', `${(pw * 100).toFixed(3)}%`);
   body.removeAttribute('data-cw');
@@ -38,7 +39,6 @@ function setSide(sheet: HTMLElement, plate: HTMLElement): boolean {
     if (fits()) return true;
   }
   fig.append(...under);
-  side.remove();
   grid.setAttribute('data-cols', '3');
   if (capW != null) body.setAttribute('data-cw', capW);
   for (const [e, style] of marked) if (style == null) e.removeAttribute('style'); else e.setAttribute('style', style);
@@ -50,7 +50,7 @@ export function sideFives(host: HTMLElement, box: Box): Map<HTMLElement, number>
   const before = new Map<HTMLElement, number>();
   for (const sheet of elKids(host).slice(0, -1)) for (const band of elKids(sheet).filter((k) => hasCls(k, 'plate-band'))) {
     for (const plate of elKids(band)) {
-      if (!hasCls(plate, 'plate') || !elKids(plate).some((k) => elKids(k).some((f) => f.getAttribute('data-side') != null))) continue;
+      if (!hasCls(plate, 'plate') || !elKids(plate).some((k) => elKids(k).some(hasPlace))) continue;
       const blank = sheetBlank(sheet, box, false, readMetric).blank;
       if (setSide(sheet, plate)) before.set(sheet, blank);
     }

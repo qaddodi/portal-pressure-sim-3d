@@ -593,8 +593,8 @@ export function groupHTML(drawn: readonly string[], no = 0, last: Slide | null =
   const chars = lg ? lg.title.length + lg.sentence.length + under.length + steps.length + tell.length + 2 : 0;
   const vars = `--pw:${pct(g.pw)};--pwc:${pct(0.5 - g.gap)};--gap:${pct(g.gap)};--full:${pct(1)};--ar:${a.toFixed(4)}`;
   const shape = `data-aspect="${g.aspect.toFixed(4)}" data-pw="${g.pw.toFixed(4)}"`;
-  return `<figure class="fig group" data-n="${n}" ${shape}${n === 5 && !mons ? ' data-side="1"' : ''} data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
-    + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}</div>${cap}${keys.join('')}</figure>`;
+  return `<figure class="fig group" data-n="${n}" ${shape} data-cap-chars="${chars}" data-cap-keys="${keys.length + (row ? 1 : 0)}" style="${vars}">`
+    + `<div class="gp-grid" data-cols="${colsOf(n)}">${pics}${n === 5 && !mons ? '<div class="gp-side"></div>' : ''}</div>${cap}${keys.join('')}</figure>`;
 }
 
 /** The scene a slide leaves its picture in: the last of its beats' cameras, else its own (blocks.ts pictureOf at the end). */
