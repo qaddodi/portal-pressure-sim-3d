@@ -7941,7 +7941,7 @@
   "variceal-bleed": {
    "plan": "aac3ec993b2f",
    "pages": 15,
-   "commit": "89d80e378",
+   "commit": "7bff203d",
    "holes": 26,
    "largestMm2": 6049,
    "list": [
@@ -8116,17 +8116,17 @@
     {
      "page": 12,
      "x": 107,
-     "y": 95.8,
+     "y": 91.3,
      "w": 94,
-     "h": 18.8,
+     "h": 19,
      "kind": "hole"
     },
     {
      "page": 12,
      "x": 153.5,
-     "y": 171.8,
+     "y": 167.5,
      "w": 47.5,
-     "h": 16.3,
+     "h": 16,
      "kind": "hole"
     },
     {
