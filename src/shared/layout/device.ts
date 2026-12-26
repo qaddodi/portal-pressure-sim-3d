@@ -9,7 +9,7 @@ export interface Rect { x: number; y: number; w: number; h: number }
 /** `wordsTop`: the reader's Settings choice to stand a talk's teaching card above its instrument card (plan.ts wordsOnTop says where it applies). */
 export interface Viewport { w: number; h: number; safe: Insets; wordsTop?: boolean }
 
-/** The classes (card-rules.ts, from its media queries): an iPhone held sideways is `phone-landscape` (one card column), an iPhone upright `phone-portrait`,
+/** The classes (card-rules.ts, from its media queries): an iPhone held sideways is `phone-landscape` (the wallet), an iPhone upright `phone-portrait`,
  *  an iPad upright `tablet-portrait` (the phone stack at 70 % width), Mac and iPad on its side `desktop`. */
 export const deviceOfLayout = (l: LayoutClass): DeviceClass => (l === 'phone-side' ? 'phone-landscape' : l === 'phone' ? 'phone-portrait' : l === 'tablet-tall' ? 'tablet-portrait' : 'desktop');
 export const deviceClass = (w: number, h: number): DeviceClass => deviceOfLayout(layoutClassOf(w, h));

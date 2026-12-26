@@ -37,7 +37,7 @@ export interface Plan {
   cards: Placed[];
   /** The data card's edge while the reader has docked it (a phone or an upright iPad): a GRIP-px strip at the top. Null otherwise (there is no wallet on a sideways phone now). */
   strip: Strip | null;
-  /** Always false now (Plan 42): a phone never closes a card on its own; the reader's dock is the only strip. Kept so callers read one shape. */
+  /** Always false now (Plan 42): a phone never closes a card on its own; the wallet (an iPhone on its side) and the reader's dock are the only strips. Kept so callers read one shape. */
   shut: boolean;
   /** The reader put the data card away (swipe it up, tap its edge to bring it back): it stands as a GRIP-px edge at the top and the figure gets the room (phone or upright iPad, both cards up). */
   docked: boolean;
@@ -378,7 +378,7 @@ export function planLayout(
     const plan = phonePlan({ room, dtop, data: dh, dmax, lip: 0, regular: wh, mine: Math.round(0.62 * vp.h), grip: GRIP, figMin: FIG_MIN(vp.h), figFloor: figFloorOf(vp.h), gone: !data, hasData: !!data });
     // A phone never closes a card on its own (Plan 42, Mohammad 23 Nov: "a card is supposed to be up"). With both cards the column between the data card's top and the words card's foot
     // (the figure keeps its floor) is shared: the data card keeps what the words leave, never under 40% of the column; the words take the rest and page when they are taller.
-    // `shut` stays false; the only strip is the reader's own dock.
+    // `shut` and the strip stay for the wallet (an iPhone on its side) and the reader's own dock only.
     // (the column the two cards share: what is left of the screen once the figure has its floor)
     const col = bottom - htop - figFloorOf(vp.h) - 2 * CARD_GAP;
     if (words && data) {
