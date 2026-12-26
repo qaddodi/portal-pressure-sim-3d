@@ -41,7 +41,7 @@ One report per push, under 80 words: the hash; what was wrong; how it was fixed;
 
 ## 3. Where things stand (22 Dec 2026)
 
-- **Preview and main.** The preview follows the integration branch (`/preview/build-info.txt` names the commit). `main`, the live site `/`, is still the 19 Dec merge (e216ef40). He merges "After I've looked at it" (22 Dec). `main`'s build also refuses code without a complete green `gate/quality`.
+- **Preview and main.** The preview follows the integration branch (`/preview/build-info.txt` names the commit). `main`, the live site `/`, is fdd41c86 since 25 Dec (preview a8dfee35, on his "Merge to main", that release only); before it, the 19 Dec merge e216ef40, and reverting fdd41c86 on `main` is the way back. He merges "After I've looked at it" (22 Dec). `main`'s build also refuses code without a complete green `gate/quality`.
 - **Engine pin:** read `src/engine/PINNED.json`. The engine's main can be ahead by validation-only commits.
 - **The 21 Dec release block (volume response) is lifted** by his card; the albumin "Model limit" line came off on 22 Dec (docs/decisions.md).
 - **Reached the preview on 22 Dec** (he has not confirmed most of it): an iPhone remote for talks (docs/approved/lecture-remote.md), a new loading screen, heavier icons, larger flow darts, bigger slide titles,

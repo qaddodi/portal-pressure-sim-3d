@@ -92,3 +92,17 @@ One line each, with the date, so the code can keep a one-clause "why" and point 
   A: a slide whose bleed runs on holds the numbers it opened on, only the tracing moves. B: the key and the endoscope view come in with the names, at 1.1 s. C: after a talk the bars come in once, with the person's own patient; the dimming stays.
 - 25 Dec 2026, owner: encephalopathy index Low under 0.35 (was 0.2): schistosomiasis, PSVD and Budd-Chiari read Low; High from 0.45 unchanged.
 - 25 Dec 2026 (his "Fix it use your judgement"): in the variceal bleed talk the vitals are a flowsheet that fills a column a step, not a pressure trace or the dark monitor (`docs/approved/vitals-flowsheet.md`).
+- 21 Dec 2026 (his card): the vessel colors and the veil stay as they are; the review's vessel colour, organ palette and edge picks are dropped, not to be raised again.
+- 22 Dec 2026 (his card: "Keep today's look"): the figure's light and shadow stay as they are; don't propose new ones.
+- 22 Dec 2026 (his words: "none i hate all"): no home screen or talk covers; Home and the talks menu stay as they are.
+- 22 Dec 2026 (his card): the printed notes keep today's first page; no new title page.
+- 23 Dec 2026 (his card: "Leave it as it is"): the Show menu stays as it is; don't propose it again.
+- 24 Dec 2026, 11:18 PM ET (his card: "Build none for now"): none of the review's five mocked features is built (ready-to-teach card, phone as notes, new-patient closing question, sources page, new titles); don't build or re-pitch them unless he brings them back.
+- 24 Dec 2026, 11:19 PM ET (his card: "Keep today's sizes"; also 4 Dec): bar and control sizes stay; bigger tap keys are not to be raised again.
+- 24 Dec 2026, 11:21 PM ET (his card: "Keep today's"): slide numbering stays; numbers that follow the talk across screens are not to be proposed again.
+- 24 Dec 2026, 11:21 PM ET (his card: "Keep today's size"): the projector's card size stays; don't propose bigger projector cards again.
+- 24 Dec 2026, 11:33 PM ET (his card: "Keep testers on the preview"): testers stay on the preview address; there is no separate checked address, and don't propose one again.
+- 24 Dec 2026, 11:56 PM ET (his card: "No for address"): no `?cut=` address ending that forces one screen's slide cuts.
+- 24 Dec 2026, 11:56 PM ET (his card: "Yes for protection"): `main` is built only when it moves, and the release is copied back when a `main` build is refused.
+- 25 Dec 2026 (his picks: "Date in the page foot", "Leave links as they are"): the printed notes carry the build date in the page foot; no note is shown on links older than a model change.
+- 25 Dec 2026, 9:50 AM ET (his words: "Merge to main"): that release only (fdd41c86); every later merge to `main` needs his word again.
