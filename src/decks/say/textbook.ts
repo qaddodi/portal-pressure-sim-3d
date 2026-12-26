@@ -67,8 +67,8 @@ export const TEXTBOOK: readonly (readonly [string, string])[] = [
   ['The “TIPS: indication to follow-up” talk follows the TIPS itself.', 'The TIPS itself is covered in “TIPS: indication to follow-up”.'],
   ['or a TIPS (the “Gastric varices” talk).', 'or a TIPS (see “Gastric varices”).'],
   // Resuscitating an acute variceal bleed
-  ['The trace on the right runs live, beat by beat.', ''],
-  ['From the rupture on, the card charts heart rate, blood pressure and hemoglobin at each step.', ''],
+  ['The card charts his portal pressures as the model computes them, at each step: HVPG, wedged and free, portal vein and heart rate.', ''],
+  ['While he bleeds, the card charts heart rate, blood pressure and hemoglobin instead.', ''],
   ['The “Landmark trials, replayed on the model” talk replays this trial.', 'This trial is also covered in “Landmark trials in portal hypertension”.'],
   ['Child–Pugh points in this case:', 'Child–Pugh points in this patient:'],
   // How we learned portal hypertension

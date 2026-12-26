@@ -27,7 +27,7 @@ import type { Entry, Wanted } from './stack.ts';
 import { CardFrame } from './CardFrame.tsx';
 import { PreFence } from './CardBoundary.tsx';
 import { beginArrival, markMounted, markReady, noteGate } from './arrival-timing.ts';
-import { aheadOf, foldedAt, gatedAt, viewOf, type Ahead } from './next-cards.ts';
+import { aheadOf, dataOn, foldedAt, gatedAt, viewOf, type Ahead } from './next-cards.ts';
 import { TitleCard } from './TitleCard.tsx';
 import { outlineOf } from '../../decks/outline.ts';
 import { CaseCard } from './CaseCard.tsx';
@@ -146,7 +146,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dataAt = useMemo(() => dataKeys(deck, stops), [deck, stops]);
   const sidewaysNow = isSideways(vp.w, vp.h);
   const top = wordsOnTop(vp);   // (the teaching card on top, the instrument at the foot: Settings)
-  const here = dataAt[pos.stop] ?? null;
+  const here = useMemo(() => dataOn(stops, pos, dataAt), [stops, pos, dataAt]);
   // a procedure slide's graph card waits for its procedure (proc-gate.ts): until it is done the slide has its words card alone and the figure has the rest of the screen
   const atSlide = stops[pos.stop]?.kind === 'slide' ? (stops[pos.stop] as { slide: Slide }).slide : null;
   const gated = gatedAt(deck.id, stops, pos, here);
@@ -577,7 +577,8 @@ export function CardLayer({ deck }: { deck: Deck }) {
     // Each card is drawn from what it was let in with (frame-props.ts): a card on its way out keeps its own step, visual and signature, never the new slide's, so it is not re-spaced or measured while it goes
     const isCurrent = e.phase === 'in' && e.key === wantedKey;
     const cap = slot === 'data' ? (alone || !(wordsHit && wordsHit.h > 0) ? 0 : plan.maxH.data) : alone === 'panel' && e.id === 'visual' ? plan.maxH.words : 0;
-    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual: slot === 'words' ? wordsVisual : view.slide?.visual, sig, tight, cap };
+    const over = slot === 'words' && pair, visual = slot === 'words' ? wordsVisual : view.slide?.visual;
+    const live: FrameLive = { vars: (slot === 'data' ? dataVars : wordsLive) as CSSProperties | undefined, visual, sig, tight, cap, over };
     if (isCurrent) frameSnap.current[e.key] = live;
     const fp = frameProps(isCurrent, live, frameSnap.current[e.key]);
     // a card showing for the first time on a phone measures first (it is at height 0 until then)

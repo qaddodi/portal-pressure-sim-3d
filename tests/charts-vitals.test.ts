@@ -236,12 +236,13 @@ test('the alarm arrow follows each vital\'s own definition: ▼ where a low valu
 test('the bleed talk\'s flowsheet: a column a step of each patient, every number printed once and never over another, nothing moving as it fills', async () => {
   const { loadSource } = await import('../src/decks/source.ts');
   const { flowsheetFrame } = await import('../src/ui/charts/vitals/flowsheet.ts');
-  type Sl = { id: string; sameAs?: string; tool?: { kind?: string; course?: [string, string][]; later?: boolean; target?: boolean } };
+  type Sl = { id: string; sameAs?: string; tool?: { kind?: string; course?: [string, string][]; pressures?: boolean; later?: boolean; target?: boolean } };
   const slides = (await loadSource('variceal-bleed')).slides as Sl[];
   const cards = slides.filter((x) => x.tool?.course);
-  assert.deepEqual(cards.map((x) => x.id), ['tear', 'minutes', 'blood', 'controlled', 'rebleed', 'failure', 'bridge']);
+  assert.deepEqual(cards.map((x) => x.id), ['before', 'tear', 'minutes', 'blood', 'band', 'controlled', 'rebleed', 'failure', 'bridge']);
+  assert.deepEqual(cards.filter((x) => x.tool!.pressures).map((x) => x.id), ['before', 'band'], 'the pressure slides show pressures, the bleeding ones vital signs');
   assert.ok(!slides.find((x) => x.id === 'tear')!.tool!.later, 'the 48 h value waits until the talk has asked about the hemoglobin');
-  const fpAt = (n: number) => ({ hr: 82 + n * 4, sbp: 119 - n * 9, dbp: 68 - n * 3, map: 85 - n * 5, hb: 9.2, hbTo: 7.8 });
+  const fpAt = (n: number) => ({ hr: 82 + n * 4, sbp: 119 - n * 9, dbp: 68 - n * 3, map: 85 - n * 5, hb: 9.2, hbTo: 7.8, pv: 25.1 - n, whvp: 24.4 - n, fhvp: 6.7, hvpg: 17.7 - n });
   for (const sl of cards) {
     const course = sl.tool!.course!, ids = slides.map((x) => x.id);
     assert.ok(course.every(([id]) => ids.includes(id)), `${sl.id}: every column is a slide of the talk`);
@@ -251,7 +252,7 @@ test('the bleed talk\'s flowsheet: a column a step of each patient, every number
     const moments = course.map(([, name], n) => ({ name, fp: fpAt(n) }));
     eachLook((look) => {
       for (const w of [340, 378, 418, 484, 640]) {
-        const spec = { moments, now, later: !!sl.tool!.later, target: !!sl.tool!.target };
+        const spec = { moments, now, pressures: !!sl.tool!.pressures, later: !!sl.tool!.later, target: !!sl.tool!.target };
         const f = flowsheetFrame(spec, ctxOf(look, w));
         judge(f, look, { onCard: false });
         const t = f.shapes.filter((x): x is TextShape => x.k === 'text');
@@ -269,6 +270,12 @@ test('the bleed talk\'s flowsheet: a column a step of each patient, every number
         assert.equal(early.h, f.h, `${sl.id}: the card keeps its height as columns fill`);
         assert.equal(x(early), x(f), `${sl.id}: a column never moves`);
         assert.equal(t.some((q) => q.key === 'hb-later'), !!sl.tool!.later);
+        // pressures: the wedged and free numbers with their gradient at each step reached, and no blood pressure (his "instead of BP", 26 Dec)
+        if (!sl.tool!.pressures) continue;
+        const said = (key: string) => (f.shapes.find((q) => q.k === 'text' && q.key === key) as TextShape | undefined)?.s;
+        assert.equal(said(`hvpg-${now}`), (moments[now]!.fp.whvp - moments[now]!.fp.fhvp).toFixed(1), `${sl.id}: HVPG is the printed wedged less the printed free`);
+        assert.ok(said(`whvp-${now}`) && said(`fhvp-${now}`) && said(`pv-${now}`) && said(`hr-${now}`), `${sl.id} ${w}: the newest column is whole`);
+        assert.ok(!t.some((q) => q.key?.startsWith('bp-') || q.key?.startsWith('hb-') || q.key === 'name-BP'), `${sl.id}: no blood pressure or hemoglobin here`);
       }
     });
   }

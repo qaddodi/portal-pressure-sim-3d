@@ -108,6 +108,7 @@ One line each, with the date, so the code can keep a one-clause "why" and point 
 - 25 Dec 2026 (his picks: "Date in the page foot", "Leave links as they are"): the printed notes carry the build date in the page foot; no note is shown on links older than a model change.
 - 25 Dec 2026, 9:50 AM ET (his words: "Merge to main"): that release only (fdd41c86); every later merge to `main` needs his word again.
 - 26 Dec 2026 (his card: "Halve it"): a phone takes the Lobule strand texture at half size (about 33 MB of graphics memory); iPads and Macs keep it whole.
+- 26 Dec 2026 (his words: "Keep the data card without sliding it out of the way if it just needs to add data to itself"): a card that only adds to itself stays in place and fills; only a different card slides in.
 - 25 Dec 2026, 11:08 PM ET (his words: "I always have to swipe twice"): one swipe on a talk's last stop ends the talk; this replaces the bump-then-finish of 19 Dec.
 - 25 Dec 2026, 9:55 PM ET (his card: "A: US label first"): where a talk gives terlipressin for HRS-AKI, the US label's dose and its boxed warning (not while the oxygen saturation is below 90%) come first and Baveno VIII's infusion second (Kidney card, printed line and questions; Albumin and Treatment notes).
 - 25 Dec 2026, 9:55 PM ET (his card: "A: One unit only"): the bleeding patient of the variceal bleed talk gets one unit of red cells, not two; "How much blood" shows the state after that unit and the flowsheet has no "2 units" column.

@@ -77,7 +77,7 @@ test('on every stop of every talk the cards built ahead are the cards the layer 
           const to = apply(stops, pos, 'next');
           if (samePos(to, pos)) { if (ahead) wrong.push(`${where}: cards are built ahead of the end`); break; }
           // (what the layer shows when Next lands: its own view, procedure closed for a slide whose graph waits for it)
-          const here = dataAt[to.stop] ?? null;
+          const here = next.dataOn(stops, to, dataAt);
           const view = next.viewOf(stops, to, here, sideways, next.gatedAt(deck.id, stops, to, here));
           asked++;
           const wantWords = view.words === 'teach' && view.slide ? wordsCardKey(deck.id, 'teach', view.slide.id) : null;

@@ -6,6 +6,7 @@ import { HRS_AKI } from '../../hrs-aki.ts';
 
 // The two patients' steps as the vital-sign flowsheet columns them: [the slide whose state it is, the column's name].
 const FIRST_BLEED: [string, string][] = [['before', 'Before'], ['tear', 'Rupture'], ['minutes', 'Later'], ['oct', '1 unit']];
+const PRESSURES: [string, string][] = [...FIRST_BLEED, ['band', 'Banded']];
 const SECOND_BLEED: [string, string][] = [['controlled', 'Day 2'], ['rebleed', 'Rebleed'], ['failure', 'Blood'], ['bridge', 'Balloon']];
 
 const VARICEAL_BLEED_DATA: CopiedDeck = {
@@ -100,9 +101,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "varix"
    ],
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the bleed"
+    "kind": "vitals", "title": "Portal pressures", "show": ["hr", "pv", "hvpg"],
+    "course": PRESSURES, "pressures": true
    },
    "data": "tiles",
    "tiles": [
@@ -122,9 +122,8 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
      + "been a nonselective beta-blocker (NSBB), carvedilol, or endoscopic variceal ligation (EVL). He is no longer taking carvedilol, so a beta-blocker will "
      + "not blunt his heart-rate response to blood loss; that changes how the bleed presents, and the case does not establish why he bled. While resuscitation "
      + "is underway, what treatment should begin before endoscopy? The sections that follow give separate reasons for vasoactive therapy and for antibiotic "
-     + "prophylaxis. The trace on the right runs live, beat by beat. "
-     + "From the rupture on, the card charts heart rate, blood pressure and hemoglobin at each step. "
-     + "The strip over the pressures is a schematic rhythm timed to the model's heartbeat, not a modeled ECG.",
+     + "prophylaxis. The card charts his portal pressures as the model computes them, at each step: HVPG, wedged and free, portal vein and heart rate. "
+     + "While he bleeds, the card charts heart rate, blood pressure and hemoglobin instead.",
    "ask": [
     "Name three features that predict a first variceal bleed.",
     "Large varices, red wale marks on the varix and advanced liver disease (Child–Pugh B or C)."
@@ -515,14 +514,12 @@ const VARICEAL_BLEED_DATA: CopiedDeck = {
     "kind": "treat"
    },
    "tool": {
-    "kind": "trace",
-    "range": "beats",
-    "deltaLabel": "before the bleed"
+    "kind": "vitals", "title": "Portal pressures", "show": ["hr", "pv", "hvpg"],
+    "course": PRESSURES, "pressures": true
    },
    "data": "tiles",
    "tiles": [
-    "pv",
-    "map"
+    "pv"
    ],
    "key": [
     "pv"

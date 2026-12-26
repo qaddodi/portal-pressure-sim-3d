@@ -18,6 +18,8 @@
 /* a stacked words card keeps its foot clear for the pill that stands in it (--pill-room: plan.ts pillRoom, the planner's own number, L-02), and for a lens key beside the pill that stands taller
    than it (key-dock.ts keyRise: --key-rise, set before the card shows). A data card (the ladder, a summary table) has no pill in it and keeps no foot (L-15, 4 Dec). */
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos:not([data-order])) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--key-rise, 0px)); }
+/* (a question card over a data card that stayed up stands where the words card does, and keeps the same foot: his "keep the data card", 26 Dec) */
+.deck-ui.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-pos:not([data-order]) .dk-card.pz-case.pz-over:not([data-card="ladder"], [data-card="table"]) > .dk-in { padding-bottom: calc(var(--pill-room) + var(--key-rise, 0px)); }
 /* (words on top, plan.ts wordsOnTop: the pill stands at the head; the instrument card stands at the foot with the credit's row, its handle at its top, where it tucks from) */
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos[data-order="foot"]) .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: var(--sp-3); }
 .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-pos[data-order="foot"] .dk-card .pz-grip { bottom: auto; top: 3px; }
@@ -37,6 +39,7 @@
 /* an iPhone's credit row (plan.ts CRED_ROW, as --cred-row) stands under the pill, shown from 601 px tall (plan.ts credRow); the floating credit (shell/Credit.tsx) yields to it (chrome-3d.css) */
 @media (min-height: 601px) {
   .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos:not([data-order])) .dk-card:not([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--pill-room) + var(--cred-row) + var(--key-rise, 0px)); }
+  .deck-ui.deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) .dk-pos:not([data-order]) .dk-card.pz-case.pz-over:not([data-card="ladder"], [data-card="table"]) > .dk-in { padding-bottom: calc(var(--pill-room) + var(--cred-row) + var(--key-rise, 0px)); }
   .deck-ui:is([data-layout="phone"], [data-layout="tablet-tall"]) :where(.dk-pos[data-order="foot"]) .dk-card:is([data-card="ladder"], [data-card="table"]) .dk-in { padding-bottom: calc(var(--cred-row) + var(--sp-2)); }
 }
 .deck-ui [hidden] { display: none !important; }

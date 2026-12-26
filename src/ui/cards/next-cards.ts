@@ -28,11 +28,23 @@ export function foldedAt(deck: Deck, stops: Stop[], pos: Pos, here: DataAt | nul
   return !!vp && !!here && here.from === pos.stop && !!mergedTrialOf(deck, at, vp);
 }
 
+/** A one-line question (no case to read, no choices): short enough to stand with the data card on a phone. */
+const short = (slide: Slide | null | undefined) => !!slide?.question && !slide.vignette && !slide.interact;
+
+/** The data card of a stop: at a short question over a card that only fills in, the card as the slide before left it (his "without sliding it out of the way", 26 Dec). */
+export function dataOn(stops: Stop[], pos: Pos, dataAt: readonly (DataAt | null)[]): DataAt | null {
+  const here = dataAt[pos.stop] ?? null, before = dataAt[pos.stop - 1], s = stops[pos.stop];
+  if (!here || !before || here.key !== before.key || s?.kind !== 'slide' || !short(s.slide) || viewAt(stops, pos, lastSlideShot(stops)).words !== 'case') return here;
+  return { ...here, from: before.from };
+}
+
 /** What a position shows: the view, with the data card the slide carries on put in and (`closed`) taken out again while its procedure is not over. The card layer's `view`. */
 export function viewOf(stops: Stop[], pos: Pos, here: DataAt | null, sideways: boolean, closed: boolean): View | null {
   if (!stops.length) return null;
   const v = phoneView(viewAt(stops, pos, lastSlideShot(stops)), sideways, here?.kind);
-  const w = !v.data && here && v.words === 'teach' ? { ...v, data: here.kind } : v;
+  // (a phone on its side has one column, which the question fills: it stands alone there, as before)
+  const waits = !sideways && v.words === 'case' && short(v.slide) && !!here && here.from < pos.stop;
+  const w = !v.data && here && (v.words === 'teach' || waits) ? { ...v, data: here.kind } : v;
   return closed && w.data ? { ...w, data: null } : w;
 }
 
@@ -64,7 +76,7 @@ export function aheadOf(a: AheadIn): Ahead | null {
   if (!stops.length) return null;
   const to = apply(stops, pos, 'next');
   if (samePos(to, pos)) return null;
-  const here = a.dataAt[to.stop] ?? null;
+  const here = dataOn(stops, to, a.dataAt);
   const gated = gatedAt(deck.id, stops, to, here);
   const view = viewOf(stops, to, here, a.sideways, gated || foldedAt(deck, stops, to, here, a.vp));
   if (!view) return null;
