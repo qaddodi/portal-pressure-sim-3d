@@ -14,7 +14,7 @@ export type Layout = 'wide' | 'short' | 'stack' | 'tab';
 
 // ── which layout a screen gets (util.js: STACK_MQ, SHORT_SIDE_MQ, TABLET_UP_MQ, SIDEWAYS_MQ; presenter-ladders.js: phone(), short) ──
 export const SHORT_H = 860;           // a wider screen this tall or less takes the compact layout (.pz.short)
-export const SIDEWAYS_MAX_H = 500;    // a screen this short on its side is a phone held sideways: the wallet
+export const SIDEWAYS_MAX_H = 500;    // a screen this short on its side is a phone held sideways: the card column
 export const GRIP = 34;               // a closed data card's edge on a phone (presenter-zoom.js)
 
 /** CSS `orientation: portrait` is height ≥ width. */
@@ -25,10 +25,10 @@ export const isStackMQ = (w: number, h: number) => w <= 767 || (w <= 1100 && por
 export const isShortSide = (w: number, h: number) => !portraitOf(w, h) && h <= SIDEWAYS_MAX_H;
 /** (min-width: 700px) and (max-width: 1100px) and portrait. */
 export const isTabletUp = (w: number, h: number) => w >= 700 && w <= 1100 && portraitOf(w, h);
-/** A phone held sideways: the wallet column (it takes the Mac and iPad landscape layout, the compact one, and a wallet for a pair). */
+/** A phone held sideways: one card column (it takes the Mac and iPad landscape layout, the compact one). */
 export const isSideways = (w: number, h: number) => isShortSide(w, h) && w <= 1023;
 
-/** What kind of screen this is, named once for the whole app (W2, UI production audit, 2 Dec): `phone` held upright (and any narrow window), `phone-side` a phone held sideways (the wallet),
+/** What kind of screen this is, named once for the whole app (W2, UI production audit, 2 Dec): `phone` held upright (and any narrow window), `phone-side` a phone held sideways (one card column),
  *  `tablet-tall` an iPad held upright, `wide` a laptop, a desktop or an iPad on its side. The four cells tile every width and height,
  *  so each screen is in exactly one. `data-layout` on the root holds it (layout/layout-class.ts) and every reader of "what screen is this"
  *  (surface mode, device class, the thumb dock, the bar's fit, the stylesheets) asks it and nothing else. */
