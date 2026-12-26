@@ -598,7 +598,7 @@
   "bleed-72h": {
    "plan": "fb25e37e9e6e",
    "pages": 10,
-   "commit": "692e9a88",
+   "commit": "53980df1",
    "holes": 15,
    "largestMm2": 2509,
    "list": [
@@ -7797,7 +7797,7 @@
   "variceal-bleed": {
    "plan": "d417e0eb2554",
    "pages": 15,
-   "commit": "692e9a88",
+   "commit": "53980df1",
    "holes": 29,
    "largestMm2": 6049,
    "list": [
@@ -8004,17 +8004,17 @@
     {
      "page": 12,
      "x": 107,
-     "y": 91.3,
+     "y": 95.8,
      "w": 94,
-     "h": 19,
+     "h": 18.8,
      "kind": "hole"
     },
     {
      "page": 12,
      "x": 153.5,
-     "y": 167.5,
+     "y": 171.8,
      "w": 47.5,
-     "h": 16,
+     "h": 16.3,
      "kind": "hole"
     },
     {
