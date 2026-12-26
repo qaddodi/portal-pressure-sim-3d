@@ -120,7 +120,7 @@ export function hostRemote(): void {
     // (an aside is not a slide of the talk in the list: the list goes when the talk is back on its own)
     if (!t.aside && listed !== t.deck.id) {
       listed = t.deck.id;
-      send({ t: 'list', name: t.say(0)(t.deck.title), items: listTitles(t.views.map((v, i) => ({ title: t.say(i)(v.title) })))
+      send({ t: 'list', name: t.say(0)(t.deck.title), items: listTitles(t.views.map((v, i) => ({ id: v.id, title: t.say(i)(v.title) })))
         .map((title, i) => ({ title, kicker: t.say(i)(t.views[i]!.kicker) })) });
     }
     send({ t: 'talk', s: state(t) });
