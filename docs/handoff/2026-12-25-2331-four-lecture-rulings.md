@@ -23,6 +23,8 @@ The Stiffness talk carries none: there the line cut one slide into four and a ca
 **Also changed:** `src/decks/screen-cuts.generated.ts` was made again. The new line or the longer label words cut these cards into one more slide on some screens: `cause-treated/before` and
 `where-resistance/a1` (Mac), `kidney/terli` (Mac and short phones), `day/fluid` (short phones). The table also changed for two slides this push did not touch (`ascites/fill`, `next-bleed/both`, Large text).
 The facts table gained two facts, so every deck's chart bake is stale until the bake workflow runs.
+**Tests that follow:** `hvpg-one-words` and `clinical-facts` now count a limit line as words of the one copy; `LAST_FILL_NOW` gains Kidney (its label paragraph spills the node-model plan
+onto a ninth sheet holding 20%; Chromium lays the talk in 7 pages as before) and loses Varices and Two lesions, which now end past half a page.
 **Not done:** the real-page blank record (`notes-real-blank`) was not re-measured. The older numbers path `src/decks/rw/numbers.ts` ignores `sameAs`, so `rw-numbers-3d.json` holds the bleed talk's `blood`
 row with a second unit the app no longer gives (older than this push, not changed). The Ascites slide "What goes with a large-volume paracentesis?" is clipped by 22 px at Mac size in the headless walk, with the preview's own cut table too; this push changed no word of it.
 **To test:** `node --test tests/hp-talk-words.test.ts tests/charts-vitals.test.ts tests/model-limits.test.ts tests/clinical-facts.test.ts tests/notes-textbook.test.ts`.
