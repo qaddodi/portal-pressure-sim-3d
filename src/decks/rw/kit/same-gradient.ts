@@ -150,7 +150,7 @@ const SAME_GRADIENT_DATA: CopiedDeck = {
    "preset": "cirr-hepatofugal",
    "params": {
     "cirrhosis": 0.903,
-    "splanchnicTone": 1.33
+    "splanchnicTone": 1.1
    },
    "relax": 365,
    "lens": "direction",

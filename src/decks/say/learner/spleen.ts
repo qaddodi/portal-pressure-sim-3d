@@ -12,7 +12,9 @@ export const SPLEEN: Readonly<Record<string, LearnerFields>> = {
       + 'pressure cannot fall below portal pressure.',
     notes: 'In 22 healthy people studied with inhaled xenon-133, total splenic blood flow was about 170 mL/min. Portal vein flow in 45 healthy people lying supine'
       + ' averaged 864 mL/min by Doppler ultrasound. The spleen therefore supplies about one fifth of portal flow at rest. This fraction is an estimate, '
-      + 'because the two flows were measured in different people by different methods. ¶ Splenic venous blood enters the portal vein directly. While blood '
+      + 'because the two flows were measured in different people by different methods. It is the flow through the tissue of the spleen itself. The splenic '
+      + 'artery also supplies part of the pancreas and the stomach, and four-dimensional flow magnetic resonance imaging in 21 healthy adults measured about '
+      + '440 mL/min in that artery. The figure shows the flow in the vessel. ¶ Splenic venous blood enters the portal vein directly. While blood '
       + 'flows from the spleen to the liver, the pressure in the spleen must be at least as high as the pressure in the portal vein. For this reason splenic '
       + 'pressure rises with portal pressure whether the obstruction lies in the portal vein, the liver or the hepatic veins. Obstruction of the splenic vein '
       + 'alone raises the pressure in the spleen and leaves portal pressure normal (see "Gastric varices"). ¶ A high venous pressure also changes the route '

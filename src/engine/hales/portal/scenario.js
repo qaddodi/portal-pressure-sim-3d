@@ -22,6 +22,7 @@ export function defaultParams() {
     meal: 0,                      // how far a meal has taken hold, 0..1 (0 fasting); see MEAL_TONE
     pvWidth: 12,                  // the main portal vein's own width, mm (the model's typical patient 12; healthy adults 9.6 to 11.5 on ultrasound, so a patient's report can set it): a calibre, not a clot, so it adds Poiseuille resistance and raises the Doppler velocity for the same flow (engine.js PV_WIDTH)
     plateletOutput: 1,            // the marrow's platelet output against what the spleen's pooling alone gives (1: the spleen alone; 4 gives 356 at a 15.4 cm spleen); see metrics.js
+    anemia: 0,                    // a patient's own further anemia of chronic disease (share of the red cell mass the marrow keeps, taken off RED's): 0 none; 0.18 puts the decompensated preset at Hb 9.5 (a variceal bleeder who arrives anemic)
     systemicTone: 1,
     contractility: 1,
     tr: 0,                        // tricuspid regurgitation 0..1
@@ -255,8 +256,9 @@ export const PRESETS = [
     note: 'Severity 100% with an 8 mm covered TIPS: portal pressure down, ascites cleared, hyperdynamic circulation remains.' },
   // (Cirrhosis 0.84, not 0.95 (ENG-5, 15 Nov 2026): at 0.95 the PPG rested on the line it then had at 12. The PPG has no line there now (ruling Q11 A, 3 Dec 2026), and 0.84 keeps
   // the portal flow reversed with the HVPG clear of its lines: test/steady-readings.mjs. 0.9 from 7 Dec 2026: with the kidney reading the sinusoid-to-cava
-  // gradient and the diuretics refit, the patient on diuretics is dry and its bedside HVPG read 12.0, on the bleeding line; 0.9 reads 12.5.)
-  { id: 'cirr-hepatofugal', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with reversed portal flow', apply: P({ cirrhosis: 0.9, apShunt: 1, albumin: 2.6, diuretics: true, spontaneous: { C6: true } }), days: 540,
+  // gradient and the diuretics refit, the patient on diuretics is dry and its bedside HVPG read 12.0, on the bleeding line; 0.9 reads 12.5. 0.97 from 25 Dec 2026: with
+  // the spleen's larger share of the inflow (topology.js) feeding the reversed vein's collaterals, 0.9 read 12.0 again; 0.97 reads 12.5, portal flow -0.72 L/min.)
+  { id: 'cirr-hepatofugal', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with reversed portal flow', apply: P({ cirrhosis: 0.97, apShunt: 1, albumin: 2.6, diuretics: true, spontaneous: { C6: true } }), days: 540,
     summary: 'Cirrhosis with raised sinusoidal resistance and arterioportal shunting: the portal vein reverses and drains the liver into collaterals.',
     note: 'Raised sinusoidal resistance plus arterioportal shunting. Portal flow reverses into collaterals.' },
   { id: 'gastric-varix', facts: { decompensated: true }, group: 'Sinusoidal', label: 'Cirrhosis with gastrorenal shunt', apply: P({ cirrhosis: 0.9, albumin: 3.0, diuretics: true, spontaneous: { C5: true }, isolatedGV: true }), days: 450,
@@ -333,7 +335,7 @@ export function forgetPreset(id) {
 const RANGES = {
   cirrhosis: [0, 1], psvd: [0, 1], nrh: [0, 1], splenicRx: [0, 2], splanchnicTone: [0.4, 2.5], systemicTone: [0.4, 2.5],
   contractility: [0.25, 1.6], tr: [0, 1], pericardial: [0, 1], albumin: [1.5, 5], habrStrength: [0, 2],
-  apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1], pvWidth: [7, 16], plateletOutput: [0.25, 4], nsbbGain: [0, 5], seed: [0, 2 ** 31],
+  apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1], pvWidth: [7, 16], plateletOutput: [0.25, 4], anemia: [0, 0.4], nsbbGain: [0, 5], seed: [0, 2 ** 31],
 };
 /** Every numeric parameter's range (test/param-ranges.mjs checks that each numeric default has one; a page's import check reads these). */
 export const PARAM_RANGES = Object.freeze(Object.fromEntries(Object.entries(RANGES).map(([k, r]) => [k, Object.freeze([...r])])));

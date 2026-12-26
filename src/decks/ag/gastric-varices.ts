@@ -39,7 +39,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
  "slides": [
   {
    "id": "classes",
-   "preset": "gastric-varix",
+   "preset": "gastric-varix", "params": { "anemia": 0.18 },
    "cam": "fundus",
    "terms": [
     "gv"
@@ -607,7 +607,7 @@ const GASTRIC_VARICES_DATA: CopiedDeck = {
    "notes": "Each point is the same liver, with a gastrorenal shunt, at a different degree of cirrhosis, each settled for 120 days, with the varix diameters read "
      + "against the HVPG. The solid pink line is the shunt open, with part of portal flow leaving through it. BRTO occludes the shunt (the dashed lines): the "
      + "fundal varix falls under {fact:varix.none}, too small to count as a varix, at every HVPG, the flow stays in the portal system, and in the model the "
-     + "esophageal varix runs from none (under {fact:varix.none}) to 9.1 mm. The ring is the patient of the first slide, shunt open; the other two rings show "
+     + "esophageal varix runs from none (under {fact:varix.none}) to 9.2 mm. The ring is the patient of the first slide, shunt open; the other two rings show "
      + "what closing the shunt would do at the same HVPG. A surveillance endoscopy follows BRTO, because AASLD 2024 notes that BRTO can bring more ascites and "
      + "bleeding from esophageal varices. Real patients vary far more than this single liver does. Sources: Baveno VIII 5.41; AASLD 2024.",
    "ask": [
