@@ -19,15 +19,15 @@ sheet 1 blank 7.7% fill 1.00
       section.slide.cont.open y0.0 h18.6 w90.0 "The portal vein pressure i"
     div.col y18.6 h23.3 w90.0 "In cirrhosis the resistanc"
       section.slide.cont.open y0.0 h23.3 w90.0 "In cirrhosis the resistanc"
-sheet 2 blank 4.6% fill 1.00
+sheet 2 blank 5.6% fill 1.00
   div.cols y0.0 h227.8 w185.9 "In this chapterSchistosomi"
     div.col y0.0 h225.0 w90.0 "In this chapterSchistosomi"
       nav.rail y5.0 h57.1 w90.0 "In this chapterSchistosomi"
-      section.slide.cont.open y62.1 h87.0 w90.0 "In these two men the renal"
-      section.slide.open y149.1 h75.9 w90.0 "The dogsIntrahepatic press"
-    div.col y225.0 h213.8 w90.0 "Fig. 2 Study in cirrhosis."
-      section.slide.cont y0.0 h170.2 w90.0 "Fig. 2 Study in cirrhosis."
-      section.slide.open y170.2 h43.5 w90.0 "The patientsRenal blood fl"
+      section.slide.cont.open y62.1 h82.3 w90.0 "In these two men the renal"
+      section.slide.open y144.5 h80.5 w90.0 "The dogsIntrahepatic press"
+    div.col y225.0 h209.1 w90.0 "Fig. 2 Study in cirrhosis."
+      section.slide.cont y0.0 h165.6 w90.0 "Fig. 2 Study in cirrhosis."
+      section.slide.open y165.6 h43.5 w90.0 "The patientsRenal blood fl"
 sheet 3 blank 6.0% fill 1.00
   div.cols y0.0 h227.8 w185.9 "pressure, the right atrial"
     div.col y0.0 h208.3 w90.0 "pressure, the right atrial"

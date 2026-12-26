@@ -29,7 +29,7 @@ sheet 2 blank 7.9% fill 1.00
       div.plate-body y7.8 h123.0 w185.9 fig 130.9x123.0 "PV 20PV 21PV 22Fig. 3 Seen"
         figure.fig y0.0 h123.0 w130.9 "PV 20PV 21PV 22Fig. 3 Seen"
         div.plate-text y123.0 h118.1 w52.0 "Hepatic lymph flow2At sinu"
-sheet 3 blank 8.9% fill 1.00
+sheet 3 blank 8.6% fill 1.00
   div.cols y0.0 h73.2 w185.9 "At this stage the liver ma"
     div.col y0.0 h73.2 w90.0 "At this stage the liver ma"
       section.slide.cont y0.0 h73.2 w90.0 "At this stage the liver ma"
@@ -40,11 +40,11 @@ sheet 3 blank 8.9% fill 1.00
       div.plate-head y4.7 h0.0 w185.9 ""
       div.plate-body y7.8 h77.2 w185.9 fig 159.9x77.2 "PV 20PV 21PV 22aPV 20PV 21"
         figure.fig.group y0.0 h77.2 w159.9 "PV 20PV 21PV 22aPV 20PV 21"
-        div.plate-text y77.2 h65.2 w0.0 "Over two months of the mod"
-  div.cols y161.3 h66.7 w185.9 "The sinusoidal pressure ri"
-    div.col y0.0 h60.5 w90.0 "The sinusoidal pressure ri"
-      section.slide.cont.open y0.0 h60.5 w90.0 "The sinusoidal pressure ri"
-    div.col y60.5 h65.2 w90.0 "The renin–angiotensin–aldo"
+        div.plate-text y77.2 h51.2 w0.0 "The two months compress a "
+  div.cols y161.3 h66.7 w185.9 "Over them the cirrhosis ad"
+    div.col y0.0 h65.2 w90.0 "Over them the cirrhosis ad"
+      section.slide.cont.open y0.0 h65.2 w90.0 "Over them the cirrhosis ad"
+    div.col y65.2 h65.2 w90.0 "The renin–angiotensin–aldo"
       section.slide.cont.open y0.0 h65.2 w90.0 "The renin–angiotensin–aldo"
 sheet 4 blank 4.0% fill 1.00
   div.cols y0.0 h227.8 w185.9 "Fig. 6 Flowtime. Accumulat"
