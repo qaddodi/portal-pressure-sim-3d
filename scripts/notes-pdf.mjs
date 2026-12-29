@@ -19,6 +19,8 @@ export function isStale(dir, talk, code) {
 /** The i-th of n shares. @template T @param {T[]} list @param {string | undefined} shard "i/n" */
 export const shareOf = (list, shard) => { if (!shard) return list; const [i, n] = shard.split('/').map(Number); return list.filter((_, k) => k % n === i); };
 
+// (the PDF sets each letter where the page laid it, so the page may not round letters to whole pixels, as headless Linux does)
+export const TRUE_TYPE = ['--font-render-hinting=none'];
 const PORT = 4318;
 async function serve() {
   const vite = spawn(process.execPath, [join(ROOT, 'node_modules/vite/bin/vite.js'), 'preview', '--port', String(PORT), '--strictPort'], { cwd: ROOT, stdio: 'ignore' });
@@ -78,7 +80,7 @@ async function main() {
   const vite = await serve(), queue = [...todo], failed = /** @type {string[]} */ ([]);
   try {
     await Promise.all(Array.from({ length: Number(arg('--parallel') ?? 2) }, async () => {
-      const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+      const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...TRUE_TYPE] });
       for (let t; (t = queue.shift());) {
         const t0 = Date.now();
         for (let tries = 1; tries <= 2; tries++) {

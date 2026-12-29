@@ -8,7 +8,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { writeSite } from '../scripts/notes-site.mjs';
-import { isStale, shareOf } from '../scripts/notes-pdf.mjs';
+import { TRUE_TYPE, isStale, shareOf } from '../scripts/notes-pdf.mjs';
 
 test('the list is the menu’s Present list: every talk once, under the same headings, in the same order', () => {
   const list = listGroups(), menu = presentTopics();
@@ -55,4 +55,6 @@ test('a talk is printed again when its words, numbers or printing code changed, 
   assert.equal(isStale(dir, { id: 'b', key: 'k1' }, 'c1'), true);
   const all = ['a', 'b', 'c', 'd', 'e'];
   assert.deepEqual([0, 1].flatMap((i) => shareOf(all, `${i}/2`)).sort(), all);
+  // (headless Linux rounds letters to whole pixels unless told not to: "s planchnic" in the first published notes)
+  assert.ok(TRUE_TYPE.includes('--font-render-hinting=none'));
 });
