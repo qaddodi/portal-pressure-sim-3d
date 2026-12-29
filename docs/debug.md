@@ -296,8 +296,9 @@ Address flags, where each works (live site, or the preview and a local run only)
 | `?presenter-view` | everywhere | Open | The presenter's window: the talk's notes, clock and next slide on a second screen. |
 | `?remote` | everywhere | Open | The iPhone or iPad remote for a talk (the code is in the address). |
 | `?take` | everywhere | Open | The take-home page of one talk (take=<talk>): open the talk or its printed notes. |
-| `?notes` | everywhere | Open | Draw one talk's printed notes as a PDF (notes=<talk>). |
+| `?notes` | everywhere | Open | Printed notes as a PDF (notes=<talk>, or several: notes=a,b). Alone (?notes): the list of talks to pick from. |
 | `?tab` | everywhere | Open | The printed notes opened in a tab of their own (with ?notes). |
+| `?nofig` | everywhere | Open | Printed notes without the 3D figures: the 3D app is never started (with ?notes=<talk>). |
 | `?r` | everywhere | Open | A mark the app adds when it reloads onto a newer build; it changes nothing. |
 | `?aa` | everywhere | Measure | Anti-aliasing: aa=msaa, fxaa or off (an iPhone defaults to fxaa, everything else to msaa). |
 | `?key` | everywhere | Measure | Show a lens's key before the lenses are built (key=velocity). |
