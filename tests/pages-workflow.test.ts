@@ -257,3 +257,17 @@ test('only a host with no release at all answers "none" (the redirect to the pre
   assert.equal((await keep('https://x.test/app/', out, { fetch: hostOf(empty), ...quick })).state, 'none');
   assert.equal((await keep('https://x.test/app/', out, { fetch: hostOf(empty, { 'index.html': 'redirect' }), ...quick })).state, 'none');
 });
+
+test('a cache saved by one workflow and read by another names the same paths, or it is never found (29 Dec: 44 printed talks, none on the page)', () => {
+  type Step = { uses?: Yaml; with?: Yaml };
+  const found = new Map<string, Set<string>>();
+  for (const file of ['pages.yml', 'bake.yml', 'notes.yml']) {
+    for (const j of Object.values(obj(parseWorkflow(readFileSync(`.github/workflows/${file}`, 'utf8')).jobs))) {
+      for (const s of (obj(j).steps as Step[]) ?? []) {
+        const prefix = /^(enginebakes|printednotes|modules)-/.exec(str(obj(s.with ?? {}).key))?.[1];
+        if (str(s.uses).startsWith('actions/cache/') && prefix) found.set(prefix, (found.get(prefix) ?? new Set()).add(str(obj(s.with!).path)));
+      }
+    }
+  }
+  assert.deepEqual([...found].map(([k, v]) => [k, [...v]]).sort(), [['enginebakes', ['preview/public/baked']], ['modules', ['preview/node_modules', 'live/node_modules']], ['printednotes', ['preview/printed']]]);
+});

@@ -29,12 +29,18 @@ jobs:
   print:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    # (a cache is found only by the same paths it was saved with: bake.yml and pages.yml say preview/..., so this does too)
+    defaults:
+      run:
+        working-directory: preview
     strategy:
       fail-fast: false
       matrix:
         shard: [0, 1, 2, 3, 4, 5]
     steps:
       - uses: actions/checkout@v4
+        with:
+          path: preview
       - uses: actions/setup-node@v4
         with:
           node-version: 22.23.5
@@ -42,15 +48,15 @@ jobs:
         id: modules
         uses: actions/cache/restore@v4
         with:
-          path: node_modules
-          key: modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+          path: preview/node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('preview/package-lock.json') }}
       - name: Install packages (only without a cached node_modules)
         if: steps.modules.outputs.cache-hit != 'true'
         run: npm ci
       - name: Restore the printed notes
         uses: actions/cache/restore@v4
         with:
-          path: printed
+          path: preview/printed
           key: printednotes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             printednotes-
@@ -61,7 +67,7 @@ jobs:
         if: steps.todo.outputs.ids != ''
         uses: actions/cache/restore@v4
         with:
-          path: public/baked
+          path: preview/public/baked
           key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             enginebakes-
@@ -79,10 +85,10 @@ jobs:
           npx playwright install --with-deps chromium
           node scripts/notes-pdf.mjs --shard ${{ matrix.shard }}/6 --out printed-new
       - name: Save this shard's PDFs
-        if: always() && hashFiles('printed-new/*.pdf') != ''
+        if: always() && hashFiles('preview/printed-new/*.pdf') != ''
         uses: actions/cache/save@v4
         with:
-          path: printed-new
+          path: preview/printed-new
           key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
 
   # The shards' PDFs laid over the ones kept, saved as the one set the deploy restores, and the deploy started. Runs even when a shard failed: what was printed is kept.
@@ -95,37 +101,49 @@ jobs:
       - name: Restore the printed notes
         uses: actions/cache/restore@v4
         with:
-          path: printed
+          path: preview/printed
           key: printednotes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             printednotes-
       - name: Restore share 0
         uses: actions/cache/restore@v4
-        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-0' }
+        with:
+          path: preview/printed-new
+          key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-0
       - name: Restore share 1
         uses: actions/cache/restore@v4
-        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-1' }
+        with:
+          path: preview/printed-new
+          key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-1
       - name: Restore share 2
         uses: actions/cache/restore@v4
-        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-2' }
+        with:
+          path: preview/printed-new
+          key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-2
       - name: Restore share 3
         uses: actions/cache/restore@v4
-        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-3' }
+        with:
+          path: preview/printed-new
+          key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-3
       - name: Restore share 4
         uses: actions/cache/restore@v4
-        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-4' }
+        with:
+          path: preview/printed-new
+          key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-4
       - name: Restore share 5
         uses: actions/cache/restore@v4
-        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-5' }
+        with:
+          path: preview/printed-new
+          key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-5
       - name: Lay the new ones over the kept ones
         id: laid
         run: |
-          if [ -d printed-new ]; then mkdir -p printed; cp printed-new/* printed/; echo "new=1" >> "$GITHUB_OUTPUT"; fi
+          if [ -d preview/printed-new ]; then mkdir -p preview/printed; cp preview/printed-new/* preview/printed/; echo "new=1" >> "$GITHUB_OUTPUT"; fi
       - name: Save the printed notes
         if: steps.laid.outputs.new == '1'
         uses: actions/cache/save@v4
         with:
-          path: printed
+          path: preview/printed
           key: printednotes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Start a deploy of the branch tip
         if: steps.laid.outputs.new == '1'
