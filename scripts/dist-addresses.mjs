@@ -11,7 +11,7 @@ const PLACEHOLDER = /^example\.|\.(?:invalid|test|example|localhost)$/i;
 
 /** The VITE_ variables the page reads. The bundler copies the whole env object wherever code reads it as an object (`import.meta.env?.X`), so any other VITE_ variable
  *  in the build's environment (the workflow's feedback secret, 20 Dec) would ship in every such file: the build hands the bundler these and nothing else. */
-export const APP_VARS = ['VITE_BUILD', 'VITE_BUILT', 'VITE_CHANNEL', 'VITE_FIGURE_CODE', 'VITE_ORGANS_DIGEST', 'VITE_PATIENTS', 'VITE_RELEASE'];
+export const APP_VARS = ['VITE_BUILD', 'VITE_BUILT', 'VITE_CHANNEL', 'VITE_FIGURE_CODE', 'VITE_NOTES_PAGE', 'VITE_ORGANS_DIGEST', 'VITE_PATIENTS', 'VITE_RELEASE'];
 /** `env` without any VITE_ variable outside APP_VARS. */
 export const bundleEnv = (env) => Object.fromEntries(Object.entries(env).filter(([k]) => !k.startsWith('VITE_') || APP_VARS.includes(k)));
 

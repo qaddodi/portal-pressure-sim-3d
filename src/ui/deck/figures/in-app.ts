@@ -38,6 +38,7 @@ import { GRID_W, INK_W, ISLAND_W, MICRO_FEATHER, ROWS, WHOLE_FEATHER, bakedAlpha
   inkGrid, inkWithBody, isPlate, islandSoft, nameRects, stainCut, parseColour, whitenGround, wrapRows,
   wrapRowsLeft, type Rect } from './wrap.ts';
 import type { WalkHooks } from './run.ts';
+import { patience } from '../../capture/patience.ts';
 
 /** The page clock's speed for the walk: every glide and fade lands in a few frames (the capture's speed mode). */
 const SPEED = 20;
@@ -276,7 +277,7 @@ async function takeOne(a: FigureAsk, title: string, live: () => boolean, ratio: 
   if (a.at.k === 'slider' && w) {
     const [{ setWhatIfSettled }, { pressWaiting }] = await Promise.all([import('../../talk/controls-run.ts'), import('../../talk/press-pending.ts')]);
     await setWhatIfSettled(deck, i, w.paths, a.at.x);
-    await untilReal(() => !pressWaiting(), FIGURE_MS / 2);
+    await untilReal(() => !pressWaiting(), FIGURE_MS * patience() / 2);
     moving = await still();
   }
   if (!live()) return null;
@@ -305,7 +306,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     // (the menu Print notes was tapped in is closed, as opening a talk closes it: Present)
     useShell.getState().closeAll();
     if (talkId() !== deck.id && !startTalk(deck.id, 0)) throw new Error(`the talk ${deck.id} would not open`);
-    if (!(await untilReal(() => talkId() === deck.id && useUi.getState().stops.length > 0, OPEN_WAIT_MS))) throw new Error('the talk did not open');
+    if (!(await untilReal(() => talkId() === deck.id && useUi.getState().stops.length > 0, OPEN_WAIT_MS * patience()))) throw new Error('the talk did not open');
     const restOf = keepsFor(asks), kept = new Map<number, string>(), recent: { block: string; svg: string }[] = [];
     const keptButtons = new Map<number, string>(), foldedButtons = new Map<number, string[]>();
     const keptSliders = new Map<number, string>(), foldedSliders = new Map<number, string[]>();
@@ -321,7 +322,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
       // (a figure that takes too long prints without a picture; the walk goes on to the next)
       let live = true;
       const drawn = takeOne(a, title, () => live, micro ? Math.max(ratio, MICRO_RATIO) : ratio, deck, micro ? MICRO_QUALITY : QUALITY, aloneInBlock(asks, a)).catch((): null => null);
-      const svg = await Promise.race([drawn, waitReal(FIGURE_MS).then((): null => null)]);
+      const svg = await Promise.race([drawn, waitReal(FIGURE_MS * patience()).then((): null => null)]);
       live = false;
       // (a figure of a group with a name of its own, the lobule's views: its label and lens go on it as a panel, group.ts tagPanel; a button's is marked by states.ts)
       let out = svg && a.label && !a.button ? stampStep(tagPanel(svg, { label: a.label, lens: a.lens }), a) : svg;
@@ -353,7 +354,7 @@ export async function walkInApp(deck: Deck, asks: readonly FigureAsk[], on: Walk
     // (the reader is put back where they were: their talk at its stop, or no talk)
     if (!was.talk) leaveTalk();
     else {
-      if (talkId() !== was.talk) { startTalk(was.talk, 0); await untilReal(() => talkId() === was.talk && useUi.getState().stops.length > 0, OPEN_WAIT_MS); }
+      if (talkId() !== was.talk) { startTalk(was.talk, 0); await untilReal(() => talkId() === was.talk && useUi.getState().stops.length > 0, OPEN_WAIT_MS * patience()); }
       if (talkId() === was.talk) useUi.getState().go(was.stop);
     }
   }

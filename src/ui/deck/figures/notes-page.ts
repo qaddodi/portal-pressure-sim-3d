@@ -18,6 +18,7 @@ import { figureKey } from './figure-key.ts';
 import { figureAsks, WIDE_FRAME, type FigureAsk } from './blocks.ts';
 import { readMine } from '../script-library.ts';
 import type { BookId } from '../notes-book.ts';
+import { patience } from '../../capture/patience.ts';
 
 /** The Complete Book's two ids (menu › Complete Book; notes-book.ts, loaded only when a book is asked for). */
 const isBook = (id: string): id is BookId => id === 'book' || id === 'book-core';
@@ -42,10 +43,10 @@ export function frameWalk(
   o: { only?: string[]; ready?: boolean; size?(wide: boolean): void } = {},
 ): Walk {
   return (deck: Deck, asked, on) => new Promise<void>((done, fail) => {
-    let timer = clock.afterReal(() => end(new Error('the app did not start in the frame')), HELLO_MS, 'notes-page');
+    let timer = clock.afterReal(() => end(new Error('the app did not start in the frame')), HELLO_MS * patience(), 'notes-page');
     let poll = clock.afterReal(function look() { if (on.stopped()) { send({ nf: 'stop' }); end(); } else poll = clock.afterReal(look, 200, 'notes-page'); }, 200, 'notes-page');
     const send = (m: FigureMsg): void => { try { frame.contentWindow?.postMessage(m, win.location.origin); } catch { /* (the frame is gone) */ } };
-    const again = (): void => { clock.cancel(timer); timer = clock.afterReal(() => end(), FIGURE_MS, 'notes-page'); };
+    const again = (): void => { clock.cancel(timer); timer = clock.afterReal(() => end(), FIGURE_MS * patience(), 'notes-page'); };
     const end = (err?: Error): void => {
       clock.cancel(timer); clock.cancel(poll);
       win.removeEventListener('message', onMsg as EventListener);

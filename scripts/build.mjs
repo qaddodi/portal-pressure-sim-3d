@@ -93,7 +93,7 @@ if (onMain) {
   if (why) { console.error(`main does not ship: ${why}`); process.exit(1); }
 }
 
-const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode } });
+const r = spawnSync(process.execPath, [fileURLToPath(new URL('../node_modules/vite/bin/vite.js', import.meta.url)), 'build'], { cwd: root, stdio: 'inherit', env: { ...bundleEnv(process.env), VITE_BUILD: `${branch}@${commit}`, VITE_RELEASE: release, VITE_BUILT: built, VITE_ORGANS_DIGEST: organsId, VITE_PATIENTS: patientsSig, VITE_FIGURE_CODE: figureCode, VITE_NOTES_PAGE: '1' } });
 if (r.status !== 0) process.exit(r.status ?? 1);
 // (the preview installs under its own name; before the worker, which holds the manifest)
 const manifestFile = `${root}dist/manifest.webmanifest`;
@@ -130,3 +130,6 @@ if (onMain && bb.status === 1) { console.error('main does not ship over its boot
 const nm = spawnSync(process.execPath, [fileURLToPath(new URL('./no-maps.mjs', import.meta.url)), `${root}dist`, '--move', `${root}dist-maps`], { cwd: root, stdio: 'inherit' });
 if (nm.status !== 0) process.exit(nm.status ?? 1);
 console.log(`built v${release} ${branch}@${commit} → dist/`);
+// The plain download page of the printed notes (scripts/notes-site.mjs), after the worker's list is written: the PDFs are never held offline.
+const ns = spawnSync(process.execPath, [fileURLToPath(new URL('./notes-site.mjs', import.meta.url)), `${root}dist`], { cwd: root, stdio: 'inherit' });
+if (ns.status !== 0) { console.warn('warning: the notes download page was not written'); if (onMain) process.exit(1); }

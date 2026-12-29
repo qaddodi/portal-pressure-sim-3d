@@ -20,6 +20,7 @@ import { keepEnvOf, keepPdf, type KeepEnv } from './pdf-keep.ts';
 import { eachChapter, leftOutPage, reasonOf } from './notes-left-out.ts';
 import { LAY_WORDS, layWatch } from './notes-lay-watch.ts';
 import type { LayWatch } from './notes-pages.ts';
+import { patience } from '../capture/patience.ts';
 
 /** The words said while the PDF is made (the notes page's own line, under "Laying out the notes"). */
 export const PDF_WORDS = { page: (n: number, of: number) => `Drawing page ${n} of ${of}`, fonts: 'Getting the fonts ready' } as const;
@@ -198,7 +199,7 @@ export async function makePartsPdf(
   // (the limit runs again from each step, so only a PDF that stops moving is given up on)
   const arm = (): void => {
     if (timer) clock.cancel(timer);
-    const ms = env.quietMs ?? PDF_QUIET_MS;
+    const ms = env.quietMs ?? PDF_QUIET_MS * patience();
     timer = clock.afterReal(() => { over = true; fail(new Error(`it went ${ms / 1000} s without a step`)); }, ms, 'notes-pdf');
   };
   arm();

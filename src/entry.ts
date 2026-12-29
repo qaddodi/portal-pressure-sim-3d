@@ -49,8 +49,8 @@ async function plain(): Promise<boolean> {
   // ?notes=<talk> (or several, a,b,c): printed notes, which Print notes leaves the app for (same tab).
   // The page draws the slides' figures in a Mac-size frame (the only app on the device), then lays out the notes.
   const notesOf = new URLSearchParams(location.search).get('notes');
-  // ?notes alone: the list of talks to pick notes from. A plain page: no engine, no GL, no talk read until one is picked.
-  if (notesOf === '') {
+  // ?notes=list (and ?notes where no build made the download page): talks to pick notes from. A plain page: no engine, no GL.
+  if (notesOf === '' || notesOf === 'list') {
     const { run } = await import('./ui/deck/notes-list/notes-list.tsx');
     await styles;
     plainPage();

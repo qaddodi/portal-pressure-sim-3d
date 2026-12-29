@@ -172,6 +172,14 @@ jobs:
           key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             enginebakes-
+      # (the PDFs of the plain download page, printed by the Notes workflow (notes.yml); the build writes the page from whatever is here)
+      - name: Restore the printed notes
+        uses: actions/cache/restore@v4
+        with:
+          path: preview/printed
+          key: printednotes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            printednotes-
       - name: Install packages (only without a cached node_modules)
         if: steps.modules.outputs.cache-hit != 'true'
         working-directory: preview

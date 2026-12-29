@@ -35,3 +35,7 @@ src/engine/.hales-prev-*
 *.local
 .scratch/
 coverage/
+
+# (the printed notes PDFs the Notes workflow makes, scripts/notes-pdf.mjs)
+printed/
+printed-new/

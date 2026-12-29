@@ -34,6 +34,7 @@ import { stampStep } from './proc-steps.ts';
 import { chartsAscites, foldAlike, foldButtons, foldRepeat, foldSliders, keepsFor } from './pair-alike.ts';
 import type { ChoiceRef } from '../../debug/audit/capture-fast-plan.ts';
 import { allInstrumentSlides, instrumentKey, takeScopes, type ScopeSlide } from './instruments.ts';
+import { patience } from '../../capture/patience.ts';
 
 /** The longest the page may take to draw its first figure before the host is called unavailable (then the old walk draws the notes' figures), ms of real time. */
 const READY_MS = 30000;
@@ -207,7 +208,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
           }
           return null;
         };
-        svg = await Promise.race([one().catch((): null => null), waitReal(FIGURE_MS)]);
+        svg = await Promise.race([one().catch((): null => null), waitReal(FIGURE_MS * patience())]);
         // (a slow figure says what it waited on, in the console and the notes page's laps: the picture's own deadline record, deadline.ts)
         if (clock.nowReal() - f0 > SLOW_MS) {
           const w = (api.waits?.() ?? []).filter((x) => x.ms >= 100).map((x) => `${x.dep} ${Math.round(x.ms)} ms`).join(', ');
@@ -237,7 +238,7 @@ export async function walkSnapshot(deck: Deck, asks: readonly FigureAsk[], on: W
     // (any remaining instruments on slides that had no 3D figure ask: instruments.ts)
     const leftScopes = scopes.filter((sc) => !takenScopes.has(instrumentKey(sc)));
     if (!on.stopped() && on.extra && leftScopes.length) {
-      await takeScopes({ api, plan, items, scopes: leftScopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS });
+      await takeScopes({ api, plan, items, scopes: leftScopes, extra: on.extra, stopped: on.stopped, real: waitReal, limit: FIGURE_MS * patience() });
     }
   } finally {
     notesCamera.still = false;

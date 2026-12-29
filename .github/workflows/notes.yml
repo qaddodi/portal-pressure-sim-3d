@@ -1,0 +1,146 @@
+# Prints every talk's notes to PDF, figures and all, for the plain download page (<site>/preview/notes/, scripts/notes-site.mjs): a computer that cannot run the app downloads them.
+# Only the talks whose words, numbers or printing code changed are printed again (scripts/notes-pdf.mjs). The PDFs live in the Actions cache under `printednotes-`; the deploy
+# (pages.yml) restores them into the site. Nothing is committed and no artifact is kept. A push never cancels a running print (one runs, the newest waits).
+name: Notes
+
+on:
+  push:
+    branches: [claude/project-thread-ge1swr]
+    paths-ignore:
+      - 'docs/**'
+      - 'tests/**'
+      - 'HANDOFF.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - 'README.md'
+      - 'tests-status.json'
+  workflow_dispatch:
+
+concurrency:
+  group: notes
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  # write: the run starts the deploy and prunes its old caches
+  actions: write
+
+jobs:
+  print:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.23.5
+      - name: Restore node_modules
+        id: modules
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: modules-${{ runner.os }}-node22-${{ hashFiles('package-lock.json') }}
+      - name: Install packages (only without a cached node_modules)
+        if: steps.modules.outputs.cache-hit != 'true'
+        run: npm ci
+      - name: Restore the printed notes
+        uses: actions/cache/restore@v4
+        with:
+          path: printed
+          key: printednotes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            printednotes-
+      - name: Which talks are this shard's to print
+        id: todo
+        run: echo "ids=$(node scripts/notes-pdf.mjs --stale --shard ${{ matrix.shard }}/6)" >> "$GITHUB_OUTPUT"
+      - name: Restore the chart numbers and question patients (the Bake workflow's)
+        if: steps.todo.outputs.ids != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: public/baked
+          key: enginebakes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            enginebakes-
+      # (a talk whose numbers the Bake workflow has not saved yet is worked out here: the print stops without them)
+      - name: Bake what is missing and build the app
+        if: steps.todo.outputs.ids != ''
+        run: |
+          node scripts/bake-starts.mjs
+          node scripts/bake-charts.mjs --only ${{ steps.todo.outputs.ids }}
+          VITE_CHANNEL=preview PPS_BAKES_ELSEWHERE=1 PPS_SKIP_GIT=1 VITE_BUILD="claude/project-thread-ge1swr@$(git rev-parse --short=8 HEAD)" npm run build
+      - name: Print
+        if: steps.todo.outputs.ids != ''
+        run: |
+          npm i --no-save --no-audit --no-fund playwright@1.63.0
+          npx playwright install --with-deps chromium
+          node scripts/notes-pdf.mjs --shard ${{ matrix.shard }}/6 --out printed-new
+      - name: Save this shard's PDFs
+        if: always() && hashFiles('printed-new/*.pdf') != ''
+        uses: actions/cache/save@v4
+        with:
+          path: printed-new
+          key: notespart-${{ github.run_id }}-${{ github.run_attempt }}-${{ matrix.shard }}
+
+  # The shards' PDFs laid over the ones kept, saved as the one set the deploy restores, and the deploy started. Runs even when a shard failed: what was printed is kept.
+  merge:
+    needs: print
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Restore the printed notes
+        uses: actions/cache/restore@v4
+        with:
+          path: printed
+          key: printednotes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            printednotes-
+      - name: Restore share 0
+        uses: actions/cache/restore@v4
+        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-0' }
+      - name: Restore share 1
+        uses: actions/cache/restore@v4
+        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-1' }
+      - name: Restore share 2
+        uses: actions/cache/restore@v4
+        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-2' }
+      - name: Restore share 3
+        uses: actions/cache/restore@v4
+        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-3' }
+      - name: Restore share 4
+        uses: actions/cache/restore@v4
+        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-4' }
+      - name: Restore share 5
+        uses: actions/cache/restore@v4
+        with: { path: printed-new, key: 'notespart-${{ github.run_id }}-${{ github.run_attempt }}-5' }
+      - name: Lay the new ones over the kept ones
+        id: laid
+        run: |
+          if [ -d printed-new ]; then mkdir -p printed; cp printed-new/* printed/; echo "new=1" >> "$GITHUB_OUTPUT"; fi
+      - name: Save the printed notes
+        if: steps.laid.outputs.new == '1'
+        uses: actions/cache/save@v4
+        with:
+          path: printed
+          key: printednotes-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Start a deploy of the branch tip
+        if: steps.laid.outputs.new == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/pages.yml/dispatches" -f ref=claude/project-thread-ge1swr
+      - name: Prune old caches
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh cache list --repo "${{ github.repository }}" --key printednotes- --sort created_at --order desc --limit 100 --json id --jq '.[2:][].id' | while read -r id; do
+            gh cache delete "$id" --repo "${{ github.repository }}" && echo "deleted cache $id (printednotes-)"
+          done
+          gh cache list --repo "${{ github.repository }}" --key notespart-${{ github.run_id }}- --limit 100 --json id --jq '.[].id' | while read -r id; do
+            gh cache delete "$id" --repo "${{ github.repository }}" && echo "deleted cache $id (notespart-)"
+          done
