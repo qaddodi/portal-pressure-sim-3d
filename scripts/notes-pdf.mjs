@@ -12,7 +12,8 @@ import { ROOT, codeKey, talkGroups } from './notes-talks.mjs';
 export function isStale(dir, talk, code) {
   try {
     const made = JSON.parse(readFileSync(join(dir, `${talk.id}.json`), 'utf8'));
-    return made.key !== talk.key || made.code !== code || !existsSync(join(dir, `${talk.id}.pdf`));
+    // (one printed without a figure is printed again at the next run)
+    return made.key !== talk.key || made.code !== code || !!made.missed?.length || !existsSync(join(dir, `${talk.id}.pdf`));
   } catch { return true; }
 }
 
@@ -83,19 +84,22 @@ async function main() {
       const browser = await chromium.launch({ args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', ...TRUE_TYPE] });
       for (let t; (t = queue.shift());) {
         const t0 = Date.now();
-        for (let tries = 1; tries <= 2; tries++) {
+        // (a figure can miss on a slow machine: the talk is printed again, and the copy with the most figures is kept)
+        /** @type {{ pdf: Buffer, missed: string[] } | null} */ let best = null;
+        for (let tries = 1; tries <= 3 && (!best || best.missed.length); tries++) {
           try {
-            const { pdf, missed } = await print(browser, t.id);
-            writeFileSync(join(out, `${t.id}.pdf`), pdf);
-            writeFileSync(join(out, `${t.id}.json`), `${JSON.stringify({ id: t.id, key: t.key, code, bytes: pdf.length, missed })}\n`);
-            console.log(`${t.id}: ${Math.round(pdf.length / 1024)} kB, ${Math.round((Date.now() - t0) / 1000)} s`);
-            if (missed.length) console.log(`::warning::${t.id} printed without ${missed.join(', ')}`);
-            break;
+            const made = await print(browser, t.id);
+            if (!best || made.missed.length < best.missed.length) best = made;
           } catch (e) {
             console.warn(`${t.id}, try ${tries}: ${/** @type {Error} */ (e).message}`);
-            if (tries === 2) failed.push(t.id);
           }
         }
+        if (!best) { failed.push(t.id); continue; }
+        const { pdf, missed } = best;
+        writeFileSync(join(out, `${t.id}.pdf`), pdf);
+        writeFileSync(join(out, `${t.id}.json`), `${JSON.stringify({ id: t.id, key: t.key, code, bytes: pdf.length, missed })}\n`);
+        console.log(`${t.id}: ${Math.round(pdf.length / 1024)} kB, ${Math.round((Date.now() - t0) / 1000)} s`);
+        if (missed.length) console.log(`::warning::${t.id} printed without ${missed.join(', ')}`);
       }
       await browser.close();
     }));

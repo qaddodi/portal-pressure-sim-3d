@@ -53,6 +53,8 @@ test('a talk is printed again when its words, numbers or printing code changed, 
   assert.equal(isStale(dir, { id: 'a', key: 'k2' }, 'c1'), true);
   assert.equal(isStale(dir, { id: 'a', key: 'k1' }, 'c2'), true);
   assert.equal(isStale(dir, { id: 'b', key: 'k1' }, 'c1'), true);
+  writeFileSync(join(dir, 'a.json'), JSON.stringify({ key: 'k1', code: 'c1', missed: ['csph'] }));
+  assert.equal(isStale(dir, { id: 'a', key: 'k1' }, 'c1'), true, 'printed without a figure: printed again');
   const all = ['a', 'b', 'c', 'd', 'e'];
   assert.deepEqual([0, 1].flatMap((i) => shareOf(all, `${i}/2`)).sort(), all);
   // (headless Linux rounds letters to whole pixels unless told not to: "s planchnic" in the first published notes)
