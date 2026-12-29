@@ -58,7 +58,7 @@ async function print(browser, id) {
     });
     const page = await ctx.newPage();
     // (the walk says in the console why it gave a figure up: printed with the warning, or a miss only a runner makes cannot be traced)
-    page.on('console', (m) => { if (m.text().startsWith('[notes]')) said.push(m.text().slice(0, 600)); });
+    page.on('console', (/** @type {any} */ m) => { if (m.text().startsWith('[notes]')) said.push(m.text().slice(0, 600)); });
     await page.goto(`http://localhost:${PORT}/?notes=${id}&tab`);
     for (const end = Date.now() + 25 * 60_000; !bytes && Date.now() < end;) {
       await new Promise((ok) => setTimeout(ok, 1000));
