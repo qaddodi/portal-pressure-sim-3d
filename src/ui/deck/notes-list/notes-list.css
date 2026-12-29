@@ -1,11 +1,13 @@
 @layer components {
 /* The list of talks (?notes): one column of the app's own rows, with the two choices and the button held at the foot of the screen. */
-.nl { max-width: 560px; margin: 0 auto; padding: calc(24px + var(--safe-t, 0px)) calc(16px + var(--safe-r, 0px)) 0 calc(16px + var(--safe-l, 0px));
+.nl { max-width: 560px; margin: 0 auto; padding: calc(var(--sp-6) + var(--safe-t, 0px)) calc(var(--sp-4) + var(--safe-r, 0px)) 0 calc(var(--sp-4) + var(--safe-l, 0px));
   color: var(--text); font-family: var(--font-ui); animation: nl-in var(--d-small) var(--ease-arrive) both; }
-.nl header { padding: 0 10px; }
-.nl h1 { margin: 0 0 8px; font-family: var(--display); font-size: var(--t-title); font-weight: 600; line-height: 1.25; }
+/* the headings' words start where the rows' names do */
+.nl header { padding: 0 var(--sp-3); }
+.nl .rw { padding-inline: var(--sp-3); }
+.nl h1 { margin: 0 0 var(--sp-2); font-family: var(--display); font-size: var(--t-title); font-weight: 600; line-height: 1.25; }
 .nl p { margin: 0; font-size: var(--t-body); line-height: 1.45; color: var(--text-2); }
-.nl-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); padding: 0 2px 4px 10px; border-bottom: 1px solid var(--edge); }
+.nl-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); margin-top: var(--sp-4); padding: 0 0 var(--sp-1) var(--sp-3); border-bottom: 1px solid var(--edge); }
 .nl h2 { margin: 0; font-size: var(--t-lab); font-weight: 600; color: var(--text-2); }
 .nl-foot { position: sticky; bottom: 0; display: flex; flex-direction: column; gap: var(--sp-3); margin-top: var(--sp-4);
   padding: var(--sp-3) 0 calc(var(--sp-3) + var(--safe-b, 0px)); background: var(--bg); border-top: 1px solid var(--edge); }
