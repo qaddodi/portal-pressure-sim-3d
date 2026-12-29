@@ -10,6 +10,7 @@ import { loadBuiltin, builtinDecks, lazyDecks } from '../src/decks/registry.ts';
 import { handoutHTML } from '../src/ui/deck/handout.ts';
 import { summaryTableHTML } from '../src/ui/deck/notes-table.ts';
 import { valueText, plainText, paperWholeKey, hasTenthsPair } from '../src/ui/text/tokens.ts';
+import { LIMIT_PRINT } from '../src/clinical/model-limits.ts';
 
 const fp = { pv: 23.73, sin: 21.83, whvp: 19.63, fhvp: 8.87, ivc: 6.67, ra: 7.93, hvpg: 10.76, ppg: 17.06, eus: 14.38, tipsDp: 6.42, iap: 9.37, asc: 2, saag: 1.5, tp: 1.2 };
 
@@ -32,7 +33,8 @@ test('no talk\'s printed notes print a pressure or a gradient with a decimal: wo
   for (const id of ids) {
     const d = (await loadBuiltin(id))!;
     const fps = d.slides.map(() => fp);
-    const text = words(handoutHTML(d, fps)), typed = JSON.stringify([d, d.slides.map((x) => learnerSlide(id, x))]);
+    // (the CSPH limit note quotes two published trial means from the facts table: typed, not readings)
+    const text = words(handoutHTML(d, fps)), typed = JSON.stringify([d, d.slides.map((x) => learnerSlide(id, x)), LIMIT_PRINT['csph-milder']]);
     // (the wedged and the sinusoidal pressure a slide's line sets side by side keep a tenth each, 18 Dec: tokens.ts TENTHS_PAIR)
     const pair = d.slides.some((x) => hasTenthsPair(x.line ?? ''));
     readings += [...text.matchAll(/\d\s*mmHg/g)].length;
