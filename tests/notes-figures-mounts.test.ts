@@ -321,3 +321,17 @@ test('kept figures are keyed by build, talk and (a talk of your own) its words',
   assert.notEqual(wordsSig({ steps: [{ a: 1 }] }), wordsSig({ steps: [{ a: 2 }] }), 'edited words draw them again');
   assert.equal(wordsSig({ steps: [1] }), wordsSig({ steps: [1] }));
 });
+
+test('the notes page with ?nofig, one talk or several picked on the list, starts no app and lays the notes out', async () => {
+  const { runNotesPage } = await import('../src/ui/deck/figures/notes-page.ts');
+  for (const id of ['ncph', 'ncph,sites']) {
+    const p = framePage();
+    Object.assign(p.win.location, { search: `?notes=${id}&tab&nofig` });
+    const notes = runNotesPage(id, { doc: p.doc, win: p.win as unknown as Window });
+    for (let i = 0; i < 20; i++) await tick();
+    assert.equal(p.body.querySelector('.nf-frame'), null, `${id}: no 3D app`);
+    assert.equal(p.listeners.length, 0, `${id}: nothing is asked of a frame`);
+    assert.doesNotMatch(p.body.querySelector('.nf-say')!.text, /figure/i, `${id}: no figure is drawn`);
+    notes.close();
+  }
+});

@@ -33,7 +33,9 @@ test('every reload in the app is behind a press, never in an event, timer or pol
     // (the notes tab takes itself to the PDF it made, from the same press)
     'src/ui/deck/notes-pdf.ts',
     // (or to the finished PDF it kept from the last print, from the same press, 22 Dec 2026)
-    'src/ui/deck/figures/notes-page.ts']);
+    'src/ui/deck/figures/notes-page.ts',
+    // (the list of talks' Get notes button goes to the notes page, 29 Dec 2026)
+    'src/ui/deck/notes-list/notes-list.tsx']);
   for (const f of walk('src')) {
     const t = strip(readFileSync(f, 'utf8'));
     if (!/location\s*\.\s*(reload|replace|assign)\s*\(|location\s*\.\s*href\s*=[^=]/.test(t) || allowed.has(f)) continue;

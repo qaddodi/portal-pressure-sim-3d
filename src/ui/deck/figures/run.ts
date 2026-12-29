@@ -76,6 +76,8 @@ export interface RunEnv {
   auto?: boolean;
   /** the notes page: page 1 of the notes, in the sheet's white page (first-page.ts) */
   page?: (slot: HTMLElement) => FirstPage;
+  /** no figure is drawn (?nofig): there is nothing to skip */
+  bare?: boolean;
 }
 export interface Run {
   /** the reader closed the sheet (Cancel, or after Open the notes) */
@@ -185,7 +187,7 @@ export function drawFigures(deck: Promise<Deck | null>, env: RunEnv, open: (figu
   fade(stage, true, 'y');
   const cancel = el(doc, 'button', 'nf-btn nf-quiet'), go = el(doc, 'button', 'nf-btn');
   // (Open the notes comes in once the figures are drawn, its room easing open as Cancel's gives way; fade.tsx)
-  cancel.append(el(doc, 'span', 'fade-in', env.auto ? FIG_WORDS.skip : FIG_WORDS.cancel)); fade(cancel, true, 'x');
+  cancel.append(el(doc, 'span', 'fade-in', env.auto ? FIG_WORDS.skip : FIG_WORDS.cancel)); fade(cancel, !env.bare, 'x');
   go.append(el(doc, 'span', 'fade-in', FIG_WORDS.open)); fade(go, false, 'x');
   cancel.type = 'button'; go.type = 'button';
   acts.append(cancel, go);
