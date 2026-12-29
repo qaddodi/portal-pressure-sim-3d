@@ -24,7 +24,9 @@ test('the notes have one paper, US Letter, and offer no other: no A4, no print-d
 });
 
 test('no source of the notes names another paper or sheet (A4, the iPhone print dialog, 186 x 212 mm)', () => {
-  const files = [...readdirSync('src/ui/deck').filter((f) => /^(notes-|handout|pdf-)/.test(f)).map((f) => `src/ui/deck/${f}`), 'src/ui/deck/figures/step-monitor.ts'];
+  // (recursive: a folder of notes sources is read file by file, not opened as one)
+  const named = readdirSync('src/ui/deck', { recursive: true, encoding: 'utf8' }).filter((f) => /^(notes-|handout|pdf-)/.test(f) && /\.\w+$/.test(f));
+  const files = [...named.map((f) => `src/ui/deck/${f}`), 'src/ui/deck/figures/step-monitor.ts'];
   for (const f of files) {
     const text = readFileSync(f, 'utf8').split('\n').filter((l) => !/^\s*(\/\/|\/\*|\*)/.test(l)).join('\n');
     assert.doesNotMatch(text, /DIALOG_SHEET|dialogPt|'a4'|printsInDialog|paperOf|186 ?x ?212/, `${f} names another sheet`);
