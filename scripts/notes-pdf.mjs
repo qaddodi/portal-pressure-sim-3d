@@ -37,7 +37,7 @@ async function serve() {
 async function print(browser, id) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   /** @type {Buffer | null} */ let bytes = null;
-  const missed = /** @type {string[]} */ ([]);
+  const missed = /** @type {string[]} */ ([]), said = /** @type {string[]} */ ([]);
   try {
     await ctx.exposeBinding('keepPdfBytes', (/** @type {unknown} */ _s, /** @type {string} */ b64) => { bytes = Buffer.from(b64, 'base64'); });
     await ctx.exposeBinding('figureMissed', (/** @type {unknown} */ _s, /** @type {string} */ what) => { missed.push(what); });
@@ -57,6 +57,8 @@ async function print(browser, id) {
       };
     });
     const page = await ctx.newPage();
+    // (the walk says in the console why it gave a figure up: printed with the warning, or a miss only a runner makes cannot be traced)
+    page.on('console', (m) => { if (m.text().startsWith('[notes]')) said.push(m.text().slice(0, 600)); });
     await page.goto(`http://localhost:${PORT}/?notes=${id}&tab`);
     for (const end = Date.now() + 25 * 60_000; !bytes && Date.now() < end;) {
       await new Promise((ok) => setTimeout(ok, 1000));
@@ -64,6 +66,7 @@ async function print(browser, id) {
       if (/couldn/.test(said)) throw new Error(await page.locator('.nf-say').innerText());
     }
     if (!bytes) throw new Error('timed out');
+    if (missed.length) for (const line of said.slice(-40)) console.log(line);
     return { pdf: /** @type {Buffer} */ (bytes), missed };
   } finally { await ctx.close(); }
 }
