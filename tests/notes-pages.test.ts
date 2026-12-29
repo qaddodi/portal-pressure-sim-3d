@@ -9,6 +9,8 @@ import type { SheetPlan, SheetsOf, Try } from '../src/ui/deck/notes-lay-base.ts'
 import { layTalk } from './notes-model-dom.ts';
 import { Doc as PageDoc, type El as PageEl } from './notes-wrap-dom.ts';
 import { installSheet } from '../src/ui/deck/notes-lay-sheet.ts';
+import { installCore } from '../src/ui/deck/notes-lay-core.ts';
+import { installFit } from '../src/ui/deck/notes-lay-fit.ts';
 import type { LayCtx } from '../src/ui/deck/notes-lay-ctx.ts';
 import { CSS, handoutHTML } from '../src/ui/deck/handout.ts';
 import { FIG_STEPS } from '../src/ui/deck/notes-wrap.ts';
@@ -423,4 +425,19 @@ test('beside a lower picture the words start in the short column over it, not le
     assert.ok(above.querySelector('.lift-room'), 'the column keeps the room the words took');
     assert.ok(plate.querySelector('.plate-text')!.children.some((k) => !k.classList.contains('plate-sp') && k.textContent.trim()), 'and words did take it');
   }
+});
+
+test('a column laid again at a set height is not a whole column, so no figure is squeezed into it (33 mm figures, 29 Dec)', () => {
+  let height = '';
+  const ctx = { o: { box: { w: 210, h: 280, pad: [10, 10, 10] } }, kidsOf: () => [], classed: () => false } as unknown as LayCtx;
+  installCore(ctx);
+  Object.assign(ctx, { bandsOf: () => [], regionsOf: () => [1], region: { style: { getPropertyValue: (k: string) => (k === 'height' ? height : '') } } });
+  assert.equal(ctx.whole(), true);
+  height = '120mm';
+  assert.equal(ctx.whole(), false, 'so a figure too tall for it moves on instead of being squeezed (LONE_FIG_STEPS)');
+  installFit(ctx);
+  let least = -1;
+  Object.assign(ctx, { ownFig: () => ({ style: { getPropertyValue: () => '60mm' } }), elastic: (_f: unknown, _fits: unknown, _from: number, l: number) => { least = l; return false; } });
+  ctx.shrink({} as unknown as Parameters<LayCtx['shrink']>[0]);
+  assert.equal(least, ctx.keep, 'the floor is 5/6 of the column, not 5/6 of the width the last laying left, so layings do not compound');
 });

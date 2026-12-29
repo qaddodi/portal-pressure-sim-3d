@@ -128,6 +128,6 @@ export function installCore(ctx: LayCtx): void {
   ctx.within = (e: HTMLElement, box: HTMLElement): boolean => { for (let x: HTMLElement | null = e; x; x = x.parentElement) if (x === box) return true; return false; };
   ctx.over = (): boolean => ctx.overCol(ctx.col);
   ctx.empty = (): boolean => !ctx.col.children.length;
-  // (a column under a band, or under another region, is short)
-  ctx.whole = (): boolean => !ctx.bandsOf(ctx.sheet).length && ctx.regionsOf(ctx.sheet).length === 1;
+  // (a column under a band, under another region, or laid again at a set height is short: no figure is squeezed to fit it)
+  ctx.whole = (): boolean => !ctx.region.style.getPropertyValue('height') && !ctx.bandsOf(ctx.sheet).length && ctx.regionsOf(ctx.sheet).length === 1;
 }

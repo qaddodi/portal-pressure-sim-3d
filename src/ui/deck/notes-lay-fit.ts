@@ -10,7 +10,7 @@ export function installFit(ctx: LayCtx): void {
 
   /** The share shrink keeps: SHRINK_KEEP, but 0 where a laid column is laid again as it was (relay at its natural height), which must reproduce any width it held (it lost a figure). */
   ctx.keep = SHRINK_KEEP;
-  /** A figure in a column that runs over it, set a little smaller (at most a sixth) to stay beside its words; or, for the last piece of a block, the block's figure already in this column. */
+  /** A figure in a column that runs over it, set a little smaller (to no less than 5/6 of the column, however often it is laid again) to stay beside its words; or, for the last piece of a block, the block's figure already in this column. */
   ctx.shrink = (u: Unit): boolean => {
     const own = ctx.ownFig(u);
     const mine = (): HTMLElement | undefined => ctx.kidsOf(ctx.col).filter((x) => ctx.fromOf.get(x) === u.from).flatMap((x) => ctx.kidsOf(x))
@@ -19,7 +19,7 @@ export function installFit(ctx: LayCtx): void {
     if (!f) return false;
     const w = colOf(roomOf(o.box).w), was = f.style.getPropertyValue('width');
     const share = was ? parseFloat(was) / w : 1;
-    return ctx.elastic(f, () => !ctx.overCol(ctx.col), share, share * ctx.keep);
+    return ctx.elastic(f, () => !ctx.overCol(ctx.col), share, ctx.keep);
   };
   /** Sets a figure `f` in a column smaller, a twentieth of the column at a time below `from` of it, down to its names' floor (floorOf), until `fits`: true at the first width that does; false, its
    * width as it was, where none does. Figures are elastic (design lead rule 3, 15 Dec): one shrinks into room that would go blank, before anything moves to the next column or page. */
