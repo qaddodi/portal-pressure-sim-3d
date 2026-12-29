@@ -13,6 +13,7 @@ const rulesFor = (css: string, sel: RegExp) => [...blank(css).matchAll(/([^{}]+)
 test('a Row\'s end sets its role: a check is a radio, a switch a switch, each with its state; the rest are plain buttons', () => {
   assert.deepEqual(rowRole({ kind: 'check', on: true }), { role: 'radio', checked: true });
   assert.deepEqual(rowRole({ kind: 'check', on: false }), { role: 'radio', checked: false });
+  assert.deepEqual(rowRole({ kind: 'check', on: true, many: true }), { role: 'checkbox', checked: true });
   assert.deepEqual(rowRole({ kind: 'switch', on: true }), { role: 'switch', checked: true });
   assert.deepEqual(rowRole({ kind: 'chevron' }), {});
   assert.deepEqual(rowRole(undefined), {});

@@ -15,7 +15,7 @@ export const FLAGS: readonly Flag[] = Object.freeze([
   ...rows('Pages', 'local', 'panels quiet bank seed noglass'), ...rows('Measure', 'local', 'lod'), ...rows('Pages', 'local', 'zoomflat laidzoom look'),
   ...rows('Open', 'local', 'capture snapshot'), ...rows('Pages', 'local', 'only steps fresh decks mode notespages pick rest talks'), ...rows('Open', 'local', 'view orbit chevrons paced'),
   // (the names below are read straight off the address, so they work on the released app too)
-  ...rows('Open', 'live', 'script slide at slideId preset home presenter-view remote take notes tab r'),
+  ...rows('Open', 'live', 'script slide at slideId preset home presenter-view remote take notes tab nofig r'),
   ...rows('Measure', 'live', 'aa key capwhy split'), ...rows('Pages', 'live', 'trials embed'),
 ]);
 /** A name the app reads from its address. Any other (a tracking tag a messaging app adds) means nothing to it. */

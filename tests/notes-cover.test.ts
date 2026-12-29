@@ -21,12 +21,13 @@ function mark(search: string): string | null {
   return at;
 }
 
-test('the address marks the page before the first paint: ?notes=<talk> is the notes page, nothing else is', () => {
+test('the address marks the page before the first paint: ?notes=<talk> is the notes page, ?notes alone the list of talks', () => {
   assert.equal(mark('?notes=ncph'), 'notes');
   assert.equal(mark('?notes=ncph&tab'), 'notes');
   assert.equal(mark('?deck=ncph&notes=ncph'), 'notes');
   assert.equal(mark(''), null);
-  assert.equal(mark('?notes='), null, 'an empty ?notes= is the app (src/entry.ts reads it as no talk)');
+  assert.equal(mark('?notes'), 'list');
+  assert.equal(mark('?notes='), 'list');
   assert.equal(mark('?audit'), null);
 });
 

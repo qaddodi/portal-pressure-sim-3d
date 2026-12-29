@@ -13,7 +13,7 @@ import { ICON_PATHS, ICON_STROKE } from '../shell/icon-paths.ts';
 export { rowRole };
 
 export type RowEnd =
-  | { kind: 'check'; on: boolean }
+  | { kind: 'check'; on: boolean; many?: boolean }
   | { kind: 'switch'; on: boolean }
   | { kind: 'chevron' }
   | { kind: 'value'; text: ReactNode; chevron?: boolean };
