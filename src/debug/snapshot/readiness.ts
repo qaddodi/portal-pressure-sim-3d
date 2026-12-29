@@ -21,13 +21,15 @@ export const pendingWord = (text: string): string => PENDING_WORDS.find((w) => t
 /** The pressure gradients a slide may print in more than one place (the teaching words and the ladder's own numbers): the same patient has one value of each. Longest name first. */
 export const GRADIENTS: readonly string[] = ['EUS-PPG', 'HVPG', 'PPG'];
 /** Any gradient's name, as a lookahead alternative: where a name's words end (gradientReads). */
-const OTHER_NAME = GRADIENTS.map((n) => `(?<![\\w-])${n.replace('-', '\\-')}`).join('|');
+const OTHER_NAME = [...GRADIENTS.map((n) => `(?<![\\w-])${n.replace('-', '\\-')}`), '[Pp]ortal pressure'].join('|');
 
 /** What marks a number as a bound and not a reading: under, below, less than, at most, up to, < (and their opposites). Read at the end of the words before the number. */
 /** A gradient named as what a measure can follow, said of any patient and not of this one. */
 const GENERAL_BEFORE = /\b(?:track|predict|reflect|follow)(?:s|ing)?\s+(?:an?\s+|the\s+)?$/i;
 const BELOW = /(?:\bunder|\bbelow|\bless than|\bfewer than|\bat most|\bup to|\bno more than|[<\u2264])(?:\s+(?:of|about|roughly))?$/i;
 const ABOVE = /(?:\bover|\babove|\bmore than|\bgreater than|\bexceeds?|\bat least|\bno less than|[>\u2265])(?:\s+(?:of|about|roughly))?$/i;
+/** A study's average is not this patient's reading ("below the trial patients' mean of 14.7", a Model limit line). */
+const STUDY = /\b(?:mean|median)(?: of)?$/i;
 /** A decimal followed by another unit than mmHg is not a pressure: a varix of 7.3 mm, a stiffness of 22.6 kPa, a percent, a rate. Only a bare number (the ladder's) or one in mmHg reads a gradient.
  *  Next-bleed 10 of the 12 Dec run took "the HVPG, and ten months later it is back at 7.3 mm" for an HVPG of 7.3 beside the ladder's 13.5; Outflow and Prehepatic carry the same words in kPa. */
 const NOT_ANOTHER_UNIT = '(?!\\s*(?:mm(?!Hg)|cm|kPa|%|mL|L\\b|mg|g/dL|/min|days?\\b|ms\\b|s\\b|kg|K\\b|bpm))';
@@ -50,7 +52,7 @@ export function gradientReads(cards: string): Map<string, Map<string, Set<number
       const re = new RegExp(`(?<![\\w-])${g.replace('-', '\\-')}((?:(?!${OTHER_NAME})[^.?!|]){0,90}?)\\s(\\d+\\.\\d)(?!\\d)${NOT_ANOTHER_UNIT}`, 'g');
       for (const x of body.matchAll(re)) {
         // (a bound, "held under 9.5", is not a reading)
-        if (BELOW.test(x[1]!.trimEnd()) || ABOVE.test(x[1]!.trimEnd())) continue;
+        if (BELOW.test(x[1]!.trimEnd()) || ABOVE.test(x[1]!.trimEnd()) || STUDY.test(x[1]!.trimEnd())) continue;
         const bySection = out.get(g) ?? new Map<string, Set<number>>();
         const set = bySection.get(name) ?? new Set<number>();
         // (a chart's reader label says its series "ppg 11.2 mmHg to 10.9 mmHg": the start is where the line began, the slide's state is where it ends)

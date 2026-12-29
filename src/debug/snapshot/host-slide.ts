@@ -303,7 +303,8 @@ export async function finishSlide(t: SlideTarget, r: Req): Promise<NonNullable<T
     const m = /^(hvpg|ppg|eus)@/.exec(k);
     if (m && typeof v === 'number') (elsewhere[m[1] === 'eus' ? 'EUS-PPG' : m[1]!.toUpperCase()] ??= []).push(v);
   }
-  const apart = inconsistentReads(cards, elsewhere);
+  // (a time-lapse's day-0 picture stands under words that tell its end, so the two are meant to differ)
+  const apart = lapseViewNow() === 'start' ? [] : inconsistentReads(cards, elsewhere);
   if (apart.length) {
     // (where each number the words print could have come from: the card's readings, the live model's, the slide's own state in the talk's list)
     const u = useUi.getState(), res = useStates.getState().results[t.deck], got = { cards: u.readings.hvpg, live: useEngine.getState().hvpg, own: res?.[stop - 1]?.fp?.hvpg, states: res?.length ?? 0 };

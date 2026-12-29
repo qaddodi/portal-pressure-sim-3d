@@ -125,3 +125,10 @@ test('a line that names the HVPG before the portal pressure is read as the HVPG 
   const title = 'Breathing moves the portal pressure, not the HVPG', tile = '[ladder] HVPG 10.8 mmHg', away = { HVPG: [11.1] };
   assert.deepEqual(inconsistentReads(`[teach] ${title} The HVPG barely moves from 11.1 mmHg, and the mean portal pressure stays at 19.3 mmHg. | ${tile}`, away), []);
 });
+
+test('a study average and the portal pressure beside an HVPG label are not this patient’s HVPG (MASLD 6 and Two lesions 4 printed with no figure, 29 Dec)', () => {
+  assert.deepEqual(inconsistentReads('[teach] Model limit: This HVPG is below the trial patients’ mean of 14.7 mmHg. | [ladder] HVPG 11.1 mmHg'), []);
+  const axis = '8.0 HVPG, mmHg Portal pressure and hvpg over 90 days: portal pressure 25.7 mmHg to 37.1 mmHg, hvpg 8.1 mmHg to 8.0 mmHg';
+  assert.deepEqual(inconsistentReads(`[teach] The HVPG stays at 8.0 mmHg. | [ladder] ${axis}`), []);
+  assert.equal(inconsistentReads('[teach] The HVPG is 12.0 mmHg. | [ladder] HVPG 8.0 mmHg').length, 1);
+});
