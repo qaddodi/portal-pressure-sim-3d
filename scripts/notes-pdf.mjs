@@ -30,7 +30,7 @@ async function serve() {
   throw new Error('the built app was not served');
 }
 
-/** One talk's PDF bytes, or an error naming what was missing. @param {any} browser @param {string} id */
+/** One talk's PDF, and the figures it was printed without. @param {any} browser @param {string} id */
 async function print(browser, id) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
   /** @type {Buffer | null} */ let bytes = null;
@@ -61,8 +61,7 @@ async function print(browser, id) {
       if (/couldn/.test(said)) throw new Error(await page.locator('.nf-say').innerText());
     }
     if (!bytes) throw new Error('timed out');
-    if (missed.length) throw new Error(`figures missing: ${missed.join(', ')}`);
-    return /** @type {Buffer} */ (bytes);
+    return { pdf: /** @type {Buffer} */ (bytes), missed };
   } finally { await ctx.close(); }
 }
 
@@ -84,10 +83,11 @@ async function main() {
         const t0 = Date.now();
         for (let tries = 1; tries <= 2; tries++) {
           try {
-            const pdf = await print(browser, t.id);
+            const { pdf, missed } = await print(browser, t.id);
             writeFileSync(join(out, `${t.id}.pdf`), pdf);
-            writeFileSync(join(out, `${t.id}.json`), `${JSON.stringify({ id: t.id, key: t.key, code, bytes: pdf.length })}\n`);
+            writeFileSync(join(out, `${t.id}.json`), `${JSON.stringify({ id: t.id, key: t.key, code, bytes: pdf.length, missed })}\n`);
             console.log(`${t.id}: ${Math.round(pdf.length / 1024)} kB, ${Math.round((Date.now() - t0) / 1000)} s`);
+            if (missed.length) console.log(`::warning::${t.id} printed without ${missed.join(', ')}`);
             break;
           } catch (e) {
             console.warn(`${t.id}, try ${tries}: ${/** @type {Error} */ (e).message}`);

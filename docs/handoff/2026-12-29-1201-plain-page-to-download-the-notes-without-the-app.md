@@ -9,4 +9,4 @@ Status: pushed, not yet seen
 
 **Test:** open `/preview/?notes` after the Notes run and its deploy; `node --test tests/notes-list.test.ts`.
 
-**Could still be wrong:** not tried on Safari or a truly slow computer. The workflow runs for the first time on this push. The deploy grows by about 180 MB of PDFs and zips. Fig. 9 of the acute variceal bleed notes prints very small.
+**Could still be wrong:** not tried on Safari or a truly slow computer. The workflow runs for the first time on this push. The deploy grows by about 180 MB of PDFs and zips. Fig. 9 of the acute variceal bleed notes prints very small. Three figures print missing, held back by the one-patient-one-value check: `masld` alcohol (it reads the Model limit's trial mean as his HVPG), `two-lesions` both, `ten-years` ascites.

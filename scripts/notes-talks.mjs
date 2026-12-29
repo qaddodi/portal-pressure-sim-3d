@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 // (the code that draws and lays out the pages: a change here prints every talk again, while the copy on the page stays good until then)
-const CODE_DIRS = ['src/ui/deck', 'src/ui/capture', 'src/ui/charts', 'src/ui/styles', 'src/scene', 'src/looks', 'src/shared'];
+const CODE_DIRS = ['src/ui/deck', 'src/ui/capture', 'src/ui/charts', 'src/ui/styles', 'src/scene', 'src/looks', 'src/shared', 'src/debug'];
 
 /** @returns {Promise<{ topic: string, label: string, talks: { id: string, title: string, file: string, key: string }[] }[]>} */
 export async function talkGroups() {
