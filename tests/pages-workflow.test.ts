@@ -98,8 +98,8 @@ test('a push that cancels a running deploy cannot starve the caches: each is sav
   // (the plain cache action saves only when the whole job succeeds)
   assert.ok(!stepsOf('deploy').some((s) => str(s.uses).startsWith('actions/cache@')), 'deploy uses restore and save apart');
   const restores = stepsOf('deploy').filter((s) => str(s.uses).startsWith('actions/cache/restore@'));
-  assert.deepEqual(restores.map((s) => withOf(s).path.toString().split('\n')[0]), ['preview/node_modules', 'preview/public/patients', 'preview/public/baked', 'live-site', 'live/node_modules', 'live/public/baked'],
-    'node_modules and the bakes, for the preview and for main, and the released site (no test result: nothing stamps it on the site)');
+  assert.deepEqual(restores.map((s) => withOf(s).path.toString().split('\n')[0]), ['preview/node_modules', 'preview/public/patients', 'preview/public/baked', 'preview/printed', 'live-site', 'live/node_modules', 'live/public/baked'],
+    'node_modules and the bakes, for the preview and for main, the printed notes (notes.yml), and the released site');
   const saveModules = stepNamed('deploy', 'Save node_modules');
   assert.equal(saveModules.if, "steps.modules.outputs.cache-hit != 'true'");
   assert.ok(str(saveModules.uses).startsWith('actions/cache/save@'));
