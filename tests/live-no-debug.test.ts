@@ -31,7 +31,7 @@ test('only ?perf, ?gl and the links that open a talk, a slide, a patient or the 
   const live = FLAGS.filter((f) => f.gate === 'live').map((f) => f.id).sort();
   // the gated ones and the links, then the pages a shared link or the remote opens, then old switches the app reads from the address itself (25 Dec review F4: listed, so none is live unseen)
   const links = ['at', 'gl', 'home', 'perf', 'preset', 'script', 'slide', 'slideId'];
-  const pages = ['notes', 'presenter-view', 'r', 'remote', 'tab', 'take'];
+  const pages = ['nofig', 'notes', 'presenter-view', 'r', 'remote', 'tab', 'take'];
   const ownRead = ['aa', 'capwhy', 'embed', 'key', 'split', 'trials'];
   assert.deepEqual(live, [...links, ...pages, ...ownRead].sort());
 });
