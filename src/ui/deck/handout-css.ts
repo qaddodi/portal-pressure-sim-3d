@@ -226,6 +226,10 @@ const SHEETS = `
    (core 12 review, 17 Dec, kind J: a paragraph opening at a column's head kept its 4.7 mm gap between blocks, and the columns started 1 to 4.7 mm apart, tips-complete p3, circulation p6) */
 .full.paged .col > :first-child, .full.paged .col > :first-child > :first-child, .full.paged .col > :first-child > :first-child > :first-child { margin-top: 0; padding-top: 0; }
 .full.paged .col > .slide:first-child > .screen.cont:first-child { margin-top: 0; }
+/* (a head-of-column block that lost its space above loses its rule too, or the rule sits on its label; and the words that follow a contents list keep a space from it) */
+.full.paged .col > :is(.rail, .aims, .ask):first-child, .full.paged .col > :first-child > :is(.ask, .case):first-child,
+.full.paged .col > :first-child > :first-child > :is(.ask, .case):first-child { border-top: 0; }
+.full.paged .col > .rail + .slide.cont { margin-top: 4mm; }
 .full.paged .pic + .pic { margin-top: 1.6mm; } .full.paged .check ol + ol { margin-top: 0; } .full.paged .say.cont, .full.paged .slide .say.cont { margin-top: 0; }
 .full.paged .line-say.cont { margin-top: 0; }
 /* one fixed gap after every caption (design lead, 15 Dec): whatever follows a figure or a chart in its column starts CAPTION_GAP_MM under the caption,

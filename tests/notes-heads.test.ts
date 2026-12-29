@@ -35,3 +35,9 @@ test('a section line over a later question is set at the scale\'s smallest step,
   const h2 = rules.filter((r) => r.sel === '.full.paged .check h2').map((r) => r.body).join(' ');
   assert.ok(!/var\(--e\)/.test(h2), 'a title never follows a scale');
 });
+
+test('a block at the head of a column loses its rule with its space, and words after a contents list stand off it (Sites page 2, 29 Dec)', async () => {
+  const { CSS } = await import('../src/ui/deck/handout.ts');
+  assert.match(CSS, /\.col > :is\(\.rail, \.aims, \.ask\):first-child,[^{}]*\{ border-top: 0; \}/);
+  assert.match(CSS, /\.col > \.rail \+ \.slide\.cont \{ margin-top: 4mm; \}/);
+});
