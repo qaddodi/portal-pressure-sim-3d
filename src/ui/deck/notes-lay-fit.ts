@@ -10,7 +10,8 @@ export function installFit(ctx: LayCtx): void {
 
   /** The share shrink keeps: SHRINK_KEEP, but 0 where a laid column is laid again as it was (relay at its natural height), which must reproduce any width it held (it lost a figure). */
   ctx.keep = SHRINK_KEEP;
-  /** A figure in a column that runs over it, set a little smaller (to no less than 5/6 of the column, however often it is laid again) to stay beside its words; or, for the last piece of a block, the block's figure already in this column. */
+  /** A figure in a column that runs over it, set smaller to stay beside its words (never under 5/6 of the column, however often it is laid again);
+   *  or, for the last piece of a block, the block's figure already in this column. */
   ctx.shrink = (u: Unit): boolean => {
     const own = ctx.ownFig(u);
     const mine = (): HTMLElement | undefined => ctx.kidsOf(ctx.col).filter((x) => ctx.fromOf.get(x) === u.from).flatMap((x) => ctx.kidsOf(x))
