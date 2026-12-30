@@ -154,6 +154,20 @@ body[data-card-zoom] { --lb-fade: var(--d-zoom-in); }
 body[data-jump] .deck-ui .dk-bar { --dk-face: -1px; }
 /* (a sideways phone's pill stands where the planner puts its left edge, centred in the figure's column; the lifted -50% drew it half its width left of the lens key, audit 25 Dec) */
 .deck-ui .dk-bar.pz-bar.phone { translate: none; }
+/* Figure mode (V; docs/approved/figure-mode.md): the keys' row lies over Back, the count and Next on the pill's own glass, which reaches further left for it (--key-l);
+   the two cross-fade. */
+.deck-ui .dk-bar[data-figure] > :is(.ib:not(.pzb-exit), button.pzb-n) { opacity: 0; }
+.deck-ui .dk-fig { position: absolute; z-index: 4; box-sizing: border-box; display: flex; align-items: center; justify-content: center; gap: var(--sp-2); white-space: nowrap;
+  --text-3: var(--glass-ink-3); font: 500 var(--t-lab) / 1 var(--font-ui); color: var(--text); opacity: 0; pointer-events: none; transition: opacity var(--d-small) var(--ease-move); }
+.deck-ui .dk-fig[data-on] { opacity: 1; pointer-events: auto; }
+.deck-ui .dk-fig[data-row] { justify-content: flex-start; gap: var(--sp-3); padding-inline: var(--sp-2) 0; }
+.deck-ui .dk-fig-name { font-weight: 600; }
+.deck-ui .dk-fig-sep { flex: none; width: 1px; height: var(--sp-6); background: color-mix(in srgb, var(--text) 24%, transparent); }
+.deck-ui .dk-fig-k { color: var(--text-3); font-weight: 400; }
+.deck-ui .dk-fig-k b { color: var(--text); font-weight: 500; }
+.deck-ui .dk-fig-done { font: 600 var(--t-lab) / 1 var(--font-ui); color: var(--accent); background: none; border: 0; min-width: var(--hit); height: 100%; padding: 0 var(--sp-1); cursor: pointer; }
+.deck-ui .dk-fig[data-row] .dk-fig-done { margin-left: auto; }
+body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-fig { opacity: 0; pointer-events: none; }
 /* An iPhone runs the talk (deck/remote): the buttons leave the big screen and the glass draws back to the colour key, or away where no key is up. */
 .deck-ui .dk-bar[data-remote] { pointer-events: none; }
 .deck-ui .dk-bar[data-remote] > :not(.dk-settings), .deck-ui .dk-bar[data-remote] .dk-settings > .ib { opacity: 0; pointer-events: none; }
@@ -294,6 +308,7 @@ html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-
   html:not([data-noglass]) .deck-ui .dk-bar::before { transition: opacity var(--d-zoom-out) var(--ease-arrive), inset var(--d-small) var(--ease); }
   html[data-noglass] .deck-ui .dk-bar::before { transition: inset var(--d-small) var(--ease); }
   .lb-key-layer { transition: --kg-w var(--d-small) var(--ease), --kg-h var(--d-small) var(--ease); }
+  .lb-key-layer[data-slide] .lb-key-wrap { transition: transform var(--d-small) var(--ease); }
 }
 html:not([data-noglass]) .deck-ui .dk-bar > :not(.dk-settings), html:not([data-noglass]) .deck-ui .dk-bar .dk-settings > .ib { transition: opacity var(--d-zoom-out) var(--ease-arrive), scale var(--d-flip) var(--ease) !important; }
 html:not([data-noglass]) body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-bar::before { opacity: 0; transition-duration: var(--d-zoom-in); }

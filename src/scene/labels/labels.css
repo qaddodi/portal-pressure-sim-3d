@@ -158,6 +158,8 @@ body[data-jump] .lb-key-layer .lb-key { opacity: 0; }
 /* "Teaching card on top": the key stands bare on the figure, under the cards as the labels are, haloed as they are; it glides with the card under it (key-dock.ts placeKey) */
 .lb-key-layer[data-figure] { z-index: var(--z-tags, 5); }
 .lb-key-wrap[data-glide][data-at="on-figure"] { transition: transform var(--d-card-in) var(--ease-arrive); }
+/* (figure mode widens the pill's glass: the key travels with it, on the glass's own curve, key-dock.ts slideKey) */
+.lb-key-layer[data-slide] .lb-key-wrap { transition: transform var(--glide-ms, var(--d-small)) var(--glide-ease, var(--ease-move)); }
 .lb-key-wrap[data-at="on-figure"] .lb-key { clip-path: none; -webkit-text-stroke: var(--lb-halo-w) var(--lb-halo); paint-order: stroke fill; stroke-linejoin: round; }
 .lb-key-wrap[data-at="on-figure"] .lb-key::after { content: none; }
 .lb-key-wrap[data-at="on-figure"] .lb-key-out { right: auto; left: 0; }

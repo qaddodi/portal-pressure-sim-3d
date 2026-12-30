@@ -211,6 +211,13 @@ export const sceneApi = {
   farPinch(x: number, y: number, dx: number, dy: number, k: number): boolean {
     const ok = gesturesRef.current?.farPinch(x, y, dx, dy, k) ?? false; clock.invalidate('zoom'); return ok;
   },
+  /** The keys take the figure in a talk: false where the camera is held. */
+  borrowFigure(): boolean {
+    const g = gesturesRef.current;
+    if (!g || g.held()) return false;
+    cel.rig.borrowed = true;
+    return true;
+  },
   zoomStep(factor: number): boolean { const ok = gesturesRef.current?.zoomStep(factor) ?? false; clock.invalidate('zoom'); return ok; },
   /** Catheter route advance 0..1, balloon 0..1 and the still column's fill 0..1 (default: with the balloon); the caller drives them on the clock (ui/deck/cath-clock.ts). */
   setCatheter(s: CatheterState & { column?: number; read?: boolean; comm?: CommDraw }): void { cel.setCatheter(s); clock.invalidate('catheter'); },

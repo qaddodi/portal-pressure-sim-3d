@@ -8,6 +8,7 @@
 // Root cause this replaces (lens key study, 2 Dec): a ladder of nine outcomes (card foot, beside the pill, above the card over the figure, over the pill) that
 // measured four hidden twins of the key and let it shed its unit and name to fit, so key and labels changed. Pure: node judges it.
 import type { Viewport } from '../../shared/layout/device.ts';
+import { clock } from '../../clock/frame.ts';
 // lint-ok scene-imports-ui: the planner's pure screen geometry, as barOf
 import { barOf, wordsOnTop, cardColumn, sideBox, CARD_GAP, credTop, PILL_CORNER, PHONE_CELL, phoneCell, phonePillW } from '../../ui/layout/plan.ts';
 import { clamp, isSideways, layoutOf, pzh } from '../../shared/layout/card-rules.ts';
@@ -385,6 +386,14 @@ const last = new Map<string, string>();
  *  draws the clip back, which then needed !important (tests/css-layers.test.ts). */
 const AS: Record<string, string> = { '--kg-w': '--kg-w-to', '--kg-h': '--kg-h-to' };
 let layer: HTMLElement | null = null;
+/** The pill's glass is changing width under the key (figure mode): the key glides to its new place with it instead of jumping (labels.css data-slide). */
+export function slideKey(ms: number): () => void {
+  const el = layer;
+  if (!el) return () => {};
+  el.setAttribute('data-slide', '');
+  const id = clock.after(() => el.removeAttribute('data-slide'), ms, 'key-slide');
+  return () => clock.cancel(id);
+}
 
 /** Writes the key glass's values (custom property name to value) on the key layer, and keeps them for a layer that mounts later. */
 export function setKeyGlass(v: Record<string, string>): void {

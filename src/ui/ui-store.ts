@@ -48,6 +48,7 @@ export interface Boxes {
 export interface Place { deck: Deck; stops: Stop[]; pos: Pos }
 /** A slide, a patient or a treatment shown to answer a question, with the slide it was asked on (`from`). `made`: a slide made for the question alone, by its readings. */
 export interface Aside { from: Place; made: readonly AskedRow[] | null }
+export type Figure = 'turn' | 'flat';
 export interface AskedRow { name: string; was: string | null; now: string }
 
 export interface UiState {
@@ -74,6 +75,12 @@ export interface UiState {
   jump: boolean;
   setBlack(on?: boolean): void;
   setJump(on?: boolean): void;
+  /** Figure mode (V): the keys move the figure. 'flat' where the view cannot turn (the Circuit, the sinusoid). A new place ends it. */
+  figure: Figure | null;
+  setFigure(f: Figure | null): void;
+  /** How far figure mode has the pill's glass reach further left, px (plan.ts figureGrow): the bar says, the key dock and the labels read. */
+  figureGrow: number;
+  setFigureGrow(px: number): void;
   stops: Stop[];
   pos: Pos;
   /** +1 forward, -1 back: which way the last move went (the cards enter from the side that says so). */
@@ -121,7 +128,7 @@ const sameRect = (a: Rect | null, b: Rect | null) => (a === b) || (!!a && !!b &&
 
 /** The talk put at a place in one write. Another deck comes with its stops; the room the last slide's cards left is not its own (`boxes.stop`), so its camera waits for its cards. */
 const placeAt = (s: UiState, to: Place): Partial<UiState> => ({
-  pos: to.pos, wallet: resetForSlide(s.wallet), page: 0, pageCount: 1, jump: false,
+  pos: to.pos, wallet: resetForSlide(s.wallet), page: 0, pageCount: 1, jump: false, figure: null,
   ...(to.deck === s.deck ? {} : {
     deck: to.deck, stops: to.stops, startAt: to.pos.stop, startSlide: null, nonce: s.nonce + 1, placed: s.nonce + 1, readings: {}, docked: false, dockShown: false, boxes: { ...s.boxes, stop: -1 } }),
 });
@@ -134,7 +141,8 @@ export const useUi = create<UiState>((set, get) => ({
   // (Leaving a talk (deck null) takes its cards' boxes with it: they are what every label layer keeps its names off, and free play publishes none. Left behind, the last slide's words card went on walling
   //  off a side of the figure for good: after a talk the Circuit had no names left of the cards' place (Mohammad, 20 Nov: "no labels on circuit"), and the Anatomy's and the Lobule's kept off it too.)
   openDeck: (deck, at = 0, slideId = null) => set({
-    deck, startAt: at, startSlide: slideId, nonce: get().nonce + 1, black: false, jump: false, docked: false, dockShown: false, aside: null, ...(deck ? {} : { boxes: noBoxes(), roomHint: null }) }),
+    deck, startAt: at, startSlide: slideId, nonce: get().nonce + 1, black: false, jump: false, docked: false, dockShown: false, aside: null,
+    figure: null, ...(deck ? {} : { boxes: noBoxes(), roomHint: null }) }),
   aside: null,
   placed: -1,
   returned: null,
@@ -153,6 +161,10 @@ export const useUi = create<UiState>((set, get) => ({
   jump: false,
   setBlack: (on) => set({ black: on ?? !get().black }),
   setJump: (on) => set({ jump: on ?? !get().jump }),
+  figure: null,
+  figureGrow: 0,
+  setFigureGrow: (figureGrow) => { if (get().figureGrow !== figureGrow) set({ figureGrow }); },
+  setFigure: (figure) => { if (get().figure !== figure) set({ figure }); },
   stops: [],
   pos: first(),
   dir: 1,
@@ -165,7 +177,7 @@ export const useUi = create<UiState>((set, get) => ({
   pageCount: 1,
   setPageCount: (n) => { if (get().pageCount !== n) set({ pageCount: n }); },
 
-  setStops: (stops, at = 0, open = (p) => p) => set({ stops, pos: at > 0 ? open(goto(stops, at)) : first(), wallet: walletStart(), page: 0, pageCount: 1 }),
+  setStops: (stops, at = 0, open = (p) => p) => set({ stops, pos: at > 0 ? open(goto(stops, at)) : first(), wallet: walletStart(), page: 0, pageCount: 1, figure: null }),
 
   move: (m) => {
     const { stops, pos, wallet, page, pageCount, aside } = get();
@@ -185,7 +197,7 @@ export const useUi = create<UiState>((set, get) => ({
     const to = apply(stops, pos, m);
     if (samePos(to, pos)) return false;
     const forward = to.stop > pos.stop || (to.stop === pos.stop && to.beat > pos.beat);
-    set({ pos: to, dir: forward ? 1 : -1, wallet: resetForSlide(wallet), page: forward ? 0 : 'last', pageCount: 1 });
+    set({ pos: to, dir: forward ? 1 : -1, wallet: resetForSlide(wallet), page: forward ? 0 : 'last', pageCount: 1, figure: null });
     return true;
   },
 
@@ -195,7 +207,7 @@ export const useUi = create<UiState>((set, get) => ({
     if (aside) { get().endAside(stop); return; }   // (a number or the slide list means the talk's own slides)
     const to = goto(stops, stop, { case: stop > pos.stop });   // (a jump forward meets a slide's case card; a jump back does not)
     if (samePos(to, pos)) return;
-    set({ pos: to, dir: to.stop >= pos.stop ? 1 : -1, wallet: resetForSlide(wallet), page: 0, pageCount: 1 });
+    set({ pos: to, dir: to.stop >= pos.stop ? 1 : -1, wallet: resetForSlide(wallet), page: 0, pageCount: 1, figure: null });
   },
 
   setViewport: (vp) => {

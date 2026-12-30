@@ -11,6 +11,7 @@ import { openPresenterView, canPresenterView } from './presenter-link.ts';
 import { W } from './words.ts';
 import { createLaser, keepLaser, type Laser } from './laser.ts';
 import { useRemote, remoteAsk } from './remote/remote-store.ts';
+import { createFigureMover } from './figure-move.ts';
 import './laser.css';
 
 // (which controls keep Enter and the arrows: the gesture table, surface/gesture.ts)
@@ -29,7 +30,9 @@ export function useDeckInput() {
     // the laser is the talk's own: made with it, kept from slide to slide, put away under the black screen and when the talk ends (the ink-gl.js: active() is "a talk, not blacked")
     const laser = createLaser({ active: () => { const u = useUi.getState(); return !!u.deck && !u.black; } });
     keepLaser(laser);
-    const offPos = useUi.subscribe((st, prev) => { if (st.black && !prev.black) laser.set(false); });
+    // (figure mode's glide: a new slide drops what was still owed, so it never carries over)
+    const mover = createFigureMover(sceneApi, () => useShell.getState().say(W.figureHeld));
+    const offPos = useUi.subscribe((st, prev) => { if (st.black && !prev.black) laser.set(false); if (st.pos !== prev.pos || st.deck !== prev.deck) mover.clear(); });
     const clear = () => { digits = ''; clock.cancel(timer); };
     wireTabNav();
     const down = (e: KeyboardEvent) => {
@@ -45,14 +48,14 @@ export function useDeckInput() {
       const ownsEnter = focusByKeyboard() && !!t?.closest?.(OWNERS) && !!t.matches?.(':focus-visible');
       const a = clickerKey(e, {
         digits, jumpOpen: ui.jump, wallet: !!ui.boxes.strip, controlOwnsEnter: ownsEnter, controlOwnsArrows: !!t?.closest?.(ARROW_KEYS),
-        inField: keyTarget(t) === 'text' || keyTarget(t) === 'range', stops: ui.stops.length,
+        inField: keyTarget(t) === 'text' || keyTarget(t) === 'range', stops: ui.stops.length, figure: ui.figure,
       });
       if (!a) return;
       e.preventDefault(); e.stopImmediatePropagation();
-      carryOut(a, ui, sh, laser, { digits: () => digits, set: (d) => { digits = d; clock.cancel(timer); if (d) timer = clock.after(clear, DIGIT_MS); }, clear });
+      carryOut(a, ui, sh, laser, mover, { digits: () => digits, set: (d) => { digits = d; clock.cancel(timer); if (d) timer = clock.after(clear, DIGIT_MS); }, clear });
     };
     window.addEventListener('keydown', down, true);
-    return () => { window.removeEventListener('keydown', down, true); clear(); offPos(); keepLaser(null); laser.dispose(); };
+    return () => { window.removeEventListener('keydown', down, true); clear(); offPos(); mover.dispose(); keepLaser(null); laser.dispose(); };
   }, []);
 }
 
@@ -65,7 +68,7 @@ import { escNow, isOver, closeEscStep } from '../keys/esc-now.ts';
 const useDialogOpen = () => !!useDialogs.getState().dialog;
 
 /**
- * The talk's Esc, in its order: the black screen, the enlarged card, the scope view, then anything over the slide (Tests, Treat: keys/esc-now.ts,
+ * The talk's Esc, in its order: the black screen, the enlarged card, the scope view, figure mode, then anything over the slide (Tests, Treat: keys/esc-now.ts,
  * the page's one order), an aside, and last the end. One Esc closes one thing.
  */
 function talkEscape(ui: ReturnType<typeof useUi.getState>): void {
@@ -73,18 +76,31 @@ function talkEscape(ui: ReturnType<typeof useUi.getState>): void {
   if (useRemote.getState().asked) { remoteAsk(false); return; }
   if (cardZoom.on) { void cardZoom.close(); return; }
   if (scopeLens.isOpen()) { scopeLens.close(); return; }
+  if (ui.figure) { ui.setFigure(null); return; }
   const step = escNow();
   if (isOver(step, true)) closeEscStep(step); else if (ui.aside) ui.endAside(); else stopTalk();
 }
 
-function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>, laser: Laser, d: { digits(): string; set(v: string): void; clear(): void }): void {
+/** V: figure mode on or off. It stays off, with a line saying so, where the camera is held (the catheter, two livers side by side). */
+function figureMode(ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>): void {
+  if (ui.figure) { ui.setFigure(null); return; }
+  if (ui.black) return;
+  if (!sceneApi.borrowFigure()) { sh.say(W.figureHeld); return; }
+  const view = sceneApi.figureView;
+  ui.setFigure(view === 'circuit' || view === 'sinusoid' ? 'flat' : 'turn');
+}
+
+type Digits = { digits(): string; set(v: string): void; clear(): void };
+function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>, laser: Laser, mover: ReturnType<typeof createFigureMover>, d: Digits): void {
   switch (a.type) {
     case 'digit': { const v = addDigit(d.digits(), a.digit); d.set(v); sh.say(W.slideNumber(v)); break; }
     case 'go': d.clear(); ui.go(Math.min(a.stop, ui.stops.length - 1)); break;
-    case 'move': if (a.to === 'next') advance(); else ui.move(a.to); break;
+    case 'move': ui.setFigure(null); if (a.to === 'next') advance(); else ui.move(a.to); break;
+    case 'figure': figureMode(ui, sh); break;
+    case 'nudge': mover.push(a); break;
     case 'swap': ui.swapWallet(); break;
     case 'black': ui.setBlack(); break;
-    case 'fit': sceneApi.refit(); break;
+    case 'fit': mover.clear(); sceneApi.refit(); break;
     case 'full': toggleFull(); break;
     case 'jump': ui.setJump(); break;
     case 'presenter': if (canPresenterView() && !openPresenterView()) sh.say(W.noNotesWindow, 'bad'); break;

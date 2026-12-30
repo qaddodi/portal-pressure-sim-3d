@@ -15,6 +15,10 @@ export type ClickAct =
   | { type: 'swap' }
   | { type: 'black' } | { type: 'full' } | { type: 'jump' } | { type: 'laser' } | { type: 'presenter' } | { type: 'remote' }
   | { type: 'escape' }
+  /** V: figure mode on, or off (docs/approved/figure-mode.md) */
+  | { type: 'figure' }
+  /** a key that moves the figure in figure mode; `held`: the key's own repeat */
+  | { type: 'nudge'; dir: 'left' | 'right' | 'up' | 'down' | 'in' | 'out'; slide: boolean; held: boolean }
   /** the 0 key with no slide number begun: the hand's look closer comes home to the slide's own frame (free play's 0, camera audit F3) */
   | { type: 'fit' }
   /** the key is the talk's and does nothing (a held key, the app's own N and S, F5); `clear`: a slide number that names no slide is dropped */
@@ -35,6 +39,8 @@ export interface ClickCtx {
   inField: boolean;
   /** the number of stops, for End */
   stops: number;
+  /** figure mode is on; 'flat': the view cannot turn, so the arrows slide it */
+  figure?: 'turn' | 'flat' | null;
 }
 
 export interface ClickEv { key: string; /** the key's place on the board: on an Arabic or Russian layout the key in L's place is still the laser (keys/keymap.ts letterOf) */ code?: string; ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; repeat?: boolean; shiftKey?: boolean; isComposing?: boolean }
@@ -43,7 +49,7 @@ export interface ClickEv { key: string; /** the key's place on the board: on an 
 export function clickerKey(e: ClickEv, c: ClickCtx): ClickAct | null {
   // Holding a clicker button sends one command. A field or list keeps its own repeating keys.
   const action = clickerAction(e, c);
-  return e.repeat && action ? { type: 'swallow' } : action;
+  return e.repeat && action && action.type !== 'nudge' ? { type: 'swallow' } : action;
 }
 
 function clickerAction(e: ClickEv, c: ClickCtx): ClickAct | null {
@@ -57,6 +63,10 @@ function clickerAction(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (k === 'Escape') return { type: 'escape' };
   if (c.inField) return null;
   if (c.controlOwnsEnter && (k === 'Enter' || k === ' ') && !(k === 'Enter' && c.digits)) return null;
+  if (c.figure) {
+    const dir = FIGURE_DIR[k];
+    if (dir && !(c.controlOwnsArrows && k.startsWith('Arrow'))) return { type: 'nudge', dir, slide: !!e.shiftKey || c.figure === 'flat', held: !!e.repeat };
+  }
   // (a slide number never starts with 0, so a 0 that begins none is free play's 0: the figure comes home to the slide's frame; after a digit it is a digit)
   if (k === '0' && !c.digits) return { type: 'fit' };
   if (/^[0-9]$/.test(k)) return { type: 'digit', digit: k };
@@ -74,9 +84,14 @@ function clickerAction(e: ClickEv, c: ClickCtx): ClickAct | null {
   if (lk === 'l') return { type: 'laser' };
   if (lk === 'p') return { type: 'presenter' };
   if (lk === 'r') return { type: 'remote' };
+  if (lk === 'v') return { type: 'figure' };
   if (lk === 'n' || lk === 's' || k === 'F5') return { type: 'swallow' };   // (the app's own N and S stay off while presenting; a clicker's "start show" never reloads the page)
   return null;
 }
+
+const FIGURE_DIR: Partial<Record<string, 'left' | 'right' | 'up' | 'down' | 'in' | 'out'>> = {
+  ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', '=': 'in', '+': 'in', '-': 'out', _: 'out',
+};
 
 /** The digits typed so far with one more (the last three). */
 export const addDigit = (digits: string, d: string): string => (digits + d).slice(-DIGITS_MAX);

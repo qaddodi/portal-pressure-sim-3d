@@ -33,7 +33,9 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
  *  but Esc (it would end the talk) and F (full screen
  *  needs a press in the talk's own window). */
 export function forwards(e: Pick<KeyboardEvent, 'key' | 'code' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>): boolean {
-  const a = clickerKey(e, { digits: '1', jumpOpen: false, wallet: true, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 1 });
+  const c = { digits: '1', jumpOpen: false, wallet: true, controlOwnsEnter: false, controlOwnsArrows: false, inField: false, stops: 1 };
+  // (the notes window cannot tell whether figure mode is on: = and − go across, and the talk drops them when it is off)
+  const a = clickerKey(e, c) ?? clickerKey(e, { ...c, figure: 'turn' });
   return !!a && a.type !== 'escape' && a.type !== 'full' && a.type !== 'presenter' && a.type !== 'swallow';
 }
 

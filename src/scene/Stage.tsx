@@ -560,7 +560,7 @@ function SceneBridge() {
     const rig = cel.rig;
     // (owner, 20 Nov: no 'Tilt all around'. Every device turns and tilts within the limits in shots.ts (TURN_LIMIT, TILT_LIMIT), mouse or one-finger drag.
     //  Body and lobule turn; the Circuit's map and the flat sinusoid do not, and a talk's camera is the slide's.)
-    rig.freeGate = () => (cel.view === 'body' || cel.view === 'lobule') && !talkOn();
+    rig.freeGate = () => (cel.view === 'body' || cel.view === 'lobule') && (!talkOn() || rig.borrowed);
     rig.wideGate = () => cel.view === 'body';
     const offFree = () => {};
     rig.tiltGate = { on: () => useSettings.getState().tilt, locked: () => !!gesturesRef.current?.active || cel.view !== 'body' || cel.circuit.t > 0, pointerLocked: () => talkOn() };

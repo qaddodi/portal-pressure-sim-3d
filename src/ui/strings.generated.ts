@@ -432,6 +432,11 @@ export const UI = {
   },
   {
    "group": "While presenting",
+   "keys": "V",
+   "what": "Move the figure with the keys: arrows turn it, Shift with an arrow moves it, = and − zoom, 0 resets, V or Esc ends"
+  },
+  {
+   "group": "While presenting",
    "keys": "G",
    "what": "The slide list"
   },

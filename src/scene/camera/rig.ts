@@ -42,6 +42,7 @@ export const softLimit = (x: number, lim: number): number => {
   const a = Math.abs(x), k = 0.7 * lim;
   return a <= k ? x : Math.sign(x) * (k + (lim - k) * Math.tanh((a - k) / (lim - k)));
 };
+const HOME_HAND = { hand: { k: 1, x: 0, y: 0 }, orbit: 0, pitch: 0 };
 /** A turn kept in (-π, π]: the same direction, the short way round. */
 export const wrapTurn = (x: number): number => (Math.abs(x) <= Math.PI ? x : x - 2 * Math.PI * Math.round(x / (2 * Math.PI)));
 /** The tilt after a drag of `dy` CSS pixels (down = positive): the top of the figure comes toward the viewer. */
@@ -220,10 +221,9 @@ function blendDive(a: Pose, b: Pose, k: number, arc = 1, z?: ZoomEnds): Pose {
   // the share of the way the aim has gone: 0 at the start, 1 at the end, and most of it early when diving in (the distance is still large), so the target is centred before the close part
   const span = a.shot.r - b.shot.r;
   const q = Math.abs(span) < 1e-12 ? k : Math.min(1, Math.max(0, (a.shot.r - r) / span));
-  // The camera's roll turns the picture about the AIM (the room's middle). The aim is still some way from the place dived to for most of the dive (it settles as the distance closes), so a roll
-  // run on top swings that place round the middle in an arc: on a portrait screen the lobule to sinusoid dive sent the sinusoid up and out and back (24 Nov: "crazy places before landing"). The
-  // offset between the aim and the place is turned the other way by the roll (about the view axis, the plane's x and y at the dive's square view), so on screen the place keeps the straight
-  // line it has without a roll and the picture turns about it. Exact at both ends (the offset is nil at the landing, the roll nil at the start of a move that is not rolled).
+  // The camera's roll turns the picture about the AIM (the room's middle), which is still some way from the place dived to for most of a dive, so a roll run on top swings that place in an arc
+  // (24 Nov, portrait lobule to sinusoid: "crazy places before landing"). The offset between aim and place is turned the other way by the roll, so on screen the place keeps the straight
+  // line it has without one. Exact at both ends (the offset is nil at the landing, the roll nil at the start of a move that is not rolled).
   const rl = rollOf(a.shot, b.shot, k).roll ?? 0;
   // the place dived to (going in) or from (coming out) is the closer end's aim, `c`; the other end's aim, `far`, is where the camera starts looking (or ends)
   const inNow = a.shot.r >= b.shot.r, c = inNow ? b.shot : a.shot, far = inNow ? a.shot : b.shot;
@@ -362,6 +362,7 @@ export class CameraRig {
   private handEnd: View = { k: 1, x: 0, y: 0 };
   /** The body view he dived from (plan 30): the shot, the hand's zoom and pan and his turn and tilt. A dive back out to the same shot lands on it, not on the fit. */
   private kept: { shot: Shot; hand: View; orbit: number; pitch: number } | null = null;
+  borrowed = false;   // (figure mode's keys have the figure in a talk: it turns as in free play until a slide's move brings it home)
   /** Forget the kept body view (a reset, a slide to another camera or a preset change). */
   dropKept(): void { this.kept = null; }
   private placedFirst = false;
@@ -391,11 +392,8 @@ export class CameraRig {
   private chaseShot(c: ChasePose, under: Shot): Shot {
     return { yaw: c.yaw, pitch: c.pitch, r: CameraRig.baseDist(c.dist, c.fov), target: [c.target[0], c.target[1], c.target[2]], half: [1e-9, 1e-9], ...(under.roll ? { roll: under.roll } : {}) };
   }
-  /** ONE OWNER (25 Nov, HVPG 4 to 5, "a camera tilt or something"): a move begun while the chase is in the picture starts from the picture as it
-   *  is drawn. The chase's share is folded into the camera's own pose (its turn, tilt, aim and distance) and its lens into the lens's share, and the
-   *  chase lets go: nothing on screen changes in that frame. Before, a dive waited for the chase to ease out over 900 ms (the camera backed off,
-   *  turned to the body shot's own angle and changed lens), then dove and turned back; and a chase asked for in a dive came in after it landed,
-   *  a second move. */
+  /** ONE OWNER (25 Nov, HVPG 4 to 5): a move begun while the chase is in the picture folds the chase's share into the camera's own pose and lens and lets the chase go, so nothing on screen
+   *  changes in that frame. Before, a dive waited 900 ms for the chase to ease out, and a chase asked for in a dive came in after it landed, a second move. */
   private absorbChase(): void {
     const cc = this.chaseCur;
     if (!cc) return;
@@ -586,10 +584,8 @@ export class CameraRig {
       this.orbit = this.orbitFrom = 0; this.active = false; this.distNow = 0; this.handTween = false; this.dirty = true;
       return;
     }
-    // THE SAME PICTURE IS NOT A MOVE (C-02, 3 Dec review): a shot that asks for the picture the camera is on, or already going to, in the same room, with the hand, the turn and the tilt home
-    // (or going home), starts nothing. A held slide (overlay.ts HOLD, hp/deck.ts holdNearFrames) builds a new shot object with the same frame, and that flew a full 800 ms guided move to where
-    // the camera stood: the labels waited, the tags hid and anything that reads msLeft waited for nothing. Its own fields (the points kept, the fill) are taken over.
-    // (a move already flying there keeps its own time, unless the caller asks it to land sooner: then it is hurried, as before)
+    // THE SAME PICTURE IS NOT A MOVE (C-02, 3 Dec review): the picture already on or already going to, in the same room, with hand, turn and tilt home (or going home), starts nothing.
+    // A held slide builds a new shot object with the same frame, and that flew a full 800 ms move to where the camera stood. Its own fields (the points kept, the fill) are taken over.
     const sameNow = !ease && !this.chaseGoal && !this.chaseCur && this.sameGoal(s, room, keepHand) && (!this.active || msIn === undefined || this.msLeft <= msIn);
     if (sameNow) { this.to.shot = copyShot(s); if (!this.active) this.cur = this.to; this.dirty = true; return; }
     // (no time asked: the one timing table's, by kind and by what the move really does: its frame, its room and the hand's zoom and pan coming home. It was SHOT_MS, 950 ms, whatever the reach: C-12)
@@ -612,10 +608,8 @@ export class CameraRig {
       if (tt > 1e-12) carry = Math.min(CARRY_MAX, Math.max(0, ((this.vel.lh / (2 * Math.LN2)) * T0 + (this.vel.x / w) * T1 + (this.vel.y / w) * T2) / tt * newDur));
     }
     let hv: { x: number; y: number; lh: number } | null = null;
-    // A DIVE, the one in flight or the new one, never takes the carried curve: its path is its own (blendDive: the aim tied to the zoom), and the Hermite over the aim and the zoom took it over.
-    // Turned back mid-plunge (the Lobule tapped, then Anatomy before it landed), the speed in ran out first: the camera went on zooming in and slid off toward where it was heading for a third
-    // of the way out, then swung back (Mohammad, 27 Nov: "does NOT take the same path out, but instead it like pans to the portal vein area"). It now turns where it stands and goes back along
-    // its line; a carry that heads the same way is still the eased share's own slope (easeCarry), along the path.
+    // A DIVE, in flight or new, never takes the carried curve: its path is its own (blendDive). Turned back mid-plunge, the speed in ran out first and the camera panned on toward the portal
+    // vein before swinging back (27 Nov: "does NOT take the same path out"). It turns where it stands and goes back along its line; a carry the same way is the eased share's own slope.
     const diveNow = isDive(this.cur, { shot: s, room }) || (this.active && isDive(this.from, this.to));
     if (!diveNow && this.active && this.vel.on && now - this.vel.t < 80 && newDur > 0 && !(this.reduceMotion || reduced())) {
       const a = this.cur.shot, dx = s.target[0] - a.target[0], dy = s.target[1] - a.target[1], dl = zoomLog;
@@ -657,7 +651,11 @@ export class CameraRig {
     this.handFrom = { ...this.hand };
     const diving = isDive(this.from, this.to), still = !(this.reduceMotion || reduced());
     // plan 30: a dive in from the body keeps the body view (hand, turn, tilt); the dive back out to that same shot lands on it
-    if (diving && !keepHand && this.from.shot.r > this.to.shot.r && this.from.shot.r > BODY_R_MIN) this.kept = { shot: copyShot(this.from.shot), hand: { ...this.hand }, orbit: this.orbit, pitch: this.pitchOrbit };
+    if (diving && !keepHand && this.from.shot.r > this.to.shot.r && this.from.shot.r > BODY_R_MIN) {
+      // (a turn made with the keys is that slide's alone: the dive back out lands on the shot's own frame)
+      this.kept = { shot: copyShot(this.from.shot), ...(this.borrowed ? HOME_HAND : { hand: { ...this.hand }, orbit: this.orbit, pitch: this.pitchOrbit }) };
+    }
+    if (!keepHand) this.borrowed = false;
     const back = diving && !keepHand && this.from.shot.r < this.to.shot.r && this.kept && sameShot(this.kept.shot, this.to.shot) ? this.kept : null;
     this.handEnd = back ? { ...back.hand } : { k: 1, x: 0, y: 0 };
     const endHome = this.handEnd.k === 1 && this.handEnd.x === 0 && this.handEnd.y === 0;
@@ -758,7 +756,8 @@ export class CameraRig {
     // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses.
     // The hand's zoom and pan come home with it in the same move (camera audit F3: a talk's look closer ends on Next or Back, whether or not the next slide changes the shot)
     if (homeTurn) {
-      this.orbitTo = 0;
+      this.borrowed = false;
+      this.orbitTo = this.pitchTo = 0;   // (the tilt too: left out, a slide on the same shot kept it)
       this.handFrom = { ...this.hand }; this.handEnd = { k: 1, x: 0, y: 0 }; this.diveHand = null;
       this.handTween = this.hand.k !== 1 || this.hand.x !== 0 || this.hand.y !== 0;
     }
@@ -934,11 +933,8 @@ export class CameraRig {
         const L = this.lateRoom, u = easeCamera(Math.min(1, Math.max(0, (e - L.e0) / Math.max(1e-6, 1 - L.e0)))), c = this.cur.room = copyRoom(this.cur.room), b = this.to.room;
         c.x = lerp(L.from.x, b.x, u); c.y = lerp(L.from.y, b.y, u); c.w = lerp(L.from.w, b.w, u); c.h = lerp(L.from.h, b.h, u);
       }
-      // ONE zoom for every move, a dive too: the camera's distance glides geometrically from where it stood to where it lands (the two ends as their rooms fit them). A dive read the distance
-      // off the blended pose instead (the farther of its r, its extents and its kept points), and a body slide's kept points, judged from an aim already on its way to the lobule, pulled the
-      // camera back out for the first half; at the half the kept points switched to the lobule's (none) and the distance fell 30x in one frame. Circulation 4 to 5, 25 Nov: "zooms out
-      // into the liver, glitches, THEN zooms into the lobule" (tests/camera-every-slide.test.ts).
-      this.distNow = 0;
+      // ONE zoom for every move, a dive too: the distance glides geometrically from where it stood to where it lands. Read off the blended pose, a body slide's kept points pulled the camera
+      // back out for the first half of a dive and then fell 30x in one frame (25 Nov: "zooms out into the liver, glitches, THEN zooms into the lobule", tests/camera-every-slide.test.ts).
       if (z && z.da > 0 && z.db > 0 && e < 1) {
         if (this.hv) { this.hermiteAim(k, z); this.distNow = this.hermD; } else this.distNow = geo(z.da, z.db, e);
         // (a late refit: from the distance the camera stood at, the rest of the zoom is ONE geometric line to the new landing over the rest of the move's share, so it goes one way and

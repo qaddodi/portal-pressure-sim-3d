@@ -30,7 +30,7 @@ export function commandOf(/** @type {Msg | null | undefined} */ m, /** @type {st
     !COMMANDS.includes(/** @type {string} */ (m.c))) return null;
   if (m.c === 'go') return Number.isInteger(m.i) && /** @type {number} */ (m.i) >= 0 && /** @type {number} */ (m.i) < 10000 ? { c: 'go', i: /** @type {number} */ (m.i) } : null;
   // (a clicker key pressed while the notes window has the focus, 1 Dec 2026: B, a number and Enter, G and L reach the talk as they would in its own window; the talk's clicker.ts decides what each does)
-  if (m.c === 'key') return typeof m.k === 'string' && /^[\w .,]{1,12}$/.test(m.k) && (m.code == null || (typeof m.code === 'string' && /^\w{0,24}$/.test(m.code))) ? { c: 'key', k: m.k, code: m.code ?? '', shift: m.shift === true } : null;
+  if (m.c === 'key') return typeof m.k === 'string' && /^[\w .,=+-]{1,12}$/.test(m.k) && (m.code == null || (typeof m.code === 'string' && /^\w{0,24}$/.test(m.code))) ? { c: 'key', k: m.k, code: m.code ?? '', shift: m.shift === true } : null;
   return { c: m.c };
 }
 /** Whether a message from the talk is one this notes window follows. */

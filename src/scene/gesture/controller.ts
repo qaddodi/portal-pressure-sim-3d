@@ -144,6 +144,8 @@ export interface Gestures {
   farHand(dx: number, dy: number, k: number): boolean;
   /** The phone's two fingers: zoom by `k` about (x, y), then slide by (dx, dy), at any zoom but never out of reach. */
   farPinch(x: number, y: number, dx: number, dy: number, k: number): boolean;
+  /** The camera is held: no far hand moves it now. */
+  held(): boolean;
   dispose(): void;
 }
 
@@ -595,6 +597,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       animateTo(toWhole ? { ...whole! } : { ...IDENTITY }, undefined, null); orbitToShot();
     },
     animateTo(to, ms) { handsOff(); animateTo(to, ms, null); },
+    held() { return !!env.locked?.(); },
     farHand(dx, dy, k) {
       if (env.locked?.()) return false;
       homeCancel(); handsOff(); host.holdHand();

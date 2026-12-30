@@ -104,6 +104,16 @@ export const pillExtra = (vp: Pick<Viewport, 'w' | 'h'>, recording: boolean): nu
   const l = layoutOf(vp.w, vp.h);
   return l === 'stack' || isSideways(vp.w, vp.h) ? phoneCell(vp) : 44;
 };
+/** Figure mode names its keys beside the gear: the pill's glass then reaches this much further left (docs/approved/figure-mode.md). */
+export const FIGURE_EXTRA = 312;
+/** How far it does reach: 0 on a phone or an upright iPad, and wherever the keys' names would push the glass or the colour key (`keyW` wide) over a card at the foot.
+ *  There the pill says only "Figure" and "Done", in the room Back, the count and Next leave. */
+export function figureGrow(vp: Viewport, cards: readonly (Rect | null)[], keyW: number, more = 0): number {
+  const l = layoutOf(vp.w, vp.h);
+  if (l === 'stack' || l === 'tab' || isSideways(vp.w, vp.h)) return 0;
+  const bar = barOf(vp).rect, left = bar.x - more - FIGURE_EXTRA - keyW;
+  return left >= 0 && !cards.some((c) => c && c.y + c.h > bar.y && c.x + c.w > left + 2) ? FIGURE_EXTRA : 0;
+}
 /** An iPhone's credit has its own row at the foot of the words card (app-05 `.pz-cred`: "no bare spot at 12 px on most slides, 15 Oct"), so words never run under it: the row is part of the foot,
  *  the pill and the key stand this much higher, and the card's foot padding (deck-ui.css) is this much deeper. A short phone (600 px tall or less) has no room for the row: there the credit floats (shell/Credit.tsx). */
 export const CRED_ROW = 20;

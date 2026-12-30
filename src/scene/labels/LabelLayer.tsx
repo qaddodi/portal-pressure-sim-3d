@@ -188,7 +188,7 @@ export function LabelLayer() {
       vp: () => ui.getState().vp,
       words: () => ui.getState().boxes.words,
       keyFoot: () => keyFoot(ui.getState().vp, figTop),
-      barMore: () => pillExtra(ui.getState().vp, useRecording.getState().phase === 'recording'),
+      barMore: () => pillExtra(ui.getState().vp, useRecording.getState().phase === 'recording') + ui.getState().figureGrow,
       reversed: (edge) => { const f = latest.frame, ref = patient.reference; if (!f) return false; const k = indexOf(edge); return flowReversed(f.Qf[k] ?? 0, ref ? (ref.Q[k] ?? 0) : 0); },
       pressure: (node) => { const f = settledFrame(latest.frame), i = NODE_AT.get(node); return f && i !== undefined ? (stationP(f, node, f.Pf) ?? null) : null; },   // (the bottom bar's number where it has one, else the shown node pressure: a label, a card and the bar never disagree)
       reading: (k) => ui.getState().readings[k] ?? null,
@@ -369,7 +369,7 @@ export function LabelLayer() {
     const offUi = ui.subscribe((s, p) => {
       if (s.boxes !== p.boxes) figTop = s.boxes.data?.y ?? null;
       else if (s.roomHint && s.roomHint !== p.roomHint) figTop = s.roomHint.free.y + s.roomHint.free.h;
-      if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp || s.roomHint !== p.roomHint) { ctl.markDirty(); clock.invalidate('labels-boxes'); }
+      if (s.vp !== p.vp) applyType(); if (s.boxes !== p.boxes || s.vp !== p.vp || s.roomHint !== p.roomHint || s.figureGrow !== p.figureGrow) { ctl.markDirty(); clock.invalidate('labels-boxes'); }
     });
     applyTypeRef.current = applyType;
     const offLink = linkLabelsToDeck();
@@ -626,7 +626,7 @@ function KeyBody({ model, vp, leaving }: { model: KeyM; vp: ReturnType<typeof us
   }, [drawn]);
   const grad = !!model.scale, named = keyNameShown(model.name, useLabels((s) => s.controls));
   // (the form is the screen's, key-dock.ts keyFormOf: one line on a wide screen, the name over the scale or swatches in two short lines beside a phone's pill; short swatch names in the two-line form)
-  const form = keyFormOf(vp), more = pillExtra(vp, useRecording((s) => s.phase === 'recording'));
+  const form = keyFormOf(vp), grow = useUi((s) => s.figureGrow), more = pillExtra(vp, useRecording((s) => s.phase === 'recording')) + grow;
   const room = keyWidthLimit(vp, more), rows = scaleRows(model, vp, room), under = rows > 1 ? String(rows) : undefined;
   // (the swatches' grid and the unit's own line in the two-line form, worked out from Inter's widths so the key is as wide as what it shows: key-dock.ts swatchGrid, unitOwnLine)
   const grid = swatchGrid(model, vp, named, room), unitLine = unitOwnLine(model, vp, named, room);
