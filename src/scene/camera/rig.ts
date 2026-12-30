@@ -756,8 +756,7 @@ export class CameraRig {
     // a guided step (a slide, a catheter step) that asks for the shot the camera is already on still brings the turn home: the viewer's angle is theirs only between guided poses.
     // The hand's zoom and pan come home with it in the same move (camera audit F3: a talk's look closer ends on Next or Back, whether or not the next slide changes the shot)
     if (homeTurn) {
-      this.borrowed = false;
-      this.orbitTo = this.pitchTo = 0;   // (the tilt too: left out, a slide on the same shot kept it)
+      this.borrowed = false; this.orbitTo = this.pitchTo = 0;   // (the tilt too: left out, a slide on the same shot kept it)
       this.handFrom = { ...this.hand }; this.handEnd = { k: 1, x: 0, y: 0 }; this.diveHand = null;
       this.handTween = this.hand.k !== 1 || this.hand.x !== 0 || this.hand.y !== 0;
     }
