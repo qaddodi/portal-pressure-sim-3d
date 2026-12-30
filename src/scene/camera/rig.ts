@@ -935,6 +935,7 @@ export class CameraRig {
       }
       // ONE zoom for every move, a dive too: the distance glides geometrically from where it stood to where it lands. Read off the blended pose, a body slide's kept points pulled the camera
       // back out for the first half of a dive and then fell 30x in one frame (25 Nov: "zooms out into the liver, glitches, THEN zooms into the lobule", tests/camera-every-slide.test.ts).
+      this.distNow = 0;
       if (z && z.da > 0 && z.db > 0 && e < 1) {
         if (this.hv) { this.hermiteAim(k, z); this.distNow = this.hermD; } else this.distNow = geo(z.da, z.db, e);
         // (a late refit: from the distance the camera stood at, the rest of the zoom is ONE geometric line to the new landing over the rest of the move's share, so it goes one way and

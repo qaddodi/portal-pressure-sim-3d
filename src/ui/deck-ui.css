@@ -165,7 +165,7 @@ body[data-jump] .deck-ui .dk-bar { --dk-face: -1px; }
 .deck-ui .dk-fig-sep { flex: none; width: 1px; height: var(--sp-6); background: color-mix(in srgb, var(--text) 24%, transparent); }
 .deck-ui .dk-fig-k { color: var(--text-3); font-weight: 400; }
 .deck-ui .dk-fig-k b { color: var(--text); font-weight: 500; }
-.deck-ui .dk-fig-done { font: 600 var(--t-lab) / 1 var(--font-ui); color: var(--accent); background: none; border: 0; min-width: var(--hit); height: 100%; padding: 0 var(--sp-1); cursor: pointer; }
+.deck-ui .dk-fig-done { font: 600 var(--t-lab) / 1 var(--font-ui); color: var(--accent); background: none; border: 0; min-width: var(--hit); min-height: var(--hit); flex: none; padding: 0 var(--sp-1); cursor: pointer; }
 .deck-ui .dk-fig[data-row] .dk-fig-done { margin-left: auto; }
 body[data-card-zoom]:not([data-card-zoom="back"]) .deck-ui .dk-fig { opacity: 0; pointer-events: none; }
 /* An iPhone runs the talk (deck/remote): the buttons leave the big screen and the glass draws back to the colour key, or away where no key is up. */
