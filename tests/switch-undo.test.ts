@@ -137,7 +137,7 @@ test('Restart and a switch are kept in the one place a patient lands (patients/i
   assert.doesNotMatch(idx + open, /from '(\.\.|\.)\/(patients\/)?keep\.ts'/, 'no static import: it would pull the keeper into the boot entry');
   assert.match(idx, /loadPatient\(id, \{ as: 'restart' \}\)/); assert.match(idx, /openHistory\(id, \{ as: 'restart' \}\)/);
   assert.doesNotMatch(idx, /say\(`Restarted/, 'the Restarted note is said where the patient lands, with its Undo');
-  assert.match(src('ui/talk/deck-model.ts'), /loadPatient\(s\.preset, \{ as: 'quiet' \}\)/);
+  assert.match(src('ui/talk/deck-model.ts'), /loadPatient\(s\.preset, \{ as: 'quiet', isCurrent \}\)/);
   assert.match(src('ui/talk/deck-model.ts'), /loadPatient\(m\.preset, \{ as: 'quiet' \}\)/);
   assert.equal((src('ui/case/run.ts').match(/openHistory\(id, \{ as: 'quiet' \}\)/g) ?? []).length, 2);
 });
