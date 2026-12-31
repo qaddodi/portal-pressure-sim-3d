@@ -140,6 +140,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const swapWallet = useUi((s) => s.swapWallet);
   const docked = useUi((s) => s.docked);
   const setDocked = useUi((s) => s.setDocked);
+  const handed = !!useUi((s) => s.figure);   // (figure mode: a drag is the figure's, so no card follows it)
   const publishPlan = useUi((s) => s.publishPlan);
 
   // the data card at every stop (ui/cards/keep.ts): a slide with no instrument of its own keeps the one before it on screen unless a case, a lapse, a catheter or a patient change needs the screen
@@ -481,7 +482,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
   const dockable = ((plan.layout === 'stack' || plan.layout === 'tab') && (!plan.strip || plan.docked) || plan.sideways) && !!dataShown && !!wordsShown && !alone;
   const down = top ? footReserve(vp) : undefined;
   useDockSwipe({
-    enabled: dockable && !cardZoom.on, locked: steppedSlide, down, docked: plan.docked || plan.scrolled,
+    enabled: dockable && !cardZoom.on && !handed, locked: steppedSlide, down, docked: plan.docked || plan.scrolled,
     column: plan.sideways ? plan.scrollDy : undefined, onSettle: (closed) => setDocked(closed),
   });
   useEffect(() => { if (useUi.getState().docked && isSideways(vp.w, vp.h)) setDocked(false); }, [pos.stop]);
@@ -514,7 +515,7 @@ export function CardLayer({ deck }: { deck: Deck }) {
       const v2 = phoneView(viewAt(stops, to, lastSlideShot(stops)), sidewaysNow, dataAt[to.stop]?.kind);
       return keyOfWords(v2) !== wordsBase;
     },
-    can: (dx) => !cardZoom.on && (pages > 1 || (dx < 0 && atEnd(useUi.getState())) || !samePos(apply(stops, pos, dx < 0 ? 'next' : 'back'), pos)),
+    can: (dx) => !cardZoom.on && (pages > 1 || (dx < 0 && atEnd(useUi.getState())) || !samePos(apply(stops, pos, dx < 0 ? 'next' : 'back'), pos)) && !handed,
     width: vp.w,
     cards: () => [...document.querySelectorAll<HTMLElement>('.dk-card[data-card]:not([data-phase="out"])')].map((card) => ({ els: [card, ...(plateOf(card) ? [plateOf(card)!] : [])], data: card.getAttribute('data-card') === 'ladder' || card.getAttribute('data-card') === 'table' })),
   });

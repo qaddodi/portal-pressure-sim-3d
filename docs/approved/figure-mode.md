@@ -1,10 +1,22 @@
-# Figure mode: the keys move a slide's figure (Mohammad, 30 Dec 2026)
+# Figure mode: the presenter moves a slide's figure (Mohammad, 30 Dec 2026)
 
 Ask: "can we have a shortcut keyboard to allow me to control the figure on a slide? ... like to rotate the figure and zoom and pan and stuff without changing the slide".
 His picks, 30 Dec: a figure mode on the V key ("3; can you mock it first"), then look **A: keys in the talk bar**.
 Mocks: `/mnt/project-files/figure-mode-mocks-30dec/` (B, a list above the bar, and C, only "Figure" and "Done", were not picked).
 
-This is the one way a talk's figure moves from the presenting computer. The mouse, trackpad and touch stay held (4 Dec: "No control of screen in slides").
+Later the same day: "V should also allow mouse controls of the figure just like usual, including touchpad like zoom touch stuff; and doesn't go to next slide until i disable it with V again".
+
+Outside the mode a talk's figure stays held (4 Dec: "No control of screen in slides").
+
+## Mouse, trackpad and touch, in the mode
+
+As in free play: drag to turn, Shift-drag to move, wheel or pinch to zoom, two fingers to move, double click to look closer. A mouse turn eases back 2 s after letting go, as in free play; a key turn stays.
+A click still opens no card. A pinch never zooms the page and a sideways swipe never goes to the browser's Back.
+
+## The slide stays
+
+Nothing leaves the slide while the mode is on: keys, clicker, numbers and the slide list, swipes, the notes window, the phone remote, the browser's Back, and Next on the last slide.
+A try says "Figure mode is on. V to change slides". A slide's own steps (a procedure, the HVPG readings) still play, and End talk still ends the talk.
 
 ## Keys
 
@@ -15,8 +27,8 @@ This is the one way a talk's figure moves from the presenting computer. The mous
 | Shift + arrows | move |
 | = − | zoom |
 | 0 | back to the slide's own view |
-| V, Esc, Done | the arrows go back to the slides; the view stays until the slide changes |
-| Space, Enter, Page Up, Page Down | change the slide, as always, and end the mode (a clicker never gets stuck) |
+| V, Esc, Done | the keys and swipes go back to the slides; the view stays until the slide changes |
+| Space, Enter, Page Up, Page Down | play the slide's own steps; the slide stays |
 
 A held key keeps moving in small steps. Every step glides. A new slide brings the figure home.
 Where the camera is held (the catheter, two livers side by side, a dive still being drawn) V says "The figure is held here" and the mode stays off.

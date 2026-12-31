@@ -19,7 +19,7 @@ test('out of the mode the arrows turn the slides, and V asks for the mode', () =
   assert.deepEqual(key('v', null, { repeat: true }), { type: 'swallow' });
 });
 
-test('in the mode the arrows, = and − move the figure, a held key repeats, and Space and the Page keys still turn the slides', () => {
+test('in the mode the arrows, = and − move the figure and a held key repeats', () => {
   assert.deepEqual(key('ArrowRight', 'turn'), { type: 'nudge', dir: 'right', slide: false, held: false });
   assert.deepEqual(key('ArrowUp', 'turn', { shiftKey: true }), { type: 'nudge', dir: 'up', slide: true, held: false });
   assert.deepEqual(key('ArrowLeft', 'turn', { repeat: true }), { type: 'nudge', dir: 'left', slide: false, held: true });
@@ -29,6 +29,7 @@ test('in the mode the arrows, = and − move the figure, a held key repeats, and
   assert.deepEqual(key('0', 'turn'), { type: 'fit' });
   assert.deepEqual(key('v', 'turn'), { type: 'figure' });
   assert.deepEqual(key('Escape', 'turn'), { type: 'escape' });
+  // (Space and a clicker still reach the talk, which plays a slide's own steps and keeps the slide)
   for (const k of [' ', 'Enter', 'PageDown']) assert.deepEqual(key(k, 'turn'), { type: 'move', to: 'next' });
   assert.deepEqual(key('PageUp', 'turn'), { type: 'move', to: 'back' });
   // (a slider or a list the keyboard is on keeps its arrows)
@@ -43,16 +44,23 @@ test('the notes window sends the mode’s keys across', () => {
   }
 });
 
-test('a new place ends the mode', () => {
+test('the slide stays until the mode is off, whoever asks to leave it', () => {
   const stops = [0, 1, 2].map(() => ({ beats: 1 })) as never;
-  useUi.getState().setStops(stops);
-  useUi.getState().setFigure('turn');
-  assert.equal(useUi.getState().figure, 'turn');
-  useUi.getState().move('next');
-  assert.equal(useUi.getState().figure, null);
-  useUi.getState().setFigure('flat');
-  useUi.getState().go(0);
-  assert.equal(useUi.getState().figure, null);
+  const ui = () => useUi.getState();
+  ui().setStops(stops);
+  ui().move('next');
+  ui().setFigure('turn');
+  const at = ui().pos, asked = ui().figureKept;
+  assert.equal(ui().move('next'), false);
+  assert.equal(ui().move('back'), false);
+  assert.equal(ui().move('last'), false);
+  ui().go(0);
+  assert.deepEqual(ui().pos, at);
+  assert.equal(ui().figure, 'turn');
+  assert.equal(ui().figureKept, asked + 4);   // (each time the talk is told, and says so)
+  ui().setFigure(null);
+  ui().move('next');
+  assert.equal(ui().pos.stop, at.stop + 1);
 });
 
 test('a press glides in and lands exactly; a held camera takes nothing', () => {

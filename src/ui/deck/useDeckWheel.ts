@@ -17,6 +17,8 @@ export function useDeckWheel(onMove: (m: Move) => void): void {
       const ui = useUi.getState(), sh = useShell.getState();
       if (!ui.deck || !ui.stops.length || ui.jump || sh.dialog || sh.sheet || useDialogs.getState().dialog) return;
       if (e.ctrlKey || e.metaKey) return;
+      // (figure mode: the two fingers are the figure's, no swipe turns a slide, and a sideways one never goes to the browser's Back)
+      if (ui.figure) { g = null; if (Math.abs(e.deltaX) > Math.abs(e.deltaY) && e.cancelable) e.preventDefault(); return; }
       if (ownsTouch(e.target as Element | null)) return;
       const now = e.timeStamp > 0 ? e.timeStamp : clock.now();
       const [fx, fy] = wheelFinger(e.deltaX, e.deltaY, e.deltaMode, (e as WheelEvent & { webkitDirectionInvertedFromDevice?: boolean }).webkitDirectionInvertedFromDevice, innerHeight);

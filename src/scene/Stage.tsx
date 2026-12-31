@@ -534,8 +534,8 @@ function SceneBridge() {
       // (nothing moves the figure by hand while a dive waits for its parts (the view is already the lobule's, with its limits, on a body still standing), nor in a talk while the chase
       //  flies behind the catheter's tip (its pose follows the tip every frame) or the split orbit stands a healthy twin beside the patient (the twin does not take the hand's view))
       locked: () => cel.diveHeld || (talkOn() && (cel.rig.chasing || splitActive())),
-      // (a talk otherwise: the turn is the slide's, but pinch, wheel and double tap look closer as in free play; the slide's next move, Back or 0 brings the hand home: camera audit F3)
-      guided: () => talkOn(),
+      // (a talk holds the figure: the screen is the slide's, until V hands it to the mouse, trackpad and touch as in free play; Mohammad, 30 Dec)
+      guided: () => talkOn() && !useUi.getState().figure,
       // (the split orbit's pair, in a talk: a drag turns both figures by hand, mock D, 7 Dec; twin/split.ts)
       turnPair: () => (splitTurnable() ? { begin: splitTurnBegin, move: splitTurnMove, end: splitTurnEnd } : null),
       viewport: () => cel.rig.stageSize,
@@ -560,7 +560,7 @@ function SceneBridge() {
     const rig = cel.rig;
     // (owner, 20 Nov: no 'Tilt all around'. Every device turns and tilts within the limits in shots.ts (TURN_LIMIT, TILT_LIMIT), mouse or one-finger drag.
     //  Body and lobule turn; the Circuit's map and the flat sinusoid do not, and a talk's camera is the slide's.)
-    rig.freeGate = () => (cel.view === 'body' || cel.view === 'lobule') && (!talkOn() || rig.borrowed);
+    rig.freeGate = () => (cel.view === 'body' || cel.view === 'lobule') && (!talkOn() || rig.borrowed || !!useUi.getState().figure);
     rig.wideGate = () => cel.view === 'body';
     const offFree = () => {};
     rig.tiltGate = { on: () => useSettings.getState().tilt, locked: () => !!gesturesRef.current?.active || cel.view !== 'body' || cel.circuit.t > 0, pointerLocked: () => talkOn() };

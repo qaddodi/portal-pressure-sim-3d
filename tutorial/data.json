@@ -839,7 +839,7 @@
   {
    "group": "While presenting",
    "keys": "V",
-   "what": "Move the figure with the keys: arrows turn it, Shift with an arrow moves it, = and − zoom, 0 resets, V or Esc ends"
+   "what": "Move the figure with the mouse, trackpad or keys (arrows turn, Shift and arrows move, = and − zoom, 0 resets). The slide stays until V or Esc"
   },
   {
    "group": "While presenting",

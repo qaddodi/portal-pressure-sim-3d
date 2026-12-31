@@ -30,6 +30,7 @@ export const W = {
   slideNumber: (n: string) => `Slide ${n}: press Enter`,
   figure: 'Figure', figureDone: 'Done', figureTurn: 'turn', figureMove: 'move', figureZoom: 'zoom', figureReset: 'reset',
   figureOn: 'Figure mode: the arrows move the figure',
+  figureKept: 'Figure mode is on. V to change slides',
   figureHeld: 'The figure is held here',
   jumpTitle: 'Slides', jumpClose: 'Close the slide list',
   preparing: 'Preparing the slides',

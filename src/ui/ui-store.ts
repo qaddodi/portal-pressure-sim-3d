@@ -75,9 +75,12 @@ export interface UiState {
   jump: boolean;
   setBlack(on?: boolean): void;
   setJump(on?: boolean): void;
-  /** Figure mode (V): the keys move the figure. 'flat' where the view cannot turn (the Circuit, the sinusoid). A new place ends it. */
+  /** Figure mode (V): the figure is the presenter's to move and the slide stays. 'flat' where the view cannot turn (the Circuit, the sinusoid). */
   figure: Figure | null;
   setFigure(f: Figure | null): void;
+  /** Asked before leaving a slide: true in figure mode, where it stays (`figureKept` counts the times). */
+  figureKept: number;
+  figureKeeps(): boolean;
   /** How far figure mode has the pill's glass reach further left, px (plan.ts figureGrow): the bar says, the key dock and the labels read. */
   figureGrow: number;
   setFigureGrow(px: number): void;
@@ -148,12 +151,12 @@ export const useUi = create<UiState>((set, get) => ({
   returned: null,
   openAside: (to, made) => {
     const { deck, stops, pos, aside } = get();
-    if (!deck) return;
+    if (!deck || get().figureKeeps()) return;
     set({ ...placeAt(get(), to), aside: { from: aside?.from ?? { deck, stops, pos }, made }, dir: 1 });
   },
   endAside: (stop) => {
     const { aside } = get();
-    if (!aside) return;
+    if (!aside || get().figureKeeps()) return;
     const { from } = aside, pos = stop === undefined ? { ...from.pos } : goto(from.stops, stop, { case: stop > from.pos.stop });
     set({ ...placeAt(get(), { ...from, pos }), aside: null, returned: stop === undefined ? pos : null, dir: -1 });
   },
@@ -165,6 +168,9 @@ export const useUi = create<UiState>((set, get) => ({
   figureGrow: 0,
   setFigureGrow: (figureGrow) => { if (get().figureGrow !== figureGrow) set({ figureGrow }); },
   setFigure: (figure) => { if (get().figure !== figure) set({ figure }); },
+  figureKept: 0,
+  // (the slide stays until figure mode is off, whoever asks to leave it: Mohammad, 30 Dec; the count lets the talk say so)
+  figureKeeps: () => { if (!get().figure) return false; set({ figureKept: get().figureKept + 1 }); return true; },
   stops: [],
   pos: first(),
   dir: 1,
@@ -196,8 +202,9 @@ export const useUi = create<UiState>((set, get) => ({
     if ((m === 'next' || m === 'back') && toolStep(m === 'next' ? 1 : -1)) return true;
     const to = apply(stops, pos, m);
     if (samePos(to, pos)) return false;
+    if (get().figureKeeps()) return false;
     const forward = to.stop > pos.stop || (to.stop === pos.stop && to.beat > pos.beat);
-    set({ pos: to, dir: forward ? 1 : -1, wallet: resetForSlide(wallet), page: forward ? 0 : 'last', pageCount: 1, figure: null });
+    set({ pos: to, dir: forward ? 1 : -1, wallet: resetForSlide(wallet), page: forward ? 0 : 'last', pageCount: 1 });
     return true;
   },
 
@@ -207,7 +214,8 @@ export const useUi = create<UiState>((set, get) => ({
     if (aside) { get().endAside(stop); return; }   // (a number or the slide list means the talk's own slides)
     const to = goto(stops, stop, { case: stop > pos.stop });   // (a jump forward meets a slide's case card; a jump back does not)
     if (samePos(to, pos)) return;
-    set({ pos: to, dir: to.stop >= pos.stop ? 1 : -1, wallet: resetForSlide(wallet), page: 0, pageCount: 1, figure: null });
+    if (get().figureKeeps()) return;
+    set({ pos: to, dir: to.stop >= pos.stop ? 1 : -1, wallet: resetForSlide(wallet), page: 0, pageCount: 1 });
   },
 
   setViewport: (vp) => {

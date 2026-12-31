@@ -32,7 +32,11 @@ export function useDeckInput() {
     keepLaser(laser);
     // (figure mode's glide: a new slide drops what was still owed, so it never carries over)
     const mover = createFigureMover(sceneApi, () => useShell.getState().say(W.figureHeld));
-    const offPos = useUi.subscribe((st, prev) => { if (st.black && !prev.black) laser.set(false); if (st.pos !== prev.pos || st.deck !== prev.deck) mover.clear(); });
+    const offPos = useUi.subscribe((st, prev) => {
+      if (st.black && !prev.black) laser.set(false);
+      if (st.pos !== prev.pos || st.deck !== prev.deck) mover.clear();
+      if (st.figureKept !== prev.figureKept) useShell.getState().say(W.figureKept);
+    });
     const clear = () => { digits = ''; clock.cancel(timer); };
     wireTabNav();
     const down = (e: KeyboardEvent) => {
@@ -93,16 +97,17 @@ function figureMode(ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof
 type Digits = { digits(): string; set(v: string): void; clear(): void };
 function carryOut(a: ClickAct, ui: ReturnType<typeof useUi.getState>, sh: ReturnType<typeof useShell.getState>, laser: Laser, mover: ReturnType<typeof createFigureMover>, d: Digits): void {
   switch (a.type) {
-    case 'digit': { const v = addDigit(d.digits(), a.digit); d.set(v); sh.say(W.slideNumber(v)); break; }
+    case 'digit': { if (ui.figureKeeps()) break; const v = addDigit(d.digits(), a.digit); d.set(v); sh.say(W.slideNumber(v)); break; }
     case 'go': d.clear(); ui.go(Math.min(a.stop, ui.stops.length - 1)); break;
-    case 'move': ui.setFigure(null); if (a.to === 'next') advance(); else ui.move(a.to); break;
+    // (in figure mode these still play a slide's own steps; the store keeps the slide)
+    case 'move': if (a.to === 'next') advance(); else ui.move(a.to); break;
     case 'figure': figureMode(ui, sh); break;
     case 'nudge': mover.push(a); break;
     case 'swap': ui.swapWallet(); break;
     case 'black': ui.setBlack(); break;
     case 'fit': mover.clear(); sceneApi.refit(); break;
     case 'full': toggleFull(); break;
-    case 'jump': ui.setJump(); break;
+    case 'jump': if (!ui.figureKeeps()) ui.setJump(); break;
     case 'presenter': if (canPresenterView() && !openPresenterView()) sh.say(W.noNotesWindow, 'bad'); break;
     case 'laser': laser.toggle(); break;
     case 'remote': if (canPresenterView()) remoteAsk(!useRemote.getState().asked); break;
