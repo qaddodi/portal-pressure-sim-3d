@@ -15,6 +15,7 @@ import { KEYS, SUBS } from './kit/tips-parts.js';
 import { CompareView } from './CompareView.tsx';
 import { CurvesView } from './CurvesView.tsx';
 import { newKeep, tipsFigureFrame } from './tips-figure.ts';
+import { isGraft } from '../../graft/transplant.ts';
 import { stentsNow, useIr, type IrLens, type IrSub, type StentId } from './store.ts';
 import { MEASURE_TABS } from '../../../scene/lenses/measure.ts';
 import { useMeasureLens } from '../../charts/useMeasureLens.ts';
@@ -27,6 +28,8 @@ import { openLayer } from '../../surface/layers.ts';
 import { Control } from '../../surface/Button.tsx';
 
 type Any = any;
+/** A stent's name in the head's one line: the direct one on a graft is its shunt, as the view's tab says. */
+const stentWord = (id: StentId): string => (id === 'DIPS' && isGraft(shownParams()) ? 'Shunt' : id);
 /** What the figure is drawn from, in the words it prints: a re-draw only when a printed tenth changes. */
 function stentSig(id: StentId): string {
   const s = stentState(latest.frame, id, shownParams() as Any);
@@ -87,8 +90,8 @@ export function TipsView({ h, room }: { h: number; room?: number }) {
     <div className="ir-tips" data-pane-view="tips" data-sub={sub} data-swap={gone ? '' : undefined} ref={root}>
       <div className="ir-top">
         {ids.length > 1
-          ? <Choice className="ir-chips" itemClass="ir-stent" label="Stent" value={at} items={ids.map((id) => ({ id, words: id }))} onPick={(id) => pick(id)} />
-          : <div className="ir-chips" data-n={ids.length}><span className="ir-one">{ids[0] ?? 'TIPS'}</span></div>}
+          ? <Choice className="ir-chips" itemClass="ir-stent" label="Stent" value={at} items={ids.map((id) => ({ id, words: stentWord(id) }))} onPick={(id) => pick(id)} />
+          : <div className="ir-chips" data-n={ids.length}><span className="ir-one">{stentWord(ids[0] ?? 'TIPS')}</span></div>}
         <span className="ir-status" data-sev={still ? 'caution' : 'none'}><span className="ir-status-t">{still ? 'No flow' : 'Patent'}</span></span>
         <Seg className="inst-seg ir-lens" label="What the stent shows" inert={sub !== 'inside'} value={lens} onChange={setLens}
           options={MEASURE_TABS.map(([k, name]) => ({ value: k, label: name }))} />

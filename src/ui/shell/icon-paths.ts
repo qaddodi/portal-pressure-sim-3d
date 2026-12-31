@@ -138,6 +138,8 @@ export const ICON_PATHS: Readonly<Record<string, string>> = {
   drop: 'M12 3.5s6 6.2 6 10.3a6 6 0 0 1-12 0C6 9.7 12 3.5 12 3.5z',
   // Kidney tab (the kidney with its ureter leaving the hilum)
   kidney: 'M11 3.5c-3.9 0-6.5 3.7-6.5 8.5s2.6 8.5 6.5 8.5c2.2 0 3.5-1.4 3.5-3 0-1.6-1.5-2.4-1.5-4v-3c0-1.6 1.5-2.4 1.5-4 0-1.6-1.3-3-3.5-3zM13 12h3.5c1.5 0 2.5 1 2.5 2.5V21',
+  // Graft tab, the graft's card and order (the liver, cut down its middle, the right part kept whole)
+  graft: 'M12.5 5.6C8.6 5.4 5 6.3 3 8.5 2 10 2.4 12.8 3.4 14.8c1.1 2.2 3.4 3 6.1 1.6l3-1.7zM15.5 14.2V5.7c1.4 0 2.8.1 4 .3 1.5.3 1.8 1.8.6 2.8-1.3 1.1-2.9 3.5-4.6 5.4z',
   // FibroScan (tab and verb)
   fibroscan: 'M9.5 3h5v8a2.5 2.5 0 0 1-5 0zM12 13.5V16M4 20h16M8 17.5c2.7-1.3 5.3-1.3 8 0',
   // Show frame rate

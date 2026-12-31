@@ -65,7 +65,7 @@ function Slider({ v, vs, index, setRef }: { v: Extract<Verb, { type: 'slider' }>
   return (
     <SliderRow name={v.short || v.label} label={v.label ?? ''} description={v.tickNames} min={v.min} max={v.max} step={v.step} value={vs.num!} normal={normalOf(v.key)}
       show={(x) => <SwitchNum text={v.format(x)} />} inputRef={(el) => setRef(index, el)}
-      onValue={(x, first) => updateParams((p) => { v.set(p, x); return p; }, { label: v.hist, history: first })} />
+      onValue={(x, first) => { if (v.own) v.own.set(x); else updateParams((p) => { v.set(p, x); return p; }, { label: v.hist, history: first }); }} />
   );
 }
 
@@ -166,14 +166,14 @@ function Face({ card, onKeys, onDetails, bottom }: { card: Card; onKeys: (list: 
   // (under them on a side card, over them on a sheet) and fade in, so a slider never moves under the pointer
   const drawn: Record<Block, (p: Placed) => ReactNode> = {
     head: () => (
-      <div className="ac-nr">
+      <div className="ac-nr" data-long={Head && snap.title.length > 14 ? '' : undefined}>
         {onDetails
           ? (
-            <Control className="ac-name ac-name-btn" aria-label={`${card.title}: details`} onClick={onDetails}>
-              <span>{card.title}</span><Icon n="chev-right" className="ac-chev" />
+            <Control className="ac-name ac-name-btn" aria-label={`${snap.title}: details`} onClick={onDetails}>
+              <span>{snap.title}</span><Icon n="chev-right" className="ac-chev" />
             </Control>
           )
-          : <span className="ac-name">{card.title}</span>}
+          : <span className="ac-name">{snap.title}</span>}
         {Head && <Head id={card.edge ?? ''} />}<span className={`ac-state st-word ${st ? STATE_CLS[st[0]] ?? '' : ''}`}>{st ? st[1] : ''}</span>
       </div>
     ),

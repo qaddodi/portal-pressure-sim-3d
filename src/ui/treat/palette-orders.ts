@@ -59,6 +59,7 @@ function table(env: Env): Map<string, { work: Work; when: (p: ReturnType<typeof 
   // (The tamponade tube: the gastric balloon first, drawn up against the cardia; the esophageal balloon second, on a tube whose gastric balloon is up.)
   add('Treat', 'Gastric balloon', () => { updateParams((p) => { p.balloonGas = !p.balloonGas; if (!p.balloonGas) p.balloonEso = false; return p; }, { label: 'Gastric balloon' }); });
   add('Treat', 'Esophageal balloon', () => { updateParams((p) => { p.balloonEso = !p.balloonEso; if (p.balloonEso) p.balloonGas = true; return p; }, { label: 'Esophageal balloon' }); });
+  for (const id of ['ldlt', 'spleen3', 'hemi']) add('Treat', proc(id).label, () => { proc(id).run(env); });
   for (const s of SURGICAL) add('Treat', shuntName(s), () => { placeShunt(env, s.id); });
   for (const [id, name] of REMOVE) {
     const s = SURGICAL.find((x) => x.id === id)!;

@@ -3,7 +3,7 @@
 import { UI } from '../strings.generated.ts';
 import { SHORT, TINY, ORDER } from './kit/dock-words.js';
 
-export type PaneId = 'profile' | 'hvpg' | 'doppler' | 'endoscopy' | 'abdomen' | 'kidney' | 'fibroscan' | 'readouts' | 'trials';
+export type PaneId = 'profile' | 'hvpg' | 'doppler' | 'endoscopy' | 'abdomen' | 'kidney' | 'fibroscan' | 'readouts' | 'graft' | 'trials';
 export const PANE_ORDER = ORDER as PaneId[];
 /** pane id → { id, name } (the full names: "Pressure", "IR (HVPG)"…) */
 export const PANES = Object.fromEntries(UI.testsPanes.map((p) => [p.id, { id: p.id as PaneId, name: p.name as string }])) as Record<PaneId, { id: PaneId; name: string }>;
@@ -23,4 +23,5 @@ export const BUILT_PANES: readonly PaneId[] = [
   'endoscopy',
   'fibroscan',
   'kidney',
+  'graft',
 ];

@@ -33,7 +33,8 @@ export interface PointRead {
   tint: string;
 }
 /** The stent's geometry as the stentFacts gives it. */
-export interface GeoFacts { d: number; waist: number | null; wLen: number; sten: number | null; end: string }
+export interface GeoFacts { d: number; waist: number | null; wLen: number; sten: number | null; end: string;
+  /** its name where the patient changes it (the direct shunt on a graft is the hemiportocaval shunt); else its id */ name?: string }
 
 /** What the label layer knows of the stents now. */
 export interface StentView {
@@ -59,7 +60,7 @@ const unit = (t: string, gap = 2.5): GeoRun => ({ k: 'unit', t, size: 10, weight
 
 /** The stent's lines (geomItem): the stent and its diameter; its waist's numbers only ("6 mm × 4 cm"); its end stenosis. */
 export function geoLines(sid: string, g: GeoFacts | null): GeoLine[] {
-  const lines: GeoLine[] = [[{ k: 'name', t: sid, size: LS.NAME.size, weight: LS.NAME.weight, gap: 0 }, num(g ? MM(g.d) : ''), unit('mm')]];
+  const lines: GeoLine[] = [[{ k: 'name', t: g?.name ?? sid, size: LS.NAME.size, weight: LS.NAME.weight, gap: 0 }, num(g ? MM(g.d) : ''), unit('mm')]];
   if (g?.waist != null) lines.push([num(MM(g.waist), 0, 12), unit('mm'), unit('×', 4), num(MM(g.wLen), 3, 12), unit('cm')]);
   if (g?.sten != null) lines.push([{ k: 'name', t: `${g.end} stenosis`, size: LS.NAME.size, weight: LS.NAME.weight, gap: 0 }, num(MM(g.sten), 4, 12), unit('mm')]);
   return lines;

@@ -118,3 +118,5 @@ One line each, with the date, so the code can keep a one-clause "why" and point 
 - 29 Dec 2026: the notes downloads must work on a computer that cannot load the app (his "it doesn't load on slow computers at all"): `?notes` is a plain page of finished PDFs with figures (docs/notes-download.md).
 - 30 Dec 2026 (his words: "3; can you mock it first", then his card: "A: keys in the talk bar"): V turns on a figure mode in a talk, where the keys turn, move and zoom the figure; the mouse and touch stay held (docs/approved/figure-mode.md).
 - 30 Dec 2026 (his words: "V should also allow mouse controls of the figure just like usual, including touchpad like zoom touch stuff; and doesn't go to next slide until i disable it with V again"): in figure mode the mouse, trackpad and touch move the figure too, and the slide stays until the mode is off (docs/approved/figure-mode.md).
+- 31 Dec 2026 (his card, 2:56 PM ET): the Graft tab draws the graft-to-spleen volume line at 0.70 (Yao 2026) (docs/approved/liver-graft.md).
+- 31 Dec 2026 (his card, 2:56 PM ET): the graft-to-recipient weight ratio starts from a 70 kg recipient, with a slider (docs/approved/liver-graft.md).

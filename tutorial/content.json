@@ -160,7 +160,7 @@
           "draw": "tests",
           "do": [
             "Load **Clinically significant PH** and open **Tests** (I on a Mac).",
-            "Go along the tabs: **Pressure**, **IR**, **Doppler**, **Endoscopy**, **Ascites**, **FibroScan**, **Readouts** and **Trials**. On a narrow card two of them read **Scope** and **Fibro**.",
+            "Go along the tabs: **Pressure**, **IR**, **Doppler**, **Endoscopy**, **Ascites**, **FibroScan**, **Readouts**, **Graft** and **Trials**. On a narrow card two of them read **Scope** and **Fibro**.",
             "Under **Pressure**, the profile draws the pressure along the circuit, from the splanchnic bed to the right atrium. For the same readings over time, open **Chart** on the play bar."
           ],
           "table": "tests",

@@ -18,6 +18,10 @@ export const PROCEDURES = Object.freeze({
   bato: { label: 'BATO', long: 'Balloon-occluded antegrade transvenous obliteration (BATO)' },
   dsrs: { label: 'Distal splenorenal shunt (DSRS)', long: 'Distal splenorenal shunt (DSRS), the selective surgical shunt also called the Warren shunt' },
   paracentesis: { label: 'Paracentesis', long: 'Large-volume paracentesis' },
+  // (living-donor transplantation and the ways to lower a small graft's inflow, docs/approved/liver-graft.md)
+  ldlt: { label: 'Living-donor transplant', long: 'Living-donor liver transplant (LDLT)' },
+  splenicLigation: { label: 'Splenic artery ligation', long: 'Splenic artery ligation, the spleen left in' },
+  hemiportocaval: { label: 'Hemiportocaval shunt', long: 'Hemiportocaval shunt: a branch of the portal vein joined to the vena cava' },
   // (the gastric varices' button in the scope's stomach view: owner, 2 Dec 2026, "Glue (cyanoacrylate)", not Band)
   glue: { label: 'Glue (cyanoacrylate)', long: 'Cyanoacrylate glue injection of gastric varices' },
   // (the other things that close a vessel, 2 Dec 2026 audit: the slides' own plays and the Treat list's changes say them one way, procedure-names.js)

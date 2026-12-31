@@ -16,12 +16,16 @@ import type { FeatureId } from '../shell/features.ts';
 import type { ViewId } from '../shell/views.ts';
 import type { Sel } from './selection.ts';
 
-import type { Params } from './params.ts';
+import { presetBase, type Params } from './params.ts';
 import { EI, NI, piecesOf, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinusoidStats, vesselReads, flowNum, pressureReading, cellOf, clamp, pct, mult, weeks, lobuleOf, portalBack,
   type Edge, type Env, type Reading, type Status, type SpanDef, type LobuleState } from './read.ts';
 import { lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 import { sinusoidUnsettled } from '../../scene/lobule/model.ts';
 import { useScope } from '../tests/endo/scope-state.ts';
+import { GRAFT_ML, dipsName, graftMl, isGraft, removeGraft, setGraftMl } from '../graft/transplant.ts';
+import { readingsOf } from '../tests/graft/model.ts';
+import { WEIGHT_KG, recipientKg, setRecipientKg, weightRatio } from '../graft/recipient.ts';
+import { SPLENIC_RX } from './changes.ts';
 import { treatedVarix } from '../../scene/procedures/kit/procedure-names.js';
 // The nodes a vessel's card is about: the ends of its whole vein, not of the piece the engine happens to give its id
 // (the engine cuts a vein where a shunt or a collateral joins it, so the first piece of the splenic vein
@@ -44,7 +48,10 @@ export type Verb = Base & (
   | { type: 'stat'; value(env: Env): string }
   | { type: 'about'; text(env: Env): readonly string[] }
   | { type: 'meter'; share(env: Env): number }
-  | { type: 'slider'; key: string; min: number; max: number; step: number; def: number; format(v: number): string; get(p: Params): number; set(p: Params, v: number): void; hist: string; info?: string; ticks?: number[]; tickNames?: string }
+  | { type: 'slider'; key: string; min: number; max: number; step: number; def: number; format(v: number): string;
+    get(p: Params): number; set(p: Params, v: number): void; hist: string; info?: string; ticks?: number[]; tickNames?: string;
+    /** a number the app keeps and the model has not (the recipient's weight), never in the patient's settings or History */
+    own?: { get(): number; set(v: number): void } }
   | { type: 'toggle'; key: string; get(p: Params): boolean; set(p: Params, v: boolean): void; hist: string }
   | { type: 'seg'; small?: boolean; options: [string | number, string][]; get(p: Params): string | number; set(act: Act, v: string | number, p: Params): void }
   | { type: 'button'; run(act: Act): void; danger?: boolean; quiet?: boolean; note?(env: Env): string | null }
@@ -56,6 +63,7 @@ export type Verb = Base & (
 );
 export interface Card {
   key: string; sel: Sel; kicker: string; title: string; why: string | null; edge?: string; noValue?: boolean; noDetails?: boolean;
+  /** the name where the patient's settings change it (the direct shunt on a graft) */ titleAt?(p: Params): string;
   span: SpanDef | null; verbs: Verb[];
   value(env: Env): Reading | null;
   status?(env: Env): Status;
@@ -174,7 +182,12 @@ function edgeCard(e: Edge): Card {
       const key = id.toLowerCase();   // the stent's params key: tips or dips
       span = null;   // (no PV to IVC bar: the PPG is the first number of the card's own line)
       verbs.push({ type: 'panel', id: 'stent', label: 'Edit stent', stent: id });
-      verbs.push({ type: 'button', id: 'remove', key, label: `Remove ${id}`, short: 'Remove', icon: 'remove', danger: true, run: (a) => { a.update({ [key]: { on: false } }, { label: `Remove ${id}` }); a.select(null); } });
+      // (on a graft the same tract is the hemiportocaval shunt: its take-down is said so)
+      const own = id === 'DIPS' ? ({ p }: Env) => !isGraft(p) : undefined;
+      verbs.push({ type: 'button', id: 'remove', key, label: `Remove ${id}`, short: 'Remove', icon: 'remove', danger: true, ...(own ? { showIf: own } : null),
+        run: (a) => { a.update({ [key]: { on: false } }, { label: `Remove ${id}` }); a.select(null); } });
+      if (own) verbs.push({ type: 'button', id: 'remove', key, label: 'Remove the shunt', short: 'Remove', icon: 'remove', danger: true, showIf: ({ p }) => isGraft(p),
+        run: (a) => { a.update({ [key]: { on: false } }, { label: 'Remove hemiportocaval shunt' }); a.select(null); } });
     } else if (e.shunt === 'custom') {
       // (Only the TIPS and the DIPS are stents with a diameter, a stenosis and a waist to set: every other shunt is removed or kept, nothing else; Mohammad, 11 Dec:
       //  "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them". An added shunt stays at the size it was made.)
@@ -214,6 +227,7 @@ function edgeCard(e: Edge): Card {
   }
   return {
     key: `e:${id}`, sel: NORM_EDGE.get(id) ?? { type: 'edge', id }, kicker, title: asName(e.label), why: edgeWhy(id), edge: id, verbs, span, noValue: id === 'TIPS' || id === 'DIPS',
+    ...(id === 'DIPS' ? { titleAt: (p: Params) => (isGraft(p) ? dipsName(p) : asName(e.label)) } : null),
     value: (env) => edgeValue(e, env, true),
     status: (env) => {
       if (isArt) return null;
@@ -242,7 +256,6 @@ function through(id: string, Q: ArrayLike<number>): number {
 }
 
 // ── an organ ──
-const SPLEEN_RX = ['Spleen untreated', 'Partial splenic embolization', 'Splenectomy'];
 const REMOVED: Reading = { v: 'Removed', u: '' }, OBLITERATED: Reading = { v: 'Obliterated', u: '' };
 const PLATELETS = plateletReading;
 function liverVerbs(): Verb[] {
@@ -253,13 +266,33 @@ function liverVerbs(): Verb[] {
     CIRRHOSIS,
     { type: 'button', id: 'lobule', label: 'Open the lobule', short: 'Lobule', icon: 'lobule-hex', opens: 'lobule', run: (a) => a.feature('view:lobule', 'Open the lobule') },
     { type: 'button', id: 'fibroscan', label: 'FibroScan', short: 'FibroScan', icon: 'fibroscan', run: (a) => { a.feature('fibroscan', 'FibroScan'); } },
+    { type: 'link', label: 'Liver graft', icon: 'graft', showIf: ({ p }) => isGraft(p), run: (a) => a.select({ type: 'organ', id: 'graft' }) },
   ];
 }
+const GRAFT_ABOUT = ['The model changes this liver’s size and nothing else about it: the figure still shows a whole liver.'];
 function organCard(id: string): Card | null {
   const sel: Sel = { type: 'organ', id };
   if (id === 'liver') {
     return { key: 'o:liver', sel, kicker: 'Organ', title: 'Liver', why: 'hvpg', span: SPAN_HVPG, verbs: liverVerbs(),
       value: (env) => pressureReading(cellOf('o:liver'), pOf(env, NI.SIN_R!), env.ref?.P[NI.SIN_R!], 'mmHg sinusoids') };
+  }
+  // The living-donor graft (docs/approved/liver-graft.md): its size, the ratios a surgeon asks of it, and the way out. The card says what the model leaves out.
+  if (id === 'graft') {
+    return { key: 'o:graft', sel, kicker: 'Organ', title: 'Liver graft', why: 'pv', span: null, noDetails: true,
+      value: ({ p }) => ({ v: String(graftMl(p)), u: 'mL' }),
+      verbs: [
+        read('%', ({ p }) => fmt(weightRatio(graftMl(p)), 2), 'Graft-to-recipient weight ratio'),
+        read('%', ({ p }) => String(Math.round((p.liverSize ?? 1) * 100)), 'Share of a standard liver'),
+        read('', ({ f, p }) => { const x = readingsOf(f.metrics, p)?.spleen; return x == null ? 'no spleen' : fmt(x, 2); }, 'Graft-to-spleen volume ratio'),
+        { type: 'about', text: () => GRAFT_ABOUT },
+        { type: 'slider', id: 'graft-ml', key: 'liverSize', label: 'Graft volume', icon: 'graft', min: GRAFT_ML.min, max: GRAFT_ML.max, step: GRAFT_ML.step, def: GRAFT_ML.start,
+          format: (v) => `${Math.round(v)} mL`, get: graftMl, set: setGraftMl, hist: 'Graft volume' },
+        { type: 'slider', id: 'recipient-kg', key: 'recipientKg', label: 'Recipient weight', icon: 'graft', min: WEIGHT_KG.min, max: WEIGHT_KG.max, step: WEIGHT_KG.step, def: WEIGHT_KG.start,
+          format: (v) => `${Math.round(v)} kg`, get: recipientKg, set: () => undefined, own: { get: recipientKg, set: setRecipientKg }, hist: 'Recipient weight' },
+        { type: 'button', id: 'graft-tests', label: 'Flow into the graft', short: 'Flow into the graft', icon: 'graft', run: (a) => { a.feature('graft', 'Graft'); } },
+        { type: 'button', id: 'remove', key: 'liverSize', label: 'Remove the graft', short: 'Remove', icon: 'remove', danger: true,
+          run: (a) => { a.update((p) => removeGraft(p, presetBase()), { label: 'Remove the graft' }); a.select(null); } },
+      ] };
   }
   if (id === 'heart') {
     const sl = (vid: string, key: 'contractility' | 'tr' | 'pericardial', label: string, short: string, min: number, max: number, def: number, info: string): Verb =>
@@ -297,8 +330,8 @@ function organCard(id: string): Card | null {
       value: ({ f }) => { const s = (f.metrics as unknown as { spleen: { length: number; platelets: number } }).spleen; return s.length > 0 ? { v: fmt(s.length, 1), u: 'cm long' } : REMOVED; },
       verbs: [
         read('', ({ f }) => PLATELETS((f.metrics as unknown as { spleen: { platelets: number } }).spleen.platelets), 'Platelets'),
-        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0,
-          set: (a, val) => a.update((p) => { p.splenicRx = val as number; return p; }, { label: SPLEEN_RX[val as number]! }) },
+        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [3, 'Ligate'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0,
+          set: (a, val) => a.update((p) => { p.splenicRx = val as number; return p; }, { label: SPLENIC_RX[val as number]! }) },
         { type: 'slider', id: 'clot', key: 'thrombus', label: 'Splenic vein thrombosis', icon: 'clot', min: 0, max: 1, step: 0.01, def: 0, format: pct, get: (p) => p.thrombus.SV_CONF || 0,
           set: (p, v) => { if (v <= 0.004) delete p.thrombus.SV_CONF; else p.thrombus.SV_CONF = +v.toFixed(2); }, hist: 'Splenic vein thrombus', info: 'Sinistral (left-sided) portal hypertension: splenic outflow decompresses through the short gastric veins.' },
         { type: 'link', label: 'Splenic vein', icon: 'vessel', run: (a) => a.select({ type: 'edge', id: 'SV_CONF' }) },
@@ -367,7 +400,7 @@ function hepatocyteCards(): (Card | null)[] {
 
 // ── the catalogue: every card, made once and looked up by cardFor ──
 const ORGAN_CARD = new Map<string, Card>(), EDGE_CARD = new Map<string, Card>();
-for (const id of ['liver', 'heart', 'varices', 'gastric', 'spleen']) { const c = organCard(id); if (c) ORGAN_CARD.set(id, c); }
+for (const id of ['liver', 'graft', 'heart', 'varices', 'gastric', 'spleen']) { const c = organCard(id); if (c) ORGAN_CARD.set(id, c); }
 for (const e of edges) if (e.kind !== 'wedge') EDGE_CARD.set(e.id, edgeCard(e));
 const LOBULE_CARD = lobuleCards(), HEP_CARD = hepatocyteCards();
 

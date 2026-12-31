@@ -2,6 +2,7 @@
 // One reading rule, pure but for the stores it is handed (tests/labels-stent.test.ts judges it with a frame and a few flags).
 import { EDGES, stentReadsOf } from '../../engine/hales/portal/topology.js';
 import { stentOpen } from '../../engine/hales/portal/stent-ease.js';
+import { PROCEDURES } from '../procedures/kit/procedure-names.js';
 import { stentFacts } from '../procedures/kit/stent-waist.js';
 import { dopplerVel, judgeFlow, velNormal, velPos } from '../lenses/vel-normal.js';
 import { samplerFor } from '../lenses/model.ts';
@@ -65,7 +66,8 @@ export function stentReads(look: () => LookId, now: () => number = () => clock.n
     facts(sid): GeoFacts | null {
       const e = (EDGES as Edge[]).find((x) => x.id === sid);
       const g = e ? stentFacts(e, shownParams()) : null;
-      return g ? { d: g.d, waist: g.waist, wLen: g.wLen, sten: g.sten, end: g.end } : null;
+      return g ? { d: g.d, waist: g.waist, wLen: g.wLen, sten: g.sten, end: g.end,
+        ...(sid === 'DIPS' && (shownParams()?.liverSize ?? 1) < 1 ? { name: PROCEDURES.hemiportocaval.label } : null) } : null;
     },
     read(sid, pt): PointRead | null {
       const f = frame(), k = EI.get(sid);

@@ -10,7 +10,7 @@ const layer = readFileSync(new URL('../src/ui/tests/TestsLayer.tsx', import.meta
 const panesDir = readFileSync(new URL('../src/ui/tests/panes.ts', import.meta.url), 'utf8');
 
 test('the tabs are the dock\'s eight instruments and Kidney after Ascites (Mohammad\'s pick B, 7 Dec 2026), one tab each (Over time left Pressure for the Chart), the short names', () => {
-  assert.deepEqual(PANE_ORDER, ['profile', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'kidney', 'fibroscan', 'readouts', 'trials']);
+  assert.deepEqual(PANE_ORDER, ['profile', 'hvpg', 'doppler', 'endoscopy', 'abdomen', 'kidney', 'fibroscan', 'readouts', 'graft', 'trials']);
   assert.equal(shortName('kidney'), 'Kidney');
   assert.deepEqual(TABS, PANE_ORDER);
   assert.equal(PANES.profile.name, 'Pressure');

@@ -167,7 +167,10 @@ export const TREAT_WORDS = {
       "brto": "occlude the gastrorenal shunt",
       "paracentesis": "drain ascites",
       "splenicEmbolization": "partial splenic artery embolization",
-      "splenectomy": "spleen removed"
+      "splenectomy": "spleen removed",
+      "splenicLigation": "splenic artery tied, spleen left in",
+      "ldlt": "a healthy graft in place of this liver",
+      "hemi": "portal vein branch → IVC, on a graft"
     },
     "spleenOrders": [
       [
@@ -190,6 +193,12 @@ export const TREAT_WORDS = {
       "tipsDone": "TIPS placed: right portal vein → right hepatic vein.",
       "dipsHave": "The DIPS is already in place.",
       "dipsDone": "DIPS placed: portal vein → IVC, through the caudate lobe.",
+      "dipsGraft": "This liver is a graft: its shunt from the portal vein to the IVC is the hemiportocaval shunt.",
+      "graftHave": "This liver is already a graft; its card sets the size.",
+      "graftDone": "Living-donor graft in place. The spleen, collaterals and ascites are the recipient's own.",
+      "hemiNoGraft": "A hemiportocaval shunt is made with a graft: place the living-donor transplant first.",
+      "hemiHave": "The hemiportocaval shunt is already in place.",
+      "hemiDone": "Hemiportocaval shunt made: portal vein → IVC.",
       "brtoNone": "There is no gastrorenal shunt (see Advanced › anatomical variants).",
       "brtoHave": "The gastrorenal shunt is already occluded; the Fundal varices card takes it down.",
       "brtoDone": "BRTO: the gastrorenal shunt is occluded and the fundal varices are obliterated."

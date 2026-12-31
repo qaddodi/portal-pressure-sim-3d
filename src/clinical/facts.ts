@@ -15,6 +15,7 @@ import { SSM_CUTS } from '../engine/hales/portal/ssm-cuts.js';
 import { LSM_CUTS } from '../engine/hales/portal/lsm-cuts.js';
 import { KIDNEY_CUTS } from '../engine/hales/portal/kidney-cuts.js';
 import { VARIX_NONE_MM, VARIX_LARGE_MM } from '../engine/hales/portal/grades.js';
+import { GRAFT_LINES } from '../engine/model/graft.ts';
 import { defaultParams } from '../engine/hales/portal/scenario.js';
 // (the pre-emptive TIPS criterion and the bleed's regimen are said by src/clinical/source.ts, which the histories read;
 // the table registers them by import so they have a key, a source and a reviewer too)
@@ -453,6 +454,35 @@ const HAND = {
     source: { doc: 'Merck Manual', ref: 'Normal pressures in the heart and great vessels (adapted from Fowler, Cardiac Diagnosis and Treatment, 1980)', quote: null },
     note: 'Read from the Merck Manual Professional table on 14 Dec 2026 (right atrium: average 3, range 0 to 8 mmHg); the owner chose the row on the card.',
     guard: ['normal (?:mean )?right atrial pressure (?:is |of )?0[–-]8 mmHg'],
+  },
+  // The four lines of the Tests card's Graft tab (docs/approved/liver-graft.md).
+  'graft.flow.high': {
+    text: '250 mL/min per 100 g', value: GRAFT_LINES.portalPer100g, unit: 'mL/min per 100 g',
+    means: 'After reperfusion of a living-donor graft, portal flow is kept under 250 mL/min per 100 g of graft.',
+    source: { doc: 'ILTS, iLDLT and LTSI consensus 2023', ref: 'PMID 37749812 (Kow): portal flow after reperfusion', quote: null },
+    note: 'A consensus line: no study derives it. Read in the abstract only.',
+    guard: ['250 mL/min (?:per|/) ?100 g'],
+  },
+  'graft.pressure.high': {
+    text: '15 mmHg', value: GRAFT_LINES.portalPressure, unit: 'mmHg',
+    means: 'After reperfusion of a living-donor graft, portal vein pressure is kept under 15 mmHg.',
+    source: { doc: 'ILTS, iLDLT and LTSI consensus 2023', ref: 'PMID 37749812 (Kow): portal pressure after reperfusion', quote: null },
+    note: 'Read in the abstract only. Measured with the belly open; the model has it closed.',
+    guard: ['portal (?:vein )?pressure (?:is kept )?under 15 mmHg'],
+  },
+  'graft.weight.ratio': {
+    text: '0.8%', value: 0.8, unit: '%',
+    means: 'A living-donor graft weighing at least 0.8% of the recipient is not small for size.',
+    source: { doc: 'ILTS, iLDLT and LTSI consensus 2023', ref: 'PMID 37749812 (Kow): graft-to-recipient weight ratio', quote: null },
+    note: 'Read in the abstract only.',
+    guard: ['weight ratio (?:of |at least |under )?0\\.8 ?%'],
+  },
+  'graft.spleen.ratio': {
+    text: '0.70', value: GRAFT_LINES.toSpleenYao, unit: '',
+    means: 'A graft-to-spleen volume ratio of 0.7 or less marked the recipients given a splenectomy.',
+    source: { doc: 'Yao, Liver Transpl 2026', ref: 'PMID 40632644: splenectomy for a graft-to-spleen volume ratio of 0.70 or less', quote: null },
+    note: 'Read in the full text. Mohammad chose this line over 0.6 (Cheng 2006, PMID 17061990) on 31 Dec 2026.',
+    guard: ['graft-to-spleen (?:volume )?ratio (?:of |at |under )?0\\.7(?:0)?'],
   },
 } as const satisfies Record<string, Fact>;
 

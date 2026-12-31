@@ -44,6 +44,8 @@ for (const c of fx.cards) if (c.verbs) c.verbs = c.verbs.filter((v: J) => v.type
 for (const c of fx.cards) for (const v of c.verbs ?? []) if (v.id === 'remove' && v.icon === 'close') v.icon = 'remove';
 // (3 Dec 2026, one name per action, learner-language review item 3: the 3D app names these four once, in src/ui/shell/action-names.ts; the recorded words for them are the old names)
 for (const c of fx.cards) for (const v of c.verbs ?? []) if (typeof v.label === 'string' && RENAMED[v.label]) v.label = RENAMED[v.label];
+// (31 Dec 2026, docs/approved/liver-graft.md: splenic artery ligation is a third treatment of the spleen on its card)
+for (const c of fx.cards) if (c.sel?.id === 'spleen') for (const v of c.verbs ?? []) if (v.type === 'seg') v.options.splice(2, 0, [3, 'Ligate']);
 // (11 Dec 2026, Mohammad: "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them": the added shunt card had the stent
 // editor; the 3D card has Remove alone, tests/shunt-options.test.ts)
 for (const c of fx.cards) if (c.sel?.type === 'edge' && /^X_/.test(c.sel.id) && c.verbs) c.verbs = c.verbs.filter((v: J) => v.type !== 'panel');
@@ -122,7 +124,8 @@ test('the catalogue has the same cards as the recorded baseline, with the same w
     assert.equal(!!c3.span, c.hasSpan, `${w} span`);
     if (c.spanLabels) assert.deepEqual({ el: c3.span!.el, dn: c3.span!.dn, cut: c3.span!.cut }, c.spanLabels, `${w} span words`);
     // (the lumen figure under a vessel card's Thrombus slider, 8 Dec 2026 (236d35038), is this app's own verb: the baseline has no such verb, so it is left out of the comparison)
-    const verbs = c3.verbs.filter((v) => v.type !== 'figure');
+    // (as are the living-donor graft's: the liver card's way to the graft, and the direct shunt's take-down under its name on a graft, docs/approved/liver-graft.md)
+    const verbs = c3.verbs.filter((v) => v.type !== 'figure' && !['Liver graft', 'Remove the shunt'].includes((v as J).label));
     assert.deepEqual(verbs.map((v) => v.type), c.verbs.map((v: J) => v.type), `${w} verb types`);
     c.verbs.forEach((fv: J, i: number) => {
       const v = verbs[i] as J;

@@ -36,7 +36,7 @@ export interface BodyTargets {
   liverScale: number;
   /** the spleen's scale, grown from its upper pole (organ-axis.ts growPivot): slow.spleen / 11 */
   spleenScale: number;
-  /** 0 none, 1 partial embolization (the lower part fades), 2 splenectomy (the organ is a ghost, 14% of itself) */
+  /** 0 none, 1 partial embolization (the lower part fades), 2 splenectomy (the organ is a ghost, 14% of itself); a ligated artery leaves the spleen as it is (0) */
   splenicRx: 0 | 1 | 2;
   /** ascites volume, mL, and how high the pool stands (fluid-step.js) */
   ascites: number;

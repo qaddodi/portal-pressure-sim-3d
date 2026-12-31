@@ -86,7 +86,7 @@ export const MIN_CHAPTER_DAYS = 3;
 
 const MEDICINE = (k: string): boolean => k.startsWith('drug:') || k === 'diuretics' || k === 'anticoag';
 // (an `occ:` key is a procedure when procedure-names.js names it: BRTO, glue, shunt embolization, the TIPS's coils)
-const PROCEDURES = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'splenicRx']);
+const PROCEDURES = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'splenicRx', 'graft']);
 const PROCEDURE = (k: string): boolean => PROCEDURES.has(k) || k.startsWith('cs:') || isOcclusionProcedureKey(k);
 const isMedicine = (e: StoryEntry): boolean => !!e.keys?.length && e.keys.every(MEDICINE);
 const isProcedure = (e: StoryEntry): boolean => e.kind === 'change' && !e.action && !!e.keys?.some(PROCEDURE);
@@ -127,7 +127,7 @@ const MAX_ROWS = 3;
  *  order, and one that did not move stays out. A tricuspid repair acts on the right atrium, so its card leads with RA, not with the portal gradient it only touches. */
 const ACTS_ON: readonly (readonly [(k: string) => boolean, readonly string[]])[] = [
   [(k) => k === 'tr' || k === 'contractility', ['ra']],
-  [(k) => k === 'tips' || k === 'dips' || k === 'portocaval' || k === 'dsrs' || k === 'mesocaval' || k === 'rex' || k === 'splenicRx' || k.startsWith('cs:'), ['ppg', 'shunt']],
+  [(k) => k === 'tips' || k === 'dips' || k === 'portocaval' || k === 'dsrs' || k === 'mesocaval' || k === 'rex' || k === 'splenicRx' || k === 'graft' || k.startsWith('cs:'), ['ppg', 'shunt']],
   [(k) => k.startsWith('occ:'), ['shunt', 'ppg']],
 ];
 /** the readings the changes' keys act on, in order, without repeats */

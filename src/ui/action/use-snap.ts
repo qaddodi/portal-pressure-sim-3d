@@ -9,10 +9,11 @@ import { useParamsTick } from './params.ts';
 import { envNow } from './env.ts';
 import { sameSnap, snapOf, type Snap } from './snap.ts';
 import type { Card } from './cards.ts';
+import { useRecipient } from '../graft/recipient.ts';
 
 /** Calls `run` whenever something a card reads changes; returns the way to stop listening. */
 export function snapSources(run: () => void): () => void {
-  const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
+  const off = [useEngine.subscribe(run), useParamsTick.subscribe(run), useLens.subscribe(run), useRecipient.subscribe(run), useShell.subscribe((s, p) => { if (s.view !== p.view) run(); })];
   return () => off.forEach((f) => f());
 }
 

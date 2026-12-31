@@ -10,7 +10,7 @@ import type { SurfaceId } from '../surface/kinds.ts';
 
 export type FeatureId =
   | 'treat' | 'tests' | 'chart' | 'compare' | 'undo' | 'redo' | 'rotate'
-  | 'doppler' | 'endoscopy' | 'fibroscan' | 'ir' | 'shunt' | 'view:circuit' | 'view:lobule' | 'view:sinusoid' | 'guide-about' | 'guide-references' | 'guide-privacy';
+  | 'doppler' | 'endoscopy' | 'fibroscan' | 'graft' | 'ir' | 'shunt' | 'view:circuit' | 'view:lobule' | 'view:sinusoid' | 'guide-about' | 'guide-references' | 'guide-privacy';
 
 type FeatureRun = (o?: { hold?: boolean }) => void;
 // Each control keeps the handlers registered for it in the order they came; the last one runs. A remover takes only its own handler out, so the one that stood before is back
@@ -30,7 +30,7 @@ export const hasFeature = (id: FeatureId): boolean => handlers.has(id);
 /** The features that carry a person from a vessel or organ card to an instrument in the Tests card (Doppler, Endoscope, FibroScan, IR). One rule for all of them, however they are reached
  *  (a card's button, the stent line's "Open in Tests, IR", the Details face): the card is left, so it closes (owner, 26 Nov: "when I hit IR from the TIPS card, the card should close").
  *  The shunt keeps its own rule (it puts the card away only when it finds a target) and the views drop a card their picture cannot show (selection.ts dropSelectionForView). */
-export const LEAVES_CARD: ReadonlySet<FeatureId> = new Set<FeatureId>(['doppler', 'endoscopy', 'fibroscan', 'ir']);
+export const LEAVES_CARD: ReadonlySet<FeatureId> = new Set<FeatureId>(['doppler', 'endoscopy', 'fibroscan', 'graft', 'ir']);
 
 /** Run a control's work, or say that it is not in the 3D app yet.
  *  A feature that leaves the card closes it after its handler has read what it needs from the selection (the Doppler's vessel, the IR's stent). */

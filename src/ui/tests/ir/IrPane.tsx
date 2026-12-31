@@ -6,7 +6,7 @@
 import { ViewSwap } from '../../surface/ViewSwap.tsx';
 import { useEffect } from 'react';
 import './ir.css';
-import { latest, useEngine } from '../../../engine/index.ts';
+import { latest, shownParams, useEngine } from '../../../engine/index.ts';
 import { useShell } from '../../shell/store.ts';
 import { Toned } from '../../text/Toned.tsx';
 import { useParamsTick } from '../../action/params.ts';
@@ -26,6 +26,7 @@ import { usePaneHost } from '../Cv.tsx';
 import { OwnerNote, useBlocker } from '../OwnerNote.tsx';
 import { fadeAttrs } from '../../fade.tsx';
 import { PSG } from '../../../engine/hv-flag.ts';
+import { isGraft } from '../../graft/transplant.ts';
 import { irFigures, irLine, type Fig } from './measure-view.ts';
 import { Button, ActionRow } from '../../surface/Button.tsx';
 import { Seg } from '../../surface/Seg.tsx';
@@ -47,6 +48,8 @@ const Figs = ({ rows }: { rows: Fig[] }) => (
 );
 
 /** The Measure view, in the six parts' order (the head is the pane's): the screen (the one monitor, the PPG by IR's while it plays), the figures, the Watch row, the line, the action. */
+/** The width of a graft's hemiportocaval shunt, or null where the stent is a TIPS or a DIPS. */
+const hemiNow = (): number | null => { const p = shownParams(); return p && isGraft(p) && p.dips.on && !p.tips.on ? p.dips.d : null; };
 function Measure({ h, noteAside }: { h: number; noteAside: boolean }) {
   useRun((s) => s.n);
   // the readings follow the model while idle: a re-render only when a printed tenth changes
@@ -64,7 +67,7 @@ function Measure({ h, noteAside }: { h: number; noteAside: boolean }) {
   const ppg = ppgShown(), watch = watchButtons();
   const say = procSay() || '', ppgSegs = say ? [] : ppgCaptionSegs();
   const line = stented && (ph === 'idle' || ph === 'result') ? PSG.why : irLine(side, ph, say);
-  const [left = [], right = []] = irFigures(side, !!stented, psg);
+  const [left = [], right = []] = irFigures(side, !!stented, psg, hemiNow());
   return (
     <>
       <div className="ir-screen">
@@ -120,7 +123,7 @@ export function IrPane(p: PaneProps) {
       <div className="ir-pane" data-view={view} data-side={p.side ? '' : undefined} data-fill={p.fill && !p.side ? '' : undefined}>
         <div className="ir-head" data-stent={has ? '1' : '0'}>
           <Seg label="IR view" value={view} className="ir-views"
-            options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : ids[0]!, disabled: !has }]}
+            options={[{ value: 'measure', label: 'Measure' }, { value: 'tips', label: ids.includes('TIPS') || !ids.length ? 'TIPS' : hemiNow() != null ? 'Shunt' : ids[0]!, disabled: !has }]}
             onChange={(v) => { if (v === 'tips' && !has) { useShell.getState().say(NO_STENT_WHY); return; } setView(v); }} />
         </div>
         {/* (the two views cross by a fade, never swapped in one frame: surface/ViewSwap.tsx, review A8-04) */}

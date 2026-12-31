@@ -149,7 +149,7 @@ export function guarded(kind: GuardKind, label: string, run: () => void): boolea
 // ── what a change of the settings is (updateParams), from the settings before and after ──
 const MEDICINES = new Set(['drugs', 'anticoag', 'diuretics', 'nsbbGain']);
 const PROCEDURES = new Set([
-  'tips', 'dips', 'occluded', 'portocaval', 'portocavalSide', 'customShunts', 'dsrs', 'mesocaval', 'rex', 'balloonEso', 'balloonGas', 'splenicRx', 'stentGeom', 'stenosisSite',
+  'tips', 'dips', 'occluded', 'portocaval', 'portocavalSide', 'customShunts', 'dsrs', 'mesocaval', 'rex', 'balloonEso', 'balloonGas', 'splenicRx', 'stentGeom', 'stenosisSite', 'liverSize',
 ]);
 type Tree = Params | null | undefined;
 const same = (a: unknown, b: unknown): boolean => a === b || JSON.stringify(a) === JSON.stringify(b);

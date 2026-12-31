@@ -45,6 +45,10 @@ const PROCS: Record<string, { pane: PaneId | null; sel: Sel | null; action?: str
   carto: { pane: null, sel: { type: 'organ', id: 'gastric' } },
   spleen1: { pane: null, sel: { type: 'organ', id: 'spleen' } },
   spleen2: { pane: null, sel: { type: 'organ', id: 'spleen' } },
+  // (living-donor transplantation, docs/approved/liver-graft.md; the hemiportocaval shunt is made on a graft only, so here it says so)
+  ldlt: { pane: null, sel: { type: 'organ', id: 'graft' } },
+  spleen3: { pane: null, sel: { type: 'organ', id: 'spleen' } },
+  hemi: { pane: null, sel: null },
   // Ascites has one home, the Tests card's Ascites pane: the order opens it and nothing stays selected
   paracentesis: { pane: 'abdomen', sel: null },
 };
@@ -158,7 +162,7 @@ test('the search: Paracentesis drains at once, Go to > Ascites opens the pane, e
   // every Tests pane has a search command (review pick 3A, 16 Dec: "all 9 Tests panes in Global Search"; it had been Doppler and Endoscopy only)
   assert.deepEqual(TESTS_PANE, {
     'Ascites and abdomen': 'abdomen', 'Doppler of the portal vein': 'doppler', 'HVPG and IR': 'hvpg', 'Pressure profile': 'profile', Endoscopy: 'endoscopy',
-    FibroScan: 'fibroscan', Kidney: 'kidney', Readouts: 'readouts', Trials: 'trials',
+    FibroScan: 'fibroscan', Kidney: 'kidney', 'Liver graft': 'graft', Readouts: 'readouts', Trials: 'trials',
   });
   assert.match(readFileSync('src/ui/search/commands.ts', 'utf8'), /'Doppler of the portal vein'\) setDopplerProbe\('PV_TRUNK'\)/);
 });

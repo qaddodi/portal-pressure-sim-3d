@@ -19,7 +19,7 @@ export interface Marks { lines: MarkLine[]; meds: MedBar[] }
 
 /** a procedure's key in the changes list (action/changes.ts): a shunt or stent, a balloon tube, a splenic procedure, a vessel occluded by BRTO or coils, a custom shunt.
  *  Every other change (cirrhosis, fibrosis, a narrowing, a thrombus, serum albumin, tones, a meal, pregnancy, the heart) is a change to the disease or the patient. */
-const PROC_KEYS = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'balloonGas', 'balloonEso', 'splenicRx']);
+const PROC_KEYS = new Set(['tips', 'dips', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'balloonGas', 'balloonEso', 'splenicRx', 'graft']);
 export const isProcKey = (key: string): boolean => PROC_KEYS.has(key) || key.startsWith('occ:') || key.startsWith('cs:');
 /** the engine actions that are not procedures, by their History label (action/action-label.ts words them; tests/chart-mark-groups.test.ts holds the two equal):
  *  a varix ruptured by hand, a hemorrhage, a Valsalva, bleeding stopped. Band, paracentesis and the infusions are procedures. */

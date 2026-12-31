@@ -72,7 +72,7 @@ test('a finger sees no "click" hint; a TIPS shows Test in IR and no Narrow or Cl
 
 test('an organ, a lobule part and empty space: their own rows; empty space leads to Layers', () => {
   const liver = groupsFor(organInput('liver', 'anatomic'));
-  assert.deepEqual(ids(liver), ['open', 'hvpg', 'fibroscan', 'cirrhosis', 'lobule']);
+  assert.deepEqual(ids(liver), ['open', 'hvpg', 'fibroscan', 'cirrhosis', 'lobule', 'link:0']);   // (the link is the way to a living-donor graft: shown only while one is in, by the card's own showIf)
   assert.deepEqual(liver.map((g) => g.title), [null, 'Measure', 'Disease', 'Go']);
   assert.deepEqual(ids(groupsFor(organInput('spleen', 'anatomic'))), ['open', 'spleen-stiff', 'clot', 'link:0']);
   assert.equal(flatRows(groupsFor(organInput('spleen', 'anatomic'))).at(-1)!.label, 'Go to splenic vein');

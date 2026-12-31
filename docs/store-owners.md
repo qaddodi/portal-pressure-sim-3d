@@ -38,6 +38,7 @@ To change who may write a fact, change the owner's file (add the action), not th
 | `useEngine` | `src/engine/store.ts` | The engine as the page sees it: status, the patient's preset, the headline pressures, blocked-vein and stent flags, a crash or a stall. Written by `adoptFrame`, `setPresetId`, `setCrashed`, `setStalled`. |
 | `useParamsTick` | `src/engine/store.ts` | A counter that rises with every change to the page's copy of the patient's parameters, so a card that lists them reads again. Written by `bumpParamsTick` (and `setParams`). |
 | `useUpdate` | `src/pwa/update-state.ts` | Whether a newer build than this page is out (its short commit). Written by `found` and `clear`. |
+| `useRecipient` | `src/ui/graft/recipient.ts` | The living-donor graft recipient's body weight, for the graft-to-recipient weight ratio. The model has no weight. Not saved. |
 | `useSettings` | `src/state/settings.ts` | The viewer's settings, saved on this device (look, blur, figure detail, switches). `set`, `setMany`, `setLook`, `setBlur` save; `setUnsaved` is for this visit only. |
 | `useSettingsTab` | `src/ui/settings/open-tab.ts` | Which of Settings' three tabs is on show. Written by `setSettingsTab`; the sheet opening sets Look, or the tab a row asked for (`openSettingsAt`). |
 

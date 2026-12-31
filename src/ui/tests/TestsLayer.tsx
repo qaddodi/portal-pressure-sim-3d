@@ -1,5 +1,5 @@
 // The Tests card (dock.js "Instruments card"): a card on the right of a wide screen, a sheet over the foot of a phone or an upright iPad, with a row of tabs (Pressure, IR,
-// Doppler, Endoscopy, Ascites, Kidney, FibroScan, Readouts, Trials). Always in the page and fading; the instrument on show is remembered on the device.
+// Doppler, Endoscopy, Ascites, Kidney, FibroScan, Readouts, Graft, Trials). Always in the page and fading; the instrument on show is remembered on the device.
 // The Tests button, the I key and the search commands open it through the shell's `tests` feature.
 import { SheetClip } from '../shell/SheetClip.tsx';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
@@ -23,6 +23,7 @@ import { TAB_ICONS } from './kit/dock-words.js';
 import { CompareLine } from './CompareLine.tsx';
 import { ReadoutsPane } from './ReadoutsPane.tsx';
 import { startFeed } from './feed.ts';
+import { watchInflow } from '../graft/was.ts';
 import { notYet } from '../shell/words.ts';
 import { useScrollEdges } from '../surface/scroll-edges.ts';
 import { useSurfaceMode } from '../surface/mode.ts';
@@ -62,6 +63,7 @@ const EndoPane = lazyRetry(() => LOADERS.endoscopy().then((m) => ({ default: m.E
 const FibroPane = lazyRetry(() => LOADERS.fibroscan().then((m) => ({ default: m.FibroPane })));
 const AbdomenPane = lazyRetry(() => LOADERS.abdomen().then((m) => ({ default: m.AbdomenPane })));
 const KidneyPane = lazyRetry(() => LOADERS.kidney().then((m) => ({ default: m.KidneyPane })));
+const GraftPane = lazyRetry(() => LOADERS.graft().then((m) => ({ default: m.GraftPane })));
 const TrialsPane = lazyRetry(() => LOADERS.trials().then((m) => ({ default: m.TrialsPane })));
 
 /** The store's sheet sizes (0 Half, 1 Full, 2 Peek) and the one detent model's names. */
@@ -87,6 +89,7 @@ const BUILT: Partial<Record<PaneId, (p: PaneProps) => ReactNode>> = {
   endoscopy: (p) => <LazyBoundary height={p.plot}><EndoPane {...p} /></LazyBoundary>,
   fibroscan: (p) => <LazyBoundary height={p.plot}><FibroPane {...p} /></LazyBoundary>,
   kidney: (p) => <LazyBoundary height={p.plot}><KidneyPane side={p.side} tight={p.tight} noteAside={p.noteAside} /></LazyBoundary>,
+  graft: (p) => <LazyBoundary height={p.plot}><GraftPane side={p.side} noteAside={p.noteAside} /></LazyBoundary>,
 };
 
 /** One pane of the card. A pane that is going out stays where it stood (the same element, so what it holds is not built again) and fades over the new one, already drawn beneath it
@@ -157,7 +160,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   const vars = side ? sideVars(place.rect.w, bodyNow, split ? 2 : 1) : place.vars;
 
   // the model's samples are kept from the first frame, open or not (the Chart's record and the Doppler's trace start with the first frame)
-  useEffect(() => { startFeed(); }, []);
+  useEffect(() => { startFeed(); watchInflow(); }, []);
   // every segmented control and tab row has one gliding piece (seg-glide.js)
   useEffect(() => runSegGlide(), []);
   // the instruments that load after the first paint come in when the card opens, and when the app is idle (load(), main.js lazy())

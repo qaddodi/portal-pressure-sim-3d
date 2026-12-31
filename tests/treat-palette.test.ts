@@ -9,7 +9,7 @@ const env = { say() {}, select() {}, action() {} };
 
 test('every Change and Treat command the palette lists is an order here', () => {
   const rows = UI.search.commands.filter((c) => c.group === 'Treat' || c.group === 'Change');
-  assert.equal(rows.length, 39);
+  assert.equal(rows.length, 42);
   const missing = rows.filter((c) => !isOrderCommand(c.group, c.title)).map((c) => `${c.group}/${c.title}`);
   assert.deepEqual(missing, []);
   for (const c of rows) { assert.ok(isWiredCommand(c.group, c.title)); assert.ok(commandWork(env, c.group, c.title)); }

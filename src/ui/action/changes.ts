@@ -2,7 +2,8 @@
 // the "n running" count, the search and History read it. tests/treat-changes.test.ts holds it equal to the list for every preset and for edits of each branch.
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { EDGES } from '../../engine/hales/portal/topology.js';
-import type { Params } from './params.ts';
+import { presetBase, type Params } from './params.ts';
+import { graftMl, isGraft, dipsName, removeGraft } from '../graft/transplant.ts';
 import { occlusionOf } from '../../scene/procedures/kit/procedure-names.js';
 
 export interface Change { key: string; label: string; remove: (q: Params) => void }
@@ -19,12 +20,16 @@ function num(v: number, scale: number, digits: number): string {
 const numbered = (key: string, pre: string, suf: string, v: number, scale: number, digits: number, remove: (q: Params) => void): Change => ({ key, label: `${pre}${num(v, scale, digits)}${suf}`, remove });
 const worded = (key: string, label: string, remove: (q: Params) => void): Change => ({ key, label, remove });
 
+/** What was done to the spleen, by params.splenicRx. */
+export const SPLENIC_RX = ['Spleen untreated', 'Partial splenic embolization', 'Splenectomy', 'Splenic artery ligation'] as const;
+
 /** The changes of these params, in the order. A new list each call (a handful of rows; called on a change, never per frame). */
 /** (No settings known, a null or a frame that carries none: nothing is changed. Frames carry `params` only on a change, so a caller that reads them off the frame gets nothing most of the time; owner, 20 Nov: Compare blanked the app with "Cannot read properties of null (reading 'cirrhosis')".) */
 export function activeInterventions(p: Params | null | undefined): Change[] {
   const out: Change[] = [];
   if (!p) return out;
   const put = (c: Change) => { out.push(c); };
+  if (isGraft(p)) put(numbered('graft', 'Living-donor graft ', ' mL', graftMl(p), 1, -1, (q) => { removeGraft(q, presetBase()); }));
   if (p.cirrhosis > 0) put(numbered('cirrhosis', 'Cirrhosis ', '%', p.cirrhosis, 100, -1, (q) => { q.cirrhosis = 0; }));
   if (p.psvd > 0) put(numbered('psvd', 'Porto-sinusoidal vascular disorder ', '%', p.psvd, 100, -1, (q) => { q.psvd = 0; }));
   if (p.nrh > 0) put(numbered('nrh', 'Nodular regenerative hyperplasia ', '%', p.nrh, 100, -1, (q) => { q.nrh = 0; }));
@@ -39,9 +44,9 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
   for (const id in p.stenosis) put(numbered(`sten:${id}`, `${edgeName(id)} narrowed `, '%', p.stenosis[id], 100, -1, (q) => { delete q.stenosis[id]; }));
   for (const id in p.thrombus) put(numbered(`thr:${id}`, `${edgeName(id)} thrombus `, '%', p.thrombus[id], 100, -1, (q) => { delete q.thrombus[id]; }));
   for (const k of Object.keys(p.drugs) as (keyof Params['drugs'])[]) if (p.drugs[k]) put(worded(`drug:${k}`, (DRUGS as Record<string, { label: string }>)[k].label, (q) => { q.drugs[k] = false; }));
-  if (p.splenicRx) put(worded('splenicRx', p.splenicRx === 2 ? 'Splenectomy' : 'Partial splenic embolization', (q) => { q.splenicRx = 0; }));
+  if (p.splenicRx) put(worded('splenicRx', SPLENIC_RX[p.splenicRx] ?? SPLENIC_RX[1]!, (q) => { q.splenicRx = 0; }));
   if (p.tips.on) put(numbered('tips', 'TIPS ', ' mm', p.tips.d, 1, -2, (q) => { q.tips.on = false; }));
-  if (p.dips.on) put(numbered('dips', 'DIPS ', ' mm', p.dips.d, 1, -2, (q) => { q.dips.on = false; }));
+  if (p.dips.on) put(numbered('dips', `${dipsName(p)} `, ' mm', p.dips.d, 1, -2, (q) => { q.dips.on = false; }));
   if (p.portocaval) put(worded('portocaval', p.portocavalSide ? 'Portocaval shunt (side-to-side)' : 'Portocaval shunt', (q) => { q.portocaval = false; q.portocavalSide = false; }));
   if (p.dsrs) put(worded('dsrs', 'Distal splenorenal shunt', (q) => { q.dsrs = false; }));
   if (p.mesocaval) put(worded('mesocaval', 'Mesocaval shunt', (q) => { q.mesocaval = false; }));
@@ -73,7 +78,7 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
 }
 
 /** The interventions treatCount counts, besides any drug (chart.js). The esophageal balloon is not one of its own: it sits on the gastric balloon's tube, one treatment (below). */
-const TREATMENT_KEYS = new Set(['anticoag', 'diuretics', 'tips', 'dips', 'balloonGas', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'occ:C5', 'splenicRx']);
+const TREATMENT_KEYS = new Set(['anticoag', 'diuretics', 'tips', 'dips', 'balloonGas', 'portocaval', 'dsrs', 'mesocaval', 'rex', 'occ:C5', 'splenicRx', 'graft']);
 /** How many treatments are running now (drugs, shunts, the balloon tube, BRTO): the Treat card's "N running", which is the sum of its tabs' badges (orders.ts ranOn).
  *  One balloon tube is one treatment whether one balloon or both are up, as the Procedures tab counts it (bug hunt 4 Dec, S-4: "2 running" over badges adding to 1; the chart.js
  *  counted the two balloons as two orders, the decided fix counts the tube once). */
@@ -86,7 +91,7 @@ export function treatCount(p: Params | null | undefined): number {
 /** Where on the figure a patient fact is set, so its row can take you there (fact-target.js; U14). */
 export type Target = { type: 'organ'; id: string } | { type: 'edge'; id: string };
 const ORGAN: Record<string, string> = {
-  cirrhosis: 'liver', psvd: 'liver', nrh: 'liver', splenicRx: 'spleen', balloonEso: 'varices', balloonGas: 'gastric',
+  cirrhosis: 'liver', psvd: 'liver', nrh: 'liver', graft: 'graft', splenicRx: 'spleen', balloonEso: 'varices', balloonGas: 'gastric',
   C5: 'gastric', tr: 'heart', contractility: 'heart', pericardial: 'heart', gestation: 'heart' };
 const EDGE: Record<string, string> = { tips: 'TIPS', dips: 'DIPS', portocaval: 'S_PC', dsrs: 'S_DSR', mesocaval: 'S_MC', rex: 'REX', C6: 'C6', meal: 'A_SMA' };
 export function factTarget(key: string): Target | null {

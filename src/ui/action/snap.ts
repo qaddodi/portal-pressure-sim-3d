@@ -4,7 +4,7 @@ import { cardFor, shuntable, type Card, type Verb } from './cards.ts';
 import type { Env, Reading, Status } from './read.ts';
 
 export interface VerbSnap { show: boolean; text?: string; lines?: readonly string[]; share?: number; num?: number; on?: boolean; pick?: string | number; note?: string | null }
-export interface Snap { value: Reading | null; status: Status; span: { a: number; b: number; d: number; ok: boolean; gone?: string } | null; verbs: VerbSnap[] }
+export interface Snap { title: string; value: Reading | null; status: Status; span: { a: number; b: number; d: number; ok: boolean; gone?: string } | null; verbs: VerbSnap[] }
 
 /** A button that goes to the view the figure is already in has nothing to do there, so it is not drawn (Mohammad, 2 Dec: "why is there a button for sinusoid" on the sinusoid's own card). */
 export const opensHere = (v: Verb, env: Env): boolean => !!v.opens && v.opens === env.view;
@@ -15,7 +15,7 @@ function verbSnap(card: Card, v: Verb, env: Env): VerbSnap {
     case 'read': case 'stat': return { show, text: v.value(env) };
     case 'about': return { show, lines: v.text(env) };
     case 'meter': return { show, share: Math.round(v.share(env) * 100) / 100 };
-    case 'slider': { const x = v.get(env.p); return { show, num: x, text: v.format(x) }; }
+    case 'slider': { const x = v.own ? v.own.get() : v.get(env.p); return { show, num: x, text: v.format(x) }; }
     case 'toggle': return { show, on: v.get(env.p) };
     case 'seg': return { show, pick: v.get(env.p) };
     // (the cross-section prints the vessel's stenosis and thrombus: the card draws again when either changes, to the hundredth the sliders print)
@@ -30,6 +30,7 @@ export function snapOf(card: Card, env: Env): Snap {
   const v = card.value(env);
   const span = card.span ? card.span.at(env) : null;
   return {
+    title: card.titleAt?.(env.p) ?? card.title,
     value: v && { v: v.v, u: v.u, d: v.d ?? null, up: !!v.up },
     status: card.status ? card.status(env) : null,
     span: span && { a: r1(span.a), b: r1(span.b), d: r1(span.d), ok: span.ok && env.lens !== 'neutral', ...(span.gone ? { gone: span.gone } : null) },

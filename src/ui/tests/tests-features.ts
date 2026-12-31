@@ -11,7 +11,8 @@ export function registerTestsFeatures(): () => void {
   const show = (id: PaneId) => () => { closeMenu(); useTests.getState().show(id); };
   const offs = [
     registerFeature('tests', () => useTests.getState().toggle()),
-    registerFeature('doppler', () => { probeSelected(); show('doppler')(); }), registerFeature('endoscopy', show('endoscopy')), registerFeature('fibroscan', show('fibroscan')),
+    registerFeature('doppler', () => { probeSelected(); show('doppler')(); }), registerFeature('endoscopy', show('endoscopy')),
+    registerFeature('fibroscan', show('fibroscan')), registerFeature('graft', show('graft')),
     // the stent is named while the card is still selected: the card closes with the tap (shell/features.ts LEAVES_CARD), before the IR pane, loaded after the first paint, can read it
     registerFeature('ir', () => { handOverStent(); show('hvpg')(); }),
   ];

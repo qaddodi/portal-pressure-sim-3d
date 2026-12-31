@@ -20,6 +20,7 @@ export const TESTS_PANE: Record<string, PaneId> = {
   'Doppler of the portal vein': 'doppler',
   Endoscopy: 'endoscopy',
   Kidney: 'kidney',
+  'Liver graft': 'graft',
   FibroScan: 'fibroscan',
   'HVPG and IR': 'hvpg',
   'Ascites and abdomen': 'abdomen',

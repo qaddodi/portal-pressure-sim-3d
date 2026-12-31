@@ -947,6 +947,27 @@ export const UI = {
    },
    {
     "group": "Treat",
+    "title": "Living-donor transplant",
+    "kw": "ldlt liver graft hemiliver small for size",
+    "num": null,
+    "hint": ""
+   },
+   {
+    "group": "Treat",
+    "title": "Splenic artery ligation",
+    "kw": "sal inflow modulation graft",
+    "num": null,
+    "hint": ""
+   },
+   {
+    "group": "Treat",
+    "title": "Hemiportocaval shunt",
+    "kw": "hpcs inflow modulation graft",
+    "num": null,
+    "hint": ""
+   },
+   {
+    "group": "Treat",
     "title": "Remove distal splenorenal shunt (DSRS)",
     "kw": "",
     "num": null,
@@ -977,6 +998,13 @@ export const UI = {
     "group": "Tests",
     "title": "Endoscopy",
     "kw": "scope varices",
+    "num": null,
+    "hint": ""
+   },
+   {
+    "group": "Tests",
+    "title": "Liver graft",
+    "kw": "ldlt living donor transplant inflow small for size",
     "num": null,
     "hint": ""
    },
@@ -2074,6 +2102,10 @@ export const UI = {
   {
    "id": "readouts",
    "name": "Readouts"
+  },
+  {
+   "id": "graft",
+   "name": "Graft"
   },
   {
    "id": "trials",

@@ -4,6 +4,7 @@
 import { EDGES, JUNCTION_HOST_ENDS, partOf } from '../../engine/hales/portal/topology.js';
 import { NETWORK } from '../../scene/vessels/network.ts';
 import { makeShuntRule, type ShuntRule } from './shunt-rules.ts';
+import { dipsName } from '../graft/transplant.ts';
 import type { Params } from './params.ts';
 
 type E = { id: string; from: string; to: string; kind: string; label?: string };
@@ -54,7 +55,7 @@ export function shuntTargets(src: string, places: Places, only?: string | null):
 
 /** The change a drop makes (shuntDropOn): a TIPS or a DIPS switched on at its own diameter, a custom shunt at 10 mm, or the named operation; the History label, and the vessel it then selects. */
 export function shuntChange(r: ShuntRule, p: Params): { edit: (q: Params) => Params; label: string; select: string } {
-  const label = r.key === 'tips' ? 'TIPS' : r.key === 'dips' ? 'DIPS' : r.label;
+  const label = r.key === 'tips' ? 'TIPS' : r.key === 'dips' ? dipsName(p) : r.label;
   const select = r.key === 'tips' ? 'TIPS' : r.key === 'dips' ? 'DIPS' : r.key === 'custom' ? r.id! : ({ portocaval: 'S_PC', dsrs: 'S_DSR', mesocaval: 'S_MC' } as Record<string, string>)[r.key]!;
   const edit = (q: Params): Params => {
     if (r.key === 'tips') q.tips = { ...q.tips, on: true, d: p.tips.d || 8 };

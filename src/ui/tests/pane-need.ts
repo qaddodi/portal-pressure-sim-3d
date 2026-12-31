@@ -167,6 +167,11 @@ export function kidneyBody(w: number, note = true, tight = false): number {
   return AROUND.pad + SEG_H + (step ? KIDNEY.viewTight : KIDNEY.view) + row + line + 3 * gap;
 }
 
+/** Graft (graft/graft.css): the pane's padding, the head (a Seg), 12, the view (368: four rulers over three 34 px rows; the seven options at the tap size under
+ *  their heads; the answer over its curve), and the line, two lines of 12/1.45 over its rule. Sideways each view stands in two columns (graft.css, data-side). */
+export const GRAFT = { view: 368, side: 180 } as const;
+const graftBody = (note: boolean): number => AROUND.pad + SEG_H + 12 + GRAFT.view + (note ? 12 + 9 + 2 * 17.4 : 0);
+
 /** The least each pane's content needs, one entry per Tests pane (tests/sheet-content-fits.test.ts fails for a pane with none). */
 export const NEEDS: Record<PaneId, PaneFit> = {
   // the pane's padding, the picture at its floor, the legend, the strip of readings (Along the circuit has no switch)
@@ -201,6 +206,7 @@ export const NEEDS: Record<PaneId, PaneFit> = {
   kidney: { kind: 'fixed', body: (i) => kidneyBody(i.w, i.note, !!i.tight),
     // sideways (kidney.css, data-side): at the left the head over the screen, at the right the figures in one column, the Diuretics row (doses on two lines) and the line (two lines)
     side: () => Math.max(SEG_H + G + KIDNEY.sideScreen, KIDNEY.fig + G + 57 + G + 8 + 2 * 18) },
+  graft: { kind: 'fixed', body: (i) => Math.ceil(graftBody(i.note)), side: () => SEG_H + G + GRAFT.side, sideNoNote: true },
   readouts: { kind: 'scrolls', why: 'the tiles are a list of groups that scrolls in the card' },
   trials: { kind: 'scrolls', why: 'the trials are a list that scrolls in the card' },
 };
