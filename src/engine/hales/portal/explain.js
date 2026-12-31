@@ -73,7 +73,7 @@ function factors(eng, metricId) {
   }
   for (const [id, v] of Object.entries(p.stenosis)) if (v > 0) add(`Stenosis of ${edgeLabel(id)} ${Math.round(v * 100)}%`, `the narrowed ${lc(edgeLabel(id))}`, (e) => { delete e.params.stenosis[id]; });
   for (const [id, v] of Object.entries(p.thrombus)) if (v > 0) add(`Clot in ${edgeLabel(id)} ${Math.round(v * 100)}%`, `the thrombus in the ${lc(edgeLabel(id))}`, (e) => { delete e.params.thrombus[id]; });
-  if (p.splenicRx) add(p.splenicRx === 2 ? 'Splenectomy' : 'Partial splenic embolization', p.splenicRx === 2 ? 'the splenectomy' : 'the partial splenic embolization', (e) => { e.params.splenicRx = 0; });
+  if (p.splenicRx) add(['', 'Partial splenic embolization', 'Splenectomy', 'Splenic artery ligation'][p.splenicRx], ['', 'the partial splenic embolization', 'the splenectomy', 'the splenic artery ligation'][p.splenicRx], (e) => { e.params.splenicRx = 0; });
   if (p.splanchnicTone !== 1) add(p.splanchnicTone < 1 ? 'Splanchnic vasodilation, set' : 'Splanchnic vasoconstriction, set', p.splanchnicTone < 1 ? 'the splanchnic vasodilation you set' : 'the splanchnic vasoconstriction you set', (e) => { e.params.splanchnicTone = 1; });
   if (p.meal > 0) add('Splanchnic vasodilation after a meal', 'the meal', (e) => { e.params.meal = 0; });
   if (Math.abs(s.splTone - 1) > 0.01) add('Chronic splanchnic vasodilation', 'the chronic splanchnic vasodilation', (e) => { e.slow.splTone = 1; });
@@ -85,7 +85,8 @@ function factors(eng, metricId) {
   if (p.apShunt > 0) add('Arterioportal shunting', 'the arterioportal shunting', (e) => { e.params.apShunt = 0; });
   for (const [k, on] of Object.entries(p.drugs)) if (on) add(DRUGS[k].label, lc(DRUGS[k].label), (e) => { e.params.drugs[k] = false; });
   if (p.tips.on) add(`TIPS ${p.tips.d} mm`, 'the TIPS', (e) => { e.params.tips.on = false; });
-  if (p.dips.on) add(`DIPS ${p.dips.d} mm`, 'the DIPS', (e) => { e.params.dips.on = false; });
+  // (On a liver smaller than a whole one the direct shunt from the hilum to the cava is the surgeon's hemiportocaval shunt, graft.js.)
+  if (p.dips.on) add((p.liverSize ?? 1) < 1 ? `Hemiportocaval shunt ${p.dips.d} mm` : `DIPS ${p.dips.d} mm`, (p.liverSize ?? 1) < 1 ? 'the hemiportocaval shunt' : 'the DIPS', (e) => { e.params.dips.on = false; });
   if (p.portocaval) add('Portocaval shunt', 'the portocaval shunt', (e) => { e.params.portocaval = false; });
   if (p.dsrs) add('Distal splenorenal shunt', 'the distal splenorenal shunt', (e) => { e.params.dsrs = false; });
   if (p.mesocaval) add('Mesocaval shunt', 'the mesocaval shunt', (e) => { e.params.mesocaval = false; });

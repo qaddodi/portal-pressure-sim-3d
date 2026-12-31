@@ -41,7 +41,7 @@ test('G3: the page copy equals sanitize(page copy) after sendParams, for every p
   same('a value outside the clamp');
   const p = patient.params as P;
   assert.equal(p.cirrhosis, 1);
-  assert.equal(p.splenicRx, 2);
+  assert.equal(p.splenicRx, 3);   // (0 to 3 since the engine has splenic artery ligation, 82df2fe)
   assert.equal((p.stenosis as P | undefined)?.PV ?? 0, 0, 'a stenosis under an old "mid" site is carried into a waist, not left raw');
   assert.ok(!('nonsense' in p), 'an unknown key is dropped');
   for (const pr of PRESETS as { id: string; apply(p: unknown): unknown }[]) { sendParams(pr.apply(defaultParams()), { replace: true }); same(`preset ${pr.id}`); }

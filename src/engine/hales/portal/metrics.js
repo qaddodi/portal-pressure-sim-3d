@@ -7,6 +7,7 @@ import { shuntShareOf } from './shunt-share.js';
 import { tenthGap } from '../core/gap.js';
 import { EUS_SITES } from './pressure-cuts.js';
 import { ssmOf } from './ssm-cuts.js';
+import { graftReadings } from './graft.js';
 import { bedsideMean } from './bedside-mean.js';
 import { isRedWale, redWaleFlag } from './wall-read.js';
 // (The grades and their cut-offs live in grades.js, a leaf a page can import without the metrics and all they read; re-exported for every reader that has them from here.)
@@ -241,5 +242,9 @@ export function computeMetrics(eng, out = null, opts = null) {
   r.map = vt.map; r.sbp = vt.sbp; r.dbp = vt.dbp; r.co = vt.co; r.hr = eng.hr; r.svr = (map - ra) / Math.max(0.5, vt.co);   // (the cardiac output as the vitals show it, averaged over two breaths: the 2 s filter's `co` swung 3.9 to 5.6 L/min at rest in a healthy liver, and the heart's label and the tiles read this field)
   r.heRisk = he; r.blood = bl; r.bleeding = bleeding;
   r.habr = eng.habr; r.baro = eng.baro; r.splTone = eng.slow.splTone;
+  // A liver smaller than a whole one (graft.js): its size and what flows into it by weight, with the spleen's volume. Only then, so every other patient's record is as it was.
+  if ((eng.params.liverSize ?? 1) !== 1) {
+    r.graft = graftReadings({ size: eng.params.liverSize, portalLmin: (qf(eng, 'PVH_R') + qf(eng, 'PVH_L')) * 0.06, arteryLmin: qf(eng, 'A_HEP') * 0.06, spleenCm: sp.length });
+  } else if (r.graft) delete r.graft;
   return r;
 }

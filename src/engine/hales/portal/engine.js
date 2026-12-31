@@ -521,8 +521,8 @@ const sieve = (sig, jv, ps) => (1 - sig) / (1 - sig * Math.exp(-Math.max(0, jv) 
 
 /** A healthy spleen's arterial inflow over the gut's (the other splanchnic arterioles'): what the gut gives up for each healthy bed the spleen gains (SPLEEN_BED). */
 const SPLEEN_TO_GUT = (() => { const a = EDGES.filter((e) => e.tone === 'splanchnic'), spl = a.find((e) => e.id === 'A_SPL').Q; return spl / (a.reduce((t, e) => t + e.Q, 0) - spl); })();
-/** Splenic artery resistance multiplier: none, partial embolization (about 60 % infarct), splenectomy (no inflow). */
-const SPLENIC_RX_R = [1, 2.5, 80];
+/** Splenic artery resistance multiplier: none, partial embolization (about 60 % infarct), splenectomy (no inflow), ligation of the artery (no inflow, the spleen left in). */
+const SPLENIC_RX_R = [1, 2.5, 80, 80];
 /** Systemic share of the chronic splanchnic vasodilation (fraction of the splanchnic tone drop). */
 const SYS_DILATION = 1.0;
 // The arterial pressure the baroreflex defends, and how far it gives way to the chronic vasodilation of portal hypertension:
@@ -1072,6 +1072,7 @@ export class Engine {
   /** The cirrhotic sinusoids' tone with part of the spleen embolized or the spleen out, over their tone with the whole spleen perfused (SPLEEN_TONE). */
   spleenTone() {
     const rx = this.params.splenicRx | 0;
+    if (rx === 3) return 1;   // (ligation leaves the spleen in: the liver's relief is sized to a spleen embolized or taken out, SPLEEN_TONE)
     if (!rx) return 1;
     const v = Math.pow(Math.max(1, this.slow.spleen / SPLEEN_BED.from), 3), left = rx === 2 ? 0 : 1 - SPLEEN_INFARCT.share;
     const tone = (extra) => 1 + SPLEEN_TONE.perVolume * clamp(extra, 0, SPLEEN_TONE.upTo);
@@ -1088,7 +1089,9 @@ export class Engine {
       : 0.5 * ((p.fibrosis.R.sin ?? 1) + (p.fibrosis.L.sin ?? 1));
     let m = cz * user;
     if (zone === 'sin' || zone === 'inter') m *= this._drug.sin;
-    return m;
+    // (A smaller liver has as many fewer vessels side by side: every zone's resistance over its share of a whole liver, graft.js.)
+    const size = p.liverSize ?? 1;
+    return size === 1 ? m : m / size;
   }
 
   /** The hematocrit as a healthy marrow would hold it (RED): what the viscosity and a bleed's red cell account read. */
@@ -1366,6 +1369,8 @@ export class Engine {
     const p = this.params, c = this._edge;
     if (e.id === 'A_SPL') R *= (SPLENIC_RX_R[p.splenicRx | 0] ?? 1) / c.bed; else if (e.tone === 'splanchnic') R *= c.gut;
     R *= e.tone === 'splanchnic' ? c.spl : e.tone === 'systemic' ? c.sys : Math.pow(this._drug.spl, this.K.HA_TONE.share) / this.habr;
+    // (A smaller liver's arterial bed is as much smaller as its venous one, graft.js: the buffer's law is not touched.)
+    if (e.tone === 'habr' && (p.liverSize ?? 1) !== 1) R /= p.liverSize;
     // The gut's and the liver's arterioles keep their flow when tense ascites lifts the pressure they drain into (BELLY_LIFT): their resistance falls
     // by the share of their driving pressure the belly has taken, so the inflow holds as the belly fills.
     // (Not the arterial plexus's outflow (topology plexus): its two ends are both in the liver, and the belly lifts them together.)
@@ -1955,6 +1960,8 @@ export class Engine {
   liverStiff(i) {
     const k = NODES[i].kind;
     if (i === this.kSPL) return this._edge.bed ?? 1;   // (a grown spleen holds as much more blood as its bed is larger, SPLEEN_BED: the reservoir that keeps the splenic artery's pulse out of the portal vein)
+    // (A smaller liver holds as much less blood for a pressure, graft.js.)
+    if (k === 'liver' && (this.params.liverSize ?? 1) !== 1) return (1 - 0.6 * this.params.cirrhosis) * this.params.liverSize;
     return (k === 'liver') ? 1 - 0.6 * this.params.cirrhosis : 1;
   }
 
@@ -3000,7 +3007,8 @@ export class Engine {
     const pT = tissueP(iap);
     // Formation (LYMPH): the liver's from the sinusoids' net filtration pressure, never below its healthy rate; the gut's beyond its basal lymph.
     const pull = sinusoidPull(p.albumin, sigH), splOf = (t) => this.K.LYMPH.kfSpl * Math.max(0, (P[this.ni.INT] - t - this.K.LYMPH.splOffset) - 0.9 * (pic - 10));
-    const hep = hepLymphOf(pMid - pT, pull, shut, this.K.LYMPH), spl = splOf(gutTissueP(iap));
+    // (The liver's lymph is formed over its sinusoids' surface: a smaller liver's as much less at the same pressures, graft.js.)
+    const hep = hepLymphOf(pMid - pT, pull, shut, this.K.LYMPH) * (p.liverSize ?? 1), spl = splOf(gutTissueP(iap));
     const cap = this.slow.lymphCap, made = hep + spl, carried = Math.min(made, cap);
     const excess = made - carried;
     const V = this.slow.ascites;
@@ -3156,7 +3164,7 @@ export class Engine {
   setAscites(mL) {
     if (!Number.isFinite(mL)) return;
     kidneyEnsure(this);
-    const V1 = Math.max(0, mL);
+    const V1 = clamp(mL, 0, VMAX);   // (millilitres, held to what the belly holds, as the day step holds it; a value in litres is not recognised: 9 sets 9 mL)
     if (this.slow.kid) { const p = this.starling().prot; kidneyAscites(this, V1, p.inAlb, p.inGlob); }
     this.slow.ascites = V1;
   }

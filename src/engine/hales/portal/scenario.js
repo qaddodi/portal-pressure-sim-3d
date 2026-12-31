@@ -7,6 +7,7 @@ import { GEOM_RANGE, geomFix, kindOf } from './stent-geom.js';
 export function defaultParams() {
   return {   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     cirrhosis: 0,                 // macro 0..1 (§8.4)
+    liverSize: 1,                 // the liver's size as a share of a whole (standard) liver, 0.2 to 1: a hemiliver graft or a remnant (graft.js). 1 is every patient the model had before
     psvd: 0,                      // porto-sinusoidal vascular disorder 0..1: the portal venules' narrowing and the smaller perisinusoidal step after it (PSVD, psvdZones), no cirrhosis
     nrh: 0,                       // nodular regenerative hyperplasia 0..1: how far the parenchyma has turned to nodules with no septa. A histology the views draw: it moves no pressure and no stiffness (the model has no source for either)
     fibrosis: {                   // user fibrosis brush multipliers (≥ 1)   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
@@ -17,7 +18,7 @@ export function defaultParams() {
     stentGeom: {},                // stent edgeId → { len, waist, trans, red }: its hydraulic length, its mid waist's length and tapered ends (cm), and the waist's diameter reduction red (0–0.8; 0: no waist) (stent-geom.js; defaults if unset)   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     stenosisSite: {},             // stent edgeId → 'proximal' | 'distal': the end a stent's stenosis sits at (distal if unset; a waist mid stent is stentGeom.red)   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
     thrombus: {},                 // edgeId → 0..1 occlusion   // alloc-rare: builds the parameter record the engine is handed (callers edit their copy); asked when a parameter changes, in the simulation worker, never by a drawn frame
-    splenicRx: 0,                 // 0 none · 1 partial splenic artery embolization · 2 splenectomy
+    splenicRx: 0,                 // 0 none · 1 partial splenic artery embolization · 2 splenectomy · 3 splenic artery ligation (the artery shut, the spleen left in)
     splanchnicTone: 1,            // arteriolar resistance multiplier (<1 = vasodilated)
     meal: 0,                      // how far a meal has taken hold, 0..1 (0 fasting); see MEAL_TONE
     pvWidth: 12,                  // the main portal vein's own width, mm (the model's typical patient 12; healthy adults 9.6 to 11.5 on ultrasound, so a patient's report can set it): a calibre, not a clot, so it adds Poiseuille resistance and raises the Doppler velocity for the same flow (engine.js PV_WIDTH)
@@ -333,7 +334,7 @@ export function forgetPreset(id) {
 // Allowed range of each numeric parameter (the controls' own ranges). Hand-edited links and console calls
 // are clamped to these, so a value no control can reach never turns the model into NaN.
 const RANGES = {
-  cirrhosis: [0, 1], psvd: [0, 1], nrh: [0, 1], splenicRx: [0, 2], splanchnicTone: [0.4, 2.5], systemicTone: [0.4, 2.5],
+  cirrhosis: [0, 1], liverSize: [0.2, 1], psvd: [0, 1], nrh: [0, 1], splenicRx: [0, 3], splanchnicTone: [0.4, 2.5], systemicTone: [0.4, 2.5],
   contractility: [0.25, 1.6], tr: [0, 1], pericardial: [0, 1], albumin: [1.5, 5], habrStrength: [0, 2],
   apShunt: [0, 1], respDepth: [0, 3], gestation: [0, 40], fenestrae: [0, 1], meal: [0, 1], pvWidth: [7, 16], plateletOutput: [0.25, 4], anemia: [0, 0.4], nsbbGain: [0, 5], seed: [0, 2 ** 31],
 };
