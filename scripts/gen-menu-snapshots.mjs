@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // @ts-check
-// Writes src/ui/menu/snapshots.js: what each listed patient reads once loaded (the menu preview's curve and chips), from the pinned engine.
-// Fed by the engine pin (`npm run repin`); tests/menu-parity.test.ts fails when the file is not what the engine gives now.
+
+// Writes src/ui/menu/snapshots.js, the menu preview's numbers, from the pinned engine (`npm run repin`);
+// tests/menu-parity.test.ts fails when the file is not what the engine gives now.
 import { writeFileSync } from 'node:fs';
 import { isMainThread } from 'node:worker_threads';
 import { createCore } from '../src/engine/hales/host/worker-core.js';
@@ -73,7 +74,7 @@ export async function menuRows() {
  *  @param {[string, object][]} rows */
 export function snapshotsSource(rows) {
   const fields = (/** @type {object} */ o) => Object.entries(o).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',');
-  const row = ([id, /** @type {any} */ s]) => {
+  const row = (/** @type {[string, any]} */ [id, s]) => {
     const { fp, ...top } = s;
     return `  ${JSON.stringify(id)}:{${fields(top)},\n    "fp":{${fields(fp)}}},\n`;
   };
