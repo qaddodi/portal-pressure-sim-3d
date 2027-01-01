@@ -1,6 +1,6 @@
 {
  "note": "Written by scripts/tutorial/data.mjs (npm run tutorial). Do not edit.",
- "engine": "82df2fe5c19a6700e153dc58d9fa530c437ba1d1",
+ "engine": "3859d1f63b30d77f7b0183be4fbfa507021b6562",
  "author": "Mohammad Almeqdadi, MD",
  "credit": "© 2026 Mohammad Almeqdadi, MD",
  "numbers": {
@@ -355,6 +355,23 @@
    "ppgWord": "Up to 5",
    "ppgSev": "ok"
   },
+  "ldlt": {
+   "pv": 9.5,
+   "whvp": 8.4,
+   "fhvp": 6,
+   "hvpg": 2.4,
+   "ppg": 4.1,
+   "ra": 3.5,
+   "ivc": 5.4,
+   "map": 91.4,
+   "lsm": 5,
+   "pvVel": 27.3,
+   "hvpgWord": "Normal",
+   "hvpgSev": "ok",
+   "stented": false,
+   "ppgWord": "Up to 5",
+   "ppgSev": "ok"
+  },
   "csph-carvedilol": {
    "pv": 17,
    "whvp": 15.9,
@@ -412,7 +429,7 @@
   "ppgAmber": 5,
   "ppgRed": 10,
   "psgTarget": 12,
-  "patients": 21
+  "patients": 22
  },
  "presets": [
   {
@@ -519,6 +536,11 @@
    "id": "constrictive",
    "group": "Cardiac",
    "label": "Constrictive pericarditis"
+  },
+  {
+   "id": "ldlt",
+   "group": "Transplant",
+   "label": "Living-donor transplant"
   }
  ],
  "decks": {

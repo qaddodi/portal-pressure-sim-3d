@@ -466,6 +466,14 @@ export const SPLEEN_BED = { from: 11, past: 13, power: 1, give: 1.5 };
 // (spleenTone). Fitted to Kawanaka's 25 % at 8 days (CSPH: HVPG 25 % down, the sinusoids' cirrhotic resistance 21 %; the lost inflow alone gives 15 %); his ruling,
 // 23 Dec 2026, card "Grow flow and relax the liver".
 export const SPLEEN_TONE = { perVolume: 0.14, upTo: 3 };
+// A tied splenic artery does not leave the spleen without blood: the short gastric, left gastroepiploic and dorsal pancreatic arteries feed it past the tie. With a balloon
+// in the artery the pressure beyond it fell only 43 % (range 22 to 59) while the portal pressure gradient fell 18 % within minutes (Luca 2006, Liver Transpl 12:1237, table 2);
+// after ligation the splenic tissue flow fell 57 % (Sato 2001, Hepatogastroenterology 48:831) and with a balloon the splenic vein's flow fell 66 % (Nishida 1987, Hepatology
+// 7:442). R is the artery's resistance with the tie on, fitted to the flow left (38 % in CSPH and 40 % in decompensated cirrhosis). left is the share of the spleen still
+// perfused, that same flow, which the liver's share of tone reads (SPLEEN_TONE, spleenTone): the gradient then falls 18 % in decompensated cirrhosis and 20 % in CSPH,
+// Luca's mean and median (read while left was chosen: a calibration row). Until 1 Jan 2027 the tie shut the artery as splenectomy does (x 80, 1 % of the flow left) with no relief;
+// his card of that day, "Fix the model, then offer it". The collaterals do not grow with time here: no study gives a rate.
+export const SPLENIC_TIE = { R: 3, left: 0.38 };
 // What drives the hyperdynamic circulation (the chronic splanchnic and systemic vasodilation and the plasma expansion, slowStep): the larger
 // of the portal hypertension, (PPG − 6) / 14, and the share of the liver-bound blood that bypasses the liver (shunt-share.js). The gradient
 // starts it (shear and stretch in the splanchnic vessels release nitric oxide); the shunting keeps it up, because the gut's vasodilators
@@ -521,8 +529,8 @@ const sieve = (sig, jv, ps) => (1 - sig) / (1 - sig * Math.exp(-Math.max(0, jv) 
 
 /** A healthy spleen's arterial inflow over the gut's (the other splanchnic arterioles'): what the gut gives up for each healthy bed the spleen gains (SPLEEN_BED). */
 const SPLEEN_TO_GUT = (() => { const a = EDGES.filter((e) => e.tone === 'splanchnic'), spl = a.find((e) => e.id === 'A_SPL').Q; return spl / (a.reduce((t, e) => t + e.Q, 0) - spl); })();
-/** Splenic artery resistance multiplier: none, partial embolization (about 60 % infarct), splenectomy (no inflow), ligation of the artery (no inflow, the spleen left in). */
-const SPLENIC_RX_R = [1, 2.5, 80, 80];
+/** Splenic artery resistance multiplier: none, partial embolization (about 60 % infarct), splenectomy (no inflow). A tied artery's is SPLENIC_TIE.R. */
+const SPLENIC_RX_R = [1, 2.5, 80];
 /** Systemic share of the chronic splanchnic vasodilation (fraction of the splanchnic tone drop). */
 const SYS_DILATION = 1.0;
 // The arterial pressure the baroreflex defends, and how far it gives way to the chronic vasodilation of portal hypertension:
@@ -1069,12 +1077,11 @@ export class Engine {
     this.settle();
   }
 
-  /** The cirrhotic sinusoids' tone with part of the spleen embolized or the spleen out, over their tone with the whole spleen perfused (SPLEEN_TONE). */
+  /** The cirrhotic sinusoids' tone with part of the spleen embolized, its artery tied or the spleen out, over their tone with the whole spleen perfused (SPLEEN_TONE). */
   spleenTone() {
     const rx = this.params.splenicRx | 0;
-    if (rx === 3) return 1;   // (ligation leaves the spleen in: the liver's relief is sized to a spleen embolized or taken out, SPLEEN_TONE)
     if (!rx) return 1;
-    const v = Math.pow(Math.max(1, this.slow.spleen / SPLEEN_BED.from), 3), left = rx === 2 ? 0 : 1 - SPLEEN_INFARCT.share;
+    const v = Math.pow(Math.max(1, this.slow.spleen / SPLEEN_BED.from), 3), left = rx === 2 ? 0 : rx === 3 ? SPLENIC_TIE.left : 1 - SPLEEN_INFARCT.share;   // (tied: the share the collaterals still perfuse, SPLENIC_TIE)
     const tone = (extra) => 1 + SPLEEN_TONE.perVolume * clamp(extra, 0, SPLEEN_TONE.upTo);
     return tone(left * v - 1) / tone(v - 1);
   }
@@ -1367,7 +1374,7 @@ export class Engine {
   /** An arteriole's resistance (R: its resting one) at its tone, and what it drains into. */
   arterioleR(e, f, t, R, P) {
     const p = this.params, c = this._edge;
-    if (e.id === 'A_SPL') R *= (SPLENIC_RX_R[p.splenicRx | 0] ?? 1) / c.bed; else if (e.tone === 'splanchnic') R *= c.gut;
+    if (e.id === 'A_SPL') R *= (p.splenicRx === 3 ? SPLENIC_TIE.R : SPLENIC_RX_R[p.splenicRx | 0] ?? 1) / c.bed; else if (e.tone === 'splanchnic') R *= c.gut;
     R *= e.tone === 'splanchnic' ? c.spl : e.tone === 'systemic' ? c.sys : Math.pow(this._drug.spl, this.K.HA_TONE.share) / this.habr;
     // (A smaller liver's arterial bed is as much smaller as its venous one, graft.js: the buffer's law is not touched.)
     if (e.tone === 'habr' && (p.liverSize ?? 1) !== 1) R /= p.liverSize;
@@ -3673,6 +3680,6 @@ function offShunts(p) {
 // Constant tables, frozen all the way down (core/physiology.js deepFreeze; test/frozen-constants.mjs).
 for (const t of [
   KD, DIA, HV_WEDGE, HV_ORDER, HV_ACCESS, REFLEX, HA_TONE, BELLY_LIFT,
-  VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, SPLEEN_BED, SPLEEN_TONE, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
+  VARIX, CAUDATE, RESERVOIR, SPLEEN_INFARCT, SPLEEN_BED, SPLEEN_TONE, SPLENIC_TIE, HYPERDYNAMIC, RELAX, RED, PREGNANCY,
   CLOT_LYSIS, THORAX, PERIT, BREATH_BELLY, BEAT_LIVER,
 ]) deepFreeze(t);

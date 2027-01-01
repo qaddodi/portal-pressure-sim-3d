@@ -49,8 +49,8 @@ export function flowAt(line: readonly Pt[], ml: number): number {
   const i = Math.min(line.length - 2, Math.max(0, line.findIndex((p) => p.ml >= ml) - 1)), a = line[i]!, b = line[i + 1]!;
   return a.flow + (b.flow - a.flow) * ((1 / ml - 1 / a.ml) / (1 / b.ml - 1 / a.ml));
 }
-/** Which of the sweep's two curves this treatment is on, or null. Splenectomy takes the same flow away as ligation, so it is on the ligated one. */
-export const curveOf = (p: Pick<Params, 'splenicRx' | 'dips'>): 'none' | 'sal' | null => (p.dips.on || p.splenicRx === 1 ? null : p.splenicRx ? 'sal' : 'none');
+/** Which of the sweep's two curves this treatment is on, or null. A splenectomy takes more flow away than the tie, so it is on neither. */
+export const curveOf = (p: Pick<Params, 'splenicRx' | 'dips'>): 'none' | 'sal' | null => (p.dips.on || p.splenicRx === 1 || p.splenicRx === 2 ? null : p.splenicRx ? 'sal' : 'none');
 /** The smallest graft whose flow is under `cut`, to 10 mL; 'all' when every size on the line is, 'none' when none is. */
 export function smallestUnder(line: readonly Pt[], cut: number): number | 'all' | 'none' {
   if (line[0]!.flow < cut) return 'all';

@@ -955,7 +955,7 @@ export const UI = {
    {
     "group": "Treat",
     "title": "Splenic artery ligation",
-    "kw": "sal inflow modulation graft",
+    "kw": "sal tie splenic artery hypersplenism platelets inflow modulation graft",
     "num": null,
     "hint": ""
    },

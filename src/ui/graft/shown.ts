@@ -7,5 +7,3 @@ import { isGraft } from './transplant.ts';
 export const graftShown = (): boolean => useSettings.getState().graftTools || isGraft(currentParams()) || isGraft(presetBase());
 /** The same, drawn again when the switch or the patient changes. */
 export function useGraftShown(): boolean { useParamsTick(); useSettings((s) => s.graftTools); return graftShown(); }
-/** Ligation outside a graft is being looked into first (his words, 1 Jan): to offer it on its own, answer true here. */
-export const ligationShown = (): boolean => graftShown();
