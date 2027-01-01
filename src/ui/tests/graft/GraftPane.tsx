@@ -196,7 +196,8 @@ function GraftBody({ side = false, noteAside = false }: PaneIn) {
   const [tab, setTab] = useView<GraftTab>('graft', 'now', TAB_IDS);
   const options = useOptions(has && tab === 'options'), sweep = useSweep(has && tab === 'size');
   const failed = tab === 'options' ? options.failed : tab === 'size' && sweep.failed;
-  const views: Record<GraftTab, ReactNode> = { now: <NowView side={side} />, options: <OptionsView rows={options.got} side={side} />, size: <SizeView sweep={sweep.got} side={side} on={has && tab === 'size'} /> };
+  const views: Record<GraftTab, ReactNode> = { now: <NowView side={side} />, options: <OptionsView rows={options.got} side={side} />,
+    size: <SizeView sweep={sweep.got} side={side} on={has && tab === 'size'} /> };
   return (
     <div className="gr" data-pane="graft" data-side={side ? '' : undefined} data-has={has ? '' : undefined}>
       <div className="gr-none" {...fadeAttrs(!has)} inert={has}>
