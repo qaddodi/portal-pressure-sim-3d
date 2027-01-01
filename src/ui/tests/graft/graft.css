@@ -1,9 +1,9 @@
 @layer components {
 /* The Graft instrument's one stylesheet (docs/approved/liver-graft.md). Its three views share one cell at one height (pane-need.ts GRAFT), 368 px to 540 as the card
-   has room, so a view change is a crossfade and never a resize; the rulers' look is the responder ruler's (cards/ResponderRuler.tsx). */
+   has room, so a view change is a crossfade and never a resize. */
 .gr { container: gr / inline-size; display: grid; flex: 1 0 auto; min-width: 0; min-height: var(--pane-min, auto); }
-.gr > * { grid-area: 1 / 1; min-width: 0; --gr-read: 20px; --gr-lab: 15px; --gr-cap: 13px; --gr-small: 12px; --gr-num: 17px; --gr-ans: 15px; }
-@container gr (min-width: 640px) { .gr > * { --gr-read: 22px; --gr-lab: 16px; --gr-ans: 16px; --gr-cap: 14px; } }
+.gr > * { grid-area: 1 / 1; min-width: 0; --gr-read: 20px; --gr-lab: 15px; --gr-cap: 13px; --gr-small: 12px; --gr-num: 17px; --gr-ans: 15px; --gr-big: 28px; }
+@container gr (min-width: 640px) { .gr > * { --gr-read: 22px; --gr-lab: 16px; --gr-ans: 16px; --gr-cap: 14px; --gr-big: 30px; } }
 .gr-none { align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); padding-top: var(--sp-2); }
 .gr-none p { margin: 0; font: 400 var(--gr-lab)/1.5 var(--ui); color: var(--text-2); max-width: 44ch; }
 .gr-all { display: flex; flex-direction: column; gap: var(--sp-3); }
@@ -18,32 +18,27 @@
 .gr-v b { font: 600 var(--gr-read)/1.2 var(--ui); color: var(--text); }
 .gr-v small { font: 500 var(--gr-cap)/1 var(--ui); color: var(--text-3); }
 
-.gr-v .gr-gap { margin-right: var(--sp-3); }
 
-/* ── Now: four rulers, then three ruled rows ── */
-.gr-ruler { flex: 1 1 0; display: flex; flex-direction: column; justify-content: center; gap: var(--sp-1); min-height: 0; border-top: 1px solid var(--hairline); }
-.gr-ruler:first-child { border-top: 0; }
-.gr-r-top { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sp-2); }
-.gr-r-top .gr-k { white-space: nowrap; }
-.gr-word { font: 600 var(--gr-cap)/1 var(--ui); color: var(--text); opacity: 0; max-width: 0; transition: opacity var(--d-small) var(--ease); }
-.gr-ruler[data-bad] .gr-word { opacity: 1; max-width: none; padding-left: var(--sp-1); }
-.gr-ruler[data-bad="red"] :is(.gr-word, .gr-v b) { color: var(--danger-ink); }
-.gr-track { position: relative; height: 10px; border-radius: var(--r-control); }
-.gr-track { background: color-mix(in srgb, var(--text) 10%, transparent); }
-.gr-shade { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--text) 16%, transparent); }
-.gr-track[data-side="over"] .gr-shade { right: 0; border-radius: 0 var(--r-control) var(--r-control) 0; }
-.gr-track[data-side="under"] .gr-shade { left: 0; border-radius: var(--r-control) 0 0 var(--r-control); }
-/* (the mark's box is the whole track, so its place is a share of it by transform alone) */
-.gr-mark { position: absolute; inset: -4px 0; opacity: 0; pointer-events: none; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
-.gr-mark::before { content: ""; position: absolute; left: -1.5px; width: 3px; top: 0; bottom: 0; background: var(--text); }
-.gr-mark[data-on] { opacity: 1; }
-.gr-was::before { background: var(--text-3); opacity: .55; }
-.gr-sides { position: relative; height: 16px; font: 500 var(--gr-small)/1.35 var(--ui); color: var(--text-3); }
-.gr-sides span { position: absolute; left: var(--x); transform: translateX(-50%); white-space: nowrap; }
-.gr-figs { flex: none; margin: 0; }
-.gr-fig { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-2); min-height: 34px; border-top: 1px solid var(--hairline); }
-.gr-before { font: 500 var(--gr-cap)/1 var(--ui); color: var(--text-3); opacity: 0; margin-right: var(--sp-2); transition: opacity var(--d-small) var(--ease); }
-.gr-before[data-on] { opacity: 1; }
+/* ── Now: one line that says how many targets are missed, then one table ── */
+.gr-say { flex: none; margin: 0 0 var(--sp-1); font: 600 var(--gr-ans)/1.35 var(--ui); color: var(--text); }
+.gr-now { flex: 1; display: flex; flex-direction: column; }
+.gr-tr { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 1fr) 54px 68px 54px; align-items: center; gap: var(--sp-2); min-height: 34px;
+  border-top: 1px solid var(--hairline); text-align: right; }
+@container gr (min-width: 460px) { .gr-tr { grid-template-columns: minmax(0, 1fr) repeat(3, 84px); } }
+.gr-th { flex: none; min-height: 18px; border-top: 0; font: 500 var(--gr-small)/1.35 var(--ui); color: var(--text-3); }
+.gr-before-h, .gr-word { opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.gr-before-h[data-on] { opacity: 1; }
+.gr-n { text-align: left; font: 500 var(--gr-cap)/1.2 var(--ui); color: var(--text-2); }
+.gr-n small { display: block; font: 400 var(--gr-small)/1.2 var(--ui); color: var(--text-3); }
+.gr-before { font: 500 var(--gr-lab)/1.2 var(--ui); color: var(--text-3); }
+.gr-tr .gr-v { position: relative; justify-content: flex-end; }
+.gr-tr .gr-v b[data-none] { font-size: var(--gr-cap); }
+/* (the word hangs under the number, so the number never moves when it comes) */
+.gr-word { position: absolute; top: calc(100% - 1px); right: 0; font: 600 var(--gr-small)/1 var(--ui); color: var(--text); }
+.gr-tr[data-bad] .gr-word { opacity: 1; }
+.gr-tr[data-bad="red"] :is(.gr-word, .gr-v b) { color: var(--danger-ink); }
+.gr-t { font: 500 var(--gr-cap)/1.2 var(--ui); color: var(--text-3); white-space: nowrap; }
+.gr-group { flex: none; padding: var(--sp-1) 0 0; border-top: 1px solid var(--hairline); font: 600 var(--gr-small)/1.35 var(--ui); color: var(--text-3); }
 
 /* ── Options: one ruled row for each way, three numbers in fixed columns ── */
 .gr-table { flex: 1; display: flex; flex-direction: column; }
@@ -63,33 +58,38 @@
 .gr-o-n[data-red] b { color: var(--danger-ink); }
 @media (hover: hover) { button.gr-o:hover .gr-o-name { color: var(--text); } }
 
-/* ── How much liver: the answer, the curve it comes from, this graft ── */
-.gr-answer { flex: none; margin: 0; min-height: 63px; font: 400 var(--gr-ans)/1.4 var(--ui); color: var(--text-2); }
-.gr-answer b { font-weight: 600; color: var(--text); }
-.gr-plot { flex: 1; display: flex; flex-direction: column; min-height: 0; margin: var(--sp-1) 0 var(--sp-2); padding: var(--sp-2) var(--sp-4) var(--sp-1); border-radius: var(--r-inner); background: var(--surface-2); }
+/* ── How much liver: the two smallest grafts, then the curves they are read from ── */
+.gr-pair { flex: none; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.gr-best { display: flex; flex-direction: column; gap: var(--sp-1); }
+.gr-best + .gr-best { padding-left: var(--sp-3); border-left: 1px solid var(--hairline); }
+.gr-best .gr-v b { font-size: var(--gr-big); line-height: 1.1; }
+.gr-best .gr-k { display: flex; align-items: flex-start; gap: var(--sp-2); font-size: var(--gr-cap); }
+.gr-stroke { flex: none; position: relative; top: 0.5em; width: 14px; height: 3px; background: var(--text); }
+.gr-stroke[data-tied] { background: var(--text-3); }
+/* (clip: the point's spare names wait outside the field and would otherwise give the card something to scroll) */
+.gr-plot { overflow: clip; flex: 1; display: flex; flex-direction: column; min-height: 0; margin: var(--sp-2) 0; padding: var(--sp-2) var(--sp-4) var(--sp-1); border-radius: var(--r-inner);
+  background: var(--surface-2); }
 .gr-cap { flex: none; font: 500 var(--gr-small)/1.3 var(--ui); color: var(--text-3); }
 .gr-cap-x { align-self: center; }
-.gr-field { position: relative; flex: 1; min-height: 0; margin: var(--sp-2) 0 0 var(--sp-8); }
+.gr-field { position: relative; flex: 1; min-height: 0; margin: var(--sp-3) 0 0 var(--sp-8); }
 .gr-field svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.gr-grid { fill: none; stroke: var(--hairline); stroke-width: 1; }
 .gr-cutline { fill: none; stroke: var(--danger); stroke-width: 1.5; stroke-dasharray: 4 3; }
-.gr-lines { opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.gr-lines { position: absolute; inset: 0; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .gr-lines[data-on] { opacity: 1; }
-.gr-line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
+.gr-working { position: absolute; inset: 40% 0 auto; margin: 0; text-align: center; font: 500 var(--gr-cap)/1.3 var(--ui); color: var(--text-3); }
+.gr-line { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .gr-line-sal { stroke: var(--text-3); }
 .gr-y { position: absolute; right: calc(100% + 6px); top: var(--x); transform: translateY(-50%); font: 500 var(--gr-small)/1 var(--ui); color: var(--text-3); }
-.gr-over { position: absolute; inset: 0 0 auto; background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.gr-over { position: absolute; inset: 0 0 auto; background: color-mix(in srgb, var(--danger) 9%, transparent); }
 .gr-cutword { position: absolute; right: var(--sp-2); top: var(--sp-2); font: 600 var(--gr-small)/1.2 var(--ui); color: var(--danger-ink); }
 .gr-y-cut { font-weight: 600; color: var(--danger-ink); }
+.gr-x { position: absolute; left: var(--x); top: var(--y); width: 9px; height: 9px; transform: translate(-50%, -50%); border-radius: 50%; background: var(--text); }
+.gr-x[data-tied] { background: var(--text-3); }
 .gr-xs { position: relative; flex: none; height: 21px; margin-left: var(--sp-8); font: 500 var(--gr-small)/1.5 var(--ui); color: var(--text-3); }
 .gr-xs span { position: absolute; left: var(--x); top: 4px; transform: translateX(-50%); }
 .gr-xs span:last-child { transform: translateX(-85%); }
-.gr-name { position: absolute; transition: opacity var(--d-small) var(--ease); right: 0; top: var(--x); transform: translateY(calc(-100% - 3px)); font: 600 var(--gr-small)/1.2 var(--ui); color: var(--text); }
-.gr-name[data-off] { opacity: 0; }
-.gr-name-left { right: auto; left: 14%; top: 15%; transform: none; }
-.gr-name-sal { color: var(--text-2); transform: translateY(5px); }
 .gr-at, .gr-at-y { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease); }
-/* (this graft: a point on its curve, its name clear of the lines: beside it, over it, or under the lower curve) */
+/* (this graft: a point on its curve, its name and flow clear of the lines: beside it, over it, or under the lower curve) */
 .gr-at { opacity: 0; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
 .gr-at[data-on] { opacity: 1; }
 .gr-here { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border: 2px solid var(--surface-2); border-radius: 50%; background: var(--accent); }
@@ -97,6 +97,7 @@
   -webkit-text-stroke: 2px var(--surface-2); paint-order: stroke fill; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .gr-here-t[data-on] { opacity: 1; }
 .gr-here-t[data-at^="right"] { left: 12px; }
+.gr-here-t[data-at="right-level"] { top: 0; }
 .gr-here-t[data-at^="left"] { right: calc(100% + 12px); }
 .gr-here-t:is([data-at^="over"], [data-at="under"]) { left: 0; transform: translateX(-50%); }
 /* (as far over the point as the red line needs, in shares of the plot: point-name.ts SPOTS) */
@@ -107,28 +108,31 @@
 .gr-here-t[data-at="under"] { top: 11px; }
 .gr-here-t[data-at="right-over"], .gr-here-t[data-at="left-over"] { top: -21px; }
 .gr-here-t[data-at$="-under"] { top: 6px; }
-.gr-this .gr-k { color: var(--accent-ink); font-weight: 600; }
-/* (a crossing: a line from it down to the axis, its volume beside that) */
-.gr-cross { position: absolute; left: var(--x); top: var(--y); bottom: 0; width: 2px; transform: translateX(-50%); background: var(--text); }
-.gr-cross[data-tied] { background: var(--text-3); }
-.gr-cross b { position: absolute; left: 6px; bottom: 5px; white-space: nowrap; font: 600 var(--gr-small)/1 var(--ui); color: var(--text); }
-@container gr (min-width: 460px) { .gr-cross b { font-size: var(--gr-lab); } }
-.gr-cross[data-tied] b { color: var(--text-2); }
-.gr-this[data-red] .gr-this-f { color: var(--danger-ink); }
+.gr-here-t[data-at^="end"] { right: calc(100% - 8px); }
+.gr-here-t[data-at="end-over"] { top: calc(-5.5% - 1.2em); }
+.gr-here-t[data-at="end-over-2"] { top: calc(-14% - 1.2em); }
+.gr-here-t[data-at="end-over-3"] { top: calc(-22% - 1.2em); }
+.gr-here-t[data-at^="below"] { left: 0; transform: translateX(-50%); top: 10%; }
+.gr-here-t[data-at="below-2"] { top: 18%; }
+.gr-here-t[data-at^="below-start"] { left: -8px; transform: none; }
+.gr-here-t[data-at="below-start-2"] { top: 22%; }
+.gr-here-t[data-at="below-start-3"] { top: 30%; }
+.gr-here-t[data-at="below-start-4"] { top: 38%; }
+.gr-here-t[data-at="below-start-5"] { top: 46%; }
 
 /* ── a phone on its side (data-side, pane-need.ts sideFit): every view in two columns at one height, so nothing scrolls ── */
-.gr[data-side] > .gr-all { gap: var(--sp-2); --gr-read: 17px; --gr-lab: 12px; --gr-cap: 12px; --gr-num: 15px; --gr-ans: 13px; }
+.gr[data-side] > .gr-all { gap: var(--sp-2); --gr-read: 17px; --gr-lab: 12px; --gr-cap: 12px; --gr-num: 15px; --gr-ans: 13px; --gr-big: 22px; }
 .gr[data-side] .gr-views { flex: none; min-height: 0; height: 180px; }
-.gr[data-side] .gr-view[data-view="now"] { display: grid; grid-template: 1fr 1fr auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-4); }
-.gr[data-side] .gr-ruler { gap: 0; }
-.gr[data-side] .gr-ruler:nth-child(2) { border-top: 0; }
-.gr[data-side] .gr-r-top { flex-direction: column; align-items: flex-start; gap: 0; }
-.gr[data-side] .gr-track { height: 8px; }
-.gr[data-side] .gr-sides span:first-child { left: max(var(--x), 39px); }
-.gr[data-side] .gr-sides { height: 14px; line-height: 14px; }
-.gr[data-side] .gr-figs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; border-top: 1px solid var(--hairline); }
-.gr[data-side] .gr-figs .gr-fig { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 40px; border-top: 0; }
-.gr[data-side] .gr-before { display: none; }
+.gr[data-side] .gr-say { margin: 0; line-height: 1.25; }
+.gr[data-side] .gr-tr { min-height: 0; gap: var(--sp-1); }
+.gr[data-side] .gr-th { line-height: 1.2; }
+.gr[data-side] .gr-n { font-size: var(--gr-small); white-space: nowrap; }
+.gr[data-side] .gr-n small { display: none; }
+.gr[data-side] .gr-tr .gr-v b { font-size: var(--gr-num); line-height: 1; }
+/* (no room under a number here: the word stands before it, its place kept so the number never moves) */
+.gr[data-side] .gr-tr { grid-template-columns: minmax(0, 1fr) 40px 76px 44px; }
+.gr[data-side] .gr-word { position: static; order: -1; }
+.gr[data-side] .gr-group { display: none; }
 .gr[data-side] .gr-table { display: grid; grid-template: repeat(3, 1fr) 51px / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-4); }
 .gr[data-side] .gr-o { grid-template: auto auto / 50px 78px 46px; align-content: center; justify-content: space-between; gap: 0; }
 .gr[data-side] .gr-o:nth-child(2) { border-top: 0; }
@@ -137,15 +141,14 @@
 .gr[data-side] .gr-o:last-child .gr-o-name { white-space: normal; line-height: 1.1; }
 .gr[data-side] .gr-o-head { min-height: 0; line-height: 1.25; }
 .gr[data-side] .gr-o-tick .ic { height: 12px; }
-.gr[data-side] .gr-view[data-view="size"] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-3); }
-.gr[data-side] .gr-plot { grid-area: 1 / 2 / 3 / 3; margin: 0; }
-.gr[data-side] .gr-answer { line-height: 1.35; min-height: 0; }
-.gr[data-side] .gr-this { flex-direction: column; align-items: flex-start; gap: 0; }
-.gr[data-side] .gr-this .gr-gap { margin-right: var(--sp-1); }
-/* (the small plot keeps the two lines' names; the volumes are in the sentence beside it, GraftPane.tsx) */
-.gr[data-side] .gr-name { top: 16%; right: auto; left: 24%; transform: none; }
-.gr[data-side] .gr-name-sal { top: var(--x); right: 0; left: auto; transform: translateY(3px); }
+.gr[data-side] .gr-view[data-view="size"] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 2fr) minmax(0, 3fr); gap: 0 var(--sp-3); }
+.gr[data-side] .gr-pair { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--sp-3); }
+.gr[data-side] .gr-best + .gr-best { padding: var(--sp-2) 0 0; border-left: 0; border-top: 1px solid var(--hairline); }
+.gr[data-side] .gr-plot { margin: 0; padding-inline: var(--sp-2); }
+.gr[data-side] .gr-cutword { display: none; }
 
 .gr-note { margin: 0; }
 .gr-note p { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--border); font: 400 var(--gr-small)/1.45 var(--ui); color: var(--text-3); }
+/* (a step larger under Now and How much liver; Options keeps its own) */
+@container gr (min-width: 340px) { .gr-note:not([data-view="options"]) p { font: 400 var(--gr-cap)/1.34 var(--ui); color: var(--text-2); } }
 }

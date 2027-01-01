@@ -7,7 +7,7 @@ import { defaultParams } from '../src/engine/model/scenario.ts';
 import { GRAFT_ML, HEMI_MM, dipsName, graftMl, isGraft, removeGraft, setGraftMl, transplant } from '../src/ui/graft/transplant.ts';
 import { weightRatio } from '../src/ui/graft/recipient.ts';
 import { inflowOnly } from '../src/ui/graft/was.ts';
-import { RULERS, inTrouble, placeOf } from '../src/ui/tests/graft/model.ts';
+import { OTHERS, TARGETS, inTrouble, verdictOf } from '../src/ui/tests/graft/model.ts';
 import { OPTIONS, SWEEP_ML, answerOf, applyOption, curveOf, flowAt, optionNow, optionSteps, rowOf, smallestUnder, sweepSteps, type OptionRow } from '../src/ui/tests/graft/options.ts';
 import { activeInterventions } from '../src/ui/action/changes.ts';
 import { Vector3 } from 'three';
@@ -21,7 +21,7 @@ import { beforeMade, engineIdOf, madeParams, patientDef } from '../src/ui/patien
 import { isCustomCase } from '../src/ui/action/case-name.ts';
 import { orderShown } from '../src/ui/treat/orders.ts';
 import { commandOffered } from '../src/ui/treat/palette-orders.ts';
-import { coversName, nameSpot, type Plot } from '../src/ui/tests/graft/point-name.ts';
+import { nameSpot, type Plot } from '../src/ui/tests/graft/point-name.ts';
 import { paneShown, tabsNow } from '../src/ui/tests/pane-shown.ts';
 import { useTests } from '../src/ui/tests/store.ts';
 import { UI } from '../src/ui/strings.generated.ts';
@@ -140,25 +140,30 @@ test('this graft stands on the curve of its treatment: none, the ligated one, or
   assert.deepEqual([on(0), on(3), on(2), on(1), on(0, 6), on(3, 6)], ['none', 'sal', null, null, null, null]);
 });
 
-test('“This graft” is printed clear of the curves and the other words, and where it cannot be, not at all', () => {
-  const flow = (k: number) => (ml: number) => k * (1 / ml) * 100;
-  const y = (f: number) => 1 - Math.min(600, f) / 600, x = (ml: number) => (ml - 300) / 1200, line = (f: (ml: number) => number) =>
-    Array.from({ length: 49 }, (_, i) => ({ x: i / 48, y: y(f(300 + 25 * i)) }));
-  const none = flow(1850), sal = flow(920), p: Plot = { curves: [line(none), line(sal)], cut: y(250), none: y(none(1250)), sal: y(sal(1500)), drops: [x(370), x(740)] };
-  assert.equal(nameSpot(p, x(600), y(none(600))), 'right-over');
-  const got = (f: (ml: number) => number) => [300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200].map((ml) => nameSpot(p, x(ml), y(f(ml))));
-  assert.ok(got(none).filter(Boolean).length >= 8, String(got(none))); assert.ok(got(sal).filter(Boolean).length >= 2, String(got(sal)));
-  assert.ok(coversName(p, x(1200), y(none(1200)))); assert.ok(!coversName(p, x(600), y(none(600))));
+test('“This graft, 137” is printed clear of both curves, the dots on the line and “Too much flow”, at every size', () => {
+  for (const [k, tied] of [[1850, 920], [1200, 900], [700, 550]] as const) {
+    const flow = (n: number) => (ml: number) => (n * 100) / ml, top = flow(k)(300) <= 400 ? 400 : 600;
+    const y = (f: number) => 1 - Math.min(top, f) / top, x = (ml: number) => (ml - 300) / 1200;
+    const line = (f: (ml: number) => number) => Array.from({ length: 49 }, (_, i) => ({ x: i / 48, y: y(f(300 + 25 * i)) }));
+    const p: Plot = { curves: [line(flow(k)), line(flow(tied))], cut: y(250), marks: [k, tied].map((n) => x((n * 100) / 250)).filter((v) => v >= 0) };
+    for (const f of [flow(k), flow(tied)]) {
+      for (const ml of [300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1500]) assert.ok(nameSpot(p, x(ml), y(f(ml))), `${k}: ${ml} mL has no name`);
+    }
+  }
 });
 
-test('the ratio of graft to recipient weight, and the four lines judged as the readings print', () => {
+test('the ratio of graft to recipient weight, and the four targets judged as the readings print', () => {
   assert.equal(weightRatio(600, 75).toFixed(2), '0.80');
-  const by = Object.fromEntries(RULERS.map((r) => [r.id, r]));
+  const by = Object.fromEntries(TARGETS.map((r) => [r.id, r]));
   assert.deepEqual([by.flow!.cut, by.pv!.cut, by.weight!.cut, by.spleen!.cut], [250, 15, 0.8, 0.7]);
+  assert.deepEqual(TARGETS.map((r) => r.target), ['<250', '<15', '≥0.8%', '>0.70']);
+  assert.deepEqual([...TARGETS, ...OTHERS].map((r) => r.id).sort(), ['artery', 'flow', 'ppg', 'pv', 'shunted', 'spleen', 'weight']);
   assert.equal(inTrouble(by.flow!, 249.4), false); assert.equal(inTrouble(by.flow!, 251), true);
   assert.equal(inTrouble(by.weight!, 0.8), false); assert.equal(inTrouble(by.weight!, 0.79), true);
   assert.equal(inTrouble(by.spleen!, 0.704), true); assert.equal(inTrouble(by.spleen!, 0.71), false); assert.equal(inTrouble(by.spleen!, null), false);
-  for (const r of RULERS) { assert.equal(placeOf(r, -99), 0); assert.equal(placeOf(r, 9999), 1); assert.ok(placeOf(r, r.cut) > 0.1 && placeOf(r, r.cut) < 0.9); }
+  const read = (flow: number, spleen: number | null) => ({ flow, pv: 11, ppg: 6, artery: 200, weight: 0.86, spleen, shunted: 0 });
+  assert.equal(verdictOf(read(136, 2.79)), 'All four are on target.'); assert.equal(verdictOf(read(310, 2.79)), 'One of four is off target.');
+  assert.equal(verdictOf(read(310, 0.59)), 'Two of four are off target.'); assert.equal(verdictOf(read(169, null)), 'All three are on target.');
 });
 
 test('an inflow change is a splenic procedure or the shunt on a graft, and nothing else', () => {
