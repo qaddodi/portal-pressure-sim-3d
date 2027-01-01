@@ -6,29 +6,7 @@ import { readFileSync } from 'node:fs';
 import { Script, createContext } from 'node:vm';
 
 const HTML = readFileSync('index.html', 'utf8');
-/** One run of one vein's window: when it began and the keyframes the script gave the browser. */
-interface Run { t: number; ms: number; frames: { offset: number; transform: string }[] }
-const filled = (r: Run, t: number): number => {
-  const x = Math.max(0, Math.min(1, (t - r.t) / r.ms)), at = (f: { transform: string }) => 1 + parseFloat(f.transform.slice(11)) / 100;
-  const i = r.frames.findIndex((f) => f.offset >= x);
-  if (i <= 0) return at(r.frames[i < 0 ? r.frames.length - 1 : 0]!);
-  const a = r.frames[i - 1]!, b = r.frames[i]!;
-  return at(a) + (at(b) - at(a)) * ((x - a.offset) / (b.offset - a.offset || 1));
-};
-/** The cover's picture as the script sees it: each vein's sliding window, keeping the runs it was given. */
-function fakeArt(spans: [number, number][]) {
-  const runs: Run[][] = spans.map(() => []);
-  const windows = spans.map(([a, b], w) => {
-    const pic = { style: {}, animate: () => ({ cancel() {} }) };
-    const win = { style: {}, firstChild: pic, animate: (frames: Run['frames'], opt: { duration: number }) => {
-      const r: Run = { t: 0, ms: opt.duration, frames }; runs[w]!.push(r);
-      return { cancel() {}, set startTime(t: number) { r.t = t; } };
-    } };
-    return { firstChild: win, getAttribute: (k: string) => String(k === 'data-a' ? a : b) };
-  });
-  return { runs, querySelectorAll: () => windows, style: {} };
-}
-interface Opts { art?: ReturnType<typeof fakeArt>; total?: number; entries?: (now: number) => { name: string; encodedBodySize: number }[]; onLine?: boolean; controller?: boolean; fonts?: 'none' | 'now' | 'never'; dcl?: boolean; realCover?: boolean; richBar?: boolean; held?: boolean; rows?: boolean; gone?: boolean; glide?: { frames: Keyframe[]; opt: { duration: number; easing: string; fill: string }; cancelled: boolean }[] }
+interface Opts { total?: number; entries?: (now: number) => { name: string; encodedBodySize: number }[]; onLine?: boolean; controller?: boolean; fonts?: 'none' | 'now' | 'never'; dcl?: boolean; realCover?: boolean; richBar?: boolean; held?: boolean; rows?: boolean; gone?: boolean; glide?: { frames: Keyframe[]; opt: { duration: number; easing: string; fill: string }; cancelled: boolean }[] }
 
 function run(o: Opts = {}) {
   const code = [...HTML.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]!).find((c) => c.includes('ppsBootLift'))!;   // (the cover's script: found by what it defines, not by its place: the look script before it came first from 22 Nov)
@@ -47,7 +25,7 @@ function run(o: Opts = {}) {
   const fonts = o.fonts === 'now' ? { load: () => ({ then: (ok: () => void) => { ok(); } }) } : o.fonts === 'never' ? { load: () => ({ then: () => undefined }) } : undefined;
   const meta = { getAttribute: () => String(o.total ?? 0) };
   const ctx: any = {
-    document: { getElementById: (i: string) => (i === 'boot' ? (o.gone ? null : boot) : i === 'root' ? root : i === 'boot-late' && !late.removed ? late : i === 'boot-art' ? o.art ?? null : null), documentElement: { getAttribute: () => (o.held === false ? null : 'wait') }, fonts,
+    document: { getElementById: (i: string) => (i === 'boot' ? (o.gone ? null : boot) : i === 'root' ? root : i === 'boot-late' && !late.removed ? late : null), documentElement: { getAttribute: () => (o.held === false ? null : 'wait') }, fonts,
       querySelector: (s: string) => (s.includes('pps-boot-bytes') ? meta : null), addEventListener: (e: string, f: () => void) => { (listeners[e] ??= []).push(f); } },
     addEventListener() {}, MutationObserver: class { observe() {} disconnect() {} }, location: { protocol: 'https:', host: 'x.test', reload() {} },
     navigator: { userAgent: 'test', onLine: o.onLine ?? true, serviceWorker: o.controller ? { controller: {} } : undefined },
@@ -113,7 +91,7 @@ test('the bar: a creep from the first paint, then a fill of bytes/total that onl
 test('plan 49: a warm start that lifts at 600 ms still ends the bar at 100% and leaves with the cover fade (nothing pops)', () => {
   const c = run({ total: 1_000_000, entries: () => file(12), rows: true, held: false });
   c.advance(600); c.ctx.ppsBootLift();   // (the app is ready at once)
-  assert.equal(c.boot.history.at(-1), 1); c.advance(900); assert.equal(c.boot.children['.boot-pct'].textContent, '100%');
+  assert.equal(c.boot.history.at(-1), 1); assert.equal(c.boot.children['.boot-pct'].textContent, '100%');
   c.advance(1300); assert.equal(c.boot.className, 'done');
 });
 
@@ -130,21 +108,7 @@ test('plan 49: the percent is never below the creep, never goes down, and is 100
   for (let t = 6500; t <= 9000; t += 500) { c.advance(t); seen.push(parseInt(pct.textContent)); }
   for (let i = 1; i < seen.length; i++) assert.ok(seen[i]! >= seen[i - 1]!, `never down at ${i}: ${seen.join(',')}`);
   assert.ok(seen.at(-1)! <= 99, 'not 100 while the cover is up');
-  c.ctx.ppsBootLift(); c.advance(c.at() + 300); assert.equal(pct.textContent, '100%');
-});
-
-test('the blood never goes back: a run swapped in for one still going starts no lower than it has come, at any later moment, and the percent is the blood\'s (1 Jan 2027)', () => {
-  const art = fakeArt([[0, 0.56], [0.53, 0.76], [0.74, 1]]);
-  const c = run({ total: 1_000_000, entries: () => file(12), dcl: false, rows: true, art });
-  c.advance(600); c.ctx.ppsBootStarted = true; c.advance(1100);
-  c.ctx.ppsBootStage('engine'); c.advance(1200); c.ctx.ppsBootStage('scene'); c.ctx.ppsBootStage('compile'); c.advance(1210); c.ctx.ppsBootStage('first-draw');
-  c.advance(12000); c.ctx.ppsBootLift(); c.advance(c.at() + 900);
-  assert.ok(art.runs.some((r) => r.length > 4), 'the fill was swapped many times');
-  for (const [w, runs] of art.runs.entries()) for (let i = 1; i < runs.length; i++) for (let t = runs[i]!.t; t <= runs[i]!.t + 12000; t += 50) {
-    assert.ok(filled(runs[i]!, t) >= filled(runs[i - 1]!, t) - 0.02, `vein ${w}, run ${i} at ${t} ms: ${filled(runs[i]!, t).toFixed(3)} after ${filled(runs[i - 1]!, t).toFixed(3)}`);
-  }
-  assert.equal(c.boot.children['.boot-pct'].textContent, '100%');
-  assert.ok(art.runs.every((r) => filled(r.at(-1)!, c.at()) > 0.999), 'every vein is full once the cover has lifted');
+  c.ctx.ppsBootLift(); assert.equal(pct.textContent, '100%');
 });
 
 test('plan 49: the bar, its words and the creep are in the static HTML and CSS, with no delay and no wait for the script (compositor-only creep)', () => {
@@ -157,7 +121,7 @@ test('plan 49: the bar, its words and the creep are in the static HTML and CSS, 
   const row = css(/#boot \.boot-row \{[^}]*\}/); assert.match(row, /animation: boot-bar-in 240ms ease forwards/); assert.match(row, /opacity: 0/);
   assert.doesNotMatch(HTML, /#boot\[data-det\] \.boot-row/, 'the row shows without data-det');
   assert.match(HTML, /<span class="boot-stage"><span>Getting ready<\/span><\/span>/, 'the words are in the HTML');
-  assert.match(css(/#boot \.boot-pct \{[^}]*\}/), /transition: opacity 200ms ease/); assert.match(HTML, /#boot\[data-det\]\[data-name\] \.boot-pct \{ opacity: 1; \}/);   // (with its face, so the digits never change face)
+  assert.match(css(/#boot \.boot-pct \{[^}]*\}/), /transition: opacity 200ms ease/); assert.match(HTML, /#boot\[data-det\] \.boot-pct \{ opacity: 1; \}/);
   assert.match(css(/#boot \.boot-bar u \{[^}]*\}/), /animation: boot-creep 8s cubic-bezier\(\.1,\.6,\.3,1\) forwards/);
   assert.match(HTML, /@keyframes boot-creep \{ to \{ transform: scaleX\(\.3\); \} \}/, 'the creep is a transform only and stops at .3, below the bytes\' 55%');
   assert.doesNotMatch(css(/@media \(prefers-reduced-motion: reduce\) \{[^\n]*\}/), /boot-bar u/, 'Reduce Motion keeps the creep: it is progress, not decoration');
@@ -324,14 +288,14 @@ test('D: the percent follows the bar (never down, never 100 before the lift), th
   assert.equal(stage.innerHTML, '<span>Getting ready</span>'); assert.match(pct.textContent, /^\d+%$/); assert.ok(parseInt(pct.textContent) <= 55, 'bytes alone: up to 55%');
   c.ctx.ppsBootStarted = true; c.advance(2500);
   assert.match(stage.innerHTML, /Starting <b><i>Hales Engine<\/i><\/b>/, 'Hales Engine in bold italic');
-  c.ctx.ppsBootStage('engine'); c.advance(3700);   // (the blood takes 0.6 s to sweep to the stage's share, and the percent is the blood's)
+  c.ctx.ppsBootStage('engine'); c.advance(3300);
   assert.match(stage.innerHTML, /<span class="n">Building the figure<\/span>/); const p = parseInt(pct.textContent); assert.ok(p >= 66 && p < 78, `engine reached: ${p}%`);
   // a change of name: the old words (.o) fade out and the new (.n) fade in, both written in the same tick, so there is never a moment with the new name missing
-  c.ctx.ppsBootStage('scene'); c.advance(4000); assert.equal(stage.innerHTML, '<span class="o">Building the figure</span><span class="n">Polishing the look</span>');
+  c.ctx.ppsBootStage('scene'); c.advance(3600); assert.equal(stage.innerHTML, '<span class="o">Building the figure</span><span class="n">Polishing the look</span>');
   for (const st of ['compile', 'first-draw', 'labels']) c.ctx.ppsBootStage(st);
   c.advance(9000); assert.match(stage.innerHTML, /<span class="n">Almost there<\/span>/); assert.ok(parseInt(pct.textContent) <= 99, 'never 100 while the cover is up');
   let last = 0; const seen = parseInt(pct.textContent); assert.ok(seen >= last);
-  c.ctx.ppsBootLift(); c.advance(c.at() + 300); assert.equal(pct.textContent, '100%', '100 only as the cover lifts');
+  c.ctx.ppsBootLift(); assert.equal(pct.textContent, '100%', '100 only as the cover lifts');
 });
 
 test('D: the stage name is present at every tick from the first bar to the lift, at exactly 55%, and again after the row was rebuilt (a restored cover), never left empty', () => {
