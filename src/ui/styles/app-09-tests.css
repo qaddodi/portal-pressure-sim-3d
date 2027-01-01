@@ -153,7 +153,6 @@
 .vdock .tl-pin span { display: none; }
 /* (Undo: always in its place, greyed until there is something to take back, and it eases between the two) */
 .vdock .tl-undo { transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
-.vdock .tl-ff[hidden] { display: none; }
 /* An upright phone: the day is the jump-ahead button, a finger's size, with the speed button's small caret to say it opens. */
 .app.thumb .vdock .timeline .tl-when { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-width: var(--hit); height: var(--hit); margin: 0; padding: 0; border: 0; border-radius: var(--r-control); background: transparent; font-family: inherit; cursor: pointer; }
 .app.thumb .vdock .timeline .tl-when .tl-time { margin: 0; }

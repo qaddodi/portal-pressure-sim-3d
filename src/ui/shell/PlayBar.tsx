@@ -145,8 +145,8 @@ export function Timeline({ phone }: { phone: boolean }) {
         : <span className="tl-time" aria-live="off"><span className="tl-t-long">{time}</span><span className="tl-t-short" aria-hidden="true">{time}</span></span>}
       <Control className="ib tl-undo" aria-label={UNDO.long} title={UNDO.long} disabled={!canUndo} onClick={() => runFeature('undo', UNDO.long)}><I n="undo" /></Control>
       <div className="tl-jumps">
-        <Control className="ib tl-ff" hidden={upright} {...opener('jump', sheet === 'jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
-          onClick={() => useShell.getState().toggle('jump')}><I n="jump" /></Control>
+        {upright ? null : <Control className="ib tl-ff" {...opener('jump', sheet === 'jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
+          onClick={() => useShell.getState().toggle('jump')}><I n="jump" /></Control>}
         <Menu id="jump" side="above" align="end" width="s" label={pb.controls[4]} title={pb.controls[4]}>
           <JumpMenu compare={phone} />
         </Menu>
