@@ -1,4 +1,4 @@
-// Tests > Graft (Mohammad's layout A, 31 Dec 2026; docs/approved/liver-graft.md): a living-donor graft's readings against the published lines (Now), the ways
+// Tests > Graft (Mohammad's layout A, 31 Dec 2026; docs/approved/liver-graft.md): a living-donor graft's readings against the published targets (Now), the ways
 // to lower its inflow side by side (Options), and the smallest graft that keeps the inflow down (How much liver). The three views stand in one cell.
 import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { Seg } from '../../surface/Seg.tsx';
@@ -16,10 +16,10 @@ import { metricsOf, paramsNow } from '../frame.ts';
 import { useView } from '../views.ts';
 import { engineFeed, type Feed } from '../../live/live.ts';
 import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
-import { graftView, inTrouble, placeOf, RULERS, WORDS, type GraftTab, type GraftView, type Ruler, type Readings } from './model.ts';
+import { graftView, inTrouble, OTHERS, TARGETS, verdictOf, WORDS, type GraftTab, type GraftView, type Readings, type Target } from './model.ts';
 import { answerOf, applyOption, arrowOf, curveOf, flowAt, optionNow, OPTIONS, smallestUnder, SWEEP_ML, type OptionRow, type Pt } from './options.ts';
 import { useHere, useOptions, useSweep, type Sweep } from './runs.ts';
-import { coversName, nameSpot, SPOT_IDS, type Plot } from './point-name.ts';
+import { nameSpot, SPOT_IDS, type Plot } from './point-name.ts';
 import './graft.css';
 
 const G = Live<GraftView>;
@@ -29,45 +29,42 @@ const at = (f: number): Record<string, string> => ({ transform: `translateX(${(f
 const pct = (x: number): CSSProperties => ({ '--x': `${(x * 100).toFixed(2)}%` } as CSSProperties);
 const CUT = factValue('graft.flow.high');
 
-/** A reading on its ruler: the published line where the shade changes, this reading's mark, and a grey mark where it was before the last inflow change. */
-function RulerRow({ r }: { r: Ruler }) {
-  const of = (v: Readings | null): number | null => (v ? v[r.id] : null), cut = placeOf(r, r.cut);
-  const said = (v: GraftView) => { const x = of(v.now); return x == null ? WORDS.noSpleen : `${x.toFixed(r.d)} ${r.unit}${inTrouble(r, x) ? `, ${r.word}` : ''}. ${r.sides[0]}, ${r.sides[1]}.`; };
+/** One reading with a target: what it was before the last inflow change, what it is, and the target; off target it says so under the number. */
+function TargetRow({ r }: { r: Target }) {
+  const of = (v: Readings | null): number | null => (v ? v[r.id] : null), say = (x: number | null) => x?.toFixed(r.d) ?? '';
   return (
-    <G as="div" className="gr-ruler" role="img" attrs={(v) => ({ 'aria-label': `${r.name}: ${said(v)}`, 'data-bad': inTrouble(r, of(v.now)) ? (r.red ? 'red' : 'ink') : undefined })}>
-      <div className="gr-r-top">
-        <span className="gr-k">{r.name}</span>
-        <span className="gr-v">
-          <G as="b" data-tabular="" text={(v) => of(v.now)?.toFixed(r.d) ?? WORDS.noSpleen} />{r.unit ? <small>{r.unit}</small> : null}
-          <i className="gr-word">{r.word}</i>
-        </span>
-      </div>
-      <div className="gr-track" data-side={r.bad}>
-        <i className="gr-shade" style={{ width: `${(r.bad === 'over' ? 1 - cut : cut) * 100}%` }} />
-        <G as="i" className="gr-mark gr-was" attrs={(v) => ({ 'data-on': of(v.was) != null ? '' : undefined })} style={(v) => at(placeOf(r, of(v.was) ?? of(v.now) ?? 0))} />
-        <G as="i" className="gr-mark" attrs={(v) => ({ 'data-on': of(v.now) != null ? '' : undefined })} style={(v) => at(placeOf(r, of(v.now) ?? 0))} />
-      </div>
-      <div className="gr-sides"><span style={pct(cut / 2)}>{r.sides[0]}</span><span style={pct((1 + cut) / 2)}>{r.sides[1]}</span></div>
+    <G as="div" role="row" className="gr-tr" attrs={(v) => ({ 'data-bad': inTrouble(r, of(v.now)) ? (r.red ? 'red' : 'ink') : undefined })}>
+      <span role="rowheader" className="gr-n">{r.name}<small>{r.unit}</small></span>
+      <G role="cell" className="gr-before" data-tabular="" text={(v) => say(of(v.was))} />
+      <span role="cell" className="gr-v">
+        <G as="b" data-tabular="" text={(v) => say(of(v.now)) || WORDS.noSpleen} attrs={(v) => ({ 'data-none': of(v.now) == null ? '' : undefined })} />
+        <i className="gr-word">{r.word}</i>
+      </span>
+      <span role="cell" className="gr-t">{r.target}</span>
     </G>
   );
 }
-
-function Fig({ k, n, unit }: { k: string; n: (r: Readings) => string; unit: string }) {
-  return (
-    <div className="gr-fig"><dt className="gr-k">{k}</dt><dd className="gr-v">
-      <G as="i" className="gr-before" attrs={(v) => ({ 'data-on': v.was ? '' : undefined })} text={(v) => (v.was ? `Was ${n(v.was)}` : '')} />
-      <G as="b" data-tabular="" text={(v) => n(v.now)} /><small>{unit}</small></dd></div>
-  );
-}
 function NowView() {
+  const [before, now, target] = WORDS.heads;
   return (
     <>
-      {RULERS.map((r) => <RulerRow key={r.id} r={r} />)}
-      <dl className="gr-figs">
-        <Fig k="PV minus IVC" unit="mmHg" n={(r) => r.ppg.toFixed(1)} />
-        <Fig k="Hepatic artery flow" unit="mL/min" n={(r) => String(Math.round(r.artery / 10) * 10)} />
-        <Fig k="Shunted past the graft" unit="%" n={(r) => String(Math.round(r.shunted * 100))} />
-      </dl>
+      <G as="p" className="gr-say" aria-live="polite" text={(v) => verdictOf(v.now)} />
+      <div className="gr-now" role="table" aria-label={WORDS.nowAria}>
+        <div className="gr-tr gr-th" role="row">
+          <span role="columnheader" /><G role="columnheader" className="gr-before-h" attrs={(v) => ({ 'data-on': v.was ? '' : undefined })} text={() => before} />
+          <span role="columnheader">{now}</span><span role="columnheader">{target}</span>
+        </div>
+        {TARGETS.map((r) => <TargetRow key={r.id} r={r} />)}
+        <div className="gr-group" role="row"><span role="cell">{WORDS.noTarget}</span></div>
+        {OTHERS.map((o) => (
+          <div key={o.id} className="gr-tr" role="row">
+            <span role="rowheader" className="gr-n">{o.name}<small>{o.unit}</small></span>
+            <G role="cell" className="gr-before" data-tabular="" text={(v) => (v.was ? o.say(v.was[o.id]) : '')} />
+            <span role="cell" className="gr-v"><G as="b" data-tabular="" text={(v) => o.say(v.now[o.id])} /></span>
+            <span role="cell" />
+          </div>
+        ))}
+      </div>
     </>
   );
 }
@@ -107,21 +104,29 @@ function OptionsView({ rows, side }: { rows: OptionRow[] | null; side: boolean }
   );
 }
 
-const TOP = 600, X0 = SWEEP_ML[0], X1 = SWEEP_ML.at(-1)!;
-/** The plot's ticks; the small plot of a phone on its side prints every other one. */
-const Y_TICKS = [0, 200, 400, TOP], X_TICKS = [300, 600, 900, 1200, 1500];
-const px = (ml: number): number => (ml - X0) / (X1 - X0), py = (flow: number): number => 1 - Math.min(TOP, Math.max(0, flow)) / TOP;
-const dotsOf = (line: readonly Pt[]) => Array.from({ length: 49 }, (_, i) => X0 + ((X1 - X0) * i) / 48).map((ml) => ({ x: px(ml), y: py(flowAt(line, ml)) }));
-const pathOf = (line: readonly Pt[]): string => dotsOf(line).map((q, i) => `${i ? 'L' : 'M'}${(q.x * 100).toFixed(2)},${(q.y * 100).toFixed(2)}`).join('');
-const dropsOf = (s: Sweep) => [smallestUnder(s.sal, CUT), smallestUnder(s.none, CUT)];
-/** The chart as its words see it (point-name.ts). */
-export const plotOf = (s: Sweep): Plot => ({ curves: [dotsOf(s.none), dotsOf(s.sal)], cut: py(CUT), none: py(flowAt(s.none, 1250)), sal: py(flowAt(s.sal, X1)),
-  drops: dropsOf(s).filter((v) => typeof v === 'number').map(px) });
-/** Where a curve comes down to the published line: a line from there to the axis and the volume beside it. */
-function Crossing({ ml, tied, bare }: { ml: number | 'all' | 'none'; tied?: boolean; bare: boolean }) {
-  if (typeof ml !== 'number') return null;
-  const at = { ...pct(px(ml)), '--y': `${(py(CUT) * 100).toFixed(2)}%` } as CSSProperties;
-  return <span className="gr-cross fade-in" data-tied={tied ? '' : undefined} style={at}>{bare ? null : <b>{ml.toLocaleString('en-US')} mL</b>}</span>;
+const X0 = SWEEP_ML[0], X1 = SWEEP_ML.at(-1)!;
+const X_TICKS = [300, 600, 900, 1200, 1500];
+const px = (ml: number): number => (ml - X0) / (X1 - X0);
+/** The flow axis ends at 400 unless a small graft reads above it. */
+const topOf = (s: Sweep | null): number => (s && s.none[0]!.flow <= 400 ? 400 : 600);
+const py = (flow: number, top: number): number => 1 - Math.min(top, Math.max(0, flow)) / top;
+const dotsOf = (line: readonly Pt[], top: number) => Array.from({ length: 49 }, (_, i) => X0 + ((X1 - X0) * i) / 48).map((ml) => ({ x: px(ml), y: py(flowAt(line, ml), top) }));
+const pathOf = (line: readonly Pt[], top: number): string => dotsOf(line, top).map((q, i) => `${i ? 'L' : 'M'}${(q.x * 100).toFixed(2)},${(q.y * 100).toFixed(2)}`).join('');
+/** The chart as the point's name sees it (point-name.ts): the curves, the line, and where each curve crosses it. */
+export const plotOf = (s: Sweep): Plot => {
+  const top = topOf(s), at = [smallestUnder(s.sal, CUT), smallestUnder(s.none, CUT)];
+  return { curves: [dotsOf(s.none, top), dotsOf(s.sal, top)], cut: py(CUT, top), marks: at.filter((v) => typeof v === 'number').map(px) };
+};
+const spotAt = (x: number, top: number): CSSProperties => ({ ...pct(px(x)), '--y': `${(py(CUT, top) * 100).toFixed(2)}%` } as CSSProperties);
+/** The smallest graft under the line, as the big number over the chart; its curve's stroke stands beside what it is. */
+function Smallest({ ml, tied, label }: { ml: number | 'all' | 'none' | null; tied?: boolean; label: string }) {
+  return (
+    <div className="gr-best">
+      <span className="gr-v">{typeof ml === 'number' ? <><b data-tabular="">{ml.toLocaleString('en-US')}</b><small>mL</small></>
+        : <b>{ml === 'all' ? WORDS.anySize : ml === 'none' ? WORDS.noSize : DASH}</b>}</span>
+      <span className="gr-k"><i className="gr-stroke" data-tied={tied ? '' : undefined} />{label}</span>
+    </div>
+  );
 }
 /** This graft on the chart: a point on the curve of its treatment, or its own worked-out flow when it is on neither. All settled, as the curves are. */
 function useThisGraft(sweep: Sweep | null, on: boolean) {
@@ -131,45 +136,45 @@ function useThisGraft(sweep: Sweep | null, on: boolean) {
   return { ml, flow };
 }
 function SizeView({ sweep, side, on }: { sweep: Sweep | null; side: boolean; on: boolean }) {
-  const me = useThisGraft(sweep, on), red = me.flow != null && Math.round(me.flow) >= CUT;
+  const me = useThisGraft(sweep, on), top = topOf(sweep), red = me.flow != null && Math.round(me.flow) >= CUT;
   const ans = sweep && answerOf(sweep), plot = useMemo(() => sweep && plotOf(sweep), [sweep]);
-  const spot = plot && me.flow != null ? nameSpot(plot, px(me.ml), py(me.flow)) : null, moved = !!plot && me.flow != null && coversName(plot, px(me.ml), py(me.flow));
+  const spot = plot && me.flow != null ? nameSpot(plot, px(me.ml), py(me.flow, top)) : null;
+  const name = me.flow == null ? WORDS.thisGraft : `${WORDS.thisGraft}, ${me.flow.toFixed(0)}`;
+  const said = ans ? `Portal flow by graft volume. ${ans.lead}${ans.rest}${me.flow == null ? '' : ` This graft, ${me.ml} mL: ${me.flow.toFixed(0)} mL/min/100 g.`}` : WORDS.working;
+  const ticks = [0, 200, 400, 600].filter((y) => y <= top && (!side || y !== 200));
   return (
     <>
-      <p className="gr-answer" aria-live="polite">{ans ? <><b>{ans.lead}</b>{ans.rest}</> : WORDS.working}</p>
-      <div className="gr-plot" role="img" aria-label={ans ? `Portal flow by graft volume. ${ans.lead}${ans.rest}` : WORDS.working}>
-        <span className="gr-cap">{side ? 'Portal flow, mL/min/100 g' : 'Portal flow into the graft, mL/min/100 g'}</span>
+      <div className="gr-pair">
+        <Smallest ml={sweep && smallestUnder(sweep.none, CUT)} label={WORDS.smallest} />
+        <Smallest ml={sweep && smallestUnder(sweep.sal, CUT)} tied label={WORDS.smallestTied} />
+      </div>
+      <div className="gr-plot" role="img" aria-label={said}>
+        <span className="gr-cap">Portal flow, mL/min/100 g</span>
         <div className="gr-field">
-          <i className="gr-over" style={{ height: `${(py(CUT) * 100).toFixed(2)}%` }} />
-          {Y_TICKS.filter((y) => !side || y !== 200).map((y) => <span key={y} className="gr-y" style={pct(py(y))}>{y}</span>)}
-          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            {Y_TICKS.map((y) => <path key={y} className="gr-grid" d={`M0,${py(y) * 100}H100`} vectorEffect="non-scaling-stroke" />)}
-            <path className="gr-cutline" d={`M0,${py(CUT) * 100}H100`} vectorEffect="non-scaling-stroke" />
-            <g className="gr-lines" data-on={sweep ? '' : undefined}>
+          <div className="gr-lines" data-on={sweep ? '' : undefined}>
+            <i className="gr-over" style={{ height: `${(py(CUT, top) * 100).toFixed(2)}%` }} />
+            {ticks.map((y) => <span key={y} className="gr-y" style={pct(py(y, top))}>{y}</span>)}
+            <span className="gr-y gr-y-cut" style={pct(py(CUT, top))}>{CUT}</span><span className="gr-cutword">Too much flow</span>
+            <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+              <path className="gr-cutline" d={`M0,${py(CUT, top) * 100}H100`} vectorEffect="non-scaling-stroke" />
               {sweep ? <>
-                <path className="gr-line gr-line-sal" d={pathOf(sweep.sal)} vectorEffect="non-scaling-stroke" />
-                <path className="gr-line" d={pathOf(sweep.none)} vectorEffect="non-scaling-stroke" />
+                <path className="gr-line gr-line-sal" d={pathOf(sweep.sal, top)} vectorEffect="non-scaling-stroke" />
+                <path className="gr-line" d={pathOf(sweep.none, top)} vectorEffect="non-scaling-stroke" />
               </> : null}
-            </g>
-          </svg>
-          <span className="gr-y gr-y-cut" style={pct(py(CUT))}>{CUT}</span>{side ? null : <span className="gr-cutword">Too much flow</span>}
-          {sweep ? <>
-            <span className="gr-name" data-off={moved && !side ? '' : undefined} style={pct(py(flowAt(sweep.none, 1250)))}>Nothing done</span>
-            {side ? null : <span className="gr-name gr-name-left" data-off={moved ? undefined : ''} aria-hidden="true">Nothing done</span>}
-            <span className="gr-name gr-name-sal" style={pct(py(flowAt(sweep.sal, X1)))}>{side ? 'Ligated' : 'Splenic artery ligated'}</span>
-            <Crossing ml={smallestUnder(sweep.sal, CUT)} tied bare={side} /><Crossing ml={smallestUnder(sweep.none, CUT)} bare={side} />
-          </> : null}
+            </svg>
+            {sweep ? ([['sal', true], ['none', false]] as const).map(([k, tied]) => {
+              const ml = smallestUnder(sweep[k], CUT);
+              return typeof ml === 'number' ? <i key={k} className="gr-x" data-tied={tied ? '' : undefined} style={spotAt(ml, top)} /> : null;
+            }) : null}
+          </div>
+          <p className="gr-working" {...fadeAttrs(!sweep)}>{WORDS.working}</p>
           <i className="gr-at" data-on={me.flow != null ? '' : undefined} style={at(px(me.ml || X0))}>
-            <i className="gr-at-y" style={{ transform: `translateY(${(py(me.flow ?? 0) * 100).toFixed(2)}%)` }}><i className="gr-here" />
-              {SPOT_IDS.map((id) => <span key={id} className="gr-here-t" data-at={id} data-on={!side && spot === id ? '' : undefined} aria-hidden="true">This graft</span>)}</i>
+            <i className="gr-at-y" style={{ transform: `translateY(${(py(me.flow ?? 0, top) * 100).toFixed(2)}%)` }}><i className="gr-here" />
+              {SPOT_IDS.map((id) => <span key={id} className="gr-here-t" data-at={id} data-on={spot === id ? '' : undefined} data-red={red ? '' : undefined} aria-hidden="true">{name}</span>)}</i>
           </i>
         </div>
         <div className="gr-xs">{X_TICKS.filter((_, i) => !side || i % 2 === 0).map((x) => <span key={x} style={pct(px(x))}>{x.toLocaleString('en-US')}</span>)}</div>
         <span className="gr-cap gr-cap-x">Graft volume, mL</span>
-      </div>
-      <div className="gr-fig gr-this" data-red={red ? '' : undefined}>
-        <span className="gr-k">This graft</span><span className="gr-v"><G as="b" data-tabular="" text={(v) => v.ml.toLocaleString('en-US')} /><small className="gr-gap">mL</small>
-          <b className="gr-this-f" data-tabular="">{me.flow?.toFixed(0) ?? DASH}</b><small>mL/min/100 g</small></span>
       </div>
     </>
   );
@@ -202,7 +207,7 @@ function GraftBody({ side = false, noteAside = false }: PaneIn) {
         <div className="gr-views">
           {TAB_IDS.map((id) => <div key={id} className="gr-view" data-view={id} data-on={id === tab ? '' : undefined} aria-hidden={id === tab ? undefined : true} inert={id !== tab}>{views[id]}</div>)}
         </div>
-        <div className="gr-note" {...fadeAttrs(!noteAside, 'y')}><p className="fade-in">{failed ? WORDS.failed : tab === 'options' ? WORDS.optionsLine : WORDS.line}</p></div>
+        <div className="gr-note" data-view={tab} {...fadeAttrs(!noteAside, 'y')}><p className="fade-in">{failed ? WORDS.failed : tab === 'options' ? WORDS.optionsLine : WORDS.line}</p></div>
       </div>
     </div>
   );

@@ -9,9 +9,11 @@ Traits (keep every one):
   portal trunk, ascites and albumin stay. The shunt is made on a graft only (6 mm); in a patient's own liver the same tract is a DIPS, and each row says so when asked for the wrong one.
 - **The Liver graft card**: volume (300 to 1,200 mL), three ratios, recipient weight (40 to 130 kg), one line saying what the figure draws and what the model changes, the way to Tests, Remove (the patient's own liver back).
   The liver's own card links to it while a graft is in.
-- **Tests > Graft**, three views at one height. Now: four readings on rulers with their published lines, then PV minus IVC, hepatic artery flow and the share shunted, each with what it was before the last
-  inflow change. Options: seven ways to lower the inflow, each worked out on this patient; a row pressed is done. How much liver: the smallest graft under the flow line, and the curve it comes from.
-- The four lines are facts (`src/clinical/facts.ts`, `graft.*`): portal flow 250 mL/min/100 g, portal pressure 15 mmHg, graft-to-recipient weight ratio 0.8%, graft-to-spleen volume ratio 0.70.
+- **Tests > Graft**, three views at one height. **Now** is one table (his pick "A" of the 1 Jan 2027 mocks, "easier to read"): a line saying how many targets are missed; Before (after an inflow change), Now and
+  **Target** (his word for it, not "Limit": "What's a limit?") for the four readings, a missed one marked High, Small or Low (red only past a high target); then PV minus IVC, hepatic artery flow and the share
+  shunted under "No published target". **Options**: seven ways to lower the inflow, each worked out on this patient; a row pressed is done. He kept this table as it was ("keep treatment as table don't change").
+  **How much liver**: the two smallest grafts as large numbers over the chart they are read from.
+- The four targets are facts (`src/clinical/facts.ts`, `graft.*`): portal flow 250 mL/min/100 g, portal pressure 15 mmHg, graft-to-recipient weight ratio 0.8%, graft-to-spleen volume ratio 0.70.
 - **Said on screen**: size alone (belly closed, no graft injury), a hepatic artery that reads about twice the published flow, and that a tied splenic
   artery still feeds the spleen by collaterals where a splenectomy takes it all (engine `SPLENIC_TIE`, 1 Jan 2027).
 - **The figure** (his words, 31 Dec, 9:57 PM ET: "it's not showing a visual of the graft"): a right lobe with a cut face, sized by the cube root of its volume (900 mL is the lobe's own size), named Graft. The left and
@@ -23,9 +25,10 @@ Traits (keep every one):
   or hemiportocaval shunt in Treat, and neither in Search, unless Settings > Figure > Model > Living-donor graft is on (off by default), or the patient has a graft or came with one. One rule: `src/ui/graft/shown.ts`.
   Splenic artery ligation is not hidden: looked into and offered to every patient (1 Jan 2027, his card "Fix the model, then offer it").
 - **Menu > Patients > Transplant > Living-donor transplant**: the decompensated patient with a 600 mL graft in. The app makes it from the engine's preset (`src/ui/patients/catalog.ts`); Remove the graft gives the recipient's own cirrhotic liver.
-- **How much liver**: the chart fills the card, the part over 250 is shaded, each curve's crossing drops a line to its volume. Every "ligation" says splenic artery. This graft is **a point on its curve** (his words, 1 Jan:
-  "why 'this graft' is a vertical line i don't get it"), worked out to rest as the curves are, never the live reading; its name is printed clear of the lines (`point-name.ts`) and the row under the chart has the point's colour and the same number.
-  A treatment on neither curve (a shunt, an embolization, a splenectomy) has its own run.
+- **How much liver** (his pick "do cleaner chart", 1 Jan 2027): no answer paragraph, no row under the chart, no names on the curves and no lines dropped to the axis (their two volumes printed over each other).
+  Over the chart, the smallest graft with nothing done and with the splenic artery ligated, each beside its curve's stroke. On it, the part over 250 shaded and named "Too much flow", a dot where each curve crosses,
+  and this graft as **a point on its curve** (his words, 1 Jan: "why 'this graft' is a vertical line i don't get it") named with its flow, worked out to rest as the curves are, never the live reading; the name is
+  placed clear of the curves and the words (`point-name.ts`). A treatment on neither curve (a shunt, an embolization, a splenectomy) has its own run.
 - The weight is the app's own number: the model has none. It is not saved and not in History.
 - On a graft the direct shunt is named Hemiportocaval shunt on its card, in Changes and on the figure, and IR shows its width in place of the TIPS target.
 - A phone on its side: every view stands in two columns and nothing scrolls.
