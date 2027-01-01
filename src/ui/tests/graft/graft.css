@@ -86,7 +86,7 @@
 .gr-xs span:last-child { transform: translateX(-85%); }
 .gr-name { position: absolute; transition: opacity var(--d-small) var(--ease); right: 0; top: var(--x); transform: translateY(calc(-100% - 3px)); font: 600 var(--gr-small)/1.2 var(--ui); color: var(--text); }
 .gr-name[data-off] { opacity: 0; }
-.gr-name-left { right: auto; left: 15%; top: 15%; transform: none; }
+.gr-name-left { right: auto; left: 14%; top: 15%; transform: none; }
 .gr-name-sal { color: var(--text-2); transform: translateY(5px); }
 .gr-at, .gr-at-y { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease); }
 /* (this graft: a point on its curve, its name clear of the lines: beside it, over it, or under the lower curve) */
