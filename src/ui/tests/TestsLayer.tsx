@@ -12,7 +12,9 @@ import { useUi } from '../ui-store.ts';
 import { layoutOf, cardScale } from '../layout/card-rules.ts';
 import { useTests, clearTestsFocus, takeTestsFocus } from './store.ts';
 import { PaneHost } from './Cv.tsx';
-import { TABS, PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
+import { PANE_ORDER, shortName, tinyName, PANES, type PaneId } from './panes.ts';
+import { tabsNow, useTabs } from './pane-shown.ts';
+import { useGraftShown } from '../graft/shown.ts';
 import { sideVars, sidewaysWidth, HEAD_H, PEEK_H } from './place.ts';
 import { fitPlace, fillsRoom, AROUND } from './pane-need.ts';
 import { setTestsPlace } from './room.ts';
@@ -237,7 +239,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
     const api: TabSwipeApi<PaneId> = {
       tag: 'tests-swipe', scrollers: false,
       enabled: () => swipeOn(live.current),
-      tabs: () => TABS,
+      tabs: tabsNow,
       open: () => live.current.pane,
       ready: (id) => !need(id),
       width: () => bodyW.current,
@@ -287,6 +289,8 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
 
   // ── what is in the body: the pane on show, a second instrument, a pane being built, the swipe's neighbour, and panes fading out, each in the dock's fixed order ──
   const status = useTestsStatus();
+  const tabs = useTabs(), graft = useGraftShown();
+  useLayoutEffect(() => { if (!graft) useTests.getState().leave('graft'); }, [graft]);   // (its patient has gone, or the switch: the first tab takes its place)
   const slots: { id: PaneId; cls: string; leaver?: number }[] = [];
   const add = (id: PaneId, cls: string, leaver?: number) => { if (!slots.some((s) => s.id === id)) slots.push({ id, cls, leaver }); };
   add(swap.shown, `active${swap.landed === swap.shown ? ' landed' : ''}`);
@@ -317,7 +321,7 @@ export function TestsLayer({ away = false }: { away?: boolean }) {
   // the sizes the dock hands its panes (dock.js sizeObserver: --plot-h, --square-size on the workspace)
   const card = { ['--plot-h' as string]: `${vars.plot}px`, ['--square-size' as string]: `${vars.square}px`, ['--instrument-w' as string]: `${place.rect.w}px` } as CSSProperties;
   const slotOf = (id: PaneId) => (split && second === id ? 2 : 1);
-  const tabItems: TabItem[] = TABS.map((id) => {
+  const tabItems: TabItem[] = tabs.map((id) => {
     const on = tab === id || (split && second === id);
     const icon = (TAB_ICONS as Record<string, string>)[id]!;
     return { id, label: shortName(id), short: tinyName(id), icon, title: PANES[id].name, selected: on, slot: on && split && second ? String(slotOf(id)) : '', controls: `pane-${id}` };

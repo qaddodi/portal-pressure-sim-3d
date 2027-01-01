@@ -9,6 +9,7 @@ import { expand, nearWord, norm } from '../search/words.ts';
 export const GROUP_WHERE: Record<string, string> = {
   Yours: 'Made from your readings', Normal: 'No added resistance', 'Prehepatic': 'Before the liver', Presinusoidal: 'In the portal tracts',
   Sinusoidal: 'In the sinusoids', Postsinusoidal: 'At the central veins', 'Posthepatic': 'Hepatic veins and IVC', Cardiac: 'The right heart',
+  Transplant: 'A new liver in the recipient’s circulation',
 };
 
 /** menu.js fold: lower case, no accents, letters and digits only, so "Prehepatic" and "prehepatic" match each other. */

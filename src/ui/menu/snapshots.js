@@ -3,6 +3,8 @@
 // along PATH for every patient, with HVPG, portal pressure, portal flow (L/min) and ascites (L).
 export const PATH = [["INT","Gut"],["SMV","SMV"],["CONF","Portal v."],["SIN_R","Sinusoids"],["CV_R","Central v."],["RHV","Hepatic v."],["IVCS","IVC"],["RA","RA"]];
 export const SNAPSHOTS = {
+  "ldlt":{"P":[23.1,19,17.9,16.2,11.8,10.2,9.6,7.4],"hvpg":5,"pv":17.9,"pvFlow":1.83,"ascites":2.1,
+    "fp":{"pv":17.9,"whvp":15.3,"fhvp":10.3,"ra":7.4,"ivc":9.6,"ppg":8.3,"hvpg":5,"asc":2053,"saag":2,"tp":1.4,"lsm":15.1}},
   "healthy":{"P":[12,9,7.8,7,4.8,4.1,3.5,3],"hvpg":2.4,"pv":7.8,"pvFlow":1.09,"ascites":0,"fp":{"pv":7.8,"whvp":6.5,"fhvp":4.1,"ra":3,"ivc":3.5,"ppg":4.3,"hvpg":2.4,"asc":0,"saag":2.5,"tp":2.5,"lsm":5}},
   "postprandial":{"P":[14.8,10.7,9,7.9,5,4.1,3.3,2.7],"hvpg":3.2,"pv":9,"pvFlow":1.65,"ascites":0,"fp":{"pv":9,"whvp":7.3,"fhvp":4.1,"ra":2.7,"ivc":3.3,"ppg":5.7,"hvpg":3.2,"asc":0,"saag":2.3,"tp":2.8,"lsm":5.4}},
   "pvt-acute":{"P":[32.2,31.5,31.2,6.1,4.3,3.7,3.2,2.7],"hvpg":2.1,"pv":31.2,"pvFlow":0,"ascites":0,"fp":{"pv":31.2,"whvp":5.8,"fhvp":3.7,"ra":2.7,"ivc":3.2,"ppg":28,"hvpg":2.1,"asc":0,"saag":3.4,"tp":0.9,"lsm":5}},

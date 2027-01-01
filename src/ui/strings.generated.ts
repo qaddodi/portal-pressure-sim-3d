@@ -1731,6 +1731,12 @@ export const UI = {
    "group": "Cardiac",
    "label": "Constrictive pericarditis",
    "days": 60
+  },
+  {
+   "id": "ldlt",
+   "group": "Transplant",
+   "label": "Living-donor transplant",
+   "days": 540
   }
  ],
  "looks": [

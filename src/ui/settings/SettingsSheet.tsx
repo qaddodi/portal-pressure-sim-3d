@@ -10,7 +10,7 @@ import { useSurfaceMode } from '../surface/mode.ts';
 import { Fade } from '../fade.tsx';
 import { useSettingsTab, setSettingsTab } from './open-tab.ts';
 import { figureDpr } from '../../scene/quality.ts';
-import { DEPTH_ROWS, BUILD_PILL_ROW, WORDS_TOP_ROW } from './depth-rows.ts';
+import { DEPTH_ROWS, BUILD_PILL_ROW, GRAFT_ROW, WORDS_TOP_ROW } from './depth-rows.ts';
 import { needsMotionAsk } from '../../scene/camera/tilt-input.ts';
 import { buildLabel, settingsBuildRow, checkWords, type CheckPhase } from '../shell/build-pill.ts';
 import { checkForUpdateNow } from '../../pwa/update.ts';
@@ -79,6 +79,12 @@ function FigureDetail() {
 function WordsTopRow() {
   const on = useSettings((s) => s.wordsTop);
   return <MenuToggle checked={on} icon={WORDS_TOP_ROW.icon} label={WORDS_TOP_ROW.label} title={WORDS_TOP_ROW.hint} onChange={(v) => useSettings.getState().set('wordsTop', v)} />;
+}
+
+/** Living-donor graft (settings.ts graftTools): the one way to the graft's tab and orders for a patient who has none. */
+function GraftRow() {
+  const on = useSettings((s) => s.graftTools);
+  return <MenuToggle checked={on} icon={GRAFT_ROW.icon} label={GRAFT_ROW.label} sub={GRAFT_ROW.hint} onChange={(v) => useSettings.getState().set('graftTools', v)} />;
 }
 
 /** Preview pill (3D only, preview builds only): the switch for the orange tab at the top edge. The build itself is the first row of Settings (BuildRow), pill shown or not. */
@@ -296,6 +302,7 @@ export function SettingsSheet({ place = 'top' }: { place?: 'top' | 'bar' }) {
           : sec.title === 'Capture' ? <CaptureRow paper={() => setPageId('paper')}>{rows.map(rowOf)}</CaptureRow> : rows.map(rowOf)}
         {sec.title === 'Diagnostics' && preview ? <BuildPillRow /> : null}
         {sec.title === 'Model' ? <MenuItem icon="rewind" label={FR_WORDS.title} kb={FR_WORDS.sub} title={FR_WORDS.hint} onClick={openFromReadings} opens /> : null}
+        {sec.title === 'Model' ? <GraftRow /> : null}
       </MenuGroup>
     );
   };

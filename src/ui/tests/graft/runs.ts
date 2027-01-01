@@ -9,7 +9,7 @@ import { paramsId } from '../ir/curves-model.ts';
 import { graftMl } from '../../graft/transplant.ts';
 import { optionSteps, rowOf, sweepSteps, SWEEP_ML, type OptionRow, type Pt } from './options.ts';
 
-const SETTLE_MS = 450, KEEP = 6;
+const SETTLE_MS = 450, KEEP = 8;
 export interface Sweep { none: Pt[]; sal: Pt[] }
 const kept = new Map<string, unknown>();
 const keep = (k: string, v: unknown): void => { kept.set(k, v); if (kept.size > KEEP) kept.delete(kept.keys().next().value!); };
@@ -21,15 +21,18 @@ function patientId(p: object): string {
   return named.id;
 }
 /** The patient a run stands on, and the day. */
-function keyNow(what: 'options' | 'sweep'): string | null {
+type What = 'options' | 'sweep' | 'here';
+function keyNow(what: What): string | null {
   const p = paramsNow(), f = latest.frame;
   if (!p || !f) return null;
   const day = Number.isFinite(f.day) ? Math.floor(f.day as number) : 0;
-  return `${what}|${day}|${what === 'options' ? p.liverSize : ''}|${patientId(p)}`;
+  const here = what === 'here' ? `${p.liverSize}|${p.splenicRx}|${p.dips.on ? p.dips.d : 0}` : what === 'options' ? p.liverSize : '';
+  return `${what}|${day}|${here}|${patientId(p)}`;
 }
 
+const STEPS = { options: optionSteps, sweep: sweepSteps, here: () => [{ params: {}, restart: true }] };
 /** The answer for the patient now, or null while it is worked out. `on`: the view is the one shown. */
-function useRun<T>(what: 'options' | 'sweep', on: boolean, work: (states: { fp: unknown }[], ml: number) => T | null): { got: T | null; failed: boolean } {
+function useRun<T>(what: What, on: boolean, work: (states: { fp: unknown }[], ml: number) => T | null): { got: T | null; failed: boolean } {
   const key = useEngine((s) => { void s.frames; return keyNow(what); });
   const [, landed] = useState(0), [failed, setFailed] = useState<string | null>(null);
   useEffect(() => {
@@ -39,7 +42,7 @@ function useRun<T>(what: 'options' | 'sweep', on: boolean, work: (states: { fp: 
       try {
         const snap = ((await engine().request({ type: 'snapshot' })) as { snap?: unknown }).snap;
         if (!live || !snap) return;
-        const states = await sideRun(what === 'options' ? optionSteps() : sweepSteps(), snap);
+        const states = await sideRun(STEPS[what](), snap);
         const r = states && work(states, graftMl(paramsNow()));
         if (r) keep(key, r);
         if (live) { if (r) landed((n) => n + 1); else setFailed(key); }
@@ -56,3 +59,5 @@ export const useSweep = (on: boolean) => useRun<Sweep>('sweep', on, (states) => 
   const pts = all(states.map((s, i) => { const ml = SWEEP_ML[i % SWEEP_ML.length]!, r = rowOf(s.fp, ml); return r && { ml, flow: r.flow }; }));
   return pts && { none: pts.slice(0, SWEEP_ML.length), sal: pts.slice(SWEEP_ML.length) };
 });
+/** This graft's own worked-out flow, for a treatment that is on neither curve (a shunt, an embolization). */
+export const useHere = (on: boolean) => useRun<OptionRow>('here', on, (states, ml) => rowOf(states[0]?.fp, ml));

@@ -12,6 +12,7 @@ import { PATIENT_FAILED } from '../shell/words.ts';
 import { timeline, patientLabel } from '../timeline/index.ts';
 import { useCompare } from '../compare/store.ts';
 import { isYours, syncYours } from '../readings/yours.ts';
+import { engineIdOf, madeParams } from './catalog.ts';
 import { replayYoursSteps } from './steps.ts';
 import { switchBegins, switchLands, switchEnds, keepPart, beginNavigation } from './switching.ts';
 import { isHistory } from '../histories/meta.ts';
@@ -51,15 +52,17 @@ export async function loadPatient(id: string, opt: LoadOpts = {}): Promise<boole
     if (yours) await syncYours();
     // (overtaken while the saved list was told: no newer load has begun, so the numbers stop rolling)
     if (!isCurrent()) { if (gen === loadGen) switchEnds(); keep?.switchKeep.replaced(); return false; }
-    params = (await engine().request<{ type: 'presetLoaded'; id: string; params: Params }>({ type: 'preset', id })).params;
+    params = (await engine().request<{ type: 'presetLoaded'; id: string; params: Params }>({ type: 'preset', id: engineIdOf(id) })).params;
   } catch (e) {
     if (gen === loadGen) { switchEnds(); useShell.getState().say(PATIENT_FAILED, 'bad'); keep?.switchKeep.ended(); } else keep?.switchKeep.replaced();
     console.error(e);
     return false;
   }
   if (gen !== loadGen || !isCurrent()) { if (gen === loadGen) switchEnds(); keep?.switchKeep.replaced(); return false; }
-  params = sanitizeParams(params);   // (the figure reads this copy: it holds the clamped set the worker holds, audit W4)
+  const made = madeParams(id, params);
+  params = sanitizeParams(made ?? params);   // (the figure reads this copy: it holds the clamped set the worker holds, audit W4)
   setParams(params); presetStarted(id, params as Parameters<typeof presetStarted>[1]);   // (the patient's own settings: the engine store keeps them, and Treat's change history starts from them)
+  if (made) sendParams(params, { replace: true, settle: true });   // (the app's own patient: its preset is in the model, its changes go on now, settled)
   if (yours) replayYoursSteps(id);   // (what happened after its family made it: volume kept, a TIPS put on; once, on the patient just loaded, so opening it again never adds the volume twice)
   setPresetId(id);
   useShell.getState().setPatientId(id);
@@ -88,7 +91,7 @@ export async function putPatientBack(): Promise<boolean> {
   if (isHistory(id)) return putHistoryBack(id);
   const settings = patient.params == null ? null : structuredClone(patient.params);
   if (isYours(id)) await syncYours();
-  await engine().request({ type: 'preset', id });
+  await engine().request({ type: 'preset', id: engineIdOf(id) });
   if (settings != null) sendParams(settings, { replace: true, settle: true });
   return true;
 }

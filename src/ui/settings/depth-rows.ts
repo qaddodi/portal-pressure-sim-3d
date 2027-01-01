@@ -24,6 +24,13 @@ export const BUILD_PILL_ROW = {
   updateHint: 'Loads the newest build and comes back to this same screen',
 };
 
+/** Settings › Figure › Model (settings.ts graftTools): the living-donor graft's tab and orders, for any patient (ui/graft/shown.ts). */
+export const GRAFT_ROW = {
+  label: 'Living-donor graft',
+  hint: 'Adds the transplant to Treat and a Graft tab to Tests, for any patient',
+  icon: 'graft',
+};
+
 /** Settings › Look, on a phone or a tablet (settings.ts wordsTop): which card of a talk's slide stands on top. */
 export const WORDS_TOP_ROW = {
   label: 'Teaching card on top',

@@ -1,6 +1,6 @@
 // Tests > Graft (Mohammad's layout A, 31 Dec 2026; docs/approved/liver-graft.md): a living-donor graft's readings against the published lines (Now), the ways
 // to lower its inflow side by side (Options), and the smallest graft that keeps the inflow down (How much liver). The three views stand in one cell.
-import { type CSSProperties, type ReactNode } from 'react';
+import { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { Seg } from '../../surface/Seg.tsx';
 import { Button, Control } from '../../surface/Button.tsx';
 import { I } from '../../shell/icons.tsx';
@@ -17,8 +17,9 @@ import { useView } from '../views.ts';
 import { engineFeed, type Feed } from '../../live/live.ts';
 import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
 import { graftView, inTrouble, placeOf, RULERS, WORDS, type GraftTab, type GraftView, type Ruler, type Readings } from './model.ts';
-import { answerOf, applyOption, arrowOf, flowAt, optionNow, OPTIONS, smallestUnder, SWEEP_ML, type OptionRow, type Pt } from './options.ts';
-import { useOptions, useSweep, type Sweep } from './runs.ts';
+import { answerOf, applyOption, arrowOf, curveOf, flowAt, optionNow, OPTIONS, smallestUnder, SWEEP_ML, type OptionRow, type Pt } from './options.ts';
+import { useHere, useOptions, useSweep, type Sweep } from './runs.ts';
+import { coversName, nameSpot, SPOT_IDS, type Plot } from './point-name.ts';
 import './graft.css';
 
 const G = Live<GraftView>;
@@ -110,16 +111,29 @@ const TOP = 600, X0 = SWEEP_ML[0], X1 = SWEEP_ML.at(-1)!;
 /** The plot's ticks; the small plot of a phone on its side prints every other one. */
 const Y_TICKS = [0, 200, 400, TOP], X_TICKS = [300, 600, 900, 1200, 1500];
 const px = (ml: number): number => (ml - X0) / (X1 - X0), py = (flow: number): number => 1 - Math.min(TOP, Math.max(0, flow)) / TOP;
-const pathOf = (line: readonly Pt[]): string => Array.from({ length: 49 }, (_, i) => X0 + ((X1 - X0) * i) / 48)
-  .map((ml, i) => `${i ? 'L' : 'M'}${(px(ml) * 100).toFixed(2)},${(py(flowAt(line, ml)) * 100).toFixed(2)}`).join('');
+const dotsOf = (line: readonly Pt[]) => Array.from({ length: 49 }, (_, i) => X0 + ((X1 - X0) * i) / 48).map((ml) => ({ x: px(ml), y: py(flowAt(line, ml)) }));
+const pathOf = (line: readonly Pt[]): string => dotsOf(line).map((q, i) => `${i ? 'L' : 'M'}${(q.x * 100).toFixed(2)},${(q.y * 100).toFixed(2)}`).join('');
+const dropsOf = (s: Sweep) => [smallestUnder(s.sal, CUT), smallestUnder(s.none, CUT)];
+/** The chart as its words see it (point-name.ts). */
+export const plotOf = (s: Sweep): Plot => ({ curves: [dotsOf(s.none), dotsOf(s.sal)], cut: py(CUT), none: py(flowAt(s.none, 1250)), sal: py(flowAt(s.sal, X1)),
+  drops: dropsOf(s).filter((v) => typeof v === 'number').map(px) });
 /** Where a curve comes down to the published line: a line from there to the axis and the volume beside it. */
 function Crossing({ ml, tied, bare }: { ml: number | 'all' | 'none'; tied?: boolean; bare: boolean }) {
   if (typeof ml !== 'number') return null;
   const at = { ...pct(px(ml)), '--y': `${(py(CUT) * 100).toFixed(2)}%` } as CSSProperties;
   return <span className="gr-cross fade-in" data-tied={tied ? '' : undefined} style={at}>{bare ? null : <b>{ml.toLocaleString('en-US')} mL</b>}</span>;
 }
-function SizeView({ sweep, side }: { sweep: Sweep | null; side: boolean }) {
-  const ans = sweep && answerOf(sweep);
+/** This graft on the chart: a point on the curve of its treatment, or its own worked-out flow when it is on neither. All settled, as the curves are. */
+function useThisGraft(sweep: Sweep | null, on: boolean) {
+  const key = useLiveSel<GraftView, string>((v) => (v ? `${v.ml}|${curveOf(paramsNow()) ?? 'own'}` : ''));
+  const [size, curve] = key.split('|'), ml = Number(size), own = useHere(on && curve === 'own').got;
+  const flow = !key ? null : curve === 'own' ? own?.flow ?? null : sweep && flowAt(sweep[curve as 'none' | 'sal'], ml);
+  return { ml, flow };
+}
+function SizeView({ sweep, side, on }: { sweep: Sweep | null; side: boolean; on: boolean }) {
+  const me = useThisGraft(sweep, on), red = me.flow != null && Math.round(me.flow) >= CUT;
+  const ans = sweep && answerOf(sweep), plot = useMemo(() => sweep && plotOf(sweep), [sweep]);
+  const spot = plot && me.flow != null ? nameSpot(plot, px(me.ml), py(me.flow)) : null, moved = !!plot && me.flow != null && coversName(plot, px(me.ml), py(me.flow));
   return (
     <>
       <p className="gr-answer" aria-live="polite">{ans ? <><b>{ans.lead}</b>{ans.rest}</> : WORDS.working}</p>
@@ -140,22 +154,23 @@ function SizeView({ sweep, side }: { sweep: Sweep | null; side: boolean }) {
           </svg>
           <span className="gr-y gr-y-cut" style={pct(py(CUT))}>{CUT}</span>{side ? null : <span className="gr-cutword">Too much flow</span>}
           {sweep ? <>
-            <span className="gr-name" style={pct(py(flowAt(sweep.none, 1250)))}>Nothing done</span>
+            <span className="gr-name" data-off={moved && !side ? '' : undefined} style={pct(py(flowAt(sweep.none, 1250)))}>Nothing done</span>
+            {side ? null : <span className="gr-name gr-name-left" data-off={moved ? undefined : ''} aria-hidden="true">Nothing done</span>}
             <span className="gr-name gr-name-sal" style={pct(py(flowAt(sweep.sal, X1)))}>{side ? 'Ligated' : 'Splenic artery ligated'}</span>
             <Crossing ml={smallestUnder(sweep.sal, CUT)} tied bare={side} /><Crossing ml={smallestUnder(sweep.none, CUT)} bare={side} />
           </> : null}
-          <G as="i" className="gr-at" attrs={(v) => ({ 'data-far': v.ml >= 700 ? '' : undefined })} style={(v) => at(px(v.ml))}>
-            <G as="i" className="gr-at-y" style={(v) => ({ transform: `translateY(${(py(v.now.flow) * 100).toFixed(2)}%)` })}><i className="gr-here" />
-              {side ? null : <span className="gr-here-t">This graft</span>}</G>
-          </G>
+          <i className="gr-at" data-on={me.flow != null ? '' : undefined} style={at(px(me.ml || X0))}>
+            <i className="gr-at-y" style={{ transform: `translateY(${(py(me.flow ?? 0) * 100).toFixed(2)}%)` }}><i className="gr-here" />
+              {SPOT_IDS.map((id) => <span key={id} className="gr-here-t" data-at={id} data-on={!side && spot === id ? '' : undefined} aria-hidden="true">This graft</span>)}</i>
+          </i>
         </div>
         <div className="gr-xs">{X_TICKS.filter((_, i) => !side || i % 2 === 0).map((x) => <span key={x} style={pct(px(x))}>{x.toLocaleString('en-US')}</span>)}</div>
         <span className="gr-cap gr-cap-x">Graft volume, mL</span>
       </div>
-      <G as="div" className="gr-fig gr-this" attrs={(v) => ({ 'data-red': Math.round(v.now.flow) >= CUT ? '' : undefined })}>
+      <div className="gr-fig gr-this" data-red={red ? '' : undefined}>
         <span className="gr-k">This graft</span><span className="gr-v"><G as="b" data-tabular="" text={(v) => v.ml.toLocaleString('en-US')} /><small className="gr-gap">mL</small>
-          <G as="b" className="gr-this-f" data-tabular="" text={(v) => v.now.flow.toFixed(0)} /><small>mL/min/100 g</small></span>
-      </G>
+          <b className="gr-this-f" data-tabular="">{me.flow?.toFixed(0) ?? DASH}</b><small>mL/min/100 g</small></span>
+      </div>
     </>
   );
 }
@@ -175,7 +190,7 @@ function GraftBody({ side = false, noteAside = false }: PaneIn) {
   const [tab, setTab] = useView<GraftTab>('graft', 'now', TAB_IDS);
   const options = useOptions(has && tab === 'options'), sweep = useSweep(has && tab === 'size');
   const failed = tab === 'options' ? options.failed : tab === 'size' && sweep.failed;
-  const views: Record<GraftTab, ReactNode> = { now: <NowView />, options: <OptionsView rows={options.got} side={side} />, size: <SizeView sweep={sweep.got} side={side} /> };
+  const views: Record<GraftTab, ReactNode> = { now: <NowView />, options: <OptionsView rows={options.got} side={side} />, size: <SizeView sweep={sweep.got} side={side} on={has && tab === 'size'} /> };
   return (
     <div className="gr" data-pane="graft" data-side={side ? '' : undefined} data-has={has ? '' : undefined}>
       <div className="gr-none" {...fadeAttrs(!has)} inert={has}>

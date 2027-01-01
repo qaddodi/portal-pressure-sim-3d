@@ -8,7 +8,7 @@ import { GRAFT_ML, HEMI_MM, dipsName, graftMl, isGraft, removeGraft, setGraftMl,
 import { weightRatio } from '../src/ui/graft/recipient.ts';
 import { inflowOnly } from '../src/ui/graft/was.ts';
 import { RULERS, inTrouble, placeOf } from '../src/ui/tests/graft/model.ts';
-import { OPTIONS, SWEEP_ML, answerOf, applyOption, flowAt, optionNow, optionSteps, rowOf, smallestUnder, sweepSteps, type OptionRow } from '../src/ui/tests/graft/options.ts';
+import { OPTIONS, SWEEP_ML, answerOf, applyOption, curveOf, flowAt, optionNow, optionSteps, rowOf, smallestUnder, sweepSteps, type OptionRow } from '../src/ui/tests/graft/options.ts';
 import { activeInterventions } from '../src/ui/action/changes.ts';
 import { Vector3 } from 'three';
 import { PRESETS } from '../src/engine/hales/portal/scenario.js';
@@ -16,6 +16,17 @@ import { setParams } from '../src/engine/store.ts';
 import { currentParams, presetStarted, updateParams } from '../src/ui/action/params.ts';
 import { procedures, type Env } from '../src/ui/treat/orders.ts';
 import { TOAST_WORDS } from '../src/ui/treat/toast-words.ts';
+import { useSettings } from '../src/state/settings.ts';
+import { beforeMade, engineIdOf, madeParams, patientDef } from '../src/ui/patients/catalog.ts';
+import { isCustomCase } from '../src/ui/action/case-name.ts';
+import { orderShown } from '../src/ui/treat/orders.ts';
+import { commandOffered } from '../src/ui/treat/palette-orders.ts';
+import { coversName, nameSpot, type Plot } from '../src/ui/tests/graft/point-name.ts';
+import { paneShown, tabsNow } from '../src/ui/tests/pane-shown.ts';
+import { useTests } from '../src/ui/tests/store.ts';
+import { UI } from '../src/ui/strings.generated.ts';
+import { setPresetId } from '../src/engine/store.ts';
+import { takeGraftOut } from '../src/ui/graft/own-liver.ts';
 import { graftPoint, graftScale, RIGHT_LOBE_ML } from '../src/scene/organs/graft-cut.ts';
 import { graftHides, setGraftFigure } from '../src/scene/vessels/graft-vessels.ts';
 import { organStation, splenicLines, tieStation } from '../src/scene/labels/surgery-names.ts';
@@ -91,6 +102,52 @@ test('How much liver answers in a sentence that says which artery is ligated', (
 
 test('every size the slider offers is a graft and reads back as itself', () => {
   for (let ml: number = GRAFT_ML.min; ml <= GRAFT_ML.max; ml += GRAFT_ML.step) { const p = setGraftMl(sick(), ml); assert.equal(graftMl(p), ml); assert.equal(isGraft(p), true); }
+});
+
+const ORDERS = ['ldlt', 'spleen3', 'hemi'];
+const start = (id: string) => { const p = patientDef(id)!.apply(defaultParams()); setParams(p); presetStarted(id, p); setPresetId(id); return p; };
+const offered = () => [paneShown('graft'), tabsNow().includes('graft'), ...ORDERS.map(orderShown),
+  commandOffered('Treat', 'Living-donor transplant'), commandOffered('Treat', 'Splenic artery ligation'), commandOffered('Treat', 'Hemiportocaval shunt')];
+test('the graft is out of Tests, Treat and Search until its switch is on or the patient has one', () => {
+  start('cirr-decomp');
+  assert.deepEqual(new Set(offered()), new Set([false]), 'a learner with no graft sees none of it');
+  assert.ok(['tips', 'spleen1', 'spleen2', 'dips'].every(orderShown), 'the other orders stand');
+  useSettings.getState().setUnsaved({ graftTools: true });
+  assert.deepEqual(new Set(offered()), new Set([true]), 'the switch');
+  useSettings.getState().setUnsaved({ graftTools: false });
+  updateParams((p) => transplant(p));
+  assert.deepEqual(new Set(offered()), new Set([true]), 'a patient with a graft');
+  useTests.setState({ pane: 'graft', second: null, open: false });
+  start('healthy'); useTests.getState().leave('graft');
+  assert.equal(useTests.getState().pane, 'profile'); assert.equal(useTests.getState().open, false);
+  assert.deepEqual(new Set(offered()), new Set([false]), 'and it goes with them');
+});
+test('the list’s transplant recipient: the decompensated patient with a graft in, and their own liver behind it', () => {
+  const row = UI.presets.find((x) => x.id === 'ldlt')!, def = patientDef('ldlt')!, from = patientDef(engineIdOf('ldlt'))!;
+  assert.equal(def.label, row.label); assert.equal(def.group, row.group); assert.equal(from.id, 'cirr-decomp');
+  const p = start('ldlt');
+  assert.ok(isGraft(p)); assert.deepEqual(madeParams('ldlt', from.apply(defaultParams())), p); assert.equal(isCustomCase('ldlt', p), false);
+  assert.deepEqual(new Set(offered()), new Set([true]));
+  takeGraftOut();
+  assert.equal(currentParams().cirrhosis, beforeMade('ldlt')!.cirrhosis); assert.ok(!isGraft(currentParams()));
+  assert.deepEqual(new Set(offered()), new Set([true]), 'the graft can be put back');
+  for (const x of UI.presets) assert.ok(patientDef(x.id), x.id);
+  assert.equal(madeParams('healthy', p), null); assert.equal(engineIdOf('healthy'), 'healthy');
+});
+test('this graft stands on the curve of its treatment: none, the ligated one, or its own run', () => {
+  const on = (rx: number, mm = 0) => curveOf({ splenicRx: rx, dips: { on: mm > 0, d: mm || 8 } } as unknown as Params);
+  assert.deepEqual([on(0), on(3), on(2), on(1), on(0, 6), on(3, 6)], ['none', 'sal', 'sal', null, null, null]);
+});
+
+test('“This graft” is printed clear of the curves and the other words, and where it cannot be, not at all', () => {
+  const flow = (k: number) => (ml: number) => k * (1 / ml) * 100;
+  const y = (f: number) => 1 - Math.min(600, f) / 600, x = (ml: number) => (ml - 300) / 1200, line = (f: (ml: number) => number) =>
+    Array.from({ length: 49 }, (_, i) => ({ x: i / 48, y: y(f(300 + 25 * i)) }));
+  const none = flow(1850), sal = flow(920), p: Plot = { curves: [line(none), line(sal)], cut: y(250), none: y(none(1250)), sal: y(sal(1500)), drops: [x(370), x(740)] };
+  assert.equal(nameSpot(p, x(600), y(none(600))), 'right-over');
+  const got = (f: (ml: number) => number) => [300, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200].map((ml) => nameSpot(p, x(ml), y(f(ml))));
+  assert.ok(got(none).filter(Boolean).length >= 8, String(got(none))); assert.ok(got(sal).filter(Boolean).length >= 2, String(got(sal)));
+  assert.ok(coversName(p, x(1200), y(none(1200)))); assert.ok(!coversName(p, x(600), y(none(600))));
 });
 
 test('the ratio of graft to recipient weight, and the four lines judged as the readings print', () => {

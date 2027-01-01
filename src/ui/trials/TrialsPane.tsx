@@ -11,7 +11,7 @@ import { Row } from '../surface/Row.tsx';
 import { Seg } from '../surface/Seg.tsx';
 import { useEngine, latest, patient, useShownKey, tenthOf, type EngineFrame } from '../../engine/index.ts';
 import { useParamsTick } from '../../engine/store.ts';
-import { PRESETS } from '../../engine/hales/portal/scenario.js';
+import { patientDef } from '../patients/catalog.ts';
 import { TrialCard } from '../charts/trial/TrialCard.tsx';
 import { ForestCard } from '../charts/forest/ForestCard.tsx';
 import { ratiosOf, ratioWords } from '../charts/forest/model.ts';
@@ -195,8 +195,7 @@ export function TrialsPane() {
   const params = patient.params;
   const facts = useMemo(() => patientFacts(m, params), [m, params]);
   const sections: Sections = useMemo(() => {
-    const preset = (PRESETS as { id: string; facts?: { decompensated?: boolean } }[]).find((x) => x.id === presetId);
-    return closestOf(sortTrials(TRIAL_IDS, m, params, facts, historyOf(preset?.facts)));
+    return closestOf(sortTrials(TRIAL_IDS, m, params, facts, historyOf(patientDef(presetId)?.facts)));
   }, [m, params, facts, presetId]);
   const chips = useMemo(() => chipsOf(sections.no), [sections.no]);
   const ctx: Ctx = { facts, bleeding: !!m?.bleeding, params, presetId: presetId ?? '', live: { ppg: m?.ppg as number | undefined, map: m?.map as number | undefined, hr: m?.hr as number | undefined } };

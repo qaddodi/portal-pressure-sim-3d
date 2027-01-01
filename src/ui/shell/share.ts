@@ -6,7 +6,8 @@
 // so the address is never a second kind (`?script=&slide=&slideId=#s=`, which the app wrote until 9 Dec; it still opens).
 // Nothing here touches the page: `ShareDeps` is what a link acts on, so tests/share-link.test.ts runs it with a fake app.
 import { parseShare, cleanShare, encodeShare as encodeCode } from '../deck/kit/share-link.js';
-import { PRESETS, deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/hales/portal/scenario.js';
+import { deepMerge, defaultParams, sanitizeParamsReport } from '../../engine/model/scenario.ts';
+import { patientDef } from '../patients/catalog.ts';
 import { EDGES, NODES } from '../../engine/hales/portal/topology.js';
 import { yoursRecord } from '../../engine/hales/portal/yours.js';
 import { cleanExtras, type Cam } from './share-state.ts';
@@ -167,9 +168,9 @@ const diffOk = (d: unknown): boolean => d === undefined || (isObj(d) && Object.k
 /** The keys a link's payload may carry (the long form's, the short code's, and the talk's); a payload with none of them is not a link. */
 const LINK_KEYS = ['preset', 'params', 'view', 'sel', 'x', 'y', 'talk', 'p', 'd', 'w', 's', 't', 'f'];
 /** The settings a preset opens with (null for a preset only this device has: a patient made from readings). */
-function presetBase(id: string): Record<string, unknown> | null {
-  const pr = (PRESETS as { id: string; group?: string; apply: (p: unknown) => unknown }[]).find((p) => p.id === id && p.group !== 'Yours');
-  return pr ? (pr.apply(defaultParams()) as Record<string, unknown>) : null;
+function presetBase(id: string): object | null {
+  const pr = patientDef(id);
+  return pr && pr.group !== 'Yours' ? pr.apply(defaultParams()) : null;
 }
 /** The figure as the app starts it: the lens, the lobule's unit, the label level and every switch. A link names only what differs; held to the owners by tests/share-short.test.ts. */
 export const FIGURE_BASE: { lens: string; unit: string; labels: string; figure: Record<string, boolean> } = {

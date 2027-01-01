@@ -19,7 +19,13 @@ Traits (keep every one):
 - **Splenic artery ligation is drawn** (his words: "not visualized"): the artery in red from the celiac trunk to the spleen, a tie round it, thinner and fainter past the tie, and the name "Splenic artery ligated".
 - **Undo** (his words: "there has to be a way to undo placing the graft"): a row in place wears the remove mark and pressing it again takes that order out (transplant, ligation, shunt); the note after placing has Undo too;
   the card keeps Remove. The liver that comes back is the one the patient had just before the transplant.
-- **How much liver**: the chart fills the card, the part over 250 is shaded, each curve's crossing drops a line to its volume, this graft stands on its curve. Every "ligation" says splenic artery.
+- **Hidden until asked for** (his words, 1 Jan 2027, 8:36 AM ET: "more hidden and doesn't appear in tests until we activate it from settings or choosing the patient from the list"): no Graft tab, no transplant,
+  ligation or hemiportocaval shunt in Treat, and none of them in Search, unless Settings > Figure > Model > Living-donor graft is on (off by default), or the patient has a graft or came with one. One rule: `src/ui/graft/shown.ts`.
+  Ligation has its own answer there (`ligationShown`), because ligation without a graft is being looked into first.
+- **Menu > Patients > Transplant > Living-donor transplant**: the decompensated patient with a 600 mL graft in. The app makes it from the engine's preset (`src/ui/patients/catalog.ts`); Remove the graft gives the recipient's own cirrhotic liver.
+- **How much liver**: the chart fills the card, the part over 250 is shaded, each curve's crossing drops a line to its volume. Every "ligation" says splenic artery. This graft is **a point on its curve** (his words, 1 Jan:
+  "why 'this graft' is a vertical line i don't get it"), worked out to rest as the curves are, never the live reading; its name is printed clear of the lines (`point-name.ts`) and the row under the chart has the point's colour and the same number.
+  A treatment on neither curve (a shunt, an embolization) has its own run.
 - The weight is the app's own number: the model has none. It is not saved and not in History.
 - On a graft the direct shunt is named Hemiportocaval shunt on its card, in Changes and on the figure, and IR shows its width in place of the TIPS target.
 - A phone on its side: every view stands in two columns and nothing scrolls.

@@ -42,6 +42,8 @@ interface TestsStore {
   endPick(): void;
   /** Esc: ends a pick, else takes a focused instrument back to open, else closes the card */
   back(): void;
+  /** An instrument that is no longer offered gives its place to the first one; the card stays up or down as it was. */
+  leave(id: PaneId): void;
   setSize(o: { h?: number | null; w?: number | null }): void;
   setSheetSize(n: 0 | 1 | 2): void;
 }
@@ -80,6 +82,7 @@ export const useTests = create<TestsStore>((set, get) => {
     },
     pickSecond: (id) => { const s = get(); if (!PANES[id] || id === s.pane) { set({ picking: false }); return; } set({ second: id, picking: false }); },
     back: () => { const s = get(); if (s.picking) set({ picking: false }); else if (s.state === 'focus') set({ state: 'open' }); else get().close(); },
+    leave: (id) => { const s = get(); if (s.second === id) set({ second: null }); if (s.pane === id) { set({ pane: s.second && s.second !== id ? s.second : 'profile', second: null }); remember(); } },
     endPick: () => { if (get().picking) set({ picking: false }); },
     setSize: (o) => { set({ ...(o.h !== undefined ? { heightRatio: o.h } : {}), ...(o.w !== undefined ? { widthPx: o.w } : {}) }); remember(); },
     setSheetSize: (n) => set({ sheetSize: n }),

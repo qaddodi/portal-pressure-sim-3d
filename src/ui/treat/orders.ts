@@ -7,6 +7,7 @@ import { TOAST_WORDS } from './toast-words.ts';
 import { updateParams, currentParams, type Params } from '../action/params.ts';
 import type { Sel } from '../action/selection.ts';
 import { GRAFT_ML, HEMI_MM, isGraft, transplant } from '../graft/transplant.ts';
+import { graftShown, ligationShown } from '../graft/shown.ts';
 import { takeGraftOut } from '../graft/own-liver.ts';
 import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/kit/procedure-names.js';
 
@@ -153,7 +154,7 @@ export function procedures(): Proc[] {
     // (living-donor transplantation and its two surgical inflow modifications, docs/approved/liver-graft.md; pressing one again takes it out)
     { id: 'ldlt', icon: 'graft', ...PROCEDURES.ldlt, sub: SUB.ldlt, placed: isGraft, again: true, run: (env) => {
       if (isGraft(currentParams())) { takeGraftOut(); env.select(null); env.say(T.graftOut); return; }
-      updateParams((p) => transplant(p, GRAFT_ML.start), { label: PROCEDURES.ldlt.label });
+      updateParams((p) => transplant(p, GRAFT_ML.start), { label: PROCEDURES.ldlt.label, settle: true });   // (settled: its readings are the graft's from the first moment)
       env.select({ type: 'organ', id: 'graft' });
       env.say(T.graftDone);
     } },
@@ -173,6 +174,10 @@ export function procedures(): Proc[] {
   ];
   return out;
 }
+
+const SHOWN: Readonly<Record<string, () => boolean>> = { ldlt: graftShown, hemi: graftShown, spleen3: ligationShown };
+/** Whether an order is offered now: a graft's only where the graft is (graft/shown.ts), and any order in place, so it can be taken out. */
+export const orderShown = (id: string): boolean => (SHOWN[id]?.() ?? true) || !!procedures().find((x) => x.id === id)?.placed?.(currentParams());
 
 /** The order of the tab badges: how many drugs and standing orders run, and how many procedures are in place. */
 export function ranOn(tab: TabId, p: Params): number {

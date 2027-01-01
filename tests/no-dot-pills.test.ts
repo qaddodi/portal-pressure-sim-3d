@@ -90,6 +90,7 @@ test('no chart frame draws a capsule (a rectangle rounded to half its height) ro
 const ROUND_ALLOWED: Record<string, string> = {
   '.cl-lead-dot': 'the callout leader\'s anchor on the figure', '.sw': 'on/off switch knob (the one switch, Switch, surface/Row.tsx)',
   '.sl-start': 'slider thumb', '.info-i': 'the info button\'s "i"', '.look-spin': 'a spinner',
+  '.gr-here': 'this graft\'s point on its curve: a data point on a chart (docs/approved/liver-graft.md, 1 Jan)',
   '.sh-waitcue': 'a spinner', '.bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', '.pz-prail-dot': 'the owner-picked step rail (mock A)', '.pz-prail-at': 'the step rail\'s play button (mock A)', '.sh-toast': 'excluded: the notes redesign',
 };
 const ROUND_RETIRED = ['.pzc-c', '.pz-nm', '.ms-dot', '.instr-tab', '.dk-obj'];
@@ -138,6 +139,7 @@ const ALLOWED_ANY: Record<string, string> = {
   'bt-tick': 'the Over time "What to graph" tick circle, owner-picked (graph-rows mock A, 24 Nov; docs/approved/timeline-chart.md)', 'zoom-pill': 'a rounded bar of icon buttons', 'float-pill': 'a rounded bar of controls', 'pzb-pill': 'the presenter bar of buttons', 'chip-btn': 'a top-bar button',
 };
 Object.assign(ALLOWED_ANY, {
+  'gr-here': 'this graft\'s data point on its curve (docs/approved/liver-graft.md, 1 Jan)',
   'lb-anchor': 'a leader\'s anchor mark on the figure', 'sv-mark': 'the Protein callout\'s circle beside its word on the figure: the key\'s swatch, in the particle\'s colour (owner-approved 26 Nov, "circle beside the word"), not a status pill', 'lz-co-ring': 'a ring drawn on the figure', 'lb-bar': 'the lens key\'s colour bar (no words in it)', 'pzc-rule': 'a thin rule line, no words',
   'info-i': 'the info button\'s "i"', 'sl-start': 'slider thumb', 'sw': 'on/off switch knob (the one switch)', 'look-spin': 'a spinner',
   'ab-belly': 'figure art (the belly drawing)', 'pz-lens-disc': 'the scope lens on the figure', 'pz-lens-hit': 'the scope lens\' hit area',

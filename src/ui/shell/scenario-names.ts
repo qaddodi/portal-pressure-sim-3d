@@ -22,4 +22,5 @@ export const COMPACT: Record<string, string> = {
   'Porto-sinusoidal vascular disorder': 'PSVD',
   'Cirrhosis with reversed portal flow': 'Reversed portal flow',
   'Nodular regenerative hyperplasia': 'NRH',
+  'Living-donor transplant': 'Liver graft',
 };

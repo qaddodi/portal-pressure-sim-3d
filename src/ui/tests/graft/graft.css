@@ -84,15 +84,30 @@
 .gr-xs { position: relative; flex: none; height: 21px; margin-left: var(--sp-8); font: 500 var(--gr-small)/1.5 var(--ui); color: var(--text-3); }
 .gr-xs span { position: absolute; left: var(--x); top: 4px; transform: translateX(-50%); }
 .gr-xs span:last-child { transform: translateX(-85%); }
-.gr-name { position: absolute; right: 0; top: var(--x); transform: translateY(calc(-100% - 3px)); font: 600 var(--gr-small)/1.2 var(--ui); color: var(--text); }
+.gr-name { position: absolute; transition: opacity var(--d-small) var(--ease); right: 0; top: var(--x); transform: translateY(calc(-100% - 3px)); font: 600 var(--gr-small)/1.2 var(--ui); color: var(--text); }
+.gr-name[data-off] { opacity: 0; }
+.gr-name-left { right: auto; left: 15%; top: 15%; transform: none; }
 .gr-name-sal { color: var(--text-2); transform: translateY(5px); }
 .gr-at, .gr-at-y { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease); }
-/* (this graft's place on the curve: the rulers' own mark) */
-.gr-here { position: absolute; left: -2px; top: -10px; width: 4px; height: 20px; background: var(--text); }
-.gr-here-t { position: absolute; left: 12px; top: -18px; white-space: nowrap; font: 600 var(--gr-small)/1.2 var(--ui); color: var(--text); }
-/* (a large graft's mark is under the red line, among the other words: its name stands in the open part above, joined to it) */
-.gr-at[data-far] .gr-here-t { left: 0; top: -70px; transform: translateX(-50%); }
-.gr-at[data-far] .gr-here-t::after { content: ""; position: absolute; left: 50%; top: calc(100% + 2px); width: 1px; height: 43px; background: var(--text); }
+/* (this graft: a point on its curve, its name clear of the lines: beside it, over it, or under the lower curve) */
+.gr-at { opacity: 0; transition: transform var(--d-small) var(--ease), opacity var(--d-small) var(--ease); }
+.gr-at[data-on] { opacity: 1; }
+.gr-here { position: absolute; left: -8px; top: -8px; width: 16px; height: 16px; border: 2px solid var(--surface-2); border-radius: 50%; background: var(--accent); }
+.gr-here-t { position: absolute; white-space: nowrap; font: 600 var(--gr-cap)/1.2 var(--ui); color: var(--accent-ink);
+  -webkit-text-stroke: 2px var(--surface-2); paint-order: stroke fill; opacity: 0; transition: opacity var(--d-small) var(--ease); }
+.gr-here-t[data-on] { opacity: 1; }
+.gr-here-t[data-at^="right"] { left: 12px; }
+.gr-here-t[data-at^="left"] { right: calc(100% + 12px); }
+.gr-here-t:is([data-at^="over"], [data-at="under"]) { left: 0; transform: translateX(-50%); }
+/* (as far over the point as the red line needs, in shares of the plot: point-name.ts SPOTS) */
+.gr-here-t[data-at="over"] { top: calc(-5.5% - 1.2em); }
+.gr-here-t[data-at="over-2"] { top: calc(-9.5% - 1.2em); }
+.gr-here-t[data-at="over-3"] { top: calc(-14% - 1.2em); }
+.gr-here-t[data-at="over-4"] { top: calc(-18% - 1.2em); }
+.gr-here-t[data-at="under"] { top: 11px; }
+.gr-here-t[data-at="right-over"], .gr-here-t[data-at="left-over"] { top: -21px; }
+.gr-here-t[data-at$="-under"] { top: 6px; }
+.gr-this .gr-k { color: var(--accent-ink); font-weight: 600; }
 /* (a crossing: a line from it down to the axis, its volume beside that) */
 .gr-cross { position: absolute; left: var(--x); top: var(--y); bottom: 0; width: 2px; transform: translateX(-50%); background: var(--text); }
 .gr-cross[data-tied] { background: var(--text-3); }

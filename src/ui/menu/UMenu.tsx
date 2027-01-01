@@ -5,7 +5,7 @@
 // A row opens a talk or a patient; the ⓘ opens the preview under it (`.um-inline`), and a mouse that rests on a row shows the same preview beside the panel (`.um-pv`).
 import { hvpgNotMeasurable } from '../../engine/hv-flag.ts';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { PRESETS } from '../../engine/hales/portal/scenario.js';
+import { patientDef } from '../patients/catalog.ts';
 import { builtinDeck, loadBuiltin } from '../../decks/registry.ts';
 import { useShell, type MenuTab } from '../shell/store.ts';
 import { usePresence } from '../surface/presence.ts';
@@ -51,7 +51,7 @@ import { Fade, fadeAttrs } from '../fade.tsx';
 import { ACTION_NAMES } from '../shell/action-names.ts';
 import { OWNS_DRAG } from '../surface/gesture.ts';
 import { heading, LEVEL } from '../a11y/headings.tsx';
-const PRESET_SUMMARY: Record<string, string> = Object.fromEntries((PRESETS as { id: string; summary?: string }[]).map((p) => [p.id, p.summary ?? '']));
+const PRESET_SUMMARY: Record<string, string> = Object.fromEntries(UI.presets.map((p) => [p.id, patientDef(p.id)?.summary ?? '']));
 const TABS = [...(UI.menus.mainMenu.tabs as readonly { id: MenuTab; label: string }[]), { id: 'histories', label: 'Histories' }] as readonly { id: MenuTab; label: string }[];   // (the third list)
 const TAB_ICON: Record<MenuTab, string> = { present: 'projector', patients: 'scenario', histories: 'clock' };
 /** menu.js place: under the menu button, 8 px clear, held 12 px in from the window's sides, kept on its side (cut to the room, never flipped over the button). */

@@ -20,6 +20,7 @@ import { notYet } from '../shell/words.ts';
 import { useTests } from '../tests/store.ts';
 import { setDopplerProbe } from '../tests/doppler/probe-state.ts';
 import { BUILT_PANES } from '../tests/panes.ts';
+import { paneShown } from '../tests/pane-shown.ts';
 import { commandWork, commandOffered } from '../treat/palette-orders.ts';
 import { appEnv } from '../treat/env.ts';
 import { goTo, GO_TO } from './goto.ts';
@@ -110,6 +111,7 @@ function allCommands(start: Start, slides: readonly SlideRow[]): Extra[] {
   };
   for (const c of UI.search.commands) {
     if ((c.group === 'Treat' || c.group === 'Change') && !commandOffered(c.group, c.title)) continue;   // (a take-down is offered only for what is in place)
+    if (c.group === 'Tests' && !paneShown(TESTS_PANE[c.title]!)) continue;
     if (c.group === 'App' && c.title.startsWith('Appearance: ')) { const l = UI.looks.find((x) => c.title === `Appearance: ${x.name}`); add(c.group, c.title, work(c.group, c.title), `theme look color colour palette ${l && l.id !== 'light' && l.id !== 'soft' ? 'dark' : l?.id ?? ''} ${l?.id === 'navy' || l?.id === 'black' ? l.id : ''}`, null, ''); continue; }
     if (c.group === 'View' && c.title.startsWith('Colored by ')) { const l = UI.lenses.find((x) => c.title === `Colored by ${x.name.toLowerCase()}`); add(c.group, c.title, work(c.group, c.title), `color colour lens ${l?.note ?? ''}`, null, ''); continue; }
     const view = c.group === 'View' ? VIEWS.find((v) => c.title === viewCommandTitle(v.id)) : undefined;
@@ -122,7 +124,7 @@ function allCommands(start: Start, slides: readonly SlideRow[]): Extra[] {
   }
   if (!out.some((c) => c.group === 'Go to' && c.title === 'Ascites')) add('Go to', 'Ascites', work('Go to', 'Ascites'), 'organ select', null, '');   // (the Go to rows stop at the spleen)
   for (const [title, pane] of Object.entries(TESTS_PANE)) {
-    if (!out.some((c) => c.group === 'Tests' && c.title === title)) add('Tests', title, work('Tests', title), `tests pane ${pane}`, null, '');
+    if (paneShown(pane) && !out.some((c) => c.group === 'Tests' && c.title === title)) add('Tests', title, work('Tests', title), `tests pane ${pane}`, null, '');
   }
   // What the menus hold that the list does not: every history, From readings, the Complete Book and the Over time chart (tests/search-everything.test.ts keeps the list whole)
   const openHistory = (id: string) => () => { void import('../histories/HistoryPv.tsx').then((m) => m.openFromMenu(id, false)); };

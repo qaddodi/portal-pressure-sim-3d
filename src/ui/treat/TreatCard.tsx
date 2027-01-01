@@ -25,7 +25,7 @@ import { useTreat } from './store.ts';
 import { sheetPlace } from './sheet-place.ts';
 import { publishPanel } from '../surface/room.ts';
 import { usePanelShell } from '../surface/wire.ts';
-import { TABS, drugChips, fluids, giveFluid, procedures, pressChip, ranOn, type TabId } from './orders.ts';
+import { TABS, drugChips, fluids, giveFluid, procedures, orderShown, pressChip, ranOn, type TabId } from './orders.ts';
 import { appEnv } from './env.ts';
 import { TREAT_WORDS } from './treat.generated.ts';
 import { activeInterventions, factTarget } from '../action/changes.ts';
@@ -305,7 +305,7 @@ export function TreatCard() {
           <div ref={paneRef} className="treat-pane">
             {paneOf('drugs', 'order-chips', drugChips().map((c) => <Chip key={c.id} id={c.id} label={c.label} note={c.note} on={c.get(p)} />))}
             {paneOf('fluids', 'order-grid three', fluids().map((f) => <Fluid key={f.id} {...f} />))}
-            {paneOf('procs', 'order-grid', procedures().map((x) => {
+            {paneOf('procs', 'order-grid', procedures().filter((x) => orderShown(x.id)).map((x) => {
               const on = !!x.placed?.(p);
               return (
                 <Control key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined}
