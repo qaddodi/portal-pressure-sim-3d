@@ -177,9 +177,12 @@ async function journey(browser, browserName, pw, base, job, o, result) {
 
 /** `capture=1` draws the full figure a graphics chip would (main.tsx bootLite). @param {Options} o @returns {Job[]} */
 export function jobs(o) {
-  const free = (/** @type {string} */ size) => async (/** @type {Walk} */ { page, check, go }) => {
+  const free = (/** @type {string} */ size) => async (/** @type {Walk} */ { page, check, go, found }) => {
     await go('?capture=1');
     await check('first screen', { ms: BOOT_MS });
+    // (the loading picture stands where the figure does, so nothing moves as it hands over: index.html's own place against the camera's)
+    const far = await page.evaluate(() => /** @type {{ ppsBootShift?: number }} */ (window).ppsBootShift);
+    if (far === undefined || far > 24) found('loading picture', far === undefined ? 'never handed over to the figure' : `stood ${far} px from the figure`);
     for (const view of size === 'iphone' ? ['Circuit', 'Lobule', 'Sinusoid', 'Anatomy'] : []) {
       await page.getByRole('button', { name: view, exact: true }).or(page.getByRole('tab', { name: view, exact: true })).first().click();
       await page.waitForTimeout(1500);

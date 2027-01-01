@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const { chromium } = createRequire(import.meta.url)('playwright');
-/** @type {{ file: string; width: number; height: number; scale: number; look: string }[]} */
+/** @type {{ file: string; width: number; height: number; scale: number; look: string; bottom: number }[]} */
 const jobs = JSON.parse(readFileSync(process.argv[2] ?? '', 'utf8'));
 
 // The page as it stands before any code of the app runs: the look script in the head stays (it paints the saved look), every script after it goes.
@@ -34,6 +34,8 @@ try {
     const context = await browser.newContext({ viewport: { width: j.width, height: j.height }, deviceScaleFactor: j.scale, colorScheme: j.look === 'dark' ? 'dark' : 'light' });
     await context.addInitScript((/** @type {string} */ look) => localStorage.setItem('pps3d.settings.v1', JSON.stringify({ look, lookChosen: true })), j.look);
     const tab = await context.newPage();
+    const cdp = await context.newCDPSession(tab);
+    await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: j.bottom } });
     await tab.goto(address);
     // (in the faces the cover's own words are set in)
     const faces = await tab.evaluate(() => Promise.all(['.boot-name', '.boot-by'].map((q) => {

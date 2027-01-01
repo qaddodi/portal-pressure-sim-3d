@@ -29,6 +29,10 @@ def shoot(jobs):
         json.dump(jobs, f); f.flush()
         subprocess.run(['node', os.path.join(ROOT, 'scripts/startup-shots.mjs'), f.name], check=True, cwd=ROOT)
 
+def home_bar(sb):
+    """The safe strip under a standalone page (the home indicator): where the cover places its picture depends on it."""
+    return 34 if sb >= 44 else 20 if sb == 24 else 0
+
 def finish(shot, w, h, dpr, sb, theme):
     """The shot (the viewport below the status bar) on the full screen's ground."""
     im = Image.new('RGB', (w * dpr, h * dpr), hexrgb(THEMES[theme][0]))
@@ -47,7 +51,7 @@ def main():
     links = []
     with tempfile.TemporaryDirectory() as tmp:
         todo = [(w, h, d, sb, o, theme, os.path.join(tmp, fname(w, h, d, theme))) for (w, h, d, sb, o) in entries() for theme in THEMES]
-        shoot([{'file': shot, 'width': w, 'height': h - sb, 'scale': d, 'look': theme} for (w, h, d, sb, o, theme, shot) in todo])
+        shoot([{'file': shot, 'width': w, 'height': h - sb, 'scale': d, 'look': theme, 'bottom': home_bar(sb)} for (w, h, d, sb, o, theme, shot) in todo])
         for (w, h, d, sb, o, theme, shot) in todo:
             name = fname(w, h, d, theme)
             finish(shot, w, h, d, sb, theme).quantize(colors=256, dither=Image.Dither.NONE).save(os.path.join(OUT, name), optimize=True)   # (256 colours in a palette: under half the bytes)

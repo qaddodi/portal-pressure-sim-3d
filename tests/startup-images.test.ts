@@ -65,12 +65,13 @@ test('every linked picture also exists in every other look, at the same size, on
 // ---- 22 Dec (his pick 2c): the cover's first paint has the liver where the cover draws it, so every launch image has it there too ----
 test('every launch image has the liver where the cover draws it at that screen size', () => {
   const rule = /--art-r: ([\d.]+); --art-rx: ([\d.]+); --art-ry: ([\d.]+);/.exec(html)!;
-  const [r, rx, ry] = rule.slice(1).map(Number) as [number, number, number];
+  const [r] = rule.slice(1).map(Number) as [number, number, number];
   for (const l of links) {
     const im = png(l.file), bg = (l.scheme === 'dark' ? LOOKS.dark : LOOKS.light).bg.toUpperCase();
     // (the cover's own rule, in the viewport below the status bar; a few px of slack for the bar's height, which differs by device)
-    const sb = Math.min(l.w, l.h) >= 700 ? 24 : l.h <= 667 ? 20 : 54, h = l.h - sb;
-    const aw = Math.max(120, Math.min(0.667 * l.w, 380, (h - 270) / r)), top = sb + h / 2 + (aw * r) / 2 - 105 - aw * r * ry, left = l.w / 2 - aw * rx;
+    const pad = Math.min(l.w, l.h) >= 700, sb = pad ? 24 : l.h <= 667 ? 20 : 54, h = l.h - sb, home = pad ? 20 : l.h <= 667 ? 0 : 34;
+    const wide = l.o === 'landscape', aw = Math.max(120, Math.min(0.95 * l.w, (h - (wide ? 186 : 224) - home) * 0.5744));
+    const top = sb + h / 2 - (wide ? 45 : 68) - home / 2 - (aw * r) / 2, left = l.w / 2 - aw * 0.5184;
     const at = (fx: number, fy: number) => im.at(Math.round((left + aw * fx) * l.d), Math.round((top + aw * r * fy) * l.d));
     assert.notEqual(at(0.14, 0.14), bg, `${l.file}: the liver`);
     assert.equal(at(0.5, -0.12), bg, `${l.file}: bare ground above it`);

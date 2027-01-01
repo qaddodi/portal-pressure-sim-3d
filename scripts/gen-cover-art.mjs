@@ -75,8 +75,8 @@ const RUNS = [
   { ids: ['PVH_L', 'PVH_L_1', 'PVH_L_2', 'PVH_L_3'], a: 0.74, b: 1, tone: 'out', fade: 'end' },
   ...NETWORK.filter((v) => v.feeder && /^PVH_/.test(v.host)).map((v) => ({ ids: [v.id], a: 0.84, b: 1, tone: 'tip', fade: 'end' })),
 ];
-/** A vein is drawn this much wider than its lumen: the figure's own wall and line. */
-const WIDE = 1.12, WALL = 1.5;
+/** A vein's width against its lumen, and its outline: as the figure draws them, so the hand-over has no thick vein over a thin one (1 Jan 2027). */
+const WIDE = 0.76, WALL = 1.1;
 
 const file = gunzipSync(readFileSync(join(ROOT, 'public/anatomy/organs-baked.bin')));
 const baked = decodeOrgans(/** @type {ArrayBuffer} */ (file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength)));

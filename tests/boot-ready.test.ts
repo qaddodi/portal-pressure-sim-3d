@@ -75,7 +75,7 @@ test('the picture lands where the camera projects it; a turned camera gets no gl
   assert.match(readFileSync('src/scene/labels/LabelLayer.tsx', 'utf8'), /labelsShown\(\)/);
 });
 
-test('inline cover: with a place, the picture glides to it and the ground fades under it, then both go; without one they just fade', async () => {
+test('inline cover: with a place, the picture eases onto it and the body comes up around it; far off, the picture goes first; without one they just fade', async () => {
   const run = async (at: object | null, when = 5000) => {
     const c = await runCover('ready-then-slow');
     const anims: { frames: Keyframe[]; delay: number }[] = [];
@@ -86,15 +86,22 @@ test('inline cover: with a place, the picture glides to it and the ground fades 
     c.ctx.innerWidth = 402; c.advance(when); c.ctx.ppsBootLift(at);
     return { c, box, anims };
   };
-  const a = await run({ x: 20, y: 150, w: 324 });
+  // (the usual case: the picture already stands where the figure is, a few px out, so the body comes up around it and it goes last)
+  const a = await run({ x: 62, y: 203, w: 202 });
   a.c.advance(5001);
   assert.equal(a.c.boot.className, 'done hand');
-  assert.equal(a.box.style.left, '20px'); assert.equal(a.box.style.top, '150px');
-  assert.equal(a.box.style.width, '324px', 'as wide as the figure has it');
-  assert.equal(a.anims[0]!.frames[0]!.transform, `translate(40px,50px) scale(${200 / 324})`, 'it starts where it stood');
+  assert.equal(a.box.style.left, '62px'); assert.equal(a.box.style.top, '203px');
+  assert.equal(a.box.style.width, '202px', 'as wide as the figure has it');
+  assert.equal(a.anims[0]!.frames[0]!.transform, `translate(-2px,-3px) scale(${200 / 202})`, 'it starts where it stood');
   assert.equal(a.anims[0]!.frames[1]!.transform, 'none');
-  assert.ok(a.anims[1]!.delay >= a.anims[0]!.delay + 600, 'it fades only once it has arrived');
-  a.c.advance(6300); assert.ok(a.box.removed && a.c.boot.removed);
+  assert.ok(a.anims[1]!.delay >= 700, 'it goes only once the body is up');
+  a.c.advance(6500); assert.ok(a.box.removed && a.c.boot.removed);
+  // (a talk's slide has the figure elsewhere, under a card: nothing glides over it)
+  const far = await run({ x: 20, y: 150, w: 324 });
+  far.c.advance(5001);
+  assert.equal(far.anims.length, 1); assert.equal(far.anims[0]!.delay, undefined); assert.equal(far.anims[0]!.frames[1]!.opacity, 0);
+  assert.equal(far.box.style.left, undefined, 'it stays where it stood');
+  far.c.advance(6500); assert.ok(far.box.removed && far.c.boot.removed);
   const b = await run(null);
   b.c.advance(5001);
   assert.equal(b.c.boot.className, 'done'); assert.equal(b.box.style.opacity, '0'); assert.equal(b.anims.length, 0);

@@ -91,24 +91,23 @@ test('the bar: a creep from the first paint, then a fill of bytes/total that onl
 test('plan 49: a warm start that lifts at 600 ms still ends the bar at 100% and leaves with the cover fade (nothing pops)', () => {
   const c = run({ total: 1_000_000, entries: () => file(12), rows: true, held: false });
   c.advance(600); c.ctx.ppsBootLift();   // (the app is ready at once)
-  assert.equal(c.boot.history.at(-1), 1); assert.equal(c.boot.children['.boot-pct'].textContent, '100%');
-  c.advance(1300); assert.equal(c.boot.className, 'done');
+  assert.equal(c.boot.history.at(-1), 1);
+  c.advance(1300); assert.equal(c.boot.className, 'done'); assert.equal(c.boot.children['.boot-pct'].textContent, '100%', 'the last of the blood has flowed in');
 });
 
-test('plan 49: the percent is never below the creep, never goes down, and is 100 only at the lift, across creep, bytes and stages', () => {
+test('plan 49: the percent is the blood’s own curve: it starts low, never goes down, is short of 100 while the cover is up and counts to 100 at the lift', () => {
   const c = run({ total: 1_000_000, entries: (t) => (t < 2000 ? [] : file(12)), dcl: false, rows: true });
   c.advance(500);
   const pct = c.boot.children['.boot-pct'];
-  const seen: number[] = [];
-  const creepAt = (t: number) => { const x = Math.min(1, t / 8000); let lo = 0, hi = 1, s = .5; for (let i = 0; i < 40; i++) { s = (lo + hi) / 2; const m = 1 - s; if (3 * m * m * s * .1 + 3 * m * s * s * .3 + s ** 3 < x) lo = s; else hi = s; } const v = 1 - s; return .3 * (3 * v * v * s * .6 + 3 * v * s * s + s ** 3); };
-  for (let t = 500; t <= 3000; t += 500) { c.advance(t); const p = parseInt(pct.textContent); seen.push(p); assert.ok(p >= Math.floor(creepAt(t) * 100) - 1, `at ${t} ms: ${p}% is the creep ${(creepAt(t) * 100).toFixed(1)}% or more`); assert.ok(p <= 99); }
+  const seen: number[] = [parseInt(pct.textContent)];
   assert.ok(seen[0]! > 0 && seen[0]! <= 30, `the first tick already has a number (${seen[0]}%)`);
-  c.ctx.ppsBootStarted = true; c.advance(4000); c.ctx.ppsBootStage('engine'); c.advance(5000); c.ctx.ppsBootStage('scene'); c.advance(6000);
-  seen.push(parseInt(pct.textContent));
-  for (let t = 6500; t <= 9000; t += 500) { c.advance(t); seen.push(parseInt(pct.textContent)); }
+  for (let t = 600; t <= 3000; t += 100) { c.advance(t); seen.push(parseInt(pct.textContent)); }
+  c.ctx.ppsBootStarted = true; c.advance(4000); c.ctx.ppsBootStage('engine'); c.advance(5000); c.ctx.ppsBootStage('scene');
+  for (let t = 5100; t <= 9000; t += 100) { c.advance(t); seen.push(parseInt(pct.textContent)); }
   for (let i = 1; i < seen.length; i++) assert.ok(seen[i]! >= seen[i - 1]!, `never down at ${i}: ${seen.join(',')}`);
+  assert.ok(seen[24]! > seen[14]! && seen.at(-1)! > seen.at(-20)!, 'it does not stop while it waits');
   assert.ok(seen.at(-1)! <= 99, 'not 100 while the cover is up');
-  c.ctx.ppsBootLift(); assert.equal(pct.textContent, '100%');
+  c.ctx.ppsBootLift(); c.advance(9600); assert.equal(pct.textContent, '100%');
 });
 
 test('plan 49: the bar, its words and the creep are in the static HTML and CSS, with no delay and no wait for the script (compositor-only creep)', () => {
@@ -281,21 +280,20 @@ test('the splash notes keep their technical line behind a Details link, hidden u
 
 
 // ---- splash style D (Mohammad, 22 Nov): under the bar, the stage in plain words and the percent: "Building the figure  64%" ----
-test('D: the percent follows the bar (never down, never 100 before the lift), the stage name is the stage the start has reached, and a new name crosses over instead of snapping', () => {
+test('D: the percent is short of 100 before the lift, the stage name is the stage the start has reached, and a new name crosses over instead of snapping', () => {
   const c = run({ total: 1_000_000, entries: () => file(12), dcl: false, rows: true });
   c.advance(1600);
   const stage = c.boot.children['.boot-stage'], pct = c.boot.children['.boot-pct'];
-  assert.equal(stage.innerHTML, '<span>Getting ready</span>'); assert.match(pct.textContent, /^\d+%$/); assert.ok(parseInt(pct.textContent) <= 55, 'bytes alone: up to 55%');
+  assert.equal(stage.innerHTML, '<span>Getting ready</span>'); assert.match(pct.textContent, /^\d+%$/);
   c.ctx.ppsBootStarted = true; c.advance(2500);
   assert.match(stage.innerHTML, /Starting <b><i>Hales Engine<\/i><\/b>/, 'Hales Engine in bold italic');
   c.ctx.ppsBootStage('engine'); c.advance(3300);
-  assert.match(stage.innerHTML, /<span class="n">Building the figure<\/span>/); const p = parseInt(pct.textContent); assert.ok(p >= 66 && p < 78, `engine reached: ${p}%`);
+  assert.match(stage.innerHTML, /<span class="n">Building the figure<\/span>/); 
   // a change of name: the old words (.o) fade out and the new (.n) fade in, both written in the same tick, so there is never a moment with the new name missing
   c.ctx.ppsBootStage('scene'); c.advance(3600); assert.equal(stage.innerHTML, '<span class="o">Building the figure</span><span class="n">Polishing the look</span>');
   for (const st of ['compile', 'first-draw', 'labels']) c.ctx.ppsBootStage(st);
   c.advance(9000); assert.match(stage.innerHTML, /<span class="n">Almost there<\/span>/); assert.ok(parseInt(pct.textContent) <= 99, 'never 100 while the cover is up');
-  let last = 0; const seen = parseInt(pct.textContent); assert.ok(seen >= last);
-  c.ctx.ppsBootLift(); assert.equal(pct.textContent, '100%', '100 only as the cover lifts');
+  c.ctx.ppsBootLift(); c.advance(9600); assert.equal(pct.textContent, '100%', '100 only as the cover lifts');
 });
 
 test('D: the stage name is present at every tick from the first bar to the lift, at exactly 55%, and again after the row was rebuilt (a restored cover), never left empty', () => {
