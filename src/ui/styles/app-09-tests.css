@@ -155,8 +155,9 @@
 .vdock .tl-undo { transition: opacity var(--d-small) var(--ease), scale var(--d-flip) var(--ease); }
 .vdock .tl-ff[hidden] { display: none; }
 /* An upright phone: the day is the jump-ahead button, a finger's size, with the speed button's small caret to say it opens. */
-.app.thumb .vdock .timeline .tl-time.tl-when { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-width: var(--hit); height: var(--hit); margin: 0; padding: 0; border: 0; border-radius: var(--r-control); background: transparent; font-family: inherit; cursor: pointer; }
-.app.thumb .vdock .timeline .tl-time.tl-when::after { content: ''; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-top: 4px solid currentColor; opacity: .55; }
+.app.thumb .vdock .timeline .tl-when { display: inline-flex; align-items: center; justify-content: center; gap: 4px; flex: none; min-width: var(--hit); height: var(--hit); margin: 0; padding: 0; border: 0; border-radius: var(--r-control); background: transparent; font-family: inherit; cursor: pointer; }
+.app.thumb .vdock .timeline .tl-when .tl-time { margin: 0; }
+.app.thumb .vdock .timeline .tl-when::after { content: ''; width: 0; height: 0; border-left: 3.5px solid transparent; border-right: 3.5px solid transparent; border-top: 4px solid currentColor; opacity: .55; }
 @media (hover: hover) { .vdock .tl-undo:not(:disabled):hover::before { opacity: 1 } .vdock .tl-undo:not(:disabled):hover { color: var(--text); } .vdock .tl-undo, .vdock :is(.tl-ff, .tl-pin) { --hv-bg: var(--surface-3); } .vdock :is(.tl-ff, .tl-pin):hover::before { opacity: 1 } .vdock :is(.tl-ff, .tl-pin):hover { color: var(--text); } }
 .vdock .tl-pin[aria-pressed="true"] { background: var(--text); color: var(--stage-bg); --hv-bg: var(--text); --hv-bd: transparent; }   /* (the hover rule above sets --hv-bg at the same weight: this one comes after it, so the pressed pill keeps its own fill under the pointer) */
 @media (pointer: coarse) { .vdock :is(.tl-ff, .tl-pin)::after { content: ''; position: absolute; inset: -2px; } }   /* (Jump ahead and Compare: a 40 px tap area, 4 px stays clear between neighbours) */

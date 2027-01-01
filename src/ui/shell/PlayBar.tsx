@@ -140,8 +140,8 @@ export function Timeline({ phone }: { phone: boolean }) {
         <Control className="ib tl-restart" aria-label={pb.controls[1]} title={PLAY_TITLES.restart} onClick={() => { void restartPatient(); }}><I n="restart" /></Control>
       </div>
       {upright
-        ? <Control className="tl-time tl-when" {...opener('jump', sheet === 'jump')} aria-label={`${pb.controls[4]}, ${time}`} title={PLAY_TITLES.ffwd}
-          onClick={() => useShell.getState().toggle('jump')}><span className="tl-t-short">{time}</span></Control>
+        ? <Control className="tl-when" {...opener('jump', sheet === 'jump')} aria-label={`${pb.controls[4]}, ${time}`} title={PLAY_TITLES.ffwd}
+          onClick={() => useShell.getState().toggle('jump')}><span className="tl-time"><span className="tl-t-short">{time}</span></span></Control>
         : <span className="tl-time" aria-live="off"><span className="tl-t-long">{time}</span><span className="tl-t-short" aria-hidden="true">{time}</span></span>}
       <Control className="ib tl-undo" aria-label={UNDO.long} title={UNDO.long} disabled={!canUndo} onClick={() => runFeature('undo', UNDO.long)}><I n="undo" /></Control>
       <div className="tl-jumps">
