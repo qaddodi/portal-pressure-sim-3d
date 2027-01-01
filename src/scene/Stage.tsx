@@ -464,6 +464,7 @@ function SceneBridge() {
       free: () => cel.rig.free,
       wide: () => cel.rig.wide,
       holdTurn: () => cel.rig.inspectOn,
+      turns: () => cel.rig.inspectOn || cel.view === 'body' || cel.view === 'lobule',
       orbitPitch: () => cel.rig.pitchAngle,
       setOrbitPitch: (rad) => { const changed = cel.rig.setOrbitPitch(rad); if (changed) clock.invalidate('orbit'); return changed; },
       // a tap picks (src/ui/action/tap-select.ts): a vessel, an organ (liver with its lobe, heart, spleen) or the belly's fluid; a tap on nothing puts the selection away

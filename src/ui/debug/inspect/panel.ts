@@ -110,7 +110,7 @@ export function mountInspect(): void {
     ...VIEWS.map((v) => ({ label: v.label, run: () => { turnTo(v.yaw, v.pitch); syncAll(); } })),
     { label: 'Reset', title: 'Back to the shot: turn, tilt, zoom and pan', run: () => { gesturesRef.current?.refit(); cel.rig.inspectTo(0, 0); state.yawDeg = 0; state.pitchDeg = 0; syncAll(); clock.invalidate('inspect'); } },
   ]);
-  cam.append(el('div', { className: 'hint', textContent: 'Drag to rotate. Pan with a hold and drag, two fingers, Shift or a middle drag. A talk locks the camera.' }));
+  cam.append(el('div', { className: 'hint', textContent: 'Rotate with a mouse drag or two fingers. Pan with one finger, Shift or a middle drag. A talk locks the camera.' }));
 
   // ---- Show everything ----
   const all = section('Show everything');

@@ -141,12 +141,12 @@ test('a held finger points whatever number the phone gives it (iPhone Safari giv
   }
 });
 
-test('a finger let go at once is a tap; one that dragged turns the figure; one the system took away is neither', () => {
+test('a finger let go at once is a tap; one that dragged moves the figure; one the system took away is neither', () => {
   const f = finger(), at = { pointerId: -5, clientX: 10, clientY: 20 };
   f.press.down(at); f.press.up(at);
   assert.deepEqual(f.said.splice(0), ['tap 10,20']);
   f.press.down(at); f.press.move({ ...at, clientX: 40 }); f.press.up(at);
-  assert.deepEqual(f.said.splice(0), ['turn 30,0']);
+  assert.deepEqual(f.said.splice(0), ['two 40,20 by 30,0 x1'], 'one finger moves the figure');
   f.press.down(at); f.held(); f.press.move({ ...at, clientX: 40 }); f.press.up(at);
   assert.deepEqual(f.said.splice(0), ['point 10,20', 'point 40,20', 'lift'], 'held first, a move points');
   f.press.down(at); f.press.cancel(); f.press.up(at);
@@ -174,13 +174,14 @@ test('two fingers spreading zoom, and neither lift is a tap', () => {
   assert.equal(phoneMsg({ t: 'turn', x: 0, y: 0, k: 0 }), null);
 });
 
-test('two fingers moving together slide the figure, at the fit zoom too, and never out of reach', () => {
+test('two fingers dragged together turn the figure; the computer slides it for one, at the fit zoom too, and never out of reach', () => {
   const f = finger(), a = { pointerId: -1, clientX: 0, clientY: 0 }, b = { pointerId: -2, clientX: 100, clientY: 0 };
   f.press.down(a); f.press.down(b);
   f.press.move({ ...a, clientY: 40 }); f.press.move({ ...b, clientY: 40 });
   f.press.up(a); f.press.up({ ...b, clientY: 40 });
-  assert.equal(f.said.length, 2, 'no tap and no turn');
-  assert.match(f.said[1]!, /^two 50,40 by 0,20 /);
+  // (one event at a time: the first finger slides the figure half a step, the second takes it back as a turn)
+  const apart = Math.hypot(100, 40) / 100;
+  assert.deepEqual(f.said, [`two 50,20 by 0,20 x${apart}`, 'turn 0,40', `two 50,40 by 0,-20 x${100 / Math.hypot(100, 40)}`], 'no tap, and no slide or zoom left over');
   assert.deepEqual(phoneMsg({ t: 'two', x: 0.5, y: 0.5, dx: 0.1, dy: 0, k: 1 }), { t: 'two', x: 0.5, y: 0.5, dx: 0.1, dy: 0, k: 1 });
   assert.equal(phoneMsg({ t: 'two', x: 0.5, y: 0.5, dx: 9, dy: 0, k: 1 }), null);
   let hand = { k: 1, x: 0, y: 0 };
@@ -194,6 +195,10 @@ test('two fingers moving together slide the figure, at the fit zoom too, and nev
   assert.deepEqual(hand, { k: 1, x: 60, y: -30 });
   g.farPinch(400, 300, 5000, 0, 1);
   assert.equal(hand.x, 300, 'the figure\'s edge stops at the middle of the room');
+  const flat = createGestures(none, { ...host, turns: () => false }, env, none);
+  hand = { k: 1, x: 0, y: 0 };
+  flat.farHand(0, 40, 1);
+  assert.deepEqual(hand, { k: 1, x: 0, y: 40 }, 'a view that does not turn moves instead');
 });
 
 test('with the pen out a finger only draws: no tap, no point, no turn, no pinch', () => {

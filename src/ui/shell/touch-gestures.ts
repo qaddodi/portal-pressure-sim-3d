@@ -8,13 +8,13 @@ const sec = (ms: number): string => `${(ms / 1000).toFixed(1)} s`;
  */
 export const TOUCH_GESTURES: readonly { how: string; what: string }[] = [
   { how: 'Tap', what: 'Opens what is under your finger: a vessel, an organ, the belly\u2019s fluid or a label.' },
-  { how: 'Drag', what: `Turns and tilts the figure. It starts turning back ${sec(TURN_HOME_MS)} after you lift.` },
-  { how: 'Two fingers', what: 'Slide together to pan. Pinch to zoom.' },
+  { how: 'Drag', what: 'Pans the figure. Tap the view you are in again to bring it home.' },
+  { how: 'Drag with two fingers', what: `Turns and tilts the figure. It starts turning back ${sec(TURN_HOME_MS)} after you lift.` },
+  { how: 'Pinch', what: 'Zooms.' },
   { how: `Double tap (within ${sec(DOUBLE_TAP_MS)})`, what: 'Zooms in on that point.' },
   { how: 'Double tap, hold, slide', what: 'Zooms with one finger: slide down to zoom in, up to zoom out.' },
-  { how: `Hold still (${sec(HOLD_MS)}), then drag`, what: 'Pans the figure. Fit brings it home.' },
   { how: 'Hold Play', what: 'Opens the speed menu.' },
-  { how: 'Hold a vessel or an organ, then lift', what: 'Opens its card on a phone; on an iPad, the list of what you can do with it.' },
+  { how: `Hold a vessel or an organ (${sec(HOLD_MS)}), then lift`, what: 'Opens its card on a phone; on an iPad, the list of what you can do with it.' },
   { how: 'Tap a slider\u2019s number', what: 'Gives \u2212 and + for one step at a time; they fold back after a few seconds.' },
   { how: 'Drag, pinch or double tap in a talk', what: 'Moves nothing: the slide holds the figure. A tap still opens what is under your finger.' },
   { how: 'Swipe sideways on a slide', what: 'Goes on (left) or back (right) while you present.' },

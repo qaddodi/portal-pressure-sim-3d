@@ -13,6 +13,8 @@ export interface Rect { x0: number; y0: number; x1: number; y1: number }
 export const K_MIN = 0.6, K_MAX = 6;
 /** At or below this zoom the view is "at the fit": its resting place is the shot's own framing. */
 export const FIT_K = 1.001;
+/** A figure a finger panned keeps its place at the fit; only a pinch out past this (the zoom's own noise is less) sends it home. */
+export const ZOOM_OUT_K = 0.98;
 /** The rubber band eases toward this share of the stage (40 %). */
 export const BAND = 0.4;
 
@@ -74,9 +76,12 @@ export function rectUnder(r0: Rect, v: View, c: Pt, out: Rect = { x0: 0, y0: 0, 
 
 const bandOff = (o: number, L: number, inv: boolean): number => (inv ? Math.atanh(clamp(o / L, -0.999, 0.999)) * L : L * Math.tanh(o / L));
 
+/** Whether a view's resting pan is the shot's own framing; `keep` (a finger placed it) leaves it where it is unless zoomed out. */
+const atFit = (k: number, keep: boolean): boolean => k <= FIT_K && !(keep && k >= ZOOM_OUT_K);
+
 /** The nearest resting place of a view: at the fit zoom the shot's own framing, otherwise the figure may be panned until the middle of the room meets its edge, no further. */
-export function hardPan(v: View, r0: Rect, c: Pt, out: View = { k: 1, x: 0, y: 0 }, home: Readonly<View> | null = null): View {
-  if (v.k <= FIT_K) { const p = homePan(v.k, home); out.k = v.k; out.x = p.x; out.y = p.y; return out; }
+export function hardPan(v: View, r0: Rect, c: Pt, out: View = { k: 1, x: 0, y: 0 }, home: Readonly<View> | null = null, keep = false): View {
+  if (atFit(v.k, keep)) { const p = homePan(v.k, home); out.k = v.k; out.x = p.x; out.y = p.y; return out; }
   return reachPan(v, r0, c, out);
 }
 
@@ -90,25 +95,28 @@ export function reachPan(v: View, r0: Rect, c: Pt, out: View = { k: 1, x: 0, y: 
 }
 
 /** A raw pan put on the rubber band: past the resting place it meets rising resistance (tanh toward 40 % of the stage). */
-export function bandPan(v: View, r0: Rect, c: Pt, stage: { w: number; h: number }, inv: boolean, out: View = { k: 1, x: 0, y: 0 }, home: Readonly<View> | null = null): View {
-  const h = hardPan(v, r0, c, undefined, home);
+export function bandPan(v: View, r0: Rect, c: Pt, stage: { w: number; h: number }, inv: boolean, out: View = { k: 1, x: 0, y: 0 }, home: Readonly<View> | null = null,
+  keep = false): View {
+  const h = hardPan(v, r0, c, undefined, home, keep);
   const Lx = BAND * stage.w, Ly = BAND * stage.h, vx = v.x, vy = v.y, k = v.k;
   out.k = k; out.x = h.x + bandOff(vx - h.x, Lx, inv); out.y = h.y + bandOff(vy - h.y, Ly, inv);
   return out;
 }
-export const softPan = (v: View, r0: Rect, c: Pt, stage: { w: number; h: number }, out?: View, home: Readonly<View> | null = null): View => bandPan(v, r0, c, stage, false, out, home);
-export const unsoftPan = (v: View, r0: Rect, c: Pt, stage: { w: number; h: number }, out?: View, home: Readonly<View> | null = null): View => bandPan(v, r0, c, stage, true, out, home);
+export const softPan = (v: View, r0: Rect, c: Pt, stage: { w: number; h: number }, out?: View, home: Readonly<View> | null = null, keep = false): View =>
+  bandPan(v, r0, c, stage, false, out, home, keep);
+export const unsoftPan = (v: View, r0: Rect, c: Pt, stage: { w: number; h: number }, out?: View, home: Readonly<View> | null = null, keep = false): View =>
+  bandPan(v, r0, c, stage, true, out, home, keep);
 
 export const IDENTITY: Readonly<View> = { k: 1, x: 0, y: 0 };
 export const sameView = (a: View, b: View): boolean => Math.abs(a.k - b.k) < 1e-3 && Math.abs(a.x - b.x) < 0.5 && Math.abs(a.y - b.y) < 0.5;
 
 /** Where the spring-back sends a view the hand let go of: inside the zoom limits, back to the fit framing at or below the fit zoom, and never lost (the middle of the room outside the figure is pulled to its edge). */
-export function restingView(v: View, r0: Rect, c: Pt, kMin = K_MIN, recentre = false, kMax = K_MAX, home: Readonly<View> | null = null): View {
+export function restingView(v: View, r0: Rect, c: Pt, kMin = K_MIN, recentre = false, kMax = K_MAX, home: Readonly<View> | null = null, keep = false): View {
   const k = limitK(v.k, kMin, kMax);
-  if (k <= FIT_K) { const p = homePan(k, home); return { k, x: p.x, y: p.y }; }
+  if (atFit(k, keep && v.k >= ZOOM_OUT_K)) { const p = homePan(k, home); return { k, x: p.x, y: p.y }; }
   // zooming back inside the limits keeps the figure under the middle of the room
   const kept = k === v.k ? v : zoomAbout(v, k / v.k, c, c);
-  const held = hardPan(kept, r0, c, undefined, home);
+  const held = hardPan(kept, r0, c, undefined, home, keep);
   // `recentre` (the sinusoid): a pan let go outside the allowed area goes all the way back to the middle of the view, not just to its edge (owner, 20 Nov)
   return recentre && !sameView(held, kept) ? { k, x: 0, y: 0 } : held;
 }

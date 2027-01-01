@@ -27,7 +27,7 @@ import { phoneLink, type PhoneLink } from './remote-phone-link.ts';
 
 
 /** The big screen's picture. A held finger points (the computer's spotlight goes where it is), a tap makes the card there bigger or puts it back,
- *  a drag turns the figure, two fingers zoom and slide it. */
+ *  a drag moves the figure, two fingers turn and zoom it. */
 function Picture({ link, black, moved, pen, draw, slide, act }: {
   link: PhoneLink; black: boolean; moved(): void; pen: boolean; draw(): void; slide: string; act: Act | '';
 }) {
@@ -99,7 +99,7 @@ function Picture({ link, black, moved, pen, draw, slide, act }: {
         <i ref={ring} className="rm-ring" aria-hidden="true" />
       </div>
       <figcaption>
-        <span>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to turn · two fingers move'}</span>
+        <span>{pen ? 'Draw on the picture' : 'Hold to point · tap to enlarge · drag to move · two fingers turn'}</span>
         <Fade on={!!act && !black} as="span">
           <Button kind="secondary" className="rm-act" onClick={() => { if (shownAct) link.send({ t: 'act', a: shownAct }); }}>{shownAct ? ACT_WORDS[shownAct] : ''}</Button>
         </Fade>

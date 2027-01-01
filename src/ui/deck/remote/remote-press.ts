@@ -1,8 +1,8 @@
-// The fingers on the phone's picture of the big screen (docs/approved/lecture-remote.md): a tap, a hold that points, a drag that turns, two fingers that zoom and slide.
+// The fingers on the phone's picture of the big screen (docs/approved/lecture-remote.md): a tap, a hold that points, a drag that moves the figure, two fingers that turn and zoom it.
 // An Apple Pencil always draws. Timers are handed in.
 import type { TimerId } from '../../../clock/frame.ts';
 
-/** A still finger lights the spotlight after this (shorter and it is a tap), one that moves this far first is turning the figure, and a held one says where it is this often. */
+/** A still finger lights the spotlight after this (shorter and it is a tap), one that moves this far first is moving the figure, and a held one says where it is this often. */
 export const HOLD_MS = 220, SLIDE_PX = 8, REPEAT_MS = 500;   // lint-ok motion-literal: a finger's waits, not a motion
 
 export interface Timers { afterReal(run: () => void, ms: number, tag: string): TimerId; every(run: () => void, ms: number, tag: string): TimerId; cancel(id: TimerId | null): void }
@@ -10,9 +10,9 @@ export interface Finger { pointerId: number; clientX: number; clientY: number; p
 /** `n` numbers the hold, so the computer drops a place that arrives after its lift. */
 export interface PressHands {
   point(x: number, y: number, n: number): void; lift(n: number): void; tap(x: number, y: number): void
-  /** a drag, by the px it moved since the last one */
+  /** two fingers: the travel they share since the last one, which turns the figure */
   turn(dx: number, dy: number): void
-  /** two fingers: the place midway between them, how far it moved and how much they spread since the last one */
+  /** a move or a zoom: its place, how far it moved and how much two fingers spread since the last one (one finger's drag spreads by 1) */
   two(x: number, y: number, dx: number, dy: number, k: number): void
   /** with the pen out, one finger only draws */
   pen(): boolean; ink(x: number, y: number, start: boolean): void
@@ -25,10 +25,14 @@ let holds = 0;
 
 export function createPress(hands: PressHands, timers: Timers) {
   // (`id` is null for no finger, never a number of its own: iPhone Safari numbers its touches with large negatives)
-  let id: number | null = null, mode: 'wait' | 'point' | 'turn' | 'pinch' | 'draw' = 'wait', x = 0, y = 0, x0 = 0, y0 = 0, n = 0, gap = 0, mx = 0, my = 0;
+  let id: number | null = null, mode: 'wait' | 'point' | 'move' | 'pinch' | 'draw' = 'wait', x = 0, y = 0, x0 = 0, y0 = 0, n = 0, gap = 0, mx = 0, my = 0;
   let wait: TimerId | null = null, repeat: TimerId | null = null;
   /** The second finger of a pinch, where it is. */
   let other: { id: number; x: number; y: number } | null = null;
+  // (where each of the two began, by finger, and the travel they have shared so far: what is left of the midpoint's move slides the figure)
+  const from = new Map<number, [number, number]>();
+  let sx = 0, sy = 0;
+  const shared = (p: number, q: number): number => (p * q > 0 ? Math.sign(p) * Math.min(Math.abs(p), Math.abs(q)) : 0);
   // (once a Pencil has touched, a finger never draws: the palm resting beside it leaves no mark)
   let pencil = false, byPencil = false;
   const place = (): void => hands.point(x, y, n);
@@ -68,6 +72,7 @@ export function createPress(hands: PressHands, timers: Timers) {
       rest();
       mode = 'pinch'; other = { id: e.pointerId, x: e.clientX, y: e.clientY };
       gap = Math.hypot(x - other.x, y - other.y); mx = (x + other.x) / 2; my = (y + other.y) / 2;
+      from.clear(); from.set(id, [x, y]); from.set(other.id, [other.x, other.y]); sx = sy = 0;
       return true;
     },
     move(e: Finger): void {
@@ -78,7 +83,12 @@ export function createPress(hands: PressHands, timers: Timers) {
         if (!other) return;
         const now = Math.hypot(x - other.x, y - other.y), cx = (x + other.x) / 2, cy = (y + other.y) / 2;
         const k = gap > 0 && now > 0 ? now / gap : 1;
-        if (k !== 1 || cx !== mx || cy !== my) hands.two(cx, cy, cx - mx, cy - my, k);
+        const a = from.get(id!)!, b = from.get(other.id)!;
+        const tx = shared(x - a[0], other.x - b[0]), ty = shared(y - a[1], other.y - b[1]);
+        const dx = cx - mx - (tx - sx), dy = cy - my - (ty - sy);
+        if (tx !== sx || ty !== sy) hands.turn(tx - sx, ty - sy);
+        if (k !== 1 || dx || dy) hands.two(cx, cy, dx, dy, k);
+        sx = tx; sy = ty;
         gap = now; mx = cx; my = cy;
         return;
       }
@@ -87,12 +97,12 @@ export function createPress(hands: PressHands, timers: Timers) {
       x = e.clientX; y = e.clientY;
       if (mode === 'draw') hands.ink(x, y, false);
       else if (mode === 'point') place();
-      else if (mode === 'turn') hands.turn(dx, dy);
-      else if (Math.hypot(x - x0, y - y0) > SLIDE_PX) { timers.cancel(wait); mode = 'turn'; hands.turn(x - x0, y - y0); }
+      else if (mode === 'move') hands.two(x, y, dx, dy, 1);
+      else if (Math.hypot(x - x0, y - y0) > SLIDE_PX) { timers.cancel(wait); mode = 'move'; hands.two(x, y, x - x0, y - y0, 1); }
     },
     up(e: Finger): void {
       if (mode === 'pinch') {
-        // (one finger left after a pinch does nothing more: it is neither a tap nor a turn)
+        // (one finger left after a pinch does nothing more: it is neither a tap nor a move)
         if (other && e.pointerId === other.id) other = null;
         else if (e.pointerId === id) { if (other) { id = other.id; x = other.x; y = other.y; other = null; } else end(); }
         return;

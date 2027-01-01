@@ -15,21 +15,21 @@ export const FIGURE_CLAIM = 'figure';
 
 // The figure's gestures, on every device. Pan and zoom: zoom about the pointer,
 // the soft limits and their spring-back, the rubber band past the figure, the flick, the wheel glide, the trackpad's pinch and two-finger scroll, a double click.
-// What the 3D figure adds is the turn: the mouse turns it (within ±25°), and a finger held still and then dragged turns it; the figure follows the hand. The turn springs home by itself
+// What the 3D figure adds is the turn: the mouse turns it (within ±25°), and two fingers dragged together turn it; the figure follows the hand. The turn springs home by itself
 // 2 s after the last finger lifts (owner, 20 Nov: HOME_AFTER_MS, critically damped), and at once on Fit, a second tap on the view pill or the 0 key (refit) and with a new shot (a slide,
 // a catheter step, another view), which eases it home with the move (camera/rig.ts). Help › Touch says the same (ui/shell/HelpSheets.tsx, tests/help-touch.test.ts).
 //
-//   one finger drag                turn and tilt the figure
+//   one finger drag                pan (owner, 1 Jan 2027); the figure stays where it is put, at the fit too
 //   mouse drag                     turn the figure (±25°, or all the way round in free exploration; with momentum); Shift, middle button: pan
 //   an Apple Pencil                is a finger everywhere (owner's ruling, I-16: ui/surface/gesture.ts isFinger)
-//   two fingers                    pinch to zoom and pan together: the point under the midpoint stays under it
-//   one finger after a pinch       carries on as a pan (never a tap, never thrown)
+//   two fingers                    drag together to turn and tilt (the Circuit and the sinusoid do not turn: they move); pinch to zoom
+//   one finger after two           carries on as a pan (never a tap, never thrown)
 //   trackpad two-finger scroll     pan        trackpad pinch (and Ctrl or ⌘ + wheel)   zoom about the pointer
 //   mouse wheel                    zoom about the pointer, glided      double click   zoom in ×2 (Shift: out) about the point
 //   double tap                     zoom in ×2 about the point; a finger's tap on empty space waits 0.32 s (a double tap there never highlights); on a named structure it picks at once
 //   double tap or click on a name  frames that vessel or organ as a slide would (free play: the host's `frame`); on empty space the ×2 zoom
 //   double tap, hold, slide        one-finger zoom about the point (down: in, up: out)
-//   one finger held still ~0.4 s   then drag to pan
+//   one finger held still ~0.4 s   lifted, asks for the menu; dragged, pans and is never thrown
 //   tap                            pick a vessel, an organ or the belly's fluid
 // Touches that start at the screen's edge are the system's (back swipe, home bar). Cards and the wallet are page elements above the canvas, so a gesture that
 // starts on one never reaches this controller: the figure and the cards never fight over a finger.
@@ -92,6 +92,8 @@ export interface GestureHost {
   wide?(): boolean;
   orbitPitch?(): number;
   setOrbitPitch?(rad: number): boolean;
+  /** Whether this view turns at all; where it does not, two fingers move it. Absent: it turns. */
+  turns?(): boolean;
   /** The turn stays where the viewer left it: no spring home after 2 s, no soft stop (the inspector's free turn, `?inspect`). Absent: false. */
   holdTurn?(): boolean;
   /** A tap on the figure at canvas point (x, y); `touch` when a finger made it (a finger's reach is wider). */
@@ -122,8 +124,11 @@ type Drag =
   // (`held`: the finger held still first, lifted without moving it asks for the menu)
   // (`still`: the turn is held (a talk or a held camera): the drag only tells a tap from a move, it turns nothing)
   | { type: 'rotate'; x: number; y: number; orbit0: number; pitch0?: number; moved: boolean; trail: number[]; touch: boolean; held?: boolean; still?: boolean; pair?: PairTurn }
-  | { type: 'pan'; x: number; y: number; v0: View; moved: boolean; trail: number[]; noFling: boolean; touch: boolean }
-  | { type: 'pinch'; pa: [number, number]; pb: [number, number]; d0: number; k0: number; anchor: Pt; moved: boolean; m0: Pt }
+  // (`after`: the finger left from two, never a tap; `spin`: the speed those two let go with)
+  | { type: 'pan'; x: number; y: number; v0: View; moved: boolean; trail: number[]; noFling: boolean; touch: boolean; held?: boolean; after?: boolean; spin?: number; at?: number }
+  // (`a0`, `b0`: where the two fingers began, so the travel they share turns the figure; `turn`: that travel once past a tap's)
+  | { type: 'pinch'; pa: [number, number]; pb: [number, number]; a0: [number, number]; b0: [number, number]; d0: number; k0: number; anchor: Pt
+    orbit0: number; pitch0?: number; turn: { x: number; y: number } | null; trail: number[] }
   | { type: 'dzoom'; m: Pt; y0: number; k0: number; anchor: Pt; moved: boolean; prev: unknown; at: boolean }
   | { type: 'ignore' };
 
@@ -180,9 +185,13 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   const stage = () => { const v = env.viewport(); return { w: v.w, h: v.h }; };
   const fitRect = (): Rect => (fit ??= host.fitRect());
   const homeOf = () => host.home?.() ?? null;
-  const hardOf = (v: View, out?: View) => hardPan(v, fitRect(), host.centre(), out, homeOf());
-  const soft = (v: View, out?: View) => softPan(v, fitRect(), host.centre(), stage(), out, homeOf());
-  const unsoft = (v: View, out?: View) => unsoftPan(v, fitRect(), host.centre(), stage(), out, homeOf());
+  // (a finger placed the view: it keeps its pan at the fit; the mouse and trackpad, and the sinusoid, come home as before)
+  let byFinger = false;
+  const keep = () => byFinger && !host.recentre?.();
+  const hardOf = (v: View, out?: View) => hardPan(v, fitRect(), host.centre(), out, homeOf(), keep());
+  const soft = (v: View, out?: View) => softPan(v, fitRect(), host.centre(), stage(), out, homeOf(), keep());
+  const unsoft = (v: View, out?: View) => unsoftPan(v, fitRect(), host.centre(), stage(), out, homeOf(), keep());
+  const turns = () => host.turns?.() !== false;
   const motionNow = () => env.motionNow?.() ?? env.now();
   const gestureOn = () => !!drag || flicking || env.now() - wheelAt < 250;
 
@@ -228,7 +237,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     springAsk = 0;
     if (drag || flicking || wheelGlide.active) { if (wheelGlide.active) settleSoon(60); return; }
     const v0 = hand.take(env.now(), handAge);
-    const to = restingView(host.hand(), fitRect(), host.centre(), kMin(), !!host.recentre?.(), kMax(), homeOf());
+    const to = restingView(host.hand(), fitRect(), host.centre(), kMin(), !!host.recentre?.(), kMax(), homeOf(), keep());
     if (!sameView(to, host.hand())) animateTo(to, undefined, v0);
   }
   const settleSoon = (ms = 220) => { env.clearTimer(settleT); settleT = env.timer(springBack, ms); };
@@ -319,6 +328,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   const onWheel = (ev: WheelEv) => {
     ev.preventDefault();
     if (still()) return;
+    byFinger = false;
     const now = env.now();
     if (wheelMute) { if (now - wheelAt < 250) { wheelAt = now; return; } wheelMute = false; }
     host.holdHand(); stopAnim(); stopFlick(); stopOrbitMomentum();
@@ -378,12 +388,17 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   // ── touch and mouse ────────────────────────────────────────────────────────────────────────────────────────────────────────────
   interface PtrEv { pointerId: number; pointerType: string; isPrimary: boolean; button: number; shiftKey: boolean; ctrlKey?: boolean; clientX: number; clientY: number; preventDefault?(): void }
   const trail = (x: number, y: number): number[] => [env.now(), x, y];
-  const startPan = (x: number, y: number, touch: boolean, moved = false, noFling = false): Drag => ({ type: 'pan', x, y, v0: { ...host.hand() }, moved, trail: trail(x, y), noFling, touch });
+  const startPan = (x: number, y: number, touch: boolean, moved = false, noFling = false): Extract<Drag, { type: 'pan' }> => ({ type: 'pan', x, y, v0: { ...host.hand() }, moved, trail: trail(x, y), noFling, touch });
   function startPinch(): Drag {
     const [a, b] = [...pointers.values()] as [[number, number], [number, number]];
     const m = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
-    return { type: 'pinch', pa: a, pb: b, d0: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), k0: host.hand().k, anchor: anchorAt(m, host.hand(), host.centre()), moved: false, m0: m };
+    return {
+      type: 'pinch', pa: a, pb: b, a0: [a[0], a[1]], b0: [b[0], b[1]], d0: Math.max(1, Math.hypot(a[0] - b[0], a[1] - b[1])), k0: host.hand().k,
+      anchor: anchorAt(m, host.hand(), host.centre()), orbit0: host.orbit(), pitch0: host.free?.() ? host.orbitPitch?.() ?? 0 : undefined, turn: null, trail: [],
+    };
   }
+  /** What two fingers' travel has in common along one axis: nothing when they part or close. */
+  const shared = (p: number, q: number): number => (p * q > 0 ? Math.sign(p) * Math.min(Math.abs(p), Math.abs(q)) : 0);
   const turnBy = (o0: number, dx: number) => host.setOrbit(dragToOrbit(o0, dx));
   const stillDrag = (ev: PtrEv): Drag => ({
     type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), moved: false, trail: trail(ev.clientX, ev.clientY), touch: isFinger(ev.pointerType), still: true,
@@ -393,6 +408,7 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
     if (isSystemEdge(ev, env.viewport())) return;
     if (ev.isPrimary) { for (const id of pointers.keys()) releasePointer(id, FIGURE_CLAIM); pointers.clear(); }
     pointers.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    byFinger = isFinger(ev.pointerType);
     fit = null;
     host.holdHand(); stopAnim(); stopFlick(); stopOrbitMomentum(); stopOrbitHome(); wheelGlide.cancel(); hand.begin(); env.clearTimer(settleT);
     capturePointer(el as GestureTarget, ev.pointerId);
@@ -425,16 +441,18 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       return;
     }
     if (ev.shiftKey || ev.button === 1) { drag = startPan(ev.clientX, ev.clientY, touch); return; }
+    if (touch) {
+      drag = startPan(ev.clientX, ev.clientY, true);
+      holdT = env.timer(() => {
+        holdT = 0;
+        if (!still() && pointers.size === 1 && drag?.type === 'pan' && !drag.moved) drag.held = true;
+      }, HOLD_MS);
+      return;
+    }
     drag = {
       type: 'rotate', x: ev.clientX, y: ev.clientY, orbit0: host.orbit(), pitch0: host.free?.() ? host.orbitPitch?.() ?? 0 : undefined,
       moved: false, trail: trail(ev.clientX, ev.clientY), touch,
     };
-    if (touch) {
-      holdT = env.timer(() => {
-        holdT = 0;
-        if (!still() && pointers.size === 1 && drag?.type === 'rotate' && !drag.moved) drag.held = true;
-      }, HOLD_MS);
-    }
   };
   const pushTrail = (tr: number[], x: number, y: number) => {
     const now = env.now();
@@ -471,27 +489,33 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       if (pointers.size !== 2) return;
       const a = drag.pa, b = drag.pb;
       const d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
-      const spread = Math.abs(d - drag.d0), slide = Math.hypot(m.x - drag.m0.x, m.y - drag.m0.y);
-      if (spread > 10 || slide > 10) drag.moved = true;
-      const k = softK((drag.k0 * d) / drag.d0, kMin(), kMax()), p = panFor(m, drag.anchor, k, host.centre());
+      // the travel the fingers share turns the figure; the rest of their midpoint's move, and the spread, place and zoom it
+      const common = turns();
+      const sx = common ? shared(a[0] - drag.a0[0], b[0] - drag.b0[0]) : 0, sy = common ? shared(a[1] - drag.a0[1], b[1] - drag.b0[1]) : 0;
+      const k = softK((drag.k0 * d) / drag.d0, kMin(), kMax()), p = panFor({ x: m.x - sx, y: m.y - sy }, drag.anchor, k, host.centre());
       host.setHand({ k, x: p.x, y: p.y }); handSample(80);
+      // (the turn starts where that travel left a tap's circle, however far one event carried it)
+      const far = Math.hypot(sx, sy);
+      if (!drag.turn && far > TAP_SLOP_TOUCH) drag.turn = { x: (sx * TAP_SLOP_TOUCH) / far, y: (sy * TAP_SLOP_TOUCH) / far };
+      if (drag.turn) {
+        turnBy(drag.orbit0, sx - drag.turn.x);
+        if (drag.pitch0 != null) host.setOrbitPitch?.(dragToPitch(drag.pitch0, sy - drag.turn.y));
+        pushTrail(drag.trail, sx, sy);
+      }
       return;
     }
     const slop = drag.touch ? TAP_SLOP_TOUCH : TAP_SLOP_MOUSE;
     if (drag.type === 'rotate' && drag.still) { if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) drag.moved = true; return; }
     if (drag.type === 'rotate') {
-      // Keep a stationary hold eligible for the menu until it becomes a pan.
-      if (drag.held) {
-        if (Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) drag = startPan(ev.clientX, ev.clientY, true, true);
-        return;
-      }
       const dx = ev.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) + Math.abs(ev.clientY - drag.y) > slop) { drag.moved = true; drag.x = ev.clientX; drag.y = ev.clientY; }
       else if (drag.moved) { turnBy(drag.orbit0, dx); if (drag.pitch0 != null) host.setOrbitPitch?.(dragToPitch(drag.pitch0, ev.clientY - drag.y)); pushTrail(drag.trail, ev.clientX, ev.clientY); }
       return;
     }
-    // pan
-    if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) { drag.moved = true; drag.x = ev.clientX; drag.y = ev.clientY; drag.v0 = { ...host.hand() }; }
+    // pan (a finger that held still first is placing the figure: it is never thrown)
+    if (!drag.moved && Math.abs(ev.clientX - drag.x) + Math.abs(ev.clientY - drag.y) > slop) {
+      drag.moved = true; drag.noFling ||= !!drag.held; drag.x = ev.clientX; drag.y = ev.clientY; drag.v0 = { ...host.hand() };
+    }
     if (drag.moved) {
       host.setHand(soft({ k: host.hand().k, x: drag.v0.x + (ev.clientX - drag.x), y: drag.v0.y + (ev.clientY - drag.y) }));
       handSample(80); pushTrail(drag.trail, ev.clientX, ev.clientY);
@@ -517,9 +541,12 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       return;
     }
     if (d.type === 'pinch') {
-      // one finger stays down: it carries on as a pan (never as a tap, never thrown on release)
+      // one finger stays down: it carries on as a pan past a tap's travel (never as a tap, never thrown on release). The turn's throw waits for that finger
       const rest = [...pointers.values()][0];
-      drag = rest && pointers.size === 1 ? startPan(rest[0], rest[1], true, true, true) : pointers.size >= 2 ? startPinch() : null;
+      const tr = d.trail, tb = tr.length - 3, dt = tb >= 0 ? tr[tb]! - tr[0]! : 0;
+      const spin = d.turn && ev.type === 'pointerup' && tb >= 6 && dt >= 30 && env.now() - tr[tb]! < 50 ? (-(tr[tb + 1]! - tr[1]!) / dt) * ORBIT_PER_PX : 0;
+      drag = rest && pointers.size === 1 ? { ...startPan(rest[0], rest[1], true, false, true), after: true, spin, at: env.now() }
+        : pointers.size >= 2 ? startPinch() : null;
       if (!drag) springBack();
       return;
     }
@@ -533,7 +560,14 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       if (flickable && !d.still) orbitMomentum((-(tr[tb + 1]! - tr[1]!) / dt) * ORBIT_PER_PX);   // pixels per ms to radians per ms, the same sign as the drag
       return;
     }
-    if (!d.moved) { if (ev.type === 'pointerup') tap(ev); return; }
+    // (both of the two have lifted: the turn they threw runs on; a finger that went on to pan, or stayed, ends it)
+    if (d.after && !d.moved && d.spin && env.now() - d.at! < 150) orbitMomentum(d.spin);
+    if (!d.moved) {
+      // (a finger that held still and lifts asks for the menu: never a pick, and the figure stays where it was)
+      if (ev.type === 'pointerup' && !d.after) { if (d.held) host.context(ev.clientX, ev.clientY, true); else tap(ev); }
+      else if (d.after) springBack();
+      return;
+    }
     if (flickable) {
       const vx = (tr[tb + 1]! - tr[1]!) / dt, vy = (tr[tb + 2]! - tr[2]!) / dt, sp = Math.hypot(vx, vy), cap = Math.min(1, 2 / (sp || 1));
       fling(vx * cap, vy * cap);
@@ -603,7 +637,9 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
       homeCancel(); handsOff(); host.holdHand();
       if (k !== 1) { const c = host.centre(); zoomBy(k, c.x, c.y, false); }
       // (no spring home after: the turn stays where it was put until the talk moves)
-      if (dx || dy) { turnBy(host.orbit(), dx); if (host.free?.()) host.setOrbitPitch?.(dragToPitch(host.orbitPitch?.() ?? 0, dy)); }
+      if (!dx && !dy) return true;
+      if (turns()) { turnBy(host.orbit(), dx); if (host.free?.()) host.setOrbitPitch?.(dragToPitch(host.orbitPitch?.() ?? 0, dy)); }
+      else { const v = host.hand(); host.setHand(reachPan({ k: v.k, x: v.x + dx, y: v.y + dy }, fitRect(), host.centre())); }
       return true;
     },
     farPinch(x, y, dx, dy, k) {

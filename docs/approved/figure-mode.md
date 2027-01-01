@@ -10,7 +10,8 @@ Outside the mode a talk's figure stays held (4 Dec: "No control of screen in sli
 
 ## Mouse, trackpad and touch, in the mode
 
-As in free play: drag to turn, Shift-drag to move, wheel or pinch to zoom, two fingers to move, double click to look closer. A mouse turn eases back 2 s after letting go, as in free play; a key turn stays.
+As in free play. Mouse and trackpad: drag to turn, Shift-drag or two-finger scroll to move, wheel or pinch to zoom, double click to look closer.
+Touch: one finger moves, two fingers turn, pinch zooms. A mouse or finger turn eases back 2 s after letting go, as in free play; a key turn stays.
 A click still opens no card. A pinch never zooms the page and a sideways swipe never goes to the browser's Back.
 
 ## The slide stays
