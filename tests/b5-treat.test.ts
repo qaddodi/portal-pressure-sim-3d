@@ -58,7 +58,7 @@ test('the traction runs in the second half of the gastric balloon\'s filling (st
 beforeEach(() => { useSelection.setState({ sel: null }); useTests.setState({ open: false }); });
 test('Paracentesis selects the abdomen, which has no card: it opens the Ascites instrument and leaves nothing selected', () => {
   const picked: unknown[] = [];
-  const env = { say: () => {}, select: (x: unknown) => { picked.push(x); selectStructure(x as never); }, action: () => {} };
+  const env = { say: () => {}, done: () => {}, select: (x: unknown) => { picked.push(x); selectStructure(x as never); }, action: () => {} };
   procedures().find((p) => p.id === 'paracentesis')!.run(env);
   assert.equal(useSelection.getState().sel, null);
   assert.equal(useTests.getState().open, true);

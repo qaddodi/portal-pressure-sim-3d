@@ -14,6 +14,7 @@ import { setLayer, clearLayer } from '../../scene/intent.ts';
 import { figurePlaces, shuntChange, shuntTargets } from './shunt-model.ts';
 import { LOOKS, type LookId } from '../../looks/looks.ts';
 import { SHUNT_WORDS, SHUNT_CREATED } from './shunt-words.ts';
+import { announce } from '../a11y/announce.ts';
 import type { ShuntRule } from './shunt-rules.ts';
 import { escOnly, openLayer } from '../surface/layers.ts';
 
@@ -30,7 +31,7 @@ export function cancelShunt(silent = false): void {
   if (!s) return;
   end();
   selectStructure({ type: 'edge', id: s.src });
-  if (!silent) useShell.getState().say(SHUNT_WORDS.canceled);
+  if (!silent) announce(SHUNT_WORDS.canceled);
 }
 
 /** A tap landed on target `id`: make the shunt, select it. */
@@ -40,7 +41,7 @@ function drop(id: string): void {
   end();
   const c = shuntChange(r, currentParams());
   updateParams(c.edit, { label: c.label });
-  useShell.getState().say(SHUNT_CREATED(r.label));
+  announce(SHUNT_CREATED(r.label));
   selectStructure({ type: 'edge', id: c.select });
 }
 

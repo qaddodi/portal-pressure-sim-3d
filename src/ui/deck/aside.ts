@@ -35,7 +35,7 @@ export const askedParams = (): Params => (stateNow()?.params as Params | undefin
 export function stepFor(group: string, title: string, n: number | null, from: Params): Step | null {
   let action: unknown = null, ran = false;
   const params = dryRun(from, () => {
-    const work = commandWork({ say() {}, select() {}, action: (a) => { action = a; } }, group, title);
+    const work = commandWork({ say() {}, done() {}, select() {}, action: (a) => { action = a; } }, group, title);
     if (work) { ran = true; work(n); }
   });
   if (!ran) return null;

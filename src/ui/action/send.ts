@@ -1,10 +1,10 @@
 // The engine's own actions (a fluid, a band, a paracentesis…), sent as doAction does (main.js): the action goes to the worker and lands in History under
 // its own name. Treat's Env and the cards' Act both use this one, so an action is recorded wherever it is pressed.
-import { undoOffer } from './change-note.ts';
 import { engine } from '../../engine/boot.ts';
 import { live } from '../../engine/store.ts';
 import { timeline } from '../timeline/index.ts';
 import { useShell } from '../shell/store.ts';
+import { announce } from '../a11y/announce.ts';
 import { actionLabel, type Action } from './action-label.ts';
 import { bandsPlaced } from './bands-on.ts';
 import { talkOn } from '../../state/deck.ts';
@@ -42,10 +42,9 @@ export function sendAction(a: Action): void {
   // (in a case, a step that changes the course asks first, and runs once the case is left: case/guard.ts)
   const q = caseAsk(actionKind(a), actionLabel(a));
   if (q) { void q.then((go) => { if (go) sendAction(a); }); return; }
-  const sh = useShell.getState();
   const ans = actionAnswer(a, live.frame as Seen, talkOn());
-  // (a change that was made offers Undo; a Valsalva is over in ten seconds, and a talk keeps its own course)
-  if (ans.say) sh.say(ans.say, 'info', ans.send && a.kind !== 'valsalva' && !talkOn() ? undoOffer() : undefined);
+  // (nothing pops up after a change, his 1 Jan pick: it is spoken for a screen reader; why nothing was done is still shown)
+  if (ans.say) { if (ans.send) announce(ans.say); else useShell.getState().say(ans.say); }
   if (!ans.send) return;
   engine().send({ type: 'action', action: a });
   if (STEPS(a)) record.markStep();

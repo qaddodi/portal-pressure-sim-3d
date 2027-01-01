@@ -14,6 +14,7 @@ import { useUi } from '../ui-store.ts';
 import { BT } from '../bigtime/words.ts';
 import { restartPatient } from '../patients/index.ts';
 import { CMP } from '../compare/words.ts';
+import { ACTION_NAMES } from './action-names.ts';
 import { Roll } from '../cards/Roll.tsx';
 import { useSwitching } from '../patients/switching.ts';
 import { roomFor, type Scale } from './lobule-strip.ts';
@@ -29,6 +30,7 @@ import { holdArms } from './play-hold.ts';
 import { Control } from '../surface/Button.tsx';
 import { SrHeading } from '../a11y/headings.tsx';
 const pb = UI.playbar;
+const UNDO = ACTION_NAMES.undo;
 
 function SpeedMenu() {
   const { speed, lapse } = useShell((s) => s.transport);
@@ -46,10 +48,9 @@ function SpeedMenu() {
 
 function JumpMenu({ compare }: { compare: boolean }) {
   const done = () => useShell.getState().close();
-  const canUndo = useTimeline((t) => t.canUndo), comparing = useCompare((c) => !!c.snap);
+  const comparing = useCompare((c) => !!c.snap);
   return (
     <>
-      {canUndo && <Row name={pb.menu[2]} onClick={() => { done(); runFeature('undo', pb.menu[2]); }} />}
       <div className="sh-title">{pb.menu[3]}</div>
       {pb.jumps.map((j) => <Row key={j.short} name={`Jump ${j.long} ahead`} onClick={() => { done(); jump(j.days); }} />)}
       <Row name={pb.menu[4]} onClick={() => { done(); jump('event'); }} />
@@ -113,9 +114,11 @@ export function Readouts() {
 export function Timeline({ phone }: { phone: boolean }) {
   const { running, speed, lapse, time } = useShell((s) => s.transport);
   const hold = useRef<{ t: TimerId | undefined; held: boolean }>({ t: undefined, held: false });
-  const comparing = useCompare((c) => !!c.snap);
+  const comparing = useCompare((c) => !!c.snap), canUndo = useTimeline((t) => t.canUndo);
   const sheet = useShell((s) => s.sheet);
   const charting = sheet === 'timeline';
+  // (an upright phone's row has no room for both Undo and jump ahead: there the day itself opens the jump menu)
+  const upright = useUi((s) => s.device) === 'phone-portrait';
   const lap = pb.lapses.find((l) => l.days === lapse);
   const speedText = lapse ? (lap ? lap.short : `${lapse} d/s`) : `${speed}×`;
   return (
@@ -136,9 +139,13 @@ export function Timeline({ phone }: { phone: boolean }) {
         </div>
         <Control className="ib tl-restart" aria-label={pb.controls[1]} title={PLAY_TITLES.restart} onClick={() => { void restartPatient(); }}><I n="restart" /></Control>
       </div>
-      <span className="tl-time" aria-live="off"><span className="tl-t-long">{time}</span><span className="tl-t-short" aria-hidden="true">{time}</span></span>
+      {upright
+        ? <Control className="tl-when" {...opener('jump', sheet === 'jump')} aria-label={`${pb.controls[4]}, ${time}`} title={PLAY_TITLES.ffwd}
+          onClick={() => useShell.getState().toggle('jump')}><span className="tl-time"><span className="tl-t-short">{time}</span></span></Control>
+        : <span className="tl-time" aria-live="off"><span className="tl-t-long">{time}</span><span className="tl-t-short" aria-hidden="true">{time}</span></span>}
+      <Control className="ib tl-undo" aria-label={UNDO.long} title={UNDO.long} disabled={!canUndo} onClick={() => runFeature('undo', UNDO.long)}><I n="undo" /></Control>
       <div className="tl-jumps">
-        <Control className="ib tl-ff" {...opener('jump', sheet === 'jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
+        <Control className="ib tl-ff" hidden={upright} {...opener('jump', sheet === 'jump')} aria-label={pb.controls[4]} title={PLAY_TITLES.ffwd}
           onClick={() => useShell.getState().toggle('jump')}><I n="jump" /></Control>
         <Menu id="jump" side="above" align="end" width="s" label={pb.controls[4]} title={pb.controls[4]}>
           <JumpMenu compare={phone} />

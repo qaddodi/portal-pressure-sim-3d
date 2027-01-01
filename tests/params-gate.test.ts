@@ -21,7 +21,7 @@ import { UI } from '../src/ui/strings.generated.ts';
 
 type Any = any;
 const presetOf = (id: string): Any => (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === id)!.apply(defaultParams());
-const spy = (): Env => ({ say: () => {}, select: () => {}, action: () => {} });
+const spy = (): Env => ({ say: () => {}, done: () => {}, select: () => {}, action: () => {} });
 const load = (id: string) => { const p = presetOf(id); setParams(p); presetStarted(id, p); };
 const repairsOf = (patch: unknown, base: unknown): string[] => acceptParamsReport(patch as Any, base as Any).repairs.map((r) => `${r.path} (${JSON.stringify(r.was)} → ${r.now})`);
 beforeEach(() => load('healthy'));

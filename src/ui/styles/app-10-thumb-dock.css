@@ -242,6 +242,9 @@ html:where([data-layout="tablet-tall"]):not(.thumb-ui) .menu.as-sheet { left: va
   .app.thumb .vdock .timeline .tl-ff { width: 30px; }
   .app.thumb .vdock .readouts:not(.all) .metric { padding: 0 1px; gap: 0 2px; }
   .app.thumb .vdock .readouts:not(.all) .metric .v { font-size: var(--t-name); }
+  /* (Chart keeps its icon and drops its word, so the day and Undo fit beside the reading) */
+  .app.thumb .vdock .readouts .rd-chart > span { display: none; }
+  .app.thumb .vdock .readouts .rd-chart { width: var(--hit); justify-content: center; }
 }
 /* The compact form, each name over its number, only where name and number cannot sit side by side at 12 px: Explore below
    360 px, and the lobule up to 400 px, whose flows reach three digits ("Portal in 106"). (16 Oct: beside them the lobule's

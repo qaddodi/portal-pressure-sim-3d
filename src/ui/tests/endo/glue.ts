@@ -8,5 +8,5 @@ import { GASTRIC_WORDS as G } from './gastric.ts';
 
 /** The glue goes in: the model closes the fundal varix (occluded.C2, the same change the EUS coils-and-glue play makes: proc-anim.js ENDO.eusglue.apply). */
 export function glueNow(): void {
-  if (updateParams({ occluded: { C2: true } }, { label: procLabel('glue') })) { appEnv.say(G.glueSaid); sceneApi.procedure.castGlue(); }
+  if (updateParams({ occluded: { C2: true } }, { label: procLabel('glue') })) { appEnv.done(G.glueSaid); sceneApi.procedure.castGlue(); }
 }

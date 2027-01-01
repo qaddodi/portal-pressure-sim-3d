@@ -291,7 +291,7 @@ export class Timeline {
     this.host.restore(e.snap, ease > 0 ? ease : undefined);
     this.baseline = clone(e.snap.params);
     this.cursor_ = i === this.liveIndex() && !this.entries_.slice(i + 1).length ? -1 : i;
-    if (!quiet) this.host.say(`Back to: ${e.label}`);
+    if (!quiet) this.host.announce(`Back to: ${e.label}`);
     this.fire();
     return true;
   }
