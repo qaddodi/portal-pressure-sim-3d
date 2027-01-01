@@ -127,12 +127,10 @@
 .gr[data-side] .gr-tr { min-height: 0; gap: var(--sp-1); }
 .gr[data-side] .gr-th { line-height: 1.2; }
 .gr[data-side] .gr-n { font-size: var(--gr-small); white-space: nowrap; }
-.gr[data-side] .gr-n small { display: none; }
 .gr[data-side] .gr-tr .gr-v b { font-size: var(--gr-num); line-height: 1; }
 /* (no room under a number here: the word stands before it, its place kept so the number never moves) */
 .gr[data-side] .gr-tr { grid-template-columns: minmax(0, 1fr) 40px 76px 44px; }
 .gr[data-side] .gr-word { position: static; order: -1; }
-.gr[data-side] .gr-group { display: none; }
 .gr[data-side] .gr-table { display: grid; grid-template: repeat(3, 1fr) 51px / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-4); }
 .gr[data-side] .gr-o { grid-template: auto auto / 50px 78px 46px; align-content: center; justify-content: space-between; gap: 0; }
 .gr[data-side] .gr-o:nth-child(2) { border-top: 0; }
@@ -145,7 +143,6 @@
 .gr[data-side] .gr-pair { grid-template-columns: minmax(0, 1fr); align-content: center; gap: var(--sp-3); }
 .gr[data-side] .gr-best + .gr-best { padding: var(--sp-2) 0 0; border-left: 0; border-top: 1px solid var(--hairline); }
 .gr[data-side] .gr-plot { margin: 0; padding-inline: var(--sp-2); }
-.gr[data-side] .gr-cutword { display: none; }
 
 .gr-note { margin: 0; }
 .gr-note p { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--border); font: 400 var(--gr-small)/1.45 var(--ui); color: var(--text-3); }

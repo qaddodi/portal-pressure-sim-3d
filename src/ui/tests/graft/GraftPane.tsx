@@ -30,11 +30,11 @@ const pct = (x: number): CSSProperties => ({ '--x': `${(x * 100).toFixed(2)}%` }
 const CUT = factValue('graft.flow.high');
 
 /** One reading with a target: what it was before the last inflow change, what it is, and the target; off target it says so under the number. */
-function TargetRow({ r }: { r: Target }) {
+function TargetRow({ r, side }: { r: Target; side: boolean }) {
   const of = (v: Readings | null): number | null => (v ? v[r.id] : null), say = (x: number | null) => x?.toFixed(r.d) ?? '';
   return (
     <G as="div" role="row" className="gr-tr" attrs={(v) => ({ 'data-bad': inTrouble(r, of(v.now)) ? (r.red ? 'red' : 'ink') : undefined })}>
-      <span role="rowheader" className="gr-n">{r.name}<small>{r.unit}</small></span>
+      <span role="rowheader" className="gr-n">{r.name}{side ? null : <small>{r.unit}</small>}</span>
       <G role="cell" className="gr-before" data-tabular="" text={(v) => say(of(v.was))} />
       <span role="cell" className="gr-v">
         <G as="b" data-tabular="" text={(v) => say(of(v.now)) || WORDS.noSpleen} attrs={(v) => ({ 'data-none': of(v.now) == null ? '' : undefined })} />
@@ -44,7 +44,8 @@ function TargetRow({ r }: { r: Target }) {
     </G>
   );
 }
-function NowView() {
+/** On a phone on its side the units and the divider are left out: no room for them. */
+function NowView({ side }: { side: boolean }) {
   const [before, now, target] = WORDS.heads;
   return (
     <>
@@ -54,11 +55,11 @@ function NowView() {
           <span role="columnheader" /><G role="columnheader" className="gr-before-h" attrs={(v) => ({ 'data-on': v.was ? '' : undefined })} text={() => before} />
           <span role="columnheader">{now}</span><span role="columnheader">{target}</span>
         </div>
-        {TARGETS.map((r) => <TargetRow key={r.id} r={r} />)}
-        <div className="gr-group" role="row"><span role="cell">{WORDS.noTarget}</span></div>
+        {TARGETS.map((r) => <TargetRow key={r.id} r={r} side={side} />)}
+        {side ? null : <div className="gr-group" role="row"><span role="cell">{WORDS.noTarget}</span></div>}
         {OTHERS.map((o) => (
           <div key={o.id} className="gr-tr" role="row">
-            <span role="rowheader" className="gr-n">{o.name}<small>{o.unit}</small></span>
+            <span role="rowheader" className="gr-n">{o.name}{side ? null : <small>{o.unit}</small>}</span>
             <G role="cell" className="gr-before" data-tabular="" text={(v) => (v.was ? o.say(v.was[o.id]) : '')} />
             <span role="cell" className="gr-v"><G as="b" data-tabular="" text={(v) => o.say(v.now[o.id])} /></span>
             <span role="cell" />
@@ -154,7 +155,7 @@ function SizeView({ sweep, side, on }: { sweep: Sweep | null; side: boolean; on:
           <div className="gr-lines" data-on={sweep ? '' : undefined}>
             <i className="gr-over" style={{ height: `${(py(CUT, top) * 100).toFixed(2)}%` }} />
             {ticks.map((y) => <span key={y} className="gr-y" style={pct(py(y, top))}>{y}</span>)}
-            <span className="gr-y gr-y-cut" style={pct(py(CUT, top))}>{CUT}</span><span className="gr-cutword">Too much flow</span>
+            <span className="gr-y gr-y-cut" style={pct(py(CUT, top))}>{CUT}</span>{side ? null : <span className="gr-cutword">Too much flow</span>}
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
               <path className="gr-cutline" d={`M0,${py(CUT, top) * 100}H100`} vectorEffect="non-scaling-stroke" />
               {sweep ? <>
@@ -195,7 +196,7 @@ function GraftBody({ side = false, noteAside = false }: PaneIn) {
   const [tab, setTab] = useView<GraftTab>('graft', 'now', TAB_IDS);
   const options = useOptions(has && tab === 'options'), sweep = useSweep(has && tab === 'size');
   const failed = tab === 'options' ? options.failed : tab === 'size' && sweep.failed;
-  const views: Record<GraftTab, ReactNode> = { now: <NowView />, options: <OptionsView rows={options.got} side={side} />, size: <SizeView sweep={sweep.got} side={side} on={has && tab === 'size'} /> };
+  const views: Record<GraftTab, ReactNode> = { now: <NowView side={side} />, options: <OptionsView rows={options.got} side={side} />, size: <SizeView sweep={sweep.got} side={side} on={has && tab === 'size'} /> };
   return (
     <div className="gr" data-pane="graft" data-side={side ? '' : undefined} data-has={has ? '' : undefined}>
       <div className="gr-none" {...fadeAttrs(!has)} inert={has}>
