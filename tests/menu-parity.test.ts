@@ -9,6 +9,7 @@ import { profileScene, steepest, PROF_H } from '../src/ui/menu/profile-frame.ts'
 import { glide, follow } from '../src/ui/menu/motion.ts';
 import { settleMs } from '../src/ui/surface/page-push.ts';
 import { SNAPSHOTS, PATH } from '../src/ui/menu/snapshots.js';
+import { menuRows } from '../scripts/gen-menu-snapshots.mjs';
 import { pageGo, PAGE_FAR, PAGE_MIN } from '../src/ui/menu/swipe.js';
 import { LOOK_IDS } from '../src/looks/looks.ts';
 import { ctxOf, judge } from './charts-helpers.ts';
@@ -42,11 +43,26 @@ test('the chips: HVPG amber past 5, red from 10; PPG amber past 5 (his pick 4 De
   assert.equal(shownOf(4.96), 5);
 });
 
-test('the chips of the real patients read as the snapshots do', () => {
+test('the chips of the real patients: the word, the value and the band', () => {
   const csph = chipsOf(SNAP.csph!);
-  assert.deepEqual(csph.map((c) => [c.word, c.value, c.cls]), [['HVPG ', '11.6', 'hp-chip high'], ['PPG ', '13.5', 'hp-chip high'], ['PV ', '17.7', 'hp-chip']]);
+  assert.deepEqual(csph.map((c) => [c.word, c.cls]), [['HVPG ', 'hp-chip high'], ['PPG ', 'hp-chip high'], ['PV ', 'hp-chip']]);
+  assert.deepEqual(csph.map((c) => c.value), [SNAP.csph!.hvpg, SNAP.csph!.fp!.ppg!, SNAP.csph!.pv].map((v) => v.toFixed(1)));
   assert.equal(chipsOf(SNAP.healthy!)[0]!.cls, 'hp-chip ok');
   assert.equal(chipsOf(SNAP['cirr-hepatofugal']!).at(-1)!.word, 'Hepatofugal');
+  assert.equal(chipsOf(SNAP['cirr-decomp-tips']!)[0]!.word, 'PSG ', 'a patient with a stent in reads the gradient across it, not an HVPG');
+});
+
+test('every preview reads what the pinned engine gives now (node scripts/gen-menu-snapshots.mjs makes the file)', async () => {
+  // (one rounding step of room: the rows are rounded, and a runner's last float digit may tip one)
+  const near = (a: unknown, b: unknown, at: string): void => {
+    if (typeof a === 'number' && typeof b === 'number') { assert.ok(Math.abs(a - b) <= 0.101, `${at}: the file says ${a}, the engine ${b}`); return; }
+    if (!a || typeof a !== 'object') { assert.equal(a, b, at); return; }
+    assert.deepEqual(Object.keys(a), Object.keys(b as object), at);
+    for (const [k, v] of Object.entries(a)) near(v, (b as Record<string, unknown>)[k], `${at}.${k}`);
+  };
+  const now = Object.fromEntries(await menuRows());
+  assert.deepEqual(Object.keys(SNAP), Object.keys(now));
+  near(SNAP, now, 'snapshots');
 });
 
 test('the curve: grid at 10 and 20, the fall, a dot ringed in the surface at each station, drawn inside its box in every look', () => {
