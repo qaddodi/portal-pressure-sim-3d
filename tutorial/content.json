@@ -324,7 +324,7 @@
             "Load **Clinically significant PH** and open **Treat** (T on a Mac). Three tabs: **Drugs**, **Fluids** and **Procedures**.",
             "Under **Drugs**, press **Carvedilol**. Each drug says how it works under its name. Read the HVPG again.",
             "Load **Decompensated cirrhosis**, then **Decompensated cirrhosis + TIPS**, and compare the gradients.",
-            "**Procedures** holds **Band (EVL)**, **Balloon tamponade**, **TIPS**, **DIPS**, the surgical shunts, **BRTO**, **PARTO**, **CARTO**, **Splenic embolization**, **Splenectomy** and **Paracentesis**. A placed stent opens its own card with its settings, and **IR** shows its TIPS view."
+            "**Procedures** holds **Band (EVL)**, **Balloon tamponade**, **TIPS**, **DIPS**, the surgical shunts, **BRTO**, **PARTO**, **CARTO**, **Splenic embolization**, **Splenectomy**, **Splenic artery ligation** and **Paracentesis**. A placed stent opens its own card with its settings, and **IR** shows its TIPS view."
           ],
           "see": {
             "cols": [

@@ -2,7 +2,7 @@
   "note": "Written by scripts/sync-engine.mjs. Do not edit the folders it lists.",
   "engine": {
     "repo": "qaddodi/hales-engine",
-    "commit": "82df2fe5c19a6700e153dc58d9fa530c437ba1d1"
+    "commit": "3859d1f63b30d77f7b0183be4fbfa507021b6562"
   },
   "files": {
     "hales/core/ease-move.js": "8b1ec51ee324cb2f95242b568c623e2dcd801b3ec48c11712a82c92852ac6449",
@@ -27,7 +27,7 @@
     "hales/portal/bedside-rest.js": "27db3dc7051edd8d9768e92116406b9a380f0bc155f77ba5e483438a6751fec9",
     "hales/portal/change-events.js": "f25e06a42083474c447c1b1b52a7133db3f9d419a390160775ecde4c0833e646",
     "hales/portal/display-mean.js": "ea83113f93323a0992d469b151f8d83abc59b551ad0c613ed8556e098f15a1ca",
-    "hales/portal/engine.js": "67ccb89fa57d9a51b5b99c301e2b2121eb132dab150f8ff999c20f26f6950da4",
+    "hales/portal/engine.js": "4600e3a42b3d1968abb2f08b7ef31b51f326812caa1098b67399ef5ce6cbfc54",
     "hales/portal/events.js": "f9fde618d655a2baeac2f0f9428e0ea8266e9d55885506acbbfc9ea0e8d9721a",
     "hales/portal/explain-ids.js": "cfce11d62056055b0d8a23f3996cef6a13f7c3295eb8ec53ae02d026d7e2c61f",
     "hales/portal/explain.js": "fc454c55f520f351a99ad26553797d785d10724d1049b44ff38155f9aae82256",
@@ -52,7 +52,7 @@
     "hales/portal/metrics.js": "3b0012f6c590a9585b38a1bb568ec069051e72fc7e9b6f624e28800acb5f130c",
     "hales/portal/pressure-cuts.js": "253620d838dea42a48f407f0f0b6ffe7650fc509b03b982d9244958ed0ef61ee",
     "hales/portal/risk-scores.js": "623e2f926b510e0f32d2cc80bd00ca16aac41a10314af4d4b58e6a9307c87bf3",
-    "hales/portal/scenario.js": "f2d89da760ee9c0386be79a7ba9cf1861352dd500de239dfb22403009f010f2f",
+    "hales/portal/scenario.js": "f351aab51202bffed4625e79b7146b5d5d8d9776ce857ac8f3b15d6117a668ea",
     "hales/portal/shunt-share.js": "9ebad015d86e3d35bb71739ab5ef6312644bfc2e091cdffb3bba0239007f1da9",
     "hales/portal/ssm-cuts.js": "b3fe4f48fff660dc7e1cf3c77012211ee8151277f86bb80e2ed2e874d6da7555",
     "hales/portal/stent-ease.js": "371c7231827ac20ebe9a94bd9ebe061ca3e4477e0740f70e6e33298911ac715e",

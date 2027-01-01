@@ -104,14 +104,15 @@ test('every size the slider offers is a graft and reads back as itself', () => {
   for (let ml: number = GRAFT_ML.min; ml <= GRAFT_ML.max; ml += GRAFT_ML.step) { const p = setGraftMl(sick(), ml); assert.equal(graftMl(p), ml); assert.equal(isGraft(p), true); }
 });
 
-const ORDERS = ['ldlt', 'spleen3', 'hemi'];
+const ORDERS = ['ldlt', 'hemi'];
 const start = (id: string) => { const p = patientDef(id)!.apply(defaultParams()); setParams(p); presetStarted(id, p); setPresetId(id); return p; };
 const offered = () => [paneShown('graft'), tabsNow().includes('graft'), ...ORDERS.map(orderShown),
-  commandOffered('Treat', 'Living-donor transplant'), commandOffered('Treat', 'Splenic artery ligation'), commandOffered('Treat', 'Hemiportocaval shunt')];
+  commandOffered('Treat', 'Living-donor transplant'), commandOffered('Treat', 'Hemiportocaval shunt')];
 test('the graft is out of Tests, Treat and Search until its switch is on or the patient has one', () => {
   start('cirr-decomp');
   assert.deepEqual(new Set(offered()), new Set([false]), 'a learner with no graft sees none of it');
-  assert.ok(['tips', 'spleen1', 'spleen2', 'dips'].every(orderShown), 'the other orders stand');
+  assert.ok(['tips', 'spleen1', 'spleen2', 'spleen3', 'dips'].every(orderShown), 'the other orders stand');
+  assert.ok(commandOffered('Treat', 'Splenic artery ligation'), 'tying the splenic artery is for every patient (his card, 1 Jan 2027)');
   useSettings.getState().setUnsaved({ graftTools: true });
   assert.deepEqual(new Set(offered()), new Set([true]), 'the switch');
   useSettings.getState().setUnsaved({ graftTools: false });
@@ -136,7 +137,7 @@ test('the list’s transplant recipient: the decompensated patient with a graft 
 });
 test('this graft stands on the curve of its treatment: none, the ligated one, or its own run', () => {
   const on = (rx: number, mm = 0) => curveOf({ splenicRx: rx, dips: { on: mm > 0, d: mm || 8 } } as unknown as Params);
-  assert.deepEqual([on(0), on(3), on(2), on(1), on(0, 6), on(3, 6)], ['none', 'sal', 'sal', null, null, null]);
+  assert.deepEqual([on(0), on(3), on(2), on(1), on(0, 6), on(3, 6)], ['none', 'sal', null, null, null, null]);
 });
 
 test('“This graft” is printed clear of the curves and the other words, and where it cannot be, not at all', () => {
@@ -215,6 +216,7 @@ test('on the engine: every way to lower the inflow lowers it, and the graft alon
   const by = Object.fromEntries(OPTIONS.map((o, i) => [o.id, rows[i]!]));
   assert.ok(by.h8!.flow < by.h6!.flow, 'a wider shunt takes more'); assert.ok(by.sal6!.flow < by.sal!.flow && by.sal6!.flow < by.h6!.flow, 'both together take most');
   assert.ok(by.sal!.artery > by.none!.artery, 'the artery answers ligation');
+  assert.ok(by.spx!.flow < by.sal!.flow - 10, 'a tied artery still feeds the spleen by collaterals, so a splenectomy takes more');
 });
 
 test('on the engine: a bigger graft takes less flow for its weight, and the curve and the table agree at this size', () => {

@@ -75,12 +75,18 @@ test('BRTO needs a gastrorenal shunt; with one it occludes it and shows the gast
   brto.run(e); assert.equal(e.said.at(-1), TREAT_WORDS.lines.toasts.brtoHave);
 });
 
-test('the spleen\'s two treatments are two orders: one takes the other down, a second press undoes it', () => {
+test('the spleen\'s treatments are orders of their own: one takes the other down, a second press undoes it', () => {
   const e = spy(), a = procedures().find((p) => p.id === 'spleen1')!, b = procedures().find((p) => p.id === 'spleen2')!;
   a.run(e); assert.equal(currentParams().splenicRx, 1);
   b.run(e); assert.equal(currentParams().splenicRx, 2); assert.ok(b.placed!(currentParams())); assert.ok(!a.placed!(currentParams()));
   b.run(e); assert.equal(currentParams().splenicRx, 0);
   assert.deepEqual(historyNow().map((h) => h.label), ['Partial splenic embolization', 'Splenectomy', 'Spleen untreated']);
+  // (the tie is the third, for every patient and beside the other two: his card of 1 Jan 2027)
+  const ids = procedures().map((p) => p.id), tie = procedures().find((p) => p.id === 'spleen3')!;
+  assert.equal(ids.indexOf('spleen3'), ids.indexOf('spleen2') + 1);
+  a.run(e); tie.run(e); assert.equal(currentParams().splenicRx, 3); assert.ok(tie.placed!(currentParams())); assert.ok(!a.placed!(currentParams()));
+  assert.equal(e.said.at(-1), TOAST_WORDS.ligationDone); assert.deepEqual(e.picked.at(-1), { type: 'organ', id: 'spleen' });
+  tie.run(e); assert.equal(currentParams().splenicRx, 0); assert.equal(e.said.at(-1), TOAST_WORDS.ligationOut);
 });
 
 test('band ligation selects the varices and sends the engine its band action; paracentesis shows the abdomen', () => {

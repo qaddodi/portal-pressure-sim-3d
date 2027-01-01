@@ -7,7 +7,7 @@ import { TOAST_WORDS } from './toast-words.ts';
 import { updateParams, currentParams, type Params } from '../action/params.ts';
 import type { Sel } from '../action/selection.ts';
 import { GRAFT_ML, HEMI_MM, isGraft, transplant } from '../graft/transplant.ts';
-import { graftShown, ligationShown } from '../graft/shown.ts';
+import { graftShown } from '../graft/shown.ts';
 import { takeGraftOut } from '../graft/own-liver.ts';
 import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/kit/procedure-names.js';
 
@@ -148,17 +148,18 @@ export function procedures(): Proc[] {
     ...(['parto', 'carto'] as const).map((how): Proc => ({
       id: how, icon: 'occlude', ...SHUNT_CLOSURE[how].names, sub: SHUNT_CLOSURE[how].sub, placed: (p) => closedBy(p, how), run: (env) => { closeShunt(env, how); },
     })),
-    // The spleen's two treatments are two orders, each named for what it does. Taking one in place takes the other down; pressing it again undoes it.
+    // The spleen's treatments are orders of their own, each named for what it does. Taking one in place takes the other down; pressing it again undoes it.
     ...W.lines.spleenOrders.map(([v, name, sub, label]): Proc => spleenOrder(v, name, sub, label)),
+    // (for every patient, his card of 1 Jan 2027, docs/decisions.md: the tie leaves the spleen its collateral flow)
+    spleenOrder(3, PROCEDURES.splenicLigation.label, SUB.splenicLigation, PROCEDURES.splenicLigation.label),
     { id: 'paracentesis', icon: 'needle', ...proc('paracentesis'), sub: SUB.paracentesis, run: (env) => env.select({ type: 'organ', id: 'abdomen' }) },
-    // (living-donor transplantation and its two surgical inflow modifications, docs/approved/liver-graft.md; pressing one again takes it out)
+    // (living-donor transplantation and the shunt made with it, docs/approved/liver-graft.md; pressing one again takes it out)
     { id: 'ldlt', icon: 'graft', ...PROCEDURES.ldlt, sub: SUB.ldlt, placed: isGraft, again: true, run: (env) => {
       if (isGraft(currentParams())) { takeGraftOut(); env.select(null); env.say(T.graftOut); return; }
       updateParams((p) => transplant(p, GRAFT_ML.start), { label: PROCEDURES.ldlt.label, settle: true });   // (settled: its readings are the graft's from the first moment)
       env.select({ type: 'organ', id: 'graft' });
       env.say(T.graftDone);
     } },
-    spleenOrder(3, PROCEDURES.splenicLigation.label, SUB.splenicLigation, PROCEDURES.splenicLigation.label),
     // (made with a graft only: in a patient's own liver the same tract is a DIPS)
     { id: 'hemi', icon: 'shunt', ...PROCEDURES.hemiportocaval, sub: SUB.hemi, placed: (p) => isGraft(p) && !!p.dips.on, again: true, run: (env) => {
       const p = currentParams();
@@ -175,7 +176,7 @@ export function procedures(): Proc[] {
   return out;
 }
 
-const SHOWN: Readonly<Record<string, () => boolean>> = { ldlt: graftShown, hemi: graftShown, spleen3: ligationShown };
+const SHOWN: Readonly<Record<string, () => boolean>> = { ldlt: graftShown, hemi: graftShown };
 /** Whether an order is offered now: a graft's only where the graft is (graft/shown.ts), and any order in place, so it can be taken out. */
 export const orderShown = (id: string): boolean => (SHOWN[id]?.() ?? true) || !!procedures().find((x) => x.id === id)?.placed?.(currentParams());
 
