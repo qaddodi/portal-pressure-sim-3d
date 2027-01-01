@@ -5,7 +5,7 @@
 // and not from the planner, and the figure's first frame has them. The file carries the fingerprint of what it was made from (the junctions and every arm tube's input, scene/fingerprint.ts): a file for other
 // numbers, or a page whose figure is not at rest
 // when it loads, never lays it in, and the set plans and meshes live as before (a dev server, a build whose bake failed, a disease state loaded first).
-// Layout, as the Lobule's (lobule/weld-codec.ts): "SKB2", u32 header length, the header as JSON (every typed array replaced by its reference {$t, o, n, m}), padding to 4 bytes, then the
+// Layout, as the Lobule's (lobule/weld-codec.ts): "SKB3", u32 header length, the header as JSON (every typed array replaced by its reference {$t, o, n, m}), padding to 4 bytes, then the
 // arrays' bytes, each through a reversible transform (bake-pack.ts: read back bit for bit).
 import { fetchBin } from '../../../boot/fetch-bin.ts';
 import { spanAsync } from '../../../boot/spans.ts';
@@ -26,7 +26,7 @@ export interface PlainBake { axes: ArmAxis[]; mesh: SkinMesh; pace: number }
 /** (`unsettled`: the planner's loops that did not settle, cuts.ts SkinPlans.unsettled; empty on a good bake) */
 export interface BakedSkins { digest: string; skins: BakedSkin[]; lost: { node: string; message: string }[]; dropped: string[]; unsettled?: string[] }
 
-const MAGIC = 0x32424b53;   // "SKB2"
+const MAGIC = 0x33424b53;   // "SKB3"
 
 /** What the skins are made from (the junctions, and what every arm tube was made from), as a fingerprint (scene/fingerprint.ts). Compare two with `samePrint`, never `===`. */
 export function skinsDigest(js: readonly SkinJunction[], tubes: ReadonlyMap<string, ArmTube>): string {
@@ -71,10 +71,10 @@ export function roundMantissa(a: Float32Array, drop = ROUND_DROP): Float32Array 
 }
 /**
  * The normals are written octahedral, two signed 16-bit numbers a normal instead of three floats (28 Nov, J3: they were 196 kB of the file's 1,095, the largest array in it). A unit
- * normal has two degrees of freedom; the pair folds the sphere onto a square, each side in 32767 steps, so the angle is within 5e-5 radian (0.003 degree), ten times finer than the
+ * normal has two degrees of freedom; the pair folds the sphere onto a square, each side in 8191 steps, so the angle is within 2e-4 radian (0.012 degree), finer than the
  * 2^-11 rounding it replaces (5e-4), and `unoct` gives a unit normal back. A vector that is not unit (a zero normal) is never written this way: see `octable`.
  */
-export const OCT_STEPS = 32767;
+export const OCT_STEPS = 8191;
 const sgn = (v: number): number => (v < 0 ? -1 : 1);
 /** The octahedral pair (x, y per normal) of the unit normals in `n`. */
 export function octEncode(n: Float32Array): Int16Array {

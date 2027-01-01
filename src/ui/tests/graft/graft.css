@@ -1,15 +1,15 @@
 @layer components {
-/* The Graft instrument's one stylesheet (docs/approved/liver-graft.md). Its three views share one cell at one height (pane-need.ts GRAFT), so a view change is a
-   crossfade and never a resize; the rulers' look is the responder ruler's (cards/ResponderRuler.tsx). */
-.gr { container: gr / inline-size; display: grid; flex: none; min-width: 0; min-height: var(--pane-min, auto); }
+/* The Graft instrument's one stylesheet (docs/approved/liver-graft.md). Its three views share one cell at one height (pane-need.ts GRAFT), 368 px to 540 as the card
+   has room, so a view change is a crossfade and never a resize; the rulers' look is the responder ruler's (cards/ResponderRuler.tsx). */
+.gr { container: gr / inline-size; display: grid; flex: 1 0 auto; min-width: 0; min-height: var(--pane-min, auto); }
 .gr > * { grid-area: 1 / 1; min-width: 0; --gr-read: 20px; --gr-lab: 15px; --gr-cap: 13px; --gr-small: 12px; --gr-num: 17px; --gr-ans: 15px; }
 @container gr (min-width: 640px) { .gr > * { --gr-read: 22px; --gr-lab: 16px; --gr-ans: 16px; --gr-cap: 14px; } }
 .gr-none { align-self: start; display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-4); padding-top: var(--sp-2); }
 .gr-none p { margin: 0; font: 400 var(--gr-lab)/1.5 var(--ui); color: var(--text-2); max-width: 44ch; }
 .gr-all { display: flex; flex-direction: column; gap: var(--sp-3); }
 
-.gr-views { display: grid; grid-template: auto / minmax(0, 1fr); }
-.gr-view { grid-area: 1 / 1; display: flex; flex-direction: column; height: 368px; min-width: 0; opacity: 0; visibility: hidden;
+.gr-views { flex: 1 1 368px; min-height: 368px; max-height: 540px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.gr-view { grid-area: 1 / 1; display: flex; flex-direction: column; min-height: 0; min-width: 0; opacity: 0; visibility: hidden;
   transition: opacity var(--d-small) var(--ease), visibility 0s linear var(--d-small); }
 .gr-view[data-on] { opacity: 1; visibility: visible; transition: opacity var(--d-small) var(--ease), visibility 0s; }
 
@@ -49,6 +49,8 @@
 .gr-table { flex: 1; display: flex; flex-direction: column; }
 .gr-o { flex: 1 1 0; display: grid; grid-template-columns: minmax(0, 1fr) 70px 84px 62px; align-items: center; gap: 0 var(--sp-1); min-height: var(--hit); padding: 0;
   border: 0; border-top: 1px solid var(--hairline); background: none; color: var(--text); text-align: right; font: 500 var(--gr-lab)/1.2 var(--ui); cursor: pointer; }
+/* (the longest name takes three lines on a phone: air between it and the rules) */
+.gr-o:last-child { padding-block: var(--sp-1); }
 @container gr (min-width: 460px) { .gr-o { grid-template-columns: minmax(0, 1fr) repeat(3, 92px); } }
 .gr-o-head { flex: none; min-height: 36px; border-top: 0; cursor: default; font: 500 var(--gr-small)/1.25 var(--ui); color: var(--text-3); white-space: nowrap; }
 .gr-o-name { text-align: left; color: var(--text-2); transition: color var(--d-small) var(--ease); }
@@ -76,19 +78,32 @@
 .gr-line { fill: none; stroke: var(--text); stroke-width: 2; stroke-linejoin: round; }
 .gr-line-sal { stroke: var(--text-3); }
 .gr-y { position: absolute; right: calc(100% + 6px); top: var(--x); transform: translateY(-50%); font: 500 var(--gr-small)/1 var(--ui); color: var(--text-3); }
+.gr-over { position: absolute; inset: 0 0 auto; background: color-mix(in srgb, var(--danger) 7%, transparent); }
+.gr-cutword { position: absolute; right: var(--sp-2); top: var(--sp-2); font: 600 var(--gr-small)/1.2 var(--ui); color: var(--danger-ink); }
 .gr-y-cut { font-weight: 600; color: var(--danger-ink); }
 .gr-xs { position: relative; flex: none; height: 21px; margin-left: var(--sp-8); font: 500 var(--gr-small)/1.5 var(--ui); color: var(--text-3); }
 .gr-xs span { position: absolute; left: var(--x); top: 4px; transform: translateX(-50%); }
 .gr-xs span:last-child { transform: translateX(-85%); }
 .gr-name { position: absolute; right: 0; top: var(--x); transform: translateY(calc(-100% - 3px)); font: 600 var(--gr-small)/1.2 var(--ui); color: var(--text); }
-.gr-name-sal { color: var(--text-2); transform: translateY(8px); }
+.gr-name-sal { color: var(--text-2); transform: translateY(5px); }
 .gr-at, .gr-at-y { position: absolute; inset: 0; pointer-events: none; transition: transform var(--d-small) var(--ease); }
 /* (this graft's place on the curve: the rulers' own mark) */
-.gr-here { position: absolute; left: -1.5px; top: -8px; width: 3px; height: 16px; background: var(--text); }
+.gr-here { position: absolute; left: -2px; top: -10px; width: 4px; height: 20px; background: var(--text); }
+.gr-here-t { position: absolute; left: 12px; top: -18px; white-space: nowrap; font: 600 var(--gr-small)/1.2 var(--ui); color: var(--text); }
+/* (a large graft's mark is under the red line, among the other words: its name stands in the open part above, joined to it) */
+.gr-at[data-far] .gr-here-t { left: 0; top: -70px; transform: translateX(-50%); }
+.gr-at[data-far] .gr-here-t::after { content: ""; position: absolute; left: 50%; top: calc(100% + 2px); width: 1px; height: 43px; background: var(--text); }
+/* (a crossing: a line from it down to the axis, its volume beside that) */
+.gr-cross { position: absolute; left: var(--x); top: var(--y); bottom: 0; width: 2px; transform: translateX(-50%); background: var(--text); }
+.gr-cross[data-tied] { background: var(--text-3); }
+.gr-cross b { position: absolute; left: 6px; bottom: 5px; white-space: nowrap; font: 600 var(--gr-small)/1 var(--ui); color: var(--text); }
+@container gr (min-width: 460px) { .gr-cross b { font-size: var(--gr-lab); } }
+.gr-cross[data-tied] b { color: var(--text-2); }
+.gr-this[data-red] .gr-this-f { color: var(--danger-ink); }
 
 /* ── a phone on its side (data-side, pane-need.ts sideFit): every view in two columns at one height, so nothing scrolls ── */
 .gr[data-side] > .gr-all { gap: var(--sp-2); --gr-read: 17px; --gr-lab: 12px; --gr-cap: 12px; --gr-num: 15px; --gr-ans: 13px; }
-.gr[data-side] .gr-view { height: 180px; }
+.gr[data-side] .gr-views { flex: none; min-height: 0; height: 180px; }
 .gr[data-side] .gr-view[data-view="now"] { display: grid; grid-template: 1fr 1fr auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-4); }
 .gr[data-side] .gr-ruler { gap: 0; }
 .gr[data-side] .gr-ruler:nth-child(2) { border-top: 0; }
@@ -99,10 +114,12 @@
 .gr[data-side] .gr-figs { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; border-top: 1px solid var(--hairline); }
 .gr[data-side] .gr-figs .gr-fig { flex-direction: column; align-items: flex-start; justify-content: center; gap: 0; min-height: 40px; border-top: 0; }
 .gr[data-side] .gr-before { display: none; }
-.gr[data-side] .gr-table { display: grid; grid-template: repeat(4, 1fr) / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-4); }
+.gr[data-side] .gr-table { display: grid; grid-template: repeat(3, 1fr) 51px / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-4); }
 .gr[data-side] .gr-o { grid-template: auto auto / 50px 78px 46px; align-content: center; justify-content: space-between; gap: 0; }
 .gr[data-side] .gr-o:nth-child(2) { border-top: 0; }
+.gr[data-side] .gr-o:last-child { padding-block: 0; }
 .gr[data-side] .gr-o-name { grid-column: 1 / -1; white-space: nowrap; }
+.gr[data-side] .gr-o:last-child .gr-o-name { white-space: normal; line-height: 1.1; }
 .gr[data-side] .gr-o-head { min-height: 0; line-height: 1.25; }
 .gr[data-side] .gr-o-tick .ic { height: 12px; }
 .gr[data-side] .gr-view[data-view="size"] { display: grid; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); gap: 0 var(--sp-3); }
@@ -110,9 +127,9 @@
 .gr[data-side] .gr-answer { line-height: 1.35; min-height: 0; }
 .gr[data-side] .gr-this { flex-direction: column; align-items: flex-start; gap: 0; }
 .gr[data-side] .gr-this .gr-gap { margin-right: var(--sp-1); }
-/* (the small plot: each name in the open part beside its line) */
-.gr[data-side] .gr-name { transform: translateY(calc(-100% - 20px)); }
-.gr[data-side] .gr-name-sal { top: auto; right: auto; bottom: 3px; left: 5px; transform: none; }
+/* (the small plot keeps the two lines' names; the volumes are in the sentence beside it, GraftPane.tsx) */
+.gr[data-side] .gr-name { top: 16%; right: auto; left: 24%; transform: none; }
+.gr[data-side] .gr-name-sal { top: var(--x); right: 0; left: auto; transform: translateY(3px); }
 
 .gr-note { margin: 0; }
 .gr-note p { margin: 0; padding-top: var(--sp-2); border-top: 1px solid var(--border); font: 400 var(--gr-small)/1.45 var(--ui); color: var(--text-3); }

@@ -5,6 +5,7 @@
 // the flow marks, the fade (views.ts composeFade), the width (engine/vessel-data.ts) and the ring (disease/embol-marks.ts) all read it here.
 import { EDGES, edgePresent } from '../../engine/hales/portal/topology.js';
 import { setEmbolWidth } from '../../engine/vessel-data.ts';
+import { isGraft } from '../../shared/graft.ts';
 import { easeCamera } from '../gesture/ease.ts';
 
 /** What stays of an embolized vessel's opacity (his pick H1, 29 Nov: "fade the vessel"). */
@@ -24,12 +25,12 @@ const collaterals = (EDGES as Collateral[]).filter((e) => e.kind === 'collateral
  * The ids of the collaterals that are embolized in a patient: occluded by a procedure and in the patient at all (a shunt the patient has not got is not drawn closed). The fundal varices
  * (C2) are closed with the gastrorenal shunt (BRTO), as the model has them.
  */
-export function embolizedIds(p: { occluded?: Record<string, boolean>; spontaneous?: Record<string, boolean> } | null | undefined): string[] {
+export function embolizedIds(p: { liverSize?: number; occluded?: Record<string, boolean>; spontaneous?: Record<string, boolean> } | null | undefined): string[] {
   if (!p?.occluded) return [];
   const out: string[] = [];
   for (const e of collaterals) {
     const on = !!p.occluded[e.id] || (e.id === 'C2' && !!p.occluded.C5);
-    if (on && edgePresent(e, p)) out.push(e.id);
+    if (on && edgePresent(e, p) && !(e.id === 'C3' && isGraft(p))) out.push(e.id);
   }
   return out;
 }

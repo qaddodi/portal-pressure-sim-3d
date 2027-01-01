@@ -18,9 +18,13 @@
 // as a GROWING arm (inventory.ts findSkinJunctions: weld 0 with the route out, the tubes run on whole). This file's rule stays for the nodes where
 // the vein is still a permanent arm (the epigastric node itself, where both veins are route veins).
 import { NEEDS_C3_IDS } from '../network.ts';
+import { graftHides } from '../graft-vessels.ts';
 
 /** The vessels drawn only while a route is open (the epigastric veins): permanent arms of their skin whose tube is often not there. */
 export const ROUTE_ARMS: ReadonlySet<string> = NEEDS_C3_IDS;
+
+/** A permanent arm whose tube can be away: a route vein, or a left-lobe vessel while the liver is a graft. */
+const comesAndGoes = (id: string): boolean => ROUTE_ARMS.has(id) || graftHides(id);
 
 /**
  * Whether an arm's weight stays in its skin. A route arm whose tube has nothing at its seam (presence 0)
@@ -30,10 +34,10 @@ export const ROUTE_ARMS: ReadonlySet<string> = NEEDS_C3_IDS;
  * Every other arm keeps its weight.
  */
 export function armKept(id: string, presence: number, othersThere: boolean): boolean {
-  return !(ROUTE_ARMS.has(id) && !(presence > 0) && othersThere);
+  return !(comesAndGoes(id) && !(presence > 0) && othersThere);
 }
 
 /** `othersThere` for arm `i` of a skin: the other arms' presences and who they are. */
 export function othersThereFor(i: number, arms: readonly { id: string; grow: boolean }[], presence: readonly number[]): boolean {
-  return arms.some((x, j) => j !== i && (presence[j]! > 0 || !(x.grow || ROUTE_ARMS.has(x.id))));
+  return arms.some((x, j) => j !== i && (presence[j]! > 0 || !(x.grow || comesAndGoes(x.id))));
 }

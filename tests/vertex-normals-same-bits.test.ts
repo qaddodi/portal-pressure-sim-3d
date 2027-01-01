@@ -51,7 +51,7 @@ test('the normal attribute is marked for upload, and what the fast path does not
 });
 
 test('the liver\'s per-frame site makes its normals this way, and a fast one is the point: the same mesh at the liver\'s size takes under half of three\'s time', () => {
-  assert.match(readFileSync(new URL('../src/scene/organs/layer.ts', import.meta.url), 'utf8'), /apply\(ls\.cirrhosis\)\) \{ computeVertexNormals\(this\.liverGeometry!\)/);
+  assert.match(readFileSync(new URL('../src/scene/organs/layer.ts', import.meta.url), 'utf8'), /liverShape\?\.apply\([^;]*\)\) \{ computeVertexNormals\(this\.liverGeometry!\)/);
   const a = mesh(160, 5), b = mesh(160, 5);   // (about 51 000 triangles: the liver is 59 000)
   const time = (fn: () => void): number => { fn(); const t = performance.now(); for (let i = 0; i < 6; i++) fn(); return (performance.now() - t) / 6; };
   const three = time(() => a.computeVertexNormals()), mine = time(() => computeVertexNormals(b));

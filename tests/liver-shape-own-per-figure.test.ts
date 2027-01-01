@@ -37,14 +37,15 @@ function expected(c: number): Float32Array {
 }
 const maxDiff = (a: ArrayLike<number>, b: ArrayLike<number>) => { let w = 0; for (let i = 0; i < a.length; i++) w = Math.max(w, Math.abs(a[i]! - b[i]!)); return w; };
 
-test('two figures on the baked organs own their liver: separate position and normal buffers, the triangles and the rest shared', () => {
+test('two figures on the baked organs own their liver: separate position and normal buffers (the smoothed normals too: a graft turns them on its cut), the triangles and the rest shared', () => {
   const a = new OrganLayer(createShared()), b = new OrganLayer(createShared());
   a.build(); b.build();
   const ga = liverOf(a), gb = liverOf(b), file = bakedOrgans()!.organs.find(([id]) => id === 'liver')![1];
   assert.notEqual(ga, gb); assert.notEqual(ga, file);
-  for (const n of ['position', 'normal']) { assert.notEqual(ga.getAttribute(n), gb.getAttribute(n), `${n} is each figure's own`); assert.notEqual(ga.getAttribute(n), file.getAttribute(n)); }
+  const own = ['position', 'normal', 'hullN', 'shadeN'];
+  for (const n of own.filter((x) => file.getAttribute(x))) { assert.notEqual(ga.getAttribute(n), gb.getAttribute(n), `${n} is each figure's own`); assert.notEqual(ga.getAttribute(n), file.getAttribute(n)); }
   assert.equal(ga.index, file.index, 'the triangles are the file\'s, not a copy');
-  assert.equal(ga.getAttribute('hullN'), gb.getAttribute('hullN'), 'what no figure changes stays one buffer');
+  for (const n of Object.keys(file.attributes)) if (!own.includes(n)) assert.equal(ga.getAttribute(n), file.getAttribute(n), `${n}: what no figure changes stays one buffer`);
   assert.deepEqual(Array.from(pos(ga)), Array.from(pos(file)), 'and the copy starts as the file\'s liver');
 });
 

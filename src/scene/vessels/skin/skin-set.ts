@@ -1154,7 +1154,7 @@ export class SkinSet {
         const lp = leaving(set) ? b.parts.get(`${partKey(set)}L`) : undefined;
         return lp ? lp.draw : set.length === gi.length ? b.draw : set.length === 0 ? b.plain?.draw ?? null : b.parts.get(partKey(set))?.draw ?? null;
       };
-      const inD = there.length ? skinOf(there) ?? b.draw : null, outD = there.length ? skinOf(there.filter((i) => i !== coming)) ?? b.plain?.draw ?? null : b.plain?.draw ?? null;
+      const inD = there.length ? skinOf(there) ?? b.draw : null, outD = skinOf(there.filter((i) => i !== coming)) ?? b.plain?.draw ?? null;
       // (the skin drawn for the growers that are there is the one without the divided vein's cut end)
       const lvIn = leaving(there) && (b.parts.has(`${partKey(there)}L`) || (!!b.drawKeep && there.length === gi.length));
       // (this arm has left the skin drawn now: its shunt is a grower that is there, or a vessel elsewhere)

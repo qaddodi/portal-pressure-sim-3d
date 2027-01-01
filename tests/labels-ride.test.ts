@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FADE } from '../src/scene/labels/alpha.ts';
+import { FOLLOW_MS } from '../src/scene/labels/rest.ts';
 import { FOLLOW_JUMP, Ride, RoomFade, type Pt } from '../src/scene/labels/ride.ts';
 
 /** A picture: a map point at the origin `at`, scaled by `k`; two reference points 100 units apart on it. */
@@ -178,7 +179,7 @@ test('every view\'s captions (the Circuit\'s, the Lobule\'s, the Sinusoid\'s) us
     assert.ok(!/new Ride\(|new RoomFade\(|boxesFit|fits:/.test(src), `${f} keeps its own ride, room fade or fits check`);
     assert.ok(!/lastMove|SETTLE_MS|FADE_MS/.test(src), `${f} has its own copy of the hide-while-moving rule`);
   }
-  assert.match(readFileSync('src/scene/labels/controller.ts', 'utf8'), /FOLLOW_MS = FADE\.followMs/, 'the Anatomy\'s names rest as long as every caption layer does');
+  assert.equal(FOLLOW_MS, FADE.followMs, 'the Anatomy\'s names rest as long as every caption layer does');
   assert.ok(!/private roomOf|room = new Map/.test(readFileSync('src/scene/labels/controller.ts', 'utf8')), 'the controller uses RoomFade, not a copy');
 });
 

@@ -8,8 +8,18 @@ import { GRAFT_ML, HEMI_MM, dipsName, graftMl, isGraft, removeGraft, setGraftMl,
 import { weightRatio } from '../src/ui/graft/recipient.ts';
 import { inflowOnly } from '../src/ui/graft/was.ts';
 import { RULERS, inTrouble, placeOf } from '../src/ui/tests/graft/model.ts';
-import { OPTIONS, SWEEP_ML, applyOption, flowAt, optionNow, optionSteps, rowOf, smallestUnder, sweepSteps, type OptionRow } from '../src/ui/tests/graft/options.ts';
+import { OPTIONS, SWEEP_ML, answerOf, applyOption, flowAt, optionNow, optionSteps, rowOf, smallestUnder, sweepSteps, type OptionRow } from '../src/ui/tests/graft/options.ts';
 import { activeInterventions } from '../src/ui/action/changes.ts';
+import { Vector3 } from 'three';
+import { PRESETS } from '../src/engine/hales/portal/scenario.js';
+import { setParams } from '../src/engine/store.ts';
+import { currentParams, presetStarted, updateParams } from '../src/ui/action/params.ts';
+import { procedures, type Env } from '../src/ui/treat/orders.ts';
+import { TOAST_WORDS } from '../src/ui/treat/toast-words.ts';
+import { graftPoint, graftScale, RIGHT_LOBE_ML } from '../src/scene/organs/graft-cut.ts';
+import { graftHides, setGraftFigure } from '../src/scene/vessels/graft-vessels.ts';
+import { organStation, splenicLines, tieStation } from '../src/scene/labels/surgery-names.ts';
+import { stationById } from '../src/scene/labels/stations.ts';
 import type { Params } from '../src/shared/params-type.ts';
 
 const sick = (): Params => {
@@ -31,6 +41,52 @@ test('Remove the graft puts the patient’s own liver back and keeps what was do
   assert.deepEqual({ ...p, albumin: own.albumin }, own); assert.equal(p.albumin, 3.4);
   const bare = removeGraft(transplant(structuredClone(own)), null);
   assert.equal(isGraft(bare), false); assert.equal(bare.cirrhosis, 0);
+});
+
+test('each of the three orders takes itself out when its row is pressed again, and the liver is the one the patient had just before', () => {
+  const p0 = (PRESETS as { id: string; apply(p: unknown): unknown }[]).find((x) => x.id === 'cirr-decomp')!.apply(defaultParams()) as Params;
+  setParams(p0); presetStarted('cirr-decomp', p0);
+  updateParams((p) => { p.cirrhosis = 0.5; return p; }, { label: 'Cirrhosis' });
+  const own = structuredClone(currentParams()), said: string[] = [];
+  const env: Env = { say: (t) => { said.push(t); }, select: () => undefined, action: () => undefined };
+  const press = (id: string) => { const o = procedures().find((x) => x.id === id)!; o.run(env); return o.placed!(currentParams()); };
+  assert.ok(procedures().filter((o) => ['ldlt', 'spleen3', 'hemi'].includes(o.id)).every((o) => o.again));
+  assert.equal(press('ldlt'), true); assert.equal(currentParams().occluded.C3, true);
+  assert.equal(press('spleen3'), true); assert.equal(press('spleen3'), false);
+  assert.equal(press('hemi'), true); assert.equal(press('hemi'), false);
+  assert.equal(press('ldlt'), false);
+  assert.deepEqual(said, [TOAST_WORDS.graftDone, TOAST_WORDS.ligationDone, TOAST_WORDS.ligationOut, TOAST_WORDS.hemiDone, TOAST_WORDS.hemiOut, TOAST_WORDS.graftOut]);
+  assert.equal(currentParams().cirrhosis, 0.5); assert.equal(currentParams().occluded.C3, undefined); assert.equal(currentParams().liverSize ?? 1, own.liverSize ?? 1);
+});
+
+test('the figure: the left lobe closes on the cut, the graft is sized by its volume, and the left lobe’s vessels and the paraumbilical vein go', () => {
+  const whole = [[-0.9, 0.7, 0], [0.5, 0.8, 0.1], [0.7, 0.9, 0]], at = (v: number[], g: number, s: number) => { const a = Float32Array.from(v); graftPoint(a, 0, g, s); return a; };
+  for (const v of whole) assert.deepEqual([...at(v, 0, 0.5)], [...Float32Array.from(v)], 'a whole liver is not touched');
+  assert.deepEqual([...at(whole[0]!, 1, 1)].map((x) => +x.toFixed(5)), whole[0], 'the right lobe stays');
+  for (const v of whole.slice(1)) assert.ok(at(v, 1, 1)[0]! < 0.1, 'the left lobe is drawn in to the cut');
+  assert.equal(graftScale(RIGHT_LOBE_ML), 1); assert.ok(graftScale(300) < graftScale(600) && graftScale(600) < 1 && graftScale(1200) > 1);
+  setGraftFigure(false); assert.equal(graftHides('PVH_L'), false);
+  setGraftFigure(true);
+  for (const id of ['PVH_L', 'LHV_IVC', 'MHV_IVC', 'C3']) assert.equal(graftHides(id), true, id);
+  for (const id of ['PVH_R', 'RHV_IVC', 'PV_TRUNK']) assert.equal(graftHides(id), false, id);
+  assert.equal(graftHides('PVH_L', true), false, 'the Circuit keeps both lobes'); assert.equal(graftHides('C3', true), true);
+  setGraftFigure(false);
+});
+
+test('the figure says Graft, and names and draws the splenic artery only while it is ligated', () => {
+  const liver = stationById('organ:liver')!, project = (p: Vector3, o: { x: number; y: number }) => { o.x = p.x; o.y = p.y; return o; };
+  assert.equal(organStation(liver, { graft: true, tie: false }).word, 'Graft'); assert.equal(organStation(liver, undefined), liver);
+  assert.deepEqual(tieStation({ graft: true, tie: false }), []); assert.equal(splenicLines(undefined, project).length, 0);
+  assert.equal(tieStation({ graft: false, tie: true })[0]!.name, 'Splenic artery ligated');
+  const l = splenicLines({ graft: false, tie: true }, project);
+  for (let i = 1; i < l.length; i++) assert.deepEqual(l[i]!.slice(0, 2), l[i - 1]!.slice(2), 'one unbroken course');
+});
+
+test('How much liver answers in a sentence that says which artery is ligated', () => {
+  const line = (k: number) => SWEEP_ML.map((ml) => ({ ml, flow: k / ml }));
+  const a = answerOf({ none: line(189000), sal: line(91000) } as never);
+  assert.equal(a.lead, 'About 760 mL'); assert.match(a.rest, /With the splenic artery ligated, a graft as small as 370 mL stays under\./);
+  for (const o of OPTIONS) if (/ligation/i.test(o.name)) assert.match(o.name, /Splenic artery ligation/);
 });
 
 test('every size the slider offers is a graft and reads back as itself', () => {

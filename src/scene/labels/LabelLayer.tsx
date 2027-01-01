@@ -40,7 +40,8 @@ import { keyGlassLayer, keyVars, ruledEnds, keyFormOf, keyWidthLimit, keyFoot, s
 import { useRecording } from '../../ui/capture/record-model.ts';
 // lint-ok scene-imports-ui: the planner's pure screen geometry, as before
 import { pillExtra, wordsOnTop } from '../../ui/layout/plan.ts';
-import { STATIONS } from './stations.ts';
+import { STATIONS, TIE_STATION } from './stations.ts';
+import { isGraft } from '../../shared/graft.ts';
 import { STREAM_STATIONS, streamsOf, type Stream } from './streams.ts';
 import { notesNames } from './notes-names.ts';
 import { STENT_STATIONS, decodeGeo, geoPx, geoGapPx, geoLineSize } from './stent-labels.ts';
@@ -198,6 +199,7 @@ export function LabelLayer() {
       chips: () => useBlood.getState().chips,
       stenosed: () => stenosedNodes(),
       stents: () => stentView,
+      surgery: () => ({ graft: isGraft(shownParams()), tie: shownParams()?.splenicRx === 3 }),
       extras: (node, P, flags) => {
         // (the slide's own pressures and flows while the model rests on it: settled.ts)
         const f = settledFrame(latest.frame);
@@ -306,7 +308,7 @@ export function LabelLayer() {
         return rec;
       }
     };
-    for (const s of [...STATIONS, ...STENT_STATIONS, ...STREAM_STATIONS]) for (const ghost of [false, true]) recs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));
+    for (const s of [...STATIONS, ...STENT_STATIONS, ...STREAM_STATIONS, TIE_STATION]) for (const ghost of [false, true]) recs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));
     // the split orbit's twin has its own names, the organs' (a second controller below): each organ's two pictures, drawn in the same layer
     const twinRecs = new Map<string, Rec>();
     for (const s of STATIONS) if (s.kind === 'organ') for (const ghost of [false, true]) twinRecs.set(ghost ? s.id + GHOST : s.id, makeRec(s, ghost));

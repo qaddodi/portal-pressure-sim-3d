@@ -3,6 +3,7 @@
 // The rules that carry a memory (a held step, a breath low-pass, an ease) live in follow.ts; this file is the raw target each of them chases.
 import { NODES } from '../../engine/hales/portal/topology.js';
 import { figureMetricsOf } from '../../engine/figure-frame.ts';
+import { graftMl, isGraft } from '../../shared/graft.ts';
 import { clamp } from './kit/num.js';
 import { varixSize } from './kit/varix-look.js';
 import { liverShrink, liverSurface } from './kit/liver-morph.js';
@@ -22,7 +23,7 @@ export interface DiseaseFrame {
 type DiseaseMetrics = { varix?: { d?: number }; gastricVarix?: { d?: number }; bleeding?: { rate?: number } } & Record<string, unknown>;
 /** The patient's parameters this file reads (scenario.js defaultParams). */
 export interface DiseaseParams {
-  cirrhosis?: number; splenicRx?: number; thrombus?: Record<string, number>; stenosis?: Record<string, number>; occluded?: Record<string, boolean>;
+  cirrhosis?: number; liverSize?: number; splenicRx?: number; thrombus?: Record<string, number>; stenosis?: Record<string, number>; occluded?: Record<string, boolean>;
   spontaneous?: Record<string, boolean>; dips?: { on?: boolean };
 }
 
@@ -34,10 +35,14 @@ export interface BodyTargets {
   /** the dusk the congested liver takes, 0..0.5, from the sinusoidal pressure: clamp((psin - 8) / 16) * 0.5 */
   tint: number;
   liverScale: number;
+  /** a living-donor graft's volume, mL; 0 for the patient's own liver */
+  graftMl: number;
   /** the spleen's scale, grown from its upper pole (organ-axis.ts growPivot): slow.spleen / 11 */
   spleenScale: number;
   /** 0 none, 1 partial embolization (the lower part fades), 2 splenectomy (the organ is a ghost, 14% of itself); a ligated artery leaves the spleen as it is (0) */
   splenicRx: 0 | 1 | 2;
+  /** the splenic artery is ligated (splenic-tie.ts draws it then) */
+  splenicTie: boolean;
   /** ascites volume, mL, and how high the pool stands (fluid-step.js) */
   ascites: number;
   /** each varix's size 0 (a resting vein) .. 1 (full), from the model's own varix and gastricVarix diameters */
@@ -62,9 +67,9 @@ export function bodyTargets(f: DiseaseFrame, p: DiseaseParams, healthyP: ArrayLi
   const m = figureMetricsOf(f) ?? {};
   return {
     cirrhosis: c, congestion: g, tint: clamp((psin - 8) / 16, 0, 1) * 0.5,
-    liverScale: liverShrink(c, g),
+    liverScale: liverShrink(c, g), graftMl: isGraft(p) ? graftMl(p) : 0,
     spleenScale: (f.slow?.spleen ?? SPLEEN_BASE_CM) / SPLEEN_BASE_CM,
-    splenicRx: (p.splenicRx === 2 ? 2 : p.splenicRx === 1 ? 1 : 0),
+    splenicRx: (p.splenicRx === 2 ? 2 : p.splenicRx === 1 ? 1 : 0), splenicTie: p.splenicRx === 3,
     ascites: f.slow?.ascites ?? 0,
     varix: { VAR: varixSize('VAR', m.varix?.d as number), GV: varixSize('GV', m.gastricVarix?.d as number) },
     thrombus: { ...(p.thrombus ?? {}) },

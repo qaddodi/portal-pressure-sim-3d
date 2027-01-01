@@ -52,14 +52,14 @@ function built(divided: (s: string) => boolean): { scene: CelScene; set: SkinSet
 const done = (b: { scene: CelScene; was: boolean }) => { b.scene.dispose(); setSmoothJoins(b.was); };
 const show = (b: { scene: CelScene; set: SkinSet }, id: string, reveal = 1): void => { const o = b.scene.vesselObject(id) as VesselObject; o.group.visible = true; o.setReveal(reveal); o.setDotted(false); };
 
-test('the divided vein\'s CUT END is an arm that LEAVES: SV_MID\'s start at SVD for S_DSR, PV_TRUNK_1\'s at CONF for S_PC, the coronary vein\'s far end at PVT_L for S_DSR, and no other arm of the figure does', () => {
+test('the divided vein\'s CUT END is an arm that LEAVES: SV_MID\'s start at SVD for S_DSR, PV_TRUNK_1\'s at CONF for S_PC, the coronary vein\'s far end at PVT_L for S_DSR, the veins a right-lobe graft leaves with the donor, and no other arm of the figure does', () => {
   on(() => {
     const out: string[] = [];
     for (const j of findSkinJunctions()) for (const a of j.arms) if (a.leaves) out.push(`${j.node}:${a.vesselId}@${a.end}->${a.leaves}`);
-    assert.deepEqual(out.sort(), ['CONF:PV_TRUNK_1@0->S_PC', 'PVT_L:LGV_CONF@1->S_DSR', 'SVD:SV_MID@0->S_DSR']);
+    assert.deepEqual(out.sort(), ['CONF:PV_TRUNK_1@0->S_PC', 'IVCS:LHV_IVC@1->GRAFT', 'IVCS:MHV_IVC@1->GRAFT', 'PVH:PVH_L@0->GRAFT', 'PVT_L:LGV_CONF@1->S_DSR', 'SVD:SV_MID@0->S_DSR']);
     for (const [shunt, vein, end] of DIVIDED) assert.ok(out.some((o) => o.includes(`:${vein}@${end}->${shunt}`)), `${vein} leaves for ${shunt} at its cut end`);
-    // one leaver a junction: a part with the leaving arms out is then the same for any set of growers that holds the shunt
-    for (const j of findSkinJunctions()) assert.ok(j.arms.filter((a) => a.leaves).length <= 1, j.node);
+    // one divider a junction: a part with the leaving arms out is then the same for any set of growers that holds the shunt
+    for (const j of findSkinJunctions()) assert.ok(new Set(j.arms.flatMap((a) => a.leaves ?? [])).size <= 1, j.node);
   });
 });
 

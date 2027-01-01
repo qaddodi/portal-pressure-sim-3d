@@ -432,6 +432,8 @@ button.finding { cursor: pointer; }
 .order-btn .ob-on { position: absolute; right: 2px; top: 50%; translate: 0 -50%; width: var(--ic-s); height: var(--ic-s); display: grid; place-items: center; pointer-events: none; }
 .order-btn .ob-on :is(svg, .ic) { width: var(--ic-s); height: var(--ic-s); stroke: var(--accent); stroke-width: var(--ic-stroke); stroke-linecap: round; stroke-linejoin: round; fill: none; stroke-dasharray: 24; stroke-dashoffset: 24; opacity: 0; transition: opacity var(--d-small) var(--ease); }
 .order-btn[data-on] .ob-on :is(svg, .ic) { opacity: 1; stroke-dashoffset: 0; }
+/* (a row that takes its order out when pressed again wears the remove mark, a closed ring: nothing to draw in, it fades) */
+.order-btn .ob-on[data-again] :is(svg, .ic) { stroke-dasharray: none; }
 .ob-t { display: flex; flex-direction: column; gap: 1px; font-size: var(--t-body); font-weight: 600; line-height: 1.3; }
 .ob-t small { font-size: var(--t-cap); font-weight: 500; color: var(--text-3); }
 

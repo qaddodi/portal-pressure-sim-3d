@@ -3,6 +3,8 @@
 import { Vector3, Vector2, Plane } from 'three';
 import { feederLive, NETWORK, presenceOf, NETWORK_BY_ID } from '../vessels/network.ts';
 import { embolizedIds, setEmbolized, isEmbolized } from '../vessels/embolized.ts';
+import { GRAFT, graftTaken, setGraftFigure } from '../vessels/graft-vessels.ts';
+import { isGraft } from '../../shared/graft.ts';
 import { originsOf } from '../vessels/starts.ts';
 import { PresenceTracks } from '../vessels/presence-track.ts';
 import { caudateShownFor, CAUDATE_VEIN_ID, CAUDATE_WHEN } from '../vessels/caudate-veins.ts';
@@ -53,6 +55,7 @@ export const vesselsPart = scenePart<CelScene>()({
   dividedNow(shunt: string): boolean {
     const presence = this.presence as PresenceTracks | undefined;   // (the skins are first built in the constructor, before the presence tracks are: nothing is drawn yet)
     if (!presence) return false;
+    if (shunt === GRAFT) return graftTaken((id) => presence.amountOf(id));
     const side = !!(this.src.shown() as { portocavalSide?: boolean } | null)?.portocavalSide;
     return DIVIDED.some(([s, vein]) => s === shunt && stumpOf(shunt, vein, presence.amountOf(shunt), vein === PV_START && side)[2] > 0);
   },
@@ -108,6 +111,7 @@ export const vesselsPart = scenePart<CelScene>()({
   syncPresence(f: NonNullable<typeof latest.frame>, instant: boolean): void {
     // the embolized vessels first: presence, the shapes, the fade, the width and the ring all read the one list (vessels/embolized.ts)
     { const ids = embolizedIds((this.src.params() ?? null) as DiseaseParams | null); setEmbolized(ids); if (this.embol.set(ids, instant)) this.moving = true; }
+    setGraftFigure(isGraft(this.src.params() as { liverSize?: number } | null));
     for (const v of NETWORK) this.presence.set(v.id, presenceOf(v, f, { collaterals: this.collateralsOn, circuit: this.figureView === 'circuit' }, this.healthyQ), instant);
     for (const v of NETWORK) if (v.feeder && v.feeder.when !== CAUDATE_WHEN && v.feeder.when !== BRIDGE_WHEN) this.feeders.set(v.id, feederLive(v.feeder, f, this.healthyQ), instant);
     this.syncCaudate(f, instant);

@@ -14,7 +14,7 @@ import type { BodyTargets } from '../src/scene/disease/targets.ts';
 import { paletteFor } from '../src/scene/palette.ts';
 
 const body = (cirrhosis: number, splenicRx: 0 | 1): BodyTargets => ({
-  cirrhosis, congestion: 0, tint: 0.5, liverScale: 0.98, spleenScale: 1.5, splenicRx, ascites: 0, varix: { VAR: 0, GV: 0 }, thrombus: {},
+  cirrhosis, graftMl: 0, congestion: 0, tint: 0.5, liverScale: 0.98, spleenScale: 1.5, splenicRx, splenicTie: false, ascites: 0, varix: { VAR: 0, GV: 0 }, thrombus: {},
   bleed: { active: false, site: 'VAR', rate: 0, total: 0 }, bands: 0,
 });
 

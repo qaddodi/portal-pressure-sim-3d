@@ -45,7 +45,7 @@ for (const c of fx.cards) for (const v of c.verbs ?? []) if (v.id === 'remove' &
 // (3 Dec 2026, one name per action, learner-language review item 3: the 3D app names these four once, in src/ui/shell/action-names.ts; the recorded words for them are the old names)
 for (const c of fx.cards) for (const v of c.verbs ?? []) if (typeof v.label === 'string' && RENAMED[v.label]) v.label = RENAMED[v.label];
 // (31 Dec 2026, docs/approved/liver-graft.md: splenic artery ligation is a third treatment of the spleen on its card)
-for (const c of fx.cards) if (c.sel?.id === 'spleen') for (const v of c.verbs ?? []) if (v.type === 'seg') v.options.splice(2, 0, [3, 'Ligate']);
+for (const c of fx.cards) if (c.sel?.id === 'spleen') for (const v of c.verbs ?? []) if (v.type === 'seg') v.options.splice(2, 0, [3, 'Ligate artery']);
 // (11 Dec 2026, Mohammad: "the shunts other than TIPS and DIPS should not have the options for stenosis diameter waist etc; just allow me to remove them": the added shunt card had the stent
 // editor; the 3D card has Remove alone, tests/shunt-options.test.ts)
 for (const c of fx.cards) if (c.sel?.type === 'edge' && /^X_/.test(c.sel.id) && c.verbs) c.verbs = c.verbs.filter((v: J) => v.type !== 'panel');

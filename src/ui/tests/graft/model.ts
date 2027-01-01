@@ -55,7 +55,7 @@ export const WORDS = {
   noSpleen: 'No spleen',
   // (the limits, said where the numbers are read)
   line: 'A healthy graft by size alone: belly closed, no graft injury. Its hepatic artery reads about twice the published flow.',
-  optionsLine: 'Each row is this patient and graft with that one change. The model gives splenectomy and ligation the same flows.',
+  optionsLine: 'One change a row, in this patient and graft. The model gives splenectomy and splenic artery ligation the same flows.',
   working: 'Working it out',
   failed: 'That didn’t work out this time. Change the graft or open the tab again.',
 } as const;

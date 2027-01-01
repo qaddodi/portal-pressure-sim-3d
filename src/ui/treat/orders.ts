@@ -7,6 +7,7 @@ import { TOAST_WORDS } from './toast-words.ts';
 import { updateParams, currentParams, type Params } from '../action/params.ts';
 import type { Sel } from '../action/selection.ts';
 import { GRAFT_ML, HEMI_MM, isGraft, transplant } from '../graft/transplant.ts';
+import { takeGraftOut } from '../graft/own-liver.ts';
 import { PROCEDURES, occludedHow, occlusionOf } from '../../scene/procedures/kit/procedure-names.js';
 
 export interface Env {
@@ -102,15 +103,17 @@ function closeShunt(env: Env, how: ShuntWay): void {
 }
 
 // ── procedures ──
-export interface Proc { id: string; icon: string; label: string; long: string; sub: string; placed?: (p: Params) => boolean; run(env: Env): void }
+export interface Proc { id: string; icon: string; label: string; long: string; sub: string; placed?: (p: Params) => boolean;
+  /** Pressed again while in place, the order takes itself out (its row wears the remove mark in place of the tick). */ again?: true; run(env: Env): void }
 const P = W.procedures, SUB = W.lines.procSubs, T = TOAST_WORDS;
 const proc = (id: keyof typeof P): { label: string; long: string } => P[id];
 /** One treatment of the spleen: taking one takes the other down, pressing it again undoes it. */
-const spleenOrder = (v: 1 | 2 | 3, name: string, sub: string, label: string): Proc => ({ id: `spleen${v}`, icon: 'occlude', label: name, long: name, sub,
+const spleenOrder = (v: 1 | 2 | 3, name: string, sub: string, label: string): Proc => ({ id: `spleen${v}`, icon: 'occlude', label: name, long: name, sub, again: true,
   placed: (p) => (p.splenicRx | 0) === v, run: (env) => {
     const on = (currentParams().splenicRx | 0) === v;
     updateParams((p) => { p.splenicRx = on ? 0 : v; return p; }, { label: on ? W.lines.labels.spleenUntreated : label });
     env.select({ type: 'organ', id: 'spleen' });
+    if (v === 3) env.say(on ? T.ligationOut : T.ligationDone);
   } });
 /** The Procedures tab's orders, in the order. `placed` says a procedure is in place (its tile takes the accent tint and a tick). */
 export function procedures(): Proc[] {
@@ -147,22 +150,25 @@ export function procedures(): Proc[] {
     // The spleen's two treatments are two orders, each named for what it does. Taking one in place takes the other down; pressing it again undoes it.
     ...W.lines.spleenOrders.map(([v, name, sub, label]): Proc => spleenOrder(v, name, sub, label)),
     { id: 'paracentesis', icon: 'needle', ...proc('paracentesis'), sub: SUB.paracentesis, run: (env) => env.select({ type: 'organ', id: 'abdomen' }) },
-    // (living-donor transplantation and its two surgical inflow modifications, docs/approved/liver-graft.md; the graft's own card takes the graft out)
-    { id: 'ldlt', icon: 'graft', ...PROCEDURES.ldlt, sub: SUB.ldlt, placed: isGraft, run: (env) => {
-      const on = isGraft(currentParams());
-      if (!on) updateParams((p) => transplant(p, GRAFT_ML.start), { label: PROCEDURES.ldlt.label });
+    // (living-donor transplantation and its two surgical inflow modifications, docs/approved/liver-graft.md; pressing one again takes it out)
+    { id: 'ldlt', icon: 'graft', ...PROCEDURES.ldlt, sub: SUB.ldlt, placed: isGraft, again: true, run: (env) => {
+      if (isGraft(currentParams())) { takeGraftOut(); env.select(null); env.say(T.graftOut); return; }
+      updateParams((p) => transplant(p, GRAFT_ML.start), { label: PROCEDURES.ldlt.label });
       env.select({ type: 'organ', id: 'graft' });
-      env.say(on ? T.graftHave : T.graftDone);
+      env.say(T.graftDone);
     } },
     spleenOrder(3, PROCEDURES.splenicLigation.label, SUB.splenicLigation, PROCEDURES.splenicLigation.label),
     // (made with a graft only: in a patient's own liver the same tract is a DIPS)
-    { id: 'hemi', icon: 'shunt', ...PROCEDURES.hemiportocaval, sub: SUB.hemi, placed: (p) => isGraft(p) && !!p.dips.on, run: (env) => {
+    { id: 'hemi', icon: 'shunt', ...PROCEDURES.hemiportocaval, sub: SUB.hemi, placed: (p) => isGraft(p) && !!p.dips.on, again: true, run: (env) => {
       const p = currentParams();
       if (!isGraft(p)) { env.say(T.hemiNoGraft); return; }
-      const on = !!p.dips.on;
-      if (!on) updateParams({ dips: { on: true, d: HEMI_MM } }, { label: PROCEDURES.hemiportocaval.label });
+      if (p.dips.on) {
+        updateParams({ dips: { on: false } }, { label: 'Remove hemiportocaval shunt' });
+        env.select(null); env.say(T.hemiOut); return;
+      }
+      updateParams({ dips: { on: true, d: HEMI_MM } }, { label: PROCEDURES.hemiportocaval.label });
       env.select({ type: 'edge', id: 'DIPS' });
-      env.say(on ? T.hemiHave : T.hemiDone);
+      env.say(T.hemiDone);
     } },
   ];
   return out;

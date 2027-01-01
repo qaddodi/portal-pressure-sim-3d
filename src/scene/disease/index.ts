@@ -16,6 +16,7 @@ import { ClampLayer } from './clamps.ts';
 import { Landmarks } from './landmarks.ts';
 import { ScopeRing } from './scope-ring.ts';
 import { EmbolMarks } from './embol-marks.ts';
+import { SplenicTie } from './splenic-tie.ts';
 import { varixWale } from '../vessels/varix-bead.js';
 import { ClotLayer, clotPrepareJobs } from './clots.ts';
 import { liverCut, meshEdgeSteps } from './liver-edge.ts';
@@ -61,6 +62,8 @@ export class DiseaseLayer {
   readonly scopeRing = new ScopeRing();
   /** the ring and X on an embolized vessel (embol-marks.ts) */
   readonly embolMarks = new EmbolMarks();
+  /** the splenic artery and the tie on it, while it is ligated (splenic-tie.ts) */
+  readonly splenicTie: SplenicTie;
   /** the liver weeping the lymph its lymphatics cannot carry: dew, running drops and a faint glow on its lower edge (weep.ts), wherever the patient's liver overflows */
   readonly weep = new LiverWeep();
   /** how much dew the liver's overflow makes, eased */
@@ -87,16 +90,18 @@ export class DiseaseLayer {
     this.strands = new StrandLayer(shared);
     this.bleed = new BleedLayer(shared);
     this.embolMarks.bindShared(shared);
+    this.splenicTie = new SplenicTie(shared);
     this.ascites.bindShared(shared);   // (the pool's sizes are screen pixels; the hull reads the light and the rest eye)
     this.clamps = new ClampLayer();
     for (const v of vessels) if (v.edge) this.clamps.bind(v.edge.id, v.toonMesh.geometry);
     // a clot is painted in its vein's own fragment shader (plan 26): the layer writes its uniforms to the vein's pieces
     this.clots.bindPieces(vessels);
     this.group.add(this.organs.group, this.landmarks.group, this.scopeRing.group, this.embolMarks.group, this.ascites.group, this.clots.group, this.strands.group, this.bleed.group);
-    this.group.add(this.weep.group);
+    this.group.add(this.weep.group, this.splenicTie.group);
   }
 
   applyLook(look: LookId, p: Palette): void {
+    this.splenicTie.applyLook(p);
     this.organs.applyLook(p); this.organs.setBlood(bloodColour()); this.clots.applyLook(look, p); this.strands.applyLook(p, look); this.bleed.applyLook(look, p); this.landmarks.applyLook(look); this.scopeRing.applyLook(look); this.embolMarks.applyLook(look); this.ascites.applyLook(look); this.weep.applyLook(look); this.moving = true;
   }
   /**
@@ -104,7 +109,7 @@ export class DiseaseLayer {
    * first ascites read in its frame. Each is safe to run when its first ask made it.
    */
   prepareJobs(): [string, () => boolean | void][] { return [...clotPrepareJobs(), ['liver edge', stepsOf(meshEdgeSteps)]]; }
-  setPhone(phone: boolean): void { this.organs.setPhone(phone); this.clots.setPhone(phone); this.strands.setPhone(phone); this.moving = true; }
+  setPhone(phone: boolean): void { this.splenicTie.setPhone(phone); this.organs.setPhone(phone); this.clots.setPhone(phone); this.strands.setPhone(phone); this.moving = true; }
 
   /** The newest model state. `params` are the patient's parameters (null until the first preset loads); `healthyP` the healthy node pressures. */
   feed(f: FrameData, params: DiseaseParams | null, healthyP: ArrayLike<number> | null, ctx: FeedContext, jump = false): void {
@@ -163,6 +168,7 @@ export class DiseaseLayer {
     moving = this.landmarks.setCaput(ctx.recruit('C3', f), dt, inst) || moving;
     lap('disease: ascites');
     moving = this.clots.set(t.thrombus, dt, inst, f.D) || moving;
+    moving = this.splenicTie.set(t.splenicTie, dt, inst) || moving;
     lap('disease: clots');
     moving = this.clamps.set(this.stenosis, ctx.presence, dt, inst) || moving;
     moving = this.bandsShown.to(t.bands, dt, inst) || moving;
@@ -234,11 +240,15 @@ export class DiseaseLayer {
     this.organs.setFade(f);
     this.landmarks.setFade(f); this.scopeRing.setFade(f); this.embolMarks.setFade(f); this.clamps.setFade(f);
     // everything that lies on the anatomy goes with it, and what is made while it is away stays away (the Circuit has its own schematic of the disease)
+    this.splenicTie.setFade(f);
     this.strands.setFade(f); this.clots.setFade(f); this.bleed.setFade(f); this.ascites.setFade(f);
     this.moving = true;
   }
   /** How much of the anatomy is shown now, 0..1 (the one value every overlay follows). */
   body = 1;
 
-  dispose(): void { this.landmarks.dispose(); this.scopeRing.dispose(); this.embolMarks.dispose(); this.clamps.dispose(); this.organs.dispose(); this.clots.dispose(); this.strands.dispose(); this.ascites.dispose(); this.bleed.dispose(); this.weep.dispose(); }
+  dispose(): void {
+    for (const o of [this.splenicTie, this.landmarks, this.scopeRing, this.embolMarks, this.clamps, this.organs,
+      this.clots, this.strands, this.ascites, this.bleed, this.weep]) o.dispose();
+  }
 }

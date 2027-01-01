@@ -1,5 +1,7 @@
 // The inflow modifications the Graft pane compares, and the sizes its curve is worked out at: the steps the sweep engines run, and what is read from each
 // state's flows. Pure (tests/graft.test.ts runs them on the engine).
+import { factValue } from '../../../clinical/facts.ts';
+import { sharePct } from './model.ts';
 import { EDGES } from '../../../engine/model/topology.ts';
 import { WHOLE_LIVER_ML } from '../../../engine/model/graft.ts';
 import type { Params } from '../../../shared/params-type.ts';
@@ -14,7 +16,7 @@ export const OPTIONS: readonly Option[] = [
   { id: 'pse', name: 'Partial splenic embolization', rx: 1, mm: 0 },
   { id: 'h6', name: 'Hemiportocaval shunt, 6\u00a0mm', rx: 0, mm: 6 },
   { id: 'h8', name: 'Hemiportocaval shunt, 8\u00a0mm', rx: 0, mm: 8 },
-  { id: 'sal6', name: 'Ligation and a 6\u00a0mm shunt', rx: 3, mm: 6 },
+  { id: 'sal6', name: 'Splenic artery ligation and a 6\u00a0mm shunt', rx: 3, mm: 6 },
 ];
 const patchOf = (o: Pick<Option, 'rx' | 'mm'>) => ({ splenicRx: o.rx, dips: o.mm ? { on: true, d: o.mm } : { on: false } });
 export const applyOption = (p: Params, o: Option): Params => { p.splenicRx = o.rx; p.dips = { ...p.dips, on: o.mm > 0, ...(o.mm ? { d: o.mm } : null) }; return p; };
@@ -53,4 +55,13 @@ export function smallestUnder(line: readonly Pt[], cut: number): number | 'all' 
   if (line.at(-1)!.flow >= cut) return 'none';
   for (let ml: number = line[0]!.ml; ml <= line.at(-1)!.ml; ml += 10) if (flowAt(line, ml) < cut) return ml;
   return 'none';
+}
+/** The answer in a sentence: the smallest graft that stays under the line, with nothing done and with the splenic artery ligated. */
+export function answerOf(s: { none: readonly Pt[]; sal: readonly Pt[] }): { lead: string; rest: string } {
+  const CUT = factValue('graft.flow.high'), a = smallestUnder(s.none, CUT), b = smallestUnder(s.sal, CUT), under = `${CUT} mL/min/100\u00a0g`;
+  const tied = b === 'all' ? `With the splenic artery ligated, even ${SWEEP_ML[0]} mL stays under.` : b === 'none' ? 'Ligating the splenic artery is not enough at any size.'
+    : `With the splenic artery ligated, a graft as small as ${b} mL stays under.`;
+  if (a === 'all') return { lead: `Even ${SWEEP_ML[0]} mL`, rest: ` keeps portal flow under ${under} in this patient.` };
+  if (a === 'none') return { lead: 'No size', rest: ` up to a whole liver keeps portal flow under ${under} with nothing done. ${tied}` };
+  return { lead: `About ${a.toLocaleString('en-US')} mL`, rest: `, ${sharePct(a)}% of a standard liver, keeps portal flow under ${under} with nothing done. ${tied}` };
 }

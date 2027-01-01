@@ -309,9 +309,10 @@ export function TreatCard() {
               const on = !!x.placed?.(p);
               return (
                 <Control key={x.id} type="button" className="order-btn" data-audit-select="" data-on={on ? '' : undefined}
-                  title={`${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place` : x.long} onClick={() => x.run(appEnv)}>
+                  title={on && x.again ? `Remove: ${x.long}` : `${x.long}: ${x.sub}`} aria-label={on ? `${x.long}, in place${x.again ? ': press to remove' : ''}` : x.long}
+                  onClick={() => x.run(appEnv)}>
                   <span className="ob-t">{x.label}</span>
-                  <Fade on={on} className="ob-on" aria-hidden="true"><I n="check" /></Fade>
+                  <Fade on={on} className="ob-on" data-again={x.again ? '' : undefined} aria-hidden="true"><I n={x.again ? 'remove' : 'check'} /></Fade>
                 </Control>
               );
             }))}

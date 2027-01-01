@@ -12,6 +12,7 @@ import { LABEL_NAMES as N } from './names.ts';
 import type { Dir } from './geometry.ts';
 import { TARGETS_FIG } from './figure-targets.ts';
 import { LANE_CAPTIONS } from '../circuit/data.ts';
+import { tiePoint } from '../disease/splenic-course.ts';
 
 export type StationKind = 'vessel' | 'point' | 'organ';
 
@@ -49,6 +50,8 @@ export interface Station {
   rests?: (u: number) => boolean;
   /** The vessel family's colour on the pill's dot. */
   tone: 'portal' | 'sys' | null;
+  /** An organ's word when it is not its name (the liver while it is a living-donor graft): its place is still its name's. */
+  word?: string;
   /** A TIPS or DIPS stent's own label (stent-labels.ts): the stent itself, or one of its three Doppler points. Not one of STATIONS. */
   stent?: { sid: string; pt: 'proximal' | 'mid' | 'distal' | 'geo' };
 }
@@ -295,6 +298,12 @@ export const ROUTE_STATIONS: readonly Station[] = Object.entries(LANE_CAPTIONS).
     u0: 0.5, tone: v.tone === 'portal' ? 'portal' : 'sys',
   }];
 });
+
+/** The tie on a ligated splenic artery (disease/splenic-tie.ts): named wherever it is drawn, as a stent is. */
+export const TIE_STATION: Station = {
+  id: 'tie:A_SPL', kind: 'point', name: 'Splenic artery ligated', abbr: 'SA ligated', vessel: null, pri: 9, core: false, node: null, dirs: ['N', 'NE', 'E'],
+  at: (_u, out) => tiePoint(out), slides: false, u0: 0.5, tone: null,
+};
 
 export const stationById = (id: string): Station | undefined => STATIONS.find((s) => s.id === id);
 

@@ -16,8 +16,8 @@ import { metricsOf, paramsNow } from '../frame.ts';
 import { useView } from '../views.ts';
 import { engineFeed, type Feed } from '../../live/live.ts';
 import { Live, LiveRoot, useLiveSel, useLiveStore } from '../../live/live.tsx';
-import { graftView, inTrouble, placeOf, RULERS, sharePct, WORDS, type GraftTab, type GraftView, type Ruler, type Readings } from './model.ts';
-import { applyOption, arrowOf, flowAt, optionNow, OPTIONS, smallestUnder, SWEEP_ML, type OptionRow, type Pt } from './options.ts';
+import { graftView, inTrouble, placeOf, RULERS, WORDS, type GraftTab, type GraftView, type Ruler, type Readings } from './model.ts';
+import { answerOf, applyOption, arrowOf, flowAt, optionNow, OPTIONS, smallestUnder, SWEEP_ML, type OptionRow, type Pt } from './options.ts';
 import { useOptions, useSweep, type Sweep } from './runs.ts';
 import './graft.css';
 
@@ -112,26 +112,22 @@ const Y_TICKS = [0, 200, 400, TOP], X_TICKS = [300, 600, 900, 1200, 1500];
 const px = (ml: number): number => (ml - X0) / (X1 - X0), py = (flow: number): number => 1 - Math.min(TOP, Math.max(0, flow)) / TOP;
 const pathOf = (line: readonly Pt[]): string => Array.from({ length: 49 }, (_, i) => X0 + ((X1 - X0) * i) / 48)
   .map((ml, i) => `${i ? 'L' : 'M'}${(px(ml) * 100).toFixed(2)},${(py(flowAt(line, ml)) * 100).toFixed(2)}`).join('');
-/** The answer in a sentence: the smallest graft that stays under the line, with nothing done and with the splenic artery ligated. */
-export function answerOf(s: Sweep): { lead: string; rest: string } {
-  const a = smallestUnder(s.none, CUT), b = smallestUnder(s.sal, CUT), under = `${CUT} mL/min/100 g`;
-  const tied = b === 'all' ? `With ligation, even ${X0} mL stays under.` : b === 'none' ? 'Ligating the splenic artery is not enough at any size.'
-    : `With ligation, about ${b} mL does.`;
-  if (a === 'all') return { lead: `Even ${X0} mL`, rest: ` keeps portal flow under ${under} in this patient.` };
-  if (a === 'none') return { lead: 'No size', rest: ` up to a whole liver keeps portal flow under ${under} with nothing done. ${tied}` };
-  return { lead: `About ${a.toLocaleString('en-US')} mL`, rest: `, ${sharePct(a)}% of a standard liver, keeps portal flow under ${under} with nothing done. ${tied}` };
+/** Where a curve comes down to the published line: a line from there to the axis and the volume beside it. */
+function Crossing({ ml, tied, bare }: { ml: number | 'all' | 'none'; tied?: boolean; bare: boolean }) {
+  if (typeof ml !== 'number') return null;
+  const at = { ...pct(px(ml)), '--y': `${(py(CUT) * 100).toFixed(2)}%` } as CSSProperties;
+  return <span className="gr-cross fade-in" data-tied={tied ? '' : undefined} style={at}>{bare ? null : <b>{ml.toLocaleString('en-US')} mL</b>}</span>;
 }
 function SizeView({ sweep, side }: { sweep: Sweep | null; side: boolean }) {
   const ans = sweep && answerOf(sweep);
-  const end = (l: readonly Pt[]) => pct(py(flowAt(l, 1100)));
   return (
     <>
       <p className="gr-answer" aria-live="polite">{ans ? <><b>{ans.lead}</b>{ans.rest}</> : WORDS.working}</p>
       <div className="gr-plot" role="img" aria-label={ans ? `Portal flow by graft volume. ${ans.lead}${ans.rest}` : WORDS.working}>
-        <span className="gr-cap">Portal flow, mL/min/100 g</span>
+        <span className="gr-cap">{side ? 'Portal flow, mL/min/100 g' : 'Portal flow into the graft, mL/min/100 g'}</span>
         <div className="gr-field">
+          <i className="gr-over" style={{ height: `${(py(CUT) * 100).toFixed(2)}%` }} />
           {Y_TICKS.filter((y) => !side || y !== 200).map((y) => <span key={y} className="gr-y" style={pct(py(y))}>{y}</span>)}
-          <span className="gr-y gr-y-cut" style={pct(py(CUT))}>{CUT}</span>
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             {Y_TICKS.map((y) => <path key={y} className="gr-grid" d={`M0,${py(y) * 100}H100`} vectorEffect="non-scaling-stroke" />)}
             <path className="gr-cutline" d={`M0,${py(CUT) * 100}H100`} vectorEffect="non-scaling-stroke" />
@@ -142,19 +138,24 @@ function SizeView({ sweep, side }: { sweep: Sweep | null; side: boolean }) {
               </> : null}
             </g>
           </svg>
+          <span className="gr-y gr-y-cut" style={pct(py(CUT))}>{CUT}</span>{side ? null : <span className="gr-cutword">Too much flow</span>}
           {sweep ? <>
-            <span className="gr-name" style={end(sweep.none)}>Nothing done</span>
-            <span className="gr-name gr-name-sal" style={end(sweep.sal)}>{side ? 'Ligated' : 'Splenic artery ligated'}</span>
+            <span className="gr-name" style={pct(py(flowAt(sweep.none, 1250)))}>Nothing done</span>
+            <span className="gr-name gr-name-sal" style={pct(py(flowAt(sweep.sal, X1)))}>{side ? 'Ligated' : 'Splenic artery ligated'}</span>
+            <Crossing ml={smallestUnder(sweep.sal, CUT)} tied bare={side} /><Crossing ml={smallestUnder(sweep.none, CUT)} bare={side} />
           </> : null}
-          <G as="i" className="gr-at" style={(v) => at(px(v.ml))}>
-            <G as="i" className="gr-at-y" style={(v) => ({ transform: `translateY(${(py(v.now.flow) * 100).toFixed(2)}%)` })}><i className="gr-here" /></G>
+          <G as="i" className="gr-at" attrs={(v) => ({ 'data-far': v.ml >= 700 ? '' : undefined })} style={(v) => at(px(v.ml))}>
+            <G as="i" className="gr-at-y" style={(v) => ({ transform: `translateY(${(py(v.now.flow) * 100).toFixed(2)}%)` })}><i className="gr-here" />
+              {side ? null : <span className="gr-here-t">This graft</span>}</G>
           </G>
         </div>
         <div className="gr-xs">{X_TICKS.filter((_, i) => !side || i % 2 === 0).map((x) => <span key={x} style={pct(px(x))}>{x.toLocaleString('en-US')}</span>)}</div>
         <span className="gr-cap gr-cap-x">Graft volume, mL</span>
       </div>
-      <div className="gr-fig gr-this"><span className="gr-k">This graft</span><span className="gr-v"><G as="b" data-tabular="" text={(v) => String(v.ml)} /><small className="gr-gap">mL</small>
-        <G as="b" data-tabular="" text={(v) => v.now.flow.toFixed(0)} /><small>mL/min/100 g</small></span></div>
+      <G as="div" className="gr-fig gr-this" attrs={(v) => ({ 'data-red': Math.round(v.now.flow) >= CUT ? '' : undefined })}>
+        <span className="gr-k">This graft</span><span className="gr-v"><G as="b" data-tabular="" text={(v) => v.ml.toLocaleString('en-US')} /><small className="gr-gap">mL</small>
+          <G as="b" className="gr-this-f" data-tabular="" text={(v) => v.now.flow.toFixed(0)} /><small>mL/min/100 g</small></span>
+      </G>
     </>
   );
 }

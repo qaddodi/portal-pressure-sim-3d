@@ -22,7 +22,8 @@ import { EI, NI, piecesOf, SIN_EDGES, ST, SPAN_HVPG, spanOfEdge, edgeValue, sinu
 import { lymphText, LYMPH_UNIT } from '../charts/fluid/lymph-day.generated.js';
 import { sinusoidUnsettled } from '../../scene/lobule/model.ts';
 import { useScope } from '../tests/endo/scope-state.ts';
-import { GRAFT_ML, dipsName, graftMl, isGraft, removeGraft, setGraftMl } from '../graft/transplant.ts';
+import { GRAFT_ML, dipsName, graftMl, isGraft, setGraftMl } from '../graft/transplant.ts';
+import { takeGraftOut } from '../graft/own-liver.ts';
 import { readingsOf } from '../tests/graft/model.ts';
 import { WEIGHT_KG, recipientKg, setRecipientKg, weightRatio } from '../graft/recipient.ts';
 import { SPLENIC_RX } from './changes.ts';
@@ -269,7 +270,7 @@ function liverVerbs(): Verb[] {
     { type: 'link', label: 'Liver graft', icon: 'graft', showIf: ({ p }) => isGraft(p), run: (a) => a.select({ type: 'organ', id: 'graft' }) },
   ];
 }
-const GRAFT_ABOUT = ['The model changes this liver’s size and nothing else about it: the figure still shows a whole liver.'];
+const GRAFT_ABOUT = ['The figure draws a right lobe of this volume. In the model only the size changes: a healthy liver, smaller.'];
 function organCard(id: string): Card | null {
   const sel: Sel = { type: 'organ', id };
   if (id === 'liver') {
@@ -291,7 +292,7 @@ function organCard(id: string): Card | null {
           format: (v) => `${Math.round(v)} kg`, get: recipientKg, set: () => undefined, own: { get: recipientKg, set: setRecipientKg }, hist: 'Recipient weight' },
         { type: 'button', id: 'graft-tests', label: 'Flow into the graft', short: 'Flow into the graft', icon: 'graft', run: (a) => { a.feature('graft', 'Graft'); } },
         { type: 'button', id: 'remove', key: 'liverSize', label: 'Remove the graft', short: 'Remove', icon: 'remove', danger: true,
-          run: (a) => { a.update((p) => removeGraft(p, presetBase()), { label: 'Remove the graft' }); a.select(null); } },
+          run: (a) => { takeGraftOut(); a.select(null); } },
       ] };
   }
   if (id === 'heart') {
@@ -330,7 +331,7 @@ function organCard(id: string): Card | null {
       value: ({ f }) => { const s = (f.metrics as unknown as { spleen: { length: number; platelets: number } }).spleen; return s.length > 0 ? { v: fmt(s.length, 1), u: 'cm long' } : REMOVED; },
       verbs: [
         read('', ({ f }) => PLATELETS((f.metrics as unknown as { spleen: { platelets: number } }).spleen.platelets), 'Platelets'),
-        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [3, 'Ligate'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0,
+        { type: 'seg', label: 'Treat', options: [[0, 'None'], [1, 'Embolize'], [3, 'Ligate artery'], [2, 'Splenectomy']], get: (p) => p.splenicRx | 0,
           set: (a, val) => a.update((p) => { p.splenicRx = val as number; return p; }, { label: SPLENIC_RX[val as number]! }) },
         { type: 'slider', id: 'clot', key: 'thrombus', label: 'Splenic vein thrombosis', icon: 'clot', min: 0, max: 1, step: 0.01, def: 0, format: pct, get: (p) => p.thrombus.SV_CONF || 0,
           set: (p, v) => { if (v <= 0.004) delete p.thrombus.SV_CONF; else p.thrombus.SV_CONF = +v.toFixed(2); }, hist: 'Splenic vein thrombus', info: 'Sinistral (left-sided) portal hypertension: splenic outflow decompresses through the short gastric veins.' },

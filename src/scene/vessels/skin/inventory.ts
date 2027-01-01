@@ -1,6 +1,7 @@
 // Junction skins, WP1 (spec 4.1 and 4.2): which nodes of the network get a skin, which tubes are its arms, and where its centre is. Computed from the network's own data, never from a list of ids:
 // the one literal here is the kind filter (a permanent vessel is a vein, an artery, an arteriole or a liver bed). Nothing is drawn here; the scene reads this once and builds the skins from it.
 import { NEEDS_C3_IDS, NETWORK, NETWORK_BY_ID, RUN_ONS, cutEnd, type NetVessel } from '../network.ts';
+import { GRAFT, graftLeaves } from '../graft-vessels.ts';
 import { REST, coursesOf, type ShapeState } from '../shape.ts';
 import { centrelineOf } from '../centreline.ts';
 import { setSmoothJoins, smoothJoinsOn } from '../join-mode.ts';
@@ -174,7 +175,8 @@ export function findSkinJunctions(network: readonly NetVessel[] = NETWORK, state
     const arms: SkinArm[] = [...sorted.map((e) => armOf(e, routeVeinGrows(e.v.id, sorted))), ...grow.map((e) => armOf(e, true))].map((a) => {
       // a divided vein's CUT END (its start where its shunt lands, or the coronary vein's far end at the portal trunk): that arm leaves the skin while the vein is divided (types.ts `leaves`)
       const d = a.grow ? undefined : DIVIDED.find(([, vein, end]) => vein === a.vesselId && end === a.end);
-      return d ? { ...a, leaves: d[0] } : a;
+      const gone = graftLeaves(a.vesselId, a.end);
+      return d ? { ...a, leaves: d[0] } : gone ? { ...a, leaves: GRAFT } : a;
     });
     const widest = sorted[0]!;
     const side = hostSides(arms, arms.map((a) => coursesOf(byId.get(a.vesselId)!, state)[0]!.pts as readonly Vec3[]), endPoint(widest.v, widest.end, state));

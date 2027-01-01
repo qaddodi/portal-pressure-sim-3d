@@ -20,6 +20,8 @@ import { solveUnits, withForms, keyUnit, namesQuantity } from './unit-rule.ts';
 import { FigureSize, readingsLost } from './room-size.ts';
 import { vesselBands, vesselHalfWidthPx, vesselLinesSteps } from './vessel-lines.ts';
 import { STATIONS, ROUTE_STATIONS, type Station } from './stations.ts';
+import { organStation, splenicLines, tieStation, type Surgery } from './surgery-names.ts';
+import { FOLLOW_JUMP, FOLLOW_MS, COVERED_DT, REST_PX, FIG_MIN_H, FIG_BACK } from './rest.ts';
 import { isStream, streamStations, type Stream } from './streams.ts';
 import { NETWORK_BY_ID } from '../vessels/network.ts';
 import { silhouettes, silhouettesSteps, onOtherOrgan, shareOnOther, spotOffsetsSteps, organBox, organPaperAt, type Silhouettes, type To2Screen } from './organ-screen.ts';
@@ -39,6 +41,8 @@ import { coveredLook } from '../../boot/ready.ts';
 import { notesNames, paperOrder, routeNotes } from './notes-names.ts';
 import { CathShow, calloutsFor, calloutNeeds, shapeOf, BLOCKED_SAYS, cathReadings, type CathKey, type CathFrame, type CathText, type CalloutKind } from './cath-show.ts';
 import { clock } from '../../clock/frame.ts';
+
+export { FOLLOW_JUMP, FOLLOW_MS, COVERED_DT, REST_PX, FIG_MIN_H, FIG_BACK } from './rest.ts';
 
 export interface LabelDeps {
   now(): number;
@@ -109,23 +113,8 @@ export interface LabelDeps {
   stenosed?(): readonly string[];
   /** The TIPS and DIPS stents: where they stand drawn and settled, what a slide reads at their three Doppler points (stent-labels.ts). Absent: no stent labels. */
   stents?(): StentView | null;
+  surgery?(): Surgery;   // (a graft in, the splenic artery tied; absent: neither)
 }
-
-/** The names stand aside while the figure is smaller than this (hysteresis: they come back above `FIG_BACK`). The names keep one size (text never shrinks to fit), so on a figure this small they would be
- *  larger than the parts they name and lie over each other: a phone with the Tests sheet up leaves the figure 130 px (Phone play-test, 20 Nov: "16.6" over "Right sinusoids"). The stations a slide
- *  names, the vessel picked and a reading the slide asks for stay. */
-/** A dot that moves farther than this in one frame was cut (a new shot, a dive), not carried by a hand: its names leave. */
-export const FOLLOW_JUMP = 60;
-/** How long the picture must be still, after a hand on it, before the names are placed again. */
-export const FOLLOW_MS = FADE.followMs;
-/** A step long enough to finish any fade or crossing at once: what the labels take while the loading cover is up (nothing behind it is seen easing). */
-export const COVERED_DT = 1e6;
-/** A dot that moves more than this in a frame (px) is still moving: the picture is at rest only when its dots have stopped. A projection of a still picture repeats to the last bit, so this is above float
- *  noise and below any motion: a glide that slows as a flick does (the speed falling by a factor each frame) spent hundreds of ms under the old 0.01 px a frame while it still turned, was taken for rest,
- *  and the free re-solve then moved names whose spots were legal mid-glide (the replay's "flick with momentum": the left gastric vein, the right sinusoids, the lower IVC). */
-export const REST_PX = 1e-6;
-export const FIG_MIN_H = 200;
-export const FIG_BACK = 230;
 
 export interface LabelState {
   /** Stations the slide's words light (bright, never dropped); when empty nothing is dimmed. */
@@ -371,7 +360,10 @@ export class LabelController {
       });
     }
     for (const s of STATIONS) {
-      if (s.kind === 'organ') { if ((st.organNames && (!st.organOnly || st.organOnly.has(s.id))) || (st.presenting && st.shown.has(s.id))) list.push(this.metaOf(s)); continue; }
+      if (s.kind === 'organ') {
+        if ((st.organNames && (!st.organOnly || st.organOnly.has(s.id))) || (st.presenting && st.shown.has(s.id))) list.push(this.metaOf(organStation(s, d.surgery?.())));
+        continue;
+      }
       const gated = gate(s);
       if (st.presenting) {
         // a slide names exactly the stations it talks about (store.presentLabels = the slide's `labels` and the stations its words light), the varices gated as before
@@ -426,6 +418,7 @@ export class LabelController {
         }
       }
     }
+    for (const s of tieStation(d.surgery?.())) list.push({ ...this.metaOf(s), must: true });
     // an organ's name is not said twice: where a station's reading names the same structure ("Right atrium 3.5"), the organ's own name ("RIGHT ATRIUM") is left out
     const said = new Set(list.filter((m) => m.station.kind !== 'organ').map((m) => m.station.name.toLowerCase()));
     return this.keepIfSmall(list.filter((m) => m.station.kind !== 'organ' || !said.has(m.station.name.toLowerCase())));
@@ -485,12 +478,12 @@ export class LabelController {
   }
   /** The forms a station can take, widest first (the full name and reading, the short name and reading). `say` is what follows the name (the unit, the badge, the alert: laid out at the widest). */
   stationForms(s: Station, reversed = false, vkey = '', say: Say = {}): Form[] {
-    const key = s.id + (reversed ? '|r' : '') + '|' + vkey + '|' + s.name;
+    const key = s.id + (reversed ? '|r' : '') + '|' + vkey + '|' + (s.word ?? s.name);
     const c = this.formCache.get(key);
     if (c) return c;
     const d = this.deps, vp = this.vp(), forms: Form[] = [];
     const form = (text: string, runs: ReturnType<typeof stationRuns>, organ = false): Form => { const b = boxSize(runs, vp, d.measure, organ); return { text, w: Math.ceil(b.w * 100) / 100, h: Math.ceil(b.h * 100) / 100 }; };
-    if (s.kind === 'organ') forms.push(form(s.name.toUpperCase(), [organRun(s.name)], true));
+    if (s.kind === 'organ') { const w = s.word ?? s.name; forms.push(form(w.toUpperCase(), [organRun(w)], true)); }
     else {
       // (the name over its earlier reading, in full, then short, then the short name on one line with both; with no room for any, the new reading alone)
       const has = this.hasNumber(s), names = [...new Set([s.name, s.abbr || s.name])], was = has ? say.was : undefined, short = names.at(-1)!;
@@ -893,6 +886,7 @@ export class LabelController {
     if (d.drawn && items.length) {
       lines.length = 0;
       for (const l of yield* vesselLinesSteps((p, o) => d.project(p, o), d.drawn)) lines.push(l);
+      lines.push(...splenicLines(d.surgery?.(), (p, o) => d.project(p, o)));
     }
     // (?capwhy: for each label that stands on a leader, how many of its near spots each rule threw out and who stood in the way, to find what pushed it away)
     const why = typeof location !== 'undefined' && /[?&]capwhy\b/.test(location.search) ? new Map<string, Record<string, number>>() : undefined;

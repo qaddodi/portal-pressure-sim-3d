@@ -5,6 +5,7 @@
 import { drawnDiameter } from '../../engine/tract-override.ts';
 import { isEmbolized } from './embolized.ts';
 import { registerShuntCaps, type ShuntCap } from '../../engine/shunt-source.ts';
+import { graftHides } from './graft-vessels.ts';
 import { widthSwell } from './live-width.ts';
 import { JUNCTION_PIECES, PART_OF, PORTAL_TERRITORY, dMinOf } from '../../engine/hales/portal/topology.js';
 import { ANAT_HIDDEN, BACK_EDGES, EDGE_PATH_PLANE as TODAY_PATH_PLANE, FIGURE_EDGES, HIDDEN_EDGES, IVC_EDGES, NEEDS_C3 } from '../anatomy/source.ts';
@@ -406,6 +407,7 @@ const surgicalShuntIn = (f: PresenceFrame): boolean => SURGICAL_SHUNT_IDS.some((
  *  otherwise; the epigastric veins appear with the paraumbilical collateral; an arterioportal shunt only while it carries flow. */
 export function presenceOf(v: Pick<NetVessel, 'id' | 'kind' | 'feeder'>, f: PresenceFrame, o: PresenceOptions, healthyQ?: ArrayLike<number>): Presence {
   if (v.feeder) return feederLive(v.feeder, f, healthyQ) > 0 ? 'shown' : 'hidden';
+  if (graftHides(v.id, o.circuit)) return 'hidden';
   const k = indexOf.get(v.id);
   if (k == null) return 'hidden';
   if (NEEDS_C3.has(v.id)) return recruitFrac('C3', f) > C3_FRAC ? 'shown' : 'hidden';
@@ -424,6 +426,7 @@ export function presenceOf(v: Pick<NetVessel, 'id' | 'kind' | 'feeder'>, f: Pres
 /** How far a tributary group is on, 0 to 1 (stage-tubes.js feeders): the epigastric network fills in as the paraumbilical route opens; the caudate vein's own collaterals
  *  as its flow rises to twice and then four times the healthy one; the rest always. */
 export function feederLive(fd: { host: string; when: string | null }, f: PresenceFrame, healthyQ?: ArrayLike<number>): number {
+  if (graftHides(fd.host)) return 0;
   if (fd.when === 'caput' || fd.when === 'umb') return Math.min(1, Math.max(0, (recruitFrac('C3', f) - 0.15) / 0.3));
   if (fd.when === BRIDGE_WHEN) return bridgeLive();
   if (fd.when === 'caudate') {

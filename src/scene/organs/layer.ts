@@ -28,6 +28,7 @@ import { PLAIN, type OrganState, organColour, organInk, mix, rgbOf, setLiverTint
 import { GONE_COLOUR, GONE_COVER, gonePx } from './infarct.ts';
 import { RIPPLE_HZ, RUN_POINTS, poolFadeBox, poolUniforms } from './pool-level.ts';
 import { LiverShape, ownLiverGeometry } from './liver-shape.ts';
+import { graftScale } from './graft-cut.ts';
 import { computeVertexNormals } from './vertex-normals.ts';
 import { LiverBake, celLook, rawNormalShare, shadeNow, TONE, TEX_H, TEX_PH, TEX_PW, TEX_W, TEX_X0, TEX_Y0 } from './liver-texture.ts';
 import { xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
@@ -36,8 +37,6 @@ import { caudateAnchor3, caudateGeometry, caudateScale } from './caudate.ts';
 import { mapX, mapY, planeMap, unmapX, unmapY } from './placed-map.ts';
 import { ORGAN_PRE_FLAGS, PRE_DEPTH_MIN_FADE, organPreFs, organPreVs } from './organ-shader.ts';
 import { poleEnds, scaleAbout, placedPoint, growPivot } from './organ-axis.ts';
-/** Smoothing passes of the shade normal (the outline's own is 8: this one keeps the pillow's turn, a lighter hand). */
-
 import { whenQuiet } from '../../clock/idle.ts';
 import { gate } from '../gate.ts';
 import { ORGAN_STYLE, GUT_GROUP } from './organ-style.ts';
@@ -244,6 +243,7 @@ export class OrganLayer {
   /** The spleen's growth pivot (organ-axis.ts growPivot), taken from its mesh once. */
   private spleenPivot: Vector3 | null = null;
   private readonly ghost = new Eased(1, 0.24);
+  private readonly graft = new Eased(0, 0.35); private readonly graftS = new Eased(1, 0.3);   // (how far the liver is a graft, and its size)
   private readonly dimmed = new Eased(1, 0.42);
   /** What dims the organs apart from the lens's grey (a selection's dim, a slide spotlight's), eased like the lens: 1 now (nothing in the app dims them yet). The ascites' pool follows it. */
   private readonly figureDimE = new Eased(1, 0.42);
@@ -328,6 +328,7 @@ export class OrganLayer {
         this.liverGeometry = g;
         this.liverShape = new LiverShape(g.getAttribute('position') as never, g.getAttribute('hullN').array, planeMap('liver'));   // the SMOOTHED rest normals: the raw per-vertex ones jag along the rim, and the nodules pushed along them (direction and weight) came out as teeth and notches
         const shape = this.liverShape;
+        for (const n of ['hullN', 'shadeN']) { const a = g.getAttribute(n) as Float32BufferAttribute | undefined; if (a) shape.addSmooth(a); }
         const bk = this.liverBake ??= new LiverBake();
         // (the nodules' rest-place heights and the surface texture, a few ms at a time in the background slot: never inside a frame, never the first scarred frame; a rebuilt liver ends this one's job)
         whenQuiet(() => this.liverShape !== shape || (shape.warm(6) && bk.step(6)), { tag: 'liver-shape', delayMs: 500 });
@@ -553,8 +554,10 @@ export class OrganLayer {
     if (holdLiver) { moving = true; this.dirtyColours = true; } else { moving = this.liverFollow.follow(t, dt, this.liverSnap) || moving; this.liverSnap = false; }
     const ls = this.liverFollow.shown;
     const liver = this.byId.get('liver');
+    moving = this.graft.to(t.graftMl > 0 ? 1 : 0, dt, inst) || moving;
+    if (t.graftMl > 0) moving = this.graftS.to(graftScale(t.graftMl), dt, inst || this.graft.value === 0) || moving;
     if (liver) {
-      if (this.liverShape?.apply(ls.cirrhosis)) { computeVertexNormals(this.liverGeometry!); this.dirtyColours = true; }
+      if (this.liverShape?.apply(ls.cirrhosis, this.graft.value, this.graftS.value)) { computeVertexNormals(this.liverGeometry!); this.dirtyColours = true; }
       const s = liverShrink(ls.cirrhosis, ls.congestion);   // the figure's own, on the shown values
       const pv = pivot(LIVER_PIVOT, 'liver');
       if (s !== this.shrinkWas) { this.shrinkWas = s; scaleAbout(liver.group, pv, s); this.dirtyColours = true; }   // (repainted only when the liver's own size changed: every organ's colours and the liver's vertex paint were redone in every frame)

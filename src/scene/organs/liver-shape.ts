@@ -5,6 +5,7 @@ import { BufferGeometry, Float32BufferAttribute } from 'three';
 import { liverField, liverSurface } from '../disease/kit/liver-morph.js';
 import { xPlane, x3, yPlane, y3 } from '../figure-frame.ts';
 import { noduleBumpAt, rimDomeAt, rimScale } from './liver-texture.ts';
+import { graftNormal, graftPoint } from './graft-cut.ts';
 import { addFaceNormals, unitNormals } from './vertex-normals.ts';
 import { type PlaneMap, mapX, mapY, unmapX, unmapY } from './placed-map.ts';
 
@@ -25,6 +26,8 @@ export function edgeFree(nz: number): number {
   return t * t * (3 - 2 * t);
 }
 
+/** The arrays a layer changes: the shape and its normals, and the two smoothed normals a graft's cut turns. */
+const OWN: ReadonlySet<string> = new Set(['position', 'normal', 'hullN', 'shadeN']);
 /**
  * The liver mesh one organ layer owns. The baked organs are one set for the whole page, so the page's figure and the split orbit's second figure (twin.ts) were handed the SAME liver geometry,
  * and each layer's LiverShape wrote its own patient's scarring into that one position buffer (and its normals): whichever figure wrote last set the shape of both. A schistosomiasis liver beside a
@@ -36,7 +39,7 @@ export function ownLiverGeometry(g: BufferGeometry): BufferGeometry {
   own.setIndex(g.index);
   for (const name of Object.keys(g.attributes)) {
     const a = g.getAttribute(name) as Float32BufferAttribute;
-    own.setAttribute(name, name === 'position' || name === 'normal' ? new Float32BufferAttribute(Float32Array.from(a.array), a.itemSize) : a);
+    own.setAttribute(name, OWN.has(name) ? new Float32BufferAttribute(Float32Array.from(a.array), a.itemSize) : a);
   }
   own.groups = g.groups.map((x) => ({ ...x }));
   own.drawRange = { ...g.drawRange };
@@ -117,15 +120,24 @@ export class LiverShape {
     unitNormals(nor); this.nrmFinished = true;
     return true;
   }
-  /** Writes the shape for scarring `c` (0..1) into the position buffer; false when nothing changed (the caller recomputes normals only on true). */
-  apply(c: number): boolean {
-    if (c === this.lastC) return false;
-    this.lastC = c;
+  private lastG = 0; private lastS = 1;
+  /** Turns the smoothed normals (`hullN`, `shadeN`) onto the graft's cut, `g` of the way: each from its own rest copy. */
+  private readonly smooth: { a: Float32BufferAttribute; rest: Float32Array }[] = [];
+  addSmooth(a: Float32BufferAttribute): void { this.smooth.push({ a, rest: Float32Array.from(a.array) }); }
+  /** Writes the shape for scarring `c` (0..1), `g` of the way to a graft of size `s`, into the position buffer; false when nothing changed (the caller recomputes normals only on true). */
+  apply(c: number, g = 0, s = 1): boolean {
+    if (c === this.lastC && g === this.lastG && (s === this.lastS || g === 0)) return false;
+    if (g !== this.lastG) for (const n of this.smooth) {
+      for (let i = 0; i < this.rest.length; i += 3) graftNormal(n.a.array as Float32Array, n.rest, this.rest, i, g);
+      n.a.needsUpdate = true;
+    }
+    this.lastC = c; this.lastG = g; this.lastS = s;
     const pos = this.position.array, r = this.rest;
     const nodS = liverSurface(c).nod, bump = nodS * NODULE_HEIGHT;
     if (bump > 0) this.warm();
     const rim = bump > 0 ? RIM_HEIGHT * rimScale() * nodS : 0;
     for (let v = 0, i = 0; i < r.length; v++, i += 3) this.put(pos, v, i, c, bump, rim);
+    if (g > 0) for (let i = 0; i < r.length; i += 3) graftPoint(pos, i, g, s);
     this.position.needsUpdate = true;
     return true;
   }

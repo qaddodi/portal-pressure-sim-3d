@@ -2,8 +2,9 @@
 // the "n running" count, the search and History read it. tests/treat-changes.test.ts holds it equal to the list for every preset and for edits of each branch.
 import { DRUGS } from '../../engine/hales/portal/scenario.js';
 import { EDGES } from '../../engine/hales/portal/topology.js';
-import { presetBase, type Params } from './params.ts';
+import type { Params } from './params.ts';
 import { graftMl, isGraft, dipsName, removeGraft } from '../graft/transplant.ts';
+import { ownLiver } from '../graft/own-liver.ts';
 import { occlusionOf } from '../../scene/procedures/kit/procedure-names.js';
 
 export interface Change { key: string; label: string; remove: (q: Params) => void }
@@ -29,7 +30,7 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
   const out: Change[] = [];
   if (!p) return out;
   const put = (c: Change) => { out.push(c); };
-  if (isGraft(p)) put(numbered('graft', 'Living-donor graft ', ' mL', graftMl(p), 1, -1, (q) => { removeGraft(q, presetBase()); }));
+  if (isGraft(p)) put(numbered('graft', 'Living-donor graft ', ' mL', graftMl(p), 1, -1, (q) => { removeGraft(q, ownLiver()); }));
   if (p.cirrhosis > 0) put(numbered('cirrhosis', 'Cirrhosis ', '%', p.cirrhosis, 100, -1, (q) => { q.cirrhosis = 0; }));
   if (p.psvd > 0) put(numbered('psvd', 'Porto-sinusoidal vascular disorder ', '%', p.psvd, 100, -1, (q) => { q.psvd = 0; }));
   if (p.nrh > 0) put(numbered('nrh', 'Nodular regenerative hyperplasia ', '%', p.nrh, 100, -1, (q) => { q.nrh = 0; }));
@@ -57,6 +58,7 @@ export function activeInterventions(p: Params | null | undefined): Change[] {
   if (p.balloonGas) put(worded('balloonGas', 'Gastric balloon', (q) => { q.balloonGas = false; q.balloonEso = false; }));
   if (p.balloonEso) put(worded('balloonEso', 'Esophageal balloon', (q) => { q.balloonEso = false; }));
   for (const id in p.occluded) {
+    if (id === 'C3' && isGraft(p)) continue;   // (the paraumbilical vein went with the old liver: part of the transplant, not a change beside it)
     const name = occlusionOf(id, p.occludedBy?.[id])?.change ?? `${edgeName(id)} occluded`;
     put(worded(`occ:${id}`, name, (q) => { delete q.occluded[id]; if (q.occludedBy) delete q.occludedBy[id]; }));
   }
