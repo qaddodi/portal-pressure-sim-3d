@@ -388,7 +388,8 @@ export function createGestures(el: GestureTarget, host: GestureHost, env: Gestur
   // ── touch and mouse ────────────────────────────────────────────────────────────────────────────────────────────────────────────
   interface PtrEv { pointerId: number; pointerType: string; isPrimary: boolean; button: number; shiftKey: boolean; ctrlKey?: boolean; clientX: number; clientY: number; preventDefault?(): void }
   const trail = (x: number, y: number): number[] => [env.now(), x, y];
-  const startPan = (x: number, y: number, touch: boolean, moved = false, noFling = false): Extract<Drag, { type: 'pan' }> => ({ type: 'pan', x, y, v0: { ...host.hand() }, moved, trail: trail(x, y), noFling, touch });
+  type Pan = Extract<Drag, { type: 'pan' }>;
+  const startPan = (x: number, y: number, touch: boolean, moved = false, noFling = false): Pan => ({ type: 'pan', x, y, v0: { ...host.hand() }, moved, trail: trail(x, y), noFling, touch });
   function startPinch(): Drag {
     const [a, b] = [...pointers.values()] as [[number, number], [number, number]];
     const m = { x: (a[0] + b[0]) / 2, y: (a[1] + b[1]) / 2 };
